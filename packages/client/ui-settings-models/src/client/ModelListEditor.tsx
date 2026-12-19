@@ -22,7 +22,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { LlmDiscoveredModel } from '@deepseek-ai/dsh-api-remotes/client'
-import { AnimatedRows, Button, IconPlusOutlineRegular, Modal } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import {
+  AiModelBrandMark, DialogContent, Dialog, DialogFooter, DialogHeader, DialogDescription, DialogTitle, UiSwitch, UiButton, UiCheckbox,
+  UiInput, UiLabel, AnimatedRows, IconPlusOutlineRegular, IconRefreshOutlineRegular,
+} from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { TextSearchIndex } from '@deepseek-ai/dsh-util-text-search'
 import { formatCapacity, modelRowFailures, parseCapacity } from './DeepSeekModelsEditor.tsx'
 import type { ModelsOperations } from './operations.ts'
@@ -33,7 +36,7 @@ import { ModelRow } from './ModelRow.tsx'
 import { validateReasoningEfforts } from './ModelReasoningEfforts.tsx'
 import { shownFailures, useModelRows } from './useModelRows.ts'
 import type { CapacityField, ModelRowField, ModelRowOrder } from './useModelRows.ts'
-import styles from './ModelsSection.module.css'
+import styles from './ModelsSection.styles.ts'
 
 /**
  * One configured model row. Fields this card does not edit must survive an
@@ -159,7 +162,7 @@ function adopt(candidate: LlmDiscoveredModel): ModelDraft {
 
 /** One drafted row of the list, with its edits bound to that row's position. */
 function ModelRowItem({
-  index, model, rowKey, order, expanded, failures, inputFallback, inputLoading,
+  index, model, provider, rowKey, order, expanded, failures, catalogModel, inputFallback, inputLoading,
   reasoningLevels, reasoningLevelsOnly, disabled, t, models, onChange, patch, rowState,
 }: {
   readonly index: number
@@ -169,6 +172,8 @@ function ModelRowItem({
   readonly expanded: boolean
   /** The row's failures the last refused save marked. */
   readonly failures: ModelRowFailures
+  readonly provider: string | undefined
+  readonly catalogModel: LlmDiscoveredModel | undefined
   readonly inputFallback: readonly string[] | undefined
   readonly inputLoading: boolean
   readonly reasoningLevels: readonly string[] | undefined
@@ -186,7 +191,7 @@ function ModelRowItem({
 }) {
   const capacity = (field: CapacityField): { value: string; placeholder: string; onChange: (text: string) => void } => ({
     value: rowState.rows[index]?.editing.get(field) ?? capacitySpelling(numberOf(model, field)),
-    placeholder: CAPACITY_HINT[field],
+    placeholder: capacitySpelling(catalogModel?.[field]) || CAPACITY_HINT[field],
     onChange: (text: string) => {
       rowState.edit(index, field, text)
       patch(index, { [field]: parseCapacity(text) })
@@ -210,6 +215,11 @@ function ModelRowItem({
       model={model}
       position={index + 1}
       inputField="input"
+      provider={provider}
+      catalogSwitch={catalogModel !== undefined && Object.keys(model).every(field => field === 'id')}
+      lastModel={models.length === 1}
+      catalogName={catalogModel?.name}
+      catalogCapacity={capacitySpelling(catalogModel?.contextWindow)}
       inputFallback={inputFallback}
       inputLoading={inputLoading}
       reasoningLevels={reasoningLevels}
@@ -234,8 +244,9 @@ function ModelRowItem({
  * @returns the model-list editor.
  */
 export function ModelListEditor(props: ModelListEditorProps): ReactNode {
-  const { models, onChange, probe, operations, t, disabled, onBusyChange } = props
+  const { onChange, probe, operations, t, disabled, onBusyChange } = props
   const { catalogProvider } = props
+  const provider = catalogProvider ?? probe.provider
   const [busy, setBusy] = useState(false)
   useEffect(() => { onBusyChange(busy) }, [busy, onBusyChange])
   const [failure, setFailure] = useState<string | undefined>(undefined)
@@ -254,7 +265,10 @@ export function ModelListEditor(props: ModelListEditorProps): ReactNode {
     return () => { current = false }
   }, [catalogProvider, operations, probe.settingsNs])
   const catalog = inheritedCatalog?.provider === catalogProvider ? inheritedCatalog?.models : undefined
-  const inputDefaults = useMemo(() => new Map(catalog?.map(model => [model.id, model.inputModalities])), [catalog])
+  const defaults = useMemo(() => new Map(catalog?.map(model => [model.id, model])), [catalog])
+  // Keep inherited metadata out of settings. Only a deliberate list edit pins IDs.
+  const models = useMemo(() => props.models.length > 0 || catalogProvider === undefined
+    ? props.models : Array.from(defaults.keys(), id => ({ id })), [catalogProvider, defaults, props.models])
   const [candidates, setCandidates] = useState<readonly LlmDiscoveredModel[] | undefined>(undefined)
   // Candidates whose checkbox the user flipped from its default. The default
   // is read from the list at render, so a row drafted while the fetch was in
@@ -329,7 +343,13 @@ export function ModelListEditor(props: ModelListEditorProps): ReactNode {
   // The picker opens on the current list so a few models can be added or
   // removed in one place. A list with no identified model serves the whole
   // catalog or nothing yet, so every candidate starts checked.
-  const configuredIds = new Set(models.map(model => textOf(model, 'id')).filter(id => id.length > 0))
+  const configuredIds = useMemo(() => new Set(models.map(model => textOf(model, 'id')).filter(Boolean)), [models])
+  const omitted = useMemo(() => {
+    return Array.from(defaults.values()).filter(model => !configuredIds.has(model.id)).map(model => ({
+      model,
+      enable: () => { onChange([...models, { id: model.id }]) },
+    }))
+  }, [configuredIds, defaults, models, onChange])
   const pickedByDefault = (id: string): boolean => configuredIds.size === 0 || configuredIds.has(id)
   const isPicked = (id: string): boolean => pickedByDefault(id) !== flipped.has(id)
 
@@ -391,6 +411,11 @@ export function ModelListEditor(props: ModelListEditorProps): ReactNode {
   // A route the adapter already describes answers without an endpoint; only a
   // draft with neither has nothing to ask about.
   const askable = probe.provider !== undefined || (probe.baseURL !== undefined && probe.baseURL.length > 0)
+  const buttonHandlers = { onClick: () => { rowState.reset(); props.onReset?.() } }
+  const buttonHandlers2 = { onClick: () => { rowState.setListOpen(true); onChange([...models, { id: '' }]) } }
+  const fetchSearchHandlers = {
+    onChange: (event) => { setCandidateQuery(event.target.value) },
+  } satisfies React.ComponentProps<typeof UiInput>
   return (
     <FoldSection
       title={t('models')}
@@ -401,29 +426,38 @@ export function ModelListEditor(props: ModelListEditorProps): ReactNode {
         ? (
           <>
             <span className={styles['foldMeta']}>{t('modelsCustomized')}</span>
-            <button
+            <UiButton variant="ghost" size="sm"
               type="button"
               className={styles['textAction']}
               disabled={disabled}
-              onClick={() => { rowState.reset(); props.onReset?.() }}
+              {...buttonHandlers}
             >
               {t('resetModels')}
-            </button>
+            </UiButton>
           </>
         )
         : undefined}
       actions={(
-        <Button
-          variant="outline"
-          size="sm"
-          disabled={disabled || busy || !askable || props.probeBlocked !== undefined}
-          title={props.probeBlocked !== undefined
-            ? t(props.probeBlocked)
-            : askable ? undefined : t('fetchNeedsBaseUrl')}
-          onClick={onFetch}
-        >
-          {busy ? t('fetching') : t('fetchModels')}
-        </Button>
+        <>
+          <UiButton type="button" variant="outline" size="sm"
+            disabled={disabled || busy || !askable || props.probeBlocked !== undefined}
+            title={props.probeBlocked !== undefined
+              ? t(props.probeBlocked)
+              : askable ? t('fetchModels') : t('fetchNeedsBaseUrl')}
+            aria-label={busy ? t('fetching') : t('fetchModels')}
+            onClick={onFetch}>
+            <IconRefreshOutlineRegular size={14} />
+          </UiButton>
+          <UiButton variant="ghost" size="sm"
+            type="button"
+            className={styles['addModelButton']}
+            disabled={disabled}
+            {...buttonHandlers2}
+          >
+            <IconPlusOutlineRegular size={14} />
+            {t('addModel')}
+          </UiButton>
+        </>
       )}
       notice={(
         <>
@@ -438,7 +472,11 @@ export function ModelListEditor(props: ModelListEditorProps): ReactNode {
       {models.length === 0 && catalogProvider !== undefined
         ? <p className={styles['modelEmpty']}>{t('modelsInherited')}</p>
         : null}
-      <AnimatedRows className={styles['modelList'] as string} rowKeys={rowState.rows.map(row => String(row.key))} ready resetKey="">
+      <AnimatedRows
+        className={styles['modelList']}
+        rowKeys={[...rowState.rows.map(row => String(row.key)), ...omitted.map(({ model }) => `off-${model.id}`)]}
+        ready resetKey=""
+      >
         {rowState.rows.map(({ model, key, expanded, order, marked }, index) => (
           <ModelRowItem
             key={key}
@@ -448,7 +486,9 @@ export function ModelListEditor(props: ModelListEditorProps): ReactNode {
             order={order}
             expanded={expanded}
             failures={shownFailures(marked, failures[index] as ModelRowFailures)}
-            inputFallback={inputDefaults.get(textOf(model, 'id')) ?? props.defaultInput}
+            provider={provider}
+            catalogModel={defaults.get(textOf(model, 'id'))}
+            inputFallback={defaults.get(textOf(model, 'id'))?.inputModalities ?? props.defaultInput}
             inputLoading={catalogProvider !== undefined && catalog === undefined}
             reasoningLevels={props.reasoningLevels}
             reasoningLevelsOnly={props.reasoningLevelsOnly}
@@ -460,76 +500,82 @@ export function ModelListEditor(props: ModelListEditorProps): ReactNode {
             rowState={rowState}
           />
         ))}
+        {omitted.map(({ model, enable }) => (
+          <div key={`off-${model.id}`} className={styles['modelEntry']}>
+            <div className={styles['modelRow']}>
+              <div className={styles['modelSummary']}>
+                <span aria-hidden data-provider-icon={provider} data-model-icon={`${model.id} ${model.name ?? ''}`}>
+                  <AiModelBrandMark name={model.name ?? model.id} provider={provider} />
+                </span>
+                <span className={styles['modelSummaryId']} title={model.id}>{model.name ?? model.id}</span>
+                {model.contextWindow !== undefined && <span className={styles['capacity']}>{formatCapacity(model.contextWindow)}</span>}
+                {model.inputModalities?.includes('image') && <span className={styles['vision']}>{t('vision')}</span>}
+              </div>
+              <UiSwitch className={styles['modelSwitch']} checked={false} disabled={disabled}
+                aria-label={model.name ?? model.id} onCheckedChange={enable} />
+            </div>
+          </div>
+        ))}
       </AnimatedRows>
-      <button
-        type="button"
-        className={styles['addModelButton']}
-        disabled={disabled}
-        onClick={() => { onChange([...models, { id: '' }]) }}
-      >
-        <IconPlusOutlineRegular size={14} />
-        {t('addModel')}
-      </button>
-      <Modal
-        open={candidates !== undefined}
-        onClose={closePicker}
-        title={t('fetchTitle')}
-        closeLabel={t('close')}
-        description={t('fetchDescription')}
-        className={styles['fetchDialog'] as string}
-        footer={(
-          <>
-            <Button variant="outline" onClick={closePicker}>{t('cancel')}</Button>
-            <Button
-              variant="outline"
+      <Dialog open={candidates !== undefined} onOpenChange={closePicker}>
+        <DialogContent aria-label={t('fetchTitle')} closeLabel={t('close')} className={'flex max-h-[calc(100dvh-48px)] flex-col overflow-hidden ' + (styles['fetchDialog'])}>
+          <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
+            <DialogHeader className="pr-6">
+              <DialogTitle>{t('fetchTitle')}</DialogTitle>
+              <DialogDescription>{t('fetchDescription')}</DialogDescription>
+            </DialogHeader>
+            <div>
+              <div className={styles['candidateToolbar']}>
+                <UiInput
+                  className={`${styles['input']} ${styles['candidateSearch']}`}
+                  type="search"
+                  value={candidateQuery}
+                  placeholder={t('fetchSearch')}
+                  aria-label={t('fetchSearch')}
+                  {...fetchSearchHandlers}
+                />
+                <UiButton type="button" variant="ghost" size="sm"
+                  disabled={visibleCandidates.length === 0}
+                  onClick={toggleVisibleCandidates}>
+                  {t(allVisibleCandidatesPicked ? 'fetchDeselectAll' : 'fetchSelectAll')}
+                </UiButton>
+              </div>
+              {visibleCandidates.length === 0
+                ? <p className={styles['candidateEmpty']} role="status">{t('fetchNoMatches')}</p>
+                : (
+                  <ul className={styles['candidateList']}>
+                    {visibleCandidates.map((candidate) => {
+                      const checkboxHandlers = { onCheckedChange: () => { toggle(candidate.id) } }
+                      return (
+                        <li key={candidate.id} className={styles['candidate']}>
+                          <UiLabel className={styles['candidateLabel']}>
+                            <UiCheckbox
+
+                              checked={isPicked(candidate.id)}
+                              {...checkboxHandlers}
+                            />
+                            <span className={styles['candidateId']} title={candidate.name ?? candidate.id}>
+                              {candidate.id}
+                            </span>
+                          </UiLabel>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                )}
+            </div>
+          </div>
+          <DialogFooter>
+            <UiButton type="button" variant="outline" onClick={closePicker}>{t('cancel')}</UiButton>
+            <UiButton type="button" variant="outline"
               disabled={emptiesList}
               title={emptiesList ? t('fetchKeepOne') : undefined}
-              onClick={adoptPicked}
-            >
+              onClick={adoptPicked}>
               {t('fetchAdopt')}
-            </Button>
-          </>
-        )}
-      >
-        <div className={styles['candidateToolbar']}>
-          <input
-            className={`${styles['input']} ${styles['candidateSearch']}`}
-            type="search"
-            value={candidateQuery}
-            placeholder={t('fetchSearch')}
-            aria-label={t('fetchSearch')}
-            onChange={(event) => { setCandidateQuery(event.target.value) }}
-          />
-          <Button
-            variant="ghost"
-            size="sm"
-            disabled={visibleCandidates.length === 0}
-            onClick={toggleVisibleCandidates}
-          >
-            {t(allVisibleCandidatesPicked ? 'fetchDeselectAll' : 'fetchSelectAll')}
-          </Button>
-        </div>
-        {visibleCandidates.length === 0
-          ? <p className={styles['candidateEmpty']} role="status">{t('fetchNoMatches')}</p>
-          : (
-            <ul className={styles['candidateList']}>
-              {visibleCandidates.map(candidate => (
-                <li key={candidate.id} className={styles['candidate']}>
-                  <label className={styles['candidateLabel']}>
-                    <input
-                      type="checkbox"
-                      checked={isPicked(candidate.id)}
-                      onChange={() => { toggle(candidate.id) }}
-                    />
-                    <span className={styles['candidateId']} title={candidate.name ?? candidate.id}>
-                      {candidate.id}
-                    </span>
-                  </label>
-                </li>
-              ))}
-            </ul>
-          )}
-      </Modal>
+            </UiButton>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </FoldSection>
   )
 }

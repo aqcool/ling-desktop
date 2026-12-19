@@ -34,6 +34,7 @@ async function bench(options: { declareConversation?: boolean } = {}) {
   if (options.declareConversation !== false) {
     await runtime.root.declare({
       'main': { kind: 'keyed', scope: 'root' },
+      'shell.overlay': { kind: 'list', scope: 'root' },
       'settings.general.group.interaction.item': { kind: 'list', scope: 'root' },
     }, (_props: { renderSlot?: unknown }) => null)
   }
@@ -54,7 +55,7 @@ describe('target-neutral Conversation apply wiring', () => {
     localStorage.setItem('dsh.slot.manual-order.conversation.view.v1', JSON.stringify({ unpinned: ['trajectory'] }))
     try {
       const b = await bench()
-      const header = b.runtime.slots.entries('conversation.session.header')[0]!
+      const header = b.runtime.slots.entries('conversation.session.header.viewMenu')[0]!
       type PinHooks = {
         hooks: { entryPins: ObservableSnapshot<readonly string[]>; entryActions: ObservableSnapshot<boolean> }
         setPinned: (id: string, pinned: boolean) => void
@@ -100,6 +101,7 @@ describe('target-neutral Conversation apply wiring', () => {
 
     await b.runtime.root.declare({
       'main': { kind: 'keyed', scope: 'root' },
+      'shell.overlay': { kind: 'list', scope: 'root' },
       'settings.general.group.interaction.item': { kind: 'list', scope: 'root' },
     }, (_props: { renderSlot?: unknown }) => null)
     b.runtime.renderRoot()

@@ -1,5 +1,5 @@
 /**
- * Model selection plugin, browser half — TWO entries over ONE per-session
+ * The model picker and command search use the same per-session
  * directory owned by ModelDirectoryResolver (`ctx.modelDirectories`). The /model popupSelect
  * contribution and the composer's named `conversation.input.model` seat share
  * one Host-generation `models/catalog` catalog, combine it with the Session's
@@ -22,7 +22,7 @@ import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
 import type {} from '@deepseek-ai/dsh-client-ui-session/client'
 import type { TranslateNS } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { IconDataOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import { modelSelectable, type ModelDirectoryState } from './directory.ts'
+import { modelSelectable, rowId, selectionOf, type ModelDirectoryState } from './directory.ts'
 import { ModelDirectoryResolver } from './service.ts'
 import type { ModelSelectInjected } from './slots.ts'
 import { ModelSelect } from './ModelSelect.tsx'
@@ -42,13 +42,8 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
   }
 }
 
-/** One selectable row's id: an opaque row key (resolved by lookup, never parsed). */
-function rowId(providerId: string, modelId: string): string {
-  return `${providerId}/${modelId}`
-}
-
 /** Flatten the directory into popup rows; failure rows are listed for visibility but never selectable. */
-function optionsOf(directory: ModelDirectoryState, t: TranslateNS<'model'>): SelectOption[] {
+function optionsOf(directory: ModelDirectoryState, t: TranslateNS<'model'>, resolveText: ModelSelectInjected['resolveText']): SelectOption[] {
   const rows: SelectOption[] = []
   for (const group of orderModelProviders(directory.groups)) {
     const name = group.id === 'deepseek-account' ? t('provider.account') : group.name
@@ -56,6 +51,9 @@ function optionsOf(directory: ModelDirectoryState, t: TranslateNS<'model'>): Sel
       rows.push({
         id: rowId(group.id, model.id),
         label: model.name,
+        modelId: model.id,
+        ...(model.badge === undefined ? {} : { badge: resolveText(model.badge.text) }),
+        searchKeys: { fuzzy: [model.name, model.id], substring: [model.description] },
         group: { name: group.id, label: name },
         ...(directory.current !== null
           && directory.current.provider === group.id
@@ -66,7 +64,7 @@ function optionsOf(directory: ModelDirectoryState, t: TranslateNS<'model'>): Sel
   }
   for (const failure of directory.failures) {
     rows.push({
-      id: `failure/${failure.id}`,
+      id: `failure:${encodeURIComponent(failure.id)}`,
       label: failure.id === 'deepseek-account' ? t('provider.account') : failure.name,
       detail: t('option.loadError', { message: failure.message }),
     })
@@ -74,39 +72,10 @@ function optionsOf(directory: ModelDirectoryState, t: TranslateNS<'model'>): Sel
   return rows
 }
 
-/**
- * Resolve a picked row back to its model selection by matching against the loaded
- * groups (the same data the rows were built from — ids stay opaque).
- * @param state - the session's directory snapshot.
- * @param id - the picked row id.
- * @returns the row's model selection, or undefined for failure rows / stale ids.
- */
-function selectionOf(state: ModelDirectoryState, id: string): ModelSelection | undefined {
-  for (const group of state.groups) {
-    for (const model of group.models) {
-      if (rowId(group.id, model.id) !== id) continue
-      const sameRoute = state.current?.provider === group.id && state.current.model === model.id
-      const reasoningEffort = sameRoute
-        ? state.current?.reasoningEffort ?? model.reasoning?.defaultEffort
-        : model.reasoning?.defaultEffort
-      return {
-        provider: group.id,
-        model: model.id,
-        ...reasoningEffort === undefined ? {} : { reasoningEffort },
-      }
-    }
-  }
-  return undefined
-}
-
 /** Dictionary namespace owned by this plugin. */
 const NS = 'model'
 
-/**
- * Required services: the contribution registry, the seat's slot registry, locale, the service's own faces, and the
- * `uiResponsive` owner of the seat's `useMobile` prop.
- */
-export const inject = ['commandUi', 'locale', 'sessions', 'slots', 'remote', 'remote.session', 'remote.models', 'remote.subagents', 'uiResponsive']
+export const inject = ['commandUi', 'locale', 'sessions', 'slots', 'remote', 'remote.session', 'remote.models', 'remote.subagents']
 
 /**
  * Client plugin body: mount ModelDirectoryResolver, register the `model` dictionaries,
@@ -120,6 +89,7 @@ export function apply(ctx: ClientContext): void {
   // Non-slot faces (the command description, the popup option builder) read
   // through the bound translate; the seat component reads the standard seat.
   const t = ctx.locale.bind(NS)
+  const resolveText: ModelSelectInjected['resolveText'] = text => ctx.locale.resolveText(text)
 
   ctx.plugin(ModelDirectoryResolver)
 
@@ -146,7 +116,7 @@ export function apply(ctx: ClientContext): void {
           if (!available(session.sessionId)) {
             throw new Error('model selection is unavailable for addressed subagent sessions')
           }
-          return optionsOf(await models.directoryFor(session.sessionId).load(), t)
+          return optionsOf(await models.directoryFor(session.sessionId).load(), t, resolveText)
         },
         onSelect: async (option, session) => {
           if (!available(session.sessionId)) {
@@ -168,9 +138,10 @@ export function apply(ctx: ClientContext): void {
   })
 
   // Entry 2: the composer's named model seat over the SAME directory.
-  ctx.inject(['slots', 'modelDirectories'], (scope: ClientContext) => {
+  ctx.inject(['slots', 'modelDirectories', 'commandUi'], (scope: ClientContext) => {
     const models = scope.modelDirectories
     const sessions = scope.sessions
+    const command = scope.get('commandUi') as CommandUiContract
     scope.slots.inject('conversation.input.model', () => scope.slots.register({
       name: 'conversation.input.model',
       locale: NS,
@@ -185,10 +156,11 @@ export function apply(ctx: ClientContext): void {
         return {
           available,
           directory: directory.store,
+          openSearch: () => command.openPopup('model', { sessionId }),
           load: () => {
             if (available) directory.load().catch(() => { /* surfaced on the store */ })
           },
-          resolveText: text => ctx.locale.resolveText(text),
+          resolveText,
           select: (selection: ModelSelection) => available
             ? directory.select(selection)
             : Promise.resolve(undefined),

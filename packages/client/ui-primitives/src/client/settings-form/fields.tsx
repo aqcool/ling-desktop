@@ -6,10 +6,12 @@
  * single point where a draft becomes a document mutation.
  */
 
-import { useState, type ReactNode } from 'react'
+import { Button as UiButton } from '../components/ui/button.tsx'
+import { useCallback, useState, type ChangeEvent, type ReactNode } from 'react'
+import { Input as ShadcnInput } from '../components/ui/input.tsx'
+import { Label as ShadcnLabel } from '../components/ui/label.tsx'
 import { IconInfoOutlineRegular } from '../icons/index.tsx'
 import { Tag } from '../Tag.tsx'
-import css from './fields.module.css'
 
 /** What every settings field control needs regardless of its value type. */
 export interface SettingsFieldProps {
@@ -39,6 +41,12 @@ export interface SettingsFieldProps {
   onReset: () => void
 }
 
+function useFieldChange(onEdit: SettingsFieldProps['onEdit']) {
+  return useCallback((event: ChangeEvent<HTMLInputElement>) => {
+    onEdit(event.currentTarget.value)
+  }, [onEdit])
+}
+
 /**
  * A staged value field. `numeric` only hints the keypad: which drafts a field
  * accepts is decided by its spec, so the control never silently rewrites what
@@ -56,45 +64,53 @@ export function SettingsValueField(props: Omit<SettingsFieldProps, 'hint'> & {
   /** Placeholder shown while the draft is empty. */
   placeholder?: string
 }) {
+  const handleChange = useFieldChange(props.onEdit)
   const [helpOpen, setHelpOpen] = useState(false)
   const helpId = `${props.id}-help`
   const messageId = `${props.id}-message`
   const hasMessage = props.invalid || Boolean(props.hint)
   const description = [hasMessage ? messageId : '', helpOpen ? helpId : ''].filter(Boolean).join(' ')
+  const handleButtonClick = useCallback(() => { setHelpOpen(!helpOpen) }, [setHelpOpen, helpOpen])
   return (
-    <div className={css.field}>
-      <div className={css.head}>
-        <div className={css.labelGroup}>
-          <label className={css.label} htmlFor={props.id}>{props.label}</label>
+    <div className="flex flex-col gap-1.5" data-slot="settings-value-field">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-1.5">
+          <ShadcnLabel className="text-sm font-medium text-foreground" htmlFor={props.id}>
+            {props.label}
+          </ShadcnLabel>
           {props.help !== undefined
             ? (
-              <button type="button" className={css.helpButton}
-                aria-label={props.help.label} aria-expanded={helpOpen} aria-controls={helpId}
-                onClick={() => { setHelpOpen(!helpOpen) }}>
+              <UiButton variant="ghost" size="icon-xs"
+                type="button"
+                className="inline-flex items-center justify-center"
+                aria-label={props.help.label}
+                aria-expanded={helpOpen}
+                aria-controls={helpId}
+                onClick={handleButtonClick}
+              >
                 <IconInfoOutlineRegular size={12} />
-              </button>
+              </UiButton>
             )
             : null}
         </div>
         {props.overridden
           ? (
-            <span className={css.badges}>
+            <span className="inline-flex items-center gap-1.5">
               <Tag tone="neutral">{props.overriddenLabel}</Tag>
-              <button
+              <UiButton variant="ghost" size="sm"
                 type="button"
-                className={css.reset}
+                className="disabled:cursor-not-allowed disabled:opacity-45"
                 disabled={props.disabled}
                 onClick={props.onReset}
               >
                 {props.resetLabel}
-              </button>
+              </UiButton>
             </span>
           )
           : null}
       </div>
-      <input
+      <ShadcnInput
         id={props.id}
-        className={css.input}
         type="text"
         {...props.numeric === true ? { inputMode: 'numeric' as const } : {}}
         {...props.invalid ? { 'aria-invalid': true } : {}}
@@ -102,13 +118,29 @@ export function SettingsValueField(props: Omit<SettingsFieldProps, 'hint'> & {
         value={props.text}
         placeholder={props.placeholder ?? ''}
         disabled={props.disabled}
-        onChange={(event) => { props.onEdit(event.target.value) }}
+        onChange={handleChange}
       />
       {hasMessage
-        ? <p id={messageId} className={props.invalid ? css.invalid : css.hint}>{props.invalid ? props.invalidLabel : props.hint}</p>
+        ? (
+          <p
+            id={messageId}
+            className={props.invalid ? 'text-xs leading-relaxed text-destructive' : 'text-xs leading-relaxed text-muted-foreground'}
+          >
+            {props.invalid ? props.invalidLabel : props.hint}
+          </p>
+        )
         : null}
       {props.help !== undefined && helpOpen
-        ? <div id={helpId} className={css.help} role="region" aria-label={props.help.label}>{props.help.content}</div>
+        ? (
+          <div
+            id={helpId}
+            className="mt-1 rounded-xl border border-border/70 bg-muted/40 p-3 text-xs leading-relaxed text-muted-foreground"
+            role="region"
+            aria-label={props.help.label}
+          >
+            {props.help.content}
+          </div>
+        )
         : null}
     </div>
   )
@@ -128,24 +160,26 @@ export function SettingsSecretField(props: Pick<SettingsFieldProps, 'id' | 'labe
   /** Copy describing the configured state. */
   stateLabel: string
 }) {
+  const handleChange = useFieldChange(props.onEdit)
   return (
-    <div className={css.field}>
-      <div className={css.head}>
-        <label className={css.label} htmlFor={props.id}>{props.label}</label>
-        <span className={css.badges}>
+    <div className="flex flex-col gap-1.5" data-slot="settings-secret-field">
+      <div className="flex items-center justify-between gap-2">
+        <ShadcnLabel className="text-sm font-medium text-foreground" htmlFor={props.id}>
+          {props.label}
+        </ShadcnLabel>
+        <span className="inline-flex items-center gap-1.5">
           <Tag tone={props.configured ? 'neutral' : 'quiet'}>{props.stateLabel}</Tag>
         </span>
       </div>
-      <input
+      <ShadcnInput
         id={props.id}
-        className={css.input}
         type="password"
         autoComplete="new-password"
         value={props.text}
         disabled={props.disabled}
-        onChange={(event) => { props.onEdit(event.target.value) }}
+        onChange={handleChange}
       />
-      <p className={css.hint}>{props.hint}</p>
+      <p className="text-xs leading-relaxed text-muted-foreground">{props.hint}</p>
     </div>
   )
 }

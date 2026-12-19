@@ -1,10 +1,12 @@
 /** Slot and Factory declaration tree with page-linked selection, picking, and details. */
 
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import type { CSSProperties, KeyboardEvent, PointerEvent as ReactPointerEvent, ReactNode } from 'react'
+import type { CSSProperties, KeyboardEvent, ReactNode } from 'react'
 import {
-  Button, IconChevronDownOutlineRegular, IconChevronRightOutlineRegular, JsonTree,
-  IconCursorOutlineRegular, IconInspectOutlineRegular, IconScreenshotOutlineRegular, Tooltip,
+  ResizablePanelGroup, ResizableHandle, ResizablePanel, useResizablePanelRef,
+  TooltipContent, TooltipTrigger, UiTooltip, UiButton, CollapsibleContent, Collapsible, CollapsibleTrigger,
+  IconChevronDownOutlineRegular, IconChevronRightOutlineRegular, JsonTree, IconCursorOutlineRegular, IconInspectOutlineRegular,
+  IconScreenshotOutlineRegular,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { JsonTreeLabels } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type {
@@ -18,7 +20,7 @@ import {
 } from './slot-dom.ts'
 import { inspectProps } from './inspect-value.ts'
 import { readOccurrenceDetails } from './react-occurrence.ts'
-import css from './slot-inspector.module.css'
+import css from './slot-inspector.styles.ts'
 
 /** Injection face of the Slot inspector tab. */
 export interface SlotInspectorInjected {
@@ -206,18 +208,20 @@ function PropsDisclosure({
   const data = useMemo(() => inspectProps(value), [value])
   const labels = useMemo(() => jsonTreeLabels(t), [t])
   return (
-    <details className={css.propDisclosure} open={open}>
-      <summary className={css.propSummary}>{label}</summary>
-      <div className={css.propTree}>
-        <JsonTree
-          data={data}
-          label={label}
-          labels={labels}
-          copyable={false}
-          collapsedStringLines={2}
-        />
-      </div>
-    </details>
+    <Collapsible className={css.propDisclosure} defaultOpen={open}>
+      <CollapsibleTrigger type="button" className={css.propSummary}>{label}</CollapsibleTrigger>
+      <CollapsibleContent>
+        <div className={css.propTree}>
+          <JsonTree
+            data={data}
+            label={label}
+            labels={labels}
+            copyable={false}
+            collapsedStringLines={2}
+          />
+        </div>
+      </CollapsibleContent>
+    </Collapsible>
   )
 }
 
@@ -285,17 +289,18 @@ const OccurrenceRow = memo(function OccurrenceRow({
   readonly onLocate: (element: HTMLElement) => void
   readonly t: SlotInspectorProps['t']
 }): ReactNode {
+  const handleButtonClick = useCallback(() => { onToggle(occurrence.element) }, [onToggle, occurrence])
+  const revealHandlers = { onClick: () => { onLocate(occurrence.element) } } satisfies React.ComponentProps<typeof UiButton>
   return (
     <li className={css.occurrenceItem}>
       <div className={css.occurrenceRow}>
-        <button
+        <UiButton variant="ghost" size="sm"
           type="button"
           className={css.occurrence}
           data-slot-occurrence=""
           aria-pressed={selected}
           aria-expanded={expanded}
-          onClick={() => { onToggle(occurrence.element) }}
-        >
+          onClick={handleButtonClick}>
           <span className={css.occurrenceChevron} aria-hidden="true">
             {expanded
               ? <IconChevronDownOutlineRegular />
@@ -306,18 +311,20 @@ const OccurrenceRow = memo(function OccurrenceRow({
           {occurrence.plugin !== undefined && (
             <span className={css.occurrencePlugin}>{packageNameOf(occurrence.plugin)}</span>
           )}
-        </button>
-        <Tooltip label={t('action.reveal')} side="left" portal>
-          <button
-            type="button"
-            className={css.occurrenceLocate}
-            data-slot-occurrence-locate=""
-            aria-label={t('action.reveal')}
-            onClick={() => { onLocate(occurrence.element) }}
-          >
-            <IconInspectOutlineRegular size={13} />
-          </button>
-        </Tooltip>
+        </UiButton>
+        <UiTooltip>
+          <TooltipTrigger asChild>
+            <UiButton variant="ghost" size="icon-sm"
+              type="button"
+              className={css.occurrenceLocate}
+              data-slot-occurrence-locate=""
+              aria-label={t('action.reveal')}
+              {...revealHandlers}>
+              <IconInspectOutlineRegular size={13} />
+            </UiButton>
+          </TooltipTrigger>
+          <TooltipContent side="left" portal>{t('action.reveal')}</TooltipContent>
+        </UiTooltip>
       </div>
       {expanded && <OccurrenceDetailsView occurrence={occurrence} revision={revision} t={t} />}
     </li>
@@ -460,13 +467,19 @@ export function SlotInspectorView(props: SlotInspectorProps): ReactNode {
   const [picking, setPicking] = useState(false)
   const [pickedHover, setPickedHover] = useState<{ readonly target: SlotTarget; readonly anchor: Element }>()
   const [boxes, setBoxes] = useState(false)
-  const [treeWidth, setTreeWidth] = useState(56)
   const [highlighter] = useState(() => new SlotHighlightController())
   const [overlay] = useState(() => new SlotOverlayController())
+  const treePanel = useResizablePanelRef()
+  const resizeTreeByKey = useCallback((event: KeyboardEvent) => {
+    const panel = treePanel.current
+    if (!panel || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return
+    event.preventDefault()
+    event.stopPropagation()
+    panel.resize(`${panel.getSize().asPercentage + (event.key === 'ArrowLeft' ? -2 : 2)}%`)
+  }, [treePanel])
   const selectTargetRef = useRef<(target: SlotTarget, flash: boolean) => void>(() => undefined)
   const rowRefs = useRef(new Map<string, HTMLElement>())
   const focusedSelection = useRef<string | undefined>(undefined)
-  const drag = useRef<{ pointerId: number } | undefined>(undefined)
   const occurrencesRef = useRef<{ readonly targetKey: string | undefined; readonly list: readonly SlotOccurrence[] }>({
     targetKey: undefined,
     list: EMPTY_OCCURRENCES,
@@ -507,6 +520,12 @@ export function SlotInspectorView(props: SlotInspectorProps): ReactNode {
   }, [model, highlighter])
   selectTargetRef.current = selectTarget
 
+  useEffect(() => {
+    const root = document.documentElement.classList
+    const classes = css.inspectorDocument.split(/\s+/)
+    root.add(...classes)
+    return () => { root.remove(...classes) }
+  }, [])
   useEffect(() => () => { highlighter.dispose() }, [highlighter])
   useEffect(() => {
     overlay.start()
@@ -677,26 +696,6 @@ export function SlotInspectorView(props: SlotInspectorProps): ReactNode {
     }
   }
 
-  const beginTreeResize = (event: ReactPointerEvent<HTMLDivElement>): void => {
-    if (event.button !== 0) return
-    event.preventDefault()
-    event.currentTarget.setPointerCapture(event.pointerId)
-    drag.current = { pointerId: event.pointerId }
-  }
-  const resizeTree = (event: ReactPointerEvent<HTMLDivElement>): void => {
-    if (drag.current?.pointerId !== event.pointerId) return
-    if (window.innerWidth <= 0) return
-    const percent = (event.clientX / window.innerWidth) * 100
-    setTreeWidth(Math.min(75, Math.max(20, percent)))
-  }
-  const endTreeResize = (event: ReactPointerEvent<HTMLDivElement>): void => {
-    if (drag.current?.pointerId !== event.pointerId) return
-    drag.current = undefined
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId)
-    }
-  }
-
   let statusText: string | undefined
   if (picking) statusText = props.t('picker.instructions')
   else if (selectedTarget !== undefined && selectedOccurrences.length === 0) statusText = props.t('status.notMounted')
@@ -709,32 +708,30 @@ export function SlotInspectorView(props: SlotInspectorProps): ReactNode {
       aria-label={props.t('tab.title')}
     >
       <div className={css.toolbar} role="toolbar" aria-label={props.t('tree.label')}>
-        <Tooltip label={props.t('action.pick')} side="bottom" portal>
-          <Button
-            variant="ghost"
-            size="sm"
-            className={css.iconButton}
-            aria-label={props.t('action.pick')}
-            aria-pressed={picking}
-            icon={<IconCursorOutlineRegular size={14} />}
-            onClick={togglePicking}
-          />
-        </Tooltip>
-        <Tooltip label={props.t('action.boxes')} side="bottom" portal>
-          <Button
-            variant="ghost"
-            size="sm"
-            className={css.iconButton}
-            aria-label={props.t('action.boxes')}
-            aria-pressed={boxes}
-            icon={<IconScreenshotOutlineRegular size={14} />}
-            onClick={toggleBoxes}
-          />
-        </Tooltip>
+        <UiTooltip>
+          <TooltipTrigger asChild>
+            <UiButton type="button" variant="ghost" size="icon-sm"
+              className={css.iconButton}
+              aria-label={props.t('action.pick')}
+              aria-pressed={picking}
+              onClick={togglePicking}><IconCursorOutlineRegular size={14} /></UiButton>
+          </TooltipTrigger>
+          <TooltipContent side="bottom" portal>{props.t('action.pick')}</TooltipContent>
+        </UiTooltip>
+        <UiTooltip>
+          <TooltipTrigger asChild>
+            <UiButton type="button" variant="ghost" size="icon-sm"
+              className={css.iconButton}
+              aria-label={props.t('action.boxes')}
+              aria-pressed={boxes}
+              onClick={toggleBoxes}><IconScreenshotOutlineRegular size={14} /></UiButton>
+          </TooltipTrigger>
+          <TooltipContent side="bottom" portal>{props.t('action.boxes')}</TooltipContent>
+        </UiTooltip>
         {statusText !== undefined && <span className={css.status} role="status">{statusText}</span>}
       </div>
-      <div className={css.workspace}>
-        <div className={css.treePane} style={{ width: `${treeWidth}%` }}>
+      <ResizablePanelGroup orientation="horizontal" className={css.workspace}>
+        <ResizablePanel panelRef={treePanel} className={css.treePane} defaultSize="56%" minSize="20%" maxSize="75%">
           <div className={css.scroller}>
             {rows.length === 0
               ? <div className={css.empty}>{props.t('tree.empty')}</div>
@@ -748,20 +745,22 @@ export function SlotInspectorView(props: SlotInspectorProps): ReactNode {
                     const disclosureIcon = open
                       ? <IconChevronDownOutlineRegular size={12} />
                       : <IconChevronRightOutlineRegular size={12} />
+                    const buttonHandlers = {
+                      onClick: (event) => {
+                        event.stopPropagation()
+                        toggle(row.key)
+                      },
+                    } satisfies React.ComponentProps<typeof UiButton>
                     const disclosure = hasChildren
                       ? (
-                        <button
+                        <UiButton variant="ghost" size="sm"
                           type="button"
                           className={css.disclosure}
                           tabIndex={-1}
                           aria-label={toggleLabel}
-                          onClick={(event) => {
-                            event.stopPropagation()
-                            toggle(row.key)
-                          }}
-                        >
+                          {...buttonHandlers}>
                           {disclosureIcon}
-                        </button>
+                        </UiButton>
                       )
                       : <span className={css.disclosureSpacer} aria-hidden="true" />
                     const registrations = node.type === 'slot' ? node.occupants.length : undefined
@@ -836,33 +835,9 @@ export function SlotInspectorView(props: SlotInspectorProps): ReactNode {
                 </div>
               )}
           </div>
-        </div>
-        <div
-          className={css.splitter}
-          role="separator"
-          tabIndex={0}
-          aria-label={props.t('tree.resize')}
-          aria-orientation="vertical"
-          aria-valuemin={20}
-          aria-valuemax={75}
-          aria-valuenow={Math.round(treeWidth)}
-          onPointerDown={beginTreeResize}
-          onPointerMove={resizeTree}
-          onPointerUp={endTreeResize}
-          onPointerCancel={endTreeResize}
-          onLostPointerCapture={endTreeResize}
-          onKeyDown={(event) => {
-            let next: number | undefined
-            if (event.key === 'ArrowLeft') next = treeWidth - 2
-            else if (event.key === 'ArrowRight') next = treeWidth + 2
-            else if (event.key === 'Home') next = 20
-            else if (event.key === 'End') next = 75
-            if (next === undefined) return
-            event.preventDefault()
-            setTreeWidth(Math.min(75, Math.max(20, next)))
-          }}
-        />
-        <div className={css.detailsPane}>
+        </ResizablePanel>
+        <ResizableHandle aria-label={props.t('tree.resize')} disableDoubleClick onKeyDownCapture={resizeTreeByKey} />
+        <ResizablePanel className={css.detailsPane}>
           <DetailsPane
             node={selectedNode}
             occurrences={selectedOccurrences}
@@ -874,8 +849,8 @@ export function SlotInspectorView(props: SlotInspectorProps): ReactNode {
             onLocate={locateOccurrence}
             t={props.t}
           />
-        </div>
-      </div>
+        </ResizablePanel>
+      </ResizablePanelGroup>
     </section>
   )
 }

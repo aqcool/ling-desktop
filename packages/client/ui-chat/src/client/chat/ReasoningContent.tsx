@@ -1,10 +1,10 @@
 /** Official reasoning content and its default Body Slot adapter. */
 import { memo, useMemo } from 'react'
-import { MarkdownText } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { FactoryComponentPropsOf, PropsRenderFactories, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
+import { AiReasoning, MarkdownText } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import type { FactoryComponentPropsOf, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { markdownLabels } from '../markdown-labels.ts'
 
-type ReasoningBodyProps = PropsRuntime<'conversation.chat.reasoning.body'> & PropsRenderFactories
+type ReasoningBodyProps = PropsRuntime<'conversation.chat.reasoning.body'>
 
 /**
  * Render compact reasoning with caller-supplied labels or Chat's defaults.
@@ -16,11 +16,7 @@ export const ReasoningContent = memo(function ReasoningContent({ text, running, 
   return <MarkdownText text={text} streaming={running} labels={resolvedLabels} variant="compact" />
 })
 
-/**
- * Render the default Body through the same Factory available to third-party wrappers.
- * @param props - display-ready reasoning and the framework's Factory renderer.
- * @returns an occurrence of the official reasoning Content Factory.
- */
-export function DefaultReasoningBody({ text, running, renderFactorySlot }: ReasoningBodyProps) {
-  return renderFactorySlot('conversation.chat.reasoning.content', { text, running })
+/** Native disclosure for the default body. Plugins can still request the Markdown factory. */
+export function DefaultReasoningBody({ text, running }: ReasoningBodyProps) {
+  return <AiReasoning steps={[{ id: 'thought', kind: 'thought', text }]} streaming={running} />
 }

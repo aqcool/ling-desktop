@@ -5,6 +5,7 @@ import type { PairingCredential, PairingTicket } from '../src/pairing-types.ts'
 import { PairingRequests } from '../src/pairing-requests.ts'
 import { newBrowserIdentity } from '../src/remote-auth.ts'
 import { mountPairing, type PairingRecovery } from '../src/anonymous/pairing.ts'
+import { pairingStyles } from '../src/anonymous/styles.ts'
 import { pairingLocales, pairingMethodLabels } from '../src/anonymous/locales.ts'
 
 const recovery: PairingRecovery = {
@@ -55,7 +56,7 @@ function fixture(language = 'zh', overrides: Partial<PairingRecovery> = {}) {
   })
   const navigate = vi.fn<(value: string) => void>()
   const method = document.querySelector<HTMLElement>('#pairing-method')!
-  dispose = mountPairing(method, {}, language === 'zh' ? pairingLocales.zh : pairingLocales.en,
+  dispose = mountPairing(method, pairingStyles, language === 'zh' ? pairingLocales.zh : pairingLocales.en,
     pairingMethodLabels[language] ?? pairingMethodLabels.en, { request, navigate }, policy)
   return {
     request, navigate, pool, issue,
@@ -489,7 +490,7 @@ it.each([
 it('waits for an attached browsing context before mounting', () => {
   const detached = document.implementation.createHTMLDocument('Detached')
   const method = detached.createElement('div')
-  const release = mountPairing(method, {}, pairingLocales.en, pairingMethodLabels.en,
+  const release = mountPairing(method, pairingStyles, pairingLocales.en, pairingMethodLabels.en,
     { request: vi.fn<typeof fetch>(), navigate: vi.fn() }, recovery)
   release()
   expect(method.childNodes).toHaveLength(0)

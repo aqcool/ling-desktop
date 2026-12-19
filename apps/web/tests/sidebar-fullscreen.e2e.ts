@@ -1,10 +1,10 @@
-/** Native fullscreen material changes through the shipped sidebar composition. */
+/** Native fullscreen background and control transitions through the shipped sidebar composition. */
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
 import { expect, it } from 'vitest'
 import { launchWebScaffold } from './scaffold.ts'
 
-it.each(['light', 'dark'] as const)('fades the macOS fullscreen fill without fading content in %s mode', async (colorScheme) => {
+it.each(['light', 'dark'] as const)('keeps the macOS frame and sidebar colors stable across fullscreen in %s mode', async (colorScheme) => {
   const scaffold = await launchWebScaffold({
     extraOverlayPath: fileURLToPath(new URL('./pin-browse-picker.overlay.yml', import.meta.url)),
   })
@@ -15,73 +15,42 @@ it.each(['light', 'dark'] as const)('fades the macOS fullscreen fill without fad
       await page.goto(scaffold.authenticatedUrl)
       await page.getByRole('button', { name: 'Collapse sidebar', exact: true }).waitFor()
       await page.evaluate(() => { document.documentElement.dataset.platform = 'darwin' })
-      const column = page.locator('[data-slot="sidebar"]').locator('..')
-      await column.evaluate((el) => {
+      const frame = page.locator('[data-shell-bottom]').locator('..')
+      await frame.evaluate((el) => {
         for (const animation of el.getAnimations({ subtree: true })) animation.finish()
       })
 
-      // The preload marker is emulated here; native window animation is checked on macOS Desktop.
-      for (const fullscreen of [true, false]) {
-        const sample = await column.evaluate((el, fullscreen) => {
-          const root = document.documentElement
-          root.toggleAttribute('data-fullscreen', fullscreen)
-          getComputedStyle(el).getPropertyValue('--dsh-sidebar-fullscreen-fill')
-          const animations = el.getAnimations({ subtree: true })
-          const backing = animations.find(animation =>
-            animation instanceof CSSTransition && animation.transitionProperty === '--dsh-sidebar-fullscreen-fill'
-            && animation.effect instanceof KeyframeEffect && animation.effect.target === el)
-          if (backing === undefined || !(backing.effect instanceof KeyframeEffect)) {
-            throw new Error('Fullscreen fill transition is missing')
-          }
-          /** Alpha of a computed CSS color, read through a canvas so every color syntax resolves. */
-          const alpha = (color: string): number => {
-            const canvas = document.createElement('canvas').getContext('2d')!
-            canvas.fillStyle = color
-            canvas.fillRect(0, 0, 1, 1)
-            return canvas.getImageData(0, 0, 1, 1).data[3]! / 255
-          }
-          try {
-            for (const animation of animations) {
-              animation.pause()
-              animation.currentTime = Number(animation.effect!.getComputedTiming().duration) / 2
-            }
+      const expected = colorScheme === 'light'
+        ? { frame: 'rgb(248, 248, 248)', sidebar: 'rgb(249, 249, 249)' }
+        : { frame: 'rgb(19, 20, 24)', sidebar: 'rgb(19, 20, 24)' }
+      for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+        await page.emulateMedia({ reducedMotion })
+        for (const fullscreen of [true, false]) {
+          const sample = await frame.evaluate((el, fullscreen) => {
+            document.documentElement.toggleAttribute('data-fullscreen', fullscreen)
             const style = getComputedStyle(el)
+            const sidebar = getComputedStyle(el.querySelector('[data-slot="sidebar"]')!.parentElement!)
             const button = el.querySelector('[data-slot="sidebar.session.action"] button')!
-            return {
-              endpoints: backing.effect.getKeyframes().map(keyframe => alpha(String(keyframe['--dsh-sidebar-fullscreen-fill']))),
-              duration: backing.effect.getComputedTiming().duration,
-              alpha: alpha(style.getPropertyValue('--dsh-sidebar-fullscreen-fill')),
-              position: style.position,
-              isolation: style.isolation,
+            const result = {
+              frame: style.backgroundColor,
+              image: style.backgroundImage,
+              sidebar: sidebar.backgroundColor,
+              position: sidebar.position,
+              isolation: sidebar.isolation,
               contentOpacity: getComputedStyle(button).opacity,
               controlFade: button.getAnimations().some(animation =>
                 animation instanceof CSSTransition && animation.transitionProperty === 'background-color'),
+              transitions: el.getAnimations({ subtree: true }).filter(animation => animation instanceof CSSTransition).length,
             }
-          } finally {
-            for (const animation of animations) animation.finish()
-          }
-        }, fullscreen)
-        expect(sample.endpoints).toEqual(fullscreen ? [0, 1] : [1, 0])
-        expect(sample.duration).toBe(200)
-        expect(sample.alpha).toBeGreaterThan(0)
-        expect(sample.alpha).toBeLessThan(1)
-        // A positioned or isolated column would trap sidebar overlays below the centre column.
-        expect(sample.position).toBe('static')
-        expect(sample.isolation).toBe('auto')
-        expect(sample.contentOpacity).toBe('1')
-        expect(sample.controlFade).toBe(true)
-      }
-
-      await page.emulateMedia({ reducedMotion: 'reduce' })
-      for (const fullscreen of [true, false]) {
-        const sample = await column.evaluate((el, fullscreen) => {
-          document.documentElement.toggleAttribute('data-fullscreen', fullscreen)
-          return {
-            fill: getComputedStyle(el).getPropertyValue('--dsh-sidebar-fullscreen-fill') !== 'rgba(0, 0, 0, 0)',
-            transitions: el.getAnimations({ subtree: true }).filter(animation => animation instanceof CSSTransition).length,
-          }
-        }, fullscreen)
-        expect(sample).toEqual({ fill: fullscreen, transitions: 0 })
+            for (const animation of el.getAnimations({ subtree: true })) animation.finish()
+            return result
+          }, fullscreen)
+          expect(sample).toMatchObject({
+            ...expected, image: 'none', position: 'static', isolation: 'auto', contentOpacity: '1',
+            controlFade: reducedMotion === 'no-preference',
+          })
+          if (reducedMotion === 'reduce') expect(sample.transitions).toBe(0)
+        }
       }
     } finally {
       await browser.close()

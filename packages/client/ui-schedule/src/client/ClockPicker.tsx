@@ -1,3 +1,4 @@
+import { Command, CommandList, CommandGroup, CommandItem } from '@deepseek-ai/dsh-client-ui-primitives/client'
 /**
  * Three-column clock picker for one staged Run time value.
  *
@@ -6,11 +7,9 @@
  */
 import { useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent, ReactNode, RefObject } from 'react'
-import clsx from 'clsx'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { PickerPopover } from './PickerPopover.tsx'
 import type { TaskManagerKey } from './task-manager-locales.ts'
-import css from './ClockPicker.module.css'
 
 /** Row copy of the task manager namespace, as the pickers receive it. */
 type Translate = PropsLocale<'schedule.manager'>['t']
@@ -76,8 +75,6 @@ export interface ClockPickerProps {
   readonly open: boolean
   /** The row's trigger button, which anchors the panel. */
   readonly anchorRef: RefObject<HTMLButtonElement | null>
-  /** CSS anchor name assigned to the row trigger. */
-  readonly anchorName: string
   /** The staged clock text. */
   readonly value: string
   /** Stage one picked `HH:MM:SS` clock. */
@@ -99,7 +96,7 @@ export interface ClockPickerProps {
  * @param props - open state, the trigger, the staged clock, the pick and close callbacks, the seconds-column switch, and row copy.
  * @returns the anchored panel while open, and nothing while closed.
  */
-export function ClockPicker({ open, anchorRef, anchorName, value, onPick, onClose, seconds = true, t }: ClockPickerProps): ReactNode {
+export function ClockPicker({ open, anchorRef, value, onPick, onClose, seconds = true, t }: ClockPickerProps): ReactNode {
   const columns = seconds ? COLUMNS : COLUMNS.slice(0, 2)
   const refs = useRef(new Map<string, HTMLDivElement>())
   const valueRef = useRef(value)
@@ -187,32 +184,36 @@ export function ClockPicker({ open, anchorRef, anchorName, value, onPick, onClos
   return <PickerPopover
     open={open}
     anchorRef={anchorRef}
-    anchorName={anchorName}
     label={t('timing.time')}
-    className={css.clock}
+    className="w-max flex-row gap-0.5 p-[3px]"
     onClose={onClose}
   >
     {columns.map((column, at) => (
-      <div key={column.label} role="listbox" aria-label={t(column.label)} className={css.column}>
-        {column.options.map((option, index) => (
-          <div
-            key={option}
-            ref={(element) => {
-              const key = `${at}:${index}`
-              if (element === null) refs.current.delete(key)
-              else refs.current.set(key, element)
-            }}
-            role="option"
-            aria-selected={option === picked[at]}
-            tabIndex={
-              (cursor.column === at ? cursor.index : columnIndices[at]) === index ? 0 : -1
-            }
-            className={clsx(css.option, option === picked[at] && css.selected)}
-            onClick={() => { pick(at, option, index) }}
-            onKeyDown={(event) => { onOptionKeyDown(event, at, index, option, column.options.length) }}
-          ><span className={css.optionLabel}>{option}</span></div>
-        ))}
-      </div>
+      <Command key={column.label} shouldFilter={false} disablePointerSelection vimBindings={false}
+        label={t(column.label)} value={picked[at] ?? ''} className="h-auto w-[52px]">
+        <CommandList label={t(column.label)} className="max-h-[min(216px,calc(100dvh-30px))] overscroll-contain">
+          <CommandGroup>
+            {column.options.map((option, index) => {
+              const commandItemHandlers = {
+                ref: (element) => {
+                  const key = `${at}:${index}`
+                  if (element === null) refs.current.delete(key)
+                  else refs.current.set(key, element)
+                },
+                onSelect: () => { pick(at, option, index) },
+                onKeyDown: (event) => { onOptionKeyDown(event, at, index, option, column.options.length) },
+              } satisfies React.ComponentProps<typeof CommandItem>
+              return (
+                <CommandItem key={option} value={option} className="justify-center"
+                  {...commandItemHandlers}
+                  tabIndex={(cursor.column === at ? cursor.index : columnIndices[at]) === index ? 0 : -1}>
+                  {option}
+                </CommandItem>
+              )
+            })}
+          </CommandGroup>
+        </CommandList>
+      </Command>
     ))}
   </PickerPopover>
 }

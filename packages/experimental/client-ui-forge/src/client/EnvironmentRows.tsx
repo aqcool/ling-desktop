@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import {
-  Button, IconBranchOutlineRegular, IconEllipsisOutlineRegular, IconFilesDiffOutlineRegular, IconWarningTriangleOutlineRegular,
-  MarqueeText, Menu, StateDot, Tooltip, useHoverMarquee,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+  MenuNavigation, DropdownMenu, UiButton, TooltipContent, TooltipTrigger, UiTooltip, IconBranchOutlineRegular,
+  IconEllipsisOutlineRegular, IconFilesDiffOutlineRegular, IconWarningTriangleOutlineRegular, MarqueeText,
+  StateDot, useHoverMarquee, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { HostObservable, InjectFace, PropsLocale, PropsRenderFactories, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { RemoteHostFacts } from '@deepseek-ai/dsh-api-remotes/client'
 import type {} from '@deepseek-ai/dsh-client-ui-context-menu/client'
@@ -14,7 +14,7 @@ import type { NS } from './locales.ts'
 import type { PanelSnapshot } from './source.ts'
 import { ReasonButton } from './ReasonButton.tsx'
 import { openChangeRequestOf } from './status.ts'
-import css from './Forge.module.css'
+import css from './Forge.styles.ts'
 
 /** Business face of the checkout row. */
 export interface CheckoutRowInjected {
@@ -117,23 +117,22 @@ export function CheckoutRow({
           {label.missing ? <IconWarningTriangleOutlineRegular size={16} /> : <IconBranchOutlineRegular size={16} />}
         </span>
         <span data-row-part="content">
-          <Tooltip label={label.tooltip} side="left" delayMs={500}>
-            <MarqueeText ref={nameRef} className={css.envName} tabIndex={0}>{name}</MarqueeText>
-          </Tooltip>
+          <UiTooltip delayMs={500}>
+            <TooltipTrigger asChild>
+              <MarqueeText ref={nameRef} className={css.envName} tabIndex={0}>{name}</MarqueeText>
+            </TooltipTrigger>
+            <TooltipContent side="left" portal={false}>{label.tooltip}</TooltipContent>
+          </UiTooltip>
         </span>
       </span>
       <span data-row-part="trailing">
         <span className={css.envNote}>{label.kind}</span>
         {label.missing && (
-          <Button
-            size="sm"
-            variant="outline"
+          <UiButton type="button" variant="outline" size="sm"
             disabled={state.worktree.restoration !== null}
-            icon={state.worktree.restoration === null ? undefined : <StateDot state="ongoing" size={14} />}
-            onClick={restore}
-          >
+            onClick={restore}>{state.worktree.restoration === null ? undefined : <StateDot state="ongoing" size={14} />}
             {t('checkout.restore')}
-          </Button>
+          </UiButton>
         )}
       </span>
       {!label.missing && (
@@ -181,7 +180,7 @@ export function ConnectionRow({ usePanel, reconnect, t }: ConnectionRowProps): R
           <span data-row-part="detail">{t('connection.detail')}</span>
         </span>
       </span>
-      <span data-row-part="trailing"><Button size="sm" variant="outline" onClick={reconnect}>{t('retry')}</Button></span>
+      <span data-row-part="trailing"><UiButton type="button" variant="outline" size="sm" onClick={reconnect}>{t('retry')}</UiButton></span>
     </div>
   )
 }
@@ -220,17 +219,17 @@ export function LocalChangesRow({
     deletions += file.deletions
   }
   const count = local?.files.length ?? 0
+  const actionsHandlers = { onClick: () => { setOpen(!open) } } satisfies React.ComponentProps<typeof UiButton>
   return (
     <div className={css.envRow} data-session-panel-row="" data-forge-local="">
-      <button
+      <UiButton variant="ghost" size="sm"
         type="button"
         data-row-part="body"
         aria-label={local === null ? t('changes.local.title') : t('changes.local.viewAria', { count, added: additions, deleted: deletions })}
-        onClick={view}
-      >
+        onClick={view}>
         <span data-row-part="icon" aria-hidden="true"><IconFilesDiffOutlineRegular size={16} /></span>
         <span data-row-part="content">{count === 0 ? t('changes.local.title') : t('changes.local.summary', { count })}</span>
-      </button>
+      </UiButton>
       {/* Without a fork point the `branch` scope has no size; the view still shows the other scopes and takes a base. */}
       {local !== null && (
         <span data-row-part="trailing">
@@ -241,28 +240,36 @@ export function LocalChangesRow({
         </span>
       )}
       <span data-row-part="menu">
-        <Menu
-          open={open}
-          onClose={close}
-          portal
-          align="end"
-          anchor={(
-            <button
-              type="button"
-              aria-label={t('changes.local.actions')}
-              aria-haspopup="menu"
-              aria-expanded={open}
-              onClick={() => { setOpen(!open) }}
-            >
-              <IconEllipsisOutlineRegular />
-            </button>
-          )}
-          items={[
-            { id: 'view', label: t('change.viewChanges') },
-            ...creatable ? [{ id: 'create', label: t('changes.local.create') }] : [],
-          ]}
-          onSelect={select}
-        />
+        <DropdownMenu open={open} modal={false}>
+          <MenuNavigation
+            open={open}
+            onClose={close}
+            portal
+            align="end"
+            anchor={(
+              <UiButton variant="ghost" size="icon-sm"
+                type="button"
+                aria-label={t('changes.local.actions')}
+                aria-haspopup="menu"
+                aria-expanded={open}
+                {...actionsHandlers}>
+                <IconEllipsisOutlineRegular />
+              </UiButton>
+            )}
+            items={[
+              { id: 'view', label: t('change.viewChanges') },
+              ...creatable ? [{ id: 'create', label: t('changes.local.create') }] : [],
+            ]}
+            onSelect={select} >
+            {({ anchor, anchorProps, triggerProps, content }) => (
+              <span {...anchorProps}>
+                {anchor}
+                {triggerProps !== undefined && <DropdownMenuTrigger asChild><span {...triggerProps} /></DropdownMenuTrigger>}
+                {content !== undefined && <DropdownMenuContent {...content} />}
+              </span>
+            )}
+          </MenuNavigation>
+        </DropdownMenu>
       </span>
     </div>
   )

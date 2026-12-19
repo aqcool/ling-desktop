@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
-import { IconCloseCircleFillRegular, IconPlanOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, IconCloseCircleFillRegular, IconPlanOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 // Type-only: pulls the ui-conversation SlotMap merge (the input.plan seat and
 // its {locked} owner share).
 import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
 import type { PlanChipInjected } from './index.ts'
-import css from './PlanModeControl.module.css'
 
 /** Full plan-seat component props: runtime share (standard kit + locked owner prop) & injected share & the locale seat. */
 export type PlanChipProps =
@@ -48,23 +47,24 @@ export function PlanChip({ useProjection, locked, exitPlanMode, t }: PlanChipPro
     })
   }
 
+  const ariaHandlers = { onClick: off }
   return (
-    <span className={css.wrap}>
-      <button
+    <span className="inline-flex items-center gap-1.5">
+      <UiButton variant="ghost" size="sm"
         type="button"
-        className={css.chip}
+        className="group inline-flex items-center gap-1.5 text-indigo-600 disabled:cursor-not-allowed disabled:opacity-50 dark:text-indigo-300"
         aria-label={t('chip.on.aria')}
         title={t('chip.on.title')}
         disabled={locked || leaving}
-        onClick={off}
+        {...ariaHandlers}
       >
-        <span className={css.glyph} aria-hidden>
-          <IconPlanOutlineRegular className={css.restGlyph} size={14} />
-          <IconCloseCircleFillRegular className={css.hoverGlyph} size={14} />
+        <span className="relative inline-flex size-3.5 shrink-0 items-center justify-center" aria-hidden>
+          <IconPlanOutlineRegular className="transition-opacity duration-150 group-hover:opacity-0" size={14} />
+          <IconCloseCircleFillRegular className="absolute inset-0 opacity-0 transition-opacity duration-150 group-hover:opacity-100" size={14} />
         </span>
         {t('chip.label')}
-      </button>
-      {error !== null && <span className={css.error} role="status" title={error}>{t('chip.exitFailed')}</span>}
+      </UiButton>
+      {error !== null && <span className="text-xs text-destructive" role="status" title={error}>{t('chip.exitFailed')}</span>}
     </span>
   )
 }

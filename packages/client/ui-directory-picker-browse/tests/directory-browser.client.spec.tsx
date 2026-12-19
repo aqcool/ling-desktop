@@ -1807,7 +1807,7 @@ describe('DirectoryBrowser', () => {
   it('pins the child pane into view when its preview lands (narrow viewports scroll the miller row)', async () => {
     mount()
     await waitFor(() => { expect(screen.getByRole('listitem')).toBeTruthy() })
-    const row = document.querySelector('[class*=millerRow]') as HTMLElement
+    const row = screen.getByRole('list').parentElement as HTMLElement
     // jsdom does no layout: stub the overflow width the effect pins against.
     Object.defineProperty(row, 'scrollWidth', { value: 640, configurable: true })
     fireEvent.click(rowButton(screen.getByRole('listitem')))

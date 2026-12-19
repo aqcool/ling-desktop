@@ -1,12 +1,13 @@
 - dialog "设置":
-  - text: 设置
+  - button "返回工作区"
   - navigation:
+    - text: 基础设置
     - button "通用设置"
     - button "模型"
+    - text: Agent 能力
     - button "Agent 预设"
+    - text: 扩展
     - button "远程连接"
-  - button "打开配置文件"
-  - button "关闭"
   - heading "Agent 预设" [level=2]
   - paragraph: 选择 Agent 的工具和工作方式。日常任务用「标准模式」，扩展 DSH 的能力用「创造模式」。
   - heading "内置" [level=3]
@@ -51,5 +52,3 @@
       - 'button "模式说明: 创造模式"': 模式说明
       - 'button "如何使用: 创造模式"': 如何使用
       - 'button "查看配置: 创造模式"': 查看配置
-  - heading "自定义" [level=3]
-  - button "让 Agent 帮我创建预设模式"

@@ -9,15 +9,15 @@
 import { useId } from 'react'
 import type { DragEvent, ReactNode } from 'react'
 import {
-  IconChevronDownOutlineRegular, IconChevronRightOutlineRegular, IconDragDotsFillRegular, IconTrashOutlineRegular,
-  useRowDragPreview,
+  AiModelBrandMark, UiSwitch, UiButton, UiInput, UiLabel, IconChevronDownOutlineRegular, IconEditOutlineRegular,
+  IconDragDotsFillRegular, IconTrashOutlineRegular, useRowDragPreview,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { DeepSeekModelDraft, ModelFailureField } from './DeepSeekModelsEditor.tsx'
 import type { ModelsKey } from './locales.ts'
 import { ModelInputTypes } from './ModelInputTypes.tsx'
 import { ModelReasoningEfforts } from './ModelReasoningEfforts.tsx'
 import type { ModelRowOrder } from './useModelRows.ts'
-import styles from './ModelsSection.module.css'
+import styles from './ModelsSection.styles.ts'
 
 /** A capacity's editable text and adapter-specific inherited hint. */
 interface CapacityInput {
@@ -29,12 +29,17 @@ interface CapacityInput {
 
 /** Adapter-owned data and actions for one model row. */
 interface ModelRowProps {
+  provider: string | undefined
   model: DeepSeekModelDraft
   rowKey: number
   position: number
   order: ModelRowOrder
   inputField: 'inputModalities' | 'input'
   inputFallback?: readonly string[] | undefined
+  catalogSwitch?: boolean
+  lastModel?: boolean
+  catalogName?: string | undefined
+  catalogCapacity?: string | undefined
   inputLoading?: boolean
   /** Levels the row's `reasoningEfforts` may declare; absent or empty shows no reasoning control. */
   reasoningLevels?: readonly string[] | undefined
@@ -72,7 +77,7 @@ function textOf(model: DeepSeekModelDraft, field: 'id' | 'name'): string {
  */
 export function ModelRow(props: ModelRowProps): ReactNode {
   const { model, position, t, disabled, failures } = props
-  const preview = useRowDragPreview(styles['modelDragPreview'] as string)
+  const preview = useRowDragPreview(styles['modelDragPreview'])
   const rowId = useId()
   /** The invalid state of one field's input, and the reason shown under it. */
   const refusal = (field: ModelFailureField): { input: { 'aria-invalid'?: true; 'aria-describedby'?: string }; reason: ReactNode } => {
@@ -83,30 +88,41 @@ export function ModelRow(props: ModelRowProps): ReactNode {
   }
   // Only a folded row moves: its text carries no caret or selection for a drag to interrupt.
   const draggable = !props.expanded && !disabled
-  const modelField = (field: 'id' | 'name') => (
-    <label className={`${styles['modelField']} ${field === 'name' ? styles['modelName'] : ''}`}>
-      {field === 'name'
-        ? <span className={`${styles['modelFieldLabel']} ${styles['modelNameLabel']}`}>{t('modelName')}</span>
-        : null}
-      <input
-        className={styles['input']}
-        type="text"
-        value={textOf(model, field)}
-        placeholder={t(field === 'id' ? 'modelId' : 'modelName')}
-        aria-label={`${t(field === 'id' ? 'modelId' : 'modelName')} ${String(position)}`}
-        disabled={disabled}
-        {...refusal(field).input}
-        onChange={(event) => {
-          const value = event.target.value
-          props.onFieldChange(field, field === 'name' && value === '' ? undefined : value)
-        }}
-        onBlur={field === 'id' ? event => props.onIdBlur?.(event.target.value) : undefined}
-      />
-      {refusal(field).reason}
-    </label>
-  )
+  const modelField = (field: 'id' | 'name') => {
+    const inputHandlers = {
+      onChange: (event) => {
+        const value = event.target.value
+        props.onFieldChange(field, field === 'name' && value === '' ? undefined : value)
+      },
+      onBlur: field === 'id' ? event => props.onIdBlur?.(event.target.value) : undefined,
+    } satisfies React.ComponentProps<typeof UiInput>
+    return (
+      <UiLabel className={`${styles['modelField']} ${field === 'name' ? styles['modelName'] : ''}`}>
+        {field === 'name'
+          ? <span className={`${styles['modelFieldLabel']} ${styles['modelNameLabel']}`}>{t('modelName')}</span>
+          : null}
+        <UiInput
+          className={styles['input']}
+          type="text"
+          value={textOf(model, field)}
+          placeholder={t(field === 'id' ? 'modelId' : 'modelName')}
+          aria-label={`${t(field === 'id' ? 'modelId' : 'modelName')} ${String(position)}`}
+          disabled={disabled}
+          {...refusal(field).input}
+          {...inputHandlers}
+        />
+        {refusal(field).reason}
+      </UiLabel>
+    )
+  }
   const id = textOf(model, 'id')
-  const name = textOf(model, 'name')
+  const name = textOf(model, 'name') || props.catalogName || id || t('modelId')
+  const capacity = props.contextWindow.value || props.catalogCapacity
+  const declaredInput = model[props.inputField]
+  const input = Array.isArray(declaredInput) && declaredInput.length > 0 ? declaredInput : props.inputFallback
+  const modelAdvancedHandlers = {
+    onClick: (event) => { event.currentTarget.focus(); props.onToggle() },
+  } satisfies React.ComponentProps<typeof UiButton>
   return (
     <div
       className={styles['modelEntry']}
@@ -156,54 +172,65 @@ export function ModelRow(props: ModelRowProps): ReactNode {
             // A pointer shortcut for the button beside it, which is the control
             // keyboards and assistive technology unfold the row through.
             <div className={styles['modelSummary']} onClick={props.onToggle}>
-              <span className={styles['modelSummaryId']} data-unnamed={id.length === 0 || undefined}>
-                {id.length === 0 ? t('modelId') : id}
+              <span aria-hidden data-provider-icon={props.provider} data-model-icon={`${id} ${name}`}>
+                <AiModelBrandMark name={name} provider={props.provider} />
               </span>
-              {/* The space separates the two values as text; the flex gap alone spaces them on screen. */}
-              {name.length === 0 ? null : <>{' '}<span className={styles['modelSummaryName']}>{name}</span></>}
+              <span className={styles['modelSummaryId']} title={id} data-unnamed={id.length === 0 || undefined}>{name}</span>
+              {capacity && <span className={styles['capacity']}>{capacity}</span>}
+              {Array.isArray(input) && input.includes('image') && <span className={styles['vision']}>{t('vision')}</span>}
             </div>
           )}
-        <button
+        <UiButton variant="ghost" size="icon-sm"
           type="button"
           className={styles['iconButton']}
           aria-label={`${t('modelAdvanced')} ${String(position)}`}
           aria-expanded={props.expanded}
           title={t('modelAdvanced')}
-          onClick={(event) => { event.currentTarget.focus(); props.onToggle() }}
+          {...modelAdvancedHandlers}
         >
-          {props.expanded ? <IconChevronDownOutlineRegular /> : <IconChevronRightOutlineRegular />}
-        </button>
-        <button
-          type="button"
-          className={`${styles['iconButton']} ${styles['iconButtonDanger']}`}
-          aria-label={`${t('removeModel')} ${String(position)}`}
-          title={t('removeModel')}
-          disabled={disabled}
-          onClick={props.onRemove}
-        >
-          <IconTrashOutlineRegular size={14} />
-        </button>
+          {props.expanded ? <IconChevronDownOutlineRegular /> : <IconEditOutlineRegular size={14} />}
+        </UiButton>
+        {props.catalogSwitch === true && !props.expanded ? (
+          <UiSwitch className={styles['modelSwitch']} checked disabled={disabled || props.lastModel === true}
+            aria-label={name} title={props.lastModel === true ? t('fetchKeepOne') : name} onCheckedChange={props.onRemove} />
+        ) : (
+          <UiButton variant="ghost" size="icon-sm"
+            type="button"
+            className={styles['iconButton']}
+            aria-label={`${t('removeModel')} ${String(position)}`}
+            title={t('removeModel')}
+            disabled={disabled}
+            onClick={props.onRemove}
+          >
+            <IconTrashOutlineRegular size={14} />
+          </UiButton>
+        )}
         {props.expanded
           ? (
             <div className={styles['modelAdvanced']}>
-              {(['contextWindow', 'maxTokens'] as const).map(field => (
-                <label className={styles['modelField']} key={field}>
-                  <span className={styles['modelFieldLabel']}>{t(field)}</span>
-                  <input
-                    className={styles['input']}
-                    type="text"
-                    inputMode="numeric"
-                    value={props[field].value}
-                    placeholder={props[field].placeholder}
-                    aria-label={`${t(field)} ${String(position)}`}
-                    disabled={disabled}
-                    {...refusal(field).input}
-                    onChange={(event) => { props[field].onChange(event.target.value) }}
-                    onBlur={props[field].onBlur}
-                  />
-                  {refusal(field).reason}
-                </label>
-              ))}
+              {(['contextWindow', 'maxTokens'] as const).map((field) => {
+                const inputHandlers = {
+                  onChange: (event) => { props[field].onChange(event.target.value) },
+                } satisfies React.ComponentProps<typeof UiInput>
+                return (
+                  <UiLabel className={styles['modelField']} key={field}>
+                    <span className={styles['modelFieldLabel']}>{t(field)}</span>
+                    <UiInput
+                      className={styles['input']}
+                      type="text"
+                      inputMode="numeric"
+                      value={props[field].value}
+                      placeholder={props[field].placeholder}
+                      aria-label={`${t(field)} ${String(position)}`}
+                      disabled={disabled}
+                      {...refusal(field).input}
+                      {...inputHandlers}
+                      onBlur={props[field].onBlur}
+                    />
+                    {refusal(field).reason}
+                  </UiLabel>
+                )
+              })}
               <ModelInputTypes
                 model={model} field={props.inputField} position={position}
                 fallback={props.inputFallback} disabled={disabled || props.inputLoading === true} t={t} onChange={props.onChange}

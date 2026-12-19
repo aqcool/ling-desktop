@@ -4,7 +4,6 @@
  */
 import { readdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { fileURLToPath } from 'node:url'
 
 /** One flattened CSS rule: its comma-separated selector parts and its declarations in source order. */
 export interface CssRule {
@@ -13,7 +12,7 @@ export interface CssRule {
 }
 
 /** Root the package-wide stylesheet scans walk. */
-const PACKAGES_DIR = fileURLToPath(new URL('../../../', import.meta.url))
+const PACKAGES_DIR = join(import.meta.dirname, '../../..')
 
 /**
  * Flatten a stylesheet into rules. Whitespace, declaration order, and trailing
@@ -104,4 +103,54 @@ export function packageFiles(accepts: (name: string) => boolean, root: string = 
  */
 export function packageStylesheets(): string[] {
   return packageFiles(name => name.endsWith('.css'))
+}
+
+// jsdom misparses escaped pseudo-classes inside arbitrary variants. Use hex escapes instead.
+function escapeSymbol(symbol: string): string {
+  return '\\' + symbol.charCodeAt(0).toString(16).padStart(6, '0')
+}
+
+/**
+ * Match a component's utility classes without assuming a single hashed class.
+ * @param classes - Space-separated utilities.
+ * @returns A compound selector.
+ */
+export function classSelector(classes: string): string {
+  return classes.trim().split(/\s+/).map(name => '.' + name.replace(/[^\w-]/g, escapeSymbol)).join('')
+}
+
+/**
+ * Installable Tailwind rules for jsdom, with nesting flattened as in Chromium.
+ * @param styles - Component utilities used in the fixture.
+ * @returns Compiled CSS text.
+ */
+export async function utilityRules(...styles: string[]): Promise<string> {
+  const { compile } = await import('tailwindcss')
+  const { transform, Features } = await import('lightningcss')
+  const { readFileSync } = await import('node:fs')
+  const theme = readFileSync(join(PACKAGES_DIR, '../node_modules/tailwindcss/theme.css'), 'utf8')
+  const sheet = await compile(theme + '\n@tailwind utilities;')
+  const css = sheet.build(styles.join(' ').split(/\s+/))
+  return transform({ filename: 'utilities.css', code: Buffer.from(css), include: Features.Nesting })
+    .code.toString().replace(/\\([^\w\s])/g, (_, symbol: string) => escapeSymbol(symbol))
+}
+
+/** Compile the application entry, including the native anchor fallbacks used by floating panels. */
+export async function clientStylesheet(): Promise<string> {
+  const { default: postcss } = await import('postcss')
+  const { default: tailwindcss } = await import('@tailwindcss/postcss')
+  const { readFile } = await import('node:fs/promises')
+  const from = join(import.meta.dirname, '../src/styles/tailwind.css')
+  const result = await postcss([tailwindcss()]).process(await readFile(from, 'utf8'), { from })
+  return result.css
+}
+
+/** Read arbitrary Tailwind declarations for geometry tests that evaluate their length expressions. */
+export function utilityProperties(classes: string): Record<string, string> {
+  const properties: Record<string, string> = {}
+  for (const token of classes.split(/\s+/)) {
+    const match = /^\[([\w-]+):(.+)\]$/.exec(token)
+    if (match) properties[match[1]!] = match[2]!.replaceAll('_', ' ').replaceAll(',', ', ')
+  }
+  return properties
 }

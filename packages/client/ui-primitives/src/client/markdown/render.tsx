@@ -16,6 +16,8 @@
  * may add node types this renderer has no mapping for.
  */
 
+import { Button as UiButton } from '../components/ui/button.tsx'
+import { Checkbox as UiCheckbox } from '../components/ui/checkbox.tsx'
 import type { HTMLAttributes } from 'react'
 import { Fragment, createElement, useCallback, useState } from 'react'
 import type { Key, ReactNode } from 'react'
@@ -34,7 +36,7 @@ import { DraggableImage } from '../DraggableImage.tsx'
 import { ImageLightbox } from '../ImageLightbox.tsx'
 import { ImagePreview } from '../ImagePreview.tsx'
 import type { PositionedBlock } from './incremental.ts'
-import css from './MarkdownText.module.css'
+import css from './MarkdownText.styles.ts'
 
 /** Copy-button labels forwarded to fence CodeBlocks (this package is cordis-free, so copy arrives via props). */
 export interface MarkdownCodeLabels {
@@ -357,7 +359,7 @@ function renderNode(node: Md.RootContent, key: Key, context: MarkdownRenderConte
       if (mention !== undefined) {
         return (
           <code key={key}>
-            <button
+            <UiButton variant="ghost" size="sm"
               type="button"
               className={css.fileMention}
               title={mention.title}
@@ -367,7 +369,7 @@ function renderNode(node: Md.RootContent, key: Key, context: MarkdownRenderConte
             >
               <LinkIconMedium kind={classifyLinkPath(value)} className={css.linkIcon} />
               {value}
-            </button>
+            </UiButton>
           </code>
         )
       }
@@ -497,7 +499,7 @@ function renderListItem(
   const entries = renderBlockEntries(item.children, context)
   const task = typeof item.checked === 'boolean'
   if (task) {
-    const checkbox = <input key="task-checkbox" type="checkbox" checked={item.checked === true} disabled />
+    const checkbox = <UiCheckbox key="task-checkbox" checked={item.checked === true} disabled />
     const head = entries[0]
     if (head !== undefined && 'paragraph' in head) {
       head.paragraph = head.paragraph.length > 0 ? [checkbox, ' ', ...head.paragraph] : [checkbox]
@@ -535,7 +537,7 @@ function renderTable(node: Md.Table, key: Key, context: MarkdownRenderContext): 
   const wide = columns >= 4 && context.inBlockquote !== true
   return (
     // On hover-capable inputs, wide tables rest with overflow-x hidden (the
-    // hover-revealed bar in MarkdownText.module.css), dropping Chromium's implicit scroller
+    // hover-revealed bar in MarkdownText.styles.ts), dropping Chromium's implicit scroller
     // focusability — the explicit tabindex keeps them keyboard-reachable,
     // and :focus-visible restores scrolling.
     <div
@@ -643,17 +645,18 @@ function MarkdownFileLink({ file, glyph, children }: {
   const preview = glyph && classifyLinkPath(file.path) === 'image' ? fileImages : undefined
   const resolved = preview?.resolve(file.path)
   const src = resolved === undefined ? undefined : freshImageUrl(resolved, load)
+  const buttonHandlers = { onClick: () => { openFile(file.path, file.line === undefined ? undefined : { line: file.line }) } }
   const anchor = (
-    <button
+    <UiButton variant="ghost" size="sm"
       type="button"
       className={clsx(css.fileMention, css.fileLink)}
       title={src === undefined ? file.path : undefined}
       {...getTriggerProps?.({ kind: 'file', ...file })}
-      onClick={() => { openFile(file.path, file.line === undefined ? undefined : { line: file.line }) }}
+      {...buttonHandlers}
     >
       {glyph && <LinkIconMedium kind={classifyLinkPath(file.path)} className={css.linkIcon} />}
       {children}
-    </button>
+    </UiButton>
   )
   if (src === undefined || preview === undefined) return anchor
   return <HoverCard inline anchor={anchor}
@@ -724,11 +727,12 @@ function LoadedMarkdownImage({ src, alt, destination, preview }: {
     resourceAddress={file === undefined ? undefined : preview.resourceAddress?.(file.path)}
     name={exportName}
   />
+  const buttonHandlers = { onClick: () => { setOpen(true) } }
   return <>
-    <button type="button" className={css.imageButton} title={preview.labels.open}
+    <UiButton variant="ghost" size="sm" type="button" className={clsx(css.imageButton, 'h-auto p-0')} title={preview.labels.open}
       {...contextMenuProps}
       aria-label={alt ? `${preview.labels.open}: ${alt}` : preview.labels.open}
-      onClick={() => { setOpen(true) }}>{img}</button>
+      {...buttonHandlers}>{img}</UiButton>
     {open && <ImageLightbox src={src} alt={alt} labels={preview.labels} onClose={close} contextMenuProps={contextMenuProps} />}
   </>
 }

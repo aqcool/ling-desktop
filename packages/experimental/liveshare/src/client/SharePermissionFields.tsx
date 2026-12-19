@@ -6,14 +6,14 @@
  */
 
 import type { ReactNode } from 'react'
-import { SegmentedControl, Switch } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiSwitch, SegmentedControl } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { NS } from './locales.ts'
 import { ShareCapabilitiesPicker, type PluginAccess } from './ShareCapabilitiesPicker.tsx'
 import { sessionModeOptions } from './share-options.ts'
 import type { OfferedPlugin, ViewerPluginPolicy } from './share-types.ts'
 import type { ViewerSessionMode } from './viewer-capabilities.ts'
-import css from './ShareDialog.module.css'
+import css from './ShareDialog.styles.ts'
 
 /** Values and callbacks one shared permission field renders. */
 export interface SharePermissionFieldsProps extends PropsLocale<typeof NS> {
@@ -81,12 +81,11 @@ export function SharePermissionFields({
       <div className={css.permissionBlock}>
         <div className={css.row}>
           <span className={css.rowLabel}>{t('dialog.allowsFork')}</span>
-          <Switch
+          <UiSwitch
             checked={allowsFork}
             disabled={disabled}
-            label={t('dialog.allowsFork')}
-            onChange={onAllowsFork}
-          />
+            aria-label={t('dialog.allowsFork')}
+            onCheckedChange={onAllowsFork} />
         </div>
         <p className={css.hint}>{t('dialog.allowsForkHint')}</p>
       </div>

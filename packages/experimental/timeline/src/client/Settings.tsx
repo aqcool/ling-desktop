@@ -1,12 +1,9 @@
+import styles from './timeline.styles.ts'
 import { useCallback, useId, useRef } from 'react'
 import type { ReactNode } from 'react'
 import {
-  Button,
-  IconPlusOutlineRegular,
-  IconQuestionOutlineRegular,
-  IconTrashOutlineRegular,
-  Switch,
-  Tooltip,
+  UiTextarea, UiInput, UiSwitch, NativeSelectOption, NativeSelect, UiLabel, TooltipContent, UiButton, TooltipTrigger,
+  UiTooltip, IconPlusOutlineRegular, IconQuestionOutlineRegular, IconTrashOutlineRegular,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ObservableSnapshot, PropsStore } from '@deepseek-ai/dsh-client-store'
@@ -67,17 +64,20 @@ export function editableSettings(value: Config): EditableSettings {
 
 function OptionHelp({ text }: { text: string }) {
   return (
-    <Tooltip label={text} side="top" maxWidth={280} portal openOnClick>
-      <button type="button" className="timeline-option-help" aria-label={text}>
-        <IconQuestionOutlineRegular size={14} />
-      </button>
-    </Tooltip>
+    <UiTooltip openOnClick>
+      <TooltipTrigger asChild>
+        <UiButton variant="ghost" size="icon-sm" type="button" className={styles.timelineOptionHelp} aria-label={text}>
+          <IconQuestionOutlineRegular size={14} />
+        </UiButton>
+      </TooltipTrigger>
+      <TooltipContent side="top" portal maxWidth={280}>{text}</TooltipContent>
+    </UiTooltip>
   )
 }
 
 function PromptCount({ length, locale }: { length: number; locale: string }) {
   return (
-    <div className="timeline-prompt-foot timeline-muted">
+    <div className={`${styles.timelinePromptFoot} ${styles.timelineMuted}`}>
       {length.toLocaleString(locale)} / {PROMPT_LIMIT.toLocaleString(locale)}
     </div>
   )
@@ -92,15 +92,14 @@ function RemoveLevelButton({ index, label, disabled, onRemove }: {
 }) {
   const remove = useCallback((): void => { onRemove(index) }, [index, onRemove])
   return (
-    <Button
-      className="timeline-icon-button timeline-delete"
+    <UiButton type="button" variant="ghost"
+      className={`${styles.timelineIconButton} ${styles.timelineDelete}`}
       aria-label={label}
       title={label}
       disabled={disabled}
-      onClick={remove}
-    >
+      onClick={remove}>
       <IconTrashOutlineRegular size={17} />
-    </Button>
+    </UiButton>
   )
 }
 
@@ -210,15 +209,69 @@ export function Settings({ useSettings, useLocale, useStore, actions, save, t }:
       !value.summaryPrompt.trim() ||
       value.summaryPrompt.length > PROMPT_LIMIT ||
       value.levelPrompts.some(prompt => prompt.length > PROMPT_LIMIT))
+  const nativeSelectHandlers = {
+    onChange: (event) => {
+      if (value === undefined) return
+
+      const language = languages.find(item => item === event.currentTarget.value)
+      if (language !== undefined) edit(value, { language })
+    },
+  } satisfies React.ComponentProps<typeof NativeSelect>
+  const nativeSelectHandlers2 = {
+    onChange: (event) => {
+      if (value === undefined) return
+
+      const progressDecimals = progressPrecisions.find(
+        precision => String(precision) === event.currentTarget.value,
+      )
+      if (progressDecimals !== undefined) edit(value, { progressDecimals })
+    },
+  } satisfies React.ComponentProps<typeof NativeSelect>
+  const inputHandlers = { onChange: (event) => {
+    if (value === undefined) return
+    edit(value, { reminderIterations: Number(event.currentTarget.value) })
+  } } satisfies React.ComponentProps<typeof UiInput>
+  const buttonHandlers = { onClick: () => { actions.update({ level: -1 })
+  } } satisfies React.ComponentProps<typeof UiButton>
+  const addLevelHandlers = {
+    onClick: () => {
+      if (value === undefined) return
+      edit(value, {
+        periods: [...periods, Math.min(lastPeriod * 2, HISTORY_MS)],
+        levelPrompts: [...value.levelPrompts, ''],
+      })
+      actions.update({ level: periods.length })
+    },
+  } satisfies React.ComponentProps<typeof UiButton>
+  const promptHandlers = {
+    onChange: (event) => {
+      if (value === undefined) return
+
+      edit(
+        value,
+        level < 0
+          ? { summaryPrompt: event.currentTarget.value }
+          : {
+            levelPrompts: value.levelPrompts.map((prompt, index) =>
+              index === level ? event.currentTarget.value : prompt,
+            ),
+          },
+      )
+    },
+  } satisfies React.ComponentProps<typeof UiTextarea>
+  const taskPromptHandlers = { onChange: (event) => {
+    if (value === undefined) return
+    edit(value, { taskPrompt: event.currentTarget.value })
+  } } satisfies React.ComponentProps<typeof UiTextarea>
   return (
-    <div className="dsh-timeline timeline-settings">
-      <header className="timeline-page-header">
-        <div className="timeline-page-title">
+    <div className={`${styles.dshTimeline} ${styles.timelineSettings}`}>
+      <header className={styles.timelinePageHeader}>
+        <div className={styles.timelinePageTitle}>
           <h2>{t('settings')}</h2>
-          <div className="timeline-save-actions">
+          <div className={styles.timelineSaveActions}>
             <span
               role="status"
-              className={state.messageKey === 'saveFailed' ? 'timeline-error' : 'timeline-muted'}
+              className={state.messageKey === 'saveFailed' ? styles.timelineError : styles.timelineMuted}
             >
               {value === undefined
                 ? ''
@@ -229,17 +282,16 @@ export function Settings({ useSettings, useLocale, useStore, actions, save, t }:
                   : t(state.messageKey)}
             </span>
             {state.draft === null ? null : (
-              <Button disabled={state.saving} onClick={discardDraft}>
+              <UiButton type="button" variant="ghost" disabled={state.saving} onClick={discardDraft}>
                 {t('discard')}
-              </Button>
+              </UiButton>
             )}
-            <Button
-              className="timeline-primary"
+            <UiButton type="button" variant="ghost"
+              className={styles.timelinePrimary}
               disabled={state.draft === null || state.saving || invalid || !source.writable}
-              onClick={draft === null ? undefined : submitDraft}
-            >
+              onClick={draft === null ? undefined : submitDraft}>
               {t(state.saving ? 'saving' : 'save')}
-            </Button>
+            </UiButton>
           </div>
         </div>
       </header>
@@ -248,109 +300,96 @@ export function Settings({ useSettings, useLocale, useStore, actions, save, t }:
       )}
       {value !== undefined && (
         <>
-          <section className="timeline-settings-section" aria-label={t('general')}>
+          <section className={styles.timelineSettingsSection} aria-label={t('general')}>
             <h2>{t('general')}</h2>
-            <div className="timeline-config-controls">
-              <div className="timeline-setting">
-                <div className="timeline-setting-label">
-                  <label htmlFor={`${field}-language`}>{t('language')}</label>
+            <div className={styles.timelineConfigControls}>
+              <div className={styles.timelineSetting}>
+                <div className={styles.timelineSettingLabel}>
+                  <UiLabel htmlFor={`${field}-language`}>{t('language')}</UiLabel>
                   <OptionHelp text={t('languageHint')} />
                 </div>
-                <select
+                <NativeSelect
                   id={`${field}-language`}
                   value={value.language}
                   disabled={state.saving || !source.writable}
-                  onChange={(event) => {
-                    const language = languages.find(item => item === event.currentTarget.value)
-                    if (language !== undefined) edit(value, { language })
-                  }}
-                >
-                  <option value="ui">{t('followAppLanguage')}</option>
-                  <option value="chat">{t('followChatLanguage')}</option>
+                  {...nativeSelectHandlers}>
+                  <NativeSelectOption value="ui">{t('followAppLanguage')}</NativeSelectOption>
+                  <NativeSelectOption value="chat">{t('followChatLanguage')}</NativeSelectOption>
                   {outputLanguages.map(language => (
-                    <option key={language} value={language}>
+                    <NativeSelectOption key={language} value={language}>
                       {languageText[language].label}
-                    </option>
+                    </NativeSelectOption>
                   ))}
-                </select>
+                </NativeSelect>
               </div>
-              <div className="timeline-setting">
-                <div className="timeline-setting-label">
-                  <label htmlFor={`${field}-decimals`}>{t('progressDecimals')}</label>
+              <div className={styles.timelineSetting}>
+                <div className={styles.timelineSettingLabel}>
+                  <UiLabel htmlFor={`${field}-decimals`}>{t('progressDecimals')}</UiLabel>
                   <OptionHelp text={t('progressDecimalsHint')} />
                 </div>
-                <select
+                <NativeSelect
                   id={`${field}-decimals`}
                   value={value.progressDecimals}
                   disabled={state.saving || !source.writable}
-                  onChange={(event) => {
-                    const progressDecimals = progressPrecisions.find(
-                      precision => String(precision) === event.currentTarget.value,
-                    )
-                    if (progressDecimals !== undefined) edit(value, { progressDecimals })
-                  }}
-                >
+                  {...nativeSelectHandlers2}>
                   {progressPrecisions.map(precision => (
-                    <option key={precision} value={precision}>
+                    <NativeSelectOption key={precision} value={precision}>
                       {precision}
-                    </option>
+                    </NativeSelectOption>
                   ))}
-                </select>
+                </NativeSelect>
               </div>
-              <div className="timeline-switch-control">
-                <div className="timeline-setting-label">
+              <div className={styles.timelineSwitchControl}>
+                <div className={styles.timelineSettingLabel}>
                   <span>{t('segmentedProgress')}</span>
                   <OptionHelp text={t('segmentedProgressHint')} />
                 </div>
-                <div className="timeline-switch-row">
-                  <Switch
+                <div className={styles.timelineSwitchRow}>
+                  <UiSwitch
                     checked={value.segmentedProgress}
-                    label={t('segmentedProgress')}
+                    aria-label={t('segmentedProgress')}
                     disabled={state.saving || !source.writable}
-                    onChange={editSegmentedProgress}
-                  />
+                    onCheckedChange={editSegmentedProgress} />
                 </div>
               </div>
             </div>
           </section>
-          <section className="timeline-settings-section" aria-label={t('taskTracking')}>
+          <section className={styles.timelineSettingsSection} aria-label={t('taskTracking')}>
             <h2>{t('taskTracking')}</h2>
-            <div className="timeline-config-controls">
-              <div className="timeline-switch-control">
-                <div className="timeline-setting-label">
+            <div className={styles.timelineConfigControls}>
+              <div className={styles.timelineSwitchControl}>
+                <div className={styles.timelineSettingLabel}>
                   <span>{t('replaceTodo')}</span>
                   <OptionHelp text={t('replaceTodoHint')} />
                 </div>
-                <div className="timeline-switch-row">
-                  <Switch
+                <div className={styles.timelineSwitchRow}>
+                  <UiSwitch
                     checked={!value.allowTodo}
-                    label={t('replaceTodo')}
+                    aria-label={t('replaceTodo')}
                     disabled={state.saving || !source.writable}
-                    onChange={editAllowTodo}
-                  />
+                    onCheckedChange={editAllowTodo} />
                 </div>
               </div>
-              <div className="timeline-switch-control">
-                <div className="timeline-setting-label">
+              <div className={styles.timelineSwitchControl}>
+                <div className={styles.timelineSettingLabel}>
                   <span>{t('autoOpenSidebar')}</span>
                   <OptionHelp text={t('autoOpenSidebarHint')} />
                 </div>
-                <div className="timeline-switch-row">
-                  <Switch
+                <div className={styles.timelineSwitchRow}>
+                  <UiSwitch
                     checked={value.autoOpenSidebar}
-                    label={t('autoOpenSidebar')}
+                    aria-label={t('autoOpenSidebar')}
                     disabled={state.saving || !source.writable}
-                    onChange={editAutoOpenSidebar}
-                  />
+                    onCheckedChange={editAutoOpenSidebar} />
                 </div>
               </div>
-              <div className="timeline-setting">
-                <div className="timeline-setting-label">
-                  <label htmlFor={`${field}-reminder`}>{t('reminderIterations')}</label>
+              <div className={styles.timelineSetting}>
+                <div className={styles.timelineSettingLabel}>
+                  <UiLabel htmlFor={`${field}-reminder`}>{t('reminderIterations')}</UiLabel>
                   <OptionHelp text={t('reminderHint')} />
                 </div>
-                <span className="timeline-reminder-input">
-                  <input
+                <span className={styles.timelineReminderInput}>
+                  <UiInput
                     id={`${field}-reminder`}
                     type="number"
                     min={1}
@@ -359,119 +398,123 @@ export function Settings({ useSettings, useLocale, useStore, actions, save, t }:
                     value={value.reminderIterations}
                     aria-invalid={invalidReminder}
                     disabled={state.saving || !source.writable}
-                    onChange={(event) => { edit(value, { reminderIterations: Number(event.currentTarget.value) }) }}
-                  />
+                    {...inputHandlers} />
                   <span>{t('iterations')}</span>
                 </span>
               </div>
             </div>
           </section>
           {invalid ? (
-            <p role="alert" className="timeline-error">
+            <p role="alert" className={styles.timelineError}>
               {t(invalidReminder ? 'invalidReminder' : 'invalidSettings')}
             </p>
           ) : null}
           {!source.writable ? (
-            <p role="status" className="timeline-muted">
+            <p role="status" className={styles.timelineMuted}>
               {t('settingsReadOnly')}
             </p>
           ) : null}
-          <section className="timeline-settings-section" aria-label={t('progressReports')}>
+          <section className={styles.timelineSettingsSection} aria-label={t('progressReports')}>
             <h2>{t('progressReports')}</h2>
-            <div className="timeline-switch-control">
-              <div className="timeline-setting-label">
+            <div className={styles.timelineSwitchControl}>
+              <div className={styles.timelineSettingLabel}>
                 <span>{t('reportsEnabled')}</span>
                 <OptionHelp text={t('reportsEnabledHint')} />
               </div>
-              <div className="timeline-switch-row">
-                <Switch
+              <div className={styles.timelineSwitchRow}>
+                <UiSwitch
                   checked={value.reportsEnabled}
-                  label={t('reportsEnabled')}
+                  aria-label={t('reportsEnabled')}
                   disabled={state.saving || !source.writable}
-                  onChange={editReportsEnabled}
-                />
+                  onCheckedChange={editReportsEnabled} />
               </div>
             </div>
-            <div className="timeline-config-layout">
-              <section className="timeline-levels" aria-label={t('hierarchy')}>
-                <h3 className="timeline-setting-label">
+            <div className={styles.timelineConfigLayout}>
+              <section className={styles.timelineLevels} aria-label={t('hierarchy')}>
+                <h3 className={styles.timelineSettingLabel}>
                   {t('hierarchy')}
                   <OptionHelp text={t('hierarchyHint')} />
                 </h3>
-                <button
-                  className="timeline-global-choice"
+                <UiButton variant="ghost" size="sm"
+                  className={styles.timelineGlobalChoice}
                   aria-pressed={level === -1}
-                  onClick={() => { actions.update({ level: -1 }) }}
-                >
+                  {...buttonHandlers}>
                   <strong>{t('globalPrompt')}</strong>
                   <small>{t('globalPromptHint')}</small>
-                </button>
-                <div className="timeline-level-list">
-                  {periods.map((period, index) => (
-                    <div className="timeline-level-row" data-level={index} key={index}>
-                      <button
-                        className="timeline-level-choice"
-                        aria-pressed={level === index}
-                        onClick={() => { actions.update({ level: index }) }}
-                      >
-                        <span className="timeline-level-marker" aria-hidden="true">
-                          {index + 1}
-                        </span>
-                        <span>
-                          <strong>{formatPeriod(period)}</strong>
-                          <small>
-                            {t('level')} {index + 1}
-                          </small>
-                        </span>
-                      </button>
-                      <div className="timeline-period-input">
-                        <input
-                          aria-label={`${t('period')} ${index + 1}`}
-                          type="number"
-                          min={unitAt(index, period) === 'hour' ? 1 / 60 : 1}
-                          step="any"
-                          value={period / (unitAt(index, period) === 'hour' ? 3600000 : MINUTE_MS)}
-                          disabled={state.saving || !source.writable}
-                          onChange={(event) => {
-                            edit(value, {
-                              periods: periods.map((item, position) =>
-                                position === index
-                                  ? Math.round(
-                                    Number(event.currentTarget.value) *
-                                        (unitAt(index, period) === 'hour' ? 3600000 : MINUTE_MS),
-                                  )
-                                  : item,
-                              ),
-                            }) }
-                          }
+                </UiButton>
+                <div className={styles.timelineLevelList}>
+                  {periods.map((period, index) => {
+                    const buttonHandlers = {
+                      onClick: () => { actions.update({ level: index }) },
+                    } satisfies React.ComponentProps<typeof UiButton>
+                    const periodHandlers = {
+                      onChange: (event) => {
+                        edit(value, {
+                          periods: periods.map((item, position) =>
+                            position === index
+                              ? Math.round(
+                                Number(event.currentTarget.value) *
+                                    (unitAt(index, period) === 'hour' ? 3600000 : MINUTE_MS),
+                              )
+                              : item,
+                          ),
+                        }) },
+                    } satisfies React.ComponentProps<typeof UiInput>
+                    const unitHandlers = {
+                      onChange: (event) => {
+                        const unit = event.currentTarget.value === 'hour' ? 'hour' : 'minute'
+                        actions.update({
+                          units: periods.map((period, position) =>
+                            position === index ? unit : unitAt(position, period),
+                          ),
+                        })
+                      },
+                    } satisfies React.ComponentProps<typeof NativeSelect>
+                    return (
+                      <div className={styles.timelineLevelRow} data-level={index} key={index}>
+                        <UiButton variant="ghost" size="sm"
+                          className={styles.timelineLevelChoice}
+                          aria-pressed={level === index}
+                          {...buttonHandlers}>
+                          <span className={styles.timelineLevelMarker} aria-hidden="true">
+                            {index + 1}
+                          </span>
+                          <span>
+                            <strong>{formatPeriod(period)}</strong>
+                            <small>
+                              {t('level')} {index + 1}
+                            </small>
+                          </span>
+                        </UiButton>
+                        <div className={styles.timelinePeriodInput}>
+                          <UiInput
+                            aria-label={`${t('period')} ${index + 1}`}
+                            type="number"
+                            min={unitAt(index, period) === 'hour' ? 1 / 60 : 1}
+                            step="any"
+                            value={period / (unitAt(index, period) === 'hour' ? 3600000 : MINUTE_MS)}
+                            disabled={state.saving || !source.writable}
+                            {...periodHandlers} />
+                          <NativeSelect
+                            aria-label={`${t('unit')} ${index + 1}`}
+                            value={unitAt(index, period)}
+                            disabled={state.saving || !source.writable}
+                            {...unitHandlers}>
+                            <NativeSelectOption value="minute">{t('minutes')}</NativeSelectOption>
+                            <NativeSelectOption value="hour">{t('hours')}</NativeSelectOption>
+                          </NativeSelect>
+                        </div>
+                        <RemoveLevelButton
+                          index={index}
+                          label={`${t('removeLevel')} ${index + 1}`}
+                          disabled={periods.length <= 1 || state.saving || !source.writable}
+                          onRemove={removeLevel}
                         />
-                        <select
-                          aria-label={`${t('unit')} ${index + 1}`}
-                          value={unitAt(index, period)}
-                          disabled={state.saving || !source.writable}
-                          onChange={(event) => {
-                            const unit = event.currentTarget.value === 'hour' ? 'hour' : 'minute'
-                            actions.update({
-                              units: periods.map((period, position) =>
-                                position === index ? unit : unitAt(position, period),
-                              ),
-                            })
-                          }}
-                        >
-                          <option value="minute">{t('minutes')}</option>
-                          <option value="hour">{t('hours')}</option>
-                        </select>
                       </div>
-                      <RemoveLevelButton
-                        index={index}
-                        label={`${t('removeLevel')} ${index + 1}`}
-                        disabled={periods.length <= 1 || state.saving || !source.writable}
-                        onRemove={removeLevel}
-                      />
-                    </div>
-                  ))}
-                  <button
-                    className="timeline-add-level"
+                    )
+                  })}
+                  <UiButton variant="ghost" size="icon-sm"
+                    className={styles.timelineAddLevel}
                     aria-label={t('addLevel')}
                     title={t('addLevel')}
                     disabled={
@@ -481,20 +524,13 @@ export function Settings({ useSettings, useLocale, useStore, actions, save, t }:
                       state.saving ||
                       !source.writable
                     }
-                    onClick={() => {
-                      edit(value, {
-                        periods: [...periods, Math.min(lastPeriod * 2, HISTORY_MS)],
-                        levelPrompts: [...value.levelPrompts, ''],
-                      })
-                      actions.update({ level: periods.length })
-                    }}
-                  >
+                    {...addLevelHandlers}>
                     <IconPlusOutlineRegular size={20} />
-                  </button>
+                  </UiButton>
                 </div>
               </section>
-              <section className="timeline-prompt-editor" aria-label={t('prompt')}>
-                <div className="timeline-heading">
+              <section className={styles.timelinePromptEditor} aria-label={t('prompt')}>
+                <div className={styles.timelineHeading}>
                   <div>
                     <h3>
                       {selectedPeriod === undefined
@@ -502,61 +538,46 @@ export function Settings({ useSettings, useLocale, useStore, actions, save, t }:
                         : `${t('levelSummary', { level: level + 1, period: formatPeriod(selectedPeriod) })} ${t('levelPrompt')}`}
                     </h3>
                   </div>
-                  <Button
+                  <UiButton type="button" variant="ghost"
                     disabled={state.saving || !source.writable}
                     title={level < 0 ? t('resetPrompt') : t('resetLevelHint')}
-                    onClick={resetPrompt}
-                  >
+                    onClick={resetPrompt}>
                     {t('resetPrompt')}
-                  </Button>
+                  </UiButton>
                 </div>
-                <p className="timeline-muted">{t(level < 0 ? 'basePromptHint' : 'rollupPromptHint')}</p>
-                <textarea
+                <p className={styles.timelineMuted}>{t(level < 0 ? 'basePromptHint' : 'rollupPromptHint')}</p>
+                <UiTextarea
                   aria-label={t('prompt')}
                   spellCheck={false}
                   maxLength={PROMPT_LIMIT}
                   value={summaryPrompt}
                   placeholder={level < 0 ? undefined : t('levelPromptPlaceholder')}
                   disabled={state.saving || !source.writable}
-                  onChange={(event) => {
-                    edit(
-                      value,
-                      level < 0
-                        ? { summaryPrompt: event.currentTarget.value }
-                        : {
-                          levelPrompts: value.levelPrompts.map((prompt, index) =>
-                            index === level ? event.currentTarget.value : prompt,
-                          ),
-                        },
-                    ) }
-                  }
-                />
+                  {...promptHandlers} />
                 <PromptCount locale={locale} length={summaryPrompt.length} />
               </section>
             </div>
           </section>
-          <section className="timeline-settings-section timeline-task-prompt" aria-label={t('taskPrompt')}>
-            <div className="timeline-heading">
+          <section className={`${styles.timelineSettingsSection} ${styles.timelineTaskPrompt}`} aria-label={t('taskPrompt')}>
+            <div className={styles.timelineHeading}>
               <h2>{t('taskPrompt')}</h2>
-              <Button
+              <UiButton type="button" variant="ghost"
                 aria-label={`${t('resetPrompt')}: ${t('taskPrompt')}`}
                 disabled={state.saving || !source.writable}
-                onClick={resetTaskPrompt}
-              >
+                onClick={resetTaskPrompt}>
                 {t('resetPrompt')}
-              </Button>
+              </UiButton>
             </div>
-            <p className="timeline-muted">{t('taskPromptHint')}</p>
+            <p className={styles.timelineMuted}>{t('taskPromptHint')}</p>
             <div>
-              <textarea
+              <UiTextarea
                 aria-label={t('taskPrompt')}
                 rows={4}
                 spellCheck={false}
                 maxLength={PROMPT_LIMIT}
                 value={value.taskPrompt}
                 disabled={state.saving || !source.writable}
-                onChange={(event) => { edit(value, { taskPrompt: event.currentTarget.value }) }}
-              />
+                {...taskPromptHandlers} />
               <PromptCount locale={locale} length={value.taskPrompt.length} />
             </div>
           </section>

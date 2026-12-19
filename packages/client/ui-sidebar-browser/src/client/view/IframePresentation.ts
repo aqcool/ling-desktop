@@ -1,7 +1,6 @@
 /** Iframe DOM and revision-tagged load observations. */
 import type { BrowserTarget } from '../browser/url.ts'
 import type { BrowserPresentation } from './BrowserPresentation.ts'
-import css from './Browser.module.css'
 
 /** Fixed iframe policy; top navigation and downloads are not granted directly. */
 export const WEB_BROWSER_SANDBOX = 'allow-scripts allow-forms allow-same-origin allow-popups allow-popups-to-escape-sandbox'
@@ -69,7 +68,7 @@ export class IframePresentation implements BrowserPresentation {
     if (current === undefined || host === undefined) return
     this.element?.remove()
     const element = document.createElement('iframe')
-    element.className = css.frame as string
+    element.className = 'flex flex-auto w-full min-h-0 border-0 bg-background'
     element.src = current.target.url
     element.title = current.target.title
     element.referrerPolicy = 'no-referrer'

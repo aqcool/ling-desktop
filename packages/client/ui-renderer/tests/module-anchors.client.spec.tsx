@@ -252,7 +252,7 @@ describe('module ownership on existing Slot elements', () => {
     expect([...outlet.children]).toEqual([...(overlay ? [fallback] : []), view.getByText('winner')])
     if (overlay) {
       expect(supplier(fallback)).toEqual(A)
-      expect(fallback?.style.display).toBe('none')
+      expect(fallback?.className).toBe('hidden')
     }
     fireEvent.click(view.getByText('Skip'))
     expect(select).toHaveBeenCalledTimes(1)
@@ -263,7 +263,7 @@ describe('module ownership on existing Slot elements', () => {
     if (overlay) {
       expect([...outlet.children]).toEqual([fallback])
       expect(fallback?.firstElementChild).toBe(control)
-      expect(fallback?.style.display).toBe('contents')
+      expect(fallback?.className).toBe('contents')
     } else {
       expect(outlet.querySelector(':scope > input:only-child')).not.toBeNull()
     }

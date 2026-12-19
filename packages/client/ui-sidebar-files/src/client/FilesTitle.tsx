@@ -7,7 +7,6 @@
 import type { ReactNode } from 'react'
 import { FileTypeIcon } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
-import css from './FilesBody.module.css'
 
 /**
  * The title as the chip and a floating panel's header show it.
@@ -18,8 +17,8 @@ export function FilesTitle({ useTabInfo }: PropsRuntime<'sidebar.right.pane.tab.
   const { tab } = useTabInfo()
   return (
     <>
-      <FileTypeIcon kind="folder" size={16} className={css.titleIcon} />
-      {tab.title}
+      <FileTypeIcon kind="folder" size={16} className="flex-none" />
+      <span className="truncate">{tab.title}</span>
     </>
   )
 }

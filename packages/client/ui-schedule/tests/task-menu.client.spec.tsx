@@ -10,7 +10,6 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { TaskMenu } from '../src/client/TaskMenu.tsx'
 import type { TaskMenuEntry } from '../src/client/TaskMenu.tsx'
-import taskMenuCss from '../src/client/TaskMenu.module.css'
 
 afterEach(cleanup)
 
@@ -50,20 +49,17 @@ function OpenMenu({ onSelect, portal = false }: {
 }
 
 describe('TaskMenu', () => {
-  it('assigns independent CSS anchors to portaled menus without measuring their bounds', () => {
-    const measure = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect')
-    onTestFinished(() => { measure.mockRestore() })
+  it('uses independent anchors for portaled menus', () => {
     const view = render(<>
       <TaskMenu open portal anchor={<button type="button">first trigger</button>} items={ITEMS} onSelect={() => {}} onClose={() => {}} />
       <TaskMenu open portal anchor={<button type="button">second trigger</button>} items={ITEMS} onSelect={() => {}} onClose={() => {}} />
     </>)
-    const anchors = ['first trigger', 'second trigger'].map(label => screen.getByRole('button', { name: label }).parentElement!.style.anchorName)
-    expect(anchors.every(name => name !== '')).toBe(true)
+    const anchors = ['first trigger', 'second trigger'].map(label => screen.getByRole('button', { name: label }).parentElement!)
+    expect(anchors.every(anchor => anchor.dataset.slot === 'popover-anchor')).toBe(true)
     expect(new Set(anchors).size).toBe(2)
     const menus = screen.getAllByRole('menu')
-    expect(menus.map(menu => menu.style.positionAnchor)).toEqual(anchors)
-    expect(menus.every(menu => !view.container.contains(menu) && menu.style.left === '' && menu.style.top === '')).toBe(true)
-    expect(measure).not.toHaveBeenCalled()
+    expect(menus).toHaveLength(2)
+    expect(menus.every(menu => !view.container.contains(menu) && menu.dataset.slot === 'popover-content')).toBe(true)
   })
 
   it('shows items only while open, and reports the clicked row id', () => {
@@ -106,11 +102,11 @@ describe('TaskMenu', () => {
     expect(screen.getByText('trigger').parentElement?.classList.contains('wrapper')).toBe(true)
     // Only the selected row carries the trailing check.
     expect(screen.getByRole('menuitem', { name: 'Alpha' }).querySelectorAll('svg')).toHaveLength(1)
-    expect(screen.getByRole('menuitem', { name: 'Alpha' }).className).toMatch(/selected/)
+    expect(screen.getByRole('menuitem', { name: 'Alpha' }).getAttribute('aria-current')).toBe('true')
     expect(screen.getByRole('menuitem', { name: 'Create' }).querySelectorAll('svg')).toHaveLength(1)
-    expect(screen.getByRole('menuitem', { name: 'Create' }).className).not.toMatch(/selected/)
+    expect(screen.getByRole('menuitem', { name: 'Create' }).hasAttribute('aria-current')).toBe(false)
     expect(screen.getByRole('menuitem', { name: 'Delete' }).querySelectorAll('svg')).toHaveLength(0)
-    expect(screen.getByRole('menuitem', { name: 'Delete' }).className).toMatch(/danger/)
+    expect(screen.getByRole('menuitem', { name: 'Delete' }).classList.contains('text-destructive')).toBe(true)
   })
 
   it('aligns an in-place list to the anchor\'s end edge', () => {
@@ -122,8 +118,8 @@ describe('TaskMenu', () => {
       onSelect={() => {}}
       onClose={() => {}}
     />)
-    expect(container.querySelector('[role="menu"]')?.classList.contains(taskMenuCss.alignEnd!)).toBe(true)
-    expect(container.querySelector('[role="menu"]')?.classList.contains(taskMenuCss.portal!)).toBe(false)
+    expect(container.querySelector('[role="menu"]')?.getAttribute('data-align')).toBe('end')
+    expect(container.querySelector('[role="menu"]')?.classList.contains('fixed')).toBe(false)
   })
 
   it('keeps text Home and End navigation in a menu header input', () => {

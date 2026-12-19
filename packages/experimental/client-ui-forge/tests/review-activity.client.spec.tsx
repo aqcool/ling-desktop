@@ -3,6 +3,7 @@
  * The summary tab's activity: its rows with runs of commits as one, each kind of line and card, the reads that follow
  * the change request, and the field that adds a comment.
  */
+import { classSelector } from '../../../client/ui-theme/tests/stylesheet-scan.ts'
 import { act, cleanup, fireEvent, render, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
@@ -12,7 +13,7 @@ import { RemoteError } from '@deepseek-ai/dsh-typert-protocol'
 import { en } from '../src/client/locales.ts'
 import { activityEntries, longBody } from '../src/client/review-page/review-activity.ts'
 import { ReviewActivity, type ReviewActivityProps } from '../src/client/review-page/ReviewActivity.tsx'
-import css from '../src/client/review-page/ReviewPage.module.css'
+import css from '../src/client/review-page/ReviewPage.styles.ts'
 import { prUrl } from './review-fixtures.client.ts'
 
 afterEach(() => { cleanup() })
@@ -132,7 +133,7 @@ describe('ReviewActivity', () => {
     fireEvent.click(fold)
     expect(fold.getAttribute('aria-expanded')).toBe('true')
     expect(b.lines().slice(3)).toEqual(['Add a test58 min agobbbbbbb', 'Rename it57 min agoccccccc'])
-    expect(b.view.container.querySelectorAll(`.${css.activityNested}`)).toHaveLength(2)
+    expect(b.view.container.querySelectorAll(classSelector(css.activityNested))).toHaveLength(2)
     fireEvent.click(fold)
     expect(b.lines()).toHaveLength(3)
   })
@@ -147,7 +148,7 @@ describe('ReviewActivity', () => {
     fireEvent.click(b.view.getByRole('button', { name: 'Commits: 2' }))
     expect(b.props.onOpenCommit).toHaveBeenCalledTimes(1)
     const nested = b.view.getByRole('button', { name: 'Rename it, View in Changes' })
-    expect(nested.matches(`.${css.activityNested}`)).toBe(true)
+    expect(nested.matches(classSelector(css.activityNested))).toBe(true)
     fireEvent.click(nested)
     expect(b.props.onOpenCommit).toHaveBeenLastCalledWith('c'.repeat(40))
     expect(b.props.onOpenChanges).not.toHaveBeenCalled()
@@ -164,7 +165,7 @@ describe('ReviewActivity', () => {
       'mona approved these changes1 h ago', 'mona requested changes · Inline comments: 21 h agoView in Changes', 'mona reviewed1 h ago',
       'mona\'s review was dismissed1 h ago', 'Deleted account reviewed · Inline comments: 11 h agoView in Changes',
     ])
-    const glyphs = [...b.view.container.querySelectorAll(`.${css.activityGlyph}`)].map(glyph => glyph.getAttribute('data-tone'))
+    const glyphs = [...b.view.container.querySelectorAll(classSelector(css.activityGlyph))].map(glyph => glyph.getAttribute('data-tone'))
     expect(glyphs).toEqual(['success', 'error', null, null, null])
     // Only the reviews with inline comments act.
     expect(b.view.getAllByRole('button').map(button => button.getAttribute('aria-label'))).toEqual([
@@ -188,17 +189,17 @@ describe('ReviewActivity', () => {
     expect(short.textContent).toBe('Cci-botbot1 h agoCoverage is 92%')
     expect(short.querySelector('strong')?.textContent).toBe('92%')
     // The text sits in the element whose style gives compact Markdown the page's main ink, cut short or not.
-    expect(short.querySelector(`.${css.activityBody} > [data-markdown-variant="compact"]`)).not.toBeNull()
+    expect(short.querySelector(`${classSelector(css.activityBody)} > [data-markdown-variant="compact"]`)).not.toBeNull()
     expect(within(short).queryByRole('button')).toBeNull()
     expect(cut.textContent?.startsWith('?Deleted account59 min agoLine 1')).toBe(true)
-    expect(cut.querySelector(`.${css.activityBody}.${css.activityClamp} > [data-markdown-variant="compact"]`)).not.toBeNull()
+    expect(cut.querySelector(`${classSelector(css.activityBody)}${classSelector(css.activityClamp)} > [data-markdown-variant="compact"]`)).not.toBeNull()
     const more = within(cut).getByRole('button', { name: 'Expand' })
     expect(more.getAttribute('aria-expanded')).toBe('false')
     fireEvent.click(more)
-    expect(cut.querySelector(`.${css.activityClamp}`)).toBeNull()
-    expect(cut.querySelector(`.${css.activityBody} > [data-markdown-variant="compact"]`)).not.toBeNull()
+    expect(cut.querySelector(classSelector(css.activityClamp))).toBeNull()
+    expect(cut.querySelector(`${classSelector(css.activityBody)} > [data-markdown-variant="compact"]`)).not.toBeNull()
     fireEvent.click(within(cut).getByRole('button', { name: 'Collapse' }))
-    expect(cut.querySelector(`.${css.activityClamp}`)).not.toBeNull()
+    expect(cut.querySelector(classSelector(css.activityClamp))).not.toBeNull()
   })
 
   it('words every change of state after the account it is by', async () => {

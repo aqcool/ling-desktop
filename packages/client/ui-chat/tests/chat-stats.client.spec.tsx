@@ -15,7 +15,7 @@ import { de, en, es, fr, ja, pt, ru, zh } from '../src/client/locale.ts'
 const t: StatPillProps['t'] = makeTranslate(zh, commonZh)
 const tEn: StatPillProps['t'] = makeTranslate(en, commonEn)
 
-/** Both composer-dock entries in their registered order, as the dock renders them. */
+/** Both composer toolbar entries in their registered order. */
 function StatsPills(props: StatPillProps) {
   return (
     <>
@@ -151,7 +151,7 @@ describe('composer stats pills', () => {
     expect(timePill.getAttribute('aria-label')).toBe('1 turns 1 steps · 20 tok/s')
   })
 
-  it('marks each pill with its dock entry id', () => {
+  it('marks each pill with its toolbar entry id', () => {
     const view = render(<StatsPills {...props()} />)
     const pills = [...view.container.querySelectorAll('[data-composer-stat]')]
     expect(pills.map(pill => [pill.getAttribute('data-composer-stat'), pill.textContent])).toEqual([
@@ -172,7 +172,7 @@ describe('composer stats pills', () => {
     expect(timePill.getAttribute('aria-expanded')).toBe('true')
     const dialog = view.getByRole('dialog')
     expect(dialog.getAttribute('aria-label')).toBe('Session statistics')
-    // Portaled out of the composer dock.
+    // Portaled out of the composer.
     expect(dialog.parentElement).toBe(document.body)
     expect(dialog.firstChild?.textContent).toBe('Session statistics1 turns 1 steps')
     const details = dialog.querySelector('[data-session-stats-details]') as HTMLElement

@@ -1,15 +1,33 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from 'vitest'
 import { DESKTOP_IPC } from '../src/ipc.ts'
-import { syncWindowFullscreen } from '../src/preload-platform.ts'
+import { markDocumentPlatform, syncWindowFullscreen } from '../src/preload-platform.ts'
 
 const on = vi.hoisted(() => vi.fn())
 vi.mock('electron', () => ({ ipcRenderer: { on } }))
 
 afterEach(() => {
   delete document.documentElement.dataset.fullscreen
+  delete document.documentElement.dataset.platform
+  delete document.documentElement.dataset.windowCorners
+  vi.unstubAllGlobals()
   vi.restoreAllMocks()
   on.mockClear()
+})
+
+it.each([
+  ['darwin', '15.7', 'small'],
+  ['darwin', '', 'small'],
+  ['darwin', '26.0', 'large'],
+  ['win32', '10.0.19045', 'square'],
+  ['win32', '10.0.22000', 'small'],
+  ['win32', '', 'small'],
+  ['linux', '6.1', undefined],
+] as const)('marks the native corner size on %s %s', (platform, version, expected) => {
+  vi.stubGlobal('process', { ...process, platform, getSystemVersion: () => version })
+  markDocumentPlatform()
+  expect(document.documentElement.dataset.platform).toBe(platform)
+  expect(document.documentElement.dataset.windowCorners).toBe(expected)
 })
 
 it.each(['darwin', 'win32', 'linux'] as const)('mirrors the sent fullscreen state onto html[data-fullscreen] on %s', (platform) => {

@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import type { InjectFace, PropsLocale, PropsRenderSlots, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { CastLayerInjected } from './mount.ts'
 import { Panel } from './Panel.tsx'
-import css from './FloatLayer.module.css'
+import css from './FloatLayer.styles.ts'
 
 /** Props of the `shell.overlay` preview layer. */
 export type FloatLayerProps = PropsRuntime<'shell.overlay'> & PropsLocale<'appCast'> & InjectFace<CastLayerInjected>

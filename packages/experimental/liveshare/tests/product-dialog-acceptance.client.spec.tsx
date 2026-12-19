@@ -1,13 +1,14 @@
 // @vitest-environment jsdom
 /** Owner-facing feedback and safe defaults, with only the share-management Remote substituted. */
 
+import { classSelector } from '../../../client/ui-theme/tests/stylesheet-scan.ts'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type {} from '../src/client/index.ts'
 import { LiveshareShareDialog, type LiveshareShareDialogProps } from '../src/client/ShareDialog.tsx'
 import { en, zh } from '../src/client/locales.ts'
-import css from '../src/client/ShareDialog.module.css'
+import css from '../src/client/ShareDialog.styles.ts'
 import type {
   CreatedShare, OwnerIdentityStatus, OwnerRelayState, RelayConnectivityView, RelayPublishView, SharePermissions,
 } from '../src/share-api-types.ts'
@@ -679,7 +680,7 @@ describe('Liveshare dialog product acceptance', () => {
   it('[P1] wraps Tab in both directions and keeps the dialog body scrollable', async () => {
     await showDialog(200, false)
     const dialog = screen.getByRole('dialog')
-    expect(dialog.querySelector(`.${css.panel}`)).not.toBeNull()
+    expect(dialog.querySelector(classSelector(css.panel))).not.toBeNull()
     expect(dialog.className).toContain(css.modal)
 
     const focusable = enabledFocusables()

@@ -2,7 +2,6 @@
 import { useEffect } from 'react'
 import type { PropsRenderSlots, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from './slots.ts'
-import css from './RemoteConnectionSection.module.css'
 
 type Props = PropsRuntime<'settings.section'> & PropsRenderSlots<'settings.remoteConnection.content' | 'settings.remoteConnection.extensions'> & {
   visit: () => () => void
@@ -15,7 +14,7 @@ type Props = PropsRuntime<'settings.section'> & PropsRenderSlots<'settings.remot
  */
 export function RemoteConnectionSettings({ close, renderSlot, visit }: Props) {
   useEffect(visit, [visit])
-  return <div className={css.settings}>
+  return <div className="flex flex-col w-full min-w-0 text-foreground gap-7">
     {renderSlot('settings.remoteConnection.content', { close })}
     {renderSlot('settings.remoteConnection.extensions', { close })}
   </div>

@@ -11,9 +11,18 @@ import type { ToolCallBlock } from '@deepseek-ai/dsh-client-ui-chat/client'
 import { localizeAutoReviewDenial } from '../models/auto-review-denial.ts'
 import { sharedSubCallActivity, type SubCallActivity } from '../models/sub-call-activity.ts'
 import { toolRowModel } from '../models/tool-call-model.ts'
-import { stateStatus, type ToolRowProps } from './ToolRow.tsx'
-import rowCss from './ToolRow.module.css'
-import css from './ProgramCallRow.module.css'
+import {
+  stateStatus,
+  TOOL_ROW_ERROR_SUMMARY_CLASS,
+  TOOL_ROW_SEP_CLASS,
+  TOOL_ROW_STOPPED_SUMMARY_CLASS,
+  TOOL_ROW_VISUALLY_HIDDEN_CLASS,
+  type ToolRowProps,
+} from './ToolRow.tsx'
+
+const DESCRIPTION_CLASS = 'flex-[0_1_auto]! min-w-0 truncate text-[length:max(0.625rem,calc(var(--dsh-content-font-size,var(--text-sm))_-_0.125rem))] leading-normal'
+const COUNT_CLASS = 'ml-[5px] flex-none text-[length:max(0.625rem,calc(var(--dsh-content-font-size,var(--text-sm))_-_0.125rem))] leading-normal text-muted-foreground tabular-nums'
+const DETAIL_CLASS = 'flex-none whitespace-nowrap text-[length:max(0.625rem,calc(var(--dsh-content-font-size,var(--text-sm))_-_0.125rem))] leading-normal'
 
 const PROGRAM_ICON = <IconHubOutlineRegular size={14} />
 
@@ -96,10 +105,10 @@ export function ProgramCallRow({ t, toolName, block, expanded, collapsible, onTo
   const status = stateDetail === null ? stateStatus(state, t) : null
   const disclosed = state !== 'preparing'
   return (
-    <div className={css.root} data-program-call={toolName} data-state={state}>
-      {status !== null && <span className={rowCss.visuallyHidden}>{status}</span>}
+    <div data-program-call={toolName} data-state={state}>
+      {status !== null && <span className={TOOL_ROW_VISUALLY_HIDDEN_CLASS}>{status}</span>}
       <DisclosureRow
-        titleClassName={subCallCount === 0 ? css.description : undefined}
+        titleClassName={subCallCount === 0 ? DESCRIPTION_CLASS : undefined}
         icon={icon}
         title={title}
         running={state === 'running' || state === 'preparing'}
@@ -111,18 +120,18 @@ export function ProgramCallRow({ t, toolName, block, expanded, collapsible, onTo
         collapsedContent={(
           <>
             {subCallCount > 1 && (
-              <TextShimmer className={css.count}>{`×${subCallCount}`}</TextShimmer>
+              <TextShimmer className={COUNT_CLASS}>{`×${subCallCount}`}</TextShimmer>
             )}
             {subCallCount > 0 && description !== '' && (
               <>
-                <span className={rowCss.sep} data-shimmer-decoration aria-hidden />
-                <TextShimmer className={css.description}>{description}</TextShimmer>
+                <span className={TOOL_ROW_SEP_CLASS} data-shimmer-decoration aria-hidden />
+                <TextShimmer className={DESCRIPTION_CLASS}>{description}</TextShimmer>
               </>
             )}
             {stateDetail !== null && (
               <>
-                <span className={rowCss.sep} data-shimmer-decoration aria-hidden />
-                <TextShimmer className={clsx(css.detail, state === 'error' && rowCss.errorSummary, state === 'stopped' && rowCss.stoppedSummary)}>
+                <span className={TOOL_ROW_SEP_CLASS} data-shimmer-decoration aria-hidden />
+                <TextShimmer className={clsx(DETAIL_CLASS, state === 'error' && TOOL_ROW_ERROR_SUMMARY_CLASS, state === 'stopped' && TOOL_ROW_STOPPED_SUMMARY_CLASS)}>
                   {stateDetail}
                 </TextShimmer>
               </>

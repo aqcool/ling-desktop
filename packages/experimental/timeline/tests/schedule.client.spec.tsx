@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { classSelector } from '../../../client/ui-theme/tests/stylesheet-scan.ts'
+import styles from '../src/client/timeline.styles.ts'
 import { useState } from 'react'
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -141,7 +143,7 @@ describe('the column timeline', () => {
     })
     const { container, unmount } = render(<Fixture initial={{ zoom: null, level: 'all' }} />)
     const history = screen.getByLabelText(en.history)
-    const font = container.querySelector<HTMLElement>('.timeline-font-metric')
+    const font = container.querySelector<HTMLElement>(classSelector(styles.timelineFontMetric))
     if (font === null) throw new Error('Missing font measurement')
     Object.defineProperty(history, 'clientHeight', { value: 560 })
     vi.spyOn(font, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 0, 18))
@@ -189,7 +191,7 @@ describe('the column timeline', () => {
     vi.stubGlobal('ResizeObserver', undefined)
     const saved = reportSchema.parse({ ...report, id: 'old-policy', level: 4, policy: 'legacy' })
     const { container } = render(<Fixture value={{ ...view, reports: [saved] }} initial={{ zoom: null }} />)
-    const frame = container.querySelector('.timeline-table-scroll')
+    const frame = container.querySelector(classSelector(styles.timelineTableScroll))
     if (frame === null) throw new Error('Missing timeline frame')
     fireEvent.scroll(frame, { target: { scrollLeft: 12 } })
     fireEvent.scroll(frame, { target: { scrollLeft: 12 } })
@@ -309,10 +311,10 @@ describe('the column timeline', () => {
       />,
     )
     expect(container.querySelectorAll('.timeline-idle')).toHaveLength(0)
-    const block = container.querySelector<HTMLElement>('.timeline-block')
-    const canvas = container.querySelector<HTMLElement>('.timeline-canvas')
+    const block = container.querySelector<HTMLElement>(classSelector(styles.timelineBlock))
+    const canvas = container.querySelector<HTMLElement>(classSelector(styles.timelineCanvas))
     expect(block).toBeTruthy()
-    expect(container.querySelectorAll('.timeline-block')).toHaveLength(1)
+    expect(container.querySelectorAll(classSelector(styles.timelineBlock))).toHaveLength(1)
     expect(
       Number.parseFloat(block?.style.top ?? '') + Number.parseFloat(block?.style.height ?? ''),
     ).toBeLessThanOrEqual(Number.parseFloat(canvas?.style.height ?? ''))
@@ -332,10 +334,10 @@ describe('the column timeline', () => {
     )
     expect(screen.getByText(en.emptyReports)).toBeTruthy()
     rerender(<Fixture value={{ ...view, reports }} cadence={cadence} initial={{ zoom: null }} />)
-    expect(container.querySelectorAll('.timeline-block')).toHaveLength(3)
+    expect(container.querySelectorAll(classSelector(styles.timelineBlock))).toHaveLength(3)
     expect(screen.getByLabelText('History').scrollTop).toBeGreaterThan(0)
     const height = Number.parseFloat(
-      container.querySelector<HTMLElement>('.timeline-canvas')?.style.height ?? '',
+      container.querySelector<HTMLElement>(classSelector(styles.timelineCanvas))?.style.height ?? '',
     )
     expect((7 * 86400000 * 420) / height).toBeCloseTo(4 * 900000)
     fireEvent.click(screen.getByRole('button', { name: 'Back to now' }))
@@ -379,10 +381,10 @@ describe('the column timeline', () => {
   })
   it('keeps the first fitted zoom when new reports arrive', () => {
     const { container, rerender } = render(<Fixture initial={{ zoom: null }} />)
-    const height = container.querySelector<HTMLElement>('.timeline-canvas')?.style.height
+    const height = container.querySelector<HTMLElement>(classSelector(styles.timelineCanvas))?.style.height
     const fresh = reportSchema.parse({ ...report, id: 'fresh', start: now - 1000 })
     rerender(<Fixture initial={{ zoom: null }} value={{ ...view, reports: [fresh, ...view.reports] }} />)
-    expect(container.querySelector<HTMLElement>('.timeline-canvas')?.style.height).toBe(height)
+    expect(container.querySelector<HTMLElement>(classSelector(styles.timelineCanvas))?.style.height).toBe(height)
   })
   it('expands a folded report and fits its column before a second click opens the same report', () => {
     let resize: () => void = () => undefined
@@ -408,7 +410,7 @@ describe('the column timeline', () => {
     const { container } = render(<Fixture initial={{ anchor: now - 60000, scrollMs: 60000, level: 0 }} />)
     fireEvent.click(screen.getByRole('button', { name: '2m column' }))
     const card = container.querySelector<HTMLElement>('[data-report-id="rollup"]')
-    const canvas = container.querySelector<HTMLElement>('.timeline-canvas')
+    const canvas = container.querySelector<HTMLElement>(classSelector(styles.timelineCanvas))
     const height = Number.parseFloat(canvas?.style.height ?? '')
     // The full two-minute span must be fitted, rather than clipped at the old anchor.
     expect((7 * 86400000 * 420) / height).toBeGreaterThan(120000)
@@ -429,7 +431,7 @@ describe('the column timeline', () => {
       />,
     )
     const height = Number.parseFloat(
-      container.querySelector<HTMLElement>('.timeline-canvas')?.style.height ?? '',
+      container.querySelector<HTMLElement>(classSelector(styles.timelineCanvas))?.style.height ?? '',
     )
     expect((7 * 86400000 * 420) / height).toBeCloseTo(4 * 900000)
     expect(screen.getByRole('button', { name: '15m column' })).toBeTruthy()
@@ -440,11 +442,11 @@ describe('the column timeline', () => {
     const { container } = render(<Fixture />)
     expect(screen.getByRole('button', { name: '1m column' })).toBeTruthy()
     expect(screen.getByRole('button', { name: '2m column' })).toBeTruthy()
-    expect(container.querySelectorAll('.timeline-column')).toHaveLength(4)
+    expect(container.querySelectorAll(classSelector(styles.timelineColumn))).toHaveLength(4)
     fireEvent.click(screen.getByRole('button', { name: '1m column' }))
     expect(screen.getAllByText('Session recovery works.')).toHaveLength(1)
     expect(container.querySelector('.timeline-nearby')).toBeNull()
-    expect(container.querySelector('.timeline-toolbar')).toBeNull()
+    expect(container.querySelector('[role=toolbar]')).toBeNull()
     expect(screen.queryByRole('slider')).toBeNull()
     expect(screen.queryByRole('button', { name: 'Zoom in' })).toBeNull()
     expect(
@@ -470,12 +472,12 @@ describe('the column timeline', () => {
     render(<Fixture value={{ ...view, reports: [compact, tiny] }} initial={{ level: 0 }} onOpen={open} />)
     const cards = screen.getAllByRole('button', { name: /(?:Open|Show) report:/ })
     expect(cards[0]?.getAttribute('data-density')).toBe('compact')
-    expect(cards[0]?.querySelector('.timeline-block-time')).toBeNull()
-    expect(cards[0]?.querySelector('.timeline-block-copy')?.textContent).toBe('Session recovery works.')
+    expect(cards[0]?.querySelector(classSelector(styles.timelineBlockTime))).toBeNull()
+    expect(cards[0]?.querySelector(classSelector(styles.timelineBlockCopy))?.textContent).toBe('Session recovery works.')
     expect(cards[1]?.getAttribute('data-density')).toBe('bar')
-    expect(cards[1]?.querySelector('.timeline-block-mark')?.textContent).toBe('⋯')
+    expect(cards[1]?.querySelector(classSelector(styles.timelineBlockMark))?.textContent).toBe('⋯')
     expect(
-      cards.every(card => /Open|Show/.test(card.querySelector('.timeline-block-open')?.textContent ?? '')),
+      cards.every(card => /Open|Show/.test(card.querySelector(classSelector(styles.timelineBlockOpen))?.textContent ?? '')),
     ).toBe(true)
     fireEvent.click(cards[1] as HTMLElement)
     expect(open).not.toHaveBeenCalled()
@@ -486,12 +488,12 @@ describe('the column timeline', () => {
     const tall = reportSchema.parse({ ...report, end: now - 60000, start: now - 600000 })
     render(<Fixture value={{ ...view, reports: [tall] }} />)
     const card = screen.getByRole('button', { name: /Open report:/ })
-    const content = card.querySelector<HTMLElement>('.timeline-block-content')
+    const content = card.querySelector<HTMLElement>(classSelector(styles.timelineBlockContent))
     expect(content?.style.top).toBe('0px')
     fireEvent.scroll(screen.getByLabelText('History'), { target: { scrollTop: 300 } })
     expect(card.getAttribute('data-density')).toBe('full')
     expect(Number.parseFloat(content?.style.top ?? '')).toBeCloseTo(240)
-    expect(Number(card.querySelector<HTMLElement>('.timeline-block-copy')?.style.webkitLineClamp)).toBeGreaterThan(4)
+    expect(Number(card.querySelector<HTMLElement>(classSelector(styles.timelineBlockCopy))?.style.webkitLineClamp)).toBeGreaterThan(4)
   })
   it('expands a header to its interval and opens the same report without switching to a lower level', () => {
     const open = vi.fn()
@@ -520,10 +522,10 @@ describe('the column timeline', () => {
       viewport,
     )
     const layout = `52px ${Array(4).fill('minmax(48px, 1fr)').join(' ')}`
-    expect(container.querySelector<HTMLElement>('.timeline-column-headers')?.style.gridTemplateColumns).toBe(
+    expect(container.querySelector<HTMLElement>(classSelector(styles.timelineColumnHeaders))?.style.gridTemplateColumns).toBe(
       layout,
     )
-    expect(container.querySelector<HTMLElement>('.timeline-columns')?.style.gridTemplateColumns).toBe(layout)
+    expect(container.querySelector<HTMLElement>(classSelector(styles.timelineColumns))?.style.gridTemplateColumns).toBe(layout)
     fireEvent.click(column)
     expect(column.getAttribute('aria-pressed')).toBe('true')
   })
@@ -540,7 +542,7 @@ describe('the column timeline', () => {
     fireEvent.click(screen.getByRole('button', { name: '1m column' }))
     const visibleSpan = () =>
       (7 * 86400000 * 420) /
-      Number.parseFloat(container.querySelector<HTMLElement>('.timeline-canvas')?.style.height ?? '')
+      Number.parseFloat(container.querySelector<HTMLElement>(classSelector(styles.timelineCanvas))?.style.height ?? '')
     expect(visibleSpan()).toBeGreaterThanOrEqual(3 * 60000)
     expect(
       [...container.querySelectorAll<HTMLElement>('[data-report-id^="period-"]')].some(
@@ -550,9 +552,9 @@ describe('the column timeline', () => {
   })
   it('provides major and minor grid lines at minute resolution', () => {
     const { container } = render(<Fixture />)
-    expect(container.querySelectorAll('.timeline-tick-major').length).toBeGreaterThan(1)
-    expect(container.querySelectorAll('.timeline-tick-minor').length).toBeGreaterThan(1)
-    const positions = [...container.querySelectorAll<HTMLElement>('.timeline-tick')]
+    expect(container.querySelectorAll(classSelector(styles.timelineTickMajor)).length).toBeGreaterThan(1)
+    expect(container.querySelectorAll(classSelector(styles.timelineTickMinor)).length).toBeGreaterThan(1)
+    const positions = [...container.querySelectorAll<HTMLElement>(classSelector(styles.timelineTick))]
       .map(tick => Number.parseFloat(tick.style.top))
       .sort((a, b) => a - b)
     expect(positions.slice(1).every((position, index) => position - (positions[index] ?? 0) > 0)).toBe(true)
@@ -612,7 +614,7 @@ describe('the column timeline', () => {
     expect(cards).toHaveLength(8)
     expect(cards.every(card => card.tabIndex === 0)).toBe(true)
     expect(
-      Number.parseFloat(container.querySelector<HTMLElement>('.timeline-canvas')?.style.height ?? ''),
+      Number.parseFloat(container.querySelector<HTMLElement>(classSelector(styles.timelineCanvas))?.style.height ?? ''),
     ).toBeLessThan(1000)
     expect(cards.every(card => Number.parseFloat(card.style.height) === 1)).toBe(true)
     fireEvent.click(cards[7] as HTMLElement)

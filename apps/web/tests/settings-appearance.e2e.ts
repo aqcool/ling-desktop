@@ -24,7 +24,7 @@ function appearance(element: Locator) {
   })
 }
 
-/** The final font registration leaves its outer edge to the enclosing settings card. */
+/** The next appearance row supplies the separator below the font group. */
 function fontEndSeparators(expander: Locator) {
   return expander.evaluate((button) => {
     const details = document.getElementById(button.getAttribute('aria-controls')!)
@@ -54,7 +54,7 @@ function rowGeometry(control: Locator) {
   })
 }
 
-it('shows complete English settings navigation across sidebar and narrow layouts', async () => {
+it('keeps English settings navigation accessible across the sidebar, icon rail and phone strip', async () => {
   const scaffold = await launchWebScaffold({ developerTools: false })
   onTestFinished(() => scaffold.close())
   const browser = await chromium.launch()
@@ -80,7 +80,8 @@ it('shows complete English settings navigation across sidebar and narrow layouts
     await navigation.getByRole('button', { name: 'Remote connection', exact: true }).click()
     const selected = await navigation.getByRole('button', { name: 'Remote connection', exact: true }).elementHandle()
 
-    for (const width of [1200, 768, 767, 390]) {
+    for (const width of [1200, 1024, 1023, 768, 767, 390]) {
+      const iconRail = width >= 768 && width < 1024
       await page.setViewportSize({ width, height: 1000 })
       expect(await selected!.evaluate(button => button.isConnected && button === document.activeElement)).toBe(true)
       expect(await selected!.getAttribute('aria-current')).toBe('true')
@@ -100,19 +101,24 @@ it('shows complete English settings navigation across sidebar and narrow layouts
           fontSize: style.fontSize, lineHeight: style.lineHeight, iconWidth: icon.width, iconHeight: icon.height,
         }
       }))
-      expect(labels.filter(label => !label.fits), `${palette} ${width}px: ${JSON.stringify(labels)}`).toEqual([])
+      if (!iconRail) expect(labels.filter(label => !label.fits), `${palette} ${width}px: ${JSON.stringify(labels)}`).toEqual([])
       for (const label of labels) {
         expect(label).toMatchObject({ fontSize: '14px', lineHeight: '22px', iconWidth: 16, iconHeight: 16 })
         const button = navigation.getByRole('button', { name: label.label, exact: true })
+        if (iconRail) {
+          expect(label.available).toBe(1)
+          expect(await button.getAttribute('title')).toBe(label.label)
+          expect(await button.boundingBox()).toMatchObject({ width: 40, height: 40 })
+        }
         await button.click()
         expect(await button.getAttribute('aria-current'), label.label).toBe('true')
-        const reachable = await button.evaluate((node) => {
+        const reachable = await button.evaluate((node, iconsOnly) => {
           const nav = node.closest('nav')!.getBoundingClientRect()
           const text = document.createRange()
           text.selectNodeContents(node.lastElementChild!)
-          const box = text.getBoundingClientRect()
+          const box = iconsOnly ? node.querySelector('svg')!.getBoundingClientRect() : text.getBoundingClientRect()
           return box.left >= nav.left - 1 && box.right <= nav.right + 1
-        })
+        }, iconRail)
         expect(reachable, `${palette} ${width}px ${label.label}`).toBe(true)
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
         if (screenshots && label.label === 'Agent presets' && width === 1200) {
@@ -139,6 +145,7 @@ it('stacks font fields at narrow widths while keeping font-size controls on the 
       await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
       await openSettings(page, 'zh')
       const dialog = page.getByRole('dialog', { name: '设置', exact: true })
+      await dialog.getByRole('button', { name: '外观', exact: true }).click()
       const expander = dialog.getByRole('button', { name: '更多字体设置', exact: true })
       expect(await fontEndSeparators(expander)).toBe(0)
       await expander.click()
@@ -150,7 +157,7 @@ it('stacks font fields at narrow widths while keeping font-size controls on the 
       for (const width of platform === 'web' ? [390, 767, 768] : [520, 767, 768]) {
         await page.setViewportSize({ width, height: 844 })
         for (const name of ['正文字体', '代码字体', '终端字体']) {
-          const geometry = await rowGeometry(dialog.getByRole('textbox', { name, exact: true }).locator('..'))
+          const geometry = await rowGeometry(dialog.getByRole('textbox', { name, exact: true }))
           if (width <= 767) {
             expect(Math.abs(geometry.widthDifference), `${platform} ${width}px ${name} width`).toBeLessThan(1)
             expect(Math.abs(geometry.leftDifference), `${platform} ${width}px ${name} alignment`).toBeLessThan(1)
@@ -198,6 +205,7 @@ it('uses 16px text for coarse-pointer font fields and preserves compact fine-poi
       await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
       await openSettings(page, 'zh')
       const dialog = page.getByRole('dialog', { name: '设置', exact: true })
+      await dialog.getByRole('button', { name: '外观', exact: true }).click()
       await dialog.getByRole('button', { name: '更多字体设置', exact: true }).click()
       expect(await page.evaluate(() => matchMedia('(pointer: coarse)').matches)).toBe(hasTouch)
       for (const name of ['正文字体', '代码字体', '终端字体']) {
@@ -251,7 +259,7 @@ it('shares settings card materials and control sizes in both palettes', async ()
   const dialog = page.getByRole('dialog', { name: '设置', exact: true })
 
   for (const [palette, label] of [['light', '浅色'], ['dark', '深色']] as const) {
-    await dialog.getByRole('button', { name: '通用设置', exact: true }).click()
+    await dialog.getByRole('button', { name: '外观', exact: true }).click()
     await dialog.getByRole('button', { name: label, exact: true }).click()
     await expect.poll(() => page.evaluate(() => document.body.hasAttribute('data-ds-dark-theme'))).toBe(palette === 'dark')
     const selectedChoice = await appearance(dialog.getByRole('button', { name: label, exact: true }))
@@ -264,7 +272,9 @@ it('shares settings card materials and control sizes in both palettes', async ()
     expect(selectedChoice.stroke).not.toBe(unselectedChoice.stroke)
     const selector = await appearance(dialog.getByRole('button', { name: '工作区内修改', exact: true }))
     expect(selector.radius).toBe('12px')
-    expect((await appearance(dialog)).radius).toBe('28px')
+    expect((await appearance(dialog)).radius).toBe('0px')
+    const panel = dialog.locator('[class*="_options"]').locator('..')
+    expect((await appearance(panel)).radius).toBe('12px')
 
     await dialog.getByRole('button', { name: '账号与余额', exact: true }).click()
     const section = dialog.getByRole('region', { name: '账号与余额', exact: true })
@@ -300,4 +310,53 @@ it('shares settings card materials and control sizes in both palettes', async ()
       JSON.stringify({ card: material, selector, selectedChoice, unselectedChoice, usage, topUp, save }, null, 2), webSnapshotMode())
     await dialog.getByRole('button', { name: '取消', exact: true }).click()
   }
+})
+
+it('edits local instructions, keeps a draft across navigation and protects external changes', async () => {
+  const scaffold = await launchWebScaffold({ developerTools: false })
+  onTestFinished(() => scaffold.close())
+  const browser = await chromium.launch()
+  onTestFinished(() => browser.close())
+  const page = await browser.newPage({ locale: ZH_BROWSER_LOCALE })
+  await page.addInitScript(() => {
+    let content = '原指令'
+    Object.defineProperty(globalThis, 'dshDesktop', { value: {
+      protocolVersion: 1,
+      instructions: {
+        read: async () => ({ content, maxBytes: 65536 }),
+        save: async (baseline: string, draft: string) => {
+          if (baseline !== content) return 'conflict'
+          content = draft
+          return 'saved'
+        },
+      },
+    } })
+    window.addEventListener('external-edit', () => { content = '外部修改' })
+  })
+  await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
+  await openSettings(page, 'zh')
+  const dialog = page.getByRole('dialog', { name: '设置', exact: true })
+  const section = dialog.getByRole('button', { name: '个性化', exact: true })
+  await section.click()
+  const editor = dialog.getByRole('textbox', { name: '自定义指令' })
+  const save = dialog.getByRole('button', { name: '保存', exact: true })
+  const cancel = dialog.getByRole('button', { name: '取消', exact: true })
+  await expect.poll(() => editor.inputValue()).toBe('原指令')
+  await editor.fill('请用中文回答')
+  await dialog.getByRole('button', { name: '通用设置', exact: true }).click()
+  await section.click()
+  expect(await editor.inputValue()).toBe('请用中文回答')
+  await editor.press('Control+s')
+  await expect.poll(() => save.isDisabled()).toBe(true)
+  await editor.fill('中'.repeat(22000))
+  expect(await save.isDisabled()).toBe(true)
+  await cancel.click()
+  expect(await editor.inputValue()).toBe('请用中文回答')
+  await editor.fill('草稿')
+  await page.evaluate(() => { window.dispatchEvent(new Event('external-edit')) })
+  await save.click()
+  await dialog.getByRole('alert').waitFor()
+  expect(await editor.inputValue()).toBe('草稿')
+  await cancel.click()
+  await expect.poll(() => editor.inputValue()).toBe('外部修改')
 })

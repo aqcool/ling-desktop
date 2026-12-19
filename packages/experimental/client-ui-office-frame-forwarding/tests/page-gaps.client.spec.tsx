@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
 /** Writer's DOM gaps share the displayed content coordinates for every presenter. */
+import { classSelector } from '../../../client/ui-theme/tests/stylesheet-scan.ts'
 import { act, fireEvent, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 import { officeViewFixture } from './helpers/office-view.client.tsx'
 import { en } from '../src/client/locales.ts'
-import css from '../src/client/Editor.module.css'
+import css from '../src/client/Editor.styles.ts'
 
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); vi.useRealTimers() })
 
@@ -20,11 +21,9 @@ test('video keeps Word page gaps aligned at half and full zoom through scrolling
   expect(layer.getAttribute('aria-hidden')).toBe('true')
   expect(getComputedStyle(layer).pointerEvents).toBe('none')
   expect(getComputedStyle(layer).zIndex).toBe('1')
-  expect(content.querySelector(`.${css.surface}`)!.compareDocumentPosition(layer) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0)
+  expect(content.querySelector(classSelector(css.surface))!.compareDocumentPosition(layer) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0)
   const gap = layer.querySelector<HTMLElement>('[data-office-page-gap]')!
-  const rule = [...document.styleSheets].flatMap(sheet => [...sheet.cssRules])
-    .find((rule): rule is CSSStyleRule => 'selectorText' in rule && rule.selectorText === `.${css.pageGap}`)!
-  expect(rule.style.getPropertyValue('background')).toBe('var(--dsw-alias-bg-document-preview)')
+  expect(css.pageGap).toContain('[background:var(--dsw-alias-bg-document-preview)]')
   expect(getComputedStyle(gap).pointerEvents).toBe('none')
   expect(getComputedStyle(gap).width).toBe('100%')
   for (const [zoom, top, height, left] of [[0.5, 600, 10, 200], [1, 1200, 20, 0]] as const) {

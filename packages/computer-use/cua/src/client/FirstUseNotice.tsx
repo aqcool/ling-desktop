@@ -1,13 +1,13 @@
 /** In-composer first-use notice shown once before the initial Computer Use application selection. */
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
-import { Button } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ComposerChainProps } from '@deepseek-ai/dsh-client-ui-conversation/client'
 import type { QuestionComposerProps } from '@deepseek-ai/dsh-client-ui-user-questions/client'
 import { CUA_FIRST_USE_ACK, CUA_FIRST_USE_MACOS_DETAIL, CUA_FIRST_USE_QUESTION_ID, isCuaFirstUseQuestion } from '../first-use.ts'
 // A copy of the package's icon.svg: the client bundle serves only files under ./assets.
 import pluginIcon from './assets/icon.svg'
-import css from './FirstUseNotice.module.css'
+import css from './FirstUseNotice.styles.ts'
 
 export { CUA_FIRST_USE_QUESTION_ID }
 
@@ -91,14 +91,14 @@ function FirstUseNoticeCard({ matched: { pending, item, acknowledge, macos }, us
   // On macOS the permissions come first, so the settings button takes the emphasis and the trailing position.
   const settingsFirst = macos && openDetails !== undefined
   const settingsButton = openDetails !== undefined && (
-    <Button variant={settingsFirst ? 'primary' : 'outline'} disabled={answered} onClick={openDetails}>
+    <UiButton type="button" variant={settingsFirst ? 'default' : 'outline'} disabled={answered} onClick={openDetails}>
       {t('firstUse.openSettings')}
-    </Button>
+    </UiButton>
   )
   const acknowledgeButton = (
-    <Button variant={settingsFirst ? 'outline' : 'primary'} className={css.acknowledge} disabled={answered} onClick={submit}>
+    <UiButton type="button" variant={settingsFirst ? 'outline' : 'default'} className={css.acknowledge} disabled={answered} onClick={submit}>
       {acknowledgeLabel}
-    </Button>
+    </UiButton>
   )
   return (
     <div className={css.root} data-cua-first-use={pending.key} aria-busy={answered} onKeyDown={handleKeyDown}>

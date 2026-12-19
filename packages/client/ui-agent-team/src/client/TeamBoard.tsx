@@ -2,14 +2,13 @@
 import type { ReactNode } from 'react'
 import type { TeamProjection, TeamTaskView } from '@deepseek-ai/dsh-agent-team/client'
 import type {} from '@deepseek-ai/dsh-api-session-controller/client'
-import { Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { TooltipContent, TooltipTrigger, UiTooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type {
   SessionPanelActivityItem, SessionPanelActivityItemStatus,
 } from '@deepseek-ai/dsh-client-ui-session-panel/client'
 import type { PropsLocale, PropsRuntime, TranslateNS } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
 import type { NS, TeamKey } from './locales.ts'
-import css from './TeamBoard.module.css'
 
 type VisibleTask = TeamTaskView & { status: Exclude<TeamTaskView['status'], 'deleted'> }
 
@@ -86,13 +85,16 @@ export function TeamTaskContent({ itemId, useProjection, t }: TeamTaskContentPro
   if (task === undefined) return null
   const owner = task.ownerName ?? task.ownerId ?? t('unowned')
   return (
-    <div className={css.details} data-team-task-details="">
-      {task.description && <p className={css.description}>{task.description}</p>}
-      <p className={css.owner} data-team-task-owner="">
-        <span className={css.ownerLabel}>{t('owner')}: </span>
-        <Tooltip label={owner} onlyWhenClipped delayMs={500} portal side="top">
-          <span className={css.ownerValue}>{owner}</span>
-        </Tooltip>
+    <div className="pt-0 pr-1.5 pb-2 pl-[30px] text-xs leading-4.5 wrap-anywhere text-muted-foreground" data-team-task-details="">
+      {task.description && <p className="m-0 whitespace-pre-wrap">{task.description}</p>}
+      <p className={`m-0 flex min-w-0 gap-1 whitespace-nowrap${task.description ? ' mt-1.5' : ''}`} data-team-task-owner="">
+        <span className="flex-none">{t('owner')}: </span>
+        <UiTooltip delayMs={500} onlyWhenClipped>
+          <TooltipTrigger asChild>
+            <span className="min-w-0 truncate">{owner}</span>
+          </TooltipTrigger>
+          <TooltipContent side="top" portal>{owner}</TooltipContent>
+        </UiTooltip>
       </p>
     </div>
   )

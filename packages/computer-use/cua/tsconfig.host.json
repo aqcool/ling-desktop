@@ -90,8 +90,5 @@
     {
       "path": "../../core/session"
     }
-  ],
-  "exclude": [
-    "src/css-modules.d.ts"
   ]
 }

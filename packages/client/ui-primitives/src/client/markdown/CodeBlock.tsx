@@ -1,6 +1,8 @@
+import { Button as UiButton } from '../components/ui/button.tsx'
 import { Fragment, useCallback, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { CSSProperties, ReactNode, Ref } from 'react'
 import clsx from 'clsx'
+import { useCodeDisplay } from '../code-display.ts'
 import { writeClipboard } from '../clipboard.ts'
 import { CodeToolbar, type CodeToolbarLabels } from '../CodeToolbar.tsx'
 import {
@@ -12,7 +14,7 @@ import {
 } from './highlight.ts'
 import type { HighlightSpan, StreamingHighlightFrame } from './highlight.ts'
 import { useViewportHighlighting } from './useViewportHighlighting.ts'
-import css from './CodeBlock.module.css'
+import css from './CodeBlock.styles.ts'
 
 export interface CodeBlockProps {
   /** The source text, rendered verbatim (trailing newline trimmed for display). */
@@ -120,17 +122,19 @@ function CodeBanner({ lang, copied, copyLabel, copiedLabel, onCopy }: {
     <div className={css.banner} data-code-block-banner>
       <div className={css.infostring} data-text-interaction-exclude="">{lang ?? ''}</div>
       <div className={css.action}>
-        <button type="button" className={css.copyButton} onClick={onCopy}>
+        <UiButton variant="ghost" size="sm" type="button" className={css.copyButton} onClick={onCopy}>
           {copied ? copiedLabel : copyLabel}
-        </button>
+        </UiButton>
       </div>
     </div>
   )
 }
 
 export function CodeBlock({
-  code, lang, diff, streaming, className, contentRef, lineNumbers = false, showHeader = true, copyLabel, copiedLabel, toolbarLabels, wrap,
+  code, lang, diff, streaming, className, contentRef, lineNumbers: numbered, showHeader = true, copyLabel, copiedLabel, toolbarLabels, wrap,
 }: CodeBlockProps) {
+  const display = useCodeDisplay()
+  const lineNumbers = numbered ?? display.lineNumbers ?? false
   const trimmed = code.endsWith('\n') ? code.slice(0, -1) : code
   const diffRows = useMemo(() => ((diff ?? isDiffFenceLanguage(lang)) ? parseDiffFence(trimmed) : undefined),
     [trimmed, lang, diff])
@@ -226,8 +230,8 @@ export function CodeBlock({
     [diffRows, streaming, highlighting, streamedBody, trimmed, lang, loaded],
   )
   const [copied, setCopied] = useState(false)
-  const [localWrapped, setWrapped] = useState(true)
-  const wrapped = wrap ?? localWrapped
+  const [localWrapped, setWrapped] = useState<boolean>()
+  const wrapped = wrap ?? localWrapped ?? display.wrap ?? true
 
   const onCopy = useCallback(() => {
     if (copied) return
@@ -240,7 +244,7 @@ export function CodeBlock({
       window.setTimeout(() => { setCopied(false) }, 1000)
     })
   }, [copied, trimmed])
-  const toggleWrapped = useCallback((): void => { setWrapped(value => !value) }, [])
+  const toggleWrapped = useCallback((): void => { setWrapped(!wrapped) }, [wrapped])
   // An owner-supplied `wrap` hides the toggle, so the toolbar only offers it when this block owns the state.
   const wrapToggle = wrap === undefined ? toggleWrapped : undefined
 
@@ -266,7 +270,7 @@ export function CodeBlock({
   return (
     <div ref={rootRef} className={clsx(css.block, 'md-code-block', lineNumbers && css.numbered, diffRows !== undefined && !lineNumbers && css.diffFence, toolbarLabels !== undefined && css.card, className)}
       data-line-numbers={lineNumbers || undefined}
-      data-code-wrap={toolbarLabels === undefined ? undefined : wrapped}
+      data-code-wrap={wrapped}
       style={sourceLines === undefined ? undefined : {
         '--dsl-code-block-line-number-width': `${Math.max(2, String(sourceLines.length).length)}ch`,
       } as CSSProperties}>

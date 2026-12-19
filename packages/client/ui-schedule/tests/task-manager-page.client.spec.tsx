@@ -1,7 +1,5 @@
 // @vitest-environment jsdom
 import { contextMenuHook, responsiveHooks, themeHooks } from '@deepseek-ai/dsh-client-test-runtime'
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
 import { act, cleanup, fireEvent, isInaccessible, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { allowAllAccess, bindSnapshotSelector, makeTranslate, RemoteError } from '@deepseek-ai/dsh-client-test-runtime'
@@ -21,39 +19,7 @@ import {
   formatScheduleAbsolute, formatScheduleFrequency, formatScheduleNextRun, formatScheduleRelative, zoneLabel,
 } from '../src/client/schedule-format.ts'
 import { en, zh } from '../src/client/task-manager-locales.ts'
-import css from '../src/client/TaskManagerPage.module.css'
-import modalCss from '../../ui-primitives/src/client/Modal.module.css'
-import pluginsCss from '../../ui-plugin-manager/src/client/PluginManagerPage.module.css'
 import { pinSystemZone } from './zone-fixture.ts'
-
-/** The Modal layer's own padding, which the delete dialog's cap has to clear. */
-const MODAL_LAYER_PADDING = 24
-
-/**
- * The stylesheet this suite appends so jsdom computes the module's declarations,
- * or undefined before the first install.
- */
-let installedStyles: HTMLStyleElement | undefined
-
-/**
- * Apply this module's stylesheet and the Modal layer's using Vite's module
- * names. jsdom loads no CSS, so a computed style stays unset until the sheets
- * are in the document; `code-body.client.spec.tsx` installs its own the same way.
- * @param selectors - module class names to map from their source names.
- */
-function installStyles(selectors: Record<string, string | undefined>): void {
-  const directory = resolve(import.meta.dirname, '../src/client')
-  const own = readFileSync(resolve(directory, 'TaskManagerPage.module.css'), 'utf8')
-  let mapped = own
-  for (const [name, hashed] of Object.entries(selectors)) {
-    if (hashed !== undefined) mapped = mapped.replaceAll(`.${name}`, `.${hashed}`)
-  }
-  const layer = readFileSync(resolve(import.meta.dirname, '../../ui-primitives/src/client/Modal.module.css'), 'utf8')
-    .replaceAll('.root', `.${modalCss.root}`)
-  installedStyles = document.createElement('style')
-  installedStyles.textContent = `${mapped}\n${layer}`
-  document.head.append(installedStyles)
-}
 
 type Entry = ScheduleCatalogEntry
 type Dictionary = typeof en | typeof zh
@@ -126,8 +92,6 @@ afterEach(() => {
   } finally {
     vi.restoreAllMocks()
     vi.useRealTimers()
-    installedStyles?.remove()
-    installedStyles = undefined
   }
 })
 
@@ -257,7 +221,7 @@ function visibleText(root: HTMLElement, text: string): HTMLElement[] {
 
 /** The next-run `<time>` the detail's next-run line shows, or null for an ended rule. */
 function nextRunTime(root: HTMLElement): HTMLTimeElement | null {
-  return root.querySelector<HTMLTimeElement>(`.${css.nextRun} time`)
+  return root.querySelector<HTMLTimeElement>('[data-testid="task-next-run"] time')
 }
 
 /**
@@ -275,7 +239,7 @@ function relativeNextRun(scheduledAt: string, dictionary: Dictionary): string {
 
 /** One element's parenthesized distance, or null when it states none. */
 function relativeText(root: HTMLElement): string | null {
-  return root.querySelector<HTMLElement>(`.${css.nextRunRelative}`)?.textContent ?? null
+  return root.querySelector<HTMLElement>('time + span')?.textContent ?? null
 }
 
 /**
@@ -318,10 +282,10 @@ function editorPrompt(root: HTMLElement): string | undefined {
  */
 function expectDetailOrder(detail: HTMLElement, dictionary: Dictionary, name: string): void {
   const tabs = within(detail).getByRole('tablist', { name: detailViewLabels(dictionary).tablist })
-  const body = detail.querySelector<HTMLElement>(`.${css.detailScroll}`)!
-  const heading = body.querySelector<HTMLElement>(`.${css.detailHeader}`)
+  const body = detail.querySelector<HTMLElement>('[data-testid="task-detail-scroll"]')!
+  const heading = body.querySelector<HTMLElement>('header')
   const title = within(body).getByRole('heading', { level: 2 })
-  const nextRun = body.querySelector<HTMLElement>(`.${css.nextRun}`)!
+  const nextRun = body.querySelector<HTMLElement>('[data-testid="task-next-run"]')!
   expect(title.textContent).toBe(name)
   expect(follows(tabs, title)).toBe(true)
   // The mock nests `.detail-heading` as the scrolling rule view's first content,
@@ -517,41 +481,41 @@ describe('Task manager catalog', () => {
     mount()
     const page = screen.getByTestId('task-manager-page')
     // The mock's `.page-scroll` > `.automation-content` scroll as one column.
-    const scroll = page.querySelector<HTMLElement>(`.${css.pageScroll!}`)!
-    const content = page.querySelector<HTMLElement>(`.${css.pageContent!}`)!
-    expect(scroll.contains(content)).toBe(true)
+    const scroll = page.querySelector<HTMLElement>('.overflow-auto')!
+    expect(scroll.contains(within(page).getByRole('heading', { level: 1 }))).toBe(true)
+    expect(scroll.contains(within(page).getByRole('list'))).toBe(true)
     // The mock's heading row: one h1 beside the creation actions, no subtitle.
-    const heading = page.querySelector<HTMLElement>(`.${css.pageHeading!}`)!
+    const heading = page.querySelector<HTMLElement>(':scope > div header')!
     expect(heading.querySelector('h1')?.textContent).toBe(en['title'])
     expect(heading.querySelector('p')).toBeNull()
-    expect(heading.querySelector(`.${css.creationActions!}`)?.textContent).toBe(en['new.action'])
+    expect(within(heading).getByRole('group', { name: en['host.create'] }).textContent).toBe(en['new.action'])
     // The filter row carries the status group alone: the type chips are gone.
-    const filters = page.querySelector<HTMLElement>(`.${css.filters!}`)!
+    const filters = within(page).getByRole('group', { name: en['statusFilter.label'] }).parentElement!
     expect(within(filters).getAllByRole('group')).toHaveLength(1)
     const statuses = within(filters).getByRole('group', { name: en['statusFilter.label'] })
     expect(statuses.parentElement).toBe(filters)
     expect(within(statuses).getAllByRole('button')[0]?.textContent).toBe(en['status.active'])
     // The mock's `.searchbox`: the same field carries the leading glyph, the
     // placeholder, and — once a value exists — the inline clear control.
-    const searchTools = page.querySelector<HTMLElement>(`.${css.searchTools!}`)!
-    expect(searchTools.contains(page.querySelector(`.${css.searchField!}`))).toBe(true)
-    const field = page.querySelector<HTMLElement>(`.${css.searchField!}`)!
+    const searchTools = within(page).getByRole('search').parentElement!
+    expect(searchTools.contains(page.querySelector('[role="search"]'))).toBe(true)
+    const field = page.querySelector<HTMLElement>('[role="search"]')!
     const input = screen.getByRole('searchbox', { name: en['search.label'] })
     expect(field.contains(input)).toBe(true)
     expect(input.getAttribute('placeholder')).toBe(en['search.placeholder'])
     expect(field.querySelector('svg')).not.toBeNull()
-    expect(field.querySelector(`.${css.searchClear!}`)).toBeNull()
+    expect(field.querySelector('button')).toBeNull()
     fireEvent.change(input, { target: { value: 'metrics' } })
-    expect(field.querySelector(`.${css.searchClear!}`)).not.toBeNull()
+    expect(field.querySelector('button')).not.toBeNull()
     fireEvent.click(screen.getByRole('button', { name: en['search.clear'] }))
-    expect(field.querySelector(`.${css.searchClear!}`)).toBeNull()
+    expect(field.querySelector('button')).toBeNull()
     // The Plugins page's card column: plain list items with no separator; the
     // column's own 2px gap breaks the rows apart.
     const list = screen.getByRole('list', { name: en['list.label'] })
     const wraps = list.querySelectorAll(':scope > li')
     expect(wraps).toHaveLength(3)
-    for (const wrap of wraps) expect(wrap.querySelector(`.${css.row!}`)).not.toBeNull()
-    expect(list.querySelector(`.${css.row!}`)?.querySelector(`.${css.rowTitle!}`)?.textContent).toBe('Send summary')
+    for (const wrap of wraps) expect(wrap.querySelector('button')).not.toBeNull()
+    expect(list.querySelector('button')?.querySelector('span > span:first-child')?.textContent).toBe('Send summary')
   })
 
   it('lists cross-session active records by target time without unsupported actions', () => {
@@ -663,7 +627,7 @@ describe('Task manager catalog', () => {
       const h = mount({ records: [soon] }, dictionary)
       const expected = dictionary === en ? 'in 2 hours' : '2小时后'
       const row = screen.getByRole('button', { name: 'Two hours out' })
-      const summary = row.querySelector<HTMLElement>(`.${css.rowSummary!}`)?.textContent ?? ''
+      const summary = row.querySelector<HTMLElement>('[id*="-metadata-"]')?.textContent ?? ''
       expect(summary).toContain(expected)
       // The distance itself renders no clock; the absolute stamp beside it does.
       expect(relativeText(row)).toBe(`(${expected})`)
@@ -765,7 +729,7 @@ describe('Task manager catalog', () => {
     expect(names()).toEqual(['Send summary', 'Review release', 'Check metrics', 'Paused digest'])
     expect(within(statuses).getByRole('button', { name: dictionary['statusFilter.all'] }).getAttribute('aria-pressed')).toBe('true')
     // A paused row names its state in place of the next scheduled time.
-    const pausedSummary = within(list).getByRole('button', { name: 'Paused digest' }).querySelector(`.${css.rowSummary!}`)!
+    const pausedSummary = within(list).getByRole('button', { name: 'Paused digest' }).querySelector('[id*="-metadata-"]')!
     expect(pausedSummary.textContent).toContain(dictionary['status.paused'])
     expect(pausedSummary.textContent).not.toContain(dictionary['list.nextPrefix'])
     chooseStatus(dictionary['status.active'])
@@ -949,7 +913,7 @@ describe('clearing inactive tasks', () => {
 
   /** The heading's actions; only the primary New control remains there. */
   function creationActions(): HTMLElement {
-    return document.querySelector<HTMLElement>(`.${css.creationActions!}`)!
+    return screen.getByRole('group', { name: en['host.create'] })
   }
 
   /** The search row's 36px More trigger. */
@@ -977,7 +941,7 @@ describe('clearing inactive tasks', () => {
     expect(screen.queryByRole('button', { name: en['list.more'] })).toBeNull()
     h.update({ records: [...records, endedTask] })
     // The cleanup is the search row's More menu, not a second heading action.
-    expect(document.querySelector(`.${css.searchTools!}`)?.contains(moreTrigger())).toBe(true)
+    expect(screen.getByRole('search').parentElement?.contains(moreTrigger())).toBe(true)
     expect(within(creationActions()).getAllByRole('button')).toHaveLength(2)
     // The Active view hides the cleanup even though the catalog holds ended rows.
     fireEvent.click(screen.getByRole('button', { name: en['status.active'] }))
@@ -1190,7 +1154,7 @@ describe.each([['English', en], ['Chinese', zh]] as const)('task detail views in
     const receipt = await within(recordPanel).findByRole('region', { name: dictionary['delivery.label'] })
     expect(h.props.loadHistory).toHaveBeenCalledExactlyOnceWith({ id: at.id, limit: 20 })
     expect(within(recordPanel).getAllByRole('region', { name: dictionary['delivery.label'] })).toHaveLength(1)
-    expect(receipt.querySelector<HTMLTimeElement>(`.${css.deliveryTime}`)?.dateTime).toBe(delivery.scheduledAt)
+    expect(receipt.querySelector<HTMLTimeElement>('time')?.dateTime).toBe(delivery.scheduledAt)
     expect(receipt.querySelector('details')).toBeNull()
     // The saved delivery opens the Session that accepted it.
     expect(within(receipt).getAllByRole('button').map(button => button.textContent)).toEqual([alpha])
@@ -1200,8 +1164,8 @@ describe.each([['English', en], ['Chinese', zh]] as const)('task detail views in
     }
     // Records replaces the task name, the next-run line, and the instruction.
     expect(visibleText(detail, dictionary['detail.nextRun'])).toHaveLength(0)
-    expect(detail.querySelector(`.${css.readonlyName}`)).toBeNull()
-    expect(detail.querySelector(`.${css.nextRun}`)).toBeNull()
+    expect(detail.querySelector('h2')).toBeNull()
+    expect(detail.querySelector('[data-testid="task-next-run"]')).toBeNull()
     expect(editorPrompt(detail)).toBeUndefined()
     expect(recordPanel.textContent).not.toContain(at.prompt)
     expect(recordPanel.querySelectorAll('time')).toHaveLength(1)
@@ -1221,14 +1185,14 @@ describe.each([['English', en], ['Chinese', zh]] as const)('task detail views in
     mount({ records: [{ ...at, lastDelivery: delivery }] }, dictionary)
     fireEvent.click(screen.getByRole('button', { name: 'Review release' }))
     const detail = screen.getByRole('complementary', { name: dictionary['detail.label'] })
-    const name = (): string | null | undefined => detail.querySelector<HTMLElement>(`.${css.readonlyName}`)?.textContent
+    const name = (): string | null | undefined => detail.querySelector<HTMLElement>('h2')?.textContent
     expect(name()).toBe('Review release')
     expect(nextRunTime(detail)?.dateTime).toBe(at.scheduledAt)
     fireEvent.click(within(detail).getByRole('tab', { name: labels.records }))
     const panel = expectDetailView(dictionary, 'records')
     await within(panel).findByRole('region', { name: dictionary['delivery.label'] })
     expect(name()).toBeUndefined()
-    expect(detail.querySelector(`.${css.nextRun}`)).toBeNull()
+    expect(detail.querySelector('[data-testid="task-next-run"]')).toBeNull()
     expect(visibleText(detail, dictionary['detail.nextRun'])).toHaveLength(0)
     fireEvent.click(within(detail).getByRole('tab', { name: labels.rules }))
     expectDetailView(dictionary, 'rules')
@@ -1405,7 +1369,7 @@ describe('saved-history task binding', () => {
     expect(record.textContent).toContain(savedPrompt)
     expect(record.textContent).not.toContain(at.prompt)
     expect(record.querySelector('img')).toBeNull()
-    expect(record.querySelector<HTMLElement>(`.${css.savedPrompt}`)?.textContent).toBe(savedPrompt)
+    expect(record.querySelector<HTMLElement>('p[id]')?.textContent).toBe(savedPrompt)
   })
 
   it.each([en, zh])('never substitutes the current instruction for a record without a saved prompt', async (dictionary) => {
@@ -1417,7 +1381,7 @@ describe('saved-history task binding', () => {
     fireEvent.click(screen.getByRole('tab', { name: dictionary['detail.records'] }))
     const record = await screen.findByRole('region', { name: dictionary['delivery.label'] })
     expect(record.textContent).not.toContain(at.prompt)
-    expect(record.querySelector(`.${css.savedPrompt}`)).toBeNull()
+    expect(record.querySelector('p[id]')).toBeNull()
     expect(record.querySelectorAll('p')).toHaveLength(0)
     expect(record.querySelector('details')).toBeNull()
     // The record's only control opens the Session that accepted it.
@@ -1498,7 +1462,7 @@ describe('Task manager details', () => {
     expect(h.props.onOpenSession).toHaveBeenCalledExactlyOnceWith(alpha)
     fireEvent.click(within(detail).getByRole('tab', { name: detailViewLabels(dictionary).records }))
     const receipt = await within(expectDetailView(dictionary, 'records')).findByRole('region', { name: dictionary['delivery.label'] })
-    const occurrence = receipt.querySelector<HTMLTimeElement>(`.${css.deliveryTime}`)
+    const occurrence = receipt.querySelector<HTMLTimeElement>('time')
     expect(occurrence?.dateTime).toBe(delivery.scheduledAt)
     expect(occurrence?.textContent).toBe(deliveryText(delivery.scheduledAt, dictionary))
     // The occurrence names its month in the active locale and never shows the
@@ -1569,7 +1533,7 @@ describe('Task manager details', () => {
     const receipt = within(panel).getByRole('region', { name: dictionary['delivery.label'] })
     expect(within(panel).queryByText(deliveryText(delivery.scheduledAt, dictionary))).toBeNull()
     expect(within(panel).getAllByRole('region', { name: dictionary['delivery.label'] })).toHaveLength(1)
-    expect(receipt.querySelector<HTMLTimeElement>(`.${css.deliveryTime}`)?.dateTime).toBe(nextDelivery.scheduledAt)
+    expect(receipt.querySelector<HTMLTimeElement>('time')?.dateTime).toBe(nextDelivery.scheduledAt)
     // Records shows no next-run line; the line returns with Rules.
     expect(visibleText(detail, dictionary['detail.nextRun'])).toHaveLength(0)
     expect(nextRunTime(detail)).toBeNull()
@@ -1588,10 +1552,9 @@ describe('Task manager details', () => {
     const link = within(footer).getByRole('button', { name: dictionary['detail.openSession'] })
     expect(within(footer).getAllByRole('button')).toEqual([link])
     expect(within(footer).getByText(dictionary['detail.session'])).toBeDefined()
-    expect(detail.querySelector(`.${css.detailScroll}`)?.contains(footer)).toBe(false)
+    expect(detail.querySelector('[data-testid="task-detail-scroll"]')?.contains(footer)).toBe(false)
     // The overflow menu and the close control sit in the top strip, not in the heading row.
-    const strip = detail.querySelector(`.${css.detailTabsBar}`)!
-    expect(strip.matches(`.${css.createBar}`)).toBe(false)
+    const strip = within(detail).getByRole('tablist').parentElement!
     expect(strip.contains(within(detail).getByRole('button', { name: dictionary['detail.more'] }))).toBe(true)
     expect(strip.contains(within(detail).getByRole('button', { name: dictionary['detail.close'] }))).toBe(true)
     expect(detail.querySelector('header')?.contains(strip)).toBe(false)
@@ -1658,7 +1621,7 @@ describe('Task manager details', () => {
     h.update({ status: 'error' })
     expect(within(detail).getByRole('alert').textContent).toBe(en['list.error'])
     expect(screen.getAllByRole('alert')).toHaveLength(1)
-    expect(detail.querySelector(`.${css.detailScroll}`)?.contains(screen.getByRole('alert'))).toBe(true)
+    expect(detail.querySelector('[data-testid="task-detail-scroll"]')?.contains(screen.getByRole('alert'))).toBe(true)
     const retry = within(detail).getByRole('button', { name: en['list.retry'] })
     expect(screen.getAllByRole('button', { name: en['list.retry'] })).toHaveLength(1)
     fireEvent.click(retry)
@@ -1833,284 +1796,23 @@ describe('Task manager details', () => {
   })
 })
 
-describe('Task detail metrics', () => {
-  it('applies the detail metrics to the header, the next-run line, and the instruction box', () => {
-    const stylesheet = readFileSync(resolve(import.meta.dirname, '../src/client/TaskManagerPage.module.css'), 'utf8')
-    // The bar keeps the mock's 44px in the Tasks page's own detail column; the
-    // right-panel placement states the cross size that lands its rule on the
-    // conversation header's rule, and the actions keep the mock's -8px inset.
-    const tabStrip = /^\.detailTabsBar\s*\{([^}]*)\}/m.exec(stylesheet)?.[1] ?? ''
-    expect(tabStrip).toMatch(/min-height:\s*44px;/)
-    const placement = /^\.tabBody > \.detail \.detailTabsBar\s*\{([^}]*)\}/m.exec(stylesheet)?.[1] ?? ''
-    expect(placement).toMatch(/min-height:\s*37px;/)
-    expect(tabStrip).toMatch(/padding:\s*0 var\(--detail-gutter\);/)
-    expect(stylesheet).toMatch(/\.detailActions\s*\{[^}]*margin-right:\s*-8px;/)
-    // The mock's `.detail-heading` is the scrolling rule view's first content:
-    // its 4px lead-in meets the next-run line, and it opens no band of its own.
-    const header = /\.detailHeader\s*\{([^}]*)\}/.exec(stylesheet)?.[1] ?? ''
-    expect(header).toMatch(/margin-bottom:\s*4px;/)
-    expect(header).not.toMatch(/padding|min-height|border/)
-    // The rule view keeps the scrolling region's full 24px lead-in for the name.
-    expect(stylesheet).not.toMatch(/\.detailScroll:has\(/)
-    const nextRun = /\.nextRun\s*\{([^}]*)\}/.exec(stylesheet)?.[1] ?? ''
-    expect(nextRun).toMatch(/color:\s*var\(--dsw-alias-label-tertiary\);/)
-    expect(nextRun).toMatch(/font-size:\s*13px;/)
-    expect(nextRun).toMatch(/line-height:\s*20px;/)
-    const instruction = /\.instruction\s*\{([^}]*)\}/.exec(stylesheet)?.[1] ?? ''
-    expect(instruction).toMatch(/min-height:\s*112px;/)
-    // The box grows with its content from the resting height to the 160px cap.
-    expect(instruction).toMatch(/max-height:\s*160px;/)
-    expect(instruction).toMatch(/field-sizing:\s*content;/)
-    expect(instruction).toMatch(/padding:\s*12px;/)
-    expect(instruction).toMatch(/border:\s*0\.5px solid var\(--dsw-alias-border-l3\);/)
-    expect(instruction).toMatch(/border-radius:\s*var\(--dsw-radius-lg\);/)
-    // The mock inherits the instruction's 14px text and pins its own 24px leading.
-    expect(instruction).toMatch(/font-size:\s*14px;/)
-    expect(instruction).toMatch(/line-height:\s*24px;/)
-    expect(stylesheet).toMatch(/\.instruction:hover\s*\{[^}]*border-color:\s*var\(--dsw-alias-border-l2\);/)
-    expect(stylesheet).toMatch(/\.instruction:focus\s*\{[^}]*border-color:\s*var\(--dsw-alias-state-business-primary\);/)
-    expect(stylesheet).toMatch(/\.ruleRows\s*\{[^}]*border-radius:\s*var\(--dsw-radius-lg\);/)
+describe('Task layout', () => {
+  it('keeps the rule form inside the detail scroller and its actions outside', () => {
+    mount()
+    fireEvent.click(screen.getByRole('button', { name: at.title }))
+    const detail = screen.getByRole('complementary')
+    const body = within(detail).getByTestId('task-detail-scroll')
+    expect(body.contains(within(detail).getByRole('textbox', { name: en['detail.instruction'] }))).toBe(true)
+    expect(body.contains(within(detail).getByRole('button', { name: en['rule.save'] }))).toBe(false)
+    expect(within(body).getByRole('heading', { level: 2 }).textContent).toBe(at.title)
   })
 
-  it('makes the creation bar a title row on the page heading inset', () => {
-    const stylesheet = readFileSync(resolve(import.meta.dirname, '../src/client/TaskManagerPage.module.css'), 'utf8')
-    const bar = /^\.createBar\s*\{([^}]*)\}/m.exec(stylesheet)?.[1] ?? ''
-    const heading = /^\.pageHeading\s*\{([^}]*)\}/m.exec(stylesheet)?.[1] ?? ''
-    const darwin = (name: string): string =>
-      new RegExp(`^:global\\(\\[data-platform='darwin'\\]\\) \\.${name}\\s*\\{([^}]*)\\}`, 'm').exec(stylesheet)?.[1] ?? ''
-    // The bar takes the page heading's own top inset, macOS clearance included,
-    // so the panel title shares the page title's row; no rule runs under it.
-    const inset = /padding-top:\s*([^;]+);/
-    expect(inset.exec(bar)?.[1]).toBe('28px')
-    expect(inset.exec(heading)?.[1]).toBe('28px')
-    expect(darwin('createBar')).toMatch(/padding-top:\s*calc\(28px \+ var\(--dsh-frame-top-clearance, 0px\)\);/)
-    expect(darwin('createBar')).toBe(darwin('pageHeading'))
-    // The bar ends at the title, so the scrolling region's lead-in starts the
-    // form on the page heading's own 24px step below that row.
-    expect(bar).toMatch(/(?<!-)height:\s*auto;/)
-    expect(bar).toMatch(/min-height:\s*0;/)
-    expect(bar).toMatch(/border-bottom:\s*0;/)
-    // A wrapped translated title keeps the close control on its first 32px line.
-    expect(bar).toMatch(/align-items:\s*flex-start;/)
-    expect(stylesheet).toMatch(/^\.createBar \.detailActions\s*\{[^}]*min-height:\s*32px;/m)
-  })
-})
-
-describe('Mock detail metrics shared with the task list', () => {
-  const stylesheet = readFileSync(resolve(import.meta.dirname, '../src/client/TaskManagerPage.module.css'), 'utf8')
-  // Anchored so a placement-specific selector that ends in the same class name
-  // does not shadow the base rule.
-  const rule = (selector: string): string =>
-    new RegExp(`^\\.${selector}\\s*\\{([^}]*)\\}`, 'm').exec(stylesheet)?.[1] ?? ''
-
-  it('states the mock notice step on the catalog notices', () => {
-    // The mock's `.notice` is 12px/20px; without a stated size the text inherits
-    // the host's 16px inside the detail pane.
-    const notice = rule('notice')
-    expect([/font-size:\s*12px;/.test(notice)]).toEqual([true])
-    expect([/line-height:\s*20px;/.test(notice)]).toEqual([true])
-    // The mock's notice box: its own 12px/14px padding, 9px gap, top
-    // alignment, surface fill, 10px radius, and 20px below.
-    expect(notice).toMatch(/padding:\s*12px 14px;/)
-    expect(notice).toMatch(/gap:\s*9px;/)
-    expect(notice).toMatch(/align-items:\s*flex-start;/)
-    expect(notice).toMatch(/background:\s*var\(--dsw-specific-sidebar-fill\);/)
-    expect(notice).toMatch(/border-radius:\s*var\(--dsw-radius-lg\);/)
-    expect(notice).toMatch(/margin:\s*0 0 20px;/)
-    // The notice keeps the colour this box had before it took the mock's
-    // surface fill; the retired deletion-failure variant leaves no rule behind.
-    expect(notice).toMatch(/color:\s*var\(--dsw-alias-label-secondary\);/)
-    expect(stylesheet).not.toMatch(/^\.error\s*\{/m)
-  })
-
-  it('states the mock empty state and its h3 heading step', () => {
-    // The deleted-task state is retired with the detail that now closes on
-    // deletion, so its centered rule and the quieter caption step are gone.
-    expect(stylesheet).not.toMatch(/\.detailEmpty/)
-    expect(stylesheet).not.toMatch(/\.emptyCaption/)
-    expect(stylesheet).not.toMatch(/\.detailDeletedNotice/)
-    const empty = rule('empty')
-    expect(empty).toMatch(/padding:\s*48px 20px;/)
-    expect(empty).toMatch(/color:\s*var\(--dsw-alias-label-tertiary\);/)
-    expect(empty).toMatch(/font-size:\s*14px;/)
-    // The mock spaces the empty state through its children's margins, so the
-    // container states no gap that would double them.
-    expect(empty).not.toMatch(/gap:/)
-    // Every centered state's heading rides one declaration group on the body's
-    // own 14px/400 tertiary step, so no centered state reads bolder than another.
-    const heading = /\.empty h2,\s*\.empty h3,\s*\.empty \.emptyTitle\s*\{([^}]*)\}/.exec(stylesheet)?.[1] ?? ''
-    expect(heading).toMatch(/margin-bottom:\s*8px;/)
-    expect(heading).toMatch(/color:\s*var\(--dsw-alias-label-tertiary\);/)
-    expect(heading).toMatch(/font-size:\s*14px;/)
-    expect(heading).toMatch(/font-weight:\s*400;/)
-    expect(rule('emptyGlyph')).toMatch(/margin-bottom:\s*12px;/)
-    expect(rule('emptyIllustration')).toMatch(/width:\s*110px;/)
-    expect(rule('emptyIllustration')).toMatch(/max-width:\s*100%;/)
-    expect(rule('emptyIllustration')).toMatch(/height:\s*auto;/)
-    expect(rule('emptyIllustration')).toMatch(/margin-bottom:\s*12px;/)
-    // The mock's `.empty h3 + .btn`.
-    expect(rule('emptyAction')).toMatch(/margin-top:\s*16px;/)
-  })
-
-  it('states the Plugins-aligned list-page column, heading, search field, and row metrics', () => {
-    // jsdom computes no layout, so the values are read from the applied
-    // stylesheet the way the detail-metric assertions above read it.
-    expect(rule('pageScroll')).toMatch(/overflow:\s*auto;/)
-    expect(rule('pageContent')).toMatch(/max-width:\s*calc\(960px \+ 2 \* clamp\(24px, 4vw, 48px\)\);/)
-    expect(rule('pageContent')).toMatch(/margin:\s*0 auto;/)
-    // The Plugins page's own column inset, shared by both first-level pages:
-    // inline and bottom only, because the heading row owns the top inset.
-    expect(rule('pageContent')).toMatch(/padding:\s*0 clamp\(24px, 4vw, 48px\) 48px;/)
-    const heading = rule('pageHeading')
-    expect(heading).toMatch(/align-items:\s*center;/)
-    expect(heading).toMatch(/justify-content:\s*space-between;/)
-    expect(heading).toMatch(/gap:\s*16px;/)
-    // The column's former top inset the row now carries, matching the Plugins head.
-    expect(heading).toMatch(/padding-top:\s*28px;/)
-    expect(heading).toMatch(/margin-bottom:\s*24px;/)
-    // The Plugins page's macOS head clearance above that same row inset, so the
-    // heading clears the hiddenInset titlebar and keeps the 76px total offset.
-    expect(stylesheet).toMatch(
-      /\[data-platform='darwin'\][^{]*\.pageHeading\s*\{[^}]*padding-top:\s*calc\(28px \+ var\(--dsh-frame-top-clearance, 0px\)\);/,
-    )
-    // The column keeps no top inset of its own, on either platform.
-    expect(stylesheet).not.toMatch(
-      /\[data-platform='darwin'\][^{]*\.pageContent\s*\{/,
-    )
-    // The Plugins toolbar's Add-plugin capsule, repeated by the creation action.
-    expect(rule('creationActions')).toMatch(/gap:\s*16px;/)
-    // The New action and the bulk cleanup share this capsule geometry.
-    const headerAction = rule('headerAction')
-    expect(headerAction).toMatch(/height:\s*32px;/)
-    expect(headerAction).toMatch(/font-size:\s*13px;/)
-    expect(headerAction).toMatch(/padding:\s*0 12px;/)
-    expect(headerAction).toMatch(/border-radius:\s*var\(--dsw-radius-md\);/)
-    const headingTitle = /\.pageHeading h1\s*\{([^}]*)\}/.exec(stylesheet)?.[1] ?? ''
-    // The first-level title step is the Plugins page's `pageTitle`, not the
-    // mock's larger page heading; the equality case below pins that pair.
-    expect(headingTitle).toMatch(/font-size:\s*20px;/)
-    expect(headingTitle).toMatch(/line-height:\s*28px;/)
-    // The mock's `.list-tools` and `.tab`.
-    expect(rule('filters')).toMatch(/gap:\s*8px 12px;/)
-    expect(rule('filters')).toMatch(/margin-bottom:\s*14px;/)
-    const tab = rule('filterTab')
-    expect(tab).toMatch(/height:\s*28px;/)
-    expect(tab).toMatch(/padding:\s*0 10px;/)
-    expect(tab).toMatch(/border-radius:\s*var\(--dsw-radius-sm\);/)
-    expect(tab).toMatch(/font-size:\s*14px;/)
-    // The selected chip keeps the chip's own weight; only the fill marks it.
-    expect(rule('filterTabActive')).not.toMatch(/font-weight/)
-    // The search row fixes the mock's 36px control height for the field and the
-    // square More trigger, and keeps the hairline at the repository's 0.5px.
-    expect(rule('searchTools')).toMatch(/--task-search-height:\s*36px;/)
-    expect(rule('catalogMore')).toMatch(/width:\s*var\(--task-search-height\);/)
-    expect(rule('catalogMore')).toMatch(/height:\s*var\(--task-search-height\);/)
-    expect(rule('catalogMore')).toMatch(/padding:\s*0;/)
-    const field = rule('searchField')
-    expect(field).toMatch(/height:\s*var\(--task-search-height\);/)
-    expect(field).toMatch(/padding:\s*0 10px;/)
-    expect(field).toMatch(/border:\s*0\.5px solid var\(--dsw-alias-border-l3\);/)
-    expect(field).toMatch(/border-radius:\s*var\(--dsw-radius-md\);/)
-    expect(stylesheet).toMatch(/\.searchField:hover\s*\{[^}]*border-color:\s*var\(--dsw-alias-border-l2\);/)
-    expect(stylesheet)
-      .toMatch(/\.searchField:focus-within\s*\{[^}]*border-color:\s*var\(--dsw-alias-state-business-primary\);/)
-    expect(stylesheet).toMatch(/\.searchField > :first-child svg\s*\{[^}]*width:\s*14px;/)
-    expect(stylesheet).toMatch(/\.searchField input::placeholder\s*\{[^}]*color:\s*var\(--dsw-alias-label-tertiary\);/)
-    expect(stylesheet).toMatch(/\.searchField input::-webkit-search-cancel-button\s*\{[^}]*display:\s*none;/)
-    expect(rule('searchClear')).toMatch(/margin-right:\s*-6px;/)
-    expect(rule('searchClear')).toMatch(/color:\s*var\(--dsw-alias-label-tertiary\);/)
-    expect(stylesheet).toMatch(/\.searchClear svg\s*\{[^}]*width:\s*14px;/)
-    // The 2px column gap, the hover surface flush with the page column, the
-    // 8px content inset, and no separator.
-    expect(rule('listRows')).toMatch(/gap:\s*2px;/)
-    const row = rule('row')
-    expect(row).toMatch(/gap:\s*12px;/)
-    expect(row).toMatch(/align-items:\s*flex-start;/)
-    expect(row).toMatch(/width:\s*100%;/)
-    expect(row).not.toMatch(/margin:/)
-    expect(row).toMatch(/padding:\s*8px;/)
-    expect(row).toMatch(/border-radius:\s*var\(--dsw-radius-lg\);/)
-    expect(row).not.toMatch(/border(?:-(?!radius)|:)/)
-    expect(stylesheet)
-      .toMatch(/\.row:hover\s*\{[^}]*background:\s*var\(--dsw-alias-interactive-bg-hover\);/)
-    expect(rule('selectedRow')).toMatch(/background:\s*var\(--dsw-alias-interactive-bg-hover\);/)
-    // The inline glyph on the title line, sized to the 20px leading.
-    const glyph = rule('rowGlyph')
-    expect(glyph).toMatch(/width:\s*16px;/)
-    expect(glyph).toMatch(/height:\s*20px;/)
-    expect(glyph).toMatch(/margin-top:\s*2px;/)
-    expect(glyph).toMatch(/color:\s*var\(--dsw-alias-label-tertiary\);/)
-    const title = rule('rowTitle')
-    expect(title).toMatch(/font-weight:\s*500;/)
-    expect(title).toMatch(/line-height:\s*23px;/)
-    const summary = rule('rowSummary')
-    expect(summary).toMatch(/margin-top:\s*2px;/)
-    expect(summary).toMatch(/font-size:\s*13px;/)
-    expect(summary).toMatch(/line-height:\s*21px;/)
-    expect(summary).toMatch(/color:\s*var\(--dsw-alias-label-tertiary\);/)
-    // The title keeps one step at every width, so no breakpoint raises it past
-    // the sibling first-level page's title.
-    const narrowStep = /@media \(max-width: 760px\)\s*\{([\s\S]*?)\n\}/.exec(stylesheet)?.[1] ?? ''
-    expect(narrowStep).not.toContain('.pageHeading')
-    expect(stylesheet.match(/\.pageHeading h1\s*\{/g)).toHaveLength(1)
-  })
-
-  it('sizes the page title exactly like the first-level Plugins page title', () => {
-    // Both pages are first-level sidebar entries, so their titles must resolve
-    // to one step. jsdom loads no CSS, so both sheets are installed under their
-    // Vite module names and the computed declarations are compared: the Plugins
-    // page owns `pageTitle`, and this page's heading has to keep matching it.
-    const ourSheet = readFileSync(resolve(import.meta.dirname, '../src/client/TaskManagerPage.module.css'), 'utf8')
-      .replaceAll('.pageHeading', `.${css.pageHeading}`)
-    const pluginsSheet = readFileSync(
-      resolve(import.meta.dirname, '../../ui-plugin-manager/src/client/PluginManagerPage.module.css'), 'utf8',
-    ).replaceAll('.pageTitle', `.${pluginsCss.pageTitle}`)
-    const sheet = document.createElement('style')
-    sheet.textContent = `${ourSheet}\n${pluginsSheet}`
-    document.head.append(sheet)
-    const oursWrapper = document.createElement('div')
-    oursWrapper.className = css.pageHeading as string
-    const ours = document.createElement('h1')
-    oursWrapper.append(ours)
-    const theirs = document.createElement('h1')
-    theirs.className = pluginsCss.pageTitle as string
-    document.body.append(oursWrapper, theirs)
-    try {
-      const oursStyle = getComputedStyle(ours)
-      const theirsStyle = getComputedStyle(theirs)
-      expect(oursStyle.fontSize).toBe(theirsStyle.fontSize)
-      expect(oursStyle.lineHeight).toBe(theirsStyle.lineHeight)
-      expect(oursStyle.fontWeight).toBe(theirsStyle.fontWeight)
-      expect(oursStyle.fontSize).toBe('20px')
-      expect(oursStyle.lineHeight).toBe('28px')
-      expect(oursStyle.fontWeight).toBe('500')
-    } finally {
-      sheet.remove()
-      oursWrapper.remove()
-      theirs.remove()
-    }
-  })
-
-  it('styles the run-time heading as an editor field label and states the l4 panel edge', () => {
-    expect(rule('editorField > h3')).toMatch(/margin:\s*0;/)
-    expect(rule('editorField > h3')).toMatch(/font:\s*inherit;/)
-    expect(rule('detail')).toMatch(/border-left:\s*0\.5px solid var\(--dsw-alias-border-l4\);/)
-  })
-
-  it('steps the detail gutter at the mock breakpoints and drops the retired 18px step', () => {
-    expect(stylesheet).toMatch(/@media \(max-width: 1100px\)\s*\{\s*\.detail\s*\{[^}]*--detail-gutter:\s*20px;/)
-    expect(stylesheet).toMatch(/@media \(max-width: 400px\)\s*\{\s*\.detail\s*\{[^}]*--detail-gutter:\s*16px;/)
-    expect(stylesheet).not.toMatch(/--detail-gutter:\s*18px;/)
-    // The footer uses the stepped gutter; feedback inherits the scroller's inset.
-    expect(rule('saveFooter')).toMatch(/padding:\s*20px var\(--detail-gutter\);/)
-    expect(rule('saveFailure')).toMatch(/padding:\s*12px 0 0;/)
-    // The mock's `.automation-detail .detail-titlebar` narrows the strip's gap
-    // at this width and closes the actions' group gap, while the strip above
-    // the breakpoint keeps its 20px.
-    const narrow = /@media \(max-width: 400px\)\s*\{([\s\S]*?)\n\}/.exec(stylesheet)?.[1] ?? ''
-    expect(rule('detailTabsBar')).toMatch(/gap:\s*20px;/)
-    expect(narrow).toMatch(/\.detailTabsBar\s*\{[^}]*gap:\s*16px;/)
-    expect(narrow).toMatch(/\.detailActions\s*\{[^}]*gap:\s*0;/)
+  it('keeps the empty state action and illustration together above recommendations', () => {
+    mount({ records: [] })
+    const empty = screen.getByRole('status')
+    expect(empty.querySelector('svg')).not.toBeNull()
+    expect(within(empty).getByRole('button', { name: en['empty.action'] })).toBeDefined()
+    expect(follows(empty, screen.getByTestId('schedule-recommendations'))).toBe(true)
   })
 })
 
@@ -2152,31 +1854,18 @@ describe('Task manager deletion', () => {
     const dialog = openDelete()
     const cancel = within(dialog).getByRole('button', { name: en['delete.cancel'] })
     const confirm = within(dialog).getByRole('button', { name: en['delete.confirm'] })
-    const content = dialog.querySelector<HTMLElement>(`.${css.confirmContent}`)!
-    expect(dialog.classList.contains(css.confirmDialog!)).toBe(true)
+    const content = dialog.querySelector<HTMLElement>('.overflow-y-auto')!
+    expect(dialog.classList.contains('max-h-[calc(100dvh-48px)]')).toBe(true)
     expect(content.textContent).toContain(at.prompt)
     expect(content.contains(cancel)).toBe(false)
     expect(content.contains(confirm)).toBe(false)
     expect(confirm.hasAttribute('disabled')).toBe(false)
 
-    // The geometry is observed on the rendered dialog after both stylesheets
-    // are applied, as `code-body.client.spec.tsx` does for its own modules:
-    // jsdom has no CSS loader, so nothing is computed until the sheets are
-    // installed. The dialog's cap must follow the padding of the Modal layer
-    // that holds it, and the scrolling content must sit inside that cap instead
-    // of pinning a number that a wrong layer padding could not contradict.
-    installStyles({ confirmDialog: css.confirmDialog, confirmContent: css.confirmContent, confirmPrompt: css.confirmPrompt })
-    expect(getComputedStyle(dialog).maxHeight).toBe(`calc(100dvh - ${MODAL_LAYER_PADDING * 2}px)`)
-    expect(getComputedStyle(content).overflowY).toBe('auto')
-    // The instruction is a three-line excerpt, so a long one cannot stretch the dialog.
+    // The shared Modal now uses Tailwind's p-6 for the layer padding.
+    expect(dialog.parentElement?.classList.contains('p-6')).toBe(true)
     const prompt = within(content).getByText(/^Review release/)
-    const clamp = getComputedStyle(prompt)
-    expect(clamp.display).toBe('-webkit-box')
-    expect(clamp.getPropertyValue('-webkit-box-orient')).toBe('vertical')
-    expect(clamp.overflow).toBe('hidden')
-    expect(clamp.getPropertyValue('-webkit-line-clamp')).toBe('3')
-    const footer = dialog.lastElementChild as HTMLElement
-    expect(getComputedStyle(footer).flexShrink).toBe('0')
+    expect(prompt.classList.contains('line-clamp-3')).toBe(true)
+    expect(dialog.lastElementChild?.contains(confirm)).toBe(true)
     fireEvent.click(confirm)
     expect(h.props.onDelete).toHaveBeenCalledExactlyOnceWith(at.id)
     await act(async () => {})

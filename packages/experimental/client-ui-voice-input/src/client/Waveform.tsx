@@ -1,7 +1,7 @@
 /** Live microphone amplitude history; animation updates SVG geometry without React state churn. */
 import { useEffect, useRef } from 'react'
 import type { Recording } from './audio.ts'
-import css from './VoiceInput.module.css'
+import css from './VoiceInput.styles.ts'
 
 /** Render recent measured microphone levels; silent audio remains a dotted baseline. */
 export function Waveform({ recording, label }: { readonly recording: Recording | undefined; readonly label: string }) {

@@ -63,6 +63,25 @@ it('restores dragged sidebar and right panel widths after a reload', async () =>
       await drag(page, 'rightbar', -100)
       await expect.poll(async () => (await widths(page)).rightbar).toBe(856)
 
+      const layout = await page.evaluate(() => {
+        const column = document.querySelector('[data-rightbar-col]')!
+        const surface = column.parentElement!
+        const box = surface.getBoundingClientRect()
+        const handle = document.querySelector('[data-side="rightbar"]')!.getBoundingClientRect()
+        return {
+          shared: surface.contains(document.querySelector('[data-slot="main"]')),
+          gaps: [box.top, innerWidth - box.right, innerHeight - box.bottom, box.left],
+          radius: getComputedStyle(surface).borderRadius,
+          curve: getComputedStyle(surface).getPropertyValue('corner-shape'),
+          stroke: getComputedStyle(surface, '::after').borderTopStyle,
+          shadow: getComputedStyle(surface).boxShadow !== 'none',
+          aligned: handle.left + handle.width / 2 === column.getBoundingClientRect().left,
+        }
+      })
+      expect(layout).toEqual({
+        shared: true, gaps: [4, 4, 4, 360], radius: '12px', curve: 'round', stroke: 'solid', shadow: true, aligned: true,
+      })
+
       const warningStart = console.warnings.length
       await page.reload({ waitUntil: 'load' })
       acknowledgeReloadConnectionLoss(console, warningStart)

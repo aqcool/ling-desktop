@@ -1,10 +1,11 @@
 /** Resizable file navigation; width belongs to the mounted tab and survives hiding the pane. */
 
+import { Separator } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import clsx from 'clsx'
-import changesCss from './ChangesTab.module.css'
+import changesCss from './ChangesTab.styles.ts'
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { ChangedFiles, type ChangedFilesProps } from './ChangedFiles.tsx'
-import css from './FileTreePane.module.css'
+import css from './FileTreePane.styles.ts'
 
 const MIN_WIDTH = 200
 const MAX_WIDTH = 600
@@ -51,32 +52,36 @@ export function FileTreePane({ position, id, least = 0, onWidth, ...props }: Cha
   useLayoutEffect(() => { onWidth(shown) }, [shown, onWidth])
   const direction = position === 'left' ? 1 : -1
   const resize = (next: number): void => { setWidth(Math.round(Math.max(floor, Math.min(top, next)))) }
+  const resizeFileTreeHandlers = {
+    onPointerDown: (event) => {
+      if (event.button !== 0) return
+      event.preventDefault()
+      event.currentTarget.setPointerCapture(event.pointerId)
+      drag.current = { pointer: event.pointerId, x: event.clientX, width: shown }
+    },
+    onPointerMove: (event) => {
+      const active = drag.current
+      if (active?.pointer === event.pointerId) resize(active.width + direction * (event.clientX - active.x))
+    },
+    onPointerUp: (event) => {
+      const active = drag.current
+      if (active?.pointer !== event.pointerId) return
+      resize(active.width + direction * (event.clientX - active.x))
+      drag.current = null
+      event.currentTarget.releasePointerCapture(event.pointerId)
+    },
+    onPointerCancel: () => { drag.current = null },
+    onLostPointerCapture: () => { drag.current = null },
+    onKeyDown: (event) => {
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
+      event.preventDefault()
+      resize(event.key === 'Home' ? floor : event.key === 'End' ? top : shown + direction * (event.key === 'ArrowRight' ? 20 : -20))
+    },
+  } satisfies React.ComponentProps<typeof Separator>
   return <div ref={pane} className={clsx(css.pane, changesCss.treePane)} data-position={position} hidden={position === 'hidden'} style={{ width: shown }}>
-    <div className={css.resize} role="separator" tabIndex={0} aria-label={props.t('diff.resizeFileTree')}
-      aria-orientation="vertical" aria-controls={id} aria-valuemin={floor} aria-valuemax={top} aria-valuenow={shown}
-      onPointerDown={(event) => {
-        if (event.button !== 0) return
-        event.preventDefault()
-        event.currentTarget.setPointerCapture(event.pointerId)
-        drag.current = { pointer: event.pointerId, x: event.clientX, width: shown }
-      }}
-      onPointerMove={(event) => {
-        const active = drag.current
-        if (active?.pointer === event.pointerId) resize(active.width + direction * (event.clientX - active.x))
-      }}
-      onPointerUp={(event) => {
-        const active = drag.current
-        if (active?.pointer !== event.pointerId) return
-        resize(active.width + direction * (event.clientX - active.x))
-        drag.current = null
-        event.currentTarget.releasePointerCapture(event.pointerId)
-      }}
-      onPointerCancel={() => { drag.current = null }} onLostPointerCapture={() => { drag.current = null }}
-      onKeyDown={(event) => {
-        if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
-        event.preventDefault()
-        resize(event.key === 'Home' ? floor : event.key === 'End' ? top : shown + direction * (event.key === 'ArrowRight' ? 20 : -20))
-      }} />
+    <Separator className={`${css.resize} data-[orientation=vertical]:w-2`} decorative={false} tabIndex={0} aria-label={props.t('diff.resizeFileTree')}
+      orientation="vertical" aria-controls={id} aria-valuemin={floor} aria-valuemax={top} aria-valuenow={shown}
+      {...resizeFileTreeHandlers} />
     <nav id={id} className={css.navigation} aria-label={props.t('diff.allFiles', { count: props.files.length })}>
       <ChangedFiles {...props} />
     </nav>

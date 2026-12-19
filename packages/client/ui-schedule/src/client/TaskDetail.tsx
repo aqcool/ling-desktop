@@ -9,9 +9,28 @@ import type {
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type { SessionSummary } from '@deepseek-ai/dsh-api-session-controller/client'
 import {
-  Button, IconCloseOutlineRegular, IconEllipsisOutlineRegular, IconPauseOutlineRegular, IconPlayOutlineRegular,
-  IconChevronRightOutlineRegular, Menu, MenuItemButton, Modal, Tooltip,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+  DialogContent,
+  Dialog,
+  DialogFooter,
+  DialogHeader,
+  DialogDescription,
+  DialogTitle,
+  MenuNavigation,
+  DropdownMenu,
+  TooltipContent,
+  UiButton,
+  TooltipTrigger,
+  UiTooltip,
+  Tabs,
+  TabsList,
+  TabsTrigger,
+  IconCloseOutlineRegular,
+  IconEllipsisOutlineRegular,
+  IconPauseOutlineRegular,
+  IconPlayOutlineRegular,
+  IconChevronRightOutlineRegular,
+  DropdownMenuItem,
+  DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { CatalogFeedback } from './CatalogFeedback.tsx'
 import { DeliveryHistory, type DeliveryHistoryInjected } from './DeliveryHistory.tsx'
 import type { CatalogDeleteOutcome, CatalogSnapshot } from './catalog-source.ts'
@@ -24,7 +43,7 @@ import { sessionLinkState, type SessionLinkState } from './session-link.ts'
 import { taskNextRunAt, taskSessionId } from './task-record.ts'
 import { NewSessionLimit } from './NewSessionLimit.tsx'
 import { RELATIVE_CLOCK_PERIOD_MS, useRelativeClock } from './relative-clock.ts'
-import css from './TaskManagerPage.module.css'
+import { detailScroll, dialog, dialogContent, headingInset, notice, saveNotice } from './task-styles.ts'
 
 /** Localized reason the Host refused an edit, or reason the wiring could not confirm it. */
 export type HostEditFailure = 'host.saveError' | 'host.conflict' | 'host.notFuture' | 'host.invalidRule' | 'detail.missing'
@@ -194,6 +213,11 @@ export function TaskDetail(props: TaskDetailProps): ReactNode {
   return <TaskDetailView key={props.task === undefined ? 'new' : `task:${props.task.id}`} {...props} />
 }
 
+const taskHeading = 'm-0 min-w-0 flex-1 py-0.5 text-xl leading-7 font-medium wrap-anywhere'
+const detailIconButton = 'size-7 p-0 has-[>svg]:px-0'
+const detailNotice = 'm-0 shrink-0 bg-background pb-1.5 text-xs wrap-anywhere text-muted-foreground'
+const saveFailure = 'm-0 shrink-0 bg-background pt-3 text-xs leading-[1.6] text-destructive'
+
 function TaskDetailView(props: TaskDetailProps): ReactNode {
   const { task, id, tab, onTabChange, onClose, onDelete, onConfirm, confirmId, onDeleted,
     onRetry, onOpenSession, loadHistory, status, deleting, useSessions, useWorkspaces, t, hostActions } = props
@@ -253,6 +277,7 @@ function TaskDetailView(props: TaskDetailProps): ReactNode {
   const busy = pending || deletingTask || task !== undefined && status === 'loading'
   const executionActive = task?.executionActive === true
   const deliveryFloor = floorEndsAt !== undefined && floorEndsAt > now
+  const runReasonId = useId()
   const linkedId = task === undefined ? undefined : taskSessionId(task)
   const linkedText = linkedId === undefined ? '' : sessions.byId[linkedId]?.displayTitle ?? linkedId
   const linkedState = linkedId === undefined ? 'unavailable' : sessionLinkState(linkedId, sessions, workspaces)
@@ -359,74 +384,116 @@ function TaskDetailView(props: TaskDetailProps): ReactNode {
   }, [key, onConfirm, onDelete, onDeleted, props, task])
 
   return <>
-    <aside ref={panelRef} tabIndex={-1} className={css.detail} id={id} aria-busy={pending || deletingTask}
+    <aside ref={panelRef} tabIndex={-1}
+      className={clsx(
+        'relative flex min-h-0 min-w-0 flex-col bg-background focus-visible:outline-none',
+        '[--detail-gutter:24px] max-[1101px]:[--detail-gutter:20px] max-[401px]:[--detail-gutter:16px]',
+        onClose === undefined ? 'flex-auto' : 'flex-[0_0_47%] border-0 border-l border-solid border-border max-[761px]:basis-full max-[761px]:border-l-0',
+      )}
+      id={id} aria-busy={pending || deletingTask}
       aria-label={t(task === undefined ? 'host.createTitle' : 'detail.label')}
       onKeyDown={(event) => {
         if (pending && event.key === 'Escape' && !event.defaultPrevented) { event.preventDefault(); event.stopPropagation() }
       }}>
-      <div className={clsx(css.detailTabsBar, task === undefined && css.createBar)}>
-        {task === undefined ? <h2 className={css.readonlyName}>{t('host.createTitle')}</h2>
-          : <div className={css.detailTabs} role="tablist" aria-label={t('detail.tabs')}>
-            {(['rule', 'records'] as const).map(value => <button key={value} type="button" role="tab"
-              id={`${id}-${value}-tab`} aria-controls={`${id}-${value}-panel`} tabIndex={tab === value ? 0 : -1}
-              aria-selected={tab === value} className={css.detailTab}
-              onKeyDown={(event) => {
-                if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
-                if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
-                event.preventDefault()
-                const next = event.key === 'Home' ? 0 : event.key === 'End' ? 1 : value === 'rule' ? 1 : 0
-                onTabChange(next === 0 ? 'rule' : 'records')
-                const button = event.currentTarget.parentElement?.children[next]
-                if (button instanceof HTMLButtonElement) button.focus()
-              }}
-              onClick={() => { onTabChange(value) }}>{t(value === 'rule' ? 'detail.rule' : 'detail.records')}</button>)}
-          </div>}
-        <div className={css.detailActions}>
-          {task !== undefined && <><Tooltip label={t(task.status === 'active' ? 'host.pause' : 'host.resume')} side="bottom" delayMs={500} portal>
-            {/* Native disabling while busy would flash the not-allowed cursor and dimmed icon for the length of the request. */}
-            <span><Button size="sm" className={css.detailIconButton} disabled={dirty || executionActive || task.status === 'ended' || !props.authoritative}
-              aria-disabled={busy || undefined} aria-label={t(task.status === 'active' ? 'host.pause' : 'host.resume')}
-              onClick={toggleActive}>
-              {task.status === 'active' ? <IconPauseOutlineRegular /> : <IconPlayOutlineRegular />}
-            </Button></span>
-          </Tooltip>
-          <Menu open={menuOpen} onClose={closeActionMenu} align="end" portal autoFocus
-            anchor={<Button ref={moreRef} size="sm" className={css.detailIconButton} aria-label={t('detail.more')}
-              aria-haspopup="menu" aria-expanded={menuOpen} onClick={toggleActionMenu}>
-              <IconEllipsisOutlineRegular />
-            </Button>}>
-            <MenuItemButton disabled={runHeld || deliveryFloor}
-              disabledReason={deliveryFloor && !runHeld
-                ? t('host.runAfterInterval', { time: formatAvailableAt(floorEndsAt, t('time.locale'), now) }) : undefined}
-              onSelect={runCurrent}>{t('host.run')}</MenuItemButton>
-            <MenuItemButton disabled={busy || dirty || executionActive || !props.authoritative}
-              onSelect={askDelete}>
-              {t('delete.action')}
-            </MenuItemButton>
-          </Menu></>}
-          {onClose !== undefined && <Button size="sm" className={css.detailIconButton} aria-label={t(task === undefined ? 'host.closeCreate' : 'detail.close')}
+      <div className={clsx(
+        'flex shrink-0 justify-between gap-2 px-(--detail-gutter)',
+        task === undefined ? headingInset : 'items-center border-0 border-b border-solid border-input',
+        task !== undefined && (onClose === undefined ? 'h-9' : 'h-11'),
+      )}>
+        {task === undefined ? <h2 className={taskHeading}>{t('host.createTitle')}</h2>
+          : <Tabs value={tab} activationMode="manual" className="contents"><TabsList className="flex min-w-0 max-w-full flex-[0_1_auto] justify-start self-center overflow-x-auto [scrollbar-width:none] group-data-[orientation=horizontal]/tabs:h-8" aria-label={t('detail.tabs')}>
+            {(['rule', 'records'] as const).map((value) => {
+              const tabsTriggerHandlers = {
+                onKeyDown: (event) => {
+                  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+                  if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
+                  event.preventDefault()
+                  const next = event.key === 'Home' ? 0 : event.key === 'End' ? 1 : value === 'rule' ? 1 : 0
+                  onTabChange(next === 0 ? 'rule' : 'records')
+                  const button = event.currentTarget.parentElement?.children[next]
+                  if (button instanceof HTMLButtonElement) button.focus()
+                },
+                onClick: () => { onTabChange(value) },
+              } satisfies Pick<React.ComponentProps<typeof TabsTrigger>, 'onClick' | 'onKeyDown'>
+              return <TabsTrigger value={value} key={value} type="button"
+                id={`${id}-${value}-tab`} aria-controls={`${id}-${value}-panel`} tabIndex={tab === value ? 0 : -1}
+                aria-selected={tab === value} className="flex-none cursor-pointer font-normal"
+                {...tabsTriggerHandlers}>{t(value === 'rule' ? 'detail.rule' : 'detail.records')}</TabsTrigger>
+            })}
+          </TabsList></Tabs>}
+        <div className={clsx('flex flex-none items-center justify-end gap-1',
+          onClose === undefined ? 'mr-[calc(6px-var(--detail-gutter))]' : '-mr-2', task === undefined && 'min-h-8')}>
+          {task !== undefined && <><UiTooltip delayMs={500}>
+            <TooltipTrigger asChild>
+              {/* Native disabling while busy would flash the not-allowed cursor and dimmed icon for the length of the request. */}
+              <span><UiButton type="button" variant="ghost" size="sm" className={detailIconButton} disabled={dirty || executionActive || task.status === 'ended' || !props.authoritative}
+                aria-disabled={busy || undefined} aria-label={t(task.status === 'active' ? 'host.pause' : 'host.resume')}
+                onClick={toggleActive}>
+                {task.status === 'active' ? <IconPauseOutlineRegular /> : <IconPlayOutlineRegular />}
+              </UiButton></span>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" portal>{t(task.status === 'active' ? 'host.pause' : 'host.resume')}</TooltipContent>
+          </UiTooltip>
+          <DropdownMenu open={menuOpen} modal={false}>
+            <MenuNavigation open={menuOpen} onClose={closeActionMenu} align="end" portal autoFocus
+              anchor={<UiButton type="button" variant="ghost" size="sm" ref={moreRef} className={detailIconButton} aria-label={t('detail.more')}
+                aria-haspopup="menu" aria-expanded={menuOpen} onClick={toggleActionMenu}>
+                <IconEllipsisOutlineRegular />
+              </UiButton>} entries={<>
+                <UiTooltip disabled={runHeld || !deliveryFloor}>
+                  <TooltipTrigger asChild>
+                    <DropdownMenuItem disabled={runHeld} aria-disabled={deliveryFloor || undefined}
+                      aria-describedby={deliveryFloor && !runHeld ? runReasonId : undefined}
+                      className={deliveryFloor ? 'opacity-50' : undefined}
+                      onSelect={deliveryFloor ? undefined : runCurrent}>{t('host.run')}</DropdownMenuItem>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom">{deliveryFloor
+                    ? t('host.runAfterInterval', { time: formatAvailableAt(floorEndsAt, t('time.locale'), now) }) : ''}</TooltipContent>
+                </UiTooltip>
+                {deliveryFloor && !runHeld && <span id={runReasonId} hidden>
+                  {t('host.runAfterInterval', { time: formatAvailableAt(floorEndsAt, t('time.locale'), now) })}
+                </span>}
+                <DropdownMenuItem disabled={busy || dirty || executionActive || !props.authoritative} onSelect={askDelete}>
+                  {t('delete.action')}
+                </DropdownMenuItem>
+              </>}>
+              {({ anchor, anchorProps, triggerProps, content }) => (
+                <span {...anchorProps}>
+                  {anchor}
+                  {triggerProps !== undefined && <DropdownMenuTrigger asChild><span {...triggerProps} /></DropdownMenuTrigger>}
+                  {content !== undefined && <DropdownMenuContent {...content} />}
+                </span>
+              )}
+            </MenuNavigation>
+          </DropdownMenu></>}
+          {onClose !== undefined && <UiButton type="button" variant="ghost" size="sm" className={detailIconButton} aria-label={t(task === undefined ? 'host.closeCreate' : 'detail.close')}
             disabled={nativeHold} aria-disabled={actionHold || undefined}
-            onClick={requestClose}><IconCloseOutlineRegular /></Button>}
+            onClick={requestClose}><IconCloseOutlineRegular /></UiButton>}
         </div>
       </div>
-      <div ref={scrollRef} className={clsx(css.detailScroll, tab === 'records' && css.detailRecords)} role={task === undefined ? undefined : 'tabpanel'}
+      <div ref={scrollRef} data-testid="task-detail-scroll"
+        className={tab === 'records'
+          ? 'flex min-h-0 flex-1 flex-col overflow-hidden [&>div:has(>p[role=alert])]:mx-(--detail-gutter) [&>div:has(>p[role=alert])]:mt-6'
+          : detailScroll}
+        role={task === undefined ? undefined : 'tabpanel'}
         id={`${id}-${tab}-panel`} aria-labelledby={task === undefined ? undefined : `${id}-${tab}-tab`} tabIndex={0}>
         <CatalogFeedback status={status} populated onRetry={onRetry} t={t} />
         {tab === 'rule' && <>
           {task !== undefined && <>
-            <header className={css.detailHeader}><h2 className={css.readonlyName}>{task.title}</h2></header>
-            <div className={css.nextRun}><p>{task.status === 'active'
-              ? <>{t('detail.nextRun')} <time dateTime={nextRunAt}>{next?.absolute}</time>{' '}
-                <span className={css.nextRunRelative}>{next?.relative}</span></>
-              : t(`status.${task.status}`)}</p></div>
+            <header className="mb-1 flex shrink-0 items-start gap-2.5"><h2 className={taskHeading}>{task.title}</h2></header>
+            <div data-testid="task-next-run" className="mb-5 min-h-5 text-sm leading-5 text-muted-foreground">
+              <p className="m-0 wrap-anywhere">{task.status === 'active'
+                ? <>{t('detail.nextRun')} <time dateTime={nextRunAt}>{next?.absolute}</time>{' '}
+                  <span className="text-inherit">{next?.relative}</span></>
+                : t(`status.${task.status}`)}</p></div>
             {linkedId !== undefined && linkedState !== 'available' && task.target.kind === 'session'
-              && <p className={css.detailNotice} role="status">{t(linkedState === 'archived' ? 'detail.sessionArchived'
+              && <p className={detailNotice} role="status">{t(linkedState === 'archived' ? 'detail.sessionArchived'
                 : linkedState === 'loading' ? 'detail.sessionLoading' : 'detail.sessionUnavailable')}</p>}
             {/* A refused run states the same cause, so it alone reports a queued or running execution. */}
             {executionActive && failure !== 'host.executionPending'
-              && <p className={css.detailNotice} role="status">{t('host.executionActive')}</p>}
+              && <p className={detailNotice} role="status">{t('host.executionActive')}</p>}
             {dirty && !props.authoritative && status === 'ready' && !deletingTask && failure !== 'detail.missing'
-              && <p className={css.detailNotice} role="status">{t('detail.missing')}</p>}
+              && <p className={detailNotice} role="status">{t('detail.missing')}</p>}
           </>}
           {/* A refused run is an expected wait, not a failure of the Host or of the user's input. */}
           {failure !== null && <SaveFailure failure={failure} changes={changes} dirty={dirty} task={task}
@@ -437,36 +504,48 @@ function TaskDetailView(props: TaskDetailProps): ReactNode {
           {draft.target === 'new'
             && <NewSessionLimit load={hostActions.loadNewSessionInterval} t={t} />}
           {failure === null && issue !== undefined && issue !== 'incomplete'
-            && <p className={css.saveFailure} role="status">{t(issue)}</p>}
+            && <p className={saveFailure} role="status">{t(issue)}</p>}
         </>}
         {tab === 'records' && task !== undefined && <DeliveryHistory id={task.id} latestMessageId={task.lastDelivery?.messageId}
           timeZone={recordTimeZone(task)} loadHistory={loadHistory} onOpenSession={onOpenSession}
           sessionTitles={Object.fromEntries(choices.map(choice => [choice.value, choice.label]))}
           availableSessionIds={sessions.ids.filter(value => sessionLinkState(value, sessions, workspaces) === 'available')} t={t} />}
       </div>
-      {task !== undefined && (task.target.kind !== 'new' || linkedId !== undefined) && <footer className={css.hostSessionFooter}>
+      {task !== undefined && (task.target.kind !== 'new' || linkedId !== undefined) && <footer data-testid="task-session-footer"
+        className="flex items-center justify-between gap-4 px-(--detail-gutter) py-4 text-sm
+          [&_button]:min-w-0 [&_button]:max-w-3/4 [&_button]:truncate [&_button]:border-0">
         <span>{t(task.target.kind === 'new' ? 'host.latestConversation' : 'detail.session')}</span>
         {linkedId === undefined || (task.target.kind === 'new_once' && linkedState === 'unavailable')
-          ? <span className={css.hostSessionEmpty}>{t('host.sessionAfterFirstRun')}</span>
+          ? <span className="text-muted-foreground">{t('host.sessionAfterFirstRun')}</span>
           : <LinkedSessionButton linkedId={linkedId} linkedText={linkedText} linkedState={linkedState}
             onOpen={openLinkedSession} t={t} />}
       </footer>}
-      {(tab === 'rule' || dirty) && <footer className={css.saveFooter}>
-        <span className={css.saveNotice}>{dirty ? t('rule.unsaved') : ''}</span>
-        <Button disabled={nativeHold || task !== undefined && !dirty && failure === null} aria-disabled={actionHold || undefined}
-          onClick={cancelEdits}>{t(task === undefined ? 'host.cancelCreate' : 'rule.cancel')}</Button>
-        <Button variant="primary" disabled={busy || !dirty || !valid || failure === 'host.conflict'
+      {(tab === 'rule' || dirty) && <footer className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-0
+        border-t border-solid border-border bg-background px-(--detail-gutter) py-5
+        [&>button]:h-8 [&>button]:text-sm">
+        <span className={saveNotice}>{dirty ? t('rule.unsaved') : ''}</span>
+        <UiButton type="button" variant="ghost" disabled={nativeHold || task !== undefined && !dirty && failure === null} aria-disabled={actionHold || undefined}
+          onClick={cancelEdits}>{t(task === undefined ? 'host.cancelCreate' : 'rule.cancel')}</UiButton>
+        <UiButton type="button" disabled={busy || !dirty || !valid || failure === 'host.conflict'
           || task !== undefined && (!props.authoritative || executionActive)}
-        onClick={submit}>{t(saving ? task === undefined ? 'host.creating' : 'rule.saving' : task === undefined ? 'host.create' : 'rule.save')}</Button>
+        onClick={submit}>{t(saving ? task === undefined ? 'host.creating' : 'rule.saving' : task === undefined ? 'host.create' : 'rule.save')}</UiButton>
       </footer>}
     </aside>
-    {task !== undefined && <Modal open={confirmId === task.id}
-      className={css.confirmDialog as string} contentClassName={css.confirmContent as string}
-      title={t('delete.title')} description={t('delete.description')} closeLabel={t('delete.close')} onClose={dismissConfirm}
-      footer={<div className={css.confirmActions}>
-        <Button data-modal-autofocus onClick={dismissConfirm}>{t('delete.cancel')}</Button>
-        <Button disabled={busy} onClick={confirmDelete}>{t('delete.confirm')}</Button>
-      </div>}><p className={css.confirmPrompt}>{task.prompt}</p></Modal>}
+    {task !== undefined && <Dialog open={confirmId === task.id} onOpenChange={dismissConfirm}>
+      <DialogContent aria-label={t('delete.title')} closeLabel={t('delete.close')} className={'flex max-h-[calc(100dvh-48px)] flex-col overflow-hidden ' + (dialog)}>
+        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
+          <DialogHeader className="pr-6">
+            <DialogTitle>{t('delete.title')}</DialogTitle>
+            <DialogDescription>{t('delete.description')}</DialogDescription>
+          </DialogHeader>
+          <div className={dialogContent}><p className="m-0 line-clamp-3 text-sm leading-5.5 wrap-anywhere whitespace-pre-wrap text-muted-foreground">{task.prompt}</p></div>
+        </div>
+        <DialogFooter><div className="flex flex-wrap justify-end gap-2">
+          <UiButton type="button" variant="ghost" data-modal-autofocus onClick={dismissConfirm}>{t('delete.cancel')}</UiButton>
+          <UiButton type="button" variant="ghost" disabled={busy} onClick={confirmDelete}>{t('delete.confirm')}</UiButton>
+        </div></DialogFooter>
+      </DialogContent>
+    </Dialog>}
   </>
 }
 
@@ -482,13 +561,13 @@ function SaveFailure({ failure, changes, dirty, task, authoritative, status, bus
   readonly onReapply: () => void
   readonly t: PropsLocale<'schedule.manager'>['t']
 }) {
-  if (failure === 'host.conflict') return <div className={clsx(css.notice, css.conflictNotice)}>
+  if (failure === 'host.conflict') return <div className={clsx(notice, 'items-center! [&_p]:min-w-0 [&_p]:basis-[20em] [&>button]:ml-auto')}>
     <p role="alert">{t(failure)}</p>
     {changes !== undefined && dirty && task !== undefined && authoritative && status === 'ready'
-      && <Button variant="outline" size="sm" disabled={busy} onClick={onReapply}>{t('host.reapply')}</Button>}
+      && <UiButton type="button" variant="outline" size="sm" disabled={busy} onClick={onReapply}>{t('host.reapply')}</UiButton>}
   </div>
-  if (failure === 'host.executionPending') return <p className={css.detailNotice} role="status">{t(failure)}</p>
-  return <p className={css.saveFailure} role="alert">{t(failure)}</p>
+  if (failure === 'host.executionPending') return <p className={detailNotice} role="status">{t(failure)}</p>
+  return <p className={saveFailure} role="alert">{t(failure)}</p>
 }
 
 /** Footer control that opens the linked conversation, labelled for the title it shows. */
@@ -499,9 +578,9 @@ function LinkedSessionButton({ linkedId, linkedText, linkedState, onOpen, t }: {
   readonly onOpen: () => void
   readonly t: PropsLocale<'schedule.manager'>['t']
 }) {
-  return <Button variant="outline" disabled={linkedState !== 'available'}
+  return <UiButton type="button" variant="outline" disabled={linkedState !== 'available'}
     aria-label={linkedText === linkedId ? t('detail.openSession') : t('detail.openSessionTitle', { title: linkedText })}
     onClick={onOpen}>
     {linkedText}<IconChevronRightOutlineRegular />
-  </Button>
+  </UiButton>
 }

@@ -1,12 +1,12 @@
 /** Global owner-side list of shares; each row opens that Session's share dialog. */
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { Button, Modal, RiskConfirmation } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { DialogContent, Dialog, DialogFooter, DialogHeader, DialogTitle, UiButton, RiskConfirmation } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { NS } from './locales.ts'
 import type { OwnerShares } from './owner-shares.ts'
 import type { OutgoingShare } from './share-types.ts'
-import css from './ShareDialog.module.css'
+import css from './ShareDialog.styles.ts'
 
 /** Props for the global Liveshare share manager. */
 export interface LiveshareManageSharesDialogProps extends PropsLocale<typeof NS> {
@@ -68,9 +68,9 @@ function ReconnectAction({ share, shares, refreshRow, t }: {
 
   return <>
     {error !== 'viewer.reason.share-not-found' && error !== 'viewer.reason.share-expired' && (
-      <Button variant="outline" size="sm" disabled={busy} onClick={onReconnect}>
+      <UiButton type="button" variant="outline" size="sm" disabled={busy} onClick={onReconnect}>
         {t(busy ? 'manage.reconnecting' : 'manage.reconnect')}
-      </Button>
+      </UiButton>
     )}
     {error !== undefined && <span className={css.error} role="alert">{t(error)}</span>}
   </>
@@ -102,21 +102,15 @@ function ShareRow({ share, shares, onOpenShare, refreshRow, onStop, t }: {
         </span>
         <div className={css.managerActions}>
           {!share.online && <ReconnectAction share={share} shares={shares} refreshRow={refreshRow} t={t} />}
-          <Button
-            variant="outline"
-            size="sm"
+          <UiButton type="button" variant="outline" size="sm"
             disabled={primary === '' || onOpenShare === undefined}
-            onClick={open}
-          >
+            onClick={open}>
             {t('manage.open')}
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={stop}
-          >
+          </UiButton>
+          <UiButton type="button" variant="ghost" size="sm"
+            onClick={stop}>
             {t('manage.cancelShare')}
-          </Button>
+          </UiButton>
         </div>
       </div>
     </li>
@@ -200,42 +194,45 @@ export function LiveshareManageSharesDialog({ shares, onOpenShare, onClose, t }:
   }, [])
 
   return (
-    <Modal
-      open
-      onClose={onClose}
-      title={t('manage.title')}
-      closeLabel={t('manage.done')}
-      className={css.modal as string}
-      footer={<Button variant="primary" onClick={onClose}>{t('manage.done')}</Button>}
-    >
-      <div className={css.form}>
-        <p className={css.description}>{t('manage.description')}</p>
-        {!loaded && error === '' ? <p className={css.noRequests}>{t('manage.loading')}</p> : null}
-        {loaded && shareList.length === 0 ? <p className={css.noRequests}>{t('manage.empty')}</p> : null}
-        {shareList.length === 0 ? null : (
-          <ul className={css.outgoingList}>
-            {shareList.map(share => (
-              <ShareRow key={share.shareId} share={share} shares={shares} onOpenShare={onOpenShare}
-                refreshRow={refreshRow} onStop={beginStop} t={t} />
-            ))}
-          </ul>
-        )}
-        {error === '' ? null : <div className={css.error} role="alert">{error}</div>}
-      </div>
-      <RiskConfirmation
-        open={stopTarget !== undefined}
-        title={t('manage.stop.title')}
-        description={t('manage.stop.description')}
-        acknowledgeLabel={t('manage.stop.acknowledge')}
-        cancelLabel={t('dialog.cancel')}
-        closeLabel={t('manage.done')}
-        confirmLabel={t('dialog.stop')}
-        acknowledged={stopAcknowledged}
-        disabled={stopping}
-        onAcknowledgedChange={setStopAcknowledged}
-        onCancel={cancelStop}
-        onConfirm={confirmStop}
-      />
-    </Modal>
+    <Dialog open onOpenChange={onClose}>
+      <DialogContent aria-label={t('manage.title')} aria-describedby={undefined} closeLabel={t('manage.done')} className={'flex max-h-[calc(100dvh-48px)] flex-col overflow-hidden ' + (css.modal)}>
+        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
+          <DialogHeader className="pr-6">
+            <DialogTitle>{t('manage.title')}</DialogTitle>
+          </DialogHeader>
+          <div>
+            <div className={css.form}>
+              <p className={css.description}>{t('manage.description')}</p>
+              {!loaded && error === '' ? <p className={css.noRequests}>{t('manage.loading')}</p> : null}
+              {loaded && shareList.length === 0 ? <p className={css.noRequests}>{t('manage.empty')}</p> : null}
+              {shareList.length === 0 ? null : (
+                <ul className={css.outgoingList}>
+                  {shareList.map(share => (
+                    <ShareRow key={share.shareId} share={share} shares={shares} onOpenShare={onOpenShare}
+                      refreshRow={refreshRow} onStop={beginStop} t={t} />
+                  ))}
+                </ul>
+              )}
+              {error === '' ? null : <div className={css.error} role="alert">{error}</div>}
+            </div>
+            <RiskConfirmation
+              open={stopTarget !== undefined}
+              title={t('manage.stop.title')}
+              description={t('manage.stop.description')}
+              acknowledgeLabel={t('manage.stop.acknowledge')}
+              cancelLabel={t('dialog.cancel')}
+              closeLabel={t('manage.done')}
+              confirmLabel={t('dialog.stop')}
+              acknowledged={stopAcknowledged}
+              disabled={stopping}
+              onAcknowledgedChange={setStopAcknowledged}
+              onCancel={cancelStop}
+              onConfirm={confirmStop}
+            />
+          </div>
+        </div>
+        <DialogFooter><UiButton type="button" onClick={onClose}>{t('manage.done')}</UiButton></DialogFooter>
+      </DialogContent>
+    </Dialog>
   )
 }

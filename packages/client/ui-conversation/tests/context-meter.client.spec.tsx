@@ -7,7 +7,6 @@ import { createDocumentPortal } from '@deepseek-ai/dsh-client-ui-renderer/src/cl
 import { en as commonEn, zh as commonZh } from '@deepseek-ai/dsh-client-locale/src/locales/index.ts'
 import { ContextMeter, type ContextMeterProps } from '../src/client/skeleton/ContextMeter.tsx'
 import { contextOccupancy } from '../src/client/context-occupancy.ts'
-import css from '../src/client/skeleton/ContextMeter.module.css'
 import { en, zh } from '../src/client/locales.ts'
 
 afterEach(cleanup)
@@ -20,8 +19,7 @@ const tEn = makeTranslate(en, commonEn) as ContextMeterProps['t']
 
 const BREAKDOWN = { systemTokens: 120, toolsTokens: 21_500, messageTokens: 477_000 }
 
-const segmentClass = css.segment
-if (segmentClass === undefined) throw new Error('segment class missing from ContextMeter.module.css')
+const SEGMENT_SELECTOR = '[data-slot="ai-context-meter-segment"]'
 
 function projections(values: Record<string, unknown>): ContextMeterProps['useProjection'] {
   return (key: string) => values[key]
@@ -68,7 +66,7 @@ describe('ContextMeter', () => {
     expect(panel.textContent).toContain('工具定义~21.5K')
     expect(panel.textContent).toContain('对话消息~477K')
     // The occupancy bar splits into one colored segment per composition row.
-    expect(panel.getElementsByClassName(segmentClass)).toHaveLength(3)
+    expect(panel.querySelectorAll(SEGMENT_SELECTOR)).toHaveLength(3)
     // Clicking the trigger again toggles the panel shut.
     fireEvent.click(trigger)
     expect(view.queryByRole('dialog')).toBeNull()
@@ -114,7 +112,7 @@ describe('ContextMeter', () => {
     const panel = view.queryByRole('dialog')!
     // `.segment` carries a min-width, so a zero-width part would still paint a
     // filled sliver over an empty context.
-    expect(panel.getElementsByClassName(segmentClass)).toHaveLength(0)
+    expect(panel.querySelectorAll(SEGMENT_SELECTOR)).toHaveLength(0)
     expect(panel.textContent).toContain('~0 / 128K')
   })
 
@@ -138,7 +136,7 @@ describe('ContextMeter', () => {
     expect(panel.textContent).not.toContain('系统提示词')
     expect(panel.textContent).not.toContain('对话消息')
     // Without composition shares, the bar falls back to one plain segment.
-    expect(panel.getElementsByClassName(segmentClass)).toHaveLength(1)
+    expect(panel.querySelectorAll(SEGMENT_SELECTOR)).toHaveLength(1)
   })
 
   it('closes when capacity disappears and stays closed when it returns', () => {

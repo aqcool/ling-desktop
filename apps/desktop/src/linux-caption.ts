@@ -1,7 +1,10 @@
 /** Linux window controls in the isolated preload world. */
+import { windowButton } from './caption-controls.generated.ts'
 import { ipcRenderer } from 'electron'
 import { DESKTOP_IPC } from './ipc.ts'
 import { resolveDesktopLocale } from './locale.ts'
+
+declare const __DSH_CAPTION_CSS__: string
 
 /**
  * Mount controls over the welcome background or the shared workspace caption.
@@ -13,27 +16,20 @@ export function installLinuxCaption(welcomeLocale?: string): void {
     const root = document.documentElement
     const host = document.createElement('div')
     host.dataset.windowControls = ''
+    host.className = `fixed top-0 right-0 z-1100 flex [height:var(--dsh-windows-titlebar-height,40px)]
+      [[data-fullscreen]_&]:hidden
+      after:content-[''] after:hidden after:fixed after:inset-0 after:pointer-events-none
+      after:rounded-[8px] after:shadow-[inset_0_0_0_1px_rgb(255_255_255_/_7%)]
+      [body[data-ds-dark-theme]_&:not([data-maximized])]:after:block`
     const shadow = host.attachShadow({ mode: 'open' })
     const sheet = new CSSStyleSheet()
-    sheet.replaceSync(`
-      :host { position: fixed; top: 0; right: 0; z-index: 1100; display: flex;
-        height: var(--dsh-windows-titlebar-height, 40px); }
-      :host-context(html[data-fullscreen]) { display: none; }
-      :host-context(body[data-ds-dark-theme])::after {
-        content: ''; position: fixed; inset: 0; pointer-events: none;
-        border-radius: 8px;
-        box-shadow: inset 0 0 0 1px rgb(255 255 255 / 7%);
-      }
-      :host([data-maximized])::after { display: none; }
-      button { -webkit-app-region: no-drag; border: 0; background: transparent; color: var(--dsw-alias-label-primary);
-        font: 16px system-ui; width: 44px; padding: 0; }
-      button:hover { background: var(--dsw-alias-interactive-bg-hover, var(--dsw-alias-border-l2)); }
-      button:last-child:hover { color: white; background: #c42b1c; }
-    `)
+    sheet.replaceSync(typeof __DSH_CAPTION_CSS__ === 'string' ? __DSH_CAPTION_CSS__ : '')
     shadow.adoptedStyleSheets = [sheet]
     const button = (glyph: string, click: () => void): HTMLButtonElement => {
-      const control = document.createElement('button')
-      control.type = 'button'
+      const template = document.createElement('template')
+      template.innerHTML = windowButton
+      const control = template.content.firstElementChild as HTMLButtonElement
+      control.classList.add('[-webkit-app-region:no-drag]')
       control.textContent = glyph
       control.onmousedown = (event) => { event.preventDefault() }
       control.onclick = click

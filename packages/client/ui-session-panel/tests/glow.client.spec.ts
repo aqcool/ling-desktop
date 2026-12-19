@@ -211,7 +211,11 @@ describe('createBorderGlowController', () => {
     const animations: FakeAnimation[] = []
     Object.defineProperty(Element.prototype, 'animate', {
       configurable: true,
-      value: vi.fn((keyframes: Keyframe[] | PropertyIndexedKeyframes | null, options?: number | KeyframeAnimationOptions) => {
+      value: vi.fn(function (
+        this: Element,
+        keyframes: Keyframe[] | PropertyIndexedKeyframes | null,
+        options?: number | KeyframeAnimationOptions,
+      ) {
         const duration = typeof options === 'number' ? options : Number(options?.duration ?? 0)
         const effect = {
           keyframes: Array.isArray(keyframes) ? keyframes : [],
@@ -228,6 +232,7 @@ describe('createBorderGlowController', () => {
           cancel: vi.fn(),
           effect,
         }
+        Object.defineProperty(this, 'getAnimations', { configurable: true, value: () => [anim] })
         animations.push(anim)
         return anim
       }),

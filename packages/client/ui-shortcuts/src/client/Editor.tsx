@@ -1,13 +1,14 @@
 /** Inline physical-key recording and revision-aware command editing. */
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import clsx from 'clsx'
-import { ShortcutKeys, focusWithoutRing, observeComposition } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, ShortcutKeys, focusWithoutRing, observeComposition } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { ShortcutBinding, ShortcutCommandId, ShortcutEdit, ShortcutRevision } from '@deepseek-ai/dsh-client-shortcuts/protocol'
 import type { ShortcutCatalogEntry } from '@deepseek-ai/dsh-client-shortcuts/client'
 import type { InjectFace, PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ReferenceInjected } from './Reference.tsx'
 import { shortcutFailure, shortcutReadFailure } from './feedback.ts'
-import css from './Reference.module.css'
+
+const INLINE_ACTION_CLASS = 'p-0 whitespace-nowrap disabled:cursor-default disabled:opacity-45'
 
 type EditorInjected = ReferenceInjected
 type EditorProps = InjectFace<EditorInjected> & PropsLocale<'shortcuts'> & {
@@ -156,26 +157,36 @@ EditorProps) {
     if (nativeReady && element !== null) focusWithoutRing(element)
   }, [nativeReady])
   const readonly = busy || stale || config.status !== 'ready'
-  const review = stale && <div className={css.review}>
-    <span>{t('stale')}</span><button type="button" className={css.inlineAction} disabled={busy}
-      onClick={() => { setRevision(config.revision); setMessage('') }}>{t('review')}</button>
+  const buttonHandlers = { onClick: () => { setRevision(config.revision); setMessage('') } }
+  const review = stale && <div className="flex flex-col items-end gap-1 text-muted-foreground text-xs leading-4.5">
+    <span>{t('stale')}</span><UiButton variant="ghost" size="sm" type="button" className={INLINE_ACTION_CLASS} disabled={busy}
+      {...buttonHandlers}>{t('review')}</UiButton>
   </div>
-  return <div className={css.inlineEditor} role="group" aria-label={target.label} data-shortcut-modal="shortcut-edit" aria-busy={busy}>
-    <div className={css.inlineControls}>
-      <button type="button" className={css.inlineAction} disabled={readonly} onClick={() => { void save({ type: 'reset', id: target.id }) }}>{t('reset')}</button>
-      {target.binding !== null && <button type="button" className={css.inlineAction} disabled={readonly}
-        onClick={() => { void save({ type: 'set', id: target.id, binding: null }) }}>{t('clear')}</button>}
-      <button ref={recorder} type="button" className={clsx(css.recorder, message && css.invalid)} disabled={!nativeReady} aria-disabled={busy || !nativeReady}
-        onBlur={() => { restart.current() }}
-        aria-label={t('record')} aria-invalid={message !== ''} aria-describedby={descriptionId}
-        onClick={() => { if (!writing.current) { restart.current(); setCaptured(false); setMessage(''); setRetry(null) } }}>
-        {captured && message === '' ? <ShortcutKeys keys={describeBinding(candidate).keys} className={css.recorded} /> : t('record')}
-      </button>
+  const buttonHandlers2 = { onClick: () => { void save({ type: 'reset', id: target.id }) } }
+  const buttonHandlers3 = { onClick: () => { void save({ type: 'set', id: target.id, binding: null }) } }
+  const recordHandlers = {
+    onBlur: () => { restart.current() },
+    onClick: () => { if (!writing.current) { restart.current(); setCaptured(false); setMessage(''); setRetry(null) } },
+  } satisfies React.ComponentProps<typeof UiButton>
+  const buttonHandlers4 = { onClick: () => { if (retry !== null) capture(retry, target.id) } }
+  return <div className="flex flex-col items-end gap-1.5" role="group" aria-label={target.label} data-shortcut-modal="shortcut-edit" aria-busy={busy}>
+    <div className="flex justify-end items-center gap-2">
+      <UiButton variant="ghost" size="sm" type="button" className={INLINE_ACTION_CLASS} disabled={readonly} {...buttonHandlers2}>{t('reset')}</UiButton>
+      {target.binding !== null && <UiButton variant="ghost" size="sm" type="button" className={INLINE_ACTION_CLASS} disabled={readonly}
+        {...buttonHandlers3}>{t('clear')}</UiButton>}
+      <UiButton variant="ghost" size="icon-sm" ref={recorder} type="button" className={clsx(
+        'inline-flex items-center justify-center box-border min-w-[96px] h-[26px] py-[3px] px-[14px] whitespace-nowrap aria-disabled:cursor-default aria-disabled:opacity-45',
+        message ? 'border border-solid border-destructive shadow-none' : 'border border-solid border-border',
+      )} disabled={!nativeReady} aria-disabled={busy || !nativeReady}
+      {...recordHandlers}
+      aria-label={t('record')} aria-invalid={message !== ''} aria-describedby={descriptionId}>
+        {captured && message === '' ? <ShortcutKeys keys={describeBinding(candidate).keys} className="h-auto p-0 bg-transparent text-inherit" /> : t('record')}
+      </UiButton>
     </div>
-    <span id={descriptionId} className={css.srOnly}>{message || (desktopChords ? '' : t(runtime === 'web'
+    <span id={descriptionId} className="sr-only">{message || (desktopChords ? '' : t(runtime === 'web'
       ? platform === 'windows' ? 'windows-web-help' : platform === 'macos' ? 'macos-web-help' : 'web-help' : 'record-help'))}</span>
     {review}
-    {retry !== null && !stale && <button type="button" className={css.inlineAction} disabled={readonly}
-      onClick={() => { capture(retry, target.id) }}>{t('retry-save')}</button>}
+    {retry !== null && !stale && <UiButton variant="ghost" size="sm" type="button" className={INLINE_ACTION_CLASS} disabled={readonly}
+      {...buttonHandlers4}>{t('retry-save')}</UiButton>}
   </div>
 }

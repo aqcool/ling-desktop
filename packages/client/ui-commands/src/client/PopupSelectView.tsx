@@ -11,17 +11,27 @@
  * null; the overlay slot stays mounted. The card height clamps to the space
  * above the composer.
  */
-import { MenuGroup, MenuSurface, observeStickyMenuGroups } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import { Fragment, useCallback, useEffect, useMemo, useRef } from 'react'
+import { AiModelBrandMark, UiButton, Command, CommandInput, CommandList, CommandGroup, CommandItem, MenuGroup, Popover, PopoverAnchor, PopoverContent, preservePanelFocus, observeStickyMenuGroups } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { useSyncExternalStore } from 'react'
-import clsx from 'clsx'
 import { IconCheckOutlineRegular, isMobileDevice, RiskConfirmation, useAnchoredMaxHeight } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { filterOptions } from './popup.ts'
 import type { SelectOption } from './contract.ts'
 import { groupOptions } from './option-groups.ts'
 import type { PopupSelectController } from './popup.ts'
-import css from './PopupSelectView.module.css'
+
+const CARD_CLASS = 'w-(--radix-popover-trigger-width) z-[1100] box-border flex max-h-[320px] min-w-[min(220px,100%)] max-w-full flex-col overflow-hidden p-1 outline-none '
+const VIEWPORT_CLASS = 'flex min-h-0 flex-col overflow-y-auto'
+const LABEL_CLASS = 'flex min-w-0 flex-[0_1_auto] items-baseline gap-1'
+const LABEL_TEXT_CLASS = 'min-w-0 truncate'
+const BADGE_CLASS = 'mt-[-1px] flex-none self-start text-xs font-semibold leading-[10px] tracking-[0.2px] text-muted-foreground'
+const DETAIL_CLASS = 'min-w-0 flex-1 truncate text-xs text-muted-foreground'
+const CHECK_CLASS = 'ml-auto inline-flex flex-none text-foreground [&_svg]:size-[14px]'
+const STATUS_CLASS = 'px-2 py-[7px] text-xs text-muted-foreground'
+const ERROR_CLASS = 'flex items-center gap-1.5 px-[7px] py-[5px] text-xs text-destructive'
+const ERROR_TEXT_CLASS = 'flex-1 overflow-hidden text-ellipsis'
+const RETRY_CLASS = 'px-[7px] py-0.5'
 
 /** Design cap on the card height (same MenuDropdown family as the slash menu). */
 const MAX_HEIGHT = 320
@@ -45,6 +55,7 @@ export function PopupSelectView({ popup, t }: PopupSelectViewProps) {
     fn => popup.state.subscribe(fn),
     () => popup.state.getSnapshot(),
   )
+  const anchorRef = useRef<HTMLDivElement>(null)
   const cardRef = useRef<HTMLDivElement>(null)
   const searchRef = useRef<HTMLInputElement>(null)
   const viewportRef = useRef<HTMLDivElement>(null)
@@ -58,7 +69,7 @@ export function PopupSelectView({ popup, t }: PopupSelectViewProps) {
   }, [state.open, state.status, state.confirming, groups])
   // The card is bottom-anchored above the composer; clamp the design cap to
   // the space above it, re-measured on every store update.
-  const maxHeight = useAnchoredMaxHeight(cardRef, MAX_HEIGHT, state)
+  const maxHeight = useAnchoredMaxHeight(anchorRef, MAX_HEIGHT, state)
   const active = state.open ? state.active : null
 
   // The search input keeps focus while arrows move a virtual highlight, so
@@ -92,6 +103,7 @@ export function PopupSelectView({ popup, t }: PopupSelectViewProps) {
   const onKeyDown = useCallback((ev: React.KeyboardEvent<HTMLDivElement>): void => {
     // ArrowLeft/ArrowRight fall through on purpose: the search input keeps
     // its native caret movement.
+    if (ev.nativeEvent.isComposing) return
     switch (ev.key) {
       case 'ArrowDown':
         ev.preventDefault()
@@ -136,66 +148,80 @@ export function PopupSelectView({ popup, t }: PopupSelectViewProps) {
     ? t('status.empty')
     : state.options.length === 0 ? state.searchLabels.empty : state.searchLabels.noResults
 
-  const renderOption = (option: SelectOption, index: number) => (
-    <div
-      key={option.id}
-      role="option"
-      aria-selected={index === state.active}
-      aria-label={option.badge === undefined ? undefined : `${option.label} ${option.badge}`}
-      className={clsx(css.row, index === state.active && css.rowActive)}
-      onClick={() => { void popup.select(index) }}
-      onMouseEnter={() => { popup.highlight(index) }}
-    >
-      <span className={css.label}>
-        <span className={css.labelText}>{option.label}</span>
-        {option.badge !== undefined && <sup className={css.badge}>{option.badge}</sup>}
-      </span>
-      {option.detail !== undefined && <span className={css.detail}>{option.detail}</span>}
-      {option.active === true && <span className={css.check}><IconCheckOutlineRegular /></span>}
-    </div>
-  )
+  const renderOption = (option: SelectOption, index: number) => {
+    const commandItemHandlers = {
+      onSelect: () => { void popup.select(index) },
+      onMouseEnter: () => { popup.highlight(index) },
+    } satisfies React.ComponentProps<typeof CommandItem>
+    return (
+      <CommandItem key={option.id} value={String(index)} {...commandItemHandlers}
+        aria-label={option.badge === undefined ? undefined : `${option.label} ${option.badge}`}
+      >
+        {option.modelId !== undefined && (
+          <span aria-hidden data-provider-icon={option.group && `${option.group.name} ${option.group.label}`}
+            data-model-icon={`${option.modelId} ${option.label}`}>
+            <AiModelBrandMark name={option.label} provider={option.group?.name} />
+          </span>
+        )}
+        <span className={LABEL_CLASS}>
+          <span className={LABEL_TEXT_CLASS}>{option.label}</span>
+          {option.badge !== undefined && <sup className={BADGE_CLASS}>{option.badge}</sup>}
+        </span>
+        {option.detail !== undefined && <span className={DETAIL_CLASS}>{option.detail}</span>}
+        {option.active === true && <span className={CHECK_CLASS}><IconCheckOutlineRegular /></span>}
+      </CommandItem>
+    )
+  }
   let optionIndex = 0
+  const buttonHandlers = { onClick: () => { popup.retry() } }
+  const placeholderHandlers = {
+    onValueChange: (value) => { popup.setSearch(value) },
+  } satisfies React.ComponentProps<typeof CommandInput>
   return (
     <>
       {state.confirming === null && (
-        <MenuSurface
-          ref={cardRef}
-          className={css.card}
-          style={{ maxHeight }}
-          aria-label={t('overlay.aria', { command: String(state.command) })}
-          onKeyDown={onKeyDown}
-        >
-          <input
-            ref={searchRef}
-            className={css.search}
-            type="text"
-            placeholder={state.searchLabels?.placeholder ?? t('search.placeholder')}
-            aria-label={t('search.aria')}
-            value={state.search}
-            readOnly={state.submitting}
-            onChange={(ev) => { popup.setSearch(ev.currentTarget.value) }}
-          />
-          {state.error !== null && (
-            <div className={css.error} role="alert">
-              <span className={css.errorText}>{state.error}</span>
-              {state.status === 'failed' && (
-                <button type="button" className={css.retry} onClick={() => { popup.retry() }}>{t('retry')}</button>
+        <Popover open>
+          <PopoverAnchor ref={anchorRef} className="pointer-events-none absolute inset-x-0 top-0 h-0" />
+          <PopoverContent side="top" align="start" sideOffset={4} collisionPadding={12}
+            onOpenAutoFocus={preservePanelFocus} onCloseAutoFocus={preservePanelFocus}
+            ref={cardRef}
+            className={CARD_CLASS}
+            style={{ maxHeight }}
+            aria-label={t('overlay.aria', { command: String(state.command) })}
+          >
+            <Command shouldFilter={false} disablePointerSelection vimBindings={false} value={String(state.active)}
+              label={t('search.aria')} onKeyDown={onKeyDown} className="h-auto min-h-0">
+              <CommandInput
+                ref={searchRef}
+                placeholder={state.searchLabels?.placeholder ?? t('search.placeholder')}
+                aria-label={t('search.aria')}
+                value={state.search}
+                readOnly={state.submitting}
+                {...placeholderHandlers}
+              />
+              {state.error !== null && (
+                <div className={ERROR_CLASS} role="alert">
+                  <span className={ERROR_TEXT_CLASS}>{state.error}</span>
+                  {state.status === 'failed' && (
+                    <UiButton variant="ghost" size="sm" type="button" className={RETRY_CLASS} {...buttonHandlers}>{t('retry')}</UiButton>
+                  )}
+                </div>
               )}
-            </div>
-          )}
-          {state.status === 'pending' && <div className={css.status}>{t('status.loading')}</div>}
-          {state.submitting && <div className={css.status}>{t('status.applying')}</div>}
-          {state.status === 'ready' && rows.length === 0 && <div className={css.status}>{emptyLabel}</div>}
-          {state.status === 'ready' && (
-            <div ref={viewportRef} role="listbox" aria-label={t('listbox.aria', { command: String(state.command) })} className={css.viewport}>
-              {groups.map(({ group, rows: groupRows }) => group === undefined
-                ? <Fragment key="ungrouped">{groupRows.map(option => renderOption(option, optionIndex++))}</Fragment>
-                : <MenuGroup key={`group:${group.name}`} label={group.label}>
-                  {groupRows.map(option => renderOption(option, optionIndex++))}
-                </MenuGroup>)}
-            </div>
-          )}
-        </MenuSurface>
+              {state.status === 'pending' && <div className={STATUS_CLASS}>{t('status.loading')}</div>}
+              {state.submitting && <div className={STATUS_CLASS}>{t('status.applying')}</div>}
+              {state.status === 'ready' && rows.length === 0 && <div className={STATUS_CLASS}>{emptyLabel}</div>}
+              {state.status === 'ready' && (
+                <CommandList ref={viewportRef} label={t('listbox.aria', { command: String(state.command) })} className={VIEWPORT_CLASS}>
+                  {groups.map(({ group, rows: groupRows }) => group === undefined
+                    ? <CommandGroup key="ungrouped">{groupRows.map(option => renderOption(option, optionIndex++))}</CommandGroup>
+                    : <MenuGroup key={`group:${group.name}`} label={group.label}>
+                      <CommandGroup value={group.name}>{groupRows.map(option => renderOption(option, optionIndex++))}</CommandGroup>
+                    </MenuGroup>)}
+                </CommandList>
+              )}
+            </Command>
+          </PopoverContent>
+        </Popover>
       )}
       {confirmation !== undefined && (
         <RiskConfirmation

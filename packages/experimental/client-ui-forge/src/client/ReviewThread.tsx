@@ -1,15 +1,15 @@
 /** Inline comment records and the editing of comment drafts kept in the browser at their captured code location. */
 
 import { useCallback, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react'
-import { Button, Tag } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiTextarea, UiButton, Tag } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ReviewActions } from './ReviewComposer.tsx'
 import { CardMenu, DeleteConfirm } from './ReviewThreads.tsx'
 import { EMPTY_FILE_REVIEW, type FileReviewState, type ReviewThread as Thread } from './review-queue.ts'
 import { INPUT_QUOTE_COPY, reviewRange, settleQuote } from './review.ts'
 import type { ForgePanelKey, NS } from './locales.ts'
-import css from './ReviewThreads.module.css'
-import composerCss from './ReviewComposer.module.css'
+import css from './ReviewThreads.styles.ts'
+import composerCss from './ReviewComposer.styles.ts'
 
 const noSubscription = (): (() => void) => () => {}
 
@@ -43,9 +43,9 @@ function PublishButton({ moving, started, waiting, queue, move, t }: {
 }) {
   const publish = useCallback((): void => { void move(queue) }, [move, queue])
   return (
-    <Button size="sm" disabled={waiting} onClick={publish}>
+    <UiButton type="button" variant="ghost" size="sm" disabled={waiting} onClick={publish}>
       {t(publishKey(moving, started))}
-    </Button>
+    </UiButton>
   )
 }
 
@@ -56,7 +56,7 @@ function RecheckButton({ url, openLink, t }: {
   readonly t: PropsLocale<typeof NS>['t']
 }) {
   const recheck = useCallback((): void => { openLink(url) }, [openLink, url])
-  return <Button size="sm" onClick={recheck}>{t('review.recheck')}</Button>
+  return <UiButton type="button" variant="ghost" size="sm" onClick={recheck}>{t('review.recheck')}</UiButton>
 }
 
 /**
@@ -129,6 +129,11 @@ export function ReviewThread({ thread, actions, locked, outdated, line, t }: Pro
   const finishEdit = useCallback((): void => {
     if (save()) { setMode('view'); setError(null) } else setError(t('review.saveFailed'))
   }, [save, t])
+  const handleCommentChange = useCallback<NonNullable<React.ComponentProps<typeof UiTextarea>['onChange']>>((event) => {
+    setBody(event.target.value)
+    if (actions.records?.editThread(thread.key, event.target.value) === true) setError(null)
+    else setError(t('review.saveFailed'))
+  }, [setBody, actions, thread, setError, t])
   return <section className={css.card} data-forge-review-thread={thread.kind} data-side={comment.side} aria-label={t('review.range', { range })}>
     <div className={css.recordHeader}>
       <div className={css.recordInfo}>
@@ -143,20 +148,16 @@ export function ReviewThread({ thread, actions, locked, outdated, line, t }: Pro
           : [{ id: 'remove', label: t('review.removeRecord') }]} />}
     </div>
     {editing
-      ? <textarea autoFocus className={composerCss.input} rows={3} value={body} disabled={locked} aria-label={t('review.comment')}
-        onChange={(event) => {
-          setBody(event.target.value)
-          if (actions.records?.editThread(thread.key, event.target.value) === true) setError(null)
-          else setError(t('review.saveFailed'))
-        }} />
+      ? <UiTextarea autoFocus className={composerCss.input} rows={3} value={body} disabled={locked} aria-label={t('review.comment')}
+        onChange={handleCommentChange} />
       : <div className={css.plain}>{comment.body}</div>}
     {confirming && <DeleteConfirm question={t('thread.deleteConfirm')} confirmLabel={t('review.remove')} disabled={waiting} error={error}
       cancel={cancelDelete}
       confirm={confirmDelete} t={t} />}
     {error !== null && !confirming && <div className={composerCss.error} role="alert">{error}</div>}
     <div className={css.actions}>
-      <Button size="sm" disabled={quoted.comment.body.trim() === ''} onClick={addToInput}>{t(copy.add)}</Button>
-      {editing && <Button size="sm" disabled={waiting || body.trim() === ''} onClick={finishEdit}>{t('review.done')}</Button>}
+      <UiButton type="button" variant="ghost" size="sm" disabled={quoted.comment.body.trim() === ''} onClick={addToInput}>{t(copy.add)}</UiButton>
+      {editing && <UiButton type="button" variant="ghost" size="sm" disabled={waiting || body.trim() === ''} onClick={finishEdit}>{t('review.done')}</UiButton>}
       {thread.kind === 'pending' && queue !== undefined && mode === 'view' && !outdated && <PublishButton moving={moving}
         started={actions.reviewStarted === true} waiting={waiting} queue={queue} move={move} t={t} />}
       {thread.kind === 'published' && actions.openLink !== undefined

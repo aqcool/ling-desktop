@@ -6,6 +6,8 @@
  * the perimeter, remapping smoothly when the toggle resizes.
  */
 
+import { animateMotion } from '@deepseek-ai/dsh-client-ui-primitives/client'
+
 /** Target linear speed of the glow bar along the border, in CSS pixels per second. */
 export const GLOW_SPEED_PX_PER_SECOND = 48
 
@@ -370,7 +372,7 @@ export function createBorderGlowController(
   track: HTMLElement,
   beadClasses: GlowBeadClasses,
 ): BorderGlowController {
-  let entries: { readonly element: HTMLSpanElement; readonly animation: Animation }[] = []
+  let entries: { readonly element: HTMLSpanElement; readonly animation: ReturnType<typeof animateMotion> }[] = []
   let currentTrack: GlowTrack | null = null
   let currentHeadLag = 0
   let observer: ResizeObserver | null = null
@@ -416,7 +418,7 @@ export function createBorderGlowController(
       if (typeof track.animate !== 'function') return
       track.setAttribute('data-active', '')
     } else {
-      const rawTime = typeof headEntry.animation.currentTime === 'number' ? headEntry.animation.currentTime : 0
+      const rawTime = headEntry.animation.time * 1000
       const oldHeadCenter = ((rawTime % currentTrack.duration) / currentTrack.duration) * currentTrack.perimeter
       const oldTip = wrapDistance(oldHeadCenter + currentHeadLag, currentTrack.perimeter)
       tipDistance = remapGlowDistance(currentTrack, oldTip, next)
@@ -431,20 +433,25 @@ export function createBorderGlowController(
       const existing = entries[index]
       if (existing !== undefined) {
         applyBeadSpec(existing.element, spec, beadClasses)
-        const effect = existing.animation.effect as KeyframeEffect
-        effect.setKeyframes(next.keyframes)
-        effect.updateTiming({ duration: next.duration })
-        existing.animation.currentTime = beadTime
+        // Each bead owns one Motion transform. Retarget the native effect in place
+        // so a resize never restarts playback or changes the fade state.
+        const effect = existing.element.getAnimations()[0]?.effect as KeyframeEffect | undefined
+        effect?.setKeyframes(next.keyframes)
+        effect?.updateTiming({ duration: next.duration })
+        existing.animation.time = beadTime / 1000
       } else {
         const element = doc.createElement('span')
         applyBeadSpec(element, spec, beadClasses)
         track.append(element)
-        const animation = element.animate(next.keyframes, {
-          duration: next.duration,
-          iterations: Infinity,
-          easing: 'linear',
+        const animation = animateMotion(element, {
+          transform: next.keyframes.map(frame => String(frame.transform)),
+        }, {
+          times: next.keyframes.map(frame => Number(frame.offset)),
+          duration: next.duration / 1000,
+          repeat: Infinity,
+          ease: 'linear',
         })
-        animation.currentTime = beadTime
+        animation.time = beadTime / 1000
         if (!active) animation.pause()
         entries.push({ element, animation })
       }

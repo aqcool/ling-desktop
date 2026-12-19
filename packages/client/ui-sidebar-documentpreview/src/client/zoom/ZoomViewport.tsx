@@ -3,7 +3,6 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProp
   type ReactNode, type RefCallback } from 'react'
 import { DOCUMENT_ZOOM, ZoomControls, type ZoomControlsHandle } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { FIT_WIDTH, type ZoomLabels, type ZoomPreference } from './types.ts'
-import css from './ZoomViewport.module.css'
 
 const PINCH_SETTLE_DELAY_MS = 120
 const CONTROLS_HIDE_DELAY_MS = 420
@@ -199,12 +198,12 @@ export function ZoomViewport(props: ZoomViewportProps): ReactNode {
     }
   }, [clearControlsHide, props.onPreference, props.signal, scheduleControlsHide, showControls, showZoom])
 
-  return <section ref={attachFrame} className={css.frame} data-document-zoom-frame
+  return <section ref={attachFrame} className="group/zoom relative h-full min-h-0 overflow-hidden" data-document-zoom-frame
     data-document-zoom-mode={modeRef.current} style={{ '--document-zoom': zoomRef.current,
       '--document-zoom-reveal-height': `${String(CONTROLS_REVEAL_HEIGHT_PX)}px` } as CSSProperties}
     onPointerMove={handlePointerMove} onPointerLeave={handlePointerLeave}>
-    <div ref={attachScrollport} className={css.scrollport} data-document-zoom-scrollport>{props.children}</div>
-    <div className={css.revealZone} data-document-zoom-reveal-zone aria-hidden="true" />
+    <div ref={attachScrollport} className="h-full overflow-auto" data-document-zoom-scrollport>{props.children}</div>
+    <div className="absolute inset-x-0 bottom-0 h-(--document-zoom-reveal-height) pointer-events-none" data-document-zoom-reveal-zone aria-hidden="true" />
     {props.intrinsicWidth !== undefined && <ZoomControls ref={controls} zoom={zoomRef.current}
       fit={{ label: props.labels.fitWidth, selected: modeRef.current === 'fit-width', onSelect: fitWidth }}
       labels={props.labels} visible={controlsVisible} onZoom={setZoom} onActiveChange={handleControlsActive} />}
@@ -212,4 +211,4 @@ export function ZoomViewport(props: ZoomViewportProps): ReactNode {
 }
 
 /** Shared surface class for actual-size and fit-width layout. */
-export const zoomSurfaceClass = css.surface as string
+export const zoomSurfaceClass = 'max-w-none group-data-[document-zoom-mode=fit-width]/zoom:w-[min(var(--document-zoom-width),100%)] group-data-[document-zoom-mode=fixed]/zoom:w-[calc(var(--document-zoom-width)*var(--document-zoom))]'

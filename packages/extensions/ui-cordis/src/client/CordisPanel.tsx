@@ -3,9 +3,9 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import {
-  IconCheckOutlineRegular, IconCloseOutlineRegular, IconCordisPluginOutlineRegular, IconPlayOutlineRegular,
-  IconStopFillRegular, IconTrashOutlineRegular, StateDot, Tooltip, useDismissOnOutsidePointer,
-  type StateDotState,
+  NativeSelectOption, NativeSelect, UiLabel, TooltipContent, UiButton, TooltipTrigger, UiTooltip, IconCheckOutlineRegular,
+  IconCloseOutlineRegular, IconCordisPluginOutlineRegular, IconPlayOutlineRegular, IconStopFillRegular, IconTrashOutlineRegular,
+  StateDot, useDismissOnOutsidePointer, type StateDotState,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from '@deepseek-ai/dsh-client-ui-sidebar/client'
@@ -18,7 +18,7 @@ import type {
   ApprovalRequestId, CordisDynamicPackageId, CordisDynamicPluginId,
 } from './events.ts'
 import { cordisVisibleStatus, packageOf, type CordisVisibleStatus } from './status.ts'
-import css from './CordisPanel.module.css'
+import css from './CordisPanel.styles.ts'
 
 /** Full panel props composed by the sidebar footer-action slot. */
 export type CordisPanelProps =
@@ -97,11 +97,14 @@ function RowAction({ label, children, ...props }: {
   children: ReactNode
 } & ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
-    <Tooltip label={label} side="bottom" delayMs={500}>
-      <button type="button" className={css.actionButton} aria-label={label} {...props}>
-        {children}
-      </button>
-    </Tooltip>
+    <UiTooltip delayMs={500}>
+      <TooltipTrigger asChild>
+        <UiButton variant="ghost" size="sm" type="button" className={css.actionButton} aria-label={label} {...props}>
+          {children}
+        </UiButton>
+      </TooltipTrigger>
+      <TooltipContent side="bottom" portal={false}>{label}</TooltipContent>
+    </UiTooltip>
   )
 }
 
@@ -388,6 +391,36 @@ export function CordisPanel({
     const runMode = listed?.currentPackageId !== undefined
       && selectedPackageId !== listed.currentPackageId ? 'update' as const : 'run' as const
 
+    const nativeSelectHandlers = {
+      onChange: (event) => {
+        setSelected(currentSelected => ({
+          ...currentSelected,
+          [pluginId]: event.target.value as CordisDynamicPackageId,
+        }))
+      },
+    } satisfies React.ComponentProps<typeof NativeSelect>
+    const buttonHandlers = {
+      onClick: () => {
+        if (listed === undefined || nextPackageId === undefined) return
+        void runAction(pluginId, () => onRun({
+          agentId: listed.agentId,
+          pluginId,
+          packageId: nextPackageId,
+          mode: currentPackageId === undefined ? 'run' : 'update',
+          hasClientHalf: packageOf(listed, nextPackageId)?.hasClientHalf === true,
+        })) },
+    } satisfies React.ComponentProps<typeof UiButton>
+    const buttonHandlers2 = {
+      onClick: () => {
+        if (listed === undefined || currentPackageId === undefined) return
+        void runAction(pluginId, () => onRun({
+          agentId: listed.agentId,
+          pluginId,
+          packageId: currentPackageId,
+          mode: 'run',
+          hasClientHalf: packageOf(listed, currentPackageId)?.hasClientHalf === true,
+        })) },
+    } satisfies React.ComponentProps<typeof UiButton>
     return (
       <li
         key={pluginId}
@@ -405,23 +438,17 @@ export function CordisPanel({
           </span>
         </div>
         {listed !== undefined && listed.packages.length > 1 && selectedPackageId !== undefined && (
-          <label className={css.versionPicker}>
+          <UiLabel className={css.versionPicker}>
             <span>{t('panel.version')}</span>
-            <select
+            <NativeSelect
               value={selectedPackageId}
               disabled={busy}
-              onChange={(event) => {
-                setSelected(currentSelected => ({
-                  ...currentSelected,
-                  [pluginId]: event.target.value as CordisDynamicPackageId,
-                }))
-              }}
-            >
+              {...nativeSelectHandlers}>
               {listed.packages.map(pkg => (
-                <option key={pkg.packageId} value={pkg.packageId}>{`${pkg.name} · ${pkg.packageId}`}</option>
+                <NativeSelectOption key={pkg.packageId} value={pkg.packageId}>{`${pkg.name} · ${pkg.packageId}`}</NativeSelectOption>
               ))}
-            </select>
-          </label>
+            </NativeSelect>
+          </UiLabel>
         )}
         <div className={css.rowDetail}>
           <span className={css.rowPurpose}>{purpose}</span>
@@ -463,29 +490,15 @@ export function CordisPanel({
             <span>{currentPackageId === undefined ? '' : t('panel.current', { packageId: currentPackageId })}</span>
             <span>{t('panel.next', { packageId: nextPackageId })}</span>
             <div className={css.transitionActions}>
-              <button
+              <UiButton variant="ghost" size="sm"
                 type="button"
                 disabled={busy}
-                onClick={() => { void runAction(pluginId, () => onRun({
-                  agentId: listed.agentId,
-                  pluginId,
-                  packageId: nextPackageId,
-                  mode: currentPackageId === undefined ? 'run' : 'update',
-                  hasClientHalf: packageOf(listed, nextPackageId)?.hasClientHalf === true,
-                })) }}
-              >{t('action.retry')}</button>
+                {...buttonHandlers}>{t('action.retry')}</UiButton>
               {currentPackageId !== undefined && (
-                <button
+                <UiButton variant="ghost" size="sm"
                   type="button"
                   disabled={busy}
-                  onClick={() => { void runAction(pluginId, () => onRun({
-                    agentId: listed.agentId,
-                    pluginId,
-                    packageId: currentPackageId,
-                    mode: 'run',
-                    hasClientHalf: packageOf(listed, currentPackageId)?.hasClientHalf === true,
-                  })) }}
-                >{t('action.rollback')}</button>
+                  {...buttonHandlers2}>{t('action.rollback')}</UiButton>
               )}
             </div>
           </div>
@@ -516,6 +529,7 @@ export function CordisPanel({
     )
   }
 
+  const ariaHandlers = { onClick: () => { setOpen(value => !value) } } satisfies React.ComponentProps<typeof UiButton>
   return (
     <div ref={rootRef} className={wide ? css.layer : `${css.layer} ${css.rail}`}>
       {open && anchor !== undefined && (
@@ -545,7 +559,7 @@ export function CordisPanel({
         </section>
       )}
       <div className={css.footerButtons}>
-        <button
+        <UiButton variant="ghost" size="sm"
           type="button"
           className={css.badge}
           data-cordis-badge={all.length}
@@ -553,8 +567,7 @@ export function CordisPanel({
           data-active={approvals > 0 || undefined}
           aria-label={t('panel.plugins.aria')}
           aria-expanded={open}
-          onClick={() => { setOpen(value => !value) }}
-        >
+          {...ariaHandlers}>
           <IconCordisPluginOutlineRegular size={wide ? 16 : 18} />
           {wide && (
             <>
@@ -562,7 +575,7 @@ export function CordisPanel({
               <span className={css.badgeCount}>{t('panel.runningCount', { count: running })}</span>
             </>
           )}
-        </button>
+        </UiButton>
       </div>
     </div>
   )

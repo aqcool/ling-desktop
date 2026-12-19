@@ -1,15 +1,14 @@
 /** The existing task rule menu treatment shared by target and timing fields. */
 import { useCallback, useId, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
-import clsx from 'clsx'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
-import { IconChevronDownOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, UiInput, IconChevronDownOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { TextSearchIndex } from '@deepseek-ai/dsh-util-text-search'
 import { TaskMenu } from './TaskMenu.tsx'
 import type { TaskMenuEntry } from './TaskMenu.tsx'
 import { zoneChoices, zoneName } from './schedule-format.ts'
 import { loadRecentTimeZones, rememberTimeZone } from './recent-time-zones.ts'
-import css from './TaskManagerPage.module.css'
+import { ruleLabel } from './task-styles.ts'
 
 /** A labelled menu row using the current task detail's trigger, portal, and keyboard behavior. */
 export function RuleSelectRow({ label, value, current, items, disabled, onChange, onDismiss, header, listClassName }: {
@@ -26,15 +25,18 @@ export function RuleSelectRow({ label, value, current, items, disabled, onChange
   const [open, setOpen] = useState(false)
   const close = useCallback((): void => { setOpen(false); onDismiss?.() }, [onDismiss])
   const select = useCallback((id: string): void => { close(); onChange(id) }, [close, onChange])
-  return <TaskMenu className={css.ruleRowMenu} open={open && !disabled} onClose={close}
+  const handleButtonClick = useCallback(() => { if (open) close(); else setOpen(true) }, [open, close, setOpen])
+  return <TaskMenu className="w-full" open={open && !disabled} onClose={close}
     items={items} selectedId={value} align="end" portal header={header} listClassName={listClassName}
     onSelect={select}
-    anchor={<button type="button" className={css.ruleValue} disabled={disabled}
-      aria-haspopup="menu" aria-expanded={open && !disabled} onClick={() => { if (open) close(); else setOpen(true) }}>
-      <span className={css.ruleLabel}>{label}</span>{' '}
-      <span className={clsx(css.ruleValueFace, css.ruleControl)}><span className={css.ruleCurrent}>{current}</span>
+    anchor={<UiButton variant="ghost" size="sm" type="button" className="group flex h-auto min-h-12 w-full items-center justify-between gap-3 p-0 text-left font-normal leading-[1.6] disabled:cursor-default group-data-held/editor:disabled:text-foreground" disabled={disabled}
+      aria-haspopup="menu" aria-expanded={open && !disabled} onClick={handleButtonClick}>
+      <span className={ruleLabel}>{label}</span>{' '}
+      <span className="flex min-h-8 min-w-0 items-center gap-1.5 rounded-md px-2 transition-colors
+        group-enabled:group-hover:bg-accent group-focus-visible:outline-2 group-focus-visible:outline-offset-1
+        group-focus-visible:outline-ring [&>svg]:flex-none [&>svg]:text-muted-foreground"><span className="min-w-0 truncate text-right">{current}</span>
         <IconChevronDownOutlineRegular /></span>
-    </button>} />
+    </UiButton>} />
 }
 
 /** The current task detail's searchable, localized zone menu with recent choices. */
@@ -85,10 +87,13 @@ export function RuleZoneRow({ value, disabled, onChange, t }: PropsLocale<'sched
     setRecent(recent => rememberTimeZone(recent, zone))
     onChange(zone)
   }, [onChange])
+  const zoneSearchHandlers = {
+    onChange: (event) => { setQuery(event.target.value) },
+  } satisfies React.ComponentProps<typeof UiInput>
   return <RuleSelectRow label={t('timing.zone')} value={value} current={zoneName(value, systemZone, t)} disabled={disabled}
     onDismiss={dismiss}
     items={items.length === 0 ? [{ id: `${id}-empty`, label: t('timing.zoneNoResults'), disabled: true }] : items}
-    listClassName={css.zoneMenu} header={<input className={css.zoneSearch} type="search" value={query} data-menu-field=""
-      placeholder={t('timing.zoneSearch')} aria-label={t('timing.zoneSearch')} onChange={(event) => { setQuery(event.target.value) }} />}
+    listClassName="w-max max-w-[min(360px,calc(100vw-24px))] h-[min(420px,calc(100dvh-48px))] max-h-[min(420px,calc(100dvh-48px))]! [&_[role=separator]]:mx-1 [&_[role=separator]]:my-1.5 [&_[role=separator]]:bg-input" header={<UiInput className="box-border w-full px-2 py-1.5 leading-5 pointer-coarse:text-base" type="search" value={query} data-menu-field=""
+      placeholder={t('timing.zoneSearch')} aria-label={t('timing.zoneSearch')} {...zoneSearchHandlers} />}
     onChange={select} />
 }

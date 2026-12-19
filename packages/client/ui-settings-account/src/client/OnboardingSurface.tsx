@@ -1,8 +1,7 @@
 /** Body-level introduction with shared background interaction ownership. */
 import { acquireOverlayInert } from './overlay-inert.ts'
-import { useLayoutEffect, useRef } from 'react'
+import { useLayoutEffect } from 'react'
 import type { ReactNode } from 'react'
-import css from './OnboardingSurface.module.css'
 
 /**
  * Render an onboarding stage, which its owner places in the application
@@ -13,29 +12,33 @@ import css from './OnboardingSurface.module.css'
  * @returns the overlay tree.
  */
 export function OnboardingSurface({ children, exiting = false }: { children: ReactNode; exiting?: boolean }) {
-  const rootState = useRef<{ element: HTMLElement; opacity: string } | null>(null)
   useLayoutEffect(() => {
-    const appRoot = document.getElementById('root')
-    if (appRoot === null) return
-    const releaseInert = acquireOverlayInert(appRoot)
-    const previousOpacity = appRoot.style.opacity
-    rootState.current = { element: appRoot, opacity: previousOpacity }
-    appRoot.style.opacity = '0'
-    return () => {
-      releaseInert()
-      appRoot.style.opacity = previousOpacity
-      rootState.current = null
-    }
+    const root = document.getElementById('root')
+    if (root) return acquireOverlayInert(root)
   }, [])
   useLayoutEffect(() => {
-    const root = rootState.current
-    if (root !== null) root.element.style.opacity = exiting ? root.opacity : '0'
+    const root = document.getElementById('root')
+    if (!root || exiting) return
+    root.classList.add('data-[onboarding]:opacity-0!')
+    root.dataset.onboarding = ''
+    return () => {
+      delete root.dataset.onboarding
+      root.classList.remove('data-[onboarding]:opacity-0!')
+    }
   }, [exiting])
 
   return (
-    <div className={css.onboardingOverlay} data-exiting={exiting || undefined} role="presentation">
-      <div className={css.dragBand} data-window-drag aria-hidden="true" />
-      <div className={css.onboardingStage} data-window-drag-controls>{children}</div>
+    <div
+      className="fixed inset-0 z-[900] flex flex-col bg-background select-none [[data-platform='darwin']_&]:bg-transparent transition-opacity duration-[180ms] ease-out data-[exiting]:opacity-0 data-[exiting]:pointer-events-none motion-reduce:transition-none"
+      data-exiting={exiting || undefined}
+      role="presentation"
+    >
+      <div
+        className="[[data-platform='darwin']_&]:absolute [[data-platform='darwin']_&]:inset-2 [[data-platform='darwin']_&]:pointer-events-none [[inert]_&]:[-webkit-app-region:no-drag]"
+        data-window-drag
+        aria-hidden="true"
+      />
+      <div className="flex flex-1 min-h-0 justify-center overflow-auto" data-window-drag-controls>{children}</div>
     </div>
   )
 }

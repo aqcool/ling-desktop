@@ -3,6 +3,7 @@
  * CommandUiRuntime (`ctx.commandUi`) implements this face; business packages
  * consume its registration and dismissal operations.
  */
+import type { SearchKeys } from '@deepseek-ai/dsh-util-text-search'
 import type { ComponentType } from 'react'
 import type { Context as ClientContext } from '@deepseek-ai/cordis'
 import type { ClientSessionContext } from '@deepseek-ai/dsh-client-ui-input-trigger/client'
@@ -27,9 +28,13 @@ export interface SelectOptionGroup {
 export interface SelectOption {
   readonly id: string
   readonly label: string
+  /** Optional model identity for the brand mark in a catalog search result. */
+  readonly modelId?: string
   /** Optional short marker rendered as a superscript beside the label. */
   readonly badge?: string
   readonly detail?: string
+  /** Optional search fields for rows whose visible caption omits aliases or descriptions. */
+  readonly searchKeys?: SearchKeys
   /** Equal group names share a sticky heading; groups retain first-occurrence order. */
   readonly group?: SelectOptionGroup
   /**
@@ -138,6 +143,8 @@ export interface CommandUiContract {
    * Duplicate names throw at registration.
    */
   decorate(decoration: CommandDecoration): () => void
+  /** Open a registered popup from a toolbar without consuming a draft token. */
+  openPopup(name: string, session: ClientSessionContext): void
   /** Close this command's open popups and confirmations without consuming composer drafts. */
   dismiss(name: string): void
   /** Resolve the per-session popup controller for one session scope (wiring/overlay layer). */

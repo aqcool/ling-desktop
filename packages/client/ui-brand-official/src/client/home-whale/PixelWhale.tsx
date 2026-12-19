@@ -7,7 +7,6 @@ import type {} from '@deepseek-ai/dsh-client-ui-theme/client'
 import atlasUrl from '../assets/breach-atlas.webp'
 import { WHALE_ARTWORK } from './artwork.ts'
 import { attachPixelWhale, type PixelWhaleHandle } from './renderer.ts'
-import css from './PixelWhale.module.css'
 
 /** Interactive descendants whose clicks belong to the control, not to blank home space. */
 const CONTROLS = 'button, a, input, textarea, select, label, [contenteditable], [role="button"], [role="dialog"], [role="menu"], [role="listbox"], [data-composer-card]'
@@ -52,8 +51,15 @@ export function PixelWhale({ hero, useTheme, children }: PixelWhaleProps) {
     if (whale.current !== undefined && isBlankClick(event)) whale.current.play()
   }
   return (
-    <div className={css.layer} onClick={onClick}>
-      {hero && <canvas ref={canvasRef} className={css.canvas} data-home-whale="" aria-hidden="true" />}
+    <div className="contents" onClick={onClick}>
+      {hero && (
+        <canvas
+          ref={canvasRef}
+          className="[--home-whale-code-ink:var(--foreground)] absolute inset-0 -z-1 block size-full pointer-events-none opacity-[0.18] text-muted-foreground grayscale [font-family:var(--font-mono)]"
+          data-home-whale=""
+          aria-hidden="true"
+        />
+      )}
       {children}
     </div>
   )

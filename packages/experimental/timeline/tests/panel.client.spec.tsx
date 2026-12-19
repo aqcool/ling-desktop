@@ -1,3 +1,5 @@
+import { classSelector } from '../../../client/ui-theme/tests/stylesheet-scan.ts'
+import styles from '../src/client/timeline.styles.ts'
 import { randomUUID } from '@deepseek-ai/dsh-util-crypto'
 // @vitest-environment jsdom
 import { cloneElement, forwardRef, useState, useSyncExternalStore } from 'react'
@@ -22,6 +24,7 @@ import checkpoint from './checkpoint.timeline.json' with { type: 'json' }
 import { treeId } from '../src/records.ts'
 
 vi.mock('@deepseek-ai/dsh-client-ui-primitives/client', () => ({
+  loopMotion: () => () => {},
   MarkdownText: ({ text }: { text: string }) => <div>{text}</div>,
   Button: forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLButtonElement>>((props, ref) => (
     <button {...props} ref={ref} />
@@ -426,12 +429,12 @@ describe('the Task Tree and Timeline tabs', () => {
     const original = JSON.stringify(value)
     const { container, rerender } = render(<Fixture value={value} />)
     fireEvent.click(screen.getByRole('button', { name: /Verify updated behavior\s*Active/ }))
-    const order = [...container.querySelectorAll('.timeline-detail-scroll > *')].map(node =>
+    const order = [...container.querySelectorAll(`${classSelector(styles.timelineDetailScroll)} > *`)].map(node =>
       node.tagName === 'DL' ? 'metrics' : node.textContent)
     expect(order.slice(0, 5)).toEqual(['Review release', 'Updated scope.', 'Half verified.', 'metrics', 'CLI cases remain.'])
-    const section = container.querySelector<HTMLDetailsElement>('.timeline-task-history')
+    const section = container.querySelector<HTMLDetailsElement>(classSelector(styles.timelineTaskHistory))
     if (section === null) throw new Error('Missing change history')
-    expect(section.previousElementSibling?.className).toBe('timeline-annotations')
+    expect(section.previousElementSibling?.className).toBe(styles.timelineAnnotations)
     expect(section.open).toBe(false)
     expect(section.querySelector('ol')).toBeNull()
     section.open = true
@@ -454,7 +457,7 @@ describe('the Task Tree and Timeline tabs', () => {
     const value = { ...view, trees: [{ ...tree, tasks: recordTaskHistory(tasks, renamed, now) }] }
     const { container } = render(<Fixture value={value} />)
     fireEvent.click(screen.getByRole('button', { name: /Verify renamed behavior\s*Active/ }))
-    const section = container.querySelector<HTMLDetailsElement>('.timeline-task-history')
+    const section = container.querySelector<HTMLDetailsElement>(classSelector(styles.timelineTaskHistory))
     if (section === null) throw new Error('Missing change history')
     section.open = true
     fireEvent(section, new Event('toggle'))
@@ -465,7 +468,7 @@ describe('the Task Tree and Timeline tabs', () => {
     const { container } = render(<Fixture />)
     expect(screen.queryByRole('button', { name: en.previousTree })).toBeNull()
     expect(screen.queryByRole('button', { name: en.nextTree })).toBeNull()
-    expect(container.querySelector('.timeline-tree-label small')).toBeNull()
+    expect(container.querySelector(`${classSelector(styles.timelineTreeLabel)} small`)).toBeNull()
     expect(screen.getByRole('navigation', { name: en.taskTreeChoice }).hasAttribute('data-single')).toBe(true)
     expect(screen.getByRole('combobox', { name: en.taskTreeChoice })).toBeTruthy()
   })
@@ -613,7 +616,7 @@ describe('the Task Tree and Timeline tabs', () => {
     const original = JSON.stringify(value)
     const { container, rerender } = render(<Fixture value={value} />)
     const history = () => {
-      const element = container.querySelector<HTMLDetailsElement>('.timeline-discussion-history')
+      const element = container.querySelector<HTMLDetailsElement>(classSelector(styles.timelineDiscussionHistory))
       if (element === null) throw new Error('Missing request history')
       return element
     }
@@ -623,13 +626,13 @@ describe('the Task Tree and Timeline tabs', () => {
     }
     expect(history().parentElement).toBe(screen.getByRole('tabpanel'))
     expect(history().parentElement?.lastElementChild).toBe(history())
-    expect(container.querySelector('.timeline-overview details')).toBeNull()
+    expect(container.querySelector(`${classSelector(styles.timelineOverview)} details`)).toBeNull()
     expect(history().open).toBe(false)
     expect(history().querySelector('summary')?.textContent).toBe(`${en.discussionHistory} 3`)
     expect(screen.queryByText('Pause at the next checkpoint.')).toBeNull()
     toggleHistory(true)
     await waitFor(() => { expect(screen.getByText('Pause at the next checkpoint.')).toBeTruthy() })
-    const titles = [...container.querySelectorAll('.timeline-annotation-target')].map(
+    const titles = [...container.querySelectorAll(classSelector(styles.timelineAnnotationTarget))].map(
       node => node.textContent,
     )
     // The panel renders dates with the locale the fixture supplies; format the expected text with
@@ -647,7 +650,7 @@ describe('the Task Tree and Timeline tabs', () => {
     expect(history().parentElement?.lastElementChild).toBe(history())
     fireEvent.click(screen.getByRole('tab', { name: en.tasks }))
     fireEvent.click(screen.getByRole('button', { name: /Verify behavior\s*Active/ }))
-    expect(container.querySelector('.timeline-discussion-history')).toBeNull()
+    expect(container.querySelector(classSelector(styles.timelineDiscussionHistory))).toBeNull()
     expect(screen.getByText('Check the saved result.')).toBeTruthy()
     expect(screen.queryByText('Explain this period.')).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: en.back }))
@@ -695,11 +698,12 @@ describe('the Task Tree and Timeline tabs', () => {
     })
     const annotations = [note('Newest', now + 9), note('Imported old', now - 9), note('Tie saved first', now), note('Tie saved last', now)]
     const { container } = render(<Fixture value={{ ...view, annotations }} />)
-    const history = container.querySelector<HTMLDetailsElement>('.timeline-discussion-history')
+    const history = container.querySelector<HTMLDetailsElement>(classSelector(styles.timelineDiscussionHistory))
     if (history === null) throw new Error('Missing request history')
     history.open = true
     fireEvent(history, new Event('toggle'))
-    expect([...history.querySelectorAll('.timeline-annotation')].map(item => item.lastElementChild?.textContent)).toEqual([
+    const annotationRows = history.querySelectorAll(classSelector(styles.timelineAnnotation))
+    expect([...annotationRows].map(item => item.lastElementChild?.textContent)).toEqual([
       'Newest', 'Tie saved last', 'Tie saved first', 'Imported old',
     ])
   })
@@ -727,7 +731,7 @@ describe('the Task Tree and Timeline tabs', () => {
       ...(index === 4 ? { control: { action: 'pause', delivery: 'unknown', outcome: null } } : {}),
     }))
     const { container } = render(<Fixture value={{ ...view, annotations, reports: [archived] }} initial={{ historyOpen: true }} />)
-    const labels = [...container.querySelectorAll('.timeline-annotation-target')].map(node => node.textContent)
+    const labels = [...container.querySelectorAll(classSelector(styles.timelineAnnotationTarget))].map(node => node.textContent)
     expect(labels.slice(2)).toEqual([
       en.detailUnavailable, ` · ${en.detailUnavailable}`, `Task Tree: ${en.detailUnavailable}`,
     ])
@@ -1029,7 +1033,7 @@ describe('the Task Tree and Timeline tabs', () => {
     const retry = screen.getByRole('button', { name: en.retryResume }) as HTMLButtonElement
     expect(retry.disabled).toBe(false)
     expect(retry.dataset.retry).toBe('true')
-    expect(retry.querySelector('.timeline-playback-retry')).not.toBeNull()
+    expect(retry.querySelector(classSelector(styles.timelinePlaybackRetry))).not.toBeNull()
     expect(requestTask).not.toHaveBeenCalled()
     fireEvent.click(retry)
     await waitFor(() => { expect(requestTask).toHaveBeenCalledOnce() })
@@ -1050,7 +1054,7 @@ describe('the Task Tree and Timeline tabs', () => {
     expect(retry.disabled).toBe(false)
     expect(retry.dataset.retry).toBe('true')
     expect(retry.textContent).toBe(en.retryPause)
-    expect(retry.querySelector('.timeline-playback-retry')).toBeNull()
+    expect(retry.querySelector(classSelector(styles.timelinePlaybackRetry))).toBeNull()
     expect(retry.querySelector('[data-icon=pause]')).not.toBeNull()
     expect(screen.getByText(en.controlAnswered)).toBeTruthy()
     expect(screen.getByText('Active')).toBeTruthy()
@@ -1384,7 +1388,7 @@ describe('the Task Tree and Timeline tabs', () => {
     fireEvent.click(screen.getByRole('button', { name: '2m column' }))
     expect(screen.queryByText('Saved tasks and discussions survived a fresh restart.')).toBeNull()
     const position = screen.getByLabelText('History').scrollTop
-    const horizontal = document.querySelector<HTMLElement>('.timeline-table-scroll')
+    const horizontal = document.querySelector<HTMLElement>(classSelector(styles.timelineTableScroll))
     expect(horizontal).toBeTruthy()
     fireEvent.scroll(horizontal as HTMLElement, { target: { scrollLeft: 40 } })
     fireEvent.click(screen.getByRole('button', { name: /Open report:.*Recovery checks passed/ }))
@@ -1406,7 +1410,7 @@ describe('the Task Tree and Timeline tabs', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Back' }))
     expect(screen.getByRole('button', { name: '2m column' }).getAttribute('aria-pressed')).toBe('true')
     expect(screen.getByLabelText('History').scrollTop).toBe(position)
-    expect(document.querySelector('.timeline-table-scroll')?.scrollLeft).toBe(40)
+    expect(document.querySelector(classSelector(styles.timelineTableScroll))?.scrollLeft).toBe(40)
     expect(document.activeElement).toBe(
       screen.getByRole('button', { name: /Open report:.*Recovery checks passed/ }),
     )

@@ -8,7 +8,11 @@ import type { ChatNodeOwnerProps, ChatViewSlotProps, UseDisclosure, UsePresentat
 import type { AssistantBlock } from '../contract/snapshot.ts'
 import { markdownLabels } from '../markdown-labels.ts'
 import { ReasoningRow } from './ReasoningRow.tsx'
-import css from './AssistantMarkdown.module.css'
+
+const ROOT_CLASS = 'flex flex-col text-pretty text-[length:var(--dsh-content-font-size,15px)] leading-7 text-zinc-800 dark:text-zinc-200'
+const BODY_CLASS = 'flex flex-col [--dsh-assistant-block-gap:16px] [[data-chat-group-part="reasoning"]_&]:[--dsh-assistant-block-gap:4px] gap-[var(--dsh-assistant-block-gap)] [&>[data-turn-process-inline][hidden]]:mb-[calc(-1*var(--dsh-assistant-block-gap))] [&>:where(:not([data-reasoning-wrapper]))_.md-table-wide]:overflow-x-auto [&>:where(:not([data-reasoning-wrapper]))_.md-table-wide]:pb-0 [&>:where(:not([data-reasoning-wrapper]))_.md-table-wide>table]:w-auto [&>:where(:not([data-reasoning-wrapper]))_.md-table-wide>table]:max-w-none [&>:where(:not([data-reasoning-wrapper]))_.md-table-wide>table_th:last-child]:pr-0'
+const REASONING_CLASS = 'empty:mb-[calc(-1*var(--dsh-assistant-block-gap))]'
+const STOPPED_CLASS = 'self-start rounded-sm bg-accent px-1.5 text-xs leading-4.5 text-muted-foreground'
 
 /**
  * Standalone fallback for image destinations (query/fragment suffixes are ignored).
@@ -104,8 +108,9 @@ export const AssistantMarkdown = memo(function AssistantMarkdown({
             reveal={revealProcess}
             useGroupAction={useGroupAction}
           >
-            <ReasoningRow text={block.text} running={streaming && i === last} usePresentation={usePresentation}
-              useDisclosure={useDisclosure} renderSlot={renderSlot} textInteractionSource={textInteractionSource} t={t} />
+            <ReasoningRow text={block.text} running={streaming && i === last}
+              useDisclosure={useDisclosure} usePresentation={usePresentation} t={t}
+              renderSlot={renderSlot} textInteractionSource={textInteractionSource} />
           </ProcessReasoning>,
         )
         break
@@ -147,12 +152,12 @@ export const AssistantMarkdown = memo(function AssistantMarkdown({
     }
   }
   return (
-    <div className={css.root} data-streaming={streaming || undefined}>
-      <div className={css.body}>
+    <div className={ROOT_CLASS} data-streaming={streaming || undefined}>
+      <div className={BODY_CLASS}>
         {rendered}
         {interrupted && (groupPart === undefined || groupPart === 'response'
           || !blocks.some(block => block.kind !== 'reasoning' && block.kind !== 'tool-call'))
-          && <span className={css.stopped}>{t('message.stopped')}</span>}
+          && <span className={STOPPED_CLASS}>{t('message.stopped')}</span>}
       </div>
     </div>
   )
@@ -165,7 +170,7 @@ function ProcessReasoning({ hidden, reveal, useGroupAction, children }: {
   children: ReactNode
 }) {
   const ref = useGroupAction(hidden, reveal ?? NOOP)
-  return <div ref={ref} className={css.reasoning} data-turn-process-inline={hidden || undefined}>{children}</div>
+  return <div ref={ref} className={REASONING_CLASS} data-reasoning-wrapper="" data-turn-process-inline={hidden || undefined}>{children}</div>
 }
 
 const NOOP = (): void => {}

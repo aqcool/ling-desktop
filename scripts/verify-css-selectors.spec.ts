@@ -55,7 +55,7 @@ describe('verify-css-selectors', () => {
   })
 
   it('exempts framework stylesheets from subject rules but not from the :has() rule', () => {
-    const file = 'packages/client/web/src/base.css'
+    const file = 'packages/client/ui-theme/src/styles/tailwind.css'
     expect(defects('* { box-sizing: border-box }\nbody > :not(#root) { color: red }\n', file)).toEqual([])
     expect(defects('.a:has(.b) .c { color: red }', file).map(([, defect]) => defect)).toEqual(['has-outside-subject'])
     expect(defects('* { box-sizing: border-box }', 'packages/client/ui-theme/src/styles/x.css')).toEqual([])
@@ -153,9 +153,7 @@ describe('verify-css-selectors', () => {
 
     it('tolerates retired occurrences during ordinary checks and prunes them on demand', () => {
       const repo = createInventoryRepo(BASELINE_PATH, 'export {}\n')
-      writeFixture(repo, 'apps/desktop/renderer/base.css', '.base { color: red }\n')
-      writeFixture(repo, 'packages/client/ui-theme/src/styles/base.css', '.base { color: red }\n')
-      writeFixture(repo, 'packages/client/web/src/base.css', '.base { color: red }\n')
+      writeFixture(repo, 'packages/client/ui-theme/src/styles/tailwind.css', '.base { color: red }\n')
       writeFixture(repo, file, '.a > :empty { color: red }\n.b > :empty { color: red }\n')
       const initial = `${JSON.stringify(countFindings(checkStylesheet(file, '.a > :empty { color: red }\n.b > :empty { color: red }\n')), null, 2)}\n`
       writeFixture(repo, BASELINE_PATH, initial)

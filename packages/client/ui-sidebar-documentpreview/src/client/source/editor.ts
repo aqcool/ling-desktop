@@ -11,7 +11,7 @@ import { languageForPath } from '@deepseek-ai/dsh-client-ui-primitives/client'
 
 /** Selected matches beyond this count would make selection drawing and later transactions unresponsive. */
 export const SELECTED_MATCH_LIMIT = 100_000
-/** Duration of the `reveal-line` animation in SourceBody.module.css. */
+/** Duration of the `reveal-line` animation in SourceBody.styles.ts. */
 const MARK_FADE_MS = 2000
 // classHighlighter has no class for function names, which the shared code palette colors.
 const functionHighlighter = tagHighlighter([{ tag: [tags.function(tags.variableName), tags.function(tags.propertyName)], class: 'tok-function' }])

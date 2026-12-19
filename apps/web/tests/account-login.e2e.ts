@@ -10,9 +10,10 @@ import { fileURLToPath } from 'node:url'
 import { chromium, type Browser } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed, onTestFinished } from 'vitest'
 import { compareOrRefreshGolden, launchWebScaffold, watchConsole, webSnapshotMode, type WebScaffold } from './scaffold.ts'
-import { saveFailureShot } from './support.ts'
+import { connectFreshWorkspace, saveFailureShot } from './support.ts'
 
 const OVERLAY_TEMPLATE = fileURLToPath(new URL('./fixtures/account-login/cordis.patch.yml', import.meta.url))
+const BUNDLE = fileURLToPath(new URL('../../../packages/experimental/voice-input-bundle', import.meta.url))
 const MODE = webSnapshotMode()
 const TOKEN = 'dsh_web_login_test'
 const CODE = 'web-login-code'
@@ -111,7 +112,7 @@ describe.skipIf(MODE === 'record')('web e2e: DeepSeek account sign-in in a plain
     root = await mkdtemp(join(tmpdir(), 'dsh-web-account-login-'))
     const overlay = join(root, 'account-login.overlay.yml')
     await writeFile(overlay, (await readFile(OVERLAY_TEMPLATE, 'utf8')).replaceAll('{{origin}}', platform.origin))
-    scaffold = await launchWebScaffold({ extraOverlayPath: overlay })
+    scaffold = await launchWebScaffold({ profile: { packages: [{ dir: BUNDLE, enabled: true }] }, extraOverlayPath: overlay })
     browser = await chromium.launch()
   })
 
@@ -122,23 +123,26 @@ describe.skipIf(MODE === 'record')('web e2e: DeepSeek account sign-in in a plain
     if (root !== undefined) await rm(root, { recursive: true, force: true })
   })
 
-  it('signs in through a themed tab and recovers both avatars on a later Settings entry', async () => {
+  it('signs in through a themed tab and recovers the account avatar on a later Settings entry', async () => {
     const context = await browser.newContext({ viewport: { width: 1440, height: 960 }, locale: 'en-US', colorScheme: 'dark' })
     onTestFinished(() => context.close())
     const page = await context.newPage()
     const console = watchConsole(page)
     onTestFailed(() => saveFailureShot(page, 'web-e2e-account-login'))
     await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
-    const menu = page.getByRole('button', { name: 'Account menu', exact: true })
-    await menu.click()
+    const launcher = page.getByRole('button', { name: 'Settings', exact: true })
+    const settings = page.getByRole('dialog', { name: 'Settings', exact: true })
+    const account = settings.getByRole('region', { name: 'Account', exact: true })
+    await connectFreshWorkspace(page, scaffold.workspaceCwd)
+    await page.getByRole('button', { name: 'Open voice input setup', exact: true }).click()
     const tab = context.waitForEvent('page')
     const callback = context.waitForEvent('request', request => new URL(request.url()).pathname === '/oauth/callback')
-    await page.getByRole('menuitem', { name: 'Sign in', exact: true }).click()
+    await page.getByRole('button', { name: 'Sign in to DeepSeek', exact: true }).click()
     const authorization = await tab
     expect((await (await callback).allHeaders())['sec-fetch-site']).toBe('cross-site')
     await authorization.waitForURL(url => url.pathname === '/dsh/authorized', { timeout: 30_000 })
     expect(await authorization.evaluate(() => window.opener === null)).toBe(true)
-    await expect.poll(() => menu.textContent(), { timeout: 30_000 }).toBe('Web User')
+    await page.bringToFront()
 
     const pageOrigin = new URL(scaffold.authenticatedUrl).origin
     expect(platform.inits).toHaveLength(1)
@@ -147,69 +151,51 @@ describe.skipIf(MODE === 'record')('web e2e: DeepSeek account sign-in in a plain
     expect(authorize?.searchParams.get('theme')).toBe('dark')
     expect(authorized?.searchParams.get('login_source')).toBe('web')
     await expect.poll(platform.avatarRequests).toBe(1)
-    await menu.locator('[data-avatar-status="failed"]').waitFor()
-    expect(await menu.locator('img').count()).toBe(0)
+    const avatar = account.locator('[data-avatar-status]')
+    const image = account.locator('img')
     const states: string[] = []
     let expectedLists = 1
     const capture = async (stage: string): Promise<void> => {
       await expect.poll(platform.notificationLists).toBe(expectedLists)
-      const sidebar = menu.locator('[data-avatar-status]')
-      const account = page.getByRole('region', { name: 'Account', exact: true })
-      const mounted = await account.count() > 0
-      const settingsStatus = mounted
-        ? await account.locator('[data-avatar-status]').getAttribute('data-avatar-status') : 'unmounted'
-      states.push(`${stage}: sidebar=${await sidebar.getAttribute('data-avatar-status')}, settings=${settingsStatus}, `
-        + `sidebarImages=${await menu.locator('img').count()}, settingsImages=${mounted ? await account.locator('img').count() : 0}, `
+      states.push(`${stage}: settings=${await avatar.getAttribute('data-avatar-status')}, settingsImages=${await image.count()}, `
         + `requests=${platform.avatarRequests()}, notificationLists=${platform.notificationLists()}`)
     }
-    await capture('Initial load')
-    await menu.click()
+    const reopen = async (): Promise<void> => {
+      await page.keyboard.press('Escape')
+      await settings.waitFor({ state: 'detached' })
+      expect(await launcher.locator('img').count()).toBe(0)
+      expectedLists++
+      await launcher.click()
+      await account.waitFor()
+    }
+    await expect.poll(platform.notificationLists).toBe(expectedLists)
     expectedLists++
-    await page.getByRole('menuitem', { name: 'Settings', exact: true }).click()
-    const settings = page.getByRole('dialog', { name: 'Settings', exact: true })
-    const account = settings.getByRole('region', { name: 'Account', exact: true })
+    await launcher.click()
+    await account.getByText('Web User', { exact: true }).waitFor()
     await expect.poll(platform.avatarRequests).toBe(2)
     await account.locator('[data-avatar-status="failed"]').waitFor()
-    expect(await menu.locator('img').count()).toBe(0)
-    expect(await account.locator('img').count()).toBe(0)
     await capture('First Settings entry')
-    await settings.getByRole('button', { name: 'Close', exact: true }).click()
-    await settings.waitFor({ state: 'detached' })
-    await menu.click()
-    expectedLists++
-    await page.getByRole('menuitem', { name: 'Settings', exact: true }).click()
-    await expect.poll(() => menu.locator('img').count()).toBe(1)
-    await expect.poll(() => account.locator('img').count()).toBe(1)
-    for (const image of [menu.locator('img'), account.locator('img')]) {
-      await expect.poll(() => image.evaluate(element =>
-        element instanceof HTMLImageElement && element.complete && element.naturalWidth > 0)).toBe(true)
-      expect(await image.getAttribute('src')).toBe(`${platform.origin}/avatar.svg`)
-    }
+    await reopen()
+    await expect.poll(() => image.evaluate(element =>
+      element instanceof HTMLImageElement && element.complete && element.naturalWidth > 0)).toBe(true)
+    expect(await image.getAttribute('src')).toBe(`${platform.origin}/avatar.svg`)
     await capture('Second Settings entry')
-    await settings.getByRole('button', { name: 'Close', exact: true }).click()
-    await settings.waitFor({ state: 'detached' })
-    await menu.click()
-    expectedLists++
-    await page.getByRole('menuitem', { name: 'Settings', exact: true }).click()
-    await account.waitFor()
-    expect(await menu.locator('img').count()).toBe(1)
-    expect(await account.locator('img').count()).toBe(1)
+    await reopen()
+    expect(await image.count()).toBe(1)
     expect(platform.avatarRequests()).toBe(3)
     await capture('Third Settings entry')
-    await menu.locator('img').dispatchEvent('error')
-    await menu.locator('[data-avatar-status="failed"]').waitFor()
+    await image.dispatchEvent('error')
     await account.locator('[data-avatar-status="failed"]').waitFor()
-    expect(await menu.locator('img').count()).toBe(0)
-    expect(await account.locator('img').count()).toBe(0)
+    expect(await image.count()).toBe(0)
     await capture('Rendered image failure')
-    await settings.getByRole('button', { name: 'Close', exact: true }).click()
-    await settings.waitFor({ state: 'detached' })
-    await menu.click()
-    expectedLists++
-    await page.getByRole('menuitem', { name: 'Settings', exact: true }).click()
-    await expect.poll(() => menu.locator('img').count()).toBe(1)
-    await expect.poll(() => account.locator('img').count()).toBe(1)
+    await reopen()
+    await image.waitFor()
     await capture('Settings entry after rendered failure')
+    await account.getByRole('button', { name: 'Sign out', exact: true }).click()
+    const confirmation = page.getByRole('dialog', { name: 'Sign out', exact: true })
+    await confirmation.getByRole('button', { name: 'Cancel', exact: true }).click()
+    await confirmation.waitFor({ state: 'detached' })
+    await account.getByText('Web User', { exact: true }).waitFor()
     await compareOrRefreshGolden(AVATAR_EXPECTED, states.join('\n'), MODE)
     expect(console.pageErrors).toEqual([])
     await context.close()

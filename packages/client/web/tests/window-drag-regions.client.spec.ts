@@ -51,7 +51,7 @@ describe('window drag-region composition', () => {
     expect(containsPoint(box(0, 0, 10, 10, true), 9.999, 9.999)).toBe(true)
   })
 
-  it('publishes the interactive selector base.css declares', () => {
+  it('publishes the interactive selector tailwind.css declares', () => {
     for (const part of ['button', 'a', "[role='tab']", '[tabindex]', "[contenteditable='true']"]) {
       expect(INTERACTIVE_SELECTOR.split(', ')).toContain(part)
     }

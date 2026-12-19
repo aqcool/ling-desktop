@@ -1,11 +1,10 @@
 /** Session-targeted confirmation that outlives the model menu which opened it. */
 import { useCallback, useState } from 'react'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import { Button, Modal } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { IconWarningOutlineRegular, DialogContent, Dialog, UiButton, DialogFooter, DialogHeader, DialogTitle } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { HostObservable, InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from '@deepseek-ai/dsh-client-ui-layout/client'
 import type { NS } from './locales.ts'
-import css from './TeamDisableConfirmation.module.css'
 
 /** The originating Session remains the target while the dialog is open. */
 export interface TeamDisableRequest {
@@ -57,20 +56,25 @@ function DisableConfirmationForm({ sessionId, cancelDisable, disableTeam, t }: {
     })
   }, [cancelDisable, disableTeam, saving, sessionId])
   return (
-    <Modal open tone="warning" title={t('disable.title')} closeLabel={t('disable.close')} onClose={cancel}
-      className={css.dialog ?? ''} contentClassName={css.content ?? ''}
-      footer={(
-        <>
-          <Button variant="outline" disabled={saving} data-modal-autofocus onClick={cancel}>{t('disable.cancel')}</Button>
-          <Button variant="primary" disabled={saving} onClick={confirm}>{t('disable.confirm')}</Button>
-        </>
-      )}
-    >
-      <div className={css.copy}>
-        <p>{t('disable.description')}</p>
-        <p>{t('disable.warning')}</p>
-      </div>
-      {state.kind === 'failed' && <p role="alert" className={css.error}>{t('mode.failed', { message: state.message })}</p>}
-    </Modal>
+    <Dialog open onOpenChange={cancel}>
+      <DialogContent aria-label={t('disable.title')} aria-describedby={undefined} closeLabel={t('disable.close')} className="flex max-h-[calc(100dvh-48px)] flex-col overflow-hidden max-w-md">
+        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
+          <DialogHeader className="pr-6">
+            <DialogTitle className="flex items-center gap-2"><IconWarningOutlineRegular size={18} />{t('disable.title')}</DialogTitle>
+          </DialogHeader>
+          <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-2 text-sm leading-relaxed text-muted-foreground [&_p]:m-0">
+              <p>{t('disable.description')}</p>
+              <p>{t('disable.warning')}</p>
+            </div>
+            {state.kind === 'failed' && <p role="alert" className="m-0 text-sm text-destructive">{t('mode.failed', { message: state.message })}</p>}
+          </div>
+        </div>
+        <DialogFooter>
+          <UiButton type="button" variant="outline" disabled={saving} data-modal-autofocus onClick={cancel}>{t('disable.cancel')}</UiButton>
+          <UiButton type="button" disabled={saving} onClick={confirm}>{t('disable.confirm')}</UiButton>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   )
 }

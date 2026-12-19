@@ -150,7 +150,7 @@ describe('Chat apply wiring', () => {
     expect(resolveSlotLabel(views[0]?.options.label)).toBe('对话')
     expect(b.runtime.slots.spec('conversation.chat.node'))
       .toMatchObject({ kind: 'keyed', scope: 'session' })
-    expect(b.runtime.slots.entries('conversation.composer.dock').map(row => row.options.id))
+    expect(b.runtime.slots.entries('conversation.input.left').map(row => row.options.id))
       .toEqual(['activity', 'usage'])
     expect(b.runtime.slots.entries('settings.general.group.display.item').map(row => row.options.id))
       .toEqual(['transcript-view', 'performance-usage'])
@@ -212,10 +212,10 @@ describe('Chat apply wiring', () => {
     onTestFinished(() => b.runtime.dispose())
     function PluginActivity() { return null }
     const dispose = b.runtime.ctx.slots.register({
-      name: 'conversation.composer.dock', id: 'activity', order: 0, priority: -1,
+      name: 'conversation.input.left', id: 'activity', order: 0, priority: -1,
     }, PluginActivity)
     const winners = (): Record<string, unknown> => Object.fromEntries(
-      b.runtime.slots.entriesOfSlot('conversation.composer.dock')
+      b.runtime.slots.entriesOfSlot('conversation.input.left')
         .map((entry): [string, unknown] => [entry.options.id ?? '', entry.component]),
     )
     expect(winners()).toEqual({ activity: PluginActivity, usage: UsagePill })
@@ -294,7 +294,7 @@ describe('Chat apply wiring', () => {
     b.chatSettings.publish({ value: { linkOpening: 'sidebar', transcriptView: 'compact', performanceUsage: 'compact' } })
     expect(face.hooks.performanceUsage.getSnapshot()).toBe('compact')
     for (const entry of [
-      ...b.runtime.slots.entries('conversation.composer.dock'),
+      ...b.runtime.slots.entries('conversation.input.left'),
       b.runtime.slots.entries('conversation.chat.node').find(entry => entry.options.key === 'turn-tail')!,
     ]) {
       const injected = (entry.inject as () => Pick<PerformanceUsageRowInjected, 'hooks'>)()

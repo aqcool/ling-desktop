@@ -12,11 +12,28 @@
 import { useCallback, useId, useState, type MouseEvent, type ReactNode } from 'react'
 import clsx from 'clsx'
 import {
-  Button, HoverCard, IconCheckCircleOutlineRegular, IconChevronDownOutlineRegular, IconClockOutlineRegular, IconCloseOutlineRegular,
-  IconCopyOutlineRegular, IconEllipsisOutlineRegular, IconFilesDiffOutlineRegular, IconTriangleRightFillRegular, Menu,
-  MenuItemButton, StateDot, Tooltip,
-  type MenuEntry, type MenuItem, type StateDotState,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+  MenuNavigation,
+  DropdownMenu,
+  UiButton,
+  TooltipContent,
+  TooltipTrigger,
+  UiTooltip,
+  HoverCard,
+  IconCheckCircleOutlineRegular,
+  IconChevronDownOutlineRegular,
+  IconClockOutlineRegular,
+  IconCloseOutlineRegular,
+  IconCopyOutlineRegular,
+  IconEllipsisOutlineRegular,
+  IconFilesDiffOutlineRegular,
+  IconTriangleRightFillRegular,
+  DropdownMenuItem,
+  StateDot,
+  type MenuEntry,
+  type MenuItem,
+  type StateDotState,
+  DropdownMenuContent,
+  DropdownMenuSeparator, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PanelDetailsProps } from '@deepseek-ai/dsh-client-ui-session-panel/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {
@@ -35,7 +52,7 @@ import type { ForgeChangeRequestCardActionsProps } from './slots.ts'
 import {
   ciSummary, flagOf, mergeBlockers, numberOf, overallStatus, TONE_LABEL, toneOf, type ChangeRequestEntry, type ChangeRequestTone,
 } from './status.ts'
-import css from './Forge.module.css'
+import css from './Forge.styles.ts'
 
 type Translate = PropsLocale<typeof NS>['t']
 
@@ -157,9 +174,12 @@ export function ChangesRow({ entry, snapshot, name, actions, locale, lines = tru
   const threads = snapshot.unresolvedThreads > 0 || snapshot.threadsTruncated ? threadCount(snapshot, locale) : undefined
   const threadsText = threads === undefined ? undefined : t('change.threads', { count: threads })
   const trailing = threadsText === undefined ? undefined : (
-    <Tooltip label={threadsText} side="top" delayMs={500}>
-      <span className={css.threads} data-forge-threads={threads} aria-hidden="true"><ThreadGlyph size={14} />{threads}</span>
-    </Tooltip>
+    <UiTooltip delayMs={500}>
+      <TooltipTrigger asChild>
+        <span className={css.threads} data-forge-threads={threads} aria-hidden="true"><ThreadGlyph size={14} />{threads}</span>
+      </TooltipTrigger>
+      <TooltipContent side="top" portal={false}>{threadsText}</TooltipContent>
+    </UiTooltip>
   )
   const opens = viewChanges !== undefined && entry.ref !== null
   // The count shows only a number, so the threads are named in full for assistive technology.
@@ -172,8 +192,9 @@ export function ChangesRow({ entry, snapshot, name, actions, locale, lines = tru
     </>
   )
   if (!opens) return <div className={css.row}>{parts}</div>
+  const viewChangesAriaHandlers = { onClick: () => { viewChanges(entry) } } satisfies React.ComponentProps<typeof UiButton>
   return (
-    <button
+    <UiButton variant="ghost" size="sm"
       type="button"
       className={clsx(css.row, css.rowButton)}
       aria-label={t('change.viewChangesAria', {
@@ -182,10 +203,9 @@ export function ChangesRow({ entry, snapshot, name, actions, locale, lines = tru
         deleted: snapshot.deletions.toLocaleString(locale),
       })}
       aria-describedby={threadsText === undefined ? undefined : described}
-      onClick={() => { viewChanges(entry) }}
-    >
+      {...viewChangesAriaHandlers}>
       {parts}
-    </button>
+    </UiButton>
   )
 }
 
@@ -292,38 +312,40 @@ function MergeMenu({ snapshot, name, usual, busy, auto = false, onMerge, t }: {
     })),
   ]
   return (
-    <Menu
-      open={open}
-      onClose={close}
-      portal
-      align="end"
-      anchor={(
-        <Button
-          size="sm"
-          variant={auto ? 'outline' : 'primary'}
-          className={clsx(css.primaryAction, auto ? css.autoMergeAction : css.mergeAction)}
-          aria-haspopup="menu"
-          aria-expanded={open}
-          disabled={busy}
-          onClick={toggle}
-        >
-          {auto && <IconClockOutlineRegular size={14} />}
-          {t(auto ? 'change.autoMerge' : 'change.merge')}
-          <IconTriangleRightFillRegular size={10} className={clsx(css.mergeCaret, open && css.mergeCaretOpen)} />
-        </Button>
-      )}
-      items={items}
-      selectedId={method}
-      onSelect={setChosen}
-    >
-      <MenuItemButton
-        separatorBefore
-        disabled={stale}
-        onSelect={confirmMerge}
-      >
-        {t(stale ? 'change.mergeChanged' : auto ? 'change.autoMergeConfirm' : 'change.mergeConfirm')}
-      </MenuItemButton>
-    </Menu>
+    <DropdownMenu open={open} modal={false}>
+      <MenuNavigation
+        open={open}
+        onClose={close}
+        portal
+        align="end"
+        anchor={(
+          <UiButton type="button" variant={auto ? 'outline' : 'default'} size="sm"
+            className={clsx(css.primaryAction, auto ? css.autoMergeAction : css.mergeAction)}
+            aria-haspopup="menu"
+            aria-expanded={open}
+            disabled={busy}
+            onClick={toggle}>
+            {auto && <IconClockOutlineRegular size={14} />}
+            {t(auto ? 'change.autoMerge' : 'change.merge')}
+            <IconTriangleRightFillRegular size={10} className={clsx(css.mergeCaret, open && css.mergeCaretOpen)} />
+          </UiButton>
+        )}
+        items={items}
+        selectedId={method}
+        onSelect={setChosen} entries={<>
+          <div className="ling-menu-item-wrap relative"><DropdownMenuSeparator className="ling-menu-separator [.ling-menu-item-wrap:first-child>&]:hidden [.ling-menu-separator+.ling-menu-item-wrap>&]:hidden" /><DropdownMenuItem disabled={stale} onSelect={confirmMerge}>
+            {t(stale ? 'change.mergeChanged' : auto ? 'change.autoMergeConfirm' : 'change.mergeConfirm')}
+          </DropdownMenuItem></div>
+        </>}>
+        {({ anchor, anchorProps, triggerProps, content }) => (
+          <span {...anchorProps}>
+            {anchor}
+            {triggerProps !== undefined && <DropdownMenuTrigger asChild><span {...triggerProps} /></DropdownMenuTrigger>}
+            {content !== undefined && <DropdownMenuContent {...content} />}
+          </span>
+        )}
+      </MenuNavigation>
+    </DropdownMenu>
   )
 }
 
@@ -354,26 +376,35 @@ function AutoMergeStatus({ snapshot, autoMerge, busy, onCancel, t }: {
     onCancel?.()
   }, [close, onCancel])
   return (
-    <Menu
-      open={open}
-      onClose={close}
-      portal
-      align="end"
-      anchor={(
-        <Button size="sm" variant="outline" className={clsx(css.primaryAction, css.autoMergeAction)} data-forge-auto-merge="on"
-          aria-haspopup="menu" aria-expanded={open} disabled={busy} onClick={toggle}>
-          <IconClockOutlineRegular size={14} />
-          {t('change.autoMergeOn')}
-          <IconTriangleRightFillRegular size={10} className={clsx(css.mergeCaret, open && css.mergeCaretOpen)} />
-        </Button>
-      )}
-      items={items}
-      onSelect={close}
-    >
-      {onCancel !== undefined && (
-        <MenuItemButton separatorBefore onSelect={cancelAutoMerge}>{t('change.autoMergeCancel')}</MenuItemButton>
-      )}
-    </Menu>
+    <DropdownMenu open={open} modal={false}>
+      <MenuNavigation
+        open={open}
+        onClose={close}
+        portal
+        align="end"
+        anchor={(
+          <UiButton type="button" variant="outline" size="sm" className={clsx(css.primaryAction, css.autoMergeAction)} data-forge-auto-merge="on"
+            aria-haspopup="menu" aria-expanded={open} disabled={busy} onClick={toggle}>
+            <IconClockOutlineRegular size={14} />
+            {t('change.autoMergeOn')}
+            <IconTriangleRightFillRegular size={10} className={clsx(css.mergeCaret, open && css.mergeCaretOpen)} />
+          </UiButton>
+        )}
+        items={items}
+        onSelect={close} entries={<>
+          {onCancel !== undefined && (
+            <div className="ling-menu-item-wrap relative"><DropdownMenuSeparator className="ling-menu-separator [.ling-menu-item-wrap:first-child>&]:hidden [.ling-menu-separator+.ling-menu-item-wrap>&]:hidden" /><DropdownMenuItem onSelect={cancelAutoMerge}>{t('change.autoMergeCancel')}</DropdownMenuItem></div>
+          )}
+        </>}>
+        {({ anchor, anchorProps, triggerProps, content }) => (
+          <span {...anchorProps}>
+            {anchor}
+            {triggerProps !== undefined && <DropdownMenuTrigger asChild><span {...triggerProps} /></DropdownMenuTrigger>}
+            {content !== undefined && <DropdownMenuContent {...content} />}
+          </span>
+        )}
+      </MenuNavigation>
+    </DropdownMenu>
   )
 }
 
@@ -381,12 +412,15 @@ function AutoMergeStatus({ snapshot, autoMerge, busy, onCancel, t }: {
 function BlockedMerge({ snapshot, t }: { readonly snapshot: ChangeRequestSnapshot; readonly t: Translate }): ReactNode {
   const reason = mergeBlockers(snapshot).map(key => t(key)).join(t('issues.separator'))
   return (
-    <Tooltip label={reason} side="bottom" align="end">
-      <Button size="sm" variant="primary" className={clsx(css.primaryAction, css.mergeAction, css.unavailable)} aria-disabled="true"
-        data-forge-merge-blocked="">
-        {t('change.merge')}
-      </Button>
-    </Tooltip>
+    <UiTooltip>
+      <TooltipTrigger asChild>
+        <UiButton type="button" size="sm" className={clsx(css.primaryAction, css.mergeAction, css.unavailable)} aria-disabled="true"
+          data-forge-merge-blocked="">
+          {t('change.merge')}
+        </UiButton>
+      </TooltipTrigger>
+      <TooltipContent side="bottom" portal={false} align="end">{reason}</TooltipContent>
+    </UiTooltip>
   )
 }
 
@@ -518,25 +552,33 @@ function CardMenu({ entry, snapshot, name, url, actions, t }: {
   const close = useCallback((): void => { setOpen(false) }, [])
   const toggle = useCallback((): void => { setOpen(value => !value) }, [])
   return (
-    <Menu
-      open={open}
-      onClose={close}
-      portal
-      align="end"
-      anchor={(
-        <button
-          type="button"
-          aria-label={t('change.actions', { name })}
-          aria-haspopup="menu"
-          aria-expanded={open}
-          onClick={toggle}
-        >
-          <IconEllipsisOutlineRegular size={16} />
-        </button>
-      )}
-      items={items}
-      onSelect={select}
-    />
+    <DropdownMenu open={open} modal={false}>
+      <MenuNavigation
+        open={open}
+        onClose={close}
+        portal
+        align="end"
+        anchor={(
+          <UiButton variant="ghost" size="icon-sm"
+            type="button"
+            aria-label={t('change.actions', { name })}
+            aria-haspopup="menu"
+            aria-expanded={open}
+            onClick={toggle}>
+            <IconEllipsisOutlineRegular size={16} />
+          </UiButton>
+        )}
+        items={items}
+        onSelect={select} >
+        {({ anchor, anchorProps, triggerProps, content }) => (
+          <span {...anchorProps}>
+            {anchor}
+            {triggerProps !== undefined && <DropdownMenuTrigger asChild><span {...triggerProps} /></DropdownMenuTrigger>}
+            {content !== undefined && <DropdownMenuContent {...content} />}
+          </span>
+        )}
+      </MenuNavigation>
+    </DropdownMenu>
   )
 }
 
@@ -672,26 +714,26 @@ export function ChangeRequestCard({
     ? { state: 'warning', label: t(notice) }
     : snapshot === null ? undefined : { state: dotOf(tone, snapshot), label: statusText(snapshot, now, t) }
   const viewChanges = snapshot !== null && entry.ref !== null ? actions.viewChanges : undefined
-  const open = (event: MouseEvent): void => {
+  const open = useCallback((event: MouseEvent): void => {
     if (viewChanges === undefined || event.metaKey || event.ctrlKey) actions.openLink(url)
     else viewChanges(entry)
-  }
+  }, [viewChanges, actions, url, entry])
   const openHost = useCallback((): void => { actions.openLink(url) }, [actions, url])
   const retryRead = useCallback((): void => { void actions.retry() }, [actions])
+  const handleButtonAuxClick = useCallback<NonNullable<React.ComponentProps<typeof UiButton>['onAuxClick']>>((event) => { if (event.button === 1) actions.openLink(url) }, [actions, url])
   const head = (
     <div className={css.changeHead} data-session-panel-row="">
-      <button
+      <UiButton variant="ghost" size="sm"
         type="button"
         data-row-part="body"
         data-forge-opens={viewChanges === undefined ? 'link' : 'changes'}
         onClick={open}
-        onAuxClick={(event) => { if (event.button === 1) actions.openLink(url) }}
-      >
+        onAuxClick={handleButtonAuxClick}>
         <span data-row-part="icon">
           <ChangeRequestGlyph tone={tone} size={16} label={t('change.stateAria', { state: t(TONE_LABEL[tone]) })} />
         </span>
         <span data-row-part="content">{title}</span>
-      </button>
+      </UiButton>
       <span data-row-part="trailing" className={css.status}>
         {number !== null && <span className={css.number}>{t('change.number', { number })}</span>}
         {notice === undefined && <ChecksMark snapshot={snapshot} />}
@@ -702,15 +744,14 @@ export function ChangeRequestCard({
         <CardMenu entry={entry} snapshot={snapshot} name={name} url={url} actions={actions} t={t} />
       </span>
       <span data-row-part="trailing" className={css.end}>
-        <button
+        <UiButton variant="ghost" size="icon-sm"
           type="button"
           className={css.expand}
           aria-expanded={expanded}
           aria-label={t(expanded ? 'change.collapse' : 'change.expand', { name })}
-          onClick={onToggle}
-        >
+          onClick={onToggle}>
           <IconChevronDownOutlineRegular size={14} className={clsx(css.chevron, expanded && css.chevronOpen)} />
-        </button>
+        </UiButton>
       </span>
     </div>
   )
@@ -727,11 +768,11 @@ export function ChangeRequestCard({
           <span>{t(notice)}</span>
           {entry.ref === null
             ? (
-              <Button size="sm" variant="outline" onClick={openHost}>
+              <UiButton type="button" variant="outline" size="sm" onClick={openHost}>
                 {openOnLabel(t, entry.forge?.label ?? null)}
-              </Button>
+              </UiButton>
             )
-            : <Button size="sm" variant="outline" onClick={retryRead}>{t('retry')}</Button>}
+            : <UiButton type="button" variant="outline" size="sm" onClick={retryRead}>{t('retry')}</UiButton>}
         </div>
       )}
       {expanded && snapshot !== null && (

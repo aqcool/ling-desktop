@@ -13,10 +13,9 @@ import { useCallback, useEffect, useId, useRef, type MouseEvent } from 'react'
 import clsx from 'clsx'
 import type { PropsRenderSlots } from '@deepseek-ai/dsh-client-ui-slots/client'
 import {
-  HoverCard, IconArchiveOutlineRegular, MarqueeText,
-  IconFolderCloseRegular, IconFolderOpenRegular,
-  IconNewChatOutlineRegular, IconPinFillRegular,
-  IconTriangleRightFillRegular, IconUnarchiveOutlineRegular, relativeTime, StateDot, Tooltip, useHoverMarquee, useRowDragPreview,
+  TooltipContent, TooltipTrigger, UiTooltip, UiButton, HoverCard, IconArchiveOutlineRegular,
+  MarqueeText, IconFolderCloseRegular, IconFolderOpenRegular, IconNewChatOutlineRegular, IconPinFillRegular,
+  IconTriangleRightFillRegular, IconUnarchiveOutlineRegular, relativeTime, StateDot, useHoverMarquee, useRowDragPreview,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { ShortcutCatalogEntry } from '@deepseek-ai/dsh-client-shortcuts/client'
 import type { StateDotState } from '@deepseek-ai/dsh-client-ui-primitives/client'
@@ -24,7 +23,42 @@ import { abbreviateHomePath } from '@deepseek-ai/dsh-util-workspace-path'
 import type { WorkspaceId } from '@deepseek-ai/dsh-api-workspace-controller/client'
 import type { SessionDragType, WorkspaceBrowserProps } from '../contract/slots.ts'
 import type { GroupNode, SearchResultNode, SessionNode } from '../tree.ts'
-import css from './Rows.module.css'
+
+/** Shared compact 24px icon button class used by row actions. */
+export const ROW_ICON_BUTTON_CLASS = 'inline-flex size-6 flex-none -m-1 items-center justify-center p-0 [&>svg]:size-[14px]'
+
+/** Touch-mode order/display marker for the pinned-session action button. */
+export const ROW_PINNED_ACTION_CLASS = '[@media(hover:none)]:order-[-1] [@media(hover:none)]:[--workspace-touch-action-display:inline-flex]'
+
+const ROW_BASE_CLASS = 'group box-border flex h-8 cursor-pointer select-none items-center rounded-md border-x-[length:var(--dsh-sidebar-paint-inset)] border-x-transparent bg-clip-padding px-2 ps-[calc(var(--dsh-sidebar-row-padding)+var(--dsh-workspace-indent,0px))] text-foreground'
+const PROJECT_ROW_CLASS = `${ROW_BASE_CLASS} gap-[var(--dsh-sidebar-label-gap)] [@media(hover:hover)]:hover:bg-accent`
+const SESSION_ROW_CLASS = `${ROW_BASE_CLASS} gap-0 [@media(hover:hover)]:hover:bg-accent`
+const ROW_SELECTED_OR_MENU_CLASS = 'bg-accent'
+const DRAG_PREVIEW_CLASS = 'bg-sidebar'
+const DROP_MARKER_BG = 'linear-gradient(55deg,transparent_calc(50%-1px),var(--primary)_calc(50%-1px)_calc(50%+1px),transparent_calc(50%+1px))_0_0/5px_7px_no-repeat,linear-gradient(125deg,transparent_calc(50%-1px),var(--primary)_calc(50%-1px)_calc(50%+1px),transparent_calc(50%+1px))_0_5px/5px_7px_no-repeat,linear-gradient(var(--primary)_0_0)_4px_5px/calc(100%-4px)_2px_no-repeat'
+const DROP_BEFORE_CLASS = `relative before:pointer-events-none before:absolute before:top-[-7px] before:right-[calc(4px-var(--dsh-sidebar-paint-inset))] before:left-[calc(-1*var(--dsh-sidebar-paint-inset))] before:z-[1] before:h-3 before:bg-[${DROP_MARKER_BG}] before:content-[""]`
+const DROP_AFTER_CLASS = `relative after:pointer-events-none after:absolute after:right-[calc(4px-var(--dsh-sidebar-paint-inset))] after:bottom-[-7px] after:left-[calc(-1*var(--dsh-sidebar-paint-inset))] after:z-[1] after:h-3 after:bg-[${DROP_MARKER_BG}] after:content-[""]`
+const SEARCH_RESULT_ROW_CLASS = 'group box-border flex min-h-12 w-full cursor-pointer flex-col items-stretch rounded-lg border-0 border-x-[length:var(--dsh-sidebar-paint-inset)] border-x-transparent bg-transparent bg-clip-padding ps-[var(--dsh-sidebar-row-padding)] pe-[calc(var(--dsh-sidebar-row-padding)-var(--dsh-sidebar-paint-inset))] py-1 text-left text-foreground [@media(hover:hover)]:hover:bg-accent'
+const SEARCH_RESULT_HEADING_CLASS = 'flex min-w-0 items-center'
+const SEARCH_RESULT_TITLE_CLASS = 'mx-[var(--dsh-sidebar-label-gap)] min-w-0 flex-[0_1_auto] truncate text-[length:var(--ui-font-size,14px)] leading-5'
+const SEARCH_RESULT_META_CLASS = 'ml-[calc(16px+var(--dsh-sidebar-label-gap))] flex min-w-0 items-center gap-1.5'
+const SEARCH_RESULT_WORKSPACE_CLASS = 'max-w-[40%] flex-none truncate text-xs leading-4 text-muted-foreground only:max-w-full'
+const SEARCH_RESULT_SNIPPET_CLASS = 'min-w-0 flex-1 truncate text-xs leading-4 text-muted-foreground'
+const SLOT_BASE_CLASS = 'h-5 w-4 flex-none items-center justify-center text-muted-foreground'
+const SLOT_CLASS = `inline-flex ${SLOT_BASE_CLASS}`
+const ARROW_CLASS = 'transition-transform duration-150 ease-[var(--ease-in-out)] motion-reduce:animate-none motion-reduce:transition-none'
+const PROJECT_TEXT_CLASS = 'flex min-w-0 flex-1 flex-col gap-0.5'
+const TITLE_CLASS = 'min-w-0 truncate text-[length:var(--ui-font-size,14px)] leading-5'
+const TIME_CLASS = 'me-[-1px] flex-none text-xs leading-4 text-muted-foreground'
+const PIN_INDICATOR_CLASS = 'ml-1.5 inline-flex h-5 w-4 flex-none items-center justify-center text-muted-foreground'
+const ROW_ACTIONS_CLASS = 'hidden flex-none items-center gap-3 [@media(hover:hover)]:group-hover:inline-flex [@media(hover:none)]:inline-flex'
+const ROW_QUICK_ACTIONS_CLASS = 'contents [@media(hover:none)]:[&>[data-slot]>*]:[display:var(--workspace-touch-action-display,none)] [@media(hover:none)]:[&>[data-slot]>[data-slot-item]>*]:[display:var(--workspace-touch-action-display,none)]'
+const ROW_RESTING_CLASS = 'inline-flex flex-none items-center gap-1.5 text-muted-foreground'
+const HOVER_CONTENT_CLASS = 'flex flex-col gap-2'
+const HOVER_TITLE_CLASS = 'break-words text-[length:var(--ui-font-size,14px)] leading-5 text-foreground'
+const HOVER_PATH_CLASS = 'break-all text-xs leading-4 text-muted-foreground'
+const HOVER_TIME_CLASS = 'text-xs leading-4 text-muted-foreground'
+const HOVER_STATUS_CLASS = 'flex items-center gap-2 text-xs leading-5 text-muted-foreground'
 
 /** Sidebar-owned layout values needed by row copies mounted outside the sidebar. */
 const DRAG_PREVIEW_PROPERTIES = [
@@ -90,10 +124,10 @@ function WorkspaceHoverContent({ label, cwd, createdAt, t }: {
   t: RowTranslate
 }) {
   return (
-    <div className={css.hoverContent}>
-      <div className={css.hoverTitle}>{label}</div>
-      <div className={css.hoverPath}>{cwd}</div>
-      <div className={css.hoverTime}>{createdLabel(createdAt, t)}</div>
+    <div className={HOVER_CONTENT_CLASS}>
+      <div className={HOVER_TITLE_CLASS}>{label}</div>
+      <div className={HOVER_PATH_CLASS}>{cwd}</div>
+      <div className={HOVER_TIME_CLASS}>{createdLabel(createdAt, t)}</div>
     </div>
   )
 }
@@ -206,12 +240,13 @@ function ProjectRow({
   // same Workspace opened elsewhere leaves this row unchanged.
   const menuOpener = useId()
   const menuOpen = useContextMenuOpener(opener => opener === menuOpener)
-  const dragPreview = useRowDragPreview(css.dragPreview as string, DRAG_PREVIEW_PROPERTIES)
+  const dragPreview = useRowDragPreview(DRAG_PREVIEW_CLASS, DRAG_PREVIEW_PROPERTIES)
   const workspaceMenuTarget = row.workspaceId !== undefined && row.cwd !== undefined
     ? { workspaceId: row.workspaceId, path: row.cwd } : undefined
+  const ariaHandlers = { onClick: (e) => { e.stopPropagation(); create?.() } } satisfies React.ComponentProps<typeof UiButton>
   const ownRow = (
     <div
-      className={clsx(css.projectRow, menuOpen && css.menuOpen)}
+      className={clsx(PROJECT_ROW_CLASS, menuOpen && ROW_SELECTED_OR_MENU_CLASS)}
       data-row-key={`workspace:${group.key}`}
       role="treeitem"
       aria-expanded={row.expanded}
@@ -230,16 +265,16 @@ function ProjectRow({
         }}
       onDragEnd={() => { if (dragPreview.clear()) drag?.end() }}
     >
-      <span className={clsx(css.slot, css.folder, active && css.folderActive)}>
+      <span className={clsx(SLOT_CLASS, '[@media(hover:hover)]:group-hover:hidden', active && 'text-primary')}>
         {row.expanded ? <IconFolderOpenRegular /> : <IconFolderCloseRegular />}
       </span>
-      <span className={clsx(css.slot, css.chevron)}>
-        <IconTriangleRightFillRegular className={clsx(css.arrow, row.expanded && css.arrowOpen)} />
+      <span className={clsx(SLOT_BASE_CLASS, 'hidden [@media(hover:hover)]:group-hover:inline-flex')}>
+        <IconTriangleRightFillRegular size={16} className={clsx(ARROW_CLASS, row.expanded && 'rotate-90')} />
       </span>
-      <span className={css.projectText}>
-        <span className={css.title}>{label}</span>
+      <span className={PROJECT_TEXT_CLASS}>
+        <span className={TITLE_CLASS}>{label}</span>
       </span>
-      <span className={css.rowActions}>
+      <span className={clsx(ROW_ACTIONS_CLASS, 'h-5 [@media(hover:none)]:group-aria-[expanded=false]:hidden', menuOpen && 'inline-flex')}>
         {workspaceMenuTarget !== undefined && (
           renderFactorySlot('contextMenu.button', {
             target: { kind: 'workspace', value: { ...workspaceMenuTarget, displayTitle: label } },
@@ -249,17 +284,20 @@ function ProjectRow({
           })
         )}
         {create !== undefined && (
-          <Tooltip label={t('actions.newSession')} shortcutKeys={newShortcut?.keys} side="bottom" align="end" delayMs={500} portal>
-            <button
-              type="button"
-              className={css.iconButton}
-              aria-keyshortcuts={newShortcut?.aria}
-              aria-label={t('actions.newSession.aria', { name: label })}
-              onClick={(e) => { e.stopPropagation(); create() }}
-            >
-              <IconNewChatOutlineRegular size={14} />
-            </button>
-          </Tooltip>
+          <UiTooltip delayMs={500}>
+            <TooltipTrigger asChild>
+              <UiButton variant="ghost" size="icon-sm"
+                type="button"
+                className={ROW_ICON_BUTTON_CLASS}
+                aria-keyshortcuts={newShortcut?.aria}
+                aria-label={t('actions.newSession.aria', { name: label })}
+                {...ariaHandlers}
+              >
+                <IconNewChatOutlineRegular size={14} />
+              </UiButton>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" portal align="end" shortcutKeys={newShortcut?.keys}>{t('actions.newSession')}</TooltipContent>
+          </UiTooltip>
         )}
       </span>
     </div>
@@ -363,17 +401,25 @@ function SessionStatusDots({ statuses }: { statuses: readonly [SessionStatus, ..
     <>
       <StateDot state={statuses[0].state} />
       {statuses.map(status => (
-        <span className={css.visuallyHidden} key={status.label}>{status.label}</span>
+        <span className="sr-only" key={status.label}>{status.label}</span>
       ))}
     </>
   )
 }
 
 /** Non-interactive pinned-row marker; the enclosing row remains the only action. */
-function PinnedIndicator({ t }: { t: RowTranslate }) {
+function PinnedIndicator({ t, inResting = false }: { t: RowTranslate; inResting?: boolean }) {
   const label = t('row.pinned')
   return (
-    <span className={css.pinIndicator} role="img" aria-label={label} title={label}>
+    <span
+      className={clsx(
+        PIN_INDICATOR_CLASS,
+        inResting && 'ml-0 [@media(hover:none)]:group-has-[button[class*="order-[-1]"]]:hidden',
+      )}
+      role="img"
+      aria-label={label}
+      title={label}
+    >
       <IconPinFillRegular size={14} />
     </span>
   )
@@ -396,21 +442,21 @@ function SessionHoverContent({ node, cwd, now, renderSlot, t }: {
   const statuses = sessionStatuses(node.archived ? { ...node, completed: false } : node, t)
     .filter(status => !(node.archived && status.state === 'idle'))
   return (
-    <div className={css.hoverContent}>
-      <div className={css.hoverTitle}>{displayTitle(node, t)}</div>
-      {cwd !== undefined && <div className={css.hoverPath}>{cwd}</div>}
+    <div className={HOVER_CONTENT_CLASS}>
+      <div className={HOVER_TITLE_CLASS}>{displayTitle(node, t)}</div>
+      {cwd !== undefined && <div className={HOVER_PATH_CLASS}>{cwd}</div>}
       {/* Same placeholder rule as the row's trailing cell: no timestamp
           before the first prompt. */}
-      {!node.blank && <div className={css.hoverTime}>{hoverTimeLabel(node.updatedAt, now, t)}</div>}
+      {!node.blank && <div className={HOVER_TIME_CLASS}>{hoverTimeLabel(node.updatedAt, now, t)}</div>}
       {renderSlot('sidebar.session.row.hover', { sessionId: node.id })}
       {statuses.map(status => (
-        <div className={css.hoverStatus} key={status.label}>
+        <div className={HOVER_STATUS_CLASS} key={status.label}>
           <StateDot state={status.state} />
           <span>{status.label}</span>
         </div>
       ))}
       {node.archived && (
-        <div className={clsx(css.hoverStatus, css.hoverArchived)}>
+        <div className={clsx(HOVER_STATUS_CLASS, '[&_svg]:mx-[-4px] [&_svg]:shrink-0')}>
           <IconArchiveOutlineRegular size={14} />
           <span>{t('row.archived')}</span>
         </div>
@@ -446,43 +492,49 @@ export function SearchResultItem({
   const canUnarchive = useSessionAccess(result.id, 'workspace/unarchiveSession')
   const statuses = sessionStatuses(result, t)
   const primaryStatus = statuses[0]
+  const unarchiveSessionHandlers = {
+    onClick: (e) => { e.stopPropagation(); onUnarchive(result.id) },
+  } satisfies React.ComponentProps<typeof UiButton>
   return (
     <div
-      className={clsx(css.searchResultRow, selected && css.selected, result.archived && css.archived)}
+      className={clsx(SEARCH_RESULT_ROW_CLASS, selected && ROW_SELECTED_OR_MENU_CLASS)}
       role="treeitem"
       aria-selected={selected}
       aria-description={result.archived ? t('toast.archivedNotOpenable') : undefined}
       onClick={() => { onOpen(result.id) }}
     >
-      <span className={css.searchResultHeading}>
+      <span className={SEARCH_RESULT_HEADING_CLASS}>
         {/* Like session rows, the leading slot owns every row marker; on
             archived rows it stays blank — the grayed row carries the
             archived look. */}
-        <span className={css.slot}>
+        <span className={SLOT_CLASS}>
           {!result.archived && primaryStatus.state !== 'idle' && (
             <SessionStatusDots statuses={statuses} />
           )}
         </span>
-        <span className={css.searchResultTitle}>{result.title || t('session.untitled')}</span>
+        <span className={clsx(SEARCH_RESULT_TITLE_CLASS, result.archived && 'text-muted-foreground')}>{result.title || t('session.untitled')}</span>
         {result.archived && canUnarchive && (
-          <span className={css.rowActions}>
-            <Tooltip label={t('actions.unarchive')} side="bottom" align="end" delayMs={500} portal>
-              <button
-                type="button"
-                className={css.iconButton}
-                aria-label={t('menu.unarchiveSession')}
-                onClick={(e) => { e.stopPropagation(); onUnarchive(result.id) }}
-              >
-                <IconUnarchiveOutlineRegular size={14} />
-              </button>
-            </Tooltip>
+          <span className={clsx(ROW_ACTIONS_CLASS, 'ml-auto')}>
+            <UiTooltip delayMs={500}>
+              <TooltipTrigger asChild>
+                <UiButton variant="ghost" size="icon-sm"
+                  type="button"
+                  className={ROW_ICON_BUTTON_CLASS}
+                  aria-label={t('menu.unarchiveSession')}
+                  {...unarchiveSessionHandlers}
+                >
+                  <IconUnarchiveOutlineRegular size={14} />
+                </UiButton>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" portal align="end">{t('actions.unarchive')}</TooltipContent>
+            </UiTooltip>
           </span>
         )}
       </span>
-      <span className={css.searchResultMeta}>
-        <span className={css.searchResultWorkspace}>{result.workspace || t('group.ungrouped')}</span>
+      <span className={SEARCH_RESULT_META_CLASS}>
+        <span className={clsx(SEARCH_RESULT_WORKSPACE_CLASS, result.archived && 'text-muted-foreground')}>{result.workspace || t('group.ungrouped')}</span>
         {result.snippet !== undefined && (
-          <span className={css.searchResultSnippet}>{result.snippet}</span>
+          <span className={clsx(SEARCH_RESULT_SNIPPET_CLASS, result.archived && 'text-muted-foreground')}>{result.snippet}</span>
         )}
       </span>
     </div>
@@ -560,7 +612,7 @@ export function SessionNodeItem({
   // title's menu for the same Session leaves this row unchanged.
   const menuOpener = useId()
   const menuOpen = useContextMenuOpener(opener => opener === menuOpener)
-  const dragPreview = useRowDragPreview(css.dragPreview as string, DRAG_PREVIEW_PROPERTIES)
+  const dragPreview = useRowDragPreview(DRAG_PREVIEW_CLASS, DRAG_PREVIEW_PROPERTIES)
   const rowRef = useRef<HTMLDivElement>(null)
   const titleRef = useRef<HTMLSpanElement>(null)
   // A browser or desktop shell may withhold the click that activates the window, and the next
@@ -591,9 +643,10 @@ export function SessionNodeItem({
       ref={rowRef}
       data-row-key={`session:${node.id}`}
       className={clsx(
-        css.sessionRow, selected && css.selected, menuOpen && css.menuOpen,
-        row.archived && css.archived,
-        drag?.marker === 'before' && css.dropBefore, drag?.marker === 'after' && css.dropAfter,
+        SESSION_ROW_CLASS,
+        (selected || menuOpen) && ROW_SELECTED_OR_MENU_CLASS,
+        drag?.marker === 'before' && DROP_BEFORE_CLASS,
+        drag?.marker === 'after' && DROP_AFTER_CLASS,
       )}
       role="treeitem"
       aria-selected={selected}
@@ -643,14 +696,19 @@ export function SessionNodeItem({
           and clears after the visible content is acknowledged. Archived rows keep the slot
           blank — the grayed row carries the archived look — and their live
           status stays on the hover card only. */}
-      <span className={css.slot}>
+      <span className={SLOT_CLASS}>
         {!row.archived && !row.blank && (showStatus
           ? <SessionStatusDots statuses={statuses} />
           : renderSlot('sidebar.session.row.leading', { sessionId: node.id }))}
       </span>
       <MarqueeText
         ref={titleRef}
-        className={css.title}
+        className={clsx(
+          TITLE_CLASS,
+          'flex-1 mr-3 ml-[var(--dsh-sidebar-label-gap)] [@media(hover:hover)]:group-hover:text-clip',
+          menuOpen && '[@media(hover:hover)]:text-clip',
+          row.archived && 'text-muted-foreground',
+        )}
         onMouseDown={armRename}
         onDoubleClick={row.blank || !renamable ? undefined : requestRename}
       >
@@ -659,29 +717,40 @@ export function SessionNodeItem({
       {/* Blank rows have no first prompt, so neither trailing details nor
           actions for existing content are available. */}
       {!row.blank && (
-        <span className={css.rowResting}>
+        <span className={clsx(
+          ROW_RESTING_CLASS,
+          '[@media(hover:hover)]:group-hover:hidden [html[data-input-modality="keyboard"]_&]:[@media(hover:hover)]:group-focus-within:hidden',
+          menuOpen && '[@media(hover:hover)]:hidden',
+        )}>
           <span
-            className={clsx(css.time, primaryStatus.trailingLabel === undefined && css.timestamp)}
+            className={clsx(TIME_CLASS, primaryStatus.trailingLabel === undefined && '[@media(hover:none)]:hidden')}
             aria-hidden={primaryStatus.trailingLabel === undefined ? undefined : true}
           >
             {primaryStatus.trailingLabel ?? timeLabel(row.updatedAt, now, t)}
           </span>
           {renderSlot('sidebar.session.row.trailing', { sessionId: node.id })}
-          {row.pinned && !row.archived && <PinnedIndicator t={t} />}
+          {row.pinned && !row.archived && <PinnedIndicator t={t} inResting />}
         </span>
       )}
       {/* The strip's clicks stay in the strip: the trigger and every
           row.action entry act without also opening the row, so an entry's
           button needs no propagation handling of its own. */}
       {!row.blank && (
-        <span className={css.rowActions} onClick={(e) => { e.stopPropagation() }}>
+        <span
+          className={clsx(
+            ROW_ACTIONS_CLASS,
+            'ml-px [html[data-input-modality="keyboard"]_&]:[@media(hover:hover)]:group-focus-within:inline-flex',
+            menuOpen && '[@media(hover:hover)]:inline-flex',
+          )}
+          onClick={(e) => { e.stopPropagation() }}
+        >
           {renderFactorySlot('contextMenu.button', {
             target: { kind: 'session', value: { sessionId: node.id, displayTitle: row.title } },
             label: t('actions.session.aria', { name: title }),
             size: 'row',
             opener: menuOpener,
           })}
-          <span className={css.rowQuickActions}>
+          <span className={ROW_QUICK_ACTIONS_CLASS}>
             {renderSlot('sidebar.workspaces.session.row.action', { sessionId: node.id, displayTitle: row.title })}
           </span>
         </span>

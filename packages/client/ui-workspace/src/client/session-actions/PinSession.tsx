@@ -1,10 +1,8 @@
 /** Session pin hover button over the workspace owner’s shared callbacks. */
-import {
-  IconPinFillRegular, IconPinOutlineRegular, Tooltip,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { TooltipContent, TooltipTrigger, UiTooltip, UiButton, IconPinFillRegular, IconPinOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import clsx from 'clsx'
 import type { PinSessionInjected, SessionRowActionProps } from '../contract/slots.ts'
-import css from '../rows/Rows.module.css'
+import { ROW_ICON_BUTTON_CLASS, ROW_PINNED_ACTION_CLASS } from '../rows/Rows.tsx'
 
 type PinState = Pick<SessionRowActionProps<PinSessionInjected>, 'sessionId' | 'usePinned' | 'useArchived' | 'useSessionAccess'>
 
@@ -30,16 +28,20 @@ export function PinSessionRowButton(props: SessionRowActionProps<PinSessionInjec
   const { sessionId, pinSession, unpinSession, t } = props
   const { pinned, archived, allowed } = usePinState(props)
   if (archived || !allowed) return null
+  const buttonHandlers = { onClick: () => { (pinned ? unpinSession : pinSession)(sessionId) } }
   return (
-    <Tooltip label={t(pinned ? 'actions.unpin' : 'actions.pin')} side="bottom" align="end" delayMs={500} portal>
-      <button
-        type="button"
-        className={clsx(css.iconButton, pinned && css.pinnedAction)}
-        aria-label={t(pinned ? 'menu.unpinSession' : 'menu.pinSession')}
-        onClick={() => { (pinned ? unpinSession : pinSession)(sessionId) }}
-      >
-        {pinned ? <IconPinFillRegular size={14} /> : <IconPinOutlineRegular size={14} />}
-      </button>
-    </Tooltip>
+    <UiTooltip delayMs={500}>
+      <TooltipTrigger asChild>
+        <UiButton variant="ghost" size="icon-sm"
+          type="button"
+          className={clsx(ROW_ICON_BUTTON_CLASS, pinned && ROW_PINNED_ACTION_CLASS)}
+          aria-label={t(pinned ? 'menu.unpinSession' : 'menu.pinSession')}
+          {...buttonHandlers}
+        >
+          {pinned ? <IconPinFillRegular size={14} /> : <IconPinOutlineRegular size={14} />}
+        </UiButton>
+      </TooltipTrigger>
+      <TooltipContent side="bottom" portal align="end">{t(pinned ? 'actions.unpin' : 'actions.pin')}</TooltipContent>
+    </UiTooltip>
   )
 }

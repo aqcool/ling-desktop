@@ -1,6 +1,7 @@
+import styles from './timeline.styles.ts'
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import type { SyntheticEvent, ReactNode } from 'react'
-import { Button, Tag } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, UiTextarea, UiLabel, CollapsibleContent, Collapsible, CollapsibleTrigger, Tag } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { Annotation, AnnotationTarget, TimelineView } from '../records.ts'
 import { newId } from '../records.ts'
@@ -50,20 +51,20 @@ export function Annotations({
 } & PropsLocale<'timeline'>): ReactNode {
   const label = useId()
   return (
-    <section className="timeline-annotations" aria-labelledby={label}>
+    <section className={styles.timelineAnnotations} aria-labelledby={label}>
       <h3 id={label}>
-        {t('annotations')} <span className="timeline-muted">{annotations.length}</span>
+        {t('annotations')} <span className={styles.timelineMuted}>{annotations.length}</span>
       </h3>
       {annotations.length === 0 ? (
-        <p className="timeline-muted">{t('emptyAnnotations')}</p>
+        <p className={styles.timelineMuted}>{t('emptyAnnotations')}</p>
       ) : (
-        <ol className="timeline-annotation-list" aria-live="polite">
+        <ol className={styles.timelineAnnotationList} aria-live="polite">
           {annotations.map(annotation => (
-            <li key={annotation.id} className="timeline-annotation" data-resolved={annotation.reply !== null}>
+            <li key={annotation.id} className={styles.timelineAnnotation} data-resolved={annotation.reply !== null}>
               {targetTitle === undefined ? null : (
-                <p className="timeline-annotation-target">{targetTitle(annotation.target)}</p>
+                <p className={styles.timelineAnnotationTarget}>{targetTitle(annotation.target)}</p>
               )}
-              <div className="timeline-annotation-heading">
+              <div className={styles.timelineAnnotationHeading}>
                 <strong>{t(annotation.control === undefined ? 'annotationUser' : 'controlRequest')}</strong>
                 <time dateTime={new Date(annotation.createdAt).toISOString()}>
                   {new Date(annotation.createdAt).toLocaleString(locale)}
@@ -72,8 +73,8 @@ export function Annotations({
               </div>
               <Markdown text={annotation.text} t={t} />
               {annotation.reply === null ? null : (
-                <div className="timeline-annotation-reply">
-                  <div className="timeline-annotation-heading">
+                <div className={styles.timelineAnnotationReply}>
+                  <div className={styles.timelineAnnotationHeading}>
                     <strong>{t('annotationAgent')}</strong>
                     <time dateTime={new Date(annotation.reply.createdAt).toISOString()}>
                       {new Date(annotation.reply.createdAt).toLocaleString(locale)}
@@ -122,25 +123,24 @@ export function DiscussionHistory({
   }, [locale, t, view.reports, view.trees])
   if (view.annotations.length === 0) return null
   return (
-    <details
-      className="timeline-discussion-history"
+    <Collapsible
+      className={styles.timelineDiscussionHistory}
       open={open}
-      onToggle={(event) => {
-        if (event.currentTarget.open !== open) onToggle(event.currentTarget.open)
-      }}
-    >
-      <summary>
-        {t('discussionHistory')} <span className="timeline-tab-count">{view.annotations.length}</span>
-      </summary>
-      {open ? (
-        <Annotations
-          locale={locale}
-          annotations={view.annotations.toReversed().sort((a, b) => b.createdAt - a.createdAt)}
-          targetTitle={targetTitle}
-          t={t}
-        />
-      ) : null}
-    </details>
+      onOpenChange={onToggle}>
+      <CollapsibleTrigger type="button">
+        {t('discussionHistory')} <span className={styles.timelineTabCount}>{view.annotations.length}</span>
+      </CollapsibleTrigger>
+      <CollapsibleContent>
+        {open ? (
+          <Annotations
+            locale={locale}
+            annotations={view.annotations.toReversed().sort((a, b) => b.createdAt - a.createdAt)}
+            targetTitle={targetTitle}
+            t={t}
+          />
+        ) : null}
+      </CollapsibleContent>
+    </Collapsible>
   )
 }
 
@@ -177,18 +177,23 @@ export function AnnotationEditor({
     }
   }
   const cancel = useCallback(() => { update(emptyDraft) }, [update])
+  const annotationPlaceholderHandlers = {
+    onChange: (event) => {
+      update({ text: event.currentTarget.value, id: null, messageKey: null })
+    },
+  } satisfies React.ComponentProps<typeof UiTextarea>
   return (
     <>
       {open ? (
         <form
-          className="timeline-annotation-editor"
+          className={styles.timelineAnnotationEditor}
           onSubmit={(event) => {
             void submit(event)
           }}
           aria-busy={busy}
         >
-          <label htmlFor={`${label}-input`}>{t('addAnnotation')}</label>
-          <textarea
+          <UiLabel htmlFor={`${label}-input`}>{t('addAnnotation')}</UiLabel>
+          <UiTextarea
             id={`${label}-input`}
             ref={input}
             value={text}
@@ -196,24 +201,21 @@ export function AnnotationEditor({
             rows={4}
             placeholder={t('annotationPlaceholder')}
             disabled={busy}
-            onChange={(event) => {
-              update({ text: event.currentTarget.value, id: null, messageKey: null })
-            }}
-          />
+            {...annotationPlaceholderHandlers} />
           <div>
-            <span className="timeline-annotation-count">{text.length} / 4,000</span>
-            <Button type="button" disabled={busy} onClick={cancel}>
+            <span className={styles.timelineAnnotationCount}>{text.length} / 4,000</span>
+            <UiButton variant="ghost" type="button" disabled={busy} onClick={cancel}>
               {t('cancelAnnotation')}
-            </Button>
-            <Button type="submit" disabled={busy || !text.trim()}>
+            </UiButton>
+            <UiButton variant="ghost" type="submit" disabled={busy || !text.trim()}>
               {t('saveAnnotation')}
-            </Button>
+            </UiButton>
           </div>
         </form>
       ) : null}
       {messageKey === null ? null : (
         <p
-          className={messageKey === 'annotationSaveFailed' ? 'timeline-error' : 'timeline-muted'}
+          className={messageKey === 'annotationSaveFailed' ? styles.timelineError : styles.timelineMuted}
           role={messageKey === 'annotationSaveFailed' ? 'alert' : 'status'}
         >
           {t(messageKey)}

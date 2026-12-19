@@ -64,7 +64,7 @@ describe('inline Slot anchors', () => {
     }
     const item = view.getByText('Inline item').parentElement
     expect(item?.matches('[data-slot="spec.inline.list"] > span[data-slot-item]')).toBe(true)
-    expect(item?.style.display).toBe('contents')
+    expect(item?.className).toBe('contents')
     expect(view.container.querySelector('[data-slot="spec.inline.block"]')?.tagName).toBe('DIV')
     expect(view.getByText('Ordinary fallback')).toBeTruthy()
   })
@@ -88,10 +88,10 @@ describe('inline Slot anchors', () => {
     const view = runtime.renderRoot()
     const fallback = view.container.querySelector<HTMLElement>('[data-chain-overlay-fallback]')!
     expect(fallback.tagName).toBe('SPAN')
-    expect(fallback.style.display).toBe('contents')
+    expect(fallback.className).toBe('contents')
     fireEvent.click(view.getByRole('button', { name: 'Enable' }))
     expect(view.container.querySelector('[data-chain-overlay-fallback]')).toBe(fallback)
-    expect(fallback.style.display).toBe('none')
+    expect(fallback.className).toBe('hidden')
     expect(view.container.querySelector('[data-slot-error="spec.inline.chain"]')?.tagName).toBe('SPAN')
   })
 

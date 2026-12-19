@@ -71,6 +71,7 @@ export function todoDiffModel(
     summary: summary || t('todo.diff.noChanges'),
     details: {
       items,
+      initialPlan: previous === null,
       caption: t(previous === null ? 'todo.diff.initial' : 'todo.diff.compare'),
       empty: current.items.length === 0 && previous === null ? t('detail.todo.empty') : t('todo.diff.noChanges'),
       ...unchanged.length === 0 ? {} : { unchanged: { label: t('todo.diff.unchanged', { count: unchanged.length }), items: unchanged } },

@@ -1,3 +1,8 @@
+import { createElement } from 'react'
+import { flushSync } from 'react-dom'
+import { createRoot } from 'react-dom/client'
+import { UiButton } from '@deepseek-ai/dsh-client-ui-primitives/client'
+
 /** Calc boundaries use the physical render scale; DOM labels use CSS pixels. */
 interface Header {
   text: string
@@ -35,6 +40,7 @@ export function headerCells(value: unknown, pixelRatio: number): Header[] {
 
 /** Render header labels without rerendering the editor on every scroll. */
 export class SheetHeaders {
+  private readonly roots = new Map<HTMLDivElement, ReturnType<typeof createRoot>>()
   private rowTransform = ''
   private columnTransform = ''
 
@@ -71,19 +77,28 @@ export class SheetHeaders {
       [this.rows, value.rows, true],
       [this.columns, value.columns, false],
     ] as const) {
-      layer.replaceChildren(
-        ...headerCells(entries, pixelRatio).map((cell) => {
-          const element = layer.ownerDocument.createElement('button')
-          element.type = 'button'
-          element.dataset.range = `${cell.text}:${cell.text}`
-          element.setAttribute('aria-label', this.label(row, cell.text))
-          element.textContent = cell.text
-          element.style.cssText = row
-            ? `top:${cell.start}px;height:${cell.end - cell.start}px`
-            : `left:${cell.start}px;width:${cell.end - cell.start}px`
-          return element
-        }),
-      )
+      const cells = headerCells(entries, pixelRatio)
+      const root = this.roots.get(layer) ?? createRoot(layer)
+      this.roots.set(layer, root)
+      const buttons = cells.map(cell => createElement(UiButton, {
+        key: cell.start,
+        type: 'button',
+        variant: 'ghost',
+        size: 'xs',
+        ...{ 'data-range': `${cell.text}:${cell.text}` },
+        'aria-label': this.label(row, cell.text),
+        className: row ? 'absolute w-full overflow-hidden p-0' : 'absolute h-full overflow-hidden p-0',
+        style: row
+          ? { top: cell.start, height: cell.end - cell.start }
+          : { left: cell.start, width: cell.end - cell.start },
+      }, cell.text))
+      flushSync(() => { root.render(buttons) })
     }
+  }
+
+  /** Release header roots after the parent editor has committed its teardown. */
+  dispose(): void {
+    for (const root of this.roots.values()) queueMicrotask(() => { root.unmount() })
+    this.roots.clear()
   }
 }

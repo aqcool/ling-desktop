@@ -36,6 +36,7 @@
     "src/client/owner-shares.ts",
     "src/client/viewer-capabilities.ts",
     "src/client/viewer-context.ts",
+    "src/client/viewer-controls.generated.ts",
     "src/client/viewer-plugin-warning.ts",
     "src/client/viewer-session-plugin.ts",
     "src/client/viewer-session-row.tsx",
@@ -44,7 +45,12 @@
     "src/client/viewer-session.ts",
     "src/client/viewer-images.ts",
     "src/viewer-channel.ts",
-    "src/css-modules.d.ts",
+    "src/client/ShareAction.styles.ts",
+    "src/client/ShareDialog.styles.ts",
+    "src/client/user-origin.styles.ts",
+    "src/client/viewer-brand.styles.ts",
+    "src/client/viewer-seat.styles.ts",
+    "src/client/viewer-status-banner.styles.ts",
     "src/client/share-navigation.ts"
   ],
   "references": [

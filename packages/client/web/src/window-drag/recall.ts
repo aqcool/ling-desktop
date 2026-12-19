@@ -21,8 +21,8 @@
  */
 import { DRAG_MARK, RECALL_MARK } from './regions.ts'
 
-/** The selector of an element that owns a window drag region. */
-const ROW_SELECTOR = `[${DRAG_MARK}]`
+/** Drag rows and moving boxes that subtract native drag geometry. */
+const ROW_SELECTOR = `[${DRAG_MARK}], [data-window-drag-exclude], [data-dockkit-pane], [data-slot="tooltip-content"], [data-slot="hover-card-content"]`
 
 /**
  * Quiet frames a report tolerates before the loop stops again. A CSS transition's

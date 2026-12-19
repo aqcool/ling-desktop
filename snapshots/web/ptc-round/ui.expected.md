@@ -1,13 +1,10 @@
 - banner:
   - navigation "Session hierarchy": "Using ONE run_code program: run"
   - text: PTC mode
-  - button "Session panel"
   - button "More actions"
+  - button "Session panel"
+  - button "Toggle terminal"
   - button "Open right sidebar"
-  - tablist:
-    - tab "Chat" [selected]
-    - tab "Trajectory"
-  - button "More conversation views"
 - text: "Using ONE run_code program: run bash `echo CODE_ROUND_OK`, then read the file missing.txt catching its error in the program. Use `inspect(...)` to display an object with both outcomes. Then reply DONE and stop. {{clock}}"
 - button "Copy"
 - status: Completed

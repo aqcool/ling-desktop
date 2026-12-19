@@ -127,7 +127,7 @@ describe('createSlotRenderer over the real SlotCore', () => {
     })
     const roots = Array.from(all!.querySelectorAll<HTMLElement>(':scope > *'))
     expect(roots.map(row => row.innerHTML)).toEqual(['text', '<b>A</b><i>B</i>', ''])
-    expect(roots.every(row => row.matches('div[data-slot-item]') && row.style.display === 'contents')).toBe(true)
+    expect(roots.every(row => row.matches('div[data-slot-item]') && row.className === 'contents')).toBe(true)
     expect(only!.children).toHaveLength(1)
     expect(only!.firstElementChild?.outerHTML).toBe(roots[1]!.outerHTML)
   })

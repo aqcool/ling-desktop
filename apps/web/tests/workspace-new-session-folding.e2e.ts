@@ -127,7 +127,12 @@ describe('web e2e: blank New Session folding quota', () => {
     await sidebar.getByRole('button', { name: 'Show 7 more sessions' }).waitFor()
 
     const workspaceRow = sidebar.getByRole('treeitem').first()
+    const workspaceLabel = workspaceRow.getByText(workspaceTitle, { exact: true })
+    await page.mouse.move(0, 0)
+    const restingLabel = await workspaceLabel.boundingBox()
     await workspaceRow.hover()
+    const hoveredLabel = await workspaceLabel.boundingBox()
+    expect(hoveredLabel?.x).toBe(restingLabel?.x)
     await page.getByRole('button', { name: `New session in ${workspaceTitle}` }).click()
     await sidebar.getByText('New Session', { exact: true }).waitFor()
     expect(await sessions()).toBe(9)

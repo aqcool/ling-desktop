@@ -2,12 +2,14 @@
 
 import { useCallback, useState, type ReactNode } from 'react'
 import clsx from 'clsx'
-import { IconEllipsisOutlineRegular, Menu, Tooltip, type MenuEntry } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import {
+  TooltipContent, UiButton, TooltipTrigger, UiTooltip, MenuNavigation, DropdownMenu, IconEllipsisOutlineRegular,
+  type MenuEntry, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { NS } from './locales.ts'
 import { foldOf } from './toolbar-fold.ts'
 import { lensEntries, lensOfRow, NO_LENS, type LensChoice } from './LensFilter.tsx'
-import css from './ChangesTab.module.css'
+import css from './ChangesTab.styles.ts'
 
 /** Toolbar state and actions the menu repeats. */
 export interface ViewOptions {
@@ -28,7 +30,7 @@ export interface ViewOptions {
   /** Lenses the menu offers while the lens menu folds, empty while a lens is chosen and its menu stays in the row. */
   readonly lenses: readonly LensChoice[]
   readonly chooseLens: (lens: string | null) => void
-  /** Draw the `MenuItemButton` rows of plugin toolbar entries, which fold first; `close` closes the menu. */
+  /** Draw the `DropdownMenuItem` rows of plugin toolbar entries, which fold first; `close` closes the menu. */
   readonly plugins: (close: () => void) => ReactNode
 }
 
@@ -78,20 +80,36 @@ export function ViewOptionsMenu({ options, visible, t }: PropsLocale<typeof NS> 
     setFold(null)
     run(id)
   }, [run])
+  const moreOptionsHandlers = {
+    onClick: (event) => { setFold(fold === null ? foldOf(event.currentTarget) : null) },
+  } satisfies React.ComponentProps<typeof UiButton>
   return (
-    <Menu open={open} portal dense align="end" autoFocus items={entries} selectedIds={selected}
-      onClose={close}
-      onSelect={select}
-      anchor={(
-        <Tooltip label={t('diff.moreOptions')} side="bottom" delayMs={500}>
-          <button type="button" className={clsx(css.tool, css.more)} aria-label={t('diff.moreOptions')}
-            aria-haspopup="menu" aria-expanded={open} data-forge-view-options=""
-            onClick={(event) => { setFold(fold === null ? foldOf(event.currentTarget) : null) }}>
-            <IconEllipsisOutlineRegular />
-          </button>
-        </Tooltip>
-      )}>
-      {fold !== null && <div className={css.menuPlugins}>{options.plugins(() => { setFold(null) })}</div>}
-    </Menu>
+    <DropdownMenu open={open} modal={false}>
+      <MenuNavigation open={open} portal dense align="end" autoFocus items={entries} selectedIds={selected}
+        onClose={close}
+        onSelect={select}
+        anchor={(
+          <UiTooltip delayMs={500}>
+            <TooltipTrigger asChild>
+              <UiButton variant="ghost" size="icon-sm" type="button" className={clsx(css.tool, css.more)} aria-label={t('diff.moreOptions')}
+                aria-haspopup="menu" aria-expanded={open} data-forge-view-options=""
+                {...moreOptionsHandlers}>
+                <IconEllipsisOutlineRegular />
+              </UiButton>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" portal={false}>{t('diff.moreOptions')}</TooltipContent>
+          </UiTooltip>
+        )} entries={<>
+          {fold !== null && <div className={css.menuPlugins}>{options.plugins(() => { setFold(null) })}</div>}
+        </>}>
+        {({ anchor, anchorProps, triggerProps, content }) => (
+          <span {...anchorProps}>
+            {anchor}
+            {triggerProps !== undefined && <DropdownMenuTrigger asChild><span {...triggerProps} /></DropdownMenuTrigger>}
+            {content !== undefined && <DropdownMenuContent {...content} />}
+          </span>
+        )}
+      </MenuNavigation>
+    </DropdownMenu>
   )
 }

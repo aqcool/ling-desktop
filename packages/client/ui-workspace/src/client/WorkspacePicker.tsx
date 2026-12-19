@@ -14,8 +14,8 @@
 import type { ReactElement, ReactNode, Ref, RefObject } from 'react'
 import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
 import {
-  Button, IconFolderCloseRegular, IconPlusOutlineRegular, Menu, Modal, type MenuEntry,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+  DialogContent, Dialog, UiButton, DialogFooter, DialogHeader, DialogTitle, MenuNavigation, DropdownMenu, IconFolderCloseRegular,
+  IconPlusOutlineRegular, type MenuEntry, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type {
   WorkspaceId, WorkspaceSnapshot, WorkspaceView,
 } from '@deepseek-ai/dsh-api-workspace-controller/client'
@@ -24,7 +24,13 @@ import type { SnapshotSelectorHook } from '@deepseek-ai/dsh-client-ui-slots/clie
 import { TextSearchIndex } from '@deepseek-ai/dsh-util-text-search'
 import type { DirectoryFlowOwnerProps, WorkspacePickerFactoryProps, WorkspacePickerProps } from './contract/slots.ts'
 import { distinguishingPathSuffixes } from './path-suffix.ts'
-import css from './WorkspacePicker.module.css'
+
+const MODAL_ACTION_CLASS = 'min-w-[72px]'
+const MODAL_ERROR_CLASS = 'mt-2 text-xs leading-4.5 text-destructive'
+const MENU_STATUS_CLASS = 'mt-2 text-xs leading-4.5 text-muted-foreground'
+const DISAMBIGUATED_CLASS = 'flex min-w-0 gap-1'
+const TITLE_CLASS = 'min-w-0 overflow-hidden text-ellipsis'
+const PATH_SUFFIX_CLASS = 'max-w-[75%] min-w-0 flex-none overflow-hidden text-ellipsis text-muted-foreground'
 
 const ADD_WORKSPACE = '::add-workspace'
 const VISIBLE_WORKSPACE_ROWS = 6
@@ -161,10 +167,10 @@ export function WorkspacePickFlow({
       label: suffix === undefined
         ? title
         : (
-          <span className={css.disambiguated} title={path}>
-            <span className={css.title}>{title}</span>
+          <span className={DISAMBIGUATED_CLASS} title={path}>
+            <span className={TITLE_CLASS}>{title}</span>
             {' '}
-            <span className={css.pathSuffix}>{suffix}</span>
+            <span className={PATH_SUFFIX_CLASS}>{suffix}</span>
           </span>
         ),
       icon: <IconFolderCloseRegular size={16} />,
@@ -254,46 +260,57 @@ export function WorkspacePickFlow({
 
   return (
     <>
-      <Menu
-        open={open && !addIsTheOnlyEntry && !menuIsEmpty}
-        anchor={null}
-        items={items}
-        {...pinAdd ? { footer: addEntries } : {}}
-        search={showSearch ? {
-          label: t('picker.search'),
-          value: query,
-          onChange: setQuery,
-          emptyMessage: t('picker.noResults'),
-          skipAutoFocusOnTouch: true,
-        } : undefined}
-        maxVisibleRows={pinAdd ? VISIBLE_WORKSPACE_ROWS : undefined}
-        selectedId={selectedId}
-        onSelect={handleSelect}
-        onClose={onClose}
-        side={side}
-        portal
-        anchorRef={anchorRef ?? absentAnchor}
-      />
-      {open && !addIsTheOnlyEntry && !menuIsEmpty && workspaceSnapshot.phase === 'pending' && <div className={css.menuStatus} role="status">{t('picker.loading')}</div>}
+      <DropdownMenu open={open && !addIsTheOnlyEntry && !menuIsEmpty} modal={false}>
+        <MenuNavigation
+          open={open && !addIsTheOnlyEntry && !menuIsEmpty}
+          anchor={null}
+          items={items}
+          {...pinAdd ? { footer: addEntries } : {}}
+          search={showSearch ? {
+            label: t('picker.search'),
+            value: query,
+            onChange: setQuery,
+            emptyMessage: t('picker.noResults'),
+            skipAutoFocusOnTouch: true,
+          } : undefined}
+          maxVisibleRows={pinAdd ? VISIBLE_WORKSPACE_ROWS : undefined}
+          selectedId={selectedId}
+          onSelect={handleSelect}
+          onClose={onClose}
+          side={side}
+          portal
+          anchorRef={anchorRef ?? absentAnchor} >
+          {({ anchor, anchorProps, triggerProps, content }) => (
+            <span {...anchorProps}>
+              {anchor}
+              {triggerProps !== undefined && <DropdownMenuTrigger asChild><span {...triggerProps} /></DropdownMenuTrigger>}
+              {content !== undefined && <DropdownMenuContent {...content} />}
+            </span>
+          )}
+        </MenuNavigation>
+      </DropdownMenu>
+      {open && !addIsTheOnlyEntry && !menuIsEmpty && workspaceSnapshot.phase === 'pending' && <div className={MENU_STATUS_CLASS} role="status">{t('picker.loading')}</div>}
       {renderDirectoryFlow(flowOwner)}
-      <Modal
-        open={errorOpen}
-        onClose={closeModal}
-        closeLabel={t('close')}
-        title={t('folderError.title')}
-        footer={(
-          <>
-            <Button variant="outline" className={css.modalAction} onClick={closeModal}>{t('cancel')}</Button>
+      <Dialog open={errorOpen} onOpenChange={closeModal}>
+        <DialogContent className="flex max-h-[calc(100dvh-48px)] flex-col overflow-hidden" aria-label={t('folderError.title')} aria-describedby={undefined} closeLabel={t('close')}>
+          <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
+            <DialogHeader className="pr-6">
+              <DialogTitle>{t('folderError.title')}</DialogTitle>
+            </DialogHeader>
+            <div>
+              <div className={MODAL_ERROR_CLASS} role="alert">{modalError}</div>
+            </div>
+          </div>
+          <DialogFooter>
+            <UiButton type="button" variant="outline" className={MODAL_ACTION_CLASS} onClick={closeModal}>{t('cancel')}</UiButton>
             {/* Retrying needs an occupant to serve the flow; without one the
               * button would open a flow nobody can answer or cancel. */}
             {errorRetryable && (
-              <Button variant="primary" className={css.modalAction} disabled={!flowAvailable} onClick={openDirectoryFlow}>{t('folderError.retry')}</Button>
+              <UiButton type="button" className={MODAL_ACTION_CLASS} disabled={!flowAvailable} onClick={openDirectoryFlow}>{t('folderError.retry')}</UiButton>
             )}
-          </>
-        )}
-      >
-        <div className={css.modalError} role="alert">{modalError}</div>
-      </Modal>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   )
 }

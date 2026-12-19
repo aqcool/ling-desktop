@@ -1,7 +1,7 @@
 /** A failure this page retries in place: the failure sentence, its retry, and any failure rows under them. */
 import type { ReactNode } from 'react'
-import { Button, IconWarningOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import css from './PluginManagerPage.module.css'
+import { UiButton, IconWarningOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import css from './PluginManagerPage.styles.ts'
 
 /**
  * Show a failure with the action that retries it.
@@ -22,7 +22,7 @@ export function FailureNotice({ message, retryLabel, retryDisabled, onRetry, chi
       <div className={css.failureBody}>
         <div className={css.failureHead}>
           <p className={css.failureText} role="alert">{message}</p>
-          <Button variant="outline" size="sm" className={css.failureRetry} disabled={retryDisabled} onClick={onRetry}>{retryLabel}</Button>
+          <UiButton type="button" variant="outline" size="sm" className={css.failureRetry} disabled={retryDisabled} onClick={onRetry}>{retryLabel}</UiButton>
         </div>
         {children}
       </div>

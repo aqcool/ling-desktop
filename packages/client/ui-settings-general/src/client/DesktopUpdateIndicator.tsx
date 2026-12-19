@@ -1,7 +1,9 @@
 /** Optional Electron status presentation; the native shell owns actions and Web owns visible copy. */
-import { IconDownloadOutlineRegular, IconLoadingOutlineRegular, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import {
+  TooltipContent, TooltipTrigger, UiTooltip, UiButton, IconDownloadOutlineRegular, IconLoadingOutlineRegular,
+  spinMotion,
+} from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
-import css from './DesktopUpdateIndicator.module.css'
 import type { DesktopUpdateFailureKind, DesktopUpdatePresentation, DesktopUpdateView } from '../types.ts'
 import type { SettingsRootInjected } from './shell-contract.ts'
 
@@ -74,16 +76,20 @@ export function DesktopUpdateIndicator({ wide, hidden, t, view, onOpen }: {
   const error = failed || state?.phase === 'error' || state?.configurationError !== undefined
   const busy = opening || (state !== undefined && state.configurationError === undefined && BUSY_PHASES.has(state.phase))
   const disabled = opening || (busy && state?.phase !== 'downloading')
-  return <Tooltip label={failed ? retryLabel : copy.detail} side="top">
-    <button type="button" className={css.indicator}
-      aria-label={label} aria-disabled={disabled} onClick={() => { if (!disabled) onOpen() }}>
-      <span className={css.icon} aria-hidden="true">
-        {error ? <span className={css.errorDot} />
-          : busy ? <IconLoadingOutlineRegular className={css.spinner} size={14} /> : <IconDownloadOutlineRegular size={14} />}
-      </span>
-      <span className={!error && state?.phase === 'downloading' ? css.progress : undefined}>{label}</span>
-    </button>
-  </Tooltip>
+  const buttonHandlers = { onClick: () => { if (!disabled) onOpen() } }
+  return <UiTooltip>
+    <TooltipTrigger asChild>
+      <UiButton variant="ghost" size="sm" type="button" className="inline-flex shrink-0 items-center gap-1.5 aria-disabled:cursor-default aria-disabled:opacity-70"
+        aria-label={label} aria-disabled={disabled} {...buttonHandlers}>
+        <span className="inline-flex size-3.5 shrink-0 items-center justify-center" aria-hidden="true">
+          {error ? <span className="size-1.5 rounded-full bg-current" />
+            : busy ? <IconLoadingOutlineRegular ref={spinMotion} size={14} /> : <IconDownloadOutlineRegular size={14} />}
+        </span>
+        <span className={!error && state?.phase === 'downloading' ? 'tabular-nums' : undefined}>{label}</span>
+      </UiButton>
+    </TooltipTrigger>
+    <TooltipContent side="top" portal={false}>{failed ? retryLabel : copy.detail}</TooltipContent>
+  </UiTooltip>
 }
 
 type BadgeProps = PropsRuntime<'sidebar.toggle.badge'> & PropsLocale<'settings'>
@@ -101,7 +107,10 @@ export function DesktopUpdateBadge({ useDesktopUpdate, useConnectionState, t }: 
   const retryLabel = t('desktop.update.retry')
   const copy = state === undefined ? { label: retryLabel, detail: retryLabel } : updateCopy(state, t)
   const label = failed ? retryLabel : copy.label
-  return <Tooltip label={failed ? label : copy.detail} side="right">
-    <span role="img" aria-label={label} className={css.badge} />
-  </Tooltip>
+  return <UiTooltip>
+    <TooltipTrigger asChild>
+      <span role="img" aria-label={label} className="inline-block size-2 rounded-full bg-blue-500 dark:bg-blue-400" />
+    </TooltipTrigger>
+    <TooltipContent side="right" portal={false}>{failed ? label : copy.detail}</TooltipContent>
+  </UiTooltip>
 }

@@ -5,8 +5,8 @@
 
 import { useCallback, useRef, useState, type ReactNode } from 'react'
 import {
-  IconChevronDownOutlineRegular, IconHubOutlineRegular, Menu, Tooltip, type MenuEntry,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+  TooltipContent, UiButton, TooltipTrigger, UiTooltip, MenuNavigation, DropdownMenu, IconChevronDownOutlineRegular,
+  IconHubOutlineRegular, type MenuEntry, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { InjectFace, PropsLocale, PropsRenderFactories } from '@deepseek-ai/dsh-client-ui-slots/client'
 // Type-only: the generic dialog Factory's input props and listing contract.
 import type { DirectoryBrowserListing } from '@deepseek-ai/dsh-client-ui-directory-picker-browse/client'
@@ -18,7 +18,7 @@ import type { ExecHostFace } from './controller.ts'
 import { ExecHostConnectDialog } from './ExecHostConnectDialog.tsx'
 import { useHostConnection } from './host-connection.ts'
 import type { ExecHostLocaleKey, NS } from './locales.ts'
-import css from './ExecHostOption.module.css'
+import css from './ExecHostOption.styles.ts'
 
 /** Row id of the local machine. */
 const LOCAL = 'local'
@@ -246,35 +246,48 @@ function ReadyOption({ state, connect, listDirectories, select, clear, t, render
   const refusing = refusal === undefined ? null : (
     <span className={css.refusal} role="status">{refusalTextOf(refusal, t)}</span>
   )
+  const buttonHandlers = { onClick: () => { if (open) close(); else setOpen(true) } } satisfies React.ComponentProps<typeof UiButton>
   return (
     <span className={css.root} data-exec-host="">
-      <Menu
-        open={open}
-        anchor={(
-          <Tooltip label={tip} side="bottom" portal delayMs={500}>
-            <button type="button" className={css.option} aria-haspopup="menu"
-              aria-expanded={open} aria-label={tip} disabled={working}
-              data-selected={selection === null ? undefined : ''} data-open={open ? '' : undefined}
-              onClick={() => { if (open) close(); else setOpen(true) }}>
-              {hostIcon}
-              <span className={css.name}>{chosen === undefined ? t('label') : chosen.name}</span>
-              {chosen === undefined ? null : <span className={css.directory}>{` · ${chosen.cwd}`}</span>}
-              <IconChevronDownOutlineRegular size={12} className={css.chevron} />
-            </button>
-          </Tooltip>
-        )}
-        items={entries}
-        onSelect={choose}
-        onClose={close}
-        className={css.anchor}
-        listClassName={css.menu}
-        side="bottom"
-        align="end"
-        portal
-        dense
-        maxVisibleRows={8}
-        selectedId={selection === null ? LOCAL : `${HOST}${selection.host}`}
-      />
+      <DropdownMenu open={open} modal={false}>
+        <MenuNavigation
+          open={open}
+          anchor={(
+            <UiTooltip delayMs={500}>
+              <TooltipTrigger asChild>
+                <UiButton variant="ghost" size="sm" type="button" className={css.option} aria-haspopup="menu"
+                  aria-expanded={open} aria-label={tip} disabled={working}
+                  data-selected={selection === null ? undefined : ''} data-open={open ? '' : undefined}
+                  {...buttonHandlers}>
+                  {hostIcon}
+                  <span className={css.name}>{chosen === undefined ? t('label') : chosen.name}</span>
+                  {chosen === undefined ? null : <span className={css.directory}>{` · ${chosen.cwd}`}</span>}
+                  <IconChevronDownOutlineRegular size={12} className={css.chevron} />
+                </UiButton>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" portal>{tip}</TooltipContent>
+            </UiTooltip>
+          )}
+          items={entries}
+          onSelect={choose}
+          onClose={close}
+          className={css.anchor}
+          listClassName={css.menu}
+          side="bottom"
+          align="end"
+          portal
+          dense
+          maxVisibleRows={8}
+          selectedId={selection === null ? LOCAL : `${HOST}${selection.host}`} >
+          {({ anchor, anchorProps, triggerProps, content }) => (
+            <span {...anchorProps}>
+              {anchor}
+              {triggerProps !== undefined && <DropdownMenuTrigger asChild><span {...triggerProps} /></DropdownMenuTrigger>}
+              {content !== undefined && <DropdownMenuContent {...content} />}
+            </span>
+          )}
+        </MenuNavigation>
+      </DropdownMenu>
       {refusing}
       {opening === undefined ? null : <ExecHostConnectDialog opening={opening} onRetry={retry} onCancel={cancel} t={t} />}
       {browsing === undefined ? null : renderFactorySlot('directory.browser.dialog', {

@@ -2,8 +2,7 @@ import { useCallback, useMemo, useRef, useState, useSyncExternalStore, type CSSP
 import clsx from 'clsx'
 import { FoldToggle } from './FoldToggle.tsx'
 import { writeClipboard } from './clipboard.ts'
-import { CodeToolbar, type CodeToolbarLabels } from './CodeToolbar.tsx'
-import cardCss from './CodeCard.module.css'
+import { CODE_CARD_BODY_CLASS, CODE_CARD_CLASS, CodeToolbar, type CodeToolbarLabels } from './CodeToolbar.tsx'
 import {
   grammarLoadCount,
   highlightLines,
@@ -11,7 +10,6 @@ import {
   type HighlightSpan,
 } from './markdown/highlight.ts'
 import { useViewportHighlighting } from './markdown/useViewportHighlighting.ts'
-import css from './ReadBlock.module.css'
 
 /**
  * Content lines shown before the height cap collapses the middle. Matches
@@ -115,9 +113,9 @@ export function ReadBlock({
 
   const rows = (slice: readonly (readonly [ReadBlockLine, readonly HighlightSpan[] | undefined])[]) =>
     slice.map(([line, spans]) => (
-      <div key={line.number} className={css.line}>
-        <span className={css.gutter} aria-hidden>{line.number}</span>
-        <span className={css.content}>{spans === undefined ? line.text : renderSpans(spans)}</span>
+      <div key={line.number} className="flex min-h-[1lh] whitespace-pre group-data-[code-wrap=true]/read:whitespace-pre-wrap">
+        <span className="flex-none w-[var(--dsl-read-gutter)] mr-3 text-right text-muted-foreground select-none" aria-hidden>{line.number}</span>
+        <span className="min-w-0 text-foreground group-data-[code-wrap=true]/read:[overflow-wrap:anywhere]">{spans === undefined ? line.text : renderSpans(spans)}</span>
       </div>
     ))
 
@@ -128,18 +126,18 @@ export function ReadBlock({
     [line, highlighted?.[index]])
 
   return (
-    <div ref={rootRef} className={clsx(cardCss.card, css.block, className)} data-read="" data-code-wrap={wrapped} style={gutterStyle}>
+    <div ref={rootRef} className={clsx('group/read', CODE_CARD_CLASS, className)} data-read="" data-code-wrap={wrapped} style={gutterStyle}>
       <CodeToolbar
         lang={lang} title={label} status={windowed ? labels.window(lines.length, totalLines) : undefined}
         labels={labels} copyLabel={labels.copy} copiedLabel={labels.copied} copied={copied} wrapped={wrapped}
         // Empty files must not replace the clipboard with empty text.
         onCopy={lines.length > 0 ? onCopy : undefined} onWrap={onWrap}
       />
-      <div className={cardCss.body}>
+      <div className={CODE_CARD_BODY_CLASS}>
         {rows(capped ? paired.slice(0, headLines) : paired)}
         {hidden > 0 && (
           <FoldToggle
-            className={css.expand}
+            className="block w-full p-0 pl-[calc(var(--dsl-read-gutter)+12px)] border-0 bg-transparent text-muted-foreground cursor-pointer [font:inherit] text-left [@media(hover:hover)]:hover:text-muted-foreground"
             expanded={expanded}
             hidden={hidden}
             labels={labels}

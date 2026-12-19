@@ -5,7 +5,10 @@
  */
 
 import { useCallback, useLayoutEffect, useMemo, useRef, type KeyboardEvent, type ReactNode } from 'react'
-import { IconChevronLeftOutlineRegular, IconCloseOutlineRegular, Tag, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import {
+  TooltipContent, TooltipTrigger, UiTooltip, UiButton, IconChevronLeftOutlineRegular, IconCloseOutlineRegular,
+  Tag,
+} from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ForgeReviewThread } from '@deepseek-ai/dsh-experimental-forge/types'
 import type { ForgeDiffFile } from '../types.ts'
@@ -16,7 +19,7 @@ import { Avatar, OutdatedTag } from './ReviewThreads.tsx'
 import { anchorRange, inFileOrder, passesFilter, THREAD_FILTERS, type ThreadFilter, type ThreadPlace } from './review-threads.ts'
 import type { NS } from './locales.ts'
 import type { PlacedThread } from './thread-state.ts'
-import css from './ThreadList.module.css'
+import css from './ThreadList.styles.ts'
 
 type Translate = PropsLocale<typeof NS>['t']
 
@@ -81,7 +84,8 @@ function Item({ entry, open, t }: {
 }): ReactNode {
   const { thread, place } = entry
   const first = thread.comments[0]
-  return <button type="button" className={css.item} data-forge-thread-item={thread.id} onClick={() => { open(entry) }}>
+  const handleButtonClick = useCallback(() => { open(entry) }, [open, entry])
+  return <UiButton variant="ghost" size="sm" type="button" className={css.item} data-forge-thread-item={thread.id} onClick={handleButtonClick}>
     <Avatar author={first?.author ?? null} size={22} />
     <span className={css.itemMain}>
       <span className={css.meta}>{meta(thread, place, t)}</span>
@@ -93,7 +97,7 @@ function Item({ entry, open, t }: {
         {first?.author?.bot === true && <Tag tone="outline">{t('thread.bot')}</Tag>}
       </span>
     </span>
-  </button>
+  </UiButton>
 }
 
 /**
@@ -132,18 +136,22 @@ export function ThreadList(props: ThreadListProps): ReactNode {
     props.close()
   }
   const open = useCallback((entry: PlacedThread): void => { openThread(entry, covers(pane.current)) }, [openThread])
+  const buttonHandlers = { onClick: () => { props.openLink(props.url) } } satisfies React.ComponentProps<typeof UiButton>
   return <>
     <div className={css.scrim} aria-hidden="true" onClick={props.close} />
     <aside ref={pane} className={css.pane} tabIndex={-1} aria-label={t('thread.listAria', { count: threads.length })} data-forge-thread-list=""
       onKeyDown={escape}>
       <div className={css.header}>
-        <button type="button" className={css.back} onClick={props.close}><IconChevronLeftOutlineRegular size={14} />{t('thread.back')}</button>
+        <UiButton variant="ghost" size="sm" type="button" className={css.back} onClick={props.close}><IconChevronLeftOutlineRegular size={14} />{t('thread.back')}</UiButton>
         <span className={css.title}>{t('thread.list')}</span>
         <span className={css.total}>{threads.length}</span>
         <span className={css.spacer} />
-        <Tooltip label={t('thread.close')} side="bottom" delayMs={500}>
-          <button type="button" className={css.close} aria-label={t('thread.close')} onClick={props.close}><IconCloseOutlineRegular size={14} /></button>
-        </Tooltip>
+        <UiTooltip delayMs={500}>
+          <TooltipTrigger asChild>
+            <UiButton variant="ghost" size="icon-sm" type="button" className={css.close} aria-label={t('thread.close')} onClick={props.close}><IconCloseOutlineRegular size={14} /></UiButton>
+          </TooltipTrigger>
+          <TooltipContent side="bottom" portal={false}>{t('thread.close')}</TooltipContent>
+        </UiTooltip>
       </div>
       <div className={css.filters}>
         <SegmentedChoice label={t('thread.filterAria')} value={filter} choose={props.choose}
@@ -159,9 +167,9 @@ export function ThreadList(props: ThreadListProps): ReactNode {
       </div>
       <div className={css.footer}>
         {props.truncated && <>{t('thread.truncated', { count: threads.length })}{' · '}</>}
-        <button type="button" className={css.link} onClick={() => { props.openLink(props.url) }}>
+        <UiButton variant="ghost" size="sm" type="button" className={css.link} {...buttonHandlers}>
           <ForgeGlyph forge={props.forge} />{t('thread.openAll')}
-        </button>
+        </UiButton>
       </div>
     </aside>
   </>

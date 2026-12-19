@@ -6,7 +6,6 @@ import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type { SessionDragType } from '@deepseek-ai/dsh-client-ui-workspace/client'
 import type { PaneId } from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
 import type { NS } from '../locales.ts'
-import css from './SessionDropZone.module.css'
 
 /** Drag data type the Session list sets to a dragged row's Session id. */
 export const SESSION_DRAG_TYPE: SessionDragType = 'application/x-dsh-session'
@@ -73,7 +72,7 @@ function BoundDropTarget({ target, quiet, label, sessionId, openAside }: {
     <DropZone
       rect={target}
       quiet={quiet}
-      icon={<IconPanelLeftOutlineRegular className={css.icon} aria-hidden="true" />}
+      icon={<IconPanelLeftOutlineRegular className="-scale-x-100" aria-hidden="true" />}
       label={label}
       onDrop={drop}
     />

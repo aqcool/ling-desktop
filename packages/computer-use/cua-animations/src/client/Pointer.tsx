@@ -3,7 +3,8 @@ import { useState, type CSSProperties, type ReactNode } from 'react'
 import type { z } from 'zod'
 import type { PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { PointerCue } from '../cue.ts'
-import css from './Pointer.module.css'
+import pointer from './assets/pointer.svg'
+import css from './Pointer.styles.ts'
 
 type Props = PropsRuntime<'app-cast.overlay'>
 
@@ -42,7 +43,7 @@ function Motion({ cue, width, height }: MotionProps): ReactNode {
         {clicks > 0 && <span className={css.ripple} />}
         {clicks > 1 && <span className={css.ripple} />}
         <div className={drag ? css.slide : undefined}>
-          <span className={css.tip} data-pressed={clicks > 0 || undefined} data-double={clicks > 1 || undefined} />
+          <span style={{ backgroundImage: `url("${pointer}")` }} className={css.tip} data-pressed={clicks > 0 || undefined} data-double={clicks > 1 || undefined} />
         </div>
       </div>
     </div>

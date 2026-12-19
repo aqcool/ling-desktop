@@ -1,8 +1,8 @@
 /** Header line shared by the started `cordis_run`, `cordis_stop`, and `cordis_undefine` cards. */
 
 import type { ReactNode } from 'react'
-import { DisclosureRow, IconInspectOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import css from './CordisRunRow.module.css'
+import { UiButton, DisclosureRow, IconInspectOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import css from './CordisRunRow.styles.ts'
 
 /* v8 ignore next -- Non-expandable rows never invoke DisclosureRow's required toggle callback. */
 const noop = (): void => undefined
@@ -44,9 +44,9 @@ export function CordisCallHeader({ icon, title, summary, failed, status, inspect
           <span className={failed ? css.error : css.summary}>{summary}</span>
           {status !== undefined && <span className={css.status}>{status}</span>}
           {inspect !== undefined && (
-            <button type="button" className={css.inspect} aria-label={inspectLabel} onClick={inspect}>
+            <UiButton variant="ghost" size="icon-sm" type="button" className={css.inspect} aria-label={inspectLabel} onClick={inspect}>
               <IconInspectOutlineRegular />
-            </button>
+            </UiButton>
           )}
         </>
       )}

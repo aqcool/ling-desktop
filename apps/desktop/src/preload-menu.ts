@@ -1,7 +1,10 @@
 /** Workspace caption menu labels and native popup anchors, isolated from the Web client. */
+import { menuButton } from './caption-controls.generated.ts'
 import { ipcRenderer } from 'electron'
 import { DESKTOP_IPC } from './ipc.ts'
 import { resolveDesktopLocale } from './locale.ts'
+
+declare const __DSH_CAPTION_CSS__: string
 
 /**
  * Mount the workspace caption menubar without moving focus out of the active editor.
@@ -12,21 +15,11 @@ export function installCaptionMenu(): { update(): void; dispose(): void } {
   host.dataset.windowsMenu = ''
   const shadow = host.attachShadow({ mode: 'open' })
   const style = document.createElement('style')
-  style.textContent = `
-    :host { position: fixed; top: 0; left: var(--dsh-windows-menu-start, 48px); z-index: 1100;
-      height: var(--dsh-windows-titlebar-height); display: flex; align-items: center;
-      font-family: var(--dsw-font-family); -webkit-app-region: no-drag; }
-    :host-context(html[data-fullscreen]) { display: none; }
-    [role=menubar] { display: flex; gap: 2px; }
-    button { height: 28px; padding: 0 10px; border: 0; border-radius: 6px;
-      background: transparent; color: var(--dsw-alias-label-secondary);
-      font: inherit; font-size: 14px; cursor: default; }
-    button:hover, button[aria-expanded=true] { background: var(--dsw-alias-interactive-bg-hover);
-      color: var(--dsw-alias-label-primary); }
-    button:focus-visible { outline: 2px solid var(--dsw-alias-state-business-primary); outline-offset: -2px; }
-    :host-context(html[data-input-modality='pointer']) button:focus-visible { outline-color: transparent; }
-  `
+  style.textContent = typeof __DSH_CAPTION_CSS__ === 'string' ? __DSH_CAPTION_CSS__ : ''
   const bar = document.createElement('div')
+  bar.className = `fixed top-0 [left:var(--dsh-windows-menu-start,48px)] z-1100 [height:var(--dsh-windows-titlebar-height)]
+    flex items-center gap-0.5 [font-family:var(--font-sans)] [-webkit-app-region:no-drag]
+    [:host-context(html[data-fullscreen])_&]:hidden`
   bar.setAttribute('role', 'menubar')
   let restoreEditor = (): void => {}
   const rememberEditor = (event: FocusEvent): void => {
@@ -55,8 +48,9 @@ export function installCaptionMenu(): { update(): void; dispose(): void } {
   const selectAll = (): void => { focusedTerminal()?.dispatchEvent(new Event('dsh-terminal-select-all')) }
   if (process.platform === 'linux') ipcRenderer.on(DESKTOP_IPC.terminalSelectAll, selectAll)
   const createButton = (name: 'application' | 'edit', index: 0 | 1): HTMLButtonElement => {
-    const button = document.createElement('button')
-    button.type = 'button'
+    const template = document.createElement('template')
+    template.innerHTML = menuButton
+    const button = template.content.firstElementChild as HTMLButtonElement
     button.setAttribute('role', 'menuitem')
     button.setAttribute('aria-haspopup', 'menu')
     button.setAttribute('aria-expanded', 'false')

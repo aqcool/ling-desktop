@@ -2,7 +2,7 @@ import {
   useCallback, useLayoutEffect, useMemo, useRef, useState,
   type FocusEvent, type MouseEvent, type ReactNode, type RefObject,
 } from 'react'
-import {
+import { UiButton,
   DisclosureRow, IconChevronRightOutlineRegular, StateDot,
   type DisclosureRowProps, type StateDotState,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
@@ -15,7 +15,10 @@ import type { WorkflowRunKey } from './locales.ts'
 import type {
   WorkflowRunMemberData, WorkflowRunPhaseData, WorkflowRunStatus,
 } from './workflow-definition.ts'
-import css from './WorkflowRunPanel.module.css'
+
+const SEPARATOR_CLASS = 'size-0.5 flex-none rounded-full  bg-muted-foreground'
+const MEMBER_ROW_CLASS = 'flex min-h-6 w-full min-w-0 items-center gap-3 rounded-sm border-0 bg-transparent p-0 text-left [font:inherit] text-muted-foreground'
+const MEMBER_BUTTON_CLASS = `${MEMBER_ROW_CLASS} group cursor-pointer focus-visible:outline-none`
 
 /** Navigation action injected from the plugin's own Session Controller access. */
 export interface WorkflowRunInjected {
@@ -221,16 +224,16 @@ function RunHeader({ children, count, name, onToggle, open, status, t }: {
       expandOnRowClick
       previewChevron={false}
       keepContentWhenOpen
-      rowClassName={css.runHeader}
-      contentClassName={css.headerContent}
-      contentLayoutClassName={css.headerContentLayout}
-      leadingClassName={css.runLeading}
-      titleClassName={css.runTitle}
+      rowClassName="box-border flex h-8 w-full min-w-0 items-center gap-1.5 rounded-md bg-muted px-2 focus-visible:outline-[length:3px] focus-visible:outline-solid focus-visible:outline-[var(--ring,var(--primary))] focus-visible:-outline-offset-2"
+      contentClassName="flex-1"
+      contentLayoutClassName="gap-1.5"
+      leadingClassName="mr-0 inline-flex h-4 w-4 flex-none items-center justify-center text-inherit"
+      titleClassName="max-w-[42%] flex-none truncate text-[length:max(0.625rem,calc(var(--dsh-content-font-size,var(--text-sm))_-_0.125rem))] leading-normal font-[510] text-inherit"
       collapsedContent={(
         <>
-          <span className={css.separator} aria-hidden />
-          <span className={css.runSummary}>{memberCount(count, t)}</span>
-          <span className={css.statusTail} data-status={status}>
+          <span className={SEPARATOR_CLASS} aria-hidden />
+          <span className="min-w-0 flex-1 truncate text-[length:max(0.625rem,calc(var(--dsh-content-font-size,var(--text-sm))_-_0.125rem))] leading-normal text-inherit">{memberCount(count, t)}</span>
+          <span className="inline-flex h-5 flex-none items-center gap-1 overflow-hidden text-xs leading-4 font-[510] whitespace-nowrap text-inherit" data-status={status}>
             <StateDot state={dotState(status)} />
             <span>{t(STATUS_KEYS[status])}</span>
           </span>
@@ -256,36 +259,39 @@ function MemberRow({ member, mode, openSession, parentSessionId, t }: {
 
   const content = (
     <>
-      <span className={css.dotSlot}><StateDot state={dotState(member.status)} /></span>
-      <span className={css.memberLabelWrap} data-member-label-wrap><span className={css.memberLabel} data-member-label>{name}</span></span>
-      <span className={css.memberStatus} data-member-status-text>{t(STATUS_KEYS[member.status])}</span>
+      <span className="inline-flex h-6 w-4 flex-none items-center justify-center overflow-hidden"><StateDot state={dotState(member.status)} /></span>
+      <span className="flex h-6 min-w-0 flex-1 items-center overflow-hidden rounded-sm px-0.5 group-focus-visible:outline-[length:3px] group-focus-visible:outline-solid group-focus-visible:outline-[var(--ring,var(--primary))] group-focus-visible:-outline-offset-1" data-member-label-wrap><span className={`min-w-0 flex-1 truncate text-[length:var(--dsh-content-font-size,var(--text-sm))] leading-normal ${navigable ? 'font-medium text-primary no-underline group-focus-visible:underline group-focus-visible:decoration-dotted group-focus-visible:underline-offset-[3px] [@media(hover:hover)]:group-hover:underline [@media(hover:hover)]:group-hover:decoration-dotted [@media(hover:hover)]:group-hover:underline-offset-[3px]' : 'text-muted-foreground'}`} data-member-label>{name}</span></span>
+      <span className="w-16 flex-none truncate text-right text-[length:max(0.625rem,calc(var(--dsh-content-font-size,var(--text-sm))_-_0.125rem))] leading-normal text-muted-foreground" data-member-status-text>{t(STATUS_KEYS[member.status])}</span>
     </>
   )
   if (!renderButton) {
-    return <div className={css.memberRow} data-member-status={member.status}>{content}</div>
+    return <div className={MEMBER_ROW_CLASS} data-member-status={member.status}>{content}</div>
   }
+  const openHandlers = {
+    onFocus: () => { setFocused(true) },
+    onBlur: () => { setFocused(false) },
+    onClick: mode !== undefined
+      ? () => {
+        openSession({
+          parentSessionId,
+          childSessionId: member.childId,
+          mode,
+        })
+      }
+      : undefined,
+  } satisfies React.ComponentProps<typeof UiButton>
   return (
-    <button
+    <UiButton variant="ghost" size="sm"
       type="button"
-      className={navigable ? css.memberButton : css.memberRow}
+      className={navigable ? MEMBER_BUTTON_CLASS : MEMBER_ROW_CLASS}
       data-member-status={member.status}
       aria-disabled={navigable ? undefined : true}
       aria-label={navigable ? t('member.open', { name }) : name}
       tabIndex={navigable ? undefined : -1}
-      onFocus={() => { setFocused(true) }}
-      onBlur={() => { setFocused(false) }}
-      onClick={mode !== undefined
-        ? () => {
-          openSession({
-            parentSessionId,
-            childSessionId: member.childId,
-            mode,
-          })
-        }
-        : undefined}
+      {...openHandlers}
     >
       {content}
-    </button>
+    </UiButton>
   )
 }
 
@@ -306,7 +312,7 @@ function PhaseSection({
 }) {
   return (
     <div
-      className={css.phase}
+      className="min-w-0"
       onMouseDownCapture={pendingCleanCollapse ? preventPendingHeaderFocus : undefined}
     >
       <StatusDisclosure
@@ -317,20 +323,20 @@ function PhaseSection({
         expandOnRowClick
         previewChevron={false}
         keepContentWhenOpen
-        rowClassName={css.phaseHeader}
-        contentClassName={css.headerContent}
-        contentLayoutClassName={css.headerContentLayout}
-        leadingClassName={css.phaseLeading}
-        titleClassName={css.phaseTitle}
+        rowClassName="box-border flex h-8 w-full min-w-0 items-center gap-1.5 focus-visible:rounded-md focus-visible:outline-[length:3px] focus-visible:outline-solid focus-visible:outline-[var(--ring,var(--primary))] focus-visible:-outline-offset-2"
+        contentClassName="flex-1"
+        contentLayoutClassName="gap-1.5"
+        leadingClassName="mr-0 inline-flex h-4 w-4 flex-none items-center justify-center text-inherit"
+        titleClassName="min-w-0 max-w-[42%] flex-[0_1_auto] truncate text-[length:max(0.625rem,calc(var(--dsh-content-font-size,var(--text-sm))_-_0.125rem))] leading-normal text-inherit"
         collapsedContent={(
           <>
-            <span className={css.separator} aria-hidden />
-            <span className={css.phaseCount} data-phase-count>{memberCount(phase.members.length, t)}</span>
-            <span className={css.phaseStatus} data-phase-status-text>{phaseStatusSummary(phase.members, t)}</span>
+            <span className={SEPARATOR_CLASS} aria-hidden />
+            <span className="min-w-0 flex-1 truncate text-[length:max(0.625rem,calc(var(--dsh-content-font-size,var(--text-sm))_-_0.125rem))] leading-normal text-inherit" data-phase-count>{memberCount(phase.members.length, t)}</span>
+            <span className="w-[132px] flex-none truncate text-right text-[length:max(0.625rem,calc(var(--dsh-content-font-size,var(--text-sm))_-_0.125rem))] leading-normal text-inherit" data-phase-status-text>{phaseStatusSummary(phase.members, t)}</span>
           </>
         )}
       >
-        <div ref={contentRef} className={css.members} onBlur={onContentBlur}>
+        <div ref={contentRef} className="flex min-w-0 flex-col gap-0.5 pl-[var(--workflow-indent)]" onBlur={onContentBlur}>
           {phase.members.map(member => (
             <MemberRow
               key={member.seq}
@@ -479,7 +485,7 @@ export function WorkflowRunPanel({ node, sessionId, useSessions, useSessionStatu
 
   return (
     <section
-      className={css.root}
+      className="w-full min-w-0 [--workflow-leading:16px] [--workflow-indent:calc(var(--workflow-leading)+6px)]"
       data-workflow-run
       data-run-status={node.data.status}
       onMouseDownCapture={disclosures.run.pendingCleanCollapse
@@ -494,9 +500,9 @@ export function WorkflowRunPanel({ node, sessionId, useSessions, useSessionStatu
         status={node.data.status}
         t={t}
       >
-        <div ref={runContentRef} className={css.phaseList} onBlur={settleRunBlur}>
+        <div ref={runContentRef} className="flex min-w-0 flex-col gap-1 pt-1 pl-[calc(8px+var(--workflow-indent))]" onBlur={settleRunBlur}>
           {node.data.phases.length === 0
-            ? <span className={css.empty}>{t('run.empty')}</span>
+            ? <span className="p-0 text-[length:max(0.625rem,calc(var(--dsh-content-font-size,var(--text-sm))_-_0.125rem))] leading-normal text-muted-foreground">{t('run.empty')}</span>
             : node.data.phases.map((phase) => {
               const facts = phaseDisclosureFacts(phase)
               const disclosure = disclosures.phases.get(phase.key) ?? initialDisclosureState(facts)

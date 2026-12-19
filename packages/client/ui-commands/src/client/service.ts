@@ -34,7 +34,7 @@ import type { CommandContribution, CommandDecoration, CommandUiContract } from '
 import type { CommandDescriptor } from './directory.ts'
 import { CommandDirectory } from './directory.ts'
 import { PopupSelectController } from './popup.ts'
-import { builtinRowFace, sectionRows } from './presentation.ts'
+import { hostMenuRow, sectionRows } from './presentation.ts'
 import { claimToken } from './resolution.ts'
 import type { TokenSegment } from './popup.ts'
 
@@ -168,6 +168,14 @@ export class CommandUiRuntime extends Service implements CommandUiContract {
     return () => { void dispose() }
   }
 
+  /** Open the same picker as a slash command without editing the draft. */
+  openPopup(name: string, session: ClientSessionContext): void {
+    const contribution = this.live.contributions.get(name)
+    if (contribution?.ui.kind !== 'popupSelect' || !contribution.available(session)) return
+    const scope = this.scopeFor(session.sessionId)
+    if (scope !== undefined) this.popupFor(scope).open(name, contribution.ui, session, null)
+  }
+
   /**
    * Close every open popup for a command whose options have become stale.
    * Pending loads and confirmations lose their binding; drafts stay intact.
@@ -229,11 +237,8 @@ export class CommandUiRuntime extends Service implements CommandUiContract {
     const seen = new Set<string>()
     for (const c of list) {
       seen.add(c.name)
-      rows.push({
-        name: c.name,
-        ...(builtinRowFace(c, this.t) ?? { description: c.description }),
-        ...(c.input !== undefined ? { hint: c.input.hint } : {}),
-      })
+      const row = hostMenuRow(c, this.t)
+      if (row !== undefined) rows.push(row)
     }
     for (const contribution of this.live.contributions.values()) {
       if (!contribution.available(session)) continue

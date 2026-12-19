@@ -1,7 +1,5 @@
 // @vitest-environment jsdom
 /** Tabs show loading, failure and the embedded Chat; titles follow the child; the root overlay renders notices and dialogs. */
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
 import type { ReactNode } from 'react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, within } from '@testing-library/react'
@@ -17,7 +15,7 @@ import {
 } from '../src/client/views.tsx'
 import { en } from '../src/client/locales.ts'
 
-const viewsCss = readFileSync(resolve(import.meta.dirname, '../src/client/views.module.css'), 'utf8')
+import styles from '../src/client/views.styles.ts'
 
 afterEach(cleanup)
 const t = makeTranslate({ ...commonEn, ...en })
@@ -46,9 +44,8 @@ it('shows loading and failure feedback before binding the retained child around 
 })
 
 it('paints the base ground and isolates the tab stacking context so a floating panel keeps its resize corner above the composer', () => {
-  const rootRule = /(?:^|\})\s*\.root\s*\{(?<body>[^}]*)\}/.exec(viewsCss)?.groups?.['body']
-  expect(rootRule).toContain('background: var(--dsw-alias-bg-base);')
-  expect(rootRule).toContain('isolation: isolate;')
+  expect(styles.root).toContain('bg-background')
+  expect(styles.root).toContain('isolate')
 })
 
 interface ContentInput {

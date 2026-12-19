@@ -2,7 +2,7 @@
  * The Subagent settings page, browser half: the delegation limits over the
  * `subagent` namespace and the models agents may choose over the
  * `subagent-model-selection` namespace, on one page with one save. The page
- * registers into the Plugins page's `plugins.item` slot while the Host serves
+ * registers into Plugins while the Host serves
  * either namespace and shows the sections it serves.
  */
 
@@ -83,11 +83,7 @@ export function apply(ctx: ClientContext): void {
   )
   ctx.effect(() => () => { models.dispose() }, 'ui-settings-subagent: model preference')
   ctx.effect(() => ctx.configForms.whileServed([SUBAGENT_NS, SUBAGENT_MODEL_SELECTION_NS], () => ctx.slots.inject('plugins.item', () => ctx.slots.register({
-    name: 'plugins.item',
-    id: 'subagent',
-    order: 10,
-    label: () => t('subagentTitle'),
-    locale: NS,
+    name: 'plugins.item', id: 'subagent', order: 10, label: () => t('subagentTitle'), locale: NS,
     inject: () => subagentCardFace(limitsFace, modelsFace),
   }, SubagentCard))), 'ui-settings-subagent: page')
 }

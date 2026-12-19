@@ -17,8 +17,8 @@ export const SHIELD_OUTLINE_PATH = 'M6.80132 2.14853C7.70663 1.80917 8.70422 1.8
 function productIcon(glyph: IconGlyph, weight: IconWeight): (props: IconProps) => React.JSX.Element {
   const { size: defaultSize, aspect: [width, height] = [1, 1] }: { size: number; aspect?: readonly [number, number] } = ICON_ARTWORK[glyph]
   const id = iconSymbolId(glyph, weight)
-  return ({ size = defaultSize, className }: IconProps) => (
-    <svg width={(size * width) / height} height={size} className={className} data-icon={id} aria-hidden="true">
+  return ({ size = defaultSize, className, ref }: IconProps) => (
+    <svg ref={ref} width={(size * width) / height} height={size} className={className} data-icon={id} aria-hidden="true">
       <use href={`#${id}`} />
     </svg>
   )

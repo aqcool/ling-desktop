@@ -12,7 +12,7 @@ import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
 import { allowAllAccess, bindSnapshotSelector } from '@deepseek-ai/dsh-client-test-runtime'
 import { FontSettingsGroup } from '../src/client/FontSettingsGroup.tsx'
 import type { FontSettingsGroupProps } from '../src/client/FontSettingsGroup.tsx'
-import { createFontRowStore } from '../src/client/settings-store.ts'
+import { createAppearanceRowStore } from '../src/client/settings-store.ts'
 
 // Every fixture carries the resource hook the resources plugin merges into GlobalStandardProps.
 const useResource = (() => ({ status: 'none' as const, value: undefined, failure: undefined, reload: () => {} })) as GlobalStandardProps['useResource']
@@ -47,8 +47,8 @@ const noAttention: AttentionSnapshot = new Map()
 const useSessionStatus: FontSettingsGroupProps['useSessionStatus'] = selector => selector(noAttention)
 
 function mount() {
-  const store = createFontRowStore().create()
-  store.actions.sync({ text: 14, code: 11, terminal: 13 }, { text: '', code: '"Iosevka"', terminal: '' }, 0)
+  const store = createAppearanceRowStore().create()
+  store.actions.sync({ ...store.getSnapshot(), fontFamilies: { text: '', code: '"Iosevka"', terminal: '' }, revision: 0 })
   const setFontFamily = vi.fn()
   const setFontSize = vi.fn()
   const props: FontSettingsGroupProps = {

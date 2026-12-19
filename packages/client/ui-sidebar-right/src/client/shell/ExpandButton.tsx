@@ -18,13 +18,12 @@ import type { ShortcutCatalogEntry } from '@deepseek-ai/dsh-client-shortcuts/cli
 import type { InjectFace, HostObservable } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { useCallback, type ReactNode } from 'react'
 import clsx from 'clsx'
-import { Button, IconPanelLeftOutlineRegular, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { TooltipContent, UiButton, TooltipTrigger, UiTooltip, IconPanelLeftOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsLocale, PropsRuntime, PropsStore } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
 // Type-only: the `useMobile` standard prop merge.
 import type {} from '@deepseek-ai/dsh-client-ui-responsive/client'
 import type { createSidebarRightStore } from '../stores.ts'
-import css from './ExpandButton.module.css'
 
 /** The button's props: the header corner seat, the shared store, and copy. */
 export type ExpandButtonProps =
@@ -43,18 +42,19 @@ export function ExpandButton({ sessionId, useStore, actions, t, useShortcuts, us
   const expand = useCallback(() => { actions.setExpanded(sessionId, true) }, [actions, sessionId])
   if (expanded && !mobile) return null
   return (
-    <Tooltip label={t('chrome.expand')} shortcutKeys={shortcut?.keys} side="bottom" delayMs={500} disabled={expanded}>
-      <Button
-        size="sm"
-        className={clsx(css.button, expanded && css.expanded)}
-        disabled={expanded}
-        aria-label={t('chrome.expandAria')}
-        aria-keyshortcuts={shortcut?.aria}
-        data-sidebar-right-expand
-        onClick={expand}
-      >
-        <IconPanelLeftOutlineRegular className={css.icon} />
-      </Button>
-    </Tooltip>
+    <UiTooltip delayMs={500} disabled={expanded}>
+      <TooltipTrigger asChild>
+        <UiButton type="button" variant="ghost" size="sm"
+          className={clsx('size-8 p-0', expanded && 'pointer-events-none invisible')}
+          disabled={expanded}
+          aria-label={t('chrome.expandAria')}
+          aria-keyshortcuts={shortcut?.aria}
+          data-sidebar-right-expand
+          onClick={expand}>
+          <IconPanelLeftOutlineRegular className="-scale-x-100" />
+        </UiButton>
+      </TooltipTrigger>
+      <TooltipContent side="bottom" portal={false} shortcutKeys={shortcut?.keys}>{t('chrome.expand')}</TooltipContent>
+    </UiTooltip>
   )
 }

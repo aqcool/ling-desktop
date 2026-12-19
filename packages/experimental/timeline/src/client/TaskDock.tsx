@@ -1,11 +1,7 @@
+import styles from './timeline.styles.ts'
 import { useCallback, useMemo, useState } from 'react'
 import type { MouseEvent, ReactNode } from 'react'
-import {
-  Button,
-  IconCloseOutlineRegular,
-  IconRightUpOutlineRegular,
-  Tooltip,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, TooltipContent, TooltipTrigger, UiTooltip, IconCloseOutlineRegular, IconRightUpOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ObservableSnapshot, PropsStore } from '@deepseek-ai/dsh-client-store'
 import type { ConfigFormSnapshot } from '@deepseek-ai/dsh-client-ui-settings/client'
@@ -86,16 +82,19 @@ export function TaskDock({
   const progress = overall?.progress ?? 0
   const removeLabel = t(removeFailed ? 'draftRemoveFailed' : 'removeDraftTree')
   return (
-    <section className="timeline-dock" aria-label={t('tasks')} data-current-tree={showingTree}>
+    <section className={styles.timelineDock} aria-label={t('tasks')} data-current-tree={showingTree}>
       {/* The toggle button gives keyboard access; its click reaches this handler like any other click on the bar. */}
       <div
-        className="timeline-dock-bar"
+        className={styles.timelineDockBar}
         data-status={overall?.status ?? 'pending'}
         onClick={() => { toggle(tree) }}
       >
-        <Tooltip label={tree.title} side="top" portal delayMs={500}>
-          <span className="timeline-dock-title">{tree.title}</span>
-        </Tooltip>
+        <UiTooltip delayMs={500}>
+          <TooltipTrigger asChild>
+            <span className={styles.timelineDockTitle}>{tree.title}</span>
+          </TooltipTrigger>
+          <TooltipContent side="top" portal>{tree.title}</TooltipContent>
+        </UiTooltip>
         <Progress
           value={progress}
           status={overall?.status ?? 'pending'}
@@ -104,34 +103,32 @@ export function TaskDock({
           parts={overall?.parts}
           t={t}
         />
-        <span className="timeline-dock-percent">{formatProgress(progress, decimals)}%</span>
-        <Tooltip
-          label={t('tasks')}
-          side="top"
-          align="end"
-          portal
-          delayMs={500}
-        >
-          <Button size="sm" className="timeline-dock-action timeline-dock-toggle">
-            <span className="timeline-dock-label timeline-dock-open">{t('openTaskTree')}</span>
-            <span className="timeline-dock-label timeline-dock-close">{t('closeTaskTree')}</span>
-            <IconRightUpOutlineRegular size={16} />
-          </Button>
-        </Tooltip>
+        <span className={styles.timelineDockPercent}>{formatProgress(progress, decimals)}%</span>
+        <UiTooltip delayMs={500}>
+          <TooltipTrigger asChild>
+            <UiButton type="button" variant="ghost" size="sm" className={`${styles.timelineDockAction} ${styles.timelineDockToggle}`}>
+              <span className={`${styles.timelineDockLabel} ${styles.timelineDockOpen}`}>{t('openTaskTree')}</span>
+              <span className={`${styles.timelineDockLabel} ${styles.timelineDockClose}`}>{t('closeTaskTree')}</span>
+              <IconRightUpOutlineRegular size={16} />
+            </UiButton>
+          </TooltipTrigger>
+          <TooltipContent side="top" portal align="end">{t('tasks')}</TooltipContent>
+        </UiTooltip>
         {draft ? (
-          <Tooltip label={removeLabel} side="top" portal>
-            <Button
-              size="sm"
-              className="timeline-dock-action timeline-dock-remove"
-              aria-label={removeLabel}
-              disabled={removing}
-              onClick={removeDraft}
-            >
-              <IconCloseOutlineRegular size={16} />
-            </Button>
-          </Tooltip>
+          <UiTooltip>
+            <TooltipTrigger asChild>
+              <UiButton type="button" variant="ghost" size="sm"
+                className={`${styles.timelineDockAction} ${styles.timelineDockRemove}`}
+                aria-label={removeLabel}
+                disabled={removing}
+                onClick={removeDraft}>
+                <IconCloseOutlineRegular size={16} />
+              </UiButton>
+            </TooltipTrigger>
+            <TooltipContent side="top" portal>{removeLabel}</TooltipContent>
+          </UiTooltip>
         ) : null}
-        <span className="timeline-dock-highlight" aria-hidden="true" />
+        <span className={styles.timelineDockHighlight} aria-hidden="true" />
       </div>
     </section>
   )

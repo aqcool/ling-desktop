@@ -12,13 +12,22 @@
  * has scrolled.
  */
 
+import { Tabs, TabsList, TabsTrigger, TooltipContent, TooltipTrigger, UiTooltip, UiButton, MenuNavigation, DropdownMenu, pulseMotion, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import {
   useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject, type UIEvent,
 } from 'react'
 import clsx from 'clsx'
 import {
-  Button, IconCheckOutlineRegular, IconChevronDownOutlineRegular, IconChevronLeftOutlineRegular, IconChevronUpOutlineRegular,
-  IconCopyOutlineRegular, IconEllipsisOutlineRegular, MarkdownText, Menu, MenuItemButton, Tooltip, type MenuEntry,
+  IconCheckOutlineRegular,
+  IconChevronDownOutlineRegular,
+  IconChevronLeftOutlineRegular,
+  IconChevronUpOutlineRegular,
+  IconCopyOutlineRegular,
+  IconEllipsisOutlineRegular,
+  MarkdownText,
+  DropdownMenuItem,
+  type MenuEntry,
+  DropdownMenuSeparator,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {
@@ -26,7 +35,7 @@ import type {
 } from '@deepseek-ai/dsh-experimental-forge/types'
 import type { RemoteResult } from '@deepseek-ai/dsh-typert-protocol'
 import type { ForgeReviewChangeRequest } from '../../types.ts'
-import loading from '../ChangesLoading.module.css'
+import loading from '../ChangesLoading.styles.ts'
 import { ChangeRequestPrimary, StatusMark, type ChangeRequestActions } from '../ChangeRequestCard.tsx'
 import { openOnLabel } from '../forge-copy.ts'
 import { formatAgo } from '../format.ts'
@@ -42,7 +51,7 @@ import { ReviewLabels } from './ReviewLabels.tsx'
 import { ActivitySkeleton, DescriptionSkeleton, HeaderSkeleton, StatusSkeleton } from './ReviewSkeleton.tsx'
 import { ReviewStatus } from './ReviewStatus.tsx'
 import { TONE_LABEL, type ChangeRequestTone } from '../status.ts'
-import css from './ReviewPage.module.css'
+import css from './ReviewPage.styles.ts'
 
 type Translate = PropsLocale<typeof NS>['t']
 
@@ -380,26 +389,36 @@ function StateMenu({ frame, life, changes, name, changeState, children, t }: {
   const items = useMemo((): MenuEntry[] => MENU_STATES
     .filter(state => state === life || changes.some(change => STATE_AFTER[change] === state))
     .map(state => ({ id: state, label: t(TONE_LABEL[state]) })), [changes, life, t])
+  const handleButtonClick = useCallback(() => { if (open) close(); else setOpen(true) }, [open, close, setOpen])
   return (
-    <Menu
-      open={open}
-      onClose={close}
-      portal
-      items={items}
-      selectedId={closing ? 'closed' : life}
-      onSelect={select}
-      anchor={(
-        <button type="button" className={clsx(css.stateChip, css.stateChipButton)} data-tone={life} aria-haspopup="menu" aria-expanded={open}
-          disabled={busy} data-forge-review-state="" onClick={() => { if (open) close(); else setOpen(true) }}>
-          {children}
-          <IconChevronDownOutlineRegular size={12} />
-        </button>
-      )}
-    >
-      {closing && (
-        <MenuItemButton separatorBefore danger onSelect={confirmClose}>{t('reviewPage.closeConfirm', { name })}</MenuItemButton>
-      )}
-    </Menu>
+    <DropdownMenu open={open} modal={false}>
+      <MenuNavigation
+        open={open}
+        onClose={close}
+        portal
+        items={items}
+        selectedId={closing ? 'closed' : life}
+        onSelect={select}
+        anchor={(
+          <UiButton variant="ghost" size="sm" type="button" className={clsx(css.stateChip, css.stateChipButton)} data-tone={life} aria-haspopup="menu" aria-expanded={open}
+            disabled={busy} data-forge-review-state="" onClick={handleButtonClick}>
+            {children}
+            <IconChevronDownOutlineRegular size={12} />
+          </UiButton>
+        )} entries={<>
+          {closing && (
+            <div className="ling-menu-item-wrap relative"><DropdownMenuSeparator className="ling-menu-separator [.ling-menu-item-wrap:first-child>&]:hidden [.ling-menu-separator+.ling-menu-item-wrap>&]:hidden" /><DropdownMenuItem variant="destructive" onSelect={confirmClose}>{t('reviewPage.closeConfirm', { name })}</DropdownMenuItem></div>
+          )}
+        </>}>
+        {({ anchor, anchorProps, triggerProps, content }) => (
+          <span {...anchorProps}>
+            {anchor}
+            {triggerProps !== undefined && <DropdownMenuTrigger asChild><span {...triggerProps} /></DropdownMenuTrigger>}
+            {content !== undefined && <DropdownMenuContent {...content} />}
+          </span>
+        )}
+      </MenuNavigation>
+    </DropdownMenu>
   )
 }
 
@@ -416,9 +435,9 @@ function ReadyButton({ frame, markReady, t }: {
     void markReady(frame).finally(() => { setBusy(false) })
   }, [frame, markReady])
   return (
-    <Button size="sm" variant="outline" className={css.readyAction} disabled={busy} onClick={submit}>
+    <UiButton type="button" variant="outline" size="sm" className={css.readyAction} disabled={busy} onClick={submit}>
       {t('change.markReady')}
-    </Button>
+    </UiButton>
   )
 }
 
@@ -479,42 +498,65 @@ function LinkActions({ url, forge, actions, onRefresh, t }: {
     { id: 'copy', label: t('change.copy') },
     { id: 'refresh', label: t('reviewPage.refresh') },
   ]
+  const buttonHandlers = { onClick: () => { actions.openLink(url) } } satisfies React.ComponentProps<typeof UiButton>
+  const moreHandlers = { onClick: () => { setOpen(!open) } } satisfies React.ComponentProps<typeof UiButton>
   return (
     <>
       <span className={css.linkActions} data-forge-review-actions="">
-        <Tooltip label={openLabel} side="bottom">
-          <button type="button" className={css.iconButton} aria-label={openLabel} onClick={() => { actions.openLink(url) }}>
-            <ForgeGlyph forge={forge?.forge ?? null} size={16} />
-          </button>
-        </Tooltip>
-        <Tooltip label={t(copied ? 'reviewPage.copied' : 'reviewPage.copyLink')} side="bottom">
-          <button type="button" className={css.iconButton} aria-label={t('reviewPage.copyLink')} onClick={copy}>
-            {copied ? <IconCheckOutlineRegular size={16} className={css.copied} /> : <IconCopyOutlineRegular size={16} />}
-          </button>
-        </Tooltip>
-        <Tooltip label={t('reviewPage.refresh')} side="bottom" align="end">
-          <button type="button" className={css.iconButton} aria-label={t('reviewPage.refresh')} onClick={refresh}>
-            <RefreshGlyph busy={refreshing} size={16} />
-          </button>
-        </Tooltip>
+        <UiTooltip>
+          <TooltipTrigger asChild>
+            <UiButton variant="ghost" size="sm" type="button" className={css.iconButton} aria-label={openLabel} {...buttonHandlers}>
+              <ForgeGlyph forge={forge?.forge ?? null} size={16} />
+            </UiButton>
+          </TooltipTrigger>
+          <TooltipContent side="bottom" portal={false}>{openLabel}</TooltipContent>
+        </UiTooltip>
+        <UiTooltip>
+          <TooltipTrigger asChild>
+            <UiButton variant="ghost" size="sm" type="button" className={css.iconButton} aria-label={t('reviewPage.copyLink')} onClick={copy}>
+              {copied ? <IconCheckOutlineRegular size={16} className={css.copied} /> : <IconCopyOutlineRegular size={16} />}
+            </UiButton>
+          </TooltipTrigger>
+          <TooltipContent side="bottom" portal={false}>{t(copied ? 'reviewPage.copied' : 'reviewPage.copyLink')}</TooltipContent>
+        </UiTooltip>
+        <UiTooltip>
+          <TooltipTrigger asChild>
+            <UiButton variant="ghost" size="sm" type="button" className={css.iconButton} aria-label={t('reviewPage.refresh')} onClick={refresh}>
+              <RefreshGlyph busy={refreshing} size={16} />
+            </UiButton>
+          </TooltipTrigger>
+          <TooltipContent side="bottom" portal={false} align="end">{t('reviewPage.refresh')}</TooltipContent>
+        </UiTooltip>
       </span>
       <span className={css.moreAction}>
-        <Menu
-          open={open}
-          onClose={close}
-          portal
-          align="end"
-          anchor={(
-            <Tooltip label={t('reviewPage.more')} side="bottom">
-              <button type="button" className={css.iconButton} aria-label={t('reviewPage.more')} aria-haspopup="menu" aria-expanded={open}
-                onClick={() => { setOpen(!open) }}>
-                <IconEllipsisOutlineRegular size={16} />
-              </button>
-            </Tooltip>
-          )}
-          items={items}
-          onSelect={select}
-        />
+        <DropdownMenu open={open} modal={false}>
+          <MenuNavigation
+            open={open}
+            onClose={close}
+            portal
+            align="end"
+            anchor={(
+              <UiTooltip>
+                <TooltipTrigger asChild>
+                  <UiButton variant="ghost" size="icon-sm" type="button" className={css.iconButton} aria-label={t('reviewPage.more')} aria-haspopup="menu" aria-expanded={open}
+                    {...moreHandlers}>
+                    <IconEllipsisOutlineRegular size={16} />
+                  </UiButton>
+                </TooltipTrigger>
+                <TooltipContent side="bottom" portal={false}>{t('reviewPage.more')}</TooltipContent>
+              </UiTooltip>
+            )}
+            items={items}
+            onSelect={select} >
+            {({ anchor, anchorProps, triggerProps, content }) => (
+              <span {...anchorProps}>
+                {anchor}
+                {triggerProps !== undefined && <DropdownMenuTrigger asChild><span {...triggerProps} /></DropdownMenuTrigger>}
+                {content !== undefined && <DropdownMenuContent {...content} />}
+              </span>
+            )}
+          </MenuNavigation>
+        </DropdownMenu>
       </span>
     </>
   )
@@ -555,7 +597,7 @@ function Summary({ frame, snapshot, description, readActivity, addComment, onOpe
               : (
                 <div className={css.notice} role="status">
                   <span>{t('reviewPage.descriptionFailed', { message: description.failure })}</span>
-                  <Button size="sm" variant="outline" onClick={description.retry}>{t('retry')}</Button>
+                  <UiButton type="button" variant="outline" size="sm" onClick={description.retry}>{t('retry')}</UiButton>
                 </div>
               )
             : markdown.trim() === ''
@@ -614,19 +656,22 @@ export function ReviewDetail({
     const toggleLabel = t(navigation.listHidden ? 'reviewPage.showList' : 'reviewPage.hideList')
     listToggle = (
       <>
-        <button type="button" className={clsx(css.iconButton, css.backButton, css.namedButton)} onClick={navigation.onBack}>
+        <UiButton variant="ghost" size="sm" type="button" className={clsx(css.iconButton, css.backButton, css.namedButton)} onClick={navigation.onBack}>
           <IconChevronLeftOutlineRegular size={16} />
           {pageName}
           {action(t('reviewPage.back'))}
-        </button>
-        <Tooltip label={toggleLabel} side="bottom">
-          <button type="button" className={clsx(css.iconButton, css.listToggle, navigation.listHidden && css.namedButton)}
-            aria-pressed={!navigation.listHidden} onClick={navigation.onToggleList}>
-            <ListPanelGlyph />
-            {navigation.listHidden && pageName}
-            {action(toggleLabel)}
-          </button>
-        </Tooltip>
+        </UiButton>
+        <UiTooltip>
+          <TooltipTrigger asChild>
+            <UiButton variant="ghost" size="sm" type="button" className={clsx(css.iconButton, css.listToggle, navigation.listHidden && css.namedButton)}
+              aria-pressed={!navigation.listHidden} onClick={navigation.onToggleList}>
+              <ListPanelGlyph />
+              {navigation.listHidden && pageName}
+              {action(toggleLabel)}
+            </UiButton>
+          </TooltipTrigger>
+          <TooltipContent side="bottom" portal={false}>{toggleLabel}</TooltipContent>
+        </UiTooltip>
       </>
     )
   }
@@ -649,8 +694,8 @@ export function ReviewDetail({
           <header className={css.detailHeader}>
             <div className={css.detailBar}>
               {listToggle}
-              <span className={clsx(loading.fill, css.skeletonChip)} aria-hidden="true" />
-              <span className={clsx(loading.fill, css.skeletonRepository)} aria-hidden="true" />
+              <span ref={pulseMotion} className={clsx(loading.fill, css.skeletonChip)} aria-hidden="true" />
+              <span ref={pulseMotion} className={clsx(loading.fill, css.skeletonRepository)} aria-hidden="true" />
               <span className={css.labelsSlot} />
               <span className={css.headerActions}>{links}</span>
             </div>
@@ -679,7 +724,7 @@ export function ReviewDetail({
           <p className={css.emptyTitle}>{t('reviewPage.unrecognized')}</p>
           <p className={css.emptyHint}>{t('reviewPage.unrecognizedHint')}</p>
           {onAddHost !== undefined && (
-            <div className={css.actions}><Button size="sm" variant="outline" onClick={onAddHost}>{t('reviewPage.addHost')}</Button></div>
+            <div className={css.actions}><UiButton type="button" variant="outline" size="sm" onClick={onAddHost}>{t('reviewPage.addHost')}</UiButton></div>
           )}
         </>
       )
@@ -689,8 +734,8 @@ export function ReviewDetail({
           <p className={css.emptyTitle}>{failure === undefined ? t('reviewPage.loadFailed') : t(FAILURE[failure.code])}</p>
           {failure !== undefined && failure.message !== '' && <p className={css.emptyHint}>{failure.message}</p>}
           <div className={css.actions}>
-            <Button size="sm" variant="outline" onClick={retryDetail}>{t('retry')}</Button>
-            <Button size="sm" variant="outline" onClick={openDetail}>{openOnLabel(t, forge?.label ?? null)}</Button>
+            <UiButton type="button" variant="outline" size="sm" onClick={retryDetail}>{t('retry')}</UiButton>
+            <UiButton type="button" variant="outline" size="sm" onClick={openDetail}>{openOnLabel(t, forge?.label ?? null)}</UiButton>
           </div>
         </>
       )
@@ -730,6 +775,13 @@ export function ReviewDetail({
         <span className={css.tabBadge} aria-label={t('reviewPage.chatQuotes', { count: unseenQuotes })}>{unseenQuotes}</span>
       )}</>
   const foldLabel = t(fold.folded ? 'reviewPage.unfoldHeader' : 'reviewPage.foldHeader')
+  const buttonHandlers = { onClick: toggleStatus } satisfies React.ComponentProps<typeof UiButton>
+  const tabsHandlers = {
+    onValueChange: (value) => {
+      const next = TAB_ORDER.find(key => key === value)
+      if (next !== undefined) onTab(next)
+    },
+  } satisfies React.ComponentProps<typeof Tabs>
   return (
     <div className={css.detail} data-forge-review-detail={url}>
       <header className={css.detailHeader} data-folded={fold.folded ? '' : undefined}>
@@ -754,12 +806,15 @@ export function ReviewDetail({
                   t={t} />
               )}
             <LinkActions url={snapshot.url} forge={forge} actions={actions} onRefresh={actions.retry} t={t} />
-            <Tooltip label={foldLabel} side="bottom" align="end">
-              <button type="button" className={clsx(css.iconButton, css.foldToggle)} aria-label={foldLabel} aria-expanded={!fold.folded}
-                aria-controls={foldId} data-forge-review-header-fold="" onClick={fold.toggle}>
-                {fold.folded ? <IconChevronDownOutlineRegular size={16} /> : <IconChevronUpOutlineRegular size={16} />}
-              </button>
-            </Tooltip>
+            <UiTooltip>
+              <TooltipTrigger asChild>
+                <UiButton variant="ghost" size="sm" type="button" className={clsx(css.iconButton, css.foldToggle)} aria-label={foldLabel} aria-expanded={!fold.folded}
+                  aria-controls={foldId} data-forge-review-header-fold="" onClick={fold.toggle}>
+                  {fold.folded ? <IconChevronDownOutlineRegular size={16} /> : <IconChevronUpOutlineRegular size={16} />}
+                </UiButton>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" portal={false} align="end">{foldLabel}</TooltipContent>
+            </UiTooltip>
           </span>
         </div>
         <div className={css.headerFold} id={foldId}>
@@ -775,22 +830,26 @@ export function ReviewDetail({
           </div>
         </div>
         <div className={css.tabRow}>
-          <div className={css.tabs} role="tablist" aria-label={t('reviewPage.tabs')}>
-            {TAB_ORDER.map(value => (
-              <button key={value} type="button" role="tab" className={css.tab} aria-selected={tab === value} id={`forge-review-tab-${value}`}
-                aria-controls="forge-review-panel" onClick={() => { onTab(value) }}>
-                {tabLabel(value)}
-              </button>
-            ))}
-          </div>
+          <Tabs className="min-w-0 overflow-x-auto" value={tab} {...tabsHandlers}>
+            <TabsList aria-label={t('reviewPage.tabs')}>
+              {TAB_ORDER.map(value => (
+                <TabsTrigger key={value} value={value} id={`forge-review-tab-${value}`} aria-controls="forge-review-panel">
+                  {tabLabel(value)}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
           {/* The button is its mark alone, so the tooltip and the accessible name say what it opens. */}
-          <Tooltip label={statusLabel} side="bottom" align="end" portal delayMs={500} disabled={statusShown}>
-            <button ref={statusToggle} type="button" className={css.statusToggle} aria-label={statusLabel} aria-expanded={statusShown}
-              aria-controls={statusShown ? statusId : undefined} data-forge-review-status-toggle={docks ? 'docked' : 'floating'}
-              onClick={toggleStatus} onPointerDownCapture={dismiss.onPointerDownCapture} onKeyDown={dismiss.onKeyDown}>
-              <StatusMark snapshot={snapshot} />
-            </button>
-          </Tooltip>
+          <UiTooltip delayMs={500} disabled={statusShown}>
+            <TooltipTrigger asChild>
+              <UiButton variant="ghost" size="sm" ref={statusToggle} type="button" className={css.statusToggle} aria-label={statusLabel} aria-expanded={statusShown}
+                aria-controls={statusShown ? statusId : undefined} data-forge-review-status-toggle={docks ? 'docked' : 'floating'}
+                {...buttonHandlers} onPointerDownCapture={dismiss.onPointerDownCapture} onKeyDown={dismiss.onKeyDown}>
+                <StatusMark snapshot={snapshot} />
+              </UiButton>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" portal align="end">{statusLabel}</TooltipContent>
+          </UiTooltip>
         </div>
       </header>
       <div className={css.panelHost}>

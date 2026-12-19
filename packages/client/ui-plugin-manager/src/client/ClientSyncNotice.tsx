@@ -4,7 +4,7 @@ import { StateDot } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { ClientEntryState } from '@deepseek-ai/dsh-client-modules/client'
 import { FailureNotice } from './FailureNotice.tsx'
 import type { Translate } from './presentation.ts'
-import css from './PluginManagerPage.module.css'
+import css from './PluginManagerPage.styles.ts'
 
 /**
  * Show what the page's module system reports; it is independent of the Host's bundle list.

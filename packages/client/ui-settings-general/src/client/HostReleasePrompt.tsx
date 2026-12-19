@@ -1,11 +1,10 @@
 /** Confirmation shown when this page reconnects to a Host running another release. */
 import clsx from 'clsx'
-import { Button, Modal } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { DialogContent, Dialog, UiButton, DialogFooter, DialogHeader, DialogDescription, DialogTitle } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { ClientReleaseChange, WebBootRelease } from '@deepseek-ai/dsh-client-modules/client'
 import type { HostObservable, InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 // Type-only: pulls ui-layout's SlotMap merge (the 'shell.overlay' entry).
 import type {} from '@deepseek-ai/dsh-client-ui-layout/client'
-import css from './HostReleasePrompt.module.css'
 
 /** Registrant-private face: the page's release change and its two decisions. */
 export type HostReleasePromptInjected = {
@@ -43,10 +42,10 @@ function transitionText(from: WebBootRelease | undefined, to: WebBootRelease | u
 function Transition({ label, from, to, done }: { label: string; from: string; to: string; done: boolean }) {
   return (
     <>
-      <span className={css.label}>{label}</span>
-      <span className={clsx(css.release, done ? css.faded : css.solid)}>{from}</span>
-      <span aria-hidden="true" className={clsx(css.line, done ? css.done : css.pending)} />
-      <span className={clsx(css.release, done ? css.solid : css.faded)}>{to}</span>
+      <span className="text-sm text-muted-foreground">{label}</span>
+      <span className={clsx('font-mono text-xs tabular-nums', done ? 'text-muted-foreground/70' : 'font-medium text-foreground')}>{from}</span>
+      <span aria-hidden="true" className={clsx('h-px flex-1', done ? 'bg-foreground/30' : 'border-t border-dashed border-muted-foreground/40')} />
+      <span className={clsx('font-mono text-xs tabular-nums', done ? 'font-medium text-foreground' : 'text-muted-foreground/70')}>{to}</span>
     </>
   )
 }
@@ -65,25 +64,26 @@ export function HostReleasePrompt({ useReleaseChange, dismissRelease, reloadPage
   const [serviceFrom, serviceTo] = transitionText(change.previous, change.host, unknown)
   const [pageFrom, pageTo] = transitionText(change.page, change.host, unknown)
   return (
-    <Modal
-      open
-      title={t('hostRelease.title')}
-      description={t('hostRelease.description')}
-      closeLabel={t('hostRelease.later')}
-      onClose={dismissRelease}
-      className={clsx(css.dialog)}
-      footer={(
-        <>
+    <Dialog open onOpenChange={dismissRelease}>
+      <DialogContent aria-label={t('hostRelease.title')} closeLabel={t('hostRelease.later')} className="flex max-h-[calc(100dvh-48px)] flex-col overflow-hidden max-w-md">
+        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
+          <DialogHeader className="pr-6">
+            <DialogTitle>{t('hostRelease.title')}</DialogTitle>
+            <DialogDescription>{t('hostRelease.description')}</DialogDescription>
+          </DialogHeader>
+          <div>
+            <div className="grid grid-cols-[auto_auto_minmax(24px,1fr)_auto] items-center gap-x-3 gap-y-2 rounded-xl border border-border/70 bg-muted/35 p-3">
+              <Transition label={t('hostRelease.service')} from={serviceFrom} to={serviceTo} done />
+              <Transition label={t('hostRelease.page')} from={pageFrom} to={pageTo} done={false} />
+            </div>
+          </div>
+        </div>
+        <DialogFooter>
           {/* The dialog opens without a user gesture, so focus lands on keeping the page: a pending Enter must not reload it. */}
-          <Button variant="outline" data-modal-autofocus onClick={dismissRelease}>{t('hostRelease.later')}</Button>
-          <Button variant="primary" onClick={reloadPage}>{t('hostRelease.reload')}</Button>
-        </>
-      )}
-    >
-      <div className={css.transitions}>
-        <Transition label={t('hostRelease.service')} from={serviceFrom} to={serviceTo} done />
-        <Transition label={t('hostRelease.page')} from={pageFrom} to={pageTo} done={false} />
-      </div>
-    </Modal>
+          <UiButton type="button" variant="outline" data-modal-autofocus onClick={dismissRelease}>{t('hostRelease.later')}</UiButton>
+          <UiButton type="button" onClick={reloadPage}>{t('hostRelease.reload')}</UiButton>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   )
 }

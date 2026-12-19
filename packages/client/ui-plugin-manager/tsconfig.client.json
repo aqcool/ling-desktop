@@ -68,7 +68,6 @@
     }
   ],
   "include": [
-    "src/client",
-    "src/css-modules.d.ts"
+    "src/client"
   ]
 }

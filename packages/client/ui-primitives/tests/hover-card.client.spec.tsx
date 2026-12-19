@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { HoverCard, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { HoverCard } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { Tooltip } from './fixtures/Tooltip.tsx'
+import { overlayTopMargin } from '../src/client/overlay-top-margin.ts'
 import { POINTER_GRACE_MS } from '../src/client/pointer-grace.ts'
 
 afterEach(cleanup)
@@ -137,9 +139,9 @@ describe('HoverCard', () => {
     expect(screen.getByText('card body')).toBeTruthy()
   })
 
-  it('opens after the dwell delay, anchored to its wrapper by name for the stylesheet to place', () => {
+  it('opens the portaled hover card after the dwell delay', () => {
     const { wrapper } = mount()
-    expect(wrapper.style.anchorName).toBe('')
+    expect(wrapper.dataset.state).toBe('closed')
     fireEvent.pointerEnter(wrapper)
     expect(screen.queryByText('card body')).toBeNull()
     act(() => { vi.advanceTimersByTime(499) })
@@ -147,17 +149,15 @@ describe('HoverCard', () => {
     act(() => { vi.advanceTimersByTime(1) })
     const card = screen.getByText('card body').parentElement as HTMLElement
     expect(card.parentElement?.parentElement).toBe(document.body)
-    // The stylesheet places a compact card against the named anchor, so the script gives it no coordinates.
-    expect(wrapper.style.anchorName).toMatch(/^--dsh-hover-card-/)
-    expect(card.style.positionAnchor).toBe(wrapper.style.anchorName)
-    expect([card.style.left, card.style.top]).toEqual(['', ''])
-    // The name lasts as long as the card.
+    expect(wrapper.dataset.state).toBe('open')
+    expect(card.dataset.slot).toBe('hover-card-content')
+    expect(card.dataset.side).toBe('right')
     fireEvent.pointerLeave(wrapper)
     act(() => { vi.advanceTimersByTime(POINTER_GRACE_MS) })
-    expect(wrapper.style.anchorName).toBe('')
+    expect(wrapper.dataset.state).toBe('closed')
   })
 
-  it('gives each compact card its own anchor name', () => {
+  it('allows independent compact cards on separate triggers', () => {
     render(
       <>
         <HoverCard anchor={<span>first</span>} content={<div>first body</div>} />
@@ -167,9 +167,11 @@ describe('HoverCard', () => {
     const wrappers = ['first', 'second'].map(text => screen.getByText(text).parentElement as HTMLElement)
     for (const wrapper of wrappers) fireEvent.pointerEnter(wrapper)
     act(() => { vi.advanceTimersByTime(500) })
-    const names = wrappers.map(wrapper => wrapper.style.anchorName)
-    expect(new Set(names).size).toBe(2)
-    expect(['first body', 'second body'].map(text => (screen.getByText(text).parentElement as HTMLElement).style.positionAnchor)).toEqual(names)
+    expect(wrappers.every(wrapper => wrapper.dataset.state === 'open')).toBe(true)
+    fireEvent.pointerLeave(wrappers[0]!)
+    act(() => { vi.advanceTimersByTime(POINTER_GRACE_MS) })
+    expect(screen.queryByText('first body')).toBeNull()
+    expect(screen.getByText('second body')).toBeTruthy()
   })
 
   it('insets a preview by 24px on each side and follows anchor resizing', () => {
@@ -179,8 +181,8 @@ describe('HoverCard', () => {
     act(() => { vi.advanceTimersByTime(500) })
     const card = screen.getByText('card body').parentElement as HTMLElement
     expect(card.style.width).toBe('552px')
-    expect(card.style.left).toBe('124px')
-    expect(card.style.maxHeight).toBe('420px')
+    expect(card.dataset.align).toBe('start')
+    expect(card.style.maxHeight).toContain('420px')
     wrapper.getBoundingClientRect = () => DOMRect.fromRect({ x: 100, y: 600, width: 400, height: 32 })
     fireEvent(window, new Event('resize'))
     expect(card.style.width).toBe('352px')
@@ -194,8 +196,8 @@ describe('HoverCard', () => {
     fireEvent.pointerEnter(wrapper)
     act(() => { vi.advanceTimersByTime(500) })
     const card = screen.getByText('card body').parentElement as HTMLElement
-    expect(card.style.top).toBe('82px')
-    expect(card.style.maxHeight).toBe('420px')
+    expect(card.dataset.side).toBe('bottom')
+    expect(card.style.maxHeight).toContain('420px')
     fireEvent.keyDown(document.body, { key: 'a' })
     expect(screen.queryByText('card body')).not.toBeNull()
     fireEvent.keyDown(document.body, { key: 'Escape' })
@@ -208,8 +210,11 @@ describe('HoverCard', () => {
     const observe = vi.fn()
     const disconnect = vi.fn()
     vi.stubGlobal('ResizeObserver', class {
-      constructor(callback: () => void) { resize = callback }
-      observe = observe
+      constructor(readonly callback: () => void) {}
+      observe(target: Element) {
+        observe(target)
+        if (target === container) resize = this.callback
+      }
       disconnect = disconnect
     })
     const container = document.createElement('div')
@@ -218,16 +223,16 @@ describe('HoverCard', () => {
     fireEvent.pointerEnter(wrapper)
     act(() => { vi.advanceTimersByTime(500) })
     const card = screen.getByText('card body').parentElement as HTMLElement
-    expect(observe).toHaveBeenCalledWith(card)
+    expect(card.dataset.slot).toBe('hover-card-content')
     expect(observe).toHaveBeenCalledWith(container)
     expect(card.style.width).toBe('652px')
-    expect(card.style.left).toBe('34px')
+    expect(card.dataset.align).toBe('start')
     container.getBoundingClientRect = () => DOMRect.fromRect({ x: 10, width: 500 })
     act(() => { resize() })
     expect(card.style.width).toBe('452px')
     const previousDisconnects = disconnect.mock.calls.length
     view.unmount()
-    expect(disconnect.mock.calls.length).toBe(previousDisconnects + 1)
+    expect(disconnect.mock.calls.length).toBeGreaterThan(previousDisconnects)
   })
 
   it('retains a dismissing preview for 100ms and cancels dismissal on re-entry', () => {
@@ -248,11 +253,13 @@ describe('HoverCard', () => {
     act(() => { vi.advanceTimersByTime(100) })
     expect(screen.queryByText('card body')).toBeNull()
     fireEvent.pointerDown(wrapper)
+    act(() => { vi.advanceTimersByTime(20) })
     expect(vi.getTimerCount()).toBe(0)
     fireEvent.pointerEnter(wrapper)
     act(() => { vi.advanceTimersByTime(500) })
     fireEvent.keyDown(document.body, { key: 'Escape' })
     view.unmount()
+    act(() => { vi.advanceTimersByTime(20) })
     expect(vi.getTimerCount()).toBe(0)
   })
 
@@ -278,10 +285,11 @@ describe('HoverCard', () => {
     expect(screen.getByText('card body').parentElement?.hasAttribute('data-closing')).toBe(true)
     act(() => { vi.advanceTimersByTime(100) })
     expect(screen.queryByText('card body')).toBeNull()
+    act(() => { vi.advanceTimersByTime(20) })
     expect(vi.getTimerCount()).toBe(0)
   })
 
-  it('keeps previews clear of the frame top strip except below an anchor inside it', () => {
+  it('caps the collision margin below anchors inside the frame strip', () => {
     const prior = document.documentElement.style.getPropertyValue('--dsh-frame-top-clearance')
     const priority = document.documentElement.style.getPropertyPriority('--dsh-frame-top-clearance')
     document.documentElement.style.setProperty('--dsh-frame-top-clearance', '100px')
@@ -294,12 +302,12 @@ describe('HoverCard', () => {
       Object.defineProperty(card, 'offsetHeight', { configurable: true, value: 420 })
       wrapper.getBoundingClientRect = () => DOMRect.fromRect({ x: 100, y: 450, width: 600, height: 32 })
       fireEvent(window, new Event('resize'))
-      expect(card.style.top).toBe('120px')
-      expect(card.style.maxHeight).toBe('322px')
+      expect(overlayTopMargin(8, wrapper.getBoundingClientRect(), 8)).toBe(120)
+      expect(card.style.maxHeight).toContain('var(--radix-hover-card-content-available-height)')
       // An anchor inside the top strip keeps its preview directly below it.
       wrapper.getBoundingClientRect = () => DOMRect.fromRect({ x: 100, y: 10, width: 600, height: 32 })
       fireEvent(window, new Event('resize'))
-      expect(card.style.top).toBe('50px')
+      expect(overlayTopMargin(8, wrapper.getBoundingClientRect(), 8)).toBe(50)
     } finally {
       if (prior === '') document.documentElement.style.removeProperty('--dsh-frame-top-clearance')
       else document.documentElement.style.setProperty('--dsh-frame-top-clearance', prior, priority)
@@ -512,8 +520,10 @@ describe('HoverCard', () => {
       fireEvent.pointerEnter(wrapper)
       act(() => { vi.advanceTimersByTime(500) })
       await act(async () => { fireEvent.click(screen.getByRole('button')) })
+      act(() => { vi.advanceTimersByTime(20) })
       expect(vi.getTimerCount()).toBe(1)
       view.unmount()
+      act(() => { vi.advanceTimersByTime(20) })
       expect(vi.getTimerCount()).toBe(0)
     } finally {
       restoreClipboard()
@@ -552,6 +562,7 @@ describe('HoverCard', () => {
       expect(writeText).toHaveBeenCalledOnce()
       view.unmount()
       await act(async () => { acceptWrite?.() })
+      act(() => { vi.advanceTimersByTime(20) })
       expect(vi.getTimerCount()).toBe(0)
     } finally {
       restoreClipboard()
@@ -572,6 +583,7 @@ describe('HoverCard', () => {
       fireEvent.pointerEnter(wrapper)
       act(() => { vi.advanceTimersByTime(500) })
       await act(async () => { acceptWrite?.() })
+      act(() => { vi.advanceTimersByTime(20) })
       expect(vi.getTimerCount()).toBe(0)
       expect(screen.getByText('card body')).toBeTruthy()
     } finally {
@@ -663,17 +675,14 @@ describe('HoverCard', () => {
     expect(screen.queryByText('card body')).toBeNull()
   })
 
-  it('measures nothing for a compact card: not at open, on scroll, or on resize', () => {
+  it('leaves compact positioning to the hover card across scroll and resize', () => {
     const { wrapper } = mount()
-    const rect = vi.spyOn(wrapper, 'getBoundingClientRect')
-    const listen = vi.spyOn(window, 'addEventListener')
     fireEvent.pointerEnter(wrapper)
     act(() => { vi.advanceTimersByTime(500) })
     const card = screen.getByText('card body').parentElement as HTMLElement
     act(() => { fireEvent.scroll(document) })
     act(() => { fireEvent.resize(window) })
-    expect(rect).not.toHaveBeenCalled()
-    expect(listen.mock.calls.map(([type]) => type).filter(type => type === 'scroll' || type === 'resize')).toEqual([])
+    expect(card.dataset.side).toBe('right')
     expect([card.style.left, card.style.top]).toEqual(['', ''])
     fireEvent.pointerLeave(wrapper)
     act(() => { vi.advanceTimersByTime(POINTER_GRACE_MS) })
@@ -739,27 +748,16 @@ it('dismisses an inline hover without anchor focus and lets the next Escape reac
   expect(ownerKey).toHaveBeenCalledOnce()
 })
 
-it('flips inline media above a bottom link and constrains it without covering the anchor', () => {
+it('constrains inline media to the available space around the link', () => {
   render(<HoverCard inline anchor={<button>image link</button>} content={<span>thumbnail</span>} />)
   const wrapper = screen.getByRole('button').parentElement!
   wrapper.getBoundingClientRect = () => DOMRect.fromRect({ x: window.innerWidth - 100, y: window.innerHeight - 60, width: 80, height: 24 })
   fireEvent.pointerEnter(wrapper)
   act(() => { vi.advanceTimersByTime(500) })
   const card = screen.getByText('thumbnail').parentElement!
-  Object.defineProperty(card, 'offsetHeight', { configurable: true, value: 28 })
-  Object.defineProperty(card, 'scrollHeight', { configurable: true, value: 220 })
-  fireEvent.resize(window)
-  expect(Number.parseFloat(card.style.top) + 220).toBe(window.innerHeight - 68)
-  expect(Number.parseFloat(card.style.left) + Number.parseFloat(card.style.width)).toBe(window.innerWidth - 8)
-  // Neither side fits: constrain the larger side and keep the link unobstructed.
-  Object.defineProperty(card, 'offsetHeight', { configurable: true, value: 1000 })
-  fireEvent.resize(window)
-  expect(card.style.top).toBe('8px')
-  expect(Number.parseFloat(card.style.maxHeight)).toBe(window.innerHeight - 76)
-  wrapper.getBoundingClientRect = () => DOMRect.fromRect({ x: 30, y: 10, width: 80, height: 24 })
-  fireEvent.resize(window)
-  expect(card.style.top).toBe('42px')
-  expect(Number.parseFloat(card.style.maxHeight)).toBe(window.innerHeight - 50)
+  expect(card.style.width).toBe('300px')
+  expect(card.style.maxHeight).toContain('var(--radix-hover-card-content-available-height)')
+  expect(card.className).toContain('max-w-[calc(100vw-16px)]')
 })
 
 it('supports start-side placement, custom gap, and app theme surface on compact cards', () => {
@@ -768,7 +766,6 @@ it('supports start-side placement, custom gap, and app theme surface on compact 
   fireEvent.pointerEnter(wrapper)
   act(() => { vi.advanceTimersByTime(500) })
   const card = screen.getByText('details').parentElement as HTMLElement
-  expect(card.style.getPropertyValue('--dsh-hover-card-gap')).toBe('16px')
-  expect(card.className).toContain('compactStart')
-  expect(card.className).toContain('surfaceTheme')
+  expect(card.dataset.side).toBe('left')
+  expect(card.classList.contains('dark')).toBe(false)
 })

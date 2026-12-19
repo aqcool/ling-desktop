@@ -1,6 +1,5 @@
 /**
- * The agent-preset chip on the new-session screen, beside the workspace
- * picker.
+ * The agent-preset chip in the New Session composer.
  *
  * A Session fixes its preset when a turn starts under it: the history is then
  * produced under that preset's tools and the host refuses to swap them. The
@@ -22,7 +21,6 @@ import type {} from '@deepseek-ai/dsh-client-ui-responsive/client'
 import type { AgentPresetSeatState } from './seat-store.ts'
 import { presetDisplayText } from './locales.ts'
 import { PresetPicker } from './PresetPicker.tsx'
-import css from './AgentPresetSeat.module.css'
 
 /** Registration-side business face for the hero chip and the composer chip. */
 export interface AgentPresetSeatInjected {
@@ -121,11 +119,11 @@ export function AgentPresetSeat({
   const stagger = introStaggerMs(characters.length)
   const shownLabel = introducing
     ? (
-      <span className={css.introText}>
+      <span className="inline-block whitespace-pre">
         {characters.map((character, index) => (
           <span
             key={index}
-            className={css.introChar}
+            className="inline-block whitespace-pre animate-in motion-reduce:animate-none motion-reduce:opacity-100"
             style={{ animationDelay: `${INTRO_TEXT_DELAY_MS + index * stagger}ms` }}
           >
             {character}
@@ -143,11 +141,13 @@ export function AgentPresetSeat({
       dismissRefusal={dismissRefusal}
       hint={t('seatHint')}
       classes={{
-        anchor: css.menuAnchor,
-        trigger: css.seat,
-        icon: introducing ? `${css.seatIcon} ${css.introIcon}` : css.seatIcon,
-        label: css.seatLabel,
-        chevron: css.chevron,
+        anchor: 'min-w-[54px] max-w-full',
+        trigger: 'inline-flex items-center gap-1.5 min-w-0 max-w-[min(100%,240px)] h-8 px-2 has-[>svg]:px-2 border-0 rounded-md bg-transparent text-foreground text-sm leading-5 font-normal whitespace-nowrap cursor-pointer aria-expanded:bg-accent hover:not-disabled:bg-accent disabled:cursor-default disabled:text-muted-foreground',
+        icon: introducing
+          ? 'flex-none text-foreground animate-in motion-reduce:animate-none motion-reduce:opacity-100'
+          : 'flex-none text-foreground',
+        label: 'min-w-0 overflow-hidden text-ellipsis whitespace-nowrap',
+        chevron: 'flex-none text-muted-foreground',
       }}
       label={shownLabel}
       t={t}

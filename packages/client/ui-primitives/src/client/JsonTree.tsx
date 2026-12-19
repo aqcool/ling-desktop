@@ -1,3 +1,6 @@
+import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from './components/ui/dropdown-menu.tsx'
+import { MenuNavigation } from './MenuNavigation.tsx'
+import { Button as UiButton } from './components/ui/button.tsx'
 import clsx from 'clsx'
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type {
@@ -7,9 +10,9 @@ import type {
   ReactNode,
 } from 'react'
 import { IconCheckOutlineRegular, IconCopyOutlineRegular, IconWrapLinesOutlineRegular } from './icons/index.tsx'
-import { Menu } from './Menu.tsx'
-import type { MenuEntry } from './Menu.tsx'
-import css from './JsonTree.module.css'
+
+import type { MenuEntry } from './MenuNavigation.tsx'
+import css from './JsonTree.styles.ts'
 
 const OBJECT_PREVIEW_LIMIT = 4
 const ARRAY_PREVIEW_LIMIT = 5
@@ -126,40 +129,52 @@ function JsonCopyAction({ store, target, persistent, labels, onCopy, onClose }: 
     : state === 'failed'
       ? labels.copyFailed
       : object ? labels.copyPrettyJson : labels.copyValue
+  const buttonHandlers = {
+    onClick: () => void onCopy(target, object ? 'prettyJson' : 'value'),
+    onContextMenu: (event) => {
+      event.preventDefault()
+      event.stopPropagation()
+      store.set({ id, target, state, menuOpen: true })
+    },
+  } satisfies React.ComponentProps<typeof UiButton>
   return (
     <span className={css.copySlot}>
       {(persistent || snapshot !== undefined) && (
-        <Menu
-          open={snapshot?.menuOpen === true}
-          compact
-          portal
-          align="end"
-          anchor={(
-            <button
-              ref={buttonRef}
-              type="button"
-              className={css.actionButton}
-              data-json-copy-button
-              data-state={state}
-              aria-label={copyTitle}
-              title={labels.copyButtonTitle(copyTitle)}
-              onClick={() => void onCopy(target, object ? 'prettyJson' : 'value')}
-              onContextMenu={(event) => {
-                event.preventDefault()
-                event.stopPropagation()
-                store.set({ id, target, state, menuOpen: true })
-              }}
-            >
-              {state === 'copied'
-                ? <IconCheckOutlineRegular size={12} />
-                : <IconCopyOutlineRegular size={12} />}
-            </button>
-          )}
-          items={object ? objectCopyMenuItems(labels) : valueCopyMenuItems(labels)}
-          onSelect={selectCopyMode}
-          onClose={onClose}
-          anchorRef={buttonRef}
-        />
+        <DropdownMenu open={snapshot?.menuOpen === true} modal={false}>
+          <MenuNavigation
+            open={snapshot?.menuOpen === true}
+            compact
+            portal
+            align="end"
+            anchor={(
+              <UiButton variant="ghost" size="icon-sm"
+                ref={buttonRef}
+                type="button"
+                className={css.actionButton}
+                data-json-copy-button
+                data-state={state}
+                aria-label={copyTitle}
+                title={labels.copyButtonTitle(copyTitle)}
+                {...buttonHandlers}
+              >
+                {state === 'copied'
+                  ? <IconCheckOutlineRegular size={12} />
+                  : <IconCopyOutlineRegular size={12} />}
+              </UiButton>
+            )}
+            items={object ? objectCopyMenuItems(labels) : valueCopyMenuItems(labels)}
+            onSelect={selectCopyMode}
+            onClose={onClose}
+            anchorRef={buttonRef} >
+            {({ anchor, anchorProps, triggerProps, content }) => (
+              <span {...anchorProps}>
+                {anchor}
+                {triggerProps !== undefined && <DropdownMenuTrigger asChild><span {...triggerProps} /></DropdownMenuTrigger>}
+                {content !== undefined && <DropdownMenuContent {...content} />}
+              </span>
+            )}
+          </MenuNavigation>
+        </DropdownMenu>
       )}
     </span>
   )
@@ -376,7 +391,7 @@ function JsonString({
     // Keep raw text within the window and clipping ancestors outside the tree.
     // Capture scrolling because an ancestor can move the string without resizing it.
     const clips: HTMLElement[] = []
-    const tree = raw.closest<HTMLElement>(`.${css.root}`) as HTMLElement
+    const tree = raw.closest<HTMLElement>('[data-json-tree]') as HTMLElement
     for (let parent = tree.parentElement; parent !== null; parent = parent.parentElement) {
       if (/auto|scroll|hidden|clip/.test(getComputedStyle(parent).overflowY)) clips.push(parent)
     }
@@ -408,6 +423,14 @@ function JsonString({
 
   if (expanded) {
     const fieldId = `${contentsId}-field`
+    const buttonHandlers = {
+      onClick: () => {
+        const next = !wrapped
+        setWrapped(next)
+        stringWrapping?.setDefault(next)
+      },
+    } satisfies React.ComponentProps<typeof UiButton>
+    const buttonHandlers2 = { onClick: () => { setExpanded(false) } }
     return (
       <div className={css.stringField} data-expanded>
         {field !== undefined && <span id={fieldId} className={css.label}>{fieldText(field)}:</span>}
@@ -424,30 +447,26 @@ function JsonString({
         {!lastElement && <span className={css.punctuation}>,</span>}
         <div className={css.stringActions}>
           {stringWrapping !== undefined && (
-            <button
+            <UiButton variant="ghost" size="icon-sm"
               type="button"
               className={css.actionButton}
               aria-label={stringWrapping.label}
               title={stringWrapping.label}
               aria-pressed={wrapped}
               aria-controls={contentsId}
-              onClick={() => {
-                const next = !wrapped
-                setWrapped(next)
-                stringWrapping.setDefault(next)
-              }}
+              {...buttonHandlers}
             >
               <IconWrapLinesOutlineRegular size={12} />
-            </button>
+            </UiButton>
           )}
-          <button
+          <UiButton variant="ghost" size="icon-sm"
             type="button"
             className={css.actionButton}
             aria-label={labels.collapseNode}
             title={labels.collapseNode}
             aria-expanded
             aria-controls={contentsId}
-            onClick={() => { setExpanded(false) }}
+            {...buttonHandlers2}
           >
             <svg
               width="12"
@@ -459,13 +478,19 @@ function JsonString({
             >
               <path d="M9.5 1.5V6.5H14.5M1.5 9.5H6.5V14.5" />
             </svg>
-          </button>
+          </UiButton>
           {renderCopy?.(true)}
         </div>
       </div>
     )
   }
 
+  const buttonHandlers = {
+    onClick: () => {
+      setWrapped(stringWrapping?.getDefault() ?? false)
+      setExpanded(true)
+    },
+  } satisfies React.ComponentProps<typeof UiButton>
   return (
     <>
       {renderCopy?.()}
@@ -473,19 +498,16 @@ function JsonString({
         <span ref={contentRef} id={contentsId} className={css.stringText}>
           {truncated && (
             <span className={css.stringToggleSlot}>
-              <button
+              <UiButton variant="ghost" size="sm"
                 type="button"
                 className={css.stringToggle}
                 aria-label={labels.expandNode}
                 aria-expanded={false}
                 aria-controls={contentsId}
-                onClick={() => {
-                  setWrapped(stringWrapping?.getDefault() ?? false)
-                  setExpanded(true)
-                }}
+                {...buttonHandlers}
               >
                 <span aria-hidden="true">…</span>{labels.expandNode}
-              </button>
+              </UiButton>
             </span>
           )}
           {field !== undefined && <span className={css.label}>{fieldText(field)}:</span>}
@@ -512,7 +534,7 @@ function JsonTreeNode({
   value,
 }: JsonTreeNodeProps) {
   const contentsId = useId()
-  const expanderRef = useRef<HTMLSpanElement>(null)
+  const expanderRef = useRef<HTMLButtonElement>(null)
   const [expanded, setExpanded] = useState(initialExpanded)
   const nodeId = pathId(path)
   const container = isExpandableValue(value)
@@ -521,13 +543,13 @@ function JsonTreeNode({
 
   const toggle = useCallback(() => {
     setExpanded(current => !current)
-    claimFocus(expanderRef.current as HTMLSpanElement)
+    claimFocus(expanderRef.current as HTMLButtonElement)
   }, [])
 
   const renderStringCopy = useCallback((persistent?: boolean) => renderCopy?.({ path, value }, persistent),
     [path, renderCopy, value])
 
-  const onExpanderKeyDown = (event: ReactKeyboardEvent<HTMLSpanElement>) => {
+  const onExpanderKeyDown = useCallback((event: ReactKeyboardEvent<HTMLButtonElement>) => {
     if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
       event.preventDefault()
       setExpanded(event.key === 'ArrowRight')
@@ -537,7 +559,7 @@ function JsonTreeNode({
       event.preventDefault()
       moveFocus(event.currentTarget, event.key === 'ArrowUp' ? -1 : 1)
     }
-  }
+  }, [setExpanded])
 
   const row = (children: ReactNode, ariaExpanded?: boolean) => (
     <div
@@ -590,18 +612,18 @@ function JsonTreeNode({
     ))
   }
 
+  const buttonHandlers = { onFocus: () => { onClaimTabStop(nodeId) } } satisfies React.ComponentProps<typeof UiButton>
   return row((
     <>
-      <span
+      <UiButton type="button" variant="ghost" size="icon-xs"
         ref={expanderRef}
-        className={clsx(css.expander, expanded ? css.collapseIcon : css.expandIcon)}
+        className={clsx(css.expander, expanded && css.collapseIcon)}
         data-json-expander
-        role="button"
         aria-label={expanded ? labels.collapseNode : labels.expandNode}
         aria-expanded={expanded}
         aria-controls={expanded ? contentsId : undefined}
         tabIndex={tabStopId === nodeId ? 0 : -1}
-        onFocus={() => { onClaimTabStop(nodeId) }}
+        {...buttonHandlers}
         onClick={toggle}
         onKeyDown={onExpanderKeyDown}
       />
@@ -784,6 +806,7 @@ export function JsonTree({
 
   return (
     <div
+      data-json-tree
       className={clsx(css.root, className)}
       style={{ '--json-tree-collapsed-lines': collapsedStringLines } as CSSProperties}
       onMouseOver={handleRootMouseOver}

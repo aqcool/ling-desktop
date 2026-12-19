@@ -7,14 +7,15 @@ import type {} from '@deepseek-ai/dsh-jobs/view'
 import type {} from '@deepseek-ai/dsh-schedule/client'
 import type {} from '@deepseek-ai/dsh-subagent/client'
 import {
-  Button, IconArchiveOutlineRegular, IconUnarchiveOutlineRegular, Modal, Tooltip,
+  DialogContent, Dialog, DialogFooter, DialogHeader, DialogDescription, DialogTitle, TooltipContent, TooltipTrigger,
+  UiTooltip, UiButton, IconArchiveOutlineRegular, IconUnarchiveOutlineRegular,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type {
   ArchiveSessionInjected, SessionArchiveConfirmInjected, SessionArchiveConfirmProps, SessionArchiveConfirmRequest,
   SessionRowActionProps,
 } from '../contract/slots.ts'
-import css from '../rows/Rows.module.css'
-import browserCss from '../rows/WorkspaceBrowser.module.css'
+import { ROW_ICON_BUTTON_CLASS } from '../rows/Rows.tsx'
+import { ARCHIVE_ACTIVITY_CLASS, DELETE_ACTION_CLASS, DELETE_STATUS_CLASS, RENAME_ERROR_CLASS } from '../rows/WorkspaceDialogs.tsx'
 
 /**
  * Hover button (order 100): archive, or restore an archived row. Absent while the Session's access
@@ -28,17 +29,21 @@ export function ArchiveSessionRowButton({
   const archived = useArchived(set => set.has(sessionId))
   const allowed = useSessionAccess(sessionId, archived ? 'workspace/unarchiveSession' : 'workspace/archiveSession')
   if (!allowed) return null
+  const buttonHandlers = { onClick: () => { (archived ? unarchiveSession : archiveSession)(sessionId) } }
   return (
-    <Tooltip label={t(archived ? 'actions.unarchive' : 'actions.archive')} side="bottom" align="end" delayMs={500} portal>
-      <button
-        type="button"
-        className={css.iconButton}
-        aria-label={t(archived ? 'menu.unarchiveSession' : 'menu.archiveSession')}
-        onClick={() => { (archived ? unarchiveSession : archiveSession)(sessionId) }}
-      >
-        {archived ? <IconUnarchiveOutlineRegular size={14} /> : <IconArchiveOutlineRegular size={14} />}
-      </button>
-    </Tooltip>
+    <UiTooltip delayMs={500}>
+      <TooltipTrigger asChild>
+        <UiButton variant="ghost" size="icon-sm"
+          type="button"
+          className={ROW_ICON_BUTTON_CLASS}
+          aria-label={t(archived ? 'menu.unarchiveSession' : 'menu.archiveSession')}
+          {...buttonHandlers}
+        >
+          {archived ? <IconUnarchiveOutlineRegular size={14} /> : <IconArchiveOutlineRegular size={14} />}
+        </UiButton>
+      </TooltipTrigger>
+      <TooltipContent side="bottom" portal align="end">{t(archived ? 'actions.unarchive' : 'actions.archive')}</TooltipContent>
+    </UiTooltip>
   )
 }
 
@@ -91,34 +96,34 @@ function ArchiveConfirmForm({ request, stopAndArchiveSession, onSettle, t }: {
     })
   }, [onSettle, request.sessionId, stopAndArchiveSession])
   return (
-    <Modal
-      open
-      onClose={close}
-      closeLabel={t('close')}
-      title={t('archive.confirm.title')}
-      description={t('archive.confirm.desc', { title: request.displayTitle })}
-      footer={(
-        <>
-          <Button variant="outline" disabled={archiving} onClick={close}>{t('cancel')}</Button>
-          <Button
-            variant="outline"
-            className={browserCss.deleteAction}
+    <Dialog open onOpenChange={close}>
+      <DialogContent className="flex max-h-[calc(100dvh-48px)] flex-col overflow-hidden" aria-label={t('archive.confirm.title')} closeLabel={t('close')}>
+        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
+          <DialogHeader className="pr-6">
+            <DialogTitle>{t('archive.confirm.title')}</DialogTitle>
+            <DialogDescription>{t('archive.confirm.desc', { title: request.displayTitle })}</DialogDescription>
+          </DialogHeader>
+          <div>
+            <ul className={ARCHIVE_ACTIVITY_CLASS} aria-label={t('archive.confirm.activity')}>
+              {request.activity.map((entry, index) => (
+                <li key={`${entry.kind}-${String(index)}`}>{activityLine(entry, t)}</li>
+              ))}
+            </ul>
+            {archiving && <div className={DELETE_STATUS_CLASS} role="status">{t('archive.confirm.pending')}</div>}
+            {error !== null && <div className={RENAME_ERROR_CLASS} role="alert">{error}</div>}
+          </div>
+        </div>
+        <DialogFooter>
+          <UiButton type="button" variant="outline" disabled={archiving} onClick={close}>{t('cancel')}</UiButton>
+          <UiButton type="button" variant="outline"
+            className={DELETE_ACTION_CLASS}
             disabled={archiving}
-            onClick={confirm}
-          >
+            onClick={confirm}>
             {t('archive.confirm.action')}
-          </Button>
-        </>
-      )}
-    >
-      <ul className={browserCss.archiveActivity} aria-label={t('archive.confirm.activity')}>
-        {request.activity.map((entry, index) => (
-          <li key={`${entry.kind}-${String(index)}`}>{activityLine(entry, t)}</li>
-        ))}
-      </ul>
-      {archiving && <div className={browserCss.deleteStatus} role="status">{t('archive.confirm.pending')}</div>}
-      {error !== null && <div className={browserCss.renameError} role="alert">{error}</div>}
-    </Modal>
+          </UiButton>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   )
 }
 

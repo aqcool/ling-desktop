@@ -46,9 +46,9 @@ async function viewFacts(page: Page): Promise<ViewFacts> {
       width: window.innerWidth,
       documentWidth: document.documentElement.scrollWidth,
       smallestField: steps.length === 0 ? -1 : Math.min(...steps),
-      name: step('[class*="_editorField"] input'),
-      search: step('[class*="_searchField"] input'),
-      instruction: step('[class*="_instruction"]'),
+      name: step('[data-testid="task-manager-page"] fieldset > label > input'),
+      search: step('[data-testid="task-manager-page"] [role="search"] input'),
+      instruction: step('[data-testid="task-manager-page"] textarea'),
     }
   })
 }
@@ -60,13 +60,13 @@ async function expectEditorAlignment(title: Locator): Promise<void> {
     const bounds = pane.getBoundingClientRect()
     const name = field.parentElement!.getBoundingClientRect()
     const action = pane.querySelector('footer:last-of-type > button:last-of-type')!.getBoundingClientRect()
-    const content = Array.from(pane.querySelectorAll('h2, textarea, [class*="_ruleRows"], [class*="_saveNotice"], [class*="_detailNotice"], [class*="_saveFailure"]'))
+    const content = Array.from(pane.querySelectorAll('h2, textarea, fieldset section > div, footer > span:first-child, p[role="status"], p[role="alert"]'))
       .filter(node => node.getClientRects().length > 0)
     const offsets = {
       gutters: Math.abs(name.left - bounds.left - bounds.right + name.right),
       action: Math.abs(action.right - name.right),
       left: Math.max(...content.map(node => Math.abs(node.getBoundingClientRect().left - name.left))),
-      right: Math.max(...Array.from(pane.querySelectorAll('textarea, [class*="_ruleRows"]'))
+      right: Math.max(...Array.from(pane.querySelectorAll('textarea, fieldset section > div'))
         .map(node => Math.abs(node.getBoundingClientRect().right - name.right))),
     }
     return Object.fromEntries(Object.entries(offsets).filter(([, offset]) => offset > 1))
@@ -101,7 +101,7 @@ it('keeps the automation page on screen with its text fields at the touch step',
       })
       // The editor keeps the touch floor for its name and instruction fields.
       await phonePanel.getByRole('button', { name: PHONE_TASK_TITLE, exact: true }).click()
-      await phonePanel.locator('[class*="_detailScroll"]').waitFor({ timeout: 10_000 })
+      await phonePanel.locator('[data-testid="task-detail-scroll"]').waitFor({ timeout: 10_000 })
       await expect.poll(() => viewFacts(phonePage)).toEqual({
         width: PHONE_PAGE_WIDTH,
         documentWidth: PHONE_PAGE_WIDTH,
@@ -186,7 +186,7 @@ it('keeps the automation page on screen with its text fields at the touch step',
         instruction: 'absent',
       })
       await desktopPanel.getByRole('button', { name: PHONE_TASK_TITLE, exact: true }).click()
-      await desktopPanel.locator('[class*="_detailScroll"]').waitFor({ timeout: 10_000 })
+      await desktopPanel.locator('[data-testid="task-detail-scroll"]').waitFor({ timeout: 10_000 })
       await expect.poll(() => viewFacts(desktopPage)).toEqual({
         width: 1024,
         documentWidth: 1024,
@@ -271,7 +271,8 @@ it.each([
           await editor.getByRole('button', { name: copy.repeat }).click()
           await page.getByRole('menuitem', { name: frequency, exact: true }).click()
           await expectEditorAlignment(title)
-          await expect.poll(() => editor.locator('[class*="_detailScroll"]').evaluate(node => node.scrollWidth - node.clientWidth)).toBe(0)
+          await expect.poll(() => editor.getByTestId('task-detail-scroll').evaluate(node => node.scrollWidth - node.clientWidth),
+            { message: `${mode} ${width}px ${frequency}` }).toBe(0)
           expect(await editor.locator('input, textarea, button').evaluateAll(nodes => nodes.every((node) => {
             const box = node.getBoundingClientRect()
             const pane = node.closest('aside')!.getBoundingClientRect()

@@ -2,7 +2,7 @@
 import {
   useCallback, useEffect, useId, useMemo, useRef, useState, type AnimationEvent, type DragEvent, type FocusEvent, type ReactNode,
 } from 'react'
-import {
+import { UiButton,
   IconChevronDownOutlineRegular, IconChevronRightOutlineRegular, IconDragHandleOutlineRegular,
   isBehindModal, observeComposition, useRowDragPreview,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
@@ -14,7 +14,7 @@ import { panelElementId, toggleElementId } from './element-ids.ts'
 import { ENVIRONMENT_SECTION_ID } from './sections.ts'
 import type { SessionPanelPresentation, SessionPanelProps, SessionPanelSectionOwnerProps } from './slots.ts'
 import { presentationOf } from './visibility.ts'
-import css from './SessionPanel.module.css'
+import css from './SessionPanel.styles.ts'
 
 const EMPTY_ITEMS: readonly SessionPanelActivityItem[] = []
 
@@ -162,7 +162,7 @@ function motionAfter(
  * @returns the section being dragged, where it would land, and the handlers for a section and its drag handle.
  */
 function useSectionReorder(moveSection: (id: string, target: string, placement: DropTarget['placement']) => void) {
-  const preview = useRowDragPreview(css.dragPreview as string)
+  const preview = useRowDragPreview(css.dragPreview)
   const [dragged, setDragged] = useState<string>()
   const [target, setTarget] = useState<DropTarget>()
   const end = (): void => {
@@ -302,6 +302,7 @@ export function SessionPanel({
             const items = section.kind === 'activity' ? (itemsByActivity?.get(section.id) ?? EMPTY_ITEMS) : EMPTY_ITEMS
             if (section.kind === 'activity' && items.length === 0) return null
             const sectionCollapsed = collapsedSections[section.id] === true
+            const buttonHandlers = { onClick: () => { toggleSectionCollapsed(section.id) } }
             return (
               <section
                 key={section.id}
@@ -315,15 +316,15 @@ export function SessionPanel({
               >
                 <div className={css.head}>
                   <h2 id={titleId} className={css.titleHeading}>
-                    <button
+                    <UiButton variant="ghost" size="sm"
                       type="button"
                       className={css.headToggle}
                       data-section-collapse=""
                       aria-expanded={!sectionCollapsed}
-                      onClick={() => { toggleSectionCollapsed(section.id) }}
+                      {...buttonHandlers}
                     >
                       <span className={css.title}>{section.label}</span>
-                    </button>
+                    </UiButton>
                   </h2>
                   {section.kind === 'activity' && (
                     <span className={css.badges} data-activity-badges="">

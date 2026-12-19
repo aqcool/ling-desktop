@@ -3,9 +3,21 @@
 import { useCallback, useState, type ReactNode } from 'react'
 import clsx from 'clsx'
 import {
-  IconBranchOutlineRegular, IconCheckOutlineRegular, IconChevronDownOutlineRegular, IconEditOutlineRegular, IconPlusOutlineRegular,
-  Menu, MenuItemButton, Tooltip,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+  UiCheckbox,
+  UiLabel,
+  TooltipContent,
+  UiButton,
+  TooltipTrigger,
+  UiTooltip,
+  MenuNavigation,
+  DropdownMenu,
+  IconBranchOutlineRegular,
+  IconCheckOutlineRegular,
+  IconChevronDownOutlineRegular,
+  IconEditOutlineRegular,
+  IconPlusOutlineRegular,
+  DropdownMenuItem,
+  DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { HostObservable, InjectFace, PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
 import type { RemoteResult } from '@deepseek-ai/dsh-typert-protocol'
@@ -15,7 +27,7 @@ import { branchSearchStatus, useBranchSearch } from './branch-search.tsx'
 import type { NS } from './locales.ts'
 import type { PanelSnapshot } from './source.ts'
 import { WorktreeNameDialog, type WorktreePrefixChoice, type WorktreeRequestResult } from './WorktreeNameDialog.tsx'
-import css from './WorktreeToggle.module.css'
+import css from './WorktreeToggle.styles.ts'
 
 /** Business face of the New Session option. */
 export interface WorktreeToggleInjected {
@@ -93,7 +105,7 @@ function BranchRowButton({ branch, remote, tag, selected, onPick }: {
   const ref = branch.ref
   const pick = useCallback((): void => { onPick(ref) }, [onPick, ref])
   return (
-    <MenuItemButton icon={<IconBranchOutlineRegular size={14} />} current={selected} onSelect={pick}>
+    <DropdownMenuItem aria-current={selected ? 'page' : undefined} onSelect={pick}>{<IconBranchOutlineRegular size={14} />}
       <span className={css.option} data-forge-worktree-base={ref}>
         <span className={css.optionName}>
           {parts.prefix !== '' && <span className={css.remotePrefix}>{parts.prefix}</span>}
@@ -102,7 +114,7 @@ function BranchRowButton({ branch, remote, tag, selected, onPick }: {
         {tag !== undefined && <span className={css.tag}>{tag}</span>}
         {selected && <IconCheckOutlineRegular size={14} className={css.check} />}
       </span>
-    </MenuItemButton>
+    </DropdownMenuItem>
   )
 }
 
@@ -176,44 +188,58 @@ function WorktreeMenu({ from, name, held, bases, choose, nameBranch, t }: {
 
   const baseText = baseTextOf(from, t)
   const label = name === null ? baseText : namedTipOf(name, from, t)
+  const handleButtonClick = useCallback(() => { if (open) close(); else setOpen(true) }, [open, close, setOpen])
   return (
-    <Menu
-      open={open}
-      side="bottom"
-      align="end"
-      portal
-      dense
-      className={css.anchor}
-      listClassName={css.menu}
-      onClose={close}
-      search={{ label: t('diff.base.search'), value: query, onChange: setQuery, skipAutoFocusOnTouch: true }}
-      footer={[{
-        id: NAME_ENTRY,
-        icon: name === null ? <IconPlusOutlineRegular size={14} /> : <IconEditOutlineRegular size={14} />,
-        label: (
-          <span className={css.option} data-forge-worktree-name-entry="">
-            <span className={css.footerLabel}>{t(name === null ? 'worktree.name.add' : 'worktree.name.label')}</span>
-            <span className={clsx(css.footerValue, name !== null && css.footerName)}>{name ?? t('worktree.name.auto')}</span>
+    <DropdownMenu open={open} modal={false}>
+      <MenuNavigation
+        open={open}
+        side="bottom"
+        align="end"
+        portal
+        dense
+        className={css.anchor}
+        listClassName={css.menu}
+        onClose={close}
+        search={{ label: t('diff.base.search'), value: query, onChange: setQuery, skipAutoFocusOnTouch: true }}
+        footer={[{
+          id: NAME_ENTRY,
+          icon: name === null ? <IconPlusOutlineRegular size={14} /> : <IconEditOutlineRegular size={14} />,
+          label: (
+            <span className={css.option} data-forge-worktree-name-entry="">
+              <span className={css.footerLabel}>{t(name === null ? 'worktree.name.add' : 'worktree.name.label')}</span>
+              <span className={clsx(css.footerValue, name !== null && css.footerName)}>{name ?? t('worktree.name.auto')}</span>
+            </span>
+          ),
+        }]}
+        onSelect={openNaming}
+        anchor={
+          <UiTooltip delayMs={500}>
+            <TooltipTrigger asChild>
+              <UiButton variant="ghost" size="sm" type="button" className={clsx(css.base, name !== null && css.named)} aria-haspopup="menu" aria-expanded={open} aria-label={label}
+                data-forge-base-branch="" disabled={held} onClick={handleButtonClick}>
+                <IconBranchOutlineRegular size={14} />
+                {name === null
+                  ? <span className={css.baseLabel}>{baseText}</span>
+                  : <><span className={css.nameLabel}>{name}</span><span className={css.fromLabel}>{` · ${baseText}`}</span></>}
+                <IconChevronDownOutlineRegular size={12} className={clsx(css.chevron, open && css.chevronOpen)} />
+              </UiButton>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" portal>{label}</TooltipContent>
+          </UiTooltip>
+        } entries={<>
+          <div className={css.menuRoot} data-forge-worktree-menu="">
+            <div className={css.rows}>{body}</div>
+          </div>
+        </>}>
+        {({ anchor, anchorProps, triggerProps, content }) => (
+          <span {...anchorProps}>
+            {anchor}
+            {triggerProps !== undefined && <DropdownMenuTrigger asChild><span {...triggerProps} /></DropdownMenuTrigger>}
+            {content !== undefined && <DropdownMenuContent {...content} />}
           </span>
-        ),
-      }]}
-      onSelect={openNaming}
-      anchor={
-        <Tooltip label={label} side="bottom" portal delayMs={500}>
-          <button type="button" className={clsx(css.base, name !== null && css.named)} aria-haspopup="menu" aria-expanded={open} aria-label={label}
-            data-forge-base-branch="" disabled={held} onClick={() => { if (open) close(); else setOpen(true) }}>
-            {name === null
-              ? <span className={css.baseLabel}>{baseText}</span>
-              : <><span className={css.nameLabel}>{name}</span><span className={css.fromLabel}>{` · ${baseText}`}</span></>}
-            <IconChevronDownOutlineRegular size={12} className={clsx(css.chevron, open && css.chevronOpen)} />
-          </button>
-        </Tooltip>
-      }
-    >
-      <div className={css.menuRoot} data-forge-worktree-menu="">
-        <div className={css.rows}>{body}</div>
-      </div>
-    </Menu>
+        )}
+      </MenuNavigation>
+    </DropdownMenu>
   )
 }
 
@@ -224,13 +250,16 @@ function CurrentBranchButton({ tip, text, requested }: {
   readonly requested: boolean
 }) {
   return (
-    <Tooltip label={tip} side="bottom" portal openOnClick>
-      <button type="button" className={css.current} aria-label={tip}
-        data-forge-current-branch={requested ? undefined : ''} data-forge-base-branch={requested ? '' : undefined}>
-        <IconBranchOutlineRegular size={14} />
-        <span className={css.baseLabel}>{text}</span>
-      </button>
-    </Tooltip>
+    <UiTooltip openOnClick>
+      <TooltipTrigger asChild>
+        <UiButton variant="ghost" size="sm" type="button" className={css.current} aria-label={tip}
+          data-forge-current-branch={requested ? undefined : ''} data-forge-base-branch={requested ? '' : undefined}>
+          <IconBranchOutlineRegular size={14} />
+          <span className={css.baseLabel}>{text}</span>
+        </UiButton>
+      </TooltipTrigger>
+      <TooltipContent side="bottom" portal>{tip}</TooltipContent>
+    </UiTooltip>
   )
 }
 
@@ -285,6 +314,7 @@ export function WorktreeToggle({ usePanel, request, prefixChoice, cancel, bases,
     setPending(checked)
     void (checked ? request(currentRef, null) : cancel()).then(() => { setPending(null) })
   }
+  const checkboxHandlers = { onCheckedChange: (checked) => { change(checked === true) } } satisfies React.ComponentProps<typeof UiCheckbox>
   return (
     <span className={css.root} data-forge-worktree="">
       {requested && usable ? (
@@ -293,18 +323,19 @@ export function WorktreeToggle({ usePanel, request, prefixChoice, cancel, bases,
       ) : (
         <CurrentBranchButton tip={branchTip} text={branchText} requested={requested} />
       )}
-      <Tooltip label={option.blocker === null ? t('worktree.hint') : t(`worktree.blocked.${option.blocker}`)} side="bottom" delayMs={500}>
-        <label className={css.toggle} data-disabled={disabled ? '' : undefined}>
-          <input
-            type="checkbox"
-            className={css.checkbox}
-            checked={requested}
-            disabled={disabled}
-            onChange={(event) => { change(event.currentTarget.checked) }}
-          />
-          {t('worktree.label')}
-        </label>
-      </Tooltip>
+      <UiTooltip delayMs={500}>
+        <TooltipTrigger asChild>
+          <UiLabel className={css.toggle} data-disabled={disabled ? '' : undefined}>
+            <UiCheckbox
+              className={css.checkbox}
+              checked={requested}
+              disabled={disabled}
+              {...checkboxHandlers} />
+            {t('worktree.label')}
+          </UiLabel>
+        </TooltipTrigger>
+        <TooltipContent side="bottom" portal={false}>{option.blocker === null ? t('worktree.hint') : t(`worktree.blocked.${option.blocker}`)}</TooltipContent>
+      </UiTooltip>
       {naming && requested && (
         <WorktreeNameDialog mode="name" initial={name} prefix={state.worktree.namePrefix} prefixChoice={prefixChoice} from={from}
           named={name !== null} submit={submitName} close={closeNaming} t={t} />

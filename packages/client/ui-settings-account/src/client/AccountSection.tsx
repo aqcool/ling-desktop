@@ -1,15 +1,18 @@
 /** Account settings renders safe Host state and explicit login actions. */
 import { Big } from 'big.js'
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react'
-import { Button, IconRightUpOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, buttonVariants, IconRightUpOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { AccountDetails, AccountView, SignInAttemptId, SignInAttemptView } from '@deepseek-ai/dsh-deepseek-account/types'
 import type { PropsRuntime, PropsLocale, InjectFace, HostObservable } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { PlatformPage, PlatformPages } from './platform-pages.ts'
 import { formatBalance } from './formatBalance.ts'
+import { SignOutDialog } from './SignOutDialog.tsx'
 import { AccountAvatar } from './AccountAvatar.tsx'
 import type { AccountAvatarSnapshot } from './account-avatar.ts'
 import { authorizeUrlWithTheme } from './authorize-url.ts'
-import css from './AccountSection.module.css'
+
+const LINK_BTN = buttonVariants({ variant: 'outline', size: 'sm', className: 'aria-disabled:pointer-events-none aria-disabled:opacity-50' })
+const PRIMARY_LINK_BTN = buttonVariants({ size: 'sm', className: 'aria-disabled:pointer-events-none aria-disabled:opacity-50' })
 
 /** Safe account snapshot shared by the settings page and launcher. */
 export interface AccountSnapshot {
@@ -88,16 +91,18 @@ function AttemptActions({ attempt, busy, colorScheme, t, run, cancel }: {
   readonly cancel: AccountSectionInjected['cancel']
 }) {
   const cancelAttempt = useCallback((): void => { void run(() => cancel(attempt.id)) }, [attempt.id, cancel, run])
-  return <div className={css.actions}>
-    {attempt.authorizeUrl && <a className={css.linkButton} href={authorizeUrlWithTheme(attempt.authorizeUrl, colorScheme)}
+  return <div className="flex items-center gap-2">
+    {attempt.authorizeUrl && <a className={LINK_BTN} href={authorizeUrlWithTheme(attempt.authorizeUrl, colorScheme)}
       target="_blank" rel="noreferrer">
       {t('open')}
     </a>}
-    <Button variant="outline" disabled={busy || attempt.phase === 'committing'} onClick={cancelAttempt}>{t('cancel')}</Button>
+    <UiButton type="button" variant="outline" disabled={busy || attempt.phase === 'committing'} onClick={cancelAttempt}>{t('cancel')}</UiButton>
   </div>
 }
 /** @param props - localized actions, account subscription, and the shared Platform page channel. @returns account settings UI. */
-export function AccountSection({ t, useAccount, useTheme, start, cancel, openPlatformPage, avatarFailed }: AccountSectionProps) {
+export function AccountSection({
+  t, useAccount, useTheme, start, cancel, signOut, hasRunningAccountTasks, openPlatformPage, avatarFailed,
+}: AccountSectionProps) {
   const { view: state, details, avatar, failed: streamFailed } = useAccount(value => value)
   const colorScheme = useTheme(snapshot => snapshot.active.colorScheme)
   // The shared host owns the native view; this page holds only its own request,
@@ -105,6 +110,8 @@ export function AccountSection({ t, useAccount, useTheme, start, cancel, openPla
   const releasePage = useRef<(() => void) | undefined>(undefined)
   const [failed, setFailed] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [signOutImpact, setSignOutImpact] = useState<boolean | 'unknown'>()
+  const closeSignOut = useCallback((): void => { setSignOutImpact(undefined) }, [])
   const profile = details?.profile?.status === 'ready' ? details.profile.value : undefined
   const wallets = details?.balance?.status === 'ready' ? details.balance.value : undefined
   const bonusWallets = details?.balance?.status === 'ready'
@@ -137,6 +144,12 @@ export function AccountSection({ t, useAccount, useTheme, start, cancel, openPla
     if (openPlatformPage !== undefined && signedIn) { event.preventDefault(); showPage(openPlatformPage, 'usage') }
   }, [openPlatformPage, signedIn])
   const openSignIn = useCallback((): void => { void run(start) }, [run, start])
+  const requestSignOut = useCallback((): void => {
+    void run(async () => {
+      try { setSignOutImpact(await hasRunningAccountTasks()) }
+      catch { setSignOutImpact('unknown') }
+    })
+  }, [run, hasRunningAccountTasks])
   /**
    * The Platform entry the balance rows share with the Usage action: an embedded page on
    * Desktop, a new tab elsewhere. A wallet read that failed still reaches the same
@@ -155,73 +168,76 @@ export function AccountSection({ t, useAccount, useTheme, start, cancel, openPla
       : active ? t(attempt.phase === 'initializing' ? 'initializing' : attempt.phase === 'waiting-browser' ? 'waiting' : 'completing')
         : signedIn ? profile?.contact ?? t(details?.profile === undefined ? 'loading' : 'profileUnavailable') : t('signInDescription')
   if (!signedIn && !active) return (
-    <section className={css.signedOut} aria-label={t('nav')}>
-      <div className={css.signedOutContent}>
-        <div className={css.signedOutCopy}>
-          <span className={css.signedOutTitle}>{t('settingsSignedOutTitle')}</span>
-          <span className={css.signedOutDescription} role="status">
+    <section className="flex flex-col gap-4" aria-label={t('nav')}>
+      <div className="flex items-center justify-between gap-4 rounded-xl border border-border bg-card p-5 shadow-sm">
+        <div className="flex min-w-0 flex-col gap-1">
+          <span className="text-base font-semibold text-foreground">{t('settingsSignedOutTitle')}</span>
+          <span className="text-sm leading-relaxed text-muted-foreground" role="status">
             {failed || streamFailed ? t('failed') : t('settingsSignedOutDescription')}
           </span>
         </div>
-        <Button variant="primary" className={css.signInButton} disabled={busy || state === undefined}
-          onClick={openSignIn}>{t('signIn')}</Button>
+        <UiButton type="button" className="shrink-0 px-5" disabled={busy || state === undefined}
+          onClick={openSignIn}>{t('signIn')}</UiButton>
       </div>
     </section>
   )
   return (
-    <section className={css.section} aria-label={t('nav')}>
-      <div className={css.card}>
-        <div className={css.identity}>
-          <span className={css.avatar} data-avatar-status={signedIn ? avatar?.status : undefined}>
+    <section className="flex flex-col gap-4" aria-label={t('nav')}>
+      <div className="flex items-center justify-between gap-4 rounded-xl border border-border bg-card p-4 shadow-sm">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted text-muted-foreground" data-avatar-status={signedIn ? avatar?.status : undefined}>
             <AccountAvatar avatar={signedIn ? avatar : undefined} avatarFailed={avatarFailed} />
           </span>
-          <div className={css.identityCopy}>
-            <span className={css.name}>{signedIn ? profile?.name ?? t('signedIn') : t('signedOut')}</span>
-            <span className={css.status} role="status">{status}</span>
+          <div className="flex min-w-0 flex-col">
+            <span className="truncate text-sm font-semibold text-foreground">{signedIn ? profile?.name ?? t('signedIn') : t('signedOut')}</span>
+            <span className="truncate text-sm text-muted-foreground" role="status">{status}</span>
           </div>
         </div>
-        {signedIn && <a className={css.accountInfo} href={new URL('/', state.links.usageUrl).href} target="_blank" rel="noopener noreferrer">
+        {signedIn && <a className="inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-sm text-muted-foreground no-underline transition-colors hover:bg-accent hover:text-foreground" href={new URL('/', state.links.usageUrl).href} target="_blank" rel="noopener noreferrer">
           {t('accountInfo')}<IconRightUpOutlineRegular size={12} />
         </a>}
       </div>
       {active && <AttemptActions attempt={attempt} busy={busy} colorScheme={colorScheme} t={t} run={run} cancel={cancel} />}
-      <div className={css.balanceCard}>
-        <div className={css.row}>
-          <span>{t('balance')}</span>
+      <div className="flex flex-col divide-y divide-border rounded-xl border border-border bg-card px-4 shadow-sm">
+        <div className="flex items-center justify-between gap-4 py-3.5 text-sm">
+          <span className="text-foreground">{t('balance')}</span>
           {signedIn && wallets !== undefined && wallets.length > 0
-            ? <span className={css.amount}>{wallets.map(wallet => <span key={wallet.currency}>
+            ? <span className="inline-flex items-center gap-2 font-medium tabular-nums text-foreground">{wallets.map(wallet => <span key={wallet.currency}>
               {formatBalance(wallet.balance, wallet.currency === 'CNY' ? '¥' : '$')}
             </span>)}</span>
             : !signedIn || details?.balance === undefined
-              ? <span className={css.unavailable}>{t(!signedIn ? 'balanceSignedOut' : 'loading')}</span>
-              : platformLink(t('balanceUnavailable'), css.unavailableLink)}
+              ? <span className="text-sm text-muted-foreground">{t(!signedIn ? 'balanceSignedOut' : 'loading')}</span>
+              : platformLink(t('balanceUnavailable'), 'text-sm text-muted-foreground underline underline-offset-2 hover:text-foreground')}
         </div>
-        {signedIn && showBonusRow && <>
-          <div className={css.divider} />
-          <div className={css.row}>
-            <span>{t('bonusBalance')}</span>
-            <span className={css.bonusValue}>
+        {signedIn && showBonusRow && (
+          <div className="flex items-center justify-between gap-4 py-3.5 text-sm">
+            <span className="text-foreground">{t('bonusBalance')}</span>
+            <span className="inline-flex items-center">
               {bonusWallets.length > 0
-                ? <span className={css.amount}>{bonusWallets.map(wallet => <span key={wallet.currency}>
+                ? <span className="inline-flex items-center gap-2 font-medium tabular-nums text-foreground">{bonusWallets.map(wallet => <span key={wallet.currency}>
                   {formatBalance(wallet.balance, wallet.currency === 'CNY' ? '¥' : '$')}
                 </span>)}</span>
                 : details?.balance === undefined
-                  ? <span className={css.unavailable}>{t('loading')}</span>
-                  : platformLink(t('balanceUnavailable'), css.unavailableLink)}
+                  ? <span className="text-sm text-muted-foreground">{t('loading')}</span>
+                  : platformLink(t('balanceUnavailable'), 'text-sm text-muted-foreground underline underline-offset-2 hover:text-foreground')}
             </span>
           </div>
-        </>}
-        <div className={css.divider} />
-        <div className={css.row}>
-          <span className={css.secondary}>{t('more')}</span>
-          <div className={css.links}>
-            {platformLink(t('usage'), css.linkButton)}
-            <a className={`${css.linkButton} ${css.primary}`} href={state?.links.topUpUrl} aria-disabled={state === undefined}
+        )}
+        <div className="flex items-center justify-between gap-4 py-3.5 text-sm">
+          <span className="text-muted-foreground">{t('more')}</span>
+          <div className="flex items-center gap-2">
+            {platformLink(t('usage'), LINK_BTN)}
+            <a className={PRIMARY_LINK_BTN} href={state?.links.topUpUrl} aria-disabled={state === undefined}
               target="_blank" rel="noreferrer"
               onClick={(event) => { if (openPlatformPage !== undefined && signedIn) { event.preventDefault(); showPage(openPlatformPage, 'top-up') } }}>{t('topUp')}</a>
           </div>
         </div>
       </div>
+      {signedIn && <div className="flex items-center justify-end pt-1">
+        <UiButton type="button" variant="outline"  disabled={busy} onClick={requestSignOut}>{t('signOut')}</UiButton>
+      </div>}
+      {signedIn && signOutImpact !== undefined && <SignOutDialog running={signOutImpact} signOut={signOut}
+        close={closeSignOut} t={t} />}
     </section>
   )
 }

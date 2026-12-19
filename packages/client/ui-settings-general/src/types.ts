@@ -1,4 +1,16 @@
-/** Type-only Electron update declarations shared by the settings UI and Desktop compatibility checks. */
+/** Type-only Electron declarations shared by the settings UI and Desktop. */
+
+/** Local-only editor for the current Harness home's AGENTS.md. */
+export interface DesktopInstructionsBridge {
+  /** @returns Current file content and the editor's UTF-8 byte limit. */
+  read(): Promise<{ content: string; maxBytes: number }>
+  /**
+   * @param baseline - Original text when the editor was opened.
+   * @param draft - Replacement text.
+   * @returns Whether the text was saved or the file changed externally.
+   */
+  save(baseline: string, draft: string): Promise<'saved' | 'conflict'>
+}
 
 /** Classified failure copy selected by the Web locale without exposing raw updater diagnostics. */
 export type DesktopUpdateFailureKind =

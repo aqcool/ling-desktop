@@ -1,9 +1,6 @@
 import { useCallback, useMemo, useState } from 'react'
-import {
-  Button, extractMarkdownPlainText, IconEditOutlineRegular, StateDot,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, extractMarkdownPlainText, IconEditOutlineRegular, StateDot } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PendingQuestion, PlanReview, QuestionComposerProps } from './contract/slots.ts'
-import css from './PlanReviewPanel.module.css'
 
 /** The panel's own props: the question domain face, the narrowed review, and the locale seat. */
 export type PlanReviewPanelProps =
@@ -57,34 +54,32 @@ export function PlanReviewPanel({ pending, review, t, renderSlot }: PlanReviewPa
   }, [review.plan])
 
   return (
-    <div className={css.frame} data-plan-review-key={pending.key}>
-      <section className={css.card} aria-label={review.question} aria-busy={busy}>
-        <div className={css.strip}>
+    <div className="mx-auto w-full max-w-[var(--dsh-chat-max-width,760px)] px-4 py-2" data-plan-review-key={pending.key}>
+      <section className="rounded-lg bg-muted p-1.5" aria-label={review.question} aria-busy={busy}>
+        <div className="flex items-center gap-2 px-2.5 pt-1 pb-2 text-xs text-muted-foreground">
           <StateDot state={busy ? 'ongoing' : 'warning'} />
-          {t('plan.header')}
-          <div className={css.previewActions}>
+          <span>{t('plan.header')}</span>
+          <div className="ml-auto flex items-center gap-1.5">
             {renderSlot('conversation.plan-review.actions', { review, requestKey: pending.key })}
           </div>
         </div>
-        <div className={css.summary}>
-          <h3 className={css.title}>{summary.title}</h3>
-          {summary.description !== '' && <p className={css.description}>{summary.description}</p>}
-        </div>
-        <div className={css.footer}>
-          <div className={css.feedback} role="status">{error}</div>
-          <div className={css.actions}>
-            <Button
-              variant="outline" className={css.discuss} icon={<IconEditOutlineRegular size={14} />}
-              disabled={busy} onClick={onDiscuss}
-            >
-              {t('plan.discuss')}
-            </Button>
-            <Button
-              variant="primary" {...tooltip(review.approve.description)}
-              disabled={busy} onClick={onApprove}
-            >
-              {t('plan.approve')}
-            </Button>
+        <div className="rounded-lg border bg-card p-3.5 shadow-sm">
+          <div className="flex flex-col gap-1">
+            <h3 className="m-0 text-sm font-medium text-foreground">{summary.title}</h3>
+            {summary.description !== '' && <p className="m-0 text-xs leading-relaxed text-muted-foreground">{summary.description}</p>}
+          </div>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <div className="min-w-0 flex-1 text-xs text-destructive" role="status">{error}</div>
+            <div className="ml-auto flex items-center gap-1.5">
+              <UiButton type="button" variant="outline" size="sm"
+                disabled={busy} onClick={onDiscuss}><IconEditOutlineRegular size={14} />
+                {t('plan.discuss')}
+              </UiButton>
+              <UiButton type="button" size="sm"  {...tooltip(review.approve.description)}
+                disabled={busy} onClick={onApprove}>
+                {t('plan.approve')}
+              </UiButton>
+            </div>
           </div>
         </div>
       </section>

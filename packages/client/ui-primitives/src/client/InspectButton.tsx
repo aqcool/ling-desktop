@@ -1,6 +1,6 @@
+import { Button } from './components/ui/button.tsx'
 import clsx from 'clsx'
 import { IconInspectOutlineRegular } from './icons/index.tsx'
-import css from './InspectButton.module.css'
 
 /** Props of {@link InspectButton}. */
 export interface InspectButtonProps {
@@ -21,9 +21,12 @@ export interface InspectButtonProps {
  */
 export function InspectButton({ label, onClick, className }: InspectButtonProps) {
   return (
-    <button type="button" className={clsx(css.button, className)} onClick={onClick}>
+    <Button variant="ghost" size="xs" type="button"
+      className={clsx('self-start opacity-0 focus-visible:opacity-100 [[data-inspect-scope]:hover_&]:opacity-100 [@media(hover:none)]:opacity-100', className)}
+      onClick={onClick}
+    >
       <IconInspectOutlineRegular />
       {label}
-    </button>
+    </Button>
   )
 }

@@ -7,6 +7,7 @@
  * @module @deepseek-ai/dsh-experimental-liveshare/src/client/viewer-plugin-warning
  */
 
+import { dismissButton } from './viewer-controls.generated.ts'
 import type { ConnectionHandle } from '@deepseek-ai/dsh-client-connection/client'
 import type { ViewerTranslate } from './locales.ts'
 
@@ -72,20 +73,14 @@ function showNotice(document: Document, plugin: string, t: ViewerTranslate): voi
   const notice = document.createElement('div')
   notice.setAttribute('role', 'status')
   notice.dataset.livesharePluginWarning = plugin
-  notice.style.cssText = [
-    'position:fixed', 'right:16px', 'bottom:16px', 'z-index:1000',
-    'max-width:360px', 'padding:10px 12px', 'border-radius:8px',
-    'background:var(--dsw-alias-bg-elevated,#fff)', 'color:var(--dsw-alias-label-primary,#111)',
-    'border:1px solid var(--dsw-alias-border-l2,#ddd)', 'box-shadow:0 6px 20px rgba(0,0,0,.16)',
-    'font-size:12px', 'line-height:1.45',
-  ].join(';')
+  notice.className = 'fixed right-4 bottom-4 z-[1000] max-w-[360px] rounded-lg border border-solid border-border bg-popover px-3 py-2.5 text-xs leading-[1.45] text-foreground shadow-lg'
   notice.textContent = t('viewer.pluginUnsupported', { plugin })
   document.body.append(notice)
-  const close = document.createElement('button')
-  close.type = 'button'
+  const template = document.createElement('template')
+  template.innerHTML = dismissButton
+  const close = template.content.firstElementChild as HTMLButtonElement
   close.textContent = '×'
   close.setAttribute('aria-label', t('viewer.dismiss'))
-  close.style.cssText = 'margin-left:8px;border:0;background:none;color:inherit;cursor:pointer'
   close.addEventListener('click', () => { notice.remove() })
   notice.append(close)
 }

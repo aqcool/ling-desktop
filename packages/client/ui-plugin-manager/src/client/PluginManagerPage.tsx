@@ -9,18 +9,42 @@
  */
 
 import {
+  DialogContent, Dialog, DialogFooter, DialogHeader, DialogDescription, DialogTitle, UiSwitch, MenuNavigation,
+  DropdownMenu, TooltipContent, TooltipTrigger, UiTooltip, Popover, PopoverAnchor, PopoverContent, preservePanelFocus,
+  FieldSet, RadioGroup, RadioGroupItem, UiButton, UiInput, UiLabel, pulseMotion, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import {
   Fragment, useCallback, useEffect, useId, useMemo, useRef, useState,
   type ChangeEvent, type KeyboardEvent as ReactKeyboardEvent, type ReactNode,
 } from 'react'
 import type { PluginInstallFailureKind, Registry } from '@deepseek-ai/dsh-api-remotes/client'
 import {
-  Button, IconCheckCircleFillRegular, IconChevronDownOutlineRegular, IconChevronLeftOutlineMedium,
-  IconChevronRightOutlineRegular, IconCloseOutlineMedium,
-  IconDownloadOutlineRegular, IconInfoOutlineRegular, IconPlusOutlineRegular, IconRefreshOutlineRegular, IconTrashOutlineRegular,
-  IconWarningOutlineRegular, Input, Menu, MenuItemButton, Modal, pointerModality,
-  PluginArtworkDefault, PluginArtworkLoop, PluginArtworkSearch, PluginArtworkSubagent, PluginArtworkTerminal,
-  SegmentedTabs, StateDot, Switch, Tag, TerminalBlock, Toast, Tooltip, useDismissOnOutsidePointer,
-  type IconProps, type StateDotState, type TerminalBlockLabels,
+  IconCheckCircleFillRegular,
+  IconChevronDownOutlineRegular,
+  IconChevronLeftOutlineMedium,
+  IconChevronRightOutlineRegular,
+  IconCloseOutlineMedium,
+  IconDownloadOutlineRegular,
+  IconInfoOutlineRegular,
+  IconPlusOutlineRegular,
+  IconRefreshOutlineRegular,
+  IconTrashOutlineRegular,
+  IconWarningOutlineRegular,
+  DropdownMenuItem,
+  pointerModality,
+  PluginArtworkDefault,
+  PluginArtworkLoop,
+  PluginArtworkSearch,
+  PluginArtworkSubagent,
+  PluginArtworkTerminal,
+  SegmentedTabs,
+  StateDot,
+  Tag,
+  TerminalBlock,
+  Toast,
+  useDismissOnOutsidePointer,
+  type IconProps,
+  type StateDotState,
+  type TerminalBlockLabels,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { ClientEntryState } from '@deepseek-ai/dsh-client-modules/client'
 import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
@@ -46,7 +70,7 @@ import { BuildApproval } from './BuildApproval.tsx'
 import { BundleDetailSection } from './BundleDetailSection.tsx'
 import { ClientSyncNotice } from './ClientSyncNotice.tsx'
 import { FailureNotice } from './FailureNotice.tsx'
-import css from './PluginManagerPage.module.css'
+import css from './PluginManagerPage.styles.ts'
 
 /** Full component props assembled by the main slot renderer. */
 export type PluginManagerPageProps =
@@ -92,29 +116,42 @@ function AddPluginMenu({ t, disabled, openInstall, renderSlot }: {
   }, [open])
   return (
     <span className={css.addGroup} role="group" aria-label={t('addPlugin')}>
-      <Tooltip label={t('addPlugin')} side="bottom" delayMs={500} focusDelayMs={500} portal disabled={disabled}>
-        <Button variant="primary" size="sm" className={css.addPrimary} icon={<IconPlusOutlineRegular size={13} />}
-          aria-label={t('addPlugin')} disabled={disabled} onClick={addPlugin}>
-          <span className={css.toolbarLabel}>{t('addPlugin')}</span>
-        </Button>
-      </Tooltip>
-      <Menu open={open} onClose={onDismiss} align="end" portal autoFocus listClassName={css.addMenu}
-        anchor={(
-          <Button variant="primary" size="sm" className={css.addMore}
-            disabled={disabled} aria-label={t('chooseAddMethod')} aria-haspopup="menu" aria-expanded={open}
-            onClick={toggleMenu}
-            onKeyDown={openMenuOnArrowDown}>
-            <IconChevronDownOutlineRegular size={12} aria-hidden="true" />
-          </Button>
-        )}>
-        <MenuItemButton icon={<IconDownloadOutlineRegular size={14} />} onSelect={addPlugin}>
-          <span className={css.addMenuItem}>
-            <span>{t('installExisting')}</span>
-            <span className={css.addMenuDescription}>{t('installExistingDescription')}</span>
-          </span>
-        </MenuItemButton>
-        {renderSlot('plugins.add.actions', { onDismiss })}
-      </Menu>
+      <UiTooltip delayMs={500} focusDelayMs={500} disabled={disabled}>
+        <TooltipTrigger asChild>
+          <UiButton type="button" size="sm" className={css.addPrimary}
+            aria-label={t('addPlugin')} disabled={disabled} onClick={addPlugin}><IconPlusOutlineRegular size={13} />
+            <span className={css.toolbarLabel}>{t('addPlugin')}</span>
+          </UiButton>
+        </TooltipTrigger>
+        <TooltipContent side="bottom" portal>{t('addPlugin')}</TooltipContent>
+      </UiTooltip>
+      <DropdownMenu open={open} modal={false}>
+        <MenuNavigation open={open} onClose={onDismiss} align="end" portal autoFocus listClassName={css.addMenu}
+          anchor={(
+            <UiButton type="button" size="sm" className={css.addMore}
+              disabled={disabled} aria-label={t('chooseAddMethod')} aria-haspopup="menu" aria-expanded={open}
+              onClick={toggleMenu}
+              onKeyDown={openMenuOnArrowDown}>
+              <IconChevronDownOutlineRegular size={12} aria-hidden="true" />
+            </UiButton>
+          )} entries={<>
+            <DropdownMenuItem onSelect={addPlugin}>{<IconDownloadOutlineRegular size={14} />}
+              <span className={css.addMenuItem}>
+                <span>{t('installExisting')}</span>
+                <span className={css.addMenuDescription}>{t('installExistingDescription')}</span>
+              </span>
+            </DropdownMenuItem>
+            {renderSlot('plugins.add.actions', { onDismiss })}
+          </>}>
+          {({ anchor, anchorProps, triggerProps, content }) => (
+            <span {...anchorProps}>
+              {anchor}
+              {triggerProps !== undefined && <DropdownMenuTrigger asChild><span {...triggerProps} /></DropdownMenuTrigger>}
+              {content !== undefined && <DropdownMenuContent {...content} />}
+            </span>
+          )}
+        </MenuNavigation>
+      </DropdownMenu>
     </span>
   )
 }
@@ -261,13 +298,12 @@ function RowSwitch({ row, title, t, busy, onSetEnabled }: {
   const locked = row.readOnlyReason !== undefined || row.entryId === undefined
   const change = useCallback((enabled: boolean): void => { onSetEnabled(row, enabled) }, [onSetEnabled, row])
   return (
-    <Switch
+    <UiSwitch
       checked={row.enabled}
-      label={t('partToggle', { name: title })}
+      aria-label={t('partToggle', { name: title })}
       disabled={busy || locked}
       {...row.readOnlyReason === undefined ? {} : { title: managementText({ code: row.readOnlyReason }, t) }}
-      onChange={change}
-    />
+      onCheckedChange={change} />
   )
 }
 
@@ -323,14 +359,13 @@ function RowsSection({ rows, t, resolveText, toggle, configure }: {
       {rows.length === 0 ? <p className={css.status}>{t('partsEmpty')}</p> : null}
       {rows.length > ROW_FILTER_THRESHOLD
         ? (
-          <Input
+          <UiInput
             type="search"
-            className={css.partsFilter as string}
+            className={css.partsFilter}
             placeholder={t('partsFilter')}
             aria-label={t('partsFilter')}
             value={filter}
-            onChange={editFilter}
-          />
+            onChange={editFilter} />
         )
         : null}
       {rows.length > 0 && shown.length === 0 ? <p className={css.status}>{t('partsFilterEmpty')}</p> : null}
@@ -338,43 +373,46 @@ function RowsSection({ rows, t, resolveText, toggle, configure }: {
         ? null
         : (
           <ul className={css.rows}>
-            {shown.map(({ row, title, description }) => (
-              <li
-                key={row.rowId}
-                className={css.row}
-                data-plugin-row={row.entryId ?? row.rowId}
-                {...row.phase === 'failed' ? { 'data-state': 'failed' } : row.enabled ? {} : { 'data-state': 'off' }}
-              >
-                <div className={css.rowLine}>
-                  <span className={css.rowIcon} aria-hidden="true"><PackageArtwork key={row.meta?.icon} src={row.meta?.icon} row /></span>
-                  <div className={css.rowMain}>
-                    {configure?.has(row) === true
-                      ? (
-                        <button type="button" className={css.rowOpen} aria-label={t('configureRow', { name: title })} onClick={() => { configure.open(row) }}>
-                          <span className={css.rowId}>{title}</span>
-                          <IconChevronRightOutlineRegular className={css.rowOpenIcon} aria-hidden="true" />
-                        </button>
-                      )
-                      : <span className={css.rowId}>{title}</span>}
-                    {description === undefined ? null : <span className={css.rowModule}>{description}</span>}
-                    {title === row.rowId ? null : <code className={css.rowModule}>{row.rowId}</code>}
-                    {title === row.moduleName ? null : <code className={css.rowModule}>{row.moduleName}</code>}
+            {shown.map(({ row, title, description }) => {
+              const configureRowHandlers = { onClick: () => { configure?.open(row) } }
+              return (
+                <li
+                  key={row.rowId}
+                  className={css.row}
+                  data-plugin-row={row.entryId ?? row.rowId}
+                  {...row.phase === 'failed' ? { 'data-state': 'failed' } : row.enabled ? {} : { 'data-state': 'off' }}
+                >
+                  <div className={css.rowLine}>
+                    <span className={css.rowIcon} aria-hidden="true"><PackageArtwork key={row.meta?.icon} src={row.meta?.icon} row /></span>
+                    <div className={css.rowMain}>
+                      {configure?.has(row) === true
+                        ? (
+                          <UiButton variant="ghost" size="sm" type="button" className={css.rowOpen} aria-label={t('configureRow', { name: title })} {...configureRowHandlers}>
+                            <span className={css.rowId}>{title}</span>
+                            <IconChevronRightOutlineRegular className={css.rowOpenIcon} aria-hidden="true" />
+                          </UiButton>
+                        )
+                        : <span className={css.rowId}>{title}</span>}
+                      {description === undefined ? null : <span className={css.rowModule}>{description}</span>}
+                      {title === row.rowId ? null : <code className={css.rowModule}>{row.rowId}</code>}
+                      {title === row.moduleName ? null : <code className={css.rowModule}>{row.moduleName}</code>}
+                    </div>
+                    <span className={css.rowState}>
+                      <StateDot state={rowDotState(row)} />
+                      {rowStateText(row, t)}
+                    </span>
+                    {toggle === undefined
+                      ? null
+                      : <RowSwitch
+                        row={row} title={title} t={t} busy={toggle.busy(row)}
+                        onSetEnabled={toggle.onSetEnabled}
+                      />}
                   </div>
-                  <span className={css.rowState}>
-                    <StateDot state={rowDotState(row)} />
-                    {rowStateText(row, t)}
-                  </span>
-                  {toggle === undefined
-                    ? null
-                    : <RowSwitch
-                      row={row} title={title} t={t} busy={toggle.busy(row)}
-                      onSetEnabled={toggle.onSetEnabled}
-                    />}
-                </div>
-                <MetadataError error={row.meta?.error} t={t} />
-                <RuntimeError error={row.diagnostic} t={t} />
-              </li>
-            ))}
+                  <MetadataError error={row.meta?.error} t={t} />
+                  <RuntimeError error={row.diagnostic} t={t} />
+                </li>
+              )
+            })}
           </ul>
         )}
     </section>
@@ -435,14 +473,13 @@ function EnableSwitch({ pkg, title, t, busy, onSetEnabled }: {
         <span className={css.progressAnnouncement}>{busy ? t('applyingChange', { name: title }) : ''}</span>
         {busy ? <StateDot state="ongoing" /> : null}
       </span>
-      <Switch
+      <UiSwitch
         checked={pkg.enabled}
-        label={t('enableToggle', { name: title })}
+        aria-label={t('enableToggle', { name: title })}
         disabled={busy || pkg.readOnlyReason !== undefined || (!pkg.enabled && pkg.error !== undefined
           && (pkg.error.code === 'unsupported-platform' || !(pkg.availability === 'missing' && pkg.installTarget !== undefined)))}
         {...pkg.readOnlyReason === undefined ? {} : { title: managementText({ code: pkg.readOnlyReason }, t) }}
-        onChange={onSetEnabled}
-      />
+        onCheckedChange={onSetEnabled} />
     </span>
   )
 }
@@ -487,7 +524,7 @@ function CardHead({ title, t, onOpen, icon, tags, description, end }: {
       <span className={css.cardIcon} aria-hidden="true">{icon}</span>
       <div className={css.cardMain}>
         <div className={css.titleRow}>
-          <button type="button" className={`${css.cardTitle} ${css.cardOpen}`} aria-label={t('openDetail', { name: title })} aria-describedby={description === undefined ? undefined : descriptionId} onClick={onOpen}>{title}</button>
+          <UiButton variant="ghost" size="sm" type="button" className={`${css.cardTitle} ${css.cardOpen}`} aria-label={t('openDetail', { name: title })} aria-describedby={description === undefined ? undefined : descriptionId} onClick={onOpen}>{title}</UiButton>
           {tags}
         </div>
         {description === undefined ? null : <span className={css.cardDesc} id={descriptionId}>{description}</span>}
@@ -503,22 +540,22 @@ function ListSkeleton({ label }: { readonly label: string }): ReactNode {
     <section className={css.group} role="status" aria-label={label} data-plugin-loading>
       <div className={css.groupHead} aria-hidden="true">
         <span className={`${css.groupTitle} ${css.skeletonText} ${css.skeletonHeading}`}>
-          <span className={`${css.skeletonFill} ${css.skeletonBar}`} />
+          <span ref={pulseMotion} className={`${css.skeletonFill} ${css.skeletonBar}`} />
         </span>
       </div>
       <ul className={css.cards} aria-hidden="true">
         {[0, 1, 2, 3].map(index => (
           <li key={index} className={css.card}>
             <div className={css.cardHead}>
-              <span className={`${css.cardIcon} ${css.skeletonFill} ${css.skeletonIcon}`} />
+              <span ref={pulseMotion} className={`${css.cardIcon} ${css.skeletonFill} ${css.skeletonIcon}`} />
               <div className={css.cardMain}>
                 <div className={css.titleRow}>
                   <span className={`${css.cardTitle} ${css.skeletonText} ${css.skeletonTitle}`}>
-                    <span className={`${css.skeletonFill} ${css.skeletonBar}`} />
+                    <span ref={pulseMotion} className={`${css.skeletonFill} ${css.skeletonBar}`} />
                   </span>
                 </div>
                 <span className={`${css.cardDesc} ${css.skeletonText} ${css.skeletonDescription}`}>
-                  <span className={`${css.skeletonFill} ${css.skeletonBar}`} />
+                  <span ref={pulseMotion} className={`${css.skeletonFill} ${css.skeletonBar}`} />
                 </span>
               </div>
               <div className={`${css.cardEnd} ${css.skeletonActions}`} />
@@ -543,10 +580,10 @@ function DetailTop({ crumbLabel, crumbText, onBack, icon, actions }: {
 }): ReactNode {
   return (
     <div className={css.detailTop} data-window-drag>
-      <button type="button" className={css.crumb} aria-label={crumbLabel} onClick={onBack}>
+      <UiButton variant="ghost" size="sm" type="button" className={css.crumb} aria-label={crumbLabel} onClick={onBack}>
         <IconChevronDownOutlineRegular className={css.crumbIcon} aria-hidden="true" />
         <span>{crumbText}</span>
-      </button>
+      </UiButton>
       {icon === undefined
         ? null
         : (
@@ -776,10 +813,10 @@ function UpdateVersionButton({ version, t, busy, onUpdate }: {
 }) {
   const update = useCallback((): void => { onUpdate(version) }, [onUpdate, version])
   return (
-    <Button variant="primary" size="sm" icon={<IconRefreshOutlineRegular size={13} />}
-      disabled={busy} aria-label={t('versionsUpdateLabel', { version })} onClick={update}>
+    <UiButton type="button" size="sm"
+      disabled={busy} aria-label={t('versionsUpdateLabel', { version })} onClick={update}><IconRefreshOutlineRegular size={13} />
       {t('versionsUpdateLabel', { version })}
-    </Button>
+    </UiButton>
   )
 }
 
@@ -847,27 +884,23 @@ function PackageDetail({
           <div className={css.detailActions}>
             {renderSlot('plugins.detail.actions', { subject })}
             {updateAvailable(pkg) ? (
-              <Button variant="outline" size="sm" icon={<IconRefreshOutlineRegular size={13} />}
-                disabled={busy} aria-label={t('updateLabel', { name: title })} onClick={update}>
+              <UiButton type="button" variant="outline" size="sm"
+                disabled={busy} aria-label={t('updateLabel', { name: title })} onClick={update}><IconRefreshOutlineRegular size={13} />
                 {t('update')}
-              </Button>
+              </UiButton>
             ) : null}
             {newer === undefined ? null : (
               <UpdateVersionButton version={newer} t={t} busy={busy} onUpdate={updateVersion} />
             )}
             {pkg.installed || pkg.removable
               ? (
-                <Button
-                  variant="outline"
-                  size="sm"
+                <UiButton type="button" variant="outline" size="sm"
                   className={css.danger}
-                  icon={<IconTrashOutlineRegular size={13} />}
                   aria-label={t('uninstallLabel', { name: title })}
                   disabled={busy || !pkg.removable || pkg.readOnlyReason !== undefined}
-                  onClick={uninstall}
-                >
+                  onClick={uninstall}><IconTrashOutlineRegular size={13} />
                   {t('uninstall')}
-                </Button>
+                </UiButton>
               )
               : null}
             <EnableSwitch pkg={pkg} title={title} t={t} busy={busy} onSetEnabled={setEnabled} />
@@ -991,15 +1024,12 @@ function GuideExampleRow({ title, hint, example, disabled, t, onFill }: {
           <code>{example}</code>
         </span>
       </div>
-      <Button
-        variant="outline"
-        size="sm"
+      <UiButton type="button" variant="outline" size="sm"
         aria-label={t('installGuideFillAria', { example })}
         disabled={disabled}
-        onClick={fill}
-      >
+        onClick={fill}>
         {t('installGuideFill')}
-      </Button>
+      </UiButton>
     </li>
   )
 }
@@ -1180,7 +1210,6 @@ function InstallDialog({
   const registryShown = install.registryOpen && phase === 'idle'
   const specComposition = useInstallComposition(install.open && phase === 'idle')
   const registryComposition = useInstallComposition(install.open && registryShown)
-  const registryAnchorName = `--dsh-registry-${registryId.replace(/[^\w-]/g, '')}`
   useEffect(() => {
     if (registryShown && install.registryError) registryCustomRef.current?.focus()
   }, [registryShown, install.registryError])
@@ -1200,25 +1229,24 @@ function InstallDialog({
   }, [anotherWay, onUseGithubMirror])
   if (githubRecoveryRegistry(install) !== undefined) {
     return (
-      <Modal
-        open={install.open}
-        onClose={onClose}
-        title={t(install.failure?.kind === 'timeout' ? 'installGithubTimeoutTitle' : 'installGithubFailedTitle')}
-        closeLabel={t('close')}
-        description={t('installGithubFailedDescription')}
-        footer={(
-          <>
-            <Button variant="outline" onClick={onClose}>{t('cancel')}</Button>
-            <Button
-              variant="primary"
+      <Dialog open={install.open} onOpenChange={onClose}>
+        <DialogContent className="flex max-h-[calc(100dvh-48px)] flex-col overflow-hidden" aria-label={t(install.failure?.kind === 'timeout' ? 'installGithubTimeoutTitle' : 'installGithubFailedTitle')} closeLabel={t('close')}>
+          <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
+            <DialogHeader className="pr-6">
+              <DialogTitle>{t(install.failure?.kind === 'timeout' ? 'installGithubTimeoutTitle' : 'installGithubFailedTitle')}</DialogTitle>
+              <DialogDescription>{t('installGithubFailedDescription')}</DialogDescription>
+            </DialogHeader>
+          </div>
+          <DialogFooter>
+            <UiButton type="button" variant="outline" onClick={onClose}>{t('cancel')}</UiButton>
+            <UiButton type="button"
               autoFocus
-              onClick={switchToMirror}
-            >
+              onClick={switchToMirror}>
               {t(anotherWay ? 'installTryAnotherWay' : 'installUseGithubMirror')}
-            </Button>
-          </>
-        )}
-      />
+            </UiButton>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     )
   }
   if ((phase === 'idle' || phase === 'checking') && install.confirmed !== undefined) {
@@ -1227,53 +1255,229 @@ function InstallDialog({
     const checking = phase === 'checking'
     const problem = install.inputError
     return (
-      <Modal
-        open={install.open}
-        onClose={onClose}
-        title={t(problem === null ? 'installConfirmedTitle' : 'installConfirmedRefused')}
-        closeLabel={t('close')}
-        className={css.installDialog as string}
-        footer={checking ? undefined : (
-          <>
-            <Button variant="outline" onClick={onClose}>{t('close')}</Button>
-            <Button variant="primary" autoFocus onClick={onRun}>{t(problem === null ? 'installRun' : 'retry')}</Button>
-          </>
-        )}
-      >
-        <div className={css.installBody} data-install-phase={phase}>
-          <SubjectBlock t={t} lines={{ spec: install.spec, ...install.confirmed, showSpec: true }} />
-          {checking
-            ? <p className={`${css.status} ${css.statusWithDot}`} role="status"><StateDot state="ongoing" />{t('installChecking')}</p>
-            : problem === null
-              ? null
-              : (
-                <p className={css.inputError} role="alert">{inputProblemSentence(problem, t, install.registries?.resolved ?? null)}</p>
-              )}
-        </div>
-      </Modal>
+      <Dialog open={install.open} onOpenChange={onClose}>
+        <DialogContent aria-label={t(problem === null ? 'installConfirmedTitle' : 'installConfirmedRefused')} aria-describedby={undefined} closeLabel={t('close')} className={'flex max-h-[calc(100dvh-48px)] flex-col overflow-hidden ' + (css.installDialog)}>
+          <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
+            <DialogHeader className="pr-6">
+              <DialogTitle>{t(problem === null ? 'installConfirmedTitle' : 'installConfirmedRefused')}</DialogTitle>
+            </DialogHeader>
+            <div>
+              <div className={css.installBody} data-install-phase={phase}>
+                <SubjectBlock t={t} lines={{ spec: install.spec, ...install.confirmed, showSpec: true }} />
+                {checking
+                  ? <p className={`${css.status} ${css.statusWithDot}`} role="status"><StateDot state="ongoing" />{t('installChecking')}</p>
+                  : problem === null
+                    ? null
+                    : (
+                      <p className={css.inputError} role="alert">{inputProblemSentence(problem, t, install.registries?.resolved ?? null)}</p>
+                    )}
+              </div>
+            </div>
+          </div>
+          <DialogFooter>{checking ? undefined : (
+            <>
+              <UiButton type="button" variant="outline" onClick={onClose}>{t('close')}</UiButton>
+              <UiButton type="button" autoFocus onClick={onRun}>{t(problem === null ? 'installRun' : 'retry')}</UiButton>
+            </>
+          )}</DialogFooter>
+        </DialogContent>
+      </Dialog>
     )
   }
   if (phase === 'idle' || phase === 'checking') {
     const checking = phase === 'checking'
     const empty = install.spec.trim() === ''
     const choice = install.registry
+    const registries = offeredRegistries(install.registries)
     const resolved = install.registries?.resolved ?? null
     const chosenTitle = choice.kind === 'custom' ? t('registryCustom') : registryText(choice.registry, t, resolved).name
     const inputSentence = install.inputError === null ? null : inputProblemSentence(install.inputError, t, resolved)
     const templateHint = install.spec === INSTALL_GIT_EXAMPLE
       ? t('installGitTemplateHint')
       : install.spec === INSTALL_PATH_EXAMPLE ? t('installPathTemplateHint') : null
+    const installSpecPlaceholderHandlers = {
+      onChange: (event) => { onEditSpec(event.currentTarget.value) },
+      onKeyDown: (event) => {
+        if (specComposition.isComposing(event.nativeEvent)) return
+        if (event.key === 'Enter' && !empty && !checking) onRun()
+      },
+    } satisfies React.ComponentProps<typeof UiInput>
+    const buttonHandlers = { onClick: () => { setGuideOpen(open => !open) } }
+    const registryLegendHandlers = {
+      onValueChange: (value) => {
+        if (value === 'custom') {
+          onChooseRegistry({ kind: 'custom', url: customRegistryDraft })
+          registryCustomRef.current?.focus()
+        } else {
+          if (choice.kind === 'custom') setCustomRegistryDraft(choice.url)
+          const registry = registries[Number(value)]
+          if (registry !== undefined) onChooseRegistry({ kind: 'offered', registry })
+        }
+      },
+    } satisfies React.ComponentProps<typeof RadioGroup>
+    const registryCustomHandlers = {
+      onFocus: () => {
+        if (pointerModality() && choice.kind !== 'custom') onChooseRegistry({ kind: 'custom', url: customRegistryDraft })
+      },
+      onChange: (event) => { onChooseRegistry({ kind: 'custom', url: event.currentTarget.value }) },
+      onKeyDown: (event) => {
+        if (registryComposition.isComposing(event.nativeEvent)) return
+        if (event.key === 'Enter' && !empty) onRun()
+      },
+    } satisfies React.ComponentProps<typeof UiInput>
+    const registryLegendHandlers2 = {
+      onKeyDown: (event) => {
+        if (event.key !== 'Tab' || event.ctrlKey || event.altKey || event.metaKey || event.nativeEvent.isComposing) return
+        event.preventDefault()
+        event.stopPropagation()
+        const radio = event.currentTarget.querySelector<HTMLButtonElement>('[role="radio"][aria-checked="true"]')
+        const field = registryCustomRef.current
+        if (event.shiftKey && event.target === field) radio?.focus()
+        else if (!event.shiftKey && event.target !== field) field?.focus()
+        else {
+          onToggleRegistry()
+          registryToggleRef.current?.focus()
+        }
+      },
+    } satisfies React.ComponentProps<typeof FieldSet>
     return (
-      <Modal
-        open={install.open}
-        onClose={onClose}
-        title={t('installTitle')}
-        closeLabel={t('close')}
-        {...install.mirrorRecovery ? {} : { description: t('installDescription') }}
-        className={css.installDialog as string}
-        contentClassName={css.installContent as string}
-        footer={(
-          <div className={css.installFooter}>
+      <Dialog open={install.open} onOpenChange={onClose}>
+        <DialogContent aria-label={t('installTitle')} closeLabel={t('close')} className={'flex max-h-[calc(100dvh-48px)] flex-col overflow-hidden ' + (css.installDialog)}>
+          <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
+            <DialogHeader className="pr-6">
+              <DialogTitle>{t('installTitle')}</DialogTitle>
+              <DialogDescription>{!install.mirrorRecovery && t('installDescription')}</DialogDescription>
+            </DialogHeader>
+            <div className={css.installContent}>
+              <div className={css.installBody}>
+                <div className={css.installField}>
+                  <UiInput
+                    type="text"
+                    autoFocus={install.mirrorRecovery === true}
+                    data-modal-autofocus
+                    value={install.spec}
+                    placeholder={t('installSpecPlaceholder')}
+                    disabled={checking}
+                    aria-label={t(install.mirrorRecovery ? 'installPackageLabel' : 'installSpecLabel')}
+                    aria-invalid={install.inputError !== null}
+                    aria-describedby={inputSentence !== null ? errorId : templateHint !== null ? templateHintId : undefined}
+                    {...installSpecPlaceholderHandlers}
+                    onCompositionStart={specComposition.onCompositionStart}
+                    onCompositionEnd={specComposition.onCompositionEnd}
+                    onBlur={specComposition.onBlur}
+                  />
+                </div>
+                {inputSentence === null
+                  ? null
+                  : <p id={errorId} className={css.inputError} role="alert">{inputSentence}</p>}
+                {inputSentence === null && templateHint !== null
+                  ? <p id={templateHintId} className={css.templateHint} role="status">{templateHint}</p>
+                  : null}
+                <div className={css.optionsRow}>
+                  <UiButton variant="ghost" size="sm"
+                    type="button"
+                    className={css.guideToggle}
+                    aria-expanded={guideOpen}
+                    aria-controls={guideId}
+                    {...buttonHandlers}
+                  >
+                    <IconChevronDownOutlineRegular className={css.guideChevron} aria-hidden="true" />
+                    <span>{t(guideOpen ? 'installGuideHide' : 'installGuideToggle')}</span>
+                  </UiButton>
+                  <UiButton variant="ghost" size="sm"
+                    ref={registryToggleRef}
+                    type="button"
+                    className={css.registryToggle}
+                    aria-expanded={install.registryOpen}
+                    aria-controls={registryId}
+                    aria-haspopup="dialog"
+                    disabled={checking}
+                    onClick={onToggleRegistry}
+                  >
+                    <span>{t('registryToggle')}</span>
+                    {' '}
+                    <span className={css.registryChosen}>{chosenTitle}</span>
+                    <IconChevronDownOutlineRegular className={css.guideChevron} aria-hidden="true" />
+                  </UiButton>
+                </div>
+                {guideOpen
+                  ? (
+                    <div id={guideId} className={css.guide} data-install-guide>
+                      <ol className={css.guideList}>
+                        {GUIDE_EXAMPLES.map(({ key, titleKey, exampleKey, hintKey }) => (
+                          <GuideExampleRow
+                            key={key} t={t} title={t(titleKey)} hint={t(hintKey)} example={t(exampleKey)}
+                            disabled={checking} onFill={onEditSpec}
+                          />
+                        ))}
+                      </ol>
+                    </div>
+                  )
+                  : null}
+                {registryShown && <Portal onKeyDownCapture={onRegistryKeyDown}>
+                  <Popover open>
+                    <PopoverAnchor virtualRef={registryToggleRef} />
+                    <PopoverContent align="end" collisionPadding={12} sideOffset={6} aria-label={t('registryLegend')}
+                      className="z-[1100] max-h-(--radix-popover-content-available-height) w-[min(440px,calc(100vw-24px))] overflow-auto p-2"
+                      onOpenAutoFocus={preservePanelFocus} onCloseAutoFocus={preservePanelFocus}>
+                      <FieldSet
+                        ref={registryPanelRef}
+                        id={registryId}
+                        className="gap-1"
+                        data-install-registry
+                        aria-label={t('registryLegend')}
+                        {...registryLegendHandlers2}
+                      >
+                        <RadioGroup name={registryId} aria-label={t('registryLegend')}
+                          value={choice.kind === 'custom' ? 'custom' : String(registries.indexOf(choice.registry))}
+                          {...registryLegendHandlers}>
+                          {registries.map((registry, index) => {
+                            const checked = choice.kind === 'offered' && choice.registry === registry
+                            return (
+                              <UiLabel key={registry ?? ''} className={css.registryOption} data-checked={checked}>
+                                <RadioGroupItem value={String(index)} />
+                                <span className={css.registryTitle}>{registryOption(registry, t, resolved)}</span>
+                              </UiLabel>
+                            )
+                          })}
+                          <div className={css.registryOption} data-checked={choice.kind === 'custom'}
+                            onClick={(event) => {
+                              // Keep label activation from moving focus back to the radio.
+                              if ((event.target as Partial<Element>).matches?.('input, [role="radio"]') !== true) event.preventDefault()
+                              registryCustomRef.current?.focus()
+                            }}>
+                            <UiLabel className={css.registryCustomPick}>
+                              <RadioGroupItem value="custom" />
+                              <span className={css.registryTitle}><span>{t('registryCustom')}</span></span>
+                            </UiLabel>
+                            <UiInput
+                              ref={registryCustomRef}
+                              type="text"
+                              className={css.registryCustomField}
+                              aria-label={t('registryCustom')}
+                              placeholder={t('registryCustomPlaceholder')}
+                              value={choice.kind === 'custom' ? choice.url : customRegistryDraft}
+                              aria-invalid={install.registryError}
+                              aria-describedby={install.registryError ? registryErrorId : undefined}
+                              {...registryCustomHandlers}
+                              onCompositionStart={registryComposition.onCompositionStart}
+                              onCompositionEnd={registryComposition.onCompositionEnd}
+                              onBlur={registryComposition.onBlur}
+                            />
+                            {install.registryError
+                              ? <p id={registryErrorId} className={css.inputError} role="alert">{t('registryCustomInvalid')}</p>
+                              : null}
+                            <span className={css.registryHint}>{t('registryCustomHint')}</span>
+                          </div>
+                        </RadioGroup>
+                      </FieldSet>
+                    </PopoverContent>
+                  </Popover>
+                </Portal>}
+              </div>
+            </div>
+          </div>
+          <DialogFooter><div className={css.installFooter}>
             <p className={css.installSafety} role="note">
               <IconWarningOutlineRegular size={14} aria-hidden="true" />
               <span className={css.installSafetyText}>
@@ -1281,165 +1485,13 @@ function InstallDialog({
                 <span>{t('installUpgradeNotice')}</span>
               </span>
             </p>
-            <Button variant="primary" className={css.wide} disabled={checking || empty} aria-busy={checking} onClick={onRun}>
+            <UiButton type="button" className={css.wide} disabled={checking || empty} aria-busy={checking} onClick={onRun}>
               {checking ? <StateDot state="ongoing" /> : null}
               {t(checking ? 'installChecking' : 'installRun')}
-            </Button>
-          </div>
-        )}
-      >
-        <div className={css.installBody}>
-          <div className={css.installField}>
-            <input
-              type="text"
-              autoFocus={install.mirrorRecovery === true}
-              data-modal-autofocus
-              value={install.spec}
-              placeholder={t('installSpecPlaceholder')}
-              disabled={checking}
-              aria-label={t(install.mirrorRecovery ? 'installPackageLabel' : 'installSpecLabel')}
-              aria-invalid={install.inputError !== null}
-              aria-describedby={inputSentence !== null ? errorId : templateHint !== null ? templateHintId : undefined}
-              onChange={(event) => { onEditSpec(event.currentTarget.value) }}
-              onCompositionStart={specComposition.onCompositionStart}
-              onCompositionEnd={specComposition.onCompositionEnd}
-              onBlur={specComposition.onBlur}
-              onKeyDown={(event) => {
-                if (specComposition.isComposing(event.nativeEvent)) return
-                if (event.key === 'Enter' && !empty && !checking) onRun()
-              }}
-            />
-          </div>
-          {inputSentence === null
-            ? null
-            : <p id={errorId} className={css.inputError} role="alert">{inputSentence}</p>}
-          {inputSentence === null && templateHint !== null
-            ? <p id={templateHintId} className={css.templateHint} role="status">{templateHint}</p>
-            : null}
-          <div className={css.optionsRow}>
-            <button
-              type="button"
-              className={css.guideToggle}
-              aria-expanded={guideOpen}
-              aria-controls={guideId}
-              onClick={() => { setGuideOpen(open => !open) }}
-            >
-              <IconChevronDownOutlineRegular className={css.guideChevron} aria-hidden="true" />
-              <span>{t(guideOpen ? 'installGuideHide' : 'installGuideToggle')}</span>
-            </button>
-            <button
-              ref={registryToggleRef}
-              style={{ anchorName: registryAnchorName }}
-              type="button"
-              className={css.registryToggle}
-              aria-expanded={install.registryOpen}
-              aria-controls={registryId}
-              aria-haspopup="dialog"
-              disabled={checking}
-              onClick={onToggleRegistry}
-            >
-              <span>{t('registryToggle')}</span>
-              {' '}
-              <span className={css.registryChosen}>{chosenTitle}</span>
-              <IconChevronDownOutlineRegular className={css.guideChevron} aria-hidden="true" />
-            </button>
-          </div>
-          {guideOpen
-            ? (
-              <div id={guideId} className={css.guide} data-install-guide>
-                <ol className={css.guideList}>
-                  {GUIDE_EXAMPLES.map(({ key, titleKey, exampleKey, hintKey }) => (
-                    <GuideExampleRow
-                      key={key} t={t} title={t(titleKey)} hint={t(hintKey)} example={t(exampleKey)}
-                      disabled={checking} onFill={onEditSpec}
-                    />
-                  ))}
-                </ol>
-              </div>
-            )
-            : null}
-          {registryShown && <Portal onKeyDownCapture={onRegistryKeyDown}>
-            <fieldset
-              ref={registryPanelRef}
-              id={registryId}
-              className={css.registry}
-              style={{ positionAnchor: registryAnchorName }}
-              data-install-registry
-              aria-label={t('registryLegend')}
-              onKeyDown={(event) => {
-                if (event.key !== 'Tab' || event.ctrlKey || event.altKey || event.metaKey || event.nativeEvent.isComposing) return
-                event.preventDefault()
-                event.stopPropagation()
-                const radio = event.currentTarget.querySelector<HTMLInputElement>('input[type="radio"]:checked')
-                const field = registryCustomRef.current
-                if (event.shiftKey && event.target === field) radio?.focus()
-                else if (!event.shiftKey && event.target !== field) field?.focus()
-                else {
-                  onToggleRegistry()
-                  registryToggleRef.current?.focus()
-                }
-              }}
-            >
-              {offeredRegistries(install.registries).map((registry) => {
-                const checked = choice.kind === 'offered' && choice.registry === registry
-                return (
-                  <label key={registry ?? ''} className={css.registryOption} data-checked={checked}>
-                    <input type="radio" name={registryId} checked={checked} onChange={() => {
-                      if (choice.kind === 'custom') setCustomRegistryDraft(choice.url)
-                      onChooseRegistry({ kind: 'offered', registry })
-                    }} />
-                    <span className={css.registryTitle}>{registryOption(registry, t, resolved)}</span>
-                  </label>
-                )
-              })}
-              <div className={css.registryOption} data-checked={choice.kind === 'custom'}
-                onClick={(event) => {
-                  // Keep label activation from moving focus back to the radio.
-                  if ((event.target as Partial<Element>).matches?.('input') !== true) event.preventDefault()
-                  registryCustomRef.current?.focus()
-                }}>
-                <label className={css.registryCustomPick}>
-                  <input
-                    type="radio"
-                    name={registryId}
-                    checked={choice.kind === 'custom'}
-                    onChange={() => {
-                      onChooseRegistry({ kind: 'custom', url: customRegistryDraft })
-                      registryCustomRef.current?.focus()
-                    }}
-                  />
-                  <span className={css.registryTitle}><span>{t('registryCustom')}</span></span>
-                </label>
-                <input
-                  ref={registryCustomRef}
-                  type="text"
-                  className={css.registryCustomField}
-                  aria-label={t('registryCustom')}
-                  placeholder={t('registryCustomPlaceholder')}
-                  value={choice.kind === 'custom' ? choice.url : customRegistryDraft}
-                  aria-invalid={install.registryError}
-                  aria-describedby={install.registryError ? registryErrorId : undefined}
-                  onFocus={() => {
-                    if (pointerModality() && choice.kind !== 'custom') onChooseRegistry({ kind: 'custom', url: customRegistryDraft })
-                  }}
-                  onChange={(event) => { onChooseRegistry({ kind: 'custom', url: event.currentTarget.value }) }}
-                  onCompositionStart={registryComposition.onCompositionStart}
-                  onCompositionEnd={registryComposition.onCompositionEnd}
-                  onBlur={registryComposition.onBlur}
-                  onKeyDown={(event) => {
-                    if (registryComposition.isComposing(event.nativeEvent)) return
-                    if (event.key === 'Enter' && !empty) onRun()
-                  }}
-                />
-                {install.registryError
-                  ? <p id={registryErrorId} className={css.inputError} role="alert">{t('registryCustomInvalid')}</p>
-                  : null}
-                <span className={css.registryHint}>{t('registryCustomHint')}</span>
-              </div>
-            </fieldset>
-          </Portal>}
-        </div>
-      </Modal>
+            </UiButton>
+          </div></DialogFooter>
+        </DialogContent>
+      </Dialog>
     )
   }
   const heading = t(phase === 'done' && install.subject?.bundled ? 'installBundledTitle' : SCREEN_TITLE_KEYS[phase])
@@ -1473,141 +1525,146 @@ function InstallDialog({
   const changeable = phase === 'failed' && !approvable && install.failure?.failedAt === 'registry' && install.confirmed === undefined
   const subject = install.subject
   return (
-    <Modal open={install.open} onClose={onClose} title={heading} headless className={css.installDialog as string}>
-      <div className={css.wizard} data-install-phase={phase}>
-        <div className={css.wizardHead}>
-          {phase === 'done' || (install.confirmed !== undefined && !pending)
-            ? <span />
-            : (
-              <button type="button" className={css.wizardBack} aria-label={t(install.confirmed !== undefined ? 'cancel' : pending ? 'installCancelAndEdit' : 'installEditAria')}
-                disabled={!stoppable} onClick={onCancel}>
-                <IconChevronLeftOutlineMedium aria-hidden="true" />
-                <span>{t(install.confirmed !== undefined ? 'cancel' : pending ? 'installCancelAndEdit' : 'installEdit')}</span>
-              </button>
-            )}
-          <button
-            type="button"
-            className={css.wizardClose}
-            aria-label={t(cancellable ? 'installCloseCancels' : 'close')}
-            onClick={onClose}
-          >
-            <IconCloseOutlineMedium size={14} />
-          </button>
-        </div>
-        <div className={css.wizardScroll}>
-          <div className={css.wizardHero}>
-            <span className={css.wizardIcon} data-state={pending ? 'ongoing' : phase === 'done' ? 'done' : 'error'} aria-hidden="true">
-              {pending
-                ? <StateDot state="ongoing" size={28} />
-                : phase === 'done'
-                  ? <IconCheckCircleFillRegular size={28} />
-                  : <IconWarningOutlineRegular size={28} />}
-            </span>
-            <h2 className={css.wizardTitle} role={phase === 'failed' ? 'alert' : 'status'}>{heading}</h2>
-            {phase === 'done' && subject?.bundled ? <p className={css.wizardSub}>{t('installBundledDescription')}</p> : null}
-            {phase === 'failed' ? <p className={css.wizardSub}>{failureText(install.failure, t, install)}</p> : null}
-            {phase === 'failed' && failure?.stage === 'enable' && failure.enabled === true
-              && (failure.error !== undefined || failure.reason !== '')
-              ? <p className={css.wizardSub}>{t('installFailedEnabling')}</p>
-              : null}
-            {attemptLine === null ? null : <p className={css.wizardSub}>{attemptLine}</p>}
-            {uncertaintyText === null ? null : <p className={css.wizardSub} role="alert">{uncertaintyText}</p>}
-            {phase === 'unknown' ? <p className={css.wizardSub}>{t('installUnknownDescription')}</p> : null}
+    <Dialog open={install.open} onOpenChange={onClose}>
+      <DialogContent aria-label={heading}
+        aria-describedby={undefined} showCloseButton={false} className={'flex max-h-[calc(100dvh-48px)] flex-col overflow-hidden gap-0 p-0 ' + (css.installDialog)}>
+        <DialogTitle asChild><span className="sr-only">{heading}</span></DialogTitle>
+        <div className={css.wizard} data-install-phase={phase}>
+          <div className={css.wizardHead}>
+            {phase === 'done' || (install.confirmed !== undefined && !pending)
+              ? <span />
+              : (
+                <UiButton variant="ghost" size="sm" type="button" className={css.wizardBack} aria-label={t(install.confirmed !== undefined ? 'cancel' : pending ? 'installCancelAndEdit' : 'installEditAria')}
+                  disabled={!stoppable} onClick={onCancel}>
+                  <IconChevronLeftOutlineMedium aria-hidden="true" />
+                  <span>{t(install.confirmed !== undefined ? 'cancel' : pending ? 'installCancelAndEdit' : 'installEdit')}</span>
+                </UiButton>
+              )}
+            <UiButton variant="ghost" size="icon-sm"
+              type="button"
+              className={css.wizardClose}
+              aria-label={t(cancellable ? 'installCloseCancels' : 'close')}
+              onClick={onClose}
+            >
+              <IconCloseOutlineMedium size={14} />
+            </UiButton>
           </div>
-          {subject === null
-            ? null
-            : <SubjectCard subject={phase === 'done' && install.installedVersion !== null ? { ...subject, version: install.installedVersion } : subject} confirmed={install.confirmed} t={t} />}
-          {approvable
-            ? <BuildApproval names={pendingBuilds} t={t} onApprove={onApproveBuilds} />
-            : null}
-          {phase === 'done' && install.installed === null
-            ? <p className={css.result} role="status">{t('installDoneNothing')}</p>
-            : null}
-          {phase === 'done' && install.restartRequired
-            ? <p className={css.resultWarn} role="status">{restartText('installDoneRestart', install.restartReason, t)}</p>
-            : null}
-          {phase === 'done' && subject?.kind === 'registry' && subject.name !== undefined && subject.version !== undefined
+          <div className={css.wizardScroll}>
+            <div className={css.wizardHero}>
+              <span className={css.wizardIcon} data-state={pending ? 'ongoing' : phase === 'done' ? 'done' : 'error'} aria-hidden="true">
+                {pending
+                  ? <StateDot state="ongoing" size={28} />
+                  : phase === 'done'
+                    ? <IconCheckCircleFillRegular size={28} />
+                    : <IconWarningOutlineRegular size={28} />}
+              </span>
+              <h2 className={css.wizardTitle} role={phase === 'failed' ? 'alert' : 'status'}>{heading}</h2>
+              {phase === 'done' && subject?.bundled ? <p className={css.wizardSub}>{t('installBundledDescription')}</p> : null}
+              {phase === 'failed' ? <p className={css.wizardSub}>{failureText(install.failure, t, install)}</p> : null}
+              {phase === 'failed' && failure?.stage === 'enable' && failure.enabled === true
+              && (failure.error !== undefined || failure.reason !== '')
+                ? <p className={css.wizardSub}>{t('installFailedEnabling')}</p>
+                : null}
+              {attemptLine === null ? null : <p className={css.wizardSub}>{attemptLine}</p>}
+              {uncertaintyText === null ? null : <p className={css.wizardSub} role="alert">{uncertaintyText}</p>}
+              {phase === 'unknown' ? <p className={css.wizardSub}>{t('installUnknownDescription')}</p> : null}
+            </div>
+            {subject === null
+              ? null
+              : <SubjectCard subject={phase === 'done' && install.installedVersion !== null ? { ...subject, version: install.installedVersion } : subject} confirmed={install.confirmed} t={t} />}
+            {approvable
+              ? <BuildApproval names={pendingBuilds} t={t} onApprove={onApproveBuilds} />
+              : null}
+            {phase === 'done' && install.installed === null
+              ? <p className={css.result} role="status">{t('installDoneNothing')}</p>
+              : null}
+            {phase === 'done' && install.restartRequired
+              ? <p className={css.resultWarn} role="status">{restartText('installDoneRestart', install.restartReason, t)}</p>
+              : null}
+            {phase === 'done' && subject?.kind === 'registry' && subject.name !== undefined && subject.version !== undefined
             && install.installedVersion !== null && install.installedVersion !== subject.version
             // A fallback registry can serve another release than the one inspected, so only a single-registry run is explained.
             && (install.attempts?.registries.length ?? 1) === 1
-            ? (
-              <p className={css.resultWarn} role="status">
-                {t('installDoneOtherVersion', {
-                  installed: install.installedVersion, version: subject.version, exact: `${subject.name}@${subject.version}`,
-                })}
-              </p>
-            )
-            : null}
-          {phase === 'done' && install.approvedBuilds.length > 0
-            ? <p className={css.result} role="status">{t('installDoneApproved', { names: install.approvedBuilds.join(', ') })}</p>
-            : null}
-          <div className={css.wizardFoot}>
-            {subject?.bundled ? null : (
-              <button type="button" className={css.detailsToggle} aria-expanded={install.detailsOpen} onClick={onToggleDetails}>
-                <span>{t(install.detailsOpen ? 'installDetailsHide' : 'installDetailsShow')}</span>
-                <IconChevronDownOutlineRegular className={css.detailsChevron} aria-hidden="true" />
-              </button>
-            )}
-            {uncertainty === 'result' ? <Button variant="outline" size="sm" className={css.footAction} onClick={onReconcile}>{t('installReconcile')}</Button> : null}
-            {pending
               ? (
-                <Button variant="outline" size="sm" className={css.footAction} disabled={!cancellable} onClick={onCancel}>
-                  {t(phase === 'cancelling' ? 'installCancelling' : 'installCancel')}
-                </Button>
+                <p className={css.resultWarn} role="status">
+                  {t('installDoneOtherVersion', {
+                    installed: install.installedVersion, version: subject.version, exact: `${subject.name}@${subject.version}`,
+                  })}
+                </p>
               )
               : null}
-            {phase === 'failed' && !approvable
+            {phase === 'done' && install.approvedBuilds.length > 0
+              ? <p className={css.result} role="status">{t('installDoneApproved', { names: install.approvedBuilds.join(', ') })}</p>
+              : null}
+            <div className={css.wizardFoot}>
+              {subject?.bundled ? null : (
+                <UiButton variant="ghost" size="sm" type="button" className={css.detailsToggle} aria-expanded={install.detailsOpen} onClick={onToggleDetails}>
+                  <span>{t(install.detailsOpen ? 'installDetailsHide' : 'installDetailsShow')}</span>
+                  <IconChevronDownOutlineRegular className={css.detailsChevron} aria-hidden="true" />
+                </UiButton>
+              )}
+              {uncertainty === 'result' ? <UiButton type="button" variant="outline" size="sm" className={css.footAction} onClick={onReconcile}>{t('installReconcile')}</UiButton> : null}
+              {pending
+                ? (
+                  <UiButton type="button" variant="outline" size="sm" className={css.footAction} disabled={!cancellable} onClick={onCancel}>
+                    {t(phase === 'cancelling' ? 'installCancelling' : 'installCancel')}
+                  </UiButton>
+                )
+                : null}
+              {phase === 'failed' && !approvable
+                ? (
+                  <span className={css.wizardActions}>
+                    {changeable
+                      ? <UiButton type="button" variant="outline" size="sm" className={css.footAction} onClick={onChangeRegistry}>{t('installChangeRegistry')}</UiButton>
+                      : null}
+                    <UiButton type="button" size="sm" className={css.footAction} onClick={onRun}>{t('installRetry')}</UiButton>
+                  </span>
+                )
+                : null}
+            </div>
+            {install.detailsOpen
               ? (
-                <span className={css.wizardActions}>
-                  {changeable
-                    ? <Button variant="outline" size="sm" className={css.footAction} onClick={onChangeRegistry}>{t('installChangeRegistry')}</Button>
-                    : null}
-                  <Button variant="primary" size="sm" className={css.footAction} onClick={onRun}>{t('installRetry')}</Button>
-                </span>
+                <div className={css.detailsBody}>
+                  {firstRun !== undefined
+                    ? <p className={css.installLocation}>{t('installLocation', { dir: firstRun.cwd })}</p>
+                    : settledDetails
+                      ? <p className={css.installLocation}>{t('installDetailsNoOutput')}</p>
+                      : null}
+                  {install.runs.map((run, index) => {
+                    const registry = asked?.registries[index]
+                    return (
+                      <div key={run.jobId} className={css.run}>
+                        {registry === undefined
+                          ? null
+                          : <p className={css.attemptBadge}>{t('installAttemptBadge', { index: String(index + 1), registry: registryText(registry, t, resolved).name })}</p>}
+                        <TerminalBlock
+                          command={run.command}
+                          output={run.output}
+                          running={run.exitCode === undefined}
+                          exitCode={run.exitCode}
+                          maxLines={INSTALL_TERMINAL_LINES}
+                          labels={{ ...terminalLabels(t), ...phase === 'cancelling' ? { failed: t('installCancelledShort') } : {} }}
+                          className={css.terminal}
+                        />
+                      </div>
+                    )
+                  })}
+                  {install.logPath === null
+                    ? null
+                    : <p className={css.installLocation}>{t('installLogPath', { path: install.logPath })}</p>}
+                </div>
               )
               : null}
           </div>
-          {install.detailsOpen
-            ? (
-              <div className={css.detailsBody}>
-                {firstRun !== undefined
-                  ? <p className={css.installLocation}>{t('installLocation', { dir: firstRun.cwd })}</p>
-                  : settledDetails
-                    ? <p className={css.installLocation}>{t('installDetailsNoOutput')}</p>
-                    : null}
-                {install.runs.map((run, index) => {
-                  const registry = asked?.registries[index]
-                  return (
-                    <div key={run.jobId} className={css.run}>
-                      {registry === undefined
-                        ? null
-                        : <p className={css.attemptBadge}>{t('installAttemptBadge', { index: String(index + 1), registry: registryText(registry, t, resolved).name })}</p>}
-                      <TerminalBlock
-                        command={run.command}
-                        output={run.output}
-                        running={run.exitCode === undefined}
-                        exitCode={run.exitCode}
-                        maxLines={INSTALL_TERMINAL_LINES}
-                        labels={{ ...terminalLabels(t), ...phase === 'cancelling' ? { failed: t('installCancelledShort') } : {} }}
-                        className={css.terminal}
-                      />
-                    </div>
-                  )
-                })}
-                {install.logPath === null
-                  ? null
-                  : <p className={css.installLocation}>{t('installLogPath', { path: install.logPath })}</p>}
-              </div>
-            )
-            : null}
+          {phase !== 'done'
+            ? null
+            : install.installed !== null && install.subject?.selection === undefined
+              ? <UiButton type="button" className={css.wide} disabled={install.enabling} aria-busy={install.enabling} onClick={onEnableNow}>{t('installEnableNow')}</UiButton>
+              : <UiButton type="button" className={css.wide} onClick={onClose}>{t('installClose')}</UiButton>}
         </div>
-        {phase !== 'done'
-          ? null
-          : install.installed !== null && install.subject?.selection === undefined
-            ? <Button variant="primary" className={css.wide} disabled={install.enabling} aria-busy={install.enabling} onClick={onEnableNow}>{t('installEnableNow')}</Button>
-            : <Button variant="primary" className={css.wide} onClick={onClose}>{t('installClose')}</Button>}
-      </div>
-    </Modal>
+
+      </DialogContent>
+    </Dialog>
   )
 }
 
@@ -1619,21 +1676,22 @@ function ConfirmDialog({ name, t, onConfirm, onCancel }: {
   readonly onCancel: () => void
 }): ReactNode {
   return (
-    <Modal
-      open
-      onClose={onCancel}
-      title={t('confirmUninstallTitle', { name })}
-      closeLabel={t('close')}
-      description={t('confirmUninstallDescription')}
-      footer={(
-        <>
-          <Button variant="outline" onClick={onCancel}>{t('cancel')}</Button>
-          <Button variant="primary" className={css.dangerButton} onClick={onConfirm}>
+    <Dialog open onOpenChange={onCancel}>
+      <DialogContent className="flex max-h-[calc(100dvh-48px)] flex-col overflow-hidden" aria-label={t('confirmUninstallTitle', { name })} closeLabel={t('close')}>
+        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
+          <DialogHeader className="pr-6">
+            <DialogTitle>{t('confirmUninstallTitle', { name })}</DialogTitle>
+            <DialogDescription>{t('confirmUninstallDescription')}</DialogDescription>
+          </DialogHeader>
+        </div>
+        <DialogFooter>
+          <UiButton type="button" variant="outline" onClick={onCancel}>{t('cancel')}</UiButton>
+          <UiButton type="button" className={css.dangerButton} onClick={onConfirm}>
             {t('confirmUninstall')}
-          </Button>
-        </>
-      )}
-    />
+          </UiButton>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   )
 }
 
@@ -1797,9 +1855,9 @@ export function PluginManagerPage(props: PluginManagerPageProps): ReactNode {
         <div className={css.groupHead}>
           <h3 className={css.groupTitle}>{heading}</h3>
           {offersMore ? (
-            <Button size="sm" className={css.groupMore} onClick={openMoreList}>
+            <UiButton type="button" variant="ghost" size="sm" className={css.groupMore} onClick={openMoreList}>
               {t('moreAction')}<IconChevronRightOutlineRegular size={14} aria-hidden="true" />
-            </Button>
+            </UiButton>
           ) : null}
         </div>
         {cards.length > 0 ? <ul className={css.cards}>{cards}</ul> : null}
@@ -1811,9 +1869,9 @@ export function PluginManagerPage(props: PluginManagerPageProps): ReactNode {
     <section className={css.page} data-plugin-panel aria-busy={state.status === 'loading' || refreshing}>
       {showsMoreList ? (
         <header className={css.moreHead} data-window-drag>
-          <Button size="sm" className={css.moreBack} aria-label={t('backToList')} onClick={backToList}>
+          <UiButton type="button" variant="ghost" size="sm" className={css.moreBack} aria-label={t('backToList')} onClick={backToList}>
             <IconChevronLeftOutlineMedium size={20} aria-hidden="true" />
-          </Button>
+          </UiButton>
           <h1 className={css.pageTitle}>{t('moreTitle')}</h1>
         </header>
       ) : null}
@@ -1830,33 +1888,41 @@ export function PluginManagerPage(props: PluginManagerPageProps): ReactNode {
                   <h1 className={css.pageTitle} data-plugin-header-part="title">{t('title')}</h1>
                   <div className={css.pageIntro} data-plugin-header-part="intro">
                     <span>{t('intro')}</span>
-                    <Tooltip label={t('infoDescription')} side="bottom" delayMs={300} maxWidth={300} portal openOnClick>
-                      <Button variant="ghost" size="sm" className={css.infoButton} aria-label={t('infoLabel')}>
-                        <IconInfoOutlineRegular size={11} aria-hidden="true" />
-                      </Button>
-                    </Tooltip>
+                    <UiTooltip delayMs={300} openOnClick>
+                      <TooltipTrigger asChild>
+                        <UiButton type="button" variant="ghost" size="sm" className={css.infoButton} aria-label={t('infoLabel')}>
+                          <IconInfoOutlineRegular size={11} aria-hidden="true" />
+                        </UiButton>
+                      </TooltipTrigger>
+                      <TooltipContent side="bottom" portal maxWidth={300}>{t('infoDescription')}</TooltipContent>
+                    </UiTooltip>
                   </div>
                 </div>
                 <div className={css.toolbar} data-plugin-toolbar data-plugin-header-part="toolbar" hidden={!onInstalled}>
                   {updates === undefined ? null : <span role="status" className={updates.hidden ? css.progressAnnouncement : css.updatesNote} data-tone={updates.tone}>{updates.text}</span>}
-                  <Tooltip label={t('refresh')} delayMs={500} focusDelayMs={500} side="bottom" portal disabled={!loaded || refreshing}>
-                    <Button variant="outline" size="sm" className={css.addButton} aria-label={t('refresh')} aria-busy={refreshing}
-                      disabled={!loaded || refreshing} onClick={props.refresh}
-                      icon={refreshing ? <StateDot state="ongoing" size={13} /> : <IconRefreshOutlineRegular size={13} />}>
-                      {state.refreshProgress?.phase === 'checking'
-                        ? <span className={`${css.toolbarLabel} ${css.refreshCount}`}>{t('refreshCount', { current: String(state.refreshProgress.current), total: String(state.refreshProgress.total) })}</span>
-                        : <span className={css.toolbarLabel}>{t('refresh')}</span>}
-                    </Button>
-                  </Tooltip>
+                  <UiTooltip delayMs={500} focusDelayMs={500} disabled={!loaded || refreshing}>
+                    <TooltipTrigger asChild>
+                      <UiButton type="button" variant="outline" size="sm" className={css.addButton} aria-label={t('refresh')} aria-busy={refreshing}
+                        disabled={!loaded || refreshing} onClick={props.refresh}>{refreshing ? <StateDot state="ongoing" size={13} /> : <IconRefreshOutlineRegular size={13} />}
+                        {state.refreshProgress?.phase === 'checking'
+                          ? <span className={`${css.toolbarLabel} ${css.refreshCount}`}>{t('refreshCount', { current: String(state.refreshProgress.current), total: String(state.refreshProgress.total) })}</span>
+                          : <span className={css.toolbarLabel}>{t('refresh')}</span>}
+                      </UiButton>
+                    </TooltipTrigger>
+                    <TooltipContent side="bottom" portal>{t('refresh')}</TooltipContent>
+                  </UiTooltip>
                   {state.install.requestId === undefined
                     ? <AddPluginMenu t={t} disabled={!loaded} openInstall={props.openInstall} renderSlot={renderSlot} />
                     : (
-                      <Tooltip label={t('installViewTask')} side="bottom" delayMs={500} focusDelayMs={500} portal disabled={!loaded}>
-                        <Button variant="primary" size="sm" className={css.addButton} icon={<IconPlusOutlineRegular size={13} />}
-                          aria-label={t('installViewTask')} disabled={!loaded} onClick={props.openInstall}>
-                          <span className={css.toolbarLabel}>{t('installViewTask')}</span>
-                        </Button>
-                      </Tooltip>
+                      <UiTooltip delayMs={500} focusDelayMs={500} disabled={!loaded}>
+                        <TooltipTrigger asChild>
+                          <UiButton type="button" size="sm" className={css.addButton}
+                            aria-label={t('installViewTask')} disabled={!loaded} onClick={props.openInstall}><IconPlusOutlineRegular size={13} />
+                            <span className={css.toolbarLabel}>{t('installViewTask')}</span>
+                          </UiButton>
+                        </TooltipTrigger>
+                        <TooltipContent side="bottom" portal>{t('installViewTask')}</TooltipContent>
+                      </UiTooltip>
                     )}
                 </div>
                 {tabs.length > 0

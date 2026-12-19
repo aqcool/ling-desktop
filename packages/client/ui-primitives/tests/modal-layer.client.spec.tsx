@@ -2,9 +2,9 @@
 import { useRef, useState } from 'react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { Modal } from '../src/client/Modal.tsx'
+import { Modal } from './fixtures/Modal.tsx'
 import { closeTopModal, isBehindModal, useModalLayer } from '../src/client/useModalLayer.ts'
-import { Menu, MenuItemButton } from '../src/client/Menu.tsx'
+import { Menu, MenuItemButton } from './fixtures/Menu.tsx'
 
 afterEach(cleanup)
 function Nested({ withSearch = true }: { withSearch?: boolean }) {
@@ -125,7 +125,7 @@ it('closes one layer per Escape, honors local menus and IME, and restores the re
   fireEvent.compositionEnd(screen.getByRole('textbox'))
   escape()
   escape({ isComposing: true }); escape({ ctrlKey: true }); escape({ repeat: true })
-  expect(screen.getAllByRole('dialog')).toHaveLength(2)
+  expect(screen.getAllByRole('dialog', { hidden: true })).toHaveLength(2)
   fireEvent.click(screen.getByRole('button', { name: 'Menu' }))
   fireEvent.compositionStart(document.activeElement!)
   fireEvent.compositionEnd(document.activeElement!)
@@ -134,7 +134,7 @@ it('closes one layer per Escape, honors local menus and IME, and restores the re
   fireEvent.keyUp(document.activeElement!, { key: 'Escape' })
   escape()
   expect(screen.queryByRole('menu')).toBeNull()
-  expect(screen.getAllByRole('dialog')).toHaveLength(2)
+  expect(screen.getAllByRole('dialog', { hidden: true })).toHaveLength(2)
   escape()
   expect(screen.getAllByRole('dialog')).toHaveLength(1)
   expect(document.activeElement).toBe(reference)

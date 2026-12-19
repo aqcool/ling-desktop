@@ -13,6 +13,8 @@ import type {} from '@deepseek-ai/dsh-client-ui-theme/client'
 import { PluginArtworkTerminal } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { TerminalGuide, type TerminalGuideInjected } from './TerminalGuide.tsx'
 import { LazyTerminalBody } from './LazyTerminalBody.tsx'
+import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
+import { bottomKey, BottomTerminal, TerminalToggle, type BottomInjected, type BottomPanel, type ToggleInjected } from './BottomTerminal.tsx'
 import { TerminalTitle } from './TerminalTitle.tsx'
 import { AgentTerminalOpener, type AgentTerminalOpenerInjected } from './AgentTerminalOpener.tsx'
 // import { TerminalRecovery, type TerminalRecoveryInjected } from './TerminalRecovery.tsx'
@@ -31,11 +33,62 @@ export function apply(ctx: Context): void {
   // let disposed = false
   // const recovered = new Map<SessionId, Promise<void>>()
   // ctx.effect(() => () => { disposed = true; recovered.clear() }, 'ui-sidebar-terminal.lifetime')
+  const panels = createSnapshotStore<ReadonlyMap<SessionId, BottomPanel>>(new Map())
+  const storageKey = (id: SessionId) => `dsh.terminal.bottom.v1.${id}`
+  // Only restore bindings the controller knows about. Stale layout data must never launch new shells.
+  const restore = (sessionId: SessionId): BottomPanel => {
+    try {
+      const saved: unknown = JSON.parse(localStorage.getItem(storageKey(sessionId)) ?? 'null')
+      if (saved && typeof saved === 'object' && 'tabs' in saved && Array.isArray(saved.tabs)) {
+        const tabs = [...new Set(saved.tabs.filter((n: unknown): n is number =>
+          typeof n === 'number' && Number.isSafeInteger(n) && n > 0
+          && ctx.webTerminals.boundTerminal(sessionId, bottomKey(n)) !== undefined))]
+        const active = 'active' in saved && typeof saved.active === 'number' && tabs.includes(saved.active) ? saved.active : tabs[0]
+        if (active !== undefined) return { tabs, active, visible: true }
+      }
+    } catch { /* Storage can be unavailable or contain an incomplete layout. */ }
+    return { tabs: [1], active: 1, visible: true }
+  }
+  const setPanel = (sessionId: SessionId, panel?: BottomPanel): void => {
+    const next = new Map(panels.getSnapshot())
+    if (panel === undefined) next.delete(sessionId)
+    else next.set(sessionId, panel)
+    panels.set(next)
+    try {
+      if (panel === undefined) localStorage.removeItem(storageKey(sessionId))
+      else localStorage.setItem(storageKey(sessionId), JSON.stringify({ tabs: panel.tabs, active: panel.active }))
+    } catch { /* The in-memory panel still works without browser storage. */ }
+  }
+  const toggle = (sessionId: SessionId): void => {
+    const panel = panels.getSnapshot().get(sessionId)
+    setPanel(sessionId, panel ? { ...panel, visible: !panel.visible } : restore(sessionId))
+  }
+  const add = (sessionId: SessionId): void => {
+    const tabs = panels.getSnapshot().get(sessionId)?.tabs ?? []
+    let active = 1
+    while (tabs.includes(active)) active++
+    setPanel(sessionId, { tabs: [...tabs, active], active, visible: true })
+  }
+  const end = (sessionId: SessionId, index: number): void => {
+    const panel = panels.getSnapshot().get(sessionId)
+    if (!panel?.tabs.includes(index)) return
+    const tabs = panel.tabs.filter(n => n !== index)
+    const active = panel.active === index ? tabs[Math.max(0, panel.tabs.indexOf(index) - 1)] : panel.active
+    setPanel(sessionId, active === undefined ? undefined : { ...panel, tabs, active })
+    ctx.webTerminals.close(sessionId, bottomKey(index), bottomKey(index))
+  }
   ctx.effect(() => {
-    const sync = (): void => { ctx.webTerminals.retainTabs(ctx.sidebarRight.openTabs.getSnapshot().filter(tab => tab.kind === 'terminal')) }
+    // retainTabs replaces the entire inventory. Collapsed and off-screen panels still own their PTYs.
+    const sync = (): void => {
+      const sidebar = ctx.sidebarRight.openTabs.getSnapshot().filter(tab => tab.kind === 'terminal')
+      const bottom = [...panels.getSnapshot()].flatMap(([sessionId, panel]) =>
+        panel.tabs.map(index => ({ sessionId, tabId: bottomKey(index), contentId: bottomKey(index) })))
+      ctx.webTerminals.retainTabs([...sidebar, ...bottom])
+    }
     const unsubscribe = ctx.sidebarRight.openTabs.subscribe(sync)
+    const unsubscribePanels = panels.subscribe(sync)
     sync()
-    return () => { unsubscribe(); ctx.webTerminals.retainTabs([]) }
+    return () => { unsubscribe(); unsubscribePanels(); ctx.webTerminals.retainTabs([]) }
   }, 'ui-sidebar-terminal.window-holds')
   const target = (sessionId: SessionId, key: string): SidebarRightTabParamsMap['terminal'] | undefined =>
     ctx.sidebarRight.tabDomain.occurrence(sessionId, { id: key as TabId }).navigation.getSnapshot().params
@@ -68,6 +121,17 @@ export function apply(ctx: Context): void {
       return { status: 'handled', run: () => { ctx.sidebarRight.openTabFromTarget('terminal', target) } }
     },
   }), 'ui-sidebar-terminal: shortcut')
+  const binding = { code: 'KeyJ', modifiers: ['primary'] } as const
+  ctx.effect(() => ctx.shortcuts.register({
+    id: 'terminal.toggle' as ShortcutCommandId, label: () => t('toggle'), aliases: ['bottom terminal'],
+    defaults: { 'desktop:macos': binding, 'desktop:windows': binding, 'desktop:linux': binding },
+    regions: ['page', 'editable', 'terminal'], modals: [],
+    resolve: () => {
+      const target = ctx.sidebarRight.commandTarget(null)
+      if (target === undefined) return { status: 'blocked', reason: t('shortcut.noSession') }
+      return { status: 'handled', run: () => { if (ctx.sidebarRight.isTargetCurrent(target)) toggle(target.sessionId) } }
+    },
+  }), 'ui-sidebar-terminal.toggle')
   ctx.effect(() => ctx.locale.register(namespace, { zh, en, ja, es, fr, de, ru, pt }), 'ui-sidebar-terminal.copy')
   ctx.effect(() => ctx.sidebarRightTabs.register({
     id, kind: 'terminal', multiple: true, priority: 'builtin', title: () => t('title'),
@@ -137,6 +201,32 @@ export function apply(ctx: Context): void {
       return watch
     },
   }, AgentTerminalOpener)), 'ui-sidebar-terminal.agent-terminals')
+  ctx.effect(() => ctx.slots.inject('conversation.session.header.controls', () => ctx.slots.register({
+    name: 'conversation.session.header.controls', id, locale: namespace,
+    inject: (sessionId): ToggleInjected => ({
+      hooks: { panels, shortcuts: ctx.shortcuts.catalog },
+      toggle: () => { toggle(sessionId) },
+    }),
+  }, TerminalToggle)), 'ui-sidebar-terminal.toggle-button')
+  ctx.effect(() => ctx.slots.inject('conversation.bottom', () => ctx.slots.register({
+    name: 'conversation.bottom', locale: namespace,
+    inject: (sessionId): BottomInjected => {
+      const bottomView = (key: string) => ctx.webTerminals.view(sessionId, key, key)
+      return {
+        hooks: { panels },
+        keyedHooks: { terminal: key => bottomView(key).state },
+        view: bottomView,
+        toggle: () => { toggle(sessionId) },
+        add: () => { add(sessionId) },
+        select: (active) => {
+          const panel = panels.getSnapshot().get(sessionId)
+          if (panel?.tabs.includes(active) && panel.active !== active) setPanel(sessionId, { ...panel, active })
+        },
+        end: (index) => { end(sessionId, index) },
+        restart: (index) => { end(sessionId, index); add(sessionId) },
+      }
+    },
+  }, BottomTerminal)), 'ui-sidebar-terminal.bottom')
   // ctx.effect(() => ctx.slots.inject('conversation.session.header.actions', () => ctx.slots.register({
   //   name: 'conversation.session.header.actions', id, locale: namespace,
   //   inject: (sessionId): TerminalRecoveryInjected => ({

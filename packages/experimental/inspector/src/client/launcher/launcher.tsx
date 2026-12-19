@@ -3,7 +3,9 @@ import type { Context } from '@deepseek-ai/cordis'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import { IconGaugeOutlineRegular, IconInspectOutlineRegular, IconRefreshOutlineRegular, Menu, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import {
+  TooltipContent, UiButton, TooltipTrigger, UiTooltip, MenuNavigation, DropdownMenu, IconGaugeOutlineRegular,
+  IconInspectOutlineRegular, IconRefreshOutlineRegular, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { MenuEntry } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { HostObservable, InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from '@deepseek-ai/dsh-client-ui-layout/client'
@@ -11,7 +13,7 @@ import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
 import type {} from '@deepseek-ai/dsh-client-locale/client'
 import type { StallProfileSummary } from '../../shared/stalls.ts'
 import { zh, en, ja, es, fr, de, ru, pt } from './locales.ts'
-import css from './launcher.module.css'
+import css from './launcher.styles.ts'
 
 const NS = 'inspectorLauncher'
 const ENTRY_ID = 'experimental-inspector.launcher'
@@ -142,25 +144,38 @@ function InspectorLauncher({ t, listCaptures, markViewed, openPanel, useUnread }
     setOpen(false)
   }, [openPanel, state])
   const close = useCallback((): void => { setOpen(false) }, [])
-  return <Menu
-    open={open} portal autoFocus side="top" align="end"
-    listClassName={css.menu}
-    anchorRef={trigger}
-    items={items}
-    footer={[
-      { id: REFRESH_ID, label: t('refresh'), icon: <IconRefreshOutlineRegular size={14} /> },
-      { id: OPEN_PANEL_ID, label: t('openPanel'), icon: <IconInspectOutlineRegular size={14} /> },
-    ]}
-    onSelect={select}
-    onClose={close}
-    anchor={<Tooltip label={label} side="top" align="end" portal>
-      <button ref={trigger} type="button" className={css.launcher} aria-label={label}
-        aria-haspopup="menu" aria-expanded={open} onClick={() => { setOpen(value => !value) }}>
-        <IconGaugeOutlineRegular size={16} />
-        {unread > 0 && <span className={css.badge} aria-hidden="true">{unread > BADGE_CAP ? `${BADGE_CAP}+` : String(unread)}</span>}
-      </button>
-    </Tooltip>}
-  />
+  const buttonHandlers = { onClick: () => { setOpen(value => !value) } } satisfies React.ComponentProps<typeof UiButton>
+  return <DropdownMenu open={open} modal={false}>
+    <MenuNavigation
+      open={open} portal autoFocus side="top" align="end"
+      listClassName={css.menu}
+      anchorRef={trigger}
+      items={items}
+      footer={[
+        { id: REFRESH_ID, label: t('refresh'), icon: <IconRefreshOutlineRegular size={14} /> },
+        { id: OPEN_PANEL_ID, label: t('openPanel'), icon: <IconInspectOutlineRegular size={14} /> },
+      ]}
+      onSelect={select}
+      onClose={close}
+      anchor={<UiTooltip>
+        <TooltipTrigger asChild>
+          <UiButton variant="ghost" size="sm" ref={trigger} type="button" className={css.launcher} aria-label={label}
+            aria-haspopup="menu" aria-expanded={open} {...buttonHandlers}>
+            <IconGaugeOutlineRegular size={16} />
+            {unread > 0 && <span className={css.badge} aria-hidden="true">{unread > BADGE_CAP ? `${BADGE_CAP}+` : String(unread)}</span>}
+          </UiButton>
+        </TooltipTrigger>
+        <TooltipContent side="top" portal align="end">{label}</TooltipContent>
+      </UiTooltip>} >
+      {({ anchor, anchorProps, triggerProps, content }) => (
+        <span {...anchorProps}>
+          {anchor}
+          {triggerProps !== undefined && <DropdownMenuTrigger asChild><span {...triggerProps} /></DropdownMenuTrigger>}
+          {content !== undefined && <DropdownMenuContent {...content} />}
+        </span>
+      )}
+    </MenuNavigation>
+  </DropdownMenu>
 }
 
 /**

@@ -1,5 +1,5 @@
 /**
- * Reject feature-plugin reads and writes of the theme presenter's document attributes.
+ * Reject feature-plugin theme attributes and retired visual tokens.
  *
  * ui-layout's theme presenter marks the active palette with `body[data-ds-dark-theme]` and the preference source with
  * `html[data-ds-theme-source]`. Feature plugins express a light/dark color difference with CSS `light-dark()` over
@@ -22,7 +22,12 @@ const GATE = 'verify-theme-attributes'
 const root = resolve(import.meta.dirname, '..')
 
 /** Attribute names and `dataset` property spellings a feature plugin must not use. */
-const THEME_ATTRIBUTE = /data-ds-dark-theme|data-ds-theme-source|\bdsDarkTheme\b|\bdsThemeSource\b/gu
+const THEME_ATTRIBUTE = new RegExp([
+  'data-ds-dark-theme|data-ds-theme-source|\\bdsDarkTheme\\b|\\bdsThemeSource\\b',
+  '--(?:dsw|ds)-[\\w-]+',
+  '--dsh-(?:settings-title|content-font-delta(?:-secondary)?|content-font-size-secondary|code-font-delta)\\b',
+  '--ui-font-delta\\b',
+].join('|'), 'gu')
 
 /** Repository-relative paths, or directory prefixes ending in `/`, of the theme owners. */
 export const EXEMPT_PATHS: readonly string[] = [
@@ -108,8 +113,8 @@ export function main(repoRoot: string = root): void {
     return
   }
   for (const use of uses) console.error(`${use.file}:${String(use.line)}: ${use.name}`)
-  console.error(`${GATE}: ${String(uses.length)} use(s) of the theme presenter's document attributes in feature plugins. `
-    + 'Use CSS light-dark() over theme variables for colors, and the useTheme standard prop or ctx.theme for other light/dark differences.')
+  console.error(`${GATE}: ${String(uses.length)} use(s) of theme attributes or retired visual tokens in feature plugins. `
+    + 'Use shadcn/ui semantic colors and the useTheme standard prop or ctx.theme for other light/dark differences.')
   process.exitCode = 1
 }
 

@@ -1,8 +1,9 @@
 /** The width the review page's tab panel measures in jsdom, which lays nothing out, for the browser-side review page tests. */
 
+import { classSelector } from '../../../client/ui-theme/tests/stylesheet-scan.ts'
 import { act } from '@testing-library/react'
 import { vi } from 'vitest'
-import css from '../src/client/review-page/ReviewPage.module.css'
+import css from '../src/client/review-page/ReviewPage.styles.ts'
 
 /** The measured tab panel, as a test sets and changes it. */
 export interface PanelRoom {
@@ -27,7 +28,7 @@ const HEIGHT = 600
 export function stubPanelRoom(width = 1000): PanelRoom {
   let current = width
   const watchers = new Map<ResizeObserver, { readonly callback: ResizeObserverCallback; readonly target: Element }>()
-  const isPanel = (element: Element): boolean => element.matches(`.${css.panel}`)
+  const isPanel = (element: Element): boolean => element.matches(classSelector(css.panel))
   vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
     return isPanel(this) ? new DOMRect(0, 0, current, HEIGHT) : new DOMRect()
   })

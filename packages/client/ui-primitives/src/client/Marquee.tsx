@@ -5,7 +5,7 @@
 import { forwardRef, useCallback, useEffect, useMemo, useRef } from 'react'
 import type { HTMLAttributes, PointerEvent, RefObject } from 'react'
 import clsx from 'clsx'
-import css from './Marquee.module.css'
+import css from './Marquee.styles.ts'
 
 /* Overflow this small hides no meaningful tail; travelling for it reads as an
    accidental jitter, so the text stays put. */

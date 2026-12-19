@@ -2,9 +2,8 @@
 
 import { useCallback } from 'react'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
-import { SettingsValueField } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { Table, TableBody, TableCell, TableHead, TableRow, SettingsValueField } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { SubagentLimitsCardFace, SubagentLimitsCardState } from './subagent-limits-card-controller.ts'
-import css from './SubagentLimitsFields.module.css'
 
 /** Plain state and edit callbacks supplied by the owning card. */
 export type SubagentLimitsFieldsProps = PropsLocale<'settings.subagent'>
@@ -24,24 +23,24 @@ export function SubagentLimitsFields(props: SubagentLimitsFieldsProps) {
   const resetCapacity = useCallback((): void => { resetField('maxActiveSubagents') }, [resetField])
   return (
     <>
-      <div className={css.limits}>
-        <div className={css.limit}>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="min-w-0">
           <SettingsValueField id="plugin-config-subagent-depth" label={t('subagentMaxDepth')}
             help={{ label: t('subagentDepthHelpLabel'), content: (
               <>
                 <p>{t('subagentDepthHelp')}</p>
-                <table className={css.depthTable} aria-label={t('subagentDepthHelpLabel')}>
-                  <tbody>
-                    <tr>
-                      <th scope="row">{0}</th>
-                      <td>{t('subagentDepthZero')}</td>
-                    </tr>
-                    <tr>
-                      <th scope="row">{1}</th>
-                      <td>{t('subagentDepthOne')}</td>
-                    </tr>
-                  </tbody>
-                </table>
+                <Table className="my-2" aria-label={t('subagentDepthHelpLabel')}>
+                  <TableBody>
+                    <TableRow>
+                      <TableHead scope="row">{0}</TableHead>
+                      <TableCell>{t('subagentDepthZero')}</TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableHead scope="row">{1}</TableHead>
+                      <TableCell>{t('subagentDepthOne')}</TableCell>
+                    </TableRow>
+                  </TableBody>
+                </Table>
                 <p>{t('subagentDepthOverride')}</p>
               </>
             ) }} overriddenLabel={t('overridden')}
@@ -49,7 +48,7 @@ export function SubagentLimitsFields(props: SubagentLimitsFieldsProps) {
             numeric disabled={!state.writable || state.saving} {...state.maxDepth}
             onEdit={editMaxDepth} onReset={resetMaxDepth} />
         </div>
-        <div className={css.limit}>
+        <div className="min-w-0">
           <SettingsValueField id="plugin-config-subagent-capacity" label={t('subagentMaxActive')}
             help={{ label: t('subagentCapacityHelpLabel'), content: <p>{t('subagentCapacityHelp')}</p> }} overriddenLabel={t('overridden')}
             resetLabel={t('reset')} invalidLabel={t('subagentCapacityInvalid')}

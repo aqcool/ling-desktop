@@ -2,13 +2,20 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import clsx from 'clsx'
-import { Button, IconChevronDownOutlineRegular, Menu, MenuItemButton } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import {
+  UiTextarea,
+  MenuNavigation,
+  DropdownMenu,
+  UiButton,
+  IconChevronDownOutlineRegular,
+  DropdownMenuItem,
+  DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { RemovedRecord, ReviewQueue } from './review-queue.ts'
 import { INPUT_QUOTE_COPY, reviewRange, settleQuote, type QuoteCopy, type ReviewSelection, type ReviewSource } from './review.ts'
 import type { NS } from './locales.ts'
 import type { ForgeCommentActionsProps } from './slots.ts'
-import css from './ReviewComposer.module.css'
+import css from './ReviewComposer.styles.ts'
 
 /** Actions supplied by the owning changes tab. */
 export interface ReviewActions {
@@ -64,12 +71,22 @@ export function SplitAction({ disabled, label, run, menuLabel, menu, other }: {
     menu()
   }, [menu])
   return <div className={css.gitAction}>
-    <Button size="sm" variant="primary" className={clsx(other !== undefined && css.gitMain)} disabled={disabled} onClick={run}>{label}</Button>
-    {other !== undefined && <Menu open={open && !disabled} portal dense align="end" autoFocus onClose={closeMenu}
-      anchor={<Button size="sm" variant="primary" className={clsx(css.gitArrow)} disabled={disabled} aria-haspopup="menu" aria-expanded={open && !disabled}
-        aria-label={menuLabel} onClick={toggleMenu}><IconChevronDownOutlineRegular size={14} /></Button>}>
-      <MenuItemButton onSelect={chooseMenu}>{other}</MenuItemButton>
-    </Menu>}
+    <UiButton type="button" size="sm" className={clsx(other !== undefined && css.gitMain)} disabled={disabled} onClick={run}>{label}</UiButton>
+    {other !== undefined && <DropdownMenu open={open && !disabled} modal={false}>
+      <MenuNavigation open={open && !disabled} portal dense align="end" autoFocus onClose={closeMenu}
+        anchor={<UiButton type="button" size="sm" className={clsx(css.gitArrow)} disabled={disabled} aria-haspopup="menu" aria-expanded={open && !disabled}
+          aria-label={menuLabel} onClick={toggleMenu}><IconChevronDownOutlineRegular size={14} /></UiButton>} entries={<>
+          <DropdownMenuItem onSelect={chooseMenu}>{other}</DropdownMenuItem>
+        </>}>
+        {({ anchor, anchorProps, triggerProps, content }) => (
+          <span {...anchorProps}>
+            {anchor}
+            {triggerProps !== undefined && <DropdownMenuTrigger asChild><span {...triggerProps} /></DropdownMenuTrigger>}
+            {content !== undefined && <DropdownMenuContent {...content} />}
+          </span>
+        )}
+      </MenuNavigation>
+    </DropdownMenu>}
   </div>
 }
 
@@ -121,22 +138,25 @@ export function ReviewComposer({ selection, actions, close, visible = true, t }:
   }, [actions, close, comment, copy.failed, t])
   const runQueue = useCallback((): void => { void send(actions.queue) }, [actions.queue, send])
   const runPublish = useCallback((): void => { void send(actions.publish) }, [actions.publish, send])
+  const commentHandlers = {
+    onChange: (event) => {
+      body.current = event.target.value
+      const nextEmpty = body.current.trim() === ''
+      if (nextEmpty !== empty) setEmpty(nextEmpty)
+      if (error !== null) setError(null)
+    },
+  } satisfies React.ComponentProps<typeof UiTextarea>
   return (
     <section className={css.root} aria-label={t('review.range', { range })}
       data-forge-comment={`${selection.comment.side}${selection.comment.startLine}-${selection.comment.endLine}`}>
       <div className={css.title}>{t('review.range', { range })}</div>
-      <textarea ref={input} className={css.input} rows={3} defaultValue={selection.comment.body} disabled={busy}
+      <UiTextarea ref={input} className={css.input} rows={3} defaultValue={selection.comment.body} disabled={busy}
         aria-label={t('review.comment')} placeholder={t('review.comment')}
-        onChange={(event) => {
-          body.current = event.target.value
-          const nextEmpty = body.current.trim() === ''
-          if (nextEmpty !== empty) setEmpty(nextEmpty)
-          if (error !== null) setError(null)
-        }} />
+        {...commentHandlers} />
       {error !== null && <div className={css.error} role="alert">{error}</div>}
       <div className={css.actions}>
-        <Button size="sm" className={clsx(css.cancel)} disabled={busy} onClick={close}>{t('review.cancel')}</Button>
-        <Button size="sm" variant={actions.queue === undefined ? 'primary' : 'outline'} disabled={busy || empty} onClick={addToInput}>{t(copy.add)}</Button>
+        <UiButton type="button" variant="ghost" size="sm" className={clsx(css.cancel)} disabled={busy} onClick={close}>{t('review.cancel')}</UiButton>
+        <UiButton type="button" variant={actions.queue === undefined ? 'default' : 'outline'} size="sm" disabled={busy || empty} onClick={addToInput}>{t(copy.add)}</UiButton>
         {actions.renderActions?.({
           selection: {
             path: selection.comment.path, side: selection.comment.side,
@@ -150,8 +170,8 @@ export function ReviewComposer({ selection, actions, close, visible = true, t }:
           label={t(busy ? 'review.publishing' : actions.reviewStarted === true ? 'review.queue' : 'review.startReview')}
           run={runQueue} menuLabel={t('review.hostActions')}
           other={actions.publish === undefined ? undefined : t('review.publish')} menu={runPublish} />}
-        {actions.queue === undefined && actions.publish !== undefined && <Button size="sm" variant="primary"
-          disabled={busy || actions.publishingBlocked === true || empty} onClick={runPublish}>{t('review.publish')}</Button>}
+        {actions.queue === undefined && actions.publish !== undefined && <UiButton type="button" size="sm"
+          disabled={busy || actions.publishingBlocked === true || empty} onClick={runPublish}>{t('review.publish')}</UiButton>}
 
       </div>
     </section>

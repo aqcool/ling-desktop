@@ -7,7 +7,7 @@ import { accessKind, type AccessKind, type Translate } from './copy.ts'
 import { ChoiceCards, DialogFrame, PrimaryButton, SecondaryButton, TextField, type ChoiceCard } from './DialogParts.tsx'
 import { DispatchFields, dispatchDraft, dispatchOf, dispatchProblem, type DispatchDraft, type WorkspaceChoice } from './DispatchFields.tsx'
 import { Readiness, type ReadinessCheck } from './Readiness.tsx'
-import css from './Dialog.module.css'
+import css from './Dialog.styles.ts'
 
 /**
  * The access a choice saves. Agents may always publish into the admitted chats, since the bot's own agent answers

@@ -13,6 +13,7 @@ import { patchTasks } from '../src/tasks.ts'
 import type { ProgressPrecision } from '../src/policy.ts'
 
 vi.mock('@deepseek-ai/dsh-client-ui-primitives/client', () => ({
+  loopMotion: () => () => {},
   Button: (props: ButtonHTMLAttributes<HTMLButtonElement>) => <button {...props} />,
   Tooltip: ({ children }: { children: ReactNode }) => children,
   IconRightUpOutlineRegular: () => <span />,

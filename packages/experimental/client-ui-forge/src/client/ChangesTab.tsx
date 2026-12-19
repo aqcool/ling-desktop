@@ -16,12 +16,11 @@ import {
 } from 'react'
 import clsx from 'clsx'
 import {
-  Button, IconBranchOutlineRegular, IconChevronDownOutlineRegular, IconChevronsUpDownOutlineRegular, IconCompareSplitOutlineRegular,
-  IconInfoOutlineRegular, IconNowrapFillRegular, IconWorkspaceTreeOutlineRegular,
-  IconWrapFillRegular,
-  Menu, Modal, Tooltip,
-  type MenuEntry,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+  IconWarningOutlineRegular, DialogContent, Dialog, DialogFooter, DialogHeader,
+  DialogTitle, MenuNavigation, DropdownMenu, UiButton, TooltipContent,
+  TooltipTrigger, UiTooltip, IconBranchOutlineRegular, IconChevronDownOutlineRegular, IconChevronsUpDownOutlineRegular,
+  IconCompareSplitOutlineRegular, IconInfoOutlineRegular, IconNowrapFillRegular, IconWorkspaceTreeOutlineRegular,
+  IconWrapFillRegular, type MenuEntry, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type {
   GlobalStandardProps, HostObservable, InjectFace, PropsLocale, PropsRenderSlots, PropsRuntime, PropsStore,
 } from '@deepseek-ai/dsh-client-ui-slots/client'
@@ -81,7 +80,7 @@ import { usePlacedThreads, useThreadRead, type PlacedThread } from './thread-sta
 import { ThreadList } from './ThreadList.tsx'
 import type { HostStream, NoticeOptions, PanelSnapshot, StreamSnapshot } from './source.ts'
 import { numberOf, openChangeRequestOf, TONE_LABEL, toneOf, type ChangeRequestEntry, type ChangesPanelState } from './status.ts'
-import css from './ChangesTab.module.css'
+import css from './ChangesTab.styles.ts'
 
 type Translate = PropsLocale<typeof NS>['t']
 
@@ -525,13 +524,17 @@ function ChangeHeader({ url, entry, status, openLink, commitMenu, reviewCount, r
   const href = snapshot === null ? url : snapshot.url
   const row = useHeaderFold()
   const title = snapshot === null ? url : snapshot.title
+  const handleViewOnClick = useCallback(() => { openLink(href) }, [openLink, href])
   return (
     <div ref={row} className={css.header}>
       <ChangeRequestGlyph tone={tone} label={t('change.stateAria', { state: t(TONE_LABEL[tone]) })} />
       <span className={css.headerName}>
-        <Tooltip label={title} side="bottom" portal delayMs={500} maxWidth={360} onlyWhenClipped>
-          <span className={css.headerTitle} data-fold-floor="">{title}</span>
-        </Tooltip>
+        <UiTooltip delayMs={500} onlyWhenClipped>
+          <TooltipTrigger asChild>
+            <span className={css.headerTitle} data-fold-floor="">{title}</span>
+          </TooltipTrigger>
+          <TooltipContent side="bottom" portal maxWidth={360}>{title}</TooltipContent>
+        </UiTooltip>
         {number !== null && <span className={css.headerNumber}>{t('change.number', { number })}</span>}
       </span>
       <span className={css.headerEnd}>
@@ -540,15 +543,18 @@ function ChangeHeader({ url, entry, status, openLink, commitMenu, reviewCount, r
           <ChangeStatus entry={entry} snapshot={snapshot} {...status} t={t} />
         )}
         {commitMenu}
-        <Button size="sm" variant="outline" className={css.headerAction} disabled={reviewDisabled} onClick={onReview}>
+        <UiButton type="button" variant="outline" size="sm" className={css.headerAction} disabled={reviewDisabled} onClick={onReview}>
           {t('review.submit')}{reviewCount > 0 ? ` (${reviewCount})` : ''}
-        </Button>
+        </UiButton>
       </span>
-      <Tooltip label={t('change.viewOn')} side="bottom" delayMs={500}>
-        <button type="button" className={css.tool} aria-label={t('change.viewOn')} onClick={() => { openLink(href) }}>
-          <ForgeGlyph forge={entry?.forge?.forge ?? null} />
-        </button>
-      </Tooltip>
+      <UiTooltip delayMs={500}>
+        <TooltipTrigger asChild>
+          <UiButton variant="ghost" size="sm" type="button" className={css.tool} aria-label={t('change.viewOn')} onClick={handleViewOnClick}>
+            <ForgeGlyph forge={entry?.forge?.forge ?? null} />
+          </UiButton>
+        </TooltipTrigger>
+        <TooltipContent side="bottom" portal={false}>{t('change.viewOn')}</TooltipContent>
+      </UiTooltip>
     </div>
   )
 }
@@ -607,23 +613,29 @@ function LocalHeader({
           missing={missing} note={baseNote}
           visible={visible} list={listBases} choose={choose} t={t} />
       </> : (
-        <Tooltip label={t(SCOPE_NOTE[scope])} side="bottom" portal delayMs={500} onlyWhenClipped>
-          <span className={css.headerNote}>{t(SCOPE_NOTE[scope])}</span>
-        </Tooltip>
+        <UiTooltip delayMs={500} onlyWhenClipped>
+          <TooltipTrigger asChild>
+            <span className={css.headerNote}>{t(SCOPE_NOTE[scope])}</span>
+          </TooltipTrigger>
+          <TooltipContent side="bottom" portal>{t(SCOPE_NOTE[scope])}</TooltipContent>
+        </UiTooltip>
       )}
       {(scope === 'branch' || creatable || bulk !== null) && <span className={css.headerEnd} data-forge-header-buttons={scope === 'branch' ? undefined : ''}>
         {scope === 'branch' && commitMenu}
         {bulk !== null && (
-          <Button size="sm" variant="outline" className={css.headerAction} disabled={bulk.disabled} data-forge-write-all="" onClick={bulk.run}>{bulk.label}</Button>
+          <UiButton type="button" variant="outline" size="sm" className={css.headerAction} disabled={bulk.disabled} data-forge-write-all="" onClick={bulk.run}>{bulk.label}</UiButton>
         )}
         {creatable && (
           // The tooltip names the button only in its icon form, where the label is cut off.
-          <Tooltip label={t('changes.local.create')} side="bottom" align="end" portal delayMs={500} onlyWhenClipped>
-            <Button size="sm" variant="outline" className={clsx(css.headerAction, css.compactable)} onClick={createChangeRequest}>
-              <span className={css.compactIcon} aria-hidden="true"><ChangeRequestGlyph tone="open" tinted={false} size={15} /></span>
-              <span className={css.compactText}>{t('changes.local.create')}</span>
-            </Button>
-          </Tooltip>
+          <UiTooltip delayMs={500} onlyWhenClipped>
+            <TooltipTrigger asChild>
+              <UiButton type="button" variant="outline" size="sm" className={clsx(css.headerAction, css.compactable)} onClick={createChangeRequest}>
+                <span className={css.compactIcon} aria-hidden="true"><ChangeRequestGlyph tone="open" tinted={false} size={15} /></span>
+                <span className={css.compactText}>{t('changes.local.create')}</span>
+              </UiButton>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" portal align="end">{t('changes.local.create')}</TooltipContent>
+          </UiTooltip>
         )}
       </span>}
     </div>
@@ -648,25 +660,35 @@ function ScopeMenu({ scope, choose, t }: {
     { type: 'separator', id: 'separator' },
     { id: 'branch', label: t(SCOPE_LABEL.branch) },
   ]
+  const handleButtonClick = useCallback(() => { setOpen(value => !value) }, [setOpen])
   return (
-    <Menu
-      open={open}
-      portal
-      align="start"
-      dense
-      autoFocus
-      selectedId={scope}
-      items={items}
-      onClose={close}
-      onSelect={select}
-      anchor={(
-        <button type="button" className={css.select} aria-haspopup="menu" aria-expanded={open} data-forge-scope={scope}
-          onClick={() => { setOpen(value => !value) }}>
-          {t(SCOPE_LABEL[scope])}
-          <IconChevronDownOutlineRegular size={12} />
-        </button>
-      )}
-    />
+    <DropdownMenu open={open} modal={false}>
+      <MenuNavigation
+        open={open}
+        portal
+        align="start"
+        dense
+        autoFocus
+        selectedId={scope}
+        items={items}
+        onClose={close}
+        onSelect={select}
+        anchor={(
+          <UiButton variant="ghost" size="sm" type="button" className={css.select} aria-haspopup="menu" aria-expanded={open} data-forge-scope={scope}
+            onClick={handleButtonClick}>
+            {t(SCOPE_LABEL[scope])}
+            <IconChevronDownOutlineRegular size={12} />
+          </UiButton>
+        )} >
+        {({ anchor, anchorProps, triggerProps, content }) => (
+          <span {...anchorProps}>
+            {anchor}
+            {triggerProps !== undefined && <DropdownMenuTrigger asChild><span {...triggerProps} /></DropdownMenuTrigger>}
+            {content !== undefined && <DropdownMenuContent {...content} />}
+          </span>
+        )}
+      </MenuNavigation>
+    </DropdownMenu>
   )
 }
 
@@ -1160,11 +1182,11 @@ export function ChangesView({
   }, [openLink, recheckUrl])
   let automaticBase: ReactNode = false
   if (baseFailure !== undefined) {
-    automaticBase = <Button size="sm" variant="outline" onClick={chooseAutomaticBase}>{t('diff.useAutomaticBase')}</Button>
+    automaticBase = <UiButton type="button" variant="outline" size="sm" onClick={chooseAutomaticBase}>{t('diff.useAutomaticBase')}</UiButton>
   } else if (headMissing) {
-    automaticBase = <Button size="sm" variant="outline" data-forge-head-own="" onClick={backToOwnHead}>{t('diff.head.back')}</Button>
+    automaticBase = <UiButton type="button" variant="outline" size="sm" data-forge-head-own="" onClick={backToOwnHead}>{t('diff.head.back')}</UiButton>
   } else if (failed === 'forgePanel/commits-missing' || failed === 'forgePanel/commits-not-linear') {
-    automaticBase = <Button size="sm" variant="outline" onClick={showAllCommits}>{t('commits.showAll')}</Button>
+    automaticBase = <UiButton type="button" variant="outline" size="sm" onClick={showAllCommits}>{t('commits.showAll')}</UiButton>
   }
 
   const update = (change: (value: Expansion) => Expansion): void => {
@@ -1550,7 +1572,7 @@ export function ChangesView({
       body = (
         <div className={css.centered}>
           <span>{t('stream.failed')}</span>
-          <Button size="sm" variant="outline" onClick={reconnect}>{t('retry')}</Button>
+          <UiButton type="button" variant="outline" size="sm" onClick={reconnect}>{t('retry')}</UiButton>
         </div>
       )
     } else if (failed === null) {
@@ -1561,10 +1583,10 @@ export function ChangesView({
           <span>{failureText}</span>
           {(retry || changeUrl !== null || automaticBase !== false) && (
             <div className={css.actions}>
-              {retry && <Button size="sm" variant="outline" onClick={refresh}>{t('retry')}</Button>}
+              {retry && <UiButton type="button" variant="outline" size="sm" onClick={refresh}>{t('retry')}</UiButton>}
               {automaticBase}
               {changeUrl !== null && (
-                <Button size="sm" variant="outline" onClick={openChangeInBrowser}>{t('diff.viewInBrowser')}</Button>
+                <UiButton type="button" variant="outline" size="sm" onClick={openChangeInBrowser}>{t('diff.viewInBrowser')}</UiButton>
               )}
             </div>
           )}
@@ -1683,6 +1705,13 @@ export function ChangesView({
     run: () => { writes.write(writeSide === 'unstaged' ? 'stage' : 'unstage', files) },
   }
   const toolbarStyle: CSSProperties & { '--forge-tree-width': string } = { '--forge-tree-width': `${treeWidth}px` }
+  const listAriaHandlers = {
+    onClick: () => { setThreadList(value => ({ ...value, open: !value.open, claim: !value.open })) },
+  } satisfies React.ComponentProps<typeof UiButton>
+  const buttonHandlers = { onClick: () => { setTreePosition(value => value === 'left' ? 'right' : value === 'right' ? 'hidden' : 'left') } } satisfies React.ComponentProps<typeof UiButton>
+  const buttonHandlers2 = { onClick: toggleExpansion } satisfies React.ComponentProps<typeof UiButton>
+  const splitAriaHandlers = { onClick: toggleSplit } satisfies React.ComponentProps<typeof UiButton>
+  const wrapAriaHandlers = { onClick: toggleWrap } satisfies React.ComponentProps<typeof UiButton>
   return (
     <div className={css.root} data-forge-changes={source.kind} onKeyDown={toggleViewed}>
       {source.kind === 'local'
@@ -1699,8 +1728,8 @@ export function ChangesView({
       {!reviewOpen && reviewState.uncertain !== null && !reviewBusy && source.kind === 'change' && <div className={css.reviewNotice} role="alert">
         <span>{t('review.unknown')}</span>
         {reviewState.uncertain.kind === 'comment' && <blockquote>{reviewState.uncertain.comment.body}</blockquote>}
-        <Button size="sm" variant="outline" onClick={recheckReview}>{t('review.recheck')}</Button>
-        <Button size="sm" variant="outline" onClick={dropUncertainReview}>{t('review.confirmRetry')}</Button>
+        <UiButton type="button" variant="outline" size="sm" onClick={recheckReview}>{t('review.recheck')}</UiButton>
+        <UiButton type="button" variant="outline" size="sm" onClick={dropUncertainReview}>{t('review.confirmRetry')}</UiButton>
       </div>}
       {!reviewOpen && reviewError !== null && reviewState.uncertain === null && <Notice>{reviewError}</Notice>}
       <div className={css.toolbar} data-tree={treeShown ? treePosition : 'hidden'} style={toolbarStyle}>
@@ -1729,11 +1758,11 @@ export function ChangesView({
           <span className={css.foldPlugins}>{target !== null && renderSlot('forge.changes.toolbar', { target, form: 'bar', close: noop })}</span>
           {/* A truncated read keeps the list, whose footer says so, even when it kept no thread. */}
           {review !== null && (review.threads.length > 0 || review.truncated) && (
-            <button ref={threadsToggle} type="button" className={css.threadsToggle} aria-pressed={threadList.open} data-forge-threads-toggle=""
+            <UiButton variant="ghost" size="sm" ref={threadsToggle} type="button" className={css.threadsToggle} aria-pressed={threadList.open} data-forge-threads-toggle=""
               aria-label={t('thread.listAria', { count: review.threads.length })}
-              onClick={() => { setThreadList(value => ({ ...value, open: !value.open, claim: !value.open })) }}>
+              {...listAriaHandlers}>
               {t('thread.list')}<span className={css.threadsTotal}>{review.threads.length}</span>
-            </button>
+            </UiButton>
           )}
           <span className={css.progressSlot}><ViewedProgress viewed={viewedCount} total={files.length} t={t} /></span>
           {files.length > 0 && (
@@ -1741,38 +1770,53 @@ export function ChangesView({
           )}
           <span className={css.tools}>
             {toolbarRefresh && (
-              <Tooltip label={t('diff.refresh')} side="bottom" delayMs={500}>
-                <button type="button" className={clsx(css.tool, css.foldRefresh)} aria-label={t('diff.refresh')} onClick={refresh}>
-                  <RefreshGlyph busy={rereading} size={16} />
-                </button>
-              </Tooltip>
+              <UiTooltip delayMs={500}>
+                <TooltipTrigger asChild>
+                  <UiButton variant="ghost" size="sm" type="button" className={clsx(css.tool, css.foldRefresh)} aria-label={t('diff.refresh')} onClick={refresh}>
+                    <RefreshGlyph busy={rereading} size={16} />
+                  </UiButton>
+                </TooltipTrigger>
+                <TooltipContent side="bottom" portal={false}>{t('diff.refresh')}</TooltipContent>
+              </UiTooltip>
             )}
-            <Tooltip label={expansionLabel} side="bottom" delayMs={500}>
-              <button type="button" className={clsx(css.tool, css.foldViews)} data-expanded={anyExpanded ? '' : undefined} aria-label={expansionLabel}
-                disabled={files.length === 0} onClick={toggleExpansion}>
-                <IconChevronsUpDownOutlineRegular />
-              </button>
-            </Tooltip>
-            <Tooltip label={t(split ? 'diff.unified' : 'diff.split')} side="bottom" delayMs={500}>
-              <button type="button" className={clsx(css.tool, css.foldViews)} aria-pressed={split} aria-label={t('diff.splitAria')}
-                onClick={toggleSplit}>
-                <IconCompareSplitOutlineRegular className={css.compareIcon} />
-              </button>
-            </Tooltip>
-            <Tooltip label={t(wrap ? 'diff.nowrap' : 'diff.wrap')} side="bottom" delayMs={500}>
-              <button type="button" className={clsx(css.tool, css.foldViews)} aria-pressed={wrap} aria-label={t('diff.wrapAria')}
-                onClick={toggleWrap}>
-                {wrap ? <IconNowrapFillRegular /> : <IconWrapFillRegular />}
-              </button>
-            </Tooltip>
+            <UiTooltip delayMs={500}>
+              <TooltipTrigger asChild>
+                <UiButton variant="ghost" size="icon-sm" type="button" className={clsx(css.tool, css.foldViews)} data-expanded={anyExpanded ? '' : undefined} aria-label={expansionLabel}
+                  disabled={files.length === 0} {...buttonHandlers2}>
+                  <IconChevronsUpDownOutlineRegular />
+                </UiButton>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" portal={false}>{expansionLabel}</TooltipContent>
+            </UiTooltip>
+            <UiTooltip delayMs={500}>
+              <TooltipTrigger asChild>
+                <UiButton variant="ghost" size="icon-sm" type="button" className={clsx(css.tool, css.foldViews)} aria-pressed={split} aria-label={t('diff.splitAria')}
+                  {...splitAriaHandlers}>
+                  <IconCompareSplitOutlineRegular className={css.compareIcon} />
+                </UiButton>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" portal={false}>{t(split ? 'diff.unified' : 'diff.split')}</TooltipContent>
+            </UiTooltip>
+            <UiTooltip delayMs={500}>
+              <TooltipTrigger asChild>
+                <UiButton variant="ghost" size="sm" type="button" className={clsx(css.tool, css.foldViews)} aria-pressed={wrap} aria-label={t('diff.wrapAria')}
+                  {...wrapAriaHandlers}>
+                  {wrap ? <IconNowrapFillRegular /> : <IconWrapFillRegular />}
+                </UiButton>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" portal={false}>{t(wrap ? 'diff.nowrap' : 'diff.wrap')}</TooltipContent>
+            </UiTooltip>
             <span className={css.treeToggle}>
-              <Tooltip label={treeAction} side="bottom" delayMs={500}>
-                <button type="button" className={css.tool} aria-label={treeAction} aria-expanded={treePosition !== 'hidden'}
-                  aria-controls={treeId} disabled={allFiles.length === 0}
-                  onClick={() => { setTreePosition(value => value === 'left' ? 'right' : value === 'right' ? 'hidden' : 'left') }}>
-                  <IconWorkspaceTreeOutlineRegular />
-                </button>
-              </Tooltip>
+              <UiTooltip delayMs={500}>
+                <TooltipTrigger asChild>
+                  <UiButton variant="ghost" size="icon-sm" type="button" className={css.tool} aria-label={treeAction} aria-expanded={treePosition !== 'hidden'}
+                    aria-controls={treeId} disabled={allFiles.length === 0}
+                    {...buttonHandlers}>
+                    <IconWorkspaceTreeOutlineRegular />
+                  </UiButton>
+                </TooltipTrigger>
+                <TooltipContent side="bottom" portal={false}>{treeAction}</TooltipContent>
+              </UiTooltip>
             </span>
             <ViewOptionsMenu visible={tab.visible} options={{
               anyExpanded, hasFiles: files.length > 0, toggleExpansion, split, toggleSplit, wrap, toggleWrap,
@@ -1785,7 +1829,7 @@ export function ChangesView({
       </div>
       {data !== null && failed !== null && (
         <Notice action={retry
-          ? <Button size="sm" variant="outline" className={css.noticeAction} onClick={refresh}>{t('retry')}</Button>
+          ? <UiButton type="button" variant="outline" size="sm" className={css.noticeAction} onClick={refresh}>{t('retry')}</UiButton>
           : automaticBase !== false && <span className={css.noticeAction}>{automaticBase}</span>}>
           {failureText}
         </Notice>
@@ -1797,9 +1841,9 @@ export function ChangesView({
       {lensRun.run.kind === 'failed' && chosenChoice !== null && (
         <Notice action={<span className={css.noticeAction}>
           {lensRun.run.code === 'forgePanel/lens-stale'
-            ? <Button size="sm" variant="outline" onClick={refresh}>{t('diff.refresh')}</Button>
-            : <Button size="sm" variant="outline" onClick={retryLens}>{t('retry')}</Button>}
-          <Button size="sm" variant="outline" onClick={clearLens}>{t('filterLens.clear')}</Button>
+            ? <UiButton type="button" variant="outline" size="sm" onClick={refresh}>{t('diff.refresh')}</UiButton>
+            : <UiButton type="button" variant="outline" size="sm" onClick={retryLens}>{t('retry')}</UiButton>}
+          <UiButton type="button" variant="outline" size="sm" onClick={clearLens}>{t('filterLens.clear')}</UiButton>
         </span>}>
           {lensRun.run.code === 'forgePanel/lens-stale' ? t('filterLens.stale', { lens: chosenChoice.title })
             : lensRun.run.code === 'forgePanel/lens-interrupted' ? t('filterLens.interrupted', { lens: chosenChoice.title })
@@ -1807,12 +1851,12 @@ export function ChangesView({
         </Notice>
       )}
       {data?.kind === 'change' && data.viewed?.kind === 'failed' && (
-        <Notice action={<Button size="sm" variant="outline" className={css.noticeAction} onClick={refresh}>{t('retry')}</Button>}>
+        <Notice action={<UiButton type="button" variant="outline" size="sm" className={css.noticeAction} onClick={refresh}>{t('retry')}</UiButton>}>
           {t('viewed.readFailed', { message: data.viewed.message })}
         </Notice>
       )}
       {data?.kind === 'change' && threadRead.failure !== null && (
-        <Notice action={<Button size="sm" variant="outline" className={css.noticeAction} onClick={refresh}>{t('retry')}</Button>}>
+        <Notice action={<UiButton type="button" variant="outline" size="sm" className={css.noticeAction} onClick={refresh}>{t('retry')}</UiButton>}>
           {t('thread.loadFailed', { message: threadRead.failure })}
         </Notice>
       )}
@@ -1831,15 +1875,22 @@ export function ChangesView({
         )}
       </div>
       {writes.restoring !== null && (
-        <Modal open tone="warning" title={t('diff.restore.title')} closeLabel={t('review.close')} onClose={writes.restoring.cancel}
-          footer={(
-            <>
-              <Button variant="outline" data-modal-autofocus onClick={writes.restoring.cancel}>{t('review.cancel')}</Button>
-              <Button variant="primary" onClick={writes.restoring.confirm}>{t('diff.restore.confirm')}</Button>
-            </>
-          )}>
-          <p className={css.restoreText}>{t(restoreCopyOf(writes.restoring.file), { path: writes.restoring.file.path })}</p>
-        </Modal>
+        <Dialog open onOpenChange={writes.restoring.cancel}>
+          <DialogContent className="flex max-h-[calc(100dvh-48px)] flex-col overflow-hidden" aria-label={t('diff.restore.title')} aria-describedby={undefined} closeLabel={t('review.close')}>
+            <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
+              <DialogHeader className="pr-6">
+                <DialogTitle className="flex items-center gap-2"><IconWarningOutlineRegular size={18} />{t('diff.restore.title')}</DialogTitle>
+              </DialogHeader>
+              <div>
+                <p className={css.restoreText}>{t(restoreCopyOf(writes.restoring.file), { path: writes.restoring.file.path })}</p>
+              </div>
+            </div>
+            <DialogFooter>
+              <UiButton type="button" variant="outline" data-modal-autofocus onClick={writes.restoring.cancel}>{t('review.cancel')}</UiButton>
+              <UiButton type="button" onClick={writes.restoring.confirm}>{t('diff.restore.confirm')}</UiButton>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       )}
     </div>
   )

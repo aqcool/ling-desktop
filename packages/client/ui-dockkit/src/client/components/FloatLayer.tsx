@@ -16,7 +16,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactNode } from 'react'
 import clsx from 'clsx'
-import { IconCloseOutlineRegular, IconPanelLeftOutlineRegular, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { TooltipContent, TooltipTrigger, UiTooltip, UiButton, IconCloseOutlineRegular, IconPanelLeftOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { DockIntents, DockLabels, TabRenderer } from '../contract/adapter.ts'
 import type { FloatRect, LayoutState, PaneId, TabId, TabRecord } from '../contract/types.ts'
 import { FLOAT_MIN_SIZE } from '../engine/constraints.ts'
@@ -31,7 +31,7 @@ import { floatRect, getPane, getTab, onlyTabId } from '../engine/tree.ts'
 import { useGesture } from './pointer.ts'
 import { TabBody } from './TabBody.tsx'
 import { TabTitle } from './TabTitle.tsx'
-import css from './dockkit.module.css'
+import css from './dockkit.styles.ts'
 
 /** The layout whose `floats` this layer draws. */
 export interface FloatLayerProps {
@@ -320,6 +320,14 @@ export function FloatHeader({ paneId, tab, labels, intents, renderTabTitle, canC
   readonly canCloseTab: ((id: TabId) => boolean) | undefined
   readonly drag: ReturnType<typeof useFloatGestures>['drag']
 }): ReactNode {
+  const buttonHandlers = {
+    onPointerDown: (event) => { event.stopPropagation() },
+    onClick: () => { intents.unfloatPane(paneId) },
+  } satisfies React.ComponentProps<typeof UiButton>
+  const buttonHandlers2 = {
+    onPointerDown: (event) => { event.stopPropagation() },
+    onClick: () => { intents.closeTab(tab.id) },
+  } satisfies React.ComponentProps<typeof UiButton>
   return (
     <header className={clsx(css.tabStrip, css.floatHeader)} data-dockkit-float-grip={paneId}
       onPointerDown={(event) => { drag('move', paneId, event) }}>
@@ -327,21 +335,25 @@ export function FloatHeader({ paneId, tab, labels, intents, renderTabTitle, canC
         <TabTitle>{renderTabTitle?.(tab) ?? tab.title}</TabTitle>
       </div>
       <div className={css.stripFill} />
-      <Tooltip label={labels.dockFloat} side="bottom" delayMs={500}>
-        <button type="button" className={css.iconButton} aria-label={labels.dockFloat}
-          data-dockkit-float-dock={paneId} onPointerDown={(event) => { event.stopPropagation() }}
-          onClick={() => { intents.unfloatPane(paneId) }}>
-          <IconPanelLeftOutlineRegular className={css.dockGlyph} />
-        </button>
-      </Tooltip>
+      <UiTooltip delayMs={500}>
+        <TooltipTrigger asChild>
+          <UiButton variant="ghost" size="icon-sm" type="button" className={css.iconButton} aria-label={labels.dockFloat}
+            data-dockkit-float-dock={paneId} {...buttonHandlers}>
+            <IconPanelLeftOutlineRegular className={css.dockGlyph} />
+          </UiButton>
+        </TooltipTrigger>
+        <TooltipContent side="bottom" portal={false}>{labels.dockFloat}</TooltipContent>
+      </UiTooltip>
       {(canCloseTab?.(tab.id) ?? true) && (
-        <Tooltip label={labels.closeTab} shortcutKeys={labels.closeTabKeys} side="bottom" delayMs={500}>
-          <button type="button" className={css.iconButton} aria-label={labels.closeTab}
-            data-dockkit-float-close={paneId} onPointerDown={(event) => { event.stopPropagation() }}
-            onClick={() => { intents.closeTab(tab.id) }}>
-            <IconCloseOutlineRegular />
-          </button>
-        </Tooltip>
+        <UiTooltip delayMs={500}>
+          <TooltipTrigger asChild>
+            <UiButton variant="ghost" size="icon-sm" type="button" className={css.iconButton} aria-label={labels.closeTab}
+              data-dockkit-float-close={paneId} {...buttonHandlers2}>
+              <IconCloseOutlineRegular />
+            </UiButton>
+          </TooltipTrigger>
+          <TooltipContent side="bottom" portal={false} shortcutKeys={labels.closeTabKeys}>{labels.closeTab}</TooltipContent>
+        </UiTooltip>
       )}
     </header>
   )
@@ -365,6 +377,7 @@ export function FloatLayer({ state, intents, labels, renderTab, renderTabTitle, 
             key={paneId}
             className={css.float}
             data-dockkit-float={paneId}
+            data-window-drag-exclude
             tabIndex={-1}
             data-dockkit-float-active={state.activePaneId === paneId || undefined}
             style={{

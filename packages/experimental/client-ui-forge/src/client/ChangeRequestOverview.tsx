@@ -8,10 +8,25 @@
 import { useCallback, useEffect, useRef, useState, type ChangeEvent, type KeyboardEvent, type ReactNode } from 'react'
 import clsx from 'clsx'
 import {
-  Button, IconChevronRightOutlineRegular, IconPlusOutlineRegular, IconRefreshOutlineRegular, IconSearchOutlineRegular,
-  IconUserOutlineRegular, Input, Menu, MenuItemButton, StateDot, Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+  UiTooltip,
+  InputGroupAddon,
+  InputGroupInput,
+  InputGroup,
+  MenuNavigation,
+  DropdownMenu,
+  UiButton,
+  IconChevronRightOutlineRegular,
+  IconPlusOutlineRegular,
+  IconRefreshOutlineRegular,
+  IconSearchOutlineRegular,
+  IconUserOutlineRegular,
+  DropdownMenuItem,
+  StateDot,
   type MenuEntry,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+  DropdownMenuContent,
+  DropdownMenuSeparator, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {
   BranchUpdateRequest, ChangeRequestCheck, ChangeRequestIssue, ChangeRequestReviewer, ChangeRequestSnapshot,
@@ -22,8 +37,8 @@ import { CheckGlyph } from './glyphs.tsx'
 import type { ForgePanelKey, NS } from './locales.ts'
 import { checkCounts, checkDuration, type ChangeRequestEntry } from './status.ts'
 import { searchFieldKeyDown } from './menu-search.ts'
-import css from './Forge.module.css'
-import overview from './ChangeRequestOverview.module.css'
+import css from './Forge.styles.ts'
+import overview from './ChangeRequestOverview.styles.ts'
 
 type Translate = PropsLocale<typeof NS>['t']
 
@@ -253,7 +268,7 @@ export function ChecksReadStatus({ read, retry, t }: {
   return (
     <div className={overview.menuStatus} role="status">
       <span>{t('change.checks.loadFailed', { message: read.message })}</span>
-      <Button size="sm" variant="outline" onClick={retry}>{t('change.checks.retry')}</Button>
+      <UiButton type="button" variant="outline" size="sm" onClick={retry}>{t('change.checks.retry')}</UiButton>
     </div>
   )
 }
@@ -304,12 +319,12 @@ function CheckItem({ check, close, openLink, t }: {
     if (url !== null) openLink(url)
   }, [close, openLink, url])
   return (
-    <MenuItemButton icon={<CheckGlyph state={check.state} size={14} />} disabled={url === null} onSelect={select}>
+    <DropdownMenuItem disabled={url === null} onSelect={select}>{<CheckGlyph state={check.state} size={14} />}
       <span className={overview.check} data-forge-check-item={check.state}>
         <span className={css.ellipsis}>{check.name}</span>
         <span className={overview.checkTime}>{checkTime(check, t)}</span>
       </span>
-    </MenuItemButton>
+    </DropdownMenuItem>
   )
 }
 
@@ -328,9 +343,9 @@ function RerunItem({ entry, rerun, headSha, busy, close, run, t }: {
     run(() => rerun(entry, { headSha }))
   }, [close, entry, headSha, rerun, run])
   return (
-    <MenuItemButton icon={<IconRefreshOutlineRegular size={14} />} disabled={busy} onSelect={select}>
+    <DropdownMenuItem disabled={busy} onSelect={select}>{<IconRefreshOutlineRegular size={14} />}
       {t('checks.rerunFailed')}
-    </MenuItemButton>
+    </DropdownMenuItem>
   )
 }
 
@@ -367,26 +382,35 @@ export function ChecksRow({ entry, snapshot, openLink, readChecks, rerunChecks, 
   ))
   const rollup = displayed.checksRollup === 'none' ? 'neutral' : displayed.checksRollup
   const quietGlyph = counts.passed > 0 ? 'success' : 'skipped'
+  const buttonHandlers = { onClick: () => { if (open) close(); else setOpen(true) } } satisfies React.ComponentProps<typeof UiButton>
   return (
-    <Menu open={open} onClose={close} portal dense align="end" className={overview.rowAnchor} listClassName={overview.menu}
-      anchor={(
-        <button type="button" className={clsx(css.row, css.rowButton)} aria-haspopup="menu" aria-expanded={open} data-forge-checks=""
-          onClick={() => { if (open) close(); else setOpen(true) }}>
-          <RowParts label={t('change.row.checks')} icon={<CheckGlyph state={rollup} />} value={checksValue(displayed, t)} opens
-            tone={!displayed.checksTruncated && counts.failed > 0 ? 'error' : undefined} />
-        </button>
-      )}>
-      {rerun !== undefined && <RerunItem entry={entry} rerun={rerun} headSha={headSha} busy={busy} close={close} run={run} t={t} />}
-      {rows('attention')}
-      {quiet ? rows('quiet') : quietCount > 0 && (
-        <MenuItemButton separatorBefore={counts.failed + counts.running + counts.cancelled > 0}
-          icon={<CheckGlyph state={quietGlyph} size={14} />}
-          onSelect={showQuiet}>
-          {t('checks.showQuiet', { count: quietCount })}
-        </MenuItemButton>
-      )}
-      <ChecksReadStatus read={read} retry={retry} t={t} />
-    </Menu>
+    <DropdownMenu open={open} modal={false}>
+      <MenuNavigation open={open} onClose={close} portal dense align="end" className={overview.rowAnchor} listClassName={overview.menu}
+        anchor={(
+          <UiButton variant="ghost" size="sm" type="button" className={clsx(css.row, css.rowButton)} aria-haspopup="menu" aria-expanded={open} data-forge-checks=""
+            {...buttonHandlers}>
+            <RowParts label={t('change.row.checks')} icon={<CheckGlyph state={rollup} />} value={checksValue(displayed, t)} opens
+              tone={!displayed.checksTruncated && counts.failed > 0 ? 'error' : undefined} />
+          </UiButton>
+        )} entries={<>
+          {rerun !== undefined && <RerunItem entry={entry} rerun={rerun} headSha={headSha} busy={busy} close={close} run={run} t={t} />}
+          {rows('attention')}
+          {quiet ? rows('quiet') : quietCount > 0 && (
+            <div className="ling-menu-item-wrap relative">{counts.failed + counts.running + counts.cancelled > 0 && <DropdownMenuSeparator className="ling-menu-separator [.ling-menu-item-wrap:first-child>&]:hidden [.ling-menu-separator+.ling-menu-item-wrap>&]:hidden" />}<DropdownMenuItem onSelect={showQuiet}>{<CheckGlyph state={quietGlyph} size={14} />}
+              {t('checks.showQuiet', { count: quietCount })}
+            </DropdownMenuItem></div>
+          )}
+          <ChecksReadStatus read={read} retry={retry} t={t} />
+        </>}>
+        {({ anchor, anchorProps, triggerProps, content }) => (
+          <span {...anchorProps}>
+            {anchor}
+            {triggerProps !== undefined && <DropdownMenuTrigger asChild><span {...triggerProps} /></DropdownMenuTrigger>}
+            {content !== undefined && <DropdownMenuContent {...content} />}
+          </span>
+        )}
+      </MenuNavigation>
+    </DropdownMenu>
   )
 }
 
@@ -479,36 +503,47 @@ export function ReviewRow({
   }, [close, openLink, snapshot.url])
   if (!opens) return <div className={css.row}>{parts}</div>
   const again = reviewersToAskAgain(reviewers)
+  const buttonHandlers = { onClick: () => { if (open) close(); else setOpen(true) } } satisfies React.ComponentProps<typeof UiButton>
   return (
-    <Menu open={open} onClose={close} portal dense align="end" className={overview.rowAnchor} listClassName={overview.menu}
-      anchor={(
-        <button type="button" className={clsx(css.row, css.rowButton)} aria-haspopup="menu" aria-expanded={open} data-forge-review=""
-          disabled={busy} onClick={() => { if (open) close(); else setOpen(true) }}>
-          {parts}
-        </button>
-      )}>
-      {searching && request !== undefined && reviewerCandidates !== undefined
-        ? (
-          <ReviewerSearch url={snapshot.url} list={reviewerCandidates} choose={chooseLogin}
-            coarsePointer={coarsePointer} t={t} />
-        )
-        : (
-          <>
-            {reviewers.length === 0 && <div className={overview.menuStatus}>{t('reviewers.none')}</div>}
-            {reviewers.map(reviewer => (
-              <ReviewerLine key={`${reviewer.kind}:${reviewer.login}`} reviewer={reviewer} headSha={snapshot.headSha} t={t} />
-            ))}
-            {snapshot.reviewersTruncated && (
-              <MenuItemButton onSelect={askTruncated}>
-                {t('reviewers.truncated')}
-              </MenuItemButton>
+    <DropdownMenu open={open} modal={false}>
+      <MenuNavigation open={open} onClose={close} portal dense align="end" className={overview.rowAnchor} listClassName={overview.menu}
+        anchor={(
+          <UiButton variant="ghost" size="sm" type="button" className={clsx(css.row, css.rowButton)} aria-haspopup="menu" aria-expanded={open} data-forge-review=""
+            disabled={busy} {...buttonHandlers}>
+            {parts}
+          </UiButton>
+        )} entries={<>
+          {searching && request !== undefined && reviewerCandidates !== undefined
+            ? (
+              <ReviewerSearch url={snapshot.url} list={reviewerCandidates} choose={chooseLogin}
+                coarsePointer={coarsePointer} t={t} />
+            )
+            : (
+              <>
+                {reviewers.length === 0 && <div className={overview.menuStatus}>{t('reviewers.none')}</div>}
+                {reviewers.map(reviewer => (
+                  <ReviewerLine key={`${reviewer.kind}:${reviewer.login}`} reviewer={reviewer} headSha={snapshot.headSha} t={t} />
+                ))}
+                {snapshot.reviewersTruncated && (
+                  <DropdownMenuItem onSelect={askTruncated}>
+                    {t('reviewers.truncated')}
+                  </DropdownMenuItem>
+                )}
+                {request !== undefined && (
+                  <ReviewRequestItems again={again} separated onRequest={request} onSearch={startSearch} t={t} />
+                )}
+              </>
             )}
-            {request !== undefined && (
-              <ReviewRequestItems again={again} separated onRequest={request} onSearch={startSearch} t={t} />
-            )}
-          </>
+        </>}>
+        {({ anchor, anchorProps, triggerProps, content }) => (
+          <span {...anchorProps}>
+            {anchor}
+            {triggerProps !== undefined && <DropdownMenuTrigger asChild><span {...triggerProps} /></DropdownMenuTrigger>}
+            {content !== undefined && <DropdownMenuContent {...content} />}
+          </span>
         )}
-    </Menu>
+      </MenuNavigation>
+    </DropdownMenu>
   )
 }
 
@@ -531,9 +566,9 @@ function RequestAgainItem({ reviewer, separated, onRequest, t }: {
 }) {
   const ask = useCallback((): void => { onRequest(reviewer) }, [onRequest, reviewer])
   return (
-    <MenuItemButton separatorBefore={separated} icon={<IconRefreshOutlineRegular size={14} />} onSelect={ask}>
+    <div className="ling-menu-item-wrap relative">{separated && <DropdownMenuSeparator className="ling-menu-separator [.ling-menu-item-wrap:first-child>&]:hidden [.ling-menu-separator+.ling-menu-item-wrap>&]:hidden" />}<DropdownMenuItem onSelect={ask}>{<IconRefreshOutlineRegular size={14} />}
       {t('reviewers.rerequestAria', { login: reviewer.login })}
-    </MenuItemButton>
+    </DropdownMenuItem></div>
   )
 }
 
@@ -556,9 +591,9 @@ export function ReviewRequestItems({ again, separated, onRequest, onSearch, t }:
         <RequestAgainItem key={`${reviewer.kind}:${reviewer.login}`} reviewer={reviewer} separated={separated && index === 0}
           onRequest={onRequest} t={t} />
       ))}
-      <MenuItemButton separatorBefore={separated && again.length === 0} icon={<IconPlusOutlineRegular size={14} />} onSelect={onSearch}>
+      <div className="ling-menu-item-wrap relative">{separated && again.length === 0 && <DropdownMenuSeparator className="ling-menu-separator [.ling-menu-item-wrap:first-child>&]:hidden [.ling-menu-separator+.ling-menu-item-wrap>&]:hidden" />}<DropdownMenuItem onSelect={onSearch}>{<IconPlusOutlineRegular size={14} />}
         {t('reviewers.requestMore')}
-      </MenuItemButton>
+      </DropdownMenuItem></div>
     </>
   )
 }
@@ -608,13 +643,13 @@ function CandidateItem({ candidate, choose, t }: {
 }) {
   const select = useCallback((): void => { choose(candidate.login) }, [candidate.login, choose])
   return (
-    <MenuItemButton icon={<Avatar url={candidate.avatarUrl} login={candidate.login} size={16} />} onSelect={select}>
+    <DropdownMenuItem onSelect={select}>{<Avatar url={candidate.avatarUrl} login={candidate.login} size={16} />}
       <span className={overview.candidate}>
         <span className={css.ellipsis}>{candidate.login}</span>
         {candidate.name !== null && candidate.name !== candidate.login && <span className={overview.kind}>{candidate.name}</span>}
         {candidate.suggested && <span className={overview.badge}>{t('reviewers.suggested')}</span>}
       </span>
-    </MenuItemButton>
+    </DropdownMenuItem>
   )
 }
 
@@ -668,7 +703,7 @@ export function ReviewerSearch({ url, list, choose, coarsePointer, t }: {
     body = (
       <div className={overview.menuStatus} role="status">
         <span>{t('reviewers.loadFailed')}</span>
-        <Button size="sm" variant="outline" onClick={retryListing}>{t('retry')}</Button>
+        <UiButton type="button" variant="outline" size="sm" onClick={retryListing}>{t('retry')}</UiButton>
       </div>
     )
   } else if (candidates.length === 0) {
@@ -684,9 +719,12 @@ export function ReviewerSearch({ url, list, choose, coarsePointer, t }: {
   return (
     <>
       <div className={overview.menuSearch}>
-        <Input ref={search} icon={<IconSearchOutlineRegular size={14} />} value={query} aria-label={t('reviewers.search')}
-          placeholder={t('reviewers.search')} onChange={changeQuery}
-          onKeyDown={pressKey} />
+        <InputGroup>
+          <InputGroupInput ref={search} value={query} aria-label={t('reviewers.search')}
+            placeholder={t('reviewers.search')} onChange={changeQuery}
+            onKeyDown={pressKey} />
+          <InputGroupAddon><IconSearchOutlineRegular size={14} /></InputGroupAddon>
+        </InputGroup>
       </div>
       <div className={overview.menuRows}>{body}</div>
     </>
@@ -723,9 +761,9 @@ function ConfirmUpdate({ entry, updateBranch, method, headSha, stale, close, run
     run(() => updateBranch(entry, { method, headSha }))
   }, [close, entry, headSha, method, run, updateBranch])
   return (
-    <MenuItemButton separatorBefore disabled={stale} onSelect={confirm}>
+    <div className="ling-menu-item-wrap relative"><DropdownMenuSeparator className="ling-menu-separator [.ling-menu-item-wrap:first-child>&]:hidden [.ling-menu-separator+.ling-menu-item-wrap>&]:hidden" /><DropdownMenuItem disabled={stale} onSelect={confirm}>
       {t(stale ? 'branch.changed' : 'branch.confirm')}
-    </MenuItemButton>
+    </DropdownMenuItem></div>
   )
 }
 
@@ -761,18 +799,28 @@ export function MergeRow({ entry, snapshot, icon, value, tone, updateBranch, t }
     })),
   ]
   return (
-    <Menu open={open} onClose={close} portal align="end" className={overview.rowAnchor} items={items}
-      selectedId={method} onSelect={setChosen}
-      anchor={(
-        <button type="button" className={clsx(css.row, css.rowButton)} aria-haspopup="menu" aria-expanded={open} disabled={busy}
-          data-forge-update-branch="" onClick={toggle}>
-          <RowParts label={t('change.row.merge')} icon={icon} value={text} tone={tone} opens
-            trailing={<span className={overview.action}>{t('branch.update')}</span>} />
-        </button>
-      )}>
-      <ConfirmUpdate entry={entry} updateBranch={updateBranch} method={method} headSha={confirmedHead} stale={stale}
-        close={close} run={run} t={t} />
-    </Menu>
+    <DropdownMenu open={open} modal={false}>
+      <MenuNavigation open={open} onClose={close} portal align="end" className={overview.rowAnchor} items={items}
+        selectedId={method} onSelect={setChosen}
+        anchor={(
+          <UiButton variant="ghost" size="sm" type="button" className={clsx(css.row, css.rowButton)} aria-haspopup="menu" aria-expanded={open} disabled={busy}
+            data-forge-update-branch="" onClick={toggle}>
+            <RowParts label={t('change.row.merge')} icon={icon} value={text} tone={tone} opens
+              trailing={<span className={overview.action}>{t('branch.update')}</span>} />
+          </UiButton>
+        )} entries={<>
+          <ConfirmUpdate entry={entry} updateBranch={updateBranch} method={method} headSha={confirmedHead} stale={stale}
+            close={close} run={run} t={t} />
+        </>}>
+        {({ anchor, anchorProps, triggerProps, content }) => (
+          <span {...anchorProps}>
+            {anchor}
+            {triggerProps !== undefined && <DropdownMenuTrigger asChild><span {...triggerProps} /></DropdownMenuTrigger>}
+            {content !== undefined && <DropdownMenuContent {...content} />}
+          </span>
+        )}
+      </MenuNavigation>
+    </DropdownMenu>
   )
 }
 
@@ -826,16 +874,19 @@ export function IssuesRow({ snapshot, openLink, t }: {
     return (
       <span key={issue.url}>
         {index > 0 && t('issues.separator')}
-        <Tooltip label={issue.title} side="top" delayMs={500}>
-          <a className={overview.issue} href={issue.url} target="_blank" rel="noreferrer" data-state={issue.state}
-            aria-label={t('issues.aria', { label, title: issue.title })}
-            onClick={(event) => {
-              event.preventDefault()
-              openLink(issue.url)
-            }}>
-            {label}
-          </a>
-        </Tooltip>
+        <UiTooltip delayMs={500}>
+          <TooltipTrigger asChild>
+            <a className={overview.issue} href={issue.url} target="_blank" rel="noreferrer" data-state={issue.state}
+              aria-label={t('issues.aria', { label, title: issue.title })}
+              onClick={(event) => {
+                event.preventDefault()
+                openLink(issue.url)
+              }}>
+              {label}
+            </a>
+          </TooltipTrigger>
+          <TooltipContent side="top" portal={false}>{issue.title}</TooltipContent>
+        </UiTooltip>
       </span>
     )
   })

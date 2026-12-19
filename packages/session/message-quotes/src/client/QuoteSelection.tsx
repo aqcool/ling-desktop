@@ -1,7 +1,8 @@
 /** Quote action bar rendered through the Chat text-interaction Slot. */
+import { UiButton } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { useEffect, useMemo } from 'react'
 import type { PropsLocale, PropsRenderSlots, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
-import css from './QuoteSelection.module.css'
+import css from './QuoteSelection.styles.ts'
 
 /** Area-local text-selection callbacks passed to `conversation.chat.selection-actions` entries. */
 export interface SelectionActionOwnerProps {
@@ -44,17 +45,20 @@ PropsRuntime<'conversation.chat.text-interaction'>
     if (!enabled) dismiss()
   }, [enabled, dismiss])
   if (!enabled) return null
+  const addHandlers = {
+    onPointerDown: (event) => { event.preventDefault() },
+    onClick: () => {
+      const text = readText()
+      if (text === null) { dismiss(); return }
+      if (!inputActions.insertQuote(text)) return
+      clearSelection()
+      dismiss()
+    },
+  } satisfies React.ComponentProps<typeof UiButton>
   return (
     <div className={css.bar} data-selection-action-bar="">
-      <button type="button" className={css.action} aria-label={t('quote.add')}
-        onPointerDown={(event) => { event.preventDefault() }}
-        onClick={() => {
-          const text = readText()
-          if (text === null) { dismiss(); return }
-          if (!inputActions.insertQuote(text)) return
-          clearSelection()
-          dismiss()
-        }}>{t('quote.add')}</button>
+      <UiButton variant="ghost" size="sm" type="button" className={css.action} aria-label={t('quote.add')}
+        {...addHandlers}>{t('quote.add')}</UiButton>
       {renderSlot('conversation.chat.selection-actions', owner)}
     </div>
   )

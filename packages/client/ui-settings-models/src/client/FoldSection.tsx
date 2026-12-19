@@ -7,10 +7,10 @@
  * while folded, so an action in the heading row reports its outcome there.
  */
 
-import { useId } from 'react'
+import { useCallback, useId } from 'react'
 import type { ReactNode } from 'react'
-import { IconChevronDownOutlineRegular, IconChevronRightOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import styles from './ModelsSection.module.css'
+import { UiButton, IconChevronDownOutlineRegular, IconChevronRightOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import styles from './ModelsSection.styles.ts'
 
 /** Props of {@link FoldSection}. */
 interface FoldSectionProps {
@@ -41,22 +41,23 @@ interface FoldSectionProps {
 export function FoldSection(props: FoldSectionProps): ReactNode {
   const body = useId()
   const shown = props.collapsible === false || props.open
+  const handleButtonClick = useCallback(() => { props.onToggle(!props.open) }, [props])
   return (
     <section className={styles['fold']} aria-label={props.title}>
       <div className={styles['foldHead']}>
         {props.collapsible === false
           ? <span className={styles['foldTitle']}>{props.title}</span>
           : (
-            <button
+            <UiButton variant="ghost" size="sm"
               type="button"
               className={styles['foldToggle']}
               aria-expanded={props.open}
               aria-controls={body}
-              onClick={() => { props.onToggle(!props.open) }}
+              onClick={handleButtonClick}
             >
               {props.title}
               {props.open ? <IconChevronDownOutlineRegular /> : <IconChevronRightOutlineRegular />}
-            </button>
+            </UiButton>
           )}
         {props.status}
         {props.actions === undefined ? null : <span className={styles['foldActions']}>{props.actions}</span>}

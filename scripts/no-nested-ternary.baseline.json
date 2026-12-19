@@ -989,7 +989,7 @@
   "packages/client/ui-primitives/src/client/markdown/incremental.ts": {
     "7f2e25153a009e01a4eeb5867101330428b3fd9a4748e92ec511fa33cdfad0ba": 1
   },
-  "packages/client/ui-primitives/src/client/Menu.tsx": {
+  "packages/client/ui-primitives/src/client/MenuNavigation.tsx": {
     "2d7e6aac56e48418690d3ed6510565030cdaa3ca72d827314209efe7296ea6b3": 1,
     "a436fe8cc5d2c91b938e9a7d5b2b87136c161969279ea0ca1a377824b2891ede": 1,
     "a6062f015a719efecb4fabb17a84244c888540132416a90b2432094431c146a1": 1,
@@ -1010,7 +1010,7 @@
   "packages/client/ui-primitives/src/client/TerminalBlock.tsx": {
     "3cdd49c86da3401f0a4abf982fd70f10150493c641d2c62553c2ca21741f14c0": 1
   },
-  "packages/client/ui-primitives/src/client/Tooltip.tsx": {
+  "packages/client/ui-primitives/tests/fixtures/Tooltip.tsx": {
     "4286af7f6d17a197c67c8992215ada5b73a3f66c3fb0cfb9e8c05a02469a2a9e": 1,
     "4e03e5e704e07f185812b712f8f9e2ba12ac2900ad42073f76ee6bb1d81465df": 1,
     "aaad4d6182efea78f823cca9e20e584c684f3fae9174dcafcf9318176587d7c6": 1

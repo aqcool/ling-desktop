@@ -16,6 +16,7 @@ import { apply, inject } from '../src/client/index.ts'
 import { apply as hostApply } from '../src/index.ts'
 import { TerminalGuide, type TerminalGuideInjected } from '../src/client/TerminalGuide.tsx'
 import { LazyTerminalBody } from '../src/client/LazyTerminalBody.tsx'
+import { BottomTerminal, TerminalToggle, type BottomInjected } from '../src/client/BottomTerminal.tsx'
 import { TerminalTitle } from '../src/client/TerminalTitle.tsx'
 import { AgentTerminalOpener, type AgentTerminalOpenerInjected } from '../src/client/AgentTerminalOpener.tsx'
 import type { TerminalInjected } from '../src/client/face.ts'
@@ -74,7 +75,7 @@ async function mountPlugin() {
   const commands: ShortcutCommand[] = []
   ctx.provide('webTerminals', terminals as never)
   ctx.provide('sidebarRight', {
-    tabDomain: { occurrence }, openTabIn, tabsIn, closeIn, openTabs, commandTarget, openTabFromTarget,
+    isTargetCurrent: () => true, tabDomain: { occurrence }, openTabIn, tabsIn, closeIn, openTabs, commandTarget, openTabFromTarget,
     registerCloseHandler: (kind: string, handler: SidebarRightCloseHandler) => { expect(kind).toBe('terminal'); closeHandler = handler; return () => { closeHandler = undefined } },
   } as never)
   ctx.provide('slots', {
@@ -120,6 +121,8 @@ it('registers terminal views and the agent terminal opener without recovery or c
       ['sidebar.right.pane.tab', LazyTerminalBody, 'sidebarTerminal'],
       ['sidebar.right.pane.tab.title', TerminalTitle, 'sidebarTerminal'],
       ['conversation.session.header.actions', AgentTerminalOpener, 'sidebarTerminal'],
+      ['conversation.session.header.controls', TerminalToggle, 'sidebarTerminal'],
+      ['conversation.bottom', BottomTerminal, 'sidebarTerminal'],
     ])
     const sessionId = 'session' as SessionId
     const launcher = h.entries[0]!.inject(sessionId) as TerminalGuideInjected
@@ -258,4 +261,52 @@ it('closes the tabs of a terminal that leaves the roster in Agent control and ke
   } finally {
     await h.dispose()
   }
+})
+
+it('toggles a session-local bottom terminal without dropping the sidebar or another session', async () => {
+  const h = await mountPlugin()
+  try {
+    const command = h.commands.find(item => item.id === 'terminal.toggle')!
+    const input = { region: 'terminal', modal: null, target: null } as const
+    expect(command.resolve(input).status).toBe('blocked')
+    const sessionId = 'one' as SessionId
+    const other = 'two' as SessionId
+    const sidebar = { sessionId, tabId: 't1', contentId: 'right', kind: 'terminal' } as SidebarRightOpenTab
+    h.openTabs.set([sidebar])
+    const entry = h.entries.find(item => item.name === 'conversation.bottom')!
+    const first = entry.inject(sessionId) as BottomInjected
+    const second = entry.inject(other) as BottomInjected
+    h.commandTarget.mockReturnValue({ sessionId })
+    const action = command.resolve(input)
+    if (action.status !== 'handled') throw new Error('Toggle must be available')
+    action.run()
+    const panel = first.hooks.panels.getSnapshot().get(sessionId)!
+    expect(panel.visible).toBe(true)
+    first.add()
+    first.add()
+    const current = () => first.hooks.panels.getSnapshot().get(sessionId)!
+    expect(current().tabs).toEqual([1, 2, 3])
+    expect(current().active).toBe(3)
+    first.end(2)
+    expect(current().active).toBe(3)
+    first.add()
+    expect(current().tabs).toEqual([1, 3, 2])
+    first.select(3)
+    first.end(3)
+    expect(current().active).toBe(1)
+    first.end(2)
+    h.terminals.close.mockClear()
+    first.toggle()
+    second.toggle()
+    expect(first.hooks.panels.getSnapshot().get(sessionId)).toEqual({ ...panel, visible: false })
+    expect(h.terminals.close).not.toHaveBeenCalled()
+    const retained = { sessionId: other, tabId: 'bottom://terminal', contentId: 'bottom://terminal' }
+    await expect.poll(() => h.terminals.retainTabs).toHaveBeenLastCalledWith([
+      sidebar, { sessionId, tabId: 'bottom://terminal', contentId: 'bottom://terminal' }, retained,
+    ])
+    first.end(1)
+    expect(h.terminals.close).toHaveBeenCalledExactlyOnceWith(sessionId, 'bottom://terminal', 'bottom://terminal')
+    await expect.poll(() => h.terminals.retainTabs).toHaveBeenLastCalledWith([sidebar, retained])
+    expect(h.openTabFromTarget).not.toHaveBeenCalled()
+  } finally { await h.dispose() }
 })

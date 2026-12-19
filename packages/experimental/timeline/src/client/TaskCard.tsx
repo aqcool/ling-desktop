@@ -1,13 +1,9 @@
+import styles from './timeline.styles.ts'
 import { useCallback, useId, useMemo } from 'react'
 import type { ReactNode } from 'react'
 import {
-  Button,
-  DisclosureRow,
-  IconCheckOutlineRegular,
-  IconChevronRightOutlineRegular,
-  IconClockOutlineRegular,
-  IconRightUpOutlineRegular,
-  Tooltip,
+  TooltipContent, TooltipTrigger, UiTooltip, UiButton, DisclosureRow, IconCheckOutlineRegular, IconChevronRightOutlineRegular,
+  IconClockOutlineRegular, IconRightUpOutlineRegular,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { ToolCallViewProps } from '@deepseek-ai/dsh-client-ui-tool/client'
 import type { InjectFace, PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
@@ -75,9 +71,10 @@ export function TaskCard({
   // A change that rounds to the same displayed value shows only that value.
   const change = (before: number, after: number) =>
     percent(before) === percent(after) ? percent(after) : `${percent(before)} → ${percent(after)}`
+  const buttonHandlers = { onClick: () => { if (receipt !== null) openTask(receipt.tree) } } satisfies React.ComponentProps<typeof UiButton>
   return (
     <DisclosureRow
-      className="timeline-tool-update"
+      className={styles.timelineToolUpdate}
       icon={<TimelineIcon size={14} />}
       title={t(failed ? 'taskUpdateFailed' : phase === 'start' ? 'taskUpdatePending' : 'taskUpdate')}
       open={expanded}
@@ -87,7 +84,7 @@ export function TaskCard({
       expandOnRowClick
       collapsedContent={
         receipt === null ? null : (
-          <span className="timeline-tool-summary">
+          <span className={styles.timelineToolSummary}>
             <span>{receipt.title}</span>
             <span>{change(receipt.before, receipt.after)}</span>
           </span>
@@ -95,33 +92,31 @@ export function TaskCard({
       }
       headerAccessory={
         receipt === null ? null : (
-          <Button
-            size="sm"
-            className="timeline-card-open"
+          <UiButton type="button" variant="ghost" size="sm"
+            className={styles.timelineCardOpen}
             aria-label={t('openTaskTree')}
             title={t('openTaskTree')}
-            onClick={openReceiptTree}
-          >
+            onClick={openReceiptTree}>
             <IconRightUpOutlineRegular size={14} />
-          </Button>
+          </UiButton>
         )
       }
     >
       {receipt === null ? (
-        <pre className={failed ? 'timeline-card-failure' : 'timeline-card-raw'}>{text}</pre>
+        <pre className={failed ? styles.timelineCardFailure : styles.timelineCardRaw}>{text}</pre>
       ) : (
         <section
-          className="timeline-task-card"
+          className={styles.timelineTaskCard}
           aria-label={receipt.title}
           data-increased={receipt.after > receipt.before}
         >
-          <header className="timeline-card-heading">
+          <header className={styles.timelineCardHeading}>
             <strong title={receipt.title}>
               <TimelineIcon size={14} />
               <span>{receipt.title}</span>
             </strong>
             <div
-              className="timeline-card-progress"
+              className={styles.timelineCardProgress}
               aria-label={`${t('progress')}: ${change(receipt.before, receipt.after)}`}
             >
               {percent(receipt.before) === percent(receipt.after) ? null : (
@@ -139,7 +134,7 @@ export function TaskCard({
               </strong>
             </div>
           </header>
-          <div className="timeline-card-meta">
+          <div className={styles.timelineCardMeta}>
             <span>{receipt.branch}</span>
             <span title={new Date(receipt.at).toLocaleString(locale)}>
               <time dateTime={new Date(receipt.at).toISOString()}>
@@ -152,65 +147,65 @@ export function TaskCard({
               {gap !== null && gap >= 0 ? <> · {gapLabel}</> : null}
             </span>
           </div>
-          <ul className="timeline-card-tasks">
-            {receipt.tasks.map((task, index) => (
-              <li key={task.id}>
-                <Tooltip
-                  label={`${task.title}\n${t(task.status)}${task.note ? ` · ${task.note}` : ''}`}
-                  side="top"
-                  portal
-                  delayMs={500}
-                >
-                  <button
-                    type="button"
-                    className="timeline-card-task"
-                    data-status={task.status}
-                    aria-label={`${task.title} · ${t(task.status)} · ${change(task.before, task.after)}`}
-                    aria-describedby={task.note ? `${descriptionId}-${index}` : undefined}
-                    onClick={() => { openTask(receipt.tree, task.id) }}
-                  >
-                    <span className="timeline-card-status" aria-hidden="true">
-                      {task.status === 'done' ? (
-                        <IconCheckOutlineRegular size={14} />
-                      ) : task.status === 'active' ? (
-                        <IconClockOutlineRegular size={14} />
-                      ) : (
-                        <span className="timeline-status-dot" />
-                      )}
-                    </span>
-                    <span className="timeline-card-task-copy">
-                      <span>{task.title}</span>
-                      <span id={`${descriptionId}-${index}`}>{task.note}</span>
-                    </span>
-                    {['blocked', 'paused', 'retired'].includes(task.status) ? (
-                      <span className="timeline-card-state">{t(task.status)}</span>
-                    ) : null}
-                    <span className="timeline-card-task-progress">
-                      {percent(task.before) === percent(task.after) ? null : (
-                        <>
-                          <span>{percent(task.before)}</span>
-                          <IconChevronRightOutlineRegular size={10} />
-                        </>
-                      )}
-                      <span>{percent(task.after)}</span>
-                    </span>
-                  </button>
-                </Tooltip>
-              </li>
-            ))}
+          <ul className={styles.timelineCardTasks}>
+            {receipt.tasks.map((task, index) => {
+              const buttonHandlers = { onClick: () => { openTask(receipt.tree, task.id) } } satisfies React.ComponentProps<typeof UiButton>
+              return (
+                <li key={task.id}>
+                  <UiTooltip delayMs={500}>
+                    <TooltipTrigger asChild>
+                      <UiButton variant="ghost" size="sm"
+                        type="button"
+                        className={styles.timelineCardTask}
+                        data-status={task.status}
+                        aria-label={`${task.title} · ${t(task.status)} · ${change(task.before, task.after)}`}
+                        aria-describedby={task.note ? `${descriptionId}-${index}` : undefined}
+                        {...buttonHandlers}>
+                        <span className={styles.timelineCardStatus} aria-hidden="true">
+                          {task.status === 'done' ? (
+                            <IconCheckOutlineRegular size={14} />
+                          ) : task.status === 'active' ? (
+                            <IconClockOutlineRegular size={14} />
+                          ) : (
+                            <span className={styles.timelineStatusDot} />
+                          )}
+                        </span>
+                        <span className={styles.timelineCardTaskCopy}>
+                          <span>{task.title}</span>
+                          <span id={`${descriptionId}-${index}`}>{task.note}</span>
+                        </span>
+                        {['blocked', 'paused', 'retired'].includes(task.status) ? (
+                          <span className={styles.timelineCardState}>{t(task.status)}</span>
+                        ) : null}
+                        <span className={styles.timelineCardTaskProgress}>
+                          {percent(task.before) === percent(task.after) ? null : (
+                            <>
+                              <span>{percent(task.before)}</span>
+                              <IconChevronRightOutlineRegular size={10} />
+                            </>
+                          )}
+                          <span>{percent(task.after)}</span>
+                        </span>
+                      </UiButton>
+                    </TooltipTrigger>
+                    <TooltipContent side="top" portal>{`${task.title}\n${t(task.status)}${task.note ? ` · ${task.note}` : ''}`}</TooltipContent>
+                  </UiTooltip>
+                </li>
+              )
+            })}
           </ul>
           {receipt.total > receipt.tasks.length ? (
-            <button type="button" className="timeline-card-more" onClick={() => { openTask(receipt.tree) }}>
+            <UiButton variant="ghost" size="sm" type="button" className={styles.timelineCardMore} {...buttonHandlers}>
               {t('taskUpdateMore', { count: receipt.total - receipt.tasks.length })}
               <IconRightUpOutlineRegular size={14} />
-            </button>
+            </UiButton>
           ) : null}
         </section>
       )}
       {receipt !== null || inspect === undefined ? null : (
-        <Button size="sm" className="timeline-card-inspect" onClick={inspect}>
+        <UiButton type="button" variant="ghost" size="sm" className={styles.timelineCardInspect} onClick={inspect}>
           {t('details')}
-        </Button>
+        </UiButton>
       )}
     </DisclosureRow>
   )

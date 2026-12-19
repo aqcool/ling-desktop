@@ -1,5 +1,5 @@
 /** Artwork variant matching the active theme's palette. */
-import css from './DesktopOnboarding.module.css'
+import css from './DesktopOnboarding.styles.ts'
 
 /**
  * @param props - light and dark artwork URLs, the active palette, and feature-owned geometry.

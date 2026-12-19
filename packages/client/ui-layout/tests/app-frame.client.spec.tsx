@@ -363,16 +363,16 @@ describe('AppFrame normal width concessions', () => {
   it('shrinks the right panel to 300px, drops its track, and only then squeezes center', () => {
     const { frame, instance, rightOwner } = mountFrame()
     act(() => { instance.actions.setSidebar(420); instance.actions.openRightbar(true, false) })
-    resize(1200)
+    resize(1204)
     // The template carries the ratio-clamped preference; the panel (rightOwner
     // width) reports the resolved squeeze.
     expect(tracks(frame)).toEqual([420, 840])
-    expect(rightOwner()).toEqual({ width: 380, viewportWidth: 1200, canShow: true })
-    resize(1120)
+    expect(rightOwner()).toEqual({ width: 380, viewportWidth: 1204, canShow: true })
+    resize(1124)
     expect(tracks(frame)).toEqual([420, 784])
-    resize(1119)
+    resize(1123)
     expect(tracks(frame)).toEqual([420, 0])
-    expect(rightOwner()).toEqual({ width: 0, viewportWidth: 1119, canShow: false })
+    expect(rightOwner()).toEqual({ width: 0, viewportWidth: 1123, canShow: false })
     expect(frame.querySelector('[data-side="rightbar"]')).toBeNull()
     expect(instance.getSnapshot().layoutInfo).toMatchObject({ rightbarShown: true, rightbar: 864 })
     act(() => { instance.actions.closeRightbar() })
@@ -387,14 +387,14 @@ describe('AppFrame normal width concessions', () => {
     const { frame, instance, rightOwner } = mountFrame()
     act(() => { instance.actions.toggleSidebar() })
     expect(tracks(frame)).toEqual([280, 0])
-    expect(rightOwner()).toEqual({ width: 344, viewportWidth: 800, canShow: true })
+    expect(rightOwner()).toEqual({ width: 340, viewportWidth: 800, canShow: true })
     act(() => { instance.actions.openRightbar(true, false) })
     expect(tracks(frame)).toEqual([56, 360])
     expect(instance.getSnapshot().layoutInfo).toMatchObject({ narrowExpanded: false, rightbar: 360 })
     expect(rightOwner().canShow).toBe(true)
   })
 
-  it.each([[768, 312, true], [767, 345, true], [700, 300, true], [699, 0, false]] as const)('reports eligibility at %ipx', (width, rightbar, canShow) => {
+  it.each([[768, 308, true], [767, 345, true], [700, 300, true], [699, 0, false]] as const)('reports eligibility at %ipx', (width, rightbar, canShow) => {
     frameWidth = width
     const { instance, rightOwner } = mountFrame()
     act(() => { instance.actions.toggleSidebar() })
@@ -482,7 +482,7 @@ describe('AppFrame right panel presentation', () => {
     const { frame, instance, rightOwner } = mountFrame()
     act(() => { instance.actions.setSidebar(420) })
     // 1100 - 420 leaves 280px beside the centre's protected 400px: less than the panel's 300px floor.
-    resize(1100)
+    resize(1104)
     expect(rightOwner()).toMatchObject({ width: 0, canShow: false })
     act(() => { instance.actions.openRightbar(true, false, true) })
     expect(tracks(frame)).toEqual([420, 0])
@@ -589,7 +589,7 @@ describe('AppFrame right panel presentation', () => {
     const { frame, instance, rightOwner } = mountFrame()
     act(() => { instance.actions.openRightbar(true, false) })
     expect(tracks(frame)).toEqual([280, 864])
-    expect(handleFor(frame, 'rightbar').style.left).toBe('1056px')
+    expect(handleFor(frame, 'rightbar').style.left).toBe('1052px')
     act(() => { instance.actions.openRightbar(true, true) })
     expect(tracks(frame)).toEqual([280, 864])
     expect(rightOwner().width).toBe(864)
@@ -597,7 +597,7 @@ describe('AppFrame right panel presentation', () => {
     expect(frame.querySelector('[data-side="rightbar"]')).toBeNull()
     act(() => { instance.actions.openRightbar(true, false) })
     expect(tracks(frame)).toEqual([280, 864])
-    expect(handleFor(frame, 'rightbar').style.left).toBe('1056px')
+    expect(handleFor(frame, 'rightbar').style.left).toBe('1052px')
     expect(frame.dataset.rightbarFullscreen).toBeUndefined()
     act(() => { instance.actions.closeRightbar() })
     expect(tracks(frame)).toEqual([280, 0])
@@ -631,7 +631,7 @@ describe('AppFrame right panel presentation', () => {
   it('keeps resolved panel width independent of the requested track', () => {
     const { frame, instance, rightOwner } = mountFrame()
     act(() => { instance.actions.openRightbar(false, false) })
-    resize(1100)
+    resize(1104)
     expect(tracks(frame)).toEqual([280, 0])
     expect(rightOwner().width).toBe(420)
     drag(handleFor(frame, 'rightbar'), 680, 690)
@@ -676,7 +676,7 @@ describe('AppFrame pointer resizing', () => {
   it('starts a conceded right drag at its actual width, shared by panel and track', () => {
     const { frame, instance, rightOwner } = mountFrame()
     act(() => { instance.actions.openRightbar(true, false) })
-    resize(1100)
+    resize(1104)
     const handle = handleFor(frame, 'rightbar')
     expect(rightOwner().width).toBe(420)
     expect(tracks(frame)[1]).toBe(770)
@@ -691,7 +691,7 @@ describe('AppFrame pointer resizing', () => {
   it('keeps a conceded right preference on a press without travel', () => {
     const { frame, instance, rightOwner } = mountFrame()
     act(() => { instance.actions.openRightbar(true, false) })
-    resize(1100)
+    resize(1104)
     const handle = handleFor(frame, 'rightbar')
     pointer(handle, 'pointerdown', 680)
     pointer(handle, 'pointermove', 680)
@@ -706,10 +706,10 @@ describe('AppFrame pointer resizing', () => {
   })
 
   it('widens to the 70% limit and shrinks to 300px through pointer input', () => {
-    frameWidth = 3000
+    frameWidth = 3004
     const { frame, instance, rightOwner } = mountFrame()
     act(() => { instance.actions.toggleSidebar(); instance.actions.openRightbar(true, false) })
-    drag(handleFor(frame, 'rightbar'), 1650, 0)
+    drag(handleFor(frame, 'rightbar'), 1648, 0)
     expect(rightOwner().width).toBe(2100)
     expect(tracks(frame)[1]).toBe(2100)
     drag(handleFor(frame, 'rightbar'), 900, 3000)
@@ -765,7 +765,7 @@ describe('AppFrame pointer resizing', () => {
     const { frame, instance, unmount } = mountFrame()
     act(() => { instance.actions.openRightbar(true, false) })
     const handle = handleFor(frame, 'rightbar')
-    pointer(handle, 'pointerdown', 1056)
+    pointer(handle, 'pointerdown', 1052)
     pointer(handle, 'pointermove', 1000)
     act(() => {
       if (change === 'fullscreen') instance.actions.openRightbar(true, true)

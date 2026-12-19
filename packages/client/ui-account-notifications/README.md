@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-Show server-authored account notifications above the account menu. Displayed cards survive later list omissions and refresh their content when the interface language changes.
+Show server-authored account notifications above the Settings button. Displayed cards survive later list omissions and refresh their content when the interface language changes.
 
 ## Table of Contents
 

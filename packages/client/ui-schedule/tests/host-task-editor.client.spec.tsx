@@ -19,7 +19,6 @@ import { draftTarget, reapplyTaskDraft, taskDraft, taskDraftIssue, taskDraftPatc
 import { formatAvailableAt, formatScheduleFrequency, orderScheduleRecords, zoneLabel, zoneName } from '../src/client/schedule-format.ts'
 import { en, zh, ja, es, fr, de, ru, pt } from '../src/client/task-manager-locales.ts'
 import { pinSystemZone } from './zone-fixture.ts'
-import css from '../src/client/TaskManagerPage.module.css'
 import { brandString } from '@deepseek-ai/dsh-brand'
 
 const targetSession = 'existing-session' as SessionId
@@ -201,7 +200,7 @@ describe('Host task editor on the existing manager', () => {
     const title = within(detail).getByRole('heading', { level: 2 })
     expect(title.textContent).toBe(dictionary['host.createTitle'])
     // The title takes the detail views' place in the panel's top bar, beside the close control.
-    const bar = detail.querySelector(`.${css.detailTabsBar}.${css.createBar}`)
+    const bar = detail.firstElementChild
     expect(bar?.contains(title)).toBe(true)
     expect(bar?.contains(within(detail).getByRole('button', { name: dictionary['host.closeCreate'] }))).toBe(true)
     expect(within(detail).queryByRole('tabpanel')).toBeNull()
@@ -624,7 +623,7 @@ describe('Host task editor on the existing manager', () => {
     const h = mount([eachRun], { t: makeTranslate(dictionary) })
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: task.title })) })
     const detail = screen.getByRole('complementary')
-    expect(detail.querySelector(`footer.${css.hostSessionFooter}`)).toBeNull()
+    expect(detail.querySelector('footer[data-testid="task-session-footer"]')).toBeNull()
     h.update([{ ...eachRun, lastDelivery: {
       scheduledAt: task.scheduledAt, deliveredAt: task.scheduledAt, targetSessionId: targetSession,
       messageId: 'delivered-run' as NonNullable<ScheduleCatalogEntry['lastDelivery']>['messageId'],

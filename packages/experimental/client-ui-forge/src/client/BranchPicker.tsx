@@ -6,12 +6,21 @@
 import { useCallback, useState, type ReactNode } from 'react'
 import clsx from 'clsx'
 import {
-  IconBranchOutlineRegular, IconCheckOutlineRegular, IconChevronDownOutlineRegular,
-  IconWarningTriangleOutlineRegular, Menu, MenuItemButton, Tooltip,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+  TooltipContent,
+  UiButton,
+  TooltipTrigger,
+  UiTooltip,
+  MenuNavigation,
+  DropdownMenu,
+  IconBranchOutlineRegular,
+  IconCheckOutlineRegular,
+  IconChevronDownOutlineRegular,
+  IconWarningTriangleOutlineRegular,
+  DropdownMenuItem,
+  DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { RemoteResult } from '@deepseek-ai/dsh-typert-protocol'
 import { useBranchSearch, type BranchSearch } from './branch-search.tsx'
-import css from './BaseMenu.module.css'
+import css from './BaseMenu.styles.ts'
 
 /** One selectable row of a branch picker. */
 export interface BranchPickerOption<T> {
@@ -113,13 +122,13 @@ function PickerRow<T>({ option, chosen, choose, close }: {
     if (option.key !== chosen) choose(option.value)
   }, [chosen, choose, close, option])
   return (
-    <MenuItemButton icon={<IconBranchOutlineRegular size={14} />} current={selected} onSelect={select}>
+    <DropdownMenuItem aria-current={selected ? 'page' : undefined} onSelect={select}>{<IconBranchOutlineRegular size={14} />}
       <span className={css.option} title={option.title}>
         <span className={css.name}>{option.name}</span>
         {option.tag !== undefined && <span className={css.tag}>{option.tag}</span>}
         {selected && <IconCheckOutlineRegular size={14} className={css.check} />}
       </span>
-    </MenuItemButton>
+    </DropdownMenuItem>
   )
 }
 
@@ -132,39 +141,51 @@ export function BranchPicker<T, L>({
   state, label, name, missing, anchorClassName, triggerMark, menuMark, searchLabel, status, groups, chosen, choose, note,
 }: BranchPickerProps<T, L>): ReactNode {
   return (
-    <Menu
-      open={state.shown}
-      portal
-      dense
-      align="start"
-      className={anchorClassName}
-      listClassName={css.menu}
-      onClose={state.close}
-      search={{ label: searchLabel, value: state.query, onChange: state.setQuery, skipAutoFocusOnTouch: true }}
-      anchor={(
-        <Tooltip label={label} side="bottom" portal delayMs={500}>
-          <button type="button" className={clsx(css.trigger, missing && css.missing)} aria-haspopup="menu" aria-expanded={state.shown}
-            aria-label={label} {...triggerMark} onClick={state.toggle}>
-            {missing && <IconWarningTriangleOutlineRegular size={12} className={css.warning} />}
-            <span className={css.triggerName} data-fold-floor="">{name}</span>
-            <IconChevronDownOutlineRegular size={12} />
-          </button>
-        </Tooltip>
-      )}
-    >
-      <div className={css.root} {...menuMark}>
-        <div className={css.rows}>
-          {status ?? groups.map(group => (
-            <div key={group.id} role="group" aria-label={group.label}>
-              {group.plain !== true && <div className={css.label} role="presentation">{group.label}</div>}
-              {group.options.map(option => (
-                <PickerRow key={option.key} option={option} chosen={chosen} choose={choose} close={state.close} />
+    <DropdownMenu open={state.shown} modal={false}>
+      <MenuNavigation
+        open={state.shown}
+        portal
+        dense
+        align="start"
+        className={anchorClassName}
+        listClassName={css.menu}
+        onClose={state.close}
+        search={{ label: searchLabel, value: state.query, onChange: state.setQuery, skipAutoFocusOnTouch: true }}
+        anchor={(
+          <UiTooltip delayMs={500}>
+            <TooltipTrigger asChild>
+              <UiButton variant="ghost" size="sm" type="button" className={clsx(css.trigger, missing && css.missing)} aria-haspopup="menu" aria-expanded={state.shown}
+                aria-label={label} {...triggerMark} onClick={state.toggle}>
+                {missing && <IconWarningTriangleOutlineRegular size={12} className={css.warning} />}
+                <span className={css.triggerName} data-fold-floor="">{name}</span>
+                <IconChevronDownOutlineRegular size={12} />
+              </UiButton>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" portal>{label}</TooltipContent>
+          </UiTooltip>
+        )} entries={<>
+          <div className={css.root} {...menuMark}>
+            <div className={css.rows}>
+              {status ?? groups.map(group => (
+                <div key={group.id} role="group" aria-label={group.label}>
+                  {group.plain !== true && <div className={css.label} role="presentation">{group.label}</div>}
+                  {group.options.map(option => (
+                    <PickerRow key={option.key} option={option} chosen={chosen} choose={choose} close={state.close} />
+                  ))}
+                </div>
               ))}
             </div>
-          ))}
-        </div>
-        <div className={css.note}>{note}</div>
-      </div>
-    </Menu>
+            <div className={css.note}>{note}</div>
+          </div>
+        </>}>
+        {({ anchor, anchorProps, triggerProps, content }) => (
+          <span {...anchorProps}>
+            {anchor}
+            {triggerProps !== undefined && <DropdownMenuTrigger asChild><span {...triggerProps} /></DropdownMenuTrigger>}
+            {content !== undefined && <DropdownMenuContent {...content} />}
+          </span>
+        )}
+      </MenuNavigation>
+    </DropdownMenu>
   )
 }

@@ -23,7 +23,7 @@ import type { createReviewStore, ReviewView } from './review-store.ts'
 import type { HostStream } from '../source.ts'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type { ChangeRequestState, ForgeViewerFilter, ForgeViewerOrder } from '@deepseek-ai/dsh-experimental-forge/types'
-import css from './ReviewPage.module.css'
+import css from './ReviewPage.styles.ts'
 
 /**
  * What the changes view of the review page reads and does, each naming the change request by URL; the page quotes

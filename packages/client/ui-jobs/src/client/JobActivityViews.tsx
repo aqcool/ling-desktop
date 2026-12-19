@@ -9,7 +9,6 @@ import { TerminalBlock, type TerminalBlockLabels } from '@deepseek-ai/dsh-client
 import type { SessionPanelActivityItem, SessionPanelActivityItemStatus } from '@deepseek-ai/dsh-client-ui-session-panel/client'
 import type { InjectFace, PropsLocale, PropsRuntime, TranslateNS } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { NS } from './locales.ts'
-import css from './JobActivityViews.module.css'
 
 /**
  * The base activity item status of each job status. `stopping` stays `running`
@@ -170,7 +169,7 @@ export function JobHoverCommand({ sessionId, itemId, useJobs }: JobHoverCommandP
   const job = useJobs(state => state.rows[sessionId]?.find(candidate => String(candidate.id) === itemId))
   if (job === undefined) return null
   return (
-    <code className={css.hoverCommand} data-job-hover-command="">
+    <code className="line-clamp-4 overflow-hidden text-[length:var(--dsh-code-font-size,var(--text-xs))] leading-normal font-mono font-normal leading-4 whitespace-pre-wrap wrap-anywhere text-muted-foreground" data-job-hover-command="">
       {truncateJobCommand(job.label)}
     </code>
   )
@@ -214,10 +213,13 @@ export function JobOutputPanel({ sessionId, itemId, useJobs, observe, t }: JobOu
 
   if (job === undefined || view === undefined) return null
   return (
-    <div className={css.panel} data-job-output-panel={itemId}>
-      {view.gapBefore && <div className={css.notice}>{t('output.gap')}</div>}
+    <div
+      className="mx-1.5 mb-1.5 [--dsl-terminal-command-whitespace:pre-wrap] [--dsl-terminal-line-whitespace:pre-wrap] [--dsl-terminal-output-max-height:288px] [&_[data-terminal]]:[--dsl-terminal-gutter:12px] [&_[data-terminal]]:[--dsl-terminal-font:400_var(--dsh-code-font-size,_12px)_/_1.5_var(--dsh-font-family-code,_var(--font-mono))] [&_[data-terminal]]:[--dsl-terminal-line-height:18px] [&_[data-terminal]]:m-0 [&_[data-terminal]]:border [&_[data-terminal]]:border-solid [&_[data-terminal]]:border-border"
+      data-job-output-panel={itemId}
+    >
+      {view.gapBefore && <div className="mx-2 mb-1.5 text-xs leading-4 text-muted-foreground">{t('output.gap')}</div>}
       {view.error !== undefined && (
-        <div className={`${css.notice} ${css.noticeError}`}>{t('output.error', { error: view.error })}</div>
+        <div className="mx-2 mb-1.5 text-xs leading-4 text-destructive">{t('output.error', { error: view.error })}</div>
       )}
       <TerminalBlock
         command={job.label}

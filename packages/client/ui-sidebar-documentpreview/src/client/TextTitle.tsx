@@ -6,7 +6,7 @@
 import type { ReactNode } from 'react'
 import type { PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { FileTypeIcon, classifyFileType } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import css from './TextPreview.module.css'
+import css from './TextPreview.styles.ts'
 
 /**
  * The title as the chip and a floating panel's header show it.
@@ -18,7 +18,7 @@ export function TextTitle({ useTabInfo }: PropsRuntime<'sidebar.right.pane.tab.t
   return (
     <>
       <FileTypeIcon kind={classifyFileType(tab.title)} size={16} className={css.titleIcon} />
-      {tab.title}
+      <span className="truncate">{tab.title}</span>
     </>
   )
 }

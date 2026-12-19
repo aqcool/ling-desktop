@@ -1,9 +1,12 @@
 /** Shared rule controls taken from the existing task detail. */
 import { useCallback, type CSSProperties, type ReactNode } from 'react'
-import clsx from 'clsx'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
-import { IconChevronDownOutlineRegular, IconChevronUpOutlineRegular, Pill } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import css from './TaskManagerPage.module.css'
+import { UiButton, UiInput, IconChevronDownOutlineRegular, IconChevronUpOutlineRegular, Pill } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { ruleLabel, ruleRow } from './task-styles.ts'
+
+const stepperArrow = `inline-flex h-3 w-[17px] cursor-pointer items-center justify-center border-0
+ p-0
+ disabled:cursor-default group-data-held/editor:disabled:text-foreground`
 
 type Weekday = 1 | 2 | 3 | 4 | 5 | 6 | 7
 const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7] as const
@@ -22,7 +25,7 @@ function WeekdayPill({ weekday, selected, disabled, t, onToggle }: {
 }) {
   const toggle = useCallback((): void => { onToggle(weekday) }, [onToggle, weekday])
   return <Pill
-    className={css.ruleControl}
+    className="mr-0 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
     active={selected}
     disabled={disabled}
     aria-pressed={selected}
@@ -48,9 +51,9 @@ export function RuleWeekdayRow({ weekdays, disabled, t, rowId, onToggle }: {
   rowId: (name: string) => string
   onToggle: (weekday: Weekday) => void
 }): ReactNode {
-  return <div className={css.ruleRow}>
-    <span className={css.ruleLabel} id={rowId('weekday')}>{t('rule.weekday')}</span>
-    <div className={clsx(css.ruleWeekdays, css.ruleControl)} role="group" aria-labelledby={rowId('weekday')}>
+  return <div className={ruleRow}>
+    <span className={ruleLabel} id={rowId('weekday')}>{t('rule.weekday')}</span>
+    <div className="flex flex-wrap justify-end gap-1 py-1.5" role="group" aria-labelledby={rowId('weekday')}>
       {WEEKDAYS.map((weekday) => {
         const selected = weekdays.includes(weekday)
         return <WeekdayPill
@@ -95,44 +98,47 @@ interface RuleStepperProps {
  */
 export function RuleStepper({ id, min, max, value, disabled, increaseLabel, decreaseLabel, onChange }: RuleStepperProps): ReactNode {
   const clamp = (next: number): number => Math.min(max, Math.max(min, next))
+  const handleInputChange = useCallback<NonNullable<React.ComponentProps<typeof UiInput>['onChange']>>((event) => {
+    const next = Number(event.target.value)
+    if (event.target.value === '' || !Number.isSafeInteger(next)) return
+    onChange(clamp(next))
+  }, [onChange, clamp])
+  const buttonHandlers = { onClick: () => { onChange(clamp(value + 1)) } }
+  const buttonHandlers2 = { onClick: () => { onChange(clamp(value - 1)) } }
   return <span
-    className={css.ruleIntervalStepper}
+    className="group relative inline-flex h-9 min-w-[72px] items-center justify-center rounded-md bg-muted"
     style={{ '--interval-digits': String(value).length } as CSSProperties}
   >
-    <input
+    <UiInput
       id={id}
-      className={clsx(css.ruleInput, css.ruleControl, css.ruleIntervalInput)}
+      className="box-border h-full w-[calc(var(--interval-digits,1)*1ch+52px)] min-w-[72px] px-[26px] text-center tabular-nums [appearance:textfield] group-data-held/editor:disabled:text-foreground pointer-coarse:text-base [&::-webkit-outer-spin-button]:m-0 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:m-0 [&::-webkit-inner-spin-button]:appearance-none"
       type="number"
       min={min}
       max={max}
       step={1}
       disabled={disabled}
       value={value}
-      onChange={(event) => {
-        const next = Number(event.target.value)
-        if (event.target.value === '' || !Number.isSafeInteger(next)) return
-        onChange(clamp(next))
-      }}
+      onChange={handleInputChange}
     />
-    <span className={css.ruleIntervalArrows}>
-      <button
+    <span className="absolute right-2 flex flex-col gap-0.5 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
+      <UiButton variant="ghost" size="icon-sm"
         type="button"
-        className={css.ruleIntervalArrow}
+        className={stepperArrow}
         aria-label={increaseLabel}
         disabled={disabled || value >= max}
-        onClick={() => { onChange(clamp(value + 1)) }}
+        {...buttonHandlers}
       >
-        <IconChevronUpOutlineRegular size={9} />
-      </button>
-      <button
+        <IconChevronUpOutlineRegular className="size-3" />
+      </UiButton>
+      <UiButton variant="ghost" size="icon-sm"
         type="button"
-        className={css.ruleIntervalArrow}
+        className={stepperArrow}
         aria-label={decreaseLabel}
         disabled={disabled || value <= min}
-        onClick={() => { onChange(clamp(value - 1)) }}
+        {...buttonHandlers2}
       >
-        <IconChevronDownOutlineRegular size={9} />
-      </button>
+        <IconChevronDownOutlineRegular className="size-3" />
+      </UiButton>
     </span>
   </span>
 }

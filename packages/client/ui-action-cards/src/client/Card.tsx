@@ -1,6 +1,6 @@
 /** The card frame below a completed answer (title, folded brief, the kind's body or a dismiss-only fallback) and the hidden card block. */
 import { useCallback, useId, useMemo, useState, type ReactNode } from 'react'
-import { Button } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { HostObservable, InjectFace, PropsLocale, PropsRuntime, Translate } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type {
@@ -9,7 +9,6 @@ import type {
 import type {} from '@deepseek-ai/dsh-client-ui-chat/client'
 import type { ActionCardKey } from './locales.ts'
 import type { FoldedTextProps, RegisteredBody } from './registry.ts'
-import css from './Card.module.css'
 
 /** Session-bound actions and registered bodies, without a service in the component. */
 export interface TailInjected {
@@ -60,9 +59,9 @@ export function FoldedText({ text, expandLabel, collapseLabel }: FoldedTextProps
   }, [text])
   const toggle = useCallback((): void => { setExpanded(value => !value) }, [])
   return <>
-    <p id={id} className={css.text}>{expanded || preview === undefined ? text : preview}</p>
-    {preview !== undefined && <Button variant="ghost" size="sm" className={css.toggle} aria-expanded={expanded} aria-controls={id}
-      onClick={toggle}>{expanded ? collapseLabel : expandLabel}</Button>}
+    <p id={id} className="m-0 whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">{expanded || preview === undefined ? text : preview}</p>
+    {preview !== undefined && <UiButton type="button" variant="ghost" size="xs" className="-ml-2" aria-expanded={expanded} aria-controls={id}
+      onClick={toggle}>{expanded ? collapseLabel : expandLabel}</UiButton>}
   </>
 }
 
@@ -114,7 +113,7 @@ export function ActionCard({ proposal, decision, sessionId, act, bind, useBodies
   const body = useBodies(bodies => bodies.get(proposal.action))
   const send = useCallback((verb: string, payload?: ActionCardFields) => act(proposal.cardId, verb, payload), [act, proposal.cardId])
   const summary = <>
-    <strong className={css.title}>{proposal.title}</strong>
+    <strong className="text-sm font-semibold text-foreground">{proposal.title}</strong>
     <FoldedText text={proposal.brief} expandLabel={t('expandBrief')} collapseLabel={t('collapseBrief')} />
   </>
   const fallback = <FallbackBody summary={summary} decision={decision} act={send} t={t} />
@@ -122,7 +121,7 @@ export function ActionCard({ proposal, decision, sessionId, act, bind, useBodies
   const content = body === undefined
     ? fallback
     : body.render({ proposal, decision, sessionId, summary, fallback, Folded: FoldedText, act: send }, bind(body.locale))
-  return <section className={css.card} aria-label={proposal.title} data-action-card={proposal.cardId} data-action={proposal.action}>
+  return <section className="my-2 rounded-xl border border-border bg-card p-3.5 shadow-sm" aria-label={proposal.title} data-action-card={proposal.cardId} data-action={proposal.action}>
     {content}
   </section>
 }
@@ -148,12 +147,12 @@ function FallbackBody({ summary, decision, act, t }: {
     } finally { setPending(false) }
   }, [act])
   const dismissCard = useCallback((): void => { void dismiss() }, [dismiss])
-  return <div className={css.body}>
+  return <div className="flex flex-col gap-1.5">
     {summary}
-    {decision?.phase === 'dismissed' && <p role="status" className={css.status}>{t('dismissed')}</p>}
-    {error !== undefined && <p role="alert" className={css.status}>{t(error)}</p>}
-    {decision === undefined && <footer className={css.footer}>
-      <Button variant="ghost" size="sm" disabled={pending} onClick={dismissCard}>{t('dismiss')}</Button>
+    {decision?.phase === 'dismissed' && <p role="status" className="m-0 text-xs text-muted-foreground">{t('dismissed')}</p>}
+    {error !== undefined && <p role="alert" className="m-0 text-xs text-destructive">{t(error)}</p>}
+    {decision === undefined && <footer className="mt-1 flex items-center justify-end gap-2">
+      <UiButton type="button" variant="ghost" size="sm" disabled={pending} onClick={dismissCard}>{t('dismiss')}</UiButton>
     </footer>}
   </div>
 }

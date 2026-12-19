@@ -1,11 +1,11 @@
 /** Compact command buttons of the native Office view. */
 import { useCallback, type MouseEvent, type ReactNode } from 'react'
 import {
-  Button, IconChevronLeftOutlineRegular, IconChevronRightOutlineRegular, IconCloseOutlineRegular, IconPauseOutlineRegular,
-  IconPlayOutlineRegular, IconRefreshOutlineRegular, Tooltip,
+  TooltipContent, UiButton, TooltipTrigger, UiTooltip, IconChevronLeftOutlineRegular, IconChevronRightOutlineRegular,
+  IconCloseOutlineRegular, IconPauseOutlineRegular, IconPlayOutlineRegular, IconRefreshOutlineRegular,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { OfficeKey } from './locales.ts'
-import css from './Editor.module.css'
+import css from './Editor.styles.ts'
 
 const icons = {
   play: IconPlayOutlineRegular, stop: IconCloseOutlineRegular, previous: IconChevronLeftOutlineRegular,
@@ -31,22 +31,21 @@ export function ToolbarButton({ action, label, disabled, active, onClick }: {
   const Icon = icons[action], text = labeled.has(action)
   const keepFocus = useCallback((event: MouseEvent<HTMLButtonElement>): void => { event.preventDefault() }, [])
   return (
-    <Tooltip label={label} side="bottom" portal>
-      <span className={css.toolAnchor}>
-        <Button
-          size="sm"
-          variant="ghost"
-          className={text ? css.toolButton : `${css.toolButton} ${css.iconButton}`}
-          icon={<Icon size={16} />}
-          disabled={disabled}
-          aria-label={label}
-          aria-pressed={active}
-          onMouseDown={keepFocus}
-          onClick={onClick}
-        >
-          {text ? label : null}
-        </Button>
-      </span>
-    </Tooltip>
+    <UiTooltip>
+      <TooltipTrigger asChild>
+        <span className={css.toolAnchor}>
+          <UiButton type="button" variant="ghost" size="sm"
+            className={text ? css.toolButton : `${css.toolButton} ${css.iconButton}`}
+            disabled={disabled}
+            aria-label={label}
+            aria-pressed={active}
+            onMouseDown={keepFocus}
+            onClick={onClick}><Icon size={16} />
+            {text ? label : null}
+          </UiButton>
+        </span>
+      </TooltipTrigger>
+      <TooltipContent side="bottom" portal>{label}</TooltipContent>
+    </UiTooltip>
   )
 }

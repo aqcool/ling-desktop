@@ -9,8 +9,8 @@
 import { useCallback, useState, type ReactNode } from 'react'
 import clsx from 'clsx'
 import {
-  IconChevronDownOutlineRegular, IconChevronUpOutlineRegular, IconPlusOutlineRegular, IconRefreshOutlineRegular, Menu,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+  MenuNavigation, DropdownMenu, UiButton, IconChevronDownOutlineRegular, IconChevronUpOutlineRegular, IconPlusOutlineRegular,
+  IconRefreshOutlineRegular, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ChangeRequestCheck, ChangeRequestReviewer, ChangeRequestSnapshot } from '@deepseek-ai/dsh-experimental-forge/types'
 import {
@@ -23,9 +23,9 @@ import {
 import { CheckGlyph } from '../glyphs.tsx'
 import type { NS } from '../locales.ts'
 import { checkCounts, type ChangeRequestEntry } from '../status.ts'
-import overview from '../ChangeRequestOverview.module.css'
-import forge from '../Forge.module.css'
-import css from './ReviewPage.module.css'
+import overview from '../ChangeRequestOverview.styles.ts'
+import forge from '../Forge.styles.ts'
+import css from './ReviewPage.styles.ts'
 
 type Translate = PropsLocale<typeof NS>['t']
 
@@ -43,12 +43,12 @@ function Fold({ expanded, total, onToggle, t }: {
   readonly t: Translate
 }): ReactNode {
   return (
-    <button type="button" className={clsx(css.statusLine, css.statusLineButton, css.statusFold)} aria-expanded={expanded} onClick={onToggle}>
+    <UiButton variant="ghost" size="sm" type="button" className={clsx(css.statusLine, css.statusLineButton, css.statusFold)} aria-expanded={expanded} onClick={onToggle}>
       <span className={css.statusIcon} data-forge-review-fold={expanded ? 'less' : 'more'}>
         {expanded ? <IconChevronUpOutlineRegular size={12} /> : <IconChevronDownOutlineRegular size={12} />}
       </span>
       {expanded ? t('fold.less') : t('reviewPage.showAll', { count: total })}
-    </button>
+    </UiButton>
   )
 }
 
@@ -67,11 +67,12 @@ function CheckLine({ check, openLink, t }: {
   )
   const link = check.url
   if (link === null) return <div className={css.statusLine} data-forge-check-item={check.state}>{parts}</div>
+  const buttonHandlers = { onClick: () => { openLink(link) } } satisfies React.ComponentProps<typeof UiButton>
   return (
-    <button type="button" className={clsx(css.statusLine, css.statusLineButton)} data-forge-check-item={check.state}
-      onClick={() => { openLink(link) }}>
+    <UiButton variant="ghost" size="sm" type="button" className={clsx(css.statusLine, css.statusLineButton)} data-forge-check-item={check.state}
+      {...buttonHandlers}>
       {parts}
-    </button>
+    </UiButton>
   )
 }
 
@@ -94,6 +95,9 @@ function Checks({ frame, snapshot, actions, t }: StatusProps): ReactNode {
   const lines = (checks: readonly ChangeRequestCheck[]): ReactNode =>
     checks.map((check, index) => <CheckLine key={index} check={check} openLink={actions.openLink} t={t} />)
   const toggleAll = useCallback((): void => { setAll(!all) }, [all])
+  const buttonHandlers = {
+    onClick: () => { if (rerun !== undefined) run(() => rerun(frame, { headSha: snapshot.headSha })) },
+  } satisfies React.ComponentProps<typeof UiButton>
   return (
     <section className={css.statusSection} aria-label={label} data-forge-review-checks="">
       <h3 className={css.statusHead}>
@@ -117,11 +121,11 @@ function Checks({ frame, snapshot, actions, t }: StatusProps): ReactNode {
             <Fold expanded={all} total={displayed.checks.length} onToggle={toggleAll} t={t} />
           )}
           {rerun !== undefined && (
-            <button type="button" className={clsx(css.statusLine, css.statusLineButton, css.statusAction)} disabled={busy}
-              data-forge-review-rerun="" onClick={() => { run(() => rerun(frame, { headSha: snapshot.headSha })) }}>
+            <UiButton variant="ghost" size="sm" type="button" className={clsx(css.statusLine, css.statusLineButton, css.statusAction)} disabled={busy}
+              data-forge-review-rerun="" {...buttonHandlers}>
               <span className={css.statusIcon}><IconRefreshOutlineRegular size={14} /></span>
               {t('checks.rerunFailed')}
-            </button>
+            </UiButton>
           )}
         </div>
       )}
@@ -182,6 +186,8 @@ function Reviewers({ frame, snapshot, actions, coarsePointer, t }: StatusProps &
   const toggleAll = useCallback((): void => { setAll(!all) }, [all])
   const startSearch = useCallback((): void => { setSearching(true) }, [])
   const lined = reviewers.length > 0 || snapshot.reviewersTruncated || requesting !== undefined
+  const buttonHandlers = { onClick: () => { actions.openLink(snapshot.url) } } satisfies React.ComponentProps<typeof UiButton>
+  const buttonHandlers2 = { onClick: () => { if (open) close(); else setOpen(true) } } satisfies React.ComponentProps<typeof UiButton>
   return (
     <section className={css.statusSection} aria-label={label} data-forge-review-reviewers="">
       <h3 className={css.statusHead}>
@@ -195,23 +201,33 @@ function Reviewers({ frame, snapshot, actions, coarsePointer, t }: StatusProps &
           ))}
           {reviewers.length > LISTED && <Fold expanded={all} total={reviewers.length} onToggle={toggleAll} t={t} />}
           {snapshot.reviewersTruncated && (
-            <button type="button" className={clsx(css.statusLine, css.statusLineButton, css.statusFold)}
-              onClick={() => { actions.openLink(snapshot.url) }}>
+            <UiButton variant="ghost" size="sm" type="button" className={clsx(css.statusLine, css.statusLineButton, css.statusFold)}
+              {...buttonHandlers}>
               {t('reviewers.truncated')}
-            </button>
+            </UiButton>
           )}
           {requesting !== undefined && (
-            <Menu open={open} onClose={close} portal dense align="start" className={css.statusAnchor} listClassName={overview.menu}
-              anchor={(
-                <button type="button" className={clsx(css.statusLine, css.statusLineButton, css.statusAction)} aria-haspopup="menu"
-                  aria-expanded={open} disabled={busy} data-forge-review-request="" onClick={() => { if (open) close(); else setOpen(true) }}>
-                  <span className={css.statusIcon}><IconPlusOutlineRegular size={14} /></span>
-                  {t('reviewPage.requestReview')}
-                </button>
-              )}>
-              <RequestReviewRows url={snapshot.url} list={requesting.list} again={again} searching={searching}
-                coarsePointer={coarsePointer} ask={requesting.ask} frame={frame} close={close} run={run} onSearch={startSearch} t={t} />
-            </Menu>
+            <DropdownMenu open={open} modal={false}>
+              <MenuNavigation open={open} onClose={close} portal dense align="start" className={css.statusAnchor} listClassName={overview.menu}
+                anchor={(
+                  <UiButton variant="ghost" size="sm" type="button" className={clsx(css.statusLine, css.statusLineButton, css.statusAction)} aria-haspopup="menu"
+                    aria-expanded={open} disabled={busy} data-forge-review-request="" {...buttonHandlers2}>
+                    <span className={css.statusIcon}><IconPlusOutlineRegular size={14} /></span>
+                    {t('reviewPage.requestReview')}
+                  </UiButton>
+                )} entries={<>
+                  <RequestReviewRows url={snapshot.url} list={requesting.list} again={again} searching={searching}
+                    coarsePointer={coarsePointer} ask={requesting.ask} frame={frame} close={close} run={run} onSearch={startSearch} t={t} />
+                </>}>
+                {({ anchor, anchorProps, triggerProps, content }) => (
+                  <span {...anchorProps}>
+                    {anchor}
+                    {triggerProps !== undefined && <DropdownMenuTrigger asChild><span {...triggerProps} /></DropdownMenuTrigger>}
+                    {content !== undefined && <DropdownMenuContent {...content} />}
+                  </span>
+                )}
+              </MenuNavigation>
+            </DropdownMenu>
           )}
         </div>
       )}

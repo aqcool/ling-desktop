@@ -574,7 +574,7 @@ describe('SubagentHeaderLineage', () => {
     render(<HeaderCatalog {...input} />)
 
     const switcher = screen.getByRole('button', { name: '切换子智能体：worker' })
-    expect(switcher.className).toContain('switcherTrigger')
+    expect(switcher.className).toContain('max-w-[244px]')
     expect(within(switcher).getByText('worker')).toBeTruthy()
     expect(switcher.querySelector('svg')).not.toBeNull()
 
@@ -586,7 +586,7 @@ describe('SubagentHeaderLineage', () => {
     expect(input.refreshProjection).not.toHaveBeenCalled()
     const current = screen.getByRole('treeitem', { name: /^worker child / })
     expect(current.getAttribute('aria-current')).toBe('true')
-    expect(within(current).getByText('worker').className).toContain('currentLabel')
+    expect(within(current).getByText('worker').className).toContain('font-medium')
     expect(within(current).queryByRole('button', { name: '在侧边栏打开 worker' })).toBeNull()
     const selectedMark = current.querySelector('[data-subagent-current]')
     expect(selectedMark?.getAttribute('aria-hidden')).toBe('true')
@@ -730,7 +730,7 @@ describe('SubagentHeaderLineage', () => {
     expect(input.refreshProjection).not.toHaveBeenCalled()
     const current = screen.getByRole('treeitem', { name: /indexer/ })
     expect(current.getAttribute('aria-current')).toBe('true')
-    expect(within(current).getByText('indexer').className).toContain('currentLabel')
+    expect(within(current).getByText('indexer').className).toContain('font-medium')
     expect(screen.queryByRole('treeitem', { name: /reviewer/ })).toBeNull()
   })
 })
@@ -936,7 +936,7 @@ describe('CatalogTree', () => {
     const interruptedRow = screen.getByRole('treeitem', { name: /interrupted.*当前未运行.*123M tok · 6秒/ })
     expect(interruptedRow.querySelector('[data-state="idle"]')).not.toBeNull()
     for (const row of [runningRow, finishedRow, interruptedRow]) {
-      expect(row.querySelector('[data-state]')?.parentElement?.className).toContain('rowActivitySlot')
+      expect(row.querySelector('[data-state]')?.parentElement?.className).toContain('h-[17px] w-3.5')
     }
     expect(screen.getByRole('treeitem', { name: /days.*12天05小时06分07秒/ })).toBeTruthy()
     // The exact duration reaches the row's accessible name; the compact cell carries no native title.
@@ -1644,7 +1644,7 @@ describe('breadcrumb switcher', () => {
     const openTitle = vi.fn()
     render(<HeaderCatalog {...childInput(openTitle)} />)
     const switcher = screen.getByRole('button', { name: '切换子智能体：worker' })
-    expect(switcher.className).toContain('ancestorSwitcherTrigger')
+    expect(switcher.className).toContain('font-normal text-[var(--dsw-alias-label-tertiary)]')
     fireEvent.click(switcher)
     expect(openTitle).toHaveBeenCalledOnce()
     expect(screen.queryByRole('dialog')).toBeNull()

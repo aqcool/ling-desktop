@@ -33,7 +33,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import type { CSSProperties, RefObject, ReactNode } from 'react'
 import type { ContextMenuTarget } from '@deepseek-ai/dsh-client-ui-context-menu/client'
 import type { ShortcutCatalogEntry } from '@deepseek-ai/dsh-client-shortcuts/client'
-import { IconPanelLeftOutlineRegular, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { TooltipContent, TooltipTrigger, UiTooltip, UiButton, IconPanelLeftOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type {
   HostObservable, InjectFace, PropsLocale, PropsRenderSlots, PropsRuntime, PropsStore,
 } from '@deepseek-ai/dsh-client-ui-slots/client'
@@ -52,7 +52,7 @@ import type { TabOccurrence } from '../tab-domain.ts'
 import type { SidebarRightTabNavigation } from '../contract/slots.ts'
 import type { TabHookContext } from '../tab-info.ts'
 import { flashPane } from './flash.ts'
-import css from './SidebarRight.module.css'
+import css from './SidebarRight.styles.ts'
 
 /** The store share the seat receives. */
 type Store = PropsStore<ReturnType<typeof createSidebarRightStore>>
@@ -259,7 +259,7 @@ function bodiesFor(panel: PanelProps): TabRenderer {
 
 /** Dispatch a tab's title to its registered type; without one the chip shows the title captured at open time. */
 function titlesFor(panel: PanelProps): TabRenderer {
-  return tab => <TabSlot key={tab.id} {...panel} tab={tab} seat="sidebar.right.pane.tab.title" fallback={tab.title} />
+  return tab => <TabSlot key={tab.id} {...panel} tab={tab} seat="sidebar.right.pane.tab.title" fallback={<span className="truncate">{tab.title}</span>} />
 }
 
 /** Expand-to-viewport glyph from the shared product artwork. */
@@ -287,32 +287,37 @@ function PanelChrome({ sessionId, fullscreen, actions, t, shortcuts, toggleFulls
   const modeLabel = fullscreen ? t('chrome.exitFullscreen') : t('chrome.toFullscreen')
   const mode = shortcuts.find(entry => entry.id === 'pane.fullscreen.toggle')
   const toggle = shortcuts.find(entry => entry.id === 'sidebar.right.toggle')
+  const handleCollapseAriaClick = useCallback(() => { actions.toggleExpanded(sessionId) }, [actions, sessionId])
   return (
     <>
-      <Tooltip label={modeLabel} shortcutKeys={mode?.keys} side="bottom" delayMs={500}>
-        <button
-          type="button"
-          className={css.iconButton}
-          aria-label={modeLabel}
-          aria-keyshortcuts={mode?.aria}
-          data-sidebar-right-mode={next}
-          onClick={toggleFullscreen}
-        >
-          {fullscreen ? <ExitFullscreenGlyph /> : <FullscreenGlyph />}
-        </button>
-      </Tooltip>
-      <Tooltip label={t('chrome.collapse')} shortcutKeys={toggle?.keys} side="bottom" delayMs={500}>
-        <button
-          type="button"
-          className={css.iconButton}
-          aria-label={t('chrome.collapseAria')}
-          aria-keyshortcuts={toggle?.aria}
-          data-sidebar-right-toggle
-          onClick={() => { actions.toggleExpanded(sessionId) }}
-        >
-          <IconPanelLeftOutlineRegular className={css.collapseGlyph} />
-        </button>
-      </Tooltip>
+      <UiTooltip delayMs={500}>
+        <TooltipTrigger asChild>
+          <UiButton variant="ghost" size="icon-sm"
+            type="button"
+            aria-label={modeLabel}
+            aria-keyshortcuts={mode?.aria}
+            data-sidebar-right-mode={next}
+            onClick={toggleFullscreen}
+          >
+            {fullscreen ? <ExitFullscreenGlyph /> : <FullscreenGlyph />}
+          </UiButton>
+        </TooltipTrigger>
+        <TooltipContent side="bottom" portal={false} shortcutKeys={mode?.keys}>{modeLabel}</TooltipContent>
+      </UiTooltip>
+      <UiTooltip delayMs={500}>
+        <TooltipTrigger asChild>
+          <UiButton variant="ghost" size="icon-sm"
+            type="button"
+            aria-label={t('chrome.collapseAria')}
+            aria-keyshortcuts={toggle?.aria}
+            data-sidebar-right-toggle
+            onClick={handleCollapseAriaClick}
+          >
+            <IconPanelLeftOutlineRegular className={css.collapseGlyph} />
+          </UiButton>
+        </TooltipTrigger>
+        <TooltipContent side="bottom" portal={false} shortcutKeys={toggle?.keys}>{t('chrome.collapse')}</TooltipContent>
+      </UiTooltip>
     </>
   )
 }

@@ -8,8 +8,7 @@
   "include": [
     "src/client",
     "src/changes.ts",
-    "src/presented.ts",
-    "src/css-modules.d.ts"
+    "src/presented.ts"
   ],
   "references": [
     {

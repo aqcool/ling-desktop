@@ -1,7 +1,5 @@
 // @vitest-environment jsdom
 /** The file tree over data that is not a workspace listing: a pull request's changed files. */
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { TreeFixture as FileTree } from './tree-fixture.client.tsx'
@@ -266,15 +264,14 @@ describe('FileTree', () => {
       for (const path of examples) expect(row(view.container, path).nextElementSibling?.childNodes).toHaveLength(0)
       rerender({ expanded: ['pr/src'], accessory: ZeroAccessory })
       for (const path of examples) expect(row(view.container, path).nextElementSibling?.textContent).toBe('0')
-      // jsdom does not install CSS Modules; pin the rule that removes the empty wrapper from layout.
-      const sheet = readFileSync(resolve(import.meta.dirname, '../src/client/FileTree.module.css'), 'utf8')
-      expect(/\.accessory:empty \{\s*display: none;\s*\}/.test(sheet)).toBe(true)
+      // Pin the Tailwind utility that removes the empty accessory wrapper from layout.
+      for (const path of examples) expect(row(view.container, path).nextElementSibling?.className).toContain('empty:hidden')
     },
   )
 
   it('subdues hidden rows with the secondary ink, which stays readable in both themes', () => {
-    const sheet = readFileSync(resolve(import.meta.dirname, '../src/client/FileTree.module.css'), 'utf8')
-    expect(/\.hidden \{\s*color: var\(--dsw-alias-label-secondary\);\s*\}/.test(sheet)).toBe(true)
+    const { view } = draw({ entries: [{ path: 'pr/.env', name: '.env', meta: { hidden: true } }], expanded: [] })
+    expect(row(view.container, 'pr/.env').className).toContain('text-(--dsw-alias-label-secondary)')
   })
 
   it('marks the current file and hands its row to the caller', () => {

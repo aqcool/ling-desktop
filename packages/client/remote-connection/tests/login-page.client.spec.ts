@@ -423,9 +423,9 @@ it('escapes embedded localized text before serializing the anonymous script', ()
   expect(html).not.toContain('</script><img src=x>')
   expect(html).toContain('\\u003c/script>\\u003cimg src=x>')
   expect(html).toContain('name="referrer" content="no-referrer"')
-  expect(html).toContain('id="qr-notice" class="notice" hidden')
   expect(html).toContain('id="token-form"')
   const document = new DOMParser().parseFromString(html, 'text/html')
+  expect(document.querySelector('#qr-notice[hidden]')).not.toBeNull()
   expect(document.querySelector<HTMLInputElement>('#token')?.placeholder).toBe(
     loginLocales.en.tokenPlaceholder.replace('{url}', loginLocales.en.tokenPlaceholderFallbackUrl),
   )

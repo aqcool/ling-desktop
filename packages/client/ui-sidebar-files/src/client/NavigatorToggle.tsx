@@ -10,11 +10,10 @@ import { useCallback } from 'react'
 import type { ReactNode } from 'react'
 import type { FactoryComponentPropsOf } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { UseSidebarRightTabInfo } from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
-import { IconFolderCloseRegular, IconFolderOpenRegular, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { TooltipContent, TooltipTrigger, UiTooltip, UiButton, IconFolderCloseRegular, IconFolderOpenRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { FilesInjected } from './face.ts'
 import type { createFilesStore } from './store.ts'
 import type {} from './locales.ts'
-import css from './FilesBody.module.css'
 
 /** The tab whose pane's navigator this control toggles. */
 export interface NavigatorToggleInput {
@@ -49,19 +48,23 @@ export function NavigatorToggle(
   const toggleRef = useCallback((button: HTMLElement | null) => { toggleDrawn(panel.id, button) }, [toggleDrawn, panel.id])
   if (cwd === undefined) return null
   const label = t(open ? 'navigator.hide' : 'navigator.show')
+  const buttonHandlers = { onClick: () => { actions.shown(panel.id, !open) } }
   return (
-    <Tooltip label={label} side="bottom" delayMs={500}>
-      <button
-        ref={toggleRef}
-        type="button"
-        className={css.tool}
-        aria-label={label}
-        aria-expanded={open}
-        data-files-navigator-toggle
-        onClick={() => { actions.shown(panel.id, !open) }}
-      >
-        {open ? <IconFolderOpenRegular /> : <IconFolderCloseRegular />}
-      </button>
-    </Tooltip>
+    <UiTooltip delayMs={500}>
+      <TooltipTrigger asChild>
+        <UiButton variant={open ? 'secondary' : 'ghost'} size="icon-sm"
+          ref={toggleRef}
+          type="button"
+          className="size-7 shrink-0 p-0"
+          aria-label={label}
+          aria-expanded={open}
+          data-files-navigator-toggle
+          {...buttonHandlers}
+        >
+          {open ? <IconFolderOpenRegular /> : <IconFolderCloseRegular />}
+        </UiButton>
+      </TooltipTrigger>
+      <TooltipContent side="bottom" portal={false}>{label}</TooltipContent>
+    </UiTooltip>
   )
 }

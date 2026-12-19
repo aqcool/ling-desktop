@@ -1,11 +1,11 @@
 /** Built-in Computer Use settings and profile switch. */
 import { useCallback, useState } from 'react'
-import { Switch } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiSwitch } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PluginConfigViewProps } from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
 import { PermissionPanel, PermissionSetup, type PermissionPanelProps } from './PermissionPanel.tsx'
 import preview from './assets/preview.svg'
 import previewZh from './assets/preview.zh.svg'
-import css from './PermissionPanel.module.css'
+import css from './PermissionPanel.styles.ts'
 
 /** @param props Profile preferences, language, and native permission controls. @returns The card description or settings page. */
 export function ComputerUseSettings(props: PermissionPanelProps & PluginConfigViewProps & { chinese: () => boolean }) {
@@ -40,8 +40,8 @@ export function ComputerUseControl(props: PermissionPanelProps & {
   const dismiss = useCallback(() => { setSetup(false) }, [])
   const show = useCallback(() => { setSetup(false); openDetails() }, [openDetails])
   return <>
-    <Switch label={t('enableComputerUse')} checked={form.value?.enabled === true}
-      disabled={!form.writable || changing} onChange={change} />
+    <UiSwitch aria-label={t('enableComputerUse')} checked={form.value?.enabled === true}
+      disabled={!form.writable || changing} onCheckedChange={change} />
     {error !== null && <span role="alert">{error}</span>}
     {setup && form.value?.enabled && <PermissionSetup {...props} onDismiss={dismiss} onOpenDetails={show} />}
   </>

@@ -2,10 +2,15 @@
  * Controlled risk acknowledgement dialog shared by product surfaces that
  * must gate a sensitive action behind an explicit checkbox.
  */
-import { Button } from './Button.tsx'
-import { Checkbox } from './Checkbox.tsx'
-import { Modal } from './Modal.tsx'
-import css from './RiskConfirmation.module.css'
+import { useCallback } from 'react'
+import { Button as UiButton } from './components/ui/button.tsx'
+import { Label as UiLabel } from './components/ui/label.tsx'
+import { Checkbox as UiCheckbox } from './components/ui/checkbox.tsx'
+import { Dialog, DialogTitle, DialogHeader, DialogFooter, DialogContent } from './components/ui/dialog.tsx'
+import { TriangleAlert as DialogWarningIcon } from 'lucide-react'
+
+
+
 
 export interface RiskConfirmationProps {
   open: boolean
@@ -40,40 +45,33 @@ export function RiskConfirmation({
   onCancel,
   onConfirm,
 }: RiskConfirmationProps) {
+  const handleCheckboxCheckedChange = useCallback<NonNullable<React.ComponentProps<typeof UiCheckbox>['onCheckedChange']>>((value) => { onAcknowledgedChange(value === true) }, [onAcknowledgedChange])
   return (
-    <Modal
-      open={open}
-      onClose={onCancel}
-      title={title}
-      tone="warning"
-      closeLabel={closeLabel}
-      className={css.confirmation ?? ''}
-      contentClassName={css.confirmationContent ?? ''}
-      footer={(
-        <>
-          <Button variant="outline" className={css.modalAction} onClick={onCancel}>
+    <Dialog open={open} onOpenChange={onCancel}>
+      <DialogContent aria-label={title} aria-describedby={undefined} closeLabel={closeLabel} className="flex max-h-[calc(100dvh-48px)] flex-col overflow-hidden max-w-[420px]">
+        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
+          <DialogHeader className="pr-6">
+            <DialogTitle className="flex items-center gap-2"><DialogWarningIcon />{title}</DialogTitle>
+          </DialogHeader>
+          <div>
+            <p className="m-0 text-sm leading-5 text-muted-foreground">{description}</p>
+            <UiLabel className="mt-4">
+              <UiCheckbox disabled={disabled} data-modal-autofocus checked={acknowledged} onCheckedChange={handleCheckboxCheckedChange} />
+              {acknowledgeLabel}
+            </UiLabel>
+          </div>
+        </div>
+        <DialogFooter>
+          <UiButton type="button" variant="outline" onClick={onCancel}>
             {cancelLabel}
-          </Button>
-          <Button
-            variant="primary"
-            className={css.confirmAction}
+          </UiButton>
+          <UiButton type="button"
             disabled={disabled || !acknowledged}
-            onClick={onConfirm}
-          >
+            onClick={onConfirm}>
             {confirmLabel}
-          </Button>
-        </>
-      )}
-    >
-      <p className={css.description}>{description}</p>
-      <Checkbox
-        className={css.acknowledgement}
-        checked={acknowledged}
-        disabled={disabled}
-        modalAutofocus
-        label={acknowledgeLabel}
-        onChange={onAcknowledgedChange}
-      />
-    </Modal>
+          </UiButton>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   )
 }

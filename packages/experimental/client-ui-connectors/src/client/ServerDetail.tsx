@@ -4,7 +4,9 @@
  */
 import { useCallback, useState, type ChangeEvent, type ReactNode } from 'react'
 import {
-  Button, Checkbox, IconPlusOutlineRegular, IconTrashOutlineRegular, Input, Modal, RiskConfirmation, SegmentedControl, Tooltip,
+  DialogContent, Dialog, DialogFooter, DialogHeader, DialogTitle, TooltipContent, TooltipTrigger, UiTooltip,
+  FieldLegend, FieldSet, UiButton, UiCheckbox, UiLabel, UiInput, IconPlusOutlineRegular, IconTrashOutlineRegular,
+  RiskConfirmation, SegmentedControl,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { Translate } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { JsonValue } from '@deepseek-ai/dsh-util-values'
@@ -12,7 +14,7 @@ import type { ProbeState } from './custom-servers-store.ts'
 import type { ConnectorsLocaleKey } from './locales.ts'
 import { validateDraft, type AuthKind, type DraftRow, type ServerDraft, type Transport } from '../server-form.ts'
 import type { CustomServerStatus } from '../types.ts'
-import css from './CustomServers.module.css'
+import css from './CustomServers.styles.ts'
 
 type T = Translate<ConnectorsLocaleKey>
 
@@ -66,14 +68,18 @@ function RowEntry({ index, row, t, onUpdate, onRemove }: {
     onUpdate(index, { secret, value: '', ref: undefined })
   }, [index, onUpdate])
   const remove = useCallback((): void => { onRemove(index) }, [index, onRemove])
+  const handleCheckboxCheckedChange = useCallback<NonNullable<React.ComponentProps<typeof UiCheckbox>['onCheckedChange']>>((value) => { editSecret(value === true) }, [editSecret])
   return (
     <div className={css.row}>
-      <Input aria-label={t('form.rowKey')} placeholder={t('form.rowKey')} value={row.key} onChange={editKey} />
-      <Input aria-label={t('form.rowValue')} type={row.secret ? 'password' : 'text'} value={row.value}
+      <UiInput aria-label={t('form.rowKey')} placeholder={t('form.rowKey')} value={row.key} onChange={editKey} />
+      <UiInput aria-label={t('form.rowValue')} type={row.secret ? 'password' : 'text'} value={row.value}
         placeholder={row.secret && row.ref !== undefined ? t('form.storedSecret') : t('form.rowValue')}
         onChange={editValue} />
-      <Checkbox checked={row.secret} label={t('form.rowSecret')} onChange={editSecret} />
-      <Button variant="ghost" size="sm" aria-label={t('form.removeRow')} onClick={remove}>×</Button>
+      <UiLabel>
+        <UiCheckbox checked={row.secret} onCheckedChange={handleCheckboxCheckedChange} />
+        {t('form.rowSecret')}
+      </UiLabel>
+      <UiButton type="button" variant="ghost" size="sm" aria-label={t('form.removeRow')} onClick={remove}>×</UiButton>
     </div>
   )
 }
@@ -93,8 +99,8 @@ function ArgEntry({ index, arg, args, t, onChange, onRemove }: {
   const remove = useCallback((): void => { onRemove(index) }, [index, onRemove])
   return (
     <div className={css.argRow}>
-      <Input aria-label={t('form.argLabel', { index: String(index + 1) })} value={arg} onChange={edit} />
-      <Button variant="ghost" size="sm" aria-label={t('form.removeRow')} onClick={remove}>×</Button>
+      <UiInput aria-label={t('form.argLabel', { index: String(index + 1) })} value={arg} onChange={edit} />
+      <UiButton type="button" variant="ghost" size="sm" aria-label={t('form.removeRow')} onClick={remove}>×</UiButton>
     </div>
   )
 }
@@ -110,10 +116,10 @@ function Field({ label, value, disabled, type, placeholder, onChange }: {
 }) {
   const edit = useCallback((event: ChangeEvent<HTMLInputElement>): void => { onChange(event.target.value) }, [onChange])
   return (
-    <label className={css.field}>
+    <UiLabel className={css.field}>
       <span className={css.label}>{label}</span>
-      <Input value={value} onChange={edit} disabled={disabled} type={type} placeholder={placeholder} />
-    </label>
+      <UiInput value={value} onChange={edit} disabled={disabled} type={type} placeholder={placeholder} />
+    </UiLabel>
   )
 }
 
@@ -130,16 +136,16 @@ function Rows({ label, addLabel, rows, t, onChange }: {
   }, [onChange, rows])
   const addRow = useCallback((): void => { add({ key: '', value: '', secret: false }) }, [add])
   return (
-    <fieldset className={css.rows}>
-      <legend className={css.label}>{label}</legend>
+    <FieldSet className={css.rows}>
+      <FieldLegend className={css.label}>{label}</FieldLegend>
       {rows.map((row, index) => (
         <RowEntry key={keys[index]} index={index} row={row} t={t} onUpdate={update} onRemove={remove} />
       ))}
-      <Button variant="ghost" size="sm" className={css.add} icon={<IconPlusOutlineRegular size={13} />}
-        onClick={addRow}>
+      <UiButton type="button" variant="ghost" size="sm" className={css.add}
+        onClick={addRow}><IconPlusOutlineRegular size={13} />
         {addLabel}
-      </Button>
-    </fieldset>
+      </UiButton>
+    </FieldSet>
   )
 }
 
@@ -151,15 +157,15 @@ function Args({ args, t, onChange }: {
   const { keys, add, remove } = useRowKeys(args, onChange)
   const addArg = useCallback((): void => { add('') }, [add])
   return (
-    <fieldset className={css.rows}>
-      <legend className={css.label}>{t('form.args')}</legend>
+    <FieldSet className={css.rows}>
+      <FieldLegend className={css.label}>{t('form.args')}</FieldLegend>
       {args.map((arg, index) => (
         <ArgEntry key={keys[index]} index={index} arg={arg} args={args} t={t} onChange={onChange} onRemove={remove} />
       ))}
-      <Button variant="ghost" size="sm" className={css.add} icon={<IconPlusOutlineRegular size={13} />} onClick={addArg}>
+      <UiButton type="button" variant="ghost" size="sm" className={css.add} onClick={addArg}><IconPlusOutlineRegular size={13} />
         {t('form.addArg')}
-      </Button>
-    </fieldset>
+      </UiButton>
+    </FieldSet>
   )
 }
 
@@ -313,31 +319,36 @@ export function ServerDetail({ initial, status, entry, taken, saving, t, account
         {onDelete === undefined
           ? null
           : (
-            <Tooltip label={t('custom.remove')} side="top" delayMs={500} focusDelayMs={500} portal>
-              <Button variant="outline" className={`${css.footerAction} ${css.iconAction} ${css.danger}`} aria-label={t('custom.remove')}
-                icon={<IconTrashOutlineRegular size={14} />} onClick={startRemoval}>
-                <span className={css.footerLabel}>{t('custom.remove')}</span>
-              </Button>
-            </Tooltip>
+            <UiTooltip delayMs={500} focusDelayMs={500}>
+              <TooltipTrigger asChild>
+                <UiButton type="button" variant="outline" className={`${css.footerAction} ${css.iconAction} ${css.danger}`} aria-label={t('custom.remove')} onClick={startRemoval}><IconTrashOutlineRegular size={14} />
+                  <span className={css.footerLabel}>{t('custom.remove')}</span>
+                </UiButton>
+              </TooltipTrigger>
+              <TooltipContent side="top" portal>{t('custom.remove')}</TooltipContent>
+            </UiTooltip>
           )}
         <div className={css.footerEnd}>
           {result === undefined
             ? null
             : (
-              <Tooltip label={result} side="top" delayMs={200} maxWidth={320} portal onlyWhenClipped openOnClick>
-                <span className={css.probe}>{result}</span>
-              </Tooltip>
+              <UiTooltip delayMs={200} onlyWhenClipped openOnClick>
+                <TooltipTrigger asChild>
+                  <span className={css.probe}>{result}</span>
+                </TooltipTrigger>
+                <TooltipContent side="top" portal maxWidth={320}>{result}</TooltipContent>
+              </UiTooltip>
             )}
           {onProbe === undefined
             ? null
             : (
-              <Button variant="outline" className={css.footerAction} aria-label={t('custom.probe')}
+              <UiButton type="button" variant="outline" className={css.footerAction} aria-label={t('custom.probe')}
                 disabled={changed || probe?.status === 'running'} onClick={onProbe}>
                 <span className={css.footerLabel}>{t('custom.probe')}</span>
                 <span className={css.footerShortLabel}>{t('custom.probeShort')}</span>
-              </Button>
+              </UiButton>
             )}
-          <Button variant="primary" className={css.footerAction} disabled={saving} onClick={submit}>{t('form.save')}</Button>
+          <UiButton type="button" className={css.footerAction} disabled={saving} onClick={submit}>{t('form.save')}</UiButton>
         </div>
       </div>
       <RiskConfirmation open={confirming} title={t('stdio.title')} description={t('stdio.body', { command: draft.command.trim() })}
@@ -347,16 +358,25 @@ export function ServerDetail({ initial, status, entry, taken, saving, t, account
       {onDelete === undefined || !removing
         ? null
         : (
-          <Modal open title={t('custom.removeTitle', { name: initial.name })} closeLabel={t('close')} onClose={dismissRemoval}
-            footer={<>
-              <Button variant="ghost" onClick={dismissRemoval}>{t('form.cancel')}</Button>
-              <Button variant="primary" className={css.dangerButton} data-modal-autofocus
-                onClick={confirmRemoval}>
-                {t('custom.remove')}
-              </Button>
-            </>}>
-            <p>{t('custom.removeBody')}</p>
-          </Modal>
+          <Dialog open onOpenChange={dismissRemoval}>
+            <DialogContent className="flex max-h-[calc(100dvh-48px)] flex-col overflow-hidden" aria-label={t('custom.removeTitle', { name: initial.name })} aria-describedby={undefined} closeLabel={t('close')}>
+              <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
+                <DialogHeader className="pr-6">
+                  <DialogTitle>{t('custom.removeTitle', { name: initial.name })}</DialogTitle>
+                </DialogHeader>
+                <div>
+                  <p>{t('custom.removeBody')}</p>
+                </div>
+              </div>
+              <DialogFooter>
+                <UiButton type="button" variant="ghost" onClick={dismissRemoval}>{t('form.cancel')}</UiButton>
+                <UiButton type="button" className={css.dangerButton} data-modal-autofocus
+                  onClick={confirmRemoval}>
+                  {t('custom.remove')}
+                </UiButton>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
         )}
     </div>
   )

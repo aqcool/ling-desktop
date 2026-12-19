@@ -11,7 +11,7 @@ import { turnProcessAlwaysOpen } from '../contract/turn-process.ts'
 import { turnProcessOpen } from '../stores.ts'
 import { hiddenOrCollapsing } from './flow-motion.ts'
 import { stepRunsGrouped } from './step-process.ts'
-import css from './ChatView.module.css'
+import css from './ChatView.styles.ts'
 
 interface ChatNodeSeatProps extends ChatNodeOwnerProps {
   readonly nodeKey: string
@@ -162,7 +162,7 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
   return (
     <div
       ref={wrapperRef}
-      className={css.flowItem}
+      className={`min-w-0 ${css.flowItem}`}
       data-chat-anchor-key={flowKey}
       data-chat-flow-key={flowKey}
       data-chat-paging-anchor={routedNode.kind !== 'turn-process' || undefined}

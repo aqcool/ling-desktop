@@ -3,13 +3,14 @@
  * The status column of the review page's summary: the merge block, the checks block with its fold, complete read, and
  * rerun, the reviewers block with its fold and review requests, the changes block, and a finished change request.
  */
+import { classSelector } from '../../../client/ui-theme/tests/stylesheet-scan.ts'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
 import type { ChangeRequestReviewer, ChangeRequestSnapshot, ForgeCheckId, ForgeReviewerCandidate } from '@deepseek-ai/dsh-experimental-forge/types'
 import type { ChangeRequestActions } from '../src/client/ChangeRequestCard.tsx'
 import { en } from '../src/client/locales.ts'
-import css from '../src/client/review-page/ReviewPage.module.css'
+import css from '../src/client/review-page/ReviewPage.styles.ts'
 import { ReviewStatus } from '../src/client/review-page/ReviewStatus.tsx'
 import { check, snapshot } from './client-fixtures.client.ts'
 import { reviewed } from './review-fixtures.client.ts'
@@ -128,7 +129,7 @@ describe('ReviewStatus checks', () => {
   it('says that there are no checks', () => {
     const b = renderStatus(snapshot(7))
     expect(b.block('checks').querySelector('h3')?.textContent).toBe('ChecksNo checks')
-    expect(b.block('checks').querySelector(`.${css.statusList}`)).toBeNull()
+    expect(b.block('checks').querySelector(classSelector(css.statusList))).toBeNull()
   })
 
   it('lists the checks that need attention, opens a check\'s page, and lists every check by group on request', () => {
@@ -138,7 +139,7 @@ describe('ReviewStatus checks', () => {
     ]
     const b = renderStatus(snapshot(7, { checks, checksRollup: 'failure' }))
     const block = b.block('checks')
-    const summary = block.querySelector(`.${css.statusSummary}`)
+    const summary = block.querySelector(classSelector(css.statusSummary))
     expect(summary?.textContent).toBe('1 failed · 1 running · 1 cancelled')
     expect(summary?.getAttribute('data-tone')).toBe('error')
     const items = (): string[] => [...block.querySelectorAll('[data-forge-check-item]')].map(item => item.getAttribute('data-forge-check-item') ?? '')
@@ -167,8 +168,8 @@ describe('ReviewStatus checks', () => {
   it('lists no check and no tone when every check passed, and offers no fold when the attention list is the whole list', () => {
     const passed = renderStatus(snapshot(7, { checks: [check('unit'), check('lint')] }))
     const block = passed.block('checks')
-    expect(block.querySelector(`.${css.statusSummary}`)?.textContent).toBe('All 2 checks passed')
-    expect(block.querySelector(`.${css.statusSummary}`)?.hasAttribute('data-tone')).toBe(false)
+    expect(block.querySelector(classSelector(css.statusSummary))?.textContent).toBe('All 2 checks passed')
+    expect(block.querySelector(classSelector(css.statusSummary))?.hasAttribute('data-tone')).toBe(false)
     expect(block.querySelector('[data-forge-check-item]')).toBeNull()
     expect(within(block).getByRole('button', { name: 'Show all 2' })).toBeTruthy()
     cleanup()
@@ -215,7 +216,7 @@ describe('ReviewStatus checks', () => {
       .mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce(complete)
     const b = renderStatus(partial, { readChecks })
     const block = b.block('checks')
-    expect(block.querySelector(`.${css.statusSummary}`)?.hasAttribute('data-tone')).toBe(false)
+    expect(block.querySelector(classSelector(css.statusSummary))?.hasAttribute('data-tone')).toBe(false)
     expect(within(block).getByRole('status').textContent).toBe('Loading more checks')
     await wait()
     expect(readChecks).toHaveBeenCalledWith(partial.url, HEAD, expect.any(AbortSignal))
@@ -223,7 +224,7 @@ describe('ReviewStatus checks', () => {
     fireEvent.click(within(block).getByRole('button', { name: 'Retry loading checks' }))
     await wait()
     expect(within(block).queryByRole('status')).toBeNull()
-    expect(block.querySelector(`.${css.statusSummary}`)?.textContent).toBe('1 failed')
+    expect(block.querySelector(classSelector(css.statusSummary))?.textContent).toBe('1 failed')
     expect(block.querySelectorAll('[data-forge-check-item="failure"]')).toHaveLength(1)
   })
 })
@@ -238,7 +239,7 @@ describe('ReviewStatus reviewers', () => {
     const value = snapshot(7, { reviewers, reviewDecision: 'changes-requested', reviewersTruncated: true })
     const b = renderStatus(value)
     const block = b.block('reviewers')
-    const summary = block.querySelector(`.${css.statusSummary}`)
+    const summary = block.querySelector(classSelector(css.statusSummary))
     expect(summary?.textContent).toBe('Changes requested')
     expect(summary?.getAttribute('data-tone')).toBe('error')
     const listed = (): (string | null)[] => [...block.querySelectorAll('[data-forge-reviewer]')].map(line => line.getAttribute('data-forge-reviewer'))
@@ -270,7 +271,7 @@ describe('ReviewStatus reviewers', () => {
   it('shows only the outcome when there is no reviewer and no review can be requested', () => {
     const b = renderStatus(snapshot(7, { canRequestReviews: true }), { requestReviews: vi.fn(async () => {}) })
     expect(b.block('reviewers').querySelector('h3')?.textContent).toBe('ReviewNo review requested')
-    expect(b.block('reviewers').querySelector(`.${css.statusList}`)).toBeNull()
+    expect(b.block('reviewers').querySelector(classSelector(css.statusList))).toBeNull()
   })
 
   it('asks a reviewer again or searches for someone else from the request menu, one request at a time', async () => {

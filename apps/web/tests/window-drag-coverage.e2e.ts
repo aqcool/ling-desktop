@@ -2,7 +2,7 @@
 // which pixels stay content, and that no control is swallowed by the band.
 //
 // The lane boots the real composition in Chromium and marks the document root
-// darwin — the one platform where these rules exist (ui-web base.css and
+// darwin — the one platform where these rules exist (ui-theme tailwind.css and
 // ui-layout AppFrame scope every app-region rule to it). CDP-injected clicks
 // cannot decide this class: the swallow happens in Electron's native window, so
 // the claims here are geometry claims decided by the shared composition model
@@ -535,7 +535,7 @@ describe('web e2e: macOS window drag coverage', () => {
         await page.waitForFunction(() => !document.querySelector('[data-plugin-bar]')?.hasAttribute('data-compact'))
         const before = await toolbarGeometry()
         const footprint = (await bar.boundingBox())!.height
-        expect(before.top).toBe(platform === 'darwin' ? 0 : 40)
+        expect(before.top).toBe(platform === 'darwin' ? 4 : 46)
         expect(before.headingTop).toBe(platform === 'darwin' ? 76 : 28)
         expect(before.buttons).toHaveLength(2)
         await body.evaluate((element) => { element.scrollTop = 120 })
@@ -651,7 +651,7 @@ describe('web e2e: macOS window drag coverage', () => {
       // settles measures the hidden position, where the band does not reach.
       await expect.poll(async () => page.locator('[data-sidebar-right-panel]').evaluate((element) => {
         const rect = element.getBoundingClientRect()
-        return Math.round(innerWidth - rect.right) === 0
+        return Math.round(innerWidth - rect.right) === 4
           && element.getAnimations({ subtree: true })
             .filter(animation => animation.timeline instanceof DocumentTimeline)
             .every(animation => animation.playState === 'finished' || animation.playState === 'idle')
@@ -671,7 +671,7 @@ describe('web e2e: macOS window drag coverage', () => {
       const { regions } = surface
       const strip = await rectOf(page, '[data-dockkit-strip]')
       const panel = await rectOf(page, '[data-sidebar-right-panel]')
-      const tabs = await rectOf(page, '[data-conversation-tabs]')
+      const more = await rectOf(page, '[data-slot="conversation.header"] button[aria-label="More actions"]')
       const header = await rectOf(page, '[data-slot="conversation.header"] > header')
       const seat = await rectOf(page, '[data-shell-leading]')
       // The sidebar column drags through its own rows (ui-sidebar), so its
@@ -693,11 +693,9 @@ describe('web e2e: macOS window drag coverage', () => {
         },
         {
           row: 'conversation header',
-          what: 'the blank run right of the view tabs, on the tab strip row',
-          // The last tab's press target overhangs the tablist by 10px and the
-          // More launcher starts 20px past it; probe the run between them.
-          at: () => [tabs.x + tabs.width + 15, tabs.y + tabs.height / 2],
-          drag: true,
+          what: 'session menu button beside the title',
+          at: () => [more.x + more.width / 2, more.y + more.height / 2],
+          drag: false,
         },
         {
           row: 'conversation header',
@@ -879,7 +877,7 @@ describe('web e2e: macOS window drag coverage', () => {
 
       const beforeTooltip = await collectedRegions(page, INTERACTIVE_SELECTOR)
       await opener.hover()
-      await assertOverlay(page.getByRole('tooltip'), beforeTooltip)
+      await assertOverlay(page.locator('[data-slot="tooltip-content"]'), beforeTooltip)
       await page.mouse.move(1000, 900)
       await page.getByRole('tooltip').waitFor({ state: 'hidden' })
       await opener.click()
@@ -917,9 +915,7 @@ describe('web e2e: macOS window drag coverage', () => {
 
       const surface = await collectedSurface(page, INTERACTIVE_SELECTOR)
       const { regions } = surface
-      // The row starts at the window's top edge: a page inset above it would be a strip
-      // no drag region covers, which is the dead band at the very top of this page.
-      expect(rect.y, 'the page head starts at the window’s top edge').toBeLessThanOrEqual(0.5)
+      expect(rect.y, 'the page head starts at the inset surface edge').toBe(4)
       // The page head owns its run, clearance included: that is the entry page's
       // window strip, with no frame band behind it.
       expect(
@@ -971,10 +967,7 @@ describe('web e2e: macOS window drag coverage', () => {
       const surface = await collectedSurface(page, INTERACTIVE_SELECTOR)
       const { regions } = surface
 
-      // The head's top inset is the window clearance above the crumb: blank, so
-      // it drags like the entry page's head. The row also starts at the window's top
-      // edge, or the strip above it belongs to no drag region.
-      expect(headRect.y, 'the detail head row starts at the window’s top edge').toBeLessThanOrEqual(0.5)
+      expect(headRect.y, 'the detail head starts at the inset surface edge').toBe(4)
       expect(
         isDraggableAt(regions, headRect.x + headRect.width / 2, headRect.y + 4),
         'the detail head row’s top inset',
@@ -1008,11 +1001,10 @@ describe('web e2e: macOS window drag coverage', () => {
     }
   }, 120_000)
 
-  it('keeps a covering overlay out of the drag surface', async () => {
+  it('limits settings drag to its own title bar', async () => {
     const { page, tripwire } = await desktopPage()
     try {
-      await page.getByRole('button', { name: 'Account menu', exact: true }).click()
-      await page.getByRole('menuitem', { name: 'Settings', exact: true }).click()
+      await page.getByRole('button', { name: 'Settings', exact: true }).click()
       const dialog = page.locator('[role="dialog"]').first()
       await dialog.waitFor({ timeout: 15_000 })
       await settled(page)
@@ -1021,23 +1013,27 @@ describe('web e2e: macOS window drag coverage', () => {
         const rect = overlay?.getBoundingClientRect()
         return {
           // The application document portal's wrapper is the body child.
-          parentIsBody: overlay?.parentElement?.matches('body > [data-document-portal]') === true,
+          parentIsBody: overlay === document.body || overlay?.matches('body > [data-document-portal]') === true,
           coversWindow: rect !== undefined && rect.top <= 0 && rect.bottom >= innerHeight,
         }
       })
       // A covering surface inside #root precedes the columns' chrome, so a drag
       // row declared later would override its subtraction; beside the root,
-      // ui-web base.css's body rule subtracts it instead.
+      // ui-theme tailwind.css's body rule subtracts it instead.
       expect(layer.parentIsBody, 'the covering overlay portals beside #root').toBe(true)
       expect(layer.coversWindow).toBe(true)
 
-      const surface = await collectedSurface(page, INTERACTIVE_SELECTOR)
+      // The dialog and its title are programmatic focus targets spanning the transparent drag band.
+      // Probe every interactive descendant, including the actual Back button.
+      const modal = '[data-shortcut-modal="settings"]'
+      const surface = await collectedSurface(page,
+        `:is(${INTERACTIVE_SELECTOR}):not(${modal}, ${modal} > [tabindex="-1"]:has(> button))`)
       const { regions } = surface
       const header = await rectOf(page, '[data-slot="conversation.header"] > header')
-      expect(
-        isDraggableAt(regions, header.x + header.width / 2, 8),
-        'the window top behind an open covering overlay',
-      ).toBe(false)
+      const band = await rectOf(page, '[role="dialog"] [data-window-drag]')
+      const x = header.x + header.width / 2
+      expect(isDraggableAt(regions, x, band.y + 8), 'settings title bar').toBe(true)
+      expect(isDraggableAt(regions, x, band.y + band.height + 1), 'settings body over the session header').toBe(false)
       expect(swallowedBoxes(surface), 'interactive boxes inside the drag surface').toEqual([])
       expect(tripwire.pageErrors).toEqual([])
     } catch (error) {

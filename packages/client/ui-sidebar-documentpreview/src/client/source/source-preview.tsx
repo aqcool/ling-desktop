@@ -1,12 +1,15 @@
 /** File-local source controls around a read-only, incrementally loaded CodeMirror document. */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { IconCheckOutlineRegular, IconCopyOutlineRegular, IconSearchOutlineRegular, Tooltip, languageForPath, writeClipboard } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import {
+  TooltipContent, TooltipTrigger, UiTooltip, UiButton, IconCheckOutlineRegular, IconCopyOutlineRegular, IconSearchOutlineRegular,
+  languageForPath, writeClipboard,
+} from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { openSearchPanel } from '@codemirror/search'
 import type { SourceBodyProps } from './SourceBody.tsx'
 import { PreviewEditor, SELECTED_MATCH_LIMIT } from './editor.ts'
 import type {} from './locales.ts'
-import css from './SourceBody.module.css'
+import css from './SourceBody.styles.ts'
 
 /**
  * Name the find shortcut for assistive technology.
@@ -58,6 +61,15 @@ export function SourcePreview({ content, wrap, scrollportRef, path, t, useFindSh
     /* v8 ignore next -- controls receive events only after the editor's callback ref commits. */
     if (editor.current !== null) openSearchPanel(editor.current.view)
   }
+  const buttonHandlers = {
+    onClick: () => {
+      const instance = editor.current
+      void writeClipboard(content.text).then((ok) => {
+        if (editor.current === instance) setCopyStatus(ok ? 'copied' : 'copyFailed')
+      })
+    },
+  } satisfies React.ComponentProps<typeof UiButton>
+  const searchHandlers = { onClick: openSearch }
   return (
     <div className={css.renderer} data-code-preview onKeyDown={(event) => {
       if (findShortcut !== undefined && (findShortcut.modifier === 'meta' ? event.metaKey : event.ctrlKey)
@@ -70,22 +82,23 @@ export function SourcePreview({ content, wrap, scrollportRef, path, t, useFindSh
       <div className={css.toolbar}>
         <span className={css.language}>{languageForPath(path)}</span>
         <div className={css.actions}>
-          <Tooltip label={t('search')} shortcutKeys={findShortcut?.keys} side="bottom" portal>
-            <button type="button" className={css.action} aria-label={t('search')}
-              aria-keyshortcuts={findAriaKeys(findShortcut)} onClick={openSearch}>
-              <IconSearchOutlineRegular size={14} />
-            </button>
-          </Tooltip>
-          <Tooltip label={t(copyStatus)} side="bottom" portal>
-            <button type="button" className={css.action} aria-label={t(copyStatus)} onClick={() => {
-              const instance = editor.current
-              void writeClipboard(content.text).then((ok) => {
-                if (editor.current === instance) setCopyStatus(ok ? 'copied' : 'copyFailed')
-              })
-            }}>
-              {copyStatus === 'copied' ? <IconCheckOutlineRegular size={14} /> : <IconCopyOutlineRegular size={14} />}
-            </button>
-          </Tooltip>
+          <UiTooltip>
+            <TooltipTrigger asChild>
+              <UiButton variant="ghost" size="icon-sm" type="button" className={css.action} aria-label={t('search')}
+                aria-keyshortcuts={findAriaKeys(findShortcut)} {...searchHandlers}>
+                <IconSearchOutlineRegular size={14} />
+              </UiButton>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" portal shortcutKeys={findShortcut?.keys}>{t('search')}</TooltipContent>
+          </UiTooltip>
+          <UiTooltip>
+            <TooltipTrigger asChild>
+              <UiButton variant="ghost" size="icon-sm" type="button" className={css.action} aria-label={t(copyStatus)} {...buttonHandlers}>
+                {copyStatus === 'copied' ? <IconCheckOutlineRegular size={14} /> : <IconCopyOutlineRegular size={14} />}
+              </UiButton>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" portal>{t(copyStatus)}</TooltipContent>
+          </UiTooltip>
         </div>
       </div>
       {!content.eof && <p className={css.notice}>{t('partial')}</p>}

@@ -235,6 +235,10 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
     }
     /** Resident navigation container, including when no Session is selected. */
     'conversation.header': { kind: 'single'; scope: 'session-maybe' }
+    /** Session tools beside the sidebar toggle, also available before the first message. */
+    'conversation.session.header.controls': { kind: 'list'; scope: 'session' }
+    /** Docked content below the main conversation, confined to its column. */
+    'conversation.bottom': { kind: 'single'; scope: 'session' }
     /** Strict per-Session title, actions, and View navigation. */
     'conversation.session.header': {
       kind: 'single'
@@ -279,13 +283,15 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
       scope: 'session'
       owner: ConversationHeaderCornerOwnerProps
     }
-    /** Rows of the View tab row's More menu; the header shows More only while this list has registrations. */
+    /** Bind the session menu to the current session's view selection. */
+    'conversation.session.header.viewMenu': {
+      kind: 'single'
+      scope: 'session'
+      owner: { targetSession: SessionId; dismiss: () => void }
+    }
+    /** Plugin-provided rows for registered views in the session menu. */
     'conversation.session.header.views.actions': { kind: 'list'; scope: 'root'; owner: ConversationViewActionsOwnerProps }
-    /**
-     * Registered Conversation target Views, rendered one at a time. The active tab bar extends 1px into the
-     * View's top edge at z-index 1; a View with positioned z-indexed content at that edge, such as a sticky
-     * header, sets `isolation: isolate` on its root so the bar stays visible.
-     */
+    /** Registered Conversation views, rendered one at a time. */
     'conversation.view': { kind: 'list'; scope: 'session'; owner: ConvViewOwnerProps }
     /**
      * Selector-routed replacements for the current Session's resident composer; fixed overlays must
@@ -333,7 +339,7 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
      * }
      */
     'conversation.hero.workspace.mark': { kind: 'list'; scope: 'session'; inline: true }
-    /** Compact options right-aligned in the New Session row after the workspace and preset controls; rendered only with a Session. */
+    /** Compact environment options in the New Session row after the workspace control; rendered only with a Session. */
     'conversation.hero.options': { kind: 'list'; scope: 'session' }
     /**
      * Full-width entries above the composer card; fixed overlays must portal to the document body
@@ -401,9 +407,7 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
      */
     'conversation.input.permission': { kind: 'single'; scope: 'session'; owner: InputControlOwnerProps }
     /**
-     * Model selector inside the composer tool row. When expanded controls cannot
-     * share a line, the row sets --dsh-composer-model-text-display to none and
-     * --dsh-composer-model-icon-display to block for an occupant's compact display.
+     * Model selector inside the wrapping composer tool row.
      * Fixed overlays must portal to the document body because the docked composer contains them.
      */
     'conversation.input.model': { kind: 'single'; scope: 'session'; owner: InputControlOwnerProps }
@@ -565,21 +569,21 @@ export interface ConversationSessionInjected {
   openView: (view: string, focus: ConversationFocus) => void
 }
 
-/** One customizable View tab listed in the More menu. */
+/** One registered view in the session menu. */
 export interface ConversationViewActionEntry {
   /** View id. */
   readonly id: string
   /** Resolved View label. */
   readonly label: string
-  /** False while the View is manually unpinned. A pinned View still enters More when the header's width budget cannot hold it. */
+  /** Pin state shared by menu plugins across sessions. */
   readonly pinned: boolean
   /** Whether this View is selected in this Session, independently of its pin state. */
   readonly active?: boolean
 }
 
-/** Owner share of the View tab row's More menu rows. */
+/** Owner share of the session menu's view actions. */
 export interface ConversationViewActionsOwnerProps {
-  /** Views outside the header in registration order. */
+  /** Non-chat views in registration order. */
   readonly entries: readonly ConversationViewActionEntry[]
   /**
    * Select a View in this Session without changing its pin state.
@@ -589,7 +593,7 @@ export interface ConversationViewActionsOwnerProps {
   /**
    * Pin or unpin a View in every Session.
    * @param id - Listed View id.
-   * @param pinned - Whether the View is manually pinned; the width budget can still fold it into More.
+   * @param pinned - Whether the view is manually pinned.
    */
   readonly onPinnedChange: (id: string, pinned: boolean) => void
   /** Close the More menu. */
@@ -598,23 +602,21 @@ export interface ConversationViewActionsOwnerProps {
 
 /** Business callbacks injected into the strict Session header. */
 export interface ConversationSessionHeaderInjected {
-  /** Open the clicked title's actions. */
-  /** Package-owned View roster source bound only for the Conversation header. */
+  readonly hooks: { readonly conversationViews: ObservableSnapshot<readonly ViewTab[]> }
+  open: (sessionId: SessionId) => void
+  selectView: (view: string) => void
+}
+
+/** View actions contributed to the session menu. */
+export interface ConversationViewMenuInjected {
   readonly hooks: {
     readonly conversationViews: ObservableSnapshot<readonly ViewTab[]>
-    /** Ids of unpinned View tabs held in memory and shared by every Session until plugin reload. */
+    /** Ids of unpinned views held in memory and shared by every Session until plugin reload. */
     readonly entryPins: ObservableSnapshot<readonly string[]>
     /** Whether `conversation.session.header.views.actions` has registrations. */
     readonly entryActions: ObservableSnapshot<boolean>
   }
-  /**
-   * Pin or unpin one View tab in every Session; Chat is ignored.
-   * @param id - View id.
-   * @param pinned - Whether the View is manually pinned; the width budget can still fold it into More.
-   */
   setPinned: (id: string, pinned: boolean) => void
-  /** Select a Session through the Session Controller. */
-  open: (sessionId: SessionId) => void
   /** Select and activate one registered Conversation View. */
   selectView: (view: string) => void
 }
@@ -636,6 +638,8 @@ export interface ComposerBarOwnerProps {
   placeholder?: string
   /** Optional content rendered above the composer surface. */
   accessory?: ReactNode
+  /** Staged agent-preset control in the New Session composer toolbar. */
+  heroPreset?: ReactNode
 }
 
 /** One composer's entry in the document-level paste route. */
@@ -770,7 +774,7 @@ export interface HeroBrandMarkOwnerProps {
 /** Full props of the resident optional-Session Conversation shell. */
 export type ConversationSlotProps =
   PropsRuntime<'main.conversation'>
-  & PropsRenderSlots<'conversation.header'>
+  & PropsRenderSlots<'conversation.header' | 'conversation.bottom'>
   & PropsRenderFactories
 
 /** Inputs shared by main and embedded Conversation content occurrences. */
@@ -817,6 +821,13 @@ export type ConversationHeaderProps =
   PropsRuntime<'conversation.header'>
   & PropsRenderSlots<'conversation.header.leading' | 'conversation.session.header'>
 
+/** Session view picker inside More actions. */
+export type ConversationViewMenuProps =
+  PropsRuntime<'conversation.session.header.viewMenu'>
+  & PropsRenderSlots<'conversation.session.header.views.actions'>
+  & PropsStore<ConversationStore>
+  & InjectFace<ConversationViewMenuInjected>
+
 /** Full props of the strict Session header. */
 export type ConversationSessionHeaderSlotProps =
   PropsRuntime<'conversation.session.header'>
@@ -825,8 +836,8 @@ export type ConversationSessionHeaderSlotProps =
     'conversation.session.header.lineage'
     | 'conversation.session.header.actions'
     | 'conversation.session.header.utilities'
+    | 'conversation.session.header.controls'
     | 'conversation.session.header.corner'
-    | 'conversation.session.header.views.actions'
   >
   & PropsStore<ConversationStore>
   & InjectFace<ConversationSessionHeaderInjected>

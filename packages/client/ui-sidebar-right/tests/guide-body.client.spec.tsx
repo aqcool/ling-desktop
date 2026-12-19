@@ -23,7 +23,6 @@ import type { SidebarRightGuideBox } from '../src/client/tab-registry.ts'
 import { allowAllAccess, bindSnapshotSelector, makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
 import type { SidebarRightGuideActionsOwnerProps } from '../src/client/contract/slots.ts'
 import { en } from '../src/client/locales.ts'
-import css from '../src/client/tabs/guide/GuideBody.module.css'
 
 afterEach(cleanup)
 
@@ -184,7 +183,7 @@ describe('GuideBody', () => {
     // The entry without a glyph falls back to the shipped cube, at the same size, on the quieter ink.
     const placeholder = terminal?.querySelector('svg')
     expect(placeholder?.getAttribute('width')).toBe('22')
-    expect(placeholder?.getAttribute('class')).toBe(css.placeholderInk)
+    expect(placeholder?.getAttribute('class')).toBe('text-muted-foreground')
     expect(files?.querySelector('svg')).toBeNull()
     cleanup()
   })

@@ -1,10 +1,11 @@
 /** The changes view's body while it reads: a status line above file cards drawn as skeletons. */
 
+import { pulseMotion } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import clsx from 'clsx'
 import type { ReactNode } from 'react'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { NS } from './locales.ts'
-import css from './ChangesLoading.module.css'
+import css from './ChangesLoading.styles.ts'
 
 /** Widths, in percent of a line, that the skeleton's code bars cycle through. */
 const CODE_WIDTHS = [62, 48, 74, 35, 81, 56, 44, 69, 28, 52, 77, 39] as const
@@ -25,8 +26,8 @@ function Column({ lines, offset }: { readonly lines: number; readonly offset: nu
     <div className={css.column}>
       {Array.from({ length: lines }, (_, index) => (
         <div key={index} className={css.line}>
-          <span className={clsx(css.fill, css.number)} />
-          <span className={clsx(css.fill, css.code)} style={{ width: `${CODE_WIDTHS[(index + offset) % CODE_WIDTHS.length]}%` }} />
+          <span ref={pulseMotion} className={clsx(css.fill, css.number)} />
+          <span ref={pulseMotion} className={clsx(css.fill, css.code)} style={{ width: `${CODE_WIDTHS[(index + offset) % CODE_WIDTHS.length]}%` }} />
         </div>
       ))}
     </div>
@@ -49,10 +50,10 @@ export function ChangesLoading({ split, t }: { readonly split: boolean } & Props
           return (
             <div key={index} className={clsx(css.file, file.lines === 0 && css.folded)}>
               <div className={css.header}>
-                <span className={clsx(css.fill, css.icon)} />
-                <span className={clsx(css.fill, css.path)} style={{ width: `${file.path}%` }} />
-                <span className={clsx(css.fill, css.counts)} />
-                <span className={clsx(css.fill, css.box)} />
+                <span ref={pulseMotion} className={clsx(css.fill, css.icon)} />
+                <span ref={pulseMotion} className={clsx(css.fill, css.path)} style={{ width: `${file.path}%` }} />
+                <span ref={pulseMotion} className={clsx(css.fill, css.counts)} />
+                <span ref={pulseMotion} className={clsx(css.fill, css.box)} />
               </div>
               {file.lines > 0 && (
                 <div className={clsx(css.lines, columns && css.split)}>

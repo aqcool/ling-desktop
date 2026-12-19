@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { IconChecklistOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { AiPlan, IconChecklistOutlineRegular, InspectButton } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { Context } from '@deepseek-ai/cordis'
 import type { HostObservable, InjectFace, PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ToolCallViewProps } from '../../contract/slots.ts'
@@ -56,6 +56,24 @@ export function TodoRow({ toolName, block, inspect, useDisclosure, useTodoHistor
   const diff = useMemo(() => todoDiffModel(block, baseline, hasMore, t), [block, baseline, hasMore, t])
   const model = toolRowModel(toolName, block)
   const summary = summarize(model.bodyRaw, t) ?? { text: model.summary, extra: 0 }
+  const suffix = [diff?.summary, summary.extra > 0 ? `+${summary.extra}` : null]
+    .filter((part): part is string => part !== null && part !== undefined).join(' · ') || null
+  const plan = diff?.details
+  if (model.state === 'ok' && plan?.initialPlan && plan.items.length > 0) {
+    return (
+      <div data-inspect-scope data-tool={toolName} data-state={model.state} data-variant={model.variant}>
+        <AiPlan
+          title={[plan.caption, summary.text, suffix].filter(Boolean).join(' · ')}
+          steps={plan.items.map((item, index) => ({
+            id: String(index),
+            title: item.title ?? '',
+            status: item.status?.value === 'completed' ? 'done' : item.status?.value === 'in_progress' ? 'running' : 'pending',
+          }))}
+        />
+        {inspect !== undefined && <InspectButton label={t('row.inspect')} onClick={inspect} />}
+      </div>
+    )
+  }
   return (
     <ToolRow
       useDisclosure={useDisclosure}
@@ -65,8 +83,7 @@ export function TodoRow({ toolName, block, inspect, useDisclosure, useTodoHistor
       icon={<IconChecklistOutlineRegular />}
       title={t(model.titleKey)}
       summary={summary.text}
-      summarySuffix={[diff?.summary, summary.extra > 0 ? `+${summary.extra}` : null]
-        .filter((part): part is string => part !== null && part !== undefined).join(' · ') || null}
+      summarySuffix={suffix}
       bodyRaw={model.bodyRaw}
       output={model.output}
       details={diff?.details}

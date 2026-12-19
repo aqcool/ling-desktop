@@ -238,7 +238,7 @@ describe('Factory rendering', () => {
     expect(custom.getAttribute('data-view')).toBe('custom')
     expect(fallback.getAttribute('data-view')).toBe('default')
     expect(custom.parentElement?.matches('[data-counter-host="A"] > div[data-slot-factory-children="renderer.factory:view"]')).toBe(true)
-    expect(custom.parentElement?.style.display).toBe('contents')
+    expect(custom.parentElement?.className).toBe('contents')
     expect(custom.parentElement?.hasAttribute('data-slot-factory-owner')).toBe(false)
     expect(fallback.parentElement?.getAttribute('data-counter-host')).toBe('B')
     expect(view.getAllByText('child')).toHaveLength(2)
@@ -440,7 +440,7 @@ describe('Factory rendering', () => {
     let dispose = () => {}
     await act(async () => { dispose = registerFactory(runtime, counterHandle) })
     const anchor = root.querySelector<HTMLElement>(':scope > div[data-slot-factory="renderer.factory"]:only-child')
-    expect(anchor?.style.display).toBe('contents')
+    expect(anchor?.className).toBe('contents')
     expect(anchor?.firstElementChild?.getAttribute('data-counter-host')).toBe('A')
     await act(async () => { dispose() })
     expect([...root.childNodes]).toEqual([view.getByText('missing')])
@@ -576,8 +576,8 @@ describe('Factory rendering', () => {
     const outer = view.container.querySelector('div[data-slot-factory-children="renderer.factory:view"]')
     const nested = outer?.querySelector<HTMLElement>(':scope > span[data-slot-factory="renderer.nested-factory"]')
     const inner = nested?.querySelector<HTMLElement>(':scope > span[data-slot-factory-children="renderer.nested-factory:view"]')
-    expect(nested?.style.display).toBe('contents')
-    expect(inner?.style.display).toBe('contents')
+    expect(nested?.className).toBe('contents')
+    expect(inner?.className).toBe('contents')
     expect(inner?.firstElementChild?.matches('span[data-factory-error="renderer.nested-factory:view"]')).toBe(true)
     expect(reported).toHaveBeenCalledWith(
       'factory:renderer.nested-factory', caller, expect.any(Error),

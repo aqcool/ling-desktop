@@ -1,13 +1,11 @@
 - banner:
   - navigation "Session hierarchy": Use the ask_user_question tool to
   - text: Standard mode
-  - button "Session panel" [disabled]
+  - button "Back to chat"
   - button "More actions"
+  - button "Session panel" [disabled]
+  - button "Toggle terminal"
   - button "Open right sidebar"
-  - tablist:
-    - tab "Chat"
-    - tab "Trajectory" [selected]
-  - button "More conversation views"
 - toolbar "Trajectory toolbar":
   - button "Use actual duration": Duration
   - button "Collapse turns": Turns

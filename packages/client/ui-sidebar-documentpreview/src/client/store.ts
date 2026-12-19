@@ -57,8 +57,8 @@ export interface TextTabState {
   failure: RemoteFailure | undefined
   /** Scroll offset of the body, in px. */
   scrollTop: number
-  /** Whether long lines wrap instead of scrolling horizontally; on until the reader turns it off. */
-  wrap: boolean
+  /** Tab-local wrap override. Unset follows the device preference. */
+  wrap?: boolean
   /** The `navigation.revision` the body already answered; absent before the first. */
   revision: number | undefined
 }
@@ -84,7 +84,6 @@ export function fresh(): TextTabState {
     loading: false,
     failure: undefined,
     scrollTop: 0,
-    wrap: true,
     revision: undefined,
   }
 }
@@ -107,7 +106,7 @@ type TextActions = {
   failed: (draft: TextState, tabId: TabId, failure: RemoteFailure) => void
   reset: (draft: TextState, tabId: TabId) => void
   scrolled: (draft: TextState, tabId: TabId, scrollTop: number) => void
-  toggledWrap: (draft: TextState, tabId: TabId) => void
+  toggledWrap: (draft: TextState, tabId: TabId, current?: boolean) => void
   navigated: (draft: TextState, tabId: TabId, revision: number) => void
   forget: (draft: TextState, tabId: TabId) => void
 }
@@ -233,9 +232,9 @@ export function createTextStore(): EngineStoreHandle<TextState, TextActions> {
        * @param d - draft state.
        * @param tabId - the tab being drawn.
        */
-      toggledWrap: (d, tabId: TabId) => {
+      toggledWrap: (d, tabId: TabId, current?: boolean) => {
         const state = bucket(d, tabId)
-        state.wrap = !state.wrap
+        state.wrap = !(current ?? state.wrap ?? true)
       },
       /**
        * Record that the body answered one navigation, so a remount restores the

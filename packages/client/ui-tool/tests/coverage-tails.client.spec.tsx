@@ -50,7 +50,7 @@ describe('Tool presentation tails', () => {
     )
     expect(view.queryByTestId('icon')).not.toBeNull()
     const summary = view.getByText('s')
-    expect(summary.parentElement?.className).toContain('stoppedSummary')
+    expect(summary.parentElement?.className).toContain('text-[var(--dsw-alias-state-warn-label)]')
   })
 
   it('a settled others-variant row renders the sparkle icon in the leading slot', () => {
@@ -115,13 +115,13 @@ describe('Tool presentation tails', () => {
     expect(errorView.container.querySelector('[data-state="error"]')).not.toBeNull()
     expect(errorView.container.querySelector('[data-state="error"] svg')).not.toBeNull()
     expect(errorView.getByText('运行命令')).toBeTruthy()
-    expect(errorView.container.querySelector('[class*="_errorSummary_"]')).not.toBeNull()
+    expect(errorView.container.querySelector('[class*="text-[var(--dsw-alias-state-error-primary)]"]')).not.toBeNull()
     errorView.unmount()
 
     const stoppedView = render(<BashRow {...bashProps(stoppedResult)} />)
     expect(stoppedView.container.querySelector('[data-state="stopped"]')).not.toBeNull()
     expect(stoppedView.container.querySelector('[data-state="stopped"] svg')).not.toBeNull()
-    const stoppedSummary = stoppedView.getByRole('button').querySelector('[class*="_stoppedSummary_"]')
+    const stoppedSummary = stoppedView.getByRole('button').querySelector('[class*="text-[var(--dsw-alias-state-warn-label)]"]')
     expect(stoppedSummary?.textContent).toBe('已停止')
     expect(stoppedView.getAllByText('已停止')).toHaveLength(2)
   })

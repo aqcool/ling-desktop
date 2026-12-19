@@ -1,20 +1,10 @@
-/**
- * Appearance preference row registered into the General section item slot
- * (figma 501:30012 'Frame 2117131228'): title + three preference cubes.
- * Registered by this package — the theme feature owns its own settings
- * surface. Selection follows the persisted preference, never the resolved
- * active theme.
- */
-import clsx from 'clsx'
-import {
-  IconDarkOutlineMedium, IconFollowsystemOutlineMedium, IconLightOutlineMedium,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { PropsLocale, PropsRuntime, PropsStore } from '@deepseek-ai/dsh-client-ui-slots/client'
+/** Color mode selector. Selection follows the preference, including system mode. */
+import { UiButton } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import type { GlobalStandardProps, PropsLocale, PropsStore } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ThemePreference } from '../theme-settings.ts'
 import type { ThemeKey } from './locales.ts'
 import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
 import type { createAppearanceRowStore } from './settings-store.ts'
-import css from './AppearanceRow.module.css'
 
 /** Injected business face: the preference write (t rides the standard locale seat). */
 export interface AppearanceRowInjected {
@@ -24,14 +14,13 @@ export interface AppearanceRowInjected {
 
 /** Full component props: runtime share + store share + locale seat + injected face. */
 export type AppearanceRowComponentProps =
-  PropsRuntime<'settings.general.item'> & PropsStore<ReturnType<typeof createAppearanceRowStore>>
+  GlobalStandardProps & PropsStore<ReturnType<typeof createAppearanceRowStore>>
   & PropsLocale<'settings.theme'> & AppearanceRowInjected
 
-/** Cube order and icons (figma 501:30015-30017: Light, Dark, System). */
-const CUBES: readonly { id: ThemePreference; labelKey: ThemeKey; Icon: typeof IconLightOutlineMedium }[] = [
-  { id: 'light', labelKey: 'appearance.light', Icon: IconLightOutlineMedium },
-  { id: 'dark', labelKey: 'appearance.dark', Icon: IconDarkOutlineMedium },
-  { id: 'system', labelKey: 'appearance.system', Icon: IconFollowsystemOutlineMedium },
+const MODES: readonly { id: ThemePreference; labelKey: ThemeKey }[] = [
+  { id: 'system', labelKey: 'appearance.system' },
+  { id: 'light', labelKey: 'appearance.light' },
+  { id: 'dark', labelKey: 'appearance.dark' },
 ]
 
 /**
@@ -42,21 +31,43 @@ const CUBES: readonly { id: ThemePreference; labelKey: ThemeKey; Icon: typeof Ic
 export function AppearanceRow({ t, setTheme, useStore }: AppearanceRowComponentProps) {
   const preference = useStore(s => s.preference)
   return (
-    <div className={css.group}>
-      <div className={css.title}>{t('appearance.title')}</div>
-      <div className={css.cubeRow}>
-        {CUBES.map(({ id, labelKey, Icon }) => (
-          <button
-            key={id}
-            type="button"
-            className={clsx(css.themeCube, preference === id && css.selected)}
-            aria-pressed={preference === id}
-            onClick={() => { setTheme(id) }}
-          >
-            <Icon />
-            {t(labelKey)}
-          </button>
-        ))}
+    <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-border py-3 [&>:first-child]:flex-[1_1_240px] [&>:first-child]:min-w-0">
+      <div>
+        <div className="text-sm font-medium leading-5">{t('themeMode')}</div>
+        <div className="mt-1 text-[13px] leading-5 text-muted-foreground">{t('themeModeDescription')}</div>
+      </div>
+      <div className="ml-auto flex min-w-0 flex-wrap justify-end gap-2" role="group" aria-label={t('themeMode')}>
+        {MODES.map(({ id, labelKey }) => {
+          const buttonHandlers = { onClick: () => { setTheme(id) } }
+          return (
+            <UiButton variant="outline" size="sm"
+              key={id}
+              type="button"
+              className="h-auto w-23 flex-col gap-1.5 rounded-lg px-1.5 py-1.5 text-xs font-normal whitespace-normal aria-pressed:border-primary aria-pressed:bg-accent aria-pressed:ring-1 aria-pressed:ring-primary"
+              aria-pressed={preference === id}
+              {...buttonHandlers}
+            >
+              <span className="flex h-12 w-full overflow-hidden rounded-md border border-neutral-300 dark:border-neutral-600" aria-hidden="true">
+                {(id === 'system' ? ['light', 'dark'] : [id]).map(mode => (
+                  <span key={mode} className={`flex min-w-0 flex-1 ${mode === 'dark' ? 'bg-neutral-900 text-neutral-400' : 'bg-white text-neutral-400'}`}>
+                    <span className={`flex w-1/4 shrink-0 flex-col gap-1 px-1 pt-2 ${mode === 'dark' ? 'bg-neutral-800' : 'bg-neutral-100'}`}>
+                      <span className="h-1 rounded-full bg-current opacity-70" />
+                      <span className="h-0.5 rounded-full bg-current opacity-50" />
+                      <span className="h-0.5 rounded-full bg-current opacity-50" />
+                    </span>
+                    <span className="flex min-w-0 flex-1 flex-col gap-1 px-1.5 py-2">
+                      <span className={`ml-auto h-1 w-3/5 rounded-full ${mode === 'dark' ? 'bg-neutral-400' : 'bg-neutral-500'}`} />
+                      <span className="h-0.5 w-4/5 rounded-full bg-current opacity-70" />
+                      <span className="h-0.5 w-3/5 rounded-full bg-current opacity-50" />
+                      <span className="mt-auto h-2 rounded-sm border border-current opacity-60" />
+                    </span>
+                  </span>
+                ))}
+              </span>
+              {t(labelKey)}
+            </UiButton>
+          )
+        })}
       </div>
     </div>
   )

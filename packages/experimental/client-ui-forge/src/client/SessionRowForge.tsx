@@ -16,7 +16,7 @@ import { ChangeRequestGlyph } from './glyphs.tsx'
 import type { ForgePanelKey, NS } from './locales.ts'
 import { useSessionForgeFacts, type SessionListChangeRequest, type SessionListInjected } from './session-list.ts'
 import { TONE_LABEL } from './status.ts'
-import css from './SessionList.module.css'
+import css from './SessionList.styles.ts'
 
 type Translate = PropsLocale<typeof NS>['t']
 

@@ -1,45 +1,43 @@
-/** Native Office layout fills the pane around the transparent content rectangle. */
-import { readFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
-import { describe, expect, it } from 'vitest'
+import { expect, it } from 'vitest'
+import styles from '../src/client/Editor.styles.ts'
 
-const css = readFileSync(fileURLToPath(new URL('../src/client/Editor.module.css', import.meta.url)), 'utf8')
-  .replace(/\/\*[\s\S]*?\*\//g, ' ')
-const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)}/g)].map(match => ({
-  selector: match[1]!.trim(),
-  declarations: match[2]!.trim().replace(/\s+/g, ' '),
-}))
-function declarations(selector: string): string {
-  return rules.find(rule => rule.selector === selector)?.declarations ?? ''
-}
+it('fits the sheet flush to the document with internal header dividers', () => {
+  expect(styles.editor.split(/\s+/)).toEqual(expect.arrayContaining(['flex-col', 'h-full']))
+  expect(styles.documentArea.split(/\s+/)).toEqual(expect.arrayContaining(['flex-1', 'min-h-0']))
+  expect(styles.sheet.split(/\s+/)).toEqual(expect.arrayContaining([
+    'grid',
+    '[grid-template-columns:42px_minmax(0,1fr)]',
+    '[grid-template-rows:22px_minmax(0,1fr)]',
+  ]))
+  expect(styles.headerCorner.split(/\s+/)).toEqual(expect.arrayContaining([
+    'border-0',
+    'rounded-none',
+    '[border-bottom:0.5px_solid_var(--dsw-alias-border-l3)]',
+    '[border-right:0.5px_solid_var(--dsw-alias-border-l3)]',
+  ]))
+  expect(styles.rowHeaders.split(/\s+/)).toEqual(expect.arrayContaining([
+    '[&_button]:rounded-none',
+    '[border-right:0.5px_solid_var(--dsw-alias-border-l3)]',
+  ]))
+  expect(styles.columnHeaders.split(/\s+/)).toEqual(expect.arrayContaining([
+    '[&_button]:rounded-none',
+    '[border-bottom:0.5px_solid_var(--dsw-alias-border-l3)]',
+  ]))
+  for (const part of [styles.sheet, styles.documentArea]) {
+    expect(part).not.toMatch(/(?:^|\s)(?:m[xytrbl]?|p[xytrbl]?|gap|border)-/)
+  }
+})
 
-describe('Editor.module.css native layout', () => {
-  it('fills the document area with a flush sheet and only internal header dividers', () => {
-    expect(declarations('.editor')).toContain('height: 100%;')
-    expect(declarations('.editor')).toContain('flex-direction: column;')
-    expect(declarations('.documentArea')).toContain('flex: 1;')
-    expect(declarations('.documentArea')).toContain('min-height: 0;')
-    expect(declarations('.sheet')).toContain('display: grid;')
-    expect(declarations('.sheet')).toContain('grid-template-columns: 42px minmax(0, 1fr);')
-    expect(declarations('.sheet')).toContain('grid-template-rows: 22px minmax(0, 1fr);')
-    for (const selector of ['.editor', '.viewMount', '.documentArea', '.sheet']) {
-      expect(declarations(selector), selector).not.toMatch(/(?:^|; )(?:margin[^:]*|padding[^:]*|border[^:]*|(?:row-|column-)?gap):/)
-    }
-    expect(declarations('.headerCorner, .columnHeaders button, .rowHeaders button')).toContain('border-radius: 0;')
-    expect(declarations('.headerCorner, .columnHeaders')).toBe('border-bottom: 0.5px solid var(--dsw-alias-border-l3);')
-    expect(declarations('.headerCorner, .rowHeaders')).toBe('border-right: 0.5px solid var(--dsw-alias-border-l3);')
-  })
-
-  it('retains document overlay levels and sheet header colors', () => {
-    expect(declarations('.surface')).toContain('z-index: 1;')
-    expect(declarations('.canvas')).toContain('z-index: 1;')
-    expect(declarations('.pageGaps')).toContain('z-index: 1;')
-    expect(declarations('.pagePreviews')).toContain('z-index: 2;')
-    expect(declarations('.pageLoading')).toContain('z-index: 3;')
-    expect(declarations('.painting')).toContain('z-index: 3;')
-    expect(declarations('.playbackControls')).toContain('z-index: 2;')
-    expect(declarations('.headerCorner, .columnHeaders, .rowHeaders')).toContain('background: var(--dsw-alias-bg-layer-1);')
-    expect(declarations('.viewport')).toContain('overflow: auto;')
-  })
-
+it('keeps document overlays above the page and headers on a themed background', () => {
+  expect(styles.surface.split(/\s+/)).toEqual(expect.arrayContaining(['z-1']))
+  expect(styles.canvas.split(/\s+/)).toEqual(expect.arrayContaining(['z-1']))
+  expect(styles.pageGaps.split(/\s+/)).toEqual(expect.arrayContaining(['z-1']))
+  expect(styles.pagePreviews.split(/\s+/)).toEqual(expect.arrayContaining(['z-2']))
+  expect(styles.pageLoading.split(/\s+/)).toEqual(expect.arrayContaining(['z-3']))
+  expect(styles.painting.split(/\s+/)).toEqual(expect.arrayContaining(['z-3']))
+  expect(styles.playbackControls.split(/\s+/)).toEqual(expect.arrayContaining(['z-2']))
+  expect(styles.headerCorner.split(/\s+/)).toEqual(expect.arrayContaining(['[background:var(--dsw-alias-bg-layer-1)]']))
+  expect(styles.columnHeaders.split(/\s+/)).toEqual(expect.arrayContaining(['[background:var(--dsw-alias-bg-layer-1)]']))
+  expect(styles.rowHeaders.split(/\s+/)).toEqual(expect.arrayContaining(['[background:var(--dsw-alias-bg-layer-1)]']))
+  expect(styles.viewport.split(/\s+/)).toEqual(expect.arrayContaining(['overflow-auto']))
 })

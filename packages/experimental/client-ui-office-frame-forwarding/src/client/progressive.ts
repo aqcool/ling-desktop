@@ -100,7 +100,7 @@ export class ProgressivePages {
 
   private position(canvas: HTMLCanvasElement, page: PreviewPage): void {
     const scale = this.zoom / 15
-    const position = `position:absolute;left:${page.x * scale}px;top:${page.y * scale}px;width:${page.width * scale}px;height:${page.height * scale}px;pointer-events:none`
+    const position = `left:${page.x * scale}px;top:${page.y * scale}px;width:${page.width * scale}px;height:${page.height * scale}px`
     const hidden = page.part !== undefined && page.part !== this.part, hole = this.hole
     let clipPath = ''
     if (hole !== undefined) {
@@ -144,6 +144,7 @@ export class ProgressivePages {
       if (pixels.width !== size.width || pixels.height !== size.height || !(pixels.rgba instanceof Uint8Array)
         || pixels.rgba.byteLength !== pixels.width * pixels.height * 4) throw new Error('Invalid Office page response.')
       const canvas = this.layer.ownerDocument.createElement('canvas')
+      canvas.className = 'pointer-events-none absolute'
       canvas.width = pixels.width; canvas.height = pixels.height
       const context = canvas.getContext('2d')
       if (context === null) throw new Error('Office page preview canvas is unavailable.')

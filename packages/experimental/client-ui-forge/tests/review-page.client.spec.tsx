@@ -4,6 +4,7 @@
  * the conversation it records for a change request, the changes view it embeds with its quotes into that conversation,
  * and that view without plugin slots.
  */
+import { classSelector } from '../../../client/ui-theme/tests/stylesheet-scan.ts'
 import type { ReactNode } from 'react'
 import { act, cleanup, fireEvent, render, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -30,7 +31,7 @@ import { changesTabOf, createReviewStore } from '../src/client/review-page/revie
 import type { ForgeReviewConversationProps } from '../src/client/slots.ts'
 import type { StreamSnapshot } from '../src/client/source.ts'
 import { ViewedFiles } from '../src/client/viewed-files.ts'
-import css from '../src/client/review-page/ReviewPage.module.css'
+import css from '../src/client/review-page/ReviewPage.styles.ts'
 import type {
   ForgeChangeRequestDiff, ForgeDiffFile, ForgeExtensionState, ForgeReviewChangeRequest, ForgeReviewFrame, ForgeReviewQuery,
 } from '../src/types.ts'
@@ -214,7 +215,7 @@ function renderPage(threads: readonly ForgeReviewThread[] = []) {
     return stream
   }
   const page = (): HTMLElement => {
-    const element = view.container.querySelector(`.${css.page}`)
+    const element = view.container.querySelector(classSelector(css.page))
     if (!(element instanceof HTMLElement)) throw new Error('no page')
     return element
   }
@@ -284,7 +285,7 @@ describe('ReviewPage lists', () => {
     expect(b.store.getSnapshot().view).toBe('compact')
     b.list().push(frame(host({ 'review-requested': list([summary(7)]) })))
     await settle()
-    expect(b.view.container.querySelector(`[data-forge-review-item="${URL7}"]`)?.matches(`.${css.compactItem}`)).toBe(true)
+    expect(b.view.container.querySelector(`[data-forge-review-item="${URL7}"]`)?.matches(classSelector(css.compactItem))).toBe(true)
 
     fireEvent.change(b.view.getByRole('textbox'), { target: { value: 'parser' } })
     expect(b.store.getSnapshot().query).toBe('parser')
@@ -409,7 +410,7 @@ describe('ReviewPage lists', () => {
     const b = renderPage()
     b.list().push(frame(host({ authored: list([summary(7)]) })))
     await settle()
-    const meta = (): string | null | undefined => b.view.container.querySelector(`.${css.itemMeta}`)?.textContent
+    const meta = (): string | null | undefined => b.view.container.querySelector(classSelector(css.itemMeta))?.textContent
     expect(meta()).toBe('#7·octo5min')
     act(() => { vi.advanceTimersByTime(60_000) })
     expect(meta()).toBe('#7·octo6min')
@@ -440,11 +441,11 @@ describe('ReviewPage detail', () => {
     expect(b.props.openChangeRequest).toHaveBeenCalledWith(URL7, b.detail().signal)
     expect(b.props.actionsFor).toHaveBeenCalledWith(URL7, expect.any(Function))
     expect(b.view.getByRole('heading', { level: 1 }).textContent).toBe('Change 7')
-    expect(b.page().matches(`.${css.pageDetail}`)).toBe(true)
+    expect(b.page().matches(classSelector(css.pageDetail))).toBe(true)
     expect(b.view.container.querySelector(`[data-forge-review-item="${URL7}"]`)?.getAttribute('aria-current')).toBe('true')
 
     fireEvent.click(b.view.getByRole('button', { name: 'Hide list' }))
-    expect(b.page().matches(`.${css.pageListHidden}`)).toBe(true)
+    expect(b.page().matches(classSelector(css.pageListHidden))).toBe(true)
     fireEvent.click(b.view.getByRole('button', { name: 'Code review Show list' }))
     expect(b.store.getSnapshot().listHidden).toBe(false)
 
@@ -479,13 +480,13 @@ describe('ReviewPage detail', () => {
     const b = renderPage()
     await select(b)
     fireEvent.click(b.view.getByRole('button', { name: 'Hide list' }))
-    expect(b.page().matches(`.${css.pageListHidden}`)).toBe(true)
+    expect(b.page().matches(classSelector(css.pageListHidden))).toBe(true)
     // Going back leaves no detail, and with it no control that shows the list: the list shows, the choice stays.
     fireEvent.click(b.view.getByRole('button', { name: 'Code review Back to list' }))
     expect(b.store.getSnapshot().listHidden).toBe(true)
-    expect(b.page().matches(`.${css.pageListHidden}`)).toBe(false)
+    expect(b.page().matches(classSelector(css.pageListHidden))).toBe(false)
     await select(b)
-    expect(b.page().matches(`.${css.pageListHidden}`)).toBe(true)
+    expect(b.page().matches(classSelector(css.pageListHidden))).toBe(true)
     expect(b.view.getByRole('button', { name: 'Code review Show list' }).getAttribute('aria-pressed')).toBe('false')
   })
 

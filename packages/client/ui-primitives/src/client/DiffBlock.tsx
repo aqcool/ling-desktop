@@ -2,11 +2,10 @@ import { useCallback, useMemo, useState } from 'react'
 import clsx from 'clsx'
 import { structuredPatch } from 'diff'
 import { FoldToggle } from './FoldToggle.tsx'
+import { useCodeDisplay } from './code-display.ts'
 import { writeClipboard } from './clipboard.ts'
-import { CodeToolbar, type CodeToolbarLabels } from './CodeToolbar.tsx'
+import { CODE_CARD_CLASS, CodeToolbar, type CodeToolbarLabels } from './CodeToolbar.tsx'
 import { languageForPath } from './code-highlighting.ts'
-import cardCss from './CodeCard.module.css'
-import css from './DiffBlock.module.css'
 
 /** Output lines shown before the height cap collapses the middle. */
 export const DEFAULT_DIFF_MAX_LINES = 16
@@ -58,13 +57,15 @@ function assertNever(value: never): never {
 }
 
 /** The dim class per row kind (path/gap chrome vs the diff's own +/- colors). */
-const ROW_CLASS: Record<DiffRow['kind'], string | undefined> = {
-  path: css.path,
-  del: css.del,
-  add: css.add,
-  context: css.context,
-  gap: css.gap,
+const ROW_CLASS: Record<DiffRow['kind'], string> = {
+  path: 'text-muted-foreground font-medium',
+  del: 'text-destructive bg-destructive/10 [box-shadow:inset_3px_0_0_var(--destructive)] before:content-["-_"]',
+  add: 'text-green-500 bg-green-500/10 [box-shadow:inset_3px_0_0_var(--color-green-500)] before:content-["+_"]',
+  context: 'text-muted-foreground before:content-["__"]',
+  gap: 'text-muted-foreground',
 }
+
+const LINE_CLASS = 'box-border min-h-[1lh] px-[22px] whitespace-pre group-data-[code-wrap=true]/diff:whitespace-pre-wrap group-data-[code-wrap=true]/diff:[overflow-wrap:anywhere]'
 
 /** Bound synchronous edit-graph search; one replacement consumes two edits. */
 const MAX_DIFF_EDIT_LENGTH = 256
@@ -169,7 +170,9 @@ export function DiffBlock({ diffs, labels, maxLines = DEFAULT_DIFF_MAX_LINES, cl
   const rows = useMemo(() => buildRows(diffs), [diffs])
   const [expanded, setExpanded] = useState(false)
   const [copied, setCopied] = useState(false)
-  const [wrapped, setWrapped] = useState(false)
+  const [localWrap, setWrapped] = useState<boolean>()
+  const display = useCodeDisplay()
+  const wrapped = localWrap ?? display.wrap ?? false
   const firstLanguage = diffs[0] === undefined ? undefined : languageForPath(diffs[0].path)
   const language = diffs.every(diff => languageForPath(diff.path) === firstLanguage) ? firstLanguage : undefined
 
@@ -184,7 +187,7 @@ export function DiffBlock({ diffs, labels, maxLines = DEFAULT_DIFF_MAX_LINES, cl
 
   const onToggle = useCallback(() => { setExpanded(value => !value) }, [])
 
-  const onWrap = useCallback(() => { setWrapped(value => !value) }, [])
+  const onWrap = useCallback(() => { setWrapped(!wrapped) }, [wrapped])
 
   if (rows.length === 0) return null
 
@@ -198,16 +201,16 @@ export function DiffBlock({ diffs, labels, maxLines = DEFAULT_DIFF_MAX_LINES, cl
   const tail = capped ? rows.slice(rows.length - tailLines) : []
 
   return (
-    <div className={clsx(cardCss.card, css.block, className)} data-diff="" data-code-wrap={wrapped}>
+    <div className={clsx('group/diff', CODE_CARD_CLASS, 'overflow-hidden', className)} data-diff="" data-code-wrap={wrapped}>
       <CodeToolbar lang={language} labels={labels} copyLabel={labels.copy} copiedLabel={labels.copied}
         copied={copied} wrapped={wrapped} onCopy={onCopy} onWrap={onWrap} />
-      <div className={css.body}>
+      <div className="grid grid-cols-[minmax(max-content,1fr)] group-data-[code-wrap=true]/diff:grid-cols-[minmax(0,1fr)] pt-1.5 pb-5 text-[length:var(--dsh-code-font-size,var(--text-xs))] leading-normal font-mono font-normal overflow-x-auto">
         {head.map((row, index) => (
-          <div key={index} className={clsx(css.line, ROW_CLASS[row.kind])}>{row.text}</div>
+          <div key={index} className={clsx(LINE_CLASS, ROW_CLASS[row.kind])}>{row.text}</div>
         ))}
         {hidden > 0 && (
           <FoldToggle
-            className={css.expand}
+            className="block w-full px-[22px] border-0 bg-transparent text-muted-foreground cursor-pointer [font:inherit] text-left [@media(hover:hover)]:hover:text-muted-foreground"
             expanded={expanded}
             hidden={hidden}
             labels={labels}
@@ -215,7 +218,7 @@ export function DiffBlock({ diffs, labels, maxLines = DEFAULT_DIFF_MAX_LINES, cl
           />
         )}
         {tail.map((row, index) => (
-          <div key={index} className={clsx(css.line, ROW_CLASS[row.kind])}>{row.text}</div>
+          <div key={index} className={clsx(LINE_CLASS, ROW_CLASS[row.kind])}>{row.text}</div>
         ))}
       </div>
     </div>

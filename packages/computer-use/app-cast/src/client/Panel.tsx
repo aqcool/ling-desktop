@@ -1,6 +1,6 @@
 /** One capture's floating preview panel: the picture moves it, a corner resizes it, and a round button closes it. */
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
-import { IconCloseOutlineRegular, IconLoadingOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, IconCloseOutlineRegular, IconLoadingOutlineRegular, spinMotion } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { AppCastOverlay, AppCastMedia, AppCastState, AppCastWindow } from '../types.ts'
 import type { AttachDisplay } from './display.ts'
 import type { FloatLayerProps } from './FloatLayer.tsx'
@@ -9,7 +9,7 @@ import { failureKey } from './locales.ts'
 import {
   drawnRect, movedFrame, resizedRect, sameRect, type DragFrame, type FloatBounds, type FloatCorner, type FloatRect,
 } from './float-geometry.ts'
-import css from './FloatLayer.module.css'
+import css from './FloatLayer.styles.ts'
 
 /** One panel's capture, geometry and copy, with the layer operations it calls. */
 export type PanelProps = {
@@ -108,9 +108,13 @@ export function Panel({
     view.addEventListener('blur', end, { signal })
   }
 
+  const buttonHandlers = { onClick: () => { openPermissions() } } satisfies React.ComponentProps<typeof UiButton>
+  const buttonHandlers2 = { onClick: () => { retry(state) } } satisfies React.ComponentProps<typeof UiButton>
+  const closeHandlers = { onClick: () => { dismiss(state) } } satisfies React.ComponentProps<typeof UiButton>
   return (
     <section
       className={css.panel}
+      data-window-drag-exclude
       aria-label={label}
       aria-busy={state.status === 'starting'}
       data-returning={returning || undefined}
@@ -123,24 +127,24 @@ export function Panel({
           <Screen key={state.media.rx} media={state.media} attach={attach} failure={t('failureDisplay')}
             renderSlot={renderSlot} overlays={state.overlays} source={state.window} />
         )}
-        {state.status === 'starting' && <IconLoadingOutlineRegular className={css.spinner} size={24} />}
+        {state.status === 'starting' && <IconLoadingOutlineRegular ref={spinMotion} className={css.spinner} size={24} />}
         {state.status === 'failed' && state.failure !== undefined && (
           <div className={css.notice} role="alert">
             <p title={state.failure.detail}>{t(failureKey(state.failure.code))}</p>
             <div className={css.actions}>
               {state.failure.code === 'screen-recording-required' && (
-                <button type="button" onClick={() => { openPermissions() }}>{t('openPermissions')}</button>
+                <UiButton variant="ghost" size="sm" type="button" {...buttonHandlers}>{t('openPermissions')}</UiButton>
               )}
-              <button type="button" onClick={() => { retry(state) }}>{t('retry')}</button>
+              <UiButton variant="ghost" size="sm" type="button" {...buttonHandlers2}>{t('retry')}</UiButton>
             </div>
           </div>
         )}
         <span className={css.caption}>{label}{state.active && <> · {t('active')}</>}</span>
       </div>
       {CORNERS.map(corner => <div key={corner} className={css.corner} data-corner={corner} onPointerDown={press(corner)} />)}
-      <button type="button" className={css.close} aria-label={t('close', { name: label })} onClick={() => { dismiss(state) }}>
+      <UiButton variant="ghost" size="icon-sm" type="button" className={css.close} aria-label={t('close', { name: label })} {...closeHandlers}>
         <IconCloseOutlineRegular size={16} />
-      </button>
+      </UiButton>
     </section>
   )
 }

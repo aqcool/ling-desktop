@@ -1,13 +1,16 @@
 /** The custom servers section: the MCP server rows in a list, and one server's page with its form. */
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
-import { Button, IconSettingsOutlineRegular, PluginArtworkDefault, RiskConfirmation, Switch, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import {
+  UiSwitch, TooltipContent, TooltipTrigger, UiTooltip, UiButton, IconSettingsOutlineRegular, PluginArtworkDefault,
+  RiskConfirmation,
+} from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { InjectFace, PropsLocale, PropsRenderFactories, PropsRuntime, Translate } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from '@deepseek-ai/dsh-client-ui-connector-account/client'
 import type { CustomServer, CustomServersFace } from './custom-servers-store.ts'
 import type { ConnectorsLocaleKey } from './locales.ts'
 import { ServerDetail } from './ServerDetail.tsx'
 import { draftFromEntry, emptyDraft, type ServerDraft } from '../server-form.ts'
-import css from './CustomServers.module.css'
+import css from './CustomServers.styles.ts'
 
 /** What the section shows: its list, the form of a new server, or the page of the server row `id` names. */
 export type CustomServersView =
@@ -83,7 +86,7 @@ export function CustomServersSection(props: CustomServersSectionProps): ReactNod
         ? (
           <p className={css.notice} role="alert">
             {t('custom.loadFailed')}
-            <Button variant="ghost" size="sm" className={css.noticeAction} onClick={retry}>{t('retry')}</Button>
+            <UiButton type="button" variant="ghost" size="sm" className={css.noticeAction} onClick={retry}>{t('retry')}</UiButton>
           </p>
         )
         : null}
@@ -92,7 +95,7 @@ export function CustomServersSection(props: CustomServersSectionProps): ReactNod
         : (
           <p className={css.notice} role="alert">
             {state.failure.kind === 'conflict' ? t('custom.conflict') : t('custom.refused', { message: state.failure.message })}
-            <Button variant="ghost" size="sm" className={css.noticeAction} onClick={dismissFailure}>{t('close')}</Button>
+            <UiButton type="button" variant="ghost" size="sm" className={css.noticeAction} onClick={dismissFailure}>{t('close')}</UiButton>
           </p>
         )}
     </>
@@ -173,13 +176,16 @@ function ServerRow({ server, t, account, setView, switchServer }: {
       </div>
       <div className={css.actions}>
         {account}
-        <Tooltip label={t('custom.settings')} side="bottom" portal delayMs={300} disabled={raw === undefined}>
-          <Button variant="ghost" size="sm" icon={<IconSettingsOutlineRegular size={14} />}
-            aria-label={t('custom.settingsLabel', { name: server.name })} disabled={raw === undefined}
-            onClick={openSettings} />
-        </Tooltip>
-        <Switch checked={server.state !== 'off'} disabled={raw === undefined} label={t('custom.enableLabel', { name: server.name })}
-          onChange={toggle} />
+        <UiTooltip delayMs={300} disabled={raw === undefined}>
+          <TooltipTrigger asChild>
+            <UiButton type="button" variant="ghost" size="icon-sm"
+              aria-label={t('custom.settingsLabel', { name: server.name })} disabled={raw === undefined}
+              onClick={openSettings}><IconSettingsOutlineRegular size={14} /></UiButton>
+          </TooltipTrigger>
+          <TooltipContent side="bottom" portal>{t('custom.settings')}</TooltipContent>
+        </UiTooltip>
+        <UiSwitch checked={server.state !== 'off'} disabled={raw === undefined} aria-label={t('custom.enableLabel', { name: server.name })}
+          onCheckedChange={toggle} />
       </div>
     </li>
   )

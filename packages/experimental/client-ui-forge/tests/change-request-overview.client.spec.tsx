@@ -3,6 +3,7 @@
  * Overview rows of an expanded change request card: rerunning failed checks, the reviewers and review requests, the branch
  * update, and linked issues.
  */
+import { classSelector } from '../../../client/ui-theme/tests/stylesheet-scan.ts'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
@@ -11,8 +12,8 @@ import type {
 } from '@deepseek-ai/dsh-experimental-forge/types'
 import { ChangeRequestCard, type ChangeRequestActions } from '../src/client/ChangeRequestCard.tsx'
 import { en } from '../src/client/locales.ts'
-import css from '../src/client/Forge.module.css'
-import overview from '../src/client/ChangeRequestOverview.module.css'
+import css from '../src/client/Forge.styles.ts'
+import overview from '../src/client/ChangeRequestOverview.styles.ts'
 import { check, entry, snapshot } from './client-fixtures.client.ts'
 
 afterEach(() => {
@@ -117,7 +118,7 @@ describe('reviewers', () => {
 
   it('shows the first avatars and counts the rest, falling back to an initial when an image fails', () => {
     const b = card(snapshot(7, { reviewers: list, reviewDecision: 'review-required' }))
-    const avatars = b.item.querySelector(`.${overview.avatars}`) as HTMLElement
+    const avatars = b.item.querySelector(classSelector(overview.avatars)) as HTMLElement
     expect([...avatars.children].map(node => node.tagName === 'IMG' ? 'img' : node.textContent)).toEqual(['img', 'O', 'R', '+3'])
     fireEvent.error(avatars.querySelector('img') as HTMLImageElement)
     expect(avatars.firstElementChild?.textContent).toBe('L')
@@ -131,7 +132,7 @@ describe('reviewers', () => {
       'linAwaiting review', 'Oocto/forgeCode ownerAwaiting review', 'Rreview-botBotCommented', 'ZzhouChanges requestedBefore the latest commit',
       'QqianApproved', 'WwangDismissed',
     ])
-    const tones = [...document.querySelectorAll(`.${overview.outcome} > span:first-child`)].map(node => node.getAttribute('data-tone'))
+    const tones = [...document.querySelectorAll(`${classSelector(overview.outcome)} > span:first-child`)].map(node => node.getAttribute('data-tone'))
     expect(tones).toEqual(['pending', 'pending', null, 'error', 'success', null])
     expect(screen.queryAllByRole('menuitem')).toEqual([])
   })
@@ -352,7 +353,7 @@ describe('linked issues', () => {
     fireEvent.click(links[1]!)
     expect(b.openLink).toHaveBeenCalledWith('https://github.com/octo/tracker/issues/2')
     expect(links[0]?.className).toBe(overview.issue)
-    expect(row.querySelector(`.${css.visuallyHidden}`)).toBeNull()
+    expect(row.querySelector(classSelector(css.visuallyHidden))).toBeNull()
   })
 
   it('names an issue in a tooltip after 500ms of hover', () => {

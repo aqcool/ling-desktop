@@ -1,6 +1,7 @@
 import { useCallback, useLayoutEffect, useRef } from 'react'
 import type { ConversationWidthControlsProps } from '../contract/slots.ts'
-import css from './ConversationRoot.module.css'
+
+const WIDTH_HANDLE_CLASS = 'absolute inset-y-0 z-0 cursor-col-resize [[data-conversation-content]:has([data-conversation-composer-overlay])_&]:hidden data-[side=left]:right-[calc(50%+var(--dsh-chat-end-inset)/2+var(--dsh-chat-content-width)/2+24px)] data-[side=left]:w-[min(10px,calc((100%-var(--dsh-chat-end-inset)-var(--dsh-chat-content-width))/2-24px-24px))] data-[side=right]:left-[calc(50%-var(--dsh-chat-end-inset)/2+var(--dsh-chat-content-width)/2+24px)] data-[side=right]:w-[min(10px,calc((100%+var(--dsh-chat-end-inset)-var(--dsh-chat-content-width))/2-24px-24px))] after:pointer-events-none after:absolute after:inset-y-0 after:w-0.5 after:rounded-sm after:bg-[linear-gradient(to_bottom,transparent_calc(var(--dsh-width-handle-pointer-y,50%)-36px),var(--border)_calc(var(--dsh-width-handle-pointer-y,50%)-8px),var(--border)_calc(var(--dsh-width-handle-pointer-y,50%)+8px),transparent_calc(var(--dsh-width-handle-pointer-y,50%)+36px))] after:opacity-0 after:content-[""] data-[side=left]:after:right-1 data-[side=right]:after:left-1 data-[dragging]:after:opacity-100 [@media(hover:hover)]:hover:after:opacity-100'
 
 /** localStorage key for the dragged transcript width preference (px). */
 const WIDTH_PREF_KEY = 'dsh.conversation.contentWidth'
@@ -139,7 +140,7 @@ function WidthHandle(props: {
 
   return (
     <div
-      className={css.widthHandle}
+      className={WIDTH_HANDLE_CLASS}
       data-side={props.side}
       data-width-handle={props.side}
       onPointerDown={onPointerDown}

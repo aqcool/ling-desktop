@@ -1,9 +1,9 @@
 /** Catalog query states shared by the task list, the detail, and the task tab. */
 import { useCallback } from 'react'
 import type { ReactNode } from 'react'
-import { Button, IconWarningOutlineRegular, StateDot } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, IconWarningOutlineRegular, StateDot } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
-import css from './TaskManagerPage.module.css'
+import { emptyGlyph, emptyHeading, emptyState, notice } from './task-styles.ts'
 
 /** Props of the catalog states: query state, shown content, and the retry action. */
 export type CatalogFeedbackProps = PropsLocale<'schedule.manager'> & {
@@ -32,18 +32,18 @@ export type CatalogFeedbackProps = PropsLocale<'schedule.manager'> & {
 export function CatalogFeedback({ status, populated, onRetry, t }: CatalogFeedbackProps): ReactNode {
   const retry = useCallback((): void => { void onRetry() }, [onRetry])
   return <>
-    {status === 'loading' && !populated && <div className={css.empty} role="status" aria-label={t('list.loading')}>
+    {status === 'loading' && !populated && <div className={`${emptyState} min-h-[280px] flex-1 justify-center`} role="status" aria-label={t('list.loading')}>
       <StateDot state="ongoing" />
     </div>}
     {status === 'error' && (populated
-      ? <div className={css.notice}>
+      ? <div className={notice}>
         <p role="alert">{t('list.error')}</p>
-        <Button variant="outline" size="sm" onClick={retry}>{t('list.retry')}</Button>
+        <UiButton type="button" variant="outline" size="sm" onClick={retry}>{t('list.retry')}</UiButton>
       </div>
-      : <div className={css.empty}>
-        <IconWarningOutlineRegular size={24} className={css.emptyGlyph} />
-        <p role="alert" className={css.emptyTitle}>{t('list.error')}</p>
-        <Button variant="outline" className={css.emptyAction} onClick={retry}>{t('list.retry')}</Button>
+      : <div className={`${emptyState} min-h-[280px] flex-1 justify-center`}>
+        <IconWarningOutlineRegular size={24} className={emptyGlyph} />
+        <p role="alert" className={emptyHeading}>{t('list.error')}</p>
+        <UiButton type="button" variant="outline" className="mt-4" onClick={retry}>{t('list.retry')}</UiButton>
       </div>)}
   </>
 }

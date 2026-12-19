@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ApprovalCard } from '../src/client/ApprovalCard.tsx'
 import { ApprovalWarning } from '../src/client/ApprovalWarning.tsx'
 import { createDocumentPortal } from '@deepseek-ai/dsh-client-ui-renderer/src/client/document-portal.tsx'
-import { Modal } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { Modal } from '../../ui-primitives/tests/fixtures/Modal.tsx'
 import type { FactoryComponentPropsOf } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { ApprovalPanel } from '../src/client/ApprovalPanel.tsx'
 import type { ApprovalCardInput, ApprovalComposerProps, ApprovalInjected } from '../src/client/contract/slots.ts'
@@ -546,11 +546,11 @@ it.each(['allow', 'reject', 'rememberAllow', 'rememberReject', 'keyboard', 'keyb
     if (choice === 'keyboard') expect(document.querySelector('img')).toBeNull()
     else expect(document.querySelector('img')?.getAttribute('src')).toBe('data:image/png;base64,aWNvbg==')
     expect(screen.queryByRole('textbox')).toBeNull()
-    const checkbox = screen.getByRole<HTMLInputElement>('checkbox', { name: 'Remember my choice for this app' })
-    expect(checkbox.checked).toBe(false)
+    const checkbox = screen.getByRole<HTMLButtonElement>('checkbox', { name: 'Remember my choice for this app' })
+    expect(checkbox.getAttribute('aria-checked')).toBe('false')
     if (choice === 'rememberAllow' || choice === 'rememberReject' || choice === 'keyboardRememberAllow' || choice === 'keyboardRememberReject') {
       fireEvent.click(checkbox)
-      expect(checkbox.checked).toBe(true)
+      expect(checkbox.getAttribute('aria-checked')).toBe('true')
     }
     const action = ({
       allow: 'allow', reject: 'reject', rememberAllow: 'rememberAllow', rememberReject: 'rememberReject',
@@ -583,11 +583,11 @@ it('uses generic remember copy without a subject and resets the checkbox on a ne
     useDocumentPortal: () => Portal,
   } as FactoryComponentPropsOf<'conversation.approval.card'>
   const view = render(<ApprovalCard {...props} />)
-  const checkbox = screen.getByRole<HTMLInputElement>('checkbox', { name: 'Remember my choice' })
+  const checkbox = screen.getByRole<HTMLButtonElement>('checkbox', { name: 'Remember my choice' })
   fireEvent.click(checkbox)
-  expect(checkbox.checked).toBe(true)
+  expect(checkbox.getAttribute('aria-checked')).toBe('true')
   view.rerender(<ApprovalCard {...props} requestKey="second-request" />)
-  expect(screen.getByRole<HTMLInputElement>('checkbox', { name: 'Remember my choice' }).checked).toBe(false)
+  expect(screen.getByRole<HTMLButtonElement>('checkbox', { name: 'Remember my choice' }).getAttribute('aria-checked')).toBe('false')
 })
 
 it('opens and dismisses risk details without answering the approval', () => {
@@ -656,7 +656,8 @@ it('leaves Escape to composition and dismisses risk details when a modal takes f
   const onClose = vi.fn()
   const warning = <ApprovalWarning Portal={Portal} warning={{ label: 'Risks', title: 'Computer use risks', detail: 'Background control.' }} />
   const view = render(warning)
-  fireEvent.click(screen.getByRole('button', { name: 'Risks' }))
+  const trigger = screen.getByRole('button', { name: 'Risks' })
+  fireEvent.click(trigger)
   fireEvent.compositionStart(document)
   fireEvent.keyDown(document, { key: 'Escape' })
   expect(screen.getByRole('dialog', { name: 'Computer use risks' })).toBeTruthy()
@@ -672,7 +673,9 @@ it('leaves Escape to composition and dismisses risk details when a modal takes f
   expect(onClose).toHaveBeenCalledOnce()
   expect(document.activeElement).toBe(modal)
   expect(screen.queryByRole('dialog', { name: 'Computer use risks' })).toBeNull()
-  fireEvent.click(screen.getByRole('button', { name: 'Risks' }))
+  expect(screen.queryByRole('button', { name: 'Risks' })).toBeNull()
+  expect(trigger.isConnected).toBe(true)
+  fireEvent.click(trigger)
   expect(screen.queryByRole('dialog', { name: 'Computer use risks' })).toBeNull()
   expect(document.activeElement).toBe(modal)
 })

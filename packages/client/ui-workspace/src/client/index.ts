@@ -391,6 +391,7 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
         run: () => { archiveAllSessions(workspaceId) } }]
     },
   }), 'workspace: archive sessions menu action')
+  const unarchive = async (sessionId: SessionId): Promise<void> => { await uiWorkspace.unarchiveSession(sessionId) }
   const browserInjected = (): WorkspaceBrowserInjected => ({
     settleWorkspaceAction: () => { workspaceActionRequest.set(null) },
     // Explicit group actions keep their target; unscoped New Session inherits
@@ -406,7 +407,7 @@ export function apply(ctx: Context, config: SyncedConfig<WorkspaceNavigationConf
     insertWorkspaceBefore: async (workspaceId, beforeWorkspaceId) => {
       await workspaces.insertBefore(workspaceId, beforeWorkspaceId)
     },
-    unarchiveSession: async (sessionId) => { await uiWorkspace.unarchiveSession(sessionId) },
+    unarchiveSession: unarchive,
     createWorkspace: input => workspaces.create(input),
     requestSearch: shortcutControls.search,
     requestAddWorkspace: shortcutControls.add,

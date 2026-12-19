@@ -40,7 +40,7 @@ export function copyKatexAsTex(event: ClipboardEvent, root: HTMLElement): void {
   // which needs a rendered element; an off-screen child of the root keeps the
   // Markdown styles that decide block layout while staying invisible.
   const container = root.ownerDocument.createElement('div')
-  container.style.cssText = 'position:fixed;top:0;left:-100000px;pointer-events:none'
+  container.className = 'pointer-events-none fixed top-0 -left-[100000px]'
   container.append(fragment)
   root.append(container)
   try {

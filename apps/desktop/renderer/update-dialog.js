@@ -45,8 +45,18 @@ function render(state) {
     button.type = 'button'
     button.textContent = label
     button.disabled = state.busyButton !== undefined
-    if (state.busyButton === index) button.setAttribute('aria-busy', 'true')
-    button.className = index === 0 ? 'primary' : 'secondary'
+    if (state.busyButton === index) {
+      button.setAttribute('aria-busy', 'true')
+      const spinner = document.createElement('span')
+      spinner.className = 'size-3.5 rounded-full border-2 border-current border-r-transparent'
+      spinner.setAttribute('aria-hidden', 'true')
+      button.prepend(spinner)
+    }
+    const variant = index === 0
+      ? 'primary bg-primary text-primary-foreground enabled:hover:bg-primary'
+      : 'secondary bg-muted enabled:hover:bg-accent'
+    button.className = `min-h-11 rounded-xl px-4 py-[9px] cursor-pointer text-sm/5.5 font-medium disabled:cursor-default disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-primary
+      aria-busy:flex aria-busy:items-center aria-busy:justify-center aria-busy:gap-2 aria-busy:opacity-100! ${variant}`
     button.addEventListener('click', () => { respond(index) })
     document.getElementById('actions').append(button)
   }

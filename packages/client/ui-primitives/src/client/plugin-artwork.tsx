@@ -75,11 +75,7 @@ export const PluginArtworkSearch = ({ size = 36, className }: IconProps) => {
         <g transform="matrix(0.0119394 -0.00173904 0.00173904 0.0119394 15.7661 16.2159)">
           <foreignObject x="-958.94" y="-958.94" width="1917.88" height="1917.88">
             <div
-              style={{
-                background: 'conic-gradient(from 90deg, rgb(65, 225, 172) 0deg, rgb(101, 142, 255) 62.0619deg, rgb(65, 225, 172) 360deg)',
-                height: '100%',
-                width: '100%',
-              }}
+              className="size-full [background:conic-gradient(from_90deg,_rgb(65,_225,_172)_0deg,_rgb(101,_142,_255)_62.0619deg,_rgb(65,_225,_172)_360deg)]"
             />
           </foreignObject>
         </g>

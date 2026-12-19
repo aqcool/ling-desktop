@@ -5,7 +5,7 @@ import type { SessionReference } from '@deepseek-ai/dsh-api-session-controller/c
 import type { SidebarSessionViewSnapshot } from '../session-views.ts'
 import type {} from '../contract/slots.ts'
 import { isAutoFullscreen } from './SidebarRight.tsx'
-import css from './SidebarRight.module.css'
+import css from './SidebarRight.styles.ts'
 
 /** Root-only retained Session targets, their committed mount lifetimes, and the frame width rule. */
 export interface RightbarRootInjected {

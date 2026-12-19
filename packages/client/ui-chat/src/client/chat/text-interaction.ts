@@ -113,7 +113,7 @@ export function useTextInteraction(
   const [active, setActive] = useState<TextInteractionBinding['active']>(null)
   const dismiss = useCallback(() => {
     target.current = null
-    if (surfaceRef.current !== null) surfaceRef.current.style.visibility = 'hidden'
+    if (surfaceRef.current !== null) surfaceRef.current.classList.add('invisible')
     setActive(null)
   }, [surfaceRef])
   useEffect(dismiss, [registeredIds, dispatchInteraction, dismiss])
@@ -148,7 +148,7 @@ export function useTextInteraction(
       anchor = { left: x, right: x + 1, top: y, bottom: y + 1 }
     }
     if (anchor === undefined || !intersects(anchor, visible) || visible.right <= visible.left || visible.bottom <= visible.top) {
-      surface.style.visibility = 'hidden'
+      surface.classList.add('invisible')
       return
     }
     const gap = 8
@@ -168,7 +168,7 @@ export function useTextInteraction(
     const scaleY = root.offsetHeight === 0 ? 1 : rootRect.height / root.offsetHeight
     surface.style.left = `${(left - rootRect.left) / scaleX - root.clientLeft + root.scrollLeft}px`
     surface.style.top = `${(top - rootRect.top) / scaleY - root.clientTop + root.scrollTop}px`
-    surface.style.visibility = 'visible'
+    surface.classList.remove('invisible')
   }, [dismiss, rootRef, surfaceRef])
 
   // The surface's measured dimensions are needed after its Slot owner renders, before paint.

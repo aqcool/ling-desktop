@@ -76,7 +76,6 @@ describe('account greeting on the blank home of the default web profile', () => 
         await page.clock.setFixedTime(fixedTime)
         await page.goto(scaffold.authenticatedUrl)
         await page.locator('[data-composer-input]').waitFor()
-        await page.locator('[data-signed-out="false"]').getByText(PROFILE_NAME, { exact: true }).waitFor()
         if (greets) await page.locator(HEADLINE_SLOT).locator(DEFAULT_HEADLINE_OUTLET).waitFor({ state: 'detached' })
         observations.push(
           `## ${locale} ${localTime}`,

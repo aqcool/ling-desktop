@@ -1,19 +1,13 @@
 /** Portaled child menu presentation; interaction state belongs to useMenuSubmenu. */
 import { useCallback } from 'react'
-import type { CSSProperties, MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent, ReactNode } from 'react'
-import { createPortal } from 'react-dom'
+import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent, ReactNode } from 'react'
 import clsx from 'clsx'
 import { menuHoverAllowed, type useMenuSubmenu } from './useMenuSubmenu.ts'
 import { menuIconColumns, MenuRow, renderMenuDecoration } from './MenuRow.tsx'
-import { IconChevronLeftOutlineRegular } from './icons/index.tsx'
-import type { MenuItem } from './Menu.tsx'
-import { MenuSurface } from './MenuSurface.tsx'
-import css from './Menu.module.css'
-
-/** Name the parent card anchor, and hide the child card until its layout is known. */
-function anchors(submenu: ReturnType<typeof useMenuSubmenu>, hidden: boolean): CSSProperties & Record<`--dsh-submenu-${string}`, string> {
-  return { '--dsh-submenu-parent': submenu.parentAnchor, ...hidden ? { visibility: 'hidden' } : {} }
-}
+import { ChevronLeft } from 'lucide-react'
+import type { MenuItem } from './MenuNavigation.tsx'
+import { DropdownMenuPortal, DropdownMenuSeparator, DropdownMenuSubContent } from './components/ui/dropdown-menu.tsx'
+import css from './Menu.styles.ts'
 
 /** One child entry row, with its own click handler bound to that entry's id. */
 function SubmenuEntryRow({ item, reserveIcon, onSelect }: {
@@ -56,22 +50,26 @@ export function SubmenuPanel({ entry, submenu, compact, dense, contextual, backL
     event.stopPropagation()
     afterSelection()
   }, [afterSelection])
-  return createPortal(<MenuSurface ref={submenu.panelRef} compact={compact}
-    className={clsx(css.submenu, css.scrollable, dense && css.denseList, compact && css.compactList)}
-    style={anchors(submenu, submenu.hidden)}
-    data-submenu-layout={submenu.measured ? submenu.page ? 'page' : 'side' : undefined}
-    data-contextual={contextual ? '' : undefined} role="menu" onPointerEnter={submenu.cancelClose}
-    onPointerLeave={onPanelPointerLeave}
-    onContextMenu={contextual ? onPanelContextMenu : undefined}
-    onClick={onPanelClick}>
-    {submenu.page && <>
-      <MenuRow data-menu-back="" icon={<IconChevronLeftOutlineRegular className={css.check} />}
-        onClick={submenu.returnToParent}>{backLabel}</MenuRow>
-      <div className={css.separator} role="separator" />
-    </>}
-    <div className={css.viewport} role="presentation">
-      {entry.submenu.map(sub => 'type' in sub ? renderMenuDecoration(sub)
-        : <SubmenuEntryRow key={sub.id} item={sub} reserveIcon={columns.has(sub)} onSelect={onSelect} />)}
-    </div>
-  </MenuSurface>, document.body)
+  return <DropdownMenuPortal container={document.body}>
+    <DropdownMenuSubContent loop collisionPadding={12} onEntryFocus={submenu.focusPanel}
+      sideOffset={submenu.page ? submenu.pageOffset : 4} alignOffset={submenu.page ? submenu.rowOffset : 0}
+      className={clsx(css.submenu, css.scrollable, dense && css.denseList, compact && css.compactList)}
+      ref={submenu.panelRef}
+      style={{ visibility: submenu.hidden ? 'hidden' : undefined }}
+      data-submenu-layout={submenu.measured ? submenu.page ? 'page' : 'side' : undefined}
+      data-contextual={contextual ? '' : undefined} role="menu" onPointerEnter={submenu.cancelClose}
+      onPointerLeave={onPanelPointerLeave}
+      onContextMenu={contextual ? onPanelContextMenu : undefined}
+      onClick={onPanelClick}>
+      {submenu.page && <>
+        <MenuRow data-menu-back="" icon={<ChevronLeft className={css.check} />}
+          onClick={submenu.returnToParent}>{backLabel}</MenuRow>
+        <DropdownMenuSeparator className={css.separator} />
+      </>}
+      <div className={css.viewport} role="presentation">
+        {entry.submenu.map(sub => 'type' in sub ? renderMenuDecoration(sub)
+          : <SubmenuEntryRow key={sub.id} item={sub} reserveIcon={columns.has(sub)} onSelect={onSelect} />)}
+      </div>
+    </DropdownMenuSubContent>
+  </DropdownMenuPortal>
 }

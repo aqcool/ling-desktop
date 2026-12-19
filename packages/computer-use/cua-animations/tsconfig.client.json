@@ -8,7 +8,7 @@
   "include": [
     "src/client",
     "src/cue.ts",
-    "src/css-modules.d.ts"
+    "src/assets.d.ts"
   ],
   "references": [
     {

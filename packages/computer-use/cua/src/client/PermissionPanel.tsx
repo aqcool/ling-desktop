@@ -1,6 +1,9 @@
 /** Native permission status, runtime preferences, and revocable application consent on the existing plugin page. */
 import { useCallback, useEffect, useId, useState, type ReactNode } from 'react'
-import { Button, IconLayersOutlineRegular, IconSettingsOutlineRegular, IconWarningOutlineRegular, Modal, Switch, Toast } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import {
+  DialogContent, Dialog, DialogFooter, DialogHeader, DialogTitle, UiButton, UiSwitch, IconLayersOutlineRegular,
+  IconSettingsOutlineRegular, IconWarningOutlineRegular, Toast,
+} from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { assertNever } from '@deepseek-ai/dsh-util-values'
 import type { InjectFace, PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
@@ -8,7 +11,7 @@ import type { ConfigForm } from '@deepseek-ai/dsh-client-ui-settings/client'
 import type { CuaApplicationGrant, CuaSystemPermissionState } from '../access-types.ts'
 import type { PermissionFace, PermissionView } from './controller.ts'
 import type { CuaPermissionLocaleKey, NS } from './locales.ts'
-import css from './PermissionPanel.module.css'
+import css from './PermissionPanel.styles.ts'
 
 /** Renderer-bound permission observation and localized controls. */
 export type PermissionProps = InjectFace<PermissionFace> & PropsLocale<typeof NS>
@@ -81,10 +84,10 @@ function TogglePreference({
   return <div>
     <div className={css.permission}>
       <div><strong>{t(titleKey)}</strong><p id={descriptionId}>{t(bodyKey)}</p></div>
-      <Switch checked={form.value?.[field] !== true} label={t(titleKey)} describedBy={descriptionId}
+      <UiSwitch checked={form.value?.[field] !== true} aria-label={t(titleKey)} aria-describedby={descriptionId}
         className={query.value === null ? css.pendingHint : undefined}
         disabled={form.status !== 'ready' || !form.writable || query.value === null || state.changing || saving}
-        onChange={saveVisible} />
+        onCheckedChange={saveVisible} />
     </div>
     {error !== null && <div className={css.notice} role="alert">
       <span className={css.error}>{t('settingFailed', { message: error })}</span>
@@ -103,14 +106,14 @@ function SystemInputSetting({ t, useCuaPermissions, useCuaInputPreference, setSy
   return <div>
     <div className={css.permission}>
       <div><strong>{t('allowInputTitle')}</strong><p>{t('allowInputBody')}</p></div>
-      <Switch checked={systemInput.value?.blocked === false} label={t('allowInputTitle')}
+      <UiSwitch checked={systemInput.value?.blocked === false} aria-label={t('allowInputTitle')}
         className={systemInput.value === null ? css.pendingHint : undefined}
         disabled={form.status !== 'ready' || !form.writable || !systemInput.value?.writable || changing || saving || systemInput.busy || systemInput.error !== null}
-        onChange={saveAllowed} />
+        onCheckedChange={saveAllowed} />
     </div>
     {failure !== null && <div className={css.notice} role="alert">
       <span className={css.error}>{t('settingFailed', { message: failure })}</span>
-      {systemInput.error !== null && <Button size="sm" variant="outline" onClick={refresh}>{t('retry')}</Button>}
+      {systemInput.error !== null && <UiButton type="button" variant="outline" size="sm" onClick={refresh}>{t('retry')}</UiButton>}
     </div>}
   </div>
 }
@@ -156,7 +159,7 @@ function AppAction({ app, disabled, label, onAction }: {
   readonly onAction: PermissionProps['revoke']
 }) {
   const act = useCallback((): void => { onAction(app.id) }, [app.id, onAction])
-  return <Button size="sm" variant="outline" disabled={disabled} onClick={act}>{label}</Button>
+  return <UiButton type="button" variant="outline" size="sm" disabled={disabled} onClick={act}>{label}</UiButton>
 }
 
 function Applications({ title, apps, icons, iconsBusy, iconsFailed, onAction, label, disabled }: {
@@ -207,12 +210,12 @@ function PermissionAction({ permission, granted, busy, request, openSettings, t 
 }) {
   const requestPermission = useCallback(() => { request(permission) }, [permission, request])
   const openPermissionSettings = useCallback(() => { openSettings(permission) }, [openSettings, permission])
-  if (granted === false) return <Button size="sm" variant="primary" className={css.permissionAction} disabled={busy}
-    onClick={requestPermission}>{t('request')}</Button>
-  return <Button size="sm" variant="outline" className={css.permissionAction} disabled={busy}
+  if (granted === false) return <UiButton type="button" size="sm" className={css.permissionAction} disabled={busy}
+    onClick={requestPermission}>{t('request')}</UiButton>
+  return <UiButton type="button" variant="outline" size="sm" className={css.permissionAction} disabled={busy}
     title={t('settings')} onClick={openPermissionSettings}>
     {t(granted === true ? 'granted' : 'unknown')}<IconSettingsOutlineRegular size={14} aria-hidden="true" />
-  </Button>
+  </UiButton>
 }
 
 function UnknownStatus({ loading, t }: Pick<PermissionProps, 't'> & { loading: boolean }) {
@@ -256,7 +259,7 @@ function WindowsGuidance({ system, error, busy, refresh, t }: Pick<PermissionPro
   return <div className={css.guidance} data-cua-guidance>
     {error !== null && <NoticeBox tone="danger" role="alert"
       title={t('windowsHelperFailed', { message: error })} body={t('queryFailedHint')}
-      action={<Button size="sm" variant="outline" disabled={busy} onClick={refresh}>{t('retry')}</Button>} />}
+      action={<UiButton type="button" variant="outline" size="sm" disabled={busy} onClick={refresh}>{t('retry')}</UiButton>} />}
     {/* Standing desktop conditions are notes so that opening the page does not interrupt assistive technology. */}
     {error === null && system !== null && <>
       {system.sessionLocked === true && <NoticeBox tone="danger" role="note"
@@ -320,7 +323,7 @@ export function PermissionPanel(props: PermissionPanelProps) {
             ? t('queryFailed', { message: state.system.error })
             : t('providerLookupFailed', { message: providerError })}
           body={t('queryFailedHint')}
-          action={<Button size="sm" variant="outline" disabled={busy} onClick={refresh}>{t('retry')}</Button>} />}
+          action={<UiButton type="button" variant="outline" size="sm" disabled={busy} onClick={refresh}>{t('retry')}</UiButton>} />}
         {(observed !== null || loading) && <p
           className={observed === null ? css.pendingHint : undefined}
           aria-hidden={observed === null || undefined}
@@ -348,7 +351,7 @@ export function PermissionPanel(props: PermissionPanelProps) {
       <div className={css.card}>
         {(['applications', 'icons'] as const).map(key => state[key].error !== null && <div className={css.notice} role="alert" key={key}>
           <span className={css.error}>{t(key === 'applications' ? 'applicationsFailed' : 'iconsFailed', { message: state[key].error })}</span>
-          <Button size="sm" variant="outline" disabled={transitioning || state[key].busy} onClick={refresh}>{t('retry')}</Button>
+          <UiButton type="button" variant="outline" size="sm" disabled={transitioning || state[key].busy} onClick={refresh}>{t('retry')}</UiButton>
         </div>)}
         {apps === null ? <p className={css.emptyState}><span className={css.appsPlaceholder} aria-hidden>{t('noApps')}</span></p> : <>
           {apps.allowedApps.length === 0 && apps.blockedApps.length === 0 && <p className={css.emptyState}>{t('noApps')}</p>}
@@ -374,16 +377,24 @@ export function PermissionSetup({ t, refresh, useCuaPermissions, onDismiss, onOp
   const ready = state.value !== null && state.error === null
     && systemReady(state.value)
   useEffect(() => { if (ready && !state.busy) onDismiss() }, [ready, state.busy, onDismiss])
-  return <Modal open={!ready && (state.value !== null || (!state.busy && state.error !== null))}
-    title={t(state.value?.platform === 'windows' ? 'windowsSetupTitle' : 'setupTitle')} closeLabel={t('close')} onClose={onDismiss}
-    footer={<>
-      <Button variant="ghost" onClick={onDismiss}>{t('later')}</Button>
-      <Button variant="primary" data-modal-autofocus onClick={onOpenDetails}>{t('openSetup')}</Button>
-    </>}>
-    <p>{t(state.error !== null ? 'setupQueryFailed' : state.value?.platform !== 'windows' ? 'setupBody'
-      : state.value.sessionLocked === null ? 'windowsSessionUnknown'
-        : state.value.sessionLocked ? 'windowsSetupBody' : 'windowsCaptureUnavailable')}</p>
-  </Modal>
+  return <Dialog open={!ready && (state.value !== null || (!state.busy && state.error !== null))} onOpenChange={onDismiss}>
+    <DialogContent className="flex max-h-[calc(100dvh-48px)] flex-col overflow-hidden" aria-label={t(state.value?.platform === 'windows' ? 'windowsSetupTitle' : 'setupTitle')} aria-describedby={undefined} closeLabel={t('close')}>
+      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
+        <DialogHeader className="pr-6">
+          <DialogTitle>{t(state.value?.platform === 'windows' ? 'windowsSetupTitle' : 'setupTitle')}</DialogTitle>
+        </DialogHeader>
+        <div>
+          <p>{t(state.error !== null ? 'setupQueryFailed' : state.value?.platform !== 'windows' ? 'setupBody'
+            : state.value.sessionLocked === null ? 'windowsSessionUnknown'
+              : state.value.sessionLocked ? 'windowsSetupBody' : 'windowsCaptureUnavailable')}</p>
+        </div>
+      </div>
+      <DialogFooter>
+        <UiButton type="button" variant="ghost" onClick={onDismiss}>{t('later')}</UiButton>
+        <UiButton type="button" data-modal-autofocus onClick={onOpenDetails}>{t('openSetup')}</UiButton>
+      </DialogFooter>
+    </DialogContent>
+  </Dialog>
 }
 
 /** @param props Shared operation outcome, independent of page lifetime. @returns The existing global toast presentation. */

@@ -1,3 +1,5 @@
+import { Button } from './components/ui/button.tsx'
+import { Collapsible, CollapsibleTrigger } from './components/ui/collapsible.tsx'
 interface FoldToggleProps {
   className: string | undefined
   expanded: boolean
@@ -20,14 +22,13 @@ export function FoldToggle({
   className, expanded, hidden, labels, onToggle,
 }: FoldToggleProps) {
   return (
-    <button
-      type="button"
-      className={className}
-      aria-expanded={expanded}
-      aria-label={expanded ? labels.collapseAria : labels.expandAria(hidden)}
-      onClick={onToggle}
-    >
-      {expanded ? labels.collapse : labels.expand(hidden)}
-    </button>
+    <Collapsible open={expanded} onOpenChange={onToggle} className="contents">
+      <CollapsibleTrigger asChild>
+        <Button type="button" variant="ghost" size="sm" className={className}
+          aria-label={expanded ? labels.collapseAria : labels.expandAria(hidden)}>
+          {expanded ? labels.collapse : labels.expand(hidden)}
+        </Button>
+      </CollapsibleTrigger>
+    </Collapsible>
   )
 }

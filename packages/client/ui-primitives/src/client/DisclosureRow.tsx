@@ -1,10 +1,16 @@
-import { memo, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
-import clsx from 'clsx'
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './components/ui/collapsible.tsx'
+import { Button } from './components/ui/button.tsx'
+import { memo, type MouseEvent, type ReactNode } from 'react'
+import { MotionConfig, motion } from 'motion/react'
 import { IconChevronDownOutlineRegular, IconChevronUpOutlineRegular } from './icons/index.tsx'
 import { TextShimmer } from './TextShimmer.tsx'
-import css from './DisclosureRow.module.css'
+import { cn } from './lib/utils.ts'
 
-/** Shared 24px process row: tertiary text and icons, secondary on hover. */
+function stopLeadingClick(event: MouseEvent<HTMLButtonElement>) { event.stopPropagation() }
+
+const EASE_OUT = [0.23, 1, 0.32, 1] as const
+
+/** Shared 24px process row styled with Kokonut UI AI Tool Calls rail & reveal motion. */
 export interface DisclosureRowProps {
   icon: ReactNode
   title: string
@@ -37,9 +43,6 @@ export interface DisclosureRowProps {
 /**
  * Render one disclosure header and its controlled expanded content.
  * An open row that is not expandable keeps its icon in place of the chevron and offers no toggle.
- * Shallow prop comparison requires stable callbacks and React nodes to skip unchanged renders.
- * @param props - Visual content, controlled state, and interaction policy.
- * @returns the disclosure row.
  */
 export const DisclosureRow = memo(function DisclosureRow({
   icon,
@@ -63,20 +66,18 @@ export const DisclosureRow = memo(function DisclosureRow({
   titleClassName,
 }: DisclosureRowProps) {
   const rowExpands = expandable && expandOnRowClick
-  const toggleFromLeading = (event: MouseEvent<HTMLButtonElement>) => {
-    event.stopPropagation()
-    onToggle()
-  }
-  const toggleFromKeyboard = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (!rowExpands || (event.key !== 'Enter' && event.key !== ' ')) return
-    event.preventDefault()
-    onToggle()
-  }
   const collapsedLeading = previewChevron
     ? (
       <>
-        <span className={css.iconIdle}>{icon}</span>
-        <IconChevronDownOutlineRegular className={clsx(chevronClassName, css.chevronHover)} />
+        <span className="inline-flex items-center justify-center transition-opacity duration-150 group-hover/row:opacity-0">
+          {icon}
+        </span>
+        <IconChevronDownOutlineRegular
+          className={cn(
+            'chevronHover absolute opacity-0 transition-opacity duration-150 group-hover/row:opacity-100',
+            chevronClassName,
+          )}
+        />
       </>
     )
     : icon
@@ -85,41 +86,81 @@ export const DisclosureRow = memo(function DisclosureRow({
     : collapsedLeading
 
   return (
-    <div className={clsx(css.root, className)} data-open={open || undefined}>
-      <div className={css.header} data-disclosure-header data-has-accessory={!!headerAccessory || undefined}>
+    <MotionConfig reducedMotion="user">
+      <Collapsible open={open} onOpenChange={onToggle} className={cn('min-w-0', className)} data-open={open || undefined}>
         <div
-          className={clsx(css.row, rowClassName)}
-          data-disclosure-row
-          data-expandable={rowExpands || undefined}
-          role={rowExpands ? 'button' : undefined}
-          tabIndex={rowExpands ? 0 : undefined}
-          aria-expanded={rowExpands ? open : undefined}
-          onClick={rowExpands ? onToggle : undefined}
-          onKeyDown={rowExpands ? toggleFromKeyboard : undefined}
+          className="flex min-h-6 items-center gap-1.5"
+          data-disclosure-header=""
+          data-has-accessory={!!headerAccessory || undefined}
         >
-          {expandable && !rowExpands ? (
-            <button
-              type="button"
-              className={clsx(css.leading, leadingClassName)}
-              aria-label={title}
-              aria-expanded={open}
-              onClick={toggleFromLeading}
+          <div
+            className={cn(
+              'group/row inline-flex min-h-6 min-w-0 items-center gap-1.5 rounded-md text-[length:max(0.625rem,calc(var(--dsh-content-font-size,var(--text-sm))_-_0.125rem))] leading-normal text-muted-foreground transition-colors hover:text-muted-foreground',
+              !headerAccessory && 'w-full',
+              rowExpands && 'relative select-none',
+              rowClassName,
+            )}
+            data-disclosure-row=""
+            data-expandable={rowExpands || undefined}
+          >
+            {rowExpands && (
+              <CollapsibleTrigger asChild>
+                <Button variant="ghost" type="button" aria-label={title}
+                  className="absolute inset-0 h-full w-full cursor-pointer p-0" />
+              </CollapsibleTrigger>
+            )}
+            {expandable && !rowExpands ? (
+              <CollapsibleTrigger asChild>
+                <Button variant="ghost" size="icon-xs"
+                  type="button"
+                  className={cn(
+                    'relative inline-flex size-4 [&_svg]:size-3.5 shrink-0 cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-inherit',
+                    leadingClassName,
+                  )}
+                  aria-label={title}
+                  aria-expanded={open}
+                  onClick={stopLeadingClick}
+                >
+                  {leading}
+                </Button>
+              </CollapsibleTrigger>
+            ) : (
+              <span
+                className={cn(
+                  'relative inline-flex size-4 [&_svg]:size-3.5 shrink-0 items-center justify-center text-inherit',
+                  rowExpands && 'pointer-events-none',
+                  leadingClassName,
+                )}
+              >
+                {leading}
+              </span>
+            )}
+            <TextShimmer
+              active={running}
+              className={cn('min-w-0 flex-1', rowExpands && 'relative pointer-events-none [&_a]:pointer-events-auto [&_button]:pointer-events-auto', contentClassName)}
+              contentClassName={cn('flex min-w-0 items-center gap-1.5', contentLayoutClassName)}
             >
-              {leading}
-            </button>
-          ) : (
-            <span className={clsx(css.leading, leadingClassName)}>
-              {leading}
-            </span>
-          )}
-          <TextShimmer active={running} className={contentClassName} contentClassName={contentLayoutClassName}>
-            <TextShimmer className={clsx(css.title, titleClassName)}>{title}</TextShimmer>
-            {(keepContentWhenOpen || !open) && collapsedContent}
-          </TextShimmer>
+              <TextShimmer className={cn('shrink-0 font-medium text-inherit', titleClassName)}>{title}</TextShimmer>
+              {(keepContentWhenOpen || !open) && collapsedContent}
+            </TextShimmer>
+          </div>
+          {headerAccessory}
         </div>
-        {headerAccessory}
-      </div>
-      {open && children}
-    </div>
+        {open && children != null && (
+          <CollapsibleContent asChild>
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: 'auto', opacity: 1 }}
+              transition={{ duration: 0.2, ease: EASE_OUT }}
+              className="overflow-hidden"
+            >
+              <div className="ml-[7.5px] mt-1 border-l border-border/70 pl-4">
+                {children}
+              </div>
+            </motion.div>
+          </CollapsibleContent>
+        )}
+      </Collapsible>
+    </MotionConfig>
   )
 })

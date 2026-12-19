@@ -1,8 +1,8 @@
 /** Computer Use action row: a localized action label over one logged `cua` call's arguments and result. */
 import { useEffect, useMemo, useState } from 'react'
 import {
-  DisclosureRow, IconCursorOutlineRegular, IconInspectOutlineRegular, IconKeyboardOutlineRegular, IconScreenshotOutlineRegular,
-  IconSparkleRegular, IconWindowOutlineRegular, TextShimmer,
+  UiButton, DisclosureRow, IconCursorOutlineRegular, IconInspectOutlineRegular, IconKeyboardOutlineRegular,
+  IconScreenshotOutlineRegular, IconSparkleRegular, IconWindowOutlineRegular, TextShimmer,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { SnapshotStore } from '@deepseek-ai/dsh-client-store'
 import type { InjectFace, PropsLocale, PropsRenderFactories } from '@deepseek-ai/dsh-client-ui-slots/client'
@@ -12,7 +12,7 @@ import { assertNever } from '@deepseek-ai/dsh-util-values'
 import { cuaActionModel, type CuaActionDetail, type CuaActionKind, type CuaActionModel } from './action-model.ts'
 import { keyChord, keyPlatformOf, modifiedLabel, type CuaKeyPlatform } from './key-notation.ts'
 import type { NS } from './locales.ts'
-import css from './ActionRow.module.css'
+import css from './ActionRow.styles.ts'
 
 /** What the browser knows about the computer the Host controls. */
 export interface CuaHostView {
@@ -271,10 +271,10 @@ function StartedActionRow({
                 : io}
             </div>
             {inspect !== undefined && (
-              <button type="button" className={css.inspectButton} onClick={inspect}>
+              <UiButton variant="ghost" size="sm" type="button" className={css.inspectButton} onClick={inspect}>
                 <IconInspectOutlineRegular />
                 {t('row.inspect')}
-              </button>
+              </UiButton>
             )}
           </div>
         )}

@@ -2,7 +2,7 @@
 import { selectSessionDirectory } from '@deepseek-ai/dsh-api-session-controller/client/directories'
 import { useCallback, useEffect, useState } from 'react'
 import type { TurnTailOwnerProps } from '@deepseek-ai/dsh-client-ui-chat/client'
-import { Button, IconChevronDownOutlineRegular, IconChevronUpOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, IconChevronDownOutlineRegular, IconChevronUpOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { GlobalStandardProps, InjectFace, PropsLocale, PropsRenderSlots, PropsRuntime, SessionStandardProps } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
 import type { PresentedOpenController } from './present-open.ts'
@@ -14,7 +14,6 @@ import type { NS } from './locales.ts'
 import { changesSummaryUrl, type ChangesReviewCoordinates, type ChangesSummary } from '../changes.ts'
 import { presentedFileUrl } from '../presented.ts'
 import { PresentedFileCard } from './PresentedFileCard.tsx'
-import css from './Deliverables.module.css'
 
 interface DeliverablesMatch { changes: ChangesTurnData | null; presented: readonly PresentedPath[] }
 
@@ -117,19 +116,20 @@ export function Deliverables({
     if (host === null) void reloadPresentedHost()
   }, [host, reloadPresentedHost])
   const retryPresentedHost = useCallback((): void => { void reloadPresentedHost() }, [reloadPresentedHost])
+  const buttonHandlers = { onClick: () => { setExpanded(value => !value) } }
   return <>
     {changes !== null && <TurnChangedFiles changes={changes} t={t} sessionId={sessionId}
       useChangesDiff={useChangesDiff} loadChangesDiff={loadChangesDiff} openChangesReview={openChangesReview} />}
     {matched.presented.length > 0 && <div
-      className={css.root}
+      className="@container mt-1 flex min-w-0 flex-col gap-4 [--deliverable-fill:var(--card)] [--deliverable-hover:var(--accent)] data-[after-changes=true]:mt-0"
       data-after-changes={changes !== null || undefined}
     >
-      {host === 'error' && <div className={css.hostStatus}>
+      {host === 'error' && <div className="flex items-center gap-2 text-xs leading-4.5 text-muted-foreground">
         <span>{t('presented.hostError')}</span>
-        <Button size="sm" onClick={retryPresentedHost}>{t('presented.retry')}</Button>
+        <UiButton type="button" variant="ghost" size="sm" onClick={retryPresentedHost}>{t('presented.retry')}</UiButton>
       </div>}
-      {host !== null && host !== 'error' && !host.available && <span className={css.hostStatus}>{t('presented.unavailable')}</span>}
-      <div className={css.presented} data-presented-files-row data-single={matched.presented.length === 1 ? true : undefined}>
+      {host !== null && host !== 'error' && !host.available && <span className="flex items-center gap-2 text-xs leading-4.5 text-muted-foreground">{t('presented.unavailable')}</span>}
+      <div className="grid min-w-0 grid-cols-2 gap-2.5 data-[single=true]:grid-cols-1 @max-[620px]:grid-cols-1" data-presented-files-row data-single={matched.presented.length === 1 ? true : undefined}>
         {presented.map(file => <PresentedFileRow key={`${file.seq}:${file.index}`} file={file} cwd={cwd}
           phase={states[presentedFileUrl(sessionId, file.seq, file.index)]}
           host={host === 'error' ? null : host} t={t} openFile={openFile}
@@ -142,13 +142,13 @@ export function Deliverables({
             onAction: (action, application) => openPresented(sessionId, file.seq, file.index, action, application),
           })} />)}
       </div>
-      {collapsible && <button type="button" className={css.toggle}
+      {collapsible && <UiButton variant="ghost" size="sm" type="button" className="inline-flex min-w-0 items-center gap-1 self-center px-[11px] py-px leading-4.5 [&_svg]:size-3.5 [&_svg]:flex-none"
         aria-expanded={expanded}
         aria-label={t(expanded ? 'presented.collapseAria' : 'presented.expandAria', { count: matched.presented.length })}
-        onClick={() => { setExpanded(value => !value) }}>
+        {...buttonHandlers}>
         <span>{t(expanded ? 'presented.collapse' : 'presented.all', { count: matched.presented.length })}</span>
         {expanded ? <IconChevronUpOutlineRegular /> : <IconChevronDownOutlineRegular />}
-      </button>}
+      </UiButton>}
     </div>}
   </>
 }

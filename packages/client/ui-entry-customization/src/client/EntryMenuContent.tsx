@@ -1,11 +1,18 @@
 /** Folded Conversation Views, plugin discovery while reachable, and creation. */
 import { useCallback } from 'react'
 import {
-  Button, IconCheckOutlineRegular, IconPinOutlineRegular, IconPluginPinwheelOutlineRegular, IconPlusOutlineRegular, MenuItemButton, Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+  UiTooltip,
+  IconCheckOutlineRegular,
+  IconPinOutlineRegular,
+  IconPluginPinwheelOutlineRegular,
+  IconPlusOutlineRegular,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { HostObservable, InjectFace, PropsLocale, PropsRenderFactories, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from '@deepseek-ai/dsh-client-ui-sidebar/client'
-import css from './EntryMenu.module.css'
 
 /** Navigation region whose More menu hosts one registration. */
 export type EntryRegion = 'sidebar' | 'conversation' | 'rightbar'
@@ -47,25 +54,30 @@ function EntryMenuRow({ entry, region, onDismiss, onOpen, onPinnedChange, t, ren
 }) {
   const open = useCallback((): void => { onDismiss(); onOpen(entry.id) }, [entry.id, onDismiss, onOpen])
   const pin = useCallback((): void => { onDismiss(); onPinnedChange(entry.id, true) }, [entry.id, onDismiss, onPinnedChange])
-  return <div className={region === 'sidebar' ? css.sidebarEntry : undefined}>
-    <MenuItemButton current={entry.active === true} icon={region === 'sidebar' ? (
-      <span className={css.entryIcon} aria-hidden="true">
+  return <div className={region === 'sidebar' ? 'group relative hover:[&>[role=menuitem]]:bg-accent' : undefined}>
+    <DropdownMenuItem aria-current={entry.active === true ? 'page' : undefined} onSelect={open}>{region === 'sidebar' ? (
+      <span className="inline-flex items-center justify-center size-4 flex-none" aria-hidden="true">
         {renderFactorySlot('sidebar.panel.icon', { id: entry.id, size: 16, active: entry.active === true })}
       </span>
     ) : undefined}
-    onSelect={open}>
-      <span className={css.entryName}>
-        <span className={css.entryTitle}>{entry.label}</span>
-        {entry.active === true && <IconCheckOutlineRegular size={16} className={css.activeMark} />}
-      </span>
-    </MenuItemButton>
-    {region === 'sidebar' && <span className={css.pinAnchor}>
-      <Tooltip label={t('pinTooltip')} side="bottom" align="end" delayMs={500} portal>
-        <Button size="sm" role="menuitem" className={css.pinButton} aria-label={t('pin', { name: entry.label })}
-          onClick={pin}>
-          <IconPinOutlineRegular size={14} />
-        </Button>
-      </Tooltip>
+    <span className={region === 'sidebar' ? 'flex items-center gap-2 pr-7' : 'flex items-center gap-2'}>
+      <span className="min-w-0 [overflow-wrap:anywhere] whitespace-normal">{entry.label}</span>
+      {entry.active === true && <IconCheckOutlineRegular size={16} className={region === 'sidebar'
+        ? "flex-none ml-auto absolute right-[9px] top-1/2 -translate-y-1/2 opacity-0 pointer-events-none [@media(hover:hover)]:opacity-100 [@media(hover:hover)]:group-hover:opacity-0 [@media(hover:hover)]:[html[data-input-modality='keyboard']_.group:focus-within_&]:opacity-0"
+        : 'flex-none ml-auto'} />}
+    </span>
+    </DropdownMenuItem>
+    {region === 'sidebar' && <span className="absolute right-1.5 top-0 bottom-0 flex items-center [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:[html[data-input-modality='keyboard']_.group:focus-within_&]:opacity-100">
+      <UiTooltip delayMs={500}>
+        <TooltipTrigger asChild>
+          <DropdownMenuItem className="size-[22px] justify-center p-0"
+            aria-label={t('pin', { name: entry.label })}
+            onSelect={pin}>
+            <IconPinOutlineRegular size={14} />
+          </DropdownMenuItem>
+        </TooltipTrigger>
+        <TooltipContent side="bottom" portal align="end">{t('pinTooltip')}</TooltipContent>
+      </UiTooltip>
     </span>}
   </div>
 }
@@ -85,13 +97,13 @@ export function EntryMenuContent({
   return <>
     {moreEntries.map(entry => <EntryMenuRow key={entry.id} entry={entry} region={region} onDismiss={onDismiss}
       onOpen={onOpen} onPinnedChange={onPinnedChange} t={t} renderFactorySlot={renderFactorySlot} />)}
-    {browsable && <MenuItemButton separatorBefore={moreEntries.length > 0} icon={<IconPluginPinwheelOutlineRegular size={16} />}
-      onSelect={install}>
-      {t('install')}
-    </MenuItemButton>}
-    <MenuItemButton icon={<IconPlusOutlineRegular size={16} />} separatorBefore={!browsable && moreEntries.length > 0}
-      onSelect={create}>
-      {t('create')}
-    </MenuItemButton>
+    {region !== 'conversation' && <>
+      {browsable && <div className="ling-menu-item-wrap relative">{moreEntries.length > 0 && <DropdownMenuSeparator className="ling-menu-separator [.ling-menu-item-wrap:first-child>&]:hidden [.ling-menu-separator+.ling-menu-item-wrap>&]:hidden" />}<DropdownMenuItem onSelect={install}>{<IconPluginPinwheelOutlineRegular size={16} />}
+        {t('install')}
+      </DropdownMenuItem></div>}
+      <div className="ling-menu-item-wrap relative">{!browsable && moreEntries.length > 0 && <DropdownMenuSeparator className="ling-menu-separator [.ling-menu-item-wrap:first-child>&]:hidden [.ling-menu-separator+.ling-menu-item-wrap>&]:hidden" />}<DropdownMenuItem onSelect={create}>{<IconPlusOutlineRegular size={16} />}
+        {t('create')}
+      </DropdownMenuItem></div>
+    </>}
   </>
 }

@@ -1,10 +1,11 @@
 /** Shared value rendering for JSON details and lazy runtime objects with identity links. */
 
+import { UiButton, CollapsibleTrigger, Collapsible, CollapsibleContent } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { useCallback, useMemo, useState, useSyncExternalStore } from 'react'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { InspectorObjects, InspectorObjectReference } from './objects.ts'
 import { InspectorObjectValue, type InspectorObjectEntry } from './object-value.ts'
-import css from './inspector.module.css'
+import css from './inspector.styles.ts'
 
 /** Original value and Session-local reference navigation. */
 export type InspectorObjectTreeProps = PropsLocale<'session-inspector'> & {
@@ -68,26 +69,32 @@ function ObjectBranch({ value, name, path, ancestors, root, accessor, absent, na
   if (absent) return <li>{field}<span className={css.objectMuted}>{t('object.absent')}</span></li>
   if (accessor) return <li>{field}<span className={css.objectMuted}>{t('object.accessor')}</span></li>
   const reference = content.reference
-  const link = reference === undefined || navigation === undefined ? undefined : <button type="button" className={css.objectReference}
-    onClick={(event) => { event.preventDefault(); event.stopPropagation(); navigation.navigate(reference) }}>
+  const buttonHandlers = {
+    onClick: (event) => { event.preventDefault(); event.stopPropagation(); if (reference !== undefined) navigation?.navigate(reference) },
+  } satisfies React.ComponentProps<typeof UiButton>
+  const link = reference === undefined || navigation === undefined ? undefined : <UiButton variant="ghost" size="sm" type="button" className={css.objectReference}
+    {...buttonHandlers}>
     ↗ {t(`object.${reference.kind}`)} · {reference.identity}
-  </button>
+  </UiButton>
   if (reference !== undefined && (reference.kind !== 'nodeData' || content.circular !== undefined)) return <li>{field}{link}</li>
   if (content.circular !== undefined) return <li>{field}<span className={css.objectMuted}>↩ {content.circular}</span></li>
   // oxlint-disable-next-line typescript/no-non-null-assertion -- Accessors, references, cycles, and read errors return above.
   const display = content.display!
   if (!display.expandable) return <li>{field}<span className={css.objectValue}>{display.label}</span></li>
-  return <li><details open={expanded} onToggle={(event) => { setExpanded(event.currentTarget.open) }}>
-    <summary>{field}{link} <span className={css.objectMuted}>{display.label}</span></summary>
-    {expanded && <ul>
-      {content.entries.slice(0, limit).map(({ key, properties, ...entry }) => <ObjectBranch key={key} {...entry}
-        name={properties ? t('object.properties') : entry.name}
-        path={properties ? path : `${path}.${entry.name}`} ancestors={children} navigation={navigation} t={t} />)}
-      {content.entries.length === 0 && <li className={css.objectMuted}>{t('object.empty')}</li>}
-      {content.entries.length > limit && <li><button type="button" className={css.objectReference}
-        onClick={() => { setLimit(value => value + PAGE_SIZE) }}>{t('object.more')}</button></li>}
-    </ul>}
-  </details></li>
+  const buttonHandlers2 = { onClick: () => { setLimit(value => value + PAGE_SIZE) } } satisfies React.ComponentProps<typeof UiButton>
+  return <li><Collapsible open={expanded} onOpenChange={setExpanded}>
+    <CollapsibleTrigger type="button">{field}{link} <span className={css.objectMuted}>{display.label}</span></CollapsibleTrigger>
+    <CollapsibleContent>
+      {expanded && <ul>
+        {content.entries.slice(0, limit).map(({ key, properties, ...entry }) => <ObjectBranch key={key} {...entry}
+          name={properties ? t('object.properties') : entry.name}
+          path={properties ? path : `${path}.${entry.name}`} ancestors={children} navigation={navigation} t={t} />)}
+        {content.entries.length === 0 && <li className={css.objectMuted}>{t('object.empty')}</li>}
+        {content.entries.length > limit && <li><UiButton variant="ghost" size="sm" type="button" className={css.objectReference}
+          {...buttonHandlers2}>{t('object.more')}</UiButton></li>}
+      </ul>}
+    </CollapsibleContent>
+  </Collapsible></li>
 }
 
 function ValueTree(props: ValueTreeProps) {

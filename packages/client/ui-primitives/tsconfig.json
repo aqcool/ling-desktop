@@ -8,9 +8,12 @@
     "src"
   ],
   "exclude": [
-    "**/*.legacy.*"
+    "**/*.legacy.*",
+    "src/client/components/kokonutui",
+    "src/client/lib/utils.ts"
   ],
   "references": [
+    { "path": "./tsconfig.kokonutui.json" },
     {
       "path": "../store"
     },

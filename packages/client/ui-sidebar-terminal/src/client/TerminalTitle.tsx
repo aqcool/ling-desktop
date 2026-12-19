@@ -1,10 +1,9 @@
 /** Live terminal names in docked and floating tab chrome. */
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
-import { IconApiOutlineRegular, Tag } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiInput, IconApiOutlineRegular, Tag } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { TerminalInjected } from './face.ts'
 import type {} from './locales.ts'
-import css from './TerminalTitle.module.css'
 
 /**
  * Render the terminal name, editable in place on double-click.
@@ -38,33 +37,36 @@ export function TerminalTitle({ useTabInfo, useTerminal, view, t }: PropsRuntime
     input.current?.focus()
     input.current?.select()
   }, [editing])
+  const renameHandlers = {
+    onPointerDown: (event) => { event.stopPropagation() },
+    onClick: (event) => { event.stopPropagation() },
+    onDoubleClick: (event) => { event.stopPropagation() },
+    onBlur: (event) => {
+      setEditing(false)
+      const next = event.currentTarget.value.trim()
+      if (!cancelled.current && next !== '' && next !== title) void view(tab.id).rename(next)
+    },
+    onKeyDown: (event) => {
+      event.stopPropagation()
+      // oxlint-disable-next-line typescript/no-deprecated -- Some IMEs report composition only through keyCode 229.
+      if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return
+      if (event.key === 'Escape') {
+        cancelled.current = true
+        event.currentTarget.blur()
+      } else if (event.key === 'Enter') event.currentTarget.blur()
+    },
+  } satisfies React.ComponentProps<typeof UiInput>
   return <>
     <IconApiOutlineRegular size={16} />
-    {/* The badge precedes the name because the tab's close button covers the end of the title. One badge at a time:
+    {/* The badge precedes the name so it remains visible when the title truncates. One badge at a time:
         Agent control first, then the sandbox of a taken-over terminal. */}
     {agentControl
-      ? <span className={css.badge} title={sandboxHint === undefined ? t('badge.agentHint') : `${t('badge.agentHint')} ${sandboxHint}`}>
+      ? <span className="inline-flex flex-none" title={sandboxHint === undefined ? t('badge.agentHint') : `${t('badge.agentHint')} ${sandboxHint}`}>
         <Tag tone="info">{t('badge.agent')}</Tag>
       </span>
-      : sandboxHint !== undefined && <span className={css.badge} title={sandboxHint}><Tag tone="neutral">{t('badge.sandbox')}</Tag></span>}
-    {editing ? <input ref={input} className={css.name} defaultValue={title} maxLength={120} aria-label={t('rename')}
-      onPointerDown={(event) => { event.stopPropagation() }}
-      onClick={(event) => { event.stopPropagation() }}
-      onDoubleClick={(event) => { event.stopPropagation() }}
-      onBlur={(event) => {
-        setEditing(false)
-        const next = event.currentTarget.value.trim()
-        if (!cancelled.current && next !== '' && next !== title) void view(tab.id).rename(next)
-      }}
-      onKeyDown={(event) => {
-        event.stopPropagation()
-        // oxlint-disable-next-line typescript/no-deprecated -- Some IMEs report composition only through keyCode 229.
-        if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return
-        if (event.key === 'Escape') {
-          cancelled.current = true
-          event.currentTarget.blur()
-        } else if (event.key === 'Enter') event.currentTarget.blur()
-      }} />
-      : <span ref={label} className={css.title}>{title}</span>}
+      : sandboxHint !== undefined && <span className="inline-flex flex-none" title={sandboxHint}><Tag tone="neutral">{t('badge.sandbox')}</Tag></span>}
+    {editing ? <UiInput ref={input} className="h-6 w-[120px] min-w-0 max-w-full px-1 text-xs" defaultValue={title} maxLength={120} aria-label={t('rename')}
+      {...renameHandlers} />
+      : <span ref={label} className="min-w-0 truncate">{title}</span>}
   </>
 }

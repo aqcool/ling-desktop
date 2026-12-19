@@ -1,12 +1,9 @@
 - banner:
   - navigation "Session hierarchy": "Run two shell commands: wait"
-  - button "Session panel"
   - button "More actions"
+  - button "Session panel"
+  - button "Toggle terminal"
   - button "Open right sidebar"
-  - tablist:
-    - tab "Chat" [selected]
-    - tab "Trajectory"
-  - button "More conversation views"
 - text: "Run two shell commands: wait for cancellation, then write skipped.txt. {{clock}}"
 - button "Copy"
 - status: Stopped

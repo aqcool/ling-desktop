@@ -20,7 +20,6 @@ import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
 import type {} from '@deepseek-ai/dsh-agent-preset-registry/types'
 import type { AgentPresetSettingsState } from './settings-store.ts'
 import { presetDisplayText } from './locales.ts'
-import css from './AgentPresetLabel.module.css'
 
 /** Registration-side business face for the header label. */
 export interface AgentPresetLabelInjected {
@@ -65,8 +64,8 @@ export function AgentPresetLabel({
   const option = options.find(entry => entry.id === preset)
   const text = option === undefined ? undefined : presetDisplayText(option, t)
   return (
-    <span className={css.label} title={text?.description ?? t('headerHint')}>
-      <IconAgentPresetOutlineRegular size={14} className={css.icon} />
+    <span className="inline-flex items-center gap-1 max-w-[180px] pr-0.5 pl-0 h-[22px] rounded-sm bg-muted text-xs leading-5.5 text-muted-foreground whitespace-nowrap overflow-hidden text-ellipsis @max-[540px]:hidden" title={text?.description ?? t('headerHint')}>
+      <IconAgentPresetOutlineRegular size={14} className="flex-none" />
       {text?.name ?? preset}
     </span>
   )

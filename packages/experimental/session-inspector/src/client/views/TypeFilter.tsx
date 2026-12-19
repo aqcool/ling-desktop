@@ -1,9 +1,9 @@
 /** Anchored type-filter editor with asynchronous suggestions and explicit confirmation. */
 
-import { useCallback, useEffect, useId, useRef, useState, type FocusEvent, type KeyboardEvent } from 'react'
-import { MenuSurface } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { useCallback, useEffect, useRef, useState, type FocusEvent, type KeyboardEvent } from 'react'
+import { UiButton, Command, CommandList, CommandGroup, CommandItem, CommandInput, Popover, PopoverAnchor, PopoverContent, preservePanelFocus } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { GlobalStandardProps, PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
-import css from './inspector.module.css'
+import css from './inspector.styles.ts'
 
 /** The application-document portal a mounted Slot component receives from `useDocumentPortal()`. */
 export type DocumentPortal = ReturnType<GlobalStandardProps['useDocumentPortal']>
@@ -30,9 +30,6 @@ export function TypeFilter({ value, suggest, apply, t, Portal }: InspectorTypeFi
   const anchor = useRef<HTMLButtonElement>(null)
   const panel = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLInputElement>(null)
-  const id = useId()
-  const listId = `${id}-types`
-  const anchorName = `--dsh-type-filter-${id.replace(/[^\w-]/g, '')}`
   const close = useCallback((restoreFocus: boolean) => {
     setOpen(false)
     if (restoreFocus) anchor.current?.focus({ preventScroll: true })
@@ -84,54 +81,68 @@ export function TypeFilter({ value, suggest, apply, t, Portal }: InspectorTypeFi
     if (event.relatedTarget !== null && !event.currentTarget.contains(event.relatedTarget)
       && !anchor.current?.contains(event.relatedTarget)) close(false)
   }, [close])
-  return <>
-    <button ref={anchor} style={{ anchorName }} type="button" className={css.typeFilterButton} aria-label={t('filter.title')}
+  const titleHandlers = {
+    onClick: () => {
+      if (open) { close(true); return }
+      setDraft(value); setResult(undefined); setActive(-1); setOpen(true)
+    },
+  } satisfies React.ComponentProps<typeof UiButton>
+  const inputHandlers = {
+    onValueChange: (query) => { setDraft(query); setActive(-1) },
+    onKeyDown: (event) => {
+      // oxlint-disable-next-line typescript/no-deprecated -- Safari reports IME confirmation with 229 after isComposing clears.
+      if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault()
+        setActive(items.length === 0 ? -1 : selected < 0 ? event.key === 'ArrowDown' ? 0 : items.length - 1
+          : (selected + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length)
+      } else if (event.key === 'Enter') {
+        event.preventDefault()
+        commit(items[selected] ?? draft)
+      }
+    },
+  } satisfies React.ComponentProps<typeof CommandInput>
+  const buttonHandlers = { onClick: () => { setDraft(''); setActive(-1); input.current?.focus() } } satisfies React.ComponentProps<typeof UiButton>
+  const buttonHandlers2 = { onClick: () => { close(true) } } satisfies React.ComponentProps<typeof UiButton>
+  const buttonHandlers3 = { onClick: () => { commit(draft) } } satisfies React.ComponentProps<typeof UiButton>
+  return <Popover open={open}>
+    <PopoverAnchor asChild><UiButton variant="ghost" size="sm" ref={anchor} type="button" className={css.typeFilterButton} aria-label={t('filter.title')}
       title={value === '' ? t('filter.title') : `${t('filter.title')}: *${value}*`}
       aria-haspopup="dialog" aria-expanded={open} aria-pressed={value !== ''}
-      onClick={() => {
-        if (open) { close(true); return }
-        setDraft(value); setResult(undefined); setActive(-1); setOpen(true)
-      }}>
+      {...titleHandlers}>
       <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden="true">
         <path d="M2 3h12L9.5 8v5l-3-1.5V8L2 3Z" />
       </svg>
-    </button>
-    {open && <Portal><MenuSurface compact ref={panel} className={css.typeFilterPanel} role="dialog" aria-label={t('filter.title')}
-      style={{ positionAnchor: anchorName }}
-      onKeyDown={dismissOnEscape}
-      onBlur={dismissOnBlur}>
-      <div>
-        <input ref={input} className={css.typeFilterInput} value={draft} role="combobox" aria-label={t('filter.input')}
-          aria-autocomplete="list" aria-expanded aria-controls={listId}
-          aria-activedescendant={selected < 0 ? undefined : `${id}-option-${selected}`}
-          placeholder={t('filter.placeholder')} onChange={(event) => { setDraft(event.currentTarget.value); setActive(-1) }}
-          onKeyDown={(event) => {
-            // oxlint-disable-next-line typescript/no-deprecated -- Safari reports IME confirmation with 229 after isComposing clears.
-            if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return
-            if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-              event.preventDefault()
-              setActive(items.length === 0 ? -1 : selected < 0 ? event.key === 'ArrowDown' ? 0 : items.length - 1
-                : (selected + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length)
-            } else if (event.key === 'Enter') {
-              event.preventDefault()
-              commit(items[selected] ?? draft)
-            }
-          }} />
+    </UiButton></PopoverAnchor>
+    {open && <Portal><PopoverContent portal={false} ref={panel} align="start" collisionPadding={12}
+      aria-label={t('filter.title')} onCloseAutoFocus={preservePanelFocus} onKeyDown={dismissOnEscape} onBlur={dismissOnBlur}>
+      <Command label={t('filter.input')} value={String(selected)} shouldFilter={false} disablePointerSelection vimBindings={false}>
+        <CommandInput ref={input} value={draft} aria-label={t('filter.input')}
+          placeholder={t('filter.placeholder')} {...inputHandlers} />
         <div className={css.typeFilterHelp}>{t('filter.help')}</div>
-        <div id={listId} role="listbox" aria-label={t('filter.candidates')} aria-busy={current === undefined} className={css.typeFilterOptions}>
-          {items.map((type, index) => <button key={type} id={`${id}-option-${index}`} type="button" role="option"
-            aria-selected={selected === index} tabIndex={-1} title={type}
-            onPointerDown={(event) => { event.preventDefault() }} onClick={() => { commit(type) }}>{type}</button>)}
-        </div>
-        {current === undefined && <div role="status">{t('filter.loading')}</div>}
-        {current?.error !== undefined ? <div role="alert">{t('filter.failed')} {current.error}</div>
-          : current !== undefined && items.length === 0 && <div role="status">{t('filter.noCandidates')}</div>}
-        <div className={css.typeFilterActions}>
-          <button type="button" onClick={() => { setDraft(''); setActive(-1); input.current?.focus() }}>{t('filter.clear')}</button>
-          <button type="button" onClick={() => { close(true) }}>{t('filter.cancel')}</button>
-          <button type="button" onClick={() => { commit(draft) }}>{t('filter.apply')}</button>
-        </div>
+        <CommandList label={t('filter.candidates')} aria-busy={current === undefined} className="max-h-[180px]">
+          <CommandGroup>
+            {items.map((type, index) => {
+              const commandItemHandlers = {
+                onPointerDown: (event) => { event.preventDefault() },
+                onSelect: () => { commit(type) },
+              } satisfies React.ComponentProps<typeof CommandItem>
+              return (
+                <CommandItem key={type} value={String(index)} title={type}
+                  {...commandItemHandlers}>{type}</CommandItem>
+              )
+            })}
+          </CommandGroup>
+        </CommandList>
+      </Command>
+      {current === undefined && <div role="status">{t('filter.loading')}</div>}
+      {current?.error !== undefined ? <div role="alert">{t('filter.failed')} {current.error}</div>
+        : current !== undefined && items.length === 0 && <div role="status">{t('filter.noCandidates')}</div>}
+      <div className={css.typeFilterActions}>
+        <UiButton variant="ghost" size="sm" type="button" {...buttonHandlers}>{t('filter.clear')}</UiButton>
+        <UiButton variant="ghost" size="sm" type="button" {...buttonHandlers2}>{t('filter.cancel')}</UiButton>
+        <UiButton variant="ghost" size="sm" type="button" {...buttonHandlers3}>{t('filter.apply')}</UiButton>
       </div>
-    </MenuSurface></Portal>}
-  </>
+    </PopoverContent></Portal>}
+  </Popover>
 }

@@ -1,13 +1,14 @@
 /** Body of a `create_personalized_page` card: location choice, creation progress, undo and restore. */
 import { useCallback, useId, useState, useSyncExternalStore } from 'react'
 import { z } from 'zod'
-import { Button, IconChevronDownOutlineRegular, IconWarningTriangleOutlineRegular, Menu, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import {
+  TooltipContent, TooltipTrigger, UiTooltip, UiButton, MenuNavigation, DropdownMenu, UiLabel, UiTextarea, IconChevronDownOutlineRegular,
+  IconWarningTriangleOutlineRegular, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { SnapshotStore } from '@deepseek-ai/dsh-client-store'
 import type { ActionCardBodyProps } from '@deepseek-ai/dsh-client-ui-action-cards/client'
 import type { CreationSlot, PageData, PageDetails, PageVerb } from '@deepseek-ai/dsh-creation-recommendations/types'
 import type { RecommendationKey } from './locales.ts'
-import css from './Card.module.css'
 
 /** Body props: the frame's card props plus this browser's cost-notice preference. */
 export type PageCardProps = ActionCardBodyProps<'creationRecommendations'> & { readonly infoDismissed: SnapshotStore<boolean> }
@@ -49,18 +50,28 @@ function LocationPicker({ value, disabled, onChange, t }: {
   const closeMenu = useCallback(() => { setOpen(false) }, [])
   const selectLocation = useCallback((id: string) => { onChange(id as LocationChoice); setOpen(false) }, [onChange])
   const toggleMenu = useCallback(() => { setOpen(current => !current) }, [])
-  return <Menu open={open && !disabled} portal autoFocus compact
-    listClassName={css.locationMenu} selectedId={value}
-    onClose={closeMenu}
-    onSelect={selectLocation}
-    items={(['sidebar-right', 'page', 'sidebar-left', 'custom'] as const).map(id => ({
-      id, label: <span className={css.locationOption}><span>{t(id)}</span><span>{t(`${id}Hint`)}</span></span>,
-    }))}
-    anchor={<Button variant="outline" size="sm" disabled={disabled} className={css.locationButton}
-      aria-label={`${t('location')}: ${t(value)}`} aria-haspopup="menu" aria-expanded={open && !disabled}
-      onClick={toggleMenu}>
-      {t(value)}<IconChevronDownOutlineRegular size={14} />
-    </Button>} />
+  return <DropdownMenu open={open && !disabled} modal={false}>
+    <MenuNavigation open={open && !disabled} portal autoFocus compact
+      listClassName="min-w-[220px]" selectedId={value}
+      onClose={closeMenu}
+      onSelect={selectLocation}
+      items={(['sidebar-right', 'page', 'sidebar-left', 'custom'] as const).map(id => ({
+        id, label: <span className="flex flex-col"><span className="text-sm font-medium text-foreground">{t(id)}</span><span className="text-xs text-muted-foreground">{t(`${id}Hint`)}</span></span>,
+      }))}
+      anchor={<UiButton type="button" variant="outline" size="sm" disabled={disabled} className="gap-1.5"
+        aria-label={`${t('location')}: ${t(value)}`} aria-haspopup="menu" aria-expanded={open && !disabled}
+        onClick={toggleMenu}>
+        {t(value)}<IconChevronDownOutlineRegular size={14} />
+      </UiButton>} >
+      {({ anchor, anchorProps, triggerProps, content }) => (
+        <span {...anchorProps}>
+          {anchor}
+          {triggerProps !== undefined && <DropdownMenuTrigger asChild><span {...triggerProps} /></DropdownMenuTrigger>}
+          {content !== undefined && <DropdownMenuContent {...content} />}
+        </span>
+      )}
+    </MenuNavigation>
+  </DropdownMenu>
 }
 
 /** Creation controls: placement choice, dismiss, and the primary verb labelled for its pending state. */
@@ -77,23 +88,24 @@ function OfferControls({
   readonly onDismiss: () => void
   readonly onCreate: () => void
 } & PropsLocale<'creationRecommendations'>) {
-  return <div className={css.controls}>
-    <div className={css.locationRow}>
-      <span className={css.locationLabel}>{t('location')}</span>
+  const handleCustomPlaceholderChange = useCallback<NonNullable<React.ComponentProps<typeof UiTextarea>['onChange']>>((event) => { setCustom(event.target.value) }, [setCustom])
+  return <div className="mt-2 flex flex-col gap-2">
+    <div className="flex items-center justify-between gap-2">
+      <span className="text-xs font-medium text-muted-foreground">{t('location')}</span>
       <LocationPicker value={location} disabled={busy} onChange={setSelected} t={t} />
     </div>
-    {location === 'custom' && <div className={css.customLocation}>
-      <label htmlFor={customId} className={css.locationLabel}>{t('customLabel')}</label>
-      <textarea id={customId} value={customLocation} rows={2} maxLength={1000} disabled={busy}
-        placeholder={t('customPlaceholder')} onChange={(event) => { setCustom(event.target.value) }} />
+    {location === 'custom' && <div className="flex flex-col gap-1">
+      <UiLabel htmlFor={customId} >{t('customLabel')}</UiLabel>
+      <UiTextarea id={customId} className="w-full resize-y px-3 py-2 disabled:opacity-50" value={customLocation} rows={2} maxLength={1000} disabled={busy}
+        placeholder={t('customPlaceholder')} onChange={handleCustomPlaceholderChange} />
     </div>}
-    <footer className={css.footer}>
-      <div className={css.actions}>
-        <Button variant="ghost" size="sm" disabled={busy} onClick={onDismiss}>{t('dismiss')}</Button>
-        <Button variant="primary" size="sm" disabled={busy || location === 'custom' && customLocation.trim() === ''}
+    <footer className="mt-1 flex items-center justify-end gap-2">
+      <div className="flex items-center gap-1.5">
+        <UiButton type="button" variant="ghost" size="sm" disabled={busy} onClick={onDismiss}>{t('dismiss')}</UiButton>
+        <UiButton type="button" size="sm" disabled={busy || location === 'custom' && customLocation.trim() === ''}
           onClick={onCreate}>
           {t(createKey)}
-        </Button>
+        </UiButton>
       </div>
     </footer>
   </div>
@@ -113,15 +125,15 @@ function PlacementControls({
   readonly onUndo: () => void
   readonly onRestore: () => void
 } & PropsLocale<'creationRecommendations'>) {
-  return <div className={css.placement}>
-    <p className={css.description}>{t('location')} · {data?.customLocation ?? t(data?.slot ?? page.slot)}</p>
-    {phase === 'creating' && <Button variant="ghost" size="sm" disabled={busy} onClick={onCancel}>
+  return <div className="mt-2 flex items-center justify-between gap-2">
+    <p className="m-0 text-xs text-muted-foreground">{t('location')} · {data?.customLocation ?? t(data?.slot ?? page.slot)}</p>
+    {phase === 'creating' && <UiButton type="button" variant="ghost" size="sm" disabled={busy} onClick={onCancel}>
       {t(pending === 'cancel' ? 'cancelling' : 'cancel')}
-    </Button>}
-    {installed && <Button variant="ghost" size="sm" disabled={busy} onClick={onUndo}>{t('undo')}</Button>}
-    {phase === 'removed' && <Button variant="primary" size="sm" disabled={busy} onClick={onRestore}>
+    </UiButton>}
+    {installed && <UiButton type="button" variant="ghost" size="sm" disabled={busy} onClick={onUndo}>{t('undo')}</UiButton>}
+    {phase === 'removed' && <UiButton type="button" size="sm" disabled={busy} onClick={onRestore}>
       {t(pending === 'restore' ? 'restoring' : 'restore')}
-    </Button>}
+    </UiButton>}
   </div>
 }
 
@@ -185,31 +197,34 @@ function CardBody({ decision, summary, act, infoDismissed, t, Folded, page }: Pa
   const undo = useCallback((): void => { void run('undo') }, [run])
   const restore = useCallback((): void => { void run('restore') }, [run])
   return <>
-    <header className={css.header}><span className={css.heading}>{t('heading')}
-      <Tooltip label={t('creationInfo')} side="top" portal disabled={infoOpen}>
-        <Button variant="ghost" size="sm" className={css.infoButton} aria-label={t('creationInfo')}
-          aria-expanded={infoOpen} aria-controls={infoId} onClick={toggleInfo}>
-          <IconWarningTriangleOutlineRegular size={14} />
-        </Button>
-      </Tooltip>
+    <header className="mb-2 flex items-center justify-between gap-2 text-xs text-muted-foreground"><span className="inline-flex items-center gap-1">{t('heading')}
+      <UiTooltip disabled={infoOpen}>
+        <TooltipTrigger asChild>
+          <UiButton type="button" variant="ghost" size="icon-xs" aria-label={t('creationInfo')}
+            aria-expanded={infoOpen} aria-controls={infoId} onClick={toggleInfo}>
+            <IconWarningTriangleOutlineRegular size={14} />
+          </UiButton>
+        </TooltipTrigger>
+        <TooltipContent side="top" portal>{t('creationInfo')}</TooltipContent>
+      </UiTooltip>
     </span>
-    {phase !== undefined && <span role="status" className={css.phase} data-phase={phase}>{t(phase)}</span>}
+    {phase !== undefined && <span role="status" className="rounded-md bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground" data-phase={phase}>{t(phase)}</span>}
     </header>
-    {infoOpen && <div id={infoId} role="note" className={css.info}>
+    {infoOpen && <div id={infoId} role="note" className="mb-2.5 flex flex-col gap-1 rounded-xl border border-amber-500/25 bg-amber-500/[0.08] p-3 text-xs leading-relaxed text-amber-800 dark:text-amber-200 [&_p]:m-0">
       <p>{t('creationMethod')}</p>
       <p><strong>{t('creationCost')}</strong></p>
       <p>{t('creationBackground')}</p>
       {data?.bundleName !== undefined && <p>{t('sourceRetained')}</p>}
     </div>}
-    <div className={css.body}>
+    <div className="flex flex-col gap-1.5">
       {summary}
-      {page.initialContent !== undefined && <div className={css.content}>
-        <span className={css.contentLabel}>{t('initialContent')}</span>
+      {page.initialContent !== undefined && <div className="mt-1 flex flex-col gap-1 rounded-xl bg-muted/40 p-2.5">
+        <span className="text-xs font-medium text-muted-foreground">{t('initialContent')}</span>
         <Folded text={page.initialContent} expandLabel={t('expandContent')} collapseLabel={t('collapseContent')} />
       </div>}
       {data?.application !== undefined && data.application !== 'applied' && phase !== 'failed'
-        && <p role="status" className={css.status}>{t(APPLICATION_KEYS[data.application])}</p>}
-      {error !== undefined && <p role="alert" className={css.status}>{t(error)}</p>}
+        && <p role="status" className="m-0 text-xs text-muted-foreground">{t(APPLICATION_KEYS[data.application])}</p>}
+      {error !== undefined && <p role="alert" className="m-0 text-xs text-destructive">{t(error)}</p>}
       {offer
         ? <OfferControls location={location} busy={busy} customLocation={customLocation} customId={customId}
           createKey={createKey} setSelected={setSelected} setCustom={setCustom} onDismiss={dismiss} onCreate={create} t={t} />

@@ -6,7 +6,17 @@ import {
   type TrajectoryCellProps,
 } from './trajectory-record.ts'
 import type { TrajectoryKey, TrajectoryTranslate } from './locales.ts'
-import css from './TrajectoryCell.module.css'
+
+const TAG_CLASS: Record<TrajectoryCellKind, string> = {
+  system: 'text-muted-foreground bg-muted',
+  user: 'text-green-500 bg-[color-mix(in_oklab,_var(--color-green-500)_10%,_transparent)]',
+  context: 'text-[color-mix(in_srgb,var(--color-green-500)_68%,var(--muted-foreground))] bg-[color-mix(in_oklab,_var(--color-green-500)_10%,_transparent)]',
+  compacted: 'text-muted-foreground bg-muted',
+  message: 'text-[color-mix(in_srgb,var(--primary)_60%,var(--destructive))] bg-[color-mix(in_srgb,color-mix(in_srgb,var(--primary)_55%,var(--destructive))_15%,var(--background))]',
+  tool: 'text-amber-500 bg-[color-mix(in_oklab,_var(--color-amber-500)_10%,_transparent)]',
+  subtool: 'text-[color-mix(in_srgb,var(--color-amber-500)_62%,var(--muted-foreground))] bg-[color-mix(in_srgb,color-mix(in_oklab,_var(--color-amber-500)_10%,_transparent)_58%,var(--background))]',
+}
+const METRIC_CLASS = 'w-[71px] flex-none text-left text-sm font-normal font-sans whitespace-nowrap text-muted-foreground'
 
 export { formatElapsedSeconds }
 export type {
@@ -24,16 +34,6 @@ const KIND_LABEL_KEY: Record<TrajectoryCellKind, TrajectoryKey> = {
   message: 'kind.message',
   tool: 'kind.tool',
   subtool: 'kind.sub',
-}
-
-const TAG_CLASS: Record<TrajectoryCellKind, string | undefined> = {
-  system: css.tagSystem,
-  user: css.tagUser,
-  context: css.tagContext,
-  compacted: css.tagSystem,
-  message: css.tagMessage,
-  tool: css.tagTool,
-  subtool: css.tagSubtool,
 }
 
 /**
@@ -73,27 +73,27 @@ export function TrajectoryCell({
   ...rest
 }: TrajectoryCellProps & { t: TrajectoryTranslate }) {
   const rootClass = [
-    css.root,
-    selected ? css.selected : undefined,
+    'box-border flex h-[38px] min-w-0 items-center gap-6 rounded-md border border-solid border-border bg-card pr-2 pl-5 data-[kind=subtool]:pl-7',
+    selected ? 'border-transparent inset-ring-2 inset-ring-primary' : undefined,
     className,
   ].filter((c): c is string => c !== undefined).join(' ')
   const showMetrics = kind === 'message'
   return (
     <div className={rootClass} data-kind={kind} data-selected={selected || undefined} {...rest}>
-      <span className={css.index}>#{index}</span>
-      <span className={css.tagSlot}>
-        <span className={[css.tag, TAG_CLASS[kind]].filter((c): c is string => c !== undefined).join(' ')}>{t(KIND_LABEL_KEY[kind])}</span>
+      <span className="w-6 flex-none text-sm font-normal font-sans text-muted-foreground">#{index}</span>
+      <span className="flex w-20 min-w-0 flex-none items-center">
+        <span className={`box-border inline-flex h-[22px] max-w-full items-center rounded-sm px-1 text-sm font-medium font-sans whitespace-nowrap ${TAG_CLASS[kind]}`}>{t(KIND_LABEL_KEY[kind])}</span>
       </span>
-      <span className={css.text}>{text}</span>
-      <span className={css.trailing}>
+      <span className="min-w-0 flex-1 truncate text-sm font-normal font-sans text-foreground">{text}</span>
+      <span className="flex w-80 min-w-0 flex-none items-center justify-end gap-3">
         {showMetrics ? (
           <>
-            <span className={css.metric}>{input ?? ''}</span>
-            <span className={css.metric}>{output ?? ''}</span>
-            <span className={css.metric}>{think ?? ''}</span>
+            <span className={METRIC_CLASS}>{input ?? ''}</span>
+            <span className={METRIC_CLASS}>{output ?? ''}</span>
+            <span className={METRIC_CLASS}>{think ?? ''}</span>
           </>
         ) : null}
-        <span className={css.time}>{formatElapsedSeconds(timeSeconds, t)}</span>
+        <span className={METRIC_CLASS}>{formatElapsedSeconds(timeSeconds, t)}</span>
       </span>
     </div>
   )

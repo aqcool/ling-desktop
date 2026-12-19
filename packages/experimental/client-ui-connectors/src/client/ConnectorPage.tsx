@@ -3,7 +3,7 @@
  * description, Install action, and feature preview.
  */
 import { useCallback, type ReactNode } from 'react'
-import { Button, Tag } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, Tag } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { Translate } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { PluginTabProps } from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
 import dingtalk from './assets/previews/dingtalk.svg'
@@ -23,7 +23,7 @@ import wecomZh from './assets/previews/wecom.zh.svg'
 import type { Connector, ConnectorId } from './connectors.ts'
 import type { ConnectorStatus } from './connectors-store.ts'
 import type { ConnectorsLocaleKey } from './locales.ts'
-import css from './ConnectorsTab.module.css'
+import css from './ConnectorsTab.styles.ts'
 
 /**
  * Each connector's feature preview in English and in Chinese, copied from its bundle, whose detail document shows the
@@ -70,13 +70,13 @@ export function ConnectorPage({ connector, icon, status, version, language, t, i
         <span className={css.icon} aria-hidden="true"><img src={icon} width={36} height={36} alt="" /></span>
         {status === 'missing' && version !== undefined
           ? (
-            <Button variant="outline" size="sm" aria-label={t('installTitle', { name: title })} onClick={installConnector}>
+            <UiButton type="button" variant="outline" size="sm" aria-label={t('installTitle', { name: title })} onClick={installConnector}>
               {t('install')}
-            </Button>
+            </UiButton>
           )
           : null}
         {status === 'installed' || status === 'enabled'
-          ? <Button variant="ghost" size="sm" aria-label={t('openTitle', { name: title })} onClick={open}>{t('installed')}</Button>
+          ? <UiButton type="button" variant="ghost" size="sm" aria-label={t('openTitle', { name: title })} onClick={open}>{t('installed')}</UiButton>
           : null}
       </div>
       <div className={css.pageMain}>

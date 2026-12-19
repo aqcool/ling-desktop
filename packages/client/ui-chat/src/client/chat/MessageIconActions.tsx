@@ -3,12 +3,14 @@
 
 import { useId, type ReactNode } from 'react'
 import {
-  IconBranchOutlineRegular, IconCheckOutlineRegular, IconCopyOutlineRegular, Tooltip, useClipboardCopy,
+  TooltipContent, TooltipTrigger, UiTooltip, UiButton, IconBranchOutlineRegular, IconCheckOutlineRegular,
+  IconCopyOutlineRegular, useClipboardCopy,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { ChatViewSlotProps } from '../contract/slots.ts'
 import { formatMessageClock } from './message-chrome.ts'
 import { useCalendarDay } from './use-calendar-day.ts'
-import css from './MessageIconActions.module.css'
+
+const ACTION_BTN = 'inline-flex size-7 items-center justify-center p-0 duration-150 aria-disabled:cursor-not-allowed aria-disabled:opacity-40'
 
 export interface MessageIconActionsProps {
   /** Plain text the copy action writes. */
@@ -50,40 +52,46 @@ export function MessageIconActions({
   const reasonId = useId()
   const { copied, onCopy } = useClipboardCopy(text)
   const clockEl = time === undefined ? null : (
-    <span className={clock === 'start' ? css.timeStart : css.timeEnd}>
+    <span className={clock === 'start' ? 'mr-1.5 text-xs tabular-nums text-muted-foreground' : 'ml-1.5 text-xs tabular-nums text-muted-foreground'}>
       {formatMessageClock(time, t, day)}
     </span>
   )
   return (
-    <div className={className === undefined ? css.actions : `${css.actions} ${className}`} data-clock={clock}>
+    <div className={className === undefined ? 'mt-1.5 flex items-center gap-0.5' : `mt-1.5 flex items-center gap-0.5 ${className}`} data-clock={clock}>
       {clock === 'start' ? clockEl : null}
-      <Tooltip label={copied ? t('copied') : t('copy')} side="bottom">
-        <button type="button" className={css.action} aria-label={copied ? t('copied') : t('copy')} onClick={onCopy}>
-          {copied ? <IconCheckOutlineRegular /> : <IconCopyOutlineRegular />}
-        </button>
-      </Tooltip>
+      <UiTooltip>
+        <TooltipTrigger asChild>
+          <UiButton variant="ghost" size="icon-sm" type="button" className={ACTION_BTN} aria-label={copied ? t('copied') : t('copy')} onClick={onCopy}>
+            {copied ? <IconCheckOutlineRegular /> : <IconCopyOutlineRegular />}
+          </UiButton>
+        </TooltipTrigger>
+        <TooltipContent side="bottom" portal={false}>{copied ? t('copied') : t('copy')}</TooltipContent>
+      </UiTooltip>
       {extraActions}
       {onBranch !== undefined && (
-        <Tooltip label={branchUnavailable ? t('message.branchUnavailable') : t('message.branch')} side="bottom" openOnClick={branchUnavailable}>
-          {/* Native disabled buttons do not deliver the hover/focus events Tooltip needs. */}
-          <button
-            type="button"
-            className={css.action}
-            aria-label={t('message.branch')}
-            aria-disabled={branchUnavailable || undefined}
-            aria-describedby={branchUnavailable ? reasonId : undefined}
-            data-unavailable={branchUnavailable || undefined}
-            onClick={branchUnavailable ? undefined : onBranch}
-          >
-            <IconBranchOutlineRegular />
-          </button>
-        </Tooltip>
+        <UiTooltip openOnClick={branchUnavailable}>
+          <TooltipTrigger asChild>
+            {/* Native disabled buttons do not deliver the hover/focus events Tooltip needs. */}
+            <UiButton variant="ghost" size="icon-sm"
+              type="button"
+              className={ACTION_BTN}
+              aria-label={t('message.branch')}
+              aria-disabled={branchUnavailable || undefined}
+              aria-describedby={branchUnavailable ? reasonId : undefined}
+              data-unavailable={branchUnavailable || undefined}
+              onClick={branchUnavailable ? undefined : onBranch}
+            >
+              <IconBranchOutlineRegular />
+            </UiButton>
+          </TooltipTrigger>
+          <TooltipContent side="bottom" portal={false}>{branchUnavailable ? t('message.branchUnavailable') : t('message.branch')}</TooltipContent>
+        </UiTooltip>
       )}
       {onBranch !== undefined && branchUnavailable && (
-        <span id={reasonId} className={css.visuallyHidden}>{t('message.branchUnavailable')}</span>
+        <span id={reasonId} className="sr-only">{t('message.branchUnavailable')}</span>
       )}
       {clock === 'end'
-        ? <span className={css.endInfo}>{usageAction}{clockEl}</span>
+        ? <span className="ml-1 inline-flex items-center gap-1.5">{usageAction}{clockEl}</span>
         : usageAction}
     </div>
   )

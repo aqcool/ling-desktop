@@ -1,13 +1,11 @@
 /** Completed-Turn token usage action and its accounting details dialog. */
 
-import { createPortal } from 'react-dom'
-import { IconDatabaseOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { useCallback } from 'react'
+import { Popover, PopoverAnchor, PopoverContent, preservePanelFocus, UiButton, IconDatabaseOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { TurnTokenUsage } from '../contract/chat-nodes.ts'
 import type { ChatViewSlotProps } from '../contract/slots.ts'
 import { formatCacheHitPercent, formatExactTokens, formatTokens } from './token-format.ts'
-import { useStatDialog } from './stat-dialog.ts'
-import css from './TurnUsagePanel.module.css'
-import dialogCss from './stat-dialog.module.css'
+import { STAT_DIALOG_CLASSES, useStatDialog } from './stat-dialog.ts'
 
 export interface TurnUsagePanelProps {
   usage: TurnTokenUsage
@@ -29,7 +27,7 @@ function formatExactCount(value: number, t: ChatViewSlotProps['t']): string {
  * @returns The trigger and, while open, its portaled dialog anchored above the trigger.
  */
 export function TurnUsagePanel({ usage, t }: TurnUsagePanelProps) {
-  const { open, setOpen, rootRef, panelRef, anchorName } = useStatDialog()
+  const { open, setOpen, rootRef, panelRef } = useStatDialog()
 
   const cacheHit = usage.cacheReadTokens === undefined
     ? null
@@ -37,39 +35,40 @@ export function TurnUsagePanel({ usage, t }: TurnUsagePanelProps) {
   const total = formatCompactCount(usage.totalTokens, t)
   const routes = usage.routes?.map(route => `${route.provider}/${route.model}`).join(', ') ?? ''
 
+  const handleButtonClick = useCallback(() => { setOpen(!open) }, [setOpen, open])
   return (
-    <span ref={rootRef} style={{ anchorName }} className={css.root}>
-      <button
+    <span ref={rootRef} className="inline-flex items-center">
+      <UiButton variant={open ? 'secondary' : 'ghost'} size="xs"
         type="button"
-        className={css.trigger}
+        className="inline-flex items-center gap-1 font-normal tabular-nums"
         aria-haspopup="dialog"
         aria-expanded={open}
-        onClick={() => { setOpen(!open) }}
+        onClick={handleButtonClick}
       >
         <IconDatabaseOutlineRegular />
-        <span className={css.label}>{t('message.turnUsage.consumed', { total })}</span>
-      </button>
-      {open && createPortal(
-        <div
-          ref={panelRef}
-          className={dialogCss.panel}
+        <span className="truncate">{t('message.turnUsage.consumed', { total })}</span>
+      </UiButton>
+      {open && <Popover open>
+        <PopoverAnchor virtualRef={rootRef} />
+        <PopoverContent side="top" align="start" sideOffset={6} collisionPadding={12}
+          onOpenAutoFocus={preservePanelFocus} onCloseAutoFocus={preservePanelFocus} ref={panelRef}
+          className={STAT_DIALOG_CLASSES.panel}
           role="dialog"
           aria-label={t('message.turnUsage.title')}
-          style={{ positionAnchor: anchorName }}
         >
-          <div className={dialogCss.title}>
-            <span className={dialogCss.titleLabel}>
+          <div className={STAT_DIALOG_CLASSES.title}>
+            <span className={STAT_DIALOG_CLASSES.titleLabel}>
               <IconDatabaseOutlineRegular />
               {t('message.turnUsage.title')}
             </span>
-            <span className={dialogCss.titleValue}>{formatExactCount(usage.totalTokens, t)}</span>
+            <span className={STAT_DIALOG_CLASSES.titleValue}>{formatExactCount(usage.totalTokens, t)}</span>
           </div>
-          <div className={dialogCss.titleRule} aria-hidden />
-          <dl className={dialogCss.details} data-turn-usage-details>
+          <div className={STAT_DIALOG_CLASSES.titleRule} aria-hidden />
+          <dl className={STAT_DIALOG_CLASSES.details} data-turn-usage-details>
             {routes !== '' && (
               <>
                 <dt>{t('message.turnUsage.model')}</dt>
-                <dd className={dialogCss.route}>{routes}</dd>
+                <dd className={STAT_DIALOG_CLASSES.route}>{routes}</dd>
               </>
             )}
             {cacheHit !== null && (
@@ -96,15 +95,14 @@ export function TurnUsagePanel({ usage, t }: TurnUsagePanelProps) {
             <dd>
               {formatExactCount(usage.outputTokens, t)}
               {usage.reasoningTokens !== undefined && (
-                <span className={dialogCss.reasoning}>
+                <span className={STAT_DIALOG_CLASSES.reasoning}>
                   {t('message.turnUsage.reasoning', { tokens: formatExactCount(usage.reasoningTokens, t) })}
                 </span>
               )}
             </dd>
           </dl>
-        </div>,
-        document.body,
-      )}
+        </PopoverContent>
+      </Popover>}
     </span>
   )
 }

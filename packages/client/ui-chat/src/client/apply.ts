@@ -37,7 +37,7 @@ import { ChatView } from './chat/ChatView.tsx'
 import { ChatFlow } from './chat/ChatFlow.tsx'
 import { registerChatNodeRenderers } from './chat/register-node-renderers.ts'
 import { UserContent } from './chat/UserContent.tsx'
-import { ActivityPill, UsagePill } from './chat/StatsPills.tsx'
+import { ActivityPill, UsagePill, UsageSettings } from './chat/StatsPills.tsx'
 import { registerConversationNodes } from './conversation-nodes/register.ts'
 import { registerFenceLayers } from './fence/register.ts'
 import { QuotaNoticeHost } from './chat/QuotaNoticeHost.tsx'
@@ -199,6 +199,11 @@ export function apply(ctx: Context): void {
     children: { 'conversation.chat.user.images': { kind: 'single', scope: 'session' } },
   }, UserContent)
 
+  ctx.slots.inject('settings.section', () => ctx.slots.register({
+    name: 'settings.section', id: 'token-usage', order: 40, locale: NS,
+    label: () => t('stats.dialog.usageTitle'),
+  }, UsageSettings))
+
   ctx.slots.inject('settings.general.group.display.item', () => ctx.slots.register({
     name: 'settings.general.group.display.item',
     id: 'performance-usage',
@@ -356,14 +361,14 @@ export function apply(ctx: Context): void {
     }),
   }, QuotaNoticeHost))
 
-  // One dock entry per pill, so a plugin replaces or adds a single pill by id.
+  // Each statistic occupies its own composer toolbar entry.
   const statPillInject = () => ({ hooks: { performanceUsage } })
-  ctx.slots.inject('conversation.composer.dock', function* () {
+  ctx.slots.inject('conversation.input.left', function* () {
     yield ctx.slots.register({
-      name: 'conversation.composer.dock', id: 'activity', order: 0, locale: NS, inject: statPillInject,
+      name: 'conversation.input.left', id: 'activity', order: 0, locale: NS, inject: statPillInject,
     }, ActivityPill)
     yield ctx.slots.register({
-      name: 'conversation.composer.dock', id: 'usage', order: 1, locale: NS, inject: statPillInject,
+      name: 'conversation.input.left', id: 'usage', order: 1, locale: NS, inject: statPillInject,
     }, UsagePill)
   })
 

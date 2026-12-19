@@ -29,6 +29,6 @@ describe('ReferenceChip', () => {
     const { container } = render(<ReferenceChip label="gone" appearance="folder" invalid />)
     const chip = container.firstElementChild
     expect(chip).not.toBeNull()
-    expect([...(chip?.classList ?? [])].some(name => name.includes('invalid'))).toBe(true)
+    expect(chip?.className).toContain('line-through')
   })
 })

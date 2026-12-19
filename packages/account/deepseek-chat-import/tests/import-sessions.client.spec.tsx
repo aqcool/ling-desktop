@@ -161,8 +161,8 @@ const LIMIT_NOTE = 'Each import takes the most recently updated conversations, u
 
 /** The level of one result line, read from its class. */
 function summaryLevel(line: Element): 'result' | 'failed' | 'note' {
-  if (line.className.includes('summaryFailed')) return 'failed'
-  if (line.className.includes('summaryNote')) return 'note'
+  if (line.className.includes('ling-import-sessions-summary-failed')) return 'failed'
+  if (line.className.includes('ling-import-sessions-summary-note')) return 'note'
   return 'result'
 }
 
@@ -411,7 +411,7 @@ describe('ImportSessionsRow', () => {
     fireEvent.dragOver(card, files(archive()))
     expect(card.className).toContain('dragging')
     expect(dialog.getByText('Drop a ZIP file here, or click to choose')).toBeTruthy()
-    expect(dialog.getByText('first.zip').closest('[class*="concealed"]')).toBeTruthy()
+    expect(dialog.getByText('first.zip').closest('.invisible')).toBeTruthy()
     dragLeave(card, document.body)
     expect(card.className).not.toContain('dragging')
     fireEvent.dragOver(card, files(archive()))

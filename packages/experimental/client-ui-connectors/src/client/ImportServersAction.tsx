@@ -1,10 +1,10 @@
 /** The Connectors tab action that imports the MCP servers of other tools, with its dialog. */
 import type { ReactNode } from 'react'
-import { Button } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ImportServersFace } from './import-store.ts'
 import { ImportServersDialog } from './ImportServersDialog.tsx'
-import css from './CustomServers.module.css'
+import css from './CustomServers.styles.ts'
 
 /** Action props: the tab's view change, the dictionary, and the injected face. */
 export type ImportServersActionProps = PropsRuntime<'connectors.actions'> & PropsLocale<'connectors'> & InjectFace<ImportServersFace>
@@ -21,7 +21,7 @@ export function ImportServersAction(props: ImportServersActionProps): ReactNode 
   if (unavailable) return null
   return (
     <>
-      <Button variant="outline" size="sm" className={css.addServer} onClick={openImport}>{t('import.action')}</Button>
+      <UiButton type="button" variant="outline" size="sm" className={css.addServer} onClick={openImport}>{t('import.action')}</UiButton>
       {imports.phase === 'closed'
         ? null
         : <ImportServersDialog state={imports} t={t} onRetry={retryScan} onImport={importPicked} onClose={closeImport} />}

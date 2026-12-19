@@ -2,14 +2,14 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { Terminal } from '@xterm/xterm'
 import { FitAddon } from '@xterm/addon-fit'
-import { Button, IconPlusOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, IconPlusOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { TerminalViewState, TerminalView } from '@deepseek-ai/dsh-api-terminal-controller/client'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ThemeSnapshot } from '@deepseek-ai/dsh-client-ui-theme/client'
 import type { TerminalInjected } from './face.ts'
 import type {} from './locales.ts'
 import '@xterm/xterm/css/xterm.css'
-import css from './terminal.module.css'
+import css from './terminal.styles.ts'
 import { TerminalTheme } from './terminal-theme.ts'
 import { TerminalHandBack } from './TerminalHandBack.tsx'
 import { observeTerminalCursor } from './terminal-cursor.ts'
@@ -28,19 +28,30 @@ export function TerminalBody({ useTabInfo, useTerminal, useTheme, view, t }: Ter
   const theme = useTheme(value => value)
   const model = view(tab.id)
   const state = useTerminal(tab.id)
-  useEffect(() => model.mount(), [model])
   const openTerminalTab = useCallback(() => {
     tab.actions.openTab('terminal', { replaceTab: true })
   }, [tab.actions])
+  return <TerminalSurface sidebar model={model} state={state} visible={tab.visible} theme={theme} t={t} onNew={openTerminalTab} />
+}
+
+/** Shared PTY screen and recovery actions for both terminal locations. */
+export function TerminalSurface({ sidebar, model, state, theme, t, visible, onNew }: PropsLocale<'sidebarTerminal'> & {
+  sidebar?: boolean
+  model: TerminalView
+  state: TerminalViewState | undefined
+  theme: ThemeSnapshot
+  visible: boolean
+  onNew: () => void
+}): ReactNode {
+  useEffect(() => model.mount(), [model])
   const connectTerminal = useCallback(() => { model.connect() }, [model])
   const refreshTerminal = useCallback((): void => { void model.refresh() }, [model])
   if (state === undefined) return null
-  const newTerminal = <Button variant="primary" size={state.issue === 'missingTerminal' ? 'md' : 'sm'}
-    icon={<span className={css.actionIcon} aria-hidden="true"><IconPlusOutlineRegular /></span>}
-    onClick={openTerminalTab}>
+  const newTerminal = <UiButton type="button" size={state.issue === 'missingTerminal' ? 'default' : 'sm'}
+    onClick={onNew}><span className={css.actionIcon} aria-hidden="true"><IconPlusOutlineRegular /></span>
     {t('new')}
-  </Button>
-  if (state.issue === 'missingTerminal') return <section className={css.root} data-sidebar-terminal>
+  </UiButton>
+  if (state.issue === 'missingTerminal') return <section className={css.root} data-sidebar-terminal={sidebar}>
     <div className={css.empty}>
       <svg width="36" height="36" viewBox="0 0 28 28" fill="none" aria-hidden="true">
         <rect x="3" y="5" width="22" height="19" rx="3" fill="#17191d" />
@@ -66,17 +77,17 @@ export function TerminalBody({ useTabInfo, useTerminal, useTheme, view, t }: Ter
   let retryKey: 'reconnect' | 'retry' = 'retry'
   if (state.phase === 'disconnected') retryKey = 'reconnect'
   return (
-    <section className={css.root} data-sidebar-terminal>
+    <section className={css.root} data-sidebar-terminal={sidebar}>
       {(status !== undefined || retry || readOnly) && <div className={css.status} role="status">
         {status}
-        {readOnly && <>{t('readonly')} <Button variant="outline" size="sm" onClick={connectTerminal}>{t('control')}</Button></>}
+        {readOnly && <>{t('readonly')} <UiButton type="button" variant="outline" size="sm" onClick={connectTerminal}>{t('control')}</UiButton></>}
         {retry && (state.info === undefined
-          ? <Button variant="outline" size="sm" onClick={refreshTerminal}>{t(retryKey)}</Button>
-          : <Button variant="outline" size="sm" onClick={connectTerminal}>{t('reconnect')}</Button>)}
+          ? <UiButton type="button" variant="outline" size="sm" onClick={refreshTerminal}>{t(retryKey)}</UiButton>
+          : <UiButton type="button" variant="outline" size="sm" onClick={connectTerminal}>{t('reconnect')}</UiButton>)}
         {ended && newTerminal}
       </div>}
       {returnable && <TerminalHandBack model={model} t={t} />}
-      {state.info !== undefined && <TerminalScreen state={state} model={model} visible={tab.visible} label={t('title')} theme={theme} />}
+      {state.info !== undefined && <TerminalScreen state={state} model={model} visible={visible} label={t('title')} theme={theme} />}
       {error !== undefined && <p className={css.error} role="alert">{t('failed', { message: error })}</p>}
     </section>
   )

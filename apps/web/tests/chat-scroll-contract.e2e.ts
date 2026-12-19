@@ -25,7 +25,7 @@ import {
   webSnapshotMode,
   type WebScaffold,
 } from './scaffold.ts'
-import { expandOwningTurnProcess, newEnglishPage, openSettings, saveFailureShot } from './support.ts'
+import { openConversationView, expandOwningTurnProcess, newEnglishPage, openSettings, saveFailureShot } from './support.ts'
 
 const MODE = webSnapshotMode()
 const HISTORY_SESSION_ID = 'chat-scroll-history-e2e'
@@ -335,7 +335,7 @@ async function openSeed(page: Page, fixture: ChatScrollFixture, tailMarker?: str
   const results = page.getByRole('tree', { name: 'Search results' }).getByRole('treeitem')
   await expect.poll(() => results.count(), { timeout: 60_000 }).toBe(1)
   await results.click()
-  await page.getByRole('tab', { name: 'Chat', exact: true }).waitFor({ timeout: 30_000 })
+  await page.getByRole('navigation', { name: 'Session hierarchy', exact: true }).waitFor({ timeout: 30_000 })
   if (tailMarker !== undefined) {
     await page.getByText(tailMarker, { exact: false }).last().waitFor({ timeout: 30_000 })
   }
@@ -741,7 +741,7 @@ describe('web e2e: long Chat scroll contract', () => {
         const details = dialog.getByText('Work details', { exact: true }).locator('../..')
         await details.getByRole('button').click()
         await page.getByRole('menuitem', { name: 'Detailed', exact: true }).click()
-        await dialog.getByRole('button', { name: 'Close', exact: true }).click()
+        await dialog.getByRole('button', { name: 'Back to workspace', exact: true }).click()
         const thoughts = page.locator('[data-chat-turn="8"] [data-variant="think"]')
         await expect.poll(() => thoughts.count()).toBe(6)
         for (let index = 0; index < 6; index++) {
@@ -1064,7 +1064,7 @@ describe('web e2e: long Chat scroll contract', () => {
           await expect.poll(() => world.scaffold.ctx.settings.describe().find(row => row.ns === 'ui-chat')?.value)
             .toMatchObject({ transcriptView: choice.toLowerCase() })
         }
-        await dialog.getByRole('button', { name: 'Close', exact: true }).click()
+        await dialog.getByRole('button', { name: 'Back to workspace', exact: true }).click()
         await expect.poll(() => page.locator('[data-chat-motion="collapse"], [data-chat-motion="reveal"]').count()).toBe(0)
         await nextPaint(page)
       }
@@ -1161,7 +1161,7 @@ describe('web e2e: long Chat scroll contract', () => {
       }
       await expect.poll(() => world.scaffold.ctx.settings.describe().find(row => row.ns === 'ui-chat')?.value)
         .toMatchObject({ transcriptView: 'standard' })
-      await dialog.getByRole('button', { name: 'Close', exact: true }).click()
+      await dialog.getByRole('button', { name: 'Back to workspace', exact: true }).click()
       await openSeed(page, fixtureA, fixtureA.markers.assistant(fixtureA.turns))
       await expectBottom(page)
 
@@ -1915,10 +1915,10 @@ describe('web e2e: long Chat scroll contract', () => {
       await wheelTranscript(world.page, 1_300)
       const sessionAnchor = await visibleFlowAnchor(world.page)
 
-      await world.page.getByRole('tab', { name: 'Trajectory', exact: true }).click()
+      await openConversationView(world.page, 'Trajectory')
       await world.page.getByLabel('Trajectory timeline').waitFor({ timeout: 30_000 })
       await world.page.setViewportSize({ width: 700, height: 900 })
-      await world.page.getByRole('tab', { name: 'Chat', exact: true }).click()
+      await world.page.getByRole('button', { name: 'Back to chat', exact: true }).click()
       await nextPaint(world.page)
       await expectSameFlowTop(world.page, sessionAnchor, RESPONSIVE_REFLOW_TOLERANCE)
 
@@ -1934,18 +1934,15 @@ describe('web e2e: long Chat scroll contract', () => {
 
       const backToBottom = world.page.getByRole('button', { name: 'Back to bottom', exact: true })
       await backToBottom.waitFor({ timeout: 15_000 })
-      await backToBottom.evaluate((button) => {
-        if (!(button instanceof HTMLElement)) throw new Error('Back-to-bottom control is not an HTML element')
+      await world.page.locator('[data-slot="conversation.header"] > header').getByRole('button', { name: 'More actions' }).click()
+      const trajectory = world.page.getByRole('menuitem', { name: 'Trajectory', exact: true })
+      await trajectory.evaluate((item, button) => {
+        if (!(button instanceof HTMLElement) || !(item instanceof HTMLElement)) throw new Error('Missing remount controls')
         button.click()
-        const trajectory = [...document.querySelectorAll<HTMLElement>('[role="tab"]')]
-          .find(tab => tab.textContent?.trim() === 'Trajectory')
-        if (!(trajectory instanceof HTMLElement)) {
-          throw new Error('Trajectory tab is unavailable during pinned remount')
-        }
-        trajectory.click()
-      })
+        item.click()
+      }, await backToBottom.elementHandle())
       await world.page.getByLabel('Trajectory timeline').waitFor({ timeout: 30_000 })
-      await world.page.getByRole('tab', { name: 'Chat', exact: true }).click()
+      await world.page.getByRole('button', { name: 'Back to chat', exact: true }).click()
       await expectBottom(world.page)
       await openSeed(
         world.page,

@@ -1,12 +1,13 @@
 // @vitest-environment jsdom
 /** The head picker: its groups, the worktree mark, searching, choosing, and a failed listing. */
+import { classSelector } from '../../../client/ui-theme/tests/stylesheet-scan.ts'
 import { act, cleanup, fireEvent, render, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
 import { RemoteError, type RemoteResult } from '@deepseek-ai/dsh-typert-protocol'
 import { HeadMenu, type HeadMenuProps } from '../src/client/HeadMenu.tsx'
 import type { ChangesHead } from '../src/client/changes-store.ts'
-import css from '../src/client/BaseMenu.module.css'
+import css from '../src/client/BaseMenu.styles.ts'
 import { en } from '../src/client/locales.ts'
 import type { ForgeBaseBranch, ForgeBaseBranches } from '../src/types.ts'
 
@@ -90,7 +91,7 @@ describe('HeadMenu listing', () => {
 
   it('marks a head that is gone, and keeps a hidden tab closed', async () => {
     const m = mount({ chosen: CACHE_HEAD, missing: true })
-    expect(m.trigger().classList.contains(css.missing ?? '')).toBe(true)
+    expect(m.trigger().matches(classSelector(css.missing))).toBe(true)
     fireEvent.click(m.trigger())
     await settle()
     expect(m.rows()).toHaveLength(4)

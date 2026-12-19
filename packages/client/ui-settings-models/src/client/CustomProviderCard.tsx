@@ -25,6 +25,7 @@
  * offers each model those levels.
  */
 
+import { NativeSelect, NativeSelectOption, UiInput } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { useCallback, useEffect, useState } from 'react'
 import type { ChangeEvent, ReactNode } from 'react'
 import type { JsonValue } from '@deepseek-ai/dsh-util-values'
@@ -41,7 +42,7 @@ import { protocolLabel } from './protocol-label.ts'
 import { protocolNeedsKey, protocolReasoningLevels } from './protocol-rules.ts'
 import type { ModelsOperations } from './operations.ts'
 import type { en, ModelsKey } from './locales.ts'
-import styles from './ModelsSection.module.css'
+import styles from './ModelsSection.styles.ts'
 
 /** The settings namespace a hand-declared provider is written into. */
 const NS = 'llm-pi-ai'
@@ -237,6 +238,18 @@ export function CustomProviderCard(props: CustomProviderCardProps): ReactNode {
     else setRefused({ attempt: refused.attempt + 1, unmet })
   }, [create, ready, refused.attempt, unmet])
 
+  const customRouteHandlers = {
+    onChange: (event) => { setRoute(event.target.value) },
+  } satisfies React.ComponentProps<typeof UiInput>
+  const customDisplayNameHandlers = {
+    onChange: (event) => { setDisplayName(event.target.value) },
+  } satisfies React.ComponentProps<typeof UiInput>
+  const customApiHandlers = {
+    onChange: (event) => { setProtocol(event.target.value) },
+  } satisfies React.ComponentProps<typeof NativeSelect>
+  const baseUrlHandlers = {
+    onChange: (event) => { setBaseURL(event.target.value) },
+  } satisfies React.ComponentProps<typeof UiInput>
   return (
     <div ref={card} className={styles['editor']} data-footer-note={failure !== undefined || undefined}>
       {/* The two names of the route sit side by side, as do the protocol and
@@ -244,7 +257,7 @@ export function CustomProviderCard(props: CustomProviderCardProps): ReactNode {
       <div className={styles['fieldPair']}>
         <div className={styles['field']}>
           <span className={styles['fieldLabel']}>{t('customRoute')}</span>
-          <input
+          <UiInput
             className={styles['input']}
             type="text"
             value={route}
@@ -252,7 +265,7 @@ export function CustomProviderCard(props: CustomProviderCardProps): ReactNode {
             aria-label={t('customRoute')}
             aria-invalid={routeInvalid || routeTaken || reported('route')}
             disabled={profileDisabled}
-            onChange={(event) => { setRoute(event.target.value) }}
+            {...customRouteHandlers}
           />
           {/* A rejected id reads as a fault, not as guidance — the same split the
               key field below already makes between its failure and its hint. A
@@ -263,33 +276,33 @@ export function CustomProviderCard(props: CustomProviderCardProps): ReactNode {
         </div>
         <div className={styles['field']}>
           <span className={styles['fieldLabel']}>{t('customDisplayName')}</span>
-          <input
+          <UiInput
             className={styles['input']}
             type="text"
             value={displayName}
             placeholder={route.length === 0 ? t('customDisplayName') : route}
             aria-label={t('customDisplayName')}
             disabled={profileDisabled}
-            onChange={(event) => { setDisplayName(event.target.value) }}
+            {...customDisplayNameHandlers}
           />
         </div>
       </div>
       <div className={styles['fieldPair']}>
         <div className={styles['field']}>
           <span className={styles['fieldLabel']}>{t('customApi')}</span>
-          <select
+          <NativeSelect
             className={`${styles['input']} ${styles['selectInput']}`}
             value={protocol}
             aria-label={t('customApi')}
             disabled={profileDisabled}
-            onChange={(event) => { setProtocol(event.target.value) }}
+            {...customApiHandlers}
           >
-            {protocols.map(choice => <option key={choice} value={choice}>{protocolLabel(t, choice)}</option>)}
-          </select>
+            {protocols.map(choice => <NativeSelectOption key={choice} value={choice}>{protocolLabel(t, choice)}</NativeSelectOption>)}
+          </NativeSelect>
         </div>
         <div className={styles['field']}>
           <span className={styles['fieldLabel']}>{t('baseUrl')}</span>
-          <input
+          <UiInput
             className={styles['input']}
             type="text"
             value={baseURL}
@@ -297,7 +310,7 @@ export function CustomProviderCard(props: CustomProviderCardProps): ReactNode {
             aria-label={t('baseUrl')}
             aria-invalid={baseUrlInvalid || reported('baseURL')}
             disabled={profileDisabled}
-            onChange={(event) => { setBaseURL(event.target.value) }}
+            {...baseUrlHandlers}
           />
           {baseUrlInvalid ? <p className={styles['error']}>{t('customBaseUrlInvalid')}</p> : null}
           {/* An address of spaces alone is already reported as no valid URL. */}

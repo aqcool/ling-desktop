@@ -1,0 +1,884 @@
+@import "tailwindcss" source(none) theme(static);
+@import "tw-animate-css";
+
+@source "../../../../*/*/src/client/**/*.{ts,tsx}";
+@source "../../../ui-attachment/src";
+@source "../../../web/src/boot-page.styles.ts";
+@source "../../../../../apps/desktop/src/linux-caption.ts";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --radius: 0.625rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+}
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+  /* Reset inherited native geometry on each element before Tailwind utilities.
+     Explicit no-drag controls can then own their own box. */
+  :where(html[data-platform='darwin'] *) {
+    -webkit-app-region: initial;
+  }
+}
+
+/* Focus rules also ship with standalone documents. Keep them after utilities. */
+@layer dsh-focus {
+  :where(
+    input:not([type='checkbox'], [type='radio'], [type='range'], [type='button'],
+      [type='submit'], [type='reset'], [type='image'], [type='file'], [type='color'], [type='hidden']),
+    textarea,
+    select,
+    [data-slot='select-trigger']
+  ):focus,
+  [data-slot='input-group']:has([data-slot='input-group-control']:focus),
+  [data-composer-card]:focus-within,
+  [data-forge-review-activity] [aria-busy]:has(> textarea):focus-within,
+  [class*='has-[>input:focus-visible]:ring-']:has(> input:focus-visible),
+  [class*='has-[textarea:focus-visible]:ring-']:has(textarea:focus-visible) {
+    @apply ring-0 ring-offset-0;
+  }
+
+  [data-composer-card]:has([data-composer-input]:focus),
+  [data-forge-review-activity] [aria-busy]:has(> textarea:focus),
+  [class*='has-[>input:focus-visible]:ring-']:has(> input:focus-visible) {
+    @apply border-ring;
+  }
+
+  /* Inset focus strokes preserve geometry and the surface's existing elevation. */
+  .ling-timeline-dsh-timeline :where(input:not([type='checkbox'], [type='radio'], [type='range']), select,
+    textarea:not(form[aria-busy] > textarea)):focus-visible,
+  .ling-timeline-dsh-timeline form[aria-busy]:has(> textarea):focus-within,
+  [class*='has-[textarea:focus-visible]:ring-']:has(textarea:focus-visible),
+  #key-input:focus-visible,
+  #manual-copy textarea:focus-visible {
+    outline: 1px solid var(--ring);
+    outline-offset: -1px;
+  }
+
+  #key-input[aria-invalid='true']:focus-visible {
+    outline-color: var(--destructive);
+  }
+
+  [data-shortcut-modal='settings'] button[data-slot='button'][aria-haspopup='menu']:is([data-variant='outline'], [aria-labelledby]):focus-visible {
+    @apply ring-0 ring-offset-0;
+    outline: 1px solid var(--ring);
+    outline-offset: -1px;
+  }
+}
+
+/* Application document rules shared by the boot page and all client plugins. */
+@layer dsh-app {
+  /* Prefer the model family over the gateway. Unknown brands keep their initial. */
+  [data-provider-icon], [data-model-icon] {
+    display: inline-grid;
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+    place-items: center;
+    object-fit: contain;
+    font-size: var(--text-xs);
+    line-height: 1;
+  }
+  :where([data-provider-icon*="openai" i], [data-provider-icon*="codex" i]) { content: var(--brand-openai); }
+  :where([data-provider-icon*="deepseek" i]) { content: var(--brand-deepseek); }
+  :where([data-provider-icon*="anthropic" i]) { content: var(--brand-anthropic); }
+  :where([data-provider-icon*="claude" i]) { content: var(--brand-claude); }
+  :where([data-provider-icon*="google" i]) { content: var(--brand-google); }
+  :where([data-provider-icon*="gemini" i]) { content: var(--brand-geminiAi); }
+  :where([data-provider-icon*="alibaba" i], [data-provider-icon*="dashscope" i], [data-provider-icon*="qwen" i]) { content: var(--brand-alibabaCloud); }
+  :where([data-provider-icon*="xai" i], [data-provider-icon*="x.ai" i]) { content: var(--brand-xai); }
+  :where([data-provider-icon*="zai" i]) { content: var(--brand-logoZai); }
+  :where([data-provider-icon*="z.ai" i]) { content: var(--brand-zaiApp); }
+  :where([data-provider-icon*="bigmodel" i], [data-provider-icon*="zhipu" i]) { content: var(--brand-logoBigmodel); }
+  :where([data-provider-icon*="tencent" i]) { content: var(--brand-tencentCloud); }
+  :where([data-provider-icon*="minimax" i]) { content: var(--brand-minimax); }
+  :where([data-provider-icon*="moonshot" i], [data-provider-icon*="kimi" i]) { content: var(--brand-moonshotKimi); }
+  :where([data-provider-icon*="xiaomi" i], [data-provider-icon*="mimo" i]) { content: var(--brand-xiaomiMimo); }
+  :where([data-provider-icon*="stepfun" i]) { content: var(--brand-stepfun); }
+  :where([data-provider-icon*="volcengine" i], [data-provider-icon*="volces" i]) { content: var(--brand-volcengine); }
+  :where([data-provider-icon*="siliconflow" i]) { content: var(--brand-siliconflow); }
+  :where([data-provider-icon*="opencode" i]) { content: var(--brand-opencode); }
+  :where([data-provider-icon*="openrouter" i]) { content: var(--brand-openrouter); }
+  :where([data-provider-icon*="copilot" i]) { content: var(--brand-copilot); }
+  [data-model-icon*="gpt" i], [data-model-icon*="codex" i], [data-model-icon^="o1" i], [data-model-icon^="o3" i], [data-model-icon^="o4" i] { content: var(--brand-openai); }
+  [data-model-icon*="claude" i] { content: var(--brand-claude); }
+  [data-model-icon*="deepseek" i] { content: var(--brand-deepseek); }
+  [data-model-icon*="gemini" i] { content: var(--brand-geminiAi); }
+  [data-model-icon*="grok" i] { content: var(--brand-xai); }
+  [data-model-icon*="qwen" i] { content: var(--brand-alibabaCloud); }
+  [data-model-icon*="glm" i] { content: var(--brand-logoBigmodel); }
+  [data-model-icon*="kimi" i] { content: var(--brand-moonshotKimi); }
+  [data-model-icon*="minimax" i] { content: var(--brand-minimax); }
+  [data-model-icon*="mimo" i] { content: var(--brand-xiaomiMimo); }
+  [data-model-icon*="hunyuan" i] { content: var(--brand-tencentCloud); }
+  [data-model-icon*="doubao" i] { content: var(--brand-volcengine); }
+  [data-model-icon*="step-" i] { content: var(--brand-stepfun); }
+  [data-model-icon*="mistral" i], [data-model-icon*="ollama" i] { content: normal; }
+  .dark :is([data-model-icon^="o1" i], [data-model-icon^="o3" i], [data-model-icon^="o4" i], [data-model-icon*="gpt" i], [data-model-icon*="codex" i], [data-provider-icon*="openai" i]:not([data-model-icon])) { filter: invert(1); }
+
+  /* Shared document defaults. */
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+  }
+
+  /* Preserve authored text sizes when mobile browsers rotate or unfold. */
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    font-size: var(--ui-font-size, 16px);
+    font-family: var(--dsh-font-family-text, var(--font-sans, system-ui));
+    text-autospace: normal;
+  }
+
+  /* macOS desktop: the one drag declaration. A chrome row marks itself in markup
+     (`data-window-drag`) and its own box becomes its draggable geometry, so no fixed
+     band has to match any row's height; the ui-theme app-region gate's CHROME_ROWS
+     manifest is the list of rows that must carry the mark. Electron composes
+     app-regions from geometry, not hit testing, so covering overlays must subtract
+     their boxes after the row in document order. Body portals sit after #root;
+     their root boxes are excluded below, including the children of a box-less
+     `[data-document-portal]` wrapper. */
+  html[data-platform='darwin'] [data-window-drag] {
+    -webkit-app-region: drag;
+  }
+
+  /* One-frame app-region pulse that forces Electron to recollect the window's drag
+     rects (electron#32341): a change to a computed app-region value is what dirties
+     them. The shell's window drag watcher (window-drag/recall.ts) sets this
+     attribute on the body for each frame in which a marked row's box moved, and
+     clears it on the frame that finds the geometry settled. The box it subtracts
+     is the body's own: the row marks inside still declare drag and win over it in
+     document order, so the pulse changes nothing about the composed surface — it
+     only makes Electron collect it again. */
+  html[data-platform='darwin'] [data-window-drag-recall] {
+    -webkit-app-region: no-drag;
+  }
+
+  html[data-platform='darwin'] body > :not(#root),
+  html[data-platform='darwin'] body > [data-document-portal] > * {
+    -webkit-app-region: no-drag;
+  }
+
+  /* An interactive viewport without nested drag rows owns one box; its clipped
+     descendants do not.
+     Containers with nested drag rows must instead declare their own region. */
+  html[data-platform='darwin'] [data-window-drag-exclude] {
+    -webkit-app-region: no-drag;
+  }
+
+  /* Controls subtract themselves only inside a chrome row. Scrollable content
+     outside those rows needs no region, even when it is keyboard-focusable.
+     Covering overlays own their no-drag box through the body-portal rule above
+     or an explicit component declaration. A controls scope also covers the onboarding
+     stage whose window-wide drag band is a preceding sibling. */
+  html[data-platform='darwin'] :where([data-window-drag], [data-window-drag-controls]) :is(
+    button, a, input, select, textarea, summary, [contenteditable='true'], [tabindex],
+    [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [role='tooltip'],
+    [role='button'], [role='link'], [role='tab'], [role='menuitem'], [role='menuitemcheckbox'],
+    [role='menuitemradio'], [role='option'], [role='checkbox'], [role='radio'], [role='switch'],
+    [role='slider'], [role='combobox'], [role='textbox']
+  ):where(:not([data-window-drag-exclude] *)) {
+    -webkit-app-region: no-drag;
+  }
+
+  /* Reset both native region types for inert content. In the shipped Electron
+     runtime, authored `none` computes to `no-drag`; `initial` computes to `none`
+     and contributes no box, so it cannot erase foreground drag rows. */
+  html[data-platform='darwin'] [inert],
+  html[data-platform='darwin'] [inert] * {
+    -webkit-app-region: initial !important;
+  }
+
+  code,
+  pre,
+  [data-diff],
+  [data-read],
+  [data-search],
+  [data-terminal] {
+    /* Literal payloads retain source spacing and column alignment. */
+    text-autospace: no-autospace;
+  }
+
+  /* Form controls don't inherit the body font (UA sheets pin their families —
+     Chrome buttons fall back to Arial, textareas to monospace), so the app
+     stack is re-applied to them explicitly, as upstream's global reset does. */
+  button,
+  input,
+  select,
+  textarea {
+    font-family: inherit;
+  }
+
+  /* Layout and user-controlled font size axes shared by feature components. */
+  :root {
+    --dsh-font-family-text-default: var(--font-sans);
+    --dsh-font-family-code-default: var(--font-mono);
+    --dsh-sidebar-inline-padding: 8px;
+    --dsh-sidebar-row-padding: 12px;
+    --dsh-sidebar-label-gap: 6px;
+    --dsh-sidebar-paint-inset: 3px;
+  }
+
+  [data-dsh-automatic-focus]:focus,
+  [data-dsh-automatic-focus]:focus:focus-visible {
+    outline: none;
+  }
+
+  @keyframes ling-question-clipped {
+    from, to {
+      margin-bottom: calc(-1lh - 2px);
+      clip-path: inset(0 0 calc(1lh + 2px) 0);
+      mask-image: linear-gradient(#000, #000), linear-gradient(to right, #000 calc(100% - 56px), transparent calc(100% - 28px));
+      mask-size: 100% 1lh, 100% 1lh;
+      mask-position: 0 0, 0 1lh;
+      mask-repeat: no-repeat;
+    }
+  }
+
+  @keyframes ling-description-clipped {
+    from, to {
+      margin-bottom: calc(-1lh - 2px);
+      clip-path: inset(0 0 calc(1lh + 2px) 0);
+      mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent calc(100% - 28px));
+      mask-size: 100% 1lh;
+      mask-repeat: no-repeat;
+    }
+  }
+
+  @keyframes ling-copy-toggle-shown {
+    from, to {
+      visibility: visible;
+    }
+  }
+
+  @property --dsh-sidebar-right-panel-width {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+  }
+
+  @keyframes ling-line-mark-fade {
+    0%,
+    30% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes ling-reveal-line {
+    0%, 30% { background: var(--accent); }
+    to { background: transparent; }
+  }
+
+  @property --dsh-session-panel-reserve-room {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+  }
+
+  @keyframes dsh-session-panel-enter {
+    from { opacity: 0; transform: translateX(var(--panel-edge)); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  @keyframes dsh-session-panel-exit {
+    from { opacity: 1; transform: translateX(0); }
+    to { opacity: 0; transform: translateX(var(--panel-edge)); }
+  }
+
+  @keyframes dsh-marquee-arrive {
+    to { mask-image: linear-gradient(to right, transparent, #000 12px); }
+  }
+
+  @keyframes dsh-marquee-travel {
+    to { transform: translateX(calc(-1 * var(--dsh-marquee-range))); }
+  }
+
+  html[data-platform='darwin']:not([data-window-corners='large']) {
+    --dsh-frame-panel-radius: var(--radius-sm);
+  }
+
+  html[data-platform='darwin'][data-window-corners='large'] {
+    /* Match the native window's approximately 16px corner with a 4px frame inset. */
+    --dsh-frame-panel-radius: 12px;
+  }
+
+  html[data-platform='win32'] {
+    --dsh-frame-panel-radius: var(--radius-sm);
+  }
+
+  html[data-platform='win32'][data-window-corners='square'] {
+    --dsh-frame-panel-radius: var(--radius-sm) 0 0 var(--radius-sm);
+  }
+
+  html[data-platform='darwin'] {
+    --dsh-frame-top-clearance: 48px;
+  }
+
+  html[data-windows-titlebar] {
+    --dsh-frame-top-clearance: var(--dsh-windows-titlebar-height);
+    --dsh-frame-chrome-top: var(--dsh-windows-titlebar-height);
+  }
+
+  html[data-platform='darwin'] {
+    --dsh-frame-overlay-top: calc(var(--dsh-frame-top-clearance) + 20px);
+  }
+
+  html[data-windows-titlebar] {
+    --dsh-frame-overlay-top: calc(var(--dsh-frame-top-clearance) + 20px);
+  }
+
+  html[data-platform='darwin'][data-fullscreen] {
+    --dsh-frame-overlay-top: 20px;
+    --dsh-frame-chrome-top: 0px;
+  }
+
+  html[data-windows-titlebar][data-fullscreen] {
+    --dsh-frame-overlay-top: 20px;
+    --dsh-frame-chrome-top: 0px;
+  }
+
+  @property --dsh-dockkit-strip-fade-start {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+  }
+
+  @property --dsh-dockkit-strip-fade-end {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+  }
+
+  @keyframes ling-dockkit-strip-fade-start {
+    from { --dsh-dockkit-strip-fade-start: 0px; }
+    to { --dsh-dockkit-strip-fade-start: var(--dsh-dockkit-strip-fade); }
+  }
+
+  @keyframes ling-dockkit-strip-fade-end {
+    from { --dsh-dockkit-strip-fade-end: var(--dsh-dockkit-strip-fade); }
+    to { --dsh-dockkit-strip-fade-end: 0px; }
+  }
+
+  @property --dsh-conversation-column-width {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+  }
+
+  @property --dsh-conversation-viewport-width {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+  }
+
+  @property --dsh-chat-user-width {
+    syntax: '*';
+    inherits: false;
+  }
+
+  @property --dsh-chat-content-width-resolved {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+  }
+
+  @property --dsh-chat-end-reserve-max {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+  }
+
+  @property --dsh-chat-end-reserve {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+  }
+
+  @property --dsh-chat-end-inset-resolved {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+  }
+
+  @property --dsh-chat-end-inset {
+    syntax: '<length>';
+    inherits: true;
+    initial-value: 0px;
+  }
+
+  @property --dsh-composer-height {
+    syntax: '<length>';
+    inherits: true;
+    initial-value: 152px;
+  }
+
+  @property --dsh-conversation-viewport-height {
+    syntax: '*';
+    inherits: true;
+  }
+
+  @property --dsh-chat-flow-gap {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 4px;
+  }
+
+  @position-try --dsh-stat-window {
+    position-area: none;
+    top: max(12px, var(--dsh-frame-overlay-top, 12px));
+    bottom: calc(anchor(top) + 8px);
+    left: 12px;
+    right: 12px;
+    margin: 0;
+    align-self: safe end;
+    justify-self: safe end;
+  }
+
+  @position-try --dsh-stat-opposite {
+    top: calc(anchor(bottom) + 8px);
+    bottom: 12px;
+    align-self: start;
+  }
+
+  @position-try --dsh-stat-wide-opposite {
+    top: calc(anchor(bottom) + 8px);
+    bottom: 12px;
+    left: 12px;
+    right: 12px;
+    align-self: start;
+    justify-self: safe end;
+  }
+
+  @position-try --dsh-stat-tall {
+    position-area: none;
+    top: max(12px, var(--dsh-frame-overlay-top, 12px));
+    bottom: 12px;
+    left: anchor(left);
+    right: 12px;
+    margin: 0;
+    align-self: safe start;
+    justify-self: start;
+  }
+
+  @position-try --dsh-stat-viewport {
+    position-area: none;
+    inset: max(12px, var(--dsh-frame-overlay-top, 12px)) 12px 12px;
+    margin: 0;
+    align-self: safe start;
+    justify-self: safe end;
+  }
+
+  /* Every candidate reserves the same window insets, including flipped placements. */
+  @position-try --dsh-schedule-task-above {
+    top: max(12px, var(--dsh-frame-overlay-top, 12px));
+    bottom: max(12px, calc(anchor(top) + 4px));
+    align-self: end;
+  }
+
+  @position-try --dsh-schedule-task-end {
+    left: 12px;
+    right: max(12px, anchor(right));
+    justify-self: end;
+  }
+
+  @position-try --dsh-schedule-task-above-end {
+    top: max(12px, var(--dsh-frame-overlay-top, 12px));
+    bottom: max(12px, calc(anchor(top) + 4px));
+    left: 12px;
+    right: max(12px, anchor(right));
+    align-self: end;
+    justify-self: end;
+  }
+
+  @position-try --dsh-schedule-task-start {
+    left: max(12px, anchor(left));
+    right: 12px;
+    justify-self: start;
+  }
+
+  @position-try --dsh-schedule-task-above-start {
+    top: max(12px, var(--dsh-frame-overlay-top, 12px));
+    bottom: max(12px, calc(anchor(top) + 4px));
+    left: max(12px, anchor(left));
+    right: 12px;
+    align-self: end;
+    justify-self: start;
+  }
+
+  @position-try --dsh-schedule-task-window {
+    top: max(12px, var(--dsh-frame-overlay-top, 12px));
+    bottom: 12px;
+    margin: 0;
+    align-self: safe end;
+  }
+
+  @position-try --dsh-schedule-task-viewport {
+    position-area: none;
+    inset: max(12px, var(--dsh-frame-overlay-top, 12px)) 12px 12px;
+    margin: 0;
+    align-self: safe end;
+    justify-self: safe end;
+  }
+
+  /* A wide catalog first shifts horizontally without leaving its trigger's row. */
+  @position-try --dsh-types-window {
+    position-area: none;
+    top: max(12px, calc(anchor(bottom) + 4px));
+    bottom: 12px;
+    left: 12px;
+    right: 12px;
+    margin: 0;
+    align-self: safe start;
+    justify-self: safe end;
+  }
+
+  @position-try --dsh-types-opposite {
+    top: max(12px, var(--dsh-frame-overlay-top, 12px));
+    bottom: max(12px, calc(anchor(top) + 4px));
+    align-self: end;
+  }
+
+  @position-try --dsh-types-wide-opposite {
+    top: max(12px, var(--dsh-frame-overlay-top, 12px));
+    bottom: max(12px, calc(anchor(top) + 4px));
+    left: 12px;
+    right: 12px;
+    align-self: end;
+    justify-self: safe end;
+  }
+
+  @position-try --dsh-types-tall {
+    position-area: none;
+    top: max(12px, var(--dsh-frame-overlay-top, 12px));
+    bottom: 12px;
+    left: max(12px, anchor(left));
+    right: 12px;
+    margin: 0;
+    align-self: safe start;
+    justify-self: start;
+  }
+
+  @position-try --dsh-types-viewport {
+    position-area: none;
+    inset: max(12px, var(--dsh-frame-overlay-top, 12px)) 12px 12px;
+    margin: 0;
+    align-self: safe start;
+    justify-self: safe end;
+  }
+
+  @keyframes ling-approach {
+    from { transform: var(--from); }
+  }
+
+  @keyframes ling-slide {
+    from { transform: translate(0, 0); }
+  }
+
+  @keyframes ling-press {
+    to { transform: scale(0.86); }
+  }
+
+  @keyframes ling-release {
+    from { transform: scale(0.86); }
+    to { transform: scale(1); }
+  }
+
+  @keyframes ling-ripple {
+    from { transform: scale(0.15); opacity: 0.8; }
+    to { transform: scale(1); opacity: 0; }
+  }
+
+  @keyframes ling-visible {
+    from { opacity: 1; }
+  }
+
+  /* Native overflow regions share ScrollArea's geometry and semantic thumb. */
+  @property --dsh-scrollbar-thumb {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+  }
+
+  @property --dsh-scrollbar-thumb-hover {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+  }
+
+  body {
+    --dsh-scrollbar-width: 10px;
+    --dsh-scrollbar-thumb: var(--border);
+    --dsh-scrollbar-thumb-hover: var(--border);
+  }
+
+  ::-webkit-scrollbar {
+    width: var(--dsh-scrollbar-width);
+    height: var(--dsh-scrollbar-width);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    border: 1px solid transparent;
+    border-radius: 9999px;
+    background: var(--dsh-scrollbar-thumb);
+    background-clip: content-box;
+  }
+
+  @media (hover: hover) {
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--dsh-scrollbar-thumb-hover);
+    }
+  }
+
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  @supports not selector(::-webkit-scrollbar) {
+    body * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--dsh-scrollbar-thumb) transparent;
+    }
+  }
+
+  /* Shiki palettes mapped to the CSS-variable highlighter shared by streaming and static code. */
+  :root,
+  [data-code-theme="github-light"] {
+    --shiki-foreground: #24292e;
+    --shiki-background: #fff;
+    --shiki-token-constant: #005cc5;
+    --shiki-token-string: #032f62;
+    --shiki-token-comment: #6a737d;
+    --shiki-token-keyword: #d73a49;
+    --shiki-token-parameter: #e36209;
+    --shiki-token-function: #6f42c1;
+  }
+  .dark,
+  [data-code-theme="github-dark"] {
+    --shiki-foreground: #e1e4e8;
+    --shiki-background: #24292e;
+    --shiki-token-constant: #79b8ff;
+    --shiki-token-string: #9ecbff;
+    --shiki-token-comment: #6a737d;
+    --shiki-token-keyword: #f97583;
+    --shiki-token-parameter: #ffab70;
+    --shiki-token-function: #b392f0;
+  }
+  [data-code-theme="vitesse-light"] {
+    --shiki-foreground: #393a34;
+    --shiki-background: #ffffff;
+    --shiki-token-constant: #2f798a;
+    --shiki-token-string: #b56959;
+    --shiki-token-comment: #a0ada0;
+    --shiki-token-keyword: #ab5959;
+    --shiki-token-parameter: #b07d48;
+    --shiki-token-function: #59873a;
+  }
+  [data-code-theme="vitesse-dark"] {
+    --shiki-foreground: #dbd7caee;
+    --shiki-background: #121212;
+    --shiki-token-constant: #4c9a91;
+    --shiki-token-string: #c98a7d;
+    --shiki-token-comment: #758575dd;
+    --shiki-token-keyword: #cb7676;
+    --shiki-token-parameter: #bd976a;
+    --shiki-token-function: #80a665;
+  }
+  [data-code-theme="min-light"] {
+    --shiki-foreground: #24292eff;
+    --shiki-background: #ffffff;
+    --shiki-token-constant: #1976d2;
+    --shiki-token-string: #22863a;
+    --shiki-token-comment: #c2c3c5;
+    --shiki-token-keyword: #d32f2f;
+    --shiki-token-parameter: #24292eff;
+    --shiki-token-function: #6f42c1;
+  }
+  [data-code-theme="min-dark"] {
+    --shiki-foreground: #b392f0;
+    --shiki-background: #1f1f1f;
+    --shiki-token-constant: #f8f8f8;
+    --shiki-token-string: #ffab70;
+    --shiki-token-comment: #6b737c;
+    --shiki-token-keyword: #f97583;
+    --shiki-token-parameter: #b392f0;
+    --shiki-token-function: #b392f0;
+  }
+  [data-code-theme="github-light-high-contrast"] {
+    --shiki-foreground: #0e1116;
+    --shiki-background: #ffffff;
+    --shiki-token-constant: #023b95;
+    --shiki-token-string: #032563;
+    --shiki-token-comment: #66707b;
+    --shiki-token-keyword: #a0111f;
+    --shiki-token-parameter: #702c00;
+    --shiki-token-function: #622cbc;
+  }
+  [data-code-theme="github-dark-high-contrast"] {
+    --shiki-foreground: #f0f3f6;
+    --shiki-background: #0a0c10;
+    --shiki-token-constant: #91cbff;
+    --shiki-token-string: #addcff;
+    --shiki-token-comment: #bdc4cc;
+    --shiki-token-keyword: #ff9492;
+    --shiki-token-parameter: #ffb757;
+    --shiki-token-function: #dbb7ff;
+  }
+  [data-code-theme="catppuccin-latte"] {
+    --shiki-foreground: #4c4f69;
+    --shiki-background: #eff1f5;
+    --shiki-token-constant: #fe640b;
+    --shiki-token-string: #40a02b;
+    --shiki-token-comment: #7c7f93;
+    --shiki-token-keyword: #8839ef;
+    --shiki-token-parameter: #e64553;
+    --shiki-token-function: #1e66f5;
+  }
+  [data-code-theme="catppuccin-mocha"] {
+    --shiki-foreground: #cdd6f4;
+    --shiki-background: #1e1e2e;
+    --shiki-token-constant: #fab387;
+    --shiki-token-string: #a6e3a1;
+    --shiki-token-comment: #9399b2;
+    --shiki-token-keyword: #cba6f7;
+    --shiki-token-parameter: #eba0ac;
+    --shiki-token-function: #89b4fa;
+  }
+
+  :root,
+  [data-code-theme] {
+    --shiki-token-string-expression: var(--shiki-token-string);
+    --shiki-token-punctuation: var(--shiki-foreground);
+    --shiki-token-link: var(--shiki-token-constant);
+  }
+  [data-code-theme] .md-code-block,
+  [data-code-theme] [data-code-preview],
+  [data-code-theme] [data-review-view] {
+    --dsl-code-block-background: var(--shiki-background);
+    --muted-foreground: var(--shiki-foreground);
+    background-color: var(--shiki-background);
+    color: var(--shiki-foreground);
+  }
+}

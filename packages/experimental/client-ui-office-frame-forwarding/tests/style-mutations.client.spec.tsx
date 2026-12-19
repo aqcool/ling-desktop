@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
 /** Unchanged Office geometry does not mutate ancestors of any FF presenter during scrolling. */
+import { classSelector } from '../../../client/ui-theme/tests/stylesheet-scan.ts'
 import { act, fireEvent, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 import { officeViewFixture } from './helpers/office-view.client.tsx'
 import { en } from '../src/client/locales.ts'
-import css from '../src/client/Editor.module.css'
+import css from '../src/client/Editor.styles.ts'
 
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); vi.useRealTimers() })
 
@@ -12,7 +13,7 @@ test('video scroll frames leave unchanged scale and page extents alone; zoom wri
   await using f = officeViewFixture('text')
   await f.flush()
   const scroll = f.area(), content = scroll.firstElementChild as HTMLElement
-  const previews = content.querySelector<HTMLElement>(`.${css.pagePreviews}`)!
+  const previews = content.querySelector<HTMLElement>(classSelector(css.pagePreviews))!
   const surface = content.querySelector<HTMLElement>('[data-office-surface]')!
   expect(surface.dataset.dshFrameMount).toBe('video')
   const scale = vi.spyOn(content.style, 'setProperty'), clip = vi.spyOn(previews.style, 'clipPath', 'set')

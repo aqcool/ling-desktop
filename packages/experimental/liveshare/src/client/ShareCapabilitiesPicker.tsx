@@ -8,11 +8,11 @@
  */
 
 import { useCallback, type ReactNode } from 'react'
-import { Checkbox, SegmentedControl, type SegmentedControlOption } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiCheckbox, UiLabel, SegmentedControl, type SegmentedControlOption } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { NS } from './locales.ts'
 import type { OfferedPlugin, ViewerPluginPolicy } from './share-types.ts'
-import css from './ShareDialog.module.css'
+import css from './ShareDialog.styles.ts'
 
 /** How one plugin's offered methods appear for one share. */
 export type PluginExposure = 'none' | 'all' | 'partial'
@@ -256,14 +256,14 @@ function EndpointOption({ offered, selection, group, endpoint, disabled, onChang
     onChange(setEndpointSelected(offered, selection, group.plugin, endpoint, checked))
   }, [endpoint, group.plugin, offered, onChange, selection])
   const description = group.descriptions?.[endpoint]
+  const handleCheckboxCheckedChange = useCallback<NonNullable<React.ComponentProps<typeof UiCheckbox>['onCheckedChange']>>((value) => { toggle(value === true) }, [toggle])
   return (
     <div className={css.methodItem}>
-      <Checkbox
-        label={endpoint.slice(endpoint.lastIndexOf('/') + 1)}
-        checked={endpointSelected(offered, selection, group.plugin, endpoint)}
-        disabled={disabled}
-        onChange={toggle}
-      />
+      <UiLabel>
+        <UiCheckbox disabled={disabled} checked={endpointSelected(offered, selection, group.plugin, endpoint)}
+          onCheckedChange={handleCheckboxCheckedChange} />
+        {endpoint.slice(endpoint.lastIndexOf('/') + 1)}
+      </UiLabel>
       <p className={css.methodDescription} title={description}>{description}</p>
     </div>
   )

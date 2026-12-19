@@ -21,7 +21,7 @@ import { toolMissingText } from './forge-tools.ts'
 import type {} from './slots.ts'
 import type { PanelSnapshot } from './source.ts'
 import { defaultExpanded, type ChangeRequestEntry } from './status.ts'
-import css from './Forge.module.css'
+import css from './Forge.styles.ts'
 
 /** Business face of the change requests section. */
 export interface ChangeRequestsSectionInjected {

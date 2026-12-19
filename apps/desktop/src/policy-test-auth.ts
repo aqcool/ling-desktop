@@ -4,7 +4,7 @@ import { BrowserWindow, session } from 'electron'
 import type { DesktopLocale } from './locale.ts'
 
 /** Packaged placeholder document; it is the window's first document and needs no network. */
-const LOGIN_LOADING_PAGE = 'renderer/policy-login-loading.html'
+const LOGIN_LOADING_PAGE = 'lib/welcome/policy-login-loading.html'
 
 /** File name of that placeholder, for recognizing its own load and load failures. */
 const LOGIN_LOADING_FILE = 'policy-login-loading.html'

@@ -6,7 +6,7 @@ import type {} from '@deepseek-ai/dsh-client-ui-sidebar/client'
 import { ChangeRequestGlyph } from '../glyphs.tsx'
 import type { NS } from '../locales.ts'
 import type { StreamSnapshot } from '../source.ts'
-import css from './ReviewPage.module.css'
+import css from './ReviewPage.styles.ts'
 
 /**
  * Draw the change request glyph at the size the sidebar asks for; the sidebar names the row.
@@ -14,7 +14,7 @@ import css from './ReviewPage.module.css'
  * @returns the decorative glyph.
  */
 export function ReviewNavIcon({ size }: PropsRuntime<'sidebar.panellist'>): ReactNode {
-  return <ChangeRequestGlyph tone="open" tinted={false} size={size} />
+  return <ChangeRequestGlyph tone="open" tinted={false} size={size} strokeWidth={1} />
 }
 
 /** Business face of the navigation count. */

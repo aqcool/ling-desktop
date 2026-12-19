@@ -1,6 +1,6 @@
 /** PDF page presentation; binary content and tab information come from the document owner. */
 import { useCallback, useEffect, useRef, useState, type ComponentType, type CSSProperties, type ReactNode } from 'react'
-import { Button } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsLocale, PropsStore } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { TabId } from '@deepseek-ai/dsh-client-ui-dockkit/client'
 import type { DocumentPreviewProps } from '../document/contract.ts'
@@ -12,7 +12,7 @@ import { pdfTextRenderer } from './text.ts'
 import type { ZoomViewportProps } from '../zoom/ZoomViewport.tsx'
 import type { ZoomLabels, ZoomPreference } from '../zoom/types.ts'
 import type {} from './locales.ts'
-import css from './PdfBody.module.css'
+import css from './PdfBody.styles.ts'
 
 /** A record's viewing preferences survive body unmounts and leave with the tab. */
 export interface PdfBodyInjected {
@@ -87,7 +87,7 @@ export function PdfBody(props: PdfBodyProps & { readonly loading: ReactNode }): 
   if (load.kind === 'failed') {
     return <div className={css.status} role="alert">
       <span>{failureText(load.error, t)}</span>
-      <Button size="sm" onClick={retry}>{t('retry')}</Button>
+      <UiButton type="button" variant="ghost" size="sm" onClick={retry}>{t('retry')}</UiButton>
     </div>
   }
   const pages = <section className={css.body} data-pdf-preview>
@@ -197,7 +197,7 @@ function PdfPage({ document, page, requested: initiallyRequested, onVisible, sig
       : <div className={css.placeholder} />)}
     {failure !== undefined && <div className={css.status} role="alert">
       <span>{failureText(failure.error, t)}</span>
-      <Button size="sm" onClick={retry}>{t('retry')}</Button>
+      <UiButton type="button" variant="ghost" size="sm" onClick={retry}>{t('retry')}</UiButton>
     </div>}
     <div className={`${css.surface} ${zoomSurfaceClass}`} data-document-zoom-surface
       style={{ '--document-zoom-width': `${width ?? 0}px` } as CSSProperties}

@@ -23,7 +23,7 @@ import { collapseWhitespaceRule, trimWhitespaceRule } from './user-text/whitespa
 import type { ConversationFocus, ConversationFocusKind, ViewTab } from './contract/views.ts'
 import { inputBarChildren } from './contract/slots.ts'
 import type {
-  ComposerBarInjected, ConversationInjected, ConversationSessionHeaderInjected, ConversationShellInjected,
+  ComposerBarInjected, ConversationInjected, ConversationSessionHeaderInjected, ConversationShellInjected, ConversationViewMenuInjected,
   ConversationSessionInjected, DraftFileUploads, UserTextInjected,
 } from './contract/slots.ts'
 import type { InputNotice } from './contract/input.ts'
@@ -45,7 +45,7 @@ import { ConversationRoot } from './skeleton/ConversationRoot.tsx'
 import { ConversationContent } from './skeleton/ConversationContent.tsx'
 import { ConversationPanel } from './skeleton/ConversationPanel.tsx'
 import { ConversationHeader } from './skeleton/ConversationHeader.tsx'
-import { ConversationSession, ConversationSessionHeader } from './skeleton/ConversationSession.tsx'
+import { ConversationMenuContent, ConversationSession, ConversationSessionHeader, ConversationViewMenu } from './skeleton/ConversationSession.tsx'
 import { InputBar } from './skeleton/InputBar.tsx'
 import { todoDockEntry } from './skeleton/TodoPanel.tsx'
 import { installStopShortcut } from './stop-shortcut.ts'
@@ -341,6 +341,7 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
     name: 'main.conversation',
     children: {
       'conversation.header': { kind: 'single', scope: 'session-maybe' },
+      'conversation.bottom': { kind: 'single', scope: 'session' },
     },
   }, ConversationRoot)
 
@@ -461,6 +462,27 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
     },
   }, ConversationHeader)
 
+  const selectView = (sessionId: SessionId, actions: BoundActions<typeof conversationStore>) => (view: string): void => {
+    activateView(sessionId, view)
+    actions.setView(view)
+  }
+
+  slots.inject('contextMenu.content', () => slots.register({
+    name: 'contextMenu.content', key: 'sessionHeader',
+    children: { 'conversation.session.header.viewMenu': { kind: 'single', scope: 'session' } },
+  }, ConversationMenuContent))
+
+  slots.inject('conversation.session.header.viewMenu', () => slots.register({
+    name: 'conversation.session.header.viewMenu',
+    children: { 'conversation.session.header.views.actions': { kind: 'list', scope: 'root' } },
+    store: conversationStore,
+    inject: (sessionId: SessionId, actions: BoundActions<typeof conversationStore>): ConversationViewMenuInjected => ({
+      hooks: { conversationViews, entryPins: viewPins.unpinned, entryActions: viewActions },
+      setPinned: viewPins.setPinned,
+      selectView: selectView(sessionId, actions),
+    }),
+  }, ConversationViewMenu))
+
   const registerSessionHeader = () => slots.register({
     name: 'conversation.session.header',
     locale: NS,
@@ -468,18 +490,14 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
       'conversation.session.header.lineage': { kind: 'single', scope: 'session' },
       'conversation.session.header.actions': { kind: 'list', scope: 'session' },
       'conversation.session.header.utilities': { kind: 'list', scope: 'session' },
+      'conversation.session.header.controls': { kind: 'list', scope: 'session' },
       'conversation.session.header.corner': { kind: 'single', scope: 'session' },
-      'conversation.session.header.views.actions': { kind: 'list', scope: 'root' },
     },
     store: conversationStore,
     inject: (sessionId: SessionId, actions: BoundActions<typeof conversationStore>): ConversationSessionHeaderInjected => ({
-      hooks: { conversationViews, entryPins: viewPins.unpinned, entryActions: viewActions },
-      setPinned: viewPins.setPinned,
+      hooks: { conversationViews },
       open: (id) => { workspaceNavigation.openSession(id) },
-      selectView: (view) => {
-        activateView(sessionId, view)
-        actions.setView(view)
-      },
+      selectView: selectView(sessionId, actions),
     }),
   }, ConversationSessionHeader)
 

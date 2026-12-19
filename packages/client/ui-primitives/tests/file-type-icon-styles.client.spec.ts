@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import type { CodeFileType, FileType } from '@deepseek-ai/dsh-client-ui-primitives/client'
 
-const css = readFileSync(fileURLToPath(new URL('../src/client/FileTypeIcon.module.css', import.meta.url)), 'utf8')
+const source = readFileSync(fileURLToPath(new URL('../src/client/FileTypeIcon.tsx', import.meta.url)), 'utf8')
 
 type TraditionalFileType = Exclude<FileType, CodeFileType>
 
@@ -22,17 +22,16 @@ const TYPE_COLORS: Readonly<Record<TraditionalFileType, string>> = {
   word: 'var(--dsw-static-deepseek-450)',
 }
 
-describe('FileTypeIcon.module.css', () => {
+describe('FileTypeIcon styles', () => {
   it.each(Object.entries(TYPE_COLORS) as [TraditionalFileType, string][])(
     '%s has its own default color',
     (type, color) => {
-      const rule = css.match(new RegExp(`\\.${type}\\s*\\{([^}]*)\\}`))?.[1]
-      expect(rule).toContain(`--dsh-file-type-default-color: ${color}`)
+      expect(source).toContain(`${type}: '[--dsh-file-type-default-color:${color}]'`)
     },
   )
 
   it('keeps one caller override and the supplied violet in named variables', () => {
-    expect(css).toContain('color: var(--dsh-file-type-icon-color, var(--dsh-file-type-default-color))')
-    expect(css).toContain('--dsh-file-type-violet: rgb(139, 118, 246)')
+    expect(source).toContain('text-[var(--dsh-file-type-icon-color,var(--dsh-file-type-default-color))]')
+    expect(source).toContain('[--dsh-file-type-violet:rgb(139,118,246)]')
   })
 })

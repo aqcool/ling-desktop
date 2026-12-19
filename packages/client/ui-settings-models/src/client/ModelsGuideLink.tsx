@@ -10,7 +10,7 @@
 
 import type { ReactNode } from 'react'
 import type { en } from './locales.ts'
-import styles from './ModelsSection.module.css'
+import styles from './ModelsSection.styles.ts'
 
 /** Props of {@link ModelsGuideLink}. */
 export interface ModelsGuideLinkProps {

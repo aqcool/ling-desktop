@@ -5,7 +5,6 @@ import {
   classifyFileType, fileExtension, FileTypeIcon, type FileTypeKind,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { classifyCodeFileType } from '../src/client/code-file-types.ts'
-import css from '../src/client/FileTypeIcon.module.css'
 
 afterEach(cleanup)
 
@@ -79,7 +78,7 @@ describe('Object.prototype key names', () => {
 
   it.each(keys.flatMap(key => [key, `notes.${key}`]))('%s renders the generic file glyph', (path) => {
     const { container } = render(<FileTypeIcon path={path} />)
-    expect(container.querySelector('svg')!.classList.contains(css.other!)).toBe(true)
+    expect(container.querySelector('svg')!.getAttribute('class')).toContain('--dsw-static-neutral-bluish-300')
   })
 })
 
@@ -93,8 +92,8 @@ describe('FileTypeIcon', () => {
     const svg = container.querySelector('svg')!
     expect(svg).not.toBeNull()
     expect(svg.getAttribute('aria-hidden')).toBe('true')
-    expect(svg.classList.contains(css.icon!)).toBe(true)
-    expect(svg.classList.contains(css[type]!)).toBe(true)
+    expect(svg.getAttribute('class')).toContain('text-[var(--dsh-file-type-icon-color,var(--dsh-file-type-default-color))]')
+    expect(svg.getAttribute('class')).toContain('--dsh-file-type-default-color:')
     const markup = container.innerHTML
     expect(markup).not.toMatch(/#[0-9a-fA-F]{3,8}/)
     const paints = [...container.querySelectorAll('[fill], [stroke]')].flatMap(node =>

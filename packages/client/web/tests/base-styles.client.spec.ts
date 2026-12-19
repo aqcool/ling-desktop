@@ -1,14 +1,12 @@
 /**
- * Shell base styles stay independent from the dynamically loaded theme bundle,
- * and the shell sheet is where the darwin window drag surface is declared.
+ * The application stylesheet loads with the Web entry and owns the native drag surface.
  */
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { INTERACTIVE_SELECTOR } from '../src/window-drag/regions.ts'
 
-const THEME_PACKAGE = '@deepseek-ai/dsh-client-ui-theme'
-const baseCss = readFileSync(fileURLToPath(new URL('../src/base.css', import.meta.url)), 'utf8')
+const baseCss = readFileSync(fileURLToPath(new URL('../../ui-theme/src/styles/tailwind.css', import.meta.url)), 'utf8')
 
 /**
  * Import specifiers of the sheet, in source order. Quote style and surrounding
@@ -33,10 +31,10 @@ const literalContentSelectors = [
   '[data-terminal]',
 ]
 
-describe('web shell base.css', () => {
-  it('leaves theme styles to the dynamic ui-theme client entry', () => {
-    expect(imports).toEqual([])
-    expect(baseCss).not.toContain(THEME_PACKAGE)
+describe('application Tailwind stylesheet', () => {
+  it('uses one theme entry for the boot page and the client plugins', () => {
+    expect(imports).toEqual(['tailwindcss', 'tw-animate-css'])
+    expect(baseCss).toContain('@source "../../../web/src/boot-page.styles.ts"')
   })
 
   it('resets inherited regions on elements while preserving pseudo-element regions', () => {
@@ -53,7 +51,7 @@ describe('web shell base.css', () => {
     const scope = "html[data-platform='darwin'] :where([data-window-drag], [data-window-drag-controls])"
     const rule = /:is\(([^)]*)\):where\(:not\(\[data-window-drag-exclude\] \*\)\)\s*\{[^}]*app-region:\s*no-drag/
       .exec(normalizedCss.split(scope)[1] ?? '')
-    expect(rule, 'base.css declares no darwin interactive no-drag rule').not.toBeNull()
+    expect(rule, 'tailwind.css declares no darwin interactive no-drag rule').not.toBeNull()
     const declared = rule![1]!.split(',').map(part => part.trim()).join(', ')
     expect(declared).toBe(INTERACTIVE_SELECTOR)
   })

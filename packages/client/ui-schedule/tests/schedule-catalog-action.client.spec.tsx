@@ -1,6 +1,4 @@
 // @vitest-environment jsdom
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
@@ -21,7 +19,6 @@ import {
 } from '../src/client/ScheduleCatalogAction.tsx'
 import type { CatalogSnapshot } from '../src/client/catalog-source.ts'
 import { en, zh } from '../src/client/locales.ts'
-import catalogCss from '../src/client/ScheduleCatalogAction.module.css'
 import { en as managerEn, zh as managerZh } from '../src/client/task-manager-locales.ts'
 import { brandString } from '@deepseek-ai/dsh-brand'
 
@@ -155,12 +152,12 @@ function props(
 function titles(): string[] {
   return within(screen.getByRole('list', { name: en['list.aria'] }))
     .getAllByRole('listitem')
-    .map(item => item.querySelector('[class*="title"]')?.textContent ?? '')
+    .map(item => item.querySelector('button > span')?.textContent ?? '')
 }
 
 /** Metadata line element of every rendered row. */
 function metadataLines(): Element[] {
-  return screen.getAllByRole('listitem').map(row => row.querySelector('[class*="metadata"]')!)
+  return screen.getAllByRole('listitem').map(row => row.children[0]!.children[1]!)
 }
 
 describe('ScheduleCatalogAction visibility', () => {
@@ -268,32 +265,17 @@ describe('ScheduleCatalogAction visibility', () => {
 })
 
 describe('ScheduleCatalogAction positioning', () => {
-  it('portals the catalog to the body and binds it to the trigger CSS anchor', () => {
+  it('portals the catalog to the body and binds it to the popover trigger', () => {
     const active = [entry('active', START + 60_000), entry('next', START + 120_000)]
     const view = render(<ScheduleCatalogAction {...props(active)} />)
     const trigger = screen.getByRole('button', { name: '2 automation tasks' })
-    const measure = vi.spyOn(trigger, 'getBoundingClientRect').mockReturnValue({
-      x: 240,
-      y: 20,
-      left: 240,
-      right: 320,
-      top: 20,
-      bottom: 48,
-      width: 80,
-      height: 28,
-      toJSON: () => ({}),
-    })
-
     fireEvent.click(trigger)
 
     const catalog = screen.getByRole('list', { name: en['list.aria'] })
     expect(view.container.contains(catalog)).toBe(false)
-    expect(catalog.parentElement).toBe(document.body)
-    expect(trigger.style.anchorName).not.toBe('')
-    expect(catalog.style.positionAnchor).toBe(trigger.style.anchorName)
-    expect(catalog.style.left).toBe('')
-    expect(catalog.style.top).toBe('')
-    expect(measure).not.toHaveBeenCalled()
+    expect(document.body.contains(catalog)).toBe(true)
+    expect(catalog.dataset.slot).toBe('popover-content')
+    expect(catalog.dataset.align).toBe('end')
     expect(catalog.style.visibility).toBe('')
   })
 })
@@ -396,7 +378,7 @@ describe('ScheduleCatalogAction rows', () => {
     expect(rows.every(row => row.querySelectorAll('svg').length === 1)).toBe(true)
     const frequencyLines = metadataLines()
     const lines = screen.getAllByRole('listitem')
-      .map(row => row.querySelector<HTMLElement>(`.${catalogCss.nextRun}`)!)
+      .map(row => row.children[0]!.children[2] as HTMLElement)
     // The frequency keeps its own line, and the next target states a second one:
     // the label, the absolute stamp, and the parenthesized distance.
     expect(frequencyLines.every(line => line.children.length === 1)).toBe(true)
@@ -420,18 +402,12 @@ describe('ScheduleCatalogAction rows', () => {
       const stamp = line.querySelector('time')
       expect(stamp?.dateTime).toBe(task.scheduledAt)
       expect(stamp?.textContent).toBe(formatScheduleAbsolute(task.scheduledAt, en['time.locale']))
-      const relative = line.querySelector<HTMLElement>(`.${catalogCss.nextRunRelative}`)
+      const relative = stamp?.nextElementSibling as HTMLElement | null
       expect(relative?.textContent)
         .toBe(`(${formatScheduleRelative(task.scheduledAt, START, makeTranslate(en))})`)
+      // The countdown inherits the metadata color.
+      expect(relative?.className).not.toMatch(/text-\[/)
     }
-    // Both surfaces read the whole next-run line in one color: the popover's
-    // countdown declares no ink of its own and the Tasks page row inherits.
-    const declared = (source: string): string =>
-      /\.nextRunRelative\s*\{([^}]*)\}/.exec(source)?.[1] ?? ''
-    const popoverCss = readFileSync(resolve(import.meta.dirname, '../src/client/ScheduleCatalogAction.module.css'), 'utf8')
-    const listCss = readFileSync(resolve(import.meta.dirname, '../src/client/TaskManagerPage.module.css'), 'utf8')
-    expect(declared(popoverCss)).not.toMatch(/color:/)
-    expect(declared(listCss)).toMatch(/color:\s*inherit;/)
     // The retired status row is gone: its words no longer render anywhere.
     const text = screen.getByRole('list').textContent ?? ''
     expect(text).not.toContain('Scheduled')
@@ -440,9 +416,9 @@ describe('ScheduleCatalogAction rows', () => {
     expect(text).not.toContain(rawPrompt)
     // Overdue stays distinguishable, now through the metadata line rather than
     // a status word.
-    expect(metadataLines()[0]?.className).toContain('metadataOverdue')
-    expect(metadataLines()[1]?.className).not.toContain('metadataOverdue')
-    expect(metadataLines()[2]?.className).not.toContain('metadataOverdue')
+    expect(metadataLines()[0]?.className).toContain('text-[var(--dsw-alias-state-warn-label)]')
+    expect(metadataLines()[1]?.className).not.toContain('text-[var(--dsw-alias-state-warn-label)]')
+    expect(metadataLines()[2]?.className).not.toContain('text-[var(--dsw-alias-state-warn-label)]')
     expect(document.querySelector('img')).toBeNull()
     expect(text).not.toContain('hidden-id')
     expect(text).not.toContain(overdue.scheduledAt)
@@ -600,9 +576,9 @@ describe('ScheduleCatalogAction rows', () => {
 
     render(<ScheduleCatalogAction {...props([first, second])} />)
     fireEvent.click(screen.getByRole('button'))
-    expect(metadataLines().every(line => !line.className.includes('metadataOverdue'))).toBe(true)
+    expect(metadataLines().every(line => !line.className.includes('text-[var(--dsw-alias-state-warn-label)]'))).toBe(true)
     act(() => { vi.advanceTimersByTime(1_000) })
-    expect(metadataLines().every(line => line.className.includes('metadataOverdue'))).toBe(true)
+    expect(metadataLines().every(line => line.className.includes('text-[var(--dsw-alias-state-warn-label)]'))).toBe(true)
   })
 })
 
@@ -635,7 +611,7 @@ describe('ScheduleCatalogAction dismissal', () => {
     const trigger = screen.getByRole('button')
     fireEvent.click(trigger)
     const catalog = screen.getByRole('list', { name: en['list.aria'] })
-    expect(catalog.parentElement).toBe(document.body)
+    expect(document.body.contains(catalog)).toBe(true)
     fireEvent.pointerDown(catalog)
     expect(trigger.getAttribute('aria-expanded')).toBe('true')
     fireEvent.pointerDown(document.body)

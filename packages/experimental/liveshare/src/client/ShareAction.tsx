@@ -1,7 +1,7 @@
 /** Session-header action that opens the Liveshare owner-side share dialog. */
 
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
-import { IconShareOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, IconShareOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
@@ -11,7 +11,7 @@ import { openManagedSession, rememberManagedShare, takeManagedShare } from './sh
 import { LiveshareShareDialog } from './ShareDialog.tsx'
 import type { NS } from './locales.ts'
 import type { OwnerShares } from './owner-shares.ts'
-import css from './ShareAction.module.css'
+import css from './ShareAction.styles.ts'
 
 /** Business face the header action receives: the owner's share-management Remote. */
 export interface LiveshareShareActionInjected {
@@ -67,17 +67,17 @@ export function LiveshareShareAction({ sessionId, useSessions, shares, t }: Live
 
   const closeManagerDialog = useCallback((): void => { setView('closed') }, [])
 
+  const actionHandlers = { onClick: () => { setManagedShare(undefined); setView('share') } } satisfies React.ComponentProps<typeof UiButton>
   return (
     <>
-      <button
+      <UiButton variant="ghost" size="icon-sm"
         type="button"
         className={css.trigger}
         aria-label={t('header.action')}
-        onClick={() => { setManagedShare(undefined); setView('share') }}
-      >
+        {...actionHandlers}>
         <span>{t('header.action')}</span>
         <IconShareOutlineRegular size={12} />
-      </button>
+      </UiButton>
       {view === 'share' && (
         <LiveshareShareDialog
           sessionId={managedShare?.sessionId ?? sessionId}

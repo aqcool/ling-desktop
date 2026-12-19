@@ -5,11 +5,13 @@
  */
 
 import { useCallback, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
-import { IconChevronDownOutlineRegular, Menu, Switch, Tooltip, type MenuEntry } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { Progress, ToggleGroup, ToggleGroupItem,
+  UiSwitch, UiLabel, MenuNavigation, DropdownMenu, TooltipContent, TooltipTrigger, UiTooltip, UiButton, IconChevronDownOutlineRegular,
+  type MenuEntry, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ChangesLens } from './changes-store.ts'
 import type { ForgePanelKey, NS } from './locales.ts'
-import css from './ReviewControls.module.css'
+import css from './ReviewControls.styles.ts'
 
 /** Lenses in display order. */
 export const LENSES: readonly ChangesLens[] = ['all', 'interface', 'implementation', 'test']
@@ -70,7 +72,7 @@ export function SegmentedChoice<Value extends string>({ segments, value, choose,
 }): ReactNode {
   const group = useRef<HTMLDivElement>(null)
   const enabled = segments.filter(segment => segment.disabledTip === null).map(segment => segment.value)
-  const move = (event: KeyboardEvent<HTMLButtonElement>): void => {
+  const move = useCallback((event: KeyboardEvent<HTMLButtonElement>): void => {
     const at = enabled.indexOf(value)
     let next: Value | undefined
     switch (event.key) {
@@ -86,24 +88,28 @@ export function SegmentedChoice<Value extends string>({ segments, value, choose,
     if (next === undefined) return
     choose(next)
     group.current?.querySelector<HTMLButtonElement>(`[data-segment="${next}"]`)?.focus()
-  }
+  }, [enabled, value, choose, group])
   return (
-    <div ref={group} role="radiogroup" aria-label={label} className={css.segmented} data-sizing={sizing}>
+    <ToggleGroup type="single" value={value} rovingFocus={false} ref={group} role="radiogroup" aria-label={label} className={css.segmented} data-sizing={sizing}>
       {segments.map((segment) => {
+        const buttonHandlers = { onClick: () => { choose(segment.value) } } satisfies Omit<React.ComponentProps<typeof ToggleGroupItem>, 'value'>
         const button = (
-          <button type="button" role="radio" className={css.segment} aria-checked={value === segment.value}
+          <ToggleGroupItem value={segment.value} type="button" role="radio" className={css.segment} aria-checked={value === segment.value}
             disabled={segment.disabledTip !== null} tabIndex={value === segment.value ? 0 : -1} data-segment={segment.value}
-            onKeyDown={move} onClick={() => { choose(segment.value) }}>
+            onKeyDown={move} {...buttonHandlers}>
             <span className={css.segmentLabel}>{segment.label}</span>
             <span className={counted ? css.count : css.hiddenCount}>{segment.count ?? ''}</span>
-          </button>
+          </ToggleGroupItem>
         )
         const tip = segment.disabledTip ?? (counted || segment.count === null ? null : `${segment.label} ${String(segment.count)}`)
         // Every segment keeps its Tooltip, disabled without hover text, so showing or hiding the counts keeps the
         // button mounted and the focus on it.
-        return <Tooltip key={segment.value} label={tip ?? segment.label} side="bottom" delayMs={500} disabled={tip === null}>{button}</Tooltip>
+        return <UiTooltip key={segment.value} delayMs={500} disabled={tip === null}>
+          <TooltipTrigger asChild>{button}</TooltipTrigger>
+          <TooltipContent side="bottom" portal={false}>{tip ?? segment.label}</TooltipContent>
+        </UiTooltip>
       })}
-    </div>
+    </ToggleGroup>
   )
 }
 
@@ -189,18 +195,29 @@ export function LensMenu({ lens, counts, hideTests, choose, visible, t }: LensPr
       label: <span className={css.menuRow}><span>{t(LENS_LABEL[item])}</span><span className={css.count}>{disabled ? '' : counts[item]}</span></span>,
     }
   })
+  const menuAriaHandlers = { onClick: () => { setOpen(value => !value) } } satisfies React.ComponentProps<typeof UiButton>
   return (
-    <Menu open={visible && open} portal dense align="start" autoFocus selectedId={lens} items={items}
-      onClose={close}
-      onSelect={select}
-      anchor={(
-        <button type="button" className={css.trigger} aria-haspopup="menu" aria-expanded={visible && open}
-          aria-label={t('lens.menuAria', { lens: t(LENS_LABEL[lens]) })} data-forge-lens-menu={lens}
-          onClick={() => { setOpen(value => !value) }}>
-          {t(LENS_LABEL[lens])}
-          <IconChevronDownOutlineRegular size={12} />
-        </button>
-      )} />
+    <DropdownMenu open={visible && open} modal={false}>
+      <MenuNavigation open={visible && open} portal dense align="start" autoFocus selectedId={lens} items={items}
+        onClose={close}
+        onSelect={select}
+        anchor={(
+          <UiButton variant="ghost" size="sm" type="button" className={css.trigger} aria-haspopup="menu" aria-expanded={visible && open}
+            aria-label={t('lens.menuAria', { lens: t(LENS_LABEL[lens]) })} data-forge-lens-menu={lens}
+            {...menuAriaHandlers}>
+            {t(LENS_LABEL[lens])}
+            <IconChevronDownOutlineRegular size={12} />
+          </UiButton>
+        )} >
+        {({ anchor, anchorProps, triggerProps, content }) => (
+          <span {...anchorProps}>
+            {anchor}
+            {triggerProps !== undefined && <DropdownMenuTrigger asChild><span {...triggerProps} /></DropdownMenuTrigger>}
+            {content !== undefined && <DropdownMenuContent {...content} />}
+          </span>
+        )}
+      </MenuNavigation>
+    </DropdownMenu>
   )
 }
 
@@ -214,13 +231,16 @@ export function HideTestsSwitch({ hidden, toggle, t }: PropsLocale<typeof NS> & 
   readonly toggle: () => void
 }): ReactNode {
   return (
-    <Tooltip label={t('tests.hideHint')} side="bottom" delayMs={500}>
-      {/* A label forwards a click on its text to the switch, its first labelable descendant. */}
-      <label className={css.switch} data-forge-hide-tests="">
-        <Switch checked={hidden} label={t('tests.hide')} onChange={toggle} />
-        <span className={css.switchLabel} aria-hidden="true">{t('tests.hide')}</span>
-      </label>
-    </Tooltip>
+    <UiTooltip delayMs={500}>
+      <TooltipTrigger asChild>
+        {/* A label forwards a click on its text to the switch, its first labelable descendant. */}
+        <UiLabel className={css.switch} data-forge-hide-tests="">
+          <UiSwitch checked={hidden} aria-label={t('tests.hide')} onCheckedChange={toggle} />
+          <span className={css.switchLabel} aria-hidden="true">{t('tests.hide')}</span>
+        </UiLabel>
+      </TooltipTrigger>
+      <TooltipContent side="bottom" portal={false}>{t('tests.hideHint')}</TooltipContent>
+    </UiTooltip>
   )
 }
 
@@ -242,8 +262,8 @@ export function ViewedProgress({ viewed, total, t }: PropsLocale<typeof NS> & {
   const label = t('viewed.progress', counts)
   const circumference = 2 * Math.PI * RING_RADIUS
   return (
-    <span className={css.progress} role="progressbar" aria-label={t('viewed.progressAria')} aria-valuemin={0} aria-valuemax={total}
-      aria-valuenow={viewed} aria-valuetext={label} data-forge-viewed-progress={`${viewed}/${total}`}>
+    <Progress className="inline-flex h-auto w-auto shrink-0 items-center gap-1 bg-transparent" aria-label={t('viewed.progressAria')}
+      max={total} value={viewed} aria-valuetext={label} data-forge-viewed-progress={`${viewed}/${total}`}>
       <svg className={css.ring} viewBox="0 0 14 14" aria-hidden="true">
         <circle className={css.ringTrack} cx="7" cy="7" r={RING_RADIUS} />
         <circle className={css.ringFill} cx="7" cy="7" r={RING_RADIUS}
@@ -251,6 +271,6 @@ export function ViewedProgress({ viewed, total, t }: PropsLocale<typeof NS> & {
       </svg>
       <span className={css.progressForm} data-forge-progress="full">{label}</span>
       <span className={css.progressForm} data-forge-progress="compact">{t('viewed.count', counts)}</span>
-    </span>
+    </Progress>
   )
 }

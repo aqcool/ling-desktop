@@ -8,11 +8,9 @@ import { packageFiles, parseRules } from './stylesheet-scan.ts'
  * repo-relative suffix.
  */
 const EXEMPT_FILES: Record<string, string> = {
-  'packages/client/ui-primitives/src/client/FileTypeIcon.module.css': 'file-type artwork palette',
   'packages/client/ui-primitives/src/client/FileTypeIcon.tsx': 'file-type artwork palette',
   'packages/client/ui-primitives/src/client/ansi.ts': 'ANSI SGR palette mapping',
-  'packages/client/web/src/boot-page.module.css': 'boot page paints before ui-theme loads',
-  'packages/client/web/src/base.css': 'shell fallbacks before ui-theme loads',
+  'packages/client/web/src/boot-page.styles.ts': 'boot page paints before ui-theme loads',
 }
 
 /** Alpha masks and box-shadow ink are geometry, not themed surface or label colors. */
@@ -103,7 +101,7 @@ it('rejects static palette steps and literal colors outside box shadows, masks a
 
 it('keeps feature stylesheets on alias tokens', () => {
   const files = stylesheets.filter(featureSource)
-  expect(files.length).toBeGreaterThan(0)
+  expect(files).toEqual([])
   const failures = files.flatMap(file => colorViolations(readFileSync(file, 'utf8')).map(violation => `${file}: ${violation}`))
   expect(failures).toEqual([])
 })

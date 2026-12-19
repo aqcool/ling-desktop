@@ -14,7 +14,7 @@ import type { SettingsRootComponentProps } from '../src/client/shell-contract.ts
 import { SettingsRoot } from '../src/client/SettingsRoot.tsx'
 import { en, zh } from '../src/client/locales.ts'
 import type { DesktopUpdateView } from '../src/types.ts'
-import { Modal } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { Modal } from '../../ui-primitives/tests/fixtures/Modal.tsx'
 import { brandString } from '@deepseek-ai/dsh-brand'
 
 // Every fixture carries the resource hook the resources plugin merges into GlobalStandardProps.
@@ -338,11 +338,10 @@ describe('SettingsPanel close paths', () => {
     await vi.waitFor(() => { expect(document.activeElement).toBe(trigger) })
   })
 
-  it('closes via a mask click and restores trigger focus', async () => {
+  it('returns to the workspace and restores trigger focus', async () => {
     mount()
     const trigger = openPanel()
-    const dialog = screen.getByRole('dialog')
-    fireEvent.click(dialog.parentElement!.firstElementChild!)
+    fireEvent.click(screen.getByRole('button', { name: 'Back to workspace' }))
     expect(screen.queryByRole('dialog')).toBeNull()
     await vi.waitFor(() => { expect(document.activeElement).toBe(trigger) })
   })
@@ -403,14 +402,14 @@ describe('SettingsPanel navigation', () => {
         { id: 'general', order: 0, label: 'General' },
         { id: 'models', order: 10, label: 'Models' },
         { id: 'agent-presets', order: 20, label: 'Agent presets' },
-        { id: 'archived-sessions', order: 40, label: 'Archived sessions' },
+        { id: 'shortcuts', order: 40, label: 'Shortcuts' },
         { id: 'remote-connection', order: 50, label: 'Remote connection' },
         { id: 'contributed', order: 60, label: 'Contributed' },
       ],
     })
     openPanel()
     // Each product glyph names its sprite symbol id in data-icon.
-    const glyphs = ['General', 'Models', 'Agent presets', 'Archived sessions', 'Remote connection', 'Contributed']
+    const glyphs = ['General', 'Models', 'Agent presets', 'Shortcuts', 'Remote connection', 'Contributed']
       .map(name => screen.getByRole('button', { name }).querySelector('svg')?.getAttribute('data-icon'))
 
     expect(glyphs.every(glyph => glyph !== undefined && glyph !== '')).toBe(true)
@@ -534,7 +533,7 @@ describe('SettingsPanel navigation', () => {
   it('renders an empty content column and focuses the title when the ledger is empty', () => {
     const { renderFactorySlot } = mount({ rows: [] })
     openPanel()
-    expect(document.activeElement).toBe(screen.getByText('Settings Title'))
+    expect(document.activeElement).toBe(screen.getByText('Settings Title').parentElement)
     expect(screen.getByRole('dialog')).toBeTruthy()
     expect(renderFactorySlot).not.toHaveBeenCalled()
   })

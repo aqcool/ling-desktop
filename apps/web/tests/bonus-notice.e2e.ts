@@ -436,7 +436,7 @@ describe.skipIf(MODE === 'record')('web e2e: bonus notice', () => {
     expect(platform.acks).toHaveLength(2)
 
     // Closing settings repeats no acknowledgement and leaves the card on the sidebar.
-    const launcher = page.getByRole('button', { name: '账号菜单', exact: true })
+    const launcher = page.getByRole('button', { name: '设置', exact: true })
     await page.keyboard.press('Escape')
     await settings.waitFor({ state: 'detached', timeout: 30_000 })
     // The shell restores focus to the launcher once the close commits.
@@ -692,7 +692,7 @@ describe.skipIf(MODE === 'record')('web e2e: bonus notice', () => {
     await stackPage.screenshot({ path: join(artifactDir, 'bonus-notice-update-tag.png'), clip: { x: 0, y: 560, width: 420, height: 400 } })
     const taggedBox = await cards.first().boundingBox()
     const tagBox = await updateTag.boundingBox()
-    const accountBox = await stackPage.getByRole('button', { name: '账号菜单', exact: true }).boundingBox()
+    const accountBox = await stackPage.getByRole('button', { name: '设置', exact: true }).boundingBox()
     expect(taggedBox!.x).toBeCloseTo(10, 0)
     expect(taggedBox!.width).toBeCloseTo(260, 0)
     expect(taggedBox!.y + taggedBox!.height).toBeLessThanOrEqual(accountBox!.y)
@@ -773,7 +773,7 @@ describe.skipIf(MODE === 'record')('web e2e: bonus notice', () => {
     observations.push('stack.promoted cards=2 acks=stack-first,stack-second width=260 same-node=true')
     // In a short window the long card scrolls its copy instead of pushing the account row out of view.
     await stackPage.setViewportSize({ width: 1440, height: 390 })
-    const shortAccount = await stackPage.getByRole('button', { name: '账号菜单', exact: true }).boundingBox()
+    const shortAccount = await stackPage.getByRole('button', { name: '设置', exact: true }).boundingBox()
     const shortCard = await second.boundingBox()
     const copyScrolls = await second.getByRole('status').evaluate(element => element.scrollHeight > element.clientHeight)
     expect(shortAccount!.y + shortAccount!.height).toBeLessThanOrEqual(390)

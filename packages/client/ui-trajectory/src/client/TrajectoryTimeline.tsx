@@ -4,7 +4,7 @@ import {
   memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent,
   type PointerEvent,
 } from 'react'
-import { Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { TooltipContent, TooltipTrigger, UiTooltip, UiButton } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { TrajectoryTurnModel } from './layout.ts'
 import type { TrajectoryTranslate } from './locales.ts'
 import type { AssistantMetricDetail, TrajectoryCellKind, TrajectoryCellProps } from './trajectory-record.ts'
@@ -15,7 +15,11 @@ import {
   type TrajectoryTimelineSpan,
   type TrajectoryTimeRange,
 } from './timeline.ts'
-import css from './TrajectoryTimeline.module.css'
+
+const ROOT_CLASS = "relative z-[1] isolate flex-none border-b border-solid border-border select-none [&_[role='tooltip']]:text-xs [&_[role='tooltip']]:font-normal [&_[role='tooltip']]:font-sans"
+const PLOT_CLASS = 'grid h-[50px] grid-cols-[44px_minmax(0,1fr)] overflow-hidden bg-popover'
+const TRACK_CLASS = 'relative cursor-crosshair touch-none overflow-hidden data-[panning=true]:cursor-grabbing focus-visible:outline-1 focus-visible:outline-solid focus-visible:outline-[var(--ring,var(--primary))] focus-visible:-outline-offset-1'
+const SPAN_CLASS = 'absolute top-[calc(var(--trajectory-span-lane)*14px)] left-[calc(var(--trajectory-span-left)+var(--trajectory-span-gap))] h-2 w-[max(2px,calc(var(--trajectory-span-width)-var(--trajectory-span-gap)-var(--trajectory-span-gap)))] min-w-[2px] rounded-xs bg-muted-foreground opacity-[0.78] data-[timeline-span=user]:bg-primary data-[timeline-span=context]:bg-[color-mix(in_srgb,var(--color-green-500)_68%,var(--muted-foreground))] data-[timeline-span=message]:[--trajectory-assistant-decoding-color:color-mix(in_srgb,var(--primary)_60%,var(--destructive))] data-[timeline-span=message]:[--trajectory-assistant-ttft-color:color-mix(in_srgb,var(--trajectory-assistant-decoding-color)_54%,var(--popover))] data-[timeline-span=message]:bg-[var(--trajectory-assistant-decoding-color)] data-[timeline-span=message]:opacity-100 data-[timeline-span=message]:data-[assistant-timing=true]:[background:linear-gradient(to_right,var(--trajectory-assistant-ttft-color)_0,var(--trajectory-assistant-ttft-color)_var(--trajectory-assistant-ttft),var(--trajectory-assistant-decoding-color)_var(--trajectory-assistant-ttft),var(--trajectory-assistant-decoding-color)_100%)] data-[timeline-span=tool]:bg-amber-500 data-[timeline-span=tool]:opacity-100 data-[timeline-span=subtool]:bg-amber-500 data-[timeline-span=subtool]:opacity-100 data-[error=true]:bg-destructive data-[equal-duration=true]:w-2 data-[equal-duration=true]:min-w-2 data-[selected=false]:opacity-20 data-[hovered=true]:not-data-[current=true]:z-[1] data-[hovered=true]:not-data-[current=true]:opacity-100 data-[hovered=true]:not-data-[current=true]:shadow-[0_0_0_1px_var(--popover),0_0_0_2px_color-mix(in_srgb,var(--primary)_80%,transparent)] data-[current=true]:z-[1] data-[current=true]:opacity-100 data-[current=true]:shadow-[0_0_0_1px_var(--popover),0_0_0_2px_var(--primary)] data-[search-match=false]:opacity-[0.14]'
 
 const MINIMUM_DRAG_PX = 3
 const MINIMUM_ZOOM_OPERATIONS = 4
@@ -192,7 +196,7 @@ function rangeFraction(
 
 function LaneLabels({ t }: { t: TrajectoryTranslate }) {
   return (
-    <div className={css.labels} aria-hidden="true">
+    <div className="relative border-r border-solid border-border text-sm font-normal font-sans text-xs leading-none text-muted-foreground [&>span]:absolute [&>span]:right-[3px] [&>span]:flex [&>span]:h-2 [&>span]:items-center [&>span]:justify-end [&>span]:text-right [&>span:nth-child(1)]:top-[7px] [&>span:nth-child(2)]:top-[21px] [&>span:nth-child(3)]:top-[35px]" aria-hidden="true">
       <span>{t('column.input')}</span>
       <span>{t('column.model')}</span>
       <span>{t('column.tools')}</span>
@@ -211,30 +215,32 @@ function EarlierHistoryBoundary({
   onLoad: (() => void) | undefined
   t: TrajectoryTranslate
 }) {
+  const loadingEarlierAriaHandlers = {
+    onPointerEnter: (event) => {
+      event.stopPropagation()
+      onHover()
+    },
+    onPointerMove: (event) => { event.stopPropagation() },
+    onPointerDown: (event) => { event.stopPropagation() },
+  } satisfies React.ComponentProps<typeof UiButton>
   return (
-    <Tooltip
-      label={loading ? t('history.loadingEarlier') : t('history.clickToLoadEarlier')}
-      side="right"
-      delayMs={TIMELINE_TOOLTIP_DELAY_MS}
-    >
-      <button
-        type="button"
-        className={css.earlierHistory}
-        data-earlier-history
-        data-loading={loading || undefined}
-        aria-label={loading ? t('history.loadingEarlierAria') : t('history.loadEarlier')}
-        aria-disabled={loading || onLoad === undefined}
-        onClick={onLoad}
-        onPointerEnter={(event) => {
-          event.stopPropagation()
-          onHover()
-        }}
-        onPointerMove={(event) => { event.stopPropagation() }}
-        onPointerDown={(event) => { event.stopPropagation() }}
-      >
-        …
-      </button>
-    </Tooltip>
+    <UiTooltip delayMs={TIMELINE_TOOLTIP_DELAY_MS}>
+      <TooltipTrigger asChild>
+        <UiButton variant="outline" size="icon-sm"
+          type="button"
+          className="box-border absolute top-0 bottom-0 left-0 z-[5] flex w-7 appearance-none items-center justify-start pl-[3px] leading-none opacity-[0.72] [background:linear-gradient(to_right,var(--popover)_0,var(--popover)_38%,transparent_100%)] [@media(hover:hover)]:hover:opacity-100 aria-disabled:cursor-default"
+          data-earlier-history
+          data-loading={loading || undefined}
+          aria-label={loading ? t('history.loadingEarlierAria') : t('history.loadEarlier')}
+          aria-disabled={loading || onLoad === undefined}
+          onClick={onLoad}
+          {...loadingEarlierAriaHandlers}
+        >
+          …
+        </UiButton>
+      </TooltipTrigger>
+      <TooltipContent side="right" portal={false}>{loading ? t('history.loadingEarlier') : t('history.clickToLoadEarlier')}</TooltipContent>
+    </UiTooltip>
   )
 }
 
@@ -253,22 +259,25 @@ function TimelineSpanBar({ span, detail, t, style, timing, equalDuration, curren
 }) {
   const label = useCallback((): string => timelineTooltipLabel(span.kind, detail, t), [detail, span.kind, t])
   return (
-    <Tooltip label={label} side="bottom" delayMs={TIMELINE_TOOLTIP_DELAY_MS}>
-      <span
-        aria-hidden="true"
-        className={css.span}
-        data-timeline-span={span.kind}
-        data-timeline-record-index={span.index}
-        data-assistant-timing={timing === null ? undefined : 'true'}
-        data-error={span.isError || undefined}
-        data-equal-duration={equalDuration}
-        data-current={current}
-        data-hovered={hovered}
-        data-search-match={searchMatch}
-        data-selected={selected}
-        style={style}
-      />
-    </Tooltip>
+    <UiTooltip delayMs={TIMELINE_TOOLTIP_DELAY_MS}>
+      <TooltipTrigger asChild>
+        <span
+          aria-hidden="true"
+          className={SPAN_CLASS}
+          data-timeline-span={span.kind}
+          data-timeline-record-index={span.index}
+          data-assistant-timing={timing === null ? undefined : 'true'}
+          data-error={span.isError || undefined}
+          data-equal-duration={equalDuration}
+          data-current={current}
+          data-hovered={hovered}
+          data-search-match={searchMatch}
+          data-selected={selected}
+          style={style}
+        />
+      </TooltipTrigger>
+      <TooltipContent side="bottom" portal={false}>{label}</TooltipContent>
+    </UiTooltip>
   )
 }
 
@@ -423,11 +432,11 @@ export const TrajectoryTimeline = memo(function TrajectoryTimeline({
 
   if (model === null) {
     return (
-      <section ref={rootRef} className={css.root} aria-label={t('timeline.aria')}>
-        <div className={css.plot}>
+      <section ref={rootRef} className={ROOT_CLASS} aria-label={t('timeline.aria')}>
+        <div className={PLOT_CLASS}>
           <LaneLabels t={t} />
-          <div className={css.track}>
-            <span className={css.empty}>{t('timeline.noTimingData')}</span>
+          <div className={TRACK_CLASS}>
+            <span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-sm font-normal font-sans text-muted-foreground">{t('timeline.noTimingData')}</span>
             {hasEarlierRecords && (
               <EarlierHistoryBoundary
                 loading={loadingEarlier}
@@ -618,12 +627,12 @@ export const TrajectoryTimeline = memo(function TrajectoryTimeline({
   }
 
   return (
-    <section ref={rootRef} className={css.root} aria-label={t('timeline.aria')}>
-      <div className={css.plot}>
+    <section ref={rootRef} className={ROOT_CLASS} aria-label={t('timeline.aria')}>
+      <div className={PLOT_CLASS}>
         <LaneLabels t={t} />
         <div
           ref={trackRef}
-          className={css.track}
+          className={TRACK_CLASS}
           data-panning={panning || undefined}
           aria-label={t('timeline.overviewAria')}
           tabIndex={0}
@@ -653,7 +662,7 @@ export const TrajectoryTimeline = memo(function TrajectoryTimeline({
           )}
           {hover !== null && hover.recordIndex === null && draft === null && (
             <div
-              className={css.hoverLine}
+              className="pointer-events-none absolute top-0 bottom-0 left-[clamp(0px,calc(var(--trajectory-hover-left)-1px),calc(100%-2px))] z-[4] w-0.5 bg-primary"
               data-timeline-hover-line
               aria-hidden="true"
               style={{
@@ -664,7 +673,7 @@ export const TrajectoryTimeline = memo(function TrajectoryTimeline({
           {visibleRange !== null && (
             <>
               <div
-                className={css.selection}
+                className="pointer-events-none absolute top-0 bottom-0 left-[var(--trajectory-selection-left)] z-[1] w-[var(--trajectory-selection-width)] min-w-px bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] shadow-[-100vw_0_0_100vw_color-mix(in_srgb,var(--background)_58%,transparent),100vw_0_0_100vw_color-mix(in_srgb,var(--background)_58%,transparent)] data-[dragging=true]:bg-[color-mix(in_srgb,var(--primary)_18%,transparent)]"
                 data-dragging={draft === null ? undefined : 'true'}
                 aria-hidden="true"
                 style={{
@@ -673,7 +682,7 @@ export const TrajectoryTimeline = memo(function TrajectoryTimeline({
                 } as CSSProperties}
               />
               <div
-                className={css.selectionEdges}
+                className="pointer-events-none absolute top-0 bottom-0 left-[var(--trajectory-selection-left)] z-[4] w-[var(--trajectory-selection-width)] min-w-px before:content-[''] before:absolute before:top-0 before:bottom-0 before:left-0 before:w-[3px] before:bg-primary after:content-[''] after:absolute after:top-0 after:right-0 after:bottom-0 after:w-[3px] after:bg-primary data-[dragging=true]:before:w-0.5 data-[dragging=true]:after:w-0.5"
                 data-dragging={draft === null ? undefined : 'true'}
                 aria-hidden="true"
                 style={{
@@ -684,7 +693,7 @@ export const TrajectoryTimeline = memo(function TrajectoryTimeline({
             </>
           )}
           <div
-            className={css.turnBoundaries}
+            className="pointer-events-none absolute top-0 bottom-0 left-[var(--trajectory-domain-left)] z-[3] w-[var(--trajectory-domain-width)] motion-safe:data-[animate-viewport=true]:transition-[left] motion-safe:data-[animate-viewport=true]:duration-180 motion-safe:data-[animate-viewport=true]:ease-out"
             data-animate-viewport={animateViewport || undefined}
             aria-hidden="true"
             style={projectedDomainStyle}
@@ -696,7 +705,7 @@ export const TrajectoryTimeline = memo(function TrajectoryTimeline({
                 && boundary.time <= domainStart + domainDuration)
               .map(boundary => (
                 <span
-                  className={css.turnBoundary}
+                  className="absolute top-0 bottom-0 left-[var(--trajectory-turn-left)] w-px bg-border"
                   data-turn={boundary.turn}
                   key={boundary.turn}
                   style={{
@@ -707,7 +716,7 @@ export const TrajectoryTimeline = memo(function TrajectoryTimeline({
               ))}
           </div>
           <div
-            className={css.lanes}
+            className="absolute top-[7px] bottom-[7px] left-[var(--trajectory-domain-left)] z-[2] w-[var(--trajectory-domain-width)] motion-safe:data-[animate-viewport=true]:transition-[left] motion-safe:data-[animate-viewport=true]:duration-180 motion-safe:data-[animate-viewport=true]:ease-out"
             data-animate-viewport={animateViewport || undefined}
             data-timeline-domain
             style={projectedDomainStyle}

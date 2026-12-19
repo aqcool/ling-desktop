@@ -6,14 +6,13 @@
  * the Time zone row's search box, so the four call sites here keep that
  * capability locally instead of extending the shared card.
  */
-import { useCallback, useEffect, useId, useRef } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
-import { createPortal } from 'react-dom'
 import clsx from 'clsx'
-import {
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuGroup, DropdownMenuLabel,
+  DropdownMenuItem, DropdownMenuSeparator, preservePanelFocus,
   IconCheckOutlineRegular, isMobileDevice, useDismissOnOutsidePointer,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import css from './TaskMenu.module.css'
 
 /** Selectable row of a {@link TaskMenu}. */
 export interface TaskMenuItem {
@@ -112,8 +111,6 @@ function isLabel(entry: TaskMenuEntry): entry is TaskMenuLabel {
  * @returns the anchor wrapper with the conditional list.
  */
 export function TaskMenu({ open, anchor, items = [], selectedId, onSelect, onClose, align = 'start', portal = false, header, className, listClassName }: TaskMenuProps) {
-  const id = useId()
-  const anchorName = `--dsh-task-menu-${id.replace(/[^\w-]/g, '')}`
   const rootRef = useRef<HTMLSpanElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
   /** Index the arrow walk last focused, the resume point when focus left the rows. */
@@ -215,7 +212,7 @@ export function TaskMenu({ open, anchor, items = [], selectedId, onSelect, onClo
           }
           return
         }
-        const row = list.querySelector<HTMLButtonElement>('button:not(:disabled)')
+        const row = list.querySelector<HTMLElement>('[role="menuitem"]:not([data-disabled])')
         if (row === null) return
         e.preventDefault()
         row.focus()
@@ -236,9 +233,9 @@ export function TaskMenu({ open, anchor, items = [], selectedId, onSelect, onClo
       /* v8 ignore next -- the list is mounted whenever this effect's `open` is true. */
       if (list === null) return
       if (!anchored) return
-      const buttons = Array.from(list.querySelectorAll<HTMLButtonElement>('button:not(:disabled)'))
+      const buttons = Array.from(list.querySelectorAll<HTMLElement>('[role="menuitem"]:not([data-disabled])'))
       if (buttons.length === 0) return
-      const index = buttons.indexOf(focused as HTMLButtonElement)
+      const index = buttons.indexOf(focused as HTMLElement)
       const from = index >= 0 ? index : walkIndex.current
       const next = e.key === 'Home' ? 0 : e.key === 'End' ? buttons.length - 1
         : from === null
@@ -264,65 +261,50 @@ export function TaskMenu({ open, anchor, items = [], selectedId, onSelect, onClo
     }
   }, [open, dismiss])
 
-  const renderEntry = (entry: TaskMenuEntry) => {
-    /* jscpd:ignore-start -- schedule-local copy of the shared ui-primitives Menu; the two owners change independently. */
-    if (isSeparator(entry)) {
-      return <div key={entry.id} className={css.separator} role="separator" />
-    }
-    if (isLabel(entry)) {
-      return <div key={entry.id} className={css.label} role="presentation">{entry.text}</div>
-    }
-    /* jscpd:ignore-end */
-    const selected = entry.id === selectedId
-    return (
-      <div key={entry.id} className={css.itemWrap}>
-        <button
-          type="button"
-          role="menuitem"
-          className={clsx(css.item, selected && css.selected, entry.danger === true && css.danger)}
-          disabled={entry.disabled}
-          onClick={() => { onSelect(entry.id) }}
-        >
-          {/* jscpd:ignore-start -- schedule-local copy of the shared ui-primitives Menu; the two owners change independently. */}
-          {entry.icon !== undefined && <span className={css.itemIcon}>{entry.icon}</span>}
-          <span className={css.itemLabel}>{entry.label}</span>
-          {/* Selection marker is a trailing check, figma .Menu_cell. */}
-          {selected && <IconCheckOutlineRegular className={css.check} />}
-          {/* jscpd:ignore-end */}
-        </button>
-      </div>
-    )
-  }
-
-  const list = open && (
-    <div
-      ref={listRef}
-      className={clsx(css.list, listClassName, css.scrollable, portal && css.portal, align === 'end' && css.alignEnd)}
-      style={portal ? { positionAnchor: anchorName } : undefined}
-      role="menu"
-      // React portals bubble synthetic events through the React tree: without
-      // this stop, an item click re-fires an owner handler above the anchor.
-      // The same bubble is where every row's activation lands, so the
-      // post-selection focus return is decided once here, after the row's own
-      // handler ran; a click on the card's own padding decides nothing.
-      onClick={(e) => {
-        e.stopPropagation()
-        /* v8 ignore next -- React dispatches a click from an element target. */
-        const row = e.target instanceof Element ? e.target.closest('button[role="menuitem"]') : null
-        if (row !== null) refocusAfterSelection()
-      }}
-    >
-      {header !== undefined && <div className={css.header} role="presentation">{header}</div>}
-      <div className={css.viewport} role="presentation">
-        {items.map(renderEntry)}
-      </div>
-    </div>
-  )
-
+  const dropdownMenuContentHandlers = {
+    onClick: (event) => { event.stopPropagation() },
+  } satisfies React.ComponentProps<typeof DropdownMenuContent>
   return (
-    <span ref={rootRef} style={{ anchorName }} className={clsx(css.root, className)}>
-      {anchor}
-      {portal ? (list !== false && createPortal(list, document.body)) : list}
-    </span>
+    <DropdownMenu open={open} modal={false}>
+      <span ref={rootRef} className={clsx('relative inline-flex', className)}>
+        {anchor}
+        <DropdownMenuTrigger asChild>
+          <span aria-hidden="true" className="pointer-events-none absolute inset-0" />
+        </DropdownMenuTrigger>
+      </span>
+      {open && (
+        <DropdownMenuContent ref={listRef} align={align} portal={portal} collisionPadding={12}
+          onOpenAutoFocus={preservePanelFocus} onCloseAutoFocus={preservePanelFocus}
+          className={clsx('flex flex-col overflow-hidden', !listClassName && 'w-max max-w-[min(360px,calc(100vw-24px))]', listClassName)}
+          {...dropdownMenuContentHandlers}>
+          {header !== undefined && (
+            <div className="shrink-0 p-1" onKeyDown={(event) => { event.stopPropagation() }}>{header}</div>
+          )}
+          <DropdownMenuGroup className="min-h-0 overflow-y-auto">
+            {items.map((entry) => {
+              if (isSeparator(entry)) return <DropdownMenuSeparator key={entry.id} />
+              if (isLabel(entry)) return <DropdownMenuLabel key={entry.id}>{entry.text}</DropdownMenuLabel>
+              const selected = entry.id === selectedId
+              const dropdownMenuItemHandlers = {
+                onSelect: (event) => {
+                  event.preventDefault()
+                  onSelect(entry.id)
+                  refocusAfterSelection()
+                },
+              } satisfies React.ComponentProps<typeof DropdownMenuItem>
+              return (
+                <DropdownMenuItem key={entry.id} disabled={entry.disabled} aria-current={selected || undefined}
+                  variant={entry.danger === true ? 'destructive' : 'default'}
+                  {...dropdownMenuItemHandlers}>
+                  {entry.icon}
+                  <span className="min-w-0 flex-1 truncate">{entry.label}</span>
+                  {selected && <IconCheckOutlineRegular />}
+                </DropdownMenuItem>
+              )
+            })}
+          </DropdownMenuGroup>
+        </DropdownMenuContent>
+      )}
+    </DropdownMenu>
   )
 }

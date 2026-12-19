@@ -1,12 +1,11 @@
 /** Formatted hover notice that keeps the pending approval unanswered. */
 import { useCallback, useEffect, useId, useRef, useState, type FocusEvent, type PointerEvent } from 'react'
 import {
-  Button, IconWarningOutlineRegular, MenuSurface, Tag,
-  isBehindModal, observeComposition, useDismissOnOutsidePointer, usePointerGrace,
+  UiButton, IconWarningOutlineRegular, Popover, PopoverAnchor, PopoverContent, preservePanelFocus, Tag, isBehindModal,
+  observeComposition, useDismissOnOutsidePointer, usePointerGrace,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { GlobalStandardProps } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ApprovalCardInput } from './contract/slots.ts'
-import css from './ApprovalPanel.module.css'
 
 /**
  * Present caller-owned risks on hover, keyboard focus, or touch activation.
@@ -22,7 +21,6 @@ export function ApprovalWarning({ warning, Portal }: {
   const panel = useRef<HTMLDivElement>(null)
   const id = useId()
   const titleId = useId()
-  const anchorName = `--dsh-approval-warning-${id.replace(/[^\w-]/g, '')}`
   useDismissOnOutsidePointer(anchor, open, setOpen, panel)
   const { arm: armClose, cancel: cancelClose } = usePointerGrace(() => {
     if (anchor.current?.matches(':focus-visible')
@@ -82,21 +80,27 @@ export function ApprovalWarning({ warning, Portal }: {
     }
   }, [open, cancelClose])
   return <>
-    <Button ref={anchor} size="sm" className={css.warningTrigger} style={{ anchorName }} aria-haspopup="dialog"
+    <UiButton type="button" variant="ghost" size="sm" ref={anchor}
+      className="p-0 shrink-0"
+      aria-haspopup="dialog"
       aria-expanded={open} aria-controls={open ? id : undefined} onClick={show}
       onPointerEnter={enter} onPointerLeave={leave}
       onFocus={showOnFocusVisible} onBlur={blur}>
-      <Tag tone="warning" className={css.warningTag}>
+      <Tag tone="warning" className="gap-1">
         <IconWarningOutlineRegular size={12} />{warning.label}
       </Tag>
-    </Button>
+    </UiButton>
     {open && <Portal>
-      <MenuSurface ref={panel} id={id} role="dialog" aria-labelledby={titleId} tabIndex={-1}
-        className={css.warningPopover} style={{ positionAnchor: anchorName }}
-        onPointerEnter={enter} onPointerLeave={leave} onFocus={cancelClose} onBlur={blur}>
-        <h3 id={titleId} className={css.warningTitle}>{warning.title}</h3>
-        {warning.detail.split('\n\n').map(paragraph => <p key={paragraph}>{paragraph}</p>)}
-      </MenuSurface>
+      <Popover open>
+        <PopoverAnchor virtualRef={anchor} />
+        <PopoverContent side="top" align="end" sideOffset={6} collisionPadding={12}
+          onOpenAutoFocus={preservePanelFocus} onCloseAutoFocus={preservePanelFocus} ref={panel} id={id} role="dialog" aria-labelledby={titleId} tabIndex={-1}
+          className="z-[1100] w-[min(420px,calc(100vw-24px))] max-h-(--radix-popover-content-available-height) overflow-y-auto leading-5 [&_p]:mt-4 [&_p]:mb-0 [&_p]:mx-0 [&_p+p:last-child]:border-0 [&_p+p:last-child]:border-t [&_p+p:last-child]:border-solid [&_p+p:last-child]:border-t-border [&_p+p:last-child]:pt-4 [&_p+p:last-child]:text-foreground [&_p+p:last-child]:font-medium"
+          onPointerEnter={enter} onPointerLeave={leave} onFocus={cancelClose} onBlur={blur}>
+          <h3 id={titleId} className="m-0 text-foreground text-base leading-6 font-medium">{warning.title}</h3>
+          {warning.detail.split('\n\n').map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+        </PopoverContent>
+      </Popover>
     </Portal>}
   </>
 }

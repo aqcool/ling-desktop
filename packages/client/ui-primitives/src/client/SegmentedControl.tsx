@@ -1,15 +1,5 @@
-// SegmentedControl: a tablist of two or more equal-width segments with one
-// sliding indicator, for switching a card or panel between a few modes. The
-// owner holds the selection; `label` is required so the tablist never ships
-// without an accessible name, and every segment label is owner-localized.
-// Each tab is `<id>-<value>` and controls the panel `<id>-<value>-panel`, the
-// element the owner renders for that mode and points back at the tab with
-// `aria-labelledby`.
-
-import { useEffect, useRef } from 'react'
-import type { CSSProperties, KeyboardEvent } from 'react'
-import clsx from 'clsx'
-import css from './SegmentedControl.module.css'
+import { useCallback, useEffect, useRef, type KeyboardEvent } from 'react'
+import { ToggleGroup, ToggleGroupItem } from './components/ui/toggle-group.tsx'
 
 /** One segment of a {@link SegmentedControl}. */
 export interface SegmentedControlOption<Value extends string> {
@@ -76,15 +66,11 @@ export function SegmentedControl<Value extends string>({
   onChange: (next: Value) => void
   label: string
   disabled?: boolean
-  // `| undefined` so a caller can forward an optional class straight through
-  // under exactOptionalPropertyTypes (a CSS-module lookup is string|undefined).
   className?: string | undefined
 }) {
   const list = useRef<HTMLDivElement>(null)
-  const selected = options.findIndex(option => option.value === value)
+  const selected = Math.max(0, options.findIndex(option => option.value === value))
 
-  // A walk key reports the next value and the owner re-renders with it; the
-  // keyboard then follows the selection so the roving tabindex stays usable.
   useEffect(() => {
     const root = list.current
     /* v8 ignore next -- the ref is attached to the always-rendered root before any effect runs. */
@@ -93,48 +79,29 @@ export function SegmentedControl<Value extends string>({
     root.querySelector<HTMLButtonElement>('[role="tab"][aria-selected="true"]')?.focus()
   }, [value])
 
-  const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>): void => {
+  const onKeyDown = useCallback((event: KeyboardEvent<HTMLButtonElement>): void => {
     if (!isWalkKey(event.key)) return
     event.preventDefault()
     const target = walk(options, selected, event.key)
     if (target !== undefined && target.value !== value) onChange(target.value)
-  }
+  }, [options, selected, value, onChange])
 
-  const indicator = {
-    '--dsh-segment-count': String(options.length),
-    '--dsh-segment-index': String(selected),
-  } as CSSProperties
+  const choose = useCallback((next: string) => {
+    const option = options.find(item => item.value === next && !item.disabled)
+    if (option && next !== value) onChange(option.value)
+  }, [options, onChange, value])
 
   return (
-    <div
-      ref={list}
-      role="tablist"
-      aria-label={label}
-      className={clsx(css.control, className)}
-      style={indicator}
-    >
-      <span aria-hidden="true" className={css.indicator} />
-      {options.map((option) => {
-        const active = option.value === value
-        return (
-          <button
-            key={option.value}
-            id={`${id}-${option.value}`}
-            type="button"
-            role="tab"
-            aria-selected={active}
-            aria-controls={`${id}-${option.value}-panel`}
-            tabIndex={active ? 0 : -1}
-            disabled={disabled || option.disabled === true}
-            title={option.title}
-            className={css.tab}
-            onClick={() => { if (!active) onChange(option.value) }}
-            onKeyDown={onKeyDown}
-          >
-            {option.label}
-          </button>
-        )
-      })}
-    </div>
+    <ToggleGroup ref={list} type="single" value={value} onValueChange={choose} disabled={disabled}
+      role="tablist" aria-label={label} className={className} rovingFocus={false}>
+      {options.map(option => (
+        <ToggleGroupItem key={option.value} id={`${id}-${option.value}`} value={option.value}
+          role="tab" aria-controls={`${id}-${option.value}-panel`} aria-selected={value === option.value}
+          tabIndex={value === option.value ? 0 : -1} disabled={option.disabled === true} title={option.title}
+          className="flex-1" onKeyDown={onKeyDown}>
+          {option.label}
+        </ToggleGroupItem>
+      ))}
+    </ToggleGroup>
   )
 }

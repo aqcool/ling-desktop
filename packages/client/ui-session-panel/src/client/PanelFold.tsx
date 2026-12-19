@@ -5,9 +5,9 @@
  * every section fold through one control.
  */
 import type { ReactNode } from 'react'
-import { IconChevronDownOutlineRegular, IconChevronUpOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, IconChevronDownOutlineRegular, IconChevronUpOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PanelFoldProps } from './slots.ts'
-import css from './SessionPanel.module.css'
+import css from './SessionPanel.styles.ts'
 
 /**
  * Render the fold control as a panel row whose body is the button: a chevron
@@ -19,12 +19,12 @@ import css from './SessionPanel.module.css'
 export function PanelFold({ expanded, label, name, onToggle }: PanelFoldProps): ReactNode {
   return (
     <div className={css.fold} data-session-panel-row="fold">
-      <button type="button" data-row-part="body" aria-expanded={expanded} aria-label={name} onClick={onToggle}>
+      <UiButton variant="ghost" size="sm" type="button" data-row-part="body" aria-expanded={expanded} aria-label={name} onClick={onToggle}>
         <span data-row-part="icon" aria-hidden="true">
           {expanded ? <IconChevronUpOutlineRegular size={14} /> : <IconChevronDownOutlineRegular size={14} />}
         </span>
         <span data-row-part="content">{label}</span>
-      </button>
+      </UiButton>
     </div>
   )
 }

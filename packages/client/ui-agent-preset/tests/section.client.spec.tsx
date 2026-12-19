@@ -4,7 +4,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import { afterEach, expect, it, vi } from 'vitest'
 import { allowAllAccess, bindSnapshotSelector } from '@deepseek-ai/dsh-client-test-runtime'
 import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import { Modal } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { Modal } from '../../ui-primitives/tests/fixtures/Modal.tsx'
 import { AgentPresetSection, type AgentPresetSectionProps } from '../src/client/AgentPresetSection.tsx'
 import type { AgentPresetSectionState } from '../src/client/section-store.ts'
 import { en } from '../src/client/locales.ts'
@@ -13,7 +13,7 @@ const translations: ReadonlyMap<string, string> = new Map(Object.entries(en))
 function unusedHook(): never {
   throw new Error('This section does not read global slot sources')
 }
-function view(partial: Partial<AgentPresetSectionState> = {}, startCreatorDraft?: () => void, outerClose?: () => void, enabled = true) {
+function view(partial: Partial<AgentPresetSectionState> = {}, outerClose?: () => void, enabled = true) {
   const developerTools = createSnapshotStore(enabled)
   const store = createSnapshotStore<AgentPresetSectionState>({ status: 'ready', error: null,
     saving: false, rows: [{ id: 'standard', isDefault: true }, { id: 'mine', name: 'Mine', isDefault: false }],
@@ -21,7 +21,6 @@ function view(partial: Partial<AgentPresetSectionState> = {}, startCreatorDraft?
   const actions = { load: vi.fn(async () => {}), view: vi.fn(async () => {}), closeView: vi.fn(), makeDefault: vi.fn(async () => {}),
     close: vi.fn() }
   const props: AgentPresetSectionProps = { ...actions,
-    ...(startCreatorDraft === undefined ? {} : { startCreatorDraft }),
     usePanelInfo: unusedHook, useSessions: unusedHook, useSessionStatus: unusedHook, useSessionRetainInfo: unusedHook,
     useWorkspaces: unusedHook, useResource: unusedHook,
     ...allowAllAccess,
@@ -44,7 +43,7 @@ it.each([false, true])('offers Standard, Creator and custom defaults with Coding
     { id: 'standard', isDefault: false }, { id: 'ptc', isDefault: false },
     { id: 'minimal', isDefault: true }, { id: 'cordis', isDefault: false },
     { id: 'mine', name: 'Mine', isDefault: false },
-  ] }, vi.fn(), undefined, enabled)
+  ] }, undefined, enabled)
   expect(screen.queryByRole('button', { name: `${en.setDefault}: ${en.presetPtcName}` }) !== null).toBe(enabled)
   expect(screen.queryByRole('button', { name: `${en.inUse}: ${en.presetMinimalName}` }) !== null).toBe(enabled)
   for (const [id, name] of [['standard', en.presetStandardName], ['cordis', en.presetCordisName], ['mine', 'Mine']]) {
@@ -53,7 +52,6 @@ it.each([false, true])('offers Standard, Creator and custom defaults with Coding
     fireEvent.click(button)
     expect(actions.makeDefault).toHaveBeenLastCalledWith(id)
   }
-  expect(screen.getByRole<HTMLButtonElement>('button', { name: en.creatorDraft }).disabled).toBe(false)
 })
 it('updates visible settings choices without writing defaults from the renderer', () => {
   const actions = view({ rows: [
@@ -73,7 +71,7 @@ it('updates visible settings choices without writing defaults from the renderer'
   expect(rowFor('ptc')).toBeTruthy()
 })
 it.each(['ptc', 'minimal'])('keeps a named custom %s override selectable with Coding Tools off', (id) => {
-  const actions = view({ rows: [{ id, name: 'My mode', isDefault: false }] }, undefined, undefined, false)
+  const actions = view({ rows: [{ id, name: 'My mode', isDefault: false }] }, undefined, false)
   fireEvent.click(screen.getByRole('button', { name: `${en.setDefault}: My mode` }))
   expect(actions.makeDefault).toHaveBeenCalledWith(id)
 })
@@ -98,35 +96,6 @@ it('omits an empty group instead of leaving a heading behind', () => {
   expect(screen.getByRole('heading', { name: en.builtInGroup })).toBeTruthy()
   expect(screen.queryByRole('heading', { name: en.customGroup })).toBeNull()
 })
-it('keeps the custom group and its Creator entry while the roster has none', () => {
-  view({ rows: [{ id: 'cordis', isDefault: true }] }, vi.fn())
-  const group = screen.getByRole('heading', { name: en.customGroup }).closest('section')
-  expect(group).not.toBeNull()
-  expect(within(group!).queryByRole('list')).toBeNull()
-  expect(within(group!).getByRole('button', { name: en.creatorDraft })).toBeTruthy()
-})
-it('launches a Creator-mode task from the entry and closes the settings dialog', () => {
-  const launch = vi.fn()
-  const actions = view({ rows: [{ id: 'cordis', isDefault: true }] }, launch)
-  fireEvent.click(screen.getByRole('button', { name: en.creatorDraft }))
-  expect(launch).toHaveBeenCalledOnce()
-  expect(actions.close).toHaveBeenCalledOnce()
-})
-it('offers no Creator entry without the conversation flow or the cordis preset', () => {
-  view({ rows: [{ id: 'cordis', isDefault: true }] })
-  expect(screen.queryByRole('button', { name: en.creatorDraft })).toBeNull()
-  cleanup()
-  view({}, vi.fn())
-  expect(screen.queryByRole('button', { name: en.creatorDraft })).toBeNull()
-})
-it('disables the Creator entry while a default is being saved', () => {
-  const launch = vi.fn()
-  view({ saving: true, rows: [{ id: 'cordis', isDefault: true }] }, launch)
-  const button = screen.getByRole<HTMLButtonElement>('button', { name: en.creatorDraft })
-  expect(button.disabled).toBe(true)
-  fireEvent.click(button)
-  expect(launch).not.toHaveBeenCalled()
-})
 it('reads a declared composition read-only from every card, broken ones included', () => {
   const actions = view({ rows: [{ id: 'standard', isDefault: true }, { id: 'broken', isDefault: false, broken: 'Missing plugin' }] })
   expect(screen.queryByRole('dialog')).toBeNull()
@@ -150,7 +119,7 @@ it('shows the open composition under the preset display name, without copy, and 
 })
 it('keeps Escape inside the composition viewer when Settings is also open', () => {
   const closeSettings = vi.fn()
-  const actions = view({}, undefined, closeSettings)
+  const actions = view({}, closeSettings)
   const trigger = within(rowFor('standard')).getByRole('button', { name: `${en.view}: ${en.presetStandardName}` })
   trigger.focus()
   fireEvent.click(trigger)
@@ -217,7 +186,7 @@ it.each([
 })
 it('keeps keyboard focus in help and dismisses only the reader on Escape', () => {
   const closeSettings = vi.fn()
-  const actions = view({}, undefined, closeSettings)
+  const actions = view({}, closeSettings)
   const trigger = within(rowFor('standard')).getByRole('button', { name: `${en.modeExplanation}: ${en.presetStandardName}` })
   trigger.focus()
   fireEvent.click(trigger)

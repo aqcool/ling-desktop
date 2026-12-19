@@ -111,8 +111,8 @@ it('allows both purposes and retains choices across back navigation', async () =
   await act(async () => { fireEvent.click(screen.getByRole('button', { name: zh.onboardingContinue })) })
   expect(screen.getAllByRole('radio')).toHaveLength(3)
   await act(async () => { fireEvent.click(screen.getByRole('button', { name: zh.onboardingBack })) })
-  expect(screen.getByRole<HTMLInputElement>('checkbox', { name: zh.onboardingOffice }).checked).toBe(true)
-  expect(screen.getByRole<HTMLInputElement>('checkbox', { name: zh.onboardingDevelopment }).checked).toBe(true)
+  expect(screen.getByRole('checkbox', { name: zh.onboardingOffice }).getAttribute('aria-checked')).toBe('true')
+  expect(screen.getByRole('checkbox', { name: zh.onboardingDevelopment }).getAttribute('aria-checked')).toBe('true')
 })
 
 it('finishes the office path without asking for process detail', async () => {

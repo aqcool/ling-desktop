@@ -4,7 +4,6 @@ import {
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { StartedToolCallViewProps, ToolCallViewProps } from '@deepseek-ai/dsh-client-ui-tool/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
-import css from './SkillRow.module.css'
 
 /** Skill row lifecycle derived solely from the durable call slice. */
 type SkillRowState = 'running' | 'ok' | 'error' | 'stopped'
@@ -93,8 +92,8 @@ function stateStatus(state: SkillRowState, t: SkillRowProps['t']): string | null
  * @returns the dedicated skill row.
  */
 export function SkillRow(props: SkillRowProps) {
-  if (props.phase === 'preparing') return <div className={css.card} data-tool="skill" data-state="preparing">
-    <span className={css.visuallyHidden}>{props.t('row.preparing')}</span>
+  if (props.phase === 'preparing') return <div className="my-1" data-tool="skill" data-state="preparing">
+    <span className="sr-only">{props.t('row.preparing')}</span>
     <DisclosureRow icon={SKILL_ICON} title={props.t('row.title')} open={false} expandable={false} onToggle={noop} running />
   </div>
   return <StartedSkillRow {...props} />
@@ -109,8 +108,8 @@ function StartedSkillRow({ block, inspect, t }: Exclude<SkillRowProps, { phase: 
   const status = stateStatus(model.state, t)
   const summary = model.state === 'stopped' ? t('row.stopped') : model.errorSummary ?? model.name
   return (
-    <div className={css.card} data-inspect-scope data-tool="skill" data-state={model.state}>
-      {status !== null ? <span className={css.visuallyHidden}>{status}</span> : null}
+    <div className="my-1" data-inspect-scope data-tool="skill" data-state={model.state}>
+      {status !== null ? <span className="sr-only">{status}</span> : null}
       <DisclosureRow
         icon={SKILL_ICON}
         title={t('row.title')}
@@ -122,20 +121,21 @@ function StartedSkillRow({ block, inspect, t }: Exclude<SkillRowProps, { phase: 
         onToggle={toggleExpanded}
         collapsedContent={(
           <>
-            <span className={css.separator} data-shimmer-decoration aria-hidden />
-            <span className={`${css.summary}${
-              model.state === 'error' ? ` ${css.errorSummary}`
-                : model.state === 'stopped' ? ` ${css.stoppedSummary}` : ''
-            }`}>
+            <span className="mx-1 size-1 shrink-0 rounded-full bg-current opacity-40" data-shimmer-decoration aria-hidden />
+            <span className={
+              model.state === 'error' ? 'min-w-0 truncate text-sm text-destructive'
+                : model.state === 'stopped' ? 'stoppedSummary min-w-0 truncate text-sm text-muted-foreground/70'
+                  : 'min-w-0 truncate text-sm text-muted-foreground'
+            }>
               <TextShimmer>{summary}</TextShimmer>
             </span>
           </>
         )}
       >
-        <div className={css.bodyWrap}>
-          <section className={css.instructionsCard} aria-label={t('row.instructions')}>
-            <div className={css.instructionsHeader}>{t('row.instructions')}</div>
-            <pre className={css.instructions} data-error={model.state === 'error' || undefined}>{model.output}</pre>
+        <div className="mt-1 flex flex-col gap-2">
+          <section className="overflow-hidden rounded-xl border border-border/60 bg-muted/35" aria-label={t('row.instructions')}>
+            <div className="border-b border-border/60 px-3 py-1.5 text-xs font-medium text-muted-foreground">{t('row.instructions')}</div>
+            <pre className="m-0 max-h-64 overflow-auto whitespace-pre-wrap px-3 py-2 font-mono text-xs leading-relaxed text-foreground data-[error]:text-destructive" data-error={model.state === 'error' || undefined}>{model.output}</pre>
           </section>
           {inspect !== undefined ? (
             <InspectButton label={t('row.inspect')} onClick={inspect} />

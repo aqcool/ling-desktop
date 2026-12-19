@@ -12,7 +12,6 @@ import type {
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type { SubagentAddress } from '@deepseek-ai/dsh-subagent/client'
 import { NS } from '../locales.ts'
-import css from './SidebarChat.module.css'
 import {
   SESSION_DRAG_TYPE, SessionDropZone, type SessionDrag, type SessionDropTarget, type SessionDropZoneInjected,
 } from './SessionDropZone.tsx'
@@ -264,7 +263,7 @@ export function SidebarChatTab({ useResource, useTabInfo, SessionProvider, rende
   const { tab } = useTabInfo()
   const resource = useResource<'subagentchat'>(tab.contentId)
   return (
-    <div className={css.root} data-sidebar-chat="">
+    <div className="flex size-full min-h-0 min-w-0" data-sidebar-chat="">
       {resource.value === undefined
         ? null
         : (

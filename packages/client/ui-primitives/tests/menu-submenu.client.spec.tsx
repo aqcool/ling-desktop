@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { Menu, MenuItemButton, type MenuEntry } from '../src/client/Menu.tsx'
+import { Menu, MenuItemButton, type MenuEntry } from './fixtures/Menu.tsx'
 import { POINTER_GRACE_MS } from '../src/client/pointer-grace.ts'
 
 let panel: DOMRect
@@ -226,7 +226,7 @@ describe('Menu submenus', () => {
     render(<Fixture />)
     const trigger = openMenu()
     const parent = screen.getByRole('menuitem', { name: 'Applications' })
-    expect(parent.querySelector('[data-icon="dsw-icon-chevron-right-outline-regular"]')).not.toBeNull()
+    expect(parent.querySelector('svg.lucide-chevron-right')).not.toBeNull()
     act(() =>{  parent.focus() })
     expect(parent.getAttribute('aria-expanded')).toBe('true')
     expect(document.activeElement).toBe(parent)
@@ -273,23 +273,18 @@ describe('Menu submenus', () => {
     fireEvent.click(parent)
     const menu = childMenu()
     const root = parent.closest<HTMLElement>('[role="menu"]')!
-    expect(menu.parentElement).toBe(document.body)
+    expect(menu.parentElement?.parentElement).toBe(document.body)
     expect(root.contains(menu)).toBe(false)
     expect(menu.getAttribute('data-submenu-layout')).toBe('side')
     expect(menu.style.visibility).toBe('')
-    // CSS anchors own placement and flipping; the card names its anchor and sets no coordinates.
-    const box = root.querySelector<HTMLElement>(':scope > [aria-hidden="true"][style*="anchor-name"]')
-    expect(box?.style.anchorName).toBe(menu.style.getPropertyValue('--dsh-submenu-parent'))
-    expect(menu.style.left).toBe('')
-    expect(menu.style.top).toBe('')
-    expect(menu.style.getPropertyValue('--dsh-submenu-height')).toBe('100px')
-    expect(menu.style.getPropertyValue('--dsh-submenu-row-offset')).toBe('60px')
+    expect(menu.dataset.slot).toBe('dropdown-menu-sub-content')
+    expect(parent.getAttribute('aria-controls')).toBe(menu.id)
     row = new DOMRect(784, 650, 192, 34)
     fireEvent.scroll(root.querySelector('[role="presentation"]')!)
-    expect(menu.style.getPropertyValue('--dsh-submenu-row-offset')).toBe('30px')
+    expect(childMenu()).toBe(menu)
   })
 
-  it('re-measures the row offset on observed size changes and stops observing on close', () => {
+  it('switches to a single page on observed size changes and stops observing on close', () => {
     const observers: { callback: ResizeObserverCallback; observed: Element[]; disconnect: ReturnType<typeof vi.fn> }[] = []
     vi.stubGlobal('ResizeObserver', class {
       private readonly record
@@ -306,12 +301,13 @@ describe('Menu submenus', () => {
     const parent = screen.getByRole('menuitem', { name: 'Applications' })
     fireEvent.click(parent)
     const menu = childMenu()
-    const observer = observers.at(-1)!
+    const observer = observers.find(record => record.observed.includes(menu) && record.observed.includes(parent))!
     expect(observer.observed).toEqual(expect.arrayContaining([parent, menu, parent.closest('[role="menu"]')]))
-    expect(menu.style.getPropertyValue('--dsh-submenu-row-offset')).toBe('40px')
+    expect(menu.dataset.submenuLayout).toBe('side')
+    vi.stubGlobal('innerWidth', 390)
     row = new DOMRect(104, 200, 192, 34)
     act(() => { observer.callback([], {} as ResizeObserver) })
-    expect(menu.style.getPropertyValue('--dsh-submenu-row-offset')).toBe('100px')
+    expect(menu.dataset.submenuLayout).toBe('page')
     fireEvent.keyDown(menu, { key: 'Escape' })
     expect(observer.disconnect).toHaveBeenCalled()
   })
@@ -354,7 +350,7 @@ describe('Menu submenus', () => {
     render(<Menu open anchor={null} items={entries} onClose={() => {}} />)
     fireEvent.click(screen.getByRole('menuitem', { name: 'Applications' }))
     const back = screen.getByRole('menuitem', { name: 'Applications' })
-    expect(back.querySelector('[data-icon="dsw-icon-chevron-left-outline-regular"]')).not.toBeNull()
+    expect(back.querySelector('svg.lucide-chevron-left')).not.toBeNull()
     fireEvent.click(back)
     expect(screen.queryByRole('menuitem', { name: 'First app' })).toBeNull()
   })
@@ -641,7 +637,7 @@ describe('Menu submenus', () => {
     const parent = screen.getByRole('menuitem', { name: 'Applications' })
     act(() => { parent.focus() })
     view.rerender(<Menu {...props} items={[{ ...entries[0]!, submenu: [] }, entries[1]!]} />)
-    expect(document.activeElement).toBe(parent)
+    expect(document.activeElement).toBe(screen.getByRole('menuitem', { name: 'Applications' }))
     expect(screen.queryByRole('menuitem', { name: 'First app' })).toBeNull()
   })
 

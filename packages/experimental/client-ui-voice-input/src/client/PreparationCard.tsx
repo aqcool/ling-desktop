@@ -1,13 +1,16 @@
 /** Provider-owned preparation steps and persisted recognition preferences. */
 import { useCallback, useEffect, useState } from 'react'
-import { Button, DisclosureRow, IconChevronDownOutlineRegular, StateDot, type StateDotState } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import {
+  UiButton, NativeSelectOption, NativeSelect, UiLabel, Progress, DisclosureRow, IconChevronDownOutlineRegular,
+  StateDot, type StateDotState,
+} from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { InjectFace, PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { SpeechPreparationState, SpeechProviderId, SpeechProviderView, SpeechSelectionPatch } from '@deepseek-ai/dsh-experimental-speech-to-text/types'
 import type { VoiceInputInjected } from './VoiceInput.tsx'
 import { offeredLanguages, providerLabel, selectedProvider } from './guidance.ts'
 import { MicrophonePicker } from './MicrophonePicker.tsx'
 import { NS } from './locales.ts'
-import css from './VoiceInput.module.css'
+import css from './VoiceInput.styles.ts'
 
 /** One recognizer's resource readiness and explicit preparation controls. */
 export type PreparationCardProps = Pick<InjectFace<VoiceInputInjected>, 'prepare' | 'cancelPreparation'>
@@ -33,7 +36,7 @@ function byteText(state: Extract<SpeechPreparationState, { phase: 'downloading' 
 
 function DownloadProgress({ state, t }: { state: SpeechPreparationState } & PropsLocale<typeof NS>) {
   return state.phase === 'downloading' && state.totalBytes !== undefined
-    ? <progress className={css.progress} aria-label={t('downloadProgress')} value={state.completedBytes} max={state.totalBytes} /> : null
+    ? <Progress value={state.completedBytes} max={state.totalBytes} aria-label={t('downloadProgress')} /> : null
 }
 
 function PreparationFailure({ state, t }: { state: Extract<SpeechPreparationState, { phase: 'failed' }> } & PropsLocale<typeof NS>) {
@@ -82,6 +85,9 @@ export function PreparationCard({ provider, connected, prepare, cancelPreparatio
         : state.phase === 'ready' && provider.location === 'cloud' ? t('cloudReady')
           : state.phase === 'unavailable' ? t(`unavailable.${state.reason}`)
             : t(`preparation.${state.phase}`, { name: provider.name })
+  const sourceChoiceHandlers = {
+    onChange: (event) => { setSource(event.target.value) },
+  } satisfies React.ComponentProps<typeof NativeSelect>
   return <section className={css.preparation} data-speech-provider={provider.id}>
     <strong>{providerLabel(provider, t)}</strong>
     {state.phase === 'unprepared' && provider.location === 'host-local' && provider.setupEstimate && <div className={css.setupEstimate}>
@@ -120,23 +126,23 @@ export function PreparationCard({ provider, connected, prepare, cancelPreparatio
     {!expanded && <DownloadProgress state={state} t={t} />}
     {state.phase === 'failed' && <PreparationFailure state={state} t={t} />}
     {canPrepare && sources.length > 0 && <div className={css.sourceChoice}>
-      <label>{t('sourceChoice')}<select aria-label={t('sourceChoice')} value={selectedSource} disabled={!connected || submitting || sources.length === 1}
-        onChange={(event) => { setSource(event.target.value) }}>
-        {sources.length > 1 && <option value="">{t('sourceAuto')}</option>}
-        {sources.map(origin => <option key={origin} value={origin}>
+      <UiLabel>{t('sourceChoice')}<NativeSelect aria-label={t('sourceChoice')} value={selectedSource} disabled={!connected || submitting || sources.length === 1}
+        {...sourceChoiceHandlers}>
+        {sources.length > 1 && <NativeSelectOption value="">{t('sourceAuto')}</NativeSelectOption>}
+        {sources.map(origin => <NativeSelectOption key={origin} value={origin}>
           {origin === 'https://huggingface.co' ? t('sourceHuggingFace')
             : origin === 'https://hf-mirror.com' ? t('sourceMirror') : origin}
-        </option>)}
-      </select></label>
+        </NativeSelectOption>)}
+      </NativeSelect></UiLabel>
       <small className={css.metric}>{t(selectedSource === '' ? 'sourceAutoHelp' : 'sourceManualHelp')}</small>
     </div>}
     <div className={css.preparationActions}>
       {state.phase === 'unavailable' && signIn !== undefined
-        && <Button variant="outline" size="sm" disabled={!connected} onClick={signIn}>{t('signIn')}</Button>}
-      {canPrepare && <Button variant="outline" size="sm" disabled={!connected || submitting}
-        onClick={prepareProvider}>{t(state.phase === 'unprepared' ? 'prepare' : 'retryPrepare')}</Button>}
-      {preparing && state.phase !== 'waking' && <Button variant="ghost" size="sm" disabled={!connected || submitting || state.phase === 'cancelling'}
-        onClick={cancelPrepare}>{t('cancelPrepare')}</Button>}
+        && <UiButton type="button" variant="outline" size="sm" disabled={!connected} onClick={signIn}>{t('signIn')}</UiButton>}
+      {canPrepare && <UiButton type="button" variant="outline" size="sm" disabled={!connected || submitting}
+        onClick={prepareProvider}>{t(state.phase === 'unprepared' ? 'prepare' : 'retryPrepare')}</UiButton>}
+      {preparing && state.phase !== 'waking' && <UiButton type="button" variant="ghost" size="sm" disabled={!connected || submitting || state.phase === 'cancelling'}
+        onClick={cancelPrepare}>{t('cancelPrepare')}</UiButton>}
     </div>
     {error && <p className={css.preparationError} role="alert">{t('failed', { message: error })}</p>}
   </section>
@@ -169,15 +175,21 @@ export function VoicePreparation({ useSpeechReadiness, useAccountSignIn, signIn,
   const cards = catalog === null ? []
     : catalog.selection.mode === 'explicit' ? catalog.providers.filter(provider => provider.id === catalog.selection.providerId)
       : [...catalog.providers].sort((a, b) => Number(a.location !== 'cloud') - Number(b.location !== 'cloud'))
+  const handleNativeSelectChange = useCallback<NonNullable<React.ComponentProps<typeof NativeSelect>['onChange']>>((event) => { void configure({ providerId: event.target.value === 'auto' ? 'auto' : event.target.value as SpeechProviderId }) }, [configure])
+  const nativeSelectHandlers = {
+    onChange: (event) => { void configure({ language: event.target.value }) },
+  } satisfies React.ComponentProps<typeof NativeSelect>
   return <div>
     {catalog && <div className={css.preferences}>
       <MicrophonePicker {...props} />
-      <label>{props.t('provider')}<select value={catalog.selection.mode === 'auto' ? 'auto' : catalog.selection.providerId}
+      <UiLabel>{props.t('provider')}<NativeSelect value={catalog.selection.mode === 'auto' ? 'auto' : catalog.selection.providerId}
         disabled={!readiness.connected || saving}
-        onChange={(event) => { void configure({ providerId: event.target.value === 'auto' ? 'auto' : event.target.value as SpeechProviderId }) }}>
-        <option value="auto">{props.t('providerAuto')}</option>
-        {catalog.providers.map(provider => <option key={provider.id} value={provider.id}>{providerLabel(provider, props.t)}</option>)}
-      </select></label>
+        onChange={handleNativeSelectChange}>
+        <NativeSelectOption value="auto">{props.t('providerAuto')}</NativeSelectOption>
+        {catalog.providers.map(provider => (
+          <NativeSelectOption key={provider.id} value={provider.id}>{providerLabel(provider, props.t)}</NativeSelectOption>
+        ))}
+      </NativeSelect></UiLabel>
       {selected && <p className={css.selectionHint} role="status">
         <span>{props.t('selection.current', { name: providerLabel(selected, props.t) })}</span>
       </p>}
@@ -185,10 +197,10 @@ export function VoicePreparation({ useSpeechReadiness, useAccountSignIn, signIn,
         <span>{props.t('cloudBilling')}</span>
         <a className={css.link} href={props.t('cloudGuideUrl')} target="_blank" rel="noopener noreferrer">{props.t('cloudGuide')}</a>
       </p>}
-      <label>{props.t('language')}<select value={catalog.selection.language} disabled={!readiness.connected || saving}
-        onChange={(event) => { void configure({ language: event.target.value }) }}>
-        {languages.map(code => <option key={code} value={code}>{languageNames[code] ?? code}</option>)}
-      </select></label>
+      <UiLabel>{props.t('language')}<NativeSelect value={catalog.selection.language} disabled={!readiness.connected || saving}
+        {...nativeSelectHandlers}>
+        {languages.map(code => <NativeSelectOption key={code} value={code}>{languageNames[code] ?? code}</NativeSelectOption>)}
+      </NativeSelect></UiLabel>
       {fallback && <p className={css.metric} role="status">
         {props.t(`languageFallback.${selected.location}`, { language: languageNames[catalog.selection.language] ?? catalog.selection.language })}
       </p>}

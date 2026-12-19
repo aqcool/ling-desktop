@@ -10,11 +10,29 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProper
 import clsx from 'clsx'
 import { flushSync } from 'react-dom'
 import {
-  FileTypeIcon, IconCheckCircleOutlineRegular, IconChevronDownOutlineRegular, IconChevronsUpDownOutlineRegular, IconChevronUpOutlineRegular,
-  IconEllipsisOutlineRegular, IconPlusOutlineRegular,
-  Tag, Tooltip,
-  languageForPath, Menu, MenuItemButton, useCodeHighlighter, type CodeHighlighter, type HighlightSpan,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+  UiCheckbox,
+  UiLabel,
+  MenuNavigation,
+  DropdownMenu,
+  TooltipContent,
+  TooltipTrigger,
+  UiTooltip,
+  UiButton,
+  FileTypeIcon,
+  IconCheckCircleOutlineRegular,
+  IconChevronDownOutlineRegular,
+  IconChevronsUpDownOutlineRegular,
+  IconChevronUpOutlineRegular,
+  IconEllipsisOutlineRegular,
+  IconPlusOutlineRegular,
+  Tag,
+  languageForPath,
+  DropdownMenuItem,
+  useCodeHighlighter,
+  type CodeHighlighter,
+  type HighlightSpan,
+  DropdownMenuContent,
+  DropdownMenuSeparator, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { restorable } from '../restore.ts'
 import type { ForgeDiffFile } from '../types.ts'
@@ -29,7 +47,7 @@ import { placeReviews, type PlacedReview } from './review-place.ts'
 import { OutdatedThreads, ThreadCard, type FileThreads, type LineThread, type ThreadActions } from './ReviewThreads.tsx'
 import type { FileReviewState } from './review-queue.ts'
 import { ReviewComposer, type ReviewActions } from './ReviewComposer.tsx'
-import reviewCss from './ReviewComposer.module.css'
+import reviewCss from './ReviewComposer.styles.ts'
 import { FileLabel } from './FileLabel.tsx'
 import { FileMarkGlyph } from './glyphs.tsx'
 import type { LocalWriteKind } from './local-writes.ts'
@@ -38,7 +56,7 @@ import type { ViewedState } from './viewed-files.ts'
 import type { SectionReach } from './section-reach.ts'
 import type { SourcedAnnotation } from './annotations.ts'
 import { oldSideLines, runKey, sideRun, useContextHighlight, type FileSides, type SideRun } from './highlight-context.ts'
-import css from './ChangesTab.module.css'
+import css from './ChangesTab.styles.ts'
 
 type Translate = PropsLocale<typeof NS>['t']
 
@@ -521,32 +539,42 @@ function Lines({ file, text, open, handlers, split, wrap, review, visible, comme
     }
     const plus = !selecting && selection !== null && selection.comment.side === side && selection.comment.endLine === line
       ? selection : null
+    const selectLineHandlers = {
+      onPointerDown: (event) => {
+        if (event.button !== 0) return
+        event.preventDefault()
+        window.getSelection()?.removeAllRanges()
+        setNativeSide(null)
+        dragging.current = 'gutter'
+        setSelecting(true)
+        choose(side, line, event.shiftKey)
+      },
+      onClick: (event) => {
+        if (event.detail !== 0) return
+        window.getSelection()?.removeAllRanges()
+        setNativeSide(null)
+        choose(side, line, event.shiftKey)
+      },
+    } satisfies React.ComponentProps<typeof UiButton>
+    const addCommentHandlers = {
+      onPointerDown: (event) => { event.preventDefault() },
+      onClick: () => { if (plus !== null) compose(plus) },
+    } satisfies React.ComponentProps<typeof UiButton>
     return <span className={clsx(css.number, reviewCss.gutter)} data-review-side={side}
       onPointerEnter={(event) => { if (dragging.current === 'gutter' && origin.current?.side === side && event.buttons === 1) choose(side, line, true) }}>
-      <button type="button" className={reviewCss.line}
+      <UiButton variant="ghost" size="sm" type="button" className={reviewCss.line}
         aria-label={t('review.selectLine', { line: `${side}${line}` })} aria-pressed={selected(side, line)}
-        onPointerDown={(event) => {
-          if (event.button !== 0) return
-          event.preventDefault()
-          window.getSelection()?.removeAllRanges()
-          setNativeSide(null)
-          dragging.current = 'gutter'
-          setSelecting(true)
-          choose(side, line, event.shiftKey)
-        }}
-        onClick={(event) => {
-          if (event.detail !== 0) return
-          window.getSelection()?.removeAllRanges()
-          setNativeSide(null)
-          choose(side, line, event.shiftKey)
-        }}>{line}</button>
+        {...selectLineHandlers}>{line}</UiButton>
       {plus !== null && (
-        <Tooltip label={t('review.addComment')} portal delayMs={500}>
-          <button type="button" className={reviewCss.add} aria-label={t('review.addComment')}
-            onPointerDown={(event) => { event.preventDefault() }} onClick={() => { compose(plus) }}>
-            <IconPlusOutlineRegular size={14} />
-          </button>
-        </Tooltip>
+        <UiTooltip delayMs={500}>
+          <TooltipTrigger asChild>
+            <UiButton variant="ghost" size="icon-sm" type="button" className={reviewCss.add} aria-label={t('review.addComment')}
+              {...addCommentHandlers}>
+              <IconPlusOutlineRegular size={14} />
+            </UiButton>
+          </TooltipTrigger>
+          <TooltipContent portal>{t('review.addComment')}</TooltipContent>
+        </UiTooltip>
       )}
       {/* Keyboard and assistive technology reach the same editor through the line button and the labeled plus above. */}
       {hover && plus === null && (
@@ -652,20 +680,27 @@ function Lines({ file, text, open, handlers, split, wrap, review, visible, comme
     const loading = text === 'loading'
     const label = segment.count === null ? t('diff.unchangedRest') : t('diff.unchanged', { count: segment.count.toLocaleString('en-US') })
     if (segment.count === null || segment.count <= EXPAND_STEP) {
-      return <button key={`gap-${segment.index}`} type="button" className={css.gap} disabled={loading}
-        data-forge-diff-gap={segment.index} onClick={() => { handlers.expand(file, segment.index, segment.count === null ? 'down' : 'all') }}>
+      const buttonHandlers = { onClick: () => { handlers.expand(file, segment.index, segment.count === null ? 'down' : 'all') } } satisfies React.ComponentProps<typeof UiButton>
+      return <UiButton variant="ghost" size="sm" key={`gap-${segment.index}`} type="button" className={css.gap} disabled={loading}
+        data-forge-diff-gap={segment.index} {...buttonHandlers}>
         <IconChevronsUpDownOutlineRegular size={12} />
         {label}
-      </button>
+      </UiButton>
     }
     const step = (expansion: 'down' | 'up'): ReactNode => {
       const name = t(expansion === 'down' ? 'diff.expandDown' : 'diff.expandUp', { count: String(EXPAND_STEP) })
-      return <Tooltip key={expansion} label={name} side="bottom">
-        <button type="button" className={css.gapStep} aria-label={name} disabled={loading} data-forge-gap-step={expansion}
-          onClick={() => { handlers.expand(file, segment.index, expansion) }}>
-          {expansion === 'down' ? <IconChevronDownOutlineRegular size={12} /> : <IconChevronUpOutlineRegular size={12} />}
-        </button>
-      </Tooltip>
+      const buttonHandlers = {
+        onClick: () => { handlers.expand(file, segment.index, expansion) },
+      } satisfies React.ComponentProps<typeof UiButton>
+      return <UiTooltip key={expansion}>
+        <TooltipTrigger asChild>
+          <UiButton variant="ghost" size="sm" type="button" className={css.gapStep} aria-label={name} disabled={loading} data-forge-gap-step={expansion}
+            {...buttonHandlers}>
+            {expansion === 'down' ? <IconChevronDownOutlineRegular size={12} /> : <IconChevronUpOutlineRegular size={12} />}
+          </UiButton>
+        </TooltipTrigger>
+        <TooltipContent side="bottom" portal={false}>{name}</TooltipContent>
+      </UiTooltip>
     }
     return <div key={`gap-${segment.index}`} className={css.gapSteps} role="group" aria-label={label} data-forge-diff-gap={segment.index}>
       {segment.edge !== 'leading' && step('down')}
@@ -691,12 +726,13 @@ function Lines({ file, text, open, handlers, split, wrap, review, visible, comme
         unplacedNotes.delete(item)
       }
     } else if (segment.kind === 'folded') {
-      rows.push(<button key={`folded-${segment.hunks.join(',')}`} type="button" className={clsx(css.gap, css.lensFold)}
-        data-forge-lens-fold={segment.hunks.join(',')} onClick={() => { handlers.unfold(file.path) }}>
+      const buttonHandlers = { onClick: () => { handlers.unfold(file.path) } } satisfies React.ComponentProps<typeof UiButton>
+      rows.push(<UiButton variant="ghost" size="sm" key={`folded-${segment.hunks.join(',')}`} type="button" className={clsx(css.gap, css.lensFold)}
+        data-forge-lens-fold={segment.hunks.join(',')} {...buttonHandlers}>
         <IconChevronsUpDownOutlineRegular size={12} />
         <span className={css.lensFoldText}>{t('filterLens.folded', { count: String(segment.hunks.length), lens: foldLens })}</span>
         <span className={css.lensFoldAction}>{t('filterLens.unfold')}</span>
-      </button>)
+      </UiButton>)
       // A folded hunk holds no saved comment, so only the unchanged lines between folded hunks can.
       savedIn((side, line) => inSpan(file, segment.hunks, side, line))
       for (const item of unplaced) {
@@ -777,11 +813,12 @@ function Content(props: DiffFileProps & { readonly notes: FileAnnotations }): Re
   if (file.hunks.length === 0) return <>{records}{lineThreads}</>
   if (large && !revealed) {
     // A large file starts as one collapsed strip, drawn and opened like the collapsed unchanged lines.
+    const buttonHandlers = { onClick: () => { handlers.reveal(file.path) } } satisfies React.ComponentProps<typeof UiButton>
     return (
-      <><button type="button" className={css.gap} onClick={() => { handlers.reveal(file.path) }}>
+      <><UiButton variant="ghost" size="sm" type="button" className={css.gap} {...buttonHandlers}>
         <IconChevronsUpDownOutlineRegular size={12} />
         {t('diff.largeCollapsed', { count: (file.additions + file.deletions).toLocaleString('en-US') })}
-      </button>{records}{lineThreads}</>
+      </UiButton>{records}{lineThreads}</>
     )
   }
   return <Lines {...props} comments={comments} annotations={notes.lines} />
@@ -819,13 +856,9 @@ function FileMenuAction({ action, close, t }: {
     action.run()
   }, [action, close])
   return (
-    <MenuItemButton
-      separatorBefore={action.separated === true}
-      disabled={action.disabled === true}
-      onSelect={run}
-    >
+    <div className="ling-menu-item-wrap relative">{action.separated === true && <DropdownMenuSeparator className="ling-menu-separator [.ling-menu-item-wrap:first-child>&]:hidden [.ling-menu-separator+.ling-menu-item-wrap>&]:hidden" />}<DropdownMenuItem disabled={action.disabled === true} onSelect={run}>
       {t(action.label)}
-    </MenuItemButton>
+    </DropdownMenuItem></div>
   )
 }
 
@@ -838,32 +871,41 @@ function FileMenu({ name, file, handlers, t }: {
 }): ReactNode {
   const [menuOpen, setMenuOpen] = useState(false)
   const close = useCallback((): void => { setMenuOpen(false) }, [])
+  const handleMoreActionsClick = useCallback(() => { setMenuOpen(value => !value) }, [setMenuOpen])
   return (
-    <Menu
-      open={menuOpen}
-      portal
-      align="end"
-      dense
-      autoFocus
-      onClose={close}
-      anchor={(
-        <button
-          type="button"
-          className={css.tool}
-          aria-haspopup="menu"
-          aria-expanded={menuOpen}
-          aria-label={t('diff.moreActions', { name })}
-          onClick={() => { setMenuOpen(value => !value) }}
-        >
-          <IconEllipsisOutlineRegular />
-        </button>
-      )}
-    >
-      {handlers.actions(file).map(action => (
-        <FileMenuAction key={action.label} action={action} close={close} t={t} />
-      ))}
-      {menuOpen && <div className={css.menuPlugins}>{handlers.fileMenu(file, () => { setMenuOpen(false) })}</div>}
-    </Menu>
+    <DropdownMenu open={menuOpen} modal={false}>
+      <MenuNavigation
+        open={menuOpen}
+        portal
+        align="end"
+        dense
+        autoFocus
+        onClose={close}
+        anchor={(
+          <UiButton variant="ghost" size="icon-sm"
+            type="button"
+            className={css.tool}
+            aria-haspopup="menu"
+            aria-expanded={menuOpen}
+            aria-label={t('diff.moreActions', { name })}
+            onClick={handleMoreActionsClick}>
+            <IconEllipsisOutlineRegular />
+          </UiButton>
+        )} entries={<>
+          {handlers.actions(file).map(action => (
+            <FileMenuAction key={action.label} action={action} close={close} t={t} />
+          ))}
+          {menuOpen && <div className={css.menuPlugins}>{handlers.fileMenu(file, () => { setMenuOpen(false) })}</div>}
+        </>}>
+        {({ anchor, anchorProps, triggerProps, content }) => (
+          <span {...anchorProps}>
+            {anchor}
+            {triggerProps !== undefined && <DropdownMenuTrigger asChild><span {...triggerProps} /></DropdownMenuTrigger>}
+            {content !== undefined && <DropdownMenuContent {...content} />}
+          </span>
+        )}
+      </MenuNavigation>
+    </DropdownMenu>
   )
 }
 
@@ -882,13 +924,17 @@ function WriteTool({ kind, name, file, disabled, handlers, t }: {
   readonly handlers: DiffFileHandlers
   readonly t: Translate
 }): ReactNode {
+  const handleButtonClick = useCallback(() => { handlers.write(file, kind) }, [handlers, file, kind])
   return (
-    <Tooltip label={t(WRITE_COPY[kind].tip)} side="bottom" portal delayMs={500}>
-      <button type="button" className={css.tool} aria-label={t(WRITE_COPY[kind].name, { name })} disabled={disabled} data-forge-write={kind}
-        onClick={() => { handlers.write(file, kind) }}>
-        {kind === 'stage' ? <IconPlusOutlineRegular /> : <FileMarkGlyph mark={kind} />}
-      </button>
-    </Tooltip>
+    <UiTooltip delayMs={500}>
+      <TooltipTrigger asChild>
+        <UiButton variant="ghost" size="sm" type="button" className={css.tool} aria-label={t(WRITE_COPY[kind].name, { name })} disabled={disabled} data-forge-write={kind}
+          onClick={handleButtonClick}>
+          {kind === 'stage' ? <IconPlusOutlineRegular /> : <FileMarkGlyph mark={kind} />}
+        </UiButton>
+      </TooltipTrigger>
+      <TooltipContent side="bottom" portal>{t(WRITE_COPY[kind].tip)}</TooltipContent>
+    </UiTooltip>
   )
 }
 
@@ -919,19 +965,23 @@ function DiffFileSection(props: DiffFileProps): ReactNode {
     handlers.section(file.path, node)
   }, [handlers, file.path])
   const placeholder: CSSProperties & { '--forge-rows': number } = { '--forge-rows': drawnLines(file) }
+  const buttonHandlers = { onClick: () => { handlers.toggle(file) } } satisfies React.ComponentProps<typeof UiButton>
+  const unresolvedAriaHandlers = { onClick: () => { handlers.nextThread(file.path) } } satisfies React.ComponentProps<typeof UiButton>
+  const ariaHandlers = {
+    onCheckedChange: (checked) => { handlers.view(file, checked === true) },
+  } satisfies React.ComponentProps<typeof UiCheckbox>
   return (
     <section ref={sectionRef} className={css.file} data-forge-diff-file={file.path} data-expanded={expanded ? '' : undefined}
       data-viewed={viewed}>
       <div className={css.fileHeader} data-forge-file-writes={writes}>
-        <button
+        <UiButton variant="ghost" size="icon-sm"
           type="button"
           className={css.fileToggle}
           aria-expanded={expanded}
           aria-label={t(expanded ? 'change.collapse' : 'change.expand', { name })}
-          onClick={() => { handlers.toggle(file) }}
-        >
+          {...buttonHandlers}>
           <IconChevronDownOutlineRegular size={14} className={css.chevron} />
-        </button>
+        </UiButton>
         <span className={css.fileTitle}>
           <FileTypeIcon path={file.path} size={16} className={css.fileIcon} />
           <span className={css.filePath}>
@@ -941,23 +991,29 @@ function DiffFileSection(props: DiffFileProps): ReactNode {
             <Tag tone="warning" className={css.changedTag}><span className={css.changedText}>{t('viewed.changed')}</span></Tag>
           )}
           {threads !== undefined && threads.unresolved > 0 && (
-            <Tooltip label={t('thread.next')} side="bottom" delayMs={500}>
-              <button type="button" className={css.threadCount} aria-label={t('thread.unresolvedAria', { name, count: threads.unresolved })}
-                onClick={() => { handlers.nextThread(file.path) }}>
-                <span className={css.threadCountText}>{t('thread.unresolvedCount', { count: threads.unresolved })}</span>
-                <span className={css.threadCountNumber}>{threads.unresolved}</span>
-              </button>
-            </Tooltip>
+            <UiTooltip delayMs={500}>
+              <TooltipTrigger asChild>
+                <UiButton variant="ghost" size="sm" type="button" className={css.threadCount} aria-label={t('thread.unresolvedAria', { name, count: threads.unresolved })}
+                  {...unresolvedAriaHandlers}>
+                  <span className={css.threadCountText}>{t('thread.unresolvedCount', { count: threads.unresolved })}</span>
+                  <span className={css.threadCountNumber}>{threads.unresolved}</span>
+                </UiButton>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" portal={false}>{t('thread.next')}</TooltipContent>
+            </UiTooltip>
           )}
           <span className={css.fileSpacer} data-forge-path-spacer="" />
           {badge !== '' && (
             // The tooltip repeats the badge's words where they are cut: past half the title, or to their letter in a narrow view.
-            <Tooltip label={badge} side="bottom" portal delayMs={500} openOnClick onlyWhenClipped>
-              <span className={css.badge} data-forge-file-badge="">
-                <span className={css.badgeText}>{badge}</span>
-                <span className={css.badgeLetter} aria-hidden="true">{badgeLetter}</span>
-              </span>
-            </Tooltip>
+            <UiTooltip delayMs={500} onlyWhenClipped openOnClick>
+              <TooltipTrigger asChild>
+                <span className={css.badge} data-forge-file-badge="">
+                  <span className={css.badgeText}>{badge}</span>
+                  <span className={css.badgeLetter} aria-hidden="true">{badgeLetter}</span>
+                </span>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" portal>{badge}</TooltipContent>
+            </UiTooltip>
           )}
         </span>
         {!file.binary && <Counts file={file} t={t} />}
@@ -969,16 +1025,19 @@ function DiffFileSection(props: DiffFileProps): ReactNode {
             <WriteTool kind={writes === 'unstaged' ? 'stage' : 'unstage'} name={name} file={file} disabled={writing} handlers={handlers} t={t} />
           </span>
         )}
-        <Tooltip label={viewedNote} side="bottom" align="end" portal delayMs={500}>
-          <label className={css.viewed} data-checked={viewed === 'viewed' ? '' : undefined} data-disabled={viewedDisabled ? '' : undefined}>
-            <input type="checkbox" checked={viewed === 'viewed'} aria-label={t('viewed.aria', { name })} disabled={viewedDisabled}
-              onChange={(event) => { handlers.view(file, event.target.checked) }} />
-            <span className={css.viewedMark} aria-hidden="true">
-              {viewed === 'viewed' ? <IconCheckCircleOutlineRegular /> : <FileMarkGlyph mark="unviewed" />}
-            </span>
-            <span className={css.viewedLabel} aria-hidden="true">{t('viewed.label')}</span>
-          </label>
-        </Tooltip>
+        <UiTooltip delayMs={500}>
+          <TooltipTrigger asChild>
+            <UiLabel className={css.viewed} data-checked={viewed === 'viewed' ? '' : undefined} data-disabled={viewedDisabled ? '' : undefined}>
+              <UiCheckbox checked={viewed === 'viewed'} aria-label={t('viewed.aria', { name })} disabled={viewedDisabled}
+                {...ariaHandlers} />
+              <span className={css.viewedMark} aria-hidden="true">
+                {viewed === 'viewed' ? <IconCheckCircleOutlineRegular /> : <FileMarkGlyph mark="unviewed" />}
+              </span>
+              <span className={css.viewedLabel} aria-hidden="true">{t('viewed.label')}</span>
+            </UiLabel>
+          </TooltipTrigger>
+          <TooltipContent side="bottom" portal align="end">{viewedNote}</TooltipContent>
+        </UiTooltip>
         {props.visible && <FileMenu name={name} file={file} handlers={handlers} t={t} />}
       </div>
       {expanded && (waiting ? <div className={css.unreached} style={placeholder} data-forge-diff-unreached="" /> : <Body {...props} />)}

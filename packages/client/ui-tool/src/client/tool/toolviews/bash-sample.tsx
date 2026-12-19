@@ -2,7 +2,7 @@ import { memo, useMemo } from 'react'
 import type { Context } from '@deepseek-ai/cordis'
 import clsx from 'clsx'
 import {
-  CommandText, DisclosureRow, IconApiOutlineRegular, InspectButton, TerminalBlock, TextShimmer,
+  CommandText, DisclosureRow, IconApiOutlineRegular, InspectButton, AiTerminal, TerminalBlock, TextShimmer,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ToolCallViewProps } from '../../contract/slots.ts'
@@ -19,7 +19,21 @@ import {
 import { formatToolBody, toolRowModel, type ToolRowState } from '../models/tool-call-model.ts'
 import { CONVERSATION_NS as NS } from '../../locale.ts'
 import { ExitCodeBadge } from '../components/ExitCodeBadge.tsx'
-import css from './bash-sample.module.css'
+import {
+  TOOL_ROW_BODY_WRAP_CLASS,
+  TOOL_ROW_ERROR_SUMMARY_CLASS,
+  TOOL_ROW_IO_CARD_CLASS,
+  TOOL_ROW_IO_DIVIDER_CLASS,
+  TOOL_ROW_IO_LABEL_CLASS,
+  TOOL_ROW_IO_SECTION_CLASS,
+  TOOL_ROW_IO_TEXT_CLASS,
+  TOOL_ROW_ROOT_CLASS,
+  TOOL_ROW_SEP_CLASS,
+  TOOL_ROW_STOPPED_SUMMARY_CLASS,
+  TOOL_ROW_SUMMARY_CLASS,
+  TOOL_ROW_TERMINAL_CLASS,
+  TOOL_ROW_VISUALLY_HIDDEN_CLASS,
+} from '../components/ToolRow.tsx'
 
 type BashRowProps = ToolCallViewProps & PropsLocale<'conversation'>
 
@@ -78,11 +92,11 @@ export const BashRow = memo(function BashRow({ toolName, block, sessionId, useSe
   const running = state === 'running' || state === 'preparing'
   const collapsedContent = useMemo(() => (
     <>
-      <span className={css.sep} data-shimmer-decoration aria-hidden />
+      <span className={TOOL_ROW_SEP_CLASS} data-shimmer-decoration aria-hidden />
       <span className={clsx(
-        css.summary,
-        exitLabel === null && state === 'error' && css.errorSummary,
-        exitLabel === null && state === 'stopped' && css.stoppedSummary,
+        TOOL_ROW_SUMMARY_CLASS,
+        exitLabel === null && state === 'error' && TOOL_ROW_ERROR_SUMMARY_CLASS,
+        exitLabel === null && state === 'stopped' && TOOL_ROW_STOPPED_SUMMARY_CLASS,
       )}>
         <TextShimmer>{settlementLine ?? normalSummary}</TextShimmer>
       </span>
@@ -92,33 +106,37 @@ export const BashRow = memo(function BashRow({ toolName, block, sessionId, useSe
   const expandedContent = useMemo(() => {
     if (!open) return undefined
     return (
-      <div className={css.bodyWrap}>
+      <div className={TOOL_ROW_BODY_WRAP_CLASS}>
         {terminal !== null
           ? (
-            <TerminalBlock
-              {...terminal.card}
-              maxLines={Infinity}
-              labels={labels}
-              className={css.terminal}
-            />
+            terminal.foreground !== undefined
+              ? <AiTerminal {...terminal.foreground} />
+              : (
+                  <TerminalBlock
+                    {...terminal.card}
+                    maxLines={Infinity}
+                    labels={labels}
+                    className={TOOL_ROW_TERMINAL_CLASS}
+                  />
+                )
           )
           : (
-            <div className={css.ioCard}>
+            <div className={TOOL_ROW_IO_CARD_CLASS}>
               {body !== null && (
-                <div className={css.ioSection}>
-                  <span className={css.ioLabel}>{t('row.input')}</span>
+                <div className={TOOL_ROW_IO_SECTION_CLASS}>
+                  <span className={TOOL_ROW_IO_LABEL_CLASS}>{t('row.input')}</span>
                   {background
-                    ? <CommandText className={css.commandInput} text={body} label={t('row.commandArguments')} />
-                    : <span className={css.ioText}>{body}</span>}
+                    ? <CommandText className="text-muted-foreground [--dsl-command-whitespace:pre-wrap]" text={body} label={t('row.commandArguments')} />
+                    : <span className={TOOL_ROW_IO_TEXT_CLASS}>{body}</span>}
                 </div>
               )}
               {body !== null && model.output !== null && (
-                <span className={css.ioDivider} aria-hidden />
+                <span className={TOOL_ROW_IO_DIVIDER_CLASS} aria-hidden />
               )}
               {model.output !== null && (
-                <div className={css.ioSection}>
-                  <span className={css.ioLabel}>{t('row.output')}</span>
-                  <span className={css.ioText} data-error={state === 'error' || undefined}>
+                <div className={TOOL_ROW_IO_SECTION_CLASS}>
+                  <span className={TOOL_ROW_IO_LABEL_CLASS}>{t('row.output')}</span>
+                  <span className={TOOL_ROW_IO_TEXT_CLASS} data-error={state === 'error' || undefined}>
                     {model.output}
                   </span>
                 </div>
@@ -132,8 +150,8 @@ export const BashRow = memo(function BashRow({ toolName, block, sessionId, useSe
     )
   }, [background, body, inspect, labels, model.output, open, state, t, terminal])
   return (
-    <div className={css.card} data-inspect-scope data-sample="bash" data-variant="bash" data-state={state}>
-      {status !== null && <span className={css.visuallyHidden}>{status}</span>}
+    <div className={TOOL_ROW_ROOT_CLASS} data-inspect-scope data-sample="bash" data-variant="bash" data-state={state}>
+      {status !== null && <span className={TOOL_ROW_VISUALLY_HIDDEN_CLASS}>{status}</span>}
       <DisclosureRow
         icon={BASH_ICON}
         title={t(model.titleKey)}

@@ -5,13 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
     <title></title>
-    <link rel="stylesheet" href="../lib/welcome/brand-font.css">
-    <link rel="stylesheet" href="../lib/welcome/welcome.css">
-    <link rel="stylesheet" href="welcome.css">
+    <link rel="stylesheet" href="../lib/welcome/theme.css">
     <script src="../lib/welcome/welcome.js" defer></script>
   </head>
-  <body>
+  <body class="h-screen overflow-hidden bg-transparent! scheme-light-dark has-[[data-window-controls]]:bg-background!">
     <script src="shell-theme.js"></script>
-    <div id="root"></div>
+    <div id="root" class="flex h-full select-none flex-col gap-2 bg-background px-4 py-1.5 font-sans text-foreground antialiased"></div>
   </body>
 </html>

@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
 /** The base branch picker: listing, searching, choosing, failures, and when its search field takes the keyboard. */
+import { classSelector } from '../../../client/ui-theme/tests/stylesheet-scan.ts'
 import { act, cleanup, fireEvent, render, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
 import { RemoteError, type RemoteResult } from '@deepseek-ai/dsh-typert-protocol'
 import { BaseMenu, type BaseMenuProps } from '../src/client/BaseMenu.tsx'
-import css from '../src/client/BaseMenu.module.css'
+import css from '../src/client/BaseMenu.styles.ts'
 import { en } from '../src/client/locales.ts'
 import type { ForgeBaseBranch, ForgeBaseBranches } from '../src/types.ts'
 
@@ -148,7 +149,7 @@ describe('BaseMenu search', () => {
 describe('BaseMenu trigger', () => {
   it('marks a missing branch, closes on a second press, and stays closed while its tab is hidden', async () => {
     const m = mount({ missing: true, label: 'topic', chosen: TOPIC })
-    expect(m.trigger().classList.contains(css.missing ?? '')).toBe(true)
+    expect(m.trigger().matches(classSelector(css.missing))).toBe(true)
     expect(m.trigger().getAttribute('data-forge-base')).toBe(TOPIC.ref)
     fireEvent.click(m.trigger())
     await settle()

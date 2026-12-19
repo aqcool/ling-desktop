@@ -43,7 +43,7 @@ const CANCELLED_SEED_ID = 'ask-question-cancelled-row-web-e2e'
 const LATE_ANSWERED_SEED_ID = 'ask-question-late-answered-row-web-e2e'
 const QUEUED_SEED_ID = 'ask-question-queued-row-web-e2e'
 
-// The composer's own growth cap, in text lines (QuestionComposer.module.css
+// The composer's own growth cap, in text lines (QuestionComposer.styles.ts
 // .fieldMirror). Asserted as TEXT lines, not as a box height: the two variants
 // carry different padding, and a cap measured in border-box pixels silently
 // means a different line count in each — which is exactly how the optionless

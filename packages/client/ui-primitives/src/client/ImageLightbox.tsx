@@ -1,9 +1,11 @@
+import { Button } from './components/ui/button.tsx'
+import { X } from 'lucide-react'
 import type { HTMLAttributes } from 'react'
-import { useEffect, useRef } from 'react'
-import { createPortal } from 'react-dom'
-import { IconCloseOutlineRegular } from './icons/index.tsx'
-import { menuPopupSelector } from './useModalLayer.ts'
-import css from './ImageLightbox.module.css'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Dialog, DialogContent, DialogTitle } from './components/ui/dialog.tsx'
+import { modalSelector } from './useModalLayer.ts'
+
+function keepOpen(event: Event) { event.preventDefault() }
 
 /** Lightbox strings the owner resolves from its own locale namespace. */
 export interface ImageLightboxLabels {
@@ -34,40 +36,31 @@ export function ImageLightbox({ src, alt, labels, onClose, contextMenuProps }: {
   onClose: () => void
   contextMenuProps?: Pick<HTMLAttributes<HTMLElement>, 'onContextMenu' | 'onKeyDown' | 'tabIndex'> | undefined
 }) {
-  const closeRef = useRef<HTMLButtonElement | null>(null)
-  const restoreRef = useRef<HTMLElement | null>(null)
-
+  const panel = useRef<HTMLDivElement>(null)
+  const [previous] = useState(() => document.activeElement)
   useEffect(() => {
-    restoreRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
-    closeRef.current?.focus()
-    const onKeyDown = (event: globalThis.KeyboardEvent): void => {
-      // A portaled image menu owns Escape and Tab until it returns focus.
-      if (event.defaultPrevented || document.activeElement?.closest(menuPopupSelector)) return
-      if (event.key === 'Escape') { event.stopPropagation(); onClose() }
-      if (event.key === 'Tab') { event.preventDefault(); closeRef.current?.focus() }
+    return () => { if (previous instanceof HTMLElement && previous.isConnected) previous.focus() }
+  }, [previous])
+  const escape = useCallback((event: KeyboardEvent) => {
+    if (event.isComposing || event.repeat || [...document.querySelectorAll(modalSelector)].at(-1) !== panel.current) {
+      event.preventDefault()
+      return
     }
-    window.addEventListener('keydown', onKeyDown, true)
-    return () => {
-      window.removeEventListener('keydown', onKeyDown, true)
-      restoreRef.current?.focus()
-    }
-  }, [onClose])
-
-  return createPortal(
-    <div
-      className={css.backdrop}
-      role="dialog"
-      aria-modal="true"
-      aria-label={labels.dialog}
-    >
-      <div className={css.stage}>
-        <div className={css.mask} aria-hidden="true" onMouseDown={onClose} />
-        <img className={css.image} src={src} alt={alt} {...contextMenuProps} />
-        <button ref={closeRef} type="button" className={css.close} aria-label={labels.close} onClick={onClose}>
-          <IconCloseOutlineRegular size={16} />
-        </button>
-      </div>
-    </div>,
-    document.body,
+    event.stopPropagation()
+  }, [])
+  return (
+    <Dialog open onOpenChange={onClose}>
+      <DialogContent ref={panel} aria-modal="true" aria-describedby={undefined} showCloseButton={false}
+        onEscapeKeyDown={escape} onPointerDownOutside={keepOpen}
+        overlayProps={{ className: 'z-[1000]', onMouseDown: onClose }}
+        className="z-[1000] w-fit max-w-[calc(100vw-5rem)] overflow-hidden p-0 sm:max-w-[calc(100vw-5rem)]">
+        <DialogTitle className="sr-only">{labels.dialog}</DialogTitle>
+        <img className="max-h-[calc(100dvh-5rem)] max-w-[min(100%,1600px)] object-contain" src={src} alt={alt} {...contextMenuProps} />
+        <Button type="button" variant="secondary" size="icon" className="absolute top-3 right-3"
+          data-modal-autofocus aria-label={labels.close} onClick={onClose}>
+          <X />
+        </Button>
+      </DialogContent>
+    </Dialog>
   )
 }

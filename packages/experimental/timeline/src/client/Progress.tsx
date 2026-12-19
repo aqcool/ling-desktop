@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import styles from './timeline.styles.ts'
+import { useCallback, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
-import { Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { Progress as UiProgress, TooltipContent, TooltipTrigger, UiTooltip, loopMotion } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { Task } from '../records.ts'
 import type { ProgressPrecision } from '../policy.ts'
@@ -50,10 +51,10 @@ export function Progress({
   const select = (part: ProgressState | undefined) => {
     setHovered(part === undefined ? null : { part, expanded: false })
   }
-  const clear = () => {
+  const clear = useCallback(() => {
     setHovered(null)
     setDismissed(false)
-  }
+  }, [])
   const segmented = parts !== undefined
   useEffect(() => {
     if (!segmented && (hovered !== null || dismissed)) {
@@ -85,49 +86,51 @@ export function Progress({
     hovered === null ? breakdown : [describe(hovered.part), ...(hovered.expanded ? titles : [])].join('\n')
   const work = (parts?.done.fraction ?? 0) + (parts?.active.fraction ?? 0)
   const tip = (parts?.active.fraction ?? 0) > 0 ? 'active' : 'done'
+  const progressHandlers = {
+    onFocus: () => {
+      const part = progressStates.find(state => (parts?.[state].fraction ?? 0) > 0)
+      select(part)
+    },
+    onKeyDown: (event) => {
+      if (segmented && event.key === 'Escape') {
+        event.preventDefault()
+        event.stopPropagation()
+        setHovered(null)
+        setDismissed(true)
+      }
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+      const visible = progressStates.filter(state => (parts?.[state].fraction ?? 0) > 0)
+      if (visible.length === 0) return
+      event.preventDefault()
+      const current = hovered === null ? -1 : visible.indexOf(hovered.part)
+      const direction = event.key === 'ArrowRight' ? 1 : -1
+      const index =
+        current < 0
+          ? direction === 1
+            ? 0
+            : visible.length - 1
+          : (current + direction + visible.length) % visible.length
+      select(visible[index])
+    },
+  } satisfies React.ComponentProps<typeof UiProgress>
   const bar = (
-    <div
-      className="timeline-progress"
+    <UiProgress
+      className={styles.timelineProgress}
       data-status={status}
       data-segmented={parts === undefined ? undefined : true}
-      role="progressbar"
       aria-label={label}
-      aria-valuemin={0}
-      aria-valuemax={100}
-      aria-valuenow={Number(formatProgress(value, decimals))}
+      value={Number(formatProgress(value, decimals))}
       aria-valuetext={parts === undefined ? `${formatProgress(value, decimals)}%` : breakdown}
       tabIndex={parts === undefined ? undefined : 0}
       aria-keyshortcuts={parts === undefined ? undefined : 'ArrowLeft ArrowRight'}
       onMouseLeave={clear}
       onBlur={clear}
-      onFocus={() => {
-        const part = progressStates.find(state => (parts?.[state].fraction ?? 0) > 0)
-        select(part)
-      }}
-      onKeyDown={(event) => {
-        if (segmented && event.key === 'Escape') {
-          event.preventDefault()
-          event.stopPropagation()
-          setHovered(null)
-          setDismissed(true)
-        }
-        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
-        const visible = progressStates.filter(state => (parts?.[state].fraction ?? 0) > 0)
-        if (visible.length === 0) return
-        event.preventDefault()
-        const current = hovered === null ? -1 : visible.indexOf(hovered.part)
-        const direction = event.key === 'ArrowRight' ? 1 : -1
-        const index =
-          current < 0
-            ? direction === 1
-              ? 0
-              : visible.length - 1
-            : (current + direction + visible.length) % visible.length
-        select(visible[index])
-      }}
+      {...progressHandlers}
     >
       {parts === undefined ? (
-        <span style={{ width: `${Math.max(0, Math.min(1, value)) * 100}%` }} />
+        <span style={{ width: `${Math.max(0, Math.min(1, value)) * 100}%` }}>
+          {status === 'active' && <Flow />}
+        </span>
       ) : (
         <>
           {progressStates.map(state => (
@@ -141,20 +144,31 @@ export function Progress({
             />
           ))}
           <span
-            className="timeline-progress-highlight"
+            className={styles.timelineProgressHighlight}
             data-flow={status === 'active' && work > 0 ? true : undefined}
             aria-hidden="true"
             style={{ width: `${work * 100}%` }}
-          />
+          >
+            {status === 'active' && work > 0 && <Flow />}
+          </span>
         </>
       )}
-    </div>
+    </UiProgress>
   )
   return parts === undefined ? (
     bar
   ) : (
-    <Tooltip label={tooltip} disabled={dismissed} side="top" portal maxWidth={360}>
-      {bar}
-    </Tooltip>
+    <UiTooltip disabled={dismissed}>
+      <TooltipTrigger asChild>
+        {bar}
+      </TooltipTrigger>
+      <TooltipContent side="top" portal maxWidth={360}>{tooltip}</TooltipContent>
+    </UiTooltip>
   )
+}
+
+const travel = loopMotion({ transform: ['translateX(-100%)', 'translateX(100%)'] }, { duration: 3, ease: 'linear' })
+
+function Flow() {
+  return <i ref={travel} aria-hidden="true" className="absolute inset-0 motion-reduce:hidden bg-[linear-gradient(100deg,transparent_15%,color-mix(in_srgb,var(--background)_35%,transparent)_50%,transparent_85%)]" />
 }

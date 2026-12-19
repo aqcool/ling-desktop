@@ -6,7 +6,6 @@ import type {} from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
 import type {} from './plan-resource.ts'
 import { isReviewPreviewAddress } from './review-preview.ts'
 import { planFailureLine } from './failure-line.ts'
-import css from './PlanPreview.module.css'
 
 type PlanPreviewProps = PropsRuntime<'sidebar.right.pane.tab'> & PropsLocale<'plan'>
 
@@ -26,15 +25,15 @@ export function PlanPreview({ useTabInfo, useResource, t }: PlanPreviewProps) {
     footnotes: t('markdown.footnotes'),
   }), [t])
   if (plan === undefined) return (
-    <div className={css.message} role="status">
+    <div className="p-6 text-muted-foreground text-sm" role="status">
       {temporary ? t('preview.expired') : resource.status === 'none' ? t('preview.unavailable')
         : resource.status === 'failed' ? t('preview.failed') : t('preview.loading')}
       {!temporary && resource.failure !== undefined && <p>{planFailureLine(t, resource.failure)}</p>}
     </div>
   )
   return (
-    <section className={css.preview} data-plan-preview={'callId' in plan ? plan.callId : tab.tab.navigation.address} aria-label={plan.title}>
-      <div className={css.document}><MarkdownText text={plan.markdown} labels={labels} /></div>
+    <section className="relative h-full overflow-auto pt-5 px-6 pb-10 box-border max-md:pt-4 max-md:px-[18px] max-md:pb-8" data-plan-preview={'callId' in plan ? plan.callId : tab.tab.navigation.address} aria-label={plan.title}>
+      <div className="text-foreground text-sm leading-[1.75] wrap-anywhere"><MarkdownText text={plan.markdown} labels={labels} /></div>
     </section>
   )
 }
@@ -50,5 +49,5 @@ export function PlanTitle({ useTabInfo, useResource }: PropsRuntime<'sidebar.rig
   const params = tab.tab.navigation.params
   const plan = isReviewPreviewAddress(tab.tab.navigation.address)
     ? (params !== undefined && 'planReview' in params ? params.planReview : undefined) : resource.value
-  return <><FileTypeIcon kind="other" size={16} className={css.titleIcon} />{plan?.title ?? tab.tab.title}</>
+  return <><FileTypeIcon kind="other" size={16} className="flex-none" /><span className="truncate">{plan?.title ?? tab.tab.title}</span></>
 }

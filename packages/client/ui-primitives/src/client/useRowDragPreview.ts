@@ -2,7 +2,6 @@
 import { useEffect, useMemo, useRef } from 'react'
 import type { DragEvent } from 'react'
 import clsx from 'clsx'
-import css from './RowDragPreview.module.css'
 
 /**
  * Own a row's inert drag preview until drag end, replacement, or unmount.
@@ -48,7 +47,7 @@ export function useRowDragPreview(className: string, inheritedProperties?: reado
         copy.style.color = style.color
         copy.style.paddingInlineStart = style.paddingInlineStart
         const image = row.ownerDocument.createElement('div')
-        image.className = clsx(css.preview, className)
+        image.className = clsx('fixed top-0 pointer-events-none [&>:first-child]:box-border [&>:first-child]:m-0 [&>:first-child]:size-full', className)
         image.inert = true
         image.setAttribute('aria-hidden', 'true')
         inheritedProperties?.forEach((property) => {

@@ -9,13 +9,16 @@
 import { useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent, ReactNode, RefObject } from 'react'
 import clsx from 'clsx'
-import {
+import { UiButton,
   IconChevronLeftOutlineRegular, IconChevronRightOutlineRegular,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { PickerPopover } from './PickerPopover.tsx'
 import type { TaskManagerKey } from './task-manager-locales.ts'
-import css from './DatePicker.module.css'
+import { pickerOption } from './task-styles.ts'
+
+const monthButton = `inline-flex size-[26px] flex-none cursor-pointer items-center justify-center border-0 bg-transparent p-0
+ focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring`
 
 /** Row copy of the task manager namespace, as the pickers receive it. */
 type Translate = PropsLocale<'schedule.manager'>['t']
@@ -100,8 +103,6 @@ export interface DatePickerProps {
   readonly open: boolean
   /** The row's trigger button, which anchors the panel. */
   readonly anchorRef: RefObject<HTMLButtonElement | null>
-  /** CSS anchor name assigned to the row trigger. */
-  readonly anchorName: string
   /** The staged ISO date. */
   readonly value: string
   /** Stage one picked ISO date. */
@@ -117,7 +118,7 @@ export interface DatePickerProps {
  * @param props - open state, the trigger, the staged date, the pick and close callbacks, and row copy.
  * @returns the anchored panel while open, and nothing while closed.
  */
-export function DatePicker({ open, anchorRef, anchorName, value, onPick, onClose, t }: DatePickerProps): ReactNode {
+export function DatePicker({ open, anchorRef, value, onPick, onClose, t }: DatePickerProps): ReactNode {
   const refs = useRef(new Map<string, HTMLDivElement>())
   const valueRef = useRef(value)
   valueRef.current = value
@@ -173,40 +174,41 @@ export function DatePicker({ open, anchorRef, anchorName, value, onPick, onClose
     month: 'long', year: 'numeric', timeZone: 'UTC',
   }).format(Date.UTC(view.year, view.month, 1))
 
+  const prevMonthHandlers = { onClick: () => { setView(current => shiftMonth(current, -1)) } }
+  const nextMonthHandlers = { onClick: () => { setView(current => shiftMonth(current, 1)) } }
   return <PickerPopover
     open={open}
     anchorRef={anchorRef}
-    anchorName={anchorName}
     label={t('timing.date')}
-    className={css.calendar}
+    className="w-[232px] flex-col gap-1 p-2"
     onClose={onClose}
   >
-    <div className={css.head}>
-      <button
+    <div className="flex items-center justify-between gap-1">
+      <UiButton variant="ghost" size="icon-sm"
         type="button"
-        className={css.nav}
+        className={monthButton}
         aria-label={t('timing.prevMonth')}
-        onClick={() => { setView(current => shiftMonth(current, -1)) }}
-      ><IconChevronLeftOutlineRegular /></button>
-      <span className={css.title} aria-live="polite">{monthTitle}</span>
-      <button
+        {...prevMonthHandlers}
+      ><IconChevronLeftOutlineRegular /></UiButton>
+      <span className="flex-auto text-center text-sm leading-[1.6] text-foreground" aria-live="polite">{monthTitle}</span>
+      <UiButton variant="ghost" size="icon-sm"
         type="button"
-        className={css.nav}
+        className={monthButton}
         aria-label={t('timing.nextMonth')}
-        onClick={() => { setView(current => shiftMonth(current, 1)) }}
-      ><IconChevronRightOutlineRegular /></button>
+        {...nextMonthHandlers}
+      ><IconChevronRightOutlineRegular /></UiButton>
     </div>
-    <div className={css.grid} role="grid" aria-label={monthTitle}>
-      <div role="row" className={css.week}>
+    <div className="flex flex-col gap-0.5" role="grid" aria-label={monthTitle}>
+      <div role="row" className="grid grid-cols-7 gap-0.5">
         {WEEKDAY_KEYS.map(key => (
-          <div key={key} role="columnheader" className={css.weekday}>{t(key)}</div>
+          <div key={key} role="columnheader" className="flex h-[22px] items-center justify-center text-xs leading-[1.6] text-muted-foreground">{t(key)}</div>
         ))}
       </div>
       {weeks.map(week => (
-        <div key={week} role="row" className={css.week}>
+        <div key={week} role="row" className="grid grid-cols-7 gap-0.5">
           {Array.from({ length: 7 }, (_value, column) => week * 7 + column - offset + 1).map(day => (
             day < 1 || day > total
-              ? <div key={day} role="gridcell" aria-hidden="true" className={css.blank} />
+              ? <div key={day} role="gridcell" aria-hidden="true" className="h-7" />
               : <div
                 key={day}
                 ref={(element) => {
@@ -217,7 +219,7 @@ export function DatePicker({ open, anchorRef, anchorName, value, onPick, onClose
                 aria-selected={isoOf(view, day) === value}
                 aria-current={isoOf(view, day) === todayIso ? 'date' : undefined}
                 tabIndex={day === view.day ? 0 : -1}
-                className={clsx(css.cell, isoOf(view, day) === value && css.selected)}
+                className={clsx(pickerOption, 'h-7 rounded-md aria-[current=date]:inset-ring-1 aria-[current=date]:inset-ring-input')}
                 onClick={() => { pick(day) }}
                 onKeyDown={(event) => { onCellKeyDown(event, day) }}
               >{day}</div>

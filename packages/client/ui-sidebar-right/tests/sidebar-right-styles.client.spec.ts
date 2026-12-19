@@ -1,43 +1,35 @@
-/** Right sidebar slide and reveal-flash style contracts. */
-import { readFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
-import { describe, expect, it } from 'vitest'
+import { expect, it } from 'vitest'
+import styles from '../src/client/shell/SidebarRight.styles.ts'
 
-const css = readFileSync(fileURLToPath(new URL('../src/client/shell/SidebarRight.module.css', import.meta.url)), 'utf8')
-  .replace(/\/\*[\s\S]*?\*\//g, ' ')
-const host = String.raw`:global\(\[data-dockkit-host='dock'\]\)`
+it('slides the mounted dock from its closed position and respects reduced motion', () => {
+  expect(styles.panel.split(/\s+/)).toEqual(expect.arrayContaining([
+    '[width:var(--dsh-sidebar-right-panel-width)]',
+    '[&:not([data-sidebar-right-open])]:[--dsh-sidebar-width:var(--dsh-sidebar-right-panel-width)]',
+    'motion-safe:data-[sidebar-right-opening]:[--dsh-sidebar-width:var(--dsh-sidebar-right-panel-width)]',
+    "starting:[&[data-sidebar-right-opening]_[data-dockkit-host='dock']]:[transform:translateX(var(--dsh-sidebar-width))]",
+    'starting:[&[data-sidebar-right-opening]_[data-dockkit-empty]]:[transform:translateX(var(--dsh-sidebar-width))]',
+    'starting:[&[data-sidebar-right-opening]_[data-dockkit-divider]]:[transform:translateX(var(--dsh-sidebar-width))]',
+    "motion-reduce:[&_[data-dockkit-host='dock']]:transition-none",
+    'motion-reduce:[&_[data-dockkit-empty]]:transition-none',
+    'motion-reduce:[&_[data-dockkit-divider]]:transition-none',
+    "motion-reduce:[&[data-sidebar-right-open]_[data-dockkit-host='dock']]:transition-none",
+    'motion-reduce:[&[data-sidebar-right-open]_[data-dockkit-empty]]:transition-none',
+    'motion-reduce:[&[data-sidebar-right-open]_[data-dockkit-divider]]:transition-none',
+  ]))
+  expect(styles.panel.match(/--dsh-sidebar-width:/g)).toHaveLength(2)
+})
 
-describe('SidebarRight.module.css', () => {
-  it('keeps panel width local except for closed docks and items joining an animated opening', () => {
-    const distance = String.raw`--dsh-sidebar-width:\s*var\(--dsh-sidebar-right-panel-width\);`
-    expect(css).toMatch(/@property --dsh-sidebar-right-panel-width\s*\{\s*syntax: '<length>';\s*inherits: false;\s*initial-value: 0px;/)
-    expect(css).toMatch(/\.panel\s*\{[^{}]*\bwidth: var\(--dsh-sidebar-right-panel-width\);/)
-    expect(css).toMatch(new RegExp(String.raw`\.panel:not\(\[data-sidebar-right-open\]\)\s*\{\s*${distance}\s*}`))
-    // Reduced motion need not produce a transitionend to clear the opening marker.
-    expect(css).toMatch(new RegExp(String.raw`@media \(prefers-reduced-motion: no-preference\)\s*\{\s*`
-      + String.raw`\.panel\[data-sidebar-right-opening\]\s*\{\s*${distance}\s*}\s*}`))
-    expect(css.match(/--dsh-sidebar-width:/g)).toHaveLength(2)
-  })
-
-  it('starts docked items mounted by an opening at the closed position', () => {
-    expect(css).toMatch(new RegExp(String.raw`@starting-style\s*\{\s*\.panel\[data-sidebar-right-opening\] ${host},[^{}]*\{`
-      + String.raw`\s*transform: translateX\(var\(--dsh-sidebar-width\)\);\s*}\s*}`))
-  })
-
-  it('removes the open slide as well as the close slide for reduced motion', () => {
-    expect(css).toMatch(new RegExp(String.raw`@media \(prefers-reduced-motion: reduce\)\s*\{[^{}]*`
-      + String.raw`\.panel\[data-sidebar-right-open\] ${host}[^{}]*\{\s*transition: none;\s*}`))
-  })
-
-  it('draws the reveal glow inside a docked pane above sticky code banners, and outside a floating panel over its own shadow', () => {
-    const pane = String.raw`\.panel :global\(\[data-dockkit-pane\]\[data-sidebar-right-flash\]\)`
-    const float = String.raw`\.panel :global\(\[data-dockkit-float\]\[data-sidebar-right-flash\]\)`
-    const layer = new RegExp(String.raw`${pane}::after\s*\{([^{}]*)}`).exec(css)?.[1] ?? ''
-    expect(layer).toMatch(/content: '';\s*position: absolute;\s*inset: 0;\s*z-index: 7;\s*pointer-events: none;/)
-    expect(layer).toMatch(/--sidebar-right-flash-from:\s*inset /)
-    expect(css).toMatch(new RegExp(String.raw`${pane}\s*\{\s*position: relative;\s*}`))
-    const panel = new RegExp(String.raw`${float}\s*\{(\s*--sidebar-right-flash-from[^{}]*)}`).exec(css)?.[1] ?? ''
-    expect(panel).toMatch(/--sidebar-right-flash-from:\s*var\(--dsw-elevation-prominent\),/)
-    expect(panel).toMatch(/--sidebar-right-flash-to:\s*var\(--dsw-elevation-prominent\),/)
-  })
+it('places the reveal glow above sticky contents while retaining the floating surface shadow', () => {
+  expect(styles.panel.split(/\s+/)).toEqual(expect.arrayContaining([
+    '[&_[data-dockkit-pane][data-sidebar-right-flash]]:relative',
+    "[&_[data-dockkit-pane][data-sidebar-right-flash]::after]:content-['']",
+    '[&_[data-dockkit-pane][data-sidebar-right-flash]::after]:absolute',
+    '[&_[data-dockkit-pane][data-sidebar-right-flash]::after]:inset-0',
+    '[&_[data-dockkit-pane][data-sidebar-right-flash]::after]:z-7',
+    '[&_[data-dockkit-pane][data-sidebar-right-flash]::after]:pointer-events-none',
+    '[&_[data-dockkit-pane][data-sidebar-right-flash]::after]:[--sidebar-right-flash-from:inset_0_0_0_1px_var(--sidebar-right-flash-ring),inset_0_2px_4px_0_var(--sidebar-right-flash-near),inset_0_0_10px_0_var(--sidebar-right-flash-far)]',
+    '[&_[data-dockkit-pane][data-sidebar-right-flash]::after]:[--sidebar-right-flash-to:inset_0_0_0_1px_transparent,inset_0_2px_4px_0_transparent,inset_0_0_10px_0_transparent]',
+    '[&_[data-dockkit-float][data-sidebar-right-flash]]:[--sidebar-right-flash-from:var(--dsw-elevation-prominent),0_0_0_1px_var(--sidebar-right-flash-ring),0_2px_4px_0_var(--sidebar-right-flash-near),0_0_10px_0_var(--sidebar-right-flash-far)]',
+    '[&_[data-dockkit-float][data-sidebar-right-flash]]:[--sidebar-right-flash-to:var(--dsw-elevation-prominent),0_0_0_1px_transparent,0_2px_4px_0_transparent,0_0_10px_0_transparent]',
+  ]))
 })

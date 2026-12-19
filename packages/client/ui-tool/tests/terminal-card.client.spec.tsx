@@ -518,7 +518,7 @@ describe('chat row terminal body', () => {
       call: { name: 'bash', argsRaw: '' },
     }))} />)
     toggleRow(view)
-    expect(view.container.querySelector('[class*="_ioText_"]')?.textContent).toBe('a.ts  b.ts\nc.ts  d.ts\n')
+    expect(view.container.querySelector('[class*="break-words whitespace-pre-wrap"]')?.textContent).toBe('a.ts  b.ts\nc.ts  d.ts\n')
     expect(view.container.querySelector('[data-terminal]')).toBeNull()
   })
 
@@ -529,7 +529,7 @@ describe('chat row terminal body', () => {
     expect(view.container.querySelector('[data-state]')?.getAttribute('data-state')).toBe('error')
     expect(view.getByText('退出码 2')).toBeTruthy()
     expect(view.getByText('退出码 2').previousElementSibling?.textContent).toBe('List files')
-    expect(view.container.querySelector('[class*="_errorSummary_"]')).toBeNull()
+    expect(view.container.querySelector('[class*="text-[var(--dsw-alias-state-error-primary)]"]')).toBeNull()
   })
 })
 
@@ -587,7 +587,7 @@ describe('BashRow terminal card', () => {
       content: [{ type: 'text', text: 'boom\n[exit code: 2]' }],
     }))} />)
     expect(view.container.querySelector('[data-variant="bash"]')?.getAttribute('data-state')).toBe('error')
-    expect(view.container.querySelector('[class*="_errorSummary_"]')).toBeNull()
+    expect(view.container.querySelector('[class*="text-[var(--dsw-alias-state-error-primary)]"]')).toBeNull()
     expect(view.getByText('退出码 2')).toBeTruthy()
     expect(view.getByText('List files')).toBeTruthy()
     fireEvent.keyDown(view.getByRole('button'), { key: 'Enter' })
@@ -618,8 +618,8 @@ describe('BashRow terminal card', () => {
     expect(view.getByText('输入')).toBeTruthy()
     expect(view.getByText('输出')).toBeTruthy()
     expect(view.getByText(/"command": "ls -la"/)).toBeTruthy()
-    expect(view.container.querySelector('[class*="_ioText_"][data-error]')).toBeNull()
-    expect(view.container.querySelectorAll('[class*="_ioText_"]')[1]?.textContent)
+    expect(view.container.querySelector('[class*="break-words whitespace-pre-wrap"][data-error]')).toBeNull()
+    expect(view.container.querySelectorAll('[class*="break-words whitespace-pre-wrap"]')[1]?.textContent)
       .toBe('a.ts  b.ts\nc.ts  d.ts\n')
   })
 
@@ -632,7 +632,7 @@ describe('BashRow terminal card', () => {
     expect(row.getAttribute('role')).toBe('button')
     fireEvent.click(row)
     expect(view.container.querySelector('[data-terminal]')).toBeNull()
-    expect(view.container.querySelectorAll('[class*="_ioText_"]')[1]?.textContent).toBe(output)
+    expect(view.container.querySelectorAll('[class*="break-words whitespace-pre-wrap"]')[1]?.textContent).toBe(output)
   })
 
   it.each([

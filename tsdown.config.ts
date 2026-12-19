@@ -1,6 +1,7 @@
 import { globSync } from 'node:fs'
 import { defineConfig } from 'tsdown'
 import { decoratorPlugin } from './packages/typert/generator/lib/types/tsdown-plugin.js'
+import { standaloneTailwind } from './scripts/standalone-tailwind.ts'
 import { workspacePackageGlobs } from './scripts/workspace-package-globs.ts'
 
 function isBuildFaceClient(value: unknown): boolean {
@@ -18,7 +19,7 @@ function isBuildFaceClient(value: unknown): boolean {
  * workspace devDependencies from their lib/ output, and tsdown builds
  * workspace members concurrently without ordering them.
  */
-export default defineConfig(({ env }) => {
+export default defineConfig(async ({ env }) => {
   const client = isBuildFaceClient(env?.DSH_BUILD_FACE)
   const packages = workspacePackageGlobs(globSync(['vendor/*/package.json', 'vendor/im/*/package.json', 'packages/*/*/package.json'], { cwd: import.meta.dirname }))
   return {
@@ -31,6 +32,7 @@ export default defineConfig(({ env }) => {
     fixedExtension: false,
     dts: false,
     clean: false,
+    define: client ? {} : { __DSH_OAUTH_CSS__: JSON.stringify(await standaloneTailwind(import.meta.url, './packages/mcp/mcp-client/src/oauth.ts')) },
     plugins: client ? [] : [decoratorPlugin()],
   }
 })

@@ -8,7 +8,17 @@ import { DESKTOP_IPC } from './ipc.ts'
  * when the preload runs before the document root exists.
  */
 export function markDocumentPlatform(): void {
-  const mark = (): void => { document.documentElement.dataset.platform = process.platform }
+  const mark = (): void => {
+    const { dataset } = document.documentElement
+    dataset.platform = process.platform
+    // Match the native corners without publishing the OS version to the page.
+    if (process.platform === 'darwin') {
+      dataset.windowCorners = Number.parseInt(process.getSystemVersion(), 10) >= 26 ? 'large' : 'small'
+    } else if (process.platform === 'win32') {
+      const build = Number.parseInt(process.getSystemVersion().split('.')[2] ?? '', 10)
+      dataset.windowCorners = build < 22000 ? 'square' : 'small'
+    }
+  }
   // lib.dom types documentElement non-null, but a preload runs before the
   // document root exists.
   const root = document.documentElement as HTMLElement | null

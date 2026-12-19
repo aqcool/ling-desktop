@@ -32,7 +32,7 @@ describe('web e2e: preset roster guidance', () => {
     await expect.poll(() => page.locator('[data-agent-preset-id]').count()).toBe(5)
     const snapshot = await captureStableAria(page, '[role="dialog"]', scaffold.workspaceCwd)
     await compareOrRefreshGolden(join(EXPECTED, 'section.expected.md'), snapshot, mode)
-    expect(snapshot).toContain('让 Agent 帮我创建预设模式')
+    expect(snapshot).not.toContain('让 Agent 帮我创建预设模式')
     expect(snapshot).toContain('查看配置: 标准模式')
     expect(snapshot).not.toContain('复制预设')
     expect(snapshot).not.toContain('编辑插件')
@@ -86,17 +86,15 @@ describe('web e2e: preset roster guidance', () => {
     expect(await settings.getByRole('button', { name: '新任务默认: 标准模式', exact: true }).getAttribute('aria-pressed')).toBe('true')
   })
 
-  it('starts a Creator-mode task from the section entry', async () => {
+  it('starts a Creator-mode task from the plugin menu', async () => {
     onTestFailed(() => saveFailureShot(page, 'preset-roster-creator'))
     // The entry stages the self-referential preset and lands a new task on it,
     // so the flow needs a connected workspace to enter.
-    await page.getByRole('dialog', { name: '设置' }).getByRole('button', { name: '关闭', exact: true }).last().click()
+    await page.getByRole('dialog', { name: '设置' }).getByRole('button', { name: '返回工作区', exact: true }).click()
     await connectFreshWorkspaceZh(page, scaffold.workspaceCwd)
-    await openSettings(page, 'zh')
-    const settings = page.getByRole('dialog', { name: '设置' })
-    await settings.getByRole('button', { name: 'Agent 预设' }).click()
-    await settings.getByRole('button', { name: '让 Agent 帮我创建预设模式', exact: true }).click()
-    await settings.waitFor({ state: 'detached', timeout: 10_000 })
+    await page.getByRole('navigation', { name: '全局面板' }).getByRole('button', { name: '插件', exact: true }).click()
+    await page.getByRole('button', { name: '选择添加插件方式', exact: true }).click()
+    await page.getByRole('menuitem', { name: /^让 Agent 创建插件/ }).click()
     await expect.poll(async () => {
       const response = await scaffold.hostFetch('/api/session/list', {
         method: 'POST',

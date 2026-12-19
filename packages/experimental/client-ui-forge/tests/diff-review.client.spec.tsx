@@ -1,5 +1,8 @@
 // @vitest-environment jsdom
 /** Diff gestures, browser clipboard output, and retained comments at their captured lines. */
+import { classSelector } from '../../../client/ui-theme/tests/stylesheet-scan.ts'
+import threadCss from '../src/client/ReviewThreads.styles.ts'
+import reviewCss from '../src/client/ReviewComposer.styles.ts'
 import { act, cleanup, fireEvent, render, within } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
@@ -172,7 +175,7 @@ it('opens the editor from a hover plus in one press, extending the range on its 
   // The open editor leaves every hover plus for the next comment, and the range it froze keeps the highlight.
   expect(m.container.querySelectorAll('[data-review-add]').length).toBeGreaterThan(0)
   expect(m.line('R3').getAttribute('aria-pressed')).toBe('false')
-  expect(m.code('R', 3).closest('[data-diff-side]')!.className).toContain('selected')
+  expect(m.code('R', 3).closest('[data-diff-side]')!.matches(classSelector(reviewCss.selected))).toBe(true)
   fireEvent.click(m.getByRole('button', { name: 'Cancel' }))
   fireEvent.pointerDown(plus('L2'), { button: 0 })
   fireEvent.pointerCancel(window)
@@ -530,7 +533,7 @@ it('puts saved comments whose place no row draws after the collapsed or folded l
   const bodies = (from: Element | undefined): (string | undefined)[] => {
     const found: (string | undefined)[] = []
     for (let row = from?.nextElementSibling; row?.hasAttribute('data-forge-review-thread') === true; row = row.nextElementSibling) {
-      found.push(row.querySelector('[class*="plain"]')?.textContent ?? undefined)
+      found.push(row.querySelector(classSelector(threadCss.plain))?.textContent ?? undefined)
     }
     return found
   }
@@ -547,7 +550,7 @@ it('puts saved comments whose place no row draws after the collapsed or folded l
   const added: ForgeDiffFile = { ...file, status: 'added', deletions: 0, additions: 2, hunks: [{ oldStart: 0, oldLines: 0, newStart: 1, newLines: 2, lines: ['+a', '+b'] }] }
   m.rerender(<DiffFile {...m.props} file={added} split={false} />)
   const rows = [...m.container.querySelector('[data-review]')!.children]
-  expect(rows.slice(-2).map(row => row.querySelector('[class*="plain"]')?.textContent)).toEqual(['Earlier', 'Later'])
+  expect(rows.slice(-2).map(row => row.querySelector(classSelector(threadCss.plain))?.textContent)).toEqual(['Earlier', 'Later'])
 })
 
 it('tags a comment draft kept in the browser once its hunk or the head changed and then offers no move into the review', () => {

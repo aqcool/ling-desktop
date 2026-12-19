@@ -7,13 +7,10 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { SnapshotStore } from '@deepseek-ai/dsh-client-store'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
-import {
-  IconChevronDownOutlineRegular, Menu, RiskConfirmation,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { MenuNavigation, DropdownMenu, UiButton, IconChevronDownOutlineRegular, RiskConfirmation, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PermissionSettingsState } from './settings-store.ts'
 import type { PermissionSettingsKey } from './locales.ts'
 import { displayPermissionPreset, FULL_ACCESS_PRESET } from './presentation.ts'
-import css from './PermissionRow.module.css'
 
 /** Registration-side business face for the host-backed preference. */
 export interface PermissionRowInjected {
@@ -84,35 +81,45 @@ export function PermissionRow({ load, select, usePermission, t }: PermissionRowP
   const label = selected !== undefined ? optionLabel(selected) : (busy ? t('loading') : t('unavailable'))
   const description: string = state.error ?? t('description')
 
+  const buttonHandlers = { onClick: () => { setOpen(value => !value) } }
   return (
     <>
-      <div className={css.row}>
-        <div className={css.rowText}>
-          <div className={css.title}>{t('title')}</div>
-          <div className={css.desc} role={state.error === null ? undefined : 'alert'}>{description}</div>
+      <div className="flex items-center justify-between gap-4 py-3">
+        <div className="min-w-0 flex-1">
+          <div className="text-sm font-medium leading-5 text-foreground">{t('title')}</div>
+          <div className={state.error === null ? 'mt-1 text-[13px] leading-5 text-muted-foreground' : 'mt-1 text-[13px] leading-5 text-destructive'} role={state.error === null ? undefined : 'alert'}>{description}</div>
         </div>
-        <Menu
-          open={open}
-          onClose={closeMenu}
-          items={state.options.map(option => ({ id: option.id, label: optionLabel(option) }))}
-          selectedId={state.currentValue}
-          onSelect={selectPreset}
-          align="end"
-          portal
-          anchor={(
-            <button
-              type="button"
-              className={css.selector}
-              aria-haspopup="menu"
-              aria-expanded={open}
-              disabled={busy || !state.writable || state.options.length === 0}
-              onClick={() => { setOpen(value => !value) }}
-            >
-              {label}
-              <IconChevronDownOutlineRegular className={css.chevron} />
-            </button>
-          )}
-        />
+        <DropdownMenu open={open} modal={false}>
+          <MenuNavigation
+            open={open}
+            onClose={closeMenu}
+            items={state.options.map(option => ({ id: option.id, label: optionLabel(option) }))}
+            selectedId={state.currentValue}
+            onSelect={selectPreset}
+            align="end"
+            portal
+            anchor={(
+              <UiButton variant="outline" size="sm"
+                type="button"
+                className="inline-flex shrink-0 items-center gap-1.5 disabled:cursor-not-allowed disabled:opacity-50 font-normal"
+                aria-haspopup="menu"
+                aria-expanded={open}
+                disabled={busy || !state.writable || state.options.length === 0}
+                {...buttonHandlers}
+              >
+                {label}
+                <IconChevronDownOutlineRegular className="size-3.5 shrink-0 text-muted-foreground" />
+              </UiButton>
+            )} >
+            {({ anchor, anchorProps, triggerProps, content }) => (
+              <span {...anchorProps}>
+                {anchor}
+                {triggerProps !== undefined && <DropdownMenuTrigger asChild><span {...triggerProps} /></DropdownMenuTrigger>}
+                {content !== undefined && <DropdownMenuContent {...content} />}
+              </span>
+            )}
+          </MenuNavigation>
+        </DropdownMenu>
       </div>
       <RiskConfirmation
         open={confirmingFullAccess}

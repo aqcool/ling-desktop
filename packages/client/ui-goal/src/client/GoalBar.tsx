@@ -12,13 +12,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { GoalActivation, GoalSnapshot } from '@deepseek-ai/dsh-goal/client'
 import {
-  IconCheckOutlineRegular, IconCloseOutlineRegular, IconEditOutlineRegular, IconGoalOutlineRegular,
-  IconPauseOutlineRegular, IconPlayOutlineRegular, IconTrashOutlineRegular, InlineEditor, Tooltip,
+  TooltipContent, TooltipTrigger, UiTooltip, UiButton, IconCheckOutlineRegular, IconCloseOutlineRegular,
+  IconEditOutlineRegular, IconGoalOutlineRegular, IconPauseOutlineRegular, IconPlayOutlineRegular, IconTrashOutlineRegular,
+  InlineEditor,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { InjectFace, PropsLocale, TranslateNS } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { GoalActionResult, GoalBarActions, GoalBarInjected } from './slots.ts'
 import type { GoalKey } from './locales.ts'
-import css from './GoalBar.module.css'
+
+const ICON_BTN = 'inline-flex size-6 items-center justify-center p-0 disabled:cursor-not-allowed disabled:opacity-40'
 
 export interface GoalBarProps extends GoalBarActions {
   /** Current goal snapshot; undefined = capability absent or loading, null = no goal set. */
@@ -90,9 +92,11 @@ export function GoalBar({ goal, activation, onEdit, onPause, onResume, onClear, 
   if (goal === undefined || goal === null || goal.phase === 'complete' || goal.id === clearedGoalId) return null
 
   if (editing) {
+    const saveHandlers = { onClick: () => { void handleEdit() } }
+    const cancelHandlers = { onClick: () => { setEditing(false) } }
     return (
-      <div className={css.dock} data-goal-bar>
-        <div className={`${css.bar} ${css.editBar}`}>
+      <div className="rounded-lg bg-muted p-1" data-goal-bar>
+        <div className="flex items-center gap-2 rounded-md border bg-card px-3 py-1.5 shadow-sm">
           <InlineEditor
             value={draft}
             label={t('objective.aria')}
@@ -100,30 +104,36 @@ export function GoalBar({ goal, activation, onEdit, onPause, onResume, onClear, 
             onSave={saveEdit}
             onCancel={cancelEdit}
           />
-          {actionError !== null && <span className={css.error} role="alert">{actionError}</span>}
-          <div className={css.actions}>
-            <Tooltip portal label={t('action.save')} side="bottom" delayMs={500}>
-              <button
-                type="button"
-                className={css.iconBtn}
-                onClick={() => { void handleEdit() }}
-                disabled={pending || draft.trim() === ''}
-                aria-label={t('action.save')}
-              >
-                <IconCheckOutlineRegular size={14} />
-              </button>
-            </Tooltip>
-            <Tooltip portal label={t('action.cancel')} side="bottom" delayMs={500}>
-              <button
-                type="button"
-                className={css.iconBtn}
-                onClick={() => { setEditing(false) }}
-                disabled={pending}
-                aria-label={t('action.cancel')}
-              >
-                <IconCloseOutlineRegular size={14} />
-              </button>
-            </Tooltip>
+          {actionError !== null && <span className="shrink-0 text-xs text-destructive" role="alert">{actionError}</span>}
+          <div className="ml-auto flex shrink-0 items-center gap-0.5">
+            <UiTooltip delayMs={500}>
+              <TooltipTrigger asChild>
+                <UiButton variant="ghost" size="icon-sm"
+                  type="button"
+                  className={ICON_BTN}
+                  {...saveHandlers}
+                  disabled={pending || draft.trim() === ''}
+                  aria-label={t('action.save')}
+                >
+                  <IconCheckOutlineRegular size={14} />
+                </UiButton>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" portal>{t('action.save')}</TooltipContent>
+            </UiTooltip>
+            <UiTooltip delayMs={500}>
+              <TooltipTrigger asChild>
+                <UiButton variant="ghost" size="icon-sm"
+                  type="button"
+                  className={ICON_BTN}
+                  {...cancelHandlers}
+                  disabled={pending}
+                  aria-label={t('action.cancel')}
+                >
+                  <IconCloseOutlineRegular size={14} />
+                </UiButton>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" portal>{t('action.cancel')}</TooltipContent>
+            </UiTooltip>
           </div>
         </div>
       </div>
@@ -134,42 +144,54 @@ export function GoalBar({ goal, activation, onEdit, onPause, onResume, onClear, 
   const label = goal.phase === 'active' ? activeLabel(activation, t) : t(PHASE_LABELS[goal.phase])
   const resume = goal.phase !== 'active' || activation === 'disarmed'
   const toggleLabel = t(resume ? 'action.resume' : 'action.pause')
+  const editHandlers = { onClick: () => { setDraft(goal.objective); setEditing(true) } }
+  const clearHandlers = { onClick: () => { void handleClear(goal.id) } }
+  const buttonHandlers = { onClick: () => { void runAction(resume ? onResume : onPause) } }
   return (
-    <div className={css.dock} data-goal-bar>
-      <div className={css.bar} title={title}>
-        <span className={css.goalGlyph}><IconGoalOutlineRegular size={14} /></span>
-        <span className={css.label}>{label}</span>
-        <span className={css.objective}>{goal.objective}</span>
-        {actionError !== null && <span className={css.error} role="alert">{actionError}</span>}
-        <div className={css.actions}>
-          <Tooltip portal label={t('action.edit')} side="bottom" delayMs={500}>
-            <button
-              type="button"
-              className={css.iconBtn}
-              disabled={pending}
-              onClick={() => { setDraft(goal.objective); setEditing(true) }}
-              aria-label={t('action.edit')}
-            >
-              <IconEditOutlineRegular size={14} />
-            </button>
-          </Tooltip>
-          <Tooltip portal label={t('action.clear')} side="bottom" delayMs={500}>
-            <button type="button" className={css.iconBtn} disabled={pending} onClick={() => { void handleClear(goal.id) }} aria-label={t('action.clear')}>
-              <IconTrashOutlineRegular size={14} />
-            </button>
-          </Tooltip>
+    <div className="rounded-lg bg-muted p-1" data-goal-bar>
+      <div className="flex min-h-9 items-center gap-2 rounded-md border bg-card px-3 py-1.5 text-sm shadow-sm" title={title}>
+        <span className="inline-flex size-4 shrink-0 items-center justify-center text-muted-foreground"><IconGoalOutlineRegular size={14} /></span>
+        <span className="shrink-0 font-medium text-foreground">{label}</span>
+        <span className="min-w-0 flex-1 truncate text-muted-foreground">{goal.objective}</span>
+        {actionError !== null && <span className="shrink-0 text-xs text-destructive" role="alert">{actionError}</span>}
+        <div className="ml-auto flex shrink-0 items-center gap-0.5">
+          <UiTooltip delayMs={500}>
+            <TooltipTrigger asChild>
+              <UiButton variant="ghost" size="icon-sm"
+                type="button"
+                className={ICON_BTN}
+                disabled={pending}
+                {...editHandlers}
+                aria-label={t('action.edit')}
+              >
+                <IconEditOutlineRegular size={14} />
+              </UiButton>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" portal>{t('action.edit')}</TooltipContent>
+          </UiTooltip>
+          <UiTooltip delayMs={500}>
+            <TooltipTrigger asChild>
+              <UiButton variant="ghost" size="icon-sm" type="button" className={ICON_BTN} disabled={pending} {...clearHandlers} aria-label={t('action.clear')}>
+                <IconTrashOutlineRegular size={14} />
+              </UiButton>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" portal>{t('action.clear')}</TooltipContent>
+          </UiTooltip>
           {/* Until activation arrives, an active goal keeps a disabled pause so edit and clear stay in place. */}
-          <Tooltip portal label={toggleLabel} side="bottom" delayMs={500}>
-            <button
-              type="button"
-              className={css.iconBtn}
-              disabled={pending || (!resume && activation === undefined)}
-              onClick={() => { void runAction(resume ? onResume : onPause) }}
-              aria-label={toggleLabel}
-            >
-              {resume ? <IconPlayOutlineRegular size={14} /> : <IconPauseOutlineRegular size={14} />}
-            </button>
-          </Tooltip>
+          <UiTooltip delayMs={500}>
+            <TooltipTrigger asChild>
+              <UiButton variant="ghost" size="icon-sm"
+                type="button"
+                className={ICON_BTN}
+                disabled={pending || (!resume && activation === undefined)}
+                {...buttonHandlers}
+                aria-label={toggleLabel}
+              >
+                {resume ? <IconPlayOutlineRegular size={14} /> : <IconPauseOutlineRegular size={14} />}
+              </UiButton>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" portal>{toggleLabel}</TooltipContent>
+          </UiTooltip>
         </div>
       </div>
     </div>

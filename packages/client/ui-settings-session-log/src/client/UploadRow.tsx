@@ -1,11 +1,10 @@
 /** General settings row and persistent shell notice for API log uploads. */
 import { useCallback } from 'react'
-import { Switch, Toast } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiSwitch, Toast } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
 import type { ConfigFormSnapshot } from '@deepseek-ai/dsh-client-ui-settings/client'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { UploadMutation, UploadSettings } from './upload-preference.ts'
-import css from './UploadRow.module.css'
 
 /** Accepted settings and mutation callbacks supplied by the plugin. */
 export interface UploadInjected {
@@ -28,14 +27,14 @@ export function UploadRow({ useUpload, useMutation, setEnabled, t }: PropsRuntim
   const upload = useUpload(value => value)
   const busy = useMutation(value => value.busy)
   const onToggle = useCallback((enabled: boolean) => { void setEnabled(enabled) }, [setEnabled])
-  return <div className={css.row}>
-    <div>
-      <div className={css.title}>{t('title')}</div>
-      <div className={css.description}>{t('description')}</div>
+  return <div className="flex items-center justify-between gap-4 py-3">
+    <div className="min-w-0 flex-1">
+      <div className="text-sm font-medium leading-5 text-foreground">{t('title')}</div>
+      <div className="mt-1 text-[13px] leading-5 text-muted-foreground">{t('description')}</div>
     </div>
-    <Switch checked={upload.value?.enabled === true} label={t('title')}
+    <UiSwitch checked={upload.value?.enabled === true} aria-label={t('title')}
       disabled={busy || upload.status !== 'ready' || !upload.writable}
-      onChange={onToggle} />
+      onCheckedChange={onToggle} />
   </div>
 }
 

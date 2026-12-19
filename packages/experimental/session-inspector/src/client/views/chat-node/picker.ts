@@ -3,7 +3,7 @@
 import { matchChatElement, type InspectorPickTarget } from './pick-match.ts'
 import { displayed, inChat } from './dom.ts'
 import { placeChatHighlight } from './highlight.ts'
-import css from '../inspector.module.css'
+import css from '../inspector.styles.ts'
 
 const POINTER_ACTIONS = ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'auxclick', 'dblclick', 'contextmenu'] as const
 

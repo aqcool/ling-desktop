@@ -43,13 +43,9 @@ describe.skipIf(webSnapshotMode() === 'record').each([
         await trigger.waitFor()
         expect(await trigger.textContent()).toMatch(/^\d+%$/)
         expect(await page.getByRole('button', { name: /tok · Cache hit/ }).count()).toBe(withStats ? 1 : 0)
-        expect(await card.evaluate((element) => {
-          const dock = element.nextElementSibling!
-          return {
-            above: getComputedStyle(dock).paddingTop,
-            below: getComputedStyle(element.parentElement!).paddingBottom,
-          }
-        })).toEqual({ above: '4px', below: '4px' })
+        expect(await card.locator('[data-slot="ai-context-meter"] button').count()).toBe(1)
+        expect(await trigger.locator('svg').count()).toBe(1)
+        expect(await trigger.locator('span').evaluate(element => element.getBoundingClientRect().width)).toBeLessThanOrEqual(1)
         await trigger.click()
         const panel = page.getByRole('dialog', { name: 'of context used', exact: true })
         await panel.waitFor()

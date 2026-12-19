@@ -8,9 +8,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import clsx from 'clsx'
 import {
-  Button, IconCheckOutlineRegular, IconChevronDownOutlineRegular, IconEllipsisOutlineRegular, MarkdownText,
-  Menu, Tag, Tooltip, type MarkdownLabels,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+  TooltipContent, TooltipTrigger, UiTooltip, MenuNavigation, DropdownMenu, UiButton, UiTextarea, IconCheckOutlineRegular,
+  IconChevronDownOutlineRegular, IconEllipsisOutlineRegular, MarkdownText, Tag, type MarkdownLabels, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ForgeReviewComment, ForgeReviewThread, ForgeReviewWrite, ForgeThreadId } from '@deepseek-ai/dsh-experimental-forge/types'
 import type { RemoteResult } from '@deepseek-ai/dsh-typert-protocol'
@@ -20,8 +19,8 @@ import { anchorRange, hunkExcerpt, type ThreadPlace } from './review-threads.ts'
 import { SplitAction } from './ReviewComposer.tsx'
 import { INPUT_QUOTE_COPY, settleQuote, type QuoteCopy } from './review.ts'
 import type { NS } from './locales.ts'
-import css from './ReviewThreads.module.css'
-import composerCss from './ReviewComposer.module.css'
+import css from './ReviewThreads.styles.ts'
+import composerCss from './ReviewComposer.styles.ts'
 
 type Translate = PropsLocale<typeof NS>['t']
 
@@ -177,12 +176,13 @@ function TextForm({ label, initial, busy, error, cancel, children }: {
   readonly children: (text: string, blank: boolean) => ReactNode
 }): ReactNode {
   const [text, setText] = useState(initial)
+  const handleTextareaChange = useCallback<NonNullable<React.ComponentProps<typeof UiTextarea>['onChange']>>((event) => { setText(event.target.value) }, [setText])
   return <div className={css.form}>
-    <textarea autoFocus className={composerCss.input} rows={3} value={text} disabled={busy} aria-label={label} placeholder={label}
-      onChange={(event) => { setText(event.target.value) }} />
+    <UiTextarea autoFocus className={composerCss.input} rows={3} value={text} disabled={busy} aria-label={label} placeholder={label}
+      onChange={handleTextareaChange} />
     {error !== null && <div className={composerCss.error} role="alert">{error}</div>}
     <div className={css.formActions}>
-      <Button size="sm" className={clsx(composerCss.cancel)} disabled={busy} onClick={cancel.run}>{cancel.label}</Button>
+      <UiButton type="button" variant="ghost" size="sm" className={clsx(composerCss.cancel)} disabled={busy} onClick={cancel.run}>{cancel.label}</UiButton>
       {children(text, text.trim() === '')}
     </div>
   </div>
@@ -205,12 +205,26 @@ export function CardMenu({ label, items, select, disabled = false }: {
     setOpen(false)
     select(id)
   }, [select])
-  return <Menu open={open && !disabled} portal dense align="end" autoFocus onClose={close} items={items}
-    onSelect={choose}
-    anchor={<span className={css.menuAnchor}><Tooltip label={label} side="bottom" delayMs={500}>
-      <button type="button" className={css.icon} disabled={disabled} aria-label={label} aria-haspopup="menu" aria-expanded={open && !disabled}
-        onClick={() => { setOpen(value => !value) }}><IconEllipsisOutlineRegular size={14} /></button>
-    </Tooltip></span>} />
+  const handleButtonClick = useCallback(() => { setOpen(value => !value) }, [setOpen])
+  return <DropdownMenu open={open && !disabled} modal={false}>
+    <MenuNavigation open={open && !disabled} portal dense align="end" autoFocus onClose={close} items={items}
+      onSelect={choose}
+      anchor={<span className={css.menuAnchor}><UiTooltip delayMs={500}>
+        <TooltipTrigger asChild>
+          <UiButton variant="ghost" size="icon-sm" type="button" className={css.icon} disabled={disabled} aria-label={label} aria-haspopup="menu" aria-expanded={open && !disabled}
+            onClick={handleButtonClick}><IconEllipsisOutlineRegular size={14} /></UiButton>
+        </TooltipTrigger>
+        <TooltipContent side="bottom" portal={false}>{label}</TooltipContent>
+      </UiTooltip></span>} >
+      {({ anchor, anchorProps, triggerProps, content }) => (
+        <span {...anchorProps}>
+          {anchor}
+          {triggerProps !== undefined && <DropdownMenuTrigger asChild><span {...triggerProps} /></DropdownMenuTrigger>}
+          {content !== undefined && <DropdownMenuContent {...content} />}
+        </span>
+      )}
+    </MenuNavigation>
+  </DropdownMenu>
 }
 
 /**
@@ -228,8 +242,8 @@ export function DeleteConfirm({ question, confirmLabel, disabled, error, cancel,
 }): ReactNode {
   return <div className={css.confirm} role="group" aria-label={question}>
     <span className={css.confirmText}>{question}</span>
-    <Button size="sm" disabled={disabled} onClick={cancel}>{t('review.cancel')}</Button>
-    <Button size="sm" variant="primary" disabled={disabled} onClick={confirm}>{confirmLabel}</Button>
+    <UiButton type="button" variant="ghost" size="sm" disabled={disabled} onClick={cancel}>{t('review.cancel')}</UiButton>
+    <UiButton type="button" size="sm" disabled={disabled} onClick={confirm}>{confirmLabel}</UiButton>
     {error !== null && <div className={clsx(composerCss.error, css.confirmError)} role="alert">{error}</div>}
   </div>
 }
@@ -246,9 +260,9 @@ function SaveEdit({ text, blank, busy, stored, save, t }: PropsLocale<typeof NS>
   readonly save: (text: string) => void
 }) {
   const submit = useCallback((): void => { save(text) }, [save, text])
-  return <Button size="sm" variant="primary" disabled={busy || blank || text === stored} onClick={submit}>
+  return <UiButton type="button" size="sm" disabled={busy || blank || text === stored} onClick={submit}>
     {t(busy ? 'thread.saving' : 'thread.save')}
-  </Button>
+  </UiButton>
 }
 
 function Comment({ comment, last, actions, labels, now, drafting, t }: {
@@ -286,9 +300,12 @@ function Comment({ comment, last, actions, labels, now, drafting, t }: {
     <div className={css.commentMain}>
       <div className={css.commentHeader}>
         <span className={css.login}>{login ?? t('thread.deletedAuthor')}</span>
-        <Tooltip label={comment.createdAt} side="bottom" portal delayMs={500}>
-          <span className={css.time}>{formatAgo(comment.createdAt, now, t) ?? comment.createdAt}</span>
-        </Tooltip>
+        <UiTooltip delayMs={500}>
+          <TooltipTrigger asChild>
+            <span className={css.time}>{formatAgo(comment.createdAt, now, t) ?? comment.createdAt}</span>
+          </TooltipTrigger>
+          <TooltipContent side="bottom" portal>{comment.createdAt}</TooltipContent>
+        </UiTooltip>
         {login !== null && login === actions.author && <Tag tone="outline">{t('thread.author')}</Tag>}
         {comment.author?.bot === true && <Tag tone="outline">{t('thread.bot')}</Tag>}
         {comment.pending && <Tag tone="warning">{t('review.pending')}</Tag>}
@@ -320,9 +337,9 @@ function QueueReply({ busy, blank, queue, t }: {
   readonly t: Translate
 }) {
   return (
-    <Button size="sm" variant="primary" disabled={busy || blank} onClick={queue}>
+    <UiButton type="button" size="sm" disabled={busy || blank} onClick={queue}>
       {t(busy ? 'review.publishing' : 'review.queue')}
-    </Button>
+    </UiButton>
   )
 }
 
@@ -377,7 +394,8 @@ function Reply({ thread, writes, drafting, t }: PropsLocale<typeof NS> & {
     if (await writing.run(() => writes.write({ kind: 'reply', thread: thread.id, body: text, pending }))) setOpen(false)
   }, [thread.id, writes, writing])
   if (!open) {
-    return <button type="button" className={css.replyPrompt} onClick={() => { setOpen(true) }}>{t('thread.replyPlaceholder')}</button>
+    const buttonHandlers = { onClick: () => { setOpen(true) } } satisfies React.ComponentProps<typeof UiButton>
+    return <UiButton variant="ghost" size="sm" type="button" className={css.replyPrompt} {...buttonHandlers}>{t('thread.replyPlaceholder')}</UiButton>
   }
   return <TextForm label={t('thread.replyPlaceholder')} initial="" busy={writing.busy} error={writing.error}
     cancel={{ label: t('review.cancel'), run: () => { setOpen(false) } }}>
@@ -396,10 +414,10 @@ function Resolution({ thread, writes, t }: PropsLocale<typeof NS> & {
     void writing.run(() => writes.write({ kind: 'resolve', thread: thread.id, resolved: !thread.resolved }))
   }, [thread.id, thread.resolved, writes, writing])
   return <>
-    <Button size="sm" disabled={writing.busy}
+    <UiButton type="button" variant="ghost" size="sm" disabled={writing.busy}
       onClick={resolve}>
       {t(thread.resolved ? 'thread.unresolve' : 'thread.resolve')}
-    </Button>
+    </UiButton>
     {writing.error !== null && <div className={clsx(composerCss.error, css.actionError)} role="alert">{writing.error}</div>}
   </>
 }
@@ -451,15 +469,22 @@ export function ThreadCard({ thread, place, actions, t }: PropsLocale<typeof NS>
     if (url !== null) actions.openLink(url)
   }, [actions, url])
   if (!unfolded) {
+    const buttonHandlers = { onClick: () => { setOpen(true) } } satisfies React.ComponentProps<typeof UiButton>
     return <div className={css.folded} data-forge-thread={thread.id} data-side={side}>
       <IconCheckOutlineRegular size={14} />
       <span className={css.foldedText}>{t('thread.resolvedRow', { author: first?.author?.login ?? t('thread.deletedAuthor') })}</span>
-      <button type="button" className={css.link} aria-expanded={false} onClick={() => { setOpen(true) }}>{t('thread.expand')}</button>
+      <UiButton variant="ghost" size="sm" type="button" className={css.link} aria-expanded={false} {...buttonHandlers}>{t('thread.expand')}</UiButton>
     </div>
   }
   // A line thread the code host recorded no commit for has no lines to name; its tag alone heads the card.
   const unplaced = thread.subject === 'file' ? t('thread.fileLevel') : null
   const label = original !== null ? t('thread.originally', { range: anchorRange(thread.side, original) }) : range ?? unplaced
+  const buttonHandlers = {
+    onClick: () => {
+      setOpen(false)
+      setFoldedAt(actions.focused?.revision ?? null)
+    },
+  } satisfies React.ComponentProps<typeof UiButton>
   return <section className={css.card} data-forge-thread={thread.id} data-side={side}
     data-resolved={thread.resolved ? '' : undefined} aria-label={label ?? t('thread.lostTag')} tabIndex={-1}>
     <div className={css.header}>
@@ -470,10 +495,7 @@ export function ThreadCard({ thread, place, actions, t }: PropsLocale<typeof NS>
       {place.kind === 'outdated' && <OutdatedTag lost={place.lost} t={t} />}
       {thread.resolved && <Tag tone="success">{t('thread.filter.resolved')}</Tag>}
       <span className={css.spacer} />
-      {thread.resolved && <button type="button" className={css.link} aria-expanded onClick={() => {
-        setOpen(false)
-        setFoldedAt(actions.focused?.revision ?? null)
-      }}>{t('thread.collapse')}</button>}
+      {thread.resolved && <UiButton variant="ghost" size="sm" type="button" className={css.link} aria-expanded {...buttonHandlers}>{t('thread.collapse')}</UiButton>}
       {original !== null && thread.side === 'R' && !lost && <OriginalFile thread={thread} commit={original.commit} actions={actions} t={t} />}
     </div>
     {place.kind === 'outdated' && thread.diffHunk !== null && original !== null
@@ -484,12 +506,12 @@ export function ThreadCard({ thread, place, actions, t }: PropsLocale<typeof NS>
     </div>
     {writes !== null && thread.viewerCanReply && <Reply thread={thread} writes={writes} drafting={drafting} t={t} />}
     <div className={css.actions}>
-      <Button size="sm" onClick={quoteThread}>
+      <UiButton type="button" variant="ghost" size="sm" onClick={quoteThread}>
         {t((actions.quoteCopy ?? INPUT_QUOTE_COPY).add)}
-      </Button>
-      {url !== null && <Button size="sm" onClick={openOnHost}>
+      </UiButton>
+      {url !== null && <UiButton type="button" variant="ghost" size="sm" onClick={openOnHost}>
         <ForgeGlyph forge={actions.forge} />{t('thread.openOnHost')}
-      </Button>}
+      </UiButton>}
       {writes !== null && thread.viewerCanResolve && <Resolution thread={thread} writes={writes} t={t} />}
     </div>
   </section>
@@ -517,19 +539,19 @@ function OriginalFile({ thread, commit, actions, t }: PropsLocale<typeof NS> & {
   const [state, setState] = useState<{ readonly lines: readonly string[] } | 'closed' | 'loading' | { readonly failed: string }>('closed')
   const marked = useRef<HTMLDivElement>(null)
   useEffect(() => { marked.current?.scrollIntoView({ block: 'center' }) }, [state])
-  const toggle = (): void => {
+  const toggle = useCallback((): void => {
     if (state !== 'closed' && state !== 'loading') { setState('closed'); return }
     setState('loading')
     void actions.readText(commit, thread.path).then((result) => {
       setState(result.ok ? { lines: result.value.split('\n') } : { failed: result.error.message })
     })
-  }
+  }, [state, setState, actions, commit, thread])
   const open = state !== 'closed'
   const range = thread.original
   return <>
-    <button type="button" className={css.link} aria-expanded={open} disabled={state === 'loading'} onClick={toggle}>
+    <UiButton variant="ghost" size="sm" type="button" className={css.link} aria-expanded={open} disabled={state === 'loading'} onClick={toggle}>
       {t(open ? 'thread.hideOriginal' : 'thread.viewOriginal')}
-    </button>
+    </UiButton>
     {open && <div className={css.original} role="region" aria-label={t('thread.viewOriginal')}>
       {state === 'loading' ? <div className={css.originalNote}>{t('thread.originalLoading')}</div>
         : 'failed' in state ? <div className={css.originalNote} role="alert">{t('thread.originalFailed', { message: state.failed })}</div>
@@ -559,14 +581,17 @@ export function OutdatedThreads({ threads, actions, t }: PropsLocale<typeof NS> 
   if (threads.length === 0) return null
   const jump = actions.focused
   const open = folded === null || (jump !== null && jump.revision !== folded && threads.some(({ thread }) => thread.id === jump.id))
+  const buttonHandlers = {
+    onClick: () => { setFolded(open ? jump?.revision ?? -1 : null) },
+  } satisfies React.ComponentProps<typeof UiButton>
   return <section className={css.outdated} data-forge-outdated-threads="">
     <div className={css.outdatedHeader}>
       <span>{t('thread.outdatedSection', { count: threads.length })}</span>
       <span className={css.spacer} />
-      <button type="button" className={css.link} aria-expanded={open} onClick={() => { setFolded(open ? jump?.revision ?? -1 : null) }}>
+      <UiButton variant="ghost" size="sm" type="button" className={css.link} aria-expanded={open} {...buttonHandlers}>
         {t(open ? 'thread.collapse' : 'thread.expand')}
         <IconChevronDownOutlineRegular size={12} className={clsx(!open && css.turned)} />
-      </button>
+      </UiButton>
     </div>
     {open && threads.map(({ thread, place }) => <ThreadCard key={thread.id} thread={thread} place={place} actions={actions} t={t} />)}
   </section>

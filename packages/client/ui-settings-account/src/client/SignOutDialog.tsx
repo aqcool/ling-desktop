@@ -1,8 +1,7 @@
 /** Account sign-out confirmation with the current task impact. */
 import { useCallback, useState } from 'react'
-import { Button, IconCloseOutlineRegular, Modal } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { DialogContent, Dialog, DialogTitle, UiButton, IconCloseOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { AccountKey } from './locales.ts'
-import css from './SignInDialog.module.css'
 
 /** @param props - task impact at opening, localized copy, and account actions. @returns sign-out confirmation. */
 export function SignOutDialog({ running, signOut, close, t }: {
@@ -22,21 +21,25 @@ export function SignOutDialog({ running, signOut, close, t }: {
     finally { setBusy(false) }
   }, [close, signOut])
   const startSignOut = useCallback((): void => { void confirm() }, [confirm])
-  return <Modal open headless title={t('signOut')} onClose={dismiss} className={css.dialog as string}>
-    <div className={css.content}>
-      <div className={css.header}>
-        <h2 className={css.title}>{t('signOut')}</h2>
-        <button type="button" className={css.close} aria-label={t('close')} disabled={busy} onClick={dismiss}>
-          <IconCloseOutlineRegular size={14} />
-        </button>
+  return <Dialog open onOpenChange={dismiss}>
+    <DialogContent aria-label={t('signOut')} aria-describedby={undefined} showCloseButton={false} className="flex max-h-[calc(100dvh-48px)] flex-col overflow-hidden gap-0 p-0 max-w-sm">
+      <DialogTitle asChild><span className="sr-only">{t('signOut')}</span></DialogTitle>
+      <div className="flex flex-col gap-2.5 p-5 pb-4">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="m-0 text-base font-semibold tracking-tight text-foreground">{t('signOut')}</h2>
+          <UiButton variant="ghost" size="icon-sm" type="button" className="inline-flex items-center justify-center disabled:cursor-not-allowed disabled:opacity-50" aria-label={t('close')} disabled={busy} onClick={dismiss}>
+            <IconCloseOutlineRegular size={14} />
+          </UiButton>
+        </div>
+        <p className="m-0 text-sm leading-relaxed text-muted-foreground">{t(running === 'unknown' ? 'signOutUnknownDescription' : running ? 'signOutRunningDescription' : 'signOutDescription')}</p>
+        {failed && <p className="m-0 text-sm leading-relaxed text-destructive" role="alert">{t('failed')}</p>}
       </div>
-      <p className={css.description}>{t(running === 'unknown' ? 'signOutUnknownDescription' : running ? 'signOutRunningDescription' : 'signOutDescription')}</p>
-      {failed && <p className={css.description} role="alert">{t('failed')}</p>}
-    </div>
-    <div className={css.actions}>
-      <Button variant="outline" className={css.secondaryButton} disabled={busy} onClick={dismiss}>{t('cancel')}</Button>
-      <Button variant="primary" className={css.primaryButton} disabled={busy}
-        onClick={startSignOut}>{t('signOut')}</Button>
-    </div>
-  </Modal>
+      <div className="flex items-center justify-end gap-2 border-t border-border/60 px-5 py-3.5">
+        <UiButton type="button" variant="outline"  disabled={busy} onClick={dismiss}>{t('cancel')}</UiButton>
+        <UiButton type="button"  disabled={busy}
+          onClick={startSignOut}>{t('signOut')}</UiButton>
+      </div>
+
+    </DialogContent>
+  </Dialog>
 }

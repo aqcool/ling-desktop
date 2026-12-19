@@ -6,9 +6,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import clsx from 'clsx'
 import {
-  Button, IconBranchOutlineRegular, IconCheckCircleOutlineRegular, IconChevronDownOutlineRegular, IconClockOutlineRegular,
-  IconCloseCircleFillRegular, IconEditOutlineRegular, IconEyeOutlineRegular, IconUserOutlineRegular, MarkdownText, ShortcutKeys,
-  type MarkdownLabels,
+  UiTextarea, UiButton, IconBranchOutlineRegular, IconCheckCircleOutlineRegular, IconChevronDownOutlineRegular,
+  IconClockOutlineRegular, IconCloseCircleFillRegular, IconEditOutlineRegular, IconEyeOutlineRegular, IconUserOutlineRegular,
+  MarkdownText, ShortcutKeys, type MarkdownLabels,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ChangeRequestActivity, ForgeCommentAuthor, ReviewVerdict } from '@deepseek-ai/dsh-experimental-forge/types'
@@ -22,7 +22,7 @@ import { Avatar } from '../ReviewThreads.tsx'
 import { activityEntries, longBody, type ActivityCommit, type ActivityEvent } from './review-activity.ts'
 import { descriptionMarkdown } from './review-lists.ts'
 import { ActivitySkeleton } from './ReviewSkeleton.tsx'
-import css from './ReviewPage.module.css'
+import css from './ReviewPage.styles.ts'
 
 type Translate = PropsLocale<typeof NS>['t']
 
@@ -130,10 +130,10 @@ function Line({ glyph, tone, text, at, end, nested = false, expanded, act, now, 
   return act === undefined
     ? <div className={className} data-forge-review-line="">{content}</div>
     : (
-      <button type="button" className={className} data-forge-review-line="" aria-label={act.label} aria-expanded={expanded}
+      <UiButton variant="ghost" size="sm" type="button" className={className} data-forge-review-line="" aria-label={act.label} aria-expanded={expanded}
         onClick={act.run}>
         {content}
-      </button>
+      </UiButton>
     )
 }
 
@@ -193,6 +193,7 @@ function CommentCard({ actor, at, body, now, markdown, t }: {
   const long = longBody(body)
   const [open, setOpen] = useState(false)
   const text = useMemo(() => descriptionMarkdown(body, {}), [body])
+  const handleButtonClick = useCallback(() => { setOpen(!open) }, [setOpen, open])
   return (
     <div className={css.activityComment} data-forge-review-comment="">
       <div className={css.activityCommentHead}>
@@ -205,9 +206,9 @@ function CommentCard({ actor, at, body, now, markdown, t }: {
         <MarkdownText text={text} labels={markdown} variant="compact" omitHtml />
       </div>
       {long && (
-        <button type="button" className={css.activityMore} aria-expanded={open} onClick={() => { setOpen(!open) }}>
+        <UiButton variant="ghost" size="sm" type="button" className={css.activityMore} aria-expanded={open} onClick={handleButtonClick}>
           {t(open ? 'thread.collapse' : 'thread.expand')}
-        </button>
+        </UiButton>
       )}
     </div>
   )
@@ -335,26 +336,29 @@ function Composer({ url, forge, comment, onPosted, t }: {
     }
   }, [busy, comment, forge, onPosted, t, text, url])
   const send = useCallback((): void => { void post() }, [post])
+  const commentPlaceholderHandlers = {
+    onChange: (event) => { setText(event.target.value) },
+    onKeyDown: (event) => {
+      if (event.key === 'Enter' && (event.metaKey || event.ctrlKey) && !event.nativeEvent.isComposing) {
+        event.preventDefault()
+        void post()
+      }
+    },
+  } satisfies React.ComponentProps<typeof UiTextarea>
   return (
     <div className={css.activityCompose}>
       <div className={css.activityComposer} aria-busy={busy}>
-        <textarea ref={field} rows={3} value={text} readOnly={busy} aria-label={t('reviewPage.activity.commentPlaceholder')}
-          placeholder={t('reviewPage.activity.commentPlaceholder')} onChange={(event) => { setText(event.target.value) }}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter' && (event.metaKey || event.ctrlKey) && !event.nativeEvent.isComposing) {
-              event.preventDefault()
-              void post()
-            }
-          }} />
+        <UiTextarea ref={field} rows={3} value={text} readOnly={busy} aria-label={t('reviewPage.activity.commentPlaceholder')}
+          placeholder={t('reviewPage.activity.commentPlaceholder')} {...commentPlaceholderHandlers} />
         <div className={css.activityComposerFoot}>
           <span className={css.activityComposerHint}>
             {forge === null ? t('reviewPage.activity.commentHintPlain') : t('reviewPage.activity.commentHint', { forge })}
           </span>
           <span className={css.activityComposerKeys} aria-hidden="true"><ShortcutKeys keys={keys} /></span>
-          <Button size="sm" variant="primary" className={css.activitySend} disabled={busy || text.trim() === ''}
+          <UiButton type="button" size="sm" className={css.activitySend} disabled={busy || text.trim() === ''}
             onClick={send}>
             {t(busy ? 'reviewPage.activity.commenting' : 'reviewPage.activity.comment')}
-          </Button>
+          </UiButton>
         </div>
       </div>
       {error !== null && <p className={css.activityError} role="alert">{error}</p>}
@@ -373,12 +377,13 @@ export function ReviewActivity({
   const { activity, failure, reload } = useActivity(url, revision, read)
   const entries = useMemo(() => activityEntries(activity?.items ?? []), [activity])
   if (activity === null) return null
+  const buttonHandlers = { onClick: () => { openLink(url) } } satisfies React.ComponentProps<typeof UiButton>
   return (
     <section className={css.activity} aria-label={t('reviewPage.activity')} data-forge-review-activity="">
       {failure !== null && (
         <div className={css.notice} role="status">
           <span>{t('reviewPage.activity.failed', { message: failure })}</span>
-          <Button size="sm" variant="outline" onClick={reload}>{t('retry')}</Button>
+          <UiButton type="button" variant="outline" size="sm" onClick={reload}>{t('retry')}</UiButton>
         </div>
       )}
       {activity === undefined
@@ -388,7 +393,7 @@ export function ReviewActivity({
             {activity.truncated && (
               <p className={css.activityOlder}>
                 {t('reviewPage.activity.older')}
-                <button type="button" className={css.activityMore} onClick={() => { openLink(url) }}>{openOnLabel(t, forge)}</button>
+                <UiButton variant="ghost" size="sm" type="button" className={css.activityMore} {...buttonHandlers}>{openOnLabel(t, forge)}</UiButton>
               </p>
             )}
             {entries.length === 0 && <p className={css.muted}>{t('reviewPage.activity.empty')}</p>}

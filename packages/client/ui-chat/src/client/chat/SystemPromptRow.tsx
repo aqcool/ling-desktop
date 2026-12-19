@@ -3,7 +3,6 @@ import type { ChatNodeViewProps, ChatViewSlotProps } from '../contract/slots.ts'
 import { DisclosureRow, IconBrowseOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { SystemMessageSections } from '@deepseek-ai/dsh-client-ui-conversation/client'
 import { OpaqueBody, SystemSectionsBody } from './ContextBody.tsx'
-import css from './ContextInjectionRow.module.css'
 
 /** Props for one complete system prompt disclosure. */
 export interface SystemPromptRowProps {
@@ -34,14 +33,14 @@ export function SystemPromptRow({ text, update = false, message, t }: SystemProm
   const summary = names.length > 2 ? t('message.systemPromptSections', { count: names.length }) : names.join(', ')
   return (
     <DisclosureRow
-      className={css.root}
+      className="my-0.5"
       icon={<IconBrowseOutlineRegular size={14} />}
-      chevronClassName={css.chevron}
+      chevronClassName="text-muted-foreground"
       title={t(update ? 'message.systemPromptUpdate' : 'message.systemPrompt')}
       collapsedContent={summary === '' ? undefined : (
         <>
-          <span className={css.sep} aria-hidden />
-          <span className={css.summary} data-system-sources>{summary}</span>
+          <span className="mx-1 size-1 shrink-0 rounded-full bg-current opacity-40" aria-hidden />
+          <span className="min-w-0 truncate text-sm text-muted-foreground" data-system-sources>{summary}</span>
         </>
       )}
       keepContentWhenOpen
@@ -50,7 +49,7 @@ export function SystemPromptRow({ text, update = false, message, t }: SystemProm
       expandOnRowClick
       onToggle={toggleOpen}
     >
-      <div className={css.body} data-system-prompt-body>
+      <div className="mt-1 rounded-xl border border-border/60 bg-muted/35 p-3 text-sm" data-system-prompt-body>
         {message === undefined
           ? <OpaqueBody content={[{ type: 'text', text }]} source={null} t={t} />
           : <SystemSectionsBody message={message} t={t} />}

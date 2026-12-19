@@ -1,4 +1,5 @@
 /** Device selection owns microphone previews while its page is active. */
+import { UiLabel, NativeSelect, NativeSelectOption } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { useEffect, useRef, useState } from 'react'
 import type { InjectFace, PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { VoiceInputInjected } from './VoiceInput.tsx'
@@ -6,7 +7,7 @@ import { RecordingError, type Recording } from './audio.ts'
 import type { MicrophoneDevice } from './microphone-device.ts'
 import { failureText } from './failure-text.ts'
 import { NS } from './locales.ts'
-import css from './VoiceInput.module.css'
+import css from './VoiceInput.styles.ts'
 
 interface DeviceChoice extends MicrophoneDevice { unavailable?: boolean }
 
@@ -121,18 +122,21 @@ export function MicrophonePicker({ useMicrophoneDevice, selectMicrophone, create
     return device.label || (device.id === selected.id ? selected.label : '')
       || (index > 0 ? t('unnamedMicrophone', { number: String(index) }) : t('unnamedSelectedMicrophone'))
   }
+  const nativeSelectHandlers = {
+    onChange: (event) => {
+      const device = choices.find(item => item.id === event.target.value) as DeviceChoice
+      selectMicrophone({ id: device.id, label: device.id === '' ? '' : device.label })
+    },
+  } satisfies React.ComponentProps<typeof NativeSelect>
   return <div className={css.deviceRow} data-voice-input-device>
-    <label htmlFor="voice-input-device">{t('inputDevice')}</label>
+    <UiLabel htmlFor="voice-input-device">{t('inputDevice')}</UiLabel>
     <span className={css.deviceField}>
-      <select id="voice-input-device" value={selected.id} className={preview ? css.deviceSelectMeter : undefined}
-        onChange={(event) => {
-          const device = choices.find(item => item.id === event.target.value) as DeviceChoice
-          selectMicrophone({ id: device.id, label: device.id === '' ? '' : device.label })
-        }}>
-        {choices.map((device, index) => <option key={device.id} value={device.id} disabled={device.unavailable}>
+      <NativeSelect id="voice-input-device" value={selected.id} className={preview ? css.deviceSelectMeter : undefined}
+        {...nativeSelectHandlers}>
+        {choices.map((device, index) => <NativeSelectOption key={device.id} value={device.id} disabled={device.unavailable}>
           {deviceName(device, index)}{device.unavailable ? ` — ${t('deviceUnavailable')}` : ''}
-        </option>)}
-      </select>
+        </NativeSelectOption>)}
+      </NativeSelect>
       {preview && !missing && <span className={css.deviceMeter}><InputLevel recording={preview} label={t('inputLevel')} /></span>}
     </span>
     {error && <span className={css.deviceError} role="alert">{failureText(error.failure, t)}</span>}

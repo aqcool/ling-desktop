@@ -10,11 +10,10 @@
 import { useCallback, useRef, useState, type ReactNode } from 'react'
 import type {} from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
 import {
-  Button, IconChevronDownOutlineRegular, Menu, SettingsForm, SettingsSecretField, SettingsValueField, Tag,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+  MenuNavigation, DropdownMenu, UiButton, IconChevronDownOutlineRegular, SettingsForm, SettingsSecretField,
+  SettingsValueField, Tag, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { formLabels, type WebSearchSettingsLocaleKey } from './locales.ts'
-import styles from './WebSearchCard.module.css'
 import {
   PROVIDER_IDS, type WebBilling, type WebBillingState, type WebProviderOption, type WebProviderSelection,
   type WebSearchCardFace, type WebSearchCardState,
@@ -76,17 +75,17 @@ export function WebSearchCard(props: WebSearchCardProps) {
   const searchAuto = search.auto && search.selected === AUTO_ID
   return (
     <SettingsForm labels={formLabels(t)} state={state} onSave={props.save} onDiscard={props.discard}>
-      <section className={styles.section} aria-labelledby="plugin-config-web-search-section">
-        <h4 id="plugin-config-web-search-section" className={styles.sectionTitle}>{t('searchSection')}</h4>
+      <section className="flex flex-col" aria-labelledby="plugin-config-web-search-section">
+        <h4 id="plugin-config-web-search-section" className="m-0 text-sm font-medium leading-5 text-foreground">{t('searchSection')}</h4>
         <ProviderSelect id="plugin-config-web-search-provider" labelledBy="plugin-config-web-search-section" t={t}
           section={search} disabled={menuDisabled} field="searchProvider" onSelect={props.selectProvider}
           providersFailed={state.providersFailed} onRetry={props.retryProviders}
           description={searchAuto ? t('searchAutoHint') : describe(search)}
           hint={search.kind === 'deepseek' || searchAuto
-            ? <a className={styles.link} href={t('searchGuideUrl')} target="_blank" rel="noopener noreferrer">{t('searchGuide')}</a>
+            ? <a className="text-primary no-underline hover:underline" href={t('searchGuideUrl')} target="_blank" rel="noopener noreferrer">{t('searchGuide')}</a>
             : search.kind === 'plugin' ? t('pluginProviderHint') : undefined} />
         {search.kind === 'deepseek' && (
-          <div className={styles.panel}>
+          <div className="flex flex-col px-4 rounded-md bg-muted">
             <SettingsValueField id="plugin-config-web-search-count" label={t('count')} hint={t('countHint')} numeric
               overriddenLabel={t('overridden')} resetLabel={t('reset')} invalidLabel={t('invalidCount')} disabled={disabled}
               {...state.count}
@@ -98,7 +97,7 @@ export function WebSearchCard(props: WebSearchCardProps) {
           </div>
         )}
         {search.kind === 'legacy' && state.legacyKey !== undefined && (
-          <div className={styles.panel}>
+          <div className="flex flex-col px-4 rounded-md bg-muted">
             <SettingsSecretField id="plugin-config-web-search-key" label={t('credential')}
               hint={t('legacyKeyHint', { ref: state.legacyKey.ref })}
               // The credentials domain accepts a key even when the settings document
@@ -122,14 +121,14 @@ export function WebSearchCard(props: WebSearchCardProps) {
           </div>
         )}
       </section>
-      <section className={styles.section} aria-labelledby="plugin-config-web-fetch-section">
-        <h4 id="plugin-config-web-fetch-section" className={styles.sectionTitle}>{t('fetchSection')}</h4>
+      <section className="flex flex-col mt-8" aria-labelledby="plugin-config-web-fetch-section">
+        <h4 id="plugin-config-web-fetch-section" className="m-0 text-sm font-medium leading-5 text-foreground">{t('fetchSection')}</h4>
         <ProviderSelect id="plugin-config-web-fetch-provider" labelledBy="plugin-config-web-fetch-section" t={t}
           section={fetch} disabled={menuDisabled} field="fetchProvider" onSelect={props.selectProvider}
           providersFailed={state.providersFailed} onRetry={props.retryProviders}
           description={describe(fetch)} hint={fetch.kind === 'plugin' ? t('pluginProviderHint') : undefined} />
         {state.fetchBilling !== undefined && (
-          <div className={styles.panel}>
+          <div className="flex flex-col px-4 rounded-md bg-muted">
             <BillingField capability="fetch" t={t} billing={state.fetchBilling} disabled={disabled}
               onSelect={props.selectBilling} resolveText={props.resolveText} />
           </div>
@@ -174,26 +173,36 @@ function Dropdown(props: {
     setOpen(false)
     if (id !== selectedId) onSelect(id)
   }, [onSelect, selectedId])
+  const handleButtonClick = useCallback(() => { setOpen(value => !value) }, [setOpen])
   const anchor = (
-    <button ref={trigger} id={props.id} type="button" className={styles.selector}
+    <UiButton variant="ghost" size="sm" ref={trigger} id={props.id} type="button" className="inline-flex items-center justify-between gap-3 w-full h-[34px] px-3 leading-[1.5] text-start disabled:cursor-default"
       aria-haspopup="menu" aria-expanded={shown} aria-labelledby={`${props.labelledBy} ${valueId}`} disabled={props.disabled}
-      onClick={() => { setOpen(value => !value) }}>
-      <span id={valueId} className={styles.selectorLabel}>{props.valueLabel}</span>
-      <IconChevronDownOutlineRegular className={styles.chevron} />
-    </button>
+      onClick={handleButtonClick}>
+      <span id={valueId} className="min-w-0 overflow-hidden text-ellipsis whitespace-nowrap">{props.valueLabel}</span>
+      <IconChevronDownOutlineRegular className="flex-none text-muted-foreground" />
+    </UiButton>
   )
   return (
-    <Menu
-      open={shown}
-      onClose={closeMenu}
-      items={props.items}
-      selectedId={props.selectedId}
-      onSelect={selectEntry}
-      portal
-      autoFocus
-      minWidthFromAnchor
-      anchor={anchor}
-    />
+    <DropdownMenu open={shown} modal={false}>
+      <MenuNavigation
+        open={shown}
+        onClose={closeMenu}
+        items={props.items}
+        selectedId={props.selectedId}
+        onSelect={selectEntry}
+        portal
+        autoFocus
+        minWidthFromAnchor
+        anchor={anchor} >
+        {({ anchor, anchorProps, triggerProps, content }) => (
+          <span {...anchorProps}>
+            {anchor}
+            {triggerProps !== undefined && <DropdownMenuTrigger asChild><span {...triggerProps} /></DropdownMenuTrigger>}
+            {content !== undefined && <DropdownMenuContent {...content} />}
+          </span>
+        )}
+      </MenuNavigation>
+    </DropdownMenu>
   )
 }
 
@@ -234,9 +243,9 @@ function BillingField(props: {
     onSelect(capability, BILLINGS.find(entry => entry === mode) ?? billing.value)
   }, [billing.value, capability, onSelect])
   return (
-    <div className={styles.panelField}>
-      <div className={styles.panelHead}>
-        <span id={labelId} className={styles.panelLabel}>{t('billing')}</span>
+    <div className="flex flex-col gap-1.5 py-3 not-first:border-0 not-first:border-t not-first:border-solid not-first:border-t-border">
+      <div className="flex items-center gap-2">
+        <span id={labelId} className="flex-1 min-w-0 text-sm font-medium leading-[1.5] text-foreground">{t('billing')}</span>
         {billing.advancedOverride.length > 0 && (
           <Tag tone="neutral">
             {t('billingAdvancedOverride', { fields: billing.advancedOverride.join(props.resolveText(FIELD_SEPARATOR)) })}
@@ -248,7 +257,7 @@ function BillingField(props: {
         disabled={props.disabled || billing.advancedOverride.length > 0}
         // The menu offers only BILLINGS entries, so the fallback never applies.
         onSelect={selectBilling} />
-      <p className={styles.hint}>{t(BILLING_COPY[billing.value].hintKey)}</p>
+      <p className="m-0 text-xs leading-[1.5] text-muted-foreground">{t(BILLING_COPY[billing.value].hintKey)}</p>
     </div>
   )
 }
@@ -260,9 +269,9 @@ function BillingField(props: {
  */
 function ReadFailure(props: { message: string; retry: string; onRetry: () => void }) {
   return (
-    <div className={styles.notice} role="status">
+    <div className="flex items-center justify-between gap-3 text-xs leading-[1.5] text-destructive" role="status">
       <span>{props.message}</span>
-      <Button variant="outline" size="sm" onClick={props.onRetry}>{props.retry}</Button>
+      <UiButton type="button" variant="outline" size="sm" onClick={props.onRetry}>{props.retry}</UiButton>
     </div>
   )
 }
@@ -300,12 +309,12 @@ function ProviderSelect(props: {
     onSelect(field, id)
   }, [field, onSelect])
   return (
-    <div className={styles.field}>
+    <div className="flex flex-col gap-1.5 pt-2 pb-3">
       <Dropdown id={props.id} labelledBy={props.labelledBy} items={items} selectedId={section.selected}
         valueLabel={current === undefined ? t('providerAuto') : providerLabel(t, current)} disabled={props.disabled}
         onSelect={selectProvider} />
-      {props.description !== undefined && <p className={styles.hint}>{props.description}</p>}
-      {props.hint !== undefined && <p className={styles.hint}>{props.hint}</p>}
+      {props.description !== undefined && <p className="m-0 text-xs leading-[1.5] text-muted-foreground">{props.description}</p>}
+      {props.hint !== undefined && <p className="m-0 text-xs leading-[1.5] text-muted-foreground">{props.hint}</p>}
       {props.providersFailed && <ReadFailure message={t('providersFailed')} retry={t('retry')} onRetry={props.onRetry} />}
     </div>
   )

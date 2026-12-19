@@ -86,8 +86,8 @@ kind: "package-group"
 | [`ui-agent-preset/`](ui-agent-preset/README.zh.md) | 选择会话的 agent 预设并编写预设组合 | — |
 | [`ui-settings/`](ui-settings/README.zh.md) | 承载设置界面及其扩展区域 | — |
 | [`ui-settings-general/`](ui-settings-general/README.zh.md) | 提供常规设置分区 | — |
-| [`ui-settings-account/`](ui-settings-account/README.zh.md) | 账号设置页：DeepSeek 登录、Platform 退出与计费入口 | `ctx.accountUi`, `ctx.accountSignIn` |
-| [`ui-account-notifications/`](ui-account-notifications/README.zh.md) | 在账号菜单上方展示服务端下发的账号通知并刷新本地化内容 | — |
+| [`ui-settings-account/`](ui-settings-account/README.zh.md) | 提供 DeepSeek 授权弹窗、账号设置、退出登录与计费入口 | `ctx.accountUi`, `ctx.accountSignIn` |
+| [`ui-account-notifications/`](ui-account-notifications/README.zh.md) | 在设置按钮上方展示服务端下发的账号通知并刷新本地化内容 | — |
 | [`ui-settings-models/`](ui-settings-models/README.zh.md) | 提供模型提供方配置与 DeepSeek 引导 | — |
 | [`ui-settings-shell/`](ui-settings-shell/README.zh.md) | 在插件页提供终端设置页 | — |
 | [`ui-settings-agent-loop/`](ui-settings-agent-loop/README.zh.md) | 在插件页提供 Agent 循环设置页 | — |
@@ -102,7 +102,7 @@ kind: "package-group"
 | [`ui-action-cards/`](ui-action-cards/README.zh.md) | 展示已完成回答下方的卡片框架、种类正文，以及隐藏卡片代码块的层 | — |
 | [`ui-creation-recommendations/`](ui-creation-recommendations/README.zh.md) | 展示个性化页面卡片正文、位置选择和撤销 | — |
 | [`ui-plugin-recommendations/`](ui-plugin-recommendations/README.zh.md) | 展示官方插件卡片正文：目录文本与启用 | — |
-| [`ui-message-feedback/`](ui-message-feedback/README.zh.md) | 提供消息赞踩，以及从赞踩、`/feedback` 或会话标题栏菜单打开的反馈弹窗 | `ctx.feedbackUi` |
+| [`ui-message-feedback/`](ui-message-feedback/README.zh.md) | 提供消息赞踩，以及从赞踩或 `/feedback` 打开的反馈弹窗 | `ctx.feedbackUi` |
 | [`ui-directory-picker-browse/`](ui-directory-picker-browse/README.zh.md) | `directory.browser.web` Factory 的提供者：应用内「选择工作区目录」对话框 | — |
 | [`ui-directory-picker-native/`](ui-directory-picker-native/README.zh.md) | `directory.browser.native` Factory 的提供者：无渲染的桌面或 Host OS 选择器驱动器 | — |
 | [`ui-open-in-app/`](ui-open-in-app/README.zh.md) | 在已安装应用中打开工作区目录的会话标题栏拆分按钮，以及文档预览里用默认应用打开单个文件的控件 | — |

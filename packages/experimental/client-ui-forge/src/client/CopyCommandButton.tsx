@@ -1,8 +1,7 @@
 /** The button the forge surfaces use to copy a host's sign-in command. */
 
 import { useCallback } from 'react'
-import { Button } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { ButtonVariant } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton } from '@deepseek-ai/dsh-client-ui-primitives/client'
 
 /**
  * Copy one host command through the caller's clipboard channel.
@@ -18,8 +17,8 @@ export function CopyCommandButton({ command, copyText, label, ariaLabel, variant
   readonly copyText: (text: string) => void
   readonly label: string
   readonly ariaLabel?: string | undefined
-  readonly variant?: ButtonVariant | undefined
+  readonly variant?: React.ComponentProps<typeof UiButton>['variant']
 }) {
   const copy = useCallback((): void => { copyText(command) }, [command, copyText])
-  return <Button size="sm" variant={variant} aria-label={ariaLabel} onClick={copy}>{label}</Button>
+  return <UiButton type="button" variant={variant} size="sm" aria-label={ariaLabel} onClick={copy}>{label}</UiButton>
 }

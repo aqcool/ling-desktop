@@ -1,10 +1,9 @@
 /** Environment row naming the Session's working folder. */
 import type { ReactNode } from 'react'
-import { IconFolderCloseRegular, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { TooltipContent, TooltipTrigger, UiTooltip, IconFolderCloseRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { abbreviateHomePath, pathPartsOf } from '@deepseek-ai/dsh-util-workspace-path'
 import type {} from '@deepseek-ai/dsh-working-directory/types'
 import type { ProjectRowProps } from './slots.ts'
-import css from './ProjectRow.module.css'
 
 const ROOT = /^(?:[/\\]|[A-Za-z]:[/\\])$/
 
@@ -37,12 +36,15 @@ export function ProjectRow({
       <span data-row-part="body">
         <span data-row-part="icon" aria-hidden="true"><IconFolderCloseRegular size={16} /></span>
         <span data-row-part="content">
-          <Tooltip label={`${t('project.label')}\n${shown}`} side="left" delayMs={500}>
-            <span className={css.folder} tabIndex={0}>
-              <span className={css.name}>{name}</span>
-              {parent !== '' && <span className={css.parent}>{parent}</span>}
-            </span>
-          </Tooltip>
+          <UiTooltip delayMs={500}>
+            <TooltipTrigger asChild>
+              <span className="inline-flex min-w-0 max-w-full items-baseline gap-1.5 truncate rounded-md outline-hidden focus-visible:ring-2 focus-visible:ring-ring/50" tabIndex={0}>
+                <span className="shrink-0 truncate text-sm font-medium text-foreground">{name}</span>
+                {parent !== '' && <span className="min-w-0 truncate text-xs text-muted-foreground">{parent}</span>}
+              </span>
+            </TooltipTrigger>
+            <TooltipContent side="left" portal={false}>{`${t('project.label')}\n${shown}`}</TooltipContent>
+          </UiTooltip>
         </span>
       </span>
       <span data-row-part="menu">{renderFactorySlot('contextMenu.button', { target, label: t('project.actions') })}</span>

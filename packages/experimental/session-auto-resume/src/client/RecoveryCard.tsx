@@ -5,7 +5,7 @@
  */
 import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import clsx from 'clsx'
-import { Button, Checkbox, StateDot, type StateDotState } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { Progress, UiCheckbox, UiLabel, UiButton, StateDot, type StateDotState } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { HostObservable, InjectFace, PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { LocaleSnapshot } from '@deepseek-ai/dsh-client-locale/client'
 import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
@@ -13,7 +13,7 @@ import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type {
   SessionAutoResumeDecision, SessionAutoResumeItem, SessionAutoResumeReportItem, SessionAutoResumeStatus, SessionAutoResumeView,
 } from '../types.ts'
-import css from './RecoveryCard.module.css'
+import css from './RecoveryCard.styles.ts'
 import type { SessionAutoResumeKey } from './locales.ts'
 
 /** What the plugin apply closure injects into the card. */
@@ -84,13 +84,14 @@ function Rows({ items, prefix, t, openSession }: {
         const name = label(item, t)
         const reasonId = `session-auto-resume-${prefix}-${item.sessionId}`
         const reason = reasonText(item, t)
+        const openHandlers = { onClick: () => { openSession(item.sessionId) } } satisfies React.ComponentProps<typeof UiButton>
         return (
           <li key={item.sessionId}>
             <div className={css.row}>
               <StateDot state={DOT[item.status]} className={css.dot} />
-              <button type="button" className={css.title} title={name} aria-label={t('session.open', { title: name })}
+              <UiButton variant="ghost" size="sm" type="button" className={css.title} title={name} aria-label={t('session.open', { title: name })}
                 aria-describedby={reason === undefined ? undefined : reasonId}
-                onClick={() => { openSession(item.sessionId) }}>{name}</button>
+                {...openHandlers}>{name}</UiButton>
               <span className={clsx(css.status, item.status === 'failed' && css.failed)}>
                 {t(`status.${item.status}` as SessionAutoResumeKey)}
               </span>
@@ -113,9 +114,13 @@ function AwaitingRow({ item, checked, onToggle, t }: {
   readonly t: Translate
 }): ReactNode {
   const change = useCallback((next: boolean): void => { onToggle(item.sessionId, next) }, [onToggle, item.sessionId])
+  const handleCheckboxCheckedChange = useCallback<NonNullable<React.ComponentProps<typeof UiCheckbox>['onCheckedChange']>>((value) => { change(value === true) }, [change])
   return (
     <li className={css.row}>
-      <Checkbox className={css.check} label={label(item, t)} title={label(item, t)} checked={checked} onChange={change} />
+      <UiLabel className={css.check} title={label(item, t)}>
+        <UiCheckbox checked={checked} onCheckedChange={handleCheckboxCheckedChange} />
+        {label(item, t)}
+      </UiLabel>
     </li>
   )
 }
@@ -157,6 +162,7 @@ function AskSection({ awaiting, previousRun, selectionLimit, pending, send, t }:
     })
   }, [send, awaiting, excluded])
   const heading = t(awaiting.length === 1 ? 'ask.heading.one' : 'ask.heading.other', { count: awaiting.length })
+  const handleCheckboxCheckedChange = useCallback<NonNullable<React.ComponentProps<typeof UiCheckbox>['onCheckedChange']>>((value) => { selectAll(value === true) }, [selectAll])
   return (
     <div className={css.section}>
       <h2 className={css.heading}>{heading}</h2>
@@ -165,10 +171,10 @@ function AskSection({ awaiting, previousRun, selectionLimit, pending, send, t }:
       {!bulk && (
         <>
           {awaiting.length > 1 && (
-            <Checkbox className={css.check} label={t('ask.selectAll')}
-              checked={selected.length === awaiting.length}
-              indeterminate={selected.length > 0 && selected.length < awaiting.length}
-              onChange={selectAll} />
+            <UiLabel className={css.check}>
+              <UiCheckbox checked={selected.length > 0 && selected.length < awaiting.length ? 'indeterminate' : selected.length === awaiting.length} onCheckedChange={handleCheckboxCheckedChange} />
+              {t('ask.selectAll')}
+            </UiLabel>
           )}
           <ul className={css.list}>
             {awaiting.map(item => (
@@ -178,12 +184,12 @@ function AskSection({ awaiting, previousRun, selectionLimit, pending, send, t }:
         </>
       )}
       <div className={css.actions}>
-        <Button size="sm" disabled={pending} onClick={dismiss}>{t('ask.dismiss')}</Button>
-        {bulk && <Button size="sm" variant="primary" disabled={pending} onClick={resumeAll}>{t('ask.resumeAll')}</Button>}
+        <UiButton type="button" variant="ghost" size="sm" disabled={pending} onClick={dismiss}>{t('ask.dismiss')}</UiButton>
+        {bulk && <UiButton type="button" size="sm" disabled={pending} onClick={resumeAll}>{t('ask.resumeAll')}</UiButton>}
         {!bulk && (
-          <Button size="sm" variant="primary" disabled={pending || selected.length === 0} onClick={resumeSelected}>
+          <UiButton type="button" size="sm" disabled={pending || selected.length === 0} onClick={resumeSelected}>
             {t('ask.resume', { count: selected.length })}
-          </Button>
+          </UiButton>
         )}
       </div>
     </div>
@@ -208,13 +214,10 @@ function ProgressSection({ progress, heading, headingRef, pending, send, openSes
     <div className={css.section}>
       <div className={css.header}>
         <h2 ref={headingRef} tabIndex={-1} className={css.heading}>{heading}</h2>
-        {done === progress.length && <Button size="sm" disabled={pending} onClick={close}>{t('progress.close')}</Button>}
+        {done === progress.length && <UiButton type="button" variant="ghost" size="sm" disabled={pending} onClick={close}>{t('progress.close')}</UiButton>}
       </div>
       {done < progress.length && (
-        <div className={css.track} role="progressbar" aria-label={heading}
-          aria-valuemin={0} aria-valuemax={progress.length} aria-valuenow={done}>
-          <div className={css.fill} style={{ width: `${String(done / progress.length * 100)}%` }} />
-        </div>
+        <Progress aria-label={heading} value={done} max={progress.length} />
       )}
       <Rows items={progress} prefix="current" t={t} openSession={openSession} />
     </div>
@@ -237,7 +240,7 @@ function EarlierRun({ run, dateFormat, pending, send, openSession, t }: {
     <div className={css.run}>
       <div className={css.header}>
         <h2 className={css.heading}>{t('earlier.title', { time: dateFormat.format(run.startedAt) })}</h2>
-        <Button size="sm" disabled={pending} onClick={close}>{t('progress.close')}</Button>
+        <UiButton type="button" variant="ghost" size="sm" disabled={pending} onClick={close}>{t('progress.close')}</UiButton>
       </div>
       <p className={css.hint}>{summary(run.items, t)}</p>
       <Rows items={run.items} prefix={run.runId} t={t} openSession={openSession} />

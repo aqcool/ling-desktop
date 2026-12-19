@@ -146,8 +146,8 @@ it('restores a contenteditable selection before opening Edit with the keyboard',
 
 it('hides the caption menu when the document enters native fullscreen', () => {
   menu = installCaptionMenu()
-  const style = document.querySelector('[data-windows-menu]')!.shadowRoot!.querySelector('style')!
-  expect(style.textContent).toContain(':host-context(html[data-fullscreen]) { display: none; }')
+  const bar = document.querySelector('[data-windows-menu]')!.shadowRoot!.querySelector('[role=menubar]')!
+  expect(bar.className).toContain('[:host-context(html[data-fullscreen])_&]:hidden')
 })
 
 it('targets only the focused Linux terminal and drops selection requests after focus leaves', () => {

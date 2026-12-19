@@ -15,7 +15,6 @@ import { ScheduleTaskTabTitle, type ScheduleTaskTabTitleProps } from '../src/cli
 import { TaskTabBindings, type TaskTabPage } from '../src/client/task-tab-bindings.ts'
 import { createEditorStore } from '../src/client/editor-store.ts'
 import { en, zh } from '../src/client/task-manager-locales.ts'
-import css from '../src/client/TaskManagerPage.module.css'
 
 type Entry = ScheduleCatalogEntry
 
@@ -190,7 +189,7 @@ describe.each([['English', en], ['Chinese', zh]] as const)('task tab body in %s'
     // The strip heads the panel, the task name follows it, then its next-run line.
     const tabs = within(detail).getByRole('tablist', { name: dictionary['detail.tabs'] })
     const name = within(detail).getByRole('heading', { level: 2, name: at.title })
-    const nextRun = detail.querySelector<HTMLElement>(`.${css.nextRun}`)!
+    const nextRun = detail.querySelector<HTMLElement>('[data-testid="task-next-run"]')!
     expect(follows(tabs, name)).toBe(true)
     expect(follows(name, nextRun)).toBe(true)
     expect(nextRun.querySelector('time')?.dateTime).toBe(at.scheduledAt)
@@ -489,7 +488,7 @@ describe('task tab states', () => {
     const pending = Promise.withResolvers<Awaited<ReturnType<HostTaskActions['edit']>>>()
     vi.mocked(h.props.hostActions.edit).mockReturnValueOnce(pending.promise)
     fireEvent.change(screen.getByRole('textbox', { name: en['detail.name'] }), { target: { value: 'Renamed' } })
-    fireEvent.click(within(document.querySelector<HTMLElement>(`.${css.saveFooter}`)!)
+    fireEvent.click(within(document.querySelector<HTMLElement>('footer:last-of-type')!)
       .getByRole('button', { name: en['rule.save'] }))
     expect(h.props.hostActions.edit).toHaveBeenCalledOnce()
     h.update({ records: [] })

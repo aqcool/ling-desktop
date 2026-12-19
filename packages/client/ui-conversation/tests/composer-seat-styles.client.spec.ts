@@ -1,91 +1,48 @@
 import { readFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
-import { describe, expect, it } from 'vitest'
+import { expect, it } from 'vitest'
+import styles from '../src/client/skeleton/ConversationRoot.styles.ts'
 
-function readStyles(path: string): string {
-  return readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8')
-}
+const read = (name: string) => readFileSync(new URL(`../src/client/skeleton/${name}`, import.meta.url), 'utf8')
 
-const conversationCss = readStyles('../src/client/skeleton/ConversationRoot.module.css')
-const inputBarCss = readStyles('../src/client/skeleton/InputBar.module.css')
-const contextMeterCss = readStyles('../src/client/skeleton/ContextMeter.module.css')
-
-/** Return the body of the rule whose selector list starts with `selector`. */
-function rule(css: string, selector: string): string {
-  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  const match = new RegExp(`(?:^|\\n)${escaped}[^{]*\\{([^}]*)\\}`).exec(css)
-  expect(match, `missing ${selector} rule`).not.toBeNull()
-  return match?.[1] ?? ''
-}
-
-describe('docked composer seat styles', () => {
-  // `:where(:scope, *)` keeps the phase ancestor reachable when isolation scopes this sheet below a hoc layer.
-  const seat = rule(conversationCss, ".root[data-phase='active'] :where(:scope, *) .composerSeat,")
-
-  it('keeps the seat at one stacking rank in every state', () => {
-    expect(seat).toMatch(/position:\s*sticky;/)
-    expect(seat).toMatch(/z-index:\s*9;/)
-    // No other rule ranks the seat, so opening a menu inside it changes nothing.
-    const ranked = [...conversationCss.matchAll(/([^{}]*\.composerSeat[^{}]*)\{([^}]*)\}/g)]
-      .filter(([, , body]) => body !== undefined && /z-index/.test(body))
-    expect(ranked).toHaveLength(1)
-  })
-
-  it('lets a forwarded Session View own its scroller when it contains a composer overlay', () => {
-    const views = ":where([data-slot-factory-children='conversation.content:views'])"
-    const session = ":global([data-slot='conversation.session'])"
-    const area = rule(conversationCss, `.scrollBody > ${views} > ${session}:where(:scope, *) > .viewArea:has([data-conversation-composer-overlay])`)
-    expect(area).toMatch(/flex:\s*1 1 0;/)
-    expect(area).toMatch(/min-height:\s*0;/)
-    expect(area).toMatch(/overflow:\s*hidden;/)
-  })
-
-  it('rests the seat at the floor without depending on a View to fill the column', () => {
-    expect(seat).toMatch(/margin-top:\s*auto;/)
-  })
-
-  it('gives the seat a compositing reason that does not depend on overlap', () => {
-    expect(seat).toMatch(/will-change:\s*transform;/)
-  })
-
-  it('keeps scroll anchoring off composer content', () => {
-    expect(seat).toMatch(/overflow-anchor:\s*none;/)
-  })
-
-  it('stops the scrollport\'s published heights and the end inset at the seat, which reads none of them', () => {
-    const base = rule(conversationCss, '.composerSeat')
-    for (const name of ['--dsh-composer-height', '--dsh-conversation-viewport-height', '--dsh-chat-end-inset']) {
-      expect(base, name).toMatch(new RegExp(`${name}:\\s*initial;`))
-    }
-    // The seat is the composer's only shared ancestor; no descendant of it reads either measurement.
-    for (const file of ['InputBar.module.css', 'TodoPanel.module.css', 'ContextMeter.module.css', 'ConversationRoot.module.css']) {
-      const readers = [...readStyles(`../src/client/skeleton/${file}`).matchAll(/var\(--dsh-(?:composer-height|conversation-viewport-height)/g)]
-      expect(readers, file).toEqual([])
-    }
-  })
-
-  it('follows the Session panel entrance and exit on the scrollport alone, while the probe inside it carries the mark', () => {
-    expect(rule(conversationCss, '.scrollBody')).not.toMatch(/transition:/)
-    expect(rule(conversationCss, '.scrollBody:has([data-session-panel-moving])'))
-      .toMatch(/transition:\s*padding-inline-end 160ms cubic-bezier\(0\.4, 0, 0\.2, 1\);/)
-  })
-
-  it('turns off the scrollport overscroll and scroll anchoring that a View marks inside it', () => {
-    expect(rule(conversationCss, ".scrollBody:has([data-conversation-overscroll='none'])")).toMatch(/overscroll-behavior-y:\s*none;/)
-    expect(rule(conversationCss, ".scrollBody:has([data-conversation-scroll-anchor='none'])")).toMatch(/overflow-anchor:\s*none;/)
-  })
+it('keeps the docked seat at the floor on a single composited layer', () => {
+  expect(styles.composerSeat.split(/\s+/)).toEqual(expect.arrayContaining([
+    '[--dsh-composer-height:initial]',
+    '[--dsh-conversation-viewport-height:initial]',
+    '[--dsh-chat-end-inset:initial]',
+    "[.ling-conversation-root-root[data-phase='active']_:where(:scope,*)_&]:sticky",
+    "[.ling-conversation-root-root[data-phase='active']_:where(:scope,*)_&]:bottom-0",
+    "[.ling-conversation-root-root[data-phase='active']_:where(:scope,*)_&]:mt-auto",
+    "[.ling-conversation-root-root[data-phase='active']_:where(:scope,*)_&]:z-9",
+    "[.ling-conversation-root-root[data-phase='active']_:where(:scope,*)_&]:[will-change:transform]",
+    "[.ling-conversation-root-root[data-phase='active']_:where(:scope,*)_&]:[overflow-anchor:none]",
+    "[.ling-conversation-root-embedded-body[data-content-phase='active']_:where(:scope,*)_&]:sticky",
+    "[.ling-conversation-root-embedded-body[data-content-phase='active']_:where(:scope,*)_&]:bottom-0",
+    "[.ling-conversation-root-embedded-body[data-content-phase='active']_:where(:scope,*)_&]:mt-auto",
+    "[.ling-conversation-root-embedded-body[data-content-phase='active']_:where(:scope,*)_&]:z-9",
+    "[.ling-conversation-root-embedded-body[data-content-phase='active']_:where(:scope,*)_&]:[will-change:transform]",
+    "[.ling-conversation-root-embedded-body[data-content-phase='active']_:where(:scope,*)_&]:[overflow-anchor:none]",
+    '[.ling-conversation-root-scroll-body:has([data-conversation-composer-overlay])>&]:bottom-0',
+  ]))
+  expect(new Set(styles.composerSeat.match(/:z-\d+/g))).toEqual(new Set([':z-9']))
 })
 
-describe('composer statistics row styles', () => {
-  it('reserves one reading row in the docked composer only', () => {
-    expect(rule(inputBarCss, '.root:not(.hero) > .dock'))
-      .toContain('min-height: calc(22px + var(--dsh-content-font-delta-secondary, 0px))')
-    expect(rule(inputBarCss, '.hero .dock:empty')).toMatch(/display:\s*none;/)
-  })
+it('keeps scrolling, anchoring and panel transitions on the scrollport', () => {
+  expect(styles.scrollBody.split(/\s+/)).toEqual(expect.arrayContaining([
+    '[&:has([data-session-panel-moving])]:[transition:padding-inline-end_160ms_cubic-bezier(0.4,0,0.2,1)]',
+    "[&:has([data-conversation-overscroll='none'])]:overscroll-y-none",
+    "[&:has([data-conversation-scroll-anchor='none'])]:[overflow-anchor:none]",
+    '[&:has([data-conversation-composer-overlay])]:relative',
+    '[&:has([data-conversation-composer-overlay])]:overflow-x-hidden',
+    '[&:has([data-conversation-composer-overlay])]:overflow-y-auto',
+    '[&:has([data-conversation-composer-overlay])]:[scrollbar-gutter:auto]',
+  ]))
+})
 
-  it('sizes the reservation to one reading: a 20px secondary line plus 1px block padding', () => {
-    const trigger = rule(contextMeterCss, '.trigger')
-    expect(trigger).toContain('line-height: calc(20px + var(--dsh-content-font-delta-secondary, 0px))')
-    expect(trigger).toMatch(/padding:\s*1px 8px;/)
-  })
+it('keeps the external dock hidden until a plugin contributes content', () => {
+  for (const file of ['InputBar.tsx', 'TodoPanel.tsx', 'ContextMeter.tsx', 'ConversationRoot.styles.ts']) {
+    expect(read(file)).not.toMatch(/var\(--dsh-(?:composer-height|conversation-viewport-height)/)
+  }
+  expect(read('InputBar.tsx')).toContain('has-[[data-slot-item]:not(:empty)]:flex')
+  expect(read('ContextMeter.tsx')).toContain('AiContextMeter')
+  expect(read('ContextMeter.tsx')).toContain('mode="compact"')
 })

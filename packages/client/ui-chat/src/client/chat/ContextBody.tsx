@@ -10,7 +10,31 @@ import { JsonBlock } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { ChatViewSlotProps } from '../contract/slots.ts'
 import type { ContextMessageNode } from '../contract/snapshot.ts'
 import type { KnownContextForm, SystemMessageSections } from '@deepseek-ai/dsh-client-ui-conversation/client'
-import css from './ContextBody.module.css'
+
+const TEXT_CLASS = 'm-0 font-[inherit] whitespace-pre-wrap [overflow-wrap:anywhere] text-muted-foreground'
+const FIELDS_CLASS = 'mt-2 flex flex-col gap-0.5 border-t border-t-border pt-2'
+const FIELD_CLASS = 'flex min-w-0 gap-2'
+const FIELD_KEY_CLASS = 'min-w-24 flex-none text-muted-foreground'
+const FIELD_VALUE_CLASS = 'm-0 min-w-0 flex-auto [overflow-wrap:anywhere] text-muted-foreground'
+const FILES_CLASS = 'm-0 mb-2 flex list-none flex-wrap gap-x-3 gap-y-1 p-0'
+const FILE_CLASS = 'flex min-w-0 items-baseline gap-1.5'
+const FILE_PATH_CLASS = '[overflow-wrap:anywhere] text-muted-foreground'
+const FILE_ACTION_CLASS = 'text-muted-foreground'
+const CATALOG_NOTICE_CLASS = 'm-0 mb-1.5 text-muted-foreground'
+const ENTRIES_CLASS = 'm-0 flex list-none flex-col gap-1 p-0'
+const ENTRY_CLASS = 'flex min-w-0 gap-2'
+const ENTRY_NAME_CLASS = 'flex-none text-muted-foreground'
+const ENTRY_DESCRIPTION_CLASS = 'min-w-0 flex-auto truncate text-muted-foreground'
+const SECTIONS_CLASS = 'm-0 flex flex-col gap-2'
+const SECTION_CLASS = 'flex min-w-0 flex-col gap-0.5'
+const SECTION_NAME_CLASS = 'text-muted-foreground'
+const SECTION_TEXT_CLASS = 'm-0 whitespace-pre-wrap [overflow-wrap:anywhere] text-muted-foreground'
+const SECTION_NOTICE_CLASS = 'm-0 whitespace-pre-wrap [overflow-wrap:anywhere] text-muted-foreground'
+const RELAY_SENDER_CLASS = 'm-0 mb-1.5 [overflow-wrap:anywhere] text-muted-foreground'
+const RECALLS_CLASS = 'm-0 mb-2 flex list-none flex-col gap-0.5 p-0'
+const RECALL_CLASS = 'flex min-w-0 gap-2'
+const RECALL_LABEL_CLASS = '[overflow-wrap:anywhere] text-muted-foreground'
+const RECALL_COUNTS_CLASS = 'flex-none text-muted-foreground'
 
 /** Model-facing text stays bounded at the disclosure, not at the producer. */
 const MAX_CHARS = 20_000
@@ -97,11 +121,11 @@ function SourceFields({ source, formRendered, t }: {
   const rows = Object.entries(record).filter(([key]) => !hidden.includes(key))
   if (rows.length === 0) return null
   return (
-    <dl className={css.fields} data-context-fields>
+    <dl className={FIELDS_CLASS} data-context-fields>
       {rows.map(([key, value]) => (
-        <div key={key} className={css.field}>
-          <dt className={css.fieldKey}>{key}</dt>
-          <dd className={css.fieldValue}>{fieldValue(value, t)}</dd>
+        <div key={key} className={FIELD_CLASS}>
+          <dt className={FIELD_KEY_CLASS}>{key}</dt>
+          <dd className={FIELD_VALUE_CLASS}>{fieldValue(value, t)}</dd>
         </div>
       ))}
     </dl>
@@ -147,7 +171,7 @@ function ModelFacingContent({ content, t }: {
     <>
       {contentRuns(content).map((run, index) => ('text' in run
         ? run.text !== '' && (
-          <pre key={index} className={css.text} data-context-text>{boundedText(run.text, t)}</pre>
+          <pre key={index} className={TEXT_CLASS} data-context-text>{boundedText(run.text, t)}</pre>
         )
         : (
           <JsonBlock
@@ -257,11 +281,11 @@ export function InstructionsBody({ content, source, t }: {
   const baseline = asRecord(source)?.['baseline'] === true
   return (
     <>
-      <ul className={css.files} data-context-files>
+      <ul className={FILES_CLASS} data-context-files>
         {changes.map(change => (
-          <li key={change.path} className={css.file} title={change.digest}>
-            <span className={css.filePath}>{change.path}</span>
-            <span className={css.fileAction}>
+          <li key={change.path} className={FILE_CLASS} title={change.digest}>
+            <span className={FILE_PATH_CLASS}>{change.path}</span>
+            <span className={FILE_ACTION_CLASS}>
               {t(instructionAction(change.action, baseline))}
             </span>
           </li>
@@ -326,19 +350,19 @@ export function CatalogBody({ content, source, t }: {
   const rest = unknownBlocks(content)
   return (
     <>
-      {update && <p className={css.catalogNotice} data-context-catalog-update>{t('message.context.catalog.replaced')}</p>}
-      <ul className={css.entries} data-context-entries>
+      {update && <p className={CATALOG_NOTICE_CLASS} data-context-catalog-update>{t('message.context.catalog.replaced')}</p>}
+      <ul className={ENTRIES_CLASS} data-context-entries>
         {shown.map((entry, index) => (
           // Index key: a hand-edited or foreign log may repeat a name, and a
           // duplicate React key would drop a row the model did see.
-          <li key={index} className={css.entry}>
-            <code className={css.entryName}>{entry.name}</code>
-            <span className={css.entryDescription}>{entry.description}</span>
+          <li key={index} className={ENTRY_CLASS}>
+            <code className={ENTRY_NAME_CLASS}>{entry.name}</code>
+            <span className={ENTRY_DESCRIPTION_CLASS}>{entry.description}</span>
           </li>
         ))}
       </ul>
       {shown.length < entries.length && (
-        <p className={css.catalogNotice} data-context-entries-truncated>
+        <p className={CATALOG_NOTICE_CLASS} data-context-entries-truncated>
           {t('message.context.catalog.more', { count: entries.length - shown.length })}
         </p>
       )}
@@ -398,14 +422,14 @@ export function SnapshotBody({ content, source, t }: {
   if (sections === null) return <OpaqueBody content={content} source={source} t={t} />
   return (
     <>
-      <p className={css.catalogNotice} data-context-snapshot-supersedes>
+      <p className={CATALOG_NOTICE_CLASS} data-context-snapshot-supersedes>
         {t('message.context.snapshot.supersedes')}
       </p>
-      <dl className={css.sections} data-context-sections>
+      <dl className={SECTIONS_CLASS} data-context-sections>
         {sections.map((section, index) => (
-          <div key={index} className={css.section}>
-            <dt className={css.sectionName}>{section.name}</dt>
-            <dd className={css.sectionText}>{boundedText(section.text, t)}</dd>
+          <div key={index} className={SECTION_CLASS}>
+            <dt className={SECTION_NAME_CLASS}>{section.name}</dt>
+            <dd className={SECTION_TEXT_CLASS}>{boundedText(section.text, t)}</dd>
           </div>
         ))}
       </dl>
@@ -423,19 +447,19 @@ export function SystemSectionsBody({ message, t }: { message: SystemMessageSecti
   return (
     <>
       {message.reset && (
-        <p className={css.catalogNotice} data-system-reset>{t('message.systemPromptReset')}</p>
+        <p className={CATALOG_NOTICE_CLASS} data-system-reset>{t('message.systemPromptReset')}</p>
       )}
       {message.notices.map((notice, index) => (
-        <p key={index} className={css.catalogNotice} data-system-notice>{boundedText(notice, t)}</p>
+        <p key={index} className={CATALOG_NOTICE_CLASS} data-system-notice>{boundedText(notice, t)}</p>
       ))}
-      <dl className={css.sections} data-system-sections>
+      <dl className={SECTIONS_CLASS} data-system-sections>
         {message.changes.map(change => (
-          <div key={change.name} className={css.section} data-system-section={change.change}>
-            <dt className={css.sectionName}>{t(`message.systemSection.${change.change}`, { name: change.name })}</dt>
+          <div key={change.name} className={SECTION_CLASS} data-system-section={change.change}>
+            <dt className={SECTION_NAME_CLASS}>{t(`message.systemSection.${change.change}`, { name: change.name })}</dt>
             {change.notices.map((notice, index) => (
-              <dd key={index} className={css.sectionNotice} data-system-notice>{boundedText(notice, t)}</dd>
+              <dd key={index} className={SECTION_NOTICE_CLASS} data-system-notice>{boundedText(notice, t)}</dd>
             ))}
-            {change.text !== '' && <dd className={css.sectionText}>{boundedText(change.text, t)}</dd>}
+            {change.text !== '' && <dd className={SECTION_TEXT_CLASS}>{boundedText(change.text, t)}</dd>}
           </div>
         ))}
       </dl>
@@ -477,7 +501,7 @@ export function RelayBody({ content, source, t }: {
   if (sender === null) return <OpaqueBody content={content} source={source} t={t} />
   return (
     <>
-      <p className={css.relaySender} data-context-relay-sender>
+      <p className={RELAY_SENDER_CLASS} data-context-relay-sender>
         {t('message.context.relay.from', { session: sender })}
       </p>
       <ModelFacingContent content={content} t={t} />
@@ -542,18 +566,18 @@ export function RecallBody({ content, source, t }: {
   if (sessions === null) return <OpaqueBody content={content} source={source} t={t} />
   return (
     <>
-      <ul className={css.recalls} data-context-recalls>
+      <ul className={RECALLS_CLASS} data-context-recalls>
         {sessions.map((session, index) => (
-          <li key={index} className={css.recall}>
-            <span className={css.recallLabel}>{session.label}</span>
-            <span className={css.recallCounts}>
+          <li key={index} className={RECALL_CLASS}>
+            <span className={RECALL_LABEL_CLASS}>{session.label}</span>
+            <span className={RECALL_COUNTS_CLASS}>
               {t('message.context.recall.counts', {
                 retained: session.retained,
                 omitted: session.omitted,
               })}
             </span>
             {session.truncated && (
-              <span className={css.recallCounts}>{t('message.context.recall.truncated')}</span>
+              <span className={RECALL_COUNTS_CLASS}>{t('message.context.recall.truncated')}</span>
             )}
           </li>
         ))}

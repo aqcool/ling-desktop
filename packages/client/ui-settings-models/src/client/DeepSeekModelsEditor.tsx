@@ -7,13 +7,13 @@
 
 import { useCallback } from 'react'
 import type { ReactNode } from 'react'
-import { AnimatedRows, IconPlusOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, AnimatedRows, IconPlusOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { FoldSection } from './FoldSection.tsx'
 import type { en } from './locales.ts'
 import { ModelRow } from './ModelRow.tsx'
 import { shownFailures, useModelRows } from './useModelRows.ts'
 import type { CapacityField, ModelRowOrder } from './useModelRows.ts'
-import styles from './ModelsSection.module.css'
+import styles from './ModelsSection.styles.ts'
 
 /** One catalog entry kept structurally open so hidden or future fields survive an edit. */
 export type DeepSeekModelDraft = Record<string, unknown>
@@ -238,6 +238,7 @@ function CatalogRow({
       model={model}
       position={index + 1}
       inputField="inputModalities"
+      provider="deepseek"
       expanded={expanded}
       failures={failures}
       disabled={disabled}
@@ -281,23 +282,40 @@ export function DeepSeekModelsEditor(props: DeepSeekModelsEditorProps): ReactNod
     props.onReset()
   }
 
+  const buttonHandlers = {
+    onClick: () => { rowState.setListOpen(true); props.onChange([...props.models.map(model => ({ ...model })), { id: '', inputModalities: ['text', 'image'] }]) },
+  }
+  const buttonHandlers2 = { onClick: reset }
   return (
     <FoldSection
       title={props.t('models')}
+      actions={(
+        <UiButton variant="ghost" size="sm"
+          type="button"
+          className={styles['addModelButton']}
+          disabled={props.disabled}
+          // An added row selects image input so the new model can read images without
+          // expanding its options; an omitted `inputModalities` reads as text-only.
+          {...buttonHandlers}
+        >
+          <IconPlusOutlineRegular size={14} />
+          {props.t('addModel')}
+        </UiButton>
+      )}
       open={rowState.listOpen}
       onToggle={rowState.setListOpen}
       status={props.overridden
         ? (
           <>
             <span className={styles['foldMeta']}>{props.t('modelsCustomized')}</span>
-            <button type="button" className={styles['textAction']} disabled={props.disabled} onClick={reset}>
+            <UiButton variant="ghost" size="sm" type="button" className={styles['textAction']} disabled={props.disabled} {...buttonHandlers2}>
               {props.t('resetModels')}
-            </button>
+            </UiButton>
           </>
         )
         : undefined}
     >
-      <AnimatedRows className={styles['modelList'] as string} rowKeys={rowState.rows.map(row => String(row.key))} ready resetKey="">
+      <AnimatedRows className={styles['modelList']} rowKeys={rowState.rows.map(row => String(row.key))} ready resetKey="">
         {props.models.length === 0 ? <p className={styles['modelEmpty']}>{props.t('modelsEmpty')}</p> : null}
         {rowState.rows.map(({ model, key, expanded, order, marked }, index) => (
           <CatalogRow
@@ -319,17 +337,6 @@ export function DeepSeekModelsEditor(props: DeepSeekModelsEditorProps): ReactNod
           />
         ))}
       </AnimatedRows>
-      <button
-        type="button"
-        className={styles['addModelButton']}
-        disabled={props.disabled}
-        // An added row selects image input so the new model can read images without
-        // expanding its options; an omitted `inputModalities` reads as text-only.
-        onClick={() => { props.onChange([...props.models.map(model => ({ ...model })), { id: '', inputModalities: ['text', 'image'] }]) }}
-      >
-        <IconPlusOutlineRegular size={14} />
-        {props.t('addModel')}
-      </button>
     </FoldSection>
   )
 }

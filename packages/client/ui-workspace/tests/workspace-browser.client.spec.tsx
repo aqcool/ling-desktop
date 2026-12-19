@@ -264,7 +264,7 @@ describe('WorkspaceBrowser', () => {
       useWorkspaces: hook(workspaceState(mode === 'ungrouped' ? [] : [workspace('alpha', ['c', 'a', 'b'])])),
     })
     const names = () => screen.getAllByRole('treeitem').filter(row => row.getAttribute('aria-expanded') === null)
-      .map(row => row.querySelector('[class*="title"]')?.textContent)
+      .map(row => row.querySelector('[class*="truncate"]')?.textContent)
     const pick = (name: string) => {
       fireEvent.click(screen.getByRole('button', { name: '视图选项' }))
       fireEvent.click(screen.getByRole('menuitem', { name }))
@@ -664,7 +664,7 @@ describe('WorkspaceBrowser', () => {
       fireEvent.click(screen.getByRole('menuitem', { name }))
     }
     choose('按工作区树')
-    const parentSection = screen.getByText('Projects').closest<HTMLElement>('[class*="groupSection"]')!
+    const parentSection = screen.getByText('Projects').closest<HTMLElement>('[style*="--dsh-workspace-indent"]')!
     expect(within(parentSection).getByText('Child')).toBeTruthy()
 
     // Projects keeps no archived Sessions, so Child rises to the top level.
@@ -698,7 +698,7 @@ describe('WorkspaceBrowser', () => {
     ]))
     const sessions = hook(sessionState([summary('child-session', 1)]))
     const b = mount({ useWorkspaces: workspaces, useSessions: sessions })
-    const parentSection = () => screen.getByText('Projects').closest<HTMLElement>('[class*="groupSection"]')!
+    const parentSection = () => screen.getByText('Projects').closest<HTMLElement>('[style*="--dsh-workspace-indent"]')!
     const choose = (name: string) => {
       fireEvent.click(screen.getByRole('button', { name: '视图选项' }))
       fireEvent.click(screen.getByRole('menuitem', { name }))
@@ -1143,7 +1143,7 @@ describe('WorkspaceBrowser', () => {
       'blank', 'session-1', 'session-2', 'session-3', 'session-4', 'session-5',
       'session-10', 'session-6', 'session-7', 'session-8', 'session-9', 'session-11', 'session-12',
     ])
-    expect(screen.getAllByRole('treeitem').slice(1).map(row => row.querySelector('[class*="title"]')?.textContent)).toEqual([
+    expect(screen.getAllByRole('treeitem').slice(1).map(row => row.querySelector('[class*="truncate"]')?.textContent)).toEqual([
       '新会话', 'session-1', 'session-2', 'session-3', 'session-4', 'session-5',
       'session-10', 'session-6', 'session-7', 'session-8', 'session-9',
     ])
@@ -1249,7 +1249,7 @@ describe('WorkspaceBrowser', () => {
       })
       const names = () => screen.getAllByRole('treeitem')
         .filter(row => row.getAttribute('aria-expanded') === null)
-        .map(row => row.querySelector('[class*="title"]')?.textContent)
+        .map(row => row.querySelector('[class*="truncate"]')?.textContent)
       expect(names()).toEqual(['p', 'q', 'a', 'b', 'c'])
       expect(b.store.getSnapshot().sessionOrderByAccount[account]).toEqual(saved)
 
@@ -1296,7 +1296,7 @@ describe('WorkspaceBrowser', () => {
     expect(screen.queryByRole('treeitem')).toBeNull()
     expect(b.store.getSnapshot().sessionOrderByAccount[FLAT_SESSION_ORDER_KEY]).toEqual(['c', 'a', 'b'])
     act(() => { b.store.actions.setArchivedFilter('default') })
-    expect(screen.getAllByRole('treeitem').map(row => row.querySelector('[class*="title"]')?.textContent))
+    expect(screen.getAllByRole('treeitem').map(row => row.querySelector('[class*="truncate"]')?.textContent))
       .toEqual(['c', 'a', 'b'])
   })
 
@@ -1459,7 +1459,7 @@ describe('WorkspaceBrowser', () => {
       useWorkspaces: groups(['old', 'mid']),
     })
     const names = () => screen.getAllByRole('treeitem').filter(row => row.getAttribute('aria-expanded') === null)
-      .map(row => row.querySelector('[class*="title"]')?.textContent)
+      .map(row => row.querySelector('[class*="truncate"]')?.textContent)
     const pick = (name: string) => {
       fireEvent.click(screen.getByRole('button', { name: '视图选项' }))
       fireEvent.click(screen.getByRole('menuitem', { name }))
@@ -1938,9 +1938,9 @@ describe('WorkspaceBrowser', () => {
     try {
       const b = mount()
       const add = screen.getByRole('button', { name: '添加工作区' })
-      const header = add.closest('[class*="sectionHeader"]')!
+      const header = add.closest('[data-sidebar-workspace-header]')!
       // jsdom observes the motion opt-in; the browser suite measures the resulting transitions.
-      const motionEnabled = () => header.className.includes('searchSpacingMotion')
+      const motionEnabled = () => header.className.includes('margin-right_180ms')
       expect(motionEnabled()).toBe(false)
       fireEvent.click(screen.getByRole('button', { name: '搜索会话' }))
       expect(motionEnabled()).toBe(true)
@@ -1960,7 +1960,7 @@ describe('WorkspaceBrowser', () => {
       expect(input.value).toBe('')
       expect(screen.getByRole('button', { name: '搜索会话' }).getAttribute('aria-expanded')).toBe('false')
       expect(screen.getByRole('button', { name: '添加工作区' })).toBe(add)
-      expect(add.closest('[class*="sectionHeader"]')).toBe(header)
+      expect(add.closest('[data-sidebar-workspace-header]')).toBe(header)
       rerender(b, { wide: false })
       fireEvent.click(screen.getByRole('button', { name: '搜索会话' }))
       rerender(b, { wide: true })
@@ -2149,9 +2149,9 @@ describe('WorkspaceBrowser', () => {
     })
     fireEvent.dragStart(source, { dataTransfer: dragData() })
     fireDrag(firstSection, 'dragOver', 105)
-    expect(firstSection.parentElement?.className).toContain('listTopDropActive')
+    expect(firstSection.parentElement?.className).toContain('[&>*:first-child]:before:hidden')
     const marker = firstSection.parentElement?.previousElementSibling
-    expect(marker?.className).toContain('listTopDropIndicator')
+    expect(marker?.className).toContain('-top-2')
   })
 
   it('accepts a document-level drop and commits the last Workspace marker on drag end', () => {
@@ -2689,7 +2689,7 @@ describe('Workspace tree grouping', () => {
   const root = { ...workspace('root', ['root-session'], 'Projects'), path: '/projects' }
   const team = workspace('team', ['team-session'], 'Team')
   const child = { ...workspace('child', ['child-session'], 'Child'), path: '/projects/team/child' }
-  const section = (title: string) => screen.getByText(title).closest<HTMLElement>('[class*="groupSection"]')!
+  const section = (title: string) => screen.getByText(title).closest<HTMLElement>('[style*="--dsh-workspace-indent"]')!
 
   it('adopts a parent directory and preserves its existing draft without confirmation', async () => {
     const b = mount({
@@ -2847,7 +2847,7 @@ describe('Workspace tree grouping', () => {
     })
     expect(screen.queryByText('Child')).toBeNull()
     expect(b.store.getSnapshot().groupExpansion.root).toBe(false)
-    expect(section('Projects').querySelector('[class*="folderActive"]')).not.toBeNull()
+    expect(section('Projects').querySelector('[class*="state-business-primary"]')).not.toBeNull()
   })
 
   it('reveals a search hit without persisting default-expanded ancestors', () => {
@@ -2889,7 +2889,7 @@ describe('Workspace tree grouping', () => {
 
 describe('Sidebar header actions', () => {
   const header = (): HTMLElement => document.querySelector<HTMLElement>('[data-sidebar-workspace-header]')!
-  const cluster = (): HTMLElement => screen.getByRole('button', { name: '视图选项' }).closest<HTMLElement>('[class*="headerActions"]')!
+  const cluster = (): HTMLElement => screen.getByRole('button', { name: '视图选项' }).closest<HTMLElement>('[class*="max-w-[60px]"]')!
   const tags = (): string[] => [...header().children].map(child => child.tagName.toLowerCase())
   const buttons = (): string[] => [...header().querySelectorAll('button')].map(button => button.getAttribute('aria-label') ?? button.textContent)
   /** The header's markup without the ids React generates for each mount. */
@@ -2961,7 +2961,7 @@ describe('Sidebar header actions', () => {
     expect(list.style.getPropertyValue('--workspace-header-action-count')).toBe('2')
     expect(slots.owners.at(-1)).toMatchObject({ busy: false })
     // The expanded search hides both clusters, which takes their controls out of the focus order.
-    const hidden = (element: Element): boolean => element.className.includes('headerActionsHidden')
+    const hidden = (element: Element): boolean => element.className.includes('pointer-events-none')
     expect([hidden(cluster()), hidden(list)]).toEqual([false, false])
     fireEvent.click(screen.getByRole('button', { name: '搜索会话' }))
     expect([hidden(cluster()), hidden(list)]).toEqual([true, true])

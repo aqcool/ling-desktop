@@ -19,6 +19,7 @@ import {
   launchWebScaffold, watchConsole, webSnapshotMode, type WebScaffold,
 } from './scaffold.ts'
 import {
+  openConversationView,
   connectFreshWorkspace, newEnglishPage, pinBrowserClock, pinHostClock, saveFailureShot,
 } from './support.ts'
 
@@ -152,9 +153,7 @@ describe('web e2e: Statistics view', () => {
 
   it('renders the measured context, timing, cache, and tool columns', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-client-ui-stats-panel'))
-    await page.getByRole('tab', { name: 'Statistics', exact: true }).click()
-    const table = page.locator('table[aria-label="Statistics"]')
-    await table.waitFor({ timeout: 10_000 })
+    const table = await showStatistics()
     expect(await table.getByRole('columnheader', { name: 'Context', exact: true }).count()).toBe(1)
     expect(await table.getByRole('columnheader', { name: 'Output', exact: true }).count()).toBe(1)
     expect(await table.getByRole('columnheader', { name: 'Cache hit', exact: true }).count()).toBe(1)
@@ -178,18 +177,11 @@ describe('web e2e: Statistics view', () => {
     await compareOrRefreshGolden(PANEL_EXPECTED, snapshot, MODE)
   }, 60_000)
 
-  /** Open the Statistics view from the conversation tab row and wait for its table. */
+  /** Open the Statistics view from the session menu and wait for its table. */
   async function showStatistics() {
     const table = page.locator('table[aria-label="Statistics"]')
     if (!await table.isVisible().catch(() => false)) {
-      const tab = page.getByRole('tab', { name: 'Statistics', exact: true })
-      if (await tab.isVisible().catch(() => false)) {
-        await tab.click()
-      } else {
-        // Phone widths keep the active view reachable through the tabs overflow menu.
-        await page.getByRole('button', { name: 'More conversation views', exact: true }).click()
-        await page.getByRole('menuitemradio', { name: 'Statistics', exact: true }).click()
-      }
+      await openConversationView(page, 'Statistics')
     }
     await table.waitFor({ timeout: 10_000 })
     return table

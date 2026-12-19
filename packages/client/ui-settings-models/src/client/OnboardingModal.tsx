@@ -2,8 +2,8 @@
 
 import { useEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
-import { Modal } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import css from './OnboardingModal.module.css'
+import { DialogContent, Dialog, DialogTitle } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import css from './OnboardingModal.styles.ts'
 
 const ignoreImplicitDismiss = (): void => {}
 
@@ -36,17 +36,16 @@ export function OnboardingModal({
   }, [focusTitle])
 
   return (
-    <Modal
-      open
-      title={title}
-      onClose={ignoreImplicitDismiss}
-      headless
-      className={css.dialog as string}
-    >
-      <div className={css.content}>
-        <h2 ref={titleRef} className={css.title} tabIndex={focusTitle ? -1 : undefined}>{title}</h2>
-        <div className={css.body}>{children}</div>
-      </div>
-    </Modal>
+    <Dialog open onOpenChange={ignoreImplicitDismiss}>
+      <DialogContent aria-label={title}
+        aria-describedby={undefined} showCloseButton={false} className={'flex max-h-[calc(100dvh-48px)] flex-col overflow-hidden gap-0 p-0 ' + (css.dialog)}>
+        <DialogTitle asChild><span className="sr-only">{title}</span></DialogTitle>
+        <div className={css.content}>
+          <h2 ref={titleRef} className={css.title} tabIndex={focusTitle ? -1 : undefined}>{title}</h2>
+          <div className={css.body}>{children}</div>
+        </div>
+
+      </DialogContent>
+    </Dialog>
   )
 }

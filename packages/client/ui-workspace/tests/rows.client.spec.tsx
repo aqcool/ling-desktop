@@ -7,7 +7,8 @@ import type { WorkspaceId } from '@deepseek-ai/dsh-api-workspace-controller/clie
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import { allowAllAccess, makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
 import { en as commonEn } from '@deepseek-ai/dsh-client-locale/src/locales/en.ts'
-import { HoverCardGroup, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { HoverCardGroup } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { Tooltip } from '../../ui-primitives/tests/fixtures/Tooltip.tsx'
 import type { PropsRenderSlots } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { zh as commonZh } from '@deepseek-ai/dsh-client-locale/src/locales/zh.ts'
 import type { RowDragProps } from '../src/client/rows/Rows.tsx'
@@ -16,7 +17,6 @@ import {
 } from '../src/client/rows/Rows.tsx'
 import type { GroupNode, SearchResultNode, SessionNode } from '../src/client/tree.ts'
 import { en, zh } from '../src/client/locales.ts'
-import rowCss from '../src/client/rows/Rows.module.css'
 import { renderMenuButton } from './menu-button.tsx'
 
 afterEach(cleanup)
@@ -276,7 +276,7 @@ describe('workspace browser rows', () => {
     // The cell is the row's first element and holds nothing while the row is
     // idle without an occupant; the title, whose text sits in an inner span, follows it.
     const cell = screen.getByText('Flat Session').parentElement?.previousElementSibling
-    expect(cell?.className).toMatch(/slot/)
+    expect(cell?.className).toContain('w-4')
     expect(cell?.children).toHaveLength(0)
 
     view.rerender(<SessionNodeItem node={{ ...idle, running: true }} currentId={undefined} now={0}
@@ -484,9 +484,9 @@ describe('workspace browser rows', () => {
     const opener = openMenu.mock.lastCall?.[2] as string
     // The conversation title opens a menu for the same Session under its own opener.
     view.rerender(<SessionNodeItem {...props} useContextMenuOpener={select => select('conversation-title')} />)
-    expect(row.className).not.toContain(rowCss.menuOpen)
+    expect(row.classList.contains('bg-[var(--dsw-alias-interactive-bg-hover)]')).toBe(false)
     view.rerender(<SessionNodeItem {...props} useContextMenuOpener={select => select(opener)} />)
-    expect(row.className).toContain(rowCss.menuOpen)
+    expect(row.classList.contains('bg-[var(--dsw-alias-interactive-bg-hover)]')).toBe(true)
   })
 
   it('shows the green unread dot only on an unread session (live activity wins the slot)', () => {
@@ -632,10 +632,10 @@ describe('workspace browser rows', () => {
     // A menu for the same Workspace opened by another element leaves the row unchanged.
     view.rerender(<ProjectRowItem group={group} onToggle={onToggle} onCreate={vi.fn()} t={t}
       useContextMenuOpener={select => select('elsewhere')} />)
-    expect(screen.getByRole('treeitem').className).not.toContain(rowCss.menuOpen)
+    expect(screen.getByRole('treeitem').classList.contains('bg-[var(--dsw-alias-interactive-bg-hover)]')).toBe(false)
     view.rerender(<ProjectRowItem group={group} onToggle={onToggle} onCreate={vi.fn()} t={t}
       useContextMenuOpener={select => select(opener)} />)
-    expect(screen.getByRole('treeitem').className).toContain(rowCss.menuOpen)
+    expect(screen.getByRole('treeitem').classList.contains('bg-[var(--dsw-alias-interactive-bg-hover)]')).toBe(true)
   })
 
   it('workspace row offers only the actions its Workspace access snapshot allows', () => {
@@ -964,7 +964,7 @@ describe('workspace browser rows', () => {
     render(<SessionNodeItem node={node} currentId={undefined} now={0} onOpen={onOpen} renderSlot={renderSlot} t={t} />)
     const trigger = screen.getByRole('button', { name: '会话“One”的操作' })
     const quick = screen.getByRole('button', { name: 'Quick action' })
-    const actionsArea = trigger.closest('[class*="rowActions"]')
+    const actionsArea = trigger.closest('[class*="gap-3"]')
     expect(actionsArea).not.toBeNull()
     expect(actionsArea?.contains(quick)).toBe(true)
     expect(trigger.compareDocumentPosition(quick) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
@@ -1104,9 +1104,8 @@ describe('workspace browser rows', () => {
       expect(row.querySelector('[data-state="ongoing"]')).toBeNull()
       expect(row.textContent).toContain(label)
       expect(title.nextElementSibling?.textContent).toBe(compactLabel)
-      expect(rowCss.timestamp).toBeTypeOf('string')
-      expect(title.nextElementSibling?.firstElementChild?.classList.contains(rowCss.timestamp!)).toBe(false)
-      expect(row.querySelector('[class*="time"]')?.getAttribute('aria-hidden')).toBe('true')
+      expect(title.nextElementSibling?.firstElementChild?.className).not.toContain('[@media(hover:none)]:hidden')
+      expect(title.nextElementSibling?.firstElementChild?.getAttribute('aria-hidden')).toBe('true')
       expect(row.textContent).not.toContain('刚刚')
 
       view.rerender(<SessionNodeItem node={{ ...node, running: false }} currentId={undefined} now={0}
@@ -1242,7 +1241,7 @@ describe('workspace browser rows', () => {
     rerender(
       <SessionNodeItem node={node} currentId={undefined} now={0} onOpen={vi.fn()} drag={after} t={t} />,
     )
-    expect(screen.getByRole('treeitem').className).toMatch(/dropAfter/)
+    expect(screen.getByRole('treeitem').className).toContain('after:bottom-[-7px]')
   })
 
   it('marks a pinned row and keeps it draggable', () => {
@@ -1283,7 +1282,7 @@ describe('workspace browser rows', () => {
     render(<SessionNodeItem node={node} currentId={undefined} now={0} onOpen={vi.fn()}
       drag={dragProps()} t={t} />)
     const row = screen.getByRole('treeitem')
-    expect(row.className).toMatch(/archived/)
+    expect(row.querySelector('[class*="label-caption"]')).not.toBeNull()
     expect(row.getAttribute('draggable')).toBe('false')
     // No leading marker: the grayed row alone carries the archived look, and
     // the pin marker stays off an archived row.
@@ -1351,7 +1350,7 @@ describe('workspace browser rows', () => {
     render(<SearchResultItem result={result} currentId={undefined}
       onOpen={vi.fn()} onUnarchive={vi.fn()} useSessionAccess={allowAllAccess.useSessionAccess} t={t} />)
     const row = screen.getByRole('treeitem')
-    expect(row.className).toMatch(/archived/)
+    expect(row.querySelector('[class*="label-caption"]')).not.toBeNull()
     // No leading marker: the grayed row alone carries the archived look.
     expect(screen.queryByRole('img', { name: '已归档' })).toBeNull()
   })
@@ -1387,7 +1386,7 @@ describe('session row decoration seats', () => {
     const icon = view.container.querySelector('[data-seat="sidebar.session.row.trailing"]')!
     expect(renderSlot).toHaveBeenCalledWith('sidebar.session.row.trailing', { sessionId: idle.id })
     expect(icon.previousElementSibling?.textContent).toBe('刚刚')
-    expect(icon.parentElement?.className).toContain('rowResting')
+    expect(icon.parentElement?.className).toContain('group-hover:hidden')
     expect(icon.nextElementSibling?.getAttribute('aria-label') ?? null).toBe(archived ? null : '已置顶')
     view.rerender(<SessionNodeItem node={{ ...idle, blank: true }} currentId={undefined} now={0}
       onOpen={vi.fn()} renderSlot={renderSlot} t={t} />)

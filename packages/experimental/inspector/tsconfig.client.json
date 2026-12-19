@@ -6,7 +6,9 @@
     "tsBuildInfoFile": "lib/tsconfig.client.tsbuildinfo"
   },
   "files": [
-    "src/css-modules.d.ts",
+    "src/client/bottom/page.styles.ts",
+    "src/client/launcher/launcher.styles.ts",
+    "src/client/settings/settings.styles.ts",
     "src/client/bottom/page.tsx",
     "src/client/contract.ts",
     "src/client/bottom/resize.tsx",

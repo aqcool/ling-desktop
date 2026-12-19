@@ -10,7 +10,7 @@ import type { PaneCallbacks } from './render.ts'
 import { FloatHeader, floatStyle, useFloatGestures } from './FloatLayer.tsx'
 import { TabBody } from './TabBody.tsx'
 import { PaneDropHints, TabPanel, TabStrip } from './TabPanel.tsx'
-import css from './dockkit.module.css'
+import css from './dockkit.styles.ts'
 
 /** Host policy for lazily retaining a tab body without reparenting it. */
 export interface TabRetention {
@@ -79,15 +79,16 @@ function TabHost({ state, callbacks, intents, tab, pane, column, floats, focusRe
   const rect = floating ? floats.rectOf(pane.id, floatRect(pane)) : undefined
   const depth = lifted === undefined ? state.floats.indexOf(pane.id) + 1 : state.floats.length + 1
   return (
-    <div className={clsx(css.tabCell, floating && css.floatingCell)} hidden={!selected}
+    <div className={clsx('row-start-1', css.tabCell, floating && css.floatingCell)} hidden={!selected}
       data-dockkit-host={floating ? 'float' : 'dock'} data-dockkit-column={floating ? undefined : column}
-      style={{ gridColumn: floating ? 1 : column * 2 + 1, gridRow: 1, order: floating ? depth : 0 }}>
+      style={{ gridColumn: floating ? 1 : column * 2 + 1, order: floating ? depth : 0 }}>
       <section ref={host} tabIndex={-1} className={clsx(css.tabHost, floating ? css.float : css.pane)}
         aria-hidden={!visible || undefined}
         data-dockkit-content={tab.id}
         data-dockkit-pane={!floating && selected ? pane.id : undefined}
         data-dockkit-pane-active={!floating && state.activePaneId === pane.id || undefined}
         data-dockkit-float={floating ? pane.id : undefined}
+        data-window-drag-exclude={floating || undefined}
         data-dockkit-float-active={floating && state.activePaneId === pane.id || undefined}
         data-dockkit-column={!floating ? column : undefined}
         style={rect === undefined ? undefined : floatStyle(rect, lifted !== undefined)}
@@ -149,12 +150,13 @@ export function TabLayout(props: LayoutProps): ReactNode {
           column={panes.findIndex(candidate => candidate.id === pane.id)} floats={floats} focusRequest={focusRequest} offsets={offsets} />
       })}
       {panes.filter(pane => pane.tabs.length === 0).map(pane => (
-        <div key={pane.id} className={css.emptyTabHost} data-dockkit-empty style={{ gridColumn: panes.indexOf(pane) * 2 + 1, gridRow: 1 }}>
+        <div key={pane.id} className={clsx('row-start-1', css.emptyTabHost)} data-dockkit-empty style={{ gridColumn: panes.indexOf(pane) * 2 + 1 }}>
           <TabPanel state={state} pane={pane} callbacks={callbacks} />
         </div>
       ))}
-      {root.kind === 'split' && <div className={clsx(css.divider, css.tabLayoutDivider)}
-        data-dockkit-divider={`${root.id}:0`} style={{ gridColumn: 2, gridRow: 1 }}
+      {root.kind === 'split' && <div className={clsx('col-start-2 row-start-1', css.divider, css.tabLayoutDivider)}
+        data-dockkit-divider={`${root.id}:0`}
+        data-window-drag-exclude
         onPointerDown={(event) => { callbacks.onDividerPressed(root.id, 0, event) }} />}
     </div>
   )

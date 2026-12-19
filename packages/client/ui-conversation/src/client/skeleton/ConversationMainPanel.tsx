@@ -1,7 +1,8 @@
 import type { ConversationSlotProps } from '../contract/slots.ts'
+import clsx from 'clsx'
 import { conversationPhase } from '../contract/snapshot.ts'
 import { ConversationWidthControls } from './ConversationWidthControls.tsx'
-import css from './ConversationRoot.module.css'
+import css from './ConversationRoot.styles.ts'
 
 const CONTENT_SLOTS = { widthControls: ConversationWidthControls }
 
@@ -35,7 +36,7 @@ export function ConversationMainPanel(props: ConversationSlotProps) {
   const phase = settling ? 'settling' : hero ? 'hero' : 'active'
 
   return (
-    <div className={css.root} data-phase={phase}>
+    <div className={clsx('relative flex h-full min-w-0 flex-col bg-background', css.root)} data-phase={phase}>
       {renderSlot('conversation.header', {})}
       {renderFactorySlot('conversation.content', {
         variant: 'main',
@@ -45,6 +46,7 @@ export function ConversationMainPanel(props: ConversationSlotProps) {
       }, {
         slots: CONTENT_SLOTS,
       })}
+      {sessionId !== undefined && renderSlot('conversation.bottom', {})}
     </div>
   )
 }

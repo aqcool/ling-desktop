@@ -1,11 +1,8 @@
-/** Settings carrier geometry is independent of contributed launcher markup. */
-import { readFileSync } from 'node:fs'
 import { expect, it } from 'vitest'
+import styles from '../src/client/SettingsRoot.styles.ts'
 
-const css = readFileSync(new URL('../src/client/SettingsRoot.module.css', import.meta.url), 'utf8')
-
-it('keeps the indicator carrier full-width without inspecting account state', () => {
-  expect(css).toMatch(/\.triggerRow\s*\{[^}]*width: 100%;[^}]*margin: 4px 0;/)
-  expect(css).not.toContain('data-signed-out')
-  expect(css).toMatch(/\.triggerRow\.railRow\s*\{[^}]*width: 36px;/)
+it('aligns the settings carrier with the expanded navigation rows', () => {
+  expect(styles.triggerRow.split(/\s+/)).toEqual(expect.arrayContaining(['w-auto', 'mx-[var(--dsh-sidebar-paint-inset)]', 'my-1']))
+  expect(styles.railRow.split(/\s+/)).toEqual(expect.arrayContaining(['[.ling-settings-root-trigger-row&]:w-9']))
+  expect(Object.values(styles).join(' ')).not.toContain('data-signed-out')
 })

@@ -43,6 +43,9 @@
         - button "修改新建终端快捷键"
         - text: "新建终端 ⌃ `"
       - listitem:
+        - button "修改切换终端快捷键"
+        - text: 切换终端 暂无快捷键
+      - listitem:
         - button "修改分栏快捷键"
         - text: 分栏 ⌘ \
       - listitem:

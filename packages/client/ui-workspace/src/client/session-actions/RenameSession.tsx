@@ -1,10 +1,10 @@
 /** Rename dialog shared by Session menus, shortcuts, and title double-clicks. */
 import { useCallback, useRef, useState } from 'react'
-import { Button, Modal } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { DialogContent, Dialog, UiButton, DialogFooter, DialogHeader, DialogTitle, UiInput } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type {
   SessionRenameDialogInjected, SessionRenameDialogProps, SessionRenameTarget,
 } from '../contract/slots.ts'
-import css from '../rows/WorkspaceBrowser.module.css'
+import { RENAME_ERROR_CLASS, RENAME_INPUT_CLASS } from '../rows/WorkspaceDialogs.tsx'
 
 /**
  * The `shell.overlay` entry: nothing while no rename is requested, otherwise
@@ -59,37 +59,42 @@ function RenameForm({ request, renameSession, onSettle, t }: {
       setError(reason instanceof Error ? reason.message : String(reason))
     })
   }, [blocked, onSettle, renameSession, request.sessionId, trimmed])
+  const sessionNameHandlers = {
+    onFocus: (e) => { e.target.select() },
+    onChange: (e) => { setDraft(e.target.value); setError(null) },
+    onCompositionStart: () => { composingRef.current = true },
+    onCompositionEnd: () => { composingRef.current = false },
+    onKeyDown: (e) => {
+      if (e.key === 'Enter' && !composingRef.current) {
+        e.preventDefault()
+        confirm()
+      }
+    },
+  } satisfies React.ComponentProps<typeof UiInput>
   return (
-    <Modal
-      open
-      onClose={close}
-      closeLabel={t('close')}
-      title={t('rename.session.title')}
-      footer={(
-        <>
-          <Button variant="outline" disabled={renaming} onClick={close}>{t('cancel')}</Button>
-          <Button variant="primary" disabled={blocked} onClick={confirm}>{t('rename')}</Button>
-        </>
-      )}
-    >
-      <input
-        className={css.renameInput}
-        value={draft}
-        aria-label={t('field.sessionName')}
-        data-modal-autofocus
-        disabled={renaming}
-        onFocus={(e) => { e.target.select() }}
-        onChange={(e) => { setDraft(e.target.value); setError(null) }}
-        onCompositionStart={() => { composingRef.current = true }}
-        onCompositionEnd={() => { composingRef.current = false }}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' && !composingRef.current) {
-            e.preventDefault()
-            confirm()
-          }
-        }}
-      />
-      {error !== null && <div className={css.renameError} role="alert">{error}</div>}
-    </Modal>
+    <Dialog open onOpenChange={close}>
+      <DialogContent className="flex max-h-[calc(100dvh-48px)] flex-col overflow-hidden" aria-label={t('rename.session.title')} aria-describedby={undefined} closeLabel={t('close')}>
+        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
+          <DialogHeader className="pr-6">
+            <DialogTitle>{t('rename.session.title')}</DialogTitle>
+          </DialogHeader>
+          <div>
+            <UiInput
+              className={RENAME_INPUT_CLASS}
+              value={draft}
+              aria-label={t('field.sessionName')}
+              data-modal-autofocus
+              disabled={renaming}
+              {...sessionNameHandlers}
+            />
+            {error !== null && <div className={RENAME_ERROR_CLASS} role="alert">{error}</div>}
+          </div>
+        </div>
+        <DialogFooter>
+          <UiButton type="button" variant="outline" disabled={renaming} onClick={close}>{t('cancel')}</UiButton>
+          <UiButton type="button" disabled={blocked} onClick={confirm}>{t('rename')}</UiButton>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   )
 }

@@ -5,7 +5,7 @@
  */
 
 import { useCallback, useId, useRef, useState, type ReactNode } from 'react'
-import { Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { TooltipContent, UiButton, TooltipTrigger, UiTooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ChangeRequestSnapshot } from '@deepseek-ai/dsh-experimental-forge/types'
 import { StatusMark } from './ChangeRequestCard.tsx'
@@ -14,7 +14,7 @@ import { useMinuteClock } from './minute-clock.ts'
 import { useOverlayDismiss } from './overlay-dismiss.ts'
 import { ReviewStatus, type StatusActions } from './review-page/ReviewStatus.tsx'
 import type { ChangeRequestEntry } from './status.ts'
-import css from './ChangeStatus.module.css'
+import css from './ChangeStatus.styles.ts'
 
 /** What the status blocks need beyond the change request: the language of numbers, the pointer, and the actions they run. */
 export interface ChangeStatusFacts {
@@ -64,14 +64,18 @@ export function ChangeStatus({ entry, snapshot, locale, coarsePointer, actions, 
   const close = useCallback((): void => { setOpen(false) }, [])
   const dismiss = useOverlayDismiss(open, close, panel, button)
   const label = t('change.status')
+  const handleButtonClick = useCallback(() => { setOpen(!open) }, [setOpen, open])
   return (
     <span className={css.control} onPointerDownCapture={dismiss.onPointerDownCapture} onKeyDown={dismiss.onKeyDown}>
-      <Tooltip label={label} side="bottom" portal delayMs={500} disabled={open}>
-        <button ref={button} type="button" className={css.toggle} aria-label={label} aria-expanded={open}
-          aria-controls={open ? id : undefined} data-forge-change-status="" onClick={() => { setOpen(!open) }}>
-          <StatusMark snapshot={snapshot} />
-        </button>
-      </Tooltip>
+      <UiTooltip delayMs={500} disabled={open}>
+        <TooltipTrigger asChild>
+          <UiButton variant="ghost" size="sm" ref={button} type="button" className={css.toggle} aria-label={label} aria-expanded={open}
+            aria-controls={open ? id : undefined} data-forge-change-status="" onClick={handleButtonClick}>
+            <StatusMark snapshot={snapshot} />
+          </UiButton>
+        </TooltipTrigger>
+        <TooltipContent side="bottom" portal>{label}</TooltipContent>
+      </UiTooltip>
       {open && (
         <div ref={panel} id={id} className={css.panel} role="group" aria-label={label} tabIndex={-1}
           data-forge-change-status-menu="">

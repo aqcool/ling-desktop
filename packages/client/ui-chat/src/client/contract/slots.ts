@@ -85,7 +85,7 @@ export interface QuotaNoticeState {
   seq: number
 }
 
-/** Original and display-ready reasoning offered to the expanded Body Slot. */
+/** Original and display-ready reasoning offered to the reasoning Body Slot. */
 export interface ReasoningBodyOwnerProps {
   /** Complete or streaming model output. */
   readonly rawText: string
@@ -502,9 +502,9 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
      */
     'conversation.chat.commandview': { kind: 'keyed'; scope: 'session'; owner: CommandRowOwnerProps }
     /**
-     * Expanded reasoning body with raw and display-ready text. The official entry
-     * has priority 100 and calls the reasoning Content Factory; smaller priority
-     * values replace it. Contributions must preserve access to untranslated display text.
+     * Reasoning body with raw and display-ready text. The default disclosure has
+     * priority 100. Replacements can use the Markdown content factory and must
+     * preserve access to untranslated display text.
      */
     'conversation.chat.reasoning.body': { kind: 'single'; scope: 'session'; owner: ReasoningBodyOwnerProps }
     /**

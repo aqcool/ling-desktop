@@ -120,14 +120,12 @@ The `sessionPanelActivities` service keeps registered activities and, for each S
 | [`src/client/sections.ts`](src/client/sections.ts) | Unified section roster projection, the reader's stored order with Environment held first, and the move that changes it |
 | [`src/client/SessionPanel.tsx`](src/client/SessionPanel.tsx) | The panel, its dock probe, collapsible section titles with handle-only drag reordering, weighted auto-collapse budgeting, and Escape handling |
 | [`src/client/ActivitySection.tsx`](src/client/ActivitySection.tsx) | Unified live activity list renderer, weighted auto-collapse selection, automatic timers, stop confirmation, and hover, drawer, and row-end control wiring |
-| [`src/client/ActivitySection.module.css`](src/client/ActivitySection.module.css) | Activity row layout, stop pill visibility, the row-end control column, fold toggle alignment, and expanded content spacing |
 | [`src/client/ActivityStatusIcon.tsx`](src/client/ActivityStatusIcon.tsx) | Seven-state activity status glyph component (`running`, `attention`, `waiting`, `done`, `failed`, `canceled`, `inactive`) |
-| [`src/client/ActivityStatusIcon.module.css`](src/client/ActivityStatusIcon.module.css) | Semantic status icon colors |
 | [`src/client/SessionPanelToggle.tsx`](src/client/SessionPanelToggle.tsx) | The header toggle and the Session island's markup |
 | [`src/client/glow.ts`](src/client/glow.ts) | The border glow's rounded-rectangle track, resize remapping, and Web Animation controller |
 | [`src/client/activities.ts`](src/client/activities.ts) | The `sessionPanelActivities` service, structural deduplication, fallback timestamps, and per-Session item cache |
 | [`src/client/island.ts`](src/client/island.ts) | Derived Session island snapshot in section order with identity-stable ongoing counts |
-| [`src/client/SessionPanel.module.css`](src/client/SessionPanel.module.css) | The panel's geometry, the dock probe, the request for the transcript's room, section header controls, and the rules for marked rows |
+| [`src/client/SessionPanel.styles.ts`](src/client/SessionPanel.styles.ts) | The panel's geometry, the dock probe, the request for the transcript's room, section header controls, and the rules for marked rows |
 | [`src/client/ProjectRow.tsx`](src/client/ProjectRow.tsx) | The working folder row |
 | [`src/client/PanelFold.tsx`](src/client/PanelFold.tsx) | The fold control of a folded custom list, offered as a Component Factory |
 | [`src/client/PanelDetails.tsx`](src/client/PanelDetails.tsx) | The details in a row's hover card, offered as a Component Factory |

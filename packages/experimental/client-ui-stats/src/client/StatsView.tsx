@@ -4,13 +4,13 @@ import {
   useCallback, useEffect, useLayoutEffect, useRef, useState,
   type ReactElement, type UIEvent,
 } from 'react'
-import { IconChevronDownOutlineRegular, SegmentedControl, Switch } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { Table, TableBody, TableFooter, TableHead, TableHeader, TableRow, UiSwitch, UiButton, IconChevronDownOutlineRegular, SegmentedControl } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { LoadOlderResult } from './stats-contract.ts'
 import { aggregateTotals, turnContext, type ContextMode } from './stats-aggregate.ts'
 import { isNumber } from './stats-usage.ts'
 import { totalsFromProjections } from './stats-totals.ts'
 import type { StatsPreferences } from './stats-preferences-contract.ts'
-import css from './stats.module.css'
+import css from './stats.styles.ts'
 import {
   COLUMNS, EMPTY_STEP_VIEW, LOAD_OLDER_THRESHOLD, TableButton, TotalsRow, createViewState, cx, defaultTurnOpen,
   isTimeRunning, totalSpan, turnRows,
@@ -351,6 +351,8 @@ export function StatsView(props: StatsViewProps): ReactElement {
     readerInput.current = true
     void requestOlder()
   }
+  const buttonHandlers = { onClick: () => { void requestOlder() } } satisfies React.ComponentProps<typeof UiButton>
+  const buttonHandlers2 = { onClick: () => { setOptionsOpen(open => !open) } } satisfies React.ComponentProps<typeof UiButton>
   return (
     <div className={css.root} data-conversation-composer-overlay="">
       <div
@@ -366,34 +368,34 @@ export function StatsView(props: StatsViewProps): ReactElement {
           // Paging is a gesture, so progress and the end of history need no report.
           // A failed page is the one case the reader cannot discover by scrolling.
           <div className={css.older} role="group" aria-label={t('loadOlder.failed')}>
-            <button type="button" className={css.button} onClick={() => { void requestOlder() }}>
+            <UiButton variant="ghost" size="sm" type="button" className={css.button} {...buttonHandlers}>
               {t('loadOlder.failed')}
-            </button>
+            </UiButton>
           </div>
         ) : null}
         {turns.length === 0 ? (
           <div className={css.empty}>{t('empty')}</div>
         ) : (
-          <table className={css.table} aria-label={t('view.stats')}>
+          <Table containerClassName="contents" className={css.table} aria-label={t('view.stats')}>
             <colgroup>
               <col /><col /><col />
               {COLUMNS.map(name => <col key={name} />)}
               <col />
             </colgroup>
-            <thead>
-              <tr>
-                <th className={css.thLeft} title={t('column.scope.title')}>{t('column.scope')}</th>
-                <th className={css.thLeft} title={t('column.prompt.title')}>{t('column.prompt')}</th>
-                <th className={css.thLeft} title={t('column.did.title')}>{t('column.did')}</th>
+            <TableHeader>
+              <TableRow>
+                <TableHead className={css.thLeft} title={t('column.scope.title')}>{t('column.scope')}</TableHead>
+                <TableHead className={css.thLeft} title={t('column.prompt.title')}>{t('column.prompt')}</TableHead>
+                <TableHead className={css.thLeft} title={t('column.did.title')}>{t('column.did')}</TableHead>
                 {COLUMNS.map(name => (
-                  <th key={name} className={css.th} title={t(`column.${name}.title`)}>
+                  <TableHead key={name} className={css.th} title={t(`column.${name}.title`)}>
                     {t(`column.${name}`)}
-                  </th>
+                  </TableHead>
                 ))}
-                <th className={css.th} title={t('column.time.title')}>{t('column.time')}</th>
-              </tr>
-            </thead>
-            <tbody>
+                <TableHead className={css.th} title={t('column.time.title')}>{t('column.time')}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {turns.flatMap(turn => turnRows({
                 turn,
                 t,
@@ -410,26 +412,25 @@ export function StatsView(props: StatsViewProps): ReactElement {
                 onToggleDetail: (stepNumber) => { toggleStepDetail(turn.turn, stepNumber) },
                 onControl: (patch) => { patchStepView(turn.turn, patch) },
               }))}
-            </tbody>
+            </TableBody>
             {totals === null ? null : (
-              <tfoot>
+              <TableFooter>
                 <TotalsRow totals={totals} full={fullTotals !== null} t={t} now={now} />
-              </tfoot>
+              </TableFooter>
             )}
-          </table>
+          </Table>
         )}
       </div>
       <div className={css.toolbar}>
-        <button
+        <UiButton variant="ghost" size="sm"
           type="button"
           className={cx(css.button, css.optionsToggle)}
           aria-expanded={optionsOpen}
           aria-controls="stats-display-options"
-          onClick={() => { setOptionsOpen(open => !open) }}
-        >
+          {...buttonHandlers2}>
           {t('options.toggle')}
           <IconChevronDownOutlineRegular size={12} />
-        </button>
+        </UiButton>
         <div
           id="stats-display-options"
           className={css.controls}
@@ -437,28 +438,25 @@ export function StatsView(props: StatsViewProps): ReactElement {
         >
           <div className={css.control}>
             <span className={css.controlLabel}>{t('table.showTotals')}</span>
-            <Switch
+            <UiSwitch
               checked={view.showTotals}
-              onChange={onShowTotals}
-              label={t('table.showTotals')}
-            />
+              onCheckedChange={onShowTotals}
+              aria-label={t('table.showTotals')} />
           </div>
           <div className={css.control}>
             <span className={css.controlLabel}>{t('event.show')}</span>
-            <Switch
+            <UiSwitch
               checked={view.showEvents}
-              onChange={onShowEvents}
-              label={t('event.show')}
-            />
+              onCheckedChange={onShowEvents}
+              aria-label={t('event.show')} />
           </div>
           <div className={css.control}>
             <span className={css.controlLabel}>{t('context.delta.show')}</span>
-            <Switch
+            <UiSwitch
               checked={view.showContextDelta}
-              onChange={onShowContextDelta}
-              label={t('context.delta.show')}
-              title={t('context.delta.title')}
-            />
+              onCheckedChange={onShowContextDelta}
+              aria-label={t('context.delta.show')}
+              title={t('context.delta.title')} />
           </div>
           <div className={css.control}>
             <span className={css.controlLabel}>{t('contextMode.label')}</span>

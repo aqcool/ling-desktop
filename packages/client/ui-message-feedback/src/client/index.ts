@@ -2,7 +2,7 @@
  * Feedback surface plugin, browser half: the Like/Dislike entry in the
  * conversation.chat.assistant-actions strip, the feedback dialog and its
  * acknowledgement and failure toasts in conversation.input.overlay, and the `/feedback`
- * decoration that opens the dialog from the composer menu or a bare typed
+ * decoration that opens the dialog from a bare typed
  * command. The feedbackUi service opens the same dialog for other plugins.
  * One FeedbackSurface per Session backs every entry in that Session.
  * @module @deepseek-ai/dsh-client-ui-message-feedback/client
@@ -131,7 +131,7 @@ export function apply(ctx: ClientContext): void {
   }, FeedbackDialog))
 
   // The Host keeps `/feedback <text>` for a typed remark; a bare invocation
-  // from the menu or the composer opens the dialog instead.
+  // in the composer opens the dialog instead.
   ctx.inject(['commandUi'], (scope: ClientContext) => {
     scope.effect(() => scope.commandUi.decorate({
       name: 'feedback',

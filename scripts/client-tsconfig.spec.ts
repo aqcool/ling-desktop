@@ -8,13 +8,13 @@ import { describe, expect, it } from 'vitest'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 
-function clientCssDeclarations(): string[] {
+function clientAssetDeclarations(): string[] {
   const clientGroups = ['client', 'computer-use', 'extensions', 'experimental']
   return clientGroups.flatMap((group) => {
     const clientRoot = resolve(root, 'packages', group)
     return readdirSync(clientRoot, { withFileTypes: true })
       .filter(entry => entry.isDirectory())
-      .map(entry => resolve(clientRoot, entry.name, 'src/css-modules.d.ts'))
+      .map(entry => resolve(clientRoot, entry.name, 'src/client-assets.d.ts'))
   })
     .filter(existsSync)
     .map(file => file.replaceAll(sep, '/'))
@@ -22,7 +22,7 @@ function clientCssDeclarations(): string[] {
 }
 
 describe('client TypeScript aggregate', () => {
-  it('loads package CSS declarations without relying on workspace-link realpaths', () => {
+  it('loads package asset declarations without relying on workspace-link realpaths', () => {
     const configPath = resolve(root, 'tsconfig.client.json')
     const read = ts.readConfigFile(configPath, file => ts.sys.readFile(file))
     if (read.error !== undefined) {
@@ -31,8 +31,8 @@ describe('client TypeScript aggregate', () => {
     const parsed = ts.parseJsonConfigFileContent(read.config, ts.sys, root)
     const loaded = parsed.fileNames
       .map(file => file.replaceAll(sep, '/'))
-      .filter(file => file.endsWith('/src/css-modules.d.ts'))
+      .filter(file => file.endsWith('/src/client-assets.d.ts'))
       .sort()
-    expect(loaded).toEqual(clientCssDeclarations())
+    expect(loaded).toEqual(clientAssetDeclarations())
   })
 })

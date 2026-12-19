@@ -915,7 +915,7 @@ function useFactorySlotRuntime(name: string, fallback: FC<InjectedProps>): FC<In
         </FactoryErrorBoundary>
       )
       if (usesFallback) return content
-      return <Anchor data-plugin={localOwner.module ?? ''} data-slot-factory-children={localSlotKey} style={ANCHOR_STYLE}>{content}</Anchor>
+      return <Anchor data-plugin={localOwner.module ?? ''} data-slot-factory-children={localSlotKey} className="contents">{content}</Anchor>
     }
   }, [Anchor, Selected, declared.scope, definition, host, name, usesFallback])
 }
@@ -1080,7 +1080,7 @@ function FactoryOutlet({ name, inputProps, slots: selected = EMPTY_FACTORY_SELEC
       : `session-maybe:${maybeEpoch}`
   const Anchor = definition.inline ? 'span' : 'div'
   return (
-    <Anchor data-plugin={definition.module ?? ''} data-slot-factory={name} style={ANCHOR_STYLE}>
+    <Anchor data-plugin={definition.module ?? ''} data-slot-factory={name} className="contents">
       <FactoryOutletBody key={`${name}:${version}:${scopeIdentity}`} name={name} definition={definition}
         inputProps={inputProps} selected={selected} caller={caller} binding={binding} maybeEpoch={maybeEpoch}
         nextAncestors={nextAncestors} anchor={Anchor} />
@@ -1301,7 +1301,7 @@ function composeHocLayers(
     const Layer = hocLayer(host, slotKey, spec, entry, renderInner)
     return (owner, children) => {
       const body = <Layer owner={owner}>{children}</Layer>
-      return index === 0 ? body : <Anchor data-plugin={entry.module ?? ''} data-slot-children={slotKey} style={ANCHOR_STYLE}>{body}</Anchor>
+      return index === 0 ? body : <Anchor data-plugin={entry.module ?? ''} data-slot-children={slotKey} className="contents">{body}</Anchor>
     }
   }, renderHocContent)
 }
@@ -1386,14 +1386,6 @@ function HocOutlet({ ownerProps, renderLayers, children }: {
   return <HocOutletBoundary>{renderLayers(ownerProps, children)}</HocOutletBoundary>
 }
 
-/**
- * Anchor style shared by every outlet wrapper: `display:contents` keeps the
- * wrapper out of layout (grid/flex parents see the slot's own children), so
- * the anchor is purely addressable surface. Module-level constant — a stable
- * reference so the wrapper never diffs its style prop.
- */
-const ANCHOR_STYLE = { display: 'contents' } as const
-
 function SlotOutlet({ slotKey, ownerProps, opts, declaredInline, moduleName }: {
   slotKey: string
   ownerProps: object
@@ -1422,7 +1414,7 @@ function SlotOutlet({ slotKey, ownerProps, opts, declaredInline, moduleName }: {
   // never flickers with registration churn.
   if (spec === undefined) {
     const Anchor = declaredInline ? 'span' : 'div'
-    return <Anchor data-slot={slotKey} style={ANCHOR_STYLE} />
+    return <Anchor data-slot={slotKey} className="contents" />
   }
   return renderOutletContent(host, slotKey, ownerProps, opts, scopeBinding, spec, moduleName)
 }
@@ -1439,7 +1431,7 @@ function renderOutletContent(
 ): ReactNode {
   const Anchor = spec.inline === true ? 'span' : 'div'
   const outlet = (content: ReactNode, rootModule?: string) => (
-    <Anchor data-plugin={rootModule} data-slot={slotKey} style={ANCHOR_STYLE}>{content}</Anchor>
+    <Anchor data-plugin={rootModule} data-slot={slotKey} className="contents">{content}</Anchor>
   )
   if (spec.kind === 'chain' && opts?.fallbackOnly === true) {
     return outlet(renderChainResult(slotKey, null, opts, Anchor, moduleName), moduleName)
@@ -1451,7 +1443,7 @@ function renderOutletContent(
     const { render, layers } = hocChainFor(host, slotKey, spec, opts?.entryKey)
     const outer = layers[0]
     const children = outer === undefined ? opts?.children
-      : <Anchor data-plugin={moduleName} data-slot-children={slotKey} style={ANCHOR_STYLE}>{opts?.children}</Anchor>
+      : <Anchor data-plugin={moduleName} data-slot-children={slotKey} className="contents">{opts?.children}</Anchor>
     return outlet(
       <HocOutlet ownerProps={ownerProps} renderLayers={render}>{children}</HocOutlet>,
       outer === undefined ? moduleName : outer.module ?? '',
@@ -1557,7 +1549,7 @@ function renderOutletContent(
     <>
       {list.map((item, i) => item.entry !== undefined
         ? (
-          <Anchor data-plugin={item.entry.module ?? ''} data-slot-item="" style={ANCHOR_STYLE} key={`e${entryKeyOf(item.entry)}`}>
+          <Anchor data-plugin={item.entry.module ?? ''} data-slot-item="" className="contents" key={`e${entryKeyOf(item.entry)}`}>
             {guarded(item.entry)}
           </Anchor>
         )
@@ -1637,7 +1629,7 @@ function renderChainResult(
       <Anchor
         data-plugin={moduleName}
         data-chain-overlay-fallback={slotKey}
-        style={{ display: elected === null ? 'contents' : 'none' }}
+        className={elected === null ? 'contents' : 'hidden'}
       >
         {opts.fallback ?? null}
       </Anchor>
@@ -1665,7 +1657,7 @@ function RootOutlet({ ownerProps }: { ownerProps: object }) {
   // Same anchor contract as SlotOutlet: 'root' is a slot like any other, and
   // display:contents keeps the wrapper out of the shell's layout.
   return (
-    <div data-plugin={entry.module ?? ''} data-slot="root" style={ANCHOR_STYLE}>
+    <div data-plugin={entry.module ?? ''} data-slot="root" className="contents">
       <RootEntryOutlet key={entryKeyOf(entry)} entry={entry} ownerProps={ownerProps} />
     </div>
   )

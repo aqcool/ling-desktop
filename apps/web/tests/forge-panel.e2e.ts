@@ -2763,7 +2763,7 @@ it.skipIf(MODE === 'record')('keeps long branch details accessible by touch and 
       await page.setViewportSize({ width, height: 844 })
       await chip.scrollIntoViewIfNeeded()
       await expect.poll(() => option.evaluate((element) => {
-        const row = element.closest('[class*="heroWorkspaceRow"]')!
+        const row = element.closest('[data-slot="ai-composer-tray-header"]')!
         const ancestors: Element[] = []
         for (let node: Element | null = row; node !== null; node = node.parentElement) ancestors.push(node)
         return {

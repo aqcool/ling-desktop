@@ -3,13 +3,16 @@
  * repositories, one foldable section per list with its items and empty state, and one notice per host that could not be read.
  */
 
+import {
+  InputGroupAddon, InputGroupInput, InputGroup, TooltipContent, UiButton, TooltipTrigger, UiTooltip, MenuNavigation,
+  DropdownMenu, pulseMotion, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { useCallback, useMemo, useRef, useState, type ChangeEvent, type KeyboardEvent, type ReactNode } from 'react'
 import clsx from 'clsx'
 import {
-  Button, HoverCard, IconCheckOutlineRegular, IconChevronDownOutlineRegular, IconChevronsUpDownOutlineRegular, IconEditOutlineRegular,
-  IconFlatListOutlineRegular, IconFolderCloseRegular,
-  IconLayersOutlineRegular, IconSearchOutlineRegular, IconSlidersTwoOutlineRegular, IconUserOutlineRegular, IconUsersOutlineRegular,
-  Input, MarqueeText, Menu, Tooltip, useHoverMarquee, type MenuEntry,
+  HoverCard, IconCheckOutlineRegular, IconChevronDownOutlineRegular, IconChevronsUpDownOutlineRegular, IconEditOutlineRegular,
+  IconFlatListOutlineRegular, IconFolderCloseRegular, IconLayersOutlineRegular, IconSearchOutlineRegular,
+  IconSlidersTwoOutlineRegular, IconUserOutlineRegular, IconUsersOutlineRegular, MarqueeText, useHoverMarquee,
+  type MenuEntry,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { TextSearchIndex } from '@deepseek-ai/dsh-util-text-search'
@@ -27,8 +30,8 @@ import {
   type ReviewHostFailure, type ReviewItem, type ReviewRepository, type ReviewScope, type ReviewSection,
 } from './review-lists.ts'
 import type { ReviewView } from './review-store.ts'
-import loading from '../ChangesLoading.module.css'
-import css from './ReviewPage.module.css'
+import loading from '../ChangesLoading.styles.ts'
+import css from './ReviewPage.styles.ts'
 
 type Translate = PropsLocale<typeof NS>['t']
 
@@ -238,26 +241,39 @@ function FilterMenu(props: Pick<ReviewListProps, 'frame' | 'scope' | 'repositori
       onScope(choices[Number(value || NaN)] ?? null)
     }
   }, [choices, directOnly, onAuthor, onOrder, onScope, onToggleDirect, onToggleState, onView, writers])
+  const filterHandlers = { onClick: () => { setOpen(!open) } } satisfies React.ComponentProps<typeof UiButton>
   return (
-    <Menu
-      open={open}
-      onClose={close}
-      portal
-      dense
-      align="end"
-      submenuBackLabel={t('reviewPage.filter.back')}
-      anchor={(
-        <Tooltip label={t('reviewPage.filter')} side="bottom">
-          <button type="button" className={clsx(css.iconButton, active && css.iconButtonActive)} aria-label={t('reviewPage.filter')}
-            aria-haspopup="menu" aria-expanded={open} onClick={() => { setOpen(!open) }}>
-            <IconSlidersTwoOutlineRegular size={16} />
-          </button>
-        </Tooltip>
-      )}
-      items={items}
-      selectedIds={[`view:${view}`, ...states.map(name => `state:${name}`), directOnly ? 'requests:direct' : 'requests:all']}
-      onSelect={select}
-    />
+    <DropdownMenu open={open} modal={false}>
+      <MenuNavigation
+        open={open}
+        onClose={close}
+        portal
+        dense
+        align="end"
+        submenuBackLabel={t('reviewPage.filter.back')}
+        anchor={(
+          <UiTooltip>
+            <TooltipTrigger asChild>
+              <UiButton variant="ghost" size="icon-sm" type="button" className={clsx(css.iconButton, active && css.iconButtonActive)} aria-label={t('reviewPage.filter')}
+                aria-haspopup="menu" aria-expanded={open} {...filterHandlers}>
+                <IconSlidersTwoOutlineRegular size={16} />
+              </UiButton>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" portal={false}>{t('reviewPage.filter')}</TooltipContent>
+          </UiTooltip>
+        )}
+        items={items}
+        selectedIds={[`view:${view}`, ...states.map(name => `state:${name}`), directOnly ? 'requests:direct' : 'requests:all']}
+        onSelect={select} >
+        {({ anchor, anchorProps, triggerProps, content }) => (
+          <span {...anchorProps}>
+            {anchor}
+            {triggerProps !== undefined && <DropdownMenuTrigger asChild><span {...triggerProps} /></DropdownMenuTrigger>}
+            {content !== undefined && <DropdownMenuContent {...content} />}
+          </span>
+        )}
+      </MenuNavigation>
+    </DropdownMenu>
   )
 }
 
@@ -309,6 +325,7 @@ function CompactItem({ item, filter, selected, qualified, hosted, order, now, on
   const marquee = useHoverMarquee(title)
   const checks = summaryChecks(summary)
   const time = formatShortAgo(summaryTime(summary, order), now, t)
+  const handleButtonClick = useCallback(() => { onSelect(summary.url) }, [onSelect, summary])
   return (
     <li>
       <HoverCard
@@ -319,12 +336,12 @@ function CompactItem({ item, filter, selected, qualified, hosted, order, now, on
         copiedLabel={t('toast.copied')}
         content={<CompactDetails item={item} filter={filter} qualified={qualified} hosted={hosted} order={order} now={now} t={t} />}
         anchor={(
-          <button type="button" className={css.compactItem} aria-current={selected ? 'true' : undefined} data-forge-review-item={summary.url}
-            onPointerEnter={marquee.onPointerEnter} onPointerLeave={marquee.onPointerLeave} onClick={() => { onSelect(summary.url) }}>
+          <UiButton variant="ghost" size="sm" type="button" className={css.compactItem} aria-current={selected ? 'true' : undefined} data-forge-review-item={summary.url}
+            onPointerEnter={marquee.onPointerEnter} onPointerLeave={marquee.onPointerLeave} onClick={handleButtonClick}>
             <span className={css.compactGlyph}><ChangeRequestGlyph tone={summaryTone(summary)} checks={checks} size={16} /></span>
             <MarqueeText ref={title} className={css.compactTitle}>{summary.title}</MarqueeText>
             {time !== undefined && <span className={css.compactTime}>{time}</span>}
-          </button>
+          </UiButton>
         )}
       />
     </li>
@@ -342,10 +359,11 @@ function Item({ item, filter, selected, qualified, order, now, onSelect, t }: It
   const hint = reviewHint(summary, filter)
   const time = formatShortAgo(summaryTime(summary, order), now, t)
   const checks = summaryChecks(summary)
+  const handleButtonClick = useCallback(() => { onSelect(summary.url) }, [onSelect, summary])
   return (
     <li>
-      <button type="button" className={css.item} aria-current={selected ? 'true' : undefined} data-forge-review-item={summary.url}
-        onClick={() => { onSelect(summary.url) }}>
+      <UiButton variant="ghost" size="sm" type="button" className={css.item} aria-current={selected ? 'true' : undefined} data-forge-review-item={summary.url}
+        onClick={handleButtonClick}>
         <span className={css.itemGlyph}><ChangeRequestGlyph tone={summaryTone(summary)} checks={checks} size={16} /></span>
         <span className={css.itemText}>
           <span className={css.itemTitle}>{summary.title}</span>
@@ -363,7 +381,7 @@ function Item({ item, filter, selected, qualified, order, now, onSelect, t }: It
             {time !== undefined && <span className={css.itemTime}>{time}</span>}
           </span>
         </span>
-      </button>
+      </UiButton>
     </li>
   )
 }
@@ -401,7 +419,7 @@ function HostFailures({ failures, copyText, onOpenSettings, t }: {
             {(command !== null || onOpenSettings !== undefined) && (
               <span className={css.noticeActions}>
                 {command !== null && <CopyCommandButton command={command} copyText={copyText} label={t('signin.copy')} />}
-                {onOpenSettings !== undefined && <Button size="sm" variant="outline" onClick={onOpenSettings}>{t('reviewPage.hostSettings')}</Button>}
+                {onOpenSettings !== undefined && <UiButton type="button" variant="outline" size="sm" onClick={onOpenSettings}>{t('reviewPage.hostSettings')}</UiButton>}
               </span>
             )}
           </div>
@@ -434,20 +452,20 @@ function SkeletonItems({ view, count }: { readonly view: ReviewView; readonly co
       {SKELETON_ROWS.slice(0, count).map((row, index) => view === 'compact'
         ? (
           <div key={index} className={css.skeletonCompact}>
-            <span className={clsx(loading.fill, css.skeletonGlyph)} />
+            <span ref={pulseMotion} className={clsx(loading.fill, css.skeletonGlyph)} />
             <span className={css.skeletonText}>
-              <span className={clsx(loading.fill, css.skeletonBar)} style={{ width: `${row.title}%` }} />
+              <span ref={pulseMotion} className={clsx(loading.fill, css.skeletonBar)} style={{ width: `${row.title}%` }} />
             </span>
-            <span className={clsx(loading.fill, css.skeletonTime)} />
+            <span ref={pulseMotion} className={clsx(loading.fill, css.skeletonTime)} />
           </div>
         )
         : (
           <div key={index} className={css.skeletonItem}>
-            <span className={clsx(loading.fill, css.skeletonGlyph)} />
+            <span ref={pulseMotion} className={clsx(loading.fill, css.skeletonGlyph)} />
             <span className={css.skeletonText}>
-              <span className={clsx(loading.fill, css.skeletonBar)} style={{ width: `${row.title}%` }} />
-              {row.wrapped > 0 && <span className={clsx(loading.fill, css.skeletonBar)} style={{ width: `${row.wrapped}%` }} />}
-              <span className={clsx(loading.fill, css.skeletonBar, css.skeletonMeta)} style={{ width: `${row.meta}%` }} />
+              <span ref={pulseMotion} className={clsx(loading.fill, css.skeletonBar)} style={{ width: `${row.title}%` }} />
+              {row.wrapped > 0 && <span ref={pulseMotion} className={clsx(loading.fill, css.skeletonBar)} style={{ width: `${row.wrapped}%` }} />}
+              <span ref={pulseMotion} className={clsx(loading.fill, css.skeletonBar, css.skeletonMeta)} style={{ width: `${row.meta}%` }} />
             </span>
           </div>
         ))}
@@ -488,13 +506,13 @@ export function ReviewList(props: ReviewListProps): ReactNode {
     body = (
       <div className={css.centered} role="status">
         <span>{t('reviewPage.streamFailed')}</span>
-        <Button size="sm" variant="outline" onClick={onRetry}>{t('retry')}</Button>
+        <UiButton type="button" variant="outline" size="sm" onClick={onRetry}>{t('retry')}</UiButton>
       </div>
     )
   } else if (frame === undefined) {
     body = (
       <div aria-busy="true" aria-label={t('reviewPage.loading')}>
-        <div className={css.skeletonHeader} aria-hidden="true"><span className={clsx(loading.fill, css.skeletonHeading)} /></div>
+        <div className={css.skeletonHeader} aria-hidden="true"><span ref={pulseMotion} className={clsx(loading.fill, css.skeletonHeading)} /></div>
         <SkeletonItems view={view} count={SKELETON_ROWS.length} />
       </div>
     )
@@ -532,13 +550,14 @@ export function ReviewList(props: ReviewListProps): ReactNode {
           } else if (open && section.items !== null && !awaited) {
             rows = <p className={css.sectionEmpty}>{t(query.trim() === '' ? 'reviewPage.empty.section' : 'reviewPage.empty.search')}</p>
           }
+          const buttonHandlers = { onClick: () => { onFold(section.filter) } } satisfies React.ComponentProps<typeof UiButton>
           return (
             <section key={section.filter} className={css.section} data-forge-review-section={section.filter}>
-              <button type="button" className={css.sectionHeader} aria-expanded={open} onClick={() => { onFold(section.filter) }}>
+              <UiButton variant="ghost" size="sm" type="button" className={css.sectionHeader} aria-expanded={open} {...buttonHandlers}>
                 <IconChevronDownOutlineRegular size={12} className={clsx(css.chevron, !open && css.chevronClosed)} />
                 <span className={css.sectionTitle}>{title}</span>
                 {section.items !== null && !awaited && <span className={css.sectionCount}>{section.total.toLocaleString()}</span>}
-              </button>
+              </UiButton>
               {open && <>
                 {rows}
                 {awaited && <div aria-busy="true"><SkeletonItems view={view} count={shown.length > 0 ? 1 : 3} /></div>}
@@ -553,25 +572,32 @@ export function ReviewList(props: ReviewListProps): ReactNode {
       </>
     )
   }
+  const buttonHandlers = { onClick: () => { if (pasted !== undefined) openUrl(pasted) } } satisfies React.ComponentProps<typeof UiButton>
   return (
     <div className={css.list} data-forge-review-list="">
       <div className={css.listHeader}>
         <h2 className={css.listTitle}>{t('reviewPage.title')}</h2>
-        <Tooltip label={t('reviewPage.refresh')} side="bottom">
-          <button type="button" className={css.iconButton} aria-label={t('reviewPage.refresh')} aria-disabled={refreshing} onClick={onRefresh}>
-            <RefreshGlyph busy={refreshing || frame?.reading === true} size={16} />
-          </button>
-        </Tooltip>
+        <UiTooltip>
+          <TooltipTrigger asChild>
+            <UiButton variant="ghost" size="sm" type="button" className={css.iconButton} aria-label={t('reviewPage.refresh')} aria-disabled={refreshing} onClick={onRefresh}>
+              <RefreshGlyph busy={refreshing || frame?.reading === true} size={16} />
+            </UiButton>
+          </TooltipTrigger>
+          <TooltipContent side="bottom" portal={false}>{t('reviewPage.refresh')}</TooltipContent>
+        </UiTooltip>
         <FilterMenu {...props} />
       </div>
       <div className={css.search}>
-        <Input icon={<IconSearchOutlineRegular size={16} />} value={query} placeholder={t('reviewPage.search')} aria-label={t('reviewPage.search')}
-          onChange={changeSearch}
-          onKeyDown={pressSearchKey} />
+        <InputGroup>
+          <InputGroupInput value={query} placeholder={t('reviewPage.search')} aria-label={t('reviewPage.search')}
+            onChange={changeSearch}
+            onKeyDown={pressSearchKey} />
+          <InputGroupAddon><IconSearchOutlineRegular size={16} /></InputGroupAddon>
+        </InputGroup>
       </div>
       <div className={css.listBody}>
         {pasted !== undefined && (
-          <button type="button" className={css.openUrl} onClick={() => { openUrl(pasted) }}>{t('reviewPage.openUrl', { url: pasted })}</button>
+          <UiButton variant="ghost" size="sm" type="button" className={css.openUrl} {...buttonHandlers}>{t('reviewPage.openUrl', { url: pasted })}</UiButton>
         )}
         {body}
       </div>

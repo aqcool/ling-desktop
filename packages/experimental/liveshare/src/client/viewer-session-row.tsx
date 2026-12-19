@@ -11,7 +11,7 @@
  */
 
 import type { Context as ClientContext } from '@deepseek-ai/cordis'
-import { IconBranchOutlineRegular, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { TooltipContent, TooltipTrigger, UiTooltip, IconBranchOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { SessionProjectionValues } from '@deepseek-ai/dsh-api-session-controller/types'
 import { brandString } from '@deepseek-ai/dsh-brand'
@@ -35,7 +35,10 @@ function ViewerForkMarker({ sessionId, useSessions, t }: PropsRuntime<'sidebar.s
   const sourceTitle = useSessions(list => lineage ? list.byId[brandString<SessionId>(lineage)]?.title : undefined)
   if (lineage === undefined) return null
   const label = sourceTitle ? t('viewer.row.forkSource', { title: sourceTitle }) : t('viewer.row.fork')
-  return <Tooltip label={label}><span data-liveshare-fork-marker=""><IconBranchOutlineRegular size={14} /></span></Tooltip>
+  return <UiTooltip>
+    <TooltipTrigger asChild><span data-liveshare-fork-marker=""><IconBranchOutlineRegular size={14} /></span></TooltipTrigger>
+    <TooltipContent portal={false}>{label}</TooltipContent>
+  </UiTooltip>
 }
 /**
  * Register the viewer's branch lineage marker.

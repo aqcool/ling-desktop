@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { classSelector } from '../../../client/ui-theme/tests/stylesheet-scan.ts'
+import styles from '../src/client/timeline.styles.ts'
 import { cloneElement } from 'react'
 import type { ReactElement } from 'react'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
@@ -10,6 +12,7 @@ import { patchSchema } from '../src/records.ts'
 import { measureAll, patchTasks } from '../src/tasks.ts'
 
 vi.mock('@deepseek-ai/dsh-client-ui-primitives/client', () => ({
+  loopMotion: () => () => {},
   Tooltip: ({
     children,
     label,
@@ -98,7 +101,7 @@ describe('progress display precision', () => {
     const segments = [...bar.querySelectorAll('[data-part]')]
     expect(bar.tabIndex).toBe(0)
     expect(bar.querySelector('[data-tip=true]')?.getAttribute('data-part')).toBe('active')
-    expect((bar.querySelector('.timeline-progress-highlight') as HTMLElement).style.width).toBe('60%')
+    expect((bar.querySelector(classSelector(styles.timelineProgressHighlight)) as HTMLElement).style.width).toBe('60%')
     expect(segments.map(node => node.getAttribute('data-part'))).toEqual([
       'done',
       'active',

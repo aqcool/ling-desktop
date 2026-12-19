@@ -2,7 +2,6 @@
 import type { InjectFace, PropsRenderSlots, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { AccountSectionInjected } from './AccountSection.tsx'
 import type {} from './account-ui.ts'
-import css from './AccountNotices.module.css'
 
 /** Notice row composed by the settings shell. */
 export type AccountNoticesProps = PropsRuntime<'settings.notice'>
@@ -15,7 +14,7 @@ export type AccountNoticesProps = PropsRuntime<'settings.notice'>
 export function AccountNotices({ openSettings, useAccount, renderSlot }: AccountNoticesProps) {
   const account = useAccount(state => state)
   const active = account.view?.status === 'credential-stored' && !account.desktopOnboardingVisible && !account.onboarding
-  return <div className={css.root}>{renderSlot('settings.launcher.notifications', {
+  return <div className="flex flex-col gap-1.5">{renderSlot('settings.launcher.notifications', {
     active, openAccount: () => { openSettings('account') },
   })}</div>
 }

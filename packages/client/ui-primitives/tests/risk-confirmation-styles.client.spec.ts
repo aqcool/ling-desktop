@@ -1,13 +1,27 @@
-/** Wrapping of the risk confirmation's description as CSS text. */
-import { readFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
-import { expect, it } from 'vitest'
+// @vitest-environment jsdom
+/** RiskConfirmation uses Modal + shadcn Button + Checkbox with Tailwind layout. */
+import { createElement } from 'react'
+import { render, screen } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+import { RiskConfirmation } from '../src/client/RiskConfirmation.tsx'
 
-const css = readFileSync(fileURLToPath(new URL('../src/client/RiskConfirmation.module.css', import.meta.url)), 'utf8')
-  .replace(/\/\*[\s\S]*?\*\//g, ' ')
-
-it('wraps a description that quotes an unbroken path or command inside the dialog', () => {
-  const description = /\.description\s*\{([^{}]*)\}/.exec(css)?.[1]
-  expect(description).toBeDefined()
-  expect(description).toContain('overflow-wrap: anywhere')
+describe('RiskConfirmation styles', () => {
+  it('renders warning dialog with shadcn action buttons', () => {
+    render(createElement(RiskConfirmation, {
+      open: true,
+      title: 'Confirm',
+      description: 'Desc',
+      acknowledgeLabel: 'I understand',
+      cancelLabel: 'Cancel',
+      closeLabel: 'Close',
+      confirmLabel: 'Proceed',
+      acknowledged: false,
+      onAcknowledgedChange: () => {},
+      onCancel: () => {},
+      onConfirm: () => {},
+    }))
+    expect(screen.getByRole('dialog', { name: 'Confirm' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Cancel' }).getAttribute('data-slot')).toBe('button')
+    expect(screen.getByRole('button', { name: 'Proceed' }).getAttribute('data-slot')).toBe('button')
+  })
 })

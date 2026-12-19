@@ -13,16 +13,13 @@ interface PairingElement extends HTMLElement {
  * @param mount - instance-owned pairing interaction.
  * @param locales - public dictionaries selected by browser language.
  * @param labels - public request labels selected by browser language.
- * @param css - plugin-owned anonymous-page styles.
+ * @param styles - utilities for each pairing control.
  * @param recovery - validated public timing and recovery limits.
  * @returns the registered element constructor.
  */
 export function definePairingElement(
-  mount: typeof mountPairing, locales: typeof pairingLocales, labels: typeof pairingMethodLabels, css: string, recovery: PairingRecovery,
+  mount: typeof mountPairing, locales: typeof pairingLocales, labels: typeof pairingMethodLabels, styles: typeof import('./styles.ts').pairingStyles, recovery: PairingRecovery,
 ): new () => PairingElement {
-  const styles = Object.fromEntries(['pairing', 'panel', 'title', 'hint', 'message', 'countdown', 'code', 'feedback', 'button', 'primary']
-    .map(name => [name, `dsh-device-pairing-${name}`]))
-
   return ((Element: new () => PairingElement) => {
     customElements.define('dsh-device-pairing', Element)
     return Element
@@ -40,9 +37,6 @@ export function definePairingElement(
       this.dispose = mount(this, styles, t, label, {
         request: view.fetch.bind(view), navigate(url) { view.location.href = url },
       }, recovery)
-      const style = this.ownerDocument.createElement('style')
-      style.textContent = css
-      this.prepend(style)
     }
 
     /** Release listeners, timers and requests when the method leaves the document. */

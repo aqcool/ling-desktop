@@ -5,7 +5,6 @@ import type { PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots
 import type {} from '@deepseek-ai/dsh-client-ui-chat/client'
 import { assertNever } from '@deepseek-ai/dsh-util-values'
 import type { NS } from './locales.ts'
-import css from './TeamCommandRow.module.css'
 
 /** Framework command data and the owning Team dictionary. */
 export type TeamCommandRowProps = PropsRuntime<'conversation.chat.commandview'> & PropsLocale<typeof NS>
@@ -41,11 +40,11 @@ export function TeamCommandRow({ node, t }: Pick<TeamCommandRowProps, 'node' | '
   const expandable = body !== undefined && body !== '' && (failed || body.includes('\n'))
   const toggleExpanded = useCallback(() => { setExpanded(value => !value) }, [])
   return (
-    <div className={css.root} data-team-command data-state={running ? 'running' : failed ? 'error' : 'ok'} aria-busy={running || undefined}>
+    <div className="my-1" data-team-command data-state={running ? 'running' : failed ? 'error' : 'ok'} aria-busy={running || undefined}>
       <DisclosureRow
         icon={TEAM_ICON}
         title={t('command.title')}
-        titleClassName={css.title}
+        titleClassName="font-medium text-foreground"
         running={running}
         open={expanded && expandable}
         expandable={expandable}
@@ -54,12 +53,12 @@ export function TeamCommandRow({ node, t }: Pick<TeamCommandRowProps, 'node' | '
         onToggle={toggleExpanded}
         collapsedContent={(
           <>
-            <span className={css.separator} data-shimmer-decoration aria-hidden />
-            <span className={css.summary} data-error={failed || undefined}><TextShimmer>{summary}</TextShimmer></span>
+            <span className="mx-1 size-1 shrink-0 rounded-full bg-current opacity-40" data-shimmer-decoration aria-hidden />
+            <span className="min-w-0 truncate text-sm text-muted-foreground data-[error]:text-destructive" data-error={failed || undefined}><TextShimmer>{summary}</TextShimmer></span>
           </>
         )}
       >
-        <pre className={css.body} data-error={failed || undefined}>{body}</pre>
+        <pre className="m-0 overflow-x-auto whitespace-pre-wrap rounded-xl bg-muted/50 px-3 py-2 font-mono text-xs leading-relaxed text-foreground data-[error]:text-destructive" data-error={failed || undefined}>{body}</pre>
       </DisclosureRow>
     </div>
   )

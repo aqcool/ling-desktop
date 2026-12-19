@@ -15,16 +15,19 @@
  * action callbacks and hosts no action surface.
  */
 import {
+  TooltipContent, TooltipTrigger, UiTooltip, MenuNavigation, DropdownMenu, UiButton, InputGroup, InputGroupAddon, InputGroupInput,
+  pulseMotion, DropdownMenuContent, DropdownMenuTrigger,
+} from '@deepseek-ai/dsh-client-ui-primitives/client'
+import {
   type ComponentProps, type CSSProperties, type ReactNode, useCallback, useEffect, useMemo, useRef, useState,
 } from 'react'
 import clsx from 'clsx'
 import { WorkspaceDialogs } from './WorkspaceDialogs.tsx'
 import {
   AnimatedRows, HoverCardGroup, IconArchiveCheckOutlineRegular, IconArchiveOffOutlineRegular, IconArchiveOutlineRegular,
-  IconChevronsUpDownOutlineRegular, IconClockOutlineRegular, IconCloseFillRegular,
-  IconFlatListOutlineRegular, IconFolderCloseRegular, IconProjectAddOutlineRegular,
-  IconQueueOutlineRegular, IconSearchOutlineRegular, IconSlidersTwoOutlineRegular,
-  IconWorkspaceTreeOutlineRegular, Menu, Tooltip,
+  IconChevronsUpDownOutlineRegular, IconClockOutlineRegular, IconCloseFillRegular, IconFlatListOutlineRegular,
+  IconFolderCloseRegular, IconProjectAddOutlineRegular, IconQueueOutlineRegular, IconSearchOutlineRegular,
+  IconSlidersTwoOutlineRegular, IconWorkspaceTreeOutlineRegular,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type {
   SessionListState, SessionSearchResultItem,
@@ -42,10 +45,46 @@ import {
 import { ProjectRowItem, SearchResultItem, SessionNodeItem } from './Rows.tsx'
 import { FLAT_SESSION_ORDER_KEY, type SessionGroupBy } from '../stores.ts'
 import { WorkspacePickFlow, type WorkspacePickFlowHandle } from '../WorkspacePicker.tsx'
-import css from './WorkspaceBrowser.module.css'
+
+const FOCUS_INSIDE_CLASS = 'focus-visible:outline-[length:3px] focus-visible:outline-solid focus-visible:outline-[var(--ring,var(--primary))] focus-visible:outline-offset-[-2px]'
+const ICON_BUTTON_CLASS = `inline-flex size-7 flex-none cursor-pointer items-center justify-center rounded-sm border-0 bg-transparent p-0 text-muted-foreground [@media(hover:hover)]:hover:bg-accent ${FOCUS_INSIDE_CLASS}`
+const RAIL_ICON_BUTTON_CLASS = `inline-flex size-9 flex-none cursor-pointer items-center justify-center rounded-md border-0 bg-transparent p-0 text-foreground [@media(hover:hover)]:hover:bg-accent ${FOCUS_INSIDE_CLASS}`
+const ROOT_CLASS = 'relative box-border flex min-h-0 flex-1 flex-col [--workspace-toolbar-gap:0px] [--workspace-toolbar-height:36px]'
+const ROOT_WIDE_CLASS = 'flex-none max-h-[100cqh]'
+const SECTION_HEADER_CLASS = 'box-border mb-[var(--workspace-toolbar-gap)] flex h-[var(--workspace-toolbar-height)] flex-none items-center justify-end gap-1 overflow-hidden rounded-md text-muted-foreground'
+const SECTION_HEADER_MOTION_CLASS = '[transition:margin-right_180ms_var(--ease-in-out),padding-inline_180ms_var(--ease-in-out),gap_180ms_var(--ease-in-out)] motion-reduce:transition-none'
+const SECTION_LABEL_CLASS = 'relative min-w-0 flex-none overflow-hidden whitespace-nowrap leading-5 [transition:max-width_180ms_var(--ease-in-out),margin-right_180ms_var(--ease-in-out),opacity_120ms_var(--ease-in-out),transform_180ms_var(--ease-in-out),visibility_0s_linear] motion-reduce:transition-none'
+const SECTION_LABEL_HIDDEN_CLASS = 'max-w-0 mr-0 opacity-0 -translate-x-1 invisible [transition-delay:0s,0s,0s,0s,180ms]'
+const SEARCH_SLOT_CLASS = 'ml-auto box-border flex min-w-0 flex-1 items-center pl-0 [transition:max-width_180ms_var(--ease-in-out),padding-left_180ms_var(--ease-in-out)] motion-reduce:transition-none'
+const HEADER_ACTIONS_CLASS = 'flex flex-none items-center gap-1 overflow-hidden [transition:max-width_180ms_var(--ease-in-out),opacity_120ms_var(--ease-in-out),transform_180ms_var(--ease-in-out),visibility_0s_linear] motion-reduce:transition-none'
+const HEADER_ACTION_LIST_CLASS = 'hidden max-w-[calc(var(--workspace-header-action-count)*32px-4px)] has-[[data-slot-item]:not(:empty)]:flex [&_button]:inline-flex [&_button]:size-7 [&_button]:flex-none [&_button]:cursor-pointer [&_button]:items-center [&_button]:justify-center [&_button]:rounded-sm [&_button]:border-0 [&_button]:bg-transparent [&_button]:p-0 [&_button]:text-muted-foreground [&_button:focus-visible]:outline-[length:3px] [&_button:focus-visible]:outline-solid [&_button:focus-visible]:outline-[var(--ring,var(--primary))] [&_button:focus-visible]:outline-offset-[-2px] [@media(hover:hover)]:[&_button:hover:not(:disabled)]:bg-accent'
+const HEADER_ACTIONS_HIDDEN_CLASS = 'pointer-events-none max-w-0 translate-x-1 opacity-0 invisible [transition-delay:0s,0s,0s,180ms]'
+const SEARCH_CLASS = 'm-0 flex-none gap-0 overflow-hidden p-0 text-muted-foreground'
+const SEARCH_BUTTON_CLASS = `inline-flex size-7 flex-none cursor-pointer items-center justify-center rounded-sm border-0 bg-transparent p-0 text-inherit [@media(hover:hover)]:hover:bg-accent ${FOCUS_INSIDE_CLASS}`
+const SEARCH_INPUT_CLASS = 'h-full min-w-0 px-1 transition-opacity duration-120 ease-[var(--ease-in-out)] motion-reduce:transition-none'
+const CLEAR_BUTTON_CLASS = `inline-flex size-6 flex-none cursor-pointer items-center justify-center rounded-sm border-0 bg-transparent p-0 text-muted-foreground [@media(hover:hover)]:hover:bg-accent ${FOCUS_INSIDE_CLASS}`
+const LIST_AREA_CLASS = 'flex min-h-0 flex-1 flex-col overflow-visible'
+const LIST_AREA_WIDE_CLASS = 'block -ml-1 mr-[calc(2px-var(--dsh-sidebar-inline-padding))] pl-1 pr-[max(0px,calc(var(--dsh-sidebar-inline-padding)-var(--dsh-scrollbar-width)-2px))] overflow-x-hidden overflow-y-auto [scrollbar-gutter:stable] [@container_scroll-state(scrollable:bottom)]:overflow-y-hidden'
+const TREE_BODY_CLASS = 'relative flex min-h-0 flex-1 flex-col'
+const WIDE_CLASS = 'animate-in fade-in duration-200 motion-reduce:animate-none'
+const LIST_CLASS = 'min-h-0 flex-1 overflow-visible pb-4'
+const DROP_MARKER_BG = 'linear-gradient(55deg,transparent_calc(50%-1px),var(--primary)_calc(50%-1px)_calc(50%+1px),transparent_calc(50%+1px))_0_0/5px_7px_no-repeat,linear-gradient(125deg,transparent_calc(50%-1px),var(--primary)_calc(50%-1px)_calc(50%+1px),transparent_calc(50%+1px))_0_5px/5px_7px_no-repeat,linear-gradient(var(--primary)_0_0)_4px_5px/calc(100%-4px)_2px_no-repeat'
+const LIST_TOP_DROP_INDICATOR_CLASS = `pointer-events-none absolute -top-2 inset-x-0 z-[1] h-3 bg-[${DROP_MARKER_BG}]`
+const WORKSPACE_DROP_BEFORE_CLASS = `before:pointer-events-none before:absolute before:-top-2 before:inset-x-0 before:z-[1] before:h-3 before:bg-[${DROP_MARKER_BG}] before:content-[""]`
+const WORKSPACE_DROP_AFTER_CLASS = `after:pointer-events-none after:absolute after:-bottom-2 after:inset-x-0 after:z-[1] after:h-3 after:bg-[${DROP_MARKER_BG}] after:content-[""]`
+const GROUP_SECTION_CLASS = 'relative [&+*]:mt-1 [&>*+*]:mt-0.5'
+const SESSION_OVERFLOW_BUTTON_CLASS = 'mt-0 h-7 w-full justify-start pr-[var(--dsh-sidebar-row-padding)] pl-[calc(var(--dsh-sidebar-paint-inset)+var(--dsh-sidebar-row-padding)+16px+var(--dsh-sidebar-label-gap)+var(--dsh-workspace-indent,0px))] text-left font-normal'
+const SEARCH_STATUS_CLASS = 'px-3 py-2.5 text-xs leading-4.5 text-muted-foreground'
+const SKELETON_ROW_CLASS = 'box-border flex min-h-12 items-start gap-[var(--dsh-sidebar-label-gap)] px-[var(--dsh-sidebar-row-padding)] pt-1.5 pb-[7px]'
+const SKELETON_DOT_CLASS = 'size-4 flex-none  rounded-full bg-muted  motion-reduce:animate-none'
+const SKELETON_BARS_CLASS = 'flex min-w-0 flex-1 flex-col gap-1.5'
+const SKELETON_BAR_CLASS = 'h-4 w-[65%]  rounded-sm bg-muted motion-reduce:animate-none'
+const EMPTY_CLASS = 'px-3 py-4 text-sm text-muted-foreground'
+const EMPTY_STATE_CLASS = 'mt-20 flex flex-col items-center gap-2 px-3 text-sm leading-5 text-muted-foreground [&>svg]:mb-1 [&>svg]:text-muted-foreground'
+const EMPTY_ACTION_CLASS = 'p-0'
 
 /**
- * Column slide length (--ds-transition-duration-slow): rail-search focus waits it out —
+ * Column slide length [300ms]: rail-search focus waits it out —
  * focus() forces a synchronous layout and would jank the slide.
  */
 const EXPAND_SLIDE_MS = 300
@@ -160,50 +199,63 @@ function ViewOptionsMenu({ groupBy, orderBy, archivedFilter, onGroupPick, onOrde
     else if (id === 'only-archived') onArchivedFilterPick('only')
     setOpen(false)
   }, [onArchivedFilterPick, onGroupPick, onOrderPick])
+  const handleLabelClick = useCallback(() => { setOpen(v => !v) }, [setOpen])
   return (
-    <Menu
-      open={open}
-      onClose={closeOptions}
-      items={[
-        { type: 'label' as const, id: 'group-by', text: t('groupBy.label') },
-        { id: 'workspace', label: t('groupBy.workspace'), icon: <IconFolderCloseRegular /> },
-        { id: 'workspace-tree', label: t('groupBy.workspaceTree'), icon: <IconWorkspaceTreeOutlineRegular /> },
-        { id: 'flat', label: t('groupBy.flat'), icon: <IconFlatListOutlineRegular /> },
-        { type: 'separator' as const, id: 'order-by-separator' },
-        { type: 'label' as const, id: 'order-by', text: t('orderBy.label') },
-        { id: 'manual', label: t('orderBy.manual'), icon: <IconChevronsUpDownOutlineRegular /> },
-        { id: 'updated', label: t('orderBy.updated'), icon: <IconClockOutlineRegular /> },
-        { type: 'separator' as const, id: 'archived-filter-separator' },
-        { type: 'label' as const, id: 'filter-by', text: t('filterBy.label') },
-        { id: 'hide-archived', label: t('viewOptions.hideArchived'), icon: <IconArchiveOffOutlineRegular /> },
-        { id: 'show-archived', label: t('viewOptions.showArchived'), icon: <IconQueueOutlineRegular /> },
-        { id: 'only-archived', label: t('viewOptions.onlyArchived'), icon: <IconArchiveCheckOutlineRegular /> },
-      ]}
-      selectedIds={[
-        groupBy,
-        orderBy,
-        { default: 'hide-archived', show: 'show-archived', only: 'only-archived' }[archivedFilter],
-      ]}
-      onSelect={selectOption}
-      align="end"
-      dense
-      listClassName={css.viewOptionsMenu}
-      // Portal: the section header clips overflow, so an in-place list would
-      // be cut off at the header's bounds.
-      portal
-      anchor={(
-        <Tooltip label={t('viewOptions.label')} side="bottom" delayMs={500} portal>
-          <button
-            type="button"
-            className={clsx(css.iconButton, css.wide)}
-            aria-label={t('viewOptions.label')}
-            onClick={() => { setOpen(v => !v) }}
-          >
-            <IconSlidersTwoOutlineRegular />
-          </button>
-        </Tooltip>
-      )}
-    />
+    <DropdownMenu open={open} modal={false}>
+      <MenuNavigation
+        open={open}
+        onClose={closeOptions}
+        items={[
+          { type: 'label' as const, id: 'group-by', text: t('groupBy.label') },
+          { id: 'workspace', label: t('groupBy.workspace'), icon: <IconFolderCloseRegular /> },
+          { id: 'workspace-tree', label: t('groupBy.workspaceTree'), icon: <IconWorkspaceTreeOutlineRegular /> },
+          { id: 'flat', label: t('groupBy.flat'), icon: <IconFlatListOutlineRegular /> },
+          { type: 'separator' as const, id: 'order-by-separator' },
+          { type: 'label' as const, id: 'order-by', text: t('orderBy.label') },
+          { id: 'manual', label: t('orderBy.manual'), icon: <IconChevronsUpDownOutlineRegular /> },
+          { id: 'updated', label: t('orderBy.updated'), icon: <IconClockOutlineRegular /> },
+          { type: 'separator' as const, id: 'archived-filter-separator' },
+          { type: 'label' as const, id: 'filter-by', text: t('filterBy.label') },
+          { id: 'hide-archived', label: t('viewOptions.hideArchived'), icon: <IconArchiveOffOutlineRegular /> },
+          { id: 'show-archived', label: t('viewOptions.showArchived'), icon: <IconQueueOutlineRegular /> },
+          { id: 'only-archived', label: t('viewOptions.onlyArchived'), icon: <IconArchiveCheckOutlineRegular /> },
+        ]}
+        selectedIds={[
+          groupBy,
+          orderBy,
+          { default: 'hide-archived', show: 'show-archived', only: 'only-archived' }[archivedFilter],
+        ]}
+        onSelect={selectOption}
+        align="end"
+        dense
+        listClassName="min-w-[200px]"
+        // Portal: the section header clips overflow, so an in-place list would
+        // be cut off at the header's bounds.
+        portal
+        anchor={(
+          <UiTooltip delayMs={500}>
+            <TooltipTrigger asChild>
+              <UiButton variant="ghost" size="icon-sm"
+                type="button"
+                className={clsx(ICON_BUTTON_CLASS, WIDE_CLASS)}
+                aria-label={t('viewOptions.label')}
+                onClick={handleLabelClick}
+              >
+                <IconSlidersTwoOutlineRegular />
+              </UiButton>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" portal>{t('viewOptions.label')}</TooltipContent>
+          </UiTooltip>
+        )} >
+        {({ anchor, anchorProps, triggerProps, content }) => (
+          <span {...anchorProps}>
+            {anchor}
+            {triggerProps !== undefined && <DropdownMenuTrigger asChild><span {...triggerProps} /></DropdownMenuTrigger>}
+            {content !== undefined && <DropdownMenuContent {...content} />}
+          </span>
+        )}
+      </MenuNavigation>
+    </DropdownMenu>
   )
 }
 
@@ -302,13 +354,13 @@ type SessionTreeProps = Pick<
 function EmptySessions({ rowState, onLeaveArchivedOnly, t }: Pick<SessionTreeProps, 'rowState' | 'onLeaveArchivedOnly' | 't'>) {
   const archivedOnly = rowState.archivedFilter === 'only'
   return (
-    <div className={css.emptyState} data-row-key="empty">
+    <div className={EMPTY_STATE_CLASS} data-row-key="empty">
       {archivedOnly ? <IconArchiveOutlineRegular size={24} /> : <IconQueueOutlineRegular size={24} />}
       <div>{archivedOnly ? t('empty.noneArchived') : t('empty.none')}</div>
       {archivedOnly && (
-        <button type="button" className={css.emptyAction} onClick={onLeaveArchivedOnly}>
+        <UiButton variant="ghost" size="sm" type="button" className={EMPTY_ACTION_CLASS} onClick={onLeaveArchivedOnly}>
           {t('empty.viewOthers')}
-        </button>
+        </UiButton>
       )}
     </div>
   )
@@ -544,17 +596,30 @@ function SessionTree({
       : (half: 'before' | 'after') => {
         commitWorkspaceDrag(workspaceDrag, { id: workspaceId, half })
       }
+    const buttonHandlers = {
+      onClick: () => {
+        if (sessionsExpanded) {
+          dropWatermarks(key => key === group.key)
+          return
+        }
+        setStoredWatermarks(marks => ({
+          ...marks,
+          [group.key]: visible.hiddenCount <= SESSION_WATERMARK_BASE ? Infinity : watermark + SESSION_WATERMARK_BASE,
+        }))
+        setWatermarkMotionKey(key => key + 1)
+      },
+    } satisfies React.ComponentProps<typeof UiButton>
     return (
     // Group section: header, descendant Workspaces, and own Session rows. The
     // inter-group breathing room is the section's own margin
-    // (WorkspaceBrowser.module.css).
+    // (WorkspaceBrowser.tsx).
       <div
         key={group.key}
         style={{ '--dsh-workspace-indent': `${depth * 12}px` } as CSSProperties}
         className={clsx(
-          css.groupSection,
-          workspaceMarker === 'before' && css.workspaceDropBefore,
-          workspaceMarker === 'after' && css.workspaceDropAfter,
+          GROUP_SECTION_CLASS,
+          workspaceMarker === 'before' && WORKSPACE_DROP_BEFORE_CLASS,
+          workspaceMarker === 'after' && WORKSPACE_DROP_AFTER_CLASS,
         )}
         onDragOver={workspaceDrag === null
           ? undefined
@@ -654,27 +719,17 @@ function SessionTree({
           )
         })}
         {collapsed.hiddenCount > 0 && (
-          <button
+          <UiButton variant="ghost" size="sm"
             type="button"
-            className={css.sessionOverflowButton}
+            className={SESSION_OVERFLOW_BUTTON_CLASS}
             data-row-key={`overflow:${group.key}`}
             aria-expanded={sessionsExpanded}
-            onClick={() => {
-              if (sessionsExpanded) {
-                dropWatermarks(key => key === group.key)
-                return
-              }
-              setStoredWatermarks(marks => ({
-                ...marks,
-                [group.key]: visible.hiddenCount <= SESSION_WATERMARK_BASE ? Infinity : watermark + SESSION_WATERMARK_BASE,
-              }))
-              setWatermarkMotionKey(key => key + 1)
-            }}
+            {...buttonHandlers}
           >
             {sessionsExpanded
               ? t('sessions.collapse')
               : t('sessions.expand', { n: visible.hiddenCount })}
-          </button>
+          </UiButton>
         )}
       </div>
     )
@@ -682,10 +737,10 @@ function SessionTree({
 
   const groupRows = rootGroups.map(group => renderGroup(group, 0))
   return (
-    <HoverCardGroup className={clsx(css.treeBody, css.wide)}>
-      {workspaceDropAtListStart && <span className={css.listTopDropIndicator} aria-hidden="true" />}
+    <HoverCardGroup className={clsx(TREE_BODY_CLASS, WIDE_CLASS)}>
+      {workspaceDropAtListStart && <span className={LIST_TOP_DROP_INDICATOR_CLASS} aria-hidden="true" />}
       <AnimatedRows
-        className={clsx(css.list, workspaceDropAtListStart && css.listTopDropActive)}
+        className={clsx(LIST_CLASS, workspaceDropAtListStart && '[&>*:first-child]:before:hidden')}
         role="tree"
         label={t('section.sessions')}
         rowKeys={rowKeys}
@@ -750,9 +805,9 @@ function FlatList({
   }
   const now = Date.now()
   return (
-    <HoverCardGroup className={clsx(css.treeBody, css.wide)}>
+    <HoverCardGroup className={clsx(TREE_BODY_CLASS, WIDE_CLASS)}>
       <AnimatedRows
-        className={clsx(css.list, css.flatList)}
+        className={clsx(LIST_CLASS, '[&>*+*]:mt-0.5')}
         role="tree"
         label={t('section.sessions')}
         rowKeys={rows.length === 0 ? ['empty'] : rows.map(row => `session:${row.id}`)}
@@ -881,9 +936,9 @@ function SearchResults({
     : currentRowSessionId(list)
 
   return (
-    <div className={clsx(css.treeBody, css.wide)}>
-      <div className={css.list}>
-        <div className={css.searchTree} role="tree" aria-label={t('search.results.aria')}>
+    <div className={clsx(TREE_BODY_CLASS, WIDE_CLASS)}>
+      <div className={LIST_CLASS}>
+        <div className="[&>[role='treeitem']+[role='treeitem']]:mt-0.5" role="tree" aria-label={t('search.results.aria')}>
           {results.items.map(result => (
             <SearchResultItem
               key={result.id}
@@ -901,21 +956,21 @@ function SearchResults({
              show and only the content hits are outstanding. */
           <div role="status" aria-label={t('search.pending')}>
             {(results.items.length === 0 ? [0, 1] : [0]).map(i => (
-              <div key={i} className={css.skeletonRow} aria-hidden="true">
-                <span className={css.skeletonDot} />
-                <span className={css.skeletonBars}>
-                  <span className={css.skeletonBar} />
-                  <span className={clsx(css.skeletonBar, css.skeletonBarWide)} />
+              <div key={i} className={SKELETON_ROW_CLASS} aria-hidden="true">
+                <span ref={pulseMotion} className={SKELETON_DOT_CLASS} />
+                <span className={SKELETON_BARS_CLASS}>
+                  <span ref={pulseMotion} className={SKELETON_BAR_CLASS} />
+                  <span ref={pulseMotion} className={clsx(SKELETON_BAR_CLASS, 'w-[90%] h-[13px]')} />
                 </span>
               </div>
             ))}
           </div>
         )}
         {!pending && results.items.length === 0 && (
-          <div className={css.empty}>{t('search.noMatches')}</div>
+          <div className={EMPTY_CLASS}>{t('search.noMatches')}</div>
         )}
         {results.hasMore && (
-          <div className={css.searchStatus}>
+          <div className={SEARCH_STATUS_CLASS}>
             {t('search.hasMore', { n: resultLimit })}
           </div>
         )}
@@ -1271,72 +1326,116 @@ export function WorkspaceBrowser({
     startSession(workspaceId, { clearPreviousDraft: false })
   }, [closeAddWorkspace, startSession])
   const closePicker = useCallback((): void => { closeAddWorkspace() }, [closeAddWorkspace])
+  const openSearchField = useCallback((): void => {
+    closeAddWorkspace()
+    changeSearchExpanded(true)
+    focusSearch()
+  }, [closeAddWorkspace, changeSearchExpanded, focusSearch])
+  const ariaHandlers = {
+    onClick: () => {
+      requestSearch()
+    },
+  } satisfies React.ComponentProps<typeof UiButton>
+  const placeholderHandlers = {
+    onChange: (e) => { setQuery(sanitizeSearchQuery(e.target.value)) },
+    onKeyDown: (e) => {
+      if (e.key !== 'Escape') return
+      setQuery('')
+      changeSearchExpanded(false)
+    },
+  } satisfies React.ComponentProps<typeof InputGroupInput>
+  const clearHandlers = {
+    onClick: (e) => {
+      e.stopPropagation()
+      setQuery('')
+      changeSearchExpanded(false)
+    },
+  } satisfies React.ComponentProps<typeof UiButton>
+  const addHandlers = {
+    onClick: () => {
+      requestAddWorkspace()
+    },
+  } satisfies React.ComponentProps<typeof UiButton>
+  const ariaHandlers2 = {
+    onClick: () => {
+      requestSearch()
+    },
+  } satisfies React.ComponentProps<typeof UiButton>
   return (
-    <div className={clsx(css.root, !wide && css.rail)}>
-      <div className={clsx(css.sectionHeader, wide && searchSpacingMotionEnabled && css.searchSpacingMotion)} data-sidebar-workspace-header="">
+    <div className={clsx(ROOT_CLASS, wide && ROOT_WIDE_CLASS, wide && searchExpanded && 'h-[100cqh]')}>
+      <div
+        className={clsx(
+          SECTION_HEADER_CLASS,
+          !wide && 'gap-0 pl-0 mb-3 justify-start',
+          wide && searchSpacingMotionEnabled && SECTION_HEADER_MOTION_CLASS,
+          wide && (searchExpanded ? 'mr-0 px-[calc(var(--dsh-sidebar-paint-inset)+1px)] gap-0' : '-mr-1 pr-px pl-[calc(var(--dsh-sidebar-row-padding)+var(--dsh-sidebar-paint-inset))]'),
+        )}
+        data-sidebar-workspace-header=""
+      >
         {wide && (
-          <span className={clsx(css.sectionLabel, css.wide, searchExpanded && css.sectionLabelHidden)}>
+          <span className={clsx(
+            SECTION_LABEL_CLASS,
+            WIDE_CLASS,
+            headerActions > 0 && 'has-[~div_[data-slot-item]:not(:empty)]:shrink has-[~div_[data-slot-item]:not(:empty)]:text-ellipsis',
+            searchExpanded ? SECTION_LABEL_HIDDEN_CLASS : 'max-w-[45%] opacity-100 visible',
+          )}>
             {groupBy === 'flat' ? t('section.sessions') : t('section.workspaces')}
           </span>
         )}
         {wide && (
-          <div className={clsx(css.searchSlot, searchExpanded && css.searchSlotExpanded)}>
-            <div
+          <div className={clsx(
+            SEARCH_SLOT_CLASS,
+            headerActions > 0 && 'has-[~div_[data-slot-item]:not(:empty)]:min-w-7',
+            searchExpanded ? 'max-w-full' : 'max-w-7',
+          )}>
+            <InputGroup
               ref={searchRoot}
-              className={clsx(css.search, searchExpanded && css.searchExpanded)}
-              onClick={() => {
-                closeAddWorkspace()
-                changeSearchExpanded(true)
-                focusSearch()
-              }}
+              className={clsx(SEARCH_CLASS, searchExpanded ? 'h-8 cursor-text' : 'h-7 border-0 bg-transparent shadow-none dark:bg-transparent')}
+              onClick={openSearchField}
             >
-              <Tooltip label={t('search')} shortcutKeys={searchShortcut?.keys} side="bottom" delayMs={500} disabled={searchExpanded} portal>
-                <button
-                  type="button"
-                  className={css.searchButton}
-                  aria-label={t('search.sessions.aria')}
-                  aria-keyshortcuts={searchShortcut?.aria}
-                  aria-expanded={searchExpanded}
-                  onClick={() => {
-                    requestSearch()
-                  }}
-                >
-                  <IconSearchOutlineRegular size={searchExpanded ? 11 : 14} />
-                </button>
-              </Tooltip>
-              <input
+              <InputGroupAddon className="gap-0 px-0 py-0 has-[>button]:ml-0">
+                <UiTooltip delayMs={500} disabled={searchExpanded}>
+                  <TooltipTrigger asChild>
+                    <UiButton variant="ghost" size="icon-sm"
+                      type="button"
+                      className={SEARCH_BUTTON_CLASS}
+                      aria-label={t('search.sessions.aria')}
+                      aria-keyshortcuts={searchShortcut?.aria}
+                      aria-expanded={searchExpanded}
+                      {...ariaHandlers}
+                    >
+                      <IconSearchOutlineRegular size={searchExpanded ? 11 : 14} />
+                    </UiButton>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom" portal shortcutKeys={searchShortcut?.keys}>{t('search')}</TooltipContent>
+                </UiTooltip>
+              </InputGroupAddon>
+              <InputGroupInput
                 ref={searchInput}
-                className={css.searchInput}
+                className={clsx(SEARCH_INPUT_CLASS, !searchExpanded && 'pointer-events-none w-0 opacity-0')}
                 type="text"
                 placeholder={t('search.placeholder')}
                 maxLength={SEARCH_QUERY_MAX_CODE_UNITS}
                 value={query}
                 tabIndex={searchExpanded ? 0 : -1}
-                onChange={(e) => { setQuery(sanitizeSearchQuery(e.target.value)) }}
-                onKeyDown={(e) => {
-                  if (e.key !== 'Escape') return
-                  setQuery('')
-                  changeSearchExpanded(false)
-                }}
+                {...placeholderHandlers}
               />
               {searchExpanded && (
-                <button
-                  type="button"
-                  className={css.clearButton}
-                  aria-label={t('search.clear')}
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    setQuery('')
-                    changeSearchExpanded(false)
-                  }}
-                >
-                  <IconCloseFillRegular />
-                </button>
+                <InputGroupAddon align="inline-end" className="gap-0 px-1 py-0 has-[>button]:mr-0">
+                  <UiButton variant="ghost" size="icon-sm"
+                    type="button"
+                    className={CLEAR_BUTTON_CLASS}
+                    aria-label={t('search.clear')}
+                    {...clearHandlers}
+                  >
+                    <IconCloseFillRegular />
+                  </UiButton>
+                </InputGroupAddon>
               )}
-            </div>
+            </InputGroup>
           </div>
         )}
-        <div className={clsx(css.headerActions, wide && searchExpanded && css.headerActionsHidden)}>
+        <div className={clsx(HEADER_ACTIONS_CLASS, wide && searchExpanded ? HEADER_ACTIONS_HIDDEN_CLASS : 'opacity-100 visible', !wide ? 'max-w-none' : !searchExpanded && 'max-w-[60px]')}>
           {wide && (
             <ViewOptionsMenu
               groupBy={groupBy}
@@ -1352,27 +1451,28 @@ export function WorkspaceBrowser({
               picking affordance has nothing to offer here: the region hides the
               button rather than leaving a dead one in the header. */}
           {directoryFlowAvailable && (
-            <Tooltip label={t('workspace.add')} shortcutKeys={addShortcut?.keys} side="bottom" delayMs={500} portal>
-              <button
-                ref={wsPlusRef}
-                type="button"
-                className={css.iconButton}
-                aria-label={t('workspace.add')}
-                aria-keyshortcuts={addShortcut?.aria}
-                onClick={() => {
-                  requestAddWorkspace()
-                }}
-              >
-                <IconProjectAddOutlineRegular size={wide ? 16 : 18} />
-              </button>
-            </Tooltip>
+            <UiTooltip delayMs={500}>
+              <TooltipTrigger asChild>
+                <UiButton variant="ghost" size="icon-sm"
+                  ref={wsPlusRef}
+                  type="button"
+                  className={wide ? ICON_BUTTON_CLASS : RAIL_ICON_BUTTON_CLASS}
+                  aria-label={t('workspace.add')}
+                  aria-keyshortcuts={addShortcut?.aria}
+                  {...addHandlers}
+                >
+                  <IconProjectAddOutlineRegular size={wide ? 16 : 18} />
+                </UiButton>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" portal shortcutKeys={addShortcut?.keys}>{t('workspace.add')}</TooltipContent>
+            </UiTooltip>
           )}
         </div>
         {/* Actions other packages register, in a cluster of their own that exists only while one is registered. It
             animates its width with the cluster before it, so it is told how many buttons it holds. */}
         {headerActions > 0 && (
           <div
-            className={clsx(css.headerActions, css.headerActionList, searchExpanded && css.headerActionsHidden)}
+            className={clsx(HEADER_ACTIONS_CLASS, HEADER_ACTION_LIST_CLASS, searchExpanded && HEADER_ACTIONS_HIDDEN_CLASS)}
             style={{ '--workspace-header-action-count': headerActions } as CSSProperties}
           >
             {renderSlot('sidebar.workspaces.header.action', { busy: shortcutState.directoryBusy, addWorkspace })}
@@ -1397,25 +1497,26 @@ export function WorkspaceBrowser({
       </div>
 
       {/* The collapsed rail keeps search as its own 36px control. */}
-      {!wide && <div className={css.search}>
-        <Tooltip label={t('search')} shortcutKeys={searchShortcut?.keys} portal>
-          <button
-            type="button"
-            className={css.searchButton}
-            aria-label={t('search.sessions.aria')}
-            aria-keyshortcuts={searchShortcut?.aria}
-            onClick={() => {
-              requestSearch()
-            }}
-          >
-            <IconSearchOutlineRegular size={18} />
-          </button>
-        </Tooltip>
+      {!wide && <div className="m-0 mb-3 box-border flex size-9 flex-none cursor-text items-center gap-0 overflow-hidden rounded-md border-0 border-transparent bg-transparent p-0 text-muted-foreground">
+        <UiTooltip>
+          <TooltipTrigger asChild>
+            <UiButton variant="ghost" size="icon-sm"
+              type="button"
+              className={RAIL_ICON_BUTTON_CLASS}
+              aria-label={t('search.sessions.aria')}
+              aria-keyshortcuts={searchShortcut?.aria}
+              {...ariaHandlers2}
+            >
+              <IconSearchOutlineRegular size={18} />
+            </UiButton>
+          </TooltipTrigger>
+          <TooltipContent portal shortcutKeys={searchShortcut?.keys}>{t('search')}</TooltipContent>
+        </UiTooltip>
       </div>}
 
       {/* Always-mounted seat keeps the region's flex slot while the list
           itself is wide-only. */}
-      <div ref={wide ? bindScrollerRef : undefined} className={css.listArea} data-sidebar-list-area="">
+      <div ref={wide ? bindScrollerRef : undefined} className={clsx(LIST_AREA_CLASS, wide && LIST_AREA_WIDE_CLASS)} data-sidebar-list-area="">
         {wide && (normalizedQuery !== ''
           ? (
             <SearchResults

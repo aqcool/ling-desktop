@@ -1,36 +1,9 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
-
-let bubbleSize: ResizeObserverSize
-let automaticResize: boolean
-const observers: TooltipResizeObserver[] = []
-
-class TooltipResizeObserver implements ResizeObserver {
-  private target: Element | undefined
-  constructor(private readonly callback: ResizeObserverCallback) { observers.push(this) }
-  observe(target: Element): void {
-    this.target = target
-    if (automaticResize) this.deliver()
-  }
-  unobserve(): void { this.target = undefined }
-  disconnect(): void { this.target = undefined }
-  deliver(): void {
-    if (this.target === undefined) return
-    this.callback([{
-      target: this.target, borderBoxSize: [bubbleSize], contentBoxSize: [bubbleSize],
-      devicePixelContentBoxSize: [bubbleSize],
-      contentRect: new DOMRect(0, 0, bubbleSize.inlineSize, bubbleSize.blockSize),
-    }], this)
-  }
-}
+import { Tooltip } from './fixtures/Tooltip.tsx'
 
 beforeEach(() => {
-  bubbleSize = { inlineSize: 0, blockSize: 0 }
-  automaticResize = true
-  observers.length = 0
-  vi.stubGlobal('ResizeObserver', TooltipResizeObserver)
   vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: true })))
   fireEvent.keyDown(document.body, { key: 'Tab' })
 })
@@ -150,78 +123,6 @@ describe('Tooltip', () => {
     expect(screen.queryByRole('tooltip')).toBeNull()
   })
 
-  it('fits from observed sizes without synchronously measuring the bubble', () => {
-    automaticResize = false
-    const measured = vi.spyOn(Element.prototype, 'getBoundingClientRect')
-    const view = render(<Tooltip label="Observed" side="bottom"><button>anchor</button></Tooltip>)
-    const anchor = screen.getByText('anchor')
-    fireEvent.pointerEnter(anchor)
-    const bubble = view.container.querySelector<HTMLElement>('[role="tooltip"]')!
-    expect(measured.mock.contexts).toEqual([anchor])
-    expect(bubble.style.visibility).toBe('hidden')
-    fireEvent(window, new Event('resize'))
-    expect(bubble.style.visibility).toBe('hidden')
-    expect(measured.mock.contexts).toEqual([anchor, anchor])
-    bubbleSize = { inlineSize: 100, blockSize: 20 }
-    act(() => { observers[0]!.deliver() })
-    expect(screen.getByRole('tooltip').style.left).toBe('62px')
-    fireEvent(window, new Event('resize'))
-    expect(measured.mock.contexts).toEqual([anchor, anchor, anchor])
-    const disconnect = vi.spyOn(observers[0]!, 'disconnect')
-    view.unmount()
-    expect(disconnect).toHaveBeenCalledOnce()
-  })
-
-  it('fits a default right-edge tooltip left and follows its focused anchor on resize', () => {
-    vi.stubGlobal('innerWidth', 1280)
-    vi.stubGlobal('innerHeight', 900)
-    bubbleSize = { inlineSize: 118, blockSize: 26 }
-    render(<Tooltip label="Pin" portal><button>anchor</button></Tooltip>)
-    const anchor = screen.getByText('anchor')
-    const measure = vi.spyOn(anchor, 'getBoundingClientRect')
-      .mockReturnValue(new DOMRect(1150.5, 736.08, 22, 22))
-    fireEvent.keyDown(document.body, { key: 'Tab' })
-    act(() => { anchor.focus() })
-    const bubble = screen.getByRole('tooltip')
-    expect(bubble.dataset.side).toBe('left')
-    expect(bubble.style.left).toBe('1022.5px')
-    expect(bubble.parentElement).toBe(document.body)
-    expect(document.activeElement).toBe(anchor)
-
-    vi.stubGlobal('innerWidth', 390)
-    measure.mockReturnValue(new DOMRect(180, 300, 22, 22))
-    bubbleSize = { inlineSize: 195, blockSize: 66 }
-    fireEvent(window, new Event('resize'))
-    act(() => { observers[0]!.deliver() })
-    expect(bubble.dataset.side).toBe('bottom')
-    expect(bubble.style.left).toBe('191px')
-    expect(bubble.style.top).toBe('330px')
-    act(() => { observers[0]!.deliver() })
-    expect(bubble.dataset.side).toBe('bottom')
-    expect(document.activeElement).toBe(anchor)
-
-    vi.stubGlobal('innerWidth', 1280)
-    measure.mockReturnValue(new DOMRect(400, 400, 22, 22))
-    fireEvent(window, new Event('resize'))
-    expect(bubble.dataset.side).toBe('right')
-    expect(bubble.style.left).toBe('432px')
-    expect(document.activeElement).toBe(anchor)
-  })
-
-  it('handles resize during anchor ref cleanup and removes its listener on unmount', () => {
-    const measure = vi.spyOn(Element.prototype, 'getBoundingClientRect')
-    const childRef = (element: HTMLButtonElement | null) => {
-      if (element === null) fireEvent(window, new Event('resize'))
-    }
-    const view = render(<Tooltip label="Cleanup"><button ref={childRef}>anchor</button></Tooltip>)
-    fireEvent.pointerEnter(screen.getByText('anchor'))
-    expect(screen.getByRole('tooltip')).toBeTruthy()
-    view.unmount()
-    expect(screen.queryByRole('tooltip')).toBeNull()
-    fireEvent(window, new Event('resize'))
-    expect(measure).toHaveBeenCalledOnce()
-  })
-
   it('resolves lazy labels only after the bubble becomes visible', () => {
     vi.useFakeTimers()
     try {
@@ -320,13 +221,14 @@ describe('Tooltip', () => {
     it('keeps default focus immediate and cancels a pending hover delay', () => {
       render(<Tooltip label="Refresh" delayMs={500}><button>anchor</button></Tooltip>)
       const anchor = screen.getByText('anchor')
-      const initialTimers = vi.getTimerCount()
       fireEvent.pointerEnter(anchor)
       act(() => { vi.advanceTimersByTime(499) })
       expect(screen.queryByRole('tooltip')).toBeNull()
       fireEvent.focus(anchor)
       expect(screen.getByRole('tooltip').textContent).toBe('Refresh')
-      expect(vi.getTimerCount()).toBe(initialTimers)
+      fireEvent.click(anchor)
+      act(() => { vi.advanceTimersByTime(1) })
+      expect(screen.queryByRole('tooltip')).toBeNull()
     })
 
     it('does not schedule pointer-driven focus and resumes delay after a key press', () => {
@@ -359,8 +261,7 @@ describe('Tooltip', () => {
     const bubble = screen.getByRole('tooltip')
     expect(bubble.textContent).toBe('Open sidebar')
     expect(bubble.getAttribute('data-side')).toBe('right')
-    expect(bubble.style.left).toBe('12px')
-    expect(bubble.style.top).toBe('12px')
+    expect(bubble.dataset.align).toBe('center')
     fireEvent.pointerLeave(anchor)
     expect(screen.queryByRole('tooltip')).toBeNull()
   })
@@ -375,33 +276,19 @@ describe('Tooltip', () => {
     fireEvent.focus(anchor)
     const bubble = screen.getByRole('tooltip')
     expect(bubble.getAttribute('data-side')).toBe('bottom')
-    // Zero-width jsdom rect at x=0 clamps to the 12px edge margin.
-    expect(bubble.style.left).toBe('12px')
-    expect(bubble.style.top).toBe('12px')
+    expect(bubble.dataset.align).toBe('center')
     fireEvent.blur(anchor)
     expect(screen.queryByRole('tooltip')).toBeNull()
   })
 
-  // Anchor geometry and observed bubble sizes are independent browser inputs.
-  const rect = (left: number, right: number): DOMRect =>
-    ({ left, right, top: 0, bottom: 20, width: right - left, height: 20, x: left, y: 0, toJSON: () => ({}) })
-
-  it('aligns the end of a bottom tooltip with the anchor right edge', () => {
-    bubbleSize = { inlineSize: 100, blockSize: 20 }
-    const spy = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(rect(100, 200))
-    try {
-      render(
-        <Tooltip label="End aligned" side="bottom" align="end">
-          <button type="button">anchor</button>
-        </Tooltip>,
-      )
-      fireEvent.pointerEnter(screen.getByText('anchor'))
-      const bubble = screen.getByRole('tooltip')
-      expect(bubble.getAttribute('data-align')).toBe('end')
-      expect(bubble.style.left).toBe('200px')
-    } finally {
-      spy.mockRestore()
-    }
+  it('aligns the end of a bottom tooltip with its trigger', () => {
+    render(<Tooltip label="Below" side="bottom" align="end"><button>anchor</button></Tooltip>)
+    const anchor = screen.getByText('anchor')
+    fireEvent.focus(anchor)
+    const tip = screen.getByRole('tooltip')
+    expect(tip.dataset.align).toBe('end')
+    expect(tip.dataset.slot).toBe('tooltip-content')
+    expect(anchor.getAttribute('aria-describedby')).toBe(tip.id)
   })
 
   it('caps the bubble width where the label would otherwise slab across the surface', () => {
@@ -413,172 +300,6 @@ describe('Tooltip', () => {
     fireEvent.pointerEnter(screen.getByText('anchor'))
 
     expect(screen.getByRole('tooltip').style.maxWidth).toBe('min(360px, calc(100vw - 24px))')
-  })
-
-  it('clamps a bubble overflowing the right viewport edge back inside', () => {
-    bubbleSize = { inlineSize: 200, blockSize: 20 }
-    const spy = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(rect(900, 1100))
-    try {
-      render(
-        <Tooltip label="Wide" side="bottom">
-          <button type="button">anchor</button>
-        </Tooltip>,
-      )
-      fireEvent.pointerEnter(screen.getByText('anchor'))
-      // pos.x = 1000 (anchor center); measured right edge 1100 overflows the
-      // 1024 viewport's 12px safe margin (limit 1012) by 88, so the clamp
-      // shifts left to 912.
-      expect(screen.getByRole('tooltip').style.left).toBe('912px')
-    } finally {
-      spy.mockRestore()
-    }
-  })
-
-  it('reclamps after label and viewport width changes', () => {
-    const originalWidth = window.innerWidth
-    bubbleSize = { inlineSize: 200, blockSize: 20 }
-    const spy = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(rect(900, 1000))
-    try {
-      const view = render(
-        <Tooltip label="Wide" side="bottom">
-          <button type="button">anchor</button>
-        </Tooltip>,
-      )
-      fireEvent.pointerEnter(screen.getByText('anchor'))
-      expect(screen.getByRole('tooltip').style.left).toBe('912px')
-
-      view.rerender(
-        <Tooltip label="Short" side="bottom">
-          <button type="button">anchor</button>
-        </Tooltip>,
-      )
-      bubbleSize = { inlineSize: 100, blockSize: 20 }
-      act(() => { observers[0]!.deliver() })
-      expect(screen.getByRole('tooltip').style.left).toBe('950px')
-
-      Object.defineProperty(window, 'innerWidth', { configurable: true, value: 900 })
-      fireEvent(window, new Event('resize'))
-      expect(screen.getByRole('tooltip').style.left).toBe('838px')
-      expect(observers).toHaveLength(1)
-      expect(spy).toHaveBeenCalledTimes(2)
-    } finally {
-      Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalWidth })
-      spy.mockRestore()
-    }
-  })
-
-  it('clamps a bubble past the left viewport edge back inside', () => {
-    bubbleSize = { inlineSize: 100, blockSize: 20 }
-    const spy = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(rect(-20, 80))
-    try {
-      render(
-        <Tooltip label="Wide" side="bottom">
-          <button type="button">anchor</button>
-        </Tooltip>,
-      )
-      fireEvent.pointerEnter(screen.getByText('anchor'))
-      // pos.x = 30 (anchor center); measured left edge -20 underflows the
-      // 12px safe margin by 32, so the clamp shifts right to 62.
-      expect(screen.getByRole('tooltip').style.left).toBe('62px')
-    } finally {
-      spy.mockRestore()
-    }
-  })
-
-  const placed = (top: number, bottom: number, bubbleHeight: number) => {
-    bubbleSize = { inlineSize: 100, blockSize: bubbleHeight }
-    return vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({
-      left: 100, right: 200, top, bottom, width: 100, height: bottom - top, x: 100, y: top, toJSON: () => ({}),
-    })
-  }
-
-  it('supports top placement for anchors at the viewport bottom', () => {
-    const spy = placed(700, 720, 20)
-    try {
-      render(
-        <Tooltip label="Above" side="top">
-          <button type="button">anchor</button>
-        </Tooltip>,
-      )
-      fireEvent.pointerEnter(screen.getByText('anchor'))
-      const bubble = screen.getByRole('tooltip')
-      // There is room above, so the requested side stands: the bubble's own
-      // top sits at the anchor's top less the 8px gutter.
-      expect(bubble.getAttribute('data-side')).toBe('top')
-      expect(bubble.style.top).toBe('692px')
-      expect(bubble.style.left).toBe('150px')
-    } finally {
-      spy.mockRestore()
-    }
-  })
-
-  it('flips a bottom bubble above an anchor with no room below', () => {
-    // jsdom's viewport is 768 tall: a 300px bubble under an anchor ending at
-    // 700 would run off, and there is room for it above.
-    const spy = placed(600, 700, 300)
-    try {
-      render(
-        <Tooltip label="Tall" side="bottom">
-          <button type="button">anchor</button>
-        </Tooltip>,
-      )
-      fireEvent.pointerEnter(screen.getByText('anchor'))
-      const bubble = screen.getByRole('tooltip')
-      expect(bubble.getAttribute('data-side')).toBe('top')
-      expect(bubble.style.top).toBe('592px')
-    } finally {
-      spy.mockRestore()
-    }
-  })
-
-  it('flips a top bubble below an anchor with no room above', () => {
-    const spy = placed(10, 40, 100)
-    try {
-      render(
-        <Tooltip label="Tall" side="top">
-          <button type="button">anchor</button>
-        </Tooltip>,
-      )
-      fireEvent.pointerEnter(screen.getByText('anchor'))
-      const bubble = screen.getByRole('tooltip')
-      expect(bubble.getAttribute('data-side')).toBe('bottom')
-      expect(bubble.style.top).toBe('48px')
-    } finally {
-      spy.mockRestore()
-    }
-  })
-
-  it.each(['bottom', 'top'] as const)('uses a custom gap to position and flip a %s tooltip', (side) => {
-    const anchorBottom = side === 'bottom' ? window.innerHeight - 36 : 56
-    const spy = placed(anchorBottom - 20, anchorBottom, 20)
-    try {
-      const view = render(<Tooltip label="Gap" side={side} gap={4}><button type="button">anchor</button></Tooltip>)
-      fireEvent.pointerEnter(screen.getByText('anchor'))
-      const bubble = screen.getByRole('tooltip')
-      expect(bubble.getAttribute('data-side')).toBe(side)
-      expect(bubble.style.top).toBe(`${side === 'bottom' ? anchorBottom + 4 : anchorBottom - 24}px`)
-      view.rerender(<Tooltip label="Gap" side={side} gap={12}><button type="button">anchor</button></Tooltip>)
-      expect(bubble.getAttribute('data-side')).toBe(side === 'bottom' ? 'top' : 'bottom')
-      expect(bubble.style.top).toBe(`${side === 'bottom' ? anchorBottom - 32 : anchorBottom + 12}px`)
-    } finally {
-      spy.mockRestore()
-    }
-  })
-
-  it('uses a horizontal side for viewport-height content instead of covering the anchor', () => {
-    const spy = placed(300, 400, 900)
-    try {
-      render(
-        <Tooltip label="Huge" side="bottom">
-          <button type="button">anchor</button>
-        </Tooltip>,
-      )
-      fireEvent.pointerEnter(screen.getByText('anchor'))
-      expect(screen.getByRole('tooltip').getAttribute('data-side')).toBe('right')
-      expect(screen.getByRole('tooltip').style.left).toBe('210px')
-    } finally {
-      spy.mockRestore()
-    }
   })
 
   it('pins an informational tooltip on click and preserves the anchor description', () => {
@@ -906,7 +627,7 @@ it('keeps the anchor in its clipping container and portals only the tooltip', ()
   const anchor = screen.getByRole('button', { name: 'File action' })
   fireEvent.pointerEnter(anchor)
   const tooltip = screen.getByRole('tooltip')
-  expect(tooltip.parentElement).toBe(document.body)
+  expect(tooltip.parentElement?.parentElement).toBe(document.body)
   expect(view.container.contains(anchor)).toBe(true)
   expect(view.container.contains(tooltip)).toBe(false)
   view.unmount()

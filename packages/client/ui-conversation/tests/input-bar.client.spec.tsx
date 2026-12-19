@@ -2187,7 +2187,7 @@ describe('strips and variants', () => {
   it('hero variant adds the hero class and accessory row renders', () => {
     const { view } = bench({ variant: 'hero', accessory: <i data-testid="acc" /> })
     expect(view.getByTestId('acc')).toBeTruthy()
-    expect(view.container.querySelector('[class*="hero"]')).not.toBeNull()
+    expect(view.container.querySelector('[class*="min-h-[52px]"]')).not.toBeNull()
   })
 
   it('renders overlay, left/right, and footer slots at their layout positions', () => {
@@ -2311,7 +2311,7 @@ it('lets a toolbar activity replace accessories without replacing the draft edit
   expect(view.getByRole('button', { name: 'model choice' })).toBeTruthy()
 })
 
-it('places context usage below the composer and hides it until the activity closes', () => {
+it('places context usage in the composer toolbar and hides it until the activity closes', () => {
   const { view } = bench({ draft: 'draft', contextPressure: { pressureTokens: 32_000, contextWindow: 128_000 },
     activityEntry: owner => <>
       <button onClick={() => { owner.onActiveChange(true) }}>microphone</button>
@@ -2320,7 +2320,8 @@ it('places context usage below the composer and hides it until the activity clos
   })
   const meter = view.getByRole('button', { name: '上下文已用 25%' })
   const microphone = view.getByRole('button', { name: 'microphone' })
-  expect(microphone.compareDocumentPosition(meter) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  expect(meter.closest('[data-composer-card]')).toBe(microphone.closest('[data-composer-card]'))
+  expect(meter.compareDocumentPosition(microphone) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   fireEvent.click(meter)
   expect(view.getByRole('dialog', { name: '上下文已用' })).toBeTruthy()
   fireEvent.click(microphone)

@@ -297,7 +297,7 @@ describe('ReadImageRow keyed toolview', () => {
     const openFile = vi.fn()
     const view = render(<ReadImageRow {...rowProps(settled(), stubRenderSlot())} openFile={openFile} />)
     expect(view.container.querySelector('[data-variant]')?.getAttribute('data-variant')).toBe('read')
-    const link = view.container.querySelector('button[class*="fileLink"]')
+    const link = view.container.querySelector('button[class*="decoration-dotted"]')
     expect(link).not.toBeNull()
     fireEvent.click(link!)
     expect(openFile).toHaveBeenCalledWith('shots/card.png')
@@ -332,7 +332,7 @@ describe('ReadImageRow keyed toolview', () => {
   it('shows the full path once, then the image size, under the picture', () => {
     const view = render(<ReadImageRow {...rowProps(settled({ meta: imageMeta({ path: '/w/app/shots/card.png' }) }), stubRenderSlot())} />)
     toggleRow(view)
-    const lines = [...view.container.querySelectorAll('[class*="imageMeta"] > div')].map(line => line.textContent)
+    const lines = [...view.container.querySelectorAll('[class*="font-markdown-code-block-small"] > div')].map(line => line.textContent)
     expect(lines).toEqual(['/w/app/shots/card.png', '1496x260px，24588 字节'])
   })
 

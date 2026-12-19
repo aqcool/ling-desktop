@@ -1,6 +1,4 @@
 // @vitest-environment jsdom
-import { readFileSync } from 'node:fs'
-import { resolve as resolvePath } from 'node:path'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { makeTranslate, RemoteError } from '@deepseek-ai/dsh-client-test-runtime'
@@ -10,7 +8,6 @@ import { DeliveryHistory, type DeliveryHistoryInjected } from '../src/client/Del
 import { formatScheduleNextRun } from '../src/client/schedule-format.ts'
 import { zoneDifferingFrom, zoneOffsetMinutes } from './zone-fixture.ts'
 import { en, zh } from '../src/client/task-manager-locales.ts'
-import css from '../src/client/TaskManagerPage.module.css'
 
 type Result = Awaited<ReturnType<DeliveryHistoryInjected['loadHistory']>>
 const id = 'saved-task' as ScheduleId
@@ -57,14 +54,6 @@ function occurrences(dictionary: typeof en | typeof zh = en): string[] {
 function follows(earlier: Element, later: Element): boolean {
   return (earlier.compareDocumentPosition(later) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
 }
-/** Declarations of one local rule in the module stylesheet, empty when it has none. */
-function ruleBlock(stylesheet: string, selector: string): string {
-  return new RegExp(`\\.${selector}\\s*\\{([^}]*)\\}`).exec(stylesheet)?.[1] ?? ''
-}
-/** Value one local rule declares for one property, empty when it declares none. */
-function declaration(stylesheet: string, selector: string, property: string): string {
-  return new RegExp(`(?:^|[;\\s])${property}:\\s*([^;]+);`).exec(ruleBlock(stylesheet, selector))?.[1]?.trim() ?? ''
-}
 afterEach(cleanup)
 
 // A task zone whose offset at the sampled instant differs from the runner's own,
@@ -85,7 +74,7 @@ describe.each([en, zh])('saved delivery records', (dictionary) => {
     const regions = screen.getAllByRole('region', { name: dictionary['delivery.label'] })
     expect(regions).toHaveLength(20)
     for (const [index, region] of regions.entries()) {
-      expect(region.querySelector<HTMLElement>(`.${css.savedPrompt}`)!.textContent).toBe(records[index]!.prompt)
+      expect(region.querySelector<HTMLElement>('p[id]')!.textContent).toBe(records[index]!.prompt)
       const times = region.querySelectorAll('time')
       expect(Array.from(times, time => time.dateTime)).toEqual([records[index]!.scheduledAt])
       expect(times[0]!.textContent).toBe(formatScheduleNextRun(records[index]!.scheduledAt, dictionary['time.locale']))
@@ -101,83 +90,33 @@ describe.each([en, zh])('saved delivery records', (dictionary) => {
   it('indents each saved instruction into the text column beside the clock glyph', async () => {
     mount()
     const region = (await screen.findAllByRole('region', { name: en['delivery.label'] }))[0]!
-    const glyph = region.querySelector<SVGElement>(`.${css.deliveryGlyph}`)!
+    const glyph = region.querySelector<SVGElement>(':scope > svg')!
     expect(glyph.tagName.toLowerCase()).toBe('svg')
     expect(region.firstElementChild).toBe(glyph)
     // The instruction shares the text column with the timestamp instead of
     // starting at the row's far left under the glyph.
-    const body = region.querySelector<HTMLElement>(`.${css.deliveryBody}`)!
+    const body = region.querySelector<HTMLElement>(':scope > div')!
     expect(body.previousElementSibling).toBe(glyph)
     expect(body.parentElement).toBe(region)
-    const occurrence = body.querySelector<HTMLTimeElement>(`.${css.deliveryTime}`)!
+    const occurrence = body.querySelector<HTMLTimeElement>('time')!
     expect(occurrence.textContent).toBe(formatScheduleNextRun(records[0]!.scheduledAt, en['time.locale']))
     // The row's time is the locale-owned month name plus the clock field pair,
     // never the retired zero-padded `MM-DD` pair.
     expect(occurrence.textContent).toMatch(/^[A-Za-z]{3,}\s\d{1,2}[, ]/)
     expect(occurrence.textContent).toMatch(/\d{1,2}:\d{2}/)
     expect(occurrence.textContent).not.toMatch(/\d{2}-\d{2}/)
-    const prompt = body.querySelector<HTMLElement>(`.${css.savedPrompt}`)!
+    const prompt = body.querySelector<HTMLElement>('p[id]')!
     expect(prompt.textContent).toBe(records[0]!.prompt)
     expect(prompt.parentElement).toBe(body)
-    const head = body.querySelector<HTMLElement>(`.${css.deliveryHead}`)!
+    const head = body.querySelector<HTMLElement>(':scope > div')!
     expect(occurrence.parentElement).toBe(head)
     expect(prompt.previousElementSibling).toBe(head)
     expect(follows(occurrence, prompt)).toBe(true)
-    const stylesheet = readFileSync(resolvePath(import.meta.dirname, '../src/client/TaskManagerPage.module.css'), 'utf8')
-    // The mock's `.history-row` plus `.automation-detail .history-row`: the
-    // glyph column's 12px gap, the 14px/8px row box, and the 14px body step
-    // the mock inherits from the page base. A timeline hairline between the
-    // rows' glyphs replaces the retired per-row bottom separator.
-    const rowRule = ruleBlock(stylesheet, 'delivery')
-    expect(rowRule).toMatch(/gap:\s*12px;/)
-    expect(rowRule).toMatch(/padding:\s*14px 8px;/)
-    expect(rowRule).toMatch(/margin:\s*0 -8px;/)
-    expect(rowRule).not.toMatch(/border-bottom/)
-    expect(rowRule).toMatch(/position:\s*relative;/)
-    expect(rowRule).toMatch(/font-size:\s*14px;/)
-    expect(rowRule).toMatch(/line-height:\s*22px;/)
-    // Timeline segments hang on the glyph centre, skip the edge beyond the
-    // first and last glyphs, and stay 6px clear of each glyph.
-    const segmentRule = ruleBlock(stylesheet, 'delivery::before,\n.delivery::after')
-    expect(segmentRule).toMatch(/left:\s*15\.75px;/)
-    expect(segmentRule).toMatch(/width:\s*0\.5px;/)
-    expect(segmentRule).toMatch(/background:\s*var\(--dsw-alias-border-l3\);/)
-    expect(ruleBlock(stylesheet, 'delivery:not\\(:first-of-type\\)::before')).toMatch(/height:\s*14px;/)
-    expect(ruleBlock(stylesheet, 'delivery:not\\(:last-of-type\\)::after')).toMatch(/top:\s*42px;/)
-    expect(ruleBlock(stylesheet, 'delivery:first-of-type:not\\(:last-of-type\\)::after')).toMatch(/top:\s*28px;/)
-    // The mock's `.automation-detail .history-row > .icon`.
-    const glyphRule = ruleBlock(stylesheet, 'deliveryGlyph')
-    expect(glyphRule).toMatch(/margin-top:\s*6px;/)
-    expect(glyphRule).toMatch(/color:\s*var\(--dsw-alias-label-tertiary\);/)
-    // The mock's `.delivery-record-title`: the compact occurrence time.
-    const occurrenceRule = ruleBlock(stylesheet, 'deliveryTime')
-    expect(occurrenceRule).toMatch(/font-size:\s*14px;/)
-    expect(occurrenceRule).toMatch(/line-height:\s*22px;/)
-    expect(occurrenceRule).toMatch(/font-weight:\s*500;/)
-    expect(occurrenceRule).toMatch(/color:\s*var\(--dsw-alias-label-primary\);/)
-    // The mock's `.delivery-record .history-caption`: the saved instruction.
-    const instructionRule = ruleBlock(stylesheet, 'savedPrompt')
-    expect(instructionRule).toMatch(/margin:\s*6px 0 0;/)
-    expect(instructionRule).toMatch(/font-size:\s*13px;/)
-    expect(instructionRule).toMatch(/line-height:\s*22px;/)
-    expect(instructionRule).toMatch(/color:\s*var\(--dsw-alias-label-tertiary\);/)
-    expect(instructionRule).toMatch(/white-space:\s*pre-wrap;/)
-    expect(instructionRule).toMatch(/overflow-wrap:\s*anywhere;/)
-    // A collapsed instruction shows two lines; the expanded state lifts the clamp.
-    expect(instructionRule).toMatch(/display:\s*-webkit-box;/)
-    expect(instructionRule).toMatch(/-webkit-box-orient:\s*vertical;/)
-    expect(instructionRule).toMatch(/-webkit-line-clamp:\s*2;/)
-    expect(instructionRule).toMatch(/[;\s]line-clamp:\s*2;/)
-    expect(instructionRule).toMatch(/overflow:\s*hidden;/)
-    const expandedRule = ruleBlock(stylesheet, 'savedPrompt\\[data-expanded\\]')
-    expect(expandedRule).toMatch(/display:\s*block;/)
-    expect(expandedRule).toMatch(/-webkit-line-clamp:\s*none;/)
-    expect(expandedRule).toMatch(/[;\s]line-clamp:\s*none;/)
-    // The toggle's negative margin cancels its inline padding, so its label
-    // starts at the instruction's left edge.
-    const toggleRule = ruleBlock(stylesheet, 'savedPromptToggle')
-    expect(toggleRule).toMatch(/margin:\s*2px 0 0 -6px;/)
-    expect(toggleRule).toMatch(/padding:\s*1px 6px;/)
+    expect(region.classList.contains('first-of-type:pt-0')).toBe(true)
+    expect(region.classList.contains('first-of-type:before:hidden')).toBe(true)
+    expect(region.classList.contains('last-of-type:after:hidden')).toBe(true)
+    expect(prompt.classList.contains('line-clamp-2')).toBe(true)
+    expect(prompt.classList.contains('data-expanded:line-clamp-none')).toBe(true)
   })
 
   it('clamps each overflowing saved instruction behind its own expand toggle', async () => {
@@ -187,7 +126,7 @@ describe.each([en, zh])('saved delivery records', (dictionary) => {
     try {
       mount(dictionary)
       const [first, second] = await screen.findAllByRole('region', { name: dictionary['delivery.label'] })
-      const prompt = first!.querySelector<HTMLElement>(`.${css.savedPrompt}`)!
+      const prompt = first!.querySelector<HTMLElement>('p[id]')!
       const toggle = within(first!).getByRole('button', { name: dictionary['delivery.expand'] })
       expect(toggle.getAttribute('aria-expanded')).toBe('false')
       expect(toggle.getAttribute('aria-controls')).toBe(prompt.id)
@@ -220,7 +159,7 @@ describe.each([en, zh])('saved delivery records', (dictionary) => {
       earlierRecordsPruned: false, retention: { days: 30, records: 200 },
     } })
     const region = screen.getByRole('region', { name: dictionary['delivery.label'] })
-    expect(region.querySelector(`.${css.savedPrompt}`)).toBeNull()
+    expect(region.querySelector('p[id]')).toBeNull()
     expect(region.querySelectorAll('p')).toHaveLength(0)
     expect(occurrences(dictionary)).toEqual([receipt.scheduledAt])
     expect(screen.queryByRole('button', { name: dictionary['delivery.loadMore'] })).toBeNull()
@@ -319,7 +258,7 @@ describe.each([en, zh])('saved delivery records', (dictionary) => {
       timeZone={TASK_ZONE} loadHistory={loadHistory} t={makeTranslate(dictionary)}
     />)
     const region = (await screen.findAllByRole('region', { name: dictionary['delivery.label'] }))[0]!
-    const occurrence = region.querySelector<HTMLTimeElement>(`.${css.deliveryTime}`)!
+    const occurrence = region.querySelector<HTMLTimeElement>('time')!
     // Precondition: the two zones hold different offsets at this instant, so the
     // task-zone render cannot coincide with the browser-zone render.
     expect(zoneOffsetMinutes(TASK_ZONE, SAMPLED_INSTANT))
@@ -347,26 +286,6 @@ it('picks a task zone by the offset it holds at the sampled instant', () => {
   expect(chosen).not.toBe('Asia/Taipei')
 })
 
-it('keeps the Rules and the Delivery records views on one type scale', () => {
-  const stylesheet = readFileSync(resolvePath(import.meta.dirname, '../src/client/TaskManagerPage.module.css'), 'utf8')
-  const declared = (selector: string, property: string): string => declaration(stylesheet, selector, property)
-  // The body step: the rules view's row label and value, the editor's field labels
-  // with the run-time heading, and the records view's occurrence time and record
-  // row all state the mock's 14px.
-  expect(declared('ruleValue', 'font-size')).toBe('14px')
-  expect(declared('ruleLabel', 'font-size')).toBe('14px')
-  expect(declared('editorField', 'font-size')).toBe('14px')
-  expect(declared('editorField > h3', 'font')).toBe('inherit')
-  expect(declared('deliveryTime', 'font-size')).toBe('14px')
-  expect(declared('delivery', 'font-size')).toBe('14px')
-  // The secondary step: 13px in the records view's saved instruction.
-  expect(declared('savedPrompt', 'font-size')).toBe('13px')
-  // Both views read their primary rows in one ink; the saved instruction is tertiary.
-  expect(declared('ruleValue', 'color')).toBe(declared('deliveryTime', 'color'))
-  expect(declared('ruleLabel', 'color')).toBe(declared('ruleValue', 'color'))
-  expect(declared('savedPrompt', 'color')).toBe('var(--dsw-alias-label-tertiary)')
-})
-
 it('offers the instruction toggle only while the collapsed instruction overflows at the current width', async () => {
   class FakeResizeObserver implements ResizeObserver {
     static readonly made: FakeResizeObserver[] = []
@@ -391,7 +310,7 @@ it('offers the instruction toggle only while the collapsed instruction overflows
       id={id} {...unlinked()} latestMessageId={undefined} loadHistory={loadHistory} t={makeTranslate(en)}
     />)
     const region = await screen.findByRole('region', { name: en['delivery.label'] })
-    const prompt = region.querySelector<HTMLElement>(`.${css.savedPrompt}`)!
+    const prompt = region.querySelector<HTMLElement>('p[id]')!
     const buttons = (): (string | null)[] => within(region).getAllByRole('button').map(button => button.textContent)
     expect(buttons()).toEqual([en['host.openDeliverySession']])
     const collapsed = FakeResizeObserver.made.at(-1)!

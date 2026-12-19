@@ -1,13 +1,15 @@
 /** Root/subcall Tool composition with one keyed atomic dispatch path. */
-import { memo, useCallback, useMemo, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { memo, useCallback, useMemo, useState, type ReactNode } from 'react'
 import clsx from 'clsx'
 import type { ToolCallBlock } from '@deepseek-ai/dsh-client-ui-chat/client'
-import { DisclosureRow, IconEllipsisOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, DisclosureRow, IconEllipsisOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { ToolCallOwnerProps, ToolCallPhaseProps, ToolTreeProps } from '../contract/slots.ts'
 import { ProgramCallRow } from './components/ProgramCallRow.tsx'
 import { classifyTool, toolRowModel } from './models/tool-call-model.ts'
 import { GenericToolCard } from './toolviews/GenericToolCard.tsx'
-import css from './ToolCallTree.module.css'
+
+const ROWS_CLASS = 'flex flex-col gap-1'
+const NESTED_CLASS = 'mt-1 mb-0.5 ml-[22px] border-l border-solid border-border pl-2'
 
 function toolCallPhase(block: ToolCallBlock): ToolCallPhaseProps {
   if ('kind' in block) return { phase: 'result', block }
@@ -81,24 +83,12 @@ function SubCallList({ subCalls, t, ...branch }: SubCallListProps) {
   const [limit, setLimit] = useState(SUB_CALL_LIST_INITIAL)
   const listed = subCalls.length > SUB_CALL_LIST_LIMIT ? subCalls.slice(0, limit) : subCalls
   const omitted = subCalls.length - listed.length
-  const reveal = () => { setLimit(count => count * 2) }
-  const revealFromKeyboard = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key !== 'Enter' && event.key !== ' ') return
-    event.preventDefault()
-    reveal()
-  }
+  const reveal = useCallback(() => { setLimit(count => count * 2) }, [setLimit])
   return (
-    <div className={css.rows} data-subcalls>
+    <div className={ROWS_CLASS} data-subcalls>
       {listed.map(child => <ToolCallBranch key={child.callId} {...branch} block={child} t={t} />)}
       {omitted > 0 && (
-        <div
-          className={css.omission}
-          data-subcalls-omitted={omitted}
-          role="button"
-          tabIndex={0}
-          onClick={reveal}
-          onKeyDown={revealFromKeyboard}
-        >
+        <UiButton type="button" variant="ghost" className="h-auto w-full justify-start" data-subcalls-omitted={omitted} onClick={reveal}>
           <DisclosureRow
             icon={OMISSION_ICON}
             title={t('row.subCallsOmitted', { count: omitted })}
@@ -106,7 +96,7 @@ function SubCallList({ subCalls, t, ...branch }: SubCallListProps) {
             expandable={false}
             onToggle={noToggle}
           />
-        </div>
+        </UiButton>
       )}
     </div>
   )
@@ -184,7 +174,7 @@ const ToolCallBranch = memo(function ToolCallBranch({
   ) : null
   return (
     <div
-      className={css.callRow}
+      className="rounded-sm"
       data-chat-anchor-key={`call:${callId}`}
       data-chat-call-id={callId}
     >
@@ -196,7 +186,7 @@ const ToolCallBranch = memo(function ToolCallBranch({
           t={t}
           programCallsOpen={programCallsOpen}
         >
-          <div className={clsx(css.nested, css.rows)}>
+          <div className={clsx(NESTED_CLASS, ROWS_CLASS)}>
             {view}
             {subCallRows}
           </div>
@@ -204,7 +194,7 @@ const ToolCallBranch = memo(function ToolCallBranch({
       ) : (
         <>
           {view}
-          {subCallRows !== null && <div className={css.nested}>{subCallRows}</div>}
+          {subCallRows !== null && <div className={NESTED_CLASS}>{subCallRows}</div>}
         </>
       )}
     </div>

@@ -17,6 +17,10 @@ import { createSharedTextureClientExport } from './shared-texture/preload.ts'
 function createProductApi(): DshDesktopProductApi {
   return {
     protocolVersion: 1,
+    instructions: {
+      read: () => ipcRenderer.invoke(DESKTOP_IPC.instructionsRead) as Promise<{ content: string; maxBytes: number }>,
+      save: (baseline, draft) => ipcRenderer.invoke(DESKTOP_IPC.instructionsSave, baseline, draft) as Promise<'saved' | 'conflict'>,
+    },
     fileActions: {
       save: request => ipcRenderer.invoke(DESKTOP_IPC.fileSave, request) as Promise<FileSaveResult>,
       readClipboardImage: url => ipcRenderer.invoke(DESKTOP_IPC.clipboardImageRead, url) as

@@ -1,9 +1,8 @@
 /** Installed release version in General Settings, with hidden 5-click unlock in Desktop. */
 import { useCallback, useState } from 'react'
-import { Button, Modal } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { IconWarningOutlineRegular, DialogContent, Dialog, UiButton, DialogFooter, DialogHeader, DialogDescription, DialogTitle } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { DesktopChannelSource } from './desktop-channel-source.ts'
-import css from './CurrentVersionRow.module.css'
 
 const UNLOCK_CLICKS_REQUIRED = 5
 
@@ -48,7 +47,7 @@ export function CurrentVersionRow({ t, useChannel, unlock }: CurrentVersionRowPr
   return (
     <>
       <div
-        className={css.row}
+        className="py-3.5 text-sm text-muted-foreground select-none"
         onClick={canUnlock ? () => {
           const next = clicks + 1
           if (next >= UNLOCK_CLICKS_REQUIRED) {
@@ -62,28 +61,25 @@ export function CurrentVersionRow({ t, useChannel, unlock }: CurrentVersionRowPr
         {t('general.currentVersion', { version })}
       </div>
       {canUnlock && (
-        <Modal
-          open={confirming}
-          tone="warning"
-          title={t('desktop.channel.unlock.title')}
-          description={t('desktop.channel.unlock.description')}
-          closeLabel={t('close')}
-          onClose={dismiss}
-          backdropBlur={false}
-          footer={(
-            <>
-              <Button variant="outline" data-modal-autofocus onClick={dismiss}>
+        <Dialog open={confirming} onOpenChange={dismiss}>
+          <DialogContent className="flex max-h-[calc(100dvh-48px)] flex-col overflow-hidden" aria-label={t('desktop.channel.unlock.title')} closeLabel={t('close')} backdropBlur={false}>
+            <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
+              <DialogHeader className="pr-6">
+                <DialogTitle className="flex items-center gap-2"><IconWarningOutlineRegular size={18} />{t('desktop.channel.unlock.title')}</DialogTitle>
+                <DialogDescription>{t('desktop.channel.unlock.description')}</DialogDescription>
+              </DialogHeader>
+            </div>
+            <DialogFooter>
+              <UiButton type="button" variant="outline" data-modal-autofocus onClick={dismiss}>
                 {t('desktop.channel.unlock.cancel')}
-              </Button>
-              <Button
-                variant="primary"
-                onClick={confirmUnlock}
-              >
+              </UiButton>
+              <UiButton type="button"
+                onClick={confirmUnlock}>
                 {t('desktop.channel.unlock.confirm')}
-              </Button>
-            </>
-          )}
-        />
+              </UiButton>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       )}
     </>
   )

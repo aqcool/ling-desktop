@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { createRef, useCallback, useMemo, useRef } from 'react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, renderHook } from '@testing-library/react'
 import { useTextInteraction } from '../src/client/chat/text-interaction.ts'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
@@ -12,6 +12,15 @@ const rect = (left: number, top: number, width: number, height: number): DOMRect
 let selectionRect = rect(100, 120, 40, 20)
 let selectionFragments: DOMRect[] | undefined
 let resize: () => void
+
+const styles = document.createElement('style')
+beforeAll(async () => {
+  const { compile } = await import('tailwindcss')
+  const sheet = await compile('@tailwind utilities;')
+  styles.textContent = sheet.build(['invisible', 'absolute'])
+  document.head.append(styles)
+})
+afterAll(() => { styles.remove() })
 
 beforeEach(() => {
   selectionRect = rect(100, 120, 40, 20)
@@ -67,7 +76,7 @@ function Area({ id = 'action', admit, onBinding, enabled = true, composer = fals
     <div ref={root} data-area={id} style={{ position: 'relative' }}>
       <p data-text-interaction-source="">Hello {id}</p>
       <p data-text-interaction-source="">Other text</p>
-      <div ref={surface} data-surface="" style={{ position: 'absolute', visibility: 'hidden' }}>
+      <div ref={surface} data-surface="" className="absolute invisible">
         {interaction.active?.id === id && <button onPointerDown={(event) => { event.preventDefault() }}
           onClick={interaction.dismiss}>{id}</button>}
       </div>
@@ -213,7 +222,7 @@ describe('area text interactions', () => {
     const action = surface.querySelector('button')!
     selectionRect = rect(100, 280, 40, 20)
     await layout()
-    expect(surface.style.visibility).toBe('hidden')
+    expect(surface.classList.contains('invisible')).toBe(true)
     expect(surface.querySelector('button')).toBe(action)
     expect(selection.toString()).toBe('Hello action')
     composerTop = 330
@@ -221,7 +230,7 @@ describe('area text interactions', () => {
     expect(view.getByRole('button')).toBe(action)
     composerTop = 260
     await layout()
-    expect(surface.style.visibility).toBe('hidden')
+    expect(surface.classList.contains('invisible')).toBe(true)
     fireEvent.pointerDown(composer, { button: 0 })
     composerTop = 330
     await layout()

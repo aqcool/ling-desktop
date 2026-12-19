@@ -9,12 +9,14 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
-  IconDislikeFillRegular, IconDislikeOutlineRegular, IconLikeFillRegular, IconLikeOutlineRegular, Tooltip,
+  TooltipContent, TooltipTrigger, UiTooltip, UiButton, IconDislikeFillRegular, IconDislikeOutlineRegular,
+  IconLikeFillRegular, IconLikeOutlineRegular,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { MessageFeedbackRating } from '@deepseek-ai/dsh-message-feedback/types'
 import type { MessageFeedbackActionFailure } from './controller.ts'
 import type { MessageFeedbackActionProps } from './slots.ts'
-import css from './MessageFeedbackActions.module.css'
+
+const ACTION_BTN = 'inline-flex size-7 items-center justify-center p-0 duration-150 disabled:cursor-not-allowed disabled:opacity-45 data-[active]:bg-accent data-[active]:text-foreground '
 
 /**
  * One message's feedback controls, rendered only while the current Peer may
@@ -80,37 +82,43 @@ function FeedbackRatingButtons({
 
   return (
     <>
-      <Tooltip label={likeLabel} side="bottom">
-        <button
-          type="button"
-          className={css.action}
-          aria-label={likeLabel}
-          aria-pressed={rating === 'positive'}
-          data-active={rating === 'positive' || undefined}
-          disabled={pending}
-          onFocus={seed}
-          onPointerEnter={seed}
-          onClick={onLike}
-        >
-          {rating === 'positive' ? <IconLikeFillRegular /> : <IconLikeOutlineRegular />}
-        </button>
-      </Tooltip>
-      <Tooltip label={dislikeLabel} side="bottom">
-        <button
-          type="button"
-          className={css.action}
-          aria-label={dislikeLabel}
-          aria-pressed={rating === 'negative'}
-          data-active={rating === 'negative' || undefined}
-          disabled={pending}
-          onFocus={seed}
-          onPointerEnter={seed}
-          onClick={onDislike}
-        >
-          {rating === 'negative' ? <IconDislikeFillRegular /> : <IconDislikeOutlineRegular />}
-        </button>
-      </Tooltip>
-      {failure !== null && <span className={css.failure} role="status">{failure}</span>}
+      <UiTooltip>
+        <TooltipTrigger asChild>
+          <UiButton variant="ghost" size="icon-sm"
+            type="button"
+            className={ACTION_BTN}
+            aria-label={likeLabel}
+            aria-pressed={rating === 'positive'}
+            data-active={rating === 'positive' || undefined}
+            disabled={pending}
+            onFocus={seed}
+            onPointerEnter={seed}
+            onClick={onLike}
+          >
+            {rating === 'positive' ? <IconLikeFillRegular /> : <IconLikeOutlineRegular />}
+          </UiButton>
+        </TooltipTrigger>
+        <TooltipContent side="bottom" portal={false}>{likeLabel}</TooltipContent>
+      </UiTooltip>
+      <UiTooltip>
+        <TooltipTrigger asChild>
+          <UiButton variant="ghost" size="icon-sm"
+            type="button"
+            className={ACTION_BTN}
+            aria-label={dislikeLabel}
+            aria-pressed={rating === 'negative'}
+            data-active={rating === 'negative' || undefined}
+            disabled={pending}
+            onFocus={seed}
+            onPointerEnter={seed}
+            onClick={onDislike}
+          >
+            {rating === 'negative' ? <IconDislikeFillRegular /> : <IconDislikeOutlineRegular />}
+          </UiButton>
+        </TooltipTrigger>
+        <TooltipContent side="bottom" portal={false}>{dislikeLabel}</TooltipContent>
+      </UiTooltip>
+      {failure !== null && <span className="ml-1 text-xs text-destructive" role="status">{failure}</span>}
     </>
   )
 }

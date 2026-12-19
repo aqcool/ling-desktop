@@ -1,13 +1,13 @@
 /** Translation controls for one expanded reasoning body. */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Button, IconLoadingOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, IconLoadingOutlineRegular, spinMotion } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { LocaleSnapshot } from '@deepseek-ai/dsh-client-locale/client'
 import type {} from '@deepseek-ai/dsh-client-ui-chat/client'
 import type { HostObservable, InjectFace, PropsLocale, PropsRenderFactories, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { CotTranslationPreferences } from '../preferences.ts'
 import { ReasoningTranslation, type TranslateText, type TranslationState } from './translation.ts'
 import { NS } from './locales.ts'
-import css from './Translation.module.css'
+import css from './Translation.styles.ts'
 
 /** Registry-side values and callbacks bound for the reasoning contribution. */
 export interface TranslationBodyInjected {
@@ -52,11 +52,11 @@ export function TranslationBody(props: TranslationBodyProps) {
   return <div data-cot-translation="true" data-translation-state={state.failed ? 'failed' : state.pending ? 'pending' : 'ready'}
     data-translation-view={showOriginal ? 'original' : 'translated'}>
     <div className={css.toolbar}>
-      <Button className={css.viewToggle} size="sm" variant="ghost" disabled={state.failed}
-        onClick={onToggleView}>{actionLabel}</Button>
-      {state.pending && <span role="status" aria-label={t('translating')}><IconLoadingOutlineRegular size={14} className={css.spinner} /></span>}
+      <UiButton type="button" variant="ghost" size="sm" className={css.viewToggle} disabled={state.failed}
+        onClick={onToggleView}>{actionLabel}</UiButton>
+      {state.pending && <span role="status" aria-label={t('translating')}><IconLoadingOutlineRegular ref={spinMotion} size={14} /></span>}
       {state.failed && <><span className={css.failure} role="status">{t('failed')}</span>
-        <Button size="sm" variant="ghost" onClick={onRetry}>{t('retry')}</Button></>}
+        <UiButton type="button" variant="ghost" size="sm" onClick={onRetry}>{t('retry')}</UiButton></>}
     </div>
     {renderFactorySlot('conversation.chat.reasoning.content', { text: showOriginal ? text : state.text, running, labels })}
   </div>

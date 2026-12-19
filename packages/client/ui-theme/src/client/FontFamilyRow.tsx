@@ -6,14 +6,11 @@
  * list and resets whenever that list changes.
  */
 import { useCallback, type FocusEvent, type KeyboardEvent } from 'react'
-import clsx from 'clsx'
-import { Input } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { PropsLocale, PropsRuntime, PropsStore } from '@deepseek-ai/dsh-client-ui-slots/client'
+import { UiInput } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import type { GlobalStandardProps, PropsLocale, PropsStore } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { normalizeFontFamily, type FontRole } from '../theme-settings.ts'
 import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
-import type { createFontRowStore } from './settings-store.ts'
-import rowCss from './FontSizeRow.module.css'
-import css from './FontFamilyRow.module.css'
+import type { createAppearanceRowStore } from './settings-store.ts'
 
 /** Injected business face: the row's font role and its write. */
 export interface FontFamilyRowInjected {
@@ -25,7 +22,7 @@ export interface FontFamilyRowInjected {
 
 /** Full component props: runtime share + store share + locale seat + injected face. */
 export type FontFamilyRowComponentProps =
-  PropsRuntime<'settings.general.item'> & PropsStore<ReturnType<typeof createFontRowStore>>
+  GlobalStandardProps & PropsStore<ReturnType<typeof createAppearanceRowStore>>
   & PropsLocale<'settings.theme'> & FontFamilyRowInjected
 
 /**
@@ -47,14 +44,14 @@ export function FontFamilyRow({ t, role, setFontFamily, useStore }: FontFamilyRo
     if (event.key === 'Enter') event.currentTarget.blur()
   }, [])
   return (
-    <div className={clsx(rowCss.row, rowCss.stacked)}>
-      <div className={rowCss.rowText}>
-        <div className={rowCss.title}>{title}</div>
-        <div className={rowCss.desc}>{t(`fontFamily.${role}.description`)}</div>
+    <div className="flex items-center gap-2 border-b border-border py-3 max-[767px]:flex-col max-[767px]:items-stretch">
+      <div className="flex-1 min-w-0 flex flex-col gap-1 pr-12 max-[767px]:flex-none max-[767px]:pr-0">
+        <div className="text-sm font-medium leading-5 text-foreground">{title}</div>
+        <div className="text-[13px] leading-5 text-muted-foreground">{t(`fontFamily.${role}.description`)}</div>
       </div>
-      <Input
+      <UiInput
         key={value}
-        className={css.field as string}
+        className="flex-[0_1_280px] min-w-0 h-8 max-[767px]:basis-auto [@media(pointer:coarse)]:text-base"
         defaultValue={value}
         placeholder={t('fontFamily.placeholder')}
         aria-label={title}
@@ -62,8 +59,7 @@ export function FontFamilyRow({ t, role, setFontFamily, useStore }: FontFamilyRo
         autoComplete="off"
         onBlur={blurCommit}
         maxLength={200}
-        onKeyDown={commitOnEnter}
-      />
+        onKeyDown={commitOnEnter} />
     </div>
   )
 }

@@ -1,10 +1,21 @@
 /** Question-owned summary action and transcript disclosure. */
-import { DisclosureRow, IconQuestionOutlineRegular, InspectButton, TextShimmer } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { ToolRowProps } from './ToolRow.tsx'
+import { UiButton, DisclosureRow, IconQuestionOutlineRegular, InspectButton, TextShimmer } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import {
+  TOOL_ROW_BODY_WRAP_CLASS,
+  TOOL_ROW_IO_CARD_CLASS,
+  TOOL_ROW_IO_DIVIDER_CLASS,
+  TOOL_ROW_IO_LABEL_CLASS,
+  TOOL_ROW_IO_SECTION_CLASS,
+  TOOL_ROW_IO_TEXT_CLASS,
+  TOOL_ROW_LEADING_CLASS,
+  TOOL_ROW_ROOT_CLASS,
+  TOOL_ROW_SEP_CLASS,
+  TOOL_ROW_SUMMARY_CLASS,
+  TOOL_ROW_VISUALLY_HIDDEN_CLASS,
+  type ToolRowProps,
+} from './ToolRow.tsx'
 import { formatToolBody } from '../models/tool-call-model.ts'
 import { AskQuestionCard } from './AskQuestionCard.tsx'
-import css from './ToolRow.module.css'
-import questionCss from './QuestionToolRow.module.css'
 
 type QuestionToolRowProps = Pick<ToolRowProps,
   'useDisclosure' | 't' | 'summary' | 'bodyRaw' | 'output' | 'askQuestion' | 'state' | 'inspect'> & {
@@ -23,35 +34,38 @@ export function QuestionToolRow({
   const { expanded, toggle } = useDisclosure()
   const expandable = bodyRaw != null || output != null || askQuestion != null
   const open = expanded && expandable
+  const buttonHandlers = {
+    onClick: (event) => { event.stopPropagation(); if (!openPanel()) toggle() },
+    onKeyDown: (event) => { if (event.key === 'Enter' || event.key === ' ') event.stopPropagation() },
+  } satisfies React.ComponentProps<typeof UiButton>
   return (
-    <div className={css.root} data-inspect-scope data-variant="others" data-tool="ask_user_question" data-state={state}>
-      {state === 'running' && <span className={css.visuallyHidden}>{t('row.running')}</span>}
+    <div className={TOOL_ROW_ROOT_CLASS} data-inspect-scope data-variant="others" data-tool="ask_user_question" data-state={state}>
+      {state === 'running' && <span className={TOOL_ROW_VISUALLY_HIDDEN_CLASS}>{t('row.running')}</span>}
       <DisclosureRow
-        rowClassName={css.row} leadingClassName={css.leading} titleClassName={css.title}
-        chevronClassName={css.chevron} icon={<IconQuestionOutlineRegular />} title={t('ask.rowTitle')}
+        leadingClassName={TOOL_ROW_LEADING_CLASS} titleClassName="font-normal"
+        icon={<IconQuestionOutlineRegular />} title={t('ask.rowTitle')}
         running={state === 'running'} open={open} expandable={expandable}
         keepContentWhenOpen onToggle={toggle}
         collapsedContent={<>
           {summary !== '' && <>
-            <span className={css.sep} aria-hidden />
-            <span className={css.summary}><TextShimmer active={state === 'running'}>{summary}</TextShimmer></span>
+            <span className={TOOL_ROW_SEP_CLASS} aria-hidden />
+            <span className={TOOL_ROW_SUMMARY_CLASS}><TextShimmer active={state === 'running'}>{summary}</TextShimmer></span>
           </>}
-          <button type="button" className={questionCss.panelButton}
-            onClick={(event) => { event.stopPropagation(); if (!openPanel()) toggle() }}
-            onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') event.stopPropagation() }}>
+          <UiButton variant="ghost" size="sm" type="button" className="ml-2 inline-flex h-5.5 flex-none items-center gap-1 [font-family:inherit] text-[calc(max(0.625rem,calc(var(--dsh-content-font-size,var(--text-sm))_-_0.125rem))-1px)] leading-none whitespace-nowrap transition-[background] duration-100 ease-in-out [&_svg]:size-[13px]"
+            {...buttonHandlers}>
             <IconQuestionOutlineRegular />{panelLabel}
-          </button>
+          </UiButton>
         </>}
       >
-        {open && <div className={css.bodyWrap}>
-          {askQuestion != null ? <AskQuestionCard card={askQuestion} /> : <div className={css.ioCard}>
-            {bodyRaw != null && <div className={css.ioSection}>
-              <span className={css.ioLabel}>{t('row.input')}</span>
-              <span className={css.ioText}>{formatToolBody('others', bodyRaw)}</span>
+        {open && <div className={TOOL_ROW_BODY_WRAP_CLASS}>
+          {askQuestion != null ? <AskQuestionCard card={askQuestion} /> : <div className={TOOL_ROW_IO_CARD_CLASS}>
+            {bodyRaw != null && <div className={TOOL_ROW_IO_SECTION_CLASS}>
+              <span className={TOOL_ROW_IO_LABEL_CLASS}>{t('row.input')}</span>
+              <span className={TOOL_ROW_IO_TEXT_CLASS}>{formatToolBody('others', bodyRaw)}</span>
             </div>}
-            {bodyRaw != null && output != null && <span className={css.ioDivider} aria-hidden />}
-            {output != null && <div className={css.ioSection}>
-              <span className={css.ioLabel}>{t('row.output')}</span><span className={css.ioText}>{output}</span>
+            {bodyRaw != null && output != null && <span className={TOOL_ROW_IO_DIVIDER_CLASS} aria-hidden />}
+            {output != null && <div className={TOOL_ROW_IO_SECTION_CLASS}>
+              <span className={TOOL_ROW_IO_LABEL_CLASS}>{t('row.output')}</span><span className={TOOL_ROW_IO_TEXT_CLASS}>{output}</span>
             </div>}
           </div>}
           {inspect !== undefined && <InspectButton label={t('row.inspect')} onClick={inspect} />}

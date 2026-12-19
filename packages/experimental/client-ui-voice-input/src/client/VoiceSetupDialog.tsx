@@ -1,5 +1,5 @@
 /** Shared modal for voice activation and unavailable recognition. */
-import { Button, Modal } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { DialogContent, Dialog, UiButton, DialogFooter, DialogHeader, DialogDescription, DialogTitle } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
 import type { VoiceGuidance } from './guidance.ts'
@@ -30,14 +30,23 @@ export function VoiceSetupDialog({ open, kind, onDismiss, onOpenDetails, onSignI
   const offersSignIn = kind === 'sign-in' || kind === 'install-or-sign-in'
   const signIn = offersSignIn && onSignIn !== undefined
   const details = onOpenDetails !== undefined && kind !== 'sign-in'
-  return <Modal open={open} title={t(TITLE[kind])} closeLabel={t('cancel')} onClose={onDismiss} description={t(BODY[kind])}
-    footer={<>
-      {kind === 'sign-in' && onUseLocal !== undefined
-        ? <Button variant="ghost" onClick={onUseLocal}>{t('useLocal')}</Button>
-        : <Button variant="ghost" onClick={onDismiss}>{t('setupPrompt.later')}</Button>}
-      {details && <Button variant={signIn ? 'outline' : 'primary'} data-modal-autofocus={signIn ? undefined : true} onClick={onOpenDetails}>
-        {t(kind === 'install' ? 'setupPrompt.open' : kind === 'install-or-sign-in' ? 'choicePrompt.download' : 'setupPrompt.details')}
-      </Button>}
-      {signIn && <Button variant="primary" data-modal-autofocus onClick={onSignIn}>{t('signIn')}</Button>}
-    </>} />
+  return <Dialog open={open} onOpenChange={onDismiss}>
+    <DialogContent className="flex max-h-[calc(100dvh-48px)] flex-col overflow-hidden" aria-label={t(TITLE[kind])} closeLabel={t('cancel')}>
+      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
+        <DialogHeader className="pr-6">
+          <DialogTitle>{t(TITLE[kind])}</DialogTitle>
+          <DialogDescription>{t(BODY[kind])}</DialogDescription>
+        </DialogHeader>
+      </div>
+      <DialogFooter>
+        {kind === 'sign-in' && onUseLocal !== undefined
+          ? <UiButton type="button" variant="ghost" onClick={onUseLocal}>{t('useLocal')}</UiButton>
+          : <UiButton type="button" variant="ghost" onClick={onDismiss}>{t('setupPrompt.later')}</UiButton>}
+        {details && <UiButton type="button" variant={signIn ? 'outline' : 'default'} data-modal-autofocus={signIn ? undefined : true} onClick={onOpenDetails}>
+          {t(kind === 'install' ? 'setupPrompt.open' : kind === 'install-or-sign-in' ? 'choicePrompt.download' : 'setupPrompt.details')}
+        </UiButton>}
+        {signIn && <UiButton type="button" data-modal-autofocus onClick={onSignIn}>{t('signIn')}</UiButton>}
+      </DialogFooter>
+    </DialogContent>
+  </Dialog>
 }

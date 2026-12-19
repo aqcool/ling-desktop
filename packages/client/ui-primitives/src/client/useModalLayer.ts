@@ -1,5 +1,5 @@
 /** Shared modal keyboard ownership and focus lifetime. */
-import { useLayoutEffect, useRef } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef } from 'react'
 import type { RefObject } from 'react'
 import { observeComposition } from './keyboard-composition.ts'
 import { focusWithoutRing } from './focus.ts'
@@ -45,11 +45,23 @@ const focusable = 'button:not(:disabled), input:not(:disabled), textarea:not(:di
  * @param dialog - mounted dialog element.
  * @param open - whether this layer is active.
  * @param onClose - top-layer Escape or application close action.
+ * @returns Escape guard for dialogs that handle dismissal during capture.
  */
-export function useModalLayer(dialog: RefObject<HTMLElement | null>, open: boolean, onClose: () => void): void {
+export function useModalLayer(
+  dialog: RefObject<HTMLElement | null>, open: boolean, onClose: () => void, previousFocus?: RefObject<Element | null>,
+): (event: KeyboardEvent) => void {
+  const ime = useRef<ReturnType<typeof observeComposition> | null>(null)
   const close = useRef(onClose)
   const pendingRestore = useRef<HTMLElement | undefined>(undefined)
   close.current = onClose
+  // A dialog's focus trap can redirect focus until the portal detaches.
+  useEffect(() => () => {
+    const target = pendingRestore.current
+    if (target?.isConnected && target.ownerDocument.activeElement === target.ownerDocument.body
+      && !target.closest('[inert], [hidden]') && !isBehindModal(target)) {
+      focusWithoutRing(target, { preventScroll: true })
+    }
+  }, [])
   useLayoutEffect(() => {
     const target = pendingRestore.current
     pendingRestore.current = undefined
@@ -62,7 +74,8 @@ export function useModalLayer(dialog: RefObject<HTMLElement | null>, open: boole
     if (!open || element === null) return
     const document = element.ownerDocument
     const composition = observeComposition(document)
-    const previous = document.activeElement
+    ime.current = composition
+    const previous = previousFocus?.current ?? document.activeElement
     const stack = layers.get(document) ?? []
     layers.set(document, stack)
     const layer = { element, close: () => { close.current() } }
@@ -94,6 +107,7 @@ export function useModalLayer(dialog: RefObject<HTMLElement | null>, open: boole
     }
     document.addEventListener('keydown', keydown)
     return () => {
+      ime.current = null
       composition.dispose()
       const wasTop = stack.at(-1) === layer
       stack.splice(stack.indexOf(layer), 1)
@@ -108,4 +122,9 @@ export function useModalLayer(dialog: RefObject<HTMLElement | null>, open: boole
       }
     }
   }, [dialog, open])
+  return useCallback((event: KeyboardEvent) => {
+    if (event.repeat || event.shiftKey || event.ctrlKey || event.altKey || event.metaKey || ime.current?.guards(event)) {
+      event.preventDefault()
+    }
+  }, [])
 }

@@ -1,12 +1,10 @@
 /** Shared parts of the bot dialogs: the headless card chrome, footer buttons, fields, choice menus and cards. */
+import { ToggleGroup, ToggleGroupItem, MenuNavigation, DropdownMenu, UiLabel, UiInput, DialogContent, Dialog, DialogTitle, UiButton, spinMotion, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { useCallback, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import clsx from 'clsx'
-import {
-  Button, IconChevronDownOutlineRegular, IconCloseOutlineRegular, IconLoadingOutlineRegular, Menu, Modal,
-  type MenuEntry,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { IconChevronDownOutlineRegular, IconCloseOutlineRegular, IconLoadingOutlineRegular, type MenuEntry } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { failureText, type Translate } from './copy.ts'
-import css from './Dialog.module.css'
+import css from './Dialog.styles.ts'
 
 /**
  * Render a bot dialog: the sign-in dialog's header with its title and close button, an optional description, the
@@ -40,19 +38,23 @@ export function DialogFrame({ title, description, closeLabel, onClose, footer, c
     return () => { observer.disconnect() }
   }, [hasBody])
   return (
-    <Modal open headless title={title} onClose={onClose} className={css.dialog as string}>
-      <div className={css.content}>
-        <div className={css.header}>
-          <h2 className={css.title}>{title}</h2>
-          <button type="button" className={css.close} aria-label={closeLabel} onClick={onClose}>
-            <IconCloseOutlineRegular size={14} />
-          </button>
+    <Dialog open onOpenChange={onClose}>
+      <DialogContent aria-label={title} aria-describedby={undefined} showCloseButton={false} className={'flex max-h-[calc(100dvh-48px)] flex-col overflow-hidden gap-0 p-0 ' + (css.dialog)}>
+        <DialogTitle asChild><span className="sr-only">{title}</span></DialogTitle>
+        <div className={css.content}>
+          <div className={css.header}>
+            <h2 className={css.title}>{title}</h2>
+            <UiButton variant="ghost" size="icon-sm" type="button" className={css.close} aria-label={closeLabel} onClick={onClose}>
+              <IconCloseOutlineRegular size={14} />
+            </UiButton>
+          </div>
+          {description === undefined ? null : <p className={css.description}>{description}</p>}
         </div>
-        {description === undefined ? null : <p className={css.description}>{description}</p>}
-      </div>
-      {hasBody ? <div ref={body} className={css.body}>{children}</div> : null}
-      <div className={css.actions}>{footer}</div>
-    </Modal>
+        {hasBody ? <div ref={body} className={css.body}>{children}</div> : null}
+        <div className={css.actions}>{footer}</div>
+
+      </DialogContent>
+    </Dialog>
   )
 }
 
@@ -68,7 +70,7 @@ export function SecondaryButton({ onClick, disabled = false, children }: {
   readonly disabled?: boolean
   readonly children: ReactNode
 }) {
-  return <Button variant="outline" className={css.secondaryButton} disabled={disabled} onClick={onClick}>{children}</Button>
+  return <UiButton type="button" variant="outline" className={css.secondaryButton} disabled={disabled} onClick={onClick}>{children}</UiButton>
 }
 
 /**
@@ -90,10 +92,10 @@ export function PrimaryButton({ onClick, disabled = false, busy = false, busyLab
   readonly children: ReactNode
 }) {
   return (
-    <Button variant={danger ? 'outline' : 'primary'} className={clsx(danger ? [css.secondaryButton, css.danger] : css.primaryButton)}
+    <UiButton type="button" variant={danger ? 'outline' : 'default'} className={clsx(danger ? [css.secondaryButton, css.danger] : css.primaryButton)}
       disabled={disabled || busy} aria-label={busy ? busyLabel : undefined} onClick={onClick}>
-      {busy ? <IconLoadingOutlineRegular className={css.spinner} /> : children}
-    </Button>
+      {busy ? <IconLoadingOutlineRegular ref={spinMotion} className={css.spinner} /> : children}
+    </UiButton>
   )
 }
 
@@ -147,13 +149,14 @@ export function TextField({
     'aria-describedby': problem === undefined ? undefined : noteId,
     ...autofocus ? { 'data-modal-autofocus': '' } : {},
   }
+  const handleInputChange = useCallback<NonNullable<React.ComponentProps<typeof UiInput>['onChange']>>((event) => { onChange(event.target.value) }, [onChange])
   const control = (
-    <input {...shared} className={css.input} type={secret ? 'password' : 'text'} autoComplete={secret ? 'new-password' : 'off'}
-      spellCheck={false} onChange={(event) => { onChange(event.target.value) }} />
+    <UiInput {...shared} className={css.input} type={secret ? 'password' : 'text'} autoComplete={secret ? 'new-password' : 'off'}
+      spellCheck={false} onChange={handleInputChange} />
   )
   return (
     <div className={css.field}>
-      <label className={css.label} htmlFor={id}>{label}</label>
+      <UiLabel className={css.label} htmlFor={id}>{label}</UiLabel>
       {end === undefined ? control : <div className={css.pathRow}>{control}{end}</div>}
       {problem === undefined ? null : <p id={noteId} className={css.problem}>{problem}</p>}
     </div>
@@ -201,20 +204,31 @@ export function ChoiceField({ label, value, groups, placeholder, onChange, disab
   ])
   const close = useCallback((): void => { setOpen(false) }, [])
   const select = useCallback((next: string): void => { setOpen(false); onChange(next) }, [onChange])
+  const handleButtonClick = useCallback(() => { setOpen(current => !current) }, [setOpen])
   return (
     <div className={css.field}>
       <span className={css.label} id={`${id}-label`}>{label}</span>
-      <Menu open={open} onClose={close} portal autoFocus minWidthFromAnchor listClassName={css.selectMenu}
-        items={items} selectedId={value} onSelect={select}
-        anchor={(
-          <button type="button" className={css.select} disabled={disabled} aria-haspopup="menu" aria-expanded={open}
-            aria-labelledby={`${id}-label ${id}-value`} onClick={() => { setOpen(current => !current) }}>
-            <span id={`${id}-value`} className={clsx(css.selectValue, value === '' && css.selectPlaceholder)}>
-              {value === '' ? placeholder : chosen?.label ?? value}
+      <DropdownMenu open={open} modal={false}>
+        <MenuNavigation open={open} onClose={close} portal autoFocus minWidthFromAnchor listClassName={css.selectMenu}
+          items={items} selectedId={value} onSelect={select}
+          anchor={(
+            <UiButton variant="ghost" size="sm" type="button" className={css.select} disabled={disabled} aria-haspopup="menu" aria-expanded={open}
+              aria-labelledby={`${id}-label ${id}-value`} onClick={handleButtonClick}>
+              <span id={`${id}-value`} className={clsx(css.selectValue, value === '' && css.selectPlaceholder)}>
+                {value === '' ? placeholder : chosen?.label ?? value}
+              </span>
+              <IconChevronDownOutlineRegular size={14} className={css.selectChevron} aria-hidden="true" />
+            </UiButton>
+          )} >
+          {({ anchor, anchorProps, triggerProps, content }) => (
+            <span {...anchorProps}>
+              {anchor}
+              {triggerProps !== undefined && <DropdownMenuTrigger asChild><span {...triggerProps} /></DropdownMenuTrigger>}
+              {content !== undefined && <DropdownMenuContent {...content} />}
             </span>
-            <IconChevronDownOutlineRegular size={14} className={css.selectChevron} aria-hidden="true" />
-          </button>
-        )} />
+          )}
+        </MenuNavigation>
+      </DropdownMenu>
     </div>
   )
 }
@@ -246,18 +260,21 @@ export function ChoiceCards<Value extends string>({ label, value, cards, onChang
   readonly autofocus?: boolean
 }) {
   return (
-    <div className={css.choices} role="radiogroup" aria-label={label}>
-      {cards.map(card => (
-        <button key={card.value} type="button" role="radio" className={css.choice} aria-checked={card.value === value}
-          {...autofocus && card.value === value ? { 'data-modal-autofocus': '' } : {}}
-          onClick={() => { onChange(card.value) }}>
-          {card.icon === undefined ? null : <span className={css.choiceIcon} aria-hidden="true">{card.icon}</span>}
-          <span className={css.choiceText}>
-            <span className={css.choiceTitle}>{card.title}</span>
-            {card.description === undefined ? null : <span className={css.choiceDescription}>{card.description}</span>}
-          </span>
-        </button>
-      ))}
-    </div>
+    <ToggleGroup type="single" value={value} rovingFocus={false} className={css.choices} role="radiogroup" aria-label={label}>
+      {cards.map((card) => {
+        const buttonHandlers = { onClick: () => { onChange(card.value) } } satisfies Omit<React.ComponentProps<typeof ToggleGroupItem>, 'value'>
+        return (
+          <ToggleGroupItem value={card.value} key={card.value} type="button" role="radio" className={css.choice} aria-checked={card.value === value}
+            {...autofocus && card.value === value ? { 'data-modal-autofocus': '' } : {}}
+            {...buttonHandlers}>
+            {card.icon === undefined ? null : <span className={css.choiceIcon} aria-hidden="true">{card.icon}</span>}
+            <span className={css.choiceText}>
+              <span className={css.choiceTitle}>{card.title}</span>
+              {card.description === undefined ? null : <span className={css.choiceDescription}>{card.description}</span>}
+            </span>
+          </ToggleGroupItem>
+        )
+      })}
+    </ToggleGroup>
   )
 }

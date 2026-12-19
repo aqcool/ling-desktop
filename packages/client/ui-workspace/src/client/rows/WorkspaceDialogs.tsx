@@ -1,9 +1,14 @@
 /** Workspace rename and removal dialogs, keyed by their captured request. */
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Button, Modal } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { DialogDescription, DialogContent, Dialog, UiButton, DialogFooter, DialogHeader, DialogTitle, UiInput } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { WorkspaceId, WorkspaceView } from '@deepseek-ai/dsh-api-workspace-controller/client'
 import type { WorkspaceActionRequest, WorkspaceBrowserProps } from '../contract/slots.ts'
-import css from './WorkspaceBrowser.module.css'
+
+export const RENAME_INPUT_CLASS = 'box-border h-11 w-full px-3.5 py-[7px]'
+export const RENAME_ERROR_CLASS = 'mt-2 text-xs leading-4.5 text-destructive'
+export const DELETE_ACTION_CLASS = 'not-disabled:text-destructive'
+export const DELETE_STATUS_CLASS = 'text-xs leading-4.5 text-muted-foreground'
+export const ARCHIVE_ACTIVITY_CLASS = 'm-0 mb-2 pl-[18px] text-sm leading-5 text-foreground [&_li]:[overflow-wrap:anywhere]'
 
 type Props = Pick<WorkspaceBrowserProps, 'renameWorkspace' | 'deleteWorkspace' | 'settleWorkspaceAction' | 't'> & {
   request: WorkspaceActionRequest
@@ -76,66 +81,69 @@ export function WorkspaceDialogs({ request, workspaces, renameWorkspace, deleteW
     })
   }, [deleteTarget, deleteWorkspace, deleting])
 
+  const workspaceNameHandlers = {
+    onFocus: (e) => { e.target.select() },
+    onChange: (e) => { setRenameDraft(e.target.value); setRenameError(null) },
+    onCompositionStart: () => { composingRef.current = true },
+    onCompositionEnd: () => { composingRef.current = false },
+    onKeyDown: (e) => {
+      if (e.key === 'Enter' && !composingRef.current) {
+        e.preventDefault()
+        confirmRename()
+      }
+    },
+  } satisfies React.ComponentProps<typeof UiInput>
   return <>
-    <Modal
-      open={renameTarget !== null}
-      onClose={closeRename}
-      closeLabel={t('close')}
-      title={t('rename.workspace.title')}
-      footer={(
-        <>
-          <Button variant="outline" disabled={renaming} onClick={closeRename}>{t('cancel')}</Button>
-          <Button variant="primary" disabled={renameBlocked} onClick={confirmRename}>{t('rename')}</Button>
-        </>
-      )}
-    >
-      <input
-        className={css.renameInput}
-        value={renameDraft}
-        aria-label={t('field.workspaceName')}
-        data-modal-autofocus
-        disabled={renaming}
-        onFocus={(e) => { e.target.select() }}
-        onChange={(e) => { setRenameDraft(e.target.value); setRenameError(null) }}
-        onCompositionStart={() => { composingRef.current = true }}
-        onCompositionEnd={() => { composingRef.current = false }}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' && !composingRef.current) {
-            e.preventDefault()
-            confirmRename()
-          }
-        }}
-      />
-      {renameDuplicate && (
-        <div className={css.renameError} role="alert">{t('conflict.named', { name: renameTrimmed })}</div>
-      )}
-      {renameError !== null && <div className={css.renameError} role="alert">{renameError}</div>}
-    </Modal>
+    <Dialog open={renameTarget !== null} onOpenChange={closeRename}>
+      <DialogContent className="flex max-h-[calc(100dvh-48px)] flex-col overflow-hidden" aria-label={t('rename.workspace.title')} aria-describedby={undefined} closeLabel={t('close')}>
+        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
+          <DialogHeader className="pr-6">
+            <DialogTitle>{t('rename.workspace.title')}</DialogTitle>
+          </DialogHeader>
+          <div>
+            <UiInput
+              className={RENAME_INPUT_CLASS}
+              value={renameDraft}
+              aria-label={t('field.workspaceName')}
+              data-modal-autofocus
+              disabled={renaming}
+              {...workspaceNameHandlers}
+            />
+            {renameDuplicate && (
+              <div className={RENAME_ERROR_CLASS} role="alert">{t('conflict.named', { name: renameTrimmed })}</div>
+            )}
+            {renameError !== null && <div className={RENAME_ERROR_CLASS} role="alert">{renameError}</div>}
+          </div>
+        </div>
+        <DialogFooter>
+          <UiButton type="button" variant="outline" disabled={renaming} onClick={closeRename}>{t('cancel')}</UiButton>
+          <UiButton type="button" disabled={renameBlocked} onClick={confirmRename}>{t('rename')}</UiButton>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
 
-    <Modal
-      open={deleteTarget !== null}
-      onClose={closeDelete}
-      closeLabel={t('close')}
-      title={t('delete.workspace')}
-      {...deleteTarget === null
-        ? {}
-        : { description: t('delete.desc', { name: deleteTarget.displayTitle }) }}
-      footer={(
-        <>
-          <Button variant="outline" disabled={deleting} onClick={closeDelete}>{t('cancel')}</Button>
-          <Button
-            variant="outline"
-            className={css.deleteAction}
+    <Dialog open={deleteTarget !== null} onOpenChange={closeDelete}>
+      <DialogContent className="flex max-h-[calc(100dvh-48px)] flex-col overflow-hidden" aria-label={t('delete.workspace')} closeLabel={t('close')}>
+        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
+          <DialogHeader className="pr-6">
+            <DialogTitle>{t('delete.workspace')}</DialogTitle>
+            <DialogDescription>{deleteTarget !== null && t('delete.desc', { name: deleteTarget.displayTitle })}</DialogDescription>
+          </DialogHeader>
+          <div>
+            {deleting && <div className={DELETE_STATUS_CLASS} role="status">{t('delete.pending')}</div>}
+            {deleteError !== null && <div className={RENAME_ERROR_CLASS} role="alert">{deleteError}</div>}
+          </div>
+        </div>
+        <DialogFooter>
+          <UiButton type="button" variant="outline" disabled={deleting} onClick={closeDelete}>{t('cancel')}</UiButton>
+          <UiButton type="button" variant="outline"
+            className={DELETE_ACTION_CLASS}
             disabled={deleting}
-            onClick={confirmDelete}
-          >
+            onClick={confirmDelete}>
             {t('delete.workspace')}
-          </Button>
-        </>
-      )}
-    >
-      {deleting && <div className={css.deleteStatus} role="status">{t('delete.pending')}</div>}
-      {deleteError !== null && <div className={css.renameError} role="alert">{deleteError}</div>}
-    </Modal>
+          </UiButton>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </>
 }

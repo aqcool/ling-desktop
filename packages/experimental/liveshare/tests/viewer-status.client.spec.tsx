@@ -7,6 +7,7 @@
  * each must leave the reader something to do.
  */
 
+import { classSelector } from '../../../client/ui-theme/tests/stylesheet-scan.ts'
 import { Context } from '@deepseek-ai/cordis'
 import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
 import { act, cleanup } from '@testing-library/react'
@@ -20,7 +21,7 @@ import {
   type ViewerStatusFacts,
 } from '../src/client/viewer-status.ts'
 import { mountViewerStatusBanner } from '../src/client/viewer-status-banner.ts'
-import bannerCss from '../src/client/viewer-status-banner.module.css'
+import bannerCss from '../src/client/viewer-status-banner.styles.ts'
 import { NS } from '../src/client/locales.ts'
 import {
   provideViewerConnection, provideViewerLocale, provideViewerRemoteAccess,
@@ -121,7 +122,7 @@ describe('viewer status', () => {
 
     banner.update('ready')
     expect(element?.textContent).toBe('')
-    expect(element?.style.display).toBe('none')
+    expect(element?.hidden).toBe(true)
     banner.dispose()
     expect(document.getElementById(STATUS_ID)).toBeNull()
   })
@@ -131,33 +132,26 @@ describe('viewer status', () => {
     const banner = mountViewerStatusBanner(document, () => {}, locale.bind(NS))
     const element = document.getElementById(STATUS_ID)
     expect(element).not.toBeNull()
-    // The module class carries the token colors with their system-color fallbacks; inline styles keep
-    // only the placement and type the served page needs before any stylesheet loads.
-    expect(element!.classList.contains(bannerCss.banner ?? '')).toBe(true)
+    expect(element!.matches(classSelector(bannerCss.banner))).toBe(true)
     expect(element!.style.border).toBe('')
     expect(element!.style.background).toBe('')
     expect(element!.style.color).toBe('')
     banner.dispose()
   })
 
-  it('mounts a banner that still places itself when its stylesheet never loaded', async () => {
-    // A served page can miss the module stylesheet; the element then carries no class at all and
-    // keeps only the inline placement that does not depend on the sheet.
-    vi.resetModules()
-    vi.doMock('../src/client/viewer-status-banner.module.css', () => ({ default: {} }))
-    const unstyled = await import('../src/client/viewer-status-banner.ts')
+  it('uses the application stylesheet without injecting another stylesheet', () => {
     const locale = provideViewerLocale(new Context())
-    const banner = unstyled.mountViewerStatusBanner(document, () => {}, locale.bind(NS))
+    const banner = mountViewerStatusBanner(document, () => {}, locale.bind(NS))
     try {
-      const element = document.getElementById(STATUS_ID)
-      expect(element).not.toBeNull()
-      expect(element?.className).toBe('')
-      expect(element?.style.position).toBe('fixed')
+      banner.update('offline')
+      const element = document.getElementById(STATUS_ID)!
+      expect(element.classList.contains('fixed')).toBe(true)
+      expect(element.hidden).toBe(false)
+      expect(document.head.querySelector('[data-viewer-style]')).toBeNull()
     } finally {
       banner.dispose()
-      vi.doUnmock('../src/client/viewer-status-banner.module.css')
-      vi.resetModules()
     }
+    expect(document.head.querySelector('[data-viewer-style]')).toBeNull()
   })
 
   it('renders the share\u2019s own answers instead of an empty page', async () => {

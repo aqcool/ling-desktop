@@ -143,7 +143,7 @@ export interface PluginAddActionsProps {
 
 declare module '@deepseek-ai/dsh-client-ui-slots/client' {
   interface SlotMap {
-    /** Additional MenuItemButton rows after installation: 72px high, with a title and a description capped at two lines. */
+    /** Additional DropdownMenuItem rows after installation: 72px high, with a title and a description capped at two lines. */
     'plugins.add.actions': { kind: 'list'; scope: 'root'; owner: PluginAddActionsProps }
     /**
      * Tabs after the page's own Installed tab, such as Discover: `label` names the tab and `order` places it. The

@@ -101,6 +101,7 @@ async function recommendationColumns(recommendations: Locator): Promise<number> 
 }
 
 it.each([
+  { locale: 'zh', panel: '自动化任务', title: '每日简报' },
   { locale: 'en', panel: 'Automation tasks', title: 'Daily brief' },
   { locale: 'de', panel: 'Automatisierungsaufgaben', title: 'Tagesüberblick' },
 ] as const)('shows every recommendation title and description in full on phone and desktop widths in $locale', async (copy) => {
@@ -127,6 +128,7 @@ it.each([
         const title = [...button.querySelectorAll('span')].find(span => span.textContent === name)!
         const description = document.getElementById(button.getAttribute('aria-describedby')!.split(' ')[0]!)!
         return [
+          ...button.scrollHeight > button.clientHeight || button.scrollWidth > button.clientWidth ? [`overflow: ${name}`] : [],
           ...title.scrollWidth > title.clientWidth ? [`title: ${name}`] : [],
           ...description.scrollHeight > description.clientHeight ? [`description: ${name}`] : [],
         ]

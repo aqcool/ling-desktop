@@ -1,13 +1,13 @@
 /** Session header entry that shows or hides the Session panel. */
-import { useCallback, useEffect, useId, useRef, type CSSProperties, type ReactNode } from 'react'
-import { Button, IconFlatListOutlineRegular, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type FocusEvent, type ReactNode } from 'react'
+import { TooltipContent, UiButton, TooltipTrigger, UiTooltip, Spinner, loopMotion } from '@deepseek-ai/dsh-client-ui-primitives/client'
 // Type-only: the `useMediaQuery` standard prop merge.
 import type {} from '@deepseek-ai/dsh-client-ui-responsive/client'
 import { panelElementId, toggleElementId } from './element-ids.ts'
 import { createBorderGlowController, type BorderGlowController } from './glow.ts'
 import type { SessionIslandPart, SessionPanelToggleProps } from './slots.ts'
 import { presentationOf } from './visibility.ts'
-import css from './SessionPanelToggle.module.css'
+import css from './SessionPanelToggle.styles.ts'
 
 /** No source reports, so a Session without reports keeps one array identity. */
 const NO_ISLAND: readonly SessionIslandPart[] = []
@@ -43,8 +43,15 @@ function Collapse({ shown, className, children }: { shown: boolean; className: s
  * @returns the header entry.
  */
 export function SessionPanelToggle({
-  sessionId, renderSlot, useDockable, useVisibility, useIsland, watchIsland, toggle, useMediaQuery, t,
+  sessionId, renderSlot, useSession, useDockable, useVisibility, useIsland, watchIsland, toggle, useMediaQuery, t,
 }: SessionPanelToggleProps): ReactNode {
+  const [hovered, setHovered] = useState(false)
+  const [focused, setFocused] = useState(false)
+  const enter = useCallback(() => { setHovered(true) }, [])
+  const leave = useCallback(() => { setHovered(false) }, [])
+  const focus = useCallback((event: FocusEvent) => { setFocused(event.currentTarget.matches(':focus-visible')) }, [])
+  const blur = useCallback(() => { setFocused(false) }, [])
+  const sessionRunning = useSession(state => state.running)
   const dockable = useDockable(entries => entries.get(sessionId))
   const shown = useVisibility(visibility => presentationOf(dockable === true, visibility, sessionId) !== 'hidden')
   const island = useIsland(entries => entries.get(sessionId)) ?? NO_ISLAND
@@ -85,45 +92,73 @@ export function SessionPanelToggle({
   // The name and the running work join with a space, as the referenced elements of a label do.
   const labelledBy = summarized ? `${nameId} ${islandId}` : nameId
   return (
-    <Tooltip label={label} side="bottom" delayMs={500}>
-      <Button
-        size="sm"
-        id={toggleElementId(sessionId)}
-        className={css.trigger}
-        aria-expanded={open}
-        aria-controls={open ? panelElementId(sessionId) : undefined}
-        aria-disabled={available ? undefined : true}
-        aria-labelledby={labelledBy}
-        data-session-panel-toggle=""
-        data-running={hasRunning ? '' : undefined}
-        onClick={onToggle}
-      >
-        <Collapse shown={!summarized} className={css.glyph}><IconFlatListOutlineRegular size={16} /></Collapse>
-        {island.map(({ id, title, count }) => {
-          const shownCount = count !== undefined && count > 0 ? count : undefined
-          return (
-            <Collapse key={id} shown={summarized && count !== 0} className={css.part}>
-              <span className={css.icon}>{renderSlot('conversation.session.panel.activity.icon', {}, { entryKey: id })}</span>
-              {/* Only another source's work collapses the title, so a part that opens or leaves alone moves in one piece. */}
-              <Collapse shown={running.every(part => part.id === id)} className={css.title}>{title}</Collapse>
-              {/* Empty for an uncounted or idle source, so no zero appears while a part leaves. */}
-              <span className={css.count} style={{ '--digits': shownCount === undefined ? 0 : String(shownCount).length } as CSSProperties}>
-                {/* Keyed by its value, so a changed count replays the emphasis. */}
-                {shownCount !== undefined && <span key={shownCount}>{shownCount}</span>}
-              </span>
-            </Collapse>
-          )
-        })}
-        <span id={nameId} className={css.name}>{t('panel.name')}</span>
-        {summarized && (
-          <span id={islandId} className={css.name}>
-            {running.map(({ title, count }) => count === undefined ? title : t('island.part', { title, count })).join(t('island.separator'))}
+    <UiTooltip delayMs={500}>
+      <TooltipTrigger asChild>
+        <UiButton type="button" variant="ghost" size="sm"
+          id={toggleElementId(sessionId)}
+          className={`${css.trigger} gap-0 px-0 motion-reduce:transition-none`}
+          aria-expanded={open}
+          aria-controls={open ? panelElementId(sessionId) : undefined}
+          aria-disabled={available ? undefined : true}
+          aria-labelledby={labelledBy}
+          data-session-panel-toggle=""
+          data-running={hasRunning ? '' : undefined}
+          onPointerEnter={enter}
+          onPointerLeave={leave}
+          onFocus={focus}
+          onBlur={blur}
+          onClick={onToggle}>
+          {hasRunning && <Spinner aria-hidden="true" aria-label={undefined} className="absolute right-0.5 top-0.5 size-2.5" />}
+          <Collapse shown={!summarized} className={css.glyph}>
+            <svg
+              aria-hidden="true"
+              className="size-4"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={1.45}
+              strokeLinejoin="round"
+              strokeLinecap="round"
+            >
+              <path d="M2.5 2.75h3.25V6H2.5z M9 4.4h4.5M9 9h4.5M9 12.5h4.5" />
+              <path
+                ref={!summarized && (sessionRunning || hasRunning || hovered || focused) ? trace : undefined}
+                className={css.trace}
+                data-active={sessionRunning || hasRunning ? '' : undefined}
+                d="m2.25 11.1 1.55 1.55 2.6-3.25"
+                pathLength={1}
+              />
+            </svg>
+          </Collapse>
+          {island.map(({ id, title, count }) => {
+            const shownCount = count !== undefined && count > 0 ? count : undefined
+            return (
+              <Collapse key={id} shown={summarized && count !== 0} className={css.part}>
+                <span className={css.icon}>{renderSlot('conversation.session.panel.activity.icon', {}, { entryKey: id })}</span>
+                {/* Only another source's work collapses the title, so a part that opens or leaves alone moves in one piece. */}
+                <Collapse shown={running.every(part => part.id === id)} className={css.title}>{title}</Collapse>
+                {/* Empty for an uncounted or idle source, so no zero appears while a part leaves. */}
+                <span className={css.count} style={{ '--digits': shownCount === undefined ? 0 : String(shownCount).length } as CSSProperties}>
+                  {/* Keyed by its value, so a changed count replays the emphasis. */}
+                  {shownCount !== undefined && <span key={shownCount}>{shownCount}</span>}
+                </span>
+              </Collapse>
+            )
+          })}
+          <span id={nameId} className={css.name}>{t('panel.name')}</span>
+          {summarized && (
+            <span id={islandId} className={css.name}>
+              {running.map(({ title, count }) => count === undefined ? title : t('island.part', { title, count })).join(t('island.separator'))}
+            </span>
+          )}
+          <span ref={glowRef} className={css.glow} aria-hidden="true">
+            <span ref={trackRef} className={css.track} />
           </span>
-        )}
-        <span ref={glowRef} className={css.glow} aria-hidden="true">
-          <span ref={trackRef} className={css.track} />
-        </span>
-      </Button>
-    </Tooltip>
+        </UiButton>
+      </TooltipTrigger>
+      <TooltipContent side="bottom" portal={false}>{label}</TooltipContent>
+    </UiTooltip>
   )
 }
+
+const trace = loopMotion({ strokeDashoffset: [1, 0, 0] }, { duration: 1.1, times: [0, 0.75, 1], ease: 'easeInOut' })

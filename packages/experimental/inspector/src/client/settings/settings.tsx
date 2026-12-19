@@ -2,7 +2,7 @@
 import type { Context } from '@deepseek-ai/cordis'
 import { useCallback, useId } from 'react'
 import type { ReactNode } from 'react'
-import { SettingsForm, SettingsValueField, Switch } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiSwitch, SettingsForm, SettingsValueField } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { SettingsFieldState } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
@@ -17,7 +17,7 @@ import {
   type InspectorNumberField, type InspectorSettings, type InspectorSettingsFace, type InspectorSwitchField,
 } from './form.ts'
 import { zh, en, ja, es, fr, de, ru, pt, formLabels } from './locales.ts'
-import css from './settings.module.css'
+import css from './settings.styles.ts'
 
 const NS = 'inspectorSettings'
 /** Profile entry id of the Host plugin, which the Developer tools bundle sets to the plugin name. */
@@ -43,7 +43,7 @@ function SwitchRow({ field, label, hint, checked, disabled, toggle }: {
   return <div className={css.switch}>
     <div className={css.head}>
       <span className={css.label}>{label}</span>
-      <Switch checked={checked} label={label} describedBy={hintId} disabled={disabled} onChange={change} />
+      <UiSwitch checked={checked} aria-label={label} aria-describedby={hintId} disabled={disabled} onCheckedChange={change} />
     </div>
     <p id={hintId} className={css.hint}>{hint}</p>
   </div>

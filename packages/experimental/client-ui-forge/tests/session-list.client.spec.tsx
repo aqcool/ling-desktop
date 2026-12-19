@@ -3,6 +3,7 @@
  * Session row icons and hover card section: the worktree the Session works
  * in, and its visible change requests ordered by urgency.
  */
+import { classSelector } from '../../../client/ui-theme/tests/stylesheet-scan.ts'
 import { act, cleanup, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import type { SessionListState } from '@deepseek-ai/dsh-api-session-controller/client'
@@ -15,7 +16,7 @@ import { en } from '../src/client/locales.ts'
 import { sessionForgeFacts, type ChangeRequestStates } from '../src/client/session-list.ts'
 import { HOVER_CHANGE_REQUEST_LIMIT, SessionHoverForge, type SessionHoverForgeProps } from '../src/client/SessionHoverForge.tsx'
 import { SessionRowForge, stateLine, type SessionRowForgeProps } from '../src/client/SessionRowForge.tsx'
-import css from '../src/client/SessionList.module.css'
+import css from '../src/client/SessionList.styles.ts'
 import type { ForgeChangeRequestListState } from '../src/types.ts'
 import { created, listState as state } from './client-fixtures.client.ts'
 import { brandString } from '@deepseek-ai/dsh-brand'
@@ -169,10 +170,10 @@ describe('SessionHoverForge', () => {
     const items = [...container.querySelectorAll('[data-forge-session-hover-change]')]
     expect(items).toHaveLength(HOVER_CHANGE_REQUEST_LIMIT)
     expect(items.map(item => item.getAttribute('data-forge-session-hover-change'))).toEqual(['blocked', 'open', 'open'])
-    expect(items.map(item => item.querySelector(`.${css.hoverTitle}`)?.textContent)).toEqual(['#1 Change 1', '#3 Wire the list', '#5 Change 5'])
-    expect(items.map(item => item.querySelector(`.${css.hoverNote} [aria-hidden]`)?.textContent))
+    expect(items.map(item => item.querySelector(classSelector(css.hoverTitle))?.textContent)).toEqual(['#1 Change 1', '#3 Wire the list', '#5 Change 5'])
+    expect(items.map(item => item.querySelector('span:has(> [aria-hidden] + span) > [aria-hidden]')?.textContent))
       .toEqual(['Needs attention·Checks failed', 'Open·Checks running', 'Open·Checks passed'])
-    expect(items.map(item => item.querySelector(`.${css.visuallyHidden}`)?.textContent))
+    expect(items.map(item => item.querySelector(classSelector(css.visuallyHidden))?.textContent))
       .toEqual(['Needs attention · Checks failed', 'Open · Checks running', 'Open · Checks passed'])
     expect(items[0]?.querySelector('[data-checks]')?.getAttribute('data-checks')).toBe('failure')
     screen.getByText('2 more change requests')
@@ -182,8 +183,8 @@ describe('SessionHoverForge', () => {
     const { container } = renderHover({ forgeChangeRequests: [binding(1), binding(2)] }, statesOf(state(2, { state: 'closed' })))
 
     const items = [...container.querySelectorAll('[data-forge-session-hover-change]')]
-    expect(items.map(item => item.querySelector(`.${css.hoverTitle}`)?.textContent)).toEqual([url(1), '#2 Change 2'])
-    expect(items.map(item => item.querySelector(`.${css.visuallyHidden}`)?.textContent)).toEqual(['Unknown', 'Closed'])
+    expect(items.map(item => item.querySelector(classSelector(css.hoverTitle))?.textContent)).toEqual([url(1), '#2 Change 2'])
+    expect(items.map(item => item.querySelector(classSelector(css.visuallyHidden))?.textContent)).toEqual(['Unknown', 'Closed'])
     expect(container.querySelector('[data-checks]')).toBeNull()
     expect(screen.queryByText(/more change requests/)).toBeNull()
   })

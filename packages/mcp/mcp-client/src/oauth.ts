@@ -19,9 +19,10 @@ import type { McpCloseResult, McpOAuthAttemptId, McpOAuthAttemptView } from './t
 const CLEANUP_FAILED = 'MCP OAuth cleanup failed'
 const CLEANUP_UNSETTLED = 'MCP OAuth cleanup did not settle'
 
+declare const __DSH_OAUTH_CSS__: string
 const CALLBACK_PAGE = (lines: readonly string[]): string => '<!doctype html><html><head><meta charset="utf-8">'
   + '<meta name="viewport" content="width=device-width"><title>DSH</title>'
-  + '<style>body{font:15px/1.6 system-ui,sans-serif;max-width:32em;margin:20vh auto;padding:0 1em}</style></head><body>'
+  + `<style>${typeof __DSH_OAUTH_CSS__ === 'string' ? __DSH_OAUTH_CSS__ : ''}</style></head><body class="mx-auto my-[20vh] max-w-[32em] space-y-4 px-4 text-base leading-relaxed">`
   + lines.map(line => '<p>' + line + '</p>').join('') + '</body></html>'
 const CALLBACK_PAGES = {
   received: CALLBACK_PAGE([

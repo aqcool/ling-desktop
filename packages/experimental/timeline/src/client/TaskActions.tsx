@@ -1,16 +1,10 @@
+import styles from './timeline.styles.ts'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import {
-  Button,
-  IconCheckOutlineRegular,
-  IconChevronsUpDownOutlineRegular,
-  IconListPenOutlineRegular,
-  IconPauseOutlineRegular,
-  IconPlayOutlineRegular,
-  IconQueueOutlineRegular,
-  Menu,
-  Tooltip,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+  MenuNavigation, DropdownMenu, TooltipContent, TooltipTrigger, UiTooltip, UiButton, IconCheckOutlineRegular,
+  IconChevronsUpDownOutlineRegular, IconListPenOutlineRegular, IconPauseOutlineRegular, IconPlayOutlineRegular,
+  IconQueueOutlineRegular, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { priorities } from '../records.ts'
 import type { Annotation, Priority, Task, Tree } from '../records.ts'
@@ -109,17 +103,16 @@ export function TaskActions({
     if (chosen !== task.priority && setPriority !== undefined) void perform(() => setPriority(chosen), true)
   }, [perform, setPriority, task])
   const playbackButton = (
-    <Button
-      className={wholePlan ? 'timeline-playback' : 'timeline-task-action'}
+    <UiButton type="button" variant="ghost"
+      className={wholePlan ? styles.timelinePlayback : styles.timelineTaskAction}
       data-action={status === 'done' ? 'done' : action}
       data-pending={waiting}
       data-retry={retry || undefined}
       aria-label={label}
       disabled={busy || !available || waiting}
-      onClick={runTask}
-    >
+      onClick={runTask}>
       {wholePlan && waiting ? (
-        <span className="timeline-playback-pending" aria-hidden="true">…</span>
+        <span className={styles.timelinePlaybackPending} aria-hidden="true">…</span>
       ) : status === 'done' ? (
         <IconCheckOutlineRegular size={18} />
       ) : action === 'pause' ? (
@@ -128,15 +121,25 @@ export function TaskActions({
         <IconPlayOutlineRegular size={18} />
       )}
       {wholePlan ? (
-        retry && !waiting ? <span className="timeline-playback-retry" aria-hidden="true" /> : null
+        retry && !waiting ? <span className={styles.timelinePlaybackRetry} aria-hidden="true" /> : null
       ) : (
         <span>{text}</span>
       )}
-    </Button>
+    </UiButton>
   )
   const playbackControl = (
-    <Tooltip
-      label={
+    <UiTooltip>
+      <TooltipTrigger asChild>
+        <span
+          className={styles.timelinePlaybackAnchor}
+          tabIndex={waiting ? 0 : undefined}
+          role={waiting ? 'group' : undefined}
+          aria-label={waiting ? label : undefined}
+        >
+          {playbackButton}
+        </span>
+      </TooltipTrigger>
+      <TooltipContent side="top" portal>{
         busy
           ? t('sendingTaskRequest')
           : waiting
@@ -144,25 +147,14 @@ export function TaskActions({
             : retry
               ? `${label} · ${t('controlUnconfirmedHint')}`
               : `${label} · ${t('taskControlsHint')}`
-      }
-      side="top"
-      portal
-    >
-      <span
-        className="timeline-playback-anchor"
-        tabIndex={waiting ? 0 : undefined}
-        role={waiting ? 'group' : undefined}
-        aria-label={waiting ? label : undefined}
-      >
-        {playbackButton}
-      </span>
-    </Tooltip>
+      }</TooltipContent>
+    </UiTooltip>
   )
   return (
-    <div className={wholePlan ? 'timeline-plan-controls' : 'timeline-task-controls'}>
+    <div className={wholePlan ? styles.timelinePlanControls : styles.timelineTaskControls}>
       {wholePlan && (
         <div
-          className="timeline-overall"
+          className={styles.timelineOverall}
           role={available ? 'group' : undefined}
           aria-label={available ? t('taskControls') : undefined}
           aria-busy={busy || waiting}
@@ -173,74 +165,81 @@ export function TaskActions({
       )}
       {!wholePlan && (
         <div
-          className="timeline-task-grid"
+          className={styles.timelineTaskGrid}
           role="group"
           aria-label={t('taskControls')}
           aria-busy={busy || waiting}
         >
-          <Menu
-            open={menu}
-            onClose={closeMenu}
-            side="top"
-            portal
-            compact
-            autoFocus
-            className="timeline-priority-menu"
-            selectedId={task.priority ?? 'none'}
-            anchor={
-              <Button
-                className="timeline-task-action timeline-priority-trigger"
-                aria-label={`${t('priority')}: ${priority ?? t('noPriority')}`}
-                title={t('priorityHint')}
-                aria-haspopup="menu"
-                aria-expanded={menu}
-                disabled={busy || status === 'retired'}
-                onClick={toggleMenu}
-              >
-                <IconQueueOutlineRegular size={16} />
-                <span className="timeline-priority-title">{t('priority')}:</span>
-                <span className="timeline-priority-badge" data-priority={priority ?? 'none'}>
-                  {priority ?? t('noPriority')}
-                </span>
-                <IconChevronsUpDownOutlineRegular size={12} />
-              </Button>
-            }
-            items={[
-              ...priorities.map(value => ({
-                id: value,
-                label: (
-                  <span className="timeline-priority-option">
-                    <span className="timeline-priority-badge" data-priority={value}>
-                      {value}
-                    </span>
-                    {t(`priority${value}`)}
+          <DropdownMenu open={menu} modal={false}>
+            <MenuNavigation
+              open={menu}
+              onClose={closeMenu}
+              side="top"
+              portal
+              compact
+              autoFocus
+              className={styles.timelinePriorityMenu}
+              selectedId={task.priority ?? 'none'}
+              anchor={
+                <UiButton type="button" variant="ghost"
+                  className={`${styles.timelineTaskAction} ${styles.timelinePriorityTrigger}`}
+                  aria-label={`${t('priority')}: ${priority ?? t('noPriority')}`}
+                  title={t('priorityHint')}
+                  aria-haspopup="menu"
+                  aria-expanded={menu}
+                  disabled={busy || status === 'retired'}
+                  onClick={toggleMenu}>
+                  <IconQueueOutlineRegular size={16} />
+                  <span className={styles.timelinePriorityTitle}>{t('priority')}:</span>
+                  <span className={styles.timelinePriorityBadge} data-priority={priority ?? 'none'}>
+                    {priority ?? t('noPriority')}
                   </span>
-                ),
-              })),
-              {
-                id: 'none',
-                label:
+                  <IconChevronsUpDownOutlineRegular size={12} />
+                </UiButton>
+              }
+              items={[
+                ...priorities.map(value => ({
+                  id: value,
+                  label: (
+                    <span className={styles.timelinePriorityOption}>
+                      <span className={styles.timelinePriorityBadge} data-priority={value}>
+                        {value}
+                      </span>
+                      {t(`priority${value}`)}
+                    </span>
+                  ),
+                })),
+                {
+                  id: 'none',
+                  label:
                   parentPriority === null ? t('noPriority') : `${t('inheritedPriority')}: ${parentPriority}`,
-              },
-            ]}
-            onSelect={selectPriority}
-          />
+                },
+              ]}
+              onSelect={selectPriority} >
+              {({ anchor, anchorProps, triggerProps, content }) => (
+                <span {...anchorProps}>
+                  {anchor}
+                  {triggerProps !== undefined && <DropdownMenuTrigger asChild><span {...triggerProps} /></DropdownMenuTrigger>}
+                  {content !== undefined && <DropdownMenuContent {...content} />}
+                </span>
+              )}
+            </MenuNavigation>
+          </DropdownMenu>
           {playbackControl}
-          <Button
-            className="timeline-task-action"
+          <UiButton type="button" variant="ghost"
+            className={styles.timelineTaskAction}
             aria-label={t('addAnnotation')}
             aria-pressed={annotationOpen}
             aria-expanded={annotationOpen}
             disabled={busy || status === 'retired'}
-            onClick={annotate}
-          >
+            onClick={annotate}>
             <IconListPenOutlineRegular size={18} />
             <span>{t('addAnnotation')}</span>
-          </Button>
+          </UiButton>
         </div>
       )}
       {message !== null ? (
-        <small className="timeline-error" role="alert">
+        <small className={styles.timelineError} role="alert">
           {t(message)}
         </small>
       ) : null}

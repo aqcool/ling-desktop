@@ -4,12 +4,14 @@
  * account by key elsewhere. Each reads this browser's state and calls the Host through the injected callbacks.
  */
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { Button, IconWarningOutlineRegular, Modal, StateDot, Tag, Toast, type StateDotState, type TagTone } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import {
+  DialogContent, Dialog, UiButton, DialogFooter, DialogHeader, DialogTitle, IconWarningOutlineRegular, StateDot,
+  Tag, Toast, type StateDotState, type TagTone,
+} from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { InjectFace, PropsRuntime, Translate } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
 import { assertNever } from '@deepseek-ai/dsh-util-values'
 import type { ConnectorAccountButton, ConnectorAccountCommand, ConnectorAccountConfirmation, ConnectorAccountEntry, ConnectorAccountPhase } from '../types.ts'
-import css from './ConnectorAccount.module.css'
 import type { ConnectorAccountKey } from './locales.ts'
 import { openAuthorizationPage } from './state.ts'
 import type { ConnectorAccountFace, ConnectorAccountFactoryInput, ConnectorAccountsState, ConnectorBundleAccountFace } from './types.ts'
@@ -95,13 +97,22 @@ function Confirm(props: {
     onConfirm()
   }, [onClose, onConfirm])
   return (
-    <Modal open title={title} closeLabel={t('close')} onClose={onClose}
-      footer={<>
-        <Button variant="ghost" onClick={onClose}>{t('action.cancel')}</Button>
-        <Button variant="primary" data-modal-autofocus disabled={disabled} onClick={confirm}>{label}</Button>
-      </>}>
-      <p>{body}</p>
-    </Modal>
+    <Dialog open onOpenChange={onClose}>
+      <DialogContent className="flex max-h-[calc(100dvh-48px)] flex-col overflow-hidden" aria-label={title} aria-describedby={undefined} closeLabel={t('close')}>
+        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
+          <DialogHeader className="pr-6">
+            <DialogTitle>{title}</DialogTitle>
+          </DialogHeader>
+          <div>
+            <p>{body}</p>
+          </div>
+        </div>
+        <DialogFooter>
+          <UiButton type="button" variant="ghost" onClick={onClose}>{t('action.cancel')}</UiButton>
+          <UiButton type="button" data-modal-autofocus disabled={disabled} onClick={confirm}>{label}</UiButton>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   )
 }
 
@@ -121,7 +132,7 @@ function AccountButton({ item, label, disabled, entry, run, setConfirming }: {
     if (item.confirm === undefined) run(entry, item.command)
     else setConfirming(item)
   }, [entry, item, run, setConfirming])
-  return <Button variant={item.variant ?? 'outline'} size="sm" disabled={disabled} onClick={onClick}>{label}</Button>
+  return <UiButton type="button" variant={item.variant === 'primary' ? 'default' : item.variant ?? 'outline'} size="sm" disabled={disabled} onClick={onClick}>{label}</UiButton>
 }
 
 /** The confirmation one account button asked for; the dialog closes before it confirms. */
@@ -160,23 +171,23 @@ export function ConnectorAccountSectionEntry(props: BundleFaceProps): ReactNode 
   const details = display.failure?.details ?? []
   const confirm = confirming?.confirm
   return (
-    <div className={css.section} data-connector-account={display.phase} data-connector-account-key={entry.key}>
-      <h4 className={css.title}>{resolveText(entry.copy.title)}</h4>
-      <div className={css.status}>
+    <div className="flex flex-col gap-2" data-connector-account={display.phase} data-connector-account-key={entry.key}>
+      <h4 className="mt-0 mx-0 mb-1 text-sm leading-5 font-medium">{resolveText(entry.copy.title)}</h4>
+      <div className="flex flex-wrap items-center gap-2 min-h-7">
         <StateDot state={TONE[display.phase]} />
-        <span className={css.label}>{resolveText(display.status)}</span>
-        <div className={css.actions}>{display.buttons.map(item => (
+        <span className="flex-auto min-w-0 [overflow-wrap:anywhere] text-sm leading-5 text-foreground">{resolveText(display.status)}</span>
+        <div className="flex flex-wrap gap-2 ml-auto">{display.buttons.map(item => (
           <AccountButton key={resolveText(item.label)} item={item} label={resolveText(item.label)} disabled={disabled}
             entry={entry} run={run} setConfirming={setConfirming} />
         ))}</div>
       </div>
-      {display.detail === undefined ? null : <p className={css.detail}>{resolveText(display.detail)}</p>}
+      {display.detail === undefined ? null : <p className="m-0 text-sm leading-5 text-muted-foreground">{resolveText(display.detail)}</p>}
       {display.notes.map((note) => {
         const text = resolveText(note.text)
         return (
-          <div key={text} className={css.status}>
-            <span className={css.detail}>{text}</span>
-            {note.button === undefined ? null : <div className={css.actions}>
+          <div key={text} className="flex flex-wrap items-center gap-2 min-h-7">
+            <span className="m-0 text-sm leading-5 text-muted-foreground">{text}</span>
+            {note.button === undefined ? null : <div className="flex flex-wrap gap-2 ml-auto">
               <AccountButton item={note.button} label={resolveText(note.button.label)} disabled={disabled}
                 entry={entry} run={run} setConfirming={setConfirming} />
             </div>}
@@ -184,12 +195,12 @@ export function ConnectorAccountSectionEntry(props: BundleFaceProps): ReactNode 
         )
       })}
       {display.failure === undefined ? null : (
-        <p className={css.failure} role="alert">
+        <p className="m-0 text-sm leading-5 text-destructive" role="alert">
           {resolveText(display.failure.text)}
           {details.length === 0 ? null : <> {t('failure.details', { details: details.join(' · ') })}</>}
         </p>
       )}
-      <p className={css.hint}>{resolveText(entry.copy.hint)}</p>
+      <p className="m-0 text-sm leading-5 text-muted-foreground">{resolveText(entry.copy.hint)}</p>
       {confirming === undefined || confirm === undefined ? null : (
         <AccountConfirm item={confirming} confirm={confirm} disabled={disabled} entry={entry} run={run}
           resolveText={resolveText} t={t} onDismiss={dismissConfirm} />
@@ -204,9 +215,9 @@ function ConnectorAccountStatus({ useConnectorAccounts, account, resolveText }: 
   if (entry === undefined) return null
   const { display } = entry
   return (
-    <span className={css.row} data-connector-account={display.phase} data-connector-account-key={entry.key}>
+    <span className="inline-flex items-center gap-2 min-w-0" data-connector-account={display.phase} data-connector-account-key={entry.key}>
       <StateDot state={TONE[display.phase]} />
-      <span className={css.label}>{resolveText(display.status)}</span>
+      <span className="flex-auto min-w-0 [overflow-wrap:anywhere] text-sm leading-5 text-foreground">{resolveText(display.status)}</span>
     </span>
   )
 }
@@ -263,13 +274,22 @@ export function ConnectorAccountActivationEntry(
   if (entry === undefined) return null
   const { activation } = entry.copy
   return (
-    <Modal open={phase === 'disconnected'} title={resolveText(activation.title)} closeLabel={t('close')} onClose={onDismiss}
-      footer={<>
-        <Button variant="ghost" onClick={onDismiss}>{t('activation.later')}</Button>
-        <Button variant="primary" data-modal-autofocus disabled={!linked} onClick={connectAccount}>{resolveText(activation.connect)}</Button>
-      </>}>
-      <p>{resolveText(activation.body)}</p>
-    </Modal>
+    <Dialog open={phase === 'disconnected'} onOpenChange={onDismiss}>
+      <DialogContent className="flex max-h-[calc(100dvh-48px)] flex-col overflow-hidden" aria-label={resolveText(activation.title)} aria-describedby={undefined} closeLabel={t('close')}>
+        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
+          <DialogHeader className="pr-6">
+            <DialogTitle>{resolveText(activation.title)}</DialogTitle>
+          </DialogHeader>
+          <div>
+            <p>{resolveText(activation.body)}</p>
+          </div>
+        </div>
+        <DialogFooter>
+          <UiButton type="button" variant="ghost" onClick={onDismiss}>{t('activation.later')}</UiButton>
+          <UiButton type="button" data-modal-autofocus disabled={!linked} onClick={connectAccount}>{resolveText(activation.connect)}</UiButton>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   )
 }
 

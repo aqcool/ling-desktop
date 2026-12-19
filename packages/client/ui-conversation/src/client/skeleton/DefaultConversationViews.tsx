@@ -3,7 +3,8 @@ import type { ConversationSessionSlotProps } from '../contract/slots.ts'
 import { conversationPhase } from '../contract/snapshot.ts'
 import { resolveActiveView } from '../view-selection.ts'
 import { restoredViewRequest } from '../stores.ts'
-import css from './ConversationRoot.module.css'
+import clsx from 'clsx'
+import css from './ConversationRoot.styles.ts'
 
 /**
  * Renders the active Session view inside the resident scrollport and keeps
@@ -34,7 +35,7 @@ export function DefaultConversationViews({
   if (session.blank && conversationPhase(session, conversation) === 'blank') return null
   const viewId = view ?? active?.id
   return (
-    <div className={css.viewArea}>
+    <div className={clsx('flex min-h-0 flex-1 flex-col', css.viewArea)}>
       {viewId !== undefined && renderSlot('conversation.view', {
         inspectCall,
         inspectRequest,

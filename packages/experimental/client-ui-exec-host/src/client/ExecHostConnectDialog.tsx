@@ -1,13 +1,13 @@
 /** Progress and failure of opening an execution host, shown before its directory browser. */
 
 import { useCallback, useId, useRef, type ReactNode } from 'react'
-import { Button, CodeBlock, Modal, StateDot, focusWithoutRing } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { IconWarningOutlineRegular, DialogContent, Dialog, UiButton, DialogFooter, DialogHeader, DialogTitle, Progress, CodeBlock, StateDot, focusWithoutRing } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { RemoteFailure } from '@deepseek-ai/dsh-typert-protocol'
 import type { ExecHostOptionConnectStage } from '../types.ts'
 import type { Opening } from './host-connection.ts'
 import type { NS } from './locales.ts'
-import css from './ExecHostConnectDialog.module.css'
+import css from './ExecHostConnectDialog.styles.ts'
 
 /** Stages in the order a connection enters them; the bar fills by the entered stage's position. */
 const STAGES = ['connect', 'platform', 'node', 'daemon', 'ripgrep', 'start'] as const satisfies readonly ExecHostOptionConnectStage[]
@@ -62,42 +62,41 @@ export function ExecHostConnectDialog({ opening, onRetry, onCancel, t }: ExecHos
     onRetry()
   }, [onRetry])
   return (
-    <Modal
-      open
-      onClose={onCancel}
-      title={t(failure === undefined ? 'connectTitle' : 'connectFailedTitle', { host })}
-      closeLabel={t('close')}
-      {...failure === undefined ? {} : { tone: 'warning' }}
-      className={css.dialog as string}
-      contentClassName={css.content as string}
-      footer={(
-        <>
-          <Button variant="outline" ref={cancel} data-modal-autofocus="" onClick={onCancel}>{t('cancel')}</Button>
-          {failure === undefined ? null : <Button variant="primary" onClick={retry}>{t('connectRetry')}</Button>}
-        </>
-      )}
-    >
-      {failure === undefined
-        ? (
-          <>
-            <p className={css.lead}>{t('connectHint')}</p>
-            <div id={stageId} className={css.stage} role="status">
-              <StateDot state="ongoing" size={14} />
-              {stageLabel}
+    <Dialog open onOpenChange={onCancel}>
+      <DialogContent aria-label={t(failure === undefined ? 'connectTitle' : 'connectFailedTitle', { host })} aria-describedby={undefined} closeLabel={t('close')} className={'flex max-h-[calc(100dvh-48px)] flex-col overflow-hidden ' + (css.dialog)}>
+        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
+          <DialogHeader className="pr-6">
+            <DialogTitle className="flex items-center gap-2">{failure !== undefined && <IconWarningOutlineRegular size={18} />}{t(failure === undefined ? 'connectTitle' : 'connectFailedTitle', { host })}</DialogTitle>
+          </DialogHeader>
+          <div className={css.content}>
+            {failure === undefined
+              ? (
+                <>
+                  <p className={css.lead}>{t('connectHint')}</p>
+                  <div id={stageId} className={css.stage} role="status">
+                    <StateDot state="ongoing" size={14} />
+                    {stageLabel}
+                  </div>
+                  <Progress value={entered} max={STAGES.length} aria-labelledby={stageId} />
+                </>
+              )
+              : <p className={css.lead} role="alert">{failureTextOf(failure, host, t)}</p>}
+            <div className={css.log} role="region" aria-label={t('connectLogTitle')} tabIndex={0}>
+              <CodeBlock
+                className={css.logCard}
+                code={opening.logs.join('\n')}
+                toolbarLabels={{ codeLabel: t('connectLogTitle'), wrapLabel: t('logWrap'), unwrapLabel: t('logUnwrap') }}
+                copyLabel={t('logCopy')}
+                copiedLabel={t('logCopied')}
+              />
             </div>
-            <progress className={css.bar} aria-labelledby={stageId} max={STAGES.length} value={entered} />
-          </>
-        )
-        : <p className={css.lead} role="alert">{failureTextOf(failure, host, t)}</p>}
-      <div className={css.log} role="region" aria-label={t('connectLogTitle')} tabIndex={0}>
-        <CodeBlock
-          className={css.logCard}
-          code={opening.logs.join('\n')}
-          toolbarLabels={{ codeLabel: t('connectLogTitle'), wrapLabel: t('logWrap'), unwrapLabel: t('logUnwrap') }}
-          copyLabel={t('logCopy')}
-          copiedLabel={t('logCopied')}
-        />
-      </div>
-    </Modal>
+          </div>
+        </div>
+        <DialogFooter>
+          <UiButton type="button" variant="outline" ref={cancel} data-modal-autofocus="" onClick={onCancel}>{t('cancel')}</UiButton>
+          {failure === undefined ? null : <UiButton type="button" onClick={retry}>{t('connectRetry')}</UiButton>}
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   )
 }

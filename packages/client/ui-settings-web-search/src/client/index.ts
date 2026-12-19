@@ -3,7 +3,7 @@
  * capability, which writes the `web` provider selection, the Search API result
  * count over the `web-deepseek-api` namespace, and legacy Messages search's
  * key, endpoint, and search limit over `web-search-deepseek`. The page
- * registers into the Plugins page's `plugins.item` slot while the Host serves
+ * registers into Plugins while the Host serves
  * `web`; a provider's own controls appear only while the Host serves its
  * namespace.
  */

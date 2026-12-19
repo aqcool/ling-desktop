@@ -88,6 +88,41 @@ describe('web e2e: plugin configuration pages', () => {
     return readFile(join(scaffold.harnessHome, 'profiles', 'scaffold', 'cordis.patch.yml'), 'utf8').catch(() => '')
   }
 
+  it('uses live DSH forms from Settings and applies shell changes to the running executor', async () => {
+    await openSettings(page, 'zh')
+    const dialog = page.getByRole('dialog', { name: '设置', exact: true })
+    const select = async (name: string) => {
+      await dialog.getByRole('navigation').getByRole('button', { name, exact: true }).click()
+    }
+    const search = dialog.getByRole('searchbox', { name: '搜索设置' })
+    await search.fill('快捷')
+    expect(await dialog.getByRole('navigation').getByRole('button').count()).toBe(1)
+    await select('快捷键')
+    await search.clear()
+    await dialog.getByRole('searchbox', { name: '搜索快捷键' }).fill('新会话')
+    await dialog.getByText('新会话', { exact: true }).first().waitFor()
+    await select('行为与工具')
+    await dialog.getByLabel('并行工具调用数', { exact: true }).waitFor()
+    await select('子智能体')
+    await dialog.getByLabel('最大递归深度', { exact: true }).waitFor()
+    await select('网页搜索与获取')
+    await dialog.locator('#plugin-config-web-search-provider').waitFor()
+    await select('终端')
+    const timeout = dialog.getByLabel('命令超时（毫秒）', { exact: true })
+    const save = dialog.getByRole('button', { name: '保存', exact: true })
+    await timeout.fill('14700')
+    await timeout.blur()
+    await save.click()
+    await expect.poll(() => scaffold.ctx.shell.resolve({ command: 'true' }).timeoutMs).toBe(14700)
+    await expect.poll(async () => (await settingsDocument()).includes('timeoutMs: 14700')).toBe(true)
+    await dialog.getByRole('button', { name: '恢复默认', exact: true }).click()
+    await save.click()
+    await expect.poll(() => scaffold.ctx.shell.resolve({ command: 'true' }).timeoutMs).toBe(60000)
+    await expect.poll(async () => (await settingsDocument()).includes('timeoutMs')).toBe(false)
+    await page.keyboard.press('Escape')
+    expect(tripwire.pageErrors).toEqual([])
+  }, 60_000)
+
   it('keeps configuration pages first and opens the full experimental plugin list separately', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-plugin-config-cards'))
     const panel = await openPlugins()

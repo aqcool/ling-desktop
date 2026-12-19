@@ -6,9 +6,8 @@ import type { WorkspaceSnapshot } from '@deepseek-ai/dsh-api-workspace-controlle
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type { ScheduleCatalogEntry, SchedulePatch, ScheduleTargetRequest } from '@deepseek-ai/dsh-schedule/client'
 import { Cron, RRule } from '@deepseek-ai/dsh-util-time'
-import clsx from 'clsx'
 import { DEFAULT_WORKSPACE_DIRECTORY, workspaceDisplayTitle } from '@deepseek-ai/dsh-api-workspace-controller/default-workspace'
-import { IconClockOutlineRegular, Input, PathLabel } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiInput, FieldSet, UiButton, UiLabel, UiTextarea, IconClockOutlineRegular, PathLabel } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { ClockPicker } from './ClockPicker.tsx'
 import { DatePicker } from './DatePicker.tsx'
 import { defaultTiming, rruleFromDraft, timingFromDraft, timingFromRecord } from './editor-timing.ts'
@@ -19,7 +18,20 @@ import type { FrequencyZone } from './schedule-format.ts'
 import { RuleStepper, RuleWeekdayRow } from './TaskRuleControls.tsx'
 import { IconCalendarOutlineRegular } from './CalendarIcon.tsx'
 import type { TaskManagerKey } from './task-manager-locales.ts'
-import css from './TaskManagerPage.module.css'
+import { ruleLabel, ruleRow } from './task-styles.ts'
+
+const editorField = 'grid min-w-0 gap-2 text-sm'
+const instruction = `m-0 block field-sizing-content max-h-40 min-h-28 w-full max-w-full resize-none
+ box-border border-solid p-3 leading-6
+ transition-colors outline-none placeholder:text-muted-foreground focus:border-ring pointer-coarse:text-base
+ `
+const ruleRows = `flex min-w-0 flex-col rounded-lg border border-solid border-input px-3
+  [&>*+*]:border-0 [&>*+*]:border-t [&>*+*]:border-solid [&>*+*]:border-input`
+const locationMenu = 'w-80 max-w-[calc(100vw-48px)] [&_[role=menuitem]]:gap-2.5 [&_[role=menuitem]]:px-3'
+const pickerTrigger = `inline-flex min-w-0 cursor-pointer items-center justify-end gap-1.5 border-0 bg-transparent
+ px-2 py-[5px] text-right transition-colors disabled:cursor-default
+ group-data-held/editor:disabled:text-foreground
+ focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring pointer-coarse:text-base`
 
 /** Local form values; only Save writes a task. */
 export interface TaskEditorDraft extends TimingDraft {
@@ -140,8 +152,6 @@ export function TaskEditorFields({ draft, onChange, projects, disabled, held, or
   const dateAnchor = useRef<HTMLButtonElement>(null)
   const clockAnchor = useRef<HTMLButtonElement>(null)
   const id = useId()
-  const dateAnchorName = `--dsh-schedule-date-${id.replace(/[^\w-]/g, '')}`
-  const clockAnchorName = `--dsh-schedule-clock-${id.replace(/[^\w-]/g, '')}`
   const rowId = useCallback((name: string): string => `${id}-${name}`, [id])
   const change = useCallback((patch: Partial<TaskEditorDraft>): void => { onChange({ ...draft, ...patch }) }, [draft, onChange])
   const clock = draft.frequency === 'daily' ? `${draft.dailyTime}:00` : draft.start.slice(11)
@@ -159,8 +169,8 @@ export function TaskEditorFields({ draft, onChange, projects, disabled, held, or
   const frequencyValue = weekdays ? 'weekdays' : draft.frequency
   // The directory line tells which folder a Workspace title such as Default workspace stands for.
   const workspaceItems = projects.items.map(choice => ({
-    id: choice.value, label: <span className={css.workspaceMenuItem}><span>{choice.label}</span>
-      <PathLabel path={choice.value} className={css.workspaceMenuPath} /></span>,
+    id: choice.value, label: <span className="flex min-w-0 flex-col gap-0.5 [&>span:first-child]:truncate"><span>{choice.label}</span>
+      <PathLabel path={choice.value} className="leading-4.5" /></span>,
   }))
   const changeTitle = useCallback((event: ChangeEvent<HTMLInputElement>): void => {
     change({ title: event.target.value })
@@ -193,78 +203,87 @@ export function TaskEditorFields({ draft, onChange, projects, disabled, held, or
   }, [change, draft.frequency, draft.start])
   const closeClockPicker = useCallback((): void => { setClockOpen(false) }, [])
   const changeZone = useCallback((timeZone: string): void => { change({ timeZone }) }, [change])
-  return <fieldset disabled={disabled} className={held ? `${css.taskEditor} ${css.editorHeld}` : css.taskEditor} onKeyDownCapture={(event) => {
+  const instructionPlaceholderHandlers = {
+    onChange: (event) => { change({ prompt: event.target.value }) },
+  } satisfies React.ComponentProps<typeof UiTextarea>
+  const dateHandlers = { onClick: () => { setDateOpen(true) } }
+  const timeHandlers = { onClick: () => { setClockOpen(true) } }
+  const textareaHandlers = {
+    onChange: (event) => { change({ rrule: event.target.value }) },
+  } satisfies React.ComponentProps<typeof UiTextarea>
+  const handleFieldSetKeyDownCapture = useCallback<NonNullable<React.ComponentProps<typeof FieldSet>['onKeyDownCapture']>>((event) => {
     if (event.key !== 'Escape' || event.defaultPrevented || !dateOpen && !clockOpen) return
     event.preventDefault(); event.stopPropagation()
     if (dateOpen) { setDateOpen(false); dateAnchor.current?.focus() }
     else { setClockOpen(false); clockAnchor.current?.focus() }
-  }}>
-    <label className={css.editorField}>{t('detail.name')}<Input value={draft.title} maxLength={120} aria-required placeholder={t('detail.namePlaceholder')}
-      onChange={changeTitle} /></label>
-    <label className={css.editorField}>{t('detail.instruction')}<textarea className={css.instruction} aria-required placeholder={t('detail.instructionPlaceholder')}
-      value={draft.prompt} onChange={(event) => { change({ prompt: event.target.value }) }} /></label>
-    <section className={css.editorField} aria-label={t('host.location')}><h3>{t('host.location')}</h3><div className={css.ruleRows}>
+  }, [dateOpen, clockOpen, setDateOpen, dateAnchor, setClockOpen, clockAnchor])
+  return <FieldSet disabled={disabled} data-held={held || undefined} className="group/editor m-0 grid min-w-0 gap-5 border-0 p-0" onKeyDownCapture={handleFieldSetKeyDownCapture}>
+    <UiLabel className={editorField}>{t('detail.name')}<UiInput className="pointer-coarse:text-base!" value={draft.title} maxLength={120} aria-required placeholder={t('detail.namePlaceholder')}
+      onChange={changeTitle} /></UiLabel>
+    <UiLabel className={editorField}>{t('detail.instruction')}<UiTextarea className={instruction} aria-required placeholder={t('detail.instructionPlaceholder')}
+      value={draft.prompt} {...instructionPlaceholderHandlers} /></UiLabel>
+    <section className={editorField} aria-label={t('host.location')}><h3 className="m-0 [font:inherit]">{t('host.location')}</h3><div className={ruleRows}>
       <RuleSelectRow label={t('host.target')} value={draft.target} current={targetLabel(draft.target)} disabled={disabled}
-        listClassName={css.targetMenu} items={[
+        listClassName={`${locationMenu} [&_[role=menuitem]]:h-[72px]`} items={[
           ...(currentSessionId === '' ? [] : [{ id: 'session', label: targetLabel('session') }]),
           ...(['new_once', 'new'] as const).map(value => ({
-            id: value, label: <span className={css.targetMenuItem}><span>{targetLabel(value)}</span>
-              <span className={css.targetMenuDescription}>{t(value === 'new_once' ? 'host.targetNewOnceHelp' : 'host.targetNewHelp')}</span></span>,
+            id: value, label: <span className="flex flex-col gap-0.5 whitespace-normal"><span>{targetLabel(value)}</span>
+              <span className="line-clamp-2 max-h-9 text-xs leading-4.5 wrap-anywhere text-muted-foreground">{t(value === 'new_once' ? 'host.targetNewOnceHelp' : 'host.targetNewHelp')}</span></span>,
           })),
         ]}
         onChange={changeTarget} />
       {draft.target !== 'session' && <RuleSelectRow label={t('host.project')} value={draft.cwd} disabled={disabled}
         current={projects.items.find(choice => choice.value === draft.cwd)?.label ?? (draft.cwd || t('host.ungrouped'))}
-        listClassName={css.workspaceMenu} items={workspaceItems.length === 0 ? [{ id: '', label: t('host.ungrouped'), disabled: true }]
+        listClassName={locationMenu} items={workspaceItems.length === 0 ? [{ id: '', label: t('host.ungrouped'), disabled: true }]
           : workspaceItems} onChange={changeCwd} />}
     </div></section>
-    <section className={css.editorField} aria-label={t('rule.title')}><h3>{t('rule.title')}</h3><div className={css.ruleRows}>
+    <section className={editorField} aria-label={t('rule.title')}><h3 className="m-0 [font:inherit]">{t('rule.title')}</h3><div className={ruleRows}>
       <RuleSelectRow label={t('rule.repeat')} value={frequencyValue} disabled={disabled} items={frequencyItems}
         current={(frequencyItems.find(item => item.id === frequencyValue) as { label: string }).label} onChange={changeFrequency} />
-      {draft.frequency !== 'once' && draft.frequency !== 'advanced' && <div className={css.ruleRow}>
-        <label className={css.ruleLabel} htmlFor={rowId('interval')}>{t('host.interval')}</label>
+      {draft.frequency !== 'once' && draft.frequency !== 'advanced' && <div className={ruleRow}>
+        <UiLabel className={ruleLabel} htmlFor={rowId('interval')}>{t('host.interval')}</UiLabel>
         <RuleStepper id={rowId('interval')} min={1} max={Number.MAX_SAFE_INTEGER} value={Number(draft.interval)} disabled={disabled}
           increaseLabel={t('timing.intervalIncrease')} decreaseLabel={t('timing.intervalDecrease')}
           onChange={changeInterval} />
       </div>}
       {draft.frequency === 'weekly' && <RuleWeekdayRow weekdays={draft.weekdays} disabled={disabled} t={t} rowId={rowId}
         onToggle={toggleWeekday} />}
-      {draft.frequency === 'monthly' && <div className={css.ruleRow}>
-        <label className={css.ruleLabel} htmlFor={rowId('monthDay')}>{t('host.monthDay')}</label>
+      {draft.frequency === 'monthly' && <div className={ruleRow}>
+        <UiLabel className={ruleLabel} htmlFor={rowId('monthDay')}>{t('host.monthDay')}</UiLabel>
         <RuleStepper id={rowId('monthDay')} min={1} max={31} value={draft.monthDay} disabled={disabled}
           increaseLabel={t('timing.intervalIncrease')} decreaseLabel={t('timing.intervalDecrease')}
           onChange={changeMonthDay} />
       </div>}
-      {draft.frequency === 'once' && <div className={css.ruleRow}>
-        <label className={css.ruleLabel} htmlFor={rowId('date')}>{t('timing.date')}</label>
-        <button ref={dateAnchor} style={{ anchorName: dateAnchorName }} id={rowId('date')} type="button" disabled={disabled}
-          className={clsx(css.ruleInput, css.ruleControl, css.pickerTrigger)} aria-label={t('timing.date')}
-          aria-haspopup="dialog" aria-expanded={dateOpen} onClick={() => { setDateOpen(true) }}>
-          <span>{draft.start.slice(0, 10).replaceAll('-', '/')}</span><IconCalendarOutlineRegular className={css.pickerIcon} />
-        </button>
-        <DatePicker open={dateOpen && !disabled} anchorRef={dateAnchor} anchorName={dateAnchorName} value={draft.start.slice(0, 10)}
+      {draft.frequency === 'once' && <div className={ruleRow}>
+        <UiLabel className={ruleLabel} htmlFor={rowId('date')}>{t('timing.date')}</UiLabel>
+        <UiButton variant="ghost" size="sm" ref={dateAnchor} id={rowId('date')} type="button" disabled={disabled}
+          className={pickerTrigger} aria-label={t('timing.date')}
+          aria-haspopup="dialog" aria-expanded={dateOpen} {...dateHandlers}>
+          <span>{draft.start.slice(0, 10).replaceAll('-', '/')}</span><IconCalendarOutlineRegular className="flex-none text-muted-foreground" />
+        </UiButton>
+        <DatePicker open={dateOpen && !disabled} anchorRef={dateAnchor} value={draft.start.slice(0, 10)}
           onPick={pickDate}
           onClose={closeDatePicker} t={t} />
       </div>}
-      {draft.frequency !== 'advanced' && draft.frequency !== 'minutely' && draft.frequency !== 'hourly' && <div className={css.ruleRow}>
-        <label className={css.ruleLabel} htmlFor={rowId('time')}>{t('timing.time')}</label>
-        <button ref={clockAnchor} style={{ anchorName: clockAnchorName }} id={rowId('time')} type="button" disabled={disabled}
-          className={clsx(css.ruleInput, css.ruleControl, css.pickerTrigger)} aria-label={t('timing.time')}
-          aria-haspopup="dialog" aria-expanded={clockOpen} onClick={() => { setClockOpen(true) }}>
-          <span>{clockLabel(clock)}</span><IconClockOutlineRegular className={css.pickerIcon} />
-        </button>
-        <ClockPicker open={clockOpen && !disabled} anchorRef={clockAnchor} anchorName={clockAnchorName} value={clock} seconds={draft.frequency !== 'daily'}
+      {draft.frequency !== 'advanced' && draft.frequency !== 'minutely' && draft.frequency !== 'hourly' && <div className={ruleRow}>
+        <UiLabel className={ruleLabel} htmlFor={rowId('time')}>{t('timing.time')}</UiLabel>
+        <UiButton variant="ghost" size="sm" ref={clockAnchor} id={rowId('time')} type="button" disabled={disabled}
+          className={pickerTrigger} aria-label={t('timing.time')}
+          aria-haspopup="dialog" aria-expanded={clockOpen} {...timeHandlers}>
+          <span>{clockLabel(clock)}</span><IconClockOutlineRegular className="flex-none text-muted-foreground" />
+        </UiButton>
+        <ClockPicker open={clockOpen && !disabled} anchorRef={clockAnchor} value={clock} seconds={draft.frequency !== 'daily'}
           onPick={pickTime} onClose={closeClockPicker} t={t} />
       </div>}
       {(draft.frequency !== 'advanced' || draft.rrule.trim() !== '' && !draft.rrule.trimStart().startsWith('DTSTART')) && <RuleZoneRow value={draft.timeZone} disabled={disabled} t={t}
         onChange={changeZone} />}
     </div></section>
-    {draft.frequency === 'advanced' && <div className={css.editorField}>
+    {draft.frequency === 'advanced' && <div className={editorField}>
       {original !== undefined && original.kind !== 'rrule' && original.kind !== 'cron' && draft.rrule === ''
         && <p>{formatScheduleFrequency(original, t, frequencyZone)}</p>}
-      <label className={css.editorField}>{t('host.customRule')}<textarea className={css.instruction}
-        value={draft.rrule} onChange={(event) => { change({ rrule: event.target.value }) }} /></label>
+      <UiLabel className={editorField}>{t('host.customRule')}<UiTextarea className={instruction}
+        value={draft.rrule} {...textareaHandlers} /></UiLabel>
     </div>}
 
-  </fieldset>
+  </FieldSet>
 }

@@ -1,18 +1,23 @@
 /** Composer activity and usage read independent whole-Session projections. */
 
-import { memo, type ReactNode } from 'react'
-import { createPortal } from 'react-dom'
-import { IconDatabaseOutlineRegular, IconGaugeOutlineRegular, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { useCallback, memo, type ReactNode } from 'react'
+import {
+  TooltipContent, TooltipTrigger, UiTooltip, Popover, PopoverAnchor, PopoverContent, preservePanelFocus,
+  UiButton, IconDatabaseOutlineRegular, IconGaugeOutlineRegular,
+} from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { UseProjection } from '@deepseek-ai/dsh-api-session-controller/client'
-import type { InjectFace } from '@deepseek-ai/dsh-client-ui-slots/client'
+import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { SessionStatsProjection } from '@deepseek-ai/dsh-session-stats/client'
 import type { TokenUsageProjection } from '@deepseek-ai/dsh-token-meter/client'
 import type { ChatViewSlotProps, PerformanceUsageInjected } from '../contract/slots.ts'
 import { formatTokensPerSecond } from './message-chrome.ts'
 import { formatCacheHitPercent, formatExactTokens, formatTokens } from './token-format.ts'
-import { useStatDialog } from './stat-dialog.ts'
-import css from './StatsPills.module.css'
-import dialogCss from './stat-dialog.module.css'
+import { STAT_DIALOG_CLASSES, useStatDialog } from './stat-dialog.ts'
+
+const ANCHOR_CLASS = 'inline-flex shrink-0'
+const PILL_CLASS = 'inline-flex size-8 shrink-0 items-center justify-center text-muted-foreground [&_svg]:size-4'
+const LABEL_CLASS = 'sr-only'
+const SEP_CLASS = 'mx-1.5 text-border'
 
 /**
  * Compact duration: 45.2s under a minute, 2m42s from there on.
@@ -56,18 +61,18 @@ type Translate = ChatViewSlotProps['t']
 /** Hooks and locale shared by composer statistics. */
 export interface StatPillProps extends InjectFace<PerformanceUsageInjected> {
   useProjection: UseProjection
-  /** The owning dock's locale seat. */
+  /** The owning toolbar's locale seat. */
   t: Translate
 }
 
-/** Dock entry id carried as `data-composer-stat` on each pill. */
+/** Toolbar entry id carried as `data-composer-stat` on each pill. */
 type StatId = 'activity' | 'usage'
 
 interface PillContent {
   stat: StatId
   icon: ReactNode
   label: ReactNode
-  /** The full reading as plain text: the accessible name and the tooltip shown while the label is cut off. */
+  /** The full reading used as an accessible name and tooltip. */
   text: string
 }
 
@@ -82,7 +87,7 @@ function reading(first: string, second: string | null): Pick<PillContent, 'label
     label: (
       <>
         {first}
-        <span className={css.sep} aria-hidden>·</span>
+        <span className={SEP_CLASS} aria-hidden>·</span>
         {second}
       </>
     ),
@@ -96,20 +101,20 @@ function decodeSpeed(stats: SessionStatsProjection, t: Translate): string {
   })
 }
 
-/** The full reading above a pill, only while an ellipsis cuts its label; the delay matches the dock's context meter. */
-const FULL_READING_TOOLTIP = { side: 'top', portal: true, delayMs: 200, onlyWhenClipped: true } as const
-
 /** A static reading: used when the pill has no dialog rows or the mode is Compact. */
 function PlainPill({ stat, icon, label, text }: PillContent) {
   return (
-    <span className={css.anchor} data-composer-stat={stat}>
+    <span className={ANCHOR_CLASS} data-composer-stat={stat}>
       {/* No dialog carries a static reading, so a tap also pins the full text. */}
-      <Tooltip label={text} {...FULL_READING_TOOLTIP} openOnClick>
-        <span className={css.pill}>
-          {icon}
-          <span className={css.label}>{label}</span>
-        </span>
-      </Tooltip>
+      <UiTooltip openOnClick delayMs={200}>
+        <TooltipTrigger asChild>
+          <span className={PILL_CLASS} role="img" aria-label={text} tabIndex={0}>
+            {icon}
+            <span className={LABEL_CLASS}>{label}</span>
+          </span>
+        </TooltipTrigger>
+        <TooltipContent side="top" portal>{text}</TooltipContent>
+      </UiTooltip>
     </span>
   )
 }
@@ -124,43 +129,46 @@ function DialogPill({ stat, icon, label, text, title, titleValue, children }: Pi
   titleValue?: string
   children: ReactNode
 }) {
-  const { open, setOpen, rootRef, panelRef, anchorName } = useStatDialog()
+  const { open, setOpen, rootRef, panelRef } = useStatDialog()
+  const handleButtonClick = useCallback(() => { setOpen(!open) }, [setOpen, open])
   return (
-    <span ref={rootRef} style={{ anchorName }} className={css.anchor} data-composer-stat={stat}>
+    <span ref={rootRef} className={ANCHOR_CLASS} data-composer-stat={stat}>
       {/* The open dialog already shows every figure; a tooltip would cover it. */}
-      <Tooltip label={text} {...FULL_READING_TOOLTIP} disabled={open}>
-        <button
-          type="button"
-          className={css.pill}
-          aria-haspopup="dialog"
-          aria-expanded={open}
-          aria-label={text}
-          onClick={() => { setOpen(!open) }}
-        >
-          {icon}
-          <span className={css.label}>{label}</span>
-        </button>
-      </Tooltip>
-      {open && createPortal(
-        <div
-          ref={panelRef}
-          className={dialogCss.panel}
+      <UiTooltip disabled={open} delayMs={200}>
+        <TooltipTrigger asChild>
+          <UiButton variant="ghost" size="icon-sm"
+            type="button"
+            className="text-muted-foreground aria-expanded:bg-accent"
+            aria-haspopup="dialog"
+            aria-expanded={open}
+            aria-label={text}
+            onClick={handleButtonClick}
+          >
+            {icon}
+            <span className={LABEL_CLASS}>{label}</span>
+          </UiButton>
+        </TooltipTrigger>
+        <TooltipContent side="top" portal>{text}</TooltipContent>
+      </UiTooltip>
+      {open && <Popover open>
+        <PopoverAnchor virtualRef={rootRef} />
+        <PopoverContent side="top" align="start" sideOffset={6} collisionPadding={12}
+          onOpenAutoFocus={preservePanelFocus} onCloseAutoFocus={preservePanelFocus} ref={panelRef}
+          className={STAT_DIALOG_CLASSES.panel}
           role="dialog"
           aria-label={title}
-          style={{ positionAnchor: anchorName }}
         >
-          <div className={dialogCss.title}>
-            <span className={dialogCss.titleLabel}>
+          <div className={STAT_DIALOG_CLASSES.title}>
+            <span className={STAT_DIALOG_CLASSES.titleLabel}>
               {icon}
               {title}
             </span>
-            {titleValue !== undefined && <span className={dialogCss.titleValue}>{titleValue}</span>}
+            {titleValue !== undefined && <span className={STAT_DIALOG_CLASSES.titleValue}>{titleValue}</span>}
           </div>
-          <div className={dialogCss.titleRule} aria-hidden />
+          <div className={STAT_DIALOG_CLASSES.titleRule} aria-hidden />
           {children}
-        </div>,
-        document.body,
-      )}
+        </PopoverContent>
+      </Popover>}
     </span>
   )
 }
@@ -185,7 +193,7 @@ export const ActivityPill = memo(function ActivityPill({ useProjection, usePerfo
   return (
     // The counts head the dialog, so a cut-off reading stays complete once the dialog opens.
     <DialogPill {...content} title={t('stats.dialog.title')} titleValue={counts}>
-      <dl className={dialogCss.details} data-session-stats-details>
+      <dl className={STAT_DIALOG_CLASSES.details} data-session-stats-details>
         {stats.llmMs > 0 && (
           <>
             <dt>{t('stats.dialog.llmTime')}</dt>
@@ -244,7 +252,7 @@ export const UsagePill = memo(function UsagePill({ useProjection, usePerformance
           buckets are always present here; per-turn fields are optional). A
           session that never wrote cache drops the row, as the per-turn panel
           drops its absent fields. */}
-      <dl className={dialogCss.details} data-session-stats-usage>
+      <dl className={STAT_DIALOG_CLASSES.details} data-session-stats-usage>
         {cacheHit !== null && (
           <>
             <dt>{t('message.turnUsage.cacheHit')}</dt>
@@ -268,3 +276,52 @@ export const UsagePill = memo(function UsagePill({ useProjection, usePerformance
     </DialogPill>
   )
 })
+
+/** Sum only Host-listed sessions with reported usage. Never open their logs to populate Settings. */
+export function UsageSettings({ useSessions, t }: PropsRuntime<'settings.section'> & PropsLocale<'chat'>) {
+  const { ids, byId } = useSessions(state => state)
+  const totals: TokenUsageProjection = { uncachedInputTokens: 0, outputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0 }
+  const rows = ids.flatMap((id) => {
+    const session = byId[id]
+    const usage = session?.projectionValues?.tokenUsage
+    if (!session || !usage) return []
+    const total = billedInputTokens(usage) + usage.outputTokens
+    if (!total) return []
+    totals.uncachedInputTokens += usage.uncachedInputTokens
+    totals.outputTokens += usage.outputTokens
+    totals.cacheReadTokens += usage.cacheReadTokens
+    totals.cacheWriteTokens += usage.cacheWriteTokens
+    return [{ id, title: session.displayTitle, total }]
+  })
+  const buckets = [
+    [t('message.turnUsage.input'), totals.uncachedInputTokens],
+    [t('message.turnUsage.cacheRead'), totals.cacheReadTokens],
+    [t('message.turnUsage.cacheWrite'), totals.cacheWriteTokens],
+    [t('message.turnUsage.output'), totals.outputTokens],
+  ] as const
+  return (
+    <div className="flex min-w-0 flex-col gap-6">
+      <h2 className="m-0 text-2xl font-normal leading-8 text-foreground">{t('stats.dialog.usageTitle')}</h2>
+      <div>
+        <strong className="text-xl tabular-nums">{exactCount(billedInputTokens(totals) + totals.outputTokens, t)}</strong>
+        <p className="mt-1 text-sm text-muted-foreground">{t('stats.sessions', { count: rows.length })}</p>
+      </div>
+      <dl className="m-0 grid grid-cols-2 gap-4 border-y border-border py-4 sm:grid-cols-4">
+        {buckets.map(([label, count]) => (
+          <div key={label}>
+            <dt className="text-xs text-muted-foreground">{label}</dt>
+            <dd className="m-0 mt-1 text-sm tabular-nums">{exactCount(count, t)}</dd>
+          </div>
+        ))}
+      </dl>
+      <ul className="m-0 list-none divide-y divide-border p-0">
+        {rows.sort((a, b) => b.total - a.total).map(row => (
+          <li key={row.id} className="flex items-center justify-between gap-4 py-3 text-sm">
+            <span className="truncate" title={row.title}>{row.title}</span>
+            <span className="shrink-0 tabular-nums">{exactCount(row.total, t)}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}

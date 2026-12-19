@@ -9,7 +9,7 @@ import type { SessionId } from '@deepseek-ai/dsh-session'
 import {
   acknowledgeReloadConnectionLoss, launchWebScaffold, seedSession, watchConsole, type WebScaffold,
 } from './scaffold.ts'
-import { newEnglishPage, saveFailureShot } from './support.ts'
+import { newEnglishPage, openSettings, saveFailureShot } from './support.ts'
 import { brandString } from '@deepseek-ai/dsh-brand'
 
 // The seed is another scenario's committed fixture, reused read-only: this
@@ -127,6 +127,26 @@ describe('web e2e: archived sessions are restored from the sidebar filter', () =
     acknowledgeReloadConnectionLoss(tripwire, warningStart)
     await ungroupedSection()
     await expect.poll(() => sessionRow.count(), { timeout: 15_000 }).toBe(1)
+    await clickHoverAction(sessionRow, `Session actions for ${title}`)
+    await page.getByRole('menuitem', { name: 'Archive session' }).click()
+    await expect.poll(() => sessionRow.count()).toBe(0)
+    await page.getByRole('button', { name: 'View options' }).click()
+    await page.getByRole('menuitem', { name: 'Archived only', exact: true }).click()
+    await ungroupedSection()
+    await expect.poll(() => sessionRow.count()).toBe(1)
+    await clickHoverAction(sessionRow, `Session actions for ${title}`)
+    await page.getByRole('menuitem', { name: 'Unarchive session' }).click()
+    await expect.poll(() => [...scaffold.ctx.workspaceRegistry.archivedSessionIds]).toEqual([])
+    await page.getByRole('button', { name: 'View options' }).click()
+    await page.getByRole('menuitem', { name: 'Hide archived', exact: true }).click()
+    await openSettings(page, 'en')
+    const settings = page.getByRole('dialog', { name: 'Settings', exact: true })
+    await settings.getByRole('button', { name: 'Token usage', exact: true }).click()
+    // Two recorded requests. Reasoning is already included in output.
+    await settings.getByText('15,962 tok', { exact: true }).first().waitFor({ timeout: 5000 })
+    await settings.getByText(title, { exact: true }).waitFor({ timeout: 5000 })
+    await page.keyboard.press('Escape')
+    await expect.poll(() => sessionRow.count()).toBe(1)
     expect(tripwire.pageErrors).toEqual([])
     expect(tripwire.warnings).toEqual([])
   }, 120_000)

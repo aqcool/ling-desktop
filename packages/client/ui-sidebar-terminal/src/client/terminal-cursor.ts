@@ -1,4 +1,5 @@
 /** Contrast-aware styling for xterm's DOM cursor, independent of its ANSI palette. */
+import { loopMotion } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { IDisposable, Terminal } from '@xterm/xterm'
 
 /* oxlint-disable typescript/no-non-null-assertion -- The mounted xterm DOM supplies elements and sRGB channels. */
@@ -11,7 +12,11 @@ import type { IDisposable, Terminal } from '@xterm/xterm'
  * @returns listener disposer; no terminal input or palette changes are emitted.
  */
 export function observeTerminalCursor(terminal: Terminal, node: HTMLElement, preferredCursor: () => string): IDisposable {
-  return terminal.onRender(() => {
+  let cancelBlink: (() => void) | undefined
+  const render = terminal.onRender(() => {
+    // Sample the underlying ANSI cell without the preceding frame's blink.
+    cancelBlink?.()
+    cancelBlink = undefined
     const cursor = node.querySelector<HTMLElement>('.xterm-cursor')
     if (cursor === null) return
     // Removing only the cursor marker exposes the cell's rendered colors, including reverse video.
@@ -29,11 +34,21 @@ export function observeTerminalCursor(terminal: Terminal, node: HTMLElement, pre
     // WCAG contrast is 3:1 for the cursor and 4.5:1 for the character inside it.
     const contrast = (Math.max(backgroundLuminance, preferredLuminance) + 0.05) / (Math.min(backgroundLuminance, preferredLuminance) + 0.05)
     const fill = contrast >= 3 ? preferred : backgroundLuminance > 0.179 ? '#000000' : '#ffffff'
-    node.style.setProperty('--terminal-cursor', fill)
-    node.style.setProperty('--terminal-cursor-accent', luminance(fill) > 0.179 ? '#000000' : '#ffffff')
     node.style.setProperty('--terminal-cursor-cell-background', background)
     node.style.setProperty('--terminal-cursor-cell-foreground', foreground)
+    node.style.setProperty('--terminal-cursor', fill)
+    node.style.setProperty('--terminal-cursor-accent', luminance(fill) > 0.179 ? '#000000' : '#ffffff')
+    if (cursor.matches('.xterm-focus .xterm-cursor-block.xterm-cursor-blink')) {
+      const accent = 'var(--terminal-cursor-accent)'
+      const cell = 'var(--terminal-cursor-cell-background)'
+      const text = 'var(--terminal-cursor-cell-foreground)'
+      cancelBlink = loopMotion({
+        backgroundColor: [fill, fill, cell, cell],
+        color: [accent, accent, text, text],
+      }, { duration: 1, times: [0, 0.5, 0.5, 1], ease: 'linear' }, true)(cursor)
+    }
   })
+  return { dispose() { render.dispose(); cancelBlink?.() } }
 }
 
 // xterm emits sRGB colors; OSC values are normalized to six-digit hex by TerminalTheme.

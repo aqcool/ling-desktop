@@ -1,9 +1,8 @@
 /** General Settings control for shared developer-tool visibility and previews. */
 import { useCallback, useState } from 'react'
-import { Switch } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiSwitch } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
-import css from './DeveloperToolsRow.module.css'
 
 /** Accepted setting and ordered mutation supplied by the settings owner. */
 export interface DeveloperToolsRowInjected {
@@ -26,13 +25,13 @@ export function DeveloperToolsRow({ useDeveloperTools, setEnabled, t }:
     setBusy(true)
     void setEnabled(next).catch(() => { setFailed(true) }).finally(() => { setBusy(false) })
   }, [setEnabled])
-  return <div className={css.row}>
-    <div>
-      <div className={css.title}>{t('developerTools.title')}</div>
-      <div className={css.description}>{t('developerTools.description')}</div>
-      {failed && <div role="alert">{t('developerTools.error')}</div>}
+  return <div className="flex items-center justify-between gap-4 py-3">
+    <div className="min-w-0 flex-1">
+      <div className="text-sm font-medium leading-5 text-foreground">{t('developerTools.title')}</div>
+      <div className="mt-1 text-[13px] leading-5 text-muted-foreground">{t('developerTools.description')}</div>
+      {failed && <div className="mt-1 text-xs text-destructive" role="alert">{t('developerTools.error')}</div>}
     </div>
-    <Switch checked={enabled} disabled={busy} label={t('developerTools.title')}
-      onChange={changeEnabled} />
+    <UiSwitch checked={enabled} disabled={busy} aria-label={t('developerTools.title')}
+      onCheckedChange={changeEnabled} />
   </div>
 }

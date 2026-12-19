@@ -3,14 +3,15 @@
  * One change request card: its line of state glyph, title, number, and checks outcome, the hover details, read notices,
  * and expanded details and actions.
  */
+import { classSelector } from '../../../client/ui-theme/tests/stylesheet-scan.ts'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
 import type { ForgeFailure, MergeRequest } from '@deepseek-ai/dsh-experimental-forge/types'
 import { ChangeRequestCard, type ChangeRequestActions } from '../src/client/ChangeRequestCard.tsx'
 import { en } from '../src/client/locales.ts'
-import css from '../src/client/Forge.module.css'
-import overview from '../src/client/ChangeRequestOverview.module.css'
+import css from '../src/client/Forge.styles.ts'
+import overview from '../src/client/ChangeRequestOverview.styles.ts'
 import type { ChangeRequestEntry } from '../src/client/status.ts'
 import type { ForgePanelChangeRequest } from '../src/types.ts'
 import { check, entry, snapshot, unserved } from './client-fixtures.client.ts'
@@ -40,9 +41,9 @@ function card(value: ForgePanelChangeRequest, options: { expanded?: boolean; act
     </ul>,
   )
   const item = view.container.querySelector('[data-forge-change]')
-  const head = item?.querySelector(`.${css.changeHead}`)
+  const head = item?.querySelector(classSelector(css.changeHead))
   const line = head?.querySelector('[data-row-part="body"]')
-  const status = head?.querySelector(`.${css.status}`)
+  const status = head?.querySelector(classSelector(css.status))
   const drawn = item instanceof HTMLElement && head instanceof HTMLElement && line instanceof HTMLElement && status instanceof HTMLElement
   if (!drawn) throw new Error('no change request card')
   const menuButton = (): HTMLElement => within(head).getByRole('button', { name: /^Actions for / })
@@ -61,7 +62,7 @@ function card(value: ForgePanelChangeRequest, options: { expanded?: boolean; act
   /** The title the line shows. */
   const title = (): string | null => line.querySelector('[data-row-part="content"]')?.textContent ?? null
   /** The status the line reads to assistive technology, or null when it reads none. */
-  const spoken = (): string | null => status.querySelector(`.${css.visuallyHidden}`)?.textContent ?? null
+  const spoken = (): string | null => status.querySelector(classSelector(css.visuallyHidden))?.textContent ?? null
   return {
     view, item, head, line, status, title, spoken, menuButton, menuItems, choose, openLink, copyLink, retry, remove, onToggle,
   }
@@ -76,7 +77,7 @@ function rowValue(item: HTMLElement, label: string): HTMLElement {
 
 /** The tone of the row named `label`. */
 function rowTone(item: HTMLElement, label: string): string | null {
-  return within(item).getByText(label).closest(`.${css.rowValue}`)?.getAttribute('data-tone') ?? null
+  return within(item).getByText(label).closest(classSelector(css.rowValue))?.getAttribute('data-tone') ?? null
 }
 
 /**
@@ -106,7 +107,7 @@ describe('ChangeRequestCard head', () => {
       const glyph = card(entry(7, snapshot(7, overrides))).head.querySelector('[data-forge-glyph]')
       expect(glyph?.getAttribute('data-tone')).toBe(tone)
       expect(glyph?.getAttribute('aria-label')).toBe(`Change request state: ${state}`)
-      expect(glyph?.matches(`.${css.tinted}`)).toBe(true)
+      expect(glyph?.matches(classSelector(css.tinted))).toBe(true)
       cleanup()
     }
   })
@@ -126,7 +127,7 @@ describe('ChangeRequestCard head', () => {
     expect(b.line.querySelector('[data-row-part="icon"] [data-forge-glyph]')).not.toBeNull()
     expect(b.title()).toBe('Change 7')
     expect(b.menuButton().closest('[data-row-part]')?.getAttribute('data-row-part')).toBe('menu')
-    expect(within(b.head).getByRole('button', { name: 'Expand #7' }).closest(`.${css.end}`)).toBe(b.head.lastElementChild)
+    expect(within(b.head).getByRole('button', { name: 'Expand #7' }).closest(classSelector(css.end))).toBe(b.head.lastElementChild)
   })
 
   it('opens the changes of a served change request from its line, and its page with a modifier key or the middle button', () => {
@@ -229,7 +230,7 @@ describe('collapsed ChangeRequestCard', () => {
     expect(within(b.status).getByText('#1')).toBeTruthy()
     expect(b.status.querySelector('[data-state="ongoing"]')).not.toBeNull()
     expect(b.spoken()).toBeNull()
-    expect(b.item.querySelector(`.${css.notice}`)).toBeNull()
+    expect(b.item.querySelector(classSelector(css.notice))).toBeNull()
   })
 
   it.each([
@@ -241,7 +242,7 @@ describe('collapsed ChangeRequestCard', () => {
     const failure: ForgeFailure = { code, message: 'detail' }
     const b = card(entry(1, failure))
     expect(b.status.textContent).toBe('#1')
-    const notice = b.item.querySelector(`.${css.notice}`)
+    const notice = b.item.querySelector(classSelector(css.notice))
     if (!(notice instanceof HTMLElement)) throw new Error('no failure notice')
     expect(within(notice).getByText(text)).toBeTruthy()
 
@@ -261,7 +262,7 @@ describe('collapsed ChangeRequestCard', () => {
     const b = card(unserved('http://example.test/review/latest'))
     expect(b.title()).toBe('example.test/review/latest')
     expect(b.status.textContent).toBe('')
-    const notice = b.item.querySelector(`.${css.notice}`)
+    const notice = b.item.querySelector(classSelector(css.notice))
     if (!(notice instanceof HTMLElement)) throw new Error('no unserved notice')
     expect(within(notice).getByText(en['change.unserved'])).toBeTruthy()
     expect(within(notice).queryByRole('button', { name: en.retry })).toBeNull()
@@ -390,7 +391,7 @@ describe('expanded ChangeRequestCard', () => {
     const threads = item.querySelector('[data-forge-threads]')
     expect(threads?.getAttribute('data-forge-threads')).toBe(count)
     expect(threads?.textContent).toBe(count)
-    expect(threads?.closest(`.${css.rowTrailing}`)?.parentElement?.textContent).toContain('+12')
+    expect(threads?.closest(classSelector(css.rowTrailing))?.parentElement?.textContent).toContain('+12')
   })
 
   it('names the unresolved threads of a row that opens the changes view in its description', () => {
@@ -421,8 +422,8 @@ describe('expanded ChangeRequestCard', () => {
     ['closed', { state: 'closed' }, en['change.state.closed']],
   ] as const)('states a %s change request in one line instead of its checks, review, and merge rows', (tone, overrides, text) => {
     const b = card(entry(1, snapshot(1, { ...overrides, mergeability: 'conflicting', reviewDecision: 'changes-requested' })), { expanded: true })
-    const line = within(b.item).getByText(text, { selector: `.${css.ellipsis}` })
-    expect(line.closest(`.${css.rowValue}`)?.getAttribute('data-tone')).toBe(tone)
+    const line = within(b.item).getByText(text, { selector: classSelector(css.ellipsis) })
+    expect(line.closest(classSelector(css.rowValue))?.getAttribute('data-tone')).toBe(tone)
     for (const label of [en['change.row.checks'], en['change.row.review'], en['change.row.merge']]) expect(within(b.item).queryByText(label)).toBeNull()
     expect(within(b.item).getByText('+12')).toBeTruthy()
   })
@@ -669,13 +670,13 @@ describe('ChangeRequestCard actions', () => {
     const b = card(value, { expanded: true, actions: { merge } })
     const button = within(b.item).getByRole('button', { name: en['change.merge'] })
     expect(button.getAttribute('aria-expanded')).toBe('false')
-    expect(button.classList.contains(css.mergeAction ?? '')).toBe(true)
-    const caret = (): Element | null => button.querySelector(`.${css.mergeCaret}`)
-    expect(caret()?.classList.contains(css.mergeCaretOpen ?? '')).toBe(false)
+    expect(button.matches(classSelector(css.mergeAction))).toBe(true)
+    const caret = (): Element | null => button.querySelector(classSelector(css.mergeCaret))
+    expect(caret()?.matches(classSelector(css.mergeCaretOpen))).toBe(false)
 
     fireEvent.click(button)
     expect(button.getAttribute('aria-expanded')).toBe('true')
-    expect(caret()?.classList.contains(css.mergeCaretOpen ?? '')).toBe(true)
+    expect(caret()?.matches(classSelector(css.mergeCaretOpen))).toBe(true)
     expect(within(screen.getByRole('menu')).getByText('Merge #7 into main')).toBeTruthy()
     expect(mergeRows()).toEqual([
       'Create a merge commitKeep every commit and add a merge commit ✓',
@@ -768,7 +769,7 @@ describe('ChangeRequestCard actions', () => {
     const b = card(value, { expanded: true, actions: { autoMerge } })
     expect(within(b.item).queryByRole('button', { name: en['change.merge'] })).toBeNull()
     const button = within(b.item).getByRole('button', { name: en['change.autoMerge'] })
-    expect([button.classList.contains(css.autoMergeAction ?? ''), button.classList.contains(css.mergeAction ?? '')]).toEqual([true, false])
+    expect([button.matches(classSelector(css.autoMergeAction)), button.matches(classSelector(css.mergeAction))]).toEqual([true, false])
     fireEvent.click(button)
     expect(within(screen.getByRole('menu')).getByText('Merge #7 into main once its requirements are met')).toBeTruthy()
     expect(mergeRows()).toEqual([
@@ -847,7 +848,7 @@ describe('ChangeRequestCard changes', () => {
     const b = card(value, { expanded: true, actions: { viewChanges } })
     const button = within(b.item).getByRole('button', { name: 'View the changes of #7: 12,345 lines added, 3 lines deleted' })
     expect(button.textContent).toBe(`${en['change.row.changes']}+12,345${MINUS}3`)
-    expect(button.querySelector(`.${css.rowChevron}`)).not.toBeNull()
+    expect(button.querySelector(classSelector(css.rowChevron))).not.toBeNull()
     fireEvent.click(button)
     expect(viewChanges).toHaveBeenCalledWith(value)
   })
@@ -863,23 +864,23 @@ describe('ChangeRequestCard changes', () => {
 describe('ChangeRequestCard layout', () => {
   it('shows the action row only for a change request the host would merge', () => {
     const waiting = card(entry(7, snapshot(7)), { expanded: true, actions: { merge: vi.fn(async () => {}) } })
-    expect(waiting.item.querySelector(`.${css.footer}`)).toBeNull()
+    expect(waiting.item.querySelector(classSelector(css.footer))).toBeNull()
     cleanup()
     const draft = card(entry(8, snapshot(8, { draft: true })), { expanded: true, actions: { markReady: vi.fn(async () => {}) } })
-    expect(draft.item.querySelector(`.${css.footer}`)).toBeNull()
+    expect(draft.item.querySelector(classSelector(css.footer))).toBeNull()
     cleanup()
     const mergeable = card(entry(9, snapshot(9, { mergeReady: true })), { expanded: true, actions: { merge: vi.fn(async () => {}) } })
-    const footer = mergeable.item.querySelector(`.${css.footer}`)
+    const footer = mergeable.item.querySelector(classSelector(css.footer))
     if (!(footer instanceof HTMLElement)) throw new Error('no action row')
     expect(within(footer).getByRole('button').textContent).toBe(en['change.merge'])
   })
 
   it('shows the changed lines of a finished change request below its end', () => {
     const b = card(entry(9, snapshot(9, { state: 'closed', closedAt: null })), { expanded: true })
-    const rows = b.item.querySelector(`.${css.rows}`)
+    const rows = b.item.querySelector(classSelector(css.rows))
     if (!(rows instanceof HTMLElement)) throw new Error('no rows')
     expect([...rows.children].map(row => row.textContent)).toEqual([en['change.state.closed'], `${en['change.row.changes']}+12${MINUS}3`])
-    expect(rows.querySelector(`.${overview.rowAnchor}`)).toBeNull()
+    expect(rows.querySelector(classSelector(overview.rowAnchor))).toBeNull()
   })
 
   it('shows a neutral check glyph without checks', () => {

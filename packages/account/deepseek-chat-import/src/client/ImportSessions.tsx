@@ -2,11 +2,12 @@
  * Data management row of General settings that imports DeepSeek chats into a chosen Workspace, from the signed-in
  * DeepSeek account or from an export archive uploaded from the browser.
  */
+import { Progress, UiInput, DialogContent, Dialog, DialogFooter, DialogHeader, DialogTitle, UiButton, pulseMotion, loopMotion } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type DragEvent } from 'react'
 import clsx from 'clsx'
 import {
-  Button, fileSizeText, FileTypeIcon, IconCheckCircleFillRegular, IconChevronDownOutlineRegular, IconFolderCloseRegular,
-  IconUploadOutlineMedium, IconUserOutlineRegular, IconWarningOutlineRegular, Modal, SegmentedTabs,
+  fileSizeText, FileTypeIcon, IconCheckCircleFillRegular, IconChevronDownOutlineRegular, IconFolderCloseRegular,
+  IconUploadOutlineMedium, IconUserOutlineRegular, IconWarningOutlineRegular, SegmentedTabs,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { HostObservable, InjectFace, PropsLocale, PropsRenderFactories, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
@@ -17,7 +18,7 @@ import { workspaceDisplayTitle } from '@deepseek-ai/dsh-api-workspace-controller
 import type { WorkspaceId } from '@deepseek-ai/dsh-workspace/types'
 import type { DeepseekChatImportFailureReason, DeepseekChatImportResult } from '../types.ts'
 import type { ImportProgress } from './upload.ts'
-import css from './ImportSessions.module.css'
+import css from './ImportSessions.styles.ts'
 
 /** Outcome of one import request, already reduced for display. */
 export type DeepseekChatImportOutcome =
@@ -132,13 +133,14 @@ export function ImportSessionsRow(props: ImportSessionsRowProps) {
   // The Host is asked when the user opens the import, and the dialog waits for the answer, so its sources do not
   // change under the user.
   const openDialog = (): void => { void readHostLimits().then((maxSessions) => { setDialog({ maxSessions }) }) }
+  const buttonHandlers = { onClick: openDialog } satisfies React.ComponentProps<typeof UiButton>
   return (
     <div className={css.row}>
       <div className={css.rowText}>
         <div className={css.rowTitle}>{t('settings.title')}</div>
         <div className={css.rowDescription}>{t('settings.description')}</div>
       </div>
-      <button type="button" className={css.rowAction} onClick={openDialog}>{t('settings.action')}</button>
+      <UiButton variant="ghost" size="sm" type="button" className={css.rowAction} {...buttonHandlers}>{t('settings.action')}</UiButton>
       {dialog !== null && <ImportDialog {...props} maxSessions={dialog.maxSessions} onClose={closeDialog} />}
     </div>
   )
@@ -312,167 +314,194 @@ function ImportDialog({
   if (state.phase === 'done') {
     const { result } = state
     return (
-      <Modal {...frame} footer={<Button variant="primary" onClick={close}>{t('dialog.done')}</Button>}>
-        <div className={css.done}>
-          <IconCheckCircleFillRegular size={18} className={css.doneIcon} />
-          <div className={css.summary} role="status">
-            <p>{t(plural('result.imported', result.sessionIds.length), { count: String(result.sessionIds.length), name: state.workspace })}</p>
-            {result.skipped.length > 0 && (
-              <p className={css.summaryFailed}>{t(plural('result.skipped', result.skipped.length), { count: String(result.skipped.length) })}</p>
-            )}
-            {state.reusedExportAt !== undefined && <p className={css.summaryNote}>{t('result.reusedExport', { time: formatTime(state.reusedExportAt) })}</p>}
-            {result.omittedByLimit > 0 && (
-              <p className={css.summaryNote}>{t(plural('result.omitted', result.omittedByLimit), { count: String(result.omittedByLimit) })}</p>
-            )}
+      <Dialog open onOpenChange={frame.onClose}>
+        <DialogContent aria-label={frame.title}
+          aria-describedby={undefined} closeLabel={frame.closeLabel} className={'flex max-h-[calc(100dvh-48px)] flex-col overflow-hidden ' + (frame.className)}>
+          <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
+            <DialogHeader className="pr-6">
+              <DialogTitle>{frame.title}</DialogTitle>
+            </DialogHeader>
+            <div>
+              <div className={css.done}>
+                <IconCheckCircleFillRegular size={18} className={css.doneIcon} />
+                <div className={css.summary} role="status">
+                  <p>{t(plural('result.imported', result.sessionIds.length), { count: String(result.sessionIds.length), name: state.workspace })}</p>
+                  {result.skipped.length > 0 && (
+                    <p className={css.summaryFailed}>{t(plural('result.skipped', result.skipped.length), { count: String(result.skipped.length) })}</p>
+                  )}
+                  {state.reusedExportAt !== undefined && <p className={css.summaryNote}>{t('result.reusedExport', { time: formatTime(state.reusedExportAt) })}</p>}
+                  {result.omittedByLimit > 0 && (
+                    <p className={css.summaryNote}>{t(plural('result.omitted', result.omittedByLimit), { count: String(result.omittedByLimit) })}</p>
+                  )}
+                </div>
+              </div>
+            </div>
           </div>
-        </div>
-      </Modal>
+          <DialogFooter><UiButton type="button" onClick={close}>{t('dialog.done')}</UiButton></DialogFooter>
+        </DialogContent>
+      </Dialog>
     )
   }
   if (state.phase === 'running') {
     const progressText = runningText(state.progress, t)
     return (
-      <Modal {...frame} footer={<Button variant="outline" onClick={close}>{t('dialog.cancel')}</Button>}>
-        <div className={css.form}>
-          {state.origin.source === 'file'
-            ? <ChosenFile file={state.origin.file} />
-            : <AccountCard name={state.origin.name} contact={state.origin.contact} avatarUrl={state.origin.avatarUrl} />}
-          <div className={css.progressBlock}>
-            <div className={css.progressText} role="status">{progressText}</div>
-            <ProgressBar progress={state.progress} label={progressText} />
-            {state.progress.phase === 'waiting' && <p className={css.progressHint}>{t('dialog.waitingExportHint')}</p>}
+      <Dialog open onOpenChange={frame.onClose}>
+        <DialogContent aria-label={frame.title}
+          aria-describedby={undefined} closeLabel={frame.closeLabel} className={'flex max-h-[calc(100dvh-48px)] flex-col overflow-hidden ' + (frame.className)}>
+          <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
+            <DialogHeader className="pr-6">
+              <DialogTitle>{frame.title}</DialogTitle>
+            </DialogHeader>
+            <div>
+              <div className={css.form}>
+                {state.origin.source === 'file'
+                  ? <ChosenFile file={state.origin.file} />
+                  : <AccountCard name={state.origin.name} contact={state.origin.contact} avatarUrl={state.origin.avatarUrl} />}
+                <div className={css.progressBlock}>
+                  <div className={css.progressText} role="status">{progressText}</div>
+                  <ProgressBar progress={state.progress} label={progressText} />
+                  {state.progress.phase === 'waiting' && <p className={css.progressHint}>{t('dialog.waitingExportHint')}</p>}
+                </div>
+              </div>
+            </div>
           </div>
-        </div>
-      </Modal>
+          <DialogFooter><UiButton type="button" variant="outline" onClick={close}>{t('dialog.cancel')}</UiButton></DialogFooter>
+        </DialogContent>
+      </Dialog>
     )
   }
   const dropTitle = t('dialog.drop')
   const tabId = (value: ImportSource) => `${ids}-source-${value}`
   const panel = account.offered ? { role: 'tabpanel', id: `${ids}-source`, 'aria-labelledby': tabId(source) } : {}
+  const fileHandlers = {
+    onChange: (event) => {
+      const chosen = event.target.files?.[0]
+      if (chosen !== undefined) choose(chosen)
+      event.target.value = ''
+    },
+  } satisfies React.ComponentProps<typeof UiInput>
+  const buttonHandlers = { onClick: () => { setPickerOpen(open => !open) } } satisfies React.ComponentProps<typeof UiButton>
   return (
-    <Modal
-      {...frame}
-      footer={(
-        <>
-          <Button variant="outline" onClick={close}>{t('dialog.cancel')}</Button>
-          <Button
-            variant="primary"
-            disabled={origin === null || workspace === undefined}
-            onClick={origin !== null && workspace !== undefined ? startImport : undefined}
-          >
-            {t('dialog.import')}
-          </Button>
-        </>
-      )}
-    >
-      <div className={css.form}>
-        {account.offered && (
-          <SegmentedTabs
-            size="sm"
-            label={t('dialog.source')}
-            value={source}
-            onChange={chooseSource}
-            items={[
-              { value: 'account', label: t('dialog.sourceAccount'), id: tabId('account'), panelId: `${ids}-source` },
-              { value: 'file', label: t('dialog.sourceFile'), id: tabId('file'), panelId: `${ids}-source` },
-            ]}
-          />
-        )}
-        <div className={css.sourceBlock} {...panel}>
-          {source === 'account' && (account.signedIn
-            ? <AccountCard name={accountName} contact={accountContact} avatarUrl={accountAvatarUrl} loading={profileLoading} />
-            : (
-              <div className={clsx(css.source, css.stack, css.signedOut)}>
-                {account.canSignIn && <Button className={css.signIn} variant="outline" size="sm" onClick={signIn}>{t('dialog.signIn')}</Button>}
-                <span className={css.stackHint}>{t('dialog.accountSignedOut')}</span>
-              </div>
-            ))}
-          {source === 'file' && (file === null
-            ? (
-              <button
-                type="button"
-                className={clsx(css.source, css.stack, css.drop, dragging && css.dragging)}
-                aria-describedby={`${ids}-hint`}
-                data-zip-drop
-                data-modal-autofocus
-                onClick={pickFile}
-                {...dropTarget}
-              >
-                <ZipDropHint title={dropTitle} hint={t('dialog.dropHint')} hintId={`${ids}-hint`} />
-              </button>
-            )
-            : (
-              <div
-                data-zip-drop
-                className={clsx(css.source, css.stack, css.replaceable, css.selectedFile, dragging && css.dragging)}
-                {...dropTarget}
-              >
-                <div className={clsx(css.fileSelection, dragging && css.concealed)}>
-                  <ChosenFileContent file={file} />
-                  <Button className={css.changeFile} variant="outline" size="sm" onClick={pickFile}>
-                    {t('dialog.changeFile')}
-                  </Button>
-                </div>
-                {dragging && (
-                  <div className={css.replacementHint}>
-                    <ZipDropHint title={dropTitle} hint={t('dialog.dropHint')} />
-                  </div>
+    <Dialog open onOpenChange={frame.onClose}>
+      <DialogContent aria-label={frame.title}
+        aria-describedby={undefined} closeLabel={frame.closeLabel} className={'flex max-h-[calc(100dvh-48px)] flex-col overflow-hidden ' + (frame.className)}>
+        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
+          <DialogHeader className="pr-6">
+            <DialogTitle>{frame.title}</DialogTitle>
+          </DialogHeader>
+          <div>
+            <div className={css.form}>
+              {account.offered && (
+                <SegmentedTabs
+                  size="sm"
+                  label={t('dialog.source')}
+                  value={source}
+                  onChange={chooseSource}
+                  items={[
+                    { value: 'account', label: t('dialog.sourceAccount'), id: tabId('account'), panelId: `${ids}-source` },
+                    { value: 'file', label: t('dialog.sourceFile'), id: tabId('file'), panelId: `${ids}-source` },
+                  ]}
+                />
+              )}
+              <div className={css.sourceBlock} {...panel}>
+                {source === 'account' && (account.signedIn
+                  ? <AccountCard name={accountName} contact={accountContact} avatarUrl={accountAvatarUrl} loading={profileLoading} />
+                  : (
+                    <div className={clsx(css.source, css.stack, css.signedOut)}>
+                      {account.canSignIn && <UiButton type="button" variant="outline" size="sm" className={css.signIn} onClick={signIn}>{t('dialog.signIn')}</UiButton>}
+                      <span className={css.stackHint}>{t('dialog.accountSignedOut')}</span>
+                    </div>
+                  ))}
+                {source === 'file' && (file === null
+                  ? (
+                    <UiButton variant="ghost" size="sm"
+                      type="button"
+                      className={clsx(css.source, css.stack, css.drop, dragging && css.dragging)}
+                      aria-describedby={`${ids}-hint`}
+                      data-zip-drop
+                      data-modal-autofocus
+                      onClick={pickFile}
+                      {...dropTarget}>
+                      <ZipDropHint title={dropTitle} hint={t('dialog.dropHint')} hintId={`${ids}-hint`} />
+                    </UiButton>
+                  )
+                  : (
+                    <div
+                      data-zip-drop
+                      className={clsx(css.source, css.stack, css.replaceable, css.selectedFile, dragging && css.dragging)}
+                      {...dropTarget}
+                    >
+                      <div className={clsx(css.fileSelection, dragging && css.concealed)}>
+                        <ChosenFileContent file={file} />
+                        <UiButton type="button" variant="outline" size="sm" className={css.changeFile} onClick={pickFile}>
+                          {t('dialog.changeFile')}
+                        </UiButton>
+                      </div>
+                      {dragging && (
+                        <div className={css.replacementHint}>
+                          <ZipDropHint title={dropTitle} hint={t('dialog.dropHint')} />
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                {source === 'file' && (
+                  <UiInput
+                    ref={fileInput}
+                    className={css.hiddenInput}
+                    type="file"
+                    accept=".zip,application/zip"
+                    aria-label={t('dialog.file')}
+                    tabIndex={-1}
+                    {...fileHandlers} />
                 )}
               </div>
-            ))}
-          {source === 'file' && (
-            <input
-              ref={fileInput}
-              className={css.hiddenInput}
-              type="file"
-              accept=".zip,application/zip"
-              aria-label={t('dialog.file')}
-              tabIndex={-1}
-              onChange={(event) => {
-                const chosen = event.target.files?.[0]
-                if (chosen !== undefined) choose(chosen)
-                event.target.value = ''
-              }}
-            />
-          )}
+              <div className={css.field}>
+                <span className={css.label} id={`${ids}-workspace`}>{t('dialog.workspace')}</span>
+                <UiButton variant="ghost" size="sm"
+                  ref={workspaceButton}
+                  type="button"
+                  className={css.workspaceButton}
+                  aria-haspopup="menu"
+                  aria-expanded={pickerOpen}
+                  aria-labelledby={`${ids}-workspace ${ids}-workspace-value`}
+                  title={workspace?.path}
+                  {...buttonHandlers}>
+                  <IconFolderCloseRegular size={16} />
+                  <span className={css.workspaceTitle} id={`${ids}-workspace-value`}>{workspace === undefined ? t('dialog.chooseWorkspace') : titleOf(workspace)}</span>
+                  <IconChevronDownOutlineRegular size={14} className={css.workspaceChevron} />
+                </UiButton>
+                {renderFactorySlot('workspace.picker', {
+                  open: pickerOpen,
+                  anchorRef: workspaceButton,
+                  selectedId: workspaceId,
+                  onPick: (id) => {
+                    setWorkspaceId(id)
+                    setPickerOpen(false)
+                    setState({ phase: 'editing' })
+                  },
+                  onClose: () => { setPickerOpen(false) },
+                })}
+              </div>
+              <p className={css.note}>
+                <IconWarningOutlineRegular size={12} className={css.noteIcon} />
+                <span className={css.noteLines}>
+                  <span>{t('dialog.oneTimeNote')}</span>
+                  {maxSessions !== null && <span>{t('dialog.limitNote', { count: String(maxSessions) })}</span>}
+                </span>
+              </p>
+            </div>
+          </div>
         </div>
-        <div className={css.field}>
-          <span className={css.label} id={`${ids}-workspace`}>{t('dialog.workspace')}</span>
-          <button
-            ref={workspaceButton}
-            type="button"
-            className={css.workspaceButton}
-            aria-haspopup="menu"
-            aria-expanded={pickerOpen}
-            aria-labelledby={`${ids}-workspace ${ids}-workspace-value`}
-            title={workspace?.path}
-            onClick={() => { setPickerOpen(open => !open) }}
-          >
-            <IconFolderCloseRegular size={16} />
-            <span className={css.workspaceTitle} id={`${ids}-workspace-value`}>{workspace === undefined ? t('dialog.chooseWorkspace') : titleOf(workspace)}</span>
-            <IconChevronDownOutlineRegular size={14} className={css.workspaceChevron} />
-          </button>
-          {renderFactorySlot('workspace.picker', {
-            open: pickerOpen,
-            anchorRef: workspaceButton,
-            selectedId: workspaceId,
-            onPick: (id) => {
-              setWorkspaceId(id)
-              setPickerOpen(false)
-              setState({ phase: 'editing' })
-            },
-            onClose: () => { setPickerOpen(false) },
-          })}
-        </div>
-        <p className={css.note}>
-          <IconWarningOutlineRegular size={12} className={css.noteIcon} />
-          <span className={css.noteLines}>
-            <span>{t('dialog.oneTimeNote')}</span>
-            {maxSessions !== null && <span>{t('dialog.limitNote', { count: String(maxSessions) })}</span>}
-          </span>
-        </p>
-      </div>
-    </Modal>
+        <DialogFooter>
+          <UiButton type="button" variant="outline" onClick={close}>{t('dialog.cancel')}</UiButton>
+          <UiButton type="button"
+            disabled={origin === null || workspace === undefined}
+            onClick={origin !== null && workspace !== undefined ? startImport : undefined}>
+            {t('dialog.import')}
+          </UiButton>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   )
 }
 
@@ -534,8 +563,8 @@ function AccountCard({ name, contact, avatarUrl, loading = false }: {
       {loading
         ? (
           <>
-            <span className={clsx(css.skeletonBar, css.skeletonName)} aria-hidden="true" />
-            <span className={clsx(css.skeletonBar, css.skeletonContact)} aria-hidden="true" />
+            <span ref={pulseMotion} className={clsx(css.skeletonBar, css.skeletonName)} aria-hidden="true" />
+            <span ref={pulseMotion} className={clsx(css.skeletonBar, css.skeletonContact)} aria-hidden="true" />
           </>
         )
         : (
@@ -624,17 +653,13 @@ function ProgressBar({ progress, label }: { progress: ImportProgress; label: str
   const measured = progressValue(progress)
   if (measured === undefined) {
     return (
-      <div className={css.progress} role="progressbar" aria-label={label}>
-        <span className={css.progressRun} />
-        <span className={clsx(css.progressRun, css.progressRunLate)} />
-      </div>
+      <Progress className="relative" aria-label={label} value={null}>
+        <span ref={firstProgress} className={css.progressRun} />
+        <span ref={lateProgress} className={clsx(css.progressRun, css.progressRunLate)} />
+      </Progress>
     )
   }
-  return (
-    <div className={css.progress} role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={measured.max} aria-valuenow={measured.value}>
-      <span className={css.progressFill} style={{ inlineSize: `${(measured.value / measured.max) * 100}%` }} />
-    </div>
-  )
+  return <Progress aria-label={label} value={measured.value} max={measured.max} />
 }
 
 function failureText(outcome: Extract<DeepseekChatImportOutcome, { ok: false }>, t: Translate): string {
@@ -662,3 +687,10 @@ function failureText(outcome: Extract<DeepseekChatImportOutcome, { ok: false }>,
     case 'unknown': return t('error.unknown', { message: outcome.message })
   }
 }
+
+const firstProgress = loopMotion({
+  transform: ['translateX(-35%) scaleX(0.35)', 'translateX(100%) scaleX(0.9)', 'translateX(100%) scaleX(0.9)'],
+}, { duration: 2.1, times: [0, 0.6, 1], ease: [0.65, 0.815, 0.735, 0.395] })
+const lateProgress = loopMotion({
+  transform: ['translateX(-200%) scaleX(2)', 'translateX(107%) scaleX(0.08)', 'translateX(107%) scaleX(0.08)'],
+}, { duration: 2.1, times: [0, 0.6, 1], delay: 1.15, ease: [0.165, 0.84, 0.44, 1] })

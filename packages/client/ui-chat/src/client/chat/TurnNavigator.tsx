@@ -1,12 +1,25 @@
 /** Fixed-pitch virtual turn rail with independent activation and scroll controls. */
+import { UiTooltip, TooltipTrigger, TooltipContent, UiButton, pulseMotion } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import {
   forwardRef, memo, useCallback, useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState,
-  type CSSProperties, type ForwardedRef,
+  type ForwardedRef,
 } from 'react'
 import { defaultRangeExtractor, elementScroll, observeElementOffset, useVirtualizer, type Range } from '@tanstack/react-virtual'
 import type { ChatViewSlotProps } from '../contract/slots.ts'
 import type { TurnRailItem } from './turn-rail-items.ts'
-import css from './TurnNavigator.module.css'
+
+const SLOT_CLASS = '@container pointer-events-none absolute top-0 left-0 z-[7] h-0 w-[max(0px,calc((100%-var(--dsh-chat-content-width,100%))/2))] [--dsh-chat-end-inset:initial] [[data-conversation-scroll]_&]:sticky'
+const FRAME_CLASS = 'pointer-events-auto absolute top-[calc(var(--turn-rail-band)/2)] left-3 w-7 max-h-[min(max(0px,calc(var(--turn-rail-band)-64px)),420px)] -translate-y-1/2 cursor-pointer [contain:layout] [--turn-rail-band:calc(var(--dsh-conversation-viewport-height,100dvh)-var(--dsh-composer-height,152px))] [@container(width<48px)]:hidden [@container(width<74px)]:[[data-conversation-variant="main"]_&]:hidden motion-reduce:animate-none motion-reduce:transition-none motion-reduce:scroll-auto'
+const SCROLLER_CLASS = 'relative max-h-[inherit] overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [--dsh-composer-height:initial] [--dsh-conversation-viewport-height:initial] [--turn-rail-band:initial] motion-reduce:animate-none motion-reduce:transition-none motion-reduce:scroll-auto'
+const FADE_TOP_CLASS = '[mask-image:linear-gradient(to_bottom,transparent_0,#000_24px,#000_100%)]'
+const FADE_BOTTOM_CLASS = '[mask-image:linear-gradient(to_bottom,#000_0,#000_calc(100%-24px),transparent_100%)]'
+const FADE_BOTH_CLASS = '[mask-image:linear-gradient(to_bottom,transparent_0,#000_24px,#000_calc(100%-24px),transparent_100%)]'
+const MARK_BASE_CLASS = 'absolute inset-x-0 top-0 h-2.5 cursor-pointer rounded-md border-0 bg-transparent p-0 focus-visible:outline-none before:absolute before:top-1/2 before:left-0 before:h-0.5 before:w-5 before:origin-left before:rounded-sm before:bg-border before:transition-[transform,background-color] before:duration-140 before:ease-out before:content-[""] before:[transform:translateY(-50%)_scaleX(0.6)] focus-visible:before:[transform:translateY(-50%)_scaleX(1)] focus-visible:before:bg-[var(--ring,var(--primary))] focus-visible:after:absolute focus-visible:after:inset-y-0 focus-visible:after:left-0 focus-visible:after:w-5 focus-visible:after:rounded-[inherit] focus-visible:after:outline-1 focus-visible:after:outline-solid focus-visible:after:outline-[var(--ring,var(--primary))] focus-visible:after:outline-offset-[-1px] focus-visible:after:content-[""] motion-reduce:before:animate-none motion-reduce:before:transition-none'
+const MARK_UNLOADED_CLASS = 'before:[transform:translateY(-50%)_scaleX(0.4)] before:opacity-60'
+const MARK_PREVIEW_CLASS = 'before:[transform:translateY(-50%)_scaleX(0.9)] before:bg-muted-foreground'
+const MARK_ACTIVE_CLASS = 'before:[transform:translateY(-50%)_scaleX(1)] before:bg-foreground'
+const PREVIEW_PROMPT_CLASS = 'line-clamp-1 text-sm font-medium font-sans'
+const PREVIEW_RESPONSE_CLASS = 'mt-1 line-clamp-3'
 
 interface TurnNavigatorProps {
   readonly items: readonly TurnRailItem[]
@@ -53,29 +66,47 @@ interface TurnMarkProps extends Pick<TurnNavigatorProps, 'onNavigate' | 't'> {
 const TurnMark = memo(function TurnMark({
   item, index, active, busy, previewId, registerElement, onNavigate, onPreview, onFocusChange, t,
 }: TurnMarkProps) {
-  const classes = [css.mark]
-  if (item.anchor.kind === 'unloaded') classes.push(css.markUnloaded)
-  if (active) classes.push(css.markActive)
-  else if (previewId !== undefined) classes.push(css.markPreview)
-  if (busy) classes.push(css.markBusy)
+  const mark = useRef<HTMLButtonElement>(null)
+  const bindMark = useCallback((node: HTMLButtonElement | null) => {
+    mark.current = node
+    registerElement(node)
+  }, [registerElement])
+  useLayoutEffect(() => busy ? pulseMotion(mark.current) : undefined, [busy])
+  const classes = [MARK_BASE_CLASS]
+  if (item.anchor.kind === 'unloaded') classes.push(MARK_UNLOADED_CLASS)
+  if (active) classes.push(MARK_ACTIVE_CLASS)
+  else if (previewId !== undefined) classes.push(MARK_PREVIEW_CLASS)
+  const buttonHandlers = {
+    onPointerMove: () => { onPreview(item.turn) },
+    onClick: () => { onNavigate(item) },
+    onFocus: () => { onFocusChange(item.turn) },
+    onBlur: () => { onFocusChange(null) },
+  } satisfies React.ComponentProps<typeof UiButton>
   return (
-    <button
-      ref={registerElement}
-      data-index={index}
-      type="button"
-      className={classes.join(' ')}
-      aria-label={t(
-        item.anchor.kind === 'loaded' ? 'chat.turnNavigation.jump' : 'chat.turnNavigation.jumpLoad',
-        { turn: item.turn },
-      )}
-      aria-current={active ? 'true' : undefined}
-      aria-busy={busy ? 'true' : undefined}
-      aria-describedby={previewId}
-      onPointerMove={() => { onPreview(item.turn) }}
-      onClick={() => { onNavigate(item) }}
-      onFocus={() => { onFocusChange(item.turn) }}
-      onBlur={() => { onFocusChange(null) }}
-    />
+    <UiTooltip open={previewId !== undefined}>
+      <TooltipTrigger asChild>
+        <UiButton variant="ghost" size="icon-sm"
+          ref={bindMark}
+          data-index={index}
+          type="button"
+          className={classes.join(' ')}
+          aria-label={t(
+            item.anchor.kind === 'loaded' ? 'chat.turnNavigation.jump' : 'chat.turnNavigation.jumpLoad',
+            { turn: item.turn },
+          )}
+          aria-current={active ? 'true' : undefined}
+          aria-busy={busy ? 'true' : undefined}
+          aria-describedby={previewId}
+          {...buttonHandlers}
+        />
+      </TooltipTrigger>
+      <TooltipContent id={previewId} side="right" maxWidth={320}>
+        <div className={PREVIEW_PROMPT_CLASS}>
+          {item.prompt || t('chat.turnNavigation.turn', { turn: item.turn })}
+        </div>
+        {item.response !== '' && <div className={PREVIEW_RESPONSE_CLASS}>{item.response}</div>}
+      </TooltipContent>
+    </UiTooltip>
   )
 })
 
@@ -103,7 +134,6 @@ function TurnNavigatorRail(
   const activeIndex = activeTurn === null ? undefined : turnIndexes.get(activeTurn)
   useLayoutEffect(() => { initialization.current.index = activeIndex ?? 0 }, [activeIndex])
   const focusedIndex = focusedTurn === null ? undefined : turnIndexes.get(focusedTurn)
-  const previewIndex = previewTurn === null ? undefined : turnIndexes.get(previewTurn)
   const onFocusChange = useCallback((turn: number | null) => {
     setFocusedTurn(turn)
     setPreviewTurn(turn)
@@ -226,15 +256,19 @@ function TurnNavigatorRail(
   }, [activeIndex, items.length, viewHeight, scrollToIndex])
 
   if (items.length < 2) return null
-  const preview = previewIndex === undefined ? undefined : items[previewIndex]
-  const previewPosition = virtualItems.find(item => item.index === previewIndex)
-  const fadeClasses = [css.scroller]
-  if (scrollTop > 1) fadeClasses.push(css.fadeTop)
-  if (scrollTop < virtualizer.getTotalSize() - viewHeight - 1) fadeClasses.push(css.fadeBottom)
+  const fadeTop = scrollTop > 1
+  const fadeBottom = scrollTop < virtualizer.getTotalSize() - viewHeight - 1
+  const fadeClass = fadeTop && fadeBottom
+    ? FADE_BOTH_CLASS
+    : fadeTop
+      ? FADE_TOP_CLASS
+      : fadeBottom
+        ? FADE_BOTTOM_CLASS
+        : ''
   return (
-    <div className={css.slot}>
+    <div className={SLOT_CLASS}>
       <nav
-        className={css.frame}
+        className={FRAME_CLASS}
         aria-label={t('chat.turnNavigation.label')}
         onBlur={(event) => {
           // A width change can hide the focused mark without another element taking focus.
@@ -246,8 +280,8 @@ function TurnNavigatorRail(
           setPreviewTurn(null)
         }}
       >
-        <div ref={scrollerRef} className={fadeClasses.join(' ')}>
-          <div ref={virtualizer.containerRef} className={css.marks}>
+        <div ref={scrollerRef} className={fadeClass === '' ? SCROLLER_CLASS : `${SCROLLER_CLASS} ${fadeClass}`}>
+          <div ref={virtualizer.containerRef} className="relative">
             {virtualItems.map(({ index, key }) => {
               const item = items[index]
               if (item === undefined) return null
@@ -269,21 +303,6 @@ function TurnNavigatorRail(
             })}
           </div>
         </div>
-        {preview !== undefined && previewPosition !== undefined && (
-          <div
-            id={previewId}
-            role="tooltip"
-            className={css.preview}
-            style={{
-              '--turn-preview-center': `${String(previewPosition.start + previewPosition.size / 2 - scrollTop)}px`,
-            } as CSSProperties}
-          >
-            <div className={css.previewPrompt}>
-              {preview.prompt || t('chat.turnNavigation.turn', { turn: preview.turn })}
-            </div>
-            {preview.response !== '' && <div className={css.previewResponse}>{preview.response}</div>}
-          </div>
-        )}
       </nav>
     </div>
   )

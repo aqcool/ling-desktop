@@ -9,8 +9,8 @@ import type {} from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
 import { ChangeRequestGlyph } from './glyphs.tsx'
 import { parseReviewAddress, reviewTitle } from './review-address.ts'
 import type { NS } from './locales.ts'
-import css from './Forge.module.css'
-import pageCss from './review-page/ReviewPage.module.css'
+import css from './Forge.styles.ts'
+import pageCss from './review-page/ReviewPage.styles.ts'
 
 /** Props of the review tab body. */
 export type ReviewTabBodyProps = PropsRuntime<'sidebar.right.pane.tab'> & PropsRenderFactories

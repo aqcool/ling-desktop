@@ -8,7 +8,6 @@ import { formLabels } from './locales.ts'
 import { SubagentLimitsFields } from './SubagentLimitsFields.tsx'
 import { SubagentModelSelectionFields } from './SubagentModelSelectionFields.tsx'
 import { subagentCardShell, type SubagentCardFace } from './subagent-card-controller.ts'
-import css from './SubagentCard.module.css'
 
 /** Framework-derived props for the shared Subagent settings card. */
 export type SubagentCardProps = PropsRuntime<'plugins.item'>
@@ -31,8 +30,8 @@ export function SubagentCard(props: SubagentCardProps) {
       state={state} onSave={props.save} onDiscard={props.discard}>
       {limits.available
         ? (
-          <section className={css.section} aria-labelledby={`${headingId}-limits`}>
-            <h3 className={css.heading} id={`${headingId}-limits`}>{t('subagentLimitsTitle')}</h3>
+          <section className="flex flex-col gap-3" aria-labelledby={`${headingId}-limits`}>
+            <h3 className="m-0 text-sm font-semibold text-foreground" id={`${headingId}-limits`}>{t('subagentLimitsTitle')}</h3>
             <SubagentLimitsFields t={t} state={{ ...limits, saving: state.saving }}
               edit={props.editLimit} resetField={props.resetLimit} />
           </section>
@@ -40,8 +39,8 @@ export function SubagentCard(props: SubagentCardProps) {
         : null}
       {models.available
         ? (
-          <section className={css.section} aria-labelledby={`${headingId}-models`}>
-            <h3 className={css.heading} id={`${headingId}-models`}>{t('subagentModelSelectionTitle')}</h3>
+          <section className="flex flex-col gap-3 border-t border-border/60 pt-4" aria-labelledby={`${headingId}-models`}>
+            <h3 className="m-0 text-sm font-semibold text-foreground" id={`${headingId}-models`}>{t('subagentModelSelectionTitle')}</h3>
             <SubagentModelSelectionFields t={t} state={{ ...models, saving: state.saving }}
               toggleEnabled={props.toggleEnabled} toggleModel={props.toggleModel} retryCatalog={props.retryCatalog}
               selectDefault={props.selectDefault} />

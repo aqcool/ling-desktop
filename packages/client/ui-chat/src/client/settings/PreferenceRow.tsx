@@ -1,7 +1,6 @@
 /** Localized two-column selector shared by Chat preference rows. */
 import { useCallback, useRef, useState } from 'react'
-import { IconChevronDownOutlineRegular, Menu } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import css from './PreferenceRow.module.css'
+import { MenuNavigation, DropdownMenu, UiButton, IconChevronDownOutlineRegular, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-primitives/client'
 
 /**
  * Render a preference label and its menu; selection restores focus before publishing the new value.
@@ -24,36 +23,46 @@ export function PreferenceRow({ title, description, value, selectedLabel, option
     closeMenu()
     onSelect(id)
   }, [closeMenu, onSelect])
+  const handleButtonClick = useCallback(() => { setOpen(value => !value) }, [setOpen])
   const selector = (
-    <button
+    <UiButton variant="outline" size="sm"
       ref={selectorRef}
       type="button"
-      className={css.selector}
+      className="inline-flex shrink-0 items-center gap-1.5 font-normal"
       aria-haspopup="menu"
       aria-expanded={open}
-      onClick={() => { setOpen(value => !value) }}
+      onClick={handleButtonClick}
     >
       {selectedLabel}
-      <IconChevronDownOutlineRegular className={css.chevron} />
-    </button>
+      <IconChevronDownOutlineRegular className="size-3.5 shrink-0 text-muted-foreground" />
+    </UiButton>
   )
 
   return (
-    <div className={css.row}>
-      <div className={css.rowText}>
-        <div className={css.title}>{title}</div>
-        <div className={css.desc}>{description}</div>
+    <div className="flex items-center justify-between gap-4 py-3 [&:not(:first-child)]:border-t [&:not(:first-child)]:border-border">
+      <div className="min-w-0 flex-1">
+        <div className="text-sm font-medium leading-5 text-foreground">{title}</div>
+        <div className="mt-1 text-[13px] leading-5 text-muted-foreground">{description}</div>
       </div>
-      <Menu
-        open={open}
-        onClose={closeMenu}
-        items={options}
-        selectedId={value}
-        onSelect={selectMode}
-        align="end"
-        portal
-        anchor={selector}
-      />
+      <DropdownMenu open={open} modal={false}>
+        <MenuNavigation
+          open={open}
+          onClose={closeMenu}
+          items={options}
+          selectedId={value}
+          onSelect={selectMode}
+          align="end"
+          portal
+          anchor={selector} >
+          {({ anchor, anchorProps, triggerProps, content }) => (
+            <span {...anchorProps}>
+              {anchor}
+              {triggerProps !== undefined && <DropdownMenuTrigger asChild><span {...triggerProps} /></DropdownMenuTrigger>}
+              {content !== undefined && <DropdownMenuContent {...content} />}
+            </span>
+          )}
+        </MenuNavigation>
+      </DropdownMenu>
     </div>
   )
 }

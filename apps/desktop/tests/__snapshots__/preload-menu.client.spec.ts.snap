@@ -1,5 +1,29 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`localizes caption entries and removes the menu on disposal > chinese 1`] = `"<div role="menubar" aria-label="应用菜单"><button type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false" tabindex="0">应用</button><button type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false" tabindex="-1">编辑</button></div>"`;
+exports[`localizes caption entries and removes the menu on disposal > chinese 1`] = `
+"<div class="fixed top-0 [left:var(--dsh-windows-menu-start,48px)] z-1100 [height:var(--dsh-windows-titlebar-height)]
+    flex items-center gap-0.5 [font-family:var(--dsw-font-family)] [-webkit-app-region:no-drag]
+    [:host-context(html[data-fullscreen])_&amp;]:hidden" role="menubar" aria-label="应用菜单"><button type="button" class="h-7 px-2.5 py-0 border-0 rounded-md bg-transparent text-[14px] cursor-default
+      text-[color:var(--dsw-alias-label-secondary)] hover:bg-[var(--dsw-alias-interactive-bg-hover)]
+      aria-expanded:bg-[var(--dsw-alias-interactive-bg-hover)] hover:text-[color:var(--dsw-alias-label-primary)]
+      aria-expanded:text-[color:var(--dsw-alias-label-primary)] focus-visible:[outline:2px_solid_var(--dsw-alias-state-business-primary)]
+      focus-visible:-outline-offset-2 [:host-context(html[data-input-modality=pointer])_&amp;:focus-visible]:outline-transparent" role="menuitem" aria-haspopup="menu" aria-expanded="false" tabindex="0">应用</button><button type="button" class="h-7 px-2.5 py-0 border-0 rounded-md bg-transparent text-[14px] cursor-default
+      text-[color:var(--dsw-alias-label-secondary)] hover:bg-[var(--dsw-alias-interactive-bg-hover)]
+      aria-expanded:bg-[var(--dsw-alias-interactive-bg-hover)] hover:text-[color:var(--dsw-alias-label-primary)]
+      aria-expanded:text-[color:var(--dsw-alias-label-primary)] focus-visible:[outline:2px_solid_var(--dsw-alias-state-business-primary)]
+      focus-visible:-outline-offset-2 [:host-context(html[data-input-modality=pointer])_&amp;:focus-visible]:outline-transparent" role="menuitem" aria-haspopup="menu" aria-expanded="false" tabindex="-1">编辑</button></div>"
+`;
 
-exports[`localizes caption entries and removes the menu on disposal > english 1`] = `"<div role="menubar" aria-label="Application menu"><button type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false" tabindex="0">Application</button><button type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false" tabindex="-1">Edit</button></div>"`;
+exports[`localizes caption entries and removes the menu on disposal > english 1`] = `
+"<div class="fixed top-0 [left:var(--dsh-windows-menu-start,48px)] z-1100 [height:var(--dsh-windows-titlebar-height)]
+    flex items-center gap-0.5 [font-family:var(--dsw-font-family)] [-webkit-app-region:no-drag]
+    [:host-context(html[data-fullscreen])_&amp;]:hidden" role="menubar" aria-label="Application menu"><button type="button" class="h-7 px-2.5 py-0 border-0 rounded-md bg-transparent text-[14px] cursor-default
+      text-[color:var(--dsw-alias-label-secondary)] hover:bg-[var(--dsw-alias-interactive-bg-hover)]
+      aria-expanded:bg-[var(--dsw-alias-interactive-bg-hover)] hover:text-[color:var(--dsw-alias-label-primary)]
+      aria-expanded:text-[color:var(--dsw-alias-label-primary)] focus-visible:[outline:2px_solid_var(--dsw-alias-state-business-primary)]
+      focus-visible:-outline-offset-2 [:host-context(html[data-input-modality=pointer])_&amp;:focus-visible]:outline-transparent" role="menuitem" aria-haspopup="menu" aria-expanded="false" tabindex="0">Application</button><button type="button" class="h-7 px-2.5 py-0 border-0 rounded-md bg-transparent text-[14px] cursor-default
+      text-[color:var(--dsw-alias-label-secondary)] hover:bg-[var(--dsw-alias-interactive-bg-hover)]
+      aria-expanded:bg-[var(--dsw-alias-interactive-bg-hover)] hover:text-[color:var(--dsw-alias-label-primary)]
+      aria-expanded:text-[color:var(--dsw-alias-label-primary)] focus-visible:[outline:2px_solid_var(--dsw-alias-state-business-primary)]
+      focus-visible:-outline-offset-2 [:host-context(html[data-input-modality=pointer])_&amp;:focus-visible]:outline-transparent" role="menuitem" aria-haspopup="menu" aria-expanded="false" tabindex="-1">Edit</button></div>"
+`;

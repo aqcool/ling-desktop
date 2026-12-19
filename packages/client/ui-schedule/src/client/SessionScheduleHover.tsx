@@ -17,7 +17,6 @@ import {
   useSessionScheduleFacts, type SessionScheduleCatalogObservable,
 } from './session-schedule-state.ts'
 import { NS } from './locales.ts'
-import css from './SessionScheduleMark.module.css'
 
 /** Most task rows one hover card shows before it reports the omitted remainder. */
 export const SESSION_HOVER_TASK_LIMIT = 2
@@ -52,28 +51,28 @@ export function SessionScheduleHover({
   const shown = ordered.slice(0, SESSION_HOVER_TASK_LIMIT)
   const omitted = ordered.length - shown.length
   return (
-    <div className={css.tasks} data-session-schedule-tasks="">
+    <div className="flex flex-col gap-1.5 border-t border-border/60 pt-1.5" data-session-schedule-tasks="">
       {shown.map((record) => {
         const nextRunAt = taskNextRunAt(record)
         const nextRun = nextRunParts(nextRunAt, t('time.locale'), now, t)
         return (
-          <div className={css.task} key={record.id} data-session-schedule-task="">
-            <span className={css.taskIcon} aria-hidden="true"><IconClockOutlineRegular size={12} /></span>
-            <span className={css.taskBody}>
-              <span className={css.taskName}>{taskName(record)}</span>
+          <div className="flex items-start gap-1.5 text-xs" key={record.id} data-session-schedule-task="">
+            <span className="mt-0.5 inline-flex shrink-0 items-center justify-center text-muted-foreground" aria-hidden="true"><IconClockOutlineRegular size={12} /></span>
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="truncate font-medium text-foreground">{taskName(record)}</span>
               {/* The same next-run shape the list rows, the detail, and the chat
                   card show: the device-zone stamp first, then the distance. */}
-              <span className={css.taskTiming}>
+              <span className="taskTiming truncate text-xs text-muted-foreground">
                 {`${formatScheduleFrequency(record, t)} · `}
                 <time dateTime={nextRunAt}>{nextRun.absolute}</time>
                 {' '}
-                <span className={css.taskRelative}>{nextRun.relative}</span>
+                <span className="taskRelative opacity-80">{nextRun.relative}</span>
               </span>
             </span>
           </div>
         )
       })}
-      {omitted > 0 && <div className={css.omitted}>{t('hover.more', { count: omitted })}</div>}
+      {omitted > 0 && <div className="text-xs text-muted-foreground">{t('hover.more', { count: omitted })}</div>}
     </div>
   )
 }

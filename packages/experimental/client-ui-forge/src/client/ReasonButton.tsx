@@ -1,8 +1,8 @@
 /** The info button of a status row that failed, whose tooltip gives the failure's reason. */
 
 import type { ReactNode } from 'react'
-import { IconInfoOutlineRegular, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import css from './Forge.module.css'
+import { TooltipContent, UiButton, TooltipTrigger, UiTooltip, IconInfoOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import css from './Forge.styles.ts'
 
 /**
  * Render an info button that shows why a status row failed: after 500ms of
@@ -14,10 +14,13 @@ import css from './Forge.module.css'
  */
 export function ReasonButton({ reason, label }: { readonly reason: string; readonly label: string }): ReactNode {
   return (
-    <Tooltip label={reason} side="bottom" align="end" delayMs={500} maxWidth={320} openOnClick portal>
-      <button type="button" className={css.reason} aria-label={label} data-forge-reason="">
-        <IconInfoOutlineRegular size={16} />
-      </button>
-    </Tooltip>
+    <UiTooltip delayMs={500} openOnClick>
+      <TooltipTrigger asChild>
+        <UiButton variant="ghost" size="icon-sm" type="button" className={css.reason} aria-label={label} data-forge-reason="">
+          <IconInfoOutlineRegular size={16} />
+        </UiButton>
+      </TooltipTrigger>
+      <TooltipContent side="bottom" portal align="end" maxWidth={320}>{reason}</TooltipContent>
+    </UiTooltip>
   )
 }

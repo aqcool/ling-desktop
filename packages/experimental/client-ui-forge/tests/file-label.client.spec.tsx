@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 /** The label of a changed file: its name, then its directory, with the complete path on hover. */
+import { classSelector } from '../../../client/ui-theme/tests/stylesheet-scan.ts'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { FileLabel } from '../src/client/FileLabel.tsx'
-import css from '../src/client/FileLabel.module.css'
+import css from '../src/client/FileLabel.styles.ts'
 
 afterEach(() => {
   cleanup()
@@ -15,8 +16,8 @@ function label(path: string, tooltip?: string) {
   const view = render(<button type="button"><FileLabel path={path} {...tooltip === undefined ? {} : { tooltip }} /></button>)
   const root = view.container.querySelector('[data-forge-file-label]')
   if (!(root instanceof HTMLElement)) throw new Error('no file label')
-  const name = root.querySelector<HTMLElement>(`.${css.name}`)
-  const directory = root.querySelector<HTMLElement>(`.${css.directory}`)
+  const name = root.querySelector<HTMLElement>(classSelector(css.name))
+  const directory = root.querySelector<HTMLElement>(classSelector(css.directory))
   return { view, root, name, directory, floor: directory?.style.getPropertyValue('--forge-directory-floor') }
 }
 

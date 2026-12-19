@@ -13,8 +13,8 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import {
-  HoverCard, HoverCardGroup, IconChevronDownOutlineRegular, IconChevronUpOutlineRegular,
-  IconRightUpOutlineRegular, IconStopFillRegular, relativeTime, Tooltip,
+  TooltipContent, TooltipTrigger, UiTooltip, UiButton, HoverCard, HoverCardGroup, IconChevronDownOutlineRegular,
+  IconChevronUpOutlineRegular, IconRightUpOutlineRegular, IconStopFillRegular, relativeTime,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { ContextMenuBindings } from '@deepseek-ai/dsh-client-ui-context-menu/client'
 import type { TranslateNS } from '@deepseek-ai/dsh-client-ui-slots/client'
@@ -23,7 +23,15 @@ import { ActivityStatusIcon } from './ActivityStatusIcon.tsx'
 import type { NS, SessionPanelKey } from './locales.ts'
 import { PanelDetails, type PanelDetailsRenderProps } from './PanelDetails.tsx'
 import type { PanelDetailsFact, SessionPanelProps } from './slots.ts'
-import css from './ActivitySection.module.css'
+
+const CLS_ROW_LINE = 'group/row relative flex items-center gap-2 box-border min-w-0 min-h-7 py-1 px-1.5 rounded-sm text-foreground text-sm font-normal font-sans focus-visible:outline-[length:3px] focus-visible:outline-solid focus-visible:outline-[color:var(--ring,var(--primary))] focus-visible:-outline-offset-2 [&:has(>[data-activity-body]:focus-visible)]:outline-[length:3px] [&:has(>[data-activity-body]:focus-visible)]:outline-solid [&:has(>[data-activity-body]:focus-visible)]:outline-[color:var(--ring,var(--primary))] [&:has(>[data-activity-body]:focus-visible)]:-outline-offset-2 [@media(hover:hover)]:data-[stop-capable=true]:not-hover:not-focus-within:not-data-[stop-active=true]:[&>[data-stop-state]]:absolute [@media(hover:hover)]:data-[stop-capable=true]:not-hover:not-focus-within:not-data-[stop-active=true]:[&>[data-stop-state]]:right-1.5 [@media(hover:hover)]:data-[stop-capable=true]:not-hover:not-focus-within:not-data-[stop-active=true]:[&>[data-stop-state]]:opacity-0 [@media(hover:hover)]:data-[stop-capable=true]:not-hover:not-focus-within:not-data-[stop-active=true]:[&>[data-stop-state]]:pointer-events-none [@media(hover:hover)]:data-[stop-capable=true]:hover:[&_[data-activity-time]]:hidden [@media(hover:hover)]:data-[stop-capable=true]:focus-within:[&_[data-activity-time]]:hidden data-[stop-active=true]:[&_[data-activity-time]]:hidden'
+const CLS_ROW_BODY = 'flex flex-auto items-center gap-2 min-w-0 p-0 border-0 bg-transparent text-inherit [font:inherit] text-start'
+const CLS_ROW_BODY_BTN = `${CLS_ROW_BODY} cursor-pointer after:absolute after:inset-0 after:rounded-[inherit] after:content-[''] focus-visible:outline-none`
+const CLS_STOP = 'relative z-[1] inline-flex flex-none items-center self-center justify-center min-w-6 h-6 -my-0.5 -mx-1 p-0 border-0 rounded-sm bg-transparent text-muted-foreground cursor-pointer hover:text-destructive focus-visible:-outline-offset-2 focus-visible:text-destructive'
+const CLS_STOP_PILL = 'h-5 m-0 px-1.5 rounded-sm bg-[color-mix(in_srgb,var(--destructive)_12%,transparent)] text-destructive'
+const CLS_STOP_LABEL = 'text-xs font-medium leading-4.5 whitespace-nowrap'
+const CLS_CHEVRON = 'grid flex-none self-center place-items-center w-4 h-5 text-muted-foreground pointer-events-none'
+const CLS_ACTIONS = "relative z-[1] inline-flex flex-none items-center self-center gap-2 [&:has(>[data-slot]:empty)]:hidden [&:has(>[data-slot]>[data-activity-action='goto'])]:pointer-events-none [&_:where(button)]:inline-flex [&_:where(button)]:flex-none [&_:where(button)]:items-center [&_:where(button)]:justify-center [&_:where(button)]:size-6 [&_:where(button)]:-m-1 [&_:where(button)]:p-0 [&_:where(button)]:border-0 [&_:where(button)]:rounded-sm [&_:where(button)]:bg-transparent [&_:where(button)]:text-muted-foreground [&_:where(button)]:cursor-pointer [&_:where(button:focus-visible)]:-outline-offset-2 [&_:where(button:focus-visible)]:text-foreground [@media(hover:hover)]:[&_:where(button:hover)]:text-foreground"
 
 /** Active rows shown when a section folds (at most four so a >5-active fold hides at least two rows). */
 const FOLD_LIMIT = 4
@@ -254,9 +262,8 @@ function stopAriaOf(state: StopState | undefined, title: string, label: string, 
 }
 
 function stopClassNameOf(state: StopState): string {
-  if (state === 'armed') return `${css.stop} ${css.stopArmed}`
-  if (state === 'failed') return `${css.stop} ${css.stopFailed}`
-  return css.stop as string
+  if (state === 'armed' || state === 'failed') return `${CLS_STOP} ${CLS_STOP_PILL}`
+  return CLS_STOP
 }
 
 function buildHoverDetails(
@@ -347,7 +354,7 @@ function ActivityItemRow({
     )
     : (
       <img
-        className={css.itemIcon}
+        className="block size-4 rounded-sm object-contain"
         src={item.icon}
         alt=""
         aria-hidden="true"
@@ -360,9 +367,11 @@ function ActivityItemRow({
 
   const bodyContent = (
     <>
-      <span className={css.statusSlot} role="img" aria-label={statusLabel} data-activity-status-slot="">{statusNode}</span>
-      <span className={css.text} data-activity-text="">{item.text}</span>
-      {trailingTime !== undefined && <span className={css.time} data-activity-time="">{trailingTime}</span>}
+      <span className="grid flex-none place-items-center w-4 h-5" role="img" aria-label={statusLabel} data-activity-status-slot="">
+        {statusNode}
+      </span>
+      <span className="flex-auto min-w-0 truncate text-sm leading-5" data-activity-text="">{item.text}</span>
+      {trailingTime !== undefined && <span className="flex-none text-muted-foreground text-xs tabular-nums leading-5 whitespace-nowrap" data-activity-time="">{trailingTime}</span>}
     </>
   )
 
@@ -370,39 +379,40 @@ function ActivityItemRow({
   const stopAria = stopAriaOf(stop?.state, stopTitle, item.text, t)
   const stopActive = stop !== undefined && stop.state !== 'idle'
   let stopContent: ReactNode = <IconStopFillRegular size={12} />
-  if (stop?.state === 'armed') stopContent = <span className={css.stopLabel}>{t('activity.stop')}</span>
-  else if (stop?.state === 'failed') stopContent = <span className={css.stopLabel}>{t('activity.stop.failed')}</span>
+  if (stop?.state === 'armed') stopContent = <span className={CLS_STOP_LABEL}>{t('activity.stop')}</span>
+  else if (stop?.state === 'failed') stopContent = <span className={CLS_STOP_LABEL}>{t('activity.stop.failed')}</span>
 
   const menuTriggerProps = getTriggerProps(item.contextMenu)
 
   let bodyElement: ReactNode
   if (interactive) {
     bodyElement = (
-      <button
+      <UiButton variant="ghost" size="sm"
         {...menuTriggerProps}
         type="button"
-        className={css.rowBody}
+        className={CLS_ROW_BODY_BTN}
+        data-activity-body=""
         aria-expanded={isExpand ? expanded : undefined}
         onClick={handleBodyClick}
       >
         {bodyContent}
-      </button>
+      </UiButton>
     )
   } else {
-    bodyElement = <span className={css.rowBody}>{bodyContent}</span>
+    bodyElement = <span className={CLS_ROW_BODY} data-activity-body="">{bodyContent}</span>
   }
 
   // An activity's own row-end controls take the goto arrow's place: pressing the row already navigates.
   const gotoArrow = isGoto
     ? (
-      <span className={css.gotoIcon} aria-hidden="true" data-activity-action="goto">
+      <span className={CLS_CHEVRON} aria-hidden="true" data-activity-action="goto">
         <IconRightUpOutlineRegular size={14} />
       </span>
     )
     : undefined
   const actions = (
     <span
-      className={css.actions}
+      className={CLS_ACTIONS}
       data-activity-actions=""
       onPointerEnter={() => { setOnActions(true) }}
       onPointerLeave={() => { setOnActions(false) }}
@@ -415,10 +425,21 @@ function ActivityItemRow({
     </span>
   )
 
+  const buttonHandlers = {
+    onPointerEnter: () => { setOnStopButton(true) },
+    onPointerLeave: () => { setOnStopButton(false) },
+    onBlur: () => {
+      if (canHover) onDisarmStop(item.id)
+    },
+    onClick: () => {
+      if (stop?.state === 'armed') setOnStopButton(false)
+      stop?.onPress()
+    },
+  } satisfies React.ComponentProps<typeof UiButton>
   const rowLine = (
     <div
       {...interactive ? {} : menuTriggerProps}
-      className={interactive ? `${css.rowLine} ${css.rowInteractive}` : css.rowLine}
+      className={interactive ? `${CLS_ROW_LINE} hover:bg-accent` : CLS_ROW_LINE}
       data-activity-row={item.id}
       data-activity-status={item.status}
       data-activity-stopping={stopping ? 'true' : undefined}
@@ -429,31 +450,26 @@ function ActivityItemRow({
     >
       {bodyElement}
       {stop !== undefined && (
-        <Tooltip label={stopTitle} side="bottom" align="end" delayMs={500} portal>
-          <button
-            ref={stopButtonRef}
-            type="button"
-            className={stopClassNameOf(stop.state)}
-            data-stop-state={stop.state}
-            aria-label={stopAria}
-            onPointerEnter={() => { setOnStopButton(true) }}
-            onPointerLeave={() => { setOnStopButton(false) }}
-            onBlur={() => {
-              if (canHover) onDisarmStop(item.id)
-            }}
-            onClick={() => {
-              if (stop.state === 'armed') setOnStopButton(false)
-              stop.onPress()
-            }}
-          >
-            {stopContent}
-          </button>
-        </Tooltip>
+        <UiTooltip delayMs={500}>
+          <TooltipTrigger asChild>
+            <UiButton variant="ghost" size="icon-sm"
+              ref={stopButtonRef}
+              type="button"
+              className={stopClassNameOf(stop.state)}
+              data-stop-state={stop.state}
+              aria-label={stopAria}
+              {...buttonHandlers}
+            >
+              {stopContent}
+            </UiButton>
+          </TooltipTrigger>
+          <TooltipContent side="bottom" portal align="end">{stopTitle}</TooltipContent>
+        </UiTooltip>
       )}
       {actions}
       {isExpand && (
-        <span className={css.chevron} aria-hidden="true" data-activity-action="expand">
-          <IconChevronDownOutlineRegular size={14} className={expanded ? css.chevronOpen : undefined} />
+        <span className={CLS_CHEVRON} aria-hidden="true" data-activity-action="expand">
+          <IconChevronDownOutlineRegular size={14} className={expanded ? 'rotate-180' : undefined} />
         </span>
       )}
     </div>
@@ -467,7 +483,7 @@ function ActivityItemRow({
   )
 
   return (
-    <li className={css.item} data-activity-item={item.id}>
+    <li className="flex flex-col min-w-0" data-activity-item={item.id}>
       <HoverCard
         grouped
         side="start"
@@ -478,7 +494,7 @@ function ActivityItemRow({
         anchor={rowLine}
       />
       {isExpand && expanded && (
-        <div className={css.content} data-activity-content={item.id}>
+        <div className="min-w-0 mt-0.5" data-activity-content={item.id}>
           {renderSlot('conversation.session.panel.activity.item.content', { itemId: item.id }, { entryKey: activityId })}
         </div>
       )}
@@ -674,26 +690,26 @@ export function ActivitySection({
     <div data-session-panel-activities={activityId}>
       <HoverCardGroup>
         {shown.length > 0 && (
-          <ul className={css.list}>
+          <ul className="flex flex-col m-0 p-0 list-none">
             {shown.map(renderRow)}
           </ul>
         )}
       </HoverCardGroup>
       {foldable && (
-        <div className={css.foldRow}>
-          <button
+        <div className="flex items-center pt-0.5 px-1.5 pb-0">
+          <UiButton variant="ghost" size="sm"
             type="button"
-            className={css.foldButton}
+            className="inline-flex items-center gap-2 m-0 px-0"
             data-activity-fold=""
             aria-expanded={isExpanded}
             aria-label={t('activity.fold.name', { label: foldLabel, section: sectionTitle })}
             onClick={toggleFold}
           >
-            <span className={css.foldIcon} aria-hidden="true">
+            <span className="inline-flex flex-none items-center justify-center size-4" aria-hidden="true">
               {isExpanded ? <IconChevronUpOutlineRegular size={14} /> : <IconChevronDownOutlineRegular size={14} />}
             </span>
             <span>{foldLabel}</span>
-          </button>
+          </UiButton>
         </div>
       )}
     </div>

@@ -1,11 +1,10 @@
 import { useCallback } from 'react'
-import { Button, IconClockOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, IconClockOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { InjectFace, PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ToolCallViewProps } from '@deepseek-ai/dsh-client-ui-tool/client'
 import type { ScheduleId, ScheduleRecord } from '@deepseek-ai/dsh-schedule/client'
 import { formatScheduleFrequency, taskName } from './schedule-format.ts'
 import { scheduleCreateCardModel } from './schedule-create-card.ts'
-import css from './ScheduleCreateCard.module.css'
 
 /** Task navigation the card receives from its Turn-tail registration. */
 export interface ScheduleCreateCardInjected {
@@ -55,38 +54,39 @@ export function ScheduleCreateCard({ block, toolName, openTaskDetail, t, current
     if (task === undefined) return
     openTaskDetail(task.id)
   }, [openTaskDetail, task])
+  const handleOpenLabelClick = useCallback(() => { if (task !== undefined) openTaskDetail(task.id) }, [openTaskDetail, task])
   return (
-    <div className={css.card} data-tool="schedule_create">
+    <div
+      className={`relative box-border flex w-full flex-col gap-1.5 overflow-hidden rounded-lg border border-solid border-border bg-[var(--card-fill)] px-2.5 py-2 text-foreground transition-[background-color] duration-120 ease-in-out [--card-fill:var(--card)] [--card-hover:var(--accent)]${openable ? ' [@media(hover:hover)]:hover:bg-[var(--card-hover)]' : ''}`}
+      data-tool="schedule_create"
+    >
       {openable
         ? (
-          <button
+          <UiButton variant="ghost" size="sm"
             type="button"
-            className={css.cardOpen}
+            className="absolute inset-0 z-[1] size-full p-0"
             aria-label={t('card.openLabel', { title })}
-            onClick={() => { openTaskDetail(task.id) }}
+            onClick={handleOpenLabelClick}
           />
         )
         : null}
-      <div className={css.row}>
-        <span className={css.leading}><IconClockOutlineRegular size={18} /></span>
-        <span className={css.body}>
-          <span className={css.title}>{title}</span>
+      <div className="pointer-events-none relative z-[2] flex min-h-11 min-w-0 items-center gap-2.5">
+        <span className="box-border grid size-10 flex-none place-items-center rounded-lg border border-solid border-border bg-card text-muted-foreground [&_svg]:flex-none"><IconClockOutlineRegular size={18} /></span>
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span className="truncate text-sm leading-5 font-medium">{title}</span>
           {task !== undefined
-            ? <span className={css.frequency}>{deleted ? t('card.deleted') : formatScheduleFrequency(task, t)}</span>
+            ? <span className="truncate text-xs leading-4 text-muted-foreground">{deleted ? t('card.deleted') : formatScheduleFrequency(task, t)}</span>
             : null}
         </span>
         {openable
           ? (
-            <Button
-              variant="outline"
-              size="sm"
-              className={css.openButton}
-              onClick={openTask}
-            >{t('card.open')}</Button>
+            <UiButton type="button" variant="outline" size="sm"
+              className="pointer-events-auto flex-none"
+              onClick={openTask}>{t('card.open')}</UiButton>
           )
           : null}
       </div>
-      {task === undefined && model.output !== null ? <pre className={css.fallback}>{model.output}</pre> : null}
+      {task === undefined && model.output !== null ? <pre className="relative z-[2] m-0 overflow-hidden text-xs leading-4 whitespace-pre-wrap wrap-anywhere text-muted-foreground">{model.output}</pre> : null}
     </div>
   )
 }

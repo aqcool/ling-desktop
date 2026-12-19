@@ -7,22 +7,21 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
-const css = readFileSync(fileURLToPath(new URL('../src/client/InspectButton.module.css', import.meta.url)), 'utf8')
-const declarationText = css.replace(/\/\*[\s\S]*?\*\//g, ' ')
+const source = readFileSync(fileURLToPath(new URL('../src/client/InspectButton.tsx', import.meta.url)), 'utf8')
 
-describe('InspectButton.module.css', () => {
+describe('InspectButton styles', () => {
   it('hides the pill until a pointer reaches its row', () => {
-    expect(declarationText).toMatch(/\.button \{[^}]*opacity: 0;/)
-    expect(declarationText).toMatch(/\[data-inspect-scope\]:hover \.button \{\s*opacity: 1;/)
+    expect(source).toContain('opacity-0')
+    expect(source).toContain('[@media(hover:hover)]:[[data-inspect-scope]:hover_&]:opacity-100')
   })
 
   it('keeps the pill visible for keyboard focus and touch-only devices', () => {
-    expect(declarationText).toMatch(/\.button:focus-visible \{\s*opacity: 1;/)
-    expect(declarationText).toMatch(/@media \(hover: none\) \{\s*\.button \{ opacity: 1; \}/)
+    expect(source).toContain('focus-visible:opacity-100')
+    expect(source).toContain('[@media(hover:none)]:opacity-100')
   })
 
   it('keeps the capsule geometry and its solid hover fill', () => {
-    expect(declarationText).toMatch(/\.button \{[^}]*border-radius: 999px;/)
-    expect(declarationText).toMatch(/\.button:hover \{\s*background: var\(--dsw-alias-interactive-bg-hover-solid\);/)
+    expect(source).toContain('rounded-full')
+    expect(source).toContain('[@media(hover:hover)]:hover:bg-[var(--dsw-alias-interactive-bg-hover-solid)]')
   })
 })

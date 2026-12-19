@@ -2,9 +2,11 @@
 import { useId, useLayoutEffect, useRef, useState } from 'react'
 import type { KeyboardEvent, ReactNode } from 'react'
 import type { TranslateNS } from '@deepseek-ai/dsh-client-ui-slots/client'
-import { Button, IconCloseOutlineRegular, IconListPenOutlineRegular, MarkdownText, Modal, SegmentedTabs, Tag } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import {
+  DialogContent, Dialog, DialogTitle, UiButton, IconCloseOutlineRegular, IconListPenOutlineRegular, MarkdownText,
+  SegmentedTabs, Tag,
+} from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { AgentPresetSettingsKey } from './locales.ts'
-import css from './PresetGuideDialog.module.css'
 
 export type PresetGuidePage = 'explanation' | 'usage'
 
@@ -66,10 +68,10 @@ function GuideUsage({ text, t }: {
     const headingEnd = section.indexOf('\n')
     const title = section.slice(4, headingEnd)
     return (
-      <section key={title} className={css.guideExample}>
-        <div className={css.guideExampleHeader}>
+      <section key={title} className="not-first:mt-7">
+        <div className="flex flex-wrap items-center gap-y-2 gap-x-2.5 mb-2">
           <h3>{title}</h3>
-          <Tag tone="neutral" className={css.guideExampleTag}>
+          <Tag tone="neutral" className="shrink-0 gap-1">
             <IconListPenOutlineRegular size={12} />
             {t('guideExampleTask')}
           </Tag>
@@ -110,52 +112,56 @@ export function PresetGuideDialog({ guide, initialPage, t, onClose }: {
   }
 
   return (
-    <Modal open headless onClose={onClose} title={t(guide.name)} className={css.guideDialog as string}>
-      <div ref={content} className={css.guideLayout} role="presentation" onKeyDownCapture={onKeyDown}>
-        <div className={css.guideHeader}>
-          <div className={css.guideTitleRow}>
-            <h2 className={css.guideTitle}>{t(guide.name)}</h2>
-            <Button variant="ghost" className={css.guideClose} aria-label={t('close')} onClick={onClose}>
-              <IconCloseOutlineRegular size={18} />
-            </Button>
+    <Dialog open onOpenChange={onClose}>
+      <DialogContent aria-label={t(guide.name)} aria-describedby={undefined} showCloseButton={false} className="flex max-h-[calc(100dvh-48px)] flex-col overflow-hidden gap-0 p-0 box-border w-[min(640px,100%)] h-[min(600px,100%)] max-h-full p-0 gap-0">
+        <DialogTitle asChild><span className="sr-only">{t(guide.name)}</span></DialogTitle>
+        <div ref={content} className="flex flex-col min-h-0 h-full" role="presentation" onKeyDownCapture={onKeyDown}>
+          <div className="flex-none pt-6 pr-6 pb-5 pl-7">
+            <div className="flex items-center justify-between gap-4">
+              <h2 className="m-0 text-xl leading-7 font-semibold">{t(guide.name)}</h2>
+              <UiButton type="button" variant="ghost" size="icon-sm" className="min-h-8" aria-label={t('close')} onClick={onClose}>
+                <IconCloseOutlineRegular size={18} />
+              </UiButton>
+            </div>
+            <p className="mt-2 mb-0 mx-0 text-sm leading-5.5 text-muted-foreground">{t(guide.intro)}</p>
           </div>
-          <p className={css.guideIntro}>{t(guide.intro)}</p>
+          <SegmentedTabs<PresetGuidePage>
+            className="flex-none mt-0 mx-7 mb-[22px]"
+            label={t('guideSections')}
+            value={page}
+            onChange={setPage}
+            items={[
+              { value: 'explanation', label: t('modeExplanation'), id: `${guideId}-explanation-tab`, panelId: `${guideId}-explanation-panel` },
+              { value: 'usage', label: t('howToUse'), id: `${guideId}-usage-tab`, panelId: `${guideId}-usage-panel` },
+            ]}
+          />
+          {(['explanation', 'usage'] as const).map(section => (
+            <div
+              key={section}
+              id={`${guideId}-${section}-panel`}
+              role="tabpanel"
+              aria-labelledby={`${guideId}-${section}-tab`}
+              className="flex-1 min-h-0 overflow-y-auto overscroll-contain [scrollbar-gutter:stable] pt-0 pr-6 pb-6 pl-7 text-base text-foreground [overflow-wrap:anywhere] focus-visible:outline-[length:3px] focus-visible:outline-solid focus-visible:outline-[var(--ring,var(--primary))] focus-visible:outline-offset-[-2px] [&_h3]:mt-7 [&_h3]:mx-0 [&_h3]:mb-2.5 [&_h3]:text-base [&_h3]:leading-6 [&_h3]:font-semibold [&_h3:first-child]:mt-0 [&_p]:mt-0 [&_p]:mx-0 [&_p]:mb-4 [&_p]:text-base [&_p]:leading-[1.625] [&_p]:text-foreground [&_blockquote]:mt-2.5 [&_blockquote]:mx-0 [&_blockquote]:mb-[14px] [&_blockquote]:py-[14px] [&_blockquote]:px-4 [&_blockquote]:border-0 [&_blockquote]:rounded-lg [&_blockquote]:bg-muted [&_blockquote_p]:m-0 [&_blockquote_p]:text-foreground data-[guide-page=usage]:[&_p]:mb-3 data-[guide-page=usage]:[&_p]:text-sm data-[guide-page=usage]:[&_p]:leading-5.5 data-[guide-page=usage]:[&_p]:text-muted-foreground data-[guide-page=usage]:[&_h3]:m-0 data-[guide-page=usage]:[&_blockquote]:my-2 data-[guide-page=usage]:[&_blockquote]:mx-0 data-[guide-page=usage]:[&_blockquote]:py-3 data-[guide-page=usage]:[&_blockquote]:px-4 data-[guide-page=usage]:[&_blockquote_p]:m-0 data-[guide-page=usage]:[&_blockquote_p]:text-base data-[guide-page=usage]:[&_blockquote_p]:leading-6.5 data-[guide-page=usage]:[&_blockquote_p]:text-foreground"
+              data-guide-page={section}
+              hidden={page !== section}
+              tabIndex={0}
+            >
+              {section === 'usage'
+                ? <GuideUsage text={t(guide.usage)} t={t} />
+                : (
+                  <MarkdownText
+                    text={t(guide.explanation)}
+                    labels={{
+                      code: { copyLabel: t('guideCopy'), copiedLabel: t('guideCopied'), toolbarLabels: { codeLabel: t('codeBlock.title'), wrapLabel: t('codeBlock.wrap'), unwrapLabel: t('codeBlock.unwrap') } },
+                      footnotes: t('guideFootnotes'),
+                    }}
+                  />
+                )}
+            </div>
+          ))}
         </div>
-        <SegmentedTabs<PresetGuidePage>
-          className={css.guideTabs}
-          label={t('guideSections')}
-          value={page}
-          onChange={setPage}
-          items={[
-            { value: 'explanation', label: t('modeExplanation'), id: `${guideId}-explanation-tab`, panelId: `${guideId}-explanation-panel` },
-            { value: 'usage', label: t('howToUse'), id: `${guideId}-usage-tab`, panelId: `${guideId}-usage-panel` },
-          ]}
-        />
-        {(['explanation', 'usage'] as const).map(section => (
-          <div
-            key={section}
-            id={`${guideId}-${section}-panel`}
-            role="tabpanel"
-            aria-labelledby={`${guideId}-${section}-tab`}
-            className={css.guidePanel}
-            data-guide-page={section}
-            hidden={page !== section}
-            tabIndex={0}
-          >
-            {section === 'usage'
-              ? <GuideUsage text={t(guide.usage)} t={t} />
-              : (
-                <MarkdownText
-                  text={t(guide.explanation)}
-                  labels={{
-                    code: { copyLabel: t('guideCopy'), copiedLabel: t('guideCopied'), toolbarLabels: { codeLabel: t('codeBlock.title'), wrapLabel: t('codeBlock.wrap'), unwrapLabel: t('codeBlock.unwrap') } },
-                    footnotes: t('guideFootnotes'),
-                  }}
-                />
-              )}
-          </div>
-        ))}
-      </div>
-    </Modal>
+
+      </DialogContent>
+    </Dialog>
   )
 }

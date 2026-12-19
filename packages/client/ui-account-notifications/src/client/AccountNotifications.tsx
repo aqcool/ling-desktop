@@ -1,12 +1,11 @@
 /** Notification extension rendered in the sidebar row above the account menu. */
 import { useCallback, useEffect, useRef, type CSSProperties, type MouseEvent } from 'react'
-import { Button, IconCloseOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, IconCloseOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { HostObservable, InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from '@deepseek-ai/dsh-client-ui-settings-account/client'
 import type { AccountNotificationId } from '@deepseek-ai/dsh-deepseek-account/types'
 import type { AccountNotice } from './notification-controller.ts'
 import type { NotificationKey } from './locales.ts'
-import css from './AccountNotifications.module.css'
 import { dismissNotice } from './notice-transition.ts'
 
 /** Notification view and interactions supplied by the notification plugin. */
@@ -89,7 +88,7 @@ export function AccountNoticeStack({ notices, closeLabel, onShown, onCtaClicked,
   onDismiss: (id: AccountNotice['id']) => void
 }) {
   const liveNotices = notices.filter(notice => live(notice.displayUntil))
-  return <div className={css.stack}>
+  return <div className="relative isolate w-full max-w-[280px]">
     {liveNotices.map((notice, depth) => <NoticeCard key={notice.id} notice={notice} depth={depth}
       closeLabel={closeLabel}
       onShown={onShown} onCtaClicked={onCtaClicked} onDismiss={onDismiss} onOpenAccount={onOpenAccount} />)}
@@ -114,8 +113,8 @@ function NoticeAction({ action, noticeId, foreground, onCtaClicked, onOpenAccoun
       default: assertNever(action.target)
     }
   }, [action.target, noticeId, onCtaClicked, onDismiss, onOpenAccount])
-  return <Button size="sm" className={css.action} variant={action.style === 'primary' ? 'primary' : 'outline'}
-    tabIndex={foreground ? undefined : -1} onClick={click}>{action.label}</Button>
+  return <UiButton type="button" variant={action.style === 'primary' ? 'default' : 'outline'} size="sm" className="max-w-full h-auto min-h-7 whitespace-normal [overflow-wrap:anywhere]"
+    tabIndex={foreground ? undefined : -1} onClick={click}>{action.label}</UiButton>
 }
 
 /** One stable card node remains mounted as the cards before it are dismissed. */
@@ -164,10 +163,15 @@ function NoticeCard({ notice, depth, closeLabel, onShown, onCtaClicked, onDismis
       cancel?.()
     }
   }, [foreground, notice.id, notice.displayUntil, onShown])
-  return <aside ref={card} className={css.card} data-front={foreground} aria-hidden={!foreground}
+  const buttonHandlers = {
+    onClick: (event) => { dismissNotice(event.currentTarget.parentElement as HTMLElement, () => { onDismiss(notice.id) }) },
+  } satisfies React.ComponentProps<typeof UiButton>
+  return <aside ref={card}
+    className="relative box-border w-full p-5 border-0 rounded-xl bg-background shadow-md text-muted-foreground text-sm leading-5.5 z-[calc(0-var(--notice-depth))] [transform:translateY(calc(-4px*var(--notice-depth)))_scaleX(var(--notice-scale))] origin-top transition-transform duration-250 ease-out motion-reduce:transition-none data-[front=false]:absolute data-[front=false]:inset-0 data-[front=false]:h-full data-[front=false]:overflow-hidden data-[front=false]:pointer-events-none"
+    data-front={foreground} aria-hidden={!foreground}
     style={{ '--notice-depth': depth, '--notice-scale': Math.pow(252 / 260, depth) } as CSSProperties}>
-    <div role="status" className={css.copy}>
-      <div className={css.title}><span className={css.icon} aria-hidden="true">
+    <div role="status" className="flex flex-col gap-0.5 max-h-[40vh] overflow-y-auto [overflow-wrap:anywhere] [&_p]:m-0 [&_p]:whitespace-pre-wrap">
+      <div className="flex items-start gap-0.5 leading-5 font-medium"><span className="flex flex-none size-3.5 mt-px text-primary" aria-hidden="true">
         <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
           <path d="M3.6355 6.93969C3.6355 4.8398 5.33779 3.1375 7.43768 3.1375C9.53757 3.1375 11.23987 4.8398 11.23987 6.93968V11.363H3.6355V6.93969Z" fill="currentColor" fillOpacity="0.2" stroke="currentColor" strokeWidth="0.875" />
           <path d="M1.641 11.3645H12.36M5.053 13.3095H8.9479M7.4375 4.27422V2.70137912" stroke="currentColor" strokeWidth="0.875" />
@@ -175,7 +179,7 @@ function NoticeCard({ notice, depth, closeLabel, onShown, onCtaClicked, onDismis
       </span><span>{notice.title}</span></div>
       <p>{notice.body}</p>
     </div>
-    {notice.actions.length > 0 && <div className={css.actions}>
+    {notice.actions.length > 0 && <div className="flex flex-wrap gap-2 mt-3">
       {notice.actions.map((action) => {
         const target = JSON.stringify(action.target)
         const occurrence = actionSlots.get(target) ?? 0
@@ -185,6 +189,12 @@ function NoticeCard({ notice, depth, closeLabel, onShown, onCtaClicked, onDismis
           onDismiss={onDismiss} />
       })}
     </div>}
-    <button type="button" tabIndex={foreground ? undefined : -1} className={css.close} aria-label={closeLabel} onClick={(event) => { dismissNotice(event.currentTarget.parentElement as HTMLElement, () => { onDismiss(notice.id) }) }}><IconCloseOutlineRegular size={10} /></button>
+    <UiButton variant="ghost" size="icon-sm" type="button" tabIndex={foreground ? undefined : -1}
+      className="absolute top-1.5 right-1.5 flex items-center justify-center size-[18px]"
+      aria-label={closeLabel}
+      {...buttonHandlers}
+    >
+      <IconCloseOutlineRegular size={10} />
+    </UiButton>
   </aside>
 }

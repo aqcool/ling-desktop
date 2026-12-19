@@ -8,7 +8,7 @@
  * binding and reports the geometry it needs.
  *
  * The right column is a track, not a box: its occupant draws its panel anchored
- * to the frame's right edge at the resolved normal width, and the
+ * to the surface's right edge at the resolved normal width, and the
  * track only decides whether the centre makes room for it. The occupant reports
  * shown/track/fullscreen through `ctx.layout`, and whether the frame installs
  * the report without a track transition; fullscreen keeps the reported
@@ -23,7 +23,7 @@ import type {
 import { CENTER_MIN, clampWidth, computeColumns, RIGHTBAR_DEFAULT_RATIO, RIGHTBAR_MAX_RATIO, RIGHTBAR_MIN, SIDEBAR_AUTO_COLLAPSE, SIDEBAR_COLLAPSED, SIDEBAR_DEFAULT, SIDEBAR_DRAWER_BREAKPOINT } from './columns.ts'
 import { DocumentTitle } from './DocumentTitle.tsx'
 import type { createLayoutStore } from './stores.ts'
-import css from './AppFrame.module.css'
+import css from './AppFrame.styles.ts'
 
 /** Browser posture and sidebar occupancy supplied by the root registration. */
 export interface AppFrameInjected {
@@ -135,6 +135,7 @@ function DragHandle(props: { side: 'sidebar' | 'rightbar'; left: number; onStart
       className={css.handle}
       style={{ left: props.left }}
       data-side={props.side}
+      data-window-drag-exclude
       data-dragging={dragging || undefined}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
@@ -206,15 +207,19 @@ export function AppFrame({
   const rightbarPreference = layoutInfo.rightbar ?? viewport * RIGHTBAR_DEFAULT_RATIO
   // Desktop reopen controls occupy the frame's shell.leading seat (macOS) or
   // the Windows caption row; neither platform keeps an icon rail.
-  const darwin = document.documentElement.dataset.platform === 'darwin'
+  const platform = document.documentElement.dataset.platform
+  const darwin = platform === 'darwin'
   const collapsedWidth = !sidebarOccupied || drawer || darwin || windowsTitlebar ? 0 : SIDEBAR_COLLAPSED
+  const inset = viewport < SIDEBAR_DRAWER_BREAKPOINT || centeredSidebar ? 0 : platform === 'win32' ? 6 : 4
+  const leftInset = sidebarCollapsed && collapsedWidth === 0 ? inset : 0
+  const gridWidth = viewport - inset - leftInset
   // Opening on a narrow frame collapses the left sidebar. Eligibility must
   // include that space before the occupant's first shown report arrives.
   const normal = computeColumns(
-    viewport, !layoutInfo.rightbarShown && narrow ? 0 : sidebarPreference, rightbarPreference, collapsedWidth, centeredSidebar,
+    gridWidth, !layoutInfo.rightbarShown && narrow ? 0 : sidebarPreference, rightbarPreference, collapsedWidth, centeredSidebar,
   )
   const cols = computeColumns(
-    viewport, drawer ? 0 : sidebarPreference, layoutInfo.rightbarTrack ? rightbarPreference : 0, collapsedWidth, centeredSidebar,
+    gridWidth, drawer ? 0 : sidebarPreference, layoutInfo.rightbarTrack ? rightbarPreference : 0, collapsedWidth, centeredSidebar,
   )
   const colsRef = useRef(cols)
   colsRef.current = cols
@@ -227,12 +232,12 @@ export function AppFrame({
   const sidebarBase = useRef(0)
   const rightbarBase = useRef(0)
   // Track-level transitions pause for the whole gesture: eased tracks would
-  // detach the column edge from the pointer (AppFrame.module.css).
+  // detach the column edge from the pointer (AppFrame.styles.ts).
   const [dragging, setDragging] = useState(false)
   // Track easing is scoped to discrete open/close and fold changes: data-animating
   // goes up when the sidebar presentation or the rightbar track flips and comes down
   // at transition end (timeout as the reduced-motion/covered-frame fallback).
-  // Steady-state viewport updates stay instant (AppFrame.module.css), and so
+  // Steady-state viewport updates stay instant (AppFrame.styles.ts), and so
   // does a toggle arriving together with a viewport change — that is the
   // responsive auto-collapse firing mid window-resize, where easing would
   // chase the live window edge. The counter restarts the settle window when a
@@ -288,10 +293,17 @@ export function AppFrame({
   // it priced the squeeze itself, the centre column absorbed each width change
   // whole and was corrected two frames later — visible jitter. cols keeps only
   // the discrete decisions (track present, collapse state) and the drag base.
-  const rightbarMax = cols.rightbar === 0 ? 0 : clampWidth(rightbarPreference, RIGHTBAR_MIN, viewport * RIGHTBAR_MAX_RATIO)
+  const rightbarMax = cols.rightbar === 0 ? 0 : clampWidth(rightbarPreference, RIGHTBAR_MIN, gridWidth * RIGHTBAR_MAX_RATIO)
   const sidebarWidth = drawer
     ? Math.min(layoutInfo.sidebar || SIDEBAR_DEFAULT, Math.max(0, viewport - 48))
     : cols.sidebar
+  const expandedSidebarWidth = sidebarCollapsed ? layoutInfo.sidebar || SIDEBAR_DEFAULT : sidebarWidth
+  // Portalled settings share the frame's expanded sidebar geometry.
+  useLayoutEffect(() => {
+    const style = document.documentElement.style
+    style.setProperty('--dsh-frame-sidebar-width', `${expandedSidebarWidth}px`)
+    return () => { style.removeProperty('--dsh-frame-sidebar-width') }
+  }, [expandedSidebarWidth])
   const sidebarAnimating = animateTracks && !dragging
   const sidebar = useMemo(() => renderSlot('sidebar', {
     collapsed: sidebarCollapsed,
@@ -305,20 +317,21 @@ export function AppFrame({
   const overlays = useMemo(() => renderSlot('shell.overlay', {}), [renderSlot])
   // The leading seat serves drawers and fully hidden macOS sidebars.
   // Windows native captions keep their controls in the caption row instead.
-  // AppFrame.module.css reserves clearance for the seat's rendered controls.
+  // AppFrame.styles.ts reserves clearance for the seat's rendered controls.
   const leading = useMemo(() => renderSlot('shell.leading', {}), [renderSlot])
   const leadingMounted = drawer || darwin && sidebarCollapsed
 
+  const frameStyle = {
+    '--dsh-frame-inset': `${inset}px`,
+    '--dsh-frame-left': `${leftInset}px`,
+    '--dsh-windows-sidebar-width': windowsTitlebar ? `${cols.sidebar}px` : undefined,
+    gridTemplateColumns: `${cols.sidebar}px minmax(${cols.rightbar === 0 ? 0 : CENTER_MIN}px, 1fr) minmax(0px, ${rightbarMax}px)`,
+  }
   return (
     <div
       ref={frameRef}
       className={css.frame}
-      style={{
-        ...(windowsTitlebar
-          ? { '--dsh-windows-sidebar-width': `${cols.sidebar}px` } : {}),
-        gridTemplateColumns:
-          `${cols.sidebar}px minmax(${cols.rightbar === 0 ? 0 : CENTER_MIN}px, 1fr) minmax(0px, ${rightbarMax}px)`,
-      }}
+      style={frameStyle}
       data-sidebar-collapsed={sidebarCollapsed || undefined}
       data-sidebar-drawer={drawer || undefined}
       data-sidebar-instant={drawer && sidebarCollapsed && sidebarTransition.instant || undefined}
@@ -340,12 +353,12 @@ export function AppFrame({
         {...inertProps(drawer && sidebarCollapsed)}>
         {sidebar}
       </div>
-      <>
+      <div className={css.surface} data-inset={inset > 0 || undefined}>
         <CenterColumn inert={drawerOpen}>{main}</CenterColumn>
         <RightbarColumn inert={drawerOpen}>
           {renderSlot('rightbar', { width: normal.rightbar, viewportWidth: viewport, canShow: normal.rightbar > 0 })}
         </RightbarColumn>
-      </>
+      </div>
       <div className={css.bottomRow} data-shell-bottom {...inertProps(drawerOpen)}>
         {renderSlot('shell.bottom', {})}
       </div>
@@ -353,14 +366,14 @@ export function AppFrame({
         {overlays}
       </div>
       {leadingMounted && (
-        <div className={css.leadingSeat} data-shell-leading {...inertProps(drawerOpen)}>
+        <div className={css.leadingSeat} data-shell-leading data-window-drag-exclude {...inertProps(drawerOpen)}>
           {leading}
         </div>
       )}
       {/* The collapsed rail is fixed-width: no resize handle while closed. */}
       {!drawer && !centeredSidebar && !sidebarCollapsed && <DragHandle side="sidebar" left={cols.sidebar} onStart={onSidebarStart} onDrag={onSidebarDrag} onEnd={onDragEnd} />}
       {layoutInfo.rightbarShown && !layoutInfo.rightbarFullscreen && normal.rightbar > 0 && (
-        <DragHandle side="rightbar" left={viewport - normal.rightbar} onStart={onRightbarStart} onDrag={onRightbarDrag} onEnd={onDragEnd} />
+        <DragHandle side="rightbar" left={gridWidth - normal.rightbar} onStart={onRightbarStart} onDrag={onRightbarDrag} onEnd={onDragEnd} />
       )}
     </div>
   )

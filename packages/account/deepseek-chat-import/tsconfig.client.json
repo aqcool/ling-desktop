@@ -7,7 +7,6 @@
   },
   "include": [
     "src/client",
-    "src/css-modules.d.ts",
     "src/protocol.ts",
     "src/types.ts"
   ],

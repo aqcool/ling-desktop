@@ -1,8 +1,9 @@
+import { UiButton, UiInput, UiLabel } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { en } from './locales.ts'
 import type { ModelsOperations } from './operations.ts'
-import styles from './ModelsSection.module.css'
+import styles from './ModelsSection.styles.ts'
 
 type Accounts = NonNullable<ModelsOperations['accounts']>
 type Login = ReturnType<Accounts['login']>
@@ -94,15 +95,21 @@ export function ProviderLogin({ accounts, provider, t, signedIn, conflict, disab
   const status = notice?.url !== undefined && (codex || provider === 'openai')
     ? t('loginVerify')
     : codex && prompt?.kind === 'select' ? t('loginMethod') : notice?.message ?? prompt?.message ?? t('loginWaiting')
+  const buttonHandlers = { onClick: () => { void run(false) } }
+  const buttonHandlers2 = { onClick: () => { void run(true) } }
+  const inputHandlers = {
+    onChange: (event) => { setAnswer(event.target.value) },
+  } satisfies React.ComponentProps<typeof UiInput>
+  const buttonHandlers3 = { onClick: () => { current.current?.dispose() } }
   return (
     <div ref={section} className={styles['field']}>
       {!busy && (
         <div className={styles['loginActions']}>
           {signedIn && <span className={styles['savedNotice']}>{t('accountSignedIn')}</span>}
-          <button type="button" className={styles['secondaryButton']} disabled={disabled || conflict}
-            onClick={() => { void run(false) }}>{t(signedIn ? 'loginAgain' : 'login')}</button>
-          {signedIn && <button type="button" className={styles['secondaryButton']} disabled={disabled}
-            onClick={() => { void run(true) }}>{t('logout')}</button>}
+          <UiButton variant="outline" size="sm" type="button" disabled={disabled || conflict}
+            {...buttonHandlers}>{t(signedIn ? 'loginAgain' : 'login')}</UiButton>
+          {signedIn && <UiButton variant="outline" size="sm" type="button" disabled={disabled}
+            {...buttonHandlers2}>{t('logout')}</UiButton>}
         </div>
       )}
       {conflict && <span className={styles['advancedHint']}>{t('loginConflict')}</span>}
@@ -128,27 +135,30 @@ export function ProviderLogin({ accounts, provider, t, signedIn, conflict, disab
           )}
           {prompt?.kind === 'select' && (
             <div className={styles['loginActions']}>
-              {prompt.options.map(option => <button type="button" key={option.id} className={styles['secondaryButton']}
-                onClick={() => { reply(option.id) }}>
-                {codex && option.id === 'browser' ? t('loginBrowser')
-                  : codex && option.id === 'device_code' ? t('loginDevice') : option.label}
-              </button>)}
+              {prompt.options.map((option) => {
+                const buttonHandlers = { onClick: () => { reply(option.id) } }
+                return <UiButton variant="outline" size="sm" type="button" key={option.id}
+                  {...buttonHandlers}>
+                  {codex && option.id === 'browser' ? t('loginBrowser')
+                    : codex && option.id === 'device_code' ? t('loginDevice') : option.label}
+                </UiButton>
+              })}
             </div>
           )}
           {prompt !== undefined && prompt.kind !== 'select' && (
             <form className={styles['field']} onSubmit={(event) => { event.preventDefault(); reply(answer) }}>
-              <label className={styles['field']}>
+              <UiLabel className={styles['field']}>
                 {codex && prompt.kind === 'secret' ? t('loginPaste') : prompt.message}
-                <input className={styles['input']} type={prompt.kind === 'secret' ? 'password' : 'text'}
+                <UiInput className={styles['input']} type={prompt.kind === 'secret' ? 'password' : 'text'}
                   placeholder={prompt.placeholder} autoComplete="off" spellCheck={false}
-                  value={answer} onChange={(event) => { setAnswer(event.target.value) }} />
-              </label>
-              <button className={styles['primaryButton']} type="submit">{t('loginContinue')}</button>
+                  value={answer} {...inputHandlers} />
+              </UiLabel>
+              <UiButton variant="default" size="sm" type="submit">{t('loginContinue')}</UiButton>
             </form>
           )}
           {operation === 'login' && <div className={styles['loginActions']}>
-            <button type="button" className={styles['secondaryButton']}
-              onClick={() => { current.current?.dispose() }}>{t('loginCancel')}</button>
+            <UiButton variant="outline" size="sm" type="button"
+              {...buttonHandlers3}>{t('loginCancel')}</UiButton>
           </div>}
         </>
       )}

@@ -337,7 +337,7 @@ export default defineConfig({
         // Trajectory's compact Markdown projection retains deferred branch coverage.
         'packages/client/ui-primitives/src/client/markdown/plain-text.ts',
         'packages/client/ui-user-questions/src/client/QuestionComposer.tsx',
-        'packages/client/ui-primitives/src/client/Menu.tsx',
+        'packages/client/ui-primitives/src/client/MenuNavigation.tsx',
         'packages/client/ui-primitives/src/client/RiskConfirmation.tsx',
         'packages/client/ui-workspace/src/client/WorkspaceBrowser.tsx',
         'packages/client/ui-workspace/src/client/WorkspacePicker.tsx',

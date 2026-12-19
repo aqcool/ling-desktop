@@ -121,7 +121,7 @@ describe('hoc slots', () => {
     const inner = outer?.querySelector(':scope > [data-slot-children="spec.hoc"] > section[data-layer="inner"]')
     expect(inner?.querySelector(':scope > [data-slot-children="spec.hoc"] > p')).toBe(view.getByTestId('content'))
     const outlets = Array.from(anchor.querySelectorAll<HTMLElement>('[data-slot-children]'))
-    expect(outlets.map(node => [node.tagName, node.style.display])).toEqual([['DIV', 'contents'], ['DIV', 'contents']])
+    expect(outlets.map(node => [node.tagName, node.className])).toEqual([['DIV', 'contents'], ['DIV', 'contents']])
     expect(outer?.getAttribute('data-tone')).toBe('calm')
     expect(inner?.getAttribute('data-tone')).toBe('calm')
   })
@@ -180,7 +180,7 @@ describe('hoc slots', () => {
     const anchor = view.container.querySelector('[data-slot="spec.hoc.inline"]')!
     const outlet = anchor.querySelector<HTMLElement>(':scope > [data-slot-children="spec.hoc.inline"]')
     expect(outlet?.tagName).toBe('SPAN')
-    expect(outlet?.style.display).toBe('contents')
+    expect(outlet?.className).toBe('contents')
     expect(outlet?.firstChild).toBe(view.getByText('First'))
     expect(outlet?.lastChild?.textContent).toBe('Second')
     expect([...anchor.children]).toEqual([outlet, view.getByRole('button', { name: 'Action' })])

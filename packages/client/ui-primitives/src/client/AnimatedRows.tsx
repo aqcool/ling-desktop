@@ -1,6 +1,5 @@
 /** React-commit-driven movement and entry/exit fades for keyed rows. */
 import { Component, createRef, type AriaRole, type ReactNode } from 'react'
-import css from './AnimatedRows.module.css'
 
 const ROW_FADE_MS = 100
 const ROW_GLIDE_MS = 200
@@ -120,8 +119,8 @@ export class AnimatedRows extends Component<AnimatedRowsProps> {
     for (const [key, row] of snapshot.removed) {
       const { element } = row
       this.removeExit(key)
+      element.classList.add('absolute!', 'm-0!', 'transform-none!', 'box-border!')
       Object.assign(element.style, {
-        position: 'absolute', margin: '0', transform: 'none', boxSizing: 'border-box',
         left: `${String(row.rect.left - origin.left)}px`,
         top: `${String(row.rect.top - origin.top)}px`,
         width: `${String(row.rect.width)}px`, height: `${String(row.rect.height)}px`,
@@ -189,7 +188,7 @@ export class AnimatedRows extends Component<AnimatedRowsProps> {
       >
         {this.props.children}
       </div>
-      <div ref={this.overlay} className={css.exits} aria-hidden="true" />
+      <div ref={this.overlay} className="absolute inset-0 [contain:strict] overflow-clip pointer-events-none" aria-hidden="true" />
     </>
   }
 }

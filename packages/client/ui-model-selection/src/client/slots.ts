@@ -11,15 +11,15 @@ export interface ModelLabelOwner {
   provider: Pick<ModelProviderGroup, 'id' | 'name'>
   /** The exact provider's model catalog entry. */
   model: ModelCatalogModel
-  /** Trigger caption, root-menu current value, or selectable model row. */
-  placement: 'trigger' | 'menu' | 'option'
+  /** Trigger caption or selectable model row. */
+  placement: 'trigger' | 'option'
   /** Whether this provider/model pair is the current selection. */
   selected: boolean
 }
 
 /** Data identifying a keyed contribution displayed as a detail pane of the model menu. */
 export interface ModelMenuPaneRef {
-  /** Registration key in conversation.input.model.pane; also marks its root button's data-model-menu-pane. */
+  /** Registration key in conversation.input.model.pane; also marks its option button's data-model-menu-pane. */
   key: string
   /** Localized accessible name of the detail pane. */
   title: string
@@ -35,11 +35,11 @@ export interface ModelMenuControls {
   reportFailure: (message: string) => void
 }
 
-/** Root-menu controls for opening plugin-owned settings panes. */
+/** Model menu controls for opening plugin-owned settings panes. */
 export type ModelMenuOptions = ModelMenuControls & {
   /**
    * Open pane.key in conversation.input.model.pane with pane.title as its localized accessible name.
-   * The root button's data-model-menu-pane must match pane.key for focus return.
+   * The option button's data-model-menu-pane must match pane.key for focus return.
    */
   openPane: (pane: ModelMenuPaneRef) => void
 }
@@ -47,9 +47,8 @@ export type ModelMenuOptions = ModelMenuControls & {
 declare module '@deepseek-ai/dsh-client-ui-slots/client' {
   interface SlotMap {
     /**
-     * Session options appended after model and reasoning controls in the root menu.
-     * Render each interactive entry as a `button` with role `menuitem`, `menuitemradio`, or `switch`:
-     * Arrow keys and Tab reach only those rows.
+     * Session options in the composer menu next to the model picker.
+     * Use a DropdownMenuItem for keyboard navigation. Tab closes the menu.
      */
     'conversation.input.model.options': {
       kind: 'list'
@@ -59,7 +58,7 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
     /**
      * Plugin-owned content displayed as a model-menu detail pane.
      * The pane places its own initial focus, for example with `autoFocus`; without one,
-     * focus stays on the menu surface, where Escape and Shift+Tab still return to the root menu.
+     * focus stays on the menu surface. Escape returns to the invoking option. Tab or Shift+Tab closes the menu.
      */
     'conversation.input.model.pane': {
       kind: 'keyed'
@@ -68,8 +67,7 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
     }
     /**
      * Non-interactive inline model label; selection controls remain owner-managed.
-     * Without a contribution, the badge precedes the catalog name in the trigger
-     * and follows it in menus.
+     * The options menu presents the current model and its provider badge here.
      * @example
      * return {
      *   inject: ['slots'],
@@ -96,6 +94,8 @@ export interface ModelSelectInjected {
   available: boolean
   /** The session's shared directory store (same instance the /model popup reads). */
   directory: SnapshotStore<ModelDirectoryState>
+  /** Open the existing /model search without inserting or consuming a token. */
+  openSearch: () => void
   /** Ensure the shared advisory catalog is loaded (errors land on the store). */
   load: () => void
   /**

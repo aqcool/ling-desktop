@@ -4,7 +4,6 @@ import { DisclosureRow, IconDeliverDocRegular, InspectButton } from '@deepseek-a
 import type { ToolCallViewProps } from '@deepseek-ai/dsh-client-ui-tool/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { NS } from './locales.ts'
-import css from './PresentRow.module.css'
 
 type PresentRowProps = ToolCallViewProps & PropsLocale<typeof NS>
 
@@ -52,8 +51,8 @@ function StartedPresentRow({ block, inspect, t }: Exclude<PresentRowProps, { pha
       icon={<IconDeliverDocRegular size={14} />}
       open={expanded && details !== ''} expandable={details !== ''} expandOnRowClick keepContentWhenOpen
       onToggle={toggleExpanded}
-      collapsedContent={<span className={css.summary}><span>{t(`row.${state}`)}</span><span className={css.paths}>{fileNames(args)}</span></span>}>
-      <pre className={css.output}>{details}</pre>
+      collapsedContent={<span className="inline-flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground"><span className="shrink-0">{t(`row.${state}`)}</span><span className="min-w-0 truncate opacity-80">{fileNames(args)}</span></span>}>
+      <pre className="m-0 overflow-x-auto whitespace-pre-wrap rounded-xl bg-muted/50 px-3 py-2 font-mono text-xs leading-relaxed text-foreground">{details}</pre>
       {inspect && <InspectButton label={t('row.inspect')} onClick={inspect} />}
     </DisclosureRow>
   </div>

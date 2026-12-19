@@ -1,12 +1,13 @@
 - dialog "设置":
-  - text: 设置
+  - button "返回工作区"
   - navigation:
+    - text: 基础设置
     - button "通用设置"
     - button "模型"
+    - text: Agent 能力
     - button "Agent 预设"
+    - text: 扩展
     - button "远程连接"
-  - button "打开配置文件"
-  - button "关闭"
   - heading "模型" [level=2]
   - paragraph: 登录账号或填写 API 密钥即可使用模型。
   - list:

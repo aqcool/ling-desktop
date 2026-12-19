@@ -8,7 +8,6 @@ import { splitFrontmatter } from './frontmatter.ts'
 import type { FrontmatterFieldsProps } from './frontmatter-fields.tsx'
 import { markdownImageUrl } from './path-images.ts'
 import type {} from './locales.ts'
-import css from './MarkdownBody.module.css'
 
 /** Show the verbatim frontmatter when the field-list chunk cannot load. */
 function FrontmatterFallback({ fallback }: FrontmatterFieldsProps): ReactNode {
@@ -49,7 +48,7 @@ export function MarkdownBody({ content, resourceAddress, useResource, t }: Markd
   const split = useMemo(() => splitFrontmatter(text), [text])
   if (content.kind !== 'text') return null
   return (
-    <div className={css.document} data-document-markdown>
+    <div className="min-w-0 py-2.5 px-3 [font-family:var(--font-sans,inherit)] whitespace-normal" data-document-markdown>
       {split === undefined ? null : <FrontmatterBox source={split.source} />}
       <MarkdownText text={split?.body ?? text} streaming={!content.eof} labels={labels} pathImages={pathImages} />
     </div>
@@ -62,9 +61,9 @@ export function MarkdownBody({ content, resourceAddress, useResource, t }: Markd
  * @returns the metadata box; it collapses when the document has no content.
  */
 function FrontmatterBox({ source }: { source: string }): ReactNode {
-  const verbatim = <pre className={css.frontmatterSource}>{source}</pre>
+  const verbatim = <pre className="m-0 font-[family-name:var(--font-mono)] [white-space:inherit]">{source}</pre>
   return (
-    <div className={css.frontmatter} data-document-frontmatter>
+    <div className="mt-0 mx-0 mb-4 py-2.5 px-3 border border-solid border-border rounded-md bg-background text-xs font-normal font-sans text-foreground whitespace-pre-wrap wrap-anywhere empty:hidden" data-document-frontmatter>
       <Suspense fallback={verbatim}><FrontmatterFields source={source} fallback={verbatim} /></Suspense>
     </div>
   )

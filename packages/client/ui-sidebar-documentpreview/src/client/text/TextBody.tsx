@@ -2,7 +2,7 @@
 import type { ReactNode } from 'react'
 import type { DocumentPreviewProps } from '../document/contract.ts'
 import { linesOf } from './lines.ts'
-import css from '../TextPreview.module.css'
+import css from '../TextPreview.styles.ts'
 
 /** @param props - document contents and standard tab information. @returns source lines with navigation targets. */
 export function TextBody({ content, useTabInfo }: DocumentPreviewProps): ReactNode {

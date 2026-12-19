@@ -1,8 +1,9 @@
+import { Button as UiButton } from './components/ui/button.tsx'
+import { pulseMotion } from './loopMotion.ts'
 import { useMemo, type ReactNode } from 'react'
-import { Button } from './Button.tsx'
+
 import { MarkdownText, type MarkdownLabels, type MarkdownPathImages } from './markdown/MarkdownText.tsx'
 import { StateDot } from './StateDot.tsx'
-import css from './DetailDocument.module.css'
 
 /** One read of a long Markdown description, such as a plugin's detail document. */
 export type DetailDocumentState =
@@ -89,31 +90,31 @@ export function DetailDocument({ state, labels, images, onRetry }: {
   switch (state.status) {
     case 'found':
       body = (
-        <div className={css.document} role="region" aria-label={labels.title} tabIndex={0}>
+        <div className="min-w-0 max-h-[min(560px,60vh)] overflow-y-auto border-0 border-y border-solid border-y-border [scrollbar-gutter:stable] py-3 [overflow-wrap:anywhere] focus-visible:[outline:3px_solid_var(--ring,var(--primary))] focus-visible:outline-offset-[3px]" role="region" aria-label={labels.title} tabIndex={0}>
           <MarkdownText text={state.markdown} labels={labels.markdown} pathImages={images} omitHtml />
         </div>
       )
       break
     case 'error':
       body = (
-        <div className={css.failure}>
-          <p className={css.error} role="alert"><StateDot state="error" />{state.message}</p>
-          <Button variant="outline" size="sm" onClick={onRetry}>{labels.retry}</Button>
+        <div className="flex items-center gap-2.5">
+          <p className="inline-flex items-center gap-1.5 m-0 text-sm leading-5 text-destructive" role="alert"><StateDot state="error" />{state.message}</p>
+          <UiButton type="button" variant="outline" size="sm" onClick={onRetry}>{labels.retry}</UiButton>
         </div>
       )
       break
     case 'loading':
       body = (
-        <div className={css.skeleton} role="status" aria-label={labels.loading} aria-busy="true">
-          <span className={`${css.bar} ${css.long}`} />
-          <span className={`${css.bar} ${css.long}`} />
-          <span className={`${css.bar} ${css.short}`} />
+        <div className="flex flex-col gap-2.5" role="status" aria-label={labels.loading} aria-busy="true">
+          <span ref={pulseMotion} className="block h-3 rounded-sm bg-muted  w-[min(480px,90%)]" />
+          <span ref={pulseMotion} className="block h-3 rounded-sm bg-muted  w-[min(480px,90%)]" />
+          <span ref={pulseMotion} className="block h-3 rounded-sm bg-muted  w-[min(240px,50%)]" />
         </div>
       )
       break
   }
   return (
-    <section className={css.section} data-detail-document>
+    <section className="flex flex-col gap-3 min-w-0" data-detail-document>
       {body}
     </section>
   )

@@ -28,6 +28,26 @@ it('keeps the automation title intact before moving New to another line', async 
           const header = heading.locator('..')
           const create = header.getByRole('button', { name: language === 'en' ? 'New' : '新建', exact: true })
           await page.evaluate(() => document.fonts.ready)
+          const [primary, menu] = await header.getByRole('button').evaluateAll(buttons => buttons.map((button) => {
+            const style = getComputedStyle(button)
+            return [style.borderTopLeftRadius, style.borderTopRightRadius]
+          }))
+          expect(primary![1]).toBe('0px')
+          expect(menu![0]).toBe('0px')
+          expect(menu![1]).toBe(primary![0])
+          expect(await create.evaluate((button) => {
+            const style = getComputedStyle(button)
+            return [style.height, style.fontSize, style.lineHeight, style.paddingInlineStart]
+          })).toEqual(['32px', '13px', '20px', '12px'])
+          expect(await heading.evaluate((node) => {
+            const style = getComputedStyle(node)
+            return [style.fontSize, style.lineHeight, style.fontWeight]
+          })).toEqual(['20px', '28px', '500'])
+          const search = panel.getByRole('searchbox')
+          expect(await search.evaluate((node) => {
+            const field = node.closest('[role="search"]')!
+            return [getComputedStyle(node).height, getComputedStyle(field).borderWidth]
+          })).toEqual(['36px', '0px'])
           await create.focus()
           for (const width of [1680, 800, 520, 440, 390, 430, 1024]) {
             await page.setViewportSize({ width, height: 1000 })

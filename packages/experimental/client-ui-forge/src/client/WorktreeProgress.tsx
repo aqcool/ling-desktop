@@ -6,7 +6,8 @@
 
 import { useCallback, useState, type ReactNode } from 'react'
 import {
-  Button, IconBranchOutlineRegular, IconCheckOutlineRegular, IconChevronRightOutlineRegular, IconCloseOutlineRegular, StateDot,
+  UiButton, IconBranchOutlineRegular, IconCheckOutlineRegular, IconChevronRightOutlineRegular, IconCloseOutlineRegular,
+  StateDot,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { HostObservable, InjectFace, PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
@@ -16,7 +17,7 @@ import type { ForgeMissingWorktree, ForgePanelWorktree, ForgeSessionWorktree, Fo
 import type { ForgePanelKey, NS } from './locales.ts'
 import type { PanelSnapshot } from './source.ts'
 import { WorktreeNameDialog, type WorktreePrefixChoice, type WorktreeRequestResult } from './WorktreeNameDialog.tsx'
-import css from './WorktreeProgress.module.css'
+import css from './WorktreeProgress.styles.ts'
 
 /** Business face of the card. */
 export interface WorktreeProgressInjected {
@@ -181,7 +182,7 @@ function waitingActions(creation: CreationView, named: boolean, retry: WorktreeP
       ? [{ key: 'rename', label: t('creation.rename'), act: rename }, again]
       : [again]
   return actions.map((action, index) => (
-    <Button key={action.key} size="sm" variant={index === 0 ? 'primary' : 'ghost'} onClick={action.act}>{action.label}</Button>
+    <UiButton type="button" variant={index === 0 ? 'default' : 'ghost'} size="sm" key={action.key} onClick={action.act}>{action.label}</UiButton>
   ))
 }
 
@@ -211,6 +212,7 @@ function CreationCard({ creation, open: openRequest, prefix, prefixChoice, stop,
     return result
   }, [from, request, retry])
   const stopRenaming = useCallback((): void => { setRenaming(false) }, [])
+  const handleButtonClick = useCallback(() => { setOpen(!open) }, [setOpen, open])
   return (
     <div className={css.dock} data-forge-creation={running ? creation.phase : creation.state}>
       <section className={css.card} aria-label={title} aria-busy={running}>
@@ -224,20 +226,20 @@ function CreationCard({ creation, open: openRequest, prefix, prefixChoice, stop,
         {!running && <p className={css.note}>{t('creation.waiting')}</p>}
         <div className={css.footer}>
           {running && (
-            <button type="button" className={css.disclosure} aria-expanded={open} onClick={() => { setOpen(!open) }}>
+            <UiButton variant="ghost" size="sm" type="button" className={css.disclosure} aria-expanded={open} onClick={handleButtonClick}>
               <IconChevronRightOutlineRegular size={12} className={open ? css.chevronOpen : css.chevron} />
               {t('creation.details')}
-            </button>
+            </UiButton>
           )}
           {!running && (
             <span className={css.actions}>
               {waitingActions(creation, name !== null, retry, () => { setRenaming(true) }, t)}
-              <Button size="sm" variant="ghost" onClick={withdraw}>{t('creation.skip')}</Button>
+              <UiButton type="button" variant="ghost" size="sm" onClick={withdraw}>{t('creation.skip')}</UiButton>
             </span>
           )}
           {creation.held && (
             <span className={css.actions}>
-              <Button size="sm" variant="ghost" icon={<IconCloseOutlineRegular size={14} />} onClick={stop}>{t('creation.cancel')}</Button>
+              <UiButton type="button" variant="ghost" size="sm" onClick={stop}><IconCloseOutlineRegular size={14} />{t('creation.cancel')}</UiButton>
             </span>
           )}
         </div>
@@ -307,8 +309,8 @@ function MissingCard({ created, missing, restoration, waiting, restore, leave, t
         {error !== null && <p className={css.error}>{error}</p>}
         <div className={css.footer}>
           <span className={css.actions}>
-            <Button size="sm" variant="primary" onClick={start}>{t('missing.restore')}</Button>
-            <Button size="sm" variant="ghost" onClick={leave}>{t('missing.leave')}</Button>
+            <UiButton type="button" size="sm" onClick={start}>{t('missing.restore')}</UiButton>
+            <UiButton type="button" variant="ghost" size="sm" onClick={leave}>{t('missing.leave')}</UiButton>
           </span>
         </div>
       </section>

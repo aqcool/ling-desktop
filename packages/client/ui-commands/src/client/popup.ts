@@ -98,7 +98,7 @@ const CLOSED: PopupState = {
  */
 export function filterOptions(options: readonly SelectOption[], search: string): readonly SelectOption[] {
   return groupOptions(options).flatMap(group =>
-    new TextSearchIndex(group.rows, option => ({ fuzzy: [option.label], substring: [option.detail] })).search(search))
+    new TextSearchIndex(group.rows, option => option.searchKeys ?? { fuzzy: [option.label], substring: [option.detail] }).search(search))
 }
 
 /**
@@ -120,7 +120,7 @@ interface OpenBinding<TCtx> {
   readonly command: string
   readonly spec: PopupSpec<TCtx>
   readonly context: TCtx
-  readonly segment: TokenSegment
+  readonly segment: TokenSegment | null
   readonly abort: AbortController
 }
 
@@ -152,9 +152,9 @@ export class PopupSelectController<TCtx = unknown> {
    * @param command - command name the shell serves.
    * @param spec - the registered popupSelect spec.
    * @param context - open-time context snapshot, handed verbatim to options/onSelect.
-   * @param segment - open-time token segment snapshot for post-select consumption.
+   * @param segment - draft token to consume on success, or null for a toolbar invocation.
    */
-  open(command: string, spec: PopupSpec<TCtx>, context: TCtx, segment: TokenSegment): void {
+  open(command: string, spec: PopupSpec<TCtx>, context: TCtx, segment: TokenSegment | null): void {
     const searchLabels = spec.searchLabels?.() ?? null
     this.binding?.abort.abort()
     const binding: OpenBinding<TCtx> = { command, spec, context, segment, abort: new AbortController() }
@@ -288,7 +288,7 @@ export class PopupSelectController<TCtx = unknown> {
       return
     }
     if (this.binding !== binding) return // late success: no state write, no consumption
-    this.deps.consume(binding.segment)
+    if (binding.segment !== null) this.deps.consume(binding.segment)
     this.binding = null
     this.state.set(CLOSED)
     this.deps.focusComposer()

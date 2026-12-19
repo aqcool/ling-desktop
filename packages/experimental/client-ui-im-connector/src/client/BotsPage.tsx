@@ -1,8 +1,18 @@
 /** The IM bots page: the bot list with its states, switches and row actions, and the Add bot dialog. */
+import { TooltipContent, TooltipTrigger, UiTooltip, MenuNavigation, DropdownMenu, UiSwitch, UiButton, pulseMotion, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import {
-  Button, IconChecklistOutlineRegular, IconEditOutlineRegular, IconEllipsisOutlineRegular, IconPaperPlaneOutlineRegular,
-  IconPlusOutlineRegular, IconShieldOutlineRegular, IconTrashOutlineRegular, Menu, MenuItemButton, StateDot, Switch, Tag, Tooltip,
+  IconChecklistOutlineRegular,
+  IconEditOutlineRegular,
+  IconEllipsisOutlineRegular,
+  IconPaperPlaneOutlineRegular,
+  IconPlusOutlineRegular,
+  IconShieldOutlineRegular,
+  IconTrashOutlineRegular,
+  DropdownMenuItem,
+  StateDot,
+  Tag,
+  DropdownMenuSeparator,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from '@deepseek-ai/dsh-client-ui-layout/client'
@@ -16,7 +26,7 @@ import type { WorkspaceChoice } from './DispatchFields.tsx'
 import type { NS } from './locales.ts'
 import { BotAvatar } from './PlatformIcon.tsx'
 import { useReadinessCheck } from './Readiness.tsx'
-import css from './BotsPage.module.css'
+import css from './BotsPage.styles.ts'
 
 /** Props the `main` slot renders the page with. */
 export type BotsPageProps = PropsRuntime<'main'> & PropsLocale<typeof NS> & InjectFace<BotsPageInjected>
@@ -53,8 +63,7 @@ function RowMenuItem({ t, item, onSelect }: {
   const { action, labelKey, icon } = item
   const select = useCallback((): void => { onSelect(action) }, [action, onSelect])
   return (
-    <MenuItemButton icon={icon} danger={action === 'remove'} separatorBefore={action === 'remove'}
-      onSelect={select}>{t(labelKey)}</MenuItemButton>
+    <div className="ling-menu-item-wrap relative">{action === 'remove' && <DropdownMenuSeparator className="ling-menu-separator [.ling-menu-item-wrap:first-child>&]:hidden [.ling-menu-separator+.ling-menu-item-wrap>&]:hidden" />}<DropdownMenuItem variant={action === 'remove' ? 'destructive' : 'default'} onSelect={select}>{icon}{t(labelKey)}</DropdownMenuItem></div>
   )
 }
 
@@ -75,6 +84,7 @@ function BotRow({ t, bot, onAction, setEnabled }: {
   const closeMenu = useCallback((): void => { setMenu(false) }, [])
   const toggleMenu = useCallback((): void => { setMenu(open => !open) }, [])
   const selectAction = useCallback((action: RowAction): void => { setMenu(false); onAction(action, bot.id) }, [bot.id, onAction])
+  const handleOpenEditClick = useCallback(() => { onAction('edit', bot.id) }, [onAction, bot])
   return (
     <li className={css.card} data-bot-id={bot.id}>
       <div className={css.cardHead}>
@@ -84,8 +94,8 @@ function BotRow({ t, bot, onAction, setEnabled }: {
         </span>
         <div className={css.cardMain}>
           <div className={css.titleRow}>
-            <button type="button" className={css.cardOpen} aria-label={t('openEdit', { name: bot.label })}
-              onClick={() => { onAction('edit', bot.id) }}>{bot.label}</button>
+            <UiButton variant="ghost" size="sm" type="button" className={css.cardOpen} aria-label={t('openEdit', { name: bot.label })}
+              onClick={handleOpenEditClick}>{bot.label}</UiButton>
             <Tag tone="neutral" className={css.statusTag}>{botPlatformName(bot, t)}</Tag>
           </div>
           <span className={css.cardDesc}>
@@ -96,19 +106,32 @@ function BotRow({ t, bot, onAction, setEnabled }: {
           {bot.state.kind === 'failed' ? <p className={css.reason}>{t('failedReason', { error: bot.state.error })}</p> : null}
         </div>
         <div className={css.cardEnd}>
-          <Switch label={t('enableBot', { name: bot.label })} checked={pending ?? bot.enabled} disabled={pending !== undefined}
-            onChange={toggleEnabled} />
-          <Menu open={menu} onClose={closeMenu} align="end" portal autoFocus
-            anchor={(
-              <Tooltip label={t('moreActions')} side="bottom" portal disabled={menu}>
-                <Button className={css.moreButton} aria-label={t('moreActionsFor', { name: bot.label })} aria-haspopup="menu"
-                  aria-expanded={menu} onClick={toggleMenu}>
-                  <IconEllipsisOutlineRegular size={16} />
-                </Button>
-              </Tooltip>
-            )}>
-            {ROW_ACTIONS.map(item => <RowMenuItem key={item.action} t={t} item={item} onSelect={selectAction} />)}
-          </Menu>
+          <UiSwitch aria-label={t('enableBot', { name: bot.label })} checked={pending ?? bot.enabled} disabled={pending !== undefined}
+            onCheckedChange={toggleEnabled} />
+          <DropdownMenu open={menu} modal={false}>
+            <MenuNavigation open={menu} onClose={closeMenu} align="end" portal autoFocus
+              anchor={(
+                <UiTooltip disabled={menu}>
+                  <TooltipTrigger asChild>
+                    <UiButton type="button" variant="ghost" className={css.moreButton} aria-label={t('moreActionsFor', { name: bot.label })} aria-haspopup="menu"
+                      aria-expanded={menu} onClick={toggleMenu}>
+                      <IconEllipsisOutlineRegular size={16} />
+                    </UiButton>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom" portal>{t('moreActions')}</TooltipContent>
+                </UiTooltip>
+              )} entries={<>
+                {ROW_ACTIONS.map(item => <RowMenuItem key={item.action} t={t} item={item} onSelect={selectAction} />)}
+              </>}>
+              {({ anchor, anchorProps, triggerProps, content }) => (
+                <span {...anchorProps}>
+                  {anchor}
+                  {triggerProps !== undefined && <DropdownMenuTrigger asChild><span {...triggerProps} /></DropdownMenuTrigger>}
+                  {content !== undefined && <DropdownMenuContent {...content} />}
+                </span>
+              )}
+            </MenuNavigation>
+          </DropdownMenu>
         </div>
       </div>
     </li>
@@ -122,10 +145,10 @@ function ListSkeleton({ label }: { readonly label: string }) {
       {[0, 1, 2].map(index => (
         <li key={index} className={css.card} aria-hidden="true">
           <div className={css.cardHead}>
-            <span className={`${css.cardIcon} ${css.skeletonFill} ${css.skeletonIcon}`} />
+            <span ref={pulseMotion} className={`${css.cardIcon} ${css.skeletonFill} ${css.skeletonIcon}`} />
             <div className={css.cardMain}>
-              <span className={`${css.skeletonText} ${css.skeletonTitle}`}><span className={`${css.skeletonFill} ${css.skeletonBar}`} /></span>
-              <span className={`${css.skeletonText} ${css.skeletonDescription}`}><span className={`${css.skeletonFill} ${css.skeletonBar}`} /></span>
+              <span className={`${css.skeletonText} ${css.skeletonTitle}`}><span ref={pulseMotion} className={`${css.skeletonFill} ${css.skeletonBar}`} /></span>
+              <span className={`${css.skeletonText} ${css.skeletonDescription}`}><span ref={pulseMotion} className={`${css.skeletonFill} ${css.skeletonBar}`} /></span>
             </div>
             <div className={css.skeletonActions} />
           </div>
@@ -180,7 +203,7 @@ export function BotsPage(props: BotsPageProps) {
       return (
         <div className={css.empty} role="alert">
           <h2>{t('loadFailed')}</h2>
-          <Button variant="outline" className={css.emptyAction} onClick={retryLoad}>{t('retry')}</Button>
+          <UiButton type="button" variant="outline" className={css.emptyAction} onClick={retryLoad}>{t('retry')}</UiButton>
         </div>
       )
     }
@@ -190,7 +213,7 @@ export function BotsPage(props: BotsPageProps) {
           <IconPaperPlaneOutlineRegular size={24} className={css.emptyGlyph} />
           <h2>{t('emptyTitle')}</h2>
           <p>{t('emptyDescription')}</p>
-          <Button variant="outline" className={css.emptyAction} disabled={!canAdd} onClick={addBot}>{t('addBot')}</Button>
+          <UiButton type="button" variant="outline" className={css.emptyAction} disabled={!canAdd} onClick={addBot}>{t('addBot')}</UiButton>
         </div>
       )
     }
@@ -210,15 +233,15 @@ export function BotsPage(props: BotsPageProps) {
               <h1>{t('title')}</h1>
               <p className={css.intro}>{t('intro')}</p>
             </div>
-            <Button variant="primary" size="sm" className={css.headerAction} icon={<IconPlusOutlineRegular size={13} />}
-              disabled={!canAdd} onClick={addBot}>{t('addBot')}</Button>
+            <UiButton type="button" size="sm" className={css.headerAction}
+              disabled={!canAdd} onClick={addBot}><IconPlusOutlineRegular size={13} />{t('addBot')}</UiButton>
           </div>
           {snapshot !== undefined && !canAdd ? <div className={css.notice} role="status"><p>{t('noPlatforms')}</p></div> : null}
           {snapshot !== undefined && phase === 'failed'
             ? (
               <div className={css.notice} role="alert">
                 <p>{t('loadFailed')}</p>
-                <Button variant="outline" size="sm" onClick={retryLoad}>{t('retry')}</Button>
+                <UiButton type="button" variant="outline" size="sm" onClick={retryLoad}>{t('retry')}</UiButton>
               </div>
             )
             : null}

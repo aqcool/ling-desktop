@@ -879,12 +879,12 @@ describe.skipIf(MODE === 'record')('web e2e: active Schedule catalog', () => {
     await page.setViewportSize({ width: 600, height: 340 })
     // The linked Session is a seat in the detail's tab strip, above the rule's
     // scroll region, so it stays fully visible however far that region scrolls.
-    const contextRow = details.locator('[class*="hostSessionFooter"]')
+    const contextRow = details.locator('[data-testid="task-session-footer"]')
     const linkedSession = contextRow.getByRole('button', { name: 'Linked session: open linked session', exact: true })
     expect(await contextRow.getByRole('button').count()).toBe(1)
     expect(await linkedSession.textContent()).toContain(otherSessionId)
-    expect(await contextRow.evaluate(element => element.closest('[class*="detailScroll"]') === null)).toBe(true)
-    await details.locator('[class*="detailScroll"]').evaluate((element) => { element.scrollTop = element.scrollHeight })
+    expect(await contextRow.evaluate(element => element.closest('[data-testid="task-detail-scroll"]') === null)).toBe(true)
+    await details.locator('[data-testid="task-detail-scroll"]').evaluate((element) => { element.scrollTop = element.scrollHeight })
     const linkedBounds = await linkedSession.boundingBox()
     expect(linkedBounds).not.toBeNull()
     expect(linkedBounds!.y).toBeGreaterThanOrEqual(0)
@@ -1078,7 +1078,7 @@ describe.skipIf(MODE === 'record')('web e2e: active Schedule catalog', () => {
     expect(longRowLayout.bottom).toBeLessThanOrEqual(cadenceRowLayout.top)
     expect(cadenceRowLayout.bottom).toBeGreaterThan(cadenceRowLayout.top)
     // The popover caps its height at min(420px, calc(100vh - 140px))
-    // (ScheduleCatalogAction.module.css). Each of the three rows keeps its 48px
+    // (ScheduleCatalogAction.tsx). Each of the three rows keeps its 48px
     // min-height plus the 6px list padding and two 1px gaps, so the list needs
     // at least 152px; a 260px viewport leaves a 120px budget, which must clamp
     // the list and make the clip scroll.
@@ -1220,7 +1220,7 @@ describe.skipIf(MODE === 'record')('web e2e: active Schedule catalog', () => {
       await info.click()
       const bounds = detail.getByText('Each task keeps up to 200 delivery records from the last 30 days.', { exact: true })
       await bounds.waitFor()
-      const retentionFooter = detail.locator('[class*="retentionEnd"]')
+      const retentionFooter = detail.locator('[data-testid="task-retention"]')
       expect(await retentionFooter.innerText()).toMatchInlineSnapshot(`
         "Earlier delivery records have been cleared
 
@@ -1232,7 +1232,7 @@ describe.skipIf(MODE === 'record')('web e2e: active Schedule catalog', () => {
       expect(await bounds.count()).toBe(0)
       const panelBox = await detail.boundingBox()
       const footerBox = await retentionFooter.boundingBox()
-      const sessionFooterBox = await detail.locator('[class*="hostSessionFooter"]').boundingBox()
+      const sessionFooterBox = await detail.locator('[data-testid="task-session-footer"]').boundingBox()
       expect(panelBox).not.toBeNull()
       expect(footerBox).not.toBeNull()
       expect(Math.abs(footerBox!.x - panelBox!.x)).toBeLessThan(2)

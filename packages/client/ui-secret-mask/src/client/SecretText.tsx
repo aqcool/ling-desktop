@@ -1,10 +1,10 @@
 /** Masked credential presentation with a per-value reveal control in interactive text. */
-import { useState } from 'react'
+import { UiButton } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { useCallback, useState } from 'react'
 import type { UserTextNodeProps } from '@deepseek-ai/dsh-client-ui-conversation/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { NS } from './locales.ts'
 import { MASK } from './credential-masks.ts'
-import css from './SecretText.module.css'
 
 const EYE_CONTOUR = 'M1.5 8C2.9 5.25 5.25 3.5 8 3.5C10.75 3.5 13.1 5.25 14.5 8C13.1 10.75 10.75 12.5 8 12.5C5.25 12.5 2.9 10.75 1.5 8Z'
 const EYE_PATH = `${EYE_CONTOUR}M10 8C10 9.1 9.1 10 8 10C6.9 10 6 9.1 6 8C6 6.9 6.9 6 8 6C9.1 6 10 6.9 10 8Z`
@@ -14,7 +14,7 @@ const MASK_RUNS = new RegExp(`(\\${MASK}+)`, 'u')
 
 function EyeGlyph({ path }: { readonly path: string }) {
   return (
-    <svg className={css.icon} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.3} strokeLinecap="round" aria-hidden="true">
+    <svg className="size-3.5 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.3} strokeLinecap="round" aria-hidden="true">
       <path d={path} />
     </svg>
   )
@@ -32,7 +32,7 @@ function MaskedText({ masked }: { readonly masked: string }) {
     offset += part.length
     if (part === '') return null
     return part.startsWith(MASK)
-      ? <span key={key} className={css.mask}>{part}</span>
+      ? <span key={key} className="tracking-widest">{part}</span>
       : <span key={key}>{part}</span>
   })
 }
@@ -49,19 +49,20 @@ export function SecretText({ node, raw, interactive, t }: SecretTextProps) {
   // Holding the revealed value instead of a flag re-masks a different credential that reuses this element.
   const [revealedRaw, setRevealedRaw] = useState<string | undefined>()
   const revealed = interactive && revealedRaw === raw
+  const handleButtonClick = useCallback(() => { setRevealedRaw(revealed ? undefined : raw) }, [setRevealedRaw, revealed, raw])
   return (
-    <span className={css.secret} data-secret="">
-      <span className={css.value}>{revealed ? raw : <MaskedText masked={node.data.masked} />}</span>
+    <span className="inline-flex items-center gap-1 rounded-md bg-muted/60 px-1.5 py-0.5 font-mono text-[0.92em] align-baseline" data-secret="">
+      <span className="break-all">{revealed ? raw : <MaskedText masked={node.data.masked} />}</span>
       {interactive && (
-        <button
+        <UiButton variant="ghost" size="icon-xs"
           type="button"
-          className={css.toggle}
+          className="inline-flex shrink-0 items-center justify-center"
           aria-pressed={revealed}
           aria-label={t(revealed ? 'secret.hide' : 'secret.reveal')}
-          onClick={() => { setRevealedRaw(revealed ? undefined : raw) }}
+          onClick={handleButtonClick}
         >
           <EyeGlyph path={revealed ? EYE_OFF_PATH : EYE_PATH} />
-        </button>
+        </UiButton>
       )}
     </span>
   )

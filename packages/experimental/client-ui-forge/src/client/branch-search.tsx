@@ -1,7 +1,7 @@
 /** The search shared by the branch pickers: the query, the listing it read, and the status a menu shows instead of rows. */
 
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
-import { Button, StateDot } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, StateDot } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { RemoteResult } from '@deepseek-ai/dsh-typert-protocol'
 import type { NS } from './locales.ts'
@@ -69,7 +69,7 @@ export function branchSearchStatus({ listing, empty, retry, className, t }: {
     return (
       <div className={className} role="status">
         <span>{t('toast.branchesFailed')}</span>
-        <Button size="sm" variant="outline" onClick={retry}>{t('retry')}</Button>
+        <UiButton type="button" variant="outline" size="sm" onClick={retry}>{t('retry')}</UiButton>
       </div>
     )
   }

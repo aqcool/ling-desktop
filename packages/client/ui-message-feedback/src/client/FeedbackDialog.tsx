@@ -9,11 +9,11 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
-  Button, IconWarningOutlineRegular, Modal, Toast,
+  DialogContent, Dialog, DialogFooter, DialogHeader, DialogTitle, UiButton, UiTextarea, IconWarningOutlineRegular,
+  Toast,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { FeedbackCategory } from '@deepseek-ai/dsh-command-feedback/types'
 import type { FeedbackDialogProps } from './slots.ts'
-import css from './FeedbackDialog.module.css'
 
 /**
  * The chips in presentation order. A client bundle may not import a Host
@@ -62,6 +62,9 @@ export function FeedbackDialog({
   const onFailureDone = useCallback(() => { dismissFailure() }, [dismissFailure])
   const onSubmit = useCallback((): void => { void submit() }, [submit])
 
+  const detailHandlers = {
+    onChange: (event) => { edit({ text: event.target.value }) },
+  } satisfies React.ComponentProps<typeof UiTextarea>
   return (
     <>
       <span ref={probeRef} hidden />
@@ -84,46 +87,47 @@ export function FeedbackDialog({
           onDone={onFailureDone}
         />
       )}
-      <Modal
-        open={state.target !== null}
-        title={t('dialog.title')}
-        closeLabel={t('close')}
-        onClose={dismiss}
-        className={css.dialog as string}
-        footer={(
-          <Button
-            variant="primary"
-            className={css.submit}
+      <Dialog open={state.target !== null} onOpenChange={dismiss}>
+        <DialogContent aria-label={t('dialog.title')} aria-describedby={undefined} closeLabel={t('close')} className="flex max-h-[calc(100dvh-48px)] flex-col overflow-hidden max-w-md">
+          <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
+            <DialogHeader className="pr-6">
+              <DialogTitle>{t('dialog.title')}</DialogTitle>
+            </DialogHeader>
+            <div>
+              <div className="flex flex-wrap gap-2" role="group" aria-label={t('dialog.categories')}>
+                {CATEGORIES.map((category) => {
+                  const buttonHandlers = { onClick: () => { edit({ category: state.category === category ? null : category }) } }
+                  return (
+                    <UiButton variant={state.category === category ? 'default' : 'outline'} size="sm"
+                      key={category}
+                      type="button"
+                      aria-pressed={state.category === category}
+                      disabled={state.submitting}
+                      {...buttonHandlers}
+                    >
+                      {t(`category.${category}`)}
+                    </UiButton>
+                  )
+                })}
+              </div>
+              <UiTextarea
+                className="mt-3 min-h-[104px] w-full resize-y px-3 py-2.5 leading-relaxed transition-shadow read-only:opacity-60"
+                aria-label={t('dialog.detail')}
+                placeholder={t('dialog.hint')}
+                value={state.text}
+                readOnly={state.submitting}
+                {...detailHandlers}
+              />
+            </div>
+          </div>
+          <DialogFooter><UiButton type="button"
+            className="px-5"
             disabled={state.submitting}
-            onClick={onSubmit}
-          >
+            onClick={onSubmit}>
             {state.submitting ? t('submitting') : t('submit')}
-          </Button>
-        )}
-      >
-        <div className={css.categories} role="group" aria-label={t('dialog.categories')}>
-          {CATEGORIES.map(category => (
-            <button
-              key={category}
-              type="button"
-              className={state.category === category ? `${css.chip} ${css.chipActive}` : css.chip}
-              aria-pressed={state.category === category}
-              disabled={state.submitting}
-              onClick={() => { edit({ category: state.category === category ? null : category }) }}
-            >
-              {t(`category.${category}`)}
-            </button>
-          ))}
-        </div>
-        <textarea
-          className={css.detail}
-          aria-label={t('dialog.detail')}
-          placeholder={t('dialog.hint')}
-          value={state.text}
-          readOnly={state.submitting}
-          onChange={(event) => { edit({ text: event.target.value }) }}
-        />
-      </Modal>
+          </UiButton></DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   )
 }

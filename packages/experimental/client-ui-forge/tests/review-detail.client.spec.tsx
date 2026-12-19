@@ -4,6 +4,7 @@
  * labels, times, and actions, the header's fold, the conflict notice, the tabs, the status column and its floating
  * panel, and the summary's description read with its signed images renewed.
  */
+import { classSelector } from '../../../client/ui-theme/tests/stylesheet-scan.ts'
 import { act, cleanup, fireEvent, render, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
@@ -14,7 +15,7 @@ import type { ChangeRequestActions } from '../src/client/ChangeRequestCard.tsx'
 import type { StreamRead } from '../src/client/review-page/host-stream.ts'
 import { en } from '../src/client/locales.ts'
 import { ReviewDetail, type ReviewDetailProps } from '../src/client/review-page/ReviewDetail.tsx'
-import css from '../src/client/review-page/ReviewPage.module.css'
+import css from '../src/client/review-page/ReviewPage.styles.ts'
 import type { ForgeReviewChangeRequest } from '../src/types.ts'
 import { check, snapshot } from './client-fixtures.client.ts'
 import { stubPanelRoom, type PanelRoom } from './panel-room.client.ts'
@@ -136,8 +137,8 @@ describe('ReviewDetail before a status', () => {
 
   it('names the page on the control that brings the list back, and marks the list toggle with rows', () => {
     const b = renderDetail()
-    const drawn = (control: HTMLElement): string | undefined => control.querySelector(`.${css.pageName}`)?.textContent
-    const undrawn = (control: HTMLElement): string | undefined => control.querySelector(`.${css.visuallyHidden}`)?.textContent
+    const drawn = (control: HTMLElement): string | undefined => control.querySelector(classSelector(css.pageName))?.textContent
+    const undrawn = (control: HTMLElement): string | undefined => control.querySelector(classSelector(css.visuallyHidden))?.textContent
     // Where the page shows one column, the detail has no list beside it: going back names the page. A control's
     // accessible name is the text drawn on it followed by its action, so asking for it by what it shows finds it.
     const back = b.view.getByRole('button', { name: 'Code review Back to list' })
@@ -148,13 +149,13 @@ describe('ReviewDetail before a status', () => {
     const hide = b.view.getByRole('button', { name: 'Hide list' })
     expect(hide.querySelector('[data-forge-list-panel]')?.getAttribute('aria-hidden')).toBe('true')
     expect(drawn(hide)).toBeUndefined()
-    expect(hide.matches(`.${css.namedButton}`)).toBe(false)
+    expect(hide.matches(classSelector(css.namedButton))).toBe(false)
     b.rerender({ navigation: { ...b.props.navigation!, listHidden: true } })
     const show = b.view.getByRole('button', { name: 'Code review Show list' })
     expect(show.querySelector('[data-forge-list-panel]')).not.toBeNull()
     expect(drawn(show)).toBe('Code review')
     expect(show.hasAttribute('aria-label')).toBe(false)
-    expect(show.matches(`.${css.namedButton}`)).toBe(true)
+    expect(show.matches(classSelector(css.namedButton))).toBe(true)
   })
 
   it('keeps the skeleton while the latest poll has not returned a status yet, naming the code host once a frame did', () => {
@@ -172,10 +173,10 @@ describe('ReviewDetail before a status', () => {
       [...b.view.container.querySelectorAll('[data-forge-review-skeleton]')].map(part => part.getAttribute('data-forge-review-skeleton'))
     const folded = renderDetail({ read: stream(undefined), statusHidden: true })
     expect(parts(folded)).toEqual(['description', 'activity'])
-    expect(folded.view.container.querySelector(`.${css.summary}`)?.matches(`.${css.summaryDocked}`)).toBe(false)
+    expect(folded.view.container.querySelector(classSelector(css.summary))?.matches(classSelector(css.summaryDocked))).toBe(false)
     folded.rerender({ read: stream(undefined), statusHidden: false })
     expect(parts(folded)).toEqual(['description', 'activity', 'status'])
-    expect(folded.view.container.querySelector(`.${css.summary}`)?.matches(`.${css.summaryDocked}`)).toBe(true)
+    expect(folded.view.container.querySelector(classSelector(css.summary))?.matches(classSelector(css.summaryDocked))).toBe(true)
     room.resize(799)
     expect(parts(folded)).toEqual(['description', 'activity'])
   })
@@ -237,12 +238,12 @@ describe('ReviewDetail header', () => {
     })
     const header = b.view.container.querySelector('header')
     if (header === null) throw new Error('no header')
-    expect(header.querySelector(`.${css.stateChip}`)?.textContent).toBe('Open')
-    expect(header.querySelector(`.${css.stateChip}`)?.getAttribute('data-tone')).toBe('open')
+    expect(header.querySelector(classSelector(css.stateChip))?.textContent).toBe('Open')
+    expect(header.querySelector(classSelector(css.stateChip))?.getAttribute('data-tone')).toBe('open')
     expect(within(header).getByRole('heading', { level: 1 }).textContent).toBe('Change 7')
-    expect(header.querySelector(`.${css.detailMeta}`)?.textContent).toBe('octo·Updated 1 h ago·feat → main')
+    expect(header.querySelector(classSelector(css.detailMeta))?.textContent).toBe('octo·Updated 1 h ago·feat → main')
     await settle()
-    expect(header.querySelector(`.${css.detailMeta}`)?.textContent).toBe('octo·Created 8 d ago·Updated 1 h ago·feat → main')
+    expect(header.querySelector(classSelector(css.detailMeta))?.textContent).toBe('octo·Created 8 d ago·Updated 1 h ago·feat → main')
     expect(within(header).getByRole('group', { name: 'All labels: bug' })).toBeTruthy()
     const link = within(header).getByRole('link', { name: 'octo/demo#7' })
     expect(link.getAttribute('href')).toBe(URL7)
@@ -253,7 +254,7 @@ describe('ReviewDetail header', () => {
   it('leaves out an author the host hides and an update time that does not parse', async () => {
     const b = renderDetail({ read: stream(changed({ author: null, updatedAt: 'unknown' })) })
     await settle()
-    expect(b.view.container.querySelector(`.${css.detailMeta}`)?.textContent).toBe('·Created 8 d ago·feat → main')
+    expect(b.view.container.querySelector(classSelector(css.detailMeta))?.textContent).toBe('·Created 8 d ago·feat → main')
   })
 
   it('offers no ready-for-review action on a surface that cannot mark a draft ready', () => {
@@ -268,7 +269,7 @@ describe('ReviewDetail header', () => {
     vi.useFakeTimers()
     const b = renderDetail({ read: stream(changed({ draft: true })) })
     const primary = b.view.getByRole('button', { name: 'Ready for review' })
-    expect(primary.closest(`.${css.primary}`)).not.toBeNull()
+    expect(primary.closest(classSelector(css.primary))).not.toBeNull()
     fireEvent.click(primary)
     expect(b.actions.markReady).toHaveBeenCalledOnce()
 
@@ -284,9 +285,9 @@ describe('ReviewDetail header', () => {
     const copy = within(links).getByRole('button', { name: 'Copy link' })
     fireEvent.click(copy)
     expect(b.actions.copyLink).toHaveBeenCalledWith(URL7)
-    expect(copy.querySelector(`.${css.copied}`)).not.toBeNull()
+    expect(copy.querySelector(classSelector(css.copied))).not.toBeNull()
     await tick(1500)
-    expect(copy.querySelector(`.${css.copied}`)).toBeNull()
+    expect(copy.querySelector(classSelector(css.copied))).toBeNull()
 
     // The refresh glyph turns until the read it started ends.
     const read = deferred<undefined>()
@@ -303,7 +304,7 @@ describe('ReviewDetail header', () => {
   it('keeps the same three actions in the More menu, which a narrow header shows in their place', () => {
     const b = renderDetail()
     const more = b.view.getByRole('button', { name: 'More actions' })
-    expect(more.closest(`.${css.moreAction}`)).not.toBeNull()
+    expect(more.closest(classSelector(css.moreAction))).not.toBeNull()
     for (const [row, check] of [
       ['Open on GitHub', () => { expect(b.actions.openLink).toHaveBeenCalledWith(URL7) }],
       ['Copy change request link', () => { expect(b.actions.copyLink).toHaveBeenCalledWith(URL7) }],
@@ -335,7 +336,7 @@ describe('ReviewDetail header', () => {
 
   it('cuts a long repository name and keeps its number', () => {
     const b = renderDetail()
-    const link = b.view.container.querySelector(`.${css.repository}`) as HTMLElement
+    const link = b.view.container.querySelector(classSelector(css.repository)) as HTMLElement
     expect([...link.children].map(part => [part.className, part.textContent])).toEqual([[css.repositoryName, 'octo/demo'], [css.number, '#7']])
   })
 
@@ -396,7 +397,7 @@ describe('ReviewDetail header', () => {
 
 describe('ReviewDetail state', () => {
   const chipOf = (b: ReturnType<typeof renderDetail>): HTMLElement => {
-    const chip = b.view.container.querySelector<HTMLElement>(`.${css.stateChip}`)
+    const chip = b.view.container.querySelector<HTMLElement>(classSelector(css.stateChip))
     if (chip === null) throw new Error('no state chip')
     return chip
   }
@@ -516,7 +517,7 @@ describe('ReviewDetail status', () => {
   const toggleOf = (b: ReturnType<typeof renderDetail>): HTMLElement => b.view.getByRole('button', { name: 'Status' })
   const docked = (b: ReturnType<typeof renderDetail>): HTMLElement | null => b.view.queryByRole('complementary', { name: 'Status' })
   const floating = (b: ReturnType<typeof renderDetail>): HTMLElement | null => b.view.queryByRole('group', { name: 'Status' })
-  const summary = (b: ReturnType<typeof renderDetail>): Element | null => b.view.container.querySelector(`.${css.summary}`)
+  const summary = (b: ReturnType<typeof renderDetail>): Element | null => b.view.container.querySelector(classSelector(css.summary))
 
   it('docks the status beside the summary of a wide detail, where the Status button after the tabs folds it away and shows it again', () => {
     const failing = changed({ checksRollup: 'failure', checks: [check('lint', { state: 'failure' })] })
@@ -527,7 +528,7 @@ describe('ReviewDetail status', () => {
     expect(toggle.querySelector('[data-forge-check]')?.getAttribute('data-forge-check')).toBe('failure')
     expect([toggle.getAttribute('data-forge-review-status-toggle'), toggle.getAttribute('aria-expanded')]).toEqual(['docked', 'true'])
     expect(toggle.getAttribute('aria-controls')).toBe(docked(b)?.id)
-    expect(summary(b)?.matches(`.${css.summaryDocked}`)).toBe(true)
+    expect(summary(b)?.matches(classSelector(css.summaryDocked))).toBe(true)
     expect(docked(b)?.closest('[role="tabpanel"]')).not.toBeNull()
     // The stylesheet bounds the column by the panel's height; the detail writes no size on the panel.
     expect(b.view.getByRole('tabpanel').getAttribute('style')).toBeNull()
@@ -536,7 +537,7 @@ describe('ReviewDetail status', () => {
     expect(b.props.onToggleStatus).toHaveBeenCalledOnce()
     b.rerender({ read: stream(failing), statusHidden: true })
     expect(docked(b)).toBeNull()
-    expect(summary(b)?.matches(`.${css.summaryDocked}`)).toBe(false)
+    expect(summary(b)?.matches(classSelector(css.summaryDocked))).toBe(false)
     expect([toggle.getAttribute('aria-expanded'), toggle.hasAttribute('aria-controls')]).toEqual(['false', false])
     // Folded away, the blocks are not drawn anywhere.
     expect(b.view.container.querySelector('[data-forge-review-checks]')).toBeNull()
@@ -565,7 +566,7 @@ describe('ReviewDetail status', () => {
     const toggle = toggleOf(b)
     expect([toggle.getAttribute('data-forge-review-status-toggle'), toggle.getAttribute('aria-expanded')]).toEqual(['floating', 'false'])
     expect([docked(b), floating(b)]).toEqual([null, null])
-    expect(summary(b)?.matches(`.${css.summaryDocked}`)).toBe(false)
+    expect(summary(b)?.matches(classSelector(css.summaryDocked))).toBe(false)
 
     // A pointer presses the button before it clicks it.
     fireEvent.pointerDown(toggle)
@@ -694,7 +695,7 @@ describe('ReviewDetail tabs', () => {
     ])
     const panel = b.view.getByRole('tabpanel')
     expect(panel.getAttribute('aria-labelledby')).toBe('forge-review-tab-summary')
-    expect(panel.matches(`.${css.panelFill}`)).toBe(false)
+    expect(panel.matches(classSelector(css.panelFill))).toBe(false)
     expect(b.view.getByText('changes body').parentElement?.hidden).toBe(true)
     expect(b.view.queryByText('chat body')).toBeNull()
     expect(within(panel).getByRole('complementary', { name: 'Status' })).toBeTruthy()
@@ -703,7 +704,7 @@ describe('ReviewDetail tabs', () => {
 
     b.rerender({ tab: 'changes' })
     expect(b.view.getByText('changes body').parentElement?.hidden).toBe(false)
-    expect(b.view.getByRole('tabpanel').matches(`.${css.panelFill}`)).toBe(true)
+    expect(b.view.getByRole('tabpanel').matches(classSelector(css.panelFill))).toBe(true)
     expect(b.view.queryByRole('complementary', { name: 'Status' })).toBeNull()
     b.rerender({ tab: 'chat' })
     expect(b.view.getByText('chat body')).toBeTruthy()
@@ -717,7 +718,7 @@ describe('ReviewDetail tabs', () => {
     expect(chat().textContent).toBe('Chat')
     b.rerender({ unseenQuotes: 2 })
     expect(chat().textContent).toBe('Chat2')
-    expect(within(chat()).getByLabelText('2 quotes to send').matches(`.${css.tabBadge}`)).toBe(true)
+    expect(within(chat()).getByLabelText('2 quotes to send').matches(classSelector(css.tabBadge))).toBe(true)
     b.rerender({ unseenQuotes: 0 })
     expect(chat().textContent).toBe('Chat')
   })

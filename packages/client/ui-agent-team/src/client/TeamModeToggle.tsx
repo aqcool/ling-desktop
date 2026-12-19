@@ -1,13 +1,12 @@
 /** Session-owned Agent Teams summary and settings inside the model menu. */
 
 import { useCallback, useId, useState } from 'react'
-import { IconChevronRightOutlineRegular, Switch } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiSwitch, DropdownMenuItem, IconChevronRightOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from '@deepseek-ai/dsh-client-ui-model-selection/client'
 import type {} from '@deepseek-ai/dsh-agent-team/client'
 import type {} from '@deepseek-ai/dsh-agent'
 import type { NS } from './locales.ts'
-import css from './TeamModeToggle.module.css'
 
 /** Session selection callbacks supplied to the Team settings pane. */
 export interface TeamModePaneInjected {
@@ -39,19 +38,23 @@ export function TeamModeToggle(props: TeamModeToggleProps) {
 function RootTeamModeSummary({ useProjection, locked, openPane, t }: TeamModeToggleProps) {
   const mode = useProjection('agentTeam')
   if (mode === undefined) return null
+  const titleHandlers = {
+    onSelect: (event: Event) => {
+      event.preventDefault()
+      openPane({ key: 'agent-team', title: t('command.title') })
+    },
+  }
   return (
-    <button
-      type="button"
-      role="menuitem"
-      className={css.summary}
+    <DropdownMenuItem
+      className="mt-1 flex min-h-9 w-full items-center gap-2 px-2.5 py-1.5 text-left disabled:cursor-not-allowed disabled:opacity-50"
       data-model-menu-pane="agent-team"
       disabled={locked}
-      onClick={() => { openPane({ key: 'agent-team', title: t('command.title') }) }}
+      {...titleHandlers}
     >
-      <span className={css.summaryLabel}>{t('command.title')}</span>
-      <span className={css.state}>{t(mode.enabled ? 'mode.on' : 'mode.off')}</span>
-      <IconChevronRightOutlineRegular className={css.chevron} aria-hidden="true" />
-    </button>
+      <span className="min-w-0 flex-1 truncate">{t('command.title')}</span>
+      <span className="shrink-0 text-xs text-muted-foreground">{t(mode.enabled ? 'mode.on' : 'mode.off')}</span>
+      <IconChevronRightOutlineRegular className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+    </DropdownMenuItem>
   )
 }
 
@@ -90,12 +93,12 @@ function RootTeamModePane({
   }, [dismiss, modelSelection, reportFailure, requestDisableConfirmation, selectTeamMode, t])
   if (mode === undefined) return null
   return (
-    <div className={css.pane}>
-      <div className={css.row}>
-        <span className={css.label}>{t('mode.label')}</span>
-        <Switch className={css.toggle} checked={mode.enabled} disabled={locked || pending || modelSelection === undefined} label={t('mode.label')} onChange={select} autoFocus describedBy={descriptionId} />
+    <div className="flex flex-col gap-2 p-2.5">
+      <div className="flex items-center justify-between gap-3">
+        <span className="text-sm font-medium text-foreground">{t('mode.label')}</span>
+        <UiSwitch checked={mode.enabled} disabled={locked || pending || modelSelection === undefined} aria-label={t('mode.label')} onCheckedChange={select} autoFocus aria-describedby={descriptionId} />
       </div>
-      <p id={descriptionId} className={css.description}>{t('mode.description')}</p>
+      <p id={descriptionId} className="m-0 text-xs leading-relaxed text-muted-foreground">{t('mode.description')}</p>
     </div>
   )
 }

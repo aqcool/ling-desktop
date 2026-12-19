@@ -4,7 +4,7 @@ import { flushSync } from 'react-dom'
 import type { InspectorChatTarget } from '../objects.ts'
 import { displayed, findChatTargets } from './dom.ts'
 import { placeChatHighlight, visibleChatRect } from './highlight.ts'
-import css from '../inspector.module.css'
+import css from '../inspector.styles.ts'
 
 const SCROLL_QUIET_MS = 150
 const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ', 'Escape'])

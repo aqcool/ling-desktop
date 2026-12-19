@@ -43,19 +43,19 @@ export type AnsiLine = readonly AnsiSpan[]
  * literal rgb, as do all 256-palette and truecolor values.
  */
 const TOKEN_BY_BASIC_RGB: Record<string, string> = {
-  '0,0,0': 'var(--dsw-alias-label-primary)',
-  '255,255,255': 'var(--dsw-alias-label-primary)',
-  '85,85,85': 'var(--dsw-alias-label-tertiary)',
-  '187,0,0': 'var(--dsw-alias-state-error-primary)',
-  '255,85,85': 'var(--dsw-alias-state-error-secondary)',
-  '0,187,0': 'var(--dsw-alias-state-success-primary)',
-  '0,255,0': 'var(--dsw-alias-state-success-secondary)',
-  '187,187,0': 'var(--dsw-alias-state-warn-primary)',
-  '255,255,85': 'var(--dsw-alias-state-warn-secondary)',
-  '0,0,187': 'var(--dsw-alias-state-business-primary)',
-  '85,85,255': 'var(--dsw-static-blue-400)',
-  '0,187,187': 'var(--dsw-static-blue-600)',
-  '85,255,255': 'var(--dsw-static-blue-500)',
+  '0,0,0': 'var(--foreground)',
+  '255,255,255': 'var(--foreground)',
+  '85,85,85': 'var(--muted-foreground)',
+  '187,0,0': 'var(--destructive)',
+  '255,85,85': 'var(--destructive)',
+  '0,187,0': 'var(--color-green-500)',
+  '0,255,0': 'var(--color-green-500)',
+  '187,187,0': 'var(--color-amber-500)',
+  '255,255,85': 'var(--color-amber-500)',
+  '0,0,187': 'var(--primary)',
+  '85,85,255': 'var(--color-blue-400)',
+  '0,187,187': 'var(--color-blue-600)',
+  '85,255,255': 'var(--color-blue-500)',
 }
 
 /**

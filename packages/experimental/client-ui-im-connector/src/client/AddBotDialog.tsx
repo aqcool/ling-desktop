@@ -2,10 +2,11 @@
  * The Add bot dialog: choose a platform, name the bot and its answering agent, connect it by scanning the platform's
  * QR code or with existing credentials, then see the created bot and its setup check.
  */
+import { UiCheckbox, UiLabel, UiButton, spinMotion } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import {
-  Button, Checkbox, IconCopyOutlineRegular, IconLoadingOutlineRegular, IconRightUpOutlineRegular,
-  IconWarningOutlineRegular, SegmentedControl, StateDot, Tag, useClipboardCopy,
+  IconCopyOutlineRegular, IconLoadingOutlineRegular, IconRightUpOutlineRegular, IconWarningOutlineRegular,
+  SegmentedControl, StateDot, Tag, useClipboardCopy,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { ImBotOptions, ImBotView } from '../types.ts'
 import type { BotsActions, ProvisionNotice } from './actions.ts'
@@ -16,7 +17,7 @@ import type { ProvisionRun } from './model.ts'
 import { PlatformMark } from './PlatformIcon.tsx'
 import { QrCode } from './QrCode.tsx'
 import { Readiness, useReadinessCheck } from './Readiness.tsx'
-import css from './Dialog.module.css'
+import css from './Dialog.styles.ts'
 
 /** The dialog's steps, in order; `scan` and `credentials` are the two ways to connect. */
 type Step = 'platform' | 'basics' | 'scan' | 'credentials' | 'done'
@@ -53,11 +54,11 @@ function LinkActions({ t, url, copied, onCopy }: {
   const openLink = useCallback((): void => { window.open(url, '_blank', 'noopener,noreferrer') }, [url])
   return (
     <div className={css.linkActions}>
-      <Button variant="outline" size="sm" className={css.linkAction} icon={<IconRightUpOutlineRegular size={14} />}
-        onClick={openLink}>{t('openLink')}</Button>
-      <Button variant="outline" size="sm" className={css.linkAction} icon={<IconCopyOutlineRegular size={14} />} onClick={onCopy}>
+      <UiButton type="button" variant="outline" size="sm" className={css.linkAction}
+        onClick={openLink}><IconRightUpOutlineRegular size={14} />{t('openLink')}</UiButton>
+      <UiButton type="button" variant="outline" size="sm" className={css.linkAction} onClick={onCopy}><IconCopyOutlineRegular size={14} />
         {t(copied ? 'copied' : 'copyLink')}
-      </Button>
+      </UiButton>
     </div>
   )
 }
@@ -93,7 +94,7 @@ function ScanBody({ t, platform, notice, error }: {
       {notice?.code === undefined ? null : <p className={css.code}>{t('userCode', { code: notice.code })}</p>}
       <p className={css.instruction}>{scanInstruction(platform, t)}</p>
       <LinkActions t={t} url={url} copied={copied} onCopy={onCopy} />
-      <p className={css.waitLine} role="status"><IconLoadingOutlineRegular size={14} className={css.spinner} />{t('waitingConfirm')}</p>
+      <p className={css.waitLine} role="status"><IconLoadingOutlineRegular ref={spinMotion} size={14} className={css.spinner} />{t('waitingConfirm')}</p>
     </div>
   )
 }
@@ -188,6 +189,9 @@ export function AddBotDialog({ t, actions, platforms, workspaces, onClose }: Add
     setStep('basics')
   }, [stopScan])
 
+  const checkboxHandlers = {
+    onCheckedChange: (value) => { setAdmitOwner(value === true) },
+  } satisfies React.ComponentProps<typeof UiCheckbox>
   switch (step) {
     case 'platform':
       return (
@@ -232,7 +236,10 @@ export function AddBotDialog({ t, actions, platforms, workspaces, onClose }: Add
               { value: 'scan', title: t('methodScan'), description: t('methodScanDescription') },
               { value: 'credentials', title: t('methodCredentials'), description: t('methodCredentialsDescription') },
             ]} />
-            {method === 'scan' ? <Checkbox label={t('admitOwner')} checked={admitOwner} onChange={setAdmitOwner} /> : null}
+            {method === 'scan' ? <UiLabel>
+              <UiCheckbox checked={admitOwner} {...checkboxHandlers} />
+              {t('admitOwner')}
+            </UiLabel> : null}
           </section>
         </DialogFrame>
       )

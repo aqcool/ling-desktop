@@ -1,1 +1,2 @@
-- text: {{throughput}} tok/s Cache hit 98%
+- img "{{throughput}} tok/s"
+- img "Cache hit 98%"

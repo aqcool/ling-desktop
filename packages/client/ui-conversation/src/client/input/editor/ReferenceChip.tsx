@@ -7,8 +7,7 @@ import clsx from 'clsx'
 import type { ReactNode } from 'react'
 import { ReferenceIconRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { ReferenceIconKind } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import css from './ReferenceChip.module.css'
-import referenceCss from './composer-editor.module.css'
+import { COMPOSER_CHIP_CLASS, COMPOSER_CHIP_LABEL_CLASS, COMPOSER_REFERENCE_CLASS } from './CommandChip.tsx'
 
 /** Display inputs of one chip (the node's cached owner projections). */
 export interface ReferenceChipProps {
@@ -26,11 +25,11 @@ export interface ReferenceChipProps {
  */
 export function ReferenceChip({ label, appearance, invalid }: ReferenceChipProps): ReactNode {
   return (
-    <span className={clsx(referenceCss.reference, css.chip, appearance === 'file' && !invalid && referenceCss.openable, invalid && css.invalid)} title={label}>
+    <span className={clsx(COMPOSER_REFERENCE_CLASS, COMPOSER_CHIP_CLASS, appearance === 'file' && !invalid && 'cursor-pointer', invalid && 'text-destructive line-through opacity-70')} title={label}>
       {appearance === undefined
-        ? <span className={css.marker} aria-hidden>@</span>
-        : <ReferenceIconRegular kind={appearance} size={14} className={css.icon} />}
-      <span className={css.label}>{label}</span>
+        ? <span className="flex-none font-medium" aria-hidden>@</span>
+        : <ReferenceIconRegular kind={appearance} size={14} className="flex-none self-center" />}
+      <span className={COMPOSER_CHIP_LABEL_CLASS}>{label}</span>
     </span>
   )
 }

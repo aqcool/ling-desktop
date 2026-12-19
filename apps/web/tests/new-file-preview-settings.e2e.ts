@@ -29,14 +29,14 @@ it.skipIf(webSnapshotMode() === 'record')('switches open code previews between t
     await toggle.click()
     await expect.poll(() => toggle.getAttribute('aria-checked')).toBe(String(enabled))
     await expect.poll(patch).toContain(`newFilePreview: ${String(enabled)}`)
-    await settings.getByRole('button', { name: 'Close', exact: true }).last().click()
+    await settings.getByRole('button', { name: 'Back to workspace', exact: true }).click()
     await settings.waitFor({ state: 'detached' })
   }
 
   await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
   await openSettings(page, 'en')
   await expect.poll(() => toggle.getAttribute('aria-checked')).toBe('false')
-  await settings.getByRole('button', { name: 'Close', exact: true }).last().click()
+  await settings.getByRole('button', { name: 'Back to workspace', exact: true }).click()
   await settings.waitFor({ state: 'detached' })
 
   await connectFreshWorkspace(page, scaffold.workspaceCwd)

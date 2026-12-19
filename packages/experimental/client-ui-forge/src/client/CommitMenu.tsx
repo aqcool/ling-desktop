@@ -7,8 +7,17 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import clsx from 'clsx'
 import {
-  Button, IconCheckOutlineRegular, IconChevronDownOutlineRegular, Menu, MenuItemButton, StateDot, Tooltip,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+  TooltipContent,
+  TooltipTrigger,
+  UiTooltip,
+  MenuNavigation,
+  DropdownMenu,
+  UiButton,
+  IconCheckOutlineRegular,
+  IconChevronDownOutlineRegular,
+  DropdownMenuItem,
+  StateDot,
+  DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ForgeCommit, ForgeCommitList } from '@deepseek-ai/dsh-experimental-forge/types'
 import type { RemoteResult } from '@deepseek-ai/dsh-typert-protocol'
@@ -16,7 +25,7 @@ import { rangeStart } from '../commit-range.ts'
 import type { ForgeChangeCommits, ForgeCommitRange, ForgeLocalCommits } from '../types.ts'
 import { formatAgo } from './format.ts'
 import type { NS } from './locales.ts'
-import css from './CommitMenu.module.css'
+import css from './CommitMenu.styles.ts'
 
 /** Characters of a commit object name the picker shows. */
 const SHORT = 7
@@ -67,14 +76,14 @@ function CommitRow({ commit, selected, ago, onPick }: {
   const sha = commit.sha
   const pick = useCallback((): void => { onPick(sha) }, [onPick, sha])
   return (
-    <MenuItemButton current={selected} onSelect={pick}>
+    <DropdownMenuItem aria-current={selected ? 'page' : undefined} onSelect={pick}>
       <span className={css.option} data-forge-commit={sha}>
         <span className={css.sha}>{sha.slice(0, SHORT)}</span>
         <span className={css.title}>{commit.title}</span>
         <span className={css.meta}>{ago}</span>
         <span className={clsx(css.check, !selected && css.unchecked)}><IconCheckOutlineRegular size={14} /></span>
       </span>
-    </MenuItemButton>
+    </DropdownMenuItem>
   )
 }
 
@@ -157,28 +166,28 @@ export function CommitMenu({ chosen, visible, list, kept, version, choose, t }: 
     body = (
       <div className={css.status} role="status">
         <span>{t('commits.failed')}</span>
-        <Button size="sm" variant="outline" onClick={retryListing}>{t('retry')}</Button>
+        <UiButton type="button" variant="outline" size="sm" onClick={retryListing}>{t('retry')}</UiButton>
       </div>
     )
   } else {
     const now = Date.now()
     const rows = commits?.commits ?? []
     body = <>
-      <MenuItemButton current={chosen === null} onSelect={chooseAll}>
+      <DropdownMenuItem aria-current={chosen === null ? 'page' : undefined} onSelect={chooseAll}>
         <span className={css.option}>
           <span className={css.allTitle}>{t('commits.all')}</span>
           {commits !== null && <span className={css.meta}>{t('commits.count', { count: commits.commits.length })}</span>}
           {chosen === null && <IconCheckOutlineRegular size={14} className={css.check} />}
         </span>
-      </MenuItemButton>
+      </DropdownMenuItem>
       {upTo !== null && (
-        <MenuItemButton current onSelect={close}>
+        <DropdownMenuItem aria-current="page" onSelect={close}>
           <span className={css.option} data-forge-commit-up-to={upTo}>
             <span className={css.sha}>{upTo.slice(0, SHORT)}</span>
             <span className={css.title}>{t('commits.threadCommit')}</span>
             <span className={css.check}><IconCheckOutlineRegular size={14} /></span>
           </span>
-        </MenuItemButton>
+        </DropdownMenuItem>
       )}
       {rows.length > 0 && <div className={css.label} role="presentation">{t('commits.shiftHint')}</div>}
       {rows.map((commit, index) => (
@@ -194,34 +203,47 @@ export function CommitMenu({ chosen, visible, list, kept, version, choose, t }: 
   }
 
   const label = commitsLabel(chosen, t)
+  const ariaHandlers = { onClick: () => { setOpen(value => !value); setRejected(false) } } satisfies React.ComponentProps<typeof UiButton>
   return (
-    <Menu
-      open={shown}
-      portal
-      dense
-      align="end"
-      className={css.anchor}
-      listClassName={css.menu}
-      onClose={close}
-      anchor={(
-        <Tooltip label={t('commits.aria', { commits: label })} side="bottom" portal delayMs={500}>
-          <button type="button" className={clsx(css.trigger, chosen !== null && css.chosen)} aria-haspopup="menu" aria-expanded={shown}
-            aria-label={t('commits.aria', { commits: label })}
-            data-forge-commits={commitsAttribute(chosen)}
-            onClick={() => { setOpen(value => !value); setRejected(false) }}>
-            <span className={css.triggerName}>{label}</span>
-            <IconChevronDownOutlineRegular size={12} />
-          </button>
-        </Tooltip>
-      )}
-    >
-      {/* Rows report activation without the event, so the modifier is read while the click or key travels to them. */}
-      <div className={css.rows} data-forge-commit-menu=""
-        onClickCapture={(event) => { shift.current = event.shiftKey }}
-        onKeyDownCapture={(event) => { shift.current = event.shiftKey }}>
-        {body}
-      </div>
-      {rejected && <div className={css.rejected} role="status">{t('commits.notLinear')}</div>}
-    </Menu>
+    <DropdownMenu open={shown} modal={false}>
+      <MenuNavigation
+        open={shown}
+        portal
+        dense
+        align="end"
+        className={css.anchor}
+        listClassName={css.menu}
+        onClose={close}
+        anchor={(
+          <UiTooltip delayMs={500}>
+            <TooltipTrigger asChild>
+              <UiButton variant="ghost" size="icon-sm" type="button" className={clsx(css.trigger, chosen !== null && css.chosen)} aria-haspopup="menu" aria-expanded={shown}
+                aria-label={t('commits.aria', { commits: label })}
+                data-forge-commits={commitsAttribute(chosen)}
+                {...ariaHandlers}>
+                <span className={css.triggerName}>{label}</span>
+                <IconChevronDownOutlineRegular size={12} />
+              </UiButton>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" portal>{t('commits.aria', { commits: label })}</TooltipContent>
+          </UiTooltip>
+        )} entries={<>
+          {/* Rows report activation without the event, so the modifier is read while the click or key travels to them. */}
+          <div className={css.rows} data-forge-commit-menu=""
+            onClickCapture={(event) => { shift.current = event.shiftKey }}
+            onKeyDownCapture={(event) => { shift.current = event.shiftKey }}>
+            {body}
+          </div>
+          {rejected && <div className={css.rejected} role="status">{t('commits.notLinear')}</div>}
+        </>}>
+        {({ anchor, anchorProps, triggerProps, content }) => (
+          <span {...anchorProps}>
+            {anchor}
+            {triggerProps !== undefined && <DropdownMenuTrigger asChild><span {...triggerProps} /></DropdownMenuTrigger>}
+            {content !== undefined && <DropdownMenuContent {...content} />}
+          </span>
+        )}
+      </MenuNavigation>
+    </DropdownMenu>
   )
 }

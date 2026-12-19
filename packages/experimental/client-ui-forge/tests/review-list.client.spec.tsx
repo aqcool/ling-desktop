@@ -4,6 +4,7 @@
  * the notices of hosts that could not be read, the search box and pasted links, the filter menu of hosts and repositories,
  * the navigation count, and labels folding into a chip.
  */
+import { classSelector } from '../../../client/ui-theme/tests/stylesheet-scan.ts'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
@@ -15,7 +16,7 @@ import { fittingLabels, ReviewLabels } from '../src/client/review-page/ReviewLab
 import { ReviewList, type ReviewListProps } from '../src/client/review-page/ReviewList.tsx'
 import { ReviewNavCount, ReviewNavIcon, type ReviewNavCountProps } from '../src/client/review-page/ReviewNav.tsx'
 import type { StreamSnapshot } from '../src/client/source.ts'
-import css from '../src/client/review-page/ReviewPage.module.css'
+import css from '../src/client/review-page/ReviewPage.styles.ts'
 import { ref } from './client-fixtures.client.ts'
 import { failedList, frame, host, list, prUrl, summary } from './review-fixtures.client.ts'
 
@@ -66,20 +67,20 @@ describe('ReviewList states', () => {
     expect(loading.view.getByRole('heading', { name: 'Code review' })).toBeTruthy()
     // The skeleton is a heading bar above rows laid out as detailed items: a glyph, one or two title lines, and a meta line.
     expect(busy.textContent).toBe('')
-    const rows = busy.querySelectorAll(`[data-forge-review-skeleton="detailed"] > .${css.skeletonItem}`)
+    const rows = busy.querySelectorAll(`[data-forge-review-skeleton="detailed"] > ${classSelector(css.skeletonItem)}`)
     expect(rows).toHaveLength(6)
-    expect([...rows].map(row => row.querySelectorAll(`.${css.skeletonBar}`).length)).toEqual([3, 2, 3, 2, 3, 3])
-    expect(rows[0]?.querySelectorAll(`.${css.skeletonMeta}`)).toHaveLength(1)
+    expect([...rows].map(row => row.querySelectorAll(classSelector(css.skeletonBar)).length)).toEqual([3, 2, 3, 2, 3, 3])
+    expect(rows[0]?.querySelectorAll(classSelector(css.skeletonMeta))).toHaveLength(1)
     expect(busy.querySelector('[data-forge-review-skeleton]')?.getAttribute('aria-hidden')).toBe('true')
-    expect(busy.querySelector(`.${css.skeletonHeading}`)).not.toBeNull()
+    expect(busy.querySelector(classSelector(css.skeletonHeading))).not.toBeNull()
     cleanup()
 
     // The compact view reads as one-line rows: a glyph, a title bar, and a time bar.
     const compact = renderList({ view: 'compact' })
-    const lines = compact.view.getByLabelText('Reading the lists').querySelectorAll(`[data-forge-review-skeleton="compact"] > .${css.skeletonCompact}`)
+    const lines = compact.view.getByLabelText('Reading the lists').querySelectorAll(`[data-forge-review-skeleton="compact"] > ${classSelector(css.skeletonCompact)}`)
     expect(lines).toHaveLength(6)
-    expect(lines[0]?.querySelectorAll(`.${css.skeletonBar}`)).toHaveLength(1)
-    expect(lines[0]?.querySelector(`.${css.skeletonTime}`)).not.toBeNull()
+    expect(lines[0]?.querySelectorAll(classSelector(css.skeletonBar))).toHaveLength(1)
+    expect(lines[0]?.querySelector(classSelector(css.skeletonTime))).not.toBeNull()
     cleanup()
 
     const stopped = renderList({ stopped: { code: 'ended', message: '' } })
@@ -141,7 +142,7 @@ describe('ReviewList sections', () => {
 
     const authored = within(b.section('authored')).getByRole('button', { name: /Created by me/ })
     expect(authored.getAttribute('aria-expanded')).toBe('false')
-    expect(authored.querySelector(`.${css.chevronClosed}`)).not.toBeNull()
+    expect(authored.querySelector(classSelector(css.chevronClosed))).not.toBeNull()
     expect(within(b.section('authored')).queryByRole('listitem')).toBeNull()
     fireEvent.click(authored)
     expect(b.props.onFold).toHaveBeenCalledWith('authored')
@@ -158,7 +159,7 @@ describe('ReviewList sections', () => {
   it('shows skeleton rows for a list no host has read yet while a read runs, and none once every read settled', () => {
     const lists = frame(host({ authored: list(null), involved: list([summary(1)]) }))
     const b = renderList({ frame: { ...lists, reading: true } })
-    expect(b.section('authored').querySelectorAll(`[aria-busy="true"] .${css.skeletonItem}`)).toHaveLength(3)
+    expect(b.section('authored').querySelectorAll(`[aria-busy="true"] ${classSelector(css.skeletonItem)}`)).toHaveLength(3)
     expect(within(b.section('authored')).queryByRole('button', { name: /\d/ })).toBeNull()
     cleanup()
     const settled = renderList({ frame: lists })
@@ -174,9 +175,9 @@ describe('ReviewList sections', () => {
     const b = renderList({ frame: { ...lists, reading: true } })
     // The count and the empty text wait for the host that has not answered.
     expect(b.section('authored').querySelectorAll('[data-forge-review-item]')).toHaveLength(1)
-    expect(b.section('authored').querySelectorAll(`[aria-busy="true"] .${css.skeletonItem}`)).toHaveLength(1)
+    expect(b.section('authored').querySelectorAll(`[aria-busy="true"] ${classSelector(css.skeletonItem)}`)).toHaveLength(1)
     expect(within(b.section('authored')).getByRole('button', { name: /Created by me/ }).textContent).toBe('Created by me')
-    expect(b.section('involved').querySelectorAll(`[aria-busy="true"] .${css.skeletonItem}`)).toHaveLength(3)
+    expect(b.section('involved').querySelectorAll(`[aria-busy="true"] ${classSelector(css.skeletonItem)}`)).toHaveLength(3)
     expect(within(b.section('involved')).queryByText('No change requests')).toBeNull()
     cleanup()
     // A host that failed is not waited for: its notice reports it.
@@ -272,45 +273,45 @@ describe('ReviewList items', () => {
       ]),
     })) })
     const first = b.item(prUrl(1))
-    expect(first.querySelector(`.${css.itemLine}`)?.textContent).toBe('#1·octo')
-    expect(first.querySelector(`.${css.itemMeta} > .${css.itemTime}`)?.textContent).toBe('5min')
+    expect(first.querySelector(classSelector(css.itemLine))?.textContent).toBe('#1·octo')
+    expect(first.querySelector(`${classSelector(css.itemMeta)} > [class="whitespace-nowrap"]`)?.textContent).toBe('5min')
     // The hint stands beside the number and the author, so it shares their line where it fits and wraps below it where it does not.
-    expect(first.querySelector(`.${css.itemFacts} > .${css.itemHint}`)?.textContent).toBe('Re-review requested')
-    expect(first.querySelector(`.${css.itemHint}`)?.getAttribute('data-tone')).toBe('error')
+    expect(first.querySelector(`${classSelector(css.itemFacts)} > ${classSelector(css.itemHint)}`)?.textContent).toBe('Re-review requested')
+    expect(first.querySelector(classSelector(css.itemHint))?.getAttribute('data-tone')).toBe('error')
     expect(first.querySelector('[data-forge-glyph]')?.getAttribute('data-tone')).toBe('open')
     expect(first.querySelector('[data-checks]')?.getAttribute('data-checks')).toBe('success')
 
     const second = b.item(prUrl(2))
-    expect(second.querySelector(`.${css.itemMeta}`)?.textContent).toBe('#2')
-    expect(second.querySelector(`.${css.itemTime}`)).toBeNull()
-    expect(second.querySelector(`.${css.itemHint}`)).toBeNull()
+    expect(second.querySelector(classSelector(css.itemMeta))?.textContent).toBe('#2')
+    expect(second.querySelector('[class="whitespace-nowrap"]')).toBeNull()
+    expect(second.querySelector(classSelector(css.itemHint))).toBeNull()
     expect(second.querySelector('[data-checks]')).toBeNull()
 
     const third = b.item(prUrl(3))
-    expect(third.querySelector(`.${css.itemHint}`)?.textContent).toBe('You approved')
-    expect(third.querySelector(`.${css.itemHint}`)?.getAttribute('data-tone')).toBe('success')
+    expect(third.querySelector(classSelector(css.itemHint))?.textContent).toBe('You approved')
+    expect(third.querySelector(classSelector(css.itemHint))?.getAttribute('data-tone')).toBe('success')
 
     const fourth = b.item(prUrl(4))
-    expect(fourth.querySelector(`.${css.itemFacts}`)?.textContent).toBe('#4·octoTeam octo/core')
-    expect(fourth.querySelector(`.${css.itemHint}`)?.textContent).toBe('Team octo/core')
-    expect(fourth.querySelector(`.${css.itemHint}`)?.hasAttribute('data-tone')).toBe(false)
+    expect(fourth.querySelector(classSelector(css.itemFacts))?.textContent).toBe('#4·octoTeam octo/core')
+    expect(fourth.querySelector(classSelector(css.itemHint))?.textContent).toBe('Team octo/core')
+    expect(fourth.querySelector(classSelector(css.itemHint))?.hasAttribute('data-tone')).toBe(false)
     expect(fourth.querySelector('[data-forge-glyph]')?.getAttribute('data-tone')).toBe('blocked')
   })
 
   it('names each item\'s repository before its number once the lists span more than one', () => {
     const b = renderList({ frame: frame(host({ authored: list([summary(1), inRepository(2, 'acme', 'widgets')]) })) })
-    expect(b.item(prUrl(1)).querySelector(`.${css.itemName}`)?.textContent).toBe('demo#1')
-    expect(b.item(prUrl(2)).querySelector(`.${css.itemName} > .${css.itemRepository}`)?.textContent).toBe('widgets')
-    expect(b.item(prUrl(2)).querySelector(`.${css.itemName} > .${css.itemNumber}`)?.textContent).toBe('#2')
+    expect(b.item(prUrl(1)).querySelector(classSelector(css.itemLine) + ' > span:first-child')?.textContent).toBe('demo#1')
+    expect(b.item(prUrl(2)).querySelector(`${classSelector(css.itemLine)} > span:first-child > ${classSelector(css.itemRepository)}`)?.textContent).toBe('widgets')
+    expect(b.item(prUrl(2)).querySelector(`${classSelector(css.itemLine)} > span:first-child > ${classSelector(css.itemNumber)}`)?.textContent).toBe('#2')
     cleanup()
     const single = renderList({ frame: frame(host({ authored: list([summary(1)]) })) })
-    expect(single.item(prUrl(1)).querySelector(`.${css.itemRepository}`)).toBeNull()
+    expect(single.item(prUrl(1)).querySelector(classSelector(css.itemRepository))).toBeNull()
     cleanup()
     // Narrowed to one host, the lists span the repositories of that host only.
     const narrowed = renderList({ scope: { host: 'github.com' }, frame: frame(
       host({ authored: list([summary(1)]) }), host({ authored: list([inRepository(2, 'acme', 'widgets')]) }, { forge: 'gitlab', host: 'gitlab.example' }),
     ) })
-    expect(narrowed.item(prUrl(1)).querySelector(`.${css.itemRepository}`)).toBeNull()
+    expect(narrowed.item(prUrl(1)).querySelector(classSelector(css.itemRepository))).toBeNull()
   })
 })
 
@@ -321,14 +322,14 @@ describe('ReviewList compact view', () => {
     ]) })) })
     expect(b.section('authored').querySelector('ul')?.getAttribute('data-view')).toBe('compact')
     const first = b.item(prUrl(1))
-    expect(first.matches(`.${css.compactItem}`)).toBe(true)
+    expect(first.matches(classSelector(css.compactItem))).toBe(true)
     expect(first.textContent).toBe('Change 15min')
-    expect(first.querySelector(`.${css.compactTime}`)?.textContent).toBe('5min')
+    expect(first.querySelector(classSelector(css.compactTime))?.textContent).toBe('5min')
     expect(first.getAttribute('aria-current')).toBe('true')
     expect(first.querySelector('[data-checks]')?.getAttribute('data-checks')).toBe('success')
     // The title is the shared marquee text: its inner span travels while the row is hovered.
-    expect(first.querySelector(`.${css.compactTitle} > span`)?.textContent).toBe('Change 1')
-    expect(first.querySelector(`.${css.itemMeta}`)).toBeNull()
+    expect(first.querySelector(`${classSelector(css.compactTitle)} > span`)?.textContent).toBe('Change 1')
+    expect(first.querySelector(classSelector(css.itemMeta))).toBeNull()
 
     const second = b.item(prUrl(2))
     expect(second.textContent).toBe('Change 2')
@@ -350,13 +351,13 @@ describe('ReviewList compact view', () => {
     expect(screen.queryByRole('button', { name: /^Copy title/ })).toBeNull()
     act(() => { vi.advanceTimersByTime(1) })
     const first = screen.getByRole('button', { name: 'Copy title: Change 1' })
-    expect(first.querySelector(`.${css.compactCardTitle}`)?.textContent).toBe('Change 1')
-    expect(first.querySelector(`.${css.cardMeta}`)?.textContent).toBe('octo/demo#1·octo·5 min ago')
-    expect(first.querySelector(`.${css.itemHint}`)?.textContent).toBe('Re-review requested')
-    expect(first.querySelector(`.${css.itemHint}`)?.getAttribute('data-tone')).toBe('error')
+    expect(first.querySelector(classSelector(css.compactCardTitle))?.textContent).toBe('Change 1')
+    expect(first.querySelector(classSelector(css.cardMeta))?.textContent).toBe('octo/demo#1·octo·5 min ago')
+    expect(first.querySelector(classSelector(css.itemHint))?.textContent).toBe('Re-review requested')
+    expect(first.querySelector(classSelector(css.itemHint))?.getAttribute('data-tone')).toBe('error')
     const second = screen.getByRole('button', { name: 'Copy title: Change 2' })
-    expect(second.querySelector(`.${css.cardMeta}`)?.textContent).toBe('acme/widgets#2')
-    expect(second.querySelector(`.${css.itemHint}`)).toBeNull()
+    expect(second.querySelector(classSelector(css.cardMeta))?.textContent).toBe('acme/widgets#2')
+    expect(second.querySelector(classSelector(css.itemHint))).toBeNull()
     cleanup()
 
     // Within one repository the card names the change request by its number alone.
@@ -364,7 +365,7 @@ describe('ReviewList compact view', () => {
     fireEvent.pointerEnter(single.item(prUrl(3)))
     act(() => { vi.advanceTimersByTime(800) })
     const card = screen.getByRole('button', { name: 'Copy title: Change 3' })
-    expect(card.querySelector(`.${css.cardMeta}`)?.textContent).toBe('#3·octo·5 min ago')
+    expect(card.querySelector(classSelector(css.cardMeta))?.textContent).toBe('#3·octo·5 min ago')
     cleanup()
 
     // Once the lists span more than one host, the card starts with the host.
@@ -373,14 +374,14 @@ describe('ReviewList compact view', () => {
     ) })
     fireEvent.pointerEnter(hosts.item(prUrl(5)))
     act(() => { vi.advanceTimersByTime(800) })
-    expect(screen.getByRole('button', { name: 'Copy title: Change 5' }).querySelector(`.${css.cardMeta}`)?.textContent)
+    expect(screen.getByRole('button', { name: 'Copy title: Change 5' }).querySelector(classSelector(css.cardMeta))?.textContent)
       .toBe('gitlab.example·group/sub/app#5·octo·5 min ago')
   })
 
   it('marquees a clipped title while the item is hovered and returns it on leave', () => {
     const b = renderList({ view: 'compact', frame: frame(host({ authored: list([summary(1)]) })) })
     const item = b.item(prUrl(1))
-    const title = item.querySelector<HTMLElement>(`.${css.compactTitle}`)
+    const title = item.querySelector<HTMLElement>(classSelector(css.compactTitle))
     if (title === null) throw new Error('no title')
     // jsdom lays out nothing: the title's clipped geometry is stated outright.
     Object.defineProperty(title, 'scrollWidth', { value: 300, configurable: true })
@@ -454,7 +455,7 @@ describe('ReviewList filter menu', () => {
   it('lays out the view, the order, the states, the repository, the author, and the review requests, marking each choice', () => {
     const b = renderList({ frame: lists })
     const button = open(b)
-    expect(button.matches(`.${css.iconButtonActive}`)).toBe(false)
+    expect(button.matches(classSelector(css.iconButtonActive))).toBe(false)
     expect(button.getAttribute('aria-expanded')).toBe('true')
     const menu = within(document.body)
     for (const label of ['View', 'Order', 'Status', 'Review requests']) expect(menu.getByText(label)).toBeTruthy()
@@ -497,7 +498,7 @@ describe('ReviewList filter menu', () => {
   it('keeps offering a chosen repository whose lists are empty, and names the chosen repository on its row', () => {
     const b = renderList({ frame: lists, scope: { host: 'github.com', owner: 'zeta', name: 'empty' } })
     const button = open(b)
-    expect(button.matches(`.${css.iconButtonActive}`)).toBe(true)
+    expect(button.matches(classSelector(css.iconButtonActive))).toBe(true)
     expect(within(document.body).getByRole('menuitem', { name: /^Repository/ }).textContent).toBe('Repositoryzeta/empty')
     expect(repositories()).toEqual(['All repositories', 'acme/widgets', 'octo/demo', 'zeta/empty'])
     cleanup()
@@ -542,14 +543,14 @@ describe('ReviewList filter menu', () => {
     expect(repositories()).toEqual(['All repositories', 'github.com', 'acme/widgets', 'octo/demo', 'gitlab.example', 'group/sub/app'])
     const offered = within(within(document.body).getAllByRole('menu').at(-1) as HTMLElement).getAllByRole('menuitem')
     // A repository stands below the row of its host.
-    expect(offered.map(row => row.querySelector(`.${css.menuNested}`) !== null)).toEqual([false, false, true, true, false, true])
+    expect(offered.map(row => row.querySelector(classSelector(css.menuNested)) !== null)).toEqual([false, false, true, true, false, true])
     fireEvent.click(within(document.body).getByRole('menuitem', { name: 'gitlab.example' }))
     expect(b.props.onScope).toHaveBeenCalledWith({ host: 'gitlab.example' })
     cleanup()
 
     const narrowed = renderList({ frame: two, scope: { host: 'gitlab.example' } })
     const button = open(narrowed)
-    expect(button.matches(`.${css.iconButtonActive}`)).toBe(true)
+    expect(button.matches(classSelector(css.iconButtonActive))).toBe(true)
     expect(within(document.body).getByRole('menuitem', { name: /^Repository/ }).textContent).toBe('Repositorygitlab.example')
     repositories()
     const rows = within(within(document.body).getAllByRole('menu').at(-1) as HTMLElement).getAllByRole('menuitem')
@@ -604,9 +605,9 @@ describe('ReviewList filter menu', () => {
     const narrowed = open(two)
     expect(rows().slice(3, 6)).toEqual([['Open', true], ['Merged', false], ['Closed', true]])
     // The button is marked while the lists show another choice than the open change requests of every author.
-    expect(narrowed.matches(`.${css.iconButtonActive}`)).toBe(true)
+    expect(narrowed.matches(classSelector(css.iconButtonActive))).toBe(true)
     cleanup()
-    expect(open(renderList({ frame: lists, states: ['merged'] })).matches(`.${css.iconButtonActive}`)).toBe(true)
+    expect(open(renderList({ frame: lists, states: ['merged'] })).matches(classSelector(css.iconButtonActive))).toBe(true)
   })
 
   it('chooses the order of the lists from a submenu that names the chosen order on its row', () => {
@@ -624,17 +625,17 @@ describe('ReviewList filter menu', () => {
     expect(within(document.body).getByRole('menuitem', { name: /^Sort by/ }).textContent).toBe('Sort byOldest')
     expect(submenu(/^Sort by/).rows).toEqual([['Recently updated', false], ['Newest', false], ['Oldest', true]])
     // An order narrows nothing, so it does not mark the button.
-    expect(unmarked.matches(`.${css.iconButtonActive}`)).toBe(false)
+    expect(unmarked.matches(classSelector(css.iconButtonActive))).toBe(false)
   })
 
   it('shows the time the lists are ordered by on each item: the creation time in the two creation orders', () => {
     // The fixture's change request was created eight days before the clock and updated five minutes before it.
     const one = frame(host({ authored: list([summary(1)]) }))
-    expect(renderList({ frame: one }).item(prUrl(1)).querySelector(`.${css.itemTime}`)?.textContent).toBe('5min')
+    expect(renderList({ frame: one }).item(prUrl(1)).querySelector('[class="whitespace-nowrap"]')?.textContent).toBe('5min')
     cleanup()
-    expect(renderList({ frame: one, order: 'newest' }).item(prUrl(1)).querySelector(`.${css.itemTime}`)?.textContent).toBe('8d')
+    expect(renderList({ frame: one, order: 'newest' }).item(prUrl(1)).querySelector('[class="whitespace-nowrap"]')?.textContent).toBe('8d')
     cleanup()
-    expect(renderList({ frame: one, order: 'oldest', view: 'compact' }).item(prUrl(1)).querySelector(`.${css.compactTime}`)?.textContent).toBe('8d')
+    expect(renderList({ frame: one, order: 'oldest', view: 'compact' }).item(prUrl(1)).querySelector(classSelector(css.compactTime))?.textContent).toBe('8d')
   })
 
   it('narrows the lists to one author from a submenu of the authors the lists name, the remembered ones, and the chosen one', () => {
@@ -651,7 +652,7 @@ describe('ReviewList filter menu', () => {
     // Lists read for one author name only that author; the others stay offered, and the chosen one even without a list.
     const chosen = renderList({ frame: frame(host({ authored: list([]) })), author: 'gone', authors: ['amy', 'octo'] })
     const narrowed = open(chosen)
-    expect(narrowed.matches(`.${css.iconButtonActive}`)).toBe(true)
+    expect(narrowed.matches(classSelector(css.iconButtonActive))).toBe(true)
     expect(within(document.body).getByRole('menuitem', { name: /^Author/ }).textContent).toBe('Authorgone')
     const again = submenu(/^Author/)
     expect(again.rows).toEqual([['All authors', false], ['amy', false], ['gone', true], ['octo', false]])
@@ -671,7 +672,7 @@ describe('ReviewList filter menu', () => {
 
     const direct = renderList({ frame: lists, directOnly: true })
     const button = open(direct)
-    expect(button.matches(`.${css.iconButtonActive}`)).toBe(true)
+    expect(button.matches(classSelector(css.iconButtonActive))).toBe(true)
     expect(rows().slice(-2)).toEqual([['Include team requests', false], ['Only requests made of me', true]])
     fireEvent.click(within(document.body).getByRole('menuitem', { name: 'Only requests made of me' }))
     expect(direct.props.onToggleDirect).not.toHaveBeenCalled()
@@ -687,6 +688,7 @@ describe('ReviewNav', () => {
     const view = render(<ReviewNavIcon {...owner as PropsRuntime<'sidebar.panellist'>} />)
     expect(view.container.querySelector('svg')?.getAttribute('width')).toBe('20')
     expect(view.container.querySelector('[data-forge-glyph]')?.getAttribute('data-tone')).toBe('open')
+    expect(view.container.querySelector('[data-forge-glyph]')?.getAttribute('stroke-width')).toBe('1')
   })
 
   it('counts the requests that ask for the user\'s review, at most 99 spelled out, and nothing before a count or at zero', () => {

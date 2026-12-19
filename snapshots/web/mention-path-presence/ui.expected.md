@@ -1,12 +1,9 @@
 - banner:
   - navigation "Session hierarchy": "@ceshi @随便写点文字 @LICENSE @doc"
   - text: Standard mode
-  - button "Session panel"
   - button "More actions"
-  - tablist:
-    - tab "Chat" [selected]
-    - tab "Trajectory"
-  - button "More conversation views"
+  - button "Session panel"
+  - button "Toggle terminal"
 - text: "@ceshi @随便写点文字"
 - button "LICENSE"
 - text: docs mail@host {{clock}}

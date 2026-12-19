@@ -2,7 +2,7 @@
 import type { SessionListState } from '@deepseek-ai/dsh-api-session-controller/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type { SubagentAddress } from '@deepseek-ai/dsh-subagent/client'
-import { IconChevronRightOutlineRegular, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { TooltipContent, TooltipTrigger, UiTooltip, UiButton, IconChevronRightOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { InjectFace, PropsLocale, PropsRuntime, TranslateNS } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from '@deepseek-ai/dsh-client-ui-session-panel/client'
 import { describeCatalogEntry } from './SubagentCatalog.tsx'
@@ -65,19 +65,25 @@ function sameTarget(left: RowTarget | undefined, right: RowTarget | undefined): 
 export function SubagentRowActions({ itemId, dismissOverlay, useSessions, openChildAside, t }: SubagentRowActionsProps) {
   const target = useSessions(state => rowTarget(state, itemId, t), sameTarget)
   if (target === undefined) return null
+  const ariaHandlers = {
+    onClick: () => {
+      openChildAside(target.address)
+      dismissOverlay()
+    },
+  } satisfies React.ComponentProps<typeof UiButton>
   return (
-    <Tooltip label={t('open.sidebar')} delayMs={500} side="bottom" align="end" portal>
-      <button
-        type="button"
-        aria-label={t('open.sidebar.aria', { label: target.label })}
-        data-subagent-open-aside=""
-        onClick={() => {
-          openChildAside(target.address)
-          dismissOverlay()
-        }}
-      >
-        <IconChevronRightOutlineRegular size={14} />
-      </button>
-    </Tooltip>
+    <UiTooltip delayMs={500}>
+      <TooltipTrigger asChild>
+        <UiButton variant="ghost" size="icon-sm"
+          type="button"
+          aria-label={t('open.sidebar.aria', { label: target.label })}
+          data-subagent-open-aside=""
+          {...ariaHandlers}
+        >
+          <IconChevronRightOutlineRegular size={14} />
+        </UiButton>
+      </TooltipTrigger>
+      <TooltipContent side="bottom" portal align="end">{t('open.sidebar')}</TooltipContent>
+    </UiTooltip>
   )
 }

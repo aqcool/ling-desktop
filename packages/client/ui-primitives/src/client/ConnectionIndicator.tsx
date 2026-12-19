@@ -1,7 +1,9 @@
+import { loopMotion } from './loopMotion.ts'
 import { useEffect, useState } from 'react'
+import { motion } from 'motion/react'
 import { IconCheckOutlineRegular, IconRefreshOutlineRegular } from './icons/index.tsx'
 import { StateDot } from './StateDot.tsx'
-import css from './ConnectionIndicator.module.css'
+import { cn } from './lib/utils.ts'
 
 /** Visual state rendered by {@link ConnectionIndicator}. */
 export type ConnectionIndicatorState =
@@ -9,22 +11,10 @@ export type ConnectionIndicatorState =
   | 'connecting'
   | 'recovered'
 
-/** Exit-transition length; keep equal to the `.leaving` transition duration in the stylesheet. */
 const EXIT_MS = 150
 
 /**
- * Render an inline connection-recovery control. The outage and retry-attempt
- * states are one button whose static label already names the retry action;
- * clicking it requests an immediate reconnect. The indicator animates in on
- * appearance and fades out for {@link EXIT_MS} before unmounting.
- * @param props.state - visible outage, retry-attempt, or recovered state.
- * @param props.disconnectedLabel - localized outage text naming the retry action.
- * @param props.connectingLabel - localized retry text followed by the attempt dots.
- * @param props.recoveredLabel - localized recovery confirmation.
- * @param props.reconnectActionLabel - accessible label for the outage action.
- * @param props.restartActionLabel - accessible label for replacing an active attempt.
- * @param props.onReconnect - request an immediate reconnect attempt.
- * @returns the indicator, or null when no connection feedback is active.
+ * Render an inline connection-recovery control styled as a Kokonut-like status pill.
  */
 export function ConnectionIndicator({
   state,
@@ -56,48 +46,64 @@ export function ConnectionIndicator({
   }, [state, rendered])
 
   if (rendered === undefined) return null
-  const leavingClass = leaving ? ` ${css.leaving}` : ''
+
+  const baseClasses = 'inline-flex h-7 items-center gap-1.5 rounded-full border-0 px-3 text-xs leading-4.5 font-medium transition-opacity duration-150'
+
   if (rendered === 'recovered') {
     return (
-      <div
-        className={`${css.indicator} ${css.success}${leavingClass}`}
+      <motion.div
+        initial={{ opacity: 0, scale: 0.96 }}
+        animate={{ opacity: leaving ? 0 : 1, scale: 1 }}
+        transition={{ duration: 0.15 }}
+        className={cn(
+          baseClasses,
+          'bg-[color-mix(in_srgb,var(--color-green-500)_12%,transparent)] text-green-500',
+        )}
         role="status"
         aria-label={recoveredLabel}
       >
-        <span className={css.icon} aria-hidden="true"><IconCheckOutlineRegular size={14} /></span>
-        <span className={css.label}>{recoveredLabel}</span>
-      </div>
+        <span className="inline-flex size-3.5 shrink-0 items-center justify-center" aria-hidden="true">
+          <IconCheckOutlineRegular size={14} />
+        </span>
+        <span>{recoveredLabel}</span>
+      </motion.div>
     )
   }
 
   const connecting = rendered === 'connecting'
   return (
-    <button
+    <motion.button
       type="button"
-      className={`${css.indicator} ${css.warning}${leavingClass}`}
+      initial={{ opacity: 0, scale: 0.96 }}
+      animate={{ opacity: leaving ? 0 : 1, scale: 1 }}
+      transition={{ duration: 0.15 }}
+      className={cn(
+        baseClasses,
+        'cursor-pointer bg-[color-mix(in_srgb,var(--color-amber-500)_12%,transparent)] text-amber-500 hover:bg-[color-mix(in_srgb,var(--color-amber-500)_18%,transparent)]',
+      )}
       data-phase={rendered}
       aria-label={connecting ? restartActionLabel : reconnectActionLabel}
       onClick={onReconnect}
     >
-      <span className={css.icon} aria-hidden="true">
+      <span className="inline-flex size-3.5 shrink-0 items-center justify-center" aria-hidden="true">
         {connecting
           ? <StateDot state="ongoing" />
           : <IconRefreshOutlineRegular size={14} />}
       </span>
-      <span className={css.label}>
+      <span>
         {connecting
           ? (
             <>
               {connectingLabel}
-              <span className={css.dots} aria-hidden="true">
-                <span>.</span>
-                <span className={css.secondDot}>.</span>
-                <span className={css.thirdDot}>.</span>
+              <span className="inline-flex tracking-tight" aria-hidden="true">
+                {dots.map((ref, index) => <span key={index} ref={ref}>.</span>)}
               </span>
             </>
           )
           : disconnectedLabel}
       </span>
-    </button>
+    </motion.button>
   )
 }
+
+const dots = [0, 0.16, 0.32].map(delay => loopMotion({ opacity: [1, 0.5, 1] }, { duration: 2, delay }))

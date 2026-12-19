@@ -1,7 +1,7 @@
 /**
  * The agent loop's settings page, browser half: the parallel tool-call cap
- * over the `agent-loop` namespace the loop registers. The page registers into
- * the Plugins page's `plugins.item` slot while the Host serves that namespace,
+ * over the `agent-loop` namespace the loop registers. The page registers in Plugins
+ * while the Host serves that namespace,
  * so a deployment that exposes no agent-loop settings shows no trace of it.
  */
 

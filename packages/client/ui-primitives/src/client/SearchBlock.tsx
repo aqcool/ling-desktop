@@ -1,8 +1,8 @@
+import { Button as UiButton } from './components/ui/button.tsx'
 import { useCallback, useState, type ReactNode } from 'react'
 import clsx from 'clsx'
 import { headTailCap } from './head-tail-cap.ts'
 import { useClipboardCopy } from './use-clipboard-copy.ts'
-import css from './SearchBlock.module.css'
 
 /**
  * Result rows shown before the height cap collapses the middle. Matches
@@ -218,55 +218,56 @@ export function SearchBlock(props: SearchBlockProps) {
   const tail = tailHeader === undefined ? naturalTail : naturalTail.slice(1)
 
   const renderRow = (row: SearchRow): ReactNode => {
-    if (row.type === 'path') return <div className={css.line}>{row.path}</div>
+    if (row.type === 'path') return <div className="min-h-[var(--dsl-search-line-height)] pl-[14px] whitespace-pre">{row.path}</div>
     if (row.type === 'match') {
       return (
-        <div className={css.line}>
-          <span className={css.lineNumber}>{row.lineNumber}: </span>
+        <div className="min-h-[var(--dsl-search-line-height)] pl-[14px] whitespace-pre">
+          <span className="text-muted-foreground">{row.lineNumber}: </span>
           {row.line}
         </div>
       )
     }
+    const buttonHandlers = { onClick: () => { toggleFile(row.index) } }
     return (
-      <button
+      <UiButton variant="ghost" size="sm"
         type="button"
-        className={css.fileHeader}
+        className="flex items-baseline gap-2 w-full min-h-[var(--dsl-search-line-height)] px-[14px] text-left"
         aria-expanded={!row.collapsed}
-        onClick={() => { toggleFile(row.index) }}
+        {...buttonHandlers}
       >
-        <span className={css.filePath}>{row.path}</span>
-        <span className={css.fileCount}>{row.count}</span>
-      </button>
+        <span className="min-w-0 font-semibold text-foreground whitespace-pre">{row.path}</span>
+        <span className="flex-none text-muted-foreground">{row.count}</span>
+      </UiButton>
     )
   }
 
   return (
-    <div className={clsx(css.block, className)} data-search={props.kind}>
-      <div className={css.header}>
-        <span className={css.summary}>{summaryText(props, shown, truncated, total)}</span>
+    <div className={clsx('[--dsl-search-radius:var(--radius-lg)] [--dsl-search-line-height:22px] relative my-4 text-foreground bg-muted rounded-[var(--dsl-search-radius)]', className)} data-search={props.kind}>
+      <div className="flex items-center gap-3 py-[9px] px-[14px] bg-muted rounded-t-[var(--dsl-search-radius)]">
+        <span className="flex-1 min-w-0 overflow-hidden text-ellipsis whitespace-nowrap text-sm font-normal font-sans text-muted-foreground">{summaryText(props, shown, truncated, total)}</span>
         {!empty && (
-          <button type="button" className={css.copyButton} onClick={onCopy}>
+          <UiButton variant="ghost" size="sm" type="button" className="flex-none p-0 m-0" onClick={onCopy}>
             {copied ? props.labels.copied : props.labels.copy}
-          </button>
+          </UiButton>
         )}
       </div>
       {empty
-        ? <div className={css.empty}>{props.labels.noResults}</div>
+        ? <div className="py-3 px-[14px] text-[length:var(--dsh-code-font-size,var(--text-xs))] leading-normal font-mono font-normal text-muted-foreground">{props.labels.noResults}</div>
         : (
-          <div className={css.body}>
+          <div className="pt-2 pr-[14px] pb-3 pl-0 text-[length:var(--dsh-code-font-size,var(--text-xs))] leading-normal font-mono font-normal overflow-x-auto overflow-y-hidden">
             {head.map(row => (
               <div key={rowKey(row)}>{renderRow(row)}</div>
             ))}
             {hidden > 0 && (
-              <button
+              <UiButton variant="ghost" size="sm"
                 type="button"
-                className={css.expand}
+                className="block w-full px-[14px] text-left"
                 aria-expanded={expanded}
                 aria-label={expanded ? props.labels.collapseAria : props.labels.expandAria(hidden)}
                 onClick={onToggle}
               >
                 {expanded ? props.labels.collapse : props.labels.expand(hidden)}
-              </button>
+              </UiButton>
             )}
             {tailHeader !== undefined && (
               <div key={`tailHeader:${rowKey(tailHeader)}`}>{renderRow(tailHeader)}</div>

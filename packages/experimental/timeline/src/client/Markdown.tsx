@@ -1,3 +1,4 @@
+import styles from './timeline.styles.ts'
 import { useMemo } from 'react'
 import type { ReactNode } from 'react'
 import { MarkdownText } from '@deepseek-ai/dsh-client-ui-primitives/client'
@@ -21,7 +22,7 @@ export function Markdown({ text, t }: { text: string } & PropsLocale<'timeline'>
     [t],
   )
   return (
-    <div className="timeline-markdown">
+    <div className={styles.timelineMarkdown}>
       <MarkdownText text={text} labels={labels} variant="compact" />
     </div>
   )

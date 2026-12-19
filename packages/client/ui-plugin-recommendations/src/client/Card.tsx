@@ -4,7 +4,7 @@
  */
 import { useCallback, useEffect, useId, useState, useSyncExternalStore } from 'react'
 import { z } from 'zod'
-import { Button } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, pulseMotion } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { SnapshotStore } from '@deepseek-ai/dsh-client-store'
 import type { LocalizedText } from '@deepseek-ai/dsh-package-manifest'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
@@ -12,7 +12,6 @@ import type { ActionCardId } from '@deepseek-ai/dsh-action-cards/types'
 import type { ActionCardBodyProps } from '@deepseek-ai/dsh-client-ui-action-cards/client'
 import type { PluginDetails, RecommendationDetails } from '@deepseek-ai/dsh-plugin-recommendations/types'
 import type { RecommendationKey } from './locales.ts'
-import css from './Card.module.css'
 
 /** Catalog text the Host returned for an available plugin. */
 export type CatalogDetails = Extract<RecommendationDetails, { readonly status: 'available' }>
@@ -93,9 +92,9 @@ function PrimaryAction({ verb, busy, loading, installable, pending, phase, run, 
   readonly t: PluginCardProps['t']
 }) {
   const act = useCallback((): void => { void run(verb) }, [run, verb])
-  return <Button variant="primary" size="sm" disabled={busy || loading} onClick={act}>
+  return <UiButton type="button" size="sm" disabled={busy || loading} onClick={act}>
     {t(primaryKey(installable, verb === 'approve', pending === verb, phase))}
-  </Button>
+  </UiButton>
 }
 
 /** The account connection of an enabled official connector whose details page holds it. */
@@ -105,7 +104,7 @@ function ConnectAction({ name, openDetails, t }: {
   readonly t: PluginCardProps['t']
 }) {
   const open = useCallback((): void => { openDetails(name) }, [name, openDetails])
-  return <Button variant="primary" size="sm" onClick={open}>{t('connect')}</Button>
+  return <UiButton type="button" size="sm" onClick={open}>{t('connect')}</UiButton>
 }
 
 /**
@@ -196,40 +195,44 @@ export function PluginCardBody({
   const failure = phase === 'failed' ? failureKey(data, installable) : undefined
   const title = available === undefined ? proposal.title : resolveText(available.title)
   const busy = pending !== undefined
+  const detailsForHandlers = { onClick: () => { openDetails(name) } }
   return <>
-    <header className={css.header}><span>{t('heading')}</span><span className={css.badge}>{t('official')}</span></header>
-    <div className={css.body} aria-busy={loading || undefined}>
+    <header className="mb-2 flex items-center gap-2 text-xs text-muted-foreground">
+      <span>{t('heading')}</span>
+      <span className="rounded-md bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground">{t('official')}</span>
+    </header>
+    <div className="flex flex-col gap-1.5" aria-busy={loading || undefined}>
       {uninstalled !== undefined ? <>
-        <strong className={css.title}>{resolveText(uninstalled.title)}</strong>
-        <p className={css.description}>{resolveText(uninstalled.description)}</p>
-      </> : <button type="button" className={css.details} onClick={() => { openDetails(name) }}
+        <strong className="text-sm font-semibold text-foreground">{resolveText(uninstalled.title)}</strong>
+        <p className="m-0 text-sm leading-relaxed text-muted-foreground">{resolveText(uninstalled.description)}</p>
+      </> : <UiButton variant="ghost" size="sm" type="button" className="flex h-auto w-full min-w-0 flex-col items-start justify-start gap-0.5 p-0 text-left font-normal whitespace-normal wrap-anywhere" {...detailsForHandlers}
         aria-label={t('detailsFor', { title })} aria-describedby={available === undefined ? undefined : descriptionId}>
-        <strong className={css.title}>{title}</strong>
-        {(loading || available !== undefined) && <span id={descriptionId} className={css.description}>
-          {available === undefined ? <span className={css.placeholder} /> : resolveText(available.description)}
+        <strong className="text-sm font-semibold text-foreground">{title}</strong>
+        {(loading || available !== undefined) && <span id={descriptionId} className="text-sm leading-relaxed text-muted-foreground">
+          {available === undefined ? <span ref={pulseMotion} className="inline-block h-3.5 w-40  rounded bg-muted" /> : resolveText(available.description)}
         </span>}
-      </button>}
-      {status !== undefined && !connect && <p role="status" className={css.status}>{t(status)}</p>}
-      {builds !== undefined && <ul className={css.builds}>{builds.map(build => <li key={build}><code>{build}</code></li>)}</ul>}
-      {failure !== undefined && <p role="alert" className={css.status}>{t(failure)}</p>}
-      {lookupProblem !== undefined && <p role="alert" className={css.status}>{t(lookupProblem)}</p>}
-      {offered && error !== undefined && <p role="alert" className={css.status}>{t(error)}</p>}
-      {offered && <footer className={css.footer}>
-        <span className={css.scope}>{t('scope')}</span>
-        <div className={css.actions}>
-          {lookupProblem !== undefined && <Button variant="ghost" size="sm" disabled={busy} onClick={retryLookup}>
+      </UiButton>}
+      {status !== undefined && !connect && <p role="status" className="m-0 text-xs text-muted-foreground">{t(status)}</p>}
+      {builds !== undefined && <ul className="m-0 list-disc pl-4 text-xs text-muted-foreground">{builds.map(build => <li key={build}><code className="font-mono">{build}</code></li>)}</ul>}
+      {failure !== undefined && <p role="alert" className="m-0 text-xs text-destructive">{t(failure)}</p>}
+      {lookupProblem !== undefined && <p role="alert" className="m-0 text-xs text-destructive">{t(lookupProblem)}</p>}
+      {offered && error !== undefined && <p role="alert" className="m-0 text-xs text-destructive">{t(error)}</p>}
+      {offered && <footer className="mt-1.5 flex flex-wrap items-center justify-between gap-2">
+        <span className="text-xs text-muted-foreground">{t('scope')}</span>
+        <div className="ml-auto flex items-center gap-1.5">
+          {lookupProblem !== undefined && <UiButton type="button" variant="ghost" size="sm" disabled={busy} onClick={retryLookup}>
             {t('retryLookup')}
-          </Button>}
-          <Button variant="ghost" size="sm" disabled={busy || loading} onClick={dismissCard}>
+          </UiButton>}
+          <UiButton type="button" variant="ghost" size="sm" disabled={busy || loading} onClick={dismissCard}>
             {t(pending === 'dismiss' ? 'working' : 'dismiss')}
-          </Button>
+          </UiButton>
           {enable && <PrimaryAction verb={primary} busy={busy} loading={loading} installable={installable}
             pending={pending} phase={phase} run={run} t={t} />}
         </div>
       </footer>}
-      {connect && <footer className={css.footer}>
-        {status !== undefined && <span role="status" className={css.scope}>{t(status)}</span>}
-        <div className={css.actions}>
+      {connect && <footer className="mt-1.5 flex flex-wrap items-center justify-between gap-2">
+        {status !== undefined && <span role="status" className="text-xs text-muted-foreground">{t(status)}</span>}
+        <div className="ml-auto flex items-center gap-1.5">
           <ConnectAction name={name} openDetails={openDetails} t={t} />
         </div>
       </footer>}

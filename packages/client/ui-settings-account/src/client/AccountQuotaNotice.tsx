@@ -1,6 +1,6 @@
 /** Account-owned take-over of the frame-wide quota notice for account balances. */
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
-import { Button, Modal, Toast, IconWarningOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { DialogContent, Dialog, UiButton, DialogFooter, DialogHeader, DialogDescription, DialogTitle, Toast, IconWarningOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { InjectFace, HostObservable, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { QuotaNoticeOwnerProps } from '@deepseek-ai/dsh-client-ui-chat/client'
 import type { AccountSnapshot } from './AccountSection.tsx'
@@ -39,12 +39,20 @@ function BalanceTopUp({ t, dismiss, keepOpen, openPlatformPage, setOpened, relea
     releasePage.current = openPlatformPage('top-up', () => { releasePage.current = undefined; dismiss() })
     setOpened(true)
   }, [dismiss, keepOpen, openPlatformPage])
-  return <Modal open title={t('quotaTitle')} closeLabel={t('close')} onClose={dismiss}
-    description={t('quotaDescription')}
-    footer={<>
-      <Button variant="outline" onClick={dismiss}>{t('cancel')}</Button>
-      <Button variant="primary" onClick={topUp}>{t('quotaTopUp')}</Button>
-    </>} />
+  return <Dialog open onOpenChange={dismiss}>
+    <DialogContent className="flex max-h-[calc(100dvh-48px)] flex-col overflow-hidden" aria-label={t('quotaTitle')} closeLabel={t('close')}>
+      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
+        <DialogHeader className="pr-6">
+          <DialogTitle>{t('quotaTitle')}</DialogTitle>
+          <DialogDescription>{t('quotaDescription')}</DialogDescription>
+        </DialogHeader>
+      </div>
+      <DialogFooter>
+        <UiButton type="button" variant="outline" onClick={dismiss}>{t('cancel')}</UiButton>
+        <UiButton type="button" onClick={topUp}>{t('quotaTopUp')}</UiButton>
+      </DialogFooter>
+    </DialogContent>
+  </Dialog>
 }
 
 /**

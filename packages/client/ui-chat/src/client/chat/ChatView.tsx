@@ -8,8 +8,8 @@ import type {
 import type { InboxState } from '@deepseek-ai/dsh-agent/types'
 import type { PendingSubmission } from '@deepseek-ai/dsh-api-session-controller/client'
 import {
-  Button, FenceCodeBlock, IconChevronDownOutlineRegular, MarkdownDelegateProvider, Modal,
-  type MarkdownDelegateFenceInfo, type MarkdownMenuTarget,
+  DialogContent, Dialog, DialogFooter, DialogHeader, DialogDescription, DialogTitle, UiButton, FenceCodeBlock,
+  IconChevronDownOutlineRegular, MarkdownDelegateProvider, type MarkdownDelegateFenceInfo, type MarkdownMenuTarget,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { isAtOrOutside } from '../contract/group-tree.ts'
 import type { ChatFlowHookContext, ChatViewSlotProps, OpenFileOptions } from '../contract/slots.ts'
@@ -22,7 +22,7 @@ import { useTextInteraction } from './text-interaction.ts'
 import { useChatScroll } from './use-chat-scroll.ts'
 import { fileMediaUrl, resolveWorkspacePath, sessionFileAddress } from '@deepseek-ai/dsh-util-workspace-path'
 import { selectSessionDirectory } from '@deepseek-ai/dsh-api-session-controller/client/directories'
-import css from './ChatView.module.css'
+import css from './ChatView.styles.ts'
 
 /** Host/OS refusal text for the file-open dialog; empty throws keep a locale fallback. */
 function openFailureMessage(error: unknown, fallback: string): string {
@@ -242,7 +242,7 @@ export function ChatView({
   const flowContext = useMemo<ChatFlowHookContext>(() => ({ motion: scroll.motion }), [scroll.motion])
 
   return (
-    <div className={css.frame}>
+    <div className="@container relative flex min-h-0 flex-auto flex-col [[data-conversation-scroll]_&]:h-auto [[data-conversation-scroll]_&]:min-h-auto [[data-conversation-scroll]_&]:flex-none">
       {scroll.initialized && (
         <TurnNavigator
           items={railItems}
@@ -254,21 +254,22 @@ export function ChatView({
         />
       )}
       <ChatAside renderSlot={renderSlot} />
-      <div className={css.root} data-chat-following-tail={scroll.followingTail ? '' : undefined}
+      <div className="group/chat-root relative flex min-h-0 flex-auto flex-col overflow-x-visible overflow-y-clip [--dsh-chat-end-inset:initial] [--dsh-composer-height:initial] [--dsh-conversation-viewport-height:initial] [[data-conversation-scroll]_&]:h-auto [[data-conversation-scroll]_&]:min-h-auto [[data-conversation-scroll]_&]:flex-none" data-chat-following-tail={scroll.followingTail ? '' : undefined}
         data-conversation-overscroll="none" data-conversation-scroll-anchor={scroll.followingTail ? 'none' : undefined}>
-        <div ref={listRef} className={css.scroll} tabIndex={-1}>
-          <div ref={scroll.columnRef} className={css.column} data-chat-flow=""
+        <div ref={listRef} className="min-h-0 flex-auto overflow-x-clip overflow-y-auto overscroll-y-none px-[calc(var(--dsh-composer-side-clearance)+16px)] py-4 focus:outline-none group-data-[chat-following-tail]/chat-root:[overflow-anchor:none] [[data-conversation-scroll]_&]:min-h-auto [[data-conversation-scroll]_&]:flex-none [[data-conversation-scroll]_&]:overflow-x-clip [[data-conversation-scroll]_&]:overflow-y-visible" tabIndex={-1}>
+          <div ref={scroll.columnRef} className={`relative mx-auto flex w-full max-w-[var(--dsh-chat-content-width)] flex-col ${css.column}`} data-chat-flow=""
             data-chat-motion={deferCompletedTurns && scroll.initialized
               && (running || motionTail || pendingInputs.length > 0) ? '' : undefined}>
-            {openState === 'loading' && <div className={css.hint}>{t('chat.loadingHistory')}</div>}
+            {openState === 'loading' && <div className="text-[length:max(0.625rem,calc(var(--dsh-content-font-size,var(--text-sm))_-_0.125rem))] leading-normal text-muted-foreground">{t('chat.loadingHistory')}</div>}
             {openState === 'error' && openError !== null && (
-              <div className={css.openError}>
+              <div className="text-[length:max(0.625rem,calc(var(--dsh-content-font-size,var(--text-sm))_-_0.125rem))] leading-normal text-destructive">
                 {t('chat.loadError', { message: openError.message, code: openError.code })}
               </div>
             )}
             {!inheritedFolded && (hasMore || historyWasPartial) && (
-              <div className={css.older} ref={scroll.historyEdgeRef} data-chat-history={historyLoadStatus}>
-                <button type="button" disabled={!hasMore}
+              <div className={`flex justify-center [overflow-anchor:none] ${css.older}`} ref={scroll.historyEdgeRef} data-chat-history={historyLoadStatus}>
+                <UiButton variant="ghost" size="sm" type="button" disabled={!hasMore}
+                  className="grid whitespace-nowrap px-3 py-1 leading-4.5 disabled:cursor-default disabled:opacity-60 [&>span]:col-start-1 [&>span]:row-start-1"
                   onClick={scroll.loadEarlier}>
                   {([
                     ['more', t('chat.loadOlder')],
@@ -282,9 +283,9 @@ export function ChatView({
                         : scroll.historyInputHeld ? 'more'
                           : scroll.historyProcessing ? 'processing' : 'more'
                     return <span key={state} aria-hidden={state !== current}
-                      className={state === current ? undefined : css.historyHidden}>{label}</span>
+                      className={state === current ? undefined : 'invisible'}>{label}</span>
                   })}
-                </button>
+                </UiButton>
               </div>
             )}
             <MarkdownDelegateProvider
@@ -299,7 +300,7 @@ export function ChatView({
                 cwd, openFile: requestOpenFile, inspectCall, inspectRequest, forkAt, loadImage,
               }, { hookContext: flowContext })}
             </MarkdownDelegateProvider>
-            <div ref={interactionSurfaceRef} className={css.textInteraction} data-text-interaction-surface=""
+            <div ref={interactionSurfaceRef} className={`invisible absolute z-[6] m-0 w-max ${css.textInteraction}`} data-text-interaction-surface=""
               aria-hidden={textInteraction.active === null}>
               {textInteraction.active !== null && renderSlot('conversation.chat.text-interaction', {
                 trigger: textInteraction.active.trigger, readText: textInteraction.readText,
@@ -311,19 +312,19 @@ export function ChatView({
                 double-render the same wait. */}
           </div>
           {/* Fold room is reclaimed by viewport scroll, content-growth, and display-mode policies. */}
-          <div className={css.turnSpacer} data-chat-turn-spacer aria-hidden="true" />
+          <div className="h-0" data-chat-turn-spacer aria-hidden="true" />
         </div>
       </div>
       {!scroll.followingTail && (
-        <div className={css.toBottomSlot}>
-          <button
+        <div className="pointer-events-none absolute right-0 bottom-4 left-0 z-[8] flex h-0 justify-end pr-[max(calc(var(--dsh-composer-side-clearance)+16px),calc((100%-var(--dsh-chat-content-width))/2))] [[data-conversation-scroll]_&]:sticky [[data-conversation-scroll]_&]:bottom-[calc(var(--dsh-composer-height,152px)+16px)]">
+          <UiButton variant="ghost" size="icon-sm"
             type="button"
-            className={css.toBottom}
+            className="pointer-events-auto -mt-[34px] flex size-[34px] items-center justify-center"
             aria-label={t('chat.toBottom')}
             onClick={scroll.returnToBottom}
           >
             <IconChevronDownOutlineRegular size={16} />
-          </button>
+          </UiButton>
         </div>
       )}
       {fileOpenError !== null && (
@@ -350,18 +351,19 @@ function FileOpenErrorDialog({
   t: ChatViewSlotProps['t']
 }) {
   return (
-    <Modal
-      open
-      onClose={onClose}
-      closeLabel={t('close')}
-      title={t('fileOpen.title')}
-      description={message}
-      footer={(
-        <>
-          <Button variant="outline" className={css.modalAction} onClick={onClose}>{t('cancel')}</Button>
-          <Button variant="primary" className={css.modalAction} disabled={busy} onClick={onRetry}>{t('retry')}</Button>
-        </>
-      )}
-    />
+    <Dialog open onOpenChange={onClose}>
+      <DialogContent className="flex max-h-[calc(100dvh-48px)] flex-col overflow-hidden" aria-label={t('fileOpen.title')} closeLabel={t('close')}>
+        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
+          <DialogHeader className="pr-6">
+            <DialogTitle>{t('fileOpen.title')}</DialogTitle>
+            <DialogDescription>{message}</DialogDescription>
+          </DialogHeader>
+        </div>
+        <DialogFooter>
+          <UiButton type="button" variant="outline" className="min-w-[72px]" onClick={onClose}>{t('cancel')}</UiButton>
+          <UiButton type="button" className="min-w-[72px]" disabled={busy} onClick={onRetry}>{t('retry')}</UiButton>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   )
 }

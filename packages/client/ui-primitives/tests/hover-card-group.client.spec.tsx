@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { HoverCard } from '../src/client/HoverCard.tsx'
 import { HoverCardGroup } from '../src/client/HoverCardGroup.tsx'
-import { Tooltip } from '../src/client/Tooltip.tsx'
+import { Tooltip } from './fixtures/Tooltip.tsx'
 
 beforeEach(() => { vi.useFakeTimers() })
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.restoreAllMocks() })
@@ -23,7 +23,7 @@ function Card({ name, grouped = true, disabled = false }: { name: string; groupe
 }
 
 describe('HoverCardGroup', () => {
-  it('keeps an inline bridge in its hover region and replaces the active card without overlap', () => {
+  it('keeps inline content in its hover region and replaces the active card without overlap', () => {
     const view = render(<HoverCardGroup as="span">
       <HoverCard inline grouped openDelayMs={0} anchor={<span>A</span>} content={<span>details A</span>} />
       <HoverCard inline grouped openDelayMs={0} anchor={<span>B</span>} content={<span>details B</span>} />
@@ -34,17 +34,17 @@ describe('HoverCardGroup', () => {
     move(document.body, a)
     tick(0)
     const card = screen.getByText('details A').parentElement!
-    const bridge = card.previousElementSibling!
-    move(a, bridge)
+    move(a, card)
     tick(300)
     expect(screen.getByText('details A')).toBeTruthy()
-    move(bridge, b)
+    move(card, b)
     expect(screen.queryByText('details A')).toBeNull()
     expect(screen.getByText('details B')).toBeTruthy()
     move(b, document.body)
     tick(300)
     expect(screen.queryByText('details B')).toBeNull()
     view.unmount()
+    tick(20)
     expect(vi.getTimerCount()).toBe(0)
   })
 
@@ -73,6 +73,7 @@ describe('HoverCardGroup', () => {
     expect(screen.getByText('details B')).toBeTruthy()
     expect(screen.queryByText('details A')).toBeNull()
     view.unmount()
+    tick(20)
     expect(vi.getTimerCount()).toBe(0)
   })
 
@@ -350,6 +351,7 @@ describe('HoverCardGroup', () => {
     tick(800)
     expect(screen.getByText('details B')).toBeTruthy()
     view.unmount()
+    tick(20)
     expect(vi.getTimerCount()).toBe(0)
   })
 })

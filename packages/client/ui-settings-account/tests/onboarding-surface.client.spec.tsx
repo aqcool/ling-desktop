@@ -26,10 +26,10 @@ afterEach(() => {
 describe('OnboardingSurface', () => {
   it('renders the overlay chrome around its content for the owner to portal', () => {
     const view = render(<OnboardingSurface><p>step content</p></OnboardingSurface>)
-    const overlay = view.container.querySelector('[class*="onboardingOverlay"]')
+    const overlay = view.container.querySelector('[role="presentation"]')
     expect(overlay).not.toBeNull()
-    expect(overlay!.firstElementChild).toBe(overlay!.querySelector('[class*="dragBand"]'))
-    const stage = overlay!.querySelector('[class*="onboardingStage"]')
+    expect(overlay!.firstElementChild).toBe(overlay!.querySelector('[data-window-drag]'))
+    const stage = overlay!.querySelector('[data-window-drag-controls]')
     expect(stage).not.toBeNull()
     expect(stage!.textContent).toBe('step content')
   })
@@ -37,10 +37,10 @@ describe('OnboardingSurface', () => {
   it('holds #root inert for exactly its own lifetime', () => {
     const view = render(<OnboardingSurface>x</OnboardingSurface>)
     expect(appRoot.inert).toBe(true)
-    expect(appRoot.style.opacity).toBe('0')
+    expect(appRoot.matches('[data-onboarding]')).toBe(true)
     view.unmount()
     expect(appRoot.inert).toBe(false)
-    expect(appRoot.style.opacity).toBe('')
+    expect(appRoot.matches('[data-onboarding]')).toBe(false)
   })
 
   it('restores the root state owned by an earlier overlay', () => {
@@ -55,7 +55,7 @@ describe('OnboardingSurface', () => {
   it('renders without an #root element (compositions that mount elsewhere)', () => {
     appRoot.remove()
     const view = render(<OnboardingSurface>x</OnboardingSurface>)
-    expect(document.body.querySelector('[class*="onboardingStage"]')!.textContent).toBe('x')
+    expect(document.body.querySelector('[data-window-drag-controls]')!.textContent).toBe('x')
     view.unmount()
   })
 
@@ -73,12 +73,12 @@ describe('OnboardingSurface', () => {
 
   it('hides the root again if the owner cancels an exit', () => {
     const view = render(<OnboardingSurface exiting>x</OnboardingSurface>)
-    expect(appRoot.style.opacity).toBe('')
+    expect(appRoot.matches('[data-onboarding]')).toBe(false)
     view.rerender(<OnboardingSurface>x</OnboardingSurface>)
-    expect(appRoot.style.opacity).toBe('0')
+    expect(appRoot.matches('[data-onboarding]')).toBe(true)
     expect(appRoot.inert).toBe(true)
     view.unmount()
-    expect(appRoot.style.opacity).toBe('')
+    expect(appRoot.matches('[data-onboarding]')).toBe(false)
     expect(appRoot.inert).toBe(false)
   })
 })
@@ -92,7 +92,7 @@ it('restores interaction when onboarding and its recharge overlay unmount togeth
     expect(appRoot.inert).toBe(true)
     view.unmount()
     expect(appRoot.inert).toBe(false)
-    expect(appRoot.style.opacity).toBe('')
+    expect(appRoot.matches('[data-onboarding]')).toBe(false)
   } finally { vi.unstubAllGlobals() }
 })
 

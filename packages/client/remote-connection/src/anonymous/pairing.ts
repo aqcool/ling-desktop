@@ -22,7 +22,7 @@ export interface PairingRecovery {
   readonly retryMaxDelayMs: number
 }
 
-type Styles = Readonly<Record<string, string | undefined>>
+type Styles = typeof import('./styles.ts').pairingStyles
 type State = 'creating' | 'waiting' | 'cancelling' | 'replacing' | 'checking' | 'denied' | 'expired' | 'cancelled' | 'error'
 type Operation = 'request' | 'status' | 'cancel' | 'replace' | 'check'
 type Reply = { readonly status: number; readonly value: unknown }
@@ -82,11 +82,10 @@ export function mountPairing(
         .replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '')
       return { id, secret }
     },
-    button(this: void, id: string, text: string): HTMLButtonElement {
-      const element = doc.createElement('button')
-      element.id = id
-      element.type = 'button'
-      element.className = styles.button ?? ''
+    button(this: void, html: string, text: string): HTMLButtonElement {
+      const template = doc.createElement('template')
+      template.innerHTML = html
+      const element = template.content.firstElementChild as HTMLButtonElement
       element.textContent = text
       return element
     },
@@ -265,38 +264,37 @@ export function mountPairing(
     },
   }
   const section = doc.createElement('section')
-  section.className = styles.pairing ?? ''
+  section.className = styles.pairing
   section.setAttribute('aria-labelledby', 'auth-pair-title')
   const title = doc.createElement('h2')
   title.id = 'auth-pair-title'
-  title.className = styles.title ?? ''
+  title.className = styles.title
   title.textContent = t.pairTitle
-  const start = button('auth-pair-request', requestLabel)
-  start.className = `${styles.button ?? ''} ${styles.primary ?? ''}`.trim()
+  const start = button(styles.requestButton, requestLabel)
   const panel = doc.createElement('div')
   panel.id = 'auth-pair-panel'
-  panel.className = styles.panel ?? ''
+  panel.className = styles.panel
   panel.hidden = true
   const hint = doc.createElement('p')
-  hint.className = styles.hint ?? ''
+  hint.className = styles.hint
   hint.textContent = t.pairHint
   const message = doc.createElement('p')
-  message.className = styles.message ?? ''
+  message.className = styles.message
   message.setAttribute('role', 'status')
   const code = doc.createElement('code')
   code.id = 'auth-pair-code'
-  code.className = styles.code ?? ''
+  code.className = styles.code
   code.setAttribute('aria-label', t.pairCode)
   code.hidden = true
   const remaining = doc.createElement('p')
   remaining.id = 'auth-pair-countdown'
-  remaining.className = styles.countdown ?? ''
+  remaining.className = styles.countdown
   remaining.setAttribute('role', 'timer')
   remaining.setAttribute('aria-live', 'off')
   remaining.hidden = true
   const feedback = doc.createElement('div')
-  feedback.className = styles.feedback ?? ''
-  const cancel = button('auth-pair-cancel', t.pairCancel)
+  feedback.className = styles.feedback
+  const cancel = button(styles.cancelButton, t.pairCancel)
   cancel.hidden = true
   feedback.append(message, remaining)
   panel.append(feedback)

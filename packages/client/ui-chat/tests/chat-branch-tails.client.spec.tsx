@@ -1086,10 +1086,10 @@ describe('MessageItem arms', () => {
       failure: { code: 'SERVER', message: 'unavailable' },
     } as const satisfies ConversationNode
     const flat = render(<MessageItem t={t} node={node} />)
-    const flatClass = (flat.container.querySelector('[data-retry-row]') as HTMLElement).className
+    const flatHtml = (flat.container.querySelector('[data-retry-row]') as HTMLElement).innerHTML
     flat.unmount()
     const grouped = render(<MessageItem t={t} node={node} stepRunsGrouped />)
-    expect((grouped.container.querySelector('[data-retry-row]') as HTMLElement).className).not.toBe(flatClass)
+    expect((grouped.container.querySelector('[data-retry-row]') as HTMLElement).innerHTML).not.toBe(flatHtml)
   })
 
   it('swaps the retry glyph for the alert variant once the chain finally fails', () => {

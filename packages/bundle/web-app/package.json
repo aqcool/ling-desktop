@@ -124,6 +124,7 @@
     "@deepseek-ai/dsh-client-ui-responsive": "workspace:*",
     "@deepseek-ai/dsh-client-ui-schedule": "workspace:*",
     "@deepseek-ai/dsh-client-ui-session-panel": "workspace:*",
+    "@deepseek-ai/dsh-client-ui-task-monitor": "workspace:*",
     "@deepseek-ai/dsh-client-ui-secret-mask": "workspace:*",
     "@deepseek-ai/dsh-client-ui-session": "workspace:*",
     "@deepseek-ai/dsh-client-ui-session-status": "workspace:*",

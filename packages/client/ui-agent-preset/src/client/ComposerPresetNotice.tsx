@@ -11,8 +11,7 @@
  */
 
 import { useEffect, useId, useRef, type KeyboardEvent, type MouseEvent } from 'react'
-import { IconAgentPresetOutlineRegular, IconCloseOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import css from './ComposerPresetNotice.module.css'
+import { UiButton, IconAgentPresetOutlineRegular, IconCloseOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 
 /** Props of the composer preset notice. */
 export interface ComposerPresetNoticeProps {
@@ -80,24 +79,25 @@ export function ComposerPresetNotice({ title, body, closeLabel, onClose, onYield
     onClose()
   }
   // Spans throughout: the chip's wrapper is a span, which cannot hold block elements.
+  const buttonHandlers = { onClick: close }
   return (
     <span
       ref={root}
       role="note"
       aria-labelledby={titleId}
-      className={css.notice}
+      className="absolute bottom-[calc(100%+12px)] left-1/2 z-[1] grid grid-cols-[16px_minmax(0,1fr)] gap-x-1.5 box-border w-[284px] max-w-[calc(100vw-24px)] p-4 [--dsh-composer-notice-edge:color-mix(in_srgb,var(--primary)_30%,transparent)] border border-solid border-[var(--dsh-composer-notice-edge)] rounded-xl bg-background shadow-sm -translate-x-1/2 whitespace-normal text-start cursor-default motion-safe:animate-in @max-[460px]:w-[min(284px,100cqw)] @max-[460px]:-translate-x-[119px]"
       onKeyDown={closeOnEscape}
       onClick={yieldToEditor}
     >
-      <IconAgentPresetOutlineRegular className={css.icon} />
-      <span id={titleId} className={css.title}>{title}</span>
-      <span className={css.body}>{body}</span>
-      <button type="button" className={css.close} aria-label={closeLabel} onClick={close}>
+      <IconAgentPresetOutlineRegular className="col-start-1 size-4 mt-[3px] text-primary" />
+      <span id={titleId} className="col-start-2 pr-4 text-foreground text-sm leading-5.5 font-medium">{title}</span>
+      <span className="col-start-2 mt-1.5 text-muted-foreground text-xs leading-4.5 font-normal">{body}</span>
+      <UiButton variant="ghost" size="icon-xs" type="button" className="absolute top-1.5 right-1.5 flex items-center justify-center" aria-label={closeLabel} {...buttonHandlers}>
         <IconCloseOutlineRegular size={10} />
-      </button>
-      <svg className={css.arrow} viewBox="0 0 16 7" width={16} height={7} aria-hidden="true">
-        <path className={css.arrowArea} d={ARROW_AREA} />
-        <path className={css.arrowEdge} d={ARROW_OUTLINE} />
+      </UiButton>
+      <svg className="absolute top-full left-1/2 block -translate-x-1/2 @max-[460px]:left-[119px]" viewBox="0 0 16 7" width={16} height={7} aria-hidden="true">
+        <path className="fill-background stroke-background" d={ARROW_AREA} />
+        <path className="fill-none stroke-[var(--dsh-composer-notice-edge)]" d={ARROW_OUTLINE} />
       </svg>
     </span>
   )

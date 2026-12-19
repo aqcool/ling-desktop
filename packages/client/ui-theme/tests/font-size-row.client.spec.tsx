@@ -11,7 +11,7 @@ import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
 import { allowAllAccess, bindSnapshotSelector } from '@deepseek-ai/dsh-client-test-runtime'
 import { FontSizeRow } from '../src/client/FontSizeRow.tsx'
 import type { FontSizeRowComponentProps } from '../src/client/FontSizeRow.tsx'
-import { createFontRowStore } from '../src/client/settings-store.ts'
+import { createAppearanceRowStore } from '../src/client/settings-store.ts'
 import type { FontRole } from '../src/theme-settings.ts'
 
 // Every fixture carries the resource hook the resources plugin merges into GlobalStandardProps.
@@ -48,8 +48,8 @@ const useSessionStatus: FontSizeRowComponentProps['useSessionStatus'] = selector
 
 function mount(fontSize = 14, role: FontRole = 'text') {
   // Real store instance — the sanctioned zero-machinery path for tests.
-  const store = createFontRowStore().create()
-  store.actions.sync({ text: 14, code: 11, terminal: 13, [role]: fontSize }, { text: '', code: '', terminal: '' }, 0)
+  const store = createAppearanceRowStore().create()
+  store.actions.sync({ ...store.getSnapshot(), fontSizes: { text: 14, code: 11, terminal: 13, [role]: fontSize }, revision: 0 })
   const setFontSize = vi.fn()
   const props: FontSizeRowComponentProps = {
     useSessions: emptySessions(),
@@ -88,7 +88,7 @@ describe('FontSizeRow', () => {
     expect(b.setFontSize).toHaveBeenCalledWith(15)
     // No store write yet: the display is unchanged.
     expect(screen.getByText('14')).toBeDefined()
-    act(() => { b.store.actions.sync({ text: 15, code: 11, terminal: 13 }, { text: '', code: '', terminal: '' }, 1) })
+    act(() => { b.store.actions.sync({ ...b.store.getSnapshot(), fontSizes: { text: 15, code: 11, terminal: 13 }, revision: 1 }) })
     expect(screen.getByText('15')).toBeDefined()
     fireEvent.click(arrow('Decrease font size'))
     expect(b.setFontSize).toHaveBeenCalledWith(14)
@@ -98,7 +98,7 @@ describe('FontSizeRow', () => {
     const b = mount(21)
     fireEvent.click(arrow('Increase font size'))
     expect(b.setFontSize).toHaveBeenCalledWith(22)
-    act(() => { b.store.actions.sync({ text: 22, code: 11, terminal: 13 }, { text: '', code: '', terminal: '' }, 1) })
+    act(() => { b.store.actions.sync({ ...b.store.getSnapshot(), fontSizes: { text: 22, code: 11, terminal: 13 }, revision: 1 }) })
     expect(screen.getByText('22')).toBeDefined()
     expect(arrow('Increase font size').disabled).toBe(true)
     expect(arrow('Decrease font size').disabled).toBe(false)
@@ -106,7 +106,7 @@ describe('FontSizeRow', () => {
     const c = mount(11)
     fireEvent.click(arrow('Decrease font size'))
     expect(c.setFontSize).toHaveBeenCalledWith(10)
-    act(() => { c.store.actions.sync({ text: 10, code: 11, terminal: 13 }, { text: '', code: '', terminal: '' }, 1) })
+    act(() => { c.store.actions.sync({ ...c.store.getSnapshot(), fontSizes: { text: 10, code: 11, terminal: 13 }, revision: 1 }) })
     expect(screen.getByText('10')).toBeDefined()
     expect(arrow('Increase font size').disabled).toBe(false)
     expect(arrow('Decrease font size').disabled).toBe(true)

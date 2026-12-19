@@ -1,6 +1,7 @@
+import styles from './timeline.styles.ts'
 import { useCallback } from 'react'
 import type { ReactNode } from 'react'
-import { Button, IconQuestionOutlineRegular, Tag, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { TooltipContent, UiButton, TooltipTrigger, UiTooltip, IconQuestionOutlineRegular, Tag } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ProgressPrecision } from '../policy.ts'
 import type { IntervalReport, Priority, TimelineView } from '../records.ts'
@@ -53,7 +54,7 @@ export function Details({
     open({ kind: 'report', report })
   }, [open])
   return (
-    <div className="timeline-detail-page">
+    <div className={styles.timelineDetailPage}>
       {target.kind === 'report' ? (
         <ReportDetails
           locale={locale}
@@ -121,15 +122,15 @@ function TaskDetails({
   const measure = measureAll(tree.tasks).get(task.id)
   const group = tree.tasks.some(child => child.parent === task.id && child.status !== 'retired')
   return (
-    <article className="timeline-detail-layout" aria-label={t('details')}>
+    <article className={styles.timelineDetailLayout} aria-label={t('details')}>
       <DetailHeader title={task.title} back={back} t={t}>
         <Tag tone={statusTones[measure?.status ?? task.status]}>{t(measure?.status ?? task.status)}</Tag>
       </DetailHeader>
-      <div className="timeline-detail-scroll">
-        <p className="timeline-eyebrow">{tree.title}</p>
+      <div data-timeline-detail-scroll className={styles.timelineDetailScroll}>
+        <p className={'timeline-eyebrow'}>{tree.title}</p>
         {task.description ? <Markdown text={task.description} t={t} /> : null}
         {task.note ? <Markdown text={task.note} t={t} /> : null}
-        <dl className="timeline-task-metrics">
+        <dl className={styles.timelineTaskMetrics}>
           <div>
             <dt>{t('progress')}</dt>
             <dd>{formatProgress(measure?.progress ?? 0, decimals)}%</dd>
@@ -137,11 +138,14 @@ function TaskDetails({
           <div>
             <dt>
               {t('durationWeight')}
-              <Tooltip label={t('weightHint')} side="top" maxWidth={320} portal openOnClick>
-                <Button className="timeline-icon-button timeline-estimate-help" aria-label={t('weightHint')}>
-                  <IconQuestionOutlineRegular size={14} />
-                </Button>
-              </Tooltip>
+              <UiTooltip openOnClick>
+                <TooltipTrigger asChild>
+                  <UiButton type="button" variant="ghost" className={`${styles.timelineIconButton} ${styles.timelineEstimateHelp}`} aria-label={t('weightHint')}>
+                    <IconQuestionOutlineRegular size={14} />
+                  </UiButton>
+                </TooltipTrigger>
+                <TooltipContent side="top" portal maxWidth={320}>{t('weightHint')}</TooltipContent>
+              </UiTooltip>
             </dt>
             <dd>{formatWeight(task.timeShare)}</dd>
           </div>
@@ -167,7 +171,7 @@ function TaskDetails({
         />
         <TaskHistory locale={locale} task={task} decimals={decimals} t={t} />
       </div>
-      <footer className="timeline-detail-actions">
+      <footer className={styles.timelineDetailActions}>
         <AnnotationEditor
           target={{ kind: 'task', tree: tree.id, task: task.id }}
           {...draft}

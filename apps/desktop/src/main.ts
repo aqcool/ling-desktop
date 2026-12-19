@@ -1,5 +1,7 @@
 /** Electron shell: desktop project ownership, custom protocol, windows, and lifecycle. */
 
+import { resolveDshHome } from '@deepseek-ai/dsh-home-paths'
+import { desktopInstructions } from './instructions.ts'
 import { installFileActions } from './file-actions.ts'
 import { configurationFailure, channelSaveFailure, configurationMessage } from './update-configuration.ts'
 import type { DesktopChannelState, DesktopChannelChangeResult } from '@deepseek-ai/dsh-client-ui-settings-general/types'
@@ -257,7 +259,7 @@ function developmentHostInspectPort(enabled: boolean): number | undefined {
 
 /**
  * Opaque chrome fallback matching the built-in sidebar palette (the resolved
- * `--dsw-static-neutral-bluish-900` / `-50` tokens). An approximation for
+ * `--color-neutral-900` / `-50` tokens). An approximation for
  * custom themes: Windows captions use the renderer's measured palette over
  * windowsAppearance IPC. The Windows workspace base stays opaque and follows
  * the effective light/dark theme; macOS uses it only while minimized or hidden.
@@ -871,7 +873,7 @@ async function main(): Promise<void> {
     const url = new URL(request.url)
     // Shell-owned documents live in the application bundle and never pass through the Host.
     if (url.hostname === 'shell') return serveWebDocument(request, join(app.getAppPath(),
-      url.pathname === '/design-platform.css' ? 'lib/welcome' : 'renderer'))
+      url.pathname === '/theme.css' ? 'lib/welcome' : 'renderer'))
     if (url.hostname === 'app') {
       if (url.pathname === '/' || url.pathname === '/index.html' || url.pathname.startsWith('/assets/')
         || ['/favicon.svg', '/manifest.webmanifest'].includes(url.pathname)) {
@@ -937,6 +939,15 @@ async function main(): Promise<void> {
     return owner
   }
   installFileActions(assertMainApplication, () => hostUrl)
+  const instructions = desktopInstructions(resolveDshHome())
+  ipcMain.handle(DESKTOP_IPC.instructionsRead, (event) => {
+    assertMainApplication(event)
+    return instructions.read()
+  })
+  ipcMain.handle(DESKTOP_IPC.instructionsSave, (event, baseline: string, draft: string) => {
+    assertMainApplication(event)
+    return instructions.save(baseline, draft)
+  })
   ipcMain.on(PLATFORM_IPC.bootstrap, (event) => {
     try { event.returnValue = platformView.bootstrap(event) }
     catch { event.returnValue = null }
@@ -951,6 +962,18 @@ async function main(): Promise<void> {
     platformView.setBounds(platformBounds(bounds))
   })
   ipcMain.handle(PLATFORM_IPC.close, (event) => { assertMainApplication(event); platformView.close() })
+  ipcMain.on(DESKTOP_IPC.applicationIconSet, (event, icon: unknown) => {
+    if (mainWindow === undefined || event.sender !== mainWindow.webContents
+      || event.senderFrame !== mainWindow.webContents.mainFrame
+      || !event.senderFrame.url.startsWith(`${SCHEME}://app/`)) return
+    if (typeof icon !== 'string' || !['fold-indigo', 'fold-coral', 'relay-dark', 'relay-light'].includes(icon)) return
+    const directory = app.isPackaged ? join(process.resourcesPath, 'application-icons')
+      : join(app.getAppPath(), '../../packages/client/ui-theme/src/client/assets/application-icons')
+    const image = nativeImage.createFromPath(join(directory, `${icon}.png`))
+    if (image.isEmpty()) return
+    if (process.platform === 'darwin') app.dock?.setIcon(image)
+    else mainWindow.setIcon(image)
+  })
   // Only the main window may synchronize its palette with the native material.
   ipcMain.on(DESKTOP_IPC.nativeThemeSet, (event, source: unknown) => {
     if (mainWindow === undefined || event.sender !== mainWindow.webContents

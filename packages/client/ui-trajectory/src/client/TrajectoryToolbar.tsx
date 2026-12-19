@@ -1,9 +1,12 @@
 /** Trajectory toolbar: timeline and ledger fold controls. */
 
+import { useCallback } from 'react'
 import type { TranslateNS } from '@deepseek-ai/dsh-client-ui-slots/client'
-import { IconSearchOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, InputGroup, InputGroupAddon, InputGroupInput, UiSwitch, IconSearchOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { NS } from './locales.ts'
-import css from './TrajectoryToolbar.module.css'
+
+const ACTION_CLASS = 'h-7 shrink-0 gap-1 px-2 font-normal'
+const ACTION_ICON_CLASS = 'text-sm font-normal font-mono text-muted-foreground'
 
 export interface TrajectoryToolbarProps {
   /** Whether timeline blocks use recorded durations instead of equal widths. */
@@ -54,20 +57,26 @@ export function TrajectoryToolbar({
   onSearchQueryChange,
   t,
 }: TrajectoryToolbarProps) {
+  const handleUseActualDurationClick = useCallback(() => {
+    onActualDurationChange(!actualDuration)
+  }, [onActualDurationChange, actualDuration])
+  const searchHandlers = {
+    onChange: (event) => { onSearchQueryChange(event.currentTarget.value) },
+  } satisfies React.ComponentProps<typeof InputGroupInput>
   return (
-    <div className={css.root} role="toolbar" aria-label={t('toolbar.aria')}>
-      <div className={css.inner}>
-        <div className={css.actions}>
-          <button
+    <div className="box-border sticky top-0 z-[4] min-h-[var(--dsh-trajectory-toolbar-height)] w-full flex-none border-b border-solid border-border bg-background" role="toolbar" aria-label={t('toolbar.aria')}>
+      <div className="box-border flex min-h-[var(--dsh-trajectory-toolbar-height)] w-full flex-wrap items-center gap-x-2 gap-y-1 px-1.5 py-1">
+        <div className="flex min-w-0 flex-[0_1_auto] flex-wrap items-center gap-0.5">
+          <UiButton variant={actualDuration ? 'secondary' : 'ghost'} size="sm"
             type="button"
-            className={css.toggle}
+            className="h-7 shrink-0 gap-1 px-2 font-normal"
             aria-label={t('toolbar.useActualDuration')}
             aria-pressed={actualDuration}
             title={actualDuration ? t('toolbar.useEqualWidth') : t('toolbar.useActualDuration')}
-            onClick={() => { onActualDurationChange(!actualDuration) }}
+            onClick={handleUseActualDurationClick}
           >
             <svg
-              className={css.toggleIcon}
+              className="size-3 flex-none stroke-current [stroke-width:1.25] [stroke-linecap:round] [stroke-linejoin:round]"
               viewBox="0 0 16 16"
               fill="none"
               aria-hidden="true"
@@ -76,71 +85,59 @@ export function TrajectoryToolbar({
               <path d="M8 4.75V8l2.25 1.5" />
             </svg>
             {t('toolbar.duration')}
-          </button>
-          <button
+          </UiButton>
+          <UiSwitch hidden className="hidden" aria-label={t('toolbar.actualTime')} checked={actualTime} onCheckedChange={onActualTimeChange} />
+          <UiButton variant="ghost" size="sm"
             type="button"
-            className={css.control}
-            role="switch"
-            aria-checked={actualTime}
-            hidden
-            onClick={() => { onActualTimeChange(!actualTime) }}
-          >
-            <span>{t('toolbar.actualTime')}</span>
-            <span className={css.controlTrack} data-on={actualTime || undefined} aria-hidden="true">
-              <span className={css.controlThumb} />
-            </span>
-          </button>
-          <button
-            type="button"
-            className={css.action}
+            className={ACTION_CLASS}
             aria-label={allTurnsCollapsed ? t('toolbar.expandTurns') : t('toolbar.collapseTurns')}
             aria-pressed={allTurnsCollapsed}
             title={allTurnsCollapsed ? t('toolbar.expandTurns') : t('toolbar.collapseTurns')}
             onClick={onToggleAllTurns}
           >
-            <span className={css.actionIcon} aria-hidden="true">
+            <span className={ACTION_ICON_CLASS} aria-hidden="true">
               {allTurnsCollapsed ? '⊞' : '⊟'}
             </span>
             {t('toolbar.turns')}
-          </button>
-          <button
+          </UiButton>
+          <UiButton variant="ghost" size="sm"
             type="button"
-            className={css.action}
+            className={ACTION_CLASS}
             aria-label={allAssistantsCollapsed ? t('toolbar.expandCalls') : t('toolbar.collapseCalls')}
             aria-pressed={allAssistantsCollapsed}
             title={allAssistantsCollapsed ? t('toolbar.expandCalls') : t('toolbar.collapseCalls')}
             onClick={onToggleAllAssistants}
           >
-            <span className={css.actionIcon} aria-hidden="true">
+            <span className={ACTION_ICON_CLASS} aria-hidden="true">
               {allAssistantsCollapsed ? '⊞' : '⊟'}
             </span>
             {t('toolbar.calls')}
-          </button>
-          <button
+          </UiButton>
+          <UiButton variant="ghost" size="sm"
             type="button"
-            className={css.action}
+            className={ACTION_CLASS}
             aria-label={allSubCallsCollapsed ? t('toolbar.expandSubCalls') : t('toolbar.collapseSubCalls')}
             aria-pressed={allSubCallsCollapsed}
             title={allSubCallsCollapsed ? t('toolbar.expandSubCalls') : t('toolbar.collapseSubCalls')}
             onClick={onToggleAllSubCalls}
           >
-            <span className={css.actionIcon} aria-hidden="true">
+            <span className={ACTION_ICON_CLASS} aria-hidden="true">
               {allSubCallsCollapsed ? '⊞' : '⊟'}
             </span>
             {t('toolbar.subCalls')}
-          </button>
+          </UiButton>
         </div>
-        <div className={css.search}>
-          <IconSearchOutlineRegular size={11} className={css.searchIcon} />
-          <input
+        <InputGroup className="ml-auto h-7 min-w-[84px] flex-[0_1_164px]">
+          <InputGroupAddon className="py-0"><IconSearchOutlineRegular /></InputGroupAddon>
+          <InputGroupInput
             type="search"
-            className={css.searchInput}
+            className="h-full min-w-0 [&::-webkit-search-cancel-button]:size-3 [&::-webkit-search-cancel-button]:cursor-pointer"
             aria-label={t('toolbar.search')}
             placeholder={t('toolbar.searchPlaceholder')}
             value={searchQuery}
-            onChange={(event) => { onSearchQueryChange(event.currentTarget.value) }}
+            {...searchHandlers}
           />
-        </div>
+        </InputGroup>
       </div>
     </div>
   )

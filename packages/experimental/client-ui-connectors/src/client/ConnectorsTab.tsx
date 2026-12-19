@@ -4,7 +4,7 @@
  * profile does not hold.
  */
 import { useCallback, useEffect, type ReactNode } from 'react'
-import { Button, Switch } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiSwitch, UiButton } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { InjectFace, PropsLocale, PropsRenderSlots, PropsRuntime, Translate } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { PluginTabProps } from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
 import { assertNever } from '@deepseek-ai/dsh-util-values'
@@ -20,7 +20,7 @@ import { CONNECTORS, type Connector, type ConnectorId } from './connectors.ts'
 import type { ConnectorsFace, ConnectorStatus } from './connectors-store.ts'
 import type { CustomServersView } from './CustomServersSection.tsx'
 import type { ConnectorsLocaleKey } from './locales.ts'
-import css from './ConnectorsTab.module.css'
+import css from './ConnectorsTab.styles.ts'
 
 /** Each connector's brand icon, the same file its bundle declares. */
 const ICONS: Readonly<Record<ConnectorId, string>> = {
@@ -102,7 +102,7 @@ export function ConnectorsTab(props: ConnectorsTabProps): ReactNode {
         ? (
           <p className={css.notice} role="alert">
             {t('loadFailed')}
-            <Button variant="ghost" size="sm" onClick={retry}>{t('retry')}</Button>
+            <UiButton type="button" variant="ghost" size="sm" onClick={retry}>{t('retry')}</UiButton>
           </p>
         )
         : null}
@@ -142,17 +142,20 @@ function ConnectorRow({ connector, status, busy, version, t, install, openPackag
     if (version === undefined) return
     install({ spec: `${packageName}@${version}`, title, version })
   }, [install, packageName, title, version])
+  const openTitleHandlers = {
+    onClick: () => {
+      if (installed) openPackage(packageName)
+      else openPage(`${CONNECTOR_PAGE}${id}`)
+    },
+  } satisfies React.ComponentProps<typeof UiButton>
   return (
     <li className={listed ? `${css.row} ${css.link}` : css.row} data-connector={id}>
       <span className={css.icon} aria-hidden="true"><img src={ICONS[id]} width={36} height={36} alt="" /></span>
       <div className={css.main}>
         {listed
           ? (
-            <button type="button" className={`${css.title} ${css.open}`} aria-label={t('openTitle', { name: title })}
-              onClick={() => {
-                if (installed) openPackage(packageName)
-                else openPage(`${CONNECTOR_PAGE}${id}`)
-              }}>{title}</button>
+            <UiButton variant="ghost" size="sm" type="button" className={`${css.title} ${css.open}`} aria-label={t('openTitle', { name: title })}
+              {...openTitleHandlers}>{title}</UiButton>
           )
           : <span className={css.title}>{title}</span>}
         <span className={css.description}>{t(`${id}.description`)}</span>
@@ -160,16 +163,16 @@ function ConnectorRow({ connector, status, busy, version, t, install, openPackag
       <div className={css.end}>
         {installed
           ? (
-            <Switch checked={status === 'enabled'} label={title} disabled={busy}
-              onChange={onToggle} />
+            <UiSwitch checked={status === 'enabled'} aria-label={title} disabled={busy}
+              onCheckedChange={onToggle} />
           )
           : null}
         {status === 'missing' && version !== undefined
           ? (
-            <Button variant="outline" size="sm" aria-label={t('installTitle', { name: title })}
+            <UiButton type="button" variant="outline" size="sm" aria-label={t('installTitle', { name: title })}
               onClick={installConnector}>
               {t('install')}
-            </Button>
+            </UiButton>
           )
           : null}
       </div>

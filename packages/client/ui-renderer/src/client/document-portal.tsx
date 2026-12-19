@@ -32,7 +32,7 @@ export function createDocumentPortal(doc: Document): FC<DocumentPortalProps> {
     const [layer] = useState(() => {
       const wrapper = doc.createElement('div')
       wrapper.setAttribute('data-document-portal', '')
-      wrapper.style.display = 'contents'
+      wrapper.className = 'contents'
       return wrapper
     })
     useKeyDown(doc, onKeyDownCapture, true)

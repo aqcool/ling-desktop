@@ -4,7 +4,6 @@ import type { FactoryComponentPropsOf } from '@deepseek-ai/dsh-client-ui-slots/c
 import { HoverCardGroup, ReferenceChip, UserTextRun } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { UserTextNodeProps } from '../contract/slots.ts'
 import type { UserTextNode } from '../contract/user-text.ts'
-import css from './UserText.module.css'
 
 type UserTextOwner = Parameters<FactoryComponentPropsOf<'conversation.user.text'>['renderSlot']>[1]
 
@@ -42,7 +41,7 @@ export function UserText({
       })}
     </Fragment>
   })}</>, [nodes, text, interactive, renderSlot])
-  return <HoverCardGroup as="span" className={ellipsis ? css.ellipsis : css.root}>{content}</HoverCardGroup>
+  return <HoverCardGroup as="span" className={ellipsis ? 'block min-w-0 max-w-full truncate' : 'contents'}>{content}</HoverCardGroup>
 }
 
 /**

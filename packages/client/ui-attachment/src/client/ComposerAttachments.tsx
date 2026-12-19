@@ -2,18 +2,25 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type {
   ComposerAttachment, ComposerAttachmentsProps, ComposerImageAttachment,
 } from '@deepseek-ai/dsh-client-ui-conversation/client'
-import {
-  IconCloseFillRegular, IconRefreshOutlineRegular, IconWarningOutlineRegular, Tooltip,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { TooltipContent, TooltipTrigger, UiTooltip, UiButton, IconCloseFillRegular, IconRefreshOutlineRegular, IconWarningOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { AttachmentRail } from '../AttachmentRail.tsx'
 import type { AttachmentRailItem } from '../AttachmentRail.tsx'
 import { DropOverlay } from '../DropOverlay.tsx'
 import { FileCard } from '../FileCard.tsx'
-import { ImageLightbox } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { ImageLightbox, pulseMotion } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { attachmentRailLabels, dropOverlayLabels, fileCardLabels, lightboxLabels } from './labels.ts'
 import { installDocumentDropEvents } from './drop-events.ts'
 import type { InjectFace } from '@deepseek-ai/dsh-client-ui-slots/client'
-import css from './ComposerAttachments.module.css'
+
+const RAIL_CLASS = '-mb-1.5 min-w-0 px-2.5 pt-0.5'
+const IMAGE_ITEM_CLASS = 'group relative size-16'
+const THUMBNAIL_CLASS = 'size-16 cursor-zoom-in overflow-hidden p-0 [&_img]:block [&_img]:size-full [&_img]:object-cover'
+const THUMBNAIL_FAILED_CLASS = 'cursor-pointer border-destructive [&_img]:opacity-40'
+const THUMBNAIL_REFUSED_CLASS = 'cursor-default'
+const FAILURE_GLYPH_CLASS = 'absolute inset-0 grid place-items-center text-destructive'
+const PROGRESS_TRACK_CLASS = 'pointer-events-none absolute inset-x-2 bottom-1.5 h-0.5 overflow-hidden rounded-xs bg-muted'
+const PROGRESS_BAR_CLASS = 'block h-full w-[35%] rounded-[inherit] bg-primary'
+const REMOVE_CLASS = 'absolute top-1 right-1 z-[1] grid size-[18px] place-items-center p-0 opacity-0 transition-opacity duration-200 ease-in-out  focus-visible:opacity-100 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:none),(pointer:coarse)]:opacity-100 motion-reduce:transition-none'
 
 /** Rail item retaining its browser-owned attachment for callbacks. */
 interface ComposerRailItem extends AttachmentRailItem {
@@ -67,64 +74,76 @@ function ComposerRailCard({ attachment, uploads, t, uploadFailureText, onRemove,
   const refusal = upload?.status === 'error' && upload.reason !== undefined
     ? uploadFailureText(upload.reason)
     : undefined
+  const retryHandlers = { onClick: () => { onRetry(attachment.id) } }
+  const openOriginalHandlers = { onClick: () => { onOpenPreview(attachment) } }
+  const removeHandlers = { onClick: () => { onRemove(attachment.id) } }
   return (
-    <div className={css.imageItem}>
+    <div className={IMAGE_ITEM_CLASS}>
       {refusal !== undefined
         ? (
-          <Tooltip label={refusal} side="top" delayMs={300} portal openOnClick>
-            <button
-              type="button"
-              className={`${css.thumbnail} ${css.thumbnailFailed} ${css.thumbnailRefused}`}
-              aria-label={refusal}
-            >
-              <img src={attachment.previewUrl} alt="" />
-              <span className={css.failureGlyph} aria-hidden><IconWarningOutlineRegular size={16} /></span>
-            </button>
-          </Tooltip>
+          <UiTooltip delayMs={300} openOnClick>
+            <TooltipTrigger asChild>
+              <UiButton variant="ghost" size="sm"
+                type="button"
+                className={`${THUMBNAIL_CLASS} ${THUMBNAIL_FAILED_CLASS} ${THUMBNAIL_REFUSED_CLASS}`}
+                aria-label={refusal}
+              >
+                <img src={attachment.previewUrl} alt="" />
+                <span className={FAILURE_GLYPH_CLASS} aria-hidden><IconWarningOutlineRegular size={16} /></span>
+              </UiButton>
+            </TooltipTrigger>
+            <TooltipContent side="top" portal>{refusal}</TooltipContent>
+          </UiTooltip>
         )
         : upload?.status === 'error'
           ? (
-            <Tooltip label={t('file.uploadFailed')} side="top" delayMs={300} portal>
-              <button
-                type="button"
-                className={`${css.thumbnail} ${css.thumbnailFailed}`}
-                aria-label={t('file.retry', { name })}
-                onClick={() => { onRetry(attachment.id) }}
-              >
-                <img src={attachment.previewUrl} alt="" />
-                <span className={css.failureGlyph} aria-hidden><IconRefreshOutlineRegular size={16} /></span>
-              </button>
-            </Tooltip>
+            <UiTooltip delayMs={300}>
+              <TooltipTrigger asChild>
+                <UiButton variant="ghost" size="sm"
+                  type="button"
+                  className={`${THUMBNAIL_CLASS} ${THUMBNAIL_FAILED_CLASS}`}
+                  aria-label={t('file.retry', { name })}
+                  {...retryHandlers}
+                >
+                  <img src={attachment.previewUrl} alt="" />
+                  <span className={FAILURE_GLYPH_CLASS} aria-hidden><IconRefreshOutlineRegular size={16} /></span>
+                </UiButton>
+              </TooltipTrigger>
+              <TooltipContent side="top" portal>{t('file.uploadFailed')}</TooltipContent>
+            </UiTooltip>
           )
           : (
-            <button
+            <UiButton variant="ghost" size="sm"
               type="button"
-              className={css.thumbnail}
+              className={THUMBNAIL_CLASS}
               title={t('image.openOriginal')}
               aria-busy={upload?.status === 'uploading'}
-              onClick={() => { onOpenPreview(attachment) }}
+              {...openOriginalHandlers}
             >
               <img src={attachment.previewUrl} alt={name} />
-            </button>
+            </UiButton>
           )}
       {upload?.status === 'uploading' && (
-        <span className={css.progressTrack} aria-hidden>
+        <span className={PROGRESS_TRACK_CLASS} aria-hidden>
           <span
-            className={css.progressBar}
+            ref={upload.total === undefined || upload.total <= 0 ? pulseMotion : undefined}
+            className={upload.total === undefined || upload.total <= 0
+              ? PROGRESS_BAR_CLASS
+              : `${PROGRESS_BAR_CLASS} transition-[width] duration-200`}
             style={upload.total === undefined || upload.total <= 0
               ? undefined
               : { width: `${String(Math.min(1, upload.loaded / upload.total) * 100)}%` }}
           />
         </span>
       )}
-      <button
+      <UiButton variant="ghost" size="icon-sm"
         type="button"
-        className={css.remove}
+        className={REMOVE_CLASS}
         aria-label={t('image.remove', { name })}
-        onClick={() => { onRemove(attachment.id) }}
+        {...removeHandlers}
       >
         <IconCloseFillRegular size={12} />
-      </button>
+      </UiButton>
     </div>
   )
 }
@@ -173,7 +192,7 @@ export function ComposerAttachments({
         />
       )}
       {railItems.length > 0 && (
-        <div className={css.rail}>
+        <div className={RAIL_CLASS}>
           <AttachmentRail
             items={railItems}
             labels={attachmentRailLabels(t)}

@@ -5,7 +5,7 @@ import type { OfficeSelectionCommand } from '../types.ts'
 import { parseCallbackRectangle, parseCellCursor, parseGraphicSelection } from './selection.ts'
 import type { Rect } from '../types.ts'
 import { contentPoint } from './content-view.ts'
-import css from './Selection.module.css'
+import css from './Selection.styles.ts'
 
 interface OfficePointer {
   op: 'mouse'

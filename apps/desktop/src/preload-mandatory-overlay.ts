@@ -4,6 +4,8 @@ import { MANDATORY_IPC } from './mandatory-update-ipc.ts'
 import type { MandatoryUpdateView } from './mandatory-update-window.ts'
 import { WINDOWS_TITLEBAR_HEIGHT } from './windows-layout.ts'
 
+declare const __DSH_MANDATORY_CSS__: string
+
 /** Keep update actions on a private channel to the shell frame; the shared product DOM is not a tamper-proof display. */
 export function installMandatoryUpdateOverlay(): void {
   let disposed = false
@@ -26,13 +28,15 @@ export function installMandatoryUpdateOverlay(): void {
     closing = undefined
     if (frame === undefined) {
       host = document.createElement('div')
-      host.style.cssText = `position:fixed;top:${WINDOWS_TITLEBAR_HEIGHT}px;left:0;right:0;bottom:0;z-index:2147483647`
+      host.style.setProperty('--caption-height', `${WINDOWS_TITLEBAR_HEIGHT}px`)
       const shadow = host.attachShadow({ mode: 'closed' })
+      const style = document.createElement('style')
+      style.textContent = typeof __DSH_MANDATORY_CSS__ === 'string' ? __DSH_MANDATORY_CSS__ : ''
       frame = document.createElement('iframe')
       frame.title = state.locale.messages.mandatoryTitle
-      frame.style.cssText = 'display:block;width:100%;height:100%;border:0;background:transparent'
+      frame.className = 'fixed inset-x-0 top-(--caption-height) z-[2147483647] block h-[calc(100%_-_var(--caption-height))] w-full border-0 bg-transparent'
       frame.src = 'dsh-app://shell/mandatory-update.html'
-      shadow.append(frame)
+      shadow.append(style, frame)
       document.documentElement.append(host)
       frame.addEventListener('load', () => {
         port?.close()

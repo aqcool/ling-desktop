@@ -67,7 +67,7 @@ describe.skipIf(MODE === 'record')('web e2e: recorded collapse timing', () => {
     if (MODE !== 'record') await pinBrowserClock(page)
     tripwire = watchConsole(page)
     await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
-    await page.getByRole('button', { name: 'Account menu', exact: true }).waitFor()
+    await page.getByRole('button', { name: 'Settings', exact: true }).waitFor()
   })
 
   afterAll(async () => {
@@ -95,7 +95,7 @@ describe.skipIf(MODE === 'record')('web e2e: recorded collapse timing', () => {
       await expect.poll(() => scaffold.ctx.settings.describe().find(row => row.ns === 'ui-chat')?.value, UI_WAIT)
         .toMatchObject({ transcriptView: choice.toLowerCase() })
     }
-    await dialog.getByRole('button', { name: 'Close', exact: true }).click()
+    await dialog.getByRole('button', { name: 'Back to workspace', exact: true }).click()
   }
 
   async function capture(name: string): Promise<void> {

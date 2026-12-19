@@ -1,9 +1,16 @@
 import type { ContextMenuBindings } from '@deepseek-ai/dsh-client-ui-context-menu/client'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { ImageAttachmentRef } from '@deepseek-ai/dsh-attachment'
-import { IconLoadingOutlineRegular, IconRefreshOutlineRegular, DraggableImage, ImageLightbox, type FileDragActions } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import {
+  UiButton, IconLoadingOutlineRegular, IconRefreshOutlineRegular, DraggableImage, ImageLightbox, type FileDragActions,
+  spinMotion,
+} from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { MessageImageLabels } from '@deepseek-ai/dsh-client-ui-conversation/client'
-import css from './MessageImage.module.css'
+
+const GALLERY_CLASS = 'flex max-w-full flex-wrap gap-2.5 data-[align=end]:justify-end data-[align=end]:self-end data-[align=start]:justify-start data-[align=start]:self-start'
+const FRAME_CLASS = 'grid flex-none h-auto min-h-11 min-w-11 cursor-zoom-in place-items-center overflow-hidden p-0 data-[variant=tile]:size-16'
+const LOADING_CLASS = 'text-xs leading-4.5 text-muted-foreground'
+const ERROR_CLASS = 'h-auto max-w-[240px] whitespace-normal data-[variant=tile]:size-16'
 
 export type { MessageImageLabels } from '@deepseek-ai/dsh-client-ui-conversation/client'
 
@@ -117,41 +124,40 @@ export function MessageImage({ image, load, variant, labels, fileDrag, getTrigge
   } })
   const loadingThumbnail = variant === 'thumbnail' && src === null
   if (error) return (
-    <button
+    <UiButton variant="outline" size="sm"
       type="button"
-      className={css.error}
+      className={ERROR_CLASS}
       data-variant={variant}
       title={variant === 'thumbnail' ? labels.loadFailed : undefined}
       aria-label={variant === 'thumbnail' ? labels.loadFailed : undefined}
-      onClick={request}
-    >
+      onClick={request}>
       {variant === 'thumbnail'
         ? <span aria-hidden="true"><IconRefreshOutlineRegular /></span>
         : labels.loadFailed}
-    </button>
+    </UiButton>
   )
+  const buttonHandlers = { onClick: () => { if (src !== null) setOpen(true) } } satisfies React.ComponentProps<typeof UiButton>
   return (
     <>
-      <button
+      <UiButton variant="outline" size="sm"
         type="button"
-        className={css.frame}
+        className={FRAME_CLASS}
         data-variant={variant}
         style={fit === undefined ? undefined : { width: fit.width, height: fit.height }}
         title={loadingThumbnail ? labels.loading : labels.open}
         aria-label={loadingThumbnail ? labels.loading : labels.openNamed(label)}
         aria-busy={loadingThumbnail || undefined}
         {...contextMenuProps}
-        onClick={() => { if (src !== null) setOpen(true) }}
-      >
+        {...buttonHandlers}>
         {src === null
           ? (
-            <span className={css.loading} aria-hidden={loadingThumbnail || undefined}>
-              {loadingThumbnail ? <IconLoadingOutlineRegular className={css.spinner} /> : labels.loading}
+            <span className={LOADING_CLASS} aria-hidden={loadingThumbnail || undefined}>
+              {loadingThumbnail ? <IconLoadingOutlineRegular ref={spinMotion} /> : labels.loading}
             </span>
           )
           : <DraggableImage fileDrag={fileDrag} src={src} alt={label} name={preview?.name ?? attachment?.name ?? 'image'}
             style={fit === undefined ? undefined : { objectPosition: fit.objectPosition }} />}
-      </button>
+      </UiButton>
       {open && src !== null && <ImageLightbox src={src} alt={label} labels={labels.lightbox} onClose={close}
         contextMenuProps={contextMenuProps} />}
     </>
@@ -173,7 +179,7 @@ export function ImageGallery({ images, load, align, compact = false, thumbnail =
   if (images.length === 0) return null
   const variant = thumbnail ? 'thumbnail' : compact || images.length > 1 ? 'tile' : 'single'
   return (
-    <div className={css.gallery} data-align={align}>
+    <div className={GALLERY_CLASS} data-align={align}>
       {images.map((image, index) => (
         <MessageImage
           key={`${'attachment' in image ? image.attachment.attachmentId : image.preview.url}:${index}`}

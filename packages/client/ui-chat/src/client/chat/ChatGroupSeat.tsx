@@ -1,6 +1,6 @@
 /** Stable process container; display policy changes visibility, never member parents. */
 import { memo, useCallback, useEffect, useId, useRef, useState, type ComponentProps, type ReactNode } from 'react'
-import {
+import { UiButton,
   IconAgentsOutlineRegular, IconApiOutlineRegular, IconBrowseOutlineRegular, IconChevronDownOutlineRegular,
   IconChevronUpOutlineRegular, IconCodeOutlineRegular, IconContextInjectionOutlineRegular, IconEditOutlineRegular,
   IconGlobeOutlineRegular, IconPlanOutlineRegular, IconQuestionOutlineRegular, IconSearchOutlineRegular, IconSparkleRegular,
@@ -17,7 +17,17 @@ import { chatRenderKey } from './render-entry.ts'
 import { processTitle, stepRunsGrouped, thinkingTitle } from './step-process.ts'
 import { useDisclosure } from './use-disclosure.ts'
 import { useProcessScroll } from './use-process-scroll.ts'
-import css from './ChatGroupSeat.module.css'
+
+const TITLE_CLASS = 'group flex max-w-full items-center gap-1.5 p-0 text-left text-[length:var(--dsh-content-font-size,var(--text-sm))] duration-100 ease-out aria-[expanded=true]:pb-2 motion-reduce:transition-none'
+const LEADING_CLASS = 'relative inline-flex size-4 flex-none items-center justify-center text-inherit [&_svg]:size-3.5 [&_svg[width="16"]]:size-4'
+const ACTIVITY_ICON_CLASS = 'absolute inset-0 inline-flex items-center justify-center opacity-100 transition-opacity duration-100 ease-out group-focus-visible:opacity-0 group-aria-[expanded=true]:opacity-0 [@media(hover:hover)]:group-hover:opacity-0 motion-reduce:transition-none'
+const CHEVRON_CLASS = 'absolute inset-0 inline-flex items-center justify-center opacity-0 transition-opacity duration-100 ease-out group-focus-visible:opacity-100 group-aria-[expanded=true]:opacity-100 [@media(hover:hover)]:group-hover:opacity-100 motion-reduce:transition-none'
+const BODY_CLASS = 'max-h-[min(400px,50vh)] overflow-y-auto overscroll-y-auto [scrollbar-gutter:stable]'
+const EXPANDED_BODY_CLASS = 'max-h-none overflow-visible [scrollbar-gutter:auto]'
+const FADE_TOP_CLASS = '[mask-image:linear-gradient(to_bottom,transparent_0,#000_24px,#000_100%)]'
+const FADE_BOTTOM_CLASS = '[mask-image:linear-gradient(to_bottom,#000_0,#000_calc(100%-24px),transparent_100%)]'
+const FADE_BOTH_CLASS = '[mask-image:linear-gradient(to_bottom,transparent_0,#000_24px,#000_calc(100%-24px),transparent_100%)]'
+const CONTENT_CLASS = 'flex flex-col [&>*]:shrink-0 [&>:not([hidden]):not(:empty)~[data-chat-flow-key]:not([hidden]):not(:empty)]:mt-1 [[data-chat-motion]_&>[data-chat-flow-key]:not([data-chat-motion])]:[transition:margin-top_160ms_cubic-bezier(0.4,0,0.2,1)] motion-reduce:[[data-chat-motion]_&>[data-chat-flow-key]:not([data-chat-motion])]:transition-none'
 
 type SeatProps = Omit<ComponentProps<typeof ChatNodeSeat>, 'nodeKey' | 'groupPart'>
 type ChatGroupSeatProps = SeatProps & {
@@ -117,19 +127,22 @@ const ProcessGroupHeader = memo(function ProcessGroupHeader({ groupKey, useChatG
   const detail = detailed && !data.closed ? live.detail : ''
   const title = detail === '' ? label : `${label}${t('message.turnProcess.separator')}${detail}`
   const activity = data.closed ? data.summary.counts[0]?.kind ?? 'thinking' : live.activity
+  const buttonHandlers = {
+    onClick: (event) => { event.currentTarget.focus(); toggle() },
+  } satisfies React.ComponentProps<typeof UiButton>
   return (
-    <button type="button" className={css.title} aria-expanded={open} aria-controls={bodyId}
-      data-process-activity={activity} onClick={(event) => { event.currentTarget.focus(); toggle() }}>
-      <span className={css.leading} aria-hidden="true">
-        <span className={css.activityIcon} data-step-process-icon>{PROCESS_ICONS[activity]}</span>
-        <span className={css.chevron} data-step-process-chevron>
+    <UiButton variant="ghost" size="sm" type="button" className={TITLE_CLASS} aria-expanded={open} aria-controls={bodyId}
+      data-process-activity={activity} {...buttonHandlers}>
+      <span className={LEADING_CLASS} aria-hidden="true">
+        <span className={ACTIVITY_ICON_CLASS} data-step-process-icon>{PROCESS_ICONS[activity]}</span>
+        <span className={CHEVRON_CLASS} data-step-process-chevron>
           {open ? <IconChevronUpOutlineRegular /> : <IconChevronDownOutlineRegular />}
         </span>
       </span>
       <TextShimmer active={!data.closed}>
-        <TextShimmer className={css.label}>{title}</TextShimmer>
+        <TextShimmer className="min-w-0 truncate">{title}</TextShimmer>
       </TextShimmer>
-    </button>
+    </UiButton>
   )
 })
 
@@ -189,10 +202,18 @@ export const ChatGroupSeat = memo(function ChatGroupSeat({ groupKey, useChatGrou
   if (shownCap !== undefined && shownCap !== closingCap) setClosingCap(shownCap)
   if (members === undefined) return null
   const capped = grouped && (!deferCompletedTurns || (shownCap ?? closingCap))
-  const classes = [css.body, !capped ? css.expandedBody : '',
-    capped && edges.canScrollUp ? css.fadeTop : '', capped && edges.canScrollDown ? css.fadeBottom : '']
+  const fadeClass = capped
+    ? edges.canScrollUp && edges.canScrollDown
+      ? FADE_BOTH_CLASS
+      : edges.canScrollUp
+        ? FADE_TOP_CLASS
+        : edges.canScrollDown
+          ? FADE_BOTTOM_CLASS
+          : ''
+    : ''
+  const classes = [BODY_CLASS, !capped ? EXPANDED_BODY_CLASS : '', fadeClass].filter(Boolean)
   return (
-    <div ref={rootRef} className={css.root} data-chat-group-key={groupKey}
+    <div ref={rootRef} className="min-w-0" data-chat-group-key={groupKey}
       data-chat-flow-key={groupKey} data-chat-anchor-key={`group:${groupKey}`} data-chat-turn={turn}
       data-chat-paging-anchor={grouped && !open || undefined}
       data-step-process data-group-expanded-mode={!grouped || undefined}>
@@ -203,7 +224,7 @@ export const ChatGroupSeat = memo(function ChatGroupSeat({ groupKey, useChatGrou
       <div ref={bodyRef} id={bodyId} className={classes.join(' ')} data-step-process-body
         data-scroll-up={edges.canScrollUp || undefined} data-scroll-down={edges.canScrollDown || undefined}
         {...events}>
-        <div ref={contentRef} className={css.content} data-step-process-content data-chat-flow="">
+        <div ref={contentRef} className={CONTENT_CLASS} data-step-process-content data-chat-flow="">
           <GroupMembers {...props} members={members} />
         </div>
       </div>

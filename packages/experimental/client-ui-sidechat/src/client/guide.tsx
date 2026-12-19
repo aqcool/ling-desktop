@@ -2,12 +2,12 @@
 import { useCallback, type ReactNode } from 'react'
 import type { ShortcutCatalogEntry, ShortcutCommandId } from '@deepseek-ai/dsh-client-shortcuts/client'
 import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
-import { ShortcutKeys, type IconProps } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, ShortcutKeys, type IconProps } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { SidebarRightPlacement } from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
 import type {} from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
 import type { InjectFace, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import css from './views.module.css'
+import css from './views.styles.ts'
 
 /** Global shortcut command identifier for branching the on-screen Session into a side conversation. */
 export const SIDECHAT_SHORTCUT_ID = 'sidechat.new' as ShortcutCommandId
@@ -53,13 +53,12 @@ export function SidechatGuideEntry({
     openFromGuide(sessionId, { replaceTab: tab.id })
   }, [openFromGuide, sessionId, tab.id])
   return (
-    <button
+    <UiButton variant="ghost" size="sm"
       type="button"
       className={css.guideEntry}
       data-sidebar-right-guide-entry={kind}
       aria-keyshortcuts={shortcut?.aria}
-      onClick={onPick}
-    >
+      onClick={onPick}>
       <span className={css.guideIcon} aria-hidden="true">
         <SidechatGuideArtwork size={description === undefined ? 22 : 26} />
       </span>
@@ -68,6 +67,6 @@ export function SidechatGuideEntry({
         {description !== undefined && <span className={css.guideDescription}>{description}</span>}
       </span>
       {shortcut !== undefined && shortcut.keys.length > 0 && <ShortcutKeys keys={shortcut.keys} />}
-    </button>
+    </UiButton>
   )
 }

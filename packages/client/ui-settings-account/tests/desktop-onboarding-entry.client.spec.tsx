@@ -98,11 +98,11 @@ it('shows the artwork of the theme palette it reads through useTheme', () => {
 
 it('retains the last page while successful completion reveals the workspace', () => {
   const view = mount()
-  expect(appRoot.style.opacity).toBe('0')
+  expect(appRoot.hasAttribute('data-onboarding')).toBe(true)
   view.finish()
   expect(screen.getByRole('heading', { name: `${zh.onboardingWelcome} ${zh.onboardingBrand}` })).toBeTruthy()
   expect(document.querySelector('[data-exiting]')).not.toBeNull()
-  expect(appRoot.style.opacity).toBe('')
+  expect(appRoot.hasAttribute('data-onboarding')).toBe(false)
   expect(appRoot.inert).toBe(true)
   act(() => { vi.advanceTimersByTime(179) })
   expect(document.querySelector('[data-exiting]')).not.toBeNull()
@@ -118,7 +118,7 @@ it('keeps a failed completion visible and the workspace hidden', () => {
   expect(screen.getByRole('heading', { name: `${zh.onboardingWelcome} ${zh.onboardingBrand}` })).toBeTruthy()
   expect(document.querySelector('[data-exiting]')).toBeNull()
   expect(appRoot.inert).toBe(true)
-  expect(appRoot.style.opacity).toBe('0')
+  expect(appRoot.hasAttribute('data-onboarding')).toBe(true)
 })
 
 it('waits for completion confirmation after the settings stream first reports done', () => {
@@ -127,7 +127,7 @@ it('waits for completion confirmation after the settings stream first reports do
   expect(screen.getByRole('heading')).toBeTruthy()
   expect(screen.getByRole('button', { name: zh.onboardingStart }).hasAttribute('disabled')).toBe(true)
   expect(document.querySelector('[data-exiting]')).toBeNull()
-  expect(appRoot.style.opacity).toBe('0')
+  expect(appRoot.hasAttribute('data-onboarding')).toBe(true)
   act(() => { vi.advanceTimersByTime(200) })
   expect(appRoot.inert).toBe(true)
   view.finish()
@@ -159,7 +159,7 @@ it.each([false, true])('removes onboarding immediately on sign-out, including du
   view.signOut()
   expect(screen.queryByRole('heading')).toBeNull()
   expect(appRoot.inert).toBe(false)
-  expect(appRoot.style.opacity).toBe('')
+  expect(appRoot.hasAttribute('data-onboarding')).toBe(false)
   expect(vi.getTimerCount()).toBe(0)
 })
 
@@ -170,13 +170,13 @@ it('cancels pending completion teardown when the entry unmounts', () => {
   view.unmount()
   expect(vi.getTimerCount()).toBe(0)
   expect(appRoot.inert).toBe(false)
-  expect(appRoot.style.opacity).toBe('')
+  expect(appRoot.hasAttribute('data-onboarding')).toBe(false)
 })
 
 it.each([false, true])('covers the workspace until initial onboarding eligibility resolves (completed=%s)', (done) => {
   const view = mount(done, true)
   expect(appRoot.inert).toBe(true)
-  expect(appRoot.style.opacity).toBe('0')
+  expect(appRoot.hasAttribute('data-onboarding')).toBe(true)
   expect(screen.getByRole('status').textContent).toBe(zh.onboardingLoading)
   view.resolve()
   expect(screen.queryByRole('status')).toBeNull()

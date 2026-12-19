@@ -1,7 +1,8 @@
 /** The authenticated device directory and its device-specific sign-out confirmations. */
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type RefObject } from 'react'
 import {
-  Button, IconGlobeOutlineRegular, IconRemoteConnectionOutlineRegular, isBehindModal, Modal,
+  DialogContent, Dialog, DialogFooter, DialogHeader, DialogTitle, UiButton, IconGlobeOutlineRegular, IconRemoteConnectionOutlineRegular,
+  isBehindModal,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { LocaleSnapshot } from '@deepseek-ai/dsh-client-locale/client'
 import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
@@ -11,8 +12,6 @@ import type {} from '@deepseek-ai/dsh-device-hub/client'
 import type { DeviceOperationsFace } from './device-operations.ts'
 import type {} from './device-locales.ts'
 import type { RemoteConnectionExtensionProps } from './slots.ts'
-import css from './DeviceSection.module.css'
-import panel from './RemoteConnectionSection.module.css'
 
 type Copy = PropsLocale<'remoteDevices'>
 type Props = Copy & Pick<RemoteConnectionExtensionProps, 'useResource'>
@@ -88,18 +87,18 @@ export function DeviceSection({ useResource, useDeviceLogout, logoutDevice, useL
   }, [directory.status])
 
   if (devices?.length === 0) return null
-  return <section ref={section} className={`${panel.section} ${css.section}`} aria-labelledby={title}>
-    <h3 ref={heading} id={title} className={panel.methodTitle} tabIndex={-1}>{t('title')}</h3>
-    {directory.status === 'loading' && <div role="status" aria-label={t('loading')} aria-busy="true" className={`${panel.cardSurface} ${css.collection}`}>
-      <div className={css.skeleton} aria-hidden="true"><i /><i /><i /></div>
+  return <section ref={section} className="@container/devices flex flex-col w-full min-w-0 text-foreground gap-3 [--identity-indent:26px]" aria-labelledby={title}>
+    <h3 ref={heading} id={title} className="m-0 text-sm leading-5.5 font-medium" tabIndex={-1}>{t('title')}</h3>
+    {directory.status === 'loading' && <div role="status" aria-label={t('loading')} aria-busy="true" className="min-w-0 border-0 border-t border-solid border-t-border @max-[552px]/devices:[--identity-indent:23px]">
+      <div className="grid [grid-template:'icon_name'_22px_'._record'_18px_/_var(--identity-indent)_minmax(0,1fr)] gap-y-1 gap-x-0 pt-3 pb-[14px] [&_i]:self-center [&_i]:h-2.5 [&_i]:rounded [&_i]:bg-muted [&_i:nth-child(1)]:[grid-area:icon] [&_i:nth-child(1)]:size-4 [&_i:nth-child(2)]:[grid-area:name] [&_i:nth-child(2)]:w-[min(220px,100%)] [&_i:nth-child(3)]:[grid-area:record] [&_i:nth-child(3)]:w-[min(160px,100%)]" aria-hidden="true"><i /><i /><i /></div>
     </div>}
-    {(directory.status === 'failed' || directory.status === 'none') && <div className={`${panel.cardSurface} ${css.state}`}>
-      <p className={panel.description} role="alert">{t('loadFailed')}</p>
-      <Button size="sm" variant="outline" className={css.reload} onClick={reloadDevices}>{t('reload')}</Button>
+    {(directory.status === 'failed' || directory.status === 'none') && <div className="min-w-0 border-0 border-t border-solid border-t-border flex items-center justify-between flex-wrap gap-3 py-4">
+      <p className="m-0 text-sm leading-5 [overflow-wrap:anywhere] text-muted-foreground" role="alert">{t('loadFailed')}</p>
+      <UiButton type="button" variant="outline" size="sm" className="hover:not-disabled:bg-clip-padding [@media(pointer:coarse)]:relative [@media(pointer:coarse)]:after:content-[''] [@media(pointer:coarse)]:after:absolute [@media(pointer:coarse)]:after:inset-x-0 [@media(pointer:coarse)]:after:-inset-y-2" onClick={reloadDevices}>{t('reload')}</UiButton>
     </div>}
-    {devices && <div className={`${panel.cardSurface} ${css.collection}`}>
-      <p className={css.visuallyHidden} id={order}>{t('order')}</p>
-      <ul key={list?.hostId} className={css.list} role="list" aria-label={t('list')} aria-describedby={order}>
+    {devices && <div className="min-w-0 border-0 border-t border-solid border-t-border @max-[552px]/devices:[--identity-indent:23px]">
+      <p className="sr-only" id={order}>{t('order')}</p>
+      <ul key={list?.hostId} className="m-0 p-0 list-none" role="list" aria-label={t('list')} aria-describedby={order}>
         {devices.map(device => <DeviceRow key={device.id} device={device} current={device.id === currentId}
           canLogout={available && currentId != null && currentId !== device.id} pending={pending.has(device.id)}
           heading={heading} t={t} date={date} logoutDevice={logoutDevice} />)}
@@ -158,32 +157,40 @@ function DeviceRow({ device, current, canLogout: hasLogoutAccess, pending, headi
     if (!pending && row.current === document.activeElement) button.current?.focus({ preventScroll: true })
   }, [pending])
 
-  return <li className={css.row} tabIndex={-1} ref={bindRow} aria-labelledby={id} aria-describedby={`${id}-presence`}>
-    <div className={css.details}>
-      <Icon size={16} aria-hidden="true" className={css.icon} />
-      <div className={css.text}>
-        <div className={css.titleLine}>
-          <span className={css.name} id={id}>{name}</span>
-          <span id={`${id}-presence`} className={css.presence} data-live={presence === 'live' || undefined}>{t(presence)}</span>
-          {current && <span className={css.current}>{t('current')}</span>}
+  return <li className="grid [grid-template:'details_action'_auto_'record_action'_auto_/_minmax(0,1fr)_auto] gap-x-4 @max-[552px]/devices:gap-x-3 pt-3 pb-[14px] not-first:relative not-first:before:content-[''] not-first:before:absolute not-first:before:top-0 not-first:before:[inset-inline:var(--identity-indent)_0] not-first:before:border-0 not-first:before:border-t not-first:before:border-solid not-first:before:border-t-border focus-visible:rounded-sm focus-visible:outline-offset-4" tabIndex={-1} ref={bindRow} aria-labelledby={id} aria-describedby={`${id}-presence`}>
+    <div className="[grid-area:details] grid [grid-template-columns:var(--identity-indent)_minmax(0,1fr)]">
+      <Icon size={16} aria-hidden="true" className="mt-[3px]" />
+      <div className="min-w-0">
+        <div className="flex flex-wrap items-center gap-y-0.5 gap-x-2">
+          <span className="text-sm leading-5.5 font-medium [overflow-wrap:anywhere] text-balance" id={id}>{name}</span>
+          <span id={`${id}-presence`} className="inline-flex items-center text-xs leading-4.5 text-muted-foreground rounded-sm px-1.5 whitespace-nowrap bg-secondary before:content-[''] before:flex-none before:size-1 before:me-1.5 before:rounded-full  before:bg-current data-[live]:text-[color-mix(in_srgb,var(--color-green-500)_48%,var(--foreground))] data-[live]:bg-[color-mix(in_oklab,_var(--color-green-500)_10%,_transparent)]" data-live={presence === 'live' || undefined}>{t(presence)}</span>
+          {current && <span className="text-xs leading-4.5 rounded-sm px-1.5 whitespace-nowrap text-[color-mix(in_srgb,var(--primary)_70%,var(--foreground))] bg-secondary">{t('current')}</span>}
         </div>
       </div>
     </div>
-    {canLogout && <Button size="sm" variant="outline" ref={button} className={css.action}
+    {canLogout && <UiButton type="button" variant="outline" size="sm" ref={button} className="[grid-area:action] place-self-center justify-self-end min-w-16 whitespace-nowrap hover:not-disabled:bg-clip-padding [@media(pointer:coarse)]:relative [@media(pointer:coarse)]:after:content-[''] [@media(pointer:coarse)]:after:absolute [@media(pointer:coarse)]:after:inset-x-0 [@media(pointer:coarse)]:after:-inset-y-2"
       aria-label={t('actionFor', { action: t('logout'), name })}
       aria-describedby={`${id}-presence`} disabled={pending} aria-busy={pending || undefined}
-      onKeyDown={preventRepeat} onClick={showConfirmation}>{t('logout')}</Button>}
-    {login && Number.isFinite(login.getTime()) && <dl className={css.record}><dt>{t('recent')}</dt>
+      onKeyDown={preventRepeat} onClick={showConfirmation}>{t('logout')}</UiButton>}
+    {login && Number.isFinite(login.getTime()) && <dl className="[grid-area:record] flex flex-wrap items-baseline min-w-0 gap-y-0 gap-x-1.5 mt-1 mb-0 mx-0 ps-[var(--identity-indent)] text-xs leading-4.5 text-muted-foreground [&_dt]:whitespace-nowrap [&_time]:whitespace-nowrap [&_dd]:m-0 [&_dd]:tabular-nums"><dt>{t('recent')}</dt>
       <dd><time dateTime={login.toISOString()}>{date.format(login)}</time></dd>
     </dl>}
-    {confirming && <Modal open title={t('confirm.logout', { name })} closeLabel={t('close')}
-      backdropBlur={false} className={css.dialog as string} onKeyDownCapture={preventRepeat} onClose={closeConfirmation}
-      footer={<>
-        <Button variant="outline" data-modal-autofocus aria-describedby={`${id}-impact`}
-          onClick={closeConfirmation}>{t('cancel')}</Button>
-        <Button variant="primary" className={css.danger} disabled={pending} onClick={confirmLogout}>{t('logout')}</Button>
-      </>}>
-      <p id={`${id}-impact`} className={panel.description}>{t('impact.logout')}</p>
-    </Modal>}
+    {confirming && <Dialog open onOpenChange={closeConfirmation}>
+      <DialogContent aria-label={t('confirm.logout', { name })} aria-describedby={undefined} closeLabel={t('close')} backdropBlur={false} onKeyDownCapture={preventRepeat} className="flex max-h-[calc(100dvh-48px)] flex-col overflow-hidden max-h-full overflow-auto [&_h2]:[overflow-wrap:anywhere] [&_h2]:text-balance [@media(pointer:coarse)]:[&_button:not([aria-label])]:min-h-11">
+        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
+          <DialogHeader className="pr-6">
+            <DialogTitle>{t('confirm.logout', { name })}</DialogTitle>
+          </DialogHeader>
+          <div>
+            <p id={`${id}-impact`} className="m-0 text-sm leading-5 [overflow-wrap:anywhere] text-muted-foreground">{t('impact.logout')}</p>
+          </div>
+        </div>
+        <DialogFooter>
+          <UiButton type="button" variant="outline" data-modal-autofocus aria-describedby={`${id}-impact`}
+            onClick={closeConfirmation}>{t('cancel')}</UiButton>
+          <UiButton type="button"  disabled={pending} onClick={confirmLogout}>{t('logout')}</UiButton>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>}
   </li>
 }

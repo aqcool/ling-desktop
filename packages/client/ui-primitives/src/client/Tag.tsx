@@ -1,31 +1,39 @@
-// Tag: read-only capsule badge. The selectable capsule button is `Pill` —
-// a tag takes no `onClick` and no `active`, and carries no copy of its own.
+// Tag: thin adapter over standard shadcn/ui Badge preserving DSH's TagTone API.
 
 import type { ReactNode } from 'react'
-import clsx from 'clsx'
-import css from './Tag.module.css'
+import { Badge } from './components/ui/badge.tsx'
+import { cn } from './lib/utils.ts'
 
 /** Palette selector; each tone names one shipped appearance. */
 export type TagTone =
-  /** Hairline outline on tertiary text: the read-only default. */
   | 'outline'
-  /** Inverted fill: one tag per group that names the current selection. */
   | 'solid'
-  /** Platform-gray fill: a neutral fact with no status meaning. */
   | 'neutral'
-  /** Text only, no fill: a fact stated more quietly than `neutral`. */
   | 'quiet'
-  /** Tinted green: a healthy or enabled state. */
   | 'success'
-  /** Tinted blue: informational classification, not health. */
   | 'info'
-  /** Tinted amber: attention needed, not yet a failure. */
   | 'warning'
-  /** Tinted red: a failure. */
   | 'danger'
 
+const VARIANT_MAP = {
+  outline: 'outline',
+  solid: 'default',
+  neutral: 'secondary',
+  quiet: 'ghost',
+  success: 'secondary',
+  info: 'secondary',
+  warning: 'secondary',
+  danger: 'destructive',
+} as const
+
+const STATUS_TONE_CLASSES: Partial<Record<TagTone, string>> = {
+  success: 'bg-[color-mix(in_srgb,var(--color-green-500)_10%,transparent)] text-green-500',
+  info: 'bg-[color-mix(in_srgb,var(--primary)_10%,transparent)] text-primary',
+  warning: 'bg-[color-mix(in_srgb,var(--color-amber-500)_12%,transparent)] text-amber-500',
+}
+
 /**
- * Render a read-only tag.
+ * Render a standard shadcn/ui badge.
  * @param props.tone - which palette to use (default `outline`).
  * @param props.className - extra class for layout placement.
  * @param props.children - the localized label, owned by the render site.
@@ -33,10 +41,16 @@ export type TagTone =
  */
 export function Tag({ tone = 'outline', className, children }: {
   tone?: TagTone
-  // `| undefined` so a caller can forward an optional class straight through
-  // under exactOptionalPropertyTypes (a CSS-module lookup is string|undefined).
   className?: string | undefined
   children?: ReactNode
 }) {
-  return <span className={clsx(css.tag, className)} data-tone={tone}>{children}</span>
+  return (
+    <Badge
+      variant={VARIANT_MAP[tone]}
+      data-tone={tone}
+      className={cn(STATUS_TONE_CLASSES[tone], className)}
+    >
+      {children}
+    </Badge>
+  )
 }

@@ -274,7 +274,7 @@ describe('FileNavigator beside a preview', () => {
       act(() => { h.instance.actions.shown(PANE, true) })
       await act(() => h.script.watches.ready(ROOT))
       expect(aside()?.getAttribute('data-files-navigator-mode')).toBe(mode)
-      expect(aside()?.className).toMatch(mode)
+      expect(aside()?.className).toContain(mode === 'push' ? 'md:self-stretch' : 'md:absolute')
       expect(h.view.getByRole('separator', { name: zh['navigator.resize'] })).not.toBeNull()
       expect(aside()?.style.getPropertyValue('--files-navigator-width')).toBe(`${drawn}px`)
       // A modified Escape belongs to someone else.
@@ -617,7 +617,7 @@ describe('FileNavigator beside a preview', () => {
     expect(capture).not.toHaveBeenCalled()
     expect(width()).toBe(DEFAULT_NAVIGATOR_WIDTH)
     fireEvent.pointerDown(edge, { clientX: 500, pointerId: 1, button: 0 })
-    expect(h.view.container.querySelector('[data-files-navigator]')?.className).toMatch(/dragging/)
+    expect(h.view.container.querySelector('[data-files-navigator]')?.className).toContain('cursor-col-resize select-none')
     fireEvent.pointerMove(edge, { clientX: 400 })
     expect(width()).toBe(DEFAULT_NAVIGATOR_WIDTH + 100)
     fireEvent.pointerMove(edge, { clientX: -1000 })
@@ -625,7 +625,7 @@ describe('FileNavigator beside a preview', () => {
     fireEvent.pointerUp(edge, { pointerId: 1 })
     expect(release).toHaveBeenCalledWith(1)
     fireEvent(edge, new Event('lostpointercapture', { bubbles: true }))
-    expect(h.view.container.querySelector('[data-files-navigator]')?.className).not.toMatch(/dragging/)
+    expect(h.view.container.querySelector('[data-files-navigator]')?.className).not.toContain('cursor-col-resize select-none')
   })
 
   it('carries the tree\'s keyboard focus to the pane\'s next drawing of it in the same task only', async () => {

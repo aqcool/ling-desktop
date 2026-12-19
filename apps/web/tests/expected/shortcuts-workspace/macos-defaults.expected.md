@@ -43,6 +43,9 @@
         - button "Edit shortcut for New terminal"
         - text: "New terminal ⌃ `"
       - listitem:
+        - button "Edit shortcut for Toggle terminal"
+        - text: Toggle terminal No shortcut
+      - listitem:
         - button "Edit shortcut for Split"
         - text: Split ⌘ \
       - listitem:

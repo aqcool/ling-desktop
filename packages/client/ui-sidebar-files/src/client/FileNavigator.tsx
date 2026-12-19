@@ -16,8 +16,8 @@ import type { UseSidebarRightTabInfo } from '@deepseek-ai/dsh-client-ui-sidebar-
 import type { FileTreeInput, TreeEntry } from './FileTree.tsx'
 import type { FactoryComponentPropsOf, RenderFactorySlot, TranslateNS } from '@deepseek-ai/dsh-client-ui-slots/client'
 import {
-  Button, IconCloseOutlineRegular, IconEyeOffOutlineRegular, IconEyeOutlineRegular, IconInfoOutlineRegular, IconSearchOutlineRegular,
-  StateDot, Tooltip,
+  Separator, TooltipContent, TooltipTrigger, UiTooltip, UiButton, InputGroup, InputGroupAddon, InputGroupInput,
+  IconCloseOutlineRegular, IconEyeOffOutlineRegular, IconEyeOutlineRegular, IconInfoOutlineRegular, IconSearchOutlineRegular, StateDot,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { fileAddressFor, relativeDirectoryUnder, resolveWorkspacePath } from '@deepseek-ai/dsh-util-workspace-path'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
@@ -31,7 +31,19 @@ import {
 import type { FilesSearchResult, FilesSearchState } from './store.ts'
 import { failureLine, parentOf, searchDirectories, treeRootOf, workspaceDirectories, workspaceEntries } from './workspace-tree.ts'
 import { FILL_BELOW } from './navigator-layout.ts'
-import css from './FilesBody.module.css'
+
+const CLS_NOTE = 'm-0 py-[3px] px-2.5 text-muted-foreground text-xs'
+const CLS_SEARCH_TOOL = 'inline-flex flex-none items-center justify-center size-6 p-1 leading-none [&_svg]:size-[14px] [@media(pointer:coarse)]:size-8'
+const CLS_NAVIGATOR = 'flex flex-col box-border min-w-0 min-h-0 text-foreground text-sm leading-normal bg-background'
+const CLS_WHOLE_PAGE = 'relative flex-auto h-full w-full'
+const CLS_CARD_MD = `flex-none w-(--files-navigator-width) md:bg-background md:rounded-lg md:shadow-lg
+  md:[&_[data-files-body]::-webkit-scrollbar-track]:my-(--radius-lg) md:[&_[data-files-body]::-webkit-scrollbar-track]:mx-0.5
+  max-md:absolute max-md:inset-0 max-md:z-[2] max-md:w-auto max-md:h-auto`
+const CLS_MODES: Record<NavigatorMode, string> = {
+  push: `${CLS_CARD_MD} md:relative md:self-stretch md:h-auto md:m-2`,
+  overlay: `${CLS_CARD_MD} md:absolute md:top-2 md:right-2 md:bottom-2 md:z-[2] md:h-auto`,
+  fill: 'absolute inset-0 z-[2] w-auto h-auto',
+}
 
 /** What a navigator occurrence is drawn for. */
 export interface FileNavigatorInput {
@@ -125,21 +137,24 @@ function SearchNotes({ result, t }: { result: Extract<FilesSearchResult, { kind:
   return (
     <>
       {result.count === 0 && (
-        <p className={clsx(css.note, css.emptyNote)} data-files-row="search-empty">
+        <p className={clsx(CLS_NOTE, 'flex items-center gap-0.5')} data-files-row="search-empty">
           <span>{t('search.empty')}</span>
           {hint !== undefined && (
-            <Tooltip label={t(hint)} side="bottom" delayMs={300} maxWidth={300} portal openOnClick>
-              <Button variant="ghost" size="sm" className={css.infoButton} aria-label={t('search.emptyHint.label')} data-files-search-hint>
-                <IconInfoOutlineRegular size={11} aria-hidden="true" />
-              </Button>
-            </Tooltip>
+            <UiTooltip delayMs={300} openOnClick>
+              <TooltipTrigger asChild>
+                <UiButton type="button" variant="ghost" size="icon-xs" className="flex-none -my-0.5" aria-label={t('search.emptyHint.label')} data-files-search-hint>
+                  <IconInfoOutlineRegular size={11} aria-hidden="true" />
+                </UiButton>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" portal maxWidth={300}>{t(hint)}</TooltipContent>
+            </UiTooltip>
           )}
         </p>
       )}
       {result.truncated && (
-        <p className={css.note} data-files-row="search-truncated">{t('search.truncated', { count: String(result.count) })}</p>
+        <p className={CLS_NOTE} data-files-row="search-truncated">{t('search.truncated', { count: String(result.count) })}</p>
       )}
-      {result.incomplete && <p className={css.note} data-files-row="search-incomplete">{t('search.incomplete')}</p>}
+      {result.incomplete && <p className={CLS_NOTE} data-files-row="search-incomplete">{t('search.incomplete')}</p>}
     </>
   )
 }
@@ -157,9 +172,9 @@ function SearchFailure({ failure, onRetry, t }: {
   readonly t: TranslateNS<'sidebarFiles'>
 }): ReactNode {
   return (
-    <div className={css.searchFailure} data-files-row="search-failed">
-      <p className={css.note} role="alert">{t('search.failed', { message: failureLine(t, failure) })}</p>
-      <Button variant="outline" size="sm" className={css.searchRetry} data-files-search-retry onClick={onRetry}>{t('search.retry')}</Button>
+    <div className="flex flex-col gap-1.5 items-start pb-1.5" data-files-row="search-failed">
+      <p className={CLS_NOTE} role="alert">{t('search.failed', { message: failureLine(t, failure) })}</p>
+      <UiButton type="button" variant="outline" size="sm" className="ml-2.5" data-files-search-retry onClick={onRetry}>{t('search.retry')}</UiButton>
     </div>
   )
 }
@@ -408,10 +423,54 @@ export function FileNavigator({
     setQuery(paneId, cwd, '')
     input.current?.focus()
   }
+  const settingsHandlers = {
+    onMouseDown: (event) => { if (settings) event.preventDefault() },
+    onClick: () => {
+      if (draft === undefined) setDraft(preferences.rules)
+      else closeSettings(draft, true)
+    },
+  } satisfies React.ComponentProps<typeof UiButton>
+  const placeholderHandlers = {
+    onChange: (event) => { setQuery(paneId, cwd, event.target.value) },
+  } satisfies React.ComponentProps<typeof InputGroupInput>
+  const showHiddenHandlers = { onClick: () => { setSearchPreferences(cwd, { showHidden: !preferences.showHidden }) } }
+  const clearHandlers = { onClick: clear }
+  const resizeHandlers = {
+    onKeyDown: (event) => {
+      const next = event.key === 'ArrowLeft' ? geometry.width + RESIZE_STEP
+        : event.key === 'ArrowRight' ? geometry.width - RESIZE_STEP
+          : event.key === 'Home' ? geometry.minimum
+            : event.key === 'End' ? geometry.maximum
+              : undefined
+      if (next === undefined) return
+      event.preventDefault()
+      actions.resized(paneId, clamp(next))
+    },
+    onPointerDown: (event) => {
+      // Only the primary button drags; a secondary press leaves the context menu to the browser.
+      if (event.button !== 0) return
+      event.preventDefault()
+      event.currentTarget.setPointerCapture(event.pointerId)
+      drag.current = { x: event.clientX, width: geometry.width }
+      setDragging(true)
+    },
+    onPointerMove: (event) => {
+      const origin = drag.current
+      if (origin === undefined) return
+      actions.resized(paneId, clamp(origin.width + origin.x - event.clientX))
+    },
+    onPointerUp: (event) => {
+      event.currentTarget.releasePointerCapture(event.pointerId)
+    },
+    onLostPointerCapture: () => {
+      drag.current = undefined
+      setDragging(false)
+    },
+  } satisfies React.ComponentProps<typeof Separator>
   return (
     <aside
       ref={navigatorRef}
-      className={clsx(css.navigator, shown === undefined ? css.wholePage : css[shown], dragging && css.dragging)}
+      className={clsx(CLS_NAVIGATOR, shown === undefined ? CLS_WHOLE_PAGE : CLS_MODES[shown], dragging && 'cursor-col-resize select-none')}
       style={page ? undefined : { '--files-navigator-width': `${geometry.width}px` } as CSSProperties}
       aria-label={t('guide.title')}
       data-files-navigator={paneId}
@@ -429,65 +488,37 @@ export function FileNavigator({
       }}
     >
       {shown !== undefined && shown !== 'fill' && (
-        <div
-          className={css.separator}
-          role="separator"
-          aria-orientation="vertical"
+        <Separator
+          className="data-[orientation=vertical]:w-2 absolute inset-y-0 -left-1 z-[1] bg-transparent cursor-col-resize touch-none max-md:hidden"
+          decorative={false}
+          orientation="vertical"
           aria-label={t('navigator.resize')}
           aria-valuemin={geometry.minimum}
           aria-valuemax={geometry.maximum}
           aria-valuenow={geometry.width}
           tabIndex={0}
           data-files-navigator-resize
-          onKeyDown={(event) => {
-            const next = event.key === 'ArrowLeft' ? geometry.width + RESIZE_STEP
-              : event.key === 'ArrowRight' ? geometry.width - RESIZE_STEP
-                : event.key === 'Home' ? geometry.minimum
-                  : event.key === 'End' ? geometry.maximum
-                    : undefined
-            if (next === undefined) return
-            event.preventDefault()
-            actions.resized(paneId, clamp(next))
-          }}
-          onPointerDown={(event) => {
-            // Only the primary button drags; a secondary press leaves the context menu to the browser.
-            if (event.button !== 0) return
-            event.preventDefault()
-            event.currentTarget.setPointerCapture(event.pointerId)
-            drag.current = { x: event.clientX, width: geometry.width }
-            setDragging(true)
-          }}
-          onPointerMove={(event) => {
-            const origin = drag.current
-            if (origin === undefined) return
-            actions.resized(paneId, clamp(origin.width + origin.x - event.clientX))
-          }}
-          onPointerUp={(event) => {
-            event.currentTarget.releasePointerCapture(event.pointerId)
-          }}
-          onLostPointerCapture={() => {
-            drag.current = undefined
-            setDragging(false)
-          }}
+          {...resizeHandlers}
         />
       )}
-      {searchBarOpen && <div className={css.searchBar}>
-        <div className={css.searchField}>
-          <Tooltip label={t('search.settings')} side="bottom" portal>
-            <button ref={trigger} type="button" className={clsx(css.tool, css.searchTool)} aria-label={t('search.settings')}
-              aria-haspopup="dialog" aria-expanded={settings} data-files-search-settings-toggle
-              // Pressing it while the panel is open must not move focus out of the panel first, which would close it before the click.
-              onMouseDown={(event) => { if (settings) event.preventDefault() }}
-              onClick={() => {
-                if (draft === undefined) setDraft(preferences.rules)
-                else closeSettings(draft, true)
-              }}>
-              <IconSearchOutlineRegular />
-            </button>
-          </Tooltip>
-          <input
+      {searchBarOpen && <div className="shrink-0 px-2 pt-2 pb-1">
+        <InputGroup className="h-8 [@media(pointer:coarse)]:h-10">
+          <InputGroupAddon className="gap-0 px-1 py-0 has-[>button]:ml-0">
+            <UiTooltip>
+              <TooltipTrigger asChild>
+                <UiButton variant="ghost" size="icon-sm" ref={trigger} type="button" className={CLS_SEARCH_TOOL} aria-label={t('search.settings')}
+                  aria-haspopup="dialog" aria-expanded={settings} data-files-search-settings-toggle
+                  // Pressing it while the panel is open must not move focus out of the panel first, which would close it before the click.
+                  {...settingsHandlers}>
+                  <IconSearchOutlineRegular />
+                </UiButton>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" portal>{t('search.settings')}</TooltipContent>
+            </UiTooltip>
+          </InputGroupAddon>
+          <InputGroupInput
             ref={inputRef}
-            className={css.searchInput}
+            className="h-full min-w-0 px-1 [&::-webkit-search-cancel-button]:hidden [@media(pointer:coarse)]:text-base"
             type="search"
             value={query}
             placeholder={t('search.placeholder')}
@@ -495,33 +526,41 @@ export function FileNavigator({
             autoComplete="off"
             spellCheck={false}
             data-files-search
-            onChange={(event) => { setQuery(paneId, cwd, event.target.value) }}
+            {...placeholderHandlers}
           />
-          <Tooltip label={t('search.showHidden')} side="bottom" portal>
-            <button type="button" className={clsx(css.tool, css.searchTool)} aria-pressed={preferences.showHidden}
-              aria-label={t('search.showHidden')} data-files-show-hidden
-              onClick={() => { setSearchPreferences(cwd, { showHidden: !preferences.showHidden }) }}>
-              {preferences.showHidden ? <IconEyeOutlineRegular /> : <IconEyeOffOutlineRegular />}
-            </button>
-          </Tooltip>
-          {query !== '' && (
-            <Tooltip label={t('search.clear')} side="bottom" portal>
-              <button type="button" className={clsx(css.tool, css.searchTool)} aria-label={t('search.clear')} data-files-search-clear
-                onClick={clear}>
-                <IconCloseOutlineRegular />
-              </button>
-            </Tooltip>
-          )}
-        </div>
+          <InputGroupAddon align="inline-end" className="gap-0 px-1 py-0 has-[>button]:mr-0">
+            <UiTooltip>
+              <TooltipTrigger asChild>
+                <UiButton variant="ghost" size="icon-sm" type="button" className={CLS_SEARCH_TOOL} aria-pressed={preferences.showHidden}
+                  aria-label={t('search.showHidden')} data-files-show-hidden
+                  {...showHiddenHandlers}>
+                  {preferences.showHidden ? <IconEyeOutlineRegular /> : <IconEyeOffOutlineRegular />}
+                </UiButton>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" portal>{t('search.showHidden')}</TooltipContent>
+            </UiTooltip>
+            {query !== '' && (
+              <UiTooltip>
+                <TooltipTrigger asChild>
+                  <UiButton variant="ghost" size="icon-sm" type="button" className={CLS_SEARCH_TOOL} aria-label={t('search.clear')} data-files-search-clear
+                    {...clearHandlers}>
+                    <IconCloseOutlineRegular />
+                  </UiButton>
+                </TooltipTrigger>
+                <TooltipContent side="bottom" portal>{t('search.clear')}</TooltipContent>
+              </UiTooltip>
+            )}
+          </InputGroupAddon>
+        </InputGroup>
       </div>}
       {/* Always mounted, so a screen reader announces each new text; empty, it takes no room. */}
-      <p className={clsx(css.searchStatus, search === undefined && css.searchStatusIdle)} aria-live="polite" data-files-search-status>
-        {found !== undefined && <span className={css.searchStatusLine}>{t('search.results', { count: String(found.count) })}</span>}
-        {pending && <StateDot state="ongoing" size={12} className={css.searchSpinner} />}
+      <p className={clsx('flex flex-none gap-1.5 items-center m-0 text-muted-foreground text-xs font-normal font-sans', search === undefined ? 'min-h-0' : 'min-h-[18px] pt-0.5 px-[18px]')} aria-live="polite" data-files-search-status>
+        {found !== undefined && <span className="block min-w-0">{t('search.results', { count: String(found.count) })}</span>}
+        {pending && <StateDot state="ongoing" size={12} className="flex-none" />}
       </p>
       <div
         ref={bodyRef}
-        className={css.body}
+        className="flex-auto min-h-0 mr-0.5 py-2 pr-0 pl-2 overflow-auto [scrollbar-gutter:stable] [&::-webkit-scrollbar-track]:m-0.5"
         tabIndex={-1}
         data-files-body
         data-files-view={resultsShown ? 'search' : 'tree'}
@@ -529,7 +568,7 @@ export function FileNavigator({
         onScroll={(event) => { scrolled(paneId, event.currentTarget.scrollTop) }}
       >
         {view === undefined || entries === undefined || directories === undefined
-          ? <p className={css.note} data-files-row="loading">{t('loading')}</p>
+          ? <p className={CLS_NOTE} data-files-row="loading">{t('loading')}</p>
           : <NavigatorBody tree={view} entries={entries} directories={directories} current={location?.current}
             search={search} result={result} found={found} resultView={resultView} resultEntries={resultEntries}
             resultDirectories={resultDirectories} resultCurrent={resultCurrent} currentRef={currentRef}

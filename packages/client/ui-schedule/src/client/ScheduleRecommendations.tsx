@@ -1,12 +1,11 @@
 /** Built-in task recommendations under the empty task catalog; choosing one prefills a new Session. */
 import { useCallback, useId, type ReactNode } from 'react'
-import { Button, IconClockOutlineRegular, IconPlusOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, IconClockOutlineRegular, IconPlusOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { TaskManagerKey } from './task-manager-locales.ts'
 import {
   BranchGlyph, CalendarCheckGlyph, CloudSunGlyph, DumbbellGlyph, IssueGlyph, NewspaperGlyph, PluginCheckGlyph,
   SunriseGlyph, type TileGlyphProps,
 } from './RecommendationArtwork.tsx'
-import css from './TaskManagerPage.module.css'
 
 const RECOMMENDATIONS = [
   { id: 'dailyBrief', Glyph: SunriseGlyph },
@@ -41,29 +40,28 @@ function RecommendationTile({ id, Glyph, baseId, t, onUse }: {
   const choose = useCallback((): void => { onUse(t(`recommend.${id}.prompt`)) }, [id, onUse, t])
   return (
     <li>
-      <Button
-        className={css.recommendation}
+      <UiButton type="button" variant="ghost"
+        className="group h-auto w-full items-start justify-start gap-3.5 p-3 text-left whitespace-normal"
         aria-label={t(`recommend.${id}.title`)}
         aria-describedby={`${baseId}-${id}-description ${baseId}-${id}-schedule`}
-        onClick={choose}
-      >
-        <span className={css.tile}>
-          <Glyph className={css.tileGlyph} />
-          <IconPlusOutlineRegular className={css.tilePlus} size={18} />
+        onClick={choose}>
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-lg
+          bg-muted text-primary">
+          <Glyph className="size-5 group-hover:hidden group-focus-visible:hidden [&_[data-fill]]:fill-current/16" />
+          <IconPlusOutlineRegular className="hidden size-[18px] group-hover:block group-focus-visible:block" size={18} />
         </span>
-        <span className={css.recommendationContent}>
-          <span className={css.recommendationTitle}>{t(`recommend.${id}.title`)}</span>
-          <span className={css.recommendationDetails}>
-            <span id={`${baseId}-${id}-description`} className={css.recommendationDescription}>
-              {t(`recommend.${id}.description`)}
-            </span>
-            <span id={`${baseId}-${id}-schedule`} className={css.recommendationWhen}>
-              <IconClockOutlineRegular className={css.whenGlyph} size={14} />
-              {t(`recommend.${id}.schedule`)}
-            </span>
+        <span className="flex min-w-0 flex-1 flex-col wrap-anywhere">
+          <span className="font-medium leading-5.5">{t(`recommend.${id}.title`)}</span>
+          <span id={`${baseId}-${id}-description`} className="mt-0.5 text-sm leading-5 text-muted-foreground">
+            {t(`recommend.${id}.description`)}
+          </span>
+          <span id={`${baseId}-${id}-schedule`}
+            className="mt-1.5 flex items-center gap-1.5 text-sm leading-5 text-muted-foreground">
+            <IconClockOutlineRegular className="size-3.5" size={14} />
+            {t(`recommend.${id}.schedule`)}
           </span>
         </span>
-      </Button>
+      </UiButton>
     </li>
   )
 }
@@ -77,9 +75,12 @@ function RecommendationTile({ id, Glyph, baseId, t, onUse }: {
 export function ScheduleRecommendations({ t, onUse }: ScheduleRecommendationsProps): ReactNode {
   const baseId = useId()
   return (
-    <section className={css.recommendations} aria-labelledby={`${baseId}-heading`} data-testid="schedule-recommendations">
-      <h2 id={`${baseId}-heading`} className={css.recommendationsHeading}>{t('recommend.heading')}</h2>
-      <ul className={css.recommendationGrid}>
+    <section className="@container mt-2" aria-labelledby={`${baseId}-heading`} data-testid="schedule-recommendations">
+      <h2 id={`${baseId}-heading`}
+        className="m-0 mb-1.5 px-3 text-sm leading-5 font-medium text-muted-foreground">
+        {t('recommend.heading')}
+      </h2>
+      <ul className="m-0 grid list-none grid-cols-1 gap-x-4 gap-y-1 p-0 @[601px]:grid-cols-2">
         {RECOMMENDATIONS.map(({ id, Glyph }) => (
           <RecommendationTile key={id} id={id} Glyph={Glyph} baseId={baseId} t={t} onUse={onUse} />
         ))}

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render } from '@testing-library/react'
+import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { Toast } from '../src/client/Toast.tsx'
 
 afterEach(cleanup)
@@ -24,16 +24,17 @@ describe('Toast', () => {
     }
   })
 
-  it('holds for the owner\'s window and hands the stylesheet the same value', () => {
+  it('holds for the owner\'s window then fades for one second', () => {
     vi.useFakeTimers()
     try {
       const onDone = vi.fn()
       const view = render(<Toast text="切换失败" holdMs={6000} onDone={onDone} />)
-      // One value drives both, so a banner can never unmount mid-fade: the
-      // timer waits the hold plus the fade, and the stylesheet delays the
-      // fade by the same hold.
-      expect(view.getByRole('alert').style.getPropertyValue('--dsh-toast-hold')).toBe('6000ms')
-      vi.advanceTimersByTime(6999)
+      const toast = view.getByRole('alert')
+      act(() => { vi.advanceTimersByTime(5999) })
+      expect(toast.hasAttribute('data-fading')).toBe(false)
+      act(() => { vi.advanceTimersByTime(1) })
+      expect(toast.hasAttribute('data-fading')).toBe(true)
+      act(() => { vi.advanceTimersByTime(999) })
       expect(onDone).not.toHaveBeenCalled()
       vi.advanceTimersByTime(1)
       expect(onDone).toHaveBeenCalledTimes(1)
@@ -68,10 +69,10 @@ describe('Toast', () => {
       document.body.appendChild(anchor)
       anchor.getBoundingClientRect = () => ({ left: 100, width: 400 }) as DOMRect
       const view = render(<Toast text="anchored" anchor={anchor} onDone={vi.fn()} />)
-      expect(view.getByRole('alert').style.left).toBe('300px')
+      expect(view.getByRole('alert').parentElement?.style.left).toBe('300px')
       anchor.getBoundingClientRect = () => ({ left: 200, width: 400 }) as DOMRect
       fireEvent(window, new Event('resize'))
-      expect(view.getByRole('alert').style.left).toBe('400px')
+      expect(view.getByRole('alert').parentElement?.style.left).toBe('400px')
       anchor.remove()
     } finally {
       vi.useRealTimers()
@@ -96,7 +97,7 @@ describe('Toast', () => {
       )
       // The success tone brings the circled green check itself; no icon prop.
       const glyph = view.getByRole('alert').querySelector('[aria-hidden]')
-      expect(glyph?.className).toContain('success')
+      expect(glyph?.getAttribute('data-tone')).toBe('success')
       expect(glyph?.querySelector('svg')).toBeTruthy()
       expect(view.getByRole('alert').textContent).toBe('会话已归档，可撤销或筛选已归档会话')
       fireEvent.click(view.getByRole('button', { name: '撤销' }))

@@ -46,7 +46,7 @@ export class RetainedOfficeViews implements ObservableSnapshot<readonly Retained
     let entry = this.held.get(signal)
     if (entry === undefined) {
       const target = mount.ownerDocument.createElement('div')
-      target.style.cssText = 'height:100%;min-height:0'
+      target.classList.add('h-full', 'min-h-0')
       const abort = (): void => {
         this.held.delete(signal)
         target.remove()

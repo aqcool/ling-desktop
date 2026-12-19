@@ -415,8 +415,8 @@ describe('FileMutationRow diff card', () => {
     }))} />)
     expect(view.container.querySelector('[data-state="stopped"]')).not.toBeNull()
     expect(view.container.querySelector('[data-state="stopped"] svg')).not.toBeNull()
-    expect(view.getByText('已停止').className).toContain('visuallyHidden')
-    expect(view.container.querySelector('[class*="_stoppedSummary_"]')?.textContent).toBe('notes/demo.txt')
+    expect(view.getByText('已停止').className).toContain('sr-only')
+    expect(view.container.querySelector('[class*="text-[var(--dsw-alias-state-warn-label)]"]')?.textContent).toBe('notes/demo.txt')
   })
 
   it('renders a plain summary span when the call carries no file path', () => {
@@ -424,8 +424,8 @@ describe('FileMutationRow diff card', () => {
     const view = render(<FileMutationRow {...rowProps(settled({
       call: { name: 'edit', argsRaw: '' },
     }))} />)
-    expect(view.container.querySelector('[class*="_fileLink_"]')).toBeNull()
-    expect(view.container.querySelector('[class*="_summary_"]')).not.toBeNull()
+    expect(view.container.querySelector('button[class*="decoration-dotted"]')).toBeNull()
+    expect(view.container.querySelector('span[class*="truncate"]')).not.toBeNull()
   })
 })
 

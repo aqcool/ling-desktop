@@ -1,13 +1,10 @@
 - banner:
   - navigation "Session hierarchy": Reply exactly CHAT_PRESET_REQUEST_OK and
   - text: Chat mode
-  - button "Session panel"
   - button "More actions"
+  - button "Session panel"
+  - button "Toggle terminal"
   - button "Open right sidebar"
-  - tablist:
-    - tab "Chat" [selected]
-    - tab "Trajectory"
-  - button "More conversation views"
 - text: Reply exactly CHAT_PRESET_REQUEST_OK and stop. {{clock}}
 - button "Copy"
 - status: Completed

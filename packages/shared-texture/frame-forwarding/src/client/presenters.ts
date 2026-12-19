@@ -26,10 +26,10 @@ export function createMediaPresenter(
   submitted: (generation: number) => void,
 ): MediaPresenter {
   const video = element.ownerDocument.createElement('video')
-  Object.assign(video.style, { position: 'absolute', left: '0', top: '0', width: '100%', height: '100%', objectFit: 'fill', pointerEvents: 'none' })
+  video.className = 'pointer-events-none absolute top-0 left-0 size-full object-top-left object-fill'
   video.setAttribute('aria-hidden', 'true')
   const container = element.ownerDocument.createElement('div')
-  Object.assign(container.style, { position: 'absolute', inset: '0', overflow: 'hidden', borderRadius: 'inherit', pointerEvents: 'none', zIndex: '-1' })
+  container.className = 'pointer-events-none absolute inset-0 -z-1 overflow-hidden rounded-[inherit]'
   container.setAttribute('aria-hidden', 'true')
   const Generator = (globalThis as { MediaStreamTrackGenerator?: new (options: { kind: 'video' }) => VideoTrackGenerator }).MediaStreamTrackGenerator
   if (Generator === undefined) throw new FrameFailureError('presentation', 'Video presentation requires MediaStreamTrackGenerator.')
@@ -70,8 +70,8 @@ export function createMediaPresenter(
     video.style.height = frame === undefined ? '100%' : `${frame.height}px`
     video.style.transform = frame === undefined ? '' : `translate(${frame.x}px, ${frame.y}px)`
     // Chromium can still display the preceding image after a track write completes.
-    video.style.objectFit = frame === undefined ? 'fill' : 'contain'
-    video.style.objectPosition = 'top left'
+    video.classList.toggle('object-contain', frame !== undefined)
+    video.classList.toggle('object-fill', frame === undefined)
   }
   return {
     get submittedWindow() { return submittedWindow },

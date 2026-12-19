@@ -3,7 +3,7 @@
 import { useRef } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render } from '@testing-library/react'
-import { Menu } from '../src/client/Menu.tsx'
+import { Menu } from './fixtures/Menu.tsx'
 
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals() })
 
@@ -17,7 +17,7 @@ describe('Menu anchor minimum width', () => {
     }
     const view = render(<Fixture />)
     const trigger = view.getByRole('button', { name: 'Tools' })
-    const name = view.getByRole('menu').style.positionAnchor
+    const name = document.querySelector<HTMLElement>('[data-slot=dropdown-menu-trigger]')!.style.positionAnchor
     expect(name).not.toBe('')
     expect([...document.querySelectorAll<HTMLElement>('[style]')]
       .filter(node => node.style.anchorName === name)).toEqual([trigger])
@@ -28,14 +28,13 @@ describe('Menu anchor minimum width', () => {
     const view = render(<Menu {...props} minWidthFromAnchor items={[{ id: 'one', label: 'One' }]} />)
     const menu = view.getByRole('menu')
     expect(menu.hasAttribute('data-match-anchor-width')).toBe(true)
-    expect(menu.style.minWidth).toBe('')
-    expect(menu.style.positionAnchor).not.toBe('')
+    expect(menu.style.minWidth).toContain('dropdown-menu-trigger-width')
     view.rerender(<Menu {...props} items={[{ id: 'one', label: 'One' }]} />)
+    expect(menu.style.minWidth).toBe('')
     expect(view.getByRole('menu').hasAttribute('data-match-anchor-width')).toBe(false)
   })
 
   it('keeps matching declarative when the visual viewport is narrower than its anchor', () => {
-    const readRect = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect')
     vi.stubGlobal('visualViewport', Object.assign(new EventTarget(), {
       width: 200, height: 400, offsetLeft: 40, offsetTop: 60,
     }))
@@ -43,9 +42,9 @@ describe('Menu anchor minimum width', () => {
       items={[{ id: 'one', label: 'One' }]} onClose={vi.fn()} />)
     const menu = view.getByRole('menu')
     expect(menu.hasAttribute('data-match-anchor-width')).toBe(true)
-    expect(menu.style.minWidth).toBe('')
+    expect(menu.style.minWidth).toContain('dropdown-menu-trigger-width')
     expect(menu.style.left).toBe('')
-    expect(readRect).not.toHaveBeenCalled()
+    expect(menu.style.minWidth).toContain('100vw - 24px')
   })
 })
 

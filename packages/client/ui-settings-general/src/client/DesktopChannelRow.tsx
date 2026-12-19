@@ -1,10 +1,11 @@
 /** Desktop channel selection; persistence and updater transitions remain in Electron. */
 import { useCallback, useState } from 'react'
-import { Menu, Toast, IconWarningOutlineRegular, IconLoadingOutlineRegular, IconChevronDownOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import {
+  MenuNavigation, DropdownMenu, UiButton, Toast, IconWarningOutlineRegular, IconLoadingOutlineRegular, IconChevronDownOutlineRegular,
+  spinMotion, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { DesktopChannelSnapshot, DesktopChannelSource } from './desktop-channel-source.ts'
 import type { DesktopUpdateChannel } from '../types.ts'
-import css from './DesktopChannelRow.module.css'
 
 /** Framework-bound shell state and explicit selection action. */
 export interface DesktopChannelRowInjected {
@@ -28,24 +29,35 @@ export function DesktopChannelRow({ useChannel, select, t }:
   }, [select])
   const busy = pending !== undefined || state?.changing === true
   const channel = pending ?? state?.channel
-  return <div className={css.row} role="group" aria-label={t('desktop.channel.title')}>
-    <div className={css.rowText}>
-      <div className={css.title}>{t('desktop.channel.title')}</div>
-      <div className={css.description}>{t('desktop.channel.description')}</div>
-      {(failed || state?.error !== undefined) && <div role="alert">{t(failed ? 'desktop.channel.readError' : 'desktop.channel.error')}</div>}
+  const handleTitleClick = useCallback(() => { setOpen(!open) }, [setOpen, open])
+  return <div className="flex items-center justify-between gap-4 py-3" role="group" aria-label={t('desktop.channel.title')}>
+    <div className="min-w-0 flex-1">
+      <div className="text-sm font-medium leading-5 text-foreground">{t('desktop.channel.title')}</div>
+      <div className="mt-1 text-[13px] leading-5 text-muted-foreground">{t('desktop.channel.description')}</div>
+      {(failed || state?.error !== undefined) && <div className="mt-1 text-xs text-destructive" role="alert">{t(failed ? 'desktop.channel.readError' : 'desktop.channel.error')}</div>}
     </div>
-    <Menu open={open} onClose={closeMenu} portal align="end"
-      selectedId={channel ?? ''}
-      items={[{ id: 'stable', label: t('desktop.channel.stable') }, { id: 'develop', label: t('desktop.channel.develop') },
-        ...(state?.unlocked === true ? [{ id: 'nightly', label: t('desktop.channel.nightly') }] : [])]}
-      onSelect={selectChannel}
-      anchor={<button type="button" className={css.selector} disabled={busy || state === undefined}
-        aria-busy={busy} aria-label={t('desktop.channel.title')} aria-haspopup="menu" aria-expanded={open}
-        onClick={() => { setOpen(!open) }}>
-        {channel === undefined || channel === null
-          ? t('desktop.channel.unavailable') : t(`desktop.channel.${channel}`)}
-        {busy ? <IconLoadingOutlineRegular className={css.spinner} /> : <IconChevronDownOutlineRegular className={css.chevron} />}
-      </button>} />
+    <DropdownMenu open={open} modal={false}>
+      <MenuNavigation open={open} onClose={closeMenu} portal align="end"
+        selectedId={channel ?? ''}
+        items={[{ id: 'stable', label: t('desktop.channel.stable') }, { id: 'develop', label: t('desktop.channel.develop') },
+          ...(state?.unlocked === true ? [{ id: 'nightly', label: t('desktop.channel.nightly') }] : [])]}
+        onSelect={selectChannel}
+        anchor={<UiButton variant="outline" size="sm" type="button" className="inline-flex shrink-0 items-center gap-1.5 disabled:cursor-not-allowed disabled:opacity-50 font-normal" disabled={busy || state === undefined}
+          aria-busy={busy} aria-label={t('desktop.channel.title')} aria-haspopup="menu" aria-expanded={open}
+          onClick={handleTitleClick}>
+          {channel === undefined || channel === null
+            ? t('desktop.channel.unavailable') : t(`desktop.channel.${channel}`)}
+          {busy ? <IconLoadingOutlineRegular ref={spinMotion} className="size-3.5 shrink-0 text-muted-foreground" /> : <IconChevronDownOutlineRegular className="size-3.5 shrink-0 text-muted-foreground" />}
+        </UiButton>} >
+        {({ anchor, anchorProps, triggerProps, content }) => (
+          <span {...anchorProps}>
+            {anchor}
+            {triggerProps !== undefined && <DropdownMenuTrigger asChild><span {...triggerProps} /></DropdownMenuTrigger>}
+            {content !== undefined && <DropdownMenuContent {...content} />}
+          </span>
+        )}
+      </MenuNavigation>
+    </DropdownMenu>
   </div>
 }
 

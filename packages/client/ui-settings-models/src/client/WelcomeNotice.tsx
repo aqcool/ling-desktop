@@ -4,11 +4,11 @@ import { useCallback, useEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
 import type { SnapshotStore } from '@deepseek-ai/dsh-client-store'
 import type { InjectFace, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
-import { Button } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { WelcomeNoticeState, WelcomeNoticeStore } from './welcome-store.ts'
 import type { en } from './locales.ts'
 import { OnboardingModal } from './OnboardingModal.tsx'
-import css from './WelcomeNotice.module.css'
+import css from './WelcomeNotice.styles.ts'
 
 /** Registration-side dependencies of {@link WelcomeNotice}. */
 export interface WelcomeNoticeInjected {
@@ -66,14 +66,12 @@ export function WelcomeNotice(props: WelcomeNoticeProps): ReactNode {
       </div>
       {state.error === null ? null : <p className={css.error} role="alert">{t('welcomeError')}</p>}
       <div className={css.actions}>
-        <Button
-          variant="primary"
+        <UiButton type="button"
           className={css.primary}
           disabled={state.status === 'saving'}
-          onClick={onAcknowledge}
-        >
+          onClick={onAcknowledge}>
           {t('welcomeContinue')}
-        </Button>
+        </UiButton>
       </div>
     </OnboardingModal>
   )

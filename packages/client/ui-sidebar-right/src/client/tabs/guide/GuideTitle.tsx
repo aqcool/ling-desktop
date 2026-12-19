@@ -7,7 +7,6 @@
 import type { ReactNode } from 'react'
 import type { IconProps } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
-import css from './GuideBody.module.css'
 
 /**
  * The compass: a ring with the needle's rhombus pointing north-east, on
@@ -50,8 +49,8 @@ export function GuideTitle({ useTabInfo }: PropsRuntime<'sidebar.right.pane.tab.
   const { tab } = useTabInfo()
   return (
     <>
-      <CompassGlyph className={css.titleIcon} />
-      {tab.title}
+      <CompassGlyph className="shrink-0 text-muted-foreground" />
+      <span className="truncate">{tab.title}</span>
     </>
   )
 }

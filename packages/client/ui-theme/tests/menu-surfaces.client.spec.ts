@@ -4,7 +4,7 @@ import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import ts from 'typescript'
 import { describe, expect, it } from 'vitest'
-import { packageStylesheets, parseRules } from './stylesheet-scan.ts'
+import { parseRules } from './stylesheet-scan.ts'
 
 const packages = fileURLToPath(new URL('../../../', import.meta.url))
 
@@ -13,7 +13,7 @@ function menuViolations(source: string): string[] {
   const failures: string[] = []
   const visit = (node: ts.Node, insideSurface: boolean): void => {
     const opening = ts.isJsxElement(node) ? node.openingElement : ts.isJsxSelfClosingElement(node) ? node : undefined
-    const surface = opening?.tagName.getText(ast) === 'MenuSurface'
+    const surface = opening !== undefined && ['DropdownMenuContent', 'DropdownMenuSubContent', 'CommandList', 'Command'].includes(opening.tagName.getText(ast))
     if (opening !== undefined) {
       const role = opening.attributes.properties.find(attribute => ts.isJsxAttribute(attribute) && attribute.name.getText(ast) === 'role')
       if (role !== undefined && ts.isJsxAttribute(role) && role.initializer !== undefined
@@ -32,7 +32,7 @@ function sourceFiles(): string[] {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
       const file = join(dir, entry.name)
       if (entry.isDirectory()) walk(file)
-      else if (entry.isFile() && entry.name.endsWith('.tsx')) files.push(file)
+      else if (entry.isFile() && entry.name.endsWith('.tsx') && !file.includes('/components/ui/') && !file.includes('/components/kokonutui/')) files.push(file)
     }
   }
   for (const group of readdirSync(packages, { withFileTypes: true }).filter(entry => entry.isDirectory())) {
@@ -55,19 +55,16 @@ function materialOverrides(css: string, selectors: ReadonlySet<string>): string[
 }
 
 describe('shared menu material', () => {
-  it('rejects custom menu and listbox containers without MenuSurface', () => {
+  it('rejects custom menu and listbox containers without shadcn/ui content', () => {
     expect(menuViolations('<div role="menu" />')).toEqual(['menu'])
     expect(menuViolations('<section><div role="listbox" /></section>')).toEqual(['listbox'])
-    expect(menuViolations('<MenuSurface role="menu" />')).toEqual([])
-    expect(menuViolations('<MenuSurface><div role="listbox" /></MenuSurface>')).toEqual([])
+    expect(menuViolations('<DropdownMenuContent role="menu" />')).toEqual([])
+    expect(menuViolations('<Command><div role="listbox" /></Command>')).toEqual([])
   })
 
-  it('requires shared material outside the schedule-owned menu and clock picker', () => {
+  it('requires shared menu and listbox components', () => {
     expect(sourceFiles().flatMap(file => menuViolations(readFileSync(file, 'utf8'))
-      .map(role => `${relative(packages, file).replaceAll('\\', '/')}: ${role}`))).toEqual([
-      'client/ui-schedule/src/client/ClockPicker.tsx: listbox',
-      'client/ui-schedule/src/client/TaskMenu.tsx: menu',
-    ])
+      .map(role => `${relative(packages, file).replaceAll('\\', '/')}: ${role}`))).toEqual([])
   })
 
   it('rejects local material overrides, including state rules', () => {
@@ -82,12 +79,11 @@ describe('shared menu material', () => {
   it('keeps menu consumer classes from replacing the material', () => {
     const failures: string[] = []
     for (const file of sourceFiles()) {
-      if (file.endsWith('MenuSurface.tsx')) continue
       const source = readFileSync(file, 'utf8')
       const ast = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
       const classes = new Set<string>()
       const visit = (node: ts.Node): void => {
-        if ((ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) && node.tagName.getText(ast) === 'MenuSurface') {
+        if ((ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) && ['DropdownMenuContent', 'DropdownMenuSubContent', 'CommandList'].includes(node.tagName.getText(ast))) {
           const attribute = node.attributes.properties.find(prop => ts.isJsxAttribute(prop) && prop.name.getText(ast) === 'className')
           for (const match of attribute?.getText(ast).matchAll(/css\.([\w]+)/g) ?? []) classes.add(match[1]!)
         }
@@ -100,15 +96,6 @@ describe('shared menu material', () => {
       const css = readFileSync(resolve(dirname(file), sheet), 'utf8')
       failures.push(...materialOverrides(css, classes).map(failure => `${file}: ${failure}`))
     }
-    expect(failures).toEqual([])
-  })
-
-  it('keeps menu fill and blur tokens owned by the theme on every platform', () => {
-    const failures = packageStylesheets().flatMap(file => parseRules(readFileSync(file, 'utf8'))
-      .flatMap(rule => rule.declarations.filter(([name]) =>
-        (['--dsw-specific-menu', '--dsw-menu-surface-fill'].includes(name) && !file.endsWith('/ui-theme/src/styles/design-platform.css'))
-        || (name === '--dsw-menu-backdrop-filter' && !file.endsWith('/ui-theme/src/styles/gradient-shadow-text.css'))))
-      .map(([name]) => `${file}: ${name}`))
     expect(failures).toEqual([])
   })
 })

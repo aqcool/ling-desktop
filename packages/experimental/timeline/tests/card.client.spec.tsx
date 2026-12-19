@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { classSelector } from '../../../client/ui-theme/tests/stylesheet-scan.ts'
+import styles from '../src/client/timeline.styles.ts'
 import { useState } from 'react'
 import type { ButtonHTMLAttributes, ComponentProps, ReactNode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -9,6 +11,7 @@ import type { TimelineKey } from '../src/client/locales.ts'
 import { taskReceiptSchema } from '../src/records.ts'
 
 vi.mock('@deepseek-ai/dsh-client-ui-primitives/client', () => ({
+  loopMotion: () => () => {},
   Button: (props: ButtonHTMLAttributes<HTMLButtonElement>) => <button {...props} />,
   Tooltip: ({ children }: { children: ReactNode }) => children,
   IconCheckOutlineRegular: () => <svg />,
@@ -136,8 +139,8 @@ describe('conversation task cards', () => {
     expect(container.querySelectorAll('time')).toHaveLength(1)
     expect(container.querySelector('time')?.dateTime).toBe(new Date(receipt.at).toISOString())
     rerender(<TaskCard {...props({ timeline: receipt }, 'zh')} />)
-    expect(container.querySelector('.timeline-card-progress')?.textContent).toBe('43.50%61.00%')
-    expect(container.querySelector('.timeline-card-heading strong svg')).toBeTruthy()
+    expect(container.querySelector(classSelector(styles.timelineCardProgress))?.textContent).toBe('43.50%61.00%')
+    expect(container.querySelector(`${classSelector(styles.timelineCardHeading)} strong svg`)).toBeTruthy()
   })
   it('opens the correct tree or task, and keeps a larger batch bounded', () => {
     render(<TaskCard {...props({ timeline: { ...receipt, total: 20 } })} />)
@@ -152,13 +155,13 @@ describe('conversation task cards', () => {
   it('shows one value when a change is too small to alter the displayed progress', () => {
     const small = props({ timeline: { ...receipt, before: 0.00001, after: 0.00004 } })
     const { container } = render(<TaskCard {...small} />)
-    expect(container.querySelector('.timeline-tool-summary')?.textContent).toBe('Saved work0.00%')
+    expect(container.querySelector(classSelector(styles.timelineToolSummary))?.textContent).toBe('Saved work0.00%')
     expand()
     expect(screen.getByLabelText(`${en.progress}: 0.00%`)).toBeDefined()
-    expect(container.querySelector('.timeline-card-progress')?.textContent).toBe('0.00%')
+    expect(container.querySelector(classSelector(styles.timelineCardProgress))?.textContent).toBe('0.00%')
     expect(screen.getByRole('button', { name: `Recover changes · ${en.blocked} · 0.00%` })).toBeTruthy()
     expect(screen.getByRole('button', { name: `Save changes · ${en.done} · 80.00% → 100.00%` })).toBeTruthy()
-    expect([...container.querySelectorAll('.timeline-card-task-progress')].map(item => item.textContent)).toEqual([
+    expect([...container.querySelectorAll(classSelector(styles.timelineCardTaskProgress))].map(item => item.textContent)).toEqual([
       '80.00%100.00%',
       '0.00%',
     ])

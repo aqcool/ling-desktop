@@ -7,7 +7,7 @@ import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
 import type {} from '@deepseek-ai/dsh-client-ui-layout/client'
 import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
 import { createShortcutsStore } from './store.ts'
-import { ShortcutReference, ShortcutsRow } from './Reference.tsx'
+import { ShortcutReference } from './Reference.tsx'
 import { en, ja, es, fr, de, ru, pt, zh } from './locales.ts'
 import { fixedCommands } from './fixed.ts'
 
@@ -22,7 +22,7 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
 export const inject = ['shortcuts', 'locale', 'slots']
 
 /**
- * Register the reference command, settings row, and single shell overlay.
+ * Register the reference command, settings page, and single shell overlay.
  * @param ctx - plugin-owned client context.
  */
 export function apply(ctx: Context): void {
@@ -39,10 +39,10 @@ export function apply(ctx: Context): void {
   }
   const injected = () => ({ platform: ctx.shortcuts.platform, runtime: ctx.shortcuts.runtime, edit, recording, describeBinding,
     hooks: { catalog: ctx.shortcuts.catalog, config: ctx.shortcuts.config, fixedCatalog: ctx.shortcuts.fixedCatalog } })
-  ctx.slots.inject('settings.general.group.interaction.item', () => ctx.slots.register({
-    name: 'settings.general.group.interaction.item', id: 'shortcuts', order: 20, locale: 'shortcuts', store,
-    inject: injected,
-  }, ShortcutsRow))
+  ctx.slots.inject('settings.section', () => ctx.slots.register({
+    name: 'settings.section', id: 'shortcuts', order: 11, locale: 'shortcuts', label: () => t('settings'),
+    store: handle, inject: injected,
+  }, ShortcutReference))
   ctx.slots.inject('shell.overlay', () => {
     const disposeCommand = ctx.shortcuts.register({
       id: 'shortcuts.open' as ShortcutCommandId, label: () => t('open'), aliases: ['shortcuts', 'keyboard shortcuts'],

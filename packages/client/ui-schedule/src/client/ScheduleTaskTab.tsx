@@ -25,7 +25,7 @@ import { TaskDetail, useTaskDetail, type TaskDetailInjected } from './TaskDetail
 import type { TaskTabBindings } from './task-tab-bindings.ts'
 import type { TaskEditorStoreProps } from './editor-store.ts'
 import { useTaskTabTarget } from './task-tab-target.ts'
-import css from './TaskManagerPage.module.css'
+import { emptyGlyph, emptyHeading, emptyState } from './task-styles.ts'
 
 /** The Host task catalog the body, its chip, and the Tasks page all read. */
 export interface ScheduleTaskCatalogInjected {
@@ -118,17 +118,17 @@ export function ScheduleTaskTab(props: ScheduleTaskTabProps): ReactNode {
     // A ready catalog from a read this tab may not use is not that answer: the
     // tab is waiting for its own read, so it reports the load instead.
     const pending = catalog.status === 'ready' && !answered
-    return <div className={css.tabBody}>
+    return <div className="flex h-full min-h-0 min-w-0 flex-auto flex-col">
       {answered
-        ? <div className={css.empty} role="status">
-          <IconClockOutlineRegular size={24} className={css.emptyGlyph} />
-          <h3>{t('detail.missing')}</h3>
+        ? <div className={`${emptyState} flex-1 justify-center`} role="status">
+          <IconClockOutlineRegular size={24} className={emptyGlyph} />
+          <h3 className={emptyHeading}>{t('detail.missing')}</h3>
         </div>
         : <CatalogFeedback status={pending ? 'loading' : catalog.status} populated={false} onRetry={onRetry} t={t} />}
     </div>
   }
 
-  return <div className={css.tabBody}>
+  return <div className="flex h-full min-h-0 min-w-0 flex-auto flex-col">
     <TaskDetail
       {...detail.props}
       task={task}

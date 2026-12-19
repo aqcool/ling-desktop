@@ -9,7 +9,7 @@ import { RunningWhaleTail } from '../src/client/chat/RunningWhaleTail.tsx'
 afterEach(cleanup)
 
 describe('RunningWhaleTail', () => {
-  it('renders a decorative mask seat and static SVG without inline styles', () => {
+  it('renders a decorative mask seat and static SVG with only the asset URL supplied at runtime', () => {
     const view = render(<RunningWhaleTail />)
     const icon = view.container.firstElementChild!
     expect(icon.tagName).toBe('SPAN')
@@ -24,7 +24,10 @@ describe('RunningWhaleTail', () => {
     expect(svg.querySelector('path')?.getAttribute('d')).toMatch(/^M/)
     expect(svg.querySelector('path')?.getAttribute('stroke')).toBe('currentColor')
     expect(view.container.querySelector('animate')).toBeNull()
-    expect(view.container.querySelector('[style]')).toBeNull()
+    const mask = (icon.firstElementChild as HTMLElement).style
+    expect(Array.from(mask)).toEqual(['--running-mask'])
+    expect(mask.getPropertyValue('--running-mask')).toMatch(/^url\(.+\)$/)
+    expect(svg.hasAttribute('style')).toBe(false)
   })
 
   it('ships a 28px alpha APNG with sixty 50ms frames and infinite playback', () => {

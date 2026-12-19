@@ -18,7 +18,7 @@ import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { NS } from './locales.ts'
 import { identitySubjectLabel } from '../owner-identity.ts'
 import { viewerContextFacts } from './viewer-context.ts'
-import css from './viewer-brand.module.css'
+import css from './viewer-brand.styles.ts'
 
 export const name = 'liveshare-viewer-brand'
 

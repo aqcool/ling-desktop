@@ -2,7 +2,7 @@
 /** The shared checkbox keeps native label activation and controlled state. */
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
-import { Checkbox } from '../src/client/Checkbox.tsx'
+import { Checkbox } from './fixtures/Checkbox.tsx'
 
 afterEach(cleanup)
 
@@ -11,7 +11,7 @@ it('requests a checked state through its visible label and follows the owner', (
   const { rerender } = render(<Checkbox label="Images" checked={false} onChange={onChange} />)
   fireEvent.click(screen.getByText('Images'))
   expect(onChange).toHaveBeenLastCalledWith(true)
-  expect(screen.getByRole<HTMLInputElement>('checkbox', { name: 'Images' }).checked).toBe(false)
+  expect(screen.getByRole('checkbox', { name: 'Images' }).getAttribute('aria-checked')).toBe('false')
   rerender(<Checkbox label="Images" checked onChange={onChange} />)
   fireEvent.click(screen.getByRole('checkbox'))
   expect(onChange).toHaveBeenLastCalledWith(false)
@@ -22,7 +22,7 @@ it('refuses label activation while disabled', () => {
   render(<Checkbox label="Images" checked disabled onChange={onChange} />)
   fireEvent.click(screen.getByText('Images'))
   expect(onChange).not.toHaveBeenCalled()
-  expect(screen.getByRole<HTMLInputElement>('checkbox').checked).toBe(true)
+  expect(screen.getByRole('checkbox').getAttribute('aria-checked')).toBe('true')
 })
 
 it('marks initial modal focus only when requested', () => {
@@ -45,7 +45,7 @@ it('preserves caller hover text', () => {
 
 it('shows the mixed state of a partly checked group until the owner clears it', () => {
   const view = render(<Checkbox label="Select all" checked={false} indeterminate onChange={() => {}} />)
-  expect(screen.getByRole<HTMLInputElement>('checkbox', { name: 'Select all' }).indeterminate).toBe(true)
+  expect(screen.getByRole('checkbox', { name: 'Select all' }).getAttribute('aria-checked')).toBe('mixed')
   view.rerender(<Checkbox label="Select all" checked onChange={() => {}} />)
-  expect(screen.getByRole<HTMLInputElement>('checkbox', { name: 'Select all' }).indeterminate).toBe(false)
+  expect(screen.getByRole('checkbox', { name: 'Select all' }).getAttribute('aria-checked')).toBe('true')
 })

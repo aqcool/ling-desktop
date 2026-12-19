@@ -1,8 +1,7 @@
 import clsx from 'clsx'
-import { useRef } from 'react'
 import type { CSSProperties } from 'react'
-import css from './StateDot.module.css'
-import { useOngoingLoaderClock } from './useOngoingLoaderClock.ts'
+import css from './StateDot.styles.ts'
+import { loopMotion } from './loopMotion.ts'
 import { IconCheckOutlineRegular } from './icons/index.tsx'
 
 /**
@@ -15,18 +14,12 @@ export type StateDotState = 'done' | 'warning' | 'ongoing' | 'error' | 'idle'
  * Render the ongoing loader: a static track behind one arc that turns once per
  * 1.5 seconds while both of its ends breathe.
  *
- * The three animations are compositor-driven CSS transforms. OngoingLoaderClock
- * gives each visible loader the same frame-aligned negative animation-delay,
- * so loaders that appear at different moments rotate in phase.
+ * The rotor and both arcs share the document clock.
  * @param props.edge - outer diameter in px.
  * @param props.className - extra class for layout placement.
  * @returns the loader, which is `aria-hidden`.
  */
 function OngoingLoader({ edge, className }: { edge: number; className?: string | undefined }) {
-  const root = useRef<HTMLSpanElement>(null)
-
-  useOngoingLoaderClock(root)
-
   // The loader's stroke and its inset keep the spinner SVG's 24-unit
   // proportions, where the stroke is 2 and the ring's outer edge 10.5.
   const spinnerStyle = {
@@ -37,16 +30,15 @@ function OngoingLoader({ edge, className }: { edge: number; className?: string |
   } as CSSProperties
   return (
     <span
-      ref={root}
       className={clsx(css.spinner, className)}
       data-state="ongoing"
       style={spinnerStyle}
       aria-hidden="true"
     >
       <span className={css.spinnerTrack} />
-      <span className={css.spinnerRotor}>
-        <span className={css.spinnerClip} data-side="left"><span className={css.spinnerArc} /></span>
-        <span className={css.spinnerClip} data-side="right"><span className={css.spinnerArc} /></span>
+      <span ref={rotate} className={css.spinnerRotor}>
+        <span className={css.spinnerClip} data-side="left"><span ref={leftArc} className={css.spinnerArc} /></span>
+        <span className={css.spinnerClip} data-side="right"><span ref={rightArc} className={css.spinnerArc} /></span>
       </span>
     </span>
   )
@@ -77,3 +69,10 @@ export function StateDot({ state, size, className, appearance = 'dot' }: {
     >{appearance === 'step' && state === 'done' && <IconCheckOutlineRegular size={edge - 2} />}</span>
   )
 }
+
+const rotate = loopMotion({ transform: ['rotate(0deg)', 'rotate(360deg)'] }, { duration: 1.5, ease: 'linear' }, true)
+const breathe = (sign: number) => loopMotion({
+  transform: [99, 62.5, 99].map(angle => `rotate(${sign * angle}deg)`),
+}, { duration: 1.5, ease: 'easeInOut' }, true)
+const leftArc = breathe(1)
+const rightArc = breathe(-1)

@@ -2,12 +2,11 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import type { ShortcutCatalogEntry } from '@deepseek-ai/dsh-client-shortcuts/client'
 import type { HostObservable } from '@deepseek-ai/dsh-client-ui-slots/client'
-import { PluginArtworkTerminal, ShortcutKeys, Button, IconChevronDownOutlineRegular, Menu } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { MenuNavigation, DropdownMenu, UiButton, PluginArtworkTerminal, ShortcutKeys, IconChevronDownOutlineRegular, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { TerminalLaunchShells } from '@deepseek-ai/dsh-api-terminal-controller/client'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
 import type {} from './locales.ts'
-import css from './TerminalGuide.module.css'
 
 /** Provider-owned discovery and browser preference writes. */
 export interface TerminalGuideInjected {
@@ -70,27 +69,36 @@ export function TerminalGuide({
     : state.phase === 'loading'
       ? [{ id: 'loading', label: t('shellLoading'), disabled: true }]
       : [{ id: 'error', label: t('failed', { message: state.message }), disabled: true }, { id: 'retry', label: t('retry') }]
-  return <div className={css.entry} data-sidebar-right-guide-entry={kind}>
-    <Button variant="ghost" className={css.main} aria-label={description === undefined ? title : `${title} ${description}`} aria-keyshortcuts={shortcut?.aria}
+  return <div className="relative flex min-h-16 w-full items-center gap-4 rounded-md px-5 py-3" data-sidebar-right-guide-entry={kind}>
+    <UiButton type="button" variant="outline" className="absolute inset-0 size-full focus-visible:-outline-offset-2" aria-label={description === undefined ? title : `${title} ${description}`} aria-keyshortcuts={shortcut?.aria}
       onClick={launchShell} />
-    <span className={css.icon} aria-hidden="true"><PluginArtworkTerminal size={description === undefined ? 22 : 26} /></span>
-    <span className={css.text}>
-      <span className={css.titleRow}>
-        <span className={css.title} aria-hidden="true">{title}</span>
-        <Menu
-          open={open} portal autoFocus align="end" className={css.menu}
-          items={items.length === 0 ? [{ id: 'empty', label: t('shellEmpty'), disabled: true }] : items}
-          selectedId={state.phase === 'ready' ? state.choices.selectedShell : undefined}
-          onClose={closeShellMenu}
-          onSelect={selectShellPath}
-          anchor={<Button variant="ghost" className={css.trigger} aria-label={t('shell')} aria-haspopup="menu" aria-expanded={open}
-            onClick={toggleShellMenu}>
-            <IconChevronDownOutlineRegular />
-          </Button>}
-        />
+    <span className="relative flex size-6 shrink-0 items-center justify-center text-muted-foreground pointer-events-none" aria-hidden="true"><PluginArtworkTerminal size={24} className="size-6" /></span>
+    <span className="relative flex min-w-0 flex-1 flex-col gap-0.5 pointer-events-none">
+      <span className="flex items-center min-w-0 gap-1">
+        <span className="truncate text-sm font-normal leading-5 text-foreground" aria-hidden="true">{title}</span>
+        <DropdownMenu open={open} modal={false}>
+          <MenuNavigation
+            open={open} portal autoFocus align="end" className="flex flex-none pointer-events-auto"
+            items={items.length === 0 ? [{ id: 'empty', label: t('shellEmpty'), disabled: true }] : items}
+            selectedId={state.phase === 'ready' ? state.choices.selectedShell : undefined}
+            onClose={closeShellMenu}
+            onSelect={selectShellPath}
+            anchor={<UiButton type="button" variant="ghost" size="icon-xs" className="size-5 shrink-0 p-0 [&_svg]:size-3.5 [&_svg]:text-muted-foreground" aria-label={t('shell')} aria-haspopup="menu" aria-expanded={open}
+              onClick={toggleShellMenu}>
+              <IconChevronDownOutlineRegular />
+            </UiButton>} >
+            {({ anchor, anchorProps, triggerProps, content }) => (
+              <span {...anchorProps}>
+                {anchor}
+                {triggerProps !== undefined && <DropdownMenuTrigger asChild><span {...triggerProps} /></DropdownMenuTrigger>}
+                {content !== undefined && <DropdownMenuContent {...content} />}
+              </span>
+            )}
+          </MenuNavigation>
+        </DropdownMenu>
       </span>
-      {description !== undefined && <span className={css.description} aria-hidden="true">{description}</span>}
+      {description !== undefined && <span className="truncate text-xs font-normal leading-4 text-muted-foreground" aria-hidden="true">{description}</span>}
     </span>
-    {shortcut !== undefined && shortcut.keys.length > 0 && <ShortcutKeys keys={shortcut.keys} className={css.shortcut} />}
+    {shortcut !== undefined && shortcut.keys.length > 0 && <ShortcutKeys keys={shortcut.keys} className="relative pointer-events-none" />}
   </div>
 }

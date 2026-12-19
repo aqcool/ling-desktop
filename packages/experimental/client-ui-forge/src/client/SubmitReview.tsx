@@ -2,13 +2,13 @@
 
 import { useCallback, useId, useState, useSyncExternalStore, type ReactNode } from 'react'
 import clsx from 'clsx'
-import { Button, Modal } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { DialogContent, Dialog, DialogFooter, DialogHeader, DialogTitle, RadioGroup, RadioGroupItem, UiLabel, UiTextarea, UiButton } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ForgePendingReview, ForgeReviewEvent } from '@deepseek-ai/dsh-experimental-forge/types'
 import type { ReviewQueue } from './review-queue.ts'
 import type { NS } from './locales.ts'
-import css from './SubmitReview.module.css'
-import reviewCss from './ReviewComposer.module.css'
+import css from './SubmitReview.styles.ts'
+import reviewCss from './ReviewComposer.styles.ts'
 
 /**
  * Submit a review independently of the diff scroll position; comments remain at their code locations. With a pending
@@ -38,6 +38,9 @@ export function SubmitReview({
   const state = useSyncExternalStore(queue.subscribe, queue.getSnapshot)
   const [confirming, setConfirming] = useState(false)
   const name = useId()
+  const selectDecision = useCallback((value: string) => {
+    if (value === 'comment' || value === 'approve' || value === 'request-changes') queue.summarize(state.body, value)
+  }, [queue, state.body])
   const summaryHint = `${name}-summary-hint`
   const requiresSummary = state.event === 'request-changes'
   const locked = busy || state.uncertain !== null
@@ -58,43 +61,51 @@ export function SubmitReview({
     : blocked ? t('review.browserDrafts', { count: state.comments.length }) : stale ? t('review.stale') : error
   const startDiscard = useCallback((): void => { setConfirming(true) }, [])
   const cancelDiscard = useCallback((): void => { setConfirming(false) }, [])
-  return <Modal open onClose={close} title={t('review.submit')} closeLabel={t('review.close')}
-    className={clsx(css.modal)} contentClassName={clsx(css.content)}
-    footer={<>
-      {discard !== undefined && <Button variant="outline" className={clsx(css.discard)} disabled={locked || confirming}
-        onClick={startDiscard}>{t('review.discard')}</Button>}
-      <Button variant="outline" onClick={close}>{t('review.cancel')}</Button>
-      <Button variant="primary" disabled={locked || confirming || blocked || stale || empty || refused || state.error !== null} onClick={submit}>
-        {t(busy && !confirming ? 'review.submitting' : 'review.submit')}
-      </Button>
-    </>}>
-    <div className={css.form}>
-      <div className={css.count}>{t('review.drafts', { count })}</div>
-      {discard !== undefined && confirming && <div className={css.confirm} role="group" aria-label={t('review.discard')}>
-        <span className={css.confirmText}>{t('review.discardConfirm', { count })}</span>
-        <Button size="sm" variant="outline" disabled={busy} onClick={cancelDiscard}>{t('review.cancel')}</Button>
-        <Button size="sm" variant="primary" disabled={busy} onClick={discard}>{t(busy ? 'review.discarding' : 'review.discard')}</Button>
-      </div>}
-      <div className={css.summary}>
-        <textarea data-modal-autofocus className={clsx(reviewCss.input, css.input)} rows={4} disabled={locked} value={state.body}
-          aria-label={t('review.summary')} placeholder={t('review.summary')} required={requiresSummary}
-          aria-describedby={requiresSummary ? summaryHint : undefined}
-          onChange={(event) => { queue.summarize(event.target.value, state.event) }} />
-        <div id={summaryHint} className={css.hint} role="status">{requiresSummary ? t('review.summaryRequired') : ''}</div>
+  const handleSummaryChange = useCallback<NonNullable<React.ComponentProps<typeof UiTextarea>['onChange']>>((event) => { queue.summarize(event.target.value, state.event) }, [queue, state])
+  return <Dialog open onOpenChange={close}>
+    <DialogContent aria-label={t('review.submit')} aria-describedby={undefined} closeLabel={t('review.close')} className={'flex max-h-[calc(100dvh-48px)] flex-col overflow-hidden ' + (clsx(css.modal))}>
+      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
+        <DialogHeader className="pr-6">
+          <DialogTitle>{t('review.submit')}</DialogTitle>
+        </DialogHeader>
+        <div className={clsx(css.content)}>
+          <div className={css.form}>
+            <div className={css.count}>{t('review.drafts', { count })}</div>
+            {discard !== undefined && confirming && <div className={css.confirm} role="group" aria-label={t('review.discard')}>
+              <span className={css.confirmText}>{t('review.discardConfirm', { count })}</span>
+              <UiButton type="button" variant="outline" size="sm" disabled={busy} onClick={cancelDiscard}>{t('review.cancel')}</UiButton>
+              <UiButton type="button" size="sm" disabled={busy} onClick={discard}>{t(busy ? 'review.discarding' : 'review.discard')}</UiButton>
+            </div>}
+            <div className={css.summary}>
+              <UiTextarea data-modal-autofocus className={clsx(reviewCss.input, css.input)} rows={4} disabled={locked} value={state.body}
+                aria-label={t('review.summary')} placeholder={t('review.summary')} required={requiresSummary}
+                aria-describedby={requiresSummary ? summaryHint : undefined}
+                onChange={handleSummaryChange} />
+              <div id={summaryHint} className={css.hint} role="status">{requiresSummary ? t('review.summaryRequired') : ''}</div>
+            </div>
+            <RadioGroup name={name} className={css.decisions} value={state.event} onValueChange={selectDecision}>
+              {(['comment', 'approve', 'request-changes'] as const).map(value => <UiLabel key={value}>
+                <RadioGroupItem value={value} disabled={locked || !allowed(value)} />
+                {t(value === 'comment' ? 'review.commentOnly' : value === 'approve' ? 'review.approve' : 'review.requestChanges')}
+              </UiLabel>)}
+            </RadioGroup>
+            {commentOnly && <div className={css.hint}>{t('review.decisionsLimited')}</div>}
+            {notice !== null && <div className={css.error} role="alert">{notice}</div>}
+            {state.uncertain !== null && !busy && <div className={css.reconcile}>
+              <UiButton type="button" variant="outline" size="sm" onClick={check}>{t('review.recheck')}</UiButton>
+              <UiButton type="button" variant="outline" size="sm" onClick={reconcile}>{t('review.confirmRetry')}</UiButton>
+            </div>}
+          </div>
+        </div>
       </div>
-      <div className={css.decisions}>
-        {(['comment', 'approve', 'request-changes'] as const).map(value => <label key={value}>
-          <input type="radio" name={name} value={value} checked={state.event === value} disabled={locked || !allowed(value)}
-            onChange={() => { queue.summarize(state.body, value) }} />
-          {t(value === 'comment' ? 'review.commentOnly' : value === 'approve' ? 'review.approve' : 'review.requestChanges')}
-        </label>)}
-      </div>
-      {commentOnly && <div className={css.hint}>{t('review.decisionsLimited')}</div>}
-      {notice !== null && <div className={css.error} role="alert">{notice}</div>}
-      {state.uncertain !== null && !busy && <div className={css.reconcile}>
-        <Button size="sm" variant="outline" onClick={check}>{t('review.recheck')}</Button>
-        <Button size="sm" variant="outline" onClick={reconcile}>{t('review.confirmRetry')}</Button>
-      </div>}
-    </div>
-  </Modal>
+      <DialogFooter>
+        {discard !== undefined && <UiButton type="button" variant="outline" className={clsx(css.discard)} disabled={locked || confirming}
+          onClick={startDiscard}>{t('review.discard')}</UiButton>}
+        <UiButton type="button" variant="outline" onClick={close}>{t('review.cancel')}</UiButton>
+        <UiButton type="button" disabled={locked || confirming || blocked || stale || empty || refused || state.error !== null} onClick={submit}>
+          {t(busy && !confirming ? 'review.submitting' : 'review.submit')}
+        </UiButton>
+      </DialogFooter>
+    </DialogContent>
+  </Dialog>
 }

@@ -1,4 +1,3 @@
-import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import type { Plugin } from 'vite'
@@ -25,20 +24,6 @@ function clientDocumentTitle(): Plugin {
     name: 'dsh-client-document-title',
     transformIndexHtml(html) {
       return html.replace('<title>DSH Local Build</title>', `<title>${title}</title>`)
-    },
-  }
-}
-
-/** Keep the redistribution license beside the bundled brand font. */
-function brandFontLicense(): Plugin {
-  return {
-    name: 'dsh-brand-font-license',
-    async generateBundle() {
-      this.emitFile({
-        type: 'asset',
-        fileName: 'assets/fonts/Montserrat-OFL.txt',
-        source: await readFile(src('../../packages/client/ui-theme/src/styles/Montserrat-OFL.txt')),
-      })
     },
   }
 }
@@ -123,7 +108,7 @@ export default defineConfig({
     // React reaches the page only through the module table, from the ui-react
     // Client row; a `react` or `react-dom` import anywhere in the shell graph
     // fails the build.
-    rejectStandaloneServe(), clientDocumentTitle(), brandFontLicense(), katexWoff2Fonts(), rejectShellReact(),
+    rejectStandaloneServe(), clientDocumentTitle(), katexWoff2Fonts(), rejectShellReact(),
     productWebBundleIsolation(src('../..'), src('.')),
   ],
   build: {

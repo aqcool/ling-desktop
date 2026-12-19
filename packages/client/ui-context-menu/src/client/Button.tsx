@@ -1,11 +1,10 @@
 /** Shared ellipsis control for explicit context-menu targets. */
-import { Button, IconEllipsisOutlineRegular, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { TooltipContent, TooltipTrigger, UiTooltip, UiButton, IconEllipsisOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { FactoryComponentPropsOf } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { useId } from 'react'
 import type { MouseEvent, PointerEvent } from 'react'
 import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
 import type { ContextMenus, ContextMenuTarget, MenuPoint } from './types.ts'
-import css from './Button.module.css'
 
 /** Menu facts and the per-button toggle, bound by the factory registration. */
 export interface ContextMenuButtonInjected {
@@ -48,9 +47,16 @@ export function ContextMenuButton({ target, label, size, opener, useOpener, useR
     },
   }
   if (size !== 'sm') {
-    return <button {...attributes} className={size === 'row' ? css.row : undefined} type="button"><IconEllipsisOutlineRegular /></button>
+    return <UiButton variant="ghost" size="sm" {...attributes}
+      className={size === 'row'
+        ? 'flex-none inline-flex items-center justify-center size-6 -m-1 border-0 rounded-sm p-0 bg-transparent cursor-pointer text-muted-foreground [&>svg]:size-3.5 focus-visible:outline-offset-[-2px] hover:text-foreground'
+        : undefined}
+      type="button"><IconEllipsisOutlineRegular /></UiButton>
   }
-  return <Tooltip label={label} side="bottom" align="end" portal>
-    <Button {...attributes} size="sm" className={css.toolbar} icon={<IconEllipsisOutlineRegular />} />
-  </Tooltip>
+  return <UiTooltip>
+    <TooltipTrigger asChild>
+      <UiButton type="button" variant="ghost" size="icon-sm" {...attributes} className="flex-none w-7 [&_svg]:size-[15px]"><IconEllipsisOutlineRegular /></UiButton>
+    </TooltipTrigger>
+    <TooltipContent side="bottom" portal align="end">{label}</TooltipContent>
+  </UiTooltip>
 }

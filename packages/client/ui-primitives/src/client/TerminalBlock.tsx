@@ -1,3 +1,4 @@
+import { Button as UiButton } from './components/ui/button.tsx'
 import { useCallback, useMemo, useState } from 'react'
 import clsx from 'clsx'
 import { parseAnsiLines, type AnsiLine } from './ansi.ts'
@@ -5,7 +6,7 @@ import { headTailCap } from './head-tail-cap.ts'
 import { useClipboardCopy } from './use-clipboard-copy.ts'
 import { Pill } from './Pill.tsx'
 import { StateDot, type StateDotState } from './StateDot.tsx'
-import css from './TerminalBlock.module.css'
+import css from './TerminalBlock.styles.ts'
 import { CommandText } from './CommandText.tsx'
 
 /** Output lines shown before the height cap collapses the middle. */
@@ -231,7 +232,11 @@ export function TerminalBlock({
 
   return (
     <div
-      className={clsx(css.block, className)}
+      className={clsx(
+        css.block,
+        'overflow-hidden rounded-lg border',
+        className,
+      )}
       data-terminal=""
       data-running={running ? '' : undefined}
       data-body={body ? '' : undefined}
@@ -261,9 +266,9 @@ export function TerminalBlock({
         </div>
         {status !== undefined && <Pill className={css.status}>{status}</Pill>}
         {(copyText !== undefined || (!background && !running && !empty)) && (
-          <button type="button" className={css.copyButton} onClick={onCopy}>
+          <UiButton variant="ghost" size="sm" type="button" className={css.copyButton} onClick={onCopy}>
             {copied ? copy.copied : copy.copy}
-          </button>
+          </UiButton>
         )}
       </div>
       {body && (empty
@@ -274,7 +279,7 @@ export function TerminalBlock({
               <div key={index} className={css.line}>{renderLine(line)}</div>
             ))}
             {hidden > 0 && (
-              <button
+              <UiButton variant="ghost" size="sm"
                 type="button"
                 className={css.expand}
                 aria-expanded={expanded}
@@ -282,7 +287,7 @@ export function TerminalBlock({
                 onClick={onToggle}
               >
                 {expanded ? copy.collapse : copy.expand(hidden)}
-              </button>
+              </UiButton>
             )}
             {capped && lines.slice(lines.length - tailLines).map((line, index) => (
               <div key={index} className={css.line}>{renderLine(line)}</div>

@@ -50,5 +50,5 @@ export function Preview(props: PreviewProps): ReactNode {
     return props.office.views.attach(tab.signal, mount.current as HTMLDivElement, props)
   }, [props.office, tab.signal])
   useLayoutEffect(() => { props.office.views.update(tab.signal, props) })
-  return <div ref={mount} style={{ height: '100%', minHeight: 0 }} />
+  return <div ref={mount} className="h-full min-h-0" />
 }

@@ -102,8 +102,7 @@ export function renderTexToReact(value: string, displayMode: boolean): ReactNode
       /* v8 ignore next 8 */
       return (
         <span
-          className="katex-error"
-          style={{ color: '#cc0000' }}
+          className="katex-error text-destructive"
           title={String(error)}
         >
           {value}

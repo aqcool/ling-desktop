@@ -3,10 +3,12 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import clsx from 'clsx'
-import {
-  IconChevronLeftOutlineRegular, IconChevronRightOutlineRegular,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
-import css from './AttachmentRail.module.css'
+import { UiButton, IconChevronLeftOutlineRegular, IconChevronRightOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+
+const ROOT_CLASS = 'relative min-w-0'
+const RAIL_CLASS = 'flex items-stretch gap-2.5 overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden '
+const ITEM_CLASS = 'h-16 flex-none'
+const ARROW_CLASS = 'absolute top-1/2 z-[2] size-6 -translate-y-1/2'
 
 /** One ordered draft attachment rendered by the rail owner. */
 export interface AttachmentRailItem {
@@ -133,38 +135,38 @@ export function AttachmentRail<T extends AttachmentRailItem>({ items, labels, re
     // the floor keeps narrow rails paging a useful distance.
     el.scrollBy({ left: direction * Math.max(el.clientWidth - 64, 200), behavior: pageBehavior() })
   }
+  const buttonHandlers = { onClick: () => { page(-1) } } satisfies React.ComponentProps<typeof UiButton>
+  const buttonHandlers2 = { onClick: () => { page(1) } } satisfies React.ComponentProps<typeof UiButton>
   return (
-    <div className={css.root}>
+    <div className={ROOT_CLASS}>
       {edges.left && (
-        <button
+        <UiButton variant="outline" size="icon-sm"
           type="button"
-          className={clsx(css.arrow, css.arrowLeft)}
+          className={clsx(ARROW_CLASS, 'left-1')}
           aria-label={labels.scrollLeft}
-          onClick={() => { page(-1) }}
-        >
+          {...buttonHandlers}>
           <IconChevronLeftOutlineRegular />
-        </button>
+        </UiButton>
       )}
       <div
         ref={railRef}
-        className={css.rail}
+        className={RAIL_CLASS}
         role="group"
         aria-label={labels.group}
         onScroll={updateEdges}
       >
         {items.map(item => (
-          <div key={item.id} className={css.item}>{renderItem(item)}</div>
+          <div key={item.id} className={ITEM_CLASS}>{renderItem(item)}</div>
         ))}
       </div>
       {edges.right && (
-        <button
+        <UiButton variant="outline" size="icon-sm"
           type="button"
-          className={clsx(css.arrow, css.arrowRight)}
+          className={clsx(ARROW_CLASS, 'right-1')}
           aria-label={labels.scrollRight}
-          onClick={() => { page(1) }}
-        >
+          {...buttonHandlers2}>
           <IconChevronRightOutlineRegular />
-        </button>
+        </UiButton>
       )}
     </div>
   )

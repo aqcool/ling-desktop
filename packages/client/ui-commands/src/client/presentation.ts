@@ -3,7 +3,7 @@ import type { ComponentType } from 'react'
 import type { InputTriggerCandidate } from '@deepseek-ai/dsh-client-ui-input-trigger/client'
 import {
   IconCompactOutlineRegular, IconDownloadOutlineRegular,
-  IconGoalOutlineRegular, IconPaperPlaneOutlineRegular, IconPlanOutlineRegular,
+  IconGoalOutlineRegular, IconPlanOutlineRegular,
   PermissionIconFullAccessRegular,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { IconProps } from '@deepseek-ai/dsh-client-ui-primitives/client'
@@ -17,7 +17,7 @@ export type MenuSection = 'add' | 'commands'
 
 /** Row names per section, highest usage first; rows outside both lists close the Commands section in catalog order. */
 const SECTION_ROWS: Readonly<Record<MenuSection, readonly string[]>> = {
-  add: ['file', 'goal', 'plan', 'feedback'],
+  add: ['file', 'goal', 'plan'],
   commands: ['compact', 'permission', 'model', 'export'],
 }
 
@@ -29,7 +29,7 @@ interface HostFace {
 }
 
 /** One built-in Host command's face, keyed by its dictionary entries. */
-function hostFace(name: BuiltinCommandName, icon: ComponentType<IconProps>): readonly [BuiltinCommandName, HostFace] {
+function hostFace(name: Exclude<BuiltinCommandName, 'feedback'>, icon: ComponentType<IconProps>): readonly [BuiltinCommandName, HostFace] {
   return [name, {
     label: `label.${name}`,
     description: `description.${name}`,
@@ -41,26 +41,21 @@ function hostFace(name: BuiltinCommandName, icon: ComponentType<IconProps>): rea
 const HOST_FACES: ReadonlyMap<BuiltinCommandName, HostFace> = new Map([
   hostFace('goal', IconGoalOutlineRegular),
   hostFace('plan', IconPlanOutlineRegular),
-  hostFace('feedback', IconPaperPlaneOutlineRegular),
   hostFace('compact', IconCompactOutlineRegular),
   hostFace('permission', PermissionIconFullAccessRegular),
   hostFace('export', IconDownloadOutlineRegular),
 ])
 
-/**
- * The localized menu face of a catalog row.
- * @param descriptor - effective Host command descriptor.
- * @param t - the `command` namespace translator.
- * @returns title, description, and glyph for a built-in command; undefined
- * for any other row, which keeps its catalog description.
- */
-export function builtinRowFace(
-  descriptor: CommandDescriptor,
-  t: TranslateNS<'command'>,
-): Pick<InputTriggerCandidate, 'label' | 'description' | 'icon'> | undefined {
+/** Keep session feedback available by direct input only. Third-party rows retain their catalog text. */
+export function hostMenuRow(descriptor: CommandDescriptor, t: TranslateNS<'command'>): InputTriggerCandidate | undefined {
   const name = builtinCommandName(descriptor)
+  if (name === 'feedback') return undefined
   const face = name === undefined ? undefined : HOST_FACES.get(name)
-  return face === undefined ? undefined : { label: t(face.label), description: t(face.description), icon: face.icon }
+  return {
+    name: descriptor.name,
+    ...(face === undefined ? { description: descriptor.description } : { label: t(face.label), description: t(face.description), icon: face.icon }),
+    ...(descriptor.input !== undefined ? { hint: descriptor.input.hint } : {}),
+  }
 }
 
 /**

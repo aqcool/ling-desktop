@@ -2,10 +2,9 @@
 
 import { useCallback, useEffect } from 'react'
 import type { ReactNode } from 'react'
-import { Button } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { SettingsDocumentStore } from './settings-document-store.ts'
-import css from './SettingsDocumentAction.module.css'
 
 /** Registrant-owned dependencies of {@link SettingsDocumentAction}. */
 export interface SettingsDocumentActionInjected {
@@ -38,16 +37,13 @@ export function SettingsDocumentAction({ controller, useSnapshot, t }: SettingsD
   if (state.status !== 'ready') return null
 
   return (
-    <div className={css.action}>
-      {state.error === null ? null : <span className={css.error} role="alert">{t('openDocument.error')}</span>}
-      <Button
-        variant="outline"
-        size="sm"
+    <div className="inline-flex items-center gap-2">
+      {state.error === null ? null : <span className="text-xs text-destructive" role="alert">{t('openDocument.error')}</span>}
+      <UiButton type="button" variant="outline" size="sm"
         disabled={state.opening}
-        onClick={openDocument}
-      >
+        onClick={openDocument}>
         {t('openDocument')}
-      </Button>
+      </UiButton>
     </div>
   )
 }

@@ -5,24 +5,11 @@ import type { CSSProperties, ReactNode } from 'react'
 import { assertNever, type JsonValue } from '@deepseek-ai/dsh-util-values'
 import type { WatchToolResult } from './watch-tool-result.ts'
 import { useVirtualizer } from '@tanstack/react-virtual'
-import {
-  CodeBlock,
-  FileTypeIcon,
-  fileExtension,
-  fileSizeText,
-  IconCheckOutlineRegular,
-  IconChevronRightOutlineRegular,
-  IconCodeOutlineRegular,
-  IconWrapLinesOutlineRegular,
-  IconCopyOutlineRegular,
-  IconSettingsOutlineRegular,
-  IconSparkleRegular,
-  IconUserOutlineRegular,
-  JsonTree,
-  MarkdownText,
-  StateDot,
-  Tooltip,
-  writeClipboard,
+import { Separator, Table, TableBody, TableCell, TableRow,
+  TooltipContent, TooltipTrigger, UiTooltip, CollapsibleContent, Collapsible, CollapsibleTrigger, Tabs, TabsList,
+  TabsTrigger, UiButton, CodeBlock, FileTypeIcon, fileExtension, fileSizeText, IconCheckOutlineRegular, IconChevronRightOutlineRegular,
+  IconCodeOutlineRegular, IconWrapLinesOutlineRegular, IconCopyOutlineRegular, IconSettingsOutlineRegular,
+  IconSparkleRegular, IconUserOutlineRegular, JsonTree, MarkdownText, StateDot, writeClipboard,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { JsonTreeLabels, JsonTreeProps, MarkdownLabels } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsRenderSlots } from '@deepseek-ai/dsh-client-ui-slots/client'
@@ -43,7 +30,7 @@ import { trajectoryPreviewText } from './trajectory-preview.ts'
 import type { TrajectoryKey, TrajectoryTranslate } from './locales.ts'
 import { COMPACTION_INTERRUPTED_ERROR } from './copy-codes.ts'
 import { codeProgram, isProgramTool, type CodeProgram } from './code-program.ts'
-import css from './TrajectoryTable.module.css'
+import { trajectoryTableStyles as css } from './trajectory-table-styles.ts'
 
 const BOTTOM_FOLLOW_THRESHOLD_PX = 2
 const OLDER_LOAD_THRESHOLD_PX = 48
@@ -325,19 +312,22 @@ function clickSelectsText(target: Node): boolean {
 function StartedAtValue({ timestamp, t }: { timestamp: number | null; t: TrajectoryTranslate }) {
   const [showUnix, setShowUnix] = useState(false)
   if (timestamp === null || !Number.isFinite(timestamp)) return <dd>{t('timing.notAvailable')}</dd>
+  const showLocalTimeHandlers = {
+    onClick: (event) => {
+      if (clickSelectsText(event.currentTarget)) return
+      setShowUnix(current => !current)
+    },
+  } satisfies React.ComponentProps<typeof UiButton>
   return (
     <dd>
-      <button
+      <UiButton variant="ghost" size="sm"
         type="button"
         className={css.timestampToggle}
         title={showUnix ? t('timing.showLocalTime') : t('timing.showUnixTimestamp')}
-        onClick={(event) => {
-          if (clickSelectsText(event.currentTarget)) return
-          setShowUnix(current => !current)
-        }}
+        {...showLocalTimeHandlers}
       >
         {showUnix ? (timestamp / 1_000).toFixed(3) : formatStartedAt(timestamp, t)}
-      </button>
+      </UiButton>
     </dd>
   )
 }
@@ -1244,37 +1234,42 @@ function SourceBlocks({
     <div className={css.sourceBlocks}>
       {blocks.map((block, index) => {
         const attachment = attachments.get(index)
+        const openSummaryHandlers = {
+          onClick: () => {
+            if (block.callId !== undefined) onOpenCall(block.callId)
+          },
+        } satisfies React.ComponentProps<typeof UiButton>
         return attachment !== undefined ? (
-          <details className={css.attachmentDisclosure} key={index}>
-            <summary>
+          <Collapsible className={css.attachmentDisclosure} key={index}>
+            <CollapsibleTrigger type="button">
               <span className={css.sourceBlockLabel}>
                 {t('block.label', { index: index + 1, type: block.type })}
               </span>
               <span className={css.attachmentName} title={attachment.name}>
                 {attachment.name}
               </span>
-            </summary>
-            <pre className={css.sourceBlockContent}>{block.content}</pre>
-          </details>
+            </CollapsibleTrigger>
+            <CollapsibleContent>
+              <pre className={css.sourceBlockContent}>{block.content}</pre>
+            </CollapsibleContent>
+          </Collapsible>
         )
           : (
             <section className={css.sourceBlock} key={index}>
               {block.callId !== undefined
                 ? (
-                  <button
+                  <UiButton variant="ghost" size="sm"
                     type="button"
                     className={css.sourceBlockJumpTarget}
                     aria-label={t('block.openSummary', { index: index + 1 })}
                     title={t('block.openSummaryTitle')}
-                    onClick={() => {
-                      if (block.callId !== undefined) onOpenCall(block.callId)
-                    }}
+                    {...openSummaryHandlers}
                   >
                     <span className={css.sourceBlockLabel}>
                       {t('block.label', { index: index + 1, type: block.type })}
                     </span>
                     <IconChevronRightOutlineRegular className={css.sourceBlockJumpIcon} size={12} />
-                  </button>
+                  </UiButton>
                 )
                 : (
                   <div className={css.sourceBlockHeader}>
@@ -1371,43 +1366,48 @@ function AssistantToolCalls({
       ? `${css.assistantToolCalls} ${css.assistantToolCallsPreview}`
       : css.assistantToolCalls}
     >
-      {calls.map((call, index) => (
-        <li key={call.callId ?? index}>
-          <button
-            type="button"
-            className={css.assistantToolCallButton}
-            title={t('block.openSummaryTitle')}
-            onClick={() => {
-              if (call.callId !== undefined) onOpenCall(call.callId)
-            }}
-          >
-            <svg
-              className={css.assistantToolCallIcon}
-              width="12"
-              height="12"
-              viewBox="0 0 24 24"
-              fill="none"
-              aria-hidden="true"
+      {calls.map((call, index) => {
+        const openSummaryTitleHandlers = {
+          onClick: () => {
+            if (call.callId !== undefined) onOpenCall(call.callId)
+          },
+        } satisfies React.ComponentProps<typeof UiButton>
+        return (
+          <li key={call.callId ?? index}>
+            <UiButton variant="ghost" size="sm"
+              type="button"
+              className={css.assistantToolCallButton}
+              title={t('block.openSummaryTitle')}
+              {...openSummaryTitleHandlers}
             >
-              <path
-                d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94z"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-            <span className={css.assistantToolCallText}>
-              <span className={css.assistantToolCallName}>
-                {call.toolName ?? t('details.toolCall')}
+              <svg
+                className={css.assistantToolCallIcon}
+                width="12"
+                height="12"
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94z"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              <span className={css.assistantToolCallText}>
+                <span className={css.assistantToolCallName}>
+                  {call.toolName ?? t('details.toolCall')}
+                </span>
+                {call.content !== '' && (
+                  <span className={css.assistantToolCallArgs}>{call.content}</span>
+                )}
               </span>
-              {call.content !== '' && (
-                <span className={css.assistantToolCallArgs}>{call.content}</span>
-              )}
-            </span>
-          </button>
-        </li>
-      ))}
+            </UiButton>
+          </li>
+        )
+      })}
     </ul>
   )
 }
@@ -1463,26 +1463,28 @@ function ToolCatalogItems({
   return (
     <>
       {tools.map((tool, index) => (
-        <details className={css.toolCatalogItem} key={`${tool.name}:${index}`}>
-          <summary className={css.toolCatalogSummary}>
+        <Collapsible className={css.toolCatalogItem} key={`${tool.name}:${index}`}>
+          <CollapsibleTrigger type="button" className={css.toolCatalogSummary}>
             <IconChevronRightOutlineRegular className={css.toolCatalogChevron} size={12} />
             <ToolGlyph />
             <span className={css.toolCatalogName}>{tool.name}</span>
             <span className={css.toolCatalogDescription}>{tool.description}</span>
-          </summary>
-          <div className={css.toolCatalogDefinition}>
-            {tool.description !== '' && (
-              <p className={css.toolCatalogFullDescription}>{tool.description}</p>
-            )}
-            <JsonTree
-              data={tool.parameters}
-              stringWrapping={stringWrapping}
-              label={t('record.namedParametersJson', { name: tool.name })}
-              labels={jsonTreeLabels(t)}
-              className={css.toolCatalogTree}
-            />
-          </div>
-        </details>
+          </CollapsibleTrigger>
+          <CollapsibleContent>
+            <div className={css.toolCatalogDefinition}>
+              {tool.description !== '' && (
+                <p className={css.toolCatalogFullDescription}>{tool.description}</p>
+              )}
+              <JsonTree
+                data={tool.parameters}
+                stringWrapping={stringWrapping}
+                label={t('record.namedParametersJson', { name: tool.name })}
+                labels={jsonTreeLabels(t)}
+                className={css.toolCatalogTree}
+              />
+            </div>
+          </CollapsibleContent>
+        </Collapsible>
       ))}
     </>
   )
@@ -1743,6 +1745,7 @@ function MarkdownRecordContent({
       ].filter((value): value is string => value !== undefined && value !== '').join('\n\n')
       return <MarkdownFragment text={source} rendered={false} preview={preview} t={t} />
     }
+    const buttonHandlers = { onClick: () => { onThinkingExpandedChange(!thinkingExpanded) } }
     return (
       <div className={`${css.assistantContent} ${css.assistantContentRendered}`}>
         <div className={
@@ -1751,15 +1754,15 @@ function MarkdownRecordContent({
             : css.thinkingQuote
         }
         >
-          <button
+          <UiButton variant="ghost" size="sm"
             type="button"
             className={css.thinkingToggle}
             aria-expanded={thinkingExpanded}
-            onClick={() => { onThinkingExpandedChange(!thinkingExpanded) }}
+            {...buttonHandlers}
           >
             {t('record.thinking')}
             <IconChevronRightOutlineRegular className={css.thinkingChevron} size={12} />
-          </button>
+          </UiButton>
           {thinkingExpanded && (
             <MarkdownFragment
               text={record.cell.thinkingDetail}
@@ -2080,17 +2083,18 @@ function InspectorCopyButton({ text, label, t }: {
     return () => { clearTimeout(timer) }
   }, [state])
   const title = state === 'idle' ? label : t(state === 'copied' ? 'copied' : 'copy.failed')
+  const buttonHandlers = { onClick: () => { void writeClipboard(text).then((ok) => { setState(ok ? 'copied' : 'failed') }) } }
   return (
-    <button
+    <UiButton variant="ghost" size="icon-sm"
       type="button"
       className={css.programAction}
       data-state={state}
       aria-label={title}
       title={title}
-      onClick={() => { void writeClipboard(text).then((ok) => { setState(ok ? 'copied' : 'failed') }) }}
+      {...buttonHandlers}
     >
       {state === 'copied' ? <IconCheckOutlineRegular size={12} /> : <IconCopyOutlineRegular size={12} />}
-    </button>
+    </UiButton>
   )
 }
 
@@ -2104,44 +2108,46 @@ function ProgramInput({ program, initialWrapped, stringWrapping, onOpen, t }: {
   const contentsId = useId()
   const [wrapped, setWrapped] = useState(initialWrapped)
   const [showJson, setShowJson] = useState(false)
+  const handleWrapLinesClick = useCallback(() => {
+    const next = !wrapped
+    setWrapped(next)
+    stringWrapping?.setDefault(next)
+  }, [wrapped, setWrapped, stringWrapping])
+  const originalJsonHandlers = { onClick: () => { setShowJson(value => !value) } }
   const actions = (
     <span className={css.programActions}>
       {!showJson && program.language !== undefined && (
         <span className={css.programLanguage}>{program.language}</span>
       )}
       {!showJson && (
-        <button
+        <UiButton variant="ghost" size="icon-sm"
           type="button"
           className={css.programAction}
           aria-label={t('record.wrapLines')}
           title={t('record.wrapLines')}
           aria-pressed={wrapped}
           aria-controls={contentsId}
-          onClick={() => {
-            const next = !wrapped
-            setWrapped(next)
-            stringWrapping?.setDefault(next)
-          }}
+          onClick={handleWrapLinesClick}
         >
           <IconWrapLinesOutlineRegular size={12} />
-        </button>
+        </UiButton>
       )}
       {onOpen === undefined && (
-        <button
+        <UiButton variant="ghost" size="icon-sm"
           type="button"
           className={css.programAction}
           aria-label={t('code.originalJson')}
           title={t('code.originalJson')}
           aria-pressed={showJson}
           aria-controls={contentsId}
-          onClick={() => { setShowJson(value => !value) }}
+          {...originalJsonHandlers}
         >
           <svg width="12" height="12" viewBox="0 0 16 16" fill="none"
             stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M6 2H5a2 2 0 0 0-2 2v2a2 2 0 0 1-2 2 2 2 0 0 1 2 2v2a2 2 0 0 0 2 2h1" />
             <path d="M10 2h1a2 2 0 0 1 2 2v2a2 2 0 0 0 2 2 2 2 0 0 0-2 2v2a2 2 0 0 1-2 2h-1" />
           </svg>
-        </button>
+        </UiButton>
       )}
       <InspectorCopyButton
         text={showJson ? program.rawInput : program.source}
@@ -2231,14 +2237,14 @@ function OverviewSection({
   return (
     <section className={css.overviewSection}>
       <h3 className={css.overviewHeading}>
-        <button
+        <UiButton variant="ghost" size="sm"
           type="button"
           className={css.overviewTitle}
           onClick={onOpen}
         >
           <span>{label}</span>
           <IconChevronRightOutlineRegular className={css.overviewTitleIcon} size={12} />
-        </button>
+        </UiButton>
         {actions}
       </h3>
       <div
@@ -2918,6 +2924,95 @@ export function TrajectoryTable({
   const showInitialLoading = historyLoading || !tableScrollReady
   const historyRowOffset = hasOlderRecords ? 1 : 0
 
+  const loadingEarlierAriaHandlers = {
+    onClick: () => {
+      const pane = tablePaneRef.current
+      if (pane !== null) requestOlder(pane, false)
+    },
+  } satisfies React.ComponentProps<typeof UiButton>
+  const buttonHandlers = {
+    onClick: () => {
+      if (selectedRequestResult !== undefined) openRecordSummary(selectedRequestResult)
+    },
+  } satisfies React.ComponentProps<typeof UiButton>
+  const buttonHandlers2 = { onClick: () => { activateTab('source') } }
+  const buttonHandlers3 = {
+    onClick: () => {
+      if (selectedAssistantRequestTarget !== undefined) selectRequest(selectedAssistantRequestTarget)
+    },
+  } satisfies React.ComponentProps<typeof UiButton>
+  const buttonHandlers4 = { onClick: () => { if (selectedParentMessage !== undefined) openRecordSummary(selectedParentMessage) } }
+  const buttonHandlers5 = { onClick: () => { if (selectedParentTool !== undefined) openRecordSummary(selectedParentTool) } }
+  const closeHandlers = { onClick: clearInspectorSelection }
+  const resizeHandlers = {
+    onDoubleClick: () => {
+      setDetailsWidth(null)
+      setToolRequestOffset(null)
+    },
+    onPointerDown: (event) => {
+      if (event.button !== 0) return
+      const details = event.currentTarget.parentElement
+      if (details === null) return
+      const split = details.parentElement
+      if (split === null) return
+      const splitWidth = split.getBoundingClientRect().width
+      detailsResizeDrag.current = {
+        pointerId: event.pointerId,
+        startX: event.clientX,
+        startWidth: details.getBoundingClientRect().width,
+        splitWidth,
+        startToolRequestOffset: toolRequestOffset ?? (
+          splitWidth * TOOL_REQUEST_SHARE - defaultToolRequestWidth(splitWidth)
+        ),
+      }
+      event.currentTarget.setPointerCapture(event.pointerId)
+      event.preventDefault()
+    },
+    onPointerMove: (event) => {
+      const drag = detailsResizeDrag.current
+      if (drag === null || drag.pointerId !== event.pointerId) return
+      const nextDetailsWidth = clampDetailsWidth(
+        drag.startWidth + drag.startX - event.clientX,
+        drag.splitWidth,
+      )
+      setDetailsWidth(nextDetailsWidth)
+      setToolRequestOffset(
+        drag.startToolRequestOffset
+        + (nextDetailsWidth - drag.startWidth) * TOOL_REQUEST_SHARE,
+      )
+    },
+    onPointerUp: (event) => {
+      if (detailsResizeDrag.current?.pointerId !== event.pointerId) return
+      detailsResizeDrag.current = null
+      event.currentTarget.releasePointerCapture(event.pointerId)
+    },
+    onPointerCancel: () => {
+      detailsResizeDrag.current = null
+    },
+    onKeyDown: (event) => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+      const details = event.currentTarget.parentElement
+      if (details === null) return
+      const split = details.parentElement
+      if (split === null) return
+      const direction = event.key === 'ArrowLeft' ? 1 : -1
+      const currentDetailsWidth = details.getBoundingClientRect().width
+      const splitWidth = split.getBoundingClientRect().width
+      const nextDetailsWidth = clampDetailsWidth(
+        currentDetailsWidth + direction * DETAILS_RESIZE_STEP,
+        splitWidth,
+      )
+      const currentToolRequestOffset = toolRequestOffset ?? (
+        splitWidth * TOOL_REQUEST_SHARE - defaultToolRequestWidth(splitWidth)
+      )
+      setDetailsWidth(nextDetailsWidth)
+      setToolRequestOffset(
+        currentToolRequestOffset
+        + (nextDetailsWidth - currentDetailsWidth) * TOOL_REQUEST_SHARE,
+      )
+      event.preventDefault()
+    },
+  } satisfies React.ComponentProps<typeof Separator>
   return (
     <div ref={rootRef} className={css.split} style={splitStyle}>
       <div
@@ -2943,7 +3038,7 @@ export function TrajectoryTable({
             </span>
           </div>
         )}
-        <table
+        <Table containerClassName="contents"
           className={css.table}
           data-scroll-ready={tableScrollReady || undefined}
           aria-rowcount={records.length + historyRowOffset}
@@ -2952,25 +3047,22 @@ export function TrajectoryTable({
             <col className={css.eventColumn} />
             <col className={css.contentColumn} />
           </colgroup>
-          <tbody>
+          <TableBody>
             {hasOlderRecords && (
-              <tr
+              <TableRow
                 className={css.historyLoadRow}
                 data-history-load=""
                 aria-rowindex={1}
               >
-                <td colSpan={2}>
-                  <button
+                <TableCell colSpan={2}>
+                  <UiButton variant="ghost" size="sm"
                     type="button"
                     className={css.historyLoadButton}
                     disabled={olderBusy || onLoadOlder === undefined}
                     aria-label={olderBusy
                       ? t('history.loadingEarlierAria')
                       : t('history.loadEarlier')}
-                    onClick={() => {
-                      const pane = tablePaneRef.current
-                      if (pane !== null) requestOlder(pane, false)
-                    }}
+                    {...loadingEarlierAriaHandlers}
                   >
                     {olderBusy && (
                       <StateDot state="ongoing" />
@@ -2981,19 +3073,19 @@ export function TrajectoryTable({
                     <span className={css.visuallyHidden} role="status" aria-live="polite">
                       {olderBusy ? t('history.loadingEarlier') : ''}
                     </span>
-                  </button>
-                </td>
-              </tr>
+                  </UiButton>
+                </TableCell>
+              </TableRow>
             )}
             {virtualTop > 0 && (
-              <tr className={css.virtualSpacer} data-virtual-spacer="top" aria-hidden="true">
-                <td
+              <TableRow className={css.virtualSpacer} data-virtual-spacer="top" aria-hidden="true">
+                <TableCell
                   colSpan={2}
                   style={{
                     '--trajectory-virtual-spacer-height': `${virtualTop}px`,
                   } as VirtualSpacerStyle}
                 />
-              </tr>
+              </TableRow>
             )}
             {renderedRecords.map(({ record, position, terminalRequestBoundary }) => (
               <RecordPresentation
@@ -3035,8 +3127,58 @@ export function TrajectoryTable({
                   const singleToolNotice = record.cell.kind === 'context'
                     && record.cell.sourceBlocks?.length === 1
                     && record.cell.sourceBlocks.every(block => block.type === 'tool-addition' || block.type === 'tool-removal')
+                  const buttonHandlers = {
+                    onClick: (event) => {
+                      event.stopPropagation()
+                      if (requestInfo !== undefined) {
+                        selectRequest({ identity: requestIdentity(requestInfo) })
+                      }
+                    },
+                    onDoubleClick: (event) => { event.stopPropagation() },
+                  } satisfies React.ComponentProps<typeof UiButton>
+                  const collapsedSummaryHandlers = {
+                    onClick: isRequestOnly || singleToolNotice
+                      ? undefined
+                      : isCollapsedSummary
+                        ? () => { expandSummary(record, summaryKind) }
+                        : () => { selectRecord(record.cell.index) },
+                    onDoubleClick: (event) => {
+                      if (isCollapsedSummary || isRequestOnly || singleToolNotice) return
+                      if (record.turn !== null && collapsedTurns.has(record.turn)) {
+                        event.preventDefault()
+                        onToggleTurn(record.turn)
+                        return
+                      }
+                      if (
+                        record.cell.kind === 'message'
+                    && assistantToolCalls(allRecords, record.cell.index).length > 0
+                      ) {
+                        event.preventDefault()
+                        onToggleAssistant(trajectoryRecordId(record.cell))
+                        return
+                      }
+                      if (!record.turnStart) return
+                      if (record.turn === null) return
+                      if (allRecords.filter(candidate =>
+                        candidate.turn === record.turn
+                    && candidate.cell.requestOnly !== true
+                    && candidate.cell.kind !== 'system').length <= 1) return
+                      event.preventDefault()
+                      onToggleTurn(record.turn)
+                    },
+                    onKeyDown: (event) => {
+                      if (isRequestOnly || singleToolNotice) return
+                      if (event.key !== 'Enter' && event.key !== ' ') return
+                      event.preventDefault()
+                      if (isCollapsedSummary) {
+                        expandSummary(record, summaryKind)
+                        return
+                      }
+                      selectRecord(record.cell.index)
+                    },
+                  } satisfies React.ComponentProps<typeof TableRow>
                   return (
-                    <tr
+                    <TableRow
                       tabIndex={isRequestOnly || singleToolNotice ? -1 : 0}
                       aria-rowindex={position + 1 + historyRowOffset}
                       aria-label={isCollapsedSummary
@@ -3070,49 +3212,11 @@ export function TrajectoryTable({
                       data-timeline-focus={isCollapsedSummary || timelineFocusIndexes === null
                         ? undefined
                         : timelineFocusIndexes.has(record.cell.index) ? 'inside' : 'outside'}
-                      onClick={isRequestOnly || singleToolNotice
-                        ? undefined
-                        : isCollapsedSummary
-                          ? () => { expandSummary(record, summaryKind) }
-                          : () => { selectRecord(record.cell.index) }}
-                      onDoubleClick={(event) => {
-                        if (isCollapsedSummary || isRequestOnly || singleToolNotice) return
-                        if (record.turn !== null && collapsedTurns.has(record.turn)) {
-                          event.preventDefault()
-                          onToggleTurn(record.turn)
-                          return
-                        }
-                        if (
-                          record.cell.kind === 'message'
-                      && assistantToolCalls(allRecords, record.cell.index).length > 0
-                        ) {
-                          event.preventDefault()
-                          onToggleAssistant(trajectoryRecordId(record.cell))
-                          return
-                        }
-                        if (!record.turnStart) return
-                        if (record.turn === null) return
-                        if (allRecords.filter(candidate =>
-                          candidate.turn === record.turn
-                      && candidate.cell.requestOnly !== true
-                      && candidate.cell.kind !== 'system').length <= 1) return
-                        event.preventDefault()
-                        onToggleTurn(record.turn)
-                      }}
-                      onKeyDown={(event) => {
-                        if (isRequestOnly || singleToolNotice) return
-                        if (event.key !== 'Enter' && event.key !== ' ') return
-                        event.preventDefault()
-                        if (isCollapsedSummary) {
-                          expandSummary(record, summaryKind)
-                          return
-                        }
-                        selectRecord(record.cell.index)
-                      }}
+                      {...collapsedSummaryHandlers}
                     >
-                      <td className={css.event}>
+                      <TableCell className={css.event}>
                         {request !== undefined && (
-                          <button
+                          <UiButton variant="ghost" size="icon-sm"
                             type="button"
                             className={requestSelected
                               ? `${css.requestBoundaryControl} ${css.requestBoundaryControlActive}`
@@ -3123,13 +3227,7 @@ export function TrajectoryTable({
                             data-request-run-index={requestRunIndex}
                             data-request-status={requestStatus}
                             style={requestBoundaryStyle}
-                            onClick={(event) => {
-                              event.stopPropagation()
-                              if (requestInfo !== undefined) {
-                                selectRequest({ identity: requestIdentity(requestInfo) })
-                              }
-                            }}
-                            onDoubleClick={(event) => { event.stopPropagation() }}
+                            {...buttonHandlers}
                           />
                         )}
                         {record.turn !== null
@@ -3186,14 +3284,14 @@ export function TrajectoryTable({
                                 }`}
                                 data-role-kind={record.cell.kind}
                               >
-                                <Tooltip
-                                  label={t(KIND_LABEL_KEY[record.cell.kind])}
-                                  side="right"
-                                >
-                                  <span className={css.kindTagIcon} aria-hidden="true">
-                                    {KIND_ICON[record.cell.kind]}
-                                  </span>
-                                </Tooltip>
+                                <UiTooltip>
+                                  <TooltipTrigger asChild>
+                                    <span className={css.kindTagIcon} aria-hidden="true">
+                                      {KIND_ICON[record.cell.kind]}
+                                    </span>
+                                  </TooltipTrigger>
+                                  <TooltipContent side="right" portal={false}>{t(KIND_LABEL_KEY[record.cell.kind])}</TooltipContent>
+                                </UiTooltip>
                                 <span className={css.kindTagLabel}>
                                   {t(KIND_LABEL_KEY[record.cell.kind])}
                                 </span>
@@ -3201,8 +3299,8 @@ export function TrajectoryTable({
                             </span>
                           )}
                         </div>
-                      </td>
-                      <td className={css.content}>
+                      </TableCell>
+                      <TableCell className={css.content}>
                         {isRequestOnly
                           ? null
                           : record.collapsedSummary !== undefined
@@ -3240,24 +3338,24 @@ export function TrajectoryTable({
                                 )}
                               </span>
                             )}
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   )
                 }}
               </RecordPresentation>
             ))}
             {virtualBottom > 0 && (
-              <tr className={css.virtualSpacer} data-virtual-spacer="bottom" aria-hidden="true">
-                <td
+              <TableRow className={css.virtualSpacer} data-virtual-spacer="bottom" aria-hidden="true">
+                <TableCell
                   colSpan={2}
                   style={{
                     '--trajectory-virtual-spacer-height': `${virtualBottom}px`,
                   } as VirtualSpacerStyle}
                 />
-              </tr>
+              </TableRow>
             )}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
       {(selectedRequestInfo !== undefined
         || promptSelected
@@ -3267,81 +3365,15 @@ export function TrajectoryTable({
           aria-label={t('details.event')}
           style={detailsWidth === null ? undefined : { width: detailsWidth }}
         >
-          <div
-            className={css.detailsResizeHandle}
-            role="separator"
+          <Separator
+            className={`${css.detailsResizeHandle} data-[orientation=vertical]:w-2`}
+            decorative={false}
             aria-label={t('details.resize')}
             aria-controls="trajectory-detail-panel"
-            aria-orientation="vertical"
+            orientation="vertical"
             tabIndex={0}
             title={t('details.resizeTitle')}
-            onDoubleClick={() => {
-              setDetailsWidth(null)
-              setToolRequestOffset(null)
-            }}
-            onPointerDown={(event) => {
-              if (event.button !== 0) return
-              const details = event.currentTarget.parentElement
-              if (details === null) return
-              const split = details.parentElement
-              if (split === null) return
-              const splitWidth = split.getBoundingClientRect().width
-              detailsResizeDrag.current = {
-                pointerId: event.pointerId,
-                startX: event.clientX,
-                startWidth: details.getBoundingClientRect().width,
-                splitWidth,
-                startToolRequestOffset: toolRequestOffset ?? (
-                  splitWidth * TOOL_REQUEST_SHARE - defaultToolRequestWidth(splitWidth)
-                ),
-              }
-              event.currentTarget.setPointerCapture(event.pointerId)
-              event.preventDefault()
-            }}
-            onPointerMove={(event) => {
-              const drag = detailsResizeDrag.current
-              if (drag === null || drag.pointerId !== event.pointerId) return
-              const nextDetailsWidth = clampDetailsWidth(
-                drag.startWidth + drag.startX - event.clientX,
-                drag.splitWidth,
-              )
-              setDetailsWidth(nextDetailsWidth)
-              setToolRequestOffset(
-                drag.startToolRequestOffset
-                + (nextDetailsWidth - drag.startWidth) * TOOL_REQUEST_SHARE,
-              )
-            }}
-            onPointerUp={(event) => {
-              if (detailsResizeDrag.current?.pointerId !== event.pointerId) return
-              detailsResizeDrag.current = null
-              event.currentTarget.releasePointerCapture(event.pointerId)
-            }}
-            onPointerCancel={() => {
-              detailsResizeDrag.current = null
-            }}
-            onKeyDown={(event) => {
-              if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
-              const details = event.currentTarget.parentElement
-              if (details === null) return
-              const split = details.parentElement
-              if (split === null) return
-              const direction = event.key === 'ArrowLeft' ? 1 : -1
-              const currentDetailsWidth = details.getBoundingClientRect().width
-              const splitWidth = split.getBoundingClientRect().width
-              const nextDetailsWidth = clampDetailsWidth(
-                currentDetailsWidth + direction * DETAILS_RESIZE_STEP,
-                splitWidth,
-              )
-              const currentToolRequestOffset = toolRequestOffset ?? (
-                splitWidth * TOOL_REQUEST_SHARE - defaultToolRequestWidth(splitWidth)
-              )
-              setDetailsWidth(nextDetailsWidth)
-              setToolRequestOffset(
-                currentToolRequestOffset
-                + (nextDetailsWidth - currentDetailsWidth) * TOOL_REQUEST_SHARE,
-              )
-              event.preventDefault()
-            }}
+            {...resizeHandlers}
           />
           <div className={css.detailsHeader}>
             <div className={css.detailsTitle}>
@@ -3392,31 +3424,34 @@ export function TrajectoryTable({
                     </>
                   )}
             </div>
-            <button
+            <UiButton variant="ghost" size="sm"
               type="button"
               className={css.close}
               aria-label={t('details.close')}
-              onClick={clearInspectorSelection}
+              {...closeHandlers}
             >
               <span aria-hidden="true">×</span>
-            </button>
+            </UiButton>
           </div>
-          <div className={css.detailTabs} role="tablist" aria-label={t('details.event')}>
-            {selectedTabs.map(tab => (
-              <button
-                key={tab.id}
-                id={`trajectory-detail-${tab.id}`}
-                type="button"
-                role="tab"
-                aria-controls="trajectory-detail-panel"
-                aria-selected={activeTab === tab.id}
-                className={activeTab === tab.id ? `${css.detailTab} ${css.detailTabActive}` : css.detailTab}
-                onClick={() => { activateTab(tab.id) }}
-              >
-                {t(tab.labelKey)}
-              </button>
-            ))}
-          </div>
+          <Tabs value={activeTab} activationMode="manual" className="contents"><TabsList variant="line" className={css.detailTabs} aria-label={t('details.event')}>
+            {selectedTabs.map((tab) => {
+              const tabsTriggerHandlers = { onClick: () => { activateTab(tab.id) } }
+              return (
+                <TabsTrigger value={tab.id}
+                  key={tab.id}
+                  id={`trajectory-detail-${tab.id}`}
+                  type="button"
+
+                  aria-controls="trajectory-detail-panel"
+                  aria-selected={activeTab === tab.id}
+                  className={css.detailTab}
+                  {...tabsTriggerHandlers}
+                >
+                  {t(tab.labelKey)}
+                </TabsTrigger>
+              )
+            })}
+          </TabsList></Tabs>
           <div
             id="trajectory-detail-panel"
             className={activeTab === 'overview'
@@ -3510,12 +3545,10 @@ export function TrajectoryTable({
                     <div>
                       <dt>{t('details.result')}</dt>
                       <dd className={css.overviewParentLinks}>
-                        <button
+                        <UiButton variant="ghost" size="sm"
                           type="button"
                           className={css.overviewHierarchyNavLink}
-                          onClick={() => {
-                            openRecordSummary(selectedRequestResult)
-                          }}
+                          {...buttonHandlers}
                         >
                           <span>
                             {selectedRequestInfo.purpose === 'compaction'
@@ -3526,7 +3559,7 @@ export function TrajectoryTable({
                             className={css.overviewHierarchyJumpIconTight}
                             size={11}
                           />
-                        </button>
+                        </UiButton>
                       </dd>
                     </div>
                   )}
@@ -3654,17 +3687,17 @@ export function TrajectoryTable({
                     <div>
                       <dt>{t('details.source')}</dt>
                       <dd className={css.overviewParentLinks}>
-                        <button
+                        <UiButton variant="ghost" size="sm"
                           type="button"
                           className={css.overviewHierarchyNavLink}
-                          onClick={() => { activateTab('source') }}
+                          {...buttonHandlers2}
                         >
                           <span>{messageSourceLabel(selected.cell.messageSource, t)}</span>
                           <IconChevronRightOutlineRegular
                             className={css.overviewHierarchyJumpIconTight}
                             size={11}
                           />
-                        </button>
+                        </UiButton>
                       </dd>
                     </div>
                   )}
@@ -3677,45 +3710,43 @@ export function TrajectoryTable({
                       </dt>
                       <dd className={css.overviewParentLinks}>
                         {selectedAssistantRequestTarget !== undefined && (
-                          <button
+                          <UiButton variant="ghost" size="sm"
                             type="button"
                             className={css.overviewHierarchyNavLink}
-                            onClick={() => {
-                              selectRequest(selectedAssistantRequestTarget)
-                            }}
+                            {...buttonHandlers3}
                           >
                             <span>{t('request.label', { request: selectedAssistantRequest ?? '—' })}</span>
                             <IconChevronRightOutlineRegular
                               className={css.overviewHierarchyJumpIconTight}
                               size={11}
                             />
-                          </button>
+                          </UiButton>
                         )}
                         {selectedParentMessage !== undefined && (
-                          <button
+                          <UiButton variant="ghost" size="sm"
                             type="button"
                             className={css.overviewHierarchyNavLink}
-                            onClick={() => { openRecordSummary(selectedParentMessage) }}
+                            {...buttonHandlers4}
                           >
                             <span>{t('details.assistantMessage')}</span>
                             <IconChevronRightOutlineRegular
                               className={css.overviewHierarchyJumpIconTight}
                               size={11}
                             />
-                          </button>
+                          </UiButton>
                         )}
                         {selectedParentTool !== undefined && (
-                          <button
+                          <UiButton variant="ghost" size="sm"
                             type="button"
                             className={css.overviewHierarchyNavLink}
-                            onClick={() => { openRecordSummary(selectedParentTool) }}
+                            {...buttonHandlers5}
                           >
                             <span>{t('details.toolCall')}</span>
                             <IconChevronRightOutlineRegular
                               className={css.overviewHierarchyJumpIconTight}
                               size={11}
                             />
-                          </button>
+                          </UiButton>
                         )}
                       </dd>
                     </div>

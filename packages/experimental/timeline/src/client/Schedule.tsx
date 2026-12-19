@@ -1,6 +1,7 @@
+import styles from './timeline.styles.ts'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { Button } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { TimelineView, IntervalReport } from '../records.ts'
 import type { ViewState } from './store.ts'
@@ -245,7 +246,7 @@ export function Schedule({ view, cadence, state, now, update, openReport, t, loc
   const ticks = (values: Date[], kind: 'major' | 'minor') =>
     values.map(tick => (
       <div
-        className={`timeline-tick timeline-tick-${kind}`}
+        className={`${styles.timelineTick} ${kind === 'major' ? styles.timelineTickMajor : styles.timelineTickMinor}`}
         key={`${kind}-${Number(tick)}`}
         data-tick={Number(tick)}
         style={{ top: scale.position(Number(tick)) }}
@@ -271,13 +272,13 @@ export function Schedule({ view, cadence, state, now, update, openReport, t, loc
   }, [historyReport, latest, update])
   const returnLabel = t(newReports ? 'returnNowNewReports' : 'returnNow')
   return (
-    <section className="timeline-schedule" aria-label={t('reports')}>
-      <p className="timeline-muted timeline-scroll-hint">{t('scrollHint')}</p>
-      <div className="timeline-viewport">
-        <span ref={fontMetric} className="timeline-font-metric" aria-hidden="true" />
+    <section className={'timeline-schedule'} aria-label={t('reports')}>
+      <p className={`${styles.timelineMuted} ${styles.timelineScrollHint}`}>{t('scrollHint')}</p>
+      <div className={styles.timelineViewport}>
+        <span ref={fontMetric} className={styles.timelineFontMetric} aria-hidden="true" />
         <div
           ref={horizontal}
-          className="timeline-table-scroll"
+          className={styles.timelineTableScroll}
           onScroll={(event) => {
             const scrollLeft = event.currentTarget.scrollLeft
             if (scrollLeft !== state.scrollLeft) update({ scrollLeft })
@@ -285,34 +286,38 @@ export function Schedule({ view, cadence, state, now, update, openReport, t, loc
         >
           <div style={{ minWidth: 52 + spans.length * 48 + (frameInset ?? 0) }}>
             <div
-              className="timeline-column-headers"
+              className={styles.timelineColumnHeaders}
               style={{ gridTemplateColumns: columns }}
               role="group"
               aria-label={t('hierarchy')}
             >
-              <span className="timeline-ruler-heading">{t('time')}</span>
-              {spans.map((span, index) => (
-                <button
-                  key={index}
-                  data-level={index}
-                  data-history={index >= configured.length}
-                  aria-description={index >= configured.length ? t('savedPeriod') : undefined}
-                  aria-pressed={level === index}
-                  aria-label={`${formatPeriod(span)} ${t('column')}`}
-                  title={canCollapse && level === index ? t('equalColumns') : undefined}
-                  onClick={() => {
+              <span className={styles.timelineRulerHeading}>{t('time')}</span>
+              {spans.map((span, index) => {
+                const savedPeriodHandlers = {
+                  onClick: () => {
                     if (canCollapse && level === index) update({ level: 'all' })
                     else focus(index)
-                  }}
-                >
-                  <span className="timeline-level-dot" aria-hidden="true" />
-                  <strong>{formatPeriod(span)}</strong>
-                </button>
-              ))}
+                  },
+                } satisfies React.ComponentProps<typeof UiButton>
+                return (
+                  <UiButton variant="ghost" size="sm"
+                    key={index}
+                    data-level={index}
+                    data-history={index >= configured.length}
+                    aria-description={index >= configured.length ? t('savedPeriod') : undefined}
+                    aria-pressed={level === index}
+                    aria-label={`${formatPeriod(span)} ${t('column')}`}
+                    title={canCollapse && level === index ? t('equalColumns') : undefined}
+                    {...savedPeriodHandlers}>
+                    <span className={styles.timelineLevelDot} aria-hidden="true" />
+                    <strong>{formatPeriod(span)}</strong>
+                  </UiButton>
+                )
+              })}
             </div>
             <div
               ref={scroll}
-              className="timeline-scroll"
+              className={styles.timelineScroll}
               aria-label={t('history')}
               tabIndex={0}
               onKeyDown={(event) => {
@@ -328,17 +333,17 @@ export function Schedule({ view, cadence, state, now, update, openReport, t, loc
                 update({ zoom, scrollMs, anchor: pinned ? anchor : null, historyReport: pinned ? historyReport : undefined })
               }}
             >
-              <div className="timeline-canvas" style={{ height }}>
-                <div className="timeline-now">
+              <div className={styles.timelineCanvas} style={{ height }}>
+                <div className={styles.timelineNow}>
                   {state.anchor === null ? t('now') : t('history')} · {time(anchor)}
                 </div>
                 {ticks(minor, 'minor')}
                 {ticks(major, 'major')}
-                <div className="timeline-columns" style={{ gridTemplateColumns: columns }}>
+                <div className={styles.timelineColumns} style={{ gridTemplateColumns: columns }}>
                   <span />
                   {spans.map((_, index) => (
                     <div
-                      className="timeline-column"
+                      className={styles.timelineColumn}
                       key={index}
                       data-level={index}
                       data-focused={level === index}
@@ -366,10 +371,16 @@ export function Schedule({ view, cadence, state, now, update, openReport, t, loc
                             (density === 'bar' &&
                               zoom <
                                 zoomFor((fontSize * 8 * hour) / Math.max(1, end - start), scales) - 0.001)
+                          const buttonHandlers = {
+                            onClick: () => {
+                              if (needsFocus) focus(report.level, report)
+                              else openReport(report.id)
+                            },
+                          } satisfies React.ComponentProps<typeof UiButton>
                           return (
-                            <button
+                            <UiButton variant="ghost" size="sm"
                               key={report.id}
-                              className="timeline-block"
+                              className={styles.timelineBlock}
                               data-report-id={report.id}
                               data-report-start={start}
                               data-source={report.source}
@@ -378,26 +389,22 @@ export function Schedule({ view, cadence, state, now, update, openReport, t, loc
                               data-needs-focus={needsFocus || undefined}
                               aria-label={`${t(needsFocus ? 'showReport' : 'openReport')}: ${time(start, end - start < MINUTE_MS)} – ${time(end, end - start < MINUTE_MS)}: ${excerpt}`}
                               style={{ top, height: size }}
-                              onClick={() => {
-                                if (needsFocus) focus(report.level, report)
-                                else openReport(report.id)
-                              }}
-                            >
+                              {...buttonHandlers}>
                               <span
-                                className="timeline-block-content"
+                                className={styles.timelineBlockContent}
                                 style={{
                                   top: contentTop,
                                   height: density === 'bar' ? Math.max(1, visibleSize) : undefined,
                                 }}
                               >
-                                <span className="timeline-block-open" aria-hidden="true">
+                                <span className={styles.timelineBlockOpen} aria-hidden="true">
                                   {t(needsFocus ? 'showShort' : 'openShort')} ↗
                                 </span>
-                                <span className="timeline-block-mark" aria-hidden="true">
+                                <span className={styles.timelineBlockMark} aria-hidden="true">
                                   ⋯
                                 </span>
                                 {density !== 'full' ? null : (
-                                  <span className="timeline-block-time">
+                                  <span className={styles.timelineBlockTime}>
                                     {new Date(end).toLocaleTimeString(locale, {
                                       hour: '2-digit',
                                       minute: '2-digit',
@@ -407,14 +414,14 @@ export function Schedule({ view, cadence, state, now, update, openReport, t, loc
                                 )}
                                 {density === 'bar' ? null : (
                                   <span
-                                    className="timeline-block-copy"
+                                    className={styles.timelineBlockCopy}
                                     style={{ WebkitLineClamp: Math.max(1, lines) }}
                                   >
                                     {excerpt}
                                   </span>
                                 )}
                               </span>
-                            </button>
+                            </UiButton>
                           )
                         })}
                     </div>
@@ -425,22 +432,21 @@ export function Schedule({ view, cadence, state, now, update, openReport, t, loc
           </div>
         </div>
         {state.anchor === null && offset <= 0 ? null : (
-          <Button
-            className="timeline-return-now"
-            onClick={returnToNow}
-          >
+          <UiButton type="button" variant="ghost"
+            className={styles.timelineReturnNow}
+            onClick={returnToNow}>
             <span aria-hidden="true">↑</span>
             {returnLabel}
-          </Button>
+          </UiButton>
         )}
       </div>
       {available.length === 0 && (
-        <div className="timeline-empty">
-          <p className="timeline-muted" role="status">{t('emptyReports')}</p>
+        <div className={styles.timelineEmpty}>
+          <p className={styles.timelineMuted} role="status">{t('emptyReports')}</p>
           {latest === undefined ? null : (
-            <Button onClick={jumpToLatest}>
+            <UiButton type="button" variant="ghost" onClick={jumpToLatest}>
               {t('jumpToLastReport')}
-            </Button>
+            </UiButton>
           )}
         </div>
       )}

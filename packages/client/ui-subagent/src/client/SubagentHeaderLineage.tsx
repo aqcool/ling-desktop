@@ -1,14 +1,13 @@
 /** Breadcrumb switcher for subagent Sessions: the current title opens its siblings' tree. */
-import { useCallback, useMemo, useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
+import { useCallback, useMemo, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import { MenuSurface } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, Popover, PopoverAnchor, PopoverContent, preservePanelFocus } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { GlobalStandardProps, InjectFace, PropsLocale, PropsRuntime, TranslateNS } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { NS } from './locales.ts'
 import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
 import {
   CatalogTree, deriveCatalogs, entryName, levelPreparer, treeItems, type SubagentCatalogInjected, type SubagentCatalogSnapshot,
 } from './SubagentCatalog.tsx'
-import css from './SubagentCatalog.module.css'
 
 export type { SubagentCatalogInjected } from './SubagentCatalog.tsx'
 
@@ -79,7 +78,6 @@ function Switcher({
   const rootRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const menuRef = useRef<HTMLDivElement>(null)
-  const anchorName = `--dsh-subagents-${useId().replace(/[^\w-]/g, '')}`
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const currentEntry = catalog.entries.find(entry => entry.id === currentSessionId)
   const title = currentEntry !== undefined ? currentEntry.label || entryName(currentEntry) : displayTitle
@@ -139,73 +137,79 @@ function Switcher({
   }, [cancelHover])
   const handleOpened = useCallback((): void => { close() }, [close])
 
+  const ariaHandlers = {
+    onPointerEnter: (event) => { hoverIn(event.pointerType) },
+    onClick: () => {
+      cancelHover()
+      if (openTitle !== undefined) {
+        close()
+        openTitle()
+        return
+      }
+      setOpen('pinned')
+      prepareLevel(rootSessionId)
+      queueMicrotask(() => { menuRef.current?.focus() })
+    },
+    onKeyDown: (event) => {
+      if (event.key !== 'ArrowDown') return
+      event.preventDefault()
+      // The menu may have opened before its rows loaded, leaving focus here; the key then moves it into the menu.
+      const menu = menuRef.current
+      if (shown && menu !== null) {
+        (treeItems(menu)[0] ?? menu).focus()
+        return
+      }
+      setOpen('keyboard')
+      prepareLevel(rootSessionId)
+    },
+  } satisfies React.ComponentProps<typeof UiButton>
   return (
-    <div className={`${css.root} ${css.switcherRoot}`} ref={rootRef} data-subagent-action onPointerLeave={hoverOut}>
-      <button
+    <div className="relative ml-1.5 inline-flex min-w-0 items-center gap-2.5" ref={rootRef} data-subagent-action onPointerLeave={hoverOut}>
+      <UiButton variant="ghost" size="sm"
         ref={triggerRef}
-        style={{ anchorName }}
+
         type="button"
-        className={`${css.switcherTrigger} ${openTitle !== undefined ? css.ancestorSwitcherTrigger : ''}`}
+        className={`inline-flex min-h-7 min-w-0 max-w-[244px] cursor-pointer items-center gap-1 rounded-sm border-0 bg-transparent px-0.5 py-[3px] text-sm leading-5 [&_svg]:flex-none [&_svg]:transition-transform [&_svg]:duration-120 [&_svg]:ease-in-out ${openTitle !== undefined ? 'font-normal text-muted-foreground focus-visible:text-muted-foreground [@media(hover:hover)]:hover:text-muted-foreground' : 'font-medium text-foreground focus-visible:text-foreground [@media(hover:hover)]:hover:text-foreground'}`}
         aria-haspopup="dialog"
         aria-expanded={shown}
         aria-label={t('switcher.aria', { title })}
-        onPointerEnter={(event) => { hoverIn(event.pointerType) }}
-        onClick={() => {
-          cancelHover()
-          if (openTitle !== undefined) {
-            close()
-            openTitle()
-            return
-          }
-          setOpen('pinned')
-          prepareLevel(rootSessionId)
-          queueMicrotask(() => { menuRef.current?.focus() })
-        }}
-        onKeyDown={(event) => {
-          if (event.key !== 'ArrowDown') return
-          event.preventDefault()
-          // The menu may have opened before its rows loaded, leaving focus here; the key then moves it into the menu.
-          const menu = menuRef.current
-          if (shown && menu !== null) {
-            (treeItems(menu)[0] ?? menu).focus()
-            return
-          }
-          setOpen('keyboard')
-          prepareLevel(rootSessionId)
-        }}
+        {...ariaHandlers}
       >
-        <span className={css.switcherTitle}>{title}</span>
+        <span className="min-w-0 flex-1 truncate">{title}</span>
         <SubagentSwitcherIcon />
-      </button>
+      </UiButton>
       {shown && <Portal onKeyDown={dismiss}>
-        <MenuSurface
-          ref={menuRef}
-          className={css.menu}
-          style={{ positionAnchor: anchorName }}
-          role="dialog"
-          tabIndex={-1}
-          aria-label={t('tree.aria')}
-          data-subagent-panel
-          onKeyDown={menuKeyDown}
-          onPointerEnter={menuPointerEnter}
-          onPointerLeave={hoverOut}
-        >
-          <div className={css.menuBody}>
-            <CatalogTree
-              rootSessionId={rootSessionId}
-              currentSessionId={currentSessionId}
-              catalog={catalog}
-              catalogs={catalogs}
-              summaries={summaries}
-              openChild={openChild}
-              openChildAside={openChildAside}
-              prepareLevel={prepareLevel}
-              onOpened={handleOpened}
-              focusFirst={open === 'keyboard'}
-              t={t}
-            />
-          </div>
-        </MenuSurface>
+        <Popover open>
+          <PopoverAnchor virtualRef={triggerRef} />
+          <PopoverContent side="bottom" align="start" sideOffset={6} collisionPadding={12}
+            onOpenAutoFocus={preservePanelFocus} onCloseAutoFocus={preservePanelFocus}
+            ref={menuRef}
+            className="z-[1100] flex max-h-[min(560px,var(--radix-popover-content-available-height))] w-[min(360px,calc(100vw-32px))] flex-col overflow-hidden p-1.5"
+            role="dialog"
+            tabIndex={-1}
+            aria-label={t('tree.aria')}
+            data-subagent-panel
+            onKeyDown={menuKeyDown}
+            onPointerEnter={menuPointerEnter}
+            onPointerLeave={hoverOut}
+          >
+            <div className="flex min-h-0 flex-1 flex-col overflow-auto [scrollbar-gutter:stable] [@supports(selector(::-webkit-scrollbar))]:mr-[calc(-1*var(--dsh-scrollbar-width))]">
+              <CatalogTree
+                rootSessionId={rootSessionId}
+                currentSessionId={currentSessionId}
+                catalog={catalog}
+                catalogs={catalogs}
+                summaries={summaries}
+                openChild={openChild}
+                openChildAside={openChildAside}
+                prepareLevel={prepareLevel}
+                onOpened={handleOpened}
+                focusFirst={open === 'keyboard'}
+                t={t}
+              />
+            </div>
+          </PopoverContent>
+        </Popover>
       </Portal>}
     </div>
   )

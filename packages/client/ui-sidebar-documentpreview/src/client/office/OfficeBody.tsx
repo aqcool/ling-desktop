@@ -2,7 +2,7 @@
 import { useCallback, useEffect, type ReactNode } from 'react'
 import type { PropsLocale, PropsRenderSlots, PropsStore, SlotHookFactory } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { TabId } from '@deepseek-ai/dsh-client-ui-dockkit/client'
-import { Button, FileTypeIcon, classifyFileType } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, FileTypeIcon, classifyFileType } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { pathPartsOf } from '@deepseek-ai/dsh-util-workspace-path'
 import type { UseSidebarRightTabInfo } from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
 import type { DocumentBodyOwner, DocumentPreviewProps, DocumentContent } from '../document/contract.ts'
@@ -11,8 +11,7 @@ import { hostFileOf } from '../rpc.ts'
 import { LoadingIndicator } from '../LoadingIndicator.tsx'
 import type { OfficeLoadInjected } from './face.ts'
 import type { OfficeStore } from './store.ts'
-import common from '../TextPreview.module.css'
-import css from './OfficeBody.module.css'
+import common from '../TextPreview.styles.ts'
 
 /** Inputs of the optional native Office renderer; the document preview keeps the format-specific fallback. */
 export interface OfficeNativeOwner extends Pick<DocumentBodyOwner, 'resourceAddress' | 'content'> {
@@ -105,11 +104,11 @@ function OfficeFallbackBody(props: OfficeBodyProps): ReactNode {
     return <div className={common.empty} data-textpreview-failed={view.failure.code}>
       <FileTypeIcon kind={classifyFileType(name)} size={36} />
       <p className={common.emptyLine}>{view.failure.message}</p>
-      <Button size="sm" onClick={request.reload}>{t('retry')}</Button>
+      <UiButton type="button" variant="ghost" size="sm" onClick={request.reload}>{t('retry')}</UiButton>
     </div>
   }
   if (file === undefined) return <LoadingIndicator label={t('loading')} />
-  return <div className={css.body}>
+  return <div className="flex flex-col h-full min-h-0">
     {props.renderSlot(officeFallback(hostFileOf(resourceAddress).path) === 'spreadsheet'
       ? 'sidebar.right.tab.document.office.spreadsheet' : 'sidebar.right.tab.document.office.pdf', {
       resourceAddress, content: { kind: 'bytes', data: file.data }, wrap: props.wrap, scrollportRef: props.scrollportRef,

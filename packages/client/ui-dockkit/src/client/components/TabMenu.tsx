@@ -14,13 +14,12 @@
  * portal's synthetic events through the strip, which is why the press guards
  * below remain necessary.
  */
-import { MenuSurface } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import { Children, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import type { CSSProperties, MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent, ReactNode } from 'react'
-import { createPortal } from 'react-dom'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger, DropdownMenuGroup, DropdownMenuItem, preservePanelFocus } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { Children, useCallback, useEffect, useRef } from 'react'
+import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent, ReactNode } from 'react'
 import { focusWithoutRing, modalSelector, observeComposition } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { DockLabels } from '../contract/adapter.ts'
-import css from './dockkit.module.css'
+import { createPortal } from 'react-dom'
 
 /** Gap between the opening control and the menu, and the viewport margin kept clear. */
 const MENU_GAP = 4
@@ -38,32 +37,14 @@ export interface TabMenuProps {
   readonly extras: ReactNode
 }
 
-/** Where the menu sits, or `undefined` before the first measurement. */
-function placeMenu(anchor: HTMLElement, menu: HTMLElement): CSSProperties {
-  const rect = anchor.getBoundingClientRect()
-  const width = menu.offsetWidth
-  // Below the control, aligned to its left edge; flipped to its right edge when
-  // that would run off the viewport, as it does for the last tab in a column
-  // against the window's right side.
-  const left = rect.left + width + MENU_GAP > window.innerWidth
-    ? Math.max(MENU_GAP, rect.right - width)
-    : rect.left
-  return { top: rect.bottom + MENU_GAP, left }
-}
-
 /** The actions menu body, anchored to the control that opened it. */
 export function TabMenu({ labels, anchor, onClose, onDismiss, extras }: TabMenuProps): ReactNode {
   const self = useRef<HTMLDivElement | null>(null)
-  const [position, setPosition] = useState<CSSProperties | undefined>(undefined)
   const hasItems = onClose !== undefined || Children.toArray(extras).some(item => item !== '')
   const stopPointerDown = useCallback((event: ReactPointerEvent) => { event.stopPropagation() }, [])
   const stopClick = useCallback((event: ReactMouseEvent) => { event.stopPropagation() }, [])
   const stopAuxClick = useCallback((event: ReactMouseEvent) => { event.stopPropagation() }, [])
 
-  useLayoutEffect(() => {
-    if (self.current === null) return
-    setPosition(placeMenu(anchor, self.current))
-  }, [anchor, hasItems])
 
   useEffect(() => {
     const menu = self.current
@@ -100,29 +81,30 @@ export function TabMenu({ labels, anchor, onClose, onDismiss, extras }: TabMenuP
   }, [anchor, onDismiss, hasItems])
 
   if (!hasItems) return null
-  return createPortal(
-    <MenuSurface
-      className={css.menu}
-      ref={self}
-      role="menu"
-      data-dockkit-tab-menu
-      // Unplaced for one layout pass: measured, then positioned.
-      style={position ?? { visibility: 'hidden', top: 0, left: 0 }}
-      // Portal events reach the owning chip: a press would start its drag,
-      // a click would focus it, and a middle click would close it.
-      onPointerDown={stopPointerDown}
-      onClick={stopClick}
-      onAuxClick={stopAuxClick}
-    >
-      {onClose !== undefined && (
-        <button type="button" role="menuitem" className={css.menuItem} data-dockkit-menu-close onClick={onClose}>
-          {labels.closeTab}
-        </button>
+  return (
+    <DropdownMenu open modal={false}>
+      {createPortal(
+        <DropdownMenuTrigger asChild>
+          <span aria-hidden="true" className="pointer-events-none absolute inset-0" />
+        </DropdownMenuTrigger>, anchor,
       )}
-      {/* Embedder items last: the kit's own item is the same in every menu, so
-          a reader looks for it in the same place every time. */}
-      {extras}
-    </MenuSurface>,
-    document.body,
+      <DropdownMenuContent side="bottom" align="start" sideOffset={MENU_GAP} collisionPadding={12}
+        onOpenAutoFocus={preservePanelFocus} onCloseAutoFocus={preservePanelFocus}
+        ref={self}
+        data-dockkit-tab-menu
+        // Portal events reach the owning chip: a press would start its drag,
+        // a click would focus it, and a middle click would close it.
+        onPointerDown={stopPointerDown}
+        onClick={stopClick}
+        onAuxClick={stopAuxClick}
+      >
+        <DropdownMenuGroup>
+          {onClose !== undefined && (
+            <DropdownMenuItem data-dockkit-menu-close onSelect={onClose}>{labels.closeTab}</DropdownMenuItem>
+          )}
+          {extras}
+        </DropdownMenuGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
   )
 }

@@ -13,7 +13,7 @@ import { ProgressivePages, previewPages, visiblePage } from './progressive.ts'
 import { SheetHeaders } from './headers.ts'
 import { documentViewport } from './zoom.ts'
 import { pageClipPath } from './pages.ts'
-import css from './Editor.module.css'
+import css from './Editor.styles.ts'
 
 /** Imperative operations owned by the mounted document, not by the View's error state. */
 export interface DocumentSurfaceControls {
@@ -271,6 +271,7 @@ export function DocumentSurface(props: Props) {
         if (stopping !== undefined) return stopping
         disposed = true
         const rendererStopped = renderer?.stop()
+        headers?.dispose()
         mountLifetime.abort()
         observer.disconnect(); scroll.removeEventListener('scroll', refresh)
         globalThis.document.removeEventListener('visibilitychange', refresh)

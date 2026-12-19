@@ -2,14 +2,14 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, useState, type ChangeEvent, type KeyboardEvent, type ReactNode } from 'react'
 import clsx from 'clsx'
 import {
-  FileTypeIcon, IconChevronDownOutlineRegular, IconFolderCloseRegular, Input, MarqueeText, Menu, Tooltip, useHoverMarquee,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+  MenuNavigation, DropdownMenu, UiInput, TooltipContent, TooltipTrigger, UiTooltip, UiButton, FileTypeIcon,
+  IconChevronDownOutlineRegular, IconFolderCloseRegular, MarqueeText, useHoverMarquee, DropdownMenuContent, DropdownMenuTrigger, DropdownMenuItem } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ForgeDiffFile } from '../types.ts'
 import { Counts, countsColumn } from './DiffFile.tsx'
 import { changedFileTree, filesInTreeOrder, filterFileTree, viewedNodes, type ChangedFileNode } from './file-tree.ts'
 import type { NS } from './locales.ts'
-import css from './ChangedFiles.module.css'
+import css from './ChangedFiles.styles.ts'
 
 /** Viewing choices remain owned by the changes tab while either navigation surface is hidden. */
 export interface ChangedFilesState {
@@ -65,34 +65,44 @@ function Row({ node, depth, done, props }: {
   const renamed = node.kind === 'file' && node.file.previousPath !== null
     ? t('diff.renamedPath', { from: node.file.previousPath, path: node.path }) : null
   const viewed = done.has(node.path)
+  const buttonHandlers = {
+    onKeyDown: (event) => {
+      if (!directory || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return
+      event.preventDefault()
+      if ((event.key === 'ArrowRight') !== expanded) toggle(node.path)
+    },
+    onClick: (event) => { if (directory) { event.stopPropagation(); toggle(node.path) } else jump(node.path) },
+  } satisfies React.ComponentProps<typeof UiButton>
   const button = (
-    <button type="button" role={menu ? 'menuitem' : undefined}
+    <UiButton variant="ghost" size="sm" type="button"
       className={clsx(css.row, !directory && state.selected === node.path && css.selected, viewed && css.viewed)}
       style={{ paddingInlineStart: `${8 + depth * 14}px` }} aria-label={renamed ?? node.path} aria-expanded={directory ? expanded : undefined}
       aria-description={viewed ? t(directory ? 'viewed.directory' : 'viewed.label') : undefined} data-viewed={viewed ? '' : undefined}
       aria-current={!directory && state.selected === node.path ? 'true' : undefined}
       {...marquee}
-      onKeyDown={(event) => {
-        if (!directory || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return
-        event.preventDefault()
-        if ((event.key === 'ArrowRight') !== expanded) toggle(node.path)
-      }}
-      onClick={(event) => { if (directory) { event.stopPropagation(); toggle(node.path) } else jump(node.path) }}>
+      {...buttonHandlers}>
       <span className={css.chevron} aria-hidden="true">
         {directory && <IconChevronDownOutlineRegular size={12} className={clsx(!expanded && css.collapsed)} />}
       </span>
       {directory ? <IconFolderCloseRegular size={14} /> : <FileTypeIcon path={node.path} size={14} />}
       <MarqueeText ref={nameRef} className={css.name} data-forge-tree-name="">{node.name}</MarqueeText>
       {threads > 0 && (
-        <Tooltip label={t('thread.treeCount', { count: threads })} portal side="bottom" delayMs={500}>
-          <span className={css.threads}>{threads}</span>
-        </Tooltip>
+        <UiTooltip delayMs={500}>
+          <TooltipTrigger asChild>
+            <span className={css.threads}>{threads}</span>
+          </TooltipTrigger>
+          <TooltipContent side="bottom" portal>{t('thread.treeCount', { count: threads })}</TooltipContent>
+        </UiTooltip>
       )}
       {node.kind === 'file' && <Counts file={node.file} t={t} />}
-    </button>
+    </UiButton>
   )
+  const row = menu ? <DropdownMenuItem asChild>{button}</DropdownMenuItem> : button
   return <div>
-    {renamed === null ? button : <Tooltip label={renamed} portal side="left" delayMs={500}>{button}</Tooltip>}
+    {renamed === null ? row : <UiTooltip delayMs={500}>
+      <TooltipTrigger asChild>{row}</TooltipTrigger>
+      <TooltipContent side="left" portal>{renamed}</TooltipContent>
+    </UiTooltip>}
     {node.kind === 'directory' && expanded && <Rows nodes={node.children} depth={depth + 1} done={done} props={props} />}
   </div>
 }
@@ -156,7 +166,7 @@ export function ChangedFiles(props: ChangedFilesProps): ReactNode {
     if (['Home', 'End', 'ArrowLeft', 'ArrowRight'].includes(event.key)) event.stopPropagation()
   }, [])
   return <div className={css.root} data-forge-file-tree="">
-    <div className={css.search}><Input className={clsx(css.searchInput)} aria-label={props.t('diff.filterFiles')} placeholder={props.t('diff.filterFiles')}
+    <div className={css.search}><UiInput className={clsx(css.searchInput)} aria-label={props.t('diff.filterFiles')} placeholder={props.t('diff.filterFiles')}
       value={props.state.query} onChange={changeQuery}
       onKeyDown={holdArrows} /></div>
     <div ref={rows} className={css.rows} style={column}>
@@ -182,12 +192,23 @@ export function ChangedFilesMenu({ visible, loading = false, ...props }: Changed
     setOpen(false)
     jump(path)
   }, [jump])
-  return <Menu open={visible && open} portal dense align="start" className={css.anchor} listClassName={css.menu} onClose={close}
-    anchor={<button type="button" className={css.trigger} aria-haspopup="menu" aria-expanded={visible && open} disabled={props.files.length === 0}
-      onClick={() => { setOpen(value => !value) }}>
-      <span className={css.triggerLabel}>{loading ? props.t('diff.allFilesLoading') : props.t('diff.allFiles', { count: props.files.length })}</span>
-      <IconChevronDownOutlineRegular size={12} className={css.triggerChevron} />
-    </button>}>
-    <ChangedFiles {...props} menu jump={jumpTo} />
-  </Menu>
+  const handleButtonClick = useCallback(() => { setOpen(value => !value) }, [setOpen])
+  return <DropdownMenu open={visible && open} modal={false}>
+    <MenuNavigation open={visible && open} portal dense align="start" className={css.anchor} listClassName={css.menu} onClose={close}
+      anchor={<UiButton variant="ghost" size="sm" type="button" className={css.trigger} aria-haspopup="menu" aria-expanded={visible && open} disabled={props.files.length === 0}
+        onClick={handleButtonClick}>
+        <span className={css.triggerLabel}>{loading ? props.t('diff.allFilesLoading') : props.t('diff.allFiles', { count: props.files.length })}</span>
+        <IconChevronDownOutlineRegular size={12} className={css.triggerChevron} />
+      </UiButton>} entries={<>
+        <ChangedFiles {...props} menu jump={jumpTo} />
+      </>}>
+      {({ anchor, anchorProps, triggerProps, content }) => (
+        <span {...anchorProps}>
+          {anchor}
+          {triggerProps !== undefined && <DropdownMenuTrigger asChild><span {...triggerProps} /></DropdownMenuTrigger>}
+          {content !== undefined && <DropdownMenuContent {...content} />}
+        </span>
+      )}
+    </MenuNavigation>
+  </DropdownMenu>
 }

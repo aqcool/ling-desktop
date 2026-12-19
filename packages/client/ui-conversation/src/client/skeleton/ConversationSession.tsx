@@ -1,17 +1,38 @@
 /** Strict per-session header/body content inserted into the resident conversation layout. */
 
-import { useCallback, useEffect, useMemo, useRef, useState, startTransition } from 'react'
+import { useCallback } from 'react'
+import type { PropsRenderSlots, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import clsx from 'clsx'
-import { Button, IconEllipsisOutlineRegular, Menu, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import {
+  TooltipContent,
+  TooltipTrigger,
+  UiTooltip,
+  UiButton,
+  IconChevronLeftOutlineMedium,
+  DropdownMenuItem,
+} from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { SessionListState, SessionSummary } from '@deepseek-ai/dsh-api-session-controller/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type {
-  ConversationSessionHeaderSlotProps, ConversationSessionSlotProps, ConversationViewActionsOwnerProps,
+  ConversationSessionHeaderSlotProps, ConversationSessionSlotProps, ConversationViewActionEntry, ConversationViewMenuProps,
 } from '../contract/slots.ts'
 import { resolveActiveView } from '../view-selection.ts'
 import { FIXED_VIEW_ID } from '../view-pins.ts'
 import { DefaultConversationViews } from './DefaultConversationViews.tsx'
-import css from './ConversationRoot.module.css'
+
+const NO_DRAG_DARWIN = '[[data-platform="darwin"]_&]:[-webkit-app-region:no-drag]'
+const TITLE_ROW_CLASS = '@container col-start-2 flex min-h-[30px] items-center gap-0 ps-[max(0px,calc(var(--dsh-frame-leading-clearance,0px)-20px))]'
+const TITLE_CLUSTER_CLASS = 'flex min-w-0 flex-[0_1_auto] items-center gap-2.5 overflow-clip [--title-cluster-fade:8px] -mt-1 mr-[calc(-1*var(--title-cluster-fade))] -mb-1 -ml-1 pt-1 pr-[var(--title-cluster-fade)] pb-1 pl-1 [mask-image:linear-gradient(to_left,transparent_calc(0.3*var(--title-cluster-fade)),#000_var(--title-cluster-fade))]'
+const CRUMBS_CLASS = 'flex min-w-0 items-center gap-1 overflow-hidden whitespace-nowrap'
+const CRUMB_SEG_CLASS = 'inline-flex min-w-0 items-center gap-1'
+const CRUMB_SEP_CLASS = 'text-sm leading-5 text-muted-foreground'
+const CRUMB_CLASS = 'inline-block max-w-[220px] cursor-pointer truncate rounded-md border-0 bg-transparent px-2 py-1 text-sm leading-5 text-muted-foreground'
+const CRUMB_BUTTON_CLASS = `${CRUMB_CLASS} [@media(hover:hover)]:hover:bg-accent`
+const CRUMB_CURRENT_CLASS = 'cursor-default font-medium text-foreground'
+const HEADER_ACTIONS_CLASS = `flex flex-none items-center gap-2.5 @max-[460px]:gap-2 ${NO_DRAG_DARWIN}`
+const VIEW_CONTROLS_CLASS = `ml-2 flex flex-none items-center gap-2 ${NO_DRAG_DARWIN}`
+const HEADER_UTILITIES_CLASS = `ml-auto flex flex-none items-center gap-2 pl-2 ${NO_DRAG_DARWIN}`
+const HEADER_CORNER_CLASS = `ml-2 -mr-4 flex flex-none items-center gap-2 empty:hidden ${NO_DRAG_DARWIN}`
 
 /** Full props composed from the strict session body contract. */
 export type ConversationSessionProps = ConversationSessionSlotProps
@@ -19,52 +40,41 @@ export type ConversationSessionProps = ConversationSessionSlotProps
 /** Full props composed from the strict session header contract. */
 export type ConversationSessionHeaderProps = ConversationSessionHeaderSlotProps
 
-type ViewsMoreMenuProps =
-  Omit<ConversationViewActionsOwnerProps, 'onDismiss'>
-  & Pick<ConversationSessionHeaderSlotProps, 'renderSlot'>
-  & { readonly label: string; readonly current: boolean }
+type MenuContentProps = PropsRuntime<'contextMenu.content'> & PropsRenderSlots<'conversation.session.header.viewMenu'>
 
-/** The View tab row's More launcher; its menu rows come from `conversation.session.header.views.actions`. */
-function ViewsMoreMenu({ label, current, entries, onOpen, onPinnedChange, renderSlot }: ViewsMoreMenuProps) {
-  const [open, setOpen] = useState(false)
-  const onDismiss = useCallback((): void => { setOpen(false) }, [])
-  const toggleMenu = useCallback((): void => { setOpen(value => !value) }, [])
-  return (
-    <Menu open={open} onClose={onDismiss} portal autoFocus className={css.viewsMoreAnchor} listClassName={css.viewsMoreMenu}
-      anchor={(
-        <Tooltip label={label} portal>
-          <Button size="sm" className={clsx(css.viewsMore, current && css.viewsMoreActive)} aria-label={label} aria-haspopup="menu" aria-expanded={open}
-            onClick={toggleMenu}>
-            <IconEllipsisOutlineRegular size={13} />
-          </Button>
-        </Tooltip>
-      )}>
-      {renderSlot('conversation.session.header.views.actions', { entries, onOpen, onPinnedChange, onDismiss })}
-    </Menu>
-  )
+/** Render the picker only while the session that opened the menu is current. */
+export function ConversationMenuContent({ target, dismiss, renderSlot, SessionProvider }: MenuContentProps) {
+  if (target.kind !== 'sessionHeader') return null
+  return <SessionProvider>
+    {renderSlot('conversation.session.header.viewMenu', { targetSession: target.value.sessionId, dismiss })}
+  </SessionProvider>
 }
 
-/** Approximate 13px text advance: full-width glyphs take one em, other glyphs about half. */
-const WIDE_GLYPH = /[\u1100-\u115F\u2E80-\uA4CF\uAC00-\uD7A3\uF900-\uFAFF\uFE30-\uFE4F\uFF00-\uFF60\uFFE0-\uFFE6]/u
-const WIDE_GLYPH_WIDTH = 13
-const NARROW_GLYPH_WIDTH = 7
-/** Mirrors the `.tabLabel` max-width in `ConversationRoot.module.css`. */
-const TAB_LABEL_MAX_WIDTH = 88
-
-/** Estimate whether a View tab label exceeds its 88px cell. */
-function labelNeedsTooltip(label: string): boolean {
-  let width = 0
-  for (const glyph of label) width += WIDE_GLYPH.test(glyph) ? WIDE_GLYPH_WIDTH : NARROW_GLYPH_WIDTH
-  return width > TAB_LABEL_MAX_WIDTH
+/** Let view plugins supply their rows, with a built-in fallback when customization is disabled. */
+export function ConversationViewMenu({
+  sessionId, targetSession, dismiss, useConversationViews, useStore, useEntryPins, useEntryActions,
+  renderSlot, selectView, setPinned,
+}: ConversationViewMenuProps) {
+  const views = useConversationViews(value => value)
+  const selected = useStore(s => s.view)
+  const unpinned = useEntryPins(ids => ids)
+  const hasActions = useEntryActions(value => value)
+  if (sessionId !== targetSession) return null
+  const active = resolveActiveView(views, selected)
+  const entries = views.filter(view => view.id !== FIXED_VIEW_ID).map(view => ({
+    id: view.id, label: view.label, pinned: !unpinned.includes(view.id), active: view.id === active?.id,
+  }))
+  if (hasActions) return renderSlot('conversation.session.header.views.actions', {
+    entries, onOpen: selectView, onPinnedChange: setPinned, onDismiss: dismiss,
+  })
+  return entries.map(entry => <ViewMenuItem key={entry.id} entry={entry} dismiss={dismiss} selectView={selectView} />)
 }
 
-/** One View tab label; its full-name tooltip is offered only when the text is expected to overflow. */
-function ViewTabLabel({ label }: { readonly label: string }) {
-  return (
-    <Tooltip label={label} portal disabled={!labelNeedsTooltip(label)}>
-      <span className={css.tabLabel}>{label}</span>
-    </Tooltip>
-  )
+function ViewMenuItem({ entry, dismiss, selectView }: Pick<ConversationViewMenuProps, 'dismiss' | 'selectView'> & {
+  entry: ConversationViewActionEntry
+}) {
+  const open = useCallback(() => { dismiss(); selectView(entry.id) }, [dismiss, selectView, entry.id])
+  return <DropdownMenuItem aria-current={entry.active === true ? 'page' : undefined} onSelect={open}>{entry.label}</DropdownMenuItem>
 }
 
 interface Breadcrumb {
@@ -105,163 +115,108 @@ function equalBreadcrumbs(left: readonly Breadcrumb[], right: readonly Breadcrum
 /**
  * Renders Session header chrome above the resident conversation scrollport.
  * @param props - Strict Session store, view ledger, navigation, render, and locale shares.
- * @returns Session navigation controls, with title and tabs after conversation starts.
+ * @returns Session navigation controls, with title and actions after conversation starts.
  */
 export function ConversationSessionHeader({
   sessionId, hideChrome, useSessions, useConversationViews, useStore,
-  renderSlot, renderFactorySlot, open, useContextMenu, selectView, setPinned, t, useEntryPins, useEntryActions,
+  renderSlot, renderFactorySlot, open, useContextMenu, selectView, t,
 }: ConversationSessionHeaderProps) {
   const { getTriggerProps } = useContextMenu()
-  const tabs = useConversationViews(value => value)
+  const views = useConversationViews(value => value)
   const selectedId = useStore(s => s.view)
-  const active = resolveActiveView(tabs, selectedId)
+  const active = resolveActiveView(views, selectedId)
   const ancestry = useSessions(s => deriveAncestry(s, sessionId), equalBreadcrumbs)
-  const unpinned = useEntryPins(ids => ids)
-  const hasEntryActions = useEntryActions(registered => registered)
-  const showTabs = !hideChrome && tabs.length > 1
-  const tabRow = useRef<HTMLDivElement>(null)
-  // Until the first delivery every preferred View stays outside, which is already final when they fit.
-  // A narrow row may show them for one frame before the delivery folds the rest into More.
-  const [visibleViewLimit, setVisibleViewLimit] = useState(Number.POSITIVE_INFINITY)
-  // Observe only the available row width. Nothing here reads layout synchronously: during a Session
-  // switch, that read would force layout of the whole newly mounted page inside this commit.
-  useEffect(() => {
-    const row = tabRow.current
-    if (row === null || !hasEntryActions || typeof ResizeObserver === 'undefined') return
-    // The row has padding but no border or scrollbar, so its rounded border-box width equals clientWidth.
-    // A transition keeps React 19 from rendering the fold inside this delivery together with synchronous updates
-    // from other observers, where the resized row would leave a ResizeObserver notification undelivered.
-    const observer = new ResizeObserver((entries) => {
-      startTransition(() => {
-        for (const entry of entries) {
-          for (const size of entry.borderBoxSize) setVisibleViewLimit(Math.max(1, Math.floor((Math.round(size.inlineSize) - 48) / 120)))
-        }
-      })
-    })
-    observer.observe(row, { box: 'border-box' })
-    return () => { observer.disconnect() }
-  }, [showTabs, hasEntryActions])
-  const { visibleTabs, moreTabs } = useMemo(() => {
-    const preferred = [
-      ...tabs.filter(tab => tab.id === FIXED_VIEW_ID),
-      ...tabs.filter(tab => tab.id !== FIXED_VIEW_ID && !unpinned.includes(tab.id)),
-    ]
-    const visibleTabs = hasEntryActions ? preferred.slice(0, visibleViewLimit) : preferred
-    const visibleIds = new Set(visibleTabs.map(tab => tab.id))
-    return { visibleTabs, moreTabs: tabs.filter(tab => !visibleIds.has(tab.id)) }
-  }, [tabs, unpinned, hasEntryActions, visibleViewLimit])
-  const currentInMore = moreTabs.some(tab => tab.id === active?.id)
+  const backToChat = useCallback(() => { selectView(FIXED_VIEW_ID) }, [selectView])
+  const showBack = active && active.id !== FIXED_VIEW_ID && views.some(view => view.id === FIXED_VIEW_ID)
   return (
-    <>
-      <div className={css.titleRow}>
-        {!hideChrome && (
-          <>
-            <div className={css.titleCluster}>
-              <nav className={css.crumbs} aria-label={t('session.hierarchy')}>
-                {ancestry.map((summary, index) => {
-                  const last = index === ancestry.length - 1
-                  // The current crumb has no navigation, so it is plain text
-                  // rather than a disabled button: on darwin desktop a button
-                  // would subtract itself from the header's drag row (ui-web
-                  // base.css) and leave the title inert for dragging too.
-                  const title = last
-                    ? (
-                      <span className={clsx(css.crumb, css.crumbCurrent)}>
-                        {summary.displayTitle}
-                      </span>
-                    )
-                    : (
-                      <button
-                        type="button"
-                        className={css.crumb}
-                        onClick={() => { open(summary.id) }}
-                      >
-                        {summary.displayTitle}
-                      </button>
-                    )
-                  const lineage = last || summary.subagent
-                  const lineageOwner = {
-                    lineageSessionId: summary.id,
-                    displayTitle: summary.displayTitle,
-                    ...last ? {} : { openTitle: () => { open(summary.id) } },
-                  }
-                  return (
-                    <span key={summary.id} className={css.crumbSeg} {...getTriggerProps({ kind: 'session', value: { sessionId: summary.id, displayTitle: summary.displayTitle } })}>
-                      {index > 0 && <span className={css.crumbSep}>/</span>}
-                      {lineage
-                        ? summary.subagent
-                          ? renderSlot(
-                            'conversation.session.header.lineage',
-                            lineageOwner,
-                            { fallback: title },
-                          )
-                          : (
-                            <>
-                              {title}
-                              {renderSlot(
-                                'conversation.session.header.lineage',
-                                lineageOwner,
-                                { fallback: null },
-                              )}
-                            </>
-                          )
-                        : title}
+    <div className={TITLE_ROW_CLASS}>
+      {!hideChrome && (
+        <>
+          <div className={TITLE_CLUSTER_CLASS}>
+            <nav className={CRUMBS_CLASS} aria-label={t('session.hierarchy')}>
+              {ancestry.map((summary, index) => {
+                const last = index === ancestry.length - 1
+                // The current crumb has no navigation, so it is plain text
+                // rather than a disabled button: on darwin desktop a button
+                // would subtract itself from the header's drag row (ui-web
+                // tailwind.css) and leave the title inert for dragging too.
+                const buttonHandlers = { onClick: () => { open(summary.id) } }
+                const title = last
+                  ? (
+                    <span className={clsx(CRUMB_CLASS, CRUMB_CURRENT_CLASS)}>
+                      {summary.displayTitle}
                     </span>
                   )
-                })}
-                {ancestry.length === 0 && <span className={css.crumbCurrent}>{sessionId}</span>}
-              </nav>
-              <div className={css.headerActions}>
-                {renderSlot('conversation.session.header.actions', {})}
-              </div>
-            </div>
-            <div className={css.headerUtilities}>
-              {renderSlot('conversation.session.header.utilities', {})}
-              {renderFactorySlot('contextMenu.button', {
-                target: { kind: 'sessionHeader', value: { sessionId } },
-                label: t('header.more'), size: 'sm',
+                  : (
+                    <UiButton variant="ghost" size="sm"
+                      type="button"
+                      className={CRUMB_BUTTON_CLASS}
+                      {...buttonHandlers}
+                    >
+                      {summary.displayTitle}
+                    </UiButton>
+                  )
+                const lineage = last || summary.subagent
+                const lineageOwner = {
+                  lineageSessionId: summary.id,
+                  displayTitle: summary.displayTitle,
+                  ...last ? {} : { openTitle: () => { open(summary.id) } },
+                }
+                return (
+                  <span key={summary.id} className={CRUMB_SEG_CLASS} {...getTriggerProps({ kind: 'session', value: { sessionId: summary.id, displayTitle: summary.displayTitle } })}>
+                    {index > 0 && <span className={CRUMB_SEP_CLASS}>/</span>}
+                    {lineage
+                      ? summary.subagent
+                        ? renderSlot(
+                          'conversation.session.header.lineage',
+                          lineageOwner,
+                          { fallback: title },
+                        )
+                        : (
+                          <>
+                            {title}
+                            {renderSlot(
+                              'conversation.session.header.lineage',
+                              lineageOwner,
+                              { fallback: null },
+                            )}
+                          </>
+                        )
+                      : title}
+                  </span>
+                )
               })}
+              {ancestry.length === 0 && <span className={CRUMB_CURRENT_CLASS}>{sessionId}</span>}
+            </nav>
+            <div className={HEADER_ACTIONS_CLASS}>
+              {renderSlot('conversation.session.header.actions', {})}
             </div>
-          </>
-        )}
-        <div className={css.headerCorner} data-conversation-header-corner="">
-          {renderSlot('conversation.session.header.corner', {})}
-        </div>
-      </div>
-      {showTabs && (
-        // data-conversation-tabs: marks the tab strip, which the window-chrome
-        // geometry and the browser coverage lane anchor on.
-        <div ref={tabRow} className={css.tabs}>
-          <div className={css.viewTabs} role="tablist" data-conversation-tabs="">
-            {visibleTabs.map(viewTab => (
-              <button
-                key={viewTab.id}
-                type="button"
-                role="tab"
-                aria-selected={viewTab.id === active?.id}
-                className={clsx(css.tab, viewTab.id === active?.id && css.tabActive)}
-                onClick={() => { selectView(viewTab.id) }}
-              >
-                <ViewTabLabel label={viewTab.label} />
-              </button>
-            ))}
           </div>
-          {hasEntryActions && (
-            <ViewsMoreMenu
-              label={t('session.moreViews')}
-              current={currentInMore}
-              entries={moreTabs.map(viewTab => ({
-                id: viewTab.id, label: viewTab.label,
-                pinned: !unpinned.includes(viewTab.id), active: viewTab.id === active?.id,
-              }))}
-              onOpen={selectView}
-              onPinnedChange={setPinned}
-              renderSlot={renderSlot}
-            />
-          )}
-        </div>
+          <div className={VIEW_CONTROLS_CLASS}>
+            {showBack && (
+              <UiTooltip>
+                <TooltipTrigger asChild>
+                  <UiButton type="button" variant="ghost" size="icon-sm" aria-label={t('header.backToChat')}
+                    onClick={backToChat}><IconChevronLeftOutlineMedium size={16} /></UiButton>
+                </TooltipTrigger>
+                <TooltipContent portal>{t('header.backToChat')}</TooltipContent>
+              </UiTooltip>
+            )}
+            {renderFactorySlot('contextMenu.button', {
+              target: { kind: 'sessionHeader', value: { sessionId } },
+              label: t('header.more'), size: 'sm',
+            })}
+          </div>
+          <div className={HEADER_UTILITIES_CLASS}>
+            {renderSlot('conversation.session.header.utilities', {})}
+          </div>
+        </>
       )}
-    </>
+      <div className={clsx(HEADER_CORNER_CLASS, hideChrome && 'ml-auto')} data-conversation-header-corner="">
+        {renderSlot('conversation.session.header.controls', {})}
+        {renderSlot('conversation.session.header.corner', {})}
+      </div>
+    </div>
   )
 }
 

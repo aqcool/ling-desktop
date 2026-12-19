@@ -9,6 +9,8 @@ English | [中文](README.zh.md)
 
 ## Summary
 
+Use the terminal button in the conversation header or press `Cmd+J` on macOS or `Ctrl+J` on Windows and Linux to toggle the bottom panel. Use + to open a new shell. Each tab keeps its process when you switch tabs or collapse the panel. Closing a tab ends only that terminal. Closing the last tab hides the panel. Bottom tabs and right sidebar terminals share the session limit.
+
 Choose an installed shell from the right sidebar's Start page to run commands in the Session's current working directory. Rename terminals in their tabs and recover retained processes after reloading the page. Collapse the sidebar to keep commands running; close a terminal tab to request process termination. Tab completion follows the shell configuration. Commands use the execution environment’s system-user permissions independently of Agent permissions; see [user-terminal execution](../../api/terminal-controller/README.md#use-this-package).
 
 ## Table of Contents

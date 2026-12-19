@@ -12,7 +12,7 @@ import {
   assertFixtureInventory, captureStableAria, compareOrRefreshGolden, fixtureUserPrompts,
   launchWebScaffold, selectedSessionFixture, watchConsole, webSnapshotMode, type WebScaffold,
 } from './scaffold.ts'
-import { connectFreshWorkspace, expandProgramCalls, newEnglishPage, saveFailureShot } from './support.ts'
+import { openConversationView, connectFreshWorkspace, expandProgramCalls, newEnglishPage, saveFailureShot } from './support.ts'
 
 const fixture = fileURLToPath(new URL('../../../snapshots/session/cua-run-code/session.v4.jsonl', import.meta.url))
 const snapshotDirectory = fileURLToPath(new URL('../../../snapshots/web/cua-run-code', import.meta.url))
@@ -107,7 +107,7 @@ it.skipIf(mode === 'record')('shows standard CUA programs and their recorded sou
     await page.screenshot({ path: join(evidence, 'standard-code-cards-narrow.png'), animations: 'disabled' })
     if (viewport !== null) await page.setViewportSize(viewport)
   }
-  await page.getByRole('tab', { name: 'Trajectory', exact: true }).click()
+  await openConversationView(page, 'Trajectory')
   const row = page.getByRole('row', { name: new RegExp(`cua_run_code ${description}`) })
   await row.click()
   await page.getByRole('tab', { name: 'Code', exact: true }).click()

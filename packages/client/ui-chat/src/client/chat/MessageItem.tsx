@@ -5,7 +5,7 @@ import type { InjectFace, PropsRenderFactories, PropsRenderSlots } from '@deepse
 import type { UserTextFacts } from '@deepseek-ai/dsh-client-ui-conversation/client'
 import {
   DisclosureRow, IconBranchOutlineRegular, IconWarningOutlineRegular, IconWifiOffOutlineRegular, IconWifiOutlineRegular,
-  InspectButton, JsonBlock, StateDot,
+  InspectButton, JsonBlock, Separator, StateDot,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type {
   ChatNodeOwnerProps, ChatNodeViewProps, ChatViewSlotProps, UserContentAttachment, UserContentData, UserContentInput,
@@ -15,8 +15,18 @@ import { CommandStatusRow } from './CommandStatusRow.tsx'
 import { CompactionItem, type CompactionRowInjected } from './CompactionItem.tsx'
 import { ContextInjectionRow } from './ContextInjectionRow.tsx'
 import { MessageIconActions } from './MessageIconActions.tsx'
-import a11yCss from './accessibility.module.css'
-import css from './MessageItem.module.css'
+
+const USER_ROW_CLASS = 'flex flex-col items-end gap-1.5'
+const RETRY_ROW_CLASS = 'h-auto min-h-6 items-start'
+const RETRY_TITLE_CLASS = 'min-w-0 flex-[0_1_auto] whitespace-normal [overflow-wrap:anywhere]'
+const RETRY_SEPARATOR_CLASS = 'mx-2 size-0.5 flex-none self-center rounded-xs bg-muted-foreground'
+const RETRY_PROGRESS_CLASS = 'min-w-0 [overflow-wrap:anywhere] leading-normal'
+const RETRY_DETAILS_CLASS = 'mt-0.5 grid gap-0.5 pl-5.5 text-[length:max(0.625rem,calc(var(--dsh-content-font-size,var(--text-sm))_-_0.125rem))] leading-normal [overflow-wrap:anywhere] text-muted-foreground'
+const TURN_ERROR_ROW_CLASS = 'grid grid-cols-[10px_minmax(0,1fr)_auto] items-start gap-2 py-0.5 text-[length:max(0.625rem,calc(var(--dsh-content-font-size,var(--text-sm))_-_0.125rem))] leading-normal'
+const INHERITED_HISTORY_ROW_CLASS = 'flex items-center gap-3 pt-0.5 pb-5'
+const INHERITED_HISTORY_CAPTION_CLASS = 'flex min-w-0 flex-[0_1_auto] items-center gap-1.5 text-muted-foreground'
+const INHERITED_HISTORY_ICON_CLASS = 'size-3.5 flex-none'
+const INHERITED_HISTORY_LABEL_CLASS = 'min-w-0 flex-[0_1_auto] truncate text-[length:max(0.625rem,calc(var(--dsh-content-font-size,var(--text-sm))_-_0.125rem))] leading-normal'
 
 const EMPTY_TEXT_FACTS: Readonly<Partial<UserTextFacts>> = {}
 
@@ -131,24 +141,25 @@ function ModelRetryItem({ node, active, inFlight, failed, grouped, inspect, t }:
   const status = t('message.retry.status', { label, retry: node.retry, maximum, seconds })
   const title = t('message.retry.title', { label, retry: node.retry, maximum })
   const remaining = t('message.retry.countdown', { seconds })
+  const retrySize = grouped ? 'text-[length:var(--dsh-content-font-size,var(--text-sm))]' : 'text-[length:max(0.625rem,calc(var(--dsh-content-font-size,var(--text-sm))_-_0.125rem))]'
   return (
-    <div className={grouped ? css.retryBesideGroups : undefined} data-retry-row data-inspect-scope
+    <div data-retry-row data-inspect-scope
       data-active={retrying || undefined} data-failed={failed || undefined}>
-      <span className={a11yCss.visuallyHidden} role="status" aria-atomic="true">{status}</span>
+      <span className="sr-only" role="status" aria-atomic="true">{status}</span>
       <DisclosureRow icon={retryIcon(node, failed)} title={title}
-        rowClassName={css.retryRow} leadingClassName={css.retryLeading} titleClassName={css.retryTitle}
+        rowClassName={RETRY_ROW_CLASS} leadingClassName="mt-1" titleClassName={`${RETRY_TITLE_CLASS} ${retrySize}`}
         running={retrying} open={open} expandable expandOnRowClick keepContentWhenOpen onToggle={toggle}
         collapsedContent={<>
-          <span className={css.retrySeparator} data-shimmer-decoration aria-hidden />
-          <span className={css.retryProgress}>{remaining}</span>
+          <span className={RETRY_SEPARATOR_CLASS} data-shimmer-decoration aria-hidden />
+          <span className={`${RETRY_PROGRESS_CLASS} ${retrySize}`}>{remaining}</span>
         </>}>
-        <div className={css.retryDetails}>
+        <div className={RETRY_DETAILS_CLASS}>
           <div>
-            <span className={css.retryDetailLabel}>{t('message.retry.delay')}</span>
+            <span className="text-muted-foreground">{t('message.retry.delay')}</span>
             {t('duration.milliseconds', { milliseconds: Math.round(node.delayMs) })}
           </div>
           <div>
-            <span className={css.retryDetailLabel}>{t('message.retry.failure')}</span>
+            <span className="text-muted-foreground">{t('message.retry.failure')}</span>
             {failureMessage(node.failure.message, node.failure.code, t)}
           </div>
         </div>
@@ -164,13 +175,13 @@ function TurnErrorItem({ node, t }: {
   t: ChatViewSlotProps['t']
 }) {
   return (
-    <div className={css.turnErrorRow} role="status">
-      <StateDot state="error" className={css.turnErrorDot} />
-      <div className={css.turnErrorCopy}>
-        <span className={css.turnErrorTitle}>{node.code === 'ACCOUNT_SIGNED_OUT' || node.code === 'INTERRUPTED' ? t('message.taskStopped') : t('message.turnError')}</span>
-        <span className={css.turnErrorMessage}>{failureMessage(node.message, node.code, t)}</span>
+    <div className={TURN_ERROR_ROW_CLASS} role="status">
+      <StateDot state="error" className="mt-[5px]" />
+      <div className="min-w-0 [overflow-wrap:anywhere]">
+        <span className="mr-1.5 font-semibold text-destructive">{node.code === 'ACCOUNT_SIGNED_OUT' || node.code === 'INTERRUPTED' ? t('message.taskStopped') : t('message.turnError')}</span>
+        <span className="text-muted-foreground">{failureMessage(node.message, node.code, t)}</span>
       </div>
-      {node.code !== undefined && node.code !== 'INTERRUPTED' && <code className={css.turnErrorCode}>{node.code}</code>}
+      {node.code !== undefined && node.code !== 'INTERRUPTED' && <code className="text-[length:var(--dsh-code-font-size,var(--text-xs))] leading-normal font-mono font-normal text-muted-foreground">{node.code}</code>}
     </div>
   )
 }
@@ -180,11 +191,11 @@ function TurnMaxTokensItem({ t }: {
   t: ChatViewSlotProps['t']
 }) {
   return (
-    <div className={css.turnErrorRow} role="status">
-      <StateDot state="warning" className={css.turnErrorDot} />
-      <div className={css.turnErrorCopy}>
-        <span className={css.maxTokensTitle}>{t('message.maxTokens')}</span>
-        <span className={css.turnErrorMessage}>{t('message.maxTokens.hint')}</span>
+    <div className={TURN_ERROR_ROW_CLASS} role="status">
+      <StateDot state="warning" className="mt-[5px]" />
+      <div className="min-w-0 [overflow-wrap:anywhere]">
+        <span className="mr-1.5 font-semibold text-amber-500">{t('message.maxTokens')}</span>
+        <span className="text-muted-foreground">{t('message.maxTokens.hint')}</span>
       </div>
     </div>
   )
@@ -248,7 +259,7 @@ function UserStyleBubble({
   }), [inputFacts, referenceLabels, skillNames])
   return (
     <div
-      className={css.userRow}
+      className={USER_ROW_CLASS}
       data-pending-steering={pending || undefined}
       data-submission-echo={echo || undefined}
       data-chat-steering-batch={batchStart ? 'start' : undefined}
@@ -280,7 +291,6 @@ export function PendingSteeringBubble({ content, loadImage, renderFactorySlot, t
     <MessageIconActions
       text={text}
       clock="start"
-      className={css.actions}
       t={t}
     />
   ), [t])
@@ -335,7 +345,6 @@ export function PendingSubmissionBubble({ submission, loadImage, renderFactorySl
       text={text}
       time={submission.time}
       clock="start"
-      className={css.actions}
       t={t}
     />
   ), [submission.time, t])
@@ -379,7 +388,6 @@ export const UserMessageNodeView = memo(function UserMessageNodeView({
       text={text}
       time={data.time}
       clock="start"
-      className={css.actions}
       extraActions={userActions}
       t={t}
     />
@@ -438,13 +446,13 @@ export const InheritedHistoryNodeView = memo(function InheritedHistoryNodeView({
   const origin = useSessions(s => s.byId[sessionId]?.origin)
   if (origin === 'rewind') return null
   return (
-    <div className={css.inheritedHistoryRow} role="separator" aria-label={t('message.inheritedHistory')}>
-      <span className={css.inheritedHistoryLine} aria-hidden />
-      <span className={css.inheritedHistoryCaption} aria-hidden>
-        <IconBranchOutlineRegular className={css.inheritedHistoryIcon} />
-        <span className={css.inheritedHistoryLabel}>{t('message.inheritedHistory')}</span>
+    <div className={INHERITED_HISTORY_ROW_CLASS} role="separator" aria-label={t('message.inheritedHistory')}>
+      <Separator className="min-w-4 flex-1" aria-hidden />
+      <span className={INHERITED_HISTORY_CAPTION_CLASS} aria-hidden>
+        <IconBranchOutlineRegular className={INHERITED_HISTORY_ICON_CLASS} />
+        <span className={INHERITED_HISTORY_LABEL_CLASS}>{t('message.inheritedHistory')}</span>
       </span>
-      <span className={css.inheritedHistoryLine} aria-hidden />
+      <Separator className="min-w-4 flex-1" aria-hidden />
     </div>
   )
 })
@@ -473,7 +481,7 @@ export const UnknownNodeView = memo(function UnknownNodeView({ node, t }: ChatNo
   const data = node.data
   const truncatedLabel = useCallback((total: number) => t('json.truncated', { total }), [t])
   return (
-    <div className={css.contextRow}>
+    <div className="py-0.5">
       <JsonBlock
         label={t('message.unknownSurface', { type: data.type })}
         payload={data.data}

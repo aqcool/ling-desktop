@@ -1,6 +1,6 @@
 /** Accessible menu groups with shared sticky-heading presentation and viewport observation. */
+import { FieldGroup, FieldTitle } from './components/ui/field.tsx'
 import { useId, type ReactNode } from 'react'
-import css from './MenuGroup.module.css'
 
 /**
  * Render a named group with an instance-owned heading id and an inaccessible position sentinel.
@@ -10,11 +10,11 @@ import css from './MenuGroup.module.css'
 export function MenuGroup({ label, children }: { label: string; children?: ReactNode }) {
   const headingId = useId()
   return (
-    <section role="group" aria-labelledby={headingId} data-menu-group="" className={css.group}>
-      <span aria-hidden="true" data-menu-group-start="" className={css.start} />
-      <div id={headingId} data-menu-group-heading="" className={css.heading}>{label}</div>
+    <FieldGroup role="group" aria-labelledby={headingId} data-menu-group="" className="relative gap-0 [&+&]:mt-[3px]">
+      <span aria-hidden="true" data-menu-group-start="" className="absolute top-0 left-0 size-px opacity-0 pointer-events-none" />
+      <FieldTitle id={headingId} data-menu-group-heading="" className="sticky top-0 z-[1] pt-1 px-[7px] pb-0.5 bg-transparent text-muted-foreground text-xs leading-4 font-medium data-[stuck]:bg-popover [html:not([data-platform='darwin'])_&]:rounded-md">{label}</FieldTitle>
       {children}
-    </section>
+    </FieldGroup>
   )
 }
 

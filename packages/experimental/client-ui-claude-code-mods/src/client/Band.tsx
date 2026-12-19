@@ -1,8 +1,9 @@
+import { UiButton } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { useCallback, useState } from 'react'
 import type { HostObservable, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { SerializedElement, SerializedNode, SurfaceSnapshot } from '@deepseek-ai/dsh-experimental-claude-code-mods/types'
 import { NS } from './locales.ts'
-import css from './Band.module.css'
+import css from './Band.styles.ts'
 
 /** What the browser plugin injects: the session's band snapshots and the press that goes back to the Host. */
 export interface BandInjected {
@@ -79,17 +80,17 @@ function Node({ node, path, generation, pending, onPress, hotkeyLabel }: NodePro
     // A Button without an action id has no onPress: drawn, never pressable.
     const actionId = node.actionId ?? ''
     const disabled = node.props['disabled'] === true || actionId === '' || pending !== undefined
+    const buttonHandlers = { onClick: () => { onPress(actionId) } } satisfies React.ComponentProps<typeof UiButton>
     return (
-      <button
+      <UiButton variant="ghost" size="sm"
         type="button"
         className={css.button}
         disabled={disabled}
         aria-busy={pending === actionId}
-        onClick={() => { onPress(actionId) }}
-      >
+        {...buttonHandlers}>
         {label}
         {hotkey === undefined ? null : <span className={css.hotkey}>{hotkeyLabel(hotkey)}</span>}
-      </button>
+      </UiButton>
     )
   }
   const { attributes, style } = boxStyle(node.props)

@@ -2,7 +2,9 @@
 import { lazy, Suspense, type ReactNode } from 'react'
 import type { TerminalBodyProps } from './terminal.tsx'
 
-const LoadedTerminalBody = lazy(async () => ({ default: (await import('./terminal.tsx')).TerminalBody }))
+const loadTerminal = () => import('./terminal.tsx')
+const LoadedTerminalBody = lazy(async () => ({ default: (await loadTerminal()).TerminalBody }))
+export const LazyTerminalSurface = lazy(async () => ({ default: (await loadTerminal()).TerminalSurface }))
 
 /**
  * Suspend while the package-local terminal chunk arrives.

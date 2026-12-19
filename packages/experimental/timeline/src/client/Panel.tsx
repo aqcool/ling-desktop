@@ -1,3 +1,5 @@
+import { Tabs, TabsList, TabsTrigger } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import styles from './timeline.styles.ts'
 import { useCallback, useId, useLayoutEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
@@ -8,7 +10,7 @@ import { defaultReportCadence } from '../policy.ts'
 import type { IntervalReport, Task, Tree } from '../records.ts'
 import type {} from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
 import type {} from '@deepseek-ai/dsh-client-ui-session/client'
-import type { createViewStore, ViewState } from './store.ts'
+import type { createViewStore } from './store.ts'
 import { emptyDraft } from './store.ts'
 import { Schedule } from './Schedule.tsx'
 import { TaskTree } from './TaskTree.tsx'
@@ -92,7 +94,7 @@ export function Panel({
         )
     // Child links return inside their disclosure; focus must not change the saved time position.
     control?.closest('details')?.setAttribute('open', '')
-    ;(root.querySelector<HTMLElement>('.timeline-detail-scroll') ?? root).scrollTop = page.scrollTop
+    ;(root.querySelector<HTMLElement>('[data-timeline-detail-scroll]') ?? root).scrollTop = page.scrollTop
     ;(control ?? root.querySelector<HTMLElement>('[role=tabpanel]'))?.focus({ preventScroll: true })
   }, [pages])
   const open = useCallback((target: DetailTarget) => {
@@ -107,7 +109,7 @@ export function Panel({
           ...pages,
           {
             target,
-            scrollTop: (root.querySelector<HTMLElement>('.timeline-detail-scroll') ?? root).scrollTop,
+            scrollTop: (root.querySelector<HTMLElement>('[data-timeline-detail-scroll]') ?? root).scrollTop,
           },
         ],
       },
@@ -137,58 +139,36 @@ export function Panel({
     actions.update({ historyOpen })
   }, [actions])
   const tabIds = ['tasks', 'timeline'] as const
+  const tabsHandlers = {
+    onValueChange: (value) => { actions.update({ tab: value === 'tasks' ? 'tasks' : 'timeline' }) },
+  } satisfies React.ComponentProps<typeof Tabs>
   return (
     <div
-      className="dsh-timeline"
+      className={styles.dshTimeline}
       data-detail={page?.target.kind}
       ref={container}
       data-timeline-dock-open={tabInfo.sidebar.expanded && tabInfo.tab.visible}
     >
-      <header className="timeline-panel-header">
+      <header className={styles.timelinePanelHeader}>
         <span>
           <strong>{t('title')}</strong>
           <small>{t('guide')}</small>
         </span>
       </header>
-      <div className="timeline-tabs" role="tablist" aria-label={t('title')}>
-        {tabIds.map(tab => (
-          <button
-            key={tab}
-            id={`${id}-${tab}`}
-            data-tab={tab}
-            role="tab"
-            type="button"
-            aria-selected={state.tab === tab}
-            aria-controls={`${id}-content`}
-            tabIndex={state.tab === tab ? 0 : -1}
-            onClick={() => { actions.update({ tab }) }}
-            onKeyDown={(event) => {
-              const index = tabIds.indexOf(tab)
-              const next: ViewState['tab'] | undefined =
-                event.key === 'Home'
-                  ? tabIds[0]
-                  : event.key === 'End'
-                    ? tabIds[1]
-                    : event.key === 'ArrowRight' || event.key === 'ArrowLeft'
-                      ? tabIds[(index + 1) % tabIds.length]
-                      : undefined
-              if (next === undefined) return
-              event.preventDefault()
-              actions.update({ tab: next })
-              event.currentTarget.parentElement
-                ?.querySelector<HTMLButtonElement>(`[data-tab="${next}"]`)
-                ?.focus()
-            }}
-          >
-            {t(tab === 'tasks' ? 'tasks' : 'reports')}
-            {tab === 'timeline' && view !== undefined ? (
-              <span className="timeline-tab-count" aria-hidden="true">
-                {view.reports.filter(report => report.source !== 'no-activity').length}
-              </span>
-            ) : null}
-          </button>
-        ))}
-      </div>
+      <Tabs value={state.tab} {...tabsHandlers}>
+        <TabsList aria-label={t('title')}>
+          {tabIds.map(tab => (
+            <TabsTrigger key={tab} value={tab} id={`${id}-${tab}`} data-tab={tab} aria-controls={`${id}-content`}>
+              {t(tab === 'tasks' ? 'tasks' : 'reports')}
+              {tab === 'timeline' && view !== undefined && (
+                <span className={styles.timelineTabCount} aria-hidden="true">
+                  {view.reports.filter(report => report.source !== 'no-activity').length}
+                </span>
+              )}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </Tabs>
       {view === undefined && (
         <p role="status">{t('loading')}</p>
       )}
@@ -235,12 +215,12 @@ export function Panel({
           {page === undefined && state.tab !== 'tasks' && (
             <>
               {settings?.reportsEnabled === false ? (
-                <p className="timeline-notice" role="status">
+                <p className={styles.timelineNotice} role="status">
                   {t('reportsDisabled')}
                 </p>
               ) : null}
               {view.error ? (
-                <p className="timeline-error" role="alert">
+                <p className={styles.timelineError} role="alert">
                   {t('failed')} {view.error}
                 </p>
               ) : null}

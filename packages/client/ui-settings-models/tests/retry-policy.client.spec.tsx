@@ -94,7 +94,7 @@ const CODE_LABELS: Record<string, string> = {
 }
 const customCode = () => screen.getByRole<HTMLInputElement>('textbox', { name: en.retryCodeCustom })
 const addCode = () => screen.getByRole<HTMLButtonElement>('button', { name: en.retryCodeAdd })
-const code_ = (code: string) => screen.getByRole<HTMLInputElement>('checkbox', { name: CODE_LABELS[code] ?? code })
+const code_ = (code: string) => screen.getByRole<HTMLButtonElement>('checkbox', { name: CODE_LABELS[code] ?? code })
 const apply = () => screen.getByText<HTMLButtonElement>(en.apply)
 const advanced = () => screen.getByRole('button', { name: en.customized })
 /** The retry failure message a reader can see: the one outside a folded section. */
@@ -114,8 +114,8 @@ describe('retry policy fields', () => {
 
     fireEvent.change(mode(), { target: { value: 'normal' } })
     expect(input(en.retryMaxRetries).placeholder).toBe('5')
-    expect(['EMPTY_RESPONSE', 'INVALID_TOOL_ARGUMENTS', 'RATE_LIMIT', 'SERVER', 'TIMEOUT', 'TRANSPORT'].every(code => code_(code).checked)).toBe(true)
-    expect(code_('STREAM_CLOSED').checked).toBe(false)
+    expect(['EMPTY_RESPONSE', 'INVALID_TOOL_ARGUMENTS', 'RATE_LIMIT', 'SERVER', 'TIMEOUT', 'TRANSPORT'].every(code => code_(code).getAttribute('aria-checked') === 'true')).toBe(true)
+    expect(code_('STREAM_CLOSED').getAttribute('aria-checked')).toBe('false')
     expect(input(en.retryInitialDelay).placeholder).toBe('500')
     expect(input(en.retryMaxDelay).placeholder).toBe('10000')
     expect(input(en.retryJitter).placeholder).toBe('0.1')
@@ -169,7 +169,7 @@ describe('retry policy fields', () => {
   it('unfolds the advanced settings when Apply is refused for a stored policy, and explains it beside the fields', async () => {
     const { writeSettings, onClose } = mount(deepSeekNamespace({ user: { retryPolicy: { mode: 'sometimes' } } }))
     const section = screen.getByRole('region', { name: en.customized })
-    const notes = apply().closest('[class*="editorFooter"]')?.querySelector('[class*="editorNotes"]')
+    const notes = apply().parentElement?.previousElementSibling
 
     // The folded card names no failure, and Apply is what finds it.
     expect(advanced().getAttribute('aria-expanded')).toBe('false')
@@ -259,8 +259,8 @@ describe('retry policy fields', () => {
       base: { retryPolicy: { mode: 'normal', retryableCodes: ['SERVER', 'CUSTOM'] } },
       user: { retryPolicy: { mode: 'normal' } },
     }))
-    expect(code_('CUSTOM').checked).toBe(true)
-    expect(code_('RATE_LIMIT').checked).toBe(false)
+    expect(code_('CUSTOM').getAttribute('aria-checked')).toBe('true')
+    expect(code_('RATE_LIMIT').getAttribute('aria-checked')).toBe('false')
     fireEvent.click(code_('CUSTOM'))
     expect(code_('SERVER').disabled).toBe(true)
     fireEvent.click(code_('STREAM_CLOSED'))
@@ -386,7 +386,7 @@ describe('retry policy fields', () => {
   it('adds a custom code, ignores blanks and duplicates, keeps it after unchecking, and saves it', async () => {
     const { writeSettings, onClose } = setup(deepSeekNamespace())
     fireEvent.change(mode(), { target: { value: 'normal' } })
-    expect(code_('STREAM_CLOSED').checked).toBe(false)
+    expect(code_('STREAM_CLOSED').getAttribute('aria-checked')).toBe('false')
     expect(addCode().disabled).toBe(true)
     fireEvent.change(customCode(), { target: { value: '   ' } })
     expect(addCode().disabled).toBe(true)
@@ -395,8 +395,8 @@ describe('retry policy fields', () => {
     fireEvent.change(customCode(), { target: { value: '  Overloaded_529 ' } })
     fireEvent.click(addCode())
     expect(customCode().value).toBe('')
-    expect(code_('Overloaded_529').checked).toBe(true)
-    expect(code_('SERVER').checked).toBe(true)
+    expect(code_('Overloaded_529').getAttribute('aria-checked')).toBe('true')
+    expect(code_('SERVER').getAttribute('aria-checked')).toBe('true')
     fireEvent.change(customCode(), { target: { value: 'Overloaded_529' } })
     const enter = fireEvent.keyDown(customCode(), { key: 'Enter' })
     expect(enter).toBe(false)
@@ -404,7 +404,7 @@ describe('retry policy fields', () => {
     expect(screen.getAllByRole('checkbox', { name: 'Overloaded_529' })).toHaveLength(1)
     expect(onClose).not.toHaveBeenCalled()
     fireEvent.click(code_('Overloaded_529'))
-    expect(code_('Overloaded_529').checked).toBe(false)
+    expect(code_('Overloaded_529').getAttribute('aria-checked')).toBe('false')
     fireEvent.click(code_('Overloaded_529'))
     fireEvent.change(customCode(), { target: { value: 'COMPOSING' } })
     fireEvent.keyDown(customCode(), { key: 'Enter', isComposing: true })
@@ -422,8 +422,8 @@ describe('retry policy fields', () => {
 
   it('lists a saved custom code when the editor reopens', () => {
     setup(deepSeekNamespace({ user: { retryPolicy: { mode: 'normal', retryableCodes: ['SERVER', 'Overloaded_529'] } } }))
-    expect(code_('Overloaded_529').checked).toBe(true)
-    expect(code_('RATE_LIMIT').checked).toBe(false)
+    expect(code_('Overloaded_529').getAttribute('aria-checked')).toBe('true')
+    expect(code_('RATE_LIMIT').getAttribute('aria-checked')).toBe('false')
   })
 
   it('offers only Default when the retry schema declares no mode branches', () => {
@@ -439,7 +439,7 @@ describe('retry policy fields', () => {
   it('lists no inherited codes when the inherited value is not a list', () => {
     setup(deepSeekNamespace({ base: { retryPolicy: { mode: 'normal', retryableCodes: 'SERVER' } } }))
     fireEvent.change(mode(), { target: { value: 'normal' } })
-    expect(code_('SERVER').checked).toBe(false)
+    expect(code_('SERVER').getAttribute('aria-checked')).toBe('false')
   })
 
   it('refuses a stored policy whose mode is not text', async () => {

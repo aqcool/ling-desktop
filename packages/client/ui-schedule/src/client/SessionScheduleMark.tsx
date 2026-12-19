@@ -18,7 +18,6 @@ import {
   useSessionScheduleFacts, type SessionScheduleCatalogObservable,
 } from './session-schedule-state.ts'
 import { NS } from './locales.ts'
-import css from './SessionScheduleMark.module.css'
 
 /** Injected share of the Session-row clock mark: the shared Host task catalog. */
 export interface SessionScheduleMarkInjected {
@@ -44,7 +43,7 @@ export function SessionScheduleMark({
   if (!facts.hasActive) return null
   return (
     <span
-      className={css.mark}
+      className="inline-flex size-4 shrink-0 items-center justify-center text-muted-foreground"
       data-session-schedule-mark=""
       // A press on the mark must not activate the Session through the row's
       // own click target; the row keeps every other cell as its activation area.
@@ -53,7 +52,7 @@ export function SessionScheduleMark({
       <IconClockOutlineRegular size={14} />
       {/* The glyph is aria-hidden, so the count reaches assistive technology
           only through this label, as the row's status dots do. */}
-      <span className={css.visuallyHidden}>{t('mark.aria', { count: facts.records.length })}</span>
+      <span className="sr-only">{t('mark.aria', { count: facts.records.length })}</span>
     </span>
   )
 }

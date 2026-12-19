@@ -530,7 +530,7 @@ export function credentialOnboardingStarted(page: Page): Promise<Request> {
   return page.waitForRequest(request => new URL(request.url()).pathname === '/api/llm/listConfigurableProviders')
 }
 
-/** Open Settings through the sidebar account menu.
+/** Open Settings from the sidebar footer.
  * A panel opened before the first Session-list pull lands closes again when
  * the onboarding coordinator mounts its first-run steps on that pull (#9234),
  * so a caller that opens Settings right after loading first waits for a state
@@ -540,17 +540,14 @@ export function credentialOnboardingStarted(page: Page): Promise<Request> {
  * @param locale - current UI language.
  */
 export async function openSettings(page: Page, locale: 'en' | 'zh' | 'ja'): Promise<void> {
-  const labels = { en: ['Account menu', 'Settings'], zh: ['账号菜单', '设置'], ja: ['アカウントメニュー', '設定'] } as const
-  const trigger = page.getByRole('button', {
-    name: labels[locale][0], exact: true, includeHidden: true,
-  })
+  const labels = { en: 'Settings', zh: '设置', ja: '設定' } as const
+  const trigger = page.getByRole('button', { name: labels[locale], exact: true, includeHidden: true })
   await trigger.waitFor({ state: 'attached' })
   await revealNavigationDrawer(page, locale)
   if (!await trigger.isVisible()) {
     await page.getByRole('button', { name: { en: 'Open sidebar', zh: '打开侧边栏', ja: 'サイドバーを開く' }[locale], exact: true }).click()
   }
   await trigger.click()
-  await page.getByRole('menuitem', { name: labels[locale][1], exact: true }).click()
 }
 
 /** localStorage key of the Session panel's docking preference, which the header toggle flips. */
@@ -692,4 +689,10 @@ export async function waitReporting(
     }
     throw new Error(`${expectation}; the panel rendered "${rendered}"`, { cause: error })
   }
+}
+
+/** Open a registered view through the current session's actions. */
+export async function openConversationView(page: Page, name: string): Promise<void> {
+  await page.locator('[data-slot="conversation.header"] > header').getByRole('button', { name: 'More actions', exact: true }).click()
+  await page.getByRole('menuitem', { name, exact: true }).click()
 }

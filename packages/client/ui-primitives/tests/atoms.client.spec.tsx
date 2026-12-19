@@ -2,10 +2,14 @@
 import { createRef, useState } from 'react'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
-import { Button, ConnectionIndicator, Input, Menu, MenuItemButton, Modal, Pill } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { ConnectionIndicator, Pill } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { MenuItemButton } from './fixtures/Menu.tsx'
+import { Button } from './fixtures/Button.tsx'
+import { Input } from './fixtures/Input.tsx'
+import { Menu } from './fixtures/Menu.tsx'
+import { Modal } from './fixtures/Modal.tsx'
 import { POINTER_GRACE_MS } from '../src/client/pointer-grace.ts'
 import { focusWithoutRing } from '../src/client/focus.ts'
-import buttonCss from '../src/client/Button.module.css'
 
 afterEach(cleanup)
 
@@ -93,13 +97,13 @@ describe('Button', () => {
     expect(onClick).not.toHaveBeenCalled()
   })
 
-  it('selects the outline stylesheet for outlined actions only', () => {
+  it('selects the outline variant for outlined actions only', () => {
     const { rerender } = render(<Button variant="outline">Cancel</Button>)
     const button = screen.getByRole('button', { name: 'Cancel' })
-    expect(button.classList.contains(buttonCss.outline!)).toBe(true)
+    expect(button.getAttribute('data-variant')).toBe('outline')
     for (const variant of ['primary', 'ghost', 'toolbar'] as const) {
       rerender(<Button variant={variant}>Cancel</Button>)
-      expect(button.classList.contains(buttonCss.outline!)).toBe(false)
+      expect(button.getAttribute('data-variant')).not.toBe('outline')
     }
   })
 
@@ -160,14 +164,16 @@ describe('Input', () => {
 describe('MenuItemButton', () => {
   it('exposes the current page without preventing activation and clears it when selection moves', () => {
     const onSelect = vi.fn()
-    const { rerender } = render(<MenuItemButton current onSelect={onSelect}>Notes</MenuItemButton>)
+    const { rerender } = render(
+      <Menu open anchor={null} onClose={vi.fn()}><MenuItemButton current onSelect={onSelect}>Notes</MenuItemButton></Menu>,
+    )
     const row = screen.getByRole('menuitem', { name: 'Notes' })
     expect(row.getAttribute('aria-current')).toBe('page')
     fireEvent.click(row)
     expect(onSelect).toHaveBeenCalledOnce()
-    rerender(<MenuItemButton current={false} onSelect={onSelect}>Notes</MenuItemButton>)
+    rerender(<Menu open anchor={null} onClose={vi.fn()}><MenuItemButton current={false} onSelect={onSelect}>Notes</MenuItemButton></Menu>)
     expect(row.hasAttribute('aria-current')).toBe(false)
-    rerender(<MenuItemButton onSelect={onSelect}>Notes</MenuItemButton>)
+    rerender(<Menu open anchor={null} onClose={vi.fn()}><MenuItemButton onSelect={onSelect}>Notes</MenuItemButton></Menu>)
     expect(row.hasAttribute('aria-current')).toBe(false)
   })
 })
@@ -350,7 +356,8 @@ describe('Menu', () => {
       />)
     expect((container.firstElementChild as HTMLElement).classList.contains('x')).toBe(true)
     const menu = screen.getByRole('menu')
-    expect(menu.className).toMatch(/sideTop|alignEnd/)
+    expect(menu.dataset.side).toBe('top')
+    expect(menu.dataset.align).toBe('end')
     const selected = screen.getByRole('menuitem', { name: 'Alpha' })
     expect(selected.querySelector('svg')).not.toBeNull()
     const other = screen.getByRole('menuitem', { name: 'Beta' })
@@ -371,9 +378,9 @@ describe('Menu', () => {
       />)
     const selected = screen.getByRole('menuitem', { name: 'Alpha' })
     expect(selected.querySelector('svg')).toBeNull()
-    expect(selected.className).toMatch(/selectedFill/)
+    expect(selected.classList.contains('bg-accent')).toBe(true)
     const other = screen.getByRole('menuitem', { name: 'Beta' })
-    expect(other.className).not.toMatch(/selectedFill/)
+    expect(other.classList.contains('bg-accent')).toBe(false)
   })
 
   it('renders a leading icon and a separator between groups', () => {
@@ -535,7 +542,7 @@ describe('Menu', () => {
     // The heading is not a menu item — only the danger row is interactive.
     expect(screen.getAllByRole('menuitem')).toHaveLength(1)
     const danger = screen.getByRole('menuitem', { name: 'Delete' })
-    expect(danger.className).toMatch(/danger/)
+    expect(danger.dataset.variant).toBe('destructive')
     fireEvent.click(danger)
     expect(onSelect).toHaveBeenCalledWith('del')
   })
@@ -692,9 +699,10 @@ describe('Menu', () => {
     const view = render(<><button ref={anchor} style={{ anchorName: '--existing-anchor' }}>External</button>
       <Menu portal open anchorRef={anchor} anchor={null} items={items} onClose={() => {}} /></>)
     const menu = screen.getByRole('menu')
-    expect(menu.style.positionAnchor).not.toBe('')
-    expect(menu.style.positionAnchor).toBe(anchor.current?.style.anchorName)
-    expect(menu.style.positionAnchor).not.toBe('--existing-anchor')
+    const trigger = document.querySelector<HTMLElement>('[data-slot=dropdown-menu-trigger]')!
+    expect(trigger.style.positionAnchor).not.toBe('')
+    expect(trigger.style.positionAnchor).toBe(anchor.current?.style.anchorName)
+    expect(trigger.style.positionAnchor).not.toBe('--existing-anchor')
     expect(menu.style.left).toBe('')
     expect(menu.style.top).toBe('')
     view.rerender(<><button ref={anchor} style={{ anchorName: '--existing-anchor' }}>External</button>
@@ -715,20 +723,16 @@ describe('Menu', () => {
         <Menu portal open autoFocus anchorRef={anchor} anchor={null}
           items={[...items, { id: 'c', label: 'Gamma' }]} onClose={() => {}} /></>
     }
-    const geometry = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect')
-    try {
-      const view = render(<Fixture present={false} />)
-      expect(screen.queryByRole('menu')).toBeNull()
-      view.rerender(<Fixture present />)
-      const name = screen.getByRole('menu').style.positionAnchor
-      expect(name).toBe(anchor.current?.style.anchorName)
-      expect(document.activeElement).toBe(screen.getByRole('menuitem', { name: 'Alpha' }))
-      screen.getByRole('menuitem', { name: 'Gamma' }).focus()
-      view.rerender(<Fixture present margin={80} />)
-      expect(screen.getByRole('menu').style.positionAnchor).toBe(name)
-      expect(document.activeElement).toBe(screen.getByRole('menuitem', { name: 'Gamma' }))
-      expect(geometry).not.toHaveBeenCalled()
-    } finally { geometry.mockRestore() }
+    const view = render(<Fixture present={false} />)
+    expect(screen.queryByRole('menu')).toBeNull()
+    view.rerender(<Fixture present />)
+    const name = document.querySelector<HTMLElement>('[data-slot=dropdown-menu-trigger]')!.style.positionAnchor
+    expect(name).toBe(anchor.current?.style.anchorName)
+    expect(document.activeElement).toBe(screen.getByRole('menuitem', { name: 'Alpha' }))
+    screen.getByRole('menuitem', { name: 'Gamma' }).focus()
+    view.rerender(<Fixture present margin={80} />)
+    expect(document.querySelector<HTMLElement>('[data-slot=dropdown-menu-trigger]')!.style.positionAnchor).toBe(name)
+    expect(document.activeElement).toBe(screen.getByRole('menuitem', { name: 'Gamma' }))
   })
 
   it('uses a replacement external ref for inside clicks, keyboard entry and focus return', () => {
@@ -752,38 +756,23 @@ describe('Menu', () => {
     expect(document.activeElement).toBe(second.current)
   })
 
-  it('leaves browser zoom and viewport panning to CSS without geometry reads or viewport listeners', () => {
+  it('retains the same menu across visual viewport changes', () => {
     const viewport = Object.assign(new EventTarget(), { width: 500, height: 400, offsetLeft: 40, offsetTop: 60 })
     vi.stubGlobal('visualViewport', viewport)
-    const add = vi.spyOn(viewport, 'addEventListener')
-    const geometry = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect')
-    try {
-      const view = render(<Menu portal open align="end" anchor={<button>Open</button>} items={items} onClose={() => {}} />)
-      const menu = screen.getByRole('menu')
-      const name = menu.style.positionAnchor
-      expect(name).not.toBe('')
-      act(() => {
-        viewport.offsetLeft = 100
-        viewport.offsetTop = 120
-        viewport.height = 200
-        viewport.dispatchEvent(new Event('scroll'))
-        viewport.dispatchEvent(new Event('resize'))
-      })
-      expect(menu.style.positionAnchor).toBe(name)
-      expect(menu.style.left).toBe('')
-      expect(menu.style.top).toBe('')
-      expect(menu.style.getPropertyValue('--dsh-anchored-max-height')).toBe('')
-      expect(geometry).not.toHaveBeenCalled()
-      expect(add).not.toHaveBeenCalled()
-      view.unmount()
-    } finally {
-      geometry.mockRestore()
-      add.mockRestore()
-      vi.unstubAllGlobals()
-    }
+    render(<Menu portal open align="end" anchor={<button>Open</button>} items={items} onClose={() => {}} />)
+    const menu = screen.getByRole('menu')
+    act(() => {
+      viewport.offsetLeft = 100
+      viewport.offsetTop = 120
+      viewport.height = 200
+      viewport.dispatchEvent(new Event('scroll'))
+      viewport.dispatchEvent(new Event('resize'))
+    })
+    expect(screen.getByRole('menu')).toBe(menu)
+    expect(menu.dataset.align).toBe('end')
   })
 
-  it('gives separate portal menus independent CSS anchors', () => {
+  it('gives separate portal menus independent triggers', () => {
     const view = render(<>
       <Menu portal open anchor={<button>First</button>} items={items} onClose={() => {}} />
       <Menu portal open anchor={<button>Second</button>} items={items} onClose={() => {}} />
@@ -791,9 +780,9 @@ describe('Menu', () => {
     const menus = screen.getAllByRole('menu')
     const first = screen.getByRole('button', { name: 'First' }).parentElement!
     const second = screen.getByRole('button', { name: 'Second' }).parentElement!
-    expect(menus[0]!.style.positionAnchor).toBe(first.style.anchorName)
-    expect(menus[1]!.style.positionAnchor).toBe(second.style.anchorName)
-    expect(menus[0]!.style.positionAnchor).not.toBe(menus[1]!.style.positionAnchor)
+    expect(first.querySelector('[data-slot=dropdown-menu-trigger]')?.getAttribute('aria-controls')).toBe(menus[0]!.id)
+    expect(second.querySelector('[data-slot=dropdown-menu-trigger]')?.getAttribute('aria-controls')).toBe(menus[1]!.id)
+    expect(menus[0]!.id).not.toBe(menus[1]!.id)
     view.unmount()
   })
 
@@ -805,8 +794,8 @@ describe('Menu', () => {
     const menu = screen.getByRole('menu')
     // Outside the anchor wrapper subtree — overflow-clipping ancestors can't crop it.
     expect(container.contains(menu)).toBe(false)
-    expect(menu.parentElement).toBe(document.body)
-    expect(menu.style.positionAnchor).not.toBe('')
+    expect(menu.parentElement?.parentElement).toBe(document.body)
+    expect(menu.dataset.slot).toBe('dropdown-menu-content')
     fireEvent.click(screen.getByRole('menuitem', { name: 'Alpha' }))
     expect(onSelect).toHaveBeenCalledWith('a')
     fireEvent.pointerDown(menu)
@@ -820,13 +809,13 @@ describe('Menu', () => {
     expect(onClose).toHaveBeenCalledTimes(1)
   })
 
-  it('passes top-end placement to CSS without writing measured coordinates', () => {
+  it('passes top-end placement to the dropdown without writing measured coordinates', () => {
     render(<Menu portal open align="end" side="top" anchor={<span>trigger</span>}
       items={items} onSelect={() => {}} onClose={() => {}} />)
     const menu = screen.getByRole('menu')
     expect(menu.getAttribute('data-anchor-side')).toBe('top')
     expect(menu.getAttribute('data-anchor-align')).toBe('end')
-    expect(menu.style.positionAnchor).not.toBe('')
+    expect(menu.dataset.slot).toBe('dropdown-menu-content')
     for (const edge of ['left', 'top', 'right', 'bottom'] as const) expect(menu.style[edge]).toBe('')
   })
 
@@ -842,8 +831,8 @@ describe('Menu', () => {
         onClose={() => {}}
       />)
     const footerItem = screen.getByRole('menuitem', { name: 'Create new' })
-    expect((footerItem.closest('div[class*="footer"]'))).not.toBeNull()
-    expect(screen.getByRole('menuitem', { name: 'Alpha' }).closest('div[class*="footer"]')).toBeNull()
+    expect((footerItem.closest('[data-slot="dropdown-menu-footer"]'))).not.toBeNull()
+    expect(screen.getByRole('menuitem', { name: 'Alpha' }).closest('[data-slot="dropdown-menu-footer"]')).toBeNull()
     fireEvent.click(footerItem)
     expect(onSelect).toHaveBeenCalledWith('new')
   })
@@ -880,16 +869,16 @@ describe('Modal', () => {
     expect(dialog).toBeDefined()
     // The full-page layer escapes caller stacking contexts but remains in
     // this document/current WebUI window.
-    expect(dialog.parentElement?.parentElement).toBe(document.body)
+    expect(dialog.parentElement).toBe(document.body)
     expect(screen.getByRole('button', { name: 'Configure later' })).toBeDefined()
     expect(screen.getByText('Name it.')).toBeDefined()
-    expect(screen.getByText('Name it.').parentElement?.className).toContain('scrolling-content')
+    expect(screen.getByText('Name it.').closest('.scrolling-content')).not.toBeNull()
     fireEvent.keyDown(document, { key: 'a' })
     expect(onClose).not.toHaveBeenCalled()
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(onClose).toHaveBeenCalledTimes(1)
     // Mask is the presentation sibling behind the dialog.
-    const mask = document.querySelector('[aria-hidden="true"]') as HTMLElement
+    const mask = document.querySelector('[data-slot=dialog-overlay]') as HTMLElement
     fireEvent.click(mask)
     expect(onClose).toHaveBeenCalledTimes(2)
   })

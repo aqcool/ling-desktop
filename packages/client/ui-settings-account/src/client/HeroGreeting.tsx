@@ -3,7 +3,6 @@ import { useState } from 'react'
 import type { HocShare, HostObservable, InjectFace, PropsLocale, SlotMap } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { AccountSnapshot } from './AccountSection.tsx'
 import type { AccountKey } from './locales.ts'
-import css from './HeroGreeting.module.css'
 
 /** Injected share of the account greeting layer. */
 export interface HeroGreetingInjected {
@@ -45,5 +44,5 @@ export function HeroGreeting({ children, t, useAccount }: HeroGreetingProps) {
   const [greeting] = useState(() => greetingAt(new Date()))
   const signedIn = useAccount(snapshot => snapshot.view?.status === 'credential-stored')
   if (greeting === undefined || !signedIn) return children
-  return <span className={css.greeting}>{t(greeting)}</span>
+  return <span className="inline-block tracking-tight text-foreground">{t(greeting)}</span>
 }

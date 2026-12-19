@@ -11,7 +11,7 @@ import { allowAllAccess, bindSnapshotSelector, stubConfigForm } from '@deepseek-
 import type { ConfigForm, ConfigFormSnapshot, SettingsMirrorSnapshot, SettingsSectionOwnerProps, SettingsSectionViewProps } from '@deepseek-ai/dsh-client-ui-settings/client'
 import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
 import type { ClientEntryState } from '@deepseek-ai/dsh-client-modules/client'
-import { MenuItemButton } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { MenuItemButton } from '../../ui-primitives/tests/fixtures/Menu.tsx'
 import { StrictMode, type ReactNode } from 'react'
 import type { LocaleSnapshot } from '@deepseek-ai/dsh-client-locale/client'
 import { bundleDetailKey, type BundleDetailsState } from '../src/client/detail-store.ts'
@@ -785,8 +785,11 @@ describe('PluginManagerPage', () => {
       if (navigation === 'after') hidePage()
       expect(document.querySelector('[data-plugin-panel]')).toBeNull()
       expect(screen.getByRole('alert')).toBe(toast)
-      expect(toast.style.getPropertyValue('--dsh-toast-hold')).toBe('3000ms')
-      act(() => { vi.advanceTimersByTime(3_999) })
+      act(() => { vi.advanceTimersByTime(2_999) })
+      expect(toast.hasAttribute('data-fading')).toBe(false)
+      act(() => { vi.advanceTimersByTime(1) })
+      expect(toast.hasAttribute('data-fading')).toBe(true)
+      act(() => { vi.advanceTimersByTime(999) })
       expect(actions.dismissNotice).not.toHaveBeenCalled()
       act(() => { vi.advanceTimersByTime(1) })
       expect(actions.dismissNotice).toHaveBeenCalledOnce()

@@ -13,8 +13,8 @@ export interface ReviewTabState {
   index: number
   /** Whether deletions and additions are drawn in two columns; new tabs start enabled. */
   split: boolean
-  /** Whether long lines wrap instead of scrolling. */
-  wrap: boolean
+  /** Tab-local wrap override. Unset follows the device preference. */
+  wrap?: boolean
   /** The navigation revision whose file index was last applied. */
   navigated: number
 }
@@ -35,7 +35,7 @@ type ReviewActions = {
   navigated: (draft: ReviewState, tabId: TabId, revision: number, index: number) => void
   selected: (draft: ReviewState, tabId: TabId, index: number) => void
   toggledSplit: (draft: ReviewState, tabId: TabId) => void
-  toggledWrap: (draft: ReviewState, tabId: TabId) => void
+  toggledWrap: (draft: ReviewState, tabId: TabId, current?: boolean) => void
   forget: (draft: ReviewState, tabId: TabId) => void
 }
 
@@ -49,7 +49,7 @@ export function createReviewStore(): EngineStoreHandle<ReviewState, ReviewAction
     init: (): ReviewState => ({ byTab: {} }),
     actions: {
       /**
-       * Apply a navigation: seed a side-by-side, unwrapped tab on its first one, then show the navigated file.
+       * Apply a navigation: seed a side-by-side tab on its first one, then show the navigated file.
        * @param d - draft state.
        * @param tabId - the tab being drawn.
        * @param revision - the navigation revision being applied.
@@ -57,7 +57,7 @@ export function createReviewStore(): EngineStoreHandle<ReviewState, ReviewAction
        */
       navigated: (d, tabId: TabId, revision: number, index: number) => {
         const tab = d.byTab[tabId]
-        if (tab === undefined) d.byTab[tabId] = { index, split: true, wrap: false, navigated: revision }
+        if (tab === undefined) d.byTab[tabId] = { index, split: true, navigated: revision }
         else { tab.index = index; tab.navigated = revision }
       },
       /**
@@ -78,7 +78,7 @@ export function createReviewStore(): EngineStoreHandle<ReviewState, ReviewAction
        * @param d - draft state.
        * @param tabId - the tab being drawn.
        */
-      toggledWrap: (d, tabId: TabId) => { const tab = bucket(d, tabId); tab.wrap = !tab.wrap },
+      toggledWrap: (d, tabId: TabId, current?: boolean) => { const tab = bucket(d, tabId); tab.wrap = !(current ?? tab.wrap ?? false) },
       /**
        * Drop a tab's bucket once its record is gone.
        * @param d - draft state.

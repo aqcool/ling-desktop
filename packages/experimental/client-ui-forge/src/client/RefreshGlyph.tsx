@@ -1,8 +1,7 @@
 /** Refresh glyph that turns while a refresh runs. */
 
-import { useState, type ReactNode } from 'react'
-import { IconRefreshOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import css from './RefreshGlyph.module.css'
+import { useEffect, useRef, type ReactNode } from 'react'
+import { IconRefreshOutlineRegular, animateMotion } from '@deepseek-ai/dsh-client-ui-primitives/client'
 
 /** Props of the refresh glyph. */
 export interface RefreshGlyphProps {
@@ -20,15 +19,27 @@ export interface RefreshGlyphProps {
  * @returns the glyph.
  */
 export function RefreshGlyph({ busy, size }: RefreshGlyphProps): ReactNode {
-  // Set when a turn starts and cleared at the first turn boundary after `busy` ends.
-  const [turning, setTurning] = useState(false)
+  const ref = useRef<HTMLSpanElement>(null)
+  const running = useRef(busy)
+  running.current = busy
+  const turn = useRef<ReturnType<typeof animateMotion> | undefined>(undefined)
+  useEffect(() => {
+    const target = ref.current
+    if (!target || !busy || turn.current || typeof target.animate !== 'function') return
+    const start = (): void => {
+      if (target.ownerDocument.defaultView?.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+      turn.current = animateMotion(target, { transform: ['rotate(0deg)', 'rotate(360deg)'] }, {
+        duration: 1, ease: 'linear', onComplete() {
+          turn.current = undefined
+          if (running.current) start()
+        },
+      })
+    }
+    start()
+  }, [busy])
+  useEffect(() => () => { turn.current?.cancel(); turn.current = undefined }, [])
   return (
-    <span
-      className={css.glyph}
-      data-turning={busy || turning ? '' : undefined}
-      onAnimationStart={() => { setTurning(true) }}
-      onAnimationIteration={() => { if (!busy) setTurning(false) }}
-    >
+    <span ref={ref} className="inline-flex motion-reduce:data-[turning]:opacity-50" data-turning={busy ? '' : undefined}>
       <IconRefreshOutlineRegular size={size} />
     </span>
   )

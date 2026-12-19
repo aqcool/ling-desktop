@@ -2,7 +2,7 @@
  * The window drag-region contract for the macOS desktop shell: Electron hands
  * the page's `-webkit-app-region` boxes to the native window, which hit-tests
  * them by geometry in DOM order, ignoring stacking and overflow clipping.
- * The shipped Electron runtime inherits the property; base.css resets it on each
+ * The shipped Electron runtime inherits the property; tailwind.css resets it on each
  * element so only explicit owners contribute boxes. Authored `none` computes to
  * `no-drag`, while `initial` computes to `none` and contributes no box. Blink
  * collects visible layout boxes with computed `drag` or `no-drag` values:
@@ -35,14 +35,14 @@ export interface RegionRect {
 
 /**
  * The attribute a chrome row puts on the element that owns its window drag.
- * ui-web `base.css` turns the mark into the one darwin drag rule, so the row's
+ * ui-theme `tailwind.css` turns the mark into the one darwin drag rule, so the row's
  * own box is the window's draggable geometry.
  */
 export const DRAG_MARK = 'data-window-drag'
 
 /**
  * The attribute the shell sets for one frame to make Electron recollect the
- * window's drag rects (electron#32341). While it is set, ui-web `base.css`
+ * window's drag rects (electron#32341). While it is set, ui-theme `tailwind.css`
  * subtracts the marked box; the row marks inside it still declare drag and win in
  * document order, so the mark's only effect is that app-region values changed.
  */
@@ -51,7 +51,7 @@ export const RECALL_MARK = 'data-window-drag-recall'
 /**
  * The interactive-element selector that subtracts controls inside marked drag
  * rows or explicit controls scopes. Interactive viewports without nested drag
- * rows own their whole box instead of their clipped controls. ui-web `base.css`
+ * rows own their whole box instead of their clipped controls. ui-theme `tailwind.css`
  * scopes this on darwin; this constant is the source that sheet and its contract
  * spec compare against.
  */

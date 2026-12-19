@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 /** Native Office documents survive real body unmounts and close with their tab occurrence. */
+import { classSelector } from '../../../client/ui-theme/tests/stylesheet-scan.ts'
 import { useSyncExternalStore } from 'react'
 import { act, cleanup, fireEvent, render, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
@@ -14,7 +15,7 @@ import { createPresentationStore } from '../src/client/presentation-store.ts'
 import { en } from '../src/client/locales.ts'
 import type { OfficeOpenedDocument, OfficeDocumentId, OfficePagePreviewRequest } from '../src/types.ts'
 import type { FrameRxId } from '@deepseek-ai/dsh-frame-forwarding/types'
-import css from '../src/client/Editor.module.css'
+import css from '../src/client/Editor.styles.ts'
 import { mountEnvironment } from './helpers/mount-environment.client.ts'
 import { fakeVideoFrame, fakeFrameForwarding } from './helpers/frame-forwarding.client.ts'
 import { FrameForwardingOfficeSession } from '../src/client/frame-forwarding.ts'
@@ -126,7 +127,7 @@ test.each(formats)('$extension retains its session, scroll, zoom, selection and 
     expect(view.container.querySelector('canvas')).not.toBeNull()
     await f.flush()
     const drawing = view.container.querySelector<HTMLElement>('[data-office-document-area]')!
-    const scroll = drawing.querySelector<HTMLDivElement>(`.${css.viewport}`)!
+    const scroll = drawing.querySelector<HTMLDivElement>(classSelector(css.viewport))!
     fireEvent.click(within(view.container).getByRole('button', { name: en.zoomIn }))
     await f.flush()
     const retainedZoom = within(view.container).getByRole('button', { name: en.zoom }).textContent

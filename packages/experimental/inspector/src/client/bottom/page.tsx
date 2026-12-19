@@ -1,9 +1,9 @@
 /** Window-local Inspector frontend in the layout's bottom slot. */
 import type { Context } from '@deepseek-ai/cordis'
 import { Component, useCallback, useId, useRef, useState } from 'react'
-import type { CSSProperties, KeyboardEvent, ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import { Button, IconCloseOutlineRegular, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { Tabs, TabsList, TabsTrigger, TooltipContent, TooltipTrigger, UiTooltip, UiButton, IconCloseOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { resolveSlotLabel } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {
   HostObservable, InjectFace, PropsLocale, PropsRenderSlots, PropsRuntime, StoredEntry,
@@ -18,7 +18,7 @@ import type { DevtoolsTabSlot } from '../contract.ts'
 import { bindInspectorKeyboard } from './keyboard.ts'
 import { InspectorResizeHandle } from './resize.tsx'
 import { zh, en, ja, es, fr, de, ru, pt } from './locales.ts'
-import css from './page.module.css'
+import css from './page.styles.ts'
 
 const ID = 'inspector.toggle' as ShortcutCommandId
 const TAB_SLOT: DevtoolsTabSlot = 'devtools.bottom.tab'
@@ -111,7 +111,7 @@ function RenderFailure({ message, retryLabel, onRetry }: {
 }) {
   return <div className={css.failure}>
     <p className={css.failureMessage} role="alert">{message}</p>
-    <Button variant="outline" size="sm" onClick={onRetry}>{retryLabel}</Button>
+    <UiButton type="button" variant="outline" size="sm" onClick={onRetry}>{retryLabel}</UiButton>
   </div>
 }
 
@@ -169,49 +169,27 @@ function InspectorPanelBody(props: InspectorPageProps & { state: PanelState; pan
   ]
   const tabDomId = (index: number): string => `${panelId}-tab-${index}`
   const panelDomId = (index: number): string => `${panelId}-panel-${index}`
-  const activate = (key: string | undefined): void => { selectTab(key) }
-  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
-    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.nativeEvent.isComposing) return
-    const target = event.target
-    if (!(target instanceof HTMLButtonElement)) return
-    const buttons = [...event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]')]
-    const current = buttons.indexOf(target)
-    if (current < 0) return
-    let next: number
-    switch (event.key) {
-      case 'ArrowLeft': next = (current + buttons.length - 1) % buttons.length; break
-      case 'ArrowRight': next = (current + 1) % buttons.length; break
-      case 'Home': next = 0; break
-      case 'End': next = buttons.length - 1; break
-      default: return
-    }
-    event.preventDefault()
-    const item = items[next]
-    /* v8 ignore next -- items and buttons always have equal length. */
-    if (item === undefined) return
-    activate(item.key)
-    buttons.at(next)?.focus()
-  }
+  const handleTabsValueChange = useCallback((value: string) => {
+    selectTab(tabs[Number(value) - 1]?.id)
+  }, [selectTab, tabs])
   return <>
     <header className={css.header}>
-      <div className={css.tabs} role="tablist" aria-label={t('tabsLabel')} onKeyDown={onKeyDown}>
-        {items.map((item, index) => <button
-          key={item.key === undefined ? 'nodejs-inspector' : `tab:${item.key}`}
-          type="button"
-          role="tab"
-          id={tabDomId(index)}
-          className={css.tab}
-          aria-selected={index === activeIndex}
-          aria-controls={panelDomId(index)}
-          tabIndex={index === activeIndex ? 0 : -1}
-          data-inspector-tab={item.key ?? 'nodejs'}
-          onClick={() => { activate(item.key) }}
-        >{item.label}</button>)}
-      </div>
-      <Tooltip label={t('close')} side="top" portal>
-        <Button variant="ghost" size="sm" className={css.close} aria-label={t('close')} onClick={close}
-          icon={<IconCloseOutlineRegular size={14} />} />
-      </Tooltip>
+      <Tabs className="min-w-0 overflow-x-auto" value={String(activeIndex)} onValueChange={handleTabsValueChange}>
+        <TabsList aria-label={t('tabsLabel')}>
+          {items.map((item, index) => (
+            <TabsTrigger key={item.key === undefined ? 'nodejs-inspector' : `tab:${item.key}`} value={String(index)}
+              id={tabDomId(index)} aria-controls={panelDomId(index)} data-inspector-tab={item.key ?? 'nodejs'}>
+              {item.label}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </Tabs>
+      <UiTooltip>
+        <TooltipTrigger asChild>
+          <UiButton type="button" variant="ghost" size="icon-sm" className={css.close} aria-label={t('close')} onClick={close}><IconCloseOutlineRegular size={14} /></UiButton>
+        </TooltipTrigger>
+        <TooltipContent side="top" portal>{t('close')}</TooltipContent>
+      </UiTooltip>
     </header>
     <div className={css.body}>
       <div className={css.tabPanel} role="tabpanel" id={panelDomId(0)} aria-labelledby={tabDomId(0)} hidden={!nodeActive}>

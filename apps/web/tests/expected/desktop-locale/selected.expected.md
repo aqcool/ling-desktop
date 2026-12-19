@@ -1,11 +1,11 @@
 - dialog "Settings":
-  - text: Settings
+  - button "Back to workspace"
   - navigation:
+    - text: Basics
     - button "General"
     - button "Models"
+    - text: Agent capabilities
     - button "Agent presets"
-  - button "Open configuration file"
-  - button "Close"
   - heading "General" [level=2]
   - region "Preferences":
     - heading "Preferences" [level=3]
@@ -40,9 +40,6 @@
     - heading "Interaction and shortcuts" [level=3]
     - text: Send behavior while busy What Enter and the Send button do while the agent is running; Cmd/Ctrl+Enter uses the other behavior
     - button "Queue"
-    - text: Keyboard shortcuts
-    - paragraph: View and edit available shortcuts and input actions
-    - button "Edit shortcuts"
   - region "Data management":
     - heading "Data management" [level=3]
     - text: Upload session log when using the official model API Help improve DeepSeek models and products.

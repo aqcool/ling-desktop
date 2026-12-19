@@ -10,10 +10,13 @@
 
 import { useCallback, useState } from 'react'
 import type { ReactNode } from 'react'
-import { Checkbox } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import {
+  CollapsibleContent, Collapsible, CollapsibleTrigger, UiCheckbox, FieldSet, FieldLegend, NativeSelect, NativeSelectOption,
+  UiButton, UiInput, UiLabel,
+} from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { SettingsSchemaOperations } from './schema-operations.ts'
 import type { ModelsKey } from './locales.ts'
-import styles from './ModelsSection.module.css'
+import styles from './ModelsSection.styles.ts'
 
 /** One schema node of the provider's settings form. */
 type SchemaNode = NonNullable<ReturnType<SettingsSchemaOperations['nodeAtPath']>>
@@ -278,7 +281,11 @@ function RetryCodeCheckbox({ code, labelText, checked, disabled, choices, select
   const toggle = useCallback((next: boolean): void => {
     writeCodes(policy, path, choices.filter(value => value === code ? next : selected.includes(value)), inherited, onChange)
   }, [choices, code, inherited, onChange, path, policy, selected])
-  return <Checkbox label={labelText} checked={checked} disabled={disabled} onChange={toggle} />
+  const handleCheckboxCheckedChange = useCallback<NonNullable<React.ComponentProps<typeof UiCheckbox>['onCheckedChange']>>((value) => { toggle(value === true) }, [toggle])
+  return <UiLabel>
+    <UiCheckbox disabled={disabled} checked={checked} onCheckedChange={handleCheckboxCheckedChange} />
+    {labelText}
+  </UiLabel>
 }
 
 /**
@@ -305,10 +312,18 @@ export function RetryPolicyEditor(props: RetryPolicyEditorProps): ReactNode {
     const id = path.join('.')
     const invalid = invalidAt(path)
     const storedValue = fieldAt(current, path)
+    const inputHandlers = {
+      onChange: (event) => {
+        const trimmed = event.target.value.trim()
+        setTexts(previous => ({ ...previous, [id]: trimmed.length === 0 ? '' : event.target.value }))
+        const value = DECIMAL.test(trimmed) ? Number(trimmed) : trimmed
+        props.onChange(withField(current, path, value === '' ? undefined : value))
+      },
+    } satisfies React.ComponentProps<typeof UiInput>
     return (
-      <label key={id} className={className}>
+      <UiLabel key={id} className={className}>
         <span className={styles['modelFieldLabel']}>{label(path[path.length - 1] as string)}</span>
-        <input
+        <UiInput
           className={styles['input']}
           type="text"
           inputMode={node.meta.step === 1 ? 'numeric' : 'decimal'}
@@ -317,14 +332,9 @@ export function RetryPolicyEditor(props: RetryPolicyEditorProps): ReactNode {
           aria-invalid={invalid}
           aria-describedby={invalid ? props.failureId : undefined}
           disabled={disabled}
-          onChange={(event) => {
-            const trimmed = event.target.value.trim()
-            setTexts(previous => ({ ...previous, [id]: trimmed.length === 0 ? '' : event.target.value }))
-            const value = DECIMAL.test(trimmed) ? Number(trimmed) : trimmed
-            props.onChange(withField(current, path, value === '' ? undefined : value))
-          }}
+          {...inputHandlers}
         />
-      </label>
+      </UiLabel>
     )
   }
   const codesField = (root: SchemaNode, path: readonly string[], node: SchemaNode): ReactNode => {
@@ -343,14 +353,28 @@ export function RetryPolicyEditor(props: RetryPolicyEditorProps): ReactNode {
       setTexts(previous => ({ ...previous, [id]: '' }))
       if (!selected.includes(draftCode)) writeCodes(current, path, [...selected, draftCode], inherited, props.onChange)
     }
+    const retryCodeCustomHandlers = {
+      onChange: (event) => {
+        const value = event.target.value
+        setTexts(previous => ({ ...previous, [id]: value }))
+      },
+      onKeyDown: (event) => {
+        // Enter that confirms an IME composition belongs to the composition.
+        if (event.key !== 'Enter' || event.nativeEvent.isComposing) return
+        // Enter adds the code; it never submits the settings form.
+        event.preventDefault()
+        add()
+      },
+    } satisfies React.ComponentProps<typeof UiInput>
+    const buttonHandlers = { onClick: add }
     return (
-      <fieldset
+      <FieldSet
         key={path.join('.')}
         className={styles['modelInputTypes']}
         aria-invalid={invalid}
         aria-describedby={invalid ? props.failureId : undefined}
       >
-        <legend className={styles['modelFieldLabel']}>{label(path[path.length - 1] as string)}</legend>
+        <FieldLegend className={styles['modelFieldLabel']}>{label(path[path.length - 1] as string)}</FieldLegend>
         <div className={styles['retryCodeChoices']}>
           {choices.map((code) => {
             const labelKey = CODE_LABELS.get(code)
@@ -373,35 +397,24 @@ export function RetryPolicyEditor(props: RetryPolicyEditorProps): ReactNode {
           })}
         </div>
         <div className={styles['retryCodeAdd']}>
-          <input
+          <UiInput
             className={styles['input']}
             type="text"
             value={texts[id] ?? ''}
             placeholder={t('retryCodeCustom')}
             aria-label={t('retryCodeCustom')}
             disabled={disabled}
-            onChange={(event) => {
-              const value = event.target.value
-              setTexts(previous => ({ ...previous, [id]: value }))
-            }}
-            onKeyDown={(event) => {
-              // Enter that confirms an IME composition belongs to the composition.
-              if (event.key !== 'Enter' || event.nativeEvent.isComposing) return
-              // Enter adds the code; it never submits the settings form.
-              event.preventDefault()
-              add()
-            }}
+            {...retryCodeCustomHandlers}
           />
-          <button
+          <UiButton variant="outline" size="sm"
             type="button"
-            className={styles['secondaryButton']}
             disabled={disabled || draftCode.length === 0}
-            onClick={add}
+            {...buttonHandlers}
           >
             {t('retryCodeAdd')}
-          </button>
+          </UiButton>
         </div>
-      </fieldset>
+      </FieldSet>
     )
   }
   // Top-level number fields share the width of one nested column so they line up with it.
@@ -413,41 +426,46 @@ export function RetryPolicyEditor(props: RetryPolicyEditorProps): ReactNode {
     if (node.type === 'array') return codesField(root, path, node)
     if (node.type === 'object') {
       return (
-        <details key={key} className={styles['retryFold']} open={openFolds.has(key)}>
-          <summary className={styles['customizedSummary']}>{label(key)}</summary>
-          <div className={styles['retryBackoff']}>{fields(root, node, path)}</div>
-        </details>
+        <Collapsible key={key} className={styles['retryFold']} defaultOpen={openFolds.has(key)}>
+          <CollapsibleTrigger type="button" className={styles['customizedSummary']}>{label(key)}</CollapsibleTrigger>
+          <CollapsibleContent>
+            <div className={styles['retryBackoff']}>{fields(root, node, path)}</div>
+          </CollapsibleContent>
+        </Collapsible>
       )
     }
     return null
   })
   const labelId = `${props.failureId}-label`
   const hint = mode === undefined ? undefined : MODE_HINTS.get(mode)
+  const nativeSelectHandlers = {
+    onChange: (event) => {
+      const next = defaults.branch(event.target.value)
+      setTexts({})
+      if (next === undefined) {
+        props.onChange(undefined)
+        return
+      }
+      // A switched policy keeps only the fields its new mode declares.
+      const declared = new Set(fieldsOf(next).map(([key]) => key))
+      const kept = Object.fromEntries(Object.entries(current).filter(([key]) => declared.has(key)))
+      props.onChange({ ...kept, mode: event.target.value })
+    },
+  } satisfies React.ComponentProps<typeof NativeSelect>
   return (
     <div className={styles['field']} role="group" aria-labelledby={labelId}>
       <span id={labelId} className={styles['fieldLabel']}>{t('retryPolicy')}</span>
-      <select
+      <NativeSelect
         className={`${styles['input']} ${styles['selectInput']}`}
         value={mode ?? ''}
         aria-labelledby={labelId}
         aria-describedby={failure !== undefined && failure.path === undefined ? props.failureId : undefined}
         disabled={disabled}
-        onChange={(event) => {
-          const next = defaults.branch(event.target.value)
-          setTexts({})
-          if (next === undefined) {
-            props.onChange(undefined)
-            return
-          }
-          // A switched policy keeps only the fields its new mode declares.
-          const declared = new Set(fieldsOf(next).map(([key]) => key))
-          const kept = Object.fromEntries(Object.entries(current).filter(([key]) => declared.has(key)))
-          props.onChange({ ...kept, mode: event.target.value })
-        }}
+        {...nativeSelectHandlers}
       >
-        <option value="">{t('retryModeDefault').replace('{mode}', () => label(defaults.mode))}</option>
-        {defaults.modes.map(value => <option key={value} value={value}>{label(value)}</option>)}
-      </select>
+        <NativeSelectOption value="">{t('retryModeDefault').replace('{mode}', () => label(defaults.mode))}</NativeSelectOption>
+        {defaults.modes.map(value => <NativeSelectOption key={value} value={value}>{label(value)}</NativeSelectOption>)}
+      </NativeSelect>
       {hint === undefined ? null : <span className={styles['advancedHint']}>{t(hint)}</span>}
       {branch === undefined ? null : <div className={styles['retryBody']}>{fields(branch, branch, [])}</div>}
       {failure === undefined

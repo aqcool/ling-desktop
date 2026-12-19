@@ -14,7 +14,7 @@ import {
 } from 'react'
 import type { PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { createPortal } from 'react-dom'
-import { StateDot, ZoomControls, useModalLayer } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { Dialog, DialogContent, DialogTitle, UiButton, StateDot, ZoomControls } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { useFloatingToolbar } from './primitives/use-floating-toolbar.ts'
 import type {} from '@deepseek-ai/dsh-client-resources/client'
 import type {} from '@deepseek-ai/dsh-api-workspace-files/client'
@@ -37,7 +37,7 @@ import type { PresentationAction } from './presentation-store.ts'
 import type { TabId } from '@deepseek-ai/dsh-client-ui-dockkit/client'
 import { usePreviewInteraction } from './usePreviewInteraction.tsx'
 import type { OfficeDocumentInfo, OfficeLoadingStage, OfficeDocumentId, OfficePaintRequest, OfficeOpenedDocument, Rect } from '../types.ts'
-import css from './Editor.module.css'
+import css from './Editor.styles.ts'
 
 /** Open document metadata and its validated Host rendering configuration. */
 export interface DocumentState {
@@ -140,15 +140,24 @@ export function OfficeView({ useTabInfo, t, revision, connection, registerPresen
   const playbackControls = useRef<HTMLDivElement>(null)
   const [playing, setPlaying] = useState(false)
   const viewMount = useRef<HTMLDivElement>(null)
-  const editor = useRef<HTMLDivElement>(null)
+  // Keep the canvas and its native connection mounted when entering the fullscreen dialog.
+  const [editorTarget] = useState(() => globalThis.document.createElement('div'))
+  const mountPresentation = useCallback((node: HTMLDivElement | null) => {
+    if (node === null) return
+    node.append(editorTarget)
+    return () => { viewTarget.append(editorTarget) }
+  }, [editorTarget, viewTarget])
   const presenting = playing && tab.visible
   // The slideshow shows `viewTarget` fullscreen in place: moving a fullscreen element out of the document ends its fullscreen.
   useLayoutEffect(() => {
-    (viewMount.current as HTMLDivElement).append(viewTarget)
+    editorTarget.className = css.viewMount
+    viewTarget.append(editorTarget)
+    ;(viewMount.current as HTMLDivElement).append(viewTarget)
     return () => { viewTarget.remove() }
-  }, [viewTarget])
+  }, [viewTarget, editorTarget])
   useLayoutEffect(() => {
-    viewTarget.className = `${presenting ? css.presentationLayer : css.viewMount}`
+    viewTarget.className = presenting ? css.presentationLayer : css.viewMount
+    viewTarget.toggleAttribute('data-window-drag-exclude', presenting)
   }, [viewTarget, presenting])
   const playingRef = useRef(playing)
   const [transitioningPlayback, setTransitioningPlayback] = useState(false)
@@ -718,13 +727,29 @@ export function OfficeView({ useTabInfo, t, revision, connection, registerPresen
   )
   const hasPartTabs = !playing && (document?.info.documentType === 'spreadsheet' || document?.info.documentType === 'presentation')
   const displayedFailure = renderFailure ?? failure
-  useModalLayer(editor, presenting, () => { action(stop) })
+  const selectSheetHandlers = {
+    onClick: () => { interaction.selectHeader() },
+  } satisfies React.ComponentProps<typeof UiButton>
+  const dialogHandlers = {
+    onOpenChange: (open) => { if (!open) action(stop) },
+  } satisfies React.ComponentProps<typeof Dialog>
+  const dialogContentHandlers = {
+    onPointerDownOutside: (event) => { event.preventDefault() },
+  } satisfies React.ComponentProps<typeof DialogContent>
   return (
     <>
       <div ref={viewMount} className={css.viewMount} />
-      {createPortal(<div ref={editor} className={`${css.editor} ${playing ? css.playing : ''}`} onKeyDown={onKey}
-        role={presenting ? 'dialog' : undefined} aria-modal={presenting ? true : undefined}
-        aria-label={presenting ? t('playbackControls') : undefined}>
+      <Dialog open={presenting} {...dialogHandlers}>
+        {presenting && (
+          <DialogContent container={viewTarget} showCloseButton={false} aria-describedby={undefined}
+            {...dialogContentHandlers}
+            className="h-full w-full max-w-none gap-0 overflow-hidden rounded-none border-0 p-0 sm:max-w-none">
+            <DialogTitle className="sr-only">{t('playbackControls')}</DialogTitle>
+            <div ref={mountPresentation} className="size-full min-h-0 min-w-0" />
+          </DialogContent>
+        )}
+      </Dialog>
+      {createPortal(<div className={`${css.editor} ${playing ? css.playing : ''}`} onKeyDown={onKey}>
         {displayedFailure !== undefined && (
           <div className={css.error} role="alert">
             {t(renderStop?.kind === 'paused' ? 'channelPaused' : 'failure', { message: displayedFailure })}
@@ -760,7 +785,7 @@ export function OfficeView({ useTabInfo, t, revision, connection, registerPresen
             </div>}
             {document.info.documentType === 'spreadsheet' && !playing && (
               <>
-                <button type="button" className={css.headerCorner} aria-label={t('selectSheet')} onClick={() => { interaction.selectHeader() }} />
+                <UiButton variant="ghost" size="sm" type="button" className={css.headerCorner} aria-label={t('selectSheet')} {...selectSheetHandlers} />
                 <div className={css.columnHeaders} onClick={interaction.headerClick}>
                   <div ref={columnHeaders} />
                 </div>
@@ -883,7 +908,7 @@ export function OfficeView({ useTabInfo, t, revision, connection, registerPresen
             onSelect={selectPart}
           />
         )}
-      </div>, viewTarget)}
+      </div>, editorTarget)}
     </>
   )
 }

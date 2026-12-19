@@ -5,19 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src 'self'">
     <title></title>
-    <link rel="stylesheet" href="design-platform.css">
-    <link rel="stylesheet" href="update-dialog.css">
+    <link rel="stylesheet" href="theme.css">
   </head>
-  <body class="update-dialog">
+  <body class="update-dialog isolate grid h-screen place-items-center bg-transparent! text-sm/5.5 text-foreground scheme-light opacity-0 before:fixed before:inset-0 before:-z-10 before:bg-[rgb(0_0_0_/_50%)] data-[ds-dark-theme]:scheme-dark motion-safe:transition-opacity [&.visible]:opacity-100 starting:[&.visible]:opacity-0">
     <script src="shell-theme.js"></script>
-    <main id="dialog" role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="title" aria-describedby="detail" hidden>
-      <header><h1 id="title"></h1><button id="close" class="close" type="button"></button></header>
-      <p id="detail"></p>
-      <details id="technical-details" hidden>
-        <summary id="technical-details-label"></summary>
-        <pre id="technical-details-content" tabindex="0"></pre>
+    <main class="w-[min(380px,calc(100vw-32px))] max-h-[calc(100vh-32px)] overflow-auto rounded-lg border bg-background shadow-lg p-6 pt-[22px] wrap-anywhere focus:outline-none" id="dialog" role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="title" aria-describedby="detail" hidden>
+      <header class="mb-3 flex items-start justify-between gap-2"><h1 class="min-h-7 text-base/6 font-medium" id="title"></h1><button id="close" class="close grid size-7 flex-none cursor-pointer place-items-center rounded-full p-[7px] before:size-3.5 before:bg-current before:[mask:url(update-close.svg)_center/contain_no-repeat] enabled:hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-primary" type="button"></button></header>
+      <p id="detail" class="whitespace-pre-wrap"></p>
+      <details class="mt-3 text-sm/5" id="technical-details" hidden>
+        <summary class="cursor-pointer text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-primary" id="technical-details-label"></summary>
+        <pre id="technical-details-content" class="mt-2 max-h-[min(180px,30vh)] overflow-auto rounded-lg bg-muted p-2.5 font-mono text-xs/4.5 whitespace-pre-wrap focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-primary" tabindex="0"></pre>
       </details>
-      <div id="actions"></div>
+      <div id="actions" class="sticky bottom-0 mt-5 flex flex-col gap-2 bg-background"></div>
     </main>
     <script src="update-dialog.js"></script>
   </body>

@@ -1,12 +1,12 @@
 /** Window-chrome controls for the fully hidden sidebar (frame shell.leading seat). */
-import {
-  IconNewChatOutlineRegular, IconPanelLeftOutlineRegular, Tooltip,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { useCallback } from 'react'
+import { TooltipContent, TooltipTrigger, UiTooltip, UiButton, IconNewChatOutlineRegular, IconPanelLeftOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 // Type-only: pulls the frame's shell.leading slot declaration.
 import type {} from '@deepseek-ai/dsh-client-ui-layout/client'
 import type { SidebarRootInjected } from './contract/slots.ts'
-import css from './HeaderLeadingControls.module.css'
+
+const ICON_BTN = 'inline-flex size-8 items-center justify-center p-0 duration-150'
 
 /** Full props of the shell.leading occupant. */
 export type HeaderLeadingControlsProps =
@@ -29,35 +29,45 @@ export function HeaderLeadingControls({
   const desktop = document.documentElement.hasAttribute('data-platform')
   const shortcut = useShortcuts(rows => rows.find(row => row.id === 'sidebar.left.toggle'))
   const newShortcut = useShortcuts(rows => rows.find(row => row.id === 'session.new'))
+  const handleOpenClick = useCallback(() => { toggleSidebar() }, [toggleSidebar])
+  const labelHandlers = {
+    onClick: () => {
+      trackEntryClick({ menu_name: 'new_session', position: 'titlebar' })
+      startSession()
+    },
+  } satisfies React.ComponentProps<typeof UiButton>
   return (
-    <div className={css.controls}>
-      <Tooltip label={t('toggle.open')} shortcutKeys={shortcut?.keys} delayMs={500}>
-        <button
-          data-sidebar-opener
-          type="button"
-          className={css.iconButton}
-          aria-label={t('toggle.open')}
-          aria-keyshortcuts={shortcut?.aria}
-          onClick={() => { toggleSidebar() }}
-        >
-          <IconPanelLeftOutlineRegular size={16} />
-        </button>
-      </Tooltip>
-      {desktop && canStartSession && (
-        <Tooltip label={t('session.new.label')} shortcutKeys={newShortcut?.keys} delayMs={500}>
-          <button
+    <div className="inline-flex items-center gap-1">
+      <UiTooltip delayMs={500}>
+        <TooltipTrigger asChild>
+          <UiButton variant="ghost" size="icon-sm"
+            data-sidebar-opener
             type="button"
-            className={css.iconButton}
-            aria-label={t('session.new.label')}
-            aria-keyshortcuts={newShortcut?.aria}
-            onClick={() => {
-              trackEntryClick({ menu_name: 'new_session', position: 'titlebar' })
-              startSession()
-            }}
+            className={ICON_BTN}
+            aria-label={t('toggle.open')}
+            aria-keyshortcuts={shortcut?.aria}
+            onClick={handleOpenClick}
           >
-            <IconNewChatOutlineRegular size={16} />
-          </button>
-        </Tooltip>
+            <IconPanelLeftOutlineRegular size={16} />
+          </UiButton>
+        </TooltipTrigger>
+        <TooltipContent portal={false} shortcutKeys={shortcut?.keys}>{t('toggle.open')}</TooltipContent>
+      </UiTooltip>
+      {desktop && canStartSession && (
+        <UiTooltip delayMs={500}>
+          <TooltipTrigger asChild>
+            <UiButton variant="ghost" size="icon-sm"
+              type="button"
+              className={ICON_BTN}
+              aria-label={t('session.new.label')}
+              aria-keyshortcuts={newShortcut?.aria}
+              {...labelHandlers}
+            >
+              <IconNewChatOutlineRegular size={16} />
+            </UiButton>
+          </TooltipTrigger>
+          <TooltipContent portal={false} shortcutKeys={newShortcut?.keys}>{t('session.new.label')}</TooltipContent>
+        </UiTooltip>
       )}
     </div>
   )

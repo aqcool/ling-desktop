@@ -30,7 +30,7 @@ const ROW_REMAINDER = 120
 export const PUSH_FROM = 560
 /** The body width a navigator that takes its width from the body leaves. */
 const PREVIEW_MINIMUM = 320
-/** The navigator card's left plus right margin in that layout (FilesBody.module.css `.push`). */
+/** The navigator card's left plus right margin in that layout (FilesBody.tsx `.push`). */
 const PUSH_MARGINS = 16
 
 /**

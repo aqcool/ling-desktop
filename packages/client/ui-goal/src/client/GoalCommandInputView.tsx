@@ -1,7 +1,6 @@
 import { memo } from 'react'
 import type { PropsLocale, PropsRenderFactories, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { GOAL_COMMAND, type GoalCommandInputData } from './goal-command-input.ts'
-import css from './GoalCommandInputView.module.css'
 
 const GOAL_COMMANDS = [{ start: 0, end: GOAL_COMMAND.length + 1, name: GOAL_COMMAND }] as const
 
@@ -22,13 +21,13 @@ export const GoalCommandInputView = memo(function GoalCommandInputView({
   const data: GoalCommandInputData = node.data
   return (
     <div
-      className={css.row}
+      className="my-2 flex justify-end"
       data-command-input=""
       role="group"
       aria-label={t('commandInput.aria')}
     >
-      <div className={css.stack}>
-        <div className={css.bubble}>
+      <div className="max-w-[85%]">
+        <div className="rounded-lg bg-muted px-3.5 py-2 text-sm leading-relaxed text-foreground">
           {renderFactorySlot('conversation.user.text', {
             text: data.text,
             facts: { commands: GOAL_COMMANDS },

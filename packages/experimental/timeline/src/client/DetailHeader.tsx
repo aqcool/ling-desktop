@@ -1,5 +1,6 @@
+import styles from './timeline.styles.ts'
 import type { ReactNode } from 'react'
-import { Button, IconChevronLeftOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, IconChevronLeftOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 
 /** A compact back control sits beside the detail title in both task and report views. */
@@ -14,16 +15,15 @@ export function DetailHeader({
   children?: ReactNode
 } & PropsLocale<'timeline'>): ReactNode {
   return (
-    <header className="timeline-detail-header">
-      <Button
-        className="timeline-icon-button"
+    <header className={styles.timelineDetailHeader}>
+      <UiButton type="button" variant="ghost"
+        className={styles.timelineIconButton}
         aria-label={t('back')}
         title={t('back')}
         data-detail-back
-        onClick={back}
-      >
+        onClick={back}>
         <IconChevronLeftOutlineRegular size={18} />
-      </Button>
+      </UiButton>
       <h2>{title}</h2>
       {children}
     </header>

@@ -303,7 +303,7 @@ describe('web e2e: sidebar search alignment and row action targets', () => {
       else await input.press('Escape')
     }
     await page.getByRole('button', { name: 'Collapse sidebar', exact: true }).click()
-    await expect.poll(() => page.getByRole('button', { name: 'Account menu', exact: true }).getAttribute('data-collapsed')).toBe('true')
+    await expect.poll(() => page.getByRole('button', { name: 'Settings', exact: true }).getAttribute('data-collapsed')).toBe('true')
     const add = page.getByRole('button', { name: 'Add workspace', exact: true })
     const samples = await add.evaluate(async (button, entry) => {
       const header = button.closest<HTMLElement>('[class*="sectionHeader"]')
@@ -528,8 +528,8 @@ describe('web e2e: sidebar search alignment and row action targets', () => {
     ] : []
     try {
       if (signedIn) await page.reload({ waitUntil: 'load' })
-      const accountButton = page.getByRole('button', { name: 'Account menu', exact: true })
-      await expect.poll(() => accountButton.getAttribute('data-signed-out')).toBe(String(!signedIn))
+      const accountButton = page.getByRole('button', { name: 'Settings', exact: true })
+      await accountButton.waitFor()
       const measure = () => accountButton.evaluate((element) => {
         const button = element.getBoundingClientRect()
         const style = getComputedStyle(element)
@@ -547,22 +547,19 @@ describe('web e2e: sidebar search alignment and row action targets', () => {
         }
       })
       const wide = await measure()
-      expect(wide.height).toBe(signedIn ? 44 : 32)
-      expect(wide.leftOffset).toBe(signedIn ? -2 : -4)
-      expect(wide.rightOffset).toBe(signedIn ? 2 : 4)
-      expect(wide.paintedLeftOffset).toBe(signedIn ? -2 : -1)
-      expect(wide.paintedRightOffset).toBe(signedIn ? 2 : 1)
+      expect(wide.height).toBe(32)
+      expect(wide.leftOffset).toBe(-4)
+      expect(wide.rightOffset).toBe(4)
+      expect(wide.paintedLeftOffset).toBe(-1)
+      expect(wide.paintedRightOffset).toBe(1)
       await page.getByRole('button', { name: 'Collapse sidebar', exact: true }).click()
       await expect.poll(() => accountButton.getAttribute('data-collapsed')).toBe('true')
       await expect.poll(async () => {
         const rect = await accountButton.boundingBox()
         return rect === null ? null : { width: rect.width, height: rect.height }
       }).toEqual({ width: 36, height: 36 })
-      await page.locator('button[class*="newSession"]').evaluate(async (element) => {
-        await Promise.all(element.getAnimations().map(animation => animation.finished))
-      })
+      await expect.poll(measure).toMatchObject({ footerCenterOffset: 0, leftOffset: 0, rightOffset: 0 })
       const rail = await measure()
-      expect(rail.footerCenterOffset).toBe(0)
       await compareOrRefreshGolden(
         fileURLToPath(new URL(`./expected/sidebar-alignment/account-${signedIn ? 'signed-in' : 'signed-out'}.expected.md`, import.meta.url)),
         JSON.stringify({ wide, rail }, null, 2), MODE,

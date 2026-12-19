@@ -37,6 +37,36 @@ export interface ModelDirectoryState {
   error: string | null
 }
 
+/** One selectable row's id: an opaque row key (resolved by lookup, never parsed). */
+export function rowId(providerId: string, modelId: string): string {
+  return `${encodeURIComponent(providerId)}/${modelId}`
+}
+
+/**
+ * Resolve a picked row back to its model selection by matching against the loaded
+ * groups (the same data the rows were built from — ids stay opaque).
+ * @param state - the session's directory snapshot.
+ * @param id - the picked row id.
+ * @returns the row's model selection, or undefined for failure rows / stale ids.
+ */
+export function selectionOf(state: ModelDirectoryState, id: string): ModelSelection | undefined {
+  for (const group of state.groups) {
+    for (const model of group.models) {
+      if (rowId(group.id, model.id) !== id) continue
+      const sameRoute = state.current?.provider === group.id && state.current.model === model.id
+      const reasoningEffort = sameRoute
+        ? state.current?.reasoningEffort ?? model.reasoning?.defaultEffort
+        : model.reasoning?.defaultEffort
+      return {
+        provider: group.id,
+        model: model.id,
+        ...reasoningEffort === undefined ? {} : { reasoningEffort },
+      }
+    }
+  }
+  return undefined
+}
+
 /**
  * Whether a Session offers model selection: ordinary Sessions and continuable subagents do.
  * @param address - direct-parent address for a child, absent for an ordinary Session.

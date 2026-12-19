@@ -1,16 +1,14 @@
 /** Read-only `cordis_define` card with Host and Client source tabs. */
 
 import { useCallback, useId, useState } from 'react'
-import {
-  CodeBlock, DisclosureRow, IconCodeOutlineRegular, InspectButton,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { Tabs, TabsList, TabsTrigger, CodeBlock, DisclosureRow, IconCodeOutlineRegular, InspectButton } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { InjectFace, PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ToolCallViewProps } from '@deepseek-ai/dsh-client-ui-tool/client'
 import { cordisDefineCard, type CordisToolState } from './card-model.ts'
 import type { CordisCardFace } from './slots.ts'
 import { cordisVisibleStatus, type CordisVisibleStatus } from './status.ts'
 import type { CordisKey } from './locales.ts'
-import css from './CordisDefineRow.module.css'
+import css from './CordisDefineRow.styles.ts'
 import { CordisPreparingRow } from './CordisPreparingRow.tsx'
 
 /** Full card props composed by the keyed Tool slot. */
@@ -74,6 +72,9 @@ function StartedCordisDefineRow({
       : card.clientCode !== null ? 'client' : 'host'
   const activeCode = activeSource === 'client' ? card.clientCode : card.hostCode
 
+  const handleTabsValueChange = useCallback((value: string) => {
+    setSelectedSource(value === 'client' ? 'client' : 'host')
+  }, [])
   return (
     <div
       className={css.card}
@@ -117,26 +118,16 @@ function StartedCordisDefineRow({
         <div className={css.bodyWrap}>
           {hasSource && activeCode !== null && (
             <section className={css.sourceCard}>
-              <div className={css.sourceTabs} role="tablist" aria-label={t('body.source')}>
-                {(['client', 'host'] as const).map((source) => {
-                  const available = source === 'client' ? card.clientCode !== null : card.hostCode !== null
-                  return (
-                    <button
-                      key={source}
-                      id={`${sourcePanelId}-${source}`}
-                      type="button"
-                      role="tab"
-                      aria-controls={sourcePanelId}
-                      aria-selected={activeSource === source}
-                      className={activeSource === source ? `${css.sourceTab} ${css.sourceTabActive}` : css.sourceTab}
-                      disabled={!available}
-                      onClick={() => { setSelectedSource(source) }}
-                    >
+              <Tabs value={activeSource} onValueChange={handleTabsValueChange}>
+                <TabsList aria-label={t('body.source')}>
+                  {(['client', 'host'] as const).map(source => (
+                    <TabsTrigger key={source} value={source} id={`${sourcePanelId}-${source}`} aria-controls={sourcePanelId}
+                      disabled={source === 'client' ? card.clientCode === null : card.hostCode === null}>
                       {t(source === 'client' ? 'body.clientCode' : 'body.hostCode')}
-                    </button>
-                  )
-                })}
-              </div>
+                    </TabsTrigger>
+                  ))}
+                </TabsList>
+              </Tabs>
               <div
                 id={sourcePanelId}
                 className={css.sourcePanel}

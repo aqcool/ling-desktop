@@ -22,11 +22,11 @@ function lines(count: number, first = 1): ReadBlockLine[] {
 }
 
 function rowTexts(container: HTMLElement): string[] {
-  return [...container.querySelectorAll('[class^="_line_"]')].map(row => row.textContent ?? '')
+  return [...container.querySelectorAll('[data-read] > div:last-child > div')].map(row => row.textContent ?? '')
 }
 
 function gutters(container: HTMLElement): string[] {
-  return [...container.querySelectorAll('[class^="_gutter_"]')].map(cell => cell.textContent ?? '')
+  return [...container.querySelectorAll('[data-read] > div:last-child > div > span:first-child')].map(cell => cell.textContent ?? '')
 }
 
 describe('highlightLines', () => {
@@ -99,7 +99,7 @@ describe('ReadBlock rows', () => {
     const view = render(
       <ReadBlock label="a.ts" lang="ts" lines={[{ number: 1, text: 'const a = 1' }]} totalLines={1} />,
     )
-    const content = view.container.querySelector('[class^="_content_"]')
+    const content = view.container.querySelector('[data-read] > div:last-child > div > span:last-child')
     expect(content?.querySelectorAll('span[style]').length).toBeGreaterThan(1)
     expect(content?.textContent).toBe('const a = 1')
   })
@@ -108,14 +108,14 @@ describe('ReadBlock rows', () => {
     const view = render(
       <ReadBlock label="a.cob" lang="cobol" lines={[{ number: 1, text: 'IDENT DIVISION.' }]} totalLines={1} />,
     )
-    const content = view.container.querySelector('[class^="_content_"]')
+    const content = view.container.querySelector('[data-read] > div:last-child > div > span:last-child')
     expect(content?.querySelectorAll('span').length).toBe(0)
     expect(content?.textContent).toBe('IDENT DIVISION.')
   })
 
   it('renders bare text when no language is given', () => {
     const view = render(<ReadBlock label="x" lines={[{ number: 1, text: 'plain' }]} totalLines={1} />)
-    const content = view.container.querySelector('[class^="_content_"]')
+    const content = view.container.querySelector('[data-read] > div:last-child > div > span:last-child')
     expect(content?.querySelectorAll('span').length).toBe(0)
     expect(view.getByText('plain')).toBeTruthy()
   })

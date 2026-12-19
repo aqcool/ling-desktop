@@ -2,13 +2,12 @@ import type { ContextMenuTriggerProps } from '@deepseek-ai/dsh-client-ui-context
 /** File identity, Sidebar preview, and contributed native actions for one delivery. */
 import type { ReactNode } from 'react'
 import { resolveWorkspacePath } from '@deepseek-ai/dsh-util-workspace-path'
-import { FileTypeIcon, fileExtension } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, FileTypeIcon, fileExtension } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { PresentedHost } from '../presented.ts'
 import type { PresentedOpenPhase } from './present-open.ts'
 import { basename, type PresentedPath } from './turn-deliverables.ts'
 import type { NS } from './locales.ts'
-import css from './Deliverables.module.css'
 
 function cardDescription(description: string | undefined, fallback: string): string {
   const trimmed = description?.replace(/\s*(?:\([^()]*\)|（[^（）]*）)\s*$/u, '').trim()
@@ -36,23 +35,23 @@ export function PresentedFileCard({ file, cwd, phase, host, onPreview, contextMe
     ? cardDescription(file.description, metadata)
     : t(reveal === 'directory' && phase === 'revealing' ? 'presented.directoryOpening'
       : reveal === 'directory' && phase === 'revealError' ? 'presented.directoryError' : `presented.${phase}`)
-  return <div className={css.file} data-presented-file>
-    <button type="button" className={css.cardPreview} title={resolveWorkspacePath(cwd, file.path)}
+  return <div className="group/file relative box-border flex h-[60px] min-w-0 items-center gap-2.5 overflow-hidden rounded-lg border border-solid border-border bg-[var(--deliverable-fill)] px-2.5 py-2 text-foreground transition-[background-color] duration-120 ease-in-out [@media(hover:hover)]:hover:bg-[var(--deliverable-hover)]" data-presented-file>
+    <UiButton variant="ghost" size="sm" type="button" className="absolute inset-0 z-[1] size-full p-0" title={resolveWorkspacePath(cwd, file.path)}
       aria-label={t('presented.previewCard', { name: file.path })} onClick={onPreview}
       {...contextMenuProps} />
-    <span className={css.fileIcon}><FileTypeIcon path={file.path} size={20} /></span>
-    <div className={css.fileBody}>
-      <div className={css.details}>
-        <span className={css.fileName}>{name}</span>
-        <span className={css.description} data-presented-description role={phase === undefined ? undefined : 'status'}
+    <span className="pointer-events-none relative z-[2] box-border grid size-10 flex-none place-items-center overflow-hidden rounded-lg border border-solid border-border bg-card text-primary"><FileTypeIcon path={file.path} size={20} /></span>
+    <div className="pointer-events-none relative z-[2] flex min-w-0 flex-1 items-center justify-between gap-3">
+      <div className="flex min-w-0 flex-1 flex-col justify-center gap-0.5">
+        <span className="truncate text-sm leading-5 font-medium">{name}</span>
+        <span className="truncate text-xs leading-4 font-normal text-muted-foreground data-[error=true]:text-destructive" data-presented-description role={phase === undefined ? undefined : 'status'}
           data-error={phase === 'error' || phase === 'revealError' || phase === 'nativeUnavailable' ? true : undefined}>
-          <span className={css.secondaryText}>
+          <span className={phase === undefined ? '[@media(hover:hover)]:group-hover/file:hidden' : undefined}>
             {status}
           </span>
-          <span className={css.previewHint}>{t('presented.preview')}</span>
+          <span className={phase === undefined ? 'hidden [@media(hover:hover)]:group-hover/file:inline' : 'hidden'}>{t('presented.preview')}</span>
         </span>
       </div>
-      <div className={css.actions}>{actions}</div>
+      <div className="pointer-events-auto inline-flex flex-none">{actions}</div>
     </div>
   </div>
 }

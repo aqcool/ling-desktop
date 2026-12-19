@@ -6,7 +6,6 @@
 import type { ReactNode } from 'react'
 import { IconClockOutlineRegular, IconDatabaseOutlineRegular, StateDot } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PanelDetailsFact, PanelDetailsProps } from './slots.ts'
-import css from './PanelDetails.module.css'
 
 const factIcons = {
   tokens: IconDatabaseOutlineRegular,
@@ -34,29 +33,29 @@ export function PanelDetails({
 }: PanelDetailsRenderProps): ReactNode {
   const leadingIcon = statusIcon ?? (status?.state === undefined ? undefined : <StateDot state={status.state} />)
   return (
-    <div className={css.details} data-session-panel-details="">
-      {title !== undefined && <div className={css.title}>{title}</div>}
+    <div className="flex flex-col gap-1.5 text-sm leading-relaxed text-foreground" data-session-panel-details="">
+      {title !== undefined && <div className="font-medium text-foreground">{title}</div>}
       {status !== undefined && (
-        <div className={css.status} data-panel-details-status="">
-          {leadingIcon !== undefined && <span className={css.statusIcon} aria-hidden="true">{leadingIcon}</span>}
+        <div className="flex items-center gap-1.5 text-xs text-muted-foreground" data-panel-details-status="">
+          {leadingIcon !== undefined && <span className="inline-flex shrink-0 items-center justify-center" aria-hidden="true">{leadingIcon}</span>}
           <span>{status.label}</span>
           {status.time !== undefined && status.time !== '' && (
             <>
-              <span className={css.statusSep} aria-hidden="true">·</span>
-              <span className={css.statusTime}>{status.time}</span>
+              <span className="opacity-50" aria-hidden="true">·</span>
+              <span className="tabular-nums">{status.time}</span>
             </>
           )}
         </div>
       )}
-      {lines.map((line, index) => <div key={index} className={css.line}>{line}</div>)}
-      {body !== undefined && <div className={css.body}>{body}</div>}
+      {lines.map((line, index) => <div key={index} className="text-xs text-muted-foreground">{line}</div>)}
+      {body !== undefined && <div className="mt-0.5">{body}</div>}
       {facts.length > 0 && (
-        <div className={css.facts}>
+        <div className="mt-1 flex flex-wrap items-center gap-2.5 border-t border-border/60 pt-1.5 text-xs text-muted-foreground">
           {facts.map((fact) => {
             const Icon = factIcons[fact.kind]
             return (
-              <span key={fact.kind} className={css.fact} data-fact={fact.kind}>
-                <span className={css.factIcon} aria-hidden="true"><Icon /></span>
+              <span key={fact.kind} className="inline-flex items-center gap-1 tabular-nums" data-fact={fact.kind}>
+                <span className="inline-flex size-3.5 shrink-0 items-center justify-center opacity-75" aria-hidden="true"><Icon /></span>
                 {fact.label}
               </span>
             )

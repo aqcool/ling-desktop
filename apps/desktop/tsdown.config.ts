@@ -1,4 +1,5 @@
 import { defineConfig } from 'tsdown'
+import { standaloneSpinner, standaloneTailwind } from '../../scripts/standalone-tailwind.ts'
 import { build } from 'vite'
 import { fileURLToPath } from 'node:url'
 import { readFileSync } from 'node:fs'
@@ -20,6 +21,8 @@ const mainProcessImports = { packages: new Set(['electron', ...Object.keys(manif
  */
 const preloadImports = { packages: new Set(['electron', 'events', 'timers', 'url']), nodeBuiltins: false }
 
+const mandatoryCss = await standaloneTailwind(import.meta.url, './src/preload-mandatory-overlay.ts')
+const captionCss = await standaloneTailwind(import.meta.url, './src/preload-menu.ts', './src/linux-caption.ts', './src/caption-controls.generated.ts')
 const REPOSITORY_ROOT = fileURLToPath(new URL('../..', import.meta.url))
 
 /** Use the client environment this build already received, otherwise the repository's own version and commit. */
@@ -63,13 +66,15 @@ export default defineConfig([
         plugins: [{
           name: 'desktop-shell-assets',
           async generateBundle() {
-            for (const name of ['design-platform.css', 'brand-font.css', 'montserrat-regular.woff2', 'montserrat-light.woff2', 'montserrat-medium.woff2', 'Montserrat-OFL.txt']) {
-              this.emitFile({
-                type: 'asset',
-                fileName: name,
-                source: await readFile(new URL(`../../packages/client/ui-theme/src/styles/${name}`, import.meta.url)),
-              })
-            }
+            const shell = await standaloneTailwind(import.meta.url, './renderer', './src/client', './src/linux-caption.ts',
+              '../../packages/client/ui-primitives/src/client/Toast.tsx')
+            // This offline placeholder forbids all external resources, including stylesheets.
+            const loading = 'policy-login-loading.html'
+            const template = await readFile(new URL(`./renderer/${loading}`, import.meta.url), 'utf8')
+            const inline = await standaloneTailwind(import.meta.url, `./renderer/${loading}`)
+            this.emitFile({ type: 'asset', fileName: loading, source: template.replace('<!-- styles -->', `<style>${inline}</style>`)
+              .replace('<!-- spinner -->', `<script>${await standaloneSpinner()}</script>`) })
+            this.emitFile({ type: 'asset', fileName: 'theme.css', source: shell })
           },
         }],
         root: fileURLToPath(new URL('.', import.meta.url)),
@@ -101,6 +106,10 @@ export default defineConfig([
     // Sandboxed Electron preloads run as CommonJS even though the application package is ESM.
     entry: { [name]: `lib/types/${name}.js` },
     plugins: [packagedImportsPlugin(preloadImports)],
+    define: {
+      __DSH_CAPTION_CSS__: JSON.stringify(captionCss),
+      ...(name === 'preload-app' ? { __DSH_MANDATORY_CSS__: JSON.stringify(mandatoryCss) } : {}),
+    },
     outDir: 'lib',
     format: 'cjs' as const,
     codeSplitting: false,

@@ -120,14 +120,12 @@ kind: "package-reference"
 | [`src/client/sections.ts`](src/client/sections.ts) | 统一分栏名单投影、用户保存的顺序（「环境」固定第一），以及改变它的移动操作 |
 | [`src/client/SessionPanel.tsx`](src/client/SessionPanel.tsx) | 面板、停靠探针、可折叠分栏标题与仅手柄拖动排序、按权重折叠预算，以及 Esc 处理 |
 | [`src/client/ActivitySection.tsx`](src/client/ActivitySection.tsx) | 统一实时活动列表渲染、按权重自动折叠选择、自动计时、停止确认，以及悬停、抽屉与行尾控件接线 |
-| [`src/client/ActivitySection.module.css`](src/client/ActivitySection.module.css) | 活动行排版、停止胶囊显隐、行尾控件列、折叠切换对齐与展开内容间距 |
 | [`src/client/ActivityStatusIcon.tsx`](src/client/ActivityStatusIcon.tsx) | 七态活动状态图标组件（`running`、`attention`、`waiting`、`done`、`failed`、`canceled`、`inactive`） |
-| [`src/client/ActivityStatusIcon.module.css`](src/client/ActivityStatusIcon.module.css) | 语义状态图标颜色 |
 | [`src/client/SessionPanelToggle.tsx`](src/client/SessionPanelToggle.tsx) | 标题栏开关与会话岛的标记 |
 | [`src/client/glow.ts`](src/client/glow.ts) | 边框光晕的圆角矩形轨迹、缩放重映射与 Web Animation 控制器 |
 | [`src/client/activities.ts`](src/client/activities.ts) | `sessionPanelActivities` 服务、结构去重、回退时间戳与按会话条目缓存 |
 | [`src/client/island.ts`](src/client/island.ts) | 按分栏顺序推导的会话岛快照与引用稳定的进行中计数 |
-| [`src/client/SessionPanel.module.css`](src/client/SessionPanel.module.css) | 面板的几何、停靠探针、向正文申请位置的规则、分栏标题控件与带标记的行的样式规则 |
+| [`src/client/SessionPanel.styles.ts`](src/client/SessionPanel.styles.ts) | 面板的几何、停靠探针、向正文申请位置的规则、分栏标题控件与带标记的行的样式规则 |
 | [`src/client/ProjectRow.tsx`](src/client/ProjectRow.tsx) | 工作目录行 |
 | [`src/client/PanelFold.tsx`](src/client/PanelFold.tsx) | 被收起自定义列表的收起控件，以 Component Factory 提供 |
 | [`src/client/PanelDetails.tsx`](src/client/PanelDetails.tsx) | 行的悬停卡片里的详情，以 Component Factory 提供 |

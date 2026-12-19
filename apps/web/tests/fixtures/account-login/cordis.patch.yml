@@ -6,7 +6,9 @@
     platformOrigin: "{{origin}}"
     harnessOrigin: "{{origin}}"
     allowLoopbackHttp: true
-# The scenario signs in from the account menu after initial setup.
+# Use the cloud voice sign-in prompt without starting a recording.
+- id: speech-to-text-sensevoice
+  disabled: true
 - id: ui-settings-account
   config:
     step: done

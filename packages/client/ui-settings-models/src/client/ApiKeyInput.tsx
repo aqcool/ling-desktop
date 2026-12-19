@@ -1,9 +1,9 @@
 /** API key field: an editable draft, or a saved key shown read-only until its replace action. */
 import { useState } from 'react'
 import type { InputHTMLAttributes, ReactNode } from 'react'
-import { IconEditOutlineRegular, IconTrashOutlineRegular, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { TooltipContent, TooltipTrigger, UiTooltip, UiButton, UiInput, IconEditOutlineRegular, IconTrashOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { en } from './locales.ts'
-import styles from './ModelsSection.module.css'
+import styles from './ModelsSection.styles.ts'
 
 const EYE_CONTOUR = 'M1.5 8C2.9 5.25 5.25 3.5 8 3.5C10.75 3.5 13.1 5.25 14.5 8C13.1 10.75 10.75 12.5 8 12.5C5.25 12.5 2.9 10.75 1.5 8Z'
 const EYE_PATH = `${EYE_CONTOUR}M10 8C10 9.1 9.1 10 8 10C6.9 10 6 9.1 6 8C6 6.9 6.9 6 8 6C9.1 6 10 6.9 10 8Z`
@@ -44,38 +44,48 @@ export function ApiKeyInput({ value, saved, invalid = false, t, ...props }: ApiK
   const [revealedValue, setRevealedValue] = useState<string | undefined>()
   if (saved !== undefined && mode !== 'editing') {
     const { clear } = saved
+    const keyReplaceHandlers = { onClick: () => { setMode('editing') } }
+    const keyClearHandlers = {
+      onClick: () => {
+        // The input that replaces this row takes the focus this button held.
+        setMode('editing')
+        clear?.()
+      },
+    } satisfies React.ComponentProps<typeof UiButton>
     return (
       <div className={styles['keyDisplay']}>
         <span className={styles['keyDisplayValue']}>
           {value === '' ? saved.masked ?? SAVED_KEY_MASK : MASK.repeat(Array.from(value.trim()).length)}
         </span>
-        <Tooltip label={t('keyReplace')} side="top" portal>
-          <button
-            type="button"
-            className={styles['iconButton']}
-            aria-label={t('keyReplace')}
-            autoFocus={mode === 'returned'}
-            disabled={props.disabled}
-            onClick={() => { setMode('editing') }}
-          >
-            <IconEditOutlineRegular size={14} />
-          </button>
-        </Tooltip>
-        {clear === undefined ? null : <Tooltip label={t('keyClear')} side="top" portal>
-          <button
-            type="button"
-            className={`${styles['iconButton']} ${styles['iconButtonDanger']}`}
-            aria-label={t('keyClear')}
-            disabled={props.disabled}
-            onClick={() => {
-              // The input that replaces this row takes the focus this button held.
-              setMode('editing')
-              clear()
-            }}
-          >
-            <IconTrashOutlineRegular size={14} />
-          </button>
-        </Tooltip>}
+        <UiTooltip>
+          <TooltipTrigger asChild>
+            <UiButton variant="ghost" size="icon-sm"
+              type="button"
+              className={styles['iconButton']}
+              aria-label={t('keyReplace')}
+              autoFocus={mode === 'returned'}
+              disabled={props.disabled}
+              {...keyReplaceHandlers}
+            >
+              <IconEditOutlineRegular size={14} />
+            </UiButton>
+          </TooltipTrigger>
+          <TooltipContent side="top" portal>{t('keyReplace')}</TooltipContent>
+        </UiTooltip>
+        {clear === undefined ? null : <UiTooltip>
+          <TooltipTrigger asChild>
+            <UiButton variant="ghost" size="icon-sm"
+              type="button"
+              className={styles['iconButton']}
+              aria-label={t('keyClear')}
+              disabled={props.disabled}
+              {...keyClearHandlers}
+            >
+              <IconTrashOutlineRegular size={14} />
+            </UiButton>
+          </TooltipTrigger>
+          <TooltipContent side="top" portal>{t('keyClear')}</TooltipContent>
+        </UiTooltip>}
       </div>
     )
   }
@@ -87,6 +97,22 @@ export function ApiKeyInput({ value, saved, invalid = false, t, ...props }: ApiK
     setRevealedValue(undefined)
     setMode(next)
   }
+  const keyReplacementPlaceholderHandlers = {
+    onKeyDown: (event) => {
+      if (event.key !== 'Enter' || event.nativeEvent.isComposing || !settles) return
+      // The key's own activation would otherwise reach the replace button that takes focus.
+      event.preventDefault()
+      leave('returned')
+    },
+    onChange: (event) => {
+      setRevealedValue(undefined)
+      props.onChange?.(event)
+    },
+  } satisfies React.ComponentProps<typeof UiInput>
+  const buttonHandlers = {
+    onMouseDown: (event) => { event.preventDefault() },
+    onClick: () => { setRevealedValue(revealed ? undefined : value) },
+  } satisfies React.ComponentProps<typeof UiButton>
   return (
     <div
       className={styles['keyInput']}
@@ -97,7 +123,7 @@ export function ApiKeyInput({ value, saved, invalid = false, t, ...props }: ApiK
         leave('readOnly')
       }}
     >
-      <input
+      <UiInput
         {...props}
         className={`${styles['input']} ${canReveal ? styles['keyInputFilled'] : ''}`}
         type={revealed ? 'text' : 'password'}
@@ -106,30 +132,20 @@ export function ApiKeyInput({ value, saved, invalid = false, t, ...props }: ApiK
         placeholder={saved === undefined ? props.placeholder : t('keyReplacementPlaceholder')}
         aria-invalid={invalid}
         autoFocus={mode === 'editing' || props.autoFocus === true}
-        onKeyDown={(event) => {
-          if (event.key !== 'Enter' || event.nativeEvent.isComposing || !settles) return
-          // The key's own activation would otherwise reach the replace button that takes focus.
-          event.preventDefault()
-          leave('returned')
-        }}
-        onChange={(event) => {
-          setRevealedValue(undefined)
-          props.onChange?.(event)
-        }}
+        {...keyReplacementPlaceholderHandlers}
       />
-      {!canReveal ? null : <button
+      {!canReveal ? null : <UiButton variant="ghost" size="icon-sm"
         type="button"
         className={styles['keyToggle']}
         aria-label={t(revealed ? 'keyHide' : 'keyReveal')}
         aria-pressed={revealed}
         // Safari gives a clicked button no focus, so the input would report focus leaving the field.
-        onMouseDown={(event) => { event.preventDefault() }}
-        onClick={() => { setRevealedValue(revealed ? undefined : value) }}
+        {...buttonHandlers}
       >
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.3} strokeLinecap="round" aria-hidden="true">
           <path d={revealed ? EYE_OFF_PATH : EYE_PATH} />
         </svg>
-      </button>}
+      </UiButton>}
     </div>
   )
 }

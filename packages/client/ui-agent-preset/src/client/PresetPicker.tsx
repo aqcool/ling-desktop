@@ -8,13 +8,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import {
-  IconAgentPresetOutlineRegular, IconChevronDownOutlineRegular, IconWarningOutlineRegular, Menu, Toast,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+  MenuNavigation, DropdownMenu, UiButton, IconAgentPresetOutlineRegular, IconChevronDownOutlineRegular, IconWarningOutlineRegular,
+  Toast, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { ComposerPresetNotice, type ComposerPresetNoticeProps } from './ComposerPresetNotice.tsx'
 import type { AgentPresetSeatState } from './seat-store.ts'
 import { presetDisplayText } from './locales.ts'
 import { requiresCodingTools } from './settings-store.ts'
-import css from './PresetPicker.module.css'
 
 /** Duration of a selection-refusal banner, including a revision becoming unavailable during a pick. */
 const REFUSAL_HOLD_MS = 8000
@@ -99,51 +98,61 @@ export function PresetPicker({
   const ready = state.options.length > 0 && state.current !== ''
   const menuOpen = open && options.length > 0
 
+  const buttonHandlers = { onClick: () => { setOpen(value => !value) } }
   return (
     <>
-      {ready && <Menu
-        open={menuOpen}
-        onClose={closeMenu}
-        items={options.map((option) => {
-          const text = presetDisplayText(option, t)
-          return {
-            id: option.id,
-            // Name and description together: the id alone never says what a
-            // preset does, which is why the roster carries display copy.
-            label: (
-              <span className={css.item}>
-                <span className={css.itemName}>{text.name}</span>
-                <span className={css.itemDesc}>{text.description ?? t('noDescription')}</span>
-              </span>
-            ),
-          }
-        })}
-        selectedId={state.current}
-        onSelect={selectPreset}
-        align="start"
-        {...side === undefined ? {} : { side }}
-        portal
-        {...classes.anchor === undefined ? {} : { className: classes.anchor }}
-        anchor={(
-          <>
-            <button
-              type="button"
-              className={classes.trigger}
-              aria-haspopup="menu"
-              aria-expanded={menuOpen}
-              {...triggerLabel === undefined ? {} : { 'aria-label': triggerLabel }}
-              title={(typeof state.error === 'object' ? state.error?.reason : state.error) ?? hint}
-              disabled={state.busy || options.length === 0}
-              onClick={() => { setOpen(value => !value) }}
-            >
-              <IconAgentPresetOutlineRegular className={classes.icon} />
-              <span className={classes.label}>{label}</span>
-              <IconChevronDownOutlineRegular className={classes.chevron} />
-            </button>
-            {!menuOpen && notice !== undefined && <ComposerPresetNotice {...notice} />}
-          </>
-        )}
-      />}
+      {ready && <DropdownMenu open={menuOpen} modal={false}>
+        <MenuNavigation
+          open={menuOpen}
+          onClose={closeMenu}
+          items={options.map((option) => {
+            const text = presetDisplayText(option, t)
+            return {
+              id: option.id,
+              // Name and description together: the id alone never says what a
+              // preset does, which is why the roster carries display copy.
+              label: (
+                <span className="flex flex-col gap-0.5 max-w-[280px]">
+                  <span className="text-sm leading-5 text-foreground">{text.name}</span>
+                  <span className="text-xs leading-4 text-muted-foreground whitespace-normal">{text.description ?? t('noDescription')}</span>
+                </span>
+              ),
+            }
+          })}
+          selectedId={state.current}
+          onSelect={selectPreset}
+          align="start"
+          {...side === undefined ? {} : { side }}
+          portal
+          {...classes.anchor === undefined ? {} : { className: classes.anchor }}
+          anchor={(
+            <>
+              <UiButton variant="ghost" size="sm"
+                type="button"
+                className={classes.trigger}
+                aria-haspopup="menu"
+                aria-expanded={menuOpen}
+                {...triggerLabel === undefined ? {} : { 'aria-label': triggerLabel }}
+                title={(typeof state.error === 'object' ? state.error?.reason : state.error) ?? hint}
+                disabled={state.busy || options.length === 0}
+                {...buttonHandlers}
+              >
+                <IconAgentPresetOutlineRegular className={classes.icon} />
+                <span className={classes.label}>{label}</span>
+                <IconChevronDownOutlineRegular className={classes.chevron} />
+              </UiButton>
+              {!menuOpen && notice !== undefined && <ComposerPresetNotice {...notice} />}
+            </>
+          )} >
+          {({ anchor, anchorProps, triggerProps, content }) => (
+            <span {...anchorProps}>
+              {anchor}
+              {triggerProps !== undefined && <DropdownMenuTrigger asChild><span {...triggerProps} /></DropdownMenuTrigger>}
+              {content !== undefined && <DropdownMenuContent {...content} />}
+            </span>
+          )}
+        </MenuNavigation>
+      </DropdownMenu>}
       {toast !== null && (
         <RefusalToast key={toast.seq} error={toast.error} t={t} dismiss={dismissRefusal} />
       )}

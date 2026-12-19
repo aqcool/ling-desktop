@@ -2,10 +2,10 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
-const css = readFileSync(new URL('../src/client/views.module.css', import.meta.url), 'utf8')
+const source = readFileSync(new URL('../src/client/TrajectoryView.tsx', import.meta.url), 'utf8')
 
 describe('trajectory view stacking', () => {
   it('isolates the view root so the sticky toolbar z-index stays inside it', () => {
-    expect(css.match(/^\.root\s*\{([^}]*)\}/m)?.[1]).toContain('isolation: isolate')
+    expect(source).toContain('isolate flex h-full')
   })
 })

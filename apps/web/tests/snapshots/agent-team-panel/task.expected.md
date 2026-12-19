@@ -22,3 +22,8 @@
           - text: Agent task
         - paragraph: Created by the root agent
         - paragraph: "Owner: lead"
+  - region "Task progress":
+    - heading "Task progress" [level=2]:
+      - button "Task progress" [expanded]
+    - status "Completed"
+    - text: Elapsed 0:00

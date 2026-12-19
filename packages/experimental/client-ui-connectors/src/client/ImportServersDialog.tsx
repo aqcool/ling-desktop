@@ -5,7 +5,9 @@
  */
 import { useCallback, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import {
-  Button, Checkbox, Modal, Pill, RiskConfirmation, StateDot, Tag, Tooltip, focusWithoutRing, type StateDotState,
+  DialogContent, Dialog, DialogFooter, DialogHeader, DialogDescription, DialogTitle, TooltipContent, UiButton,
+  TooltipTrigger, UiTooltip, UiCheckbox, UiLabel, Pill, RiskConfirmation, StateDot, Tag, focusWithoutRing,
+  type StateDotState,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { Translate } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { assertNever } from '@deepseek-ai/dsh-util-values'
@@ -13,8 +15,8 @@ import type { ImportPreview, OpenImportState } from './import-store.ts'
 import type { ConnectorsLocaleKey } from './locales.ts'
 import { credentialRef } from '../server-form.ts'
 import type { ImportBlock, ImportItem, ImportPick, ImportResult, ImportSource, ImportSourceKind } from '../types.ts'
-import shared from './CustomServers.module.css'
-import css from './ImportServers.module.css'
+import shared from './CustomServers.styles.ts'
+import css from './ImportServers.styles.ts'
 
 type T = Translate<ConnectorsLocaleKey>
 
@@ -151,20 +153,26 @@ function Row({ item, checked, clash, importing, t, onToggle }: {
 }): ReactNode {
   const tags = tagsOf(item, clash, t)
   const toggle = useCallback((next: boolean): void => { onToggle(item, next) }, [item, onToggle])
+  const handleCheckboxCheckedChange = useCallback<NonNullable<React.ComponentProps<typeof UiCheckbox>['onCheckedChange']>>((value) => { toggle(value === true) }, [toggle])
   return (
     <li className={css.item}>
-      <Checkbox className={css.pick} label={item.name} checked={checked} disabled={importing || item.blocked !== undefined}
-        onChange={toggle} />
+      <UiLabel className={css.pick}>
+        <UiCheckbox disabled={importing || item.blocked !== undefined} checked={checked} onCheckedChange={handleCheckboxCheckedChange} />
+        {item.name}
+      </UiLabel>
       {tags.length === 0
         ? null
         : (
           <span className={css.tags}>
             {tags.map(({ key, text, hint }) => (
-              <Tooltip key={key} label={hint} side="top" maxWidth={280} portal openOnClick>
-                <button type="button" className={css.hint}>
-                  <Tag tone="neutral" className={css.tag}><span className={css.tagText}>{text}</span></Tag>
-                </button>
-              </Tooltip>
+              <UiTooltip key={key} openOnClick>
+                <TooltipTrigger asChild>
+                  <UiButton variant="ghost" size="sm" type="button" className={css.hint}>
+                    <Tag tone="neutral" className={css.tag}><span className={css.tagText}>{text}</span></Tag>
+                  </UiButton>
+                </TooltipTrigger>
+                <TooltipContent side="top" portal maxWidth={280}>{hint}</TooltipContent>
+              </UiTooltip>
             ))}
           </span>
         )}
@@ -296,12 +304,12 @@ function PreviewButtons({ importing, view, t, setChoice, onImport, onClose }: {
     <>
       <span id={picked} className={css.picked}>{t('import.picked', { count: String(picks.length) })}</span>
       <span className={css.actions}>
-        <Button variant="outline" disabled={importing} onClick={onClose}>{t('form.cancel')}</Button>
-        <Button variant="primary" aria-busy={importing} aria-describedby={picked} disabled={importing || picks.length === 0}
+        <UiButton type="button" variant="outline" disabled={importing} onClick={onClose}>{t('form.cancel')}</UiButton>
+        <UiButton type="button" aria-busy={importing} aria-describedby={picked} disabled={importing || picks.length === 0}
           onClick={start}>
           {importing ? <StateDot state="ongoing" /> : null}
           {importing ? t('import.importing') : t('import.confirm')}
-        </Button>
+        </UiButton>
       </span>
     </>
   )
@@ -375,24 +383,33 @@ export function ImportServersDialog({ state, t, onRetry, onImport, onClose }: {
     if (!asking && (focused === dialog || !dialog.contains(focused))) focusWithoutRing(done.current ?? dialog, { preventScroll: true })
   }, [phase, asking])
   const frame = (body: ReactNode, buttons: ReactNode, description = ''): ReactNode => (
-    <Modal open title={t('import.action')} closeLabel={t('close')} description={description} onClose={onClose}
-      className={css.dialog as string} contentClassName={css.content as string}
-      footer={<div ref={buttonRow} className={css.buttons}>{buttons}</div>}>
-      {body}
-    </Modal>
+    <Dialog open onOpenChange={onClose}>
+      <DialogContent aria-label={t('import.action')} closeLabel={t('close')} className={'flex max-h-[calc(100dvh-48px)] flex-col overflow-hidden ' + (css.dialog)}>
+        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
+          <DialogHeader className="pr-6">
+            <DialogTitle>{t('import.action')}</DialogTitle>
+            <DialogDescription>{description}</DialogDescription>
+          </DialogHeader>
+          <div className={css.content}>
+            {body}
+          </div>
+        </div>
+        <DialogFooter><div ref={buttonRow} className={css.buttons}>{buttons}</div></DialogFooter>
+      </DialogContent>
+    </Dialog>
   )
-  const close = <Button variant="outline" onClick={onClose}>{t('close')}</Button>
+  const close = <UiButton type="button" variant="outline" onClick={onClose}>{t('close')}</UiButton>
   switch (state.phase) {
     case 'scanning':
       return frame(
         <p className={css.status} role="status"><StateDot state="ongoing" />{t('import.scanning')}</p>,
-        <Button variant="outline" onClick={onClose}>{t('form.cancel')}</Button>,
+        <UiButton type="button" variant="outline" onClick={onClose}>{t('form.cancel')}</UiButton>,
       )
     case 'failed':
       return frame(
         <p className={shared.notice} role="alert">
           {t('import.scanFailed', { message: state.message })}
-          <Button variant="ghost" size="sm" className={shared.noticeAction} onClick={onRetry}>{t('retry')}</Button>
+          <UiButton type="button" variant="ghost" size="sm" className={shared.noticeAction} onClick={onRetry}>{t('retry')}</UiButton>
         </p>,
         close,
       )
@@ -413,7 +430,7 @@ export function ImportServersDialog({ state, t, onRetry, onImport, onClose }: {
     case 'done':
       return frame(
         <Results id={outcomes} items={serversOf(state.sources)} results={state.results} t={t} />,
-        <Button ref={done} variant="primary" aria-describedby={outcomes} onClick={onClose}>{t('import.done')}</Button>,
+        <UiButton type="button" ref={done} aria-describedby={outcomes} onClick={onClose}>{t('import.done')}</UiButton>,
       )
     /* v8 ignore next -- OpenImportState.phase is a closed union */
     default: return assertNever(state)

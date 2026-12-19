@@ -5,7 +5,7 @@ import { defaultRangeExtractor, useVirtualizer, type Range, type Virtualizer } f
 import type { ConvViewProps } from '@deepseek-ai/dsh-client-ui-conversation/client'
 import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
 import type { InjectFace, PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
-import { Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, UiButton, TooltipContent, TooltipTrigger, UiTooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { InspectorTableHierarchy, inspectorRowCollapsed, type InspectorDisclosure, type InspectorRecord, type InspectorRow } from './table-model.ts'
 import { inspectorPreview } from './format.ts'
 import { inspectorJson } from './raw-json.ts'
@@ -15,7 +15,7 @@ import type { InspectorChatTarget, InspectorObjects, InspectorObjectReference } 
 import { InspectorTableLayout, INSPECTOR_ROW_HEIGHT, type InspectorRowAnchor } from './table-layout.ts'
 import { InspectorTypeFilter } from './type-filter.ts'
 import { TypeFilter, type DocumentPortal } from './TypeFilter.tsx'
-import css from './inspector.module.css'
+import css from './inspector.styles.ts'
 
 /** Framework-bound row sources and Session pagination command. */
 export interface InspectorInjected {
@@ -81,31 +81,39 @@ const DataRow = memo(function DataRow({ row, selected, branch, collapsed, added,
     previousPulse.current = pulse
     if ((!flash && !navigated) || (!changed && !added && !navigated) || element.current === null
       || reducedMotion) return
-    const color = getComputedStyle(element.current).getPropertyValue('--dsw-specific-bubble-highlight')
+    const color = getComputedStyle(element.current).getPropertyValue('--sidebar-accent')
     const animation = element.current.animate([{ backgroundColor: color }, { backgroundColor: 'transparent' }], { duration: 700 })
     return () => { animation.cancel() }
   }, [record, added, flash, reducedMotion, pulse])
   const summary = useMemo(() => (collapsed ? record?.collapsedSummary : undefined)
     ?? record?.summary ?? inspectorPreview(record?.value), [record, collapsed])
-  return <tr ref={element} aria-selected={selected} data-inspector-context={context ? '' : undefined}
+  const expandHandlers = {
+    onClick: () => {
+      // oxlint-disable-next-line typescript/no-non-null-assertion -- The clicked button belongs to this mounted row.
+      toggle(row, element.current!)
+    },
+  } satisfies React.ComponentProps<typeof UiButton>
+  const buttonHandlers = { onClick: () => { select(row.key) } } satisfies React.ComponentProps<typeof UiButton>
+  const buttonHandlers2 = { onClick: () => { select(row.key) } } satisfies React.ComponentProps<typeof UiButton>
+  return <TableRow ref={element} aria-selected={selected} data-inspector-context={context ? '' : undefined}
     title={context ? t('filter.context') : undefined}
     className={[selected && css.selected, stickyLevel !== undefined && css.sticky, context && css.contextRow].filter(Boolean).join(' ')}
     style={stickyLevel === undefined ? undefined : { top: (stickyLevel + 1) * INSPECTOR_ROW_HEIGHT, zIndex: 9 - stickyLevel }}>
-    <td className={css.identity}><Tooltip label={record?.identity ?? ''} side="right" portal>
-      <span className={css.identityText} tabIndex={0}>{record?.identity}</span>
-    </Tooltip></td>
-    <td style={{ paddingInlineStart: 8 + row.depth * 20 }}>
-      {branch && <button type="button" className={css.disclosure} aria-label={collapsed ? t('table.expand') : t('table.collapse')}
-        aria-expanded={!collapsed} onClick={() => {
-          // oxlint-disable-next-line typescript/no-non-null-assertion -- The clicked button belongs to this mounted row.
-          toggle(row, element.current!)
-        }}>{collapsed ? '▸' : '▾'}</button>}
-      <button type="button" className={css.record} onClick={() => { select(row.key) }}>{record?.type}</button>
-    </td>
-    <td>{record?.location}</td>
-    {showTime && <td>{record?.time === undefined ? '' : new Date(record.time).toISOString().slice(11, 23)}</td>}
-    <td><button type="button" className={css.preview} onClick={() => { select(row.key) }}>{summary}</button></td>
-  </tr>
+    <TableCell className={css.identity}><UiTooltip>
+      <TooltipTrigger asChild>
+        <span className={css.identityText} tabIndex={0}>{record?.identity}</span>
+      </TooltipTrigger>
+      <TooltipContent side="right" portal>{record?.identity ?? ''}</TooltipContent>
+    </UiTooltip></TableCell>
+    <TableCell style={{ paddingInlineStart: 8 + row.depth * 20 }}>
+      {branch && <UiButton variant="ghost" size="sm" type="button" className={css.disclosure} aria-label={collapsed ? t('table.expand') : t('table.collapse')}
+        aria-expanded={!collapsed} {...expandHandlers}>{collapsed ? '▸' : '▾'}</UiButton>}
+      <UiButton variant="ghost" size="sm" type="button" className={css.record} {...buttonHandlers}>{record?.type}</UiButton>
+    </TableCell>
+    <TableCell>{record?.location}</TableCell>
+    {showTime && <TableCell>{record?.time === undefined ? '' : new Date(record.time).toISOString().slice(11, 23)}</TableCell>}
+    <TableCell><UiButton variant="ghost" size="sm" type="button" className={css.preview} {...buttonHandlers2}>{summary}</UiButton></TableCell>
+  </TableRow>
 })
 
 /**
@@ -282,15 +290,19 @@ export function InspectorTable({ title, flash, reducedMotion, showTime, modeSele
     ...(objectHistory?.references.map(reference => `${t(`object.${reference.kind}`)} · ${reference.identity}`) ?? [])]
   const columns = showTime ? 5 : 4
   const closeDetails = useCallback((): void => { setSelected(null); setObjectHistory(null) }, [])
+  const buttonHandlers = {
+    onClick: () => {
+      followMode.current = 'scroll'
+      setFailure(null)
+      void loadOlder().catch((error: unknown) => { setFailure(String(error)) })
+    },
+  } satisfies React.ComponentProps<typeof UiButton>
+  const buttonHandlers2 = { onClick: () => { followMode.current = 'tail'; resetSpacing(value => value + 1) } } satisfies React.ComponentProps<typeof UiButton>
   return <section className={css.root} aria-label={title}>
     <div className={css.toolbar}>
       <span>{modeSelector ?? title} · {typeFilter.active ? `${filtered.matches.size} / ${allRows.length}` : allRows.length}</span>
-      {hasMore && <button type="button" disabled={loading} onClick={() => {
-        followMode.current = 'scroll'
-        setFailure(null)
-        void loadOlder().catch((error: unknown) => { setFailure(String(error)) })
-      }}>{loading ? t('table.loading') : t('table.older')}</button>}
-      <button type="button" onClick={() => { followMode.current = 'tail'; resetSpacing(value => value + 1) }}>{t('table.latest')}</button>
+      {hasMore && <UiButton variant="ghost" size="sm" type="button" disabled={loading} {...buttonHandlers}>{loading ? t('table.loading') : t('table.older')}</UiButton>}
+      <UiButton variant="ghost" size="sm" type="button" {...buttonHandlers2}>{t('table.latest')}</UiButton>
     </div>
     {notice !== undefined && <div className={css.pickNotice} role="status">{notice}</div>}
     {(failure !== null || openError !== null) && <p role="alert">{failure ?? openError?.message}</p>}
@@ -300,13 +312,13 @@ export function InspectorTable({ title, flash, reducedMotion, showTime, modeSele
         followMode.current = currentTarget.scrollHeight - currentTarget.clientHeight - currentTarget.scrollTop <= 40 ? 'tail' : 'scroll'
       }
     }}>
-      <table className={css.table} aria-label={title} aria-rowcount={rows.length + 1}>
-        <thead><tr><th className={css.idColumn}>{t('table.id')}</th><th className={css.typeColumn}>
+      <Table containerClassName="contents" className={css.table} aria-label={title} aria-rowcount={rows.length + 1}>
+        <TableHeader><TableRow><TableHead className={css.idColumn}>{t('table.id')}</TableHead><TableHead className={css.typeColumn}>
           <span className={css.typeHeader}>{t('table.type')}<TypeFilter value={typeQuery} suggest={suggestTypes} apply={applyTypeFilter} t={t} Portal={Portal} /></span>
-        </th>
-        <th className={css.locationColumn}>{t('table.location')}</th>
-        {showTime && <th className={css.timeColumn}>{t('table.time')}</th>}<th>{t('table.data')}</th></tr></thead>
-        <tbody>
+        </TableHead>
+        <TableHead className={css.locationColumn}>{t('table.location')}</TableHead>
+        {showTime && <TableHead className={css.timeColumn}>{t('table.time')}</TableHead>}<TableHead>{t('table.data')}</TableHead></TableRow></TableHeader>
+        <TableBody>
           {items.map((item, position) => {
             const gap = item.start - (items[position - 1]?.end ?? INSPECTOR_ROW_HEIGHT)
             // oxlint-disable-next-line typescript/no-non-null-assertion -- The virtual item comes from this layout's count.
@@ -314,7 +326,7 @@ export function InspectorTable({ title, flash, reducedMotion, showTime, modeSele
             // oxlint-disable-next-line typescript/no-non-null-assertion -- Every layout row belongs to the arrival map's allRows input.
             const arrival = arrivals.get(entry.row.key)!
             return <Fragment key={item.key}>
-              {gap > 0 && <tr aria-hidden="true"><td colSpan={columns} style={{ height: gap, padding: 0 }} /></tr>}
+              {gap > 0 && <TableRow aria-hidden="true"><TableCell colSpan={columns} className="p-0" style={{ height: gap }} /></TableRow>}
               <DataRow row={entry.row} selected={entry.row.key === selected}
                 context={typeFilter.active && !filtered.matches.has(entry.row.key)}
                 branch={hierarchy.isBranch(entry.row.key)} collapsed={inspectorRowCollapsed(entry.row, disclosures)}
@@ -325,10 +337,10 @@ export function InspectorTable({ title, flash, reducedMotion, showTime, modeSele
                 showTime={showTime} t={t} />
             </Fragment>
           })}
-          {bottom > 0 && <tr aria-hidden="true" data-inspector-fold-space={layout.bottomPadding > 0 ? '' : undefined}>
-            <td colSpan={columns} style={{ height: bottom, padding: 0 }} /></tr>}
-        </tbody>
-      </table>
+          {bottom > 0 && <TableRow aria-hidden="true" data-inspector-fold-space={layout.bottomPadding > 0 ? '' : undefined}>
+            <TableCell colSpan={columns} className="p-0" style={{ height: bottom }} /></TableRow>}
+        </TableBody>
+      </Table>
       {rows.length === 0 && <p className={css.empty}>{t('table.empty')}</p>}
     </div>
     {selected !== null && <InspectorDetails failed={detail.failed}
@@ -337,12 +349,15 @@ export function InspectorTable({ title, flash, reducedMotion, showTime, modeSele
       {objects === undefined ? record === undefined || detail.failed ? undefined
         : <InspectorJsonTree key={selected} text={detail.text} t={t} /> : <>
         <nav className={css.objectBreadcrumbs} aria-label={t('object.navigation')}><ol>
-          {breadcrumbs.map((label, index) => <li key={index}>
-            {index > 0 && <span aria-hidden="true">›</span>}
-            <button type="button" title={label} disabled={index === breadcrumbs.length - 1}
-              aria-current={index === breadcrumbs.length - 1 ? 'page' : undefined}
-              onClick={() => { backToObject(index) }}>{label}</button>
-          </li>)}
+          {breadcrumbs.map((label, index) => {
+            const buttonHandlers = { onClick: () => { backToObject(index) } } satisfies React.ComponentProps<typeof UiButton>
+            return <li key={index}>
+              {index > 0 && <span aria-hidden="true">›</span>}
+              <UiButton variant="ghost" size="sm" type="button" title={label} disabled={index === breadcrumbs.length - 1}
+                aria-current={index === breadcrumbs.length - 1 ? 'page' : undefined}
+                {...buttonHandlers}>{label}</UiButton>
+            </li>
+          })}
         </ol></nav>
         <InspectorObjectTree key={objectTarget?.id ?? selected} value={detailValue} objects={objects} navigate={navigate} t={t} />
       </>}

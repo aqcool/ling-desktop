@@ -16,13 +16,15 @@ import type {
   InjectFace, PropsLocale, PropsRenderFactories, PropsRenderSlots, PropsRuntime, PropsStore,
 } from '@deepseek-ai/dsh-client-ui-slots/client'
 import {
-  IconPauseOutlineRegular, IconPlayOutlineRegular, IconRefreshOutlineRegular, IconSearchOutlineRegular, PathLabel, Tooltip,
+  TooltipContent, TooltipTrigger, UiTooltip, UiButton, IconPauseOutlineRegular, IconPlayOutlineRegular, IconRefreshOutlineRegular,
+  IconSearchOutlineRegular, PathLabel,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { FilesInjected } from './face.ts'
 import type {} from './FileNavigator.tsx'
 import type {} from './locales.ts'
 import type { createFilesStore } from './store.ts'
-import css from './FilesBody.module.css'
+
+const TOOL_BTN = 'inline-flex size-7 shrink-0 items-center justify-center p-0 disabled:cursor-not-allowed disabled:opacity-40'
 
 /** The page's composed props: the tab it draws, its directory-actions seat, the pane records and the tree's face, and copy. */
 export type FilesBodyProps =
@@ -71,60 +73,71 @@ export function FilesBody(props: FilesBodyProps): ReactNode {
 
   if (cwd === undefined) {
     return (
-      <div className={css.status} data-files-state="no-workspace">
-        <p className={css.statusLine}>{t('noWorkspace')}</p>
+      <div className="flex h-full items-center justify-center p-6 text-center" data-files-state="no-workspace">
+        <p className="m-0 text-sm text-muted-foreground">{t('noWorkspace')}</p>
       </div>
     )
   }
   const automatic = autoRefresh ?? true
   const navigator = renderFactorySlot('sidebar.files.navigator', { useTabInfo, page: true, onOpen })
+  const autoRefreshHandlers = { onClick: () => { setAutoRefresh(panel.id, !automatic) } }
+  const reloadHandlers = { onClick: () => { refresh(panel.id) } }
+  const placeholderHandlers = {
+    onClick: (event) => {
+      if (searchBarOpen) {
+        event.currentTarget.focus()
+        actions.searchBarShown(panel.id, false)
+      } else focus(panel.id)
+    },
+  } satisfies React.ComponentProps<typeof UiButton>
   return (
-    <div className={css.page} data-files-page>
-      <div className={css.header}>
-        <PathLabel path={cwd} className={css.path} data-files-path
+    <div className="flex h-full min-h-0 flex-col" data-files-page>
+      <div className="flex h-9 shrink-0 items-center gap-1 border-b border-border pl-4 pr-2.5">
+        <PathLabel path={cwd} className="min-w-0 flex-1 truncate text-sm font-normal text-foreground" data-files-path
           {...getTriggerProps({ kind: 'directory', value: { sessionId, path: cwd } })} />
         <span hidden>
-          <button type="button" className={css.tool} aria-label={t('autoRefresh')}
+          <UiButton variant="ghost" size="icon-sm" type="button" className={TOOL_BTN} aria-label={t('autoRefresh')}
             aria-pressed={automatic} disabled={autoRefresh === undefined} data-files-auto-refresh
             title={t(automatic ? 'autoRefresh.disable' : 'autoRefresh.enable')}
-            onClick={() => { setAutoRefresh(panel.id, !automatic) }}>
+            {...autoRefreshHandlers}>
             {automatic ? <IconPauseOutlineRegular /> : <IconPlayOutlineRegular />}
-          </button>
+          </UiButton>
         </span>
-        <Tooltip label={t('reload')} shortcutKeys={tab.refreshShortcut?.keys} side="bottom" delayMs={500}>
-          <button
-            type="button"
-            className={css.tool}
-            aria-label={t('reload')}
-            aria-keyshortcuts={tab.refreshShortcut?.aria}
-            data-files-reload
-            onClick={() => { refresh(panel.id) }}
-          >
-            <IconRefreshOutlineRegular />
-          </button>
-        </Tooltip>
-        <Tooltip label={t('search.placeholder')} side="bottom" delayMs={500}>
-          <button
-            type="button"
-            className={css.tool}
-            aria-label={t('search.placeholder')}
-            aria-expanded={searchBarOpen}
-            data-files-search-toggle
-            onClick={(event) => {
-              if (searchBarOpen) {
-                event.currentTarget.focus()
-                actions.searchBarShown(panel.id, false)
-              } else focus(panel.id)
-            }}
-          >
-            <IconSearchOutlineRegular />
-          </button>
-        </Tooltip>
-        <div className={css.externalActions}>
+        <UiTooltip delayMs={500}>
+          <TooltipTrigger asChild>
+            <UiButton variant="ghost" size="icon-sm"
+              type="button"
+              className={TOOL_BTN}
+              aria-label={t('reload')}
+              aria-keyshortcuts={tab.refreshShortcut?.aria}
+              data-files-reload
+              {...reloadHandlers}
+            >
+              <IconRefreshOutlineRegular />
+            </UiButton>
+          </TooltipTrigger>
+          <TooltipContent side="bottom" portal={false} shortcutKeys={tab.refreshShortcut?.keys}>{t('reload')}</TooltipContent>
+        </UiTooltip>
+        <UiTooltip delayMs={500}>
+          <TooltipTrigger asChild>
+            <UiButton variant="ghost" size="icon-sm"
+              type="button"
+              className={TOOL_BTN}
+              aria-label={t('search.placeholder')}
+              aria-expanded={searchBarOpen}
+              data-files-search-toggle
+              {...placeholderHandlers}
+            >
+              <IconSearchOutlineRegular />
+            </UiButton>
+          </TooltipTrigger>
+          <TooltipContent side="bottom" portal={false}>{t('search.placeholder')}</TooltipContent>
+        </UiTooltip>
+        <div className="flex shrink-0 items-center gap-1">
           {renderSlot('sidebar.right.tab.files.actions', { absolutePath: cwd })}
         </div>
       </div>
-      <div className={css.content} data-files-content>{navigator}</div>
+      <div className="min-h-0 flex-1 overflow-hidden" data-files-content>{navigator}</div>
     </div>
   )
 }

@@ -41,9 +41,13 @@ it('reserves bottom content height without remounting it on main-panel navigatio
         const result = await geometry(page)
         const viewportHeight = page.viewportSize()!.height
         expect(result.bottom).toEqual({ top: viewportHeight - height, height, bottom: viewportHeight })
-        expect(result.main).toEqual({ top: caption, height: viewportHeight - caption - height, bottom: viewportHeight - height })
-        expect(result.sidebar).toEqual(page.viewportSize()!.width < 768
-          ? { top: 0, height: viewportHeight, bottom: viewportHeight } : result.main)
+        const narrow = page.viewportSize()!.width < 768
+        const inset = narrow ? 0 : 4
+        const rowHeight = viewportHeight - caption - height
+        expect(result.main).toEqual({ top: caption + inset, height: rowHeight - 2 * inset, bottom: viewportHeight - height - inset })
+        expect(result.sidebar).toEqual(narrow
+          ? { top: 0, height: viewportHeight, bottom: viewportHeight }
+          : { top: caption, height: rowHeight, bottom: viewportHeight - height })
         expect(result.rightbar).toEqual(result.main)
         expect(result.overlay).toEqual({ top: 0, height: viewportHeight, bottom: viewportHeight })
         for (const handle of result.handles) expect(handle).toEqual(result.main)

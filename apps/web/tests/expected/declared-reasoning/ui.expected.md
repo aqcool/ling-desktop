@@ -1,4 +1,18 @@
-- menu "模型与推理等级":
-  - menuitemradio "Off" [checked]
-  - menuitemradio "High"
-  - menuitemradio "Max"
+- group "模型与推理等级":
+  - searchbox "搜索模型…"
+  - menu "模型":
+    - group "DeepSeek":
+      - text: DeepSeek
+      - menuitemradio "DeepSeek-V4-Flash"
+      - menuitemradio "DeepSeek-V4-Flash-Vision-Exp"
+    - group "Acme Gateway":
+      - text: Acme Gateway
+      - menuitemradio "Acme Think" [checked]
+      - menuitemradio "Acme Swift"
+      - menuitemradio "Acme Lite"
+  - text: 推理等级
+  - radiogroup "推理等级":
+    - radio "Off" [checked]
+    - radio "High"
+    - radio "Max"
+  - menuitem "智能体团队协作 关闭"

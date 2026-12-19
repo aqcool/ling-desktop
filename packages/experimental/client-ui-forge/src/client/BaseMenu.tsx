@@ -7,7 +7,7 @@ import type { ForgeBaseBranch, ForgeBaseBranches } from '../types.ts'
 import { branchSearchStatus } from './branch-search.tsx'
 import { BranchPicker, useBranchPicker, type BranchPickerGroup } from './BranchPicker.tsx'
 import type { NS } from './locales.ts'
-import css from './BaseMenu.module.css'
+import css from './BaseMenu.styles.ts'
 
 /** Props of the base branch picker. */
 export interface BaseMenuProps extends PropsLocale<typeof NS> {

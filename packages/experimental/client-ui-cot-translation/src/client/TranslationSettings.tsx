@@ -2,11 +2,11 @@
 import type {} from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
 import { useCallback, useEffect, useId } from 'react'
 import type { TranslationProvider } from '@deepseek-ai/dsh-experimental-translator/types'
-import { Button, SettingsForm, SettingsValueField, Tag } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { NativeSelectOption, NativeSelect, UiButton, UiLabel, SettingsForm, SettingsValueField, Tag } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { HostObservable, InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { NS, formLabels } from './locales.ts'
 import type { TranslationFormInjected } from './preferences-form.ts'
-import css from './Translation.module.css'
+import css from './Translation.styles.ts'
 
 /** Settings snapshots and explicit refresh callback supplied by the Host mirror. */
 export interface TranslationSettingsInjected extends TranslationFormInjected {
@@ -44,22 +44,25 @@ export function TranslationSettings(props: TranslationSettingsProps) {
   const onResetProvider = useCallback((): void => { resetField('provider') }, [resetField])
   const onEditLanguage = useCallback((value: string): void => { edit('targetLanguage', value) }, [edit])
   const onResetLanguage = useCallback((): void => { resetField('targetLanguage') }, [resetField])
+  const handleNativeSelectChange = useCallback<NonNullable<React.ComponentProps<typeof NativeSelect>['onChange']>>((event) => { props.edit('provider', event.target.value) }, [props])
   return <SettingsForm labels={formLabels(t)} state={state} onSave={props.save} onDiscard={props.discard}>
     <p className={css.notice}>{t('privacy')}</p>
     <p className={css.notice}>{t(paid ? 'paidNotice' : 'anonymousNotice')}</p>
     <div className={css.field}>
       <div className={css.toolbar}>
-        <label htmlFor={providerId}>{t('provider')}</label>
+        <UiLabel htmlFor={providerId}>{t('provider')}</UiLabel>
         {state.provider.overridden && <><Tag tone="neutral">{t('overridden')}</Tag>
-          <Button size="sm" disabled={disabled} onClick={onResetProvider}>{t('reset')}</Button></>}
+          <UiButton type="button" variant="ghost" size="sm" disabled={disabled} onClick={onResetProvider}>{t('reset')}</UiButton></>}
       </div>
-      <select id={providerId} value={state.provider.text} disabled={disabled} aria-invalid={state.provider.invalid || undefined}
-        onChange={(event) => { props.edit('provider', event.target.value) }}>
-        {missingProvider && <option value={state.provider.text} disabled>{t('providerUnavailableOption', {
+      <NativeSelect id={providerId} value={state.provider.text} disabled={disabled} aria-invalid={state.provider.invalid || undefined}
+        onChange={handleNativeSelectChange}>
+        {missingProvider && <NativeSelectOption value={state.provider.text} disabled>{t('providerUnavailableOption', {
           provider: providerLabel(state.provider.text, t),
-        })}</option>}
-        {availableProviders.map(provider => <option key={provider} value={provider}>{providerLabel(provider, t)}</option>)}
-      </select>
+        })}</NativeSelectOption>}
+        {availableProviders.map(provider => (
+          <NativeSelectOption key={provider} value={provider}>{providerLabel(provider, t)}</NativeSelectOption>
+        ))}
+      </NativeSelect>
       {state.provider.invalid && <p role="status">{t('invalidProvider')}</p>}
       {missingProvider && !state.provider.invalid && <p role="status" className={css.notice}>{t('providerUnavailable')}</p>}
     </div>

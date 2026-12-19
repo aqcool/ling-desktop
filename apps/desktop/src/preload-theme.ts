@@ -17,14 +17,20 @@ const THEME_SOURCE_ATTRIBUTE = 'data-ds-theme-source'
  */
 export function syncNativeTheme(): void {
   let sent: string | undefined
+  let sentIcon: string | undefined
   const send = (): void => {
+    const icon = document.documentElement.dataset.lingIcon
+    if (icon && icon !== sentIcon) {
+      sentIcon = icon
+      ipcRenderer.send(DESKTOP_IPC.applicationIconSet, icon)
+    }
     const value = document.documentElement.getAttribute(THEME_SOURCE_ATTRIBUTE)
     if (value === null || value === sent) return
     sent = value
     ipcRenderer.send(DESKTOP_IPC.nativeThemeSet, value)
   }
   const observe = (): void => {
-    new MutationObserver(send).observe(document.documentElement, { attributeFilter: [THEME_SOURCE_ATTRIBUTE] })
+    new MutationObserver(send).observe(document.documentElement, { attributeFilter: [THEME_SOURCE_ATTRIBUTE, 'data-ling-icon'] })
     send()
   }
   // The preload runs before the document root exists; the theme bootstrap

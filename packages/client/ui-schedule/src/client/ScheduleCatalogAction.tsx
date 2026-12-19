@@ -1,8 +1,7 @@
 import {
-  useEffect, useId, useMemo, useRef, useState, type KeyboardEvent,
+  useEffect, useMemo, useRef, useState, type KeyboardEvent,
 } from 'react'
-import { createPortal } from 'react-dom'
-import {
+import { Popover, PopoverAnchor, PopoverContent, preservePanelFocus, UiButton,
   IconClockOutlineRegular,
   IconTrashOutlineRegular,
   useDismissOnOutsidePointer,
@@ -17,7 +16,9 @@ import { selectSessionScheduleFacts } from './session-schedule-state.ts'
 import {
   formatScheduleFrequency, nextRunParts, orderScheduleRecords, taskName,
 } from './schedule-format.ts'
-import css from './ScheduleCatalogAction.module.css'
+
+const ROW_BASE_CLASS = 'box-border flex min-h-12 w-full shrink-0 items-start gap-0.5 rounded-lg px-3 py-2.5 text-foreground'
+const META_BASE_CLASS = 'flex min-w-0 flex-wrap items-center gap-1 text-xs leading-[15px]'
 
 /** Full props for the Session-header Schedule catalog action. */
 export type ScheduleCatalogActionProps =
@@ -54,7 +55,6 @@ function SessionScheduleCatalog({
   const rootRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const catalogRef = useRef<HTMLUListElement>(null)
-  const anchorName = `--dsh-schedule-catalog-${useId().replace(/[^\w-]/g, '')}`
 
   useDismissOnOutsidePointer(rootRef, open, setOpen, catalogRef)
 
@@ -107,97 +107,105 @@ function SessionScheduleCatalog({
     setOpen(false)
     triggerRef.current?.focus()
   }
+  const buttonHandlers = {
+    onClick: () => {
+      if (expandable) {
+        toggleCatalog()
+        return
+      }
+      setNow(Date.now())
+      openTask(soleTask.id)
+    },
+  } satisfies React.ComponentProps<typeof UiButton>
   const trigger = (
-    <button
+    <UiButton variant={expandable && open ? 'secondary' : 'ghost'} size="icon-sm"
       ref={triggerRef}
-      style={{ anchorName }}
       type="button"
-      className={css.trigger}
+      className="inline-flex flex-none items-center justify-center [&_svg]:flex-none"
       data-schedule-reminder-entry=""
       aria-expanded={expandable ? open : undefined}
       aria-label={triggerLabel}
-      onClick={() => {
-        if (expandable) {
-          toggleCatalog()
-          return
-        }
-        setNow(Date.now())
-        openTask(soleTask.id)
-      }}
+      {...buttonHandlers}
     >
       <IconClockOutlineRegular size={16} />
-    </button>
+    </UiButton>
   )
+  const buttonHandlers2 = { onClick: () => { void onRetry() } }
   const catalog = open
-    ? createPortal((
-      <ul
-        ref={catalogRef}
-        className={css.menu}
-        style={{ positionAnchor: anchorName }}
-        aria-label={t('list.aria')}
-        onKeyDown={onKeyDown}
-      >
-        {status === 'loading' && <li className={css.row} role="status">{t('list.loading')}</li>}
-        {status === 'error' && <li className={css.row}>
-          <span role="alert">{t('list.error')}</span>
-          <button type="button" onClick={() => { void onRetry() }}>{t('list.retry')}</button>
-        </li>}
-        {rows.map((record) => {
-          const nextRunAt = taskNextRunAt(record)
-          const overdue = Date.parse(nextRunAt) <= now
-          // One pair per row: both halves come from this one call.
-          const nextRun = nextRunParts(nextRunAt, t('time.locale'), now, t)
-          return (
-            <li
-              key={record.id}
-              className={overdue ? `${css.row} ${css.rowTask} ${css.rowOverdue}` : `${css.row} ${css.rowTask}`}
-            >
-              <span className={css.body}>
-                <button
-                  type="button"
-                  className={css.openButton}
-                  aria-label={t('list.open', { title: taskName(record) })}
-                  onClick={() => { openTask(record.id) }}
-                >
-                  <span className={css.title}>{taskName(record)}</span>
-                </button>
-                <span
-                  className={overdue ? `${css.metadata} ${css.metadataOverdue}` : css.metadata}
-                >
-                  <span>{formatScheduleFrequency(record, t)}</span>
-                </span>
-                {/* The next target states its own line instead of trailing the
+    ? <Popover open>
+      <PopoverAnchor virtualRef={triggerRef} />
+      <PopoverContent asChild align="end" role="list" collisionPadding={16}
+        onOpenAutoFocus={preservePanelFocus} onCloseAutoFocus={preservePanelFocus}
+        className="z-[1100] m-0 flex max-h-[min(420px,var(--radix-popover-content-available-height))] w-[min(336px,calc(100vw-32px))] list-none flex-col overflow-auto p-1">
+        <ul ref={catalogRef}
+          aria-label={t('list.aria')}
+          onKeyDown={onKeyDown}
+        >
+          {status === 'loading' && <li className={ROW_BASE_CLASS} role="status">{t('list.loading')}</li>}
+          {status === 'error' && <li className={ROW_BASE_CLASS}>
+            <span role="alert">{t('list.error')}</span>
+            <UiButton variant="ghost" size="sm" type="button" {...buttonHandlers2}>{t('list.retry')}</UiButton>
+          </li>}
+          {rows.map((record) => {
+            const nextRunAt = taskNextRunAt(record)
+            const overdue = Date.parse(nextRunAt) <= now
+            // One pair per row: both halves come from this one call.
+            const nextRun = nextRunParts(nextRunAt, t('time.locale'), now, t)
+            const metaColor = overdue ? 'text-amber-500' : 'text-muted-foreground'
+            const openHandlers = { onClick: () => { openTask(record.id) } }
+            const labelHandlers = { onClick: () => { void onDelete(record.id) } }
+            return (
+              <li
+                key={record.id}
+                className={`${ROW_BASE_CLASS} relative ${overdue ? 'bg-[color-mix(in_oklab,_var(--color-amber-500)_10%,_transparent)] [@media(hover:hover)]:hover:bg-[color-mix(in_oklab,_var(--color-amber-500)_10%,_transparent)]' : '[@media(hover:hover)]:hover:bg-accent'}`}
+              >
+                <span className="flex min-w-0 flex-1 flex-col gap-[3px]">
+                  <UiButton variant="ghost" size="sm"
+                    type="button"
+                    className="block h-auto w-full p-0 text-left font-normal whitespace-normal after:content-[''] after:absolute after:inset-0 after:rounded-lg focus-visible:after:outline-2 focus-visible:after:outline-solid focus-visible:after:outline-ring focus-visible:after:-outline-offset-2"
+                    aria-label={t('list.open', { title: taskName(record) })}
+                    {...openHandlers}
+                  >
+                    <span className="text-sm leading-4.5 whitespace-normal wrap-anywhere">{taskName(record)}</span>
+                  </UiButton>
+                  <span
+                    className={`${META_BASE_CLASS} ${metaColor}`}
+                  >
+                    <span>{formatScheduleFrequency(record, t)}</span>
+                  </span>
+                  {/* The next target states its own line instead of trailing the
                     frequency: one long weekday rule wraps, and the rows then keep
                     their names and actions on the same lines. */}
-                <span className={overdue ? `${css.nextRun} ${css.metadataOverdue}` : css.nextRun}>
-                  <span>{`${t('list.nextRun')} `}</span>
-                  {/* The list rows and the detail both state the local stamp
+                  <span className={`${META_BASE_CLASS} ${metaColor}`}>
+                    <span>{`${t('list.nextRun')} `}</span>
+                    {/* The list rows and the detail both state the local stamp
                       first; the popover's clock only refreshes the parenthesized
                       distance, which ticks while it is open instead of freezing
                       at the moment the list opened. */}
-                  <time dateTime={nextRunAt}>{nextRun.absolute}</time>
-                  <span className={css.nextRunRelative}>{nextRun.relative}</span>
+                    <time dateTime={nextRunAt}>{nextRun.absolute}</time>
+                    <span className="min-w-0 wrap-anywhere">{nextRun.relative}</span>
+                  </span>
                 </span>
-              </span>
-              <button
-                type="button"
-                className={css.deleteButton}
-                aria-label={t('delete.label', { title: taskName(record) })}
-                title={t(deleting.includes(record.id) ? 'delete.pending' : 'delete.action')}
-                disabled={deleting.includes(record.id)}
-                onClick={() => { void onDelete(record.id) }}
-              >
-                <IconTrashOutlineRegular size={14} />
-              </button>
-            </li>
-          )
-        })}
-      </ul>
-    ), document.body)
+                <UiButton variant="ghost" size="icon-xs"
+                  type="button"
+                  className="relative inline-flex flex-none items-center justify-center disabled:cursor-wait"
+                  aria-label={t('delete.label', { title: taskName(record) })}
+                  title={t(deleting.includes(record.id) ? 'delete.pending' : 'delete.action')}
+                  disabled={deleting.includes(record.id)}
+                  {...labelHandlers}
+                >
+                  <IconTrashOutlineRegular size={14} />
+                </UiButton>
+              </li>
+            )
+          })}
+        </ul>
+      </PopoverContent>
+    </Popover>
     : null
 
   return (
-    <div ref={rootRef} className={css.root} onKeyDown={onKeyDown}>
+    <div ref={rootRef} className="relative ml-1" onKeyDown={onKeyDown}>
       {trigger}
       {catalog}
     </div>

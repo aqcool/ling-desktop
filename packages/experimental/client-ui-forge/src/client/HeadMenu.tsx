@@ -11,7 +11,7 @@ import { branchSearchStatus } from './branch-search.tsx'
 import { BranchPicker, useBranchPicker, type BranchPickerGroup } from './BranchPicker.tsx'
 import type { ChangesHead } from './changes-store.ts'
 import type { NS } from './locales.ts'
-import css from './BaseMenu.module.css'
+import css from './BaseMenu.styles.ts'
 
 /** Props of the head picker. */
 export interface HeadMenuProps extends PropsLocale<typeof NS> {

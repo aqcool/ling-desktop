@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, expect, it, vi } from 'vitest'
+import { afterEach, expect, it, onTestFinished, vi } from 'vitest'
 import type { ComponentProps, ReactNode } from 'react'
 import type { OwnerOf } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
@@ -12,6 +12,11 @@ import { en } from '../src/client/locales.ts'
 afterEach(cleanup)
 
 function setup(autoFocus = true, extraOption?: ReactNode) {
+  // jsdom has no scrolling implementation.
+  if (!('scrollIntoView' in Element.prototype)) {
+    Object.defineProperty(Element.prototype, 'scrollIntoView', { configurable: true, value: vi.fn() })
+    onTestFinished(() => { Reflect.deleteProperty(Element.prototype, 'scrollIntoView') })
+  }
   const directory = createSnapshotStore<ModelDirectoryState>({
     current: { provider: 'fixture', model: 'fixture' }, routable: true,
     groups: [{ id: 'fixture', name: 'Fixture', models: [{ id: 'fixture', name: 'Fixture' }] }],
@@ -33,7 +38,7 @@ function setup(autoFocus = true, extraOption?: ReactNode) {
     }
     return options?.fallback ?? null
   }
-  render(<ModelSelect {...responsiveHooks()} locked={false} available directory={directory} load={vi.fn()} select={select}
+  render(<ModelSelect openSearch={vi.fn()} {...responsiveHooks()} locked={false} available directory={directory} load={vi.fn()} select={select}
     resolveText={text => typeof text === 'string' ? text : text.en} t={makeTranslate(en)} renderSlot={renderSlot} />)
   const trigger = screen.getByRole('button', { name: /^Select model/ })
   fireEvent.click(trigger)
@@ -42,7 +47,10 @@ function setup(autoFocus = true, extraOption?: ReactNode) {
 
 it('dispatches a keyed page and returns focus to its invoking summary on Escape', () => {
   const { trigger, change, select } = setup()
-  fireEvent.click(screen.getByRole('menuitem', { name: 'Fixture settings' }))
+  fireEvent.keyDown(screen.getByRole('menuitemradio'), { key: 'ArrowDown' })
+  const summary = screen.getByRole('menuitem', { name: 'Fixture settings' })
+  expect(document.activeElement).toBe(summary)
+  fireEvent.keyDown(summary, { key: 'Tab' })
   const toggle = screen.getByRole('switch')
   expect(document.activeElement).toBe(toggle)
   expect(screen.getByRole('group', { name: 'Fixture settings' })).toBeTruthy()

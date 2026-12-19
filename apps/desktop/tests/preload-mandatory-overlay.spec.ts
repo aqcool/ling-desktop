@@ -49,8 +49,8 @@ function setup() {
 
 it('uses an in-page frame below the caption and reuses it on updates', () => {
   const f = setup()
-  expect(f.host.style.top).toBe('40px')
-  expect(f.host.style.bottom).toBe('0px')
+  expect(f.host.style.getPropertyValue('--caption-height')).toBe('40px')
+  expect(f.frame.classList.contains('top-(--caption-height)')).toBe(true)
   expect(f.host.style.backdropFilter).toBe('')
   expect(f.frame.src).toBe('dsh-app://shell/mandatory-update.html')
   expect(dom.window.document.body.style.filter).toBe('')

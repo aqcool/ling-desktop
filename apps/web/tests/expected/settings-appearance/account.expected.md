@@ -8,3 +8,4 @@
     - /url: https://platform.deepseek.com/usage
   - link "充值":
     - /url: https://platform.deepseek.com/top_up
+  - button "退出登录"

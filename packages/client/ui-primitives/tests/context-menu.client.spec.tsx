@@ -2,7 +2,7 @@
 import { contextMenuHook } from '@deepseek-ai/dsh-client-test-runtime'
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
-import { Menu, MenuItemButton } from '../src/client/Menu.tsx'
+import { Menu, MenuItemButton } from './fixtures/Menu.tsx'
 import { ReferenceChip } from '../src/client/user-text.tsx'
 
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); cleanup(); document.documentElement.style.removeProperty('--dsh-frame-top-clearance') })
@@ -16,7 +16,7 @@ it('places pointer menus at the cursor above the frame inset and focuses after p
   const point = view.container.firstElementChild as HTMLElement
   expect(point.style.left).toBe('200px')
   expect(point.style.top).toBe('20px')
-  expect(menu.style.positionAnchor).toBe(point.style.anchorName)
+  expect(point.querySelector('[data-slot=dropdown-menu-trigger]')).not.toBeNull()
   expect(menu.style.top).toBe('')
   await waitFor(() => { expect(document.activeElement).toBe(view.getByRole('menuitem')) })
   fireEvent.pointerDown(document.body, { button: 2 })
@@ -27,7 +27,6 @@ it('places pointer menus at the cursor above the frame inset and focuses after p
 
 it.each([false, true])('captures the point in layout coordinates once with visual-origin client coordinates=%s', (visualOrigin) => {
   const viewport = Object.assign(new EventTarget(), { offsetLeft: 40, offsetTop: 60 })
-  const subscribe = vi.spyOn(viewport, 'addEventListener')
   vi.stubGlobal('visualViewport', viewport)
   vi.stubGlobal('CSS', { supports: (property: string) => visualOrigin && property === '-webkit-backdrop-filter' })
   const props = { portal: true, contextual: true, anchor: null, onClose: vi.fn(),
@@ -48,7 +47,8 @@ it.each([false, true])('captures the point in layout coordinates once with visua
   view.rerender(<Menu {...props} open anchorPoint={{ x: 220, y: 130 }} />)
   expect(point().style.left).toBe(visualOrigin ? '300px' : '220px')
   expect(point().style.top).toBe(visualOrigin ? '250px' : '130px')
-  expect(subscribe).not.toHaveBeenCalled()
+  viewport.dispatchEvent(new Event('scroll'))
+  expect(point().style.top).toBe(visualOrigin ? '250px' : '130px')
 })
 
 it('groups data icons per divider, preserves component rows, and makes exit frames inert', () => {

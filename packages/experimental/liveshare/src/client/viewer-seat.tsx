@@ -11,8 +11,9 @@
  * @module @deepseek-ai/dsh-experimental-liveshare/src/client/viewer-seat
  */
 
+import { UiButton } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { ReactNode } from 'react'
-import css from './viewer-seat.module.css'
+import css from './viewer-seat.styles.ts'
 
 /**
  * Rank at which the viewer's seats register into the composer's single slots.
@@ -71,6 +72,6 @@ export function ViewerSeat({ kind, value, title, note, readOnly, select }: Viewe
     )
   }
   return (
-    <button type="button" className={css.seat} title={title} onClick={select} {...attribute}>{body}</button>
+    <UiButton variant="ghost" size="sm" type="button" className={css.seat} title={title} onClick={select} {...attribute}>{body}</UiButton>
   )
 }

@@ -24,9 +24,10 @@ import clsx from 'clsx'
 import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
 import type { InjectFace, PropsLocale, PropsRenderFactories, PropsRenderSlots, PropsRuntime, PropsStore } from '@deepseek-ai/dsh-client-ui-slots/client'
 import {
-  FileTypeIcon, IconNowrapFillRegular, IconPauseOutlineRegular, IconPlayOutlineRegular,
-  IconRefreshOutlineRegular, IconWrapFillRegular, Menu, Tooltip, classifyFileType,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+  TooltipContent, TooltipTrigger, UiTooltip, MenuNavigation, DropdownMenu, UiButton, FileTypeIcon, useCodeDisplay,
+  IconChevronDownOutlineRegular, IconNowrapFillRegular, IconPauseOutlineRegular, IconPlayOutlineRegular,
+  IconRefreshOutlineRegular, IconWrapFillRegular,
+  classifyFileType, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { pathPartsOf } from '@deepseek-ai/dsh-util-workspace-path'
 // The `files` page type's parameters travel with an open of that kind.
 import type {} from '@deepseek-ai/dsh-client-ui-sidebar-files/client'
@@ -44,7 +45,7 @@ import type { DocumentPreviewDefinition } from './document/registry.ts'
 import { unviewableBinaryPath } from './document/unviewable.ts'
 import { PLAIN_BODY_ID } from './text/index.ts'
 import { clearLineMark, loadedPages, lastLineLoaded, markLine, scrollToLine } from './text/lines.ts'
-import css from './TextPreview.module.css'
+import css from './TextPreview.styles.ts'
 
 export { linesOf, loadedPages, lastLineLoaded, scrollToLine } from './text/lines.ts'
 export type { LoadedPage } from './text/lines.ts'
@@ -98,6 +99,8 @@ export function TextPreview({
     return fallback === undefined ? matched : [...matched, fallback]
   }, [definitions, file.path, unviewable])
   const selected = candidates.find(candidate => candidate.id === state?.rendererId) ?? candidates[0]
+  const display = useCodeDisplay()
+  const wrap = state?.wrap ?? (selected?.sourceLines ? display.wrap : undefined) ?? true
   const mode = selected?.loading
   const contentRendererId = mode === 'renderer' ? selected?.id : undefined
   const current = (state?.mode ?? 'text-pages') === mode && state?.contentRendererId === contentRendererId ? state : undefined
@@ -317,6 +320,19 @@ export function TextPreview({
     if (!canRead || current?.loading || current?.eof) return
     loadPage(tab.id, file, next, signal, meta.value?.version)
   }
+  const openWithHandlers = { onClick: () => { setMenuOpen(value => !value) } }
+  const ariaHandlers = {
+    onClick: () => {
+      actions.toggledWrap(tab.id, wrap)
+      // Wrapping reflows the lines under a line mark without resizing its scrollport.
+      const body = scrollport
+      /* v8 ignore next -- callback refs bind the scrollport during commit, before user input. */
+      if (body !== null) clearLineMark(body)
+    },
+  } satisfies React.ComponentProps<typeof UiButton>
+  const autoRefreshHandlers = { onClick: () => { actions.toggledAutoRefresh(tab.id) } }
+  const buttonHandlers = { onClick: loadNext }
+  const buttonHandlers2 = { onClick: loadNext }
   return (
     <PreviewFrame
       {...frame}
@@ -331,95 +347,108 @@ export function TextPreview({
           // bar would only repeat the same line.
           <p className={css.changed} data-textpreview-meta-failed={meta.failure.code}>
             <span>{failureLine(t, meta.failure)}</span>
-            <button
+            <UiButton variant="ghost" size="sm"
               type="button"
               className={css.action}
               data-textpreview-reload-now
               onClick={reload}
             >
               {t('reloadNow')}
-            </button>
+            </UiButton>
           </p>
         )
         : changed && (
           <p className={css.changed} data-textpreview-changed>
             <span>{t('changed')}</span>
-            <button
+            <UiButton variant="ghost" size="sm"
               type="button"
               className={css.action}
               data-textpreview-reload-now
               onClick={reload}
             >
               {t('reloadNow')}
-            </button>
+            </UiButton>
           </p>
         )}
       tools={(
         <>
           {candidates.length > 1
             && (
-              <Menu
-                open={menuOpen}
-                anchor={(
-                  <button type="button" className={clsx(css.tool, css.viewerTool)} aria-label={t('openWith')} title={selected.title()} data-document-viewer-menu onClick={() => { setMenuOpen(value => !value) }}>
-                    {selected.title()}
-                  </button>
-                )}
-                items={candidates.map(candidate => ({ id: candidate.id, label: candidate.title() }))}
-                selectedId={selected.id}
-                onSelect={selectViewer}
-                onClose={closeViewerMenu}
-                align="end"
-                portal
-                dense
-              />
+              <DropdownMenu open={menuOpen} modal={false}>
+                <MenuNavigation
+                  open={menuOpen}
+                  anchor={(
+                    <UiButton variant="ghost" size="sm" type="button" className={css.viewerTool} aria-label={t('openWith')} title={selected.title()} aria-haspopup="menu" aria-expanded={menuOpen} data-document-viewer-menu {...openWithHandlers}>
+                      <span className="truncate">{selected.title()}</span>
+                      <IconChevronDownOutlineRegular className="size-3 text-muted-foreground" />
+                    </UiButton>
+                  )}
+                  items={candidates.map(candidate => ({ id: candidate.id, label: candidate.title() }))}
+                  selectedId={selected.id}
+                  onSelect={selectViewer}
+                  onClose={closeViewerMenu}
+                  align="end"
+                  portal
+                  dense >
+                  {({ anchor, anchorProps, triggerProps, content }) => (
+                    <span {...anchorProps}>
+                      {anchor}
+                      {triggerProps !== undefined && <DropdownMenuTrigger asChild><span {...triggerProps} /></DropdownMenuTrigger>}
+                      {content !== undefined && <DropdownMenuContent {...content} />}
+                    </span>
+                  )}
+                </MenuNavigation>
+              </DropdownMenu>
             )}
           {selected.wrap === true && (
             // The tooltip names the action while the stable aria name and
             // `aria-pressed` expose the control and its current state.
-            <Tooltip label={t(state.wrap ? 'wrap.disable' : 'wrap.enable')} side="bottom" delayMs={500}>
-              <button
-                type="button"
-                className={css.tool}
-                aria-pressed={state.wrap}
-                aria-label={t('wrap.aria')}
-                data-textpreview-tool="wrap"
-                onClick={() => {
-                  actions.toggledWrap(tab.id)
-                  // Wrapping reflows the lines under a line mark without resizing its scrollport.
-                  const body = scrollport
-                  /* v8 ignore next -- callback refs bind the scrollport during commit, before user input. */
-                  if (body !== null) clearLineMark(body)
-                }}
-              >
-                {state.wrap ? <IconNowrapFillRegular /> : <IconWrapFillRegular />}
-              </button>
-            </Tooltip>
+            <UiTooltip delayMs={500}>
+              <TooltipTrigger asChild>
+                <UiButton variant="ghost" size="icon-sm"
+                  type="button"
+                  className={css.tool}
+                  aria-pressed={wrap}
+                  aria-label={t('wrap.aria')}
+                  data-textpreview-tool="wrap"
+                  {...ariaHandlers}
+                >
+                  {wrap ? <IconNowrapFillRegular /> : <IconWrapFillRegular />}
+                </UiButton>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" portal={false}>{t(wrap ? 'wrap.disable' : 'wrap.enable')}</TooltipContent>
+            </UiTooltip>
           )}
           {content !== undefined && renderSlot('sidebar.right.tab.document.action', { content }, { entryKey: selected.id, hookContext: useTabInfo })}
           <span hidden>
-            <Tooltip label={t(state.autoRefresh ? 'autoRefresh.disable' : 'autoRefresh.enable')} side="bottom" delayMs={500}>
-              <button type="button" className={css.tool} aria-label={t('autoRefresh')}
-                aria-pressed={state.autoRefresh} data-textpreview-tool="auto-refresh"
-                onClick={() => { actions.toggledAutoRefresh(tab.id) }}>
-                {state.autoRefresh ? <IconPauseOutlineRegular /> : <IconPlayOutlineRegular />}
-              </button>
-            </Tooltip>
+            <UiTooltip delayMs={500}>
+              <TooltipTrigger asChild>
+                <UiButton variant="ghost" size="icon-sm" type="button" className={css.tool} aria-label={t('autoRefresh')}
+                  aria-pressed={state.autoRefresh} data-textpreview-tool="auto-refresh"
+                  {...autoRefreshHandlers}>
+                  {state.autoRefresh ? <IconPauseOutlineRegular /> : <IconPlayOutlineRegular />}
+                </UiButton>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" portal={false}>{t(state.autoRefresh ? 'autoRefresh.disable' : 'autoRefresh.enable')}</TooltipContent>
+            </UiTooltip>
           </span>
           {/* Preview and file-tree refresh controls own different reload lifecycles and locale namespaces. */}
           {/* jscpd:ignore-start */}
-          <Tooltip label={t('reload')} shortcutKeys={tab.refreshShortcut?.keys} side="bottom" delayMs={500}>
-            <button
-              type="button"
-              className={css.tool}
-              aria-label={t('reload')}
-              data-textpreview-tool="reload"
-              aria-keyshortcuts={tab.refreshShortcut?.aria}
-              onClick={reload}
-            >
-              <IconRefreshOutlineRegular />
-            </button>
-          </Tooltip>
+          <UiTooltip delayMs={500}>
+            <TooltipTrigger asChild>
+              <UiButton variant="ghost" size="icon-sm"
+                type="button"
+                className={css.tool}
+                aria-label={t('reload')}
+                data-textpreview-tool="reload"
+                aria-keyshortcuts={tab.refreshShortcut?.aria}
+                onClick={reload}
+              >
+                <IconRefreshOutlineRegular />
+              </UiButton>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" portal={false} shortcutKeys={tab.refreshShortcut?.keys}>{t('reload')}</TooltipContent>
+          </UiTooltip>
           {/* jscpd:ignore-end */}
         </>
       )}
@@ -427,9 +456,9 @@ export function TextPreview({
     >
       <div
         ref={bindBody}
-        className={clsx(css.body, state.wrap && css.wrap)}
+        className={clsx(css.body, wrap && css.wrap)}
         data-textpreview-body
-        data-textpreview-wrap={state.wrap ? '' : undefined}
+        data-textpreview-wrap={wrap ? '' : undefined}
         onScrollCapture={(event) => {
           const body = scrollport
           /* v8 ignore next -- callback refs bind the scrollport during commit, before user input. */
@@ -448,7 +477,7 @@ export function TextPreview({
           <LoadingIndicator label={t('loading')} />
         )}
         {content !== undefined && renderSlot('sidebar.right.tab.document', {
-          resourceAddress: tab.contentId, content, wrap: state.wrap, scrollportRef: bindScrollport,
+          resourceAddress: tab.contentId, content, wrap, scrollportRef: bindScrollport,
           addResource: add, setResources: set,
         }, {
           entryKey: selected.id, hookContext: useTabInfo,
@@ -458,14 +487,14 @@ export function TextPreview({
           ? (
             <p className={css.statusLine} data-textpreview-failed={current.failure.code}>
               <span>{failureLine(t, current.failure)}</span>
-              <button
+              <UiButton variant="ghost" size="sm"
                 type="button"
                 className={css.action}
                 data-textpreview-retry
-                onClick={loadNext}
+                {...buttonHandlers}
               >
                 {t('retry')}
-              </button>
+              </UiButton>
             </p>
           )
           : (
@@ -480,7 +509,7 @@ export function TextPreview({
               {emptyFailureRecourse(current.failure) === 'open' && fileOwner !== undefined
                 && renderSlot('sidebar.right.tab.document.unpreviewable', fileOwner)}
               {emptyFailureRecourse(current.failure) === 'retry' && (
-                <button
+                <UiButton variant="ghost" size="sm"
                   type="button"
                   className={css.retry}
                   data-textpreview-retry
@@ -488,20 +517,20 @@ export function TextPreview({
                 >
                   <IconRefreshOutlineRegular size={14} />
                   {t('retry')}
-                </button>
+                </UiButton>
               )}
             </div>
           ))}
         {mode === 'text-pages' && current !== undefined && loaded.length > 0 && !current.eof && current.failure === undefined && (
-          <button
+          <UiButton variant="ghost" size="sm"
             type="button"
             className={css.more}
             disabled={current.loading}
             data-textpreview-more
-            onClick={loadNext}
+            {...buttonHandlers2}
           >
             {current.loading ? <LoadingIndicator inline label={t('loading')} /> : t('loadMore')}
-          </button>
+          </UiButton>
         )}
       </div>
     </PreviewFrame>

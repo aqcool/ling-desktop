@@ -96,7 +96,7 @@ export interface SplitMinimums {
 
 /**
  * The minimums where no computed style can be read, mirroring
- * `dockkit.module.css`: `.splitRow > .divider` takes no layout width (its
+ * `dockkit.styles.ts`: `.splitRow > .divider` takes no layout width (its
  * hairline is painted over the seam); `.tab` is 80px of content plus
  * 10px + 10px of padding (content-box), 100px; 12px above and below one 13px
  * secondary line at 1.6 line-height — the inset a body draws for itself, as

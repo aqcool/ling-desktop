@@ -1,3 +1,4 @@
+import { desktopInstructions } from '../src/instructions.ts'
 import { mkdtemp, mkdir, readFile, writeFile, rm } from 'node:fs/promises'
 import * as fs from 'node:fs/promises'
 import * as atomic from '@deepseek-ai/dsh-atomic-write'
@@ -297,4 +298,18 @@ it('discards historical unlock eligibility on any first versioned write', async 
   expect(JSON.parse(await readFile(file.path, 'utf8'))).toEqual({
     version: '1', updates: { channel: 'stable', allowTestAuthPopupWindow: false },
   })
+})
+
+it('writes only the local instruction file and refuses stale or oversized edits', async () => {
+  const { root } = await fixture()
+  const instructions = desktopInstructions(root)
+  const path = join(root, 'AGENTS.md')
+  expect(await instructions.read()).toEqual({ content: '', maxBytes: 65536 })
+  expect(await instructions.save('', '中文')).toBe('saved')
+  await writeFile(path, 'external')
+  expect(await instructions.save('中文', 'stale')).toBe('conflict')
+  await expect(instructions.save('external', '中'.repeat(22000))).rejects.toThrow()
+  expect(await readFile(path, 'utf8')).toBe('external')
+  expect(await instructions.save('external', '')).toBe('saved')
+  expect(await readFile(path, 'utf8')).toBe('')
 })

@@ -1,6 +1,6 @@
 /** A real Office View and FF receiver, with only Host/engine and browser geometry replaced. */
+import { utilityRules } from '../../../../client/ui-theme/tests/stylesheet-scan.ts'
 import { officeLease } from './office-lease.client.ts'
-import { readFileSync } from 'node:fs'
 import { act, render } from '@testing-library/react'
 import { vi } from 'vitest'
 import { brandString } from '@deepseek-ai/dsh-brand'
@@ -10,8 +10,10 @@ import { OfficeConnection, type OfficePreviewRemote } from '../../src/client/con
 import { OfficeView, type Props } from '../../src/client/View.tsx'
 import type { PresentationAction } from '../../src/client/presentation-store.ts'
 import { en } from '../../src/client/locales.ts'
-import css from '../../src/client/Editor.module.css'
-import selectionCss from '../../src/client/Selection.module.css'
+import css from '../../src/client/Editor.styles.ts'
+import selectionCss from '../../src/client/Selection.styles.ts'
+
+const officeStyles = await utilityRules(...Object.values(css), ...Object.values(selectionCss))
 import { fakeVideoFrame, fakeFrameForwarding, fakeFullscreen } from './frame-forwarding.client.ts'
 import { mountEnvironment } from './mount-environment.client.ts'
 
@@ -104,12 +106,7 @@ export function officeViewFixture(kind: 'text' | 'spreadsheet' | 'presentation' 
   const host = document.createElement('div')
   document.body.append(host)
   const style = document.createElement('style')
-  style.textContent = ([['Editor', css], ['Selection', selectionCss]] as const).map(([file, classes]) =>
-    readFileSync(`${import.meta.dirname}/../../src/client/${file}.module.css`, 'utf8')
-      .replace(/\.([a-zA-Z][\w-]*)/g, (selector, name: string) => {
-        const mapped = classes[name]
-        return mapped === undefined ? selector : `.${mapped}`
-      })).join('\n')
+  style.textContent = officeStyles
   document.head.append(style)
   configure?.({ remote, lease, props, opened, fullscreen })
   const view = render(<OfficeView {...props} />, { container: host })

@@ -16,8 +16,11 @@ import type { SpeechReadiness } from './readiness.ts'
 import { Waveform } from './Waveform.tsx'
 import { VoiceSetupDialog } from './VoiceSetupDialog.tsx'
 import { NS } from './locales.ts'
-import { Button, IconCloseOutlineRegular, IconStopFillRegular, IconMicrophoneOutlineRegular, StateDot, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import css from './VoiceInput.module.css'
+import {
+  TooltipContent, UiButton, TooltipTrigger, UiTooltip, IconCloseOutlineRegular, IconStopFillRegular, IconMicrophoneOutlineRegular,
+  StateDot,
+} from '@deepseek-ai/dsh-client-ui-primitives/client'
+import css from './VoiceInput.styles.ts'
 
 /** Host calls injected without exposing a Cordis Context to React. */
 export interface VoiceInputActions {
@@ -207,12 +210,15 @@ export function VoiceInput({ sessionId, inputActions, locked, onActiveChange, cr
     applyLocalProvider(action.provider)
   }, [action, applyLocalProvider])
   if (!expanded) return <>
-    <Tooltip label={t(cloud ? 'dictateCloud' : 'dictate')} disabled={!usable} side="top" portal>
-      <span className={css.triggerAnchor}><Button className={css.trigger} size="sm" disabled={locked}
-        aria-label={t(usable ? 'start' : 'setupPrompt.trigger')} aria-haspopup={usable ? undefined : 'dialog'}
-        onMouseDown={preventTriggerMouseDown}
-        onClick={startOrSetup}><IconMicrophoneOutlineRegular size={18} /></Button></span>
-    </Tooltip>
+    <UiTooltip disabled={!usable}>
+      <TooltipTrigger asChild>
+        <span className={css.triggerAnchor}><UiButton type="button" variant="ghost" size="sm" className={css.trigger} disabled={locked}
+          aria-label={t(usable ? 'start' : 'setupPrompt.trigger')} aria-haspopup={usable ? undefined : 'dialog'}
+          onMouseDown={preventTriggerMouseDown}
+          onClick={startOrSetup}><IconMicrophoneOutlineRegular size={18} /></UiButton></span>
+      </TooltipTrigger>
+      <TooltipContent side="top" portal>{t(cloud ? 'dictateCloud' : 'dictate')}</TooltipContent>
+    </UiTooltip>
     <VoiceSetupDialog open={setupOpen && guidance !== null} kind={guidance ?? 'unavailable'}
       onDismiss={dismissSetup}
       onOpenDetails={navigable ? openSetupDetails : undefined}
@@ -220,21 +226,21 @@ export function VoiceInput({ sessionId, inputActions, locked, onActiveChange, cr
       onUseLocal={local === undefined ? undefined : applyLocal} t={t} />
   </>
   return <div className={css.captureRow} data-voice-activity={phase}>
-    <Button type="button" className={css.roundButton} size="sm" aria-label={t(pending ? 'discard' : 'cancel')}
-      onClick={cancel}><IconCloseOutlineRegular size={14} /></Button>
+    <UiButton variant="ghost" size="sm" type="button" className={css.roundButton} aria-label={t(pending ? 'discard' : 'cancel')}
+      onClick={cancel}><IconCloseOutlineRegular size={14} /></UiButton>
     {phase === 'recording' ? <Waveform recording={current.current?.capture} label={t('recording')} />
       : <span className={css.activityMessage} role="status" title={pending || message}>
         {(phase === 'requesting' || phase === 'transcribing') && <StateDot state="ongoing" />}
         {phase === 'feedback' ? message : t(phase === 'requesting' ? 'requesting'
           : provider?.preparation.phase === 'waking' ? 'wakingShort' : current.current?.cloud === true ? 'transcribingCloud' : 'transcribingShort')}</span>}
-    {phase === 'recording' && <Button type="button" className={css.roundButton} size="sm" aria-label={t('stop')}
-      onClick={stopRecording}><IconStopFillRegular size={14} /></Button>}
-    {phase === 'feedback' && action !== undefined && <Button className={css.inlineAction} size="sm" type="button"
+    {phase === 'recording' && <UiButton variant="ghost" size="sm" type="button" className={css.roundButton} aria-label={t('stop')}
+      onClick={stopRecording}><IconStopFillRegular size={14} /></UiButton>}
+    {phase === 'feedback' && action !== undefined && <UiButton variant="ghost" size="sm" className={css.inlineAction} type="button"
       onClick={action.kind === 'sign-in' ? requestSignIn : applyActionProvider}>
-      {t(action.kind === 'sign-in' ? 'signIn' : 'useLocal')}</Button>}
+      {t(action.kind === 'sign-in' ? 'signIn' : 'useLocal')}</UiButton>}
     {phase === 'feedback' && (pending
-      ? <Button className={css.inlineAction} size="sm" type="button" onClick={insertPending}>{t('insert')}</Button>
-      : <Button className={css.roundButton} size="sm" type="button" aria-label={t('retryRecording')} disabled={!usable || locked}
-        onClick={retryRecording}><IconMicrophoneOutlineRegular size={18} /></Button>)}
+      ? <UiButton variant="ghost" size="sm" className={css.inlineAction} type="button" onClick={insertPending}>{t('insert')}</UiButton>
+      : <UiButton variant="ghost" size="sm" className={css.roundButton} type="button" aria-label={t('retryRecording')} disabled={!usable || locked}
+        onClick={retryRecording}><IconMicrophoneOutlineRegular size={18} /></UiButton>)}
   </div>
 }

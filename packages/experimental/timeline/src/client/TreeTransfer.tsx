@@ -1,7 +1,11 @@
+import styles from './timeline.styles.ts'
 import { randomUUID } from '@deepseek-ai/dsh-util-crypto'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { Button, Modal } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import {
+  DialogContent, Dialog, DialogFooter, DialogHeader, DialogDescription, DialogTitle, UiCheckbox, UiLabel, UiButton,
+  UiInput,
+} from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { Checkpoint, CHECKPOINT_BYTES } from '../checkpoint.ts'
 import type { Tree, TimelineView } from '../records.ts'
@@ -134,104 +138,104 @@ export function TreeTransfer({
   let submitLabel = t('importTree')
   if (busy) submitLabel = t('saving')
   else if (mode === 'remove') submitLabel = t('deleteTree')
+  const chooseCheckpointHandlers = {
+    onChange: (event) => {
+      const selected = event.currentTarget.files?.[0]
+      event.currentTarget.value = ''
+      if (selected !== undefined) void read(selected)
+    },
+  } satisfies React.ComponentProps<typeof UiInput>
+  const checkboxHandlers = {
+    onCheckedChange: (checked) => {
+      setProceed(checked === true)
+      requestId.current = randomUUID()
+    },
+  } satisfies React.ComponentProps<typeof UiCheckbox>
+  const checkboxHandlers2 = {
+    onCheckedChange: (checked) => {
+      setCopy(checked === true)
+      requestId.current = randomUUID()
+    },
+  } satisfies React.ComponentProps<typeof UiCheckbox>
   return (
-    <Modal
-      open={mode !== null}
-      onClose={closeWhenIdle}
-      title={t(mode === 'remove' ? 'deleteTree' : 'importTree')}
-      closeLabel={t('cancel')}
-      className="timeline-transfer"
-      description={
-        remove ? t('deleteTreeHint', { title: tree.title }) : t('checkpointHint')
-      }
-      footer={
-        <>
-          {remove ? (
-            <Button
-              disabled={busy}
-              onClick={exportCurrentTree}
-            >
-              {t('exportTree')}
-            </Button>
-          ) : null}
-          <Button disabled={busy} onClick={close}>
-            {t('cancel')}
-          </Button>
-          <Button
-            variant={mode === 'remove' ? 'outline' : 'primary'}
-            className={mode === 'remove' ? 'timeline-delete' : undefined}
-            disabled={busy || running || submit === undefined}
-            onClick={submit === undefined ? undefined : confirmTransfer}
-          >
-            {submitLabel}
-          </Button>
-        </>
-      }
-    >
-      {mode === 'import' && (
-        <div className="timeline-transfer-options">
-          <input
-            ref={input}
-            type="file"
-            accept=".json,application/json"
-            hidden
-            aria-label={t('chooseCheckpoint')}
-            onChange={(event) => {
-              const selected = event.currentTarget.files?.[0]
-              event.currentTarget.value = ''
-              if (selected !== undefined) void read(selected)
-            }}
-          />
-          <Button
-            variant="outline"
-            disabled={busy}
-            data-modal-autofocus
-            onClick={chooseCheckpoint}
-          >
-            {t('chooseCheckpoint')}
-          </Button>
-          {file === null ? null : (
-            <div>
-              <strong>{file.checkpoint.toJson().title}</strong>
-              <p className="timeline-muted">{file.name}</p>
-              <p>
-                {t('taskCount', { count: file.checkpoint.tasks.length })} ·{' '}
-                {formatProgress(progress, decimals)}%
+    <Dialog open={mode !== null} onOpenChange={closeWhenIdle}>
+      <DialogContent aria-label={t(mode === 'remove' ? 'deleteTree' : 'importTree')} closeLabel={t('cancel')} className={'flex max-h-[calc(100dvh-48px)] flex-col overflow-hidden ' + (styles.timelineTransfer)}>
+        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
+          <DialogHeader className="pr-6">
+            <DialogTitle>{t(mode === 'remove' ? 'deleteTree' : 'importTree')}</DialogTitle>
+            <DialogDescription>{
+              remove ? t('deleteTreeHint', { title: tree.title }) : t('checkpointHint')
+            }</DialogDescription>
+          </DialogHeader>
+          <div>
+            {mode === 'import' && (
+              <div className={styles.timelineTransferOptions}>
+                <UiInput
+                  ref={input}
+                  type="file"
+                  accept=".json,application/json"
+                  hidden
+                  aria-label={t('chooseCheckpoint')}
+                  {...chooseCheckpointHandlers} />
+                <UiButton type="button" variant="outline"
+                  disabled={busy}
+                  data-modal-autofocus
+                  onClick={chooseCheckpoint}>
+                  {t('chooseCheckpoint')}
+                </UiButton>
+                {file === null ? null : (
+                  <div>
+                    <strong>{file.checkpoint.toJson().title}</strong>
+                    <p className={styles.timelineMuted}>{file.name}</p>
+                    <p>
+                      {t('taskCount', { count: file.checkpoint.tasks.length })} ·{' '}
+                      {formatProgress(progress, decimals)}%
+                    </p>
+                  </div>
+                )}
+                <UiLabel>
+                  <UiCheckbox
+                    disabled={busy}
+                    checked={proceed}
+                    {...checkboxHandlers} />
+                  {t('continueCheckpoint')}
+                </UiLabel>
+                <UiLabel>
+                  <UiCheckbox
+                    disabled={busy}
+                    checked={copy}
+                    {...checkboxHandlers2} />
+                  {t('copyCheckpoint')}
+                </UiLabel>
+              </div>
+            )}
+            {running ? <p role="status">{t('treeIdleRequired')}</p> : null}
+            {error === null ? null : (
+              <p className={styles.timelineError} role="alert">
+                {error}
               </p>
-            </div>
-          )}
-          <label>
-            <input
-              type="checkbox"
-              disabled={busy}
-              checked={proceed}
-              onChange={(event) => {
-                setProceed(event.currentTarget.checked)
-                requestId.current = randomUUID()
-              }}
-            />
-            {t('continueCheckpoint')}
-          </label>
-          <label>
-            <input
-              type="checkbox"
-              disabled={busy}
-              checked={copy}
-              onChange={(event) => {
-                setCopy(event.currentTarget.checked)
-                requestId.current = randomUUID()
-              }}
-            />
-            {t('copyCheckpoint')}
-          </label>
+            )}
+          </div>
         </div>
-      )}
-      {running ? <p role="status">{t('treeIdleRequired')}</p> : null}
-      {error === null ? null : (
-        <p className="timeline-error" role="alert">
-          {error}
-        </p>
-      )}
-    </Modal>
+        <DialogFooter>
+          {remove ? (
+            <UiButton type="button" variant="ghost"
+              disabled={busy}
+              onClick={exportCurrentTree}>
+              {t('exportTree')}
+            </UiButton>
+          ) : null}
+          <UiButton type="button" variant="ghost" disabled={busy} onClick={close}>
+            {t('cancel')}
+          </UiButton>
+          <UiButton type="button" variant={mode === 'remove' ? 'outline' : 'default'}
+            className={mode === 'remove' ? styles.timelineDelete : undefined}
+            disabled={busy || running || submit === undefined}
+            onClick={submit === undefined ? undefined : confirmTransfer}>
+            {submitLabel}
+          </UiButton>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   )
 }

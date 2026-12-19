@@ -10,7 +10,7 @@ import { chromium, type Browser } from 'playwright'
 import { expect, it, onTestFinished } from 'vitest'
 import { startHttpMcpFixture, type HttpMcpFixture } from '../../../packages/mcp/mcp-client/tests/http-fixture.ts'
 import { launchWebScaffold, type WebScaffold } from './scaffold.ts'
-import { connectFreshWorkspaceZh, ZH_BROWSER_LOCALE } from './support.ts'
+import { connectFreshWorkspaceZh, openSettings, ZH_BROWSER_LOCALE } from './support.ts'
 
 const BUNDLE = '@deepseek-ai/dsh-client-ui-connectors'
 const ROW = 'mcp-server-fixture'
@@ -84,7 +84,12 @@ it('opens a server\'s page under the Plugins page\'s crumb, adds a remote server
   expect(await home('.credentials.yaml')).toContain('MCP_FIXTURE_TOKEN: fixture-token')
 
   const enabled = (checked: boolean) => row.getByRole('switch', { name: '启用 fixture', exact: true, checked })
-  await enabled(true).click()
+  await openSettings(page, 'zh')
+  const settings = page.getByRole('dialog', { name: '设置', exact: true })
+  await settings.getByRole('button', { name: '自定义 MCP 服务器', exact: true }).click()
+  await settings.getByRole('switch', { name: '启用 fixture', checked: true }).click()
+  await settings.getByRole('switch', { name: '启用 fixture', checked: false }).waitFor()
+  await page.keyboard.press('Escape')
   await enabled(false).waitFor()
   expect(await patched()).toEqual([added, { id: ROW, disabled: true }])
   await enabled(false).click()

@@ -3,14 +3,14 @@
  * billed, which languages are read, and where the service is documented.
  */
 import { useCallback, useEffect, useId, useState } from 'react'
-import { Button, IconWarningOutlineRegular, Toast } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { NativeSelectOption, NativeSelect, UiLabel, UiButton, IconWarningOutlineRegular, Toast } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type {} from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
 import type { HostObservable, InjectFace, PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ReadAloudStatus } from '@deepseek-ai/dsh-read-aloud/types'
 import type { NS, ReadAloudKey } from './locales.ts'
 import { ReadControl } from './ReadControl.tsx'
 import type { ReaderState, ReadingNotice, SampleTarget } from './reader.ts'
-import css from './ReadAloud.module.css'
+import css from './ReadAloud.styles.ts'
 
 /** Entry-injected availability, audition state, and the verbs of the section. */
 export interface ReadAloudSettingsInjected {
@@ -105,24 +105,27 @@ export function ReadAloudSettings(props: ReadAloudSettingsProps) {
     if (synthesis === undefined) return
     toggleSample({ voice: synthesis.voice, language: t('settings.sampleLanguage'), sampleRate: synthesis.sampleRate })
   }, [synthesis, t, toggleSample])
+  const nativeSelectHandlers = {
+    onChange: (event) => { void choose(event.target.value) },
+  } satisfies React.ComponentProps<typeof NativeSelect>
   return (
     <div className={css.settings}>
       {state === 'sign-in-required' && (
         <p className={css.status} role="status">
           <span>{t('settings.signInRequired')}</span>
-          {canSignIn && <Button size="sm" onClick={signIn}>{t('settings.signIn')}</Button>}
+          {canSignIn && <UiButton type="button" variant="ghost" size="sm" onClick={signIn}>{t('settings.signIn')}</UiButton>}
         </p>
       )}
       {state === 'unavailable' && <p className={css.status} role="status">{t('settings.unavailable')}</p>}
       {synthesis !== undefined && (
         <div className={css.voice}>
-          <label htmlFor={field}>{t('settings.voice')}</label>
-          <select id={field} value={synthesis.voice} disabled={saving} onChange={(event) => { void choose(event.target.value) }}>
+          <UiLabel htmlFor={field}>{t('settings.voice')}</UiLabel>
+          <NativeSelect id={field} value={synthesis.voice} disabled={saving} {...nativeSelectHandlers}>
             {synthesis.voices.map((voice) => {
               const name = VOICE_NAMES.get(voice)
-              return <option key={voice} value={voice}>{name === undefined ? voice : t(name)}</option>
+              return <NativeSelectOption key={voice} value={voice}>{name === undefined ? voice : t(name)}</NativeSelectOption>
             })}
-          </select>
+          </NativeSelect>
           <ReadControl
             phase={phase}
             idleLabel={t('settings.sample')}

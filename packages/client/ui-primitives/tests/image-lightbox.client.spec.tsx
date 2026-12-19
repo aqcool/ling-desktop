@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render } from '@testing-library/react'
 import { useState } from 'react'
 import { ImageLightbox } from '../src/client/ImageLightbox.tsx'
-import { Menu } from '../src/client/Menu.tsx'
+import { Menu } from './fixtures/Menu.tsx'
 
 afterEach(cleanup)
 
@@ -51,7 +51,7 @@ describe('ImageLightbox', () => {
     const view = render(<ImageLightbox src="blob:original" alt="原图" labels={labels} onClose={onClose} />)
     fireEvent.mouseDown(view.getByRole('img'))
     expect(onClose).not.toHaveBeenCalled()
-    const mask = document.querySelector('[aria-hidden="true"]') as HTMLElement
+    const mask = document.querySelector('[data-slot="dialog-overlay"]') as HTMLElement
     fireEvent.mouseDown(mask)
     expect(onClose).toHaveBeenCalledTimes(1)
   })

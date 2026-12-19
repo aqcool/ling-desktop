@@ -1,5 +1,5 @@
 /** Pure terminal-card derivation from raw Tool call and result fields. @module */
-import type { TerminalBlockLabels, TerminalBlockProps } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import type { AiTerminalProps, TerminalBlockLabels, TerminalBlockProps } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { TranslateNS } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { isAbsoluteWorkspacePath, resolveWorkspacePath } from '@deepseek-ai/dsh-util-workspace-path'
 import { hasSpillNotice } from '@deepseek-ai/dsh-spill-policy/notice'
@@ -55,6 +55,7 @@ export interface TerminalCardModel {
 }
 
 interface LocalizedTerminalCardModel {
+  readonly foreground?: AiTerminalProps
   readonly card: Pick<TerminalBlockProps, 'command' | 'cwd' | 'output' | 'exitCode' | 'signal' | 'running' | 'background'>
   readonly description: string | undefined
 }
@@ -71,7 +72,18 @@ export function localizeTerminalCardModel(
   t: TranslateNS<'conversation'>,
 ): LocalizedTerminalCardModel {
   if (model.copy.kind === 'shell') {
+    const { cwd, output, exitCode, signal, background, running } = model.card
+    // The native terminal assumes an exit code and doesn't decode ANSI output.
+    const foreground = !background && signal === undefined && (running || typeof exitCode === 'number')
+      && !output?.includes('\u001b')
     return {
+      ...(foreground ? { foreground: {
+        // The outer tool row already owns disclosure. Keep the full output scrollable.
+        tailLines: Infinity,
+        command: model.copy.command, cwd: cwd ?? '', output: output ?? '',
+        state: running ? 'input-available' : exitCode === 0 ? 'output-available' : 'output-error',
+        ...(typeof exitCode === 'number' ? { exitCode } : {}),
+      } } : {}),
       card: { command: model.copy.command, ...model.card },
       description: model.copy.description,
     }

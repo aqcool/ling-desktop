@@ -1,14 +1,44 @@
 /** Shared file comparison for the turn-tail hover preview and Sidebar review. */
 import { useMemo, useRef } from 'react'
 import type { ReactNode, UIEvent } from 'react'
-import { Button, languageForPath, useCodeHighlighter } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, languageForPath, useCodeHighlighter } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { CodeHighlighter, HighlightSpan } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { WorkspaceDiffHunk } from '@deepseek-ai/dsh-workspace-changes/types'
 import type { ChangesDiff } from '../changes.ts'
 import type { ChangesDiffState } from './changes-diff.ts'
 import type { NS } from './locales.ts'
-import css from './FileDiff.module.css'
+
+/** Shared outer container classes for diff previews and review tabs. */
+export const DIFF_ROOT_CLASS = 'box-border flex min-h-0 w-full flex-col text-foreground [--diff-empty-fill:color-mix(in_srgb,var(--accent)_50%,transparent)]'
+
+/** Shared header bar classes for diff previews and review tabs. */
+export const DIFF_HEADER_CLASS = 'flex h-9 flex-none items-center gap-1 border-b border-border px-2.5'
+
+/** Shared status message classes for diff loading, missing, and error states. */
+export const DIFF_STATUS_CLASS = 'm-0 flex items-center gap-3 p-4 text-sm text-muted-foreground'
+
+const HUNK_CLASS = 'mb-2'
+const HUNK_HEADER_CLASS = 'px-4 py-1 whitespace-pre text-muted-foreground'
+const NUMBER_BASE_CLASS = "pr-2 text-right select-none [body[data-code-display^='plain']_&]:invisible [body[data-code-display^='plain']_&]:p-0"
+const EMPTY_CLASS = 'bg-[var(--diff-empty-fill)]'
+
+const KIND_CLASS: Record<DiffRow['kind'], string> = {
+  add: '[--diff-gutter-fill:color-mix(in_oklab,_var(--color-green-500)_10%,_transparent)] [--diff-marker:var(--color-green-500)] bg-[color-mix(in_oklab,_var(--color-green-500)_10%,_transparent)]',
+  del: '[--diff-gutter-fill:color-mix(in_oklab,_var(--destructive)_10%,_transparent)] [--diff-marker:var(--destructive)] bg-[color-mix(in_oklab,_var(--destructive)_10%,_transparent)]',
+  context: '',
+}
+
+function numberClass(kind: DiffRow['kind'] | undefined): string {
+  if (kind === 'add' || kind === 'del') {
+    return `${NUMBER_BASE_CLASS} bg-[var(--diff-gutter-fill)] text-[var(--diff-marker)] first:shadow-[inset_3px_0_0_var(--diff-marker)]`
+  }
+  return `${NUMBER_BASE_CLASS} text-muted-foreground`
+}
+
+function signClass(kind: DiffRow['kind']): string {
+  return kind === 'add' || kind === 'del' ? 'text-center select-none text-[var(--diff-marker)]' : 'text-center select-none'
+}
 
 /** Maximum rendered lines per comparison. */
 export const MAX_RENDERED_LINES = 5000
@@ -51,8 +81,13 @@ function hunkHighlights(hunk: WorkspaceDiffHunk, highlighter: CodeHighlighter): 
   return { old: highlightedSide(rows, 'old', highlighter), new: highlightedSide(rows, 'new', highlighter) }
 }
 
-function DiffText({ text, spans }: { text: string; spans: readonly HighlightSpan[] | undefined }): ReactNode {
-  return <span className={css.text} data-diff-code={spans === undefined ? undefined : ''}>
+function DiffText({ text, spans, muted, wrap }: {
+  text: string
+  spans: readonly HighlightSpan[] | undefined
+  muted?: boolean
+  wrap?: boolean
+}): ReactNode {
+  return <span className={`pr-4${muted ? ' text-muted-foreground' : ''}${wrap ? ' wrap-anywhere' : ''}`} data-diff-code={spans === undefined ? undefined : ''}>
     {spans === undefined ? text : spans.map((span, index) => <span key={index} style={span.style}>{span.text}</span>)}
   </span>
 }
@@ -144,13 +179,13 @@ export function FileDiff({ state, split, wrap, retry, t }: {
   wrap: boolean
   retry: () => void
 } & PropsLocale<typeof NS>): ReactNode {
-  if (state === undefined || state === 'loading') return <p className={css.status} role="status">{t('diff.loading')}</p>
-  if (state === 'missing') return <p className={css.status}>{t('diff.missing')}</p>
+  if (state === undefined || state === 'loading') return <p className={DIFF_STATUS_CLASS} role="status">{t('diff.loading')}</p>
+  if (state === 'missing') return <p className={DIFF_STATUS_CLASS}>{t('diff.missing')}</p>
   if (state === 'error') {
-    return <div className={css.status}><span>{t('diff.error')}</span><Button size="sm" onClick={retry}>{t('presented.retry')}</Button></div>
+    return <div className={DIFF_STATUS_CLASS}><span>{t('diff.error')}</span><UiButton type="button" variant="ghost" size="sm" onClick={retry}>{t('presented.retry')}</UiButton></div>
   }
-  if (state.kind === 'binary') return <p className={css.status}>{t('diff.binary')}</p>
-  if (state.kind === 'oversized') return <p className={css.status}>{t('diff.oversized')}</p>
+  if (state.kind === 'binary') return <p className={DIFF_STATUS_CLASS}>{t('diff.binary')}</p>
+  if (state.kind === 'oversized') return <p className={DIFF_STATUS_CLASS}>{t('diff.oversized')}</p>
   const hasAdditions = state.hunks.some(hunk => hunk.lines.some(line => line.startsWith('+')))
   const hasDeletions = state.hunks.some(hunk => hunk.lines.some(line => line.startsWith('-')))
   const oneSided = hasAdditions !== hasDeletions
@@ -192,20 +227,20 @@ function SplitColumns({ hunks, highlights }: { hunks: readonly WorkspaceDiffHunk
     }
   }
   return (
-    <div className={css.columns}>
+    <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       {(['left', 'right'] as const).map(side => (
-        <div key={side} className={css.column} data-diff-side={side}
+        <div key={side} className={`grid min-w-0 grid-cols-[minmax(max-content,100%)] content-start overflow-x-scroll overscroll-none${side === 'right' ? ' border-l border-solid border-input' : ''}`} data-diff-side={side}
           ref={(element) => { columns.current[side] = element }} onScroll={follow(side)}>
           {paired.map((hunk, position) => (
-            <section key={position} className={css.hunk}>
-              <div className={css.hunkHeader} data-diff-hunk-header>{hunk.header}</div>
+            <section key={position} className={HUNK_CLASS}>
+              <div className={HUNK_HEADER_CLASS} data-diff-hunk-header>{hunk.header}</div>
               {hunk.rows.map((row, at) => {
                 const cell = row[side]
                 const spans = cell === undefined ? undefined : highlights[position]?.[side === 'left' ? 'old' : 'new']?.get(cell.no)
                 return (
-                  <div key={at} className={`${css.sideLine} ${cell === undefined ? css.empty : css[cell.kind]}`} data-diff-line={splitRowKind(row)}>
-                    <span className={css.number}>{cell?.no ?? ''}</span>
-                    <DiffText text={cell?.text ?? ''} spans={spans} />
+                  <div key={at} className={`box-border grid min-h-[22px] w-max min-w-full grid-cols-[var(--ling-gutter,3.5em)_max-content] leading-5.5 whitespace-pre ${cell === undefined ? EMPTY_CLASS : KIND_CLASS[cell.kind]}`} data-diff-line={splitRowKind(row)}>
+                    <span className={numberClass(cell?.kind)}>{cell?.no ?? ''}</span>
+                    <DiffText text={cell?.text ?? ''} spans={spans} muted={cell?.kind === 'context'} />
                   </div>
                 )
               })}
@@ -224,31 +259,35 @@ function TextDiff({ diff, split, wrap, t }: { diff: Extract<ChangesDiff, { kind:
   const highlighter = useCodeHighlighter(languageForPath(diff.path))
   const highlights = useMemo(() => hunks.map(hunk => hunkHighlights(hunk, highlighter)), [hunks, highlighter])
   return (
-    <div className={css.body} data-review-view={split ? 'split' : 'unified'} data-review-wrap={wrap || undefined}>
-      {note !== undefined && <p className={css.note} data-diff-note={hunks.length === 0 ? 'empty' : 'metadata'}>{t(note)}</p>}
-      {diff.coarse && <p className={css.note} data-diff-coarse>{t('diff.coarse')}</p>}
-      {truncated && <p className={css.note} data-diff-truncated>{t('diff.truncated', { count: String(MAX_RENDERED_LINES) })}</p>}
+    <div
+      className={`min-h-0 flex-1 overflow-auto pt-2 pb-4 text-[length:var(--dsh-code-font-size,var(--text-xs))] leading-normal font-mono font-normal [body[data-code-display^='plain']_&]:[--ling-gutter:0px] ${!split && !wrap ? 'grid grid-cols-[minmax(max-content,100%)] content-start' : 'flex flex-col'}`}
+      data-review-view={split ? 'split' : 'unified'}
+      data-review-wrap={wrap || undefined}
+    >
+      {note !== undefined && <p className="m-0 px-4 pt-1 pb-2 text-sm font-normal font-sans text-muted-foreground" data-diff-note={hunks.length === 0 ? 'empty' : 'metadata'}>{t(note)}</p>}
+      {diff.coarse && <p className="m-0 px-4 pt-1 pb-2 text-sm font-normal font-sans text-muted-foreground" data-diff-coarse>{t('diff.coarse')}</p>}
+      {truncated && <p className="m-0 px-4 pt-1 pb-2 text-sm font-normal font-sans text-muted-foreground" data-diff-truncated>{t('diff.truncated', { count: String(MAX_RENDERED_LINES) })}</p>}
       {split && !wrap ? <SplitColumns hunks={hunks} highlights={highlights} /> : hunks.map((hunk, position) => {
         const highlighted = highlights[position]
-        return <section key={position} className={css.hunk}>
-          <div className={css.hunkHeader} data-diff-hunk-header>{hunkHeader(hunk)}</div>
+        return <section key={position} className={HUNK_CLASS}>
+          <div className={HUNK_HEADER_CLASS} data-diff-hunk-header>{hunkHeader(hunk)}</div>
           {split ? splitRows(hunk).map((row, at) => (
-            <div key={at} className={css.splitLine} data-diff-line={splitRowKind(row)}>
-              <span className={`${css.cell} ${row.left === undefined ? css.empty : css[row.left.kind]}`}>
-                <span className={css.number}>{row.left?.no ?? ''}</span>
-                <DiffText text={row.left?.text ?? ''} spans={row.left === undefined ? undefined : highlighted?.old?.get(row.left.no)} />
+            <div key={at} className={`grid min-h-[22px] grid-cols-[minmax(0,1fr)_minmax(0,1fr)] leading-5.5 ${wrap ? 'whitespace-pre-wrap' : 'whitespace-pre'}`} data-diff-line={splitRowKind(row)}>
+              <span className={`box-border grid min-w-0 grid-cols-[var(--ling-gutter,3.5em)_minmax(0,1fr)] ${row.left === undefined ? EMPTY_CLASS : KIND_CLASS[row.left.kind]}`}>
+                <span className={numberClass(row.left?.kind)}>{row.left?.no ?? ''}</span>
+                <DiffText text={row.left?.text ?? ''} spans={row.left === undefined ? undefined : highlighted?.old?.get(row.left.no)} muted={row.left?.kind === 'context'} wrap={wrap} />
               </span>
-              <span className={`${css.cell} ${row.right === undefined ? css.empty : css[row.right.kind]}`}>
-                <span className={css.number}>{row.right?.no ?? ''}</span>
-                <DiffText text={row.right?.text ?? ''} spans={row.right === undefined ? undefined : highlighted?.new?.get(row.right.no)} />
+              <span className={`box-border grid min-w-0 grid-cols-[var(--ling-gutter,3.5em)_minmax(0,1fr)] border-l border-solid border-input ${row.right === undefined ? EMPTY_CLASS : KIND_CLASS[row.right.kind]}`}>
+                <span className={numberClass(row.right?.kind)}>{row.right?.no ?? ''}</span>
+                <DiffText text={row.right?.text ?? ''} spans={row.right === undefined ? undefined : highlighted?.new?.get(row.right.no)} muted={row.right?.kind === 'context'} wrap={wrap} />
               </span>
             </div>
           )) : hunkRows(hunk).map((row, at) => (
-            <div key={at} className={`${css.line} ${css[row.kind]}`} data-diff-line={row.kind}>
-              <span className={css.number}>{row.old ?? ''}</span>
-              <span className={css.number}>{row.new ?? ''}</span>
-              <span className={css.sign}>{row.kind === 'add' ? '+' : row.kind === 'del' ? '-' : ' '}</span>
-              <DiffText text={row.text} spans={row.kind === 'add' ? highlighted?.new?.get(row.new as number) : highlighted?.old?.get(row.old as number)} />
+            <div key={at} className={`box-border grid min-h-[22px] grid-cols-[var(--ling-gutter,3.5em)_var(--ling-gutter,3.5em)_1.2em_minmax(0,1fr)] leading-5.5 ${wrap ? 'whitespace-pre-wrap' : 'whitespace-pre'} ${KIND_CLASS[row.kind]}`} data-diff-line={row.kind}>
+              <span className={numberClass(row.kind)}>{row.old ?? ''}</span>
+              <span className={numberClass(row.kind)}>{row.new ?? ''}</span>
+              <span className={signClass(row.kind)}>{row.kind === 'add' ? '+' : row.kind === 'del' ? '-' : ' '}</span>
+              <DiffText text={row.text} spans={row.kind === 'add' ? highlighted?.new?.get(row.new as number) : highlighted?.old?.get(row.old as number)} muted={row.kind === 'context'} wrap={wrap} />
             </div>
           ))}
         </section>

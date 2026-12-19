@@ -8,21 +8,15 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
-const css = readFileSync(fileURLToPath(new URL('../src/client/skeleton/ConversationRoot.module.css', import.meta.url)), 'utf8')
-  .replace(/\/\*[\s\S]*?\*\//g, ' ')
+import { utilityProperties } from '../../ui-theme/tests/stylesheet-scan.ts'
+import styles from '../src/client/skeleton/ConversationRoot.styles.ts'
 
-/** Declarations of the rule with exactly this selector, with whitespace collapsed. */
-function declarationsOf(selector: string): Record<string, string> {
-  const rule = new RegExp(`(?:^|[{}])\\s*${selector.replace(/[.[\]():*+^$\\'=]/g, '\\$&')}\\s*\\{([^{}]*)\\}`).exec(css)
-  if (rule === null) throw new Error(`ConversationRoot.module.css has no \`${selector}\` rule`)
-  return Object.fromEntries((rule[1] ?? '').split(';').map(part => part.trim()).filter(Boolean).map((part): [string, string] => {
-    const colon = part.indexOf(':')
-    return [part.slice(0, colon).trim(), part.slice(colon + 1).replace(/\s+/g, ' ').replace(/\( /g, '(').replace(/ \)/g, ')').trim()]
-  }))
-}
+const css = Object.values(styles).join(' ')
+const theme = readFileSync(new URL('../../ui-theme/src/styles/tailwind.css', import.meta.url), 'utf8')
+const widthControlsSource = readFileSync(fileURLToPath(new URL('../src/client/skeleton/ConversationWidthControls.tsx', import.meta.url)), 'utf8')
 
 describe('Conversation body end reserve', () => {
-  const body = declarationsOf('.body')
+  const body = utilityProperties(styles.body)
 
   it('derives the largest reserve and the inset from the scrollport width, the content width, and the side inset', () => {
     expect(body['--dsh-composer-side-clearance']).toBe('16px')
@@ -38,15 +32,16 @@ describe('Conversation body end reserve', () => {
     expect(body['--dsh-chat-end-inset']).toBe('var(--dsh-chat-end-inset-resolved)')
     // The one derivation: the scrollport and the width handles read the inset the body publishes.
     expect(css.match(/--dsh-chat-end-inset-resolved:/g)).toHaveLength(1)
-    for (const selector of ['.scrollBody', '.widthHandle']) expect(declarationsOf(selector)['--dsh-chat-end-inset'], selector).toBeUndefined()
+    expect(utilityProperties(styles.scrollBody)['--dsh-chat-end-inset']).toBeUndefined()
+    expect(widthControlsSource).not.toContain('--dsh-chat-end-inset:')
   })
 
   it('keeps the continuously varying lengths on the body and publishes resolved lengths to its descendants', () => {
     // Registered without inheritance: a resize that changes them every frame restyles the body alone. The end
     // inset inherits; it changes only when a surface asks for room or the room it gets changes.
-    const registered = Object.fromEntries([...css.matchAll(/@property\s+(--[\w-]+)\s*\{([^{}]*)\}/g)]
+    const registered = Object.fromEntries([...theme.matchAll(/@property\s+(--[\w-]+)\s*\{([^{}]*)\}/g)]
       .map((match): [string, string] => [match[1] ?? '', (match[2] ?? '').replace(/\s+/g, ' ').trim()]))
-    expect(registered).toEqual({
+    expect(registered).toMatchObject({
       '--dsh-conversation-column-width': "syntax: '<length>'; inherits: false; initial-value: 0px;",
       '--dsh-conversation-viewport-width': "syntax: '<length>'; inherits: false; initial-value: 0px;",
       '--dsh-chat-user-width': "syntax: '*'; inherits: false;",
@@ -98,23 +93,18 @@ describe('Conversation body end reserve', () => {
   })
 
   it('pads the scrollport end by the inset and makes no room in an embedded occurrence', () => {
-    expect(declarationsOf('.scrollBody')['padding-inline-end']).toBe('var(--dsh-chat-end-inset)')
+    expect(utilityProperties(styles.scrollBody)['padding-inline-end']).toBe('var(--dsh-chat-end-inset)')
     // The inset applies at once: the scrollport declares no transition at rest.
-    expect(declarationsOf('.scrollBody')['transition']).toBeUndefined()
-    const embedded = declarationsOf('.embeddedBody')
+    expect(utilityProperties(styles.scrollBody)['transition']).toBeUndefined()
+    const embedded = utilityProperties(styles.embeddedBody)
     expect([embedded['--dsh-chat-end-reserve-max'], embedded['--dsh-chat-end-inset']]).toEqual(['0px', '0px'])
   })
 
   it('moves each width handle with the column and sizes it from the gutter on its own side', () => {
     // Half the inset toward the start edge, as the column's center moves; the start gutter loses that half and the end gutter gains it.
-    expect(declarationsOf(".widthHandle[data-side='left']")).toEqual({
-      right: 'calc(50% + var(--dsh-chat-end-inset) / 2 + var(--dsh-chat-content-width) / 2 + 24px)',
-      width: 'min(10px, calc((100% - var(--dsh-chat-end-inset) - var(--dsh-chat-content-width)) / 2 - 24px - 24px))',
-    })
-    expect(declarationsOf(".widthHandle[data-side='right']")).toEqual({
-      left: 'calc(50% - var(--dsh-chat-end-inset) / 2 + var(--dsh-chat-content-width) / 2 + 24px)',
-      width: 'min(10px, calc((100% + var(--dsh-chat-end-inset) - var(--dsh-chat-content-width)) / 2 - 24px - 24px))',
-    })
-    expect(declarationsOf('.widthHandle')['width']).toBeUndefined()
+    expect(widthControlsSource).toContain('data-[side=left]:right-[calc(50%+var(--dsh-chat-end-inset)/2+var(--dsh-chat-content-width)/2+24px)]')
+    expect(widthControlsSource).toContain('data-[side=left]:w-[min(10px,calc((100%-var(--dsh-chat-end-inset)-var(--dsh-chat-content-width))/2-24px-24px))]')
+    expect(widthControlsSource).toContain('data-[side=right]:left-[calc(50%-var(--dsh-chat-end-inset)/2+var(--dsh-chat-content-width)/2+24px)]')
+    expect(widthControlsSource).toContain('data-[side=right]:w-[min(10px,calc((100%+var(--dsh-chat-end-inset)-var(--dsh-chat-content-width))/2-24px-24px))]')
   })
 })

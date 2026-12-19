@@ -37,10 +37,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import clsx from 'clsx'
 import {
-  Button, IconCheckOutlineRegular, IconChevronRightOutlineRegular, IconEditOutlineRegular, IconFolderCloseRegular, IconFolderOpenRegular,
-  IconPlusOutlineRegular, Modal,
+  DialogContent, Dialog, DialogTitle, UiButton, UiInput, IconCheckOutlineRegular, IconChevronRightOutlineRegular,
+  IconEditOutlineRegular, IconFolderCloseRegular, IconFolderOpenRegular, IconPlusOutlineRegular,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import css from './DirectoryBrowser.module.css'
 
 /** One directory row: a listed child or a breadcrumb ancestor. */
 export interface DirectoryBrowserEntry {
@@ -297,35 +296,43 @@ function LevelColumn({ entries, selectedPath, busy, onPick, showHidden, filterPr
 }) {
   const visible = visibleEntries(entries, selectedPath, showHidden, filterPrefix)
   return (
-    <div className={css.column} role="list">
+    <div className="flex flex-col gap-0.5 flex-1 min-w-[256px] overflow-y-auto pr-2" role="list">
       {visible.map((entry) => {
         const selected = entry.path === selectedPath
+        const buttonHandlers = {
+          onMouseDown: pathEditing ? (event) => { event.preventDefault() } : undefined,
+          onClick: () => { onPick(entry) },
+        } satisfies React.ComponentProps<typeof UiButton>
         return (
           // The wrapper carries the list semantics; the row keeps its NATIVE
           // button role so assistive technology exposes an actionable control.
-          <span key={entry.path} role="listitem" className={css.rowSeat}>
-            <button
+          <span key={entry.path} role="listitem" className="flex flex-none">
+            <UiButton variant="ghost" size="sm"
               type="button"
               aria-current={selected || undefined}
-              className={clsx(css.row, selected && css.rowSelected)}
+              className={clsx(
+                'w-full flex items-center justify-start gap-1 h-7 flex-none p-1 text-left font-normal',
+                selected
+                  ? 'bg-[var(--secondary,var(--accent))] hover:bg-[var(--secondary,var(--accent))]'
+                  : 'bg-transparent hover:bg-accent',
+              )}
               disabled={busy}
               // While the path editor is open, keep focus in it: a focus
               // steal on mousedown would blur the editor and (in engines
               // where the blur lands before our guards) drop this click.
               // Outside editing, rows keep native focus behavior.
-              onMouseDown={pathEditing ? (event) => { event.preventDefault() } : undefined}
+              {...buttonHandlers}
               // Editing-time focus parking happens after commit (the
               // DirectoryBrowser refocus effect): a right-pane pick replaces
               // this very column, so focusing the clicked node here would
               // still fall to body.
-              onClick={() => { onPick(entry) }}
             >
               {selected
-                ? <IconFolderOpenRegular size={16} className={css.rowIconSelected} />
-                : <IconFolderCloseRegular size={16} className={css.rowIcon} />}
-              <span className={css.rowName}>{entry.name}</span>
-              <IconChevronRightOutlineRegular size={12} className={css.rowChevron} />
-            </button>
+                ? <IconFolderOpenRegular size={16} className="flex-none text-primary" />
+                : <IconFolderCloseRegular size={16} className="flex-none text-muted-foreground" />}
+              <span className="flex-1 min-w-0 truncate text-sm leading-5 font-normal text-foreground">{entry.name}</span>
+              <IconChevronRightOutlineRegular size={12} className="flex-none text-muted-foreground" />
+            </UiButton>
           </span>
         )
       })}
@@ -844,294 +851,296 @@ export function DirectoryBrowser({ open, listDirectory, create, onOpen, onClose,
   // a different path is displayed.
   const draftPending = pathDraft !== null
 
+  const buttonHandlers = {
+    onClick: () => {
+    // Opening the editor supersedes any pending listing: a
+    // settlement landing before the first keystroke would
+    // otherwise close the editor via navigate's draft reset.
+      supersede()
+      setLoading(false)
+      previewSuspended.current = false
+      // Seed with a trailing separator so typing immediately
+      // continues into child names (and prefix-filters below).
+      // No listed level means nothing to seed from (the editor
+      // is the recovery path for a failed home listing).
+      if (parent === null) {
+        setPathDraft('')
+        return
+      }
+      const base = selected?.path ?? parent.path
+      const sep = separatorOf(parent)
+      setPathDraft(base.endsWith(sep) ? base : `${base}${sep}`)
+    },
+  } satisfies React.ComponentProps<typeof UiButton>
+  const inputHandlers = {
+    onChange: (event) => {
+    // Editing the draft supersedes any in-flight navigation:
+    // its completion must neither clear the newer text nor
+    // repopulate the view with the older path.
+      supersede()
+      setLoading(false)
+      // A fresh edit releases the submission hold: the panes
+      // may follow the new text wherever it points.
+      previewSuspended.current = false
+      setPathDraft(event.target.value)
+    },
+    onKeyDown: (event) => {
+      if (event.key === 'Enter' && !composingRef.current) {
+        event.preventDefault()
+        // Trim only detects a blank draft; the Host gets the
+        // original text — a real directory name may end in
+        // whitespace, and trimming would list its sibling.
+        if (pathDraft !== null && pathDraft.trim() !== '') {
+          // Success will unmount the still-focused input; park
+          // focus on the returning crumb edit zone (a failure
+          // keeps the editor, so the flag waits until close).
+          refocusEditZone.current = true
+          // The submitted path owns the view now: a debounce
+          // timer still pending from these keystrokes would
+          // otherwise supersede this navigation and land the
+          // draft's parent directory instead.
+          previewSuspended.current = true
+          navigate(pathDraft)
+        }
+      }
+    },
+  } satisfies React.ComponentProps<typeof UiInput>
+  const buttonHandlers2 = {
+    onMouseDown: draftPending ? (event) => { event.preventDefault() } : undefined,
+    onClick: () => { setShowHidden(prev => !prev) },
+  } satisfies React.ComponentProps<typeof UiButton>
+  const inputHandlers2 = {
+    onChange: (event) => { setFolderDraft(event.target.value) },
+    onKeyDown: (event) => {
+      if (event.key === 'Enter' && !composingRef.current) {
+        event.preventDefault()
+        confirmCreate()
+      }
+      if (event.key === 'Escape') {
+        event.stopPropagation()
+        if (!creatingFolder) setFolderDraft(null)
+      }
+    },
+  } satisfies React.ComponentProps<typeof UiInput>
   return (
-    <Modal
-      open={open}
-      // Escape and mask reach every mounted Modal's document listener; while
-      // the nested create dialog is up only that topmost dialog may close
-      // (its own guard keeps an in-flight creation open), and an in-flight
-      // adoption pins the flow — dismissing it would leave the owner's
-      // confirmation to land after an apparent cancel.
-      onClose={dismissFlow}
-      title={labels.title}
-      className={clsx(css.dialog)}
-      headless
-    >
-      {/* Path-edit cancellation is observed at the card scope, not the
+    <Dialog open={open} onOpenChange={dismissFlow}>
+      <DialogContent aria-label={labels.title} aria-describedby={undefined} showCloseButton={false} className="flex max-h-[calc(100dvh-48px)] flex-col overflow-hidden gap-0 p-0 w-[min(680px,100%)]! h-[min(500px,calc(100dvh-32px))]! p-0! gap-0! ">
+        <DialogTitle asChild><span className="sr-only">{labels.title}</span></DialogTitle>
+        {/* Path-edit cancellation is observed at the card scope, not the
         * input: once Tab parks focus on a filtered row the input is off the
         * event path, yet Escape must still collapse the editor (not the
         * dialog) and a further focus move out of the card must still
         * cancel. display:contents keeps header/content/footer as direct
         * flex children of the Modal card. */}
-      <div
-        className={css.editorScope}
-        onKeyDown={(event) => {
-          if (event.key !== 'Escape' || pathDraft === null) return
-          // stopPropagation keeps the card-scope Escape from the Modal's
-          // document listener.
-          event.stopPropagation()
-          // Escape while the input holds focus is about to unmount it; with
-          // focus already parked on a row, that row survives the cancel and
-          // keeps focus naturally. Assignment (not a conditional set) also
-          // retires a stale flag a failed or still-upgrading Enter left.
-          refocusEditZone.current = document.activeElement === pathInputRef.current
-          cancelPathEdit()
-        }}
-        // Focus leaving THIS dialog card while editing cancels like Escape.
-        // Guarded non-cancel paths: window/tab focus loss (document no
-        // longer focused); a focus move that stays inside the card (Tab
-        // onto the filtered rows or the footer toggle); and pointer paths,
-        // where rows and the toggle suppress focus steal on mousedown while
-        // editing so their click lands first. Enter keeps focus in the
-        // input while its navigation is in flight, so a submitted path is
-        // never withdrawn here. Anchored to this card via closest, not any
-        // [role="dialog"], so focus escaping into a sibling overlay cancels.
-        onBlur={(event) => {
-          if (pathDraft === null) return
-          if (!document.hasFocus()) return
-          const card = event.currentTarget.closest('[role="dialog"]')
-          /* v8 ignore next -- narrowing guard: this scope always renders inside the Modal card. */
-          if (card === null) return
-          if (card.contains(event.relatedTarget)) return
-          // The user moved focus out of the card themselves: cancel without
-          // re-parking (a lingering Enter-failure flag must not yank focus
-          // back either).
-          refocusEditZone.current = false
-          cancelPathEdit()
-        }}
-      >
-        <div className={css.header}>
-          <h2 className={css.title}>{labels.title}</h2>
-          <div className={css.crumbBar}>
-            {pathDraft === null
-              ? (
-                <>
-                  <span className={css.crumbTrail} role="navigation" ref={crumbTrailRef}>
-                    {crumbs.map((crumb, index) => (
-                      <span key={crumb.path} className={css.crumbSeat}>
-                        {index > 0 && <IconChevronRightOutlineRegular size={12} className={css.crumbChevron} />}
-                        <button
-                          type="button"
-                          className={css.crumb}
-                          disabled={parentInert}
-                          onClick={() => { navigate(crumb.path) }}
-                        >
-                          {crumb.name}
-                        </button>
-                      </span>
-                    ))}
-                  </span>
-                  {/* The empty zone right of the crumbs is the path-edit
+        <div
+          className="contents"
+          onKeyDown={(event) => {
+            if (event.key !== 'Escape' || pathDraft === null) return
+            // stopPropagation keeps the card-scope Escape from the Modal's
+            // document listener.
+            event.stopPropagation()
+            // Escape while the input holds focus is about to unmount it; with
+            // focus already parked on a row, that row survives the cancel and
+            // keeps focus naturally. Assignment (not a conditional set) also
+            // retires a stale flag a failed or still-upgrading Enter left.
+            refocusEditZone.current = document.activeElement === pathInputRef.current
+            cancelPathEdit()
+          }}
+          // Focus leaving THIS dialog card while editing cancels like Escape.
+          // Guarded non-cancel paths: window/tab focus loss (document no
+          // longer focused); a focus move that stays inside the card (Tab
+          // onto the filtered rows or the footer toggle); and pointer paths,
+          // where rows and the toggle suppress focus steal on mousedown while
+          // editing so their click lands first. Enter keeps focus in the
+          // input while its navigation is in flight, so a submitted path is
+          // never withdrawn here. Anchored to this card via closest, not any
+          // [role="dialog"], so focus escaping into a sibling overlay cancels.
+          onBlur={(event) => {
+            if (pathDraft === null) return
+            if (!document.hasFocus()) return
+            const card = event.currentTarget.closest('[role="dialog"]')
+            /* v8 ignore next -- narrowing guard: this scope always renders inside the Modal card. */
+            if (card === null) return
+            if (card.contains(event.relatedTarget)) return
+            // The user moved focus out of the card themselves: cancel without
+            // re-parking (a lingering Enter-failure flag must not yank focus
+            // back either).
+            refocusEditZone.current = false
+            cancelPathEdit()
+          }}
+        >
+          <div className="flex flex-col gap-2 flex-none pt-4 pr-[14px] pb-2 pl-6 border-0 border-b border-solid border-b-input">
+            <h2 className="flex items-end min-h-7 m-0 text-base leading-6 font-[510] text-foreground">{labels.title}</h2>
+            <div className="flex items-center gap-1 box-border min-h-6 -ml-[9px] px-2 border border-solid border-transparent rounded-sm has-[>button:focus-visible]:border-border has-[>input]:border-border has-[>input:focus-visible]:ring-2 has-[>input:focus-visible]:ring-ring/50 [@media(hover:hover)]:has-[>button:enabled:hover]:border-border">
+              {pathDraft === null
+                ? (
+                  <>
+                    <span className="flex items-center gap-1 flex-[0_1_auto] min-w-0 overflow-x-auto [scrollbar-width:none]" role="navigation" ref={crumbTrailRef}>
+                      {crumbs.map((crumb, index) => {
+                        const buttonHandlers = { onClick: () => { navigate(crumb.path) } }
+                        return (
+                          <span key={crumb.path} className="inline-flex items-center gap-1 flex-none min-w-0">
+                            {index > 0 && <IconChevronRightOutlineRegular size={12} className="flex-none text-muted-foreground" />}
+                            <UiButton variant="ghost" size="sm"
+                              type="button"
+                              className="p-0 max-w-[160px] overflow-hidden text-ellipsis whitespace-nowrap leading-5"
+                              disabled={parentInert}
+                              {...buttonHandlers}
+                            >
+                              {crumb.name}
+                            </UiButton>
+                          </span>
+                        )
+                      })}
+                    </span>
+                    {/* The empty zone right of the crumbs is the path-edit
                     * affordance: the whole remainder of the bar clicks into
                     * the editor, and the pencil glyph parked at its right
                     * edge (with the same tooltip) is what says so — an
                     * invisible target the operator must guess at is the one
                     * way into typing a path. */}
-                  <button
-                    type="button"
-                    className={css.crumbEditZone}
+                    <UiButton variant="ghost" size="sm"
+                      type="button"
+                      className="group/edit flex items-center justify-end flex-[1_0_34px] min-w-[34px] h-[22px] p-0 cursor-text disabled:cursor-default"
+                      aria-label={labels.editPath}
+                      title={labels.editPath}
+                      // Stays available with no listed level: when the home
+                      // listing itself fails, typing an absolute path is the one
+                      // remaining way forward.
+                      disabled={parentInert}
+                      ref={editZoneRef}
+                      {...buttonHandlers}
+                    >
+                      <IconEditOutlineRegular size={14} className="flex-none text-muted-foreground group-focus-visible/edit:text-foreground group-enabled/edit:group-hover/edit:text-foreground group-disabled/edit:text-muted-foreground" />
+                    </UiButton>
+                  </>
+                )
+                : (
+                  <UiInput
+                    className="box-border flex-1 min-w-0 h-[22px] rounded-none border-0 bg-transparent p-0 leading-5 shadow-none focus-visible:ring-0 dark:bg-transparent"
+                    value={pathDraft}
                     aria-label={labels.editPath}
-                    title={labels.editPath}
-                    // Stays available with no listed level: when the home
-                    // listing itself fails, typing an absolute path is the one
-                    // remaining way forward.
+                    autoFocus
+                    ref={pathInputRef}
                     disabled={parentInert}
-                    ref={editZoneRef}
-                    onClick={() => {
-                    // Opening the editor supersedes any pending listing: a
-                    // settlement landing before the first keystroke would
-                    // otherwise close the editor via navigate's draft reset.
-                      supersede()
-                      setLoading(false)
-                      previewSuspended.current = false
-                      // Seed with a trailing separator so typing immediately
-                      // continues into child names (and prefix-filters below).
-                      // No listed level means nothing to seed from (the editor
-                      // is the recovery path for a failed home listing).
-                      if (parent === null) {
-                        setPathDraft('')
-                        return
-                      }
-                      const base = selected?.path ?? parent.path
-                      const sep = separatorOf(parent)
-                      setPathDraft(base.endsWith(sep) ? base : `${base}${sep}`)
-                    }}
-                  >
-                    <IconEditOutlineRegular size={14} className={css.crumbEditGlyph} />
-                  </button>
-                </>
-              )
-              : (
-                <input
-                  className={css.pathInput}
-                  value={pathDraft}
-                  aria-label={labels.editPath}
-                  autoFocus
-                  ref={pathInputRef}
-                  disabled={parentInert}
-                  onChange={(event) => {
-                  // Editing the draft supersedes any in-flight navigation:
-                  // its completion must neither clear the newer text nor
-                  // repopulate the view with the older path.
-                    supersede()
-                    setLoading(false)
-                    // A fresh edit releases the submission hold: the panes
-                    // may follow the new text wherever it points.
-                    previewSuspended.current = false
-                    setPathDraft(event.target.value)
-                  }}
-                  {...compositionGuard}
+                    {...inputHandlers}
+                    {...compositionGuard}
                   // Escape and focus-leave cancellation live on the card-scope
                   // wrapper above (they must work after focus Tabs onto the
                   // rows); this handler owns only submission.
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter' && !composingRef.current) {
-                      event.preventDefault()
-                      // Trim only detects a blank draft; the Host gets the
-                      // original text — a real directory name may end in
-                      // whitespace, and trimming would list its sibling.
-                      if (pathDraft.trim() !== '') {
-                        // Success will unmount the still-focused input; park
-                        // focus on the returning crumb edit zone (a failure
-                        // keeps the editor, so the flag waits until close).
-                        refocusEditZone.current = true
-                        // The submitted path owns the view now: a debounce
-                        // timer still pending from these keystrokes would
-                        // otherwise supersede this navigation and land the
-                        // draft's parent directory instead.
-                        previewSuspended.current = true
-                        navigate(pathDraft)
-                      }
-                    }
-                  }}
+                  />
+                )}
+            </div>
+          </div>
+          <div className="flex flex-col flex-1 min-h-0 relative py-4 pr-4 pl-6">
+            <div className="flex items-stretch flex-1 min-h-0 gap-3 overflow-x-auto [scrollbar-width:none]" ref={millerRowRef}>
+              {parent !== null && (
+                <LevelColumn
+                  entries={parent.entries}
+                  selectedPath={selected?.path ?? null}
+                  busy={parentInert}
+                  onPick={select}
+                  showHidden={showHidden}
+                  filterPrefix={child === null ? typedPrefix : null}
+                  pathEditing={draftPending}
                 />
               )}
-          </div>
-        </div>
-        <div className={css.content}>
-          <div className={css.millerRow} ref={millerRowRef}>
-            {parent !== null && (
-              <LevelColumn
-                entries={parent.entries}
-                selectedPath={selected?.path ?? null}
-                busy={parentInert}
-                onPick={select}
-                showHidden={showHidden}
-                filterPrefix={child === null ? typedPrefix : null}
-                pathEditing={draftPending}
-              />
-            )}
-            {twoPane && <span className={css.divider} />}
-            {twoPane && child !== null && (
-              <LevelColumn
-                entries={child.entries}
-                selectedPath={null}
-                busy={parentInert}
-                onPick={advance}
-                showHidden={showHidden}
-                filterPrefix={typedPrefix}
-                pathEditing={draftPending}
-              />
-            )}
-          </div>
-          {loading && slowScan
-          && <div className={clsx(css.status, css.loadingFloat)} role="status">{labels.loading}</div>}
-          {/* The backend bounds a level at its complete-result limit; say so
+              {twoPane && <span className="flex-none w-px bg-input" />}
+              {twoPane && child !== null && (
+                <LevelColumn
+                  entries={child.entries}
+                  selectedPath={null}
+                  busy={parentInert}
+                  onPick={advance}
+                  showHidden={showHidden}
+                  filterPrefix={typedPrefix}
+                  pathEditing={draftPending}
+                />
+              )}
+            </div>
+            {loading && slowScan
+          && <div className="text-xs leading-4.5 text-muted-foreground absolute right-4 bottom-2 py-0.5 px-2 bg-popover" role="status">{labels.loading}</div>}
+            {/* The backend bounds a level at its complete-result limit; say so
           * whenever a visible pane was cut instead of letting the tail of a
           * huge directory go silently missing. The note describes the panes
           * on screen, so an in-flight scan leaves it alone — hiding it while
           * the stale view still shows the cut level would shift the columns
           * on every navigation away from it. */}
-          {(parent?.truncated === true || child?.truncated === true)
-          && <div className={css.status} role="status">{labels.truncated}</div>}
-          {error !== null && <div className={css.error} role="alert">{error}</div>}
-        </div>
-        <div className={css.footerBar}>
-          {create === undefined ? null : (
-            <Button
-              variant="outline"
-              icon={<IconPlusOutlineRegular size={14} />}
-              disabled={parent === null || loading || parentInert || draftPending}
-              onClick={startCreateFolder}
-            >
-              {create.labels.newFolder}
-            </Button>
-          )}
-          <button
-            type="button"
-            className={clsx(css.showHiddenToggle, showHidden && css.showHiddenToggleActive)}
-            aria-pressed={showHidden}
-            disabled={parentInert}
-            // The toggle composes with the path editor (dot-led prefixes and
-            // this filter interleave): while editing, don't steal focus, so
-            // toggling never blur-cancels a draft mid-thought. Outside editing
-            // it keeps native focus behavior.
-            onMouseDown={draftPending ? (event) => { event.preventDefault() } : undefined}
-            onClick={() => { setShowHidden(prev => !prev) }}
-          >
-            {labels.showHidden}
-            {/* Trailing check (Menu's selected vocabulary): the label never
-              * shifts when the pressed state toggles. */}
-            {showHidden && <IconCheckOutlineRegular size={14} />}
-          </button>
-          <span className={css.footerGap} />
-          <Button variant="outline" className={clsx(css.footerAction)} disabled={parentInert} onClick={onClose}>{labels.cancel}</Button>
-          <Button
-            variant="primary"
-            className={clsx(css.footerAction)}
-            disabled={targetPath === null || loading || parentInert || draftPending}
-            onClick={openTarget}
-          >
-            {labels.open}
-          </Button>
-        </div>
-      </div>
-      {/* Nested create dialog (figma 813:23278): names one folder inside the target. */}
-      {create === undefined ? null : (
-        <Modal
-          open={folderDraft !== null}
-          onClose={dismissCreateFolder}
-          title={create.labels.newFolder}
-          className={clsx(css.createDialog)}
-          headless
-        >
-          <div className={css.createBody}>
-            <h3 className={css.createTitle}>{create.labels.newFolder}</h3>
-            <p className={css.createIn}>{create.labels.createIn(targetName)}</p>
-            <input
-              className={css.createInput}
-              value={folderDraft ?? ''}
-              aria-label={create.labels.folderName}
-              placeholder={create.labels.untitledFolder}
-              data-modal-autofocus
-              disabled={creatingFolder}
-              onChange={(event) => { setFolderDraft(event.target.value) }}
-              {...compositionGuard}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter' && !composingRef.current) {
-                  event.preventDefault()
-                  confirmCreate()
-                }
-                if (event.key === 'Escape') {
-                  event.stopPropagation()
-                  if (!creatingFolder) setFolderDraft(null)
-                }
-              }}
-            />
-            {createError !== null && <div className={css.error} role="alert">{createError}</div>}
-            <div className={css.createActions}>
-              <Button variant="outline" disabled={creatingFolder} onClick={cancelCreateFolder}>{labels.cancel}</Button>
-              <Button
-                variant="primary"
-                disabled={creatingFolder || folderDraft === null || folderDraft.trim() === ''}
-                onClick={confirmCreate}
-              >
-                {create.labels.create}
-              </Button>
-            </div>
+            {(parent?.truncated === true || child?.truncated === true)
+          && <div className="p-1 pr-[120px] text-xs leading-4.5 text-muted-foreground" role="status">{labels.truncated}</div>}
+            {error !== null && <div className="p-1 pr-[120px] text-xs leading-4.5 text-destructive" role="alert">{error}</div>}
           </div>
-        </Modal>
-      )}
-    </Modal>
+          <div className="flex items-center flex-wrap gap-2 flex-none py-4 px-6 border-0 border-t border-solid border-t-input">
+            {create === undefined ? null : (
+              <UiButton type="button" variant="outline"
+                disabled={parent === null || loading || parentInert || draftPending}
+                onClick={startCreateFolder}><IconPlusOutlineRegular size={14} />
+                {create.labels.newFolder}
+              </UiButton>
+            )}
+            <UiButton variant="ghost" size="sm"
+              type="button"
+              className={clsx(
+                'inline-flex items-center gap-1 p-0 whitespace-nowrap disabled:cursor-default',
+                showHidden ? 'text-foreground' : 'text-muted-foreground',
+              )}
+              aria-pressed={showHidden}
+              disabled={parentInert}
+              // The toggle composes with the path editor (dot-led prefixes and
+              // this filter interleave): while editing, don't steal focus, so
+              // toggling never blur-cancels a draft mid-thought. Outside editing
+              // it keeps native focus behavior.
+              {...buttonHandlers2}
+            >
+              {labels.showHidden}
+              {/* Trailing check (Menu's selected vocabulary): the label never
+              * shifts when the pressed state toggles. */}
+              {showHidden && <IconCheckOutlineRegular size={14} />}
+            </UiButton>
+            <span className="flex-1" />
+            <UiButton type="button" variant="outline" className="min-w-[72px]" disabled={parentInert} onClick={onClose}>{labels.cancel}</UiButton>
+            <UiButton type="button"
+              className="min-w-[72px]"
+              disabled={targetPath === null || loading || parentInert || draftPending}
+              onClick={openTarget}>
+              {labels.open}
+            </UiButton>
+          </div>
+        </div>
+        {/* Nested create dialog (figma 813:23278): names one folder inside the target. */}
+        {create === undefined ? null : (
+          <Dialog open={folderDraft !== null} onOpenChange={dismissCreateFolder}>
+            <DialogContent aria-label={create.labels.newFolder} aria-describedby={undefined} showCloseButton={false} className="flex max-h-[calc(100dvh-48px)] flex-col overflow-hidden gap-0 p-0 w-[min(380px,100%)]! p-0! gap-0!">
+              <DialogTitle asChild><span className="sr-only">{create.labels.newFolder}</span></DialogTitle>
+              <div className="flex flex-col gap-3 pt-[22px] px-6 pb-5">
+                <h3 className="m-0 text-base leading-6 font-[510] text-foreground">{create.labels.newFolder}</h3>
+                <p className="m-0 text-sm leading-5.5 text-foreground">{create.labels.createIn(targetName)}</p>
+                <UiInput
+                  className="box-border w-full h-11 py-[7px] px-[14px] leading-5.5"
+                  value={folderDraft ?? ''}
+                  aria-label={create.labels.folderName}
+                  placeholder={create.labels.untitledFolder}
+                  data-modal-autofocus
+                  disabled={creatingFolder}
+                  {...inputHandlers2}
+                  {...compositionGuard}
+                />
+                {createError !== null && <div className="p-1 pr-[120px] text-xs leading-4.5 text-destructive" role="alert">{createError}</div>}
+                <div className="flex items-center justify-end gap-2 mt-2">
+                  <UiButton type="button" variant="outline" disabled={creatingFolder} onClick={cancelCreateFolder}>{labels.cancel}</UiButton>
+                  <UiButton type="button"
+                    disabled={creatingFolder || folderDraft === null || folderDraft.trim() === ''}
+                    onClick={confirmCreate}>
+                    {create.labels.create}
+                  </UiButton>
+                </div>
+              </div>
+
+            </DialogContent>
+          </Dialog>
+        )}
+
+      </DialogContent>
+    </Dialog>
   )
 }

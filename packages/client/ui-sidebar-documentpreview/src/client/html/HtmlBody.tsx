@@ -11,7 +11,9 @@ import { packHtml } from './pack.ts'
 import { createReadHtmlRelative } from './read-relative.ts'
 import type { ReadHtmlRelated } from './read-relative.ts'
 import type {} from './locales.ts'
-import css from './HtmlBody.module.css'
+
+const CLS_FRAME = 'block size-full min-h-[240px] border-0 bg-background'
+const CLS_STATUS = 'm-0 p-2.5 text-muted-foreground whitespace-normal'
 
 /** Standard document inputs plus this renderer's dictionary. */
 export type HtmlBodyProps = DocumentPreviewProps & PropsLocale<'documentHtml'> & InjectFace<HtmlBodyInjected>
@@ -64,8 +66,8 @@ function HtmlFrame({ data, resourceAddress, readRelated, addResource, setResourc
   if (frame?.data !== data || frame.readRelated !== readRelated) {
     return <LoadingIndicator label={t('loading')} />
   }
-  if (frame.url === undefined) return <p className={css.status} role="alert">{t('failed')}</p>
-  return <iframe key={frame.url} name={frameName} className={css.frame} src={frame.url} sandbox="allow-scripts" title={t('frame')} data-html-preview />
+  if (frame.url === undefined) return <p className={CLS_STATUS} role="alert">{t('failed')}</p>
+  return <iframe key={frame.url} name={frameName} className={CLS_FRAME} src={frame.url} sandbox="allow-scripts" title={t('frame')} data-html-preview />
 }
 
 /**
@@ -98,6 +100,6 @@ function BasicHtmlFrame({ data, frameName, t }: Pick<FrameInput, 'data' | 'frame
       return undefined
     }
   }, [data])
-  if (html === undefined) return <p className={css.status} role="alert">{t('failed')}</p>
-  return <iframe name={frameName} className={css.frame} srcDoc={html} sandbox="" title={t('frame')} data-html-preview />
+  if (html === undefined) return <p className={CLS_STATUS} role="alert">{t('failed')}</p>
+  return <iframe name={frameName} className={CLS_FRAME} srcDoc={html} sandbox="" title={t('frame')} data-html-preview />
 }

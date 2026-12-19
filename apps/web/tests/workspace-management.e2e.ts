@@ -86,7 +86,7 @@ describe('web e2e: workspace management (create / rename / grouping / hover affo
     // Adoption also opens a blank Session. Its selected row must reach the
     // browser before a later workspace action can depend on the row positions.
     const row = page.getByRole('treeitem').filter({ hasText: name }).first()
-    const section = row.locator('xpath=ancestor::*[contains(@class, "groupSection")][1]')
+    const section = row.locator('xpath=ancestor::*[.//*[@aria-selected and @role="treeitem"]][1]')
     await section.locator('[role="treeitem"][aria-selected="true"]').waitFor({ timeout: 10_000 })
   }
 
@@ -193,7 +193,10 @@ describe('web e2e: workspace management (create / rename / grouping / hover affo
     await page.getByRole('menuitem', { name: 'Rename' }).click()
     const dialog = page.getByRole('dialog', { name: 'Rename workspace' })
     await dialog.waitFor({ timeout: 10_000 })
+    expect(await dialog.getAttribute('data-slot')).toBe('dialog-content')
     const input = dialog.getByLabel('Workspace name')
+    await page.locator('[data-slot="dropdown-menu-content"]').waitFor({ state: 'detached' })
+    expect(await input.evaluate(node => node === document.activeElement)).toBe(true)
     // Client pre-check: a name colliding with another live workspace raises
     // the inline alert and blocks the primary button before any wire call.
     await input.fill('beta-ws')
@@ -267,7 +270,7 @@ describe('web e2e: workspace management (create / rename / grouping / hover affo
     await groupRow.waitFor({ timeout: 10_000 })
     // The header row is wrapped by its HoverCard anchor span, so the section
     // is the nearest groupSection ancestor, not the immediate parent.
-    const groupSection = groupRow.locator('xpath=ancestor::*[contains(@class, "groupSection")][1]')
+    const groupSection = groupRow.locator('xpath=ancestor::*[.//*[@aria-selected and @role="treeitem"]][1]')
     if (await groupRow.getAttribute('aria-expanded') !== 'true') await groupRow.click()
     const blankRow = groupSection.getByRole('treeitem', { name: 'New Session', exact: true })
     await expect.poll(() => blankRow.getAttribute('aria-selected'), { timeout: 10_000 }).toBe('true')
@@ -568,7 +571,7 @@ describe('web e2e: workspace management (create / rename / grouping / hover affo
     expect(await copied.isVisible()).toBe(true)
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(rowTitle)
     // Leaving anchor and card together closes it after the grace.
-    await page.getByRole('button', { name: 'Account menu', exact: true }).hover()
+    await page.getByRole('button', { name: 'Settings', exact: true }).hover()
     await expect.poll(() => card.count(), { timeout: 5_000 }).toBe(0)
     // In a window too short for the card below the row's top, the card keeps
     // its side and holds its bottom at the viewport's 8px margin.
@@ -598,7 +601,7 @@ describe('web e2e: workspace management (create / rename / grouping / hover affo
       const row = await seededSessionRow(hoverPage)
       await row.click()
       await hoverPage.getByText('DONE', { exact: true }).waitFor()
-      const title = row.locator('[class*="title"]')
+      const title = row.locator('.ling-marquee-text')
       await expect.poll(() => title.innerText()).not.toBe('Untitled')
       const card = hoverPage.getByRole('button', { name: `Copy: ${await title.innerText()}` })
       const tooltip = hoverPage.getByRole('tooltip')
@@ -607,7 +610,7 @@ describe('web e2e: workspace management (create / rename / grouping / hover affo
         observations.push({ stage, details: await card.count() > 0, tooltips: await tooltip.allTextContents() })
       }
       const clockStart = Date.now()
-      await hoverPage.getByRole('button', { name: 'Account menu', exact: true }).hover()
+      await hoverPage.getByRole('button', { name: 'Settings', exact: true }).hover()
       await hoverPage.clock.install({ time: clockStart })
       await hoverPage.clock.pauseAt(clockStart + 1000)
       await title.hover()
@@ -648,6 +651,7 @@ describe('web e2e: workspace management (create / rename / grouping / hover affo
       await menu.click()
       await hoverPage.clock.runFor(1000)
       await hoverPage.getByRole('menu').waitFor()
+      expect(await hoverPage.getByRole('menu').getAttribute('data-slot')).toBe('dropdown-menu-content')
       expect(await card.count()).toBe(0)
       await hoverPage.keyboard.press('Escape')
       await hoverPage.clock.runFor(1000)
@@ -657,7 +661,7 @@ describe('web e2e: workspace management (create / rename / grouping / hover affo
       expect(await card.count()).toBe(0)
       await observe('menu-closed')
 
-      await hoverPage.getByRole('button', { name: 'Account menu', exact: true }).hover()
+      await hoverPage.getByRole('button', { name: 'Settings', exact: true }).hover()
       await title.hover()
       await hoverPage.clock.runFor(799)
       expect(await card.count()).toBe(0)
@@ -701,7 +705,7 @@ describe('web e2e: workspace management (create / rename / grouping / hover affo
       const clockStart = Date.now()
       await hoverPage.clock.install({ time: clockStart })
       await hoverPage.clock.pauseAt(clockStart + 1000)
-      await hoverPage.getByRole('button', { name: 'Account menu', exact: true }).hover()
+      await hoverPage.getByRole('button', { name: 'Settings', exact: true }).hover()
       await hoverPage.clock.runFor(300)
       await first.hover()
       await hoverPage.clock.runFor(799)
@@ -721,7 +725,7 @@ describe('web e2e: workspace management (create / rename / grouping / hover affo
       await record('workspace-to-session-immediate', sessionTitle)
       await first.hover()
       await record('session-to-workspace-immediate', 'gamma-ws')
-      await hoverPage.getByRole('button', { name: 'Account menu', exact: true }).hover()
+      await hoverPage.getByRole('button', { name: 'Settings', exact: true }).hover()
       await hoverPage.clock.runFor(300)
       expect(await card.count()).toBe(0)
       await second.hover()
@@ -807,7 +811,7 @@ describe('web e2e: workspace management (create / rename / grouping / hover affo
           await observe('portal-return-instant')
 
           await secondCard.hover()
-          await ui.getByRole('button', { name: 'Account menu', exact: true }).hover()
+          await ui.getByRole('button', { name: 'Settings', exact: true }).hover()
           await ui.clock.runFor(300)
           await secondCard.waitFor({ state: 'detached' })
           expect(await firstCard.count()).toBe(0)
@@ -858,7 +862,7 @@ describe('web e2e: workspace management (create / rename / grouping / hover affo
     await page.waitForTimeout(POINTER_HOLD_MS)
     expect(await page.getByRole('menuitem', { name: 'Rename' }).count()).toBe(1)
     // Context menus stay open across pointer departure and dismiss on an outside press.
-    await page.getByRole('button', { name: 'Account menu', exact: true }).hover()
+    await page.getByRole('button', { name: 'Settings', exact: true }).hover()
     expect(await item.isVisible()).toBe(true)
     await page.locator('[data-row-key]').first().click()
     await expect.poll(() => page.getByRole('menuitem', { name: 'Rename' }).count(), { timeout: 5_000 }).toBe(0)
@@ -952,7 +956,7 @@ describe('web e2e: workspace management (create / rename / grouping / hover affo
     const parentWorkspace = (await scaffold.ctx.workspaceRegistry.resolveByPath(parentPath))!
     expect(parentWorkspace.sessionIds).toHaveLength(1)
     const parent = page.getByRole('treeitem').filter({ has: page.getByText('folder-group', { exact: true }) })
-    const section = parent.locator('xpath=ancestor::*[contains(@class, "groupSection")][1]')
+    const section = parent.locator('xpath=ancestor::*[.//*[@aria-selected and @role="treeitem"]][1]')
     await page.getByRole('tree', { name: 'Sessions', exact: true }).getByText('project-one', { exact: true }).waitFor()
     expect(await section.getByText('project-one', { exact: true }).count()).toBe(0)
     await page.getByRole('button', { name: 'View options', exact: true }).click()
@@ -975,7 +979,7 @@ describe('web e2e: workspace management (create / rename / grouping / hover affo
     expect(projectLabel.x - parentLabel.x).toBeCloseTo(12, 0)
     const expected = fileURLToPath(new URL('./expected/workspace-management/parent-folders.expected.md', import.meta.url))
     await compareOrRefreshGolden(expected, await captureStableAria(
-      page, '[aria-label="Workspace actions for folder-group"] >> xpath=ancestor::*[contains(@class, "groupSection")][1]',
+      page, '[aria-label="Workspace actions for folder-group"] >> xpath=ancestor::*[.//*[@aria-selected and @role="treeitem"]][1]',
       scaffold.workspaceCwd,
     ), MODE)
     const sourceWorkspace = scaffold.ctx.workspaceRegistry.list().find(workspace => workspace.title === 'xx')!
@@ -1080,7 +1084,7 @@ describe('web e2e: New Session after an outdated blank cache', () => {
       expect(startupBlank).toBeDefined()
       // The declined Session's projections are reloaded, so its stale blank row reappears.
       await page.getByRole('treeitem', { name: /^Use the read tool twice/ }).click()
-      await page.getByRole('tab', { name: 'Chat', exact: true }).waitFor()
+      await page.getByRole('navigation', { name: 'Session hierarchy', exact: true }).waitFor()
       await expect.poll(() => selected.innerText()).not.toBe('New Session')
       const previous = (await selected.innerText()).split('\n')[0]!
       const before = await captureStableAria(page, '[role="tree"]', scaffold.workspaceCwd)
@@ -1092,7 +1096,7 @@ describe('web e2e: New Session after an outdated blank cache', () => {
       expect(created.request().postDataJSON()).toHaveProperty('payload.args.request.sessionId', startupBlank)
       expect(await created.json()).toMatchObject({ result: { ok: true, value: { sessionId: startupBlank } } })
       await expect.poll(() => selected.innerText()).toBe('New Session')
-      await page.getByRole('tab', { name: 'Chat', exact: true }).waitFor({ state: 'hidden' })
+      await page.getByRole('navigation', { name: 'Session hierarchy', exact: true }).waitFor({ state: 'hidden' })
       expect(workspace.sessionIds).toHaveLength(2)
       expect(workspace.sessionIds).toContain(id)
       await page.getByRole('treeitem').filter({ hasText: previous }).waitFor()

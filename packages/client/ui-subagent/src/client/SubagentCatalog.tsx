@@ -7,13 +7,17 @@ import type { SessionStatusSnapshot } from '@deepseek-ai/dsh-client-ui-session-s
 import type { SubagentAddress } from '@deepseek-ai/dsh-subagent/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import {
-  IconCheckOutlineRegular, IconChevronRightOutlineRegular, IconRefreshOutlineRegular, StateDot, Tooltip,
+  TooltipContent, TooltipTrigger, UiTooltip, UiButton, IconCheckOutlineRegular, IconChevronRightOutlineRegular,
+  IconRefreshOutlineRegular, StateDot,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { SessionPanelActivityItem } from '@deepseek-ai/dsh-client-ui-session-panel/client'
 import type { TranslateNS } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { NS } from './locales.ts'
 import type {} from '@deepseek-ai/dsh-token-meter/client'
-import css from './SubagentCatalog.module.css'
+
+const NOTICE_CLASS = 'px-2.5 py-2 text-xs leading-4 text-muted-foreground'
+const ERROR_CLASS = 'flex items-center justify-between gap-2.5 px-2.5 py-2 text-xs leading-4 text-destructive'
+const REFRESH_CLASS = 'inline-flex flex-none items-center gap-[3px] px-[5px] py-[3px] [&_svg]:size-3'
 
 /** One Session's direct subagents with their live activity. */
 export type SubagentCatalogSnapshot = Omit<SessionProjectionSnapshot, 'values' | 'state'> & {
@@ -170,7 +174,7 @@ function formatExactDuration(ms: number, t: TranslateNS<typeof NS>): string {
 
 /** Render catalog loading without inventing child membership. */
 function CatalogLoadingRows({ t }: { t: TranslateNS<typeof NS> }) {
-  return <div className={css.notice}>{t('loading.label')}</div>
+  return <div className={NOTICE_CLASS}>{t('loading.label')}</div>
 }
 
 /** Only confirmed child membership exposes a branch disclosure. */
@@ -257,25 +261,26 @@ function CatalogRows({
   }, [running])
   const emptyLoading = catalog.state === 'loading' && catalog.entries.length === 0
   const reserveDisclosure = catalog.entries.some(entry => canExpandCatalog(entry, catalogs, summaries))
+  const buttonHandlers = { onClick: () => { refreshProjection(parentSessionId) } }
   return (
     <>
       {catalog.state === 'idle' && catalog.entries.length === 0 && (
-        <div className={css.notice}>{t('load.idle')}</div>
+        <div className={NOTICE_CLASS}>{t('load.idle')}</div>
       )}
       {emptyLoading && (
         <CatalogLoadingRows t={t} />
       )}
       {catalog.state === 'error' && (
-        <div className={css.error}>
+        <div className={ERROR_CLASS}>
           <span>{catalog.error?.message ?? t('load.error')}</span>
-          <button
+          <UiButton variant="ghost" size="sm"
             type="button"
-            className={css.refresh}
-            onClick={() => { refreshProjection(parentSessionId) }}
+            className={REFRESH_CLASS}
+            {...buttonHandlers}
           >
             <IconRefreshOutlineRegular size={14} />
             {t('retry')}
-          </button>
+          </UiButton>
         </div>
       )}
       {catalog.entries.map((entry) => {
@@ -342,6 +347,17 @@ function CatalogRows({
           toggleBranch(entry.id)
         }
 
+        const ariaHandlers = {
+          onClick: (event) => {
+            event.preventDefault()
+            event.stopPropagation()
+            if (entry.mode === 'external') return
+            openChildAside({ parentSessionId, childSessionId: entry.id, mode: entry.mode })
+            closeCatalog()
+          },
+          onKeyDown: (event) => { event.stopPropagation() },
+        } satisfies React.ComponentProps<typeof UiButton>
+        const buttonHandlers = { onClick: toggle }
         const row = (
           <div
             role="treeitem"
@@ -351,82 +367,85 @@ function CatalogRows({
             aria-current={isCurrent || undefined}
             aria-label={[primaryLabel, secondary, metrics].filter(value => value !== '').join(' ')}
             {...canExpand ? { 'aria-expanded': isExpanded } : {}}
-            className={css.row}
+            className={`group relative box-border flex min-h-10 w-full cursor-pointer items-start gap-[7px] rounded-md border-0 bg-transparent py-1 pr-1.5 pl-[9px] text-left text-xs leading-4 text-foreground outline-none${level > 1 ? ` before:content-[''] before:absolute before:top-[calc(var(--branch-anchor-y)-0.25px)] before:-left-[3px] before:border-t before:border-solid before:border-input ${!canExpand && reserveDisclosure ? 'before:w-[33px]' : 'before:w-3'}` : ''}`}
             onClick={open}
             onKeyDown={handleKey}
           >
             {!canExpand
-              ? reserveDisclosure && <span className={css.disclosureSpace} />
+              ? reserveDisclosure && <span className="h-[17px] w-3.5 flex-none" />
               : (
-                <button
+                <UiButton variant="ghost" size="icon-sm"
                   type="button"
                   tabIndex={-1}
-                  className={`${css.disclosure} ${isExpanded ? css.disclosureOpen : ''}`}
+                  className={`static inline-flex h-[17px] w-3.5 flex-none cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-muted-foreground after:content-[''] after:absolute after:top-0 after:bottom-0 after:left-0 after:z-[1] after:w-7 [&_svg]:size-3 [&_svg]:transition-transform [&_svg]:duration-120 [&_svg]:ease-in-out [@media(hover:hover)]:hover:text-foreground${isExpanded ? ' [&_svg]:rotate-90' : ''}`}
                   aria-label={t(isExpanded ? 'branch.collapse' : 'branch.expand', { label: primaryLabel })}
-                  onClick={toggle}
+                  {...buttonHandlers}
                 >
                   <IconChevronRightOutlineRegular />
-                </button>
+                </UiButton>
               )}
-            <div className={css.clickarea}>
-              <span className={css.rowActivitySlot}>
+            <div className="box-border -mx-1.5 -my-1 flex min-w-0 flex-1 items-start gap-[7px] self-stretch rounded-md px-1.5 py-1 group-focus-visible:bg-accent [@media(hover:hover)]:hover:bg-accent">
+              <span className="inline-flex h-[17px] w-3.5 flex-none items-center justify-center">
                 <StateDot state={dotState} />
               </span>
-              <span className={css.content}>
-                <span className={`${css.label} ${isCurrent ? css.currentLabel : ''}`}>{primaryLabel}</span>
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className={`text-sm whitespace-normal wrap-anywhere text-inherit ${isCurrent ? 'font-medium' : 'font-normal'}`}>{primaryLabel}</span>
                 {secondaryLabel !== undefined && (
-                  <span className={css.secondaryLabel}>{secondaryLabel}</span>
+                  <span className="whitespace-normal wrap-anywhere text-muted-foreground">{secondaryLabel}</span>
                 )}
               </span>
               {metrics !== '' && (
-                <span className={css.metrics}>
-                  {tokenMetric !== undefined && <span className={css.metricToken}>{tokenMetric}</span>}
+                <span className="grid flex-none grid-rows-[17px_15px] text-right text-xs leading-[15px] whitespace-nowrap text-muted-foreground tabular-nums">
+                  {tokenMetric !== undefined && <span className="row-start-1 leading-4">{tokenMetric}</span>}
                   {durationMetric !== undefined && (
-                    <span className={css.metricDuration}>{durationMetric.compact}</span>
+                    <span className="row-start-2">{durationMetric.compact}</span>
                   )}
                 </span>
               )}
               {isCurrent
                 ? (
-                  <span className={`${css.sidebarSpace} ${css.currentCheck}`} aria-hidden data-subagent-current>
+                  <span className="my-1 box-border grid size-7 flex-none place-items-center text-foreground" aria-hidden data-subagent-current>
                     <IconCheckOutlineRegular size={16} />
                   </span>
                 )
-                : external ? <span className={css.sidebarSpace} /> : (
-                  <Tooltip label={t('open.sidebar')} delayMs={500} side="bottom" align="end">
-                    <button
-                      type="button"
-                      className={css.sidebarButton}
-                      aria-label={t('open.sidebar.aria', { label: primaryLabel })}
-                      onClick={(event) => {
-                        event.preventDefault()
-                        event.stopPropagation()
-                        openChildAside({ parentSessionId, childSessionId: entry.id, mode: entry.mode })
-                        closeCatalog()
-                      }}
-                      onKeyDown={(event) => { event.stopPropagation() }}
-                    >
-                      <IconChevronRightOutlineRegular />
-                    </button>
-                  </Tooltip>
+                : external ? <span className="my-1 box-border size-7 flex-none" /> : (
+                  <UiTooltip delayMs={500}>
+                    <TooltipTrigger asChild>
+                      <UiButton variant="outline" size="icon-xs"
+                        type="button"
+                        className="mx-0.5 my-1.5 box-border inline-flex flex-none items-center justify-center"
+                        aria-label={t('open.sidebar.aria', { label: primaryLabel })}
+                        {...ariaHandlers}
+                      >
+                        <IconChevronRightOutlineRegular />
+                      </UiButton>
+                    </TooltipTrigger>
+                    <TooltipContent side="bottom" portal={false} align="end">{t('open.sidebar')}</TooltipContent>
+                  </UiTooltip>
                 )}
             </div>
           </div>
         )
+        const buttonHandlers2 = { onClick: () => { refreshProjection(entry.id) } }
         return (
-          <div key={entry.id} className={css.node}>
+          <div
+            key={entry.id}
+            className={level === 1
+              ? 'relative min-w-0 -ml-0.5'
+              : "relative min-w-0 before:content-[''] before:absolute before:top-0 before:bottom-0 before:-left-[3px] before:border-l before:border-solid before:border-input last:before:bottom-auto last:before:h-[var(--branch-anchor-y)]"}
+          >
             {row}
             {!isExpanded && !external && !requiresOpening && childCatalog?.state === 'error' && (
-              <div className={css.error} role="alert">
+              <div className={ERROR_CLASS} role="alert">
                 <span>{t('load.error')}</span>
-                <button type="button" className={css.refresh} onClick={() => { refreshProjection(entry.id) }}>
+                <UiButton variant="ghost" size="sm" type="button" className={REFRESH_CLASS} {...buttonHandlers2}>
                   <IconRefreshOutlineRegular size={14} />
                   {t('retry')}
-                </button>
+                </UiButton>
               </div>
             )}
             {childCatalog !== undefined && isExpanded && (
-              <div role="group" className={css.children}>
+              <div role="group" className="relative ml-4 pl-[3px] [--branch-anchor-y:12.5px] before:content-[''] before:absolute before:left-0 before:-top-[23px] before:h-[23px] before:border-l before:border-solid before:border-input">
                 <CatalogRows
                   parentSessionId={entry.id}
                   currentSessionId={currentSessionId}

@@ -26,7 +26,6 @@ import type {} from '@deepseek-ai/dsh-agent-preset-registry/types'
 import type { AgentPresetSeatInjected } from './AgentPresetSeat.tsx'
 import { presetDisplayText } from './locales.ts'
 import { PresetPicker } from './PresetPicker.tsx'
-import css from './AgentPresetComposerSeat.module.css'
 
 /** Registration-side business face of the composer chip: the chip face plus the notice's dismissal. */
 export interface AgentPresetComposerSeatInjected extends AgentPresetSeatInjected {
@@ -98,7 +97,12 @@ export function AgentPresetComposerSeat({
       hint={t('composerSeatHint')}
       triggerLabel={t('composerSeatLabel', { name })}
       side="top"
-      classes={{ trigger: css.seat, icon: css.seatIcon, label: css.seatLabel, chevron: css.chevron }}
+      classes={{
+        trigger: 'inline-flex items-center gap-1 min-w-0 max-w-[220px] h-7 pr-1 pl-3 border-0 rounded-sm outline-hidden bg-transparent text-muted-foreground text-sm leading-5 font-medium whitespace-nowrap cursor-pointer aria-expanded:bg-accent hover:not-disabled:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:text-muted-foreground disabled:cursor-default',
+        icon: 'flex-none',
+        label: 'min-w-0 overflow-hidden text-ellipsis whitespace-nowrap @max-[620px]:absolute @max-[620px]:w-px @max-[620px]:h-px @max-[620px]:overflow-hidden @max-[620px]:[clip:rect(0_0_0_0)] @max-[620px]:whitespace-nowrap',
+        chevron: 'flex-none text-muted-foreground',
+      }}
       label={name}
       notice={noticeDismissed || !namesOfferedPresets || noticeYielded
         ? undefined

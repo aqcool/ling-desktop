@@ -3,9 +3,11 @@ import { useCallback, useEffect } from 'react'
 import type { SnapshotStore } from '@deepseek-ai/dsh-client-store'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
-import { IconAgentPresetOutlineRegular, MenuItemButton } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import {
+  IconAgentPresetOutlineRegular,
+  DropdownMenuItem,
+} from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { AgentPresetSettingsState } from './settings-store.ts'
-import css from './CreatePluginMenuItem.module.css'
 
 /** Roster and navigation supplied by the preset plugin. */
 export interface CreatePluginMenuItemInjected {
@@ -41,11 +43,11 @@ export function CreatePluginMenuItem({
   }, [onDismiss, startCreatorDraft])
 
   return (
-    <MenuItemButton icon={<IconAgentPresetOutlineRegular size={14} />} disabled={!enabled} onSelect={onSelect}>
-      <span className={css.copy}>
+    <DropdownMenuItem disabled={!enabled} onSelect={onSelect}>{<IconAgentPresetOutlineRegular size={14} />}
+      <span className="flex flex-col gap-0.5 min-w-0 whitespace-normal">
         <span>{t('createPlugin')}</span>
-        <span className={css.description} title={description}>{description}</span>
+        <span className="line-clamp-2 max-h-9 overflow-hidden [overflow-wrap:anywhere] text-muted-foreground text-xs leading-4.5" title={description}>{description}</span>
       </span>
-    </MenuItemButton>
+    </DropdownMenuItem>
   )
 }

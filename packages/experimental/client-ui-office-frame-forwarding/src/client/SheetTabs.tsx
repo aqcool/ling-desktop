@@ -1,7 +1,7 @@
 /** Scrollable Office part navigation; the native document remains the selection owner. */
-import { useCallback, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
-import { Button, IconFlatListOutlineRegular, Menu, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import css from './SheetTabs.module.css'
+import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { Tabs, TabsList, TabsTrigger, MenuNavigation, DropdownMenu, TooltipContent, UiButton, TooltipTrigger, UiTooltip, IconFlatListOutlineRegular, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import css from './SheetTabs.styles.ts'
 
 interface Part {
   index: number
@@ -13,39 +13,6 @@ function reveal(button: HTMLElement, scroller: HTMLElement): void {
   const viewport = scroller.getBoundingClientRect()
   if (bounds.left < viewport.left) scroller.scrollLeft += bounds.left - viewport.left
   else if (bounds.right > viewport.right) scroller.scrollLeft += bounds.right - viewport.right
-}
-
-/** One part tab; its click and key handlers bind that part's index and position. */
-function PartTab({ part, position, selected, panelId, onSelect, onKeyDown }: {
-  readonly part: Part
-  readonly position: number
-  readonly selected: number
-  readonly panelId: string
-  readonly onSelect: (part: number) => void
-  readonly onKeyDown: (event: KeyboardEvent<HTMLButtonElement>, position: number) => void
-}) {
-  const select = useCallback((): void => { onSelect(part.index) }, [onSelect, part.index])
-  const keyDown = useCallback((event: KeyboardEvent<HTMLButtonElement>): void => { onKeyDown(event, position) }, [onKeyDown, position])
-  return (
-    <Tooltip label={part.name} side="top" portal delayMs={400}>
-      <span className={css.tabAnchor}>
-        <Button
-          id={`${panelId}-sheet-${part.index}`}
-          role="tab"
-          aria-selected={part.index === selected}
-          aria-controls={panelId}
-          tabIndex={part.index === selected ? 0 : -1}
-          className={css.tab}
-          size="sm"
-          variant="ghost"
-          onClick={select}
-          onKeyDown={keyDown}
-        >
-          <span className={css.name}>{part.name}</span>
-        </Button>
-      </span>
-    </Tooltip>
-  )
 }
 
 /**
@@ -96,63 +63,63 @@ export function SheetTabs({ parts, selected, onSelect, label, listLabel, panelId
     return () => { observer.disconnect() }
   }, [parts, menuOpen, selected])
 
-  const onKeyDown = useCallback((event: KeyboardEvent<HTMLButtonElement>, position: number): void => {
-    let next: number
-    switch (event.key) {
-      case 'ArrowLeft': next = (position + parts.length - 1) % parts.length; break
-      case 'ArrowRight': next = (position + 1) % parts.length; break
-      case 'Home': next = 0; break
-      case 'End': next = parts.length - 1; break
-      default: return
-    }
-    event.preventDefault()
-    event.stopPropagation()
-    const list = tabs.current as HTMLDivElement, scroll = scroller.current as HTMLDivElement, part = parts[next] as Part
-    const button = list.querySelectorAll<HTMLButtonElement>('[role="tab"]').item(next)
-    button.focus({ preventScroll: true })
-    reveal(button, scroll)
-    onSelect(part.index)
-  }, [onSelect, parts])
-
+  const tabsHandlers = {
+    onValueChange: (value) => { onSelect(Number(value)) },
+  } satisfies React.ComponentProps<typeof Tabs>
   return (
     <div className={css.navigation} ref={root}>
-      <div className={css.scroller} ref={scroller}>
-        <div className={css.tabs} role="tablist" aria-label={label} ref={tabs}>
-          {parts.map((part, position) => (
-            <PartTab key={part.index} part={part} position={position} selected={selected} panelId={panelId}
-              onSelect={onSelect} onKeyDown={onKeyDown} />
+      <Tabs value={String(selected)} {...tabsHandlers} className={css.scroller} ref={scroller}>
+        <TabsList aria-label={label} ref={tabs} className="w-max min-w-full justify-start">
+          {parts.map(part => (
+            <UiTooltip key={part.index} delayMs={400}>
+              <TooltipTrigger asChild>
+                <TabsTrigger value={String(part.index)} id={`${panelId}-sheet-${part.index}`} aria-controls={panelId}
+                  className="max-w-[180px] flex-none">
+                  <span className={css.name}>{part.name}</span>
+                </TabsTrigger>
+              </TooltipTrigger>
+              <TooltipContent side="top" portal>{part.name}</TooltipContent>
+            </UiTooltip>
           ))}
-        </div>
-      </div>
+        </TabsList>
+      </Tabs>
       {overflow && (
-        <Menu
-          open={menuOpen}
-          onClose={closeMenu}
-          onSelect={selectFromMenu}
-          selectedId={String(selected)}
-          items={parts.map(part => ({ id: String(part.index), label: part.name }))}
-          portal
-          side="top"
-          align="end"
-          autoFocus
-          className={css.menu}
-          anchor={
-            <Tooltip label={listLabel} side="top" portal disabled={menuOpen}>
-              <span className={css.tabAnchor}>
-                <Button
-                  className={css.listButton}
-                  size="sm"
-                  variant="ghost"
-                  icon={<IconFlatListOutlineRegular size={16} />}
-                  aria-label={listLabel}
-                  aria-haspopup="menu"
-                  aria-expanded={menuOpen}
-                  onClick={toggleMenu}
-                />
+        <DropdownMenu open={menuOpen} modal={false}>
+          <MenuNavigation
+            open={menuOpen}
+            onClose={closeMenu}
+            onSelect={selectFromMenu}
+            selectedId={String(selected)}
+            items={parts.map(part => ({ id: String(part.index), label: part.name }))}
+            portal
+            side="top"
+            align="end"
+            autoFocus
+            className={css.menu}
+            anchor={
+              <UiTooltip disabled={menuOpen}>
+                <TooltipTrigger asChild>
+                  <span className={css.tabAnchor}>
+                    <UiButton type="button" variant="ghost" size="icon-sm"
+                      className={css.listButton}
+                      aria-label={listLabel}
+                      aria-haspopup="menu"
+                      aria-expanded={menuOpen}
+                      onClick={toggleMenu}><IconFlatListOutlineRegular size={16} /></UiButton>
+                  </span>
+                </TooltipTrigger>
+                <TooltipContent side="top" portal>{listLabel}</TooltipContent>
+              </UiTooltip>
+            } >
+            {({ anchor, anchorProps, triggerProps, content }) => (
+              <span {...anchorProps}>
+                {anchor}
+                {triggerProps !== undefined && <DropdownMenuTrigger asChild><span {...triggerProps} /></DropdownMenuTrigger>}
+                {content !== undefined && <DropdownMenuContent {...content} />}
               </span>
-            </Tooltip>
-          }
-        />
+            )}
+          </MenuNavigation>
+        </DropdownMenu>
       )}
     </div>
   )

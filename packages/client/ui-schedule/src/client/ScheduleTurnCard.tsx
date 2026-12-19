@@ -6,7 +6,6 @@ import type { CatalogInjected } from './catalog-source.ts'
 import { ScheduleCreateCard, type ScheduleCreateCardInput, type ScheduleCreateCardProps } from './ScheduleCreateCard.tsx'
 import { scheduleCreateCardModel } from './schedule-create-card.ts'
 import { SCHEDULE_CREATE_TOOL, selectScheduleTasks } from './schedule-turn.ts'
-import css from './ScheduleTurnCard.module.css'
 
 /** Task navigation the turn row receives from its list registration. */
 export interface ScheduleTurnCardInjected extends Pick<CatalogInjected<ScheduleCatalogEntry>, 'hooks' | 'onRetry'> {
@@ -104,7 +103,7 @@ export function ScheduleTurnCard(props: ScheduleTurnCardProps) {
   const matched = selectScheduleTasks(props)
   if (matched === null) return null
   return (
-    <div className={css.list}>
+    <div className="my-1 flex flex-col gap-2.5">
       <CurrentScheduleCards
         created={matched.created}
         openTaskDetail={props.openTaskDetail}

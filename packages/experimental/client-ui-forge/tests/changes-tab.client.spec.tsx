@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 /** The changes tab: reading each source and scope, the toolbar, file sections, unchanged lines, notices, and failures. */
+import { classSelector } from '../../../client/ui-theme/tests/stylesheet-scan.ts'
 import { useSyncExternalStore } from 'react'
 import { act, cleanup, fireEvent, render, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -23,11 +24,11 @@ import type { ForgeLensDescription } from '../src/client/changes-service.ts'
 import type { ViewAnnotations } from '../src/client/annotations.ts'
 import type { ForgeChangesToolbarProps } from '../src/client/slots.ts'
 import { lensVersion } from '../src/lens-version.ts'
-import css from '../src/client/ChangesTab.module.css'
-import baseCss from '../src/client/BaseMenu.module.css'
-import treeCss from '../src/client/ChangedFiles.module.css'
-import threadCss from '../src/client/ReviewThreads.module.css'
-import listCss from '../src/client/ThreadList.module.css'
+import css from '../src/client/ChangesTab.styles.ts'
+import baseCss from '../src/client/BaseMenu.styles.ts'
+import treeCss from '../src/client/ChangedFiles.styles.ts'
+import threadCss from '../src/client/ReviewThreads.styles.ts'
+import listCss from '../src/client/ThreadList.styles.ts'
 import type {
   ForgeBaseBranch, ForgeBaseBranches, ForgeChangeRequestDiff, ForgeDiffFile, ForgeExtensionState, ForgeLensId, ForgeLocalDiff,
   ForgePanelChangeRequest, ForgePanelState,
@@ -97,9 +98,12 @@ function tooltipAfterHover(anchor: Element): { readonly early: string | null; re
 
 /** The words and the letter of a file section's badge, or null without one. */
 function badgeOf(section: Element): readonly [string | null, string | null] | null {
-  const badge = section.querySelector(`.${css.badge}`)
+  const badge = section.querySelector(classSelector(css.badge))
   return badge === null ? null
-    : [badge.querySelector(`.${css.badgeText}`)?.textContent ?? null, badge.querySelector(`.${css.badgeLetter}`)?.textContent ?? null]
+    : [
+      badge.querySelector(classSelector(css.badgeText))?.textContent ?? null,
+      badge.querySelector(classSelector(css.badgeLetter))?.textContent ?? null,
+    ]
 }
 
 function file(path: string, overrides: Partial<ForgeDiffFile> = {}): ForgeDiffFile {
@@ -410,7 +414,7 @@ function mount(options: MountOptions = {}) {
 
 /** Visible texts of the rows a section draws, in order. */
 function rowTexts(section: HTMLElement): string[] {
-  return [...section.querySelectorAll(`.${css.text}`)].map(element => element.textContent ?? '')
+  return [...section.querySelectorAll(classSelector(css.text))].map(element => element.textContent ?? '')
 }
 
 /** Geometry of 200px sections `gap` pixels apart, with a short final page whose scroll position is clamped by the viewport. */
@@ -593,10 +597,10 @@ describe('ChangesTab tooltips', () => {
   it('repeats a badge in a tooltip only where its words are cut, on hover or pinned by a press', async () => {
     const m = mount()
     await settle()
-    const badge = m.section('src/new.ts').querySelector(`.${css.badge}`)
-    const words = badge?.querySelector(`.${css.badgeText}`)
+    const badge = m.section('src/new.ts').querySelector(classSelector(css.badge))
+    const words = badge?.querySelector(classSelector(css.badgeText))
     if (!(badge instanceof HTMLElement) || !(words instanceof HTMLElement)) throw new Error('no badge')
-    expect(badge.querySelector(`.${css.badgeLetter}`)?.getAttribute('aria-hidden')).toBe('true')
+    expect(badge.querySelector(classSelector(css.badgeLetter))?.getAttribute('aria-hidden')).toBe('true')
     expect(tooltipAfterHover(badge)).toEqual({ early: null, at500: null })
     // A narrow view cuts the words to a point beside their letter; a wide one cuts a badge past half the title.
     Object.defineProperty(words, 'scrollWidth', { value: 88, configurable: true })
@@ -646,10 +650,10 @@ describe('ChangesTab local reads', () => {
     expect(m.view.container.querySelector('[data-forge-head]')?.textContent).toBe('main')
     expect(m.view.getByRole('button', { name: 'Base branch: origin/main' })).toBeTruthy()
     // Whether uncommitted changes count is the base menu's note; the header's line holds controls only.
-    expect(m.view.container.querySelector(`.${css.header}`)?.textContent).toBe(`main→origin/main${en['commits.all']}${en['changes.local.create']}`)
+    expect(m.view.container.querySelector(classSelector(css.header))?.textContent).toBe(`main→origin/main${en['commits.all']}${en['changes.local.create']}`)
     expect(m.view.getByRole('status').textContent).toBe('2 more untracked files are not listed')
     expect(m.view.getByRole('button', { name: 'All 6 files' })).toBeTruthy()
-    expect(m.view.container.querySelector(`.${css.totals}`)?.textContent).toBe('+4−3')
+    expect(m.view.container.querySelector(classSelector(css.totals + ' ' + css.foldViews))?.textContent).toBe('+4−3')
     // Each badge holds its words and the letter a narrow view draws in their place.
     expect(badgeOf(m.section('src/app.ts'))).toBeNull()
     expect(badgeOf(m.section('src/new.ts'))).toEqual(['New file · Uncommitted', 'U'])
@@ -659,9 +663,9 @@ describe('ChangesTab local reads', () => {
     expect(hoverPath(m.section('src/app.ts'))).toBe('src/app.ts')
     expect(hoverPath(m.section('lib/b.txt'))).toBe('lib/a.txt → lib/b.txt')
     expect(within(m.section('assets/logo.png')).getByText(en['diff.binary'])).toBeTruthy()
-    expect(m.section('assets/logo.png').querySelector(`.${css.counts}`)).toBeNull()
+    expect(m.section('assets/logo.png').querySelector(classSelector(css.counts))).toBeNull()
     expect(within(m.section('logs/big.log')).getByText(en['diff.fileTooLarge'])).toBeTruthy()
-    expect(m.section('lib/b.txt').querySelector(`.${css.code}`)).toBeNull()
+    expect(m.section('lib/b.txt').querySelector(classSelector(css.code))).toBeNull()
   })
 
   it('names the old path of a file that only moved to another directory', async () => {
@@ -880,7 +884,7 @@ describe('ChangesTab local reads', () => {
     first.settle(ok(LOCAL))
     await settle()
     expect(m.view.getByText(en['diff.empty'])).toBeTruthy()
-    expect(m.view.container.querySelector(`.${css.totals}`)).toBeNull()
+    expect(m.view.container.querySelector(classSelector(css.totals + ' ' + css.foldViews))).toBeNull()
   })
 
   it('centers a reconnect notice when the panel stream ended before its first state', () => {
@@ -974,7 +978,7 @@ describe('ChangesTab base branch', () => {
     await settle()
     expect(m.view.getByRole('status').textContent).toBe(`${message}${en['diff.useAutomaticBase']}`)
     expect(m.view.queryByRole('button', { name: en.retry })).toBeNull()
-    expect(m.view.getByRole('button', { name: 'Base branch: topic' }).classList.contains(baseCss.missing ?? '')).toBe(missing)
+    expect(m.view.getByRole('button', { name: 'Base branch: topic' }).matches(classSelector(baseCss.missing))).toBe(missing)
 
     fireEvent.click(m.view.getByRole('button', { name: en['diff.useAutomaticBase'] }))
     expect(m.store.getSnapshot().byTab[TAB]?.base).toBeNull()
@@ -1050,7 +1054,7 @@ describe('ChangesTab layout', () => {
     const m = mount()
     await settle()
     const app = m.section('src/app.ts')
-    const code = app.querySelector(`.${css.code}`)
+    const code = app.querySelector(classSelector(css.code))
     expect(code?.hasAttribute('data-split')).toBe(true)
     expect(code?.hasAttribute('data-wrap')).toBe(true)
     expect([...app.querySelectorAll('[data-diff-pair]')].map(pair => pair.getAttribute('data-diff-pair'))).toEqual([
@@ -1094,9 +1098,9 @@ describe('ChangesTab layout', () => {
     const toggle = within(m.section('src/app.ts')).getByRole('button', { name: 'Collapse app.ts' })
     fireEvent.click(toggle)
     expect(toggle.getAttribute('aria-expanded')).toBe('false')
-    expect(m.section('src/app.ts').querySelector(`.${css.code}`)).toBeNull()
+    expect(m.section('src/app.ts').querySelector(classSelector(css.code))).toBeNull()
     fireEvent.click(within(m.section('src/app.ts')).getByRole('button', { name: 'Expand app.ts' }))
-    expect(m.section('src/app.ts').querySelector(`.${css.code}`)).not.toBeNull()
+    expect(m.section('src/app.ts').querySelector(classSelector(css.code))).not.toBeNull()
 
     const first = m.section('data/huge-1.txt')
     fireEvent.click(within(first).getByRole('button', { name: 'Large file: 1,001 changed lines collapsed' }))
@@ -1452,7 +1456,7 @@ describe('ChangesTab change requests', () => {
 
     expect(m.paths()).toEqual(['docs/gone.txt', 'docs/notes.txt', 'src/app.ts'])
     expect(m.view.getByRole('status').textContent).toBe('The local branch has 1 unpushed commits; these are the changes on the change request')
-    expect(m.section('src/app.ts').querySelector(`.${css.badge}`)).toBeNull()
+    expect(m.section('src/app.ts').querySelector(classSelector(css.badge))).toBeNull()
     fireEvent.click(within(m.section('src/app.ts')).getByRole('button', { name: '2 unchanged lines' }))
     expect(m.faces.changeRequestText).toHaveBeenCalledWith(URL7, HEAD, 'src/app.ts')
     await settle()
@@ -1612,7 +1616,7 @@ describe('ChangesTab change requests', () => {
     const m = mount({ source, state: ready({ changeRequests: [entry(7, failing)] }) })
     await settle()
     // The title and its number stay together before the trailing controls.
-    expect(m.view.container.querySelector(`.${css.headerName}`)?.textContent).toBe(`${failing.title}#7`)
+    expect(m.view.container.querySelector(classSelector(css.headerName))?.textContent).toBe(`${failing.title}#7`)
     fireEvent.click(m.view.getByRole('button', { name: en['change.status'] }))
     const panel = m.view.getByRole('group', { name: en['change.status'] })
     expect(panel.querySelector('[data-forge-review-merge]')).not.toBeNull()
@@ -2195,7 +2199,7 @@ describe('ChangesTab review layers', () => {
   it('aligns the lens with the file tree it stands above and moves it into the toolbar without one', async () => {
     const m = mount()
     await settle()
-    const toolbar = m.view.container.querySelector<HTMLElement>(`.${css.toolbar}`)!
+    const toolbar = m.view.container.querySelector<HTMLElement>(classSelector(css.toolbar))!
     expect(toolbar.getAttribute('data-tree')).toBe('left')
     expect(toolbar.style.getPropertyValue('--forge-tree-width')).toBe('240px')
     expect(m.view.queryByRole('radiogroup')).not.toBeNull()
@@ -2768,12 +2772,12 @@ describe('ChangesTab review threads', () => {
     fireEvent.click(within(card(m, 'outdated')!).getByRole('button', { name: en['thread.viewOriginal'] }))
     expect(m.faces.changeRequestText).toHaveBeenLastCalledWith(URL7, OLD, 'src/app.ts')
     expect(m.section('docs/notes.txt').firstElementChild?.nextElementSibling?.getAttribute('data-forge-thread')).toBe('file-thread')
-    expect(m.section('docs/gone.txt').querySelector(`.${css.code}`)?.lastElementChild?.getAttribute('data-forge-thread')).toBe('beyond')
+    expect(m.section('docs/gone.txt').querySelector(classSelector(css.code))?.lastElementChild?.getAttribute('data-forge-thread')).toBe('beyond')
     for (const id of ['binary', 'oversized', 'renamed', 'large']) expect(card(m, id)).not.toBeNull()
-    const chip = within(m.view.getByRole('navigation')).getByRole('button', { name: 'src/app.ts' }).querySelector(`.${treeCss.threads}`)!
+    const chip = within(m.view.getByRole('navigation')).getByRole('button', { name: 'src/app.ts' }).querySelector(classSelector(treeCss.threads))!
     expect([chip.textContent, chip.hasAttribute('title')]).toEqual(['4', false])
     expect(tooltipAfterHover(chip)).toEqual({ early: null, at500: '4 unresolved threads' })
-    const time = card(m, 'on-row')!.querySelector(`.${threadCss.time}`)!
+    const time = card(m, 'on-row')!.querySelector(classSelector(threadCss.time))!
     expect(time.hasAttribute('title')).toBe(false)
     expect(tooltipAfterHover(time)).toEqual({ early: null, at500: '2026-11-05T08:00:00Z' })
     fireEvent.click(within(app).getByRole('button', { name: '4 unchanged lines' }))
@@ -2948,7 +2952,9 @@ describe('ChangesTab review threads', () => {
     const list = m.view.getByRole('complementary')
     const item = (id: string): Element => list.querySelector(`[data-forge-thread-item="${id}"]`)!
     const tags = (): (string | null | undefined)[] => ['written-on-old', 'same-commit'].flatMap(id => [
-      item(id).querySelector(`.${listCss.tags}`)?.textContent, card(m, id)?.querySelector(`.${threadCss.header}`)?.textContent])
+      item(id).querySelector(classSelector(listCss.tags))?.textContent,
+      card(m, id)?.querySelector(classSelector(threadCss.header))?.textContent,
+    ])
     const placeOf = (line: string): string => `${en['thread.originally'].replace('{range}', line)} · ${en['thread.onCommit'].replace('{commit}', OLD.slice(0, 7))}`
     expect(tags()).toEqual([en['thread.outdatedTag'], `${placeOf('R3')}${en['thread.outdatedTag']}${en['thread.viewOriginal']}`,
       en['thread.outdatedTag'], `${placeOf('R1')}${en['thread.outdatedTag']}${en['thread.viewOriginal']}`])
@@ -2980,13 +2986,13 @@ describe('ChangesTab review threads', () => {
     // A refresh forgets the answer, so the next opening asks the host again.
     fireEvent.click(m.view.getByRole('button', { name: en['diff.refresh'] }))
     await settle()
-    expect(item('written-on-old').querySelector(`.${listCss.tags}`)?.textContent).toBe(en['thread.outdatedTag'])
+    expect(item('written-on-old').querySelector(classSelector(listCss.tags))?.textContent).toBe(en['thread.outdatedTag'])
     m.faces.report.mockClear()
     fireEvent.click(item('written-on-old'))
     expect(m.faces.changeRequestDiff).toHaveBeenLastCalledWith(URL7, { upTo: OLD }, expect.any(AbortSignal))
     await settle()
     expect(m.faces.report).toHaveBeenCalledExactlyOnceWith('toast.commitGone', { params: { commit: OLD.slice(0, 7) } })
-    expect(item('written-on-old').querySelector(`.${listCss.tags}`)?.textContent).toBe(en['thread.lostTag'])
+    expect(item('written-on-old').querySelector(classSelector(listCss.tags))?.textContent).toBe(en['thread.lostTag'])
   })
 
   it('leaves an outdated thread in its section when the status names no base commit or the thread no commit', async () => {
@@ -3008,10 +3014,10 @@ describe('ChangesTab review threads', () => {
     } })
     await settle()
     // The thread is lost as soon as it is read: its card is headed by that tag alone, not as a file thread.
-    expect(card(m, 'no-commit')?.querySelector(`.${threadCss.header}`)?.textContent).toBe(en['thread.lostTag'])
+    expect(card(m, 'no-commit')?.querySelector(classSelector(threadCss.header))?.textContent).toBe(en['thread.lostTag'])
     fireEvent.click(m.view.getByRole('button', { name: 'Review threads, 1 in total' }))
     const item = m.view.getByRole('complementary').querySelector('[data-forge-thread-item="no-commit"]')!
-    expect(item.querySelector(`.${listCss.tags}`)?.textContent).toBe(en['thread.lostTag'])
+    expect(item.querySelector(classSelector(listCss.tags))?.textContent).toBe(en['thread.lostTag'])
     scrolled.mockClear()
     fireEvent.click(item)
     expect(m.store.getSnapshot().byTab[TAB]?.commits).toBeNull()
@@ -3332,7 +3338,7 @@ describe('ChangesTab extensions', () => {
     expect(m.paths()).toEqual(['docs/gone.txt', 'src/app.ts', 'src/new.ts'])
     const chosen = m.view.getByRole('button', { name: 'Filter lens: Exports' })
     expect(chosen.textContent).toBe('Exports3')
-    expect(chosen.closest(`.${css.lensSlot}`)).not.toBeNull()
+    expect(chosen.closest(classSelector(css.lensSlot))).not.toBeNull()
     expect(m.view.getByRole('radiogroup', { name: 'Review layer' }).textContent).toBe('All3Interface0Implementation3Tests0')
     const fold = m.section('src/app.ts').querySelector<HTMLElement>('[data-forge-lens-fold]')
     expect(fold?.textContent).toBe('1 changes unrelated to “Exports” foldedShow')
@@ -3503,7 +3509,7 @@ describe('ChangesTab local writes', () => {
     expect(tooltipAfterHover(tool(m, 'src/app.ts', 'stage'))).toEqual({ early: null, at500: 'Stage file' })
     expect(tooltipAfterHover(tool(m, 'src/app.ts', 'restore'))).toEqual({ early: null, at500: 'Restore file' })
     expect(bulk(m)?.textContent).toBe('Stage all')
-    expect(m.section('src/app.ts').querySelector(`.${css.fileHeader}`)?.getAttribute('data-forge-file-writes')).toBe('unstaged')
+    expect(m.section('src/app.ts').querySelector(classSelector(css.fileHeader))?.getAttribute('data-forge-file-writes')).toBe('unstaged')
 
     act(() => { m.store.actions.scoped(TAB, 'staged') })
     await settle()
@@ -3516,18 +3522,18 @@ describe('ChangesTab local writes', () => {
     await settle()
     expect(offered(m)).toMatchObject({ 'src/app.ts': [] })
     expect(bulk(m)).toBeNull()
-    expect(m.section('src/app.ts').querySelector(`.${css.fileHeader}`)?.hasAttribute('data-forge-file-writes')).toBe(false)
+    expect(m.section('src/app.ts').querySelector(classSelector(css.fileHeader))?.hasAttribute('data-forge-file-writes')).toBe(false)
   })
 
   it('keeps the header button of a checkout without a repository to create a change request in, and ends the header of a scope without writes after its note', async () => {
     const m = await scoped('unstaged', { state: { ...LOCAL_STATE, repository: null } })
     expect(m.view.queryByRole('button', { name: en['changes.local.create'] })).toBeNull()
     expect(bulk(m)?.textContent).toBe('Stage all')
-    expect(m.view.container.querySelector(`.${css.headerEnd}`)?.hasAttribute('data-forge-header-buttons')).toBe(true)
+    expect(m.view.container.querySelector(classSelector(css.headerEnd))?.hasAttribute('data-forge-header-buttons')).toBe(true)
 
     act(() => { m.store.actions.scoped(TAB, 'uncommitted') })
     await settle()
-    expect(m.view.container.querySelector(`.${css.headerEnd}`)).toBeNull()
+    expect(m.view.container.querySelector(classSelector(css.headerEnd))).toBeNull()
   })
 
   it('stages a file, rereads the scope before another write, and undoes it by returning the index entries', async () => {
@@ -3716,7 +3722,7 @@ describe('ChangesTab local writes', () => {
   it('draws the viewed mark as an empty ring, and as a check in a ring once the file is viewed', async () => {
     const m = mount()
     await settle()
-    const mark = (): Element | null => m.section('src/app.ts').querySelector(`.${css.viewed}`)
+    const mark = (): Element | null => m.section('src/app.ts').querySelector(classSelector(css.viewed))
     expect(mark()?.querySelector('[data-forge-file-mark="unviewed"]')).not.toBeNull()
     expect(mark()?.hasAttribute('data-checked')).toBe(false)
 
@@ -3852,13 +3858,13 @@ describe('ChangesTab heads', () => {
     act(() => { m.store.actions.headed(TAB, CACHE_HEAD) })
     await settle()
     expect(m.view.getByText('cache was not found; it may have been deleted')).toBeTruthy()
-    expect(head(m)?.classList.contains(baseCss.missing ?? '')).toBe(true)
+    expect(head(m)?.matches(classSelector(baseCss.missing))).toBe(true)
     expect(m.view.queryByRole('button', { name: en.retry })).toBeNull()
     fireEvent.click(m.view.getByRole('button', { name: en['diff.head.back'] }))
     expect(m.store.getSnapshot().byTab[TAB]?.head).toBeNull()
     await settle()
     expect(m.paths()).toContain('src/app.ts')
-    expect(head(m)?.classList.contains(baseCss.missing ?? '')).toBe(false)
+    expect(head(m)?.matches(classSelector(baseCss.missing))).toBe(false)
   })
 
   it('keeps viewed marks and quoted comments of one head apart from another\'s', async () => {

@@ -12,7 +12,7 @@ import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
 import { allowAllAccess, bindSnapshotSelector } from '@deepseek-ai/dsh-client-test-runtime'
 import { FontFamilyRow } from '../src/client/FontFamilyRow.tsx'
 import type { FontFamilyRowComponentProps } from '../src/client/FontFamilyRow.tsx'
-import { createFontRowStore } from '../src/client/settings-store.ts'
+import { createAppearanceRowStore } from '../src/client/settings-store.ts'
 import { normalizeFontFamily, type FontRole } from '../src/theme-settings.ts'
 
 // Every fixture carries the resource hook the resources plugin merges into GlobalStandardProps.
@@ -45,8 +45,8 @@ const noAttention: AttentionSnapshot = new Map()
 const useSessionStatus: FontFamilyRowComponentProps['useSessionStatus'] = selector => selector(noAttention)
 
 function mount(kind: FontRole = 'code', code = '') {
-  const store = createFontRowStore().create()
-  store.actions.sync({ text: 14, code: 11, terminal: 13 }, { text: '', code, terminal: '' }, 0)
+  const store = createAppearanceRowStore().create()
+  store.actions.sync({ ...store.getSnapshot(), fontFamilies: { text: '', code, terminal: '' }, revision: 0 })
   const setFontFamily = vi.fn()
   const props: FontFamilyRowComponentProps = {
     useSessions: emptySessions(),
@@ -112,9 +112,9 @@ describe('FontFamilyRow', () => {
     expect(b.setFontFamily).toHaveBeenCalledWith('')
     fireEvent.keyDown(screen.getByRole('textbox', { name: 'Code font' }), { key: 'a' })
     expect(b.setFontFamily).toHaveBeenCalledOnce()
-    act(() => { b.store.actions.sync({ text: 14, code: 11, terminal: 13 }, { text: '', code: '"Hack"', terminal: '' }, 1) })
+    act(() => { b.store.actions.sync({ ...b.store.getSnapshot(), fontFamilies: { text: '', code: '"Hack"', terminal: '' }, revision: 1 }) })
     expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'Code font' }).value).toBe('"Hack"')
-    act(() => { b.store.actions.sync({ text: 14, code: 11, terminal: 13 }, { text: '', code: '"Stale"', terminal: '' }, 1) })
+    act(() => { b.store.actions.sync({ ...b.store.getSnapshot(), fontFamilies: { text: '', code: '"Stale"', terminal: '' }, revision: 1 }) })
     expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'Code font' }).value).toBe('"Hack"')
   })
 })

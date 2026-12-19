@@ -1,7 +1,7 @@
 import type { ContextMenuTriggerProps } from '@deepseek-ai/dsh-client-ui-context-menu/client'
 import type { ReactNode } from 'react'
 import {
-  IconApiOutlineRegular, IconBrowseOutlineRegular, IconCodeOutlineRegular, IconEditOutlineRegular, IconSearchOutlineRegular,
+  UiCard, IconApiOutlineRegular, InspectButton, IconBrowseOutlineRegular, IconCodeOutlineRegular, IconEditOutlineRegular, IconSearchOutlineRegular,
   IconSparkleRegular,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { ToolCallOwnerProps, ToolTreeProps } from '../../contract/slots.ts'
@@ -34,12 +34,23 @@ export type GenericToolCardProps = ToolCallOwnerProps & {
 
 /** @param props - current tool stage and locale. @returns its preparation or dispatched card. */
 export function GenericToolCard({
-  toolName, block, cwd, home, openFile, getFileTriggerProps, inspect, useDisclosure, t,
+  callId, toolName, block, cwd, home, openFile, getFileTriggerProps, inspect, useDisclosure, t,
 }: GenericToolCardProps) {
   const model = toolRowModel(toolName, block, cwd, home, image => formatResultImage(image, t))
-  const autoReview = model.autoReviewDenial === null
-    ? null
-    : localizeAutoReviewDenial(model.autoReviewDenial, t)
+  if (model.autoReviewDenial !== null) {
+    const denial = localizeAutoReviewDenial(model.autoReviewDenial, t)
+    return (
+      <UiCard data-inspect-scope data-tool={toolName} data-state="error" className="relative gap-2 rounded-2xl p-3 shadow-none">
+        <div className="flex items-center gap-2 text-sm font-medium">
+          {VARIANT_ICONS[model.variant]}
+          <span>{denial.summary}</span>
+          <code className="min-w-0 truncate text-xs text-muted-foreground">{toolName}</code>
+        </div>
+        <p className="text-sm text-muted-foreground wrap-anywhere">{denial.output}</p>
+        {inspect !== undefined && <InspectButton label={t('row.inspect')} onClick={inspect} />}
+      </UiCard>
+    )
+  }
   const terminal = terminalCardModel(block, cwd)
   const read = readCardModel(block, cwd, home)
   const diff = diffCardModel(block)
@@ -56,6 +67,7 @@ export function GenericToolCard({
       fileContextMenuProps={model.filePath === undefined ? undefined : getFileTriggerProps(model.filePath)}
       useDisclosure={useDisclosure}
       t={t}
+      callId={callId}
       variant={model.variant}
       toolName={toolName}
       icon={VARIANT_ICONS[model.variant]}
@@ -64,9 +76,9 @@ export function GenericToolCard({
       // Single-file tools never expose an args body — the path link is the only
       // args interaction. A card is not an args body: a read/write/edit row is
       // single-file AND carries a card, so the card expands under the path link.
-      bodyRaw={singleFile || autoReview !== null ? null : model.bodyRaw}
-      output={autoReview?.output ?? model.output}
-      errorSummary={autoReview?.summary ?? model.errorSummary}
+      bodyRaw={singleFile ? null : model.bodyRaw}
+      output={model.output}
+      errorSummary={model.errorSummary}
       terminal={terminal}
       diff={diff}
       read={read}

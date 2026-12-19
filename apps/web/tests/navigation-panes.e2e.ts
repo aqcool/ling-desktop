@@ -23,7 +23,7 @@ import {
   acknowledgeReloadConnectionLoss, assertFixtureInventory, captureStableAria, compareOrRefreshGolden, fixtureUserPrompts,
   launchWebScaffold, recordFixture, seedSession, watchConsole, webSnapshotMode, type WebScaffold,
 } from './scaffold.ts'
-import { expandOwningTurnProcess, newEnglishPage, saveFailureShot } from './support.ts'
+import { openConversationView, expandOwningTurnProcess, newEnglishPage, saveFailureShot } from './support.ts'
 import { expectWrappedTerminalCommand } from './terminal-command-browser.ts'
 
 const SNAPSHOT_DIR = fileURLToPath(new URL('../../../snapshots/web/navigation-panes', import.meta.url))
@@ -71,7 +71,7 @@ async function ensureSeedOpen(page: Page): Promise<void> {
     await welcome.getByRole('button').click()
     await welcome.waitFor({ state: 'detached', timeout: 15_000 })
   }
-  const chat = page.getByRole('tab', { name: 'Chat', exact: true })
+  const chat = page.getByRole('navigation', { name: 'Session hierarchy', exact: true })
   // Search is a collapsed header action; expand it so the input is actionable.
   const searchButton = page.getByRole('button', { name: 'Search sessions' })
   if (await searchButton.getAttribute('aria-expanded') !== 'true') await searchButton.click()
@@ -83,7 +83,8 @@ async function ensureSeedOpen(page: Page): Promise<void> {
     await result.click()
     await chat.waitFor({ timeout: 15_000 })
   }
-  await chat.click()
+  const back = page.getByRole('button', { name: 'Back to chat', exact: true })
+  if (await back.isVisible()) await back.click()
   await page.getByText('FIRST_DONE', { exact: true }).waitFor({ timeout: 15_000 })
   if (await search.inputValue() !== '') {
     await search.fill('')
@@ -319,7 +320,7 @@ describe('web e2e: navigation & panes over a rich seeded session', () => {
   it.skipIf(MODE === 'record')('renders the trajectory ledger and opens its local record inspector', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-navigation-trajectory'))
     await ensureSeedOpen(page)
-    await page.getByRole('tab', { name: 'Trajectory' }).click()
+    await openConversationView(page, 'Trajectory')
     await page.waitForTimeout(100)
     const overlayLayout = await page.getByRole('table').evaluate((table) => {
       const host = table.closest('[data-conversation-scroll]')
@@ -375,7 +376,7 @@ describe('web e2e: navigation & panes over a rich seeded session', () => {
   it.skipIf(MODE === 'record')('keeps trajectory folding and search usable at 390px in every locale', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-trajectory-toolbar-narrow'))
     await ensureSeedOpen(page)
-    await page.getByRole('tab', { name: 'Trajectory' }).click()
+    await openConversationView(page, 'Trajectory')
     const toolbar = page.getByRole('toolbar')
     const search = toolbar.getByRole('searchbox')
     try {
@@ -413,7 +414,7 @@ describe('web e2e: navigation & panes over a rich seeded session', () => {
   it.skipIf(MODE === 'record')('restores Assistant timing from recorded history', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-navigation-timing'))
     await ensureSeedOpen(page)
-    await page.getByRole('tab', { name: 'Trajectory' }).click()
+    await openConversationView(page, 'Trajectory')
     await page.getByRole('button', { name: 'Request #1', exact: true }).click()
     const details = page.getByRole('complementary', { name: 'Event details' })
     await details.getByRole('tab', { name: 'Timing', exact: true }).click()
@@ -433,8 +434,7 @@ describe('web e2e: navigation & panes over a rich seeded session', () => {
     const exportButton = page.getByRole('button', { name: 'More actions' })
     expect(await exportButton.isDisabled()).toBe(false)
     const header = exportButton.locator('xpath=ancestor::header[1]')
-    // The right Sidebar's expand button holds the header's corner; the export
-    // control sits immediately to its left.
+    // The session menu follows the preset while the sidebar toggle stays at the far edge.
     const sidebarButton = page.getByRole('button', { name: 'Open right sidebar' })
     const [buttonBox, sidebarBox, headerBox] = await Promise.all([
       exportButton.boundingBox(), sidebarButton.boundingBox(), header.boundingBox(),
@@ -443,7 +443,10 @@ describe('web e2e: navigation & panes over a rich seeded session', () => {
       throw new Error('Session Header export geometry is unavailable')
     }
     expect(headerBox.x + headerBox.width - (sidebarBox.x + sidebarBox.width)).toBeLessThanOrEqual(32)
-    expect(sidebarBox.x - (buttonBox.x + buttonBox.width)).toBeLessThanOrEqual(32)
+    const actions = await header.locator('[class*="headerActions"]').boundingBox()
+    if (actions === null) throw new Error('Session Header actions are unavailable')
+    expect(buttonBox.x - (actions.x + actions.width)).toBeCloseTo(8, 1)
+    expect(buttonBox.x + buttonBox.width).toBeLessThan(sidebarBox.x)
     const responsePromise = page.waitForResponse(response =>
       response.request().method() === 'HEAD'
       && new URL(response.url()).pathname === '/api/session.export', { timeout: 30_000 })
@@ -586,7 +589,7 @@ describe('web e2e: navigation & panes over a rich seeded session', () => {
   it.skipIf(MODE === 'record')('focuses the ledger by dragging an overview interval', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-navigation-timeline'))
     await ensureSeedOpen(page)
-    await page.getByRole('tab', { name: 'Trajectory' }).click()
+    await openConversationView(page, 'Trajectory')
     const plot = page.getByLabel('Timeline overview; drag horizontally to focus events')
     await plot.waitFor({ timeout: 15_000 })
     const before = await page.locator('tr[data-kind]').count()
@@ -761,7 +764,7 @@ describe('web e2e: navigation & panes over a rich seeded session', () => {
       expect((await observed.next()).value).toEqual({ available: true, value: { answer: 42 } })
     } finally { abort.abort(); await observed.return?.() }
 
-    await page.getByRole('tab', { name: 'Trajectory' }).click()
+    await openConversationView(page, 'Trajectory')
     await page.locator('tr[data-kind="tool"]').filter({ hasText: 'live_result_probe' }).click()
     const details = page.getByRole('complementary', { name: 'Event details' })
     await details.getByRole('tab', { name: 'Result', exact: true }).click()
@@ -852,7 +855,7 @@ describe('web e2e: navigation & panes over a rich seeded session', () => {
       turn: 3, step: 1, callId, name: 'run_code',
       arguments: JSON.stringify({ code: 'inspect("PTC output")', description: 'Long program output' }),
     })
-    await page.getByRole('tab', { name: 'Trajectory' }).click()
+    await openConversationView(page, 'Trajectory')
     await page.locator('tr[data-kind="tool"]').filter({ hasText: 'Long program output' }).click()
     const details = page.getByRole('complementary', { name: 'Event details' })
     await details.getByRole('tab', { name: 'Result', exact: true }).click()

@@ -275,7 +275,7 @@ describe('viewer session plugin', () => {
             .toBe(dictionary['viewer.writeUnavailableNote'])
           expect(page.openSession).toHaveBeenCalledWith(SHARED)
           expect(viewerStatus.getSnapshot()).toBe('ready')
-          expect(document.getElementById('liveshare-viewer-status')?.style.display).toBe('none')
+          expect(document.getElementById('liveshare-viewer-status')?.hidden).toBe(true)
         } finally { await page.fiber.dispose() }
         expect(document.getElementById('liveshare-viewer-status')).toBeNull()
       })
@@ -301,7 +301,7 @@ describe('viewer session plugin', () => {
       window.dispatchEvent(new Event('focus'))
       await vi.waitFor(() => { expect(viewerStatus.getSnapshot()).toBe('ready') })
       expect(page.blocks.get(SHARED)?.reason).toBe(zh['viewer.readonlyNote'])
-      expect(document.getElementById('liveshare-viewer-status')?.style.display).toBe('none')
+      expect(document.getElementById('liveshare-viewer-status')?.hidden).toBe(true)
     } finally { await page.fiber.dispose() }
   })
 

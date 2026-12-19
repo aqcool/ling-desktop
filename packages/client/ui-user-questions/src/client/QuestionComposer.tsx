@@ -4,9 +4,10 @@ import {
 } from 'react'
 import clsx from 'clsx'
 import {
-  Button, IconCheckOutlineRegular, IconChevronDownOutlineRegular, IconChevronLeftOutlineRegular,
-  IconChevronRightOutlineRegular, IconChevronUpOutlineRegular, IconCloseOutlineRegular,
-  IconEditOutlineRegular, MarkdownText, Tooltip,
+  TooltipContent, TooltipTrigger, UiTooltip, UiButton, UiTextarea, UiCheckbox,
+  UiLabel, RadioGroup, RadioGroupItem, IconChevronDownOutlineRegular,
+  IconChevronLeftOutlineRegular, IconChevronRightOutlineRegular, IconChevronUpOutlineRegular, IconCloseOutlineRegular,
+  IconEditOutlineRegular, MarkdownText,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { planReviewOf, type QuestionAnswer, type QuestionCardSnapshot, type QuestionComposerProps } from './contract/slots.ts'
 import type { PendingQuestion } from './contract/slots.ts'
@@ -14,7 +15,43 @@ import type { AskUserQuestionAnswerItem } from '@deepseek-ai/dsh-user-questions/
 import type { QuestionDraftAnswer, QuestionDraftProgress } from './draft-store.ts'
 import { PlanReviewPanel } from './PlanReviewPanel.tsx'
 import { answerBlockText } from './question-reply.ts'
-import css from './QuestionComposer.module.css'
+import css from './QuestionComposer.styles.ts'
+
+const FRAME_CLASS = 'flex justify-center px-[calc(var(--dsh-composer-side-clearance)+16px)] pt-1.5 pb-2.5'
+const CARD_CLASS = 'box-border flex max-h-[min(60vh,520px)] w-full max-w-[var(--dsh-chat-content-width)] flex-col overflow-hidden rounded-xl border-0 bg-background pb-2.5 text-foreground shadow-md [&_*]:box-border'
+const HEADER_CLASS = 'flex shrink-0 items-start justify-between gap-4 pt-5 pr-5 pl-6 max-[720px]:pt-2.5 max-[720px]:pr-3 max-[720px]:pl-[18px]'
+const HEADING_BLOCK_CLASS = 'min-w-0 flex-1'
+const EYEBROW_CLASS = 'mb-[5px] text-xs leading-4 text-muted-foreground'
+const TITLE_CLASS = 'm-0 text-base font-medium leading-5.5 max-[720px]:text-base max-[720px]:leading-5'
+const HEADER_ACTIONS_CLASS = 'ml-auto flex shrink-0 items-center gap-1'
+const WAIT_STATUS_CLASS = 'whitespace-nowrap text-xs leading-6 text-muted-foreground'
+const ICON_BUTTON_CLASS = 'grid size-6 place-items-center p-0 disabled:cursor-default'
+const BODY_CLASS = 'flex min-h-0 flex-auto flex-col overflow-y-auto overscroll-contain'
+const QUESTION_TITLE_CLASS = `relative mx-6 mt-[5px] shrink-0 data-[expanded]:pb-6 ${css.questionTitle}`
+const TITLE_PREVIEW_CLASS = `${TITLE_CLASS} break-anywhere whitespace-pre-wrap ${css.titlePreview}`
+const QUESTION_TOGGLE_CLASS = `${ICON_BUTTON_CLASS} absolute -right-1 -bottom-px ${css.copyToggle} ${css.questionToggle}`
+const DETAIL_CLASS = 'mx-6 mb-2 shrink-0'
+const OPTIONS_CLASS = 'mt-2 flex flex-col gap-px px-3 py-1 max-[720px]:px-2'
+const OPTION_ROW_CLASS = `group relative min-h-10 w-full shrink-0 rounded-md border border-transparent bg-transparent transition-[background-color,border-color] duration-120 ease-out motion-reduce:transition-none ${css.optionRow}`
+const OPTION_CLASS = 'flex min-h-10 w-full min-w-0 cursor-pointer items-start gap-2 border-0 bg-transparent py-2 pr-3 pl-2 text-left text-inherit disabled:cursor-default group-data-[expanded]:pb-8 max-[720px]:px-1.5'
+const NUMBER_CLASS = 'mt-0.5 grid size-5 flex-[0_0_20px] place-items-center rounded-sm bg-muted text-xs font-medium leading-4.5 text-muted-foreground'
+const OPTION_COPY_CLASS = 'flex min-w-0 flex-1 flex-wrap items-baseline gap-x-1.5 gap-y-0'
+const OPTION_LINE_CLASS = 'flex max-w-full flex-wrap items-baseline gap-x-1.5 gap-y-0.5'
+const OPTION_LABEL_CLASS = 'text-sm font-medium leading-6'
+const BADGE_CLASS = 'rounded-sm bg-sidebar-accent px-1 text-xs font-semibold leading-4.5 text-primary'
+const DESCRIPTION_CLASS = `min-w-0 break-anywhere whitespace-pre-wrap font-normal text-muted-foreground ${css.description}`
+const DESCRIPTION_TOGGLE_CLASS = `${ICON_BUTTON_CLASS} absolute right-2 bottom-1.5 max-[720px]:right-0.5 ${css.copyToggle} ${css.descriptionToggle}`
+const REVIEW_NOTE_CLASS = 'm-0 px-3 py-2 text-sm leading-6 text-muted-foreground'
+const CUSTOM_ROW_CLASS = 'flex min-h-10 w-full shrink-0 items-start gap-2 rounded-md border border-transparent py-2 pr-3 pl-2 transition-[background-color,border-color] duration-120 ease-out max-[720px]:px-1.5 motion-reduce:transition-none [@media(hover:hover)]:hover:bg-accent'
+const FIELD_CLASS = 'grid min-w-0 [--dsh-answer-field-padding:0] [&>*]:col-start-1 [&>*]:row-start-1 [&>*]:min-w-0 [&>*]:p-[var(--dsh-answer-field-padding)] [&>*]:font-[inherit] [&>*]:text-sm [&>*]:leading-6 [&>*]:whitespace-pre-wrap [&>*]:break-words [&>*]:[overflow-wrap:anywhere]'
+const FIELD_MIRROR_CLASS = 'invisible box-content max-h-[144px] overflow-hidden'
+const FIELD_INPUT_CLASS = 'h-full min-h-0 field-sizing-fixed resize-none overflow-y-auto rounded-none border-0 bg-transparent shadow-none focus-visible:ring-0 dark:bg-transparent caret-[var(--primary)]'
+const CUSTOM_BLOCK_CLASS = 'mx-3 min-h-16 shrink-0 rounded-lg border border-border bg-muted [--dsh-answer-field-padding:8px_12px] focus-within:border-primary'
+const FOOTER_CLASS = 'mt-3 flex shrink-0 items-center justify-between gap-3 pr-6 pl-[19px] max-[720px]:items-end max-[720px]:px-2.5'
+const PAGER_CLASS = 'flex shrink-0 items-center gap-1.5'
+const PROGRESS_CLASS = 'px-1 whitespace-nowrap text-sm font-medium leading-6 text-muted-foreground [word-spacing:-2px]'
+const FEEDBACK_CLASS = 'min-h-4 flex-1 text-right text-xs leading-4 text-destructive'
+const FOOTER_ACTIONS_CLASS = 'flex shrink-0 items-center gap-3'
 
 /**
  * Displayed feedback: validation feedback is stored as a dictionary KEY and
@@ -171,11 +208,11 @@ function CustomAnswerField({ index, answered, ...field }: Omit<AnswerFieldProps,
  */
 function AnswerField(props: AnswerFieldProps) {
   return (
-    <div className={clsx(css.field, props.variant === 'inline' ? css.customInline : css.customBlock)}>
-      <div aria-hidden className={css.fieldMirror}>{`${props.value}\n`}</div>
-      <textarea
+    <div className={clsx(FIELD_CLASS, props.variant === 'inline' ? 'flex-1' : CUSTOM_BLOCK_CLASS)}>
+      <div aria-hidden className={FIELD_MIRROR_CLASS}>{`${props.value}\n`}</div>
+      <UiTextarea
         autoFocus={props.autoFocus}
-        className={css.fieldInput}
+        className={FIELD_INPUT_CLASS}
         value={props.value}
         disabled={props.disabled}
         rows={1}
@@ -198,25 +235,21 @@ function InlineAnswerRow({ custom, selectedCount, multiSelect, locked, onChange,
   readonly onKeyDown: (event: KeyboardEvent<HTMLTextAreaElement>) => void
   readonly t: QuestionFlowProps['t']
 }) {
+  const yielded = !multiSelect && selectedCount > 0
   return (
     <div
       className={clsx(
-        css.customRow,
-        custom !== '' && css.customRowActive,
-        !multiSelect && selectedCount > 0 && css.customRowYielded,
+        CUSTOM_ROW_CLASS,
+        custom !== '' && 'bg-accent border-border',
+        !yielded && 'focus-within:bg-accent focus-within:border-border',
       )}
     >
       {multiSelect
         ? (
-          <span
-            className={clsx(css.checkbox, custom !== '' && css.checkboxChecked)}
-            aria-hidden="true"
-          >
-            {custom !== '' && <IconCheckOutlineRegular size={12} />}
-          </span>
+          <UiCheckbox checked={custom !== ''} tabIndex={-1} aria-hidden="true" className="pointer-events-none mt-1" />
         )
         : (
-          <span className={css.number} aria-hidden="true">
+          <span className={NUMBER_CLASS} aria-hidden="true">
             <IconEditOutlineRegular size={12} />
           </span>
         )}
@@ -629,69 +662,75 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
     submitDrafts(nextDrafts)
   }, [drafts, engage, index, questions.length, replaceProgress, submitDrafts])
 
+  const buttonHandlers = { onClick: () => { setMinimized(current => !current) } }
+  const buttonHandlers2 = { onClick: () => { toggleCopy('question') } }
+  const prevHandlers = { onClick: () => { replaceProgress(index - 1, drafts); setError(null) } }
+  const nextHandlers = { onClick: () => { replaceProgress(index + 1, drafts); setError(null) } }
+  const buttonHandlers3 = { onClick: dismissFlow }
+  const OptionsGroup = question.multiSelect === true ? 'div' : RadioGroup
   return (
-    <div className={css.frame} data-question-key={pending.key}>
+    <div className={FRAME_CLASS} data-question-key={pending.key}>
       <section
-        className={clsx(css.card, minimized && css.cardMinimized)}
+        className={clsx(CARD_CLASS, minimized && 'max-h-none')}
         aria-labelledby={`question-${pending.key}-${String(index)}`}
         onMouseMove={card.autoReject?.hold}
         onFocusCapture={card.autoReject?.hold}
         onKeyDownCapture={card.autoReject?.hold}
       >
-        <header className={css.header}>
+        <header className={clsx(HEADER_CLASS, minimized && 'pb-3.5')}>
           {(question.header !== undefined || minimized) && (
-            <div className={css.headingBlock}>
-              {question.header !== undefined && <div className={css.eyebrow}>{question.header}</div>}
+            <div className={HEADING_BLOCK_CLASS}>
+              {question.header !== undefined && <div className={EYEBROW_CLASS}>{question.header}</div>}
               {minimized && (
-                <h2 className={css.title} id={`question-${pending.key}-${String(index)}`}>
+                <h2 className={clsx(TITLE_CLASS, 'line-clamp-2')} id={`question-${pending.key}-${String(index)}`}>
                   {question.question}
                 </h2>
               )}
             </div>
           )}
-          <div className={css.headerActions}>
+          <div className={HEADER_ACTIONS_CLASS}>
             {card.autoReject !== undefined && (
-              <span className={css.waitStatus}>
+              <span className={WAIT_STATUS_CLASS}>
                 {t('wait.rejectCountdown', { seconds: Math.ceil(card.autoReject.remainingMs / 1000) })}
               </span>
             )}
             {countdown !== undefined && card.waitState !== 'waiting' && card.waitState !== 'editing' && card.waitState !== 'continued' && (
-              <span className={css.waitStatus}>
+              <span className={WAIT_STATUS_CLASS}>
                 {t(countdown.running ? 'wait.countdown' : 'wait.paused', {
                   seconds: Math.ceil(countdown.remainingMs / 1000),
                 })}
               </span>
             )}
             {countdown !== undefined && card.waitState !== 'waiting' && card.waitState !== 'editing' && card.waitState !== 'continued' && (
-              <Button variant="outline" className={css.waitButton} onClick={takeTime}>
+              <UiButton type="button" variant="outline" className="whitespace-nowrap" onClick={takeTime}>
                 {t('wait.takeTime')}
-              </Button>
+              </UiButton>
             )}
-            {card.state === 'continued' && <span className={css.waitStatus}>{t('wait.continued')}</span>}
+            {card.state === 'continued' && <span className={WAIT_STATUS_CLASS}>{t('wait.continued')}</span>}
             {/* A held or frozen countdown says so; a request that never carried
                 one waits silently, as the blocking question always has. */}
             {countdown !== undefined && (card.waitState === 'waiting' || card.waitState === 'editing') && (
-              <span className={css.waitStatus}>{t('wait.held')}</span>
+              <span className={WAIT_STATUS_CLASS}>{t('wait.held')}</span>
             )}
-            {review !== undefined && <span className={css.waitStatus}>{t('review.status')}</span>}
-            <button
-              type="button" className={css.iconButton}
+            {review !== undefined && <span className={WAIT_STATUS_CLASS}>{t('review.status')}</span>}
+            <UiButton variant="ghost" size="icon-sm"
+              type="button" className={ICON_BUTTON_CLASS}
               aria-label={t(minimized ? 'nav.maximize' : 'nav.minimize')}
               title={t(minimized ? 'nav.maximize' : 'nav.minimize')}
               aria-expanded={!minimized}
               disabled={busy !== null}
-              onClick={() => { setMinimized(current => !current) }}
+              {...buttonHandlers}
             >
               {minimized ? <IconChevronUpOutlineRegular size={18} /> : <IconChevronDownOutlineRegular size={18} />}
-            </button>
-            <button
-              type="button" className={css.iconButton}
+            </UiButton>
+            <UiButton variant="ghost" size="icon-sm"
+              type="button" className={ICON_BUTTON_CLASS}
               aria-label={t(pending.dismissal === 'hide' ? 'nav.close' : 'nav.cancel')}
               title={t(pending.dismissal === 'hide' ? 'nav.close' : 'nav.cancel')}
-              disabled={busy !== null} onClick={dismissFlow}
+              disabled={busy !== null} {...buttonHandlers3}
             >
               <IconCloseOutlineRegular size={15} />
-            </button>
+            </UiButton>
           </div>
         </header>
 
@@ -699,36 +738,41 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
           <>
             <div
               ref={answerSurface}
-              className={css.body}
+              className={BODY_CLASS}
               data-question-scroll
               onFocusCapture={focusAnswerSurface}
               onBlurCapture={blurAnswerSurface}
             >
-              <div className={css.questionTitle} data-expanded={expanded.has('question') || undefined}>
+              <div className={QUESTION_TITLE_CLASS} data-expanded={expanded.has('question') || undefined}>
                 <h2
-                  className={clsx(css.title, css.titlePreview)}
+                  className={TITLE_PREVIEW_CLASS}
                   id={`question-${pending.key}-${String(index)}`}
                 >
                   {question.question}
                 </h2>
-                <Tooltip label={questionToggleLabel} side="top" portal>
-                  <button
-                    type="button"
-                    className={clsx(css.iconButton, css.copyToggle, css.questionToggle)}
-                    aria-label={questionToggleLabel}
-                    aria-expanded={expanded.has('question')}
-                    aria-controls={`question-${pending.key}-${String(index)}`}
-                    aria-describedby={`question-${pending.key}-${String(index)}`}
-                    onClick={() => { toggleCopy('question') }}
-                  >
-                    {expanded.has('question') ? <IconChevronUpOutlineRegular /> : <IconChevronDownOutlineRegular />}
-                  </button>
-                </Tooltip>
+                <UiTooltip>
+                  <TooltipTrigger asChild>
+                    <UiButton variant="ghost" size="icon-sm"
+                      type="button"
+                      className={QUESTION_TOGGLE_CLASS}
+                      aria-label={questionToggleLabel}
+                      aria-expanded={expanded.has('question')}
+                      aria-controls={`question-${pending.key}-${String(index)}`}
+                      aria-describedby={`question-${pending.key}-${String(index)}`}
+                      {...buttonHandlers2}
+                    >
+                      {expanded.has('question') ? <IconChevronUpOutlineRegular /> : <IconChevronDownOutlineRegular />}
+                    </UiButton>
+                  </TooltipTrigger>
+                  <TooltipContent side="top" portal>{questionToggleLabel}</TooltipContent>
+                </UiTooltip>
               </div>
               {question.detail !== undefined && (
-                <div className={css.detail}><MarkdownText text={question.detail} labels={markdownLabels} /></div>
+                <div className={DETAIL_CLASS}><MarkdownText text={question.detail} labels={markdownLabels} /></div>
               )}
-              <div className={css.options} role={question.multiSelect === true ? 'group' : 'radiogroup'}>
+              <OptionsGroup className={OPTIONS_CLASS} {...question.multiSelect === true
+                ? { role: 'group' }
+                : { value: draft.selected[0] ?? '' }}>
                 {(question.options ?? []).map((option, optionIndex) => {
                   const selected = draft.selected.includes(option.label)
                   const display = parseRecommendedLabel(option.label)
@@ -736,74 +780,73 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
                   const descriptionExpanded = expanded.has(optionIndex)
                   const descriptionToggleLabel = t(descriptionExpanded ? 'text.collapse' : 'text.expand')
                   const descriptionId = `${descriptionIdPrefix}-question-${String(index)}-option-${String(optionIndex)}-description`
+                  const buttonHandlers = {
+                    onClick: () => { choose(option.label) },
+                    onKeyDown: (event) => {
+                      if (event.key !== 'Enter') return
+                      event.preventDefault()
+                      submitDrafts(drafts)
+                    },
+                  } satisfies React.ButtonHTMLAttributes<HTMLButtonElement>
+                  const buttonHandlers2 = { onClick: () => { toggleCopy(optionIndex) } }
                   return (
                     <div
                       key={`${option.label}-${String(optionIndex)}`}
                       className={clsx(
-                        css.optionRow,
-                        !locked && css.optionRowInteractive,
-                        selected && question.multiSelect !== true && css.optionSelected,
+                        OPTION_ROW_CLASS,
+                        !locked && '[@media(hover:hover)]:hover:bg-accent',
+                        selected && question.multiSelect !== true && 'bg-accent border-border',
                       )}
                       data-option-row
                       data-expanded={descriptionExpanded || undefined}
                     >
-                      <button
-                        type="button"
-                        className={css.option}
-                        role={question.multiSelect === true ? 'checkbox' : 'radio'}
-                        aria-checked={selected}
-                        aria-label={display.label}
-                        aria-describedby={hasDescription ? descriptionId : undefined}
-                        disabled={locked}
-                        onClick={() => { choose(option.label) }}
-                        onKeyDown={(event) => {
-                          if (event.key !== 'Enter') return
-                          event.preventDefault()
-                          submitDrafts(drafts)
-                        }}
-                      >
+                      <UiLabel className={OPTION_CLASS}>
                         {question.multiSelect === true
-                          ? (
-                            <span className={clsx(css.checkbox, selected && css.checkboxChecked)} aria-hidden="true">
-                              {selected && <IconCheckOutlineRegular size={12} />}
-                            </span>
-                          )
-                          : <span className={css.number}>{optionIndex + 1}</span>}
-                        <span className={css.optionCopy}>
-                          <span className={css.optionLine} data-option-line>
-                            <span className={css.optionLabel}>{display.label}</span>
+                          ? <UiCheckbox className="mt-1" checked={selected} aria-label={display.label}
+                            aria-describedby={hasDescription ? descriptionId : undefined} disabled={locked} {...buttonHandlers} />
+                          : <>
+                            <RadioGroupItem className="mt-1" value={option.label} aria-label={display.label}
+                              aria-describedby={hasDescription ? descriptionId : undefined} disabled={locked} {...buttonHandlers} />
+                            <span className={NUMBER_CLASS}>{optionIndex + 1}</span>
+                          </>}
+                        <span className={OPTION_COPY_CLASS}>
+                          <span className={OPTION_LINE_CLASS} data-option-line>
+                            <span className={OPTION_LABEL_CLASS}>{display.label}</span>
                             {display.recommended && (
-                              <span className={css.badge}>{t('option.recommended')}</span>
+                              <span className={BADGE_CLASS}>{t('option.recommended')}</span>
                             )}
                           </span>
                           {hasDescription && (
-                            <span id={descriptionId} className={css.description} data-option-description>
+                            <span id={descriptionId} className={DESCRIPTION_CLASS} data-option-description>
                               {option.description}
                             </span>
                           )}
                         </span>
-                      </button>
+                      </UiLabel>
                       {hasDescription && (
-                        <Tooltip label={descriptionToggleLabel} side="top" portal>
-                          <button
-                            type="button"
-                            className={clsx(css.iconButton, css.copyToggle, css.descriptionToggle)}
-                            aria-label={descriptionToggleLabel}
-                            aria-expanded={descriptionExpanded}
-                            aria-controls={descriptionId}
-                            aria-describedby={descriptionId}
-                            onClick={() => { toggleCopy(optionIndex) }}
-                          >
-                            {descriptionExpanded ? <IconChevronUpOutlineRegular /> : <IconChevronDownOutlineRegular />}
-                          </button>
-                        </Tooltip>
+                        <UiTooltip>
+                          <TooltipTrigger asChild>
+                            <UiButton variant="ghost" size="icon-sm"
+                              type="button"
+                              className={DESCRIPTION_TOGGLE_CLASS}
+                              aria-label={descriptionToggleLabel}
+                              aria-expanded={descriptionExpanded}
+                              aria-controls={descriptionId}
+                              aria-describedby={descriptionId}
+                              {...buttonHandlers2}
+                            >
+                              {descriptionExpanded ? <IconChevronUpOutlineRegular /> : <IconChevronDownOutlineRegular />}
+                            </UiButton>
+                          </TooltipTrigger>
+                          <TooltipContent side="top" portal>{descriptionToggleLabel}</TooltipContent>
+                        </UiTooltip>
                       )}
                     </div>
                   )
                 })}
 
                 {review !== undefined && draft.skipped && (
-                  <p className={css.reviewNote}>{t('review.skipped')}</p>
+                  <p className={REVIEW_NOTE_CLASS}>{t('review.skipped')}</p>
                 )}
 
                 {/* A review card keeps the free-text field only when the
@@ -829,45 +872,43 @@ function QuestionFlow({ pending, t, useStore, useQuestionCard, actions, appendTo
                       onKeyDown={continueFromCustom}
                     />
                   ))}
-              </div>
+              </OptionsGroup>
             </div>
 
-            <footer className={css.footer}>
-              <div className={css.pager}>
-                <button
-                  type="button" className={css.iconButton} aria-label={t('nav.prev')}
+            <footer className={FOOTER_CLASS}>
+              <div className={PAGER_CLASS}>
+                <UiButton variant="ghost" size="icon-sm"
+                  type="button" className={ICON_BUTTON_CLASS} aria-label={t('nav.prev')}
                   disabled={index === 0 || busy !== null}
-                  onClick={() => { replaceProgress(index - 1, drafts); setError(null) }}
+                  {...prevHandlers}
                 >
                   <IconChevronLeftOutlineRegular />
-                </button>
-                <span className={css.progress}>{index + 1} / {questions.length}</span>
-                <button
-                  type="button" className={css.iconButton} aria-label={t('nav.next')}
+                </UiButton>
+                <span className={PROGRESS_CLASS}>{index + 1} / {questions.length}</span>
+                <UiButton variant="ghost" size="icon-sm"
+                  type="button" className={ICON_BUTTON_CLASS} aria-label={t('nav.next')}
                   disabled={index === questions.length - 1 || busy !== null}
-                  onClick={() => { replaceProgress(index + 1, drafts); setError(null) }}
+                  {...nextHandlers}
                 >
                   <IconChevronRightOutlineRegular />
-                </button>
+                </UiButton>
               </div>
-              <div className={css.feedback} role="status">
+              <div className={FEEDBACK_CLASS} role="status">
                 {error === null ? null : 'key' in error ? t(error.key) : error.text}
               </div>
               {/* A review card has nothing to send: the pager alone walks the record. */}
               {review === undefined && (
-                <div className={css.footerActions}>
-                  <Button variant="outline" disabled={busy !== null} onClick={skipQuestion}>
+                <div className={FOOTER_ACTIONS_CLASS}>
+                  <UiButton type="button" variant="outline" disabled={busy !== null} onClick={skipQuestion}>
                     {t('action.skip')}
-                  </Button>
-                  <Button
-                    variant="primary"
+                  </UiButton>
+                  <UiButton type="button"
                     disabled={busy !== null || !answered(draft) || (index === questions.length - 1 && !canSubmit)}
-                    onClick={continueFlow}
-                  >
+                    onClick={continueFlow}>
                     {busy === 'answer'
                       ? t('submitting')
                       : index === questions.length - 1 ? t('submit') : t('action.next')}
-                  </Button>
+                  </UiButton>
                 </div>
               )}
             </footer>

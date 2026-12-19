@@ -2,11 +2,14 @@
 
 import { useCallback, useState } from 'react'
 import type { ReactNode } from 'react'
-import { IconPlusOutlineRegular, IconTrashOutlineRegular, Switch, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import {
+  UiSwitch, TooltipContent, TooltipTrigger, UiTooltip, NativeSelect, NativeSelectOption, UiButton, UiInput,
+  IconPlusOutlineRegular, IconTrashOutlineRegular,
+} from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { DeepSeekModelDraft } from './DeepSeekModelsEditor.tsx'
 import { modelDrafts } from './DeepSeekModelsEditor.tsx'
 import type { ModelsKey } from './locales.ts'
-import styles from './ModelsSection.module.css'
+import styles from './ModelsSection.styles.ts'
 
 /** Declared levels in stored order, each with the value stored for it, whatever a hand edit left there. */
 type Entries = readonly (readonly [string, unknown])[]
@@ -19,6 +22,11 @@ type Entries = readonly (readonly [string, unknown])[]
  * request that names no effort. A model that always reasons rejects it.
  */
 const INITIAL_LEVELS: readonly string[] = ['low', 'medium', 'high']
+
+const LEVEL_KEYS = new Map<string, ModelsKey>([
+  ['off', 'effort.off'], ['minimal', 'effort.minimal'], ['low', 'effort.low'], ['medium', 'effort.medium'],
+  ['high', 'effort.high'], ['xhigh', 'effort.xhigh'], ['max', 'effort.max'],
+])
 
 /** The wire value a level sends unless its row says otherwise; `null` is Off without a value of its own. */
 function defaultValue(level: string): string | null {
@@ -134,6 +142,10 @@ interface ModelReasoningEffortsProps {
  */
 export function ModelReasoningEfforts(props: ModelReasoningEffortsProps): ReactNode {
   const { model, levels, levelsOnly, position, disabled, t, onChange } = props
+  const levelLabel = (level: string) => {
+    const key = LEVEL_KEYS.get(level)
+    return key === undefined ? level : t(key)
+  }
   const entries = readEfforts(model)
   // Only the focused field keeps its own text, so a field cleared while typing
   // stays empty although its level's name is stored. Leaving the field drops
@@ -190,6 +202,7 @@ export function ModelReasoningEfforts(props: ModelReasoningEffortsProps): ReactN
 
   let levelRows: ReactNode = null
   if (entries !== undefined) {
+    const buttonHandlers = { onClick: () => { addLevel(entries) } }
     levelRows = (
       <>
         {entries.length > 0
@@ -200,61 +213,70 @@ export function ModelReasoningEfforts(props: ModelReasoningEffortsProps): ReactN
             </div>
           )
           : null}
-        {entries.map(([level, wire], index) => (
+        {entries.map(([level, wire], index) => {
+          const modelReasoningLevelHandlers = {
+            onChange: (event) => { changeLevel(entries, index, level, wire, event.target.value) },
+          } satisfies React.ComponentProps<typeof NativeSelect>
+          const modelReasoningOffValuePlaceholderHandlers = {
+            onChange: (event) => { editValue(entries, index, level, event.target.value) },
+            onBlur: () => { leaveValue(entries, index, level, wire) },
+          } satisfies React.ComponentProps<typeof UiInput>
+          const modelReasoningRemoveHandlers = { onClick: () => { write(entries.filter((_entry, at) => at !== index)) } }
+          return (
           // A row is the entry at this position of the stored dict: changing its
           // level edits that entry in place and rows keep no state of their own,
           // so the position is the row's identity. Keying by level would remount
           // the select on every change and drop keyboard focus.
-          <div key={index} className={styles['modelReasoningRow']}>
-            <select
-              className={`${styles['input']} ${styles['selectInput']}`}
-              value={level}
-              aria-label={`${t('modelReasoningLevel')} ${String(index + 1)}`}
-              disabled={disabled}
-              onChange={(event) => { changeLevel(entries, index, level, wire, event.target.value) }}
-            >
-              {choicesFor(level).map(choice => (
-                <option key={choice} value={choice}>{choice}</option>
-              ))}
-            </select>
-            <input
-              className={`${styles['input']} ${styles['modelReasoningValueInput']}`}
-              type="text"
-              value={typing?.level === level ? typing.text : typeof wire === 'string' ? wire : ''}
-              placeholder={level === 'off' ? t('modelReasoningOffValuePlaceholder') : level}
-              aria-label={`${level} ${t('modelReasoningValue')}`}
-              aria-invalid={!acceptedValue(level, wire)}
-              // A protocol accepting only its offered levels sends each under its own name.
-              disabled={disabled || levelsOnly}
-              onChange={(event) => { editValue(entries, index, level, event.target.value) }}
-              onBlur={() => { leaveValue(entries, index, level, wire) }}
-            />
-            <button
-              type="button"
-              className={`${styles['iconButton']} ${styles['iconButtonDanger']}`}
-              aria-label={`${t('modelReasoningRemove')} ${level}`}
-              title={t('modelReasoningRemove')}
-              disabled={disabled}
-              onClick={() => { write(entries.filter((_entry, at) => at !== index)) }}
-            >
-              <IconTrashOutlineRegular size={14} />
-            </button>
-          </div>
-        ))}
+            <div key={index} className={styles['modelReasoningRow']}>
+              <NativeSelect
+                className={`${styles['input']} ${styles['selectInput']}`}
+                value={level}
+                aria-label={`${t('modelReasoningLevel')} ${String(index + 1)}`}
+                disabled={disabled}
+                {...modelReasoningLevelHandlers}
+              >
+                {choicesFor(level).map(choice => (
+                  <NativeSelectOption key={choice} value={choice}>{levelLabel(choice)}</NativeSelectOption>
+                ))}
+              </NativeSelect>
+              <UiInput
+                className={`${styles['input']} ${styles['modelReasoningValueInput']}`}
+                type="text"
+                value={typing?.level === level ? typing.text : typeof wire === 'string' ? wire : ''}
+                placeholder={level === 'off' ? t('modelReasoningOffValuePlaceholder') : level}
+                aria-label={`${levelLabel(level)} ${t('modelReasoningValue')}`}
+                aria-invalid={!acceptedValue(level, wire)}
+                // A protocol accepting only its offered levels sends each under its own name.
+                disabled={disabled || levelsOnly}
+                {...modelReasoningOffValuePlaceholderHandlers}
+              />
+              <UiButton variant="ghost" size="icon-sm"
+                type="button"
+                className={styles['iconButton']}
+                aria-label={`${t('modelReasoningRemove')} ${levelLabel(level)}`}
+                title={t('modelReasoningRemove')}
+                disabled={disabled}
+                {...modelReasoningRemoveHandlers}
+              >
+                <IconTrashOutlineRegular size={14} />
+              </UiButton>
+            </div>
+          )
+        })}
         {outside
           ? <p className={styles['error']}>{t('modelReasoningLevelsOnly')}</p>
           : refused
             ? <p className={styles['error']}>{t('modelReasoningValueRequired')}</p>
             : missingLevel ? <p className={styles['error']}>{t('modelReasoningNeedsLevel')}</p> : null}
-        <button
+        <UiButton variant="ghost" size="sm"
           type="button"
           className={styles['addModelButton']}
           disabled={disabled || levels.every(level => used.includes(level))}
-          onClick={() => { addLevel(entries) }}
+          {...buttonHandlers}
         >
           <IconPlusOutlineRegular size={14} />
           {t('modelReasoningAdd')}
-        </button>
+        </UiButton>
       </>
     )
   }
@@ -264,16 +286,18 @@ export function ModelReasoningEfforts(props: ModelReasoningEffortsProps): ReactN
       <div className={styles['modelReasoningHead']}>
         <span className={`${styles['modelFieldLabel']} ${styles['modelReasoningLabel']}`}>
           {t('modelReasoning')}
-          <Tooltip label={t('modelReasoningHelpText')} side="right" delayMs={0} focusDelayMs={0} portal openOnClick>
-            <button type="button" className={styles['helpButton']} aria-label={t('modelReasoningHelp')}>?</button>
-          </Tooltip>
+          <UiTooltip delayMs={0} focusDelayMs={0} openOnClick>
+            <TooltipTrigger asChild>
+              <UiButton variant="ghost" size="icon-sm" type="button" aria-label={t('modelReasoningHelp')}>?</UiButton>
+            </TooltipTrigger>
+            <TooltipContent side="right" portal>{t('modelReasoningHelpText')}</TooltipContent>
+          </UiTooltip>
         </span>
-        <Switch
+        <UiSwitch
           checked={entries !== undefined}
-          label={label}
+          aria-label={label}
           disabled={disabled}
-          onChange={onReasoningChange}
-        />
+          onCheckedChange={onReasoningChange} />
       </div>
       {levelRows}
     </div>

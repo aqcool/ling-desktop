@@ -1,6 +1,6 @@
 /** Choose between a side child card and a single-panel child page from layout-viewport space. */
 
-/** Gap between the parent card and a side child card, matching `.submenu` in Menu.module.css. */
+/** Gap between the parent card and a side child card, matching `.submenu` in Menu.styles.ts. */
 export const SUBMENU_GAP = 4
 /** Layout-viewport inset shared with every portalled Menu card. */
 export const SUBMENU_MARGIN = 12

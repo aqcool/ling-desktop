@@ -81,6 +81,7 @@ export class ThemePresenter {
   apply(snapshot: ThemeSnapshot): void {
     const scheme = snapshot.active.colorScheme
     document.documentElement.style.colorScheme = scheme
+    document.documentElement.classList.toggle('dark', scheme === 'dark')
     document.documentElement.setAttribute(THEME_SOURCE_ATTRIBUTE,
       snapshot.preference === 'system' ? 'system' : scheme)
     const body = document.body
@@ -93,6 +94,11 @@ export class ThemePresenter {
       const list = snapshot.fontFamilies[kind as FontRole]
       if (list === '') body.style.removeProperty(name)
       else body.style.setProperty(name, list)
+    }
+    for (const [role, name] of [['text', '--font-sans'], ['code', '--font-mono']] as const) {
+      const family = snapshot.fontFamilies[role]
+      if (family === '') body.style.removeProperty(name)
+      else body.style.setProperty(name, family + (role === 'text' ? ', system-ui, sans-serif' : ', monospace'))
     }
     for (const name of this.appliedTokens) body.style.removeProperty(name)
     this.appliedTokens = []
@@ -116,9 +122,12 @@ export class ThemePresenter {
     this.styleObserver?.disconnect()
     this.styleObserver = undefined
     document.documentElement.style.removeProperty('color-scheme')
+    document.documentElement.classList.remove('dark')
     document.documentElement.removeAttribute(THEME_SOURCE_ATTRIBUTE)
     const body = document.body
     body.removeAttribute(DARK_ATTRIBUTE)
+    body.style.removeProperty('--font-sans')
+    body.style.removeProperty('--font-mono')
     for (const name of Object.values(FONT_SIZE_VARIABLES)) body.style.removeProperty(name)
     for (const name of Object.values(FONT_FAMILY_VARIABLES)) body.style.removeProperty(name)
     for (const name of this.appliedTokens) body.style.removeProperty(name)

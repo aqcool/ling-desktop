@@ -1,7 +1,6 @@
 /** Electron tag DOM inside a Sidebar-owned, stable content container. */
 import type { DesktopBrowserReservation } from '../../types.ts'
 import type { BrowserPresentation } from '../view/BrowserPresentation.ts'
-import css from '../view/Browser.module.css'
 
 /** The Electron tag API used by its navigation provider. */
 export interface WebviewElement extends HTMLElement {
@@ -51,7 +50,7 @@ export class ElectronWebviewPresentation implements BrowserPresentation {
    */
   createElement(reservation: DesktopBrowserReservation): WebviewElement {
     const element = document.createElement('webview') as WebviewElement
-    element.className = css.webview as string
+    element.className = 'flex flex-auto min-w-0 min-h-0 w-full h-full border-0 [-webkit-app-region:no-drag]'
     element.dataset.sidebarBrowserFrame = 'webview'
     element.setAttribute('name', reservation.lease)
     element.setAttribute('partition', reservation.partition)

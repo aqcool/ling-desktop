@@ -1,9 +1,8 @@
 /** Shared approval presentation; each caller retains its decision policy and answer channel. */
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react'
-import { Button, Checkbox, StateDot } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, UiCheckbox, UiLabel, UiCard, StateDot } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { FactoryComponentPropsOf } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from './contract/slots.ts'
-import css from './ApprovalPanel.module.css'
 import { ApprovalWarning } from './ApprovalWarning.tsx'
 
 /**
@@ -62,57 +61,62 @@ function ApprovalFlow(props: FactoryComponentPropsOf<'conversation.approval.card
     const seconds = Math.max(0, Math.ceil(rejectCountdown.remainingMs / 1000))
     rejectLabel = t('rejectCountdown', { seconds })
   }
+  const checkboxHandlers = {
+    onCheckedChange: (value) => { setRemembered(value === true) },
+  } satisfies React.ComponentProps<typeof UiCheckbox>
   return (
-    <div className={css.root} data-approval-key={requestKey} aria-busy={answered}
+    <div
+      className="mx-auto w-full max-w-[var(--dsh-chat-max-width,760px)] px-4 py-2"
+      data-approval-key={requestKey}
+      aria-busy={answered}
       onKeyDown={keydown}
       onKeyUpCapture={() => { compositionEnded.current = false }}
       onCompositionStartCapture={() => { composing.current = true }}
-      onCompositionEndCapture={() => { composing.current = false; compositionEnded.current = true }}>
-      <div
-        className={[css.card, subject !== undefined && css.withSubject, remember !== undefined && css.withRemember].filter(Boolean).join(' ')}
+      onCompositionEndCapture={() => { composing.current = false; compositionEnded.current = true }}
+    >
+      <UiCard
+        className="gap-2 rounded-2xl p-3 shadow-none"
         onMouseMove={clearCountdown}
         onFocusCapture={clearCountdown}
         onKeyDownCapture={clearCountdown}
       >
-        <div className={css.strip}><StateDot state={answered ? 'ongoing' : 'warning'} />{t('waiting')}</div>
-        <div
-          className={css.body}
-          data-approval-scroll=""
-          tabIndex={0}
-          role="group"
-          aria-label={t('detail.aria')}
-        >
-          {subject !== undefined && <div className={css.subject}>
-            {subject.icon !== undefined && <img src={subject.icon} alt="" width={40} height={40} draggable={false} />}
-            <strong>{subject.name}</strong>
-          </div>}
-          <div className={css.heading}>
-            <div className={css.headline}>{title}</div>
-            {warning !== undefined && <ApprovalWarning warning={warning} Portal={Portal} />}
-          </div>
-          {description !== undefined && <p className={css.description}>{description}</p>}
-          {detail !== null && <div className={css.command}>{detail}</div>}
+        <div className="flex items-center gap-2 text-xs text-muted-foreground" role="status">
+          <StateDot state={answered ? 'ongoing' : 'warning'} />
+          {t('waiting')}
         </div>
-        <div className={css.actionRow}>
+        {subject !== undefined && (
+          <div className="flex items-center gap-2">
+            {subject.icon !== undefined && (
+              <img src={subject.icon} alt="" width={40} height={40} draggable={false} className="size-10 rounded-lg object-contain" />
+            )}
+            <strong className="text-sm font-semibold">{subject.name}</strong>
+          </div>
+        )}
+        <div className="text-sm font-medium wrap-anywhere">
+          {title}
+          {warning !== undefined && <ApprovalWarning warning={warning} Portal={Portal} />}
+        </div>
+        {description && <div className="whitespace-pre-wrap text-sm text-muted-foreground">{description}</div>}
+        {detail && (
+          <div role="group" tabIndex={0} aria-label={t('detail.aria')} className="max-h-[30vh] overflow-auto rounded-xl bg-muted p-3 font-mono text-sm whitespace-pre-wrap wrap-anywhere empty:hidden">
+            {detail}
+          </div>
+        )}
+        <div className="flex flex-wrap items-center justify-end gap-2">
           {remember !== undefined && (
-            <Checkbox
-              className={css.remember}
-              checked={remembered}
-              disabled={answered}
-              label={subject === undefined ? t('rememberChoice') : t('rememberChoiceForApp')}
-              onChange={setRemembered}
-            />
+            <UiLabel className="mr-auto">
+              <UiCheckbox disabled={answered} checked={remembered} {...checkboxHandlers} />
+              {subject === undefined ? t('rememberChoice') : t('rememberChoiceForApp')}
+            </UiLabel>
           )}
-          <div className={css.actions}>
-            <Button variant="outline" className={css.reject} disabled={answered} onClick={answerReject}>
-              {rejectLabel}
-            </Button>
-            <Button variant="primary" disabled={answered} onClick={answerAllow}>
-              {allowLabel ?? t(remember === undefined ? 'allowOnce' : 'allow')}
-            </Button>
-          </div>
+          <UiButton type="button" variant="ghost" size="sm" className="rounded-full" disabled={answered} onClick={answerReject}>
+            {rejectLabel}
+          </UiButton>
+          <UiButton type="button" size="sm" className="rounded-full" disabled={answered} onClick={answerAllow}>
+            {allowLabel ?? t(remember === undefined ? 'allowOnce' : 'allow')}
+          </UiButton>
         </div>
-      </div>
+      </UiCard>
     </div>
   )
 }

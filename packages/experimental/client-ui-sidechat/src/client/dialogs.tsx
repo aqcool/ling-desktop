@@ -1,12 +1,12 @@
 /** Rename and stop-and-archive dialogs owned by the side conversation plugin. */
 import { useCallback, useState } from 'react'
 import type { SessionActivity } from '@deepseek-ai/dsh-api-workspace-controller/client'
-import { Button, Modal } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { DialogDescription, DialogContent, Dialog, UiButton, DialogFooter, DialogHeader, DialogTitle, UiInput } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type { SidechatArchiveConfirm, SidechatRenameTarget } from './control.ts'
 import type { NS } from './locales.ts'
-import css from './views.module.css'
+import css from './views.styles.ts'
 
 type Translate = PropsLocale<typeof NS>['t']
 
@@ -45,38 +45,42 @@ export function SidechatRenameModal({ target, onRename, onClose, t }: {
   const submit = useCallback((): void => {
     if (!disabled) run(() => onRename(target.sessionId, trimmed))
   }, [disabled, onRename, run, target.sessionId, trimmed])
+  const fieldHandlers = {
+    onFocus: (event) => { event.target.select() },
+    onChange: (event) => { setDraft(event.target.value); clearError() },
+    onCompositionStart: () => { setComposing(true) },
+    onCompositionEnd: () => { setComposing(false) },
+    onKeyDown: (event) => {
+      if (event.key === 'Enter' && !composing && !event.nativeEvent.isComposing) {
+        event.preventDefault()
+        submit()
+      }
+    },
+  } satisfies React.ComponentProps<typeof UiInput>
   return (
-    <Modal
-      open
-      onClose={close}
-      closeLabel={t('close')}
-      title={t('rename.title')}
-      footer={(
-        <>
-          <Button variant="outline" disabled={busy} onClick={close}>{t('cancel')}</Button>
-          <Button variant="primary" disabled={disabled} onClick={submit}>{t('menu.rename')}</Button>
-        </>
-      )}
-    >
-      <input
-        className={css.dialogInput}
-        value={draft}
-        aria-label={t('rename.field')}
-        data-modal-autofocus
-        disabled={busy}
-        onFocus={(event) => { event.target.select() }}
-        onChange={(event) => { setDraft(event.target.value); clearError() }}
-        onCompositionStart={() => { setComposing(true) }}
-        onCompositionEnd={() => { setComposing(false) }}
-        onKeyDown={(event) => {
-          if (event.key === 'Enter' && !composing && !event.nativeEvent.isComposing) {
-            event.preventDefault()
-            submit()
-          }
-        }}
-      />
-      {error !== null && <div className={css.dialogError} role="alert">{error}</div>}
-    </Modal>
+    <Dialog open onOpenChange={close}>
+      <DialogContent className="flex max-h-[calc(100dvh-48px)] flex-col overflow-hidden" aria-label={t('rename.title')} aria-describedby={undefined} closeLabel={t('close')}>
+        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
+          <DialogHeader className="pr-6">
+            <DialogTitle>{t('rename.title')}</DialogTitle>
+          </DialogHeader>
+          <div>
+            <UiInput
+              className={css.dialogInput}
+              value={draft}
+              aria-label={t('rename.field')}
+              data-modal-autofocus
+              disabled={busy}
+              {...fieldHandlers} />
+            {error !== null && <div className={css.dialogError} role="alert">{error}</div>}
+          </div>
+        </div>
+        <DialogFooter>
+          <UiButton type="button" variant="outline" disabled={busy} onClick={close}>{t('cancel')}</UiButton>
+          <UiButton type="button" disabled={disabled} onClick={submit}>{t('menu.rename')}</UiButton>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   )
 }
 
@@ -96,29 +100,31 @@ export function SidechatArchiveModal({ target, onConfirm, onClose, t }: {
     run(() => onConfirm(target.sessionId))
   }, [onConfirm, run, target.sessionId])
   return (
-    <Modal
-      open
-      title={t('archive.confirm.title')}
-      description={t('archive.confirm.desc', { title: target.displayTitle })}
-      closeLabel={t('close')}
-      onClose={close}
-      footer={(
-        <>
-          <Button variant="outline" disabled={busy} onClick={close}>{t('cancel')}</Button>
-          <Button variant="outline" className={css.dangerAction} disabled={busy} onClick={confirm}>
+    <Dialog open onOpenChange={close}>
+      <DialogContent className="flex max-h-[calc(100dvh-48px)] flex-col overflow-hidden" aria-label={t('archive.confirm.title')} closeLabel={t('close')}>
+        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
+          <DialogHeader className="pr-6">
+            <DialogTitle>{t('archive.confirm.title')}</DialogTitle>
+            <DialogDescription>{t('archive.confirm.desc', { title: target.displayTitle })}</DialogDescription>
+          </DialogHeader>
+          <div>
+            <ul className={css.activityList} aria-label={t('archive.confirm.activity')}>
+              {target.activity.map((entry, index) => (
+                <li key={`${entry.kind}-${String(index)}`}>{formatActivity(entry, t)}</li>
+              ))}
+            </ul>
+            {busy && <div className={css.dialogStatus} role="status">{t('archive.confirm.pending')}</div>}
+            {error !== null && <div className={css.dialogError} role="alert">{error}</div>}
+          </div>
+        </div>
+        <DialogFooter>
+          <UiButton type="button" variant="outline" disabled={busy} onClick={close}>{t('cancel')}</UiButton>
+          <UiButton type="button" variant="outline" className={css.dangerAction} disabled={busy} onClick={confirm}>
             {t('archive.confirm.action')}
-          </Button>
-        </>
-      )}
-    >
-      <ul className={css.activityList} aria-label={t('archive.confirm.activity')}>
-        {target.activity.map((entry, index) => (
-          <li key={`${entry.kind}-${String(index)}`}>{formatActivity(entry, t)}</li>
-        ))}
-      </ul>
-      {busy && <div className={css.dialogStatus} role="status">{t('archive.confirm.pending')}</div>}
-      {error !== null && <div className={css.dialogError} role="alert">{error}</div>}
-    </Modal>
+          </UiButton>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   )
 }
 

@@ -8,8 +8,7 @@
  * jsdom lays nothing out, so the gesture specs hand the surface a layout: panes
  * of one width side by side, each 600px tall with a 36px strip and 100px chips.
  */
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { utilityRules } from '../../ui-theme/tests/stylesheet-scan.ts'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import type { DockIntents } from '../src/client/contract/adapter.ts'
@@ -746,7 +745,7 @@ describe('DockSurface', () => {
     expect(intents.closeTab).toHaveBeenCalledTimes(2)
   })
 
-  it.each([false, true])('hides the popup when an extras component renders no content inside a wrapper: %s', (wrapped) => {
+  it.each([false, true])('hides the popup when an extras component renders no content inside a wrapper: %s', async (wrapped) => {
     const EmptyExtras = () => null
     renderSurface(seededController(), spyIntents(), true,
       () => wrapped ? <div style={{ display: 'contents' }}><EmptyExtras /></div> : <EmptyExtras />,
@@ -754,10 +753,8 @@ describe('DockSurface', () => {
     fireEvent.contextMenu(screen.getByRole('tab'))
     const menu = document.querySelector<HTMLElement>('[data-dockkit-tab-menu]')
     if (menu === null) throw new Error('expected the extras component menu')
-    // Vitest stubs CSS Modules; bind the real stylesheet's menu selector to its generated class.
     const style = document.createElement('style')
-    style.textContent = readFileSync(resolve(import.meta.dirname, '../src/client/components/dockkit.module.css'), 'utf8')
-      .replaceAll(/\.menu(?=[:\s{])/g, `.${[...menu.classList].join('.')}`)
+    style.textContent = await utilityRules(menu.className)
     document.head.append(style)
     onTestFinished(() => { style.remove() })
     expect(menu.querySelectorAll('[role^="menuitem"]')).toHaveLength(0)

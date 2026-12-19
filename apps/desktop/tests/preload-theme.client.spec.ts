@@ -48,3 +48,11 @@ it('defers observation until the document root exists', () => {
   window.dispatchEvent(new Event('DOMContentLoaded'))
   expect(send).toHaveBeenCalledExactlyOnceWith(DESKTOP_IPC.nativeThemeSet, 'light')
 })
+
+it('sends icon changes independently of the theme', async () => {
+  vi.stubGlobal('MutationObserver', TrackedMutationObserver)
+  syncNativeTheme()
+  document.documentElement.dataset.lingIcon = 'relay-dark'
+  await vi.waitFor(() => { expect(send).toHaveBeenCalledExactlyOnceWith(DESKTOP_IPC.applicationIconSet, 'relay-dark') })
+  delete document.documentElement.dataset.lingIcon
+})

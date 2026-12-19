@@ -3,7 +3,6 @@ import type { ChatViewSlotProps } from '../contract/slots.ts'
 import { DisclosureRow, IconBrowseOutlineRegular, IconContextInjectionOutlineRegular, ReferenceIconRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { ContextMessageNode } from '../contract/snapshot.ts'
 import { contextBody } from './ContextBody.tsx'
-import css from './ContextInjectionRow.module.css'
 
 /** Props for the logged non-user message presentation. */
 export interface ContextInjectionRowProps {
@@ -50,28 +49,29 @@ export function ContextInjectionRow({ content, source, producer, form, t }: Cont
 
   return (
     <DisclosureRow
-      className={css.root}
+      className="my-0.5"
+      titleClassName="font-normal"
       icon={toolBlocks !== undefined ? <IconBrowseOutlineRegular size={14} /> : producer.role === 'recall'
         ? <span data-context-recall-icon><ReferenceIconRegular kind="session" /></span>
         : <IconContextInjectionOutlineRegular size={14} />}
-      chevronClassName={css.chevron}
+      chevronClassName="text-muted-foreground"
       title={single !== undefined ? t(single.type === 'tool-addition' ? 'message.toolAdded' : 'message.toolRemoved', { name: single.toolName }) : t(toolBlocks !== undefined ? 'message.toolsUpdated' : producer.role === 'recall' ? 'message.contextRecall' : 'message.contextInjection')}
       collapsedContent={toolSummary !== null ? (
         <>
-          <span className={css.sep} aria-hidden />
-          <span className={css.summary}>{toolSummary}</span>
+          <span className="mx-1 size-1 shrink-0 rounded-full bg-current opacity-40" aria-hidden />
+          <span className="min-w-0 truncate text-sm text-muted-foreground">{toolSummary}</span>
         </>
       ) : toolBlocks !== undefined || producer.label === null ? undefined : (
         /* ToolRow's separator shape: an aria-hidden dot, so the accessible name
            stays the two readable parts and the two disclosure rows expose one
            name shape. A source that names no producer drops the dot with it. */
         <>
-          <span className={css.sep} aria-hidden />
-          <span className={css.source} data-context-source>{producer.label}</span>
+          <span className="mx-1 size-1 shrink-0 rounded-full bg-current opacity-40" aria-hidden />
+          <span className="shrink-0 text-sm text-muted-foreground" data-context-source>{producer.label}</span>
           {summary !== null && (
             <>
-              <span className={css.sep} aria-hidden />
-              <span className={css.summary} data-context-summary>{summary}</span>
+              <span className="mx-1 size-1 shrink-0 rounded-full bg-current opacity-40" aria-hidden />
+              <span className="min-w-0 truncate text-sm text-muted-foreground" data-context-summary>{summary}</span>
             </>
           )}
         </>
@@ -82,9 +82,9 @@ export function ContextInjectionRow({ content, source, producer, form, t }: Cont
       expandOnRowClick
       onToggle={toggleOpen}
     >
-      <div className={css.body} data-context-injection-body data-context-form={rendered ?? undefined}>
+      <div className="mt-1 rounded-xl border border-border/60 bg-muted/35 p-3 text-sm" data-context-injection-body data-context-form={rendered ?? undefined}>
         {toolBlocks === undefined ? body : (
-          <div className={css.toolChanges}>
+          <div className="flex flex-col gap-1 text-xs text-muted-foreground">
             {added.length > 0 && <div>{t('message.toolsAdded', { names: added.join(', ') })}</div>}
             {removed.length > 0 && <div>{t('message.toolsRemoved', { names: removed.join(', ') })}</div>}
           </div>

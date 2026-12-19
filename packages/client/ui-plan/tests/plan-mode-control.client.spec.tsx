@@ -11,7 +11,6 @@ import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
 import { bindSnapshotSelector, makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
 import type { PlanProjection } from '@deepseek-ai/dsh-plan-mode/client'
 import { PlanChip, type PlanChipProps } from '../src/client/PlanModeControl.tsx'
-import css from '../src/client/PlanModeControl.module.css'
 import { zh as commonZh } from '@deepseek-ai/dsh-client-locale/src/locales/zh.ts'
 import { zh } from '../src/client/locales.ts'
 
@@ -64,8 +63,8 @@ describe('PlanChip', () => {
     const slot = glyphs[0]!.parentElement!
     expect(slot).toBe(chip().firstElementChild)
     expect(slot.getAttribute('aria-hidden')).toBe('true')
-    expect(glyphs[0]!.classList.contains(css.restGlyph!)).toBe(true)
-    expect(glyphs[1]!.classList.contains(css.hoverGlyph!)).toBe(true)
+    expect(glyphs[0]!.classList.contains('group-hover:opacity-0')).toBe(true)
+    expect(glyphs[1]!.classList.contains('group-hover:opacity-100')).toBe(true)
     expect(glyphs[1]!.parentElement).toBe(slot)
     expect(chip().lastChild?.textContent).toBe('计划')
   })

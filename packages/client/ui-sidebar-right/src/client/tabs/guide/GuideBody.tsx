@@ -20,7 +20,7 @@
  * open.
  */
 import { useCallback, useState } from 'react'
-import { Menu, ShortcutKeys } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { MenuNavigation, DropdownMenu, UiButton, ShortcutKeys, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { ShortcutCatalogEntry } from '@deepseek-ai/dsh-client-shortcuts/client'
 import type { ReactNode } from 'react'
 import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
@@ -32,7 +32,8 @@ import type { SidebarRightGuideBox } from '../../tab-registry.ts'
 import { CompassGlyph, CubeGlyph } from './GuideTitle.tsx'
 import { GuideMoreIcon } from './GuideMoreIcon.tsx'
 import { FIXED_GUIDE_KIND, guideEntryId } from './guide-pins.ts'
-import css from './GuideBody.module.css'
+
+const ENTRY_CARD = 'group flex h-auto min-h-16 w-full justify-start gap-4 px-5 py-3 text-left font-normal'
 
 /** What the guide body needs from its host beyond the framework shares. */
 export interface GuideInjected {
@@ -71,24 +72,24 @@ function EntryBox({ entry, described, onPick, shortcut }: {
 }): ReactNode {
   const Icon = entry.icon ?? CubeGlyph
   const description = described ? entry.description?.() : undefined
+  const handleButtonClick = useCallback(() => { onPick(entry) }, [onPick, entry])
   return (
-    <button
+    <UiButton variant="outline" size="sm"
       type="button"
-      className={css.entry}
+      className={ENTRY_CARD}
       data-sidebar-right-guide-entry={entry.kind}
       aria-keyshortcuts={shortcut?.aria}
-      onClick={() => { onPick(entry) }}
+      onClick={handleButtonClick}
     >
-      {/* The glyph rides the capsule's height: 22 beside a bare title, 26 beside two lines. */}
-      <span className={css.entryIcon}>
-        <Icon size={description === undefined ? 22 : 26} className={entry.icon === undefined ? css.placeholderInk : undefined} />
+      <span className="inline-flex size-6 shrink-0 items-center justify-center">
+        <Icon size={24} className={entry.icon === undefined ? 'size-6 text-muted-foreground' : 'size-6'} />
       </span>
-      <span className={css.entryText}>
-        <span className={css.entryTitle}>{entry.title()}</span>
-        {description !== undefined && <span className={css.entryDescription}>{description}</span>}
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="truncate text-sm font-normal leading-5 text-foreground">{entry.title()}</span>
+        {description !== undefined && <span className="truncate text-xs leading-4 text-muted-foreground">{description}</span>}
       </span>
       {shortcut !== undefined && shortcut.keys.length > 0 && <ShortcutKeys keys={shortcut.keys} />}
-    </button>
+    </UiButton>
   )
 }
 
@@ -101,26 +102,37 @@ type GuideMoreMenuProps =
 function GuideMoreMenu({ label, entries, onOpen, onPinnedChange, renderSlot }: GuideMoreMenuProps): ReactNode {
   const [open, setOpen] = useState(false)
   const onDismiss = useCallback((): void => { setOpen(false) }, [])
+  const handleButtonClick = useCallback(() => { setOpen(value => !value) }, [setOpen])
   return (
-    <Menu open={open} onClose={onDismiss} portal autoFocus minWidthFromAnchor align="end"
-      className={css.moreAnchor} listClassName={css.moreMenu}
-      anchor={(
-        <button type="button" className={css.entry} aria-label={label} aria-haspopup="menu" aria-expanded={open}
-          onClick={() => { setOpen(value => !value) }}>
-          <span className={css.entryIcon}><GuideMoreIcon /></span>
-          <span className={css.entryText}><span className={css.entryTitle}>{label}</span></span>
-        </button>
-      )}>
-      {renderSlot('sidebar.right.tab.guide.actions', { entries, onOpen, onPinnedChange, onDismiss })}
-    </Menu>
+    <DropdownMenu open={open} modal={false}>
+      <MenuNavigation open={open} onClose={onDismiss} portal autoFocus minWidthFromAnchor align="end"
+        className="w-full" listClassName="min-w-[200px]"
+        anchor={(
+          <UiButton variant="outline" size="sm" type="button" className="group flex h-auto min-h-14 w-full justify-start gap-4 px-5 py-3 text-left font-normal" aria-label={label} aria-haspopup="menu" aria-expanded={open}
+            onClick={handleButtonClick}>
+            <span className="inline-flex size-6 shrink-0 items-center justify-center"><GuideMoreIcon /></span>
+            <span className="flex min-w-0 flex-1 flex-col"><span className="truncate text-sm font-normal leading-5 text-foreground">{label}</span></span>
+          </UiButton>
+        )} entries={<>
+          {renderSlot('sidebar.right.tab.guide.actions', { entries, onOpen, onPinnedChange, onDismiss })}
+        </>}>
+        {({ anchor, anchorProps, triggerProps, content }) => (
+          <span {...anchorProps}>
+            {anchor}
+            {triggerProps !== undefined && <DropdownMenuTrigger asChild><span {...triggerProps} /></DropdownMenuTrigger>}
+            {content !== undefined && <DropdownMenuContent {...content} />}
+          </span>
+        )}
+      </MenuNavigation>
+    </DropdownMenu>
   )
 }
 
 /** The shipped guide: the tab's own compass over the doors out of the column. */
 function ShippedGuide({ children }: { children: ReactNode }): ReactNode {
   return (
-    <div className={css.guide} data-sidebar-right-guide>
-      <span className={css.hero} aria-hidden="true"><CompassGlyph size={56} /></span>
+    <div className="mx-auto box-border flex h-full w-full max-w-[412px] flex-col items-center justify-center-safe gap-3.5 overflow-y-auto px-4 py-8" data-sidebar-right-guide>
+      <span className="mb-3 text-muted-foreground/25" aria-hidden="true"><CompassGlyph size={60} /></span>
       {children}
     </div>
   )
@@ -152,7 +164,7 @@ export function GuideBody({
       <ShippedGuide>{visibleEntries.map((entry) => {
         const described = visibleEntries.length <= MAX_DESCRIBED_ENTRIES
         const description = described ? entry.description?.() : undefined
-        return <div key={JSON.stringify([entry.providerId, entry.id])} className={css.entryCell}>
+        return <div key={JSON.stringify([entry.providerId, entry.id])} className="w-full">
           {renderSlot('sidebar.right.tab.guide.entry', {
             entryId: entry.id, kind: entry.kind, title: entry.title(),
             ...description === undefined ? {} : { description },

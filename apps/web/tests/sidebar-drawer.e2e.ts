@@ -66,8 +66,9 @@ it.each(['light', 'dark'] as const)('keeps the macOS drawer opaque and excludes 
       await collapse.click()
       await drawer.waitFor({ state: 'hidden' })
       await page.setViewportSize({ width: 1200, height: 800 })
-      const sidebar = page.locator('[data-slot="sidebar"]').locator('..')
-      await expect.poll(() => sidebar.evaluate(el => getComputedStyle(el).backgroundImage)).not.toBe('none')
+      const frame = page.locator('[data-shell-bottom]').locator('..')
+      await expect.poll(() => frame.getAttribute('data-sidebar-drawer')).toBeNull()
+      expect(await frame.evaluate(el => getComputedStyle(el).backgroundImage)).toBe('none')
       const activeDragRows = page.locator('[data-window-drag]:not([inert] [data-window-drag])')
       expect(await activeDragRows.count()).toBeGreaterThan(0)
       expect(await activeDragRows.evaluateAll(rows => rows.every(row => getComputedStyle(row).getPropertyValue('app-region') === 'drag')))
@@ -292,31 +293,11 @@ it('overlays the conversation and closes after navigation without losing its sid
       await assertMaskFade(frame, 1, 0)
       await drawer.waitFor({ state: 'hidden' })
       await page.getByRole('navigation', { name: 'Session hierarchy' }).getByText('Drawer navigation', { exact: true }).waitFor()
-      const chatTab = page.getByRole('tab', { name: 'Chat', exact: true })
-      const tabInset = () => chatTab.evaluate((tab) => {
-        const label = document.createRange()
-        label.selectNodeContents(tab)
-        return label.getBoundingClientRect().left - tab.closest('header')!.getBoundingClientRect().left
-      })
-      expect(await tabInset()).toBeCloseTo(20, 1)
-      // Restore CSS-probe markers in the same synchronous task, before rendering.
-      const desktopInsets = await chatTab.evaluate((tab) => {
-        const root = document.documentElement
-        try {
-          return ['darwin', 'win32'].map((platform) => {
-            root.dataset.platform = platform
-            const label = document.createRange()
-            label.selectNodeContents(tab)
-            return label.getBoundingClientRect().left - tab.closest('header')!.getBoundingClientRect().left
-          })
-        } finally {
-          delete root.dataset.platform
-        }
-      })
-      for (const inset of desktopInsets) expect(inset).toBeCloseTo(28, 1)
+      const sessionMenu = page.getByRole('button', { name: 'More actions', exact: true })
+      await sessionMenu.waitFor()
       await page.setViewportSize({ width: 768, height: 844 })
       await frame.waitFor({ state: 'detached' })
-      expect(await tabInset()).toBeCloseTo(28, 1)
+      await sessionMenu.waitFor()
       await page.setViewportSize({ width: 390, height: 844 })
       await frame.waitFor()
       await opener.click()
@@ -390,7 +371,7 @@ it('overlays the conversation and closes after navigation without losing its sid
 
       await page.setViewportSize({ width: 768, height: 844 })
       await expect.poll(() => frame.count()).toBe(0)
-      await expect.poll(async () => Math.round((await main.boundingBox())!.width)).toBe(712)
+      await expect.poll(async () => Math.round((await main.boundingBox())!.width)).toBe(768 - 56 - 4)
       await page.setViewportSize({ width: 767, height: 844 })
       await expect.poll(() => frame.count()).toBe(1)
 
@@ -455,8 +436,7 @@ it('overlays the conversation and closes after navigation without losing its sid
       await drawer.getByRole('button', { name: 'Search sessions', exact: true }).tap()
       await searchWithKeyboard.tap()
       await searchWithKeyboard.fill('retained search')
-      await drawer.getByRole('button', { name: 'Account menu', exact: true }).tap()
-      await page.getByRole('menuitem', { name: 'Settings', exact: true }).tap()
+      await drawer.getByRole('button', { name: 'Settings', exact: true }).tap()
       const settings = page.getByRole('dialog', { name: 'Settings', exact: true })
       await settings.waitFor()
       const settingsBox = (await settings.boundingBox())!
@@ -509,7 +489,7 @@ it('overlays the conversation and closes after navigation without losing its sid
         await wideFrame.evaluate((el) => { el.style.setProperty('--ds-transition-duration-slow', '100s') })
         await posture.send('Emulation.clearDevicePostureOverride')
         await assertFoldResize(collapseSidebar, 475.5, 280)
-        await expect.poll(() => main.boundingBox()).toEqual({ x: 280, y: 0, width: 671, height: 669 })
+        await expect.poll(() => main.boundingBox()).toEqual({ x: 280, y: 4, width: 667, height: 661 })
         expect(await page.locator('[data-side="sidebar"]').count()).toBe(1)
         expect(await foldSearch.evaluate(el => el === document.activeElement)).toBe(true)
         expect(await foldSearch.inputValue()).toBe('fold search')

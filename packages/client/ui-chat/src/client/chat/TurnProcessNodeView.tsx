@@ -1,10 +1,8 @@
 import { memo } from 'react'
-import { IconChevronDownOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, IconChevronDownOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { ChatNodeViewProps } from '../contract/slots.ts'
 import { turnProcessAlwaysOpen } from '../contract/turn-process.ts'
 import { formatRunDuration } from './message-chrome.ts'
-import a11yCss from './accessibility.module.css'
-import css from './TurnProcessNodeView.module.css'
 
 /** Settled Turn duration and process disclosure above its content. */
 export const TurnProcessNodeView = memo(function TurnProcessNodeView({
@@ -31,12 +29,18 @@ export const TurnProcessNodeView = memo(function TurnProcessNodeView({
   const announcement = stopped ? t('message.stopped')
     : reason === 'error' ? t('message.turnProcess.failed')
       : t('message.turnProcess.worked')
+  const buttonHandlers = {
+    onClick: (event) => {
+      event.currentTarget.focus()
+      turnProcess.setOpen(!open)
+    },
+  } satisfies React.ComponentProps<typeof UiButton>
   return (
     <>
-      <span className={a11yCss.visuallyHidden} role="status" aria-live="polite" aria-atomic="true">{announcement}</span>
-      <button
+      <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">{announcement}</span>
+      <UiButton variant="ghost" size="sm"
         type="button"
-        className={css.root}
+        className="group my-1 inline-flex w-fit items-center gap-1.5 px-1 py-0.5 text-left font-normal text-muted-foreground disabled:cursor-default"
         data-open={open || undefined}
         data-turn-process={node.data.turn}
         data-turn-process-messages={node.data.messageCount}
@@ -44,19 +48,20 @@ export const TurnProcessNodeView = memo(function TurnProcessNodeView({
         data-turn-process-subagents={node.data.subagentCount}
         disabled={!canCollapse}
         aria-expanded={turnProcess.hasContent ? open : undefined}
-        onClick={(event) => {
-          event.currentTarget.focus()
-          turnProcess.setOpen(!open)
-        }}
+        {...buttonHandlers}
       >
-        <span className={css.label}>
+        <span className="inline-flex items-baseline gap-0.5">
           {label}
           {duration?.map((part, index) => (
-            <span key={index} className={part.numeric ? css.durationNumber : undefined}>{part.text}</span>
+            <span key={index} className={part.numeric ? 'tabular-nums' : undefined}>{part.text}</span>
           ))}
         </span>
-        {canCollapse && <IconChevronDownOutlineRegular className={css.chevron} />}
-      </button>
+        {canCollapse && (
+          <IconChevronDownOutlineRegular
+            className={open ? 'size-3.5 shrink-0 rotate-180 transition-transform duration-150' : 'size-3.5 shrink-0 transition-transform duration-150'}
+          />
+        )}
+      </UiButton>
     </>
   )
 })

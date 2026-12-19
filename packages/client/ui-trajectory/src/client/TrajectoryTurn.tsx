@@ -3,7 +3,6 @@
 import type { ReactNode } from 'react'
 import { TrajectoryTurnHeader } from './TrajectoryTurnHeader.tsx'
 import type { TrajectoryTranslate } from './locales.ts'
-import css from './TrajectoryTurn.module.css'
 
 export interface TrajectoryTurnProps {
   /** 1-based turn index for the sticky header. */
@@ -21,9 +20,9 @@ export interface TrajectoryTurnProps {
  */
 export function TrajectoryTurn({ turn, children, t }: TrajectoryTurnProps) {
   return (
-    <section className={css.root} data-turn={turn}>
+    <section className="w-full" data-turn={turn}>
       <TrajectoryTurnHeader turn={turn} t={t} />
-      <div className={css.body}>{children}</div>
+      <div className="box-border mx-auto flex w-full max-w-[880px] flex-col gap-2.5 px-4 pt-2 pb-[22px]">{children}</div>
     </section>
   )
 }

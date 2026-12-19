@@ -7,7 +7,6 @@ import { assistantText } from './turn-assistant.ts'
 import { hasAssistantReplyContent } from '../contract/assistant-content.ts'
 import type { ChatNode } from '../contract/chat-nodes.ts'
 import type { ChatSnapshot } from '../contract/snapshot.ts'
-import css from './TurnTailNodeView.module.css'
 
 type TurnTailNodeViewProps = ChatNodeViewProps<'turn-tail'>
   & PropsRenderSlots<'conversation.chat.turnTail' | 'conversation.chat.assistant-actions'>
@@ -48,7 +47,7 @@ export const TurnTailNodeView = memo(function TurnTailNodeView({
   const closing = data.closing
   const owner: TurnTailOwnerProps = { turn, seq: closing?.finalNode.seq ?? data.seq, openFile }
   const tail = renderSlot('conversation.chat.turnTail', owner)
-  if (closing === null) return tail === null ? null : <div className={css.root} data-turn-tail={data.turn}>{tail}</div>
+  if (closing === null) return tail === null ? null : <div className="flex flex-col gap-1" data-turn-tail={data.turn}>{tail}</div>
   // Interruption-frozen partials carry no messageId, so they address no
   // durable message and contribute no per-message actions.
   const messageId = closing.finalNode.messageId
@@ -57,7 +56,7 @@ export const TurnTailNodeView = memo(function TurnTailNodeView({
     : renderSlot('conversation.chat.assistant-actions', { messageId })
   return (
     <div
-      className={css.root}
+      className="group/tail flex flex-col gap-1"
       data-turn-tail={data.turn}
       data-actions-reveal={endsWithResponse ? 'always' : 'hover'}
     >
@@ -70,7 +69,7 @@ export const TurnTailNodeView = memo(function TurnTailNodeView({
         // turn/end seq it already has, and the Host cuts exactly there.
         onBranch={forkAllowed ? branchAction : undefined}
         branchUnavailable={data.branchUnavailable || hasLaterChatNode}
-        className={css.actions}
+        className={endsWithResponse ? undefined : 'opacity-100 transition-opacity duration-150 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:focus-within:opacity-100 [@media(hover:hover)]:group-hover/tail:opacity-100'}
         extraActions={assistantActions}
         usageAction={detailed && data.tokenUsage !== undefined
           ? <TurnUsagePanel usage={data.tokenUsage} t={t} />

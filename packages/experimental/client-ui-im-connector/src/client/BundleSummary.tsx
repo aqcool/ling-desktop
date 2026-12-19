@@ -1,11 +1,11 @@
 /** The IM bundle's section on its Plugins detail page: how many bots exist and the way to the IM bots page. */
 import { useEffect } from 'react'
-import { Button } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { HostObservable, InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
 import type { ImBotsState } from './model.ts'
 import type { NS } from './locales.ts'
-import css from './BotsPage.module.css'
+import css from './BotsPage.styles.ts'
 
 /** What the summary's registration supplies. */
 export interface BundleSummaryInjected {
@@ -38,7 +38,7 @@ export function BundleSummary({ t, useImBots, watch, openPage }: BundleSummaryPr
       </div>
       <div className={css.summaryRow}>
         <p>{t('summaryText')}</p>
-        <Button variant="outline" size="sm" className={css.summaryAction} onClick={openPage}>{t('openPage')}</Button>
+        <UiButton type="button" variant="outline" size="sm" className={css.summaryAction} onClick={openPage}>{t('openPage')}</UiButton>
       </div>
     </div>
   )

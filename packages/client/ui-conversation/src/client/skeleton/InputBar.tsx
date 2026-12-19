@@ -13,11 +13,13 @@
  * trigger instead of a parallel tree.
  */
 
-import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import type { ChangeEvent, KeyboardEvent, MouseEvent } from 'react'
+import { TooltipContent, TooltipTrigger, UiTooltip, UiButton, UiInput, spinMotion } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import type { ChangeEvent, KeyboardEvent, MouseEvent, PointerEvent } from 'react'
 import clsx from 'clsx'
 import {
-  focusWithoutRing, IconPlusOutlineMedium, IconTriangleRightFillRegular, IconWarningOutlineRegular, Toast, Tooltip,
+  UiCard, focusWithoutRing, IconPlusOutlineMedium, IconTriangleRightFillRegular, IconWarningOutlineRegular,
+  Toast,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 // Type-only: the `useMobile` standard prop merge.
 import type {} from '@deepseek-ai/dsh-client-ui-responsive/client'
@@ -40,27 +42,62 @@ import { resolveSubmitMode } from '../input/submission-policy.ts'
 import { attachmentErrorText, imageSizeText } from '../image-labels.ts'
 import { IMAGE_MEDIA_TYPES, isImageMediaType } from '../service.ts'
 import { ContextMeter } from './ContextMeter.tsx'
-import { observeControlRow } from './control-row-layout.ts'
-import css from './InputBar.module.css'
+
+const ROOT_CLASS = 'flex flex-col items-center px-[var(--dsh-composer-side-clearance)] pt-0 pb-2'
+const HERO_ROOT_CLASS = 'flex flex-col items-center px-[var(--dsh-composer-side-clearance)] py-0'
+const DOCK_CLASS = 'hidden min-h-5.5 max-w-full items-center justify-center gap-3 pt-1 has-[[data-slot-item]:not(:empty)]:flex'
+const NOTICE_CLASS = 'mb-1.5 w-full max-w-[var(--dsh-composer-card-max-width)] rounded-md bg-accent px-2 py-1 text-xs leading-4.5 text-muted-foreground'
+const CARD_WORKSPACE_TRIGGER_CLASS = 'cursor-pointer  [&_:disabled]:pointer-events-none after:pointer-events-none after:absolute after:inset-0 after:box-border after:[border-radius:inherit] after:border after:border-dashed after:border-current after:text-border after:transition-colors after:duration-100 after:ease-out after:content-[""] [@media(hover:hover)]:hover:after:text-primary'
+const OVERLAY_ANCHOR_CLASS = 'absolute inset-x-0 top-0 h-0'
+const ROW_CLASS = '@container flex min-w-0 flex-wrap items-center justify-end gap-2 px-2 pb-2'
+const TOOLS_CLASS = 'mr-auto flex min-w-0 items-center [&[hidden]]:hidden'
+const MODES_CLASS = 'flex min-w-0 items-center'
+const TRAILING_CLASS = 'flex min-w-0 max-w-full flex-none items-center'
+const STANDARD_CONTROLS_CLASS = 'flex min-w-0 items-center [&[hidden]]:hidden'
+const CONTROL_GAP_CLASS = 'gap-3 @max-[560px]:gap-2'
+const ADD_CLASS = 'grid size-8 flex-none place-items-center duration-120 ease-out  disabled:cursor-default disabled:opacity-50'
+const PRIMARY_CLASS = 'grid size-8 flex-none place-items-center rounded-full transition-[background-color,opacity] duration-100 ease-out  disabled:cursor-default disabled:opacity-40 data-[sending]:disabled:cursor-progress data-[sending]:disabled:opacity-100'
+
+const EDITOR_SCROLL_CLASS = 'mr-1 max-h-[var(--dsh-composer-text-max-height)] overflow-y-auto [&::-webkit-scrollbar-track]:mt-2'
+const EDITOR_INPUT_BASE_CLASS = 'peer box-border pt-1.5 pr-2 pl-4 font-[var(--font-sans)] text-[inherit] leading-[inherit] whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-foreground caret-violet-600 dark:caret-violet-400 outline-none aria-[haspopup=menu]:cursor-pointer data-[composer-chip-selected]:caret-transparent [&_p]:m-0 [&_p:last-child]:after:text-muted-foreground [&_p:last-child]:after:content-[var(--dsh-composer-hint)] data-[composer-composing]:[&_p:last-child]:after:content-none'
+const EDITOR_PLACEHOLDER_BASE_CLASS = 'pointer-events-none absolute top-1.5 right-2 left-4 select-none overflow-hidden text-ellipsis text-muted-foreground peer-data-[composer-composing]:invisible'
+
+const COMPOSER_EDITOR_CLASSES = {
+  scroll: EDITOR_SCROLL_CLASS,
+  grow: 'relative',
+  input: `${EDITOR_INPUT_BASE_CLASS} min-h-8`,
+  inputDisabled: 'cursor-not-allowed text-muted-foreground',
+  placeholder: `${EDITOR_PLACEHOLDER_BASE_CLASS} whitespace-nowrap`,
+}
+const HERO_EDITOR_CLASSES = {
+  scroll: EDITOR_SCROLL_CLASS,
+  grow: 'relative grid grid-cols-[minmax(0,1fr)]',
+  input: `${EDITOR_INPUT_BASE_CLASS} min-h-8 [grid-area:1/1]`,
+  inputDisabled: 'cursor-not-allowed text-muted-foreground',
+  placeholder: 'pointer-events-none [grid-area:1/1] self-start pt-1.5 pr-2 pl-4 select-none overflow-hidden text-ellipsis whitespace-normal line-clamp-2 text-muted-foreground peer-data-[composer-composing]:invisible',
+}
 
 export type InputBarProps = ComposerBarProps<keyof typeof inputBarChildren>
+
+function stopWorkspacePointerDown(event: PointerEvent<HTMLDivElement>): void {
+  event.stopPropagation()
+}
 
 export const InputBar = memo(function InputBar({
   useSession, useInput, inputActions, keyboard, addFiles, removeAttachment, resolveDraftAttachments,
   retryFileUpload, registerFileIntake,
   toggleCommandMenu, stop, retry, t,
   renderSlot, renderSlotChain, useBusyEnter, useFileUploads, useNotices, useLexicon, useMenuLauncher, useStopShortcut,
-  useAccess, useMobile, useDocumentPortal,
+  useAccess, useMobile,
   useProjection, sessionId, variant, occurrence, disabled: inert = false, blocked,
   workspacePickerOpen = false, onRequestWorkspace,
-  placeholder, accessory,
+  placeholder, accessory, heroPreset,
 }: InputBarProps) {
   const input = useInput(s => s)
   const notice = useNotices(s => s)
   const busyEnter = useBusyEnter(s => s)
   const stopKeys = useStopShortcut(keys => keys)
   const mobile = useMobile()
-  const Portal = useDocumentPortal()
   // A page whose access snapshot excludes prompting, stopping, or uploading to this Session is offered
   // no Send, no Stop, or no file intake rather than a disabled control. `useAccess` is undefined only
   // without a Session, where the bar is an inert placeholder with no keyboard, stop, or file intake.
@@ -146,12 +183,6 @@ export const InputBar = memo(function InputBar({
   useEffect(() => {
     if (notice?.level === 'error') showToast(notice.text)
   }, [notice, showToast])
-  const rowRef = useRef<HTMLDivElement | null>(null)
-  useLayoutEffect(() => {
-    const row = rowRef.current
-    if (row === null) return
-    return observeControlRow(row)
-  }, [])
   const cardRef = useRef<HTMLDivElement | null>(null)
   const scrollRef = useRef<HTMLDivElement | null>(null)
 
@@ -189,9 +220,9 @@ export const InputBar = memo(function InputBar({
   // paths where it does not act (programmatic focus with preventScroll, and
   // session switches that land the caret off screen). The live DOM selection
   // is the ruler; no mirror layer exists to consult.
-  const revealSelection = (): void => {
+  const revealSelection = useCallback((): void => {
     revealDraftSelection(scrollRef)
-  }
+  }, [])
 
   // Automatic desktop focus restores and reveals the draft selection without
   // scrolling the conversation.
@@ -333,7 +364,7 @@ export const InputBar = memo(function InputBar({
     keepDraftFocus(e, editor)
   }
 
-  const onCardMouseDown = (e: MouseEvent<HTMLDivElement>): void => {
+  const onCardMouseDown = useCallback((e: MouseEvent<HTMLDivElement>): void => {
     if (!editable || editor === null || e.button !== 0 || e.defaultPrevented) return
     const target = e.target as Element
     if (!e.currentTarget.contains(target)) return
@@ -346,7 +377,7 @@ export const InputBar = memo(function InputBar({
     // Lexical's stored selection can lag behind native caret moves, so calling
     // editor.focus() on a focused editor can restore an older caret.
     if (document.activeElement !== editor.getRootElement()) focusDraftEditor(editor, revealSelection)
-  }
+  }, [editable, editor, revealSelection])
 
   const onToggleCommandMenu = (): void => {
     if (keyboard === undefined) return
@@ -437,8 +468,18 @@ export const InputBar = memo(function InputBar({
       ? t('placeholder.steerQueue')
       : planActive ? t('placeholder.plan') : t('placeholder.default'))
 
+  const commandsHandlers = {
+    onMouseDown: keepFocus,
+    onClick: onToggleCommandMenu,
+  } satisfies React.ComponentProps<typeof UiButton>
+  const stopHandlers = { onMouseDown: keepFocus }
+  const buttonHandlers = {
+    onMouseDown: keepFocus,
+    onClick: onPrimary,
+  } satisfies React.ComponentProps<typeof UiButton>
+  const inputHandlers = { onChange: onPickFiles }
   return (
-    <div className={clsx(css.root, variant === 'hero' && css.hero)}>
+    <div className={variant === 'hero' ? HERO_ROOT_CLASS : ROOT_CLASS}>
       {toast !== null && (
         <Toast
           key={toast.seq}
@@ -449,7 +490,7 @@ export const InputBar = memo(function InputBar({
         />
       )}
       {notice?.level === 'info' && (
-        <div className={css.notice} role="status">
+        <div className={NOTICE_CLASS} role="status">
           {notice.text}
         </div>
       )}
@@ -458,152 +499,173 @@ export const InputBar = memo(function InputBar({
           their pointer events), so the WHOLE capsule is the pick target.
           pointerdown stops here so the Menu's outside-close cannot race the
           click's reopen (close-then-open flickers the chip's open echo). */}
-      <div
-        ref={cardRef}
-        tabIndex={-1}
-        className={clsx(css.card, workspaceTrigger && css.cardWorkspaceTrigger)}
-        data-composer-card
-        onClick={workspaceTrigger ? onRequestWorkspace : undefined}
-        onPointerDown={workspaceTrigger ? (e) => { e.stopPropagation() } : undefined}
-        onMouseDown={onCardMouseDown}
-      >
-        {sessionId !== undefined && (
-          <div className={css.overlayAnchor} data-composer-overlay>{renderSlot('conversation.input.overlay', {})}</div>
+      <div data-slot="ai-composer-tray" className="w-full max-w-[var(--dsh-composer-card-max-width)] rounded-[22px] bg-black/[0.04] p-1 dark:bg-white/5">
+        {accessory !== undefined && (
+          <div data-slot="ai-composer-tray-header" className="flex min-w-0 flex-wrap items-center px-1.5 pb-1 text-sm text-muted-foreground">
+            {accessory}
+          </div>
         )}
-        {accessory !== undefined && <div className={css.accessory}>{accessory}</div>}
-        {renderSlot('conversation.input.attachments', {
-          attachments,
-          canAcceptDrop,
-          onAddFiles: intakeFiles,
-          onRemoveAttachment: (id) => { removeAttachment?.(id) },
-          uploads,
-          onRetryFile: (id) => { retryFileUpload?.(id) },
-          uploadFailureText: reason => attachmentErrorText(t, reason, imageLimits),
-          dropLimits: imageLimits === undefined ? undefined : {
-            count: imageLimits.maxImagesPerMessage,
-            size: imageSizeText(imageLimits.maxImageBytes),
-          },
-        })}
-        {/* One scrollport, one text surface: the contenteditable grows with
-            its content and .scroll — capped at 14 lines in CSS — is the only
-            thing that scrolls. Chips are decorator portals inside the same
-            surface, so wrapping, caret geometry, and scrolling are the
-            browser's own. */}
-        <DraftEditor
-          classNames={css}
-          editor={editor}
-          scrollRef={scrollRef}
-          editable={editable}
-          editorDisabled={editorDisabled}
-          phase={input?.phase ?? 'inert'}
-          placeholderText={placeholderText}
-          placeholderSessionId={editable && !canSteerQueue ? sessionId : undefined}
-          renderSlotChain={renderSlotChain}
-          ariaLabel={workspaceTrigger ? t('hero.chooseWorkspace') : placeholderText}
-          workspaceTrigger={workspaceTrigger}
-          workspacePickerOpen={workspacePickerOpen}
-          onWorkspaceKeyDown={onWorkspaceKeyDown}
-          hint={hint}
-          showPlaceholder={draft === '' && attachments.length === 0 && !claimActive}
-        />
-        <div ref={rowRef} className={css.row}>
-          <div className={css.tools} hidden={activity}>
-            <Tooltip label={t('input.commands')} side="top" delayMs={500} portal>
-              <button
-                type="button"
-                className={css.add}
-                aria-label={t('input.commands')}
-                aria-haspopup="listbox"
-                aria-expanded={commandMenuOpen}
-                disabled={locked || toggleCommandMenu === undefined}
-                onMouseDown={keepFocus}
-                onClick={onToggleCommandMenu}
-              >
-                <IconPlusOutlineMedium size={14} />
-              </button>
-            </Tooltip>
-            <input
-              ref={fileInputRef}
-              type="file"
-              multiple
-              accept={continuable ? IMAGE_MEDIA_TYPES.join(',') : undefined}
-              disabled={!canAcceptDrop}
-              hidden
-              onChange={onPickFiles}
-            />
-            <div className={css.modes}>
-              {sessionId === undefined ? null : renderSlot('conversation.input.permission', { locked })}
-              {sessionId === undefined ? null : renderSlot('conversation.input.plan', { locked })}
+        <UiCard
+          ref={cardRef}
+          tabIndex={-1}
+          data-slot="ai-composer"
+          className={clsx(
+            'relative w-full min-w-0 gap-1 rounded-[18px] border-black/8 bg-white pt-2 pb-0 text-[length:var(--dsh-content-font-size,15px)] leading-relaxed shadow-[0_1px_2px_rgb(0_0_0/0.04),0_6px_20px_-10px_rgb(0_0_0/0.12)] dark:border-white/10 dark:bg-zinc-900',
+            workspaceTrigger && CARD_WORKSPACE_TRIGGER_CLASS,
+          )}
+          data-composer-card
+          data-ling-composer={running ? '' : undefined}
+          onClick={workspaceTrigger ? onRequestWorkspace : undefined}
+          onPointerDown={workspaceTrigger ? stopWorkspacePointerDown : undefined}
+          onMouseDown={onCardMouseDown}
+        >
+          {sessionId !== undefined && (
+            <div className={OVERLAY_ANCHOR_CLASS} data-composer-overlay>{renderSlot('conversation.input.overlay', {})}</div>
+          )}
+          {renderSlot('conversation.input.attachments', {
+            attachments,
+            canAcceptDrop,
+            onAddFiles: intakeFiles,
+            onRemoveAttachment: (id) => { removeAttachment?.(id) },
+            uploads,
+            onRetryFile: (id) => { retryFileUpload?.(id) },
+            uploadFailureText: reason => attachmentErrorText(t, reason, imageLimits),
+            dropLimits: imageLimits === undefined ? undefined : {
+              count: imageLimits.maxImagesPerMessage,
+              size: imageSizeText(imageLimits.maxImageBytes),
+            },
+          })}
+          {/* One scrollport, one text surface: the contenteditable grows with
+              its content and .scroll — capped at 14 lines in CSS — is the only
+              thing that scrolls. Chips are decorator portals inside the same
+              surface, so wrapping, caret geometry, and scrolling are the
+              browser's own. */}
+          <DraftEditor
+            classNames={variant === 'hero' ? HERO_EDITOR_CLASSES : COMPOSER_EDITOR_CLASSES}
+            editor={editor}
+            scrollRef={scrollRef}
+            editable={editable}
+            editorDisabled={editorDisabled}
+            phase={input?.phase ?? 'inert'}
+            placeholderText={placeholderText}
+            placeholderSessionId={editable && !canSteerQueue ? sessionId : undefined}
+            renderSlotChain={renderSlotChain}
+            ariaLabel={workspaceTrigger ? t('hero.chooseWorkspace') : placeholderText}
+            workspaceTrigger={workspaceTrigger}
+            workspacePickerOpen={workspacePickerOpen}
+            onWorkspaceKeyDown={onWorkspaceKeyDown}
+            hint={hint}
+            showPlaceholder={draft === '' && attachments.length === 0 && !claimActive}
+          />
+          <div className={ROW_CLASS}>
+            <div className={clsx(TOOLS_CLASS, variant === 'hero' ? 'gap-1.5' : CONTROL_GAP_CLASS)} hidden={activity}>
+              <UiTooltip delayMs={500}>
+                <TooltipTrigger asChild>
+                  <UiButton variant="ghost" size="icon-sm"
+                    type="button"
+                    className={ADD_CLASS}
+                    aria-label={t('input.commands')}
+                    aria-haspopup="listbox"
+                    aria-expanded={commandMenuOpen}
+                    disabled={locked || toggleCommandMenu === undefined}
+                    {...commandsHandlers}
+                  >
+                    <IconPlusOutlineMedium size={14} />
+                  </UiButton>
+                </TooltipTrigger>
+                <TooltipContent side="top" portal>{t('input.commands')}</TooltipContent>
+              </UiTooltip>
+              <UiInput
+                ref={fileInputRef}
+                type="file"
+                multiple
+                accept={continuable ? IMAGE_MEDIA_TYPES.join(',') : undefined}
+                disabled={!canAcceptDrop}
+                hidden
+                {...inputHandlers}
+              />
+              <div className={clsx(MODES_CLASS, variant === 'hero' ? 'gap-1.5 [&_[data-slot="conversation.input.permission"]_button]:font-normal' : CONTROL_GAP_CLASS)}>
+                {heroPreset}
+                {sessionId === undefined ? null : renderSlot('conversation.input.permission', { locked })}
+                {sessionId === undefined ? null : renderSlot('conversation.input.plan', { locked })}
+              </div>
+              <div className="hidden shrink-0 items-center gap-3 @max-[560px]:gap-2 has-[[data-slot-item]:not(:empty)]:flex has-[[data-composer-stat]]:flex has-[[data-composer-stat]]:gap-1">
+                {input === undefined || sessionId === undefined
+                  ? null
+                  : renderSlot('conversation.input.left', {})}
+                {!activity && <ContextMeter useProjection={useProjection} t={t} />}
+              </div>
             </div>
-            {input === undefined || sessionId === undefined
-              ? null
-              : renderSlot('conversation.input.left', {})}
-          </div>
-          <div className={clsx(css.trailing, activity && css.trailingActive)}>
-            <div className={css.standardControls} hidden={activity}>
-              {input === undefined || sessionId === undefined
-                ? null
-                : renderSlot('conversation.input.right', {})}
-              {sessionId === undefined ? null : renderSlot('conversation.input.model', { locked: modelSeatLocked })}
+            <div className={clsx(TRAILING_CLASS, variant === 'hero' ? 'gap-1.5' : CONTROL_GAP_CLASS, activity && 'flex-1')}>
+              <div className={clsx(STANDARD_CONTROLS_CLASS, variant === 'hero' ? 'gap-1.5' : 'gap-3')} hidden={activity}>
+                {input === undefined || sessionId === undefined
+                  ? null
+                  : renderSlot('conversation.input.right', {})}
+                {sessionId === undefined ? null : renderSlot('conversation.input.model', { locked: modelSeatLocked })}
+              </div>
+              {input === undefined || sessionId === undefined ? null : <div className={activity ? 'flex min-w-0 flex-1 items-center empty:hidden' : 'flex flex-none items-center empty:hidden'}>
+                {renderSlot('conversation.input.activity', { locked, onActiveChange: setActivity })}
+              </div>}
+              {interruptible && !cancelDenied && (
+                <UiTooltip delayMs={500} disabled={stopAction === undefined}>
+                  <TooltipTrigger asChild>
+                    <UiButton variant="ghost" size="icon-sm"
+                      type="button"
+                      className={PRIMARY_CLASS}
+                      aria-label={t('input.stop')}
+                      disabled={stopAction === undefined}
+                      {...stopHandlers}
+                      onClick={stopAction}
+                    >
+                      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden>
+                        <rect x="3" y="3" width="10" height="10" rx="3" fill="currentColor" />
+                      </svg>
+                    </UiButton>
+                  </TooltipTrigger>
+                  <TooltipContent side="top" portal shortcutKeys={stopKeys}>{t('input.stop')}</TooltipContent>
+                </UiTooltip>
+              )}
+              {(primaryStops ? cancelDenied : promptDenied) ? null : (
+                <UiTooltip delayMs={500} disabled={primaryDisabled}>
+                  <TooltipTrigger asChild>
+                    <UiButton variant="default" size="icon-sm"
+                      type="button"
+                      className={PRIMARY_CLASS}
+                      aria-label={primaryLabel}
+                      aria-busy={sending}
+                      data-sending={sending ? '' : undefined}
+                      disabled={primaryDisabled}
+                      {...buttonHandlers}
+                    >
+                      {primaryStops ? (
+                        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden>
+                          <rect x="3" y="3" width="10" height="10" rx="3" fill="currentColor" />
+                        </svg>
+                      ) : sending ? (
+                        <svg ref={spinMotion} viewBox="0 0 16 16" width="16" height="16" aria-hidden>
+                          <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" strokeOpacity="0.35" strokeWidth="2" />
+                          <path d="M8 2a6 6 0 0 1 6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                        </svg>
+                      ) : primaryRetries ? (
+                        <IconTriangleRightFillRegular size={16} className="scale-150" />
+                      ) : (
+                        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden>
+                          <path d="M8.3125 0.980183C8.66767 1.0531 8.97902 1.20418 9.2627 1.43233C9.48724 1.61297 9.73029 1.85793 9.97949 2.10714L14.707 6.83468L13.293 8.24874L9 3.95577V15.0417H7V3.95577L2.70703 8.24874L1.29297 6.83468L6.02051 2.10714C6.26971 1.85793 6.51277 1.61297 6.7373 1.43233C6.97662 1.23986 7.28445 1.04402 7.6875 0.980183C7.8973 0.947006 8.1031 0.95516 8.3125 0.980183Z" fill="currentColor" />
+                        </svg>
+                      )}
+                    </UiButton>
+                  </TooltipTrigger>
+                  <TooltipContent side="top" portal shortcutKeys={primaryStops ? stopKeys : undefined}>{primaryStops ? t('input.stop') : primaryLabel}</TooltipContent>
+                </UiTooltip>
+              )}
             </div>
-            {input === undefined || sessionId === undefined ? null : <div className={activity ? css.activityExpanded : css.activity}>
-              {renderSlot('conversation.input.activity', { locked, onActiveChange: setActivity })}
-            </div>}
-            {interruptible && !cancelDenied && (
-              <Tooltip label={t('input.stop')} shortcutKeys={stopKeys} side="top" delayMs={500} disabled={stopAction === undefined} portal>
-                <button
-                  type="button"
-                  className={css.primary}
-                  aria-label={t('input.stop')}
-                  disabled={stopAction === undefined}
-                  onMouseDown={keepFocus}
-                  onClick={stopAction}
-                >
-                  <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden>
-                    <rect x="3" y="3" width="10" height="10" rx="3" fill="currentColor" />
-                  </svg>
-                </button>
-              </Tooltip>
-            )}
-            {(primaryStops ? cancelDenied : promptDenied) ? null : (
-              <Tooltip label={primaryStops ? t('input.stop') : primaryLabel} shortcutKeys={primaryStops ? stopKeys : undefined} side="top" delayMs={500} disabled={primaryDisabled} portal>
-                <button
-                  type="button"
-                  className={css.primary}
-                  aria-label={primaryLabel}
-                  aria-busy={sending}
-                  data-sending={sending ? '' : undefined}
-                  disabled={primaryDisabled}
-                  onMouseDown={keepFocus}
-                  onClick={onPrimary}
-                >
-                  {primaryStops ? (
-                    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden>
-                      <rect x="3" y="3" width="10" height="10" rx="3" fill="currentColor" />
-                    </svg>
-                  ) : sending ? (
-                    <svg className={css.sendingSpinner} viewBox="0 0 16 16" width="16" height="16" aria-hidden>
-                      <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" strokeOpacity="0.35" strokeWidth="2" />
-                      <path d="M8 2a6 6 0 0 1 6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-                    </svg>
-                  ) : primaryRetries ? (
-                    <IconTriangleRightFillRegular size={16} className={css.continueIcon} />
-                  ) : (
-                    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden>
-                      <path d="M8.3125 0.980183C8.66767 1.0531 8.97902 1.20418 9.2627 1.43233C9.48724 1.61297 9.73029 1.85793 9.97949 2.10714L14.707 6.83468L13.293 8.24874L9 3.95577V15.0417H7V3.95577L2.70703 8.24874L1.29297 6.83468L6.02051 2.10714C6.26971 1.85793 6.51277 1.61297 6.7373 1.43233C6.97662 1.23986 7.28445 1.04402 7.6875 0.980183C7.8973 0.947006 8.1031 0.95516 8.3125 0.980183Z" fill="currentColor" />
-                    </svg>
-                  )}
-                </button>
-              </Tooltip>
-            )}
           </div>
-        </div>
+        </UiCard>
       </div>
-      <div className={css.dock} data-composer-dock>
+      <div className={DOCK_CLASS} data-composer-dock>
         {variant === 'composer' && input !== undefined && sessionId !== undefined
           ? renderSlot('conversation.composer.dock', {})
           : null}
-        {activity ? null : <ContextMeter useProjection={useProjection} t={t} Portal={Portal} />}
       </div>
     </div>
   )

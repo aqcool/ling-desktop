@@ -4,7 +4,7 @@ import type { WorkspaceId } from '@deepseek-ai/dsh-workspace/types'
 import { workspaceDisplayTitle } from '@deepseek-ai/dsh-api-workspace-controller/default-workspace'
 import type { ConversationContentProps, ConversationViewsProps, InputZone } from '../contract/slots.ts'
 import { HeroShell, WorkspaceChip, workspaceLabel } from './EmptyHero.tsx'
-import css from './ConversationRoot.module.css'
+import css from './ConversationRoot.styles.ts'
 
 function ConversationSessionView({ renderSlot }: ConversationViewsProps) {
   return renderSlot('conversation.session', {})
@@ -48,7 +48,7 @@ export function ConversationContent(props: ConversationContentProps) {
   // the composer as it grows, and the scrollport's own height as
   // --dsh-conversation-viewport-height, so a control can sit in the band the
   // seat leaves visible. Both are registered inheriting properties
-  // (ConversationRoot.module.css) written as computed pixels; readers keep
+  // (ConversationRoot.styles.ts) written as computed pixels; readers keep
   // their 100dvh/152px fallbacks. The transcript and the composer seat reset
   // them, so only the floating chrome is restyled. The scrollport's width goes
   // on the body as --dsh-conversation-viewport-width, where the end reserve's
@@ -133,8 +133,10 @@ export function ConversationContent(props: ConversationContentProps) {
     : workspaceDisplayTitle(storedChipTitle, t('workspace.defaultName'))
 
   const toggleWorkspacePicker = useCallback((): void => { setPickerOpen(open => !open) }, [])
+  const heroPreset = hero ? renderSlot('conversation.hero.agentPreset', {}) : undefined
+  const inert = sessionId === undefined || (hero && chipTitle === undefined)
   const heroWorkspaceRow = (
-    <div className={css.heroWorkspaceRow}>
+    <div className="flex w-full min-w-0 flex-wrap items-center gap-1">
       <WorkspaceChip
         buttonRef={pickerAnchor}
         label={chipTitle}
@@ -159,8 +161,8 @@ export function ConversationContent(props: ConversationContentProps) {
         },
         onClose: () => { setPickerOpen(false) },
       })}
-      {renderSlot('conversation.hero.agentPreset', {})}
-      {sessionId === undefined ? null : <div className={css.heroOptions}>{renderSlot('conversation.hero.options', {})}</div>}
+      {inert && heroPreset}
+      {sessionId === undefined ? null : <div className="flex min-w-0 max-w-full flex-wrap items-center gap-1 empty:hidden">{renderSlot('conversation.hero.options', {})}</div>}
     </div>
   )
 
@@ -169,7 +171,6 @@ export function ConversationContent(props: ConversationContentProps) {
   // blank session whose workspace vanished (deleted from the sidebar). The
   // bar is ONE session-maybe slot rendered unconditionally — inert is a prop,
   // not a different tree, so the textarea DOM survives the transition.
-  const inert = sessionId === undefined || (hero && chipTitle === undefined)
   // A raised block is the same inert posture with the blocker's own reason:
   // one disabled textarea, never a second tree. The no-workspace state wins
   // when both hold — picking a workspace is the earlier prerequisite.
@@ -177,6 +178,7 @@ export function ConversationContent(props: ConversationContentProps) {
   const inputBar = renderSlot('conversation.composer.bar', {
     variant: hero ? 'hero' : 'composer',
     occurrence: props.variant,
+    ...(hero ? { accessory: heroWorkspaceRow, ...(inert ? {} : { heroPreset }) } : {}),
     ...(inert
       ? {
         disabled: true,
@@ -193,9 +195,11 @@ export function ConversationContent(props: ConversationContentProps) {
   })
 
   const composerBar = (
-    <div className={clsx(css.composerStack, hero && css.composerHero)}>
+    <div className={clsx(
+      'flex flex-col [--dsh-composer-stack-gap:6px] gap-[var(--dsh-composer-stack-gap)]',
+      hero && 'z-[1] w-[min(calc(var(--dsh-composer-card-max-width)+2*var(--dsh-composer-side-clearance)),100%)] gap-2 self-center pb-8',
+    )}>
       {hero && <HeroShell t={t} renderSlot={renderSlot} headline={props.headline} standalone={props.variant !== 'embedded'} />}
-      {hero && heroWorkspaceRow}
       {zone !== undefined && renderSlot('conversation.input.dock', zone)}
       {inputBar}
     </div>
@@ -212,7 +216,7 @@ export function ConversationContent(props: ConversationContentProps) {
   // on the fallback alone would leave a business-owned takeover at the content
   // end off-screen when the user is not pinned to the floor.
   const composerSeat = (
-    <div ref={seatResizeRef} className={css.composerSeat} data-composer-seat="" data-conversation-region="composer">
+    <div ref={seatResizeRef} className={clsx('flex flex-none flex-col', css.composerSeat)} data-composer-seat="" data-conversation-region="composer">
       {composer}
     </div>
   )
@@ -220,7 +224,7 @@ export function ConversationContent(props: ConversationContentProps) {
   return (
     <div
       ref={setBody}
-      className={clsx(css.body, props.variant === 'embedded' && css.embeddedBody)}
+      className={clsx('relative flex min-h-0 flex-1 flex-col', css.body, props.variant === 'embedded' && css.embeddedBody)}
       data-conversation-content=""
       data-conversation-variant={props.variant}
       data-conversation-session={sessionId}
@@ -230,7 +234,7 @@ export function ConversationContent(props: ConversationContentProps) {
       {/* The frame wraps the scroll body in every phase, so leaving the home keeps the composer mounted. */}
       {renderSlot('conversation.hero.frame', { hero: hero && props.variant !== 'embedded' }, {
         children: (
-          <div className={css.scrollBody} data-conversation-scroll="">
+          <div className={clsx('mr-0.5 flex min-h-0 flex-1 flex-col overflow-y-auto [scrollbar-gutter:stable] [&::-webkit-scrollbar-track]:m-0.5', css.scrollBody)} data-conversation-scroll="">
             {sessionId === undefined ? null : <Views />}
             {composerSeat}
           </div>

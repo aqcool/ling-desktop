@@ -59,7 +59,7 @@ it('opens a sandboxed window on explicit action and coalesces logins without aut
     session: browserSession, nodeIntegration: false, contextIsolation: true, sandbox: true, webSecurity: true,
     webviewTag: false, devTools: true } })
   expect(native.create.mock.calls[0]![0].webPreferences?.preload).toBeUndefined()
-  expect(window.loadFile).toHaveBeenCalledWith('renderer/policy-login-loading.html', { query: { label: '正在加载登录页面…' } })
+  expect(window.loadFile).toHaveBeenCalledWith('lib/welcome/policy-login-loading.html', { query: { label: '正在加载登录页面…' } })
   // The placeholder is the first document: the remote page waits for it.
   expect(window.loadURL).not.toHaveBeenCalled()
   await vi.waitFor(() => { expect(window.loadURL).toHaveBeenCalledWith('https://policy.example.com/') })
@@ -89,7 +89,7 @@ it('opens only the Feishu login window DevTools on a single F12 keydown', () => 
 })
 
 it('shows the placeholder without letting it outlive the first remote document', async () => {
-  const placeholder = { resourceType: 'mainFrame', url: 'file:///app/renderer/policy-login-loading.html?label=x' }
+  const placeholder = { resourceType: 'mainFrame', url: 'file:///app/lib/welcome/policy-login-loading.html?label=x' }
   const callback = vi.fn()
   // The window's own placeholder is the one document the filter accepts locally.
   browserSession.webRequest.onBeforeRequest.mock.calls[0]![0](placeholder, callback)

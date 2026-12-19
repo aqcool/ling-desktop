@@ -17,7 +17,7 @@ import { selectionForOffered, type PluginAccess } from './ShareCapabilitiesPicke
 import { SharePermissionFields } from './SharePermissionFields.tsx'
 import type { OfferedPlugin, ViewerPluginPolicy } from './share-types.ts'
 import { readSessionMode, type ViewerSessionMode } from './viewer-capabilities.ts'
-import css from './ShareDialog.module.css'
+import css from './ShareDialog.styles.ts'
 
 /** What the Host reported about the values the create request carried. */
 export interface CreatedShareInfo {

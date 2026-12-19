@@ -1,8 +1,9 @@
 /** Read-only selection, navigation and copying. */
+import { UiTextarea } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { useRef } from 'react'
 import type { OfficeInteraction, OfficeInteractionContext } from './interaction.ts'
 import { copyOfficeSelection, selectionNavigationKeys, useOfficeSelection } from './useOfficeSelection.tsx'
-import css from './Selection.module.css'
+import css from './Selection.styles.ts'
 
 /**
  * Bind selection and rich copying to the read-only textarea, canvas and viewport.
@@ -14,6 +15,15 @@ export function usePreviewInteraction(context: OfficeInteractionContext): Office
   const input = useRef<HTMLTextAreaElement>(null)
   const focus = (): void => { input.current?.focus({ preventScroll: true }) }
   const selection = useOfficeSelection(context, focus)
+  const selectionHandlers = {
+    onPaste: (event) => { event.preventDefault() },
+    onCut: (event) => { event.preventDefault() },
+    onCopy: (event) => {
+      event.preventDefault()
+      if (!settling.current && renderFailure === undefined)
+        action(() => inputQueue.current.send(() => copyOfficeSelection(request)))
+    },
+  } satisfies React.ComponentProps<typeof UiTextarea>
   return {
     ...selection, focus, isInputTarget: target => target === input.current,
     key: (event) => {
@@ -37,14 +47,9 @@ export function usePreviewInteraction(context: OfficeInteractionContext): Office
     },
     overlay: <>
       {selection.overlay}
-      {documentType !== undefined && !playing && <textarea ref={input} className={css.input}
+      {documentType !== undefined && !playing && <UiTextarea ref={input} className={css.input}
         aria-label={t('selection')} readOnly
-        onPaste={(event) => { event.preventDefault() }} onCut={(event) => { event.preventDefault() }}
-        onCopy={(event) => {
-          event.preventDefault()
-          if (!settling.current && renderFailure === undefined)
-            action(() => inputQueue.current.send(() => copyOfficeSelection(request)))
-        }} />}
+        {...selectionHandlers} />}
     </>,
   }
 }

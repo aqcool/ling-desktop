@@ -4,7 +4,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { bindSnapshotSelector, makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
 import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
 import type { ShortcutCatalogEntry, ShortcutCommandId, ShortcutFixedCatalogEntry } from '@deepseek-ai/dsh-client-shortcuts/client'
-import { ShortcutReference, ShortcutsRow } from '../src/client/Reference.tsx'
+import { ShortcutReference } from '../src/client/Reference.tsx'
 import { createShortcutsStore } from '../src/client/store.ts'
 import { en, zh } from '../src/client/locales.ts'
 import { initialShortcutConfig, bindingIssue, normalizeBinding, presentBinding } from '@deepseek-ai/dsh-client-shortcuts/protocol'
@@ -72,10 +72,11 @@ it.each(['macos', 'windows'] as const)('shows the reference, filters labels and 
   const props = { actions: store.actions, useStore: bindSnapshotSelector(store), useCatalog: bindSnapshotSelector(catalog),
     useConfig: bindSnapshotSelector(config), useFixedCatalog: bindSnapshotSelector(registry.fixedCatalog), runtime: 'web', edit: async () => ({ status: 'saved', snapshot: config.getSnapshot() }), recording: async () => {},
     describeBinding: describe, platform, t: makeTranslate(en) } as Parameters<typeof ShortcutReference>[0]
-  render(<><ShortcutsRow {...props} /><ShortcutReference {...props} /></>)
+  render(<><button>Trigger</button><ShortcutReference {...props} /></>)
   expect(screen.queryByRole('dialog')).toBeNull()
-  const opener = screen.getByRole('button', { name: en.view }); opener.focus(); fireEvent.click(opener)
-  expect(opener.getAttribute('aria-keyshortcuts')).toBe(platform === 'macos' ? 'Meta+/' : 'Control+/')
+  const opener = screen.getByRole('button', { name: 'Trigger' })
+  opener.focus()
+  act(() => { store.actions.open() })
   const search = screen.getByRole('searchbox')
   expect(document.activeElement).toBe(search)
   expect(screen.getByText('No shortcut')).toBeTruthy()
@@ -103,15 +104,6 @@ it.each(['macos', 'windows'] as const)('shows the reference, filters labels and 
   fireEvent.keyDown(search, { key: 'Escape' })
   expect(store.getSnapshot().query).toBe('')
   expect(document.activeElement).toBe(opener)
-  fireEvent.pointerEnter(opener)
-  expect(screen.getByRole('tooltip').getAttribute('aria-label')).toBe(`${en['global-hint']} ${platform === 'macos' ? '⌘ /' : 'Ctrl + /'}`)
-  act(() => { catalog.set(catalog.getSnapshot().map(row => row.id === 'shortcuts.open'
-    ? { ...row, binding: null, keys: [], aria: undefined } : row)) })
-  expect(screen.queryByRole('tooltip')).toBeNull()
-  fireEvent.pointerLeave(opener); fireEvent.pointerEnter(opener)
-  expect(screen.queryByRole('tooltip')).toBeNull()
-  act(() => { catalog.set([]) })
-  expect(opener.hasAttribute('aria-keyshortcuts')).toBe(false)
   expect(makeTranslate(zh)('title')).toBe('快捷键')
 })
 
@@ -182,7 +174,7 @@ it('keeps core actions in product order across registration, remount and label c
     ['session.fork', 'Fork session'], ['session.archive', 'Archive session'],
     ['settings.open', 'Open settings'], ['workspace.openLocal', 'Open workspace locally'],
     ['sidebar.right.toggle', 'Toggle right sidebar'], ['workspace.files', 'Workspace files'],
-    ['browser.new', 'Browser'], ['terminal.new', 'New terminal'], ['pane.split', 'Split pane'],
+    ['browser.new', 'Browser'], ['terminal.new', 'New terminal'], ['terminal.toggle', 'Toggle terminal'], ['pane.split', 'Split pane'],
     ['pane.fullscreen.toggle', 'Toggle fullscreen'], ['page.refresh', 'Refresh page'], ['page.close', 'Close page'],
   ] as const
   const commands = core.map(([id, label]) => ({ ...template, id: id as ShortcutCommandId, label }))

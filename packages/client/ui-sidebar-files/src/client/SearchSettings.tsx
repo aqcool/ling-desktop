@@ -15,13 +15,21 @@ import type { ReactNode, RefObject } from 'react'
 import clsx from 'clsx'
 import type { TranslateNS } from '@deepseek-ai/dsh-client-ui-slots/client'
 import {
-  IconCloseOutlineRegular, IconPlusOutlineRegular, IconRefreshOutlineRegular, IconTrashOutlineRegular, Tooltip,
+  TooltipContent, TooltipTrigger, UiTooltip, Popover, PopoverAnchor, PopoverContent, preservePanelFocus,
+  UiButton, UiCheckbox, UiLabel, InputGroup, InputGroupAddon, InputGroupInput,
+  IconCloseOutlineRegular, IconPlusOutlineRegular, IconRefreshOutlineRegular,
+  IconTrashOutlineRegular,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type {} from './locales.ts'
 import {
   addRule, defaultRules, isDefaultRules, removeRule, setRuleEnabled, type ExclusionRule, type RuleInvalidReason,
 } from './search-rules.ts'
-import css from './FilesBody.module.css'
+
+const CLS_TOOL = 'size-7 shrink-0 p-0'
+const CLS_RULE = 'flex flex-none gap-1.5 items-center box-border min-h-8 [@media(pointer:coarse)]:min-h-11 m-0 pl-0.5 border-t border-t-solid border-t-input'
+const CLS_RULE_LABEL = 'flex flex-auto gap-1.5 items-center min-w-0 cursor-pointer font-normal'
+const CLS_RULE_CHECK = 'flex-none size-[14px] mx-px accent-(--primary)'
+const CLS_RULE_NAME = 'min-w-0 py-1.5 wrap-anywhere'
 
 /**
  * The settings panel.
@@ -50,106 +58,141 @@ export function SearchSettings({ rules, respectGitignore, onRespectGitignore, tr
   const error = useId()
   // A control that is about to disappear hands the keyboard to the add field first, so the panel keeps it.
   const keepFocus = (): void => { add.current?.focus() }
+  const popoverContentHandlers = {
+    onKeyDown: (event) => {
+      if (event.key !== 'Escape' || event.nativeEvent.isComposing) return
+      // Kept from the navigator's own Escape and the overlay's close on the document.
+      event.preventDefault()
+      event.stopPropagation()
+      onClose(true)
+    },
+    onBlur: (event) => {
+      const next = event.relatedTarget
+      if (event.currentTarget.contains(next) || trigger.current?.contains(next) === true) return
+      onClose(false)
+    },
+  } satisfies React.ComponentProps<typeof PopoverContent>
+  const restoreHandlers = {
+    onClick: () => {
+      keepFocus()
+      onChange(defaultRules())
+    },
+  } satisfies React.ComponentProps<typeof UiButton>
+  const closeHandlers = { onClick: () => { onClose(true) } }
+  const checkboxHandlers = {
+    onCheckedChange: (checked) => { onRespectGitignore(checked === true) },
+  } satisfies React.ComponentProps<typeof UiCheckbox>
+  const addHandlers = {
+    onChange: (event) => {
+      setText(event.target.value)
+      setInvalid(undefined)
+    },
+    onKeyDown: (event) => {
+      if (event.key !== 'Enter' || event.nativeEvent.isComposing) return
+      event.preventDefault()
+      const added = addRule(rules, text)
+      if (added.kind === 'invalid') {
+        setInvalid(added.reason)
+        return
+      }
+      onChange(added.rules)
+      setText('')
+    },
+  } satisfies React.ComponentProps<typeof InputGroupInput>
   return (
-    <section
-      className={css.settings}
-      role="dialog"
-      aria-labelledby={title}
-      tabIndex={-1}
-      data-files-search-settings
-      onKeyDown={(event) => {
-        if (event.key !== 'Escape' || event.nativeEvent.isComposing) return
-        // Kept from the navigator's own Escape and the overlay's close on the document.
-        event.preventDefault()
-        event.stopPropagation()
-        onClose(true)
-      }}
-      onBlur={(event) => {
-        const next = event.relatedTarget
-        if (event.currentTarget.contains(next) || trigger.current?.contains(next) === true) return
-        onClose(false)
-      }}
-    >
-      <div className={css.settingsHeader}>
-        <span id={title} className={css.settingsTitle}>{t('settings.title')}</span>
-        {!isDefaultRules(rules) && (
-          <Tooltip label={t('settings.restore')} side="bottom" portal>
-            <button type="button" className={css.tool} aria-label={t('settings.restore')} data-files-settings-restore
-              onClick={() => {
+    <Popover open>
+      <PopoverAnchor virtualRef={trigger} />
+      <PopoverContent side="bottom" align="end" sideOffset={6} collisionPadding={12}
+        onOpenAutoFocus={preservePanelFocus} onCloseAutoFocus={preservePanelFocus} className="z-[1100] flex w-[min(360px,calc(100vw-24px))] max-h-(--radix-popover-content-available-height) flex-col overflow-hidden"
+        role="dialog"
+        aria-labelledby={title}
+        tabIndex={-1}
+        data-files-search-settings
+        {...popoverContentHandlers}
+      >
+        <div className="flex flex-none gap-0.5 items-center">
+          <span id={title} className="flex-auto min-w-0 font-medium">{t('settings.title')}</span>
+          {!isDefaultRules(rules) && (
+            <UiTooltip>
+              <TooltipTrigger asChild>
+                <UiButton variant="ghost" size="icon-sm" type="button" className={CLS_TOOL} aria-label={t('settings.restore')} data-files-settings-restore
+                  {...restoreHandlers}>
+                  <IconRefreshOutlineRegular />
+                </UiButton>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" portal>{t('settings.restore')}</TooltipContent>
+            </UiTooltip>
+          )}
+          <UiTooltip>
+            <TooltipTrigger asChild>
+              <UiButton variant="ghost" size="icon-sm" type="button" className={CLS_TOOL} aria-label={t('settings.close')} {...closeHandlers}>
+                <IconCloseOutlineRegular />
+              </UiButton>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" portal>{t('settings.close')}</TooltipContent>
+          </UiTooltip>
+        </div>
+        <p className="flex-none mt-0 mb-1 pr-1.5 text-muted-foreground text-xs font-normal font-sans">{t('settings.description')}</p>
+        <div className={clsx(CLS_RULE, 'border-t-0')}>
+          <UiLabel className={CLS_RULE_LABEL}>
+            <UiCheckbox className={CLS_RULE_CHECK} checked={respectGitignore} data-files-respect-gitignore
+              {...checkboxHandlers} />
+            <span className={CLS_RULE_NAME}>{t('settings.respectGitignore')}</span>
+          </UiLabel>
+        </div>
+        <div className={clsx(CLS_RULE, 'py-1.5')}>
+          <InputGroup className="h-8 [@media(pointer:coarse)]:h-10">
+            <InputGroupAddon><IconPlusOutlineRegular /></InputGroupAddon>
+            <InputGroupInput
+              ref={add}
+              className="h-full min-w-0 [@media(pointer:coarse)]:text-base"
+              type="text"
+              value={text}
+              placeholder={t('settings.add')}
+              aria-label={t('settings.add')}
+              aria-invalid={invalid !== undefined}
+              aria-describedby={invalid === undefined ? undefined : error}
+              autoComplete="off"
+              spellCheck={false}
+              autoFocus
+              {...addHandlers}
+            />
+          </InputGroup>
+        </div>
+        {invalid !== undefined && <p id={error} className="flex-none mt-0 mb-1 text-destructive text-xs font-normal font-sans" role="alert">{t(`settings.invalid.${invalid}`)}</p>}
+        <ul className="flex-auto min-h-0 m-0 p-0 overflow-y-auto list-none overscroll-contain">
+          {rules.map((rule) => {
+            const toggleHandlers = {
+              onCheckedChange: (checked) => { onChange(setRuleEnabled(rules, rule.path, checked === true)) },
+            } satisfies React.ComponentProps<typeof UiCheckbox>
+            const removeHandlers = {
+              onClick: () => {
                 keepFocus()
-                onChange(defaultRules())
-              }}>
-              <IconRefreshOutlineRegular />
-            </button>
-          </Tooltip>
-        )}
-        <Tooltip label={t('settings.close')} side="bottom" portal>
-          <button type="button" className={css.tool} aria-label={t('settings.close')} onClick={() => { onClose(true) }}>
-            <IconCloseOutlineRegular />
-          </button>
-        </Tooltip>
-      </div>
-      <p className={css.settingsDescription}>{t('settings.description')}</p>
-      <div className={clsx(css.rule, css.settingsOption)}>
-        <label className={css.ruleLabel}>
-          <input type="checkbox" className={css.ruleCheck} checked={respectGitignore} data-files-respect-gitignore
-            onChange={(event) => { onRespectGitignore(event.target.checked) }} />
-          <span className={css.ruleName}>{t('settings.respectGitignore')}</span>
-        </label>
-      </div>
-      <div className={clsx(css.rule, css.addRule)}>
-        <IconPlusOutlineRegular className={css.icon} />
-        <input
-          ref={add}
-          className={css.ruleInput}
-          type="text"
-          value={text}
-          placeholder={t('settings.add')}
-          aria-label={t('settings.add')}
-          aria-invalid={invalid !== undefined}
-          aria-describedby={invalid === undefined ? undefined : error}
-          autoComplete="off"
-          spellCheck={false}
-          autoFocus
-          onChange={(event) => {
-            setText(event.target.value)
-            setInvalid(undefined)
-          }}
-          onKeyDown={(event) => {
-            if (event.key !== 'Enter' || event.nativeEvent.isComposing) return
-            event.preventDefault()
-            const added = addRule(rules, text)
-            if (added.kind === 'invalid') {
-              setInvalid(added.reason)
-              return
-            }
-            onChange(added.rules)
-            setText('')
-          }}
-        />
-      </div>
-      {invalid !== undefined && <p id={error} className={css.settingsError} role="alert">{t(`settings.invalid.${invalid}`)}</p>}
-      <ul className={css.rules}>
-        {rules.map(rule => (
-          <li key={rule.path} className={clsx(css.rule, !rule.enabled && css.ruleOff)} data-files-rule={rule.path}>
-            <label className={css.ruleLabel}>
-              <input type="checkbox" className={css.ruleCheck} checked={rule.enabled}
-                aria-label={t('settings.toggle', { path: rule.path })}
-                onChange={(event) => { onChange(setRuleEnabled(rules, rule.path, event.target.checked)) }} />
-              <span className={css.ruleName}>{rule.path}</span>
-            </label>
-            <Tooltip label={t('settings.remove', { path: rule.path })} side="bottom" portal>
-              <button type="button" className={css.tool} aria-label={t('settings.remove', { path: rule.path })}
-                onClick={() => {
-                  keepFocus()
-                  onChange(removeRule(rules, rule.path))
-                }}>
-                <IconTrashOutlineRegular />
-              </button>
-            </Tooltip>
-          </li>
-        ))}
-      </ul>
-    </section>
+                onChange(removeRule(rules, rule.path))
+              },
+            } satisfies React.ComponentProps<typeof UiButton>
+            return (
+              <li key={rule.path} className={CLS_RULE} data-files-rule={rule.path}>
+                <UiLabel className={CLS_RULE_LABEL}>
+                  <UiCheckbox className={CLS_RULE_CHECK} checked={rule.enabled}
+                    aria-label={t('settings.toggle', { path: rule.path })}
+                    {...toggleHandlers} />
+                  <span className={clsx(CLS_RULE_NAME, !rule.enabled && 'text-muted-foreground')}>{rule.path}</span>
+                </UiLabel>
+                <UiTooltip>
+                  <TooltipTrigger asChild>
+                    <UiButton variant="ghost" size="icon-sm" type="button" className={CLS_TOOL} aria-label={t('settings.remove', { path: rule.path })}
+                      {...removeHandlers}>
+                      <IconTrashOutlineRegular />
+                    </UiButton>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom" portal>{t('settings.remove', { path: rule.path })}</TooltipContent>
+                </UiTooltip>
+              </li>
+            )
+          })}
+        </ul>
+      </PopoverContent>
+    </Popover>
   )
 }

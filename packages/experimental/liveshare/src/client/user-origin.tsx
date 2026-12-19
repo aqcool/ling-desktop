@@ -22,7 +22,7 @@ import type { MatchedShare, PropsLocale, PropsRuntime, SlotMap } from '@deepseek
 import type {} from '@deepseek-ai/dsh-client-ui-chat/client'
 import type { NS } from './locales.ts'
 import { useOwnerDisplay } from './owner-display.ts'
-import css from './user-origin.module.css'
+import css from './user-origin.styles.ts'
 
 /** The parts of a durable share-viewer principal this line reads. */
 interface ShareViewerPrincipal {

@@ -1,6 +1,7 @@
+import styles from './timeline.styles.ts'
 import { useCallback } from 'react'
 import type { ReactNode } from 'react'
-import { Button, IconChevronRightOutlineRegular, IconListPenOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { CollapsibleContent, Collapsible, UiButton, CollapsibleTrigger, IconChevronRightOutlineRegular, IconListPenOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { IntervalReport, TimelineView } from '../records.ts'
 import { formatDuration, formatPeriod, savedPeriod } from '../periods.ts'
@@ -39,23 +40,23 @@ export function ReportDetails({
   }, [draft, noteOpen])
   return (
     <section
-      className="timeline-details timeline-summary timeline-detail-layout"
+      className={`${styles.timelineDetails} ${styles.timelineSummary} ${styles.timelineDetailLayout}`}
       data-level={report?.level}
       aria-label={t('details')}
     >
       {report === undefined && (
         <>
           <DetailHeader title={t('details')} back={back} t={t} />
-          <p className="timeline-muted">{t('selectReport')}</p>
+          <p className={styles.timelineMuted}>{t('selectReport')}</p>
         </>
       )}
       {report !== undefined && (
         <>
           <DetailHeader title={`${t('rollup')} · ${t('level')} ${report.level + 1}`} back={back} t={t}>
-            <span className="timeline-muted">{formatDuration(report.end - report.start)}</span>
+            <span className={styles.timelineMuted}>{formatDuration(report.end - report.start)}</span>
           </DetailHeader>
-          <div className="timeline-detail-scroll">
-            <p className="timeline-muted">
+          <div data-timeline-detail-scroll className={styles.timelineDetailScroll}>
+            <p className={styles.timelineMuted}>
               <time dateTime={new Date(report.start).toISOString()}>
                 {new Date(report.start).toLocaleString(locale)}
               </time>{' '}
@@ -64,7 +65,7 @@ export function ReportDetails({
                 {new Date(report.end).toLocaleString(locale)}
               </time>
             </p>
-            <p className="timeline-report-meta">
+            <p className={styles.timelineReportMeta}>
               {report.toolCount} {t('toolCalls')}
               {period === undefined ? null : ` · ${t('savedPeriod')}: ${formatPeriod(period)}`}
               {report.workMs === undefined || report.workMs === period
@@ -84,32 +85,34 @@ export function ReportDetails({
               ),
             )}
             {report.children.length === 0 ? null : (
-              <details className="timeline-report-children">
-                <summary>
+              <Collapsible className={styles.timelineReportChildren}>
+                <CollapsibleTrigger type="button">
                   {t('children')} · {report.children.length}
-                </summary>
-                <div className="timeline-report-list">
-                  {report.children.map((id) => {
-                    const child = view.reports.find(item => item.id === id)
-                    return child === undefined ? null : (
-                      <button
-                        className="timeline-report-link"
-                        data-report-id={id}
-                        key={id}
-                        data-level={child.level}
-                        onClick={() => { openReport(id) }}
-                      >
-                        <span className="timeline-level-dot" aria-hidden="true" />
-                        <span className="timeline-report-link-copy">{child.summary.progress[0]}</span>
-                        <time dateTime={`PT${Math.max(0, Math.floor((child.end - child.start) / 1000))}S`}>
-                          {formatDuration(child.end - child.start)}
-                        </time>
-                        <IconChevronRightOutlineRegular size={14} />
-                      </button>
-                    )
-                  })}
-                </div>
-              </details>
+                </CollapsibleTrigger>
+                <CollapsibleContent>
+                  <div className={styles.timelineReportList}>
+                    {report.children.map((id) => {
+                      const child = view.reports.find(item => item.id === id)
+                      const buttonHandlers = { onClick: () => { openReport(id) } } satisfies React.ComponentProps<typeof UiButton>
+                      return child === undefined ? null : (
+                        <UiButton variant="ghost" size="sm"
+                          className={styles.timelineReportLink}
+                          data-report-id={id}
+                          key={id}
+                          data-level={child.level}
+                          {...buttonHandlers}>
+                          <span className={styles.timelineLevelDot} aria-hidden="true" />
+                          <span className={styles.timelineReportLinkCopy}>{child.summary.progress[0]}</span>
+                          <time dateTime={`PT${Math.max(0, Math.floor((child.end - child.start) / 1000))}S`}>
+                            {formatDuration(child.end - child.start)}
+                          </time>
+                          <IconChevronRightOutlineRegular size={14} />
+                        </UiButton>
+                      )
+                    })}
+                  </div>
+                </CollapsibleContent>
+              </Collapsible>
             )}
             <Annotations
               locale={locale}
@@ -119,22 +122,21 @@ export function ReportDetails({
               t={t}
             />
           </div>
-          <footer className="timeline-detail-actions">
+          <footer className={styles.timelineDetailActions}>
             <AnnotationEditor
               target={{ kind: 'report', report: report.id }}
               {...draft}
               save={annotate}
               t={t}
             />
-            <Button
-              className="timeline-task-action timeline-report-note"
+            <UiButton type="button" variant="ghost"
+              className={`${styles.timelineTaskAction} ${styles.timelineReportNote}`}
               aria-pressed={noteOpen}
               aria-expanded={noteOpen}
-              onClick={toggleNote}
-            >
+              onClick={toggleNote}>
               <IconListPenOutlineRegular size={18} />
               <span>{t('addAnnotation')}</span>
-            </Button>
+            </UiButton>
           </footer>
         </>
       )}

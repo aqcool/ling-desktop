@@ -1,6 +1,6 @@
 /** Persistent transcript cards and pending-review sidebar navigation. */
-import { useEffect } from 'react'
-import { FileTypeIcon, IconChevronRightOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { useCallback, useEffect } from 'react'
+import { UiButton, FileTypeIcon, IconChevronRightOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
 import type { SubmittedPlan } from './plan.ts'
 import type {} from './plan-definition.ts'
@@ -9,7 +9,6 @@ import type { ToolCallId } from '@deepseek-ai/dsh-llm/types'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type {} from '@deepseek-ai/dsh-client-ui-user-questions/client'
 import type { createPlanReviewStore } from './review-store.ts'
-import css from './PlanPreview.module.css'
 
 /** Session-bound navigation for logged plans. */
 export interface PlanOpenInjected {
@@ -35,39 +34,43 @@ export interface PlanReviewOpenInjected {
   }
 }
 
-/**
- * Render the completed Turn's submitted plans in invocation order.
- * @param props - Logged plan, localized copy, and Session-bound navigation.
- * @returns keyboard-accessible plan cards, or null for a Turn without plans.
- */
+function PlanCard({ plan, openPlan, t }: { plan: SubmittedPlan } & PlanOpenInjected & PropsLocale<'plan'>) {
+  const onOpen = useCallback(() => { openPlan(plan.callId) }, [openPlan, plan.callId])
+  return (
+    <UiButton
+      type="button"
+      variant="outline"
+      className="h-auto w-full justify-start gap-3 py-3 text-left"
+      data-plan-id={plan.callId}
+      aria-label={t('preview.openNamed', { title: plan.title })}
+      onClick={onOpen}
+    >
+      <FileTypeIcon kind="markdown" size={20} />
+      <span className="min-w-0 flex-1">
+        <span className="block truncate">{plan.title}</span>
+        <span className="block text-xs text-muted-foreground">{t('preview.document')}</span>
+      </span>
+      {t('preview.action')}
+      <IconChevronRightOutlineRegular size={14} />
+    </UiButton>
+  )
+}
+
+/** Keep submitted Markdown documents in invocation order. */
 export function PlanCards({ turn, usePlans, openPlan, t }: PropsRuntime<'conversation.chat.turnTail'> & InjectFace<PlanCardsInjected> & PropsLocale<'plan'>) {
   const plans = usePlans(String(turn.turn))
   if (plans === undefined || plans.length === 0) return null
   return (
-    <div className={css.cards} data-plan-artifacts>
-      {plans.map(plan => <button key={plan.callId} type="button" className={css.card} data-plan-card={plan.callId}
-        aria-label={t('preview.openNamed', { title: plan.title })}
-        onClick={() => { openPlan(plan.callId) }}>
-        <span className={css.cardIcon}><FileTypeIcon kind="markdown" size={20} /></span>
-        <span className={css.cardDetails}>
-          <span className={css.cardTitle}>{plan.title}</span>
-          <span className={css.cardDescription}>{t('preview.document')}</span>
-        </span>
-        <span className={css.cardOpen}>{t('preview.action')}</span>
-      </button>)}
+    <div className="mt-2 flex flex-col gap-2" data-plan-artifacts>
+      {plans.map(plan => (
+        <PlanCard key={plan.callId} plan={plan} openPlan={openPlan} t={t} />
+      ))}
     </div>
   )
 }
 
 /**
  * Open each pending plan automatically and retain a manual opener without answering it.
- *
- * The automatic open waits for a Session on screen. `ctx.sidebarRight` names
- * the Session before the commit that brings its Conversation back renders, so
- * a review that arrived while the Conversation was off screen opens from the
- * effect of the commit that mounts it.
- * @param props - Review identity, Session store, localized copy, and navigation.
- * @returns an opener for either logged or temporary plan text.
  */
 export function PlanReviewOpen({ review, requestKey, openReview, useSidebarMounted, t, useStore, actions }: PropsRuntime<'conversation.plan-review.actions'> & InjectFace<PlanReviewOpenInjected> & PropsLocale<'plan'> & PropsStore<ReturnType<typeof createPlanReviewStore>>) {
   const identity = review.callId === undefined ? `review:${requestKey}` : `call:${review.callId}`
@@ -78,6 +81,16 @@ export function PlanReviewOpen({ review, requestKey, openReview, useSidebarMount
     openReview(review, requestKey)
     actions.markOpened(identity)
   }, [identity, opened, mounted, openReview, review, requestKey, actions])
-  return <button type="button" className={css.reviewLink} title={t('preview.open')} aria-label={t('preview.open')}
-    onClick={() => { openReview(review, requestKey) }}>{t('preview.full')}<IconChevronRightOutlineRegular size={14} /></button>
+  const handleReview = useCallback(() => { openReview(review, requestKey) }, [openReview, review, requestKey])
+  return (
+    <UiButton variant="ghost" size="sm"
+      type="button"
+      className="inline-flex items-center gap-1 p-0"
+      title={t('preview.open')}
+      aria-label={t('preview.open')}
+      onClick={handleReview}
+    >
+      {t('preview.full')}<IconChevronRightOutlineRegular size={14} />
+    </UiButton>
+  )
 }

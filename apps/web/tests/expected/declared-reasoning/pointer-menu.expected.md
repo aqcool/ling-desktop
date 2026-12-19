@@ -10,3 +10,9 @@
       - menuitemradio "Acme Think"
       - menuitemradio "Acme Swift" [checked]
       - menuitemradio "Acme Lite"
+  - text: 推理等级
+  - radiogroup "推理等级":
+    - radio "Off"
+    - radio "High"
+    - radio "Max" [checked]
+  - menuitem "智能体团队协作 关闭"

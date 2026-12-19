@@ -8,6 +8,7 @@
  * varies one field and asserts visible labels.
  */
 
+import { classSelector } from '../../../client/ui-theme/tests/stylesheet-scan.ts'
 import { createElement, isValidElement, type ReactElement } from 'react'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -19,7 +20,7 @@ import { StatsView } from '../src/client/StatsView.tsx'
 import { COLUMNS, turnRows } from '../src/client/StatsTable.tsx'
 import { zh } from '../src/client/locales.ts'
 import { createStatsPreferences, type StatsPreferences } from '../src/client/stats-preferences.ts'
-import css from '../src/client/stats.module.css'
+import css from '../src/client/stats.styles.ts'
 import {
   barShare, formatChars, formatClock, formatDateTime, formatDateTimeMs, formatDateTimeShort, formatMs, formatPercent,
   formatStepClock, formatTokens, formatTokensDelta,
@@ -978,7 +979,7 @@ describe('turn rows', () => {
     expect(miss.getAttribute('title')).toBe(say('state.cacheMiss.title'))
 
     const cells = cellsOf(row)
-    expect(cells[1]?.querySelector('[class*="promptText"]')?.textContent).toBe('why?')
+    expect(cells[1]?.querySelector(classSelector(css.promptText))?.textContent).toBe('why?')
     expect(cells[1]?.textContent).toBe(`why?${say('turn.images', { count: 2 })}`)
     expect(cells[1]?.getAttribute('title')).toBe('why?')
     expect(cells[2]?.textContent).toBe(say('did.answer'))
@@ -1414,7 +1415,7 @@ describe('turn rows', () => {
       source: say('event.source.time'), chars: formatChars(16),
     }))).toBeTruthy()
     const scope = screen.getAllByText(say('event.system-prompt'))[0]?.closest('td')
-    expect(scope?.querySelector('[class*="rowTagWhen"]')?.textContent).toContain(say('event.system-prompt'))
+    expect(scope?.querySelector(classSelector(css.rowTagWhen))?.textContent).toContain(say('event.system-prompt'))
     expect(screen.getAllByText(say('event.approval'))).toHaveLength(7)
     for (const status of ['asked', 'allowed', 'rejected', 'cancelled', 'unavailable'] as const) {
       expect(screen.getAllByText(say(`event.approval.${status}`)).length).toBeGreaterThan(0)
@@ -1494,7 +1495,7 @@ describe('turn rows', () => {
     })
     const barWidth = (turnNumber: number): string => {
       const row = rowWithPrefix(say('turn.label', { turn: turnNumber }))
-      const fill = row.querySelector<HTMLElement>('[class*="barFill"]')
+      const fill = row.querySelector<HTMLElement>(classSelector(css.barFill))
       return fill?.style.width ?? ''
     }
     // The observer starts with no visible rows: the whole loaded window scales the bars.
@@ -1956,7 +1957,7 @@ describe('step detail accordion', () => {
     const rawBody = detailRow().querySelector('pre')
     expect([...(rawBody?.querySelectorAll('span') ?? [])].map(line => line.textContent))
       .toEqual(['{', '  "path": "/a.ts"', '}'])
-    expect(rawBody?.classList.contains(css.codeWrap!)).toBe(true)
+    expect(rawBody?.matches(classSelector(css.codeWrap))).toBe(true)
     expect(within(callBlocks()[0] as HTMLElement).getByRole('button', { name: '{}' }).getAttribute('aria-pressed'))
       .toBe('true')
 
@@ -2153,7 +2154,7 @@ describe('call bodies', () => {
     expect(within(detail).getByText(say('detail.args'))).toBeTruthy()
     expect(within(detail).getByText('line one')).toBeTruthy()
     expect(within(detail).getByText('line two')).toBeTruthy()
-    expect(within(detail).getByText('line one').closest('pre')?.classList.contains(css.codeWrap!)).toBe(true)
+    expect(within(detail).getByText('line one').closest('pre')?.matches(classSelector(css.codeWrap))).toBe(true)
     expect(detail.textContent).not.toContain(say('detail.emptyBody'))
   })
 
@@ -2340,9 +2341,9 @@ describe('prompt images', () => {
       .toBe(`compare${say('turn.images', { count: 2 })}`)
     const promptCell = cellsOf(rowWithPrefix(say('turn.label', { turn: 1 })))[1]!
     const clip = promptCell.firstElementChild as HTMLElement
-    expect(clip.classList.contains(css.promptClip!)).toBe(true)
+    expect(clip.matches(classSelector(css.promptClip))).toBe(true)
     const promptText = clip.firstElementChild as HTMLElement
-    expect(promptText.classList.contains(css.promptText!)).toBe(true)
+    expect(promptText.matches(classSelector(css.promptText))).toBe(true)
     expect(promptText.textContent).toBe('compare')
     expect(imagePill(2).parentElement?.parentElement).toBe(clip)
 
@@ -2507,7 +2508,7 @@ describe('card layout hooks', () => {
       expect(measured.map(cell => cell.dataset.column)).toEqual([...MEASUREMENTS])
       expect(measured.map(cell => cell.dataset.label)).toEqual(LABELS)
     }
-    expect(stepRow(1).classList.contains(css.stepRow!)).toBe(true)
+    expect(stepRow(1).matches(classSelector(css.stepRow))).toBe(true)
   })
 
   it('keeps event row keys unique when identically ordered events appear in several expanded turns', () => {
@@ -2579,7 +2580,7 @@ describe('card layout hooks', () => {
     const toggle = button(say('options.toggle'))
     expect(toggle.getAttribute('aria-expanded')).toBe('false')
     const panel = document.getElementById(toggle.getAttribute('aria-controls') ?? '') as HTMLElement
-    expect(panel.classList.contains(css.controls!)).toBe(true)
+    expect(panel.matches(classSelector(css.controls))).toBe(true)
     expect(panel.hasAttribute('data-open')).toBe(false)
     expect(within(panel).getByRole('switch', { name: say('table.showTotals') })).toBeTruthy()
     fireEvent.click(toggle)

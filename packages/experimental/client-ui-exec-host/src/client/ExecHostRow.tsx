@@ -1,13 +1,13 @@
 /** Session panel row: the execution host the Session's tool calls run on now. */
 
 import type { ReactNode } from 'react'
-import { IconHubOutlineRegular, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { TooltipContent, TooltipTrigger, UiTooltip, IconHubOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from '@deepseek-ai/dsh-client-ui-session-panel/client'
 import type {} from '@deepseek-ai/dsh-working-directory/types'
 import type { ExecHostFace } from './controller.ts'
 import type { NS } from './locales.ts'
-import css from './ExecHostRow.module.css'
+import css from './ExecHostRow.styles.ts'
 
 /** Business face of the row: the option's state, which names the execution hosts the Host lists. */
 export type ExecHostRowInjected = Pick<ExecHostFace, 'hooks' | 'ensure'>
@@ -49,12 +49,15 @@ export function ExecHostRow({ useProjection, useExecHost, ensure, t }: ExecHostR
       <span data-row-part="body">
         <span data-row-part="icon" aria-hidden="true"><IconHubOutlineRegular size={16} /></span>
         <span data-row-part="content">
-          <Tooltip label={tip} side="left" delayMs={500}>
-            <span className={css.place} tabIndex={0}>
-              <span className={css.name}>{name}</span>
-              {directory !== undefined && <span className={css.directory}>{directory}</span>}
-            </span>
-          </Tooltip>
+          <UiTooltip delayMs={500}>
+            <TooltipTrigger asChild>
+              <span className={css.place} tabIndex={0}>
+                <span className={css.name}>{name}</span>
+                {directory !== undefined && <span className={css.directory}>{directory}</span>}
+              </span>
+            </TooltipTrigger>
+            <TooltipContent side="left" portal={false}>{tip}</TooltipContent>
+          </UiTooltip>
         </span>
       </span>
     </div>

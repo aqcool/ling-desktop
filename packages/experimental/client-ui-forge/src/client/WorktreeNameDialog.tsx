@@ -2,11 +2,11 @@
 
 import { useCallback, useId, useState, type ChangeEvent, type KeyboardEvent, type ReactNode } from 'react'
 import clsx from 'clsx'
-import { Button, Checkbox, Input, Modal } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { DialogContent, Dialog, UiButton, DialogFooter, DialogHeader, DialogTitle, UiCheckbox, UiInput, UiLabel } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { branchLabel, branchNameProblem } from '../branch-name.ts'
 import type { NS } from './locales.ts'
-import css from './WorktreeNameDialog.module.css'
+import css from './WorktreeNameDialog.styles.ts'
 
 /**
  * Outcome of a worktree request: accepted; refused for its branch name, which the dialog shows; or failed otherwise,
@@ -94,28 +94,41 @@ export function WorktreeNameDialog({
     setValue(next ? `${prefix}${value}` : value.slice(prefix.length))
     prefixChoice.set(next)
   }, [prefix, prefixChoice, value])
+  const handleCheckboxCheckedChange = useCallback<NonNullable<React.ComponentProps<typeof UiCheckbox>['onCheckedChange']>>((value) => { togglePrefix(value === true) }, [togglePrefix])
   return (
-    <Modal open onClose={close} title={t(retry ? 'nameDialog.retryTitle' : 'nameDialog.title')} closeLabel={t('nameDialog.close')}
-      footer={<>
-        {named && !retry && (
-          <Button variant="outline" className={css.auto} disabled={busy} onClick={sendGenerated}>{t('nameDialog.auto')}</Button>
-        )}
-        <Button variant="outline" onClick={close}>{t('nameDialog.cancel')}</Button>
-        <Button variant="primary" disabled={!confirmable} onClick={sendValue}>
-          {t(retry ? 'nameDialog.retry' : 'nameDialog.confirm')}
-        </Button>
-      </>}>
-      <div className={css.form} data-forge-worktree-name="">
-        <label className={css.label} htmlFor={fieldId}>{t('nameDialog.field')}</label>
-        <Input id={fieldId} data-modal-autofocus className={clsx(css.field, error !== null && css.invalid)} value={value}
-          spellCheck={false} autoCapitalize="off" autoComplete="off" aria-invalid={error !== null} aria-describedby={messageId}
-          onChange={changeValue}
-          onKeyDown={pressEnter} />
-        <p id={messageId} className={clsx(css.message, error !== null && css.error)} role={error === null ? undefined : 'alert'}>{error ?? hint}</p>
-        {prefix !== '' && (
-          <Checkbox checked={prefixed} disabled={busy} label={t('nameDialog.prefix', { prefix })} onChange={togglePrefix} />
-        )}
-      </div>
-    </Modal>
+    <Dialog open onOpenChange={close}>
+      <DialogContent className="flex max-h-[calc(100dvh-48px)] flex-col overflow-hidden" aria-label={t(retry ? 'nameDialog.retryTitle' : 'nameDialog.title')} aria-describedby={undefined} closeLabel={t('nameDialog.close')}>
+        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
+          <DialogHeader className="pr-6">
+            <DialogTitle>{t(retry ? 'nameDialog.retryTitle' : 'nameDialog.title')}</DialogTitle>
+          </DialogHeader>
+          <div>
+            <div className={css.form} data-forge-worktree-name="">
+              <UiLabel className={css.label} htmlFor={fieldId}>{t('nameDialog.field')}</UiLabel>
+              <UiInput id={fieldId} data-modal-autofocus className={clsx(css.field, error !== null && css.invalid)} value={value}
+                spellCheck={false} autoCapitalize="off" autoComplete="off" aria-invalid={error !== null} aria-describedby={messageId}
+                onChange={changeValue}
+                onKeyDown={pressEnter} />
+              <p id={messageId} className={clsx(css.message, error !== null && css.error)} role={error === null ? undefined : 'alert'}>{error ?? hint}</p>
+              {prefix !== '' && (
+                <UiLabel>
+                  <UiCheckbox disabled={busy} checked={prefixed} onCheckedChange={handleCheckboxCheckedChange} />
+                  {t('nameDialog.prefix', { prefix })}
+                </UiLabel>
+              )}
+            </div>
+          </div>
+        </div>
+        <DialogFooter>
+          {named && !retry && (
+            <UiButton type="button" variant="outline" className={css.auto} disabled={busy} onClick={sendGenerated}>{t('nameDialog.auto')}</UiButton>
+          )}
+          <UiButton type="button" variant="outline" onClick={close}>{t('nameDialog.cancel')}</UiButton>
+          <UiButton type="button" disabled={!confirmable} onClick={sendValue}>
+            {t(retry ? 'nameDialog.retry' : 'nameDialog.confirm')}
+          </UiButton>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   )
 }

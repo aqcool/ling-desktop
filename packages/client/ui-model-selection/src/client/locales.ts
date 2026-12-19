@@ -18,21 +18,19 @@ export const zh = {
   'trigger.loading': '正在加载模型…',
   'trigger.selectAria': '请选择模型',
   'trigger.aria': '选择模型，当前 {model}',
-  'trigger.ariaEffort': '选择模型，当前 {model}，推理等级 {effort}',
-  'menu.aria': '模型与推理等级',
+  'trigger.ariaEffort': '选择模型，当前 {model}，思考等级 {effort}',
+  'menu.aria': '模型与思考等级',
   'menu.model': '模型',
-  'menu.effort': '推理等级',
-  'effort.providerDefault': 'Default',
+  'menu.effort': '思考等级',
+  'effort.providerDefault': '默认',
   'status.loading': '正在刷新模型列表…',
   'error.action': '模型操作失败：{message}',
   'error.sessionInUse': '当前会话已被占用，可能是其他正在运行的 DSH 导致的（如其他 dsh web、桌面端），请退出其他正在运行的 DSH 后重试。',
-  'action.reload': '重新加载',
   'warning.groupLoad': '{name} 加载失败：{message}',
   'search.placeholder': '搜索模型…',
   'search.clear': '清除搜索',
   'search.empty': '没有匹配的模型。',
   'empty.models': '暂无可用模型',
-  'empty.efforts': '当前模型未提供推理等级。',
 } satisfies Record<string, string>
 
 /** The model namespace key union. */
@@ -56,13 +54,11 @@ export const en = {
   'status.loading': 'Refreshing model list…',
   'error.action': 'Model operation failed: {message}',
   'error.sessionInUse': 'This session is already in use, possibly by another running DSH instance (such as dsh web or the desktop app). Quit other running DSH instances and try again.',
-  'action.reload': 'Reload',
   'warning.groupLoad': '{name} failed to load: {message}',
   'search.placeholder': 'Search models…',
   'search.clear': 'Clear search',
   'search.empty': 'No matching models.',
   'empty.models': 'No models available.',
-  'empty.efforts': 'This model provides no reasoning effort levels.',
 } satisfies Record<ModelKey, string>
 
 /** Japanese copy, checked against the English keys. */
@@ -83,13 +79,11 @@ export const ja = {
   'status.loading': 'モデル一覧を更新中…',
   'error.action': 'モデル操作に失敗しました: {message}',
   'error.sessionInUse': 'このセッションは既に使用中です。別の DSH インスタンス（dsh web やデスクトップアプリなど）が実行中の可能性があります。他の DSH インスタンスを終了してから再試行してください。',
-  'action.reload': '再読み込み',
   'warning.groupLoad': '{name} の読み込みに失敗しました: {message}',
   'search.placeholder': 'モデルを検索…',
   'search.clear': '検索をクリア',
   'search.empty': '一致するモデルがありません。',
   'empty.models': '利用可能なモデルがありません。',
-  'empty.efforts': 'このモデルには推論強度の設定がありません。',
 } satisfies Record<keyof typeof en, string>
 
 /** Spanish dictionary, checked against the English keys. */
@@ -110,13 +104,11 @@ export const es = {
   'status.loading': 'Lista de modelos refrescante...',
   'error.action': 'Error en la operación del modelo: {message}',
   'error.sessionInUse': 'Esta sesión ya está en uso, posiblemente por otra instancia de DSH en ejecución (como la web dsh o la aplicación de escritorio). Salga de otras instancias de DSH en ejecución y vuelva a intentarlo.',
-  'action.reload': 'recargar',
   'warning.groupLoad': '{name} no pudo cargar: {message}',
   'search.placeholder': 'Buscar modelos…',
   'search.clear': 'Borrar búsqueda',
   'search.empty': 'No hay modelos coincidentes.',
   'empty.models': 'No hay modelos disponibles.',
-  'empty.efforts': 'Este modelo no proporciona niveles de esfuerzo de razonamiento.',
 } satisfies Record<keyof typeof en, string>
 
 /** French dictionary, checked against the English keys. */
@@ -137,13 +129,11 @@ export const fr = {
   'status.loading': 'Liste des modèles actualisée…',
   'error.action': "Échec de l'opération du modèle : {message}",
   'error.sessionInUse': "Cette session est déjà utilisée, éventuellement par une autre instance DSH en cours d'exécution (telle que le Web dsh ou l'application de bureau). Quittez les autres instances DSH en cours d'exécution et réessayez.",
-  'action.reload': 'Recharger',
   'warning.groupLoad': 'Échec du chargement de {name} : {message}',
   'search.placeholder': 'Rechercher des modèles…',
   'search.clear': 'Effacer la recherche',
   'search.empty': 'Aucun modèle correspondant.',
   'empty.models': 'Aucun modèle disponible.',
-  'empty.efforts': 'Ce modèle ne fournit aucun niveau d’effort de raisonnement.',
 } satisfies Record<keyof typeof en, string>
 
 /** German dictionary, checked against the English keys. */
@@ -164,13 +154,11 @@ export const de = {
   'status.loading': 'Erfrischende Modellliste…',
   'error.action': 'Modellvorgang fehlgeschlagen: {message}',
   'error.sessionInUse': 'Diese Sitzung wird bereits verwendet, möglicherweise von einer anderen laufenden DSH-Instanz (z. B. dsh Web oder der Desktop-App). Beenden Sie andere laufende DSH-Instanzen und versuchen Sie es erneut.',
-  'action.reload': 'Neu laden',
   'warning.groupLoad': '{name} konnte nicht geladen werden: {message}',
   'search.placeholder': 'Modelle suchen…',
   'search.clear': 'Suche löschen',
   'search.empty': 'Keine passenden Modelle.',
   'empty.models': 'Keine Modelle verfügbar.',
-  'empty.efforts': 'Dieses Modell liefert keine Argumentationsaufwandsstufen.',
 } satisfies Record<keyof typeof en, string>
 
 /** Russian dictionary, checked against the English keys. */
@@ -191,13 +179,11 @@ export const ru = {
   'status.loading': 'Обновление списка моделей…',
   'error.action': 'Не удалось выполнить операцию модели: {message}.',
   'error.sessionInUse': 'Этот сеанс уже используется, возможно, другим работающим экземпляром DSH (например, веб-сайтом dsh или настольным приложением). Закройте другие работающие экземпляры DSH и повторите попытку.',
-  'action.reload': 'Перезагрузить',
   'warning.groupLoad': '{name} не удалось загрузить: {message}',
   'search.placeholder': 'Поиск моделей…',
   'search.clear': 'Очистить поиск',
   'search.empty': 'Нет подходящих моделей.',
   'empty.models': 'Нет доступных моделей.',
-  'empty.efforts': 'Эта модель не обеспечивает обоснования уровней усилий.',
 } satisfies Record<keyof typeof en, string>
 
 /** Portuguese dictionary, checked against the English keys. */
@@ -218,11 +204,22 @@ export const pt = {
   'status.loading': 'Atualizando lista de modelos…',
   'error.action': 'Falha na operação do modelo: {message}',
   'error.sessionInUse': 'Esta sessão já está em uso, possivelmente por outra instância DSH em execução (como dsh web ou aplicativo de desktop). Saia de outras instâncias DSH em execução e tente novamente.',
-  'action.reload': 'Recarregar',
   'warning.groupLoad': '{name} falhou ao carregar: {message}',
   'search.placeholder': 'Pesquisar modelos…',
   'search.clear': 'Limpar pesquisa',
   'search.empty': 'Não há modelos correspondentes.',
   'empty.models': 'Nenhum modelo disponível.',
-  'empty.efforts': 'Este modelo não fornece níveis de esforço de raciocínio.',
 } satisfies Record<keyof typeof en, string>
+
+/** Standard reasoning IDs are wire values. Providers may also supply custom levels. */
+export const chineseEfforts = new Map([
+  ['default', '默认'], ['off', '关闭'], ['none', '关闭'], ['minimal', '极低'],
+  ['low', '低'], ['medium', '中'], ['high', '高'], ['xhigh', '极高'], ['max', '最高'],
+])
+
+export const chineseEffortHints = new Map([
+  ['Use for simple tasks that do not need reasoning.', '适合不需要推理的简单任务。'],
+  ['Prefer for routine or latency-sensitive tasks.', '适合常规任务或需要快速响应的场景。'],
+  ['The default balance for most tasks.', '兼顾响应速度和回答质量，适合大多数任务。'],
+  ['Reserve for the hardest quality-first tasks.', '适合优先考虑回答质量的复杂任务。'],
+])

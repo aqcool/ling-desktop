@@ -1,7 +1,8 @@
 /** The side tab: retained child reference, embedded Chat content, live title, notices and row dialogs. */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
-  IconCheckOutlineRegular, IconQueueOutlineRegular, IconQuoteOutlineRegular, StateDot, Toast, Tooltip,
+  TooltipContent, UiButton, TooltipTrigger, UiTooltip, IconCheckOutlineRegular, IconQueueOutlineRegular,
+  IconQuoteOutlineRegular, StateDot, Toast,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
 import type { MessageId } from '@deepseek-ai/dsh-api-remotes/client'
@@ -18,7 +19,7 @@ import { SidechatArchiveModal, SidechatRenameModal } from './dialogs.tsx'
 import { parseSidechatAddress } from './resource.ts'
 import { sidechatDotState } from './section.tsx'
 import type { NS } from './locales.ts'
-import css from './views.module.css'
+import css from './views.styles.ts'
 
 /** Fixed embedded Chat selection. */
 function SidechatChatView({ renderSlot }: ConversationViewsProps) {
@@ -136,11 +137,14 @@ export function SidechatInsertAction({
   if (!eligible || text === '') return null
   const label = inserted ? t('action.insertedToMain') : t('action.insertToMain')
   return (
-    <Tooltip label={label} side="bottom">
-      <button type="button" className={css.assistantAction} aria-label={label} onClick={onInsert}>
-        {inserted ? <IconCheckOutlineRegular /> : <IconQuoteOutlineRegular />}
-      </button>
-    </Tooltip>
+    <UiTooltip>
+      <TooltipTrigger asChild>
+        <UiButton variant="ghost" size="sm" type="button" className={css.assistantAction} aria-label={label} onClick={onInsert}>
+          {inserted ? <IconCheckOutlineRegular /> : <IconQuoteOutlineRegular />}
+        </UiButton>
+      </TooltipTrigger>
+      <TooltipContent side="bottom" portal={false}>{label}</TooltipContent>
+    </UiTooltip>
   )
 }
 
@@ -160,25 +164,27 @@ export function SidechatSelectionAction({
   })
   if (!eligible) return null
   const label = t('title')
+  const buttonHandlers = {
+    onPointerDown: (event) => { event.preventDefault() },
+    onClick: () => {
+      const text = readText()
+      if (text === null) {
+        dismiss()
+        return
+      }
+      if (!forkWithQuote(sessionId, text)) return
+      clearSelection()
+      dismiss()
+    },
+  } satisfies React.ComponentProps<typeof UiButton>
   return (
-    <button
+    <UiButton variant="ghost" size="sm"
       type="button"
       className={css.selectionAction}
       aria-label={label}
-      onPointerDown={(event) => { event.preventDefault() }}
-      onClick={() => {
-        const text = readText()
-        if (text === null) {
-          dismiss()
-          return
-        }
-        if (!forkWithQuote(sessionId, text)) return
-        clearSelection()
-        dismiss()
-      }}
-    >
+      {...buttonHandlers}>
       {label}
-    </button>
+    </UiButton>
   )
 }
 

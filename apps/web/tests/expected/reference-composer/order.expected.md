@@ -1,12 +1,9 @@
 - banner:
   - navigation "Session hierarchy": Reference order target
-  - button "Session panel"
   - button "More actions"
+  - button "Session panel"
+  - button "Toggle terminal"
   - button "Open right sidebar"
-  - tablist:
-    - tab "Chat" [selected]
-    - tab "Trajectory"
-  - button "More conversation views"
 - text: Research notes what changed? Referenced session · Research notes {{clock}}
 - button "Copy"
 - status: Completed

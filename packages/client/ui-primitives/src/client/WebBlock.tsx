@@ -1,7 +1,8 @@
 import clsx from 'clsx'
 import { MarkdownText, type MarkdownLabels } from './markdown/MarkdownText.tsx'
 import { LinkIconMedium } from './LinkIcon.tsx'
-import css from './WebBlock.module.css'
+
+const BLOCK_CLASS = '[--dsl-web-radius:var(--radius-lg)] my-4 py-3 px-[14px] text-foreground bg-muted rounded-[var(--dsl-web-radius)]'
 
 /**
  * One citeable source drawn in a search card: the projection of the contract's
@@ -112,7 +113,7 @@ function SafeLink({ url, label, className }: { url: string; label: string; class
   if (href === undefined) return <span className={className}>{label}</span>
   return (
     <a className={className} href={href} target="_blank" rel="noopener noreferrer">
-      <LinkIconMedium kind="url" href={href} className={css.linkIcon} />
+      <LinkIconMedium kind="url" href={href} className="w-[1.1em] h-[1.1em] align-[-0.25em] mr-[5px]" />
       {label}
     </a>
   )
@@ -129,13 +130,13 @@ function SafeLink({ url, label, className }: { url: string; label: string; class
  */
 function SourceItem({ source, ordinal }: { source: WebSourceView; ordinal: number }) {
   return (
-    <li className={css.source} value={ordinal}>
-      <SafeLink url={source.url} label={linkLabel(source.url, source.title)} className={css.sourceLink} />
+    <li className="min-w-0" value={ordinal}>
+      <SafeLink url={source.url} label={linkLabel(source.url, source.title)} className="text-primary text-sm font-medium leading-5 break-words no-underline focus-visible:underline focus-visible:decoration-dotted focus-visible:underline-offset-[3px] [@media(hover:hover)]:hover:underline [@media(hover:hover)]:hover:decoration-dotted [@media(hover:hover)]:hover:underline-offset-[3px]" />
       {source.snippet !== undefined && source.snippet !== '' && (
-        <div className={css.snippet}>{source.snippet}</div>
+        <div className="mt-0.5 text-muted-foreground text-sm leading-5 break-words">{source.snippet}</div>
       )}
       {source.publishedAt !== undefined && source.publishedAt !== '' && (
-        <div className={css.published}>{source.publishedAt}</div>
+        <div className="mt-0.5 text-muted-foreground text-sm font-normal font-sans">{source.publishedAt}</div>
       )}
     </li>
   )
@@ -153,18 +154,18 @@ function WebSearchBlock({ answer, sources, truncated, labels, className }: WebSe
   // empty card. Mirror the backend's `No results found.` render text.
   const empty = (answer === undefined || answer === '') && sources.length === 0
   return (
-    <div className={clsx(css.block, className)} data-web="search">
+    <div className={clsx(BLOCK_CLASS, className)} data-web="search">
       {answer !== undefined && answer !== '' && (
-        <div className={css.answer}><MarkdownText text={answer} labels={labels.markdown} /></div>
+        <div className="mb-2 [&>div>:first-child]:mt-0 [&>div>:last-child]:mb-0"><MarkdownText text={answer} labels={labels.markdown} /></div>
       )}
       {empty ? (
-        <div className={css.empty}>{labels.noResults}</div>
+        <div className="text-muted-foreground text-sm font-normal font-sans">{labels.noResults}</div>
       ) : (
-        <ol className={css.sources}>
+        <ol className="m-0 pl-[2.5em] flex flex-col gap-2.5 max-h-[320px] overflow-y-auto">
           {sources.map((source, index) => <SourceItem key={index} source={source} ordinal={index + 1} />)}
         </ol>
       )}
-      {truncated && <div className={css.truncated}>{labels.sourcesTruncated}</div>}
+      {truncated && <div className="mt-2 text-muted-foreground text-sm font-normal font-sans">{labels.sourcesTruncated}</div>}
     </div>
   )
 }
@@ -176,11 +177,11 @@ function WebSearchBlock({ answer, sources, truncated, labels, className }: WebSe
  */
 function WebFetchBlock({ url, statusCode, truncated, labels, className }: WebFetchBlockProps) {
   return (
-    <div className={clsx(css.block, css.fetch, className)} data-web="fetch">
-      <SafeLink url={url} label={url} className={css.fetchUrl} />
-      <div className={css.fetchMeta}>
-        <span className={css.status}>{labels.http} {statusCode}</span>
-        {truncated && <span className={css.truncated}>{labels.contentTruncated}</span>}
+    <div className={clsx(BLOCK_CLASS, 'flex flex-col gap-1.5', className)} data-web="fetch">
+      <SafeLink url={url} label={url} className="text-primary [font-family:var(--font-mono)] text-sm font-medium leading-5 break-all no-underline focus-visible:underline focus-visible:decoration-dotted focus-visible:underline-offset-[3px] [@media(hover:hover)]:hover:underline [@media(hover:hover)]:hover:decoration-dotted [@media(hover:hover)]:hover:underline-offset-[3px]" />
+      <div className="flex items-baseline gap-3">
+        <span className="text-muted-foreground text-sm font-normal font-sans">{labels.http} {statusCode}</span>
+        {truncated && <span className="mt-0 text-muted-foreground text-sm font-normal font-sans">{labels.contentTruncated}</span>}
       </div>
     </div>
   )

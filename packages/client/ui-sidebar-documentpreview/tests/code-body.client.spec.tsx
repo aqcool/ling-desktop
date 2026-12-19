@@ -1,8 +1,5 @@
 // @vitest-environment jsdom
 /** Accumulated document rendering through the real streaming CodeBlock. */
-import { readFileSync } from 'node:fs'
-import { dirname, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { afterEach, describe, expect, it } from 'vitest'
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/react'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
@@ -11,19 +8,11 @@ import { CodeBody } from '../src/client/code/CodeBody.tsx'
 import type { CodeBodyProps } from '../src/client/code/CodeBody.tsx'
 import type { DocumentContent } from '../src/client/document/contract.ts'
 import { en, zh } from '../src/client/code/locales.ts'
-import css from '../src/client/code/CodeBody.module.css'
-import primitiveCss from '../../ui-primitives/src/client/markdown/CodeBlock.module.css'
 
 const SESSION = 'code-preview' as SessionId
-let stylesheet: HTMLStyleElement | undefined
 
 afterEach(() => {
-  try {
-    cleanup()
-  } finally {
-    stylesheet?.remove()
-    stylesheet = undefined
-  }
+  cleanup()
 })
 
 function contents(pages: readonly string[], eof = false): DocumentContent {
@@ -55,20 +44,6 @@ function element(root: HTMLElement, selector: string): HTMLElement {
 function tokens(root: HTMLElement) {
   return [...root.querySelectorAll('.shiki .line')].map(line =>
     [...line.querySelectorAll<HTMLElement>('span[style]')].map(span => [span.textContent, span.style.color]))
-}
-
-/** Apply both source stylesheets using Vite's module names; jsdom has no CSS loader. */
-function installStyles(): void {
-  const directory = dirname(fileURLToPath(import.meta.url))
-  const own = readFileSync(resolve(directory, '../src/client/code/CodeBody.module.css'), 'utf8')
-    .replaceAll('.renderer', `.${css.renderer}`).replaceAll('.code', `.${css.code}`)
-  const shared = readFileSync(resolve(directory, '../../ui-primitives/src/client/markdown/CodeBlock.module.css'), 'utf8')
-    .replaceAll('.block', `.${primitiveCss.block}`)
-    .replaceAll('.content', `.${primitiveCss.content}`)
-  stylesheet = document.createElement('style')
-  // The shared defaults load last to prove the renderer's selectors override them.
-  stylesheet.textContent = `${own}\n${shared}`
-  document.head.append(stylesheet)
 }
 
 describe('CodeBody', () => {
@@ -153,33 +128,33 @@ describe('CodeBody', () => {
   })
 
   it('keeps a stable inner scrollport while switching wrapping without remounting the highlighter', () => {
-    installStyles()
     const code = `const identifier = "${'x'.repeat(300)}";`
     const content = contents([code])
     const view = render(<CodeBody {...props(content)} />)
     const pre = element(view.container, '.shiki')
     const block = element(view.container, '.md-code-block')
+    const renderer = element(view.container, '[data-code-preview]')
     expect(block.getAttribute('data-code-wrap')).toBe('false')
+    expect(renderer.getAttribute('data-wrap')).toBe('false')
     const scrollport = element(view.container, '[data-code-block-content]')
-    expect(getComputedStyle(block).marginTop).toBe('0px')
-    expect(getComputedStyle(block).position).toBe('static')
-    expect(getComputedStyle(element(view.container, '[data-code-preview]')).height).toBe('100%')
-    expect(getComputedStyle(scrollport).display).toBe('block')
-    expect(getComputedStyle(scrollport).overflow).toBe('auto')
-    expect(getComputedStyle(pre).whiteSpace).toBe('pre')
-    expect(getComputedStyle(pre).overflow).toBe('visible')
-    expect(getComputedStyle(pre).wordBreak).toBe('normal')
+    expect(block.className).toContain('m-0')
+    expect(block.className).toContain('static')
+    expect(renderer.className).toContain('size-full')
+    expect(block.className).toContain('[&>[data-code-block-content]]:block')
+    expect(block.className).toContain('[&>[data-code-block-content]]:overflow-auto')
+    expect(block.className).toContain('[&_pre]:whitespace-pre')
+    expect(block.className).toContain('[&_pre]:overflow-visible')
+    expect(block.className).toContain('[&_pre]:break-normal')
+    expect(block.className).toContain('group-data-[wrap=true]/code:[&_pre]:whitespace-pre-wrap')
+    expect(block.className).toContain('group-data-[wrap=true]/code:[&_pre]:wrap-anywhere')
     view.rerender(<CodeBody {...props(content, { wrap: true })} />)
     expect(block.getAttribute('data-code-wrap')).toBe('true')
+    expect(renderer.getAttribute('data-wrap')).toBe('true')
     expect(view.getAllByRole('button')).toHaveLength(1)
     expect(element(view.container, '.shiki')).toBe(pre)
     expect(element(view.container, '[data-code-block-content]')).toBe(scrollport)
-    expect(getComputedStyle(pre).whiteSpace).toBe('pre-wrap')
-    expect(getComputedStyle(pre).overflowWrap).toBe('anywhere')
-    expect(getComputedStyle(pre).overflow).toBe('visible')
     expect(pre.textContent).toBe(code)
     view.rerender(<CodeBody {...props(content)} />)
-    expect(getComputedStyle(pre).whiteSpace).toBe('pre')
-    expect(getComputedStyle(pre).overflowWrap).toBe('normal')
+    expect(renderer.getAttribute('data-wrap')).toBe('false')
   })
 })

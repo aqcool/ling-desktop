@@ -3,7 +3,6 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { bindSnapshotSelector, makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
-import toastCss from '@deepseek-ai/dsh-client-ui-primitives/src/client/Toast.module.css'
 import type { PaneId, SidebarRightTabInfo, TabId } from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import { ActionToast } from '../src/client/ActionToast.tsx'
@@ -21,27 +20,28 @@ afterEach(() => {
 
 const t = makeTranslate(en)
 
-/**
- * Fire an animation event under the name React DOM listens for here: jsdom
- * has no `AnimationEvent` but declares `WebkitAnimation`, so React DOM uses the WebKit-prefixed names.
- */
-function animation(element: Element, phase: 'Start' | 'Iteration'): void {
-  fireEvent(element, new Event(`webkitAnimation${phase}`, { bubbles: true }))
-}
-
 describe('RefreshGlyph', () => {
   it('turns while busy and finishes the turn under way once busy ends', () => {
     const view = render(<RefreshGlyph busy={false} size={14} />)
     const glyph = view.container.firstElementChild as HTMLElement
-    expect(glyph.hasAttribute('data-turning')).toBe(false)
-    view.rerender(<RefreshGlyph busy size={14} />)
-    animation(glyph, 'Start')
-    animation(glyph, 'Iteration')
-    expect(glyph.hasAttribute('data-turning')).toBe(true)
-    view.rerender(<RefreshGlyph busy={false} size={14} />)
-    expect(glyph.hasAttribute('data-turning')).toBe(true)
-    animation(glyph, 'Iteration')
-    expect(glyph.hasAttribute('data-turning')).toBe(false)
+    const createTurn = () => ({ onfinish: () => {}, cancel: vi.fn(), play: vi.fn() })
+    const first = createTurn()
+    const turn = createTurn()
+    const animate = vi.fn(() => turn).mockReturnValueOnce(first)
+    Object.defineProperty(glyph, 'animate', { value: animate })
+    vi.stubGlobal('matchMedia', () => ({ matches: false }))
+    try {
+      view.rerender(<RefreshGlyph busy size={14} />)
+      expect(animate).toHaveBeenCalledTimes(1)
+      first.onfinish()
+      expect(animate).toHaveBeenCalledTimes(2)
+      view.rerender(<RefreshGlyph busy={false} size={14} />)
+      expect(turn.cancel).not.toHaveBeenCalled()
+      turn.onfinish()
+      expect(animate).toHaveBeenCalledTimes(2)
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 })
 
@@ -93,8 +93,8 @@ describe('ActionToast', () => {
     act(() => { b.notices.report('toast.refreshFailed') })
     const alert = screen.getByRole('alert')
     expect(alert.textContent).toBe(en['toast.refreshFailed'])
-    expect(alert.querySelector(`.${toastCss.icon}`)).not.toBeNull()
-    expect(alert.querySelector(`.${toastCss.success}`)).toBeNull()
+    expect(alert.querySelector('[aria-hidden] svg')).not.toBeNull()
+    expect(alert.querySelector('[class*="--dsw-alias-state-success-secondary"]')).toBeNull()
     expect(within(alert).queryByRole('button')).toBeNull()
 
     act(() => { vi.advanceTimersByTime(3999) })
@@ -109,7 +109,7 @@ describe('ActionToast', () => {
     act(() => { b.notices.report('toast.removed', { tone: 'success', params: { name: '#7' } }) })
     const alert = screen.getByRole('alert')
     expect(alert.textContent).toBe('Removed #7 from this Session')
-    expect(alert.querySelector(`.${toastCss.success}`)).not.toBeNull()
+    expect(alert.querySelector('[class*="--dsw-alias-state-success-secondary"]')).not.toBeNull()
     act(() => { vi.advanceTimersByTime(4000) })
     expect(screen.queryByRole('alert')).toBeNull()
   })

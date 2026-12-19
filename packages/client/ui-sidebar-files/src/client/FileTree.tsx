@@ -13,10 +13,21 @@ import type { ReactNode } from 'react'
 import clsx from 'clsx'
 import type { FactoryComponentPropsOf } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ContextMenuTriggerProps } from '@deepseek-ai/dsh-client-ui-context-menu/client'
-import { FileTypeIcon, classifyFileType, IconFolderCloseRegular, IconFolderOpenRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, FileTypeIcon, classifyFileType, IconFolderCloseRegular, IconFolderOpenRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type {} from './locales.ts'
 import { matchRanges } from './search-tree.ts'
-import css from './FileTree.module.css'
+
+const CLS_LEVEL = 'm-0 p-0 list-none [&_[data-files-level]]:pl-[22px]'
+const CLS_ITEM = 'm-0 p-0'
+const CLS_ROW = 'flex items-center w-full min-w-0 rounded-md hover:bg-accent'
+const CLS_CURRENT = 'bg-secondary hover:bg-secondary'
+const CLS_INACTIVE = 'hover:bg-transparent'
+const CLS_ACTION = 'flex h-auto min-h-[30px] flex-1 items-center justify-start gap-2 min-w-0 py-1 px-2.5 text-left font-normal'
+const CLS_ACCESSORY = "flex flex-none items-center pr-2.5 empty:hidden [&:has(>[data-slot-factory-children='sidebar.files.tree:accessory']:only-child:empty)]:hidden"
+const CLS_ICON = 'flex-none text-muted-foreground'
+const CLS_HIDDEN = 'text-muted-foreground'
+const CLS_OTHER = 'text-muted-foreground cursor-default'
+const CLS_NOTE = 'm-0 py-[3px] px-2.5 text-muted-foreground text-xs'
 
 /** What a row is: a directory toggles, a file opens, and anything else is listed without either. */
 export type TreeEntryKind = 'file' | 'directory' | 'other'
@@ -204,56 +215,58 @@ interface TreeContext {
 /** One entry's name, with the occurrences of the text to highlight marked. */
 function Name({ name, highlight }: { name: string; highlight: string | undefined }): ReactNode {
   const ranges = highlight === undefined ? [] : matchRanges(name, highlight)
-  if (ranges.length === 0) return <span className={css.name}>{name}</span>
+  if (ranges.length === 0) return <span className="min-w-0 truncate">{name}</span>
   const parts: ReactNode[] = []
   let at = 0
   for (const [start, end] of ranges) {
     if (start > at) parts.push(name.slice(at, start))
-    parts.push(<mark key={start} className={css.match}>{name.slice(start, end)}</mark>)
+    parts.push(<mark key={start} className="text-primary bg-transparent">{name.slice(start, end)}</mark>)
     at = end
   }
   if (at < name.length) parts.push(name.slice(at))
-  return <span className={css.name}>{parts}</span>
+  return <span className="min-w-0 truncate">{parts}</span>
 }
 
 /** One entry's row, and its children when it is an expanded directory. */
 function Entry({ node, tree }: { node: TreeNode; tree: TreeContext }): ReactNode {
   const { input, Accessory } = tree
   const { entry, kind } = node
-  const hidden = entry.meta?.hidden === true && css.hidden
+  const hidden = entry.meta?.hidden === true && CLS_HIDDEN
   const label = <Name name={entry.name} highlight={input.highlight} />
   if (kind === 'directory') {
     const expanded = tree.expanded.has(entry.path)
     const current = entry.path === input.current
+    const buttonHandlers = { onClick: () => { input.onToggle(entry, !expanded) } }
     return (
-      <li className={css.item} data-files-entry="directory" data-files-path={entry.path}>
-        <div className={clsx(css.row, current && css.current)}>
-          <button type="button" className={clsx(css.action, hidden)} aria-expanded={expanded} aria-current={current || undefined}
+      <li className={CLS_ITEM} data-files-entry="directory" data-files-path={entry.path}>
+        <div className={clsx(CLS_ROW, current && CLS_CURRENT)}>
+          <UiButton variant="ghost" size="sm" type="button" className={clsx(CLS_ACTION, hidden)} aria-expanded={expanded} aria-current={current || undefined}
             ref={current ? input.currentRef : undefined}
-            onClick={() => { input.onToggle(entry, !expanded) }}
+            {...buttonHandlers}
             {...input.rowTriggerProps?.(entry, 'directory')}>
-            {expanded ? <IconFolderOpenRegular className={css.icon} /> : <IconFolderCloseRegular className={css.icon} />}
+            {expanded ? <IconFolderOpenRegular className={CLS_ICON} /> : <IconFolderCloseRegular className={CLS_ICON} />}
             {label}
-          </button>
-          <div className={css.accessory}><Accessory entry={entry} /></div>
+          </UiButton>
+          <div className={CLS_ACCESSORY}><Accessory entry={entry} /></div>
         </div>
-        {expanded && <ul className={css.level}><Level path={entry.path} tree={tree} /></ul>}
+        {expanded && <ul className={CLS_LEVEL} data-files-level=""><Level path={entry.path} tree={tree} /></ul>}
       </li>
     )
   }
   if (kind === 'file' && input.canOpen?.(entry) !== false) {
     const current = entry.path === input.current
+    const buttonHandlers = { onClick: () => { input.onOpen(entry) } }
     return (
-      <li className={css.item} data-files-entry="file" data-files-path={entry.path}>
-        <div className={clsx(css.row, current && css.current)}>
-          <button type="button" className={clsx(css.action, hidden)} aria-current={current || undefined}
+      <li className={CLS_ITEM} data-files-entry="file" data-files-path={entry.path}>
+        <div className={clsx(CLS_ROW, current && CLS_CURRENT)}>
+          <UiButton variant="ghost" size="sm" type="button" className={clsx(CLS_ACTION, hidden)} aria-current={current || undefined}
             ref={current ? input.currentRef : undefined}
             {...input.rowTriggerProps?.(entry, 'file')}
-            onClick={() => { input.onOpen(entry) }}>
-            <FileTypeIcon kind={classifyFileType(entry.name)} size={16} className={css.fileIcon} />
+            {...buttonHandlers}>
+            <FileTypeIcon kind={classifyFileType(entry.name)} size={16} className="flex-none" />
             {label}
-          </button>
-          <div className={css.accessory}><Accessory entry={entry} /></div>
+          </UiButton>
+          <div className={CLS_ACCESSORY}><Accessory entry={entry} /></div>
         </div>
       </li>
     )
@@ -261,13 +274,13 @@ function Entry({ node, tree }: { node: TreeNode; tree: TreeContext }): ReactNode
   // A file the caller refuses is listed like anything else that does not open.
   const file = kind === 'file'
   return (
-    <li className={css.item} data-files-entry={kind} data-files-path={entry.path}>
-      <div className={clsx(css.row, css.inactive)}>
-        <span className={clsx(css.action, hidden, css.other)} aria-disabled="true" title={tree.t(file ? 'entry.noViewer' : 'entry.other')}>
-          {file && <FileTypeIcon kind={classifyFileType(entry.name)} size={16} className={css.fileIcon} />}
+    <li className={CLS_ITEM} data-files-entry={kind} data-files-path={entry.path}>
+      <div className={clsx(CLS_ROW, CLS_INACTIVE)}>
+        <span className={clsx(CLS_ACTION, hidden, CLS_OTHER)} aria-disabled="true" title={tree.t(file ? 'entry.noViewer' : 'entry.other')}>
+          {file && <FileTypeIcon kind={classifyFileType(entry.name)} size={16} className="flex-none" />}
           {label}
         </span>
-        <div className={css.accessory}><Accessory entry={entry} /></div>
+        <div className={CLS_ACCESSORY}><Accessory entry={entry} /></div>
       </div>
     </li>
   )
@@ -285,18 +298,18 @@ function Level({ path, tree }: { path: string; tree: TreeContext }): ReactNode {
   // it is kept while those are unchanged; the rows draw this render's entries.
   const sortKey = JSON.stringify(level.map(node => [node.kind === 'directory', node.entry.name]))
   const order = useMemo(() => orderOf(level), [sortKey])
-  if (state?.loading === true) return <li className={css.note} data-files-row="loading">{t('loading')}</li>
+  if (state?.loading === true) return <li className={CLS_NOTE} data-files-row="loading">{t('loading')}</li>
   return (
     <>
-      {state?.failure !== undefined && <li className={css.note} data-files-row="failed">{state.failure}</li>}
+      {state?.failure !== undefined && <li className={CLS_NOTE} data-files-row="failed">{state.failure}</li>}
       {level.length === 0 && state?.failure === undefined && state?.omitted !== 'unmatched' && (
         state?.omitted === 'hidden'
-          ? <li className={css.note} data-files-row="hidden-only">{t('emptyHidden')}</li>
-          : <li className={css.note} data-files-row="empty">{t('empty')}</li>
+          ? <li className={CLS_NOTE} data-files-row="hidden-only">{t('emptyHidden')}</li>
+          : <li className={CLS_NOTE} data-files-row="empty">{t('empty')}</li>
       )}
       {order.map(index => level[index]).filter(node => node !== undefined)
         .map(node => <Entry key={node.entry.path} node={node} tree={tree} />)}
-      {state?.truncated === true && <li className={css.note} data-files-row="truncated">{t('truncated')}</li>}
+      {state?.truncated === true && <li className={CLS_NOTE} data-files-row="truncated">{t('truncated')}</li>}
     </>
   )
 }
@@ -311,7 +324,7 @@ function FileTreeView({ t, useFactorySlot, ...input }: FactoryComponentPropsOf<'
   const levels = useMemo(() => levelsOf(input.entries, input.root), [input.entries, input.root])
   const expanded = useMemo(() => new Set(input.expanded), [input.expanded])
   const tree: TreeContext = { levels, expanded, input, t, Accessory }
-  return <ul className={css.level}><Level path={input.root} tree={tree} /></ul>
+  return <ul className={CLS_LEVEL}><Level path={input.root} tree={tree} /></ul>
 }
 
 /**

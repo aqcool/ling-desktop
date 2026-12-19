@@ -1,5 +1,6 @@
 - navigation "Session hierarchy": Seeded turn
 - text: Minimal mode
-- button "Session panel"
 - button "More actions"
+- button "Session panel"
+- button "Toggle terminal"
 - button "Open right sidebar"

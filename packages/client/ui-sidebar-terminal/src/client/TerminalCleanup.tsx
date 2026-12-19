@@ -1,11 +1,11 @@
 /** Failed background cleanup remains actionable after the originating tab disappears. */
+import { UiButton } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { ReactNode } from 'react'
 import type { TerminalCloseFailure } from '@deepseek-ai/dsh-api-terminal-controller/client'
 import type { WebTerminalId } from '@deepseek-ai/dsh-api-terminal-controller/types'
 import type { HostObservable, InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from '@deepseek-ai/dsh-client-ui-layout/client'
 import type {} from './locales.ts'
-import css from './TerminalCleanup.module.css'
 
 /** The model owns cleanup; this seat only shows failures and requests retries. */
 export interface TerminalCleanupInjected {
@@ -22,8 +22,11 @@ export interface TerminalCleanupInjected {
 export function TerminalCleanup({ useCloseFailures, retryClose, t }: PropsRuntime<'shell.overlay'> & PropsLocale<'sidebarTerminal'> & InjectFace<TerminalCleanupInjected>): ReactNode {
   const failures = useCloseFailures(value => value)
   if (failures.length === 0) return null
-  return <div className={css.stack}>{failures.map(failure => <div key={failure.id} className={css.notice} role="alert">
-    <span>{t('cleanupFailed', { title: failure.title, message: failure.message })}</span>
-    <button type="button" onClick={() => { retryClose(failure.id) }}>{t('retry')}</button>
-  </div>)}</div>
+  return <div className="fixed right-5 bottom-5 grid gap-2 max-w-[min(440px,calc(100vw-40px))] pointer-events-auto">{failures.map((failure) => {
+    const buttonHandlers = { onClick: () => { retryClose(failure.id) } }
+    return <div key={failure.id} className="flex items-center gap-3 py-3 px-4 border border-solid border-input rounded-md text-foreground bg-background shadow-lg text-sm wrap-anywhere [&_button]:shrink-0 [&_button]:py-1 [&_button]:px-2 [&_button]:border [&_button]:border-solid [&_button]:border-input [&_button]:rounded-sm [&_button]:text-inherit [&_button]:bg-transparent [&_button]:cursor-pointer" role="alert">
+      <span>{t('cleanupFailed', { title: failure.title, message: failure.message })}</span>
+      <UiButton variant="ghost" size="sm" type="button" {...buttonHandlers}>{t('retry')}</UiButton>
+    </div>
+  })}</div>
 }

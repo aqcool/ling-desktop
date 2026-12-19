@@ -12,7 +12,8 @@ import { ZoomViewport, zoomSurfaceClass } from '../zoom/ZoomViewport.tsx'
 import { DEFAULT_ZOOM, type ZoomInjected, type ZoomStore } from '../zoom/store.ts'
 import type { ZoomLabels, ZoomPreference } from '../zoom/types.ts'
 import type {} from './locales.ts'
-import css from './ImageBody.module.css'
+
+const CLS_STATUS = 'flex items-center justify-center box-border w-full min-h-full m-0 p-2.5 text-muted-foreground text-sm leading-[1.5] whitespace-normal'
 
 const IMAGE_MEDIA_TYPES = {
   png: 'image/png',
@@ -93,12 +94,12 @@ export function ImageBody(props: ImageBodyProps): ReactNode {
   }, [data, mediaType, path])
 
   if (data === undefined || mediaType === undefined) {
-    return <p className={css.status} role="alert">{t('unsupported')}</p>
+    return <p className={CLS_STATUS} role="alert">{t('unsupported')}</p>
   }
   if (source?.data !== data || source.mediaType !== mediaType) {
     return <LoadingIndicator label={t('loading')} />
   }
-  if (source.kind === 'failed') return <p className={css.status} role="alert">{t('failed')}</p>
+  if (source.kind === 'failed') return <p className={CLS_STATUS} role="alert">{t('failed')}</p>
   const { name } = pathPartsOf(path)
   const labels: ZoomLabels = {
     controls: t('zoomControls'), menu: t('zoomMenu'), out: t('zoomOut'), into: t('zoomIn'),
@@ -159,17 +160,17 @@ function LoadedImage({
     scrollportRef={scrollportRef}
     onPreference={onPreference}
   >
-    <div className={css.frame} data-image-preview>
+    <div className="flex box-border w-full min-w-full h-max min-h-full p-3 [font-family:var(--font-sans,sans-serif)] whitespace-normal has-[[data-document-loading]]:h-full" data-image-preview>
       {state === 'loading' && <LoadingIndicator label={t('loading')} />}
-      {state === 'failed' && <p className={css.status} role="alert">{t('failed')}</p>}
-      <div className={`${css.surface} ${zoomSurfaceClass}`} data-document-zoom-surface
+      {state === 'failed' && <p className={CLS_STATUS} role="alert">{t('failed')}</p>}
+      <div className={`block flex-none max-w-none m-auto hidden:hidden ${zoomSurfaceClass}`} data-document-zoom-surface
         style={{ '--document-zoom-width': `${width ?? 0}px` } as CSSProperties} hidden={state !== 'ready'}>
         <DraggableImage
           fileDrag={fileDrag}
           {...contextMenuProps}
           resourceAddress={resourceAddress}
           ref={attachImage}
-          className={css.image}
+          className="block w-full max-w-none h-auto max-h-none rounded-md select-none data-[pan=available]:cursor-grab data-[pan=active]:cursor-grabbing"
           src={url}
           alt={t('preview', { name })}
           decoding="async"

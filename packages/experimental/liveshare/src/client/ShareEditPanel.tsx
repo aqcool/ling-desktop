@@ -7,7 +7,7 @@
 
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react'
 
-import { Button } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type { CreatedShare } from '../share-api-types.ts'
@@ -17,7 +17,7 @@ import { sameKeys, selectionForOffered, selectionKeys, type PluginAccess } from 
 import { readAccess, readOfferedPlugins, readPluginAccess, readViewerPolicies, type OutgoingShare, type OfferedPlugin, type ViewerPluginPolicy } from './share-types.ts'
 import { readSessionMode, type ViewerSessionMode } from './viewer-capabilities.ts'
 import { SharePermissionFields } from './SharePermissionFields.tsx'
-import css from './ShareDialog.module.css'
+import css from './ShareDialog.styles.ts'
 
 /** Inputs the dialog supplies to its stored-share edit state. */
 export interface UseShareEditOptions {
@@ -474,9 +474,9 @@ export function ShareEditPanel({ visible, edit, t }: ShareEditPanelProps): React
               : t('dialog.expiry.until', { time: new Date(edit.expiresAt).toISOString().slice(0, 10) })}
           </span>
           {edit.expiresAt === undefined ? null : (
-            <Button variant="ghost" size="sm" disabled={edit.saveBusy} onClick={edit.clearExpiry}>
+            <UiButton type="button" variant="ghost" size="sm" disabled={edit.saveBusy} onClick={edit.clearExpiry}>
               {t('dialog.expiry.clear')}
-            </Button>
+            </UiButton>
           )}
         </div>
         <div className={css.field}>

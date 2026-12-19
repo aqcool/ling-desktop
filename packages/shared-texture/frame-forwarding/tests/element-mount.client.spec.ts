@@ -520,7 +520,7 @@ describe('video mount', () => {
       expect(f.channel.submittedWindow).toMatchObject(contentWindow)
       expect(video.style.height).toBe('160px')
       expect(video.style.transform).toBe('translate(0px, -20px)')
-      expect(video.style.objectFit).toBe('contain')
+      expect(video.classList.contains('object-contain')).toBe(true)
     } finally { write.resolve(undefined) }
     await tick()
     expect(f.channel.submittedWindow).toMatchObject({ y: 80, height: 40 })

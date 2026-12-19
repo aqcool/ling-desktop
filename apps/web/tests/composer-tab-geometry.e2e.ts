@@ -12,7 +12,7 @@ import {
   assertFixtureInventory, compareOrRefreshGolden, launchWebScaffold, seedSession, watchConsole,
   webSnapshotMode, type WebScaffold,
 } from './scaffold.ts'
-import { newEnglishPage, saveFailureShot, writeComposerDraft } from './support.ts'
+import { openConversationView, newEnglishPage, saveFailureShot, writeComposerDraft } from './support.ts'
 
 const SNAPSHOT_DIR = fileURLToPath(new URL('./expected/composer-tab-geometry', import.meta.url))
 /** Records platform-neutral distances between the two tabs' card rectangles. */
@@ -129,7 +129,9 @@ function measureTab(page: Page): Promise<TabMetrics> {
  * @param tab - the tab to show.
  */
 async function showTab(page: Page, tab: 'Chat' | 'Trajectory'): Promise<void> {
-  await page.getByRole('tab', { name: tab, exact: true }).click()
+  const back = page.getByRole('button', { name: 'Back to chat' })
+  if (tab === 'Trajectory') await openConversationView(page, tab)
+  else if (await back.isVisible()) await back.click()
   if (tab === 'Trajectory') await page.getByLabel('Trajectory timeline').waitFor({ timeout: 30_000 })
   else await page.locator('[data-conversation-scroll] [data-chat-anchor-key]:visible').first().waitFor({ timeout: 30_000 })
   // Both measurements are taken after a paint, so a rectangle read mid-transition
@@ -264,7 +266,7 @@ describe('web e2e: input card position across view tabs', () => {
     await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
     await page.waitForSelector('[class*="frame"]', { timeout: 30_000 })
     await openSeededSession(page)
-    await page.getByRole('tab', { name: 'Chat', exact: true }).waitFor({ timeout: 30_000 })
+    await page.getByRole('navigation', { name: 'Session hierarchy', exact: true }).waitFor({ timeout: 30_000 })
     await page.getByText(FIXTURE.markers.assistant(FIXTURE.turns), { exact: false }).last()
       .waitFor({ timeout: 30_000 })
   }, 180_000)
@@ -456,22 +458,13 @@ describe('web e2e: input card position across view tabs', () => {
     expect(tripwire.pageErrors).toEqual([])
   }, 60_000)
 
-  it('keeps the statistics row height whether or not its readings are present', async () => {
-    onTestFailed(() => saveFailureShot(page, 'web-e2e-composer-seat-stats-row'))
+  it('keeps context usage inside the card and collapses the empty external dock', async () => {
+    onTestFailed(() => saveFailureShot(page, 'web-e2e-composer-seat-context'))
     await setMeasuredViewport(page, WIDE_VIEWPORT, false)
-    const dock = page.locator('[data-conversation-scroll] > [data-composer-seat] [data-composer-dock]')
-    // Vacuity guard: the seeded usage must produce at least one reading.
-    await expect.poll(() => dock.locator('[data-composer-stat], button[aria-haspopup="dialog"]').count(), { timeout: 10_000 })
-      .toBeGreaterThan(0)
-    const height = (): Promise<number> => dock.evaluate(element => element.getBoundingClientRect().height)
-    const withReadings = await height()
-    const withoutReadings = await withPageStyle(
-      page,
-      'composer-seat-stats-row-probe',
-      '[data-composer-dock] > * { display: none !important; }',
-      height,
-    )
-    expect(Math.abs(withReadings - withoutReadings)).toBeLessThanOrEqual(0.5)
+    const seat = page.locator('[data-conversation-scroll] > [data-composer-seat]')
+    const dock = seat.locator('[data-composer-dock]')
+    await expect.poll(() => seat.locator('[data-composer-card] [data-slot="ai-context-meter"] button').count()).toBe(1)
+    expect(await dock.evaluate(element => element.getBoundingClientRect().height)).toBe(0)
     expect(tripwire.pageErrors).toEqual([])
   }, 60_000)
 

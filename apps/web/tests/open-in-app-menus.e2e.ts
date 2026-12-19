@@ -254,7 +254,7 @@ describe('Open in Session menus', () => {
       const alignment = async () => {
         const [outer, nested, row] = await Promise.all([rootElement.boundingBox(), childElement.boundingBox(), parentElement.boundingBox()])
         return outer === null || nested === null || row === null ? Infinity : Math.max(
-          Math.abs(outer.x - nested.x - nested.width - 4), Math.abs(nested.y - row.y),
+          Math.abs(nested.x - outer.x - outer.width - 4), Math.abs(nested.y - row.y),
         )
       }
       // offsetWidth is integer-valued while browser rectangles retain fractional pixels.

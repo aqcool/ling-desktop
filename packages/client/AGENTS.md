@@ -81,7 +81,7 @@ One UI feature = one plugin package (`src/client/` browser half). Multi-domain p
 
 ## Styling and localization
 
-按 [LING 界面规范](../../.agents/skills/dsh-client-ui-ux/SKILL.md)和[响应式规则](../../.agents/skills/dsh-responsive-ui/SKILL.md)实现用户要求的界面。样式沿用[主题令牌与 CSS Modules](../../docs/web-styling.md)，优先复用共享控件。菜单使用 `Menu` 或 `MenuSurface`，验证焦点、快捷键与滚动行为。
+按 [LING 界面规范](../../.agents/skills/dsh-client-ui-ux/SKILL.md)和[响应式规则](../../.agents/skills/dsh-responsive-ui/SKILL.md)实现用户要求的界面。优先复用共享控件，统一使用 [Tailwind CSS v4 与主题令牌](../../docs/web-styling.zh.md)。基础控件直接使用 ui-primitives 导出的 shadcn/ui 组件及其默认变体，禁止业务代码直接引用 Radix 或测试专用旧封装。菜单使用 `DropdownMenu`、`DropdownMenuContent`、`DropdownMenuItem`，数据驱动菜单通过 `MenuNavigation` 维护焦点、快捷键与滚动行为。列表候选使用 `Command`，弹窗使用 `Dialog` 与 `DialogContent`。
 
 UI copy follows the root [locale-owned copy rule](../../AGENTS.md#conventions) (`verify-client-ui-i18n`): Cordis-free primitives require complete label props and own no fallback copy, user/model/wire data stays verbatim, and internal matching uses discriminants or stable ids rather than localized text.
 
@@ -109,7 +109,7 @@ The rule covers lists filtered in memory, including a Host search that supplies 
 
 Reference examples: `ui-workspace` (complete), `ui-sidebar` / `ui-user-questions` (minimal). Before writing a reusable control, check the [ui-primitives catalog](ui-primitives/README.md#component-catalog). Local UI changes are exempt from Agent Notes per root [AGENTS.md](../../AGENTS.md#conventions); write an Agent Note only for durable cross-package or architectural decisions.
 
-1. **Package skeleton:** `package.json` (`@deepseek-ai/dsh-client-<name>`, exports `.`/`./client`/`./src/*`/`./package.json`, optional `./assets/*`, `dsh.client`, `files`), `tsconfig.json` (extends `tsconfig.base.client.json`), `tsdown.config.ts` (`clientBundle(import.meta.dirname, ['lib/types/index.js'])`), `src/index.ts` (empty node-half `apply`), `src/css-modules.d.ts` if using CSS Modules, and `README.md`.
+1. **Package skeleton:** `package.json` (`@deepseek-ai/dsh-client-<name>`, exports `.`/`./client`/`./src/*`/`./package.json`, optional `./assets/*`, `dsh.client`, `files`), `tsconfig.json` (extends `tsconfig.base.client.json`), `tsdown.config.ts` (`clientBundle(import.meta.dirname, ['lib/types/index.js'])`), `src/index.ts` (empty node-half `apply`), and `README.md`.
 2. **Three required registrations:** `tsconfig.client.json` `references` entry; `dsh.client` row in `packages/bundle/web-app/cordis.patch.yml`; dependency in `packages/bundle/web-app/package.json`.
 3. **`dsh.client` manifest:** `platform: 'web'` and `./client` export required; `immediately: true` only for stage-one-prefetch infrastructure; `inject` edges are informational only (activation order is Cordis service `inject`); non-baseline `external` sequences dynamic suppliers ([shared modules](#shared-modules-and-the-module-graph)).
 4. **Cross-package slots:** use `ctx.slots.inject(name, () => ctx.slots.register(...))` (return a generator yielding each registration for atomic multi-registration rollback); a bare `slots.register` into an undeclared slot throws.

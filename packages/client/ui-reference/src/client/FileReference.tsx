@@ -2,7 +2,10 @@
 import { useCallback, useState } from 'react'
 import type { UserTextNodeProps } from '@deepseek-ai/dsh-client-ui-conversation/client'
 import type { HostObservable, InjectFace, PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
-import { Button, Modal, ReferenceChip, UserTextRun } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import {
+  DialogContent, Dialog, UiButton, DialogFooter, DialogHeader, DialogDescription, DialogTitle, ReferenceChip,
+  UserTextRun,
+} from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { NS } from './locales.ts'
 import type { PathPresence } from './path-presence.ts'
 import type {} from './user-text-rules.ts'
@@ -62,17 +65,20 @@ export function FileReference({
       contextMenuProps={getTriggerProps(interactive ? () => ({ kind: 'file', value: { sessionId, path: resolveFilePath(path) } }) : undefined)}
       {...interactive ? { onActivate: open } : {}}
     />
-    {interactive && failedPath === path && <Modal
-      open
-      onClose={close}
-      closeLabel={t('fileOpen.close')}
-      title={t('fileOpen.title')}
-      description={t('fileOpen.failed', { path })}
-      footer={<>
-        <Button variant="outline" onClick={close}>{t('fileOpen.close')}</Button>
-        <Button variant="primary" onClick={open}>{t('fileOpen.retry')}</Button>
-      </>}
-    />}
+    {interactive && failedPath === path && <Dialog open onOpenChange={close}>
+      <DialogContent className="flex max-h-[calc(100dvh-48px)] flex-col overflow-hidden" aria-label={t('fileOpen.title')} closeLabel={t('fileOpen.close')}>
+        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
+          <DialogHeader className="pr-6">
+            <DialogTitle>{t('fileOpen.title')}</DialogTitle>
+            <DialogDescription>{t('fileOpen.failed', { path })}</DialogDescription>
+          </DialogHeader>
+        </div>
+        <DialogFooter>
+          <UiButton type="button" variant="outline" onClick={close}>{t('fileOpen.close')}</UiButton>
+          <UiButton type="button" onClick={open}>{t('fileOpen.retry')}</UiButton>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>}
   </>
 }
 

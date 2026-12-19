@@ -3,8 +3,9 @@
  * client plugin fails because React arrives only with the UI renderer.
  * @module @deepseek-ai/dsh-client-web/src/boot-page
  */
+import { spinMotion } from '@deepseek-ai/dsh-client-ui-primitives/src/client/loopMotion.ts'
 import type { LoaderEntryState } from './loader-status.ts'
-import css from './boot-page.module.css'
+import css from './boot-page.styles.ts'
 
 /** Create a div with one module class and optional text. */
 function div(className: string | undefined, text?: string): HTMLDivElement {
@@ -19,6 +20,7 @@ export class BootPage {
   private readonly root: HTMLDivElement
   private readonly card: HTMLDivElement
   private readonly wordmark: HTMLDivElement
+  private stopSpinner: (() => void) | undefined
   private readonly spinner: HTMLDivElement
   private readonly hint: HTMLDivElement
   private readonly states = new Map<string, LoaderEntryState>()
@@ -41,6 +43,7 @@ export class BootPage {
     this.card.append(this.wordmark, this.spinner, this.hint)
     this.root.append(this.card)
     container.append(this.root)
+    this.stopSpinner = spinMotion(this.spinner)
     this.updateProgress()
   }
 
@@ -76,6 +79,7 @@ export class BootPage {
 
   /** Detach the page before or after the UI renderer takes the mount point. */
   dispose(): void {
+    this.stopSpinner?.()
     this.root.remove()
   }
 
@@ -85,9 +89,12 @@ export class BootPage {
     if (this.failure === undefined && failed.length === 0) {
       if (this.spinner.parentElement !== this.card) {
         this.card.replaceChildren(this.wordmark, this.spinner, this.hint)
+        this.stopSpinner = spinMotion(this.spinner)
       }
       return
     }
+    this.stopSpinner?.()
+    this.stopSpinner = undefined
     const report = div(css.failed)
     report.append(div(css.failedTitle, 'Failed to load plugins'))
     for (const id of failed) report.append(div(css.failedItem, id))

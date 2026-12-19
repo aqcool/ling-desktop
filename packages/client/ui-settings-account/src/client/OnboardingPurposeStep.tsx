@@ -1,11 +1,11 @@
 /** Work-purpose selection with controlled, independently selectable cards. */
 import { useCallback, useLayoutEffect, useRef, useState, type Ref } from 'react'
-import { Button, FileTypeIcon, IconCheckOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, UiCheckbox, UiLabel, FileTypeIcon, loopMotion } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { OnboardingPurpose } from '../onboarding-settings.ts'
 import type { DesktopOnboardingProps } from './onboarding-contract.ts'
 import officeIcon from './assets/onboarding-office.svg'
 import codeIcon from './assets/onboarding-code.svg'
-import css from './DesktopOnboarding.module.css'
+import css from './DesktopOnboarding.styles.ts'
 
 /** @param props - selected purposes, localized copy and persistence callbacks. @returns the purpose step. */
 export function OnboardingPurposeStep({ t, heading, busy, purpose, onSelect, onContinue }: Pick<DesktopOnboardingProps, 't'> & {
@@ -31,7 +31,7 @@ export function OnboardingPurposeStep({ t, heading, busy, purpose, onSelect, onC
     <div className={css.purposeCards}>
       {(['office', 'development'] as const).map(value => <PurposeCard key={value} purpose={value} checked={selected(value)} t={t} onToggle={toggle} />)}
     </div>
-    <div className={css.primaryAction}>{purpose !== null && <Button className={css.action} variant="primary" aria-disabled={busy} onClick={continueStep}>{t('onboardingContinue')}</Button>}</div>
+    <div className={css.primaryAction}>{purpose !== null && <UiButton type="button" className={css.action} aria-disabled={busy} onClick={continueStep}>{t('onboardingContinue')}</UiButton>}</div>
   </div>
 }
 
@@ -49,18 +49,19 @@ function PurposeCard({ purpose, checked, t, onToggle }: {
   }, [checked])
   const flip = useCallback((): void => { onToggle(purpose) }, [onToggle, purpose])
   const titleKey = purpose === 'office' ? 'onboardingOffice' : 'onboardingDevelopment'
-  return <div className={`${css.card} ${checked ? css.selected : ''} ${purpose === 'office' ? css.officeCard : ''}`}>
+  return <div ref={checked ? sweep : undefined} className={`${css.card} ${checked ? css.selected : ''} ${purpose === 'office' ? css.officeCard : ''}`}>
     <div className={css.cardTop}>
       {checked ? <span className={`${css.fileIcons} ${entering ? css.iconsEntering : ''}`} aria-hidden="true">
         {(purpose === 'office' ? ['word', 'ppt', 'excel', 'pdf', 'image'] as const : ['typescript', 'javascript', 'sql', 'python', 'cpp'] as const)
           .map(kind => <FileTypeIcon key={kind} kind={kind} size={28} />)}
       </span> : <img src={purpose === 'office' ? officeIcon : codeIcon} width={40} height={40} alt="" />}
-      <label className={css.cardCheckbox}>
-        <input type="checkbox" aria-label={t(titleKey)} checked={checked} onChange={flip} />
-        <span className={css.indicator} aria-hidden="true"><IconCheckOutlineRegular /></span>
-      </label>
+      <UiLabel className={css.cardCheckbox}>
+        <UiCheckbox aria-label={t(titleKey)} checked={checked} onCheckedChange={flip} />
+      </UiLabel>
     </div>
     <span className={css.cardTitle}>{t(titleKey)}</span>
     <span className={css.cardDescription}>{t(purpose === 'office' ? 'onboardingOfficeDescription' : 'onboardingDevelopmentDescription')}</span>
   </div>
 }
+
+const sweep = loopMotion({ '--dsh-onboarding-border-angle': ['90deg', '450deg'] }, { duration: 14, ease: 'linear' })

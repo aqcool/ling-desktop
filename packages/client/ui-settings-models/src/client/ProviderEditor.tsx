@@ -30,7 +30,10 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { ChangeEvent, ReactNode } from 'react'
 import type { CredentialInfo, LlmNativeAuth, SettingsNamespaceView, SettingsPathOpView } from '@deepseek-ai/dsh-api-remotes/client'
 import type { JsonValue } from '@deepseek-ai/dsh-util-values'
-import { Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import {
+  CollapsibleContent, Collapsible, CollapsibleTrigger, TooltipContent, TooltipTrigger, UiTooltip, NativeSelect,
+  NativeSelectOption, UiButton, UiInput,
+} from '@deepseek-ai/dsh-client-ui-primitives/client'
 import {
   DeepSeekModelsEditor, modelDrafts, validateDeepSeekModels,
 } from './DeepSeekModelsEditor.tsx'
@@ -52,7 +55,7 @@ import type { en } from './locales.ts'
 import { ApiKeyInput } from './ApiKeyInput.tsx'
 import { ModelsGuideLink } from './ModelsGuideLink.tsx'
 import { RetryPolicyEditor, retryPolicyDefaults, retryPolicyFailure } from './RetryPolicyEditor.tsx'
-import styles from './ModelsSection.module.css'
+import styles from './ModelsSection.styles.ts'
 
 /** Per-adapter-family curated field sets (unknown namespaces get the hint alone). */
 type EditorLayout = 'deepseek' | 'pi-ai' | 'unknown'
@@ -103,6 +106,8 @@ export interface ProviderEditorProps {
   /** Authentication the route performs when its profile names no credential reference; absent when the adapter reports none. */
   nativeAuth?: LlmNativeAuth
   signedIn?: boolean | undefined
+  /** Open the key field when the user selected API key sign-in. */
+  showKey?: boolean
   /** Redacted state of the profile's named credential reference, from the page snapshot. */
   credential?: CredentialInfo
   /** Redacted checks for the profile's named reference or the provider's native variables. */
@@ -451,9 +456,12 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
     ? undefined
     : t('keyHelp').replace('{env}', () => visibleRefs.join(' / '))
   const authHelp = keyHelp === undefined ? null : (
-    <Tooltip label={keyHelp} side="right" delayMs={0} focusDelayMs={0} portal openOnClick>
-      <button type="button" className={styles['helpButton']} aria-label={t('authHelp')}>?</button>
-    </Tooltip>
+    <UiTooltip delayMs={0} focusDelayMs={0} openOnClick>
+      <TooltipTrigger asChild>
+        <UiButton variant="ghost" size="icon-sm" type="button" aria-label={t('authHelp')}>?</UiButton>
+      </TooltipTrigger>
+      <TooltipContent side="right" portal>{keyHelp}</TooltipContent>
+    </UiTooltip>
   )
   // A provider with no native key authentication has no key for this field to store.
   const keylessNativeAuth = nativeAuth?.env.length === 0 && nativeAuth.oauth
@@ -537,50 +545,69 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
       },
       onReset: () => { setDraft(current => schema.deletePath(current, ['models'])) },
     }
+    const canLogin = props.signedIn !== undefined && operations.accounts !== undefined
+    const foldKey = canLogin && namedRef === undefined && props.credentialOnly !== true
+      && !props.showKey && !savedCredential && shownKeyFailure === undefined
+    const keyField = (
+      <div className={styles['field']}>
+        <span className={styles['fieldLabel']}>
+          {t('keyInput')}
+          {authHelp}
+        </span>
+        <ApiKeyInput
+          t={t}
+          value={keyText}
+          {...keyRemoval === undefined && savedCredential ? {
+            saved: {
+              masked: detected[1].masked,
+              ...detected[1].writable
+                ? { clear: () => { setKeyDraft({ ref: detected[0] }); setFailure(undefined) } } : {},
+            },
+          } : {}}
+          placeholder={keyPlaceholder}
+          aria-label={t('keyInput')}
+          invalid={shownKeyFailure !== undefined && !keyRequirementQuiet}
+          aria-describedby={credentialHint === undefined ? undefined : `${props.provider}-credential-hint`}
+          required={props.credentialRequired === true || protocolNeedsKeyHere}
+          autoFocus={props.autoFocusCredential === true}
+          disabled={disabled || keyRemoval?.removed === true}
+          onChange={changeKey}
+        />
+        {credentialHint !== undefined && <p id={`${props.provider}-credential-hint`} className={styles[keyRemoval !== undefined || missingRefs ? 'notice' : detectedRef === undefined ? 'advancedHint' : 'savedNotice']}>{credentialHint}</p>}
+        {/* A key the protocol requires is a requirement still to meet, and a fault once a save was refused for it. */}
+        {shownKeyFailure !== undefined
+          && <p className={styles[keyRequirementQuiet ? 'advancedHint' : 'error']}>{t(shownKeyFailure)}</p>}
+      </div>
+    )
+    const customDisplayNameHandlers = {
+      onChange: (event) => { setField('displayName', event.target.value) },
+    } satisfies React.ComponentProps<typeof UiInput>
+    const deepSeekBaseUrlHandlers = {
+      onChange: (event) => {
+        setField('baseURL', event.target.value === '' ? undefined : event.target.value)
+      },
+    } satisfies React.ComponentProps<typeof UiInput>
+    const customApiHandlers = {
+      onChange: (event) => { setField('api', event.target.value) },
+    } satisfies React.ComponentProps<typeof NativeSelect>
     return (
       <>
         {props.signedIn !== undefined && operations.accounts !== undefined && (
-          <ProviderLogin
-            provider={props.provider}
-            accounts={operations.accounts}
-            t={t}
-            signedIn={props.signedIn}
-            disabled={props.readOnly || busy}
-            conflict={namedRef !== undefined || keyValue !== '' || probeApi !== undefined
-              || (probeBaseURL !== undefined && probeBaseURL !== props.defaultBaseURL)}
-            onBusyChange={setAccountBusy}
-          />
-        )}
-        {!keylessNativeAuth
-          && <div className={styles['field']}>
-            <span className={styles['fieldLabel']}>
-              {t('keyInput')}
-              {authHelp}
-            </span>
-            <ApiKeyInput
+          <div className={props.credentialOnly === true ? undefined : styles['authorization']}>
+            {props.credentialOnly !== true && <span>{props.provider === 'anthropic' ? 'Anthropic (Claude Pro/Max)' : props.displayName}</span>}
+            <ProviderLogin
+              provider={props.provider}
+              accounts={operations.accounts}
               t={t}
-              value={keyText}
-              {...keyRemoval === undefined && savedCredential ? {
-                saved: {
-                  masked: detected[1].masked,
-                  ...detected[1].writable
-                    ? { clear: () => { setKeyDraft({ ref: detected[0] }); setFailure(undefined) } } : {},
-                },
-              } : {}}
-              placeholder={keyPlaceholder}
-              aria-label={t('keyInput')}
-              invalid={shownKeyFailure !== undefined && !keyRequirementQuiet}
-              aria-describedby={credentialHint === undefined ? undefined : `${props.provider}-credential-hint`}
-              required={props.credentialRequired === true || protocolNeedsKeyHere}
-              autoFocus={props.autoFocusCredential === true}
-              disabled={disabled || keyRemoval?.removed === true}
-              onChange={changeKey}
+              signedIn={props.signedIn}
+              disabled={props.readOnly || busy}
+              conflict={namedRef !== undefined || keyValue !== '' || probeApi !== undefined
+                || (probeBaseURL !== undefined && probeBaseURL !== props.defaultBaseURL)}
+              onBusyChange={setAccountBusy}
             />
-            {credentialHint !== undefined && <p id={`${props.provider}-credential-hint`} className={styles[keyRemoval !== undefined || missingRefs ? 'notice' : detectedRef === undefined ? 'advancedHint' : 'savedNotice']}>{credentialHint}</p>}
-            {/* A key the protocol requires is a requirement still to meet, and a fault once a save was refused for it. */}
-            {shownKeyFailure !== undefined
-              && <p className={styles[keyRequirementQuiet ? 'advancedHint' : 'error']}>{t(shownKeyFailure)}</p>}
-          </div>}
+          </div>
+        )}
+        {!keylessNativeAuth && !foldKey && keyField}
         {props.credentialOnly !== true
           && (
             <>
@@ -610,6 +637,14 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
                     onBusyChange={setListBusy}
                   />
                 )}
+              {!keylessNativeAuth && foldKey && (
+                <Collapsible className={styles['keyDetails']}>
+                  <CollapsibleTrigger type="button">{t('keyInput')}</CollapsibleTrigger>
+                  <CollapsibleContent>
+                    {keyField}
+                  </CollapsibleContent>
+                </Collapsible>
+              )}
               <FoldSection title={t('customized')} open={customizedOpen} onToggle={setCustomizedOpen}>
                 {/* The name and the protocol are the create card's two remaining
                     profile fields; a route the adapter ships defaults both from
@@ -618,7 +653,7 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
                   ? (
                     <div className={styles['field']}>
                       <span className={styles['fieldLabel']}>{t('customDisplayName')}</span>
-                      <input
+                      <UiInput
                         className={styles['input']}
                         type="text"
                         value={stringAt(draft, 'displayName') ?? ''}
@@ -633,14 +668,14 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
                           ?? props.provider}
                         aria-label={t('customDisplayName')}
                         disabled={disabled}
-                        onChange={(event) => { setField('displayName', event.target.value) }}
+                        {...customDisplayNameHandlers}
                       />
                     </div>
                   )
                   : null}
                 <div className={styles['field']}>
                   <span className={styles['fieldLabel']}>{t('baseUrl')}</span>
-                  <input
+                  <UiInput
                     className={styles['input']}
                     type="text"
                     value={stringAt(draft, 'baseURL') ?? ''}
@@ -651,9 +686,7 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
                     aria-describedby={endpointHint === undefined ? undefined : `${props.provider}-endpoint-hint`}
                     aria-label={t('baseUrl')}
                     disabled={disabled}
-                    onChange={(event) => {
-                      setField('baseURL', event.target.value === '' ? undefined : event.target.value)
-                    }}
+                    {...deepSeekBaseUrlHandlers}
                   />
                   {endpointHint === undefined ? null : <span id={`${props.provider}-endpoint-hint`} className={styles['advancedHint']}>{endpointHint}</span>}
                 </div>
@@ -663,12 +696,12 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
                   ? (
                     <div className={styles['field']}>
                       <span className={styles['fieldLabel']}>{t('customApi')}</span>
-                      <select
+                      <NativeSelect
                         className={`${styles['input']} ${styles['selectInput']}`}
                         value={probeApi ?? ''}
                         aria-label={t('customApi')}
                         disabled={disabled}
-                        onChange={(event) => { setField('api', event.target.value) }}
+                        {...customApiHandlers}
                       >
                         {/* A profile naming no protocol — hand-written into
                             cordis.patch.yml with no model to need one — selects
@@ -676,9 +709,11 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
                             first choice. The option is named because a screen
                             reader announces it either way, and an empty one is
                             announced as a choice with no identity. */}
-                        {probeApi === undefined ? <option value="">{t('customApiUnset')}</option> : null}
-                        {protocols.map(choice => <option key={choice} value={choice}>{protocolLabel(t, choice)}</option>)}
-                      </select>
+                        {probeApi === undefined ? <NativeSelectOption value="">{t('customApiUnset')}</NativeSelectOption> : null}
+                        {protocols.map(choice => (
+                          <NativeSelectOption key={choice} value={choice}>{protocolLabel(t, choice)}</NativeSelectOption>
+                        ))}
+                      </NativeSelect>
                     </div>
                   )
                   : null}

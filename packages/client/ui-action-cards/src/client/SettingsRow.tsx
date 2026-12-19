@@ -1,9 +1,8 @@
 /** General settings row for the switch that offers action cards. */
 import { useCallback, useState } from 'react'
-import { Button, IconInfoOutlineRegular, Switch, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiSwitch, TooltipContent, UiButton, TooltipTrigger, UiTooltip, IconInfoOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { ConfigFormSnapshot } from '@deepseek-ai/dsh-client-ui-settings/client'
 import type { HostObservable, InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
-import css from './SettingsRow.module.css'
 
 /** The Host `action-cards` field this row edits. */
 export interface CardSettings {
@@ -37,21 +36,24 @@ export function SettingsRow({ useCardSettings, setEnabled, t }:
     void setEnabled(enabled).then((accepted) => { setFailed(!accepted) }, () => { setFailed(true) })
       .finally(() => { setBusy(false) })
   }, [setEnabled])
-  return <div className={css.row}>
-    <div>
-      <div className={css.title}>{t('settings.title')}</div>
-      <div className={css.description}>
+  return <div className="flex items-center justify-between gap-4 py-3">
+    <div className="min-w-0 flex-1">
+      <div className="text-sm font-medium leading-5 text-foreground">{t('settings.title')}</div>
+      <div className="mt-1 flex items-center gap-1 text-[13px] leading-5 text-muted-foreground">
         <span>{t('settings.description')}</span>
-        <Tooltip label={t('settings.details')} side="bottom" delayMs={300} maxWidth={300} portal openOnClick>
-          <Button variant="ghost" size="sm" className={css.infoButton} aria-label={t('settings.detailsLabel')}>
-            <IconInfoOutlineRegular size={11} aria-hidden="true" />
-          </Button>
-        </Tooltip>
+        <UiTooltip delayMs={300} openOnClick>
+          <TooltipTrigger asChild>
+            <UiButton type="button" variant="ghost" size="icon-xs" aria-label={t('settings.detailsLabel')}>
+              <IconInfoOutlineRegular size={11} aria-hidden="true" />
+            </UiButton>
+          </TooltipTrigger>
+          <TooltipContent side="bottom" portal maxWidth={300}>{t('settings.details')}</TooltipContent>
+        </UiTooltip>
       </div>
-      {failed && <div role="alert">{t('settings.error')}</div>}
+      {failed && <div className="mt-1 text-xs text-destructive" role="alert">{t('settings.error')}</div>}
     </div>
-    <Switch checked={settings.value?.enabled === true} label={t('settings.title')}
+    <UiSwitch checked={settings.value?.enabled === true} aria-label={t('settings.title')}
       disabled={busy || settings.status !== 'ready' || !settings.writable}
-      onChange={changeEnabled} />
+      onCheckedChange={changeEnabled} />
   </div>
 }

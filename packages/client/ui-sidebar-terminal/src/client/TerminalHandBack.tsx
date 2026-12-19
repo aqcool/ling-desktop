@@ -1,10 +1,13 @@
 /** Hand-back of a taken-over Agent terminal: the floating action, its foreground confirmation and its failure notice. */
 import { useCallback, useRef, useState, type ReactNode } from 'react'
-import { Button, Modal, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import {
+  IconWarningOutlineRegular, DialogContent, Dialog, DialogFooter, DialogHeader, DialogDescription, DialogTitle, TooltipContent, UiButton,
+  TooltipTrigger, UiTooltip,
+} from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { TerminalView } from '@deepseek-ai/dsh-api-terminal-controller/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from './locales.ts'
-import css from './terminal.module.css'
+import css from './terminal.styles.ts'
 
 /** The model's hand-back request and localized copy. */
 export interface TerminalHandBackProps extends PropsLocale<'sidebarTerminal'> {
@@ -41,15 +44,26 @@ export function TerminalHandBack({ model, t }: TerminalHandBackProps): ReactNode
   return <>
     {failure !== undefined && <p className={css.error} role="alert">{t('failed', { message: failure })}</p>}
     <div className={css.handBack}>
-      <Tooltip label={t('handBack.hint')} side="bottom" delayMs={500} portal>
-        <Button variant="outline" size="sm" className={css.handBackAction} onClick={request}>{t('handBack.action')}</Button>
-      </Tooltip>
+      <UiTooltip delayMs={500}>
+        <TooltipTrigger asChild>
+          <UiButton type="button" variant="outline" size="sm" className={css.handBackAction} onClick={request}>{t('handBack.action')}</UiButton>
+        </TooltipTrigger>
+        <TooltipContent side="bottom" portal>{t('handBack.hint')}</TooltipContent>
+      </UiTooltip>
     </div>
-    <Modal open={confirming} tone="warning" title={t('handBack.confirmTitle')} description={t('handBack.confirmBody')}
-      closeLabel={t('handBack.close')} onClose={cancel}
-      footer={<>
-        <Button variant="outline" data-modal-autofocus onClick={cancel}>{t('handBack.cancel')}</Button>
-        <Button variant="primary" onClick={confirm}>{t('handBack.action')}</Button>
-      </>} />
+    <Dialog open={confirming} onOpenChange={cancel}>
+      <DialogContent className="flex max-h-[calc(100dvh-48px)] flex-col overflow-hidden" aria-label={t('handBack.confirmTitle')} closeLabel={t('handBack.close')}>
+        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
+          <DialogHeader className="pr-6">
+            <DialogTitle className="flex items-center gap-2"><IconWarningOutlineRegular size={18} />{t('handBack.confirmTitle')}</DialogTitle>
+            <DialogDescription>{t('handBack.confirmBody')}</DialogDescription>
+          </DialogHeader>
+        </div>
+        <DialogFooter>
+          <UiButton type="button" variant="outline" data-modal-autofocus onClick={cancel}>{t('handBack.cancel')}</UiButton>
+          <UiButton type="button" onClick={confirm}>{t('handBack.action')}</UiButton>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </>
 }

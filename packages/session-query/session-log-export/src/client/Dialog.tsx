@@ -2,7 +2,7 @@
 import { useCallback } from 'react'
 import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import { Button, Modal } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { DialogContent, Dialog, UiButton, DialogFooter, DialogHeader, DialogDescription, DialogTitle } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from '@deepseek-ai/dsh-client-ui-layout/client'
 import type { SessionLogDownloadState } from './controller.ts'
@@ -34,14 +34,17 @@ function DownloadDialog({ sessionId, title, description, dismiss, t }: {
 }) {
   const close = useCallback((): void => { dismiss(sessionId) }, [dismiss, sessionId])
   return (
-    <Modal
-      open
-      onClose={close}
-      title={title}
-      description={`${t('dialog.session', { sessionId })} ${description}`}
-      closeLabel={t('dialog.close')}
-      footer={<Button variant="primary" onClick={close}>{t('dialog.close')}</Button>}
-    />
+    <Dialog open onOpenChange={close}>
+      <DialogContent className="flex max-h-[calc(100dvh-48px)] flex-col overflow-hidden" aria-label={title} closeLabel={t('dialog.close')}>
+        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
+          <DialogHeader className="pr-6">
+            <DialogTitle>{title}</DialogTitle>
+            <DialogDescription>{`${t('dialog.session', { sessionId })} ${description}`}</DialogDescription>
+          </DialogHeader>
+        </div>
+        <DialogFooter><UiButton type="button" onClick={close}>{t('dialog.close')}</UiButton></DialogFooter>
+      </DialogContent>
+    </Dialog>
   )
 }
 

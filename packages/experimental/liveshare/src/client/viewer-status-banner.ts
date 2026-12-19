@@ -9,9 +9,10 @@
  * @module @deepseek-ai/dsh-experimental-liveshare/src/client/viewer-status-banner
  */
 
+import { actionButton } from './viewer-controls.generated.ts'
 import { type LiveshareKey, type ViewerTranslate } from './locales.ts'
 import type { ViewerStatus } from './viewer-status.ts'
-import css from './viewer-status-banner.module.css'
+import css from './viewer-status-banner.styles.ts'
 
 /** Element id the page's statement owns; one page keeps one. */
 const STATUS_ID = 'liveshare-viewer-status'
@@ -91,25 +92,10 @@ export function mountViewerStatusBanner(
 ): ViewerStatusBanner {
   const element = doc.createElement('div')
   element.id = STATUS_ID
-  element.className = css.banner ?? ''
+  element.className = css.banner
   element.setAttribute('role', 'status')
   element.setAttribute('aria-live', 'polite')
-  // Layout stays inline because this element belongs to the served page rather than to the client UI's
-  // own surfaces; its colors live in the module stylesheet, whose `Canvas`/`CanvasText` fallbacks keep
-  // the banner readable when that stylesheet never loads.
-  Object.assign(element.style, {
-    position: 'fixed',
-    left: '50%',
-    top: '12px',
-    transform: 'translateX(-50%)',
-    zIndex: '2147483000',
-    maxWidth: 'min(640px, calc(100vw - 32px))',
-    padding: '12px 16px',
-    borderRadius: '10px',
-    font: '13px/1.5 system-ui, sans-serif',
-    textAlign: 'center',
-    display: 'none',
-  } satisfies Partial<CSSStyleDeclaration>)
+  element.hidden = true
   const listeners: (() => void)[] = []
   doc.body.append(element)
   const clear = (): void => {
@@ -120,7 +106,7 @@ export function mountViewerStatusBanner(
     update(status) {
       clear()
       if (status === 'ready') {
-        element.style.display = 'none'
+        element.hidden = true
         return
       }
       const step = STATUS_STEPS[status]
@@ -131,25 +117,22 @@ export function mountViewerStatusBanner(
       if (step.hint !== undefined) {
         const hint = doc.createElement('div')
         hint.id = 'liveshare-viewer-status-hint'
-        hint.style.opacity = '0.8'
-        hint.style.fontSize = '12px'
-        hint.style.marginTop = '2px'
+        hint.className = 'mt-0.5 text-xs opacity-80'
         hint.textContent = t(step.hint)
         element.append(hint)
       }
       for (const action of step.actions) {
-        const button = doc.createElement('button')
-        button.type = 'button'
+        const template = doc.createElement('template')
+        template.innerHTML = actionButton
+        const button = template.content.firstElementChild as HTMLButtonElement
         button.dataset.liveshareAction = action.kind
         button.textContent = t(action.label)
-        button.style.marginTop = '8px'
-        button.style.cursor = 'pointer'
         const click = (): void => { onAction(action.kind) }
         button.addEventListener('click', click)
         listeners.push(() => { button.removeEventListener('click', click) })
         element.append(button)
       }
-      element.style.display = 'block'
+      element.hidden = false
     },
     dispose() {
       clear()

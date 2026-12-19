@@ -109,7 +109,7 @@ describe('AnimatedRows', () => {
     const leaving = animations[3] as RecordedAnimation
     expect(leaving.element.inert).toBe(true)
     expect(leaving.element.closest('[aria-hidden="true"]')).not.toBeNull()
-    expect(leaving.element.style.position).toBe('absolute')
+    expect(leaving.element.classList.contains('absolute!')).toBe(true)
     expect(leaving.keyframes).toEqual([{ opacity: 1 }, { opacity: 0 }])
     finish(leaving.animation)
     expect(leaving.element.isConnected).toBe(false)

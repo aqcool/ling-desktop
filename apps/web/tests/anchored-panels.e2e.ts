@@ -1,24 +1,51 @@
 /** Production styles keep floating panels aligned with their triggers across size and scroll changes. */
 import { readFile } from 'node:fs/promises'
 import { chromium, webkit } from 'playwright'
+import { clientStylesheet } from '../../../packages/client/ui-theme/tests/stylesheet-scan.ts'
 import { expect, it, onTestFinished } from 'vitest'
 
+async function panelClasses(path: string, key: string): Promise<string> {
+  const { default: classes } = await import(new URL(path, import.meta.url).href) as { default: Record<string, unknown> }
+  const value: unknown = classes[key]
+  if (typeof value !== 'string') throw new Error(`Missing ${key} in ${path}`)
+  return value
+}
+
+const stat = await panelClasses('../../../packages/client/ui-chat/src/client/chat/stat-dialog.styles.ts', 'panel')
+const model = await panelClasses('../../../packages/client/ui-model-selection/src/client/ModelSelect.styles.ts', 'menu')
+const font = await panelClasses('../../../packages/client/ui-sidebar-documentpreview/src/client/office/FontNotice.styles.ts', 'panel')
+const plugins = await panelClasses('../../../packages/client/ui-plugin-manager/src/client/PluginManagerPage.styles.ts', 'registry')
+const inspector = await panelClasses('../../../packages/experimental/session-inspector/src/client/views/inspector.styles.ts', 'typeFilterPanel')
+
+const styles = new URL('../../../packages/client/ui-schedule/src/client/task-styles.ts', import.meta.url)
+const { popupEnd, popupPosition, popupStart } = await import(styles.href) as Record<'popupEnd' | 'popupPosition' | 'popupStart', string>
+
+const css = await clientStylesheet()
+
+/** Read the anchor utility list from components that keep the whole class on the element. */
+async function anchorClasses(file: string): Promise<string> {
+  const source = await readFile(new URL(`../../../packages/client/${file}.tsx`, import.meta.url), 'utf8')
+  const match = /(["'])([^\n]*?position-try-fallbacks:[^\n]*?)\1/.exec(source)
+  if (!match) throw new Error(`Missing panel in ${file}`)
+  return match[2]!
+}
+
+const TASK_PANELS = [
+  { file: 'task-styles', classes: `${popupPosition} ${popupStart} w-max`, align: 'start' },
+  { file: 'task-styles', classes: `${popupPosition} ${popupEnd} w-max`, align: 'end' },
+] as const
+
 const PANELS = [
-  { file: 'client/ui-primitives/src/client/Menu.module.css', classes: 'list portal scrollable', align: 'start' },
-  { file: 'client/ui-primitives/src/client/Menu.module.css', classes: 'list portal scrollable', align: 'end' },
-  { file: 'client/ui-schedule/src/client/TaskMenu.module.css', classes: 'list portal scrollable', align: 'start' },
-  { file: 'client/ui-schedule/src/client/TaskMenu.module.css', classes: 'list portal scrollable alignEnd', align: 'end' },
-  { file: 'client/ui-schedule/src/client/PickerPopover.module.css', classes: 'panel', align: 'start' },
-  { file: 'client/ui-schedule/src/client/ScheduleCatalogAction.module.css', classes: 'menu', align: 'start' },
-  { file: 'client/ui-subagent/src/client/SubagentCatalog.module.css', classes: 'menu', align: 'start' },
-  { file: 'client/ui-approval/src/client/ApprovalPanel.module.css', classes: 'warningPopover', align: 'end' },
-  { file: 'client/ui-conversation/src/client/skeleton/ContextMeter.module.css', classes: 'panel', align: 'start' },
-  { file: 'client/ui-chat/src/client/chat/stat-dialog.module.css', classes: 'panel', align: 'start' },
-  { file: 'client/ui-model-selection/src/client/ModelSelect.module.css', classes: 'menu', align: 'end' },
-  { file: 'client/ui-model-selection/src/client/ModelSelect.module.css', classes: 'menu settingsMenu', align: 'end' },
-  { file: 'client/ui-sidebar-documentpreview/src/client/office/FontNotice.module.css', classes: 'panel', align: 'start' },
-  { file: 'client/ui-plugin-manager/src/client/PluginManagerPage.module.css', classes: 'registry', align: 'end' },
-  { file: 'experimental/session-inspector/src/client/views/inspector.module.css', classes: 'typeFilterPanel', align: 'start' },
+  { file: 'ScheduleCatalogAction', classes: await anchorClasses('ui-schedule/src/client/ScheduleCatalogAction'), align: 'start' },
+  { file: 'SubagentHeaderLineage', classes: await anchorClasses('ui-subagent/src/client/SubagentHeaderLineage'), align: 'start' },
+  { file: 'ApprovalPanel', classes: await anchorClasses('ui-approval/src/client/ApprovalWarning'), align: 'end' },
+  { file: 'ContextMeter', classes: await anchorClasses('ui-primitives/src/client/components/kokonutui/ai-context-meter'), align: 'end' },
+  { file: 'stat-dialog', classes: stat, align: 'start' },
+  { file: 'ModelSelect', classes: model, align: 'end' },
+  { file: 'ModelSelect settings', classes: `w-[min(240px,calc(100vw-24px))] ${model}`, align: 'end' },
+  { file: 'FontNotice', classes: font, align: 'start' },
+  { file: 'PluginManagerPage', classes: plugins, align: 'end' },
+  { file: 'inspector', classes: inspector, align: 'start' },
 ] as const
 
 const COMPOSER_PANELS = PANELS.filter(panel => /(?:ContextMeter|stat-dialog|ModelSelect)/.test(panel.file))
@@ -31,8 +58,8 @@ const COMPOSER_PANELS = PANELS.filter(panel => /(?:ContextMeter|stat-dialog|Mode
  * @param content - Panel children.
  * @returns Panel markup for the synthetic page.
  */
-const mountPanel = (panel: (typeof PANELS)[number], attributes: string, content: string) => {
-  const card = `<div id="panel" class="${panel.classes}" ${attributes} style="${panel.file.includes('ModelSelect') ? '--dsh-model-anchor' : 'position-anchor'}: --probe">${content}</div>`
+const mountPanel = (panel: (typeof PANELS | typeof TASK_PANELS)[number], attributes: string, content: string) => {
+  const card = `<div id="panel" class="${panel.classes.replaceAll('"', '&quot;')}" ${attributes} style="--dsh-subagent-menu-width:300px;${panel.file.includes('ModelSelect') ? '--dsh-model-anchor' : 'position-anchor'}: --probe">${content}</div>`
   return /(?:ModelSelect|ContextMeter)/.test(panel.file) ? `<div data-document-portal style="display: contents">${card}</div>` : card
 }
 
@@ -43,7 +70,6 @@ it.each([{ name: 'Chromium', engine: chromium }, { name: 'WebKit', engine: webki
     const page = await browser.newPage({ viewport: { width: 1000, height: 600 } })
     expect(COMPOSER_PANELS).toHaveLength(4)
     for (const panel of COMPOSER_PANELS) {
-      const css = await readFile(new URL(`../../../packages/${panel.file}`, import.meta.url), 'utf8')
       // The transcript and sticky seat are synthetic; the panel placement comes from its owner.
       await page.setContent(`<style>${css}
       html, body { margin: 0; height: 100%; }
@@ -73,13 +99,15 @@ it.each([{ name: 'Chromium', engine: chromium }, { name: 'WebKit', engine: webki
     }
   })
 
-it.each([{ name: 'Chromium', engine: chromium }, { name: 'WebKit', engine: webkit }])(
-  'retains horizontal anchors when tall panels exhaust both sides ($name)', async ({ engine }) => {
+it.each([chromium, webkit].flatMap(engine => [
+  { name: engine.name(), engine, panels: PANELS },
+  { name: `${engine.name()} schedule`, engine, panels: TASK_PANELS },
+]))(
+  'retains horizontal anchors when tall panels exhaust both sides ($name)', async ({ engine, panels }) => {
     const browser = await engine.launch()
     onTestFinished(() => browser.close())
     const page = await browser.newPage({ viewport: { width: 1400, height: 600 } })
-    for (const panel of PANELS) {
-      const css = await readFile(new URL(`../../../packages/${panel.file}`, import.meta.url), 'utf8')
+    for (const panel of panels) {
       // Only content volume is synthetic; placement and viewport limits come from each owner.
       await page.setContent(`<style>${css}
       #panel { display: flex; flex-direction: column; }
@@ -97,8 +125,8 @@ it.each([{ name: 'Chromium', engine: chromium }, { name: 'WebKit', engine: webki
       await expect.poll(horizontalError, { message: `${engine.name()}: ${panel.file} (${panel.align})` }).toBeLessThan(1)
       const bounds = await card.boundingBox()
       expect(bounds).not.toBeNull()
-      expect(bounds!.y).toBeGreaterThanOrEqual(12)
-      expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(588)
+      expect(bounds!.y, panel.file).toBeGreaterThanOrEqual(12)
+      expect(bounds!.y + bounds!.height, panel.file).toBeLessThanOrEqual(588)
       expect(await page.locator('#scroller').evaluate(node => node.scrollHeight > node.clientHeight)).toBe(true)
 
       // Each opening mounts a new portal, without a previous native fallback choice.

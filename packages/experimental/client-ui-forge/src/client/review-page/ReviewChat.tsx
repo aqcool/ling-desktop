@@ -6,7 +6,7 @@
  */
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { Button } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { ConversationViewsProps, WorkspaceSelectedHandler, WorkspaceSessionAdopter } from '@deepseek-ai/dsh-client-ui-conversation/client'
 import type { PropsLocale, PropsRenderFactories, PropsRenderSlots, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { SessionReference } from '@deepseek-ai/dsh-api-session-controller/client'
@@ -14,7 +14,7 @@ import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type { ForgeReviewChangeRequest } from '../../types.ts'
 import type { ForgePanelKey, NS } from '../locales.ts'
 import type {} from '../slots.ts'
-import css from './ReviewPage.module.css'
+import css from './ReviewPage.styles.ts'
 
 type Translate = PropsLocale<typeof NS>['t']
 
@@ -249,7 +249,7 @@ function PromptButton({ prompt, frame, sessionId, reference, chat, t }: {
     if (prompt.worktree) chat.requestWorktree(sessionId)
     void chat.fill(reference, { kind: 'prompt', frame, text: t(prompt.key) })
   }, [chat, frame, prompt, reference, sessionId, t])
-  return <Button size="sm" variant="outline" onClick={fill}>{t(prompt.key)}</Button>
+  return <UiButton type="button" variant="outline" size="sm" onClick={fill}>{t(prompt.key)}</UiButton>
 }
 
 /** The bar above the conversation: the suggested prompts, then starting another conversation or moving this one on. */
@@ -274,8 +274,8 @@ function ChatBar({ frame, sessionId, reference, chat, onConversation, t }: {
         ))}
       </span>
       <span className={css.chatActions}>
-        <Button size="sm" variant="ghost" onClick={startNew}>{t('reviewPage.chat.new')}</Button>
-        <Button size="sm" variant="ghost" onClick={openMain}>{t('reviewPage.chat.openMain')}</Button>
+        <UiButton type="button" variant="ghost" size="sm" onClick={startNew}>{t('reviewPage.chat.new')}</UiButton>
+        <UiButton type="button" variant="ghost" size="sm" onClick={openMain}>{t('reviewPage.chat.openMain')}</UiButton>
       </span>
     </div>
   )

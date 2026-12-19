@@ -1,4 +1,6 @@
 /** Real assembled UI plus source-compiled browser regressions for focus-ring paint. */
+import { readFileSync } from 'node:fs'
+import { clientStylesheet } from '../../../packages/client/ui-theme/tests/stylesheet-scan.ts'
 import { join } from 'node:path'
 import { build } from 'vite'
 import { chromium, type Locator, type Page } from 'playwright'
@@ -194,29 +196,33 @@ it.each(['light', 'dark'] as const)('assembled app (%s): the sidebar toggle keep
 
 /**
  * Supplementary fixture, not an assembled app: Vite compiles the actual Menu,
- * Switch, input-modality module and CSS Modules in memory. Only arrangement and
+ * Switch, input-modality module and Tailwind utilities in memory. Only arrangement and
  * state ownership belong to the fixture; no test writes the modality attribute.
  */
 async function compileFixture(): Promise<{ script: string; css: string }> {
   const source = (relative: string): string => JSON.stringify(join(REPO_ROOT, 'packages/client', relative).replaceAll('\\', '/'))
   const entry = join(REPO_ROOT, 'apps/web/focus-rings-fixture.tsx').replaceAll('\\', '/')
+  const utility = (file: string, pattern: RegExp): string => {
+    const value = pattern.exec(readFileSync(join(REPO_ROOT, 'packages/client', file), 'utf8'))?.[1]
+    if (!value) throw new Error(`Missing focusable control in ${file}`)
+    return JSON.stringify(value)
+  }
+  const workflow = 'ui-workflow-run/src/client/WorkflowRunPanel.tsx'
   const code = `
     import React, { useState } from 'react'
     import { createRoot } from 'react-dom/client'
-    import { Menu } from ${source('ui-primitives/src/client/Menu.tsx')}
-    import { Switch } from ${source('ui-primitives/src/client/Switch.tsx')}
+    import { Menu } from ${source('ui-primitives/tests/fixtures/Menu.tsx')}
+    import { Switch } from ${source('ui-primitives/tests/fixtures/Switch.tsx')}
     import ${source('ui-primitives/src/client/input-modality.ts')}
-    import ${source('ui-theme/src/styles/base.css')}
-    import ${source('ui-theme/src/styles/design-platform.css')}
-    import ${source('ui-theme/src/styles/focus.css')}
-    import ${source('ui-theme/src/styles/gradient-shadow-text.css')}
-    import triggerCss from ${source('ui-permission-presets/src/client/PermissionSelect.module.css')}
-    import feedbackCss from ${source('ui-message-feedback/src/client/FeedbackDialog.module.css')}
-    import workflowCss from ${source('ui-workflow-run/src/client/WorkflowRunPanel.module.css')}
-    import cardCss from ${source('ui-primitives/src/client/HoverCard.module.css')}
-    import pillCss from ${source('ui-primitives/src/client/Pill.module.css')}
-    import trajectoryCss from ${source('ui-trajectory/src/client/TrajectoryTable.module.css')}
-    import onboardingCss from ${source('ui-settings-account/src/client/DesktopOnboarding.module.css')}
+    import ${source('ui-theme/src/styles/tailwind.css')}
+    import { Pill } from ${source('ui-primitives/src/client/Pill.tsx')}
+    import { trajectoryTableStyles as trajectoryCss } from ${source('ui-trajectory/src/client/trajectory-table-styles.ts')}
+    const trigger = ${utility('ui-permission-presets/src/client/PermissionSelect.tsx', /const TRIGGER_CLASS = '(.+)'/)}
+    const detail = ${utility('ui-message-feedback/src/client/FeedbackDialog.tsx', /className="([^"]*resize-y[^"]*)"/)}
+    const member = ${utility(workflow, /const MEMBER_ROW_CLASS = '(.+)'/)} + ${utility(workflow, /MEMBER_ROW_CLASS\}([^\x60]+)/)}
+    const labelWrap = ${utility(workflow, /className="([^"]*group-focus-visible:outline-[^"]*)"/)}
+    import cardCss from ${source('ui-primitives/src/client/HoverCard.styles.ts')}
+    import onboardingCss from ${source('ui-settings-account/src/client/DesktopOnboarding.styles.ts')}
     function Fixture() {
       const [checked, setChecked] = useState(false)
       const [open, setOpen] = useState(false)
@@ -228,17 +234,17 @@ async function compileFixture(): Promise<{ script: string; css: string }> {
         <button id="default-outline">Default browser outline</button>
         <button id="outline-none" aria-label="Outline disabled" style={{ outline: 'none' }}>No outline</button>
         <Menu open={open} autoFocus onClose={() => setOpen(false)}
-          anchor={<button className={triggerCss.trigger} onClick={() => setOpen(!open)}>Open menu</button>}
+          anchor={<button className={trigger} onClick={() => setOpen(!open)}>Open menu</button>}
           items={[{ id: 'first', label: 'First item' }, { id: 'last', label: 'Last item' }]} />
-        <textarea aria-label="Feedback" className={feedbackCss.detail} />
-        <button aria-label="Workflow member" className={workflowCss.memberButton}>
-          <span data-member-ring className={workflowCss.memberLabelWrap}>
-            <span className={workflowCss.memberLabel}>Member</span>
+        <textarea aria-label="Feedback" className={detail} />
+        <button aria-label="Workflow member" className={member}>
+          <span data-member-ring className={labelWrap}>
+            <span>Member</span>
           </span>
         </button>
         <button aria-label="Elevated card" className={cardCss.card + ' ' + cardCss.copyable}
           style={{ position: 'relative' }}>Card</button>
-        <button aria-label="Selected pill" aria-pressed="true" className={pillCss.pill + ' ' + pillCss.active}>Selected</button>
+        <Pill active aria-label="Selected pill" aria-pressed="true" onClick={() => {}}>Selected</Pill>
         <table className={trajectoryCss.table} data-scroll-ready="true"><tbody>
           <tr aria-label="Trajectory row" tabIndex={0}><td>Row</td></tr>
         </tbody></table>
@@ -273,7 +279,7 @@ async function compileFixture(): Promise<{ script: string; css: string }> {
     css: outputs.flatMap((output) => {
       if (output.type !== 'asset' || !output.fileName.endsWith('.css')) return []
       return [typeof output.source === 'string' ? output.source : new TextDecoder().decode(output.source)]
-    }).join('\n'),
+    }).join('\n') + await clientStylesheet(),
   }
 }
 
@@ -407,6 +413,7 @@ describe('source-compiled supplementary focus paint', () => {
     const card = page.getByRole('button', { name: 'Elevated card' })
     const elevation = (await paint(card)).shadow
     await input.click()
+    await input.evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished)))
     const focusedInput = await paint(input)
     expect(focusedInput.active).toBe(true)
     expect(focusedInput.shadow).toContain(focusedInput.focusColor)
@@ -418,7 +425,7 @@ describe('source-compiled supplementary focus paint', () => {
         box-shadow: none !important;
       }
     ` })
-    expect((await paint(input)).shadow).toBe('none')
+    await expect.poll(async () => (await paint(input)).shadow).toBe('none')
     await card.click()
     await page.keyboard.press('Shift')
     expect((await paint(card)).active).toBe(true)
@@ -433,7 +440,7 @@ describe('source-compiled supplementary focus paint', () => {
     expect(descendant.outline).toBe(descendant.focusColor)
   })
 
-  it('silences high-specificity table rings without hiding selected-state shadows', async () => {
+  it('silences high-specificity table rings without hiding selected borders or shadows', async () => {
     const page = await openFixture()
     const row = page.getByRole('row', { name: 'Trajectory row' })
     await row.click()
@@ -445,19 +452,23 @@ describe('source-compiled supplementary focus paint', () => {
 
     for (const [name, pseudo] of [['Selected pill', null], ['Selected request', '::before']] as const) {
       const selected = page.getByRole('button', { name })
-      const shadow = (): Promise<string> => selected.evaluate((element, pseudo) => getComputedStyle(element, pseudo).boxShadow, pseudo)
+      const selection = (): Promise<string> => selected.evaluate((element, pseudo) => {
+        const style = getComputedStyle(element, pseudo)
+        return pseudo ? style.boxShadow : style.borderColor
+      }, pseudo)
       await selected.click()
       // The request marker animates its border; sample after its transition settles.
       await selected.evaluate(async (element) => {
         await Promise.all(element.getAnimations({ subtree: true }).map(animation => animation.finished))
       })
-      const before = await shadow()
+      const before = await selection()
       expect(before).not.toBe('none')
-      expect(before).not.toContain('rgba(0, 0, 0, 0)')
+      if (pseudo) expect(before).toContain((await paint(selected)).focusColor)
+      else expect(before).not.toBe('rgba(0, 0, 0, 0)')
       await page.keyboard.press('Shift')
       expect(await selected.getAttribute('aria-pressed')).toBe('true')
       expect((await paint(selected)).active).toBe(true)
-      await expect.poll(shadow).toBe(before)
+      await expect.poll(selection).toBe(before)
     }
   })
 

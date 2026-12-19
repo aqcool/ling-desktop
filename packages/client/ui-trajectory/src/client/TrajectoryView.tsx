@@ -28,7 +28,6 @@ import {
 import { trajectoryRecordId } from './trajectory-record.ts'
 import { TrajectorySearchIndex } from './trajectory-search-index.ts'
 import type { TrajectorySnapshot } from './trajectory-contract.ts'
-import css from './views.module.css'
 
 const EMPTY_TURN_IDS: ReadonlySet<number> = new Set()
 const EMPTY_RECORD_IDS: ReadonlySet<string> = new Set()
@@ -572,7 +571,7 @@ export function TrajectoryView({
   }, [hasResidentOlderHistory, loadOlder])
 
   return (
-    <div className={css.root} data-conversation-composer-overlay="">
+    <div className="box-border isolate flex h-full min-h-0 w-full flex-col overflow-hidden bg-background text-foreground [--dsh-trajectory-toolbar-height:32px]" data-conversation-composer-overlay="">
       <TrajectoryToolbar
         actualDuration={actualDuration}
         onActualDurationChange={handleActualDurationChange}
@@ -601,7 +600,7 @@ export function TrajectoryView({
         onRecordSelect={handleTimelineRecordSelect}
         onRecordFocus={handleTimelineRecordFocus}
       />
-      <div className={css.ledger}>
+      <div className="relative z-0 isolate flex min-h-0 min-w-0 flex-1 overflow-hidden [--dsh-trajectory-bottom-clearance:calc(var(--dsh-composer-height,152px)+16px)]">
         <TrajectoryTable
           t={t}
           watchToolResult={watchToolResult}

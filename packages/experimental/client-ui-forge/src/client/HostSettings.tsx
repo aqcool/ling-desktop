@@ -1,7 +1,8 @@
 /** A provider row's page on the Plugins page: the hosts the provider serves, each with its sign-in state. */
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
 import {
-  Button, IconRefreshOutlineRegular, IconTrashOutlineRegular, SettingsForm, StateDot, Tooltip, type StateDotState,
+  UiInput, TooltipContent, UiButton, TooltipTrigger, UiTooltip, IconRefreshOutlineRegular, IconTrashOutlineRegular,
+  SettingsForm, StateDot, type StateDotState,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { SnapshotStore } from '@deepseek-ai/dsh-client-store'
 import type { HostObservable, InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
@@ -14,7 +15,7 @@ import type { HostSignIn } from './host-sign-in.ts'
 import { GITHUB_TOOL, GITLAB_TOOL, toolMissingText } from './forge-tools.ts'
 import { rowFormLabels } from './row-form-labels.ts'
 import type { StreamSnapshot } from './source.ts'
-import css from './HostSettings.module.css'
+import css from './HostSettings.styles.ts'
 
 /** The forge family of a provider row that has a host page. */
 export type HostForge = 'github' | 'gitlab'
@@ -108,6 +109,7 @@ function HostRow({ host, forge, signIn, removable, automatic, disabled, onRemove
   const reason = command === undefined ? reasonOf(signIn, forge, t) : null
   // A host that cannot be removed says why on a click as well, since a touch screen has no hover.
   const kept = automatic ? t('hosts.signedIn', { cli: FORGES[forge].cli }) : t('hosts.keepOne')
+  const handleRemoveClick = useCallback(() => { if (removable) onRemove(host) }, [removable, onRemove, host])
   return (
     <li className={css.host} data-forge-host={host}>
       <div className={css.row}>
@@ -120,12 +122,15 @@ function HostRow({ host, forge, signIn, removable, automatic, disabled, onRemove
               {t(STATES[signIn.state].key)}
             </span>
           )}
-        <Tooltip label={removable ? t('hosts.remove', { host }) : kept} side="bottom" delayMs={500} openOnClick={!removable}>
-          <button type="button" className={css.iconButton} aria-label={t('hosts.remove', { host })} aria-disabled={removable ? undefined : true}
-            disabled={disabled} onClick={() => { if (removable) onRemove(host) }}>
-            <IconTrashOutlineRegular size={14} />
-          </button>
-        </Tooltip>
+        <UiTooltip delayMs={500} openOnClick={!removable}>
+          <TooltipTrigger asChild>
+            <UiButton variant="ghost" size="icon-sm" type="button" className={css.iconButton} aria-label={t('hosts.remove', { host })} aria-disabled={removable ? undefined : true}
+              disabled={disabled} onClick={handleRemoveClick}>
+              <IconTrashOutlineRegular size={14} />
+            </UiButton>
+          </TooltipTrigger>
+          <TooltipContent side="bottom" portal={false}>{removable ? t('hosts.remove', { host }) : kept}</TooltipContent>
+        </UiTooltip>
       </div>
       {command !== undefined && (
         <div className={css.command}>
@@ -183,16 +188,28 @@ export function HostSettings(props: HostSettingsProps): ReactNode {
   }, [addHost, text])
   if (view === 'summary') return t('hosts.title')
   const disabled = !state.writable || state.saving
+  const recheckHandlers = { onClick: () => { props.checkSignIn(listed, true) } } satisfies React.ComponentProps<typeof UiButton>
+  const addLabelHandlers = {
+    onChange: (event) => { setText(event.target.value); setProblem(undefined) },
+    onKeyDown: (event) => {
+      if (event.key !== 'Enter' || event.nativeEvent.isComposing) return
+      event.preventDefault()
+      add()
+    },
+  } satisfies React.ComponentProps<typeof UiInput>
   return (
     <SettingsForm labels={rowFormLabels(t, 'hosts.unavailable')} state={state} onSave={props.save} onDiscard={props.discard}>
       <div className={css.field}>
         <div className={css.head}>
           <span className={css.label} id={labelId}>{t('hosts.title')}</span>
-          <Tooltip label={t('hosts.recheck')} side="bottom" delayMs={500}>
-            <button type="button" className={css.iconButton} aria-label={t('hosts.recheck')} onClick={() => { props.checkSignIn(listed, true) }}>
-              <IconRefreshOutlineRegular size={14} />
-            </button>
-          </Tooltip>
+          <UiTooltip delayMs={500}>
+            <TooltipTrigger asChild>
+              <UiButton variant="ghost" size="icon-sm" type="button" className={css.iconButton} aria-label={t('hosts.recheck')} {...recheckHandlers}>
+                <IconRefreshOutlineRegular size={14} />
+              </UiButton>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" portal={false}>{t('hosts.recheck')}</TooltipContent>
+          </UiTooltip>
         </div>
         <ul className={css.hosts} aria-labelledby={labelId}>
           {state.draft.map(host => (
@@ -206,16 +223,11 @@ export function HostSettings(props: HostSettingsProps): ReactNode {
           ))}
         </ul>
         <div className={css.addRow}>
-          <input className={css.input} type="text" value={text} placeholder={FORGES[forge].example} aria-label={t('hosts.addLabel')}
+          <UiInput className={css.input} type="text" value={text} placeholder={FORGES[forge].example} aria-label={t('hosts.addLabel')}
             aria-invalid={problem === undefined ? undefined : true} aria-describedby={messageId} disabled={disabled}
             autoComplete="off" autoCapitalize="none" spellCheck={false}
-            onChange={(event) => { setText(event.target.value); setProblem(undefined) }}
-            onKeyDown={(event) => {
-              if (event.key !== 'Enter' || event.nativeEvent.isComposing) return
-              event.preventDefault()
-              add()
-            }} />
-          <Button variant="outline" className={css.add} disabled={disabled || text.trim() === ''} onClick={add}>{t('hosts.add')}</Button>
+            {...addLabelHandlers} />
+          <UiButton type="button" variant="outline" className={css.add} disabled={disabled || text.trim() === ''} onClick={add}>{t('hosts.add')}</UiButton>
         </div>
         {problem === undefined
           ? <p id={messageId} className={css.hint}>{t('hosts.hint', { noun: t(FORGES[forge].noun), cli: FORGES[forge].cli })}</p>

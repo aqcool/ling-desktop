@@ -7,7 +7,7 @@
  * an abandoned drag. Environments without the API (jsdom) simply go unhardened.
  */
 import { useEffect, useRef } from 'react'
-import css from './dockkit.module.css'
+import css from './dockkit.styles.ts'
 
 /** Handlers for one pointer gesture. */
 export interface PointerFollowers {
@@ -43,7 +43,7 @@ export function followPointer(element: HTMLElement, pointerId: number, followers
   const { signal } = controller
   // A child document can take pointerup if Chromium releases capture early.
   const shield = document.createElement('div')
-  shield.className = css.gestureShield as string
+  shield.className = css.gestureShield
   document.body.append(shield)
   signal.addEventListener('abort', () => { shield.remove() }, { once: true })
   const own = (event: PointerEvent): boolean => event.pointerId === pointerId

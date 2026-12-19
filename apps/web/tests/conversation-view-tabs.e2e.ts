@@ -1,53 +1,16 @@
-// Browser hit testing for the conversation view tabs: each tab accepts presses
-// beyond its label, and the selected tab's bar stays above the Trajectory
-// view's sticky toolbar where the two meet.
 import type { Browser, Page } from 'playwright'
 import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed } from 'vitest'
 import { createChatScrollFixture } from './chat-scroll-fixture.ts'
 import { launchWebScaffold, seedSession, watchConsole, type WebScaffold } from './scaffold.ts'
-import { newEnglishPage, saveFailureShot } from './support.ts'
+import { openConversationView, newEnglishPage, saveFailureShot } from './support.ts'
 
 const FIXTURE = await createChatScrollFixture({
   markerPrefix: 'VIEW_TABS',
-  title: 'VIEW_TABS short session',
+  title: 'A long session title that should never hide the session menu or push the utilities offscreen',
   turns: 4,
 })
 const SEED_ID = 'conversation-view-tabs-web-e2e'
-
-/** Label and button rectangles of one tab, and which element owns each probe point. */
-interface TabProbe {
-  readonly label: { left: number; top: number; right: number; bottom: number }
-  readonly button: { left: number; top: number; right: number; bottom: number }
-  readonly ownsAboveLabel: boolean
-  readonly ownsBesideLabel: boolean
-  readonly ownsBarOverhang: boolean
-}
-
-/**
- * Probe one tab: the run above and beside its label, and the bar's lowest
- * half pixel, below the button box.
- * @param page - the page under test.
- * @param name - the tab's accessible name.
- * @returns the tab's rectangles and probe owners.
- */
-async function probeTab(page: Page, name: string): Promise<TabProbe> {
-  return page.getByRole('tab', { name, exact: true }).evaluate((tab) => {
-    const range = document.createRange()
-    range.selectNodeContents(tab)
-    const label = range.getBoundingClientRect()
-    const button = tab.getBoundingClientRect()
-    const owns = (x: number, y: number): boolean => document.elementFromPoint(x, y)?.closest('[role="tab"]') === tab
-    const centerX = (label.left + label.right) / 2
-    return {
-      label: { left: label.left, top: label.top, right: label.right, bottom: label.bottom },
-      button: { left: button.left, top: button.top, right: button.right, bottom: button.bottom },
-      ownsAboveLabel: owns(centerX, label.top - 8),
-      ownsBesideLabel: owns(label.left - 8, (label.top + label.bottom) / 2),
-      ownsBarOverhang: owns(centerX, button.bottom + 0.5),
-    }
-  })
-}
 
 async function openSeededSession(page: Page): Promise<void> {
   const searchButton = page.getByRole('button', { name: 'Search sessions' })
@@ -62,7 +25,7 @@ async function openSeededSession(page: Page): Promise<void> {
   await results.click()
 }
 
-describe('web e2e: conversation view tabs', () => {
+describe('web e2e: conversation header', () => {
   let scaffold: WebScaffold
   let browser: Browser
   let page: Page
@@ -86,25 +49,51 @@ describe('web e2e: conversation view tabs', () => {
     await scaffold?.close()
   })
 
-  it('takes presses above and beside the label', async () => {
-    onTestFailed(() => saveFailureShot(page, 'web-e2e-conversation-view-tabs-target'))
-    const chat = await probeTab(page, 'Chat')
-    expect(chat.button.top).toBeLessThan(chat.label.top - 8)
-    expect(chat.button.left).toBeLessThan(chat.label.left - 8)
-    expect(chat.ownsAboveLabel).toBe(true)
-    expect(chat.ownsBesideLabel).toBe(true)
+  it('keeps session tools on one row and opens views from the session menu', async () => {
+    onTestFailed(() => saveFailureShot(page, 'web-e2e-conversation-header'))
+    const header = page.locator('[data-slot="conversation.header"] > header')
+    const more = header.getByRole('button', { name: 'More actions', exact: true })
+    const panel = header.getByRole('button', { name: 'Session panel', exact: true })
+    await more.waitFor()
+    expect(await header.getByRole('tablist').count()).toBe(0)
+    expect((await header.boundingBox())!.height).toBe(48)
+    expect(await header.evaluate(element => getComputedStyle(element).borderBottomWidth)).toBe('0px')
+    expect((await more.boundingBox())!.x).toBeLessThan((await panel.boundingBox())!.x)
+    await more.press('Enter')
+    await page.getByText(/Copy Session ID/i).waitFor()
+    expect(await page.getByText(/Browse other plugins|Create your plugin/i).count()).toBe(0)
+    await page.getByRole('menuitem', { name: 'Trajectory', exact: true }).press('Enter')
+    const toolbar = page.getByRole('toolbar', { name: 'Trajectory toolbar' })
+    await toolbar.waitFor()
+    await header.getByRole('button', { name: 'Back to chat', exact: true }).click()
+    await toolbar.waitFor({ state: 'hidden' })
     expect(tripwire.pageErrors).toEqual([])
   })
 
-  it('keeps the selected bar above the Trajectory toolbar', async () => {
-    onTestFailed(() => saveFailureShot(page, 'web-e2e-conversation-view-tabs-trajectory'))
-    await page.getByRole('tab', { name: 'Trajectory', exact: true }).click()
-    const toolbar = page.getByRole('toolbar', { name: 'Trajectory toolbar' })
-    await toolbar.waitFor({ timeout: 30_000 })
-    const trajectory = await probeTab(page, 'Trajectory')
-    // The toolbar must start within the bar's overhang, or the probe cannot fail.
-    expect((await toolbar.boundingBox())!.y).toBeLessThanOrEqual(trajectory.button.bottom + 1)
-    expect(trajectory.ownsBarOverhang).toBe(true)
+  it('keeps both directions reachable at phone width', async () => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    const header = page.locator('[data-slot="conversation.header"] > header')
+    // The frame moves the sidebar into a drawer after ResizeObserver reports the new width.
+    await page.locator('[data-sidebar-drawer]').waitFor()
+    expect(await header.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+    await header.getByRole('button', { name: 'Toggle terminal', exact: true }).click({ trial: true })
+    await openConversationView(page, 'Trajectory')
+    await page.getByLabel('Trajectory timeline').waitFor()
+    await page.getByRole('button', { name: 'Back to chat', exact: true }).click()
+    await page.getByText(FIXTURE.markers.assistant(FIXTURE.turns), { exact: false }).last().waitFor()
+    expect(tripwire.pageErrors).toEqual([])
+  })
+
+  it('removes Trajectory when developer tools are disabled and returns to Chat', async () => {
+    await openConversationView(page, 'Trajectory')
+    await page.getByLabel('Trajectory timeline').waitFor()
+    await scaffold.ctx.settings.update('ui-settings', { enabled: false })
+    await page.getByRole('button', { name: 'Back to chat', exact: true }).waitFor({ state: 'detached' })
+    await page.getByText(FIXTURE.markers.assistant(FIXTURE.turns), { exact: false }).last().waitFor()
+    await page.getByRole('button', { name: 'More actions', exact: true }).click()
+    await page.getByRole('menuitem', { name: 'Copy Session ID' }).waitFor()
+    expect(await page.getByRole('menuitem', { name: 'Trajectory' }).count()).toBe(0)
+    await page.keyboard.press('Escape')
     expect(tripwire.pageErrors).toEqual([])
   })
 })

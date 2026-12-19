@@ -404,7 +404,7 @@ describe('ToolRow', () => {
     expect(view.container.querySelector('svg')).not.toBeNull()
     expect(view.getByText('List files')).toBeTruthy()
     expect(view.getByText(/"a": 1/)).toBeTruthy()
-    expect(view.container.querySelector('[class*="ioCard"]')).not.toBeNull()
+    expect(view.container.querySelector('[class*="grid-cols-[max-content_minmax(0,1fr)]"]')).not.toBeNull()
     fireEvent.click(view.getByRole('button'))
     expect(view.queryByTestId('tool-icon')).not.toBeNull()
     expect(view.getByText('List files')).toBeTruthy()
@@ -532,7 +532,7 @@ describe('ToolRow', () => {
   it('an error row without an error summary keeps the args summary', () => {
     const view = render(<ToolRow {...rowProps} state="error" errorSummary={null} />)
     const summary = view.getByText('List files')
-    expect(summary.parentElement?.className).toContain('errorSummary')
+    expect(summary.parentElement?.className).toContain('text-[var(--dsw-alias-state-error-primary)]')
   })
 
   it('renders summarySuffix outside the ellipsized summary span, and drops it on a failure line', () => {

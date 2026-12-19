@@ -1,11 +1,13 @@
 /** The changes toolbar's filter lens menu: the Host's lenses with the files each keeps among the shown files. */
 
 import { useCallback, useState, type ReactNode } from 'react'
-import { IconChevronDownOutlineRegular, IconLayersOutlineRegular, IconLoadingOutlineRegular, Menu, type MenuEntry } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import {
+  UiButton, MenuNavigation, DropdownMenu, IconChevronDownOutlineRegular, IconLayersOutlineRegular, IconLoadingOutlineRegular,
+  type MenuEntry, spinMotion, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { LensRun } from './lens-filter.ts'
 import type { NS } from './locales.ts'
-import css from './LensFilter.module.css'
+import css from './LensFilter.styles.ts'
 
 /** One lens the view offers. */
 export interface LensChoice {
@@ -81,27 +83,38 @@ export function LensFilterMenu({ lenses, chosen, run, choose, visible, t }: Prop
   let status: ReactNode = null
   if (run.kind === 'running') {
     status = <>
-      <IconLoadingOutlineRegular size={12} className={css.spin} />
+      <IconLoadingOutlineRegular ref={spinMotion} size={12} className={css.spin} />
       {run.done !== null && run.total !== null && <span className={css.count}>{t('filterLens.progress', { done: String(run.done), total: String(run.total) })}</span>}
     </>
   } else if (chosen?.count !== null && chosen?.count !== undefined) {
     status = <span className={css.count}>{chosen.count}</span>
   }
+  const handleAriaClick = useCallback(() => { setOpen(value => !value) }, [setOpen])
   return (
-    <Menu open={visible && open} portal dense align="start" autoFocus items={lensEntries(lenses, t)}
-      selectedId={chosen === null ? NO_LENS : lensRowId(chosen.id)}
-      onClose={close}
-      onSelect={select}
-      anchor={(
-        <button type="button" className={css.trigger} aria-haspopup="menu" aria-expanded={visible && open}
-          aria-label={chosen === null ? t('filterLens.aria') : t('filterLens.chosenAria', { lens: chosen.title })}
-          data-active={chosen === null ? undefined : ''} data-forge-filter-lens={chosen?.id ?? ''}
-          onClick={() => { setOpen(value => !value) }}>
-          <IconLayersOutlineRegular size={14} />
-          <span className={css.label}>{chosen === null ? t('filterLens.label') : chosen.title}</span>
-          {status}
-          <IconChevronDownOutlineRegular size={12} />
-        </button>
-      )} />
+    <DropdownMenu open={visible && open} modal={false}>
+      <MenuNavigation open={visible && open} portal dense align="start" autoFocus items={lensEntries(lenses, t)}
+        selectedId={chosen === null ? NO_LENS : lensRowId(chosen.id)}
+        onClose={close}
+        onSelect={select}
+        anchor={(
+          <UiButton variant="ghost" size="sm" type="button" className={css.trigger} aria-haspopup="menu" aria-expanded={visible && open}
+            aria-label={chosen === null ? t('filterLens.aria') : t('filterLens.chosenAria', { lens: chosen.title })}
+            data-active={chosen === null ? undefined : ''} data-forge-filter-lens={chosen?.id ?? ''}
+            onClick={handleAriaClick}>
+            <IconLayersOutlineRegular size={14} />
+            <span className={css.label}>{chosen === null ? t('filterLens.label') : chosen.title}</span>
+            {status}
+            <IconChevronDownOutlineRegular size={12} />
+          </UiButton>
+        )} >
+        {({ anchor, anchorProps, triggerProps, content }) => (
+          <span {...anchorProps}>
+            {anchor}
+            {triggerProps !== undefined && <DropdownMenuTrigger asChild><span {...triggerProps} /></DropdownMenuTrigger>}
+            {content !== undefined && <DropdownMenuContent {...content} />}
+          </span>
+        )}
+      </MenuNavigation>
+    </DropdownMenu>
   )
 }

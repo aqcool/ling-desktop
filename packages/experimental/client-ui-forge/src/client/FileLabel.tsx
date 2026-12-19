@@ -5,9 +5,9 @@
 
 import type { CSSProperties, ReactNode } from 'react'
 import clsx from 'clsx'
-import { Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { TooltipContent, TooltipTrigger, UiTooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { pathPartsOf } from '@deepseek-ai/dsh-util-workspace-path'
-import css from './FileLabel.module.css'
+import css from './FileLabel.styles.ts'
 
 /** Characters of a directory that show before it gives up its place: a shorter stub tells nothing of the path. */
 const DIRECTORY_FLOOR = 12
@@ -37,14 +37,17 @@ export function FileLabel({ path, tooltip, className }: {
     '--forge-directory-floor': `${Math.min(Array.from(folder).length, DIRECTORY_FLOOR)}ch`,
   }
   return (
-    <Tooltip label={tooltip ?? path} side="bottom" portal delayMs={TOOLTIP_DELAY_MS} maxWidth={360}>
-      <span className={clsx(css.label, className)} data-forge-file-label="">
-        <span className={css.parts} aria-hidden="true">
-          <span className={css.name}>{name}</span>
-          {folder !== '' && <span className={css.directory} style={floor}>{folder}</span>}
+    <UiTooltip delayMs={TOOLTIP_DELAY_MS}>
+      <TooltipTrigger asChild>
+        <span className={clsx(css.label, className)} data-forge-file-label="">
+          <span className={css.parts} aria-hidden="true">
+            <span className={css.name}>{name}</span>
+            {folder !== '' && <span className={css.directory} style={floor}>{folder}</span>}
+          </span>
+          <span className={css.visuallyHidden}>{path}</span>
         </span>
-        <span className={css.visuallyHidden}>{path}</span>
-      </span>
-    </Tooltip>
+      </TooltipTrigger>
+      <TooltipContent side="bottom" portal maxWidth={360}>{tooltip ?? path}</TooltipContent>
+    </UiTooltip>
   )
 }

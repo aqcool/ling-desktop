@@ -1,6 +1,6 @@
 /** Shared Web renderer for Client menu contributions. */
 import { useCallback } from 'react'
-import { Menu, Toast } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { MenuNavigation, DropdownMenu, Toast, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { MenuEntry } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { InjectFace, PropsStore, PropsRenderSlots, PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { Shortcuts, ShortcutCatalogEntry } from '@deepseek-ai/dsh-client-shortcuts/client'
@@ -49,14 +49,24 @@ export function MenuOverlay({ useStore, actions, renderSlot, close, select, retu
   const { target, point, items, notice, occurrence, closing, replacing } = useStore(s => s)
   const dismissNotice = useCallback(() => { actions.notify(null) }, [actions])
   return <>
-    <Menu key={occurrence} open={target !== null} anchor={null} portal autoFocus contextual returnFocus={returnFocus}
-      submenuBackLabel={t('back')} isExternalTrigger={isContextMenuTrigger}
-      exiting={closing ? replacing ? 'replace' : 'dismiss' : undefined}
-      anchorPoint={point}
-      items={menuEntries(items.filter(item => !item.afterContent), catalog, renderSlot)}
-      footer={menuEntries(items.filter(item => item.afterContent), catalog, renderSlot)} onClose={close} onSelect={select}>
-      {target !== null && renderSlot('contextMenu.content', { target, dismiss: close }, { entryKey: target.kind })}
-    </Menu>
+    <DropdownMenu key={occurrence} open={target !== null} modal={false}>
+      <MenuNavigation open={target !== null} anchor={null} portal autoFocus contextual returnFocus={returnFocus}
+        submenuBackLabel={t('back')} isExternalTrigger={isContextMenuTrigger}
+        exiting={closing ? replacing ? 'replace' : 'dismiss' : undefined}
+        anchorPoint={point}
+        items={menuEntries(items.filter(item => !item.afterContent), catalog, renderSlot)}
+        footer={menuEntries(items.filter(item => item.afterContent), catalog, renderSlot)} onClose={close} onSelect={select} entries={<>
+          {target !== null && renderSlot('contextMenu.content', { target, dismiss: close }, { entryKey: target.kind })}
+        </>}>
+        {({ anchor, anchorProps, triggerProps, content }) => (
+          <span {...anchorProps}>
+            {anchor}
+            {triggerProps !== undefined && <DropdownMenuTrigger asChild><span {...triggerProps} /></DropdownMenuTrigger>}
+            {content !== undefined && <DropdownMenuContent {...content} />}
+          </span>
+        )}
+      </MenuNavigation>
+    </DropdownMenu>
     {notice !== null && <Toast key={notice.id} text={notice.text}
       {...notice.action === undefined ? {} : { actions: [notice.action] }}
       {...notice.success ? { tone: 'success' as const } : {}} onDone={dismissNotice} />}

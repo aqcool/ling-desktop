@@ -1,7 +1,7 @@
 /** Coordinates onboarding navigation, transitions and the shared native recharge page. */
 import type { ProductEventMap } from '@deepseek-ai/dsh-client-product-analytics/client'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Button } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { OnboardingProcess, OnboardingPurpose } from '../onboarding-settings.ts'
 import { hasOnboardingCredit } from './onboarding-balance.ts'
 import { OnboardingSurface } from './OnboardingSurface.tsx'
@@ -12,7 +12,7 @@ import { OnboardingPurposeStep } from './OnboardingPurposeStep.tsx'
 import { OnboardingProcessStep } from './OnboardingProcessStep.tsx'
 import { OnboardingConfirmation, type OnboardingConfirmationKind } from './OnboardingConfirmation.tsx'
 import backIcon from './assets/onboarding-back.svg'
-import css from './DesktopOnboarding.module.css'
+import css from './DesktopOnboarding.styles.ts'
 
 const onboardingPages = {
   welcome: 'onboarding_welcome',
@@ -127,6 +127,10 @@ export function DesktopOnboarding({
     <div className={css.loading} role="status">{t('onboardingLoading')}</div>
   </OnboardingSurface>
   if (!state.visible || pageName === undefined) return null
+  const buttonHandlers = {
+    onClick: () => { click('back'); go(step === 'credit' ? 'welcome' : step === 'purpose' ? 'credit' : 'purpose') },
+  }
+  const buttonHandlers2 = { onClick: () => { click('skip'); setDialog(step === 'credit' ? 'credit-skip' : 'skip') } }
   return <>
     <OnboardingSurface exiting={exiting}>
       <section key={step} ref={page} className={`${css.page} ${dialog !== null ? css.blurred : ''}`} data-desktop-onboarding={step} lang={locale} aria-labelledby="desktop-onboarding-title" aria-busy={busy}>
@@ -138,10 +142,10 @@ export function DesktopOnboarding({
           onSelect={onPurposeSelect} onContinue={continueFromPurpose} />}
         {step === 'process' && <OnboardingProcessStep t={t} heading={heading} busy={busy} process={progress.process}
           onSelect={onProcessSelect} onComplete={finishFromProcess} />}
-        {state.error !== null && <div className={css.status} role="alert">{t('onboardingSaveFailed')}<Button disabled={busy} onClick={onRetry}>{t('onboardingRetry')}</Button></div>}
+        {state.error !== null && <div className={css.status} role="alert">{t('onboardingSaveFailed')}<UiButton type="button" variant="ghost" disabled={busy} onClick={onRetry}>{t('onboardingRetry')}</UiButton></div>}
         {step !== 'welcome' && <footer className={css.navigation}>
-          <button type="button" disabled={busy} onClick={() => { click('back'); go(step === 'credit' ? 'welcome' : step === 'purpose' ? 'credit' : 'purpose') }}><span className={css.backIcon} style={{ maskImage: `url(${backIcon})` }} aria-hidden="true" />{t('onboardingBack')}</button>
-          <button type="button" disabled={busy} onClick={() => { click('skip'); setDialog(step === 'credit' ? 'credit-skip' : 'skip') }}>{t('onboardingSkip')}</button>
+          <UiButton variant="ghost" size="sm" type="button" disabled={busy} {...buttonHandlers}><span className={css.backIcon} style={{ maskImage: `url(${backIcon})` }} aria-hidden="true" />{t('onboardingBack')}</UiButton>
+          <UiButton variant="ghost" size="sm" type="button" disabled={busy} {...buttonHandlers2}>{t('onboardingSkip')}</UiButton>
         </footer>}
       </section>
     </OnboardingSurface>

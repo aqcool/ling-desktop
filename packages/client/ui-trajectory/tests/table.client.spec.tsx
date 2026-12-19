@@ -1094,7 +1094,7 @@ describe('TrajectoryTable', () => {
     expect(screen.getByText('Failed').className).toContain('error')
     fireEvent.click(screen.getByRole('tab', { name: 'Result' }))
     const errorResult = screen.getByText('ToolError: non_zero_exit')
-    expect(errorResult.closest('[class*="errorPayload"]')).toBeTruthy()
+    expect(errorResult.closest('[class*="state-error-primary"]')).toBeTruthy()
   })
 
   it('does not expose a request placeholder as a completed assistant result', () => {

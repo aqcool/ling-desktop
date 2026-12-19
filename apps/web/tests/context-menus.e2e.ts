@@ -87,12 +87,11 @@ describe.each(['MacIntel', 'Win32', 'Linux x86_64'])('web context menus on %s', 
       getComputedStyle(row.parentElement!.parentElement!).borderTopWidth)).toBe('0px')
     const alignedSeparators = async () => {
       const bounds = await menu.evaluate((node) => {
-        const row = node.querySelector<HTMLElement>('[role="menuitem"]')!
-        const rect = row.getBoundingClientRect()
-        const style = getComputedStyle(row)
+        const rect = node.getBoundingClientRect()
+        const style = getComputedStyle(node)
         return {
-          left: rect.left + Number.parseFloat(style.paddingLeft),
-          right: rect.right - Number.parseFloat(style.paddingRight),
+          left: rect.left + Number.parseFloat(style.borderLeftWidth),
+          right: rect.right - Number.parseFloat(style.borderRightWidth),
           lines: [...node.querySelectorAll('[role="separator"]')].map((line) => {
             const rect = line.getBoundingClientRect()
             return { left: rect.left, right: rect.right }

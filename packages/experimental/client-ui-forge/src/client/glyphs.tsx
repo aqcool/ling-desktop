@@ -8,7 +8,7 @@ import clsx from 'clsx'
 import { IconCheckCircleFillRegular, IconRightUpOutlineRegular, LinkIconRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { CheckState, ChecksRollup } from '@deepseek-ai/dsh-experimental-forge/types'
 import type { ChangeRequestTone } from './status.ts'
-import css from './Forge.module.css'
+import css from './Forge.styles.ts'
 
 const BRANCH_ENDS = (
   <>
@@ -85,14 +85,16 @@ const HEAD: Record<ChangeRequestTone, readonly [number, number]> = {
  * @param props.tone - lifecycle state that picks the shape and, when tinted, the color.
  * @param props.tinted - whether the state picks the color; otherwise the glyph uses the current text color.
  * @param props.size - width and height in pixels, 15 by default.
+ * @param props.strokeWidth - line weight, defaulting to 1.3.
  * @param props.label - accessible name; omit it for a decorative glyph.
  * @param props.checks - checks outcome drawn as a filled head branch end in its state color; omit it for the plain end.
  * @returns the SVG glyph.
  */
-export function ChangeRequestGlyph({ tone, tinted = true, size = 15, label, checks }: {
+export function ChangeRequestGlyph({ tone, tinted = true, size = 15, strokeWidth = 1.3, label, checks }: {
   readonly tone: ChangeRequestTone
   readonly tinted?: boolean | undefined
   readonly size?: number | undefined
+  readonly strokeWidth?: number | undefined
   readonly label?: string | undefined
   readonly checks?: Exclude<ChecksRollup, 'none'> | undefined
 }): ReactNode {
@@ -103,7 +105,7 @@ export function ChangeRequestGlyph({ tone, tinted = true, size = 15, label, chec
       viewBox="0 0 16 16"
       fill="none"
       stroke="currentColor"
-      strokeWidth={1.3}
+      strokeWidth={strokeWidth}
       strokeLinecap="round"
       strokeLinejoin="round"
       className={clsx(css.glyph, tinted && css.tinted)}

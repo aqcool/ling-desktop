@@ -14,7 +14,7 @@ describe.each(['inputModalities', 'input'] as const)('%s input types', (field) =
       model={{ id: 'vision' }} field={field} position={1} fallback={['text', 'image']}
       disabled={false} t={key => en[key]} onChange={onChange}
     />)
-    expect(screen.getByRole<HTMLInputElement>('checkbox', { name: en.modelInputImage }).checked).toBe(true)
+    expect(screen.getByRole<HTMLButtonElement>('checkbox', { name: en.modelInputImage }).getAttribute('aria-checked')).toBe('true')
     fireEvent.click(screen.getByRole('checkbox', { name: en.modelInputText }))
     expect(onChange).toHaveBeenCalledWith({ id: 'vision', [field]: ['image'] })
   })
@@ -29,8 +29,8 @@ describe.each(['inputModalities', 'input'] as const)('%s input types', (field) =
     const onChange = vi.fn()
     render(<ModelInputTypes model={{ id: 'preview', [field]: modalities }} field={field} position={2} disabled={false} t={key => en[key]} onChange={onChange} />)
     expect(screen.getByRole('group', { name: `${en.modelInputTypes} 2` })).toBeTruthy()
-    expect(screen.getByRole<HTMLInputElement>('checkbox', { name: en.modelInputText }).checked).toBe(text)
-    expect(screen.getByRole<HTMLInputElement>('checkbox', { name: en.modelInputImage }).checked).toBe(image)
+    expect(screen.getByRole<HTMLButtonElement>('checkbox', { name: en.modelInputText }).getAttribute('aria-checked')).toBe(String(text))
+    expect(screen.getByRole<HTMLButtonElement>('checkbox', { name: en.modelInputImage }).getAttribute('aria-checked')).toBe(String(image))
     expect(onChange).not.toHaveBeenCalled()
   })
 
@@ -66,7 +66,7 @@ describe.each(['inputModalities', 'input'] as const)('%s input types', (field) =
   it.each(['text', 'image'])('keeps the last selected type %s', (modality) => {
     const onChange = vi.fn()
     render(<ModelInputTypes model={{ id: 'preview', [field]: [modality] }} field={field} position={1} disabled={false} t={key => en[key]} onChange={onChange} />)
-    const selected = screen.getByRole<HTMLInputElement>('checkbox', { checked: true })
+    const selected = screen.getByRole<HTMLButtonElement>('checkbox', { checked: true })
     expect(selected.disabled).toBe(true)
     selected.click()
     expect(onChange).not.toHaveBeenCalled()
@@ -75,7 +75,7 @@ describe.each(['inputModalities', 'input'] as const)('%s input types', (field) =
   it('disables both checkboxes while read-only or saving', () => {
     const onChange = vi.fn()
     render(<ModelInputTypes model={{ id: 'preview', [field]: ['text', 'image'] }} field={field} position={1} disabled t={key => en[key]} onChange={onChange} />)
-    for (const checkbox of screen.getAllByRole<HTMLInputElement>('checkbox')) {
+    for (const checkbox of screen.getAllByRole<HTMLButtonElement>('checkbox')) {
       expect(checkbox.disabled).toBe(true)
       checkbox.click()
     }

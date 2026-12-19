@@ -36,6 +36,8 @@ import { basename, dirname, isAbsolute, join, posix, relative, resolve as resolv
 import { fileURLToPath } from 'node:url'
 import { Rolldown, type TsdownPlugin, type UserConfig } from 'tsdown'
 import { transform, type CSSModuleExports, type CustomAtRules, type Url, type Visitor } from 'lightningcss'
+import postcss from 'postcss'
+import tailwindcss from '@tailwindcss/postcss'
 import {
   PACKAGE_ASSET_EXPORT,
   PACKAGE_ASSET_EXPORT_TARGET,
@@ -338,6 +340,18 @@ interface AssetContext extends AssetEmitter {
   addWatchFile(id: string): void
 }
 
+/** Read and compile a stylesheet, recording the compiler's source dependencies for watch mode. */
+export async function readStylesheet(context: Pick<AssetContext, 'addWatchFile'>, file: string): Promise<Buffer> {
+  context.addWatchFile(file)
+  const source = await readFile(file)
+  if (!source.includes('@import "tailwindcss')) return source
+  const result = await postcss([tailwindcss()]).process(source.toString('utf8'), { from: file })
+  for (const message of result.messages) {
+    if (message.type === 'dependency' && typeof message.file === 'string') context.addWatchFile(message.file)
+  }
+  return Buffer.from(result.css, 'utf8')
+}
+
 function staticLinkedConfig(
   id: string, entry: string, outputName = basename(entry, '.js'),
 ): UserConfig {
@@ -456,7 +470,6 @@ function staticManifestConfig(id: string, packageDir: string, entry: string): Us
       const inline = virtualId.startsWith(INLINE_CSS_VIRTUAL_PREFIX)
       if (!inline && !virtualId.startsWith(CSS_VIRTUAL_PREFIX)) return null
       const file = virtualId.slice((inline ? INLINE_CSS_VIRTUAL_PREFIX : CSS_VIRTUAL_PREFIX).length, -CSS_VIRTUAL_SUFFIX.length)
-      this.addWatchFile(file)
       const references = new Map<string, string>()
       const nonce = randomBytes(8).toString('hex')
       const rewrite = (url: Url): Url | undefined => {
@@ -467,7 +480,7 @@ function staticManifestConfig(id: string, packageDir: string, entry: string): Us
         references.set(marker, parts[2] === '' ? expression : `(${expression} + ${JSON.stringify(parts[2])})`)
         return { ...url, url: marker }
       }
-      const result = transform({ filename: file, code: await readFile(file), minify: true,
+      const result = transform({ filename: file, code: await readStylesheet(this, file), minify: true,
         ...(file.endsWith('.module.css') ? { cssModules: { pattern: '[hash]_[local]' } } : {}),
         visitor: {
           Url: rewrite,
@@ -1322,8 +1335,7 @@ function clientConfig(
     readonly exports: CSSModuleExports | void
     readonly references: ReadonlyMap<string, string>
   }> => {
-    context.addWatchFile(fileId)
-    const source = await readFile(fileId)
+    const source = await readStylesheet(context, fileId)
     const stylesheetAssets = assets.urlRewrite(context, fileId)
     const { code, exports } = transform({
       filename: fileId,

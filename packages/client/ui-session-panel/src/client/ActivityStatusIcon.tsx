@@ -7,7 +7,6 @@
 import type { ReactNode } from 'react'
 import { StateDot } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { SessionPanelActivityItemStatus } from './activities.ts'
-import css from './ActivityStatusIcon.module.css'
 
 /** Ring radius and stroke in a 16x16 viewBox matching OngoingLoader's 12.25px diameter and 1.17px stroke at 14px. */
 const RING_RADIUS = 6.333
@@ -53,7 +52,7 @@ export function ActivityStatusIcon({ status, size = 14 }: ActivityStatusIconProp
         height={size}
         viewBox="0 0 16 16"
         fill="none"
-        className={css.icon}
+        className="block shrink-0"
         data-activity-icon="attention"
         aria-hidden="true"
       >
@@ -89,7 +88,7 @@ export function ActivityStatusIcon({ status, size = 14 }: ActivityStatusIconProp
       height={size}
       viewBox="0 0 16 16"
       fill="none"
-      className={css.icon}
+      className="block shrink-0"
       data-activity-icon={status}
       aria-hidden="true"
     >

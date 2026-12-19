@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { utilityRules } from '../../ui-theme/tests/stylesheet-scan.ts'
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { act, cleanup, createEvent, fireEvent, render, screen } from '@testing-library/react'
 import { useRef, type ReactNode } from 'react'
-import { Tooltip, useModalLayer } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { useModalLayer } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { Tooltip } from '../../ui-primitives/tests/fixtures/Tooltip.tsx'
 import { SlotTestRuntime, bindSnapshotSelector, contextMenuHook, makeTranslate, responsiveHooks } from '@deepseek-ai/dsh-client-test-runtime'
 import type { FactoryComponentPropsOf } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
@@ -13,7 +13,7 @@ import { PanelDetails, type PanelDetailsRenderProps } from '../src/client/PanelD
 import { PanelFold } from '../src/client/PanelFold.tsx'
 import { ProjectRow } from '../src/client/ProjectRow.tsx'
 import { SessionPanel } from '../src/client/SessionPanel.tsx'
-import panelStyles from '../src/client/SessionPanel.module.css'
+import panelStyles from '../src/client/SessionPanel.styles.ts'
 import { SessionPanelToggle } from '../src/client/SessionPanelToggle.tsx'
 import type {
   EnvironmentSectionProps, ProjectRowProps, SessionPanelActivityItemActionsOwnerProps, SessionPanelActivityItemsBySession,
@@ -71,6 +71,7 @@ describe('SessionPanelToggle', () => {
 
   function toggleProps(
     dockable: boolean | undefined, visibility: SessionPanelVisibility, toggle = vi.fn(), parts: readonly SessionIslandPart[] = [],
+    running = false,
   ) {
     const entries: SessionPanelDockable = new Map(dockable === undefined ? [] : [[SID, dockable]])
     const island: SessionIsland = new Map(parts.length === 0 ? [] : [[SID, parts]])
@@ -81,10 +82,19 @@ describe('SessionPanelToggle', () => {
     const props = {
       ...responsiveHooks({ matches: () => false }),
       sessionId: SID, renderSlot, useDockable: selectorOf(entries), useVisibility: selectorOf(visibility),
-      useIsland: selectorOf(island), watchIsland, toggle, t,
+      useSession: selectorOf({ running }), useIsland: selectorOf(island), watchIsland, toggle, t,
     } as SessionPanelToggleProps
     return { props, toggle, watchIsland, renderSlot }
   }
+
+  it('traces the check during a foreground turn without starting a background activity', () => {
+    const view = render(<SessionPanelToggle {...toggleProps(true, DOCKED, vi.fn(), [], true).props} />)
+    const check = screen.getByRole('button').querySelector('path[pathLength="1"]')!
+    expect(check.hasAttribute('data-active')).toBe(true)
+    expect(glowing(screen.getByRole('button'))).toBe(false)
+    view.rerender(<SessionPanelToggle {...toggleProps(true, DOCKED).props} />)
+    expect(check.hasAttribute('data-active')).toBe(false)
+  })
 
   /** Whether an element is on show: a collapsed stretch of the button takes no width. */
   function shown(element: Element): boolean {
@@ -736,10 +746,7 @@ describe('SessionPanel', () => {
       { rows: 'text fallback', movable: false, shown: ['environment', 'text'] },
     ])('shows titles and starts drags only for populated sections (rows: $rows, reorder: $movable)', async ({ rows: content, movable, shown: ids }) => {
       const sheet = document.createElement('style')
-      // Vitest supplies the CSS Module class names but does not install their stylesheet in jsdom.
-      sheet.textContent = readFileSync(resolve(import.meta.dirname, '../src/client/SessionPanel.module.css'), 'utf8')
-        .replace(/\/\*[\s\S]*?\*\//g, '').replaceAll(':global(', ':is(').replace(/'[^']*'|"[^"]*"|\.([a-zA-Z][\w-]*)/g, (token, local: string | undefined) =>
-          local === undefined ? token : `.${panelStyles[local]}`)
+      sheet.textContent = await utilityRules(panelStyles.section, panelStyles.body)
       document.head.append(sheet)
       onTestFinished(() => { sheet.remove() })
       const runtime = await SlotTestRuntime.create()

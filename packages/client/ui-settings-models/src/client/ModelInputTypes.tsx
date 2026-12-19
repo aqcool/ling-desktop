@@ -2,10 +2,10 @@
 
 import { useCallback } from 'react'
 import type { ReactNode } from 'react'
-import { Checkbox } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiCheckbox, UiLabel, FieldSet, FieldLegend } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { DeepSeekModelDraft } from './DeepSeekModelsEditor.tsx'
 import type { ModelsKey } from './locales.ts'
-import styles from './ModelsSection.module.css'
+import styles from './ModelsSection.styles.ts'
 
 /**
  * Edit one of the two input types this row can declare.
@@ -33,13 +33,13 @@ function InputTypeCheckbox({ modality, selected, disabled, model, field, t, onCh
     }
     onChange(next)
   }, [field, modality, model, onChange, selected])
+  const handleCheckboxCheckedChange = useCallback<NonNullable<React.ComponentProps<typeof UiCheckbox>['onCheckedChange']>>((value) => { toggle(value === true) }, [toggle])
   return (
-    <Checkbox
-      label={t(modality === 'text' ? 'modelInputText' : 'modelInputImage')}
-      checked={isChecked}
-      disabled={disabled || (selected.length === 1 && isChecked)}
-      onChange={toggle}
-    />
+    <UiLabel>
+      <UiCheckbox disabled={disabled || (selected.length === 1 && isChecked)} checked={isChecked}
+        onCheckedChange={handleCheckboxCheckedChange} />
+      {t(modality === 'text' ? 'modelInputText' : 'modelInputImage')}
+    </UiLabel>
   )
 }
 
@@ -70,8 +70,8 @@ export function ModelInputTypes({ model, field, position, disabled, fallback, t,
   const modalities = model[field]
   const selected = Array.isArray(modalities) && modalities.length > 0 ? modalities : fallback ?? ['text']
   return (
-    <fieldset className={styles['modelInputTypes']} aria-label={`${t('modelInputTypes')} ${String(position)}`}>
-      <legend className={styles['modelFieldLabel']}>{t('modelInputTypes')}</legend>
+    <FieldSet className={styles['modelInputTypes']} aria-label={`${t('modelInputTypes')} ${String(position)}`}>
+      <FieldLegend className={styles['modelFieldLabel']}>{t('modelInputTypes')}</FieldLegend>
       <div className={styles['modelInputChoices']}>
         {(['text', 'image'] as const).map(modality => (
           <InputTypeCheckbox
@@ -86,6 +86,6 @@ export function ModelInputTypes({ model, field, position, disabled, fallback, t,
           />
         ))}
       </div>
-    </fieldset>
+    </FieldSet>
   )
 }

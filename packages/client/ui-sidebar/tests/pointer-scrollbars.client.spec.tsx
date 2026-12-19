@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import css from '../src/client/SidebarRoot.styles.ts'
 import { contextMenuHook, responsiveHooks, themeHooks } from '@deepseek-ai/dsh-client-test-runtime'
 /**
  * Pointer-revealed scrollbars, the shell's half: which class state the column
@@ -67,7 +68,7 @@ function mountColumn(): { column: HTMLElement; quiet: () => boolean } {
   })
   // CSS-module locals are hashed in this bench, so the state is read as a
   // substring of the class list rather than as an exact local name.
-  return { column, quiet: () => [...column.classList].some(name => name.includes('quietBars')) }
+  return { column, quiet: () => css.quietBars.split(/\s+/).every(name => column.classList.contains(name)) }
 }
 
 /**

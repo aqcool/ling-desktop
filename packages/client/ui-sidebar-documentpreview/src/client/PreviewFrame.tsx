@@ -15,7 +15,7 @@ import type { PropsRenderFactories, PropsRuntime } from '@deepseek-ai/dsh-client
 import type {} from '@deepseek-ai/dsh-client-ui-sidebar-files/client'
 import type { ContextMenuTriggerProps } from '@deepseek-ai/dsh-client-ui-context-menu/client'
 import { PathLabel } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import css from './TextPreview.module.css'
+import css from './TextPreview.styles.ts'
 
 /** The inputs both navigator Factory positions render from. */
 type NavigatorSeatProps = Pick<PropsRuntime<'sidebar.right.pane.tab'>, 'useTabInfo'> & PropsRenderFactories

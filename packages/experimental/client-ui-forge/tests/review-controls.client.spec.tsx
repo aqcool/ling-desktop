@@ -8,7 +8,7 @@ import { RemoteError, type RemoteResult } from '@deepseek-ai/dsh-typert-protocol
 import { CommitMenu, commitsLabel, type CommitMenuProps } from '../src/client/CommitMenu.tsx'
 import { en } from '../src/client/locales.ts'
 import { HideTestsSwitch, LensControl, LensMenu, SegmentedChoice, ViewedProgress, type LensProps } from '../src/client/ReviewControls.tsx'
-import css from '../src/client/ReviewControls.module.css'
+import css from '../src/client/ReviewControls.styles.ts'
 import './fonts-dom.client.ts'
 
 const t = makeTranslate(en)

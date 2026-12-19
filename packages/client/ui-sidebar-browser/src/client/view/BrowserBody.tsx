@@ -2,21 +2,17 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import type { SyntheticEvent, ReactNode } from 'react'
 import {
-  Button,
-  IconChevronLeftOutlineRegular,
-  IconChevronRightOutlineRegular,
-  IconLinkOutlineRegular,
-  IconRefreshOutlineRegular, Tooltip,
-  IconRightUpOutlineRegular,
-  SHIELD_OUTLINE_PATH,
-  ICON_REGULAR_STROKE,
+  TooltipContent, TooltipTrigger, UiTooltip, UiButton, UiInput, IconChevronLeftOutlineRegular, IconChevronRightOutlineRegular,
+  IconLinkOutlineRegular, IconRefreshOutlineRegular, IconRightUpOutlineRegular, SHIELD_OUTLINE_PATH, ICON_REGULAR_STROKE,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { InjectFace, PropsLocale, PropsRuntime, PropsStore } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { BrowserInjected } from '../browser/BrowserController.ts'
 import { emptyBrowserFrame } from '../browser/BrowserFrame.ts'
 import { currentBrowserTarget } from '../browser/BrowserPersistence.ts'
 import type { BrowserStore } from '../browser/store.ts'
-import css from './Browser.module.css'
+
+const CLS_TOOL = 'inline-flex flex-none items-center justify-center size-7 p-0 disabled:cursor-default'
+const CLS_FAILURE = 'flex-none py-1.5 px-3 text-destructive text-xs font-normal font-sans bg-[color-mix(in_srgb,var(--destructive)_8%,transparent)]'
 
 const EMPTY_FRAME = emptyBrowserFrame()
 
@@ -78,58 +74,74 @@ export function BrowserBody(props: BrowserBodyProps): ReactNode {
 
   const restoreTab = useCallback((): void => { restore(tab.id) }, [restore, tab.id])
 
+  const backHandlers = { onClick: () => { goBack(tab.id) } }
+  const forwardHandlers = { onClick: () => { goForward(tab.id) } }
+  const reloadHandlers = { onClick: () => { reload(tab.id) } }
+  const placeholderHandlers = {
+    onChange: (event) => { setDraft(event.currentTarget.value) },
+  } satisfies React.ComponentProps<typeof UiInput>
+  const externalHandlers = {
+    onClick: externalUrl === undefined ? undefined : () => { window.open(externalUrl, '_blank', 'noopener,noreferrer') },
+  } satisfies React.ComponentProps<typeof UiButton>
+  const buttonHandlers = { onClick: () => { setSandbox(tab.id, !sandboxed) } }
   return (
-    <div className={css.root}>
-      <form className={css.toolbar} onSubmit={submit}>
-        <button type="button" className={css.tool} aria-label={t('back')} title={t('back')} disabled={!frame.canGoBack} onClick={() => { goBack(tab.id) }}><IconChevronLeftOutlineRegular /></button>
-        <button type="button" className={css.tool} aria-label={t('forward')} title={t('forward')} disabled={!frame.canGoForward} onClick={() => { goForward(tab.id) }}><IconChevronRightOutlineRegular /></button>
-        <Tooltip label={t('reload')} shortcutKeys={tab.refreshShortcut?.keys} side="bottom" delayMs={500}>
-          <button type="button" className={css.tool} aria-label={t('reload')} aria-keyshortcuts={tab.refreshShortcut?.aria} disabled={target === undefined || mountEpoch === 0} onClick={() => { reload(tab.id) }}><IconRefreshOutlineRegular /></button>
-        </Tooltip>
-        <div className={css.addressBox}>
-          <input
-            className={[css.address, unknown ? css.addressUnknown : ''].join(' ')}
+    <div className="flex flex-auto flex-col h-full min-h-0 text-foreground bg-background">
+      <form className="flex flex-none gap-1 items-center box-border h-9 px-2.5 border-b border-border" onSubmit={submit}>
+        <UiButton variant="ghost" size="icon-sm" type="button" className={CLS_TOOL} aria-label={t('back')} title={t('back')} disabled={!frame.canGoBack} {...backHandlers}><IconChevronLeftOutlineRegular /></UiButton>
+        <UiButton variant="ghost" size="icon-sm" type="button" className={CLS_TOOL} aria-label={t('forward')} title={t('forward')} disabled={!frame.canGoForward} {...forwardHandlers}><IconChevronRightOutlineRegular /></UiButton>
+        <UiTooltip delayMs={500}>
+          <TooltipTrigger asChild>
+            <UiButton variant="ghost" size="icon-sm" type="button" className={CLS_TOOL} aria-label={t('reload')} aria-keyshortcuts={tab.refreshShortcut?.aria} disabled={target === undefined || mountEpoch === 0} {...reloadHandlers}><IconRefreshOutlineRegular /></UiButton>
+          </TooltipTrigger>
+          <TooltipContent side="bottom" portal={false} shortcutKeys={tab.refreshShortcut?.keys}>{t('reload')}</TooltipContent>
+        </UiTooltip>
+        <div className="group/address relative flex-auto min-w-0">
+          <UiInput
+            className={[
+              'w-full h-7 box-border pr-8 pl-2.5 text-xs font-normal',
+              unknown ? 'text-muted-foreground bg-popover focus:text-foreground focus:bg-background' : '',
+            ].join(' ')}
             value={draft}
             aria-label={t('address.placeholder')}
             placeholder={t('address.placeholder')}
             spellCheck={false}
-            onChange={(event) => { setDraft(event.currentTarget.value) }}
+            {...placeholderHandlers}
           />
-          {unknown && <span className={css.addressChanged}>{t('address.changed')}</span>}
-          <button type="submit" className={[css.tool, css.addressGo].join(' ')} aria-label={t('go')} title={t('go')}><IconLinkOutlineRegular /></button>
+          {unknown && <span className="absolute top-1.5 right-2 pl-2 text-muted-foreground text-xs font-normal font-sans leading-4 pointer-events-none bg-popover group-focus-within/address:invisible group-focus-within/address:opacity-0">{t('address.changed')}</span>}
+          <UiButton variant="ghost" size="icon-sm" type="submit" className={[CLS_TOOL, 'absolute top-0 right-0 invisible opacity-0 group-focus-within/address:visible group-focus-within/address:opacity-100'].join(' ')} aria-label={t('go')} title={t('go')}><IconLinkOutlineRegular /></UiButton>
         </div>
-        <button type="button" className={css.tool} aria-label={t('external')} title={t('external')} disabled={externalUrl === undefined}
-          onClick={externalUrl === undefined ? undefined : () => { window.open(externalUrl, '_blank', 'noopener,noreferrer') }}
-        ><IconRightUpOutlineRegular size={14} /></button>
-        {sandboxed !== undefined && <button
+        <UiButton variant="ghost" size="icon-sm" type="button" className={CLS_TOOL} aria-label={t('external')} title={t('external')} disabled={externalUrl === undefined}
+          {...externalHandlers}
+        ><IconRightUpOutlineRegular size={14} /></UiButton>
+        {sandboxed !== undefined && <UiButton variant="ghost" size="icon-sm"
           type="button"
-          className={[css.tool, sandboxed ? '' : css.sandboxOff].join(' ')}
+          className={[CLS_TOOL, sandboxed ? '' : 'text-destructive bg-[color-mix(in_srgb,var(--destructive)_10%,transparent)]'].join(' ')}
           aria-label={t(sandboxed ? 'sandbox.disable' : 'sandbox.enable')}
           title={t(sandboxed ? 'sandbox.disable' : 'sandbox.enable')}
           aria-pressed={!sandboxed}
-          onClick={() => { setSandbox(tab.id, !sandboxed) }}
-        ><SandboxPolicyIcon sandboxed={sandboxed} /></button>}
+          {...buttonHandlers}
+        ><SandboxPolicyIcon sandboxed={sandboxed} /></UiButton>}
       </form>
-      {sandboxed === false && <div className={css.sandboxWarning} role="status">{t('sandbox.warning')}</div>}
-      {error !== undefined && <div className={css.failure} role="status">{error.code !== undefined && error.description !== undefined
+      {sandboxed === false && <div className="flex-none py-1.5 px-3 text-muted-foreground text-xs font-normal font-sans bg-[color-mix(in_oklab,_var(--color-amber-500)_10%,_transparent)]" role="status">{t('sandbox.warning')}</div>}
+      {error !== undefined && <div className={CLS_FAILURE} role="status">{error.code !== undefined && error.description !== undefined
         ? t('load.failed.detail', { code: String(error.code), description: error.description })
         : t('load.failed')}</div>}
-      {failure !== undefined && <div className={css.failure} role="alert">{t(`error.${failure}`)}</div>}
-      <div className={css.content} aria-busy={frame.loading}>
-        <div id={viewportId} className={css.viewport} aria-label={t('type.label')} />
-        {restoreTarget !== undefined && <section className={css.restore} aria-label={t('restore.previous')}>
-          <p className={css.restoreLabel}>{t('restore.previous')}</p>
-          <p className={css.restoreTitle}>{restoreTarget.title}</p>
-          <p className={css.restoreUrl}>{restoreTarget.url}</p>
-          <Button variant="primary" size="sm" disabled={mountEpoch === 0} onClick={restoreTab}>
+      {failure !== undefined && <div className={CLS_FAILURE} role="alert">{t(`error.${failure}`)}</div>}
+      <div className="relative flex flex-auto min-w-0 min-h-0" aria-busy={frame.loading}>
+        <div id={viewportId} className="flex flex-auto min-w-0 min-h-0" aria-label={t('type.label')} />
+        {restoreTarget !== undefined && <section className="absolute inset-0 flex flex-col items-center gap-2.5 p-6 overflow-auto text-center [&>:last-child]:shrink-0 [&>:last-child]:mb-auto" aria-label={t('restore.previous')}>
+          <p className="mt-auto mb-0 text-muted-foreground text-xs font-normal font-sans">{t('restore.previous')}</p>
+          <p className="max-w-full m-0 wrap-anywhere text-sm font-normal font-sans font-medium">{restoreTarget.title}</p>
+          <p className="max-w-full m-0 wrap-anywhere text-muted-foreground text-xs font-normal font-sans">{restoreTarget.url}</p>
+          <UiButton type="button" size="sm" disabled={mountEpoch === 0} onClick={restoreTab}>
             {t('restore.action')}
-          </Button>
+          </UiButton>
         </section>}
-        {restoreTarget === undefined && (target === undefined || frame.loading) && error === undefined && <div className={css.placeholder}>
-          <div className={css.start}>{t(target === undefined ? 'start' : 'loading')}</div>
+        {restoreTarget === undefined && (target === undefined || frame.loading) && error === undefined && <div className="absolute inset-0 flex pointer-events-none">
+          <div className="flex flex-auto items-center justify-center min-h-0 p-6 text-muted-foreground text-sm font-normal font-sans text-center">{t(target === undefined ? 'start' : 'loading')}</div>
         </div>}
       </div>
-      {unknown && <p className={css.limit}>{t('address.unknown')}</p>}
+      {unknown && <p className="flex-none m-0 py-1 px-2.5 truncate text-muted-foreground text-xs font-normal font-sans border-t border-t-solid border-t-input">{t('address.unknown')}</p>}
     </div>
   )
 }

@@ -5,8 +5,11 @@
  */
 import clsx from 'clsx'
 import type { ReactNode } from 'react'
-import css from './ReferenceChip.module.css'
-import referenceCss from './composer-editor.module.css'
+
+/** Shared inline reference treatment; hover does not change text metrics. */
+export const COMPOSER_REFERENCE_CLASS = 'rounded-sm bg-transparent px-1 align-baseline leading-[inherit] text-primary [box-decoration-break:clone] [-webkit-box-decoration-break:clone] [@media(hover:hover)]:hover:bg-secondary [[data-composer-command][data-selected]>&]:bg-secondary'
+export const COMPOSER_CHIP_CLASS = 'inline-flex max-w-[240px] select-none items-baseline gap-[3px] text-primary'
+export const COMPOSER_CHIP_LABEL_CLASS = 'truncate'
 
 /** Display inputs of the command chip. */
 export interface CommandChipProps {
@@ -21,8 +24,8 @@ export interface CommandChipProps {
  */
 export function CommandChip({ token }: CommandChipProps): ReactNode {
   return (
-    <span className={clsx(referenceCss.reference, css.chip)}>
-      <span className={css.label}>{token}</span>
+    <span className={clsx(COMPOSER_REFERENCE_CLASS, COMPOSER_CHIP_CLASS)}>
+      <span className={COMPOSER_CHIP_LABEL_CLASS}>{token}</span>
     </span>
   )
 }

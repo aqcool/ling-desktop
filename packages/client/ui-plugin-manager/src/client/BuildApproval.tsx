@@ -1,9 +1,9 @@
 /** The request to allow the build scripts pnpm blocked, shown by a failed installation or update. */
 
 import { useId, type ReactNode } from 'react'
-import { Button } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { Translate } from './presentation.ts'
-import css from './PluginManagerPage.module.css'
+import css from './PluginManagerPage.styles.ts'
 
 /** Lists the pending build scripts with the consequence of allowing them, and retries with them allowed. */
 export function BuildApproval({ names, t, onApprove }: {
@@ -22,7 +22,7 @@ export function BuildApproval({ names, t, onApprove }: {
       </ul>
       <p className={css.approvalText}>{t('installApprovalConsequence')}</p>
       <p className={css.approvalCaution}>{t('installApprovalCaution')}</p>
-      <Button variant="primary" className={css.wide} onClick={onApprove}>{t('installApproveAndRetry')}</Button>
+      <UiButton type="button" className={css.wide} onClick={onApprove}>{t('installApproveAndRetry')}</UiButton>
     </section>
   )
 }

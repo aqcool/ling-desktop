@@ -1,11 +1,10 @@
 /** App-region inheritance and clipped geometry in an installed Chrome runtime. */
-import { readFileSync } from 'node:fs'
 import type { Browser, Locator, Page } from 'playwright'
 import { chromium } from 'playwright'
 import { expect, it, onTestFinished } from 'vitest'
 import { isDraggableAt, type RegionRect } from '@deepseek-ai/dsh-client-web/src/window-drag/regions.ts'
 
-const BASE_STYLES = readFileSync(new URL('../../../packages/client/web/src/base.css', import.meta.url), 'utf8')
+import { clientStylesheet } from '../../../packages/client/ui-theme/tests/stylesheet-scan.ts'
 
 /** Read the browser's computed region, which may differ from an authored keyword. */
 function computedRegion(element: Locator): Promise<string> {
@@ -77,7 +76,7 @@ it('resets inherited app-regions before clipped descendants subtract header pixe
   })).toBe(true)
   expect(await headerPoint(page)).toEqual({ hit: 'header', draggable: false })
 
-  const stylesheet = await page.addStyleTag({ content: BASE_STYLES })
+  const stylesheet = await page.addStyleTag({ content: await clientStylesheet() })
   expect(await computedRegion(page.locator('#child'))).toBe('none')
   expect(await computedRegion(page.locator('#authored-none'))).toBe('no-drag')
   expect(await computedRegion(page.locator('#initial'))).toBe('none')
@@ -86,7 +85,8 @@ it('resets inherited app-regions before clipped descendants subtract header pixe
   // Remove only the production reset: the still-clipped child must erase the same header point.
   await stylesheet.evaluate((element) => {
     if (!(element instanceof HTMLStyleElement) || element.sheet === null) throw new Error('The test stylesheet is unavailable')
-    const rules = Array.from(element.sheet.cssRules)
+    const rules = Array.from(element.sheet.cssRules).flatMap(rule =>
+      rule instanceof CSSLayerBlockRule ? Array.from(rule.cssRules) : [rule])
     const reset = rules.find(rule => rule instanceof CSSStyleRule
       && rule.selectorText === ':where(html[data-platform="darwin"] *)')
     if (!(reset instanceof CSSStyleRule)) throw new Error('The app-region inheritance reset is missing')

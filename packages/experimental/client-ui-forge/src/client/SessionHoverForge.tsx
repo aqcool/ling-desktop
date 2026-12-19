@@ -15,7 +15,7 @@ import type { NS } from './locales.ts'
 import { useSessionForgeFacts, type SessionListInjected } from './session-list.ts'
 import { CHECKS_LABEL, rowChecks, stateLine } from './SessionRowForge.tsx'
 import { TONE_LABEL } from './status.ts'
-import css from './SessionList.module.css'
+import css from './SessionList.styles.ts'
 
 /** Change requests the hover card lists before naming how many more there are. */
 export const HOVER_CHANGE_REQUEST_LIMIT = 3

@@ -11,9 +11,8 @@ import { apply, inject, SETTINGS_NS, ThemeRuntime } from '@deepseek-ai/dsh-clien
 import type { AppearanceRowInjected, FontSettingsInjected, ThemeSnapshot } from '@deepseek-ai/dsh-client-ui-theme/client'
 import type { SlotRendererHost } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { THEME_SETTINGS_NAMESPACE, ThemeSettingsSchema, type ThemeSettings } from '../src/theme-settings.ts'
-import { AppearanceRow } from '../src/client/AppearanceRow.tsx'
-import type { createAppearanceRowStore, createFontRowStore } from '../src/client/settings-store.ts'
-import { FontSettingsGroup } from '../src/client/FontSettingsGroup.tsx'
+import { AppearanceSection } from '../src/client/AppearanceSection.tsx'
+import type { createAppearanceRowStore } from '../src/client/settings-store.ts'
 import type { Shortcuts, ShortcutContext, ShortcutFixedInput, ShortcutGesture, ShortcutPlatform } from '@deepseek-ai/dsh-client-shortcuts/client'
 import { bindingKey, normalizeBinding, presentBinding } from '@deepseek-ai/dsh-client-shortcuts/protocol'
 import { ShortcutRegistry } from '../../shortcuts/src/client/registry.ts'
@@ -65,7 +64,7 @@ async function bench(isLoopback = true) {
 /** Stand in for the settings shell: declare the General item slot from root. */
 function declareItems(slots: SlotRegistry): () => void {
   return slots.register(
-    { name: 'root', children: { [SLOT]: { kind: 'list', scope: 'root' } } } as never,
+    { name: 'root', children: { 'settings.section': { kind: 'list', scope: 'root' }, [SLOT]: { kind: 'list', scope: 'root' } } } as never,
     () => null,
   )
 }
@@ -73,19 +72,11 @@ function declareItems(slots: SlotRegistry): () => void {
 /** Mirror the framework's inject choreography: bake a real instance from the
  * declared handle and hand its actions to the entry's inject factory. */
 function faceOf(slots: SlotRegistry) {
-  const entry = slots.entries(SLOT).find(e => e.component === AppearanceRow)!
+  const entry = slots.entries('settings.section').find(e => e.component === AppearanceSection)!
   const handle = entry.store as ReturnType<typeof createAppearanceRowStore>
   const instance = handle.create()
-  const face = (entry.inject as unknown as (a: typeof instance.actions) => AppearanceRowInjected)(instance.actions)
+  const face = (entry.inject as unknown as (a: typeof instance.actions) => AppearanceRowInjected & FontSettingsInjected)(instance.actions)
   return { entry, instance, face }
-}
-
-/** The same choreography for the font settings group entry. */
-function fontSettingsFaceOf(slots: SlotRegistry) {
-  const entry = slots.entries(SLOT).find(e => e.component === FontSettingsGroup)!
-  const instance = (entry.store as ReturnType<typeof createFontRowStore>).create()
-  const face = entry.inject!(...([instance.actions] as never[])) as Partial<FontSettingsInjected>
-  return { entry, instance, face: face as FontSettingsInjected }
 }
 
 /** Deliver the keyboard service's arbitrated input while keeping its real catalog and bindings. */
@@ -219,7 +210,7 @@ describe('ui-theme apply', () => {
     const fiber = b.ctx.plugin({ inject: [...inject], apply })
     await fiber.await()
     const theme = b.ctx.get('theme') as ThemeRuntime
-    const { instance, face } = fontSettingsFaceOf(b.slots)
+    const { instance, face } = faceOf(b.slots)
 
     expect(keyboard.press()).toHaveBeenCalledOnce()
     expect(theme.getTheme().fontSizes).toEqual({ text: 15, code: 12, terminal: 14 })
@@ -331,14 +322,13 @@ describe('ui-theme apply', () => {
     declareItems(before.slots)
     await before.ctx.plugin({ inject: [...inject], apply }).await()
     expect(before.locale.bind(SETTINGS_NS)('appearance.title')).toBe('外观')
-    expect(before.locale.bind(SETTINGS_NS)('fontSize.text.title')).toBe('字号大小')
+    expect(before.locale.bind(SETTINGS_NS)('fontSize.text.title')).toBe('会话字号')
     before.locale.setLocale('en')
     expect(before.locale.bind(SETTINGS_NS)('appearance.title')).toBe('Appearance')
-    const entry = before.slots.entries(SLOT).find(e => e.component === AppearanceRow)!
-    expect(entry.options).toMatchObject({ id: 'appearance', order: 10 })
-    const fontEntry = before.slots.entries(SLOT).find(e => e.component === FontSettingsGroup)!
-    expect(fontEntry.options).toMatchObject({ id: 'font-size', order: 11 })
-    expect(fontEntry.locale).toBe(SETTINGS_NS)
+    const entry = before.slots.entries('settings.section').find(e => e.component === AppearanceSection)!
+    expect(entry.options).toMatchObject({ id: 'appearance', order: 5 })
+    expect(before.slots.entries(SLOT)).toHaveLength(0)
+    expect(entry.locale).toBe(SETTINGS_NS)
 
     const after = await bench()
     const fiber = after.ctx.plugin({ inject: [...inject], apply })
@@ -346,8 +336,8 @@ describe('ui-theme apply', () => {
     expect(after.slots.entries(SLOT)).toHaveLength(0)
     declareItems(after.slots)
     await Promise.resolve()
-    expect(after.slots.entries(SLOT).some(e => e.component === AppearanceRow)).toBe(true)
-    expect(after.slots.entries(SLOT).some(e => e.component === FontSettingsGroup)).toBe(true)
+    expect(after.slots.entries('settings.section').some(e => e.component === AppearanceSection)).toBe(true)
+    expect(after.slots.entries(SLOT)).toHaveLength(0)
   })
 
   it('projects service snapshots into the row store and routes face writes back', async () => {
@@ -362,7 +352,7 @@ describe('ui-theme apply', () => {
     // The inject-time re-sync sealed the init window: the mirror is current.
     expect(instance.getSnapshot().preference).toBe('dark')
     // Copy rides the standard locale seat: the entry declares the namespace.
-    expect(b.slots.entries(SLOT).find(e => e.component === AppearanceRow)!.locale).toBe(SETTINGS_NS)
+    expect(b.slots.entries('settings.section').find(e => e.component === AppearanceSection)!.locale).toBe(SETTINGS_NS)
 
     face.setTheme('system')
     expect(theme.getTheme().preference).toBe('system')
@@ -378,7 +368,7 @@ describe('ui-theme apply', () => {
     // An event ahead of any inject hits the unbound-actions arm.
     theme.setFontSize('text', 16)
 
-    const { instance, face } = fontSettingsFaceOf(b.slots)
+    const { instance, face } = faceOf(b.slots)
     // The inject-time re-sync sealed the init window: the mirror is current.
     expect(instance.getSnapshot().fontSizes.text).toBe(16)
 
@@ -395,7 +385,7 @@ describe('ui-theme apply', () => {
     const theme = b.ctx.get('theme') as ThemeRuntime
     theme.setFontFamily('code', 'Iosevka')
 
-    const group = fontSettingsFaceOf(b.slots)
+    const group = faceOf(b.slots)
     expect(group.instance.getSnapshot().fontFamilies.code).toBe('"Iosevka"')
 
     group.face.setFontFamily('terminal', 'MesloLGS NF')
@@ -471,17 +461,17 @@ describe('ui-theme apply', () => {
     const b = await bench()
     const host = declareItems(b.slots)
     await b.ctx.plugin({ inject: [...inject], apply }).await()
-    expect(b.slots.entries(SLOT)).toHaveLength(2)
+    expect(b.slots.entries('settings.section')).toHaveLength(1)
 
     // Collapse: the declarer dies, the cascade removes our entries while the
     // apply closure still holds its (now stale) disposers.
     host()
-    expect(b.slots.entries(SLOT)).toHaveLength(0)
+    expect(b.slots.entries('settings.section')).toHaveLength(0)
 
     declareItems(b.slots)
     await Promise.resolve()
-    expect(b.slots.entries(SLOT).some(e => e.component === AppearanceRow)).toBe(true)
-    expect(b.slots.entries(SLOT).some(e => e.component === FontSettingsGroup)).toBe(true)
+    expect(b.slots.entries('settings.section').some(e => e.component === AppearanceSection)).toBe(true)
+    expect(b.slots.entries(SLOT)).toHaveLength(0)
   })
 
   it('teardown removes the rows and the dictionaries; teardown without a declaration is quiet', async () => {
@@ -489,9 +479,9 @@ describe('ui-theme apply', () => {
     declareItems(b.slots)
     const fiber = b.ctx.plugin({ inject: [...inject], apply })
     await fiber.await()
-    expect(b.slots.entries(SLOT)).toHaveLength(2)
+    expect(b.slots.entries('settings.section')).toHaveLength(1)
     await fiber.dispose()
-    expect(b.slots.entries(SLOT)).toHaveLength(0)
+    expect(b.slots.entries('settings.section')).toHaveLength(0)
     // Dictionary disposal: translation falls back to the bare key.
     expect(b.locale.bind(SETTINGS_NS)('appearance.title')).toBe('appearance.title')
 
@@ -500,6 +490,6 @@ describe('ui-theme apply', () => {
     const f2 = quiet.ctx.plugin({ inject: [...inject], apply })
     await f2.await()
     await f2.dispose()
-    expect(quiet.slots.entries(SLOT)).toHaveLength(0)
+    expect(quiet.slots.entries('settings.section')).toHaveLength(0)
   })
 })

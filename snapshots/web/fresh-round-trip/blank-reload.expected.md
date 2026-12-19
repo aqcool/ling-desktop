@@ -1,4 +1,5 @@
 - banner:
+  - button "Toggle terminal"
   - button "Open right sidebar"
 - text: Into the Unknown Preview
 - button "Choose workspace": workspace

@@ -47,12 +47,13 @@ async function create(element: PairingElement): Promise<void> {
   await vi.advanceTimersByTimeAsync(0)
 }
 
-it('defines and mounts independently of authenticated Client modules, with instance-owned styles', () => {
+it('defines and mounts independently of authenticated Client modules, with login document utilities', () => {
   const element = mount()
   expect(element.querySelector('h2')?.textContent).toBe('Pair this device')
-  expect(element.querySelectorAll('style')).toHaveLength(1)
-  expect(element.querySelector('button')?.classList.contains('dsh-device-pairing-button')).toBe(true)
-  expect(element.querySelector('button')?.classList.contains('dsh-device-pairing-primary')).toBe(true)
+  expect(element.querySelector('style')).toBeNull()
+  const template = document.createElement('template')
+  template.innerHTML = pairingStyles.requestButton
+  expect(element.querySelector('button')?.className).toBe(template.content.firstElementChild?.className)
   expect(element.querySelector('button')?.textContent).toBe('Request to pair')
   expect(element.querySelector('p')?.textContent).toContain('Settings → Remote connection')
   expect(element.querySelector('p')?.closest('[hidden]')).toBeNull()

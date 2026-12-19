@@ -2,7 +2,7 @@
 import clsx from 'clsx'
 import type { DocumentTextPage } from '../document/contract.ts'
 import type { TextPage } from '../store.ts'
-import css from '../TextPreview.module.css'
+import css from '../TextPreview.styles.ts'
 
 /**
  * Split a loaded page into its source lines.

@@ -4,14 +4,13 @@
  * preview fractions instead of the recorded ones — the gesture only settles one
  * intent when it ends.
  */
-import { Fragment } from 'react'
 import type { ReactNode } from 'react'
 import clsx from 'clsx'
 import type { LayoutState, NodeId, SplitId } from '../contract/types.ts'
 import { getNode } from '../engine/tree.ts'
 import type { PaneCallbacks } from './render.ts'
 import { TabPanel } from './TabPanel.tsx'
-import css from './dockkit.module.css'
+import css from './dockkit.styles.ts'
 
 /** Fractions a live divider drag is previewing for one split. */
 export interface SizePreview {
@@ -38,22 +37,25 @@ export function PaneTree({ state, nodeId, callbacks, preview }: PaneTreeProps): 
       data-dockkit-split={node.id}
     >
       {node.children.map((childId, index) => (
-        <Fragment key={childId}>
-          {index > 0 && (
-            <div
-              className={css.divider}
-              data-dockkit-divider={`${node.id}:${index - 1}`}
-              onPointerDown={(event) => { callbacks.onDividerPressed(node.id, index - 1, event) }}
-            />
-          )}
-          <div
-            className={css.splitCell}
-            data-dockkit-cell={`${node.id}:${index}`}
-            style={{ flexGrow: sizes[index] }}
-          >
-            <PaneTree state={state} nodeId={childId} callbacks={callbacks} preview={preview} />
-          </div>
-        </Fragment>
+        <div
+          key={childId}
+          className={css.splitCell}
+          data-dockkit-cell={`${node.id}:${index}`}
+          style={{ flexGrow: sizes[index], order: index * 2 }}
+        >
+          <PaneTree state={state} nodeId={childId} callbacks={callbacks} preview={preview} />
+        </div>
+      ))}
+      {/* Native no-drag boxes must follow both neighbouring panes in DOM order. */}
+      {node.children.slice(1).map((childId, index) => (
+        <div
+          key={childId}
+          className={css.divider}
+          data-dockkit-divider={`${node.id}:${index}`}
+          data-window-drag-exclude
+          style={{ order: index * 2 + 1 }}
+          onPointerDown={(event) => { callbacks.onDividerPressed(node.id, index, event) }}
+        />
       ))}
     </div>
   )

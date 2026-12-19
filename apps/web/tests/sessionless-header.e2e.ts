@@ -40,6 +40,15 @@ describe('navigation without a selected Session', () => {
       const tripwire = watchConsole(page)
       await page.goto(scaffold.authenticatedUrl, { waitUntil: 'load' })
       await page.getByRole('textbox', { name: 'Choose workspace', exact: true }).waitFor()
+      const surface = page.locator('[data-rightbar-col]').locator('..')
+      const inset = platform === 'win32' ? 6 : 4
+      const radius = () => surface.evaluate(el => getComputedStyle(el).borderRadius)
+      expect(await surface.evaluate(el => el.getBoundingClientRect().top)).toBe(inset)
+      expect(await radius()).toBe(platform === 'win32' || platform === 'darwin' ? '6px' : '12px')
+      if (platform === 'darwin' || platform === 'win32') {
+        await page.evaluate((value) => { document.documentElement.dataset.windowCorners = value }, platform === 'darwin' ? 'large' : 'square')
+        expect(await radius()).toBe(platform === 'darwin' ? '12px' : '6px 0px 0px 6px')
+      }
       const sessionHeader = page.locator('[data-slot="conversation.session.header"]')
       expect(await sessionHeader.count()).toBe(0)
       const header = page.locator('[data-slot="conversation.header"] > header')
@@ -60,6 +69,9 @@ describe('navigation without a selected Session', () => {
         Number.parseFloat(getComputedStyle(frame).gridTemplateColumns) === Number.parseFloat(frame.style.gridTemplateColumns)
         && frame.getAnimations({ subtree: true }).every(animation => animation.playState === 'finished' || animation.playState === 'idle'))
       await expect.poll(sidebarSettled, { timeout: 30_000 }).toBe(true)
+      if (platform === 'darwin') {
+        expect(await surface.evaluate(el => el.getBoundingClientRect().left)).toBe(inset)
+      }
       await reopen.click()
       await page.getByRole('button', { name: 'Collapse sidebar', exact: true }).waitFor({ state: 'visible' })
       expect(await sessionHeader.count()).toBe(0)

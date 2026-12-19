@@ -73,26 +73,33 @@ describe('web e2e: settings modal and General preferences', () => {
       if (await dialog.isVisible()) await page.keyboard.press('Escape')
       await dialog.waitFor({ state: 'hidden' })
     })
-    const trigger = page.getByRole('button', { name: '账号菜单', exact: true })
-    expect(await trigger.getAttribute('aria-haspopup')).toBe('menu')
+    const trigger = page.getByRole('button', { name: '设置', exact: true })
+    expect(await trigger.getAttribute('aria-haspopup')).toBe('dialog')
     expect(await trigger.getAttribute('aria-expanded')).toBe('false')
     await trigger.click()
-    expect(await trigger.getAttribute('aria-expanded')).toBe('true')
-    await page.getByRole('menuitem', { name: '设置', exact: true }).click()
     const dialog = page.getByRole('dialog', { name: '设置' })
     await dialog.waitFor({ timeout: 10_000 })
-    expect(await trigger.getAttribute('aria-expanded')).toBe('false')
-    const panelBox = await dialog.boundingBox()
-    const optionsBox = await dialog.locator('[class*="_options"]').boundingBox()
-    const firstSectionBox = await dialog.getByRole('navigation').getByRole('button').first().boundingBox()
-    expect(optionsBox!.y - panelBox!.y).toBe(54)
-    expect(firstSectionBox!.y - panelBox!.y).toBe(64)
+    expect(await page.getByRole('button', { name: '设置', exact: true, includeHidden: true }).getAttribute('aria-expanded')).toBe('true')
+    expect(await dialog.boundingBox()).toEqual({ x: 0, y: 0, width: 1680, height: 1000 })
+    const back = dialog.getByRole('button', { name: '返回工作区', exact: true })
+    await back.waitFor()
+    const options = dialog.locator('[class*="_options"]')
+    expect(await options.locator('..').boundingBox()).toEqual({ x: 290, y: 4, width: 1386, height: 992 })
+    const section = options.getByRole('heading', { name: '通用设置', exact: true }).locator('..')
+    await expect.poll(async () => (await section.boundingBox())?.width).toBe(768)
+    const heading = section.getByRole('heading', { name: '通用设置', exact: true })
+    expect(await heading.evaluate(el => getComputedStyle(el).fontSize)).toBe('24px')
+    expect((await heading.boundingBox())!.y).toBe(113)
+    const sectionX = (await section.boundingBox())!.x
+    expect(Math.abs(sectionX - 599)).toBeLessThanOrEqual(8)
+    expect(await dialog.getByText('基础设置', { exact: true }).isVisible()).toBe(true)
+    expect(await dialog.getByText('Agent 能力', { exact: true }).isVisible()).toBe(true)
     const lastSection = dialog.getByRole('navigation').getByRole('button').last()
     await lastSection.focus()
     await page.keyboard.press('Tab')
-    expect(await dialog.getByRole('button', { name: '打开配置文件' }).evaluate(el => el === document.activeElement)).toBe(true)
-    await page.keyboard.press('Tab')
-    expect(await dialog.getByRole('button', { name: '关闭', exact: true }).evaluate(el => el === document.activeElement)).toBe(true)
+    expect(await dialog.getByRole('button', { name: '打开配置文件' }).count()).toBe(0)
+    expect(await dialog.getByRole('button', { name: '关闭', exact: true }).count()).toBe(0)
+    expect(await options.evaluate(el => el.contains(document.activeElement))).toBe(true)
     // General is active by default; Permission, Language and Appearance are functional.
     expect(await dialog.getByRole('button', { name: '通用设置' }).getAttribute('aria-current')).toBe('true')
     await dialog.getByRole('button', { name: '工作区内修改' }).waitFor({ timeout: 10_000 })
@@ -102,49 +109,24 @@ describe('web e2e: settings modal and General preferences', () => {
       .getByRole('button', { name: '详细', exact: true }).waitFor({ timeout: 10_000 })
     expect(await readFile(join(scaffold.harnessHome, 'profiles', 'scaffold', 'cordis.patch.yml'), 'utf8'))
       .not.toContain('transcriptView:')
-    const openDocument = dialog.getByRole('button', { name: '打开配置文件' })
-    await openDocument.waitFor({ timeout: 10_000 })
-    let openRequests = 0
-    await page.route('**/api/settings/openSettingsDocument', async (route) => {
-      const envelope = route.request().postDataJSON() as {
-        rpcId: string
-        payload: { args: Record<string, never> }
-      }
-      expect(envelope.payload).toEqual({ args: {} })
-      openRequests += 1
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify({
-          type: 'server-response',
-          rpcId: envelope.rpcId,
-          result: { ok: true, value: { opened: true } },
-        }),
-      })
-    })
-    try {
-      await openDocument.click()
-      await expect.poll(() => openRequests, { timeout: 5_000 }).toBe(1)
-      await expect.poll(() => openDocument.isEnabled(), { timeout: 5_000 }).toBe(true)
-    } finally {
-      await page.unrouteAll({ behavior: 'wait' })
-    }
     await dialog.getByText(`当前版本：${version}`, { exact: true }).waitFor()
     // Golden of the freshly opened dialog (default zh, General active).
     const snapshot = await captureStableAria(page, '[role="dialog"]', scaffold.workspaceCwd, versionCapture)
     await compareOrRefreshGolden(DIALOG_EXPECTED, snapshot, MODE)
     // Section switch: aria-current moves (the Models page itself has its own scenario file).
-    await dialog.getByRole('button', { name: '模型', exact: true }).click()
-    await expect.poll(() => dialog.getByRole('button', { name: '模型', exact: true }).getAttribute('aria-current'), { timeout: 5_000 }).toBe('true')
+    await dialog.getByRole('button', { name: '模型设置', exact: true }).click()
+    await expect.poll(() => dialog.getByRole('button', { name: '模型设置', exact: true }).getAttribute('aria-current'), { timeout: 5_000 }).toBe('true')
     expect(await dialog.getByRole('button', { name: '通用设置' }).getAttribute('aria-current')).toBeNull()
+    const modelsTitle = options.getByRole('heading', { name: '模型设置', exact: true })
+    await expect.poll(async () => (await modelsTitle.boundingBox())?.x).toBe(sectionX)
     // Close path 1: Escape.
     await page.keyboard.press('Escape')
     await expect.poll(() => page.getByRole('dialog', { name: '设置' }).count(), { timeout: 5_000 }).toBe(0)
     expect(await trigger.getAttribute('aria-expanded')).toBe('false')
-    // Close path 2: the header close button.
     await openSettings(page, 'zh')
-    await page.getByRole('dialog', { name: '设置' }).getByRole('button', { name: '关闭' }).click()
-    await expect.poll(() => page.getByRole('dialog', { name: '设置' }).count(), { timeout: 5_000 }).toBe(0)
+    await back.click()
+    await dialog.waitFor({ state: 'hidden' })
+    await expect.poll(() => trigger.evaluate(el => el === document.activeElement)).toBe(true)
     expect(tripwire.pageErrors).toEqual([])
   }, 60_000)
 
@@ -181,7 +163,7 @@ describe('web e2e: settings modal and General preferences', () => {
     const dialog = overflowPage.getByRole('dialog', { name: '设置', exact: true })
     const navigation = dialog.getByRole('navigation')
     const list = navigation.locator('[class*="_navList"]')
-    const title = dialog.getByText('设置', { exact: true })
+    const title = dialog.getByRole('button', { name: '返回工作区', exact: true })
     const options = dialog.locator('[class*="_options"]')
     const last = navigation.getByRole('button').last()
     await last.waitFor()
@@ -267,11 +249,6 @@ describe('web e2e: settings modal and General preferences', () => {
     expect(permissionBox).not.toBeNull()
     expect(controlBox!.y).toBeLessThan(permissionBox!.y + permissionBox!.height)
 
-    // Below the 360px container width the three Appearance cubes stack.
-    const cubes = dialog.getByRole('button', { name: /浅色|深色|跟随系统/ })
-    const cubeBoxes = await cubes.evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().top))
-    expect(new Set(cubeBoxes.map(top => Math.round(top))).size).toBe(3)
-
     await cells.first().focus()
     for (let index = 1; index < await cells.count(); index += 1) {
       await phone.keyboard.press('Tab')
@@ -291,6 +268,34 @@ describe('web e2e: settings modal and General preferences', () => {
     expect(await active.textContent()).toBe('通用设置')
     expect(await active.evaluate(el => el === document.activeElement)).toBe(true)
 
+    const openDocument = dialog.getByRole('button', { name: '打开配置文件' })
+    await openDocument.waitFor({ timeout: 10_000 })
+    let openRequests = 0
+    await phone.route('**/api/settings/openSettingsDocument', async (route) => {
+      const envelope = route.request().postDataJSON() as {
+        rpcId: string
+        payload: { args: Record<string, never> }
+      }
+      expect(envelope.payload).toEqual({ args: {} })
+      openRequests += 1
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          type: 'server-response',
+          rpcId: envelope.rpcId,
+          result: { ok: true, value: { opened: true } },
+        }),
+      })
+    })
+    try {
+      await openDocument.click()
+      await expect.poll(() => openRequests, { timeout: 5_000 }).toBe(1)
+      await expect.poll(() => openDocument.isEnabled(), { timeout: 5_000 }).toBe(true)
+    } finally {
+      await phone.unrouteAll({ behavior: 'wait' })
+    }
+
     const close = dialog.getByRole('button', { name: '关闭', exact: true })
     const closeBox = await close.boundingBox()
     expect(closeBox!.width).toBe(28)
@@ -300,7 +305,7 @@ describe('web e2e: settings modal and General preferences', () => {
     expect(closeBox!.y + closeBox!.height).toBeLessThanOrEqual(844)
     await close.click()
     await dialog.waitFor({ state: 'hidden' })
-    const trigger = phone.getByRole('button', { name: '账号菜单', exact: true })
+    const trigger = phone.getByRole('button', { name: '设置', exact: true })
     await expect.poll(() => trigger.evaluate(el => el === document.activeElement)).toBe(true)
 
     expect(console.pageErrors).toEqual([])
@@ -387,6 +392,7 @@ describe('web e2e: settings modal and General preferences', () => {
     await page.emulateMedia({ colorScheme: 'light' })
     await openSettings(page, 'zh')
     const initialDialog = page.getByRole('dialog', { name: '设置' })
+    await initialDialog.getByRole('button', { name: '外观', exact: true }).click()
     const darkCube = initialDialog.getByRole('button', { name: '深色' })
     await selectTheme(darkCube, 'dark')
     await expect.poll(() => darkCube.getAttribute('aria-pressed'), { timeout: 5_000 }).toBe('true')
@@ -433,6 +439,7 @@ describe('web e2e: settings modal and General preferences', () => {
     acknowledgeReloadConnectionLoss(tripwire, warningStart)
     await openSettings(page, 'zh')
     const restoredDialog = page.getByRole('dialog', { name: '设置' })
+    await restoredDialog.getByRole('button', { name: '外观', exact: true }).click()
     const systemCube = restoredDialog.getByRole('button', { name: '跟随系统' })
     // The boot palette precedes the settings mirror's saved preference.
     const restoredDarkCube = restoredDialog.getByRole('button', { name: '深色' })
@@ -488,6 +495,19 @@ describe('web e2e: settings modal and General preferences', () => {
     await openSettings(page, 'zh')
     const dialog = page.getByRole('dialog', { name: '设置' })
     await dialog.waitFor({ timeout: 10_000 })
+    await dialog.getByRole('button', { name: '外观', exact: true }).click()
+    await dialog.getByRole('heading', { name: '视觉风格' }).waitFor()
+    const uiSize = dialog.getByRole('spinbutton', { name: '界面字号' })
+    await uiSize.fill('16')
+    await uiSize.blur()
+    await expect.poll(() => page.locator('body').evaluate(el => getComputedStyle(el).getPropertyValue('--ui-font-size'))).toBe('16px')
+    await uiSize.fill('14')
+    await uiSize.blur()
+    const numbers = dialog.getByRole('switch', { name: '显示行号' })
+    await numbers.click()
+    await expect.poll(() => dialog.locator('[data-line-numbers]').count()).toBe(0)
+    await numbers.click()
+    await expect.poll(() => dialog.locator('[data-line-numbers]').count()).toBe(2)
     const darkCube = dialog.getByRole('button', { name: '深色' })
     expect(await darkCube.getAttribute('aria-pressed')).toBe('false')
     await selectTheme(darkCube, 'dark')
@@ -540,6 +560,7 @@ describe('web e2e: settings modal and General preferences', () => {
 
     // `system` follows the emulated OS scheme (dark stays dark, light clears).
     await openSettings(page, 'zh')
+    await page.getByRole('dialog', { name: '设置' }).getByRole('button', { name: '外观', exact: true }).click()
     const systemCube = page.getByRole('dialog', { name: '设置' }).getByRole('button', { name: '跟随系统' })
     await selectTheme(systemCube, 'system')
     await expect.poll(() => systemCube.getAttribute('aria-pressed'), { timeout: 5_000 }).toBe('true')
@@ -604,7 +625,9 @@ describe('web e2e: settings modal and General preferences', () => {
     await openSettings(page, 'zh')
     const dialog = page.getByRole('dialog', { name: '设置' })
     await dialog.waitFor({ timeout: 10_000 })
-    // The stepper reveals its arrows on hover; the up arrow steps 14 → 15 → 16.
+    expect(await dialog.getByRole('button', { name: '更多字体设置', exact: true }).count()).toBe(0)
+    await dialog.getByRole('button', { name: '外观', exact: true }).click()
+    await dialog.getByText('会话字号', { exact: true }).waitFor()
     await dialog.getByText('14', { exact: true }).hover()
     const increase = dialog.getByRole('button', { name: '增大字号' })
     await stepFontSize(increase, 15)
@@ -629,6 +652,7 @@ describe('web e2e: settings modal and General preferences', () => {
     await openSettings(page, 'zh')
     const restored = page.getByRole('dialog', { name: '设置' })
     await restored.waitFor({ timeout: 10_000 })
+    await restored.getByRole('button', { name: '外观', exact: true }).click()
     await restored.getByText('16', { exact: true }).hover()
     const decrease = restored.getByRole('button', { name: '减小字号' })
     await stepFontSize(decrease, 15)
@@ -673,11 +697,13 @@ describe('web e2e: settings modal and General preferences', () => {
     const expandFonts = async (): Promise<void> => {
       const dialog = page.getByRole('dialog', { name: '设置' })
       await dialog.waitFor({ timeout: 10_000 })
+      await dialog.getByRole('button', { name: '外观', exact: true }).click()
       const toggle = dialog.getByRole('button', { name: '更多字体设置', exact: true })
       expect(await toggle.getAttribute('aria-expanded')).toBe('false')
       expect(await dialog.getByRole('textbox', { name: '代码字体', exact: true }).count()).toBe(0)
       await toggle.click()
       await dialog.getByRole('textbox', { name: '代码字体', exact: true }).waitFor()
+      expect(await dialog.getByText('代码字号', { exact: true }).count()).toBe(1)
     }
     await openSettings(page, 'zh')
     await expandFonts()
@@ -844,7 +870,7 @@ describe('web e2e: settings modal and General preferences', () => {
     await page.reload({ waitUntil: 'load' })
     await page.waitForSelector('[class*="frame"]', { timeout: 30_000 })
     acknowledgeReloadConnectionLoss(tripwire, warningStart)
-    const enTrigger = page.getByRole('button', { name: 'Account menu' })
+    const enTrigger = page.getByRole('button', { name: 'Settings' })
     await enTrigger.waitFor({ timeout: 10_000 })
 
     // A Chinese browser on another port still receives the explicit English
@@ -997,13 +1023,13 @@ describe('web e2e: Host-backed collapse timing preference', () => {
   it.each([
     {
       locale: 'zh', browserLocale: ZH_BROWSER_LOCALE, theme: 'dark',
-      settings: '设置', close: '关闭', details: '工作步骤展示', compact: '简洁', detailed: '详细',
+      settings: '设置', back: '返回工作区', details: '工作步骤展示', compact: '简洁', detailed: '详细',
       title: '工作步骤收起时机', completion: '回答结束后', nextInput: '下次有新消息时',
       description: '选择何时自动收起工作步骤',
     },
     {
       locale: 'en', browserLocale: 'en-US', theme: 'light',
-      settings: 'Settings', close: 'Close', details: 'Work details', compact: 'Compact', detailed: 'Detailed',
+      settings: 'Settings', back: 'Back to workspace', details: 'Work details', compact: 'Compact', detailed: 'Detailed',
       title: 'When to Collapse Work Details', completion: 'On completion', nextInput: 'On next message',
       description: 'Choose when to automatically collapse work details',
     },
@@ -1115,11 +1141,11 @@ describe('web e2e: Host-backed collapse timing preference', () => {
     const saved = await readPersistence()
     expect(saved.host).not.toBe(before.host)
     expect(saved.storage).toEqual(before.storage)
-    await dialog.getByRole('button', { name: copy.close, exact: true }).click()
+    await dialog.getByRole('button', { name: copy.back, exact: true }).click()
     await openSettings(page, copy.locale)
     await timing.getByRole('button', { name: copy.nextInput, exact: true }).waitFor()
     expect(await readPersistence()).toEqual(saved)
-    await dialog.getByRole('button', { name: copy.close, exact: true }).click()
+    await dialog.getByRole('button', { name: copy.back, exact: true }).click()
 
     const warningStart = tripwire.warnings.length
     await page.reload({ waitUntil: 'load' })

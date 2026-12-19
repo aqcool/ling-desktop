@@ -1146,7 +1146,7 @@ describe('ChatView', () => {
 
   // jsdom applies no CSS, so the cap is observed through the class that carries `max-height`; the fold
   // animation measures the body in the commit that closes it.
-  const uncapped = (body: HTMLElement): boolean => body.className.includes('expandedBody')
+  const uncapped = (body: HTMLElement): boolean => body.className.includes('max-h-none')
 
   it.each(['compact', 'standard'] as const)(
     'closes a reader-opened running %s group from its height cap with next-input timing', (mode) => {
@@ -1734,20 +1734,20 @@ describe('ChatView', () => {
     })))
     const view = render(<h.ChatView {...h.props} />)
     const nav = view.getByRole('navigation', { name: '轮次导航' })
-    const scroller = nav.querySelector('[class*="scroller"]') as HTMLElement
+    const scroller = nav.firstElementChild as HTMLElement
     const latest = await within(nav).findByRole('button', { name: '跳转到第 60 轮' })
     expect(scroller.scrollTop).toBe(302)
     expect(within(nav).getAllByRole('button').length).toBeLessThan(60)
     expect(latest.getAttribute('aria-current')).toBe('true')
     scroller.scrollTop = 0
     fireEvent.scroll(scroller)
-    expect(scroller.className).toContain('fadeBottom')
-    expect(scroller.className).not.toContain('fadeTop')
+    expect(scroller.className).toContain('transparent_100%')
+    expect(scroller.className).not.toContain('transparent_0')
 
     scroller.scrollTop = 150
     fireEvent.scroll(scroller)
-    expect(scroller.className).toContain('fadeTop')
-    expect(scroller.className).toContain('fadeBottom')
+    expect(scroller.className).toContain('transparent_0')
+    expect(scroller.className).toContain('transparent_100%')
     fireEvent.pointerMove(within(nav).getByRole('button', { name: '加载并跳转到第 25 轮' }))
     expect(view.getByRole('tooltip').textContent).toContain('p25')
   })
@@ -2224,7 +2224,7 @@ describe('ChatView', () => {
     // assistant narration owns no footer yet, and a steering bubble never
     // carries a branch action.
     expect(view.getAllByRole('button', { name: '复制' })).toHaveLength(1)
-    const durableBubble = view.getByText('interrupt now').closest('[class*="userRow"]') as HTMLElement
+    const durableBubble = view.getByText('interrupt now').closest('[class*="items-end"]') as HTMLElement
     expect(within(durableBubble).queryByRole('button', { name: '在新对话中分支' })).toBeNull()
 
     act(() => {

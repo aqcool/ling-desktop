@@ -4,11 +4,11 @@
  */
 
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { TooltipContent, UiButton, TooltipTrigger, UiTooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ChangeRequestLabel } from '@deepseek-ai/dsh-experimental-forge/types'
 import type { NS } from '../locales.ts'
-import css from './ReviewPage.module.css'
+import css from './ReviewPage.styles.ts'
 
 type Translate = PropsLocale<typeof NS>['t']
 
@@ -83,11 +83,14 @@ export function ReviewLabels({ labels, truncated, t }: {
           data-hidden={index >= shown ? '' : undefined} aria-hidden="true">{label.name}</span>
       ))}
       {(hidden > 0 || truncated) && (
-        <Tooltip label={all} side="bottom" openOnClick maxWidth={360}>
-          <button type="button" className={css.labelMore} data-forge-label-more="" aria-label={t('reviewPage.labelsAll', { labels: all })}>
-            {truncated ? t('reviewPage.labelsMoreTruncated', { count: hidden }) : t('reviewPage.labelsMore', { count: hidden })}
-          </button>
-        </Tooltip>
+        <UiTooltip openOnClick>
+          <TooltipTrigger asChild>
+            <UiButton variant="ghost" size="sm" type="button" className={css.labelMore} data-forge-label-more="" aria-label={t('reviewPage.labelsAll', { labels: all })}>
+              {truncated ? t('reviewPage.labelsMoreTruncated', { count: hidden }) : t('reviewPage.labelsMore', { count: hidden })}
+            </UiButton>
+          </TooltipTrigger>
+          <TooltipContent side="bottom" portal={false} maxWidth={360}>{all}</TooltipContent>
+        </UiTooltip>
       )}
     </span>
   )

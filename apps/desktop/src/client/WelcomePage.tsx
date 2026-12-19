@@ -1,10 +1,15 @@
 /** Desktop welcome presentation; account and credential operations stay in the preload. */
+import { Button as UiButton } from '@deepseek-ai/dsh-client-ui-primitives/src/client/components/ui/button.tsx'
+import { Input as UiInput } from '@deepseek-ai/dsh-client-ui-primitives/src/client/components/ui/input.tsx'
+import { Label as UiLabel } from '@deepseek-ai/dsh-client-ui-primitives/src/client/components/ui/label.tsx'
+import { spinMotion } from '@deepseek-ai/dsh-client-ui-primitives/src/client/loopMotion.ts'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { SyntheticEvent } from 'react'
 import { Toast } from '@deepseek-ai/dsh-client-ui-primitives/src/client/Toast.tsx'
-import { StateDot } from '@deepseek-ai/dsh-client-ui-primitives/src/client/StateDot.tsx'
 import type { AccountView } from '@deepseek-ai/dsh-deepseek-account/types'
 import type { WelcomeApi } from '../welcome-api.ts'
+
+const actions = 'relative col-start-1 row-start-3 flex w-60 flex-col gap-4 self-stretch'
 
 type Page = 'entry' | 'key' | 'account'
 
@@ -173,54 +178,63 @@ export function Welcome({ api }: { api: WelcomeApi }) {
   const heading = page === 'entry' ? 'welcome-heading' : page === 'key' ? 'key-title' : 'auth-status'
   const dismissExpiry = useCallback((): void => { setExpiryNotice(false) }, [])
 
+  const inputHandlers = { onChange: (event) => { setDraft(event.target.value); setError('') } } satisfies React.ComponentProps<typeof UiInput>
+  const copyLinkHandlers = { onClick: () => { void copyLink() } } satisfies React.ComponentProps<typeof UiButton>
+  const signInHandlers = { onClick: () => { void api.analytics?.('auth_page_click', { button_name: 'sign_in' }); void start() } } satisfies React.ComponentProps<typeof UiButton>
+  const enterKeyHandlers = { onClick: () => { void api.analytics?.('auth_page_click', { button_name: 'api-key' }); navigate('key') } } satisfies React.ComponentProps<typeof UiButton>
+  const cancelHandlers = { onClick: () => { void cancel() } } satisfies React.ComponentProps<typeof UiButton>
+  const skipHandlers = { onClick: () => { void skip() } } satisfies React.ComponentProps<typeof UiButton>
+  const returnToEntryHandlers = {
+    onClick: () => {
+      if (busyRef.current) return
+      setDraft(''); setError(''); focusEntry.current = true; navigate('entry')
+    },
+  } satisfies React.ComponentProps<typeof UiButton>
   return <>
     {expiryNotice && <Toast text={m.welcomeSessionExpired} onDone={dismissExpiry} />}
-    <div className="titlebar" aria-hidden="true" />
-    <main className="welcome" aria-labelledby={heading}>
-      <img className="brand" src="assets/welcome-brand.svg" alt={m.welcomeBrand} width="472" height="40" />
-      <div id="tagline" className="tagline" hidden={page !== 'entry'}>
-        <h1 id="welcome-heading"><span>{m.welcomeTaglineBefore}</span><em>{m.welcomeTaglineBrand}</em><span>{m.welcomeTaglineAfter}</span></h1>
+    <div className="shrink-0 basis-9 [app-region:drag]" aria-hidden="true" />
+    <main className="grid min-h-0 flex-1 grid-rows-[40px_minmax(0,1fr)_104px] place-items-center px-12 pt-6 pb-[76px]" aria-labelledby={heading}>
+      <img className="h-10 w-full [-webkit-user-drag:none]" src="assets/welcome-brand.svg" alt={m.welcomeBrand} width="472" height="40" />
+      <div id="tagline" className="col-start-1 row-start-2 text-center text-2xl/10 whitespace-nowrap text-muted-foreground" hidden={page !== 'entry'}>
+        <h1 id="welcome-heading"><span>{m.welcomeTaglineBefore}</span><em className="text-3xl font-medium text-foreground not-italic [&:lang(en)]:text-2xl">{m.welcomeTaglineBrand}</em><span>{m.welcomeTaglineAfter}</span></h1>
         <p id="welcome-description">{m.welcomeDescription}</p>
       </div>
-      <form id="key-form" className="key-form" hidden={page !== 'key'} noValidate onSubmit={(event) => { void saveKey(event) }} aria-busy={busy}>
-        <header className="key-heading"><h1 id="key-title">{m.welcomeKeyTitle}</h1><p id="key-description">{m.welcomeKeyDescription}</p></header>
-        <div className="key-field">
-          <label className="visually-hidden" htmlFor="key-input">{m.welcomeKeyPlaceholder}</label>
-          <input ref={input} id="key-input" type="password" autoComplete="new-password" autoCapitalize="off" spellCheck={false} required
+      <form id="key-form" className="col-start-1 row-start-2 flex w-[440px] max-w-full flex-col items-center gap-10" hidden={page !== 'key'} noValidate onSubmit={(event) => { void saveKey(event) }} aria-busy={busy}>
+        <header className="flex flex-col items-center gap-2 text-center"><h1 className="text-xl/8 font-normal tracking-[0.01em]" id="key-title">{m.welcomeKeyTitle}</h1><p className="text-base/5.5 tracking-[0.02em] text-muted-foreground" id="key-description">{m.welcomeKeyDescription}</p></header>
+        <div className="relative w-full">
+          <UiLabel className="sr-only" htmlFor="key-input">{m.welcomeKeyPlaceholder}</UiLabel>
+          <UiInput ref={input} id="key-input" type="password" autoComplete="new-password" autoCapitalize="off" spellCheck={false} required
             aria-describedby="key-description key-error" aria-invalid={error !== ''} placeholder={m.welcomeKeyPlaceholder}
-            value={draft} disabled={busy} onChange={(event) => { setDraft(event.target.value); setError('') }} />
-          <p id="key-error" className="key-error" role="alert" hidden={error === ''}>{error}</p>
+            value={draft} disabled={busy} {...inputHandlers} />
+          <p id="key-error" className="absolute top-full mt-2 w-full text-sm/5.5" role="alert" hidden={error === ''}>{error}</p>
         </div>
       </form>
-      <section id="auth-page" className={`key-heading ${waiting ? 'auth-waiting' : phase === 'expired' ? 'auth-expired' : ''}`}
+      <section id="auth-page" className={`col-start-1 row-start-2 flex flex-col items-center gap-3 text-center ${waiting || phase === 'expired' ? 'pt-7' : ''}`}
         hidden={page !== 'account'} aria-live="polite">
-        <h1 id="auth-status">{title}</h1>
-        <p id="auth-description" hidden={!waiting && phase !== 'expired'}>{waiting ? m.welcomeAuthWaitingDescription : m.welcomeAuthExpiredDescription}</p>
-        <button id="auth-copy" className="copy-link" type="button" hidden={!waiting} disabled={!waiting || (copyState === 'busy' || copyState === 'copied')} onClick={() => { void copyLink() }}>
+        <h1 id="auth-status" className="text-xl/6 font-normal">{title}</h1>
+        <p id="auth-description" className="text-base/4 text-muted-foreground" hidden={!waiting && phase !== 'expired'}>{waiting ? m.welcomeAuthWaitingDescription : m.welcomeAuthExpiredDescription}</p>
+        <UiButton variant="ghost" size="sm" id="auth-copy" type="button" hidden={!waiting} disabled={!waiting || (copyState === 'busy' || copyState === 'copied')} {...copyLinkHandlers} className="mt-5 w-60 [app-region:no-drag]">
           {copyState === 'copied' ? m.welcomeAuthCopied : copyState === 'failed' ? m.welcomeAuthCopyFailed : m.welcomeAuthCopyLink}
-        </button>
+        </UiButton>
       </section>
-      <div id="auth-actions" className="actions" hidden={page !== 'account'}>
-        <button id="auth-loading" className="primary" type="button" hidden={failed} disabled aria-label={m.welcomeAuthExchanging}>
-          <StateDot state="ongoing" size={16} className="welcome-loading" />
-        </button>
-        <button id="auth-retry" className="primary" type="button" hidden={!failed} onClick={() => { void api.analytics?.('auth_page_click', { button_name: 'sign_in' }); void start() }}>{m.welcomeAuthRetry}</button>
-        <button id="auth-api-key" className="secondary" type="button" hidden={!failed} onClick={() => { void api.analytics?.('auth_page_click', { button_name: 'api-key' }); navigate('key') }}>{m.welcomeApiKey}</button>
-        <button id="auth-cancel" className="secondary" type="button" hidden={failed}
+      <div id="auth-actions" className={actions} hidden={page !== 'account'}>
+        <UiButton id="auth-loading" type="button" hidden={failed} disabled aria-label={m.welcomeAuthExchanging} className="w-60 [app-region:no-drag]">
+          <span aria-hidden ref={spinMotion} className="size-4 rounded-full border-2 border-current border-r-transparent" />
+        </UiButton>
+        <UiButton id="auth-retry" type="button" hidden={!failed} {...signInHandlers} className="w-60 [app-region:no-drag]">{m.welcomeAuthRetry}</UiButton>
+        <UiButton variant="outline" id="auth-api-key" type="button" hidden={!failed} {...enterKeyHandlers} className="w-60 [app-region:no-drag]">{m.welcomeApiKey}</UiButton>
+        <UiButton variant="outline" id="auth-cancel" type="button" hidden={failed}
           disabled={cancelling || phase === 'committing' || phase === 'succeeded' || (phase === 'initializing' && !attempt?.id)}
-          onClick={() => { void cancel() }}>{m.welcomeAuthCancel}</button>
+          {...cancelHandlers} className="w-60 [app-region:no-drag]">{m.welcomeAuthCancel}</UiButton>
       </div>
-      <div id="entry-actions" className="actions" hidden={page !== 'entry'}>
-        <button id="sign-in" className="primary" type="button" onClick={() => { void api.analytics?.('auth_page_click', { button_name: 'sign_in' }); void start() }}>{m.welcomeSignIn}</button>
-        <button ref={keyButton} id="api-key" className="secondary" type="button" onClick={() => { void api.analytics?.('auth_page_click', { button_name: 'api-key' }); navigate('key') }}>{m.welcomeApiKey}</button>
+      <div id="entry-actions" className={actions} hidden={page !== 'entry'}>
+        <UiButton id="sign-in" type="button" {...signInHandlers} className="w-60 [app-region:no-drag]">{m.welcomeSignIn}</UiButton>
+        <UiButton variant="outline" ref={keyButton} id="api-key" type="button" {...enterKeyHandlers} className="w-60 [app-region:no-drag]">{m.welcomeApiKey}</UiButton>
       </div>
-      <div id="key-actions" className="actions" hidden={page !== 'key'}>
-        <button id="save-key" className="primary" type="submit" form="key-form" disabled={busy || draft.trim() === ''}>{m.welcomeKeySave}</button>
-        <button id="skip-key" className="secondary" type="button" disabled={busy} onClick={() => { void skip() }}>{m.welcomeKeyLater}</button>
-        <button id="back-to-login" className="back" type="button" disabled={busy} onClick={() => {
-          if (busyRef.current) return
-          setDraft(''); setError(''); focusEntry.current = true; navigate('entry')
-        }}>{m.welcomeKeyBack}</button>
+      <div id="key-actions" className={actions} hidden={page !== 'key'}>
+        <UiButton id="save-key" type="submit" form="key-form" disabled={busy || draft.trim() === ''} className="w-60 [app-region:no-drag]">{m.welcomeKeySave}</UiButton>
+        <UiButton variant="outline" id="skip-key" type="button" disabled={busy} {...skipHandlers} className="w-60 [app-region:no-drag]">{m.welcomeKeyLater}</UiButton>
+        <UiButton variant="ghost" size="sm" id="back-to-login" type="button" disabled={busy} {...returnToEntryHandlers} className="absolute top-[calc(100%+16px)] [app-region:no-drag]">{m.welcomeKeyBack}</UiButton>
       </div>
     </main>
   </>

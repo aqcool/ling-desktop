@@ -1,18 +1,4 @@
-/**
- * Window drag-region ownership, asserted against the CSS and the markup on disk.
- * The shell declares `-webkit-app-region: drag` exactly once — ui-web base.css,
- * for any element that marks itself `data-window-drag` — so a chrome row's own box
- * is the window's draggable geometry and no fixed band has to match any row's
- * height. CHROME_ROWS pairs every row's mark with its sheet and its pinned
- * geometry, so a row that stops marking itself, an unmarked row added to the
- * composition, and a mark on a container that owns no chrome row all fail here.
- * Electron composes app-regions from window geometry in DOM order, ignoring
- * stacking: a drag rule on a content container overrides the no-drag of any
- * overlay mounted earlier, so its text and labels drag the window instead of
- * receiving clicks. Controls inside chrome rows opt out through ui-web base.css;
- * covering boxes outside those rows subtract themselves explicitly. Composed
- * geometry itself is the browser lane's claim — ui-theme cannot see layout.
- */
+/** Keep drag ownership on the shell mark and Windows title bar, and pin chrome geometry. */
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -20,103 +6,60 @@ import { describe, expect, it } from 'vitest'
 import { packageFiles, packageStylesheets, parseRules, type CssRule } from './stylesheet-scan.ts'
 
 /** The one stylesheet allowed to declare a darwin window drag region, relative to packages/. */
-const SHELL_SHEET = 'client/web/src/base.css'
+const SHELL_SHEET = 'client/ui-theme/src/styles/tailwind.css'
 
 /** The mark that stylesheet's rule selects, as authored. */
 const SHELL_DRAG_SELECTOR = "html[data-platform='darwin'] [data-window-drag]"
 
-/** The frame's Windows caption row, relative to packages/; the other platform's chrome. */
-const WINDOWS_CAPTION = 'client/ui-layout/src/client/AppFrame.module.css'
-
-/** That caption row's selector, as authored. */
-const WINDOWS_CAPTION_SELECTOR = ':global([data-windows-titlebar]) .frame::before'
-
-/** The mark a chrome row puts on the element that owns its drag. */
+const WINDOWS_CAPTION = 'client/ui-layout/src/client/AppFrame.styles.ts'
+const WINDOWS_CAPTION_SELECTOR = '[[data-windows-titlebar]_&::before]:[-webkit-app-region:drag]'
 const DRAG_MARK = 'data-window-drag'
-
-/** The mark attribute, without swallowing the recall mark that starts the same way. */
 const DRAG_MARK_PATTERN = /data-window-drag(?![\w-])/
-
-/** Workspace root of the package tree, so the manifest can name files outside this package. */
 const PACKAGES_DIR = fileURLToPath(new URL('../../../', import.meta.url))
 
-const SIDEBAR = 'client/ui-sidebar/src/client/SidebarRoot.module.css'
-const CONVERSATION = 'client/ui-conversation/src/client/skeleton/ConversationRoot.module.css'
-const DOCKKIT = 'client/ui-dockkit/src/client/components/dockkit.module.css'
-const PLUGIN_MANAGER = 'client/ui-plugin-manager/src/client/PluginManagerPage.module.css'
-const PLATFORM_OVERLAY = 'client/ui-settings-account/src/client/PlatformOverlay.module.css'
-
-/**
- * One chrome row: the sheet that lays it out, the markup that marks it, and the
- * geometry this manifest pins. A row whose pinned declaration changes fails on
- * the change; a row added to the composition without a mark or a manifest entry
- * fails in the markup scan below.
- */
 interface ChromeRow {
-  /** Stylesheet declaring the row's geometry, relative to packages/. */
-  readonly file: string
-  /** Class selector of the row's rule, in the sheet's source form. */
-  readonly selector: string
-  /** TSX file marking the row's element `data-window-drag`, relative to packages/. */
-  readonly markup: string
-  /** Height declaration to read, as `[property, value]` exactly as authored; omitted for content-sized rows. */
-  readonly height?: readonly [property: string, value: string]
-  /** Top inset that belongs to the row's own box, as `[property, value]`. */
-  readonly inset?: readonly [property: string, value: string]
+  markup: string
+  selector: string
+  geometry?: string[]
 }
 
-const CHROME_ROWS: readonly ChromeRow[] = [
+const CHROME_ROWS: ChromeRow[] = [
   {
-    file: 'client/ui-settings-account/src/client/OnboardingSurface.module.css',
-    selector: '.dragBand',
-    markup: 'client/ui-settings-account/src/client/OnboardingSurface.tsx',
-    inset: ['inset', '8px'],
+    markup: 'client/ui-settings-general/src/client/SettingsRoot.tsx', selector: 'css.dragBand',
+    geometry: ['h-11'],
   },
   {
-    file: SIDEBAR,
-    selector: '.topStrip',
-    markup: 'client/ui-sidebar/src/client/SidebarRoot.tsx',
-    height: ['height', '52px'],
+    markup: 'client/ui-settings-account/src/client/OnboardingSurface.tsx', selector: 'inset-2',
+    geometry: ['inset-2'],
   },
   {
-    file: SIDEBAR,
-    selector: '.logoRow',
-    markup: 'client/ui-sidebar/src/client/SidebarRoot.tsx',
-    height: ['height', '60px'],
+    markup: 'client/ui-sidebar/src/client/SidebarRoot.tsx', selector: 'css.topStrip',
+    geometry: ['h-13'],
   },
   {
-    file: CONVERSATION,
-    selector: '.header',
-    markup: 'client/ui-conversation/src/client/skeleton/ConversationHeader.tsx',
-    height: ['min-height', '76px'],
+    markup: 'client/ui-sidebar/src/client/SidebarRoot.tsx', selector: 'css.logoRow',
+    geometry: ['h-15'],
   },
   {
-    file: DOCKKIT,
-    selector: '.tabStrip',
-    markup: 'client/ui-dockkit/src/client/components/TabPanel.tsx',
-    height: ['height', '28px'],
-    inset: ['padding', '10px 6px 0 var(--dsh-dockkit-strip-inline-start, 10px)'],
+    markup: 'client/ui-conversation/src/client/skeleton/ConversationHeader.tsx', selector: 'HEADER_CLASS',
+    geometry: ['min-h-12'],
   },
   {
-    file: PLUGIN_MANAGER,
-    selector: '.pageHead',
-    markup: 'client/ui-plugin-manager/src/client/PluginManagerPage.tsx',
+    markup: 'client/ui-dockkit/src/client/components/TabPanel.tsx', selector: 'css.tabStrip',
+    geometry: ['h-7', '[padding:10px_6px_0_var(--dsh-dockkit-strip-inline-start,10px)]'],
   },
   {
-    file: PLUGIN_MANAGER,
-    selector: '.detailTop',
-    markup: 'client/ui-plugin-manager/src/client/PluginManagerPage.tsx',
+    markup: 'client/ui-plugin-manager/src/client/PluginManagerPage.tsx', selector: 'css.pageHead',
   },
   {
-    file: PLUGIN_MANAGER,
-    selector: '.moreHead',
-    markup: 'client/ui-plugin-manager/src/client/PluginManagerPage.tsx',
+    markup: 'client/ui-plugin-manager/src/client/PluginManagerPage.tsx', selector: 'css.detailTop',
   },
   {
-    file: PLATFORM_OVERLAY,
-    selector: '.header',
-    markup: 'client/ui-settings-account/src/client/PlatformOverlay.tsx',
-    height: ['height', '48px'],
+    markup: 'client/ui-plugin-manager/src/client/PluginManagerPage.tsx', selector: 'css.moreHead',
+  },
+  {
+    markup: 'client/ui-settings-account/src/client/PlatformOverlay.tsx', selector: 'h-12',
+    geometry: ['h-12'],
   },
 ]
 
@@ -148,11 +91,19 @@ function dragSelectors(css: string): string[] {
  * @returns one entry per declaring sheet, sorted by path, selectors in source order.
  */
 function dragOwners(): { file: string; selectors: string[] }[] {
+  const utilityOwners = packageFiles(name => /\.tsx?$/.test(name))
+    .filter(file => file.includes('/src/client/'))
+    .flatMap((file) => {
+      const source = readFileSync(file, 'utf8')
+      const selectors = source.match(/[^\s`"]*\[(?:-webkit-)?app-region:drag\]/g) ?? []
+      return selectors.length === 0 ? [] : [{ file: underPackages(file), selectors }]
+    })
   return packageStylesheets()
     .flatMap((file) => {
       const selectors = dragSelectors(readFileSync(file, 'utf8'))
       return selectors.length === 0 ? [] : [{ file: underPackages(file), selectors }]
     })
+    .concat(utilityOwners)
     .sort((left, right) => left.file.localeCompare(right.file))
 }
 
@@ -202,7 +153,7 @@ function openingTags(source: string): string[] {
  * @returns true when the tag names the row's class through any local alias.
  */
 function referencesRow(tag: string, row: ChromeRow): boolean {
-  return new RegExp(`[\\w$]+\\.${row.selector.slice(1)}\\b`).test(tag)
+  return tag.includes(row.selector)
 }
 
 /**
@@ -212,21 +163,6 @@ function referencesRow(tag: string, row: ChromeRow): boolean {
  */
 function underPackages(file: string): string {
   return file.slice(file.lastIndexOf('/packages/') + '/packages/'.length)
-}
-
-/**
- * One declaration's authored value.
- * @param file - stylesheet path relative to packages/.
- * @param selector - selector of the declaring rule.
- * @param property - declaration name.
- * @returns the value text, or undefined when the rule or declaration is absent.
- */
-function declaredValue(file: string, selector: string, property: string): string | undefined {
-  const path = packageStylesheets().find(candidate => candidate.endsWith(`/${file}`))
-  /* v8 ignore next -- the manifest names shipped stylesheets; a missing one is reported by the height assertion below. */
-  if (path === undefined) return undefined
-  const rule = parseRules(readFileSync(path, 'utf8')).find(candidate => candidate.selectors.includes(selector))
-  return rule?.declarations.find(([name]) => name === property)?.[1]
 }
 
 describe('window drag-region ownership', () => {
@@ -249,15 +185,19 @@ describe('window drag-region ownership', () => {
     ])
   })
 
-  it('declares every pinned chrome row at the height the manifest pins', () => {
+  it('keeps the pinned height and insets of each chrome row', async () => {
     for (const row of CHROME_ROWS) {
-      if (row.height === undefined) continue
-      expect(declaredValue(row.file, row.selector, row.height[0]), `${row.selector} ${row.height[0]}`)
-        .toBe(row.height[1])
-      if (row.inset !== undefined) {
-        expect(declaredValue(row.file, row.selector, row.inset[0]), `${row.selector} ${row.inset[0]}`)
-          .toBe(row.inset[1])
+      if (!row.geometry) continue
+      const path = join(PACKAGES_DIR, row.markup)
+      let utilities: string
+      if (row.selector.startsWith('css.')) {
+        const source = path.replace('TabPanel.tsx', 'dockkit.tsx').replace(/\.tsx$/, '.styles.ts')
+        const { default: styles } = await import(source) as { default: Record<string, string> }
+        utilities = styles[row.selector.slice(4)]!
+      } else {
+        utilities = readFileSync(path, 'utf8')
       }
+      for (const token of row.geometry) expect(utilities, row.markup).toContain(token)
     }
   })
 

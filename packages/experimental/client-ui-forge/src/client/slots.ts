@@ -12,7 +12,7 @@ import type { createReviewStore } from './review-page/review-store.ts'
 export interface ForgeChangesToolbarProps {
   /** The view the toolbar belongs to. */
   readonly target: ChangesTarget
-  /** `bar`: a 28px tool in the toolbar row; `menu`: `MenuItemButton` rows of the More menu a narrow toolbar folds entries into. */
+  /** `bar`: a 28px tool in the toolbar row; `menu`: `DropdownMenuItem` rows of the More menu a narrow toolbar folds entries into. */
   readonly form: 'bar' | 'menu'
   /** Close the More menu after a row acted; a no-op in the toolbar row. */
   readonly close: () => void

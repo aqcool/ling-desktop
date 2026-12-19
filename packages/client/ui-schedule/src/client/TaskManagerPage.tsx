@@ -3,10 +3,32 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ChangeEvent, MouseEvent } from 'react'
 import clsx from 'clsx'
 import {
-  Button, IconClockOutlineRegular, IconCloseOutlineRegular, IconEllipsisOutlineRegular, IconPlusOutlineRegular,
-  IconSearchOutlineRegular, IconTrashOutlineRegular, IconChevronDownOutlineRegular, IconEditOutlineRegular,
-  Input, Menu, MenuItemButton, Modal, ReferenceIconRegular, Tooltip,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+  DialogContent,
+  Dialog,
+  DialogFooter,
+  DialogHeader,
+  DialogDescription,
+  DialogTitle,
+  TooltipContent,
+  TooltipTrigger,
+  UiTooltip,
+  InputGroupAddon,
+  InputGroupInput,
+  InputGroup,
+  MenuNavigation,
+  DropdownMenu,
+  UiButton,
+  IconClockOutlineRegular,
+  IconCloseOutlineRegular,
+  IconEllipsisOutlineRegular,
+  IconPlusOutlineRegular,
+  IconSearchOutlineRegular,
+  IconTrashOutlineRegular,
+  IconChevronDownOutlineRegular,
+  IconEditOutlineRegular,
+  DropdownMenuItem,
+  ReferenceIconRegular,
+  DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { HostObservable, InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from '@deepseek-ai/dsh-client-ui-layout/client'
 import type { ScheduleId, ScheduleCatalogEntry, ScheduleCreateRequest } from '@deepseek-ai/dsh-schedule/client'
@@ -22,7 +44,7 @@ import { formatScheduleFrequency, nextRunParts, taskName, zoneLabel } from './sc
 import type { FrequencyZone } from './schedule-format.ts'
 import { ScheduleEmptyIllustration } from './ScheduleEmptyIllustration.tsx'
 import { ScheduleRecommendations } from './ScheduleRecommendations.tsx'
-import css from './TaskManagerPage.module.css'
+import { dialog, dialogContent, emptyHeading, emptyState, headingInset } from './task-styles.ts'
 
 /** Injected catalog and task actions for the management page. */
 export interface TaskManagerInjected extends TaskDetailInjected {
@@ -73,6 +95,7 @@ function TaskRow({ record, selectedId, detailId, frequencyZone, now, t, onSelect
 }) {
   // One pair per row: the same absolute stamp and distance reach
   // both halves, from one formatting call.
+  const muted = record.status !== 'active' && selectedId !== record.id
   const nextRunAt = taskNextRunAt(record)
   const nextRun = nextRunParts(nextRunAt, t('time.locale'), now, t)
   const select = useCallback((event: MouseEvent<HTMLButtonElement>): void => {
@@ -80,31 +103,30 @@ function TaskRow({ record, selectedId, detailId, frequencyZone, now, t, onSelect
   }, [onSelect, record.id])
   return (
     <li>
-      <Button
-        className={clsx(css.row, selectedId === record.id && css.selectedRow,
-          record.status !== 'active' && css.endedRow)}
+      <UiButton type="button" variant={selectedId === record.id ? 'secondary' : 'ghost'}
+        className="group h-auto w-full items-start justify-start gap-3 p-2 text-left whitespace-normal has-[>svg]:px-2"
         aria-label={taskName(record)}
         aria-describedby={`${detailId}-metadata-${record.id}`}
         aria-expanded={selectedId === record.id}
         aria-controls={selectedId === record.id ? detailId : undefined}
-        onClick={select}
-      >
-        <IconClockOutlineRegular className={css.rowGlyph} />
-        <span className={css.rowContent}>
-          <span className={css.rowTitle}>{taskName(record)}</span>
-          <span className={css.rowSummary} id={`${detailId}-metadata-${record.id}`}>
+        onClick={select}>
+        <IconClockOutlineRegular className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className={clsx('truncate font-medium leading-6', muted && 'text-muted-foreground group-hover:text-foreground')}>{taskName(record)}</span>
+          <span className={clsx('mt-0.5 block text-sm leading-5 wrap-anywhere [&>span+span]:before:px-0.5 [&>span+span]:before:content-["·"]',
+            muted ? 'text-muted-foreground group-hover:text-muted-foreground' : 'text-muted-foreground')} id={`${detailId}-metadata-${record.id}`}>
             {record.status !== 'active'
-              && <span className={css.metadata}>{t(`status.${record.status}`)}</span>}
-            <span className={css.metadata}>{formatScheduleFrequency(record, t, frequencyZone)}</span>
-            {record.status === 'active' && <span className={css.metadata}>
+              && <span>{t(`status.${record.status}`)}</span>}
+            <span>{formatScheduleFrequency(record, t, frequencyZone)}</span>
+            {record.status === 'active' && <span>
               {t('list.nextPrefix')}<time dateTime={nextRunAt}>
                 {nextRun.absolute}
               </time>
-              {' '}<span className={css.nextRunRelative}>{nextRun.relative}</span>
+              {' '}<span className="text-inherit">{nextRun.relative}</span>
             </span>}
           </span>
         </span>
-      </Button>
+      </UiButton>
     </li>
   )
 }
@@ -264,7 +286,7 @@ export function TaskManagerPage(props: TaskManagerPageProps) {
 
   return (
     <section
-      className={clsx(css.page, (selected !== undefined || manualOpen) && css.hasDetails)}
+      className="flex size-full min-h-0 min-w-0 overflow-hidden bg-background text-sm leading-[1.6] text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       aria-label={t('title')}
       data-testid="task-manager-page"
       onKeyDown={(event) => {
@@ -280,98 +302,119 @@ export function TaskManagerPage(props: TaskManagerPageProps) {
         closeDetails()
       }}
     >
-      <div className={css.listPane}>
-        <div className={css.pageScroll}>
-          <div className={css.pageContent}>
-            <div className={css.pageHeading}>
-              <h1 ref={headingRef} tabIndex={-1}>{t('title')}</h1>
-              <div className={css.creationActions}>
-                <span className={css.createGroup} role="group" aria-label={t('host.create')}>
-                  <Button variant="primary" size="sm" className={clsx(css.headerAction, css.createPrimary)} icon={<IconPlusOutlineRegular size={13} />}
-                    onClick={onNewTask}>{t('new.action')}</Button>
-                  <Menu open={createMenuOpen} onClose={closeCreateMenu} align="end" portal autoFocus
-                    listClassName={css.createMenu}
-                    anchor={<Button ref={createTriggerRef} variant="primary" size="sm" className={css.createMore} aria-label={t('host.createMethod')}
-                      aria-haspopup="menu" aria-expanded={createMenuOpen} onClick={toggleCreateMenu}>
-                      <IconChevronDownOutlineRegular size={12} />
-                    </Button>}>
-                    <MenuItemButton icon={<ReferenceIconRegular kind="session" size={14} />}
-                      onSelect={createFromChat}>{t('host.chatCreate')}</MenuItemButton>
-                    <MenuItemButton icon={<IconEditOutlineRegular size={14} />}
-                      onSelect={createFromMenu}>
-                      {t('host.manualCreate')}
-                    </MenuItemButton>
-                  </Menu>
-                </span>
+      <div className={clsx('flex min-h-0 min-w-0 flex-1 flex-col', (selected !== undefined || manualOpen) && 'max-[761px]:hidden')}>
+        <div className="min-h-0 flex-1 overflow-auto [scrollbar-gutter:stable] ">
+          <div className="mx-auto box-border flex min-h-full max-w-[calc(960px+2*clamp(24px,4vw,48px))] flex-col px-[clamp(24px,4vw,48px)] pb-12 max-md:px-5">
+            <header className={clsx('mb-6 flex flex-wrap items-center justify-between gap-4', headingInset)}>
+              <h1 className="m-0 min-w-0 max-w-full text-xl leading-7 font-medium" ref={headingRef} tabIndex={-1}>{t('title')}</h1>
+              <div className="inline-flex shrink-0" role="group" aria-label={t('host.create')}>
+                <UiButton type="button" size="sm" className="rounded-r-none leading-5" onClick={onNewTask}><IconPlusOutlineRegular size={13} />{t('new.action')}</UiButton>
+                <DropdownMenu open={createMenuOpen} modal={false}>
+                  <MenuNavigation open={createMenuOpen} onClose={closeCreateMenu} align="end" portal autoFocus
+                    listClassName="[&_[role=menuitem]]:gap-2.5 [&_[role=menuitem]]:px-3 [&_[role=menuitem]]:py-1.5"
+                    anchor={<UiButton type="button" size="sm" ref={createTriggerRef}
+                      className="w-8 rounded-l-none border-l border-primary-foreground/20 p-0 has-[>svg]:px-0"
+                      aria-label={t('host.createMethod')} aria-haspopup="menu" aria-expanded={createMenuOpen}
+                      onClick={toggleCreateMenu}>
+                      <IconChevronDownOutlineRegular className="size-3" size={12} />
+                    </UiButton>} entries={<>
+                      <DropdownMenuItem onSelect={createFromChat}>{<ReferenceIconRegular kind="session" size={14} />}{t('host.chatCreate')}</DropdownMenuItem>
+                      <DropdownMenuItem onSelect={createFromMenu}>{<IconEditOutlineRegular size={14} />}
+                        {t('host.manualCreate')}
+                      </DropdownMenuItem>
+                    </>}>
+                    {({ anchor, anchorProps, triggerProps, content }) => (
+                      <span {...anchorProps}>
+                        {anchor}
+                        {triggerProps !== undefined && <DropdownMenuTrigger asChild><span {...triggerProps} /></DropdownMenuTrigger>}
+                        {content !== undefined && <DropdownMenuContent {...content} />}
+                      </span>
+                    )}
+                  </MenuNavigation>
+                </DropdownMenu>
+              </div>
+            </header>
+            <div className="mb-3.5">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-2" role="group" aria-label={t('statusFilter.label')}>
+                {(['active', 'paused', 'ended', 'all'] as const).map((value) => {
+                  const buttonHandlers = { onClick: () => { setStatusFilter(value) } }
+                  return (
+                    <UiButton variant={statusFilter === value ? 'secondary' : 'ghost'} size="sm"
+                      key={value}
+                      type="button"
+                      className="inline-flex flex-none items-center py-0 leading-5.5 whitespace-nowrap"
+                      aria-pressed={statusFilter === value}
+                      {...buttonHandlers}
+                    >
+                      {t(value === 'all' ? 'statusFilter.all' : `status.${value}`)}
+                    </UiButton>
+                  )
+                })}
               </div>
             </div>
-            <div className={css.filters}>
-              <div className={css.filterTabs} role="group" aria-label={t('statusFilter.label')}>
-                {(['active', 'paused', 'ended', 'all'] as const).map(value => (
-                  <button
-                    key={value}
-                    type="button"
-                    className={clsx(css.filterTab, statusFilter === value && css.filterTabActive)}
-                    aria-pressed={statusFilter === value}
-                    onClick={() => { setStatusFilter(value) }}
-                  >
-                    {t(value === 'all' ? 'statusFilter.all' : `status.${value}`)}
-                  </button>
-                ))}
+            <div className="mb-4 flex items-center gap-2">
+              <div role="search" className="relative min-w-0 flex-1">
+                <InputGroup className="[&_input]:pr-9 [&_input]:text-sm [&_input]:shadow-none pointer-coarse:[&_input]:text-base [&_input]:placeholder:text-muted-foreground [&_input::-webkit-search-cancel-button]:hidden">
+                  <InputGroupInput
+                    type="search"
+                    aria-label={t('search.label')}
+                    placeholder={t('search.placeholder')}
+                    value={search}
+                    onChange={searchChanged} />
+                  <InputGroupAddon><IconSearchOutlineRegular size={14} /></InputGroupAddon>
+                </InputGroup>
+                {search !== '' && <UiButton type="button" variant="ghost" size="icon-sm" className="absolute top-1 right-1 has-[>svg]:px-0" aria-label={t('search.clear')} onClick={clearSearch}>
+                  <IconCloseOutlineRegular className="size-3.5" />
+                </UiButton>}
               </div>
+              {statusFilter !== 'active' && endedCount > 0 && <DropdownMenu open={clearMenu} modal={false}>
+                <MenuNavigation
+                  open={clearMenu}
+                  onClose={closeClearMenu}
+                  align="end"
+                  portal
+                  items={[{
+                    id: 'clear-inactive', label: t(clearing ? 'clear.pending' : 'clear.action'),
+                    icon: <IconTrashOutlineRegular />, danger: true,
+                    disabled: clearing || status !== 'ready',
+                  }]}
+                  onSelect={openClearConfirm}
+                  anchor={<UiTooltip disabled={clearMenu}>
+                    <TooltipTrigger asChild>
+                      <UiButton type="button" variant={clearMenu ? 'secondary' : 'outline'}
+                        ref={clearTriggerRef}
+                        size="icon" className="has-[>svg]:px-0"
+                        aria-label={t('list.more')}
+                        aria-haspopup="menu"
+                        aria-expanded={clearMenu}
+                        aria-busy={clearing}
+                        onClick={toggleClearMenu}>
+                        <IconEllipsisOutlineRegular />
+                      </UiButton>
+                    </TooltipTrigger>
+                    <TooltipContent side="bottom" portal>{t('list.more')}</TooltipContent>
+                  </UiTooltip>} >
+                  {({ anchor, anchorProps, triggerProps, content }) => (
+                    <span {...anchorProps}>
+                      {anchor}
+                      {triggerProps !== undefined && <DropdownMenuTrigger asChild><span {...triggerProps} /></DropdownMenuTrigger>}
+                      {content !== undefined && <DropdownMenuContent {...content} />}
+                    </span>
+                  )}
+                </MenuNavigation>
+              </DropdownMenu>}
             </div>
-            <div className={css.searchTools}>
-              <div className={css.searchField}>
-                <Input
-                  type="search"
-                  icon={<IconSearchOutlineRegular />}
-                  aria-label={t('search.label')}
-                  placeholder={t('search.placeholder')}
-                  value={search}
-                  onChange={searchChanged}
-                />
-                {search !== '' && <Button size="sm" className={css.searchClear} aria-label={t('search.clear')} onClick={clearSearch}>
-                  <IconCloseOutlineRegular />
-                </Button>}
-              </div>
-              {statusFilter !== 'active' && endedCount > 0 && <Menu
-                open={clearMenu}
-                onClose={closeClearMenu}
-                align="end"
-                portal
-                items={[{
-                  id: 'clear-inactive', label: t(clearing ? 'clear.pending' : 'clear.action'),
-                  icon: <IconTrashOutlineRegular />, danger: true,
-                  disabled: clearing || status !== 'ready',
-                }]}
-                onSelect={openClearConfirm}
-                anchor={<Tooltip label={t('list.more')} side="bottom" portal disabled={clearMenu}>
-                  <Button
-                    ref={clearTriggerRef}
-                    variant="outline"
-                    className={css.catalogMore}
-                    aria-label={t('list.more')}
-                    aria-haspopup="menu"
-                    aria-expanded={clearMenu}
-                    aria-busy={clearing}
-                    onClick={toggleClearMenu}
-                  >
-                    <IconEllipsisOutlineRegular />
-                  </Button>
-                </Tooltip>}
-              />}
-            </div>
-            <div className={clsx(css.list, showRecommendations && css.listWithRecommendations)}>
+            <div className="flex flex-[1_0_auto] flex-col">
               {selected === undefined && <CatalogFeedback status={status} populated={rows.length > 0} onRetry={onRetry} t={t} />}
-              {status === 'ready' && rows.length === 0 && <div className={css.empty} role="status">
-                <ScheduleEmptyIllustration className={css.emptyIllustration} />
-                <h2>{t(emptyTitle)}</h2>
-                <Button variant="outline" className={css.emptyAction} onClick={createFromEmptyState}>
+              {status === 'ready' && rows.length === 0 && <div className={clsx(emptyState, !showRecommendations && 'min-h-[280px] flex-1 justify-center')} role="status">
+                <ScheduleEmptyIllustration className="mb-3 h-auto w-[110px] max-w-full flex-none" />
+                <h2 className={emptyHeading}>{t(emptyTitle)}</h2>
+                <UiButton type="button" variant="outline" className="mt-4" onClick={createFromEmptyState}>
                   {t('empty.action')}
-                </Button>
+                </UiButton>
               </div>}
               {showRecommendations && <ScheduleRecommendations t={t} onUse={onUseRecommendation} />}
-              <ul className={css.listRows} aria-label={t('list.label')} aria-busy={status === 'loading'}>
+              <ul className="m-0 flex list-none flex-col gap-0.5 p-0" aria-label={t('list.label')} aria-busy={status === 'loading'}>
                 {rows.map(record => (
                   <TaskRow key={record.id} record={record} selectedId={selectedId} detailId={detailId}
                     frequencyZone={frequencyZone} now={now} t={t} onSelect={selectRow} />
@@ -389,30 +432,26 @@ export function TaskManagerPage(props: TaskManagerPageProps) {
         onDeleted={closeDetails}
         onClose={closeDetails}
       />}
-      <Modal
-        className={css.confirmDialog as string}
-        contentClassName={css.confirmContent as string}
-        open={clearConfirm}
-        title={t('clear.title', { count: endedCount })}
-        description={t('clear.description')}
-        closeLabel={t('clear.close')}
-        // Dismissal waits for the settled removal: the confirmation is the only
-        // place that states the operation is still running.
-        onClose={closeClearConfirm}
-        footer={<div className={css.confirmActions}>
-          <Button variant="outline" disabled={clearing} onClick={dismissClearConfirm}>
-            {t('delete.cancel')}
-          </Button>
-          <Button
-            variant="outline"
-            className={css.deleteButton}
-            aria-disabled={clearing}
-            onClick={confirmClearEnded}
-          >
-            {t(clearing ? 'clear.pending' : 'clear.confirm')}
-          </Button>
-        </div>}
-      />
+      <Dialog open={clearConfirm} onOpenChange={closeClearConfirm}>
+        <DialogContent aria-label={t('clear.title', { count: endedCount })} closeLabel={t('clear.close')} className={'flex max-h-[calc(100dvh-48px)] flex-col overflow-hidden ' + (dialog)}>
+          <div className={dialogContent}>
+            <DialogHeader className="pr-6">
+              <DialogTitle>{t('clear.title', { count: endedCount })}</DialogTitle>
+              <DialogDescription>{t('clear.description')}</DialogDescription>
+            </DialogHeader>
+          </div>
+          <DialogFooter><div className="flex flex-wrap justify-end gap-2">
+            <UiButton type="button" variant="outline" disabled={clearing} onClick={dismissClearConfirm}>
+              {t('delete.cancel')}
+            </UiButton>
+            <UiButton type="button" variant="destructive"
+              aria-disabled={clearing}
+              onClick={confirmClearEnded}>
+              {t(clearing ? 'clear.pending' : 'clear.confirm')}
+            </UiButton>
+          </div></DialogFooter>
+        </DialogContent>
+      </Dialog>
 
     </section>
   )

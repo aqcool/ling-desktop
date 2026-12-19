@@ -2,11 +2,9 @@ import { useCallback, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import clsx from 'clsx'
 import {
-  IconChevronDownOutlineRegular, Menu, PermissionIconAutoReviewMedium, PermissionIconAutoReviewRegular,
-  PermissionIconFullAccessMedium, PermissionIconFullAccessRegular, PermissionIconReadOnlyMedium,
-  PermissionIconReadOnlyRegular, PermissionIconWorkspaceWriteMedium, PermissionIconWorkspaceWriteRegular,
-  RiskConfirmation,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+  MenuNavigation, DropdownMenu, UiButton, IconChevronDownOutlineRegular, PermissionIconAutoReviewMedium, PermissionIconAutoReviewRegular,
+  PermissionIconFullAccessMedium, PermissionIconFullAccessRegular, PermissionIconReadOnlyMedium, PermissionIconReadOnlyRegular,
+  PermissionIconWorkspaceWriteMedium, PermissionIconWorkspaceWriteRegular, RiskConfirmation, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { MenuEntry } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type {
   HostObservable, InjectFace, PropsLocale, PropsRuntime,
@@ -22,7 +20,14 @@ import {
   displayPermissionPreset,
   FULL_ACCESS_PRESET as FULL_ACCESS,
 } from './presentation.ts'
-import css from './PermissionSelect.module.css'
+
+const TRIGGER_CLASS = 'inline-flex h-7 min-w-0 max-w-[220px] items-center gap-1 pr-1 pl-3 disabled:cursor-default'
+const TRIGGER_ICON_CLASS = 'inline-flex flex-none [&_svg]:size-4'
+const TRIGGER_LABEL_CLASS = 'min-w-0 truncate'
+const OPTION_LABEL_CLASS = 'inline-flex min-w-0 max-w-full items-center gap-1'
+const OPTION_LABEL_TEXT_CLASS = 'min-w-0 truncate'
+const BADGE_CLASS = 'flex-none text-xs font-medium leading-[10px] tracking-[0.2px] text-muted-foreground'
+const CHEVRON_CLASS = 'inline-flex flex-none text-muted-foreground transition-transform duration-120 ease-out'
 
 /* Permission glyphs follow currentColor so the trigger and menu rows tint the
    shared product artwork with their own text color. */
@@ -146,9 +151,9 @@ export function PermissionSelect({
       label: badge === undefined
         ? label
         : (
-          <span className={css.optionLabel} aria-label={`${label} ${badge}`}>
-            <span className={css.optionLabelText}>{label}</span>
-            <span className={css.badge}>{badge}</span>
+          <span className={OPTION_LABEL_CLASS} aria-label={`${label} ${badge}`}>
+            <span className={OPTION_LABEL_TEXT_CLASS}>{label}</span>
+            <span className={BADGE_CLASS}>{badge}</span>
           </span>
         ),
       ...icon === undefined ? {} : { icon },
@@ -169,35 +174,47 @@ export function PermissionSelect({
     ? t('auto.confirm.enable')
     : t('confirm.enable')
 
+  const triggerGlyph = permissionGlyph(currentValue, 'trigger')
+
+  const modeHandlers = { onClick: () => { setOpen(!open) } }
   return (
     <>
-      <Menu
-        open={open}
-        items={items}
-        selectedId={currentValue}
-        onSelect={choose}
-        onClose={closeMenu}
-        side="top"
-        portal
-        anchor={
-          <button
-            type="button"
-            className={css.trigger}
-            aria-label={t('mode', { name: currentLabel })}
-            title={current === undefined ? undefined : optionDescription(current, t)}
-            disabled={locked || busy}
-            onClick={() => { setOpen(!open) }}
-          >
-            {permissionGlyph(currentValue, 'trigger') !== undefined && (
-              <span className={css.triggerIcon} aria-hidden>{permissionGlyph(currentValue, 'trigger')}</span>
-            )}
-            <span className={css.triggerLabel}>{currentLabel}</span>
-            <span className={clsx(css.chevron, open && css.chevronOpen)} aria-hidden>
-              <IconChevronDownOutlineRegular />
+      <DropdownMenu open={open} modal={false}>
+        <MenuNavigation
+          open={open}
+          items={items}
+          selectedId={currentValue}
+          onSelect={choose}
+          onClose={closeMenu}
+          side="top"
+          portal
+          anchor={
+            <UiButton variant="ghost" size="sm"
+              type="button"
+              className={TRIGGER_CLASS}
+              aria-label={t('mode', { name: currentLabel })}
+              title={current === undefined ? undefined : optionDescription(current, t)}
+              disabled={locked || busy}
+              {...modeHandlers}
+            >
+              {triggerGlyph !== undefined && (
+                <span className={TRIGGER_ICON_CLASS} aria-hidden>{triggerGlyph}</span>
+              )}
+              <span className={clsx(TRIGGER_LABEL_CLASS, triggerGlyph !== undefined && '@max-[460px]:hidden')}>{currentLabel}</span>
+              <span className={clsx(CHEVRON_CLASS, open && 'rotate-180')} aria-hidden>
+                <IconChevronDownOutlineRegular />
+              </span>
+            </UiButton>
+          } >
+          {({ anchor, anchorProps, triggerProps, content }) => (
+            <span {...anchorProps}>
+              {anchor}
+              {triggerProps !== undefined && <DropdownMenuTrigger asChild><span {...triggerProps} /></DropdownMenuTrigger>}
+              {content !== undefined && <DropdownMenuContent {...content} />}
             </span>
-          </button>
-        }
-      />
+          )}
+        </MenuNavigation>
+      </DropdownMenu>
       {confirmation !== null && (
         <RiskConfirmation
           open

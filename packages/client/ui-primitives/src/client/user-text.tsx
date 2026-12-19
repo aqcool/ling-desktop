@@ -1,10 +1,11 @@
 /** Inline text and reference presentation; business rules supply resolved JSON data and actions. */
+import { useCallback } from 'react'
+import { Button as UiButton } from './components/ui/button.tsx'
 import type { HTMLAttributes } from 'react'
 import type { ReactNode } from 'react'
 import clsx from 'clsx'
 import { ReferenceIconRegular, type ReferenceIconKind } from './ReferenceIcon.tsx'
-import css from './user-text.module.css'
-import markdownCss from './markdown/MarkdownText.module.css'
+import markdownCss from './markdown/MarkdownText.styles.ts'
 
 /** Plain text follows the wrapping and typography of its host. */
 export interface UserTextRunProps {
@@ -17,7 +18,7 @@ export interface UserTextRunProps {
  * @returns one inline run without Markdown or reference recognition.
  */
 export function UserTextRun({ text }: UserTextRunProps): ReactNode {
-  return <span className={css.plainRun}>{text}</span>
+  return <span className="[font-size:inherit] [line-height:inherit]">{text}</span>
 }
 
 /** Presentation selected by a reference renderer, independent of its matching grammar. */
@@ -42,10 +43,17 @@ export function ReferenceChip({
 }: ReferenceChipProps): ReactNode {
   const slash = appearance === 'skill' || appearance === 'command'
   const contents = <>
-    {!slash && <ReferenceIconRegular kind={appearance} size={16} className={css.refIcon} />}
+    {!slash && <ReferenceIconRegular kind={appearance} size={16} className="w-[1em] h-[1em] mr-1 align-[-0.125em]" />}
     {label}
   </>
-  const className = clsx(css.refChip, slash && css.slashChip)
+  const className = clsx(
+    'inline max-w-full mx-0.5 text-primary [white-space:inherit] [overflow-wrap:anywhere] [text-align:inherit]',
+    slash && '[font-family:var(--font-mono)]',
+  )
+  const handleButtonClick = useCallback<NonNullable<React.ComponentProps<typeof UiButton>['onClick']>>((event) => {
+    if (event.detail > 1 || (event.detail !== 0 && event.currentTarget.ownerDocument.getSelection()?.isCollapsed === false)) return
+    onActivate?.()
+  }, [onActivate])
   return onActivate === undefined
     ? <span
       {...contextMenuProps}
@@ -53,15 +61,12 @@ export function ReferenceChip({
       data-ref-chip={appearance}
       title={title}
     >{contents}</span>
-    : <button
+    : <UiButton variant="ghost" size="sm"
       type="button"
       {...contextMenuProps}
       className={clsx(className, markdownCss.fileMention)}
       data-ref-chip={appearance}
       title={title}
-      onClick={(event) => {
-        if (event.detail > 1 || (event.detail !== 0 && event.currentTarget.ownerDocument.getSelection()?.isCollapsed === false)) return
-        onActivate()
-      }}
-    >{contents}</button>
+      onClick={handleButtonClick}
+    >{contents}</UiButton>
 }

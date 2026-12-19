@@ -10,13 +10,15 @@ import type {
   IncompatiblePlugin, PluginUpdateResult, PluginUpdateStep, PluginVersion, PluginVersionList, Registry, RegistryAttempt,
 } from '@deepseek-ai/dsh-api-remotes/client'
 import {
-  Button, Checkbox, IconCheckOutlineRegular, IconChevronDownOutlineRegular, IconChevronRightOutlineRegular, IconCloseOutlineRegular,
-  IconDownloadOutlineRegular, IconRefreshOutlineRegular, IconWarningOutlineRegular, Modal, StateDot, Tag, Tooltip,
+  DialogContent, Dialog, DialogFooter, DialogHeader, DialogTitle, UiCheckbox, UiLabel, TooltipContent, TooltipTrigger,
+  UiTooltip, UiButton, IconCheckOutlineRegular, IconChevronDownOutlineRegular, IconChevronRightOutlineRegular,
+  IconCloseOutlineRegular, IconDownloadOutlineRegular, IconRefreshOutlineRegular, IconWarningOutlineRegular,
+  StateDot, Tag,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { failedChange, installable, pendingUpdateBuilds, updateCandidate, type PackageView, type UpdateSource, type UpdateState, type VersionCheck } from './manager-store.ts'
 import { managementText, registryText, restartText, type Translate } from './presentation.ts'
 import { BuildApproval } from './BuildApproval.tsx'
-import css from './PluginManagerPage.module.css'
+import css from './PluginManagerPage.styles.ts'
 
 /** The tone of a summary or outcome glyph. */
 type Tone = 'info' | 'success' | 'warn' | 'error' | 'neutral'
@@ -154,15 +156,12 @@ function VersionRow({ version, installed, t, busy, onUpdate }: {
       {date === undefined ? null : <span className={css.versionDate}>{date}</span>}
       <span className={css.versionAction}>
         {usable && version.version !== installed ? (
-          <Button
-            variant={updateVariant(version)}
-            size="sm"
+          <UiButton type="button" variant={updateVariant(version)} size="sm"
             disabled={busy}
             aria-label={t('versionsUpdateLabel', { version: version.version })}
-            onClick={update}
-          >
+            onClick={update}>
             {t('update')}
-          </Button>
+          </UiButton>
         ) : null}
       </span>
     </li>
@@ -200,6 +199,9 @@ function VersionList({ list, checkedAt, t, busy, onUpdate }: {
   const [prereleases, setPrereleases] = useState(false)
   const shown = list.versions.filter(version => prereleases || !version.prerelease)
   const fallback = list.attempts.length > 1 ? list.attempts[0] : undefined
+  const checkboxHandlers = {
+    onCheckedChange: (value) => { setPrereleases(value === true) },
+  } satisfies React.ComponentProps<typeof UiCheckbox>
   return (
     <div className={css.versionBody}>
       <ul className={css.versionRows}>
@@ -216,9 +218,12 @@ function VersionList({ list, checkedAt, t, busy, onUpdate }: {
           <dd>
             {registryName(list.registry, t)}
             {fallback === undefined ? null : (
-              <Tooltip label={t('versionsFallbackHint', { registry: registryName(fallback.registry, t) })} side="top" portal>
-                <span className={css.versionHint} tabIndex={0}><Tag className={css.statusTag} tone="outline">{t('versionsFallbackTag')}</Tag></span>
-              </Tooltip>
+              <UiTooltip>
+                <TooltipTrigger asChild>
+                  <span className={css.versionHint} tabIndex={0}><Tag className={css.statusTag} tone="outline">{t('versionsFallbackTag')}</Tag></span>
+                </TooltipTrigger>
+                <TooltipContent side="top" portal>{t('versionsFallbackHint', { registry: registryName(fallback.registry, t) })}</TooltipContent>
+              </UiTooltip>
             )}
           </dd>
         </dl>
@@ -228,7 +233,10 @@ function VersionList({ list, checkedAt, t, busy, onUpdate }: {
         </dl>
         <span className={css.versionSpacer} />
         {list.versions.some(version => version.prerelease)
-          ? <Checkbox checked={prereleases} onChange={setPrereleases} label={t('versionsShowPrerelease')} />
+          ? <UiLabel>
+            <UiCheckbox checked={prereleases} {...checkboxHandlers} />
+            {t('versionsShowPrerelease')}
+          </UiLabel>
           : null}
       </div>
     </div>
@@ -266,27 +274,29 @@ export function VersionSection({ pkg, check, t, busy, onEnsure, onCheck, onUpdat
       {summary.sub === undefined ? null : <span className={css.versionSummarySub}>{summary.sub}</span>}
     </span>
   )
+  const buttonHandlers = { onClick: () => { setOpen(!open) } }
+  const buttonHandlers2 = { onClick: () => { setOpen(!open) } }
   return (
     <section className={css.detailSection} data-plugin-versions>
       <div className={css.sectionHead}>
         <h4 className={css.sectionTitle}>{t('versionsTitle')}</h4>
         <span className={css.versionSpacer} />
         {refused === undefined ? (
-          <Button variant="ghost" size="sm" icon={<IconRefreshOutlineRegular size={13} />} disabled={check?.phase !== 'done'} onClick={onCheck}>
+          <UiButton type="button" variant="ghost" size="sm" disabled={check?.phase !== 'done'} onClick={onCheck}><IconRefreshOutlineRegular size={13} />
             {t('versionsRecheck')}
-          </Button>
+          </UiButton>
         ) : null}
       </div>
       <div className={css.versionPanel}>
         {listed !== undefined && summary.newer > 0 ? (
-          <button type="button" className={css.versionSummary} aria-expanded={expanded} onClick={() => { setOpen(!open) }}>
+          <UiButton variant="ghost" size="sm" type="button" className={css.versionSummary} aria-expanded={expanded} {...buttonHandlers}>
             <Glyph tone={summary.tone}>{summary.glyph}</Glyph>
             {text}
             <span className={css.versionSummaryEnd}>
               {expanded ? t('versionsCollapse') : t('versionsNewerCount', { count: String(summary.newer) })}
               <IconChevronDownOutlineRegular className={css.detailsChevron} aria-hidden="true" />
             </span>
-          </button>
+          </UiButton>
         ) : (
           <div className={css.versionSummary} role="status">
             <Glyph tone={summary.tone}>{summary.glyph}</Glyph>
@@ -294,12 +304,12 @@ export function VersionSection({ pkg, check, t, busy, onEnsure, onCheck, onUpdat
             {refused === undefined ? null : (
               <span className={css.versionSummaryEnd}>
                 {unfolds ? (
-                  <button type="button" className={css.detailsToggle} aria-expanded={expanded} onClick={() => { setOpen(!open) }}>
+                  <UiButton variant="ghost" size="sm" type="button" className={css.detailsToggle} aria-expanded={expanded} {...buttonHandlers2}>
                     {t('versionsDetails')}
                     <IconChevronDownOutlineRegular className={css.detailsChevron} aria-hidden="true" />
-                  </button>
+                  </UiButton>
                 ) : null}
-                <Button variant="outline" size="sm" onClick={onCheck}>{t('retry')}</Button>
+                <UiButton type="button" variant="outline" size="sm" onClick={onCheck}>{t('retry')}</UiButton>
               </span>
             )}
           </div>
@@ -412,75 +422,77 @@ export function UpdateDialog({ update, title, t, onRun, onClose, onToggleOutput,
   const approvedBuilds = target !== undefined && !failedChange(target) ? target.approvedBuilds ?? [] : []
   const closeDialog = useCallback((): void => { if (!running) onClose() }, [onClose, running])
   return (
-    <Modal
-      open
-      onClose={closeDialog}
-      title={t('updateTitle', { name: title })}
-      closeLabel={t('close')}
-      className={css.updateDialog as string}
-      contentClassName={css.updateContent as string}
-      footer={update.phase === 'confirm' ? (
-        <>
-          <Button variant="outline" onClick={onClose}>{t('cancel')}</Button>
-          <Button variant="primary" onClick={onRun}>{t('update')}</Button>
-        </>
-      ) : running
-        ? <Button variant="outline" disabled>{t('updateRunning')}</Button>
-        // The approval's own button is the primary action while it is offered.
-        : <Button variant={pendingBuilds.length > 0 ? 'outline' : 'primary'} onClick={onClose}>{t('updateFinish')}</Button>}
-    >
-      <div className={css.updateBody} data-plugin-update={update.phase}>
-        {update.phase === 'confirm' ? (
-          <>
-            <div className={css.updateVersions}>
-              <span className={css.versionNumber} data-old="">{update.from}</span>
-              <IconChevronRightOutlineRegular size={14} aria-hidden="true" />
-              <span className={css.versionNumber}>{update.to}</span>
+    <Dialog open onOpenChange={closeDialog}>
+      <DialogContent aria-label={t('updateTitle', { name: title })} aria-describedby={undefined} closeLabel={t('close')} className={'flex max-h-[calc(100dvh-48px)] flex-col overflow-hidden ' + (css.updateDialog)}>
+        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
+          <DialogHeader className="pr-6">
+            <DialogTitle>{t('updateTitle', { name: title })}</DialogTitle>
+          </DialogHeader>
+          <div className={css.updateContent}>
+            <div className={css.updateBody} data-plugin-update={update.phase}>
+              {update.phase === 'confirm' ? (
+                <>
+                  <div className={css.updateVersions}>
+                    <span className={css.versionNumber} data-old="">{update.from}</span>
+                    <IconChevronRightOutlineRegular size={14} aria-hidden="true" />
+                    <span className={css.versionNumber}>{update.to}</span>
+                  </div>
+                  <dl className={css.versionFact}>
+                    <dt>{t('updateSource')}</dt>
+                    <dd>{sourceName(update.source, t)}</dd>
+                  </dl>
+                  <p className={css.updateText}>{t('updateDescription', { from: update.from, to: update.to })}</p>
+                </>
+              ) : (
+                <>
+                  {outcome === undefined ? null : (
+                    <div className={css.updateOutcome} role="status">
+                      <Glyph tone={outcome.tone}>{outcome.glyph}</Glyph>
+                      <span className={css.versionSummaryText}>
+                        <span className={css.versionSummaryTitle}>{outcome.title}</span>
+                        <span className={css.versionSummarySub}>{outcome.detail}</span>
+                      </span>
+                    </div>
+                  )}
+                  {pendingBuilds.length > 0 ? <BuildApproval names={pendingBuilds} t={t} onApprove={onApproveBuilds} /> : null}
+                  {approvedBuilds.length > 0
+                    ? <p className={css.result} role="status">{t('installDoneApproved', { names: approvedBuilds.join(', ') })}</p>
+                    : null}
+                  {output === undefined ? null : (
+                    <>
+                      <UiButton variant="ghost" size="sm" type="button" className={css.detailsToggle} aria-expanded={update.outputOpen} onClick={onToggleOutput}>
+                        {t('updateOutput')}
+                        <IconChevronDownOutlineRegular className={css.detailsChevron} aria-hidden="true" />
+                      </UiButton>
+                      {update.outputOpen ? <pre className={css.updateOutput}>{output}</pre> : null}
+                    </>
+                  )}
+                  <ol className={css.updateSteps}>
+                    {steps.map((step, index) => {
+                      const state = stepState(step, update, index === steps.length - 1)
+                      return (
+                        <li key={step} className={css.updateStep} data-state={state}>
+                          <span className={css.updateStepDot} aria-hidden="true">{STEP_GLYPHS[state]}</span>
+                          <span>{stepLabel(step, update, t)}</span>
+                        </li>
+                      )
+                    })}
+                  </ol>
+                </>
+              )}
             </div>
-            <dl className={css.versionFact}>
-              <dt>{t('updateSource')}</dt>
-              <dd>{sourceName(update.source, t)}</dd>
-            </dl>
-            <p className={css.updateText}>{t('updateDescription', { from: update.from, to: update.to })}</p>
-          </>
-        ) : (
+          </div>
+        </div>
+        <DialogFooter>{update.phase === 'confirm' ? (
           <>
-            {outcome === undefined ? null : (
-              <div className={css.updateOutcome} role="status">
-                <Glyph tone={outcome.tone}>{outcome.glyph}</Glyph>
-                <span className={css.versionSummaryText}>
-                  <span className={css.versionSummaryTitle}>{outcome.title}</span>
-                  <span className={css.versionSummarySub}>{outcome.detail}</span>
-                </span>
-              </div>
-            )}
-            {pendingBuilds.length > 0 ? <BuildApproval names={pendingBuilds} t={t} onApprove={onApproveBuilds} /> : null}
-            {approvedBuilds.length > 0
-              ? <p className={css.result} role="status">{t('installDoneApproved', { names: approvedBuilds.join(', ') })}</p>
-              : null}
-            {output === undefined ? null : (
-              <>
-                <button type="button" className={css.detailsToggle} aria-expanded={update.outputOpen} onClick={onToggleOutput}>
-                  {t('updateOutput')}
-                  <IconChevronDownOutlineRegular className={css.detailsChevron} aria-hidden="true" />
-                </button>
-                {update.outputOpen ? <pre className={css.updateOutput}>{output}</pre> : null}
-              </>
-            )}
-            <ol className={css.updateSteps}>
-              {steps.map((step, index) => {
-                const state = stepState(step, update, index === steps.length - 1)
-                return (
-                  <li key={step} className={css.updateStep} data-state={state}>
-                    <span className={css.updateStepDot} aria-hidden="true">{STEP_GLYPHS[state]}</span>
-                    <span>{stepLabel(step, update, t)}</span>
-                  </li>
-                )
-              })}
-            </ol>
+            <UiButton type="button" variant="outline" onClick={onClose}>{t('cancel')}</UiButton>
+            <UiButton type="button" onClick={onRun}>{t('update')}</UiButton>
           </>
-        )}
-      </div>
-    </Modal>
+        ) : running
+          ? <UiButton type="button" variant="outline" disabled>{t('updateRunning')}</UiButton>
+        // The approval's own button is the primary action while it is offered.
+          : <UiButton type="button" variant={pendingBuilds.length > 0 ? 'outline' : 'default'} onClick={onClose}>{t('updateFinish')}</UiButton>}</DialogFooter>
+      </DialogContent>
+    </Dialog>
   )
 }

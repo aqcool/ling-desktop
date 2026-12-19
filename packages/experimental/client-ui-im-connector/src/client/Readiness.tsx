@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { StateDot } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { ImBotId, ImBotReadinessView } from '../types.ts'
 import { failureText, isAwaitingIssue, issueText, type Translate } from './copy.ts'
-import css from './Dialog.module.css'
+import css from './Dialog.styles.ts'
 
 /** One readiness check as a dialog holds it. */
 export type ReadinessCheck =

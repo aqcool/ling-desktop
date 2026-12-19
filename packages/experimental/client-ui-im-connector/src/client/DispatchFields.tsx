@@ -1,11 +1,11 @@
 /** The agent that answers a bot: its dispatcher's preset, model and working directory, or none until the user sets them. */
 import { useCallback, useEffect, useState } from 'react'
-import { Button, IconFolderOpenOutlineRegular, Menu, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { TooltipContent, UiButton, TooltipTrigger, UiTooltip, MenuNavigation, DropdownMenu, IconFolderOpenOutlineRegular, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { ImBotDispatchView } from '../types.ts'
 import type { Translate } from './copy.ts'
 import { ChoiceField, TextField, type ChoiceGroup } from './DialogParts.tsx'
 import type { DispatchChoices } from './model.ts'
-import css from './Dialog.module.css'
+import css from './Dialog.styles.ts'
 
 /** The dispatcher as a dialog holds it; every field empty means the bot has none. */
 export interface DispatchDraft {
@@ -160,25 +160,38 @@ export function DispatchFields({ t, draft, onChange, loadChoices, workspaces, sh
         <TextField label={t('cwd')} value={draft.cwd} placeholder={t('cwdPlaceholder')} onChange={setCwd}
           problem={showProblem && problem !== undefined ? t(problem) : undefined}
           end={workspaces.length === 0 ? undefined : (
-            <Menu open={workspaceMenu} onClose={closeWorkspaceMenu} align="end" portal autoFocus
-              items={workspaces.map(workspace => ({
-                id: workspace.path,
-                label: (
-                  <span className={css.workspaceItem}>
-                    <span>{workspace.title}</span>
-                    <span className={css.workspacePath}>{workspace.path}</span>
+            <DropdownMenu open={workspaceMenu} modal={false}>
+              <MenuNavigation open={workspaceMenu} onClose={closeWorkspaceMenu} align="end" portal autoFocus
+                items={workspaces.map(workspace => ({
+                  id: workspace.path,
+                  label: (
+                    <span className={css.workspaceItem}>
+                      <span>{workspace.title}</span>
+                      <span className={css.workspacePath}>{workspace.path}</span>
+                    </span>
+                  ),
+                }))}
+                onSelect={selectWorkspace}
+                anchor={(
+                  <UiTooltip disabled={workspaceMenu}>
+                    <TooltipTrigger asChild>
+                      <UiButton type="button" variant="outline" className={css.pathButton} aria-label={t('cwdWorkspaces')} aria-haspopup="menu"
+                        aria-expanded={workspaceMenu} onClick={toggleWorkspaceMenu}>
+                        <IconFolderOpenOutlineRegular size={16} />
+                      </UiButton>
+                    </TooltipTrigger>
+                    <TooltipContent side="top" portal>{t('cwdWorkspaces')}</TooltipContent>
+                  </UiTooltip>
+                )} >
+                {({ anchor, anchorProps, triggerProps, content }) => (
+                  <span {...anchorProps}>
+                    {anchor}
+                    {triggerProps !== undefined && <DropdownMenuTrigger asChild><span {...triggerProps} /></DropdownMenuTrigger>}
+                    {content !== undefined && <DropdownMenuContent {...content} />}
                   </span>
-                ),
-              }))}
-              onSelect={selectWorkspace}
-              anchor={(
-                <Tooltip label={t('cwdWorkspaces')} side="top" portal disabled={workspaceMenu}>
-                  <Button variant="outline" className={css.pathButton} aria-label={t('cwdWorkspaces')} aria-haspopup="menu"
-                    aria-expanded={workspaceMenu} onClick={toggleWorkspaceMenu}>
-                    <IconFolderOpenOutlineRegular size={16} />
-                  </Button>
-                </Tooltip>
-              )} />
+                )}
+              </MenuNavigation>
+            </DropdownMenu>
           )} />
       </div>
     </section>

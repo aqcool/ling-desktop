@@ -1,12 +1,77 @@
 /** `settings.theme` namespace dictionaries (the Appearance and font settings rows' copy). */
 
+const zhAppearance = {
+  running: '运行中', waiting: '等待确认',
+  'appearance.interfaceTitle': '视觉风格',
+  'appearance.interfaceDescription': '选择应用中显示的颜色和字体',
+  'appearance.codeTitle': '代码设置',
+  'appearance.codeDescription': '设置代码主题和显示方式。代码字号可在「更多字体设置」中调整。',
+  'themeMode': '颜色模式',
+  'themeModeDescription': '使用浅色或深色模式，或跟随系统设置',
+  'applicationIcon': '应用图标',
+  'applicationIconDescription': '更换程序坞或窗口中的 Ling 图标。',
+  'applicationIcon.fold-indigo': '折面 · 靛蓝',
+  'applicationIcon.fold-coral': '折面 · 珊瑚',
+  'applicationIcon.relay-dark': '接力 · 深色',
+  'applicationIcon.relay-light': '接力 · 浅色',
+  'uiFontSize': '界面字号',
+  'uiFontSizeDescription': '调整应用界面的文字大小，图标和布局尺寸不受影响。',
+  'lightTheme': '浅色代码主题',
+  'lightThemeDescription': '浅色界面下代码内容使用的高亮主题。',
+  'darkTheme': '深色代码主题',
+  'darkThemeDescription': '深色界面下代码内容使用的高亮主题。',
+  'showLineNumbers': '显示行号',
+  'showLineNumbersDescription': '在代码内容和差异视图中显示行号。',
+  'wrapLongLines': '长行自动换行',
+  'wrapLongLinesDescription': '代码内容过长时自动换行。',
+  'previewSectionTitle': '代码预览',
+  'previewLight': '浅色预览',
+  'previewDark': '深色预览',
+  'previewDescription': '同时预览浅色与深色代码主题，当前界面使用的主题会标记为“当前生效”。',
+  'previewBadge.active': '当前生效',
+  'saveError': '无法保存外观设置，请检查本地存储。',
+}
+
+const enAppearance = {
+  running: 'Running', waiting: 'Waiting',
+  'appearance.interfaceTitle': 'Visual style',
+  'appearance.interfaceDescription': 'Choose the colors and fonts used in the app.',
+  'appearance.codeTitle': 'Code settings',
+  'appearance.codeDescription': 'Choose code themes and display options. Adjust the code size under More font settings.',
+  'themeMode': 'App theme',
+  'themeModeDescription': 'Choose light, dark, or follow the system theme.',
+  'applicationIcon': 'App icon',
+  'applicationIconDescription': 'Change the Ling icon in the Dock or app windows.',
+  'applicationIcon.fold-indigo': 'Fold · Indigo',
+  'applicationIcon.fold-coral': 'Fold · Coral',
+  'applicationIcon.relay-dark': 'Relay · Dark',
+  'applicationIcon.relay-light': 'Relay · Light',
+  'uiFontSize': 'UI font size',
+  'uiFontSizeDescription': 'Adjust interface text without changing icons or layout dimensions.',
+  'lightTheme': 'Light code theme',
+  'lightThemeDescription': 'Highlighting theme used for code content in the light interface.',
+  'darkTheme': 'Dark code theme',
+  'darkThemeDescription': 'Highlighting theme used for code content in the dark interface.',
+  'showLineNumbers': 'Show line numbers',
+  'showLineNumbersDescription': 'Display line numbers in code and diff views.',
+  'wrapLongLines': 'Wrap long lines',
+  'wrapLongLinesDescription': 'Wrap long code lines automatically.',
+  'previewSectionTitle': 'Code preview',
+  'previewLight': 'Light preview',
+  'previewDark': 'Dark preview',
+  'previewDescription': 'Preview the light and dark code themes together. The theme used by the current interface is marked as active.',
+  'previewBadge.active': 'Active',
+  'saveError': 'Could not save appearance. Check local storage.',
+}
+
 /** Simplified Chinese dictionary (the key-set source of truth). */
 export const zh = {
+  ...zhAppearance,
   'appearance.title': '外观',
   'appearance.light': '浅色',
   'appearance.dark': '深色',
   'appearance.system': '跟随系统',
-  'fontSize.text.title': '字号大小',
+  'fontSize.text.title': '会话字号',
   'fontSize.text.description': '仅影响会话内容的字号',
   'fontSize.text.increase': '增大字号',
   'fontSize.text.decrease': '减小字号',
@@ -34,11 +99,12 @@ export type ThemeKey = keyof typeof zh
 
 /** English dictionary, checked complete against the zh key set. */
 export const en = {
+  ...enAppearance,
   'appearance.title': 'Appearance',
   'appearance.light': 'Light',
   'appearance.dark': 'Dark',
   'appearance.system': 'System',
-  'fontSize.text.title': 'Font size',
+  'fontSize.text.title': 'Conversation font size',
   'fontSize.text.description': 'Only affects conversation content',
   'fontSize.text.increase': 'Increase font size',
   'fontSize.text.decrease': 'Decrease font size',
@@ -63,6 +129,7 @@ export const en = {
 
 /** Japanese copy, checked against the English keys. */
 export const ja = {
+  ...enAppearance,
   'appearance.title': '外観',
   'appearance.light': 'ライト',
   'appearance.dark': 'ダーク',
@@ -92,6 +159,7 @@ export const ja = {
 
 /** Spanish dictionary, checked against the English keys. */
 export const es = {
+  ...enAppearance,
   'appearance.title': 'Apariencia',
   'appearance.light': 'Claro',
   'appearance.dark': 'Oscuro',
@@ -121,6 +189,7 @@ export const es = {
 
 /** French dictionary, checked against the English keys. */
 export const fr = {
+  ...enAppearance,
   'appearance.title': 'Apparence',
   'appearance.light': 'Clair',
   'appearance.dark': 'Sombre',
@@ -150,6 +219,7 @@ export const fr = {
 
 /** German dictionary, checked against the English keys. */
 export const de = {
+  ...enAppearance,
   'appearance.title': 'Aussehen',
   'appearance.light': 'Hell',
   'appearance.dark': 'Dunkel',
@@ -179,6 +249,7 @@ export const de = {
 
 /** Russian dictionary, checked against the English keys. */
 export const ru = {
+  ...enAppearance,
   'appearance.title': 'Внешний вид',
   'appearance.light': 'Светлая',
   'appearance.dark': 'Тёмная',
@@ -208,6 +279,7 @@ export const ru = {
 
 /** Portuguese dictionary, checked against the English keys. */
 export const pt = {
+  ...enAppearance,
   'appearance.title': 'Aparência',
   'appearance.light': 'Claro',
   'appearance.dark': 'Escuro',

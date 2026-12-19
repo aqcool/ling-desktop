@@ -15,6 +15,7 @@ import type { Browser, Page } from 'playwright'
 import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed, onTestFinished } from 'vitest'
 import { createLaunchEnvironmentSnapshot } from '@deepseek-ai/dsh-launch-environment'
+import { createToolResultMessage, createUserMessage, type ToolCallId } from '@deepseek-ai/dsh-llm'
 import type { SessionId } from '@deepseek-ai/dsh-session'
 import { brandString } from '@deepseek-ai/dsh-brand'
 import { launchWebScaffold, seedSession, watchConsole, webSnapshotMode, type WebScaffold } from './scaffold.ts'
@@ -602,22 +603,62 @@ describe.skipIf(MODE === 'record')('web e2e: Session panel layout', () => {
     expect(errors.pageErrors).toEqual([])
   })
 
+  it('shows the latest Turn and its tool history from the seeded DSH log', async () => {
+    await openSession()
+    await setGutter(DOCK_GUTTER + 100)
+    await shows(page, 'docked')
+    const progress = page.locator('[data-monitor-kind="primary"]')
+    await progress.locator('canvas[data-orb-shape="complete"]').waitFor()
+    const call = progress.locator('[data-monitor-call]')
+    expect(await call.count()).toBe(1)
+    expect(await call.evaluate(row => getComputedStyle(row).borderTopWidth)).toBe('0px')
+    expect(await call.textContent()).toContain('Echo the test string')
+    const toggle = progress.locator('button[aria-expanded]').first()
+    await toggle.click()
+    expect(await call.count()).toBe(0)
+    await toggle.click()
+    const process = page.locator('[data-turn-process="1"]')
+    if (await process.getAttribute('aria-expanded') === 'true') await process.click()
+    await call.click()
+    await expect.poll(() => page.locator('[data-chat-call-id]:visible').count()).toBe(1)
+    await expect.poll(() => process.getAttribute('aria-expanded')).toBe('true')
+  })
+
+  it('traces the session panel check on hover and keyboard focus, respecting reduced motion', async () => {
+    await openSession()
+    await page.bringToFront()
+    const toggle = page.locator('[data-session-panel-toggle]')
+    const check = toggle.locator('path[pathLength="1"]')
+    const duration = () => check.evaluate(path => getComputedStyle(path).animationDuration)
+    await toggle.blur()
+    await toggle.hover()
+    expect(await duration()).toBe('0s')
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    try {
+      await expect.poll(duration).toBe('1.1s')
+      await page.mouse.move(5, 5)
+      await expect.poll(duration).toBe('0s')
+      await page.keyboard.press('Tab')
+      await toggle.focus()
+      await expect.poll(duration).toBe('1.1s')
+    } finally {
+      await toggle.blur()
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+    }
+  })
+
   it('reorders sections by dragging a title row, keeps Environment first, and keeps the order across a reload', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-session-panel-order'))
     await openSession()
     await setGutter(DOCK_GUTTER + 100)
     await shows(page, 'docked')
-    // Give the Session a subagent and a running background job, so the panel shows three sections.
+    // Give the Session a subagent and a running background job, alongside the current Turn.
     const agent = scaffold.ctx.agents.get(SEED_ID)
     if (agent === undefined) throw new Error('the seeded Session has no live Agent')
     const release = Promise.withResolvers<{ status: 'completed' }>()
     onTestFinished(() => { release.resolve({ status: 'completed' }) })
-    agent.session.append('subagent/catalog', {
-      version: 2, childId: brandString<SessionId>('session-panel-layout-external'), childCreatedAt: Date.now(), mode: 'external',
-      label: 'Review the docking rules',
-    })
     // With Environment and one other section there is nowhere to move it: its drag handle is hidden and non-interactive.
-    const lone = page.locator('[data-session-panel] [data-session-panel-section="subagents"]').locator('h2').locator('..')
+    const lone = page.locator('[data-session-panel] [data-session-panel-section="task-progress"]').locator('h2').locator('..')
     await lone.waitFor({ timeout: 20_000 })
     await lone.hover()
     expect(await lone.evaluate(element => ({
@@ -632,6 +673,10 @@ describe.skipIf(MODE === 'record')('web e2e: Session panel layout', () => {
     await page.mouse.move(start.x + 40, start.y - 30, { steps: 6 })
     expect(await page.locator('[data-session-panel-section][data-dragging]').count()).toBe(0)
     await page.mouse.up()
+    agent.session.append('subagent/catalog', {
+      version: 2, childId: brandString<SessionId>('session-panel-layout-external'), childCreatedAt: Date.now(), mode: 'external',
+      label: 'Review the docking rules',
+    })
     scaffold.ctx.jobs.start({
       kind: 'bash', label: 'pnpm run build', owner: agent.id,
       run: () => ({ done: release.promise, cancel: () => { release.resolve({ status: 'completed' }) } }),
@@ -644,11 +689,11 @@ describe.skipIf(MODE === 'record')('web e2e: Session panel layout', () => {
       .filter(node => getComputedStyle(node).display !== 'none').map(node => node.getAttribute('data-session-panel-section')))
     const stored = async (): Promise<unknown> =>
       JSON.parse(await page.evaluate(() => localStorage.getItem('dsh.sessionPanel.sectionOrder')) ?? 'null')
-    const registered = ['environment', 'subagents', 'background-jobs']
+    const registered = ['environment', 'subagents', 'background-jobs', 'task-progress']
     await expect.poll(order, { timeout: 20_000 }).toEqual(registered)
     expect(await panel.locator('[data-session-panel-section]:visible').evaluateAll(sections => sections.map(element => [
       getComputedStyle(element).marginTop, getComputedStyle(element).borderTopStyle,
-    ]))).toEqual([['0px', 'none'], ['2px', 'solid'], ['2px', 'solid']])
+    ]))).toEqual([['0px', 'none'], ['2px', 'solid'], ['2px', 'solid'], ['2px', 'solid']])
 
     const toggle = page.locator('[data-session-panel-toggle]')
     /** The toggle's box once the transitions that move its contents and its width have ended. */
@@ -659,6 +704,9 @@ describe.skipIf(MODE === 'record')('web e2e: Session panel layout', () => {
       return (await toggle.boundingBox())!
     }
     const glyph = await settledBox()
+    expect(glyph.width).toBe(28)
+    const icon = await toggle.locator('svg:visible').first().boundingBox()
+    expect(icon!.x + icon!.width / 2).toBeCloseTo(glyph.x + glyph.width / 2, 1)
     await toggle.click()
     await shows(page, null)
     // The running job takes the glyph's place: the toggle widens toward the title and keeps its height and its end edge.
@@ -708,7 +756,7 @@ describe.skipIf(MODE === 'record')('web e2e: Session panel layout', () => {
       draggable: (element as HTMLElement).draggable,
       handles: element.querySelectorAll('[data-session-panel-grip]').length,
     }))).toEqual({ draggable: false, handles: 0 })
-    expect(await panel.locator('h2 ~ [data-session-panel-grip]').evaluateAll(marks => marks.map(mark => mark.tagName))).toEqual(['SPAN', 'SPAN'])
+    expect(await panel.locator('h2 ~ [data-session-panel-grip]').evaluateAll(marks => marks.map(mark => mark.tagName))).toEqual(['SPAN', 'SPAN', 'SPAN'])
 
     /** Drag a section by its drag handle to a point `dy` below the top of another section, resting there. */
     const dragOnto = async (from: string, onto: string, dy: number): Promise<void> => {
@@ -728,7 +776,7 @@ describe.skipIf(MODE === 'record')('web e2e: Session panel layout', () => {
 
     // Drag Background jobs by its title row onto the upper half of Subagents.
     await dragOnto('background-jobs', 'subagents', 6)
-    await expect.poll(marks).toEqual([['environment', false, null], ['subagents', false, 'before'], ['background-jobs', true, null]])
+    await expect.poll(marks).toEqual([['environment', false, null], ['subagents', false, 'before'], ['background-jobs', true, null], ['task-progress', false, null]])
     // The landing line: 2px in the accent color on Subagents' top edge; the dragged section dims.
     const line = await section('subagents').evaluate((element) => {
       const style = getComputedStyle(element, '::after')
@@ -737,30 +785,30 @@ describe.skipIf(MODE === 'record')('web e2e: Session panel layout', () => {
     expect(line).toEqual({ height: '2px', top: '-1px', painted: true })
     expect(await section('background-jobs').evaluate(element => getComputedStyle(element).opacity)).toBe('0.5')
     await page.mouse.up()
-    await expect.poll(order).toEqual(['environment', 'background-jobs', 'subagents'])
+    await expect.poll(order).toEqual(['environment', 'background-jobs', 'subagents', 'task-progress'])
     // The stored order names every live section, including Shared tasks, which shows nothing in this Session.
-    expect(await stored()).toEqual(['environment', 'background-jobs', 'subagents', 'shared-tasks'])
-    await expect.poll(marks).toEqual([['environment', false, null], ['background-jobs', false, null], ['subagents', false, null]])
+    expect(await stored()).toEqual(['environment', 'background-jobs', 'subagents', 'shared-tasks', 'task-progress'])
+    await expect.poll(marks).toEqual([['environment', false, null], ['background-jobs', false, null], ['subagents', false, null], ['task-progress', false, null]])
 
     // Over the upper half of Environment the line is on its bottom edge: a section lands after it, never before.
     await dragOnto('subagents', 'environment', 6)
-    await expect.poll(marks).toEqual([['environment', false, 'after'], ['background-jobs', false, null], ['subagents', true, null]])
+    await expect.poll(marks).toEqual([['environment', false, 'after'], ['background-jobs', false, null], ['subagents', true, null], ['task-progress', false, null]])
     await page.mouse.up()
     await expect.poll(order).toEqual(registered)
-    expect(await stored()).toEqual(['environment', 'subagents', 'background-jobs', 'shared-tasks'])
+    expect(await stored()).toEqual(['environment', 'subagents', 'background-jobs', 'shared-tasks', 'task-progress'])
 
     // The order survives a reload.
     await dragOnto('background-jobs', 'subagents', 6)
     await page.mouse.up()
-    await expect.poll(order).toEqual(['environment', 'background-jobs', 'subagents'])
+    await expect.poll(order).toEqual(['environment', 'background-jobs', 'subagents', 'task-progress'])
     await page.reload({ waitUntil: 'load' })
     await openSeed(page)
     await shows(page, 'docked')
-    await expect.poll(order, { timeout: 20_000 }).toEqual(['environment', 'background-jobs', 'subagents'])
+    await expect.poll(order, { timeout: 20_000 }).toEqual(['environment', 'background-jobs', 'subagents', 'task-progress'])
     // The arrow keys move nothing: only a drag reorders.
     await head('background-jobs').click()
     await page.keyboard.press('ArrowDown')
-    expect(await order()).toEqual(['environment', 'background-jobs', 'subagents'])
+    expect(await order()).toEqual(['environment', 'background-jobs', 'subagents', 'task-progress'])
     expect(tripwire.pageErrors).toEqual([])
   })
 
@@ -1005,5 +1053,47 @@ describe.skipIf(MODE === 'record')('web e2e: Session panel layout', () => {
     await shows(fractional, null)
     await expect.poll(async () => (await readSpace()).padding).toBe('0px')
     expect(await readSpace()).toMatchObject({ inset: '0px', padding: '0px', presentation: null, opacity: null, expanded: 'false' })
+  })
+
+  it('follows DSH tool activity, limits history to four calls, and settles on interruption', async () => {
+    await openSession()
+    await setGutter(DOCK_GUTTER + 100)
+    const toggle = page.locator('[data-session-panel-toggle]')
+    if (await toggle.getAttribute('aria-expanded') === 'false') await toggle.click()
+    await shows(page, 'docked')
+    const agent = scaffold.ctx.agents.get(SEED_ID)
+    if (!agent) throw new Error('the seeded Session has no live Agent')
+    const progress = page.locator('[data-monitor-kind="primary"]')
+    const calls = progress.locator('[data-monitor-call]')
+    const shape = () => progress.locator('canvas').getAttribute('data-orb-shape')
+    const turn = Math.max(0, ...agent.session.snapshotEvents().flatMap(event => event.type === 'turn/start' ? [event.data.turn] : [])) + 1
+    agent.session.append('turn/start', { turn })
+    agent.session.append('user/message', createUserMessage({
+      content: [{ type: 'text', text: 'Read the project files.' }], source: { kind: 'user' },
+    }), { surfaceOp: 'append' })
+    agent.session.append('step/start', { turn, step: 1 })
+    await expect.poll(shape).toBe('connecting')
+    expect(await calls.count()).toBe(0)
+    for (let i = 0; i < 5; i++) {
+      const callId = brandString<ToolCallId>(`monitor-read-${i}`)
+      const call = agent.session.append('tool/call', {
+        turn, step: 1, callId, name: 'read', arguments: JSON.stringify({ path: `src/example-${i}.ts` }),
+      })
+      if (i === 4) break
+      agent.session.append('tool/result', {
+        turn, step: 1, message: createToolResultMessage({ callId, content: [{ type: 'text', text: 'Done' }], isError: i === 1 }),
+      }, { surfaceOp: 'append', sourceEventSeqs: [call.seq] })
+    }
+    await expect.poll(shape).toBe('searching')
+    await expect.poll(() => calls.count()).toBe(4)
+    await expect.poll(() => calls.last().textContent()).toContain('example-4.ts')
+    expect(await calls.first().getAttribute('data-monitor-call')).toBe('failed')
+    await progress.locator('button[aria-expanded]').last().click()
+    expect(await calls.count()).toBe(5)
+    agent.session.append('step/end', { turn, step: 1 })
+    agent.session.append('turn/end', { turn, reason: { kind: 'interrupted' } })
+    await expect.poll(shape).toBe('stopped')
+    expect(await calls.last().getAttribute('data-monitor-call')).toBe('stopped')
+    expect(tripwire.pageErrors).toEqual([])
   })
 })

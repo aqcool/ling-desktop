@@ -1,7 +1,8 @@
 /** Text activity animation shared by a row and its nested text fragments. */
+import { loopMotion } from './loopMotion.ts'
 import { createContext, memo, useContext, type ReactNode } from 'react'
 import clsx from 'clsx'
-import css from './TextShimmer.module.css'
+import css from './TextShimmer.styles.ts'
 
 const DecorativeCopy = createContext<boolean | undefined>(undefined)
 
@@ -52,9 +53,9 @@ export const TextShimmer = memo(function TextShimmer({ children, active = false,
       </DecorativeCopy.Provider>
       {active && (
         <span className={css.decoration} aria-hidden="true" {...INERT}>
-          <span className={css.sweep}>
+          <span ref={sweep} className={css.sweep}>
             <DecorativeCopy.Provider value>
-              <span className={clsx(css.content, css.highlight, contentClassName)}>{content}</span>
+              <span ref={highlight} className={clsx(css.content, css.highlight, contentClassName)}>{content}</span>
             </DecorativeCopy.Provider>
           </span>
         </span>
@@ -62,3 +63,9 @@ export const TextShimmer = memo(function TextShimmer({ children, active = false,
     </span>
   )
 })
+
+const travel = (direction: number) => loopMotion({
+  transform: [-100, 100, 100].map(x => `translateX(${x * direction}%)`),
+}, { duration: 1.5, delay: 0.3, times: [0, 2 / 3, 1], ease: 'linear' })
+const sweep = travel(1)
+const highlight = travel(-1)

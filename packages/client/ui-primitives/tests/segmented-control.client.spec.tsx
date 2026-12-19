@@ -136,11 +136,11 @@ describe('SegmentedControl', () => {
     expect(onChange).not.toHaveBeenCalled()
   })
 
-  it('places the sliding indicator by selected index and option count', () => {
+  it('marks the selected toggle and only that toggle as active', () => {
     mount('import')
     const list = screen.getByRole('tablist')
-    expect(list.style.getPropertyValue('--dsh-segment-count')).toBe('3')
-    expect(list.style.getPropertyValue('--dsh-segment-index')).toBe('2')
+    expect(list.querySelectorAll('[data-state="on"]')).toHaveLength(1)
+    expect(list.querySelector('[data-state="on"]')?.getAttribute('aria-selected')).toBe('true')
   })
 
   it('keeps a caller class alongside its own so a render site can place it', () => {

@@ -514,7 +514,8 @@ describe('web e2e: shipped right Sidebar', () => {
       const rowBox = await utilities.boundingBox()
       if (expandBox === null || rowBox === null) throw new Error('header utilities are not rendered')
       expect(Math.round(expandBox.y + expandBox.height / 2)).toBe(Math.round(rowBox.y + rowBox.height / 2))
-      const more = utilities.getByRole('button', { name: 'More actions', exact: true })
+      const more = page.locator('[data-slot="conversation.header"] > header').getByRole('button', { name: 'More actions', exact: true })
+      expect((await more.boundingBox())!.x).toBeLessThan(rowBox.x)
       let hoverFill: string | undefined
       for (const action of [more, expand]) {
         await action.hover()

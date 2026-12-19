@@ -3,10 +3,11 @@
  * Each row is as tall as the content it stands for, so the content replaces it without moving what follows.
  */
 
+import { pulseMotion } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { ReactNode } from 'react'
 import clsx from 'clsx'
-import loading from '../ChangesLoading.module.css'
-import css from './ReviewPage.module.css'
+import loading from '../ChangesLoading.styles.ts'
+import css from './ReviewPage.styles.ts'
 
 /** Widths of the description's lines in percent; zero is the gap between two paragraphs. */
 const DESCRIPTION_LINES = [96, 100, 88, 54, 0, 92, 70, 38] as const
@@ -20,7 +21,7 @@ const STATUS_BLOCKS: readonly { readonly head: boolean; readonly rows: readonly 
 ]
 
 function Fill({ className, width }: { readonly className?: string | undefined; readonly width?: string | undefined }): ReactNode {
-  return <span className={clsx(loading.fill, className)} style={width === undefined ? undefined : { width }} />
+  return <span ref={pulseMotion} className={clsx(loading.fill, className)} style={width === undefined ? undefined : { width }} />
 }
 
 function Lines({ widths }: { readonly widths: readonly number[] }): ReactNode {

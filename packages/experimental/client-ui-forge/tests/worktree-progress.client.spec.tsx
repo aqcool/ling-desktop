@@ -3,6 +3,7 @@
  * Worktree card: a running creation, which can be stopped while a message waits for it; the failed or stopped attempt a
  * message waits after; and a removed worktree.
  */
+import { classSelector } from '../../../client/ui-theme/tests/stylesheet-scan.ts'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
@@ -10,7 +11,7 @@ import { bindSnapshotSelector, makeTranslate } from '@deepseek-ai/dsh-client-tes
 import { en } from '../src/client/locales.ts'
 import type { PanelSnapshot } from '../src/client/source.ts'
 import { WorktreeProgress, type WorktreeProgressInjected } from '../src/client/WorktreeProgress.tsx'
-import css from '../src/client/WorktreeProgress.module.css'
+import css from '../src/client/WorktreeProgress.styles.ts'
 import type { ForgePanelState } from '../src/types.ts'
 import { created, creation, failure, ready, removed, requested, worktree } from './client-fixtures.client.ts'
 
@@ -49,9 +50,9 @@ function card(state: ForgePanelState | null) {
 /** Glyph a step shows for its state. */
 function glyph(step: Element): string {
   if (step.querySelector('[data-state="ongoing"]') !== null) return 'spinner'
-  if (step.querySelector(`.${css.done}`) !== null) return 'check'
-  if (step.querySelector(`.${css.failed}`) !== null) return 'cross'
-  if (step.querySelector(`.${css.waiting}`) !== null) return 'ring'
+  if (step.querySelector(classSelector(css.done)) !== null) return 'check'
+  if (step.querySelector(classSelector(css.failed)) !== null) return 'cross'
+  if (step.querySelector(classSelector(css.waiting)) !== null) return 'ring'
   return 'none'
 }
 
@@ -305,7 +306,7 @@ describe('WorktreeProgress removed worktree', () => {
 
     await act(async () => { answer.resolve(undefined) })
     expect(b.view.getByRole('button', { name: en['missing.leave'] })).toBeTruthy()
-    expect(b.view.container.querySelector(`.${css.error}`)).toBeNull()
+    expect(b.view.container.querySelector(classSelector(css.error))).toBeNull()
   })
 
   it('follows the steps of a restoration that another surface started', () => {
@@ -324,7 +325,7 @@ describe('WorktreeProgress removed worktree', () => {
     b.restore.mockResolvedValueOnce(reason)
     const restore = b.view.getByRole('button', { name: en['missing.restore'] })
     await act(async () => { fireEvent.click(restore) })
-    expect(b.view.container.querySelector(`.${css.error}`)?.textContent).toBe(reason)
+    expect(b.view.container.querySelector(classSelector(css.error))?.textContent).toBe(reason)
     // React 19 renders the restoration steps in between, which replaces the missing card's button.
     const again = b.view.getByRole('button', { name: en['missing.restore'] })
     expect(disabled(again)).toBe(false)
@@ -335,7 +336,7 @@ describe('WorktreeProgress removed worktree', () => {
     expect(b.view.getByRole('region', { name: en['restoration.title'] })).toBeTruthy()
     await act(async () => { retry.resolve(undefined) })
     expect(b.restore).toHaveBeenCalledTimes(2)
-    expect(b.view.container.querySelector(`.${css.error}`)).toBeNull()
+    expect(b.view.container.querySelector(classSelector(css.error))).toBeNull()
   })
 
   it.each([
@@ -348,7 +349,7 @@ describe('WorktreeProgress removed worktree', () => {
     const leave = b.view.getByRole('button', { name: en['missing.leave'] })
     await act(async () => { fireEvent.click(restore) })
     expect(b.restore).toHaveBeenCalledOnce()
-    expect(b.view.container.querySelector(`.${css.error}`)?.textContent).toBe(reason)
+    expect(b.view.container.querySelector(classSelector(css.error))?.textContent).toBe(reason)
     expect([disabled(restore), disabled(leave)]).toEqual([false, false])
   })
 

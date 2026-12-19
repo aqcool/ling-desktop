@@ -1,20 +1,11 @@
+import styles from './timeline.styles.ts'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import {
-  Button,
-  IconCheckOutlineRegular,
-  IconChevronDownOutlineRegular,
-  IconChevronRightOutlineRegular,
-  IconChevronLeftOutlineRegular,
-  IconEllipsisOutlineRegular,
-  IconDownloadOutlineRegular,
-  IconPlusOutlineRegular,
-  IconTrashOutlineRegular,
-  IconQuestionOutlineRegular,
-  Menu,
-  Tag,
-  Tooltip,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+  TooltipContent, TooltipTrigger, UiTooltip, MenuNavigation, DropdownMenu, NativeSelectOption, NativeSelect,
+  UiButton, IconCheckOutlineRegular, IconChevronDownOutlineRegular, IconChevronRightOutlineRegular, IconChevronLeftOutlineRegular,
+  IconEllipsisOutlineRegular, IconDownloadOutlineRegular, IconPlusOutlineRegular, IconTrashOutlineRegular,
+  IconQuestionOutlineRegular, Tag, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { Task, Tree, TimelineView } from '../records.ts'
 import { measureAll, prioritiesOf } from '../tasks.ts'
@@ -173,46 +164,46 @@ export function TaskTree({
         const expanded = !collapsed?.includes(item.id)
         const status = measure.status
         const priority = priorities.get(item.id) ?? null
+        const buttonHandlers = { onClick: () => { toggle(tree.id, item.id) } } satisfies React.ComponentProps<typeof UiButton>
+        const buttonHandlers2 = { onClick: () => { openTask(tree.id, item.id) } } satisfies React.ComponentProps<typeof UiButton>
         return (
           <li key={item.id}>
-            <div className="timeline-task" data-status={status}>
+            <div className={styles.timelineTask} data-status={status}>
               {nested ? (
-                <button
-                  className="timeline-disclosure"
+                <UiButton variant="ghost" size="sm"
+                  className={styles.timelineDisclosure}
                   aria-label={item.title}
                   aria-expanded={expanded}
-                  onClick={() => { toggle(tree.id, item.id) }}
-                >
-                  <span className="timeline-caret" data-expanded={expanded}>
+                  {...buttonHandlers}>
+                  <span className={styles.timelineCaret} data-expanded={expanded}>
                     <IconChevronRightOutlineRegular size={14} />
                   </span>
-                </button>
+                </UiButton>
               ) : (
-                <span className="timeline-leaf" data-status={status} aria-hidden="true">
+                <span className={styles.timelineLeaf} data-status={status} aria-hidden="true">
                   {status === 'done' ? (
                     <IconCheckOutlineRegular size={14} />
                   ) : (
-                    <span className="timeline-status-dot" />
+                    <span className={styles.timelineStatusDot} />
                   )}
                 </span>
               )}
-              <button
-                className="timeline-task-title"
+              <UiButton variant="ghost" size="sm"
+                className={styles.timelineTaskTitle}
                 data-tree-id={tree.id}
                 data-task-id={item.id}
-                onClick={() => { openTask(tree.id, item.id) }}
-              >
+                {...buttonHandlers2}>
                 <span>{item.title}</span>
                 <small>
                   <Tag tone={statusTones[status]}>{t(status)}</Tag>
                   {priority === null ? null : (
-                    <span className="timeline-priority-badge" data-priority={priority}>
+                    <span className={styles.timelinePriorityBadge} data-priority={priority}>
                       {priority}
                     </span>
                   )}
-                  {item.note ? <span className="timeline-task-note">{item.note}</span> : null}
+                  {item.note ? <span className={styles.timelineTaskNote}>{item.note}</span> : null}
                 </small>
-              </button>
+              </UiButton>
               <Progress
                 label={`${item.title} ${t('progress')}`}
                 value={measure.progress}
@@ -221,48 +212,49 @@ export function TaskTree({
                 parts={measure.parts}
                 t={t}
               />
-              <span className="timeline-percent">{formatProgress(measure.progress, decimals)}%</span>
+              <span className={styles.timelinePercent}>{formatProgress(measure.progress, decimals)}%</span>
             </div>
             {nested && expanded ? <ul>{rows(item.id)}</ul> : null}
           </li>
         )
       })
+  const taskTreeChoiceHandlers = {
+    onChange: (event) => {
+      const selected = view.trees.find(item => item.id === event.currentTarget.value)
+      if (selected !== undefined) select(selected)
+    },
+  } satisfies React.ComponentProps<typeof NativeSelect>
   return (
-    <section className="timeline-task-tree" aria-label={t('tasks')}>
+    <section className={styles.timelineTaskTree} aria-label={t('tasks')}>
       <nav
-        className="timeline-tree-navigation"
+        className={styles.timelineTreeNavigation}
         aria-label={t('taskTreeChoice')}
         data-single={single || undefined}
       >
         {view.trees.length !== 0 && !missing && (
           <>
             {single ? null : (
-              <Button
-                className="timeline-icon-button"
+              <UiButton type="button" variant="ghost"
+                className={styles.timelineIconButton}
                 aria-label={t('previousTree')}
                 title={t('previousTree')}
                 disabled={previous === undefined}
-                onClick={previousAction}
-              >
+                onClick={previousAction}>
                 <IconChevronLeftOutlineRegular size={18} />
-              </Button>
+              </UiButton>
             )}
-            <div className="timeline-tree-label">
-              <div className="timeline-tree-picker">
-                <select
+            <div className={styles.timelineTreeLabel}>
+              <div className={styles.timelineTreePicker}>
+                <NativeSelect
                   aria-label={t('taskTreeChoice')}
                   value={tree?.id ?? ''}
-                  onChange={(event) => {
-                    const selected = view.trees.find(item => item.id === event.currentTarget.value)
-                    if (selected !== undefined) select(selected)
-                  }}
-                >
+                  {...taskTreeChoiceHandlers}>
                   {view.trees.map(item => (
-                    <option key={item.id} value={item.id}>
+                    <NativeSelectOption key={item.id} value={item.id}>
                       {item.title}
-                    </option>
+                    </NativeSelectOption>
                   ))}
-                </select>
+                </NativeSelect>
               </div>
               {single ? null : (
                 <small>
@@ -271,85 +263,92 @@ export function TaskTree({
               )}
             </div>
             {single ? null : (
-              <Button
-                className="timeline-icon-button"
+              <UiButton type="button" variant="ghost"
+                className={styles.timelineIconButton}
                 aria-label={t('nextTree')}
                 title={t('nextTree')}
                 disabled={next === undefined}
-                onClick={nextAction}
-              >
+                onClick={nextAction}>
                 <IconChevronRightOutlineRegular size={18} />
-              </Button>
+              </UiButton>
             )}
           </>
         )}
-        <div className="timeline-tree-actions">
+        <div className={styles.timelineTreeActions}>
           {
-            <Menu
-              open={menuOpen}
-              onClose={closeMenu}
-              align="end"
-              portal
-              compact
-              autoFocus
-              anchor={
-                <Button
-                  ref={menuButton}
-                  className="timeline-icon-button"
-                  aria-label={t('treeActions')}
-                  title={t('treeActions')}
-                  aria-haspopup="menu"
-                  aria-expanded={menuOpen}
-                  onClick={toggleMenu}
-                >
-                  <IconEllipsisOutlineRegular size={18} />
-                </Button>
-              }
-              items={[
-                ...(tree?.tasks.some(task => parents.has(task.id))
-                  ? [
-                    {
-                      id: 'expand',
-                      label: t('expandAll'),
-                      icon: <IconChevronDownOutlineRegular size={16} />,
-                    },
-                    {
-                      id: 'collapse',
-                      label: t('collapseAll'),
-                      icon: <IconChevronRightOutlineRegular size={16} />,
-                    },
-                  ]
-                  : []),
-                {
-                  id: 'import',
-                  label: t('importTree'),
-                  icon: <IconPlusOutlineRegular size={16} />,
-                  disabled: running,
-                },
-                ...(tree === undefined
-                  ? []
-                  : [
-                    {
-                      id: 'export',
-                      label: t('exportTree'),
-                      icon: <IconDownloadOutlineRegular size={16} />,
-                    },
-                    {
-                      id: 'remove',
-                      label: t('deleteTree'),
-                      icon: <IconTrashOutlineRegular size={16} />,
-                      danger: true,
-                      disabled: running,
-                    },
-                  ]),
-              ]}
-              onSelect={selectMenuItem}
-            />
+            <DropdownMenu open={menuOpen} modal={false}>
+              <MenuNavigation
+                open={menuOpen}
+                onClose={closeMenu}
+                align="end"
+                portal
+                compact
+                autoFocus
+                anchor={
+                  <UiButton type="button" variant="ghost"
+                    ref={menuButton}
+                    className={styles.timelineIconButton}
+                    aria-label={t('treeActions')}
+                    title={t('treeActions')}
+                    aria-haspopup="menu"
+                    aria-expanded={menuOpen}
+                    onClick={toggleMenu}>
+                    <IconEllipsisOutlineRegular size={18} />
+                  </UiButton>
+                }
+                items={[
+                  ...(tree?.tasks.some(task => parents.has(task.id))
+                    ? [
+                      {
+                        id: 'expand',
+                        label: t('expandAll'),
+                        icon: <IconChevronDownOutlineRegular size={16} />,
+                      },
+                      {
+                        id: 'collapse',
+                        label: t('collapseAll'),
+                        icon: <IconChevronRightOutlineRegular size={16} />,
+                      },
+                    ]
+                    : []),
+                  {
+                    id: 'import',
+                    label: t('importTree'),
+                    icon: <IconPlusOutlineRegular size={16} />,
+                    disabled: running,
+                  },
+                  ...(tree === undefined
+                    ? []
+                    : [
+                      {
+                        id: 'export',
+                        label: t('exportTree'),
+                        icon: <IconDownloadOutlineRegular size={16} />,
+                      },
+                      {
+                        id: 'remove',
+                        label: t('deleteTree'),
+                        icon: <IconTrashOutlineRegular size={16} />,
+                        danger: true,
+                        disabled: running,
+                      },
+                    ]),
+                ]}
+                onSelect={selectMenuItem} >
+                {({ anchor, anchorProps, triggerProps, content }) => (
+                  <span {...anchorProps}>
+                    {anchor}
+                    {triggerProps !== undefined && <DropdownMenuTrigger asChild><span {...triggerProps} /></DropdownMenuTrigger>}
+                    {content !== undefined && <DropdownMenuContent {...content} />}
+                  </span>
+                )}
+              </MenuNavigation>
+            </DropdownMenu>
           }
         </div>
       </nav>
       {message === null ? null : (
-        <p className="timeline-error" role="alert">
+        <p className={styles.timelineError} role="alert">
           {message}
         </p>
       )}
@@ -373,37 +372,35 @@ export function TaskTree({
         removed={removed}
       />
       {tree === undefined && (
-        <div className="timeline-empty">
+        <div className={styles.timelineEmpty}>
           {missing && (
             <>
               <p role="status">{t('treeUnavailable')}</p>
               {view.activeTreeId !== null && (
-                <Button variant="outline" onClick={clearTree}>
+                <UiButton type="button" variant="outline" onClick={clearTree}>
                   {t('openActiveTree')}
-                </Button>
+                </UiButton>
               )}
             </>
           )}
           {!missing && (
             <>
               <p>{t('emptyTasks')}</p>
-              <p className="timeline-muted">{t('planHint')}</p>
-              <Button
-                variant="outline"
+              <p className={styles.timelineMuted}>{t('planHint')}</p>
+              <UiButton type="button" variant="outline"
                 disabled={running}
                 title={running ? t('treeIdleRequired') : undefined}
-                onClick={startImport}
-              >
+                onClick={startImport}>
                 {t('importTree')}
-              </Button>
+              </UiButton>
             </>
           )}
         </div>
       )}
       {tree !== undefined && (
         <>
-          <div className="timeline-overview" data-status={overall?.status ?? 'pending'}>
-            <div className="timeline-overview-title">
+          <div className={styles.timelineOverview} data-status={overall?.status ?? 'pending'}>
+            <div className={styles.timelineOverviewTitle}>
               <strong>{t('progress')}</strong>
               <Tag tone={statusTones[overall?.status ?? 'pending']}>{t(overall?.status ?? 'pending')}</Tag>
             </div>
@@ -428,7 +425,7 @@ export function TaskTree({
                 <span>%</span>
               </strong>
             </TaskActions>
-            <div className="timeline-task-stats">
+            <div className={styles.timelineTaskStats}>
               <span>
                 {done}/{leaves.length} {t('leafTasks')}
               </span>
@@ -437,23 +434,25 @@ export function TaskTree({
                 {working ? (
                   <>
                     {' · '}
-                    <span className="timeline-eta">
+                    <span className={styles.timelineEta}>
                       {t('remaining')}: {remainingText}
-                      <Tooltip label={estimateHint} side="top" maxWidth={320} portal openOnClick>
-                        <Button
-                          className="timeline-icon-button timeline-estimate-help"
-                          aria-label={t('estimateHelp')}
-                        >
-                          <IconQuestionOutlineRegular size={14} />
-                        </Button>
-                      </Tooltip>
+                      <UiTooltip openOnClick>
+                        <TooltipTrigger asChild>
+                          <UiButton type="button" variant="ghost"
+                            className={`${styles.timelineIconButton} ${styles.timelineEstimateHelp}`}
+                            aria-label={t('estimateHelp')}>
+                            <IconQuestionOutlineRegular size={14} />
+                          </UiButton>
+                        </TooltipTrigger>
+                        <TooltipContent side="top" portal maxWidth={320}>{estimateHint}</TooltipContent>
+                      </UiTooltip>
                     </span>
                   </>
                 ) : null}
               </span>
             </div>
           </div>
-          <ul className="timeline-tasks">{rows(null)}</ul>
+          <ul className={styles.timelineTasks}>{rows(null)}</ul>
         </>
       )}
     </section>
