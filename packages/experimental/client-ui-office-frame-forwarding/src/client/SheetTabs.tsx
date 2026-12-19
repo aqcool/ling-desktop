@@ -1,6 +1,6 @@
 /** Scrollable Office part navigation; the native document remains the selection owner. */
 import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { Tabs, TabsList, TabsTrigger, MenuNavigation, DropdownMenu, TooltipContent, UiButton, TooltipTrigger, UiTooltip, IconFlatListOutlineRegular, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { Tabs, TabsList, TabsTrigger, MenuNavigation, DropdownMenu, TooltipContent, UiButton, TooltipTrigger, UiTooltip, IconFlatListOutlineRegular, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-components/client'
 import css from './SheetTabs.styles.ts'
 
 interface Part {

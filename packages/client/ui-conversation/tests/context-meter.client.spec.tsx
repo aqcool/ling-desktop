@@ -99,7 +99,7 @@ describe('ContextMeter', () => {
       .toMatch(/^上下文已用25%/)
     const enView = meter(values, tEn)
     fireEvent.click(enView.getByRole('button', { name: '25% of context used' }))
-    expect(enView.queryByRole('dialog', { name: 'of context used' })!.textContent)
+    expect(enView.queryByRole('dialog', { name: 'Context used' })!.textContent)
       .toMatch(/^25%of context used/)
   })
 
@@ -161,7 +161,7 @@ describe('ContextMeter', () => {
     expect(view.queryByRole('dialog')).toBeNull()
   })
 
-  it('closes on outside pointerdown and Escape — but not inside clicks', () => {
+  it('keeps the panel open on inside clicks and closes on outside clicks or Escape', async ({ onTestFinished }) => {
     const view = meter({
       contextPressure: { pressureTokens: 32_000, contextWindow: 128_000 },
       contextBreakdown: BREAKDOWN,
@@ -171,11 +171,16 @@ describe('ContextMeter', () => {
       fireEvent.click(trigger)
       return view.queryByRole('dialog')!
     }
-    // A pointerdown inside the panel keeps it open; outside closes it.
-    const again = openPanel()
-    fireEvent.pointerDown(again)
+    // Radix registers the outside pointer listener on the next turn.
+    vi.useFakeTimers()
+    onTestFinished(() => { vi.useRealTimers() })
+    const panel = openPanel()
+    act(() => { vi.advanceTimersByTime(0) })
+    fireEvent.pointerDown(panel)
+    fireEvent.click(panel)
     expect(view.queryByRole('dialog')).not.toBeNull()
     fireEvent.pointerDown(document.body)
+    await act(async () => { fireEvent.click(document.body) })
     expect(view.queryByRole('dialog')).toBeNull()
     // Escape.
     openPanel()

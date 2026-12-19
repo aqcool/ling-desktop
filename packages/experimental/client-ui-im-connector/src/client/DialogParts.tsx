@@ -1,8 +1,8 @@
 /** Shared parts of the bot dialogs: the headless card chrome, footer buttons, fields, choice menus and cards. */
-import { ToggleGroup, ToggleGroupItem, MenuNavigation, DropdownMenu, UiLabel, UiInput, DialogContent, Dialog, DialogTitle, UiButton, spinMotion, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { ToggleGroup, ToggleGroupItem, MenuNavigation, DropdownMenu, UiLabel, UiInput, DialogContent, Dialog, DialogTitle, UiButton, spinMotion, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-components/client'
 import { useCallback, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import clsx from 'clsx'
-import { IconChevronDownOutlineRegular, IconCloseOutlineRegular, IconLoadingOutlineRegular, type MenuEntry } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { IconChevronDownOutlineRegular, IconCloseOutlineRegular, IconLoadingOutlineRegular, type MenuEntry } from '@deepseek-ai/dsh-client-ui-components/client'
 import { failureText, type Translate } from './copy.ts'
 import css from './Dialog.styles.ts'
 

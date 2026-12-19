@@ -20,7 +20,7 @@
  * open.
  */
 import { useCallback, useState } from 'react'
-import { MenuNavigation, DropdownMenu, UiButton, ShortcutKeys, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { MenuNavigation, DropdownMenu, UiButton, ShortcutKeys, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { ShortcutCatalogEntry } from '@deepseek-ai/dsh-client-shortcuts/client'
 import type { ReactNode } from 'react'
 import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'

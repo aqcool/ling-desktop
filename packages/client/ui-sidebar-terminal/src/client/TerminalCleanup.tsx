@@ -1,5 +1,5 @@
 /** Failed background cleanup remains actionable after the originating tab disappears. */
-import { UiButton } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { ReactNode } from 'react'
 import type { TerminalCloseFailure } from '@deepseek-ai/dsh-api-terminal-controller/client'
 import type { WebTerminalId } from '@deepseek-ai/dsh-api-terminal-controller/types'

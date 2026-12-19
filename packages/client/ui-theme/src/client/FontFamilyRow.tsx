@@ -6,7 +6,7 @@
  * list and resets whenever that list changes.
  */
 import { useCallback, type FocusEvent, type KeyboardEvent } from 'react'
-import { UiInput } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiInput } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { GlobalStandardProps, PropsLocale, PropsStore } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { normalizeFontFamily, type FontRole } from '../theme-settings.ts'
 import type {} from '@deepseek-ai/dsh-client-ui-settings/client'

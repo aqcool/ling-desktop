@@ -5,7 +5,7 @@
 
 import {
   InputGroupAddon, InputGroupInput, InputGroup, TooltipContent, UiButton, TooltipTrigger, UiTooltip, MenuNavigation,
-  DropdownMenu, pulseMotion, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-primitives/client'
+  DropdownMenu, pulseMotion, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-components/client'
 import { useCallback, useMemo, useRef, useState, type ChangeEvent, type KeyboardEvent, type ReactNode } from 'react'
 import clsx from 'clsx'
 import {
@@ -13,7 +13,7 @@ import {
   IconFlatListOutlineRegular, IconFolderCloseRegular, IconLayersOutlineRegular, IconSearchOutlineRegular,
   IconSlidersTwoOutlineRegular, IconUserOutlineRegular, IconUsersOutlineRegular, MarqueeText, useHoverMarquee,
   type MenuEntry,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@deepseek-ai/dsh-client-ui-components/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { TextSearchIndex } from '@deepseek-ai/dsh-util-text-search'
 import type { ChangeRequestState, ForgeViewerFilter, ForgeViewerOrder } from '@deepseek-ai/dsh-experimental-forge/types'

@@ -1,7 +1,7 @@
 /** Completed-Turn token usage action and its accounting details dialog. */
 
 import { useCallback } from 'react'
-import { Popover, PopoverAnchor, PopoverContent, preservePanelFocus, UiButton, IconDatabaseOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { Popover, PopoverAnchor, PopoverContent, preservePanelFocus, UiButton, IconDatabaseOutlineRegular } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { TurnTokenUsage } from '../contract/chat-nodes.ts'
 import type { ChatViewSlotProps } from '../contract/slots.ts'
 import { formatCacheHitPercent, formatExactTokens, formatTokens } from './token-format.ts'

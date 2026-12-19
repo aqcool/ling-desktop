@@ -9,7 +9,7 @@ import {
   UiButton,
   IconChevronDownOutlineRegular,
   DropdownMenuItem,
-  DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-primitives/client'
+  DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { RemovedRecord, ReviewQueue } from './review-queue.ts'
 import { INPUT_QUOTE_COPY, reviewRange, settleQuote, type QuoteCopy, type ReviewSelection, type ReviewSource } from './review.ts'

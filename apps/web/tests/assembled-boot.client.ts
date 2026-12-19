@@ -358,7 +358,7 @@ export async function createAssembledSessionComposer(remote: AssembledRemote): P
 /**
  * Match a CSS-module class by its logical name.
  * Module class names carry a per-build hash in one of two schemes —
- * ui-primitives emits `_<name>_<hash>` (name bounded by underscores),
+ * ui-components emits `_<name>_<hash>` (name bounded by underscores),
  * feature bundles emit `<hash>_<name>` (name at the end) — and a longer name
  * containing this one must not match (`line` must not hit `lineNumber`).
  * @param el - element whose class list is inspected.

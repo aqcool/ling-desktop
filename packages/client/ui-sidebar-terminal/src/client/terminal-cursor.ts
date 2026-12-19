@@ -1,5 +1,5 @@
 /** Contrast-aware styling for xterm's DOM cursor, independent of its ANSI palette. */
-import { loopMotion } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { loopMotion } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { IDisposable, Terminal } from '@xterm/xterm'
 
 /* oxlint-disable typescript/no-non-null-assertion -- The mounted xterm DOM supplies elements and sRGB channels. */

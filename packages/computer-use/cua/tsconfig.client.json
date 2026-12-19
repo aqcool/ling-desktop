@@ -26,7 +26,7 @@
       "path": "../../client/store"
     },
     {
-      "path": "../../client/ui-primitives"
+      "path": "../../client/ui-components"
     },
     {
       "path": "../../client/ui-renderer"

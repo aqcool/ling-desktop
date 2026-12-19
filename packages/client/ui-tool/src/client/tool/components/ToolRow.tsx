@@ -5,7 +5,7 @@ import {
   CodeBlock, DiffBlock, InspectButton, ReadBlock, SearchBlock,
   UiCodeBlock, CodeBlockContent, TerminalBlock, WebBlock,
   diffTotals,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@deepseek-ai/dsh-client-ui-components/client'
 import type { ContextMenuTriggerProps } from '@deepseek-ai/dsh-client-ui-context-menu/client'
 import type { PropsRenderSlots, TranslateNS } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { OpenFileOptions, UseDisclosure } from '@deepseek-ai/dsh-client-ui-chat/client'

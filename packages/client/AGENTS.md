@@ -18,9 +18,9 @@ Packages here use the directory prefix `@deepseek-ai/dsh-client-<name>`.
 
 The `/client` entrypoint of a UI plugin package is its public browser API, not a convenience barrel (do not restate these rules as per-file comments):
 
-1. **Export no values beyond Cordis loading needs** — `apply` / `inject` (and `Config` where present), plus store factories consumed type-only by components (`ReturnType<typeof createXXXStore>`), and shared types. Keep components, pure helpers, constants, and store handles internal; adding any new value export requires user sign-off. Value exports on the `immediately` plugin packages `ui-slots`, `ui-primitives`, and `ui-dockkit` are a shrinking historical exception, not a precedent.
+1. **Export no values beyond Cordis loading needs** — `apply` / `inject` (and `Config` where present), plus store factories consumed type-only by components (`ReturnType<typeof createXXXStore>`), and shared types. Keep components, pure helpers, constants, and store handles internal; adding any new value export requires user sign-off. Value exports on the `immediately` plugin packages `ui-slots`, `ui-components`, and `ui-dockkit` are a shrinking historical exception, not a precedent.
 2. **Same-package tests import internals directly** (`../src/client/...` or `./src/*`). Never widen the public API to make a test compile.
-3. **A feature plugin MUST NOT runtime-import or re-export another feature plugin's values, and MUST NOT declare `dsh.client.external` to obtain them.** Use `import type` for declarations, injected Cordis services for behavior, and slots for UI; escalate if neither fits. Shared runtime code belongs only in a narrow static owner (`client/store` or a browser-safe `util/` package), never in `ui-slots`, `ui-primitives`, or `ui-dockkit` value exports; a feature plugin may request a `packages/api/` row via `dsh.client.external`, and transport/generated API assemblies keep their explicit infrastructure edges.
+3. **A feature plugin MUST NOT runtime-import or re-export another feature plugin's values, and MUST NOT declare `dsh.client.external` to obtain them.** Use `import type` for declarations, injected Cordis services for behavior, and slots for UI; escalate if neither fits. Shared runtime code belongs only in a narrow static owner (`client/store` or a browser-safe `util/` package), never in `ui-slots`, `ui-components`, or `ui-dockkit` value exports; a feature plugin may request a `packages/api/` row via `dsh.client.external`, and transport/generated API assemblies keep their explicit infrastructure edges.
 
 ## Layering red lines
 
@@ -50,7 +50,7 @@ Client code may statically read `process.env.DSH_CLIENT_*` (public artifact cont
 
 ## Shared modules and the module graph
 
-[`web/src/platform.ts`](web/src/platform.ts) centralizes `PLATFORM_MODULES` (Cordis, Zod, and `client/store` seeded by the shell; React, React DOM, and TanStack Virtual provided by `ui-react`; and `ui-slots`, `ui-primitives`, `ui-dockkit` resolved by package name) and `PRELOADED_CLIENT_EXTERNALS` (empty unless a dynamic row's factory must arrive before shell boot).
+[`web/src/platform.ts`](web/src/platform.ts) centralizes `PLATFORM_MODULES` (Cordis, Zod, and `client/store` seeded by the shell; React, React DOM, and TanStack Virtual provided by `ui-react`; and `ui-slots`, `ui-components`, `ui-dockkit` resolved by package name) and `PRELOADED_CLIENT_EXTERNALS` (empty unless a dynamic row's factory must arrive before shell boot).
 
 1. **Implicit baseline externals:** omit `PLATFORM_MODULES` entries from `dsh.client.external`.
 2. **Scoped `dsh.client.external`:** reserved for infrastructure, transport, or generated assemblies (feature plugins may request only `packages/api/` rows); requesting `<specifier>` also covers `<specifier>/client`.
@@ -63,7 +63,7 @@ Client code may statically read `process.env.DSH_CLIENT_*` (public artifact cont
 <a id="hand-written-package-roots"></a>
 ### Hand-written package roots
 
-`ui-slots`, `ui-primitives`, and `ui-dockkit` are `immediately: true` dynamic plugin packages with a hand-written Host entry `src/index.js` (empty `apply`, no `src/index.ts`) and root `types` reusing `lib/types/client/index.d.ts` for external-consumer compatibility.
+`ui-slots`, `ui-components`, and `ui-dockkit` are `immediately: true` dynamic plugin packages with a hand-written Host entry `src/index.js` (empty `apply`, no `src/index.ts`) and root `types` reusing `lib/types/client/index.d.ts` for external-consumer compatibility.
 
 - **Always import them via `/client` in repository code:** [`verify-client-packages`](../../scripts/verify-client-packages.ts) rejects bare package-root imports and augmentations because in-repo root resolution hits the Host `src/index.js`.
 
@@ -81,7 +81,9 @@ One UI feature = one plugin package (`src/client/` browser half). Multi-domain p
 
 ## Styling and localization
 
-按 [LING 界面规范](../../.agents/skills/dsh-client-ui-ux/SKILL.md)和[响应式规则](../../.agents/skills/dsh-responsive-ui/SKILL.md)实现用户要求的界面。优先复用共享控件，统一使用 [Tailwind CSS v4 与主题令牌](../../docs/web-styling.zh.md)。基础控件直接使用 ui-primitives 导出的 shadcn/ui 组件及其默认变体，禁止业务代码直接引用 Radix 或测试专用旧封装。菜单使用 `DropdownMenu`、`DropdownMenuContent`、`DropdownMenuItem`，数据驱动菜单通过 `MenuNavigation` 维护焦点、快捷键与滚动行为。列表候选使用 `Command`，弹窗使用 `Dialog` 与 `DialogContent`。
+`ui-components/client` 是基础控件和跨模块公共组件的入口。共享组件负责通用交互、键盘与无障碍行为。业务模块负责数据、状态、文案、操作规则和定制布局。专用组件先放在所属模块，第二个模块需要相同行为时再提取共用部分。业务差异由调用方组合，避免为单个模块在共享组件里增加分支。
+
+按 [LING 界面规范](../../.agents/skills/dsh-client-ui-ux/SKILL.md)和[响应式规则](../../.agents/skills/dsh-responsive-ui/SKILL.md)实现用户要求的界面。优先复用共享控件，统一使用 [Tailwind CSS v4 与主题令牌](../../docs/web-styling.zh.md)。基础控件直接使用 ui-components 导出的 shadcn/ui 组件及其默认变体，禁止业务代码直接引用 Radix 或测试专用旧封装。菜单使用 `DropdownMenu`、`DropdownMenuContent`、`DropdownMenuItem`，数据驱动菜单通过 `MenuNavigation` 维护焦点、快捷键与滚动行为。列表候选使用 `Command`，弹窗使用 `Dialog` 与 `DialogContent`。
 
 UI copy follows the root [locale-owned copy rule](../../AGENTS.md#conventions) (`verify-client-ui-i18n`): Cordis-free primitives require complete label props and own no fallback copy, user/model/wire data stays verbatim, and internal matching uses discriminants or stable ids rather than localized text.
 
@@ -107,7 +109,7 @@ The rule covers lists filtered in memory, including a Host search that supplies 
 
 ## New plugin package checklist
 
-Reference examples: `ui-workspace` (complete), `ui-sidebar` / `ui-user-questions` (minimal). Before writing a reusable control, check the [ui-primitives catalog](ui-primitives/README.md#component-catalog). Local UI changes are exempt from Agent Notes per root [AGENTS.md](../../AGENTS.md#conventions); write an Agent Note only for durable cross-package or architectural decisions.
+Reference examples: `ui-workspace` (complete), `ui-sidebar` / `ui-user-questions` (minimal). Before writing a reusable control, check the [ui-components catalog](ui-components/README.md#component-catalog). Local UI changes are exempt from Agent Notes per root [AGENTS.md](../../AGENTS.md#conventions); write an Agent Note only for durable cross-package or architectural decisions.
 
 1. **Package skeleton:** `package.json` (`@deepseek-ai/dsh-client-<name>`, exports `.`/`./client`/`./src/*`/`./package.json`, optional `./assets/*`, `dsh.client`, `files`), `tsconfig.json` (extends `tsconfig.base.client.json`), `tsdown.config.ts` (`clientBundle(import.meta.dirname, ['lib/types/index.js'])`), `src/index.ts` (empty node-half `apply`), and `README.md`.
 2. **Three required registrations:** `tsconfig.client.json` `references` entry; `dsh.client` row in `packages/bundle/web-app/cordis.patch.yml`; dependency in `packages/bundle/web-app/package.json`.

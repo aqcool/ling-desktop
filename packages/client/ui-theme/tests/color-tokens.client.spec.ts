@@ -8,8 +8,8 @@ import { packageFiles, parseRules } from './stylesheet-scan.ts'
  * repo-relative suffix.
  */
 const EXEMPT_FILES: Record<string, string> = {
-  'packages/client/ui-primitives/src/client/FileTypeIcon.tsx': 'file-type artwork palette',
-  'packages/client/ui-primitives/src/client/ansi.ts': 'ANSI SGR palette mapping',
+  'packages/client/ui-components/src/client/FileTypeIcon.tsx': 'file-type artwork palette',
+  'packages/client/ui-components/src/client/ansi.ts': 'ANSI SGR palette mapping',
   'packages/client/web/src/boot-page.styles.ts': 'boot page paints before ui-theme loads',
 }
 

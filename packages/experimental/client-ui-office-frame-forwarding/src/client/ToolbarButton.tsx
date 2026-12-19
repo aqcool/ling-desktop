@@ -3,7 +3,7 @@ import { useCallback, type MouseEvent, type ReactNode } from 'react'
 import {
   TooltipContent, UiButton, TooltipTrigger, UiTooltip, IconChevronLeftOutlineRegular, IconChevronRightOutlineRegular,
   IconCloseOutlineRegular, IconPauseOutlineRegular, IconPlayOutlineRegular, IconRefreshOutlineRegular,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@deepseek-ai/dsh-client-ui-components/client'
 import type { OfficeKey } from './locales.ts'
 import css from './Editor.styles.ts'
 

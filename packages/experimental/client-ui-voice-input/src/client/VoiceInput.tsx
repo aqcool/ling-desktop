@@ -19,7 +19,7 @@ import { NS } from './locales.ts'
 import {
   TooltipContent, UiButton, TooltipTrigger, UiTooltip, IconCloseOutlineRegular, IconStopFillRegular, IconMicrophoneOutlineRegular,
   StateDot,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@deepseek-ai/dsh-client-ui-components/client'
 import css from './VoiceInput.styles.ts'
 
 /** Host calls injected without exposing a Cordis Context to React. */

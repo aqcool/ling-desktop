@@ -1,6 +1,6 @@
 /** The Connectors tab action that opens the form of a new custom MCP server. */
 import { useCallback, type ReactNode } from 'react'
-import { UiButton, IconPlusOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, IconPlusOutlineRegular } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { CustomServersFace } from './custom-servers-store.ts'
 import css from './CustomServers.styles.ts'

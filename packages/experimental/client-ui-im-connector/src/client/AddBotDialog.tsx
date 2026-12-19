@@ -2,12 +2,12 @@
  * The Add bot dialog: choose a platform, name the bot and its answering agent, connect it by scanning the platform's
  * QR code or with existing credentials, then see the created bot and its setup check.
  */
-import { UiCheckbox, UiLabel, UiButton, spinMotion } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiCheckbox, UiLabel, UiButton, spinMotion } from '@deepseek-ai/dsh-client-ui-components/client'
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import {
   IconCopyOutlineRegular, IconLoadingOutlineRegular, IconRightUpOutlineRegular, IconWarningOutlineRegular,
   SegmentedControl, StateDot, Tag, useClipboardCopy,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@deepseek-ai/dsh-client-ui-components/client'
 import type { ImBotOptions, ImBotView } from '../types.ts'
 import type { BotsActions, ProvisionNotice } from './actions.ts'
 import { botPlatformName, platformName, provisionReason, scanInstruction, type Translate } from './copy.ts'

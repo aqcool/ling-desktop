@@ -39,29 +39,24 @@ describe.skipIf(webSnapshotMode() === 'record').each([
         await input.fill(prompts[0]!)
         await input.press('Enter')
         await settled
+        await page.locator('[data-composer-card]:not([data-ling-composer])').waitFor()
         const trigger = page.getByRole('button', { name: /% of context used$/ })
         await trigger.waitFor()
-        expect(await trigger.textContent()).toMatch(/^\d+%$/)
+        expect(await trigger.getAttribute('aria-label')).toMatch(/^\d+% of context used$/)
         expect(await page.getByRole('button', { name: /tok · Cache hit/ }).count()).toBe(withStats ? 1 : 0)
-        expect(await card.locator('[data-slot="ai-context-meter"] button').count()).toBe(1)
+        expect(await card.locator('[data-composer-stat="context"] button').count()).toBe(1)
         expect(await trigger.locator('svg').count()).toBe(1)
-        expect(await trigger.locator('span').evaluate(element => element.getBoundingClientRect().width)).toBeLessThanOrEqual(1)
+        expect(await trigger.textContent()).toBe('')
         await trigger.click()
-        const panel = page.getByRole('dialog', { name: 'of context used', exact: true })
+        const panel = page.getByRole('dialog', { name: 'Context used', exact: true })
         await panel.waitFor()
         for (const width of [390, 800, 1280]) {
           await page.setViewportSize({ width, height: 900 })
           await page.locator('[data-sidebar-collapsed="true"]').waitFor({
             state: width <= 800 ? 'attached' : 'detached',
           })
-          await page.evaluate(async () => {
-            await Promise.all(document.getAnimations()
-              // Time-driven animations settle; scroll-driven ones only follow the scroll position.
-              .filter(animation => animation.timeline instanceof DocumentTimeline
-                && animation.effect?.getComputedTiming().iterations !== Infinity)
-              .map(animation => animation.finished.catch(() => undefined)))
-          })
           await expect.poll(async () => {
+            if (!await panel.isVisible()) return false
             const rect = await panel.boundingBox()
             return rect !== null && rect.x >= 12 && rect.x + rect.width <= width - 12
               && rect.y >= 12 && rect.y + rect.height <= 888
@@ -73,13 +68,13 @@ describe.skipIf(webSnapshotMode() === 'record').each([
         await panel.waitFor({ state: 'hidden' })
         await trigger.click()
         await panel.waitFor()
-        await page.mouse.click(1260, 400)
+        await input.click({ position: { x: 8, y: 8 } })
         await panel.waitFor({ state: 'hidden' })
         const panels = [
-          { trigger, name: 'of context used' },
+          { trigger, name: 'Context used', gap: 4 },
           ...withStats ? [
-            { trigger: page.locator('[data-composer-stat="activity"] button'), name: 'Session statistics' },
-            { trigger: page.locator('[data-composer-stat="usage"] button'), name: 'Token usage' },
+            { trigger: page.locator('[data-composer-stat="activity"] button'), name: 'Session statistics', gap: 6 },
+            { trigger: page.locator('[data-composer-stat="usage"] button'), name: 'Token usage', gap: 6 },
           ] : [],
         ]
         for (const details of panels) {
@@ -89,12 +84,13 @@ describe.skipIf(webSnapshotMode() === 'record').each([
           for (const width of [1280, 800, 390]) {
             await page.setViewportSize({ width, height: 900 })
             await expect.poll(async () => {
+              if (!await dialog.isVisible()) return false
               const rect = await dialog.boundingBox()
               const anchor = await details.trigger.boundingBox()
               return rect !== null && anchor !== null
                 && rect.x >= 11 && rect.x + rect.width <= width - 11
                 && rect.y >= 11 && rect.y + rect.height <= 889
-                && Math.abs(anchor.y - rect.y - rect.height - 8) <= 1
+                && Math.abs(anchor.y - rect.y - rect.height - details.gap) <= 1
             }).toBe(true)
           }
           await page.keyboard.press('Escape')

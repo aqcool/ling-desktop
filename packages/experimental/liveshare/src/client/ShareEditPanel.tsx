@@ -7,7 +7,7 @@
 
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react'
 
-import { UiButton } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type { CreatedShare } from '../share-api-types.ts'

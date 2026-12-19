@@ -22,7 +22,7 @@
       "path": "../ui-renderer"
     },
     {
-      "path": "../ui-primitives"
+      "path": "../ui-components"
     },
     {
       "path": "../ui-slots"

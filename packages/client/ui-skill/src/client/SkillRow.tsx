@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react'
 import {
   DisclosureRow, IconSkillOutlineRegular, InspectButton, TextShimmer,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@deepseek-ai/dsh-client-ui-components/client'
 import type { StartedToolCallViewProps, ToolCallViewProps } from '@deepseek-ai/dsh-client-ui-tool/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 

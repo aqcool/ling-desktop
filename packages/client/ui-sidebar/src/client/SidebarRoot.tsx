@@ -20,7 +20,7 @@ import clsx from 'clsx'
 import { Sheet, SheetContent, SheetTitle, preservePanelFocus,
   MenuNavigation, DropdownMenu, TooltipContent, TooltipTrigger, UiTooltip, UiButton, IconAppsAddOutlineRegular,
   IconEditOutlineRegular, IconPanelLeftOutlineRegular, IconPinFillRegular, focusWithoutRing,
-  isBehindModal, isDarwinDesktop, ShortcutKeys, useModalLayer, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-primitives/client'
+  isBehindModal, isDarwinDesktop, ShortcutKeys, useModalLayer, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { InjectFace, PropsRenderFactories, PropsRenderSlots, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {
   SidebarPanelActionsOwnerProps, SidebarPanelMetadata, SidebarRootComponentProps, SidebarRootInjected, SidebarSectionHookContext,

@@ -3,7 +3,7 @@ import type { UseProjection } from '@deepseek-ai/dsh-api-session-controller/clie
 import type {} from '@deepseek-ai/dsh-token-meter/client'
 import {
   Popover, PopoverContent, PopoverTrigger, TooltipContent, TooltipTrigger, UiButton, UiTooltip,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@deepseek-ai/dsh-client-ui-components/client'
 import type { ComposerBarProps } from '../contract/slots.ts'
 import { contextOccupancy } from '../context-occupancy.ts'
 
@@ -60,7 +60,7 @@ export function ContextMeter({ useProjection, t }: ContextMeterProps) {
           </TooltipTrigger>
           <TooltipContent side="top" portal>{reading}</TooltipContent>
         </UiTooltip>
-        <PopoverContent side="top" aria-label={t('context.used')} className="space-y-3 text-xs tabular-nums">
+        <PopoverContent side="top" collisionPadding={12} aria-label={t('context.used')} className="space-y-3 text-xs tabular-nums">
           <div className="flex items-center justify-between gap-2">
             <span className="inline-flex gap-1 font-medium">
               {before && <span>{before}</span>}

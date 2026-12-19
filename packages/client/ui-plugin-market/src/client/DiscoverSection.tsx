@@ -2,13 +2,13 @@
 import {
   InputGroupAddon, InputGroupInput, InputGroup, MenuNavigation, DropdownMenu, DialogFooter, DialogContent, Dialog,
   DialogHeader, DialogDescription, DialogTitle, UiInput, TooltipContent, TooltipTrigger, UiTooltip, UiButton,
-  UiLabel, pulseMotion, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-primitives/client'
+  UiLabel, pulseMotion, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-components/client'
 import { useCallback, useEffect, useMemo, useState, type ChangeEvent, type ReactNode } from 'react'
 import {
   IconChevronDownOutlineRegular, IconPlusOutlineRegular, IconRefreshOutlineRegular, IconSearchOutlineRegular,
   IconSlidersTwoOutlineRegular, IconTrashOutlineRegular, IconWarningOutlineRegular, Pill, PluginArtworkDefault,
   StateDot, Tag,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@deepseek-ai/dsh-client-ui-components/client'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {
   MarketCompatibility, MarketIndexSummary, MarketListingEntry, MarketListingVersion, MarketSearchResult, MarketSort,

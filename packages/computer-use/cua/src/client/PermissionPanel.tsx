@@ -3,7 +3,7 @@ import { useCallback, useEffect, useId, useState, type ReactNode } from 'react'
 import {
   DialogContent, Dialog, DialogFooter, DialogHeader, DialogTitle, UiButton, UiSwitch, IconLayersOutlineRegular,
   IconSettingsOutlineRegular, IconWarningOutlineRegular, Toast,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@deepseek-ai/dsh-client-ui-components/client'
 import { assertNever } from '@deepseek-ai/dsh-util-values'
 import type { InjectFace, PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from '@deepseek-ai/dsh-client-ui-plugin-manager/client'

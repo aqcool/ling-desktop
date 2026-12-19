@@ -12,10 +12,10 @@
  * (a localized title), then the inline description. A source publishing crumbs gets a breadcrumb
  * header pinned above the scrolling list.
  */
-import { Command, CommandList, CommandItem, CommandGroup, Kbd, UiButton, Popover, PopoverAnchor, PopoverContent, preservePanelFocus, pulseMotion } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { Command, CommandList, CommandItem, CommandGroup, Kbd, UiButton, Popover, PopoverAnchor, PopoverContent, preservePanelFocus, pulseMotion } from '@deepseek-ai/dsh-client-ui-components/client'
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import clsx from 'clsx'
-import { IconChevronRightOutlineRegular, ReferenceIconRegular, useAnchoredMaxHeight } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { IconChevronRightOutlineRegular, ReferenceIconRegular, useAnchoredMaxHeight } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { MenuViewInjected } from './slots.ts'
 import type { MenuKey } from './locales.ts'

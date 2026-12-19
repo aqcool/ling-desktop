@@ -1,6 +1,6 @@
 /** Approval controls and persistent outcome notices, independent of Cordis contexts. */
 import { useCallback, useId, useState } from 'react'
-import { UiButton, IconWarningOutlineMedium, StateDot, Toast } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, IconWarningOutlineMedium, StateDot, Toast } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from '@deepseek-ai/dsh-client-resources/client'

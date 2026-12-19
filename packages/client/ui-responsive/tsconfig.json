@@ -12,7 +12,7 @@
       "path": "../../../vendor/cordis"
     },
     {
-      "path": "../ui-primitives"
+      "path": "../ui-components"
     },
     {
       "path": "../ui-slots"

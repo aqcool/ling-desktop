@@ -11,7 +11,7 @@ import { useCallback, useRef, useState, type ReactNode } from 'react'
 import type {} from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
 import {
   MenuNavigation, DropdownMenu, UiButton, IconChevronDownOutlineRegular, SettingsForm, SettingsSecretField,
-  SettingsValueField, Tag, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-primitives/client'
+  SettingsValueField, Tag, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { formLabels, type WebSearchSettingsLocaleKey } from './locales.ts'
 import {

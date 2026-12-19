@@ -1,5 +1,5 @@
 /** Read-only historical /team failures and fallback output. */
-import { TraceLine, TraceIcon, TraceTitle, TraceCollapsible, TraceCollapsibleTrigger, TraceCollapsibleContent, UiCodeBlock, CodeBlockContent, IconAgentsOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { TraceLine, TraceIcon, TraceTitle, TraceCollapsible, TraceCollapsibleTrigger, TraceCollapsibleContent, UiCodeBlock, CodeBlockContent, IconAgentsOutlineRegular } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from '@deepseek-ai/dsh-client-ui-chat/client'
 import { assertNever } from '@deepseek-ai/dsh-util-values'

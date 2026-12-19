@@ -1,6 +1,6 @@
 /** Session header entry that shows or hides the Session panel. */
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type FocusEvent, type ReactNode } from 'react'
-import { TooltipContent, UiButton, TooltipTrigger, UiTooltip, Spinner, loopMotion } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { TooltipContent, UiButton, TooltipTrigger, UiTooltip, Spinner, loopMotion } from '@deepseek-ai/dsh-client-ui-components/client'
 // Type-only: the `useMediaQuery` standard prop merge.
 import type {} from '@deepseek-ai/dsh-client-ui-responsive/client'
 import { panelElementId, toggleElementId } from './element-ids.ts'

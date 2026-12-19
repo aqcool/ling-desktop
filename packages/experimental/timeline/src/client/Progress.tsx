@@ -1,7 +1,7 @@
 import styles from './timeline.styles.ts'
 import { useCallback, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
-import { Progress as UiProgress, TooltipContent, TooltipTrigger, UiTooltip, loopMotion } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { Progress as UiProgress, TooltipContent, TooltipTrigger, UiTooltip, loopMotion } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { Task } from '../records.ts'
 import type { ProgressPrecision } from '../policy.ts'

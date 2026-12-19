@@ -1,5 +1,5 @@
 import { useCallback } from 'react'
-import { UiButton, IconClockOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, IconClockOutlineRegular } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { InjectFace, PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ToolCallViewProps } from '@deepseek-ai/dsh-client-ui-tool/client'
 import type { ScheduleId, ScheduleRecord } from '@deepseek-ai/dsh-schedule/client'

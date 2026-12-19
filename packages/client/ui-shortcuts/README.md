@@ -59,7 +59,7 @@ All fixed actions come from the service's observable fixed catalog. Conversation
 ## Further Exploration
 
 - [Web Client](../../../docs/subsystems/web-client.md)
-- [UI primitives](../ui-primitives/README.md)
+- [UI primitives](../ui-components/README.md)
 - [Web app bundle](../../bundle/web-app/README.md)
 
 -----

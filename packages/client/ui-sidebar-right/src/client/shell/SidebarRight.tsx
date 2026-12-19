@@ -33,7 +33,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import type { CSSProperties, RefObject, ReactNode } from 'react'
 import type { ContextMenuTarget } from '@deepseek-ai/dsh-client-ui-context-menu/client'
 import type { ShortcutCatalogEntry } from '@deepseek-ai/dsh-client-shortcuts/client'
-import { TooltipContent, TooltipTrigger, UiTooltip, UiButton, IconPanelLeftOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { TooltipContent, TooltipTrigger, UiTooltip, UiButton, IconPanelLeftOutlineRegular } from '@deepseek-ai/dsh-client-ui-components/client'
 import type {
   HostObservable, InjectFace, PropsLocale, PropsRenderSlots, PropsRuntime, PropsStore,
 } from '@deepseek-ai/dsh-client-ui-slots/client'

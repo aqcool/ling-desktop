@@ -15,7 +15,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent, t
 import {
   TooltipContent, TooltipTrigger, UiTooltip, UiButton, HoverCard, HoverCardGroup, IconChevronDownOutlineRegular,
   IconChevronUpOutlineRegular, IconRightUpOutlineRegular, IconStopFillRegular, relativeTime,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@deepseek-ai/dsh-client-ui-components/client'
 import type { ContextMenuBindings } from '@deepseek-ai/dsh-client-ui-context-menu/client'
 import type { TranslateNS } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { SessionPanelActivityItem, SessionPanelActivityItemStatus } from './activities.ts'

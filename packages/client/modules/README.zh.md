@@ -60,7 +60,7 @@ application combo 脚本只携带每个插件的 `client.js` 入口，并在启�
 
 ### 共享模块
 
-每个动态 bundle 都精确针对[共享基座](../web/README.zh.md#the-shared-module-table)解析其 external，该基座由外壳的冻结模块表、[`immediately` row `ui-react` 提供的模块 id](#provided-module-ids)，以及 `ui-slots`、`ui-primitives`、`ui-dockkit` 的 `immediately` row 应答。`dsh.client.external` 只添加基座之外的精确请求；系统会将每个请求解析到其指定的动态包 row 或完全匹配的静态表键。纯类型 import 会被擦除，不产生请求。组合阶段会拒绝畸形请求、缺失提供方、自请求与同步请求环。
+每个动态 bundle 都精确针对[共享基座](../web/README.zh.md#the-shared-module-table)解析其 external，该基座由外壳的冻结模块表、[`immediately` row `ui-react` 提供的模块 id](#provided-module-ids)，以及 `ui-slots`、`ui-components`、`ui-dockkit` 的 `immediately` row 应答。`dsh.client.external` 只添加基座之外的精确请求；系统会将每个请求解析到其指定的动态包 row 或完全匹配的静态表键。纯类型 import 会被擦除，不产生请求。组合阶段会拒绝畸形请求、缺失提供方、自请求与同步请求环。
 
 ### 构建要求
 

@@ -1,6 +1,6 @@
 /** Shared approval presentation; each caller retains its decision policy and answer channel. */
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react'
-import { UiButton, UiCheckbox, UiLabel, Item, ItemContent, ItemTitle, ItemDescription, ItemFooter, StateDot } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, UiCheckbox, UiLabel, Item, ItemContent, ItemTitle, ItemDescription, ItemFooter, StateDot } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { FactoryComponentPropsOf } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from './contract/slots.ts'
 import { ApprovalWarning } from './ApprovalWarning.tsx'

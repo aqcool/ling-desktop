@@ -74,7 +74,7 @@ const VENDOR_PACKAGES: ReadonlySet<string> = new Set([
 ])
 
 /**
- * Boot grammars statically imported by ui-primitives' highlight.ts
+ * Boot grammars statically imported by ui-components' highlight.ts
  * (`@shikijs/langs/typescript` → `dist/typescript.mjs`, etc.). They live in
  * the same package as the lazy read-card grammars, but unlike those they are
  * part of the initial load and belong in the vendor chunk; the lazy ones must

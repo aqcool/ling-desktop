@@ -32,7 +32,7 @@ import {
   type CodeHighlighter,
   type HighlightSpan,
   DropdownMenuContent,
-  DropdownMenuSeparator, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-primitives/client'
+  DropdownMenuSeparator, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { restorable } from '../restore.ts'
 import type { ForgeDiffFile } from '../types.ts'

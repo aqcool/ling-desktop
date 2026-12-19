@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import {
   UiSwitch, NativeSelect, NativeSelectOption, UiButton, UiInput, UiLabel, CodeBlock,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@deepseek-ai/dsh-client-ui-components/client'
 import type { PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { FontSettingsGroup, type FontSettingsInjected } from './FontSettingsGroup.tsx'
 import { AppearanceRow, type AppearanceRowComponentProps, type AppearanceRowInjected } from './AppearanceRow.tsx'

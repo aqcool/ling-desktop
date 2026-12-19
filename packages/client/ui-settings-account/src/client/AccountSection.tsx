@@ -1,7 +1,7 @@
 /** Account settings renders safe Host state and explicit login actions. */
 import { Big } from 'big.js'
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react'
-import { UiButton, buttonVariants, IconRightUpOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, buttonVariants, IconRightUpOutlineRegular } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { AccountDetails, AccountView, SignInAttemptId, SignInAttemptView } from '@deepseek-ai/dsh-deepseek-account/types'
 import type { PropsRuntime, PropsLocale, InjectFace, HostObservable } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { PlatformPage, PlatformPages } from './platform-pages.ts'

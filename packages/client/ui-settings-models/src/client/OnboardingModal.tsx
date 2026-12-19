@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
-import { DialogContent, Dialog, DialogTitle } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { DialogContent, Dialog, DialogTitle } from '@deepseek-ai/dsh-client-ui-components/client'
 import css from './OnboardingModal.styles.ts'
 
 const ignoreImplicitDismiss = (): void => {}

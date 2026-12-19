@@ -59,7 +59,7 @@ shell 弹层拥有速查交互 store。目录与配置通过注入的 observable
 ## 进一步阅读
 
 - [Web Client](../../../docs/subsystems/web-client.zh.md)
-- [UI primitives](../ui-primitives/README.zh.md)
+- [UI primitives](../ui-components/README.zh.md)
 - [Web app bundle](../../bundle/web-app/README.zh.md)
 
 -----

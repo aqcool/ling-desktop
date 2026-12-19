@@ -1,7 +1,7 @@
 /** Header line shared by the started `cordis_run`, `cordis_stop`, and `cordis_undefine` cards. */
 
 import type { ReactNode } from 'react'
-import { UiButton, DisclosureRow, IconInspectOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, DisclosureRow, IconInspectOutlineRegular } from '@deepseek-ai/dsh-client-ui-components/client'
 import css from './CordisRunRow.styles.ts'
 
 /* v8 ignore next -- Non-expandable rows never invoke DisclosureRow's required toggle callback. */

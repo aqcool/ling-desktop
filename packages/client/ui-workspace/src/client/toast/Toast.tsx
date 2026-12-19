@@ -1,5 +1,5 @@
 /** One presentation Factory and the adapters for keyed Workspace notices. */
-import { IconWarningOutlineRegular, Toast } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { IconWarningOutlineRegular, Toast } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ArchiveToastEntryProps, ToastEntryProps, WorkspaceToastProps } from '../contract/toast.ts'
 

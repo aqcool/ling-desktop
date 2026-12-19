@@ -5,7 +5,7 @@ import {
 import { UiButton,
   IconChevronDownOutlineRegular, IconChevronRightOutlineRegular, IconDragHandleOutlineRegular,
   isBehindModal, observeComposition, useRowDragPreview,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@deepseek-ai/dsh-client-ui-components/client'
 // Type-only: the `useMediaQuery` standard prop merge.
 import type {} from '@deepseek-ai/dsh-client-ui-responsive/client'
 import type { SessionPanelActivityItem } from './activities.ts'

@@ -6,7 +6,7 @@
 
 import { useCallback } from 'react'
 import type { ReactNode } from 'react'
-import { JsonBlock } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { JsonBlock } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { ChatViewSlotProps } from '../contract/slots.ts'
 import type { ContextMessageNode } from '../contract/snapshot.ts'
 import type { KnownContextForm, SystemMessageSections } from '@deepseek-ai/dsh-client-ui-conversation/client'

@@ -61,7 +61,7 @@ Desktop native menus and embedded frames use the same command registry as DOM in
 ## Further Exploration
 
 - [Web Client](../../../docs/subsystems/web-client.md)
-- [UI primitives](../ui-primitives/README.md)
+- [UI primitives](../ui-components/README.md)
 - [Web app bundle](../../bundle/web-app/README.md)
 
 -----

@@ -1,4 +1,4 @@
-import { UiButton, Spinner, StateDot } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, Spinner, StateDot } from '@deepseek-ai/dsh-client-ui-components/client'
 import { useCallback, useEffect, useState } from 'react'
 import type { ToolCallBlock, ToolChatData } from '@deepseek-ai/dsh-client-ui-chat/client'
 import type {} from '@deepseek-ai/dsh-client-ui-session/client'

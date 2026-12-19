@@ -20,7 +20,7 @@ import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
 import { AppearanceSection, type AppearanceSectionInjected } from './AppearanceSection.tsx'
 import { appearanceKey, loadAppearance, parseAppearance, type Appearance } from './appearance.ts'
 import { createAppearanceRowStore } from './settings-store.ts'
-import { ICON_SYMBOLS, type IconSymbolId } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { ICON_SYMBOLS, type IconSymbolId } from '@deepseek-ai/dsh-client-ui-components/client'
 import { installIconSprite, type IconReplacements } from './icon-sprite.ts'
 import { installAppearance } from './styles.ts'
 import { en, ja, es, fr, de, ru, pt, zh, type ThemeKey } from './locales.ts'
@@ -94,7 +94,7 @@ export interface ThemeDefinition {
   /** Alias-layer overrides applied as inline CSS variables over the base palette. */
   tokens: ThemeTokens
   /**
-   * Product icon replacements: ui-primitives `ICON_SYMBOLS` ids to complete
+   * Product icon replacements: ui-components `ICON_SYMBOLS` ids to complete
    * SVG documents, trusted like the registering plugin's code. The icon
    * sprite renders each replacement as that id's `<symbol>`: the root's
    * `viewBox` and presentation attributes carry over, its `width`, `height`,

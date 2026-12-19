@@ -1,7 +1,7 @@
 /** Refresh glyph that turns while a refresh runs. */
 
 import { useEffect, useRef, type ReactNode } from 'react'
-import { IconRefreshOutlineRegular, animateMotion } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { IconRefreshOutlineRegular, animateMotion } from '@deepseek-ai/dsh-client-ui-components/client'
 
 /** Props of the refresh glyph. */
 export interface RefreshGlyphProps {

@@ -7,7 +7,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   DialogContent, Dialog, UiButton, DialogFooter, DialogHeader, DialogTitle, IconWarningOutlineRegular, StateDot,
   Tag, Toast, type StateDotState, type TagTone,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@deepseek-ai/dsh-client-ui-components/client'
 import type { InjectFace, PropsRuntime, Translate } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
 import { assertNever } from '@deepseek-ai/dsh-util-values'

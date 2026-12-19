@@ -13,7 +13,7 @@
  * trigger instead of a parallel tree.
  */
 
-import { TooltipContent, TooltipTrigger, UiTooltip, InputGroupButton, UiInput, Spinner } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { TooltipContent, TooltipTrigger, UiTooltip, InputGroupButton, UiInput, Spinner } from '@deepseek-ai/dsh-client-ui-components/client'
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ChangeEvent, KeyboardEvent, MouseEvent, PointerEvent } from 'react'
 import clsx from 'clsx'
@@ -22,7 +22,7 @@ import {
   focusWithoutRing, IconPlusOutlineMedium, IconTriangleRightFillRegular,
   IconWarningOutlineRegular, IconCloseOutlineRegular, ReferenceIconRegular,
   Toast,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@deepseek-ai/dsh-client-ui-components/client'
 // Type-only: the `useMobile` standard prop merge.
 import type {} from '@deepseek-ai/dsh-client-ui-responsive/client'
 // Type-only: the `plan` projection key merge (the TodoDock posture — the

@@ -7,7 +7,7 @@
 import { useCallback, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { Progress, ToggleGroup, ToggleGroupItem,
   UiSwitch, UiLabel, MenuNavigation, DropdownMenu, TooltipContent, TooltipTrigger, UiTooltip, UiButton, IconChevronDownOutlineRegular,
-  type MenuEntry, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-primitives/client'
+  type MenuEntry, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ChangesLens } from './changes-store.ts'
 import type { ForgePanelKey, NS } from './locales.ts'

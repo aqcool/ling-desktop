@@ -1,6 +1,6 @@
 /** Account sign-out confirmation with the current task impact. */
 import { useCallback, useState } from 'react'
-import { DialogContent, Dialog, DialogTitle, UiButton, IconCloseOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { DialogContent, Dialog, DialogTitle, UiButton, IconCloseOutlineRegular } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { AccountKey } from './locales.ts'
 
 /** @param props - task impact at opening, localized copy, and account actions. @returns sign-out confirmation. */

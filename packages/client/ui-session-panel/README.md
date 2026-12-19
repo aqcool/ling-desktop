@@ -140,7 +140,7 @@ The `sessionPanelActivities` service keeps registered activities and, for each S
 - [Web Client Slots](../../../docs/subsystems/slots.md) — list, keyed, and owner-prop semantics the sections rely on.
 - [`dsh-client-ui-chat`](../ui-chat/README.md#scroll-ownership) — the `conversation.chat.aside` layer and its `--dsh-chat-aside-gutter` property.
 - [`dsh-client-ui-conversation`](../ui-conversation/README.md#end-reserve) — the Session header utilities and the body's end reserve.
-- [`dsh-client-ui-primitives`](../ui-primitives/README.md#component-catalog) — `Button`, `Tooltip`, the icons, and the modal and composition guards.
+- [`dsh-client-ui-components`](../ui-components/README.md#component-catalog) — `Button`, `Tooltip`, the icons, and the modal and composition guards.
 
 -----
 

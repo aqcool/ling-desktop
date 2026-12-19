@@ -38,11 +38,11 @@ kind: "package-reference"
 
 已发送的普通文件附件保留草稿中的[文件卡片圆角](../../../docs/ui-radius.zh.md#radius-scale)。
 
-`ChatView` 通过节点列表外围既有的 `MarkdownDelegateProvider` 提供文件及 HTTP(S) 导航，直接传入 `requestOpenFile`、`openExternalLink` 和 `fileImages`。文件打开动作保留 Chat 的失败反馈与重试处理。Assistant Markdown 文件链接在消息落定后可于右侧栏打开，包括未修改文件的引用。相对路径基于当前查看的 Session 工作区解析；绝对路径仍使用同一 Session 的文件系统访问。[支持的 Markdown 行号引用](../ui-primitives/README.zh.md#rendering-agent-output)定位到指定起始行，并复用现有文件标签。文件缺失时显示预览错误状态。
+`ChatView` 通过节点列表外围既有的 `MarkdownDelegateProvider` 提供文件及 HTTP(S) 导航，直接传入 `requestOpenFile`、`openExternalLink` 和 `fileImages`。文件打开动作保留 Chat 的失败反馈与重试处理。Assistant Markdown 文件链接在消息落定后可于右侧栏打开，包括未修改文件的引用。相对路径基于当前查看的 Session 工作区解析；绝对路径仍使用同一 Session 的文件系统访问。[支持的 Markdown 行号引用](../ui-components/README.zh.md#rendering-agent-output)定位到指定起始行，并复用现有文件标签。文件缺失时显示预览错误状态。
 
 `ChatView` 还传入 `renderCode`，因此 Chat 消息流中带语言且有内容的每个 Markdown 围栏都经由 session 作用域的 `conversation.chat.markdown.fence` hoc slot 渲染。其 `entryKey` 为小写的围栏语言，owner props 携带该 `lang`、围栏 `code`、`streaming` 状态，以及存在时为 info string 其余部分的 `meta`。slot 内容是不带统一 diff 行的普通代码块，因此没有对应层的语言按代码渲染。Chat 自带 `math` 层，消息流式输出时显示源码，落定后显示行间 TeX；还自带 `diff` 与 `patch` 层，以统一 diff 行代替内容渲染。其他插件注册 `key` 为小写语言的层即可接入该语言：不渲染 `children` 的层替换代码块，渲染 `children` 的层装饰代码块，两者都可以自行从 `meta` 解析参数。
 
-围栏层的根元素不设外边距，因为围栏所在的[块级外框](../ui-primitives/README.zh.md#component-catalog)负责它与相邻块之间的间距。与内容相关的错误由层自己接住。层崩溃时错误照常上报，只有该围栏改为渲染崩溃层的 `children`，并在该围栏本次挂载内保持如此，props 变化也不恢复；同语言的其他围栏仍保留该层，重新挂载的围栏会再次使用它。因此，处理不了不完整内容的层在 `streaming` 为 true 时渲染 `children`。
+围栏层的根元素不设外边距，因为围栏所在的[块级外框](../ui-components/README.zh.md#component-catalog)负责它与相邻块之间的间距。与内容相关的错误由层自己接住。层崩溃时错误照常上报，只有该围栏改为渲染崩溃层的 `children`，并在该围栏本次挂载内保持如此，props 变化也不恢复；同语言的其他围栏仍保留该层，重新挂载的围栏会再次使用它。因此，处理不了不完整内容的层在 `streaming` 为 true 时渲染 `children`。
 
 原生消息图片使用独立的用户与输出位置。`conversation.chat.user.content` Factory 声明 `conversation.chat.user.images`，由 `UserContent` 渲染；Assistant 节点注册声明 `conversation.chat.message.images`，由 `AssistantMarkdown` 渲染。两者通过显式 props 接收图片来源、授权 `loadImage` 和布局参数。官方 `MessageImages` 条目调用共享的 root 作用域 `conversation.images.content` Factory。每个位置均可独立替换，无需复制画廊实现。
 
@@ -63,7 +63,7 @@ Chat 在所有工作步骤展示模式下都不显示完整的系统提示词行
 
 Assistant 尝试结束且没有可见消息时，Chat 隐藏已发布的 Node，不移除其 key。同一 Step 的重试再次产生可见内容时，复用该 key。已加载窗口缺少 Step 起点时也遵循此规则。
 
-模型重试链在流程中以共享的 [DisclosureRow](../ui-primitives/README.zh.md#component-catalog) 呈现：Wi-Fi 图标、作为标题的本地化重试状态及括号中的重试次数、分隔点之后作为摘要的延迟，以及展开后的重试延迟与失败原因。图标表达该链的结局——等待或已重试时是普通 Wi-Fi 弧线，最后一次重试已开始而所属轮次以错误结束时，改为被斜线划过的弧线；被重试的失败是模型返回空内容时，改用警告图标。从等待延迟到被重试的请求结束，这一行都保持「正在重试」，不会在两次尝试之间切换文案。文字大小跟随相邻的行：轮次以平铺方式显示步骤时（运行中的轮次，或详细模式下最近的轮次）用步骤行字号，步骤分组后（精简、标准模式，以及详细模式下较早的轮次）用分组标题字号。Chat Node seat 以 `stepRunsGrouped` 把这一状态传给每个渲染器。存在可见的 Trajectory View 时，展开的行提供与工具行相同的 Inspect 操作，打开该次请求的记录。
+模型重试链在流程中以共享的 [DisclosureRow](../ui-components/README.zh.md#component-catalog) 呈现：Wi-Fi 图标、作为标题的本地化重试状态及括号中的重试次数、分隔点之后作为摘要的延迟，以及展开后的重试延迟与失败原因。图标表达该链的结局——等待或已重试时是普通 Wi-Fi 弧线，最后一次重试已开始而所属轮次以错误结束时，改为被斜线划过的弧线；被重试的失败是模型返回空内容时，改用警告图标。从等待延迟到被重试的请求结束，这一行都保持「正在重试」，不会在两次尝试之间切换文案。文字大小跟随相邻的行：轮次以平铺方式显示步骤时（运行中的轮次，或详细模式下最近的轮次）用步骤行字号，步骤分组后（精简、标准模式，以及详细模式下较早的轮次）用分组标题字号。Chat Node seat 以 `stepRunsGrouped` 把这一状态传给每个渲染器。存在可见的 Trajectory View 时，展开的行提供与工具行相同的 Inspect 操作，打开该次请求的记录。
 
 只有包含非空白字符的文本和推理块才计入 Assistant 的可见内容。流式追加复用每个块的可见状态；块替换和最终消息重新计算可见性，同时保留原始文本。
 
@@ -141,7 +141,7 @@ Chat Builder 按节点发布 `bottomSource`：节点可见且属于已加载的�
 
 过程组使用稳定的 `div` 布局盒子、滚动正文及不限高的内容盒子，后者报告正文内部的内容增长。业务样式必须适配组内及组边界间距，处理隐藏或空成员以及回答前的间距特例。`conversation.chat.flow` 插槽添加一个 `display: contents` DOM 锚点；行选择器直接匹配该锚点，不重复匹配其正文容器祖先。运行状态与各行共享父级，使分隔线使用同一套可见兄弟节点规则。锚点自身不产生间距。更早历史控件紧邻流锚点之前，两者的兄弟关系决定首行间距。CSS 变量不属于 Group Definition。
 
-运行中的分组标题、思考预览、工具与命令行、当前重试行以及底部运行状态使用共享的 [TextShimmer](../ui-primitives/README.zh.md#component-catalog)。每行的文字共用一道从左到右的高光，包括折叠的分组标题；图标和悬停箭头保留底色。普通流程行之间相隔 4px，同一条 Assistant 消息里相邻的推理行也是如此；展开的分组标题与内容之间相隔 8px；Assistant 回复与相邻过程行之间相隔 12px；每轮完成／耗时控件与其输入、以及紧随其后的可见行之间保留 16px。紧跟在过程行下方的消息气泡同样相隔 12px；消息操作行下方紧随的问答回复或 Assistant 回复相隔 4px，中间隔着已收起的分组时也是如此。控件与回复之间隔着已收起的行时，回复保持 12px 回复间距，因此折叠不会改变它的间距。隐藏行与空行（包括保留的空 slot 锚点）不产生间距。“深度求索”运行文字保留蓝色底色，并使用主题专用高光扫过文字。
+运行中的分组标题、思考预览、工具与命令行、当前重试行以及底部运行状态使用共享的 [TextShimmer](../ui-components/README.zh.md#component-catalog)。每行的文字共用一道从左到右的高光，包括折叠的分组标题；图标和悬停箭头保留底色。普通流程行之间相隔 4px，同一条 Assistant 消息里相邻的推理行也是如此；展开的分组标题与内容之间相隔 8px；Assistant 回复与相邻过程行之间相隔 12px；每轮完成／耗时控件与其输入、以及紧随其后的可见行之间保留 16px。紧跟在过程行下方的消息气泡同样相隔 12px；消息操作行下方紧随的问答回复或 Assistant 回复相隔 4px，中间隔着已收起的分组时也是如此。控件与回复之间隔着已收起的行时，回复保持 12px 回复间距，因此折叠不会改变它的间距。隐藏行与空行（包括保留的空 slot 锚点）不产生间距。“深度求索”运行文字保留蓝色底色，并使用主题专用高光扫过文字。
 
 助手收尾消息的复制与分支操作在默认内容字号下使用 16px SVG 框、固定 1px 描边与 28px 点击区域。SVG 框不会在 flex 行中收缩；图标与点击区域尺寸均跟随内容字号增量。
 

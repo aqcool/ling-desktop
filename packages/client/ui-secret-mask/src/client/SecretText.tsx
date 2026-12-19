@@ -1,5 +1,5 @@
 /** Masked credential presentation with a per-value reveal control in interactive text. */
-import { UiButton } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton } from '@deepseek-ai/dsh-client-ui-components/client'
 import { useCallback, useState } from 'react'
 import type { UserTextNodeProps } from '@deepseek-ai/dsh-client-ui-conversation/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'

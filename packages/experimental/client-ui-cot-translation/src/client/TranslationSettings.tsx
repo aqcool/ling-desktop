@@ -2,7 +2,7 @@
 import type {} from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
 import { useCallback, useEffect, useId } from 'react'
 import type { TranslationProvider } from '@deepseek-ai/dsh-experimental-translator/types'
-import { NativeSelectOption, NativeSelect, UiButton, UiLabel, SettingsForm, SettingsValueField, Tag } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { NativeSelectOption, NativeSelect, UiButton, UiLabel, SettingsForm, SettingsValueField, Tag } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { HostObservable, InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { NS, formLabels } from './locales.ts'
 import type { TranslationFormInjected } from './preferences-form.ts'

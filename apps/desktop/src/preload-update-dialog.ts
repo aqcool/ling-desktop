@@ -1,5 +1,5 @@
 /** Isolated response-only bridge for shell-owned update dialogs. */
-import { spinMotion } from '@deepseek-ai/dsh-client-ui-primitives/src/client/loopMotion.ts'
+import { spinMotion } from '@deepseek-ai/dsh-client-ui-components/src/client/loopMotion.ts'
 import { contextBridge, ipcRenderer } from 'electron'
 import { UPDATE_DIALOG_IPC, type UpdateDialogApi, type UpdateDialogView } from './update-dialog.ts'
 

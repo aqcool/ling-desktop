@@ -7,7 +7,7 @@
 
 import { useCallback } from 'react'
 import type { ReactNode } from 'react'
-import { UiButton, AnimatedRows, IconPlusOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, AnimatedRows, IconPlusOutlineRegular } from '@deepseek-ai/dsh-client-ui-components/client'
 import { FoldSection } from './FoldSection.tsx'
 import type { en } from './locales.ts'
 import { ModelRow } from './ModelRow.tsx'

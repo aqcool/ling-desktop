@@ -1,7 +1,7 @@
 import styles from './timeline.styles.ts'
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import type { SyntheticEvent, ReactNode } from 'react'
-import { UiButton, UiTextarea, UiLabel, CollapsibleContent, Collapsible, CollapsibleTrigger, Tag } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, UiTextarea, UiLabel, CollapsibleContent, Collapsible, CollapsibleTrigger, Tag } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { Annotation, AnnotationTarget, TimelineView } from '../records.ts'
 import { newId } from '../records.ts'

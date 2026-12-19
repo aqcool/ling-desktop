@@ -1,6 +1,6 @@
 /** One Sidebar Inspector with locally selected Chat and Session-log presentations. */
 
-import { NativeSelect, NativeSelectOption, UiButton } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { NativeSelect, NativeSelectOption, UiButton } from '@deepseek-ai/dsh-client-ui-components/client'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from '@deepseek-ai/dsh-client-ui-sidebar-right/client'

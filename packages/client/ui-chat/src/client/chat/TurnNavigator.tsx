@@ -1,5 +1,5 @@
 /** Fixed-pitch virtual turn rail with independent activation and scroll controls. */
-import { UiTooltip, TooltipTrigger, TooltipContent, UiButton, pulseMotion } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiTooltip, TooltipTrigger, TooltipContent, UiButton, pulseMotion } from '@deepseek-ai/dsh-client-ui-components/client'
 import {
   forwardRef, memo, useCallback, useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState,
   type ForwardedRef,

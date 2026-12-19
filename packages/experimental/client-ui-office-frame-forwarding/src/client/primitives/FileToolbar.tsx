@@ -1,6 +1,6 @@
 /** Icon action matching the document toolbar's file controls. */
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
-import { TooltipContent, UiButton, TooltipTrigger, UiTooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { TooltipContent, UiButton, TooltipTrigger, UiTooltip } from '@deepseek-ai/dsh-client-ui-components/client'
 import css from './FileToolbar.styles.ts'
 
 /**

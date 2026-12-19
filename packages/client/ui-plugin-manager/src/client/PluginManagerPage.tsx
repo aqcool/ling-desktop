@@ -11,7 +11,7 @@
 import {
   DialogContent, Dialog, DialogFooter, DialogHeader, DialogDescription, DialogTitle, UiSwitch, MenuNavigation,
   DropdownMenu, TooltipContent, TooltipTrigger, UiTooltip, Popover, PopoverAnchor, PopoverContent, preservePanelFocus,
-  FieldSet, RadioGroup, RadioGroupItem, UiButton, UiInput, UiLabel, pulseMotion, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-primitives/client'
+  FieldSet, RadioGroup, RadioGroupItem, UiButton, UiInput, UiLabel, pulseMotion, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-components/client'
 import {
   Fragment, useCallback, useEffect, useId, useMemo, useRef, useState,
   type ChangeEvent, type KeyboardEvent as ReactKeyboardEvent, type ReactNode,
@@ -45,7 +45,7 @@ import {
   type IconProps,
   type StateDotState,
   type TerminalBlockLabels,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@deepseek-ai/dsh-client-ui-components/client'
 import type { ClientEntryState } from '@deepseek-ai/dsh-client-modules/client'
 import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
 import type {

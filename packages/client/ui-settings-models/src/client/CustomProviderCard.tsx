@@ -25,7 +25,7 @@
  * offers each model those levels.
  */
 
-import { NativeSelect, NativeSelectOption, UiInput } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { NativeSelect, NativeSelectOption, UiInput } from '@deepseek-ai/dsh-client-ui-components/client'
 import { useCallback, useEffect, useState } from 'react'
 import type { ChangeEvent, ReactNode } from 'react'
 import type { JsonValue } from '@deepseek-ai/dsh-util-values'

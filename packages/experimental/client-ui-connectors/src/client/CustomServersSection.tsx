@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import {
   UiSwitch, TooltipContent, TooltipTrigger, UiTooltip, UiButton, IconSettingsOutlineRegular, PluginArtworkDefault,
   RiskConfirmation,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@deepseek-ai/dsh-client-ui-components/client'
 import type { InjectFace, PropsLocale, PropsRenderFactories, PropsRuntime, Translate } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from '@deepseek-ai/dsh-client-ui-connector-account/client'
 import type { CustomServer, CustomServersFace } from './custom-servers-store.ts'

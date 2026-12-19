@@ -1,4 +1,4 @@
-import { Command, CommandList, CommandGroup, CommandItem } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { Command, CommandList, CommandGroup, CommandItem } from '@deepseek-ai/dsh-client-ui-components/client'
 /**
  * Three-column clock picker for one staged Run time value.
  *

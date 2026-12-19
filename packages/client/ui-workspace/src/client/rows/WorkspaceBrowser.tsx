@@ -17,7 +17,7 @@
 import {
   TooltipContent, TooltipTrigger, UiTooltip, MenuNavigation, DropdownMenu, UiButton, InputGroup, InputGroupAddon, InputGroupInput,
   pulseMotion, DropdownMenuContent, DropdownMenuTrigger,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@deepseek-ai/dsh-client-ui-components/client'
 import {
   type ComponentProps, type CSSProperties, type ReactNode, useCallback, useEffect, useMemo, useRef, useState,
 } from 'react'
@@ -28,7 +28,7 @@ import {
   IconChevronsUpDownOutlineRegular, IconClockOutlineRegular, IconCloseFillRegular, IconFlatListOutlineRegular,
   IconFolderCloseRegular, IconProjectAddOutlineRegular, IconQueueOutlineRegular, IconSearchOutlineRegular,
   IconSlidersTwoOutlineRegular, IconWorkspaceTreeOutlineRegular,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@deepseek-ai/dsh-client-ui-components/client'
 import type {
   SessionListState, SessionSearchResultItem,
 } from '@deepseek-ai/dsh-api-session-controller/client'

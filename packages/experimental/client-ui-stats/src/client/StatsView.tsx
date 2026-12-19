@@ -4,7 +4,7 @@ import {
   useCallback, useEffect, useLayoutEffect, useRef, useState,
   type ReactElement, type UIEvent,
 } from 'react'
-import { Table, TableBody, TableFooter, TableHead, TableHeader, TableRow, UiSwitch, UiButton, IconChevronDownOutlineRegular, SegmentedControl } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { Table, TableBody, TableFooter, TableHead, TableHeader, TableRow, UiSwitch, UiButton, IconChevronDownOutlineRegular, SegmentedControl } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { LoadOlderResult } from './stats-contract.ts'
 import { aggregateTotals, turnContext, type ContextMode } from './stats-aggregate.ts'
 import { isNumber } from './stats-usage.ts'

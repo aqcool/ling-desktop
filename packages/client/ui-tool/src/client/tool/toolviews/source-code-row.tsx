@@ -1,5 +1,5 @@
 import type { Context } from '@deepseek-ai/cordis'
-import { IconCodeOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { IconCodeOutlineRegular } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ToolCallViewProps } from '../../contract/slots.ts'
 import { formatResultImage, toolRowModel } from '../models/tool-call-model.ts'

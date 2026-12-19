@@ -10,8 +10,8 @@ import { Separator, Table, TableBody, TableCell, TableRow,
   TabsTrigger, UiButton, CodeBlock, FileTypeIcon, fileExtension, fileSizeText, IconCheckOutlineRegular, IconChevronRightOutlineRegular,
   IconCodeOutlineRegular, IconWrapLinesOutlineRegular, IconCopyOutlineRegular, IconSettingsOutlineRegular,
   IconSparkleRegular, IconUserOutlineRegular, JsonTree, MarkdownText, StateDot, writeClipboard,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { JsonTreeLabels, JsonTreeProps, MarkdownLabels } from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@deepseek-ai/dsh-client-ui-components/client'
+import type { JsonTreeLabels, JsonTreeProps, MarkdownLabels } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { PropsRenderSlots } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { structuredPatch } from 'diff'
 import type {

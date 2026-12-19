@@ -7,7 +7,7 @@ import {
   DialogContent, Dialog, DialogFooter, DialogHeader, DialogTitle, TooltipContent, TooltipTrigger, UiTooltip,
   FieldLegend, FieldSet, UiButton, UiCheckbox, UiLabel, UiInput, IconPlusOutlineRegular, IconTrashOutlineRegular,
   RiskConfirmation, SegmentedControl,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@deepseek-ai/dsh-client-ui-components/client'
 import type { Translate } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { JsonValue } from '@deepseek-ai/dsh-util-values'
 import type { ProbeState } from './custom-servers-store.ts'

@@ -5,7 +5,7 @@ import { defaultRangeExtractor, useVirtualizer, type Range, type Virtualizer } f
 import type { ConvViewProps } from '@deepseek-ai/dsh-client-ui-conversation/client'
 import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
 import type { InjectFace, PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, UiButton, TooltipContent, TooltipTrigger, UiTooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, UiButton, TooltipContent, TooltipTrigger, UiTooltip } from '@deepseek-ai/dsh-client-ui-components/client'
 import { InspectorTableHierarchy, inspectorRowCollapsed, type InspectorDisclosure, type InspectorRecord, type InspectorRow } from './table-model.ts'
 import { inspectorPreview } from './format.ts'
 import { inspectorJson } from './raw-json.ts'

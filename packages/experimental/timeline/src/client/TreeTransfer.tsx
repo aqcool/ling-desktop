@@ -5,7 +5,7 @@ import type { ReactNode } from 'react'
 import {
   DialogContent, Dialog, DialogFooter, DialogHeader, DialogDescription, DialogTitle, UiCheckbox, UiLabel, UiButton,
   UiInput,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@deepseek-ai/dsh-client-ui-components/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { Checkpoint, CHECKPOINT_BYTES } from '../checkpoint.ts'
 import type { Tree, TimelineView } from '../records.ts'

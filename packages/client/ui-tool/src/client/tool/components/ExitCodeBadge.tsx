@@ -1,5 +1,5 @@
 /** Inline exit status for a settled command. */
-import { Tag } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { Tag } from '@deepseek-ai/dsh-client-ui-components/client'
 
 /**
  * Render a neutral capsule with a failure dot and a localized exit status.

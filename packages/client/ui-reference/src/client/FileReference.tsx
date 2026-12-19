@@ -5,7 +5,7 @@ import type { HostObservable, InjectFace, PropsLocale } from '@deepseek-ai/dsh-c
 import {
   DialogContent, Dialog, UiButton, DialogFooter, DialogHeader, DialogDescription, DialogTitle, ReferenceChip,
   UserTextRun,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@deepseek-ai/dsh-client-ui-components/client'
 import type { NS } from './locales.ts'
 import type { PathPresence } from './path-presence.ts'
 import type {} from './user-text-rules.ts'

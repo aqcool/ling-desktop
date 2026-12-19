@@ -3,7 +3,7 @@
  * billed, which languages are read, and where the service is documented.
  */
 import { useCallback, useEffect, useId, useState } from 'react'
-import { NativeSelectOption, NativeSelect, UiLabel, UiButton, IconWarningOutlineRegular, Toast } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { NativeSelectOption, NativeSelect, UiLabel, UiButton, IconWarningOutlineRegular, Toast } from '@deepseek-ai/dsh-client-ui-components/client'
 import type {} from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
 import type { HostObservable, InjectFace, PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ReadAloudStatus } from '@deepseek-ai/dsh-read-aloud/types'

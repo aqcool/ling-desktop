@@ -4,7 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type Keyboar
 import {
   DialogContent, Dialog, DialogFooter, DialogHeader, DialogTitle, TooltipContent, TooltipTrigger, UiTooltip,
   UiButton, IconBrowseOutlineRegular, Tag,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@deepseek-ai/dsh-client-ui-components/client'
 import type { ObservableSnapshot, SnapshotStore } from '@deepseek-ai/dsh-client-store'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { AgentPresetSectionState } from './section-store.ts'

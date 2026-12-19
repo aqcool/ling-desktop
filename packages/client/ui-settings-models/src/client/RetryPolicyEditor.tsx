@@ -13,7 +13,7 @@ import type { ReactNode } from 'react'
 import {
   CollapsibleContent, Collapsible, CollapsibleTrigger, UiCheckbox, FieldSet, FieldLegend, NativeSelect, NativeSelectOption,
   UiButton, UiInput, UiLabel,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@deepseek-ai/dsh-client-ui-components/client'
 import type { SettingsSchemaOperations } from './schema-operations.ts'
 import type { ModelsKey } from './locales.ts'
 import styles from './ModelsSection.styles.ts'

@@ -9,7 +9,7 @@ import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import {
   TooltipContent, TooltipTrigger, UiTooltip, UiButton, IconCheckOutlineRegular, IconChevronRightOutlineRegular,
   IconRefreshOutlineRegular, StateDot,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@deepseek-ai/dsh-client-ui-components/client'
 import type { SessionPanelActivityItem } from '@deepseek-ai/dsh-client-ui-session-panel/client'
 import type { TranslateNS } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { NS } from './locales.ts'

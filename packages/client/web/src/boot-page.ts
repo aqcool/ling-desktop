@@ -3,7 +3,7 @@
  * client plugin fails because React arrives only with the UI renderer.
  * @module @deepseek-ai/dsh-client-web/src/boot-page
  */
-import { spinMotion } from '@deepseek-ai/dsh-client-ui-primitives/src/client/loopMotion.ts'
+import { spinMotion } from '@deepseek-ai/dsh-client-ui-components/src/client/loopMotion.ts'
 import type { LoaderEntryState } from './loader-status.ts'
 import css from './boot-page.styles.ts'
 

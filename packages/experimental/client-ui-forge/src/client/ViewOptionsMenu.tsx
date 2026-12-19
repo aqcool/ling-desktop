@@ -4,7 +4,7 @@ import { useCallback, useState, type ReactNode } from 'react'
 import clsx from 'clsx'
 import {
   TooltipContent, UiButton, TooltipTrigger, UiTooltip, MenuNavigation, DropdownMenu, IconEllipsisOutlineRegular,
-  type MenuEntry, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-primitives/client'
+  type MenuEntry, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { NS } from './locales.ts'
 import { foldOf } from './toolbar-fold.ts'

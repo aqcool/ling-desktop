@@ -11,7 +11,7 @@
  * @module @deepseek-ai/dsh-experimental-liveshare/src/client/viewer-seat
  */
 
-import { UiButton } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { ReactNode } from 'react'
 import css from './viewer-seat.styles.ts'
 

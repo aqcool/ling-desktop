@@ -31,7 +31,7 @@ DeepSeek 账号和 API Key 路由显示为独立提供方分组，各自展示�
 
 尚未选择模型或已保存的模型不在目录中时，点击“请选择模型”打开 `/model` 搜索面板。面板提供加载、空列表和重试状态。
 
-与 `ui-conversation` 和命令包一起挂载本插件。点击当前模型打开 Kokonut UI 选择器。在列表中切换模型，拖动滑块或按方向键调整推理强度，按 Escape 关闭。
+与 `ui-conversation` 和命令包一起挂载本插件。点击当前模型，在菜单中选择其他模型。支持调整推理强度时，可在旁边的菜单中选择档位。两个菜单都支持用方向键移动、按 Enter 选择、按 Escape 关闭。
 
 右键单击模型选择器，或聚焦后按 Shift+F10，打开插件设置和 `/model` 搜索入口。从这里搜索会保留输入框草稿。
 
@@ -49,7 +49,7 @@ DeepSeek 账号和 DeepSeek API 排在前面，其余提供方保持目录顺序
 
 选项菜单通过 `conversation.input.model.label` 显示当前模型，传入 `placement: 'trigger'`、提供方 ID 和显示名、模型目录条目及选中状态。
 
-扩展渲染非交互的内联内容。默认显示模型图标、名称和可选的本地化角标。选择器通过 Kokonut UI 的 `icon` 参数显示模型或提供方图标。
+扩展渲染非交互的内联内容。默认显示模型图标、名称和可选的本地化角标。
 
 以 type-only 方式导入本包的 `/client` 声明，再通过 `ctx.slots.inject('conversation.input.model.label', () => ctx.slots.register({ name: 'conversation.input.model.label' }, ModelLabel))` 注册。`ModelLabel` 的 props 从 `PropsRuntime<'conversation.input.model.label'>` 派生；用提供方 ID 选择 Tailwind 类，并保留 `model.name` 作为文字。注册随声明和贡献插件的生命周期清理。
 
@@ -68,7 +68,7 @@ DeepSeek 账号和 DeepSeek API 排在前面，其余提供方保持目录顺序
 <a id="understand-the-implementation"></a>
 ## 理解实现
 
-输入框直接向 `AiModelSelector` 传入模型目录、当前选择和变更回调。模型过多时在列表内滚动。插件设置由同一入口的快捷菜单提供。
+`ModelSelect` 使用 `DropdownMenu` 分别渲染模型和推理强度菜单。模型过多时在菜单内滚动。
 
 <details>
 <summary>实现细节——点击展开</summary>
@@ -112,7 +112,7 @@ DeepSeek 账号和 DeepSeek API 排在前面，其余提供方保持目录顺序
 
 - **选择需要既有会话**——普通 Session 和本地可继续子代理支持选择；一次性、未知模式和外部子代理保持只读。子代理选择要求拥有可恢复的本地子 Session 的访问权。
 - **目录名仅供呈现**——选择与持久化使用提供方／模型／推理强度 id；目录查询或确切模型元数据查询失败的提供方以不可选失败行列出，重新加载前保持原样。
-- **思考等级**采用模型公布的档位。没有可调档位时隐藏滑块。
+- **思考等级**采用模型公布的档位。没有可调档位时，已保存的思考等级仍会显示，但无法修改。
 - **目录角标**显示在 `/model` 的搜索结果和选项菜单的当前模型上。
 
 <a id="dev-note"></a>

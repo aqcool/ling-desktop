@@ -37,7 +37,7 @@
       "path": "../ui-layout"
     },
     {
-      "path": "../ui-primitives"
+      "path": "../ui-components"
     },
     {
       "path": "../ui-conversation/tsconfig.client.json"

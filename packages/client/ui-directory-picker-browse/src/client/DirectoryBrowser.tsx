@@ -39,7 +39,7 @@ import clsx from 'clsx'
 import {
   DialogContent, Dialog, DialogTitle, UiButton, UiInput, IconCheckOutlineRegular, IconChevronRightOutlineRegular,
   IconEditOutlineRegular, IconFolderCloseRegular, IconFolderOpenRegular, IconPlusOutlineRegular,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@deepseek-ai/dsh-client-ui-components/client'
 
 /** One directory row: a listed child or a breadcrumb ancestor. */
 export interface DirectoryBrowserEntry {

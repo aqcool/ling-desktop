@@ -14,10 +14,10 @@
  * portal's synthetic events through the strip, which is why the press guards
  * below remain necessary.
  */
-import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger, DropdownMenuGroup, DropdownMenuItem, preservePanelFocus } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger, DropdownMenuGroup, DropdownMenuItem, preservePanelFocus } from '@deepseek-ai/dsh-client-ui-components/client'
 import { Children, useCallback, useEffect, useRef } from 'react'
 import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent, ReactNode } from 'react'
-import { focusWithoutRing, modalSelector, observeComposition } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { focusWithoutRing, modalSelector, observeComposition } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { DockLabels } from '../contract/adapter.ts'
 import { createPortal } from 'react-dom'
 

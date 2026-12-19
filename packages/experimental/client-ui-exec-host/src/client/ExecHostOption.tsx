@@ -6,7 +6,7 @@
 import { useCallback, useRef, useState, type ReactNode } from 'react'
 import {
   TooltipContent, UiButton, TooltipTrigger, UiTooltip, MenuNavigation, DropdownMenu, IconChevronDownOutlineRegular,
-  IconHubOutlineRegular, type MenuEntry, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-primitives/client'
+  IconHubOutlineRegular, type MenuEntry, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { InjectFace, PropsLocale, PropsRenderFactories } from '@deepseek-ai/dsh-client-ui-slots/client'
 // Type-only: the generic dialog Factory's input props and listing contract.
 import type { DirectoryBrowserListing } from '@deepseek-ai/dsh-client-ui-directory-picker-browse/client'

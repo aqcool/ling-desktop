@@ -6,7 +6,7 @@ import {
   TooltipContent, TooltipTrigger, UiTooltip, UiButton, IconCheckOutlineRegular, IconCopyOutlineRegular,
   Message, MessageContent, MessageFooter, Bubble, BubbleContent,
   useClipboardCopy,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@deepseek-ai/dsh-client-ui-components/client'
 import type { QuestionReplyData } from './question-reply.ts'
 import { replyAnswerValues, replyClipboardText } from './question-reply.ts'
 

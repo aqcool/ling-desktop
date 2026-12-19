@@ -32,7 +32,7 @@ function sourceFiles(): string[] {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
       const file = join(dir, entry.name)
       if (entry.isDirectory()) walk(file)
-      else if (entry.isFile() && entry.name.endsWith('.tsx') && !file.includes('/components/ui/') && !file.includes('/components/kokonutui/')) files.push(file)
+      else if (entry.isFile() && entry.name.endsWith('.tsx') && !file.includes('/components/ui/')) files.push(file)
     }
   }
   for (const group of readdirSync(packages, { withFileTypes: true }).filter(entry => entry.isDirectory())) {

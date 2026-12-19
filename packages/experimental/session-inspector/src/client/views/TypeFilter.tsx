@@ -1,7 +1,7 @@
 /** Anchored type-filter editor with asynchronous suggestions and explicit confirmation. */
 
 import { useCallback, useEffect, useRef, useState, type FocusEvent, type KeyboardEvent } from 'react'
-import { UiButton, Command, CommandList, CommandGroup, CommandItem, CommandInput, Popover, PopoverAnchor, PopoverContent, preservePanelFocus } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, Command, CommandList, CommandGroup, CommandItem, CommandInput, Popover, PopoverAnchor, PopoverContent, preservePanelFocus } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { GlobalStandardProps, PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import css from './inspector.styles.ts'
 

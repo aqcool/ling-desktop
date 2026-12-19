@@ -1,6 +1,6 @@
 import { memo } from 'react'
 import type { ChatViewSlotProps } from '../contract/slots.ts'
-import { TraceLine, TraceIcon, TraceTitle, TraceCollapsible, TraceCollapsibleTrigger, TraceCollapsibleContent, UiCodeBlock, CodeBlockContent, IconApiOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { TraceLine, TraceIcon, TraceTitle, TraceCollapsible, TraceCollapsibleTrigger, TraceCollapsibleContent, UiCodeBlock, CodeBlockContent, IconApiOutlineRegular } from '@deepseek-ai/dsh-client-ui-components/client'
 
 type CommandRowState = 'running' | 'ok' | 'error'
 

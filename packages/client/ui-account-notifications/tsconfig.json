@@ -24,7 +24,7 @@
       "path": "../locale/tsconfig.client.json"
     },
     {
-      "path": "../ui-primitives"
+      "path": "../ui-components"
     },
     {
       "path": "../ui-slots"

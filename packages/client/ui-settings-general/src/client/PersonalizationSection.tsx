@@ -1,7 +1,7 @@
 /** Desktop-only user instructions, shared across settings navigation. */
 import { useCallback, useId } from 'react'
 import { createSnapshotStore, type ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
-import { UiButton, UiTextarea } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, UiTextarea } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { DesktopInstructionsBridge } from '../types.ts'
 

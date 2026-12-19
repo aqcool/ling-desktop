@@ -1,5 +1,5 @@
 /** Device selection owns microphone previews while its page is active. */
-import { UiLabel, NativeSelect, NativeSelectOption } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiLabel, NativeSelect, NativeSelectOption } from '@deepseek-ai/dsh-client-ui-components/client'
 import { useEffect, useRef, useState } from 'react'
 import type { InjectFace, PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { VoiceInputInjected } from './VoiceInput.tsx'

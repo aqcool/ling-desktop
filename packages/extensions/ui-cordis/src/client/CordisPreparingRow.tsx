@@ -1,6 +1,6 @@
 /** Argument-free Cordis tool prefix shared by its three card families. */
 import type { ReactNode } from 'react'
-import { DisclosureRow } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { DisclosureRow } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ToolCallViewProps } from '@deepseek-ai/dsh-client-ui-tool/client'
 

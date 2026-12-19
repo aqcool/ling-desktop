@@ -1,7 +1,7 @@
 /** Catalog query states shared by the task list, the detail, and the task tab. */
 import { useCallback } from 'react'
 import type { ReactNode } from 'react'
-import { UiButton, IconWarningOutlineRegular, StateDot } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, IconWarningOutlineRegular, StateDot } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { emptyGlyph, emptyHeading, emptyState, notice } from './task-styles.ts'
 

@@ -5,7 +5,7 @@
  */
 import { act, cleanup } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import * as uiPrimitives from '@deepseek-ai/dsh-client-ui-primitives/client'
+import * as uiComponents from '@deepseek-ai/dsh-client-ui-components/client'
 import type { PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { SlotTestRuntime } from '@deepseek-ai/dsh-client-test-runtime'
 import UiResponsiveService from '../src/client/index.ts'
@@ -159,7 +159,7 @@ describe('useMediaQuery', () => {
 
 describe('useMobile', () => {
   it.each([true, false])('answers isMobileDevice() (%s)', async (mobile) => {
-    vi.spyOn(uiPrimitives, 'isMobileDevice').mockReturnValue(mobile)
+    vi.spyOn(uiComponents, 'isMobileDevice').mockReturnValue(mobile)
     const runtime = await bench()
     try {
       await runtime.mount(UiResponsiveService)

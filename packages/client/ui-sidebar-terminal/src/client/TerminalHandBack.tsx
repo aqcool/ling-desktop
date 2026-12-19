@@ -3,7 +3,7 @@ import { useCallback, useRef, useState, type ReactNode } from 'react'
 import {
   IconWarningOutlineRegular, DialogContent, Dialog, DialogFooter, DialogHeader, DialogDescription, DialogTitle, TooltipContent, UiButton,
   TooltipTrigger, UiTooltip,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@deepseek-ai/dsh-client-ui-components/client'
 import type { TerminalView } from '@deepseek-ai/dsh-api-terminal-controller/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from './locales.ts'

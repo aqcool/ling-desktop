@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { afterEach, beforeEach, expect, it } from 'vitest'
-import { focusWithoutRing } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { focusWithoutRing } from '@deepseek-ai/dsh-client-ui-components/client'
 
 const theme = readFileSync(resolve(import.meta.dirname, '../src/styles/tailwind.css'), 'utf8')
 const base = theme.match(/\[data-dsh-automatic-focus\]:focus,[\s\S]*?\}/)?.[0]

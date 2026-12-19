@@ -18,7 +18,7 @@
  * @module dsh-client-ui-settings-models/client/EditorFooter
  */
 
-import { UiButton } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { ReactNode } from 'react'
 import type { en } from './locales.ts'
 import styles from './ModelsSection.styles.ts'

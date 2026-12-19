@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState, type ChangeEvent, type FocusEvent, ty
 import {
   DialogContent, Dialog, DialogTitle, UiInput, TooltipContent, UiButton, TooltipTrigger, UiTooltip, IconCloseOutlineRegular,
   IconQuestionOutlineRegular, writeClipboard,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@deepseek-ai/dsh-client-ui-components/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type { CreatedShare } from '../share-api-types.ts'

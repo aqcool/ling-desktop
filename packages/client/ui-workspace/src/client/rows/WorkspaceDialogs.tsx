@@ -1,6 +1,6 @@
 /** Workspace rename and removal dialogs, keyed by their captured request. */
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { DialogDescription, DialogContent, Dialog, UiButton, DialogFooter, DialogHeader, DialogTitle, UiInput } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { DialogDescription, DialogContent, Dialog, UiButton, DialogFooter, DialogHeader, DialogTitle, UiInput } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { WorkspaceId, WorkspaceView } from '@deepseek-ai/dsh-api-workspace-controller/client'
 import type { WorkspaceActionRequest, WorkspaceBrowserProps } from '../contract/slots.ts'
 

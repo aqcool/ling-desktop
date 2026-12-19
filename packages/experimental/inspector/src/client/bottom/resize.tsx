@@ -1,5 +1,5 @@
 /** Pointer-captured resizing keeps the Inspector and main content within the viewport. */
-import { Separator } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { Separator } from '@deepseek-ai/dsh-client-ui-components/client'
 import { useCallback, useRef } from 'react'
 import type { PointerEvent } from 'react'
 import css from './page.styles.ts'

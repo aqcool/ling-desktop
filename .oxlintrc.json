@@ -24,8 +24,7 @@
     "packages/typert/generator/tests/fixtures/type-model/**", // tsgolint rejects this fixture's preserved project shapes before rules run.
     "scripts/fixtures/client-package-consumer/**", // Resolves the Client packages only in the temporary install of verify-client-package-consumer-types, which type-checks it.
     "vendor/**", // Vendored source keeps upstream style and idioms.
-    "packages/client/ui-primitives/src/client/components/kokonutui/**",
-    "packages/client/ui-primitives/src/client/components/ui/**",
+    "packages/client/ui-components/src/client/components/ui/**",
     "packages/experimental/claude-code-mods/examples/*/{hooks,tests,types}/**", // Claude Code's published example mods and their tests keep the upstream style; see the headers.
     "native/**", // The imported landlock-run subtree has its own gates; see native/README.md.
     "**/*.js",
@@ -404,10 +403,10 @@
             "paths": [
               {
                 "name": "radix-ui",
-                "message": "Use the installed shadcn/ui components through ui-primitives."
+                "message": "Use the installed shadcn/ui components through ui-components."
               },
               {
-                "name": "@deepseek-ai/dsh-client-ui-primitives/client",
+                "name": "@deepseek-ai/dsh-client-ui-components/client",
                 "importNames": ["Button", "Checkbox", "Input", "Switch", "Menu", "MenuEntries", "MenuItemButton", "MenuSurface", "Modal", "ModalLayer", "Tooltip"],
                 "message": "Use the current shadcn/ui component exports."
               }
@@ -415,7 +414,7 @@
             "patterns": [
               {
                 "group": ["@radix-ui/*"],
-                "message": "Use the installed shadcn/ui components through ui-primitives."
+                "message": "Use the installed shadcn/ui components through ui-components."
               },
               {
                 "regex": "(^|/)tests/fixtures/(Button|Checkbox|Input|Switch|Menu|MenuSurface|Modal|Tooltip)\\.tsx$",

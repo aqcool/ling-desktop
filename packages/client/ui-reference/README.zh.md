@@ -72,7 +72,7 @@ Web 用户需要从同一个 `@` 补全菜单提及文件、文件夹或会话�
 
 ### Session 放置
 
-每个输入框通过 `conversation.input.overlay` 条目注册其卡片，`shell.overlay` 条目则通过文档 portal 为每个提供放置目标的 Session 渲染一个 [`DropZone`](../ui-primitives/README.zh.md#component-catalog)。只有存在已注册的输入框时，才有文档级拖拽监听器，它们随插件一同移除。`dragstart` 时，插件读取 [Session 行](../ui-workspace/README.zh.md)设置的 `application/x-dsh-session` 数据，测量已注册的卡片，并把满足以下条件的卡片提供为放置目标：包含可编辑的 `data-composer-input`，且不计放置目标时是其自身中心处最上层的元素。位于屏幕之外，或处于 `inert` 或隐藏子树内的卡片不会被命中。之所以略过放置目标，一是因为本插件测量时，右侧栏为同一次拖拽提供的[用于打开 Session 的放置目标](../ui-subagent/README.zh.md)已经渲染，并且在右侧栏收起时会延伸到输入框之上；二是因为结束未被捕获的拖拽所留下的放置目标会一直保留到下一次鼠标移动。本插件的放置目标叠放在右侧栏的放置目标之上。放下时先聚焦草稿再插入，因此编辑从草稿保留的光标位置开始，而不是从页面选区开始。浏览器根据会话列表中的行，使用 [session-reference 语法](../../context/session-reference/README.zh.md#mention-syntax)格式化该 mention。宿主根据自己的标题投影为 `@` 候选设置标签，因此对于标题只由该列表携带的 Session，两个标签不同；mention 的 URI 相同。
+每个输入框通过 `conversation.input.overlay` 条目注册其卡片，`shell.overlay` 条目则通过文档 portal 为每个提供放置目标的 Session 渲染一个 [`DropZone`](../ui-components/README.zh.md#component-catalog)。只有存在已注册的输入框时，才有文档级拖拽监听器，它们随插件一同移除。`dragstart` 时，插件读取 [Session 行](../ui-workspace/README.zh.md)设置的 `application/x-dsh-session` 数据，测量已注册的卡片，并把满足以下条件的卡片提供为放置目标：包含可编辑的 `data-composer-input`，且不计放置目标时是其自身中心处最上层的元素。位于屏幕之外，或处于 `inert` 或隐藏子树内的卡片不会被命中。之所以略过放置目标，一是因为本插件测量时，右侧栏为同一次拖拽提供的[用于打开 Session 的放置目标](../ui-subagent/README.zh.md)已经渲染，并且在右侧栏收起时会延伸到输入框之上；二是因为结束未被捕获的拖拽所留下的放置目标会一直保留到下一次鼠标移动。本插件的放置目标叠放在右侧栏的放置目标之上。放下时先聚焦草稿再插入，因此编辑从草稿保留的光标位置开始，而不是从页面选区开始。浏览器根据会话列表中的行，使用 [session-reference 语法](../../context/session-reference/README.zh.md#mention-syntax)格式化该 mention。宿主根据自己的标题投影为 `@` 候选设置标签，因此对于标题只由该列表携带的 Session，两个标签不同；mention 的 URI 相同。
 
 ### 序列化
 

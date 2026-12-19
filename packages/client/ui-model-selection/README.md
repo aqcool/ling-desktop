@@ -31,7 +31,7 @@ DeepSeek account and API-key routes appear as separate provider groups, each exp
 
 When the saved model is missing or no model is selected, “Select model” opens the `/model` search panel. The panel handles loading, empty results and retries.
 
-Mount this plugin alongside `ui-conversation` and the commands package. Click the current model to open the Kokonut UI picker. Use the model list to switch routes and the slider to adjust effort. The picker supports dragging and arrow keys. Escape closes it.
+Mount this plugin alongside `ui-conversation` and the commands package. Click the current model to switch routes. Use the adjacent menu to adjust reasoning effort when available. In either menu, use the arrow keys to navigate, Enter to select and Escape to close.
 
 Right-click the picker or press Shift+F10 while it has focus to access plugin settings and `/model` search. Opening search this way keeps the composer draft intact.
 
@@ -49,7 +49,7 @@ Switching models from either entry uses the target model’s default effort. Sel
 
 The options menu presents the current model through `conversation.input.model.label` with `placement: 'trigger'`. It supplies the provider ID and display name, model catalog entry and selection state.
 
-Contributions render non-interactive inline content. The fallback shows the model icon, name and optional localized badge. The picker receives model or provider artwork through the Kokonut UI `icon` prop.
+Contributions render non-interactive inline content. The fallback shows the model icon, name and optional localized badge.
 
 Import this package's `/client` declarations type-only, then register through `ctx.slots.inject('conversation.input.model.label', () => ctx.slots.register({ name: 'conversation.input.model.label' }, ModelLabel))`. Derive `ModelLabel` props from `PropsRuntime<'conversation.input.model.label'>`; use provider IDs to choose Tailwind classes and retain `model.name` as the text. Registration follows the declaration and contributing plugin lifetimes.
 
@@ -68,7 +68,7 @@ The session-scoped `conversation.input.model.options` list adds controls after t
 <a id="understand-the-implementation"></a>
 ## Understand the implementation
 
-The composer passes the catalog, controlled selection and change handler directly to `AiModelSelector`. Long model lists scroll inside the picker. Plugin settings use its context menu.
+`ModelSelect` renders separate model and effort menus with `DropdownMenu`. Long model lists scroll inside the menu.
 
 <details>
 <summary>Implementation internals — click to expand</summary>
@@ -112,7 +112,7 @@ These limits define the current model surface. They are current package constrai
 
 - **Selection requires an existing conversation** — ordinary Sessions and local continuable children support it; one-shot, unknown-mode, and external subagents remain read-only. A child choice requires access to a resumable local child Session.
 - **Directory names are presentation-only** — selection and persistence use provider/model/effort ids; a provider whose catalog or exact-model metadata lookup fails lists as an unselectable failure row until reload.
-- **Effort choices** follow the model’s advertised levels. The slider stays hidden for models without adjustable effort.
+- **Effort choices** follow the model’s advertised levels. If a model has no adjustable levels, a saved effort stays visible but cannot be changed.
 - **Catalog badges** appear in `/model` and in the options menu for the current model.
 
 <a id="dev-note"></a>

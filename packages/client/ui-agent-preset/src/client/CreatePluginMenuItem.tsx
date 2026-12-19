@@ -6,7 +6,7 @@ import type {} from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
 import {
   IconAgentPresetOutlineRegular,
   DropdownMenuItem,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@deepseek-ai/dsh-client-ui-components/client'
 import type { AgentPresetSettingsState } from './settings-store.ts'
 
 /** Roster and navigation supplied by the preset plugin. */

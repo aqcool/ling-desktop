@@ -9,7 +9,7 @@
     { "path": "../../api/session-controller/tsconfig.client.json" },
     { "path": "../../client/store" },
     { "path": "../../client/ui-chat/tsconfig.client.json" },
-    { "path": "../../client/ui-primitives" },
+    { "path": "../../client/ui-components" },
     { "path": "../../client/ui-sidebar-right" },
     { "path": "../../client/ui-session" },
     { "path": "../../core/session" },

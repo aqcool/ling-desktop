@@ -149,7 +149,7 @@ describe('web e2e: assistant IconActions wait for the turn to end', () => {
     const stats = page.locator('[data-slot="conversation.input.left"]')
     await stats.getByRole('button', { name: '15.8K tok · Cache hit 50%' }).waitFor()
     expect(await stats.locator('[data-composer-stat="activity"]').count()).toBe(0)
-    const reading = await captureStableAria(page, '[data-composer-card] [data-slot="ai-context-meter"]', scaffold!.workspaceCwd)
+    const reading = await captureStableAria(page, '[data-composer-card] [data-composer-stat="context"]', scaffold!.workspaceCwd)
     await compareOrRefreshGolden(join(SNAPSHOT_DIR, 'usage-only.expected.md'), reading, MODE)
     expect(tripwire.pageErrors).toEqual([])
     expect(tripwire.warnings).toEqual([])

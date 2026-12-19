@@ -7,7 +7,7 @@ import { transform } from 'lightningcss'
 import { build, loadConfigFromFile } from 'vite'
 import { expect, it, onTestFinished } from 'vitest'
 
-const require = createRequire(new URL('../../../packages/client/ui-primitives/package.json', import.meta.url))
+const require = createRequire(new URL('../../../packages/client/ui-components/package.json', import.meta.url))
 const stylesheet = require.resolve('katex/dist/katex.min.css')
 
 /** Build a stylesheet with the application's asset plugins without writing artifacts. */

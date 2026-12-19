@@ -40,7 +40,7 @@
       "path": "../ui-slots"
     },
     {
-      "path": "../ui-primitives"
+      "path": "../ui-components"
     },
     {
       "path": "../store"

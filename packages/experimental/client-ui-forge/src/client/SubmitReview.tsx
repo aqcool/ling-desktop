@@ -2,7 +2,7 @@
 
 import { useCallback, useId, useState, useSyncExternalStore, type ReactNode } from 'react'
 import clsx from 'clsx'
-import { DialogContent, Dialog, DialogFooter, DialogHeader, DialogTitle, RadioGroup, RadioGroupItem, UiLabel, UiTextarea, UiButton } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { DialogContent, Dialog, DialogFooter, DialogHeader, DialogTitle, RadioGroup, RadioGroupItem, UiLabel, UiTextarea, UiButton } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ForgePendingReview, ForgeReviewEvent } from '@deepseek-ai/dsh-experimental-forge/types'
 import type { ReviewQueue } from './review-queue.ts'

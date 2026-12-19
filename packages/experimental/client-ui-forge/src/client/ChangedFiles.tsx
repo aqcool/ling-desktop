@@ -3,7 +3,7 @@ import { useCallback, useLayoutEffect, useMemo, useRef, useState, type ChangeEve
 import clsx from 'clsx'
 import {
   MenuNavigation, DropdownMenu, UiInput, TooltipContent, TooltipTrigger, UiTooltip, UiButton, FileTypeIcon,
-  IconChevronDownOutlineRegular, IconFolderCloseRegular, MarqueeText, useHoverMarquee, DropdownMenuContent, DropdownMenuTrigger, DropdownMenuItem } from '@deepseek-ai/dsh-client-ui-primitives/client'
+  IconChevronDownOutlineRegular, IconFolderCloseRegular, MarqueeText, useHoverMarquee, DropdownMenuContent, DropdownMenuTrigger, DropdownMenuItem } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ForgeDiffFile } from '../types.ts'
 import { Counts, countsColumn } from './DiffFile.tsx'

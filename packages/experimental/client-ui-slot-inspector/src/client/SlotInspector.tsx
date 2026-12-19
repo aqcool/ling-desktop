@@ -7,8 +7,8 @@ import {
   TooltipContent, TooltipTrigger, UiTooltip, UiButton, CollapsibleContent, Collapsible, CollapsibleTrigger,
   IconChevronDownOutlineRegular, IconChevronRightOutlineRegular, JsonTree, IconCursorOutlineRegular, IconInspectOutlineRegular,
   IconScreenshotOutlineRegular,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { JsonTreeLabels } from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@deepseek-ai/dsh-client-ui-components/client'
+import type { JsonTreeLabels } from '@deepseek-ai/dsh-client-ui-components/client'
 import type {
   HostObservable, InjectFace, LiveCompositionNode, LiveSlotNode, PropsLocale,
 } from '@deepseek-ai/dsh-client-ui-slots/client'

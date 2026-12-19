@@ -5,7 +5,7 @@ import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import {
   TooltipContent, TooltipTrigger, UiTooltip, UiButton, IconChevronDownOutlineRegular, IconChevronUpOutlineRegular,
   IconClockOutlineRegular, IconInfoOutlineRegular, IconWarningOutlineRegular, StateDot,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@deepseek-ai/dsh-client-ui-components/client'
 import type { ScheduleDeliveryHistoryRequest, ScheduleDeliveryHistoryResult } from '@deepseek-ai/dsh-schedule/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import { formatScheduleNextRun } from './schedule-format.ts'

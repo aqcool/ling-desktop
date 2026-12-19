@@ -5,7 +5,7 @@ import type { GlobalStandardProps, PropsLocale } from '@deepseek-ai/dsh-client-u
 import {
   TooltipContent, TooltipTrigger, UiTooltip, Popover, PopoverAnchor, PopoverContent, preservePanelFocus,
   UiButton, IconCloseOutlineRegular, IconWarningTriangleOutlineRegular, useDismissOnOutsidePointer,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@deepseek-ai/dsh-client-ui-components/client'
 import common from '../TextPreview.styles.ts'
 import css from './FontNotice.styles.ts'
 

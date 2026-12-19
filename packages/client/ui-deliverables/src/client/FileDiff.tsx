@@ -1,8 +1,8 @@
 /** Shared file comparison for the turn-tail hover preview and Sidebar review. */
 import { useMemo, useRef } from 'react'
 import type { ReactNode, UIEvent } from 'react'
-import { UiButton, languageForPath, useCodeHighlighter } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { CodeHighlighter, HighlightSpan } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, languageForPath, useCodeHighlighter } from '@deepseek-ai/dsh-client-ui-components/client'
+import type { CodeHighlighter, HighlightSpan } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { WorkspaceDiffHunk } from '@deepseek-ai/dsh-workspace-changes/types'
 import type { ChangesDiff } from '../changes.ts'

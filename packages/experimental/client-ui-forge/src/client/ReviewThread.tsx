@@ -1,7 +1,7 @@
 /** Inline comment records and the editing of comment drafts kept in the browser at their captured code location. */
 
 import { useCallback, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react'
-import { UiTextarea, UiButton, Tag } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiTextarea, UiButton, Tag } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ReviewActions } from './ReviewComposer.tsx'
 import { CardMenu, DeleteConfirm } from './ReviewThreads.tsx'

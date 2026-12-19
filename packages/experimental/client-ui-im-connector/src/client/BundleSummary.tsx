@@ -1,6 +1,6 @@
 /** The IM bundle's section on its Plugins detail page: how many bots exist and the way to the IM bots page. */
 import { useEffect } from 'react'
-import { UiButton } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { HostObservable, InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
 import type { ImBotsState } from './model.ts'

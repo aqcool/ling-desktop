@@ -9,7 +9,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import {
   MenuNavigation, DropdownMenu, UiButton, IconAgentPresetOutlineRegular, IconChevronDownOutlineRegular, IconWarningOutlineRegular,
-  Toast, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-primitives/client'
+  Toast, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-components/client'
 import { ComposerPresetNotice, type ComposerPresetNoticeProps } from './ComposerPresetNotice.tsx'
 import type { AgentPresetSeatState } from './seat-store.ts'
 import { presetDisplayText } from './locales.ts'

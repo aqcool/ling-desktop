@@ -2,7 +2,7 @@
 import { useRef } from 'react'
 import type { ReactNode, RefObject } from 'react'
 import clsx from 'clsx'
-import { Popover, PopoverAnchor, PopoverContent, preservePanelFocus, useDismissOnOutsidePointer } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { Popover, PopoverAnchor, PopoverContent, preservePanelFocus, useDismissOnOutsidePointer } from '@deepseek-ai/dsh-client-ui-components/client'
 
 /** Inputs of the picker shell. */
 export interface PickerPopoverProps {

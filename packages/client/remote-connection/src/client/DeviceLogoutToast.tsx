@@ -1,6 +1,6 @@
 /** Immediate device sign-out feedback, visible after closing settings. */
 import { useMemo } from 'react'
-import { IconWarningOutlineMedium, Toast } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { IconWarningOutlineMedium, Toast } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { InjectFace, PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { DeviceOperationsFace } from './device-operations.ts'
 import type {} from './device-locales.ts'

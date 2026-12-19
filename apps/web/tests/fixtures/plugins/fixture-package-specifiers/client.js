@@ -8,7 +8,7 @@ window.__ModuleLoader__.load({
   factory(require) {
     const packages = [
       ['@deepseek-ai/dsh-client-ui-slots', 'resolveSlotLabel'],
-      ['@deepseek-ai/dsh-client-ui-primitives', 'Button'],
+      ['@deepseek-ai/dsh-client-ui-components', 'UiButton'],
       ['@deepseek-ai/dsh-client-ui-dockkit', 'DockController'],
     ]
     const results = packages.map(([name, exported]) => {

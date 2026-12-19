@@ -14,7 +14,7 @@
       "path": "../../vendor/cordis"
     },
     {
-      "path": "../../packages/client/ui-primitives"
+      "path": "../../packages/client/ui-components"
     },
     {
       "path": "../../packages/account/deepseek-account"

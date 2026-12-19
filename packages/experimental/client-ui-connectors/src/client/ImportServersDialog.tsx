@@ -8,7 +8,7 @@ import {
   DialogContent, Dialog, DialogFooter, DialogHeader, DialogDescription, DialogTitle, TooltipContent, UiButton,
   TooltipTrigger, UiTooltip, UiCheckbox, UiLabel, Pill, RiskConfirmation, StateDot, Tag, focusWithoutRing,
   type StateDotState,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@deepseek-ai/dsh-client-ui-components/client'
 import type { Translate } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { assertNever } from '@deepseek-ai/dsh-util-values'
 import type { ImportPreview, OpenImportState } from './import-store.ts'

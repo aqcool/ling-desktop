@@ -29,7 +29,7 @@
       "path": "../../client/ui-directory-picker-browse"
     },
     {
-      "path": "../../client/ui-primitives"
+      "path": "../../client/ui-components"
     },
     {
       "path": "../../client/ui-renderer"

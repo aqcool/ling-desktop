@@ -1,6 +1,6 @@
 /** In-composer first-use notice shown once before the initial Computer Use application selection. */
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
-import { UiButton } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ComposerChainProps } from '@deepseek-ai/dsh-client-ui-conversation/client'
 import type { QuestionComposerProps } from '@deepseek-ai/dsh-client-ui-user-questions/client'

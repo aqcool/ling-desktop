@@ -1,5 +1,5 @@
 /** Decorative occupant for the task-manager sidebar entry. */
-import { IconClockOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { IconClockOutlineRegular } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from '@deepseek-ai/dsh-client-ui-sidebar/client'
 

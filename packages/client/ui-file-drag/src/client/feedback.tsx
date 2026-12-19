@@ -1,5 +1,5 @@
 /** File-drag failure presentation in the existing application overlay. */
-import { Toast } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { Toast } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
 import type { InjectFace } from '@deepseek-ai/dsh-client-ui-slots/client'
 

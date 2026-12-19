@@ -6,7 +6,7 @@
  * the perimeter, remapping smoothly when the toggle resizes.
  */
 
-import { animateMotion } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { animateMotion } from '@deepseek-ai/dsh-client-ui-components/client'
 
 /** Target linear speed of the glow bar along the border, in CSS pixels per second. */
 export const GLOW_SPEED_PX_PER_SECOND = 48

@@ -1,5 +1,5 @@
 /** Session pin hover button over the workspace owner’s shared callbacks. */
-import { TooltipContent, TooltipTrigger, UiTooltip, UiButton, IconPinFillRegular, IconPinOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { TooltipContent, TooltipTrigger, UiTooltip, UiButton, IconPinFillRegular, IconPinOutlineRegular } from '@deepseek-ai/dsh-client-ui-components/client'
 import clsx from 'clsx'
 import type { PinSessionInjected, SessionRowActionProps } from '../contract/slots.ts'
 import { ROW_ICON_BUTTON_CLASS, ROW_PINNED_ACTION_CLASS } from '../rows/Rows.tsx'

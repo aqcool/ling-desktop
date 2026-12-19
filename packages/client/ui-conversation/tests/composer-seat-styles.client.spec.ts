@@ -43,6 +43,6 @@ it('keeps the external dock hidden until a plugin contributes content', () => {
     expect(read(file)).not.toMatch(/var\(--dsh-(?:composer-height|conversation-viewport-height)/)
   }
   expect(read('InputBar.tsx')).toContain('has-[[data-slot-item]:not(:empty)]:flex')
-  expect(read('ContextMeter.tsx')).toContain('AiContextMeter')
-  expect(read('ContextMeter.tsx')).toContain('mode="compact"')
+  expect(read('InputBar.tsx')).toContain('has-[[data-composer-stat]]:flex')
+  expect(read('ContextMeter.tsx')).toContain('data-composer-stat="context"')
 })

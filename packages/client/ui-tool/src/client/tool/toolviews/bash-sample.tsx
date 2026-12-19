@@ -4,7 +4,7 @@ import clsx from 'clsx'
 import {
   CommandText, TraceLine, TraceIcon, TraceTitle, TraceCollapsible, TraceCollapsibleTrigger, TraceCollapsibleContent,
   IconApiOutlineRegular, InspectButton, UiCodeBlock, CodeBlockContent, TerminalBlock,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@deepseek-ai/dsh-client-ui-components/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ToolCallViewProps } from '../../contract/slots.ts'
 import {

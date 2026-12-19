@@ -1,6 +1,6 @@
 /** Resizable file navigation; width belongs to the mounted tab and survives hiding the pane. */
 
-import { Separator } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { Separator } from '@deepseek-ai/dsh-client-ui-components/client'
 import clsx from 'clsx'
 import changesCss from './ChangesTab.styles.ts'
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'

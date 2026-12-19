@@ -4,8 +4,8 @@ import clsx from 'clsx'
 import {
   MenuNavigation, DropdownMenu, UiButton, IconChevronDownOutlineRegular, PermissionIconAutoReviewMedium, PermissionIconAutoReviewRegular,
   PermissionIconFullAccessMedium, PermissionIconFullAccessRegular, PermissionIconReadOnlyMedium, PermissionIconReadOnlyRegular,
-  PermissionIconWorkspaceWriteMedium, PermissionIconWorkspaceWriteRegular, RiskConfirmation, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { MenuEntry } from '@deepseek-ai/dsh-client-ui-primitives/client'
+  PermissionIconWorkspaceWriteMedium, PermissionIconWorkspaceWriteRegular, RiskConfirmation, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-components/client'
+import type { MenuEntry } from '@deepseek-ai/dsh-client-ui-components/client'
 import type {
   HostObservable, InjectFace, PropsLocale, PropsRuntime,
 } from '@deepseek-ai/dsh-client-ui-slots/client'

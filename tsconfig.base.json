@@ -28,7 +28,6 @@
     // not declaration path aliases, keep each package/vendor source compiled
     // under its own tsconfig boundary.
     "paths": {
-      "@/lib/utils": ["./packages/client/ui-primitives/src/client/lib/utils.ts"],
       "@deepseek-ai/dsh-desktop-publisher/*": ["./apps/desktop-publisher/src/*"],
       "@deepseek-ai/dsh-client-script-realm": ["./packages/client/script-realm/src/index.ts"],
       "@deepseek-ai/dsh-client-script-realm/client": ["./packages/client/script-realm/src/client/index.ts"],
@@ -355,8 +354,8 @@
       "@deepseek-ai/dsh-client-ui-file-drag": ["./packages/client/ui-file-drag/src"],
       "@deepseek-ai/dsh-client-ui-file-drag/client": ["./packages/client/ui-file-drag/src/client/index.ts"],
       "@deepseek-ai/dsh-client-ui-attachment": ["./packages/client/ui-attachment/src"],
-      "@deepseek-ai/dsh-client-ui-primitives": ["./packages/client/ui-primitives/src"],
-      "@deepseek-ai/dsh-client-ui-primitives/client": ["./packages/client/ui-primitives/src/client/index.ts"],
+      "@deepseek-ai/dsh-client-ui-components": ["./packages/client/ui-components/src"],
+      "@deepseek-ai/dsh-client-ui-components/client": ["./packages/client/ui-components/src/client/index.ts"],
       "@deepseek-ai/dsh-client-ui-device-info": ["./packages/client/ui-device-info/src"],
       "@deepseek-ai/dsh-client-ui-device-info/types": ["./packages/client/ui-device-info/src/types.ts"],
       "@deepseek-ai/dsh-client-ui-device-info/client": ["./packages/client/ui-device-info/src/client/index.ts"],

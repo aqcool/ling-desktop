@@ -3,7 +3,7 @@
  * Each row is as tall as the content it stands for, so the content replaces it without moving what follows.
  */
 
-import { pulseMotion } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { pulseMotion } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { ReactNode } from 'react'
 import clsx from 'clsx'
 import loading from '../ChangesLoading.styles.ts'

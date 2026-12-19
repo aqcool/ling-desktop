@@ -33,7 +33,7 @@ import type { JsonValue } from '@deepseek-ai/dsh-util-values'
 import {
   CollapsibleContent, Collapsible, CollapsibleTrigger, TooltipContent, TooltipTrigger, UiTooltip, NativeSelect,
   NativeSelectOption, UiButton, UiInput,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@deepseek-ai/dsh-client-ui-components/client'
 import {
   DeepSeekModelsEditor, modelDrafts, validateDeepSeekModels,
 } from './DeepSeekModelsEditor.tsx'

@@ -3,7 +3,7 @@
 // the matching dialog surface skin lives in stat-dialog.styles.ts.
 
 import { useEffect, useRef, useState, type RefObject } from 'react'
-import { useDismissOnOutsidePointer } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { useDismissOnOutsidePointer } from '@deepseek-ai/dsh-client-ui-components/client'
 import dialogCss from './stat-dialog.styles.ts'
 
 /** Shared Tailwind classes for the portaled stat dialog surface. */

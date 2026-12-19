@@ -188,7 +188,7 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
      * return {
      *   inject: ['slots'],
      *   apply(ctx) {
-     *     // import { Button, IconFolderOpenOutlineRegular, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
+     *     // import { Button, IconFolderOpenOutlineRegular, Tooltip } from '@deepseek-ai/dsh-client-ui-components/client'
      *     const label = 'Add a shared folder' // Localize in the contributing package.
      *     ctx.slots.inject('sidebar.workspaces.header.action', () => ctx.slots.register(
      *       { name: 'sidebar.workspaces.header.action', id: 'add-shared-folder', order: 100 },

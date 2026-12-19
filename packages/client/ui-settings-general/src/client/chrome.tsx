@@ -4,7 +4,7 @@
  * The shell renders the surrounding chrome (button, nav heading row) and
  * reads each entry's `label` option for aria text.
  */
-import { IconSettingsOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { IconSettingsOutlineRegular } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 
 /** Trigger content props: the sidebar column state + the standard locale seat. */

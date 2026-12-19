@@ -1670,23 +1670,23 @@
   "packages/client/ui-plugin-manager/src/index.ts": {
     "dbeb3a1a98778b686d65d98a8c1441fed8898410c861c9445fe7e157c161b711": 1
   },
-  "packages/client/ui-primitives/src/client/DiffBlock.tsx": {
+  "packages/client/ui-components/src/client/DiffBlock.tsx": {
     "22adb983336e492e1b10c7ec5cbb3a9a07204dda204be6faa749782d248409df": 1
   },
-  "packages/client/ui-primitives/src/client/FileTypeIcon.tsx": {
+  "packages/client/ui-components/src/client/FileTypeIcon.tsx": {
     "1d02745e046dc6055879cdd16524e886ff8733f5658784a62dc894189c681ae7": 1
   },
-  "packages/client/ui-primitives/src/client/LinkIcon.tsx": {
+  "packages/client/ui-components/src/client/LinkIcon.tsx": {
     "8ba12d5a67233f3756ab9644d4c45575747e1d7b665f3fa18fc2b0cd798d8637": 1
   },
-  "packages/client/ui-primitives/src/client/markdown/cjkFriendlyStrong.ts": {
+  "packages/client/ui-components/src/client/markdown/cjkFriendlyStrong.ts": {
     "c6c8e990c9bb1c799717c5a47ad90e2abb5e2e0e969eb87b50ed0fa92d9d8094": 1
   },
-  "packages/client/ui-primitives/src/client/markdown/highlight.ts": {
+  "packages/client/ui-components/src/client/markdown/highlight.ts": {
     "5ba641f77600fdb0c2a0a4e7beb35493422fb8406739a35f44e3c129c49efa1b": 1,
     "c61ffb5c28acf9c3de93f5d762137d6b0a69d55569e0845e60048b3616c08c04": 1
   },
-  "packages/client/ui-primitives/src/client/settings-form/form-model.ts": {
+  "packages/client/ui-components/src/client/settings-form/form-model.ts": {
     "e8a741d1d53cb6fa13ac8f7dbbbb7e5377569dc35a953f3d8913b9db824263d1": 1
   },
   "packages/client/ui-reference/src/client/context-menu.ts": {

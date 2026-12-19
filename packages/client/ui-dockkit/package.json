@@ -37,7 +37,7 @@
   "devDependencies": {
     "@deepseek-ai/cordis": "workspace:~",
     "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-primitives": "workspace:*",
+    "@deepseek-ai/dsh-client-ui-components": "workspace:*",
     "@testing-library/react": "^16.3.3",
     "react-dom": "^19.3.1",
     "react": "^19.3.1",

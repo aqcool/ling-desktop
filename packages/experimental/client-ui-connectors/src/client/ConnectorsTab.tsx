@@ -4,7 +4,7 @@
  * profile does not hold.
  */
 import { useCallback, useEffect, type ReactNode } from 'react'
-import { UiSwitch, UiButton } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiSwitch, UiButton } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { InjectFace, PropsLocale, PropsRenderSlots, PropsRuntime, Translate } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { PluginTabProps } from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
 import { assertNever } from '@deepseek-ai/dsh-util-values'

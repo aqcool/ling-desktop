@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react'
 import {
   UiButton, NativeSelectOption, NativeSelect, UiLabel, Progress, DisclosureRow, IconChevronDownOutlineRegular,
   StateDot, type StateDotState,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@deepseek-ai/dsh-client-ui-components/client'
 import type { InjectFace, PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { SpeechPreparationState, SpeechProviderId, SpeechProviderView, SpeechSelectionPatch } from '@deepseek-ai/dsh-experimental-speech-to-text/types'
 import type { VoiceInputInjected } from './VoiceInput.tsx'

@@ -9,7 +9,7 @@ import type {} from '@deepseek-ai/dsh-subagent/client'
 import {
   DialogContent, Dialog, DialogFooter, DialogHeader, DialogDescription, DialogTitle, TooltipContent, TooltipTrigger,
   UiTooltip, UiButton, IconArchiveOutlineRegular, IconUnarchiveOutlineRegular,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@deepseek-ai/dsh-client-ui-components/client'
 import type {
   ArchiveSessionInjected, SessionArchiveConfirmInjected, SessionArchiveConfirmProps, SessionArchiveConfirmRequest,
   SessionRowActionProps,

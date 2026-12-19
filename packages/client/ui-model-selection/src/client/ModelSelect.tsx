@@ -5,7 +5,7 @@ import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger,
   IconChevronLeftOutlineRegular, IconSearchOutlineRegular,
   IconWarningOutlineRegular, Tag, Toast,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@deepseek-ai/dsh-client-ui-components/client'
 import type { PropsLocale, PropsRenderSlots, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { chineseEffortHints, chineseEfforts } from './locales.ts'
 import { rowId, selectionOf } from './directory.ts'

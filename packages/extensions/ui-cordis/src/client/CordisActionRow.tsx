@@ -1,6 +1,6 @@
 /** Localized cards for `cordis_stop` and `cordis_undefine`. */
 
-import { IconStopFillRegular, IconTrashOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { IconStopFillRegular, IconTrashOutlineRegular } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ToolCallViewProps } from '@deepseek-ai/dsh-client-ui-tool/client'
 import { cordisActionCard } from './card-model.ts'

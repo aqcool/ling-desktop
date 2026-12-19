@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react'
-import { UiButton, extractMarkdownPlainText, IconEditOutlineRegular, StateDot } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, extractMarkdownPlainText, IconEditOutlineRegular, StateDot } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { PendingQuestion, PlanReview, QuestionComposerProps } from './contract/slots.ts'
 
 /** The panel's own props: the question domain face, the narrowed review, and the locale seat. */

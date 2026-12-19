@@ -11,10 +11,10 @@
  * null; the overlay slot stays mounted. The card height clamps to the space
  * above the composer.
  */
-import { AiModelBrandMark, UiButton, Command, CommandInput, CommandList, CommandGroup, CommandItem, MenuGroup, Popover, PopoverAnchor, PopoverContent, preservePanelFocus, observeStickyMenuGroups } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { AiModelBrandMark, UiButton, Command, CommandInput, CommandList, CommandGroup, CommandItem, MenuGroup, Popover, PopoverAnchor, PopoverContent, preservePanelFocus, observeStickyMenuGroups } from '@deepseek-ai/dsh-client-ui-components/client'
 import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { useSyncExternalStore } from 'react'
-import { IconCheckOutlineRegular, isMobileDevice, RiskConfirmation, useAnchoredMaxHeight } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { IconCheckOutlineRegular, isMobileDevice, RiskConfirmation, useAnchoredMaxHeight } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { filterOptions } from './popup.ts'
 import type { SelectOption } from './contract.ts'

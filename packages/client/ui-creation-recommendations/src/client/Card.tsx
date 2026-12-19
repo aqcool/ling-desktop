@@ -3,7 +3,7 @@ import { useCallback, useId, useState, useSyncExternalStore } from 'react'
 import { z } from 'zod'
 import {
   TooltipContent, TooltipTrigger, UiTooltip, UiButton, MenuNavigation, DropdownMenu, UiLabel, UiTextarea, IconChevronDownOutlineRegular,
-  IconWarningTriangleOutlineRegular, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-primitives/client'
+  IconWarningTriangleOutlineRegular, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { SnapshotStore } from '@deepseek-ai/dsh-client-store'
 import type { ActionCardBodyProps } from '@deepseek-ai/dsh-client-ui-action-cards/client'

@@ -25,7 +25,7 @@ import type { LlmDiscoveredModel } from '@deepseek-ai/dsh-api-remotes/client'
 import {
   AiModelBrandMark, DialogContent, Dialog, DialogFooter, DialogHeader, DialogDescription, DialogTitle, UiSwitch, UiButton, UiCheckbox,
   UiInput, UiLabel, AnimatedRows, IconPlusOutlineRegular, IconRefreshOutlineRegular,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@deepseek-ai/dsh-client-ui-components/client'
 import { TextSearchIndex } from '@deepseek-ai/dsh-util-text-search'
 import { formatCapacity, modelRowFailures, parseCapacity } from './DeepSeekModelsEditor.tsx'
 import type { ModelsOperations } from './operations.ts'

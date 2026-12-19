@@ -3,7 +3,7 @@ import { useCallback, useEffect, useId, useRef, useState, type FocusEvent, type 
 import {
   UiButton, IconWarningOutlineRegular, Popover, PopoverAnchor, PopoverContent, preservePanelFocus, Tag, isBehindModal,
   observeComposition, useDismissOnOutsidePointer, usePointerGrace,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@deepseek-ai/dsh-client-ui-components/client'
 import type { GlobalStandardProps } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ApprovalCardInput } from './contract/slots.ts'
 

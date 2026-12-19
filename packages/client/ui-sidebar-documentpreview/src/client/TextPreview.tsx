@@ -27,7 +27,7 @@ import {
   TooltipContent, TooltipTrigger, UiTooltip, MenuNavigation, DropdownMenu, UiButton, FileTypeIcon, useCodeDisplay,
   IconChevronDownOutlineRegular, IconNowrapFillRegular, IconPauseOutlineRegular, IconPlayOutlineRegular,
   IconRefreshOutlineRegular, IconWrapFillRegular,
-  classifyFileType, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-primitives/client'
+  classifyFileType, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-components/client'
 import { pathPartsOf } from '@deepseek-ai/dsh-util-workspace-path'
 // The `files` page type's parameters travel with an open of that kind.
 import type {} from '@deepseek-ai/dsh-client-ui-sidebar-files/client'

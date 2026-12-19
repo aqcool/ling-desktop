@@ -3,7 +3,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNod
 import {
   UiInput, TooltipContent, UiButton, TooltipTrigger, UiTooltip, IconRefreshOutlineRegular, IconTrashOutlineRegular,
   SettingsForm, StateDot, type StateDotState,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@deepseek-ai/dsh-client-ui-components/client'
 import type { SnapshotStore } from '@deepseek-ai/dsh-client-store'
 import type { HostObservable, InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from '@deepseek-ai/dsh-client-ui-plugin-manager/client'

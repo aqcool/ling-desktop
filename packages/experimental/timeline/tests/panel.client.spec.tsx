@@ -23,7 +23,7 @@ import type { TreeTransferActions } from '../src/client/TreeTransfer.tsx'
 import checkpoint from './checkpoint.timeline.json' with { type: 'json' }
 import { treeId } from '../src/records.ts'
 
-vi.mock('@deepseek-ai/dsh-client-ui-primitives/client', () => ({
+vi.mock('@deepseek-ai/dsh-client-ui-components/client', () => ({
   loopMotion: () => () => {},
   MarkdownText: ({ text }: { text: string }) => <div>{text}</div>,
   Button: forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLButtonElement>>((props, ref) => (

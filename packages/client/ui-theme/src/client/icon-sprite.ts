@@ -1,10 +1,10 @@
 /**
  * Document icon sprite: one hidden `<svg>` whose `<symbol>` children carry
- * every product icon, so ui-primitives icons render through `<use>` and
+ * every product icon, so ui-components icons render through `<use>` and
  * inherit `currentColor` and CSS variables at each use site.
  */
 import type { Context } from '@deepseek-ai/cordis'
-import { ICON_SYMBOLS, type IconSymbolId } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { ICON_SYMBOLS, type IconSymbolId } from '@deepseek-ai/dsh-client-ui-components/client'
 
 const SVG_NS = 'http://www.w3.org/2000/svg'
 
@@ -24,7 +24,7 @@ function toSymbol(id: string, markup: string): SVGSymbolElement {
 
 /**
  * Mount the sprite and keep each symbol on the active theme's replacement or
- * the ui-primitives default; plugin disposal removes the sprite.
+ * the ui-components default; plugin disposal removes the sprite.
  * @param ctx - owning plugin context; `theme/change` snapshots drive updates.
  * @param icons - replacements of the theme active at install time.
  */

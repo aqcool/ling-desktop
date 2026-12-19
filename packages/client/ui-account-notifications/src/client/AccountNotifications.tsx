@@ -1,6 +1,6 @@
 /** Notification extension rendered in the sidebar row above the account menu. */
 import { useCallback, useEffect, useRef, type CSSProperties, type MouseEvent } from 'react'
-import { UiButton, IconCloseOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, IconCloseOutlineRegular } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { HostObservable, InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from '@deepseek-ai/dsh-client-ui-settings-account/client'
 import type { AccountNotificationId } from '@deepseek-ai/dsh-deepseek-account/types'

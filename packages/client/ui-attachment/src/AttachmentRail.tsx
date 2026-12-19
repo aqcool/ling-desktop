@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import clsx from 'clsx'
-import { UiButton, IconChevronLeftOutlineRegular, IconChevronRightOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, IconChevronLeftOutlineRegular, IconChevronRightOutlineRegular } from '@deepseek-ai/dsh-client-ui-components/client'
 
 const ROOT_CLASS = 'relative min-w-0'
 const RAIL_CLASS = 'flex items-center gap-2 overflow-x-auto overflow-y-hidden p-px [scrollbar-width:none] [&::-webkit-scrollbar]:hidden '

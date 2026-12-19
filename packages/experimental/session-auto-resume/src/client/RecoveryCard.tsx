@@ -5,7 +5,7 @@
  */
 import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import clsx from 'clsx'
-import { Progress, UiCheckbox, UiLabel, UiButton, StateDot, type StateDotState } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { Progress, UiCheckbox, UiLabel, UiButton, StateDot, type StateDotState } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { HostObservable, InjectFace, PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { LocaleSnapshot } from '@deepseek-ai/dsh-client-locale/client'
 import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'

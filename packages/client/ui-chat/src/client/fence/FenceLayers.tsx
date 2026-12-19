@@ -1,7 +1,7 @@
 /** Chat's language layers for Markdown fences: display math and unified-diff rows. */
 import { useMemo } from 'react'
 import type { ReactNode } from 'react'
-import { FenceCodeBlock, FenceMathBlock } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { FenceCodeBlock, FenceMathBlock } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { HocShare, PropsLocale, PropsRuntime, SlotMap } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { markdownLabels } from '../markdown-labels.ts'
 

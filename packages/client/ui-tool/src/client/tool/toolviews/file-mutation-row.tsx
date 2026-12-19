@@ -1,7 +1,7 @@
 import { useCallback } from 'react'
 import { toolFileInject, type ToolFileInjected } from '../file-menu.ts'
 import type { Context } from '@deepseek-ai/cordis'
-import { IconEditOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { IconEditOutlineRegular } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ToolCallViewProps } from '../../contract/slots.ts'
 import { diffCardModel } from '../models/diff-card-model.ts'

@@ -1,6 +1,6 @@
 /** Native path and URL menu contributions, independent of their trigger components. */
 import { useState } from 'react'
-import { IconRightUpOutlineRegular, writeClipboard } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { IconRightUpOutlineRegular, writeClipboard } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { Context } from '@deepseek-ai/cordis'
 import type { ContextMenuTargetMap, MenuAction } from '@deepseek-ai/dsh-client-ui-context-menu/client'

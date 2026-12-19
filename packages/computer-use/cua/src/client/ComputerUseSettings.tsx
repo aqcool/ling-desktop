@@ -1,6 +1,6 @@
 /** Built-in Computer Use settings and profile switch. */
 import { useCallback, useState } from 'react'
-import { UiSwitch } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiSwitch } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { PluginConfigViewProps } from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
 import { PermissionPanel, PermissionSetup, type PermissionPanelProps } from './PermissionPanel.tsx'
 import preview from './assets/preview.svg'

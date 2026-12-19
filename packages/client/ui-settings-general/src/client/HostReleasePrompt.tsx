@@ -1,6 +1,6 @@
 /** Confirmation shown when this page reconnects to a Host running another release. */
 import clsx from 'clsx'
-import { DialogContent, Dialog, UiButton, DialogFooter, DialogHeader, DialogDescription, DialogTitle } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { DialogContent, Dialog, UiButton, DialogFooter, DialogHeader, DialogDescription, DialogTitle } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { ClientReleaseChange, WebBootRelease } from '@deepseek-ai/dsh-client-modules/client'
 import type { HostObservable, InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 // Type-only: pulls ui-layout's SlotMap merge (the 'shell.overlay' entry).

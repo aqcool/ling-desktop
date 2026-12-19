@@ -9,7 +9,7 @@ import {
   UiTextarea, UiButton, IconBranchOutlineRegular, IconCheckCircleOutlineRegular, IconChevronDownOutlineRegular,
   IconClockOutlineRegular, IconCloseCircleFillRegular, IconEditOutlineRegular, IconEyeOutlineRegular, IconUserOutlineRegular,
   MarkdownText, ShortcutKeys, type MarkdownLabels,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@deepseek-ai/dsh-client-ui-components/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ChangeRequestActivity, ForgeCommentAuthor, ReviewVerdict } from '@deepseek-ai/dsh-experimental-forge/types'
 import type { RemoteResult } from '@deepseek-ai/dsh-typert-protocol'

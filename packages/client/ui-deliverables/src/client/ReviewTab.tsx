@@ -9,7 +9,7 @@ import type { ReactNode } from 'react'
 import {
   TooltipContent, TooltipTrigger, UiTooltip, MenuNavigation, DropdownMenu, UiButton, IconChevronDownOutlineRegular,
   IconCompareSplitOutlineRegular, IconInspectOutlineRegular, useCodeDisplay, IconNowrapFillRegular, IconWrapFillRegular,
-  PathLabel, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-primitives/client'
+  PathLabel, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { InjectFace, PropsLocale, PropsRenderSlots, PropsRuntime, PropsStore } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
 import { fileAddressFor, resolveWorkspacePath } from '@deepseek-ai/dsh-util-workspace-path'

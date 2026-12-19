@@ -1,7 +1,7 @@
 /** Session-header action that opens the Liveshare owner-side share dialog. */
 
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
-import { UiButton, IconShareOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, IconShareOutlineRegular } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'

@@ -1,6 +1,6 @@
 /** Account authorization dialog; errors allow retry after cancelling any active attempt. */
 import { useCallback, useEffect, useState } from 'react'
-import { DialogContent, Dialog, DialogTitle, UiButton, IconCloseOutlineRegular, IconLoadingOutlineRegular, spinMotion } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { DialogContent, Dialog, DialogTitle, UiButton, IconCloseOutlineRegular, IconLoadingOutlineRegular, spinMotion } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { AccountSnapshot } from './AccountSection.tsx'
 import type { SignInAttemptId } from '@deepseek-ai/dsh-deepseek-account/types'
 import type { AccountKey } from './locales.ts'

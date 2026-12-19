@@ -3,7 +3,7 @@ import { useCallback } from 'react'
 import {
   CollapsibleContent, Collapsible, CollapsibleTrigger, UiButton, CodeBlock, MarkdownText, IconCheckOutlineRegular,
   IconChevronRightOutlineRegular, IconPlayOutlineRegular,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@deepseek-ai/dsh-client-ui-components/client'
 import type { TranslateNS } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { OpenFileOptions } from '@deepseek-ai/dsh-client-ui-chat/client'
 import { codeToolbarLabels, markdownLabels } from '../models/primitive-labels.ts'

@@ -5,7 +5,7 @@
  * the exact same outer ring diameter (12.25px) and stroke weight (1.17px).
  */
 import type { ReactNode } from 'react'
-import { StateDot } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { StateDot } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { SessionPanelActivityItemStatus } from './activities.ts'
 
 /** Ring radius and stroke in a 16x16 viewBox matching OngoingLoader's 12.25px diameter and 1.17px stroke at 14px. */

@@ -1,6 +1,6 @@
 /** Desktop Platform viewport; the native child owns remote content and credentials. */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { Dialog, DialogContent, DialogTitle, preservePanelFocus, UiButton, IconChevronLeftOutlineRegular, spinMotion } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { Dialog, DialogContent, DialogTitle, preservePanelFocus, UiButton, IconChevronLeftOutlineRegular, spinMotion } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { GlobalStandardProps } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { PlatformPage } from './platform-pages.ts'
 import { acquireOverlayInert } from './overlay-inert.ts'

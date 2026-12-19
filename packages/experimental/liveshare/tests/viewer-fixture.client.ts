@@ -647,7 +647,7 @@ const TERMINAL_OUTPUT_FIXTURE = [
   `${sgr(32, '\u2713')} duplication                                        2.10s`,
   `${sgr(31, '\u2717')} unit                                               8.41s`,
   '',
-  sgr(90, 'packages/client/ui-primitives/tests/terminal-block.client.spec.tsx'),
+  sgr(90, 'packages/client/ui-components/tests/terminal-block.client.spec.tsx'),
   `  ${sgr(31, 'FAIL')} caps output at the configured line budget`,
   '    expected 16 lines, received 24',
   '',
@@ -672,7 +672,7 @@ const TERMINAL_OUTPUT_FIXTURE = [
  */
 const SEARCH_MATCHES_FIXTURE: { path: string; matches: { lineNumber: number; line: string }[] }[] = [
   {
-    path: 'packages/client/ui-primitives/src/client/SearchBlock.tsx',
+    path: 'packages/client/ui-components/src/client/SearchBlock.tsx',
     matches: [
       { lineNumber: 16, line: 'export const DEFAULT_SEARCH_MAX_LINES = 16' },
       { lineNumber: 138, line: 'export function SearchBlock(props: SearchBlockProps) {' },
@@ -707,8 +707,8 @@ const SEARCH_MATCHES_TEXT = [
 ].join('\n')
 
 const SEARCH_PATHS_FIXTURE = [
-  'packages/client/ui-primitives/src/client/SearchBlock.tsx',
-  'packages/client/ui-primitives/src/client/FileTypeIcon.tsx',
+  'packages/client/ui-components/src/client/SearchBlock.tsx',
+  'packages/client/ui-components/src/client/FileTypeIcon.tsx',
   'packages/client/ui-tool/src/client/tool/models/search-card-model.ts',
   'packages/client/ui-tool/src/client/tool/toolviews/search-row.tsx',
   'packages/client/ui-tool/tests/search-card.client.spec.tsx',
@@ -735,7 +735,7 @@ const READ_SAMPLE_SOURCE = [
   'const marker = "fixture read sample"',
 ]
 const READ_SAMPLE_LINES = READ_SAMPLE_SOURCE.map((text, index) => ({ number: READ_SAMPLE_FIRST_LINE + index, text }))
-const READ_SAMPLE_PATH = 'packages/client/ui-primitives/src/client/ReadBlock.tsx'
+const READ_SAMPLE_PATH = 'packages/client/ui-components/src/client/ReadBlock.tsx'
 const READ_SAMPLE_TOTAL = 180
 const READ_SAMPLE_LAST_LINE = READ_SAMPLE_FIRST_LINE + READ_SAMPLE_SOURCE.length - 1
 const READ_SAMPLE_TEXT = [

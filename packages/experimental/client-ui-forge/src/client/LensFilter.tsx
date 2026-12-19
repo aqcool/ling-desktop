@@ -3,7 +3,7 @@
 import { useCallback, useState, type ReactNode } from 'react'
 import {
   UiButton, MenuNavigation, DropdownMenu, IconChevronDownOutlineRegular, IconLayersOutlineRegular, IconLoadingOutlineRegular,
-  type MenuEntry, spinMotion, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-primitives/client'
+  type MenuEntry, spinMotion, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { LensRun } from './lens-filter.ts'
 import type { NS } from './locales.ts'

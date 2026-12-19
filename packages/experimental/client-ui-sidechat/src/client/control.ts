@@ -8,7 +8,7 @@ import type { SessionActivity, WorkspaceArchiveError } from '@deepseek-ai/dsh-ap
 import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
 import type { SidebarRightPlacement, SidebarRightTarget, TabRecord } from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
 import type {} from '@deepseek-ai/dsh-client-ui-workspace/client'
-import { writeClipboard } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { writeClipboard } from '@deepseek-ai/dsh-client-ui-components/client'
 import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'

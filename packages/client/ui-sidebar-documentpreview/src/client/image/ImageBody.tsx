@@ -1,7 +1,7 @@
 /** Complete image bytes rendered in a shared zoom viewport. */
 import type { ContextMenuTriggerProps } from '@deepseek-ai/dsh-client-ui-context-menu/client'
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type SyntheticEvent } from 'react'
-import { DraggableImage } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { DraggableImage } from '@deepseek-ai/dsh-client-ui-components/client'
 import { bindImagePan } from './pan.ts'
 import type { PropsLocale, PropsStore } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { pathPartsOf } from '@deepseek-ai/dsh-util-workspace-path'
@@ -30,7 +30,7 @@ type ImageMediaType = typeof IMAGE_MEDIA_TYPES[keyof typeof IMAGE_MEDIA_TYPES]
 
 /** Image-only operations injected alongside the shared zoom lifecycle. */
 export interface ImageBodyInjected extends ZoomInjected {
-  readonly fileDrag: import('@deepseek-ai/dsh-client-ui-primitives/client').FileDragActions
+  readonly fileDrag: import('@deepseek-ai/dsh-client-ui-components/client').FileDragActions
 }
 
 /** Standard document props plus the image renderer's dictionary. */

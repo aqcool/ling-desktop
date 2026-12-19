@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect } from 'react'
 import type { ReactNode } from 'react'
-import { UiButton } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { SettingsDocumentStore } from './settings-document-store.ts'
 

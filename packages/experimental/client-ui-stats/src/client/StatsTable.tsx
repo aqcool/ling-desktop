@@ -9,8 +9,8 @@ import {
 } from 'react'
 import type { ImageAttachmentRef } from '@deepseek-ai/dsh-attachment'
 import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
-import { TableCell, TableRow, UiButton, HoverCard, ImageLightbox, MarkdownText } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { MarkdownLabels } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { TableCell, TableRow, UiButton, HoverCard, ImageLightbox, MarkdownText } from '@deepseek-ai/dsh-client-ui-components/client'
+import type { MarkdownLabels } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { ConvViewProps } from '@deepseek-ai/dsh-client-ui-conversation/client'
 import type { InjectFace, PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {

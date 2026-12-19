@@ -5,7 +5,7 @@
 
 import type { CSSProperties, ReactNode } from 'react'
 import clsx from 'clsx'
-import { TooltipContent, TooltipTrigger, UiTooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { TooltipContent, TooltipTrigger, UiTooltip } from '@deepseek-ai/dsh-client-ui-components/client'
 import { pathPartsOf } from '@deepseek-ai/dsh-util-workspace-path'
 import css from './FileLabel.styles.ts'
 

@@ -5,7 +5,7 @@ import {
   TooltipContent, TooltipTrigger, UiTooltip, MenuNavigation, DropdownMenu, NativeSelectOption, NativeSelect,
   UiButton, IconCheckOutlineRegular, IconChevronDownOutlineRegular, IconChevronRightOutlineRegular, IconChevronLeftOutlineRegular,
   IconEllipsisOutlineRegular, IconDownloadOutlineRegular, IconPlusOutlineRegular, IconTrashOutlineRegular,
-  IconQuestionOutlineRegular, Tag, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-primitives/client'
+  IconQuestionOutlineRegular, Tag, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { Task, Tree, TimelineView } from '../records.ts'
 import { measureAll, prioritiesOf } from '../tasks.ts'

@@ -1,7 +1,7 @@
 /** Global owner-side list of shares; each row opens that Session's share dialog. */
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { DialogContent, Dialog, DialogFooter, DialogHeader, DialogTitle, UiButton, RiskConfirmation } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { DialogContent, Dialog, DialogFooter, DialogHeader, DialogTitle, UiButton, RiskConfirmation } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { NS } from './locales.ts'
 import type { OwnerShares } from './owner-shares.ts'

@@ -1,7 +1,7 @@
 /** Session-owned Agent Teams summary and settings inside the model menu. */
 
 import { useCallback, useId, useState } from 'react'
-import { UiSwitch, DropdownMenuItem, IconChevronRightOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiSwitch, DropdownMenuItem, IconChevronRightOutlineRegular } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from '@deepseek-ai/dsh-client-ui-model-selection/client'
 import type {} from '@deepseek-ai/dsh-agent-team/client'

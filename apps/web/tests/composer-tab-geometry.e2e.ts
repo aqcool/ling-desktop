@@ -463,7 +463,7 @@ describe('web e2e: input card position across view tabs', () => {
     await setMeasuredViewport(page, WIDE_VIEWPORT, false)
     const seat = page.locator('[data-conversation-scroll] > [data-composer-seat]')
     const dock = seat.locator('[data-composer-dock]')
-    await expect.poll(() => seat.locator('[data-composer-card] [data-slot="ai-context-meter"] button').count()).toBe(1)
+    await expect.poll(() => seat.locator('[data-composer-card] [data-composer-stat="context"] button').count()).toBe(1)
     expect(await dock.evaluate(element => element.getBoundingClientRect().height)).toBe(0)
     expect(tripwire.pageErrors).toEqual([])
   }, 60_000)

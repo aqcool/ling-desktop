@@ -1,7 +1,7 @@
 import type { Context } from '@deepseek-ai/cordis'
 import type { PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { TodoItem } from '@deepseek-ai/dsh-tool-todo/client'
-import { Trace, TraceIcon, CircleCheckIcon, CircleDotIcon, CircleIcon, ListTodoIcon, TraceLine, TraceTitle, TraceCollapsible, TraceCollapsibleTrigger, TraceCollapsibleContent } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { Trace, TraceIcon, CircleCheckIcon, CircleDotIcon, CircleIcon, ListTodoIcon, TraceLine, TraceTitle, TraceCollapsible, TraceCollapsibleTrigger, TraceCollapsibleContent } from '@deepseek-ai/dsh-client-ui-components/client'
 import { NS } from '../locales.ts'
 
 export interface TodoPanelProps {

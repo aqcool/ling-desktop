@@ -15,7 +15,7 @@
       "path": "../ui-slots"
     },
     {
-      "path": "../ui-primitives"
+      "path": "../ui-components"
     },
     {
       "path": "../../api/remotes/tsconfig.client.json"

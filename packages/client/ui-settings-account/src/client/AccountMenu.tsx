@@ -1,6 +1,6 @@
 /** Settings launcher and account notices that outlive the settings panel. */
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react'
-import { TooltipContent, TooltipTrigger, UiTooltip, UiButton, Toast, IconSettingsOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { TooltipContent, TooltipTrigger, UiTooltip, UiButton, Toast, IconSettingsOutlineRegular } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { AccountSectionInjected } from './AccountSection.tsx'
 import { SignInDialog } from './SignInDialog.tsx'

@@ -69,7 +69,7 @@ Background-job rows use the standard menu item radius from the [nested geometry 
 - [`dsh-api-job-controller`](../../api/job-controller/README.md) — the `job.list` and `job.follow` streams, the `job.kill` Remote, and the `ctx.jobs` service behind the rows, the panel, and the stop control.
 - [`dsh-jobs`](../../jobs/jobs/README.md) — the registry contract that owns the ring and projection semantics.
 - [`dsh-client-ui-session-panel`](../ui-session-panel/README.md) — the Session panel that orders, titles, and scrolls this section.
-- [`dsh-client-ui-primitives`](../ui-primitives/README.md) — the `TerminalBlock` surface the panel configures.
+- [`dsh-client-ui-components`](../ui-components/README.md) — the `TerminalBlock` surface the panel configures.
 
 -----
 

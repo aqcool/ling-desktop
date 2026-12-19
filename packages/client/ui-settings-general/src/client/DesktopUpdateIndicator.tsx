@@ -2,7 +2,7 @@
 import {
   TooltipContent, TooltipTrigger, UiTooltip, UiButton, IconDownloadOutlineRegular, IconLoadingOutlineRegular,
   spinMotion,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@deepseek-ai/dsh-client-ui-components/client'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { DesktopUpdateFailureKind, DesktopUpdatePresentation, DesktopUpdateView } from '../types.ts'
 import type { SettingsRootInjected } from './shell-contract.ts'

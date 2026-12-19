@@ -1,6 +1,6 @@
 /** Running Turn clock isolated from the transcript's render cycle. */
 import { memo, useEffect, useState } from 'react'
-import { TraceLine, TraceTitle, TraceDescription } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { TraceLine, TraceTitle, TraceDescription } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { ChatViewSlotProps } from '../contract/slots.ts'
 import { formatRunDuration, LIVE_RUN_CLOCK_INTERVAL_MS } from './message-chrome.ts'
 import css from './ChatView.styles.ts'

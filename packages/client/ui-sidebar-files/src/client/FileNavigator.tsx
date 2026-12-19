@@ -18,7 +18,7 @@ import type { FactoryComponentPropsOf, RenderFactorySlot, TranslateNS } from '@d
 import {
   Separator, TooltipContent, TooltipTrigger, UiTooltip, UiButton, InputGroup, InputGroupAddon, InputGroupInput,
   IconCloseOutlineRegular, IconEyeOffOutlineRegular, IconEyeOutlineRegular, IconInfoOutlineRegular, IconSearchOutlineRegular, StateDot,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@deepseek-ai/dsh-client-ui-components/client'
 import { fileAddressFor, relativeDirectoryUnder, resolveWorkspacePath } from '@deepseek-ai/dsh-util-workspace-path'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type { FilesInjected } from './face.ts'

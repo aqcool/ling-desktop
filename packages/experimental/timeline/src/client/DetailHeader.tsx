@@ -1,6 +1,6 @@
 import styles from './timeline.styles.ts'
 import type { ReactNode } from 'react'
-import { UiButton, IconChevronLeftOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, IconChevronLeftOutlineRegular } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 
 /** A compact back control sits beside the detail title in both task and report views. */

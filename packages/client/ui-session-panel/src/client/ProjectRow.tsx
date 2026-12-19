@@ -1,6 +1,6 @@
 /** Environment row naming the Session's working folder. */
 import type { ReactNode } from 'react'
-import { TooltipContent, TooltipTrigger, UiTooltip, IconFolderCloseRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { TooltipContent, TooltipTrigger, UiTooltip, IconFolderCloseRegular } from '@deepseek-ai/dsh-client-ui-components/client'
 import { abbreviateHomePath, pathPartsOf } from '@deepseek-ai/dsh-util-workspace-path'
 import type {} from '@deepseek-ai/dsh-working-directory/types'
 import type { ProjectRowProps } from './slots.ts'

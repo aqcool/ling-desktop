@@ -15,7 +15,7 @@ The [Tailwind CSS v4 entry](../packages/client/ui-theme/src/styles/tailwind.css)
 <a id="component-rules"></a>
 ## Component rules
 
-- Reuse the control before restyling one: the [ui-primitives component catalog](../packages/client/ui-primitives/README.md#component-catalog) is the only channel that crosses feature packages, and a deliberate visual difference belongs in a prop there rather than in a second copy ([reference](../packages/client/ui-primitives/README.md)).
+- Reuse the control before restyling one: the [ui-components component catalog](../packages/client/ui-components/README.md#component-catalog) is the only channel that crosses feature packages, and a deliberate visual difference belongs in a prop there rather than in a second copy ([reference](../packages/client/ui-components/README.md)).
 - Use Tailwind for all application UI. Migrate the styles you change into component classes. Do not add CSS Modules or standalone feature stylesheets.
 - Use shadcn/ui semantic utilities and Tailwind default colors for state indicators.
 - Use semantic utilities that follow the active theme for light and dark colors. Make other light/dark differences, such as images, canvas drawing and third-party library themes, in JavaScript: a component reads the global [`useTheme`](subsystems/slots.md#framework-provided-hooks) standard prop and the apply layer reads `ctx.theme.getTheme()` and `theme/change`. Branch only on `active.colorScheme` (`'light'` or `'dark'`), never on `preference`, which may be `system`, or on the theme id. Feature plugins neither read nor write `body[data-ds-dark-theme]` or `html[data-ds-theme-source]`; [`verify-theme-attributes`](../scripts/verify-theme-attributes.ts) in the hygiene gates rejects either name in the stylesheets and scripts of `ui-*` and experimental Client plugins.
@@ -41,7 +41,7 @@ The [Tailwind CSS v4 entry](../packages/client/ui-theme/src/styles/tailwind.css)
 - Keep CSS hover effects under `(hover: hover)` so a touch-first layout remains usable without hover.
 - JavaScript hover previews use `(any-hover: hover)` when accepting mouse entry and ignore touch entry. A secondary mouse can therefore open a preview even when the touchscreen remains the primary pointer. Enabling all CSS hover styles through `any-hover` would also enable them for touch-generated `:hover` states.
 
-On a mixed-input device, a mouse preview can appear while the primary-pointer CSS hover style stays inactive. Keyboard focus and shortcut hints follow actual keyboard interaction independently of these capability queries; [Menu and input modality](../packages/client/ui-primitives/README.md#input-modality) define the shared behavior.
+On a mixed-input device, a mouse preview can appear while the primary-pointer CSS hover style stays inactive. Keyboard focus and shortcut hints follow actual keyboard interaction independently of these capability queries; [Menu and input modality](../packages/client/ui-components/README.md#input-modality) define the shared behavior.
 
 <a id="corner-radii-and-settings-cards"></a>
 ## Corner radii and settings cards

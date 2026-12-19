@@ -2,7 +2,7 @@
 
 import { useCallback } from 'react'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
-import { Table, TableBody, TableCell, TableHead, TableRow, SettingsValueField } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { Table, TableBody, TableCell, TableHead, TableRow, SettingsValueField } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { SubagentLimitsCardFace, SubagentLimitsCardState } from './subagent-limits-card-controller.ts'
 
 /** Plain state and edit callbacks supplied by the owning card. */

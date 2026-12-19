@@ -7,8 +7,8 @@ import {
   Dialog, DialogTitle, DialogContent, preservePanelFocus, IconAgentPresetOutlineMedium,
   IconCloseOutlineRegular, IconDataOutlineMedium, IconKeyboardOutlineMedium, IconSearchOutlineMedium, IconGaugeOutlineMedium,
   IconRemoteConnectionOutlineMedium, IconSettingsOutlineMedium, IconUserOutlineMedium,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { ConnectionIndicatorState } from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@deepseek-ai/dsh-client-ui-components/client'
+import type { ConnectionIndicatorState } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { SettingsRootComponentProps, SettingsSectionRow } from './shell-contract.ts'
 import css from './SettingsRoot.styles.ts'
 import { DesktopUpdateIndicator } from './DesktopUpdateIndicator.tsx'

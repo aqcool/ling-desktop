@@ -1,7 +1,7 @@
 /** Composer drop targets that reference a Session row dragged from the Session list. */
 import { useCallback, useEffect, useRef } from 'react'
 import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
-import { DropZone, ReferenceIconRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { DropZone, ReferenceIconRegular } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { HostObservable, InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type { NS } from './locales.ts'

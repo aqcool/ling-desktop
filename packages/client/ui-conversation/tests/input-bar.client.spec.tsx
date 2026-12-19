@@ -9,7 +9,7 @@ import { contextMenuHook, responsiveHooks, themeHooks } from '@deepseek-ai/dsh-c
 // root listener routes them through the keymap commands); draft writes drive
 // the shell (jsdom's beforeinput lacks the ranges Lexical needs).
 
-import * as uiPrimitives from '@deepseek-ai/dsh-client-ui-primitives/client'
+import * as uiComponents from '@deepseek-ai/dsh-client-ui-components/client'
 import './control-row-dom.ts'
 import type { InboxState } from '@deepseek-ai/dsh-agent/types'
 import type { GlobalStandardProps } from '@deepseek-ai/dsh-client-ui-slots/client'
@@ -1751,9 +1751,9 @@ describe('running and lock semantics', () => {
       })
     }
     vi.resetModules()
-    const detection = await import('@deepseek-ai/dsh-client-ui-primitives/src/client/focus.ts')
+    const detection = await import('@deepseek-ai/dsh-client-ui-components/src/client/focus.ts')
     // The bar reads the page's useMobile answer; the editor's submission binding still classifies the device itself.
-    const device = vi.spyOn(uiPrimitives, 'isMobileDevice').mockImplementation(detection.isMobileDevice)
+    const device = vi.spyOn(uiComponents, 'isMobileDevice').mockImplementation(detection.isMobileDevice)
     onTestFinished(() => { device.mockRestore() })
     const outside = document.createElement('input')
     document.body.append(outside)

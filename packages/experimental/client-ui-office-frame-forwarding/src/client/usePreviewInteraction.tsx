@@ -1,5 +1,5 @@
 /** Read-only selection, navigation and copying. */
-import { UiTextarea } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiTextarea } from '@deepseek-ai/dsh-client-ui-components/client'
 import { useRef } from 'react'
 import type { OfficeInteraction, OfficeInteractionContext } from './interaction.ts'
 import { copyOfficeSelection, selectionNavigationKeys, useOfficeSelection } from './useOfficeSelection.tsx'

@@ -10,7 +10,7 @@ export const NS = 'reference'
  *
  * The `time.*` bucket words are this namespace's own copy of the session-row
  * vocabulary: locale-owned copy keeps the words per plugin, while the
- * bucketing they name is the one shared {@link relativeTime} in ui-primitives.
+ * bucketing they name is the one shared {@link relativeTime} in ui-components.
  */
 export const zh = {
   'menu.addToChat': '添加到对话',

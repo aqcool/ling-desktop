@@ -1,6 +1,6 @@
 /** Work-detail choices with radio-group keyboard navigation. */
 import { useCallback, type KeyboardEvent, type Ref } from 'react'
-import { UiButton, RadioGroup, RadioGroupItem, UiLabel, loopMotion } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, RadioGroup, RadioGroupItem, UiLabel, loopMotion } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { OnboardingProcess } from '../onboarding-settings.ts'
 import type { DesktopOnboardingProps } from './onboarding-contract.ts'
 import compactIcon from './assets/onboarding-compact.svg'

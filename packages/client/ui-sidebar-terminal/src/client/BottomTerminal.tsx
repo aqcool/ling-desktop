@@ -7,7 +7,7 @@ import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
 import {
   Separator, TooltipContent, UiButton, TooltipTrigger, UiTooltip, Tabs, TabsList, TabsTrigger, IconChevronDownOutlineRegular,
   IconCloseOutlineRegular, IconPlusOutlineRegular, IconTerminalOutlineRegular,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@deepseek-ai/dsh-client-ui-components/client'
 import type { TerminalInjected } from './face.ts'
 import { LazyTerminalSurface } from './LazyTerminalBody.tsx'
 

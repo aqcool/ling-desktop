@@ -1,5 +1,5 @@
 /** Credit and setup confirmations with contained keyboard focus. */
-import { DialogContent, Dialog, DialogTitle, UiButton, IconCloseOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { DialogContent, Dialog, DialogTitle, UiButton, IconCloseOutlineRegular } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { DesktopOnboardingProps } from './onboarding-contract.ts'
 import css from './DesktopOnboarding.styles.ts'
 

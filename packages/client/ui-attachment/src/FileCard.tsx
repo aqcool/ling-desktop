@@ -1,4 +1,4 @@
-import { Progress, Attachment, AttachmentContent, AttachmentAction, AttachmentActions, AttachmentMedia, AttachmentTitle, AttachmentDescription, AttachmentTrigger, fileExtension, FileTypeIcon, fileSizeText, IconCloseOutlineRegular, Spinner } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { Progress, Attachment, AttachmentContent, AttachmentAction, AttachmentActions, AttachmentMedia, AttachmentTitle, AttachmentDescription, AttachmentTrigger, fileExtension, FileTypeIcon, fileSizeText, IconCloseOutlineRegular, Spinner } from '@deepseek-ai/dsh-client-ui-components/client'
 
 /** Localized strings consumed by one pending-file card. */
 export interface FileCardLabels {

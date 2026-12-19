@@ -18,7 +18,7 @@ import type { ShortcutCatalogEntry } from '@deepseek-ai/dsh-client-shortcuts/cli
 import type { InjectFace, HostObservable } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { useCallback, type ReactNode } from 'react'
 import clsx from 'clsx'
-import { TooltipContent, UiButton, TooltipTrigger, UiTooltip, IconPanelLeftOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { TooltipContent, UiButton, TooltipTrigger, UiTooltip, IconPanelLeftOutlineRegular } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { PropsLocale, PropsRuntime, PropsStore } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
 // Type-only: the `useMobile` standard prop merge.

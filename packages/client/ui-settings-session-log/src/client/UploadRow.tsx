@@ -1,6 +1,6 @@
 /** General settings row and persistent shell notice for API log uploads. */
 import { useCallback } from 'react'
-import { UiSwitch, Toast } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiSwitch, Toast } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
 import type { ConfigFormSnapshot } from '@deepseek-ai/dsh-client-ui-settings/client'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'

@@ -2,7 +2,7 @@
 
 import { useCallback, useId, useState, type ChangeEvent, type KeyboardEvent, type ReactNode } from 'react'
 import clsx from 'clsx'
-import { DialogContent, Dialog, UiButton, DialogFooter, DialogHeader, DialogTitle, UiCheckbox, UiInput, UiLabel } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { DialogContent, Dialog, UiButton, DialogFooter, DialogHeader, DialogTitle, UiCheckbox, UiInput, UiLabel } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { branchLabel, branchNameProblem } from '../branch-name.ts'
 import type { NS } from './locales.ts'

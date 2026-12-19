@@ -2,13 +2,13 @@
  * Data management row of General settings that imports DeepSeek chats into a chosen Workspace, from the signed-in
  * DeepSeek account or from an export archive uploaded from the browser.
  */
-import { Progress, UiInput, DialogContent, Dialog, DialogFooter, DialogHeader, DialogTitle, UiButton, pulseMotion, loopMotion } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { Progress, UiInput, DialogContent, Dialog, DialogFooter, DialogHeader, DialogTitle, UiButton, pulseMotion, loopMotion } from '@deepseek-ai/dsh-client-ui-components/client'
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type DragEvent } from 'react'
 import clsx from 'clsx'
 import {
   fileSizeText, FileTypeIcon, IconCheckCircleFillRegular, IconChevronDownOutlineRegular, IconFolderCloseRegular,
   IconUploadOutlineMedium, IconUserOutlineRegular, IconWarningOutlineRegular, SegmentedTabs,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@deepseek-ai/dsh-client-ui-components/client'
 import type { HostObservable, InjectFace, PropsLocale, PropsRenderFactories, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
 import type {} from '@deepseek-ai/dsh-client-ui-workspace/client'

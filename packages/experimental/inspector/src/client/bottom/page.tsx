@@ -3,7 +3,7 @@ import type { Context } from '@deepseek-ai/cordis'
 import { Component, useCallback, useId, useRef, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import { Tabs, TabsList, TabsTrigger, TooltipContent, TooltipTrigger, UiTooltip, UiButton, IconCloseOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { Tabs, TabsList, TabsTrigger, TooltipContent, TooltipTrigger, UiTooltip, UiButton, IconCloseOutlineRegular } from '@deepseek-ai/dsh-client-ui-components/client'
 import { resolveSlotLabel } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {
   HostObservable, InjectFace, PropsLocale, PropsRenderSlots, PropsRuntime, StoredEntry,

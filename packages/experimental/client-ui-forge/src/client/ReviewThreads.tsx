@@ -9,7 +9,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import clsx from 'clsx'
 import {
   TooltipContent, TooltipTrigger, UiTooltip, MenuNavigation, DropdownMenu, UiButton, UiTextarea, IconCheckOutlineRegular,
-  IconChevronDownOutlineRegular, IconEllipsisOutlineRegular, MarkdownText, Tag, type MarkdownLabels, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-primitives/client'
+  IconChevronDownOutlineRegular, IconEllipsisOutlineRegular, MarkdownText, Tag, type MarkdownLabels, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ForgeReviewComment, ForgeReviewThread, ForgeReviewWrite, ForgeThreadId } from '@deepseek-ai/dsh-experimental-forge/types'
 import type { RemoteResult } from '@deepseek-ai/dsh-typert-protocol'

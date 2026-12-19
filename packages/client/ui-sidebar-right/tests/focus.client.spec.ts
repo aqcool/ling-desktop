@@ -3,7 +3,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createElement } from 'react'
 import { cleanup, render } from '@testing-library/react'
-import { Modal } from '../../ui-primitives/tests/fixtures/Modal.tsx'
+import { Modal } from '../../ui-components/tests/fixtures/Modal.tsx'
 import { Context } from '@deepseek-ai/cordis'
 import { activeDockPaneId, findTabPane, getPane } from '@deepseek-ai/dsh-client-ui-dockkit/client'
 import type { TabId } from '@deepseek-ai/dsh-client-ui-dockkit/client'

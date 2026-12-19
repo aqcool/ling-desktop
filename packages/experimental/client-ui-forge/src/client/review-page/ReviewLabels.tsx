@@ -4,7 +4,7 @@
  */
 
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { TooltipContent, UiButton, TooltipTrigger, UiTooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { TooltipContent, UiButton, TooltipTrigger, UiTooltip } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ChangeRequestLabel } from '@deepseek-ai/dsh-experimental-forge/types'
 import type { NS } from '../locales.ts'

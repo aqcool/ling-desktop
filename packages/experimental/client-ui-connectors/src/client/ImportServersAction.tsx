@@ -1,6 +1,6 @@
 /** The Connectors tab action that imports the MCP servers of other tools, with its dialog. */
 import type { ReactNode } from 'react'
-import { UiButton } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ImportServersFace } from './import-store.ts'
 import { ImportServersDialog } from './ImportServersDialog.tsx'

@@ -2,7 +2,7 @@
 import type { ReactNode } from 'react'
 import type { TeamProjection, TeamTaskView } from '@deepseek-ai/dsh-agent-team/client'
 import type {} from '@deepseek-ai/dsh-api-session-controller/client'
-import { TooltipContent, TooltipTrigger, UiTooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { TooltipContent, TooltipTrigger, UiTooltip } from '@deepseek-ai/dsh-client-ui-components/client'
 import type {
   SessionPanelActivityItem, SessionPanelActivityItemStatus,
 } from '@deepseek-ai/dsh-client-ui-session-panel/client'

@@ -44,7 +44,7 @@ export async function standaloneTailwind(config: string, ...sources: string[]): 
  * @returns A self-contained script for the login document.
  */
 export async function standaloneSpinner(): Promise<string> {
-  const entry = fileURLToPath(new URL('../packages/client/ui-primitives/src/client/login-spinner.ts', import.meta.url))
+  const entry = fileURLToPath(new URL('../packages/client/ui-components/src/client/login-spinner.ts', import.meta.url))
   const output = await build({
     configFile: false, logLevel: 'silent', publicDir: false,
     define: { 'process.env.NODE_ENV': JSON.stringify('production') },

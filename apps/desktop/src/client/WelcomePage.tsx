@@ -1,11 +1,11 @@
 /** Desktop welcome presentation; account and credential operations stay in the preload. */
-import { Button as UiButton } from '@deepseek-ai/dsh-client-ui-primitives/src/client/components/ui/button.tsx'
-import { Input as UiInput } from '@deepseek-ai/dsh-client-ui-primitives/src/client/components/ui/input.tsx'
-import { Label as UiLabel } from '@deepseek-ai/dsh-client-ui-primitives/src/client/components/ui/label.tsx'
-import { spinMotion } from '@deepseek-ai/dsh-client-ui-primitives/src/client/loopMotion.ts'
+import { Button as UiButton } from '@deepseek-ai/dsh-client-ui-components/src/client/components/ui/button.tsx'
+import { Input as UiInput } from '@deepseek-ai/dsh-client-ui-components/src/client/components/ui/input.tsx'
+import { Label as UiLabel } from '@deepseek-ai/dsh-client-ui-components/src/client/components/ui/label.tsx'
+import { spinMotion } from '@deepseek-ai/dsh-client-ui-components/src/client/loopMotion.ts'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { SyntheticEvent } from 'react'
-import { Toast } from '@deepseek-ai/dsh-client-ui-primitives/src/client/Toast.tsx'
+import { Toast } from '@deepseek-ai/dsh-client-ui-components/src/client/Toast.tsx'
 import type { AccountView } from '@deepseek-ai/dsh-deepseek-account/types'
 import type { WelcomeApi } from '../welcome-api.ts'
 

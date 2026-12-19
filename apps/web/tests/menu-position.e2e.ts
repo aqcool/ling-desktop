@@ -18,9 +18,9 @@ const cases = [
 type Placement = (typeof cases)[number]
 
 async function controlsBundle(): Promise<string> {
-  const entry = fileURLToPath(new URL('../../../packages/client/ui-primitives/src/client/position-fixture.tsx', import.meta.url))
+  const entry = fileURLToPath(new URL('../../../packages/client/ui-components/src/client/position-fixture.tsx', import.meta.url))
   const result = await build({
-    root: fileURLToPath(new URL('../../../packages/client/ui-primitives/', import.meta.url)),
+    root: fileURLToPath(new URL('../../../packages/client/ui-components/', import.meta.url)),
     configFile: false,
     esbuild: { jsxDev: false },
     logLevel: 'error',

@@ -1,6 +1,6 @@
 /** Localized copy for the Inspector settings page. */
 
-import type { SettingsFormLabels } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import type { SettingsFormLabels } from '@deepseek-ai/dsh-client-ui-components/client'
 
 /** Simplified Chinese copy; its keys define the settings dictionary. */
 export const zh = {

@@ -3,7 +3,7 @@
 import { useCallback, useId, useState } from 'react'
 import {
   UiSwitch, MenuNavigation, DropdownMenu, FieldSet, FieldLegend, UiButton, UiCheckbox, UiLabel, IconChevronDownOutlineRegular,
-  type MenuEntry, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-primitives/client'
+  type MenuEntry, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {
   SubagentModelCandidate,

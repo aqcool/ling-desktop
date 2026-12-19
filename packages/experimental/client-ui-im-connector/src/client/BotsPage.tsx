@@ -1,5 +1,5 @@
 /** The IM bots page: the bot list with its states, switches and row actions, and the Add bot dialog. */
-import { TooltipContent, TooltipTrigger, UiTooltip, MenuNavigation, DropdownMenu, UiSwitch, UiButton, pulseMotion, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { TooltipContent, TooltipTrigger, UiTooltip, MenuNavigation, DropdownMenu, UiSwitch, UiButton, pulseMotion, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-components/client'
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import {
   IconChecklistOutlineRegular,
@@ -13,7 +13,7 @@ import {
   StateDot,
   Tag,
   DropdownMenuSeparator,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@deepseek-ai/dsh-client-ui-components/client'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from '@deepseek-ai/dsh-client-ui-layout/client'
 import type {} from '@deepseek-ai/dsh-client-ui-workspace/client'

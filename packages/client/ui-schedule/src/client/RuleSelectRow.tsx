@@ -2,7 +2,7 @@
 import { useCallback, useId, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
-import { UiButton, UiInput, IconChevronDownOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, UiInput, IconChevronDownOutlineRegular } from '@deepseek-ai/dsh-client-ui-components/client'
 import { TextSearchIndex } from '@deepseek-ai/dsh-util-text-search'
 import { TaskMenu } from './TaskMenu.tsx'
 import type { TaskMenuEntry } from './TaskMenu.tsx'

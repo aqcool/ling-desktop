@@ -39,7 +39,6 @@ const PANELS = [
   { file: 'ScheduleCatalogAction', classes: await anchorClasses('ui-schedule/src/client/ScheduleCatalogAction'), align: 'start' },
   { file: 'SubagentHeaderLineage', classes: await anchorClasses('ui-subagent/src/client/SubagentHeaderLineage'), align: 'start' },
   { file: 'ApprovalPanel', classes: await anchorClasses('ui-approval/src/client/ApprovalWarning'), align: 'end' },
-  { file: 'ContextMeter', classes: await anchorClasses('ui-primitives/src/client/components/kokonutui/ai-context-meter'), align: 'end' },
   { file: 'stat-dialog', classes: stat, align: 'start' },
   { file: 'ModelSelect', classes: model, align: 'end' },
   { file: 'ModelSelect settings', classes: `w-[min(240px,calc(100vw-24px))] ${model}`, align: 'end' },
@@ -48,11 +47,11 @@ const PANELS = [
   { file: 'inspector', classes: inspector, align: 'start' },
 ] as const
 
-const COMPOSER_PANELS = PANELS.filter(panel => /(?:ContextMeter|stat-dialog|ModelSelect)/.test(panel.file))
+const COMPOSER_PANELS = PANELS.filter(panel => /(?:stat-dialog|ModelSelect)/.test(panel.file))
 
 /**
- * Mount a panel as its owner does: the model menu and the context panel sit in a box-less document
- * portal, and the model menu reads its anchor name from a custom property that its trigger also sets.
+ * Mount a panel as its owner does: the model menu sits in a box-less document
+ * portal, and reads its anchor name from a custom property that its trigger also sets.
  * @param panel - Panel styles and class names.
  * @param attributes - Extra attributes for the panel element.
  * @param content - Panel children.
@@ -60,7 +59,7 @@ const COMPOSER_PANELS = PANELS.filter(panel => /(?:ContextMeter|stat-dialog|Mode
  */
 const mountPanel = (panel: (typeof PANELS | typeof TASK_PANELS)[number], attributes: string, content: string) => {
   const card = `<div id="panel" class="${panel.classes.replaceAll('"', '&quot;')}" ${attributes} style="--dsh-subagent-menu-width:300px;${panel.file.includes('ModelSelect') ? '--dsh-model-anchor' : 'position-anchor'}: --probe">${content}</div>`
-  return /(?:ModelSelect|ContextMeter)/.test(panel.file) ? `<div data-document-portal style="display: contents">${card}</div>` : card
+  return panel.file.includes('ModelSelect') ? `<div data-document-portal style="display: contents">${card}</div>` : card
 }
 
 it.each([{ name: 'Chromium', engine: chromium }, { name: 'WebKit', engine: webkit }])(
@@ -68,7 +67,7 @@ it.each([{ name: 'Chromium', engine: chromium }, { name: 'WebKit', engine: webki
     const browser = await engine.launch()
     onTestFinished(() => browser.close())
     const page = await browser.newPage({ viewport: { width: 1000, height: 600 } })
-    expect(COMPOSER_PANELS).toHaveLength(4)
+    expect(COMPOSER_PANELS).toHaveLength(3)
     for (const panel of COMPOSER_PANELS) {
       // The transcript and sticky seat are synthetic; the panel placement comes from its owner.
       await page.setContent(`<style>${css}
@@ -137,7 +136,7 @@ it.each([chromium, webkit].flatMap(engine => [
       const short = await card.boundingBox()
       expect(short!.y + short!.height <= 286 || short!.y >= 314).toBe(true)
 
-      const opensAbove = /(?:ApprovalPanel|ContextMeter|stat-dialog|ModelSelect)/.test(panel.file)
+      const opensAbove = /(?:ApprovalPanel|stat-dialog|ModelSelect)/.test(panel.file)
       await page.locator('#trigger').evaluate((node, top) => { node.style.top = `${top}px` }, opensAbove ? 24 : 548)
       await card.evaluate((node) => { node.replaceWith(node.cloneNode(true)) })
       await expect.poll(() => card.evaluate((node, above) => {

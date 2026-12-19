@@ -17,7 +17,7 @@ import {
   IconChevronDownOutlineRegular,
   IconWarningTriangleOutlineRegular,
   DropdownMenuItem,
-  DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-primitives/client'
+  DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { RemoteResult } from '@deepseek-ai/dsh-typert-protocol'
 import { useBranchSearch, type BranchSearch } from './branch-search.tsx'
 import css from './BaseMenu.styles.ts'

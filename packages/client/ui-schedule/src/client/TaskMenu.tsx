@@ -12,7 +12,7 @@ import clsx from 'clsx'
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuGroup, DropdownMenuLabel,
   DropdownMenuItem, DropdownMenuSeparator, preservePanelFocus,
   IconCheckOutlineRegular, isMobileDevice, useDismissOnOutsidePointer,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@deepseek-ai/dsh-client-ui-components/client'
 
 /** Selectable row of a {@link TaskMenu}. */
 export interface TaskMenuItem {
@@ -126,7 +126,7 @@ export function TaskMenu({ open, anchor, items = [], selectedId, onSelect, onClo
 
   useDismissOnOutsidePointer(rootRef, open, dismiss, listRef)
 
-  /* jscpd:ignore-start -- schedule-local copy of the shared ui-primitives Menu; the two owners change independently. */
+  /* jscpd:ignore-start -- schedule-local copy of the shared ui-components Menu; the two owners change independently. */
   /**
    * Hand the keyboard back to the anchor's first enabled button. Focus left on
    * a removed row otherwise falls to the page body, where the next Tab restarts
@@ -172,7 +172,7 @@ export function TaskMenu({ open, anchor, items = [], selectedId, onSelect, onClo
       walkIndex.current = null
       return
     }
-    /* jscpd:ignore-start -- schedule-local copy of the shared ui-primitives Menu; the two owners change independently. */
+    /* jscpd:ignore-start -- schedule-local copy of the shared ui-components Menu; the two owners change independently. */
     const onKeyDown = (e: KeyboardEvent): void => {
       if (e.defaultPrevented) return
       // Where the keyboard is, computed once: the menu owns it when it holds a

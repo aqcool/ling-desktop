@@ -1,7 +1,7 @@
 /** Session-targeted confirmation that outlives the model menu which opened it. */
 import { useCallback, useState } from 'react'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import { IconWarningOutlineRegular, DialogContent, Dialog, UiButton, DialogFooter, DialogHeader, DialogTitle } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { IconWarningOutlineRegular, DialogContent, Dialog, UiButton, DialogFooter, DialogHeader, DialogTitle } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { HostObservable, InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from '@deepseek-ai/dsh-client-ui-layout/client'
 import type { NS } from './locales.ts'

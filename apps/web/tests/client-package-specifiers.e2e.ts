@@ -37,7 +37,7 @@ it('gives a prebuilt plugin the same exports for require(<package>) and require(
       await expect.poll(read).not.toBeNull()
       expect(await read()).toEqual([
         required('@deepseek-ai/dsh-client-ui-slots', 'resolveSlotLabel', 'function'),
-        required('@deepseek-ai/dsh-client-ui-primitives', 'Button', 'object'),
+        required('@deepseek-ai/dsh-client-ui-components', 'UiButton', 'function'),
         required('@deepseek-ai/dsh-client-ui-dockkit', 'DockController', 'function'),
       ])
       scaffold.ctx.loader.remove(entryId)

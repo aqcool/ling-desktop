@@ -962,72 +962,72 @@
     "fc237db0ee1e746876546483696c5d9e6e07a2a5b3f537e32cd1447a23b6a33e": 1,
     "fc937fd0d4c9d4b3ae718ac5a6421049587ba282af96613a674cf0143b8b7e80": 1
   },
-  "packages/client/ui-primitives/src/client/ansi.ts": {
+  "packages/client/ui-components/src/client/ansi.ts": {
     "2d5d8be06eb66b8e5ccde3b8821e23ff2e4400eb78e0cf224832084e104ce455": 1
   },
-  "packages/client/ui-primitives/src/client/ConfigField.tsx": {
+  "packages/client/ui-components/src/client/ConfigField.tsx": {
     "2e03dafd7e15e15aa0a548fbf395dfc2a6af9837e1a53493969b971a60d225af": 1
   },
-  "packages/client/ui-primitives/src/client/DiffBlock.tsx": {
+  "packages/client/ui-components/src/client/DiffBlock.tsx": {
     "7f2e25153a009e01a4eeb5867101330428b3fd9a4748e92ec511fa33cdfad0ba": 1
   },
-  "packages/client/ui-primitives/src/client/JsonTree.tsx": {
+  "packages/client/ui-components/src/client/JsonTree.tsx": {
     "23e38a2183232b8aefa3db225d92ebf0d480bee9a9299bf8979efe0f77941083": 1,
     "630b6382c8735d2f281cc6ef9cc6b209d7a715327e32987c22c76ca6019f15a4": 1,
     "68ec6da4e95e29d6467551052906e5495ab763e513314b44c0c79669c68801cc": 1,
     "eaf451f1201969f978442eef5e5cd54934fc4a2d18fa9a3bb9153cbe3304fc79": 1
   },
-  "packages/client/ui-primitives/src/client/markdown/CodeBlock.tsx": {
+  "packages/client/ui-components/src/client/markdown/CodeBlock.tsx": {
     "85d2bdb9d5af01155058f4e756a9f731ed5a283e95389b4845cf41cc93efc854": 1,
     "a251a0d767ad400f3301e2746fda0c6760e0ab2153ebd646ca2869062a59d63b": 1,
     "bbc696ce8f47ca007b210e14fb34c8f59f9058bf5556d0dae189ea9b3c160791": 1,
     "f2305df9223730f3000d58d5ec7a9fa15f39381011ad5e3aaac3bf9f99034b87": 1
   },
-  "packages/client/ui-primitives/src/client/markdown/diff-fence.ts": {
+  "packages/client/ui-components/src/client/markdown/diff-fence.ts": {
     "26884f81df8f4660ba03b7faad19f4a0ea07bcd8d81203a75f9412edb21bd957": 1
   },
-  "packages/client/ui-primitives/src/client/markdown/incremental.ts": {
+  "packages/client/ui-components/src/client/markdown/incremental.ts": {
     "7f2e25153a009e01a4eeb5867101330428b3fd9a4748e92ec511fa33cdfad0ba": 1
   },
-  "packages/client/ui-primitives/src/client/MenuNavigation.tsx": {
+  "packages/client/ui-components/src/client/MenuNavigation.tsx": {
     "2d7e6aac56e48418690d3ed6510565030cdaa3ca72d827314209efe7296ea6b3": 1,
     "a436fe8cc5d2c91b938e9a7d5b2b87136c161969279ea0ca1a377824b2891ede": 1,
     "a6062f015a719efecb4fabb17a84244c888540132416a90b2432094431c146a1": 1,
     "caed2457d061a83a1b2e35c89069920b31467cce2ce3b9233d006406584b92f0": 1
   },
-  "packages/client/ui-primitives/src/client/QuotePreview.tsx": {
+  "packages/client/ui-components/src/client/QuotePreview.tsx": {
     "c42d006e7d6c915a9e446d6e6a8a331894a6a8649860cdee58c777b0a236c66b": 1
   },
-  "packages/client/ui-primitives/src/client/SearchBlock.tsx": {
+  "packages/client/ui-components/src/client/SearchBlock.tsx": {
     "5b7e4fb8b47146ec2625e03e095e6b6babca4c3ced8ad4d0d228ca3b834b7890": 1
   },
-  "packages/client/ui-primitives/src/client/settings-form/fields.tsx": {
+  "packages/client/ui-components/src/client/settings-form/fields.tsx": {
     "9e3d828dbc83e4fe9cbe872acc29db647831a472449f954bca7d3c5eb5b6f37e": 1
   },
-  "packages/client/ui-primitives/src/client/SubmenuPanel.tsx": {
+  "packages/client/ui-components/src/client/SubmenuPanel.tsx": {
     "77cab6c7ad5fedc8fd21c2371b46abc0c31b2baff8db08f0dc09a576aecbe488": 1
   },
-  "packages/client/ui-primitives/src/client/TerminalBlock.tsx": {
+  "packages/client/ui-components/src/client/TerminalBlock.tsx": {
     "3cdd49c86da3401f0a4abf982fd70f10150493c641d2c62553c2ca21741f14c0": 1
   },
-  "packages/client/ui-primitives/tests/fixtures/Tooltip.tsx": {
+  "packages/client/ui-components/tests/fixtures/Tooltip.tsx": {
     "4286af7f6d17a197c67c8992215ada5b73a3f66c3fb0cfb9e8c05a02469a2a9e": 1,
     "4e03e5e704e07f185812b712f8f9e2ba12ac2900ad42073f76ee6bb1d81465df": 1,
     "aaad4d6182efea78f823cca9e20e584c684f3fae9174dcafcf9318176587d7c6": 1
   },
-  "packages/client/ui-primitives/src/client/useMenuSubmenu.ts": {
+  "packages/client/ui-components/src/client/useMenuSubmenu.ts": {
     "2152d521fda03cb4d1b95212bedcf4cd991f26acab5a0e99bec269d8572e1926": 1
   },
-  "packages/client/ui-primitives/src/client/ZoomControls.tsx": {
+  "packages/client/ui-components/src/client/ZoomControls.tsx": {
     "f3299d2afbe5ef02392b3b044aecd94cce431a7b5c3d3d1e90b4f424f9bde606": 1
   },
-  "packages/client/ui-primitives/tests/code-card-controls.client.spec.tsx": {
+  "packages/client/ui-components/tests/code-card-controls.client.spec.tsx": {
     "5edb7855a05b15ead8b94741ae62f84e35aeccbf336dccad651f2ea1263358dc": 1
   },
-  "packages/client/ui-primitives/tests/markdown-autolink-literals.client.spec.ts": {
+  "packages/client/ui-components/tests/markdown-autolink-literals.client.spec.ts": {
     "6c012779ed8a60220330d73562a475ce6ad9101a5a0d734d94dd642f1c750196": 1
   },
-  "packages/client/ui-primitives/tests/menu-submenu.client.spec.tsx": {
+  "packages/client/ui-components/tests/menu-submenu.client.spec.tsx": {
     "2b9c02f48292c000dfc7730f1de1bc42dc846f5b996ba64bda309bd812991719": 1
   },
   "packages/client/ui-reference/src/client/index.ts": {

@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { Trace, TraceIcon, CircleCheckIcon, CircleDotIcon, CircleIcon, RouteIcon, TraceLine, TraceTitle, TraceCollapsible, TraceCollapsibleTrigger, TraceCollapsibleContent, IconChecklistOutlineRegular, InspectButton } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { Trace, TraceIcon, CircleCheckIcon, CircleDotIcon, CircleIcon, RouteIcon, TraceLine, TraceTitle, TraceCollapsible, TraceCollapsibleTrigger, TraceCollapsibleContent, IconChecklistOutlineRegular, InspectButton } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { Context } from '@deepseek-ai/cordis'
 import type { HostObservable, InjectFace, PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ToolCallViewProps } from '../../contract/slots.ts'

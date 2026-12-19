@@ -5,7 +5,7 @@
  * every section fold through one control.
  */
 import type { ReactNode } from 'react'
-import { UiButton, IconChevronDownOutlineRegular, IconChevronUpOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, IconChevronDownOutlineRegular, IconChevronUpOutlineRegular } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { PanelFoldProps } from './slots.ts'
 import css from './SessionPanel.styles.ts'
 

@@ -1,5 +1,5 @@
 /** Shared ellipsis control for explicit context-menu targets. */
-import { TooltipContent, TooltipTrigger, UiTooltip, UiButton, IconEllipsisOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { TooltipContent, TooltipTrigger, UiTooltip, UiButton, IconEllipsisOutlineRegular } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { FactoryComponentPropsOf } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { useId } from 'react'
 import type { MouseEvent, PointerEvent } from 'react'

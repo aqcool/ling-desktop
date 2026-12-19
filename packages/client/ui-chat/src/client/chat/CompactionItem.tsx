@@ -1,7 +1,7 @@
 // The marker stays at the checkpoint position and opens the associated summary.
 
 import { memo, useEffect, useRef, useState } from 'react'
-import { TooltipContent, TooltipTrigger, UiTooltip, UiButton, IconApiOutlineRegular, IconChevronRightOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { TooltipContent, TooltipTrigger, UiTooltip, UiButton, IconApiOutlineRegular, IconChevronRightOutlineRegular } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
 import type { ChatViewSlotProps } from '../contract/slots.ts'
 import type { CompactionSummaryNode } from '../contract/snapshot.ts'

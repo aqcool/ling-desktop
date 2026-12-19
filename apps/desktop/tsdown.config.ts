@@ -67,7 +67,7 @@ export default defineConfig([
           name: 'desktop-shell-assets',
           async generateBundle() {
             const shell = await standaloneTailwind(import.meta.url, './renderer', './src/client', './src/linux-caption.ts',
-              '../../packages/client/ui-primitives/src/client/Toast.tsx')
+              '../../packages/client/ui-components/src/client/Toast.tsx')
             // This offline placeholder forbids all external resources, including stylesheets.
             const loading = 'policy-login-loading.html'
             const template = await readFile(new URL(`./renderer/${loading}`, import.meta.url), 'utf8')

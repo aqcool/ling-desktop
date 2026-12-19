@@ -4,7 +4,7 @@ import type { ImageAttachmentRef } from '@deepseek-ai/dsh-attachment'
 import {
   UiButton, IconLoadingOutlineRegular, IconRefreshOutlineRegular, DraggableImage, ImageLightbox, type FileDragActions,
   spinMotion,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@deepseek-ai/dsh-client-ui-components/client'
 import type { MessageImageLabels } from '@deepseek-ai/dsh-client-ui-conversation/client'
 
 const GALLERY_CLASS = 'flex max-w-full flex-wrap gap-2.5 data-[align=end]:justify-end data-[align=end]:self-end data-[align=start]:justify-start data-[align=start]:self-start'

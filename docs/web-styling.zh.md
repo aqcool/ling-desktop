@@ -15,7 +15,7 @@
 <a id="component-rules"></a>
 ## 组件规则
 
-- 重新设计控件样式之前先复用控件：[ui-primitives 组件目录](../packages/client/ui-primitives/README.zh.md#component-catalog)是唯一跨功能包的通道，有意的视觉差异应作为那里的一个 prop，而不是另起一份拷贝（[参考](../packages/client/ui-primitives/README.zh.md)）。
+- 重新设计控件样式之前先复用控件：[ui-components 组件目录](../packages/client/ui-components/README.zh.md#component-catalog)是唯一跨功能包的通道，有意的视觉差异应作为那里的一个 prop，而不是另起一份拷贝（[参考](../packages/client/ui-components/README.zh.md)）。
 - 所有自研界面统一使用 Tailwind。修改现有界面时将涉及的样式迁入组件类名，不新增 CSS Modules 或独立业务样式表。
 - 使用 shadcn/ui 语义类及 Tailwind 默认色阶表达状态。
 - 使用跟随当前主题的语义类适配明暗配色。其他明暗差异（如图片、canvas 绘制和第三方库主题）在 JavaScript 中处理：组件读取全局标准 prop [`useTheme`](subsystems/slots.zh.md#framework-provided-hooks)，apply 层读取 `ctx.theme.getTheme()` 与 `theme/change`。分支只判断 `active.colorScheme`（`'light'` 或 `'dark'`），不判断可能为 `system` 的 `preference`，也不判断主题 id。功能插件不读写 `body[data-ds-dark-theme]` 或 `html[data-ds-theme-source]`；hygiene 检查组中的 [`verify-theme-attributes`](../scripts/verify-theme-attributes.ts) 拒绝 `ui-*` 与实验性 Client 插件的样式表和脚本中出现这两个名称。
@@ -41,7 +41,7 @@
 - CSS 悬停效果保留在 `(hover: hover)` 下，使以触屏为主的布局无需悬停也能使用。
 - JavaScript 悬停预览在接受 mouse 进入事件时使用 `(any-hover: hover)`，并忽略 touch 进入事件。因此，即使触屏仍是主指针，外接鼠标也能打开预览。如果通过 `any-hover` 启用全部 CSS 悬停样式，触摸产生的 `:hover` 状态也会应用这些样式。
 
-混合输入设备上，鼠标预览可以出现，而基于主指针的 CSS 悬停样式保持关闭。键盘焦点和快捷键提示根据实际键盘交互显示，不依赖这些能力查询；共享行为见 [Menu 与输入方式](../packages/client/ui-primitives/README.zh.md#input-modality)。
+混合输入设备上，鼠标预览可以出现，而基于主指针的 CSS 悬停样式保持关闭。键盘焦点和快捷键提示根据实际键盘交互显示，不依赖这些能力查询；共享行为见 [Menu 与输入方式](../packages/client/ui-components/README.zh.md#input-modality)。
 
 <a id="corner-radii-and-settings-cards"></a>
 ## 圆角与设置卡片

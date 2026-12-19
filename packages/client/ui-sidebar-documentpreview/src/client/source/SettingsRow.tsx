@@ -1,6 +1,6 @@
 /** General settings row for the switch that turns on the new file preview. */
 import { useCallback, useState } from 'react'
-import { UiSwitch } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiSwitch } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { ConfigFormSnapshot } from '@deepseek-ai/dsh-client-ui-settings/client'
 import type { HostObservable, InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from './locales.ts'

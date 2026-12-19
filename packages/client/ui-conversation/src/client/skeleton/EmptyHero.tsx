@@ -1,12 +1,12 @@
 // The composer remains in ConversationRoot so switching out of the blank-draft
 // phase does not remount its textarea.
 
-import { UiButton, loopMotion } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, loopMotion } from '@deepseek-ai/dsh-client-ui-components/client'
 import { useId, useState } from 'react'
 import type { ReactNode, Ref } from 'react'
 import {
   FISH_LOGO_PATH, FISH_LOGO_VIEWBOX, IconChevronDownOutlineRegular, IconFolderCloseRegular, IconFolderOpenRegular,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@deepseek-ai/dsh-client-ui-components/client'
 import { workspaceTitleOf } from '@deepseek-ai/dsh-util-workspace-path'
 import type { ConversationContentProps } from '../contract/slots.ts'
 

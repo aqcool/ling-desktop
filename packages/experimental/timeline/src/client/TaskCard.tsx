@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 import {
   TooltipContent, TooltipTrigger, UiTooltip, UiButton, DisclosureRow, IconCheckOutlineRegular, IconChevronRightOutlineRegular,
   IconClockOutlineRegular, IconRightUpOutlineRegular,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@deepseek-ai/dsh-client-ui-components/client'
 import type { ToolCallViewProps } from '@deepseek-ai/dsh-client-ui-tool/client'
 import type { InjectFace, PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'

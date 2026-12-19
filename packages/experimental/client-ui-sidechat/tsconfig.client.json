@@ -50,7 +50,7 @@
       "path": "../../client/ui-conversation/tsconfig.client.json"
     },
     {
-      "path": "../../client/ui-primitives"
+      "path": "../../client/ui-components"
     },
     {
       "path": "../../client/ui-renderer"

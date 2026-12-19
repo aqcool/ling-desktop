@@ -1,6 +1,6 @@
 /** Locally resizable raw-data panel; pointer capture owns the drag lifetime. */
 
-import { Separator, UiButton } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { Separator, UiButton } from '@deepseek-ai/dsh-client-ui-components/client'
 import { useCallback, useId, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import css from './inspector.styles.ts'

@@ -1,5 +1,5 @@
 /** Quote action bar rendered through the Chat text-interaction Slot. */
-import { UiButton } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton } from '@deepseek-ai/dsh-client-ui-components/client'
 import { useEffect, useMemo } from 'react'
 import type { PropsLocale, PropsRenderSlots, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import css from './QuoteSelection.styles.ts'

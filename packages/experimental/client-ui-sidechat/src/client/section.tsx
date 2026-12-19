@@ -2,7 +2,7 @@
 import type { ReactNode } from 'react'
 import type { SessionListState } from '@deepseek-ai/dsh-api-session-controller/client'
 import type {} from '@deepseek-ai/dsh-client-ui-context-menu/client'
-import { IconQueueOutlineRegular, type StateDotState } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { IconQueueOutlineRegular, type StateDotState } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { SessionPanelActivityItem } from '@deepseek-ai/dsh-client-ui-session-panel/client'
 import type { SessionStatus, SessionStatusSnapshot } from '@deepseek-ai/dsh-client-ui-session-status/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'

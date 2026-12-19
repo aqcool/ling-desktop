@@ -3,7 +3,7 @@
  * description, Install action, and feature preview.
  */
 import { useCallback, type ReactNode } from 'react'
-import { UiButton, Tag } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, Tag } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { Translate } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { PluginTabProps } from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
 import dingtalk from './assets/previews/dingtalk.svg'

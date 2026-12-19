@@ -18,7 +18,7 @@ import type {
 import {
   TooltipContent, TooltipTrigger, UiTooltip, UiButton, IconPauseOutlineRegular, IconPlayOutlineRegular, IconRefreshOutlineRegular,
   IconSearchOutlineRegular, PathLabel,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@deepseek-ai/dsh-client-ui-components/client'
 import type { FilesInjected } from './face.ts'
 import type {} from './FileNavigator.tsx'
 import type {} from './locales.ts'

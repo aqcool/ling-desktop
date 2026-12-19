@@ -1,7 +1,7 @@
 /** Shared rule controls taken from the existing task detail. */
 import { useCallback, type CSSProperties, type ReactNode } from 'react'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
-import { UiButton, UiInput, IconChevronDownOutlineRegular, IconChevronUpOutlineRegular, Pill } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, UiInput, IconChevronDownOutlineRegular, IconChevronUpOutlineRegular, Pill } from '@deepseek-ai/dsh-client-ui-components/client'
 import { ruleLabel, ruleRow } from './task-styles.ts'
 
 const stepperArrow = `inline-flex h-3 w-[17px] cursor-pointer items-center justify-center border-0

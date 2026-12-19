@@ -12,7 +12,7 @@
  * has scrolled.
  */
 
-import { Tabs, TabsList, TabsTrigger, TooltipContent, TooltipTrigger, UiTooltip, UiButton, MenuNavigation, DropdownMenu, pulseMotion, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { Tabs, TabsList, TabsTrigger, TooltipContent, TooltipTrigger, UiTooltip, UiButton, MenuNavigation, DropdownMenu, pulseMotion, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-components/client'
 import {
   useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject, type UIEvent,
 } from 'react'
@@ -28,7 +28,7 @@ import {
   DropdownMenuItem,
   type MenuEntry,
   DropdownMenuSeparator,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@deepseek-ai/dsh-client-ui-components/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {
   ChangeRequestActivity, ChangeRequestDescription, ChangeRequestSnapshot, ChangeRequestStateChange, ForgeDescription, ForgeFailure,

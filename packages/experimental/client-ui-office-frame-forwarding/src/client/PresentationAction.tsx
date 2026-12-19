@@ -2,7 +2,7 @@
 import type { ReactNode } from 'react'
 import type { PropsLocale, PropsRuntime, PropsStore } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { PresentationStore } from './presentation-store.ts'
-import { IconPlayOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { IconPlayOutlineRegular } from '@deepseek-ai/dsh-client-ui-components/client'
 import { FileToolbarButton } from './primitives/FileToolbar.tsx'
 
 /** Document header props and its native view's shared controls. */

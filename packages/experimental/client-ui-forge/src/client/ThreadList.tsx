@@ -8,7 +8,7 @@ import { useCallback, useLayoutEffect, useMemo, useRef, type KeyboardEvent, type
 import {
   TooltipContent, TooltipTrigger, UiTooltip, UiButton, IconChevronLeftOutlineRegular, IconCloseOutlineRegular,
   Tag,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@deepseek-ai/dsh-client-ui-components/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ForgeReviewThread } from '@deepseek-ai/dsh-experimental-forge/types'
 import type { ForgeDiffFile } from '../types.ts'

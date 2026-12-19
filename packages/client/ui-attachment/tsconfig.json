@@ -33,7 +33,7 @@
       "path": "../ui-slots"
     },
     {
-      "path": "../ui-primitives"
+      "path": "../ui-components"
     },
     {
       "path": "../locale/tsconfig.client.json"

@@ -2,7 +2,7 @@
 
 import { useCallback } from 'react'
 import type { ReactNode } from 'react'
-import { UiCheckbox, UiLabel, FieldSet, FieldLegend } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiCheckbox, UiLabel, FieldSet, FieldLegend } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { DeepSeekModelDraft } from './DeepSeekModelsEditor.tsx'
 import type { ModelsKey } from './locales.ts'
 import styles from './ModelsSection.styles.ts'

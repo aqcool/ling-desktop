@@ -1,6 +1,6 @@
 /** General Settings renders registered groups with shared headings and dividers. */
 import { useId } from 'react'
-import { Separator } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { Separator } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
 import type { InjectFace, PropsLocale, PropsRenderSlots, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 

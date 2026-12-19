@@ -1,6 +1,6 @@
 /** A failure this page retries in place: the failure sentence, its retry, and any failure rows under them. */
 import type { ReactNode } from 'react'
-import { UiButton, IconWarningOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, IconWarningOutlineRegular } from '@deepseek-ai/dsh-client-ui-components/client'
 import css from './PluginManagerPage.styles.ts'
 
 /**

@@ -1,6 +1,6 @@
 /** Persistent transcript cards and pending-review sidebar navigation. */
 import { useCallback, useEffect } from 'react'
-import { UiButton, FileTypeIcon, IconChevronRightOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, FileTypeIcon, IconChevronRightOutlineRegular } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
 import type { SubmittedPlan } from './plan.ts'
 import type {} from './plan-definition.ts'

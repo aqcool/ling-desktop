@@ -11,7 +11,7 @@
  */
 
 import type { Context as ClientContext } from '@deepseek-ai/cordis'
-import { TooltipContent, TooltipTrigger, UiTooltip, IconBranchOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { TooltipContent, TooltipTrigger, UiTooltip, IconBranchOutlineRegular } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { SessionProjectionValues } from '@deepseek-ai/dsh-api-session-controller/types'
 import { brandString } from '@deepseek-ai/dsh-brand'

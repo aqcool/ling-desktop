@@ -11,7 +11,7 @@ import type { DragEvent, ReactNode } from 'react'
 import {
   AiModelBrandMark, UiSwitch, UiButton, UiInput, UiLabel, IconChevronDownOutlineRegular, IconEditOutlineRegular,
   IconDragDotsFillRegular, IconTrashOutlineRegular, useRowDragPreview,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@deepseek-ai/dsh-client-ui-components/client'
 import type { DeepSeekModelDraft, ModelFailureField } from './DeepSeekModelsEditor.tsx'
 import type { ModelsKey } from './locales.ts'
 import { ModelInputTypes } from './ModelInputTypes.tsx'

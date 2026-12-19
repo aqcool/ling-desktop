@@ -149,7 +149,7 @@ describe('Oxlint executable contract', () => {
     const probes = [
       ['host package source', 'packages/fs/fs-observation-policy/src', 'packages/fs/fs-observation-policy/tsconfig.json'],
       ['host package test', 'packages/fs/fs-observation-policy/tests', 'tsconfig.host.json'],
-      ['client package source', 'packages/client/ui-primitives/src', 'packages/client/ui-primitives/tsconfig.json'],
+      ['client package source', 'packages/client/ui-components/src', 'packages/client/ui-components/tsconfig.json'],
       // A test under packages/client states its face in the filename, so the
       // probe carries the Client suffix to reach the Client aggregate.
       ['client package test', 'packages/client/ui-trajectory/tests', 'tsconfig.client.json', '.client.ts'],
@@ -232,7 +232,7 @@ export const longProbe = 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 +
   }, 90_000)
 
   it('runs React rules on Client sources', async () => {
-    const { result, output } = await lintProbe('packages/client/ui-primitives/src', '.tsx',
+    const { result, output } = await lintProbe('packages/client/ui-components/src', '.tsx',
       `export function KeylessList({ items }: { readonly items: readonly string[] }) {
   return <ul>{items.map(item => <li>{item}</li>)}</ul>
 }

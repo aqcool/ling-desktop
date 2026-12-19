@@ -12,7 +12,7 @@
       "path": "../../util/brand"
     },
     {
-      "path": "../ui-primitives"
+      "path": "../ui-components"
     }
   ]
 }

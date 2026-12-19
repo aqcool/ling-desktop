@@ -89,7 +89,7 @@
     "typescript": "^6.0.3",
     "@deepseek-ai/dsh-deepseek-account": "workspace:*",
     "@types/ws": "^8.18.1",
-    "@deepseek-ai/dsh-client-ui-primitives": "workspace:*",
+    "@deepseek-ai/dsh-client-ui-components": "workspace:*",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "vite": "^6.4.3",

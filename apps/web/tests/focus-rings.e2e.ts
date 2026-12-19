@@ -211,17 +211,17 @@ async function compileFixture(): Promise<{ script: string; css: string }> {
   const code = `
     import React, { useState } from 'react'
     import { createRoot } from 'react-dom/client'
-    import { Menu } from ${source('ui-primitives/tests/fixtures/Menu.tsx')}
-    import { Switch } from ${source('ui-primitives/tests/fixtures/Switch.tsx')}
-    import ${source('ui-primitives/src/client/input-modality.ts')}
+    import { Menu } from ${source('ui-components/tests/fixtures/Menu.tsx')}
+    import { Switch } from ${source('ui-components/tests/fixtures/Switch.tsx')}
+    import ${source('ui-components/src/client/input-modality.ts')}
     import ${source('ui-theme/src/styles/tailwind.css')}
-    import { Pill } from ${source('ui-primitives/src/client/Pill.tsx')}
+    import { Pill } from ${source('ui-components/src/client/Pill.tsx')}
     import { trajectoryTableStyles as trajectoryCss } from ${source('ui-trajectory/src/client/trajectory-table-styles.ts')}
     const trigger = ${utility('ui-permission-presets/src/client/PermissionSelect.tsx', /const TRIGGER_CLASS = '(.+)'/)}
     const detail = ${utility('ui-message-feedback/src/client/FeedbackDialog.tsx', /className="([^"]*resize-y[^"]*)"/)}
     const member = ${utility(workflow, /const MEMBER_ROW_CLASS = '(.+)'/)} + ${utility(workflow, /MEMBER_ROW_CLASS\}([^\x60]+)/)}
     const labelWrap = ${utility(workflow, /className="([^"]*group-focus-visible:outline-[^"]*)"/)}
-    import cardCss from ${source('ui-primitives/src/client/HoverCard.styles.ts')}
+    import cardCss from ${source('ui-components/src/client/HoverCard.styles.ts')}
     import onboardingCss from ${source('ui-settings-account/src/client/DesktopOnboarding.styles.ts')}
     function Fixture() {
       const [checked, setChecked] = useState(false)

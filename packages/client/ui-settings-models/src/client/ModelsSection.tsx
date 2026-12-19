@@ -8,7 +8,7 @@ import {
   AiModelBrandMark, DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem,
   DialogContent, Dialog, DialogFooter, DialogHeader, DialogDescription, DialogTitle, UiButton, UiInput,
   IconPlusOutlineRegular, IconRefreshOutlineRegular, IconChevronRightOutlineRegular, IconEllipsisOutlineRegular,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@deepseek-ai/dsh-client-ui-components/client'
 import type { InjectFace, PropsRenderSlots } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { LlmNativeAuth, SettingsNamespaceView } from '@deepseek-ai/dsh-api-remotes/client'
 // Type-only: pulls this package's SlotMap merge (the two Models child slots).

@@ -1,5 +1,5 @@
 /** Decorative occupant of the IM bots sidebar entry. */
-import { IconPaperPlaneOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { IconPaperPlaneOutlineRegular } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from '@deepseek-ai/dsh-client-ui-sidebar/client'
 

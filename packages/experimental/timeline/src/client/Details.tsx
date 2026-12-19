@@ -1,7 +1,7 @@
 import styles from './timeline.styles.ts'
 import { useCallback } from 'react'
 import type { ReactNode } from 'react'
-import { TooltipContent, UiButton, TooltipTrigger, UiTooltip, IconQuestionOutlineRegular, Tag } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { TooltipContent, UiButton, TooltipTrigger, UiTooltip, IconQuestionOutlineRegular, Tag } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ProgressPrecision } from '../policy.ts'
 import type { IntervalReport, Priority, TimelineView } from '../records.ts'

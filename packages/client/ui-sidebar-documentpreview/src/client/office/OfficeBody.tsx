@@ -2,7 +2,7 @@
 import { useCallback, useEffect, type ReactNode } from 'react'
 import type { PropsLocale, PropsRenderSlots, PropsStore, SlotHookFactory } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { TabId } from '@deepseek-ai/dsh-client-ui-dockkit/client'
-import { UiButton, FileTypeIcon, classifyFileType } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, FileTypeIcon, classifyFileType } from '@deepseek-ai/dsh-client-ui-components/client'
 import { pathPartsOf } from '@deepseek-ai/dsh-util-workspace-path'
 import type { UseSidebarRightTabInfo } from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
 import type { DocumentBodyOwner, DocumentPreviewProps, DocumentContent } from '../document/contract.ts'

@@ -1,6 +1,6 @@
 /** Official reasoning content and its default Body Slot adapter. */
 import { memo, useMemo, useState } from 'react'
-import { Trace, TraceLine, TraceTitle, TraceCollapsible, TraceCollapsibleTrigger, TraceCollapsibleContent, MarkdownText } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { Trace, TraceLine, TraceTitle, TraceCollapsible, TraceCollapsibleTrigger, TraceCollapsibleContent, MarkdownText } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { FactoryComponentPropsOf, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { markdownLabels } from '../markdown-labels.ts'
 

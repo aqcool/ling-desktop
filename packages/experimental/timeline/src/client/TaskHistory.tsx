@@ -1,7 +1,7 @@
 import styles from './timeline.styles.ts'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { CollapsibleContent, Collapsible, CollapsibleTrigger, Tag } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { CollapsibleContent, Collapsible, CollapsibleTrigger, Tag } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ProgressPrecision } from '../policy.ts'
 import type { Task } from '../records.ts'

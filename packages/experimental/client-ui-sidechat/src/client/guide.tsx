@@ -2,7 +2,7 @@
 import { useCallback, type ReactNode } from 'react'
 import type { ShortcutCatalogEntry, ShortcutCommandId } from '@deepseek-ai/dsh-client-shortcuts/client'
 import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
-import { UiButton, ShortcutKeys, type IconProps } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, ShortcutKeys, type IconProps } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { SidebarRightPlacement } from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
 import type {} from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
 import type { InjectFace, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'

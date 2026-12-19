@@ -5,8 +5,8 @@
  */
 import clsx from 'clsx'
 import type { ReactNode } from 'react'
-import { ReferenceIconRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { ReferenceIconKind } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { ReferenceIconRegular } from '@deepseek-ai/dsh-client-ui-components/client'
+import type { ReferenceIconKind } from '@deepseek-ai/dsh-client-ui-components/client'
 import { COMPOSER_CHIP_CLASS, COMPOSER_CHIP_LABEL_CLASS, COMPOSER_REFERENCE_CLASS } from './CommandChip.tsx'
 
 /** Display inputs of one chip (the node's cached owner projections). */

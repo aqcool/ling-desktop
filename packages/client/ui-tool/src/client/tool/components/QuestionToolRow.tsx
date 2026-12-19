@@ -1,5 +1,5 @@
 /** Question-owned summary action and transcript disclosure. */
-import { UiButton, TraceLine, TraceIcon, TraceTitle, TraceCollapsible, TraceCollapsibleTrigger, TraceCollapsibleContent, IconQuestionOutlineRegular, InspectButton } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, TraceLine, TraceIcon, TraceTitle, TraceCollapsible, TraceCollapsibleTrigger, TraceCollapsibleContent, IconQuestionOutlineRegular, InspectButton } from '@deepseek-ai/dsh-client-ui-components/client'
 import {
   TOOL_ROW_BODY_WRAP_CLASS,
   TOOL_ROW_IO_CARD_CLASS,

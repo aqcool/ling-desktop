@@ -1,6 +1,6 @@
 /** General Settings control for shared developer-tool visibility and previews. */
 import { useCallback, useState } from 'react'
-import { UiSwitch } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiSwitch } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 

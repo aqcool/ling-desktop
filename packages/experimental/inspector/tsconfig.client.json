@@ -108,7 +108,7 @@
     { "path": "../../client/shortcuts/tsconfig.client.json" },
     { "path": "../../client/store" },
     { "path": "../../client/ui-slots" },
-    { "path": "../../client/ui-primitives" },
+    { "path": "../../client/ui-components" },
     { "path": "../../client/locale/tsconfig.client.json" },
     { "path": "../../client/ui-plugin-manager/tsconfig.client.json" },
     { "path": "../../client/ui-settings/tsconfig.client.json" },

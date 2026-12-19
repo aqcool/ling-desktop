@@ -1,6 +1,6 @@
 /** The changes view's body while it reads: a status line above file cards drawn as skeletons. */
 
-import { pulseMotion } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { pulseMotion } from '@deepseek-ai/dsh-client-ui-components/client'
 import clsx from 'clsx'
 import type { ReactNode } from 'react'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'

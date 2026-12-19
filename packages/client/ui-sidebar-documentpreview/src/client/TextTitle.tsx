@@ -5,7 +5,7 @@
  */
 import type { ReactNode } from 'react'
 import type { PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
-import { FileTypeIcon, classifyFileType } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { FileTypeIcon, classifyFileType } from '@deepseek-ai/dsh-client-ui-components/client'
 import css from './TextPreview.styles.ts'
 
 /**

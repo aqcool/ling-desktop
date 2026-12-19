@@ -36,8 +36,8 @@
   en: 580441bd6cce9ee9
   zh: a5f093d8e7dec2ee
 /client-component-rules/build-and-style-follow-their-owners:
-  en: 10cf740d4a8bb15f
-  zh: 01a3265f58dee3a1
+  en: 77069ba304990b11
+  zh: 95d4eca920f2ce80
 /client-component-rules/selectors-match-through-a-class-or-attribute-not-not-empty-or-has:
   en: fbea360f783e2bb6
   zh: 7fe3ef902cfa2f62
@@ -45,5 +45,5 @@
   en: 1d6f9bdc2b267fef
   zh: cf4d579ca877c422
 /client-component-rules/each-shared-layer-keeps-its-own-isolation-level:
-  en: 1a8bd92473124674
-  zh: bac7f9fbed22d767
+  en: 0030e1bdc40f7252
+  zh: c1b39fa964cd09ba

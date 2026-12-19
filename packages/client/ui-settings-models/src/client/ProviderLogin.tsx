@@ -1,4 +1,4 @@
-import { UiButton, UiInput, UiLabel } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, UiInput, UiLabel } from '@deepseek-ai/dsh-client-ui-components/client'
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { en } from './locales.ts'

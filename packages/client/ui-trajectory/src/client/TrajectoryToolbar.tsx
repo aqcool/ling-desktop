@@ -2,7 +2,7 @@
 
 import { useCallback } from 'react'
 import type { TranslateNS } from '@deepseek-ai/dsh-client-ui-slots/client'
-import { UiButton, InputGroup, InputGroupAddon, InputGroupInput, UiSwitch, IconSearchOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, InputGroup, InputGroupAddon, InputGroupInput, UiSwitch, IconSearchOutlineRegular } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { NS } from './locales.ts'
 
 const ACTION_CLASS = 'h-7 shrink-0 gap-1 px-2 font-normal'

@@ -1,6 +1,6 @@
 /** The worktree service's row page on the Plugins page: the archive cleanup switch. */
 import { useCallback, useId } from 'react'
-import { UiSwitch, UiLabel, SettingsForm } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiSwitch, UiLabel, SettingsForm } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
 import type { NS } from './locales.ts'

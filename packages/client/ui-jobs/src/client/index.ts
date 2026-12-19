@@ -8,7 +8,7 @@
 import { createElement, type ReactNode } from 'react'
 import type { Context as ClientContext } from '@deepseek-ai/cordis'
 import type { JobView } from '@deepseek-ai/dsh-api-job-controller/client'
-import { IconTerminalOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { IconTerminalOutlineRegular } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { SessionPanelActivityItem } from '@deepseek-ai/dsh-client-ui-session-panel/client'
 import {
   jobActivities, JobHoverCommand, JobOutputPanel,

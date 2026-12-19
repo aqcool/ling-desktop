@@ -14,7 +14,7 @@ import {
 } from 'react'
 import type { PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { createPortal } from 'react-dom'
-import { Dialog, DialogContent, DialogTitle, UiButton, StateDot, ZoomControls } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { Dialog, DialogContent, DialogTitle, UiButton, StateDot, ZoomControls } from '@deepseek-ai/dsh-client-ui-components/client'
 import { useFloatingToolbar } from './primitives/use-floating-toolbar.ts'
 import type {} from '@deepseek-ai/dsh-client-resources/client'
 import type {} from '@deepseek-ai/dsh-api-workspace-files/client'

@@ -5,7 +5,7 @@ import type { TranslateNS } from '@deepseek-ai/dsh-client-ui-slots/client'
 import {
   DialogContent, Dialog, DialogTitle, UiButton, IconCloseOutlineRegular, IconListPenOutlineRegular, MarkdownText,
   SegmentedTabs, Tag,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@deepseek-ai/dsh-client-ui-components/client'
 import type { AgentPresetSettingsKey } from './locales.ts'
 
 export type PresetGuidePage = 'explanation' | 'usage'

@@ -16,7 +16,7 @@
     { "path": "../../client/locale/tsconfig.client.json" },
     { "path": "../../client/store" },
     { "path": "../../client/ui-layout" },
-    { "path": "../../client/ui-primitives" },
+    { "path": "../../client/ui-components" },
     { "path": "../../client/ui-renderer" },
     { "path": "../../client/ui-slots" },
     { "path": "../../client/ui-workspace/tsconfig.client.json" },

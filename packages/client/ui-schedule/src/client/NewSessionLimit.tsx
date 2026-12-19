@@ -1,6 +1,6 @@
 /** Display the Host's effective admission interval before selecting per-run conversations. */
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
-import { UiButton, StateDot } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, StateDot } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { HostTaskActions } from './TaskDetail.tsx'
 import { notice, saveNotice } from './task-styles.ts'

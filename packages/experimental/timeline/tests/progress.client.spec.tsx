@@ -11,7 +11,7 @@ import { en, dictionaries } from '../src/client/locales.ts'
 import { patchSchema } from '../src/records.ts'
 import { measureAll, patchTasks } from '../src/tasks.ts'
 
-vi.mock('@deepseek-ai/dsh-client-ui-primitives/client', () => ({
+vi.mock('@deepseek-ai/dsh-client-ui-components/client', () => ({
   loopMotion: () => () => {},
   Tooltip: ({
     children,

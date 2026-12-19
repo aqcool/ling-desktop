@@ -3,7 +3,7 @@ import { useCallback, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import {
   TooltipContent, TooltipTrigger, UiTooltip, MenuNavigation, DropdownMenu, UiButton, IconChevronDownOutlineRegular,
-  IconFolderOpenOutlineRegular, IconRightUpOutlineRegular, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-primitives/client'
+  IconFolderOpenOutlineRegular, IconRightUpOutlineRegular, DropdownMenuContent, DropdownMenuTrigger } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { ShortcutCatalogEntry } from '@deepseek-ai/dsh-client-shortcuts/client'
 import type { TranslateNS } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { OpenInAppOutcome } from './outcome.ts'

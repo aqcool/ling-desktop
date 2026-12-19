@@ -60,7 +60,7 @@ Every graph carries the Host release identity as `release`: this package's `vers
 
 ### Sharing modules
 
-Every dynamic bundle resolves its externals against exactly the [shared baseline](../web/README.md#the-shared-module-table), which the shell's frozen module table, the [module ids that the `immediately` row `ui-react` provides](#provided-module-ids), and the `immediately` rows of `ui-slots`, `ui-primitives`, and `ui-dockkit` answer. `dsh.client.external` adds only exact non-baseline requests, each answered by the dynamic package row it names or an exact static-table key. Type-only imports are erased and create no request. Composition rejects malformed requests, missing suppliers, self-requests, and synchronous request cycles.
+Every dynamic bundle resolves its externals against exactly the [shared baseline](../web/README.md#the-shared-module-table), which the shell's frozen module table, the [module ids that the `immediately` row `ui-react` provides](#provided-module-ids), and the `immediately` rows of `ui-slots`, `ui-components`, and `ui-dockkit` answer. `dsh.client.external` adds only exact non-baseline requests, each answered by the dynamic package row it names or an exact static-table key. Type-only imports are erased and create no request. Composition rejects malformed requests, missing suppliers, self-requests, and synchronous request cycles.
 
 ### Build requirements
 

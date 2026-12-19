@@ -1,5 +1,5 @@
 import { memo } from 'react'
-import { UiButton, TraceLine, TraceTitle, IconChevronDownOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, TraceLine, TraceTitle, IconChevronDownOutlineRegular } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { ChatNodeViewProps } from '../contract/slots.ts'
 import { turnProcessAlwaysOpen } from '../contract/turn-process.ts'
 import { formatRunDuration } from './message-chrome.ts'

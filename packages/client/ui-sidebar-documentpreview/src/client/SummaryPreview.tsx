@@ -1,5 +1,5 @@
 /** Transient Markdown read from a compaction event by its Chat row. */
-import { FileTypeIcon, MarkdownText } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { FileTypeIcon, MarkdownText } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import css from './TextPreview.styles.ts'
 

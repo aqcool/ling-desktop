@@ -13,7 +13,7 @@ window.__ModuleLoader__.load({
   id: '@fixture/workspace-slots',
   factory(require) {
     const { createElement: h } = require('react')
-    const { Button, IconGlobeOutlineRegular, Tooltip } = require('@deepseek-ai/dsh-client-ui-primitives')
+    const { Button, IconGlobeOutlineRegular, Tooltip } = require('@deepseek-ai/dsh-client-ui-components')
 
     const root = document.documentElement
     const shown = () => Number(root.dataset.fixtureHeaderActions ?? '1')

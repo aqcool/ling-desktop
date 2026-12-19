@@ -21,7 +21,7 @@ description: 设计、实现或评审 LING 桌面端与 Web 共用的界面，�
 <a id="select-the-rule-owners"></a>
 ## 相关实现
 
-- 优先复用 [ui-primitives 共用组件](../../../packages/client/ui-primitives/src/client/index.ts)。基础控件采用 shadcn/ui，AI 交互按需采用 Kokonut UI。同类控件通过已有变体统一尺寸和状态。
+- 优先复用 [ui-components 共用组件](../../../packages/client/ui-components/src/client/index.ts)。基础控件采用 shadcn/ui。同类控件通过已有变体统一尺寸和状态。定制布局和业务规则留在功能模块，多处复用时只提取通用部分。
 - 通用操作图标使用 Lucide，品牌和供应商使用各自的标识。简单过渡用 Tailwind，连续动画用 Motion。启用减少动态效果时保留清晰的静态反馈。
 - 按需查阅[间距](references/spacing.md)、[对齐](references/alignment.md)、[图标](references/icons.md)、[窄窗口和触摸交互](../dsh-responsive-ui/SKILL.md)和[错误提示](../dsh-error-handling/SKILL.md#localized-actionable-visible-reports)。产品文案遵循[本地化规则](../../../packages/client/AGENTS.md#styling-and-localization)。
 

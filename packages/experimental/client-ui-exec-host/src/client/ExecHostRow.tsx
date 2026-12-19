@@ -1,7 +1,7 @@
 /** Session panel row: the execution host the Session's tool calls run on now. */
 
 import type { ReactNode } from 'react'
-import { TooltipContent, TooltipTrigger, UiTooltip, IconHubOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { TooltipContent, TooltipTrigger, UiTooltip, IconHubOutlineRegular } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from '@deepseek-ai/dsh-client-ui-session-panel/client'
 import type {} from '@deepseek-ai/dsh-working-directory/types'

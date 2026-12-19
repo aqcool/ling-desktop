@@ -1,7 +1,7 @@
 /** Reusable user contents inside a caller-owned message row. */
 import { Fragment, useCallback } from 'react'
 import type { FactoryComponentPropsOf } from '@deepseek-ai/dsh-client-ui-slots/client'
-import { fileExtension, FileTypeIcon, fileSizeText, JsonBlock, Bubble, BubbleContent, Attachment, AttachmentContent, AttachmentDescription, AttachmentMedia, AttachmentTitle } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { fileExtension, FileTypeIcon, fileSizeText, JsonBlock, Bubble, BubbleContent, Attachment, AttachmentContent, AttachmentDescription, AttachmentMedia, AttachmentTitle } from '@deepseek-ai/dsh-client-ui-components/client'
 
 const USER_STACK_CLASS = 'flex min-w-0 w-full flex-col items-end gap-2'
 const ATTACHMENT_ROW_CLASS = 'flex max-w-full flex-wrap justify-end gap-2'

@@ -1,6 +1,6 @@
 /** Live Browser tab title from the Browser store. */
 import type { ReactNode } from 'react'
-import { IconGlobeOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { IconGlobeOutlineRegular } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { PropsRuntime, PropsStore } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { currentBrowserTarget } from '../browser/BrowserPersistence.ts'
 import type { BrowserStore } from '../browser/store.ts'

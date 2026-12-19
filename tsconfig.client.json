@@ -94,7 +94,7 @@
     { "path": "./packages/client/ui-react" },
     { "path": "./packages/client/ui-slots" },
     { "path": "./packages/client/ui-attachment" },
-    { "path": "./packages/client/ui-primitives" },
+    { "path": "./packages/client/ui-components" },
     { "path": "./packages/client/modules" },
     { "path": "./packages/client/script-realm" },
     { "path": "./packages/client/script-realm-iframe" },

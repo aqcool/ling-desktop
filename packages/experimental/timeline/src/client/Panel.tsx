@@ -1,4 +1,4 @@
-import { Tabs, TabsList, TabsTrigger } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { Tabs, TabsList, TabsTrigger } from '@deepseek-ai/dsh-client-ui-components/client'
 import styles from './timeline.styles.ts'
 import { useCallback, useId, useLayoutEffect, useRef } from 'react'
 import type { ReactNode } from 'react'

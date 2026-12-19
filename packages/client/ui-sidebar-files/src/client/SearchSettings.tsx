@@ -19,7 +19,7 @@ import {
   UiButton, UiCheckbox, UiLabel, InputGroup, InputGroupAddon, InputGroupInput,
   IconCloseOutlineRegular, IconPlusOutlineRegular, IconRefreshOutlineRegular,
   IconTrashOutlineRegular,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@deepseek-ai/dsh-client-ui-components/client'
 import type {} from './locales.ts'
 import {
   addRule, defaultRules, isDefaultRules, removeRule, setRuleEnabled, type ExclusionRule, type RuleInvalidReason,

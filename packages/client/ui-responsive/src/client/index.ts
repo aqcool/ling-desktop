@@ -3,7 +3,7 @@
  * @module @deepseek-ai/dsh-client-ui-responsive/client
  */
 import { Service, type Context } from '@deepseek-ai/cordis'
-import { isMobileDevice } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { isMobileDevice } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { HostObservable, RootStandardSourceContribution } from '@deepseek-ai/dsh-client-ui-slots/client'
 // Type-only: the SlotRegistry (`ctx.slots`) merge.
 import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'

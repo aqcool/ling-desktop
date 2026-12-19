@@ -9,7 +9,7 @@
 
 import { useCallback, useId } from 'react'
 import type { ReactNode } from 'react'
-import { UiButton, IconChevronDownOutlineRegular, IconChevronRightOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, IconChevronDownOutlineRegular, IconChevronRightOutlineRegular } from '@deepseek-ai/dsh-client-ui-components/client'
 import styles from './ModelsSection.styles.ts'
 
 /** Props of {@link FoldSection}. */

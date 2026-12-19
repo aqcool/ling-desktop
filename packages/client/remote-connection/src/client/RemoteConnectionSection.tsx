@@ -1,6 +1,6 @@
 /** Access address, QR login, and pairing approvals for browser sign-in. */
 import { QRCodeSVG } from 'qrcode.react'
-import { UiButton, IconWarningOutlineMedium, StateDot } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, IconWarningOutlineMedium, StateDot } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { RemoteConnectionContentProps } from './slots.ts'
 import { PairingRequests } from './PairingRequests.tsx'

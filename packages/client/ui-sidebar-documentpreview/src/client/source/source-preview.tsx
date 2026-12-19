@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 import {
   TooltipContent, TooltipTrigger, UiTooltip, UiButton, IconCheckOutlineRegular, IconCopyOutlineRegular, IconSearchOutlineRegular,
   languageForPath, writeClipboard,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@deepseek-ai/dsh-client-ui-components/client'
 import { openSearchPanel } from '@codemirror/search'
 import type { SourceBodyProps } from './SourceBody.tsx'
 import { PreviewEditor, SELECTED_MATCH_LIMIT } from './editor.ts'

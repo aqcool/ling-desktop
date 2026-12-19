@@ -2,7 +2,7 @@
  * Visual body of the claimed command chip: the CommandChipNode's React face.
  * The claim and its lifecycle live on the node and the shell.
  */
-import { UiButton, IconCloseOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, IconCloseOutlineRegular } from '@deepseek-ai/dsh-client-ui-components/client'
 import type { ReactNode } from 'react'
 
 /** Shared inline reference treatment; hover does not change text metrics. */

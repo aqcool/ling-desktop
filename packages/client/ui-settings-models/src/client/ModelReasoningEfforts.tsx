@@ -5,7 +5,7 @@ import type { ReactNode } from 'react'
 import {
   UiSwitch, TooltipContent, TooltipTrigger, UiTooltip, NativeSelect, NativeSelectOption, UiButton, UiInput,
   IconPlusOutlineRegular, IconTrashOutlineRegular,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@deepseek-ai/dsh-client-ui-components/client'
 import type { DeepSeekModelDraft } from './DeepSeekModelsEditor.tsx'
 import { modelDrafts } from './DeepSeekModelsEditor.tsx'
 import type { ModelsKey } from './locales.ts'

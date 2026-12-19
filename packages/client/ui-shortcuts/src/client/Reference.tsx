@@ -5,7 +5,7 @@ import {
   UiButton, InputGroup, InputGroupAddon, InputGroupInput, IconCloseOutlineRegular,
   IconRefreshOutlineRegular, ShortcutKeys, Toast,
   focusWithoutRing, isBehindModal,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@deepseek-ai/dsh-client-ui-components/client'
 import { TextSearchIndex } from '@deepseek-ai/dsh-util-text-search'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ObservableSnapshot, PropsStore } from '@deepseek-ai/dsh-client-store'

@@ -28,7 +28,7 @@ import clsx from 'clsx'
 import {
   TooltipContent, TooltipTrigger, UiTooltip, Tabs, TabsList, TabsTrigger, UiButton, IconCloseFillRegular,
   IconPlusOutlineRegular,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
+} from '@deepseek-ai/dsh-client-ui-components/client'
 import type { DockZone, LayoutState, PaneId, PaneNode, TabId, TabRecord } from '../contract/types.ts'
 import { getTab } from '../engine/tree.ts'
 import type { PaneCallbacks, SplitBlock } from './render.ts'

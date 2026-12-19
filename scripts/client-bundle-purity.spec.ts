@@ -49,7 +49,7 @@ const REQUESTING_PACKAGE_DIR = packageDir('client/ui-conversation')
 
 /** Workspace Client packages in the build baseline that Client code requests by root and by `/client` subpath. */
 const BASELINE_CLIENT_PACKAGES = [
-  '@deepseek-ai/dsh-client-ui-slots', '@deepseek-ai/dsh-client-ui-primitives', '@deepseek-ai/dsh-client-ui-dockkit',
+  '@deepseek-ai/dsh-client-ui-slots', '@deepseek-ai/dsh-client-ui-components', '@deepseek-ai/dsh-client-ui-dockkit',
 ]
 
 function clientConfigs(dir = REQUESTING_PACKAGE_DIR) {
@@ -451,7 +451,7 @@ describe('client bundle purity gate', () => {
   it('leaves default externals and non-scoped specifiers alone', () => {
     expect(resolveId('@deepseek-ai/dsh-client-store')).toBeNull()
     expect(resolveId('@deepseek-ai/dsh-client-ui-slots')).toBeNull()
-    expect(resolveId('@deepseek-ai/dsh-client-ui-primitives')).toBeNull()
+    expect(resolveId('@deepseek-ai/dsh-client-ui-components')).toBeNull()
     expect(resolveId('react')).toBeNull()
     expect(resolveId('zod')).toBeNull()
   })
