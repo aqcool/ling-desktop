@@ -2,10 +2,11 @@
 import { useMemo, type ReactNode } from 'react'
 import clsx from 'clsx'
 import {
-  DisclosureRow, IconAgentsOutlineRegular, IconApiOutlineRegular, IconBranchOutlineRegular, IconBrowseOutlineRegular,
+  TraceLine, TraceIcon, TraceTitle, TraceCollapsible, TraceCollapsibleTrigger, TraceCollapsibleContent,
+  IconAgentsOutlineRegular, IconApiOutlineRegular, IconBranchOutlineRegular, IconBrowseOutlineRegular,
   IconChecklistOutlineRegular, IconClockOutlineRegular, IconCordisPluginOutlineRegular, IconCursorOutlineRegular,
   IconDeliverDocRegular, IconEditOutlineRegular, IconGlobeOutlineRegular, IconHubOutlineRegular,
-  IconQuestionOutlineRegular, IconSearchOutlineRegular, IconSkillOutlineRegular, IconSparkleRegular, TextShimmer,
+  IconQuestionOutlineRegular, IconSearchOutlineRegular, IconSkillOutlineRegular, IconSparkleRegular,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { ToolCallBlock } from '@deepseek-ai/dsh-client-ui-chat/client'
 import { localizeAutoReviewDenial } from '../models/auto-review-denial.ts'
@@ -14,7 +15,6 @@ import { toolRowModel } from '../models/tool-call-model.ts'
 import {
   stateStatus,
   TOOL_ROW_ERROR_SUMMARY_CLASS,
-  TOOL_ROW_SEP_CLASS,
   TOOL_ROW_STOPPED_SUMMARY_CLASS,
   TOOL_ROW_VISUALLY_HIDDEN_CLASS,
   type ToolRowProps,
@@ -104,43 +104,27 @@ export function ProgramCallRow({ t, toolName, block, expanded, collapsible, onTo
   // The settled states are visible text; the others are animation only.
   const status = stateDetail === null ? stateStatus(state, t) : null
   const disclosed = state !== 'preparing'
+  const running = state === 'running' || state === 'preparing'
+  const line = (
+    <TraceLine {...(running ? { status: 'running' as const } : state === 'error' ? { status: 'error' as const } : {})}>
+      <TraceIcon>{icon}</TraceIcon>
+      <TraceTitle>{title}</TraceTitle>
+      {subCallCount > 1 && <span className={COUNT_CLASS}>×{subCallCount}</span>}
+      {subCallCount > 0 && description !== '' && <span className={DESCRIPTION_CLASS}>{description}</span>}
+      {stateDetail !== null && (
+        <span className={clsx(DETAIL_CLASS, state === 'error' && TOOL_ROW_ERROR_SUMMARY_CLASS, state === 'stopped' && TOOL_ROW_STOPPED_SUMMARY_CLASS)}>
+          {stateDetail}
+        </span>
+      )}
+    </TraceLine>
+  )
   return (
     <div data-program-call={toolName} data-state={state}>
       {status !== null && <span className={TOOL_ROW_VISUALLY_HIDDEN_CLASS}>{status}</span>}
-      <DisclosureRow
-        titleClassName={subCallCount === 0 ? DESCRIPTION_CLASS : undefined}
-        icon={icon}
-        title={title}
-        running={state === 'running' || state === 'preparing'}
-        open={expanded && disclosed}
-        expandable={disclosed && collapsible}
-        expandOnRowClick
-        keepContentWhenOpen
-        onToggle={onToggle}
-        collapsedContent={(
-          <>
-            {subCallCount > 1 && (
-              <TextShimmer className={COUNT_CLASS}>{`×${subCallCount}`}</TextShimmer>
-            )}
-            {subCallCount > 0 && description !== '' && (
-              <>
-                <span className={TOOL_ROW_SEP_CLASS} data-shimmer-decoration aria-hidden />
-                <TextShimmer className={DESCRIPTION_CLASS}>{description}</TextShimmer>
-              </>
-            )}
-            {stateDetail !== null && (
-              <>
-                <span className={TOOL_ROW_SEP_CLASS} data-shimmer-decoration aria-hidden />
-                <TextShimmer className={clsx(DETAIL_CLASS, state === 'error' && TOOL_ROW_ERROR_SUMMARY_CLASS, state === 'stopped' && TOOL_ROW_STOPPED_SUMMARY_CLASS)}>
-                  {stateDetail}
-                </TextShimmer>
-              </>
-            )}
-          </>
-        )}
-      >
-        {children}
-      </DisclosureRow>
+      <TraceCollapsible open={expanded && disclosed} onOpenChange={onToggle}>
+        {disclosed && collapsible ? <TraceCollapsibleTrigger>{line}</TraceCollapsibleTrigger> : line}
+        <TraceCollapsibleContent>{children}</TraceCollapsibleContent>
+      </TraceCollapsible>
     </div>
   )
 }

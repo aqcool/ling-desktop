@@ -211,10 +211,9 @@ const styles = {
   activityCompose: 'mt-3',
   activityComposer: `[border:1px_solid_var(--input)] [border-radius:var(--radius-md,8px)]
     [background:var(--background,transparent)] [transition:border-color_120ms_ease,box-shadow_120ms_ease]
-    focus-within:[border-color:var(--primary)]
-    focus-within:ring-[3px] focus-within:ring-ring/50
+    has-[textarea:focus-visible]:border-ring has-[textarea:focus-visible]:ring-[3px] has-[textarea:focus-visible]:ring-ring/50
     [&_textarea]:block [&_textarea]:box-border [&_textarea]:w-full [&_textarea]:min-h-19 [&_textarea]:max-h-[240px]
-    [&_textarea]:px-3 [&_textarea]:pt-2.5 [&_textarea]:pb-1 [&_textarea]:border-0 [&_textarea]:[outline:0]
+    [&_textarea]:px-3 [&_textarea]:pt-2.5 [&_textarea]:pb-1 [&_textarea]:border-0 [&_textarea:focus-visible]:ring-0
     [&_textarea]:resize-none [&_textarea]:[background:none] [&_textarea]:text-inherit [&_textarea]:[font:inherit]
     [&_textarea]:text-sm [&_textarea]:leading-5
     [&_textarea::placeholder]:text-muted-foreground motion-reduce:transition-none`,

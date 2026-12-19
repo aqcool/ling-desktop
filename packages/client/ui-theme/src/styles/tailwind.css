@@ -6,6 +6,99 @@
 @source "../../../web/src/boot-page.styles.ts";
 @source "../../../../../apps/desktop/src/linux-caption.ts";
 
+/* Trace disclosure and text animation from shadcn/tailwind.css (MIT). */
+@custom-variant data-open {
+  &:where([data-state="open"]),
+  &:where([data-open]:not([data-open="false"])) {
+    @slot;
+  }
+}
+
+@custom-variant data-closed {
+  &:where([data-state="closed"]),
+  &:where([data-closed]:not([data-closed="false"])) {
+    @slot;
+  }
+}
+
+/* shimmer */
+@property --shimmer-angle {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 20deg;
+}
+@property --shimmer-image {
+  syntax: "*";
+  inherits: false;
+}
+@property --shimmer-text-fill {
+  syntax: "*";
+  inherits: false;
+}
+
+@theme inline {
+  @keyframes tw-shimmer {
+    from {
+      background-position: 100% 0;
+    }
+    to {
+      background-position: 0 0;
+    }
+  }
+}
+
+@utility shimmer {
+  --_spread: var(--shimmer-spread, calc(3ch + 40px));
+  --_base: currentColor;
+  --_highlight: var(
+    --shimmer-color,
+    oklch(from currentColor l c h / calc(alpha* 0.2))
+  );
+
+  background-image: var(
+    --shimmer-image,
+    linear-gradient(
+      calc(90deg + var(--shimmer-angle)),
+      var(--_base) calc(50% - var(--_spread)),
+      color-mix(in oklch, var(--_highlight), var(--_base) 50%)
+        calc(50% - var(--_spread) * 0.5),
+      var(--_highlight) 50%,
+      color-mix(in oklch, var(--_highlight), var(--_base) 50%)
+        calc(50% + var(--_spread) * 0.5),
+      var(--_base) calc(50% + var(--_spread))
+    )
+  );
+  background-repeat: no-repeat;
+  background-size: calc(200% + var(--_spread) * 2) 100%;
+  background-position: 0 0;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: var(--shimmer-text-fill, transparent);
+  animation: tw-shimmer var(--shimmer-duration, 2s) linear infinite;
+
+  @variant dark {
+    --_highlight: var(
+      --shimmer-color,
+      oklch(from currentColor max(0.8, calc(l + 0.4)) c h / calc(alpha + 0.4))
+    );
+  }
+
+  &:where([dir="rtl"], [dir="rtl"] *) {
+    animation-direction: reverse;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    background-image: none;
+    -webkit-text-fill-color: currentColor;
+  }
+}
+
+@utility shimmer-none {
+  --shimmer-image: none;
+  --shimmer-text-fill: currentColor;
+}
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
@@ -130,51 +223,6 @@
      Explicit no-drag controls can then own their own box. */
   :where(html[data-platform='darwin'] *) {
     -webkit-app-region: initial;
-  }
-}
-
-/* Focus rules also ship with standalone documents. Keep them after utilities. */
-@layer dsh-focus {
-  :where(
-    input:not([type='checkbox'], [type='radio'], [type='range'], [type='button'],
-      [type='submit'], [type='reset'], [type='image'], [type='file'], [type='color'], [type='hidden']),
-    textarea,
-    select,
-    [data-slot='select-trigger']
-  ):focus,
-  [data-slot='input-group']:has([data-slot='input-group-control']:focus),
-  [data-composer-card]:focus-within,
-  [data-forge-review-activity] [aria-busy]:has(> textarea):focus-within,
-  [class*='has-[>input:focus-visible]:ring-']:has(> input:focus-visible),
-  [class*='has-[textarea:focus-visible]:ring-']:has(textarea:focus-visible) {
-    @apply ring-0 ring-offset-0;
-  }
-
-  [data-composer-card]:has([data-composer-input]:focus),
-  [data-forge-review-activity] [aria-busy]:has(> textarea:focus),
-  [class*='has-[>input:focus-visible]:ring-']:has(> input:focus-visible) {
-    @apply border-ring;
-  }
-
-  /* Inset focus strokes preserve geometry and the surface's existing elevation. */
-  .ling-timeline-dsh-timeline :where(input:not([type='checkbox'], [type='radio'], [type='range']), select,
-    textarea:not(form[aria-busy] > textarea)):focus-visible,
-  .ling-timeline-dsh-timeline form[aria-busy]:has(> textarea):focus-within,
-  [class*='has-[textarea:focus-visible]:ring-']:has(textarea:focus-visible),
-  #key-input:focus-visible,
-  #manual-copy textarea:focus-visible {
-    outline: 1px solid var(--ring);
-    outline-offset: -1px;
-  }
-
-  #key-input[aria-invalid='true']:focus-visible {
-    outline-color: var(--destructive);
-  }
-
-  [data-shortcut-modal='settings'] button[data-slot='button'][aria-haspopup='menu']:is([data-variant='outline'], [aria-labelledby]):focus-visible {
-    @apply ring-0 ring-offset-0;
-    outline: 1px solid var(--ring);
-    outline-offset: -1px;
   }
 }
 

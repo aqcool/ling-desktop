@@ -2,15 +2,14 @@ import { Fragment, memo, useCallback, useMemo } from 'react'
 import { fileMediaUrl } from '@deepseek-ai/dsh-util-workspace-path'
 import type { PropsRenderSlots } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ReactNode } from 'react'
-import { JsonBlock, MarkdownText } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { JsonBlock, MarkdownText, Message, MessageContent } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { MarkdownFileMentions, MarkdownPathImages } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { ChatNodeOwnerProps, ChatViewSlotProps, UseDisclosure, UsePresentation, UseGroupAction } from '../contract/slots.ts'
 import type { AssistantBlock } from '../contract/snapshot.ts'
 import { markdownLabels } from '../markdown-labels.ts'
 import { ReasoningRow } from './ReasoningRow.tsx'
 
-const ROOT_CLASS = 'flex flex-col text-pretty text-[length:var(--dsh-content-font-size,15px)] leading-7 text-zinc-800 dark:text-zinc-200'
-const BODY_CLASS = 'flex flex-col [--dsh-assistant-block-gap:16px] [[data-chat-group-part="reasoning"]_&]:[--dsh-assistant-block-gap:4px] gap-[var(--dsh-assistant-block-gap)] [&>[data-turn-process-inline][hidden]]:mb-[calc(-1*var(--dsh-assistant-block-gap))] [&>:where(:not([data-reasoning-wrapper]))_.md-table-wide]:overflow-x-auto [&>:where(:not([data-reasoning-wrapper]))_.md-table-wide]:pb-0 [&>:where(:not([data-reasoning-wrapper]))_.md-table-wide>table]:w-auto [&>:where(:not([data-reasoning-wrapper]))_.md-table-wide>table]:max-w-none [&>:where(:not([data-reasoning-wrapper]))_.md-table-wide>table_th:last-child]:pr-0'
+const BODY_CLASS = 'flex flex-col [&>.ling-markdown-text-markdown]:text-inherit [&>.ling-markdown-text-markdown]:[line-height:inherit] [&>.ling-markdown-text-markdown]:[font-size:inherit] [--dsh-assistant-block-gap:16px] [[data-chat-group-part="reasoning"]_&]:[--dsh-assistant-block-gap:4px] gap-[var(--dsh-assistant-block-gap)] [&>[data-turn-process-inline][hidden]]:mb-[calc(-1*var(--dsh-assistant-block-gap))] [&>:where(:not([data-reasoning-wrapper]))_.md-table-wide]:overflow-x-auto [&>:where(:not([data-reasoning-wrapper]))_.md-table-wide]:pb-0 [&>:where(:not([data-reasoning-wrapper]))_.md-table-wide>table]:w-auto [&>:where(:not([data-reasoning-wrapper]))_.md-table-wide>table]:max-w-none [&>:where(:not([data-reasoning-wrapper]))_.md-table-wide>table_th:last-child]:pr-0'
 const REASONING_CLASS = 'empty:mb-[calc(-1*var(--dsh-assistant-block-gap))]'
 const STOPPED_CLASS = 'self-start rounded-sm bg-accent px-1.5 text-xs leading-4.5 text-muted-foreground'
 
@@ -152,14 +151,14 @@ export const AssistantMarkdown = memo(function AssistantMarkdown({
     }
   }
   return (
-    <div className={ROOT_CLASS} data-streaming={streaming || undefined}>
-      <div className={BODY_CLASS}>
+    <Message className="text-[length:var(--dsh-content-font-size,15px)]" data-streaming={streaming || undefined}>
+      <MessageContent className={BODY_CLASS}>
         {rendered}
         {interrupted && (groupPart === undefined || groupPart === 'response'
           || !blocks.some(block => block.kind !== 'reasoning' && block.kind !== 'tool-call'))
           && <span className={STOPPED_CLASS}>{t('message.stopped')}</span>}
-      </div>
-    </div>
+      </MessageContent>
+    </Message>
   )
 })
 

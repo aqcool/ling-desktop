@@ -1,7 +1,8 @@
 import type { ContextMenuTriggerProps } from '@deepseek-ai/dsh-client-ui-context-menu/client'
 import type { ReactNode } from 'react'
 import {
-  UiCard, IconApiOutlineRegular, InspectButton, IconBrowseOutlineRegular, IconCodeOutlineRegular, IconEditOutlineRegular, IconSearchOutlineRegular,
+  Trace, TraceLine, TraceTitle, TraceIcon, IconApiOutlineRegular, InspectButton,
+  IconBrowseOutlineRegular, IconCodeOutlineRegular, IconEditOutlineRegular, IconSearchOutlineRegular,
   IconSparkleRegular,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { ToolCallOwnerProps, ToolTreeProps } from '../../contract/slots.ts'
@@ -40,15 +41,15 @@ export function GenericToolCard({
   if (model.autoReviewDenial !== null) {
     const denial = localizeAutoReviewDenial(model.autoReviewDenial, t)
     return (
-      <UiCard data-inspect-scope data-tool={toolName} data-state="error" className="relative gap-2 rounded-2xl p-3 shadow-none">
-        <div className="flex items-center gap-2 text-sm font-medium">
-          {VARIANT_ICONS[model.variant]}
-          <span>{denial.summary}</span>
+      <Trace data-inspect-scope data-tool={toolName} data-state="error" className="relative">
+        <TraceLine status="error">
+          <TraceIcon>{VARIANT_ICONS[model.variant]}</TraceIcon>
+          <TraceTitle className="whitespace-normal">{denial.summary}</TraceTitle>
           <code className="min-w-0 truncate text-xs text-muted-foreground">{toolName}</code>
-        </div>
+        </TraceLine>
         <p className="text-sm text-muted-foreground wrap-anywhere">{denial.output}</p>
         {inspect !== undefined && <InspectButton label={t('row.inspect')} onClick={inspect} />}
-      </UiCard>
+      </Trace>
     )
   }
   const terminal = terminalCardModel(block, cwd)

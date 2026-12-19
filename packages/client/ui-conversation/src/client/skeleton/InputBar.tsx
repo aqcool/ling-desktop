@@ -13,12 +13,14 @@
  * trigger instead of a parallel tree.
  */
 
-import { TooltipContent, TooltipTrigger, UiTooltip, UiButton, UiInput, spinMotion } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { TooltipContent, TooltipTrigger, UiTooltip, InputGroupButton, UiInput, Spinner } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ChangeEvent, KeyboardEvent, MouseEvent, PointerEvent } from 'react'
 import clsx from 'clsx'
 import {
-  UiCard, focusWithoutRing, IconPlusOutlineMedium, IconTriangleRightFillRegular, IconWarningOutlineRegular,
+  InputGroup, InputGroupAddon, Attachment, AttachmentMedia, AttachmentTitle, AttachmentAction, ArrowUpIcon, SquareIcon, AtSignIcon,
+  focusWithoutRing, IconPlusOutlineMedium, IconTriangleRightFillRegular,
+  IconWarningOutlineRegular, IconCloseOutlineRegular, ReferenceIconRegular,
   Toast,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 // Type-only: the `useMobile` standard prop merge.
@@ -33,6 +35,8 @@ import type {} from '@deepseek-ai/dsh-goal/client'
 // api-remotes import already places it in every client program.
 import type { Translate } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ComposerBarProps, inputBarChildren } from '../contract/slots.ts'
+import { REMOVE_CHIP_COMMAND } from '../input/editor/chip-node.tsx'
+import { $composerLayout } from '../input/editor/projection.ts'
 import { DraftEditor } from '../input/editor/DraftEditor.tsx'
 import {
   focusDraftEditor, installDraftFilePicker, installDraftKeyboardDismissal, installDraftKeymap, installDraftWheel,
@@ -49,32 +53,20 @@ const DOCK_CLASS = 'hidden min-h-5.5 max-w-full items-center justify-center gap-
 const NOTICE_CLASS = 'mb-1.5 w-full max-w-[var(--dsh-composer-card-max-width)] rounded-md bg-accent px-2 py-1 text-xs leading-4.5 text-muted-foreground'
 const CARD_WORKSPACE_TRIGGER_CLASS = 'cursor-pointer  [&_:disabled]:pointer-events-none after:pointer-events-none after:absolute after:inset-0 after:box-border after:[border-radius:inherit] after:border after:border-dashed after:border-current after:text-border after:transition-colors after:duration-100 after:ease-out after:content-[""] [@media(hover:hover)]:hover:after:text-primary'
 const OVERLAY_ANCHOR_CLASS = 'absolute inset-x-0 top-0 h-0'
-const ROW_CLASS = '@container flex min-w-0 flex-wrap items-center justify-end gap-2 px-2 pb-2'
-const TOOLS_CLASS = 'mr-auto flex min-w-0 items-center [&[hidden]]:hidden'
-const MODES_CLASS = 'flex min-w-0 items-center'
-const TRAILING_CLASS = 'flex min-w-0 max-w-full flex-none items-center'
-const STANDARD_CONTROLS_CLASS = 'flex min-w-0 items-center [&[hidden]]:hidden'
-const CONTROL_GAP_CLASS = 'gap-3 @max-[560px]:gap-2'
-const ADD_CLASS = 'grid size-8 flex-none place-items-center duration-120 ease-out  disabled:cursor-default disabled:opacity-50'
-const PRIMARY_CLASS = 'grid size-8 flex-none place-items-center rounded-full transition-[background-color,opacity] duration-100 ease-out  disabled:cursor-default disabled:opacity-40 data-[sending]:disabled:cursor-progress data-[sending]:disabled:opacity-100'
+const ROW_CLASS = '@container flex-wrap justify-end'
+const TOOLS_CLASS = 'gap-0.5 mr-auto flex min-w-0 items-center [&[hidden]]:hidden'
+const MODES_CLASS = 'gap-0.5 flex min-w-0 items-center'
+const TRAILING_CLASS = 'gap-0.5 flex min-w-0 max-w-full flex-none items-center'
+const STANDARD_CONTROLS_CLASS = 'gap-0.5 flex min-w-0 items-center [&[hidden]]:hidden'
 
-const EDITOR_SCROLL_CLASS = 'mr-1 max-h-[var(--dsh-composer-text-max-height)] overflow-y-auto [&::-webkit-scrollbar-track]:mt-2'
-const EDITOR_INPUT_BASE_CLASS = 'peer box-border pt-1.5 pr-2 pl-4 font-[var(--font-sans)] text-[inherit] leading-[inherit] whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-foreground caret-violet-600 dark:caret-violet-400 outline-none aria-[haspopup=menu]:cursor-pointer data-[composer-chip-selected]:caret-transparent [&_p]:m-0 [&_p:last-child]:after:text-muted-foreground [&_p:last-child]:after:content-[var(--dsh-composer-hint)] data-[composer-composing]:[&_p:last-child]:after:content-none'
-const EDITOR_PLACEHOLDER_BASE_CLASS = 'pointer-events-none absolute top-1.5 right-2 left-4 select-none overflow-hidden text-ellipsis text-muted-foreground peer-data-[composer-composing]:invisible'
-
+const EDITOR_SCROLL_CLASS = 'w-full max-h-[var(--dsh-composer-text-max-height)] overflow-y-auto [&::-webkit-scrollbar-track]:mt-2'
+const EDITOR_INPUT_BASE_CLASS = 'peer box-border min-h-16 px-3 pt-3 pb-1 text-[length:var(--dsh-content-font-size,15px)] leading-relaxed [@media(pointer:coarse)]:text-base whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-foreground outline-none aria-[haspopup=menu]:cursor-pointer data-[composer-chip-selected]:caret-transparent [&_p]:m-0 [&_p:last-child]:after:text-muted-foreground [&_p:last-child]:after:content-[var(--dsh-composer-hint)] data-[composer-composing]:[&_p:last-child]:after:content-none'
 const COMPOSER_EDITOR_CLASSES = {
   scroll: EDITOR_SCROLL_CLASS,
-  grow: 'relative',
-  input: `${EDITOR_INPUT_BASE_CLASS} min-h-8`,
-  inputDisabled: 'cursor-not-allowed text-muted-foreground',
-  placeholder: `${EDITOR_PLACEHOLDER_BASE_CLASS} whitespace-nowrap`,
-}
-const HERO_EDITOR_CLASSES = {
-  scroll: EDITOR_SCROLL_CLASS,
   grow: 'relative grid grid-cols-[minmax(0,1fr)]',
-  input: `${EDITOR_INPUT_BASE_CLASS} min-h-8 [grid-area:1/1]`,
+  input: `${EDITOR_INPUT_BASE_CLASS} [grid-area:1/1]`,
   inputDisabled: 'cursor-not-allowed text-muted-foreground',
-  placeholder: 'pointer-events-none [grid-area:1/1] self-start pt-1.5 pr-2 pl-4 select-none overflow-hidden text-ellipsis whitespace-normal line-clamp-2 text-muted-foreground peer-data-[composer-composing]:invisible',
+  placeholder: 'pointer-events-none [grid-area:1/1] self-start px-3 pt-3 pb-1 select-none line-clamp-2 text-muted-foreground peer-data-[composer-composing]:invisible [@media(pointer:coarse)]:text-base',
 }
 
 export type InputBarProps = ComposerBarProps<keyof typeof inputBarChildren>
@@ -468,15 +460,25 @@ export const InputBar = memo(function InputBar({
       ? t('placeholder.steerQueue')
       : planActive ? t('placeholder.plan') : t('placeholder.default'))
 
+  const openMentions = (): void => {
+    if (!editable || editor === null) return
+    if (document.activeElement !== editor.getRootElement()) focusDraftEditor(editor, revealSelection)
+    const span = inputActions.captureInsertion()
+    // Spans count each chip once, regardless of its clipboard text length.
+    const before = editor.getEditorState().read(() => $composerLayout().detectText.charAt(span.start - 1))
+    inputActions.insertText(before === '' || /\s$/.test(before) ? '@' : ' @', span)
+  }
+
+  const mentionHandlers = { onMouseDown: keepFocus, onClick: openMentions }
   const commandsHandlers = {
     onMouseDown: keepFocus,
     onClick: onToggleCommandMenu,
-  } satisfies React.ComponentProps<typeof UiButton>
+  } satisfies React.ComponentProps<typeof InputGroupButton>
   const stopHandlers = { onMouseDown: keepFocus }
   const buttonHandlers = {
     onMouseDown: keepFocus,
     onClick: onPrimary,
-  } satisfies React.ComponentProps<typeof UiButton>
+  } satisfies React.ComponentProps<typeof InputGroupButton>
   const inputHandlers = { onChange: onPickFiles }
   return (
     <div className={variant === 'hero' ? HERO_ROOT_CLASS : ROOT_CLASS}>
@@ -499,28 +501,49 @@ export const InputBar = memo(function InputBar({
           their pointer events), so the WHOLE capsule is the pick target.
           pointerdown stops here so the Menu's outside-close cannot race the
           click's reopen (close-then-open flickers the chip's open echo). */}
-      <div data-slot="ai-composer-tray" className="w-full max-w-[var(--dsh-composer-card-max-width)] rounded-[22px] bg-black/[0.04] p-1 dark:bg-white/5">
+      <div data-slot="ai-composer-tray" className="w-full max-w-[var(--dsh-composer-card-max-width)]">
         {accessory !== undefined && (
           <div data-slot="ai-composer-tray-header" className="flex min-w-0 flex-wrap items-center px-1.5 pb-1 text-sm text-muted-foreground">
             {accessory}
           </div>
         )}
-        <UiCard
+        <InputGroup
           ref={cardRef}
           tabIndex={-1}
-          data-slot="ai-composer"
-          className={clsx(
-            'relative w-full min-w-0 gap-1 rounded-[18px] border-black/8 bg-white pt-2 pb-0 text-[length:var(--dsh-content-font-size,15px)] leading-relaxed shadow-[0_1px_2px_rgb(0_0_0/0.04),0_6px_20px_-10px_rgb(0_0_0/0.12)] dark:border-white/10 dark:bg-zinc-900',
-            workspaceTrigger && CARD_WORKSPACE_TRIGGER_CLASS,
-          )}
+          className={clsx('bg-background', workspaceTrigger && CARD_WORKSPACE_TRIGGER_CLASS)}
           data-composer-card
           data-ling-composer={running ? '' : undefined}
           onClick={workspaceTrigger ? onRequestWorkspace : undefined}
           onPointerDown={workspaceTrigger ? stopWorkspacePointerDown : undefined}
           onMouseDown={onCardMouseDown}
         >
-          {sessionId !== undefined && (
-            <div className={OVERLAY_ANCHOR_CLASS} data-composer-overlay>{renderSlot('conversation.input.overlay', {})}</div>
+          {input !== undefined && input.occurrences.length > 0 && (
+            <InputGroupAddon align="block-start" className="min-w-0 overflow-x-auto" onClick={undefined}>
+              {input.occurrences.map((ref) => {
+                const removeHandlers = {
+                  onMouseDown: keepFocus,
+                  onClick: () => {
+                    if (!editable || editor === null || keyboard.snapshot.draftRev !== input.draftRev) return
+                    const key = editor.getEditorState().read(() => $composerLayout().segments
+                      .find(segment => segment.kind === 'chip' && segment.clipboardStart === ref.offset)?.node?.getKey())
+                    if (key !== undefined) editor.dispatchCommand(REMOVE_CHIP_COMMAND, key)
+                  },
+                }
+                return (
+                  <Attachment key={ref.occurrenceId} size="xs" className="min-w-0 flex-nowrap">
+                    <AttachmentMedia>
+                      {ref.appearance ? <ReferenceIconRegular kind={ref.appearance} size={14} /> : '@'}
+                    </AttachmentMedia>
+                    <AttachmentTitle className="max-w-36" title={ref.label}>{ref.label}</AttachmentTitle>
+                    <AttachmentAction type="button" disabled={!editable}
+                      aria-label={t('input.reference.remove', { name: ref.label })}
+                      {...removeHandlers}>
+                      <IconCloseOutlineRegular size={12} />
+                    </AttachmentAction>
+                  </Attachment>
+                )
+              })}
+            </InputGroupAddon>
           )}
           {renderSlot('conversation.input.attachments', {
             attachments,
@@ -535,13 +558,16 @@ export const InputBar = memo(function InputBar({
               size: imageSizeText(imageLimits.maxImageBytes),
             },
           })}
+          {sessionId !== undefined && (
+            <div className={OVERLAY_ANCHOR_CLASS} data-composer-overlay>{renderSlot('conversation.input.overlay', {})}</div>
+          )}
           {/* One scrollport, one text surface: the contenteditable grows with
               its content and .scroll — capped at 14 lines in CSS — is the only
               thing that scrolls. Chips are decorator portals inside the same
               surface, so wrapping, caret geometry, and scrolling are the
               browser's own. */}
           <DraftEditor
-            classNames={variant === 'hero' ? HERO_EDITOR_CLASSES : COMPOSER_EDITOR_CLASSES}
+            classNames={COMPOSER_EDITOR_CLASSES}
             editor={editor}
             scrollRef={scrollRef}
             editable={editable}
@@ -557,23 +583,32 @@ export const InputBar = memo(function InputBar({
             hint={hint}
             showPlaceholder={draft === '' && attachments.length === 0 && !claimActive}
           />
-          <div className={ROW_CLASS}>
-            <div className={clsx(TOOLS_CLASS, variant === 'hero' ? 'gap-1.5' : CONTROL_GAP_CLASS)} hidden={activity}>
+          <InputGroupAddon align="block-end" className={ROW_CLASS} onClick={undefined}>
+            <div className={TOOLS_CLASS} hidden={activity}>
               <UiTooltip delayMs={500}>
                 <TooltipTrigger asChild>
-                  <UiButton variant="ghost" size="icon-sm"
+                  <InputGroupButton variant="outline" size="icon-sm"
                     type="button"
-                    className={ADD_CLASS}
+                    className="rounded-full"
                     aria-label={t('input.commands')}
                     aria-haspopup="listbox"
                     aria-expanded={commandMenuOpen}
                     disabled={locked || toggleCommandMenu === undefined}
                     {...commandsHandlers}
                   >
-                    <IconPlusOutlineMedium size={14} />
-                  </UiButton>
+                    <IconPlusOutlineMedium size={16} />
+                  </InputGroupButton>
                 </TooltipTrigger>
                 <TooltipContent side="top" portal>{t('input.commands')}</TooltipContent>
+              </UiTooltip>
+              <UiTooltip delayMs={500}>
+                <TooltipTrigger asChild>
+                  <InputGroupButton variant="ghost" size="icon-sm" type="button"
+                    aria-label={t('shortcut.mention')} disabled={!editable} {...mentionHandlers}>
+                    <AtSignIcon />
+                  </InputGroupButton>
+                </TooltipTrigger>
+                <TooltipContent side="top" portal>{t('shortcut.mention')}</TooltipContent>
               </UiTooltip>
               <UiInput
                 ref={fileInputRef}
@@ -584,7 +619,7 @@ export const InputBar = memo(function InputBar({
                 hidden
                 {...inputHandlers}
               />
-              <div className={clsx(MODES_CLASS, variant === 'hero' ? 'gap-1.5 [&_[data-slot="conversation.input.permission"]_button]:font-normal' : CONTROL_GAP_CLASS)}>
+              <div className={clsx(MODES_CLASS, variant === 'hero' && '[&_[data-slot="conversation.input.permission"]_button]:font-normal')}>
                 {heroPreset}
                 {sessionId === undefined ? null : renderSlot('conversation.input.permission', { locked })}
                 {sessionId === undefined ? null : renderSlot('conversation.input.plan', { locked })}
@@ -596,8 +631,8 @@ export const InputBar = memo(function InputBar({
                 {!activity && <ContextMeter useProjection={useProjection} t={t} />}
               </div>
             </div>
-            <div className={clsx(TRAILING_CLASS, variant === 'hero' ? 'gap-1.5' : CONTROL_GAP_CLASS, activity && 'flex-1')}>
-              <div className={clsx(STANDARD_CONTROLS_CLASS, variant === 'hero' ? 'gap-1.5' : 'gap-3')} hidden={activity}>
+            <div className={clsx(TRAILING_CLASS, activity && 'flex-1')}>
+              <div className={STANDARD_CONTROLS_CLASS} hidden={activity}>
                 {input === undefined || sessionId === undefined
                   ? null
                   : renderSlot('conversation.input.right', {})}
@@ -609,9 +644,9 @@ export const InputBar = memo(function InputBar({
               {interruptible && !cancelDenied && (
                 <UiTooltip delayMs={500} disabled={stopAction === undefined}>
                   <TooltipTrigger asChild>
-                    <UiButton variant="ghost" size="icon-sm"
+                    <InputGroupButton variant="ghost" size="icon-sm"
                       type="button"
-                      className={PRIMARY_CLASS}
+                      className="rounded-full"
                       aria-label={t('input.stop')}
                       disabled={stopAction === undefined}
                       {...stopHandlers}
@@ -620,7 +655,7 @@ export const InputBar = memo(function InputBar({
                       <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden>
                         <rect x="3" y="3" width="10" height="10" rx="3" fill="currentColor" />
                       </svg>
-                    </UiButton>
+                    </InputGroupButton>
                   </TooltipTrigger>
                   <TooltipContent side="top" portal shortcutKeys={stopKeys}>{t('input.stop')}</TooltipContent>
                 </UiTooltip>
@@ -628,39 +663,26 @@ export const InputBar = memo(function InputBar({
               {(primaryStops ? cancelDenied : promptDenied) ? null : (
                 <UiTooltip delayMs={500} disabled={primaryDisabled}>
                   <TooltipTrigger asChild>
-                    <UiButton variant="default" size="icon-sm"
+                    <InputGroupButton variant="default" size="icon-sm"
                       type="button"
-                      className={PRIMARY_CLASS}
+                      className="rounded-full"
                       aria-label={primaryLabel}
                       aria-busy={sending}
                       data-sending={sending ? '' : undefined}
                       disabled={primaryDisabled}
                       {...buttonHandlers}
                     >
-                      {primaryStops ? (
-                        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden>
-                          <rect x="3" y="3" width="10" height="10" rx="3" fill="currentColor" />
-                        </svg>
-                      ) : sending ? (
-                        <svg ref={spinMotion} viewBox="0 0 16 16" width="16" height="16" aria-hidden>
-                          <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" strokeOpacity="0.35" strokeWidth="2" />
-                          <path d="M8 2a6 6 0 0 1 6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-                        </svg>
-                      ) : primaryRetries ? (
-                        <IconTriangleRightFillRegular size={16} className="scale-150" />
-                      ) : (
-                        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden>
-                          <path d="M8.3125 0.980183C8.66767 1.0531 8.97902 1.20418 9.2627 1.43233C9.48724 1.61297 9.73029 1.85793 9.97949 2.10714L14.707 6.83468L13.293 8.24874L9 3.95577V15.0417H7V3.95577L2.70703 8.24874L1.29297 6.83468L6.02051 2.10714C6.26971 1.85793 6.51277 1.61297 6.7373 1.43233C6.97662 1.23986 7.28445 1.04402 7.6875 0.980183C7.8973 0.947006 8.1031 0.95516 8.3125 0.980183Z" fill="currentColor" />
-                        </svg>
-                      )}
-                    </UiButton>
+                      {sending ? <Spinner aria-hidden="true" aria-label={undefined} />
+                        : primaryRetries ? <IconTriangleRightFillRegular size={16} />
+                          : primaryStops ? <SquareIcon fill="currentColor" /> : <ArrowUpIcon />}
+                    </InputGroupButton>
                   </TooltipTrigger>
                   <TooltipContent side="top" portal shortcutKeys={primaryStops ? stopKeys : undefined}>{primaryStops ? t('input.stop') : primaryLabel}</TooltipContent>
                 </UiTooltip>
               )}
             </div>
-          </div>
-        </UiCard>
+          </InputGroupAddon>
+        </InputGroup>
       </div>
       <div className={DOCK_CLASS} data-composer-dock>
         {variant === 'composer' && input !== undefined && sessionId !== undefined

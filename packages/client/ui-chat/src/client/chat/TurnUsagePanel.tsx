@@ -40,7 +40,7 @@ export function TurnUsagePanel({ usage, t }: TurnUsagePanelProps) {
     <span ref={rootRef} className="inline-flex items-center">
       <UiButton variant={open ? 'secondary' : 'ghost'} size="xs"
         type="button"
-        className="inline-flex items-center gap-1 font-normal tabular-nums"
+        className="gap-1 text-xs font-normal text-muted-foreground tabular-nums"
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={handleButtonClick}

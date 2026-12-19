@@ -24,7 +24,7 @@ function content(input: ReasoningContentInput) {
 export const renderReasoningSlot: AssistantMarkdownProps['renderSlot'] = (key: string, input: object) => {
   if (key !== 'conversation.chat.reasoning.body') throw new Error(`Unexpected reasoning Slot: ${key}`)
   return createElement(DefaultReasoningBody, {
-    ...input, renderFactorySlot: renderReasoningFactory,
+    ...input, t,
   } as ComponentProps<typeof DefaultReasoningBody>)
 }
 

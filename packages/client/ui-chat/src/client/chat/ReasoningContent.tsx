@@ -1,10 +1,10 @@
 /** Official reasoning content and its default Body Slot adapter. */
-import { memo, useMemo } from 'react'
-import { AiReasoning, MarkdownText } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { FactoryComponentPropsOf, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
+import { memo, useMemo, useState } from 'react'
+import { Trace, TraceLine, TraceTitle, TraceCollapsible, TraceCollapsibleTrigger, TraceCollapsibleContent, MarkdownText } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import type { FactoryComponentPropsOf, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { markdownLabels } from '../markdown-labels.ts'
 
-type ReasoningBodyProps = PropsRuntime<'conversation.chat.reasoning.body'>
+type ReasoningBodyProps = PropsRuntime<'conversation.chat.reasoning.body'> & PropsLocale<'chat'>
 
 /**
  * Render compact reasoning with caller-supplied labels or Chat's defaults.
@@ -17,6 +17,18 @@ export const ReasoningContent = memo(function ReasoningContent({ text, running, 
 })
 
 /** Native disclosure for the default body. Plugins can still request the Markdown factory. */
-export function DefaultReasoningBody({ text, running }: ReasoningBodyProps) {
-  return <AiReasoning steps={[{ id: 'thought', kind: 'thought', text }]} streaming={running} />
+export function DefaultReasoningBody({ text, running, t }: ReasoningBodyProps) {
+  const [expanded, setExpanded] = useState<boolean>()
+  return (
+    <Trace>
+      <TraceCollapsible open={expanded ?? running} onOpenChange={setExpanded}>
+        <TraceCollapsibleTrigger>
+          <TraceLine {...(running && { status: 'running' as const })}>
+            <TraceTitle>{t('message.think')}</TraceTitle>
+          </TraceLine>
+        </TraceCollapsibleTrigger>
+        <TraceCollapsibleContent className="whitespace-pre-wrap">{text}</TraceCollapsibleContent>
+      </TraceCollapsible>
+    </Trace>
+  )
 }

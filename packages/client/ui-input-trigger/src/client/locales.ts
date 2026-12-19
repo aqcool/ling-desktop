@@ -14,6 +14,10 @@ export const zh = {
   'drill.hint': '进入目录',
   'drill.key': 'Tab',
   'crumbs.aria': '目录导航',
+  'context.add': '添加上下文',
+  'keys.move': '移动',
+  'keys.select': '选择',
+  'keys.close': '关闭',
   'suggestions.aria': '触发候选建议',
 } satisfies Record<string, string>
 
@@ -30,6 +34,10 @@ export const en = {
   'drill.hint': 'Browse folder',
   'drill.key': 'Tab',
   'crumbs.aria': 'Folder navigation',
+  'context.add': 'Add context',
+  'keys.move': 'Move',
+  'keys.select': 'Select',
+  'keys.close': 'Close',
   'suggestions.aria': 'Trigger suggestions',
 } satisfies Record<MenuKey, string>
 
@@ -43,6 +51,10 @@ export const ja = {
   'drill.hint': 'フォルダを参照',
   'drill.key': 'Tab',
   'crumbs.aria': 'フォルダナビゲーション',
+  'context.add': 'コンテキストを追加',
+  'keys.move': '移動',
+  'keys.select': '選択',
+  'keys.close': '閉じる',
   'suggestions.aria': '候補を表示',
 } satisfies Record<keyof typeof en, string>
 
@@ -56,6 +68,10 @@ export const es = {
   'drill.hint': 'Explorar carpeta',
   'drill.key': 'Pestaña',
   'crumbs.aria': 'Navegación de carpetas',
+  'context.add': 'Añadir contexto',
+  'keys.move': 'Mover',
+  'keys.select': 'Seleccionar',
+  'keys.close': 'Cerrar',
   'suggestions.aria': 'Sugerencias de activación',
 } satisfies Record<keyof typeof en, string>
 
@@ -69,6 +85,10 @@ export const fr = {
   'drill.hint': 'Parcourir le dossier',
   'drill.key': 'Onglet',
   'crumbs.aria': 'Navigation dans les dossiers',
+  'context.add': 'Ajouter du contexte',
+  'keys.move': 'Naviguer',
+  'keys.select': 'Sélectionner',
+  'keys.close': 'Fermer',
   'suggestions.aria': 'Suggestions de déclenchement',
 } satisfies Record<keyof typeof en, string>
 
@@ -82,6 +102,10 @@ export const de = {
   'drill.hint': 'Ordner durchsuchen',
   'drill.key': 'Tab',
   'crumbs.aria': 'Ordnernavigation',
+  'context.add': 'Kontext hinzufügen',
+  'keys.move': 'Navigieren',
+  'keys.select': 'Auswählen',
+  'keys.close': 'Schließen',
   'suggestions.aria': 'Trigger-Vorschläge',
 } satisfies Record<keyof typeof en, string>
 
@@ -95,6 +119,10 @@ export const ru = {
   'drill.hint': 'Просмотреть папку',
   'drill.key': 'Вкладка',
   'crumbs.aria': 'Навигация по папкам',
+  'context.add': 'Добавить контекст',
+  'keys.move': 'Перемещение',
+  'keys.select': 'Выбрать',
+  'keys.close': 'Закрыть',
   'suggestions.aria': 'Триггерные предложения',
 } satisfies Record<keyof typeof en, string>
 
@@ -108,5 +136,9 @@ export const pt = {
   'drill.hint': 'Navegar na pasta',
   'drill.key': 'Guia',
   'crumbs.aria': 'Navegação de pastas',
+  'context.add': 'Adicionar contexto',
+  'keys.move': 'Mover',
+  'keys.select': 'Selecionar',
+  'keys.close': 'Fechar',
   'suggestions.aria': 'Sugestões de gatilho',
 } satisfies Record<keyof typeof en, string>

@@ -4,7 +4,7 @@ import { UiButton,
   IconAgentsOutlineRegular, IconApiOutlineRegular, IconBrowseOutlineRegular, IconChevronDownOutlineRegular,
   IconChevronUpOutlineRegular, IconCodeOutlineRegular, IconContextInjectionOutlineRegular, IconEditOutlineRegular,
   IconGlobeOutlineRegular, IconPlanOutlineRegular, IconQuestionOutlineRegular, IconSearchOutlineRegular, IconSparkleRegular,
-  IconThinkOutlineRegular, TextShimmer,
+  IconThinkOutlineRegular, TraceLine, TraceTitle,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { GroupKey, NodeReference } from '@deepseek-ai/dsh-client-ui-conversation/client'
 import type { ProcessActivity, RunningProcessActivity } from '../contract/process-groups.ts'
@@ -139,9 +139,9 @@ const ProcessGroupHeader = memo(function ProcessGroupHeader({ groupKey, useChatG
           {open ? <IconChevronUpOutlineRegular /> : <IconChevronDownOutlineRegular />}
         </span>
       </span>
-      <TextShimmer active={!data.closed}>
-        <TextShimmer className="min-w-0 truncate">{title}</TextShimmer>
-      </TextShimmer>
+      <TraceLine {...(!data.closed && { status: 'running' as const })}>
+        <TraceTitle>{title}</TraceTitle>
+      </TraceLine>
     </UiButton>
   )
 })

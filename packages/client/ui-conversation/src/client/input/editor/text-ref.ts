@@ -6,7 +6,7 @@ import { registerLexicalTextEntity } from '@lexical/text'
 import { mergeRegister } from '@lexical/utils'
 import { $getRoot, HISTORY_MERGE_TAG } from 'lexical'
 import { scanTextRefs } from '../decorations.ts'
-import { COMPOSER_REFERENCE_CLASS } from './CommandChip.tsx'
+import { COMPOSER_COMMAND_CLASS, COMPOSER_REFERENCE_CLASS } from './CommandChip.tsx'
 
 /** JSON form of one text-ref node. */
 export type SerializedTextRefNode = SerializedTextNode
@@ -52,7 +52,8 @@ export class TextRefNode extends TextNode {
   /** Style the span the base TextNode mounts. */
   override createDOM(config: EditorConfig): HTMLElement {
     const el = super.createDOM(config)
-    el.className = clsx(el.className, COMPOSER_REFERENCE_CLASS, 'inline-block max-w-full', this.getTextContent().startsWith('/') && 'cursor-pointer')
+    const command = this.getTextContent().startsWith('/')
+    el.className = clsx(el.className, 'inline-block max-w-full', command ? [COMPOSER_COMMAND_CLASS, 'cursor-pointer'] : COMPOSER_REFERENCE_CLASS)
     el.setAttribute('spellcheck', 'false')
     el.setAttribute('data-composer-text-ref', '')
     return el

@@ -23,7 +23,6 @@ const styles = {
   reason: 'ml-0 mr-8.5 mt-1 mb-0.5 text-xs leading-4.5 text-muted-foreground wrap-anywhere',
   addRow: 'flex gap-2 mt-0.5',
   input: `flex-1 min-w-0 h-8.5 px-3 py-0 [&::placeholder]:text-muted-foreground
-    focus-visible:[border-color:var(--primary)]
     disabled:text-muted-foreground disabled:cursor-default
     [&[aria-invalid='true']]:[border-color:var(--destructive)]`,
   add: 'flex-none h-8.5 px-3.5 py-0',

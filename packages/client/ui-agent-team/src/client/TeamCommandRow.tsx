@@ -1,6 +1,5 @@
 /** Read-only historical /team failures and fallback output. */
-import { useCallback, useState } from 'react'
-import { DisclosureRow, IconAgentsOutlineRegular, TextShimmer } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { TraceLine, TraceIcon, TraceTitle, TraceCollapsible, TraceCollapsibleTrigger, TraceCollapsibleContent, UiCodeBlock, CodeBlockContent, IconAgentsOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from '@deepseek-ai/dsh-client-ui-chat/client'
 import { assertNever } from '@deepseek-ai/dsh-util-values'
@@ -32,34 +31,28 @@ function commandSummary(node: TeamCommandRowProps['node'], t: TeamCommandRowProp
  * @returns an outcome row; recorded failures and multiline output remain expandable.
  */
 export function TeamCommandRow({ node, t }: Pick<TeamCommandRowProps, 'node' | 't'>) {
-  const [expanded, setExpanded] = useState(false)
   const running = node.outcome === null
   const failed = node.outcome?.kind === 'error'
   const summary = commandSummary(node, t)
   const body = node.outcome?.text
   const expandable = body !== undefined && body !== '' && (failed || body.includes('\n'))
-  const toggleExpanded = useCallback(() => { setExpanded(value => !value) }, [])
+  const line = (
+    <TraceLine {...(running ? { status: 'running' as const } : failed ? { status: 'error' as const } : {})}>
+      <TraceIcon>{TEAM_ICON}</TraceIcon>
+      <TraceTitle>{t('command.title')}</TraceTitle>
+      <span className="truncate">{summary}</span>
+    </TraceLine>
+  )
   return (
     <div className="my-1" data-team-command data-state={running ? 'running' : failed ? 'error' : 'ok'} aria-busy={running || undefined}>
-      <DisclosureRow
-        icon={TEAM_ICON}
-        title={t('command.title')}
-        titleClassName="font-medium text-foreground"
-        running={running}
-        open={expanded && expandable}
-        expandable={expandable}
-        expandOnRowClick
-        keepContentWhenOpen
-        onToggle={toggleExpanded}
-        collapsedContent={(
-          <>
-            <span className="mx-1 size-1 shrink-0 rounded-full bg-current opacity-40" data-shimmer-decoration aria-hidden />
-            <span className="min-w-0 truncate text-sm text-muted-foreground data-[error]:text-destructive" data-error={failed || undefined}><TextShimmer>{summary}</TextShimmer></span>
-          </>
-        )}
-      >
-        <pre className="m-0 overflow-x-auto whitespace-pre-wrap rounded-xl bg-muted/50 px-3 py-2 font-mono text-xs leading-relaxed text-foreground data-[error]:text-destructive" data-error={failed || undefined}>{body}</pre>
-      </DisclosureRow>
+      {expandable ? (
+        <TraceCollapsible>
+          <TraceCollapsibleTrigger>{line}</TraceCollapsibleTrigger>
+          <TraceCollapsibleContent>
+            <UiCodeBlock size="sm"><CodeBlockContent wrap className="max-h-64">{body}</CodeBlockContent></UiCodeBlock>
+          </TraceCollapsibleContent>
+        </TraceCollapsible>
+      ) : line}
     </div>
   )
 }

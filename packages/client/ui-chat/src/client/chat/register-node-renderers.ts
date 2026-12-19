@@ -32,7 +32,7 @@ export function registerChatNodeRenderers(
     locale: NS,
   }, ReasoningContent))
   ctx.slots.inject('conversation.chat.reasoning.body', () => ctx.slots.register({
-    name: 'conversation.chat.reasoning.body',
+    name: 'conversation.chat.reasoning.body', locale: NS,
     priority: 100,
   }, DefaultReasoningBody))
   ctx.slots.inject('conversation.chat.node', () => ctx.slots.register({

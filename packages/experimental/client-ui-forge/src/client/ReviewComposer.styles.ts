@@ -9,7 +9,7 @@ const styles = {
   title: 'mb-3 text-muted-foreground wrap-anywhere',
   input: `block box-border w-full h-22 min-h-22 [contain:strict] px-3 py-2.5 resize-y
     [&::placeholder]:text-muted-foreground
-    focus:[border-color:var(--primary)] [.ling-review-composer-root_&]:p-0`,
+    [.ling-review-composer-root_&]:p-0`,
   actions: 'flex flex-wrap items-center justify-end gap-2 pt-2.5 mt-2.5 [border-top:1px_solid_var(--border)]',
   cancel: 'me-auto',
   error: 'mt-2 text-destructive wrap-anywhere',

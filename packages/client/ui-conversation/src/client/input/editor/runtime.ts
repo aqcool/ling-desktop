@@ -18,8 +18,8 @@ import type { CommandClaim } from '../../contract/input.ts'
 import { QuoteNode, $createQuoteNode, $isQuoteNode, REMOVE_QUOTE_COMMAND } from './QuoteNode.tsx'
 import type { QuoteNodeLabels } from './QuoteNode.tsx'
 import { registerReferenceActivation } from './reference-activation.ts'
-import { ReferenceChipNode, $createReferenceChipNode } from './chip-node.tsx'
-import { CommandChipNode, $createCommandChipNode, registerCommandChipSeat } from './command-chip-node.tsx'
+import { ReferenceChipNode, $createReferenceChipNode, $isReferenceChipNode, REMOVE_CHIP_COMMAND } from './chip-node.tsx'
+import { CommandChipNode, $createCommandChipNode, $isCommandChipNode, registerCommandChipSeat } from './command-chip-node.tsx'
 import { registerCommandChipSelection } from './command-chip-selection.ts'
 import { registerTextRefDecoration, rescanTextRefs, TextRefNode } from './text-ref.ts'
 import type { EditorProjection } from './projection.ts'
@@ -108,7 +108,8 @@ export class DraftEditorRuntime {
     const unregister = mergeRegister(
       registerPlainText(this.editor),
       this.editor.registerNodeTransform(QuoteNode, (node) => { node.setLabels(this.deps.quoteLabels()) }),
-      this.editor.registerCommand(REMOVE_QUOTE_COMMAND, key => this.removeQuote(key), COMMAND_PRIORITY_CRITICAL),
+      this.editor.registerCommand(REMOVE_CHIP_COMMAND, key => this.editor.isEditable() && this.removeChip(key), COMMAND_PRIORITY_CRITICAL),
+      this.editor.registerCommand(REMOVE_QUOTE_COMMAND, key => this.removeChip(key), COMMAND_PRIORITY_CRITICAL),
       this.editor.registerCommand(KEY_BACKSPACE_COMMAND, event => this.deleteAdjacentQuote(event, true), COMMAND_PRIORITY_BEFORE_CRITICAL),
       this.editor.registerCommand(KEY_DELETE_COMMAND, event => this.deleteAdjacentQuote(event, false), COMMAND_PRIORITY_BEFORE_CRITICAL),
       this.editor.registerCommand(BLUR_COMMAND, () => {
@@ -399,10 +400,10 @@ export class DraftEditorRuntime {
     return applied
   }
 
-  /** Remove one quote node and leave the editor caret at its former position. */
-  private removeQuote(key: NodeKey): boolean {
+  /** Remove an atomic chip and leave the editor caret at its former position. */
+  private removeChip(key: NodeKey): boolean {
     const node = $getNodeByKey(key)
-    if (!$isQuoteNode(node)) return false
+    if (!$isQuoteNode(node) && !$isReferenceChipNode(node) && !$isCommandChipNode(node)) return false
     const parent = node.getParent()
     const offset = node.getIndexWithinParent()
     const separator = node.getNextSibling()
@@ -434,7 +435,7 @@ export class DraftEditorRuntime {
     }
     if (!$isQuoteNode(adjacent)) return false
     event.preventDefault()
-    return this.removeQuote(adjacent.getKey())
+    return this.removeChip(adjacent.getKey())
   }
 
   /**

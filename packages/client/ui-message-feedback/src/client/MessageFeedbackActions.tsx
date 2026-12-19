@@ -16,7 +16,7 @@ import type { MessageFeedbackRating } from '@deepseek-ai/dsh-message-feedback/ty
 import type { MessageFeedbackActionFailure } from './controller.ts'
 import type { MessageFeedbackActionProps } from './slots.ts'
 
-const ACTION_BTN = 'inline-flex size-7 items-center justify-center p-0 duration-150 disabled:cursor-not-allowed disabled:opacity-45 data-[active]:bg-accent data-[active]:text-foreground '
+const ACTION_BTN = 'size-6 text-muted-foreground data-[active]:text-foreground data-[read-aloud=playing]:text-foreground disabled:cursor-not-allowed disabled:opacity-45'
 
 /**
  * One message's feedback controls, rendered only while the current Peer may

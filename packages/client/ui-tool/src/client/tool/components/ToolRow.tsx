@@ -1,9 +1,9 @@
 import { Fragment, memo, useCallback, useMemo, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
 import clsx from 'clsx'
 import {
-  AiToolCalls, UiButton,
-  CodeBlock, DiffBlock, DisclosureRow, InspectButton, ReadBlock, SearchBlock,
-  AiTerminal, TerminalBlock, TextShimmer, WebBlock,
+  Trace, TraceLine, TraceTitle, TraceIcon, TraceCollapsible, TraceCollapsibleTrigger, TraceCollapsibleContent, UiButton,
+  CodeBlock, DiffBlock, InspectButton, ReadBlock, SearchBlock,
+  UiCodeBlock, CodeBlockContent, TerminalBlock, WebBlock,
   diffTotals,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { ContextMenuTriggerProps } from '@deepseek-ai/dsh-client-ui-context-menu/client'
@@ -30,7 +30,6 @@ import { ToolDetails, type ToolDetailsModel } from './ToolDetails.tsx'
 import { ExitCodeBadge } from './ExitCodeBadge.tsx'
 
 export const TOOL_ROW_ROOT_CLASS = 'flex flex-col'
-export const TOOL_ROW_LEADING_CLASS = 'shrink-0'
 export const TOOL_ROW_SEP_CLASS = 'mx-2 size-0.5 flex-none rounded-xs bg-muted-foreground'
 export const TOOL_ROW_SUMMARY_CLASS = 'min-w-0 flex-1 truncate text-[length:max(0.625rem,calc(var(--dsh-content-font-size,var(--text-sm))_-_0.125rem))] leading-normal'
 export const TOOL_ROW_ERROR_SUMMARY_CLASS = 'text-destructive'
@@ -244,11 +243,7 @@ export const ToolRow = memo(function ToolRow({
   const outputText = output ?? null
   const card = askQuestionBody ?? terminalBody ?? diffBody ?? readBody ?? imageBody ?? searchBody ?? webBody ?? detailsBody
   const expandable = state !== 'preparing' && (inputRaw !== null || outputText !== null || card !== null)
-  // Only the native disclosure owns generic calls. Rich cards, code and links
-  // retain their DSH interactions and lazy rendering.
-  const nativeCall = callId !== undefined && toolName !== undefined && toolName !== '' && card === null && variant !== 'code'
-    && !filePath && !href && !fileTargets?.length && state !== 'stopped'
-  const open = (nativeCall || expanded) && expandable
+  const open = expanded && expandable
   const bodyText = useMemo(
     () => open && card === null && inputRaw !== null ? formatToolBody(variant, inputRaw) : null,
     [card, inputRaw, open, variant],
@@ -273,8 +268,6 @@ export const ToolRow = memo(function ToolRow({
     }
     : undefined, [filePath, filePathLine, onOpenFile, settledWithCue])
   const linkHref = settledWithCue ? undefined : href
-  // Per-file links appear only on a successful result: TextShimmer accepts no
-  // buttons, so running and failed rows keep the plain summary text.
   const openTarget = state === 'ok' && fileTargets?.some(target => target.filePath !== undefined) === true
     ? onOpenFile : undefined
   // Keep Enter/Space on the focused path or URL link from bubbling to the row's
@@ -327,7 +320,7 @@ export const ToolRow = memo(function ToolRow({
             onClick={openFile}
             {...buttonHandlers}
           >
-            <TextShimmer>{summaryText}</TextShimmer>
+            {summaryText}
           </UiButton>
         ) : exitLabel === null && linkHref !== undefined ? (
           <a
@@ -342,7 +335,7 @@ export const ToolRow = memo(function ToolRow({
               urlContextMenuProps?.onKeyDown?.(event)
             }}
           >
-            <TextShimmer>{summaryText}</TextShimmer>
+            {summaryText}
           </a>
         ) : (
           <span
@@ -352,17 +345,17 @@ export const ToolRow = memo(function ToolRow({
               exitLabel === null && state === 'stopped' && TOOL_ROW_STOPPED_SUMMARY_CLASS,
             )}
           >
-            <TextShimmer>{summaryText}</TextShimmer>
+            {summaryText}
           </span>
         )}
         {exitLabel !== null && <ExitCodeBadge label={exitLabel} />}
         {suffix !== null && (
-          <TextShimmer className={SUMMARY_SUFFIX_CLASS}>{suffix}</TextShimmer>
+          <span className={SUMMARY_SUFFIX_CLASS}>{suffix}</span>
         )}
         {totals !== null && (
-          <TextShimmer className={clsx(SUMMARY_SUFFIX_CLASS, 'ml-2.5 translate-y-[1px] font-[family-name:var(--font-mono)] text-[calc(max(0.625rem,calc(var(--dsh-content-font-size,var(--text-sm))_-_0.125rem))-2px)]')}>
+          <span className={clsx(SUMMARY_SUFFIX_CLASS, 'ml-2.5 translate-y-[1px] font-[family-name:var(--font-mono)] text-[calc(max(0.625rem,calc(var(--dsh-content-font-size,var(--text-sm))_-_0.125rem))-2px)]')}>
             <span className={clsx('group-aria-expanded/row:text-green-500 [@media(hover:hover)]:group-hover/row:text-green-500', hasFileTargets && '[@media(hover:hover)]:group-not-aria-expanded/row:group-has-[button:hover]/row:text-inherit')}>{`+${totals.added}`}</span>{' '}<span className={clsx('group-aria-expanded/row:text-destructive [@media(hover:hover)]:group-hover/row:text-destructive', hasFileTargets && '[@media(hover:hover)]:group-not-aria-expanded/row:group-has-[button:hover]/row:text-inherit')}>{`-${totals.removed}`}</span>
-          </TextShimmer>
+          </span>
         )}
       </>
     )
@@ -374,16 +367,16 @@ export const ToolRow = memo(function ToolRow({
         ? <AskQuestionCard card={askQuestionBody} />
         : terminalBody !== null
           ? (
-            terminalBody.foreground !== undefined
-              ? <AiTerminal {...terminalBody.foreground} />
+            terminalBody.transcript !== undefined
+              ? <UiCodeBlock size="sm"><CodeBlockContent wrap className="max-h-64">{terminalBody.transcript}</CodeBlockContent></UiCodeBlock>
               : (
-                  <TerminalBlock
-                    {...terminalBody.card}
-                    maxLines={Infinity}
-                    labels={terminalLabels}
-                    className={TOOL_ROW_TERMINAL_CLASS}
-                  />
-                )
+                <TerminalBlock
+                  {...terminalBody.card}
+                  maxLines={Infinity}
+                  labels={terminalLabels}
+                  className={TOOL_ROW_TERMINAL_CLASS}
+                />
+              )
           )
           : diffBody !== null
             ? (
@@ -493,43 +486,24 @@ export const ToolRow = memo(function ToolRow({
     imageBody, renderSlot, loadImage, searchBody, searchLabels, webBody, webLabels, inspect, t, onOpenFile,
     variant, bodyText, cardBody, outputText, state,
   ])
-  if (nativeCall) {
-    return (
-      <div data-inspect-scope data-tool={toolName} data-state={state} data-variant={variant}>
-        <AiToolCalls
-          className="peer"
-          calls={[{
-            id: callId, tool: toolName, icon, running: title, done: title, detail: summary,
-            state: state === 'preparing' ? 'input-streaming' : state === 'running' ? 'input-available'
-              : state === 'ok' ? 'output-available' : 'output-error',
-            ...(state === 'error' ? { error: errorSummary ?? t('row.failed') } : {}),
-          }]}
-        />
-        {expandedContent && (
-          <div className="hidden peer-has-[[aria-expanded=true]]:block">{expandedContent}</div>
-        )}
-      </div>
-    )
-  }
+  const heading = (
+    <TraceLine {...(running ? { status: 'running' as const } : state === 'error' ? { status: 'error' as const } : {})}>
+      <TraceIcon>{icon}</TraceIcon>
+      <TraceTitle>{title}</TraceTitle>
+    </TraceLine>
+  )
   return (
-    <div className={TOOL_ROW_ROOT_CLASS} data-inspect-scope data-variant={variant} data-tool={toolName} data-state={state}>
+    <Trace data-inspect-scope data-call-id={callId} data-variant={variant} data-tool={toolName} data-state={state}>
       {status !== null && <span className={TOOL_ROW_VISUALLY_HIDDEN_CLASS}>{status}</span>}
-      <DisclosureRow
-        rowClassName={clsx('group/row', hasFileTargets && '[@media(hover:hover)]:has-[button:hover]:text-muted-foreground')}
-        leadingClassName={TOOL_ROW_LEADING_CLASS}
-        titleClassName={toolName?.startsWith('cordis_') ? 'font-medium' : 'font-normal'}
-        icon={icon}
-        title={title}
-        running={running}
-        open={open}
-        expandable={expandable}
-        expandOnRowClick
-        keepContentWhenOpen
-        onToggle={toggleExpand}
-        collapsedContent={collapsedContent}
-      >
-        {expandedContent}
-      </DisclosureRow>
-    </div>
+      <TraceCollapsible open={open} onOpenChange={toggleExpand}>
+        <div className="group/row relative flex min-w-0 items-center text-muted-foreground [&_a]:relative [&_button:not([data-slot=trace-collapsible-trigger])]:relative">
+          {expandable ? (
+            <TraceCollapsibleTrigger className="after:absolute after:inset-0">{heading}</TraceCollapsibleTrigger>
+          ) : heading}
+          {collapsedContent}
+        </div>
+        <TraceCollapsibleContent>{expandedContent}</TraceCollapsibleContent>
+      </TraceCollapsible>
+    </Trace>
   )
 })

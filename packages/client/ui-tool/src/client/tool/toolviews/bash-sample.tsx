@@ -2,7 +2,8 @@ import { memo, useMemo } from 'react'
 import type { Context } from '@deepseek-ai/cordis'
 import clsx from 'clsx'
 import {
-  CommandText, DisclosureRow, IconApiOutlineRegular, InspectButton, AiTerminal, TerminalBlock, TextShimmer,
+  CommandText, TraceLine, TraceIcon, TraceTitle, TraceCollapsible, TraceCollapsibleTrigger, TraceCollapsibleContent,
+  IconApiOutlineRegular, InspectButton, UiCodeBlock, CodeBlockContent, TerminalBlock,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ToolCallViewProps } from '../../contract/slots.ts'
@@ -98,7 +99,7 @@ export const BashRow = memo(function BashRow({ toolName, block, sessionId, useSe
         exitLabel === null && state === 'error' && TOOL_ROW_ERROR_SUMMARY_CLASS,
         exitLabel === null && state === 'stopped' && TOOL_ROW_STOPPED_SUMMARY_CLASS,
       )}>
-        <TextShimmer>{settlementLine ?? normalSummary}</TextShimmer>
+        {settlementLine ?? normalSummary}
       </span>
       {exitLabel !== null && <ExitCodeBadge label={exitLabel} />}
     </>
@@ -109,16 +110,16 @@ export const BashRow = memo(function BashRow({ toolName, block, sessionId, useSe
       <div className={TOOL_ROW_BODY_WRAP_CLASS}>
         {terminal !== null
           ? (
-            terminal.foreground !== undefined
-              ? <AiTerminal {...terminal.foreground} />
+            terminal.transcript !== undefined
+              ? <UiCodeBlock size="sm"><CodeBlockContent wrap className="max-h-64">{terminal.transcript}</CodeBlockContent></UiCodeBlock>
               : (
-                  <TerminalBlock
-                    {...terminal.card}
-                    maxLines={Infinity}
-                    labels={labels}
-                    className={TOOL_ROW_TERMINAL_CLASS}
-                  />
-                )
+                <TerminalBlock
+                  {...terminal.card}
+                  maxLines={Infinity}
+                  labels={labels}
+                  className={TOOL_ROW_TERMINAL_CLASS}
+                />
+              )
           )
           : (
             <div className={TOOL_ROW_IO_CARD_CLASS}>
@@ -149,22 +150,22 @@ export const BashRow = memo(function BashRow({ toolName, block, sessionId, useSe
       </div>
     )
   }, [background, body, inspect, labels, model.output, open, state, t, terminal])
+  const line = (
+    <TraceLine {...(running ? { status: 'running' as const } : state === 'error' ? { status: 'error' as const } : {})}>
+      <TraceIcon>{BASH_ICON}</TraceIcon>
+      <TraceTitle>{t(model.titleKey)}</TraceTitle>
+      {collapsedContent}
+    </TraceLine>
+  )
   return (
     <div className={TOOL_ROW_ROOT_CLASS} data-inspect-scope data-sample="bash" data-variant="bash" data-state={state}>
       {status !== null && <span className={TOOL_ROW_VISUALLY_HIDDEN_CLASS}>{status}</span>}
-      <DisclosureRow
-        icon={BASH_ICON}
-        title={t(model.titleKey)}
-        running={running}
-        open={open}
-        expandable={expandable}
-        expandOnRowClick
-        keepContentWhenOpen
-        onToggle={toggleExpand}
-        collapsedContent={collapsedContent}
-      >
-        {expandedContent}
-      </DisclosureRow>
+      {expandable ? (
+        <TraceCollapsible open={open} onOpenChange={toggleExpand}>
+          <TraceCollapsibleTrigger>{line}</TraceCollapsibleTrigger>
+          <TraceCollapsibleContent>{expandedContent}</TraceCollapsibleContent>
+        </TraceCollapsible>
+      ) : line}
     </div>
   )
 })

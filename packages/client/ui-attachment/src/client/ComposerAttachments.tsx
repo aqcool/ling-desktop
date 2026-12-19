@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type {
   ComposerAttachment, ComposerAttachmentsProps, ComposerImageAttachment,
 } from '@deepseek-ai/dsh-client-ui-conversation/client'
-import { TooltipContent, TooltipTrigger, UiTooltip, UiButton, IconCloseFillRegular, IconRefreshOutlineRegular, IconWarningOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { TooltipContent, TooltipTrigger, UiTooltip, UiButton, Attachment, AttachmentAction, IconCloseOutlineRegular, IconRefreshOutlineRegular, IconWarningOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { AttachmentRail } from '../AttachmentRail.tsx'
 import type { AttachmentRailItem } from '../AttachmentRail.tsx'
 import { DropOverlay } from '../DropOverlay.tsx'
@@ -12,15 +12,13 @@ import { attachmentRailLabels, dropOverlayLabels, fileCardLabels, lightboxLabels
 import { installDocumentDropEvents } from './drop-events.ts'
 import type { InjectFace } from '@deepseek-ai/dsh-client-ui-slots/client'
 
-const RAIL_CLASS = '-mb-1.5 min-w-0 px-2.5 pt-0.5'
-const IMAGE_ITEM_CLASS = 'group relative size-16'
-const THUMBNAIL_CLASS = 'size-16 cursor-zoom-in overflow-hidden p-0 [&_img]:block [&_img]:size-full [&_img]:object-cover'
+const RAIL_CLASS = 'w-full min-w-0 px-3 pt-3'
+const THUMBNAIL_CLASS = 'relative flex h-6 max-w-44 cursor-zoom-in items-center justify-start gap-1.5 overflow-hidden rounded-md p-0 text-xs font-normal [&_img]:block [&_img]:size-4 [&_img]:shrink-0 [&_img]:rounded-[4px] [&_img]:ring-1 [&_img]:ring-border [&_img]:object-cover'
 const THUMBNAIL_FAILED_CLASS = 'cursor-pointer border-destructive [&_img]:opacity-40'
 const THUMBNAIL_REFUSED_CLASS = 'cursor-default'
-const FAILURE_GLYPH_CLASS = 'absolute inset-0 grid place-items-center text-destructive'
+const FAILURE_GLYPH_CLASS = 'absolute left-0 grid size-4 place-items-center rounded bg-background/85 text-destructive'
 const PROGRESS_TRACK_CLASS = 'pointer-events-none absolute inset-x-2 bottom-1.5 h-0.5 overflow-hidden rounded-xs bg-muted'
 const PROGRESS_BAR_CLASS = 'block h-full w-[35%] rounded-[inherit] bg-primary'
-const REMOVE_CLASS = 'absolute top-1 right-1 z-[1] grid size-[18px] place-items-center p-0 opacity-0 transition-opacity duration-200 ease-in-out  focus-visible:opacity-100 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:none),(pointer:coarse)]:opacity-100 motion-reduce:transition-none'
 
 /** Rail item retaining its browser-owned attachment for callbacks. */
 interface ComposerRailItem extends AttachmentRailItem {
@@ -78,7 +76,7 @@ function ComposerRailCard({ attachment, uploads, t, uploadFailureText, onRemove,
   const openOriginalHandlers = { onClick: () => { onOpenPreview(attachment) } }
   const removeHandlers = { onClick: () => { onRemove(attachment.id) } }
   return (
-    <div className={IMAGE_ITEM_CLASS}>
+    <Attachment size="sm" className="max-w-60 flex-nowrap" state={upload?.status === 'uploading' ? 'uploading' : upload?.status === 'error' ? 'error' : 'done'}>
       {refusal !== undefined
         ? (
           <UiTooltip delayMs={300} openOnClick>
@@ -89,6 +87,7 @@ function ComposerRailCard({ attachment, uploads, t, uploadFailureText, onRemove,
                 aria-label={refusal}
               >
                 <img src={attachment.previewUrl} alt="" />
+                <span className="truncate">{name}</span>
                 <span className={FAILURE_GLYPH_CLASS} aria-hidden><IconWarningOutlineRegular size={16} /></span>
               </UiButton>
             </TooltipTrigger>
@@ -106,6 +105,7 @@ function ComposerRailCard({ attachment, uploads, t, uploadFailureText, onRemove,
                   {...retryHandlers}
                 >
                   <img src={attachment.previewUrl} alt="" />
+                  <span className="truncate">{name}</span>
                   <span className={FAILURE_GLYPH_CLASS} aria-hidden><IconRefreshOutlineRegular size={16} /></span>
                 </UiButton>
               </TooltipTrigger>
@@ -120,7 +120,8 @@ function ComposerRailCard({ attachment, uploads, t, uploadFailureText, onRemove,
               aria-busy={upload?.status === 'uploading'}
               {...openOriginalHandlers}
             >
-              <img src={attachment.previewUrl} alt={name} />
+              <img src={attachment.previewUrl} alt="" />
+              <span className="truncate">{name}</span>
             </UiButton>
           )}
       {upload?.status === 'uploading' && (
@@ -136,15 +137,13 @@ function ComposerRailCard({ attachment, uploads, t, uploadFailureText, onRemove,
           />
         </span>
       )}
-      <UiButton variant="ghost" size="icon-sm"
-        type="button"
-        className={REMOVE_CLASS}
+      <AttachmentAction type="button"
         aria-label={t('image.remove', { name })}
         {...removeHandlers}
       >
-        <IconCloseFillRegular size={12} />
-      </UiButton>
-    </div>
+        <IconCloseOutlineRegular size={12} />
+      </AttachmentAction>
+    </Attachment>
   )
 }
 

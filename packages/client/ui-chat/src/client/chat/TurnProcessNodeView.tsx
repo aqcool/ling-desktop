@@ -1,5 +1,5 @@
 import { memo } from 'react'
-import { UiButton, IconChevronDownOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, TraceLine, TraceTitle, IconChevronDownOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { ChatNodeViewProps } from '../contract/slots.ts'
 import { turnProcessAlwaysOpen } from '../contract/turn-process.ts'
 import { formatRunDuration } from './message-chrome.ts'
@@ -50,12 +50,14 @@ export const TurnProcessNodeView = memo(function TurnProcessNodeView({
         aria-expanded={turnProcess.hasContent ? open : undefined}
         {...buttonHandlers}
       >
-        <span className="inline-flex items-baseline gap-0.5">
-          {label}
-          {duration?.map((part, index) => (
-            <span key={index} className={part.numeric ? 'tabular-nums' : undefined}>{part.text}</span>
-          ))}
-        </span>
+        <TraceLine {...(reason === 'error' && { status: 'error' as const })}>
+          <TraceTitle>
+            {label}
+            {duration?.map((part, index) => (
+              <span key={index} className={part.numeric ? 'tabular-nums' : undefined}>{part.text}</span>
+            ))}
+          </TraceTitle>
+        </TraceLine>
         {canCollapse && (
           <IconChevronDownOutlineRegular
             className={open ? 'size-3.5 shrink-0 rotate-180 transition-transform duration-150' : 'size-3.5 shrink-0 transition-transform duration-150'}

@@ -9,7 +9,7 @@
  * are mousedown-handled and the highlight is exposed via
  * aria-activedescendant on the listbox). A row reads title, then the
  * command-name alias when the title is not the name in another letter case
- * (a localized title), then the description right-aligned. A source publishing crumbs gets a breadcrumb
+ * (a localized title), then the inline description. A source publishing crumbs gets a breadcrumb
  * header pinned above the scrolling list.
  */
 import { Command, CommandList, CommandItem, CommandGroup, Kbd, UiButton, Popover, PopoverAnchor, PopoverContent, preservePanelFocus, pulseMotion } from '@deepseek-ai/dsh-client-ui-primitives/client'
@@ -20,17 +20,16 @@ import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { MenuViewInjected } from './slots.ts'
 import type { MenuKey } from './locales.ts'
 
-const MENU_CLASS = 'w-(--radix-popover-trigger-width) z-[1100] box-border flex max-h-[400px] flex-col overflow-hidden p-1 data-[overflow-below]:after:pointer-events-none data-[overflow-below]:after:absolute data-[overflow-below]:after:right-[14px] data-[overflow-below]:after:bottom-1 data-[overflow-below]:after:left-1 data-[overflow-below]:after:h-4 data-[overflow-below]:after:bg-[linear-gradient(to_bottom,transparent,var(--popover))] data-[overflow-below]:after:content-[""]'
-const VIEWPORT_CLASS = 'flex min-h-0 flex-col overflow-y-auto'
-const SECTION_TITLE_CLASS = 'min-h-[23px] flex-none px-2 pt-[5px] pb-0.5 text-xs font-medium leading-4 text-muted-foreground not-first:mt-[3px]'
-const ITEM_ICON_CLASS = 'inline-flex size-[14px] flex-none items-center justify-center text-muted-foreground [&_svg]:size-[14px]'
-const ITEM_NAME_CLASS = 'max-w-[40%] flex-none truncate'
-const ITEM_ALIAS_CLASS = 'max-w-[20%] flex-none truncate text-xs leading-4.5 text-muted-foreground'
-const ITEM_DESCRIPTION_CLASS = 'min-w-0 flex-1 truncate text-right text-xs leading-4.5 text-muted-foreground'
+const MENU_CLASS = 'z-[1100] flex max-h-[min(400px,var(--radix-popover-content-available-height))] w-(--radix-popover-trigger-width) flex-col overflow-hidden p-0'
+const VIEWPORT_CLASS = 'min-h-0 max-h-none overflow-y-auto overscroll-contain [scrollbar-width:thin]'
+const SECTION_TITLE_CLASS = 'px-2.5 pt-1.5 pb-1 text-[11px] leading-4 text-muted-foreground'
+const ITEM_ICON_CLASS = 'inline-flex size-4 shrink-0 items-center justify-center [&_svg]:size-4 [&_svg]:text-inherit!'
+const ITEM_NAME_CLASS = 'max-w-[45%] shrink-0 truncate text-sm text-foreground'
+const ITEM_ALIAS_CLASS = 'max-w-[20%] shrink-0 truncate text-xs text-muted-foreground'
+const ITEM_DESCRIPTION_CLASS = 'min-w-0 flex-1 truncate text-xs text-muted-foreground'
 const TRAILING_CLASS = 'ml-auto inline-flex flex-none items-center gap-[3px]'
 const DRILL_HINT_TEXT_CLASS = 'whitespace-nowrap text-xs leading-4 text-muted-foreground'
 const DRILL_HINT_CLASS = 'px-1 font-[inherit] leading-4'
-const GROUP_TITLE_CLASS = 'px-2 py-1.5 text-xs leading-[15px] text-muted-foreground'
 const SKELETON_ROW_CLASS = 'box-border flex min-h-[34px] items-center px-2 py-1.5'
 const SKELETON_BAR_CLASS = 'h-[18px]  rounded-sm bg-muted'
 const CRUMBS_CLASS = 'mb-0.5 flex flex-none flex-wrap items-center gap-0.5 border-b border-b-border px-[3px] pt-[3px] pb-[5px]'
@@ -113,12 +112,14 @@ export function MenuView({ menu, headers, onPick, onCrumb, onHover, onDismiss, t
     return () => { document.removeEventListener('pointerdown', onPointerDown, true) }
   }, [state.open, onDismiss])
   if (!state.open) return null
+  const mention = state.hit?.trigger === '@'
+  const query = state.hit?.query.toLowerCase() ?? ''
   return (
     // The listbox role sits on the scrolling viewport, not this shell: a
     // breadcrumb header is not an option, and a listbox may not carry one.
     <Popover open>
       <PopoverAnchor ref={anchorRef} className="pointer-events-none absolute inset-x-0 top-0 h-0" />
-      <PopoverContent side="top" align="start" sideOffset={4} collisionPadding={12}
+      <PopoverContent side="top" align="start" sideOffset={8} collisionPadding={12}
         onOpenAutoFocus={preservePanelFocus} onCloseAutoFocus={preservePanelFocus}
         ref={listRef}
         className={MENU_CLASS}
@@ -126,6 +127,7 @@ export function MenuView({ menu, headers, onPick, onCrumb, onHover, onDismiss, t
         data-trigger-menu=""
         data-overflow-below={hasOverflowBelow || undefined}
       >
+        {mention && <div className={SECTION_TITLE_CLASS}>{t('context.add')}</div>}
         {state.groups.map((group) => {
           const trail = crumbs.get(group.source)
           return trail === undefined ? null : (
@@ -156,7 +158,7 @@ export function MenuView({ menu, headers, onPick, onCrumb, onHover, onDismiss, t
             </nav>
           )
         })}
-        <Command shouldFilter={false} disablePointerSelection vimBindings={false} className="h-auto min-h-0"
+        <Command shouldFilter={false} disablePointerSelection vimBindings={false} className="h-auto min-h-0 bg-transparent"
           label={t('suggestions.aria')} value={highlight === null ? '' : optionId(highlight.source, highlight.index)}>
           <CommandList ref={viewportRef} className={VIEWPORT_CLASS} label={t('suggestions.aria')}
             onScroll={updateOverflowHint}
@@ -164,13 +166,13 @@ export function MenuView({ menu, headers, onPick, onCrumb, onHover, onDismiss, t
             {state.groups.map(group => (group.status === 'ready' && group.items.length === 0)
               ? null
               : (
-                <CommandGroup key={group.source} value={group.source}>
+                <CommandGroup className="p-0" key={group.source} value={group.source}>
                   {/* Source names key the dictionary open-endedly: the lookup chain
                       returns an unknown key verbatim, so an unregistered source
                       shows its raw name — hence the cast past the typed key union. */}
                   {group.showGroupTitle === false || group.items.some(item => item.section !== undefined)
                     ? null
-                    : <div className={GROUP_TITLE_CLASS} role="presentation" data-source={group.source}>{t(group.source as MenuKey)}</div>}
+                    : <div className={SECTION_TITLE_CLASS} role="presentation" data-source={group.source}>{t(group.source as MenuKey)}</div>}
                   {group.status === 'pending' && group.items.length === 0
                     ? (
                       <div role="status" aria-label={t('loading')} data-source={group.source}>
@@ -180,6 +182,8 @@ export function MenuView({ menu, headers, onPick, onCrumb, onHover, onDismiss, t
                     )
                     : group.items.map((item, index) => {
                       const active = highlight !== null && highlight.source === group.source && highlight.index === index
+                      const label = item.label ?? item.name
+                      const match = query ? label.toLowerCase().indexOf(query) : -1
                       const buttonHandlers = {
                         onMouseDown: (ev) => {
                           ev.preventDefault()
@@ -200,7 +204,7 @@ export function MenuView({ menu, headers, onPick, onCrumb, onHover, onDismiss, t
                             ? <div className={SECTION_TITLE_CLASS} role="presentation">{item.section}</div>
                             : null}
                           <div className="flex items-center gap-1">
-                            <CommandItem ref={active ? activeRef : undefined} value={optionId(group.source, index)} className="min-w-0 flex-1"
+                            <CommandItem ref={active ? activeRef : undefined} value={optionId(group.source, index)} className="min-w-0 flex-1 cursor-pointer"
                               // mousedown, not click: the textarea keeps focus (combobox
                               // pattern) — preventing default stops the focus steal, and the
                               // pick runs before any blur-driven teardown.
@@ -210,13 +214,17 @@ export function MenuView({ menu, headers, onPick, onCrumb, onHover, onDismiss, t
                             // pointer must not steal it back.
                             >
                               {item.icon !== undefined && (
-                                <span className={ITEM_ICON_CLASS} aria-hidden>
+                                <span className={clsx(ITEM_ICON_CLASS, active
+                                  ? 'text-accent-foreground'
+                                  : 'text-muted-foreground')} aria-hidden>
                                   {typeof item.icon === 'string'
-                                    ? <ReferenceIconRegular kind={item.icon} size={14} />
-                                    : <item.icon size={14} />}
+                                    ? <ReferenceIconRegular kind={item.icon} size={16} />
+                                    : <item.icon size={16} />}
                                 </span>
                               )}
-                              <span className={ITEM_NAME_CLASS}>{item.label ?? item.name}</span>
+                              <span className={ITEM_NAME_CLASS}>
+                                {match < 0 ? label : <>{label.slice(0, match)}<strong className="font-semibold">{label.slice(match, match + query.length)}</strong>{label.slice(match + query.length)}</>}
+                              </span>
                               {item.label !== undefined && item.label.toLowerCase() !== item.name.toLowerCase() && (
                                 <span className={ITEM_ALIAS_CLASS}>{item.name}</span>
                               )}
@@ -246,6 +254,11 @@ export function MenuView({ menu, headers, onPick, onCrumb, onHover, onDismiss, t
               ))}
           </CommandList>
         </Command>
+        <div aria-hidden className="mt-1 hidden shrink-0 items-center gap-3 border-t px-2.5 pt-1.5 pb-1 text-[11px] text-muted-foreground sm:flex">
+          <span className="flex items-center gap-1"><Kbd>↑</Kbd><Kbd>↓</Kbd>{t('keys.move')}</span>
+          <span className="flex items-center gap-1"><Kbd>↵</Kbd>{t('keys.select')}</span>
+          <span className="flex items-center gap-1"><Kbd>esc</Kbd>{t('keys.close')}</span>
+        </div>
       </PopoverContent>
     </Popover>
   )

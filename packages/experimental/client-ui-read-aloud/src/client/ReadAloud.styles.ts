@@ -1,10 +1,6 @@
 /** Tailwind utilities for ReadAloud. */
 const styles = {
-  action: `inline-flex items-center justify-center flex-none w-7
-    h-7 p-1.5 text-muted-foreground
-    [&_svg]:flex-none [&_svg]:w-4
-    [&_svg]:h-4 disabled:opacity-40 disabled:cursor-default
-    data-[read-aloud=playing]:text-primary`,
+  action: 'size-6 text-muted-foreground data-[active]:text-foreground data-[read-aloud=playing]:text-foreground disabled:opacity-40 disabled:cursor-default',
   loading: `inline-flex items-center justify-center w-4 h-4 gap-0.5 [&_i]:w-0.5 [&_i]:h-[5px] [&_i]:rounded-xs
     [&_i]:bg-current [&_i]:opacity-30 motion-reduce:[&_i]:opacity-60`,
   playing: `inline-flex items-center justify-center w-4 h-4 gap-[1.5px] [&_i]:w-[1.5px] [&_i]:rounded-xs

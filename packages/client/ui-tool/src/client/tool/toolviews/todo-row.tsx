@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { AiPlan, IconChecklistOutlineRegular, InspectButton } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { Trace, TraceIcon, CircleCheckIcon, CircleDotIcon, CircleIcon, RouteIcon, TraceLine, TraceTitle, TraceCollapsible, TraceCollapsibleTrigger, TraceCollapsibleContent, IconChecklistOutlineRegular, InspectButton } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { Context } from '@deepseek-ai/cordis'
 import type { HostObservable, InjectFace, PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ToolCallViewProps } from '../../contract/slots.ts'
@@ -62,14 +62,26 @@ export function TodoRow({ toolName, block, inspect, useDisclosure, useTodoHistor
   if (model.state === 'ok' && plan?.initialPlan && plan.items.length > 0) {
     return (
       <div data-inspect-scope data-tool={toolName} data-state={model.state} data-variant={model.variant}>
-        <AiPlan
-          title={[plan.caption, summary.text, suffix].filter(Boolean).join(' · ')}
-          steps={plan.items.map((item, index) => ({
-            id: String(index),
-            title: item.title ?? '',
-            status: item.status?.value === 'completed' ? 'done' : item.status?.value === 'in_progress' ? 'running' : 'pending',
-          }))}
-        />
+        <Trace>
+          <TraceCollapsible defaultOpen>
+            <TraceCollapsibleTrigger>
+              <TraceLine><TraceIcon><RouteIcon /></TraceIcon><TraceTitle>{[plan.caption, summary.text, suffix].filter(Boolean).join(' · ')}</TraceTitle></TraceLine>
+            </TraceCollapsibleTrigger>
+            <TraceCollapsibleContent className="flex flex-col gap-2">
+              {plan.items.map((item, index) => {
+                const status = item.status?.value
+                return (
+                  <TraceLine key={index} {...(status === 'completed' ? {} : { status: status === 'in_progress' ? 'running' as const : 'pending' as const })}>
+                    <TraceIcon>
+                      {status === 'completed' ? <CircleCheckIcon /> : status === 'in_progress' ? <CircleDotIcon /> : <CircleIcon />}
+                    </TraceIcon>
+                    <TraceTitle className="whitespace-normal">{item.title}</TraceTitle>
+                  </TraceLine>
+                )
+              })}
+            </TraceCollapsibleContent>
+          </TraceCollapsible>
+        </Trace>
         {inspect !== undefined && <InspectButton label={t('row.inspect')} onClick={inspect} />}
       </div>
     )

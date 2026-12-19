@@ -3,14 +3,14 @@
 
 import { useId, type ReactNode } from 'react'
 import {
-  TooltipContent, TooltipTrigger, UiTooltip, UiButton, IconBranchOutlineRegular, IconCheckOutlineRegular,
+  TooltipContent, TooltipTrigger, UiTooltip, UiButton, MessageFooter, IconBranchOutlineRegular, IconCheckOutlineRegular,
   IconCopyOutlineRegular, useClipboardCopy,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { ChatViewSlotProps } from '../contract/slots.ts'
 import { formatMessageClock } from './message-chrome.ts'
 import { useCalendarDay } from './use-calendar-day.ts'
 
-const ACTION_BTN = 'inline-flex size-7 items-center justify-center p-0 duration-150 aria-disabled:cursor-not-allowed aria-disabled:opacity-40'
+const ACTION_BTN = 'aria-disabled:cursor-not-allowed aria-disabled:opacity-40'
 
 export interface MessageIconActionsProps {
   /** Plain text the copy action writes. */
@@ -51,18 +51,24 @@ export function MessageIconActions({
   const day = useCalendarDay()
   const reasonId = useId()
   const { copied, onCopy } = useClipboardCopy(text)
+  const alignment = clock === 'start'
+    ? '-mr-1.5 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/user:opacity-100 [@media(hover:hover)]:focus-within:opacity-100'
+    : '-ml-1.5 mt-1.5'
   const clockEl = time === undefined ? null : (
     <span className={clock === 'start' ? 'mr-1.5 text-xs tabular-nums text-muted-foreground' : 'ml-1.5 text-xs tabular-nums text-muted-foreground'}>
       {formatMessageClock(time, t, day)}
     </span>
   )
   return (
-    <div className={className === undefined ? 'mt-1.5 flex items-center gap-0.5' : `mt-1.5 flex items-center gap-0.5 ${className}`} data-clock={clock}>
+    <MessageFooter className={`gap-0.5 px-0 ${alignment} ${className ?? ''}`} data-clock={clock}>
       {clock === 'start' ? clockEl : null}
       <UiTooltip>
         <TooltipTrigger asChild>
-          <UiButton variant="ghost" size="icon-sm" type="button" className={ACTION_BTN} aria-label={copied ? t('copied') : t('copy')} onClick={onCopy}>
-            {copied ? <IconCheckOutlineRegular /> : <IconCopyOutlineRegular />}
+          <UiButton variant="ghost" size="icon-xs" type="button" className={ACTION_BTN} aria-label={copied ? t('copied') : t('copy')} onClick={onCopy}>
+            <span aria-hidden className="relative grid size-3.5 place-items-center">
+              <IconCopyOutlineRegular className={`absolute transition-[opacity,filter] duration-150 motion-reduce:transition-none ${copied ? 'opacity-0 blur-[2px]' : 'opacity-100'}`} />
+              <IconCheckOutlineRegular className={`absolute text-foreground transition-[opacity,filter] duration-150 motion-reduce:transition-none ${copied ? 'opacity-100' : 'opacity-0 blur-[2px]'}`} />
+            </span>
           </UiButton>
         </TooltipTrigger>
         <TooltipContent side="bottom" portal={false}>{copied ? t('copied') : t('copy')}</TooltipContent>
@@ -72,7 +78,7 @@ export function MessageIconActions({
         <UiTooltip openOnClick={branchUnavailable}>
           <TooltipTrigger asChild>
             {/* Native disabled buttons do not deliver the hover/focus events Tooltip needs. */}
-            <UiButton variant="ghost" size="icon-sm"
+            <UiButton variant="ghost" size="icon-xs"
               type="button"
               className={ACTION_BTN}
               aria-label={t('message.branch')}
@@ -93,6 +99,6 @@ export function MessageIconActions({
       {clock === 'end'
         ? <span className="ml-1 inline-flex items-center gap-1.5">{usageAction}{clockEl}</span>
         : usageAction}
-    </div>
+    </MessageFooter>
   )
 }

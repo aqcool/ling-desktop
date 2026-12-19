@@ -1,7 +1,7 @@
 import type { Context } from '@deepseek-ai/cordis'
 import type { PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { TodoItem } from '@deepseek-ai/dsh-tool-todo/client'
-import { AiTodo } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { Trace, TraceIcon, CircleCheckIcon, CircleDotIcon, CircleIcon, ListTodoIcon, TraceLine, TraceTitle, TraceCollapsible, TraceCollapsibleTrigger, TraceCollapsibleContent } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { NS } from '../locales.ts'
 
 export interface TodoPanelProps {
@@ -15,15 +15,26 @@ export function TodoPanel({ todos, t }: TodoPanelProps) {
   if (todos.length === 0) return null
 
   return (
-    <AiTodo
-      className="max-h-[30vh] overflow-y-auto"
-      title={t('todo.title')}
-      todos={todos.map((item, index) => ({
-        id: `${index}:${item.content}`,
-        content: item.content,
-        status: item.status,
-      }))}
-    />
+    <Trace className="max-h-[30vh] overflow-y-auto">
+      <TraceCollapsible defaultOpen>
+        <TraceCollapsibleTrigger>
+          <TraceLine><TraceIcon><ListTodoIcon /></TraceIcon><TraceTitle>{t('todo.title')}</TraceTitle></TraceLine>
+        </TraceCollapsibleTrigger>
+        <TraceCollapsibleContent className="flex flex-col gap-2">
+          {todos.map((item, index) => {
+            const status = item.status
+            return (
+              <TraceLine key={index} {...(status === 'completed' ? {} : { status: status === 'in_progress' ? 'running' as const : 'pending' as const })}>
+                <TraceIcon>
+                  {status === 'completed' ? <CircleCheckIcon /> : status === 'in_progress' ? <CircleDotIcon /> : <CircleIcon />}
+                </TraceIcon>
+                <TraceTitle className="whitespace-normal">{item.content}</TraceTitle>
+              </TraceLine>
+            )
+          })}
+        </TraceCollapsibleContent>
+      </TraceCollapsible>
+    </Trace>
   )
 }
 

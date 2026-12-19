@@ -98,8 +98,8 @@ const styles = {
     [&_textarea]:[font:inherit] [&_textarea]:text-inherit [&_button]:cursor-pointer
     [&_:is(button,select,input,textarea)]:[transition:background-color_120ms_ease,border-color_120ms_ease,color_120ms_ease]
     [&_button:disabled]:cursor-default [&_button:disabled]:opacity-50
-    [&_:is(button,select,input,textarea,a,summary):focus-visible]:[outline:2px_solid_var(--primary)]
-    [&_:is(button,select,input,textarea,a,summary):focus-visible]:outline-offset-3 [&_select]:bg-background
+    [&_:is(button,select,a,summary):focus-visible]:[outline:2px_solid_var(--primary)]
+    [&_:is(button,select,a,summary):focus-visible]:outline-offset-3 [&_select]:bg-background
     [&_select]:[border:1px_solid_var(--border)] [&_select]:rounded-md
     [&_select]:px-2 [&_select]:py-[5px] data-[detail]:flex data-[detail]:flex-col data-[detail]:overflow-hidden
     [&[data-detail]>[role=tabpanel]]:flex [&[data-detail]>[role=tabpanel]]:flex-col
@@ -319,8 +319,7 @@ const styles = {
     [&_textarea]:w-full [&_textarea]:min-h-16 [&_textarea]:[max-height:min(24vh,180px)] [&_textarea]:resize-y
     [&_textarea]:border-0 [&_textarea]:rounded-md [&_textarea]:bg-transparent
     [&_textarea]:px-0 [&_textarea]:py-1.5 [&_textarea]:leading-[1.5]
-    [.ling-timeline-dsh-timeline_&_textarea:focus-visible]:outline-none
-    focus-within:[outline:2px_solid_var(--primary)] focus-within:outline-offset-1 [&>div]:flex
+    [&>div]:flex
     [&>div]:justify-end [&>div]:gap-2`,
   timelineDockHighlight: `absolute [z-index:-1] inset-0 [border-radius:inherit] bg-accent opacity-0 [transition:opacity_120ms_ease]
     pointer-events-none [.ling-timeline-timeline-dock-bar:active>&]:opacity-100

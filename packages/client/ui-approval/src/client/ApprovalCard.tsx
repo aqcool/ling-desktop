@@ -1,6 +1,6 @@
 /** Shared approval presentation; each caller retains its decision policy and answer channel. */
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react'
-import { UiButton, UiCheckbox, UiLabel, UiCard, StateDot } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, UiCheckbox, UiLabel, Item, ItemContent, ItemTitle, ItemDescription, ItemFooter, StateDot } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { FactoryComponentPropsOf } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from './contract/slots.ts'
 import { ApprovalWarning } from './ApprovalWarning.tsx'
@@ -74,49 +74,50 @@ function ApprovalFlow(props: FactoryComponentPropsOf<'conversation.approval.card
       onCompositionStartCapture={() => { composing.current = true }}
       onCompositionEndCapture={() => { composing.current = false; compositionEnded.current = true }}
     >
-      <UiCard
-        className="gap-2 rounded-2xl p-3 shadow-none"
+      <Item variant="outline" size="sm"
         onMouseMove={clearCountdown}
         onFocusCapture={clearCountdown}
         onKeyDownCapture={clearCountdown}
       >
-        <div className="flex items-center gap-2 text-xs text-muted-foreground" role="status">
-          <StateDot state={answered ? 'ongoing' : 'warning'} />
-          {t('waiting')}
-        </div>
-        {subject !== undefined && (
-          <div className="flex items-center gap-2">
-            {subject.icon !== undefined && (
-              <img src={subject.icon} alt="" width={40} height={40} draggable={false} className="size-10 rounded-lg object-contain" />
-            )}
-            <strong className="text-sm font-semibold">{subject.name}</strong>
+        <ItemContent className="min-w-0 gap-2">
+          <div className="flex items-center gap-2 text-xs text-muted-foreground" role="status">
+            <StateDot state={answered ? 'ongoing' : 'warning'} />
+            {t('waiting')}
           </div>
-        )}
-        <div className="text-sm font-medium wrap-anywhere">
-          {title}
-          {warning !== undefined && <ApprovalWarning warning={warning} Portal={Portal} />}
-        </div>
-        {description && <div className="whitespace-pre-wrap text-sm text-muted-foreground">{description}</div>}
-        {detail && (
-          <div role="group" tabIndex={0} aria-label={t('detail.aria')} className="max-h-[30vh] overflow-auto rounded-xl bg-muted p-3 font-mono text-sm whitespace-pre-wrap wrap-anywhere empty:hidden">
-            {detail}
-          </div>
-        )}
-        <div className="flex flex-wrap items-center justify-end gap-2">
+          {subject !== undefined && (
+            <div className="flex items-center gap-2">
+              {subject.icon !== undefined && (
+                <img src={subject.icon} alt="" width={40} height={40} draggable={false} className="size-10 rounded-lg object-contain" />
+              )}
+              <strong className="text-sm font-semibold">{subject.name}</strong>
+            </div>
+          )}
+          <ItemTitle className="line-clamp-none wrap-anywhere">
+            {title}
+            {warning !== undefined && <ApprovalWarning warning={warning} Portal={Portal} />}
+          </ItemTitle>
+          {description && <ItemDescription className="line-clamp-none whitespace-pre-wrap">{description}</ItemDescription>}
+          {detail && (
+            <div role="group" tabIndex={0} aria-label={t('detail.aria')} className="max-h-[30vh] overflow-auto rounded-xl bg-muted p-3 font-mono text-sm whitespace-pre-wrap wrap-anywhere empty:hidden">
+              {detail}
+            </div>
+          )}
+        </ItemContent>
+        <ItemFooter className="justify-end">
           {remember !== undefined && (
             <UiLabel className="mr-auto">
               <UiCheckbox disabled={answered} checked={remembered} {...checkboxHandlers} />
               {subject === undefined ? t('rememberChoice') : t('rememberChoiceForApp')}
             </UiLabel>
           )}
-          <UiButton type="button" variant="ghost" size="sm" className="rounded-full" disabled={answered} onClick={answerReject}>
+          <UiButton type="button" variant="ghost" size="sm" disabled={answered} onClick={answerReject}>
             {rejectLabel}
           </UiButton>
-          <UiButton type="button" size="sm" className="rounded-full" disabled={answered} onClick={answerAllow}>
+          <UiButton type="button" size="sm" disabled={answered} onClick={answerAllow}>
             {allowLabel ?? t(remember === undefined ? 'allowOnce' : 'allow')}
           </UiButton>
-        </div>
-      </UiCard>
+        </ItemFooter>
+      </Item>
     </div>
   )
 }

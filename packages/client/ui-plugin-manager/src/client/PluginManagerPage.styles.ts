@@ -197,21 +197,12 @@ const styles = {
   templateHint: '[margin:-4px_0_0] text-xs leading-4.5 text-muted-foreground',
   installLocation: 'm-0 text-xs leading-4.5 text-muted-foreground wrap-anywhere',
   installField: `flex flex-col gap-1.5 text-sm [&_input[type='text']]:h-10 [&_input[type='text']]:px-3.5
-    [&_input[type='text']]:py-0 [&_input[type='text']]:[border:1px_solid_var(--border)]
+    [&_input[type='text']]:py-0
     [&_input[type='text']]:rounded-md [&_input[type='text']]:outline-none
     [&_input[type='text']]:[background:var(--card)] [&_input[type='text']]:[font:inherit]
     [&_input[type='text']]:text-sm [&_input[type='text']]:text-foreground
-    [&_input[type='text']:focus]:[border-color:var(--primary)]
-    [&_input[type='text']:focus]:inset-ring-1 [&_input[type='text']:focus]:inset-ring-ring
-    [&_input[type='text'][aria-invalid='true']]:[border-color:var(--destructive)]
-    [&_input[type='text'][aria-invalid='true']]:shadow-none
-    [&_input[type='text'][aria-invalid='true']:focus]:inset-ring-1 [&_input[type='text'][aria-invalid='true']:focus]:inset-ring-ring
     [@media(pointer:coarse)]:[&_input[type='text']]:text-base`,
-  registryCustomField: `focus:[border-color:var(--primary)]
-    [&[aria-invalid='true']]:[border-color:var(--destructive)]
-    [&[aria-invalid='true']]:shadow-none
-    [&[aria-invalid='true']:focus]:inset-ring-1 [&[aria-invalid='true']:focus]:inset-ring-ring
-    h-8 ml-6.5 px-2.5 py-0`,
+  registryCustomField: 'h-8 ml-6.5 px-2.5 py-0',
   guideToggle: 'ling-plugin-manager-page-guide-toggle inline-flex items-center self-start gap-1 mt-1 p-0',
   guideChevron: `[transition:transform_160ms_ease]
     [.ling-plugin-manager-page-guide-toggle[aria-expanded='true']_&]:[transform:rotate(180deg)]

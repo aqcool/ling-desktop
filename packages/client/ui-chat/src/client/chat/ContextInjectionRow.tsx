@@ -1,6 +1,5 @@
-import { useCallback, useState } from 'react'
 import type { ChatViewSlotProps } from '../contract/slots.ts'
-import { DisclosureRow, IconBrowseOutlineRegular, IconContextInjectionOutlineRegular, ReferenceIconRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { TraceLine, TraceIcon, TraceTitle, TraceCollapsible, TraceCollapsibleTrigger, TraceCollapsibleContent, IconBrowseOutlineRegular, IconContextInjectionOutlineRegular, ReferenceIconRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { ContextMessageNode } from '../contract/snapshot.ts'
 import { contextBody } from './ContextBody.tsx'
 
@@ -28,8 +27,6 @@ export interface ContextInjectionRowProps {
  * @returns A collapsed context row with a bounded, form-specific body.
  */
 export function ContextInjectionRow({ content, source, producer, form, t }: ContextInjectionRowProps) {
-  const [open, setOpen] = useState(false)
-  const toggleOpen = useCallback(() => { setOpen(value => !value) }, [])
   // Resolved rather than declared: a form whose fields are unreadable renders
   // the opaque body, and the marker must say what the row actually shows.
   const { rendered, summary, body } = contextBody(form, { content, source, t })
@@ -47,49 +44,39 @@ export function ContextInjectionRow({ content, source, producer, form, t }: Cont
         ? t('message.toolsAddedCount', { count: added.length })
         : t('message.toolsRemovedCount', { count: removed.length })
 
-  return (
-    <DisclosureRow
-      className="my-0.5"
-      titleClassName="font-normal"
-      icon={toolBlocks !== undefined ? <IconBrowseOutlineRegular size={14} /> : producer.role === 'recall'
-        ? <span data-context-recall-icon><ReferenceIconRegular kind="session" /></span>
-        : <IconContextInjectionOutlineRegular size={14} />}
-      chevronClassName="text-muted-foreground"
-      title={single !== undefined ? t(single.type === 'tool-addition' ? 'message.toolAdded' : 'message.toolRemoved', { name: single.toolName }) : t(toolBlocks !== undefined ? 'message.toolsUpdated' : producer.role === 'recall' ? 'message.contextRecall' : 'message.contextInjection')}
-      collapsedContent={toolSummary !== null ? (
+  const line = (
+    <TraceLine>
+      <TraceIcon>
+        {toolBlocks !== undefined ? <IconBrowseOutlineRegular /> : producer.role === 'recall'
+          ? <span data-context-recall-icon><ReferenceIconRegular kind="session" /></span>
+          : <IconContextInjectionOutlineRegular />}
+      </TraceIcon>
+      <TraceTitle>
+        {single !== undefined
+          ? t(single.type === 'tool-addition' ? 'message.toolAdded' : 'message.toolRemoved', { name: single.toolName })
+          : t(toolBlocks !== undefined ? 'message.toolsUpdated' : producer.role === 'recall' ? 'message.contextRecall' : 'message.contextInjection')}
+      </TraceTitle>
+      {toolSummary !== null && <span className="truncate">{toolSummary}</span>}
+      {toolBlocks === undefined && producer.label !== null && (
         <>
-          <span className="mx-1 size-1 shrink-0 rounded-full bg-current opacity-40" aria-hidden />
-          <span className="min-w-0 truncate text-sm text-muted-foreground">{toolSummary}</span>
-        </>
-      ) : toolBlocks !== undefined || producer.label === null ? undefined : (
-        /* ToolRow's separator shape: an aria-hidden dot, so the accessible name
-           stays the two readable parts and the two disclosure rows expose one
-           name shape. A source that names no producer drops the dot with it. */
-        <>
-          <span className="mx-1 size-1 shrink-0 rounded-full bg-current opacity-40" aria-hidden />
-          <span className="shrink-0 text-sm text-muted-foreground" data-context-source>{producer.label}</span>
-          {summary !== null && (
-            <>
-              <span className="mx-1 size-1 shrink-0 rounded-full bg-current opacity-40" aria-hidden />
-              <span className="min-w-0 truncate text-sm text-muted-foreground" data-context-summary>{summary}</span>
-            </>
-          )}
+          <span className="truncate" data-context-source>{producer.label}</span>
+          {summary !== null && <span className="truncate" data-context-summary>{summary}</span>}
         </>
       )}
-      keepContentWhenOpen
-      open={open && single === undefined}
-      expandable={single === undefined}
-      expandOnRowClick
-      onToggle={toggleOpen}
-    >
-      <div className="mt-1 rounded-xl border border-border/60 bg-muted/35 p-3 text-sm" data-context-injection-body data-context-form={rendered ?? undefined}>
+    </TraceLine>
+  )
+  if (single !== undefined) return line
+  return (
+    <TraceCollapsible>
+      <TraceCollapsibleTrigger>{line}</TraceCollapsibleTrigger>
+      <TraceCollapsibleContent data-context-injection-body data-context-form={rendered ?? undefined}>
         {toolBlocks === undefined ? body : (
           <div className="flex flex-col gap-1 text-xs text-muted-foreground">
             {added.length > 0 && <div>{t('message.toolsAdded', { names: added.join(', ') })}</div>}
             {removed.length > 0 && <div>{t('message.toolsRemoved', { names: removed.join(', ') })}</div>}
           </div>
         )}
-      </div>
-    </DisclosureRow>
+      </TraceCollapsibleContent>
+    </TraceCollapsible>
   )
 }

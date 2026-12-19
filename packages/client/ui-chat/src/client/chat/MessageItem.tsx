@@ -4,8 +4,9 @@ import type { PendingSubmission } from '@deepseek-ai/dsh-api-session-controller/
 import type { InjectFace, PropsRenderFactories, PropsRenderSlots } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { UserTextFacts } from '@deepseek-ai/dsh-client-ui-conversation/client'
 import {
-  DisclosureRow, IconBranchOutlineRegular, IconWarningOutlineRegular, IconWifiOffOutlineRegular, IconWifiOutlineRegular,
-  InspectButton, JsonBlock, Separator, StateDot,
+  TraceCollapsible, TraceCollapsibleTrigger, TraceCollapsibleContent, TraceLine, TraceIcon, TraceTitle, TraceDescription,
+  IconBranchOutlineRegular, IconWarningOutlineRegular, IconWifiOffOutlineRegular, IconWifiOutlineRegular,
+  InspectButton, JsonBlock, Marker, Message, MessageContent, StateDot,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type {
   ChatNodeOwnerProps, ChatNodeViewProps, ChatViewSlotProps, UserContentAttachment, UserContentData, UserContentInput,
@@ -16,17 +17,8 @@ import { CompactionItem, type CompactionRowInjected } from './CompactionItem.tsx
 import { ContextInjectionRow } from './ContextInjectionRow.tsx'
 import { MessageIconActions } from './MessageIconActions.tsx'
 
-const USER_ROW_CLASS = 'flex flex-col items-end gap-1.5'
-const RETRY_ROW_CLASS = 'h-auto min-h-6 items-start'
-const RETRY_TITLE_CLASS = 'min-w-0 flex-[0_1_auto] whitespace-normal [overflow-wrap:anywhere]'
-const RETRY_SEPARATOR_CLASS = 'mx-2 size-0.5 flex-none self-center rounded-xs bg-muted-foreground'
-const RETRY_PROGRESS_CLASS = 'min-w-0 [overflow-wrap:anywhere] leading-normal'
-const RETRY_DETAILS_CLASS = 'mt-0.5 grid gap-0.5 pl-5.5 text-[length:max(0.625rem,calc(var(--dsh-content-font-size,var(--text-sm))_-_0.125rem))] leading-normal [overflow-wrap:anywhere] text-muted-foreground'
+const RETRY_DETAILS_CLASS = 'mt-0.5 grid gap-0.5 text-[length:max(0.625rem,calc(var(--dsh-content-font-size,var(--text-sm))_-_0.125rem))] leading-normal [overflow-wrap:anywhere] text-muted-foreground'
 const TURN_ERROR_ROW_CLASS = 'grid grid-cols-[10px_minmax(0,1fr)_auto] items-start gap-2 py-0.5 text-[length:max(0.625rem,calc(var(--dsh-content-font-size,var(--text-sm))_-_0.125rem))] leading-normal'
-const INHERITED_HISTORY_ROW_CLASS = 'flex items-center gap-3 pt-0.5 pb-5'
-const INHERITED_HISTORY_CAPTION_CLASS = 'flex min-w-0 flex-[0_1_auto] items-center gap-1.5 text-muted-foreground'
-const INHERITED_HISTORY_ICON_CLASS = 'size-3.5 flex-none'
-const INHERITED_HISTORY_LABEL_CLASS = 'min-w-0 flex-[0_1_auto] truncate text-[length:max(0.625rem,calc(var(--dsh-content-font-size,var(--text-sm))_-_0.125rem))] leading-normal'
 
 const EMPTY_TEXT_FACTS: Readonly<Partial<UserTextFacts>> = {}
 
@@ -93,8 +85,6 @@ function ModelRetryItem({ node, active, inFlight, failed, grouped, inspect, t }:
   inspect: (() => void) | undefined
   t: ChatViewSlotProps['t']
 }) {
-  const [open, setOpen] = useState(false)
-  const toggle = useCallback(() => { setOpen(value => !value) }, [])
   // Anchor the host-scheduled delay to this browser's first render of the
   // retry node. Host event time and Date.now() may belong to different clocks.
   const deadline = useMemo(() => Date.now() + node.delayMs, [node.delayMs, node.seq])
@@ -146,25 +136,28 @@ function ModelRetryItem({ node, active, inFlight, failed, grouped, inspect, t }:
     <div data-retry-row data-inspect-scope
       data-active={retrying || undefined} data-failed={failed || undefined}>
       <span className="sr-only" role="status" aria-atomic="true">{status}</span>
-      <DisclosureRow icon={retryIcon(node, failed)} title={title}
-        rowClassName={RETRY_ROW_CLASS} leadingClassName="mt-1" titleClassName={`${RETRY_TITLE_CLASS} ${retrySize}`}
-        running={retrying} open={open} expandable expandOnRowClick keepContentWhenOpen onToggle={toggle}
-        collapsedContent={<>
-          <span className={RETRY_SEPARATOR_CLASS} data-shimmer-decoration aria-hidden />
-          <span className={`${RETRY_PROGRESS_CLASS} ${retrySize}`}>{remaining}</span>
-        </>}>
-        <div className={RETRY_DETAILS_CLASS}>
-          <div>
-            <span className="text-muted-foreground">{t('message.retry.delay')}</span>
-            {t('duration.milliseconds', { milliseconds: Math.round(node.delayMs) })}
+      <TraceCollapsible>
+        <TraceCollapsibleTrigger>
+          <TraceLine className={retrySize} {...(retrying ? { status: 'running' as const } : failed ? { status: 'error' as const } : {})}>
+            <TraceIcon>{retryIcon(node, failed)}</TraceIcon>
+            <TraceTitle className="whitespace-normal">{title}</TraceTitle>
+            <TraceDescription>{remaining}</TraceDescription>
+          </TraceLine>
+        </TraceCollapsibleTrigger>
+        <TraceCollapsibleContent>
+          <div className={RETRY_DETAILS_CLASS}>
+            <div>
+              <span className="text-muted-foreground">{t('message.retry.delay')}</span>
+              {t('duration.milliseconds', { milliseconds: Math.round(node.delayMs) })}
+            </div>
+            <div>
+              <span className="text-muted-foreground">{t('message.retry.failure')}</span>
+              {failureMessage(node.failure.message, node.failure.code, t)}
+            </div>
           </div>
-          <div>
-            <span className="text-muted-foreground">{t('message.retry.failure')}</span>
-            {failureMessage(node.failure.message, node.failure.code, t)}
-          </div>
-        </div>
-        {inspect !== undefined && <InspectButton label={t('message.retry.inspect')} onClick={inspect} />}
-      </DisclosureRow>
+          {inspect !== undefined && <InspectButton label={t('message.retry.inspect')} onClick={inspect} />}
+        </TraceCollapsibleContent>
+      </TraceCollapsible>
     </div>
   )
 }
@@ -258,21 +251,22 @@ function UserStyleBubble({
     ...(skillNames === undefined ? {} : { skillNames }),
   }), [inputFacts, referenceLabels, skillNames])
   return (
-    <div
-      className={USER_ROW_CLASS}
+    <Message align="end" className="group/user"
       data-pending-steering={pending || undefined}
       data-submission-echo={echo || undefined}
       data-chat-steering-batch={batchStart ? 'start' : undefined}
     >
-      {renderSlotChain('conversation.chat.user.before', { source: node.data.source, kind: node.kind }, { fallback: null })}
-      {renderFactorySlot('conversation.chat.user.content', {
-        content: prepared,
-        loadImage,
-        facts,
-        interactive,
-      })}
-      {actions?.(prepared.text)}
-    </div>
+      <MessageContent className="items-end">
+        {renderSlotChain('conversation.chat.user.before', { source: node.data.source, kind: node.kind }, { fallback: null })}
+        {renderFactorySlot('conversation.chat.user.content', {
+          content: prepared,
+          loadImage,
+          facts,
+          interactive,
+        })}
+        {actions?.(prepared.text)}
+      </MessageContent>
+    </Message>
   )
 }
 
@@ -446,14 +440,10 @@ export const InheritedHistoryNodeView = memo(function InheritedHistoryNodeView({
   const origin = useSessions(s => s.byId[sessionId]?.origin)
   if (origin === 'rewind') return null
   return (
-    <div className={INHERITED_HISTORY_ROW_CLASS} role="separator" aria-label={t('message.inheritedHistory')}>
-      <Separator className="min-w-4 flex-1" aria-hidden />
-      <span className={INHERITED_HISTORY_CAPTION_CLASS} aria-hidden>
-        <IconBranchOutlineRegular className={INHERITED_HISTORY_ICON_CLASS} />
-        <span className={INHERITED_HISTORY_LABEL_CLASS}>{t('message.inheritedHistory')}</span>
-      </span>
-      <Separator className="min-w-4 flex-1" aria-hidden />
-    </div>
+    <Marker variant="separator" role="separator" aria-label={t('message.inheritedHistory')}>
+      <IconBranchOutlineRegular />
+      {t('message.inheritedHistory')}
+    </Marker>
   )
 })
 

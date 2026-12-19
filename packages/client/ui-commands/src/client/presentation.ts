@@ -53,7 +53,9 @@ export function hostMenuRow(descriptor: CommandDescriptor, t: TranslateNS<'comma
   const face = name === undefined ? undefined : HOST_FACES.get(name)
   return {
     name: descriptor.name,
-    ...(face === undefined ? { description: descriptor.description } : { label: t(face.label), description: t(face.description), icon: face.icon }),
+    ...(face === undefined
+      ? { description: descriptor.description }
+      : { label: t(face.label), description: t(face.description), icon: face.icon }),
     ...(descriptor.input !== undefined ? { hint: descriptor.input.hint } : {}),
   }
 }

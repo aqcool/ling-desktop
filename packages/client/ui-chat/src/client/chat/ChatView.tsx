@@ -9,7 +9,7 @@ import type { InboxState } from '@deepseek-ai/dsh-agent/types'
 import type { PendingSubmission } from '@deepseek-ai/dsh-api-session-controller/client'
 import {
   DialogContent, Dialog, DialogFooter, DialogHeader, DialogDescription, DialogTitle, UiButton, FenceCodeBlock,
-  IconChevronDownOutlineRegular, MarkdownDelegateProvider, type MarkdownDelegateFenceInfo, type MarkdownMenuTarget,
+  MarkdownDelegateProvider, type MarkdownDelegateFenceInfo, type MarkdownMenuTarget,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { isAtOrOutside } from '../contract/group-tree.ts'
 import type { ChatFlowHookContext, ChatViewSlotProps, OpenFileOptions } from '../contract/slots.ts'
@@ -316,14 +316,16 @@ export function ChatView({
         </div>
       </div>
       {!scroll.followingTail && (
-        <div className="pointer-events-none absolute right-0 bottom-4 left-0 z-[8] flex h-0 justify-end pr-[max(calc(var(--dsh-composer-side-clearance)+16px),calc((100%-var(--dsh-chat-content-width))/2))] [[data-conversation-scroll]_&]:sticky [[data-conversation-scroll]_&]:bottom-[calc(var(--dsh-composer-height,152px)+16px)]">
-          <UiButton variant="ghost" size="icon-sm"
+        <div className="pointer-events-none absolute right-0 bottom-4 left-0 z-[8] flex h-0 justify-center [[data-conversation-scroll]_&]:sticky [[data-conversation-scroll]_&]:bottom-[calc(var(--dsh-composer-height,152px)+16px)]">
+          <UiButton variant="outline" size="icon-sm"
             type="button"
-            className="pointer-events-auto -mt-[34px] flex size-[34px] items-center justify-center"
+            className="pointer-events-auto -mt-8 rounded-full shadow-sm"
             aria-label={t('chat.toBottom')}
             onClick={scroll.returnToBottom}
           >
-            <IconChevronDownOutlineRegular size={16} />
+            <svg className="size-4" aria-hidden viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none">
+              <path d="M12 5v14m-7-7 7 7 7-7" />
+            </svg>
           </UiButton>
         </div>
       )}

@@ -2,7 +2,7 @@
 import { memo, useCallback, useMemo, useState, type ReactNode } from 'react'
 import clsx from 'clsx'
 import type { ToolCallBlock } from '@deepseek-ai/dsh-client-ui-chat/client'
-import { UiButton, DisclosureRow, IconEllipsisOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, TraceLine, TraceIcon, TraceTitle, IconEllipsisOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { ToolCallOwnerProps, ToolCallPhaseProps, ToolTreeProps } from '../contract/slots.ts'
 import { ProgramCallRow } from './components/ProgramCallRow.tsx'
 import { classifyTool, toolRowModel } from './models/tool-call-model.ts'
@@ -61,9 +61,6 @@ const SUB_CALL_LIST_INITIAL = 20
 
 const OMISSION_ICON = <IconEllipsisOutlineRegular size={14} />
 
-/** The omission row reveals sub-calls through its own button; its row is not a disclosure. */
-function noToggle(): void {}
-
 type SubCallListProps = Pick<ToolTreeProps, 'renderSlot' | 'cwd' | 'openFile' | 'inspectCall' | 'loadImage' | 'useDisclosure' | 't'> & {
   renderFallback: (owner: ToolCallOwnerProps) => ReactNode
   subCalls: readonly ToolCallBlock[]
@@ -89,13 +86,10 @@ function SubCallList({ subCalls, t, ...branch }: SubCallListProps) {
       {listed.map(child => <ToolCallBranch key={child.callId} {...branch} block={child} t={t} />)}
       {omitted > 0 && (
         <UiButton type="button" variant="ghost" className="h-auto w-full justify-start" data-subcalls-omitted={omitted} onClick={reveal}>
-          <DisclosureRow
-            icon={OMISSION_ICON}
-            title={t('row.subCallsOmitted', { count: omitted })}
-            open={false}
-            expandable={false}
-            onToggle={noToggle}
-          />
+          <TraceLine>
+            <TraceIcon>{OMISSION_ICON}</TraceIcon>
+            <TraceTitle>{t('row.subCallsOmitted', { count: omitted })}</TraceTitle>
+          </TraceLine>
         </UiButton>
       )}
     </div>

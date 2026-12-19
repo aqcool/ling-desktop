@@ -156,7 +156,7 @@ export function apply(ctx: ClientContext): void {
         return {
           available,
           directory: directory.store,
-          openSearch: () => command.openPopup('model', { sessionId }),
+          openSearch: () => { command.openPopup('model', { sessionId }) },
           load: () => {
             if (available) directory.load().catch(() => { /* surfaced on the store */ })
           },

@@ -13,6 +13,7 @@ import type {
 import { $createTextNode, DecoratorNode, ParagraphNode } from 'lexical'
 import { mergeRegister } from '@lexical/utils'
 import type { CommandClaim } from '../../contract/input.ts'
+import { REMOVE_CHIP_COMMAND } from './chip-node.tsx'
 import { CommandChip } from './CommandChip.tsx'
 
 /** JSON form of one command chip (Lexical node serialization contract). */
@@ -107,8 +108,10 @@ export class CommandChipNode extends DecoratorNode<JSX.Element> {
   }
 
   /** React face rendered into the host element by the decorator portal. */
-  override decorate(): JSX.Element {
-    return <CommandChip token={this.getTextContent()} />
+  override decorate(editor: LexicalEditor): JSX.Element {
+    const key = this.getKey()
+    const handlers = { onRemove: () => { editor.dispatchCommand(REMOVE_CHIP_COMMAND, key) } }
+    return <CommandChip token={this.getTextContent()} {...handlers} />
   }
 }
 

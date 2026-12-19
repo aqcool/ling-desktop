@@ -1,5 +1,5 @@
 /** Question-owned summary action and transcript disclosure. */
-import { UiButton, DisclosureRow, IconQuestionOutlineRegular, InspectButton, TextShimmer } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { UiButton, TraceLine, TraceIcon, TraceTitle, TraceCollapsible, TraceCollapsibleTrigger, TraceCollapsibleContent, IconQuestionOutlineRegular, InspectButton } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import {
   TOOL_ROW_BODY_WRAP_CLASS,
   TOOL_ROW_IO_CARD_CLASS,
@@ -7,9 +7,7 @@ import {
   TOOL_ROW_IO_LABEL_CLASS,
   TOOL_ROW_IO_SECTION_CLASS,
   TOOL_ROW_IO_TEXT_CLASS,
-  TOOL_ROW_LEADING_CLASS,
   TOOL_ROW_ROOT_CLASS,
-  TOOL_ROW_SEP_CLASS,
   TOOL_ROW_SUMMARY_CLASS,
   TOOL_ROW_VISUALLY_HIDDEN_CLASS,
   type ToolRowProps,
@@ -38,39 +36,39 @@ export function QuestionToolRow({
     onClick: (event) => { event.stopPropagation(); if (!openPanel()) toggle() },
     onKeyDown: (event) => { if (event.key === 'Enter' || event.key === ' ') event.stopPropagation() },
   } satisfies React.ComponentProps<typeof UiButton>
+  const line = (
+    <TraceLine {...(state === 'running' && { status: 'running' as const })}>
+      <TraceIcon><IconQuestionOutlineRegular /></TraceIcon>
+      <TraceTitle>{t('ask.rowTitle')}</TraceTitle>
+      {summary !== '' && <span className={TOOL_ROW_SUMMARY_CLASS}>{summary}</span>}
+    </TraceLine>
+  )
   return (
     <div className={TOOL_ROW_ROOT_CLASS} data-inspect-scope data-variant="others" data-tool="ask_user_question" data-state={state}>
       {state === 'running' && <span className={TOOL_ROW_VISUALLY_HIDDEN_CLASS}>{t('row.running')}</span>}
-      <DisclosureRow
-        leadingClassName={TOOL_ROW_LEADING_CLASS} titleClassName="font-normal"
-        icon={<IconQuestionOutlineRegular />} title={t('ask.rowTitle')}
-        running={state === 'running'} open={open} expandable={expandable}
-        keepContentWhenOpen onToggle={toggle}
-        collapsedContent={<>
-          {summary !== '' && <>
-            <span className={TOOL_ROW_SEP_CLASS} aria-hidden />
-            <span className={TOOL_ROW_SUMMARY_CLASS}><TextShimmer active={state === 'running'}>{summary}</TextShimmer></span>
-          </>}
-          <UiButton variant="ghost" size="sm" type="button" className="ml-2 inline-flex h-5.5 flex-none items-center gap-1 [font-family:inherit] text-[calc(max(0.625rem,calc(var(--dsh-content-font-size,var(--text-sm))_-_0.125rem))-1px)] leading-none whitespace-nowrap transition-[background] duration-100 ease-in-out [&_svg]:size-[13px]"
-            {...buttonHandlers}>
+      <TraceCollapsible open={open} onOpenChange={toggle}>
+        <div className="flex min-w-0 items-center gap-2">
+          {expandable ? <TraceCollapsibleTrigger>{line}</TraceCollapsibleTrigger> : line}
+          <UiButton variant="ghost" size="sm" type="button" {...buttonHandlers}>
             <IconQuestionOutlineRegular />{panelLabel}
           </UiButton>
-        </>}
-      >
-        {open && <div className={TOOL_ROW_BODY_WRAP_CLASS}>
-          {askQuestion != null ? <AskQuestionCard card={askQuestion} /> : <div className={TOOL_ROW_IO_CARD_CLASS}>
-            {bodyRaw != null && <div className={TOOL_ROW_IO_SECTION_CLASS}>
-              <span className={TOOL_ROW_IO_LABEL_CLASS}>{t('row.input')}</span>
-              <span className={TOOL_ROW_IO_TEXT_CLASS}>{formatToolBody('others', bodyRaw)}</span>
+        </div>
+        <TraceCollapsibleContent>
+          {open && <div className={TOOL_ROW_BODY_WRAP_CLASS}>
+            {askQuestion != null ? <AskQuestionCard card={askQuestion} /> : <div className={TOOL_ROW_IO_CARD_CLASS}>
+              {bodyRaw != null && <div className={TOOL_ROW_IO_SECTION_CLASS}>
+                <span className={TOOL_ROW_IO_LABEL_CLASS}>{t('row.input')}</span>
+                <span className={TOOL_ROW_IO_TEXT_CLASS}>{formatToolBody('others', bodyRaw)}</span>
+              </div>}
+              {bodyRaw != null && output != null && <span className={TOOL_ROW_IO_DIVIDER_CLASS} aria-hidden />}
+              {output != null && <div className={TOOL_ROW_IO_SECTION_CLASS}>
+                <span className={TOOL_ROW_IO_LABEL_CLASS}>{t('row.output')}</span><span className={TOOL_ROW_IO_TEXT_CLASS}>{output}</span>
+              </div>}
             </div>}
-            {bodyRaw != null && output != null && <span className={TOOL_ROW_IO_DIVIDER_CLASS} aria-hidden />}
-            {output != null && <div className={TOOL_ROW_IO_SECTION_CLASS}>
-              <span className={TOOL_ROW_IO_LABEL_CLASS}>{t('row.output')}</span><span className={TOOL_ROW_IO_TEXT_CLASS}>{output}</span>
-            </div>}
+            {inspect !== undefined && <InspectButton label={t('row.inspect')} onClick={inspect} />}
           </div>}
-          {inspect !== undefined && <InspectButton label={t('row.inspect')} onClick={inspect} />}
-        </div>}
-      </DisclosureRow>
+        </TraceCollapsibleContent>
+      </TraceCollapsible>
     </div>
   )
 }

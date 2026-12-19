@@ -11,9 +11,12 @@ import type { JSX } from 'react'
 import type {
   EditorConfig, LexicalNode, NodeKey, SerializedLexicalNode, Spread,
 } from 'lexical'
-import { DecoratorNode } from 'lexical'
+import { createCommand, DecoratorNode } from 'lexical'
 import type { ReferenceInsert } from '../../contract/draft-editor.ts'
 import { ReferenceChip } from './ReferenceChip.tsx'
+
+/** The tray and the command chip remove the corresponding editor node in one undo step. */
+export const REMOVE_CHIP_COMMAND = createCommand<NodeKey>('REMOVE_CHIP_COMMAND')
 
 /** JSON form of one chip (Lexical node serialization contract). */
 export type SerializedReferenceChipNode = Spread<{

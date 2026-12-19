@@ -45,8 +45,8 @@ const REVIEW_NOTE_CLASS = 'm-0 px-3 py-2 text-sm leading-6 text-muted-foreground
 const CUSTOM_ROW_CLASS = 'flex min-h-10 w-full shrink-0 items-start gap-2 rounded-md border border-transparent py-2 pr-3 pl-2 transition-[background-color,border-color] duration-120 ease-out max-[720px]:px-1.5 motion-reduce:transition-none [@media(hover:hover)]:hover:bg-accent'
 const FIELD_CLASS = 'grid min-w-0 [--dsh-answer-field-padding:0] [&>*]:col-start-1 [&>*]:row-start-1 [&>*]:min-w-0 [&>*]:p-[var(--dsh-answer-field-padding)] [&>*]:font-[inherit] [&>*]:text-sm [&>*]:leading-6 [&>*]:whitespace-pre-wrap [&>*]:break-words [&>*]:[overflow-wrap:anywhere]'
 const FIELD_MIRROR_CLASS = 'invisible box-content max-h-[144px] overflow-hidden'
-const FIELD_INPUT_CLASS = 'h-full min-h-0 field-sizing-fixed resize-none overflow-y-auto rounded-none border-0 bg-transparent shadow-none focus-visible:ring-0 dark:bg-transparent caret-[var(--primary)]'
-const CUSTOM_BLOCK_CLASS = 'mx-3 min-h-16 shrink-0 rounded-lg border border-border bg-muted [--dsh-answer-field-padding:8px_12px] focus-within:border-primary'
+const FIELD_INPUT_CLASS = 'h-full min-h-0 field-sizing-fixed resize-none overflow-y-auto caret-[var(--primary)]'
+const CUSTOM_BLOCK_CLASS = 'mx-3 min-h-16 shrink-0 [--dsh-answer-field-padding:8px_12px]'
 const FOOTER_CLASS = 'mt-3 flex shrink-0 items-center justify-between gap-3 pr-6 pl-[19px] max-[720px]:items-end max-[720px]:px-2.5'
 const PAGER_CLASS = 'flex shrink-0 items-center gap-1.5'
 const PROGRESS_CLASS = 'px-1 whitespace-nowrap text-sm font-medium leading-6 text-muted-foreground [word-spacing:-2px]'
@@ -207,12 +207,13 @@ function CustomAnswerField({ index, answered, ...field }: Omit<AnswerFieldProps,
  * @returns The mirrored auto-growing field.
  */
 function AnswerField(props: AnswerFieldProps) {
+  const inline = props.variant === 'inline'
   return (
-    <div className={clsx(FIELD_CLASS, props.variant === 'inline' ? 'flex-1' : CUSTOM_BLOCK_CLASS)}>
-      <div aria-hidden className={FIELD_MIRROR_CLASS}>{`${props.value}\n`}</div>
+    <div className={clsx(FIELD_CLASS, inline ? 'flex-1' : CUSTOM_BLOCK_CLASS)}>
+      <div aria-hidden className={clsx(FIELD_MIRROR_CLASS, !inline && 'border border-transparent')}>{`${props.value}\n`}</div>
       <UiTextarea
         autoFocus={props.autoFocus}
-        className={FIELD_INPUT_CLASS}
+        className={clsx(FIELD_INPUT_CLASS, inline && 'rounded-none border-0 bg-transparent shadow-none focus-visible:ring-0 dark:bg-transparent')}
         value={props.value}
         disabled={props.disabled}
         rows={1}

@@ -22,12 +22,10 @@ const styles = {
   hint: 'm-0 text-xs leading-4.5 text-muted-foreground',
   problem: 'm-0 text-xs leading-4.5 text-destructive',
   input: `box-border w-full min-w-0 h-10 px-3.5 py-0 [&::placeholder]:text-muted-foreground
-    focus:[border-color:var(--primary)]
     disabled:text-muted-foreground disabled:cursor-default
     [.ling-dialog-path-row>&]:flex-1`,
   select: `box-border w-full min-w-0 [&[aria-expanded='true']]:[border-color:var(--primary)]
     [&[aria-expanded='true']]:inset-ring-1 [&[aria-expanded='true']]:inset-ring-ring
-    focus-visible:[border-color:var(--primary)]
     disabled:text-muted-foreground disabled:cursor-default flex items-center
     justify-between gap-2 h-10 pl-3.5 pr-3 py-0 text-left`,
   selectValue: 'min-w-0 overflow-hidden text-ellipsis whitespace-nowrap',

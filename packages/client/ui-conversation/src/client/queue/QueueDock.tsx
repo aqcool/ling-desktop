@@ -5,7 +5,7 @@ import type { FileAttachmentRef, ImageAttachmentRef } from '@deepseek-ai/dsh-att
 import type { PropsLocale, PropsRenderFactories, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import {
-  TooltipContent, TooltipTrigger, UiTooltip, UiButton, AiTextLoading, FileTypeIcon, fileSizeText,
+  TooltipContent, TooltipTrigger, UiTooltip, UiButton, TraceLine, TraceTitle, FileTypeIcon, fileSizeText,
   IconCheckOutlineRegular, IconChevronDownOutlineRegular, IconChevronUpOutlineRegular, IconCloseOutlineRegular,
   IconEditOutlineRegular, IconQueueOutlineRegular, IconSendOutlineRegular, IconTrashOutlineRegular, InlineEditor,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
@@ -21,7 +21,7 @@ const QUEUE_TEXT_FACTS: Readonly<Partial<UserTextFacts>> = {
   trimWhitespace: true,
 }
 
-const ACTION_BTN_CLASS = 'inline-flex size-6 items-center justify-center p-0 disabled:cursor-not-allowed disabled:opacity-40'
+const ACTION_BTN_CLASS = 'size-6 shrink-0 text-muted-foreground'
 
 function textOf(content: InboxState['next-turn'][number]['content']): string | null {
   if (!content.every(block => block.type === 'text')) return null
@@ -184,11 +184,11 @@ export function QueueDock({
 
   const buttonHandlers = { onClick: () => { setCollapsed(value => !value) } }
   return (
-    <section data-queue-dock className="min-w-0 rounded-2xl bg-zinc-50 py-1 dark:bg-zinc-900">
+    <section data-queue-dock className="min-w-0 rounded-lg border bg-card p-1 text-xs text-card-foreground">
       {rowCount > 1 && (
         <UiButton variant="ghost" size="sm"
           type="button"
-          className="flex h-8 w-full items-center gap-2 px-3 text-left disabled:cursor-default disabled:opacity-60"
+          className="flex h-8 w-full items-center gap-2 rounded-md px-2 text-left text-xs text-muted-foreground disabled:cursor-default disabled:opacity-60"
           aria-controls={listId}
           aria-expanded={expanded}
           disabled={interactionActive}
@@ -206,7 +206,7 @@ export function QueueDock({
           </span>
         </UiButton>
       )}
-      <ul id={listId} hidden={!listVisible} className="max-h-60 overflow-y-auto">
+      <ul id={listId} hidden={!listVisible} className="max-h-60 space-y-1 overflow-y-auto overscroll-contain p-px [scrollbar-width:thin]">
         {listVisible && queue.map((row) => {
           const attachments = queueAttachments(row.content)
           const text = textOf(row.content)
@@ -238,7 +238,7 @@ export function QueueDock({
             },
           } satisfies React.ComponentProps<typeof UiButton>
           return (
-            <li key={row.id} className="flex min-w-0 items-center gap-2 px-3 py-1.5">
+            <li key={row.id} className="flex min-h-8 min-w-0 items-center gap-1 rounded-md bg-muted pr-1 pl-2">
               {rowCount === 1 && <IconQueueOutlineRegular />}
               {editing?.id === row.id
                 ? (
@@ -272,7 +272,7 @@ export function QueueDock({
                           ))}
                       </span>
                     )}
-                    <span className="min-w-0 flex-1 truncate">
+                    <span className="min-w-0 flex-1 truncate px-1.5">
                       {renderFactorySlot('conversation.user.text', {
                         text: extractTextContent(row.content),
                         facts: QUEUE_TEXT_FACTS,
@@ -368,7 +368,7 @@ export function QueueDock({
           )
         })}
         {listVisible && pendingQueue.map(submission => (
-          <li key={submission.requestId} data-submission-echo className="flex min-w-0 items-center gap-2 px-3 py-1.5">
+          <li key={submission.requestId} data-submission-echo className="flex min-h-8 min-w-0 items-center gap-1 rounded-md bg-muted pr-1 pl-2">
             {rowCount === 1 && <IconQueueOutlineRegular />}
             {submission.attachments.length > 0 && (
               <span className="flex shrink-0 items-center gap-1.5">
@@ -390,14 +390,14 @@ export function QueueDock({
                   ))}
               </span>
             )}
-            <span className="min-w-0 flex-1 truncate">
+            <span className="min-w-0 flex-1 truncate px-1.5">
               {renderFactorySlot('conversation.user.text', {
                 text: submission.text,
                 facts: QUEUE_TEXT_FACTS,
                 interactive: false, ellipsis: true,
               })}
             </span>
-            <AiTextLoading className="shrink-0 text-xs" texts={[t('queue.sending')]} label={t('queue.sending')} />
+            <TraceLine status="running"><TraceTitle>{t('queue.sending')}</TraceTitle></TraceLine>
             {queueMutable && (
               <>
                 <UiButton variant="ghost" size="icon-sm" type="button" className={ACTION_BTN_CLASS} aria-label={t('queue.edit')} title={t('queue.sending')} disabled>
