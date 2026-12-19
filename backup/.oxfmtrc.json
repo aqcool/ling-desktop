@@ -1,8 +1,0 @@
-{
-  "$schema": "./node_modules/oxfmt/configuration_schema.json",
-  "ignorePatterns": [
-    ".gitlab/**/*.yml",
-    "apps/desktop/src/renderer/src/plugin-sandbox/genUiTweakRuntime.js",
-    "THIRD-PARTY-NOTICES.md"
-  ]
-}

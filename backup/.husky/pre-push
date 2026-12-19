@@ -1,7 +1,0 @@
-#!/usr/bin/env sh
-
-# Bugfix: Git hook 会注入 GIT_DIR/GIT_WORK_TREE 等 local env。
-# 不清理会让单测里的临时仓库 Git 命令误命中当前仓库（例如把功能分支改名为 main）。
-# shellcheck disable=SC2046
-unset $(git rev-parse --local-env-vars)
-pnpm run verify:pre-push

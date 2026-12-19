@@ -1,6 +1,0 @@
-# 保持脚本文件 LF 换行，避免 Windows CRLF 导致 shebang 解析失败
-*.mjs text eol=lf
-*.sh  text eol=lf
-
-# 生成的声明按原始字节保存。
-THIRD-PARTY-NOTICES.md -text -whitespace conflict-marker-size=32 linguist-generated=true
