@@ -1,6 +1,0 @@
-- banner:
-  - navigation "Session hierarchy": Delegate a background job.
-  - button "More actions"
-  - button "Session panel Subagents 1, Background jobs 1"
-  - button "Toggle terminal"
-  - button "Open right sidebar"

@@ -1,46 +1,117 @@
-# LING 开发规范
+# OpenChamber Agent Guide
 
-本项目以 DSH 为基础，优先维护个人使用的 Electron 桌面端。以当前源码和[工作区命令](package.json)为准。
+## Purpose
 
-## 工作方式
+OpenChamber provides shared web, desktop, VS Code, hosted-mobile, and native-mobile UI surfaces for OpenCode.
 
-- 本地与远端只用 `master`。仅按用户要求提交、推送或发布。安装依赖不改 Git 配置。
-- 先追踪调用方、配置和测试。定位问题时区分已确认原因与假设，结合日志和运行证据。未要求修复时先汇报调查结果。
-- 仅在重大架构调整或复杂功能变更时，按需在 [specs/](specs/) 记录设计决策、状态归属、接口和验收场景。日常修改无需先写规格。
-- 交互变化先维护 E2E，工程脚本和运行时改动先补相关回归测试。
-- 优先复用现有实现。移除功能时同步清理调用方、依赖、配置、文档和开发技能。未经要求不增加兼容层，不恢复已移除的模块，不覆盖无关改动。
-- `backup/` 是旧版 LING 参考代码。默认搜索和检查跳过它，只有明确需要参考时才读。保留用户工作区、会话、配置、登录状态和未提交文件。
+This file contains only always-on repository rules and routing. Detailed workflows belong to project skills and module documentation.
 
-<a id="commands"></a>
-## 日常命令
+## Instruction Order
 
-从仓库根目录运行。Node 和 pnpm 版本见 [package.json](package.json)。完整工作流见[开发说明](docs/development.md)。
+These steps are mandatory. Before editing, you **MUST**:
 
-| 场景 | 命令 |
-| --- | --- |
-| 安装依赖 | `pnpm install --frozen-lockfile` |
-| 编译并启动桌面 | `pnpm dev:desktop` |
-| 直接启动已有桌面产物 | `pnpm start:desktop` |
-| Web 界面开发 | `pnpm dev:web`，已有产物时可加 `--skip-build` |
-| 完整构建 | `pnpm build` |
+1. Follow this root guide.
+2. Load every project skill whose `description` matches the change, and every
+   reference those skills require. Any source change starts with
+   `openchamber-change-discipline`.
+3. Read the nearest `DOCUMENTATION.md` (under `packages/**`) for each module you
+   change, and the package `README.md` for package-level work.
+4. Follow local code and test precedent.
 
-Web 监听器和全量构建会写入相同的产物目录。运行 `pnpm build`、`pnpm build:artifacts` 或 `pnpm dev:desktop` 前先停止监听。
+If these sources materially conflict, stop and resolve the conflict instead of silently choosing one.
+Do not start editing before every matching skill and required reference is read.
 
-<a id="conventions"></a>
-## 架构与实现
+## Working a Change
 
-- 改动 `packages/` 前阅读[架构](docs/architecture.md)、[包分组](packages/README.md)及对应目录规则。按[核心规范](docs/core-guidelines/README.md)维护插件，涉及跨进程、异步或状态管理时核对[防错规则](docs/defensive-patterns/README.md)。
-- Electron 主进程负责窗口、原生能力和进程管理。桌面与浏览器共用 Web 界面。更换 UI 时优先修改对应的客户端插件，保留 Host、会话和模型接入协议。应用由 `dsh` profile 启动。
-- 模块使用严格类型的 ESM。跨包使用公开入口，包内相对导入带 `.ts` 等实际扩展名。工作区依赖用 `workspace:*`，vendor 和 native 用 `workspace:~`。分开 Host 与 Client 的编译配置，源码测试避免混用构建产物。
-- 用 Cordis 已有扩展点实现功能。注册通过 `ctx.effect()` 或 `ctx.on()` 管理生命周期，资源随插件释放，瀑布监听器按需调用 `next()`。修改 Agent Loop 时同步架构文档及相关消费者。
-- 每项状态明确唯一所有者，跨进程、异步同步写清事件顺序、取消和幂等行为。不要用超时掩盖同步问题。跨边界标识使用品牌类型，文件、模型、配置、进程和网络输入须校验。错误处置见[错误规范](.agents/skills/dsh-error-handling/SKILL.md)。
-- 模型可见的输入应从会话日志重建。遵守[会话格式](docs/session-format-status.md)和[会话投影](.agents/skills/dsh-session-projection/SKILL.md)约定，保留已发布的会话记录和迁移用例。用户需要采取迁移操作时补[升级说明](.agents/skills/dsh-create-upgrade-guide/SKILL.md)。
-- 界面按 [LING 界面规范](.agents/skills/dsh-client-ui-ux/SKILL.md)开发。产品文案通过本地化字典或组件参数提供，保持中英文、键盘、主题及平台适配。界面改动在实际应用中验证。
-- 不在日志、测试数据、截图或提交中暴露凭据、真实用户数据及内部地址。涉及上传、共享或公开发布时检查[隐私和内容](.agents/skills/dsh-public-content-check/SKILL.md)。
+Every fix and feature goes through these steps, in order. What counts as proof, and where to run each kind of change, is in `openchamber-change-discipline` (*Proof*, *Where to run it*).
 
-<a id="run-relevant-checks-locally"></a>
-## 验证与交付
+1. **Reproduce.** Make the failure happen the way a user hits it, in the runtime that runs the code; for a feature, see what that runtime does today where the feature goes. Unreproduced goes to the report with what you tried before any fix.
+2. **Fix the cause.** The smallest change that removes it. A correctness problem you trip over is fixed in the same change when the fix is small, wherever it sits; one that would visibly grow the change or needs a maintainer decision goes to the report or its own pull request.
+3. **Prove it.** Run the same reproduction and watch it pass. A case you noticed and did not run is unfinished work, never a line in the report. The reply says the proof in a clause, as `communication-style` (*Replies in a session*) describes.
+4. **Second look.** The `review-changes` agent on the diff (`.opencode/agent/review-changes.md`), or a reviewer on another model where your tool has no such agent; one-line and text-only edits go without. Answer findings per `openchamber-change-discipline` (*Answering Review Findings*).
+5. **Hand off.** The working tree for the person you work with, or a pull request (*Pull Request Handoff*).
 
-- 代码改动运行 `pnpm typecheck`、`pnpm lint` 和 `git diff --check`。检查相关告警，报告失败和未验证项。提交和推送无需重复已通过且输入未变的检查。
-- 按[测试说明](docs/testing.md)选取受影响用例。会话变化保留 [snapshots](snapshots/AGENTS.md) 的回放覆盖。交付构建产物前运行 `pnpm build` 或在最近一次 `build:artifacts` 后运行 `pnpm build:check`。
-- 文档按[文档说明](docs/AGENTS.md)维护，用 `pnpm doc-sync` 检查链接与路径。涉及第三方源码按 [vendor 说明](vendor/README.md)处理并保留许可信息。
+## Runtime Boundaries
+
+- `packages/ui`: shared React UI, state, sync, and runtime contracts.
+- `packages/web`: web surfaces, OpenChamber server, managed/external OpenCode lifecycle, and CLI.
+- `packages/electron`: native desktop shell and privileged Electron boundary.
+- `packages/vscode`: extension host, webview, and runtime bridge.
+- `packages/mobile`: Capacitor iOS/Android shell; bundles the mobile web surface and connects to an existing OpenChamber server.
+- `packages/docs`: product documentation; not a Bun workspace.
+- `packages/sdk`: guest contract for third-party panels. Manifest parse, iframe envelope, `connectHost`. Host and guest import from here; do not copy these types into `packages/ui`.
+- `packages/extensions`: app-owned SDK extensions and their build registry, not a Bun workspace. See its `DOCUMENTATION.md` for trust, packaging, and migration rules.
+
+Shared UI data access and OpenCode calls: `ui-api-decoupling`.
+
+Shared contracts must define intentional behavior for every applicable runtime: web, desktop, VS Code, hosted mobile, and Capacitor mobile.
+
+## Always-On Constraints
+
+- Do not modify `../opencode`; it is a separate repository.
+- Do not run git or GitHub commands unless the user explicitly asks.
+- Do not add dependencies unless explicitly requested.
+- Never add or log secrets, bearer tokens, pairing credentials, or sensitive user data.
+- Launch Google Chrome for automation with `--disable-features=MacAppCodeSignClone` (`scripts/perf/cdp.mjs` does). Without it each launch on macOS copies the 1.4 GB app into `$TMPDIR`, and a killed browser leaves the copy.
+- Preserve unrelated worktree changes.
+- Several agent sessions often work in the same checkout at once. Never `git stash` to compare against a clean tree or to test something: a stash takes every session's uncommitted work, and a session writing to a stashed file meanwhile makes the pop fail. Compare in a detached worktree instead (`git worktree add --detach /tmp/<name> HEAD`, then `bun install --frozen-lockfile` in it, a few seconds from Bun's cache). Do not symlink this checkout's `node_modules` into it: the workspace links inside (`packages/*/node_modules/@openchamber/*`) resolve back to this checkout, so tests there quietly mix both trees' code, and the source resolver refuses the foreign files.
+- `changelog/` is read-only, and a fix, feature, or merged PR lands without a changelog line. Release notes are written only when the maintainer asks to update the changelog, through the `update-changelog` skill.
+- Enforce security and correctness in core/runtime logic, not only UI visibility or prompts.
+
+## Correctness Invariants
+
+- Prefer authoritative state over heuristics.
+- Derive live activity from live channels, not persisted history.
+- Scope temporary fallbacks narrowly and clear them when authoritative state arrives.
+- Never let fetch failure masquerade as authoritative empty success.
+- Make partial results, rollback, cleanup, and stale-data behavior explicit.
+- One failed entity must not erase or block unrelated complete entities.
+
+## Communication
+
+Answer in the language you were addressed in; code, comments, and docs stay in English.
+
+Load the `communication-style` skill once, at the start of the session, before your first reply. It stays in context for the rest of the session: every reply, in any language, and every text people read follows it. Later turns use it as loaded; they do not load it again.
+
+## Project Skills
+
+Project skills live in `.agents/skills/*/SKILL.md`, and each skill's `description`
+says when it applies. If your tool does not list skill descriptions, read them in
+those files before you start. Pure code-reading or explanation needs no
+implementation skills unless a specialized subsystem has to be interpreted.
+
+## Validation
+
+- Use `package.json` scripts as the command source of truth. Which checks a change needs is in `openchamber-change-discipline`.
+- The default pre-commit gate for source changes is `bun run check:changed`. An explicit local check policy for the current branch and operation takes precedence over default commands in this guide, skills and module docs. It leaves the proof requirements intact. Fix the new findings; the pre-existing backlog stays out of scope unless the task is that cleanup. Never silence a rule, weaken severity, or launder types to make a check pass.
+- A correction becomes a check. When the maintainer or a reviewer corrects how code is written, the fix includes a lint rule (`tools/oxlint/openchamber`) that catches the same thing next time, with the reason in the rule's message; when the correction is about what the code does, the check is a test of that behavior (`openchamber-change-discipline`, *Test Design*), never a test that reads source as text. A line in a skill is for what no check can decide.
+
+## Pull Request Handoff
+
+Before creating or updating a pull request, read `CONTRIBUTING.md` (*Pull Requests*) and fill `.github/PULL_REQUEST_TEMPLATE.md` with evidence for the final HEAD.
+
+A **product decision** belongs to the maintainer and is settled before the code,
+never inside the diff. A product decision is anything where two reasonable people
+could disagree about whether it should exist or how it should behave: a new
+button, panel, setting or command; a changed default; a shortcut or gesture that
+now does something else; different wording, ordering or grouping in the UI;
+anything that turns existing behavior on or off for everyone. Removing or
+bypassing behavior the code marks as deliberate is one too, and there the first
+question is whether it is a defect at all. A crash, wrong data, wrong text or
+terminology, behavior that contradicts what it plainly claims, or a performance
+fix that keeps behavior identical is a bug, not a product decision.
+
+Where that decision is settled depends on who is working:
+
+- **Working with the maintainer or a team member** (anyone with repository
+  access): raise the product question in the session and get an answer there.
+  The decision already happened off GitHub; no discussion thread and no link is
+  expected on the pull request.
+- **Working as an outside contributor**: the surest way is a feature request first, built once the maintainer marks it `accepted`, as `CONTRIBUTING.md` (*Before you start*) describes; the pull request links it with `Fixes #N` or `Part of #N`. A pull request without one stays open and the maintainer decides the feature in review, so its description names the product decision it carries.
+
+Decisions already made are in `.agents/skills/triage-issues/references/product-stances.md`;
+read it before proposing or building a feature, and add a line when the maintainer
+decides something that will come up again.
+
+When the call is unclear, ask before building. Deciding it silently is the one
+thing that is always wrong.

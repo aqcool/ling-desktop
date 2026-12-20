@@ -1,6 +1,0 @@
-- banner:
-  - navigation "Session hierarchy": Use the read tool twice
-  - button "More actions"
-  - button "Session panel"
-  - button "Toggle terminal"
-  - button "Open right sidebar"
