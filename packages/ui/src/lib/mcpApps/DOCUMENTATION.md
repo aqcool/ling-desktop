@@ -2,7 +2,7 @@
 
 ## Ownership
 
-This module is OpenChamber's host side of MCP Apps (the `io.modelcontextprotocol/ui`
+This module is ling's host side of MCP Apps (the `io.modelcontextprotocol/ui`
 extension, protocol `2026-01-26`): the JSON-RPC bridge a view talks to over
 `postMessage`, the document and CSP a view loads with, the theme variables it
 reads, and whether OpenCode reports the feature on for a folder
@@ -63,7 +63,7 @@ What each runtime does:
 ### Why one opaque-origin frame and not the spec's sandbox proxy
 
 The spec asks a web host for an outer proxy frame on a second origin, so the
-view can be given `allow-same-origin` there. OpenChamber runs on one origin in
+view can be given `allow-same-origin` there. ling runs on one origin in
 every runtime (and inside a VS Code webview it has no second one), and the
 view needs no same-origin access: an opaque origin already isolates it from the
 app. A stand-in for `localStorage` (`sandboxStorage.ts`) keeps views that touch

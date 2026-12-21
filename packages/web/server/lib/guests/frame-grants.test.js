@@ -49,7 +49,7 @@ const installedPanel = async () => {
   await fs.writeFile(path.join(packageRoot, 'data', 'items.json'), '[]');
   await fs.writeFile(path.join(root, 'secret.txt'), 'outside');
   const app = express();
-  registerGuestRoutes(app, { openchamberDataDir: root, resolveGitBinaryForSpawn: () => 'git' });
+  registerGuestRoutes(app, { lingDataDir: root, resolveGitBinaryForSpawn: () => 'git' });
   await request(app).post('/api/guests').send({ path: packageRoot }).expect(201);
   return { app };
 };
@@ -82,9 +82,9 @@ describe('extension files by grant', () => {
     await request(app).get(`/api/guest-files/${grant}/../secret.txt`).expect(404);
   });
 
-  test('OPENCHAMBER_GUEST_FRAME_INLINE answers inline only to a client that asks for it', async () => {
+  test('LING_GUEST_FRAME_INLINE answers inline only to a client that asks for it', async () => {
     const { app } = await installedPanel();
-    process.env.OPENCHAMBER_GUEST_FRAME_INLINE = '1';
+    process.env.LING_GUEST_FRAME_INLINE = '1';
     try {
       const response = await request(app).post('/api/guests/frame-test/frame-grant?inline=1').expect(200);
       expect(response.body).toEqual({ inline: true });
@@ -94,7 +94,7 @@ describe('extension files by grant', () => {
       expect(legacy.body).toEqual({ grant: expect.any(String), expiresAt: expect.any(Number) });
       await request(app).get(`/api/guest-files/${legacy.body.grant}/index.html`).expect(200);
     } finally {
-      delete process.env.OPENCHAMBER_GUEST_FRAME_INLINE;
+      delete process.env.LING_GUEST_FRAME_INLINE;
     }
 
     const flagOff = await request(app).post('/api/guests/frame-test/frame-grant?inline=1').expect(200);

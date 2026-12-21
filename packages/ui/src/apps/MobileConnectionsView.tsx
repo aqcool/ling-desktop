@@ -4,7 +4,7 @@ import { Icon } from '@/components/icon/Icon';
 import { Button } from '@/components/ui/button';
 import { MobileOverlayPanel } from '@/components/ui/MobileOverlayPanel';
 import { MobileSheetRow, MobileSheetSection } from '@/components/ui/MobileSheetList';
-import { OpenChamberLogo } from '@/components/ui/OpenChamberLogo';
+import { LingLogo } from '@/components/ui/LingLogo';
 import { ScrollableOverlay } from '@/components/ui/ScrollableOverlay';
 import { useWaitingBlink } from '@/hooks/useDurationTicker';
 import { useI18n } from '@/lib/i18n';
@@ -136,7 +136,7 @@ export const MobileConnectionsView: React.FC<Props> = (props) => {
   };
 
   const handleUrlChange = (value: string) => {
-    if (mode === 'welcome' && /^openchamber:\/\//i.test(value.trim())) {
+    if (mode === 'welcome' && /^ling:\/\//i.test(value.trim())) {
       const payload = parseConnectionPayload(value);
       if (payload) {
         if ('pairing' in payload) {
@@ -293,7 +293,7 @@ export const MobileConnectionsView: React.FC<Props> = (props) => {
 
   const logo = (size: number) => (
     <span {...debugLongPress} className="inline-flex select-none" style={{ touchAction: 'manipulation' }}>
-      <OpenChamberLogo width={size} height={size} />
+      <LingLogo width={size} height={size} />
     </span>
   );
 

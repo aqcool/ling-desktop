@@ -21,7 +21,7 @@ const setup = async (initiallyVisible = true, userAgent = 'Mozilla/5.0 (Macintos
   const activeCapture = { current: { controller, fixedViewport: true } };
   const globals = {
     window: Object.assign(dom, {
-      __OPENCHAMBER_DESKTOP__: {
+      __LING_DESKTOP__: {
         invoke: async (command: string, args: unknown) => {
           request.resolve({ command, args });
           const result = await reply.promise;

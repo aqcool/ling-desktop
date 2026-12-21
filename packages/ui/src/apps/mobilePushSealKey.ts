@@ -14,7 +14,7 @@ const deviceIdsSchema = z.array(z.string().min(1));
 
 declare global {
   interface Window {
-    __OPENCHAMBER_PUSH_SEAL_JWK__?: string;
+    __LING_PUSH_SEAL_JWK__?: string;
   }
 }
 
@@ -48,7 +48,7 @@ const parseInjectedJwk = (text: string | undefined): PushSealPublicJwk | null =>
 
 export const readPushSealPublicJwk = async (): Promise<PushSealPublicJwk | null> => {
   const platform = Capacitor.getPlatform();
-  if (platform === 'ios') return parseInjectedJwk(window.__OPENCHAMBER_PUSH_SEAL_JWK__);
+  if (platform === 'ios') return parseInjectedJwk(window.__LING_PUSH_SEAL_JWK__);
   if (platform !== 'android') return null;
   const result = await PushKey.sealPublicJwk().catch(() => null);
   return result ? toPublicJwk(result.jwk) : null;

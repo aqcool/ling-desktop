@@ -13,7 +13,7 @@ import {
 import { selectIsModelMissingFromCatalog, useConfigStore } from '@/stores/useConfigStore';
 import { parseModelIdentifier } from '@/lib/modelIdentifier';
 import { isPrimaryMode } from '@/components/chat/mobileControlsUtils';
-import { updateProjectSetup, updateSharedProjectSetup, type ProjectRef } from '@/lib/openchamberConfig';
+import { updateProjectSetup, updateSharedProjectSetup, type ProjectRef } from '@/lib/lingConfig';
 import { isVSCodeRuntime } from '@/lib/desktop';
 import { ensureSharedSetupTrusted, resetSharedSetupTrust } from '@/lib/sharedTrustConfirmation';
 import { useI18n } from '@/lib/i18n';

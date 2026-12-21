@@ -1,4 +1,4 @@
-export const DEV_TUNNEL_HOSTNAME = 'openchamber-preview.localhost';
+export const DEV_TUNNEL_HOSTNAME = 'ling-preview.localhost';
 
 const LOOPBACK_HOSTNAMES = new Set(['localhost', '127.0.0.1', '0.0.0.0', '::1', '[::1]', DEV_TUNNEL_HOSTNAME]);
 
@@ -35,7 +35,7 @@ const looksLikeHost = (parsed: URL, typed: string): boolean => (
   || parsed.port !== ''
 );
 
-export const normalizeBrowserUrl = (value: string): string => {
+export const parseBrowserAddress = (value: string): string | null => {
   const trimmed = value.trim();
   if (!trimmed) return BLANK_URL;
 
@@ -44,19 +44,21 @@ export const normalizeBrowserUrl = (value: string): string => {
       const parsed = new URL(trimmed);
       return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? parsed.toString() : BLANK_URL;
     } catch {
-      return /\s/.test(trimmed) ? searchUrl(trimmed) : BLANK_URL;
+      return /\s/.test(trimmed) ? null : BLANK_URL;
     }
   }
 
-  if (/\s/.test(trimmed)) return searchUrl(trimmed);
+  if (/\s/.test(trimmed)) return null;
   if (/^[a-z][a-z0-9+.-]*:(?!\d)/i.test(trimmed)) return BLANK_URL;
   try {
     const parsed = new URL(`${isLoopbackAuthority(trimmed) ? 'http' : 'https'}://${trimmed}`);
-    return looksLikeHost(parsed, trimmed) ? parsed.toString() : searchUrl(trimmed);
+    return looksLikeHost(parsed, trimmed) ? parsed.toString() : null;
   } catch {
-    return searchUrl(trimmed);
+    return null;
   }
 };
+
+export const normalizeBrowserUrl = (value: string): string => parseBrowserAddress(value) ?? searchUrl(value.trim());
 
 export const isLoopbackUrl = (value: string): boolean => {
   try {

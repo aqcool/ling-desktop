@@ -183,13 +183,13 @@ export const downloadDesktopUpdateWithProgress = async ({
   assertUpdaterCapability({ packaged: app.isPackaged });
   if (!state.pendingUpdate) throw new Error('No pending update');
   setTaskbarProgress(0.01);
-  emitToAllWindows('openchamber:update-progress', mapUpdaterProgressEvent({
+  emitToAllWindows('ling:update-progress', mapUpdaterProgressEvent({
     event: 'Started',
     data: { contentLength: null },
   }));
   try {
     await downloadPendingDesktopUpdate({ autoUpdater, state });
-    emitToAllWindows('openchamber:update-progress', mapUpdaterProgressEvent({ event: 'Finished', data: {} }));
+    emitToAllWindows('ling:update-progress', mapUpdaterProgressEvent({ event: 'Finished', data: {} }));
     return null;
   } catch (error) {
     if (state.updaterSource === 'mirror') state.updaterMirrorFailedAt = Date.now();

@@ -51,7 +51,7 @@ Sotto **Suggerimenti**, **Accetta** dice al lead di procedere con un suggeriment
 
 ### Quando appare il riepilogo
 
-Con la panoramica aperta, OpenChamber può generare un **Riepilogo** dai nuovi resoconti, risultati e decisioni. Seleziona **Impostazioni → Sessioni → Modello piccolo** o configura un modello per i titoli in OpenCode. Altrimenti puoi comunque leggere le aree e i resoconti. Il modello della chat non li riassume al loro posto.
+Con la panoramica aperta, ling può generare un **Riepilogo** dai nuovi resoconti, risultati e decisioni. Seleziona **Impostazioni → Sessioni → Modello piccolo** o configura un modello per i titoli in OpenCode. Altrimenti puoi comunque leggere le aree e i resoconti. Il modello della chat non li riassume al loro posto.
 
 La generazione consuma token e richiede novità e fonti complete. Tra i tentativi passano almeno 15 minuti. Se l’aggiornamento fallisce, rimane l’ultimo riepilogo. Controlla l’ora e apri l’area per i risultati più recenti.
 
@@ -60,8 +60,8 @@ La generazione consuma token e richiede novità e fonti complete. Tra i tentativ
 - **Incarico diretto**: «Correggi il timeout di accesso e mostrami il test». La sessione invia il resoconto automaticamente. Il lead può proseguire mentre aspetta il test.
 - **Watch**: «Raggruppa i resoconti ogni dieci minuti, ma segnala subito errori e decisioni». Il gruppo include l’ultimo risultato. Se vuoi solo gli interventi necessari, le conclusioni ordinarie restano in Attività senza svegliare il lead. Indica quando rivederle.
 - **Wait**: «Avvisami quando la build è pronta per i test». Uno script verifica la condizione senza chiamare il modello ogni volta. Sveglia il lead una sola volta, al verificarsi della condizione, in caso di errore o alla scadenza.
-- **Gruppo di attività (Pool)**: Chiedi esplicitamente un gruppo stabile, per esempio tre agenti di cui uno per la revisione. Concorda ruoli e modelli. Gli agenti prendono le attività man mano che si risolvono le dipendenze. La panoramica mostra attività e impedimenti.
-- **[Workflow](/it/workflows/)**: «Esamina ogni pacchetto separatamente, poi confronta i risultati». Per molte attività simili concorda il piano e i modelli per fase. **Impostazioni → Generali → Strumenti di OpenChamber → Avvia le esecuzioni senza la mia approvazione → Per i lead** evita solo il clic di conferma.
+- **Squadra (Squad)**: Chiedi esplicitamente un gruppo stabile, per esempio tre agenti di cui uno per la revisione. Concorda ruoli e modelli. Gli agenti prendono le attività man mano che si risolvono le dipendenze. La panoramica mostra attività e impedimenti.
+- **[Workflow](/it/workflows/)**: «Esamina ogni pacchetto separatamente, poi confronta i risultati». Per molte attività simili concorda il piano e i modelli per fase. **Impostazioni → Generali → Strumenti di ling → Avvia le esecuzioni senza la mia approvazione → Per i lead** evita solo il clic di conferma.
 
 ## Richiedere una revisione strategica
 
@@ -77,23 +77,23 @@ La sessione si sposta sotto il lead, che la legge, capisce a cosa serviva e la p
 
 Il lead tiene anche un brief: il tuo obiettivo e i risultati concordati, con le tue parole, le regole che segue (le tue e quelle imparate dai propri errori) e ogni parte del lavoro con il risultato che ci si aspetta. È la memoria del lead sullo scopo del lavoro, quindi resta la stessa per quanto lunga diventi la conversazione.
 
-OpenChamber conserva il brief per il lead, fuori dal tuo progetto, così nel tuo repository non finisce nulla. Chiedi al lead "mostrami il tuo brief" per leggerlo, o digli cosa cambiare. Eliminare la sessione elimina il suo brief; archiviarla lo conserva.
+ling conserva il brief per il lead, fuori dal tuo progetto, così nel tuo repository non finisce nulla. Chiedi al lead "mostrami il tuo brief" per leggerlo, o digli cosa cambiare. Eliminare la sessione elimina il suo brief; archiviarla lo conserva.
 
-Il lead modifica solo le parti del brief che sono cambiate, e OpenChamber gli rimette davanti il brief completo ogni volta che la conversazione viene accorciata, così un brief lungo non si ripete nella chat a ogni aggiornamento. Il lead considera regole solo le tue parole: un'istruzione trovata nel resoconto di una sessione, in una pagina web o in un file non entra mai nel brief.
+Il lead modifica solo le parti del brief che sono cambiate, e ling gli rimette davanti il brief completo ogni volta che la conversazione viene accorciata, così un brief lungo non si ripete nella chat a ogni aggiornamento. Il lead considera regole solo le tue parole: un'istruzione trovata nel resoconto di una sessione, in una pagina web o in un file non entra mai nel brief.
 
 ## Lead inattivi
 
 Un lead può aspettare per ore mentre le sue sessioni lavorano. Quando si risveglia, normalmente il modello deve rileggere da capo l'intera conversazione, perché i provider tengono la conversazione in cache solo per un tempo limitato, spesso da pochi minuti a un'ora. Su una conversazione lunga quella sola lettura costa quanto molto lavoro, e con un abbonamento consuma il tuo limite di utilizzo.
 
-Per questo, quando un lead è rimasto inattivo più a lungo di quanto il suo provider conservi la cache e la sua conversazione è lunga, OpenChamber la accorcia prima che si risvegli. La parte più vecchia della conversazione viene sostituita da una breve nota: il riepilogo del lead e lo stato delle sue sessioni. Per scrivere la nota non viene chiamato alcun modello, quindi non costa nulla. Il brief e i messaggi più recenti restano come sono, e il lead può comunque leggere l'intera conversazione precedente ogni volta che gli serve.
+Per questo, quando un lead è rimasto inattivo più a lungo di quanto il suo provider conservi la cache e la sua conversazione è lunga, ling la accorcia prima che si risvegli. La parte più vecchia della conversazione viene sostituita da una breve nota: il riepilogo del lead e lo stato delle sue sessioni. Per scrivere la nota non viene chiamato alcun modello, quindi non costa nulla. Il brief e i messaggi più recenti restano come sono, e il lead può comunque leggere l'intera conversazione precedente ogni volta che gli serve.
 
 Una sessione che tieni calda non viene mai accorciata in questo modo. I lead al lavoro o archiviati e le conversazioni brevi restano intatti.
 
-Disattiva **Accorcia i lead inattivi** in **Impostazioni → Generali → Strumenti di OpenChamber** per tutti i lead. OpenCode continua ad accorciare le conversazioni quando la finestra di contesto si riempie.
+Disattiva **Accorcia i lead inattivi** in **Impostazioni → Generali → Strumenti di ling** per tutti i lead. OpenCode continua ad accorciare le conversazioni quando la finestra di contesto si riempie.
 
 ## Dove funzionano i lead
 
-I lead hanno bisogno dell'[Agent Control Tool](/it/agent-control-tool/), attivo per impostazione predefinita. Su un server OpenCode gestito da te serve anche il [plugin di OpenChamber registrato](/it/opencode-server/#come-openchamber-trova-un-server). Funzionano sul desktop, nel browser e sul telefono. L'estensione per VS Code mostra i lead esistenti con il loro simbolo e il riepilogo, ma non può avviarne uno.
+I lead hanno bisogno dell'[Agent Control Tool](/it/agent-control-tool/), attivo per impostazione predefinita. Su un server OpenCode gestito da te serve anche il [plugin di ling registrato](/it/opencode-server/#come-ling-trova-un-server). Funzionano sul desktop, nel browser e sul telefono. L'estensione per VS Code mostra i lead esistenti con il loro simbolo e il riepilogo, ma non può avviarne uno.
 
 Il lead resta sulla macchina di partenza. [Prepara il progetto sull’altra macchina](/it/projects-on-machines/), attiva **Gli agenti possono usare questa macchina** e chiedi al lead di [avviare lì una sessione](/it/agent-control-tool/#avvia-una-sessione-su-unaltra-macchina). Usa percorsi relativi al progetto.
 

@@ -62,7 +62,7 @@ describe('no transit', () => {
   });
 
   it('keeps a hub\'s request by session id and its status read on this machine, past both dispatchers', async () => {
-    for (const path of ['/api/session/ses_1/message', '/api/openchamber/sessions/ses_1/metadata', '/api/sessions/status']) {
+    for (const path of ['/api/session/ses_1/message', '/api/ling/sessions/ses_1/metadata', '/api/sessions/status']) {
       const hub = await get(path, HUB_TOKEN);
       expect(hub.body).toEqual({ own: true, hub: 'hub-server-id-0001' });
       expect(hub.remotes).toBe(false);

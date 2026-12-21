@@ -307,7 +307,7 @@ describe('buildQueuedAutoSendPayload', () => {
   });
 
   test('delivers the captured mention and context instead of re-parsing the content', () => {
-    const metadata = { openchamberContext: { kind: 'repository-issue' as const, number: 3, title: 'Bug', url: 'https://x/issues/3' } };
+    const metadata = { lingContext: { kind: 'repository-issue' as const, number: 3, title: 'Bug', url: 'https://x/issues/3' } };
     const queue: QueuedMessage[] = [
       {
         id: 'queued-mention',
@@ -814,7 +814,7 @@ describe('auto-send in VS Code editor panels, which share one stored queue', () 
         if (where === 'pending') state.pending.add(row.actionId);
         else await opencodeClient.compactSession(SESSION, DIRECTORY, { id: row.actionId, delivery: 'queue' });
         const posts = state.posts;
-        window.localStorage.setItem('openchamber.queuedDeliveries.v1', JSON.stringify({
+        window.localStorage.setItem('ling.queuedDeliveries.v1', JSON.stringify({
           floor: 0,
           live: { [row.id]: { state: 'dispatched', since: Date.now(), at: Date.now(), key: 'closedpanelkey1', route: { kind: 'prompt' } } },
           settled: [],
@@ -995,7 +995,7 @@ describe('auto-send in VS Code editor panels, which share one stored queue', () 
     jest.useFakeTimers();
     try {
       let release = () => {};
-      const held = navigator.locks.request('openchamber.queuedDeliveries.v1', () => new Promise<void>((done) => { release = done; }));
+      const held = navigator.locks.request('ling.queuedDeliveries.v1', () => new Promise<void>((done) => { release = done; }));
       const target = queue('removed while waiting');
       queue('next follow-up');
       const [removed] = useMessageQueueStore.getState().getQueueForTarget(target);
@@ -1076,7 +1076,7 @@ describe('auto-send in VS Code editor panels, which share one stored queue', () 
       queue('next follow-up');
       const [row] = useMessageQueueStore.getState().getQueueForTarget(target);
       // What a panel that closed mid-attempt leaves behind: its claim, and no attempt lock.
-      window.localStorage.setItem('openchamber.queuedDeliveries.v1', JSON.stringify({
+      window.localStorage.setItem('ling.queuedDeliveries.v1', JSON.stringify({
         floor: 0,
         live: { [row!.id]: { state, since: Date.now(), at: Date.now(), key: 'closedpanelkey1', route: { kind: 'prompt' } } },
         settled: [],
@@ -1215,7 +1215,7 @@ describe('auto-send in VS Code editor panels, which share one stored queue', () 
     for (let index = 0; index <= 1000; index += 1) await deliverElsewhere(`queued-${after + index}-elsewhere${batch}`);
   };
   const storedDeliveries = () => z.object({ floor: z.number(), live: z.record(z.string(), z.unknown()), settled: z.array(z.string()) })
-    .parse(JSON.parse(window.localStorage.getItem('openchamber.queuedDeliveries.v1') ?? 'null'));
+    .parse(JSON.parse(window.localStorage.getItem('ling.queuedDeliveries.v1') ?? 'null'));
   const busySession = () => act(async () => runtime.childStores.ensureChild(DIRECTORY, { bootstrap: false }).setState({ session_status: { [SESSION]: { type: 'busy' } } }));
 
   test('a row never attempted is still sent after a thousand later deliveries, also when the stored queue lost it', async () => {
@@ -1243,7 +1243,7 @@ describe('auto-send in VS Code editor panels, which share one stored queue', () 
       async (id: string, target: ReturnType<typeof queue>) => {
         const held = useMessageQueueStore.getState().queuedMessages;
         await act(async () => useMessageQueueStore.getState().removeFromQueue(target, id));
-        await navigator.locks.request('openchamber.queuedDeliveries.v1', () => undefined);
+        await navigator.locks.request('ling.queuedDeliveries.v1', () => undefined);
         useMessageQueueStore.setState({ queuedMessages: held });
       },
     ]) {
@@ -1277,7 +1277,7 @@ describe('auto-send in VS Code editor panels, which share one stored queue', () 
       await act(async () => useMessageQueueStore.getState().removeFromQueue(target, row!.id));
       await settle();
     }
-    await navigator.locks.request('openchamber.queuedDeliveries.v1', () => undefined);
+    await navigator.locks.request('ling.queuedDeliveries.v1', () => undefined);
 
     const stored = storedDeliveries();
     expect(sendMessageCalls.length).toBeGreaterThan(0);

@@ -30,7 +30,7 @@ const createExtensionClicks = ({
       if (main.isMinimized()) main.restore();
       showWindow(main);
       main.focus();
-      emitToWindow(main, 'openchamber:extension-waiting');
+      emitToWindow(main, 'ling:extension-waiting');
     },
     take: (browserWindow) => {
       const main = getMainWindow();

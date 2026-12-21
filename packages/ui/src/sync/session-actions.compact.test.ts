@@ -180,7 +180,7 @@ describe("compactSession", () => {
   }
 
   test("an Auto pick compacts on the session's own model without a switch", async () => {
-    await compactSession(SESSION_ID, { providerID: "openchamber", modelID: "auto" }, DIRECTORY)
+    await compactSession(SESSION_ID, { providerID: "ling", modelID: "auto" }, DIRECTORY)
 
     expect(calls).toEqual([{ method: "compact", directory: DIRECTORY }])
   })

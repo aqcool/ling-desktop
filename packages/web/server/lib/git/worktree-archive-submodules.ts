@@ -36,8 +36,8 @@ const QUIET_CONFIG = [
   '-c', 'fetch.recurseSubmodules=false',
   '-c', 'protocol.file.allow=always',
 ];
-const SAVE_REF_PREFIX = 'refs/openchamber/archive-save/';
-const RESTORE_REF_PREFIX = 'refs/openchamber/archive-restore/';
+const SAVE_REF_PREFIX = 'refs/ling/archive-save/';
+const RESTORE_REF_PREFIX = 'refs/ling/archive-restore/';
 
 class SubmoduleWorkError extends Error {
   readonly code = 'WORKTREE_ARCHIVE_SUBMODULE';
@@ -81,7 +81,7 @@ export const createSubmoduleArchive = ({ runGit, readStateTree, commitState, sta
   };
 
   const describe = async (directory: string, recordPath: string, state: WorktreeState): Promise<SubmoduleRecord> => {
-    const snapshot = await commitState(directory, state, 'OpenChamber submodule archive');
+    const snapshot = await commitState(directory, state, 'Ling submodule archive');
     const branches = lines(await git(directory, [
       'for-each-ref', '--format=%(refname:short)%00%(objectname)%00%(upstream:remotename)%00%(upstream:remoteref)', 'refs/heads/',
     ])).map((line) => {
@@ -176,7 +176,7 @@ export const createSubmoduleArchive = ({ runGit, readStateTree, commitState, sta
 
   const storeFor = async (primaryWorktree: string, id: string) => {
     const common = await git(primaryWorktree, ['rev-parse', '--path-format=absolute', '--git-common-dir']);
-    return path.join(common.trim(), 'openchamber', 'archive', id);
+    return path.join(common.trim(), 'ling', 'archive', id);
   };
 
   const discardStore = (store: string) => fsp.rm(store, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })

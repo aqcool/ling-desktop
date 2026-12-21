@@ -50,7 +50,7 @@ export const useOutboundProxySetting = () => {
       synced = true;
       applySavedUrl(settings.outboundProxyUrl ?? '');
     };
-    window.addEventListener('openchamber:settings-synced', onSettingsSynced);
+    window.addEventListener('ling:settings-synced', onSettingsSynced);
     void loadDesktopSettings().then((settings) => {
       if (!current || synced || !isCurrentHost()) return;
       if (settings?.outboundProxySupported !== true) {
@@ -61,7 +61,7 @@ export const useOutboundProxySetting = () => {
     }).catch(() => { if (current && !synced && isCurrentHost()) setLoadFailed(true); });
     return () => {
       current = false;
-      window.removeEventListener('openchamber:settings-synced', onSettingsSynced);
+      window.removeEventListener('ling:settings-synced', onSettingsSynced);
     };
   }, []);
 

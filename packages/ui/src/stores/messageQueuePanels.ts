@@ -16,7 +16,7 @@ export const mergeStoredQueue = <T extends { id: string }>(stored: Record<string
     else delete stored[key];
 };
 
-const DELIVERIES_KEY = 'openchamber.queuedDeliveries.v1';
+const DELIVERIES_KEY = 'ling.queuedDeliveries.v1';
 const ATTEMPT_LOCK_PREFIX = `${DELIVERIES_KEY}:attempt:`;
 const SETTLED_KEPT = 1000;
 const STALE_DISPATCH_MS = 60_000;

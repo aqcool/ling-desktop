@@ -45,7 +45,7 @@ A memoria é o que os axentes gardan para si entre sesións: as túas correcció
 
 Podes editar unha entrada onde a les, ou esquecela dende o seu menú. **Ordenar** inicia unha sesión na que un axente comproba cada entrada contra o proxecto, xunta os duplicados, reescribe o que quedou desfasado e informa do que cambiou. Unha entrada que soa a instrución para o axente gárdase, pero queda fóra do que se lles di ás sesións, e a lapela amósaa cun aviso.
 
-A memoria está desactivada por defecto. Actívaa en **Axustes → Xeral → Ferramentas de OpenChamber** con **Ferramenta de memoria do axente**; desactivala outra vez agocha a lapela e deixa de darlles a lista ás sesións. Coma a ferramenta de coñecemento do proxecto, precisa o servidor de OpenCode propio de OpenChamber.
+A memoria está desactivada por defecto. Actívaa en **Axustes → Xeral → Ferramentas de ling** con **Ferramenta de memoria do axente**; desactivala outra vez agocha a lapela e deixa de darlles a lista ás sesións. Coma a ferramenta de coñecemento do proxecto, precisa o servidor de OpenCode propio de ling.
 
 ## Eliminar e desfacer
 
@@ -59,11 +59,11 @@ Un axente pode ligar unha nota ou unha tarefa a un plan e facer que unha tarefa 
 
 Un axente traballa no proxecto ao que pertence a súa sesión, worktrees incluídos. Se un axente cambia unha nota ou un plan mentres ti escribes nel, o que escribes gárdase por riba do cambio do axente. Pídeselles aos axentes que envíen o texto que leron xunto cunha nota ou un plan que substitúen enteiro; se cambiou dende entón, a escritura rexéitase e o axente vólveo ler.
 
-A ferramenta está activada por defecto. Desactívaa en **Axustes → Xeral → Ferramentas de OpenChamber** con **Ferramenta de coñecemento do proxecto**. Coma as outras ferramentas de OpenChamber, só está dispoñible cando OpenChamber executa o seu propio servidor de OpenCode, así que non cun servidor externo nin na extensión de VS Code.
+A ferramenta está activada por defecto. Desactívaa en **Axustes → Xeral → Ferramentas de ling** con **Ferramenta de coñecemento do proxecto**. Coma as outras ferramentas de ling, só está dispoñible cando ling executa o seu propio servidor de OpenCode, así que non cun servidor externo nin na extensión de VS Code.
 
 ## Gardar notas e tarefas no repositorio
 
-As notas e as tarefas gárdanse nos datos propios de OpenChamber nesta máquina. Para sincronizalas a través de Git, abre **Axustes → Proxectos**, escolle o proxecto e activa **Gardar notas e tarefas pendentes no repositorio** na lapela Xeral. Entón gárdanse en `.openchamber/notes-todos.json`; fai commit del coma de calquera outro ficheiro. A opción só se aplica a esta máquina, así que actívaa en cada máquina que deba usar o ficheiro.
+As notas e as tarefas gárdanse nos datos propios de ling nesta máquina. Para sincronizalas a través de Git, abre **Axustes → Proxectos**, escolle o proxecto e activa **Gardar notas e tarefas pendentes no repositorio** na lapela Xeral. Entón gárdanse en `.ling/notes-todos.json`; fai commit del coma de calquera outro ficheiro. A opción só se aplica a esta máquina, así que actívaa en cada máquina que deba usar o ficheiro.
 
 Activar a opción move as túas notas e tarefas ao ficheiro, despois das que xa haxa nel. Desactivala copia as entradas do ficheiro de volta a esta máquina, e o ficheiro queda no repositorio. Os plans non forman parte do ficheiro; para compartir un plan, móveo ao cartafol de plans do repositorio. Se o ficheiro ten un conflito de Git, o panel non pode cargar nin gardar notas e tarefas ata que arranxes o ficheiro.
 
@@ -71,4 +71,4 @@ Activar a opción move as túas notas e tarefas ao ficheiro, despois das que xa 
 
 - [Sesións de worktree](/gl/worktrees/): executa unha tarefa na súa propia rama
 - [Proxectos](/gl/projects/): todo isto pertence ao proxecto activo
-- [Agent Control Tool](/gl/agent-control-tool/): as outras ferramentas de OpenChamber que reciben os axentes
+- [Agent Control Tool](/gl/agent-control-tool/): as outras ferramentas de ling que reciben os axentes

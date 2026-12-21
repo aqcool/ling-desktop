@@ -2,7 +2,7 @@
 
 ## Ownership
 
-This module owns what the server keeps and serves for how OpenChamber looks: custom themes, their folder watch and the theme catalog, project icons, provider logos and the PWA manifest. The themes are announced to clients on the control stream; the stream itself belongs to `../notifications`.
+This module owns what the server keeps and serves for how ling looks: custom themes, their folder watch and the theme catalog, project icons, provider logos and the PWA manifest. The themes are announced to clients on the control stream; the stream itself belongs to `../notifications`.
 
 ## Invariants
 
@@ -13,7 +13,7 @@ This module owns what the server keeps and serves for how OpenChamber looks: cus
 - `packages/web/server/lib/appearance/theme-runtime.ts`: custom theme JSON validation and theme directory loading runtime for settings utility routes. A theme file that stops loading (a half-written save, a typo, an oversized or unreadable file) keeps serving the last version of that file this process loaded, so the theme on screen stays put while it is edited; a file that never loaded is skipped, and a removed file drops its theme at once.
   A theme may name a picture beside it in `background.image`. The list answer carries `backgroundImageRevision` (size and modification time) only when that name is a plain PNG, JPEG or WebP file name and the file is a regular file, not a link, of at most 16 MB; a revision written into the JSON is dropped. `GET /api/config/themes/:id/background-image` serves the bytes only when they start with that image type's signature, with the inert-image headers and an immutable cache the client keys with `?v=<revision>`.
 - `packages/web/server/lib/appearance/theme-authoring.ts`: writes the theme authoring skill (`authoring/theme-skill.txt` with this server's themes folder filled in) under the managed OpenCode instance's `skills` folder, and returns the `/new-theme` command that reads it. `managed-config-file.ts` adds it beside `/new-extension`. The option list in the skill is the one in `docs/CUSTOM_THEMES.md`; change both together.
-- `packages/web/server/lib/appearance/theme-watch.ts`: watches the custom themes folder and sends `openchamber:themes-changed` on the control stream, with nothing in it, once a `.json` file or a theme image file there was added, removed or rewritten and then held still for one check; every client reads `GET /api/config/themes` again. Imports and deletes through the routes are announced the same way, so other windows follow them. The first look is taken at creation, so a save right after start is announced. The feature routes runtime owns the one watch: registering routes again replaces it, and graceful shutdown stops it.
+- `packages/web/server/lib/appearance/theme-watch.ts`: watches the custom themes folder and sends `ling:themes-changed` on the control stream, with nothing in it, once a `.json` file or a theme image file there was added, removed or rewritten and then held still for one check; every client reads `GET /api/config/themes` again. Imports and deletes through the routes are announced the same way, so other windows follow them. The first look is taken at creation, so a save right after start is announced. The feature routes runtime owns the one watch: registering routes again replaces it, and graceful shutdown stops it.
 
   ### Why themes use folder signals with a safety poll
 
@@ -50,7 +50,7 @@ This module owns what the server keeps and serves for how OpenChamber looks: cus
 
   ### Why the logo is kept by provider ID and not removed with the provider
 
-  The logo is keyed by provider ID like a chosen icon (`customProviderIcons`), and OpenChamber has no "remove provider" flow: a provider leaves when someone edits the OpenCode config, which OpenChamber does not watch for this. Deleting logos from a config diff would need a complete, authoritative provider list per directory; keeping them costs one small file, and a provider added again under the same ID gets its logo back. The logo goes when the user removes it, on the provider's page or with Remove in the custom-provider form before Save; an untouched form keeps it.
+  The logo is keyed by provider ID like a chosen icon (`customProviderIcons`), and ling has no "remove provider" flow: a provider leaves when someone edits the OpenCode config, which ling does not watch for this. Deleting logos from a config diff would need a complete, authoritative provider list per directory; keeping them costs one small file, and a provider added again under the same ID gets its logo back. The logo goes when the user removes it, on the provider's page or with Remove in the custom-provider form before Save; an untouched form keeps it.
 - `packages/web/server/lib/appearance/pwa-manifest-routes.ts`: PWA manifest route registration with recent-session shortcut resolution and short-lived caching.
 
 ## Public exports (theme-runtime.ts)

@@ -1,7 +1,7 @@
 {
-  "name": "openchamber-monorepo",
+  "name": "ling-monorepo",
   "version": "2.11.0",
-  "description": "OpenChamber monorepo workspace for web, ui, and desktop runtimes",
+  "description": "Ling monorepo workspace for web, ui, and desktop runtimes",
   "private": true,
   "type": "module",
   "packageManager": "bun@1.4.5",
@@ -16,7 +16,7 @@
     "opencode",
     "ai",
     "coding",
-    "openchamber",
+    "ling",
     "cli"
   ],
   "author": "Bohdan Triapitsyn",
@@ -24,7 +24,7 @@
   "scripts": {
     "dev": "node ./scripts/dev-web-hmr.mjs",
     "oc-dev": "node scripts/oc-dev.mjs",
-    "build": "bun run --sequential --filter '!@openchamber/mobile' build && bun run --cwd packages/mobile build:assets",
+    "build": "bun run --sequential --filter '!@ling/mobile' build && bun run --cwd packages/mobile build:assets",
     "build:server": "bun run --cwd packages/web build:server",
     "build:web": "bun run --cwd packages/web build",
     "build:web:diag": "bun run --cwd packages/web build:diag",
@@ -53,8 +53,8 @@
     "dev:web:server": "bun run --cwd packages/web dev:server:watch",
     "start:web": "bun run --cwd packages/web start",
     "pack:web": "bun pm pack --cwd packages/web",
-    "electron:dev": "bun run extensions:build && node --import ./packages/web/scripts/register-server-sources.mjs --conditions=openchamber-source ./packages/electron/scripts/electron-dev.mjs",
-    "electron:dev:bundled": "bun run extensions:build && OPENCHAMBER_ELECTRON_USE_BUNDLED_UI=1 node --import ./packages/web/scripts/register-server-sources.mjs --conditions=openchamber-source ./packages/electron/scripts/electron-dev.mjs",
+    "electron:dev": "bun run extensions:build && node --import ./packages/web/scripts/register-server-sources.mjs --conditions=ling-source ./packages/electron/scripts/electron-dev.mjs",
+    "electron:dev:bundled": "bun run extensions:build && LING_ELECTRON_USE_BUNDLED_UI=1 node --import ./packages/web/scripts/register-server-sources.mjs --conditions=ling-source ./packages/electron/scripts/electron-dev.mjs",
     "electron:build": "bun run --cwd packages/electron package",
     "mobile:build": "bun run --cwd packages/mobile build",
     "mobile:sync": "bun run --cwd packages/mobile sync",
@@ -133,8 +133,8 @@
     "@heroui/theme": "^2.4.23",
     "@lezer/highlight": "^1.2.3",
     "@octokit/rest": "^22.0.1",
-    "@opencode/client": "2.6.4",
-    "@opencode/schema": "2.6.4",
+    "@opencode/client": "2.6.6",
+    "@opencode/schema": "2.6.6",
     "@radix-ui/react-collapsible": "^1.1.12",
     "@radix-ui/react-dialog": "^1.1.15",
     "@radix-ui/react-dropdown-menu": "^2.1.16",
@@ -166,6 +166,7 @@
     "zustand": "^5.0.8"
   },
   "overrides": {
+    "@parcel/watcher": "2.6.0",
     "katex": "0.19.1",
     "@codemirror/autocomplete": "6.20.4",
     "@codemirror/commands": "6.11.2",
@@ -183,7 +184,6 @@
   "devDependencies": {
     "@clack/prompts": "^1.1.0",
     "@oxlint/plugins": "1.98.0",
-    "@remixicon/react": "^4.7.0",
     "@tailwindcss/postcss": "^4.0.0",
     "@types/dom-speech-recognition": "^0.0.12",
     "@types/node": "^24.3.1",
@@ -195,6 +195,7 @@
     "concurrently": "^10.0.0",
     "cors": "^2.8.5",
     "cross-env": "^10.0.0",
+    "kubai-icons": "0.23.1",
     "node-addon-api": "8.9.2",
     "nodemon": "^3.1.7",
     "oxlint": "1.98.0",

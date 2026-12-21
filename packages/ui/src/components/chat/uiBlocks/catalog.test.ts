@@ -1,4 +1,4 @@
-import { GUEST_BLOCK_RESERVED_NAMES } from '@openchamber/sdk';
+import { GUEST_BLOCK_RESERVED_NAMES } from '@ling/sdk';
 import { describe, expect, test } from 'bun:test';
 import { NO_EXTENSION_BLOCKS, collectExtensionBlocks, blockDecisions, blockFields, blockNode, cardDecision, decisionTitles, blockProps, noteSlot, parseUiBlock, startingValues, type BlockValue, type UiBlockParse } from './catalog';
 import { STRAY_QUOTE_ERROR } from './strayQuote';

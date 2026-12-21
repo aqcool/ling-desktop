@@ -191,7 +191,7 @@ export const parsePairingLink = (value: string): PairingLink | null => {
   if (!trimmed || trimmed.length > MAX_LINK_LENGTH) return null;
   try {
     const url = new URL(trimmed);
-    if (url.protocol !== 'openchamber:' || url.hostname !== 'connect') return null;
+    if (url.protocol !== 'ling:' || url.hostname !== 'connect') return null;
     const version = stripNoise(url.searchParams.get('v') ?? '');
     if (version === '3') return fromCompact([...url.searchParams.entries()]);
     if (version === '2') return fromJson(url.searchParams.get('p') ?? '');

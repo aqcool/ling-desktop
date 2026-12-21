@@ -1,7 +1,7 @@
 import { isServerOffline } from '@/lib/server-offline';
-import type { SurfaceHostMessage, SurfaceViewerMessage } from '@openchamber/sdk/schemas';
-import { surfaceHostMessageSchema } from '@openchamber/sdk/schemas';
-import type { SurfaceController, SurfaceInputEvent } from '@openchamber/sdk';
+import type { SurfaceHostMessage, SurfaceViewerMessage } from '@ling/sdk/schemas';
+import { surfaceHostMessageSchema } from '@ling/sdk/schemas';
+import type { SurfaceController, SurfaceInputEvent } from '@ling/sdk';
 
 import { openRuntimeWebSocket } from '@/lib/relay/runtime-socket';
 import type { RelayTunnelWebSocket } from '@/lib/relay/tunnel-client';

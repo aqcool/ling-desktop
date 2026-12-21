@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { logicalKey, toBase64Url } from '@openchamber/account-core';
+import { logicalKey, toBase64Url } from '@ling/account-core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { nodeCompression } from './compression.js';

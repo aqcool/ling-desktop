@@ -5,21 +5,21 @@ description: Scripts that run a whole process across many agents, wait for your 
 
 # Workflows
 
-A workflow is a script that runs a whole process across many agents. It decides which agents to start, runs them side by side or in phases, passes what one agent returns to the next, runs plain code steps without a model, and can stop to ask you something: see [Steps and questions in a script](#steps-and-questions-in-a-script). A saved workflow is a file in your project, in `.openchamber/workflows/`, and runs again whenever you need it. For a one-off job, the agent in your session can also write one on the spot. A run works in the background, so your session stays free, and a run started from a session reports back to it when it ends.
+A workflow is a script that runs a whole process across many agents. It decides which agents to start, runs them side by side or in phases, passes what one agent returns to the next, runs plain code steps without a model, and can stop to ask you something: see [Steps and questions in a script](#steps-and-questions-in-a-script). A saved workflow is a file in your project, in `.ling/workflows/`, and runs again whenever you need it. For a one-off job, the agent in your session can also write one on the spot. A run works in the background, so your session stays free, and a run started from a session reports back to it when it ends.
 
-A run can wait for your answer for days, also through a restart of OpenChamber, and continues from the same spot once you answer on the desktop or on your phone. A saved workflow can also start on its own: on a schedule, on an event such as a pull request getting merged or its checks failing, or from a webhook. A webhook lets another service, such as GitHub, Sentry or Linear, start the workflow when something happens there and passes in that event's data. See [Start a saved workflow on its own](#start-a-saved-workflow-on-its-own) and [Start from a webhook](#start-from-a-webhook).
+A run can wait for your answer for days, also through a restart of ling, and continues from the same spot once you answer on the desktop or on your phone. A saved workflow can also start on its own: on a schedule, on an event such as a pull request getting merged or its checks failing, or from a webhook. A webhook lets another service, such as GitHub, Sentry or Linear, start the workflow when something happens there and passes in that event's data. See [Start a saved workflow on its own](#start-a-saved-workflow-on-its-own) and [Start from a webhook](#start-from-a-webhook).
 
 Workflows fit work with many similar pieces, such as a review of every changed file, processes of several steps with a decision of yours in the middle, and jobs that repeat. A single feature or a few steps is faster in one session.
 
 ## Turn it on
 
-The workflow tool is off by default. Open the **Workflows** panel from the panel rail and select **Turn on workflows**, or open **Settings → General → OpenChamber Tools** and turn on **Workflow tool**. Running sessions get it on their next turn. Turning it off again removes the tool and the instructions about it from every session, and the Workflows panel then only offers to turn it back on; runs you already have come back when you turn it on.
+The workflow tool is off by default. Open the **Workflows** panel from the panel rail and select **Turn on workflows**, or open **Settings → General → ling Tools** and turn on **Workflow tool**. Running sessions get it on their next turn. Turning it off again removes the tool and the instructions about it from every session, and the Workflows panel then only offers to turn it back on; runs you already have come back when you turn it on.
 
-Workflows work automatically with OpenChamber's managed OpenCode server, and also work on a local external or shared OpenCode server after you register the OpenChamber plugin in your global OpenCode config from **Settings → General → OpenCode Server** (see [OpenCode Server](/opencode-server/#enable-openchamber-tools-on-an-external-local-server)). They are not available on a remote OpenCode server or inside the VS Code extension.
+Workflows work automatically with ling's managed OpenCode server, and also work on a local external or shared OpenCode server after you register the ling plugin in your global OpenCode config from **Settings → General → OpenCode Server** (see [OpenCode Server](/opencode-server/#enable-ling-tools-on-an-external-local-server)). They are not available on a remote OpenCode server or inside the VS Code extension.
 
 ## Create a workflow
 
-Select **New** in the Workflows panel (or **New workflow** in a project that has none yet). Describe what the workflow should do, pick when it runs (when you start it, on a schedule or on an event) and which agent and model writes it, then select **Create with an agent**. A new session opens with your words; the agent writes the workflow, checks it, saves it in `.openchamber/workflows/` and tells you what it does. It then shows up under **Saved** in the panel. The three examples in an empty panel fill the form for you.
+Select **New** in the Workflows panel (or **New workflow** in a project that has none yet). Describe what the workflow should do, pick when it runs (when you start it, on a schedule or on an event) and which agent and model writes it, then select **Create with an agent**. A new session opens with your words; the agent writes the workflow, checks it, saves it in `.ling/workflows/` and tells you what it does. It then shows up under **Saved** in the panel. The three examples in an empty panel fill the form for you.
 
 To change a saved workflow the same way, open it in the panel and select **Change with an agent**.
 
@@ -76,7 +76,7 @@ Pick an answer, write a note if you want to add something, and select **Send ans
 
 A run that waits only for your answers saves where it stopped and frees its memory. It continues when you answer, even days later.
 
-If OpenChamber restarts or updates while a run is working, the run continues from the same point once OpenChamber is back. Agents that already answered keep their answers, agents that were still working are picked up again, and finished steps don't run again.
+If ling restarts or updates while a run is working, the run continues from the same point once ling is back. Agents that already answered keep their answers, agents that were still working are picked up again, and finished steps don't run again.
 
 ## Start runs without approval
 
@@ -113,7 +113,7 @@ Write file paths relative to the project. The agent's row in **Progress** shows 
 
 ## The Workflows panel
 
-The **Workflows** panel on the panel rail shows every workflow of the project. Its list starts with runs that need you (an approval or a question) and runs at work, then your saved workflows, then the history, grouped by workflow with the newest five runs of each and **Show N more** for the rest. OpenChamber keeps the latest 500 finished runs of each workflow and drops older finished ones of that workflow; runs that are still working, waiting for you, or whose report has not reached its session are never dropped. Search finds a run by its name, its session, its agents, its questions, its log lines or its result. In a wide panel the list stays on the left and the list button hides it; in a narrow one the list is a screen of its own, and the arrow brings you back to it.
+The **Workflows** panel on the panel rail shows every workflow of the project. Its list starts with runs that need you (an approval or a question) and runs at work, then your saved workflows, then the history, grouped by workflow with the newest five runs of each and **Show N more** for the rest. ling keeps the latest 500 finished runs of each workflow and drops older finished ones of that workflow; runs that are still working, waiting for you, or whose report has not reached its session are never dropped. Search finds a run by its name, its session, its agents, its questions, its log lines or its result. In a wide panel the list stays on the left and the list button hides it; in a narrow one the list is a screen of its own, and the arrow brings you back to it.
 
 A run has three views:
 
@@ -127,7 +127,7 @@ Workflow agents do not appear in the session sidebar, since one run can start a 
 
 ## Saved workflows
 
-Ask the agent to save a workflow you want to run again. It is stored as `.openchamber/workflows/<name>.js` in the project, so you can commit it with the rest of the repository.
+Ask the agent to save a workflow you want to run again. It is stored as `.ling/workflows/<name>.js` in the project, so you can commit it with the rest of the repository.
 
 Run a saved workflow with the run button on its row under **Saved**, or open it and select **Run**. It starts in the open session or in a new one, and its report comes back to that session. You can also ask the agent to run it by name. A saved workflow's page shows what it does, when it starts on its own, all of its runs (**Failed** narrows them to the failed ones), and its file.
 
@@ -164,7 +164,7 @@ export const meta = {
 
 A workflow can have up to 10 triggers of these kinds:
 
-- `{ cron, timezone }`: a schedule in cron format, here 9:00 on weekdays. Without `timezone`, the server's time zone is used. A time missed while OpenChamber was off is not run later.
+- `{ cron, timezone }`: a schedule in cron format, here 9:00 on weekdays. Without `timezone`, the server's time zone is used. A time missed while ling was off is not run later.
 - `{ event: 'pr', args: { url } }`: changes on a pull request: checks fail or pass, a merge conflict appears, someone comments or reviews, or it is merged or closed.
 - an event an installed [extension](/extensions/) can wait for. The agent knows which ones your extensions offer.
 
@@ -183,16 +183,16 @@ The page then lists each trigger with the next scheduled time, and what happened
 - A triggered run belongs to no session. Find it in the panel's history under its workflow; its row says how it started (on its schedule, on an event, from a webhook). Its report goes to no chat, and no notification comes when it ends; read its result and log in the panel.
 - Its agents start with the project's default model and agent, unless the script names others. They stay out of the session sidebar, and you open them from the run.
 - Its questions wait on the run in the Workflows panel and under **Needs you**.
-- The desktop app on macOS, Windows and the `.deb` and `.rpm` Linux builds keeps its server running after you quit (see [Install](/install/#when-you-quit)), so schedules and events still start runs with the window closed. Elsewhere, triggers fire only while the OpenChamber server runs.
+- The desktop app on macOS, Windows and the `.deb` and `.rpm` Linux builds keeps its server running after you quit (see [Install](/install/#when-you-quit)), so schedules and events still start runs with the window closed. Elsewhere, triggers fire only while the ling server runs.
 
 ## Start from a webhook
 
-A webhook is one more trigger: a saved workflow can start when GitHub, GitLab, Linear, Sentry, Stripe or any other service sends it an event. Ask the agent to add a webhook trigger to the workflow, then turn the workflow on with its switch on its page in the panel, the same way as above. The page then shows the workflow's address. For GitHub and GitLab, OpenChamber also makes a secret: paste the address and the secret into the service, or press **Register on GitHub** for a GitHub repository. Linear, Sentry and Stripe make the secret themselves once you add the address there; paste it into the panel, since every event is refused until then. While your computer is off, events wait on the OpenChamber relay for up to 48 hours and start the workflow when it is back. The relay stores them encrypted to your machine.
+A webhook is one more trigger: a saved workflow can start when GitHub, GitLab, Linear, Sentry, Stripe or any other service sends it an event. Ask the agent to add a webhook trigger to the workflow, then turn the workflow on with its switch on its page in the panel, the same way as above. The page then shows the workflow's address. For GitHub and GitLab, ling also makes a secret: paste the address and the secret into the service, or press **Register on GitHub** for a GitHub repository. Linear, Sentry and Stripe make the secret themselves once you add the address there; paste it into the panel, since every event is refused until then. While your computer is off, events wait on the ling relay for up to 48 hours and start the workflow when it is back. The relay stores them encrypted to your machine.
 
 Anyone who can create those events in the service writes the text the workflow's agents read. Keep `readOnly: true` on the trigger unless the agents must change files: then they can only read files in the project. **Recent deliveries** in the panel shows each delivery and what happened to it.
 
 ## Related
 
-- [Agent Control Tool](/agent-control-tool/): the other OpenChamber tools agents get
+- [Agent Control Tool](/agent-control-tool/): the other ling tools agents get
 - [Project Notes, Todos & Plans](/notes-todos-plans/): the project knowledge and memory tools
 - [Usage](/usage/): what your sessions cost

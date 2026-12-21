@@ -12,19 +12,19 @@ import { hasSourceControlErrorCode, isSourceControlFiniteNumber, isSourceControl
 import type { AuthCredentialFields, AuthJson, AuthUser, GitHubAccountInput, GitHubCredential, GitHubCredentialInvalidation } from '../source-control/auth-storage.js';
 import { stripByteOrderMark } from '../shared/json-values.js';
 
-const OPENCHAMBER_DATA_DIR = process.env.OPENCHAMBER_DATA_DIR
-  ? path.resolve(process.env.OPENCHAMBER_DATA_DIR)
-  : path.join(os.homedir(), '.config', 'openchamber');
+const LING_DATA_DIR = process.env.LING_DATA_DIR
+  ? path.resolve(process.env.LING_DATA_DIR)
+  : path.join(os.homedir(), '.config', 'ling');
 
-const STORAGE_DIR = OPENCHAMBER_DATA_DIR;
+const STORAGE_DIR = LING_DATA_DIR;
 const STORAGE_FILE = path.join(STORAGE_DIR, 'github-auth.json');
 const sourceControlAuthStoreFilePath = () => path.join(
-  process.env.OPENCHAMBER_DATA_DIR
-    ? path.resolve(process.env.OPENCHAMBER_DATA_DIR)
-    : path.join(os.homedir(), '.config', 'openchamber'),
+  process.env.LING_DATA_DIR
+    ? path.resolve(process.env.LING_DATA_DIR)
+    : path.join(os.homedir(), '.config', 'ling'),
   'source-control-auth.json',
 );
-const SETTINGS_FILE = path.join(OPENCHAMBER_DATA_DIR, 'settings.json');
+const SETTINGS_FILE = path.join(LING_DATA_DIR, 'settings.json');
 const AUTH_VERSION = 3;
 
 const DEFAULT_GITHUB_CLIENT_ID = 'Ov23lizomPOC3eFYo56r';
@@ -558,7 +558,7 @@ export const removeGitHubAuthAccountForHost = (host: string, credentialId: strin
   : instanceAuthStore().github.removeAccount(host, credentialId));
 
 export function getGitHubClientId() {
-  const raw = process.env.OPENCHAMBER_GITHUB_CLIENT_ID;
+  const raw = process.env.LING_GITHUB_CLIENT_ID;
   const clientId = isString(raw) ? raw.trim() : '';
   if (clientId) return clientId;
   const stored = readSettingsFile()?.githubClientId;
@@ -567,7 +567,7 @@ export function getGitHubClientId() {
 
 
 export function getGitHubScopes() {
-  const raw = process.env.OPENCHAMBER_GITHUB_SCOPES;
+  const raw = process.env.LING_GITHUB_SCOPES;
   const fromEnv = isString(raw) ? raw.trim() : '';
   if (fromEnv) return fromEnv;
   const stored = readSettingsFile()?.githubScopes;

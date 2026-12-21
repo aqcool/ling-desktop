@@ -3,7 +3,7 @@ import test from 'node:test';
 import { buildContextWindowUrl, inheritContextWindowRuntime, isContextWindowOwnerId, readContextWindowState } from './context-window.mjs';
 
 test('opens the owner page with only the owner id in the query', () => {
-  assert.equal(buildContextWindowUrl('openchamber-ui://app/index.html?session=abc#x', 'a1b2c3d4-0000'), 'openchamber-ui://app/index.html?contextWindow=a1b2c3d4-0000');
+  assert.equal(buildContextWindowUrl('ling-ui://app/index.html?session=abc#x', 'a1b2c3d4-0000'), 'ling-ui://app/index.html?contextWindow=a1b2c3d4-0000');
   assert.equal(buildContextWindowUrl('http://localhost:5173/?settings=general', 'a1b2c3d4-0000'), 'http://localhost:5173/?contextWindow=a1b2c3d4-0000');
 });
 

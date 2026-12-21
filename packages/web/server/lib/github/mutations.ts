@@ -19,7 +19,7 @@ import { normalizeAssignees, normalizeStateOperation, performAssignees, performI
 import { changeFromSet, issueLabelNames, labelChangeOf, labelsMatch, normalizeLabels, writeIssueLabels } from './mutations-labels.js';
 import { readReviewThread, replyToReviewThread, setReviewThreadResolved } from './review-thread-actions.js';
 import { isSourceControlInteger } from '../source-control/input-guards.js';
-import type { SourceControlJson, SourceControlJsonObject, SourceControlMutationTarget } from '@openchamber/sdk';
+import type { SourceControlJson, SourceControlJsonObject, SourceControlMutationTarget } from '@ling/sdk';
 import type { AccountIdentity, ProviderDescriptor, ProviderMutationContext, ProviderSession } from '../source-control/provider-contract.js';
 import type { MutationCompletion, MutationRecord, MutationResult } from '../source-control/mutation-storage.js';
 import type { GitHubResourceOptions } from './resources.js';
@@ -36,7 +36,7 @@ type ReviewPosition = ReturnType<typeof reviewCommentPosition>;
 type Discussion = { id: string; closed: boolean; labels: { id: string; name: string }[]; title: string | undefined; body: string | undefined };
 interface GitHubMutationOptions {
   descriptor: ProviderDescriptor;
-  octokitOf(session: ProviderSession): Octokit & { openChamberHost?: string };
+  octokitOf(session: ProviderSession): Octokit & { lingHost?: string };
   resolveRepo: GitHubResourceOptions['resolveRepo'];
   resolveNetwork: GitHubResourceOptions['resolveNetwork'];
   invalidatePulls(owner: string, repo: string, octokit: Octokit): Promise<void>;
@@ -333,7 +333,7 @@ export function createGitHubMutations({ descriptor, octokitOf, resolveRepo, reso
         && isPlainObject(repo) && isPlainObject(owner)
         && isProviderString(login) && Boolean(login.trim())
         && isProviderString(name) && Boolean(name.trim())
-        && matchesGitHubRepositoryUrl(fieldAt(repo, 'html_url'), login, name, octokit?.openChamberHost || '');
+        && matchesGitHubRepositoryUrl(fieldAt(repo, 'html_url'), login, name, octokit?.lingHost || '');
     };
     if (!valid(value)) throw invalidProviderPayload(message);
     return value;

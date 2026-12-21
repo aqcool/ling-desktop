@@ -124,9 +124,9 @@ describe('routing', () => {
   it('bounds the open pages snapshot of a machine and no other read', async () => {
     bounded.length = 0;
     const directory = encodeURIComponent(key('/Users/me/project'));
-    await send(`/api/openchamber/render/later?directory=${directory}&sessionId=ses_1`);
+    await send(`/api/ling/render/later?directory=${directory}&sessionId=ses_1`);
     await send(`/api/file/list?directory=${directory}`);
-    expect(bounded).toEqual([expect.stringMatching(/^\/api\/openchamber\/render\/later\?/)]);
+    expect(bounded).toEqual([expect.stringMatching(/^\/api\/ling\/render\/later\?/)]);
   });
 
   it('leaves a request that names no machine to the host', async () => {
@@ -201,18 +201,18 @@ describe('routing', () => {
     expect(collection.status).toBe(299);
   });
 
-  it('routes OpenChamber\'s own per-session routes by the same owner', async () => {
+  it('routes Ling\'s own per-session routes by the same owner', async () => {
     holders.set('ses_remote', NODE);
-    const answer = await send('/api/openchamber/sessions/ses_remote/metadata');
+    const answer = await send('/api/ling/sessions/ses_remote/metadata');
     expect(answer.status).toBe(200);
-    expect(machine.seen[0].url).toBe('/api/openchamber/sessions/ses_remote/metadata');
-    expect((await send('/api/openchamber/sessions/ses_local/metadata')).status).toBe(299);
+    expect(machine.seen[0].url).toBe('/api/ling/sessions/ses_remote/metadata');
+    expect((await send('/api/ling/sessions/ses_local/metadata')).status).toBe(299);
   });
 
   it('returns the projected parent on a single session read and raw metadata to compare and set', async () => {
     const id = 'ses_delegated';
-    const rawMetadata = { openchamber: { kind: 'operator-child', remoteOwner: { hub: 'hub-id', hubLabel: 'Hub', sessionId: 'ses_untrusted' } } };
-    const viewMetadata = { openchamber: { kind: 'operator-child', parentID: 'ses_parent' } };
+    const rawMetadata = { ling: { kind: 'operator-child', remoteOwner: { hub: 'hub-id', hubLabel: 'Hub', sessionId: 'ses_untrusted' } } };
+    const viewMetadata = { ling: { kind: 'operator-child', parentID: 'ses_parent' } };
     holders.set(id, NODE);
     machine.answer = (req) => ({
       status: 200, headers: { 'content-type': 'application/json' },
@@ -220,7 +220,7 @@ describe('routing', () => {
     });
     try {
       expect((await send(`/api/session/${id}`)).json()).toMatchObject({ metadata: viewMetadata });
-      const metadataPath = `/api/openchamber/sessions/${id}/metadata`;
+      const metadataPath = `/api/ling/sessions/${id}/metadata`;
       expect((await send(metadataPath)).json()).toEqual({ metadata: rawMetadata });
       const written = await send(`${metadataPath}/compare-and-set`, {
         method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ expected: rawMetadata, patch: {} }),
@@ -260,7 +260,7 @@ describe('routing', () => {
     expect((await send(`/api/config?directory=${encodeURIComponent(key('/a', OTHER))}`)).json().code).toBe('node_not_found');
     reach = 'unreachable';
     try {
-      const answer = await send(`/api/openchamber/node/version?directory=${encodeURIComponent(key('/'))}`);
+      const answer = await send(`/api/ling/node/version?directory=${encodeURIComponent(key('/'))}`);
       expect(answer.status).toBe(200);
       expect(machine.seen.map((request) => request.url.split('?')[0])).toEqual(['/api/version']);
     } finally {
@@ -271,17 +271,17 @@ describe('routing', () => {
 
 describe('policy', () => {
   it.each([
-    ['POST', '/api/openchamber/node/workflow-agent', {}],
-    ['GET', '/api/openchamber/node/outbox'],
-    ['POST', '/api/openchamber/node/outbox/ack', {}],
-    ['PUT', '/api/openchamber/node/slots', { total: 2 }],
-    ['PUT', '/api/openchamber/node/satellite/projects', { projects: [] }],
-    ['PUT', '/api/openchamber/node/satellite/files', { files: [] }],
-    ['POST', '/api/openchamber/node/projects/files', { files: [] }],
-    ['POST', '/api/openchamber/node/secret/answer', { sessionId: 'ses_1', callId: 'call_1', sealed: 'x' }],
-    ['GET', '/api/openchamber/node/secret/fields'],
-    ['POST', '/api/openchamber/control', { action: 'session.create', input: { remoteOwner: { sessionId: 'ses_parent' } } }],
-    ['POST', '/api/OpenChamber/Control/', { action: 'session.create', input: { requireSlot: false } }],
+    ['POST', '/api/ling/node/workflow-agent', {}],
+    ['GET', '/api/ling/node/outbox'],
+    ['POST', '/api/ling/node/outbox/ack', {}],
+    ['PUT', '/api/ling/node/slots', { total: 2 }],
+    ['PUT', '/api/ling/node/satellite/projects', { projects: [] }],
+    ['PUT', '/api/ling/node/satellite/files', { files: [] }],
+    ['POST', '/api/ling/node/projects/files', { files: [] }],
+    ['POST', '/api/ling/node/secret/answer', { sessionId: 'ses_1', callId: 'call_1', sealed: 'x' }],
+    ['GET', '/api/ling/node/secret/fields'],
+    ['POST', '/api/ling/control', { action: 'session.create', input: { remoteOwner: { sessionId: 'ses_parent' } } }],
+    ['POST', '/api/Ling/Control/', { action: 'session.create', input: { requireSlot: false } }],
   ])('reserves %s %s for the internal port', async (method, pathname, payload) => {
     const body = payload === undefined ? undefined : JSON.stringify(payload);
     const headers = { 'content-type': 'application/json' };
@@ -297,7 +297,7 @@ describe('policy', () => {
 
   it('still forwards a regular control request', async () => {
     const body = { action: 'session.status', input: { sessionId: 'ses_machine' } };
-    const answer = await send(`/api/openchamber/control?directory=${encodeURIComponent(key('/repo'))}`, {
+    const answer = await send(`/api/ling/control?directory=${encodeURIComponent(key('/repo'))}`, {
       method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
     });
     expect(answer.status).toBe(200);
@@ -306,20 +306,20 @@ describe('policy', () => {
   const directory = `directory=${encodeURIComponent(key('/a'))}`;
 
   it('opens exactly the machine\'s update check and update start, without usage reporting', async () => {
-    const check = await send(`/api/openchamber/node/update-check?appType=web&reportUsage=true&installId=abc&${directory}`);
+    const check = await send(`/api/ling/node/update-check?appType=web&reportUsage=true&installId=abc&${directory}`);
     expect(check.status).toBe(200);
-    expect(machine.seen.map((request) => `${request.method} ${request.url}`)).toEqual(['GET /api/openchamber/update-check?appType=web&reportUsage=false']);
-    const install = await send(`/api/openchamber/node/update-install?${directory}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
+    expect(machine.seen.map((request) => `${request.method} ${request.url}`)).toEqual(['GET /api/ling/update-check?appType=web&reportUsage=false']);
+    const install = await send(`/api/ling/node/update-install?${directory}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
     expect(install.status).toBe(200);
-    expect(machine.seen.map((request) => `${request.method} ${request.url}`)).toEqual(['POST /api/openchamber/update-install']);
+    expect(machine.seen.map((request) => `${request.method} ${request.url}`)).toEqual(['POST /api/ling/update-install']);
     expect(machine.seen[0].headers.authorization).toBe(`Bearer ${TOKEN}`);
     for (const [method, route] of [
-      ['POST', '/api/openchamber/node/update-check'],
-      ['GET', '/api/openchamber/node/update-install'],
-      ['PUT', '/api/openchamber/node/update-install'],
-      ['POST', '/api/openchamber/node/update-install/now'],
-      ['GET', '/api/openchamber/update-check'],
-      ['POST', '/api/openchamber/update-install'],
+      ['POST', '/api/ling/node/update-check'],
+      ['GET', '/api/ling/node/update-install'],
+      ['PUT', '/api/ling/node/update-install'],
+      ['POST', '/api/ling/node/update-install/now'],
+      ['GET', '/api/ling/update-check'],
+      ['POST', '/api/ling/update-install'],
     ]) {
       const answer = await send(`${route}?${directory}`, { method });
       expect([route, answer.status, answer.json().code]).toEqual([route, 403, 'host_only_route']);
@@ -330,7 +330,7 @@ describe('policy', () => {
   it('refuses to update a machine that does not refuse a hub in enterprise mode itself', async () => {
     capabilities = ['node.hub.v1'];
     try {
-      for (const [method, route] of [['GET', '/api/openchamber/node/update-check'], ['POST', '/api/openchamber/node/update-install']]) {
+      for (const [method, route] of [['GET', '/api/ling/node/update-check'], ['POST', '/api/ling/node/update-install']]) {
         const answer = await send(`${route}?${directory}`, { method });
         expect([route, answer.status, answer.json().code]).toEqual([route, 409, 'needs_update']);
         expect(machine.seen).toHaveLength(0);
@@ -383,7 +383,7 @@ describe('policy', () => {
     expect([before.status, before.json().code]).toEqual([409, 'needs_update']);
     expect(machine.seen).toHaveLength(0);
     capabilities = ['node.hub.v1', 'node.quota.v1'];
-    vi.stubEnv('OPENCHAMBER_ENTERPRISE_MODE', '1');
+    vi.stubEnv('LING_ENTERPRISE_MODE', '1');
     try {
       const reset = await send(`/api/quota/zai-coding-plan/gift-reset/use?${machineOnly}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
       expect([reset.status, reset.json().code]).toEqual([403, 'enterprise_mode']);
@@ -416,7 +416,7 @@ describe('policy', () => {
         expect([route, answer.status, answer.json().code]).toEqual([route, 403, 'host_only_route']);
         expect(machine.seen).toHaveLength(0);
       }
-      vi.stubEnv('OPENCHAMBER_ENTERPRISE_MODE', '1');
+      vi.stubEnv('LING_ENTERPRISE_MODE', '1');
       for (const [method, route] of routes) {
         const answer = await sendRoute(method, route);
         expect([route, answer.status, answer.json().code]).toEqual([route, 403, 'enterprise_mode']);
@@ -429,9 +429,9 @@ describe('policy', () => {
   });
 
   it('refuses a machine\'s update in enterprise mode', async () => {
-    vi.stubEnv('OPENCHAMBER_ENTERPRISE_MODE', '1');
+    vi.stubEnv('LING_ENTERPRISE_MODE', '1');
     try {
-      for (const [method, route] of [['GET', '/api/openchamber/node/update-check'], ['POST', '/api/openchamber/node/update-install']]) {
+      for (const [method, route] of [['GET', '/api/ling/node/update-check'], ['POST', '/api/ling/node/update-install']]) {
         const answer = await send(`${route}?${directory}`, { method });
         expect([route, answer.status, answer.json().code]).toEqual([route, 403, 'enterprise_mode']);
         expect(machine.seen).toHaveLength(0);
@@ -442,7 +442,7 @@ describe('policy', () => {
   });
 
   it('keeps hub-only routes on the hub', async () => {
-    for (const route of ['/api/config/settings', '/api/client-auth/clients', '/api/openchamber/nodes', '/api/push/subscribe']) {
+    for (const route of ['/api/config/settings', '/api/client-auth/clients', '/api/ling/nodes', '/api/push/subscribe']) {
       const answer = await send(`${route}?${directory}`);
       expect(answer.status).toBe(403);
       expect(answer.json().code).toBe('host_only_route');
@@ -503,7 +503,7 @@ describe('credentials and answers', () => {
     const refusal = { status: 401, headers: { 'content-type': 'application/json' }, body: '{"error":"GitHub account is unavailable"}' };
     const path = `/api/source-control/github/pr/status?directory=${key('/repo')}`;
     try {
-      machine.answer = (req) => req.url === '/api/openchamber/node/status' ? null : refusal;
+      machine.answer = (req) => req.url === '/api/ling/node/status' ? null : refusal;
       const provider = await send(path);
       expect(provider.status).toBe(401);
       expect(provider.json().error).toBe('GitHub account is unavailable');
@@ -641,7 +641,7 @@ describe('git batch answers', () => {
   });
 
   it('runs a machine\'s integrate on the machine and keys the checkouts it answers', async () => {
-    const state = { repoRoot: '/Users/me/a', tempWorktreePath: '/Users/me/.config/openchamber/tmp/oc-integrate-1', revision: 1 };
+    const state = { repoRoot: '/Users/me/a', tempWorktreePath: '/Users/me/.config/ling/tmp/oc-integrate-1', revision: 1 };
     machine.answer = (req) => ({
       status: 200,
       headers: { 'content-type': 'application/json' },
@@ -691,8 +691,8 @@ describe('bodies', () => {
   const PATHNAMES = [
     'POST /api/session-knowledge/pin', 'POST /api/session-knowledge/sync',
     'POST /api/session', 'POST /api/session/ses_1/fork', 'POST /api/session/ses_1/prompt', 'POST /api/session/ses_1/command', 'POST /api/session/ses_1/move', 'POST /api/terminal/create', 'POST /api/terminal/force-kill', 'POST /api/terminal/term_1/restart',
-    'POST /api/message-queue/sessions/ses_1/items', 'POST /api/openchamber/sessions/ses_1/send', 'POST /api/openchamber/sessions/ses_1/fork',
-    'POST /api/openchamber/sessions/ses_1/markdown-image-grants',
+    'POST /api/message-queue/sessions/ses_1/items', 'POST /api/ling/sessions/ses_1/send', 'POST /api/ling/sessions/ses_1/fork',
+    'POST /api/ling/sessions/ses_1/markdown-image-grants',
     'POST /api/fs/write', 'POST /api/fs/create', 'POST /api/fs/mkdir', 'POST /api/fs/delete',
     'POST /api/fs/rename', 'POST /api/fs/clone', 'POST /api/fs/directory-stats', 'POST /api/fs/exec',
     'POST /api/git/revert', 'POST /api/git/apply-hunk', 'POST /api/git/stage', 'POST /api/git/unstage', 'POST /api/git/diffs',
@@ -753,12 +753,12 @@ describe('bodies', () => {
   it('names the message a hub prompt carries in a header the machine records', async () => {
     holders.set('ses_prompted', NODE);
     const body = JSON.stringify({ id: 'msg_1', text: `look at ${key('/x')}` });
-    const answer = await send('/api/session/ses_prompted/prompt', { method: 'POST', headers: { 'content-type': 'application/json', 'x-openchamber-via-message': 'forged' }, body });
+    const answer = await send('/api/session/ses_prompted/prompt', { method: 'POST', headers: { 'content-type': 'application/json', 'x-ling-via-message': 'forged' }, body });
     expect(answer.status).toBe(200);
-    expect(machine.seen[0].headers['x-openchamber-via-message']).toBe('msg_1');
+    expect(machine.seen[0].headers['x-ling-via-message']).toBe('msg_1');
     expect(machine.seen[0].body.toString('utf8')).toBe(body);
-    await send(`/api/config?${directory}`, { headers: { 'x-openchamber-via-message': 'forged' } });
-    expect(machine.seen[0].headers['x-openchamber-via-message']).toBeUndefined();
+    await send(`/api/config?${directory}`, { headers: { 'x-ling-via-message': 'forged' } });
+    expect(machine.seen[0].headers['x-ling-via-message']).toBeUndefined();
   });
 
   it('translates the path of a file write and leaves its content as it is', async () => {
@@ -788,7 +788,7 @@ describe('bodies', () => {
       'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==',
       'base64',
     );
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-node-images-'));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-node-images-'));
     const workspace = path.join(root, 'workspace');
     const outside = path.join(root, 'outside');
     const configRoot = path.join(root, 'config');
@@ -817,7 +817,7 @@ describe('bodies', () => {
             id: 'msg_1',
             type: 'assistant',
             content: [
-              { type: 'tool', id: 'call_render_1', name: 'openchamber_render', state: { input: { action: 'render.page', parameters: { html } } } },
+              { type: 'tool', id: 'call_render_1', name: 'ling_render', state: { input: { action: 'render.page', parameters: { html } } } },
               { type: 'text', text: '![diagram](docs/diagram.png)\n![missing](docs/missing.png)' },
             ],
           }));
@@ -854,7 +854,7 @@ describe('bodies', () => {
         resolveProjectDirectory: directories.resolveProjectDirectory,
         buildAugmentedPath: () => process.env.PATH ?? '',
         resolveGitBinaryForSpawn: () => 'git',
-        openchamberUserConfigRoot: configRoot,
+        lingUserConfigRoot: configRoot,
       });
       remoteServer = await listen(remoteApp);
       const remotePort = remoteServer.address().port;
@@ -891,7 +891,7 @@ describe('bodies', () => {
       const base = `http://127.0.0.1:${pairedHubServer.address().port}`;
       const nodeWorkspace = key(realWorkspace);
 
-      const pageGrantResponse = await fetch(`${base}/api/openchamber/sessions/ses_remote_img/markdown-image-grants`, {
+      const pageGrantResponse = await fetch(`${base}/api/ling/sessions/ses_remote_img/markdown-image-grants`, {
         method: 'POST',
         headers: {
           'content-type': 'application/json',
@@ -928,7 +928,7 @@ describe('bodies', () => {
       expect(outsideRaw.headers.get('content-type')).toContain('image/png');
       expect(Buffer.from(await outsideRaw.arrayBuffer())).toEqual(png);
 
-      const markdownGrantResponse = await fetch(`${base}/api/openchamber/sessions/ses_remote_img/markdown-image-grants`, {
+      const markdownGrantResponse = await fetch(`${base}/api/ling/sessions/ses_remote_img/markdown-image-grants`, {
         method: 'POST',
         headers: {
           'content-type': 'application/json',

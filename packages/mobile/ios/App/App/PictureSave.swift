@@ -31,7 +31,7 @@ public class PictureSavePlugin: CAPPlugin, CAPBridgedPlugin {
         }
     }
 
-    private let queue = DispatchQueue(label: "com.openchamber.app.picture-save", qos: .userInitiated)
+    private let queue = DispatchQueue(label: "com.aqcool.ling.mobile.picture-save", qos: .userInitiated)
     private let lock = NSLock()
     private var saving = false
 

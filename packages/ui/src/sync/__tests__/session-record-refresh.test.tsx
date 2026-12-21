@@ -163,7 +163,7 @@ describe('refreshSessionRecord', () => {
         for (const cleanup of cleanups.splice(0).reverse()) cleanup();
     });
 
-    const links = (ids: string[]) => ({ openchamber: { linked_issues: ids } });
+    const links = (ids: string[]) => ({ ling: { linked_issues: ids } });
 
     const record = (directory: string, ids: string[]): Session => ({
         id: SESSION_ID,
@@ -508,7 +508,7 @@ describe('directory store metadata reconciliation and global fallback (#8558)', 
     });
 
     const leadMetadata = (questions: number) => ({
-        openchamber: { lead: { at: 1, digest: {
+        ling: { lead: { at: 1, digest: {
             questions: Array.from({ length: questions }, (_, index) => ({ id: `q${index}`, title: `Question ${index}`, at: 1 })),
             news: [], suggestions: [], updatedAt: questions,
         } } },
@@ -516,7 +516,7 @@ describe('directory store metadata reconciliation and global fallback (#8558)', 
 
     const metadataEvents = [
         ['tagged WebSocket', {
-            type: 'openchamber:session-metadata', properties: { sessionID: 'ses_lead', metadata: leadMetadata(2) },
+            type: 'ling:session-metadata', properties: { sessionID: 'ses_lead', metadata: leadMetadata(2) },
         }],
         ['native SSE', {
             id: 'evt_1', created: 20, location: { directory: PROJECT_A }, type: 'session.metadata.updated',

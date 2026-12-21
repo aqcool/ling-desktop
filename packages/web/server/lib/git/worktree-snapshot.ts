@@ -51,7 +51,7 @@ export const createWorktreeSnapshots = ({ runGit, gitEnv, commitEnv }: Dependenc
 
   const readState = async (directory: string, { withStaged = true } = {}): Promise<WorktreeState> => {
     const head = await git(directory, ['rev-parse', '--verify', 'HEAD'], 'Worktree has no HEAD commit');
-    const tempDir = await fsp.mkdtemp(path.join(os.tmpdir(), 'openchamber-snapshot-'));
+    const tempDir = await fsp.mkdtemp(path.join(os.tmpdir(), 'ling-snapshot-'));
     const temporaryIndex = path.join(tempDir, 'index');
     const env = { ...(await gitEnv(directory)), GIT_INDEX_FILE: temporaryIndex };
     try {
@@ -67,7 +67,7 @@ export const createWorktreeSnapshots = ({ runGit, gitEnv, commitEnv }: Dependenc
 
   const commit = async (directory: string, { head, tree, staged }: WorktreeState, message: string) => {
     const env = await commitEnv(directory);
-    const stagedParent = staged ? ['-p', await git(directory, ['commit-tree', staged, '-p', head, '-m', 'OpenChamber staged changes'], COMMIT_FAILED, { env })] : [];
+    const stagedParent = staged ? ['-p', await git(directory, ['commit-tree', staged, '-p', head, '-m', 'Ling staged changes'], COMMIT_FAILED, { env })] : [];
     return git(directory, ['commit-tree', tree, '-p', head, ...stagedParent, '-m', message], COMMIT_FAILED, { env });
   };
 

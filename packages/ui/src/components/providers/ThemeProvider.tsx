@@ -44,8 +44,8 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
         state.setFontSize(state.fontSize + (action === 'zoom-in' ? 10 : -10));
       }
     };
-    window.addEventListener('openchamber:zoom', handleZoom);
-    return () => window.removeEventListener('openchamber:zoom', handleZoom);
+    window.addEventListener('ling:zoom', handleZoom);
+    return () => window.removeEventListener('ling:zoom', handleZoom);
   }, []);
 
   return <>{children}</>;

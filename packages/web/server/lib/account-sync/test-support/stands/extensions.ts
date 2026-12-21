@@ -95,7 +95,7 @@ try {
   const large = await extensionFixture(a.home, 'large-playground', { padding: 6_000_000 });
   await install(a, large.archive);
   await forward();
-  const sync = await a.api<{ status: { namespaces: { extensions: { skipped: { reason: string }[] } } } }>('/api/openchamber-account/sync/status');
+  const sync = await a.api<{ status: { namespaces: { extensions: { skipped: { reason: string }[] } } } }>('/api/ling-account/sync/status');
   check(sync.status.namespaces.extensions.skipped.some(({ reason }) => reason === 'too-large')
     && !(await guests(b)).some((guest) => guest.id === 'large-playground'), '6 MB ZIP stays local and is listed as too large');
 } finally {

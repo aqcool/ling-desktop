@@ -1,7 +1,7 @@
 import React from 'react';
 
 import { AccountStorageSection } from '@/components/sections/account/storage/AccountStorageSection';
-import { DeviceFlowCode } from '@/components/sections/openchamber/DeviceFlowCode';
+import { DeviceFlowCode } from '@/components/sections/ling/DeviceFlowCode';
 import { SettingsPageLayout } from '@/components/sections/shared/SettingsPageLayout';
 import { SettingsBadge, SettingsSection, SETTINGS_HELPER_CLASS } from '@/components/sections/shared/SettingsSection';
 import { Button } from '@/components/ui/button';
@@ -13,7 +13,7 @@ import { isCapacitorApp } from '@/lib/platform';
 import { useI18n } from '@/lib/i18n';
 import { openExternalUrl } from '@/lib/url';
 import { cn } from '@/lib/utils';
-import { accountActions, useOpenChamberAccountStore } from '@/stores/useOpenChamberAccountStore';
+import { accountActions, useLingAccountStore } from '@/stores/useLingAccountStore';
 import { useAccountAvatar, useAccountRefreshOnOpen } from '@/hooks/useAccountOnOpen';
 import { SettingsInlineLink } from '@/components/sections/classification/JevAccessNote';
 import { useUIStore } from '@/stores/useUIStore';
@@ -97,8 +97,8 @@ const signInEndedMessage = (t: T, signIn: SignInState) => {
 
 export const AccountPage: React.FC = () => {
   const { t } = useI18n();
-  const status = useOpenChamberAccountStore((state) => state.status);
-  const loadFailed = useOpenChamberAccountStore((state) => state.loadFailed);
+  const status = useLingAccountStore((state) => state.status);
+  const loadFailed = useLingAccountStore((state) => state.loadFailed);
   const [busy, setBusy] = React.useState<'sign-in' | 'cancel' | string | null>(null);
   const { confirm, dialog: confirmDialog } = useConfirmDialog();
 

@@ -22,7 +22,7 @@ const scripts: [string, RegExp][] = [
 ];
 
 export function speechLanguage(text: string, fallback?: string): string | undefined {
-    const prose = text.replace(/\b(?:[A-Z]{2,}|[A-Za-z]+\d+|OpenChamber|OpenCode|HolosTTS|GitHub|Speaker|ms|Hz|MB|GB)\b/g, ' ');
+    const prose = text.replace(/\b(?:[A-Z]{2,}|[A-Za-z]+\d+|Ling|OpenCode|HolosTTS|GitHub|Speaker|ms|Hz|MB|GB)\b/g, ' ');
     const words = new Set(prose.toLowerCase().match(/\p{L}+/gu));
     const hits = (list: string) => list.split(' ').filter(word => words.has(word)).length;
     const english = hits(latin.en);

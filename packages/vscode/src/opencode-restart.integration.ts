@@ -14,8 +14,8 @@ const alive = (pid: number) => {
 const readLines = async (file: string) => (await readFile(file, 'utf8').catch(() => '')).trim().split('\n').filter(Boolean);
 
 export const run = async (): Promise<void> => {
-  const directory = process.env.OPENCHAMBER_RESTART_TEST_DIR;
-  assert.ok(directory, 'Use a dedicated VS Code test profile and OPENCHAMBER_RESTART_TEST_DIR');
+  const directory = process.env.LING_RESTART_TEST_DIR;
+  assert.ok(directory, 'Use a dedicated VS Code test profile and LING_RESTART_TEST_DIR');
   assert.notEqual(process.platform, 'win32', 'The fixture requires a POSIX shell');
   const binary = path.join(directory, 'opencode');
   assert.equal(readMachineSetting('apiUrl'), '');
@@ -30,7 +30,7 @@ export const run = async (): Promise<void> => {
   const groupChildLog = path.join(directory, 'group-child.log');
   const upgradeStarted = path.join(directory, 'upgrade-started');
   const upgradeRelease = path.join(directory, 'upgrade-release');
-  const registry = path.join(process.env.OPENCHAMBER_DATA_DIR?.trim() || directory, 'managed-opencode', 'vscode');
+  const registry = path.join(process.env.LING_DATA_DIR?.trim() || directory, 'managed-opencode', 'vscode');
 
   await Promise.all([holderPid, groupChildPids, groupChildLog, upgradeStarted, upgradeRelease].map((file) => rm(file, { force: true })));
   const groupChildScript = `

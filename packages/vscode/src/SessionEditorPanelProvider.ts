@@ -78,7 +78,7 @@ type SettingsPanelState = {
 type EditorPanelState = SessionPanelState | SettingsPanelState;
 
 export class SessionEditorPanelProvider {
-  public static readonly viewType = 'openchamber.sessionEditor';
+  public static readonly viewType = 'ling.sessionEditor';
 
   private _cachedStatus: ConnectionStatus = 'connecting';
   private _cachedError?: string;
@@ -133,7 +133,7 @@ export class SessionEditorPanelProvider {
       return;
     }
 
-    const panel = this._newPanel('openchamber.settings', t('Settings'), vscode.ViewColumn.One);
+    const panel = this._newPanel('ling.settings', t('Settings'), vscode.ViewColumn.One);
     const state: SettingsPanelState = {
       kind: 'settings', panel, sseStreams: new Map(), ready: false,
       pendingNavigation: navigation ?? null,
@@ -351,10 +351,10 @@ export class SessionEditorPanelProvider {
     panel.webview.onDidReceiveMessage(async (message: BridgeRequest) => {
       if (state.kind === 'settings' && message.type === 'vscode:command') {
         const envelope = commandEnvelopeSchema.safeParse(message.payload);
-        if (envelope.success && envelope.data.command === 'openchamber.settingsReady') {
+        if (envelope.success && envelope.data.command === 'ling.settingsReady') {
           if (this._settingsPanel !== state) return;
           if (!settingsReadyCommandSchema.safeParse(message.payload).success) {
-            this._postResponse(state, { id: message.id, type: message.type, success: false, error: 'Invalid arguments for command: openchamber.settingsReady' });
+            this._postResponse(state, { id: message.id, type: message.type, success: false, error: 'Invalid arguments for command: ling.settingsReady' });
             return;
           }
           state.ready = true;
@@ -392,7 +392,7 @@ export class SessionEditorPanelProvider {
       if (message.type === 'webview:ready') return;
 
       if (state.kind === 'session' && message.type === 'inlineComments:sync') {
-        void vscode.commands.executeCommand('openchamber.internal.inlineCommentsSync', {
+        void vscode.commands.executeCommand('ling.internal.inlineCommentsSync', {
           snapshot: message.payload,
           surfaceId: state.id,
         });
@@ -406,11 +406,11 @@ export class SessionEditorPanelProvider {
 
       if (state.kind === 'session' && message.type === 'vscode:command') {
         const envelope = commandEnvelopeSchema.safeParse(message.payload);
-        if (envelope.success && envelope.data.command === 'openchamber.updateSessionEditorTitle') {
+        if (envelope.success && envelope.data.command === 'ling.updateSessionEditorTitle') {
           if (this._panels.get(state.id) !== state) return;
           const parsed = updateSessionEditorTitleCommandSchema.safeParse(message.payload);
           if (!parsed.success) {
-            this._postResponse(state, { id: message.id, type: message.type, success: false, error: 'Invalid arguments for command: openchamber.updateSessionEditorTitle' });
+            this._postResponse(state, { id: message.id, type: message.type, success: false, error: 'Invalid arguments for command: ling.updateSessionEditorTitle' });
             return;
           }
           const [sessionId, rawTitle] = parsed.data.args;
@@ -446,7 +446,7 @@ export class SessionEditorPanelProvider {
       this._postResponse(state, response);
 
       if (message.type === 'api:config/settings:save' && response.success) {
-        void vscode.commands.executeCommand('openchamber.internal.settingsSynced', response.data);
+        void vscode.commands.executeCommand('ling.internal.settingsSynced', response.data);
       }
     }, null, this._context.subscriptions);
   }

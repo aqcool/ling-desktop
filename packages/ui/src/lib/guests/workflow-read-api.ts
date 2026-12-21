@@ -1,5 +1,5 @@
-import { HostRequestError, OPENCHAMBER_SDK_API_VERSION, OPENCHAMBER_SDK_CHANNEL } from '@openchamber/sdk';
-import { hostMessageSchema } from '@openchamber/sdk/schemas';
+import { HostRequestError, LING_SDK_API_VERSION, LING_SDK_CHANNEL } from '@ling/sdk';
+import { hostMessageSchema } from '@ling/sdk/schemas';
 import { z } from 'zod';
 import { runtimeFetch } from '@/lib/runtime-fetch';
 
@@ -33,7 +33,7 @@ const requestWorkflowRead = async ({ guestId, storageId }: WorkflowFrameIdentity
 export const readFrameWorkflowRuns = async (identity: WorkflowFrameIdentity, sessionId: string, runsOffset?: number) => {
   const body = await requestWorkflowRead(identity, { operation: 'list', sessionId, runsOffset });
   const parsed = hostMessageSchema.safeParse({
-    channel: OPENCHAMBER_SDK_CHANNEL, v: OPENCHAMBER_SDK_API_VERSION,
+    channel: LING_SDK_CHANNEL, v: LING_SDK_API_VERSION,
     type: 'workflow-runs', payload: { subscriptionId: 'read', snapshot: body },
   });
   if (!parsed.success || parsed.data.type !== 'workflow-runs' || parsed.data.payload.snapshot.sessionId !== sessionId) {

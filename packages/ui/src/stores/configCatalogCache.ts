@@ -10,7 +10,7 @@ export type CachedCatalog = {
   agents?: Agent[];
 };
 
-const DATABASE = 'openchamber-config-catalog';
+const DATABASE = 'ling-config-catalog';
 const DATABASE_VERSION = 1;
 const STORE = 'catalogs';
 const SAVED_AT_INDEX = 'savedAt';

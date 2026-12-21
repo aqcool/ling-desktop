@@ -2,8 +2,8 @@ import { afterEach, beforeEach, describe, expect, jest, spyOn, test } from 'bun:
 import React, { act } from 'react';
 import type { Root } from 'react-dom/client';
 import { Window } from 'happy-dom';
-import type { GuestOpenCodePluginOptionsUpdate, OpenCodePluginOptionsObject } from '@openchamber/sdk';
-import { openCodePluginOptionsSetPayloadSchema } from '@openchamber/sdk/schemas';
+import type { GuestOpenCodePluginOptionsUpdate, OpenCodePluginOptionsObject } from '@ling/sdk';
+import { openCodePluginOptionsSetPayloadSchema } from '@ling/sdk/schemas';
 
 import type { InstalledGuest, OpenCodePluginDeliveryState } from '@/lib/guests/types';
 
@@ -218,9 +218,9 @@ describe('ExtensionPluginOptionsSection', () => {
     expect(putBodies.at(-1)).toEqual({ options: { verbose: true } });
 
     serverOptions.endpoint = 'https://from-service.example.com';
-    const { dispatchToolViewEvent } = await import('@/lib/openchamberEvents');
+    const { dispatchToolViewEvent } = await import('@/lib/lingEvents');
     await act(async () => {
-      dispatchToolViewEvent({ type: 'openchamber:guest-plugin-options-changed', properties: { guestId: 'teapot-tools' } });
+      dispatchToolViewEvent({ type: 'ling:guest-plugin-options-changed', properties: { guestId: 'teapot-tools' } });
     });
     await act(async () => { jest.advanceTimersByTime(0); });
     expect(container.querySelector<HTMLInputElement>('input[aria-label="Endpoint"]')?.value).toBe('https://from-service.example.com');
@@ -233,16 +233,16 @@ describe('ExtensionPluginOptionsSection', () => {
     expect(field?.disabled).toBe(true);
     expect(container.textContent).toContain('Update the server');
     secretStorage = 'starting';
-    const { dispatchToolViewEvent } = await import('@/lib/openchamberEvents');
+    const { dispatchToolViewEvent } = await import('@/lib/lingEvents');
     await act(async () => {
-      dispatchToolViewEvent({ type: 'openchamber:guest-plugin-options-changed', properties: { guestId: 'teapot-tools' } });
+      dispatchToolViewEvent({ type: 'ling:guest-plugin-options-changed', properties: { guestId: 'teapot-tools' } });
     });
     expect(field?.disabled).toBe(true);
     secretStorage = 'mounted';
     serverSecretsSet = [];
     unreadableSecrets = ['apiKey'];
     await act(async () => {
-      dispatchToolViewEvent({ type: 'openchamber:guests-changed', properties: {} });
+      dispatchToolViewEvent({ type: 'ling:guests-changed', properties: {} });
     });
     expect(field?.disabled).toBe(false);
     expect(field?.placeholder).not.toContain('Saved');
@@ -253,15 +253,15 @@ describe('ExtensionPluginOptionsSection', () => {
   test('explains missing storage before typing and keeps ordinary fields and explicit clear available', async () => {
     secretStorage = 'unavailable';
     await renderSection();
-    expect(container.textContent).toContain('OPENCHAMBER_PLUGIN_KEY_FILE');
+    expect(container.textContent).toContain('LING_PLUGIN_KEY_FILE');
     expect(container.querySelector<HTMLInputElement>('input[type=password]')?.disabled).toBe(true);
     expect(container.querySelector<HTMLInputElement>('input[aria-label="Endpoint"]')?.disabled).toBe(false);
     expect(container.querySelector<HTMLButtonElement>('button[aria-label="Clear API key"]')?.disabled).toBe(false);
-    const { dispatchToolViewEvent } = await import('@/lib/openchamberEvents');
+    const { dispatchToolViewEvent } = await import('@/lib/lingEvents');
     for (const [storage, message] of [['locked', 'Restore the original'], ['unsupported', 'bundled OpenCode'], ['mounted', 'encrypted across restarts']] as const) {
       secretStorage = storage;
       await act(async () => {
-        dispatchToolViewEvent({ type: 'openchamber:guest-plugin-options-changed', properties: { guestId: 'teapot-tools' } });
+        dispatchToolViewEvent({ type: 'ling:guest-plugin-options-changed', properties: { guestId: 'teapot-tools' } });
       });
       expect(container.textContent).toContain(message);
       expect(container.querySelector<HTMLInputElement>('input[type=password]')?.disabled).toBe(storage !== 'mounted');

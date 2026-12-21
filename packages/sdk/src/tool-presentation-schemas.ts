@@ -22,7 +22,7 @@ import {
   isGuestIcon,
   type GuestToolCard,
   type GuestToolOutput,
-  type OpenChamberContributes,
+  type LingContributes,
 } from './manifest.ts';
 
 export type GuestToolContribution = {
@@ -141,7 +141,7 @@ const toolSchema = z.object({
 export const guestToolsSchema = z.array(toolSchema).min(1).max(GUEST_TOOLS_MAX);
 
 export const toolRuleIssues = (
-  contributes: Pick<OpenChamberContributes, 'panel' | 'tools' | 'integration'>,
+  contributes: Pick<LingContributes, 'panel' | 'tools' | 'integration'>,
 ): { path: (string | number)[]; message: string }[] => {
   const issues: { path: (string | number)[]; message: string }[] = [];
   const settingFields = new Map((contributes.integration?.settings ?? []).map((field) => [field.id, field]));

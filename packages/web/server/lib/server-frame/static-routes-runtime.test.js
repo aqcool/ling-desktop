@@ -22,7 +22,7 @@ const createRuntime = () => createStaticRoutesRuntime({
 const createServingRuntime = (distPath) => createStaticRoutesRuntime({
   fs,
   path,
-  process: { env: { OPENCHAMBER_DIST_DIR: distPath } },
+  process: { env: { LING_DIST_DIR: distPath } },
   express,
   resolveProjectDirectory: () => '',
   buildOpenCodeUrl: () => '',
@@ -168,7 +168,7 @@ describe('static routes runtime', () => {
     expect(response.status).toBe(200);
     expect(response.text).toContain('ling is running in headless mode');
     expect(response.text).toContain('Open it from the ling desktop or mobile app');
-    expect(response.text).toContain('openchamber connect-url --help');
+    expect(response.text).toContain('ling connect-url --help');
     expect(response.text).toContain('Copy command');
   });
 

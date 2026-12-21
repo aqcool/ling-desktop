@@ -1,15 +1,15 @@
 ---
 title: Conectar un dispositivo
-description: Vincula la app móvil de OpenChamber con tu equipo mediante un código QR de un solo uso.
+description: Vincula la app móvil de ling con tu equipo mediante un código QR de un solo uso.
 ---
 
 # Conectar un dispositivo
 
-Escanea un código QR de un solo uso para dar a la [app móvil de OpenChamber](/es/mobile/) acceso a tu equipo. Para conectar otro equipo con OpenChamber, [usa un enlace de vinculación](/es/remote-instances/#añadir-con-un-enlace-de-vinculación).
+Escanea un código QR de un solo uso para dar a la [app móvil de ling](/es/mobile/) acceso a tu equipo. Para conectar otro equipo con ling, [usa un enlace de vinculación](/es/remote-instances/#añadir-con-un-enlace-de-vinculación).
 
 ## Vincular un dispositivo
 
-1. En el equipo que ejecuta OpenChamber, abre **Ajustes → Máquinas → Quién puede usar este equipo**, pulsa **Usar este equipo desde un teléfono u otro equipo** y elige **Teléfono (código QR)** para obtener un código QR.
+1. En el equipo que ejecuta ling, abre **Ajustes → Máquinas → Quién puede usar este equipo**, pulsa **Usar este equipo desde un teléfono u otro equipo** y elige **Teléfono (código QR)** para obtener un código QR.
 2. Ponle un nombre al dispositivo (por ejemplo, *Mi iPhone*) para reconocerlo después.
 3. Elige dónde usarás el dispositivo:
    - **Solo este equipo**: para apps que se ejecutan en esta misma máquina
@@ -40,18 +40,18 @@ Si el servidor se ejecuta sin interfaz (sin ninguna UI abierta), crea un enlace 
 Para un dispositivo en la misma red:
 
 ```bash
-openchamber connect-url --port 3000 --qr
+ling connect-url --port 3000 --qr
 ```
 
 Para un dispositivo que debe conectarse desde **cualquier lugar**, el equivalente a elegir **En cualquier lugar** en el diálogo:
 
 ```bash
-openchamber connect-url --relay --qr
+ling connect-url --relay --qr
 ```
 
 Un enlace `--relay` lleva las dos rutas, igual que el del diálogo: el dispositivo se conecta directamente por tu red local cuando llega al servidor, y recurre a [Private Relay](/es/private-relay/) cuando está fuera. El relay se inicia solo: una instancia en marcha recoge el enlace en menos de un minuto, y una detenida, en su siguiente arranque.
 
-> La ruta directa solo funciona si el servidor escucha de verdad en tu red. Por defecto, OpenChamber solo escucha en la propia máquina; inícialo con `--lan` para que sea accesible por Wi-Fi. El comando te avisa (`[LAN_UNREACHABLE]`) cuando la ruta directa del enlace no se podrá usar desde otros dispositivos; en ese caso un enlace `--relay` sigue funcionando, solo que siempre a través del relay.
+> La ruta directa solo funciona si el servidor escucha de verdad en tu red. Por defecto, ling solo escucha en la propia máquina; inícialo con `--lan` para que sea accesible por Wi-Fi. El comando te avisa (`[LAN_UNREACHABLE]`) cuando la ruta directa del enlace no se podrá usar desde otros dispositivos; en ese caso un enlace `--relay` sigue funcionando, solo que siempre a través del relay.
 
 El enlace y el código QR que imprime funcionan exactamente igual que los del diálogo de ajustes: de un solo uso, con caducidad y revocables.
 

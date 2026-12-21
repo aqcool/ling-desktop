@@ -1016,7 +1016,7 @@ describe('ChildStoreManager persisted session seed', () => {
     flushPendingSessionWrites();
     expect(readDirCache(directory).sessions?.length).toBe(1);
   };
-  const cachedKeys = () => [...values.keys()].filter((key) => key.startsWith('oc.dir.'));
+  const cachedKeys = () => [...values.keys()].filter((key) => key.startsWith('ling.dir.'));
 
   beforeEach(() => {
     values.clear();

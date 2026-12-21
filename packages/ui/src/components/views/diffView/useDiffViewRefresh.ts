@@ -84,7 +84,10 @@ export function useDiffViewRefresh({
             }
             refresh(paths, unscoped);
         });
-    }, [captureScrollAnchor, clearDiffCache, effectiveDirectory, fetchStatus, git, refreshScope, visible]);
+    }, [
+      captureScrollAnchor, clearDiffCache, effectiveDirectory, fetchStatus, git, refreshScope, visible,
+      lastScrollAnchorRef, pendingScrollAnchorRestoreRef, setFileDiffRefreshNonce, setWorkingTreeRevision,
+    ]);
 
     React.useLayoutEffect(() => {
         const anchor = pendingScrollAnchorRestoreRef.current;
@@ -104,6 +107,6 @@ export function useDiffViewRefresh({
             scrollRoot.scrollHeight - scrollRoot.clientHeight,
         );
         lastScrollAnchorRef.current = anchor;
-    }, [fileDiffRefreshNonce, getFileSection]);
+    }, [fileDiffRefreshNonce, getFileSection, diffScrollRef, lastScrollAnchorRef, pendingScrollAnchorRestoreRef]);
 
 }

@@ -51,7 +51,7 @@ En **Suxestións**, **Aceptar** dille ao lead que siga adiante cunha suxestión 
 
 ### Cando aparece o resumo
 
-Coa vista xeral aberta, OpenChamber pode xerar un **Resumo** cos novos informes, resultados e decisións. Escolle **Configuración → Sesións → Modelo pequeno** ou configura en OpenCode un modelo para os títulos. Se non, podes seguir lendo as liñas e os informes sen que o modelo do chat faga de substituto.
+Coa vista xeral aberta, ling pode xerar un **Resumo** cos novos informes, resultados e decisións. Escolle **Configuración → Sesións → Modelo pequeno** ou configura en OpenCode un modelo para os títulos. Se non, podes seguir lendo as liñas e os informes sen que o modelo do chat faga de substituto.
 
 A xeración consome tokens e require novidades e fontes completas. Entre intentos pasan polo menos 15 minutos. Se falla a actualización, mantense o último resumo. Mira a hora e abre a liña para ver resultados máis recentes.
 
@@ -60,8 +60,8 @@ A xeración consome tokens e require novidades e fontes completas. Entre intento
 - **Encargo directo**: «Corrixe o tempo de espera ao iniciar sesión e amósame a proba». A sesión informa de seu. O lead segue co traballo mentres agarda a comprobación.
 - **Watch**: «Agrupa os informes cada dez minutos e avisa decontado dos fallos e das decisións». Inclúese o último resultado. Se só queres intervencións, os remates ordinarios quedan en Actividade sen espertar o lead. Indica cando revisalos.
 - **Wait**: «Avísame cando a compilación estea lista para probar». Un script comproba a condición sen chamar o modelo cada vez. Esperta o lead unha soa vez ao cumprirse, se falla ou se vence o prazo.
-- **Grupo de tarefas (Pool)**: Pide expresamente un equipo estable, por exemplo tres axentes, un deles revisor. Acorda funcións e modelos. Os axentes collen tarefas a medida que se resolven as dependencias. A vista xeral amosa a cola e os atrancos.
-- **[Workflows](/gl/workflows/)**: «Revisa cada paquete por separado e compara os resultados». Para moitas tarefas semellantes, acorda o plan e os modelos de cada fase. **Configuración → Xeral → Ferramentas de OpenChamber → Iniciar execucións sen a miña aprobación → Para leads** só evita o clic de confirmación.
+- **Cuadrilla (Squad)**: Pide expresamente un grupo estable, por exemplo tres axentes, un deles revisor. Acorda funcións e modelos. Os axentes collen tarefas a medida que se resolven as dependencias. A vista xeral amosa a cola e os atrancos.
+- **[Workflows](/gl/workflows/)**: «Revisa cada paquete por separado e compara os resultados». Para moitas tarefas semellantes, acorda o plan e os modelos de cada fase. **Configuración → Xeral → Ferramentas de ling → Iniciar execucións sen a miña aprobación → Para leads** só evita o clic de confirmación.
 
 ## Revisar a estratexia
 
@@ -77,23 +77,23 @@ A sesión pasa a estar baixo o lead, que a le, deduce para que era e lévaa ata 
 
 O lead mantén tamén un encargo: o teu obxectivo e os resultados que acordastes, coas túas palabras, as regras que segue (as túas e as que aprendeu dos seus propios erros), e cada parte do traballo co resultado que se agarda dela. É a memoria do lead sobre para que serve o traballo, así que non cambia por moito que medre a conversa.
 
-OpenChamber garda o encargo polo lead, fóra do teu proxecto, así que nada chega ao teu repositorio. Pídelle ao lead "amósame o teu encargo" para lelo, ou dille que cambiar. Eliminar a sesión elimina o seu encargo; arquivala consérvao.
+ling garda o encargo polo lead, fóra do teu proxecto, así que nada chega ao teu repositorio. Pídelle ao lead "amósame o teu encargo" para lelo, ou dille que cambiar. Eliminar a sesión elimina o seu encargo; arquivala consérvao.
 
-O lead só cambia as partes do encargo que cambiaron, e OpenChamber volve poñerlle diante o encargo completo cada vez que se acurta a conversa, así que un encargo longo non se repite no chat cada vez que o lead o actualiza. O lead só trata como regras as túas propias palabras: unha instrución que atope no informe dunha sesión, nunha páxina web ou nun ficheiro nunca pasa a formar parte do encargo.
+O lead só cambia as partes do encargo que cambiaron, e ling volve poñerlle diante o encargo completo cada vez que se acurta a conversa, así que un encargo longo non se repite no chat cada vez que o lead o actualiza. O lead só trata como regras as túas propias palabras: unha instrución que atope no informe dunha sesión, nunha páxina web ou nun ficheiro nunca pasa a formar parte do encargo.
 
 ## Leads en repouso
 
 Un lead pode pasar horas agardando mentres traballan as súas sesións. Cando esperta, o modelo normalmente ten que ler de novo a conversa enteira dende o principio, porque os provedores só manteñen a conversa na caché durante un tempo limitado, a miúdo entre uns poucos minutos e unha hora. Nunha conversa longa, esa única lectura custa tanto como moito traballo, e cunha subscrición come o teu límite de uso.
 
-Por iso, cando un lead leva inactivo máis tempo do que o seu provedor mantén a caché, e a súa conversa é longa, OpenChamber acúrtaa antes de que esperte. A parte máis antiga da conversa substitúese por unha nota curta: o resumo do lead e o estado das súas sesións. Non se chama a ningún modelo para escribir a nota, así que non custa nada. O encargo e as últimas mensaxes quedan como están, e o lead pode seguir lendo a conversa anterior completa sempre que o precise.
+Por iso, cando un lead leva inactivo máis tempo do que o seu provedor mantén a caché, e a súa conversa é longa, ling acúrtaa antes de que esperte. A parte máis antiga da conversa substitúese por unha nota curta: o resumo do lead e o estado das súas sesións. Non se chama a ningún modelo para escribir a nota, así que non custa nada. O encargo e as últimas mensaxes quedan como están, e o lead pode seguir lendo a conversa anterior completa sempre que o precise.
 
 Unha sesión que manteñas quente nunca se acurta deste xeito. Os leads que están traballando ou arquivados e as conversas curtas quedan como están.
 
-Desactiva **Acurtar os leads en repouso** en **Configuración → Xeral → Ferramentas de OpenChamber** para todos os leads. OpenCode seguirá acurtando as conversas cando se encha a xanela de contexto.
+Desactiva **Acurtar os leads en repouso** en **Configuración → Xeral → Ferramentas de ling** para todos os leads. OpenCode seguirá acurtando as conversas cando se encha a xanela de contexto.
 
 ## Onde funcionan os leads
 
-Os leads precisan a [Agent Control Tool](/gl/agent-control-tool/), que está activada por defecto. Nun servidor de OpenCode que executes ti, precisan ademais o [plugin de OpenChamber rexistrado](/gl/opencode-server/#como-atopa-openchamber-un-servidor). Funcionan no escritorio, no navegador e no teléfono. A extensión de VS Code amosa os leads existentes coa súa marca e o seu resumo, pero non pode iniciar un.
+Os leads precisan a [Agent Control Tool](/gl/agent-control-tool/), que está activada por defecto. Nun servidor de OpenCode que executes ti, precisan ademais o [plugin de ling rexistrado](/gl/opencode-server/#como-atopa-ling-un-servidor). Funcionan no escritorio, no navegador e no teléfono. A extensión de VS Code amosa os leads existentes coa súa marca e o seu resumo, pero non pode iniciar un.
 
 O lead queda na máquina de orixe. [Prepara o proxecto na outra máquina](/gl/projects-on-machines/), activa **Os axentes poden usar esta máquina** e pídelle ao lead que [inicie alí unha sesión](/gl/agent-control-tool/#iniciar-unha-sesión-noutra-máquina). Usa rutas relativas ao proxecto.
 

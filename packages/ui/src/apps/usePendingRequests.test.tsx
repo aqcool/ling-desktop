@@ -62,8 +62,8 @@ const Harness: React.FC<{ capture: Capture; expanded: boolean; showSubagentSessi
 
 const withRow = async (expanded: boolean, assert: (capture: Capture, setMounted: (mounted: boolean) => Promise<void>) => Promise<void>, showSubagentSessions = true, stream?: () => ReadableStream<Uint8Array>) => {
   const dom = installHookTestDom();
-  const previousSurface = window.__OPENCHAMBER_SURFACE__;
-  window.__OPENCHAMBER_SURFACE__ = 'desktop';
+  const previousSurface = window.__LING_SURFACE__;
+  window.__LING_SURFACE__ = 'desktop';
   const mocks = [
     spyOn(opencodeClient, 'getFilesystemHomeInfo').mockResolvedValue({ home: '/home' }),
     spyOn(opencodeClient, 'getFilesystemHome').mockResolvedValue('/home'),
@@ -89,7 +89,7 @@ const withRow = async (expanded: boolean, assert: (capture: Capture, setMounted:
   } finally {
     await act(async () => root.unmount());
     for (const mock of mocks) mock.mockRestore();
-    window.__OPENCHAMBER_SURFACE__ = previousSurface;
+    window.__LING_SURFACE__ = previousSurface;
     dom.restore();
     resetGlobalBlockingRequests();
   }

@@ -129,7 +129,7 @@ JSON bodies enabled in `server-frame/core-routes.js`; stopped by
 ## Auto routing
 
 `resolveAutoSelection` (the routing runtime) runs right before the send when
-the queued send config names `openchamber/auto`, and answers with the real
+the queued send config names `ling/auto`, and answers with the real
 model and agent. OpenCode 2.x holds both on the session, so the queue applies
 them with the `POST /api/session/:id/model` and `/agent` calls it already
 makes. The queue captures the sentinel like any other send config. The request
@@ -234,7 +234,7 @@ context text. This optional field needs no queue-file migration.
 
 Scheduled tasks use the same items with an optional `scheduledTask` field
 containing `projectId`, `taskId` and `taskName`. The prompt goes out with
-metadata `{ source: 'openchamber-schedule', schedule: { id, name } }`. Reuse does not change the target's goal or
+metadata `{ source: 'ling-schedule', schedule: { id, name } }`. Reuse does not change the target's goal or
 auto-accept policy. The queue file also records `scheduled: true` for items
 admitted by a timer. Their send guard refuses a paused task. Run now items and
 older queue entries without that marker retain their previous behavior.
@@ -277,8 +277,8 @@ task runs again at its next time.
 
 ## Queue file
 
-`<data-dir>/message-queue.json` (`OPENCHAMBER_DATA_DIR` or
-`~/.config/openchamber`): `{ version, revision, sessions: { [sessionId]:
+`<data-dir>/message-queue.json` (`LING_DATA_DIR` or
+`~/.config/ling`): `{ version, revision, sessions: { [sessionId]:
 { directory, items } } }`, written atomically (temp file + rename) through a
 serialized write chain. A missing file is an empty queue. A malformed file is
 a failure, not an empty queue: it is moved aside as
@@ -326,7 +326,7 @@ persisted "sending" flag would strand a message forever.
 5. The head is marked in flight (broadcast), then sent. The captured model and
    agent are switched onto the session first (`POST /session/:id/model`,
    `/agent`), because v2 holds both on the session rather than in the body; a
-   captured `openchamber/auto` is resolved into a real pair by the routing
+   captured `ling/auto` is resolved into a real pair by the routing
    runtime beforehand. An item queued with `keepSessionModel` skips the model
    switch unless routing resolved one, and one queued with `keepSessionAgent`
    skips the agent switch unless routing chose an agent: its model or agent was
@@ -398,7 +398,7 @@ that bailed then has nothing to re-arm it.
 
 ## Routes (`/api/message-queue`)
 
-Normal authenticated OpenChamber runtime routes; never on browser URL-token
+Normal authenticated ling runtime routes; never on browser URL-token
 allowlists.
 
 | Route | Purpose |
@@ -412,10 +412,10 @@ allowlists.
 | `PUT .../sessions/:id/order` | `{ itemIds }` must be a complete permutation |
 | `DELETE .../sessions/:id` | Clear; the in-flight item stays, because its send resolves later and must still find its entry |
 
-Every mutation broadcasts `openchamber:message-queue.updated` with
+Every mutation broadcasts `ling:message-queue.updated` with
 `{ revision, session }` to all connected clients (SSE and WS), so several
 devices on one server see one queue. SSE uses the shared control stream at
-`/api/openchamber/events`; `/api/global/event` carries no OpenChamber events.
+`/api/ling/events`; `/api/global/event` carries no ling events.
 The UI subscribes independently of its OpenCode transport and re-reads the
 snapshot whenever either stream reconnects. The session in that payload always names
 its `directory`, including the broadcast that removes the last item: the UI
@@ -444,8 +444,8 @@ for one directory, so the queued row moves instead of appearing twice.
 section in `packages/ui/src/stores/DOCUMENTATION.md`. A session in an isolated
 space is queued in this module inside that space, not on the host: the host's
 runtime sees the host's events only and never delivers into a space. The host
-forwards the space's `openchamber:message-queue.updated` changes to the
+forwards the space's `ling:message-queue.updated` changes to the
 browsers, see "Sessions and events" in
 `packages/web/server/lib/spaces/DOCUMENTATION.md`. VS Code intentionally
-does not use this module; with all OpenChamber webviews closed, queued
+does not use this module; with all ling webviews closed, queued
 messages there are not delivered.

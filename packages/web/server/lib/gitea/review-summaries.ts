@@ -4,7 +4,7 @@ import type { JsonObject, JsonValue } from '../shared/json-values.js';
 import type { GiteaIdentity } from './mappers.js';
 import { mapGiteaReviewerStates, mapGiteaUser, mapGiteaVerdict } from './mappers.js';
 import type { createGiteaClient } from './client.js';
-import type { SourceControlReviewState, SourceControlReviewSummary } from '@openchamber/sdk';
+import type { SourceControlReviewState, SourceControlReviewSummary } from '@ling/sdk';
 
 interface ReviewStates { [state: string]: SourceControlReviewState | undefined }
 const REVIEW_STATES: ReviewStates = {

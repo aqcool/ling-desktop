@@ -43,8 +43,8 @@ const SOURCE_CONTROL_UPLOAD_PREFIXES = Object.freeze(sourceControlProviderDescri
 const isUrlAuthReadableHttpPath = (pathname: string) => {
   return pathname === '/api/event'
     || pathname === '/api/global/event'
-    || pathname === '/api/openchamber/events'
-    || pathname === '/api/openchamber/realtime-proxy/sse'
+    || pathname === '/api/ling/events'
+    || pathname === '/api/ling/realtime-proxy/sse'
     || pathname === '/api/notifications/stream'
     || pathname === '/api/fs/raw'
     || SOURCE_CONTROL_UPLOAD_PREFIXES.some((prefix) => pathname.startsWith(prefix))
@@ -58,7 +58,7 @@ const isUrlAuthReadableHttpPath = (pathname: string) => {
 const isUrlAuthWebSocketPath = (pathname: string) => {
   return pathname === '/api/event/ws'
     || pathname === '/api/global/event/ws'
-    || pathname === '/api/openchamber/realtime-proxy/ws'
+    || pathname === '/api/ling/realtime-proxy/ws'
     || pathname === '/api/terminal/ws'
     || pathname === '/api/dictation/ws'
     || pathname === '/api/dev-tunnel'

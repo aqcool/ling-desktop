@@ -7,8 +7,8 @@ The SDK owns the `opencode` role and approval capability. Extension business log
 # Invariants
 
 - A service declaring `provides: ["opencode"]` needs both `service` and `opencode` grants and every other capability it requests. Existing service grants alone do not authorize OpenCode access. No stored grant-scope format changes.
-- The listener binds only `127.0.0.1` and is absent until a service needs it. It is never registered on Express, so Relay, tunnels, UI cookies and OpenChamber API routes cannot reach it. Requests with `Origin` are refused.
-- The service receives `OPENCHAMBER_OPENCODE_URL` and uses its own `OPENCHAMBER_SERVICE_TOKEN` as the bearer. The host's OpenCode connection credentials are never injected into that service. The lease lasts for the service process, allowing background reads and the event stream between panel requests.
+- The listener binds only `127.0.0.1` and is absent until a service needs it. It is never registered on Express, so Relay, tunnels, UI cookies and ling API routes cannot reach it. Requests with `Origin` are refused.
+- The service receives `LING_OPENCODE_URL` and uses its own `OPENCHAMBER_SERVICE_TOKEN` as the bearer. The host's OpenCode connection credentials are never injected into that service. The lease lasts for the service process, allowing background reads and the event stream between panel requests.
 - Every request and every chunk of a response rechecks the current catalog, including effective grants and enterprise extension policy, so a stream stops at its next chunk once approval is gone, whether or not anything revoked its lease. An administrator's policy change works this way: it changes the catalog row and revokes nothing. A failed lookup stops the transfer. Removing approval, pausing, replacing or removing a package, process exit and shutdown revoke its lease and abort in-flight calls. A lookup finishing after revocation cannot dispatch.
 - `READS` in `index.ts` is the whole grant: `GET` on the listed paths and nothing else. A path is matched on the raw request line, with session and message ids in their own shape, so an encoded separator or dot segment cannot pass as an id. Everything unlisted gets 403 and makes no upstream call, including every write, configuration change, operation start, plugin RPC and any route OpenCode adds later.
 - A listed read changes nothing and starts nothing on OpenCode: `/api/project`, the session list, `/api/session/active`, a session, its messages, and `/api/event`. Each is answered without a location, so none of them starts MCP servers. A new entry has to hold to this: read its OpenCode handler and its middleware before adding it.
@@ -34,9 +34,9 @@ A GET can start work or reveal the server. On OpenCode 2.x a read that goes thro
 
 The selected address lives behind `buildOpenCodeUrl` and the policy lives in the catalog read, so checking both as data arrives keeps this module out of the OpenCode lifecycle and the policy watcher. It covers the case that matters, whatever changed: no bytes reach the service after a switch or a withdrawal. Checks on one stream run one at a time, and each costs a cached catalog read plus the policy file read every catalog read makes. A check on a timer would be cheaper and would leave a window in which session content still arrives.
 
-### Why a separate listener instead of the OpenChamber API
+### Why a separate listener instead of the ling API
 
-Routing directly to OpenCode keeps OpenChamber's management endpoints outside the grant. The existing callback listener carries JSON operation envelopes; a native HTTP listener keeps the standard OpenCode client and SSE working without adding a second serialization protocol.
+Routing directly to OpenCode keeps ling's management endpoints outside the grant. The existing callback listener carries JSON operation envelopes; a native HTTP listener keeps the standard OpenCode client and SSE working without adding a second serialization protocol.
 
 ### Why process leases instead of request handles
 
@@ -52,7 +52,7 @@ Node's `IncomingMessage` also represents requests, so its status code is optiona
 
 ### Why only oversized session lists are sanitized, and finite reads buffer before headers
 
-OpenCode returns raw session records on `GET /api/session`, including `revert.files` diffs and `permissions` that OpenChamber's own `/api/session` proxy strips. A large session page with reverted diffs can exceed `GUEST_REQUEST_RESPONSE_MAX` in raw form while fitting comfortably once sanitized. Sanitizing every list would be more uniform, but the SDK promises OpenCode's body, so a list that already fits keeps all its fields. A list over the cap used to fail outright, so trimming it takes nothing from a working extension.
+OpenCode returns raw session records on `GET /api/session`, including `revert.files` diffs and `permissions` that ling's own `/api/session` proxy strips. A large session page with reverted diffs can exceed `GUEST_REQUEST_RESPONSE_MAX` in raw form while fitting comfortably once sanitized. Sanitizing every list would be more uniform, but the SDK promises OpenCode's body, so a list that already fits keeps all its fields. A list over the cap used to fail outright, so trimming it takes nothing from a working extension.
 
 Streaming every finite response directly wrote `200` headers before the body was checked, so crossing `GUEST_REQUEST_RESPONSE_MAX` destroyed the socket mid-body and looked like a dropped connection. Buffering finite reads up to the limit while still checking approval and the selected OpenCode on every chunk lets an oversized response fail cleanly with `502 RESPONSE_TOO_LARGE` and keeps revoked reads from delivering partial bytes. Event streams (`/api/event` and `text/event-stream` responses) stay unbuffered and terminate on cap, revocation, or server change.
 

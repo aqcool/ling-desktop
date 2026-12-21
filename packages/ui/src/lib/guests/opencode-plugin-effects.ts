@@ -1,4 +1,4 @@
-import type { HostMessage, OpenCodePluginOptionsResult } from '@openchamber/sdk';
+import type { HostMessage, OpenCodePluginOptionsResult } from '@ling/sdk';
 
 import { guestMay, isGuestActive, NOT_GRANTED_MESSAGE } from './capabilities';
 import { buildOpenCodePluginOptionsMessage, type answerGuestMessage } from './host-bridge';

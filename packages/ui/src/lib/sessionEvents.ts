@@ -27,6 +27,7 @@ type GitRefreshListener = (hint: GitRefreshHint) => void;
 const deleteListeners = new Set<DeleteListener>();
 const createListeners = new Set<CreateListener>();
 const directoryListeners = new Set<DirectoryListener>();
+const importListeners = new Set<(projectId: string | null) => void>();
 const gitRefreshListeners = new Set<GitRefreshListener>();
 const imageListeners = new Set<(sessionId: string) => void>();
 const isGitMutatingTool = (tool: string): boolean =>
@@ -35,6 +36,13 @@ const TOOL_GIT_REFRESH_WINDOW_MS = 250;
 const pendingToolGitRefreshes = new Map<string, ReturnType<typeof setTimeout>>();
 
 export const sessionEvents = {
+  onImportRequest(listener: (projectId: string | null) => void) {
+    importListeners.add(listener);
+    return () => { importListeners.delete(listener); };
+  },
+  requestImport(projectId: string | null) {
+    importListeners.forEach(listener => listener(projectId));
+  },
   onImagesChanged(listener: (sessionId: string) => void) {
     imageListeners.add(listener);
     return () => { imageListeners.delete(listener); };

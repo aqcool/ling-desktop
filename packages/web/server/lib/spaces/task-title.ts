@@ -1,8 +1,8 @@
 import { z } from 'zod';
 import { readSpaceSettingFile, writeSpaceSettingFile } from './space-setting-file.js';
 
-export const SPACE_TASK_TITLE_EVENT = 'openchamber:space-task-title.updated';
-export const SPACE_TASK_TITLE_ROUTE = '/api/openchamber/space-task-title';
+export const SPACE_TASK_TITLE_EVENT = 'ling:space-task-title.updated';
+export const SPACE_TASK_TITLE_ROUTE = '/api/ling/space-task-title';
 export const spaceTaskTitleSchema = z.object({ title: z.string().min(1).max(120), by: z.enum(['user', 'agent']) });
 const titleFileSchema = z.object({ title: z.string().max(120) });
 

@@ -4,7 +4,7 @@
 
 Owns agents waiting on what an extension's service follows
 (`contributes.waits`, contract in `packages/sdk/src/waits.ts`). The agent calls
-the `openchamber` tool's `wait.start` with a source (`<extension id>/<wait id>`)
+the `ling` tool's `wait.start` with a source (`<extension id>/<wait id>`)
 and arguments, then ends its turn: the call only subscribes. This module keeps
 the wait, asks the service at `/waits/check` on the type's interval whether it
 fired, and wakes the session with one synthetic message when it did. A
@@ -20,7 +20,7 @@ and fires it on the clock, with no extension, no service and no approval
 behind it, and delivers its wake like any other.
 
 Wiring: created in `server/index.js` after `../pr-watch`, handed to the
-control service as `extensionWaits` (`../openchamber-control/service.js`,
+control service as `extensionWaits` (`../ling-control/service.js`,
 actions `wait.list`, `wait.start`, `wait.stop`, always for the calling
 session), reconciled on every extension activation and deactivation
 (`onExtensionWaitsChanged` in `server-frame/feature-routes-runtime.js`), stopped
@@ -44,9 +44,9 @@ deletes it: the wake delivered, the wait ended, `wait.stop`, the session
 deleted (also while the start is still creating it) or archived (checked
 before each check). A delete that fails, and a crash before it, leave an
 automation behind; the next check pass and every start list the automations
-named `OpenChamber script wait <owner>` and delete those no stored wait
+named `ling script wait <owner>` and delete those no stored wait
 names, once they are five minutes old so a start in flight keeps its own.
-`<owner>` comes from this server's data directory, so two OpenChamber
+`<owner>` comes from this server's data directory, so two ling
 servers on one OpenCode never delete each other's.
 
 The extension's service is reached through `../guests/service.js`
@@ -118,7 +118,7 @@ request, and each wait request carries that same idle stop.
   actually removed (overlapping stops still send one notice), without
   retries, and a failed or unreachable service changes nothing about the
   local stop.
-- The extension's text sits inside an `<openchamber-wait source="…">`
+- The extension's text sits inside an `<ling-wait source="…">`
   envelope that names the extension and says the words are its own; `<` and
   `>` are removed from the summary, the label and the title, and the SDK caps
   the summary at `WAIT_SUMMARY_MAX`.
@@ -198,7 +198,7 @@ after a restart every due wait is checked on the next tick.
 
 `POST /api/session/:id/synthetic` with `delivery: 'steer'`, `resume: true`,
 `description` `<title> (<label>): <first line of the summary>` (the chat shows
-it as a notice row), and `metadata` `{ source: 'openchamber-wait', waitId,
+it as a notice row), and `metadata` `{ source: 'ling-wait', waitId,
 extension, type, title, label, outcome }`, `extension` being `null` for a
 timer, which also carries `minutes` so the chat names it in the user's
 language. A timer's text is the host's own (`Timer (10 min) fired: 10 minutes
@@ -216,7 +216,7 @@ restart even when the file is behind the last run (a write that failed, a
 corrupt file moved aside); clients drop anything older than what they
 applied. Every change a client can see (a start, a stop, a wait's label
 changing, a wait turning `waking`, a wake delivered) bumps the revision and
-broadcasts `openchamber:extension-waits.updated` `{ revision, sessionID, waits[] }` on
+broadcasts `ling:extension-waits.updated` `{ revision, sessionID, waits[] }` on
 the control stream, `waits` being the session's whole list. Saving a wake's
 message id or a new `state` is not such a change, a script's run history included: it
 reaches clients with the next snapshot or change. The UI projection is
@@ -224,7 +224,7 @@ reaches clients with the next snapshot or change. The UI projection is
 
 ## Runtime parity
 
-Web and desktop with an OpenChamber server run it, and show the composer row
+Web and desktop with an ling server run it, and show the composer row
 and the session as waiting. VS Code has no server, so no agent there has the
 tool and the UI reads no waits. The server inside an isolated space refuses
 `wait.start`, timer included, and `wait.list` offers no source there: it runs
@@ -270,7 +270,7 @@ next step, not a replacement.
 
 A service with `sessionControl` can already send to any session, whenever and
 whatever it likes. A wait asks for less and shows the user more: the agent
-chooses to wait and names on what, OpenChamber writes one message to that
+chooses to wait and names on what, ling writes one message to that
 session only, once, when the service says the wait fired, and meanwhile the
 session reads as waiting with a Stop in the composer. So `wake` is its own
 capability: approving waits never lets a service write into a session the agent
@@ -298,10 +298,10 @@ does, so `wait.list` and the composer row show it gone at once.
 rules. Moving them into one module changes two shipped runtimes, so it is its
 own change; until then this copy follows pr-watch line for line.
 
-### Why the script runs as an OpenCode automation and not in OpenChamber
+### Why the script runs as an OpenCode automation and not in ling
 
 Running a script with tools and no model is OpenCode's Code Mode, and
-OpenChamber has no executor of its own for it. An OpenCode code automation
+ling has no executor of its own for it. An OpenCode code automation
 runs exactly that on a trigger, with the session's permission rules, a
 30-second and 32 KB cap per run, and state kept between runs. OpenCode 2.6
 removed the default execution limit, so we set `timeout` on creation from
@@ -320,7 +320,7 @@ way.
 OpenCode creates an automation from a plugin or over HTTP without anyone
 present, so each permission the script needs is settled by the session's
 rules alone: an `allow` passes, and an `ask` refuses the script with
-OpenCode's own words, which `wait.start` passes on. OpenChamber's
+OpenCode's own words, which `wait.start` passes on. ling's
 permission auto-accept never sees that request. A run that throws ends the
 wait with its error, because the next run fails the same way and the agent
 can fix the script. The text a script returns reaches the agent escaped

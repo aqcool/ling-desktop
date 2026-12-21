@@ -2,7 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { speechAddonPaths, speechPlatformPackage, SPEECH_NATIVE_PACKAGES } = require('./speech-native-packages.cjs');
 
-const WEB_PACKAGE = 'node_modules/@openchamber/web';
+const WEB_PACKAGE = 'node_modules/@ling/web';
 
 const FORBIDDEN_DIRECTORIES = [`${WEB_PACKAGE}/dist`, `${WEB_PACKAGE}/server`, `${WEB_PACKAGE}/bin`];
 
@@ -14,6 +14,10 @@ const APP_FILES = [
   'dist-bundle/agent.mjs',
   'dist-bundle/server-build.json',
   'preload.cjs',
+  'computer-preview.html',
+  'computer-preview.cjs',
+  'computer-permission.html',
+  'computer-permission.cjs',
   'browser-panel-preload.cjs',
   'package.json',
 ];
@@ -115,8 +119,8 @@ const findPackagedAppContentProblems = (files, target) => {
 };
 
 const notifierPath = (resourcesPath, { platform = process.platform } = {}) => {
-  if (platform === 'darwin') return path.join(resourcesPath, '..', 'Helpers', 'OpenChamber Notifications.app', 'Contents', 'MacOS', 'OpenChamber Notifications');
-  return path.join(resourcesPath, 'notifier', platform === 'win32' ? 'openchamber-notifier.exe' : 'openchamber-notifier');
+  if (platform === 'darwin') return path.join(resourcesPath, '..', 'Helpers', 'ling Notifications.app', 'Contents', 'MacOS', 'ling Notifications');
+  return path.join(resourcesPath, 'notifier', platform === 'win32' ? 'ling-notifier.exe' : 'ling-notifier');
 };
 
 const verifyPackagedAppContents = (resourcesPath, target, readBinaryArchitecture) => {
@@ -138,6 +142,21 @@ const verifyPackagedAppContents = (resourcesPath, target, readBinaryArchitecture
   if (!fs.existsSync(ripgrep)) {
     problems.push(`${ripgrep} is missing; run prepare:ripgrep before packaging`);
   }
+  const suffix = { darwin: '', linux: '-gnu', win32: '-msvc' }[platform];
+  const base = path.join(resourcesPath, 'computer-use');
+  const driver = path.join(base, 'node_modules', '@trycua', 'cua-driver-' + platform + '-' + arch + suffix);
+  const library = { darwin: 'libcua_driver_sdk.dylib', linux: 'libcua_driver_sdk.so', win32: 'cua_driver_sdk.dll' }[platform];
+  const binaries = [path.join(driver, library), path.join(driver, 'cua_driver_node_runtime.node')];
+  if (platform === 'darwin') {
+    const contents = path.join(base, 'Ling Computer Use.app/Contents');
+    binaries.push(path.join(contents, 'MacOS/LingComputerUse'));
+    if (!fs.existsSync(path.join(contents, 'Resources/AppIcon.icns'))) problems.push('Computer control icon is missing');
+  }
+  for (const file of binaries) {
+    if (!fs.existsSync(file)) problems.push(file + ' is missing');
+    else if (readBinaryArchitecture(file, platform) !== arch) problems.push(file + ' has the wrong architecture');
+  }
+  if (!fs.existsSync(path.join(base, 'worker.mjs'))) problems.push('Computer control worker is missing');
   const notifier = notifierPath(resourcesPath, target);
   if (!fs.existsSync(notifier)) {
     problems.push(`${notifier} is missing; run build:notifier before packaging`);

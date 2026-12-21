@@ -48,7 +48,7 @@ const attachmentState = {
 };
 
 let createCommand = '';
-mock.module('@/lib/openchamberConfig', () => ({
+mock.module('@/lib/lingConfig', () => ({
   getWorktreeCreateCommand: async () => createCommand,
   substituteCommandVariables: (command: string) => command,
 }));

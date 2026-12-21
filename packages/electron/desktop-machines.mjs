@@ -1,6 +1,6 @@
 import path from 'node:path';
 
-import { createDesktopWindows, readDesktopWindowsSync } from '@openchamber/web/server/lib/nodes/windows.js';
+import { createDesktopWindows, readDesktopWindowsSync } from '@ling/web/server/lib/nodes/windows.js';
 
 import { buildStoredHostEntry } from './desktop-hosts-storage.mjs';
 

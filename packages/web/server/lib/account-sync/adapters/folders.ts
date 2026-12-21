@@ -1,6 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { logicalKey, logicalKeyComponents, mergeFields } from '@openchamber/account-core';
+import { logicalKey, logicalKeyComponents, mergeFields } from '@ling/account-core';
 import { z } from 'zod';
 import type { MachineSessions, MachineSessionsMap, SessionFolder, StoredFolderSnapshot } from '../../session-folders/contracts.js';
 import { folderAliases, folderSchema, joinSiblingFolders, machineSessionsSchema, resolveFolderAlias, siblingName, TOMBSTONE_TTL_MS } from '../../session-folders/folder-changes.js';

@@ -3,8 +3,8 @@ import type {
   GuestOpenCodePluginOptionsSnapshot,
   GuestOpenCodePluginOptionsUpdate,
   HostRequestErrorCode,
-} from '@openchamber/sdk';
-import { openCodePluginOptionsSnapshotSchema } from '@openchamber/sdk/schemas';
+} from '@ling/sdk';
+import { openCodePluginOptionsSnapshotSchema } from '@ling/sdk/schemas';
 
 import { runtimeFetch } from '@/lib/runtime-fetch';
 

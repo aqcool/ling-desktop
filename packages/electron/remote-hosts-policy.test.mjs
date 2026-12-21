@@ -7,7 +7,7 @@ const LOCAL = 'http://127.0.0.1:3000';
 const REMOTE = 'https://box.example.test';
 const SSH_FORWARD = 'http://127.0.0.1:47001';
 
-const fakeWindow = ({ runtimeKey = 'local', runtimeConfig = { apiBaseUrl: LOCAL }, url = 'openchamber-ui://app/index.html' } = {}) => ({
+const fakeWindow = ({ runtimeKey = 'local', runtimeConfig = { apiBaseUrl: LOCAL }, url = 'ling-ui://app/index.html' } = {}) => ({
   __ocRuntimeKey: runtimeKey,
   __ocRuntimeConfig: runtimeConfig,
   closed: false,
@@ -25,8 +25,8 @@ const setup = ({ blocked = true, windows = [], answer = 0, localServer = true } 
     hasLocalServer: () => localServer,
     exitApp: () => { calls.exited += 1; },
     isLocalUrl: (url) => String(url).startsWith(LOCAL),
-    isPackagedUiUrl: (url) => url.startsWith('openchamber-ui://app/'),
-    localUiUrl: () => 'openchamber-ui://app/index.html',
+    isPackagedUiUrl: (url) => url.startsWith('ling-ui://app/'),
+    localUiUrl: () => 'ling-ui://app/index.html',
     localRuntimeConfig: () => ({ apiBaseUrl: LOCAL, clientToken: 'local-token', requestHeaders: {}, relayHostId: '' }),
     mainWindow: () => main,
     allWindows: () => [main, ...windows],
@@ -74,13 +74,13 @@ test('with other machines off, saved hosts open nowhere and the saved default is
 test('with other machines off, a window asked for a saved host opens on this computer, an SSH forward included', () => {
   const { remoteHosts } = setup();
   const local = remoteHosts.localWindowOptions({ url: `${SSH_FORWARD}/`, runtimeConfig: { apiBaseUrl: SSH_FORWARD, clientToken: 'remote', runtimeKey: 'host:ssh-box' } });
-  assert.equal(local.url, 'openchamber-ui://app/index.html');
+  assert.equal(local.url, 'ling-ui://app/index.html');
   assert.deepEqual(local.runtimeConfig, { apiBaseUrl: LOCAL, clientToken: 'local-token', requestHeaders: {}, relayHostId: '', runtimeKey: 'local', explicitRuntime: true });
   assert.equal(remoteHosts.localWindowOptions({ runtimeConfig: { apiBaseUrl: REMOTE, clientToken: 'remote' } }).runtimeConfig.apiBaseUrl, LOCAL);
-  const relay = remoteHosts.localWindowOptions({ url: 'openchamber-ui://app/index.html', runtimeConfig: { apiBaseUrl: '', relayHostId: 'relay-box' } });
+  const relay = remoteHosts.localWindowOptions({ url: 'ling-ui://app/index.html', runtimeConfig: { apiBaseUrl: '', relayHostId: 'relay-box' } });
   assert.equal(relay.runtimeConfig.relayHostId, '');
   const [url, , bootOutcome, runtimeConfig] = remoteHosts.localMainWindowArgs(`${REMOTE}/`, LOCAL, { target: 'remote', hostId: 'box' }, { apiBaseUrl: REMOTE });
-  assert.equal(url, 'openchamber-ui://app/index.html');
+  assert.equal(url, 'ling-ui://app/index.html');
   assert.equal(bootOutcome.target, 'local');
   assert.equal(runtimeConfig.apiBaseUrl, LOCAL);
 });
@@ -117,7 +117,7 @@ test('with other machines allowed a connect link asks the trust question, its he
 test('when the policy turns other machines off, windows on another machine return to this computer and SSH stops', async () => {
   const hostWindow = fakeWindow({ runtimeKey: 'host:box', runtimeConfig: { apiBaseUrl: REMOTE, clientToken: 'remote' }, url: `${REMOTE}/` });
   const inPage = fakeWindow({ runtimeKey: 'relay:srv@wss://relay', runtimeConfig: { apiBaseUrl: LOCAL } });
-  const miniChat = fakeWindow({ runtimeKey: 'host:box', runtimeConfig: { apiBaseUrl: REMOTE }, url: 'openchamber-ui://app/mini-chat.html?mode=draft' });
+  const miniChat = fakeWindow({ runtimeKey: 'host:box', runtimeConfig: { apiBaseUrl: REMOTE }, url: 'ling-ui://app/mini-chat.html?mode=draft' });
   const localWindow = fakeWindow();
   const { policy, calls, main, remoteHosts } = setup({ blocked: false, windows: [hostWindow, inPage, miniChat, localWindow] });
   main.__ocRuntimeKey = 'host:box';
@@ -135,13 +135,13 @@ test('when the policy turns other machines off, windows on another machine retur
 });
 
 test('a window that switches to another machine in the page goes back to this computer', async () => {
-  const window = fakeWindow({ url: 'openchamber-ui://app/index.html' });
+  const window = fakeWindow({ url: 'ling-ui://app/index.html' });
   const { remoteHosts, calls, main } = setup({ windows: [window] });
   assert.equal(remoteHosts.intercepts(window, 'desktop_set_window_runtime_key', { runtimeKey: 'host:box' }), false);
   await Promise.resolve();
   assert.equal(window.closed, true);
   assert.equal(calls.localWindows, 1);
-  for (const runtimeKey of ['local', `${LOCAL}`, `url:${LOCAL}`, 'url:openchamber-ui://app', 'host:local', 'host:__env', '']) {
+  for (const runtimeKey of ['local', `${LOCAL}`, `url:${LOCAL}`, 'url:ling-ui://app', 'host:local', 'host:__env', '']) {
     assert.equal(remoteHosts.intercepts(main, 'desktop_set_window_runtime_key', { runtimeKey }), false);
   }
   await Promise.resolve();
@@ -163,7 +163,7 @@ test('with other machines allowed nothing is refused or rewritten', () => {
   assert.deepEqual(remoteHosts.effectiveHostsConfig({ hosts: [], defaultHostId: 'box' }).defaultHostId, 'box');
 });
 
-test('OPENCHAMBER_SERVER_URL to another machine opens this computer instead and says why once, while this computer itself stays allowed', async () => {
+test('LING_SERVER_URL to another machine opens this computer instead and says why once, while this computer itself stays allowed', async () => {
   const { remoteHosts, calls } = setup();
   assert.equal(await remoteHosts.serverUrlOverride(REMOTE), '');
   assert.equal(await remoteHosts.serverUrlOverride(REMOTE), '');
@@ -175,7 +175,7 @@ test('OPENCHAMBER_SERVER_URL to another machine opens this computer instead and 
   assert.equal(await setup({ blocked: false }).remoteHosts.serverUrlOverride(REMOTE), REMOTE);
 });
 
-test('without a local server to fall back to, OPENCHAMBER_SERVER_URL to another machine shows the policy and quits instead of connecting', async () => {
+test('without a local server to fall back to, LING_SERVER_URL to another machine shows the policy and quits instead of connecting', async () => {
   const { remoteHosts, calls } = setup({ localServer: false });
   let settled = false;
   void remoteHosts.serverUrlOverride(REMOTE).then(() => { settled = true; });

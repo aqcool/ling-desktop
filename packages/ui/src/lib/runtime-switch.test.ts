@@ -23,7 +23,7 @@ describe('runtime endpoint switching', () => {
     const forwarded = 'http://127.0.0.1:54000';
     try {
       globalThis.fetch = Object.assign(async () => new Response(null, { status: 404 }), { preconnect: async () => {} });
-      const runtimeWindow = { __OPENCHAMBER_API_BASE_URL__: forwarded, dispatchEvent: () => true };
+      const runtimeWindow = { __LING_API_BASE_URL__: forwarded, dispatchEvent: () => true };
       Object.defineProperty(globalThis, 'window', {
         configurable: true,
         value: runtimeWindow,
@@ -31,7 +31,7 @@ describe('runtime endpoint switching', () => {
 
       initializeRuntimeEndpoint({ apiBaseUrl: forwarded, runtimeKey: 'host:ssh-1' });
       expect(isSshForwardedRuntime()).toBe(false);
-      Object.defineProperty(runtimeWindow, '__OPENCHAMBER_SSH_FORWARD_API_URL__', { value: forwarded });
+      Object.defineProperty(runtimeWindow, '__LING_SSH_FORWARD_API_URL__', { value: forwarded });
       expect(isSshForwardedRuntime()).toBe(true);
       switchRuntimeEndpoint({ apiBaseUrl: forwarded, runtimeKey: 'host:ssh-1', sshForwarded: true });
       expect(isSshForwardedRuntime()).toBe(true);
@@ -78,7 +78,7 @@ describe('runtime endpoint switching', () => {
       serverId: 'server-1',
       hostEncPubJwk: { kty: 'EC', crv: 'P-256', x: 'public-x', y: 'public-y' },
     };
-    const page = 'openchamber-ui://app';
+    const page = 'ling-ui://app';
     try {
       globalThis.fetch = Object.assign(async () => new Response(null, { status: 404 }), { preconnect: async () => {} });
       Object.defineProperty(globalThis, 'window', { configurable: true, value: { dispatchEvent: () => true } });
@@ -164,7 +164,7 @@ describe('runtime endpoint switching', () => {
       jest.useFakeTimers();
       Object.defineProperty(globalThis, 'window', {
         configurable: true,
-        value: Object.defineProperty(new EventTarget(), '__OPENCHAMBER_API_BASE_URL__', { value: 'http://127.0.0.1:3000' }),
+        value: Object.defineProperty(new EventTarget(), '__LING_API_BASE_URL__', { value: 'http://127.0.0.1:3000' }),
       });
       globalThis.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
         const url = String(input);
@@ -213,8 +213,8 @@ describe('runtime endpoint switching', () => {
     const previousWindow = Object.getOwnPropertyDescriptor(globalThis, 'window');
     const previousFetch = globalThis.fetch;
     const runtimeWindow = Object.defineProperties(new EventTarget(), {
-      __OPENCHAMBER_CLIENT_TOKEN__: { value: 'bootstrap-token' },
-      __OPENCHAMBER_RUNTIME_HEADERS__: { value: { 'x-host-access': 'bootstrap-header' } },
+      __LING_CLIENT_TOKEN__: { value: 'bootstrap-token' },
+      __LING_RUNTIME_HEADERS__: { value: { 'x-host-access': 'bootstrap-header' } },
     });
     const requests: Array<{ url: string; authorization: string | null; hostAccess: string | null }> = [];
     try {

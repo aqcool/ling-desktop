@@ -14,5 +14,5 @@ export const relayWakeOnce = (send: () => Promise<boolean>): RelayWake => {
 
 export const accountRelayWake = (instanceId: string | undefined): RelayWake | undefined => {
   if (!instanceId) return undefined;
-  return relayWakeOnce(async () => (await import('@/stores/useOpenChamberAccountStore')).accountActions.wake(instanceId));
+  return relayWakeOnce(async () => (await import('@/stores/useLingAccountStore')).accountActions.wake(instanceId));
 };

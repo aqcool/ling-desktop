@@ -1,7 +1,7 @@
-const SKILL_LINK_PREFIX = '#openchamber-skill:';
-const AGENT_LINK_PREFIX = '#openchamber-agent:';
-const ATTACHMENT_LINK_PREFIX = '#openchamber-attachment:';
-const OPENABLE_ATTACHMENT_LINK_PREFIX = '#openchamber-attachment-open:';
+const SKILL_LINK_PREFIX = '#ling-skill:';
+const AGENT_LINK_PREFIX = '#ling-agent:';
+const ATTACHMENT_LINK_PREFIX = '#ling-attachment:';
+const OPENABLE_ATTACHMENT_LINK_PREFIX = '#ling-attachment-open:';
 
 // external: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/encodeURIComponent Parentheses and apostrophes remain unescaped; a closing parenthesis ends a Markdown link target.
 const encodeHrefPart = (value: string): string =>

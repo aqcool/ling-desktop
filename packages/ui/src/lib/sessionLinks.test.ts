@@ -9,7 +9,7 @@ describe('bareSessionId', () => {
     });
 
     test('refuses anything more than the id', () => {
-        for (const text of ['', 'ses_', '/ses_a', 'see ses_a', 'ses_a ses_b', '`ses_a`', `ses_${'a'.repeat(125)}`, 'openchamber://session/ses_a']) {
+        for (const text of ['', 'ses_', '/ses_a', 'see ses_a', 'ses_a ses_b', '`ses_a`', `ses_${'a'.repeat(125)}`, 'ling://session/ses_a']) {
             expect(bareSessionId(text)).toBeNull();
         }
     });
@@ -17,7 +17,7 @@ describe('bareSessionId', () => {
 
 describe('buildSessionTargetLink', () => {
     test('builds the native deep link', () => {
-        expect(buildSessionTargetLink('ses_a', 'msg_1', { kind: 'deep-link' })).toBe('openchamber://session/ses_a?message=msg_1');
+        expect(buildSessionTargetLink('ses_a', 'msg_1', { kind: 'deep-link' })).toBe('ling://session/ses_a?message=msg_1');
     });
 
     test('builds the web link on this page, keeping its path', () => {
@@ -26,7 +26,7 @@ describe('buildSessionTargetLink', () => {
     });
 
     test('builds a whole-session link in either form', () => {
-        expect(buildSessionTargetLink('ses_a', null, { kind: 'deep-link' })).toBe('openchamber://session/ses_a');
+        expect(buildSessionTargetLink('ses_a', null, { kind: 'deep-link' })).toBe('ling://session/ses_a');
         expect(buildSessionTargetLink('ses_a', null, { kind: 'web', origin: 'https://chamber.example', pathname: '/oc/' }))
             .toBe('https://chamber.example/oc/?session=ses_a');
     });
@@ -39,15 +39,15 @@ describe('buildSessionTargetLink', () => {
 
 describe('parseSessionLink', () => {
     test('reads native session and message links', () => {
-        expect(parseSessionLink('openchamber://session/ses_a?message=msg_1', [])).toEqual({ sessionId: 'ses_a', messageId: 'msg_1' });
-        expect(parseSessionLink('openchamber://session/ses_a', [])).toEqual({ sessionId: 'ses_a', messageId: null });
+        expect(parseSessionLink('ling://session/ses_a?message=msg_1', [])).toEqual({ sessionId: 'ses_a', messageId: 'msg_1' });
+        expect(parseSessionLink('ling://session/ses_a', [])).toEqual({ sessionId: 'ses_a', messageId: null });
     });
 
     test('reads web links only on an address of this instance', () => {
         const href = 'https://chamber.example/?session=ses_a&message=msg_1';
         expect(parseSessionLink(href, ['https://chamber.example'])).toEqual({ sessionId: 'ses_a', messageId: 'msg_1' });
         // The desktop page lives on its own scheme; the connected instance's address counts too.
-        expect(parseSessionLink(href, ['openchamber-ui://app', 'https://chamber.example'])).toEqual({ sessionId: 'ses_a', messageId: 'msg_1' });
+        expect(parseSessionLink(href, ['ling-ui://app', 'https://chamber.example'])).toEqual({ sessionId: 'ses_a', messageId: 'msg_1' });
         expect(parseSessionLink(href, ['https://other.example'])).toBeNull();
         expect(parseSessionLink(href, [])).toBeNull();
     });
@@ -61,15 +61,15 @@ describe('parseSessionLink', () => {
     });
 
     test('ignores other routes and malformed IDs', () => {
-        expect(parseSessionLink('openchamber://connect?v=2&p=x', [])).toBeNull();
-        expect(parseSessionLink('openchamber://session/ses_a/extra', [])).toBeNull();
-        expect(parseSessionLink('openchamber://session/ses_a?message=bad%22', [])).toBeNull();
+        expect(parseSessionLink('ling://connect?v=2&p=x', [])).toBeNull();
+        expect(parseSessionLink('ling://session/ses_a/extra', [])).toBeNull();
+        expect(parseSessionLink('ling://session/ses_a?message=bad%22', [])).toBeNull();
         expect(parseSessionLink('not a url', [])).toBeNull();
     });
 
     test('recognises only session deep links as keepable chat links', () => {
-        expect(isSessionDeepLink('openchamber://session/ses_a?message=msg_1')).toBe(true);
-        expect(isSessionDeepLink('openchamber://connect?v=2')).toBe(false);
+        expect(isSessionDeepLink('ling://session/ses_a?message=msg_1')).toBe(true);
+        expect(isSessionDeepLink('ling://connect?v=2')).toBe(false);
         expect(isSessionDeepLink('https://chamber.example/?session=ses_a')).toBe(false);
     });
 });

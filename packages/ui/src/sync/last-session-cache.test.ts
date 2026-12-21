@@ -44,10 +44,10 @@ describe("last active session persistence", () => {
   })
 
   test("malformed persisted payload reads as empty, not a crash", () => {
-    storage.setItem("oc.lastSession.v1", "{not json")
+    storage.setItem("ling.lastSession.v1", "{not json")
     expect(readLastActiveSession("runtime-a", storage)).toBeNull()
 
-    storage.setItem("oc.lastSession.v1", JSON.stringify({ version: 99, runtimes: { "runtime-a": { sessionId: "x" } } }))
+    storage.setItem("ling.lastSession.v1", JSON.stringify({ version: 99, runtimes: { "runtime-a": { sessionId: "x" } } }))
     expect(readLastActiveSession("runtime-a", storage)).toBeNull()
   })
 

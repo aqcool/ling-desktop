@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Environment variables the user gives OpenChamber for the processes it starts:
+Environment variables the user gives ling for the processes it starts:
 the managed OpenCode, Git, the terminal (and the project actions it runs),
 worktree setup commands and `/api/fs/exec`. There are two layers:
 
@@ -56,7 +56,7 @@ worktree setup commands and `/api/fs/exec`. There are two layers:
   throws `EnvironmentStoreError`; it never reads as empty, because a write
   on top would erase every stored value. Patches: a string sets, `null`
   removes, an absent name stays. `secrets` are the values the user saved on
-  an agent's `secret.run` card (`../openchamber-control/secret-run.ts`), per
+  an agent's `secret.run` card (`../ling-control/secret-run.ts`), per
   project or, under `user`, for all projects: `projectSecrets` and
   `userSecrets` read them for that command, `projectEntry` and
   `userVariables` leave them out, so no spawn gets them, and Settings
@@ -90,11 +90,11 @@ worktree setup commands and `/api/fs/exec`. There are two layers:
 - `agent-shell.ts`: the project layer for agents' shell commands. OpenCode's
   `shell` `create.before` hook (since 2.2.4) runs before every shell command
   an agent or the user starts in OpenCode and may edit its environment. A
-  managed plugin (`openchamber-agent-shell-env`, listed in the managed config
+  managed plugin (`ling-agent-shell-env`, listed in the managed config
   beside the permission hook) and the external bridge plugin register it with
    shared code: it posts the command's working directory, the location's
   directory to resolve a relative one against, and the environment OpenCode
-  built to `POST /api/openchamber/agent-shell-environment` (agent tool
+  built to `POST /api/ling/agent-shell-environment` (agent tool
   address and token, same-machine only), and sets the variables the answer
   names. The server overlays `forAgentShell` with `overlayEnvironment`, so a
   PATH-like value keeps the inherited entries behind the project's, and
@@ -124,7 +124,7 @@ worktree setup commands and `/api/fs/exec`. There are two layers:
   changes `variables` or `command`; removing a saved secret keeps it, since
   background spawns read that cache without running the command.
   Saving or removing the user-level `CLAUDE_CONFIG_DIR` announces
-  `openchamber:quota-credentials-changed` without any environment values, only
+  `ling:quota-credentials-changed` without any environment values, only
   when the effective home `forClaudeQuota()` resolves differs after the save.
   `/api/environment/claude-sign-in` answers the command that signs in to the
   Claude home OpenCode uses (`claude-sign-in.ts`), or `null` when a terminal here
@@ -144,11 +144,11 @@ worktree setup commands and `/api/fs/exec`. There are two layers:
 
 One managed OpenCode serves every project, so project variables never reach
 its process; each shell command gets them through the hook instead. An
-external OpenCode is not started by OpenChamber and gets the user variables
+external OpenCode is not started by ling and gets the user variables
 nowhere; it gets the project layer per command only while the bridge plugin
 is loaded in it. MCP servers, LSP servers and provider calls run in
 OpenCode's own process and get no project variables.
-OpenChamber's own keys for OpenCode (password, managed config, agent tool
+ling's own keys for OpenCode (password, managed config, agent tool
 token, PATH entries it needs) are applied after the user's variables and win.
 
 ## Invariants
@@ -176,14 +176,14 @@ token, PATH entries it needs) are applied after the user's variables and win.
   `isUserAction`, so the Git service needs no extra argument between route
   and spawn.
 - **The command is personal.** It is read only from `environment.json`, never
-  from the repository's shared `.openchamber/project.json`, so a cloned
+  from the repository's shared `.ling/project.json`, so a cloned
   repository cannot make the server run anything. Who can set it: anyone
   signed in to the UI, the same people who can open a terminal.
 - **Git keeps its protections.** Names simple-git refuses in an environment
   (EDITOR, PAGER, GIT_SSH_COMMAND, GIT_ASKPASS, GIT_CONFIG_*, ...) are left
   out of the Git overlay, or every Git command would fail. So are the
   repository-location variables (GIT_DIR, GIT_WORK_TREE, GIT_INDEX_FILE, ...):
-  OpenChamber names the repository each command works on.
+  ling names the repository each command works on.
   `GIT_TERMINAL_PROMPT` stays `0`.
 - **Enterprise mode** (`../enterprise-mode.js`): no environment variables
   from this module reach OpenCode or an agent's shell command, since a
@@ -198,7 +198,7 @@ token, PATH entries it needs) are applied after the user's variables and win.
 |---|---|
 | Web, hosted mobile, Capacitor | The server route; Settings sections render. |
 | Electron | Same server, in process. |
-| VS Code | No OpenChamber server: both Settings sections are hidden and nothing is applied to the processes the extension host starts. |
+| VS Code | No ling server: both Settings sections are hidden and nothing is applied to the processes the extension host starts. |
 
 ## Decisions
 

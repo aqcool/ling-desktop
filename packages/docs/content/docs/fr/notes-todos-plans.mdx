@@ -45,7 +45,7 @@ La mémoire est ce que les agents gardent pour eux d’une session à l’autre 
 
 Vous pouvez modifier une entrée là où vous la lisez, ou l’oublier depuis son menu. **Ranger** démarre une session dans laquelle un agent vérifie chaque entrée par rapport au projet, fusionne les doublons, réécrit ce qui est devenu obsolète et indique ce qu’il a changé. Une entrée qui ressemble à une instruction donnée à l’agent est stockée mais tenue à l’écart de ce qu’on transmet aux sessions, et l’onglet l’affiche avec un avertissement.
 
-La mémoire est désactivée par défaut. Activez-la dans **Paramètres → Général → Outils OpenChamber** avec **Outil de mémoire de l’agent** ; la désactiver masque de nouveau l’onglet et cesse de donner la liste aux sessions. Comme l’outil de connaissances du projet, elle nécessite le serveur OpenCode propre à OpenChamber.
+La mémoire est désactivée par défaut. Activez-la dans **Paramètres → Général → Outils ling** avec **Outil de mémoire de l’agent** ; la désactiver masque de nouveau l’onglet et cesse de donner la liste aux sessions. Comme l’outil de connaissances du projet, elle nécessite le serveur OpenCode propre à ling.
 
 ## Suppression et annulation
 
@@ -59,11 +59,11 @@ Un agent peut lier une note ou une todo à un plan et faire dépendre une todo d
 
 Un agent travaille sur le projet auquel appartient sa session, worktrees compris. Si un agent modifie une note ou un plan pendant que vous y tapez, ce que vous tapez est enregistré par-dessus la modification de l’agent. Les agents sont invités à renvoyer le texte qu’ils ont lu avec une note ou un plan qu’ils remplacent entièrement ; s’il a changé entre-temps, l’écriture est refusée et l’agent le relit.
 
-L’outil est activé par défaut. Désactivez-le dans **Paramètres → Général → Outils OpenChamber** avec **Outil de connaissances du projet**. Comme les autres outils OpenChamber, il n’est présent que lorsque OpenChamber fait tourner son propre serveur OpenCode, donc pas avec un serveur externe ni dans l’extension VS Code.
+L’outil est activé par défaut. Désactivez-le dans **Paramètres → Général → Outils ling** avec **Outil de connaissances du projet**. Comme les autres outils ling, il n’est présent que lorsque ling fait tourner son propre serveur OpenCode, donc pas avec un serveur externe ni dans l’extension VS Code.
 
 ## Notes et todos dans le dépôt
 
-Les notes et les todos sont enregistrées dans les données d’OpenChamber sur cette machine. Pour les synchroniser avec Git, ouvrez **Paramètres → Projets**, choisissez le projet et activez **Garder les notes et tâches dans le dépôt** dans l’onglet Général. Elles sont alors enregistrées dans `.openchamber/notes-todos.json` ; committez ce fichier comme n’importe quel autre. L’option ne vaut que pour cette machine : activez-la sur chaque machine qui doit utiliser le fichier.
+Les notes et les todos sont enregistrées dans les données d’ling sur cette machine. Pour les synchroniser avec Git, ouvrez **Paramètres → Projets**, choisissez le projet et activez **Garder les notes et tâches dans le dépôt** dans l’onglet Général. Elles sont alors enregistrées dans `.ling/notes-todos.json` ; committez ce fichier comme n’importe quel autre. L’option ne vaut que pour cette machine : activez-la sur chaque machine qui doit utiliser le fichier.
 
 Activer l’option déplace vos notes et todos dans le fichier, après celles qui s’y trouvent déjà. La désactiver recopie les entrées du fichier sur cette machine, et le fichier reste dans le dépôt. Les plans ne font pas partie du fichier ; pour partager un plan, déplacez-le dans le dossier des plans du dépôt. Si le fichier a un conflit Git, le panneau ne peut ni charger ni enregistrer les notes et todos tant que vous ne l’avez pas corrigé.
 
@@ -71,4 +71,4 @@ Activer l’option déplace vos notes et todos dans le fichier, après celles qu
 
 - [Sessions worktree](/fr/worktrees/) — exécuter une todo dans sa propre branche
 - [Projets](/fr/projects/) — ces éléments appartiennent au projet actif
-- [Outil de contrôle pour les agents](/fr/agent-control-tool/) — les autres outils OpenChamber que reçoivent les agents
+- [Outil de contrôle pour les agents](/fr/agent-control-tool/) — les autres outils ling que reçoivent les agents

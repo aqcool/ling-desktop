@@ -238,7 +238,7 @@ export function createRoutingRuntime({
   const publishUpdated = async () => {
     hookDecisions.clear();
     const state = await describe();
-    broadcast('openchamber:routing.updated', {
+    broadcast('ling:routing.updated', {
       available: state.available,
       autoReady: state.autoReady,
       jevAvailable: state.jevAvailable,
@@ -408,7 +408,7 @@ export function createRoutingRuntime({
       sessionId, directory, categoryAgent: selection.decision.agent, composerAgent: agent ?? null, checkAgent,
     });
     const completeDecision = Object.assign(decision, selection.decision);
-    broadcast('openchamber:routing.decision', completeDecision);
+    broadcast('ling:routing.decision', completeDecision);
     return { model: selection.model, agent: sendAgent, decision: completeDecision };
   };
 
@@ -489,7 +489,7 @@ export function createRoutingRuntime({
     const cached = hookDecisions.get(key);
     if (cached && now() - cached.at < HOOK_DECISION_TTL_MS) return cached.result;
     const result = classifyHookAction(action).catch((error): HookPermissionVerdict => {
-      broadcast('openchamber:routing.safety-skipped', { sessionId: event.sessionID, directory: null, error: errorMessage(error) });
+      broadcast('ling:routing.safety-skipped', { sessionId: event.sessionID, directory: null, error: errorMessage(error) });
       return { effect: 'ask', reason: 'error', kind: null, error: errorMessage(error) };
     });
     hookDecisions.delete(key);

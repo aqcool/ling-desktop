@@ -1,15 +1,15 @@
 ---
 title: Reverse proxy
-description: Configura correttamente OpenChamber dietro Nginx, Nginx Proxy Manager o un altro reverse proxy.
+description: Configura correttamente ling dietro Nginx, Nginx Proxy Manager o un altro reverse proxy.
 ---
 
 # Reverse proxy
 
-Usa questa pagina se esegui OpenChamber dietro Nginx, Nginx Proxy Manager, Caddy, Cloudflare o un altro reverse proxy.
+Usa questa pagina se esegui ling dietro Nginx, Nginx Proxy Manager, Caddy, Cloudflare o un altro reverse proxy.
 
 ## Prima di metterlo dietro un proxy
 
-1. Verifica prima che OpenChamber funzioni con un accesso diretto.
+1. Verifica prima che ling funzioni con un accesso diretto.
 2. Apri `http://<server-ip>:3000`, o la tua porta personalizzata, dalla stessa rete.
 3. Aggiungi il reverse proxy solo quando la connessione diretta funziona.
 
@@ -23,7 +23,7 @@ Usa questa pagina se esegui OpenChamber dietro Nginx, Nginx Proxy Manager, Caddy
   - `/api/event`
   - `/api/global/event`
   - `/api/notifications/stream`
-  - `/api/openchamber/events`
+  - `/api/ling/events`
   - `/api/terminal/:sessionId/stream`
 - Corpi delle richieste di grandi dimensioni per allegati e operazioni sui file
 - Timeout di lettura lunghi per gli stream in tempo reale e le sessioni del terminale
@@ -32,15 +32,15 @@ Usa questa pagina se esegui OpenChamber dietro Nginx, Nginx Proxy Manager, Caddy
 
 - Abilita il proxy dei WebSocket.
 - Disabilita il buffering sulle route SSE.
-- Disabilita gzip sul proxy se OpenChamber comprime già le risposte.
+- Disabilita gzip sul proxy se ling comprime già le risposte.
 - Tieni la compressione attiva in un solo livello.
 - Inoltra i normali header del proxy, come `Host`, `X-Forwarded-For` e `X-Forwarded-Proto`.
-- Se il proxy gira su un'altra macchina o in un altro container, elenca il suo indirizzo in [`OPENCHAMBER_TRUSTED_PROXIES`](/it/environment/#openchamber_trusted_proxies). Altrimenti tutti quelli che stanno dietro di esso condividono un unico limite di tentativi di accesso falliti.
+- Se il proxy gira su un'altra macchina o in un altro container, elenca il suo indirizzo in [`LING_TRUSTED_PROXIES`](/it/environment/#ling_trusted_proxies). Altrimenti tutti quelli che stanno dietro di esso condividono un unico limite di tentativi di accesso falliti.
 - Aumenta i limiti di dimensione del corpo se gli utenti caricano file.
 
 ## Checklist rapida
 
-- OpenChamber raggiungibile direttamente sulla LAN
+- ling raggiungibile direttamente sulla LAN
 - WebSocket abilitati nel proxy
 - Buffering disattivato sulle route SSE
 - `gzip off` sull'host del proxy, oppure compressione del proxy disattivata in altro modo
@@ -97,7 +97,7 @@ location = /api/event/ws {
     proxy_send_timeout 3600s;
 }
 
-location ~ ^/api/(event|global/event|notifications/stream|openchamber/events)$ {
+location ~ ^/api/(event|global/event|notifications/stream|ling/events)$ {
     proxy_pass http://127.0.0.1:3000;
     proxy_set_header Accept "text/event-stream";
     proxy_set_header Cache-Control "no-cache";
@@ -231,7 +231,7 @@ location = /api/notifications/stream {
     proxy_connect_timeout 30s;
 }
 
-location = /api/openchamber/events {
+location = /api/ling/events {
     proxy_pass http://127.0.0.1:3000;
     proxy_set_header Accept "text/event-stream";
     proxy_set_header Cache-Control "no-cache";
@@ -328,9 +328,9 @@ Caddy gestisce automaticamente gli upgrade a WebSocket, senza bisogno di configu
 
 ## Proxy di accesso (Authentik, Authelia, oauth2-proxy)
 
-Se gli utenti accedono tramite il proxy prima di raggiungere OpenChamber, i pannelli delle estensioni richiedono un'eccezione. Un pannello gira in un frame isolato e il browser non invia il cookie di accesso del proxy con le richieste di quel frame, quindi il proxy rimanda i file del pannello alla sua pagina di login e il pannello resta vuoto.
+Se gli utenti accedono tramite il proxy prima di raggiungere ling, i pannelli delle estensioni richiedono un'eccezione. Un pannello gira in un frame isolato e il browser non invia il cookie di accesso del proxy con le richieste di quel frame, quindi il proxy rimanda i file del pannello alla sua pagina di login e il pannello resta vuoto.
 
-Lascia passare `/api/guest-files/` senza accesso. Quel percorso serve solo i file delle estensioni che hai installato, e solo tramite un link che OpenChamber rilascia a un utente che ha già effettuato l'accesso, per quel pannello. Non apre nient'altro. Con Nginx e `auth_request`:
+Lascia passare `/api/guest-files/` senza accesso. Quel percorso serve solo i file delle estensioni che hai installato, e solo tramite un link che ling rilascia a un utente che ha già effettuato l'accesso, per quel pannello. Non apre nient'altro. Con Nginx e `auth_request`:
 
 ```nginx
 location ^~ /api/guest-files/ {
@@ -339,13 +339,13 @@ location ^~ /api/guest-files/ {
 }
 ```
 
-Negli altri proxy, aggiungi una regola che salti l'accesso per lo stesso prefisso di percorso. Non escludere `/api/guests/`: quel percorso installa anche le estensioni e serve le loro richieste, e senza una password per l'interfaccia di OpenChamber chiunque potrebbe usarlo.
+Negli altri proxy, aggiungi una regola che salti l'accesso per lo stesso prefisso di percorso. Non escludere `/api/guests/`: quel percorso installa anche le estensioni e serve le loro richieste, e senza una password per l'interfaccia di ling chiunque potrebbe usarlo.
 
 ## Attenzione a CDN e doppia compressione
 
 Se metti una CDN (come Cloudflare) davanti al tuo reverse proxy, fai attenzione alla doppia compressione:
 
-- OpenChamber comprime le risposte HTTP con gzip (soglia di 1 KB).
+- ling comprime le risposte HTTP con gzip (soglia di 1 KB).
 - Anche Cloudflare e altre CDN comprimono le risposte per impostazione predefinita.
 - Questo può causare risposte compresse due volte o header `Content-Encoding` errati.
 
@@ -355,7 +355,7 @@ Per evitarlo, disabilita la compressione in **un** livello:
 - **Nginx:** `gzip off` (già presente negli esempi qui sopra).
 - **Caddy:** per impostazione predefinita Caddy non comprime di nuovo se l'upstream invia già contenuti compressi.
 
-OpenChamber esclude dalla compressione le route di streaming SSE, ma la CDN potrebbe comunque metterle in buffer. Consulta la documentazione della tua CDN per sapere come disabilitare il buffering sui percorsi SSE.
+ling esclude dalla compressione le route di streaming SSE, ma la CDN potrebbe comunque metterle in buffer. Consulta la documentazione della tua CDN per sapere come disabilitare il buffering sui percorsi SSE.
 
 ## Pagine correlate
 

@@ -9,7 +9,7 @@ export type PromptOrigin = {
 }
 
 const metadataSchema = z.object({
-  openchamber: z.object({
+  ling: z.object({
     promptedBy: z.object({
       sessionID: z.string().trim().min(1),
       title: z.string().trim().min(1).optional().catch(undefined),
@@ -19,5 +19,5 @@ const metadataSchema = z.object({
 
 export function readPromptOrigin(message: Message): PromptOrigin | undefined {
   if (message.role !== "user") return undefined
-  return metadataSchema.safeParse(message.metadata ?? {}).data?.openchamber.promptedBy
+  return metadataSchema.safeParse(message.metadata ?? {}).data?.ling.promptedBy
 }

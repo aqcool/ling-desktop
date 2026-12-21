@@ -1,7 +1,7 @@
 import type { AppRouteState } from './serializeRoute';
 
-const BACK_GUARD_KEY = '__openchamberBackGuard';
-const ROUTE_POSITION_KEY = '__openchamberRoutePosition';
+const BACK_GUARD_KEY = '__lingBackGuard';
+const ROUTE_POSITION_KEY = '__lingRoutePosition';
 
 export function routeHistoryPosition(): number | undefined {
   const position: unknown = window.history.state?.[ROUTE_POSITION_KEY];
@@ -30,7 +30,7 @@ export function pushBackGuard(): void {
   window.history.pushState({ [BACK_GUARD_KEY]: true, [ROUTE_POSITION_KEY]: nextRoutePosition() }, '');
 }
 
-const PREVIEW_FRAME_KEY = '__openchamberPreviewFrame';
+const PREVIEW_FRAME_KEY = '__lingPreviewFrame';
 
 type PreviewFrameState = { [PREVIEW_FRAME_KEY]?: string };
 

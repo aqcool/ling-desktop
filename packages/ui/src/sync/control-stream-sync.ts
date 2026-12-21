@@ -1,4 +1,4 @@
-import { subscribeOpenchamberEvents, type ControlStreamSyncEvent } from '@/lib/openchamberEvents';
+import { subscribeLingEvents, type ControlStreamSyncEvent } from '@/lib/lingEvents';
 import { subscribeNodeToolView } from '@/lib/nodeToolView';
 import { getRuntimeKey } from '@/lib/runtime-switch';
 import { useWorkflowRunsStore } from '@/lib/workflows/store';
@@ -22,7 +22,7 @@ export const subscribeControlStreamSync = (
     machines.clear();
     all = false;
   };
-  const unsubscribe = subscribeOpenchamberEvents((event) => {
+  const unsubscribe = subscribeLingEvents((event) => {
     if (runtimeKey !== getRuntimeKey()) return;
     if (event.type === 'notification') {
       const shareAnswer = shareAnswerToastFor(event.payload);

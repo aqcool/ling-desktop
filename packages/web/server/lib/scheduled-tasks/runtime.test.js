@@ -12,7 +12,7 @@ import { createProjectConfigRuntime } from '../projects/project-config.js';
 import { createChatsScope } from './chats-scope.js';
 import { createReadSessionDefaults } from './session-defaults.js';
 import { loopFingerprint, parseLoopDefinition } from './loops.js';
-import { createOpenCodeSessionMetadata, createSessionMetadataStore } from '../openchamber-sessions/session-metadata-store.js';
+import { createOpenCodeSessionMetadata, createSessionMetadataStore } from '../ling-sessions/session-metadata-store.js';
 import { readProcessInstance } from './process-instance.js';
 import { createRunCheckCommand } from './run-check.js';
 import { spawn } from 'node:child_process';
@@ -483,7 +483,7 @@ describe('scheduled-tasks runtime prompt dispatch', () => {
     runtime.stop();
 
     // The run is marked, so it stays out of In work.
-    expect(posts.find((post) => post.pathname === '/api/session')?.body.metadata).toEqual({ openchamber: { kind: 'scheduled' } });
+    expect(posts.find((post) => post.pathname === '/api/session')?.body.metadata).toEqual({ ling: { kind: 'scheduled' } });
     // The project knowledge is written into the session before anything is sent to it.
     const dispatch = posts.filter((post) => post.pathname.startsWith('/api/session/ses_run/') || post.pathname.startsWith('knowledge:'));
     expect(dispatch.map((post) => post.pathname.split('/').at(-1))).toEqual(['knowledge:ses_run', 'synthetic', 'prompt']);
@@ -522,7 +522,7 @@ describe('scheduled-tasks runtime prompt dispatch', () => {
       buildOpenCodeUrl: () => 'http://127.0.0.1:1/',
       getOpenCodeAuthHeaders: () => ({}),
       waitForOpenCodeReady: async () => {},
-      readSessionDefaults: async () => ({ providerID: 'openchamber', modelID: 'auto', variant: null, agent: 'build' }),
+      readSessionDefaults: async () => ({ providerID: 'ling', modelID: 'auto', variant: null, agent: 'build' }),
       resolveAutoSelection: async (input) => {
         routings.push(input);
         return { model: { providerID: 'openai', id: 'gpt-5', variant: 'high' }, agent: 'plan' };
@@ -541,7 +541,7 @@ describe('scheduled-tasks runtime prompt dispatch', () => {
     expect(routings).toEqual([{
       sessionId: 'ses_auto',
       directory: '/repo',
-      model: { providerID: 'openchamber', id: 'auto' },
+      model: { providerID: 'ling', id: 'auto' },
       agent: 'build',
       requestText: 'Review open issues',
     }]);
@@ -652,7 +652,7 @@ describe('scheduled-tasks runtime prompt dispatch', () => {
       buildOpenCodeUrl: () => 'http://127.0.0.1:1/',
       getOpenCodeAuthHeaders: () => ({}),
       waitForOpenCodeReady: async () => {},
-      readSessionDefaults: async () => ({ providerID: 'openchamber', modelID: 'auto', variant: null, agent: pinned }),
+      readSessionDefaults: async () => ({ providerID: 'ling', modelID: 'auto', variant: null, agent: pinned }),
       resolveAutoSelection: async () => ({ model: { providerID: 'openai', id: 'gpt-5' }, agent: routed }),
       logger: { info: () => {}, warn: () => {}, error: () => {} },
     });
@@ -928,7 +928,7 @@ describe('scheduled-tasks runtime prompt dispatch', () => {
     }
     let metadataReader = async () => {
       if (outcome === 'goal failure') throw new Error('Metadata unavailable');
-      return { openchamber: { goal: { status: goalActive ? 'active' : 'complete' } } };
+      return { ling: { goal: { status: goalActive ? 'active' : 'complete' } } };
     };
     if (metadataMode) {
       const store = createSessionMetadataStore({
@@ -955,7 +955,7 @@ describe('scheduled-tasks runtime prompt dispatch', () => {
           await new Promise((_, reject) => signal.addEventListener('abort', () => reject(signal.reason), { once: true }));
         }
       },
-      createTaskWorktree: async () => ({ directory: '/repo/run', branch: 'openchamber/run' }),
+      createTaskWorktree: async () => ({ directory: '/repo/run', branch: 'ling/run' }),
       removeTaskWorktree: async (input) => { removals.push(input); removed.resolve(); },
       logger: { info() {}, warn: (message, entry) => warned.resolve({ message, entry }), error() {} },
     });
@@ -1017,7 +1017,7 @@ describe('scheduled-tasks runtime prompt dispatch', () => {
       if (['settled', 'active goal', 'background shell', 'subsession shell', 'unrelated shell', 'old shell'].includes(outcome)) {
         await removed.promise;
         expect(removals).toEqual([{
-          projectDirectory: '/repo', worktreeDirectory: '/repo/run', branch: 'openchamber/run', deleteLocalBranch: true,
+          projectDirectory: '/repo', worktreeDirectory: '/repo/run', branch: 'ling/run', deleteLocalBranch: true,
         }]);
       } else {
         expect((await warned.promise).message).toContain('failed to clean up the isolated worktree');
@@ -1039,7 +1039,7 @@ describe('scheduled-tasks runtime prompt dispatch', () => {
     const config = createProjectConfigRuntime({ fsPromises: await import('fs/promises'), path, projectsDirPath: path.join(root, 'projects') });
     const record = {
       projectDirectory: root, worktreeDirectory: directory, directoryIdentity: identity,
-      sessionID: 'ses_cancelled', branch: 'openchamber/run', startedAt: 1, ownerPID: 0, phase: 'waiting',
+      sessionID: 'ses_cancelled', branch: 'ling/run', startedAt: 1, ownerPID: 0, phase: 'waiting',
     };
     await config.saveScheduledWorktreeCleanup('project-test', record);
     const entered = Promise.withResolvers();
@@ -1153,7 +1153,7 @@ describe('scheduled-tasks runtime prompt dispatch', () => {
       createTaskWorktree: async () => {
         const directory = path.join(root, `run-${++worktreeCount}`);
         await mkdir(directory);
-        return { directory, branch: `openchamber/run-${worktreeCount}` };
+        return { directory, branch: `ling/run-${worktreeCount}` };
       },
       removeTaskWorktree: async (input) => {
         removals.push(input);
@@ -1214,7 +1214,7 @@ describe('scheduled-tasks runtime prompt dispatch', () => {
       await vi.waitFor(async () => expect(await reloaded.listScheduledWorktreeCleanups()).toEqual([]));
       expect(promptCount).toBe(2);
       expect(removals.map((entry) => entry.branch).sort()).toEqual(scenario === 'manual deletion' || replacement
-        ? ['openchamber/run-2'] : ['openchamber/run-1', 'openchamber/run-2']);
+        ? ['ling/run-2'] : ['ling/run-1', 'ling/run-2']);
       if (replacement) {
         expect(await (await import('fs/promises')).readFile(path.join(root, 'run-1', 'keep.txt'), 'utf8')).toBe('New directory');
       }
@@ -1337,7 +1337,7 @@ describe('scheduled-tasks runtime prompt dispatch', () => {
       buildOpenCodeUrl: () => 'http://127.0.0.1:1/',
       getOpenCodeAuthHeaders: () => ({}),
       waitForOpenCodeReady: async () => {},
-      createTaskWorktree: async () => ({ directory: '/repo/.worktrees/scheduled-run-1', branch: 'openchamber/keep-me' }),
+      createTaskWorktree: async () => ({ directory: '/repo/.worktrees/scheduled-run-1', branch: 'ling/keep-me' }),
       removeTaskWorktree: async (input) => { removals.push(input); },
       isGitRepository: async () => true,
       logger: { info: () => {}, warn: () => {}, error: () => {} },
@@ -1353,7 +1353,7 @@ describe('scheduled-tasks runtime prompt dispatch', () => {
     expect(patches.at(-1)).toMatchObject({
       lastStatus: 'sent',
       lastRunIsolated: true,
-      lastRunBranch: 'openchamber/keep-me',
+      lastRunBranch: 'ling/keep-me',
     });
   });
 
@@ -1650,7 +1650,7 @@ describe('scheduled-tasks runtime prompt dispatch', () => {
       getOpenCodeAuthHeaders: () => ({}),
       waitForOpenCodeReady: async () => {},
       maxRunDurationMs: 40,
-      createTaskWorktree: async () => ({ directory: '/repo/.worktrees/scheduled-run-1', branch: 'openchamber/time-lane' }),
+      createTaskWorktree: async () => ({ directory: '/repo/.worktrees/scheduled-run-1', branch: 'ling/time-lane' }),
       removeTaskWorktree: async (input) => { removals.push(input); },
       isGitRepository: async () => true,
       logger: { info: () => {}, warn: () => {}, error: () => {} },
@@ -1669,7 +1669,7 @@ describe('scheduled-tasks runtime prompt dispatch', () => {
       lastStatus: 'error',
       lastSessionId: 'ses_to',
       lastRunIsolated: true,
-      lastRunBranch: 'openchamber/time-lane',
+      lastRunBranch: 'ling/time-lane',
     });
   });
 

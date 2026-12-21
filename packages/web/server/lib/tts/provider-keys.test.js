@@ -20,7 +20,7 @@ const openCode = ({ providers = [], credentials = [], environment = {}, launchEn
 afterEach(() => {
   vi.unstubAllEnvs();
   configureOpenCodeCredentials(null);
-  fs.rmSync(path.join(process.env.OPENCHAMBER_DATA_DIR, 'voice-keys.json'), { force: true });
+  fs.rmSync(path.join(process.env.LING_DATA_DIR, 'voice-keys.json'), { force: true });
 });
 
 const GATEWAY = 'http://gateway.test:8317';
@@ -115,7 +115,7 @@ describe('OpenCode providers that have a key', () => {
   });
 
   it('takes the address from the running OpenCode, not from any config file', async () => {
-    const file = path.join(process.env.OPENCHAMBER_DATA_DIR, 'legacy-config.json');
+    const file = path.join(process.env.LING_DATA_DIR, 'legacy-config.json');
     fs.writeFileSync(file, JSON.stringify({ provider: { moved: { api: `${GATEWAY}/v1`, options: { apiKey: 'sk-moved', baseURL: 'https://chat.moved.test/v1' } } } }));
     vi.stubEnv('OPENCODE_CONFIG', file);
     openCode({ providers: [provider('moved', { apiKey: 'sk-moved', baseURL: 'https://chat.moved.test/v1' })] });
@@ -312,7 +312,7 @@ describe('an approval belongs to the credential that was approved', () => {
     openCode({ providers: [provider('configured', { apiKey: 'sk-configured', baseURL: 'https://api.configured.test/v1' })] });
     await approve('configured');
 
-    const saved = JSON.parse(fs.readFileSync(path.join(process.env.OPENCHAMBER_DATA_DIR, 'voice-keys.json'), 'utf8'));
+    const saved = JSON.parse(fs.readFileSync(path.join(process.env.LING_DATA_DIR, 'voice-keys.json'), 'utf8'));
 
     expect(saved.providerApprovals).toEqual([
       { provider: 'elsewhere', origin: 'http://voices.test:8880', entry: 'account-1', digest: expect.any(String) },
@@ -348,7 +348,7 @@ describe('an approval belongs to the credential that was approved', () => {
     openCode({ providers: [provider('configured', { apiKey: 'sk-configured-madeup', baseURL: 'https://api.configured.test/v1' })] });
     await approve('configured');
 
-    const file = path.join(process.env.OPENCHAMBER_DATA_DIR, 'voice-keys.json');
+    const file = path.join(process.env.LING_DATA_DIR, 'voice-keys.json');
     const saved = JSON.parse(fs.readFileSync(file, 'utf8'));
 
     expect(fs.statSync(file).mode & 0o777).toBe(0o600);
@@ -365,7 +365,7 @@ describe('an approval belongs to the credential that was approved', () => {
     openCode({ providers: [provider('elsewhere', { baseURL: 'https://api.elsewhere.test/v1' })], credentials: [stored('elsewhere', 'sk-second', { id: 'account-2' })] });
     await approve('elsewhere');
 
-    const saved = JSON.parse(fs.readFileSync(path.join(process.env.OPENCHAMBER_DATA_DIR, 'voice-keys.json'), 'utf8'));
+    const saved = JSON.parse(fs.readFileSync(path.join(process.env.LING_DATA_DIR, 'voice-keys.json'), 'utf8'));
     expect(saved.providerApprovals).toHaveLength(1);
   });
 });

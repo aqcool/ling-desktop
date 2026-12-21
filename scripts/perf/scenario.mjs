@@ -64,7 +64,7 @@ export const settlePage = async (client, seconds, { afterLoad = true } = {}) => 
  * so an empty list expands everything. Requires a reload to take effect.
  */
 export const expandProjects = async (client) => {
-  await evaluateValue(client, `localStorage.setItem("oc.sessions.projectCollapse", "[]")`)
+  await evaluateValue(client, `localStorage.setItem("ling.sessions.projectCollapse", "[]")`)
 }
 
 /**

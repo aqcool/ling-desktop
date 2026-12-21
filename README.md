@@ -1,13 +1,8 @@
-# <picture><source media="(prefers-color-scheme: dark)" srcset="docs/references/badges/openchamber-logo-dark.svg"><img src="docs/references/badges/openchamber-logo-light.svg" width="32" height="32" align="absmiddle" /></picture> OpenChamber
+# <picture><source media="(prefers-color-scheme: dark)" srcset="docs/references/badges/ling-logo-dark.svg"><img src="docs/references/badges/ling-logo-light.svg" width="32" height="32" align="absmiddle" /></picture> ling
 
 English | [简体中文](README.zh-CN.md)
 
-[![GitHub stars](https://img.shields.io/github/stars/openchamber/openchamber?style=flat&labelColor=100F0F&color=66800B)](https://github.com/openchamber/openchamber/stargazers)
-[![GitHub release](https://img.shields.io/github/v/release/openchamber/openchamber?style=flat&labelColor=100F0F&color=205EA6)](https://github.com/openchamber/openchamber/releases/latest)
-[![Discord](https://img.shields.io/badge/Discord-join.svg?style=flat&labelColor=100F0F&color=8B7EC8&logo=discord&logoColor=FFFCF0)](https://discord.gg/ZYRSdnwwKA)
-[![Support the project](https://img.shields.io/badge/Support-Project-black?style=flat&labelColor=100F0F&color=EC8B49&logo=patreon&logoColor=FFFCF0)](https://www.patreon.com/openchamber)
-
-<a href="https://www.blacksmith.sh/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/references/badges/blacksmith-dark.svg"><img src="docs/references/badges/blacksmith-light.svg" height="28" alt="CI powered by Blacksmith" /></picture></a>
+[Repository](https://github.com/aqcool/ling-desktop) · [Report an issue](https://github.com/aqcool/ling-desktop/issues) · [External services](docs/ling-external-services.md)
 
 ## The home for coding agents
 
@@ -15,9 +10,9 @@ English | [简体中文](README.zh-CN.md)
 
 Open a project and ask an agent to trace a bug. Review its proposed fix line by line, compare it with another model's approach or pick up the same conversation on your phone.
 
-OpenChamber is open source. The desktop and web apps include OpenCode. If you already use Claude Code, connect your local CLI through [Claude Agent](https://docs.openchamber.dev/integrations/#claude-code). There's also a [VS Code extension](packages/vscode/README.md).
+ling is based on the open-source OpenChamber project. The desktop and web apps include OpenCode. If you already use Claude Code, connect your local CLI through [Claude Agent](https://docs.openchamber.dev/integrations/#claude-code). There's also a [VS Code extension](packages/vscode/README.md).
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/references/desktop_dark.png"><img src="docs/references/desktop_light.png" alt="OpenChamber desktop app"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/references/desktop_dark.png"><img src="docs/references/desktop_light.png" alt="ling desktop app"></picture>
 
 <details>
 <summary>More screenshots</summary>
@@ -25,14 +20,14 @@ OpenChamber is open source. The desktop and web apps include OpenCode. If you al
 ![VS Code Extension](packages/vscode/extension.jpg)
 
 <p>
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/references/mobile/new_session_dark.png"><img src="docs/references/mobile/new_session_light.png" width="30%" alt="OpenChamber mobile new session"></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/references/mobile/chat_dark.png"><img src="docs/references/mobile/chat_light.png" width="30%" alt="OpenChamber mobile chat"></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/references/mobile/context_usage_dark.png"><img src="docs/references/mobile/context_usage_light.png" width="30%" alt="OpenChamber mobile context and usage"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/references/mobile/new_session_dark.png"><img src="docs/references/mobile/new_session_light.png" width="30%" alt="ling mobile new session"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/references/mobile/chat_dark.png"><img src="docs/references/mobile/chat_light.png" width="30%" alt="ling mobile chat"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/references/mobile/context_usage_dark.png"><img src="docs/references/mobile/context_usage_light.png" width="30%" alt="ling mobile context and usage"></picture>
 </p>
 
 </details>
 
-## What you can do with OpenChamber
+## What you can do with ling
 
 ### Let a lead manage part of your project
 
@@ -40,7 +35,7 @@ A [lead](https://docs.openchamber.dev/leads/) directs other agents, checks their
 
 ### Goals that continue on their own
 
-Give a session a finish line with **Session Goals**. OpenChamber checks the result after every turn and keeps the agent working until it completes the goal, gets blocked, or reaches the limit you set. It can continue after you close the app.
+Give a session a finish line with **Session Goals**. ling checks the result after every turn and keeps the agent working until it completes the goal, gets blocked, or reaches the limit you set. It can continue after you close the app.
 
 ### Compare and combine runs
 
@@ -56,7 +51,7 @@ Open your app beside the conversation with **Preview**. Point at an element to s
 
 ### GitHub context from issue to pull request
 
-Start a session from a GitHub issue or pull request with its context attached. Send failed checks or review comments back to the agent, then update or merge the pull request from OpenChamber.
+Start a session from a GitHub issue or pull request with its context attached. Send failed checks or review comments back to the agent, then update or merge the pull request from ling.
 
 ### Continue on another device
 
@@ -82,89 +77,40 @@ Run a prompt once, daily, weekly, or on a cron schedule. Scheduled tasks can use
 | **Web / PWA** | Open your workspace in a browser, install it as an app, and stay up to date through background notifications |
 | **VS Code** | Keep sessions beside your code, send selections to the agent, open results in the editor, and compare parallel runs |
 | **iOS / Android** | Review and steer work away from your desk, receive completion alerts, and use the terminal with touch controls |
-| **CLI / Server** | Run OpenChamber on a workstation or server, schedule work, manage remote access, and keep it available after login |
+| **CLI / Server** | Run ling on a workstation or server, schedule work, manage remote access, and keep it available after login |
 
 ## Quick start
 
-### Desktop for macOS, Windows, and Linux
+To run the desktop app from the repository root, use Node.js 24.14.0 or later and Bun 1.4.5.
 
-Download the latest release from [GitHub Releases](https://github.com/openchamber/openchamber/releases/latest). Desktop bundles the matching OpenCode CLI, so no separate OpenCode installation is required.
-
-Or install it from a package manager:
-
-```bash
-brew install --cask openchamber          # macOS
-winget install OpenChamber.OpenChamber   # Windows
+```sh
+bun install --frozen-lockfile
+bun run --cwd packages/electron prepare:opencode-server
+bun run electron:dev
 ```
 
-The nightly build of `main` is in the [Canary release](https://github.com/openchamber/openchamber/releases/tag/canary). Tomorrow's release, available tonight.
-
-Linux releases come for x86_64 and ARM64 as a `.deb` (Debian, Ubuntu), an `.rpm` (Fedora, openSUSE) and an AppImage. The packages install OpenChamber into the app menu, and in-app updates ask for your password to install the new package:
-
-```bash
-sudo apt install ./OpenChamber-*-linux-amd64.deb    # Debian, Ubuntu
-sudo dnf install ./OpenChamber-*-linux-x86_64.rpm   # Fedora
-```
-
-The AppImage needs no install. Make it executable and keep it in a writable location for in-app updates; on its first start it adds itself to the app menu:
-
-```bash
-chmod +x OpenChamber-*.AppImage
-./OpenChamber-*.AppImage
-```
-
-Linux AppImages require FUSE (`libfuse.so.2`). Without FUSE, run with `APPIMAGE_EXTRACT_AND_RUN=1`.
-
-### VS Code
-
-Install [OpenChamber from the Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=fedaykindev.openchamber), or search for "OpenChamber" in Extensions.
-
-### iOS and Android
-
-Join the iOS beta on [TestFlight](https://testflight.apple.com/join/5ek6GU1E). For Android, download the `.apk` from the [Canary release](https://github.com/openchamber/openchamber/releases/tag/canary).
-
-### CLI for Web and PWA
-
-Requires Node.js 24.14+. CLI/Web bundles the matching OpenCode server (no separate OpenCode installation required). VS Code uses your installed [OpenCode CLI](https://opencode.ai).
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/openchamber/openchamber/main/scripts/install.sh | bash
-openchamber --ui-password be-creative-here
-```
-
-Common operations:
-
-```bash
-openchamber status
-openchamber connect-url --qr
-openchamber tunnel start --provider cloudflare --mode quick --qr
-openchamber startup enable
-openchamber logs
-openchamber stop
-openchamber update
-```
-
-OpenChamber binds to localhost by default. Use `--lan` only on a trusted network and protect browser access with `--ui-password`.
+For the web app, run `bun run dev` and open the Vite URL printed in the terminal. See also [VS Code](packages/vscode/README.md), [mobile](packages/mobile/README.md) and [build instructions](CONTRIBUTING.md#getting-started).
 
 ### Docker
 
-Each release publishes `ghcr.io/openchamber/openchamber` for Linux x86_64 and ARM64, with OpenCode included. The container listens beyond itself, so it needs a UI password:
+Build the image from this checkout. Set the `LING_UI_PASSWORD` environment variable before running the container.
 
 ```bash
-docker run -d --name openchamber -p 127.0.0.1:3000:3000 \
-  -e OPENCHAMBER_UI_PASSWORD=be-creative-here \
-  -v openchamber-config:/home/openchamber/.config \
-  -v openchamber-data:/home/openchamber/.local \
-  -v openchamber-ssh:/home/openchamber/.ssh \
-  -v openchamber-workspaces:/home/openchamber/workspaces \
-  ghcr.io/openchamber/openchamber:latest
+docker build -t ling:local .
+docker run -d --name ling -p 127.0.0.1:3000:3000 \
+  -e LING_UI_PASSWORD \
+  -v ling-config:/home/ling/.config \
+  -v ling-data:/home/ling/.local \
+  -v ling-ssh:/home/ling/.ssh \
+  -v ling-workspaces:/home/ling/workspaces \
+  ling:local
 ```
 
-Open `http://localhost:3000`. The volumes keep settings, sessions, the SSH key and your projects when you replace the container. To pin a release, use its version as the tag, for example `:2.8.0`.
+Open `http://localhost:3000`. The volumes keep settings, sessions, the SSH key and your projects when you replace the container.
 
 ## Guides
 
-Go deeper with the OpenChamber guides:
+These upstream OpenChamber guides describe shared features. Installation and release details may differ for ling.
 
 - [Quick start](packages/docs/content/docs/quickstart.mdx)
 - [Installation](packages/docs/content/docs/install.mdx)
@@ -184,23 +130,23 @@ For self-hosting details, see the [reverse proxy guide](docs/REVERSE_PROXY.md). 
 
 ## Why OpenCode?
 
-OpenChamber uses [OpenCode](https://opencode.ai) to run coding agents. We chose it because it is open source, has a solid API, and is easy to extend.
+ling uses [OpenCode](https://opencode.ai) to run coding agents. We chose it because it is open source, has a solid API, and is easy to extend.
 
-OpenChamber handles the rest of the workflow. You can decide what to try, keep the agent on track, review the result, connect from another device, and ship the change.
+ling handles the rest of the workflow. You can decide what to try, keep the agent on track, review the result, connect from another device, and ship the change.
 
-OpenChamber is an independent project and is not affiliated with the OpenCode team.
+ling is an independent project and is not affiliated with the OpenCode team.
 
 ## Contributing
 
-Bug fixes are welcome as PRs that link their bug report. For a feature or behavior change, the surest way is a [feature request](https://github.com/openchamber/openchamber/issues/new?template=feature_request.yml) first; once it is marked `accepted`, a PR is welcome. Read [CONTRIBUTING.md](./CONTRIBUTING.md) before opening a PR; it has the setup and the review contract. Documentation authoring guidance lives in [`packages/docs`](packages/docs/README.md).
+Bug fixes are welcome as PRs that link their bug report. For a feature or behavior change, the surest way is a [feature request](https://github.com/aqcool/ling-desktop/issues/new?template=feature_request.yml) first; once it is marked `accepted`, a PR is welcome. Read [CONTRIBUTING.md](./CONTRIBUTING.md) before opening a PR; it has the setup and the review contract. Documentation authoring guidance lives in [`packages/docs`](packages/docs/README.md).
 
-Bugs go to [issues](https://github.com/openchamber/openchamber/issues/new/choose). Questions go to [Q&A discussions](https://github.com/openchamber/openchamber/discussions/categories/q-a).
+Use [Issues](https://github.com/aqcool/ling-desktop/issues) for bugs and questions.
 
 ## Acknowledgments
 
 Special thanks to:
 
-- [OpenCode](https://opencode.ai) for the API and open-source architecture OpenChamber builds on
+- [OpenCode](https://opencode.ai) for the API and open-source architecture ling builds on
 - [Pierre](https://pierrejs-docs.vercel.app/) for the diff viewer and syntax highlighting
 - The [T3 Code](https://github.com/pingdotgg/t3code) team for their browser adapter for [libghostty-vt](https://github.com/ghostty-org/ghostty), which our terminal is built on
 - [Yulia Ivashko](https://github.com/yulia-ivashko), who built the firework celebration that plays on every successful push

@@ -50,13 +50,13 @@ function _getUserAgent() {
 
   try {
     const checkoutRoot = findWebCheckoutRoot();
-    if (!checkoutRoot) return (_userAgent = 'openchamber-server/dev');
+    if (!checkoutRoot) return (_userAgent = 'ling-server/dev');
     const pkg: JsonValue = JSON.parse(fs.readFileSync(path.join(checkoutRoot, 'package.json'), 'utf8'));
-    if (pkg === null) return (_userAgent = 'openchamber-server/dev');
+    if (pkg === null) return (_userAgent = 'ling-server/dev');
     const version = isMetadataObject(pkg) ? pkg.version : undefined;
-    _userAgent = `openchamber-server/${isString(version) ? version : '0.0.0'}`;
+    _userAgent = `ling-server/${isString(version) ? version : '0.0.0'}`;
   } catch {
-    _userAgent = 'openchamber-server/dev';
+    _userAgent = 'ling-server/dev';
   }
 
   return _userAgent;

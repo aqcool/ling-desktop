@@ -153,7 +153,7 @@ export const PluginsGrid: React.FC<{
       } else if (!result.ok) {
         toast.error(t('settings.plugins.switch.toast.failed'));
       } else {
-        if (result.requiresManualRestart) toast.info(t('settings.openchamber.opencodeCli.restart.manualRequired'));
+        if (result.requiresManualRestart) toast.info(t('settings.ling.opencodeCli.restart.manualRequired'));
         bumpPolicyRevision();
       }
     });

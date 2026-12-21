@@ -6,7 +6,7 @@ import { getRuntimeKey } from '@/lib/runtime-switch';
 import { getSafeStorage } from '@/stores/utils/safeStorage';
 import { z } from 'zod';
 
-export const CHAT_DRAFT_PROJECT_ID = 'openchamber:chats';
+export const CHAT_DRAFT_PROJECT_ID = 'ling:chats';
 type ChatRoots = { configured: string; legacy: string; canonicalConfigured: string; canonicalLegacy: string };
 const chatsRootByRuntime = new Map<string, Promise<ChatRoots>>();
 const chatsRootCacheByRuntime = new Map<string, ChatRoots>();
@@ -17,7 +17,7 @@ const joinPath = (base: string, ...parts: string[]): string =>
 
 function legacyRootForHome(home: string | null | undefined): string | null {
   const normalized = normalizePath(home);
-  return normalized ? joinPath(normalized, '.config', 'openchamber', 'chats') : null;
+  return normalized ? joinPath(normalized, '.config', 'ling', 'chats') : null;
 }
 
 const DOT_SEGMENT = /(?:^|\/)\.\.?(?:\/|$)/;
@@ -35,7 +35,7 @@ const storedRootsSchema = z.object({
   canonicalLegacy: z.string().min(1),
 });
 const storedRootsByRuntime = new Map<string, ChatRoots | null>();
-const storedRootsKey = (runtimeKey: string): string => `oc.chats-roots.v1.${runtimeKey}`;
+const storedRootsKey = (runtimeKey: string): string => `ling.chats-roots.v1.${runtimeKey}`;
 
 const readStoredRoots = (runtimeKey: string): ChatRoots | null => {
   if (storedRootsByRuntime.has(runtimeKey)) return storedRootsByRuntime.get(runtimeKey) ?? null;

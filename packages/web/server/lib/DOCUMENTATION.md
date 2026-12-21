@@ -124,7 +124,7 @@ the installed package's self-discovery contract.
 ### Why package entry fields retain Node validation
 
 `web-package-paths.ts` reads the package-owned manifest contract, whose `main`
-and `bin.openchamber` fields are strings. The name check selects the web package
+and `bin.ling` fields are strings. The name check selects the web package
 before using these fields. JSON decoding adds no schema or coercion, so missing
 or malformed entry fields still produce the original property-access or Node
 `path.resolve` errors. The malformed-entry fixture covers these failures.
@@ -182,16 +182,16 @@ triggers the permission guidance.
 
 ### Why npm updates derive a custom prefix from the installed package path
 
-SSH installation places `@openchamber/web` under `~/.openchamber/npm-global`
+SSH installation places `@ling/web` under `~/.ling/npm-global`
 with `npm install -g --prefix`, while the host's default global npm prefix
 often remains `/usr/local`. Setting `npm_config_prefix` on the server process
 was rejected because child terminals and agent shells inherit the server
 environment; `nvm` refuses to load when `npm_config_prefix` is set, and user
-`npm -g` commands in terminals would target OpenChamber's private prefix.
+`npm -g` commands in terminals would target ling's private prefix.
 `npm-install-prefix.ts` derives the prefix directly from the running package's
 global `node_modules` layout, rejecting pnpm, Yarn, Bun, Volta and local
 project trees. Linux permission checks inspect that prefix's `bin` and
-`@openchamber` directories directly. The `bin-links` read, version verification
+`@ling` directories directly. The `bin-links` read, version verification
 and update commands pass `--prefix` unless `npm prefix -g` confirms the same
 folder. A failed `npm prefix -g` keeps the running package's prefix: falling
 back to npm's default could update and verify a second copy. `--prefix` is left
@@ -205,7 +205,7 @@ Windows keeps the plain global install. Its probes and updates go through
 
 The probes run with `spawnSync`, and the server answers no request while one runs. Every update check asks for the package manager: 3 s after each page load, then on a timer (hourly by default), and on each check the user starts. `detectPackageManager()` answers these checks from the first detection. With npm each repeat took 0.75 to 0.95 s, long enough for a delete made then to be lost when the page reloaded.
 
-`POST /api/openchamber/update-install` asks `detectPackageManagerDetails()`, which returns a copy of the same first detection. The global root and the resolved executable in it are a snapshot for the update log. `getUpdateCommand()` resolves the executable again and `getNpmUpdatePermissionError()` checks the directories again at install time, so the install takes only the package manager name from the first detection.
+`POST /api/ling/update-install` asks `detectPackageManagerDetails()`, which returns a copy of the same first detection. The global root and the resolved executable in it are a snapshot for the update log. `getUpdateCommand()` resolves the executable again and `getNpmUpdatePermissionError()` checks the directories again at install time, so the install takes only the package manager name from the first detection.
 
 The first detection after the server starts still runs its probes synchronously.
 

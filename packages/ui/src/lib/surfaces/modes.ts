@@ -1,4 +1,5 @@
 export const BUILT_IN_CONTEXT_PANEL_MODES = [
+  'launcher',
   'diff',
   'walkthrough',
   'file',

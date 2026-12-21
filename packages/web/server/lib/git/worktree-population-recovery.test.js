@@ -602,7 +602,7 @@ describe('repaired pre-checkout worktree failure recovery (#9044)', () => {
     const { repo, linked, store } = await createRepairedWorktreeFixture();
     const disposeInstance = vi.fn(async () => {});
 
-    // (a1) Failure recorded with hasSetupCommands: true (OpenChamber setupWorktree / startCommand).
+    // (a1) Failure recorded with hasSetupCommands: true (Ling setupWorktree / startCommand).
     await recordFailure(store, linked, {
       status: 'failed',
       phase: 'directory-created',
@@ -615,10 +615,10 @@ describe('repaired pre-checkout worktree failure recovery (#9044)', () => {
       .resolves.toMatchObject({ status: 'failed', phase: 'directory-created' });
     expect(disposeInstance).not.toHaveBeenCalled();
 
-    // (a2) Shared .openchamber/project.json with setupWorktree blocks promotion even without hasSetupCommands flag.
-    await fs.mkdir(path.join(linked, '.openchamber'), { recursive: true });
+    // (a2) Shared .ling/project.json with setupWorktree blocks promotion even without hasSetupCommands flag.
+    await fs.mkdir(path.join(linked, '.ling'), { recursive: true });
     await fs.writeFile(
-      path.join(linked, '.openchamber', 'project.json'),
+      path.join(linked, '.ling', 'project.json'),
       JSON.stringify({ version: 1, setupWorktree: ['bun install'] }),
       'utf8',
     );
@@ -632,7 +632,7 @@ describe('repaired pre-checkout worktree failure recovery (#9044)', () => {
     await expect(getWorktreeBootstrapStatus(linked, { bootstrapStore: store, disposeInstance }))
       .resolves.toMatchObject({ status: 'failed', phase: 'directory-created' });
     expect(disposeInstance).not.toHaveBeenCalled();
-    await fs.rm(path.join(linked, '.openchamber'), { recursive: true, force: true });
+    await fs.rm(path.join(linked, '.ling'), { recursive: true, force: true });
 
     // (b) Start-command lookup queries primary project directory (never the blocked worktree) and fails closed on error.
     const queriedDirectories = [];
@@ -659,7 +659,7 @@ describe('repaired pre-checkout worktree failure recovery (#9044)', () => {
 
     // (c) Carried files present in a linked-worktree project's gitDir (not commonDir) block promotion.
     const linkedGitDir = runGit(linked, ['rev-parse', '--absolute-git-dir']).trim();
-    await fs.writeFile(path.join(linkedGitDir, 'openchamber-carried-files.json'), JSON.stringify(['.env.local']), 'utf8');
+    await fs.writeFile(path.join(linkedGitDir, 'ling-carried-files.json'), JSON.stringify(['.env.local']), 'utf8');
     await recordFailure(store, linked, {
       status: 'failed',
       phase: 'directory-created',
@@ -761,7 +761,7 @@ describe('repaired pre-checkout worktree failure recovery (#9044)', () => {
     const sibling = path.join(root, 'sibling-wt');
     runGit(repo, ['worktree', 'add', '-b', 'task/sibling', sibling, 'main']);
     const siblingGitDir = runGit(sibling, ['rev-parse', '--absolute-git-dir']).trim();
-    await fs.writeFile(path.join(siblingGitDir, 'openchamber-carried-files.json'), JSON.stringify(['.env.sibling']), 'utf8');
+    await fs.writeFile(path.join(siblingGitDir, 'ling-carried-files.json'), JSON.stringify(['.env.sibling']), 'utf8');
 
     await recordFailure(store, linked, {
       status: 'failed',

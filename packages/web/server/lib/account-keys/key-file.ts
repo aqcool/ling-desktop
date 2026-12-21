@@ -14,7 +14,7 @@ import {
   KeysUnreadableError,
   type AccountKeyState,
   type AccountKeyStore,
-} from '@openchamber/account-core';
+} from '@ling/account-core';
 import { z } from 'zod';
 
 

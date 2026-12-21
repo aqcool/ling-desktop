@@ -6,7 +6,7 @@ import express from 'express';
 import request from 'supertest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { GUEST_TRACKER_TIMEOUT_MS, TRACKER_PROVIDER_LIST_MAX, TRACKER_PROVIDER_RESPONSE_MAX, trackerProviderTimeoutMs } from '@openchamber/sdk';
+import { GUEST_TRACKER_TIMEOUT_MS, TRACKER_PROVIDER_LIST_MAX, TRACKER_PROVIDER_RESPONSE_MAX, trackerProviderTimeoutMs } from '@ling/sdk';
 
 import { createOutboundHandles } from '../source-control/outbound-handles.js';
 import { createTrackerAccounts, trackerAccountKey, trackerAccountsPersistPath } from './extension-accounts.js';
@@ -704,7 +704,7 @@ describe('session comments on an extension tracker', () => {
     await h.tracker.preferences.set({ sessionComments: true });
     expect(await post(h, { kind: 'completed', sessionId: 'ses_1', identifier: 'PROJ-1' })).toEqual({ connected: true, posted: false, skipped: 'not-started' });
     expect(await post(h, { kind: 'started', sessionId: 'ses_1', identifier: 'proj-1' })).toEqual({ connected: true, posted: true, commentId: 'c-1' });
-    expect(h.calls.at(-1).request).toMatchObject({ method: 'comments.create', input: { identifier: 'PROJ-1', body: '[OpenChamber session started](https://app.example.com/?session=ses_1)' } });
+    expect(h.calls.at(-1).request).toMatchObject({ method: 'comments.create', input: { identifier: 'PROJ-1', body: '[Ling session started](https://app.example.com/?session=ses_1)' } });
     expect(await post(h, { kind: 'started', sessionId: 'ses_1' })).toEqual({ connected: true, posted: false, skipped: 'already-posted' });
     // The runtime posts completed and failure for a started session, without an identifier or origin of its own.
     const runtime = h.tracker.sessionStatus.createRuntime();
@@ -712,7 +712,7 @@ describe('session comments on an extension tracker', () => {
     runtime.processPayload({ type: 'session.status', properties: { sessionID: 'ses_other', status: { type: 'idle' } } });
     runtime.processPayload({ type: 'session.error', properties: { sessionID: 'ses_1', error: { name: 'MessageAbortedError' } } });
     await vi.waitFor(() => expect(h.calls.filter((call) => call.request.method === 'comments.create')).toHaveLength(2));
-    expect(h.calls.at(-1).request.input.body).toBe('[OpenChamber session completed](https://app.example.com/?session=ses_1)');
+    expect(h.calls.at(-1).request.input.body).toBe('[Ling session completed](https://app.example.com/?session=ses_1)');
     runtime.stop();
     runtime.processPayload({ type: 'session.error', properties: { sessionID: 'ses_1', error: { name: 'Boom' } } });
     await new Promise((resolve) => { setTimeout(resolve, 10); });
@@ -1174,7 +1174,7 @@ describe('the browser sign-in of an extension tracker', () => {
       }),
     });
     const afterFakeTimer = (ms, value) => new Promise((resolve) => {
-      // oxlint-disable-next-line openchamber/no-real-waits-in-tests -- the test advances the fake clock itself
+      // oxlint-disable-next-line ling/no-real-waits-in-tests -- the test advances the fake clock itself
       setTimeout(() => resolve(value), ms);
     });
     vi.useFakeTimers();
@@ -1268,7 +1268,7 @@ describe('what an answer says about the account', () => {
     expect((await h.tracker.auth.status()).account.health).toMatchObject({ reason: 'The site now needs an SSO sign-in' });
   });
 
-  it('refuses a report OpenChamber cannot use without passing the answer on', async () => {
+  it('refuses a report Ling cannot use without passing the answer on', async () => {
     const h = await harness();
     await connect(h);
     h.answers['items.list'] = () => listed({ state: 'needs-attention', reason: 'x'.repeat(257) });

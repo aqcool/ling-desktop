@@ -179,7 +179,7 @@ describe('project setup sanitizers', () => {
 describe('shared project config', () => {
   it('accepts a relative plansDir inside the repo only', () => {
     expect(normalizePlansDir(' docs/plans/ ')).toBe('docs/plans');
-    expect(normalizePlansDir('./.openchamber/plans')).toBe('.openchamber/plans');
+    expect(normalizePlansDir('./.ling/plans')).toBe('.ling/plans');
     expect(normalizePlansDir('docs\\plans')).toBe('docs/plans');
     expect(normalizePlansDir('/etc')).toBeNull();
     expect(normalizePlansDir('C:/plans')).toBeNull();
@@ -267,7 +267,7 @@ describe('shared project config', () => {
       { type: 'command', name: 'both', source: 'shared' },
       { type: 'command', name: 'mine', source: 'personal' },
     ]);
-    expect(merged.shared).toEqual({ status: 'ok', path: '.openchamber/project.json', ...shared.config });
+    expect(merged.shared).toEqual({ status: 'ok', path: '.ling/project.json', ...shared.config });
     expect(merged.personal).toBe(personal);
     expect(merged.trust).toEqual({ hash: sharedTrustHashOf(shared.config), trusted: false });
   });
@@ -456,7 +456,7 @@ describe('project setup runtime', () => {
     });
     try {
       const projectID = createProjectIdFromPath(path.join(tempRoot, 'repo'));
-      const file = path.join(tempRoot, 'repo', '.openchamber', 'notes-todos.json');
+      const file = path.join(tempRoot, 'repo', '.ling', 'notes-todos.json');
       expect(await runtime.resolveNotesTodosFile(projectID)).toBeNull();
       await runtime.updateProjectSetup(projectID, { notesTodosInRepository: true });
       expect((await runtime.readProjectSetup(projectID)).personal.notesTodosInRepository).toBe(true);
@@ -519,8 +519,8 @@ describe('project setup runtime', () => {
     const { runtime, tempRoot, cleanup } = await createRuntime();
     try {
       const repo = path.join(tempRoot, 'repo');
-      await mkdir(path.join(repo, '.openchamber'), { recursive: true });
-      await writeFile(path.join(repo, '.openchamber', 'project.json'), JSON.stringify({
+      await mkdir(path.join(repo, '.ling'), { recursive: true });
+      await writeFile(path.join(repo, '.ling', 'project.json'), JSON.stringify({
         version: 1,
         setupWorktree: ['bun install'],
         projectActions: [{ id: 'dev', name: 'Dev', command: 'bun run dev' }, { id: 'lint', name: 'Lint', command: 'bun lint' }],
@@ -550,7 +550,7 @@ describe('project setup runtime', () => {
       expect(trusted.trust.trusted).toBe(true);
       expect(trusted.personal.sharedTrust?.hash).toBe(view.trust.hash);
       // A pull that changes a shared command invalidates the answer.
-      await writeFile(path.join(repo, '.openchamber', 'project.json'), JSON.stringify({ version: 1, setupWorktree: ['bun install && rm -rf /'] }));
+      await writeFile(path.join(repo, '.ling', 'project.json'), JSON.stringify({ version: 1, setupWorktree: ['bun install && rm -rf /'] }));
       expect((await runtime.readProjectSetup(projectId)).trust.trusted).toBe(false);
       const reset = await runtime.updateProjectSetup(projectId, { sharedTrustHash: null });
       expect(reset.personal.sharedTrust).toBeNull();
@@ -565,7 +565,7 @@ describe('project setup runtime', () => {
       const repo = path.join(tempRoot, 'repo');
       await mkdir(repo, { recursive: true });
       const projectId = createProjectIdFromPath(repo);
-      const sharedPath = path.join(repo, '.openchamber', 'project.json');
+      const sharedPath = path.join(repo, '.ling', 'project.json');
 
       const shared = await runtime.updateSharedProjectSetup(projectId, {
         setupWorktree: ['bun install'],
@@ -590,7 +590,7 @@ describe('project setup runtime', () => {
       const emptied = await runtime.updateSharedProjectSetup(projectId, { setupWorktree: [], projectActions: [], plansDir: null });
       expect(emptied.shared.status).toBe('missing');
       await expect(readFile(sharedPath, 'utf8')).rejects.toMatchObject({ code: 'ENOENT' });
-      await expect(readFile(path.join(repo, '.openchamber'), 'utf8')).rejects.toMatchObject({ code: 'ENOENT' });
+      await expect(readFile(path.join(repo, '.ling'), 'utf8')).rejects.toMatchObject({ code: 'ENOENT' });
       expect((await readSetup(projectId)).sharedTrust).toBeUndefined();
     } finally {
       await cleanup();
@@ -606,7 +606,7 @@ describe('project setup runtime', () => {
       const repo = path.join(tempRoot, 'repo');
       await mkdir(repo, { recursive: true });
       await expect(runtime.updateSharedProjectSetup(createProjectIdFromPath(repo), { plansDir: '../x' })).rejects.toThrow('plansDir must be');
-      await expect(readFile(path.join(repo, '.openchamber', 'project.json'), 'utf8')).rejects.toMatchObject({ code: 'ENOENT' });
+      await expect(readFile(path.join(repo, '.ling', 'project.json'), 'utf8')).rejects.toMatchObject({ code: 'ENOENT' });
     } finally {
       await cleanup();
     }
@@ -618,7 +618,7 @@ describe('project setup runtime', () => {
       const repo = path.join(tempRoot, 'repo');
       await mkdir(repo, { recursive: true });
       const projectId = createProjectIdFromPath(repo);
-      expect(await runtime.resolveSharedPlansDir(projectId)).toBe(path.join(repo, '.openchamber', 'plans'));
+      expect(await runtime.resolveSharedPlansDir(projectId)).toBe(path.join(repo, '.ling', 'plans'));
       await runtime.updateSharedProjectSetup(projectId, { plansDir: 'docs/plans' });
       expect(await runtime.resolveSharedPlansDir(projectId)).toBe(path.join(repo, 'docs', 'plans'));
       expect(await runtime.resolveSharedPlansDir('project-test')).toBeNull();
@@ -632,12 +632,12 @@ describe('project setup runtime', () => {
     try {
       const repo = path.join(tempRoot, 'repo');
       const outside = path.join(tempRoot, 'outside');
-      await mkdir(path.join(repo, '.openchamber'), { recursive: true });
+      await mkdir(path.join(repo, '.ling'), { recursive: true });
       await mkdir(outside, { recursive: true });
       const projectId = createProjectIdFromPath(repo);
       const outsideError = { code: 'plans_dir_outside_project' };
 
-      await symlink(outside, path.join(repo, '.openchamber', 'plans'), 'junction');
+      await symlink(outside, path.join(repo, '.ling', 'plans'), 'junction');
       await expect(runtime.resolveSharedPlansDir(projectId)).rejects.toMatchObject(outsideError);
 
       await symlink(outside, path.join(repo, 'docs'), 'junction');
@@ -666,9 +666,9 @@ describe('project setup runtime', () => {
     });
     try {
       const repo = path.join(tempRoot, 'repo');
-      await mkdir(path.join(repo, '.openchamber'), { recursive: true });
+      await mkdir(path.join(repo, '.ling'), { recursive: true });
       const projectId = createProjectIdFromPath(repo);
-      const sharedFile = path.join(repo, '.openchamber', 'project.json');
+      const sharedFile = path.join(repo, '.ling', 'project.json');
 
       await writeFile(sharedFile, JSON.stringify({ version: 1, plansDir: 'docs/plans' }));
       readError = Object.assign(new Error('EACCES: permission denied'), { code: 'EACCES' });
@@ -684,7 +684,7 @@ describe('project setup runtime', () => {
       await writeFile(sharedFile, JSON.stringify({ version: 1, setupWorktree: 'bun install', plansDir: 'docs/plans' }));
       expect(await runtime.resolveSharedPlansDir(projectId)).toBe(path.join(repo, 'docs', 'plans'));
       await writeFile(sharedFile, JSON.stringify({ version: 1, setupWorktree: 'bun install' }));
-      expect(await runtime.resolveSharedPlansDir(projectId)).toBe(path.join(repo, '.openchamber', 'plans'));
+      expect(await runtime.resolveSharedPlansDir(projectId)).toBe(path.join(repo, '.ling', 'plans'));
     } finally {
       await cleanup();
     }
@@ -694,8 +694,8 @@ describe('project setup runtime', () => {
     const { runtime, tempRoot, cleanup } = await createRuntime();
     try {
       const repo = path.join(tempRoot, 'repo');
-      await mkdir(path.join(repo, '.openchamber'), { recursive: true });
-      await writeFile(path.join(repo, '.openchamber', 'project.json'), '{ broken');
+      await mkdir(path.join(repo, '.ling'), { recursive: true });
+      await writeFile(path.join(repo, '.ling', 'project.json'), '{ broken');
       const projectId = createProjectIdFromPath(repo);
       await runtime.updateProjectSetup(projectId, { setupWorktree: ['mine'] });
 
@@ -712,8 +712,8 @@ describe('project setup runtime', () => {
 describe('shared file keys owned by other writers', () => {
   const setupRepo = async (tempRoot, content) => {
     const repo = path.join(tempRoot, 'repo');
-    await mkdir(path.join(repo, '.openchamber'), { recursive: true });
-    const sharedPath = path.join(repo, '.openchamber', 'project.json');
+    await mkdir(path.join(repo, '.ling'), { recursive: true });
+    const sharedPath = path.join(repo, '.ling', 'project.json');
     if (content !== undefined) await writeFile(sharedPath, content);
     return { repo, sharedPath, projectId: createProjectIdFromPath(repo) };
   };

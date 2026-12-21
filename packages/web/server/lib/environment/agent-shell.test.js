@@ -78,7 +78,7 @@ describe('Store PowerShell fallback', () => {
         ...options,
       }),
     });
-    return request(app).post('/api/openchamber/agent-shell-environment').send(body).timeout({ response: 2_500 }).expect(200);
+    return request(app).post('/api/ling/agent-shell-environment').send(body).timeout({ response: 2_500 }).expect(200);
   };
 
   it('returns the stable Store alias for a local command using automatic Windows PowerShell', async () => {

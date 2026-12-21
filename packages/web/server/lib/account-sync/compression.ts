@@ -1,7 +1,7 @@
 import { promisify } from 'node:util';
 import { gunzip, gzip } from 'node:zlib';
 
-import type { Compression } from '@openchamber/account-core';
+import type { Compression } from '@ling/account-core';
 
 const gzipAsync = promisify(gzip);
 const gunzipAsync = promisify(gunzip);

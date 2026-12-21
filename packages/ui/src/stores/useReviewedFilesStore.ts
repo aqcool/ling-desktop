@@ -11,7 +11,7 @@ import {
 } from '@/lib/reviewedFiles';
 import { createDeferredSafeJSONStorage } from './utils/safeStorage';
 
-const REVIEWED_FILES_STORAGE_KEY = 'openchamber.reviewed-files.v1';
+const REVIEWED_FILES_STORAGE_KEY = 'ling.reviewed-files.v1';
 const MAX_PERSISTED_SCOPES = 40;
 const WORKING_TREE_SCOPES = ['working', 'staged'] as const;
 

@@ -101,7 +101,7 @@ Branch head on origin: `85414184be` (U12) plus the docs commits after it.
   and `updateWindow` (10 ms/s inclusive, likely forced layout in its geometry
   reads).
 - **How to ask for a rerun:** after pushing, send to the CPU session with
-  the openchamber tool (`session.send`, session
+  the ling tool (`session.send`, session
   `ses_ddb01a4c4ffe8WJihibYi49zbP`): the pushed head, "rerun the paired
   harness in tmp/engine-paired/ against bohdan/dev, scroll and stream, M5 and
   4x, native AX on", and what changed. Run nothing heavy on the laptop while
@@ -451,7 +451,7 @@ Rules for every unit:
 |---|---|---|---|
 | V1 | Assistant attachment grid (U10) | An answer with attachments shows file, PDF and issue tiles; a file tile opens its preview; an issue tile opens the link | A scripted turn whose tool result returns attachments (find how OpenCode turns a tool's attachments into assistant `file` parts; the `read` tool on an image or PDF written with `file.write` does) |
 | V2 | Previews through overlays, focus return, row held (U4) | Opening an answer's file tile shows the preview; Escape closes it and focus returns to the tile; wheel-scrolling the transcript while the preview is open keeps it open | Reuses V1's turn; run after V1 |
-| V3 | Session notice parts in an answer (U8) | Each notice line shows; Show details opens the Markdown body and hides it again; a PR line opens the PR in the chat's link handling | Notice parts are `openchamber` session-notice tool parts; find how the server writes them (plugin, restart, moved, command failed, PR) and seed them through a scripted turn or `session.seedMetadata` |
+| V3 | Session notice parts in an answer (U8) | Each notice line shows; Show details opens the Markdown body and hides it again; a PR line opens the PR in the chat's link handling | Notice parts are `ling` session-notice tool parts; find how the server writes them (plugin, restart, moved, command failed, PR) and seed them through a scripted turn or `session.seedMetadata` |
 | V4 | Long error with Show more / Show less, response details (U5) | A provider error longer than the preview expands and collapses; Show details shows the formatted JSON body | Needs a fixture model that fails with a long message and a JSON response body; see how `chat.failure.provider-down` and `chat.notices.retry` produce errors |
 | V5 | Reasoning disclosure and live trace (U9) | Clicking a folded thinking block shows its text and folds it again; a trace opened while it streams keeps its last line in view | Reuse `Think the migration through first.` or add a turn with long `reasoning` streamed slowly (`perf/stream-*` models) |
 | V6 | Tooltips on native buttons (U1, U3, U10) | Hovering an answer's Copy, a tool row's quick open, the changed-files +N and an attachment tile shows each label | `hover` on each target, `see` the tooltip content (`[data-slot="tooltip-content"]`) with its text |
@@ -459,7 +459,7 @@ Rules for every unit:
 | V8 | Markdown links and media (phase 2) | In an answer: a file reference link opens Files at the file, a session link opens that session, an image opens the gallery, a Mermaid fence renders a diagram | Scripted answer with each element; the session link targets a session created in the scenario |
 | V9 | Code block actions (U6) | Copy on a code block puts its code on the clipboard; Wrap toggles wrapping on every block; a runnable `bash` block in a settled reply shows Run and runs it | Scripted answer with two fences, one of them `bash` with a harmless command |
 | V10 | Prompt parts (phase 2) | A prompt with an attached file, an inline attachment chip, a skill and an agent mention, and right-to-left text shows each; the attachment chip opens its preview | `chooseFiles` before sending from the composer, mentions typed in the composer |
-| V11 | Hoisted page cards (phase 2) | A turn that rendered a page shows the card between its steps while the turn runs and after it settles | Reuse the `openchamber_render` turn of `verify_workflow`-style steps without `awaitAnswer` |
+| V11 | Hoisted page cards (phase 2) | A turn that rendered a page shows the card between its steps while the turn runs and after it settles | Reuse the `ling_render` turn of `verify_workflow`-style steps without `awaitAnswer` |
 | V12 | Timeline notices beyond shell and retry (U7) | A compaction notice with its body, a prompt sent from another session with Open session, a subagent run notice; details open and close | Compaction through the session's compact command; the other prompt through `session.send` from a second session |
 | V13 | Action menus by keyboard and press (U1 and U2 fixes) | Enter on an answer's More opens the menu with the first item focused; pressing More again closes it; the same for a prompt's More | No fixture beyond a completed turn |
 
@@ -551,7 +551,7 @@ How to rerun:
   `tmp/te/pairs.sh <out> <n>` runs `scripts/profile-session.mjs` streaming
   pairs; `tmp/te/scroll-probe.mjs <url> <session> <engine> <out.json>
   [--headed] [--throttle N]` measures scrolling.
-- Packaged desktop: `tmp/te/desk-bench.mjs --app <OpenChamber.app> --label
+- Packaged desktop: `tmp/te/desk-bench.mjs --app <ling.app> --label
   <name> --scenario stream|scroll [--throttle 4] [--ax]` (written, never run).
   It clones `tmp/perf-serve/state` and launches the app with its own HOME, data
   dir and CDP port 9481. Build the two apps by putting each branch's

@@ -23,7 +23,7 @@ import { startConnectionRecoveryWatch } from '@/components/connection/watchConne
 import { installPenDragRelay } from '@/lib/penDragRelay';
 
 export function renderMobileApp(apis: RuntimeAPIs) {
-  window.__OPENCHAMBER_SURFACE__ = 'mobile';
+  window.__LING_SURFACE__ = 'mobile';
   preloadMarkdownRenderer();
   initializeSharedPreferences({
     logLabel: '[mobile-main]',

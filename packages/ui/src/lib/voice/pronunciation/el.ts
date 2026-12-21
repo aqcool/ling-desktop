@@ -24,7 +24,7 @@ function cardinal(n: number, female = false): string {
 
 const letters = 'έι μπι σι ντι ι εφ τζι έιτς άι τζέι κέι ελ εμ εν όου πι κιου αρ ες τι γιου βι ντάμπλγιου εξ γουάι ζεντ'.split(' ');
 const terms = new Map([
-    ['Speaker', 'σπίκερ'], ['HolosTTS', 'Χόλος τι τι ες'], ['OpenChamber', 'Όπεν Τσέιμπερ'],
+    ['Speaker', 'σπίκερ'], ['HolosTTS', 'Χόλος τι τι ες'], ['Ling', 'Όπεν Τσέιμπερ'],
     ['OpenCode', 'Όπεν Κόουντ'], ['OpenAI', 'Όπεν έι άι'], ['ONNX', 'όνιξ'], ['Piper', 'Πάιπερ'],
     ['Parakeet', 'Παρακίτ'], ['GitHub', 'Γκιτ Χαμπ'], ['iOS', 'άι όου ες'], ['Android', 'Άντροιντ'],
     ['macOS', 'Μακ όου ες'], ['RAM', 'ραμ'], ['JSON', 'τζέισον'],

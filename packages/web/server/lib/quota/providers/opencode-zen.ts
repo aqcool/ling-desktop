@@ -98,8 +98,8 @@ const fetchConsoleJson = async (path: string, credential: OpenCodeZenCredential,
   const headers: ConsoleHeaders = {
     Accept: 'application/json',
     Authorization: `Bearer ${'apiKey' in credential ? credential.apiKey : credential.accessToken}`,
-    'x-opencode-session': 'openchamber-usage',
-    'User-Agent': 'OpenChamber quota provider',
+    'x-opencode-session': 'ling-usage',
+    'User-Agent': 'Ling quota provider',
   };
   if ('orgID' in credential) headers['x-org-id'] = credential.orgID;
   const response = await fetchImpl(`${CONSOLE_API_BASE}${path}`, {

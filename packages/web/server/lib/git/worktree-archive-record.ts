@@ -2,8 +2,8 @@ import { z } from 'zod';
 
 import { submoduleRecordsSchema, type SubmoduleRecord } from './worktree-archive-submodules.js';
 
-export const WORKTREE_ARCHIVE_REF_PREFIX = 'refs/openchamber/archive/';
-const WORKTREE_ARCHIVE_SUBJECT = 'OpenChamber worktree archive';
+export const WORKTREE_ARCHIVE_REF_PREFIX = 'refs/ling/archive/';
+const WORKTREE_ARCHIVE_SUBJECT = 'Ling worktree archive';
 const WORKTREE_ARCHIVE_ID_PATTERN = /^[A-Za-z0-9_-]{1,80}$/;
 
 const worktreeArchiveIdSchema = z.string().trim().regex(WORKTREE_ARCHIVE_ID_PATTERN);

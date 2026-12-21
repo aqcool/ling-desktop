@@ -12,7 +12,7 @@ Per-process deltas over one minute, no sudo:
 nettop -P -d -L 2 -s 60 -n -x -t loopback -J bytes_in,bytes_out
 ```
 
-The second block of output is the delta. Repeat with `-t external` for real network traffic. Find the PIDs with `ps aux | grep -i -E "openchamber|opencode"`: the main `OpenChamber` process hosts the server, `opencode serve` is OpenCode, and the `OpenChamber Helper` utility process carries the renderer's network.
+The second block of output is the delta. Repeat with `-t external` for real network traffic. Find the PIDs with `ps aux | grep -i -E "ling|opencode"`: the main `ling` process hosts the server, `opencode serve` is OpenCode, and the `ling Helper` utility process carries the renderer's network.
 
 The server compresses responses to the window, so bytes from OpenCode to the server run about 12 times the bytes the window receives when the renderer is the one asking. Bytes the server takes from OpenCode without a matching share going to the window come from the server itself.
 
@@ -47,10 +47,10 @@ Use it to compare a request against a narrower one the API offers before changin
 
 ## Which code wakes an OpenCode location
 
-To find which OpenChamber code sends directory-scoped requests (a location booting again and again, MCP servers reconnecting), run a web server from source with a Bun preload that wraps `globalThis.fetch` and `node:http.request` and logs method, path, directory (query `directory` or `location[directory]`, or header `x-opencode-directory`) and the caller's stack. No repository change is needed:
+To find which ling code sends directory-scoped requests (a location booting again and again, MCP servers reconnecting), run a web server from source with a Bun preload that wraps `globalThis.fetch` and `node:http.request` and logs method, path, directory (query `directory` or `location[directory]`, or header `x-opencode-directory`) and the caller's stack. No repository change is needed:
 
 ```sh
-cd packages/web && OPENCHAMBER_UI_PASSWORD=<scratch> OPENCHAMBER_BUNDLED_OPENCODE_SERVER_DIR=$PWD/../electron/resources/opencode-server bun --preload <trace.js> server/index.js --port 3901
+cd packages/web && LING_UI_PASSWORD=<scratch> LING_BUNDLED_OPENCODE_SERVER_DIR=$PWD/../electron/resources/opencode-server bun --preload <trace.js> server/index.js --port 3901
 ```
 
 Start it with a clean env and a scratch data dir (`scripts/perf/DOCUMENTATION.md`, *Running An Isolated Copy*).

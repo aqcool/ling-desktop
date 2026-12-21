@@ -11,20 +11,20 @@ import type {
   FileSearchResult,
   FilesAPI,
   TextFileReadResult,
-} from '@openchamber/ui/lib/api/types';
-import { opencodeClient } from '@openchamber/ui/lib/opencode/client';
+} from '@ling/ui/lib/api/types';
+import { opencodeClient } from '@ling/ui/lib/opencode/client';
 import {
   FilesystemError,
   parseFilesystemErrorReason,
   type FilesystemErrorReason,
-} from '@openchamber/ui/lib/api/files-errors';
-import { parseFileTextEncoding, type FileManager } from '@openchamber/ui/lib/api/files-api';
-import { runtimeFetch } from '@openchamber/ui/lib/runtime-fetch';
-import { getRuntimeUrlResolver, type RuntimeUrlResolver } from '@openchamber/ui/lib/runtime-url';
-import { directoryKeyOn, isSameUpstream, locationOf, remoteDirectoryHeaders } from '@openchamber/ui/lib/locations/location';
-import { spaceRootDirectory } from '@openchamber/ui/lib/spaces/space-route';
-import { localProjectRootOf } from '@openchamber/ui/lib/locations/localProjectRoots';
-import { shareFileFromNativeApp } from '@openchamber/ui/lib/nativeFileShare';
+} from '@ling/ui/lib/api/files-errors';
+import { parseFileTextEncoding, type FileManager } from '@ling/ui/lib/api/files-api';
+import { runtimeFetch } from '@ling/ui/lib/runtime-fetch';
+import { getRuntimeUrlResolver, type RuntimeUrlResolver } from '@ling/ui/lib/runtime-url';
+import { directoryKeyOn, isSameUpstream, locationOf, remoteDirectoryHeaders } from '@ling/ui/lib/locations/location';
+import { spaceRootDirectory } from '@ling/ui/lib/spaces/space-route';
+import { localProjectRootOf } from '@ling/ui/lib/locations/localProjectRoots';
+import { shareFileFromNativeApp } from '@ling/ui/lib/nativeFileShare';
 import { downloadRuntimeFile } from './file-download';
 
 const normalizePath = (path: string): string => path.replace(/\\/g, '/');

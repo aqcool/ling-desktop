@@ -79,16 +79,16 @@ import type {
   Label,
   RepositoryReferenceReviewer,
   RepositorySelector,
-} from '@openchamber/ui/lib/api/types';
-import { SourceControlInstanceAliasError, SourceControlInstanceOtherProviderError } from '@openchamber/ui/lib/api/types';
-import { machinePathOf } from '@openchamber/ui/lib/locations/location';
-import { runtimeFetch, type RuntimeFetchOptions } from '@openchamber/ui/lib/runtime-fetch';
+} from '@ling/ui/lib/api/types';
+import { SourceControlInstanceAliasError, SourceControlInstanceOtherProviderError } from '@ling/ui/lib/api/types';
+import { machinePathOf } from '@ling/ui/lib/locations/location';
+import { runtimeFetch, type RuntimeFetchOptions } from '@ling/ui/lib/runtime-fetch';
 import { boundReadQuery, capabilitiesQuery, machineScopeQuery } from './source-control-queries';
 import { branchWriteFlags, createItemWrites, writeFlags } from './source-control-item-writes';
 import { parseBindingResponse, resolveBindingReadiness } from '../../server/lib/source-control/binding-contract.js';
 import { normalizeOriginIdentity } from './source-control-origin';
 import { isExtensionProviderId, isProviderUserId } from '../../server/lib/source-control/provider-id.js';
-import type { SourceControlProviderDescriptor } from '@openchamber/ui/lib/source-control/providers/descriptor';
+import type { SourceControlProviderDescriptor } from '@ling/ui/lib/source-control/providers/descriptor';
 import { fetchChangeRequestListStatuses, fetchChangeRequestReviewState, fetchRepositoryReferenceDetail, fetchRepositoryReferences, fetchRepositoryReferencesAcross, parseReviewSummaries } from './repository-references';
 import { hasExactKeys, parseEmptyMutationResult } from './source-control-mutation-result';
 import { isHttpUrl, parseSourceReferenceLinks } from './source-reference-link';

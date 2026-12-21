@@ -46,7 +46,7 @@ Runtime sockets and other special filesystem entries are skipped because Knip an
 
 ### Why the snapshot stages primary-entry build outputs
 
-Knip loads workspace package manifests while loading config files such as `packages/web/vite.config.ts`. That config-load resolution follows `main`/`exports` to the published entry (for example `@openchamber/account-core` → `dist/index.js`) rather than the `paths` map in `knip.json`, which only rewrites project analysis. A gitignored `dist`/`build` entry is absent from the Git-staged snapshot, so on Windows the junctioned `node_modules` link resolves the relative workspace package into the snapshot copy and Knip fails while loading the config.
+Knip loads workspace package manifests while loading config files such as `packages/web/vite.config.ts`. That config-load resolution follows `main`/`exports` to the published entry (for example `@ling/account-core` → `dist/index.js`) rather than the `paths` map in `knip.json`, which only rewrites project analysis. A gitignored `dist`/`build` entry is absent from the Git-staged snapshot, so on Windows the junctioned `node_modules` link resolves the relative workspace package into the snapshot copy and Knip fails while loading the config.
 
 When a declared root entry is missing from the staged snapshot but exists in the checkout, the gate copies that entry's output directory into the snapshot (for `dist/index.js`, the whole `dist` tree). Tracked source entries such as `packages/ui`'s `src/main.tsx` are already staged and are not re-copied; wildcard subpath exports and entries escaping the package directory are excluded. The copied root `.gitignore` and `knip.json` `ignore` still mark these build trees as ignored, so they satisfy module resolution without entering Knip's analysis or changing its findings.
 
@@ -72,7 +72,7 @@ Compose does not restart a running container solely because it is unhealthy.
 `bohdan/dev` in a detached worktree. `--ref` selects another commit. Repeat
 `--remote-id` to use one build on several Linux hosts. Configure each SSH host
 and its health port in `oc-dev.json`; `service` and `serviceScope` override
-automatic discovery of the user or system `openchamber.service`. Set
+automatic discovery of the user or system `ling.service`. Set
 `packageManager` to `bun` or `npm` when the service needs a different global
 installation than the command on the SSH user's PATH.
 
@@ -90,7 +90,7 @@ arguments to retry that host without rebuilding.
 # Docker startup
 
 The entrypoint maps the legacy `UI_PASSWORD` environment variable to
-`OPENCHAMBER_UI_PASSWORD` when the canonical variable is unset or empty. It
-passes no password argument. For `OPENCHAMBER_UI_PASSWORD_FILE`, only the
+`LING_UI_PASSWORD` when the canonical variable is unset or empty. It
+passes no password argument. For `LING_UI_PASSWORD_FILE`, only the
 server opens the mounted file, so its contents never become an environment
 variable.

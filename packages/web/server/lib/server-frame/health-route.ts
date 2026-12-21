@@ -5,7 +5,7 @@ export interface HealthRouteDependencies {
   app: Application;
   getHealthSnapshot: () => object;
   resolveServerId: () => Promise<string | null>;
-  openchamberVersion: string;
+  lingVersion: string;
   runtimeName: string;
   compatibility?: object;
   getCompatibility?: () => object | Promise<object>;
@@ -61,7 +61,7 @@ const publicHealthSchema = z.object({
   }).nullable().catch(null),
 });
 
-export const registerHealthRoute = ({ app, getHealthSnapshot, resolveServerId, openchamberVersion, runtimeName, compatibility = {}, getCompatibility = () => compatibility, isLocalPeer }: HealthRouteDependencies) => {
+export const registerHealthRoute = ({ app, getHealthSnapshot, resolveServerId, lingVersion, runtimeName, compatibility = {}, getCompatibility = () => compatibility, isLocalPeer }: HealthRouteDependencies) => {
   app.get('/health', async (req, res) => {
     const serverId = await resolveServerId();
     const identity: Record<string, string> = {};
@@ -69,7 +69,7 @@ export const registerHealthRoute = ({ app, getHealthSnapshot, resolveServerId, o
     const liveness = {
       status: 'ok',
       timestamp: new Date().toISOString(),
-      openchamberVersion,
+      lingVersion,
       runtime: runtimeName,
       compatibility: await getCompatibility(),
       ...identity,

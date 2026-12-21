@@ -19,7 +19,7 @@ const projects = [{ id: 'demo', path: '/test' }];
 let answerStartupSave!: () => void;
 const startupSaveHeld = new Promise<void>((resolve) => { answerStartupSave = resolve; });
 const startupSaved = new Promise<void>((resolve) => {
-  browser.addEventListener('openchamber:settings-synced', () => resolve(), { once: true });
+  browser.addEventListener('ling:settings-synced', () => resolve(), { once: true });
 });
 const fetchSpy = spyOn(globalThis, 'fetch').mockImplementation(Object.assign(
   async (input: string | URL | Request) => {

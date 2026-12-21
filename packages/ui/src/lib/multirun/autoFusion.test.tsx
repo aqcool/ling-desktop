@@ -154,9 +154,9 @@ test('automatic fusion waits for an active goal to settle between its turns', as
       },
     });
     const lane = sessionById.get(id);
-    const openchamber = lane?.metadata?.openchamber;
-    if (lane && openchamber && typeof openchamber === 'object' && !Array.isArray(openchamber)) {
-      lane.metadata = { ...lane.metadata, openchamber: { ...openchamber, goal: { id: 'g', objective: 'ship it', status: goalStatus } } };
+    const ling = lane?.metadata?.ling;
+    if (lane && ling && typeof ling === 'object' && !Array.isArray(ling)) {
+      lane.metadata = { ...lane.metadata, ling: { ...ling, goal: { id: 'g', objective: 'ship it', status: goalStatus } } };
     }
   };
   const update = async (...activeIds: string[]) => {

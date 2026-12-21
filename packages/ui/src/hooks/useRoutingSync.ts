@@ -2,7 +2,7 @@ import React from 'react';
 
 import { toast } from '@/components/ui';
 import { useI18n } from '@/lib/i18n';
-import { subscribeOpenchamberEvents } from '@/lib/openchamberEvents';
+import { subscribeLingEvents } from '@/lib/lingEvents';
 import { subscribeRuntimeEndpointChanged } from '@/lib/runtime-switch';
 import { useRoutingStore } from '@/stores/useRoutingStore';
 import { useUIStore } from '@/stores/useUIStore';
@@ -25,7 +25,7 @@ export const useRoutingSync = (): void => {
 
   React.useEffect(() => {
     if (!available) return;
-    return subscribeOpenchamberEvents((event) => {
+    return subscribeLingEvents((event) => {
       const store = useRoutingStore.getState();
       if (event.type === 'routing-updated') {
         store.applyAvailability(event);

@@ -18,7 +18,7 @@ type Request = { requestId: string; webContentsId: number; url: string; retry: b
 
 const answers: Answer[] = [];
 const certificateAnswers: unknown[] = [];
-Object.defineProperty(browser, '__OPENCHAMBER_DESKTOP__', {
+Object.defineProperty(browser, '__LING_DESKTOP__', {
   configurable: true,
   value: {
     invoke: async (command: string, args: Answer) => {

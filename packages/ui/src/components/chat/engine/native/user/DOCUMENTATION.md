@@ -13,7 +13,7 @@ origin. The transcript owns the row, its position and its lifetime.
 - The first creation timestamp determines the pending steer grace period. A
   row chooses whether to animate when its shell first becomes visible.
 - Collapsed text observes the clamped element and its natural children. A user
-  expansion dispatches `openchamber:row-expand` before changing the clamp,
+  expansion dispatches `ling:row-expand` before changing the clamp,
   except in a sticky prompt already stuck to its scroller.
 - Text redrawn with the same content starts from the clamp it measured
   (`truncated`, `lines`), so Show more stays in place. The server's copy of a

@@ -23,12 +23,12 @@ describe('sessionLineage', () => {
   });
 
   test('a /btw side chat leads to the session it was typed into', async () => {
-    const fork = session('fork', { metadata: { openchamber: { kind: 'btw', originalSessionID: 'root' } } });
+    const fork = session('fork', { metadata: { ling: { kind: 'btw', originalSessionID: 'root' } } });
     expect(ids(await sessionLineage('fork', reader([fork, session('root')])))).toEqual(['fork', 'root']);
   });
 
   test('a promoted side chat stands on its own', async () => {
-    const promoted = session('fork', { metadata: { openchamber: { btwPromoted: true, originalSessionID: 'root' } } });
+    const promoted = session('fork', { metadata: { ling: { btwPromoted: true, originalSessionID: 'root' } } });
     expect(ids(await sessionLineage('fork', reader([promoted, session('root')])))).toEqual(['fork']);
   });
 
@@ -38,7 +38,7 @@ describe('sessionLineage', () => {
   });
 
   test('a link that loops ends the walk', async () => {
-    const fork = session('fork', { metadata: { openchamber: { kind: 'btw', originalSessionID: 'fork' } } });
+    const fork = session('fork', { metadata: { ling: { kind: 'btw', originalSessionID: 'fork' } } });
     expect(ids(await sessionLineage('fork', reader([fork])))).toEqual(['fork']);
     const read = reader([session('a', { parentID: 'b' }), session('b', { parentID: 'a' })]);
     expect(ids(await sessionLineage('a', read))).toEqual(['a', 'b']);

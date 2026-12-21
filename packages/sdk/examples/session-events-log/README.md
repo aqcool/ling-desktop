@@ -2,14 +2,14 @@
 
 A service-only extension that is told what happens in your sessions and writes
 it down. It declares `contributes.sessionEvents` next to its
-`contributes.service`, so OpenChamber posts each event it subscribed to
+`contributes.service`, so ling posts each event it subscribed to
 (`POST /session-events`) to the service, from every project, whether or not a
 window is open. There is no panel: the extension's whole surface is the file it
 keeps.
 
 The service (`service/main.ts`, built to `service/main.js`) reads each request
 with `readSessionEventRequest`, appends it as one JSON line to
-`~/.openchamber-session-events.log`, and answers `{ "ok": true }`. The manifest
+`~/.ling-session-events.log`, and answers `{ "ok": true }`. The manifest
 asks for all four events and for their content, so each line carries what the
 agent said or asked, not only that it did.
 
@@ -19,7 +19,7 @@ agent said or asked, not only that it did.
 2. In the approval dialog, allow the local service. The dialog lists the four
    events under it and a separate line, **Read what the agent says in the
    background**, for the content. Nothing arrives before you allow both.
-3. In a terminal, `tail -f ~/.openchamber-session-events.log`.
+3. In a terminal, `tail -f ~/.ling-session-events.log`.
 4. Run a turn in any project and watch a `turn-finished` line land when the
    agent is done; ask it something that makes it ask you back and watch
    `question-asked`; make it ask permission and watch `permission-asked`.
@@ -45,7 +45,7 @@ page's title.
 
 ## Choosing projects
 
-OpenChamber sends every project's events and leaves the choice to the
+ling sends every project's events and leaves the choice to the
 extension. This service reads `SESSION_JOURNAL_PROJECTS`, a comma-separated
 list of project directories, and journals only those; unset, it journals all
 of them. A real extension would keep that choice in its own settings or
@@ -58,4 +58,4 @@ bun packages/sdk/scripts/bundle-guest.ts --node packages/sdk/examples/session-ev
 ```
 
 `scripts/session-events-example.test.ts` runs the built service the way
-OpenChamber does and checks each event type lands in the journal.
+ling does and checks each event type lands in the journal.

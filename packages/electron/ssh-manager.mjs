@@ -10,14 +10,14 @@ import { createDesktopMachines } from './desktop-machines.mjs';
 import { SshConnectAttempts, abortableDelay, reconnectAfterDrop, waitLocalForwardReady } from './ssh-connect-attempts.mjs';
 import { createServerWatch, isLocalTunnelReachable } from './ssh-server-watch.mjs';
 import {
-  installRemoteOpenChamber,
-  listRemoteOpenChambers,
+  installRemoteLing,
+  listRemoteLings,
   parseVersionToken,
   remoteHasBundledOpenCode,
   resolveRemoteTool,
   shellQuote,
-  startRemoteOpenChamber,
-} from '@openchamber/web/server/lib/ssh/remote-openchamber.js';
+  startRemoteLing,
+} from '@ling/web/server/lib/ssh/remote-ling.js';
 
 const LOCAL_HOST_ID = 'local';
 const DEFAULT_CONNECTION_TIMEOUT_SEC = 60;
@@ -28,7 +28,7 @@ const MAX_LOG_LINES_PER_INSTANCE = 1200;
 const MONITOR_INITIAL_POLL_MS = 2000;
 const MONITOR_STEADY_POLL_MS = 10000;
 const MONITOR_STABILIZE_TICKS = 5;
-const SSH_STATUS_EVENT = 'openchamber:ssh-instance-status';
+const SSH_STATUS_EVENT = 'ling:ssh-instance-status';
 const MAX_PROCESS_ERROR_CHARS = 2000;
 const MAX_PROCESS_ERROR_CAPTURE_CHARS = MAX_PROCESS_ERROR_CHARS * 2;
 const childProcessDiagnostics = new WeakMap();
@@ -239,9 +239,9 @@ is_one_time_prompt() {
   return 1
 }
 
-if [[ -n "$OPENCHAMBER_SSH_ASKPASS_VALUE" ]]; then
+if [[ -n "$LING_SSH_ASKPASS_VALUE" ]]; then
   if [[ "$PROMPT_LOWER" == *"passphrase"* ]] || { [[ "$PROMPT_LOWER" == *"password"* ]] && ! is_one_time_prompt; }; then
-    printf '%s\\n' "$OPENCHAMBER_SSH_ASKPASS_VALUE"
+    printf '%s\\n' "$LING_SSH_ASKPASS_VALUE"
     exit 0
   fi
 fi
@@ -289,8 +289,8 @@ has_graphical_session() {
 
 # OpenSSH looks a bare SSH_ASKPASS name up on PATH, so this does too.
 USER_ASKPASS=""
-if [[ -n "$OPENCHAMBER_SSH_ASKPASS_FALLBACK" ]]; then
-  USER_ASKPASS="$(type -P -- "$OPENCHAMBER_SSH_ASKPASS_FALLBACK" 2>/dev/null)"
+if [[ -n "$LING_SSH_ASKPASS_FALLBACK" ]]; then
+  USER_ASKPASS="$(type -P -- "$LING_SSH_ASKPASS_FALLBACK" 2>/dev/null)"
 fi
 if [[ -n "$USER_ASKPASS" ]]; then
   exec "$USER_ASKPASS" "$PROMPT"
@@ -322,7 +322,7 @@ const writeAskpassScript = async (scriptPath) => {
   await fsp.chmod(scriptPath, 0o700);
 };
 
-const windowsAskpassScriptContent = () => `$value = [Environment]::GetEnvironmentVariable('OPENCHAMBER_SSH_ASKPASS_VALUE')
+const windowsAskpassScriptContent = () => `$value = [Environment]::GetEnvironmentVariable('LING_SSH_ASKPASS_VALUE')
 if ($null -ne $value) {
   [Console]::Out.WriteLine($value)
 }
@@ -421,9 +421,9 @@ export class ElectronSshManager {
       SSH_ASKPASS_REQUIRE: 'force',
       SSH_ASKPASS: auth.askpassPath,
       DISPLAY: process.env.DISPLAY || '1',
-      ...(auth.sshPassword ? { OPENCHAMBER_SSH_ASKPASS_VALUE: auth.sshPassword.trim() } : {}),
+      ...(auth.sshPassword ? { LING_SSH_ASKPASS_VALUE: auth.sshPassword.trim() } : {}),
     };
-    if (userAskpass && userAskpass !== auth.askpassPath) env.OPENCHAMBER_SSH_ASKPASS_FALLBACK = userAskpass;
+    if (userAskpass && userAskpass !== auth.askpassPath) env.LING_SSH_ASKPASS_FALLBACK = userAskpass;
     return env;
   }
 
@@ -826,15 +826,15 @@ export class ElectronSshManager {
       connectionTimeoutSec: Number.isFinite(instance?.connectionTimeoutSec) && Number(instance.connectionTimeoutSec) > 0
         ? Number(instance.connectionTimeoutSec)
         : DEFAULT_CONNECTION_TIMEOUT_SEC,
-      remoteOpenchamber: {
-        mode: instance?.remoteOpenchamber?.mode === 'external' ? 'external' : 'managed',
-        keepRunning: instance?.remoteOpenchamber?.keepRunning !== false,
-        ...(Number.isFinite(instance?.remoteOpenchamber?.preferredPort) ? { preferredPort: Number(instance.remoteOpenchamber.preferredPort) } : {}),
-        installMethod: ['auto', 'npm', 'bun'].includes(instance?.remoteOpenchamber?.installMethod)
-          ? instance.remoteOpenchamber.installMethod
+      remoteLing: {
+        mode: instance?.remoteLing?.mode === 'external' ? 'external' : 'managed',
+        keepRunning: instance?.remoteLing?.keepRunning !== false,
+        ...(Number.isFinite(instance?.remoteLing?.preferredPort) ? { preferredPort: Number(instance.remoteLing.preferredPort) } : {}),
+        installMethod: ['auto', 'npm', 'bun'].includes(instance?.remoteLing?.installMethod)
+          ? instance.remoteLing.installMethod
           : 'auto',
-        bindHost: instance?.remoteOpenchamber?.bindHost === '0.0.0.0' ? '0.0.0.0' : '127.0.0.1',
-        uploadBundleOverSsh: Boolean(instance?.remoteOpenchamber?.uploadBundleOverSsh),
+        bindHost: instance?.remoteLing?.bindHost === '0.0.0.0' ? '0.0.0.0' : '127.0.0.1',
+        uploadBundleOverSsh: Boolean(instance?.remoteLing?.uploadBundleOverSsh),
       },
       localForward: {
         bindHost: sanitizeBindHost(instance?.localForward?.bindHost),
@@ -842,7 +842,7 @@ export class ElectronSshManager {
       },
       auth: {
         ...(this.sanitizeStoredSecret(instance?.auth?.sshPassword) ? { sshPassword: this.sanitizeStoredSecret(instance.auth.sshPassword) } : {}),
-        ...(this.sanitizeStoredSecret(instance?.auth?.openchamberPassword) ? { openchamberPassword: this.sanitizeStoredSecret(instance.auth.openchamberPassword) } : {}),
+        ...(this.sanitizeStoredSecret(instance?.auth?.lingPassword) ? { lingPassword: this.sanitizeStoredSecret(instance.auth.lingPassword) } : {}),
       },
       portForwards,
     };
@@ -856,8 +856,8 @@ export class ElectronSshManager {
     await this.store.updateHostRuntime(instanceId, label, localUrl, typeof clientToken === 'string' ? clientToken : '');
   }
 
-  async issueClientToken(localUrl, openchamberPassword) {
-    const password = typeof openchamberPassword === 'string' ? openchamberPassword.trim() : '';
+  async issueClientToken(localUrl, lingPassword) {
+    const password = typeof lingPassword === 'string' ? lingPassword.trim() : '';
     if (!password) return '';
 
     const loginResponse = await fetch(new URL('/auth/session', `${localUrl}/`).toString(), {
@@ -979,8 +979,8 @@ export class ElectronSshManager {
     throw new Error('SSH ControlMaster connection timed out');
   }
 
-  configuredOpenChamberPassword(instance) {
-    const secret = instance?.auth?.openchamberPassword;
+  configuredLingPassword(instance) {
+    const secret = instance?.auth?.lingPassword;
     return secret?.enabled && typeof secret.value === 'string' && secret.value.trim() ? secret.value.trim() : null;
   }
 
@@ -988,30 +988,30 @@ export class ElectronSshManager {
     return resolveRemoteTool(this.remoteRunner(parsed, controlPath, signal), commandName, extraCandidates);
   }
 
-  async remoteOpenChamberCandidates(parsed, controlPath, signal) {
-    return listRemoteOpenChambers(this.remoteRunner(parsed, controlPath, signal));
+  async remoteLingCandidates(parsed, controlPath, signal) {
+    return listRemoteLings(this.remoteRunner(parsed, controlPath, signal));
   }
 
-  async installOpenChamberManaged(parsed, controlPath, version, preferred, signal) {
-    await installRemoteOpenChamber(
+  async installLingManaged(parsed, controlPath, version, preferred, signal) {
+    await installRemoteLing(
       this.remoteRunner(parsed, controlPath, signal),
-      `@openchamber/web@${version}`,
+      `@ling/web@${version}`,
       preferred,
       (name, extra) => this.resolveRemoteTool(parsed, controlPath, name, extra, signal),
     );
   }
 
-  async probeRemoteSystemInfo(parsed, controlPath, port, openchamberPassword, signal) {
-    return (await this.probeRemoteServer(parsed, controlPath, port, openchamberPassword, { signal })).info;
+  async probeRemoteSystemInfo(parsed, controlPath, port, lingPassword, signal) {
+    return (await this.probeRemoteServer(parsed, controlPath, port, lingPassword, { signal })).info;
   }
 
-  async probeRemoteServer(parsed, controlPath, port, openchamberPassword, { environmentPassword = false, signal } = {}) {
+  async probeRemoteServer(parsed, controlPath, port, lingPassword, { environmentPassword = false, signal } = {}) {
     const authRequest = `curl -sS --max-time 3 -o /dev/null --write-out '%{http_code}' -c "$COOKIE_FILE"`;
     let authCommand = null;
-    if (openchamberPassword) {
-      authCommand = `${authRequest} -H 'content-type: application/json' --data ${shellQuote(JSON.stringify({ password: openchamberPassword }))} http://127.0.0.1:${port}/auth/session`;
+    if (lingPassword) {
+      authCommand = `${authRequest} -H 'content-type: application/json' --data ${shellQuote(JSON.stringify({ password: lingPassword }))} http://127.0.0.1:${port}/auth/session`;
     } else if (environmentPassword) {
-      authCommand = `[ -n "$OPENCHAMBER_UI_PASSWORD" ] && printf '%s' "$OPENCHAMBER_UI_PASSWORD" | ${authRequest} --data-urlencode password@- http://127.0.0.1:${port}/auth/session`;
+      authCommand = `[ -n "$LING_UI_PASSWORD" ] && printf '%s' "$LING_UI_PASSWORD" | ${authRequest} --data-urlencode password@- http://127.0.0.1:${port}/auth/session`;
     }
     const authEnabled = authCommand ? '1' : '0';
     const script = `AUTH_STATUS=0; INFO_STATUS=0; HEALTH_STATUS=0; BODY_FILE="$(mktemp)"; COOKIE_FILE="$(mktemp)"; cleanup(){ rm -f "$BODY_FILE" "$COOKIE_FILE"; }; trap cleanup EXIT; if command -v curl >/dev/null 2>&1; then if [ "${authEnabled}" = "1" ]; then AUTH_STATUS="$(${authCommand || 'true'} || true)"; if [ "$AUTH_STATUS" = "200" ]; then INFO_STATUS="$(curl -sS --max-time 3 -b "$COOKIE_FILE" -o "$BODY_FILE" --write-out '%{http_code}' http://127.0.0.1:${port}/api/system/info || true)"; else INFO_STATUS="$(curl -sS --max-time 3 -o "$BODY_FILE" --write-out '%{http_code}' http://127.0.0.1:${port}/api/system/info || true)"; fi; else INFO_STATUS="$(curl -sS --max-time 3 -o "$BODY_FILE" --write-out '%{http_code}' http://127.0.0.1:${port}/api/system/info || true)"; fi; HEALTH_STATUS="$(curl -sS --max-time 3 -o /dev/null --write-out '%{http_code}' http://127.0.0.1:${port}/health || true)"; elif command -v wget >/dev/null 2>&1; then wget -qO "$BODY_FILE" http://127.0.0.1:${port}/api/system/info >/dev/null 2>&1; if [ $? -eq 0 ]; then INFO_STATUS=200; fi; wget -qO- http://127.0.0.1:${port}/health >/dev/null 2>&1; if [ $? -eq 0 ]; then HEALTH_STATUS=200; fi; else exit 127; fi; printf 'INFO_STATUS=%s\\nAUTH_STATUS=%s\\nHEALTH_STATUS=%s\\n' "$INFO_STATUS" "$AUTH_STATUS" "$HEALTH_STATUS"; cat "$BODY_FILE" 2>/dev/null || true`;
@@ -1025,7 +1025,7 @@ export class ElectronSshManager {
 
     if (isLivenessHttpStatus(infoStatus)) {
       if (isAuthHttpStatus(infoStatus)) {
-        if (openchamberPassword && authStatus !== 200) {
+        if (lingPassword && authStatus !== 200) {
           throw new Error(`Remote ling requires UI authentication and configured password was rejected (auth status ${authStatus})`);
         }
         if (isLivenessHttpStatus(healthStatus)) return { info: {}, passwordAccepted, authStatus };
@@ -1044,9 +1044,9 @@ export class ElectronSshManager {
     }
   }
 
-  async remoteServerRunning(parsed, controlPath, port, openchamberPassword, signal) {
+  async remoteServerRunning(parsed, controlPath, port, lingPassword, signal) {
     try {
-      await this.probeRemoteSystemInfo(parsed, controlPath, port, openchamberPassword, signal);
+      await this.probeRemoteSystemInfo(parsed, controlPath, port, lingPassword, signal);
       return true;
     } catch {
       return false;
@@ -1058,11 +1058,11 @@ export class ElectronSshManager {
   }
 
   async startRemoteServerManaged(parsed, controlPath, instance, desiredPort, binPath, signal) {
-    return startRemoteOpenChamber(this.remoteRunner(parsed, controlPath, signal), {
+    return startRemoteLing(this.remoteRunner(parsed, controlPath, signal), {
       binPath,
       port: desiredPort,
-      bindHost: instance.remoteOpenchamber?.bindHost === '0.0.0.0' ? '0.0.0.0' : '127.0.0.1',
-      password: this.configuredOpenChamberPassword(instance),
+      bindHost: instance.remoteLing?.bindHost === '0.0.0.0' ? '0.0.0.0' : '127.0.0.1',
+      password: this.configuredLingPassword(instance),
     }, {
       resolveTool: (name, extra) => this.resolveRemoteTool(parsed, controlPath, name, extra, signal),
       hasBundledOpenCode: (path) => this.remoteHasBundledOpenCode(parsed, controlPath, path, signal),
@@ -1138,9 +1138,9 @@ export class ElectronSshManager {
   }
 
   async adoptRunningRemoteServer(instance, parsed, controlPath, binPath, signal) {
-    const password = this.configuredOpenChamberPassword(instance);
-    const preferredPort = instance.remoteOpenchamber.preferredPort || null;
-    const wantsNetwork = instance.remoteOpenchamber.bindHost === '0.0.0.0';
+    const password = this.configuredLingPassword(instance);
+    const preferredPort = instance.remoteLing.preferredPort || null;
+    const wantsNetwork = instance.remoteLing.bindHost === '0.0.0.0';
 
     let servers = [];
     try {
@@ -1170,7 +1170,7 @@ export class ElectronSshManager {
       }
       const { info } = probe;
       const adopted = { port: server.port, daemon: server.launchMode === 'daemon' };
-      const runningVersion = parseVersionToken(info.openchamberVersion || '');
+      const runningVersion = parseVersionToken(info.lingVersion || '');
       const otherVersion = Boolean(runningVersion) && runningVersion !== this.appVersion;
       const bindFits = !server.bindHost || (wantsNetwork ? server.bindHost === '0.0.0.0' : ['127.0.0.1', '::1', 'localhost'].includes(server.bindHost));
       if (!otherVersion && bindFits) {
@@ -1192,18 +1192,18 @@ export class ElectronSshManager {
   }
 
   async ensureRemoteServer(instance, parsed, controlPath, signal) {
-    if (instance.remoteOpenchamber.mode === 'external') {
-      if (!instance.remoteOpenchamber.preferredPort) {
+    if (instance.remoteLing.mode === 'external') {
+      if (!instance.remoteLing.preferredPort) {
         throw new Error('External mode requires a preferred remote ling port');
       }
-      const port = instance.remoteOpenchamber.preferredPort;
+      const port = instance.remoteLing.preferredPort;
       this.setStatus(instance.id, 'server_detecting', 'Probing external ling server', null, null, port, false, 0, false);
-      await this.probeRemoteSystemInfo(parsed, controlPath, port, this.configuredOpenChamberPassword(instance));
+      await this.probeRemoteSystemInfo(parsed, controlPath, port, this.configuredLingPassword(instance));
       return { remotePort: port, startedByUs: false, ownsRemoteServer: false, remoteBinPath: null };
     }
 
     this.setStatus(instance.id, 'remote_probe', 'Checking remote ling installation');
-    const installed = await this.remoteOpenChamberCandidates(parsed, controlPath, signal);
+    const installed = await this.remoteLingCandidates(parsed, controlPath, signal);
     let binary = installed.find((candidate) => candidate.version === this.appVersion) || null;
     signal?.throwIfAborted();
 
@@ -1214,13 +1214,13 @@ export class ElectronSshManager {
       } else {
         this.setStatus(instance.id, 'installing', 'Installing ling on remote host');
       }
-      await this.installOpenChamberManaged(parsed, controlPath, this.appVersion, instance.remoteOpenchamber.installMethod, signal);
+      await this.installLingManaged(parsed, controlPath, this.appVersion, instance.remoteLing.installMethod, signal);
 
-      const afterInstall = await this.remoteOpenChamberCandidates(parsed, controlPath, signal);
+      const afterInstall = await this.remoteLingCandidates(parsed, controlPath, signal);
       signal?.throwIfAborted();
       binary = afterInstall.find((candidate) => candidate.version === this.appVersion) || afterInstall[0] || existing;
       if (!binary) {
-        throw new Error('ling was installed on the remote host but no openchamber binary could be found');
+        throw new Error('ling was installed on the remote host but no ling binary could be found');
       }
     }
 
@@ -1231,12 +1231,12 @@ export class ElectronSshManager {
     let startedByUs = false;
     if (!remotePort) {
       this.setStatus(instance.id, 'server_starting', 'Starting managed ling server');
-      const desiredPort = instance.remoteOpenchamber.preferredPort || randomPortCandidate(instance.id);
+      const desiredPort = instance.remoteLing.preferredPort || randomPortCandidate(instance.id);
       remotePort = await this.startRemoteServerManaged(parsed, controlPath, instance, desiredPort, binary.binPath, signal);
       signal?.throwIfAborted();
       startedByUs = true;
     }
-    if (!(await this.remoteServerRunning(parsed, controlPath, remotePort, this.configuredOpenChamberPassword(instance), signal))) {
+    if (!(await this.remoteServerRunning(parsed, controlPath, remotePort, this.configuredLingPassword(instance), signal))) {
       throw new Error('Managed ling server failed to become reachable');
     }
     return { remotePort, startedByUs, ownsRemoteServer: startedByUs || adopted?.daemon === true, remoteBinPath: binary.binPath };
@@ -1253,7 +1253,7 @@ export class ElectronSshManager {
     this.sessions.delete(id);
 
     if (session) {
-      if (session.ownsRemoteServer && session.remotePort && session.instance.remoteOpenchamber.mode === 'managed' && !session.instance.remoteOpenchamber.keepRunning) {
+      if (session.ownsRemoteServer && session.remotePort && session.instance.remoteLing.mode === 'managed' && !session.instance.remoteLing.keepRunning) {
         await this.stopRemoteServerBestEffort(session.parsed, session.controlPath, session.remotePort, session.remoteBinPath);
       }
       await this.stopControlMasterBestEffort(session.parsed, session.controlPath);
@@ -1383,7 +1383,7 @@ export class ElectronSshManager {
 
     const localUrl = `http://127.0.0.1:${localPort}`;
     const label = instance.nickname?.trim() || parsed.destination || id;
-    const clientToken = await this.issueClientToken(localUrl, this.configuredOpenChamberPassword(instance));
+    const clientToken = await this.issueClientToken(localUrl, this.configuredLingPassword(instance));
     signal.throwIfAborted();
     await this.updateHostRuntime(id, label, localUrl, clientToken);
     signal.throwIfAborted();

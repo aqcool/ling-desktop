@@ -1,7 +1,7 @@
 {
-  "name": "@openchamber/account-core",
+  "name": "@ling/account-core",
   "version": "2.9.0",
-  "description": "Byte formats, crypto and merge helpers of OpenChamber account storage.",
+  "description": "Byte formats, crypto and merge helpers of Ling account storage.",
   "private": true,
   "license": "MIT",
   "type": "module",

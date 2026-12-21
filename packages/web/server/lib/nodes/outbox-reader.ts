@@ -38,7 +38,7 @@ export function createOutboxReader({ host, delegations, pendingWorkflowNodes, ca
   let closed = false;
 
   const ack = async (nodeId: string, ids: string[]) => {
-    const answer = await callJson(nodeId, { method: 'POST', path: '/api/openchamber/node/outbox/ack', body: { ids }, timeoutMs: OUTBOX_TIMEOUT_MS });
+    const answer = await callJson(nodeId, { method: 'POST', path: '/api/ling/node/outbox/ack', body: { ids }, timeoutMs: OUTBOX_TIMEOUT_MS });
     if (!ackSchema.safeParse(answer).success) throw new Error('the machine did not confirm the outbox acknowledgement');
   };
 
@@ -48,7 +48,7 @@ export function createOutboxReader({ host, delegations, pendingWorkflowNodes, ca
     await delegations.load();
     let cursor: string | null = null;
     do {
-      const path = '/api/openchamber/node/outbox' + (cursor === null ? '' : `?after=${encodeURIComponent(cursor)}`);
+      const path = '/api/ling/node/outbox' + (cursor === null ? '' : `?after=${encodeURIComponent(cursor)}`);
       const listed = listSchema.safeParse(await callJson(nodeId, { method: 'GET', path, timeoutMs: OUTBOX_TIMEOUT_MS }));
       if (!listed.success) throw new Error('the outbox answer is not a list');
       const handled: string[] = [];

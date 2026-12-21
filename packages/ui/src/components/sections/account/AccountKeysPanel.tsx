@@ -9,7 +9,7 @@ import { failureText, useEnrolmentFlows } from '@/hooks/useEnrolmentFlows';
 import { cancelAccountKeysPrompt, type AccountKeysPrompt } from '@/lib/account/accountKeysPrompt';
 import type { StorageRequestError } from '@/lib/account/storage';
 import { useI18n } from '@/lib/i18n';
-import { useOpenChamberAccountStore } from '@/stores/useOpenChamberAccountStore';
+import { useLingAccountStore } from '@/stores/useLingAccountStore';
 
 import { EnrolmentCodePanel, JoinStorage } from './storage/JoinStorage';
 import { problemText } from './storage/keysProblem';
@@ -20,7 +20,7 @@ export const AccountKeysPanel: React.FC<{ prompt: AccountKeysPrompt }> = ({ prom
   const { accountId } = prompt;
   const storage = useAccountStorage(true);
   const keys = storage.keys?.find((entry) => entry.accountId === accountId) ?? null;
-  const email = useOpenChamberAccountStore((state) => (state.status?.available ? state.status.accounts.find((account) => account.id === accountId)?.email ?? '' : ''));
+  const email = useLingAccountStore((state) => (state.status?.available ? state.status.accounts.find((account) => account.id === accountId)?.email ?? '' : ''));
   const [kit, setKit] = useAccountStorageDraft(storage.backend, keys);
   const [kitError, setKitError] = React.useState<string | null>(null);
   const { busy, run, canScan, scanToJoin } = useEnrolmentFlows(storage, keys);

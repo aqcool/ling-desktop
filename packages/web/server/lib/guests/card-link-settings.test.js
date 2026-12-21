@@ -36,7 +36,7 @@ const installed = async (tools = [linkTool]) => {
   await fs.writeFile(path.join(packageRoot, 'main.js'), 'void 0;');
   const app = express();
   const onGuestsChanged = vi.fn();
-  registerGuestRoutes(app, { openchamberDataDir: root, resolveGitBinaryForSpawn: () => 'git', onGuestsChanged });
+  registerGuestRoutes(app, { lingDataDir: root, resolveGitBinaryForSpawn: () => 'git', onGuestsChanged });
   await request(app).post('/api/guests').send({ path: packageRoot }).expect(201);
   onGuestsChanged.mockClear();
   const save = (settings) => request(app).put('/api/guests/tracker-test/settings').send(settings).expect(200);

@@ -9,13 +9,13 @@ import { createFixtureDir, serveFixture } from './fixture-page.mjs';
 
 let chrome;
 try {
-  chrome = resolveChrome(process.env.OPENCHAMBER_TEST_CHROME);
+  chrome = resolveChrome(process.env.LING_TEST_CHROME);
 } catch (error) {
-  if (process.env.OPENCHAMBER_TEST_CHROME) throw error;
+  if (process.env.LING_TEST_CHROME) throw error;
 }
 
 // happy-dom has no layout, so it cannot tell where a scroller stands or whether the composer still fits.
-test('background commands strip', { skip: !chrome && 'Set OPENCHAMBER_TEST_CHROME to run the browser regression', timeout: 120_000 }, async (t) => {
+test('background commands strip', { skip: !chrome && 'Set LING_TEST_CHROME to run the browser regression', timeout: 120_000 }, async (t) => {
   const fixture = createFixtureDir('background-shells-strip');
   writeFileSync(path.join(fixture, 'index.html'), '<!doctype html><html><body style="margin:0"><div id="chat" style="height:100dvh;display:flex;flex-direction:column"><div style="flex:1;min-height:0"></div><div id="host"></div><div id="composer" style="height:96px;flex:none"></div></div><script type="module" src="/fixture.tsx"></script></body></html>');
   writeFileSync(path.join(fixture, 'fixture.tsx'), `

@@ -1,4 +1,4 @@
-import type { AccountLink } from '@openchamber/account-core';
+import type { AccountLink } from '@ling/account-core';
 import { create } from 'zustand';
 
 type AccountLinkState = { link: AccountLink | null; put: (link: AccountLink) => void; take: () => AccountLink | null };

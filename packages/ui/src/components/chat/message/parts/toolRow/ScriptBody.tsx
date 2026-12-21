@@ -2,7 +2,7 @@ import React from 'react';
 import { HighlightedCode } from '@/components/code/HighlightedCode';
 import { Icon } from '@/components/icon/Icon';
 import { useI18n } from '@/lib/i18n';
-import { executeScript, isOpenChamberTool, isShellTool } from '@/lib/opencode/tools';
+import { executeScript, isLingTool, isShellTool } from '@/lib/opencode/tools';
 import { dispatchInput, type ScriptCall } from '@/lib/opencode/script-calls';
 import { optionalText } from '@/lib/opencode/toolInputSchemas';
 import type { ToolInput, ToolPart } from '@/lib/opencode/model';
@@ -10,7 +10,7 @@ import { resolveGlobalSessionDirectory, useGlobalSessionsStore } from '@/stores/
 import { FOLD_DURATION_S, HeightMotion, prefersReducedMotion } from '../../../engine/heightMotion';
 import { BlockBody } from '../BlockLine';
 import { QuietAction, SessionLinkRow } from '../ToolResultParts';
-import { dispatchedSchema, parseOpenChamberEnvelope } from '../openChamberToolEnvelope';
+import { dispatchedSchema, parseLingEnvelope } from '../lingToolEnvelope';
 import { getToolIcon } from '../toolPresentation';
 import { callFailed, callLabel, scriptPresentation } from './scriptPresentation';
 import { CODE_TAG_PROPS, TOOL_COLLAPSED_CUSTOM_STYLE, TOOL_ROW_DESCRIPTION_CLASS } from './toolRowStyles';
@@ -83,7 +83,7 @@ export function ScriptDetails({ input, code, result }: { input?: ToolInput; code
 function Dispatch({ call, output }: { call: ScriptCall; output?: string }) {
     const { t } = useI18n();
     const sent = dispatchInput(call);
-    const envelope = parseOpenChamberEnvelope(output);
+    const envelope = parseLingEnvelope(output);
     const reply = envelope && envelope.action === sent?.action ? envelope : null;
     const parsed = dispatchedSchema.safeParse(reply?.data);
     const target = parsed.success && (sent?.action !== 'session.send' || parsed.data.sessionId === sent.id) ? parsed.data : undefined;
@@ -151,7 +151,7 @@ export function ScriptBody({ part, directory, result, changes, onInspect }: {
     const output = 'output' in part.state ? part.state.output : undefined;
     const dispatch = single && dispatchInput(single);
     const command = single && isShellTool(single.tool) ? optionalText.parse(single.input.command) : undefined;
-    const unstructured = single && isOpenChamberTool(single.tool) && !parseOpenChamberEnvelope(output);
+    const unstructured = single && isLingTool(single.tool) && !parseLingEnvelope(output);
     const showFailure = single && callFailed(single) && unstructured && output !== 'true' && output !== 'false';
     const hideOutput = !error && !showFailure && (dispatch || calls.length > 1 || unstructured);
     const limit = 8;

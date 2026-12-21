@@ -1,11 +1,11 @@
 {
-  description = "OpenChamber — web UI for OpenCode sessions";
+  description = "Ling — web UI for OpenCode sessions";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     bun2nix.url = "github:nix-community/bun2nix";
     bun2nix.inputs.nixpkgs.follows = "nixpkgs";
-    # OpenCode CLI, pinned to the tag matching OpenChamber's OpenCode 2.x
+    # OpenCode CLI, pinned to the tag matching Ling's OpenCode 2.x
     # requirement. Keep in sync with packages/electron/package.json
     # (devDependencies."@opencode/server", the OpenCode the release desktop
     # bundles) and the @opencode/client pin. Bump all together.
@@ -13,7 +13,7 @@
     # compiles, then exits on start with "Export named 'extension' not found
     # in module 'ws'" (its ws workaround, anomalyco/opencode#61518), so keep
     # nixpkgs on Bun 1.4.4 or newer.
-    opencode.url = "github:anomalyco/opencode/v2.6.4";
+    opencode.url = "github:anomalyco/opencode/v2.6.6";
   };
 
   outputs =
@@ -37,7 +37,7 @@
     in
     {
       overlays.default = final: _prev: {
-        openchamber = self.packages.${final.system}.openchamber;
+        ling = self.packages.${final.system}.ling;
       };
 
       packages = nixpkgs.lib.genAttrs systems (
@@ -101,42 +101,42 @@
               );
         in
         (rec {
-          openchamber = pkgs.callPackage ./nix/package.nix {
+          ling = pkgs.callPackage ./nix/package.nix {
             inherit self version;
             bun2nix = bun2nix.packages.${system}.default;
             opencodeCli = opencode-cli;
           };
-          openchamber-desktop = pkgs.callPackage ./nix/gui.nix {
+          ling-desktop = pkgs.callPackage ./nix/gui.nix {
             inherit self version;
             notifier = if pkgs.stdenv.hostPlatform.isLinux then pkgs.callPackage ./nix/notifier.nix { inherit self version; } else null;
             opencodeCli = opencode-cli;
-            src = openchamber.passthru.src;
-            openchamberCore = openchamber.passthru.core;
+            src = ling.passthru.src;
+            lingCore = ling.passthru.core;
             inherit electron;
           };
-          gui = openchamber-desktop;
-          default = openchamber;
+          gui = ling-desktop;
+          default = ling;
         }
         // nixpkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
-          openchamber-notifier = pkgs.callPackage ./nix/notifier.nix { inherit self version; };
+          ling-notifier = pkgs.callPackage ./nix/notifier.nix { inherit self version; };
         })
         // {
-          # The pinned OpenCode CLI that OpenChamber's Nix packages run, exposed
+          # The pinned OpenCode CLI that Ling's Nix packages run, exposed
           # on its own so hosts can use the same 2.x build as the system opencode.
           opencode-cli = opencode-cli;
         }
       );
 
       apps = nixpkgs.lib.genAttrs systems (system: rec {
-        openchamber = {
+        ling = {
           type = "app";
-          program = "${self.packages.${system}.openchamber}/bin/openchamber";
+          program = "${self.packages.${system}.ling}/bin/ling";
         };
         gui = {
           type = "app";
-          program = "${self.packages.${system}.openchamber-desktop}/bin/openchamber-desktop";
+          program = "${self.packages.${system}.ling-desktop}/bin/ling-desktop";
         };
-        default = openchamber;
+        default = ling;
       });
 
       formatter = nixpkgs.lib.genAttrs systems (
@@ -162,8 +162,8 @@
       );
 
       nixosModules = {
-        openchamber = import ./nix/module.nix self;
-        default = self.nixosModules.openchamber;
+        ling = import ./nix/module.nix self;
+        default = self.nixosModules.ling;
       };
     };
 }

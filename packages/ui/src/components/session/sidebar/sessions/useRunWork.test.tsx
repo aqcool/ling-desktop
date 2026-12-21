@@ -73,7 +73,7 @@ test('a run without a fusion opens its overview in a session tab from the VS Cod
       <RuntimeAPIContext.Provider value={api}><I18nProvider><Row /></I18nProvider></RuntimeAPIContext.Provider>,
     ));
     await act(async () => container.querySelector('button')?.click());
-    expect(commands).toEqual([['openchamber.openSessionInEditor', 'ses_lane_1', undefined, { runKey: 'run-a' }]]);
+    expect(commands).toEqual([['ling.openSessionInEditor', 'ses_lane_1', undefined, { runKey: 'run-a' }]]);
   } finally {
     await act(async () => root.unmount());
     for (const key of Object.keys(globals)) {

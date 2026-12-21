@@ -316,9 +316,9 @@ describe('relay host-client integration', () => {
     expect(result.status).toBe(200);
     for (const role of ['host-control', 'host-data']) {
       expect(relay.state.apps.get(role)).toEqual({
-        appId: 'openchamber',
+        appId: 'ling',
         appVersion: expect.stringMatching(/^\d+\.\d+\.\d+/),
-        platform: process.env.OPENCHAMBER_RUNTIME || 'web',
+        platform: process.env.LING_RUNTIME || 'web',
       });
     }
     expect(result.body.ok).toBe(true);

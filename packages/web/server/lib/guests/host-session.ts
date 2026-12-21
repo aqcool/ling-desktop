@@ -1,7 +1,7 @@
-import { resolveIntegrationAuth } from '@openchamber/sdk';
+import { resolveIntegrationAuth } from '@ling/sdk';
 
 import { GuestOAuthError, toPublicGuestAuth } from './oauth.js';
-import type { IntegrationContribution } from '@openchamber/sdk';
+import type { IntegrationContribution } from '@ling/sdk';
 import type { TrackerRegistry } from '../trackers/tracker-contract.js';
 import type { GuestAuthEntry } from './auth-store.js';
 import type { GuestRecord } from './contracts.js';

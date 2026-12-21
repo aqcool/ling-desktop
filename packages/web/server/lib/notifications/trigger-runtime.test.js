@@ -11,7 +11,7 @@ import { sealPushContent } from './push-seal.js';
  * v2 splits a turn: the step start names agent and model, the step end
  * carries the finish. What is pinned here: the finish is announced with the
  * agent and model from the start, a user abort announces nothing, and an
- * active goal (which lives in OpenChamber's own metadata) silences the push.
+ * active goal (which lives in Ling's own metadata) silences the push.
  */
 const makeRuntime = ({ metadata = {}, settings = {}, isInAutoReview, isAnyUiVisible, isAnyInteractiveClientVisible = () => true } = {}) => {
   const emitDesktopNotification = vi.fn(() => true);
@@ -135,9 +135,9 @@ describe('ready notification on v2 step events', () => {
     expect(emitDesktopNotification).not.toHaveBeenCalled();
   });
 
-  it('stays quiet while a goal from OpenChamber\'s own metadata is active', async () => {
+  it('stays quiet while a goal from Ling\'s own metadata is active', async () => {
     const { runtime, emitDesktopNotification } = makeRuntime({
-      metadata: { openchamber: { goal: { id: 'g', status: 'active', objective: 'x' } } },
+      metadata: { ling: { goal: { id: 'g', status: 'active', objective: 'x' } } },
     });
 
     await runtime.maybeSendPushForTrigger(stepStarted('ses_3', 'msg_3'));
@@ -630,7 +630,7 @@ describe('push content in enterprise mode', () => {
   it('sends only the scenario title and the deep link, on both channels', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     vi.stubGlobal('fetch', vi.fn(async () => Response.json({ data: {} })));
-    process.env.OPENCHAMBER_ENTERPRISE_MODE = 'true';
+    process.env.LING_ENTERPRISE_MODE = 'true';
     try {
       const { runtime, sendPushToAllUiSessions, sendApnsToAllUiSessions } = makePushRuntime();
       await runtime.maybeSendPushForTrigger(stepStarted('ses_e', 'msg_e'));
@@ -643,7 +643,7 @@ describe('push content in enterprise mode', () => {
       expect(sendApnsToAllUiSessions.mock.calls[0][0].sealed).toBeUndefined();
       expect(JSON.stringify([web, sendApnsToAllUiSessions.mock.calls[0][0]])).not.toMatch(/billing|customer/);
     } finally {
-      delete process.env.OPENCHAMBER_ENTERPRISE_MODE;
+      delete process.env.LING_ENTERPRISE_MODE;
       vi.unstubAllGlobals();
     }
   });
@@ -669,10 +669,10 @@ describe('push content in enterprise mode', () => {
 
   it('names no reply for a /btw session, so a tap keeps its parent-and-panel landing', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
-    // The /btw marker sits only in the pending legacy record OpenChamber's metadata
+    // The /btw marker sits only in the pending legacy record Ling's metadata
     // read overlays; the raw OpenCode session does not carry it yet.
     vi.stubGlobal('fetch', vi.fn(async () => Response.json({ data: { id: 'ses_b', metadata: {} } })));
-    const readSessionMetadata = async (id) => (id === 'ses_b' ? { openchamber: { kind: 'btw', originalSessionID: 'ses_parent' } } : {});
+    const readSessionMetadata = async (id) => (id === 'ses_b' ? { ling: { kind: 'btw', originalSessionID: 'ses_parent' } } : {});
     try {
       const { runtime, sendPushToAllUiSessions, sendApnsToAllUiSessions } = makePushRuntime({ readSessionMetadata });
       await runtime.maybeSendPushForTrigger(stepStarted('ses_b', 'msg_b'));
@@ -936,7 +936,7 @@ describe('input-needed notification for a page that waits for an answer', () => 
     });
 
     await runtime.maybeSendPushForTrigger({
-      type: 'openchamber:page-waiting',
+      type: 'ling:page-waiting',
       properties: { sessionID: 'ses_1', directory: '/repo', page: { id: 'call_1', title: 'Pick a session row layout' } },
     });
     await vi.advanceTimersByTimeAsync(600);
@@ -963,7 +963,7 @@ describe('input-needed notification for a page that waits for an answer', () => 
       isAnyInteractiveClientVisible: () => false,
     });
 
-    await runtime.maybeSendPushForTrigger({ type: 'openchamber:page-waiting', properties: { sessionID: 'ses_1', page: { id: 'call_1', title: 'Pick' } } });
+    await runtime.maybeSendPushForTrigger({ type: 'ling:page-waiting', properties: { sessionID: 'ses_1', page: { id: 'call_1', title: 'Pick' } } });
     await vi.advanceTimersByTimeAsync(600);
     vi.useRealTimers();
 
@@ -1222,7 +1222,7 @@ describe('notifications for a chat of an isolated space', () => {
   it('stays quiet while a goal in the space\'s own record is active', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     const { runtime, emitDesktopNotification } = makeSpaceRuntime({
-      inside: insideAnswers({ metadata: { openchamber: { goal: { id: 'g', status: 'active', objective: 'x' } } } }),
+      inside: insideAnswers({ metadata: { ling: { goal: { id: 'g', status: 'active', objective: 'x' } } } }),
     });
 
     await runtime.maybeSendPushForTrigger(stepStarted(SESSION, 'msg_1'), { spaceId: SPACE });
@@ -1408,9 +1408,9 @@ describe('clearing a pushed notification once its cause is handled', () => {
     };
     const { runtime, clearApnsNotifications } = makeClearRuntime({ openPushTagsStore });
     const records = {
-      ses_1: { id: 'ses_1', metadata: { openchamber: { kind: 'workflow-agent', parentID: 'ses_parent' } } },
+      ses_1: { id: 'ses_1', metadata: { ling: { kind: 'workflow-agent', parentID: 'ses_parent' } } },
       ses_nested: { id: 'ses_nested', parentID: 'ses_1' },
-      ses_operator: { id: 'ses_operator', metadata: { openchamber: { kind: 'operator-child', parentID: 'ses_nested' } } },
+      ses_operator: { id: 'ses_operator', metadata: { ling: { kind: 'operator-child', parentID: 'ses_nested' } } },
       ses_other: { id: 'ses_other' },
     };
     const fetchRecord = vi.fn(async (url) => {

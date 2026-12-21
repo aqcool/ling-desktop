@@ -13,7 +13,7 @@ const answerAs = (serverId, path, candidates) => {
   if (path === '/health') return { serverId };
   if (path === '/api/client-auth/pairing/redeem') return { ...hubClient, clientToken: 'oc_client_hub' };
   if (path === '/api/client-auth/clients') return { ...hubClient, token: 'oc_client_hub' };
-  if (path === '/api/openchamber/node/status') return status(serverId);
+  if (path === '/api/ling/node/status') return status(serverId);
   return { candidates };
 };
 
@@ -57,10 +57,10 @@ const fakeRelay = (allowed) => {
 const enrollment = (relay) => createNodeEnrollment({
   hubIdentity: async () => ({ serverId: 'hub-server', label: 'hub', version: '9.9.9' }),
   context: { controlDirectory: null, relay },
-  installSpec: () => '@openchamber/web',
+  installSpec: () => '@ling/web',
 });
 
-const linkWith = (candidates) => `openchamber://connect?v=2&p=${Buffer.from(JSON.stringify({ v: 2, pairingId: 'p1', secret: 's1', candidates })).toString('base64url')}`;
+const linkWith = (candidates) => `ling://connect?v=2&p=${Buffer.from(JSON.stringify({ v: 2, pairingId: 'p1', secret: 's1', candidates })).toString('base64url')}`;
 
 describe('enrollment', () => {
   it('redeems once at a working address while an earlier direct address is still silent', async () => {
@@ -71,7 +71,7 @@ describe('enrollment', () => {
       const link = linkWith([{ type: 'lan', url: `http://127.0.0.1:${silent.address().port}`, priority: 1 }, { type: 'lan', url: good.url, priority: 2 }]);
       const result = await enrollment(fakeRelay(false)).enroll({ method: 'pairing', link });
       expect(result.route.url).toBe(good.url);
-      expect(good.seen.map(({ path }) => path)).toEqual(['/health', '/api/client-auth/pairing/redeem', '/api/openchamber/node/status']);
+      expect(good.seen.map(({ path }) => path)).toEqual(['/health', '/api/client-auth/pairing/redeem', '/api/ling/node/status']);
       result.connection.close();
     } finally {
       silent.closeAllConnections();
@@ -134,7 +134,7 @@ describe('enrollment', () => {
     expect(target.seen.find((entry) => entry.path === '/api/client-auth/clients/hub-exchange')).toEqual({ path: '/api/client-auth/clients/hub-exchange', authorization: 'Bearer oc_client_device', access: 'access' });
   });
 
-  it('reports a saved window whose OpenChamber is too old to exchange as needing an update', async () => {
+  it('reports a saved window whose Ling is too old to exchange as needing an update', async () => {
     const target = await startTarget('srv-old', { knowsHubs: false });
     await expect(enrollment(fakeRelay(false)).link({ name: 'Old', serverId: 'srv-old', windows: [{ window: { hostId: 'host-2', url: target.url }, secrets: { clientToken: 'oc_client_device' } }] }))
       .rejects.toMatchObject({ code: 'needs_update' });

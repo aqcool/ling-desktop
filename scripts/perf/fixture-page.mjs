@@ -13,10 +13,10 @@ export const createFixtureDir = (name, parent = 'tmp') => {
 };
 
 const ALIASES = [
-  { find: '@openchamber/sdk/schemas', replacement: path.join(repo, 'packages/sdk/src/schemas.ts') },
-  { find: '@openchamber/sdk/ui', replacement: path.join(repo, 'packages/sdk/src/ui/index.ts') },
-  { find: '@openchamber/sdk', replacement: path.join(repo, 'packages/sdk/src/index.ts') },
-  { find: '@openchamber/ui', replacement: path.join(repo, 'packages/ui/src') },
+  { find: '@ling/sdk/schemas', replacement: path.join(repo, 'packages/sdk/src/schemas.ts') },
+  { find: '@ling/sdk/ui', replacement: path.join(repo, 'packages/sdk/src/ui/index.ts') },
+  { find: '@ling/sdk', replacement: path.join(repo, 'packages/sdk/src/index.ts') },
+  { find: '@ling/ui', replacement: path.join(repo, 'packages/ui/src') },
   { find: '@', replacement: path.join(repo, 'packages/ui/src') },
 ];
 

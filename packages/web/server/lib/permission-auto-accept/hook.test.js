@@ -27,7 +27,7 @@ const shellEvent = (overrides = {}) => ({
 
 describe('permission hook plugin', () => {
   const loadPlugin = async (limitFiles = [], readPolicy = () => ({ policyError: null })) => {
-    const instanceDir = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-permission-hook-'));
+    const instanceDir = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-permission-hook-'));
     temporaryDirectories.push(instanceDir);
     const directory = await materializePermissionHookPlugin({ fsPromises: fs, path, instanceDir, limitFiles, readPolicy });
     const manifest = JSON.parse(await fs.readFile(path.join(directory, 'package.json'), 'utf8'));
@@ -50,18 +50,18 @@ describe('permission hook plugin', () => {
   };
 
   const withCallbackEnv = async (run, present = true) => {
-    const saved = { url: process.env.OPENCHAMBER_AGENT_TOOL_URL, token: process.env.OPENCHAMBER_AGENT_TOOL_TOKEN };
+    const saved = { url: process.env.LING_AGENT_TOOL_URL, token: process.env.LING_AGENT_TOOL_TOKEN };
     if (present) {
-      process.env.OPENCHAMBER_AGENT_TOOL_URL = 'http://127.0.0.1:4100/api/openchamber/agent-tool';
-      process.env.OPENCHAMBER_AGENT_TOOL_TOKEN = 'token';
+      process.env.LING_AGENT_TOOL_URL = 'http://127.0.0.1:4100/api/ling/agent-tool';
+      process.env.LING_AGENT_TOOL_TOKEN = 'token';
     } else {
-      delete process.env.OPENCHAMBER_AGENT_TOOL_URL;
-      delete process.env.OPENCHAMBER_AGENT_TOOL_TOKEN;
+      delete process.env.LING_AGENT_TOOL_URL;
+      delete process.env.LING_AGENT_TOOL_TOKEN;
     }
     try {
       await run();
     } finally {
-      for (const [key, value] of [['OPENCHAMBER_AGENT_TOOL_URL', saved.url], ['OPENCHAMBER_AGENT_TOOL_TOKEN', saved.token]]) {
+      for (const [key, value] of [['LING_AGENT_TOOL_URL', saved.url], ['LING_AGENT_TOOL_TOKEN', saved.token]]) {
         if (value === undefined) delete process.env[key];
         else process.env[key] = value;
       }
@@ -95,7 +95,7 @@ describe('permission hook plugin', () => {
   });
 
   it('runs a mode the policy file does not allow as Ask, reads the file on every action, and allows only Ask when it is broken', async () => {
-    const limitsDir = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-permission-limits-'));
+    const limitsDir = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-permission-limits-'));
     temporaryDirectories.push(limitsDir);
     const policyFile = path.join(limitsDir, 'policy.json');
     const spaceFile = path.join(limitsDir, 'permission-default.json');
@@ -169,7 +169,7 @@ describe('permission hook plugin', () => {
       await evaluate(held);
       expect(held).toMatchObject({ effect: 'ask', message: 'Held by safety net · git_history' });
       const [url, init] = fetchMock.mock.calls[0];
-      expect(url).toBe('http://127.0.0.1:4100/api/openchamber/permission-evaluate');
+      expect(url).toBe('http://127.0.0.1:4100/api/ling/permission-evaluate');
       expect(init.headers.authorization).toBe('Bearer token');
       expect(JSON.parse(init.body)).toEqual({
         sessionID: 'ses_child', agent: 'build', action: 'shell', resources: ['git status', 'head -3'],
@@ -224,7 +224,7 @@ describe('permission evaluate route', () => {
     registerPermissionEvaluateRoute(app, express, { authorizeRequest: (req) => req.headers.authorization === 'Bearer token', evaluate });
     return app;
   };
-  const ROUTE = '/api/openchamber/permission-evaluate';
+  const ROUTE = '/api/ling/permission-evaluate';
 
   it('refuses a caller without the managed child token, and a malformed event', async () => {
     const evaluate = vi.fn();

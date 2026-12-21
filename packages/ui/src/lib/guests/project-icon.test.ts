@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test } from 'bun:test';
-import { GUEST_PROJECT_ICON_MAX_BYTES } from '@openchamber/sdk';
+import { GUEST_PROJECT_ICON_MAX_BYTES } from '@ling/sdk';
 
 import type { ProjectEntry } from '@/lib/api/types';
 import { useProjectsStore } from '@/stores/useProjectsStore';

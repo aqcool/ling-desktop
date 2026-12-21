@@ -34,7 +34,7 @@ const buildSession = (id: string, directory: string): Session => ({
 const buildBtwFork = (parentId: string, directory: string): Session => ({
   ...buildSession(BTW_FORK_ID, directory),
   parentID: parentId,
-  metadata: { openchamber: { kind: 'btw', originalSessionID: parentId } },
+  metadata: { ling: { kind: 'btw', originalSessionID: parentId } },
 });
 
 const useSessions = (sessions: Session[]): void => {
@@ -114,7 +114,7 @@ describe('openSessionFromRoute', () => {
         if (request.headers.get('x-opencode-directory') !== (scope ? encodeURIComponent(scope) : null)) {
           return Response.json({ _tag: 'SessionNotFoundError', sessionID: id, message: 'no such session' }, { status: 404 });
         }
-        const metadata = { openchamber: { pinned: { at: 1 } } };
+        const metadata = { ling: { pinned: { at: 1 } } };
         return Response.json({ data: { ...buildSession(id, to), location: { directory: to }, metadata } });
       });
       try {

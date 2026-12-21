@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import { OPENCHAMBER_SDK_CHANNEL } from './api-version.ts';
+import { LING_SDK_CHANNEL } from './api-version.ts';
 import type { HostMessage } from './contract.ts';
 import { connectHost } from './host.ts';
 import { createFrame } from '../test-support/host-frame.ts';
@@ -10,7 +10,7 @@ test('project knowledge guards ids and returns only the requested results', asyn
   const guest = createFrame();
   const host = connectHost({ target: guest, acceptSource: () => true });
   const reply = (message: Omit<Extract<HostMessage, { type: 'result' }>, 'channel' | 'v' | 'type'>) =>
-    guest.dispatch(new MessageEvent('message', { data: { channel: OPENCHAMBER_SDK_CHANNEL, v: 1, type: 'result', ...message } }));
+    guest.dispatch(new MessageEvent('message', { data: { channel: LING_SDK_CHANNEL, v: 1, type: 'result', ...message } }));
   await expect(host.listKnowledge(' ')).rejects.toMatchObject({ code: 'HOST_REJECTED' });
   for (const offset of [-1, 0.5, Number.POSITIVE_INFINITY, Number.MAX_SAFE_INTEGER + 1]) {
     await expect(host.listKnowledge('p1', { plansOffset: offset })).rejects.toMatchObject({ code: 'HOST_REJECTED' });
@@ -46,7 +46,7 @@ test('knowledge subscriptions only deliver their project and release on unsubscr
   const guest = createFrame();
   const host = connectHost({ target: guest, acceptSource: () => true });
   const updates: string[] = [];
-  const envelope = { channel: OPENCHAMBER_SDK_CHANNEL, v: 1 } as const;
+  const envelope = { channel: LING_SDK_CHANNEL, v: 1 } as const;
   const dispatch = (data: HostMessage) => guest.dispatch(new MessageEvent('message', { data }));
   const subscription = host.onKnowledge('p1', (snapshot) => updates.push(snapshot.state));
   const call = guest.posted.at(-1);

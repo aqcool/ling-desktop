@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import express from 'express';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { SOURCE_CONTROL_OUTBOUND_PATH, createSourceControlForge, OPENCHAMBER_HOST_CALLBACK_URL } from '@openchamber/sdk';
+import { SOURCE_CONTROL_OUTBOUND_PATH, createSourceControlForge, OPENCHAMBER_HOST_CALLBACK_URL } from '@ling/sdk';
 import { startFakeForge } from '../../../../sdk/examples/source-control-provider/fake-forge.ts';
 import { listInstalledGuests } from '../guests/catalog.js';
 import { hostCallbackUrl, setHostCallbackRoute, stopHostCallbackListener } from '../guests/host-callback.js';
@@ -114,8 +114,8 @@ beforeAll(async () => {
     emitChanged: () => { changes += 1; },
   });
   registerGuestRoutes(app, {
-    openchamberDataDir: dataDir,
-    openchamberVersion: '99.0.0',
+    lingDataDir: dataDir,
+    lingVersion: '99.0.0',
     resolveGitBinaryForSpawn: () => 'git',
     resolveOptionalProjectDirectory: async () => null,
     getSmallModelService: () => null,
@@ -337,7 +337,7 @@ describe('an extension as a Git host, end to end', () => {
 
   it('enterprise mode turned on at runtime stops the extension at its next call', async () => {
     expect((await read('/issues/list')).status).toBe(200);
-    process.env.OPENCHAMBER_ENTERPRISE_MODE = '1';
+    process.env.LING_ENTERPRISE_MODE = '1';
     try {
       const refused = await read('/issues/list');
       expect(refused.status).not.toBe(200);
@@ -345,7 +345,7 @@ describe('an extension as a Git host, end to end', () => {
         expect((await request('GET', '/api/source-control/providers')).body.providers.map(({ id }) => id)).not.toContain(PROVIDER);
       });
     } finally {
-      delete process.env.OPENCHAMBER_ENTERPRISE_MODE;
+      delete process.env.LING_ENTERPRISE_MODE;
     }
     await extensionProviders.reconcile();
     expect((await read('/issues/list')).status).toBe(200);
@@ -385,7 +385,7 @@ describe('a service-owned source-control login through the running host', () => 
     manifest.openchamber.contributes.service.entry = 'main.js';
     const contribution = manifest.openchamber.contributes.sourceControl;
     delete contribution.token;
-    contribution.login = { kind: 'service', hint: 'Run forge auth login on the OpenChamber server' };
+    contribution.login = { kind: 'service', hint: 'Run forge auth login on the Ling server' };
     fs.writeFileSync(path.join(packageRoot, 'package.json'), JSON.stringify(manifest));
     const build = spawnSync('bun', [fileURLToPath(new URL('../../../../sdk/scripts/bundle-guest.ts', import.meta.url)), '--node',
       fileURLToPath(new URL('./test-support/service-login.ts', import.meta.url)), path.join(packageRoot, 'main.js')], { encoding: 'utf8' });

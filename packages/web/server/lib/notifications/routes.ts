@@ -355,7 +355,7 @@ export const registerNotificationRoutes = (app: {
 
     try {
       writeSseEvent(res, {
-        type: 'openchamber:notification-stream-ready',
+        type: 'ling:notification-stream-ready',
         properties: { uiToken },
       });
       flushSse();

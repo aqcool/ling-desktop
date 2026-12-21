@@ -78,7 +78,7 @@ describe('rehypeTextDirection in the markdown pipeline', () => {
 
   test('code and URLs do not count toward the direction', () => {
     expect(render('عدّل `useEffect` و `useMemo` و `useState` هنا').querySelector('p')?.getAttribute('dir')).toBe('rtl');
-    expect(render('راجع https://github.com/openchamber/openchamber/pull/6590 الآن').querySelector('p')?.getAttribute('dir')).toBe('rtl');
+    expect(render('راجع https://github.com/ling/ling/pull/6590 الآن').querySelector('p')?.getAttribute('dir')).toBe('rtl');
   });
 
   test('tables resolve independently by their prose, excluding code', () => {

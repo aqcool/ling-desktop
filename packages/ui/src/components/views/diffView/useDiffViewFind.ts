@@ -212,7 +212,7 @@ export function useDiffViewFind({
         cancelScrollHold();
         expandStackedFile(rowPath);
         scrollToFile(rowPath);
-    }, [activeDiffScope, cancelScrollHold, displayFile, expandStackedFile, findKeyOf, isTreeMode, scrollToFile]);
+    }, [activeDiffScope, cancelScrollHold, displayFile, expandStackedFile, findKeyOf, isTreeMode, scrollToFile, setDisplayFile, setDisplayFileStaged]);
     const revealFindMatch = React.useCallback((match: { filePath: string }) => {
         setFindReveal((previous) => ({ key: match.filePath, nonce: (previous?.nonce ?? 0) + 1 }));
         revealLocation(match);

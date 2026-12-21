@@ -85,7 +85,7 @@ it is grouped, priced and drawn.
   projects, with the failure in the section's status line. A failed read keeps
   what is shown. A runtime switch drops the history and the open page reads
   it again from the new runtime; a run started for the old runtime stops at
-  its next step. VS Code has no OpenChamber server and shows no History
+  its next step. VS Code has no ling server and shows no History
   section. The History section stays on screen while the live report loads.
 - The project grouping names `global` "Without a project" and `chats` "Chats";
   other keys take the sidebar project's label, else the folder name.

@@ -62,7 +62,7 @@ export interface SessionFoldersApp {
 export interface SessionFoldersDependencies {
   fsPromises: Pick<typeof import('node:fs/promises'), 'mkdir' | 'readFile' | 'writeFile' | 'rename' | 'unlink'>;
   path: Pick<typeof import('node:path'), 'join' | 'dirname'>;
-  openchamberDataDir: string;
+  lingDataDir: string;
   onChanged?: ((updatedAt: number) => void) | undefined;
   onRedirectsChanged?: ((updatedAt: number) => void) | undefined;
   now?: (() => number) | undefined;

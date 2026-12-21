@@ -1,0 +1,13 @@
+{
+  "name": "@ling/computer-use",
+  "private": true,
+  "type": "module",
+  "version": "0.0.0",
+  "scripts": {
+    "test": "node --test src/*.test.mjs",
+    "prepare:driver": "node scripts/prepare.mjs"
+  },
+  "dependencies": {
+    "@trycua/cua-driver": "0.82.1"
+  }
+}

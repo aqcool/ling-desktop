@@ -1,7 +1,7 @@
 import express from 'express';
 import { z } from 'zod';
 
-import { asControlError } from '../openchamber-control/error.js';
+import { asControlError } from '../ling-control/error.js';
 import type { Application, Request } from '../shared/http-contracts.js';
 import type { WorkflowServices } from './services.js';
 import { MAX_WEBHOOK_BODY } from './webhooks/runtime.js';
@@ -67,7 +67,7 @@ const startBodySchema = z.object({
 });
 
 export const registerWorkflowRoutes = (app: Application, runtime: WorkflowServices) => {
-  app.get('/api/openchamber/workflows', async (req, res) => {
+  app.get('/api/ling/workflows', async (req, res) => {
     const query = listQuerySchema.safeParse(req.query);
     if (!query.success) return res.status(400).json({ error: 'sessionId or directory is required' });
     try {
@@ -81,7 +81,7 @@ export const registerWorkflowRoutes = (app: Application, runtime: WorkflowServic
     }
   });
 
-  app.get('/api/openchamber/workflows/saved', async (req, res) => {
+  app.get('/api/ling/workflows/saved', async (req, res) => {
     const query = directoryQuerySchema.safeParse(req.query);
     if (!query.success) return res.status(400).json({ error: 'directory is required' });
     try {
@@ -98,7 +98,7 @@ export const registerWorkflowRoutes = (app: Application, runtime: WorkflowServic
     }
   });
 
-  app.post('/api/openchamber/workflows/saved/triggers', express.json({ limit: '4kb' }), async (req, res) => {
+  app.post('/api/ling/workflows/saved/triggers', express.json({ limit: '4kb' }), async (req, res) => {
     const body = triggersBodySchema.safeParse(req.body);
     if (!body.success) return res.status(400).json({ error: 'directory, name and enabled are required' });
     try {
@@ -111,7 +111,7 @@ export const registerWorkflowRoutes = (app: Application, runtime: WorkflowServic
     }
   });
 
-  app.post('/api/openchamber/workflows/saved/webhook/rotate', express.json({ limit: '4kb' }), async (req, res) => {
+  app.post('/api/ling/workflows/saved/webhook/rotate', express.json({ limit: '4kb' }), async (req, res) => {
     const body = webhookBodySchema.safeParse(req.body);
     if (!body.success) return res.status(400).json({ error: 'directory and name are required' });
     try {
@@ -122,7 +122,7 @@ export const registerWorkflowRoutes = (app: Application, runtime: WorkflowServic
     }
   });
 
-  app.post('/api/openchamber/workflows/saved/webhook/secret', express.json({ limit: '4kb' }), async (req, res) => {
+  app.post('/api/ling/workflows/saved/webhook/secret', express.json({ limit: '4kb' }), async (req, res) => {
     const body = secretBodySchema.safeParse(req.body);
     if (!body.success) return res.status(400).json({ error: 'directory, name and a secret of 8 to 500 characters are required' });
     try {
@@ -133,7 +133,7 @@ export const registerWorkflowRoutes = (app: Application, runtime: WorkflowServic
     }
   });
 
-  app.post('/api/openchamber/workflows/saved/webhook/github', express.json({ limit: '4kb' }), async (req, res) => {
+  app.post('/api/ling/workflows/saved/webhook/github', express.json({ limit: '4kb' }), async (req, res) => {
     const body = webhookBodySchema.safeParse(req.body);
     if (!body.success) return res.status(400).json({ error: 'directory and name are required' });
     try {
@@ -156,7 +156,7 @@ export const registerWorkflowRoutes = (app: Application, runtime: WorkflowServic
     }
   });
 
-  app.post('/api/openchamber/workflows/start', express.json({ limit: '64kb' }), async (req, res) => {
+  app.post('/api/ling/workflows/start', express.json({ limit: '64kb' }), async (req, res) => {
     const body = startBodySchema.safeParse(req.body);
     if (!body.success) return res.status(400).json({ error: 'directory and name are required' });
     try {
@@ -167,7 +167,7 @@ export const registerWorkflowRoutes = (app: Application, runtime: WorkflowServic
     }
   });
 
-  app.get<unknown, { runId: string }>('/api/openchamber/workflows/:runId', async (req, res) => {
+  app.get<unknown, { runId: string }>('/api/ling/workflows/:runId', async (req, res) => {
     const query = detailQuerySchema.safeParse(req.query);
     if (!query.success) return res.status(400).json({ error: 'scriptDirectory, when given, is a folder' });
     try {
@@ -178,7 +178,7 @@ export const registerWorkflowRoutes = (app: Application, runtime: WorkflowServic
     }
   });
 
-  app.get<unknown, { runId: string; key: string }>('/api/openchamber/workflows/:runId/agents/:key', async (req, res) => {
+  app.get<unknown, { runId: string; key: string }>('/api/ling/workflows/:runId/agents/:key', async (req, res) => {
     try {
       return res.json(await runtime.agentDetail({ runId: req.params.runId, key: req.params.key }));
     } catch (error) {
@@ -187,7 +187,7 @@ export const registerWorkflowRoutes = (app: Application, runtime: WorkflowServic
     }
   });
 
-  app.delete<unknown, { runId: string }>('/api/openchamber/workflows/:runId', async (req, res) => {
+  app.delete<unknown, { runId: string }>('/api/ling/workflows/:runId', async (req, res) => {
     try {
       return res.json(await runtime.remove({ runId: req.params.runId }));
     } catch (error) {
@@ -196,7 +196,7 @@ export const registerWorkflowRoutes = (app: Application, runtime: WorkflowServic
     }
   });
 
-  app.post<unknown, { runId: string }>('/api/openchamber/workflows/:runId/answer', express.json({ limit: '32kb' }), async (req, res) => {
+  app.post<unknown, { runId: string }>('/api/ling/workflows/:runId/answer', express.json({ limit: '32kb' }), async (req, res) => {
     const body = answerBodySchema.safeParse(req.body);
     if (!body.success) return res.status(400).json({ error: 'key is required, with a choice or a note' });
     try {
@@ -207,7 +207,7 @@ export const registerWorkflowRoutes = (app: Application, runtime: WorkflowServic
     }
   });
 
-  app.post<unknown, { runId: string }>('/api/openchamber/workflows/:runId/rerun', express.json({ limit: '64kb' }), async (req, res) => {
+  app.post<unknown, { runId: string }>('/api/ling/workflows/:runId/rerun', express.json({ limit: '64kb' }), async (req, res) => {
     const body = rerunBodySchema.safeParse(req.body ?? {});
     if (!body.success) return res.status(400).json({ error: 'scriptDirectory is a folder and args is JSON' });
     try {
@@ -218,7 +218,7 @@ export const registerWorkflowRoutes = (app: Application, runtime: WorkflowServic
     }
   });
 
-  app.post<unknown, { runId: string; action: string }>('/api/openchamber/workflows/:runId/:action', express.json({ limit: '4kb' }), async (req, res) => {
+  app.post<unknown, { runId: string; action: string }>('/api/ling/workflows/:runId/:action', express.json({ limit: '4kb' }), async (req, res) => {
     const { runId, action } = req.params;
     if (!isWorkflowAction(action)) return res.status(404).json({ error: `Unknown workflow action: ${action}` });
     try {

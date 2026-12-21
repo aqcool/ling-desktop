@@ -17,7 +17,7 @@ type ProbeResult = {
   summary: string;
 };
 
-type OpenChamberHealthSnapshot = {
+type LingHealthSnapshot = {
   openCodePort?: unknown;
   openCodeRunning?: unknown;
   openCodeSecureConnection?: unknown;
@@ -36,7 +36,7 @@ type OpenChamberHealthSnapshot = {
   bunBinaryResolved?: unknown;
 };
 
-type OpenChamberOpencodeResolution = {
+type LingOpencodeResolution = {
   configured?: unknown;
   resolved?: unknown;
   resolvedDir?: unknown;
@@ -174,7 +174,7 @@ export const buildOpenCodeStatusReport = async (): Promise<string> => {
   const apiBase = urls.api('/api/');
 
 
-  const openChamberHealth: OpenChamberHealthSnapshot | null = await (async () => {
+  const lingHealth: LingHealthSnapshot | null = await (async () => {
     if (!healthUrl) return null;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 5000);
@@ -187,7 +187,7 @@ export const buildOpenCodeStatusReport = async (): Promise<string> => {
       if (!resp.ok) return null;
       const json = (await resp.json().catch(() => null)) as unknown;
       if (!json || typeof json !== 'object' || Array.isArray(json)) return null;
-      return json as OpenChamberHealthSnapshot;
+      return json as LingHealthSnapshot;
     } catch {
       return null;
     } finally {
@@ -195,8 +195,8 @@ export const buildOpenCodeStatusReport = async (): Promise<string> => {
     }
   })();
 
-  const openChamberOpencodeResolutionResult: {
-    data: OpenChamberOpencodeResolution | null;
+  const lingOpencodeResolutionResult: {
+    data: LingOpencodeResolution | null;
     status: number | null;
     error: string | null;
   } = await (async () => {
@@ -228,7 +228,7 @@ export const buildOpenCodeStatusReport = async (): Promise<string> => {
       if (!json || typeof json !== 'object' || Array.isArray(json)) {
         return { data: null, status: resp.status, error: `invalid json-shape content-type=${contentType}` };
       }
-      return { data: json as OpenChamberOpencodeResolution, status: resp.status, error: null };
+      return { data: json as LingOpencodeResolution, status: resp.status, error: null };
     } catch (error) {
       return {
         data: null,
@@ -287,21 +287,21 @@ export const buildOpenCodeStatusReport = async (): Promise<string> => {
   lines.push(`Directory: ${directory || '(none)'}`);
   lines.push(`Platform: ${platform}`);
 
-  const runtimeOpenCodePort = normalizePort(openChamberHealth?.openCodePort);
+  const runtimeOpenCodePort = normalizePort(lingHealth?.openCodePort);
   lines.push(`OpenCode runtime port: ${runtimeOpenCodePort ?? '(unknown)'}`);
-  if (typeof openChamberHealth?.openCodeRunning === 'boolean') {
-    lines.push(`OpenCode runtime running: ${openChamberHealth.openCodeRunning ? 'yes' : 'no'}`);
+  if (typeof lingHealth?.openCodeRunning === 'boolean') {
+    lines.push(`OpenCode runtime running: ${lingHealth.openCodeRunning ? 'yes' : 'no'}`);
   }
-  if (typeof openChamberHealth?.openCodeSecureConnection === 'boolean') {
-    lines.push(`Secure OpenCode connection: ${openChamberHealth.openCodeSecureConnection ? 'true' : 'false'}`);
+  if (typeof lingHealth?.openCodeSecureConnection === 'boolean') {
+    lines.push(`Secure OpenCode connection: ${lingHealth.openCodeSecureConnection ? 'true' : 'false'}`);
   }
-  if (typeof openChamberHealth?.openCodeAuthSource === 'string' && openChamberHealth.openCodeAuthSource.trim()) {
-    lines.push(`OpenCode auth source: ${openChamberHealth.openCodeAuthSource}`);
+  if (typeof lingHealth?.openCodeAuthSource === 'string' && lingHealth.openCodeAuthSource.trim()) {
+    lines.push(`OpenCode auth source: ${lingHealth.openCodeAuthSource}`);
   }
 
-  const lastOpenCodeError = formatUnknown(openChamberHealth?.lastOpenCodeError, '');
-  const managedProcess = isRecord(openChamberHealth?.lastManagedOpenCodeProcess)
-    ? openChamberHealth.lastManagedOpenCodeProcess
+  const lastOpenCodeError = formatUnknown(lingHealth?.lastOpenCodeError, '');
+  const managedProcess = isRecord(lingHealth?.lastManagedOpenCodeProcess)
+    ? lingHealth.lastManagedOpenCodeProcess
     : null;
   const stderrTail = managedProcess && typeof managedProcess.stderrTail === 'string'
     ? managedProcess.stderrTail.trim()
@@ -336,21 +336,21 @@ export const buildOpenCodeStatusReport = async (): Promise<string> => {
   }
 
   const isWindows = /Windows NT/.test(platform);
-  const isDesktop = origin.startsWith('openchamber-ui://');
+  const isDesktop = origin.startsWith('ling-ui://');
   lines.push('');
   lines.push('Log files:');
   lines.push(`- OpenCode: ${opencodeHome ? joinPath(opencodeHome, '.local/share/opencode/log', isWindows) : '<home>/.local/share/opencode/log'} (or $XDG_DATA_HOME/opencode/log when set)`);
   if (isDesktop) {
     const isMacDesktop = /Mac OS X|Macintosh/.test(platform);
     lines.push(`- ling desktop: ${isWindows
-      ? '%APPDATA%\\OpenChamber\\logs\\main.log'
+      ? '%APPDATA%\\Ling\\logs\\main.log'
       : isMacDesktop
-        ? '~/Library/Logs/OpenChamber/main.log'
-        : '~/.config/OpenChamber/logs/main.log'}`);
+        ? '~/Library/Logs/Ling/main.log'
+        : '~/.config/Ling/logs/main.log'}`);
   }
 
   if (typeof window !== 'undefined') {
-    const injected = (window as unknown as { __OPENCHAMBER_MACOS_MAJOR__?: unknown }).__OPENCHAMBER_MACOS_MAJOR__;
+    const injected = (window as unknown as { __LING_MACOS_MAJOR__?: unknown }).__LING_MACOS_MAJOR__;
     if (typeof injected === 'number' && Number.isFinite(injected) && injected > 0) {
       lines.push(`macOS major: ${injected}`);
     }
@@ -361,58 +361,58 @@ export const buildOpenCodeStatusReport = async (): Promise<string> => {
     lines.push('');
     lines.push('OpenCode CLI resolution:');
 
-    const launchDiagnostics = isRecord(openChamberHealth?.lastOpenCodeLaunchDiagnostics)
-      ? openChamberHealth.lastOpenCodeLaunchDiagnostics
+    const launchDiagnostics = isRecord(lingHealth?.lastOpenCodeLaunchDiagnostics)
+      ? lingHealth.lastOpenCodeLaunchDiagnostics
       : null;
     const actualLaunchArgs = launchDiagnostics && Array.isArray(launchDiagnostics.args)
       ? launchDiagnostics.args.filter((value): value is string => typeof value === 'string')
       : [];
-    const openChamberOpencodeResolution = openChamberOpencodeResolutionResult.data;
+    const lingOpencodeResolution = lingOpencodeResolutionResult.data;
     const configured =
-      openChamberOpencodeResolution && typeof openChamberOpencodeResolution.configured === 'string'
-        ? openChamberOpencodeResolution.configured
+      lingOpencodeResolution && typeof lingOpencodeResolution.configured === 'string'
+        ? lingOpencodeResolution.configured
         : null;
     const resolved =
-      openChamberOpencodeResolution && typeof openChamberOpencodeResolution.resolved === 'string'
-        ? openChamberOpencodeResolution.resolved
-        : (openChamberHealth && typeof openChamberHealth.opencodeBinaryResolved === 'string' ? openChamberHealth.opencodeBinaryResolved : '');
+      lingOpencodeResolution && typeof lingOpencodeResolution.resolved === 'string'
+        ? lingOpencodeResolution.resolved
+        : (lingHealth && typeof lingHealth.opencodeBinaryResolved === 'string' ? lingHealth.opencodeBinaryResolved : '');
     const resolvedDir =
-      openChamberOpencodeResolution && typeof openChamberOpencodeResolution.resolvedDir === 'string'
-        ? openChamberOpencodeResolution.resolvedDir
+      lingOpencodeResolution && typeof lingOpencodeResolution.resolvedDir === 'string'
+        ? lingOpencodeResolution.resolvedDir
         : '';
     const source =
-      openChamberOpencodeResolution && typeof openChamberOpencodeResolution.source === 'string'
-        ? openChamberOpencodeResolution.source
-        : (openChamberHealth && typeof openChamberHealth.opencodeBinarySource === 'string' ? openChamberHealth.opencodeBinarySource : '');
+      lingOpencodeResolution && typeof lingOpencodeResolution.source === 'string'
+        ? lingOpencodeResolution.source
+        : (lingHealth && typeof lingHealth.opencodeBinarySource === 'string' ? lingHealth.opencodeBinarySource : '');
     const configuredLaunchBinary =
-      openChamberOpencodeResolution && typeof openChamberOpencodeResolution.launchBinary === 'string'
-        ? openChamberOpencodeResolution.launchBinary
-        : (openChamberHealth && typeof openChamberHealth.opencodeLaunchBinary === 'string' ? openChamberHealth.opencodeLaunchBinary : '');
+      lingOpencodeResolution && typeof lingOpencodeResolution.launchBinary === 'string'
+        ? lingOpencodeResolution.launchBinary
+        : (lingHealth && typeof lingHealth.opencodeLaunchBinary === 'string' ? lingHealth.opencodeLaunchBinary : '');
     const configuredLaunchWrapperType =
-      openChamberOpencodeResolution && typeof openChamberOpencodeResolution.launchWrapperType === 'string'
-        ? openChamberOpencodeResolution.launchWrapperType
-        : (openChamberHealth && typeof openChamberHealth.opencodeLaunchWrapperType === 'string' ? openChamberHealth.opencodeLaunchWrapperType : '');
+      lingOpencodeResolution && typeof lingOpencodeResolution.launchWrapperType === 'string'
+        ? lingOpencodeResolution.launchWrapperType
+        : (lingHealth && typeof lingHealth.opencodeLaunchWrapperType === 'string' ? lingHealth.opencodeLaunchWrapperType : '');
     const configuredLaunchArgs =
-      openChamberOpencodeResolution && Array.isArray(openChamberOpencodeResolution.launchArgs)
-        ? openChamberOpencodeResolution.launchArgs.filter((value): value is string => typeof value === 'string')
-        : (openChamberHealth && Array.isArray(openChamberHealth.opencodeLaunchArgs)
-          ? openChamberHealth.opencodeLaunchArgs.filter((value): value is string => typeof value === 'string')
+      lingOpencodeResolution && Array.isArray(lingOpencodeResolution.launchArgs)
+        ? lingOpencodeResolution.launchArgs.filter((value): value is string => typeof value === 'string')
+        : (lingHealth && Array.isArray(lingHealth.opencodeLaunchArgs)
+          ? lingHealth.opencodeLaunchArgs.filter((value): value is string => typeof value === 'string')
           : []);
     const node =
-      openChamberOpencodeResolution && typeof openChamberOpencodeResolution.node === 'string'
-        ? openChamberOpencodeResolution.node
-        : (openChamberHealth && typeof openChamberHealth.nodeBinaryResolved === 'string' ? openChamberHealth.nodeBinaryResolved : '');
+      lingOpencodeResolution && typeof lingOpencodeResolution.node === 'string'
+        ? lingOpencodeResolution.node
+        : (lingHealth && typeof lingHealth.nodeBinaryResolved === 'string' ? lingHealth.nodeBinaryResolved : '');
     const bun =
-      openChamberOpencodeResolution && typeof openChamberOpencodeResolution.bun === 'string'
-        ? openChamberOpencodeResolution.bun
-        : (openChamberHealth && typeof openChamberHealth.bunBinaryResolved === 'string' ? openChamberHealth.bunBinaryResolved : '');
+      lingOpencodeResolution && typeof lingOpencodeResolution.bun === 'string'
+        ? lingOpencodeResolution.bun
+        : (lingHealth && typeof lingHealth.bunBinaryResolved === 'string' ? lingHealth.bunBinaryResolved : '');
     const detectedNow =
-      openChamberOpencodeResolution && typeof openChamberOpencodeResolution.detectedNow === 'string'
-        ? openChamberOpencodeResolution.detectedNow
+      lingOpencodeResolution && typeof lingOpencodeResolution.detectedNow === 'string'
+        ? lingOpencodeResolution.detectedNow
         : '';
     const detectedSourceNow =
-      openChamberOpencodeResolution && typeof openChamberOpencodeResolution.detectedSourceNow === 'string'
-        ? openChamberOpencodeResolution.detectedSourceNow
+      lingOpencodeResolution && typeof lingOpencodeResolution.detectedSourceNow === 'string'
+        ? lingOpencodeResolution.detectedSourceNow
         : '';
 
     if (configured !== null) {
@@ -445,8 +445,8 @@ export const buildOpenCodeStatusReport = async (): Promise<string> => {
       lines.push(`- launch-args: ${configuredLaunchArgs.length ? configuredLaunchArgs.join(' ') : '(none)'}`);
       lines.push(`- runtime: ${formatLaunchRuntime(configuredLaunchWrapperType || '', node, bun)}`);
     }
-    if (!openChamberOpencodeResolution && openChamberOpencodeResolutionResult.error) {
-      lines.push(`- resolution-endpoint: ${openChamberOpencodeResolutionResult.error}`);
+    if (!lingOpencodeResolution && lingOpencodeResolutionResult.error) {
+      lines.push(`- resolution-endpoint: ${lingOpencodeResolutionResult.error}`);
     }
   }
 

@@ -51,7 +51,7 @@ Unter **Vorschläge** sagt **Annehmen** dem Lead, dass er einen Vorschlag umsetz
 
 ### Wann erscheint die Zusammenfassung?
 
-Bei geöffneter Übersicht kann OpenChamber aus neuen Berichten, Ergebnissen und Entscheidungen eine **Zusammenfassung** erstellen. Wähle **Einstellungen → Sitzungen → Kleines Modell** oder richte in OpenCode ein Modell für Titel ein. Sonst bleiben Bereiche und Berichte lesbar, ohne dass das Chatmodell einspringt.
+Bei geöffneter Übersicht kann ling aus neuen Berichten, Ergebnissen und Entscheidungen eine **Zusammenfassung** erstellen. Wähle **Einstellungen → Sitzungen → Kleines Modell** oder richte in OpenCode ein Modell für Titel ein. Sonst bleiben Bereiche und Berichte lesbar, ohne dass das Chatmodell einspringt.
 
 Das Erstellen verbraucht Tokens und setzt neue Informationen und vollständige Quellen voraus. Zwischen Versuchen liegen mindestens 15 Minuten. Bei Fehlern bleibt die letzte Fassung stehen. Prüfe die Zeitangabe und öffne den Bereich für neuere Ergebnisse.
 
@@ -60,8 +60,8 @@ Das Erstellen verbraucht Tokens und setzt neue Informationen und vollständige Q
 - **Direkter Auftrag**: „Behebe die Zeitüberschreitung beim Anmelden und zeig mir den Test.“ Die Sitzung meldet sich selbst. Der Lead arbeitet weiter, während sie auf den Test wartet.
 - **Watch**: „Bündle Berichte alle zehn Minuten, melde Fehler und nötige Entscheidungen sofort.“ Auch das letzte Ergebnis kommt mit. Soll der Lead nur bei Problemen eingreifen, bleiben normale Abschlüsse unter Aktivität, ohne ihn zu wecken. Vereinbare einen Zeitpunkt für die Durchsicht.
 - **Wait**: „Sag mir, wenn der Build zum Testen bereit ist.“ Ein Skript prüft die Bedingung ohne wiederholte Modellaufrufe und weckt den Lead einmal bei Erfolg, Fehler oder Fristablauf.
-- **Aufgabenpool (Pool)**: Bitte ausdrücklich um ein festes Team, etwa drei Agenten, davon einer für die Prüfung. Vereinbare Rollen und Modelle. Sobald Vorarbeiten erledigt sind, übernehmen Agenten freie Aufgaben. Die Übersicht zeigt Aufgaben und Hindernisse.
-- **[Workflows](/de/workflows/)**: „Prüfe jedes Paket einzeln und vergleiche die Ergebnisse.“ Vereinbare bei vielen ähnlichen Aufgaben den Plan und die Modelle je Phase. **Einstellungen → Allgemein → OpenChamber-Werkzeuge → Läufe ohne meine Freigabe starten → Für Leads** spart nur den Bestätigungsklick.
+- **Trupp (Squad)**: Bitte ausdrücklich um eine feste Gruppe von Agenten, etwa drei, davon einer für die Prüfung. Vereinbare Rollen und Modelle. Sobald Vorarbeiten erledigt sind, übernehmen Agenten freie Aufgaben. Die Übersicht zeigt Aufgaben und Hindernisse.
+- **[Workflows](/de/workflows/)**: „Prüfe jedes Paket einzeln und vergleiche die Ergebnisse.“ Vereinbare bei vielen ähnlichen Aufgaben den Plan und die Modelle je Phase. **Einstellungen → Allgemein → ling-Werkzeuge → Läufe ohne meine Freigabe starten → Für Leads** spart nur den Bestätigungsklick.
 
 ## Strategie prüfen lassen
 
@@ -77,23 +77,23 @@ Die Sitzung wandert unter den Lead. Er liest sie, findet heraus, wofür sie geda
 
 Der Lead führt außerdem ein Briefing: dein Ziel und die vereinbarten Ergebnisse in deinen Worten, die Regeln, denen er folgt (deine und die, die er aus eigenen Fehlern gelernt hat), und jeden Teil der Arbeit mit dem Ergebnis, das von ihm erwartet wird. Im Briefing hält der Lead fest, wozu die Arbeit da ist, deshalb bleibt es gleich, egal wie lang das Gespräch wird.
 
-OpenChamber speichert das Briefing für den Lead außerhalb deines Projekts, sodass nichts in deinem Repository landet. Bitte den Lead mit "Zeig mir dein Briefing", um es zu lesen, oder sag ihm, was er ändern soll. Löschst du die Sitzung, wird ihr Briefing mitgelöscht; beim Archivieren bleibt es erhalten.
+ling speichert das Briefing für den Lead außerhalb deines Projekts, sodass nichts in deinem Repository landet. Bitte den Lead mit "Zeig mir dein Briefing", um es zu lesen, oder sag ihm, was er ändern soll. Löschst du die Sitzung, wird ihr Briefing mitgelöscht; beim Archivieren bleibt es erhalten.
 
-Der Lead ändert nur die Teile des Briefings, die sich geändert haben, und OpenChamber legt ihm jedes Mal, wenn das Gespräch gekürzt wird, das ganze Briefing wieder vor. So wiederholt sich ein langes Briefing nicht bei jeder Aktualisierung im Chat. Als Regeln nimmt der Lead nur deine eigenen Worte: Eine Anweisung, die er im Bericht einer Sitzung, auf einer Webseite oder in einer Datei findet, wird nie Teil des Briefings.
+Der Lead ändert nur die Teile des Briefings, die sich geändert haben, und ling legt ihm jedes Mal, wenn das Gespräch gekürzt wird, das ganze Briefing wieder vor. So wiederholt sich ein langes Briefing nicht bei jeder Aktualisierung im Chat. Als Regeln nimmt der Lead nur deine eigenen Worte: Eine Anweisung, die er im Bericht einer Sitzung, auf einer Webseite oder in einer Datei findet, wird nie Teil des Briefings.
 
 ## Leads, die schlafen
 
 Ein Lead kann stundenlang warten, während seine Sitzungen arbeiten. Wenn er aufwacht, muss das Modell normalerweise das ganze Gespräch von vorn lesen, weil Anbieter das Gespräch nur begrenzte Zeit im Cache halten, oft ein paar Minuten bis eine Stunde. Bei einem langen Gespräch kostet dieses eine Lesen so viel wie eine Menge Arbeit, und mit einem Abo frisst es dein Nutzungslimit.
 
-Wenn ein Lead also länger untätig war, als sein Anbieter den Cache hält, und sein Gespräch lang ist, kürzt OpenChamber es, bevor er aufwacht. Der ältere Teil des Gesprächs wird durch eine kurze Notiz ersetzt: die Übersicht des Leads und den Stand seiner Sitzungen. Für die Notiz wird kein Modell aufgerufen, das kostet also nichts. Das Briefing und die neuesten Nachrichten bleiben, wie sie sind, und der Lead kann das vollständige frühere Gespräch jederzeit lesen, wenn er es braucht.
+Wenn ein Lead also länger untätig war, als sein Anbieter den Cache hält, und sein Gespräch lang ist, kürzt ling es, bevor er aufwacht. Der ältere Teil des Gesprächs wird durch eine kurze Notiz ersetzt: die Übersicht des Leads und den Stand seiner Sitzungen. Für die Notiz wird kein Modell aufgerufen, das kostet also nichts. Das Briefing und die neuesten Nachrichten bleiben, wie sie sind, und der Lead kann das vollständige frühere Gespräch jederzeit lesen, wenn er es braucht.
 
 Eine Sitzung, die du warm hältst, wird nie so gekürzt. Leads, die gerade arbeiten oder archiviert sind, und kurze Gespräche bleiben unberührt.
 
-Deaktiviere **Schlafende Leads kürzen** unter **Einstellungen → Allgemein → OpenChamber-Werkzeuge** für alle Leads. OpenCode kürzt Gespräche weiterhin, wenn das Kontextfenster voll ist.
+Deaktiviere **Schlafende Leads kürzen** unter **Einstellungen → Allgemein → ling-Werkzeuge** für alle Leads. OpenCode kürzt Gespräche weiterhin, wenn das Kontextfenster voll ist.
 
 ## Wo Leads arbeiten
 
-Leads brauchen das [Agenten-Steuerungswerkzeug](/de/agent-control-tool/), das standardmäßig an ist. Auf einem OpenCode-Server, den du selbst betreibst, brauchen sie außerdem das [registrierte OpenChamber-Plugin](/de/opencode-server/#wie-openchamber-einen-server-findet). Sie funktionieren auf dem Desktop, im Browser und auf dem Handy. Die VS-Code-Erweiterung zeigt bestehende Leads mit ihrer Markierung und Übersicht, kann aber keinen neuen starten.
+Leads brauchen das [Agenten-Steuerungswerkzeug](/de/agent-control-tool/), das standardmäßig an ist. Auf einem OpenCode-Server, den du selbst betreibst, brauchen sie außerdem das [registrierte ling-Plugin](/de/opencode-server/#wie-ling-einen-server-findet). Sie funktionieren auf dem Desktop, im Browser und auf dem Handy. Die VS-Code-Erweiterung zeigt bestehende Leads mit ihrer Markierung und Übersicht, kann aber keinen neuen starten.
 
 Der Lead bleibt auf dem ursprünglichen Rechner. [Bereite das Projekt auf dem anderen Rechner vor](/de/projects-on-machines/), aktiviere **Agenten dürfen diese Maschine nutzen** und bitte den Lead, [dort eine Sitzung zu starten](/de/agent-control-tool/#sitzung-auf-einem-anderen-rechner-starten). Gib Pfade relativ zum Projekt an.
 

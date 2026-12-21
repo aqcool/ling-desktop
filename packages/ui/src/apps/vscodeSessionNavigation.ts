@@ -8,5 +8,5 @@ export const vscodeSessionNavigationSchema = z.object({
 
 export const applyVSCodeSessionNavigation = (navigation: z.infer<typeof vscodeSessionNavigationSchema>): void => {
   void openSession(navigation.sessionId, { messageId: navigation.messageId ?? null });
-  window.dispatchEvent(new CustomEvent('openchamber:navigate', { detail: { view: 'chat' } }));
+  window.dispatchEvent(new CustomEvent('ling:navigate', { detail: { view: 'chat' } }));
 };

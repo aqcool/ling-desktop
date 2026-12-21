@@ -297,9 +297,9 @@ describe('settings sync resolution', () => {
   test('an explicit theme id selects its actual variant despite a stale saved variant', () => {
     expect(resolveThemePreferencesFromSettingsSync({
       adoptTheme: true,
-      settings: { themeId: 'openchamber-dark', useSystemTheme: false, themeVariant: 'light' },
+      settings: { themeId: 'ling-dark', useSystemTheme: false, themeVariant: 'light' },
     }, current)).toEqual({
-      themeMode: 'dark', lightThemeId: 'light-theme', darkThemeId: 'openchamber-dark',
+      themeMode: 'dark', lightThemeId: 'light-theme', darkThemeId: 'ling-dark',
     });
   });
 

@@ -63,7 +63,7 @@ globalThis.fetch = Object.assign((input: string | URL | Request) => {
   return Promise.reject(new TypeError('fetch failed'));
 }, { preconnect: () => {} });
 
-storage.set('openchamber.mobile.connections.v1', JSON.stringify([
+storage.set('ling.mobile.connections.v1', JSON.stringify([
   { id: 'a', label: 'A', candidates: [{ kind: 'direct', url: 'https://a.example' }], serverId: 'srv_a', lastUsedAt: 1 },
 ]));
 const { initializeRuntimeEndpoint } = await import('@/lib/runtime-switch');

@@ -5,7 +5,7 @@ description: Choose how much the agent may do without asking, per session.
 
 # Permissions & Safety Net
 
-Every action the agent takes (running a command, editing a file, calling an MCP tool, fetching a page) goes through the agent's permission rules first. OpenChamber's permission modes decide what happens when a rule says "ask".
+Every action the agent takes (running a command, editing a file, calling an MCP tool, fetching a page) goes through the agent's permission rules first. ling's permission modes decide what happens when a rule says "ask".
 
 ## Allow, ask and deny
 
@@ -15,7 +15,7 @@ Permission rules live in OpenCode. Each rule gives an action one of three effect
 - **deny:** the action is blocked
 - **ask:** the agent stops and waits for an answer
 
-Out of the box most actions are allowed. OpenCode asks only before the agent touches folders outside the project or reads `.env` files. Add your own rules to ask before, say, any shell command. See [Permissions in the OpenCode docs](https://opencode.ai/v2/docs/permissions/) for the rule format, and **Settings → Agents** to see an agent's permissions in OpenChamber.
+Out of the box most actions are allowed. OpenCode asks only before the agent touches folders outside the project or reads `.env` files. Add your own rules to ask before, say, any shell command. See [Permissions in the OpenCode docs](https://opencode.ai/v2/docs/permissions/) for the rule format, and **Settings → Agents** to see an agent's permissions in ling.
 
 Permission modes only change who answers the "ask". They never unblock a "deny", and "allow" never asks in the first place.
 
@@ -25,7 +25,7 @@ Permission modes only change who answers the "ask". They never unblock a "deny",
 | --- | --- |
 | **Ask every time** | You. Every request waits for your answer. |
 | **Safety net** | Jev lets routine actions through and keeps risky ones for you. |
-| **Accept everything** | OpenChamber, always yes. Every request is allowed right away, no checks. |
+| **Accept everything** | ling, always yes. Every request is allowed right away, no checks. |
 
 **Accept everything** needs nothing extra: it simply treats every "ask" as allowed. Use it when you trust the task and don't want interruptions.
 
@@ -38,7 +38,7 @@ Subagents follow the session that started them, including a change you make whil
 
 ## The safety net
 
-In this mode OpenChamber asks [Jev](/classification-providers/) about each request your rules ask about: is this routine, or should you decide? Actions your rules allow run without a check, including ones you allowed with "Always allow" on a card. Jev sees the whole command as the agent wrote it.
+In this mode ling asks [Jev](/classification-providers/) about each request your rules ask about: is this routine, or should you decide? Actions your rules allow run without a check, including ones you allowed with "Always allow" on a card. Jev sees the whole command as the agent wrote it.
 
 Jev finds the riskiest step of the action and names its kind. Routine work goes through: reading, searching, building, running tests, editing project files, ordinary commits and pushes of the agent's own branch, opening or editing the agent's own pull request for its branch, and scratch work in temp folders.
 
@@ -70,13 +70,13 @@ The safety net needs a [classification provider](/classification-providers/). Wi
 
 ## Keeps working while you're away
 
-The mode is stored on the session in OpenCode and applied there, before a request is raised, so it keeps working after you close the tab or lock your phone, and it survives restarts. The safety net itself runs in the OpenChamber server: if the server can't be reached, the action waits for you.
+The mode is stored on the session in OpenCode and applied there, before a request is raised, so it keeps working after you close the tab or lock your phone, and it survives restarts. The safety net itself runs in the ling server: if the server can't be reached, the action waits for you.
 
 ## An OpenCode you started yourself
 
-When OpenChamber connects to an OpenCode you run on your own, Safety net and Accept everything need the OpenChamber plugin in that OpenCode: add it in **Settings → General → OpenCode Server**. Without the plugin the shield stays on Ask every time and its tooltip says so. With an OpenCode on another computer the shield stays on Ask every time.
+When ling connects to an OpenCode you run on your own, Safety net and Accept everything need the ling plugin in that OpenCode: add it in **Settings → General → OpenCode Server**. Without the plugin the shield stays on Ask every time and its tooltip says so. With an OpenCode on another computer the shield stays on Ask every time.
 
-> VS Code has no safety net. The extension offers ask every time and accept everything, and answers requests only while an OpenChamber panel is open.
+> VS Code has no safety net. The extension offers ask every time and accept everything, and answers requests only while an ling panel is open.
 
 > Inside an isolated space there is no classification provider: a session set to Safety net there asks the way Ask every time does.
 

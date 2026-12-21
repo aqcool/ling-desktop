@@ -31,8 +31,8 @@ const launchFor = (resourcesPath, userDataDir) => ({
   registryId: 'desktop',
   opencodeCwd: '/tmp/cwd',
   builtInExtensionsDir: path.join(resourcesPath, 'app.asar.unpacked', 'ext'),
-  notifierPath: path.join(resourcesPath, '..', 'Helpers', 'OpenChamber Notifications.app', 'Contents', 'MacOS', 'OpenChamber Notifications'),
-  appId: 'dev.openchamber.desktop',
+  notifierPath: path.join(resourcesPath, '..', 'Helpers', 'Ling Notifications.app', 'Contents', 'MacOS', 'Ling Notifications'),
+  appId: 'com.aqcool.ling',
 });
 
 describe('the macOS login agent', () => {
@@ -40,14 +40,14 @@ describe('the macOS login agent', () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'oc-agent-'));
     roots.push(root);
     const home = path.join(root, 'home');
-    const real = makeBundle(path.join(root, 'apps'), 'OpenChamber', 'dev.openchamber.desktop');
-    const test = makeBundle(path.join(root, 'test'), 'OpenChamber', 'dev.openchamber.sptest');
-    writeAgentLaunch({ mainExecutable: real.main, launch: launchFor(path.join(real.contents, 'Resources'), '/real/profile'), logsDir: '/real/logs', home, env: { OPENCHAMBER_DATA_DIR: '/real/data', XDG_DATA_HOME: '/real/xdg', OPENAI_API_KEY: 'sk-secret' } });
+    const real = makeBundle(path.join(root, 'apps'), 'Ling', 'com.aqcool.ling');
+    const test = makeBundle(path.join(root, 'test'), 'Ling', 'com.aqcool.ling.sptest');
+    writeAgentLaunch({ mainExecutable: real.main, launch: launchFor(path.join(real.contents, 'Resources'), '/real/profile'), logsDir: '/real/logs', home, env: { LING_DATA_DIR: '/real/data', XDG_DATA_HOME: '/real/xdg', OPENAI_API_KEY: 'sk-secret' } });
 
     expect(readAgentLaunch({ helperExecutable: test.helper, home })).toBeNull();
     const launch = readAgentLaunch({ helperExecutable: real.helper, home });
     expect(launch?.userDataDir).toBe('/real/profile');
-    expect(launch?.env).toEqual({ OPENCHAMBER_DATA_DIR: '/real/data', XDG_DATA_HOME: '/real/xdg' });
+    expect(launch?.env).toEqual({ LING_DATA_DIR: '/real/data', XDG_DATA_HOME: '/real/xdg' });
     expect(launch?.entryPath).toBe(path.join(real.contents, 'Resources', 'app.asar', 'dist-bundle', 'service.mjs'));
   });
 
@@ -55,21 +55,21 @@ describe('the macOS login agent', () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'oc-agent-'));
     roots.push(root);
     const home = path.join(root, 'home');
-    const moved = makeBundle(path.join(root, 'moved'), 'OpenChamber', 'dev.openchamber.desktop');
-    writeAgentLaunch({ mainExecutable: moved.main, launch: launchFor('/Applications/OpenChamber.app/Contents/Resources', '/profile'), logsDir: '/logs', home });
+    const moved = makeBundle(path.join(root, 'moved'), 'Ling', 'com.aqcool.ling');
+    writeAgentLaunch({ mainExecutable: moved.main, launch: launchFor('/Applications/Ling.app/Contents/Resources', '/profile'), logsDir: '/logs', home });
     const launch = readAgentLaunch({ helperExecutable: moved.helper, home });
     const resources = path.join(moved.contents, 'Resources');
     expect(launch?.distDir).toBe(path.join(resources, 'web-dist'));
-    expect(launch?.notifierPath).toBe(path.join(moved.contents, 'Helpers', 'OpenChamber Notifications.app', 'Contents', 'MacOS', 'OpenChamber Notifications'));
+    expect(launch?.notifierPath).toBe(path.join(moved.contents, 'Helpers', 'Ling Notifications.app', 'Contents', 'MacOS', 'Ling Notifications'));
     expect(launch?.builtInExtensionsDir).toBe(path.join(resources, 'app.asar.unpacked', 'ext'));
-    expect(fs.statSync(path.join(home, 'Library', 'Application Support', 'dev.openchamber.desktop', 'server-agent.json')).mode & 0o777).toBe(0o600);
+    expect(fs.statSync(path.join(home, 'Library', 'Application Support', 'com.aqcool.ling', 'server-agent.json')).mode & 0o777).toBe(0o600);
   });
 
   test('registers the bundled agent and turns the app login item off', () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'oc-agent-'));
     roots.push(root);
-    const bundle = makeBundle(root, 'OpenChamber', 'dev.openchamber.desktop');
-    expect(findAgentServiceName(bundle.contents)).toBe('dev.openchamber.desktop.server.plist');
+    const bundle = makeBundle(root, 'Ling', 'com.aqcool.ling');
+    expect(findAgentServiceName(bundle.contents)).toBe('com.aqcool.ling.server.plist');
     const calls = [];
     let status = 'not-registered';
     const app = {
@@ -82,7 +82,7 @@ describe('the macOS login agent', () => {
     const agent = createMacLoginAgent({ app, mainExecutable: bundle.main });
     expect(agent.set(true)).toBe(true);
     expect(calls).toEqual([
-      { type: 'agentService', serviceName: 'dev.openchamber.desktop.server.plist', openAtLogin: true },
+      { type: 'agentService', serviceName: 'com.aqcool.ling.server.plist', openAtLogin: true },
       { openAtLogin: false },
     ]);
     expect(agent.enabled()).toBe(true);
@@ -107,7 +107,7 @@ describe('the macOS login agent', () => {
   const reconcile = (state, wantsAgent) => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'oc-agent-'));
     roots.push(root);
-    const bundle = makeBundle(root, 'OpenChamber', 'dev.openchamber.desktop');
+    const bundle = makeBundle(root, 'Ling', 'com.aqcool.ling');
     const { items, app } = loginItems(state);
     reconcileMacLoginItems({ app, agent: createMacLoginAgent({ app, mainExecutable: bundle.main }), wantsAgent, backgroundArg: '--background' });
     return items;

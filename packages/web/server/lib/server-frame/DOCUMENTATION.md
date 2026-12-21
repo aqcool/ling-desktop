@@ -86,7 +86,7 @@ The repository credential helper is compared with `originalUrl` without its quer
 - `health-route.ts`: the public health route, the allowlisted answer for non-local callers and the startup error summary.
 - `server-utils-runtime.ts`: OpenCode proxy wiring, readiness, path and snapshot helpers.
 - `static-routes-runtime.ts`: static assets, SPA fallback and manifest route wiring.
-- `packages/web/server/lib/server-frame/feature-routes-runtime.ts`: feature route composition runtime for dynamic import-backed config/skill/provider route registration. Source-control provider registration is delegated to `lib/source-control/routes.js`. One exact persisted-credential resolver, including optional revision pinning, is shared by transport binding, clone planning, contributor transfer, execution, and safe HTTPS binding-read presentation. The managed SSH inventory supplies the matching verified-fingerprint projection without exposing its key record or path. Server composition supplies one durable worktree-bootstrap store to both Git and OpenChamber-session routes; the runtime exposes a lazy bound-checkout hydration adapter so session-created worktrees use the same local inspection and exact parent authority rules as Git-route worktrees.
+- `packages/web/server/lib/server-frame/feature-routes-runtime.ts`: feature route composition runtime for dynamic import-backed config/skill/provider route registration. Source-control provider registration is delegated to `lib/source-control/routes.js`. One exact persisted-credential resolver, including optional revision pinning, is shared by transport binding, clone planning, contributor transfer, execution, and safe HTTPS binding-read presentation. The managed SSH inventory supplies the matching verified-fingerprint projection without exposing its key record or path. Server composition supplies one durable worktree-bootstrap store to both Git and ling-session routes; the runtime exposes a lazy bound-checkout hydration adapter so session-created worktrees use the same local inspection and exact parent authority rules as Git-route worktrees.
 - `startup-pipeline-runtime.ts`: startup orchestration for terminal, proxy, static routes and listener.
 - `server-startup-runtime.ts`: listener startup, tunnel startup and process handlers.
 - `shutdown-runtime.ts`: graceful teardown. It stops [chat-directory cleanup](../chat-directories/DOCUMENTATION.md) before the watcher and OpenCode so pending checks cannot start a removal during teardown, and stops `laterPagesRuntime` alongside the other session and wait runtimes.
@@ -130,7 +130,7 @@ The repository credential helper is compared with `originalUrl` without its quer
    - `app.use('/api', ...)` auth/tunnel guard. It lets through only the repository credential helper, guest/tracker OAuth callbacks, the MCP OAuth callback, html previews and extension frame reads: the helper by its exact URL, the rest by GET and an anchored path pattern (*Why auth exemptions match the routed path and the credential helper the exact URL*); the owning route then checks the grant, secret or state.
 - `registerSettingsUtilityRoutes(app, dependencies)`: registers small settings utility endpoints:
   - `GET /api/config/themes`
-  - `POST /api/config/reload` — restarts OpenCode on request. Config edits no longer need it; it stays for the changes that cannot be hot-applied (OpenCode binary, port, managed/external switch) and as a manual recovery. Managed OpenCode restarts and returns `requiresReload: true`. External OpenCode returns `requiresManualRestart: true` (changes are already on disk; the connected server must be restarted outside OpenChamber).
+  - `POST /api/config/reload` — restarts OpenCode on request. Config edits no longer need it; it stays for the changes that cannot be hot-applied (OpenCode binary, port, managed/external switch) and as a manual recovery. Managed OpenCode restarts and returns `requiresReload: true`. External OpenCode returns `requiresManualRestart: true` (changes are already on disk; the connected server must be restarted outside ling).
 - `registerCommonRequestMiddleware(app, dependencies)`: registers shared request middleware stack:
   - conditional JSON body parser behavior for `/api/*` vs non-API requests
   - URL-encoded parser setup
@@ -148,7 +148,7 @@ The repository credential helper is compared with `originalUrl` without its quer
 
 ## Public exports (cli-entry-runtime.js)
 - `runCliEntryIfMain(dependencies)`: detects direct CLI execution and runs server startup with parsed CLI options.
-  A configured `OPENCHAMBER_UI_PASSWORD_FILE` is passed as a path. The server reads and validates the credential before listening.
+  A configured `LING_UI_PASSWORD_FILE` is passed as a path. The server reads and validates the credential before listening.
 
 ## Public exports (server-utils-runtime.js)
 - `createServerUtilsRuntime(dependencies)`: creates server utility runtime for OpenCode orchestration helpers.
@@ -189,9 +189,9 @@ The repository credential helper is compared with `originalUrl` without its quer
 - Returned API:
   - `run(options)`
 
-The pipeline binds the OpenChamber listener and publishes its active port
+The pipeline binds the ling listener and publishes its active port
 before starting managed OpenCode. The managed custom tool therefore receives
-an authoritative loopback callback URL even when OpenChamber binds port `0`.
+an authoritative loopback callback URL even when ling binds port `0`.
 The external plugin's bridge is published as soon as the listener binds
 (`../opencode/DOCUMENTATION.md`, *Why the external plugin's bridge file is
 written before the skills are collected*).

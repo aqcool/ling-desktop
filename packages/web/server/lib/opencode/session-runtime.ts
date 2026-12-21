@@ -32,8 +32,8 @@ interface StatusBroadcast {
   turnStartedAt: number | undefined;
 }
 export type SessionRuntimeEvent =
-  | { type: 'openchamber:session-status'; properties: StatusBroadcast }
-  | { type: 'openchamber:session-activity'; properties: { sessionId: string; phase: ActivityPhase } }
+  | { type: 'ling:session-status'; properties: StatusBroadcast }
+  | { type: 'ling:session-activity'; properties: { sessionId: string; phase: ActivityPhase } }
   | { type: 'session.error'; properties: { sessionID: string; error: { name: string; message: string } } };
 export interface SessionRuntimeDependencies<Client> {
   writeSseEvent: (client: Client, payload: SessionRuntimeEvent) => void;
@@ -85,7 +85,7 @@ const RESTART_RESUME_RETRY_MS = 15 * 1000;
 const RESTART_RESUME_ATTEMPTS = 3;
 const RESTART_RESUME_TIMEOUT_MS = 15 * 1000;
 const RESTART_RESUME_TEXT =
-  'OpenChamber restarted OpenCode while a response was still running. Continue from where you left off without repeating completed work.';
+  'ling restarted OpenCode while a response was still running. Continue from where you left off without repeating completed work.';
 
 const CONTEXT_READINGS_MAX = 2000;
 
@@ -314,7 +314,7 @@ export const createSessionRuntime = <Client>({
 
     if (broadcastEvent) {
       broadcastEvent({
-        type: 'openchamber:session-activity',
+        type: 'ling:session-activity',
         properties: {
           sessionId,
           phase,
@@ -342,7 +342,7 @@ export const createSessionRuntime = <Client>({
   };
 
   const broadcastSessionStatus = (properties: StatusBroadcast) => {
-    const payload: SessionRuntimeEvent = { type: 'openchamber:session-status', properties };
+    const payload: SessionRuntimeEvent = { type: 'ling:session-status', properties };
     if (broadcastEvent) {
       broadcastEvent(payload);
       return;

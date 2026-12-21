@@ -8,7 +8,7 @@ type PlanToSend = { title: string; path: string | null; content: string };
 
 type PlanSendPrompt = { visiblePrompt: string; planSubstance: string };
 
-const PLAN_WITHOUT_FILE_NOTE = 'The plan is not stored as a file in the repository and has no file path. Its full current contents follow below this note and are the source of truth for the plan. Where the instructions above refer to the plan file, treat the plan as stored in OpenChamber project knowledge (it is edited through the OpenChamber UI): propose plan revisions as plan text in the chat rather than editing a file.';
+const PLAN_WITHOUT_FILE_NOTE = '这份计划没有保存为仓库文件，因此没有文件路径。下方附有完整的最新内容，请以此为准。上文提到的计划文件实际保存在 ling 项目知识中，通过 ling 界面编辑。如果需要修订，请在聊天中给出修订后的计划文本，不要编辑文件。';
 
 export const renderPlanSendPrompt = (prompts: MagicPromptSnapshot, action: PlanSendAction, plan: PlanToSend): PlanSendPrompt => {
   const visiblePrompt = prompts.render(

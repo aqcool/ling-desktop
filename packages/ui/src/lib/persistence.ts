@@ -29,19 +29,19 @@ export const applyPersistedHomeDirectoryToWindow = (homeDirectory: string): void
   if (typeof window === 'undefined') {
     return;
   }
-  if (typeof window.__OPENCHAMBER_HOME__ === 'string' && window.__OPENCHAMBER_HOME__.length > 0) {
+  if (typeof window.__LING_HOME__ === 'string' && window.__LING_HOME__.length > 0) {
     return;
   }
 
   try {
-    window.__OPENCHAMBER_HOME__ = homeDirectory;
+    window.__LING_HOME__ = homeDirectory;
   } catch {
     /* read-only contextBridge property — leave preload-seeded value */
   }
 };
 
-const SETTINGS_MIRROR_INDEX_KEY = 'openchamber.settingsMirror.v2.index';
-const DEVICE_SEED_KEY_PREFIX = 'openchamber.deviceSeeded.v1:';
+const SETTINGS_MIRROR_INDEX_KEY = 'ling.settingsMirror.v2.index';
+const DEVICE_SEED_KEY_PREFIX = 'ling.deviceSeeded.v1:';
 const getDeviceSeedStorageKey = (runtimeKey: string): string => `${DEVICE_SEED_KEY_PREFIX}${encodeURIComponent(runtimeKey)}`;
 
 const withoutStaleDeviceFields = (settings: DesktopSettings, runtimeKey: string): DesktopSettings => {
@@ -61,7 +61,7 @@ const withoutStaleDeviceFields = (settings: DesktopSettings, runtimeKey: string)
   }
   return next;
 };
-const SETTINGS_MIRROR_KEY_PREFIX = 'openchamber.settingsMirror.v2:';
+const SETTINGS_MIRROR_KEY_PREFIX = 'ling.settingsMirror.v2:';
 const MAX_SETTINGS_MIRROR_RUNTIMES = 5;
 
 export const getRuntimeSettingsMirrorStorageKey = (runtimeKey: string): string =>
@@ -131,12 +131,12 @@ const persistToLocalStorage = (settings: DesktopSettings) => {
       .map((project) => project.id)
       .filter((id): id is string => typeof id === 'string' && id.length > 0);
     if (collapsed.length > 0) {
-      localStorage.setItem('oc.sessions.projectCollapse', JSON.stringify(collapsed));
+      localStorage.setItem('ling.sessions.projectCollapse', JSON.stringify(collapsed));
     } else {
-      localStorage.removeItem('oc.sessions.projectCollapse');
+      localStorage.removeItem('ling.sessions.projectCollapse');
     }
   } else {
-    localStorage.removeItem('oc.sessions.projectCollapse');
+    localStorage.removeItem('ling.sessions.projectCollapse');
   }
   if (typeof settings.gitmojiEnabled === 'boolean') {
     localStorage.setItem('gitmojiEnabled', String(settings.gitmojiEnabled));
@@ -157,12 +157,12 @@ const persistToLocalStorage = (settings: DesktopSettings) => {
   if (typeof settings.pwaAppName === 'string') {
     const normalized = settings.pwaAppName.trim().replace(/\s+/g, ' ').slice(0, 64);
     if (normalized.length > 0) {
-      localStorage.setItem('openchamber.pwaName', normalized);
+      localStorage.setItem('ling.pwaName', normalized);
     } else {
-      localStorage.removeItem('openchamber.pwaName');
+      localStorage.removeItem('ling.pwaName');
     }
   } else {
-    localStorage.removeItem('openchamber.pwaName');
+    localStorage.removeItem('ling.pwaName');
   }
   setStoredMobileKeyboardMode(settings.mobileKeyboardMode);
   if (typeof settings.openCodeUpdateToastDismissedVersion === 'string') {
@@ -236,7 +236,7 @@ const dispatchSettingsSaveState = (state: 'saving' | 'saved' | 'error'): void =>
   if (typeof window === 'undefined') {
     return;
   }
-  window.dispatchEvent(new CustomEvent<'saving' | 'saved' | 'error'>('openchamber:settings-save-state', { detail: state }));
+  window.dispatchEvent(new CustomEvent<'saving' | 'saved' | 'error'>('ling:settings-save-state', { detail: state }));
 };
 
 type PersistApi = {
@@ -601,11 +601,11 @@ export const syncDesktopSettings = async (options?: { bootstrap?: boolean; adopt
       if (webSettings && isSettingsRuntimeContextCurrent(context)) {
         await applySettings(webSettings);
       } else if (isSettingsRuntimeContextCurrent(context) && readRevision === _settingsReadRevision) {
-        window.dispatchEvent(new Event('openchamber:settings-sync-failed'));
+        window.dispatchEvent(new Event('ling:settings-sync-failed'));
       }
     } while (bootstrap && isSettingsRuntimeContextCurrent(context) && readRevision !== _settingsReadRevision);
   } catch (error) {
-    if (isSettingsRuntimeContextCurrent(context) && readRevision === _settingsReadRevision) window.dispatchEvent(new Event('openchamber:settings-sync-failed'));
+    if (isSettingsRuntimeContextCurrent(context) && readRevision === _settingsReadRevision) window.dispatchEvent(new Event('ling:settings-sync-failed'));
     console.warn('Failed to synchronise settings:', error);
   } finally {
     _settingsMutationTracker.finish(operation);

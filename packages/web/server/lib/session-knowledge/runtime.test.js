@@ -71,8 +71,8 @@ const createMetadataStub = (initial = {}) => {
     readSessionMetadata: async (sessionId) => state[sessionId] ?? {},
     persistSessionMetadata: async (sessionId, directory, patch) => {
       patches.push({ sessionId, directory, patch });
-      const openchamber = { ...(state[sessionId]?.openchamber ?? {}), ...(patch.openchamber ?? {}) };
-      state[sessionId] = { ...(state[sessionId] ?? {}), openchamber };
+      const ling = { ...(state[sessionId]?.ling ?? {}), ...(patch.ling ?? {}) };
+      state[sessionId] = { ...(state[sessionId] ?? {}), ling };
     },
   };
 };
@@ -99,7 +99,7 @@ const createEntriesStub = ({ fail = new Set() } = {}) => {
 /** The part of OpenCode a sync reads an agent's rules from: the session, the loaded plugins and the agents by id. */
 const agentClient = (agents, session = {}) => ({
   session: { get: async () => session },
-  plugin: { list: async () => ({ data: [{ id: 'openchamber' }] }) },
+  plugin: { list: async () => ({ data: [{ id: 'ling' }] }) },
   agent: {
     get: async ({ agentID }) => {
       if (!(agentID in agents)) throw new Error(`agent ${agentID} not found`);
@@ -110,7 +110,7 @@ const agentClient = (agents, session = {}) => ({
 });
 
 const pinnedStore = () => createMetadataStub({
-  ses_a: { openchamber: { project_context_pins: PINS } },
+  ses_a: { ling: { project_context_pins: PINS } },
 });
 
 test('a machine session includes the selected hub copies on send and drops them on unpin', async () => {
@@ -145,7 +145,7 @@ describe('what the panel reads', () => {
 
   test('each pinned note carries its origin, and a note without one says so', async () => {
     const store = originStore();
-    await store.persistSessionMetadata('ses_a', DIRECTORY, { openchamber: { project_context_pins: { notes: ['n1', 'n2'], plans: ['p1'] } } });
+    await store.persistSessionMetadata('ses_a', DIRECTORY, { ling: { project_context_pins: { notes: ['n1', 'n2'], plans: ['p1'] } } });
     const summary = await createRuntime(store).collectSummaryForSession('ses_a', DIRECTORY);
     expect(summary.notes).toEqual([
       { id: 'n1', body: 'Pinned note body.', origin: { sessionId: 'ses_a', messageId: 'msg_1' } },
@@ -177,7 +177,7 @@ describe('what the panel reads', () => {
   test('shared plans that cannot be read are named beside what was read, and come back once they can be', async () => {
     const shared = plan({ id: 'shared:team.md', title: 'Team plan' });
     let broken = true;
-    const store = createMetadataStub({ ses_a: { openchamber: { project_context_pins: { notes: ['n1'], plans: ['p1', shared.id] } } } });
+    const store = createMetadataStub({ ses_a: { ling: { project_context_pins: { notes: ['n1'], plans: ['p1', shared.id] } } } });
     const runtime = createRuntime({
       ...store,
       projectContextRuntime: {
@@ -200,7 +200,7 @@ describe('what the panel reads', () => {
 
   test('a session with nothing pinned answers without reading the project', async () => {
     const runtime = createRuntime({
-      ...createMetadataStub({ ses_a: { openchamber: { project_context_pins: NO_PINS } } }),
+      ...createMetadataStub({ ses_a: { ling: { project_context_pins: NO_PINS } } }),
       projectContextRuntime: { readContext: async () => { throw new Error('unreadable'); } },
     });
     expect(await runtime.collectSummaryForSession('ses_a', DIRECTORY)).toEqual({ notes: [], plans: [], memory: { global: 1, project: 0 } });
@@ -309,7 +309,7 @@ describe('whether the agent has the tools', () => {
     readCheckoutBranch: async () => 'main',
   };
 
-  test('a folder whose OpenCode has no OpenChamber plugin hears nothing about the tools', async () => {
+  test('a folder whose OpenCode has no Ling plugin hears nothing about the tools', async () => {
     const instructionEntries = createEntriesStub();
     const runtime = createRuntime({ ...pinnedStore(), ...everyToolOn, instructionEntries, isToolHost: async () => false });
 
@@ -358,9 +358,9 @@ describe('when to link', () => {
   });
 
   test('control actions share the Code Mode call path and leave subagent work alone', () => {
-    expect(SESSION_LINK_GUIDANCE).toContain('tools.openchamber inside execute');
-    expect(SESSION_LINK_GUIDANCE).toContain('if execute is unavailable call openchamber directly');
-    expect(WORKFLOW_GUIDANCE).toContain('models.list via tools.openchamber inside execute');
+    expect(SESSION_LINK_GUIDANCE).toContain('tools.ling inside execute');
+    expect(SESSION_LINK_GUIDANCE).toContain('if execute is unavailable call ling directly');
+    expect(WORKFLOW_GUIDANCE).toContain('models.list via tools.ling inside execute');
     expect(DISPATCH_GUIDANCE).toContain('session.send');
     expect(DISPATCH_GUIDANCE).toMatch(/only from session\.create with ownWork: true/);
     expect(DISPATCH_GUIDANCE).toMatch(/session\.send or session\.fork, pass returnResult: true with the prompt/);
@@ -400,7 +400,7 @@ describe('when to link', () => {
     expect(guidance).toContain('Do not recap earlier findings.');
     expect(guidance).not.toMatch(/repl(y|ies)\b[^.]*\b(fold|folded|collapsed?|visible|open|above)\b/i);
 
-    const leadGuidance = await guidanceOf({ openchamber: { lead: { at: 1 } } });
+    const leadGuidance = await guidanceOf({ ling: { lead: { at: 1 } } });
     expect(leadGuidance).toContain(WAIT_GUIDANCE);
     expect(leadGuidance).not.toContain(WAKE_REPLY_GUIDANCE);
   });
@@ -433,11 +433,11 @@ describe('which tools the answering agent may use', () => {
 
   test('an agent that denies a tool hears nothing about it and everything about the rest', async () => {
     const cases = [
-      ['openchamber_render', [UI_BLOCKS_GUIDANCE, RENDER_PAGE_GUIDANCE, REPLY_COMMAND_GUIDANCE]],
-      ['openchamber_secret', [SECRET_REQUEST_GUIDANCE]],
-      ['openchamber_workflow', [WORKFLOW_GUIDANCE]],
-      ['openchamber_actions', [PROJECT_ACTIONS_GUIDANCE]],
-      ['openchamber', [SESSION_LINK_GUIDANCE, WAIT_GUIDANCE, DISPATCH_GUIDANCE, WAKE_REPLY_GUIDANCE]],
+      ['ling_render', [UI_BLOCKS_GUIDANCE, RENDER_PAGE_GUIDANCE, REPLY_COMMAND_GUIDANCE]],
+      ['ling_secret', [SECRET_REQUEST_GUIDANCE]],
+      ['ling_workflow', [WORKFLOW_GUIDANCE]],
+      ['ling_actions', [PROJECT_ACTIONS_GUIDANCE]],
+      ['ling', [SESSION_LINK_GUIDANCE, WAIT_GUIDANCE, DISPATCH_GUIDANCE, WAKE_REPLY_GUIDANCE]],
     ];
     for (const [tool, untold] of cases) {
       const held = await toldWith([allow, deny(tool)]);
@@ -448,24 +448,24 @@ describe('which tools the answering agent may use', () => {
       }
       if (tool.includes('_')) expect(instructions).not.toContain(tool);
     }
-    expect((await toldWith([allow, deny('openchamber')])).has(CHECKOUT)).toBe(false);
-    expect((await toldWith([allow, deny('openchamber_memory')])).has(MEMORY)).toBe(false);
-    expect((await toldWith([allow, deny('openchamber_render')])).get(MEMORY)).toContain('Uses bun');
+    expect((await toldWith([allow, deny('ling')])).has(CHECKOUT)).toBe(false);
+    expect((await toldWith([allow, deny('ling_memory')])).has(MEMORY)).toBe(false);
+    expect((await toldWith([allow, deny('ling_render')])).get(MEMORY)).toContain('Uses bun');
   });
 
   test('follows the rules the way OpenCode offers tools: the last match wins, and a partial deny still offers the tool', async () => {
-    const onlyRender = await toldWith([deny('*'), { action: 'openchamber_render', resource: '*', effect: 'ask' }]);
+    const onlyRender = await toldWith([deny('*'), { action: 'ling_render', resource: '*', effect: 'ask' }]);
     expect(onlyRender.get(RENDER)).toContain(RENDER_PAGE_GUIDANCE);
     expect(onlyRender.has(SECRETS)).toBe(false);
     expect(onlyRender.has(GUIDANCE)).toBe(false);
 
-    const noneOfOurs = await toldWith([allow, deny('openchamber*')]);
+    const noneOfOurs = await toldWith([allow, deny('ling*')]);
     expect(noneOfOurs.has(GUIDANCE)).toBe(false);
 
-    const partly = await toldWith([allow, deny('openchamber_secret', 'prod-*')]);
+    const partly = await toldWith([allow, deny('ling_secret', 'prod-*')]);
     expect(partly.get(SECRETS)).toContain(SECRET_REQUEST_GUIDANCE);
 
-    const sessionRuleLast = await toldWith([deny('openchamber_secret'), { action: 'openchamber_secret', resource: '*', effect: 'allow' }]);
+    const sessionRuleLast = await toldWith([deny('ling_secret'), { action: 'ling_secret', resource: '*', effect: 'allow' }]);
     expect(sessionRuleLast.get(SECRETS)).toContain(SECRET_REQUEST_GUIDANCE);
   });
 
@@ -486,7 +486,7 @@ describe('which tools the answering agent may use', () => {
   });
 
   describe('whose rules', () => {
-    const agents = { build: [allow], quiet: [allow, deny('openchamber_render')], plan: [allow, deny('edit')] };
+    const agents = { build: [allow], quiet: [allow, deny('ling_render')], plan: [allow, deny('edit')] };
     const syncWith = async (session, nextAgent) => {
       const issued = new Map();
       const runtime = createManagedSessionKnowledgeRuntime({
@@ -505,18 +505,18 @@ describe('which tools the answering agent may use', () => {
     };
 
     test('the agent the session runs on, or OpenCode\'s default for a session without one', async () => {
-      expect(await syncWith({ agent: 'quiet' })).not.toContain('openchamber_render');
+      expect(await syncWith({ agent: 'quiet' })).not.toContain('ling_render');
       expect(await syncWith({ agent: 'build' })).toContain(RENDER_PAGE_GUIDANCE);
       expect(await syncWith({})).toContain(RENDER_PAGE_GUIDANCE);
     });
 
     test('the agent the session is about to switch to', async () => {
-      expect(await syncWith({ agent: 'build' }, 'quiet')).not.toContain('openchamber_render');
+      expect(await syncWith({ agent: 'build' }, 'quiet')).not.toContain('ling_render');
       expect(await syncWith({ agent: 'quiet' }, 'build')).toContain(RENDER_PAGE_GUIDANCE);
     });
 
     test('the session\'s own rules come after the agent\'s', async () => {
-      expect(await syncWith({ agent: 'build', permissions: [deny('openchamber_render')] })).not.toContain('openchamber_render');
+      expect(await syncWith({ agent: 'build', permissions: [deny('ling_render')] })).not.toContain('ling_render');
     });
 
     test('two agents with the same tools are told the same text, so a switch between them announces nothing', async () => {
@@ -552,7 +552,7 @@ describe('when to draw a page', () => {
     const entries = await entriesFor(createRuntime({ ...bare, isPageRenderingAvailable: async () => true }), NO_PINS);
 
     expect(entries[RENDER]).toBe(`${UI_BLOCKS_GUIDANCE}\n\n${RENDER_PAGE_GUIDANCE}\n\n${REPLY_COMMAND_GUIDANCE}`);
-    expect(entries[CARDS]).toBe(directToolsGuidance(['openchamber_render']));
+    expect(entries[CARDS]).toBe(directToolsGuidance(['ling_render']));
     expect(entries[RENDER]).toContain('Not for a few numbers');
     expect(entries[RENDER]).toContain('root = Stack([...])');
   });
@@ -574,7 +574,7 @@ describe('when to ask for a secret', () => {
   test('is told only in a session whose agent has the secret tool', async () => {
     const withTool = await entriesFor(createRuntime({ ...bare, isSecretRequestAvailable: async () => true }), NO_PINS);
     expect(withTool[SECRETS]).toBe(SECRET_REQUEST_GUIDANCE);
-    expect(withTool[CARDS]).toBe(directToolsGuidance(['openchamber_secret']));
+    expect(withTool[CARDS]).toBe(directToolsGuidance(['ling_secret']));
 
     const without = await entriesFor(createRuntime({ ...bare, isSecretRequestAvailable: async () => { throw new Error('settings unreadable'); } }), NO_PINS);
     expect(without[SECRETS]).toBe('');
@@ -590,7 +590,7 @@ describe('when to offer a workflow', () => {
   test('is told only in a session whose agent has the workflow tool', async () => {
     const withTool = await entriesFor(createRuntime({ ...bare, isWorkflowAvailable: async () => true }), NO_PINS);
     expect(withTool[WORKFLOW]).toBe(WORKFLOW_GUIDANCE);
-    expect(withTool[CARDS]).toBe(directToolsGuidance(['openchamber_workflow']));
+    expect(withTool[CARDS]).toBe(directToolsGuidance(['ling_workflow']));
     expect(withTool[WORKFLOW]).toContain('never start one unasked');
 
     const without = await entriesFor(createRuntime({ ...bare, isWorkflowAvailable: async () => { throw new Error('settings unreadable'); } }), NO_PINS);
@@ -646,8 +646,8 @@ describe('where the managed tools are called', () => {
     const control = await entriesFor(createRuntime({ isSessionLinkingAvailable: async () => true }));
     expect(control[CARDS]).toBe('');
     const all = await entriesFor(createRuntime({ isPageRenderingAvailable: async () => true, isSecretRequestAvailable: async () => true, isWorkflowAvailable: async () => true }));
-    expect(all[CARDS]).toContain('openchamber_render, openchamber_secret, openchamber_workflow, call directly when offered');
-    expect(directToolsGuidance(['openchamber_render'])).toContain('search({query: name, limit: 1})');
+    expect(all[CARDS]).toContain('ling_render, ling_secret, ling_workflow, call directly when offered');
+    expect(directToolsGuidance(['ling_render'])).toContain('search({query: name, limit: 1})');
   });
 });
 
@@ -930,17 +930,17 @@ describe('pins', () => {
     const runtime = createRuntime();
 
     expect(runtime.readPins({
-      metadata: { openchamber: { project_context_pins: { notes: ['n1'], plans: [] } } },
+      metadata: { ling: { project_context_pins: { notes: ['n1'], plans: [] } } },
     })).toEqual({ notes: ['n1'], plans: [] });
     expect(runtime.readPins({
-      metadata: { openchamber: { project_context_pins: { notes: [], plans: ['p1'] } } },
+      metadata: { ling: { project_context_pins: { notes: [], plans: ['p1'] } } },
     })).toEqual({ notes: [], plans: ['p1'] });
     expect(runtime.readPins({})).toEqual({ notes: [], plans: [] });
   });
 
-  test('pins into OpenChamber\'s own store as a merge patch', async () => {
+  test('pins into Ling\'s own store as a merge patch', async () => {
     const store = createMetadataStub({
-      ses_a: { openchamber: { project_context_pins: { notes: [], plans: [] } } },
+      ses_a: { ling: { project_context_pins: { notes: [], plans: [] } } },
     });
     const runtime = createRuntime(store);
 
@@ -949,13 +949,13 @@ describe('pins', () => {
     expect(store.patches).toEqual([{
       sessionId: 'ses_a',
       directory: DIRECTORY,
-      patch: { openchamber: { project_context_pins: { notes: ['n1'], plans: [] } } },
+      patch: { ling: { project_context_pins: { notes: ['n1'], plans: [] } } },
     }]);
   });
 
   test('unpins the same way', async () => {
     const store = createMetadataStub({
-      ses_a: { openchamber: { project_context_pins: { notes: ['n1', 'n2'], plans: [] } } },
+      ses_a: { ling: { project_context_pins: { notes: ['n1', 'n2'], plans: [] } } },
     });
     const runtime = createRuntime(store);
 

@@ -3,9 +3,9 @@ import { z } from 'zod';
 import { asNonEmptyString, isPlainObject, isString } from '../shared/guards.js';
 import { createMessageId } from '../dispatch-results/runtime.js';
 import { parseNodeKey } from '../nodes/paths.js';
-import { WORKFLOW_ANSWER_TOOL } from '../openchamber-control/actions.js';
-import { OpenChamberControlError } from '../openchamber-control/error.js';
-import { normalizeFolderPath } from '../openchamber-control/session-folders.js';
+import { WORKFLOW_ANSWER_TOOL } from '../ling-control/actions.js';
+import { LingControlError } from '../ling-control/error.js';
+import { normalizeFolderPath } from '../ling-control/session-folders.js';
 import { hasErrorCode, hasErrorMessage, hasErrorStatus, isAnswerWrapper } from './contracts.js';
 import { agentDirectory, agentTurnRequestId } from './agent-call.js';
 import { createAgentRunner } from './engine/agent-runner.js';
@@ -33,7 +33,7 @@ const MAX_ARGS_LENGTH = 50_000;
 const BROADCAST_THROTTLE_MS = 250;
 const DELIVERY_ATTEMPTS = 4;
 const DELIVERY_BASE_DELAY_MS = 2_000;
-const WORKFLOW_RESULT_SOURCE = 'openchamber-workflow';
+const WORKFLOW_RESULT_SOURCE = 'ling-workflow';
 const EARLIER_ENGINE = 'An earlier version of ling made this run, so it cannot be resumed: run the workflow again';
 
 const createRunId = () => `wf_${crypto.randomBytes(12).toString('base64url').replace(/[-_]/g, '').slice(0, 16).padEnd(16, '0')}`;
@@ -87,7 +87,7 @@ export const createWorkflowRuntime = ({
   const announce = (run: WorkflowRun, { immediate = false }: { immediate?: boolean } = {}) => {
     const send = () => {
       broadcastTimers.delete(run.id);
-      broadcast({ type: 'openchamber:workflow-run', properties: { run: summarizeRun(run) } }, run);
+      broadcast({ type: 'ling:workflow-run', properties: { run: summarizeRun(run) } }, run);
     };
     if (immediate) {
       clearTimeout(broadcastTimers.get(run.id));
@@ -105,7 +105,7 @@ export const createWorkflowRuntime = ({
   const announceRemoval = ({ id, parentSessionId }: Pick<WorkflowRun, 'id' | 'parentSessionId'>) => {
     clearTimeout(broadcastTimers.get(id));
     broadcastTimers.delete(id);
-    broadcast({ type: 'openchamber:workflow-run-removed', properties: { runId: id, parentSessionId } });
+    broadcast({ type: 'ling:workflow-run-removed', properties: { runId: id, parentSessionId } });
   };
 
   const saveRun = async (run: WorkflowRun) => {
@@ -117,7 +117,7 @@ export const createWorkflowRuntime = ({
     try {
       await saveRun(run);
     } catch {
-      throw new OpenChamberControlError('Could not save workflow run', 500);
+      throw new LingControlError('Could not save workflow run', 500);
     }
     if (removedRuns.has(run.id)) return;
     announce(run, options);
@@ -140,16 +140,16 @@ export const createWorkflowRuntime = ({
   };
 
   const assertEnabled = async () => {
-    if (!await isEnabled()) throw new OpenChamberControlError('Workflows are turned off in ling settings', 403);
+    if (!await isEnabled()) throw new LingControlError('Workflows are turned off in ling settings', 403);
   };
 
   const requireRun = async (runId: WorkflowInput['runId'], parentSessionId?: string | null) => {
     const id = asNonEmptyString(runId);
-    if (!id || !isWorkflowRunId(id)) throw new OpenChamberControlError('runId is required: the id workflow.run answered', 400);
+    if (!id || !isWorkflowRunId(id)) throw new LingControlError('runId is required: the id workflow.run answered', 400);
     const run = await store.get(id);
-    if (!run) throw new OpenChamberControlError(`No workflow run ${id}`, 404);
+    if (!run) throw new LingControlError(`No workflow run ${id}`, 404);
     if (parentSessionId && run.parentSessionId !== parentSessionId) {
-      throw new OpenChamberControlError(`Workflow run ${id} belongs to another session`, 403);
+      throw new LingControlError(`Workflow run ${id} belongs to another session`, 403);
     }
     return run;
   };
@@ -159,10 +159,10 @@ export const createWorkflowRuntime = ({
   const readScript = async (input: WorkflowInput, directory?: string | null) => {
     const name = asNonEmptyString(input.name);
     const script = asNonEmptyString(input.script);
-    if (script && name) throw new OpenChamberControlError('Provide script or name, not both', 400);
+    if (script && name) throw new LingControlError('Provide script or name, not both', 400);
     if (script) return script;
-    if (!name) throw new OpenChamberControlError('script is required, or name of a saved workflow', 400);
-    if (!directory) throw new OpenChamberControlError('A saved workflow needs the session directory', 400);
+    if (!name) throw new LingControlError('script is required, or name of a saved workflow', 400);
+    if (!directory) throw new LingControlError('A saved workflow needs the session directory', 400);
     return saved.read(directory, name);
   };
 
@@ -170,7 +170,7 @@ export const createWorkflowRuntime = ({
     try {
       return parseWorkflowScript(script);
     } catch (error) {
-      if (error instanceof WorkflowScriptError) throw new OpenChamberControlError(error.message, 400);
+      if (error instanceof WorkflowScriptError) throw new LingControlError(error.message, 400);
       throw error;
     }
   };
@@ -182,12 +182,12 @@ export const createWorkflowRuntime = ({
       try {
         value = JSON.parse(String(raw));
       } catch {
-        throw new OpenChamberControlError('args must be an object; it arrived as a string that is not JSON', 400);
+        throw new LingControlError('args must be an object; it arrived as a string that is not JSON', 400);
       }
     }
     const serialized = JSON.stringify(value);
-    if (serialized === undefined) throw new OpenChamberControlError('args must be JSON', 400);
-    if (serialized.length > limit) throw new OpenChamberControlError(`args is ${serialized.length} characters as JSON; the limit is ${limit}`, 400);
+    if (serialized === undefined) throw new LingControlError('args must be JSON', 400);
+    if (serialized.length > limit) throw new LingControlError(`args is ${serialized.length} characters as JSON; the limit is ${limit}`, 400);
     return JSON.parse(serialized);
   };
 
@@ -196,7 +196,7 @@ export const createWorkflowRuntime = ({
     try {
       return applyWorkflowArgs(spec, args, mode);
     } catch (error) {
-      if (error instanceof WorkflowArgsError) throw new OpenChamberControlError(error.message, 400);
+      if (error instanceof WorkflowArgsError) throw new LingControlError(error.message, 400);
       throw error;
     }
   };
@@ -261,18 +261,18 @@ export const createWorkflowRuntime = ({
   const answer = async (input: WorkflowInput, { sessionId }: { sessionId: string }) => {
     const slot = answerSlots.get(sessionId);
     if (!slot) {
-      throw new OpenChamberControlError(`${WORKFLOW_ANSWER_TOOL} is only for a workflow agent whose prompt asks for a schema answer`, 403);
+      throw new LingControlError(`${WORKFLOW_ANSWER_TOOL} is only for a workflow agent whose prompt asks for a schema answer`, 403);
     }
-    if (input.answer === undefined) throw new OpenChamberControlError('answer is required: your answer as a JSON object', 400);
+    if (input.answer === undefined) throw new LingControlError('answer is required: your answer as a JSON object', 400);
     const candidates = submittedAnswerCandidates(input.answer, slot.schema);
     const value = candidates.find((candidate) => !validateJsonSchema(slot.schema, candidate));
     if (value === undefined) {
       const mismatch = validateJsonSchema(slot.schema, candidates[0]);
-      throw new OpenChamberControlError(`The answer does not match the schema: ${mismatch}. Fix it and call ${WORKFLOW_ANSWER_TOOL} again.`, 400);
+      throw new LingControlError(`The answer does not match the schema: ${mismatch}. Fix it and call ${WORKFLOW_ANSWER_TOOL} again.`, 400);
     }
     if (slot.saveAnswer) {
       const json = z.json().safeParse(value);
-      if (!json.success) throw new OpenChamberControlError('The answer must be a JSON value', 400);
+      if (!json.success) throw new LingControlError('The answer must be a JSON value', 400);
       await slot.saveAnswer(json.data);
     }
     Object.assign(slot, { submitted: true, value });
@@ -395,16 +395,16 @@ export const createWorkflowRuntime = ({
 
   const propose = async (input: WorkflowInput, { sessionId, directory, scriptDirectory = directory }: WorkflowScope, { approved = false, origin, trigger, note = 'Started without approval: ling settings let agents start workflow runs', argsLimit, readOnly, savedName = asNonEmptyString(input.name) ?? undefined, ownerless = false, fromTrigger = Boolean(trigger), argsMode = fromTrigger ? 'defaults' : 'check' }: ProposeOptions = {}) => {
     await assertEnabled();
-    if (!sessionId && !trigger && !ownerless) throw new OpenChamberControlError('workflow.run needs the calling session', 400);
-    if (!directory) throw new OpenChamberControlError('workflow.run needs the session directory', 400);
+    if (!sessionId && !trigger && !ownerless) throw new LingControlError('workflow.run needs the calling session', 400);
+    if (!directory) throw new LingControlError('workflow.run needs the session directory', 400);
     if (sessionId && [...active.values()].some((execution) => execution.sessions.has(sessionId))) {
-      throw new OpenChamberControlError('An agent of a workflow cannot start another workflow; do your piece of the work and answer', 403);
+      throw new LingControlError('An agent of a workflow cannot start another workflow; do your piece of the work and answer', 403);
     }
     const script = await readScript(input, scriptDirectory);
     const parsed = parse(script);
     const round = input.roundPlan === undefined ? undefined : readRound(input.roundPlan, maxAgentsPerRun);
     if (round && (!sessionId || trigger || origin || !input.script || parseNodeKey(directory))) {
-      throw new OpenChamberControlError('A round requires an inline proposal from its owning session', 400);
+      throw new LingControlError('A round requires an inline proposal from its owning session', 400);
     }
     const run: WorkflowRun = {
       version: store.version,
@@ -453,14 +453,14 @@ export const createWorkflowRuntime = ({
   const approve = async ({ runId }: RunInput) => {
     await assertEnabled();
     const run = await requireRun(runId);
-    if (run.state !== 'awaiting-approval') throw new OpenChamberControlError(`The run is ${run.state}, not waiting for approval`, 409);
+    if (run.state !== 'awaiting-approval') throw new LingControlError(`The run is ${run.state}, not waiting for approval`, 409);
     await engine.admit(run, { attempt: true });
     return { runId: run.id, state: 'running' };
   };
 
   const decline = async ({ runId }: RunInput) => {
     const run = await requireRun(runId);
-    if (run.state !== 'awaiting-approval') throw new OpenChamberControlError(`The run is ${run.state}, not waiting for approval`, 409);
+    if (run.state !== 'awaiting-approval') throw new LingControlError(`The run is ${run.state}, not waiting for approval`, 409);
     await withRollback(run, () => settleRun(run, 'declined', { resume: false }));
     await deliverReport(run);
     return { runId: run.id, state: run.state };
@@ -473,7 +473,7 @@ export const createWorkflowRuntime = ({
     if (!execution) {
       if (run.state === 'awaiting-approval') return decline({ runId: run.id });
       if (run.state === 'waiting' || (run.state === 'running' && !ownedByLiveServer(run))) return stopParked(run, reason);
-      throw new OpenChamberControlError(`The run is ${run.state}, not running`, 409);
+      throw new LingControlError(`The run is ${run.state}, not running`, 409);
     }
     execution.stopReason ??= reason;
     onWorkChanged();
@@ -484,11 +484,11 @@ export const createWorkflowRuntime = ({
   const resume = async ({ runId }: RunInput, { sessionId }: WorkflowScope = {}) => {
     await assertEnabled();
     const run = await requireRun(runId, sessionId);
-    if (active.has(run.id) || run.state === 'running' || run.state === 'waiting') throw new OpenChamberControlError('The run is already running', 409);
+    if (active.has(run.id) || run.state === 'running' || run.state === 'waiting') throw new LingControlError('The run is already running', 409);
     if (run.state !== 'failed' && run.state !== 'stopped') {
-      throw new OpenChamberControlError(`The run is ${run.state}; only a failed or stopped run resumes. Propose a new one with workflow.run`, 409);
+      throw new LingControlError(`The run is ${run.state}; only a failed or stopped run resumes. Propose a new one with workflow.run`, 409);
     }
-    if (run.version === 1) throw new OpenChamberControlError(EARLIER_ENGINE, 409);
+    if (run.version === 1) throw new LingControlError(EARLIER_ENGINE, 409);
     const reused = run.agents.filter((agent) => agent.state === 'completed').length;
     if (run.trigger?.kind === 'webhook' && webhooksForcedReadOnly()) run.readOnly = true;
     await engine.admit(run, { attempt: true });
@@ -500,7 +500,7 @@ export const createWorkflowRuntime = ({
   const remove = async ({ runId }: RunInput) => {
     const run = await requireRun(runId);
     if (run.state === 'running' || run.state === 'waiting' || run.state === 'awaiting-approval') {
-      throw new OpenChamberControlError('Stop or decline the run before deleting it', 409);
+      throw new LingControlError('Stop or decline the run before deleting it', 409);
     }
     removedRuns.add(run.id);
     const report = run.report;
@@ -522,7 +522,7 @@ export const createWorkflowRuntime = ({
     try {
       return { name, current: await saved.read(directory, name) };
     } catch (error) {
-      if (!(error instanceof OpenChamberControlError) || error.statusCode !== 404) throw error;
+      if (!(error instanceof LingControlError) || error.statusCode !== 404) throw error;
       return run.savedName ? { name, current: null } : null;
     }
   };
@@ -543,7 +543,7 @@ export const createWorkflowRuntime = ({
   const agentDetail = async ({ runId, key }: RunInput & { key: string }) => {
     const run = await requireRun(runId);
     const record = run.agents.find((candidate) => candidate.key === key);
-    if (!record) throw new OpenChamberControlError(`No agent ${key} in run ${run.id}`, 404);
+    if (!record) throw new LingControlError(`No agent ${key} in run ${run.id}`, 404);
     return { key: record.key, prompt: record.prompt, schema: record.schema, result: record.result, error: record.error };
   };
 
@@ -554,7 +554,7 @@ export const createWorkflowRuntime = ({
       return { runId: run.id, state: run.state, result: run.result, error: run.error };
     }
     const record = run.agents.find((candidate) => candidate.key === wanted || candidate.sessionId === wanted);
-    if (!record) throw new OpenChamberControlError(`No agent ${wanted} in run ${run.id}; workflow.status lists their keys and session ids`, 404);
+    if (!record) throw new LingControlError(`No agent ${wanted} in run ${run.id}; workflow.status lists their keys and session ids`, 404);
     return {
       runId: run.id,
       agent: { key: record.key, label: record.label, phase: record.phase, state: record.state, sessionId: record.sessionId, prompt: record.prompt, result: record.result, error: record.error },
@@ -574,8 +574,8 @@ export const createWorkflowRuntime = ({
 
   const startSaved = async ({ directory, scriptDirectory, sessionId, name, args }: { directory: string; scriptDirectory?: string | undefined; sessionId?: string | null | undefined; name: string; args?: unknown }) => {
     await assertEnabled();
-    if (!directory) throw new OpenChamberControlError('directory is required', 400);
-    if (!asNonEmptyString(name)) throw new OpenChamberControlError('name is required: a saved workflow', 400);
+    if (!directory) throw new LingControlError('directory is required', 400);
+    if (!asNonEmptyString(name)) throw new LingControlError('name is required: a saved workflow', 400);
     const owner = asNonEmptyString(sessionId) ?? await agentSessions.createSession({ directory, title: name });
     const proposed = await propose({ name, args }, { sessionId: owner, directory, scriptDirectory: scriptDirectory ?? directory }, { origin: 'panel' });
     await approve({ runId: proposed.runId });
@@ -594,9 +594,9 @@ export const createWorkflowRuntime = ({
   const rerun = async ({ runId, scriptDirectory, args }: RunInput & { scriptDirectory?: string | undefined; args?: unknown }) => {
     await assertEnabled();
     const run = await requireRun(runId);
-    if (run.round) throw new OpenChamberControlError('Start a new round from the coordinator', 409);
+    if (run.round) throw new LingControlError('Start a new round from the coordinator', 409);
     if (run.state === 'running' || run.state === 'waiting' || run.state === 'awaiting-approval') {
-      throw new OpenChamberControlError('The run is still open; stop it before running it again', 409);
+      throw new LingControlError('The run is still open; stop it before running it again', 409);
     }
     const source = await readSavedSource(run, scriptDirectory ?? run.directory);
     const carriesTrigger = Boolean(run.trigger || run.fromTrigger);
@@ -622,14 +622,14 @@ export const createWorkflowRuntime = ({
 
   const save = async (input: WorkflowInput, { directory }: WorkflowScope) => {
     await assertEnabled();
-    if (!directory) throw new OpenChamberControlError('workflow.save needs the session directory', 400);
+    if (!directory) throw new LingControlError('workflow.save needs the session directory', 400);
     const script = asNonEmptyString(input.script);
-    if (!script) throw new OpenChamberControlError('script is required', 400);
+    if (!script) throw new LingControlError('script is required', 400);
     const parsed = parse(script);
     const target = saved.pathOf(directory, parsed.meta.name);
     const exists = await fsPromises.access(target).then(() => true, () => false);
     if (exists && input.overwrite !== true) {
-      throw new OpenChamberControlError(`${path.relative(directory, target)} exists; pass overwrite: true to replace it`, 409);
+      throw new LingControlError(`${path.relative(directory, target)} exists; pass overwrite: true to replace it`, 409);
     }
     await fsPromises.mkdir(path.dirname(target), { recursive: true });
     await fsPromises.writeFile(target, script.endsWith('\n') ? script : `${script}\n`, 'utf8');
@@ -723,8 +723,8 @@ export const createWorkflowRuntime = ({
 
   const answerQuestion = async ({ runId, key, choice, note }: RunInput & { key: string; choice?: unknown; note?: unknown }) => {
     const run = await requireRun(runId);
-    if (run.state !== 'running' && run.state !== 'waiting') throw new OpenChamberControlError(`The run is ${run.state}; its questions are closed`, 409);
-    if (stopping.has(run.id)) throw new OpenChamberControlError('The run is stopping; its questions are closed', 409);
+    if (run.state !== 'running' && run.state !== 'waiting') throw new LingControlError(`The run is ${run.state}; its questions are closed`, 409);
+    if (stopping.has(run.id)) throw new LingControlError('The run is stopping; its questions are closed', 409);
     const execution = active.get(run.id);
     const parked = !execution && run.state === 'waiting';
     const value = await questions.answer(run, key, { choice, note }, parked);
@@ -744,7 +744,7 @@ export const createWorkflowRuntime = ({
   };
 
   const executeAction = async (action: string, input: WorkflowInput, { sessionId, directory }: WorkflowScope) => {
-    if (!sessionId) throw new OpenChamberControlError('Workflow actions need the calling session', 400);
+    if (!sessionId) throw new LingControlError('Workflow actions need the calling session', 400);
     const scope = { sessionId, directory };
     switch (action) {
       case 'workflow.check': return check(input, scope);
@@ -753,10 +753,10 @@ export const createWorkflowRuntime = ({
         await assertEnabled();
         const run = await requireRun(input.runId, sessionId);
         const execution = active.get(run.id);
-        if (!run.round || run.directory !== directory) throw new OpenChamberControlError('Expected a round in this directory', 403);
+        if (!run.round || run.directory !== directory) throw new LingControlError('Expected a round in this directory', 403);
         if (run.state !== 'running') return { state: run.state, agents: [] };
         if (!execution?.round || execution.stopReason || execution.parkAs) {
-          throw new OpenChamberControlError('Round unavailable', 503);
+          throw new LingControlError('Round unavailable', 503);
         }
         return execution.round.advance(input.args, postSynthetic, now());
       }
@@ -770,7 +770,7 @@ export const createWorkflowRuntime = ({
         await assertEnabled();
         return { ...(await listSaved(scope)), runs: (await list(scope)).map(({ id, name, state, createdAt }) => ({ runId: id, name, state, createdAt })) };
       }
-      default: throw new OpenChamberControlError(`Unsupported workflow action: ${action}`, 400);
+      default: throw new LingControlError(`Unsupported workflow action: ${action}`, 400);
     }
   };
 

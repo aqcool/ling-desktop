@@ -27,7 +27,7 @@ function cardinal(n: number): string {
 
 const letters = 'a bê cê dê é efe gê agá i jota cá ele eme ene ó pê quê erre esse tê u vê dáblio xis ípsilon zê'.split(' ');
 const terms = new Map([
-    ['Speaker', 'espíquer'], ['HolosTTS', 'Holos tê tê esse'], ['OpenChamber', 'Ôupen Tchêimber'],
+    ['Speaker', 'espíquer'], ['HolosTTS', 'Holos tê tê esse'], ['Ling', 'Ôupen Tchêimber'],
     ['OpenCode', 'Ôupen Côud'], ['OpenAI', 'Ôupen ei ai'], ['ONNX', 'ônix'], ['Piper', 'Páiper'],
     ['Parakeet', 'Paraquít'], ['GitHub', 'Guit Râb'], ['iOS', 'ai ó esse'], ['Android', 'Android'],
     ['macOS', 'Mac ó esse'], ['RAM', 'ram'], ['JSON', 'djêisson'],

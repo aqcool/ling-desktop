@@ -28,7 +28,7 @@ describe('resolveChatPromptReadOnly', () => {
     test('keeps operator workers read-only until Take over, including when subagent prompting is enabled', () => {
         const worker: Session = {
             ...session(),
-            metadata: { openchamber: { kind: 'operator-child', parentID: 'parent' } },
+            metadata: { ling: { kind: 'operator-child', parentID: 'parent' } },
         };
 
         expect(resolveChatPromptReadOnly(worker, false, false)).toBe(true);

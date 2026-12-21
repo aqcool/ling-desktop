@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { Readable } from 'node:stream';
 
-import { generateEcdhPair, generateEcdsaPair, signDirectRoute, softwareDeviceKeys, toBase64Url } from '@openchamber/account-core';
+import { generateEcdhPair, generateEcdsaPair, signDirectRoute, softwareDeviceKeys, toBase64Url } from '@ling/account-core';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import { createAccountMachines } from './account-machines.js';

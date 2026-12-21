@@ -16,7 +16,7 @@ import type { DesktopHost } from '@/lib/desktopHosts';
 import { MachineRequestError } from '@/lib/locations/nodes-api';
 import { useI18n } from '@/lib/i18n';
 import { useEnterprisePolicyStore } from '@/stores/useEnterprisePolicyStore';
-import { useOpenChamberAccountStore } from '@/stores/useOpenChamberAccountStore';
+import { useLingAccountStore } from '@/stores/useLingAccountStore';
 import { useAccountMachineSource } from '@/hooks/useAccountMachineSource';
 import { AccountKeysDialog } from '@/components/sections/account/AccountKeysDialog';
 import type { MachineConnector } from '@/lib/account/machineConnectFlow';
@@ -84,7 +84,7 @@ function AutoIncludesLocalField() {
 export function MachineAccessField({ onChange }: { onChange: () => void }) {
   const { t } = useI18n();
   const remoteMachines = useEnterprisePolicyStore((state) => state.status === 'known' && state.remoteMachines);
-  const accountsOn = useOpenChamberAccountStore((state) => state.status?.available === true) && remoteMachines;
+  const accountsOn = useLingAccountStore((state) => state.status?.available === true) && remoteMachines;
   const { allowed, saving, save } = useMachineAccess(accountsOn);
   if (!accountsOn || allowed === undefined) return null;
   return (
@@ -126,8 +126,8 @@ export function MachinesSection({ windows, onAdd, canAdd, onConnectPhone, webAdd
 }) {
   const { t } = useI18n();
   const [accountFor, setAccountFor] = React.useState<{ machine: Machine; autoStart: boolean } | null>(null);
-  const accountsAvailable = useOpenChamberAccountStore((state) => state.status?.available === true);
-  const accounts = useOpenChamberAccountStore((state) => (state.status?.available ? state.status.accounts : NO_ACCOUNTS));
+  const accountsAvailable = useLingAccountStore((state) => state.status?.available === true);
+  const accounts = useLingAccountStore((state) => (state.status?.available ? state.status.accounts : NO_ACCOUNTS));
   const hasAccount = accounts.length > 0;
   const accountIds = React.useMemo(() => accounts.map((account) => account.id), [accounts]);
   const { lists, reload } = useAccountMachineLists(accountIds);

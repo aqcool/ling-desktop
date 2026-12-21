@@ -1,4 +1,4 @@
-import { HostRequestError } from '@openchamber/sdk';
+import { HostRequestError } from '@ling/sdk';
 
 export type GuestStatusSummaryHandler = (summary: string | undefined) => void;
 

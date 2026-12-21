@@ -7,8 +7,8 @@ import type { RequestHandler } from '../shared/http-contracts.js';
 
 import { DIRECTORY_UNREACHABLE, directoryReachability, directoryUnreachableError } from './index.js';
 
-const PROJECT_DISK_ROUTES = /^\/(?:git|fs|config|terminal|walkthrough|environment|behavior|source-control|openchamber\/(?:sessions|workflows))(?:\/|$)/;
-const ANSWERS_ITSELF = /^\/(?:git\/(?:projects|status\/batch|project-worktrees|network-operations|identities|global-identity)|fs\/(?:home|directory-stats?|exec\/[^/]+)|config\/(?:settings|themes)|openchamber\/sessions\/status)(?:\/|$)/;
+const PROJECT_DISK_ROUTES = /^\/(?:git|fs|config|terminal|walkthrough|environment|behavior|source-control|ling\/(?:sessions|workflows))(?:\/|$)/;
+const ANSWERS_ITSELF = /^\/(?:git\/(?:projects|status\/batch|project-worktrees|network-operations|identities|global-identity)|fs\/(?:home|directory-stats?|exec\/[^/]+)|config\/(?:settings|themes)|ling\/sessions\/status)(?:\/|$)/;
 
 const NAMES_ITS_OWN_FOLDER = /^\/fs\/mkdir\/?$/;
 

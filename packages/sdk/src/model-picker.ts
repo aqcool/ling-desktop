@@ -1,4 +1,4 @@
-import { OPENCHAMBER_SDK_API_VERSION, OPENCHAMBER_SDK_CHANNEL } from './api-version.ts';
+import { LING_SDK_API_VERSION, LING_SDK_CHANNEL } from './api-version.ts';
 import type { GuestCall, HostRequestErrorCode, HostResultPayload } from './contract.ts';
 
 export const GUEST_MODEL_PROVIDER_ID_MAX = 128;
@@ -46,12 +46,12 @@ export const guestModelPickerCalls = (
   hostHasPicker: () => boolean,
 ): GuestModelPickerClient => ({
   pickModel: async (request = {}) => {
-    if (!hostHasPicker()) return refuse('UNSUPPORTED', 'This OpenChamber cannot show its model picker to extensions.');
+    if (!hostHasPicker()) return refuse('UNSUPPORTED', 'This version of ling cannot show its model picker to extensions.');
     const current = request.current;
     if (current !== undefined && !isGuestModelRef(current)) return refuse('HOST_REJECTED', 'current needs a providerID and a modelID.');
     const result = await send({
-      channel: OPENCHAMBER_SDK_CHANNEL,
-      v: OPENCHAMBER_SDK_API_VERSION,
+      channel: LING_SDK_CHANNEL,
+      v: LING_SDK_API_VERSION,
       type: 'pick-model',
       id: nextId(),
       payload: current ? { current: { providerID: current.providerID, modelID: current.modelID } } : {},

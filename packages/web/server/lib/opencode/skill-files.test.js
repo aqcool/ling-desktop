@@ -5,7 +5,7 @@ import path from 'path';
 
 import { walkSkillMdFiles } from './skill-files.js';
 
-const FIXTURE_DIR = path.join(os.tmpdir(), `openchamber-skill-files-test-${process.pid}`);
+const FIXTURE_DIR = path.join(os.tmpdir(), `ling-skill-files-test-${process.pid}`);
 
 const STANDARD_MD = [
   '---',

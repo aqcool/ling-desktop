@@ -9,12 +9,12 @@ import { writePrivateFileAtomic } from '../opencode/atomic-write.js';
 import { hasErrorCode } from './input-guards.js';
 import type { JsonObject } from '../shared/json-values.js';
 
-export const PLUGIN_SECRET_MARKER_KEY = '$openchamberPluginSecret';
+export const PLUGIN_SECRET_MARKER_KEY = '$lingPluginSecret';
 export const PLUGIN_SECRET_MARKER_VERSION = 1;
-export const PLUGIN_SECRETS_DIR_ENV = 'OPENCHAMBER_PLUGIN_SECRETS_DIR';
+export const PLUGIN_SECRETS_DIR_ENV = 'LING_PLUGIN_SECRETS_DIR';
 export const PLUGIN_SECRET_BINDINGS_FILE = 'guest-plugin-secret-bindings.json';
 
-const KEYCHAIN_SERVICE = 'com.openchamber.plugin-secrets';
+const KEYCHAIN_SERVICE = 'com.aqcool.ling.plugin-secrets';
 const SECRET_ID = /^[A-Za-z][A-Za-z0-9_-]{0,63}$/;
 const FIELD_ID = /^[A-Za-z][A-Za-z0-9_.-]{0,63}$/;
 const INSTALLATION_ID = /^[A-Za-z0-9_-]{1,128}$/;
@@ -200,7 +200,7 @@ const runStorageCommand = async (
 
 const stripSingleTrailingNewline = (value: string): string => value.endsWith('\n') ? value.slice(0, -1) : value;
 
-const KEYCHAIN_ENCODING = 'openchamber:b64:';
+const KEYCHAIN_ENCODING = 'ling:b64:';
 
 const keychainText = (value: string) => /^[ -~]+$/.test(value) && !value.startsWith(KEYCHAIN_ENCODING)
   ? value
@@ -294,7 +294,7 @@ const createLinuxVault = ({
       const account = accountOf(dataDir, key);
       const result = await runStorageCommand(runCommand, binary, [
         'store',
-        '--label=OpenChamber plugin secret',
+        '--label=Ling plugin secret',
         ...attributes(account),
       ], { env, input: value });
       if (result.code !== 0) throw new PluginSecretStorageError(`Could not store protected plugin secret (exit ${result.code ?? 'none'})`);
@@ -400,7 +400,7 @@ const mountedKeyVersions = new Map<string, string | null>();
 
 export const serverPluginSecretVault = (dataDir: string): PluginSecretVault => {
   const vault = createPluginSecretVault({ dataDir });
-  if (process.env.OPENCHAMBER_PLUGIN_KEY_FILE === undefined) return vault;
+  if (process.env.LING_PLUGIN_KEY_FILE === undefined) return vault;
   const version = vault.versionPrefix ?? null;
   if (!mountedKeyVersions.has(dataDir)) mountedKeyVersions.set(dataDir, version);
   if (!version || mountedKeyVersions.get(dataDir) !== version) {
@@ -479,7 +479,7 @@ export const createPluginSecretVault = (options: CreatePluginSecretVaultOptions)
   const env = options.env ?? process.env;
   const runCommand = options.runCommand ?? runCommandProcess;
   if (!path.isAbsolute(options.dataDir)) return unavailableVault('no-data-dir');
-  if (env.OPENCHAMBER_PLUGIN_KEY_FILE !== undefined) return createMountedVault(options.dataDir, env.OPENCHAMBER_PLUGIN_KEY_FILE);
+  if (env.LING_PLUGIN_KEY_FILE !== undefined) return createMountedVault(options.dataDir, env.LING_PLUGIN_KEY_FILE);
   if (platform === 'darwin') {
     return createMacVault({
       dataDir: options.dataDir,

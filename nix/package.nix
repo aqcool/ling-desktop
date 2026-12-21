@@ -23,7 +23,7 @@
 let
   # Runtime PATH parity with the Docker image (Dockerfile lines 29-58):
   # the server spawns opencode, git, ssh, python3, and cloudflared. opencode
-  # comes from upstream's flake, pinned to the 2.x version OpenChamber
+  # comes from upstream's flake, pinned to the 2.x version Ling
   # requires (nixpkgs' opencode package is the older 1.x line).
   runtimePath = lib.makeBinPath [
     bun
@@ -65,7 +65,7 @@ let
   bunCache = callPackage ./bun-cache.nix { inherit bun2nix; } src;
 
   bunDeps = stdenv.mkDerivation {
-    pname = "openchamber-bun-deps";
+    pname = "ling-bun-deps";
     inherit version src;
 
     nativeBuildInputs = [
@@ -96,8 +96,8 @@ let
 
   # Shared build: deps + sdk/web build + the runtime layout that both the
   # server CLI and the desktop app consume.
-  openchamberCore = stdenv.mkDerivation {
-    pname = "openchamber-core";
+  lingCore = stdenv.mkDerivation {
+    pname = "ling-core";
     inherit version src;
 
     nativeBuildInputs = [
@@ -118,15 +118,15 @@ let
 
     buildPhase = ''
       # Same two commands as the Dockerfile builder stage. The server imports
-      # @openchamber/sdk at runtime, so its dist output must exist.
+      # @ling/sdk at runtime, so its dist output must exist.
       # Nix ships opencodeCli on runtimePath and builds offline, so skip
       # fetching the npm-bundled OpenCode server's Claude Agent SDK tarball.
       bun run --cwd packages/sdk build
-      OPENCHAMBER_SKIP_BUNDLED_OPENCODE_SERVER=1 bun run build:web
+      LING_SKIP_BUNDLED_OPENCODE_SERVER=1 bun run build:web
     '';
 
     installPhase = ''
-      appRoot="$out/lib/openchamber"
+      appRoot="$out/lib/ling"
       mkdir -p "$appRoot/packages/web" "$appRoot/packages/sdk"
 
       # Runtime layout copied from the Dockerfile runtime stage.
@@ -152,7 +152,7 @@ let
   };
 in
 stdenv.mkDerivation {
-  pname = "openchamber";
+  pname = "ling";
   inherit version;
 
   dontUnpack = true;
@@ -163,8 +163,8 @@ stdenv.mkDerivation {
 
   installPhase = ''
     mkdir -p "$out/bin"
-    makeWrapper "${bun}/bin/bun" "$out/bin/openchamber" \
-      --run "cd ${openchamberCore}/lib/openchamber" \
+    makeWrapper "${bun}/bin/bun" "$out/bin/ling" \
+      --run "cd ${lingCore}/lib/ling" \
       --add-flags "packages/web/build/bin/cli.js" \
       --prefix PATH : "${runtimePath}" \
       --set NODE_ENV production \
@@ -173,14 +173,14 @@ stdenv.mkDerivation {
 
   passthru = {
     inherit bunDeps src;
-    core = openchamberCore;
+    core = lingCore;
   };
 
   meta = {
     description = "Web UI and server for OpenCode sessions";
-    homepage = "https://github.com/openchamber/openchamber";
+    homepage = "https://github.com/aqcool/ling-desktop";
     license = lib.licenses.mit;
-    mainProgram = "openchamber";
+    mainProgram = "ling";
     platforms = [
       "x86_64-linux"
       "aarch64-linux"

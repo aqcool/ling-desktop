@@ -1,12 +1,12 @@
 {
-  "name": "@openchamber/sdk",
+  "name": "@ling/sdk",
   "version": "2.11.0",
-  "description": "Contract for OpenChamber guests: manifest parse and iframe host bridge.",
+  "description": "Contract for Ling guests: manifest parse and iframe host bridge.",
   "private": false,
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/openchamber/openchamber.git",
+    "url": "git+https://github.com/aqcool/ling-desktop.git",
     "directory": "packages/sdk"
   },
   "type": "module",
@@ -27,8 +27,8 @@
     }
   },
   "bin": {
-    "openchamber-guest-bundle": "./scripts/bundle-guest.ts",
-    "openchamber-guest-check": "./scripts/check-guest.ts"
+    "ling-guest-bundle": "./scripts/bundle-guest.ts",
+    "ling-guest-check": "./scripts/check-guest.ts"
   },
   "publishConfig": {
     "access": "public"

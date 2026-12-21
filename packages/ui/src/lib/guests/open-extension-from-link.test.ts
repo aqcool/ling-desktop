@@ -109,7 +109,7 @@ describe('openExtensionFromLink', () => {
     const prevWindow = Object.getOwnPropertyDescriptor(globalThis, 'window');
     const dom = new Window();
     Object.defineProperty(globalThis, 'window', { configurable: true, value: dom });
-    window.__OPENCHAMBER_SURFACE__ = 'mobile';
+    window.__LING_SURFACE__ = 'mobile';
     try {
       useGuestsStore.getState().replaceCatalog([
         baseGuest({ id: 'phone-page', pageEntry: 'page/index.html', pageMobile: true }),
@@ -136,7 +136,7 @@ describe('openExtensionFromLink', () => {
     const prevWindow = Object.getOwnPropertyDescriptor(globalThis, 'window');
     const dom = new Window();
     Object.defineProperty(globalThis, 'window', { configurable: true, value: dom });
-    window.__OPENCHAMBER_SURFACE__ = 'mobile';
+    window.__LING_SURFACE__ = 'mobile';
     let disconnect: (() => void) | null = null;
     try {
       useGuestsStore.getState().replaceCatalog([
@@ -225,9 +225,9 @@ describe('openExtensionFromLink', () => {
       baseGuest({ id: 'mobile-panel', entry: 'panel/index.html', entryMobile: true }),
     ], runtimeKey);
     const prevWindow = Object.getOwnPropertyDescriptor(globalThis, 'window');
-    const dom = new Window({ url: 'https://openchamber.local/mobile.html' });
+    const dom = new Window({ url: 'https://ling.local/mobile.html' });
     Object.defineProperty(globalThis, 'window', { configurable: true, value: dom });
-    window.__OPENCHAMBER_SURFACE__ = 'mobile';
+    window.__LING_SURFACE__ = 'mobile';
     const openedTabs: string[] = [];
     const disconnect = connectMobileWorkspaceOpener((request, revalidate) => runAfterGuestPageLeave(() => {
       openedTabs.push(request.tab);

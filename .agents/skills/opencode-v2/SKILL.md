@@ -1,6 +1,6 @@
 ---
 name: opencode-v2
-description: Load for any work that touches OpenCode, including its routes, events, message or session shapes, plugins, the pinned CLI/client version, "what's new in OpenCode 2.x", or a bug that looks like OpenCode behaving differently than OpenChamber expects.
+description: Load for any work that touches OpenCode, including its routes, events, message or session shapes, plugins, the pinned CLI/client version, "what's new in OpenCode 2.x", or a bug that looks like OpenCode behaving differently than ling expects.
 ---
 
 # OpenCode 2.x in this repository
@@ -12,7 +12,7 @@ the 2.x code.
 ## Where the boundary lives
 
 - `packages/ui/src/lib/opencode/client.ts` — every official OpenCode call the
-  shared UI makes; `projection.ts` turns wire shapes into the OpenChamber
+  shared UI makes; `projection.ts` turns wire shapes into the ling
   domain model in `model.ts`; `events.ts` translates wire events;
   `plugins.ts` translates the experimental plugin routes; `session-stats.ts`
   translates the experimental `session.stats` usage route; `websearch.ts`
@@ -20,9 +20,9 @@ the 2.x code.
   tool's text result and its first-use consent form). Rendering and stores
   read the domain model; fix a missing field there, never with a shim.
 - `packages/web/server/lib/opencode/proxy.js` forwards `/api/*` as-is (2.x
-  serves under `/api` itself) and folds OpenChamber-owned session state into
+  serves under `/api` itself) and folds ling-owned session state into
   the records it serves. `env-runtime.js` launches `opencode serve`.
-- Plugins OpenChamber generates for OpenCode: `plugin-spec.js` and
+- Plugins ling generates for OpenCode: `plugin-spec.js` and
   `agent-tool/runtime.js`, declared through the watched
   `<dataDir>/opencode.managed.json` (`OPENCODE_CONFIG`), so a settings change
   applies without a restart. Only the binary, port and external toggle restart.
@@ -73,7 +73,7 @@ code.
 Each exists because 2.x has no route for it. When a tag adds the route,
 the workaround goes and the record comes from OpenCode.
 
-- **Archive entries an older OpenChamber kept**: `session-archive.js` pushes
+- **Archive entries an older ling kept**: `session-archive.js` pushes
   `archive-store.js` entries to OpenCode after start
   (`packages/web/server/lib/opencode/DOCUMENTATION.md`, session archive state).
 - **1.x sessions created after the one-shot migration**:
@@ -172,7 +172,7 @@ git commands; switch a branch and see `/api/vcs` report it.
 Maintainer decisions. A "what's new" report proposes these again only when a
 tag brings a capability that answers the stated reason.
 
-- **Kept ours:** the server-owned message queue over the 2.x inbox; OpenChamber's
+- **Kept ours:** the server-owned message queue over the 2.x inbox; ling's
   git routes over 2.x `vcs` beyond `vcs.get`/`vcs.init`; the `agent-tool`
   plugin over client MCP (`mcp.client`), whose tools are per directory,
   visible to every client there including the TUI, always behind Code Mode,
@@ -204,7 +204,7 @@ gap.
   throw, readers that only refine (agents, skills) read anyway. `listAgents` reads first and
   waits only on an empty answer; committing the empty list made the agent
   picker flag the session's agent as missing. Server session selection
-  (`openchamber-sessions/selection-inputs.ts`) refuses default selection with
+  (`ling-sessions/selection-inputs.ts`) refuses default selection with
   503 when the wait runs out, or when an OpenCode before 2.4 answers
   `ServiceUnavailableError` with `service: 'plugin'`. Recovery after a
   partial read still rides on the events (`markConfigCatalogStale`). A new
@@ -239,7 +239,7 @@ gap.
   every busy period that ends with an assistant message sends a `<background-result kind="subagent">`
   report into the parent's inbox and wakes it for a model turn, whoever
   prompted the child. There is no opt-out (`subagent.notify` was removed in
-  #63413). A session OpenChamber runs and collects itself, such as a workflow
+  #63413). A session ling runs and collects itself, such as a workflow
   agent, is created without `parentID` and linked by metadata
   (`workflows/DOCUMENTATION.md`).
 - **A plugin tool that reads `context.signal` opts into a cooperative stop**
@@ -264,9 +264,9 @@ gap.
   `SkillLoadError` (502). OpenCode caches a read body per digest for the life
   of the process, so testing a failing read needs a fresh OpenCode.
 - **Input no longer unarchives a session** (2.4.4, #67365): prompt, command,
-  skill and shell leave `time.archived` as it is. OpenChamber restores a
+  skill and shell leave `time.archived` as it is. ling restores a
   session itself after a user's prompt, command or skill
-  (`sync/user-message-resume.ts`, the `/api/openchamber/sessions/:id/send`
+  (`sync/user-message-resume.ts`, the `/api/ling/sessions/:id/send`
   route); shell, queued auto-sends and guest prompts leave it archived, and
   archiving pauses an active goal (`session-goal/runtime.ts`).
 - **Message `tokens` are context-sized** (2.4.4, #67833): the `contextTokens`
@@ -292,7 +292,7 @@ gap.
   `session.step.first-token`) marks the first output of any kind, a tool call
   included, so it is not a text TTFT.
 - **`settings.tls` on a provider** (2.3.0) presents a client certificate on
-  model requests only: web fetch, remote MCP servers and OpenChamber's own
+  model requests only: web fetch, remote MCP servers and ling's own
   requests do not get it, which is why model discovery presents it itself.
 - **`opencode run --agent X` uses the default model**, not the agent's: pass
   `-m provider/model#variant` in batch runs.
@@ -321,7 +321,7 @@ gap.
   behaviour: `packages/core/src`, HTTP surface: `packages/server/src/handlers/*`,
   wire types: `packages/schema/src`, `packages/protocol/src/groups`.
 - Minimum supported version: `MINIMUM_OPENCODE_VERSION` in
-  `packages/web/server/lib/opencode/compatibility.js`; raise it when OpenChamber
+  `packages/web/server/lib/opencode/compatibility.js`; raise it when ling
   starts depending on a route a newer tag added.
 - Pinned version: the `@opencode/*` devDependencies in
   `packages/web/package.json` and `packages/electron/package.json` (`@opencode/server` and the packages the
@@ -339,7 +339,7 @@ tag and the newest tag is classified.
    newest = `git tag -l 'v2.*' | sort -V | tail -1`, then
    `git diff --stat vPINNED..vNEWEST -- packages/schema/src packages/protocol/src packages/server/src packages/client packages/plugin/src`. Ignore `packages/tui`, `packages/app`, `packages/web`.
 2. Classify each change to a route, event, schema or plugin hook:
-   **breaks us** (name the consuming OpenChamber file), **fixes a workaround**
+   **breaks us** (name the consuming ling file), **fixes a workaround**
    (name the one above that can go and what the user gains), **closes an open
    ask**, or **neutral**.
 3. Check every watched upstream issue and every patch above (*Patches over
@@ -355,7 +355,7 @@ checkout (`git checkout vX.Y.Z` in `~/projects/opencode`), `bun install`, then `
 tests. A new message `type` or event needs a case in `model.ts` and
 `events.ts` before it renders.
 
-Both `@openchamber/web` (including the Docker image) and desktop bundle OpenCode's server from those npm packages
+Both `@ling/web` (including the Docker image) and desktop bundle OpenCode's server from those npm packages
 (`packages/web/opencode-server`), and `server.mjs` there copies the
 option mapping of OpenCode's `packages/cli/src/server-process.ts`. Diff that
 file between the tags (`git diff vOLD..vNEW -- packages/cli/src/server-process.ts packages/cli/src/node packages/cli/vite.node.config.ts`)
@@ -382,15 +382,15 @@ with `@opencode/core`:
   update the patch, or drop it when upstream already forces HTTP/1.1.
 
 Set `opencode.url` in `flake.nix` to the same `vX.Y.Z` tag and run
-`nix flake update opencode` from the OpenChamber root. Include `flake.nix` and
-`flake.lock` in the bump. OpenChamber's Bun cache derives from `bun.lock` through
+`nix flake update opencode` from the ling root. Include `flake.nix` and
+`flake.lock` in the bump. ling's Bun cache derives from `bun.lock` through
 bun2nix; OpenCode's dependency hashes come from the pinned upstream source.
 There is no hash-baking workflow to repair a mismatched pin after merge.
 
 Never build or evaluate with Nix on the maintainer's laptop (`nix build`,
 `nix eval`, `nix flake check`) unless he asks for it: a local build takes the
 machine for a long time and proves nothing that CI does not, because
-`nix-eval` builds `.#openchamber` and `.#openchamber-desktop` on all three
+`nix-eval` builds `.#ling` and `.#ling-desktop` on all three
 systems, aarch64-darwin included. `nix flake update opencode` only rewrites the
 lock and stays part of the bump.
 

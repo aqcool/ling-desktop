@@ -19,7 +19,7 @@ afterEach(async () => {
 });
 
 const makeDirectory = async () => {
-  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-outbox-reader-'));
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-outbox-reader-'));
   directories.push(directory);
   return directory;
 };
@@ -29,9 +29,9 @@ const entry = (id, extra = {}) => ({
   hub: HUB,
   recipient: { kind: 'session', sessionId: 'ses_parent' },
   sessionId: 'ses_child',
-  text: '<openchamber-session sessionID="ses_child" state="completed" status="done" title="Fix it">\nToolbar fixed\n</openchamber-session>',
+  text: '<ling-session sessionID="ses_child" state="completed" status="done" title="Fix it">\nToolbar fixed\n</ling-session>',
   description: 'Fix it',
-  metadata: { source: 'openchamber-session', sessionID: 'ses_child', state: 'completed', status: 'done', title: 'Fix it' },
+  metadata: { source: 'ling-session', sessionID: 'ses_child', state: 'completed', status: 'done', title: 'Fix it' },
   wake: true,
   at: new Date().toISOString(),
   acked: false,
@@ -113,7 +113,7 @@ describe('collecting the results a machine holds for this hub', () => {
       id: 'msg_0000000000000000000001', delivery: 'steer', resume: true,
       metadata: { origin: { kind: 'node', id: NODE.id, name: 'island' }, chosenByAuto: true, wait },
     });
-    expect(message.text).toBe('<openchamber-session sessionID="ses_child" state="completed" status="done" title="Fix it" machine="island">\nToolbar fixed\n</openchamber-session>');
+    expect(message.text).toBe('<ling-session sessionID="ses_child" state="completed" status="done" title="Fix it" machine="island">\nToolbar fixed\n</ling-session>');
     expect(await machine.store.list(HUB)).toEqual([]);
   });
 
@@ -183,7 +183,7 @@ describe('collecting the results a machine holds for this hub', () => {
 
   it('closes the delegation when the machine sends its last result', async () => {
     const machine = await createMachine();
-    await machine.store.write(entry('msg_0000000000000000000001', { final: true, metadata: { source: 'openchamber-session', sessionID: 'ses_child', state: 'cancelled' } }));
+    await machine.store.write(entry('msg_0000000000000000000001', { final: true, metadata: { source: 'ling-session', sessionID: 'ses_child', state: 'cancelled' } }));
     const { reader, delegations } = await createReader({ machine, openCode: createHubOpenCode() });
     await delegations.add({ sessionId: 'ses_child', nodeId: NODE.id, parentSessionId: 'ses_parent', recipient: { kind: 'session', sessionId: 'ses_parent' } });
 

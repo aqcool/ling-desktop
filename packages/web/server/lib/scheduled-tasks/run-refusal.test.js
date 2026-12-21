@@ -21,7 +21,7 @@ const REVOKED = Object.assign(new Error('Hub access was revoked on this computer
 const setUp = async ({ targetSessionId, check, prompt = 'Write it', goalEnabled } = {}) => {
   const root = await mkdtemp(path.join(os.tmpdir(), 'oc-run-refusal-'));
   cleanups.push(() => rm(root, { recursive: true, force: true, maxRetries: 5 }));
-  vi.stubEnv('OPENCHAMBER_DATA_DIR', root);
+  vi.stubEnv('LING_DATA_DIR', root);
   const store = createProjectConfigRuntime({ fsPromises, path, projectsDirPath: root });
   store.configureTaskSyncDevice('device_a');
   const { task } = await store.upsertScheduledTask('proj', {

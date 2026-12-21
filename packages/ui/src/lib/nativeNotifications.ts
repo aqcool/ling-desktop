@@ -8,8 +8,8 @@ const sessionIdentitySchema = z.object({ sessionId: z.string().min(1), serverId:
 
 const sessionBannerDataSchema = z.union([
   sessionIdentitySchema
-    .extend({ 'openchamber.nid': z.string().min(1) })
-    .transform(({ sessionId, serverId, 'openchamber.nid': nid }) => ({ sessionId, serverId, nid })),
+    .extend({ 'ling.nid': z.string().min(1) })
+    .transform(({ sessionId, serverId, 'ling.nid': nid }) => ({ sessionId, serverId, nid })),
   sessionIdentitySchema.extend({ nid: z.string().min(1) }),
 ]);
 

@@ -1,10 +1,10 @@
 import { z } from 'zod';
 
 import type { SettingsPageSlug } from './metadata';
-import { useOpenChamberAccountStore } from '@/stores/useOpenChamberAccountStore';
+import { useLingAccountStore } from '@/stores/useLingAccountStore';
 import { getAvailableSettingsAnchorPages, SETTINGS_ANCHOR_PAGES, type SettingsSearchAvailabilityContext } from './search';
 
-const STORAGE_KEY = 'openchamber.settings.newBadgeSeen.v1';
+const STORAGE_KEY = 'ling.settings.newBadgeSeen.v1';
 
 const parseSeenAnchors = (raw: string | null): string[] => {
   if (!raw) return [];
@@ -65,7 +65,7 @@ const resolveState = (): NewSettingsBadgeState => {
 
 const isUnannounced = (anchorId: string): boolean => {
   if (SETTINGS_ANCHOR_PAGES.get(anchorId) !== 'account') return false;
-  const status = useOpenChamberAccountStore.getState().status;
+  const status = useLingAccountStore.getState().status;
   return !(status?.available && status.production);
 };
 

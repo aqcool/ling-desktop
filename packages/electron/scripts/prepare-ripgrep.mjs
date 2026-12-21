@@ -15,7 +15,7 @@ const cacheRoot = path.join(electronRoot, '.cache', 'ripgrep');
 const require = createRequire(import.meta.url);
 
 const readPackagedVersion = () => {
-  const webRequire = createRequire(require.resolve('@openchamber/web/package.json'));
+  const webRequire = createRequire(require.resolve('@ling/web/package.json'));
   const entry = webRequire.resolve('@vscode/ripgrep');
   const manifest = JSON.parse(fs.readFileSync(path.join(path.dirname(entry), '..', 'package.json'), 'utf8'));
   return manifest.version;

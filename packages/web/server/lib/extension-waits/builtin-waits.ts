@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { waitArgsSchema } from '@openchamber/sdk/schemas';
+import { waitArgsSchema } from '@ling/sdk/schemas';
 
 import {
   SCRIPT,
@@ -24,7 +24,7 @@ import type { WaitArgs } from './wake-message.js';
 
 export const TIMER_SOURCE = 'timer';
 const TIMER_MINUTES_MAX = 24 * 60;
-export const BUILT_IN_EXTENSION = 'OpenChamber';
+export const BUILT_IN_EXTENSION = 'ling';
 const SCRIPT_POLL_MAX_MS = 60_000;
 const VERSION_TTL_MS = 60_000;
 const ORPHAN_GRACE_MS = 5 * 60_000;

@@ -49,7 +49,7 @@ function yearName(year: number): string {
 
 const letters = 'إيه بي سي دي إي إف جي إتش آي جاي كاي إل إم إن أو بي كيو آر إس تي يو في دابليو إكس واي زد'.split(' ');
 const terms = new Map([
-    ['Speaker', 'سبيكر'], ['HolosTTS', 'هولوس تي تي إس'], ['OpenChamber', 'أوبن تشيمبر'],
+    ['Speaker', 'سبيكر'], ['HolosTTS', 'هولوس تي تي إس'], ['Ling', 'أوبن تشيمبر'],
     ['OpenCode', 'أوبن كود'], ['OpenAI', 'أوبن إيه آي'], ['ONNX', 'أونكس'], ['Piper', 'بايبر'],
     ['Parakeet', 'باراكيت'], ['GitHub', 'غيت هاب'], ['iOS', 'آي أو إس'], ['Android', 'أندرويد'],
     ['macOS', 'ماك أو إس'], ['RAM', 'رام'], ['JSON', 'جيسون'],

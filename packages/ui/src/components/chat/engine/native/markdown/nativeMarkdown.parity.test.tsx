@@ -131,7 +131,7 @@ function normalized(element: Element): NormalizedNode {
 const corpus = {
   prose: '# Heading\n\n## Smaller\n\nA *word* with **strength**, ~~struck~~ and `code`. An actual\nline break  \nis here.\n\n---\n\n> Quoted *text*.\n\n> [!WARNING]\n> Be careful.\n\n<details><summary>More</summary>\n\nInside **details**.\n\n</details>',
   lists: '- one\n  - nested\n  - more\n- two\n\n3. third\n4. fourth\n\n## Loose\n\n- first paragraph\n\n  second paragraph\n\n- another item\n\n## Task list\n\n- [ ] Open\n- [x] Done',
-  links: `[named](https://example.com/path) https://example.org [mail](mailto:user@example.com) [relative](./page) [file](${filePath}) \`src/file.ts\` [session](openchamber://session/${sessionId}) [bad](javascript:alert(1))`,
+  links: `[named](https://example.com/path) https://example.org [mail](mailto:user@example.com) [relative](./page) [file](${filePath}) \`src/file.ts\` [session](ling://session/${sessionId}) [bad](javascript:alert(1))`,
   footnotes: 'Here is a footnote[^note].\n\n[^note]: The referenced note.',
   fences: '```javascript\nconst x = 1;\n```\n\n```bash\nprintf "works"\n```\n\n```unknown\none\n\nthree\n```\n\n```text\nthis one never closed',
   proposal: '```diff\n-old\n+new\n```',
@@ -199,8 +199,8 @@ async function fixture(messageId: string, source: string, streaming: boolean) {
       expect(view.element.querySelector('[data-streamdown="code-block-actions"]')?.children.length).toBe(1);
     }
     if (enableFileReferences) {
-      const refs = Array.from(view.element.querySelectorAll<HTMLElement>('[data-openchamber-file-path]'));
-      expect(refs.map((ref) => ref.getAttribute('data-openchamber-file-path'))).toEqual([filePath, filePath]);
+      const refs = Array.from(view.element.querySelectorAll<HTMLElement>('[data-ling-file-path]'));
+      expect(refs.map((ref) => ref.getAttribute('data-ling-file-path'))).toEqual([filePath, filePath]);
       expect(refs[1]?.getAttribute('tabindex')).toBe('0');
       const { useUIStore } = await import('@/stores/useUIStore');
       const { useSessionUIStore } = await import('@/sync/session-ui-store');
@@ -212,7 +212,7 @@ async function fixture(messageId: string, source: string, streaming: boolean) {
         await act(async () => {
           refs[1]?.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true }));
           view.element.querySelector<HTMLElement>('a[href="https://example.com/path"]')?.click();
-          view.element.querySelector(`a[href="openchamber://session/${sessionId}"]`)?.dispatchEvent(sessionClick);
+          view.element.querySelector(`a[href="ling://session/${sessionId}"]`)?.dispatchEvent(sessionClick);
         });
         expect(useUIStore.getState().pendingFileFocusPath).toBe(filePath);
         expect(open.mock.calls[0]?.[0]).toBe('https://example.com/path');
@@ -395,7 +395,7 @@ test('a confirmed file reference in an otherwise plain fence opens by keyboard',
       view.update(`\`\`\`text\n${filePath}\n\`\`\``, false);
       hub.commit();
     });
-    const ref = view.element.querySelector('[data-openchamber-file-link="true"]');
+    const ref = view.element.querySelector('[data-ling-file-link="true"]');
     expect(ref?.getAttribute('tabindex')).toBe('0');
     useUIStore.setState({ pendingFileFocusPath: null });
     await act(async () => ref?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })));
@@ -409,10 +409,10 @@ test('a confirmed file reference in an otherwise plain fence opens by keyboard',
 test('a tapped file link on the phone looks up its short path only after the tap', async () => {
   const { IslandHost } = await import('../IslandHost');
   const { useUIStore } = await import('@/stores/useUIStore');
-  const surface = window.__OPENCHAMBER_SURFACE__;
+  const surface = window.__LING_SURFACE__;
   const previous = useUIStore.getState().pendingFileFocusPath;
   const hub = new IslandHub();
-  window.__OPENCHAMBER_SURFACE__ = 'mobile';
+  window.__LING_SURFACE__ = 'mobile';
   const view = new Native.NativeMarkdownView({ messageId: 'tapped-link', directory, theme }, hub);
   const fetched = spyOn(globalThis, 'fetch');
   let earlierCalls = 0;
@@ -442,7 +442,7 @@ test('a tapped file link on the phone looks up its short path only after the tap
     expect(click.defaultPrevented).toBe(true);
     expect(useUIStore.getState().pendingFileFocusPath).toBe(introPath);
   } finally {
-    window.__OPENCHAMBER_SURFACE__ = surface;
+    window.__LING_SURFACE__ = surface;
     await act(async () => { view.dispose(); hub.commit(); portals.render(null); });
     useUIStore.setState({ pendingFileFocusPath: previous });
   }
@@ -472,7 +472,7 @@ test('a desktop file download link in a native row saves through the runtime fil
   };
   const hub = new IslandHub();
   const view = new Native.NativeMarkdownView({ messageId: 'download-link', directory, theme }, hub);
-  const previousElectron = Object.getOwnPropertyDescriptor(window, '__OPENCHAMBER_ELECTRON__');
+  const previousElectron = Object.getOwnPropertyDescriptor(window, '__LING_ELECTRON__');
   const download = '/api/fs/raw?path=C%3A%5Ctmp%5Creport.md&download=true&allowOutsideWorkspace=true';
   const click = async () => {
     const link = view.element.querySelector('a');
@@ -498,12 +498,12 @@ test('a desktop file download link in a native row saves through the runtime fil
     expect(await click()).toBe(false);
     expect(saved).toEqual([]);
 
-    Object.defineProperty(window, '__OPENCHAMBER_ELECTRON__', { configurable: true, value: { runtime: 'electron' } });
+    Object.defineProperty(window, '__LING_ELECTRON__', { configurable: true, value: { runtime: 'electron' } });
     expect(await click()).toBe(true);
     expect(saved).toEqual([{ path: 'C:\\tmp\\report.md', options: { allowOutsideWorkspace: true, directory } }]);
   } finally {
-    if (previousElectron) Object.defineProperty(window, '__OPENCHAMBER_ELECTRON__', previousElectron);
-    else Reflect.deleteProperty(window, '__OPENCHAMBER_ELECTRON__');
+    if (previousElectron) Object.defineProperty(window, '__LING_ELECTRON__', previousElectron);
+    else Reflect.deleteProperty(window, '__LING_ELECTRON__');
     await act(async () => { view.dispose(); hub.commit(); portals.render(null); });
   }
 });

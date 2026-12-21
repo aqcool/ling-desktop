@@ -30,7 +30,7 @@ test('a chat draws the blocks of the computer its session runs on', async () => 
   let status = 200;
   spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
     const address = input instanceof Request ? input.url : input;
-    if (new URL(address, 'http://machine.test').pathname !== `/api/openchamber/nodes/${NODE}/guests`) return new Promise<Response>(() => undefined);
+    if (new URL(address, 'http://machine.test').pathname !== `/api/ling/nodes/${NODE}/guests`) return new Promise<Response>(() => undefined);
     return Response.json({ guests: served }, { status });
   });
   const { createRoot } = await import('react-dom/client');
@@ -59,7 +59,7 @@ test('a chat draws the blocks of the computer its session runs on', async () => 
   const reach = (value: string) => act(async () => {
     applyNodeMarks(parseNodeMarks([{ id: NODE, name: 'Shop', state: 'complete', conflicts: 0, reach: value, projects: [] }]));
   });
-  const changed = () => act(async () => EventSourceFixture.last?.onmessage?.({ data: JSON.stringify({ type: 'openchamber:node-guests-changed', properties: { nodeId: NODE } }) }));
+  const changed = () => act(async () => EventSourceFixture.last?.onmessage?.({ data: JSON.stringify({ type: 'ling:node-guests-changed', properties: { nodeId: NODE } }) }));
   const machineChat = `/nodes/${NODE}/home/shop/app`;
   const alert = '```openui-lang\nroot = Stack([ShopChart("Today")])\n```';
   let projected: string | undefined;

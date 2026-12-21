@@ -25,7 +25,7 @@ afterEach(async () => {
 });
 
 async function fixture() {
-  const directory = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-satellite-git-')));
+  const directory = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'ling-satellite-git-')));
   directories.push(directory);
   return directory;
 }
@@ -151,7 +151,7 @@ it.runIf(process.platform !== 'win32')('keeps a project the machine reaches only
   await git(source, '-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', 'commit', '--allow-empty', '-m', 'Init');
   await fs.writeFile(ssh, `#!/bin/sh\ncase " $* " in *" -i ${key} "*) exec git upload-pack "$SATELLITE_SOURCE" ;; esac\necho 'Permission denied (publickey).' >&2\nexit 255\n`, { mode: 0o700 });
   await fs.writeFile(path.join(dataDir, 'git-identities.json'), JSON.stringify({ profiles: [{ id: 'deploy', name: 'Deploy', userName: 'Deploy', userEmail: 'deploy@example.invalid', account: null, transport: 'ssh', sshCredentialId: 'key-1' }] }), { mode: 0o600 });
-  vi.stubEnv('OPENCHAMBER_DATA_DIR', dataDir);
+  vi.stubEnv('LING_DATA_DIR', dataDir);
   vi.stubEnv('GIT_SSH_COMMAND', `'${ssh}'`);
   vi.stubEnv('GIT_SSH_VARIANT', 'ssh');
   vi.stubEnv('SATELLITE_SOURCE', source);
@@ -159,7 +159,7 @@ it.runIf(process.platform !== 'win32')('keeps a project the machine reaches only
   const cleaned = [];
   const resolve = vi.fn(async ({ credentialId, endpoint }) => {
     expect(credentialId).toBe(createSshCredentialReference('key-1'));
-    return { mode: 'managed', transport: 'ssh', allowedEndpoint: endpoint, key: { privateKeyPath: key, askpassEnv: { OPENCHAMBER_GIT_SSH_EXECUTABLE: ssh }, cleanup: async () => { cleaned.push(credentialId); return true; } } };
+    return { mode: 'managed', transport: 'ssh', allowedEndpoint: endpoint, key: { privateKeyPath: key, askpassEnv: { LING_GIT_SSH_EXECUTABLE: ssh }, cleanup: async () => { cleaned.push(credentialId); return true; } } };
   });
   shareSatelliteCredentials(createRemoteCredentials({ accounts: { readAccount: async () => null, credentialResolver: { resolve } }, readDefaultIdentityId: async () => defaultIdentity }));
   const machine = createSatellites({
@@ -190,10 +190,10 @@ it.runIf(process.platform !== 'win32')('keeps the managed key passphrase and key
   const ssh = path.join(folder, 'ssh');
   const dataDir = path.join(folder, 'data');
   await fs.mkdir(dataDir);
-  await fs.writeFile(ssh, '#!/bin/sh\necho "Permission denied (publickey) with $OPENCHAMBER_GIT_SSH_PASSPHRASE for $OPENCHAMBER_GIT_SSH_KEY" >&2\nexit 255\n', { mode: 0o700 });
+  await fs.writeFile(ssh, '#!/bin/sh\necho "Permission denied (publickey) with $LING_GIT_SSH_PASSPHRASE for $LING_GIT_SSH_KEY" >&2\nexit 255\n', { mode: 0o700 });
   await fs.writeFile(path.join(dataDir, 'git-identities.json'), JSON.stringify({ profiles: [{ id: 'deploy', name: 'Deploy', userName: 'Deploy', userEmail: 'deploy@example.invalid', account: null, transport: 'ssh', sshCredentialId: 'key-1' }] }), { mode: 0o600 });
-  vi.stubEnv('OPENCHAMBER_DATA_DIR', dataDir);
-  const askpassEnv = { OPENCHAMBER_GIT_SSH_PASSPHRASE: 'passphrase-7f3a9', SSH_ASKPASS: ssh, SSH_ASKPASS_REQUIRE: 'force', OPENCHAMBER_GIT_SSH_EXECUTABLE: ssh };
+  vi.stubEnv('LING_DATA_DIR', dataDir);
+  const askpassEnv = { LING_GIT_SSH_PASSPHRASE: 'passphrase-7f3a9', SSH_ASKPASS: ssh, SSH_ASKPASS_REQUIRE: 'force', LING_GIT_SSH_EXECUTABLE: ssh };
   shareSatelliteCredentials(createRemoteCredentials({
     accounts: { readAccount: async () => null, credentialResolver: { resolve: async ({ endpoint }) => ({ mode: 'managed', transport: 'ssh', allowedEndpoint: endpoint, key: { privateKeyPath: key, askpassEnv, cleanup: async () => true } }) } },
     readDefaultIdentityId: async () => 'deploy',
@@ -219,7 +219,7 @@ it.runIf(process.platform !== 'win32')('gives no managed key to a clone address 
   await fs.writeFile(ssh, '#!/bin/sh\nprintf "%s\\n" "$@" >> "$SATELLITE_LOG"\nexec git upload-pack "$SATELLITE_SOURCE"\n', { mode: 0o700 });
   await fs.writeFile(globalConfig, '[url "git@rewritten.invalid:"]\n\tinsteadOf = git@example.invalid:\n');
   await fs.writeFile(path.join(dataDir, 'git-identities.json'), JSON.stringify({ profiles: [{ id: 'deploy', name: 'Deploy', userName: 'Deploy', userEmail: 'deploy@example.invalid', account: null, transport: 'ssh', sshCredentialId: 'key-1' }] }), { mode: 0o600 });
-  vi.stubEnv('OPENCHAMBER_DATA_DIR', dataDir);
+  vi.stubEnv('LING_DATA_DIR', dataDir);
   vi.stubEnv('GIT_CONFIG_GLOBAL', globalConfig);
   vi.stubEnv('GIT_SSH_COMMAND', `'${ssh}'`);
   vi.stubEnv('GIT_SSH_VARIANT', 'ssh');

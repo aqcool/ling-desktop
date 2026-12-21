@@ -40,7 +40,7 @@ describe('dictation key of a custom transcription server', () => {
       server.close();
       server.closeAllConnections();
     }
-    fs.rmSync(path.join(process.env.OPENCHAMBER_DATA_DIR, 'voice-keys.json'), { force: true });
+    fs.rmSync(path.join(process.env.LING_DATA_DIR, 'voice-keys.json'), { force: true });
     configureOpenCodeCredentials(null);
     vi.restoreAllMocks();
     vi.unstubAllEnvs();

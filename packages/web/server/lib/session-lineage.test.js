@@ -39,11 +39,11 @@ describe('session lineage', () => {
 
   it('forgets a linked child the user took over, and learns a link written later', () => {
     const lineage = createSessionLineage();
-    const link = { openchamber: { kind: 'operator-child', parentID: 'ses_operator' } };
+    const link = { ling: { kind: 'operator-child', parentID: 'ses_operator' } };
     expect(lineage.noteMetadata('ses_worker', link)).toBe(false);
     expect(lineage.isChild('ses_worker')).toBe(true);
 
-    expect(lineage.noteMetadata('ses_worker', { openchamber: { work: { state: 'open' } } })).toBe(true);
+    expect(lineage.noteMetadata('ses_worker', { ling: { work: { state: 'open' } } })).toBe(true);
     expect(lineage.isChild('ses_worker')).toBeUndefined();
 
     lineage.remember('ses_root', null);
@@ -59,7 +59,7 @@ describe('session lineage', () => {
 });
 
 describe('sessionParentId', () => {
-  const link = (parentID) => ({ openchamber: { kind: 'workflow-agent', parentID } });
+  const link = (parentID) => ({ ling: { kind: 'workflow-agent', parentID } });
 
   it("reads OpenCode's parent first, then a workflow agent's link to the session that ran it", () => {
     expect(sessionParentId({ id: 'ses_child', parentID: 'ses_parent' })).toBe('ses_parent');
@@ -68,7 +68,7 @@ describe('sessionParentId', () => {
   });
 
   it("reads an operator's child session as a child of the session that created it", () => {
-    const record = { id: 'ses_worker', metadata: { openchamber: { kind: 'operator-child', parentID: 'ses_operator' } } };
+    const record = { id: 'ses_worker', metadata: { ling: { kind: 'operator-child', parentID: 'ses_operator' } } };
     expect(sessionParentId(record)).toBe('ses_operator');
     expect(isOperatorChildSession(record)).toBe(true);
     expect(isOperatorChildSession({ id: 'ses_agent', metadata: link('ses_run') })).toBe(false);
@@ -76,25 +76,25 @@ describe('sessionParentId', () => {
   });
 
   it('treats any other session as top-level', () => {
-    for (const record of [null, {}, { id: 'ses_root' }, { id: 'ses_root', parentID: '' }, { metadata: { openchamber: { parentID: 'ses_x' } } }, { metadata: link('') }]) {
+    for (const record of [null, {}, { id: 'ses_root' }, { id: 'ses_root', parentID: '' }, { metadata: { ling: { parentID: 'ses_x' } } }, { metadata: link('') }]) {
       expect(sessionParentId(record)).toBeNull();
     }
   });
 
   it('tells a child a hub on another machine owns from a local one, and never takes the hub session for a local parent', () => {
     const remoteOwner = { hub: 'hub-server-id-0123456789', hubLabel: 'Laptop', sessionId: 'ses_hubparent' };
-    const remote = { metadata: { openchamber: { kind: 'operator-child', remoteOwner } } };
+    const remote = { metadata: { ling: { kind: 'operator-child', remoteOwner } } };
     expect(childOwnerOf(remote)).toEqual({ kind: 'remote', ...remoteOwner });
     expect(isOperatorChildSession(remote)).toBe(true);
     expect(sessionParentId(remote)).toBeNull();
 
-    const written = { metadata: { openchamber: { kind: 'operator-child', remoteOwner, parentID: 'ses_hubparent' } } };
+    const written = { metadata: { ling: { kind: 'operator-child', remoteOwner, parentID: 'ses_hubparent' } } };
     expect(childOwnerOf(written)).toMatchObject({ kind: 'remote' });
     expect(sessionParentId(written)).toBeNull();
 
-    const local = { metadata: { openchamber: { kind: 'operator-child', parentID: 'ses_parent' } } };
+    const local = { metadata: { ling: { kind: 'operator-child', parentID: 'ses_parent' } } };
     expect(childOwnerOf(local)).toEqual({ kind: 'local', sessionId: 'ses_parent' });
-    expect(childOwnerOf({ metadata: { openchamber: { kind: 'operator-child' } } })).toBeNull();
-    expect(isOperatorChildSession({ metadata: { openchamber: { kind: 'operator-child' } } })).toBe(false);
+    expect(childOwnerOf({ metadata: { ling: { kind: 'operator-child' } } })).toBeNull();
+    expect(isOperatorChildSession({ metadata: { ling: { kind: 'operator-child' } } })).toBe(false);
   });
 });

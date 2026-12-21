@@ -32,7 +32,7 @@ const sessionState = {
     createdSessions.push(directory);
     return { id: 'session-plain', directory };
   },
-  initializeNewOpenChamberSession: () => undefined,
+  initializeNewLingSession: () => undefined,
   sendMessage: async (
     _content: string,
     providerID: string,

@@ -132,7 +132,7 @@ export function lintIncrementally(dir, root, cwd, bun, config, targets, name) {
     if (key !== lintKey(root, cwd, bun, config)) return null;
     for (const [file, before] of snapshot) if (stamp(file) !== before) return null;
     publish(dir, name, key, JSON.stringify([...snapshot.values()]));
-    const output = name === 'ui.json' ? result.stdout.replace(/^(?=.)/gm, '@openchamber/ui lint: ') : result.stdout;
+    const output = name === 'ui.json' ? result.stdout.replace(/^(?=.)/gm, '@ling/ui lint: ') : result.stdout;
     process.stdout.write(output);
     return 0;
   } catch {

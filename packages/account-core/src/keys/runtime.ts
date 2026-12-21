@@ -40,7 +40,7 @@ export type PublicAccountKeys = {
   error: string | null;
 };
 
-export type AccountKeysChangedEvent = { type: 'openchamber:account-keys.changed'; properties: { accounts: PublicAccountKeys[] } };
+export type AccountKeysChangedEvent = { type: 'ling:account-keys.changed'; properties: { accounts: PublicAccountKeys[] } };
 
 type Draft = { kind: 'setup'; kit: string; publish: () => Promise<Unlocked>; at: number }
   | { kind: 'new-kit'; kit: string; material: NewKitMaterial; at: number };
@@ -159,7 +159,7 @@ export const createAccountKeysRuntime = (options: {
   const snapshot = () => [...entries.values()].map(toPublic);
 
   const announce = () => {
-    if (!stopped) options.broadcast({ type: 'openchamber:account-keys.changed', properties: { accounts: snapshot() } });
+    if (!stopped) options.broadcast({ type: 'ling:account-keys.changed', properties: { accounts: snapshot() } });
   };
 
   const keyAccess = (entry: Entry): EngineKeyAccess | null => {

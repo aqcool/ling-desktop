@@ -20,7 +20,7 @@ export const ensureRunDirectory = (userDataDir) => {
 };
 
 const sharedSocketDirectory = () => {
-  const dir = path.join('/tmp', `openchamber-${process.getuid?.() ?? 'user'}`);
+  const dir = path.join('/tmp', `ling-${process.getuid?.() ?? 'user'}`);
   fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
   const stat = fs.lstatSync(dir);
   if (!stat.isDirectory() || stat.uid !== process.getuid?.()) throw new Error(`${dir} belongs to someone else`);
@@ -30,7 +30,7 @@ const sharedSocketDirectory = () => {
 
 export const controlEndpoint = (userDataDir, platform = process.platform) => {
   const hash = crypto.createHash('sha256').update(path.resolve(userDataDir)).digest('hex').slice(0, 16);
-  if (platform === 'win32') return `\\\\.\\pipe\\openchamber-server-${hash}`;
+  if (platform === 'win32') return `\\\\.\\pipe\\ling-server-${hash}`;
   const inUserData = path.join(runDirectory(userDataDir), 'server.sock');
   return Buffer.byteLength(inUserData) <= UNIX_SOCKET_PATH_LIMIT ? inUserData : path.join(sharedSocketDirectory(), `${hash}.sock`);
 };

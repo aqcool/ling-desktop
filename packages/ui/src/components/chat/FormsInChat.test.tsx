@@ -246,7 +246,7 @@ describe('questions in the chat', () => {
   test('the chat end holds one waiting block per pending form, named by its session and id', async () => {
     pendingForms = [question('form-1', 'Pick a color'), question('form-2', 'Pick another')];
     const announced: string[] = [];
-    dom.container.addEventListener('openchamber:page-waiting', (event) => {
+    dom.container.addEventListener('ling:page-waiting', (event) => {
       announced.push(event.target instanceof HTMLElement ? event.target.dataset.waitingPage ?? '' : '');
     });
     await render(<TranscriptForms sessionId="session-1" directory="/project" />);
@@ -588,7 +588,7 @@ describe('questions in the chat', () => {
     recoverable.noteQuestionFormSnapshot('/project', [asked('session-child')]);
     // The timeline remembers which waiting blocks it brought into view by name, so the two cards need two names.
     const announced: string[] = [];
-    dom.container.addEventListener('openchamber:page-waiting', (event) => {
+    dom.container.addEventListener('ling:page-waiting', (event) => {
       announced.push(event.target instanceof HTMLElement ? event.target.dataset.waitingPage ?? '' : '');
     });
     await render(<TranscriptForms sessionId="session-1" directory="/project" />);

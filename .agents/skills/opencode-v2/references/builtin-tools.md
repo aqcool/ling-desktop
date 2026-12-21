@@ -18,7 +18,7 @@ Sources: `packages/core/src/tool.ts`, `plugin/internal.ts`,
 3. **Disable an internal plugin.** `-<plugin.id>` in the config `plugins`
    list. `managed-config-file.js` writes `-opencode.browser` into
    `opencode.managed.json`, and `-opencode.tool.image-generate` while
-   `openchamber_image` is on.
+   `ling_image` is on.
 
 `opencode.tools` holds `session_rename`, `session_move`, `worktree_create`,
 `worktree_list`, `worktree_remove` and `models`, all Code Mode only

@@ -35,9 +35,9 @@ export type OverviewSessionRow =
   | { section: 'done'; session: Session; signal: OverviewDoneSignal }
   | { section: 'working'; session: Session; signal: OverviewDoneSignal | null; veto: OverviewVeto | null; stalled: boolean };
 
-const kindSchema = z.object({ openchamber: z.object({ kind: z.string() }) });
+const kindSchema = z.object({ ling: z.object({ kind: z.string() }) });
 
-const sessionKind = (session: Session): string | null => kindSchema.safeParse(session.metadata).data?.openchamber.kind ?? null;
+const sessionKind = (session: Session): string | null => kindSchema.safeParse(session.metadata).data?.ling.kind ?? null;
 
 const blockedReason = (prs: readonly PrVisualSummary[]): { reason: 'checks' | 'conflict'; pr: PrVisualSummary } | null => {
   const blocked = prs.find((pr) => pr.visualState === 'blocked');

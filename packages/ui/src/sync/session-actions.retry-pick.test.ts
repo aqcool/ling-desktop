@@ -89,13 +89,13 @@ describe("applyModelPickToRetry", () => {
   })
 
   test("leaves an Auto pick for the next send", async () => {
-    useConfigStore.setState({ currentProviderId: "openchamber", currentModelId: "auto" })
-    useSelectionStore.getState().pickSessionModel(SESSION_ID, "openchamber", "auto")
+    useConfigStore.setState({ currentProviderId: "ling", currentModelId: "auto" })
+    useSelectionStore.getState().pickSessionModel(SESSION_ID, "ling", "auto")
 
     await applyModelPickToRetry(SESSION_ID, DIRECTORY)
 
     expect(switches).toEqual([])
-    expect(useSelectionStore.getState().getSessionModelPick(SESSION_ID)).toEqual({ providerId: "openchamber", modelId: "auto" })
+    expect(useSelectionStore.getState().getSessionModelPick(SESSION_ID)).toEqual({ providerId: "ling", modelId: "auto" })
   })
 
   test("a failed switch keeps the pick for the next attempt", async () => {

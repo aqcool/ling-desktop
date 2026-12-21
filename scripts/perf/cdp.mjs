@@ -1,5 +1,5 @@
 /**
- * Shared Chrome DevTools Protocol helpers for OpenChamber performance tooling.
+ * Shared Chrome DevTools Protocol helpers for Ling performance tooling.
  *
  * `scripts/profile-browser.mjs` and `scripts/profile-idle.mjs` both drive Chrome
  * over CDP. Launching, target discovery, and the minimal protocol client live
@@ -122,7 +122,7 @@ const ANTI_THROTTLING_ARGS = [
   "--disable-features=CalculateNativeWinOcclusion,IntensiveWakeUpThrottling",
 ]
 
-const TEMPORARY_PROFILE_PREFIX = "openchamber-perf-"
+const TEMPORARY_PROFILE_PREFIX = "ling-perf-"
 
 const isProcessAlive = (pid) => {
   try {

@@ -68,7 +68,7 @@ const run = async () => {
     await fs.writeFile(path.join(a.dataDir, 'github-auth.json'), JSON.stringify({
       accessToken: oauthToken, user: { id: 501, login: 'sample-oauth-user' }, source: 'oauth',
     }), { mode: 0o600 });
-    const missingLogin = () => b.api<{ logins: { provider: string; label: string; devices: string[] }[] }>('/api/openchamber-account/sign-ins');
+    const missingLogin = () => b.api<{ logins: { provider: string; label: string; devices: string[] }[] }>('/api/ling-account/sign-ins');
     await eventually(async () => (await missingLogin()).logins.some(({ provider, label, devices }) =>
       provider === 'github' && label === 'sample-oauth-user' && devices.includes(a.deviceId)), 'b finds the GitHub OAuth sign-in after the auth file changes');
     check(!JSON.stringify(await missingLogin()).includes(oauthToken), 'sign-in suggestions contain no OAuth token');
@@ -120,7 +120,7 @@ const run = async () => {
     check((await makeSshKey(a)).status === 'imported', 'the managed SSH route imports the test key on a');
     await a.syncNow('ssh-keys');
     check(stand.server.rows('ssh-keys').length === 0, 'SSH keys are off by default');
-    for (const instance of [a, b]) await instance.api('/api/openchamber-account/sync/kinds', { method: 'PUT', body: { 'ssh-keys': true } });
+    for (const instance of [a, b]) await instance.api('/api/ling-account/sync/kinds', { method: 'PUT', body: { 'ssh-keys': true } });
     await a.syncNow('ssh-keys');
     await b.syncNow('ssh-keys');
     const inventory = await b.api<{ credentials: { capability: { status: string } }[] }>(inventoryRoute, { body: { operation: 'inventory' } });
@@ -136,17 +136,17 @@ const run = async () => {
 };
 
 const runPolicy = async () => {
-  const stand = await startStand({ extraEnv: { OPENCHAMBER_ENTERPRISE_MODE: '1', OPENCHAMBER_ALLOW_ACCOUNT_SYNC: '1' } });
+  const stand = await startStand({ extraEnv: { LING_ENTERPRISE_MODE: '1', LING_ALLOW_ACCOUNT_SYNC: '1' } });
   try {
     const [a, b] = stand.instances;
     if (!a || !b) throw new Error('Stand requires two instances');
-    await a.api('/api/openchamber-account/sync/kinds', { method: 'PUT', body: { 'ssh-keys': true } });
+    await a.api('/api/ling-account/sync/kinds', { method: 'PUT', body: { 'ssh-keys': true } });
     await a.api('/api/environment', { method: 'PUT', body: { secrets: { BLOCKED_FIXTURE: 'fixture-policy-secret' } } });
     if ((await makeSshKey(a, '')).status !== 'imported') throw new Error('Stand could not seed the key blocked by policy');
     await fs.writeFile(configFile(a), JSON.stringify({ model: 'fixture/account-sync' }));
     await a.syncNow();
     await b.syncNow();
-    const { status } = await a.api<{ status: { namespaces: Record<string, { state: string }> } }>('/api/openchamber-account/sync/status');
+    const { status } = await a.api<{ status: { namespaces: Record<string, { state: string }> } }>('/api/ling-account/sync/status');
     check(status.namespaces.secrets?.state === 'blocked-by-policy' && status.namespaces['ssh-keys']?.state === 'blocked-by-policy'
       && stand.server.rows('secrets').length === 0 && stand.server.rows('ssh-keys').length === 0, 'enterprise policy blocks secrets and SSH keys');
     check((await fs.readFile(configFile(b), 'utf8')).includes('fixture/account-sync'), 'enterprise policy allows OpenCode config sync');

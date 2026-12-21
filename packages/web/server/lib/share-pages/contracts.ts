@@ -9,7 +9,7 @@ export interface ShareStoreOptions {
 
 export interface AccountPageKeys {
   status(): { accountId: string; keys: string }[];
-  pageIdentity(accountId: string): Promise<import('@openchamber/account-core').PageIdentity | null>;
+  pageIdentity(accountId: string): Promise<import('@ling/account-core').PageIdentity | null>;
   onChannel(listener: (accountId: string, message: { t: string; shareId?: string }) => void): () => void;
 }
 

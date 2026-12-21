@@ -123,9 +123,9 @@ describe('TitlebarLeftControls', () => {
   for (const platform of ['linux', 'win32', undefined]) test(`sends no header height to a ${platform ?? 'unidentified'} shell`, async () => {
     const commands: string[] = [];
     Object.assign(browser, {
-      __OPENCHAMBER_ELECTRON__: { runtime: 'electron' },
-      __OPENCHAMBER_PLATFORM__: platform,
-      __OPENCHAMBER_DESKTOP__: { invoke: async (command: string) => { commands.push(command); return null; } },
+      __LING_ELECTRON__: { runtime: 'electron' },
+      __LING_PLATFORM__: platform,
+      __LING_DESKTOP__: { invoke: async (command: string) => { commands.push(command); return null; } },
     });
     Object.defineProperty(browser.HTMLElement.prototype, 'getBoundingClientRect', {
       configurable: true,
@@ -143,9 +143,9 @@ describe('TitlebarLeftControls', () => {
     const resize = () => observers.forEach((notify) => notify());
     const calls: Array<{ command: string; height?: number }> = [];
     Object.assign(browser, {
-      __OPENCHAMBER_ELECTRON__: { runtime: 'electron' },
-      __OPENCHAMBER_PLATFORM__: 'darwin',
-      __OPENCHAMBER_DESKTOP__: {
+      __LING_ELECTRON__: { runtime: 'electron' },
+      __LING_PLATFORM__: 'darwin',
+      __LING_DESKTOP__: {
         invoke: (command: string, args?: { height?: number }) => {
           if (command === 'desktop_set_traffic_light_header_height') {
             calls.push({ command, height: args?.height });

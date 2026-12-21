@@ -172,7 +172,7 @@ export const useTranscriptList = ({
             engine.disconnect();
             registerList?.(null);
         };
-    }, [footer, header, hub, list, listRef, registerList, reportAtEnd, reportData, reportMetrics, scroller, sessionKey]);
+    }, [footer, header, hub, list, listRef, registerList, reportAtEnd, reportData, reportMetrics, scroller, sessionKey, motionRef]);
 
     useTranscriptSelectionHold(engineRef, scroller);
 

@@ -3,8 +3,6 @@ import { Button } from '@/components/ui/button';
 import { ChatContainer } from '@/components/chat/ChatContainer';
 import { GuestHosts } from '@/components/layout/GuestHosts';
 import { ChatSurfaceProvider } from '@/components/chat/ChatSurfaceContext';
-import { ContextUsageDisplay } from '@/components/ui/ContextUsageDisplay';
-import { toContextUsageReading } from '@/components/ui/contextUsageReading';
 import { WindowsWindowControls } from '@/components/desktop/WindowsWindowControls';
 import { SessionSwitcherDropdown } from '@/components/session/SessionSwitcherDropdown';
 import { cn } from '@/lib/utils';
@@ -14,12 +12,9 @@ import { invokeDesktop, isElectronShell } from '@/lib/desktop';
 import { useDesktopWindowControlsLayout } from '@/hooks/useDesktopWindowControlsLayout';
 import { useTrafficLightHeaderHeight } from '@/hooks/useTrafficLightHeaderHeight';
 import { useSessionUIStore } from '@/sync/session-ui-store';
-import { useSessionMessages, useSessions } from '@/sync/sync-context';
+import { useSessions } from '@/sync/sync-context';
 import { useDirectoryStore } from '@/stores/useDirectoryStore';
 import { Icon } from "@/components/icon/Icon";
-import { useContextWindowLimits } from '@/hooks/useContextWindowLimits';
-import { buildSessionContextUsage, isSameContextUsage } from '@/stores/utils/tokenUtils';
-import type { SessionContextUsage } from '@/stores/types/sessionTypes';
 import { isChatDirectoryPath } from '@/lib/chatDirectories';
 import { followZonePlacementOfOtherWindows } from '@/components/layout/zoneSync';
 import { HeaderPlaceMark } from '@/components/session/spaces/HeaderPlaceMark';
@@ -44,14 +39,13 @@ const MiniChatHeader: React.FC<{ mode: MiniChatMode }> = ({ mode }) => {
   const draftProjectId = useSessionUIStore((state) => state.newSessionDraft?.selectedProjectId ?? null);
   const currentDirectory = useDirectoryStore((state) => state.currentDirectory);
   const sessions = useSessions();
-  const currentSessionMessages = useSessionMessages(currentSessionId ?? '');
   const draftDirectory = useSessionUIStore((state) => {
     if (!state.newSessionDraft?.open) return '';
     return normalizePath(state.newSessionDraft.bootstrapPendingDirectory ?? state.newSessionDraft.directoryOverride ?? '');
   });
   // New mini chat windows open pinned; the shell's answer below confirms it.
   const [pinned, setPinned] = React.useState(true);
-  const macosMajor = typeof window !== 'undefined' ? window.__OPENCHAMBER_MACOS_MAJOR__ ?? 0 : 0;
+  const macosMajor = typeof window !== 'undefined' ? window.__LING_MACOS_MAJOR__ ?? 0 : 0;
   const hasMacTrafficLights = Number.isFinite(macosMajor) && macosMajor > 0;
   const { usesFramelessChrome, side: windowControlsSide } = useDesktopWindowControlsLayout();
   // Frameless in-window controls render on their physical side: first in the
@@ -88,28 +82,8 @@ const MiniChatHeader: React.FC<{ mode: MiniChatMode }> = ({ mode }) => {
     fallbackDirectory: draftDirectory || currentDirectory || '',
     chatContext: isChatContext,
   });
-  const { context: contextLimit, output: outputLimit } = useContextWindowLimits(currentSessionId ?? null);
-  const contextUsage = React.useMemo<SessionContextUsage | null>(() => (
-    currentSessionId ? buildSessionContextUsage(currentSessionMessages, contextLimit, outputLimit) : null
-  ), [contextLimit, currentSessionId, currentSessionMessages, outputLimit]);
-  const [stableContextUsage, setStableContextUsage] = React.useState<SessionContextUsage | null>(null);
   const dragRegionStyle = { WebkitAppRegion: 'drag' } as React.CSSProperties;
   const noDragRegionStyle = { WebkitAppRegion: 'no-drag' } as React.CSSProperties;
-
-  React.useEffect(() => {
-    if (!currentSessionId) {
-      setStableContextUsage((prev) => (prev === null ? prev : null));
-      return;
-    }
-
-    if (contextUsage) {
-      setStableContextUsage((prev) => (isSameContextUsage(prev, contextUsage) ? prev : contextUsage));
-      return;
-    }
-
-    setStableContextUsage((prev) => (prev === null ? prev : null));
-  }, [contextUsage, currentSessionId]);
-
 
   const handleTogglePinned = React.useCallback(() => {
     const nextPinned = !pinned;
@@ -145,9 +119,9 @@ const MiniChatHeader: React.FC<{ mode: MiniChatMode }> = ({ mode }) => {
         // Native traffic lights are fixed-size OS chrome on the left in every
         // language, not scaled UI. The other edges: content padding at the
         // start, flush at the end when the in-window controls own that corner.
-        // oxlint-disable-next-line openchamber/no-physical-sides -- window chrome is physical
+        // oxlint-disable-next-line ling/no-physical-sides -- window chrome is physical
         hasMacTrafficLights ? 'pl-[88px]' : direction === 'rtl' && controlsAtEnd ? 'pl-0' : 'pl-3',
-        // oxlint-disable-next-line openchamber/no-physical-sides -- window chrome is physical
+        // oxlint-disable-next-line ling/no-physical-sides -- window chrome is physical
         direction === 'ltr' && controlsAtEnd ? 'pr-0' : 'pr-3',
         usesFramelessChrome ? 'h-12' : macosHeaderSizeClass || 'min-h-14',
       )}
@@ -173,18 +147,6 @@ const MiniChatHeader: React.FC<{ mode: MiniChatMode }> = ({ mode }) => {
         </button>
       </SessionSwitcherDropdown>
       <div className="min-w-0 flex-1" />
-      {stableContextUsage ? (
-        <ContextUsageDisplay
-          reading={toContextUsageReading(stableContextUsage)}
-          contextLimit={stableContextUsage.contextLimit}
-          outputLimit={stableContextUsage.outputLimit ?? 0}
-          className="h-9 shrink-0 ps-1 pe-1 typography-ui-label"
-          valueClassName="font-semibold leading-none"
-          hideIcon
-          showPercentIcon
-          percentIconClassName="h-4.5 w-4.5"
-        />
-      ) : null}
       <Button
         type="button"
         variant="ghost"

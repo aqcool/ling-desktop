@@ -93,7 +93,7 @@ describe('letting the account\'s other machines use this computer', () => {
     expect((await request(computer.app).get(MACHINE_ACCESS_ROUTE)).body).toEqual({ allowAccountHubs: false });
   });
 
-  it('on a server set up with openchamber host lets a hub of the account in by default', async () => {
+  it('on a server set up with ling host lets a hub of the account in by default', async () => {
     const computer = await makeComputer({ isServer: true });
 
     const hub = await computer.redeem('hub');

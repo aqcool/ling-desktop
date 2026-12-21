@@ -49,7 +49,7 @@ const wire = (shell: boolean) => ({
     state: {
       status: "completed", input: { command: "ls" },
       content: [{ type: "text", text: shell ? "" : "parent-owned output" }],
-      ...(shell ? { metadata: { openchamberContentShell: { chars: 19 } } } : {}),
+      ...(shell ? { metadata: { lingContentShell: { chars: 19 } } } : {}),
     },
   }],
 })

@@ -209,12 +209,12 @@ test('confirmed fenced paths span syntax tokens and survive repeat highlight wit
     await Promise.all(['inline.ts', 'src/first.ts', 'src/second.ts'].map((path) =>
       fileReferenceExists(`/reference-test/${path}`, '/reference-test')));
   });
-  expect(host.querySelector('[data-openchamber-file-ref="inline.ts:2"]')?.getAttribute('data-openchamber-file-path')).toBe('/reference-test/inline.ts');
-  expect(host.querySelector('[data-openchamber-file-ref="src/first.ts:12"]')?.getAttribute('data-openchamber-file-path')).toBe('/reference-test/src/first.ts');
-  expect(host.querySelector('[data-openchamber-file-ref="src/second.ts:20:3"]')?.getAttribute('data-openchamber-file-path')).toBe('/reference-test/src/second.ts');
+  expect(host.querySelector('[data-ling-file-ref="inline.ts:2"]')?.getAttribute('data-ling-file-path')).toBe('/reference-test/inline.ts');
+  expect(host.querySelector('[data-ling-file-ref="src/first.ts:12"]')?.getAttribute('data-ling-file-path')).toBe('/reference-test/src/first.ts');
+  expect(host.querySelector('[data-ling-file-ref="src/second.ts:20:3"]')?.getAttribute('data-ling-file-path')).toBe('/reference-test/src/second.ts');
   const count = requests.filter((url) => url.includes('/api/fs/stat')).length;
   await draw('/reference-test', false);
-  expect(host.querySelector('[data-openchamber-file-ref="src/second.ts:20:3"]')).not.toBeNull();
+  expect(host.querySelector('[data-ling-file-ref="src/second.ts:20:3"]')).not.toBeNull();
   expect(requests.filter((url) => url.includes('/api/fs/stat')).length).toBe(count);
 }, 10000);
 

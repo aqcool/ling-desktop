@@ -61,7 +61,7 @@ const standEnv = (info) => {
     XDG_CACHE_HOME: join(info.root, "cache"),
     XDG_STATE_HOME: join(info.root, "state"),
     BUN_INSTALL_CACHE_DIR: join(info.root, "cache"),
-    OPENCHAMBER_DATA_DIR: info.data,
+    LING_DATA_DIR: info.data,
     OPENCODE_DISABLE_MODELS_FETCH: "1",
     OPENCODE_CONFIG_CONTENT: JSON.stringify(opencodeConfig(info.fixturePort, info.deadPort)),
     ...guardEnv(info.guardLog),
@@ -444,7 +444,7 @@ export const startStand = async ({ log, logsDir, onStop, vitePlugin, snapshot })
   }
   const webRoot = join(REPO_ROOT, "packages/web")
   const launchApi = () => {
-    const env = { OPENCHAMBER_PORT: String(apiPort), OPENCHAMBER_RELAY_HOST: "off" }
+    const env = { LING_PORT: String(apiPort), LING_RELAY_HOST: "off" }
     if (usesServerService()) {
       execFileSync(bun, [join(REPO_ROOT, "scripts/build-builtin-extensions.mjs")], { cwd: webRoot, env: standEnv(info), stdio: "ignore" })
       const service = serviceLaunch({ info, baseEnv: standEnv(info) })
@@ -452,7 +452,7 @@ export const startStand = async ({ log, logsDir, onStop, vitePlugin, snapshot })
     }
     if (process.platform !== "win32") return launch(["run", "dev:server"], webRoot, env)
     execFileSync(bun, [join(REPO_ROOT, "scripts/build-builtin-extensions.mjs")], { cwd: webRoot, env: standEnv(info), stdio: "ignore" })
-    return launch(["server/index.js", "--port", String(apiPort)], webRoot, { ...env, OPENCHAMBER_ALLOW_DEV_ORIGINS: "1" })
+    return launch(["server/index.js", "--port", String(apiPort)], webRoot, { ...env, LING_ALLOW_DEV_ORIGINS: "1" })
   }
   const modelsListed = async () => {
     const response = await fetch(`${apiUrl}/api/model?directory=${encodeURIComponent(dirs.project)}`).catch(() => null)
@@ -474,16 +474,16 @@ export const startStand = async ({ log, logsDir, onStop, vitePlugin, snapshot })
     await abortIfStopped()
     const uiReady = join(root, "vite-port")
     const viteEnv = {
-      OPENCHAMBER_PORT: String(apiPort),
-      OPENCHAMBER_DISABLE_PWA_DEV: "1",
-      OPENCHAMBER_VITE_CACHE_DIR: join(root, "vite-cache"),
+      LING_PORT: String(apiPort),
+      LING_DISABLE_PWA_DEV: "1",
+      LING_VITE_CACHE_DIR: join(root, "vite-cache"),
     }
     const viteArgs = [join(REPO_ROOT, "scripts/verify/vite-stand.mjs"), String(preferredPort), uiReady]
     if (vitePlugin) viteArgs.push(vitePlugin)
     if (process.platform === "darwin" && snapshot) {
       const cold = restored?.copied === 0
       viteArgs.unshift("--heap-growing-percent=20", ...(cold ? ["--max-semi-space-size=12", "--v8-pool-size=2"] : ["--max-semi-space-size=4"]))
-      if (cold) viteEnv.OPENCHAMBER_VERIFY_COLD_BABEL = "1"
+      if (cold) viteEnv.LING_VERIFY_COLD_BABEL = "1"
       viteEnv.GOMEMLIMIT = "768MiB"
       viteEnv.GOMAXPROCS = "4"
     }
@@ -556,7 +556,7 @@ const attachStand = (info) => {
         stdio: ["ignore", "pipe", "pipe"],
       }))
     } catch (error) {
-      throw new Error(`openchamber session ${args[0]} failed: ${String(error.stderr || error.stdout || error.message).trim().slice(0, 300)}`)
+      throw new Error(`ling session ${args[0]} failed: ${String(error.stderr || error.stdout || error.message).trim().slice(0, 300)}`)
     }
   }
   const cliInBackground = (args) => {

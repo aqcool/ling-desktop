@@ -5,7 +5,7 @@ import express from 'express';
 import request from 'supertest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { registerOpenChamberControlRoutes } from '../openchamber-control/routes.js';
+import { registerLingControlRoutes } from '../ling-control/routes.js';
 import { createDispatchOutboxStore } from './outbox.js';
 import { registerHubAgentGate, registerNodeSelfRoutes } from './routes.js';
 import { registerNodeWorkflowAgents } from './workflow-agents.js';
@@ -20,7 +20,7 @@ afterEach(async () => {
 const hubOf = async (req) => HUBS[req.headers.authorization] ?? null;
 
 const createApp = async (agentsOff = async () => false) => {
-  const dataDir = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-node-self-'));
+  const dataDir = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-node-self-'));
   directories.push(dataDir);
   const outbox = createDispatchOutboxStore({ dataDir });
   const writeSlotSetting = vi.fn(async () => undefined);
@@ -41,7 +41,7 @@ const createApp = async (agentsOff = async () => false) => {
 
 const result = (id, hub) => ({
   id, hub, recipient: { kind: 'session', sessionId: 'ses_parent' }, sessionId: 'ses_child', text: 'done', description: 'done',
-  metadata: { source: 'openchamber-session', sessionID: 'ses_child', state: 'completed' }, wake: true, at: new Date().toISOString(), acked: false,
+  metadata: { source: 'ling-session', sessionID: 'ses_child', state: 'completed' }, wake: true, at: new Date().toISOString(), acked: false,
 });
 
 describe('what a machine answers a hub about the results it holds', () => {
@@ -50,15 +50,15 @@ describe('what a machine answers a hub about the results it holds', () => {
     await outbox.write(result('msg_0000000000000000000001', 'hub-a-server-id-000000'));
     await outbox.write(result('msg_0000000000000000000002', 'hub-b-server-id-000000'));
 
-    const listed = await request(app).get('/api/openchamber/node/outbox').set('authorization', 'Bearer oc_client_a').expect(200);
+    const listed = await request(app).get('/api/ling/node/outbox').set('authorization', 'Bearer oc_client_a').expect(200);
     expect(listed.body.entries.map((entry) => entry.id)).toEqual(['msg_0000000000000000000001']);
 
-    await request(app).post('/api/openchamber/node/outbox/ack').set('authorization', 'Bearer oc_client_b').send({ ids: ['msg_0000000000000000000001'] }).expect(200, { acknowledged: 0 });
-    await request(app).post('/api/openchamber/node/outbox/ack').set('authorization', 'Bearer oc_client_a').send({ ids: ['msg_0000000000000000000001'] }).expect(200, { acknowledged: 1 });
+    await request(app).post('/api/ling/node/outbox/ack').set('authorization', 'Bearer oc_client_b').send({ ids: ['msg_0000000000000000000001'] }).expect(200, { acknowledged: 0 });
+    await request(app).post('/api/ling/node/outbox/ack').set('authorization', 'Bearer oc_client_a').send({ ids: ['msg_0000000000000000000001'] }).expect(200, { acknowledged: 1 });
     expect(await outbox.list('hub-b-server-id-000000')).toHaveLength(1);
 
-    await request(app).get('/api/openchamber/node/outbox').expect(403);
-    await request(app).post('/api/openchamber/node/outbox/ack').set('authorization', 'Bearer oc_client_phone').send({ ids: [] }).expect(403);
+    await request(app).get('/api/ling/node/outbox').expect(403);
+    await request(app).post('/api/ling/node/outbox/ack').set('authorization', 'Bearer oc_client_phone').send({ ids: [] }).expect(403);
   });
 
   it('hands over the wait a waiting report carries', async () => {
@@ -66,15 +66,15 @@ describe('what a machine answers a hub about the results it holds', () => {
     const wait = { since: 1, at: 2, minutes: 60, first: 20, reports: 2, waitingFor: 'the build', escalated: true };
     const entry = result('msg_0000000000000000000001', 'hub-a-server-id-000000');
     await outbox.write({ ...entry, metadata: { ...entry.metadata, status: 'waiting', wait } });
-    const listed = await request(app).get('/api/openchamber/node/outbox').set('authorization', 'Bearer oc_client_a').expect(200);
+    const listed = await request(app).get('/api/ling/node/outbox').set('authorization', 'Bearer oc_client_a').expect(200);
     expect(listed.body.entries[0].metadata.wait).toEqual(wait);
   });
 
   it('sets its agent slots only for a hub and only to a whole number from 1 to 64', async () => {
     const { app, writeSlotSetting } = await createApp();
-    await request(app).put('/api/openchamber/node/slots').send({ total: 3 }).expect(403);
-    await request(app).put('/api/openchamber/node/slots').set('authorization', 'Bearer oc_client_a').send({ total: 0 }).expect(400);
-    await request(app).put('/api/openchamber/node/slots').set('authorization', 'Bearer oc_client_a').send({ total: 3 }).expect(200);
+    await request(app).put('/api/ling/node/slots').send({ total: 3 }).expect(403);
+    await request(app).put('/api/ling/node/slots').set('authorization', 'Bearer oc_client_a').send({ total: 0 }).expect(400);
+    await request(app).put('/api/ling/node/slots').set('authorization', 'Bearer oc_client_a').send({ total: 3 }).expect(200);
     expect(writeSlotSetting).toHaveBeenCalledTimes(1);
     expect(writeSlotSetting).toHaveBeenCalledWith(3);
   });
@@ -91,13 +91,13 @@ describe('what a machine answers a hub about the results it holds', () => {
     const sizes = [];
     const seen = [];
     do {
-      const page = await request(app).get('/api/openchamber/node/outbox').query(cursor ? { after: cursor } : {})
+      const page = await request(app).get('/api/ling/node/outbox').query(cursor ? { after: cursor } : {})
         .set('authorization', 'Bearer oc_client_a').expect(200);
       expect(Buffer.byteLength(page.text)).toBeLessThan(8 * 1024 * 1024);
       const ids = page.body.entries.map(({ id }) => id);
       sizes.push(ids.length);
       seen.push(...ids);
-      await request(app).post('/api/openchamber/node/outbox/ack').set('authorization', 'Bearer oc_client_a').send({ ids }).expect(200, { acknowledged: ids.length });
+      await request(app).post('/api/ling/node/outbox/ack').set('authorization', 'Bearer oc_client_a').send({ ids }).expect(200, { acknowledged: ids.length });
       cursor = page.body.next;
     } while (cursor);
     expect(sizes).toEqual([1, 1000, 2]);
@@ -109,10 +109,10 @@ describe('the control route on a machine', () => {
   it('passes the hub that called it from its client record, and nothing for any other caller', async () => {
     const execute = vi.fn(async () => ({ ok: true }));
     const app = express();
-    registerOpenChamberControlRoutes(app, { controlService: { execute, answerPage: vi.fn() }, hubCallerOf: hubOf });
+    registerLingControlRoutes(app, { controlService: { execute, answerPage: vi.fn() }, hubCallerOf: hubOf });
 
-    await request(app).post('/api/openchamber/control').set('authorization', 'Bearer oc_client_a').send({ action: 'session.create', input: { remoteOwner: { sessionId: 'ses_x', hub: 'forged' } } }).expect(200);
-    await request(app).post('/api/openchamber/control').send({ action: 'session.create', input: {} }).expect(200);
+    await request(app).post('/api/ling/control').set('authorization', 'Bearer oc_client_a').send({ action: 'session.create', input: { remoteOwner: { sessionId: 'ses_x', hub: 'forged' } } }).expect(200);
+    await request(app).post('/api/ling/control').send({ action: 'session.create', input: {} }).expect(200);
 
     expect(execute.mock.calls[0][3]).toMatchObject({ hubCaller: { hub: 'hub-a-server-id-000000', hubLabel: 'Laptop' } });
     expect(execute.mock.calls[1][3]).not.toHaveProperty('hubCaller');
@@ -121,14 +121,14 @@ describe('the control route on a machine', () => {
   it('admits only paired hubs and only the agent actions at the peer endpoint', async () => {
     const execute = vi.fn(async () => ({ tasks: [] }));
     const app = express();
-    registerOpenChamberControlRoutes(app, { controlService: { execute }, hubCallerOf: hubOf });
-    const peer = '/api/openchamber/node/agent-action';
+    registerLingControlRoutes(app, { controlService: { execute }, hubCallerOf: hubOf });
+    const peer = '/api/ling/node/agent-action';
     const call = (url, action, input = {}) => request(app).post(url).set('authorization', 'Bearer oc_client_a').send({ action, input });
     await call(peer, 'schedule.list', { projectId: 'repo' }).expect(200);
     await request(app).post(peer).send({ action: 'schedule.list' }).expect(403);
-    await request(app).post('/api/openchamber/control').send({ action: 'schedule.run', input: { target: { kind: 'node', node: 'fixture' } } }).expect(403);
+    await request(app).post('/api/ling/control').send({ action: 'schedule.run', input: { target: { kind: 'node', node: 'fixture' } } }).expect(403);
     await call(peer, 'secret.request').expect(403);
-    await call('/api/openchamber/control', 'schedule.create').expect(403);
+    await call('/api/ling/control', 'schedule.create').expect(403);
     await call(peer, 'schedule.run', { target: { kind: 'node', node: 'next' } }).expect(400);
     expect(execute).toHaveBeenCalledTimes(1);
   });
@@ -147,15 +147,15 @@ describe('a hub whose agents the owner of this machine turned off', () => {
   it('is refused on every agent route from the next request, alone, and gets them back when they are on again', async () => {
     const { app, off, sessions } = await setup();
     const execute = vi.fn(async () => ({ ok: true }));
-    registerOpenChamberControlRoutes(app, { controlService: { execute }, hubCallerOf: hubOf });
+    registerLingControlRoutes(app, { controlService: { execute }, hubCallerOf: hubOf });
 
     const asks = [
       ...['session.create', 'session.send', 'session.fork', 'session.status', 'session.messages', 'session.archive', 'models.search']
-        .map((action) => ['post', '/api/openchamber/control', { action, input: {} }]),
+        .map((action) => ['post', '/api/ling/control', { action, input: {} }]),
       ...['projects.list', 'session.list', 'usage.read', 'models.list', 'schedule.create', 'session.markDone']
-        .map((action) => ['post', '/api/openchamber/node/agent-action', { action, input: {} }]),
-      ['post', '/API/OpenChamber/Control/', { action: 'session.create', input: {} }],
-      ['post', '/api/openchamber/node/workflow-agent', { action: 'workflow-agent.usage', input: { directory: '/work', sessionId: 'ses_1' } }],
+        .map((action) => ['post', '/api/ling/node/agent-action', { action, input: {} }]),
+      ['post', '/API/Ling/Control/', { action: 'session.create', input: {} }],
+      ['post', '/api/ling/node/workflow-agent', { action: 'workflow-agent.usage', input: { directory: '/work', sessionId: 'ses_1' } }],
     ];
     const answers = async (token) => {
       const statuses = [];
@@ -178,17 +178,17 @@ describe('a hub whose agents the owner of this machine turned off', () => {
     const leadAction = (route, action) => request(app).post(route).set('authorization', 'Bearer oc_client_a')
       .send({ action, input: { sessionId: 'ses_lead' } });
     for (const action of ['lead.overview', 'lead.readBrief', 'lead.refreshOverview', 'lead.strategy', 'lead.poolDetails', 'lead.answer', 'lead.avatar']) {
-      await leadAction('/API/OpenChamber/Control/', action).expect(200);
+      await leadAction('/API/Ling/Control/', action).expect(200);
     }
-    await leadAction('/api/openchamber/control', 'lead.handover').expect(403);
-    await leadAction('/api/openchamber/control', 'lead.digest').expect(403);
-    await leadAction('/api/openchamber/control', 'lead.team').expect(403);
-    await leadAction('/api/openchamber/node/agent-action', 'lead.answer').expect(403);
+    await leadAction('/api/ling/control', 'lead.handover').expect(403);
+    await leadAction('/api/ling/control', 'lead.digest').expect(403);
+    await leadAction('/api/ling/control', 'lead.team').expect(403);
+    await leadAction('/api/ling/node/agent-action', 'lead.answer').expect(403);
     expect(execute.mock.calls.map(([action]) => action)).toEqual([
       'lead.overview', 'lead.readBrief', 'lead.refreshOverview', 'lead.strategy', 'lead.poolDetails', 'lead.answer', 'lead.avatar',
     ]);
-    await request(app).get('/api/openchamber/node/status').set('authorization', 'Bearer oc_client_a').expect(200);
-    await request(app).get('/api/openchamber/node/projects').set('authorization', 'Bearer oc_client_a').expect(200);
+    await request(app).get('/api/ling/node/status').set('authorization', 'Bearer oc_client_a').expect(200);
+    await request(app).get('/api/ling/node/projects').set('authorization', 'Bearer oc_client_a').expect(200);
     expect(await statusesOf('Bearer oc_client_b')).toEqual([200]);
 
     off.clear();
@@ -198,31 +198,31 @@ describe('a hub whose agents the owner of this machine turned off', () => {
   it('ends its workflow agents that already run as failed with the reason, and tells a waiting parent session why its child\'s answer does not come', async () => {
     const { app, outbox, off } = await setup();
     const { hub } = HUBS['Bearer oc_client_a'];
-    const collected = async () => (await request(app).get('/api/openchamber/node/outbox').set('authorization', 'Bearer oc_client_a').expect(200)).body.entries;
-    await outbox.write({ ...result('msg_0000000000000000000001', hub), text: 'the child answer', metadata: { source: 'openchamber-session', sessionID: 'ses_child', state: 'completed', title: 'Child work' } });
+    const collected = async () => (await request(app).get('/api/ling/node/outbox').set('authorization', 'Bearer oc_client_a').expect(200)).body.entries;
+    await outbox.write({ ...result('msg_0000000000000000000001', hub), text: 'the child answer', metadata: { source: 'ling-session', sessionID: 'ses_child', state: 'completed', title: 'Child work' } });
     await outbox.write({
       ...result('msg_0000000000000000000002', hub), text: 'the answer', recipient: { kind: 'workflow-agent', runId: 'wf_run0000000001', agentKey: 'finished' },
-      metadata: { source: 'openchamber-session', sessionID: 'ses_child', state: 'completed', outcome: { turn: 'ses_child:', errorMessage: '', answer: { value: 'the answer' }, usage: null } },
+      metadata: { source: 'ling-session', sessionID: 'ses_child', state: 'completed', outcome: { turn: 'ses_child:', errorMessage: '', answer: { value: 'the answer' }, usage: null } },
     });
 
     off.add(hub);
-    await request(app).post('/api/openchamber/node/workflow-agent').set('authorization', 'Bearer oc_client_a')
+    await request(app).post('/api/ling/node/workflow-agent').set('authorization', 'Bearer oc_client_a')
       .send({ action: 'workflow-agent.attach', input: { runId: 'wf_run0000000001', agentKey: 'running', directory: '/work', sessionId: 'ses_1', afterIdleId: null } })
       .expect(200, { armed: false });
     const ended = await collected();
     const [notice, ...turns] = ended;
     expect(notice).toMatchObject({
       id: 'msg_0000000000000000000001', recipient: { kind: 'session', sessionId: 'ses_parent' }, sessionId: 'ses_child', wake: true, final: true,
-      metadata: { source: 'openchamber-session', sessionID: 'ses_child', state: 'error', status: 'failed', title: 'Child work' },
+      metadata: { source: 'ling-session', sessionID: 'ses_child', state: 'error', status: 'failed', title: 'Child work' },
     });
-    expect(notice.text).toMatch(/^<openchamber-session sessionID="ses_child" state="error" status="failed" title="Child work">\n/);
+    expect(notice.text).toMatch(/^<ling-session sessionID="ses_child" state="error" status="failed" title="Child work">\n/);
     expect(notice.text).toContain('owner turned off agent tools and workflows');
     expect(turns.map(({ recipient, metadata }) => [recipient.agentKey, metadata.state, metadata.outcome.turn, metadata.outcome.errorMessage]))
       .toEqual([['finished', 'ses_child:'], ['running', 'ses_1:']].map(([key, turn]) => [key, 'error', turn, expect.stringContaining('owner turned off agent tools and workflows')]));
     expect(JSON.stringify(ended)).not.toContain('the answer');
     expect(JSON.stringify(ended)).not.toContain('the child answer');
 
-    await request(app).post('/api/openchamber/node/outbox/ack').set('authorization', 'Bearer oc_client_a').send({ ids: ended.map(({ id }) => id) }).expect(200, { acknowledged: 3 });
+    await request(app).post('/api/ling/node/outbox/ack').set('authorization', 'Bearer oc_client_a').send({ ids: ended.map(({ id }) => id) }).expect(200, { acknowledged: 3 });
     expect(await collected()).toEqual([]);
     off.clear();
     expect(await collected()).toEqual([]);

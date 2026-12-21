@@ -7,7 +7,7 @@ test('a Windows chat known by its raw path is found by ID and by title', () => {
   const session: Session = {
     id: 'ses_0000000000aaWindowsChat01',
     projectID: 'chats',
-    directory: String.raw`C:\Users\example\.config\openchamber\chats\2026-10-13\session-1a2b3c4d`,
+    directory: String.raw`C:\Users\example\.config\ling\chats\2026-10-13\session-1a2b3c4d`,
     title: 'Quarterly Notes',
     cost: 0,
     tokens: { input: 0, output: 0, reasoning: 0, cache: { read: 0, write: 0 } },

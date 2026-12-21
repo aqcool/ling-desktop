@@ -1,4 +1,4 @@
-import type { GuestActionContribution, GuestServiceProvides, OpenChamberContributes, ServiceContribution } from './manifest.ts';
+import type { GuestActionContribution, GuestServiceProvides, LingContributes, ServiceContribution } from './manifest.ts';
 
 export const GUEST_CAPABILITIES = ['prompt', 'sessions', 'files', 'model', 'shells', 'knowledge', 'workflows', 'microphone', 'notify', 'conversation', 'service', 'network', 'filesystem', 'origins', 'urlSchemes', 'transcript', 'sessionControl', 'sessionAnswers', 'instructions', 'skills', 'opencodePlugin', 'opencode', 'links', 'wake', 'marks', 'providerAccounts'] as const;
 export type GuestCapability = (typeof GUEST_CAPABILITIES)[number];
@@ -21,7 +21,7 @@ export type PublicGuestCapabilities = {
 };
 
 export const requestedGuestCapabilities = (
-  contributes: Pick<OpenChamberContributes, 'capabilities' | 'integration' | 'service' | 'filesystem' | 'actions' | 'origins' | 'urlSchemes' | 'sessionEvents' | 'sessionControl' | 'instructions' | 'skills' | 'opencodePlugin' | 'links' | 'waits' | 'marks' | 'providerAccounts'>,
+  contributes: Pick<LingContributes, 'capabilities' | 'integration' | 'service' | 'filesystem' | 'actions' | 'origins' | 'urlSchemes' | 'sessionEvents' | 'sessionControl' | 'instructions' | 'skills' | 'opencodePlugin' | 'links' | 'waits' | 'marks' | 'providerAccounts'>,
 ): GuestCapability[] => {
   const declared = new Set<GuestCapability>(contributes.capabilities ?? []);
   if (guestActionsNeedConversation(contributes.actions)) declared.add('conversation');

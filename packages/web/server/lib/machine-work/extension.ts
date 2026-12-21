@@ -1,12 +1,12 @@
-import { accountsEnabled } from '../openchamber-account/endpoint.js';
-import { answerAccountsOff } from '../openchamber-account/off-switch.js';
+import { accountsEnabled } from '../ling-account/endpoint.js';
+import { answerAccountsOff } from '../ling-account/off-switch.js';
 import { z } from 'zod';
 
 import type { MachinesExtension, MachinesHubAccess } from '../nodes/wiring.js';
 import { areRemoteMachinesBlocked, REMOTE_MACHINES_BLOCKED_ERROR } from '../enterprise-mode.js';
 import { NODES_ROUTE } from '../nodes/http.js';
 import { identifyHubCaller } from '../nodes/wiring.js';
-import type { OpenChamberAccountRuntime } from '../openchamber-account/runtime.js';
+import type { LingAccountRuntime } from '../ling-account/runtime.js';
 import { createAccountConsent, ACCOUNT_CONSENT_ROUTE, type AccountConsentDependencies } from './account-consent.js';
 import { createAccountMachines } from './account-machines.js';
 import { createPairedEnrolments, ENROLMENT_CLAIM_ROUTE, registerEnrolmentClaimRoute } from './enrolment-claim.js';
@@ -24,7 +24,7 @@ export interface MachineWorkExtensionDependencies {
   validateDirectory: MachineWorkDependencies['validateDirectory'];
   sessions: Pick<MoveSessionAccess, 'openCode' | 'assertIdle' | 'prepareImportDurability'>;
   registerProject: Parameters<typeof registerMachineIntakeRoutes>[1]['registerProject'];
-  accountRuntime: () => Pick<OpenChamberAccountRuntime, 'lease' | 'machines' | 'connectGrant' | 'wake' | 'status'>;
+  accountRuntime: () => Pick<LingAccountRuntime, 'lease' | 'machines' | 'connectGrant' | 'wake' | 'status'>;
   clientOfToken: Parameters<MachineAccess['registerRoutes']>[2];
   broadcast: AccountConsentDependencies['broadcast'];
   machineAccess: Pick<MachineAccess, 'registerRoutes'>;
@@ -32,7 +32,7 @@ export interface MachineWorkExtensionDependencies {
   secrets: Parameters<typeof registerMachineSecretRoutes>[2]['secrets'];
 }
 
-const accountEmailOf = (account: Pick<OpenChamberAccountRuntime, 'status'>) => {
+const accountEmailOf = (account: Pick<LingAccountRuntime, 'status'>) => {
   const status = account.status();
   return status.available ? status.accounts[0]?.email ?? null : null;
 };

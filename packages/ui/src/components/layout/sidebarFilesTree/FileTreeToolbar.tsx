@@ -1,13 +1,17 @@
 import React from 'react';
+import { createPortal } from 'react-dom';
+import { useZoneHostsStore } from '../zoneHosts';
 
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import { ActionToolbar } from '@/components/ui/action-toolbar';
 import { Icon } from "@/components/icon/Icon";
+import { useUIStore } from '@/stores/useUIStore';
 import { useI18n } from '@/lib/i18n';
 import { setFilesViewShowGitignored } from '@/lib/filesViewShowGitignored';
 import type { FileTreeDialogData, FileTreeDialogType } from './useFileTreeDialogs';
 
 export const FileTreeToolbar: React.FC<{
+  hasOpenFile: boolean;
   root: string;
   currentDirectory: string;
   canCreateFile: boolean;
@@ -20,6 +24,7 @@ export const FileTreeToolbar: React.FC<{
   onRefresh: () => void;
   onCollapseAll: () => void;
 }> = ({
+  hasOpenFile,
   root,
   currentDirectory,
   canCreateFile,
@@ -33,10 +38,22 @@ export const FileTreeToolbar: React.FC<{
   onCollapseAll,
 }) => {
   const { t } = useI18n();
-  return (
+  const treeVisible = useUIStore((state) => state.contextEditorTreeVisible);
+  const toggleTree = useUIStore((state) => state.toggleContextEditorTree);
+  const editorVisible = useUIStore((state) => state.contextEditorVisible) || !treeVisible;
+  const toggleEditor = useUIStore((state) => state.toggleContextEditor);
+  const treeSide = useUIStore((state) => state.fileTreeSide);
+  const host = useZoneHostsStore((state) => state.treeActions);
+  const toolbar = (
     <ActionToolbar
       className="shrink-0 gap-0.5"
       groups={[[
+        hasOpenFile && {
+          id: 'toggle-file-editor',
+          label: t(editorVisible ? 'contextTooltips.panel.hideFileEditor' : 'contextTooltips.panel.showFileEditor'),
+          icon: treeSide === 'left' ? 'layout-right' : 'layout-left',
+          onSelect: toggleEditor,
+        },
         (canCreateFile || canCreateFolder || canUpload) && {
           id: 'add',
           label: t('sidebarFilesTree.actions.addMenuTitle'),
@@ -62,6 +79,12 @@ export const FileTreeToolbar: React.FC<{
             </>
           ),
         },
+        {
+          id: 'toggle-file-tree',
+          label: t(treeVisible ? 'contextTooltips.panel.hideFileTree' : 'contextTooltips.panel.showFileTree'),
+          icon: 'node-tree',
+          onSelect: toggleTree,
+        },
       ]]}
       menuOnly={[
         {
@@ -86,4 +109,5 @@ export const FileTreeToolbar: React.FC<{
       ]}
     />
   );
+  return host && !treeVisible ? createPortal(toolbar, host) : toolbar;
 };

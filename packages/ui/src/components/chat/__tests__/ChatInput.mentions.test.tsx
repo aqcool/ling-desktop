@@ -83,7 +83,7 @@ const responseFor = (input: RequestInfo | URL) => {
   });
   if (path === '/api/config') return Response.json([]);
   // A queued goal is written to the session's metadata before its prompt.
-  if (/^\/api\/openchamber\/sessions\/[^/]+\/metadata$/.test(path)) return Response.json({ metadata: {} });
+  if (/^\/api\/ling\/sessions\/[^/]+\/metadata$/.test(path)) return Response.json({ metadata: {} });
   if (path === '/api/project') return Response.json([]);
   if (path === '/api/plugin') return Response.json({ location, data: [{ source: { type: 'builtin' }, features: {}, state: { status: 'active' } }] });
   if (path.endsWith('/vcs')) return Response.json({ data: { branch: { current: 'main', default: 'main' } } });
@@ -409,7 +409,7 @@ test('in VS Code, a queued row Send marks the row delivered once OpenCode confir
     });
   } finally {
     useMessageQueueStore.setState({ queuedMessages: {} });
-    localStorage.removeItem('openchamber.queuedDeliveries.v1');
+    localStorage.removeItem('ling.queuedDeliveries.v1');
     if (locks) Object.defineProperty(browser.navigator, 'locks', locks);
     else Reflect.deleteProperty(browser.navigator, 'locks');
     registerRuntimeAPIs(null);
@@ -828,7 +828,7 @@ test('voice stays with the original session and waits for actual microphone inpu
         useSelectionStore.getState().pickSessionModel(sessionId, 'provider', 'model');
       });
       const form = container.querySelector('form')!;
-      await act(async () => window.dispatchEvent(new CustomEvent('openchamber:dictation-toggle', { detail: { composer: form, startOnly: true } })));
+      await act(async () => window.dispatchEvent(new CustomEvent('ling:dictation-toggle', { detail: { composer: form, startOnly: true } })));
       const owner = () => useConversationOwner.getState().owner;
       expect(owner()?.target.sessionId).toBe(sessionId);
       await act(async () => emit('ready'));
@@ -956,7 +956,7 @@ const withPhoneDictation = async (run: (composer: Composer, finishAudioStop: () 
     await withPhoneComposer(async (composer) => {
       const form = composer.container.querySelector('form')!;
       try {
-        await act(async () => window.dispatchEvent(new CustomEvent('openchamber:dictation-toggle', { detail: { composer: form, startOnly: true } })));
+        await act(async () => window.dispatchEvent(new CustomEvent('ling:dictation-toggle', { detail: { composer: form, startOnly: true } })));
         await run(composer, finishAudioStop);
       } finally {
         await act(async () => finishAudioStop());
@@ -1720,7 +1720,7 @@ test('hand-typed @coder review keeps the session selectable even after coder bec
     expect(view.state.doc.toString()).toBe('@coder review');
     expect(rows().some((row) => row.textContent?.includes(review.title))).toBe(true);
     await choose(review.title);
-    expect(view.state.doc.toString()).toBe(`openchamber://session/${review.id} `);
+    expect(view.state.doc.toString()).toBe(`ling://session/${review.id} `);
     expect(container.querySelector(`[title="${review.title}"]`)).not.toBeNull();
     expect(rows().length).toBe(0);
   });

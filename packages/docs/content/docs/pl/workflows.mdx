@@ -5,21 +5,21 @@ description: Skrypty, które prowadzą cały proces przez wielu agentów, czekaj
 
 # Workflowy
 
-Workflow to skrypt, który prowadzi cały proces przez wielu agentów. Decyduje, jakich agentów uruchomić, uruchamia ich równolegle albo fazami, przekazuje następnemu to, co zwrócił poprzedni agent, wykonuje kroki zwykłego kodu bez modelu i może się zatrzymać, żeby Cię o coś zapytać: zobacz [Kroki i pytania w skrypcie](#kroki-i-pytania-w-skrypcie). Zapisany workflow to plik w Twoim projekcie, w `.openchamber/workflows/`, i uruchamia się ponownie, kiedy tylko go potrzebujesz. Do jednorazowego zadania agent w Twojej sesji może też napisać workflow na bieżąco. Uruchomienie pracuje w tle, więc sesja pozostaje wolna, a uruchomienie wystartowane z sesji po zakończeniu wysyła do niej raport.
+Workflow to skrypt, który prowadzi cały proces przez wielu agentów. Decyduje, jakich agentów uruchomić, uruchamia ich równolegle albo fazami, przekazuje następnemu to, co zwrócił poprzedni agent, wykonuje kroki zwykłego kodu bez modelu i może się zatrzymać, żeby Cię o coś zapytać: zobacz [Kroki i pytania w skrypcie](#kroki-i-pytania-w-skrypcie). Zapisany workflow to plik w Twoim projekcie, w `.ling/workflows/`, i uruchamia się ponownie, kiedy tylko go potrzebujesz. Do jednorazowego zadania agent w Twojej sesji może też napisać workflow na bieżąco. Uruchomienie pracuje w tle, więc sesja pozostaje wolna, a uruchomienie wystartowane z sesji po zakończeniu wysyła do niej raport.
 
-Uruchomienie może czekać na Twoją odpowiedź całymi dniami, także po restarcie OpenChamber, i wznawia się w tym samym miejscu, gdy tylko odpowiesz na komputerze albo na telefonie. Zapisany workflow może też uruchamiać się sam: według harmonogramu, po zdarzeniu, takim jak scalenie pull requesta albo niepowodzenie jego checków, lub z webhooka. Webhook pozwala innej usłudze, na przykład GitHubowi, Sentry albo Linearowi, uruchomić workflow, gdy coś się tam wydarzy, i przekazuje mu dane tego zdarzenia. Zobacz [Zapisany workflow, który uruchamia się sam](#zapisany-workflow-który-uruchamia-się-sam) i [Uruchamianie webhookiem](#uruchamianie-webhookiem).
+Uruchomienie może czekać na Twoją odpowiedź całymi dniami, także po restarcie ling, i wznawia się w tym samym miejscu, gdy tylko odpowiesz na komputerze albo na telefonie. Zapisany workflow może też uruchamiać się sam: według harmonogramu, po zdarzeniu, takim jak scalenie pull requesta albo niepowodzenie jego checków, lub z webhooka. Webhook pozwala innej usłudze, na przykład GitHubowi, Sentry albo Linearowi, uruchomić workflow, gdy coś się tam wydarzy, i przekazuje mu dane tego zdarzenia. Zobacz [Zapisany workflow, który uruchamia się sam](#zapisany-workflow-który-uruchamia-się-sam) i [Uruchamianie webhookiem](#uruchamianie-webhookiem).
 
 Workflowy pasują do pracy złożonej z wielu podobnych części, na przykład przeglądu każdego zmienionego pliku, do procesów z kilku kroków, w których w połowie potrzebna jest Twoja decyzja, i do zadań, które się powtarzają. Pojedyncza funkcja albo kilka kroków szybciej idzie w jednej sesji.
 
 ## Włączanie
 
-Narzędzie workflow jest domyślnie wyłączone. Otwórz panel **Workflowy** na prawym pasku i wybierz **Włącz workflowy** albo otwórz **Ustawienia → Ogólne → Narzędzia OpenChamber** i włącz **Narzędzie workflow**. Działające sesje dostają je przy następnym kroku; ponowne wyłączenie usuwa narzędzie i instrukcje na jego temat ze wszystkich sesji, a panel Workflowy proponuje wtedy tylko ponowne włączenie. Istniejące przebiegi wracają po ponownym włączeniu.
+Narzędzie workflow jest domyślnie wyłączone. Otwórz panel **Workflowy** na prawym pasku i wybierz **Włącz workflowy** albo otwórz **Ustawienia → Ogólne → Narzędzia ling** i włącz **Narzędzie workflow**. Działające sesje dostają je przy następnym kroku; ponowne wyłączenie usuwa narzędzie i instrukcje na jego temat ze wszystkich sesji, a panel Workflowy proponuje wtedy tylko ponowne włączenie. Istniejące przebiegi wracają po ponownym włączeniu.
 
-Workflowy działają automatycznie z zarządzanym przez OpenChamber serwerem OpenCode, a także z lokalnym zewnętrznym lub współdzielonym serwerem OpenCode po zarejestrowaniu wtyczki OpenChamber w globalnej konfiguracji OpenCode w **Ustawienia → Ogólne → Serwer OpenCode** (zobacz [OpenCode Server](/pl/opencode-server/#jak-openchamber-znajduje-serwer)). Nie są dostępne na zdalnym serwerze OpenCode ani w rozszerzeniu VS Code.
+Workflowy działają automatycznie z zarządzanym przez ling serwerem OpenCode, a także z lokalnym zewnętrznym lub współdzielonym serwerem OpenCode po zarejestrowaniu wtyczki ling w globalnej konfiguracji OpenCode w **Ustawienia → Ogólne → Serwer OpenCode** (zobacz [OpenCode Server](/pl/opencode-server/#jak-ling-znajduje-serwer)). Nie są dostępne na zdalnym serwerze OpenCode ani w rozszerzeniu VS Code.
 
 ## Tworzenie workflow
 
-Wybierz **Nowy** w panelu Workflowy (albo **Nowy workflow** w projekcie, który jeszcze żadnego nie ma). Opisz, co workflow ma robić, wybierz, kiedy się uruchamia (gdy go wystartujesz, według harmonogramu albo po zdarzeniu) oraz który agent i model go piszą, a potem wybierz **Utwórz z agentem**. Otwiera się nowa sesja z Twoimi słowami; agent pisze workflow, sprawdza go, zapisuje w `.openchamber/workflows/` i mówi, co on robi. Potem workflow pojawia się w panelu w sekcji **Zapisane**. Trzy przykłady w pustym panelu wypełniają formularz za Ciebie.
+Wybierz **Nowy** w panelu Workflowy (albo **Nowy workflow** w projekcie, który jeszcze żadnego nie ma). Opisz, co workflow ma robić, wybierz, kiedy się uruchamia (gdy go wystartujesz, według harmonogramu albo po zdarzeniu) oraz który agent i model go piszą, a potem wybierz **Utwórz z agentem**. Otwiera się nowa sesja z Twoimi słowami; agent pisze workflow, sprawdza go, zapisuje w `.ling/workflows/` i mówi, co on robi. Potem workflow pojawia się w panelu w sekcji **Zapisane**. Trzy przykłady w pustym panelu wypełniają formularz za Ciebie.
 
 Aby w ten sam sposób zmienić zapisany workflow, otwórz go w panelu i wybierz **Zmień z agentem**.
 
@@ -76,7 +76,7 @@ Wybierz odpowiedź, w razie potrzeby dopisz notatkę i wybierz **Wyślij odpowie
 
 Uruchomienie, które czeka tylko na Twoje odpowiedzi, zapisuje, gdzie się zatrzymało, i zwalnia pamięć. Toczy się dalej, gdy odpowiesz, nawet po kilku dniach.
 
-Jeśli OpenChamber uruchomi się ponownie albo zaktualizuje w trakcie pracy uruchomienia, uruchomienie wraca do tego samego miejsca, gdy tylko OpenChamber znów działa. Agenci, którzy już odpowiedzieli, zachowują odpowiedzi, agenci, którzy jeszcze pracowali, są podejmowani na nowo, a zakończone kroki nie wykonują się ponownie.
+Jeśli ling uruchomi się ponownie albo zaktualizuje w trakcie pracy uruchomienia, uruchomienie wraca do tego samego miejsca, gdy tylko ling znów działa. Agenci, którzy już odpowiedzieli, zachowują odpowiedzi, agenci, którzy jeszcze pracowali, są podejmowani na nowo, a zakończone kroki nie wykonują się ponownie.
 
 ## Uruchamianie bez zatwierdzenia
 
@@ -113,7 +113,7 @@ Podawaj ścieżki względem projektu. Widok postępu pokazuje, gdzie pracował a
 
 ## Panel Workflowy
 
-Panel **Workflowy** na prawym pasku pokazuje wszystkie workflowy projektu. Jego lista zaczyna się od uruchomień, które czekają na Ciebie (zatwierdzenie albo pytanie), i uruchomień w trakcie pracy, potem są zapisane workflowy, a potem historia, pogrupowana według workflowu, z pięcioma najnowszymi uruchomieniami każdego i przyciskiem **Pokaż jeszcze** dla reszty. OpenChamber przechowuje 500 najnowszych zakończonych uruchomień każdego workflow i usuwa starsze zakończone uruchomienia tego workflow; uruchomienia, które jeszcze działają, czekają na Ciebie lub których raport nie dotarł jeszcze do sesji, nigdy nie są usuwane. Wyszukiwanie znajduje uruchomienie po nazwie, sesji, agentach, pytaniach, wierszach dziennika albo wyniku. W szerokim panelu lista zostaje po lewej, a przycisk listy ją ukrywa; w wąskim lista jest osobnym ekranem, a strzałka do niej wraca.
+Panel **Workflowy** na prawym pasku pokazuje wszystkie workflowy projektu. Jego lista zaczyna się od uruchomień, które czekają na Ciebie (zatwierdzenie albo pytanie), i uruchomień w trakcie pracy, potem są zapisane workflowy, a potem historia, pogrupowana według workflowu, z pięcioma najnowszymi uruchomieniami każdego i przyciskiem **Pokaż jeszcze** dla reszty. ling przechowuje 500 najnowszych zakończonych uruchomień każdego workflow i usuwa starsze zakończone uruchomienia tego workflow; uruchomienia, które jeszcze działają, czekają na Ciebie lub których raport nie dotarł jeszcze do sesji, nigdy nie są usuwane. Wyszukiwanie znajduje uruchomienie po nazwie, sesji, agentach, pytaniach, wierszach dziennika albo wyniku. W szerokim panelu lista zostaje po lewej, a przycisk listy ją ukrywa; w wąskim lista jest osobnym ekranem, a strzałka do niej wraca.
 
 Uruchomienie ma trzy widoki:
 
@@ -127,7 +127,7 @@ Agenci workflow nie pojawiają się na pasku bocznym sesji, bo jedno uruchomieni
 
 ## Zapisane workflowy
 
-Poproś agenta o zapisanie workflow, który chcesz uruchamiać ponownie. Trafia on do projektu jako `.openchamber/workflows/<name>.js`, więc można go zacommitować razem z resztą repozytorium.
+Poproś agenta o zapisanie workflow, który chcesz uruchamiać ponownie. Trafia on do projektu jako `.ling/workflows/<name>.js`, więc można go zacommitować razem z resztą repozytorium.
 
 Zapisany workflow uruchamia się przyciskiem uruchamiania w jego wierszu w sekcji **Zapisane** albo po otwarciu go i wybraniu **Uruchom**. Startuje w otwartej sesji albo w nowej, a jego raport wraca do tej sesji. Można też poprosić agenta, żeby uruchomił go po nazwie. Strona zapisanego workflowu pokazuje, co on robi, kiedy uruchamia się sam, wszystkie jego uruchomienia (**Nieudane** zawęża je do nieudanych) i jego plik.
 
@@ -164,7 +164,7 @@ export const meta = {
 
 Workflow może mieć do 10 wyzwalaczy tych rodzajów:
 
-- `{ cron, timezone }`: harmonogram w formacie cron, tu o 9:00 w dni robocze. Bez `timezone` obowiązuje strefa czasowa serwera. Termin, który minął, gdy OpenChamber był wyłączony, nie jest nadrabiany.
+- `{ cron, timezone }`: harmonogram w formacie cron, tu o 9:00 w dni robocze. Bez `timezone` obowiązuje strefa czasowa serwera. Termin, który minął, gdy ling był wyłączony, nie jest nadrabiany.
 - `{ event: 'pr', args: { url } }`: zmiany w pull requeście: checki nie przechodzą albo przechodzą, pojawia się konflikt scalania, ktoś komentuje lub robi review, albo PR zostaje scalony lub zamknięty.
 - zdarzenie, na które umie czekać zainstalowane [rozszerzenie](/pl/extensions/). Agent wie, jakie zdarzenia oferują Twoje rozszerzenia.
 
@@ -183,16 +183,16 @@ Strona pokazuje wtedy każdy wyzwalacz z czasem następnego uruchomienia i to, c
 - Uruchomienie z wyzwalacza nie należy do żadnej sesji. Znajdziesz je w historii panelu pod jego workflowem; jego wiersz mówi, jak wystartowało (według harmonogramu, po zdarzeniu, z webhooka). Jego raport nie trafia do żadnego czatu i po zakończeniu nie przychodzi powiadomienie; wynik i dziennik czytasz w panelu.
 - Jego agenci startują z domyślnym modelem i agentem projektu, chyba że skrypt wskazuje inne. Nie pojawiają się na pasku bocznym sesji, otwierasz ich z uruchomienia.
 - Jego pytania czekają przy uruchomieniu w panelu Workflowy i w **Czeka na ciebie**.
-- Aplikacja desktopowa na macOS, Windows i w linuksowych wersjach `.deb` i `.rpm` zostawia serwer włączony po wyjściu z aplikacji (zobacz [Instalacja](/pl/install/#po-zamknięciu)), więc harmonogramy i zdarzenia uruchamiają workflowy także przy zamkniętym oknie. W innych przypadkach wyzwalacze działają tylko wtedy, gdy działa serwer OpenChamber.
+- Aplikacja desktopowa na macOS, Windows i w linuksowych wersjach `.deb` i `.rpm` zostawia serwer włączony po wyjściu z aplikacji (zobacz [Instalacja](/pl/install/#po-zamknięciu)), więc harmonogramy i zdarzenia uruchamiają workflowy także przy zamkniętym oknie. W innych przypadkach wyzwalacze działają tylko wtedy, gdy działa serwer ling.
 
 ## Uruchamianie webhookiem
 
-Webhook to kolejny wyzwalacz: zapisany workflow może się uruchomić, gdy GitHub, GitLab, Linear, Sentry, Stripe lub dowolna inna usługa wyśle mu zdarzenie. Poproś agenta o dodanie do workflowu wyzwalacza webhook, a potem włącz workflow jego przełącznikiem na jego stronie w panelu, tak jak wyżej. Strona pokaże wtedy adres workflowu. Dla GitHuba i GitLaba OpenChamber tworzy też sekret: wklej adres i sekret w usłudze albo naciśnij **Zarejestruj na GitHubie** dla repozytorium na GitHubie. Linear, Sentry i Stripe tworzą sekret same, gdy dodasz u nich adres; wklej go w panelu, bo do tego czasu każde zdarzenie jest odrzucane. Gdy komputer jest wyłączony, zdarzenia czekają na relayu OpenChamber do 48 godzin i uruchamiają workflow, gdy komputer wróci. Relay przechowuje je zaszyfrowane dla twojej maszyny.
+Webhook to kolejny wyzwalacz: zapisany workflow może się uruchomić, gdy GitHub, GitLab, Linear, Sentry, Stripe lub dowolna inna usługa wyśle mu zdarzenie. Poproś agenta o dodanie do workflowu wyzwalacza webhook, a potem włącz workflow jego przełącznikiem na jego stronie w panelu, tak jak wyżej. Strona pokaże wtedy adres workflowu. Dla GitHuba i GitLaba ling tworzy też sekret: wklej adres i sekret w usłudze albo naciśnij **Zarejestruj na GitHubie** dla repozytorium na GitHubie. Linear, Sentry i Stripe tworzą sekret same, gdy dodasz u nich adres; wklej go w panelu, bo do tego czasu każde zdarzenie jest odrzucane. Gdy komputer jest wyłączony, zdarzenia czekają na relayu ling do 48 godzin i uruchamiają workflow, gdy komputer wróci. Relay przechowuje je zaszyfrowane dla twojej maszyny.
 
 Każdy, kto może tworzyć te zdarzenia w usłudze, pisze tekst czytany przez agentów workflowu. Zostaw `readOnly: true` na wyzwalaczu, chyba że agenci muszą zmieniać pliki: wtedy mogą tylko czytać pliki projektu. **Ostatnie dostawy** w panelu pokazują każdą dostawę i co się z nią stało.
 
 ## Powiązane
 
-- [Narzędzie sterowania dla agentów](/pl/agent-control-tool/): pozostałe narzędzia OpenChamber, które dostają agenci
+- [Narzędzie sterowania dla agentów](/pl/agent-control-tool/): pozostałe narzędzia ling, które dostają agenci
 - [Notatki, listy zadań i plany projektu](/pl/notes-todos-plans/): narzędzia wiedzy o projekcie i pamięci
 - [Zużycie i limity](/pl/usage/): ile kosztują Twoje sesje

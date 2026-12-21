@@ -5,7 +5,7 @@ import {
   type GuestNotifyRequest,
   type GuestNotifyResult,
   type HostRequestErrorCode,
-} from '@openchamber/sdk';
+} from '@ling/sdk';
 
 import { createPluginNotificationEmitter } from './emit-route.js';
 import type { GuestRecord } from '../guests/contracts.js';

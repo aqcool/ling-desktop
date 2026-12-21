@@ -5,7 +5,7 @@ import { safetyActionFor } from '../safety-action.js';
 import { createSafetyEngine } from './engine.js';
 import { createSafetyModelClient } from './worker-client.js';
 
-const modelDir = process.env.OPENCHAMBER_IULIIA_MODEL_DIR;
+const modelDir = process.env.LING_IULIIA_MODEL_DIR;
 const recorded = JSON.parse(fs.readFileSync(new URL('./parity.fixture.json', import.meta.url), 'utf8'));
 const SCORE_TOLERANCE = 1e-4;
 const labArchitecture = process.arch === 'arm64';

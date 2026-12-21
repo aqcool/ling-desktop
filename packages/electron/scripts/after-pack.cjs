@@ -12,6 +12,9 @@ module.exports = async (context) => {
     ? path.join(contentsPath, 'Resources')
     : path.join(context.appOutDir, 'resources');
   const { readBinaryArchitecture } = await import('./binary-architecture.mjs');
+  // extraResources drops nested node_modules. Stage the SDK after copying, before signing.
+  const { prepare } = await import('../../computer-use/scripts/prepare.mjs');
+  await prepare(path.join(resourcesPath, 'computer-use'), context.electronPlatformName, Arch[context.arch]);
   verifyPackagedAppContents(resourcesPath, { platform: context.electronPlatformName, arch: Arch[context.arch] }, readBinaryArchitecture);
   if (context.electronPlatformName !== 'darwin') return;
   require('./build-mac-vibrancy.cjs')(resourcesPath, Arch[context.arch]);
@@ -22,7 +25,7 @@ module.exports = async (context) => {
     execFileSync('codesign', ['--force', '--sign', '-', executablePath], { stdio: 'inherit' });
   }
 
-  const iconsDir = process.env.OPENCHAMBER_DESKTOP_CHANNEL === 'canary' ? 'icons-canary' : 'icons';
+  const iconsDir = process.env.LING_DESKTOP_CHANNEL === 'canary' ? 'icons-canary' : 'icons';
   const sourceAssetsPath = path.join(__dirname, '..', 'resources', iconsDir, 'Assets.car');
 
   if (!fs.existsSync(sourceAssetsPath)) {
@@ -52,7 +55,7 @@ const serverAgentPlist = (appInfo) => {
   <key>ProgramArguments</key>
   <array>
     <string>${xml(helper)}</string>
-    <string>--title=OpenChamber Server</string>
+    <string>--title=ling Server</string>
     <string>-e</string>
     <string>${xml(bootstrap)}</string>
   </array>

@@ -11,7 +11,7 @@ import { systemReferences, withIssueReferences, withReferences } from './referen
 import { isPlainObject as isPlain, isPresent, isString } from './validation.js';
 import { gitlabBranchFlags, gitlabItemFlags, gitlabItemWrites } from './item-writes.js';
 import { liveIssueSummary, liveMergeRequestSummary } from './live-summaries.js';
-import type { SourceControlMutationTarget, SourceControlProjectRef } from '@openchamber/sdk';
+import type { SourceControlMutationTarget, SourceControlProjectRef } from '@ling/sdk';
 import type { ProviderReadContext } from '../source-control/provider-contract.js';
 import type { reviewCommentPosition } from '../source-control/review-position.js';
 import type { JsonObject, JsonValue } from '../shared/json-values.js';

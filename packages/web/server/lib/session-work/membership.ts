@@ -12,7 +12,7 @@ export interface WorkSession {
   time?: { archived?: number; idle?: number };
 }
 
-const notWorkSessionSchema = z.object({ openchamber: z.object({ kind: z.enum(['review', 'btw', 'scheduled']) }) });
+const notWorkSessionSchema = z.object({ ling: z.object({ kind: z.enum(['review', 'btw', 'scheduled']) }) });
 
 const sessionDirectory = (session: WorkSession | null | undefined) => session?.location?.directory ?? session?.directory;
 

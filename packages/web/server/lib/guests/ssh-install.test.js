@@ -56,7 +56,7 @@ if (!process.env.GUEST_SSH_TEST_HOME) {
     const env = { ...process.env };
     for (const key of Object.keys(env)) if (key.startsWith('GIT_')) delete env[key];
     // The child's data lives under its isolated HOME, not the runner's test dir.
-    delete env.OPENCHAMBER_DATA_DIR;
+    delete env.LING_DATA_DIR;
     Object.assign(env, {
       HOME: home,
       USERPROFILE: home,
@@ -100,7 +100,7 @@ beforeAll(async () => {
   }
   repo = path.join(root, 'repository');
   const bin = path.join(root, 'bin');
-  profilesPath = path.join(root, '.config/openchamber/git-identities.json');
+  profilesPath = path.join(root, '.config/ling/git-identities.json');
   logPath = path.join(root, 'ssh-calls.jsonl');
   globalKey = path.join(root, 'global key');
   workKey = path.join(root, 'work key');

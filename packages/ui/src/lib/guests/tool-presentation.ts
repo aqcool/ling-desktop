@@ -11,7 +11,7 @@ import {
   type GuestToolCard,
   type GuestToolContribution,
   type JsonValue,
-} from '@openchamber/sdk';
+} from '@ling/sdk';
 import type { ToolInput } from '@/lib/opencode/model';
 
 import { isGuestActive } from './capabilities.ts';

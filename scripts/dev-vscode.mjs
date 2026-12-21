@@ -14,8 +14,8 @@ const repoRoot = path.resolve(__dirname, '..');
 const extensionPath = path.join(repoRoot, 'packages', 'vscode');
 const useDetachedChildren = process.platform === 'darwin' || process.platform === 'linux';
 
-const codeBin = process.env.OPENCHAMBER_VSCODE_BIN || 'code';
-const workspaceArg = process.argv[2] || process.env.OPENCHAMBER_VSCODE_DEV_WORKSPACE || repoRoot;
+const codeBin = process.env.LING_VSCODE_BIN || 'code';
+const workspaceArg = process.argv[2] || process.env.LING_VSCODE_DEV_WORKSPACE || repoRoot;
 const workspacePath = path.resolve(workspaceArg);
 
 /**
@@ -24,9 +24,9 @@ const workspacePath = path.resolve(workspaceArg);
  * to a VS Code that is already running, which ignores the port, so an agent
  * could not reach the webview over CDP whenever the user had VS Code open.
  */
-const remoteDebuggingPort = String(process.env.OPENCHAMBER_VSCODE_REMOTE_DEBUGGING_PORT || '').trim();
+const remoteDebuggingPort = String(process.env.LING_VSCODE_REMOTE_DEBUGGING_PORT || '').trim();
 const isolatedProfile = remoteDebuggingPort
-  ? fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-vscode-dev-'))
+  ? fs.mkdtempSync(path.join(os.tmpdir(), 'ling-vscode-dev-'))
   : null;
 const isolatedInstanceArgs = isolatedProfile
   ? [
@@ -39,7 +39,7 @@ const isolatedInstanceArgs = isolatedProfile
   : [];
 
 const resolveDevServerAddress = () => {
-  const configured = process.env.OPENCHAMBER_VSCODE_WEBVIEW_URL;
+  const configured = process.env.LING_VSCODE_WEBVIEW_URL;
   if (!configured) {
     return { host: 'localhost', port: 5173 };
   }
@@ -96,7 +96,7 @@ if (!fs.existsSync(workspacePath)) {
 // answers on this port.
 if (remoteDebuggingPort && await probePort('127.0.0.1', Number(remoteDebuggingPort))) {
   fs.rmSync(isolatedProfile, { recursive: true, force: true });
-  console.error(`[dev:vscode] Port ${remoteDebuggingPort} is already in use; pick a free one for OPENCHAMBER_VSCODE_REMOTE_DEBUGGING_PORT`);
+  console.error(`[dev:vscode] Port ${remoteDebuggingPort} is already in use; pick a free one for LING_VSCODE_REMOTE_DEBUGGING_PORT`);
   process.exit(1);
 }
 

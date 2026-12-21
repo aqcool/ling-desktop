@@ -1,4 +1,4 @@
-import type { SourceControlReviewSummary } from '@openchamber/sdk';
+import type { SourceControlReviewSummary } from '@ling/sdk';
 
 type Identity = { provider: string; instance: string };
 type RequestedReviewer = { login?: string | undefined; avatar_url?: string | undefined };

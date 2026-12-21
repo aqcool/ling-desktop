@@ -6,6 +6,8 @@ type ZoneElements = { left: HTMLElement | null; right: HTMLElement | null; botto
 type ZoneHostsState = {
   body: ZoneElements;
   headerSlot: ZoneElements;
+  fileTabs: HTMLElement | null;
+  treeActions: HTMLElement | null;
 };
 
 const EMPTY = { left: null, right: null, bottom: null } satisfies ZoneElements;
@@ -13,7 +15,12 @@ const EMPTY = { left: null, right: null, bottom: null } satisfies ZoneElements;
 export const useZoneHostsStore = create<ZoneHostsState>(() => ({
   body: EMPTY,
   headerSlot: EMPTY,
+  fileTabs: null,
+  treeActions: null,
 }));
+
+export const setFileTabsHost = (fileTabs: HTMLElement | null) => useZoneHostsStore.setState({ fileTabs });
+export const setTreeActionsHost = (treeActions: HTMLElement | null) => useZoneHostsStore.setState({ treeActions });
 
 const setElement = (key: 'body' | 'headerSlot', zone: ContextZone, element: HTMLElement | null): void => {
   const current = useZoneHostsStore.getState()[key];

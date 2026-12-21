@@ -1,4 +1,4 @@
-/** Pages sent to a person's OpenChamber account and the message and plan formats: the session card, the received page and the shared document, merged into each locale's main dictionary. */
+/** Pages sent to a person's Ling account and the message and plan formats: the session card, the received page and the shared document, merged into each locale's main dictionary. */
 export const accountPagesI18n = {
   en: {
     'chat.sharePage.account.resend': 'Send again',

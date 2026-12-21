@@ -8,7 +8,7 @@ import { followRenamedSession, followSessionTaskTitle, setLinkedTaskTitle } from
 
 const tempDirs = [];
 const createTempDir = () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-task-title-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-task-title-'));
   tempDirs.push(dir);
   return dir;
 };

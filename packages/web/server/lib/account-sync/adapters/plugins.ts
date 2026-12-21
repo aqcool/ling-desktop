@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-import { logicalKey, logicalKeyComponents } from '@openchamber/account-core';
+import { logicalKey, logicalKeyComponents } from '@ling/account-core';
 import { z } from 'zod';
 
 import { isExistingPluginFileName } from '../../opencode/plugin-paths.js';

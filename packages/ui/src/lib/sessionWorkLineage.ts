@@ -7,7 +7,7 @@ import { getBtwOriginalSessionID, isBtwSession, wasPromotedBtwSession } from '@/
 import { getOriginalSessionID, isReviewSession } from '@/lib/sessionReviewMetadata';
 
 
-const openchamberNamespaceSchema = z.object({ openchamber: z.record(z.string(), z.json()) });
+const lingNamespaceSchema = z.object({ ling: z.record(z.string(), z.json()) });
 
 const getSessionOriginId = (session: Session): string | null => {
   if (isReviewSession(session)) return getOriginalSessionID(session);
@@ -18,7 +18,7 @@ const getSessionOriginId = (session: Session): string | null => {
 };
 
 const isMultiRunLane = (session: Session): boolean => Object.hasOwn(
-  parseMetadata(openchamberNamespaceSchema, session.metadata).data?.openchamber ?? {},
+  parseMetadata(lingNamespaceSchema, session.metadata).data?.ling ?? {},
   'multirun',
 );
 

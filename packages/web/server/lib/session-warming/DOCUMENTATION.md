@@ -57,7 +57,7 @@ which of the two a write goes to. The UI side is `packages/ui/src/stores/useSess
   keeps it; when that rename fails, the next save replaces it. `stop` resolves
   once the last change is written.
 - Every change persists the state file and broadcasts the full snapshot
-  (`openchamber:session-warming`) with a rising `revision`. `revision` starts
+  (`ling:session-warming`) with a rising `revision`. `revision` starts
   from the clock, so a snapshot after a restart still reads as newer than the
   last one a client saw.
 - Sessions in an isolated space are refused: they run on the space's own
@@ -116,7 +116,7 @@ Anything unreadable keeps 4 minutes, which suits every cache. With an
 hour-long cache and the 30-minute duration no ping goes out at all, since the
 cache outlives the window.
 
-### Why OpenChamber pings and not OpenCode
+### Why ling pings and not OpenCode
 
 OpenCode's warming is one config key for every session, and its plugin has no
 per-session switch. The generate route is the same request the plugin sends,

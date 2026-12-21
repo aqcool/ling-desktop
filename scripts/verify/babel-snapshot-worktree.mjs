@@ -104,7 +104,7 @@ export function portable(data, main, checkout) {
     const text = data.toString()
     if (text.includes(main) || text.includes(checkout)) return false
     const { code, map } = JSON.parse(text)
-    const prefix = "@@openchamber-checkout-root@@/"
+    const prefix = "@@ling-checkout-root@@/"
     if (!map || map.version !== 3 || map.sourceRoot || map.file || map.sources?.length !== 1 ||
         map.sourcesContent?.length !== 1 || !map.sources[0].startsWith(prefix)) return false
     const path = map.sources[0].slice(prefix.length)

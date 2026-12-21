@@ -29,7 +29,7 @@ test('an unlock hands the new token to the app\'s other windows', async () => {
   await write('renewed-token', { renewedClientTokenServer: SERVER });
   assert.deepEqual(emitted, [{
     window: 'git',
-    event: 'openchamber:client-token-renewed',
+    event: 'ling:client-token-renewed',
     detail: { apiBaseUrl: SERVER, clientToken: 'renewed-token' },
   }]);
 });

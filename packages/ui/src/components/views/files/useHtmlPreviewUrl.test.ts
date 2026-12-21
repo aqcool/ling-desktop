@@ -105,7 +105,7 @@ describe('loadHtmlPreviewDocument', () => {
     const doc = new DOMParser().parseFromString(html, 'text/html');
 
     expect(doc.querySelector('base')?.getAttribute('href')).toBe('https://preview.invalid/api/fs/preview/grant-9/repo/my%20site/report.html');
-    expect(doc.querySelector('script[data-openchamber-inline-nav]')?.textContent).toContain('scrollIntoView');
+    expect(doc.querySelector('script[data-ling-inline-nav]')?.textContent).toContain('scrollIntoView');
     expect(decodeDataUrl(doc.querySelector('link')?.getAttribute('href') ?? '')).toContain('data:image/svg+xml;base64,');
     expect(decodeDataUrl(doc.querySelector('script[src^="data:"]')?.getAttribute('src') ?? '')).toBe('window.ready = true;');
     expect(doc.querySelector('script[src^="https://"]')?.getAttribute('src')).toBe('https://cdn.example.com/chart.js');

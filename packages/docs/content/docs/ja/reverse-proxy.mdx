@@ -1,15 +1,15 @@
 ---
 title: リバースプロキシ
-description: Nginx、Nginx Proxy Manager、その他のリバースプロキシの背後で OpenChamber を正しく設定します。
+description: Nginx、Nginx Proxy Manager、その他のリバースプロキシの背後で ling を正しく設定します。
 ---
 
 # リバースプロキシ
 
-Nginx、Nginx Proxy Manager、Caddy、Cloudflare、その他のリバースプロキシの背後で OpenChamber を実行する場合は、このページを使ってください。
+Nginx、Nginx Proxy Manager、Caddy、Cloudflare、その他のリバースプロキシの背後で ling を実行する場合は、このページを使ってください。
 
 ## プロキシする前に
 
-1. まず OpenChamber が直接動くことを確認します。
+1. まず ling が直接動くことを確認します。
 2. 同じネットワークから `http://<server-ip>:3000` またはカスタムポートを開きます。
 3. 直接接続が動いてから、リバースプロキシを追加します。
 
@@ -23,7 +23,7 @@ Nginx、Nginx Proxy Manager、Caddy、Cloudflare、その他のリバースプ�
   - `/api/event`
   - `/api/global/event`
   - `/api/notifications/stream`
-  - `/api/openchamber/events`
+  - `/api/ling/events`
   - `/api/terminal/:sessionId/stream`
 - 添付ファイルとファイル操作向けの大きなリクエストボディ
 - ライブストリームとターミナルセッション向けの長い read timeout
@@ -32,15 +32,15 @@ Nginx、Nginx Proxy Manager、Caddy、Cloudflare、その他のリバースプ�
 
 - WebSocket プロキシを有効にします。
 - SSE ルートではバッファリングを無効にします。
-- OpenChamber がすでにレスポンスを圧縮している場合、プロキシ側の gzip を無効にします。
+- ling がすでにレスポンスを圧縮している場合、プロキシ側の gzip を無効にします。
 - 圧縮を有効にする層は 1 つだけにします。
 - `Host`、`X-Forwarded-For`、`X-Forwarded-Proto` など通常のプロキシヘッダーを転送します。
-- プロキシが別のマシンや別のコンテナで動いている場合は、そのアドレスを [`OPENCHAMBER_TRUSTED_PROXIES`](/ja/environment/#openchamber_trusted_proxies) に追加してください。追加しないと、背後の全員が失敗したサインインの上限を共有します。
+- プロキシが別のマシンや別のコンテナで動いている場合は、そのアドレスを [`LING_TRUSTED_PROXIES`](/ja/environment/#ling_trusted_proxies) に追加してください。追加しないと、背後の全員が失敗したサインインの上限を共有します。
 - ユーザーがファイルをアップロードする場合は body size limit を増やします。
 
 ## クイックチェックリスト
 
-- OpenChamber に LAN から直接到達できる
+- ling に LAN から直接到達できる
 - プロキシで WebSocket が有効
 - SSE ルートのバッファリングがオフ
 - プロキシホストで `gzip off`、または別の方法でプロキシ圧縮が無効
@@ -97,7 +97,7 @@ location = /api/event/ws {
     proxy_send_timeout 3600s;
 }
 
-location ~ ^/api/(event|global/event|notifications/stream|openchamber/events)$ {
+location ~ ^/api/(event|global/event|notifications/stream|ling/events)$ {
     proxy_pass http://127.0.0.1:3000;
     proxy_set_header Accept "text/event-stream";
     proxy_set_header Cache-Control "no-cache";
@@ -231,7 +231,7 @@ location = /api/notifications/stream {
     proxy_connect_timeout 30s;
 }
 
-location = /api/openchamber/events {
+location = /api/ling/events {
     proxy_pass http://127.0.0.1:3000;
     proxy_set_header Accept "text/event-stream";
     proxy_set_header Cache-Control "no-cache";
@@ -328,9 +328,9 @@ Caddy は WebSocket upgrade を自動で処理します。追加設定は不要�
 
 ## サインイン付きプロキシ（Authentik、Authelia、oauth2-proxy）
 
-OpenChamber に到達する前にプロキシでサインインさせる構成では、拡張機能パネルに例外が 1 つ必要です。パネルは分離されたフレームで動作し、ブラウザーはそのフレーム自身のリクエストにプロキシのサインイン Cookie を付けません。そのためプロキシはパネルのファイルをサインインページへ転送し、パネルは空のままになります。
+ling に到達する前にプロキシでサインインさせる構成では、拡張機能パネルに例外が 1 つ必要です。パネルは分離されたフレームで動作し、ブラウザーはそのフレーム自身のリクエストにプロキシのサインイン Cookie を付けません。そのためプロキシはパネルのファイルをサインインページへ転送し、パネルは空のままになります。
 
-`/api/guest-files/` をサインインなしで通してください。このパスは、インストール済みの拡張機能のファイルだけを、OpenChamber がサインイン済みのユーザーにそのパネル用として発行したリンク経由でのみ返します。それ以外は何も開きません。Nginx と `auth_request` の場合:
+`/api/guest-files/` をサインインなしで通してください。このパスは、インストール済みの拡張機能のファイルだけを、ling がサインイン済みのユーザーにそのパネル用として発行したリンク経由でのみ返します。それ以外は何も開きません。Nginx と `auth_request` の場合:
 
 ```nginx
 location ^~ /api/guest-files/ {
@@ -339,13 +339,13 @@ location ^~ /api/guest-files/ {
 }
 ```
 
-ほかのプロキシでは、同じパスのプレフィックスでサインインを省略するルールを追加してください。`/api/guests/` を除外しないでください。このパスは拡張機能のインストールやリクエスト処理も行うため、OpenChamber の UI パスワードがないと誰でも使えてしまいます。
+ほかのプロキシでは、同じパスのプレフィックスでサインインを省略するルールを追加してください。`/api/guests/` を除外しないでください。このパスは拡張機能のインストールやリクエスト処理も行うため、ling の UI パスワードがないと誰でも使えてしまいます。
 
 ## CDN と二重圧縮の警告
 
 リバースプロキシの前に Cloudflare などの CDN を置く場合、二重圧縮に注意してください。
 
-- OpenChamber は HTTP レスポンスを gzip 圧縮します（しきい値 1 KB）。
+- ling は HTTP レスポンスを gzip 圧縮します（しきい値 1 KB）。
 - Cloudflare や他の CDN もデフォルトでレスポンスを圧縮します。
 - これにより、二重圧縮されたレスポンスや誤った `Content-Encoding` ヘッダーが発生することがあります。
 
@@ -355,7 +355,7 @@ location ^~ /api/guest-files/ {
 - **Nginx:** `gzip off`（上の例に含まれています）。
 - **Caddy:** upstream がすでに圧縮済みコンテンツを送る場合、Caddy はデフォルトでは再圧縮しません。
 
-SSE ストリーミングルートは OpenChamber 側で圧縮対象外ですが、CDN がまだバッファリングする場合があります。SSE パスでバッファリングを無効にする方法は、CDN のドキュメントを確認してください。
+SSE ストリーミングルートは ling 側で圧縮対象外ですが、CDN がまだバッファリングする場合があります。SSE パスでバッファリングを無効にする方法は、CDN のドキュメントを確認してください。
 
 ## 関連
 

@@ -16,7 +16,7 @@ const goal = (fields: Metadata): Metadata => ({
   id: 'goal-1', objective: '', objectiveFile: true, status: 'active', statusReason: '', tokenBudget: null,
   tokensUsed: 4000, turnsUsed: 2, blockedStreak: 0, createdAt: 1, updatedAt: 1, ...fields,
 });
-const storedGoal = () => recordSchema.parse(recordSchema.parse(stored.openchamber).goal);
+const storedGoal = () => recordSchema.parse(recordSchema.parse(stored.ling).goal);
 let stored: Metadata = {};
 let objectiveServer: 'checks the goal' | 'ignores the goal id' | 'fails' = 'checks the goal';
 let afterObjectiveWrite = () => {};
@@ -42,12 +42,12 @@ environment.respond(async (url, init) => {
     afterObjectiveWrite();
     return Response.json(checked ? { ok: true, goalId: body.goalId } : { ok: true });
   }
-  if (url.pathname === '/api/openchamber/sessions/ses_goal/metadata/compare-and-set') {
+  if (url.pathname === '/api/ling/sessions/ses_goal/metadata/compare-and-set') {
     if (!isDeepStrictEqual(body.expected, stored)) return Response.json({ metadata: stored, conflict: true });
     landedWrites.push({ route: 'conditional', patch: recordSchema.parse(body.patch) });
     return Response.json({ metadata: stored, conflict: false });
   }
-  if (url.pathname === '/api/openchamber/sessions/ses_goal/metadata') {
+  if (url.pathname === '/api/ling/sessions/ses_goal/metadata') {
     landedWrites.push({ route: 'plain', patch: recordSchema.parse(body.patch) });
     return Response.json({ metadata: stored });
   }
@@ -57,7 +57,7 @@ environment.respond(async (url, init) => {
 const { opencodeClient } = await import('@/lib/opencode/client');
 const { setSessionGoal } = await import('./sessionGoalActions');
 
-const dialogGoal = getSessionGoal({ metadata: { openchamber: { goal: goal({}) } } });
+const dialogGoal = getSessionGoal({ metadata: { ling: { goal: goal({}) } } });
 const saveEdit = () => setSessionGoal('ses_goal', '/repo', { objective: 'Edited objective', tokenBudget: 50_000 }, dialogGoal);
 let testRuntime = 0;
 
@@ -68,7 +68,7 @@ beforeEach(async () => {
   const childStores = new ChildStoreManager();
   setSyncRefs(opencodeClient.getSdkClient(), childStores, '/repo', () => undefined);
   setActionRefs(childStores, () => '/repo');
-  stored = { openchamber: { goal: goal({}) } };
+  stored = { ling: { goal: goal({}) } };
   objectiveServer = 'checks the goal';
   afterObjectiveWrite = afterRead = () => {};
   objectivePuts.length = landedWrites.length = 0;
@@ -87,7 +87,7 @@ describe('setSessionGoal editing an existing goal', () => {
 
       expect(objectivePuts).toEqual([{ content: 'Edited objective', goalId: 'goal-1' }]);
       expect(landedWrites.map((write) => write.route)).toEqual([route]);
-      const edited = recordSchema.parse(recordSchema.parse(landedWrites[0]?.patch.openchamber).goal);
+      const edited = recordSchema.parse(recordSchema.parse(landedWrites[0]?.patch.ling).goal);
       expect(edited).toEqual({ ...objectiveFields, tokenBudget: 50_000, statusReason: 'resumed', updatedAt: edited.updatedAt });
       expect(z.number().parse(edited.updatedAt)).toBeGreaterThan(1);
     });
@@ -96,7 +96,7 @@ describe('setSessionGoal editing an existing goal', () => {
   const completed = goal({ status: 'complete', statusReason: 'verified by audit', updatedAt: 2 });
   const replaced = goal({ id: 'goal-2', tokensUsed: 0, turnsUsed: 0, createdAt: 2, updatedAt: 2 });
   for (const [change, current] of [['completed', completed], ['replaced by another client', replaced]] as const) {
-    const apply = () => { stored = { openchamber: { goal: current } }; };
+    const apply = () => { stored = { ling: { goal: current } }; };
     for (const [moment, arrange] of [
       ['before the save', apply],
       ['after its objective write', () => { afterObjectiveWrite = apply; }],

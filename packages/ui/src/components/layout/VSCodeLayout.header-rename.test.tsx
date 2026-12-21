@@ -16,7 +16,7 @@ const homeSpy = spyOn(opencodeClient, 'getFilesystemHome').mockResolvedValue('/h
 // Editor tab, not connected: no bootstrap selects a session behind the test's back.
 Object.assign(window, {
   __VSCODE_CONFIG__: { workspaceFolder: '', workspaceFolders: [], viewMode: 'editor' },
-  __OPENCHAMBER_CONNECTION__: { status: 'disconnected' },
+  __LING_CONNECTION__: { status: 'disconnected' },
 });
 const empty = () => null;
 const noOp = () => {};

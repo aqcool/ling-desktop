@@ -9,7 +9,7 @@ import { isAccountMachineIdentity } from '../client-auth/remote-clients.js';
 import type { Application, ExpressFactory, Request, Response } from '../shared/http-contracts.js';
 import { getBearerTokenFromRequest } from '../ui-auth/ui-auth.js';
 
-export const MACHINE_ACCESS_ROUTE = '/api/openchamber/node/machine-access';
+export const MACHINE_ACCESS_ROUTE = '/api/ling/node/machine-access';
 const ACCESS_FILE = path.join('machine-work', 'machine-access.json');
 
 const accessSchema = z.object({ allowAccountHubs: z.boolean() });

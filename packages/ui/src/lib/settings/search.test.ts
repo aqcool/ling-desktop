@@ -110,7 +110,7 @@ describe('settings search', () => {
   });
 
   test('finds the Chats defaults outside VS Code once the Chats root is known', async () => {
-    const homeInfo = spyOn(opencodeClient, 'getFilesystemHomeInfo').mockResolvedValue({ home: '/home/me', chatsRoot: '/home/me/.config/openchamber/chats' });
+    const homeInfo = spyOn(opencodeClient, 'getFilesystemHomeInfo').mockResolvedValue({ home: '/home/me', chatsRoot: '/home/me/.config/ling/chats' });
     try {
       await ensureChatsRootDirectory();
       const ids = (query: string, ctx: typeof runtimeCtx) => buildSettingsSearchResults({ query, runtimeCtx: ctx, t, getPageTitle: (page) => page })
@@ -518,4 +518,13 @@ describe('settings search', () => {
       }
     }
   });
+});
+
+test('computer control is searchable only on the local desktop', () => {
+  const found = (ctx: typeof runtimeCtx) => buildSettingsSearchResults({
+    query: 'cua', runtimeCtx: ctx, t, getPageTitle: (page) => page,
+  }).some((result) => result.id === 'general.computer');
+  expect(found(runtimeCtx)).toBe(false);
+  expect(found({ ...runtimeCtx, isDesktop: true })).toBe(false);
+  expect(found({ ...runtimeCtx, isDesktop: true, isDesktopLocalOrigin: true })).toBe(true);
 });

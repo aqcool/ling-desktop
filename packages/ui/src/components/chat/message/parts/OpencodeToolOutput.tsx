@@ -144,15 +144,15 @@ const ScheduleBody: React.FC<{ schedule: ScheduleView }> = ({ schedule }) => {
     const gated = Boolean(schedule.if ?? schedule.until);
     return (
         <>
-            <Field label={t('chat.toolPart.openchamber.field.when')}>{describeWhen(schedule)}</Field>
+            <Field label={t('chat.toolPart.ling.field.when')}>{describeWhen(schedule)}</Field>
             {schedule.if ? <Field label={t('chat.toolPart.opencode.field.if')}><ConditionText condition={schedule.if} /></Field> : null}
             {schedule.until ? <Field label={t('chat.toolPart.opencode.field.until')}><ConditionText condition={schedule.until} /></Field> : null}
             {next && schedule.status === 'active' ? <Field label={t(gated ? 'chat.toolPart.opencode.field.nextCheck' : 'chat.toolPart.opencode.field.nextRun')}>{next}</Field> : null}
             {ends ? <Field label={t('chat.toolPart.opencode.field.ends')}>{ends}</Field> : null}
             {schedule.remainingRuns !== undefined ? <Field label={t('chat.toolPart.opencode.field.runsLeft')}>{schedule.remainingRuns}</Field> : null}
             {schedule.status !== 'active' ? (
-                <Field label={t('chat.toolPart.openchamber.field.state')}>
-                    {schedule.status === 'paused' ? t('chat.toolPart.openchamber.schedule.paused') : t('chat.toolPart.opencode.schedule.done')}
+                <Field label={t('chat.toolPart.ling.field.state')}>
+                    {schedule.status === 'paused' ? t('chat.toolPart.ling.schedule.paused') : t('chat.toolPart.opencode.schedule.done')}
                 </Field>
             ) : null}
             <div className="typography-meta whitespace-pre-wrap break-words text-foreground">{schedule.prompt}</div>
@@ -175,7 +175,7 @@ const SchedulesBody: React.FC<{ data: ResultOf<'schedule_list'> }> = ({ data }) 
                         secondary={[
                             describeWhen(schedule),
                             schedule.until ? t('chat.toolPart.opencode.schedule.untilCheck') : schedule.if ? t('chat.toolPart.opencode.schedule.ifCheck') : undefined,
-                            schedule.status === 'paused' ? t('chat.toolPart.openchamber.schedule.paused')
+                            schedule.status === 'paused' ? t('chat.toolPart.ling.schedule.paused')
                                 : schedule.status === 'done' ? t('chat.toolPart.opencode.schedule.done') : undefined,
                         ].filter(Boolean).join(' · ')}
                         title={schedule.prompt}
@@ -221,12 +221,12 @@ const AutomationBody: React.FC<{ automation: AutomationView }> = ({ automation }
     const { action } = automation;
     return (
         <>
-            <Field label={t('chat.toolPart.openchamber.field.when')}>{describeTrigger(automation)}</Field>
+            <Field label={t('chat.toolPart.ling.field.when')}>{describeTrigger(automation)}</Field>
             {next && automation.status === 'active' ? <Field label={t('chat.toolPart.opencode.field.nextRun')}>{next}</Field> : null}
             {ends ? <Field label={t('chat.toolPart.opencode.field.ends')}>{ends}</Field> : null}
             {automation.status !== 'active' ? (
-                <Field label={t('chat.toolPart.openchamber.field.state')}>
-                    {automation.status === 'paused' ? t('chat.toolPart.openchamber.schedule.paused') : t('chat.toolPart.opencode.schedule.done')}
+                <Field label={t('chat.toolPart.ling.field.state')}>
+                    {automation.status === 'paused' ? t('chat.toolPart.ling.schedule.paused') : t('chat.toolPart.opencode.schedule.done')}
                 </Field>
             ) : null}
             {action.type === 'prompt' && (action.to?.subagent || action.to?.session) ? (
@@ -263,7 +263,7 @@ const AutomationsBody: React.FC<{ data: ResultOf<'automation_list'> }> = ({ data
                             describeTrigger(automation),
                             automation.action.type === 'code' ? t('chat.toolPart.opencode.automation.code')
                                 : automation.action.type === 'shell' ? t('chat.toolPart.opencode.automation.shell') : undefined,
-                            automation.status === 'paused' ? t('chat.toolPart.openchamber.schedule.paused')
+                            automation.status === 'paused' ? t('chat.toolPart.ling.schedule.paused')
                                 : automation.status === 'done' ? t('chat.toolPart.opencode.schedule.done') : undefined,
                         ].filter(Boolean).join(' · ')}
                         title={automationSummary(automation)}
@@ -317,7 +317,7 @@ const OpencodeView: React.FC<{ result: OpencodeToolResult }> = ({ result }) => {
         case 'session_move':
             return (
                 <>
-                    <Field label={t('chat.toolPart.openchamber.field.folder')}>{result.data.directory}</Field>
+                    <Field label={t('chat.toolPart.ling.field.folder')}>{result.data.directory}</Field>
                     <Actions />
                 </>
             );

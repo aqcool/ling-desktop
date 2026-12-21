@@ -8,13 +8,13 @@ import { CdpClient, createPageTarget, launchChrome, reservePort, resolveChrome, 
 import { createFixtureDir, serveFixture } from './fixture-page.mjs';
 
 const VIEWPORT = { width: 1407, height: 900 };
-const SCREENSHOT_DIR = process.env.OPENCHAMBER_TEST_SCREENSHOT_DIR;
+const SCREENSHOT_DIR = process.env.LING_TEST_SCREENSHOT_DIR;
 
 let chrome;
 try {
-  chrome = resolveChrome(process.env.OPENCHAMBER_TEST_CHROME);
+  chrome = resolveChrome(process.env.LING_TEST_CHROME);
 } catch (error) {
-  if (process.env.OPENCHAMBER_TEST_CHROME) throw error;
+  if (process.env.LING_TEST_CHROME) throw error;
 }
 
 async function createImagePreviewFixture() {
@@ -197,7 +197,7 @@ async function assertNaturalImagePreview(client, url) {
 }
 
 test('a small image preview keeps its natural size and a usable header', {
-  skip: !chrome && 'Set OPENCHAMBER_TEST_CHROME to run the browser regression', timeout: 120_000,
+  skip: !chrome && 'Set LING_TEST_CHROME to run the browser regression', timeout: 120_000,
 }, async () => {
   const fixture = await createImagePreviewFixture();
   let browser;

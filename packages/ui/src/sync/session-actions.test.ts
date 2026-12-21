@@ -72,7 +72,7 @@ const globalRemovedSessionIds: string[] = []
 // Sessions this client is holding. `archiveSessions` reads them to decide which
 // sessions can be archived by the server in one batch.
 let globalActiveSessions: Session[] = []
-const openchamberRouteRequests: Array<{ path: string; body: Record<string, unknown> }> = []
+const lingRouteRequests: Array<{ path: string; body: Record<string, unknown> }> = []
 // Lets a test switch runtime while the archive/unarchive request is in flight.
 let beforeArchiveRouteResolve: ((path: string) => void) | null = null
 type MockRouteResponse = { status: number; body: unknown }
@@ -327,7 +327,7 @@ mock.module("./session-ui-store", () => ({
       setCurrentSession: (sessionId: string | null, directoryHint?: string | null) => {
         selectedSessions.push({ sessionId, directoryHint })
       },
-      markSessionAsOpenChamberCreated: () => {},
+      markSessionAsLingCreated: () => {},
       availableWorktreesByProject,
       nestedSessionOwners: new Map(),
       setWorktreeMetadata: (sessionID: string, metadata: WorktreeMetadata | null, cwd?: string) => {
@@ -504,7 +504,7 @@ mock.module("@/stores/useGlobalSessionsStore", () => ({
 
 mock.module("@/lib/runtime-fetch", () => ({
   runtimeFetch: async (path: string, init?: { body?: string; directory?: string }) => {
-    if (path === "/api/version" || path === "/api/openchamber/node/version" || /^\/api\/spaces\/[^/]+\/version$/.test(path)) {
+    if (path === "/api/version" || path === "/api/ling/node/version" || /^\/api\/spaces\/[^/]+\/version$/.test(path)) {
       if (conversationOnlyRewindSupport === undefined) return new Response(null, { status: 503 })
       if (conversationOnlyRewindSupport === 404) return new Response(null, { status: 404 })
       const capabilities = conversationOnlyRewindSupport === true ? ["api.session-revert-conversation-only.v1"] : []
@@ -524,16 +524,16 @@ mock.module("@/lib/runtime-fetch", () => ({
       const record = sessionRecords.get(sessionID)
       if (!record) return new Response(null, { status: 404 })
       const previous = payload.clear ? payload.messageID : payload.expectedMessageID
-      const partID = "openchamber:conversation-revert:v1"
+      const partID = "ling:conversation-revert:v1"
       if (previous && (record.revert?.partID !== partID || record.revert.messageID !== previous)) {
         return new Response(null, { status: 409 })
       }
       const revert = { messageID: String(payload.messageID), partID, files: [] }
       sessionRecords.set(sessionID, { ...record, revert: payload.clear ? undefined : revert })
-      openchamberRouteRequests.push({ path, body: payload })
+      lingRouteRequests.push({ path, body: payload })
       return Response.json({ data: revert })
     }
-    openchamberRouteRequests.push({ path, body: payload })
+    lingRouteRequests.push({ path, body: payload })
     beforeArchiveRouteResolve?.(path)
     if (path.startsWith("/api/goals/objective/")) {
       const sessionId = path.slice("/api/goals/objective/".length)
@@ -747,7 +747,7 @@ describe("live session writes and an in-flight directory list", () => {
     const baselineRevision = sessionStore.getState().sessionRevision ?? 0
     const fork = sessionFixture("session-b")
     insertLiveSession(fork, directory)
-    const linked = { ...parent, metadata: { openchamber: { btwSessionID: fork.id } } }
+    const linked = { ...parent, metadata: { ling: { btwSessionID: fork.id } } }
     mirrorSessionIntoLiveStores(linked, directory)
 
     // The list the read fetched holds neither write.
@@ -760,7 +760,7 @@ describe("live session writes and an in-flight directory list", () => {
     })
 
     expect(sessions.map((session) => session.id)).toEqual(["session-a", "session-b"])
-    expect(sessions[0].metadata?.openchamber).toEqual({ btwSessionID: fork.id })
+    expect(sessions[0].metadata?.ling).toEqual({ btwSessionID: fork.id })
   })
 })
 
@@ -1017,7 +1017,7 @@ describe("confirmed session removal", () => {
     beforeArchiveRouteResolve = null
     globalUpsertedSessionBatches.length = 0
     globalActiveSessions = []
-    openchamberRouteRequests.length = 0
+    lingRouteRequests.length = 0
     archiveBatchResponse = { status: 404, body: { error: 'not found' } }
     globalHasLoaded = true
     deletedChatDirectories.length = 0
@@ -1160,7 +1160,7 @@ describe("confirmed session removal", () => {
       .toEqual(["session-a", "session-b", "session-c"])
   })
 
-  const chatDirectory = "/home/user/.config/openchamber/chats/2026-09-05/session-abc"
+  const chatDirectory = "/home/user/.config/ling/chats/2026-09-05/session-abc"
   const chatSession = (id: string, parentID?: string): Session => ({
     id,
     projectID: "project-chats",
@@ -1344,7 +1344,7 @@ describe("archiving a batch through the server", () => {
     globalUpsertedSessions.length = 0
     globalUpsertedSessionBatches.length = 0
     globalActiveSessions = []
-    openchamberRouteRequests.length = 0
+    lingRouteRequests.length = 0
     beforeArchiveRouteResolve = null
     archiveBatchResponse = { status: 404, body: { error: "not found" } }
   })
@@ -1362,9 +1362,9 @@ describe("archiving a batch through the server", () => {
     const result = await archiveSessions(["session-a", "session-b"])
 
     expect(result).toEqual({ archivedIds: ["session-a", "session-b"], failedIds: [] })
-    expect(openchamberRouteRequests).toHaveLength(1)
-    expect(openchamberRouteRequests[0].path).toBe("/api/openchamber/sessions/archive")
-    expect(openchamberRouteRequests[0].body).toMatchObject({ directory: "/test/project", ids: ["session-a", "session-b"] })
+    expect(lingRouteRequests).toHaveLength(1)
+    expect(lingRouteRequests[0].path).toBe("/api/ling/sessions/archive")
+    expect(lingRouteRequests[0].body).toMatchObject({ directory: "/test/project", ids: ["session-a", "session-b"] })
     // The point of the batch: no per-session SDK call, and one store write for
     // the whole set instead of one per session.
     expect(replyCalls.filter((call) => call.method === "session.rename")).toEqual([])
@@ -1385,9 +1385,9 @@ describe("archiving a batch through the server", () => {
     const result = await archiveSessions(["session-a"])
 
     expect(result).toEqual({ archivedIds: ["session-a"], failedIds: [] })
-    expect(openchamberRouteRequests).toHaveLength(1)
-    expect(openchamberRouteRequests[0].path).toBe("/api/openchamber/sessions/archive")
-    expect(openchamberRouteRequests[0].body).toMatchObject({ directory: "/test/project", ids: ["session-a"] })
+    expect(lingRouteRequests).toHaveLength(1)
+    expect(lingRouteRequests[0].path).toBe("/api/ling/sessions/archive")
+    expect(lingRouteRequests[0].body).toMatchObject({ directory: "/test/project", ids: ["session-a"] })
     expect(replyCalls.filter((call) => call.method === "session.rename")).toEqual([])
   })
 
@@ -1416,7 +1416,7 @@ describe("archiving a batch through the server", () => {
 
     const result = await archiveSessions(["session-a", "session-b"])
 
-    // Archive is OpenChamber's own route now, so a runtime that does not serve
+    // Archive is Ling's own route now, so a runtime that does not serve
     // it cannot archive at all — the sessions stay put rather than vanishing
     // locally on an unconfirmed write.
     expect(result.archivedIds).toEqual([])
@@ -1439,8 +1439,8 @@ describe("archiving a batch through the server", () => {
   })
 
   test("keeps review and btw sessions on the per-session path", async () => {
-    const review = liveSession("session-review", { openchamber: { kind: "review", originalSessionID: "session-parent" } })
-    const parentWithFork = liveSession("session-parent", { openchamber: { btwSessionID: "session-fork" } })
+    const review = liveSession("session-review", { ling: { kind: "review", originalSessionID: "session-parent" } })
+    const parentWithFork = liveSession("session-parent", { ling: { btwSessionID: "session-fork" } })
     globalActiveSessions = [liveSession("session-plain"), review, parentWithFork]
     archiveBatchResponse = {
       status: 200,
@@ -1454,7 +1454,7 @@ describe("archiving a batch through the server", () => {
 
     // Unlinking a partner rewrites another session's metadata, so those two
     // never travel in the shared batch: they each get their own request.
-    const archiveRequests = openchamberRouteRequests.filter((request) => request.path.endsWith("/archive"))
+    const archiveRequests = lingRouteRequests.filter((request) => request.path.endsWith("/archive"))
     expect(archiveRequests.map((request) => request.body.ids)).toEqual([
       ["session-plain"],
       ["session-review"],
@@ -1500,7 +1500,7 @@ describe("linking items through the server", () => {
     providerId: "linear",
     identifier: "ENG-1",
     title: "Spec",
-    url: "https://linear.app/openchamber/issue/ENG-1",
+    url: "https://linear.app/ling/issue/ENG-1",
     kind: "guest",
     thread: "issue",
     linkedAt: 2,
@@ -1511,14 +1511,14 @@ describe("linking items through the server", () => {
     replyCalls.length = 0
     globalUpsertedSessions.length = 0
     registeredSessionDirectories.length = 0
-    openchamberRouteRequests.length = 0
+    lingRouteRequests.length = 0
     linksRouteResponse = { status: 404, body: { error: "not found" } }
   })
 
   test("sends the operation to the links route and mirrors the answer into the stores", async () => {
     // The metadata is what the server answered, not a list the client computed
     // from its own read.
-    const metadata = { openchamber: { linked_issues: [issue, guestEntry] } }
+    const metadata = { ling: { linked_issues: [issue, guestEntry] } }
     linksRouteResponse = { status: 200, body: { metadata } }
     const source = createStore({}, { session: [liveSession("session-a")] })
     const { setLinkedIssue, setActionRefs } = await import("./session-actions")
@@ -1526,9 +1526,9 @@ describe("linking items through the server", () => {
 
     const updated = await setLinkedIssue("session-a", "/test/project", guestEntry, true)
 
-    expect(openchamberRouteRequests).toHaveLength(1)
-    expect(openchamberRouteRequests[0].path).toBe("/api/openchamber/sessions/session-a/links")
-    expect(openchamberRouteRequests[0].body).toEqual({ entries: [guestEntry], linked: true })
+    expect(lingRouteRequests).toHaveLength(1)
+    expect(lingRouteRequests[0].path).toBe("/api/ling/sessions/session-a/links")
+    expect(lingRouteRequests[0].body).toEqual({ entries: [guestEntry], linked: true })
     // No session read is spent computing the list.
     expect(replyCalls.filter((call) => call.method === "session.get")).toEqual([])
     expect(updated.metadata).toEqual(metadata)
@@ -1539,7 +1539,7 @@ describe("linking items through the server", () => {
   })
 
   test("an extension link is in the stores by the time the call resolves", async () => {
-    const metadata = { openchamber: { linked_issues: [guestEntry] } }
+    const metadata = { ling: { linked_issues: [guestEntry] } }
     linksRouteResponse = { status: 200, body: { metadata } }
     const source = createStore({}, { session: [liveSession("session-a")] })
     const { setActionRefs } = await import("./session-actions")
@@ -1558,11 +1558,11 @@ describe("linking items through the server", () => {
     expect(source.getState().session[0]?.metadata).toEqual(metadata)
     // A server older than extension links reads only `entries` and `linked`,
     // and links the item as it did before.
-    expect(openchamberRouteRequests[0].body).toMatchObject({ entries: [guestLink], linked: true })
+    expect(lingRouteRequests[0].body).toMatchObject({ entries: [guestLink], linked: true })
   })
 
   test("an extension link on a session no store holds writes without reading it", async () => {
-    linksRouteResponse = { status: 200, body: { metadata: { openchamber: { linked_issues: [] } } } }
+    linksRouteResponse = { status: 200, body: { metadata: { ling: { linked_issues: [] } } } }
     const { updateExtensionSessionLinks } = await import("./extension-session-links")
 
     const result = await updateExtensionSessionLinks("session-unloaded", "/test/project", {
@@ -1575,12 +1575,12 @@ describe("linking items through the server", () => {
     expect(replyCalls.filter((call) => call.method === "session.get")).toEqual([])
     expect(globalUpsertedSessions).toEqual([])
     // An older server must refuse an unlink, never read it as a link.
-    expect(openchamberRouteRequests[0].body).not.toHaveProperty("entries")
+    expect(lingRouteRequests[0].body).not.toHaveProperty("entries")
   })
 
   test("a targeted extension link gives an older server nothing it could write", async () => {
     // An older server has no project check, so it must refuse the call.
-    linksRouteResponse = { status: 200, body: { metadata: { openchamber: { linked_issues: [guestEntry] } } } }
+    linksRouteResponse = { status: 200, body: { metadata: { ling: { linked_issues: [guestEntry] } } } }
     const { updateExtensionSessionLinks } = await import("./extension-session-links")
 
     await updateExtensionSessionLinks("session-unloaded", "/test/project", {
@@ -1589,12 +1589,12 @@ describe("linking items through the server", () => {
       extension: { id: "linear", storageId: "linear-installation", frameDirectory: "/test/project" },
     })
 
-    expect(openchamberRouteRequests[0].body).not.toHaveProperty("entries")
-    expect(openchamberRouteRequests[0].body).not.toHaveProperty("linked")
+    expect(lingRouteRequests[0].body).not.toHaveProperty("entries")
+    expect(lingRouteRequests[0].body).not.toHaveProperty("linked")
   })
 
   test("adds every item of a batch in one request", async () => {
-    const metadata = { openchamber: { linked_issues: [issue, guestEntry] } }
+    const metadata = { ling: { linked_issues: [issue, guestEntry] } }
     linksRouteResponse = { status: 200, body: { metadata } }
     const source = createStore({}, { session: [liveSession("session-a")] })
     const { addLinkedIssues, setActionRefs } = await import("./session-actions")
@@ -1602,12 +1602,12 @@ describe("linking items through the server", () => {
 
     await addLinkedIssues("session-a", "/test/project", [issue, guestEntry])
 
-    expect(openchamberRouteRequests).toHaveLength(1)
-    expect(openchamberRouteRequests[0].body).toEqual({ entries: [issue, guestEntry], linked: true })
+    expect(lingRouteRequests).toHaveLength(1)
+    expect(lingRouteRequests[0].body).toEqual({ entries: [issue, guestEntry], linked: true })
   })
 
   test("reads the record only for display when no store holds it yet", async () => {
-    const metadata = { openchamber: { linked_issues: [issue] } }
+    const metadata = { ling: { linked_issues: [issue] } }
     linksRouteResponse = { status: 200, body: { metadata } }
     const record = liveSession("session-x")
     sessionRecords.set("session-x", record)
@@ -1618,7 +1618,7 @@ describe("linking items through the server", () => {
     // The read feeds the mirrored record only, and happens before the request:
     // the link list is the server's.
     expect(replyCalls.filter((call) => call.method === "session.get")).toHaveLength(1)
-    expect(openchamberRouteRequests).toHaveLength(1)
+    expect(lingRouteRequests).toHaveLength(1)
     expect(updated.metadata).toEqual(metadata)
     expect(updated.id).toBe("session-x")
   })
@@ -1633,7 +1633,7 @@ describe("linking items through the server", () => {
       .rejects.toThrow("SessionNotFoundError")
     await expect(addLinkedIssues("session-never-read", "/test/project", [issue]))
       .rejects.toThrow("SessionNotFoundError")
-    expect(openchamberRouteRequests).toHaveLength(0)
+    expect(lingRouteRequests).toHaveLength(0)
     expect(globalUpsertedSessions).toEqual([])
   })
 
@@ -1679,7 +1679,7 @@ describe("session restore (unarchive)", () => {
     globalUpsertedSessions.length = 0
     globalActiveSessions.length = 0
     globalArchivedSessions.length = 0
-    openchamberRouteRequests.length = 0
+    lingRouteRequests.length = 0
     beforeArchiveRouteResolve = null
     unarchiveBatchResponse = { status: 404, body: { error: "not found" } }
     activeStatusSnapshot = {}
@@ -1712,9 +1712,9 @@ describe("session restore (unarchive)", () => {
     setActionRefs(createChildStores([["/test/project", source]]), () => "/test/project")
 
     expect(await unarchiveSession("session-a")).toBe(true)
-    expect(openchamberRouteRequests).toHaveLength(1)
-    expect(openchamberRouteRequests[0].path).toBe("/api/openchamber/sessions/unarchive")
-    expect(openchamberRouteRequests[0].body).toMatchObject({ ids: ["session-a"] })
+    expect(lingRouteRequests).toHaveLength(1)
+    expect(lingRouteRequests[0].path).toBe("/api/ling/sessions/unarchive")
+    expect(lingRouteRequests[0].body).toMatchObject({ ids: ["session-a"] })
     expect((globalUpsertedSessions[0] as Session)?.time?.archived).toBeUndefined()
     expect((globalUpsertedSessions[0] as Session)?.title).toBe("Title session-a")
     expect(registeredSessionDirectories).toEqual([{ sessionID: "session-a", directory: "/test/project" }])
@@ -1731,7 +1731,7 @@ describe("session restore (unarchive)", () => {
     )
     beforeArchiveRouteResolve = (path) => {
       if (!path.endsWith("/unarchive")) return
-      const ids = openchamberRouteRequests.at(-1)?.body.ids
+      const ids = lingRouteRequests.at(-1)?.body.ids
       const id = Array.isArray(ids) ? String(ids[0]) : ""
       unarchiveBatchResponse = { status: 200, body: { restored: [id === "parent" ? parent : { id, archivedAt: null }], failedIds: [] } }
     }
@@ -1740,19 +1740,19 @@ describe("session restore (unarchive)", () => {
     setActionRefs(createChildStores([["/test/project", source]]), () => "/test/project")
 
     expect(await unarchiveSession("parent")).toBe(true)
-    expect(openchamberRouteRequests.map((request) => request.body.ids)).toEqual([["parent"], ["child"], ["grandchild"]])
+    expect(lingRouteRequests.map((request) => request.body.ids)).toEqual([["parent"], ["child"], ["grandchild"]])
   })
 
   test("restores linked reviews with the source while leaving archived forks untouched", async () => {
     globalArchivedSessions.push(
-      { ...archivedFixture("review"), metadata: { openchamber: { kind: "review", originalSessionID: "session-a" } } },
+      { ...archivedFixture("review"), metadata: { ling: { kind: "review", originalSessionID: "session-a" } } },
       { ...archivedFixture("review-child"), parentID: "review" },
       { ...archivedFixture("fork"), fork: { sessionID: "session-a", boundary: { type: "through", messageID: "message" } } },
-      { ...archivedFixture("promoted"), metadata: { openchamber: { btwPromoted: true } }, fork: { sessionID: "session-a", boundary: { type: "through", messageID: "message" } } },
+      { ...archivedFixture("promoted"), metadata: { ling: { btwPromoted: true } }, fork: { sessionID: "session-a", boundary: { type: "through", messageID: "message" } } },
     )
     beforeArchiveRouteResolve = (path) => {
       if (!path.endsWith("/unarchive")) return
-      const ids = openchamberRouteRequests.at(-1)?.body.ids
+      const ids = lingRouteRequests.at(-1)?.body.ids
       const id = Array.isArray(ids) ? String(ids[0]) : ""
       unarchiveBatchResponse = { status: 200, body: { restored: [{ id, archivedAt: null }], failedIds: [] } }
     }
@@ -1761,7 +1761,7 @@ describe("session restore (unarchive)", () => {
     setActionRefs(createChildStores([["/test/project", source]]), () => "/test/project")
 
     expect(await unarchiveSession("session-a")).toBe(true)
-    expect(openchamberRouteRequests.map((request) => request.body.ids)).toEqual([["session-a"], ["review"], ["review-child"]])
+    expect(lingRouteRequests.map((request) => request.body.ids)).toEqual([["session-a"], ["review"], ["review-child"]])
   })
 
   test("restores a subsession on its own when its parent is active", async () => {
@@ -1769,7 +1769,7 @@ describe("session restore (unarchive)", () => {
     globalArchivedSessions.push({ ...archivedFixture("child"), parentID: "parent" }, { ...archivedFixture("grandchild"), parentID: "child" })
     beforeArchiveRouteResolve = (path) => {
       if (!path.endsWith("/unarchive")) return
-      const ids = openchamberRouteRequests.at(-1)?.body.ids
+      const ids = lingRouteRequests.at(-1)?.body.ids
       unarchiveBatchResponse = { status: 200, body: { restored: [{ id: Array.isArray(ids) ? String(ids[0]) : "", archivedAt: null }], failedIds: [] } }
     }
     const source = createStore({}, { session: [] })
@@ -1778,7 +1778,7 @@ describe("session restore (unarchive)", () => {
 
     // Its own archived subsessions come back with it.
     expect(await unarchiveSession("child")).toBe(true)
-    expect(openchamberRouteRequests.map((request) => request.body.ids)).toEqual([["child"], ["grandchild"]])
+    expect(lingRouteRequests.map((request) => request.body.ids)).toEqual([["child"], ["grandchild"]])
   })
 
   test("never restores a subsession of an archived or unknown parent on its own", async () => {
@@ -1792,12 +1792,12 @@ describe("session restore (unarchive)", () => {
 
     expect(await unarchiveSession("child")).toBe(false)
     expect(await unarchiveSessions(["child"])).toEqual({ restoredIds: [], failedIds: ["child"] })
-    expect(openchamberRouteRequests).toEqual([])
+    expect(lingRouteRequests).toEqual([])
 
     // The same once the parent is known and archived.
     globalArchivedSessions.push(archivedFixture("parent"))
     expect(await unarchiveSession("child")).toBe(false)
-    expect(openchamberRouteRequests).toEqual([])
+    expect(lingRouteRequests).toEqual([])
 
     // Undo puts back exactly what an archive just moved, subsessions included.
     expect(await unarchiveSessions(["child"], { undo: true })).toEqual({ restoredIds: ["child"], failedIds: [] })
@@ -1874,7 +1874,7 @@ describe("session restore (unarchive)", () => {
     expect(globalUpsertedSessions).toHaveLength(1)
     expect(source.getState().session_status["session-a"]).toBeUndefined()
     expect(source.getState().sessionStatusInvalidated?.["session-a"]).toBe(true)
-    expect(openchamberRouteRequests.map((request) => request.body.ids)).toEqual([["session-a"]])
+    expect(lingRouteRequests.map((request) => request.body.ids)).toEqual([["session-a"]])
     // A confirmed restore is not an action failure; the unattempted ID has no server error either.
     expect(takeSessionActionFailure(["session-a", "session-b"])).toBeNull()
   })
@@ -2005,7 +2005,7 @@ describe("session restore (unarchive)", () => {
     expect(result).toEqual({ restoredIds: ["session-a"], failedIds: ["session-b", "session-c"] })
     expect(globalUpsertedSessions).toHaveLength(1)
     // session-c must not reach the server after the runtime changed.
-    expect(openchamberRouteRequests.map((request) => request.body.ids)).toEqual([["session-a"], ["session-b"]])
+    expect(lingRouteRequests.map((request) => request.body.ids)).toEqual([["session-a"], ["session-b"]])
   })
 })
 
@@ -2393,7 +2393,7 @@ describe("optimisticSend target directory", () => {
       },
     )
 
-    const metadata = { openchamberContext: { kind: "chat-quote" as const, quote: "q", text: "t", messageId: "m" } }
+    const metadata = { lingContext: { kind: "chat-quote" as const, quote: "q", text: "t", messageId: "m" } }
     await expect(optimisticSend({
       sessionId: "session-context",
       directory: "/target/project",
@@ -3402,7 +3402,7 @@ describe("forkAfterMessage", () => {
 
   test("opens a fork with inherited pins only after the pin repair", async () => {
     const pins = [{ id: "msg-user-1", createdAt: 1, role: "user", sessionID: sourceSession.id }]
-    sessionForkResult = { ...forkedSession, metadata: { openchamber: { context_obligatory_messages: pins } } }
+    sessionForkResult = { ...forkedSession, metadata: { ling: { context_obligatory_messages: pins } } }
     const source = createStore({}, { session: [sourceSession], message: { [sourceSession.id]: transcript } })
     const { forkAfterMessage, setActionRefs } = await import("./session-actions")
     setActionRefs(createChildStores([[sourceSession.directory, source]]), () => sourceSession.directory)
@@ -3427,11 +3427,11 @@ describe("forkAfterMessage", () => {
       runtimeKey = "another-runtime"
       archiveBatchResponse = { status: 200, body: { conflict: true, metadata: {} } }
     }
-    openchamberRouteRequests.length = 0
+    lingRouteRequests.length = 0
     try {
       const { setContextObligatoryMessage } = await import("./session-actions")
       expect(await setContextObligatoryMessage(sourceSession.id, sourceSession.directory, { id: "mine", createdAt: 2, role: "user" }, true)).toBeNull()
-      expect(openchamberRouteRequests).toHaveLength(1)
+      expect(lingRouteRequests).toHaveLength(1)
     } finally {
       beforeArchiveRouteResolve = null
       archiveBatchResponse = previousResponse
@@ -3440,7 +3440,7 @@ describe("forkAfterMessage", () => {
   })
 
   test("retries a pin edit against the record a concurrent edit left", async () => {
-    const concurrent = { openchamber: { context_obligatory_messages: [{ id: "other", createdAt: 1, role: "user", sessionID: sourceSession.id }] } }
+    const concurrent = { ling: { context_obligatory_messages: [{ id: "other", createdAt: 1, role: "user", sessionID: sourceSession.id }] } }
     sessionRecords.set(sourceSession.id, { ...sourceSession, metadata: {} })
     const previousResponse = archiveBatchResponse
     let calls = 0
@@ -3449,13 +3449,13 @@ describe("forkAfterMessage", () => {
       calls += 1
       archiveBatchResponse = { status: 200, body: calls === 1 ? { conflict: true, metadata: concurrent } : { conflict: false, metadata: {} } }
     }
-    openchamberRouteRequests.length = 0
+    lingRouteRequests.length = 0
     try {
       const { setContextObligatoryMessage } = await import("./session-actions")
       await setContextObligatoryMessage(sourceSession.id, sourceSession.directory, { id: "mine", createdAt: 2, role: "user" }, true)
-      const requests = openchamberRouteRequests.filter((entry) => entry.path.endsWith("/metadata/compare-and-set"))
+      const requests = lingRouteRequests.filter((entry) => entry.path.endsWith("/metadata/compare-and-set"))
       expect(requests).toHaveLength(2)
-      expect(requests[1]?.body).toMatchObject({ expected: concurrent, patch: { openchamber: { context_obligatory_messages: [
+      expect(requests[1]?.body).toMatchObject({ expected: concurrent, patch: { ling: { context_obligatory_messages: [
         { id: "other", createdAt: 1, role: "user", sessionID: sourceSession.id },
         { id: "mine", createdAt: 2, role: "user", sessionID: sourceSession.id },
       ] } } })
@@ -3474,13 +3474,13 @@ describe("forkAfterMessage", () => {
         ? { status: 404, body: { error: "not found" } }
         : { status: 200, body: { metadata: {} } }
     }
-    openchamberRouteRequests.length = 0
+    lingRouteRequests.length = 0
     try {
       const { setContextObligatoryMessage } = await import("./session-actions")
       await setContextObligatoryMessage(sourceSession.id, sourceSession.directory, { id: "mine", createdAt: 2, role: "user" }, true)
-      expect(openchamberRouteRequests.map((entry) => entry.path)).toEqual([
-        `/api/openchamber/sessions/${sourceSession.id}/metadata/compare-and-set`,
-        `/api/openchamber/sessions/${sourceSession.id}/metadata`,
+      expect(lingRouteRequests.map((entry) => entry.path)).toEqual([
+        `/api/ling/sessions/${sourceSession.id}/metadata/compare-and-set`,
+        `/api/ling/sessions/${sourceSession.id}/metadata`,
       ])
     } finally {
       beforeArchiveRouteResolve = null
@@ -3493,12 +3493,12 @@ describe("forkAfterMessage", () => {
     sessionRecords.set(sourceSession.id, { ...sourceSession, metadata: {} })
     const previousResponse = archiveBatchResponse
     archiveBatchResponse = { status: 404, body: { error: "not found" } }
-    openchamberRouteRequests.length = 0
+    lingRouteRequests.length = 0
     try {
       const { patchSessionMetadata } = await import("./session-actions")
       await expect(patchSessionMetadata(sourceSession.id, sourceSession.directory, () => ({ pinned: true }), undefined, "required")).rejects.toThrow()
-      expect(openchamberRouteRequests.map((entry) => entry.path)).toEqual([
-        `/api/openchamber/sessions/${sourceSession.id}/metadata/compare-and-set`,
+      expect(lingRouteRequests.map((entry) => entry.path)).toEqual([
+        `/api/ling/sessions/${sourceSession.id}/metadata/compare-and-set`,
       ])
     } finally {
       archiveBatchResponse = previousResponse
@@ -3510,12 +3510,12 @@ describe("forkAfterMessage", () => {
     sessionRecords.set(sourceSession.id, { ...sourceSession, metadata: {} })
     const previousResponse = archiveBatchResponse
     archiveBatchResponse = { status: 200, body: { metadata: { pinned: true } } }
-    openchamberRouteRequests.length = 0
+    lingRouteRequests.length = 0
     try {
       const { patchSessionMetadata } = await import("./session-actions")
       await patchSessionMetadata(sourceSession.id, sourceSession.directory, () => ({ pinned: true }))
-      expect(openchamberRouteRequests.map((entry) => entry.path)).toEqual([`/api/openchamber/sessions/${sourceSession.id}/metadata`])
-      expect(openchamberRouteRequests[0]?.body).toEqual({ patch: { pinned: true } })
+      expect(lingRouteRequests.map((entry) => entry.path)).toEqual([`/api/ling/sessions/${sourceSession.id}/metadata`])
+      expect(lingRouteRequests[0]?.body).toEqual({ patch: { pinned: true } })
     } finally {
       archiveBatchResponse = previousResponse
       sessionRecords.delete(sourceSession.id)
@@ -3528,8 +3528,8 @@ describe("forkAfterMessage", () => {
       role: "synthetic",
       sessionID: sourceSession.id,
       time: { created: 1 },
-      metadata: { source: "openchamber-workflow", runId: "run-1", name: "Review", state: "completed" },
-      text: "<openchamber-workflow>\nreview done\n</openchamber-workflow>",
+      metadata: { source: "ling-workflow", runId: "run-1", name: "Review", state: "completed" },
+      text: "<ling-workflow>\nreview done\n</ling-workflow>",
     }
     const messages = [...transcript.slice(0, 2), workflowReport, ...transcript.slice(2)]
     const source = createStore({}, { session: [sourceSession], message: { [sourceSession.id]: messages } })
@@ -3609,7 +3609,7 @@ describe("forkAfterMessage", () => {
         sessionRecords.set(sourceSession.id, sourceSession)
         const inheritedFork: Session = {
           ...forkedSession,
-          metadata: { openchamber: {
+          metadata: { ling: {
             kind: "scheduled",
             btwSessionID: "source-btw",
             reviewSessionID: "source-review",
@@ -3619,12 +3619,12 @@ describe("forkAfterMessage", () => {
         sessionForkResult = inheritedFork
         sessionRecords.set(forkedSession.id, inheritedFork)
         goalObjectives.set(sourceSession.id, "fork objective")
-        const repairedMetadata = { openchamber: {
+        const repairedMetadata = { ling: {
           goal: { id: "goal-1", objective: "fallback", objectiveFile: true, status: "paused", statusReason: "paused in fork" },
         } }
         const previousArchiveResponse = archiveBatchResponse
         archiveBatchResponse = { status: 200, body: { metadata: repairedMetadata } }
-        openchamberRouteRequests.length = 0
+        lingRouteRequests.length = 0
         beforeArchiveRouteResolve = (path) => {
           if (!path.startsWith("/api/permission-auto-accept")) return
           if (outcome === "runtime-switch") runtimeKey = "another-runtime"
@@ -3647,14 +3647,14 @@ describe("forkAfterMessage", () => {
           expect(usePermissionStore.getState().getSessionMode(forkedSession.id)).toBe("ask")
           // The fork opens after inheritance, so a server switch meanwhile keeps the new server's view.
           expect(selectedSessions).toEqual(switched ? [] : [{ sessionId: forkedSession.id, directoryHint: sourceSession.directory }])
-          const metadataRequest = openchamberRouteRequests.find((entry) => entry.path.endsWith(`/${forkedSession.id}/metadata`))
-          const objectiveRequests = openchamberRouteRequests.filter((entry) => entry.path.startsWith("/api/goals/objective/"))
+          const metadataRequest = lingRouteRequests.find((entry) => entry.path.endsWith(`/${forkedSession.id}/metadata`))
+          const objectiveRequests = lingRouteRequests.filter((entry) => entry.path.startsWith("/api/goals/objective/"))
           if (outcome === "runtime-switch" || outcome === "write-failure-after-switch") {
             expect(metadataRequest).toBeUndefined()
             expect(objectiveRequests).toEqual([])
             expect(source.getState().session).toEqual([sourceSession, inheritedFork])
           } else {
-            expect(metadataRequest?.body).toEqual({ patch: { openchamber: {
+            expect(metadataRequest?.body).toEqual({ patch: { ling: {
               kind: null, btwSessionID: null, reviewSessionID: null,
               goal: { status: "paused", statusReason: "paused in fork" },
             } } })
@@ -4015,7 +4015,7 @@ describe("revertToMessage passes session directory", () => {
   }
 
   async function checkSnapshotRestore(operation: typeof operations[number]) {
-    const root = await fsPromises.realpath(await fsPromises.mkdtemp(nodePath.join(os.tmpdir(), "openchamber-revert-")))
+    const root = await fsPromises.realpath(await fsPromises.mkdtemp(nodePath.join(os.tmpdir(), "ling-revert-")))
     try {
       const git = (...args: string[]) => execFileSync("git", args, { cwd: root, encoding: "utf8" }).trim()
       git("init", "-q")
@@ -4119,10 +4119,10 @@ describe("revertToMessage passes session directory", () => {
       const { setActionRefs, revertToMessage } = await import("./session-actions")
       setActionRefs(createChildStores([[session.directory, store]]), () => session.directory)
       conversationOnlyRewindSupport = support
-      openchamberRouteRequests.length = 0
+      lingRouteRequests.length = 0
 
       await expect(revertToMessage(session.id, prompt.id, { files: false })).rejects.toThrow(message)
-      expect(openchamberRouteRequests.filter(({ path }) => path.includes("/revert/conversation-only"))).toEqual([])
+      expect(lingRouteRequests.filter(({ path }) => path.includes("/revert/conversation-only"))).toEqual([])
       expect(replyCalls.filter(({ method }) => method === "session.revert.stage")).toEqual([])
     })
   }
@@ -4151,16 +4151,16 @@ describe("revertToMessage passes session directory", () => {
         }
         const { setActionRefs, revertToMessage } = await import("./session-actions")
         setActionRefs(createChildStores([[directory, store]]), () => directory)
-        openchamberRouteRequests.length = 0
+        lingRouteRequests.length = 0
         restoreWorkspaceFiles = async () => { await fsPromises.writeFile(path("tracked.txt"), "overwritten by file rewind") }
 
         const result = revertToMessage("parent", "parent-prompt", { files: false })
         await expect(result).rejects.toThrow("cannot safely change several sessions together")
         expect([...sessionRecords.values()]).toEqual(sessions)
         expect(inputState.pendingSessionRestores.size).toBe(0)
-        expect(openchamberRouteRequests.filter(({ path }) => path.includes("/revert/conversation-only"))).toEqual([])
+        expect(lingRouteRequests.filter(({ path }) => path.includes("/revert/conversation-only"))).toEqual([])
         for (const file of files) expect(await fsPromises.readFile(path(file))).toEqual(bytes)
-        expect(openchamberRouteRequests.filter(({ path }) => path.startsWith("/api/fs/reverted-folders"))).toEqual([])
+        expect(lingRouteRequests.filter(({ path }) => path.startsWith("/api/fs/reverted-folders"))).toEqual([])
         expect(replyCalls.filter(({ method }) => method === "session.revert.stage")).toEqual([])
       } finally {
         restoreWorkspaceFiles = undefined
@@ -4183,7 +4183,7 @@ describe("revertToMessage passes session directory", () => {
     sessionMessageRecords.set(olderChild.id, [{ info: { ...first, id: "earlier-child", sessionID: olderChild.id, time: { created: 2 } }, parts: [] }])
     const { setActionRefs, revertToMessage, clearStagedRevert } = await import("./session-actions")
     setActionRefs(createChildStores([[parent.directory, store]]), () => parent.directory)
-    openchamberRouteRequests.length = 0
+    lingRouteRequests.length = 0
 
     await revertToMessage(parent.id, first.id, { files: false })
     // The server record outlives a renderer that has lost the mode (or its detail record).
@@ -4197,7 +4197,7 @@ describe("revertToMessage passes session directory", () => {
     expect(sessionRecords.get(olderChild.id)).toEqual(olderChild)
     expect(replyCalls.filter(({ method }) => method.startsWith("session.revert"))).toEqual([])
     const requests = [{ messageID: first.id }, { messageID: second.id, expectedMessageID: first.id }, { messageID: second.id, clear: true }]
-    expect(openchamberRouteRequests.filter(({ path }) => path.includes("/revert/") || path.startsWith("/api/fs/reverted-folders")))
+    expect(lingRouteRequests.filter(({ path }) => path.includes("/revert/") || path.startsWith("/api/fs/reverted-folders")))
       .toEqual(requests.map((body) => ({ path: "/api/session/parent/revert/conversation-only", body })))
   })
 
@@ -4206,18 +4206,18 @@ describe("revertToMessage passes session directory", () => {
     ["unknown", undefined, "Could not determine whether conversation-only rewind is available"],
   ] as const) {
     test(`a persisted conversation-only marker cannot bypass ${runtime} capability authority on restore`, async () => {
-      const marker = { messageID: "conversation-cut", partID: "openchamber:conversation-revert:v1" }
+      const marker = { messageID: "conversation-cut", partID: "ling:conversation-revert:v1" }
       const session = { ...sessionFixture(`restore-${runtime}`), revert: marker }
       const store = createStore({}, { session: [session] })
       sessionRecords.set(session.id, session)
       const { setActionRefs, clearStagedRevert } = await import("./session-actions")
       setActionRefs(createChildStores([[session.directory, store]]), () => session.directory)
       conversationOnlyRewindSupport = support
-      openchamberRouteRequests.length = 0
+      lingRouteRequests.length = 0
 
       await expect(clearStagedRevert(session.id)).rejects.toThrow(error)
       expect(sessionRecords.get(session.id)?.revert).toEqual(marker)
-      expect(openchamberRouteRequests.filter(({ path }) => path.includes("/revert/conversation-only"))).toEqual([])
+      expect(lingRouteRequests.filter(({ path }) => path.includes("/revert/conversation-only"))).toEqual([])
     })
   }
 
@@ -4236,7 +4236,7 @@ describe("revertToMessage passes session directory", () => {
       const { setActionRefs, revertToMessage, clearStagedRevert } = await import("./session-actions")
       setActionRefs(createChildStores([[directory, store]]), () => directory)
       conversationOnlyRewindSupport = support
-      openchamberRouteRequests.length = 0
+      lingRouteRequests.length = 0
 
       await revertToMessage(session.id, first.id, { files: false })
       expect(sessionRecords.get(session.id)?.revert?.messageID).toBe(first.id)
@@ -4246,14 +4246,14 @@ describe("revertToMessage passes session directory", () => {
       expect(sessionRecords.get(session.id)?.revert).toBeUndefined()
 
       const requests = [{ messageID: first.id }, { messageID: second.id, expectedMessageID: first.id }, { messageID: second.id, clear: true }]
-      expect(openchamberRouteRequests.filter(({ path }) => path.includes("/revert/") || path.startsWith("/api/fs/reverted-folders")))
+      expect(lingRouteRequests.filter(({ path }) => path.includes("/revert/") || path.startsWith("/api/fs/reverted-folders")))
         .toEqual(requests.map((body) => ({ path: `/api/session/${session.id}/revert/conversation-only`, body })))
       expect(replyCalls.filter(({ method }) => method.startsWith("session.revert"))).toEqual([])
     })
   }
 
   test("blocks redo and restore of an existing conversation-only cut when /api/version answers 404", async () => {
-    const marker = { messageID: "first", partID: "openchamber:conversation-revert:v1" }
+    const marker = { messageID: "first", partID: "ling:conversation-revert:v1" }
     const first: Message = { id: "first", sessionID: "restore-404", role: "user", time: { created: 10 } }
     const second: Message = { id: "second", sessionID: "restore-404", role: "user", time: { created: 20 } }
     const session = { ...sessionFixture("restore-404"), revert: marker }
@@ -4262,11 +4262,11 @@ describe("revertToMessage passes session directory", () => {
     const { setActionRefs, revertToMessage, clearStagedRevert } = await import("./session-actions")
     setActionRefs(createChildStores([[session.directory, store]]), () => session.directory)
     conversationOnlyRewindSupport = 404
-    openchamberRouteRequests.length = 0
+    lingRouteRequests.length = 0
 
     await expect(revertToMessage(session.id, second.id, { redoFrom: first.id })).rejects.toThrow("cannot guarantee a conversation-only rewind")
     await expect(clearStagedRevert(session.id)).rejects.toThrow("cannot guarantee a conversation-only rewind")
-    expect(openchamberRouteRequests.filter(({ path }) => path.includes("/revert/conversation-only"))).toEqual([])
+    expect(lingRouteRequests.filter(({ path }) => path.includes("/revert/conversation-only"))).toEqual([])
   })
 
   test("waits before committing a revert for non-prompt input", async () => {
@@ -4659,7 +4659,7 @@ describe("revertToMessage passes session directory", () => {
     })
     const { setActionRefs, revertToMessage } = await import("./session-actions")
     setActionRefs(createChildStores([["/test/project", sessionStore]]), () => "/test/project")
-    openchamberRouteRequests.length = 0
+    lingRouteRequests.length = 0
 
     await revertToMessage("session-a", "msg_2")
 
@@ -5196,13 +5196,13 @@ describe("replyToForm applies the composer selection", () => {
     mainSessionId = "session-a"
     seedSession("session-a")
     listedAgents = ["build"]
-    configState = { currentProviderId: "openchamber", currentModelId: "auto", currentAgentName: "build" }
+    configState = { currentProviderId: "ling", currentModelId: "auto", currentAgentName: "build" }
 
     await replyInMainChat()
 
     expect(replyMethods()).toEqual(["selection.apply", "form.reply"])
     expect(replyCalls.find((call) => call.method === "selection.apply")?.params.selection).toEqual({
-      model: { providerID: "openchamber", id: "auto" },
+      model: { providerID: "ling", id: "auto" },
     })
   })
 
@@ -5362,7 +5362,7 @@ describe("replyToForm applies the composer selection", () => {
       parentID: "session-parent",
       model: SESSION_MODEL,
       agent: "plan",
-      metadata: { openchamber: { kind: "review", originalSessionID: "session-parent" } },
+      metadata: { ling: { kind: "review", originalSessionID: "session-parent" } },
     })
 
     await replyInMainChat()
@@ -5425,7 +5425,7 @@ describe("replyToForm applies the composer selection", () => {
       parentID: "session-parent",
       model: SESSION_MODEL,
       agent: "plan",
-      metadata: { openchamber: { kind: "review", originalSessionID: "session-parent" } },
+      metadata: { ling: { kind: "review", originalSessionID: "session-parent" } },
     })
 
     await replyInMainChat()
@@ -6362,13 +6362,13 @@ describe("dismissOpenFormsForSession", () => {
         {
           ...sessionFixture("session-worker"),
           parentID: "session-a",
-          metadata: { openchamber: { kind: "operator-child", parentID: "session-a" } },
+          metadata: { ling: { kind: "operator-child", parentID: "session-a" } },
         },
         { ...sessionFixture("session-worker-sub"), parentID: "session-worker" },
         {
           ...sessionFixture("session-workflow"),
           parentID: "session-a",
-          metadata: { openchamber: { kind: "workflow-agent", parentID: "session-a" } },
+          metadata: { ling: { kind: "workflow-agent", parentID: "session-a" } },
         },
       ],
       form: {
@@ -6556,7 +6556,7 @@ describe("dismissOpenPermissionsForSession", () => {
     const child = { ...sessionFixture("cold-child"), directory: "/cold/child", parentID: middle.id }
     const worker = {
       ...sessionFixture("cold-worker"), directory: child.directory, parentID: middle.id,
-      metadata: { openchamber: { kind: "operator-child", parentID: middle.id } },
+      metadata: { ling: { kind: "operator-child", parentID: middle.id } },
     }
     const workerChild = { ...sessionFixture("cold-worker-child"), directory: child.directory, parentID: worker.id }
     const form = buildForm("question", child.id)
@@ -6757,13 +6757,13 @@ describe("dismissOpenPermissionsForSession", () => {
         {
           ...sessionFixture("session-worker"),
           parentID: "session-a",
-          metadata: { openchamber: { kind: "operator-child", parentID: "session-a" } },
+          metadata: { ling: { kind: "operator-child", parentID: "session-a" } },
         },
         { ...sessionFixture("session-worker-sub"), parentID: "session-worker" },
         {
           ...sessionFixture("session-workflow"),
           parentID: "session-a",
-          metadata: { openchamber: { kind: "workflow-agent", parentID: "session-a" } },
+          metadata: { ling: { kind: "workflow-agent", parentID: "session-a" } },
         },
       ],
     })
@@ -6775,7 +6775,7 @@ describe("dismissOpenPermissionsForSession", () => {
           ...sessionFixture("session-wt-worker"),
           directory: "/test/project/wt",
           parentID: "session-a",
-          metadata: { openchamber: { kind: "operator-child", parentID: "session-a" } },
+          metadata: { ling: { kind: "operator-child", parentID: "session-a" } },
         },
       ],
     })
@@ -6808,7 +6808,7 @@ describe("dismissOpenPermissionsForSession", () => {
         {
           ...sessionFixture("session-worker"),
           parentID: "session-a",
-          metadata: { openchamber: { kind: "operator-child", parentID: "session-a" } },
+          metadata: { ling: { kind: "operator-child", parentID: "session-a" } },
         },
       ],
     })
@@ -6835,12 +6835,12 @@ describe("setSessionWorkState", () => {
 
   beforeEach(() => {
     runtimeKey = "runtime-a"
-    openchamberRouteRequests.length = 0
+    lingRouteRequests.length = 0
     globalUpsertedSessions.length = 0
     beforeSessionGetResolve = null
     beforeArchiveRouteResolve = null
     sessionRecords.set("ses-work", { ...sessionFixture("ses-work"), metadata: {} })
-    archiveBatchResponse = { status: 200, body: { metadata: { openchamber: { work: { state: "open" } } } } }
+    archiveBatchResponse = { status: 200, body: { metadata: { ling: { work: { state: "open" } } } } }
   })
 
   afterEach(() => {
@@ -6854,9 +6854,9 @@ describe("setSessionWorkState", () => {
 
     const updated = await setSessionWorkState("ses-work", "/test/project", "open")
 
-    expect(updated?.metadata).toEqual({ openchamber: { work: { state: "open" } } })
-    const request = openchamberRouteRequests.find((entry) => entry.path.endsWith("/ses-work/metadata"))
-    expect(request?.body).toMatchObject({ patch: { openchamber: { work: { state: "open", openedBy: "user" } } } })
+    expect(updated?.metadata).toEqual({ ling: { work: { state: "open" } } })
+    const request = lingRouteRequests.find((entry) => entry.path.endsWith("/ses-work/metadata"))
+    expect(request?.body).toMatchObject({ patch: { ling: { work: { state: "open", openedBy: "user" } } } })
   })
 
   test("reports a failed write and stores nothing", async () => {
@@ -6877,7 +6877,7 @@ describe("setSessionWorkState", () => {
 
     expect(await setSessionWorkState("ses-work", "/test/project", "done")).toBeNull()
 
-    expect(openchamberRouteRequests).toHaveLength(0)
+    expect(lingRouteRequests).toHaveLength(0)
     expect(globalUpsertedSessions).toHaveLength(0)
   })
 
@@ -6904,10 +6904,10 @@ describe("setSessionWorkState", () => {
       const updated = await setSessionWorkState("ses-work", "/test/project", "open")
 
       expect(replyCalls.filter((call) => call.method === "session.get")).toHaveLength(0)
-      expect(openchamberRouteRequests.filter((entry) => entry.path.endsWith("/ses-work/metadata"))).toHaveLength(1)
+      expect(lingRouteRequests.filter((entry) => entry.path.endsWith("/ses-work/metadata"))).toHaveLength(1)
       expect(shownBeforeAnswer).toBe(1)
-      expect(globalUpsertedSessions[0]).toMatchObject({ metadata: { openchamber: { work: { state: "open" } } } })
-      expect(updated?.metadata).toEqual({ openchamber: { work: { state: "open" } } })
+      expect(globalUpsertedSessions[0]).toMatchObject({ metadata: { ling: { work: { state: "open" } } } })
+      expect(updated?.metadata).toEqual({ ling: { work: { state: "open" } } })
     } finally {
       globalActiveSessions = []
     }
@@ -7006,7 +7006,7 @@ describe("sendRecoveredFormAnswer", () => {
     await sendRecoveredFormAnswer({ ...question, evidence: "deferred-on-send" }, "the answer")
 
     expect(sendMessageCalls.map((call) => [call.content, call.metadata])).toEqual([
-      [`${DEFERRED_ANSWER_LEAD_IN}\n\nthe answer`, { openchamber: { deferredAnswer: { formID: "frm_recovered" } } }],
+      [`${DEFERRED_ANSWER_LEAD_IN}\n\nthe answer`, { ling: { deferredAnswer: { formID: "frm_recovered" } } }],
     ])
     expect(useRecoverableQuestionsStore.getState().outcomes.get("session-a\u0000frm_recovered")).toBe("answered")
   })
@@ -7070,13 +7070,13 @@ describe("a session created with a title", () => {
     const { createSession, setActionRefs } = await import("./session-actions")
     setActionRefs(createChildStores([["/test/project", source]]), () => "/test/project")
 
-    const session = await createSession("My task", "/test/project", { custom: "kept", openchamber: { kind: "review" } })
+    const session = await createSession("My task", "/test/project", { custom: "kept", ling: { kind: "review" } })
 
     expect(session?.id).toBe("created")
     const created = replyCalls.find((call) => call.method === "session.create")
     expect(created?.params.metadata).toEqual({
       custom: "kept",
-      openchamber: { kind: "review", workTitle: { title: "My task", by: "user" } },
+      ling: { kind: "review", workTitle: { title: "My task", by: "user" } },
     })
   })
 

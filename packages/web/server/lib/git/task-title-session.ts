@@ -10,7 +10,7 @@ interface TaskTitleInput {
   session?: string | undefined;
 }
 
-const sessionKey = (branch: string) => `branch.${branch}.openchamberTitleSession`;
+const sessionKey = (branch: string) => `branch.${branch}.lingTitleSession`;
 
 const readLinkedBranch = async (directory: string) => {
   const result = await runGitCommand(directory, ['rev-parse', '--path-format=absolute', '--git-dir', '--git-common-dir', '--abbrev-ref', 'HEAD']);

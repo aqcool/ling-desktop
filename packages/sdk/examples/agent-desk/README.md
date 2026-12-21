@@ -2,7 +2,7 @@
 
 A service that acts on its own, and everything it can give an agent.
 
-- `service.keepRunning` starts it with OpenChamber, and `service.schedule` wakes it every minute. Each tick goes to the open panel through `emit`.
+- `service.keepRunning` starts it with ling, and `service.schedule` wakes it every minute. Each tick goes to the open panel through `emit`.
 - `sessionControl` lets the panel's Start button open a session with no agent tool involved. `content` lets it read the reply.
 - `instructions` adds a line to what agents read in every session.
 - `marks` puts the desk's icon on the sidebar row of each session it started. A click on it opens the panel.

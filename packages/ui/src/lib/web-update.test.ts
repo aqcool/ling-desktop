@@ -20,7 +20,7 @@ describe('browser host updates', () => {
   });
 
   test('preserves the denied npm directory for localized update guidance', async () => {
-    const error = "Can't write to /usr/local/bin.\nRun the update as root: sudo openchamber update";
+    const error = "Can't write to /usr/local/bin.\nRun the update as root: sudo ling update";
     expect(await installWebUpdate(async () => Response.json({
       code: 'UPDATE_NPM_PERMISSION_DENIED', directory: '/usr/local/bin', error,
     }, { status: 409 }))).toEqual({ success: false, error, unwritableDirectory: '/usr/local/bin' });
@@ -31,7 +31,7 @@ describe('browser host updates', () => {
     const result = await waitForUpdateApplied({ owner: 'electron', version: '1.22.3' }, '1.22.2', {
       intervalMs: 1, maxWaitMs: 1000,
       fetchUpdate: async (url, init) => {
-        expect(url).toBe('/api/openchamber/update-check?appType=web&reportUsage=false&updateStatus=true');
+        expect(url).toBe('/api/ling/update-check?appType=web&reportUsage=false&updateStatus=true');
         expect(init?.signal).toBeInstanceOf(AbortSignal);
         requests += 1;
         // The old package feed can say no update while native installation is

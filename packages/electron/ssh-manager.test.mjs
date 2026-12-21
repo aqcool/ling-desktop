@@ -7,7 +7,7 @@ import path from 'node:path';
 import { EventEmitter } from 'node:events';
 import { PassThrough } from 'node:stream';
 import { execFileSync } from 'node:child_process';
-import { readDesktopWindowsSync } from '@openchamber/web/server/lib/nodes/windows.js';
+import { readDesktopWindowsSync } from '@ling/web/server/lib/nodes/windows.js';
 
 import { ElectronSshManager } from './ssh-manager.mjs';
 
@@ -89,7 +89,7 @@ describe('ElectronSshManager', () => {
   });
   for (const scenario of ['explicit XDG with spaces', 'unset XDG', 'missing XDG with home fallback']) {
     test.skipIf(process.platform === 'win32')(`executes remote discovery, install and launch with ${scenario}`, async () => {
-      const home = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber ssh paths-'));
+      const home = fs.mkdtempSync(path.join(os.tmpdir(), 'ling ssh paths-'));
       tempDirs.push(home);
       const xdg = path.join(home, 'cache directory');
       const cache = scenario === 'unset XDG' ? path.join(home, '.cache') : xdg;
@@ -103,13 +103,13 @@ describe('ElectronSshManager', () => {
       };
       executable(path.join(bin, 'bun'), 'printf "%s\\n" "$@" > "$HOME/install-args"');
       executable(path.join(bin, 'opencode'), 'printf "1.2.3\\n"');
-      executable(path.join(bin, 'openchamber'), `
+      executable(path.join(bin, 'ling'), `
 if [ "$1" = "--version" ]; then printf '1.2.3\\n'; exit 0; fi
 printf '%s' "$PATH" > "$HOME/launch-path"
 printf '%s' "$OPENCODE_BINARY" > "$HOME/launch-opencode"
 printf '4321\\n'`);
       // An earlier candidate with a different version must not win discovery.
-      executable(path.join(home, '.openchamber', 'npm-global', 'bin', 'openchamber'), 'printf "0.9.0\\n"');
+      executable(path.join(home, '.ling', 'npm-global', 'bin', 'ling'), 'printf "0.9.0\\n"');
       const tools = path.join(home, 'tools');
       executable(path.join(tools, 'npm'), 'exit 88');
       const env = { HOME: home, PATH: `${tools}:/usr/bin:/bin` };
@@ -124,12 +124,12 @@ printf '4321\\n'`);
       manager.remoteServerRunning = async () => true;
       const parsed = { destination: 'user@example.test', args: [] };
 
-      await manager.installOpenChamberManaged(parsed, '/unused.sock', '1.2.3', 'auto');
-      expect(fs.readFileSync(path.join(home, 'install-args'), 'utf8')).toBe('add\n-g\n@openchamber/web@1.2.3\n');
+      await manager.installLingManaged(parsed, '/unused.sock', '1.2.3', 'auto');
+      expect(fs.readFileSync(path.join(home, 'install-args'), 'utf8')).toBe('add\n-g\n@ling/web@1.2.3\n');
       const result = await manager.ensureRemoteServer({
-        id: 'ssh-paths', auth: {}, remoteOpenchamber: { mode: 'managed', installMethod: 'auto' },
+        id: 'ssh-paths', auth: {}, remoteLing: { mode: 'managed', installMethod: 'auto' },
       }, parsed, '/unused.sock');
-      expect(result.remoteBinPath).toBe(path.join(bin, 'openchamber'));
+      expect(result.remoteBinPath).toBe(path.join(bin, 'ling'));
       expect(result.remotePort).toBe(4321);
       expect(fs.readFileSync(path.join(home, 'launch-opencode'), 'utf8')).toBe(path.join(bin, 'opencode'));
       const launchPath = fs.readFileSync(path.join(home, 'launch-path'), 'utf8').split(':');
@@ -171,7 +171,7 @@ printf '4321\\n'`);
   });
 
   test('creates a PowerShell-backed askpass helper on Windows', async () => {
-    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-ssh-askpass-test-'));
+    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-ssh-askpass-test-'));
     tempDirs.push(tempDir);
     const manager = new ElectronSshManager({
       settingsFilePath: path.join(tempDir, 'settings.json'),
@@ -187,11 +187,11 @@ printf '4321\\n'`);
     const wrapper = await fsp.readFile(path.join(tempDir, 'askpass-1.cmd'), 'utf8');
     expect(wrapper).toContain('WindowsPowerShell');
     expect(wrapper).toContain('-File "%~dp0askpass-1.ps1"');
-    expect(await fsp.readFile(path.join(tempDir, 'askpass-1.ps1'), 'utf8')).toContain('OPENCHAMBER_SSH_ASKPASS_VALUE');
+    expect(await fsp.readFile(path.join(tempDir, 'askpass-1.ps1'), 'utf8')).toContain('LING_SSH_ASKPASS_VALUE');
   });
 
   const runPosixAskpass = async (prompt, extraEnv = {}, extraBins = {}) => {
-    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-ssh-askpass-test-'));
+    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-ssh-askpass-test-'));
     tempDirs.push(tempDir);
     const binDir = path.join(tempDir, 'bin');
     await fsp.mkdir(binDir);
@@ -219,13 +219,13 @@ printf '4321\\n'`);
   };
 
   test.skipIf(process.platform !== 'linux')('answers a password prompt with the stored SSH password', async () => {
-    const output = await runPosixAskpass("user@example.test's password: ", { OPENCHAMBER_SSH_ASKPASS_VALUE: 'secret-value' });
+    const output = await runPosixAskpass("user@example.test's password: ", { LING_SSH_ASKPASS_VALUE: 'secret-value' });
     expect(output).toBe('secret-value\n');
   });
 
   test.skipIf(process.platform !== 'linux')('asks for a one-time code in a dialog on Linux instead of sending the stored password', async () => {
     for (const prompt of ['Verification code: ', 'One-time password (OATH) for `user\': ', 'Passcode or option (1-3): ']) {
-      const output = await runPosixAskpass(prompt, { OPENCHAMBER_SSH_ASKPASS_VALUE: 'secret-value', DISPLAY: ':0' });
+      const output = await runPosixAskpass(prompt, { LING_SSH_ASKPASS_VALUE: 'secret-value', DISPLAY: ':0' });
       expect(output).not.toContain('secret-value');
       expect(output).toStartWith('zenity:');
       expect(output).toContain('--hide-text');
@@ -234,16 +234,16 @@ printf '4321\\n'`);
   });
 
   test.skipIf(process.platform !== 'linux')('prefers the user SSH_ASKPASS program on Linux', async () => {
-    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-ssh-askpass-user-'));
+    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-ssh-askpass-user-'));
     tempDirs.push(tempDir);
     const userAskpass = path.join(tempDir, 'user-askpass');
     await fsp.writeFile(userAskpass, '#!/bin/sh\nprintf "user:%s\\n" "$1"\n', { mode: 0o755 });
-    const output = await runPosixAskpass('Verification code: ', { OPENCHAMBER_SSH_ASKPASS_FALLBACK: userAskpass, DISPLAY: ':0' });
+    const output = await runPosixAskpass('Verification code: ', { LING_SSH_ASKPASS_FALLBACK: userAskpass, DISPLAY: ':0' });
     expect(output).toBe('user:Verification code: \n');
   });
 
   test.skipIf(process.platform !== 'linux')('finds a user SSH_ASKPASS given by name on PATH', async () => {
-    const output = await runPosixAskpass('Verification code: ', { OPENCHAMBER_SSH_ASKPASS_FALLBACK: 'user-askpass', DISPLAY: ':0' }, {
+    const output = await runPosixAskpass('Verification code: ', { LING_SSH_ASKPASS_FALLBACK: 'user-askpass', DISPLAY: ':0' }, {
       'user-askpass': '#!/bin/sh\nprintf "user:%s\\n" "$1"\n',
     });
     expect(output).toBe('user:Verification code: \n');
@@ -280,13 +280,13 @@ printf '4321\\n'`);
       const env = manager.authEnvironment(parsed);
       expect(env.DISPLAY).toBe(':1');
       expect(env.SSH_ASKPASS).toBe('/tmp/oc/askpass.sh');
-      expect(env.OPENCHAMBER_SSH_ASKPASS_FALLBACK).toBe('/usr/bin/ksshaskpass');
+      expect(env.LING_SSH_ASKPASS_FALLBACK).toBe('/usr/bin/ksshaskpass');
 
       delete process.env.DISPLAY;
       delete process.env.SSH_ASKPASS;
       const bare = manager.authEnvironment(parsed);
       expect(bare.DISPLAY).toBe('1');
-      expect(bare.OPENCHAMBER_SSH_ASKPASS_FALLBACK).toBeUndefined();
+      expect(bare.LING_SSH_ASKPASS_FALLBACK).toBeUndefined();
     } finally {
       for (const [key, value] of Object.entries(previous)) {
         if (value === undefined) delete process.env[key];
@@ -309,7 +309,7 @@ printf '4321\\n'`);
     });
     const parsed = { destination: 'user@example.test', args: [] };
     manager.sshAuth.set(parsed, {
-      askpassPath: 'C:\\OpenChamber\\askpass.cmd',
+      askpassPath: 'C:\\Ling\\askpass.cmd',
       sshPassword: 'secret-value',
       children: new Set(),
     });
@@ -328,8 +328,8 @@ printf '4321\\n'`);
       expect(call.args).toContain('ControlPath=none');
       expect(call.args).toContain('-N');
       expect(call.options.windowsHide).toBe(true);
-      expect(call.options.env.SSH_ASKPASS).toBe('C:\\OpenChamber\\askpass.cmd');
-      expect(call.options.env.OPENCHAMBER_SSH_ASKPASS_VALUE).toBe('secret-value');
+      expect(call.options.env.SSH_ASKPASS).toBe('C:\\Ling\\askpass.cmd');
+      expect(call.options.env.LING_SSH_ASKPASS_VALUE).toBe('secret-value');
     }
     expect(calls[0].args).toContain('-L');
     expect(calls[1].args).toContain('-D');
@@ -400,7 +400,7 @@ printf '4321\\n'`);
     servers.splice(servers.indexOf(deadServer), 1);
     for (const [id, localPort] of [['ssh-live', livePort], ['ssh-dead', deadPort]]) {
       manager.sessions.set(id, {
-        instance: { id, remoteOpenchamber: { mode: 'external' } },
+        instance: { id, remoteLing: { mode: 'external' } },
         parsed: { destination: 'user@example.test', args: [] },
         controlPath: '/unused.sock',
         askpassCleanupPaths: [],
@@ -454,12 +454,12 @@ printf '4321\\n'`);
       };
     }
     manager.sshAuth.set(parsed, {
-      askpassPath: 'C:\\OpenChamber\\askpass.cmd',
+      askpassPath: 'C:\\Ling\\askpass.cmd',
       sshPassword: null,
       children: new Set(),
     });
     manager.sessions.set('ssh-1', {
-      instance: { remoteOpenchamber: { mode: 'external', keepRunning: true } },
+      instance: { remoteLing: { mode: 'external', keepRunning: true } },
       parsed,
       controlPath: 'C:\\Temp\\unused.sock',
       askpassCleanupPaths: [],
@@ -487,18 +487,18 @@ printf '4321\\n'`);
   // disconnects the attempt. The attempt waits for release() after the `hold` step returns,
   // and `cancelAt` disconnects it the moment it publishes that phase. `hold: 'health'` keeps the
   // forwarded server from answering the health check, and a `password` makes the attempt log in
-  // to that server afterwards. A `managed` host has no OpenChamber yet and runs the real
+  // to that server afterwards. A `managed` host has no Ling yet and runs the real
   // ensureRemoteServer.
   const createConnectFixture = ({ hold = 'ensureRemoteServer', cancelAt = null, portForwards = [], managed = false, password = null } = {}) => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-ssh-connect-'));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-ssh-connect-'));
     tempDirs.push(dir);
     const instance = {
       id: 'ssh-1',
       sshCommand: 'ssh fixture.invalid',
       portForwards,
-      remoteOpenchamber: managed ? { mode: 'managed' } : { mode: 'external', preferredPort: 4321 },
+      remoteLing: managed ? { mode: 'managed' } : { mode: 'external', preferredPort: 4321 },
     };
-    if (password) instance.auth = { openchamberPassword: { enabled: true, value: password } };
+    if (password) instance.auth = { lingPassword: { enabled: true, value: password } };
     const phases = [];
     const requests = [];
     const counts = { entered: 0, spawned: 0, killed: 0, persisted: 0, portWrites: 0 };
@@ -553,12 +553,12 @@ printf '4321\\n'`);
     manager.controlPathForInstance = () => path.join(dir, 'control.sock');
     manager.runRemoteCommand = async () => 'Linux';
     if (managed) {
-      manager.remoteOpenChamberCandidates = async () => [];
-      manager.installOpenChamberManaged = async () => undefined;
+      manager.remoteLingCandidates = async () => [];
+      manager.installLingManaged = async () => undefined;
     } else {
       // Announces itself like the real external mode, so a call after the cancel shows in the phases.
       manager.ensureRemoteServer = async () => {
-        manager.setStatus(instance.id, 'server_detecting', 'Detecting remote OpenChamber server');
+        manager.setStatus(instance.id, 'server_detecting', 'Detecting remote Ling server');
         return { remotePort: 4321, startedByUs: false, ownsRemoteServer: false };
       };
     }
@@ -582,7 +582,7 @@ printf '4321\\n'`);
     { when: 'while the askpass files are written', options: { hold: 'writeAskpassFiles' } },
     { when: 'as the connectivity check starts', options: { hold: null, cancelAt: 'master_connecting' } },
     { when: 'while the remote platform is probed', options: { hold: 'runRemoteCommand' } },
-    { when: 'while the remote installation is checked', options: { hold: 'remoteOpenChamberCandidates', managed: true } },
+    { when: 'while the remote installation is checked', options: { hold: 'remoteLingCandidates', managed: true } },
     { when: 'while the remote server is prepared', options: { hold: 'ensureRemoteServer' } },
     { when: 'as the port forwards are set up', options: { hold: null, cancelAt: 'forwarding' } },
     {
@@ -776,13 +776,13 @@ printf '4321\\n'`);
   // listens on the forwarded port, so the attempt ends up in the health poll.
   // A `masterGate` keeps the spawned master from being handed to the attempt until it resolves.
   const startPollingConnect = async ({ ready = false, masterGate = null } = {}) => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-ssh-master-'));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-ssh-master-'));
     tempDirs.push(dir);
     const instance = {
       id: 'ssh-1',
       sshCommand: 'ssh fixture.invalid',
       portForwards: [],
-      remoteOpenchamber: { mode: 'external', preferredPort: 4321 },
+      remoteLing: { mode: 'external', preferredPort: 4321 },
     };
     const phases = [];
     const calls = [];
@@ -935,7 +935,7 @@ printf '4321\\n'`);
       return updating() ? 'updating\n' : '';
     };
     const session = {
-      instance: { ...instance, remoteOpenchamber: { mode: managed ? 'managed' : 'external', keepRunning: true } },
+      instance: { ...instance, remoteLing: { mode: managed ? 'managed' : 'external', keepRunning: true } },
       parsed: { destination: 'fixture.invalid', args: [] },
       controlPath: manager.controlPathForInstance(instance.id),
       askpassCleanupPaths: [],
@@ -1187,7 +1187,7 @@ printf '4321\\n'`);
     expect(manager.isForwardedApiUrl(forwarded)).toBe(false);
   });
 
-  test('stores a client token for forwarded OpenChamber hosts when UI password is configured', async () => {
+  test('stores a client token for forwarded Ling hosts when UI password is configured', async () => {
     let loginPayload = null;
     const server = http.createServer(async (req, res) => {
       if (req.method === 'POST' && req.url === '/auth/session') {
@@ -1199,7 +1199,7 @@ printf '4321\\n'`);
       res.writeHead(404).end();
     });
     const localUrl = await listen(server);
-    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-ssh-manager-test-'));
+    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-ssh-manager-test-'));
     tempDirs.push(tempDir);
     const settingsFilePath = path.join(tempDir, 'settings.json');
     const manager = new ElectronSshManager({
@@ -1220,7 +1220,7 @@ printf '4321\\n'`);
     expect(readDesktopWindowsSync(path.join(tempDir, 'nodes')).hosts).toMatchObject([{ id: 'ssh-1', label: 'SSH Host', url: localUrl, apiUrl: localUrl, clientToken: 'ssh-client-token' }]);
   });
   test('leaves a settings file it cannot read as it was', async () => {
-    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-ssh-manager-test-'));
+    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-ssh-manager-test-'));
     tempDirs.push(tempDir);
     const settingsFilePath = path.join(tempDir, 'settings.json');
     const unreadable = '{"projects":[{"id":"a","path":"/work/a"}],';
@@ -1231,7 +1231,7 @@ printf '4321\\n'`);
     expect(fs.readFileSync(settingsFilePath, 'utf8')).toBe(unreadable);
   }, 15_000);
   test.skipIf(process.platform === 'win32')('finds the newest nvm npm that the SSH login shell does not have on PATH', async () => {
-    const home = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-ssh-nvm-'));
+    const home = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-ssh-nvm-'));
     const executable = (file, script) => {
       fs.mkdirSync(path.dirname(file), { recursive: true });
       fs.writeFileSync(file, `#!/bin/sh\n${script}\n`, { mode: 0o755 });
@@ -1252,7 +1252,7 @@ printf '4321\\n'`);
       execFileSync('/bin/sh', ['-c', script], { env, encoding: 'utf8', timeout: 5000 });
 
     try {
-      await manager.installOpenChamberManaged({ destination: 'user@example.test', args: [] }, '/unused.sock', '1.2.3', 'auto');
+      await manager.installLingManaged({ destination: 'user@example.test', args: [] }, '/unused.sock', '1.2.3', 'auto');
       expect(fs.readFileSync(path.join(home, 'npm-version'), 'utf8')).toBe('v24.18.0');
       expect(fs.readFileSync(path.join(home, 'npm-path'), 'utf8').split(':')[0])
         .toBe(path.join(home, '.nvm', 'versions', 'node', 'v24.18.0', 'bin'));
@@ -1262,7 +1262,7 @@ printf '4321\\n'`);
   });
 
   test.skipIf(process.platform === 'win32')('starts the managed server with an nvm-installed opencode that the SSH login shell does not have on PATH', async () => {
-    const home = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-ssh-nvm-opencode-'));
+    const home = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-ssh-nvm-opencode-'));
     tempDirs.push(home);
     const executable = (file, script) => {
       fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -1272,7 +1272,7 @@ printf '4321\\n'`);
     // non-interactive SSH login shell sees after `npm install -g` with nvm.
     const nvmBin = path.join(home, '.nvm', 'versions', 'node', 'v24.18.0', 'bin');
     executable(path.join(nvmBin, 'opencode'), 'exit 0');
-    executable(path.join(home, '.openchamber', 'npm-global', 'bin', 'openchamber'), `
+    executable(path.join(home, '.ling', 'npm-global', 'bin', 'ling'), `
 if [ "$1" = "--version" ]; then printf '1.2.3\\n'; exit 0; fi
 printf '%s' "$OPENCODE_BINARY" > "$HOME/launch-opencode"
 printf '4321\\n'`);
@@ -1287,7 +1287,7 @@ printf '4321\\n'`);
     manager.remoteServerRunning = async () => true;
 
     const result = await manager.ensureRemoteServer(
-      { id: 'ssh-nvm-opencode', auth: {}, remoteOpenchamber: { mode: 'managed' } },
+      { id: 'ssh-nvm-opencode', auth: {}, remoteLing: { mode: 'managed' } },
       { destination: 'user@example.test', args: [] },
       '/unused.sock',
     );
@@ -1296,7 +1296,7 @@ printf '4321\\n'`);
     expect(fs.readFileSync(path.join(home, 'launch-opencode'), 'utf8')).toBe(path.join(nvmBin, 'opencode'));
   });
 
-  test('installs OpenChamber into a home-owned npm prefix instead of the root-owned global one', async () => {
+  test('installs Ling into a home-owned npm prefix instead of the root-owned global one', async () => {
     const commands = [];
     const manager = new ElectronSshManager({
       settingsFilePath: path.join(os.tmpdir(), 'unused-settings.json'),
@@ -1309,36 +1309,36 @@ printf '4321\\n'`);
       return '';
     };
 
-    await manager.installOpenChamberManaged({ destination: 'user@example.test', args: [] }, '/tmp/control.sock', '1.2.3', 'auto');
+    await manager.installLingManaged({ destination: 'user@example.test', args: [] }, '/tmp/control.sock', '1.2.3', 'auto');
 
     expect(commands).toHaveLength(1);
-    expect(commands[0]).toContain('--prefix "$HOME/.openchamber/npm-global"');
-    expect(commands[0]).not.toMatch(/npm install -g @openchamber/);
+    expect(commands[0]).toContain('--prefix "$HOME/.ling/npm-global"');
+    expect(commands[0]).not.toMatch(/npm install -g @ling/);
   });
 
-  test('lists every remote OpenChamber binary with its reported version', async () => {
+  test('lists every remote Ling binary with its reported version', async () => {
     const manager = new ElectronSshManager({
       settingsFilePath: path.join(os.tmpdir(), 'unused-settings.json'),
       appVersion: '1.2.3',
       emit: () => undefined,
     });
     manager.runRemoteCommand = async () => [
-      '/home/pi/.openchamber/npm-global/bin/openchamber\t1.2.3',
-      '/usr/bin/openchamber\t0.9.0',
-      '/opt/canary/bin/openchamber\t1.2.4-canary.20261030.7',
+      '/home/pi/.ling/npm-global/bin/ling\t1.2.3',
+      '/usr/bin/ling\t0.9.0',
+      '/opt/canary/bin/ling\t1.2.4-canary.20261030.7',
       '',
     ].join('\n');
 
-    const candidates = await manager.remoteOpenChamberCandidates({ destination: 'user@example.test', args: [] }, '/tmp/control.sock');
+    const candidates = await manager.remoteLingCandidates({ destination: 'user@example.test', args: [] }, '/tmp/control.sock');
 
     expect(candidates).toEqual([
-      { binPath: '/home/pi/.openchamber/npm-global/bin/openchamber', version: '1.2.3' },
-      { binPath: '/usr/bin/openchamber', version: '0.9.0' },
-      { binPath: '/opt/canary/bin/openchamber', version: '1.2.4-canary.20261030.7' },
+      { binPath: '/home/pi/.ling/npm-global/bin/ling', version: '1.2.3' },
+      { binPath: '/usr/bin/ling', version: '0.9.0' },
+      { binPath: '/opt/canary/bin/ling', version: '1.2.4-canary.20261030.7' },
     ]);
   });
 
-  test('starts the resolved OpenChamber binary rather than whatever PATH exposes', async () => {
+  test('starts the resolved Ling binary rather than whatever PATH exposes', async () => {
     let started = '';
     const manager = new ElectronSshManager({
       settingsFilePath: path.join(os.tmpdir(), 'unused-settings.json'),
@@ -1351,17 +1351,17 @@ printf '4321\\n'`);
       return '4321\n';
     };
 
-    const instance = { id: 'ssh-1', auth: {}, remoteOpenchamber: { mode: 'managed' } };
+    const instance = { id: 'ssh-1', auth: {}, remoteLing: { mode: 'managed' } };
     const port = await manager.startRemoteServerManaged(
       { destination: 'user@example.test', args: [] },
       '/tmp/control.sock',
       instance,
       4321,
-      '/home/pi/.openchamber/npm-global/bin/openchamber',
+      '/home/pi/.ling/npm-global/bin/ling',
     );
 
     expect(port).toBe(4321);
-    expect(started).toContain("'/home/pi/.openchamber/npm-global/bin/openchamber' serve");
+    expect(started).toContain("'/home/pi/.ling/npm-global/bin/ling' serve");
     expect(started).toContain("OPENCODE_BINARY='/home/pi/.opencode/bin/opencode'");
     expect(started).toContain('$HOME/.opencode/bin:');
   });
@@ -1380,13 +1380,13 @@ printf '4321\\n'`);
     await expect(manager.startRemoteServerManaged(
       { destination: 'user@example.test', args: [] },
       '/tmp/control.sock',
-      { id: 'ssh-1', auth: {}, remoteOpenchamber: { mode: 'managed' } },
+      { id: 'ssh-1', auth: {}, remoteLing: { mode: 'managed' } },
       4321,
-      '/home/pi/.bun/bin/openchamber',
+      '/home/pi/.bun/bin/ling',
     )).rejects.toThrow(/opencode CLI is not installed/);
   });
 
-  test('starts a remote OpenChamber with a bundled OpenCode server without requiring opencode CLI', async () => {
+  test('starts a remote Ling with a bundled OpenCode server without requiring opencode CLI', async () => {
     let started = '';
     const manager = new ElectronSshManager({
       settingsFilePath: path.join(os.tmpdir(), 'unused-settings.json'),
@@ -1405,18 +1405,18 @@ printf '4321\\n'`);
     const port = await manager.startRemoteServerManaged(
       { destination: 'user@example.test', args: [] },
       '/tmp/control.sock',
-      { id: 'ssh-1', auth: {}, remoteOpenchamber: { mode: 'managed' } },
+      { id: 'ssh-1', auth: {}, remoteLing: { mode: 'managed' } },
       4321,
-      '/home/pi/.bun/bin/openchamber',
+      '/home/pi/.bun/bin/ling',
     );
 
     expect(port).toBe(4321);
-    expect(started).toContain("'/home/pi/.bun/bin/openchamber' serve");
+    expect(started).toContain("'/home/pi/.bun/bin/ling' serve");
     expect(started).not.toContain('OPENCODE_BINARY=');
   });
 
   test.skipIf(process.platform === 'win32')('counts on the remote bundled OpenCode server only when the remote Node is 22.16+ or 24+', async () => {
-    const home = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-ssh-bundled-node-'));
+    const home = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-ssh-bundled-node-'));
     tempDirs.push(home);
     const binPath = path.join(home, 'web', 'build', 'bin', 'cli.js');
     const serverDir = path.join(home, 'web', 'build', 'opencode-server');
@@ -1446,7 +1446,7 @@ process.report.getReport = () => ({ header: { glibcVersionRuntime: '2.39' } });`
   });
 
   test.skipIf(process.platform === 'win32')('starts a Node 23 remote with the OPENCODE_BINARY of its login shell and refuses without one', async () => {
-    const home = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-ssh-node23-override-'));
+    const home = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-ssh-node23-override-'));
     tempDirs.push(home);
     const executable = (file, script) => {
       fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -1455,7 +1455,7 @@ process.report.getReport = () => ({ header: { glibcVersionRuntime: '2.39' } });`
     const override = path.join(home, 'custom dir', 'opencode-cli');
     const installed = path.join(home, '.opencode', 'bin', 'opencode');
     const launched = path.join(home, 'launch-opencode');
-    const binPath = path.join(home, 'web', 'build', 'bin', 'openchamber');
+    const binPath = path.join(home, 'web', 'build', 'bin', 'ling');
     const serverDir = path.join(home, 'web', 'build', 'opencode-server');
     executable(override, 'exit 0');
     executable(binPath, `printf '%s' "$OPENCODE_BINARY" > "$HOME/launch-opencode"; printf '4321\\n'`);
@@ -1507,9 +1507,9 @@ process.report.getReport = () => ({ header: { glibcVersionRuntime: '2.39' } });`
       return '';
     };
 
-    await manager.installOpenChamberManaged({ destination: 'user@example.test', args: [] }, '/tmp/control.sock', '1.2.3', 'auto');
+    await manager.installLingManaged({ destination: 'user@example.test', args: [] }, '/tmp/control.sock', '1.2.3', 'auto');
 
-    expect(commands).toEqual(["'/home/pi/.bun/bin/bun' add -g @openchamber/web@1.2.3"]);
+    expect(commands).toEqual(["'/home/pi/.bun/bin/bun' add -g @ling/web@1.2.3"]);
   });
   test('stops a remote server it started through the CLI, not the authenticated HTTP route', async () => {
     const scripts = [];
@@ -1527,10 +1527,10 @@ process.report.getReport = () => ({ header: { glibcVersionRuntime: '2.39' } });`
       { destination: 'user@example.test', args: [] },
       '/tmp/control.sock',
       41777,
-      '/home/pi/.bun/bin/openchamber',
+      '/home/pi/.bun/bin/ling',
     );
 
-    expect(scripts).toEqual(["'/home/pi/.bun/bin/openchamber' stop --port 41777"]);
+    expect(scripts).toEqual(["'/home/pi/.bun/bin/ling' stop --port 41777"]);
   });
   test('publishes the remote server to its network only with a UI password', async () => {
     const manager = new ElectronSshManager({
@@ -1549,24 +1549,24 @@ process.report.getReport = () => ({ header: { glibcVersionRuntime: '2.39' } });`
     const exposed = {
       id: 'ssh-1',
       auth: {},
-      remoteOpenchamber: { mode: 'managed', bindHost: '0.0.0.0' },
+      remoteLing: { mode: 'managed', bindHost: '0.0.0.0' },
     };
 
-    await expect(manager.startRemoteServerManaged(parsed, '/tmp/control.sock', exposed, 4321, '/bin/openchamber'))
+    await expect(manager.startRemoteServerManaged(parsed, '/tmp/control.sock', exposed, 4321, '/bin/ling'))
       .rejects.toThrow(/requires a UI password/);
 
     const secured = {
       ...exposed,
-      auth: { openchamberPassword: { enabled: true, value: 'remote-secret', store: 'settings' } },
+      auth: { lingPassword: { enabled: true, value: 'remote-secret', store: 'settings' } },
     };
-    await manager.startRemoteServerManaged(parsed, '/tmp/control.sock', secured, 4321, '/bin/openchamber');
+    await manager.startRemoteServerManaged(parsed, '/tmp/control.sock', secured, 4321, '/bin/ling');
     expect(started).toContain('--hostname 0.0.0.0');
   });
 
   describe('managed server reuse', () => {
     const parsed = { destination: 'user@example.test', args: [] };
-    const managed = (remoteOpenchamber = {}) => ({
-      id: 'ssh-reuse', auth: {}, remoteOpenchamber: { mode: 'managed', installMethod: 'auto', keepRunning: true, ...remoteOpenchamber },
+    const managed = (remoteLing = {}) => ({
+      id: 'ssh-reuse', auth: {}, remoteLing: { mode: 'managed', installMethod: 'auto', keepRunning: true, ...remoteLing },
     });
 
     // A remote host reduced to what the manager asks of it: the CLI registry,
@@ -1579,7 +1579,7 @@ process.report.getReport = () => ({ header: { glibcVersionRuntime: '2.39' } });`
         emit: () => undefined,
       });
       manager.resolveRemoteTool = async () => '/home/pi/.opencode/bin/opencode';
-      manager.remoteOpenChamberCandidates = async () => [{ binPath: '/home/pi/.bun/bin/openchamber', version: '1.2.3' }];
+      manager.remoteLingCandidates = async () => [{ binPath: '/home/pi/.bun/bin/ling', version: '1.2.3' }];
       manager.runRemoteCommand = async (_parsed, _controlPath, script) => {
         const probedPort = script.match(/127\.0\.0\.1:(\d+)\/api\/system\/info/);
         if (probedPort) {
@@ -1591,7 +1591,7 @@ process.report.getReport = () => ({ header: { glibcVersionRuntime: '2.39' } });`
           let authStatus = 0;
           if (offered) authStatus = !server.password ? 400 : offered[1] === server.password ? 200 : 401;
           if (offered && server.rateLimited) authStatus = 429;
-          return `INFO_STATUS=200\nAUTH_STATUS=${authStatus}\nHEALTH_STATUS=200\n${JSON.stringify({ openchamberVersion: server.version, runtime: 'web' })}`;
+          return `INFO_STATUS=200\nAUTH_STATUS=${authStatus}\nHEALTH_STATUS=200\n${JSON.stringify({ lingVersion: server.version, runtime: 'web' })}`;
         }
         if (script.endsWith(' status --json')) {
           if (host.statusFails) throw new Error('status unavailable');
@@ -1612,7 +1612,7 @@ process.report.getReport = () => ({ header: { glibcVersionRuntime: '2.39' } });`
         const servedPort = script.match(/ serve --hostname (\S+) --port (\d+)$/);
         if (servedPort) {
           host.started.push(Number(servedPort[2]));
-          const servedPassword = script.match(/OPENCHAMBER_UI_PASSWORD='([^']*)'/);
+          const servedPassword = script.match(/LING_UI_PASSWORD='([^']*)'/);
           host.servers.push({ port: Number(servedPort[2]), version: '1.2.3', bindHost: servedPort[1], password: servedPassword?.[1] ?? host.environmentPassword });
           return `${servedPort[2]}\n`;
         }
@@ -1628,7 +1628,7 @@ process.report.getReport = () => ({ header: { glibcVersionRuntime: '2.39' } });`
       const second = await manager.ensureRemoteServer(managed(), parsed, '/unused.sock');
 
       expect(first.startedByUs).toBe(true);
-      expect(second).toEqual({ remotePort: first.remotePort, startedByUs: false, ownsRemoteServer: true, remoteBinPath: '/home/pi/.bun/bin/openchamber' });
+      expect(second).toEqual({ remotePort: first.remotePort, startedByUs: false, ownsRemoteServer: true, remoteBinPath: '/home/pi/.bun/bin/ling' });
       expect(host.started).toEqual([first.remotePort]);
       expect(host.servers).toHaveLength(1);
     });
@@ -1657,7 +1657,7 @@ process.report.getReport = () => ({ header: { glibcVersionRuntime: '2.39' } });`
       const { host, manager } = createRemoteHost([{ port: 30001, version: '1.2.3', bindHost: '127.0.0.1', password: 'remote-secret' }]);
       const exposed = {
         ...managed({ bindHost: '0.0.0.0' }),
-        auth: { openchamberPassword: { enabled: true, value: 'remote-secret', store: 'settings' } },
+        auth: { lingPassword: { enabled: true, value: 'remote-secret', store: 'settings' } },
       };
 
       await manager.ensureRemoteServer(exposed, parsed, '/unused.sock');
@@ -1666,9 +1666,9 @@ process.report.getReport = () => ({ header: { glibcVersionRuntime: '2.39' } });`
       expect(host.servers.map((entry) => entry.bindHost)).toEqual(['0.0.0.0']);
     });
 
-    const withPassword = (value, remoteOpenchamber) => ({
-      ...managed(remoteOpenchamber),
-      auth: { openchamberPassword: { enabled: true, value, store: 'settings' } },
+    const withPassword = (value, remoteLing) => ({
+      ...managed(remoteLing),
+      auth: { lingPassword: { enabled: true, value, store: 'settings' } },
     });
 
     test('neither reuses nor stops a server that rejects the instance password', async () => {
@@ -1808,7 +1808,7 @@ process.report.getReport = () => ({ header: { glibcVersionRuntime: '2.39' } });`
       const result = await manager.ensureRemoteServer(managed(), parsed, '/unused.sock');
 
       expect(result.startedByUs).toBe(true);
-      expect(manager.logsForInstance('ssh-reuse', 50).join('\n')).toContain('Could not list OpenChamber servers');
+      expect(manager.logsForInstance('ssh-reuse', 50).join('\n')).toContain('Could not list Ling servers');
     });
 
     // Aborts the returned signal as the nth call of `method` returns, like a disconnect landing during it.
@@ -1826,7 +1826,7 @@ process.report.getReport = () => ({ header: { glibcVersionRuntime: '2.39' } });`
     };
 
     const remoteSteps = [
-      { when: 'OpenChamber is installed', method: 'remoteOpenChamberCandidates', nth: 2, installs: 1, servers: [{ port: 30001, version: '1.1.0' }] },
+      { when: 'Ling is installed', method: 'remoteLingCandidates', nth: 2, installs: 1, servers: [{ port: 30001, version: '1.1.0' }] },
       { when: 'running servers are looked for', method: 'adoptRunningRemoteServer', installed: true, installs: 0 },
     ];
     for (const { when, method, nth, installed = false, installs, servers } of remoteSteps) {
@@ -1834,11 +1834,11 @@ process.report.getReport = () => ({ header: { glibcVersionRuntime: '2.39' } });`
         const { host, manager } = createRemoteHost(servers);
         let installCalls = 0;
         let binaryPresent = installed;
-        manager.installOpenChamberManaged = async () => {
+        manager.installLingManaged = async () => {
           installCalls += 1;
           binaryPresent = true;
         };
-        manager.remoteOpenChamberCandidates = async () => (binaryPresent ? [{ binPath: '/home/pi/.bun/bin/openchamber', version: '1.2.3' }] : []);
+        manager.remoteLingCandidates = async () => (binaryPresent ? [{ binPath: '/home/pi/.bun/bin/ling', version: '1.2.3' }] : []);
         const signal = abortAfter(manager, method, nth);
 
         await expect(manager.ensureRemoteServer(managed(), parsed, '/unused.sock', signal)).rejects.toThrow('cancelled');
@@ -1885,7 +1885,7 @@ process.report.getReport = () => ({ header: { glibcVersionRuntime: '2.39' } });`
       test(`a connection cancelled during remote command ${nth} of an install starts no other`, async () => {
         const { manager } = createRemoteHost();
         delete manager.resolveRemoteTool;
-        delete manager.remoteOpenChamberCandidates;
+        delete manager.remoteLingCandidates;
         manager.runRemoteCommand = async (_parsed, _controlPath, script) => {
           if (script.includes(' add -g ')) throw new Error('bun failed');
           return script.includes('--version') ? '' : '/usr/bin/tool';

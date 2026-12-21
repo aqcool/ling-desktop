@@ -5,7 +5,7 @@ description: Ajanın sormadan ne kadar şey yapabileceğini oturum bazında seç
 
 # İzinler ve güvenlik ağı
 
-Ajanın yaptığı her eylem (bir komut çalıştırmak, bir dosyayı düzenlemek, bir MCP aracını çağırmak, bir sayfa getirmek) önce izin kurallarından geçer. OpenChamber'ın izin modları, bir kural "ask" dediğinde ne olacağına karar verir.
+Ajanın yaptığı her eylem (bir komut çalıştırmak, bir dosyayı düzenlemek, bir MCP aracını çağırmak, bir sayfa getirmek) önce izin kurallarından geçer. ling'ın izin modları, bir kural "ask" dediğinde ne olacağına karar verir.
 
 ## Allow, ask ve deny
 
@@ -15,7 +15,7 @@ Ajanın yaptığı her eylem (bir komut çalıştırmak, bir dosyayı düzenleme
 - **deny:** eylem engellenir
 - **ask:** ajan durur ve bir yanıt bekler
 
-Kutudan çıktığı haliyle çoğu şeye izin verilir. OpenCode yalnızca ajan proje dışındaki klasörlere dokunmadan ya da `.env` dosyalarını okumadan önce sorar. Örneğin her terminal komutundan önce sorulması için kendi kurallarınızı ekleyin. Kural biçimi [OpenCode'un izinler belgesinde](https://opencode.ai/v2/docs/permissions/) anlatılır; bir ajanın izinlerini OpenChamber'da **Ayarlar → Agent'ler** bölümünde görebilirsiniz.
+Kutudan çıktığı haliyle çoğu şeye izin verilir. OpenCode yalnızca ajan proje dışındaki klasörlere dokunmadan ya da `.env` dosyalarını okumadan önce sorar. Örneğin her terminal komutundan önce sorulması için kendi kurallarınızı ekleyin. Kural biçimi [OpenCode'un izinler belgesinde](https://opencode.ai/v2/docs/permissions/) anlatılır; bir ajanın izinlerini ling'da **Ayarlar → Agent'ler** bölümünde görebilirsiniz.
 
 İzin modları yalnızca "ask"a kimin yanıt vereceğini değiştirir. Bir "deny"ı asla kaldırmazlar, "allow" ise hiç sormaz.
 
@@ -25,7 +25,7 @@ Kutudan çıktığı haliyle çoğu şeye izin verilir. OpenCode yalnızca ajan 
 | --- | --- |
 | **Her seferinde sor** | Siz. Her istek yanıtınızı bekler. |
 | **Güvenlik ağı** | Jev rutin eylemleri geçirir, riskli olanları size bırakır. |
-| **Her şeyi kabul et** | OpenChamber, her zaman evet. Her isteğe kontrol yapılmadan hemen izin verilir. |
+| **Her şeyi kabul et** | ling, her zaman evet. Her isteğe kontrol yapılmadan hemen izin verilir. |
 
 **Her şeyi kabul et** başka bir şeye ihtiyaç duymaz: Bu mod her "ask"ı basitçe izin verilmiş sayar. Göreve güvendiğinizde ve kesintiye uğramak istemediğinizde kullanın.
 
@@ -38,7 +38,7 @@ Alt ajanlar, kendilerini başlatan oturumu izler; onlar çalışırken modu değ
 
 ## Güvenlik ağı
 
-Bu modda OpenChamber, kurallarınızın "ask" dediği her istek için [Jev](/tr/classification-providers/)'e sorar: Bu rutin mi, yoksa karar sizin mi olmalı? Kurallarınızın izin verdiği eylemler, karttaki "Her zaman izin ver" ile izin verdikleriniz de dahil, kontrol edilmeden çalışır. Jev komutun tamamını, ajanın yazdığı haliyle görür.
+Bu modda ling, kurallarınızın "ask" dediği her istek için [Jev](/tr/classification-providers/)'e sorar: Bu rutin mi, yoksa karar sizin mi olmalı? Kurallarınızın izin verdiği eylemler, karttaki "Her zaman izin ver" ile izin verdikleriniz de dahil, kontrol edilmeden çalışır. Jev komutun tamamını, ajanın yazdığı haliyle görür.
 
 Jev eylemin en riskli adımını bulur ve türünü söyler. Rutin işler geçer: okuma, arama, derleme, testleri çalıştırma, proje dosyalarını düzenleme, ajanın kendi dalındaki sıradan commit ve push'lar, ajanın kendi dalı için kendi pull request'ini açma ya da düzenleme ve geçici klasörlerdeki işler.
 
@@ -70,13 +70,13 @@ Güvenlik ağının bir [sınıflandırma sağlayıcısına](/tr/classification-
 
 ## Siz yokken de çalışır
 
-Mod, OpenCode'da oturumun üzerinde saklanır ve bir istek oluşmadan önce orada uygulanır; bu yüzden sekmeyi kapattığınızda ya da telefonunuzu kilitlediğinizde de çalışmaya devam eder ve yeniden başlatmalardan sonra da korunur. Güvenlik ağının kendisi OpenChamber sunucusunda çalışır: Sunucuya ulaşılamazsa eylem sizi bekler.
+Mod, OpenCode'da oturumun üzerinde saklanır ve bir istek oluşmadan önce orada uygulanır; bu yüzden sekmeyi kapattığınızda ya da telefonunuzu kilitlediğinizde de çalışmaya devam eder ve yeniden başlatmalardan sonra da korunur. Güvenlik ağının kendisi ling sunucusunda çalışır: Sunucuya ulaşılamazsa eylem sizi bekler.
 
 ## Kendi başlattığınız bir OpenCode
 
-OpenChamber kendi çalıştırdığınız bir OpenCode'a bağlandığında, "Güvenlik ağı" ve "Her şeyi kabul et" için o OpenCode'da OpenChamber eklentisi gerekir: Eklentiyi **Ayarlar → Genel → OpenCode Sunucusu** bölümünden ekleyin. Eklenti yoksa kalkan "Her seferinde sor" modunda kalır ve ipucu metni bunu söyler. OpenCode başka bir bilgisayardaysa kalkan yine "Her seferinde sor" modunda kalır.
+ling kendi çalıştırdığınız bir OpenCode'a bağlandığında, "Güvenlik ağı" ve "Her şeyi kabul et" için o OpenCode'da ling eklentisi gerekir: Eklentiyi **Ayarlar → Genel → OpenCode Sunucusu** bölümünden ekleyin. Eklenti yoksa kalkan "Her seferinde sor" modunda kalır ve ipucu metni bunu söyler. OpenCode başka bir bilgisayardaysa kalkan yine "Her seferinde sor" modunda kalır.
 
-> VS Code'da güvenlik ağı yoktur. Eklenti "Her seferinde sor" ve "Her şeyi kabul et" seçeneklerini sunar ve isteklere yalnızca bir OpenChamber paneli açıkken yanıt verir.
+> VS Code'da güvenlik ağı yoktur. Eklenti "Her seferinde sor" ve "Her şeyi kabul et" seçeneklerini sunar ve isteklere yalnızca bir ling paneli açıkken yanıt verir.
 
 > Yalıtılmış bir alanda sınıflandırma sağlayıcısı yoktur: Orada "Güvenlik ağı" modundaki bir oturum, "Her seferinde sor" modundaki gibi sorar.
 

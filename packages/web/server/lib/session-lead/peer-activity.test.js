@@ -69,7 +69,7 @@ it('keeps a digest-linked assignment working across peer messages only in the or
     const actions = createLeadActions({ journal, changedOverview: () => {} });
     const status = (type) => team.observe({ type: 'session.status', properties: { sessionID: 'worker', status: { type } } });
     const prompt = (sessionID, inboxID) => team.onInbox({ type: 'session.inbox.enqueued', data: {
-      sessionID: 'worker', inboxID, item: { type: 'user', payload: { metadata: { openchamber: { promptedBy: { sessionID } } } } },
+      sessionID: 'worker', inboxID, item: { type: 'user', payload: { metadata: { ling: { promptedBy: { sessionID } } } } },
     } });
     const check = (current, other) => {
       const { directions } = tracks.project('owner', undefined, [], 0, roster.live('owner'), roster.known, team.continuing);

@@ -12,7 +12,7 @@ import { handleProxyBridgeMessage } from './bridge-proxy-runtime';
 import { waitForWorktreeRemoval } from './gitService';
 import { handlePermissionAutoAcceptBridgeMessage } from './bridge-permission-auto-accept-runtime';
 import { handleProjectSetupBridgeMessage } from './bridge-project-setup-runtime';
-import { createSessionStateStore, getOpenChamberDataDir } from './openchamberSessionState';
+import { createSessionStateStore, getLingDataDir } from './lingSessionState';
 import { openCodeTrust } from './opencodeTrust';
 import {
   fetchOpenCodeSkillsFromApi,
@@ -67,7 +67,7 @@ export interface BridgeContext {
 }
 
 const CLIENT_RELOAD_DELAY_MS = 800;
-const sessionStateStore = createSessionStateStore({ dataDir: getOpenChamberDataDir() });
+const sessionStateStore = createSessionStateStore({ dataDir: getLingDataDir() });
 
 
 
@@ -80,7 +80,7 @@ export async function handleBridgeMessage(message: BridgeRequest, ctx?: BridgeCo
       ctx?.context,
       {
         broadcast: (snapshot) => vscode.commands.executeCommand(
-          'openchamber.internal.permissionAutoAcceptSynced',
+          'ling.internal.permissionAutoAcceptSynced',
           snapshot,
         ),
       },

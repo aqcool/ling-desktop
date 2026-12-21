@@ -2,15 +2,15 @@
 
 ## Ownership
 
-Shows OpenChamber's notifications on Windows and Linux while no OpenChamber
+Shows ling's notifications on Windows and Linux while no ling
 window runs; the server service (`../../server-service/notifier.mjs`) starts it.
 On Linux, main also uses it with a window open (see the decision below). On
 Windows, while a window runs, main shows notifications itself. macOS gets its own signed
 helper instead, because a notification there belongs to the app bundle that
-posts it: `../notifier-macos`, `OpenChamber Notifications.app` in
+posts it: `../notifier-macos`, `ling Notifications.app` in
 `Contents/Helpers` (Swift, `LSUIElement`, bundle id `<appId>.notifications`,
-shown as OpenChamber). On macOS the packaged app's own notifications go through
-it as well, with a window open, so System Settings lists one OpenChamber entry;
+shown as ling). On macOS the packaged app's own notifications go through
+it as well, with a window open, so System Settings lists one ling entry;
 a development build keeps Electron's. Started with `--post`, it reads the same
 lines, posts them through `UNUserNotificationCenter` and exits; a click makes
 macOS launch it again without arguments, and it opens the notification's `url`
@@ -40,9 +40,9 @@ Linux. With `--report-clicks` as a second argument (Linux, main only) a click
 writes `url` as one line to stdout and main opens it in itself. Otherwise a
 click opens `url` through the system:
 
-- `openchamber://session/<id>` from the service without a window, so the app
+- `ling://session/<id>` from the service without a window, so the app
   starts on that session;
-- `openchamber://notification/<id>` for everything else. Main keeps the click
+- `ling://notification/<id>` for everything else. Main keeps the click
   of each notification it showed under that id and runs it, the same click an
   Electron notification runs (a session, a pull request, another host's
   window). A click runs at once, also with only Mini Chat open. A session
@@ -61,8 +61,8 @@ start the helper.
 
 - Nothing from a notification goes on the command line; it all comes over stdin.
 - Linux: one helper serves every notification the service sends while it runs.
-  It posts through `org.freedesktop.Notifications` as OpenChamber with the
-  `openchamber` desktop entry, keeps running while any of its notifications is
+  It posts through `org.freedesktop.Notifications` as ling with the
+  `ling` desktop entry, keeps running while any of its notifications is
   open so it can hear the click, and exits once its input closed and none is
   open, or after an hour of nothing. The one main starts with
   `--report-clicks` has no idle limit and exits when main closes its input or
@@ -115,7 +115,7 @@ the packaged helper is there.
 
 ### Why main takes clicks from the helper's stdout and not through `xdg-open`
 
-`xdg-open` starts whatever is registered for `openchamber://`: another copy of
+`xdg-open` starts whatever is registered for `ling://`: another copy of
 the app, another profile, or nothing for an AppImage nobody integrated. The
 running app that posted the notification must take its click. A notification
 posted without main has no app to report to and keeps `xdg-open`.

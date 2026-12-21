@@ -9,7 +9,7 @@ import { captureConfigRuntimeContext, isConfigRuntimeContextCurrent } from './ru
 import { isRecord } from '@/lib/utils';
 
 const MODELS_DEV_API_URL = "https://models.dev/api.json";
-const MODELS_DEV_PROXY_URL = "/api/openchamber/models-metadata";
+const MODELS_DEV_PROXY_URL = "/api/ling/models-metadata";
 
 const normalizeProviderId = (value: string) => value?.toLowerCase?.() ?? '';
 

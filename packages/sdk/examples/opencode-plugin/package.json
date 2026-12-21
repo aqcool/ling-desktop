@@ -1,5 +1,5 @@
 {
-  "name": "@openchamber/example-opencode-plugin",
+  "name": "@ling/example-opencode-plugin",
   "version": "1.0.0",
   "private": true,
   "type": "module",

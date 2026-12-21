@@ -84,7 +84,7 @@ type NodesState = {
 const EMPTY: ReadonlyMap<string, NodeMark> = new Map();
 const reportedPaths = (mark: NodeMark) => mark.projectsKnown === false ? []
   : mark.projects.flatMap((project) => [project.directory, ...project.worktrees]);
-const cacheKey = (runtime: string) => `oc.machine-projects.v1.${runtime}`;
+const cacheKey = (runtime: string) => `ling.machine-projects.v1.${runtime}`;
 const restoredMarks = (runtime: string): ReadonlyMap<string, NodeMark> => {
   try {
     const value: unknown = JSON.parse(localStorage.getItem(cacheKey(runtime)) ?? 'null');

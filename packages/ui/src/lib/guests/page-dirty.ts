@@ -1,4 +1,4 @@
-import { normalizePageDirtyReason } from '@openchamber/sdk';
+import { normalizePageDirtyReason } from '@ling/sdk';
 import { create } from 'zustand';
 
 import { hasDesktopInvoke, invokeDesktop } from '@/lib/desktop';

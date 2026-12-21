@@ -20,7 +20,7 @@ export type DispatchedSessionResult = {
 }
 
 const metadataSchema = z.object({
-  source: z.literal("openchamber-session"),
+  source: z.literal("ling-session"),
   sessionID: z.string().min(1),
   state: z.enum(["completed", "error", "cancelled"]),
   status: z.enum(["done", "waiting", "needs-decision", "failed"]).optional().catch(undefined),
@@ -30,8 +30,8 @@ const metadataSchema = z.object({
   wakesLead: z.literal(true).optional().catch(undefined),
 })
 
-const ENVELOPE = /^\s*<openchamber-session\b[^>]*>\n?([\s\S]*?)\n?<\/openchamber-session>\s*$/
-const MACHINE_ATTRIBUTE = /^\s*<openchamber-session\b[^>]*\smachine="([^"]*)"/
+const ENVELOPE = /^\s*<ling-session\b[^>]*>\n?([\s\S]*?)\n?<\/ling-session>\s*$/
+const MACHINE_ATTRIBUTE = /^\s*<ling-session\b[^>]*\smachine="([^"]*)"/
 const ENTITIES = new Map([["&amp;", "&"], ["&quot;", "\""], ["&lt;", "<"], ["&gt;", ">"]])
 
 const unescapeAttribute = (value: string) => value.replace(/&(?:amp|quot|lt|gt);/g, (entity) => ENTITIES.get(entity) ?? entity)

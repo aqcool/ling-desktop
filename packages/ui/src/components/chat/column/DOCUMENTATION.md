@@ -5,7 +5,7 @@ by immutable message array. Only confirmed tail inserts and changes to unrelated
 roles carry that history forward. A replacement, prepend or rewind rebuilds it.
 Overview combines live signals in one read window. Brief listens to its own write
 event and reconnect. Compact directions keep navigation labels and machine IDs;
-only the selected direction loads its full records. Pool refresh includes the
+only the selected direction loads its full records. Squad refresh includes the
 selected task, while opening a task alone uses the single-key read.
 
 In direction details, `useAgentWaits` supplies the sidebar's activity indicator
@@ -19,9 +19,9 @@ The column binds one shown session to its transcript, composer, navigation, load
 
 ## Invariants
 
-- `LeadPool` uses the same summary in all directions and a linked direction.
+- `LeadSquad` uses the same summary in all directions and a linked direction.
   Only an expanded card requests its queue. Only an expanded task requests
-  its evidence. The pool revision from the live Overview drives both reads;
+  its evidence. The squad revision from the live Overview drives both reads;
   closing either disclosure cancels its request. Session links keep the
   machine ID of the worker that actually ran the task.
 
@@ -55,12 +55,12 @@ The column binds one shown session to its transcript, composer, navigation, load
   locale on Overview reads, refreshes and strategy updates. A locale change
   re-reads the panel so the server can mark a summary in the previous language
   outdated. Keep the last successful summary and its generation time first until a new one replaces it for the same lead. Pending updates, cooldowns and failures do not move it. Before the first summary, show the lead's active line or recent update. Accumulated results have no timestamps and belong in direction details. Keep completed rows folded and reports and news under Sources. `lead.refreshOverview` joins running work or starts when the server requests an update and the 15-minute cooldown has expired. The server owns that limit and the per-lead strategic review switch. Only decision history pages with `nextBefore`.
-- Overview, Brief, pool details, answers and appearance pass the lead's directory to `runtimeFetch`. It attaches a routing header for a lead on a paired machine or in an isolated space. Local leads and VS Code keep their existing request path.
-- Choices stay local until the reply goes out as one synthetic input with `openchamberLeadAnswer` metadata, `{ answers: [{ id?, question, answer?, note? }], suggestions }`, where `question` is the card's title; messages from before notes hold `{ question, answer }` answers, and the oldest a single `{ question, answer }`. The reply wakes the lead and shows in the transcript as a notice. It goes out on the last choice (below) or on Send for whatever is staged, a typed note on an undecided card included; a typed note never sends by itself. The text tells the lead each answer by title, that accepted suggestions join its queue behind the work in progress, and that answered questions left the queue.
+- Overview, Brief, squad details, answers and appearance pass the lead's directory to `runtimeFetch`. It attaches a routing header for a lead on a paired machine or in an isolated space. Local leads and VS Code keep their existing request path.
+- Choices stay local until the reply goes out as one synthetic input with `lingLeadAnswer` metadata, `{ answers: [{ id?, question, answer?, note? }], suggestions }`, where `question` is the card's title; messages from before notes hold `{ question, answer }` answers, and the oldest a single `{ question, answer }`. The reply wakes the lead and shows in the transcript as a notice. It goes out on the last choice (below) or on Send for whatever is staged, a typed note on an undecided card included; a typed note never sends by itself. The text tells the lead each answer by title, that accepted suggestions join its queue behind the work in progress, and that answered questions left the queue.
 - An answered question leaves the queue. Before the reply is sent, `sendLeadReply` asks the server to record the revisions it answers (`lead.answer` with `add`, keys `<id>@<at>`), and takes them back out (`remove`) when the send fails, so a failed reply leaves its cards in the queue; a failed record stops the send. `getLeadDigest` hides a question only when its own `<id>@<at>` is in `lead.answered`, on every client; a card the lead asks again gets a new `at` and shows. Each answer in the reply carries its card's `at`, so until the record reaches this client the revisions it sent and the loaded replies hide the same cards: by `<id>@<at>` for a reply with `at`, and by id or title only for older replies sent since the digest's `updatedAt`. Declined suggestions go into `lead.dismissed` as a merge patch of that key only, one write per session at a time (`patchLead`).
 - The draft (picks, notes, an open note field, what was sent) is kept per card revision (`<id>@<at>`) and per suggestion text (`leadDigestDraft.ts`). A digest write that leaves an item as it was, a news line for one, keeps what the user staged for it; an item that changes or leaves loses its part of the draft. While a reply is being sent the draft is not trimmed, because the recorded answers hide their cards before the send finishes and a failed send brings them back with their picks.
 - The click that decides the last open question (a pick or a note-only answer) and the last open suggestion sends the reply, the same rule a chat UI block follows. A note typed before the pick goes with it; a note wanted after a pick is added through Change.
-- A track row (`LeadTrackRow`) shows a state mark, the title with its line muted after it, and the state in words at the end. The state is the child session's own (`useLeadChildren`): a pending permission or question in the child, then a running turn or background work, then the child's last report in `metadata.openchamber.report` (waiting with what it waits for and elapsed minutes of the expected ones, needs the lead, failed, done). The marks are the sidebar's: its activity indicator, its pending-request badges, its failed and finished icons. A track without `sessionId`, or whose session is not in a live store, shows its text alone. A click on a track with a session opens that session. A digest stored before tracks had titles shows each line alone.
+- A track row (`LeadTrackRow`) shows a state mark, the title with its line muted after it, and the state in words at the end. The state is the child session's own (`useLeadChildren`): a pending permission or question in the child, then a running turn or background work, then the child's last report in `metadata.ling.report` (waiting with what it waits for and elapsed minutes of the expected ones, needs the lead, failed, done). The marks are the sidebar's: its activity indicator, its pending-request badges, its failed and finished icons. A track without `sessionId`, or whose session is not in a live store, shows its text alone. A click on a track with a session opens that session. A digest stored before tracks had titles shows each line alone.
 - News lists entries after the user's last own message in the loaded transcript, including a digest reply. When no own message is loaded every entry shows.
 - A digest stored in the earlier shape (`needsYou`, `now`, plain `news` strings) reads into the same model in `lib/sessionLead.ts`: a question becomes a card titled with its text and the id `q-` plus the FNV-1a hash of that text in base 36, a line becomes track `s-<n>` counted from 1, and news take the digest's `updatedAt`. The server derives the same ids, so `lead.answered` matches on both sides.
 
@@ -109,7 +109,7 @@ A cross-worktree worker can load its transcript through its parent's directory w
 
 ### How Overview keeps a direction selected
 
-`LeadScope` keeps the server's direction ID across width changes. The sidebar and inline list open the same detail. Only the server assigns descendants, pools, decisions and evidence. The footer reads the selected scope's live count; its disclosure shows the historical count. Missing measurements use a dash and partial measurements carry an asterisk. An unrelated machine's connection state never qualifies a value.
+`LeadScope` keeps the server's direction ID across width changes. The sidebar and inline list open the same detail. Only the server assigns descendants, squads, decisions and evidence. The footer reads the selected scope's live count; its disclosure shows the historical count. Missing measurements use a dash and partial measurements carry an asterisk. An unrelated machine's connection state never qualifies a value.
 
 `PanelViewHeader` shares the Workflows fit steps. Strategic review lives in the header popover. On Subagents the popover reads the setting without requesting a summary.
 
@@ -133,7 +133,7 @@ Search results belong to the session that opened them. Synchronous closure preve
 
 ### Why route search by focus and not a global chat shortcut
 
-The focused editor retains its own search; an unfocused page routes the shortcut to the last pressed chat column. Disabled search leaves the shortcut alone, and VS Code skips chat search because it has no OpenChamber server index.
+The focused editor retains its own search; an unfocused page routes the shortcut to the last pressed chat column. Disabled search leaves the shortcut alone, and VS Code skips chat search because it has no ling server index.
 
 ### Why share the reply's speech key and not create an automatic-reading key
 
@@ -203,7 +203,7 @@ Virtualized row remounts can cancel a long smooth scroll before its target. Prom
 
 ### Why a published lead reply opens a separate exchange
 
-Chat reads `metadata.openchamber.leadPublished` by assistant ID on both live updates and history loads. Only a successful, finished background answer contributes its text at its original position. A display-only boundary keeps it from replacing the previous direct reply or sharing its copy action. Activity still reads the original transcript once.
+Chat reads `metadata.ling.leadPublished` by assistant ID on both live updates and history loads. Only a successful, finished background answer contributes its text at its original position. A display-only boundary keeps it from replacing the previous direct reply or sharing its copy action. Activity still reads the original transcript once.
 
 Rendered pages and complete UI blocks are addressed to the reader even when the lead stops before publishing text. Project those parts in place under their original message and call IDs so form state survives a view switch. A later publication replaces that projection, and the live tail must never substitute unfiltered parts for it. In lead Chat a settled form stays visible even on a direct turn. A reply block's recorded answer opens a human exchange without a second prompt bubble.
 
@@ -215,7 +215,7 @@ The ordered pass decides who owns the streaming message at its own position. A n
 
 Plain arrows keep native scrolling so the reader can move a few lines within a long answer. The focused transcript handles Alt+Up and Alt+Down before the window shortcut can step files in an open diff panel.
 
-A background report, a dispatched session's result or a workflow report opens a turn of its own, and a prompt another session sent (`metadata.openchamber.promptedBy`, `readPromptOrigin`) arrives as a `user` message, so stepping over `turnIds` stopped at deliveries the user never wrote. The keyboard step and the prompt navigator therefore read one list, `usePromptRail`'s `promptTurnIds` (built by `buildPromptPreviewsByTurnId`), while the timeline keeps grouping by every turn. A delivered prompt stays in the list when the session's prompts are its lead's (`isOperatorChildSession`) or when it is the first prompt loaded, the same rule `planExchanges` uses for the "from session" exchange break, so a session an agent started still has its opening task to jump to. The marker is the server's metadata, never the prompt's text. Reading inside a non-prompt turn counts as sitting between the prompt above and the one below: Alt+Up goes to the prompt above, Alt+Down to the next one, and Alt+Down below the last prompt does nothing instead of jumping back up.
+A background report, a dispatched session's result or a workflow report opens a turn of its own, and a prompt another session sent (`metadata.ling.promptedBy`, `readPromptOrigin`) arrives as a `user` message, so stepping over `turnIds` stopped at deliveries the user never wrote. The keyboard step and the prompt navigator therefore read one list, `usePromptRail`'s `promptTurnIds` (built by `buildPromptPreviewsByTurnId`), while the timeline keeps grouping by every turn. A delivered prompt stays in the list when the session's prompts are its lead's (`isOperatorChildSession`) or when it is the first prompt loaded, the same rule `planExchanges` uses for the "from session" exchange break, so a session an agent started still has its opening task to jump to. The marker is the server's metadata, never the prompt's text. Reading inside a non-prompt turn counts as sitting between the prompt above and the one below: Alt+Up goes to the prompt above, Alt+Down to the next one, and Alt+Down below the last prompt does nothing instead of jumping back up.
 
 ### Why preserve layout capacity and not measure the visible work-status card
 

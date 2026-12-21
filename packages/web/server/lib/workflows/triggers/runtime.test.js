@@ -42,8 +42,8 @@ const setup = async ({ dataDir, project, waits = new Map(), openRuns = async () 
     events,
   });
   const write = async (name, text) => {
-    await fs.mkdir(path.join(directory, '.openchamber', 'workflows'), { recursive: true });
-    await fs.writeFile(path.join(directory, '.openchamber', 'workflows', `${name}.js`), text);
+    await fs.mkdir(path.join(directory, '.ling', 'workflows'), { recursive: true });
+    await fs.writeFile(path.join(directory, '.ling', 'workflows', `${name}.js`), text);
   };
   await triggers.start();
   await triggers.drainAll();
@@ -70,7 +70,7 @@ describe('workflow triggers', () => {
     const valid = [...waits.keys()].at(-1);
     triggers.stop();
     await write('changed', `${EVENT.replace('on-merge', 'changed')}\n`);
-    await fs.unlink(path.join(directory, '.openchamber/workflows/deleted.js'));
+    await fs.unlink(path.join(directory, '.ling/workflows/deleted.js'));
     const restarted = await setup({ dataDir, project: directory, waits });
     expect([...waits.keys()]).toEqual([valid]);
     expect(restarted.startWait).not.toHaveBeenCalled();
@@ -83,7 +83,7 @@ describe('workflow triggers', () => {
     await enable(triggers, directory, 'on-merge');
     const [owner] = waits.keys();
     triggers.stop();
-    const file = path.join(directory, '.openchamber/workflows/on-merge.js');
+    const file = path.join(directory, '.ling/workflows/on-merge.js');
     await fs.unlink(file);
     await fs.mkdir(file);
     const restarted = await setup({ dataDir, project: directory, waits });
@@ -105,7 +105,7 @@ describe('workflow triggers', () => {
     await enable(triggers, directory, 'on-merge');
     const [owner] = waits.keys();
     triggers.stop();
-    const file = path.join(directory, '.openchamber/workflows/on-merge.js');
+    const file = path.join(directory, '.ling/workflows/on-merge.js');
     await fs.unlink(file);
     await fs.mkdir(file);
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
@@ -140,7 +140,7 @@ describe('workflow triggers', () => {
     await write('on-merge', EVENT);
     await enable(triggers, directory, 'on-merge');
     const [owner] = waits.keys();
-    const file = path.join(directory, '.openchamber/workflows/on-merge.js');
+    const file = path.join(directory, '.ling/workflows/on-merge.js');
     await fs.unlink(file);
     await fs.mkdir(file);
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
@@ -174,7 +174,7 @@ describe('workflow triggers', () => {
     counter.open = 1;
     await triggers.receiveWake([...waits.keys()][0], { description: 'PR merged: #4', metadata: { outcome: 'fired' } }, 'wait_1');
     counter.open = 0;
-    const file = path.join(directory, '.openchamber/workflows/on-merge.js');
+    const file = path.join(directory, '.ling/workflows/on-merge.js');
     await fs.unlink(file);
     await fs.mkdir(file);
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
@@ -197,7 +197,7 @@ describe('workflow triggers', () => {
     await enable(triggers, directory, 'on-merge');
     const [owner] = waits.keys();
     triggers.stop();
-    const file = path.join(directory, '.openchamber/workflows/on-merge.js');
+    const file = path.join(directory, '.ling/workflows/on-merge.js');
     await fs.unlink(file);
     await fs.mkdir(file);
     const restarted = await setup({ dataDir, project: directory, waits });
@@ -360,7 +360,7 @@ describe('workflow triggers', () => {
 
     expect(await triggers.receiveWake('ses_someone', { text: '', description: '', metadata: {} }, 'k')).toBe(false);
     waits.delete(owner);
-    const wake = { text: 'x', description: 'PR merged: #4', metadata: { source: 'openchamber-wait', outcome: 'fired', summary: '#4 merged', waitId: 'wait_1' } };
+    const wake = { text: 'x', description: 'PR merged: #4', metadata: { source: 'ling-wait', outcome: 'fired', summary: '#4 merged', waitId: 'wait_1' } };
     expect(await triggers.receiveWake(owner, wake, 'wait_1')).toBe(true);
     await triggers.flush();
     expect(started[0].args).toEqual({ trigger: { kind: 'event', source: 'github/pr-merged', args: { repo: 'o/r' }, outcome: 'fired', summary: '#4 merged', waitId: 'wait_1', description: 'PR merged: #4' } });

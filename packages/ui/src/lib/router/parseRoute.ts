@@ -99,7 +99,7 @@ function parseSettingsPath(params: URLSearchParams): string | null {
     return null;
   }
 
-  if (normalized === 'openchamber' || normalized === 'general' || normalized === 'preferences') {
+  if (normalized === 'ling' || normalized === 'general' || normalized === 'preferences') {
     return 'home';
   }
 

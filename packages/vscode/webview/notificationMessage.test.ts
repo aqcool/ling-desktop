@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import type { AssistantFinish, Message, Part, Session } from '@openchamber/ui/lib/opencode/model';
-import type { MessagePageItem } from '@openchamber/ui/lib/opencode/messagePaging';
-import type { SyncEvent } from '@openchamber/ui/lib/opencode/events';
+import type { AssistantFinish, Message, Part, Session } from '@ling/ui/lib/opencode/model';
+import type { MessagePageItem } from '@ling/ui/lib/opencode/messagePaging';
+import type { SyncEvent } from '@ling/ui/lib/opencode/events';
 import type { FindPageItem } from './notificationMessage';
 
 // See issue #4816: an explicit message id can age past the newest page, and a
@@ -134,7 +134,7 @@ describe('resolveReplyTarget', () => {
     tokens: { input: 0, output: 0, reasoning: 0, cache: { read: 0, write: 0 } },
     time: { created: 1, updated: 1 },
   };
-  const btw: Session = { ...chat, metadata: { openchamber: { kind: 'btw', originalSessionID: 'ses_parent' } } };
+  const btw: Session = { ...chat, metadata: { ling: { kind: 'btw', originalSessionID: 'ses_parent' } } };
 
   test('a /btw reply names no message, so the tap keeps its parent-and-panel landing', async () => {
     const { resolveReplyTarget } = await import('./notificationMessage');

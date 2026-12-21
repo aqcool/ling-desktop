@@ -262,7 +262,7 @@ it('reads stored overview and intervention watches as batch, and an unreadable o
   db.run('INSERT INTO watch_events(owner,id,watch,child,deferred,pending,payload) VALUES(?,?,?,?,0,0,?)',
     ['ses_overview', 'old', 'w', null, JSON.stringify({ id: 'old', at: now, watchId: 'w', source: 'overview', state: 'overview', text: 'Scheduled overview' })]);
   db.run('INSERT INTO watch_deliveries VALUES(?,?,?)', ['queued', 'ses_overview', JSON.stringify({ sessionID: 'ses_overview', id: 'queued', text: 'Queued', description: 'Watch: overview',
-    metadata: { source: 'openchamber-watch', watchId: 'w', batchId: 'queued', count: 0, kind: 'overview' } })]);
+    metadata: { source: 'ling-watch', watchId: 'w', batchId: 'queued', count: 0, kind: 'overview' } })]);
   db.close();
   runtime = start();
   await drained();

@@ -89,7 +89,7 @@ work reads as one stream and folds once, at the answer. The report never joins a
 step that answered (`finish: stop`), even one it was created during: such a
 report is admitted after the answer and wakes the next step, which has to open
 a turn of its own, and folding it into the answer would merge that new work
-into the answered turn. The folded row is a tool part only OpenChamber makes
+into the answered turn. The folded row is a tool part only ling makes
 (`sessionReportPart`), counted as a notice by every reader of
 `isSessionNoticePart`, and it carries the original message so the step draws it
 with the same view as the standalone report line.

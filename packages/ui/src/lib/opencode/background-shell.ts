@@ -93,7 +93,7 @@ export const shellCompletionFailed = (completion: ShellCompletion): boolean => (
 // external: https://github.com/anomalyco/opencode/tree/v2.4.1/packages/core/src/job.ts A cancelled job reports only "Cancelled" (before 2.4.0, removal reported Shell.NotFoundError), so a note saying the user stopped it precedes the cancel.
 
 
-const CANCELLATION_METADATA_KEY = "openchamberShellCancellation"
+const CANCELLATION_METADATA_KEY = "lingShellCancellation"
 
 const cancellationMetadataSchema = z.object({
   [CANCELLATION_METADATA_KEY]: z.union([

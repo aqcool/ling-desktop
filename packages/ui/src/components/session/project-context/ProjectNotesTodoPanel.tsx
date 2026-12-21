@@ -1,5 +1,5 @@
 import React from 'react';
-import { PROJECT_KNOWLEDGE_TABS } from '@openchamber/sdk';
+import { PROJECT_KNOWLEDGE_TABS } from '@ling/sdk';
 
 import { toast } from '@/components/ui';
 import { Icon } from '@/components/icon/Icon';

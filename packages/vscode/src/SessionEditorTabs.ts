@@ -6,7 +6,7 @@ import {
   type VSCodeSessionEditorState,
 } from '../../ui/src/lib/vscodeSessionEditorState';
 
-const scheme = 'openchamber-session';
+const scheme = 'ling-session';
 const statePrefix = 'sessionEditorTab:';
 const recentlyClosedKey = 'recentlyClosedSessionEditorTabs';
 const recentlyClosedLimit = 20;
@@ -21,7 +21,7 @@ const tabResource = (tab: vscode.Tab): vscode.Uri | undefined => {
 type TabDocument = vscode.CustomDocument & { state: VSCodeSessionEditorState };
 
 export class SessionEditorTabs {
-  static readonly viewType = 'openchamber.sessionTab';
+  static readonly viewType = 'ling.sessionTab';
   private readonly opening = new Set<string>();
   private readonly pendingClosed = new Set<string>();
   private retaining = Promise.resolve();
@@ -32,7 +32,7 @@ export class SessionEditorTabs {
     const provider: vscode.CustomReadonlyEditorProvider<TabDocument> = {
       openCustomDocument: (uri) => {
         const state = this.read(uri);
-        if (!state) throw new Error('Missing OpenChamber session tab state');
+        if (!state) throw new Error('Missing ling session tab state');
         return { uri, state, dispose() {} };
       },
       resolveCustomEditor: (document, panel) => resolve(document.uri, document.state, panel),
@@ -47,7 +47,7 @@ export class SessionEditorTabs {
       }
       if (!this.pendingClosed.size) return;
       this.retaining = this.retaining.then(() => this.retainClosedTabs())
-        .catch(() => console.warn('[OpenChamber] Could not prune closed session tabs'));
+        .catch(() => console.warn('[ling] Could not prune closed session tabs'));
       return this.retaining;
     });
     return { dispose: () => { tabs.dispose(); editor.dispose(); } };
@@ -99,7 +99,7 @@ export class SessionEditorTabs {
 
   async create(state: VSCodeSessionEditorState, title: string): Promise<vscode.Uri> {
     const label = title.replace(/[/\\]/g, '∕').slice(0, 200);
-    const uri = vscode.Uri.from({ scheme, authority: randomUUID(), path: `/openchamber-session-editor/${label}` });
+    const uri = vscode.Uri.from({ scheme, authority: randomUUID(), path: `/ling-session-editor/${label}` });
     const column = vscode.window.tabGroups.activeTabGroup.viewColumn;
     const key = stateKey(uri);
     this.opening.add(key);

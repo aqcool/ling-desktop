@@ -1,8 +1,8 @@
-import { applyVSCodeSessionNavigation, vscodeSessionNavigationSchema } from '@openchamber/ui/apps/vscodeSessionNavigation';
-import { requestVSCodeTrustReview, vscodeTrustReviewSchema } from '@openchamber/ui/apps/vscodeTrustReview';
-import { requestMessageFocus } from '@openchamber/ui/lib/router/messageFocus';
-import { hostViewerStateSchema, reportHostViewerState } from '@openchamber/ui/lib/surfaceAttention';
-import { useUIStore } from '@openchamber/ui/stores/useUIStore';
+import { applyVSCodeSessionNavigation, vscodeSessionNavigationSchema } from '@ling/ui/apps/vscodeSessionNavigation';
+import { requestVSCodeTrustReview, vscodeTrustReviewSchema } from '@ling/ui/apps/vscodeTrustReview';
+import { requestMessageFocus } from '@ling/ui/lib/router/messageFocus';
+import { hostViewerStateSchema, reportHostViewerState } from '@ling/ui/lib/surfaceAttention';
+import { useUIStore } from '@ling/ui/stores/useUIStore';
 import { z } from 'zod';
 import { onCommand } from './api/bridge';
 

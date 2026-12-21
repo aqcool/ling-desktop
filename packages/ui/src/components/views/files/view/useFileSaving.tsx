@@ -136,14 +136,17 @@ export function useFileSaving({ canvasState, diagram, draft, fileDocument, scope
     diagramSavedXmlRef.current = editorContent;
     setDraftContent(editorContent);
     return editorContent;
-  }, []);
+  }, [
+    diagramSavedXmlRef, diagramXmlRef, lastLoadedFileContentRef, lastLoadedFileRevisionRef, selectedFilePathRef,
+    setCanvasRemountNonce, setDraftContent, setFileContent, setFileContentRevision, setLoadedFileLineEnding,
+  ]);
 
   const editDraft = React.useCallback((next: string) => {
     setDraftContent(next);
     if (!loadedFilePath || loadedFilePath !== selectedFile?.path) return;
     if (next === fileContent) discardFileDrafts([loadedFilePath]);
     else keepFileDraft(loadedFilePath, { draft: next, lineEnding: loadedFileLineEnding, encoding: loadedFileEncoding });
-  }, [fileContent, loadedFileEncoding, loadedFileLineEnding, loadedFilePath, selectedFile?.path]);
+  }, [fileContent, loadedFileEncoding, loadedFileLineEnding, loadedFilePath, selectedFile?.path, setDraftContent]);
 
   const afterFileWritten = React.useCallback(async (path: string) => {
     if (root && isPathWithinRoot(path, root)) {
@@ -207,7 +210,7 @@ export function useFileSaving({ canvasState, diagram, draft, fileDocument, scope
   const recordWrittenStat = React.useCallback(async (path: string) => {
     const stat = await readFileStat(path).catch(() => null);
     if (stat) lastLoadedFileStatRef.current = stat;
-  }, [readFileStat]);
+  }, [readFileStat, lastLoadedFileStatRef]);
 
   const saveDraft = React.useCallback(async () => {
     if (!selectedFile || !files.writeFile) {
@@ -307,7 +310,13 @@ export function useFileSaving({ canvasState, diagram, draft, fileDocument, scope
     } finally {
       setIsSaving(false);
     }
-  }, [afterFileWritten, applyLoadedTextContent, contentDetectedBinary, draftContent, canvasDirty, fileContent, fileLoading, files, isDirty, loadedFileEncoding, loadedFileLineEnding, loadedFilePath, recordWrittenStat, root, selectedFile, t]);
+  }, [
+    afterFileWritten, applyLoadedTextContent, contentDetectedBinary, draftContent, canvasDirty, fileContent,
+    fileLoading, files, isDirty, loadedFileEncoding, loadedFileLineEnding, loadedFilePath, recordWrittenStat,
+    selectedFile, t, binaryCanvasRef, canvasEditorRef, diagramSavedXmlRef, diagramXmlRef, lastLoadedFileContentRef,
+    lastLoadedFileRevisionRef, lastLoadedFileStatRef, pendingPathMoveRef, setCanvasDirty, setFileContent,
+    setIsSaving,
+  ]);
 
   React.useEffect(() => {
     if (autoSaveEnabled) {
@@ -319,7 +328,7 @@ export function useFileSaving({ canvasState, diagram, draft, fileDocument, scope
       clearTimeout(autoSaveTimerRef.current);
       autoSaveTimerRef.current = null;
     }
-  }, [autoSaveEnabled]);
+  }, [autoSaveEnabled, autoSaveTimerRef, setAutoSaveStatus]);
 
   const AUTO_SAVE_DELAY = 1500;
 
@@ -361,11 +370,15 @@ export function useFileSaving({ canvasState, diagram, draft, fileDocument, scope
         autoSaveTimerRef.current = null;
       }
     };
-  }, [autoSaveEnabled, contentDetectedBinary, draftContent, fileContent, fileLoading, isDirty, loadedFilePath, selectedFile, files.writeFile, isSaving, saveDraft]);
+  }, [
+    autoSaveEnabled, contentDetectedBinary, draftContent, fileContent, fileLoading, isDirty, loadedFilePath,
+    selectedFile, files.writeFile, isSaving, saveDraft, autoSaveTimerRef, binaryCanvasRef, canvasLastEditAtRef,
+    setAutoSaveStatus,
+  ]);
 
   React.useEffect(() => {
     setAutoSaveStatus('idle');
-  }, [selectedFile?.path]);
+  }, [selectedFile?.path, setAutoSaveStatus]);
 
   const saveNow = React.useCallback(() => {
     if (autoSaveTimerRef.current) {
@@ -379,7 +392,7 @@ export function useFileSaving({ canvasState, diagram, draft, fileDocument, scope
         setTimeout(() => setAutoSaveStatus('idle'), 2000);
       });
     }
-  }, [isSaving, saveDraft]);
+  }, [isSaving, saveDraft, autoSaveTimerRef, setAutoSaveStatus]);
 
   return {
   readFile, readFileStat, isDirty, applyLoadedTextContent, editDraft, saveDraft, saveKeptDraft, saveDraftsLeftBehind, AUTO_SAVE_DELAY, saveNow,

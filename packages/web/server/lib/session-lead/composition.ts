@@ -7,14 +7,14 @@ import { createGuestAgentContext } from '../guests/agent-context.js';
 import { hasAvailableGuestIcon } from '../guests/catalog.js';
 import { createGuestInstructions } from '../guests/instructions.js';
 import { extensionsPersistPath } from '../guests/persist.js';
-import { OpenChamberControlError } from '../openchamber-control/error.js';
+import { LingControlError } from '../ling-control/error.js';
 import { isString, isRecord } from '../shared/guards.js';
 import type { createSessionIndexRuntime } from '../session-index/runtime.js';
 import type { createDispatchResultsRuntime } from '../dispatch-results/runtime.js';
-import type { createPoolServer } from '../pools/server.js';
+import type { createSquadServer } from '../squads/server.js';
 import type { GlobalMessageStreamHub } from '../event-stream/global-hub.js';
 import type { QuietCompaction } from '../event-stream/quiet-compaction.js';
-import type { SessionMetadata, MetadataDecider } from '../openchamber-sessions/session-metadata-store.js';
+import type { SessionMetadata, MetadataDecider } from '../ling-sessions/session-metadata-store.js';
 
 type Knowledge = Parameters<typeof createManagedSessionKnowledgeRuntime>[0];
 type Lead = Parameters<typeof createSessionLeadServer>[0];
@@ -24,12 +24,12 @@ const remoteTeamEvents = new Set(['session.created', 'session.updated', 'session
 type Context = Pick<Knowledge, 'hasProjectActions' | 'isManagedOpenCode' | 'readExternalBridgeToken' | 'readSettings'
   | 'projectContextRuntime' | 'agentMemoryRuntime' | 'resolveProjectId' | 'isAgentMemoryEnabled' | 'isWorkflowToolEnabled'
   | 'hasMachinesForAgents' | 'openCodeSessionClient'>;
-export type LeadPools = Pick<ReturnType<typeof createPoolServer>, 'list' | 'details' | 'executing' | 'openStatuses'>;
+export type LeadSquads = Pick<ReturnType<typeof createSquadServer>, 'list' | 'details' | 'executing' | 'openStatuses'>;
 export type LeadResults = Pick<ReturnType<typeof createDispatchResultsRuntime>, 'load' | 'pending' | 'register'>;
 interface Options extends Pick<Lead, 'dataDir' | 'readArchiveOverlay' | 'runInArchiveQueue' | 'readWorkflowSettings'
   | 'readInstanceSettings' | 'readOverviewLocale' | 'buildOpenCodeUrl' | 'getOpenCodeAuthHeaders' | 'resolveSessionDirectory'
   | 'executeControl' | 'readWatch' | 'pendingRequests' | 'hide'> {
-  pools: () => LeadPools;
+  squads: () => LeadSquads;
   dispatchResults: () => LeadResults;
   context: Context;
   index: () => Index;
@@ -41,7 +41,7 @@ interface Options extends Pick<Lead, 'dataDir' | 'readArchiveOverlay' | 'runInAr
 }
 
 export const createSessionContext = ({
-  context, index, pools, dispatchResults, broadcast, readStoredSessionMetadata, updateSessionMetadataWith, persistSessionMetadataPatch, ...lead
+  context, index, squads, dispatchResults, broadcast, readStoredSessionMetadata, updateSessionMetadataWith, persistSessionMetadataPatch, ...lead
 }: Options) => {
   const { dataDir, buildOpenCodeUrl, getOpenCodeAuthHeaders } = lead;
   const guestInstructions = createGuestInstructions({ dataDir });
@@ -50,10 +50,10 @@ export const createSessionContext = ({
   const sessionLead = createSessionLeadServer({
     ...lead,
     broadcast,
-    listPools: (owner) => pools().list(owner),
-    readPool: (...args) => pools().details(...args),
-    executing: (poolId) => pools().executing(poolId),
-    readPoolStatus: (owner) => pools().openStatuses(owner),
+    listSquads: (owner) => squads().list(owner),
+    readSquad: (...args) => squads().details(...args),
+    executing: (squadId) => squads().executing(squadId),
+    readSquadStatus: (owner) => squads().openStatuses(owner),
     readWaits: async () => {
       await dispatchResults().load();
       return dispatchResults().pending();
@@ -71,7 +71,7 @@ export const createSessionContext = ({
     readSessionMetadata: readStoredSessionMetadata,
     updateMetadata: (id, decide, directory) => updateSessionMetadataWith(id, decide, { directory }),
     hasAvailableIcon: (extensionId, packId, iconId) => hasAvailableGuestIcon(persistPath, extensionId, packId, iconId),
-    createError: (message, status) => new OpenChamberControlError(message, status),
+    createError: (message, status) => new LingControlError(message, status),
     isSessionWarm: (id, lifetime) => sessionWarmingRuntime.isSessionWarm(id, lifetime),
   });
   const sessionKnowledgeRuntime = createManagedSessionKnowledgeRuntime({
@@ -102,7 +102,7 @@ export const createSessionContext = ({
       if (isRecord(payload) && payload.type === 'experimental.job.updated') sessionLead.job(payload, nodeId ?? undefined);
       if (isRecord(payload) && payload.type === 'session.inbox.enqueued') sessionLead.onInbox(payload, nodeId ?? undefined);
       if (!nodeId) return;
-      if (isRecord(payload) && payload.type === 'openchamber:node-stream' && isRecord(payload.properties)
+      if (isRecord(payload) && payload.type === 'ling:node-stream' && isRecord(payload.properties)
         && payload.properties.state === 'disconnected') sessionLead.dropNode(nodeId);
       for (const event of translated()) {
         if (!remoteTeamEvents.has(event.type)) continue;

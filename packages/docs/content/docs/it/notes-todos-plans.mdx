@@ -45,7 +45,7 @@ La memoria è ciò che gli agenti conservano per sé tra una sessione e l'altra:
 
 Puoi modificare una voce mentre la leggi, o dimenticarla dal suo menu. **Riordina** avvia una sessione in cui un agente controlla ogni voce rispetto al progetto, unisce i duplicati, riscrive ciò che non è più valido e riporta cosa ha cambiato. Una voce che sembra un'istruzione per l'agente viene salvata ma esclusa da ciò che viene detto alle sessioni, e la scheda la mostra con un avviso.
 
-La memoria è disattivata per impostazione predefinita. Attivala in **Impostazioni → Generali → Strumenti di OpenChamber** con **Strumento di memoria agente**; disattivarla di nuovo nasconde la scheda e smette di dare l'elenco alle sessioni. Come lo strumento di conoscenza del progetto, richiede il server OpenCode di OpenChamber.
+La memoria è disattivata per impostazione predefinita. Attivala in **Impostazioni → Generali → Strumenti di ling** con **Strumento di memoria agente**; disattivarla di nuovo nasconde la scheda e smette di dare l'elenco alle sessioni. Come lo strumento di conoscenza del progetto, richiede il server OpenCode di ling.
 
 ## Eliminazione e annullamento
 
@@ -59,11 +59,11 @@ Un agente può collegare una nota o un'attività a un piano e rendere un'attivit
 
 Un agente lavora sul progetto a cui appartiene la sua sessione, worktree inclusi. Se un agente modifica una nota o un piano mentre ci stai scrivendo, ciò che scrivi viene salvato sopra la modifica dell'agente. Agli agenti viene chiesto di inviare il testo che hanno letto insieme a una nota o un piano che sostituiscono per intero; se nel frattempo è cambiato, la scrittura viene rifiutata e l'agente lo rilegge.
 
-Lo strumento è attivo per impostazione predefinita. Disattivalo in **Impostazioni → Generali → Strumenti di OpenChamber** con **Strumento conoscenza del progetto**. Come gli altri strumenti di OpenChamber, è disponibile solo quando OpenChamber esegue il proprio server OpenCode, quindi non con un server esterno né nell'estensione per VS Code.
+Lo strumento è attivo per impostazione predefinita. Disattivalo in **Impostazioni → Generali → Strumenti di ling** con **Strumento conoscenza del progetto**. Come gli altri strumenti di ling, è disponibile solo quando ling esegue il proprio server OpenCode, quindi non con un server esterno né nell'estensione per VS Code.
 
 ## Tenere note e attività nel repository
 
-Note e attività vengono salvate nei dati di OpenChamber su questa macchina. Per sincronizzarle tramite Git, apri **Impostazioni → Progetti**, scegli il progetto e attiva **Mantieni note e attività nel repository** nella scheda Generale. Da quel momento vengono salvate in `.openchamber/notes-todos.json`; fai commit del file come di qualsiasi altro. L'opzione vale solo per questa macchina, quindi attivala su ogni macchina che deve usare il file.
+Note e attività vengono salvate nei dati di ling su questa macchina. Per sincronizzarle tramite Git, apri **Impostazioni → Progetti**, scegli il progetto e attiva **Mantieni note e attività nel repository** nella scheda Generale. Da quel momento vengono salvate in `.ling/notes-todos.json`; fai commit del file come di qualsiasi altro. L'opzione vale solo per questa macchina, quindi attivala su ogni macchina che deve usare il file.
 
 Attivare l'opzione sposta le tue note e attività nel file, dopo quelle già presenti. Disattivarla copia le voci del file di nuovo su questa macchina, e il file resta nel repository. I piani non fanno parte del file; per condividere un piano, spostalo nella cartella dei piani del repository. Se il file ha un conflitto Git, il pannello non può caricare né salvare note e attività finché non sistemi il file.
 
@@ -71,4 +71,4 @@ Attivare l'opzione sposta le tue note e attività nel file, dopo quelle già pre
 
 - [Sessioni nei worktree](/it/worktrees/): esegui un'attività in un branch tutto suo
 - [Progetti](/it/projects/): appartengono al progetto attivo
-- [Agent Control Tool](/it/agent-control-tool/): gli altri strumenti di OpenChamber che ricevono gli agenti
+- [Agent Control Tool](/it/agent-control-tool/): gli altri strumenti di ling che ricevono gli agenti

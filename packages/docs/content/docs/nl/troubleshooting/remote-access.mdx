@@ -5,12 +5,12 @@ description: Los problemen op met tunnels, remote-instanties en toegang vanaf ee
 
 # Toegang op afstand
 
-Kunt u OpenChamber niet bereiken vanaf uw telefoon of een andere computer? De oplossing hangt af van de gebruikte verbinding.
+Kunt u ling niet bereiken vanaf uw telefoon of een andere computer? De oplossing hangt af van de gebruikte verbinding.
 
 ## Controleer eerst de basis
 
-- open `http://localhost:3000` op de computer waarop OpenChamber draait; mislukt dat, dan ligt het niet aan de toegang op afstand. Zie [Verbinding met OpenCode](/nl/troubleshooting/opencode-connection/).
-- controleer met `openchamber status` of de server draait
+- open `http://localhost:3000` op de computer waarop ling draait; mislukt dat, dan ligt het niet aan de toegang op afstand. Zie [Verbinding met OpenCode](/nl/troubleshooting/opencode-connection/).
+- controleer met `ling status` of de server draait
 
 ## Een gekoppeld apparaat verbindt niet
 
@@ -23,7 +23,7 @@ Zie [Een apparaat verbinden](/nl/connect-devices/) en [Privérelay](/nl/private-
 
 ## Een tunnellink werkt niet
 
-- voer `openchamber tunnel status --all` uit
+- voer `ling tunnel status --all` uit
 - herstart de tunnel vanuit dezelfde instantie en op dezelfde poort
 - maak een nieuwe verbindingslink als de vorige al is gebruikt
 
@@ -31,7 +31,7 @@ Zie [Tunnels](/nl/tunnels/) voor de volledige inrichting.
 
 ## Een machine verbindt niet
 
-Probeer opnieuw bij **Instellingen → Machines**. Als de toegang is ingetrokken, koppel de machine opnieuw. Bij een [SSH-verbinding](/nl/ssh-hosts-proxying/) in de desktopapp noemt OpenChamber de mislukte stap:
+Probeer opnieuw bij **Instellingen → Machines**. Als de toegang is ingetrokken, koppel de machine opnieuw. Bij een [SSH-verbinding](/nl/ssh-hosts-proxying/) in de desktopapp noemt ling de mislukte stap:
 
 - **authenticatie:** uw SSH- of interfacewachtwoord is geweigerd; voer het opnieuw in
 - **installeren of starten:** de server kon op de andere computer niet worden ingericht of gestart; controleer de vereisten op die computer
@@ -39,7 +39,7 @@ Probeer opnieuw bij **Instellingen → Machines**. Als de toegang is ingetrokken
 
 ## Achter uw eigen server
 
-Gebruikt u een reverse proxy en laadt OpenChamber onvolledig of maakt het geen verbinding? Zie [Reverse proxy](/nl/reverse-proxy/).
+Gebruikt u een reverse proxy en laadt ling onvolledig of maakt het geen verbinding? Zie [Reverse proxy](/nl/reverse-proxy/).
 
 ## Zie ook
 

@@ -10,16 +10,16 @@ import { createTunnelAuth } from '../tunnels/tunnel-auth.js';
 import { registerAccountLoginRoutes, safeReturnPath } from './account-login.js';
 import { createApiAuthGate } from '../server-frame/api-auth-gate.js';
 import { clientConnections } from '../client-auth/client-connections.js';
-import { createBrowserDevices } from '../openchamber-account/browser-devices.js';
-import { createLiveMembers } from '../openchamber-account/live-members.js';
-import { endRemovedMembers } from '../openchamber-account/server.js';
-import { browserLoginMessage, keyId, toBase64Url } from '@openchamber/account-core';
+import { createBrowserDevices } from '../ling-account/browser-devices.js';
+import { createLiveMembers } from '../ling-account/live-members.js';
+import { endRemovedMembers } from '../ling-account/server.js';
+import { browserLoginMessage, keyId, toBase64Url } from '@ling/account-core';
 
-const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-account-login-test-'));
+const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-account-login-test-'));
 let createUiAuth;
 
 beforeAll(async () => {
-  process.env.OPENCHAMBER_DATA_DIR = dataDir;
+  process.env.LING_DATA_DIR = dataDir;
   process.env.OPENCODE_JWT_SECRET = 'account-login-test-secret';
   ({ createUiAuth } = await import('./ui-auth.js'));
 });

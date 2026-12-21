@@ -73,11 +73,11 @@ function assertProcessFailure(value: unknown): asserts value is { message?: unkn
 export const SERVER_SHUTDOWN_GRACE_MS = 30_000;
 
 async function getPidFilePath(port: number) {
-  return path.join(getRunDir(), `openchamber-${port}.pid`);
+  return path.join(getRunDir(), `ling-${port}.pid`);
 }
 
 async function getInstanceFilePath(port: number | undefined) {
-  return path.join(getRunDir(), `openchamber-${port}.json`);
+  return path.join(getRunDir(), `ling-${port}.json`);
 }
 
 function readPidFile(pidFilePath: string) {
@@ -186,19 +186,19 @@ function readProcessCmdline(pid: number) {
   return null;
 }
 
-function isOpenchamberCmdline(cmdline: string | null) {
+function isLingCmdline(cmdline: string | null) {
   if (!isProcessText(cmdline) || cmdline.length === 0) {
     return false;
   }
-  return cmdline.toLowerCase().includes('openchamber');
+  return cmdline.toLowerCase().includes('ling');
 }
 
-function isOpenchamberProcessRunning(pid: number) {
-  const state = getOpenchamberProcessState(pid);
+function isLingProcessRunning(pid: number) {
+  const state = getLingProcessState(pid);
   return state === 'matched' || state === 'unknown';
 }
 
-function getOpenchamberProcessState(pid: number, options: ProcessStateOptions = {}) {
+function getLingProcessState(pid: number, options: ProcessStateOptions = {}) {
   const checkProcessRunning = options.isProcessRunning !== undefined
     ? options.isProcessRunning
     : isProcessRunning;
@@ -213,10 +213,10 @@ function getOpenchamberProcessState(pid: number, options: ProcessStateOptions = 
   if (cmdline === null) {
     return 'unknown';
   }
-  return isOpenchamberCmdline(cmdline) ? 'matched' : 'mismatched';
+  return isLingCmdline(cmdline) ? 'matched' : 'mismatched';
 }
 
-function hasOpenchamberRuntimeInfo(info: unknown): info is { runtime: string } {
+function hasLingRuntimeInfo(info: unknown): info is { runtime: string } {
   return hasRuntimeField(info) && isProcessText(info.runtime) && info.runtime.length > 0;
 }
 
@@ -338,10 +338,10 @@ export {
   writeInstanceOptions,
   removeInstanceFile,
   isProcessRunning,
-  isOpenchamberCmdline,
-  isOpenchamberProcessRunning,
-  getOpenchamberProcessState,
-  hasOpenchamberRuntimeInfo,
+  isLingCmdline,
+  isLingProcessRunning,
+  getLingProcessState,
+  hasLingRuntimeInfo,
   terminateProcessTree,
   stopInstanceProcess,
 };

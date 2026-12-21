@@ -49,7 +49,7 @@ interface OpenCodeHeaders extends Record<string, string> {
 }
 
 export interface SessionTodosEvent {
-  type: 'openchamber:session-todos';
+  type: 'ling:session-todos';
   properties: {
     revision: number;
     sessionId: string | null;
@@ -293,7 +293,7 @@ export const createSessionTodosRuntime = ({
 
   const announce = (sessionId: string, directory: string, todos: SessionTodo[] | null) => {
     revision += 1;
-    broadcast({ type: 'openchamber:session-todos', properties: { revision, sessionId, directory, todos } });
+    broadcast({ type: 'ling:session-todos', properties: { revision, sessionId, directory, todos } });
   };
 
   const trim = () => {
@@ -383,7 +383,7 @@ export const createSessionTodosRuntime = ({
           observed.delete(directory);
         }
         revision += 1;
-        broadcast({ type: 'openchamber:session-todos', properties: { revision, sessionId: null, directory: directory || null, todos: null } });
+        broadcast({ type: 'ling:session-todos', properties: { revision, sessionId: null, directory: directory || null, todos: null } });
         return;
       default:
     }
@@ -398,7 +398,7 @@ export const createSessionTodosRuntime = ({
       if (record.verified) records.set(sessionId, { ...record, verified: false, generation: ++generation });
     }
     revision += 1;
-    broadcast({ type: 'openchamber:session-todos', properties: { revision, sessionId: null, directory: null, todos: null } });
+    broadcast({ type: 'ling:session-todos', properties: { revision, sessionId: null, directory: null, todos: null } });
   };
 
 

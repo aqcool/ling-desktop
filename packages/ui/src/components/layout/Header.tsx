@@ -28,10 +28,10 @@ import { archiveUndoToastOptions, collectSessionSubtreeIds } from '@/components/
 import { streamPerfCount } from '@/stores/utils/streamDebug';
 
 import { useDesktopWindowControlsLayout } from '@/hooks/useDesktopWindowControlsLayout';
-import { WindowsWindowControls } from '@/components/desktop/WindowsWindowControls';
 import { useDeviceInfo, useTabletStandalonePwaRuntime } from '@/lib/device';
 import { cn } from '@/lib/utils';
 import { useKeybinds } from '@/hooks/useKeybind';
+import { useWorkStatusToggle } from './useWorkStatusToggle';
 
 import { nodeIdOfLocation, spaceIdOfLocation } from '@/lib/locations/location';
 import { useDraftRemoteTarget } from '@/lib/locations/useDraftRemoteTarget';
@@ -44,12 +44,11 @@ import { MoveSessionDialog } from '@/components/session/MoveSessionDialog';
 import { HeaderSessionActionsMenuItems } from './HeaderSessionActionsMenuItems';
 import { dropdownSessionMenuSlots } from '@/components/session/sidebar/sessions/sessionMenuSlots';
 import { useSessionMarkdownExport } from '@/components/session/sidebar/sessions/useSessionMarkdownExport';
-import { HeaderContextUsage } from './HeaderContextUsage';
 import { HeaderProjectControls } from './HeaderProjectControls';
 import { DESKTOP_HEADER_ICON_BUTTON_CLASS, DESKTOP_HEADER_QUIET_ICON_BUTTON_CLASS } from './headerIconButtonClass';
 import { canUseElectronDesktopIPC, getMiniChatRuntimeArgs, invokeDesktop, isDesktopShell, isVSCodeRuntime, startDesktopWindowDrag } from '@/lib/desktop';
 import { Icon } from "@/components/icon/Icon";
-import { getInlineStartSide, useI18n } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18n';
 import { useShallow } from 'zustand/react/shallow';
 import { toast } from '@/components/ui';
 import { handleSessionRenameKeyDown } from '@/components/session/sessionRenameKeyboard';
@@ -124,14 +123,14 @@ export const Header: React.FC = () => {
     return /Macintosh|Mac OS X/.test(navigator.userAgent || '');
   }, []);
 
-  const { usesFramelessChrome, side: windowControlsSide } = useDesktopWindowControlsLayout();
+  const { usesFramelessChrome } = useDesktopWindowControlsLayout();
 
   const macosMajorVersion = React.useMemo(() => {
     if (typeof window === 'undefined') {
       return null;
     }
 
-    const injected = (window as unknown as { __OPENCHAMBER_MACOS_MAJOR__?: unknown }).__OPENCHAMBER_MACOS_MAJOR__;
+    const injected = (window as unknown as { __LING_MACOS_MAJOR__?: unknown }).__LING_MACOS_MAJOR__;
     if (typeof injected === 'number' && Number.isFinite(injected) && injected > 0) {
       return injected;
     }
@@ -162,21 +161,7 @@ export const Header: React.FC = () => {
   const isVSCode = React.useMemo(() => isVSCodeRuntime(), []);
   const shortcutOverrides = useUIStore((state) => state.shortcutOverrides);
   const workStatusPanelVisible = useUIStore((state) => state.workStatusPanelVisible);
-  const workStatusPanelEnabled = useUIStore((state) => state.workStatusPanelEnabled);
-  const setWorkStatusPanelEnabled = useUIStore((state) => state.setWorkStatusPanelEnabled);
-  const workStatusPanelFits = useUIStore((state) => state.workStatusPanelFits);
-  const workStatusOverlayOpen = useUIStore((state) => state.workStatusOverlayOpen);
-  const setWorkStatusOverlayOpen = useUIStore((state) => state.setWorkStatusOverlayOpen);
-
-  const workStatusPanelShownInline = workStatusPanelEnabled && workStatusPanelFits;
-  const workStatusToggleActive = workStatusPanelShownInline || workStatusOverlayOpen;
-  const handleWorkStatusToggle = React.useCallback(() => {
-    if (workStatusPanelEnabled && !workStatusPanelFits) {
-      setWorkStatusOverlayOpen(!workStatusOverlayOpen);
-      return;
-    }
-    setWorkStatusPanelEnabled(!workStatusPanelEnabled);
-  }, [setWorkStatusOverlayOpen, setWorkStatusPanelEnabled, workStatusOverlayOpen, workStatusPanelEnabled, workStatusPanelFits]);
+  const workStatus = useWorkStatusToggle(!isMobile && !isVSCode);
 
 
 
@@ -537,7 +522,6 @@ export const Header: React.FC = () => {
   const isRtl = direction === 'rtl';
   const titlebarStartInset = isRtl ? titlebarRightInset : titlebarLeftInset;
   const titlebarEndInset = isRtl ? titlebarLeftInset : titlebarRightInset;
-  const endEdgeOwnedByInWindowControls = usesFramelessChrome && windowControlsSide !== getInlineStartSide(direction);
 
   useEffect(() => {
     if (typeof document === 'undefined') {
@@ -578,11 +562,11 @@ export const Header: React.FC = () => {
     };
 
     void syncFullscreenState();
-    window.addEventListener('openchamber:window-resized', onResize);
+    window.addEventListener('ling:window-resized', onResize);
 
     return () => {
       disposed = true;
-      window.removeEventListener('openchamber:window-resized', onResize);
+      window.removeEventListener('ling:window-resized', onResize);
     };
   }, [isDesktopApp, isMacPlatform]);
 
@@ -617,11 +601,11 @@ export const Header: React.FC = () => {
     }
 
     const style: React.CSSProperties = { minHeight: height, height };
-    if (!endEdgeOwnedByInWindowControls && (!sizesItsOwnHeader || isRtl)) {
+    if (!sizesItsOwnHeader || isRtl) {
       style.paddingInlineEnd = titlebarEndInset;
     }
     return style;
-  }, [endEdgeOwnedByInWindowControls, isDesktopApp, isRtl, isVSCode, titlebarEndInset, titlebarMinHeight, usesFramelessChrome]);
+  }, [isDesktopApp, isRtl, isVSCode, titlebarEndInset, titlebarMinHeight, usesFramelessChrome]);
 
   const publishedHeaderHeightRef = React.useRef<number | null>(null);
   const publishHeaderHeight = React.useCallback((height: number | undefined) => {
@@ -745,8 +729,7 @@ export const Header: React.FC = () => {
     <div
       onMouseDown={handleDragStart}
       className={cn(
-        'app-region-drag relative flex h-11 select-none items-center',
-        endEdgeOwnedByInWindowControls ? 'pe-0' : 'pe-2.5',
+        'app-region-drag relative flex h-11 select-none items-center pe-2.5',
         macosHeaderSizeClass
       )}
       style={headerChromeStyle}
@@ -976,10 +959,7 @@ export const Header: React.FC = () => {
 
         <div className="flex shrink-0 items-center gap-2">
           {!isVSCode && !activeSurfaceHeader ? (
-            <>
-              <HeaderContextUsage buttonClassName={DESKTOP_HEADER_ICON_BUTTON_CLASS} />
-              <HeaderProjectControls buttonClassName={DESKTOP_HEADER_QUIET_ICON_BUTTON_CLASS} />
-            </>
+            <HeaderProjectControls buttonClassName={DESKTOP_HEADER_QUIET_ICON_BUTTON_CLASS} />
           ) : null}
           {showMiniChatHeaderAction ? (
             <Tooltip>
@@ -1004,36 +984,28 @@ export const Header: React.FC = () => {
                 <button
                   type="button"
                   data-work-status-toggle="true"
-                  aria-pressed={workStatusToggleActive}
+                  aria-pressed={workStatus.active}
                   aria-label={t('header.workStatusPanel.toggleAria')}
-                  onClick={handleWorkStatusToggle}
+                  onClick={workStatus.toggle}
                   className={cn(
                     DESKTOP_HEADER_QUIET_ICON_BUTTON_CLASS,
-                    workStatusToggleActive && 'oc-selected text-interactive-selection-foreground hover:text-interactive-selection-foreground',
+                    workStatus.active && 'oc-selected text-interactive-selection-foreground hover:text-interactive-selection-foreground',
                   )}
                 >
                   <Icon name="panel-card" className="h-4 w-4" />
                 </button>
               </TooltipTrigger>
               <TooltipContent side="bottom">
-                {workStatusPanelEnabled && !workStatusPanelFits
-                  ? (workStatusOverlayOpen
-                    ? t('header.workStatusPanel.hide')
-                    : t('header.workStatusPanel.showOverlay'))
-                  : workStatusPanelEnabled
-                    ? t('header.workStatusPanel.hide')
-                    : t('header.workStatusPanel.show')}
+                <TooltipLabelWithShortcut label={workStatus.label} shortcut={workStatus.shortcut} />
               </TooltipContent>
             </Tooltip>
           ) : null}
-
-          <WindowsWindowControls visible={endEdgeOwnedByInWindowControls} position={windowControlsSide} />
         </div>
       </div>
     </div>
   );
 
-  const headerClassName = 'header-safe-area relative z-10';
+  const headerClassName = 'header-safe-area relative z-10 shrink-0';
 
   return (
     <>

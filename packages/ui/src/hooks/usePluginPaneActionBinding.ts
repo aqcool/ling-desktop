@@ -1,4 +1,4 @@
-import type { GuestActionItem } from '@openchamber/sdk';
+import type { GuestActionItem } from '@ling/sdk';
 
 import { useChatSessionSelection } from '@/components/chat/chatColumnSession';
 

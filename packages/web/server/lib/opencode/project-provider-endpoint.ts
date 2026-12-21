@@ -13,7 +13,7 @@ export async function projectProviderEndpoint(directory: string, providerId: str
   const credentials = (await source.list()).filter((entry) => entry.integrationID === providerId && entry.active);
   const credential = credentials[0];
   if (credentials.length !== 1 || credential?.value.type !== 'key') return null;
-  const root = path.join(process.env.OPENCHAMBER_DATA_DIR || path.join(os.homedir(), '.config', 'openchamber'), 'project-provider-endpoints');
+  const root = path.join(process.env.LING_DATA_DIR || path.join(os.homedir(), '.config', 'ling'), 'project-provider-endpoints');
   const file = path.join(root, digest([fs.realpathSync(directory), providerId]));
   const endpoint = digest([credential.id, url]);
   return {

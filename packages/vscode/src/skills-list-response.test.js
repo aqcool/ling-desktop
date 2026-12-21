@@ -8,7 +8,7 @@ import { buildSkillsListResponse } from './skills-list-response';
 
 describe('VS Code skill list response', () => {
   test('reports the .claude switch from the managed OpenCode environment, and none for a server it did not start', () => {
-    const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-vscode-skill-list-')));
+    const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ling-vscode-skill-list-')));
     try {
       expect(buildSkillsListResponse([], root, {}).externalSkills).toEqual({ claudeDisabled: false });
 

@@ -5,9 +5,9 @@ description: Garda no repositorio as accións do proxecto, as ordes de configura
 
 # Configuración no repositorio
 
-As accións do proxecto, as ordes de configuración dos worktrees e os atallos da nova sesión gárdanse por defecto nos teus propios axustes de OpenChamber. Ninguén máis os ve. Se queres que unha compañeira que clone o repositorio teña a mesma acción do servidor de desenvolvemento e o mesmo `bun install` en cada worktree novo, move eses elementos ao repositorio.
+As accións do proxecto, as ordes de configuración dos worktrees e os atallos da nova sesión gárdanse por defecto nos teus propios axustes de ling. Ninguén máis os ve. Se queres que unha compañeira que clone o repositorio teña a mesma acción do servidor de desenvolvemento e o mesmo `bun install` en cada worktree novo, move eses elementos ao repositorio.
 
-OpenChamber gárdaos en `.openchamber/project.json`, na raíz do repositorio. O ficheiro só aparece cando moves alí o primeiro elemento, e desaparece de novo cando sacas o último. Fai commit del coma de calquera outro ficheiro.
+ling gárdaos en `.ling/project.json`, na raíz do repositorio. O ficheiro só aparece cando moves alí o primeiro elemento, e desaparece de novo cando sacas o último. Fai commit del coma de calquera outro ficheiro.
 
 ## Que vai onde
 
@@ -62,17 +62,17 @@ Os elementos do repositorio levan a etiqueta **No repo**. Tamén podes ocultar d
 }
 ```
 
-Só `version` é obrigatorio. O resto das chaves son opcionais, e OpenChamber só escribe as que levan algo.
+Só `version` é obrigatorio. O resto das chaves son opcionais, e ling só escribe as que levan algo.
 
-`setupWorktree` é a lista de ordes de shell que OpenChamber executa, en orde, dentro dun worktree novo xusto despois de crealo. Usa `$ROOT_PROJECT_PATH` para a ruta da copia principal. `setupWorktreeWait: true` fai que OpenChamber agarde por estas ordes antes de iniciar unha sesión no worktree.
+`setupWorktree` é a lista de ordes de shell que ling executa, en orde, dentro dun worktree novo xusto despois de crealo. Usa `$ROOT_PROJECT_PATH` para a ruta da copia principal. `setupWorktreeWait: true` fai que ling agarde por estas ordes antes de iniciar unha sesión no worktree.
 
-`teardownWorktree` é a lista de ordes de shell que OpenChamber executa, en orde, dentro dun worktree xusto antes de eliminalo ou arquivalo, como `docker compose down` para unha pila que iniciou o worktree. Se unha falla, o worktree queda e OpenChamber amosa o erro da orde. Primeiro execútanse as ordes de limpeza do repositorio e despois as túas, tamén cando só usas as túas propias ordes de configuración. Pasan pola mesma pregunta de confianza ca as ordes de configuración.
+`teardownWorktree` é a lista de ordes de shell que ling executa, en orde, dentro dun worktree xusto antes de eliminalo ou arquivalo, como `docker compose down` para unha pila que iniciou o worktree. Se unha falla, o worktree queda e ling amosa o erro da orde. Primeiro execútanse as ordes de limpeza do repositorio e despois as túas, tamén cando só usas as túas propias ordes de configuración. Pasan pola mesma pregunta de confianza ca as ordes de configuración.
 
-`projectActions` é a lista de accións do proxecto, as que executas dende Estado do traballo, o diálogo de accións do proxecto e a paleta de ordes. `id`, `name` e `command` son obrigatorios. `icon` é opcional e, se falta, úsase unha icona de reprodución; os nomes que coñece OpenChamber son `play`, `build`, `lint`, `terminal`, `tools`, `bug`, `flask`, `rocket`, `code`, `server`, `branch`, `search`, `settings`, `brain`, `stack`, `robot`, `command` e `file`. `autoOpenUrl: true` abre o enderezo que imprime a orde; consulta [Vista previa e servidores de desenvolvemento](/gl/preview/). `platforms` limita a acción a `macos`, `linux` ou `windows`. `runIn: "parent"` executa a acción na copia principal en lugar de no worktree actual.
+`projectActions` é a lista de accións do proxecto, as que executas dende Estado do traballo, o diálogo de accións do proxecto e a paleta de ordes. `id`, `name` e `command` son obrigatorios. `icon` é opcional e, se falta, úsase unha icona de reprodución; os nomes que coñece ling son `play`, `build`, `lint`, `terminal`, `tools`, `bug`, `flask`, `rocket`, `code`, `server`, `branch`, `search`, `settings`, `brain`, `stack`, `robot`, `command` e `file`. `autoOpenUrl: true` abre o enderezo que imprime a orde; consulta [Vista previa e servidores de desenvolvemento](/gl/preview/). `platforms` limita a acción a `macos`, `linux` ou `windows`. `runIn: "parent"` executa a acción na copia principal en lugar de no worktree actual.
 
 `draftStarters` fixa ordes e habilidades na pantalla de nova sesión. Cada entrada é `{ "type": "command" | "skill", "name": "..." }`, e a orde ou a habilidade ten que existir na configuración de OpenCode do repositorio.
 
-`plansDir` é onde viven os plans do repositorio. Se o omites, úsase `.openchamber/plans`. Mira máis abaixo.
+`plansDir` é onde viven os plans do repositorio. Se o omites, úsase `.ling/plans`. Mira máis abaixo.
 
 Podes escribir este ficheiro a man. Unha chave coa forma incorrecta invalida o ficheiro enteiro, e a páxina Proxectos dálle o motivo en lugar de ignoralo en silencio.
 
@@ -86,7 +86,7 @@ A marca de espera vén dos teus axustes se a definiches; se non, do repositorio.
 
 ## Confianza
 
-As ordes de configuración e as accións do repositorio execútanse na túa máquina, e un `git pull` pode cambialas. Por iso, a primeira vez que unha delas vai executarse, OpenChamber amosa as ordes exactas e pregunta. **Confiar e executar** lembra a túa resposta nesta instancia. **Esta vez non** executa só as túas propias ordes.
+As ordes de configuración e as accións do repositorio execútanse na túa máquina, e un `git pull` pode cambialas. Por iso, a primeira vez que unha delas vai executarse, ling amosa as ordes exactas e pregunta. **Confiar e executar** lembra a túa resposta nesta instancia. **Esta vez non** executa só as túas propias ordes.
 
 A resposta vai ligada ás propias ordes. Cando un pull cambia unha orde do repositorio, a pregunta volve para o texto novo. Podes esquecer a resposta con **Revogar** na sección Worktree dos axustes do proxecto.
 
@@ -94,9 +94,9 @@ Mover unha orde túa ao repositorio conta como confiar nela, xa que acabas de ve
 
 ## Plans no repositorio
 
-Os plans da lapela Plans tamén poden vivir no repositorio, como ficheiros Markdown. O cartafol é `.openchamber/plans` por defecto. Define **Cartafol de plans** nos axustes do proxecto para usar outro cartafol dentro do repositorio, por exemplo `docs/plans` se o teu equipo xa garda alí os plans. Un cartafol personalizado substitúe por completo o predeterminado: OpenChamber só le e escribe nese cartafol, así que move ti os ficheiros existentes cando o cambies.
+Os plans da lapela Plans tamén poden vivir no repositorio, como ficheiros Markdown. O cartafol é `.ling/plans` por defecto. Define **Cartafol de plans** nos axustes do proxecto para usar outro cartafol dentro do repositorio, por exemplo `docs/plans` se o teu equipo xa garda alí os plans. Un cartafol personalizado substitúe por completo o predeterminado: ling só le e escribe nese cartafol, así que move ti os ficheiros existentes cando o cambies.
 
-Cada ficheiro `.md` dese cartafol aparece na lapela Plans, incluídos os escritos por outras ferramentas. Se editas un en OpenChamber, o ficheiro gárdase tal como o escribiches. Un plan que moves ao repositorio conserva a súa identidade, así que as sesións que o tiñan anexado seguen atopándoo.
+Cada ficheiro `.md` dese cartafol aparece na lapela Plans, incluídos os escritos por outras ferramentas. Se editas un en ling, o ficheiro gárdase tal como o escribiches. Un plan que moves ao repositorio conserva a súa identidade, así que as sesións que o tiñan anexado seguen atopándoo.
 
 ## Relacionado
 

@@ -13,11 +13,11 @@ import { seedGlobalSessionStatusFromHost } from "./host-session-status-seed"
 
 describe("readUpstreamStream", () => {
   test("reads a machine's stream announcement and refuses a malformed one", () => {
-    expect(readUpstreamStream({ type: "openchamber:node-stream", properties: { nodeId: "0f0f0f0f0f0f", state: "disconnected" } }))
+    expect(readUpstreamStream({ type: "ling:node-stream", properties: { nodeId: "0f0f0f0f0f0f", state: "disconnected" } }))
       .toEqual({ kind: "node", nodeId: "0f0f0f0f0f0f", status: "disconnected" })
-    expect(readUpstreamStream({ type: "openchamber:node-stream", properties: { nodeId: "0f0f0f0f0f0f", state: "sleeping" } })).toBeNull()
-    expect(readUpstreamStream({ type: "openchamber:node-stream", properties: { nodeId: "not-a-node", state: "connected" } })).toBeNull()
-    expect(readUpstreamStream({ type: "openchamber:space-stream", properties: { spaceId: "a1b2c3d4e5f6", status: "connected", wasReady: true } }))
+    expect(readUpstreamStream({ type: "ling:node-stream", properties: { nodeId: "0f0f0f0f0f0f", state: "sleeping" } })).toBeNull()
+    expect(readUpstreamStream({ type: "ling:node-stream", properties: { nodeId: "not-a-node", state: "connected" } })).toBeNull()
+    expect(readUpstreamStream({ type: "ling:space-stream", properties: { spaceId: "a1b2c3d4e5f6", status: "connected", wasReady: true } }))
       .toEqual({ kind: "space", spaceId: "a1b2c3d4e5f6", status: "connected", wasReady: true })
   })
 })
@@ -58,7 +58,7 @@ describe("following a machine's stream", () => {
     followUpstreamStream({ kind: "node", nodeId: MACHINE, status: "disconnected" }, getRuntimeKey())
     expect(isDirectoryOffline(machineDirectory)).toBe(true)
     expect(refreshedDirectories).toEqual([])
-    const first = readUpstreamStream({ type: "openchamber:node-stream", properties: { nodeId: MACHINE, state: "connected", wasReady: false } })
+    const first = readUpstreamStream({ type: "ling:node-stream", properties: { nodeId: MACHINE, state: "connected", wasReady: false } })
     if (!first) throw new Error("Missing first connection")
     followUpstreamStream(first, getRuntimeKey())
     expect(refreshedDirectories).toEqual([])

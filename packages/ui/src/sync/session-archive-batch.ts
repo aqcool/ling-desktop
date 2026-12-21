@@ -23,7 +23,7 @@ export async function requestSessionArchiveBatch(
 ): Promise<SessionArchiveBatchResult> {
   let response: Response;
   try {
-    response = await runtimeFetch('/api/openchamber/sessions/archive', {
+    response = await runtimeFetch('/api/ling/sessions/archive', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ directory, ids, archivedAt }),
@@ -63,7 +63,7 @@ export async function requestArchivedSessionDelete(
   archivedBefore: number,
   directory: string | undefined,
 ): Promise<'deleted' | 'kept' | 'missing' | 'unsupported'> {
-  const response = await runtimeFetch(`/api/openchamber/sessions/${encodeURIComponent(sessionId)}/delete-if-archived`, {
+  const response = await runtimeFetch(`/api/ling/sessions/${encodeURIComponent(sessionId)}/delete-if-archived`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ archivedBefore, directory }),
@@ -86,7 +86,7 @@ export type SessionUnarchiveBatchResult =
 export async function requestSessionUnarchiveBatch(ids: string[], directory?: string | null): Promise<SessionUnarchiveBatchResult> {
   let response: Response;
   try {
-    response = await runtimeFetch('/api/openchamber/sessions/unarchive', {
+    response = await runtimeFetch('/api/ling/sessions/unarchive', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ ids }),
@@ -130,7 +130,7 @@ const metadataResponseSchema = z.object({
 });
 
 export async function requestRawSessionMetadata(sessionID: string, directory: string): Promise<Metadata> {
-  const response = await runtimeFetch(`/api/openchamber/sessions/${encodeURIComponent(sessionID)}/metadata`, { directory });
+  const response = await runtimeFetch(`/api/ling/sessions/${encodeURIComponent(sessionID)}/metadata`, { directory });
   if (!response.ok) throw new Error(`metadata request failed with ${response.status}`);
   return metadataResponseSchema.parse(await response.json()).metadata;
 }
@@ -150,7 +150,7 @@ export async function requestSessionMetadataUpdate(
   let response: Response;
   try {
     const suffix = expected === undefined ? 'metadata' : 'metadata/compare-and-set';
-    response = await runtimeFetch(`/api/openchamber/sessions/${encodeURIComponent(sessionID)}/${suffix}`, {
+    response = await runtimeFetch(`/api/ling/sessions/${encodeURIComponent(sessionID)}/${suffix}`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ patch, expected }),
@@ -220,7 +220,7 @@ async function sendSessionLinksUpdate(
 ): Promise<SessionLinksUpdateResult> {
   let response: Response;
   try {
-    response = await runtimeFetch(`/api/openchamber/sessions/${encodeURIComponent(sessionID)}/links`, {
+    response = await runtimeFetch(`/api/ling/sessions/${encodeURIComponent(sessionID)}/links`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(body),

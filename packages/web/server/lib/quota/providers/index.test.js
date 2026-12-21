@@ -104,7 +104,7 @@ describe('quota provider registry', () => {
 
   it('lists ZenMux from its managed credential, whatever the OpenCode auth holds', async () => {
     const dataDir = mkdtempSync(join(tmpdir(), 'quota-list-'));
-    vi.stubEnv('OPENCHAMBER_DATA_DIR', dataDir);
+    vi.stubEnv('LING_DATA_DIR', dataDir);
     try {
       await expect(listConfiguredQuotaProviders()).resolves.not.toContain('zenmux');
       mkdirSync(join(dataDir, 'quota'), { recursive: true });

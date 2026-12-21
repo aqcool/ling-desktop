@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
 import {
-  OPENCHAMBER_SDK_API_VERSION,
-  OPENCHAMBER_SDK_CHANNEL,
+  LING_SDK_API_VERSION,
+  LING_SDK_CHANNEL,
   type GuestMessage,
-} from '@openchamber/sdk';
+} from '@ling/sdk';
 
-import { dispatchToolViewEvent, subscribeOpenchamberEvents } from '@/lib/openchamberEvents';
+import { dispatchToolViewEvent, subscribeLingEvents } from '@/lib/lingEvents';
 import { answerGuestMessage } from './host-bridge';
 import { parseGuestCatalogJson } from './parse';
 
@@ -47,14 +47,14 @@ describe('UI guest OpenCode plugin options', () => {
     // SAFETY: these tests only exercise the optional opencode plugin options callbacks on GuestHostEffects.
     const baseEffects = {} as Parameters<typeof answerGuestMessage>[1];
     const getMessage: GuestMessage = {
-      channel: OPENCHAMBER_SDK_CHANNEL,
-      v: OPENCHAMBER_SDK_API_VERSION,
+      channel: LING_SDK_CHANNEL,
+      v: LING_SDK_API_VERSION,
       type: 'opencode-plugin-options-get',
       id: 'm1',
     };
     const setMessage: GuestMessage = {
-      channel: OPENCHAMBER_SDK_CHANNEL,
-      v: OPENCHAMBER_SDK_API_VERSION,
+      channel: LING_SDK_CHANNEL,
+      v: LING_SDK_API_VERSION,
       type: 'opencode-plugin-options-set',
       id: 'm2',
       payload: { options: { tone: 'detailed' }, unset: ['apiKey'] },
@@ -92,11 +92,11 @@ describe('UI guest OpenCode plugin options', () => {
     });
 
     const events: string[] = [];
-    const unsubscribe = subscribeOpenchamberEvents((event) => {
+    const unsubscribe = subscribeLingEvents((event) => {
       if (event.type === 'guest-plugin-options-changed') events.push(event.guestId);
     });
     try {
-      dispatchToolViewEvent({ type: 'openchamber:guest-plugin-options-changed', properties: { guestId: 'teapot-tools' } });
+      dispatchToolViewEvent({ type: 'ling:guest-plugin-options-changed', properties: { guestId: 'teapot-tools' } });
       expect(events).toEqual(['teapot-tools']);
     } finally {
       unsubscribe();

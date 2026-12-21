@@ -1,4 +1,4 @@
-import type { SourceControlRepositoryRemote } from '@openchamber/ui/lib/api/types';
+import type { SourceControlRepositoryRemote } from '@ling/ui/lib/api/types';
 import { isSafeRepositoryEndpoint } from '../../server/lib/source-control/binding-contract.js';
 import { isStringValue } from './boundary-guards';
 

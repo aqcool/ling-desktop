@@ -1,4 +1,4 @@
-import { OPENCHAMBER_SDK_API_VERSION, OPENCHAMBER_SDK_CHANNEL } from './api-version.ts';
+import { LING_SDK_API_VERSION, LING_SDK_CHANNEL } from './api-version.ts';
 import {
   GUEST_TRACKER_CURSOR_MAX,
   GUEST_TRACKER_ID_MAX,
@@ -88,8 +88,8 @@ export type GuestTrackerResult =
   | { op: 'filters'; result: GuestTrackerFilterOptions };
 
 export type GuestTrackerMessage = {
-  channel: typeof OPENCHAMBER_SDK_CHANNEL;
-  v: typeof OPENCHAMBER_SDK_API_VERSION;
+  channel: typeof LING_SDK_CHANNEL;
+  v: typeof LING_SDK_API_VERSION;
   type: 'tracker';
   id: string;
   payload: GuestTrackerRequest;

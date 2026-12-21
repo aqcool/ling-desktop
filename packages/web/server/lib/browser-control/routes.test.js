@@ -28,7 +28,7 @@ const createApp = ({ listeners = 1, hub = false } = {}) => {
   });
 
   const preferredClient = createPreferredBrowserClient({
-    getClients: () => [{ openchamberConnectionId: 'desktop', openchamberBrowserCapable: true }],
+    getClients: () => [{ lingConnectionId: 'desktop', lingBrowserCapable: true }],
     broadcast: () => {},
   });
 

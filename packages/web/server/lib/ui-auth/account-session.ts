@@ -2,7 +2,7 @@ import type { IncomingMessage } from 'node:http';
 import type { JWTPayload } from 'jose';
 import { z } from 'zod';
 
-import type { AccountLogin } from '../openchamber-account/server.js';
+import type { AccountLogin } from '../ling-account/server.js';
 import type { PasskeyAccount } from './ui-passkeys.js';
 
 type SessionRequest = Pick<IncomingMessage, 'headers'>;

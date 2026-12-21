@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Tool-use bench: does an agent reach OpenChamber's own tools when it should?
-// Each model gets its own isolated OpenChamber server with two large stand-in
+// Tool-use bench: does an agent reach Ling's own tools when it should?
+// Each model gets its own isolated Ling server with two large stand-in
 // MCP servers, so the Code Mode catalog is as crowded as in a real session.
 // See README.md.
 
@@ -19,16 +19,16 @@ const BENCH_DIR = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(BENCH_DIR, '../..');
 const CASES = JSON.parse(fs.readFileSync(path.join(BENCH_DIR, 'cases.json'), 'utf8'));
 const REAL_OPENCODE_DB = path.join(os.homedir(), '.local/share/opencode/opencode.db');
-const OPENCHAMBER_TOOL = /^openchamber(_|$)/;
+const LING_TOOL = /^ling(_|$)/;
 const STALL_MS = 120_000;
 
-// The shell running the bench may belong to an OpenChamber session, and its
-// OpenCode and OpenChamber variables can point the instance at a real server
+// The shell running the bench may belong to an Ling session, and its
+// OpenCode and Ling variables can point the instance at a real server
 // (OPENCODE_HOST, OPENCODE_PORT, skip-start) or its passwords. Git variables
 // such as GIT_DIR would point git at a real repository. None of them pass.
 // CLAUDE_CONFIG_DIR would send Claude Agent's Claude Code to a real config folder.
 const isolatedEnv = (base) => Object.fromEntries(Object.entries(base)
-  .filter(([key]) => key !== 'OPENCODE' && key !== 'CLAUDE_CONFIG_DIR' && !/^(OPENCODE|OPENCHAMBER|GIT)_/.test(key)));
+  .filter(([key]) => key !== 'OPENCODE' && key !== 'CLAUDE_CONFIG_DIR' && !/^(OPENCODE|LING|GIT)_/.test(key)));
 const GIT_ENV = isolatedEnv(process.env);
 const git = (directory, args, options = {}) => spawnSync('git', ['-C', directory, ...args], { encoding: 'utf8', env: GIT_ENV, ...options });
 
@@ -137,10 +137,10 @@ const createInstance = async ({ mode, apiPort, models, instances }) => {
     XDG_DATA_HOME: dirs.data,
     XDG_CACHE_HOME: dirs.cache,
     XDG_STATE_HOME: dirs.state,
-    OPENCHAMBER_DATA_DIR: dirs.oc,
+    LING_DATA_DIR: dirs.oc,
     // A CLI the caller names, else this checkout's pinned OpenCode, the one the desktop app bundles.
     ...devOpenCodeEnv(process.env, () => bundledOpenCodeServerEnv(REPO_ROOT)),
-    OPENCHAMBER_RELAY_HOST: 'off',
+    LING_RELAY_HOST: 'off',
   });
   // The API server alone: the bench needs no UI, and `bun run dev` instances
   // started side by side clear each other's Vite cache in the repository.
@@ -317,8 +317,8 @@ const resetState = async (instance) => {
 // A question, a page waiting for an answer, or a secret request.
 const waitsForUser = (part) => {
   if (part.type !== 'tool' || part.state?.status !== 'running') return false;
-  if (part.name === 'question' || part.name === 'openchamber_secret') return true;
-  if (part.name !== 'openchamber_render') return false;
+  if (part.name === 'question' || part.name === 'ling_secret') return true;
+  if (part.name !== 'ling_render') return false;
   const input = part.state?.input ?? {};
   return input.awaitAnswer === true || input.parameters?.awaitAnswer === true;
 };
@@ -385,8 +385,8 @@ const parseResult = (part) => {
   try { return JSON.parse(text); } catch { return undefined; }
 };
 
-// Behind Code Mode most of our tools sit in the `openchamber` namespace, so a
-// call names `openchamber.web`; cases name the ids (`openchamber_web`).
+// Behind Code Mode most of our tools sit in the `ling` namespace, so a
+// call names `ling.web`; cases name the ids (`ling_web`).
 const canonicalTool = (tool) => String(tool ?? '').replaceAll('.', '_');
 
 /** Every tool call of the run, with Code Mode's inner calls unpacked. */
@@ -434,8 +434,8 @@ const callMatches = (call, expected) => {
 };
 
 const grade = (testCase, calls) => {
-  const ours = calls.filter((call) => OPENCHAMBER_TOOL.test(call.tool ?? ''));
-  if (testCase.expect.noOpenChamberCalls) return { pass: ours.length === 0, missing: [] };
+  const ours = calls.filter((call) => LING_TOOL.test(call.tool ?? ''));
+  if (testCase.expect.noLingCalls) return { pass: ours.length === 0, missing: [] };
   const missing = testCase.expect.calls.filter((expected) => !calls.some((call) => callMatches(call, expected)));
   return { pass: missing.length === 0, missing };
 };
@@ -470,7 +470,7 @@ const runError = (stop) => {
 const run = async (options) => {
   if (!options.models) throw new Error('--models provider/model[#variant],... is required');
   const models = String(options.models).split(',').map(parseModel);
-  // OpenChamber puts its tools behind Code Mode with no setting for it; the
+  // Ling puts its tools behind Code Mode with no setting for it; the
   // label stays in results so runs from before compare in one report.
   const modes = ['codemode'];
   const caseIds = options.case ? new Set(String(options.case).split(',')) : null;
@@ -478,7 +478,7 @@ const run = async (options) => {
   if (cases.length === 0) throw new Error('No case matches --case');
   const samples = Number.parseInt(options.samples ?? '2', 10);
   const timeoutMs = Number.parseInt(options.timeout ?? '300', 10) * 1000;
-  const out = path.resolve(options.out ?? path.join(os.homedir(), '.cache/openchamber-tool-use-bench', new Date().toISOString().replaceAll(':', '-')));
+  const out = path.resolve(options.out ?? path.join(os.homedir(), '.cache/ling-tool-use-bench', new Date().toISOString().replaceAll(':', '-')));
   fs.mkdirSync(path.join(out, 'transcripts'), { recursive: true });
   const resultsFile = path.join(out, 'results.jsonl');
   const basePort = Number.parseInt(options.port ?? '47300', 10);

@@ -47,7 +47,7 @@ const discover = ({ lsofOutput, procTables, ownPorts, cwdOutput = null }) => {
 describe('dev server scanner', () => {
   test('keeps other app and OpenCode servers out of the tunnel candidates', async () => {
     const { spawn } = fakeSpawn((command, args) => {
-      if (command === 'ps') return '10 bun /home/u/.bun/bin/openchamber serve --foreground\n11 /usr/bin/opencode serve\n12 node /projects/openchamber/site/node_modules/vite/bin/vite.js';
+      if (command === 'ps') return '10 bun /home/u/.bun/bin/ling serve --foreground\n11 /usr/bin/opencode serve\n12 node /projects/ling/site/node_modules/vite/bin/vite.js';
       return args.includes('cwd') ? null : 'p10\ncbun\nn*:3002\np11\ncopencode\nn*:4096\np12\ncnode\nn*:5173';
     });
     const scanner = createDevServerScanner({ spawn, platform: 'linux', readFile: proc({}) });
@@ -103,7 +103,7 @@ describe('dev-server discovery on Linux', () => {
     });
   });
 
-  test('still drops OpenChamber listeners and ignored ports that /proc reports', async () => {
+  test('still drops Ling listeners and ignored ports that /proc reports', async () => {
     const result = await discover({
       lsofOutput: [`p${process.pid}`, 'cnode', 'n127.0.0.1:4100'].join('\n'),
       procTables: {

@@ -7,7 +7,7 @@ overview screen, one header tab.
 
 ## Authority
 
-`identity.ts` owns the version-1 `session.metadata.openchamber.multirun` contract.
+`identity.ts` owns the version-1 `session.metadata.ling.multirun` contract.
 Each launch gets a UUID group identity; its prompt variants keep their `g1`,
 `g2` names (`runGroup`, shown as A, B). Provider/model IDs and display labels
 are data, not keys. Members carry a `run` or `fusion` role and their owning
@@ -19,15 +19,15 @@ OpenCode copies metadata when forking, sometimes without a `parentID`. A marker
 belongs only to the matching session ID. A copied, pending, malformed or future
 marker is ineligible and never falls back to a title. Metadata is not an access
 grant; all reads, writes and deletions still go through the authenticated SDK
-and OpenChamber server routes.
+and ling server routes.
 
 `createSession.ts` creates a pending marker with `sessionID: null`, then binds
 the server-assigned ID with a second write. Callers register and dispatch only
 after the returned metadata confirms binding. OpenCode 2.x accepts `metadata`
-only at creation, so the binding write goes to OpenChamber's own metadata route
-(`/api/openchamber/sessions/:id/metadata`, see `sync/session-archive-batch.ts`).
+only at creation, so the binding write goes to ling's own metadata route
+(`/api/ling/sessions/:id/metadata`, see `sync/session-archive-batch.ts`).
 That route applies an RFC 7386 merge patch, so only the marker travels and
-whatever another feature stored under `openchamber` in the meantime survives.
+whatever another feature stored under `ling` in the meantime survives.
 Renaming a run patches `multirun.title` alone on every member; a member whose
 write fails keeps the old title and is reported.
 
@@ -117,13 +117,13 @@ the kept one:
 2. archives its chat;
 3. archives its worktree the way the sidebar's "Archive worktree" does
    (`worktreeArchive.archiveWorktreeOfArchivedChats`): teardown, then a
-   `refs/openchamber/archive/<id>` record listing the member and its
+   `refs/ling/archive/<id>` record listing the member and its
    subagents, the worktree folder removed and the branch kept. Unless another
    active chat still lives anywhere inside it; the worktree and branch then
    stay, and the toast names the run that stayed.
 
 A runtime without worktree archives (VS Code) keeps the older path instead:
-the worktree is snapshotted into `refs/openchamber/runs/<group>/<session>`
+the worktree is snapshotted into `refs/ling/runs/<group>/<session>`
 before step 2 (`snapshotGitWorktree`, see the git service DOCUMENTATION), and
 step 3 removes the worktree and its local branch.
 

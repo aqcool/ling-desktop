@@ -3,7 +3,7 @@ import { expect, test } from 'bun:test';
 import type { DeepLinkIntent } from './deepLinks';
 import { useInputStore } from '@/sync/input-store';
 import { useSessionUIStore } from '@/sync/session-ui-store';
-import { useOpenChamberAccountStore } from '@/stores/useOpenChamberAccountStore';
+import { useLingAccountStore } from '@/stores/useLingAccountStore';
 
 import { createDeepLinkQueue, notificationTapIntent, openDeepLinkUrl, openShortcutSession, routeAccountLinksToWelcome, type InstanceTarget, type NotificationTapData } from './deepLinkNavigation';
 import type { SavedInstanceSwitchOutcome } from './mobileConnections';
@@ -17,49 +17,49 @@ test('a notification names its session, the message it is about, and the server 
 });
 
 test('an account enrolment notification tap opens the account settings', () => {
-  expect(notificationTapIntent({ url: 'openchamber://settings/account' })).toEqual({ type: 'settings', section: 'account' });
+  expect(notificationTapIntent({ url: 'ling://settings/account' })).toEqual({ type: 'settings', section: 'account' });
 });
 
 test('with accounts off, an account link or a stale account notification opens nothing', () => {
-  useOpenChamberAccountStore.setState({ status: { available: false, reason: 'not_launched' }, loadFailed: false });
+  useLingAccountStore.setState({ status: { available: false, reason: 'not_launched' }, loadFailed: false });
   let opened = 0;
   const stop = routeAccountLinksToWelcome(() => { opened += 1; });
-  openDeepLinkUrl('openchamber://settings/account');
+  openDeepLinkUrl('ling://settings/account');
   stop();
   routeAccountLinksToWelcome(() => { opened += 1; })();
   expect(opened).toBe(0);
 });
 
 test('without a connected server, an account notification tap lands on the welcome screen\'s account section', () => {
-  useOpenChamberAccountStore.setState({ status: { available: true, apiHost: 'api.openchamber.dev', production: true, accounts: [], signIn: null, reachable: true, machine: null }, loadFailed: false });
+  useLingAccountStore.setState({ status: { available: true, apiHost: 'api.openchamber.dev', production: true, accounts: [], signIn: null, reachable: true, machine: null }, loadFailed: false });
   let opened = 0;
   const open = () => { opened += 1; };
 
-  openDeepLinkUrl('openchamber://settings/account');
+  openDeepLinkUrl('ling://settings/account');
   const stopEarly = routeAccountLinksToWelcome(open);
   expect(opened).toBe(1);
 
-  openDeepLinkUrl('openchamber://settings/account');
+  openDeepLinkUrl('ling://settings/account');
   expect(opened).toBe(2);
-  openDeepLinkUrl('openchamber://settings/appearance');
+  openDeepLinkUrl('ling://settings/appearance');
   expect(opened).toBe(2);
   stopEarly();
 
-  openDeepLinkUrl('openchamber://settings/account');
+  openDeepLinkUrl('ling://settings/account');
   expect(opened).toBe(2);
 });
 
 test('a question of a run without a session opens that run, on the server that sent it', () => {
-  expect(notificationTapIntent({ serverId: 'srv-b', url: 'openchamber://workflow-run/wf_1?dir=%2Fwork%2Fapp' })).toEqual({ type: 'workflow-run', runId: 'wf_1', directory: '/work/app', serverId: 'srv-b' });
-  expect(notificationTapIntent({ url: 'openchamber://workflow-run/wf_1' })).toBeNull();
-  expect(notificationTapIntent({ serverId: 'srv-b', sessionId: 'ses_b', url: 'openchamber://session/ses_b?workflowRun=wf_2' })).toEqual({ type: 'session', sessionId: 'ses_b', workflowRunId: 'wf_2', serverId: 'srv-b' });
+  expect(notificationTapIntent({ serverId: 'srv-b', url: 'ling://workflow-run/wf_1?dir=%2Fwork%2Fapp' })).toEqual({ type: 'workflow-run', runId: 'wf_1', directory: '/work/app', serverId: 'srv-b' });
+  expect(notificationTapIntent({ url: 'ling://workflow-run/wf_1' })).toBeNull();
+  expect(notificationTapIntent({ serverId: 'srv-b', sessionId: 'ses_b', url: 'ling://session/ses_b?workflowRun=wf_2' })).toEqual({ type: 'session', sessionId: 'ses_b', workflowRunId: 'wf_2', serverId: 'srv-b' });
 });
 
 test('an extension notification tap opens that extension on the server that sent it and rejects invalid ids', () => {
-  expect(notificationTapIntent({ serverId: 'srv-b', instanceId: 'inst-1', url: 'openchamber://extension/codex-forecast' }))
+  expect(notificationTapIntent({ serverId: 'srv-b', instanceId: 'inst-1', url: 'ling://extension/codex-forecast' }))
     .toEqual({ type: 'extension', guestId: 'codex-forecast', serverId: 'srv-b', instanceId: 'inst-1' });
-  expect(notificationTapIntent({ serverId: 'srv-b', url: 'openchamber://extension/NotKebab' })).toBeNull();
-  expect(notificationTapIntent({ serverId: 'srv-b', url: 'openchamber://extension/' })).toBeNull();
+  expect(notificationTapIntent({ serverId: 'srv-b', url: 'ling://extension/NotKebab' })).toBeNull();
+  expect(notificationTapIntent({ serverId: 'srv-b', url: 'ling://extension/' })).toBeNull();
 });
 
 test('a declined or unavailable server switch drops the queued extension intent without opening it', async () => {
@@ -69,7 +69,7 @@ test('a declined or unavailable server switch drops the queued extension intent 
     return true;
   });
   await queue.setReady('initialized', async () => 'unavailable');
-  const intent = notificationTapIntent({ serverId: 'srv-b', url: 'openchamber://extension/codex-forecast' });
+  const intent = notificationTapIntent({ serverId: 'srv-b', url: 'ling://extension/codex-forecast' });
   if (!intent) throw new Error('expected extension intent');
   await queue.apply(intent);
   expect(opened).toEqual([]);
@@ -78,12 +78,12 @@ test('a declined or unavailable server switch drops the queued extension intent 
 });
 
 test('a link outside the sealed url field does not decide what a tap opens', () => {
-  const clear = { sessionId: 'ses-b', deeplink: 'openchamber://tracker-item?url=https%3A%2F%2Fgithub.com%2Facme%2Fapp%2Fpull%2F7' };
+  const clear = { sessionId: 'ses-b', deeplink: 'ling://tracker-item?url=https%3A%2F%2Fgithub.com%2Facme%2Fapp%2Fpull%2F7' };
   expect(notificationTapIntent(clear)).toEqual({ type: 'session', sessionId: 'ses-b' });
 });
 
 test('a pull request notification tap opens its pull request on the server that sent it', async () => {
-  const data = { serverId: 'srv-b', url: 'openchamber://tracker-item?url=https%3A%2F%2Fgithub.com%2Facme%2Fapp%2Fpull%2F7&dir=%2Fwork%2Fapp' };
+  const data = { serverId: 'srv-b', url: 'ling://tracker-item?url=https%3A%2F%2Fgithub.com%2Facme%2Fapp%2Fpull%2F7&dir=%2Fwork%2Fapp' };
   const intent = notificationTapIntent(data);
   expect(intent).toEqual({ type: 'tracker-item', url: 'https://github.com/acme/app/pull/7', directory: '/work/app', serverId: 'srv-b' });
   const opened: string[] = [];

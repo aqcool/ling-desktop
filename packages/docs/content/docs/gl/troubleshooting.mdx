@@ -7,21 +7,21 @@ description: Problemas habituais de configuración e execución, con solucións 
 
 Atopaches un problema? Busca o síntoma aquí embaixo e proba a solución.
 
-## O comando openchamber sae ou non arranca
+## O comando ling sae ou non arranca
 
 - confirma Node.js `>=24.14`
-- executa `openchamber --version`
+- executa `ling --version`
 - reinstala a CLI máis recente se fai falta
 
 ## Non se chega á interface web
 
-- revisa os rexistros do servidor con `openchamber logs`
+- revisa os rexistros do servidor con `ling logs`
 - comproba o porto activo (por defecto `3000`)
 - abre primeiro `http://localhost:3000` directamente antes de probar as ligazóns do túnel
 
 ## A ligazón remota ou do túnel non funciona
 
-- executa `openchamber tunnel status --all`
+- executa `ling tunnel status --all`
 - reinicia o túnel dende a mesma instancia e o mesmo porto
 - xera de novo a ligazón de conexión se o token anterior xa se usou
 
@@ -29,7 +29,7 @@ Consulta [Túneles](/gl/tunnels/) para a configuración completa, e [Proxy inver
 
 ## A extensión de VS Code non se conecta
 
-- confirma que o servidor de OpenChamber está en marcha
+- confirma que o servidor de ling está en marcha
 - comproba que a extensión está actualizada
 - recarga a xanela de VS Code e tenta a conexión de novo
 

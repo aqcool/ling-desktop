@@ -102,7 +102,7 @@ export function stageProjectFile(root: string, relative: string, excluded: reado
     });
     if (existing && !existing.isFile()) throw new ProjectFilePathError('The destination is not a plain project file');
     if (!replace && existing) return 'kept';
-    const temporary = path.join(path.dirname(target), `.openchamber-${crypto.randomBytes(12).toString('hex')}.tmp`);
+    const temporary = path.join(path.dirname(target), `.ling-${crypto.randomBytes(12).toString('hex')}.tmp`);
     const handle = await fs.open(temporary, 'wx', 0o600);
     let identity: FileIdentity | null = null;
     let published = false;

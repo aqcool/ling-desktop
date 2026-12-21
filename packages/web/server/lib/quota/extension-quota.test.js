@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { QUOTA_PROVIDER_IDLE_MS, QUOTA_PROVIDER_PATH, QUOTA_PROVIDER_RESPONSE_MAX, QUOTA_PROVIDER_TIMEOUT_MS } from '@openchamber/sdk';
+import { QUOTA_PROVIDER_IDLE_MS, QUOTA_PROVIDER_PATH, QUOTA_PROVIDER_RESPONSE_MAX, QUOTA_PROVIDER_TIMEOUT_MS } from '@ling/sdk';
 
 import { createExtensionQuotaProvider, isQuotaGuest, pickCredentials } from './extension-quota.js';
 import { QuotaRouteError } from './route-error.js';

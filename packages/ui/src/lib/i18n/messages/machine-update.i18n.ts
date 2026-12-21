@@ -1,4 +1,4 @@
-/** Updating OpenChamber on another machine from this window, merged into each locale's main dictionary. */
+/** Updating Ling on another machine from this window, merged into each locale's main dictionary. */
 export const machineUpdateI18n = {
   en: {
     'machineUpdate.action': 'Update',

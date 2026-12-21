@@ -20,7 +20,7 @@ import { PART_SHELLS_HEADER, parsePartShellsHeader, shellMessagePage } from './m
 import { markRefusedPrompt } from './prompt-delivery.js';
 import { createReadinessHold } from './readiness-hold.js';
 import { diagnosticApiRoute, diagnosticErrorMessage } from '../diagnostics/vocabulary.js';
-import { withUnreadBaseline } from '../openchamber-sessions/unread-baseline.js';
+import { withUnreadBaseline } from '../ling-sessions/unread-baseline.js';
 import { planSessionPage, rootsOnlyWhenAsked, sessionListRecords } from './session-list-records.js';
 import { OPENCODE_TRUST_ROUTE, isGlobalRead, readMoveDestination, sessionMoveOf } from '../opencode-trust/index.js';
 import { createSessionDirectoryResolver } from '../opencode-trust/session-directory.js';
@@ -32,7 +32,7 @@ import type { createMcpOAuthSignIn } from './mcp-oauth.js';
 import type { createGlobalMessageStreamHub } from '../event-stream/global-hub.js';
 import { readStoredSessionState, withoutRetiredMetadataKeys, withStoredSessionState } from './stored-session-state.js';
 import type { StoredSessionState } from './stored-session-state.js';
-import type { UnreadBaselineOverlay } from '../openchamber-sessions/unread-baseline.js';
+import type { UnreadBaselineOverlay } from '../ling-sessions/unread-baseline.js';
 import type { MergedSessionList } from '../upstreams/session-index.js';
 import { isOwnOriginRequest, withoutOwnOriginQuery } from '../upstreams/own-origin.js';
 import type { Socket } from 'node:net';
@@ -581,7 +581,7 @@ export const registerOpenCodeProxy = (app: Application, deps: OpenCodeProxyDepen
 
   const PROXY_REQUEST_TIMEOUT_MS = normalizeProxyTimeout(LONG_REQUEST_TIMEOUT_MS);
   const SESSION_UPSTREAM_TIMEOUT_MS = sessionUpstreamTimeoutOverrideMs ?? PROXY_REQUEST_TIMEOUT_MS;
-  const PROXY_TIMEOUT_MARKER = Symbol('openchamberProxyTimedOut');
+  const PROXY_TIMEOUT_MARKER = Symbol('lingProxyTimedOut');
   interface ProxyRequest extends Request {
     [PROXY_TIMEOUT_MARKER]?: boolean;
   }
@@ -863,7 +863,7 @@ export const registerOpenCodeProxy = (app: Application, deps: OpenCodeProxyDepen
 
       res.setHeader('content-type', result.contentType);
       const visible = hiddenSessions ? hiddenSessions.filterSessionList(result.payload) : result.payload;
-      const hostList = rootsOnlyWhenAsked(req.get('x-openchamber-roots-only'), await overlayOwnedStateOnList(sanitizeSessionListPayload(visible)));
+      const hostList = rootsOnlyWhenAsked(req.get('x-ling-roots-only'), await overlayOwnedStateOnList(sanitizeSessionListPayload(visible)));
       res.json(page.merge && mergeSpaceSessionList ? await mergeSpaceSessionList(hostList, page.limit, page.machineId) : hostList);
     } catch (error) {
       const status = sessionRouteErrorStatus(error);

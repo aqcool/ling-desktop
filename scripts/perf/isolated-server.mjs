@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * An OpenChamber server for perf captures that shares nothing with the user's
+ * An Ling server for perf captures that shares nothing with the user's
  * own app: its own HOME (OpenCode's sessions database), its own
- * OPENCHAMBER_DATA_DIR, an environment rebuilt from scratch so no
- * OPENCHAMBER_* / OPENCODE_* variable from the desktop app leaks in, no UI
+ * LING_DATA_DIR, an environment rebuilt from scratch so no
+ * LING_* / OPENCODE_* variable from the desktop app leaks in, no UI
  * password, and the fixture provider registered as the default model.
  *
  * As a command (`bun run profile:serve`) it starts the fixture provider and the
@@ -35,7 +35,7 @@ const FIXTURE_SCRIPT = join(REPO_ROOT, "scripts/perf/fixture-provider.mjs")
 
 const HELP = `Usage: bun run profile:serve -- [options]
 
-Starts the fixture provider and an isolated OpenChamber server on a build, and
+Starts the fixture provider and an isolated Ling server on a build, and
 keeps them running until Ctrl-C, which stops both. Point the profile:*
 commands at the printed URL with --dir <root>/project.
 
@@ -67,7 +67,7 @@ const portInUse = (port) => new Promise((resolvePort) => {
 export const isolatedEnv = (overrides = {}) => {
   const env = {}
   for (const [key, value] of Object.entries(process.env)) {
-    if (/^(OPENCHAMBER_|OPENCODE_|ELECTRON_)/.test(key)) continue
+    if (/^(LING_|OPENCODE_|ELECTRON_)/.test(key)) continue
     env[key] = value
   }
   return { ...env, ...overrides }
@@ -181,7 +181,7 @@ export const ensureProject = (project) => {
 const STATE_OWNED_ENTRIES = ["home", "oc-data"]
 // Written into `state` when this tool created its home and data, so a reset
 // can tell them apart from directories that only share their names.
-const STATE_MARKER = ".openchamber-isolated-state"
+const STATE_MARKER = ".ling-isolated-state"
 
 /** Records that `state`'s home and data belong to this tool. */
 export const markStateOwned = (state) => {
@@ -274,8 +274,8 @@ export const startIsolatedServer = async ({ repo, dist, state, project, port, fi
     SHELL: process.env.SHELL ?? "/bin/sh",
     TMPDIR: process.env.TMPDIR ?? "/tmp",
     LANG: process.env.LANG ?? "en_US.UTF-8",
-    OPENCHAMBER_DATA_DIR: join(state, "oc-data"),
-    OPENCHAMBER_DIST_DIR: dist,
+    LING_DATA_DIR: join(state, "oc-data"),
+    LING_DIST_DIR: dist,
     OPENCODE_CONFIG_CONTENT: JSON.stringify(config),
     ...extraEnv,
   }

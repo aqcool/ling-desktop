@@ -165,7 +165,7 @@ describe("input-store attachments", () => {
 
   testWithMockFileReader("holds a HEIC the decoder cannot read until Send, writes it once there and Edit gets the photo back", async () => {
     const write = spyOn(opencodeClient, "writeOpenCodeTempFiles").mockImplementation(async (_directory, files) => (
-      files.map(({ filename }) => ({ filename, path: `/tmp/opencode/openchamber/abc/${filename}` }))
+      files.map(({ filename }) => ({ filename, path: `/tmp/opencode/ling/abc/${filename}` }))
     ))
     try {
       const adding = useInputStore.getState().addAttachedFile(new File(["heic-data"], "IMG_4015.heic", { type: "image/heic" }))
@@ -192,8 +192,8 @@ describe("input-store attachments", () => {
       expect(new TextDecoder().decode(bytes instanceof Uint8Array ? bytes : await bytes())).toBe("heic-data")
       const [reference] = useInputStore.getState().attachedFiles
       expect(reference?.mimeType).toBe("text/plain")
-      expect(reference?.agentPath).toBe("/tmp/opencode/openchamber/abc/IMG_4015.heic")
-      expect(await reference?.file?.text()).toContain("/tmp/opencode/openchamber/abc/IMG_4015.heic")
+      expect(reference?.agentPath).toBe("/tmp/opencode/ling/abc/IMG_4015.heic")
+      expect(await reference?.file?.text()).toContain("/tmp/opencode/ling/abc/IMG_4015.heic")
 
       const queued = toAttachedFile(serverAttachmentSchema.parse(JSON.parse(JSON.stringify(toServerAttachment(reference!)))))
       const edited = withOriginalAttachment(queued)
@@ -225,7 +225,7 @@ describe("input-store attachments", () => {
 
   testWithMockFileReader("an image saved as a file goes with a path note to its copy, written only at Send", async () => {
     const write = spyOn(opencodeClient, "writeOpenCodeTempFiles").mockImplementation(async (_directory, files) => (
-      files.map(({ filename }) => ({ filename, path: `/tmp/opencode/openchamber/abc/${filename}` }))
+      files.map(({ filename }) => ({ filename, path: `/tmp/opencode/ling/abc/${filename}` }))
     ))
     try {
       const adding = useInputStore.getState().addAttachedFile(new File([pngBytes], "image-1.png", { type: "image/png" }), undefined, undefined, { saveOnSend: "copy" })
@@ -251,9 +251,9 @@ describe("input-store attachments", () => {
       expect(image?.saveCopyOnSend).toBeUndefined()
       expect(image?.dataUrl).toBe(held?.dataUrl)
       expect(note?.filename).toBe("image-1.png")
-      expect(note?.agentPath).toBe("/tmp/opencode/openchamber/abc/image-1.png")
-      expect(note?.dataUrl.startsWith("data:text/plain;x-openchamber=path-note;base64,")).toBe(true)
-      expect(await note?.file.text()).toContain("[image-1.png](/tmp/opencode/openchamber/abc/image-1.png)")
+      expect(note?.agentPath).toBe("/tmp/opencode/ling/abc/image-1.png")
+      expect(note?.dataUrl.startsWith("data:text/plain;x-ling=path-note;base64,")).toBe(true)
+      expect(await note?.file.text()).toContain("[image-1.png](/tmp/opencode/ling/abc/image-1.png)")
 
       // Queued and taken back by Edit: the image and the note to its copy, so a resend writes nothing again.
       const edited = useInputStore.getState().attachedFiles.map((file) => (
@@ -280,7 +280,7 @@ describe("input-store attachments", () => {
     const write = spyOn(opencodeClient, "writeOpenCodeTempFiles").mockImplementation(async (_directory, files) => {
       writeStarted()
       await new Promise<void>((resolve) => { finishWrite = resolve })
-      return files.map(({ filename }) => ({ filename, path: `/tmp/opencode/openchamber/abc/${filename}` }))
+      return files.map(({ filename }) => ({ filename, path: `/tmp/opencode/ling/abc/${filename}` }))
     })
     try {
       const input = useInputStore.getState()
@@ -336,15 +336,15 @@ describe("input-store attachments", () => {
     useConfigStore.setState({ getModelMetadata: () => ({ id: "m", providerId: "p", modalities: { input: [] } }) })
     try {
       // OpenCode hands sent file parts back as plain text, without the note's media type parameter.
-      const path = "/tmp/opencode/openchamber/abc/plan.docx"
+      const path = "/tmp/opencode/ling/abc/plan.docx"
       const input = useInputStore.getState()
       input.addRestoredAttachment({ url: `data:text/plain;base64,${btoa(fileReferenceNoteText(path, "10 B"))}`, mimeType: "text/plain", filename: path })
-      input.addRestoredAttachment({ url: `data:text/plain;base64,${btoa(savedFileNoteText("photo.png", "/tmp/opencode/openchamber/def/photo.png", "The model cannot read this attachment directly."))}`, mimeType: "text/plain", filename: "photo.png" })
+      input.addRestoredAttachment({ url: `data:text/plain;base64,${btoa(savedFileNoteText("photo.png", "/tmp/opencode/ling/def/photo.png", "The model cannot read this attachment directly."))}`, mimeType: "text/plain", filename: "photo.png" })
       input.addRestoredAttachment({ url: "data:text/plain;base64,aGVsbG8=", mimeType: "text/plain", filename: "hello.txt" })
 
       const [reference, converted, plain] = useInputStore.getState().attachedFiles
-      expect(reference?.dataUrl.startsWith("data:text/plain;x-openchamber=path-note;base64,")).toBe(true)
-      expect(converted?.dataUrl.startsWith("data:text/plain;x-openchamber=path-note;base64,")).toBe(true)
+      expect(reference?.dataUrl.startsWith("data:text/plain;x-ling=path-note;base64,")).toBe(true)
+      expect(converted?.dataUrl.startsWith("data:text/plain;x-ling=path-note;base64,")).toBe(true)
       expect(plain?.dataUrl).toBe("data:text/plain;base64,aGVsbG8=")
 
       const notes = [reference!, converted!]
@@ -374,7 +374,7 @@ describe("input-store attachments", () => {
 
   testWithMockFileReader("an original kept for Send is written only when the send asks, then becomes a reference", async () => {
     const write = spyOn(opencodeClient, "writeOpenCodeTempFiles").mockImplementation(async (_directory, files) => (
-      files.map(({ filename }) => ({ filename, path: `/tmp/opencode/openchamber/abc/${filename}` }))
+      files.map(({ filename }) => ({ filename, path: `/tmp/opencode/ling/abc/${filename}` }))
     ))
     const share = { runtimeKey: "runtime", directory: "/repo", sessionId: "draft:share" }
     try {
@@ -403,7 +403,7 @@ describe("input-store attachments", () => {
       expect(reference?.id).toBe(held?.id)
       expect(reference?.saveOnSend).toBeUndefined()
       expect(reference?.mimeType).toBe("text/plain")
-      expect(reference?.agentPath).toBe("/tmp/opencode/openchamber/abc/plan.docx")
+      expect(reference?.agentPath).toBe("/tmp/opencode/ling/abc/plan.docx")
 
       // Send and Queue hand the reference to a model that lists no text input: it is already a path.
       const getModelMetadata = useConfigStore.getState().getModelMetadata

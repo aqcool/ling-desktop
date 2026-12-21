@@ -67,7 +67,7 @@ describe('bridge local fs proxy', () => {
   });
 
   it('does not forward server-owned Markdown image grant routes to OpenCode', async () => {
-    const response = await tryHandleLocalFsProxy('POST', '/api/openchamber/sessions/ses_1/markdown-image-grants');
+    const response = await tryHandleLocalFsProxy('POST', '/api/ling/sessions/ses_1/markdown-image-grants');
 
     expect(response?.status).toBe(501);
     expect(responseText(response)).toContain('not supported in the VS Code runtime');

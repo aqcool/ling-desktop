@@ -123,7 +123,7 @@ test('a picture served with an access key never puts the key in any picture addr
     document.body.append(host);
     const root = createRoot(host);
     try {
-        const keyed = 'https://openchamber.test/api/fs/raw?path=%2Fshot.png&outsideFileGrant=GRANT&oc_url_token=SECRET';
+        const keyed = 'https://ling.test/api/fs/raw?path=%2Fshot.png&outsideFileGrant=GRANT&oc_url_token=SECRET';
         const bytes = new Blob([Uint8Array.from(atob(badge.split(',')[1] ?? ''), (char) => char.charCodeAt(0))], { type: 'image/png' });
         const pending: Array<(blob: Blob) => void> = [];
         const picture = { url: keyed, filename: 'shot.png', protected: true, load: () => new Promise<Blob>((resolve) => { pending.push(resolve); }) };
@@ -164,7 +164,7 @@ test('a protected picture over the preview limit says it is too large instead of
     document.body.append(host);
     const root = createRoot(host);
     const picture = {
-        url: 'https://openchamber.test/api/fs/raw?path=%2Fhuge.png', filename: 'huge.png', protected: true,
+        url: 'https://ling.test/api/fs/raw?path=%2Fhuge.png', filename: 'huge.png', protected: true,
         load: () => Promise.reject(new AssetTooLargeError()),
     };
     const popup = { open: true, title: 'huge.png', content: '', image: { ...picture, gallery: [picture], index: 0 } };

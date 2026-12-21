@@ -38,8 +38,8 @@ export const createHmrStateRuntime = <Key extends string>(dependencies: HmrState
   } = dependencies;
 
   const getInitialOpenCodeWorkingDirectory = () => {
-    const configured = isString(processLike.env.OPENCHAMBER_OPENCODE_CWD)
-      ? processLike.env.OPENCHAMBER_OPENCODE_CWD.trim()
+    const configured = isString(processLike.env.LING_OPENCODE_CWD)
+      ? processLike.env.LING_OPENCODE_CWD.trim()
       : '';
     return configured || os.homedir();
   };

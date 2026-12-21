@@ -17,12 +17,12 @@ mock.module('vscode', () => ({
   ColorThemeKind: { Light: 1, HighContrastLight: 4 },
 }));
 
-// Keep any import-time config materialisation out of the real OpenChamber
+// Keep any import-time config materialisation out of the real Ling
 // config, mirroring bridge-config-runtime.test.js.
-const scratchConfigRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-vscode-settings-'));
+const scratchConfigRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-vscode-settings-'));
 process.env.XDG_CONFIG_HOME = path.join(scratchConfigRoot, 'xdg');
 process.env.OPENCODE_CONFIG_DIR = '';
-const settingsHome = process.env.OPENCHAMBER_VSCODE_SETTINGS_TEST_HOME;
+const settingsHome = process.env.LING_VSCODE_SETTINGS_TEST_HOME;
 if (settingsHome && os.homedir() !== settingsHome) {
   throw new Error('The settings test must use its isolated home directory');
 }
@@ -38,8 +38,8 @@ afterAll(() => rm(scratchConfigRoot, { recursive: true, force: true }));
 
 if (!settingsHome) {
   test('VS Code settings transactions use an isolated home directory', async () => {
-    const child = Bun.spawn([process.execPath, 'test', '--conditions=openchamber-source', import.meta.path, '-t', 'VS Code (save|read)'], {
-      env: { ...process.env, HOME: scratchConfigRoot, USERPROFILE: scratchConfigRoot, OPENCHAMBER_VSCODE_SETTINGS_TEST_HOME: scratchConfigRoot },
+    const child = Bun.spawn([process.execPath, 'test', '--conditions=ling-source', import.meta.path, '-t', 'VS Code (save|read)'], {
+      env: { ...process.env, HOME: scratchConfigRoot, USERPROFILE: scratchConfigRoot, LING_VSCODE_SETTINGS_TEST_HOME: scratchConfigRoot },
       stdout: 'inherit',
       stderr: 'inherit',
     });
@@ -48,7 +48,7 @@ if (!settingsHome) {
 }
 
 test.skipIf(!settingsHome)('a VS Code save preserves a concurrent server settings publication', async () => {
-  const file = path.join(settingsHome, '.config', 'openchamber', 'settings.json');
+  const file = path.join(settingsHome, '.config', 'ling', 'settings.json');
   const preferences = path.join(path.dirname(file), 'preferences.json');
   await publishSettingsFile(file, '{}');
   const publishing = Promise.withResolvers();
@@ -79,7 +79,7 @@ test.skipIf(!settingsHome)('a VS Code save preserves a concurrent server setting
 });
 
 test.skipIf(!settingsHome)('a VS Code read does not seed preferences while the server publishes them', async () => {
-  const file = path.join(settingsHome, '.config', 'openchamber', 'settings.json');
+  const file = path.join(settingsHome, '.config', 'ling', 'settings.json');
   const preferences = path.join(path.dirname(file), 'preferences.json');
   await publishSettingsFile(file, '{"fontSize":110}');
   await withSettingsFileLock(file, async () => {
@@ -91,7 +91,7 @@ test.skipIf(!settingsHome)('a VS Code read does not seed preferences while the s
 });
 
 test.skipIf(!settingsHome)('a VS Code read migrates the old attachment preference and an unrelated save preserves it', async () => {
-  const file = path.join(settingsHome, '.config', 'openchamber', 'settings.json');
+  const file = path.join(settingsHome, '.config', 'ling', 'settings.json');
   const preferences = path.join(path.dirname(file), 'preferences.json');
   try {
     for (const [legacy, mode] of [[true, 'pasted-images'], [false, 'none']]) {
@@ -120,7 +120,7 @@ test.skipIf(!settingsHome)('a VS Code read migrates the old attachment preferenc
 });
 
 test.skipIf(!settingsHome)('a VS Code read retains contextual migration and reports later blank recovery', async () => {
-  const file = path.join(settingsHome, '.config', 'openchamber', 'settings.json');
+  const file = path.join(settingsHome, '.config', 'ling', 'settings.json');
   const preferences = path.join(path.dirname(file), 'preferences.json');
   let backup = { desktopLanAccessEnabled: true, gitChangesViewMode: 'flat' };
   const ctx = { context: { globalState: {
@@ -182,7 +182,7 @@ test.skipIf(!settingsHome)('a VS Code read retains contextual migration and repo
 });
 
 test.skipIf(!settingsHome)('a VS Code read resets the old Changes view default once and a save keeps a pick of Flat list', async () => {
-  const file = path.join(settingsHome, '.config', 'openchamber', 'settings.json');
+  const file = path.join(settingsHome, '.config', 'ling', 'settings.json');
   const preferences = path.join(path.dirname(file), 'preferences.json');
   try {
     await publishSettingsFile(file, '{}');

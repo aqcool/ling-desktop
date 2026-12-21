@@ -39,7 +39,7 @@ const readInjectedApiBaseUrl = (): string => normalizeBaseUrl(readInjectedRuntim
 
 const readInjectedLocalOrigin = (): string => {
   if (typeof window === 'undefined') return '';
-  const injected = (window as typeof window & { __OPENCHAMBER_LOCAL_ORIGIN__?: string }).__OPENCHAMBER_LOCAL_ORIGIN__;
+  const injected = (window as typeof window & { __LING_LOCAL_ORIGIN__?: string }).__LING_LOCAL_ORIGIN__;
   return normalizeBaseUrl(injected);
 };
 
@@ -110,13 +110,13 @@ const withUrlAuth = (
   if (!token) return urlValue;
 
   const absolute = ABSOLUTE_URL_PATTERN.test(urlValue);
-  const url = absolute ? new URL(urlValue) : new URL(urlValue, 'http://openchamber.local');
+  const url = absolute ? new URL(urlValue) : new URL(urlValue, 'http://ling.local');
   if (absolute) {
     if (runtimeOrigins) {
       const origin = socketNeutralOrigin(url);
       if (origin === 'null' || !runtimeOrigins().has(origin)) return urlValue;
     }
-  } else if (url.origin !== 'http://openchamber.local' || url.pathname.startsWith('//')) {
+  } else if (url.origin !== 'http://ling.local' || url.pathname.startsWith('//')) {
     return urlValue;
   }
   url.searchParams.set('oc_url_token', token);
@@ -154,7 +154,7 @@ const toRealtimeProxyUrl = (kind: 'sse' | 'ws', targetUrl: string, config: Runti
   const localOrigin = readInjectedLocalOrigin();
   if (!localOrigin) return null;
   try {
-    const proxy = new URL(`/api/openchamber/realtime-proxy/${kind === 'sse' ? 'sse' : 'ws'}`, `${localOrigin}/`);
+    const proxy = new URL(`/api/ling/realtime-proxy/${kind === 'sse' ? 'sse' : 'ws'}`, `${localOrigin}/`);
     proxy.searchParams.set('url', targetUrl);
     const localToken = getLocalRuntimeUrlAuthTokenSync(localOrigin);
     if (localToken) proxy.searchParams.set('oc_url_token', localToken);

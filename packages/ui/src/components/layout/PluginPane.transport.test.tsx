@@ -3,8 +3,8 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { OpenCode } from '@opencode/client';
 import { Window } from 'happy-dom';
-import type { GuestMessage, GuestRequest, HostMessage } from '@openchamber/sdk';
-import { hostMessageSchema } from '@openchamber/sdk/schemas';
+import type { GuestMessage, GuestRequest, HostMessage } from '@ling/sdk';
+import { hostMessageSchema } from '@ling/sdk/schemas';
 
 import { ThemeSystemContext, type ThemeContextValue } from '@/contexts/theme-system-context';
 import type { InstalledGuest } from '@/lib/guests/types';
@@ -66,8 +66,8 @@ async function withStatusFrame(run: (fixture: {
     if (path.endsWith('/frame-grant')) return Response.json({ grant: 'fixture', expiresAt: Date.now() + 60_000 });
     if (path === '/auth/url-token') return Response.json({ token: 'fixture', expiresAt: Date.now() + 60_000 });
     if (path === '/api/session-warming') return Response.json({ revision: 0, enabled: false, minutes: 60, sessions: [] });
-    if (transport === 'relay' && path === '/api/openchamber/events') {
-      const event = { type: 'openchamber:guest-service-event', properties: { guestId: guest.id, topic: 'state', data: { locked: true } } };
+    if (transport === 'relay' && path === '/api/ling/events') {
+      const event = { type: 'ling:guest-service-event', properties: { guestId: guest.id, topic: 'state', data: { locked: true } } };
       return new Response(new ReadableStream({
         start(controller) { controller.enqueue(new TextEncoder().encode(`data: ${JSON.stringify(event)}\n\n`)); },
       }), { headers: { 'content-type': 'text/event-stream' } });

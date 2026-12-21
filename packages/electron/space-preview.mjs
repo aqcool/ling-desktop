@@ -1,6 +1,6 @@
-const PARTITION_PREFIX = 'openchamber-space-preview:';
+const PARTITION_PREFIX = 'ling-space-preview:';
 const SPACE_ID = /^[0-9a-f]{12}$/;
-const PREVIEW_HOSTNAME = 'openchamber-preview.localhost';
+const PREVIEW_HOSTNAME = 'ling-preview.localhost';
 
 export const isSpaceId = (value) => SPACE_ID.test(String(value ?? ''));
 

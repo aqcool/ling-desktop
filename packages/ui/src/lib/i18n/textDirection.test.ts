@@ -35,7 +35,7 @@ describe('proseTextDirection', () => {
   test('a path counts as one word, and inline code and URLs not at all', () => {
     expect(proseTextDirection('عدّل packages/ui/src/index.css')).toBe('rtl');
     expect(proseTextDirection('عدّل `const value = useMemo(() => compute(a, b))` هنا')).toBe('rtl');
-    expect(proseTextDirection('راجع https://github.com/openchamber/openchamber/pull/6590')).toBe('rtl');
+    expect(proseTextDirection('راجع https://github.com/ling/ling/pull/6590')).toBe('rtl');
   });
 
   test('has no direction without letters', () => {

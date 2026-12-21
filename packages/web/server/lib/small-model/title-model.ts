@@ -5,9 +5,9 @@ import { readMergedSettingsSync } from '../settings/settings-files.js';
 import { parseModelSelection } from '../opencode/config-v2.js';
 
 const settingsFile = () => path.join(
-  process.env.OPENCHAMBER_DATA_DIR
-    ? path.resolve(process.env.OPENCHAMBER_DATA_DIR)
-    : path.join(os.homedir(), '.config', 'openchamber'),
+  process.env.LING_DATA_DIR
+    ? path.resolve(process.env.LING_DATA_DIR)
+    : path.join(os.homedir(), '.config', 'ling'),
   'settings.json',
 );
 

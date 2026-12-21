@@ -84,9 +84,9 @@ interface Block {
 const text = (node: HastElement): string => node.children.map((child) => child.type === 'text' ? child.value : '').join('');
 const classes = (node: HastElement): string => Array.isArray(node.properties.className) ? node.properties.className.join(' ') : String(node.properties.className ?? '');
 const fileMetadata = (element: HTMLElement, raw: string, path: string | null) => setAttributes(element, {
-  'data-openchamber-file-link': path ? 'true' : undefined,
-  'data-openchamber-file-ref': path ? raw : undefined,
-  'data-openchamber-file-path': path ?? undefined,
+  'data-ling-file-link': path ? 'true' : undefined,
+  'data-ling-file-ref': path ? raw : undefined,
+  'data-ling-file-path': path ?? undefined,
 });
 const translate: MarkdownActions['t'] = (key, params) => formatMessage(useI18nStore.getState().dictionary, key, params);
 
@@ -578,7 +578,7 @@ export class NativeMarkdownView {
     const link = el('a');
     if (route.agent) {
       link.className = 'text-primary hover:underline';
-      setAttributes(link, { 'data-openchamber-agent-mention': 'true', href: buildAgentMentionUrl(route.agent), target: '_blank', rel: 'noopener noreferrer' });
+      setAttributes(link, { 'data-ling-agent-mention': 'true', href: buildAgentMentionUrl(route.agent), target: '_blank', rel: 'noopener noreferrer' });
       this.renderChildren(link, node, block, incomplete);
       parent.appendChild(link);
       return;
@@ -743,7 +743,7 @@ export class NativeMarkdownView {
       if (result.tokens === displayed) return false;
       syncCodeLines(code, displayed, result.tokens);
       displayed = result.tokens;
-      const next = Boolean(this.state?.presentation.fileReferences && code.querySelector('[data-openchamber-file-link="true"]'));
+      const next = Boolean(this.state?.presentation.fileReferences && code.querySelector('[data-ling-file-link="true"]'));
       if (next === navigable) return false;
       navigable = next;
       block.codeNavigation += next ? 1 : -1;
@@ -770,10 +770,10 @@ export class NativeMarkdownView {
     };
     const activate = (event: MouseEvent | KeyboardEvent) => {
       if (!this.state?.presentation.fileNavigation || !(event.target instanceof Element)) return;
-      const target = event.target.closest('[data-openchamber-file-link="true"]');
-      const raw = target?.getAttribute('data-openchamber-file-ref');
+      const target = event.target.closest('[data-ling-file-link="true"]');
+      const raw = target?.getAttribute('data-ling-file-ref');
       if (raw) activateMarkdownFile(event, (external) => {
-        void this.actions?.openFile(raw, target?.getAttribute('data-openchamber-file-path') ?? undefined, external);
+        void this.actions?.openFile(raw, target?.getAttribute('data-ling-file-path') ?? undefined, external);
       });
     };
     if (!this.options.user) {

@@ -643,10 +643,10 @@ describe("resyncBlockingRequestsForDirectory", () => {
   })
 })
 
-// OpenChamber's server publishes these two frames on the same stream as
+// Ling's server publishes these two frames on the same stream as
 // OpenCode's events. They address the app, not a directory, so they must be
 // consumed before any directory routing happens.
-describe("OpenChamber-native frames", () => {
+describe("Ling-native frames", () => {
   beforeEach(() => {
     infoToasts.length = 0
     agentCompletions.length = 0
@@ -665,7 +665,7 @@ describe("OpenChamber-native frames", () => {
       const childStores = new ChildStoreManager()
       const routingIndex = createEventRoutingIndex()
       const event: SyncEvent = {
-        type: "openchamber.notification",
+        type: "ling.notification",
         properties: {
           kind,
           sessionId: "ses_a",
@@ -706,7 +706,7 @@ describe("OpenChamber-native frames", () => {
     const childStores = new ChildStoreManager()
     const routingIndex = createEventRoutingIndex()
     const event: SyncEvent = {
-      type: "openchamber.notification",
+      type: "ling.notification",
       properties: {
         kind: "plugin",
         title: "Build done",

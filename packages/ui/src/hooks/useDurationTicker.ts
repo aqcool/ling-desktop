@@ -5,9 +5,8 @@ import { ClockPausedContext } from './clockPausedContext';
 import { everyDelay } from '@/lib/timing/everyDelay';
 
 const TICK_MS = 50;
-const SECOND_TICKS = 1000 / TICK_MS;
 const BEAT_TICKS = 250 / TICK_MS;
-const FAST_BEAT_TICKS = 100 / TICK_MS;
+const SECOND_TICKS = 1000 / TICK_MS;
 
 type Subscriber = { every: number; notify: (now: number, step: number) => void };
 
@@ -17,8 +16,6 @@ let cancelTimer: (() => void) | undefined;
 let timerTicks = 0;
 
 const stepOf = (every: number): number => Math.floor(tick / every);
-
-const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));
 
 const onTimer = () => {
     tick = (Math.floor(tick / timerTicks) + 1) * timerTicks;
@@ -32,7 +29,7 @@ const syncTimer = () => {
     if (!globalThis.window) return;
     let wanted = 0;
     subscribers.forEach((subscriber) => {
-        wanted = gcd(wanted, subscriber.every);
+        wanted = wanted === 0 ? subscriber.every : Math.min(wanted, subscriber.every);
     });
     if (wanted === 0) tick = 0;
     if (wanted === timerTicks) return;
@@ -112,7 +109,7 @@ export const useWaitingPhase = (active: boolean, count: number): number => {
 
 export const useClockBeat = (active: boolean): number => useClockStep(active, BEAT_TICKS);
 
-export const useSpinnerPhase = (active: boolean, count: number, fast = false): number => {
-    const step = useClockStep(active, fast ? FAST_BEAT_TICKS : BEAT_TICKS);
+export const useSpinnerPhase = (active: boolean, count: number): number => {
+    const step = useClockBeat(active);
     return active ? step % count : 0;
 };

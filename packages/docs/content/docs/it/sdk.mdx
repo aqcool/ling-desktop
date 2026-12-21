@@ -1,13 +1,13 @@
 ---
 title: Crea un'estensione
-description: Aggiungi il tuo pannello a OpenChamber con @openchamber/sdk, installalo da una cartella o da un URL git e comunica con l'app tramite connectHost.
+description: Aggiungi il tuo pannello a ling con @ling/sdk, installalo da una cartella o da un URL git e comunica con l'app tramite connectHost.
 ---
 
 # Crea un'estensione
 
-Usa `@openchamber/sdk` per aggiungere il tuo pannello a OpenChamber. Un'estensione è una piccola pagina web che OpenChamber mostra nella barra dei pannelli, la fila di icone sul bordo destro della finestra o lungo il suo bordo inferiore. Comunica con l'app tramite `connectHost()`: può leggere il progetto e la sessione correnti, mostrare notifiche toast, inserire testo nel campo della chat, allegare un'attività a una sessione e, con l'approvazione dell'utente, avviare sessioni e inviare prompt.
+Usa `@ling/sdk` per aggiungere il tuo pannello a ling. Un'estensione è una piccola pagina web che ling mostra nella barra dei pannelli, la fila di icone sul bordo destro della finestra o lungo il suo bordo inferiore. Comunica con l'app tramite `connectHost()`: può leggere il progetto e la sessione correnti, mostrare notifiche toast, inserire testo nel campo della chat, allegare un'attività a una sessione e, con l'approvazione dell'utente, avviare sessioni e inviare prompt.
 
-Le estensioni funzionano in OpenChamber web, desktop e nell'app mobile. Sul telefono il tuo pannello e la tua pagina compaiono solo se dichiari che sono adatti a un telefono; vedi [Sul telefono](#sul-telefono). VS Code non carica le estensioni.
+Le estensioni funzionano in ling web, desktop e nell'app mobile. Sul telefono il tuo pannello e la tua pagina compaiono solo se dichiari che sono adatti a un telefono; vedi [Sul telefono](#sul-telefono). VS Code non carica le estensioni.
 
 Il sito ha [una mappa di tutti i punti in cui un'estensione può aggiungere qualcosa](https://openchamber.dev/extensions/build/).
 
@@ -15,15 +15,15 @@ Il sito ha [una mappa di tutti i punti in cui un'estensione può aggiungere qual
 
 Una cartella con tre file:
 
-- `package.json` con un blocco `openchamber` (il manifest)
-- `panel/index.html`, la pagina che OpenChamber mostra
+- `package.json` con un blocco `ling` (il manifest)
+- `panel/index.html`, la pagina che ling mostra
 - `panel/main.js`, il tuo script, compilato in un unico file classico (un IIFE, non un modulo ES, perché la pagina si carica in un iframe in sandbox)
 
-OpenChamber non compila mai il tuo codice. Distribuisci il file `.js` già compilato. L'SDK include un comando di bundling; va bene anche qualsiasi bundler che produca un IIFE.
+ling non compila mai il tuo codice. Distribuisci il file `.js` già compilato. L'SDK include un comando di bundling; va bene anche qualsiasi bundler che produca un IIFE.
 
 ```bash
-npm install @openchamber/sdk
-bunx openchamber-guest-bundle panel/main.ts panel/main.js
+npm install @ling/sdk
+bunx ling-guest-bundle panel/main.ts panel/main.js
 ```
 
 Il comando di bundling gira su Bun. Senza Bun, usa esbuild o un altro bundler con `--format=iife --platform=browser`.
@@ -34,13 +34,13 @@ Collega `index.html` a `main.js` con un normale `<script src="main.js"></script>
 
 ## Installala mentre lavori
 
-1. Avvia OpenChamber su web o desktop.
+1. Avvia ling su web o desktop.
 2. Apri Impostazioni → Estensioni.
 3. Incolla il percorso assoluto della tua cartella e fai clic su Aggiungi.
 
-OpenChamber legge il manifest e mostra una finestra di dialogo con l'elenco di ciò che l'estensione richiede (vedi [Capacità](#capacità)). Approvala e la tua icona compare nella barra. Facci clic sopra e la tua pagina si carica.
+ling legge il manifest e mostra una finestra di dialogo con l'elenco di ciò che l'estensione richiede (vedi [Capacità](#capacità)). Approvala e la tua icona compare nella barra. Facci clic sopra e la tua pagina si carica.
 
-Puoi anche aggiungere un `.zip` locale o un link https a un repository git o a un file zip. L'installazione da git è quella che può aggiornarsi: aumenta `version` in `package.json` e fai push, e OpenChamber controlla poco dopo l'avvio e poi ogni poche ore, avvisa l'utente una volta e offre l'aggiornamento in Impostazioni → Estensioni. Un link a `openchamber://extensions/install?url=<encoded repository URL>` su qualsiasi pagina apre l'app desktop con quel repository nella finestra di aggiunta, così puoi offrire un pulsante di installazione. Un `#tag` o `#branch` nell'URL fissa quale dei due segue. Queste installazioni vengono copiate nella cartella dati di OpenChamber e girano da quella copia, quindi distribuisci i file compilati, non `node_modules` o i sorgenti TypeScript. Rimuovere l'estensione elimina la copia. Un'installazione da cartella gira direttamente dalla tua cartella, così puoi modificare, ricompilare e ricaricare.
+Puoi anche aggiungere un `.zip` locale o un link https a un repository git o a un file zip. L'installazione da git è quella che può aggiornarsi: aumenta `version` in `package.json` e fai push, e ling controlla poco dopo l'avvio e poi ogni poche ore, avvisa l'utente una volta e offre l'aggiornamento in Impostazioni → Estensioni. Un link a `ling://extensions/install?url=<encoded repository URL>` su qualsiasi pagina apre l'app desktop con quel repository nella finestra di aggiunta, così puoi offrire un pulsante di installazione. Un `#tag` o `#branch` nell'URL fissa quale dei due segue. Queste installazioni vengono copiate nella cartella dati di ling e girano da quella copia, quindi distribuisci i file compilati, non `node_modules` o i sorgenti TypeScript. Rimuovere l'estensione elimina la copia. Un'installazione da cartella gira direttamente dalla tua cartella, così puoi modificare, ricompilare e ricaricare.
 
 ## Manifest
 
@@ -48,9 +48,9 @@ Puoi anche aggiungere un `.zip` locale o un link https a un repository git o a u
 {
   "name": "@acme/hello",
   "version": "1.0.0",
-  "openchamber": {
+  "ling": {
     "apiVersion": 1,
-    "engines": { "openchamber": ">=1.24.0" },
+    "engines": { "ling": ">=1.24.0" },
     "id": "acme-hello",
     "name": "Hello",
     "icon": "window",
@@ -76,9 +76,9 @@ Puoi anche aggiungere un `.zip` locale o un link https a un repository git o a u
 
 `version` è obbligatorio e deve seguire il semver. Impostazioni → Estensioni lo mostra nella scheda.
 
-`apiVersion` è `1`. OpenChamber rifiuta qualsiasi altro valore.
+`apiVersion` è `1`. ling rifiuta qualsiasi altro valore.
 
-`engines.openchamber` è facoltativo. Indica la versione più vecchia di OpenChamber con cui funziona la tua estensione, come `X.Y.Z` o `>=X.Y.Z`, ad esempio `1.24.0` o `>=1.24.0`. Entrambe le forme significano quella versione o una più recente. All'installazione OpenChamber controlla questa versione prima del resto del manifest, così un OpenChamber più vecchio dice all'utente quale versione serve, anche quando il tuo manifest usa campi che non conosce ancora. OpenChamber non offre un aggiornamento Git se l'host attuale rifiuta il nuovo manifest. I campi sconosciuti che si limita a ignorare non nascondono un aggiornamento, e applicarne uno che richiede un OpenChamber più recente dà lo stesso messaggio. Le versioni precedenti a questo controllo possono comunque rifiutare un manifest del genere come non valido.
+`engines.ling` è facoltativo. Indica la versione più vecchia di ling con cui funziona la tua estensione, come `X.Y.Z` o `>=X.Y.Z`, ad esempio `1.24.0` o `>=1.24.0`. Entrambe le forme significano quella versione o una più recente. All'installazione ling controlla questa versione prima del resto del manifest, così un ling più vecchio dice all'utente quale versione serve, anche quando il tuo manifest usa campi che non conosce ancora. ling non offre un aggiornamento Git se l'host attuale rifiuta il nuovo manifest. I campi sconosciuti che si limita a ignorare non nascondono un aggiornamento, e applicarne uno che richiede un ling più recente dà lo stesso messaggio. Le versioni precedenti a questo controllo possono comunque rifiutare un manifest del genere come non valido.
 
 `id`, `name` e `icon` danno un nome all'estensione. `id` è in kebab-case e deve essere unico tra le estensioni installate. `icon` è un nome Remixicon (`RiWindowLine` diventa `window`) o un file SVG nella tua cartella, come `icon.svg`. `contributes.panel` è il pannello dell'estensione nella barra: il suo `entry` è il file HTML nella tua cartella. Un'estensione senza pannello nella barra omette `panel`. I pacchetti più vecchi tengono `id`, `name` e `icon` dentro `panel`, e continua a funzionare.
 
@@ -97,7 +97,7 @@ Per una board, usa `host.storage` per JSON persistente e i metodi per progetti/w
 
 `contributes.integration` è facoltativo. Aggiunge una scheda in Impostazioni → Integrazioni dove l'utente collega un account. Vedi [Account e rete](#account-e-rete).
 
-`contributes.service` è facoltativo. Dichiara un processo locale che OpenChamber avvia accanto all'estensione, per cose che una pagina web non può raggiungere, come un socket Docker. Quel processo gira con l'accesso completo dell'utente e senza sandbox, quindi la finestra di approvazione lo segnala; dichiaralo solo quando la pagina non può fare il lavoro. Vedi il file del pacchetto `GUEST_SERVICES.md`. Un servizio con `provides: ["browser"]` può anche fare le veci del browser dell'agente: risponde alle azioni `browser.*` sul server, così gli agenti navigano senza alcuna app desktop aperta, e l'utente lo sceglie in Impostazioni → Strumenti di OpenChamber. Un servizio del genere non ha bisogno di un pannello. A un servizio si può anche far sapere cosa succede nelle sessioni dell'utente: dichiara `contributes.sessionEvents` accanto a esso, e OpenChamber gli invia ogni turno che termina o fallisce e ogni permesso o domanda che l'agente pone, da tutti i progetti, senza alcuna finestra aperta. Vedi [Eventi di sessione](/it/sdk/host/#eventi-di-sessione). Un servizio con `provides: ["notifications"]` consegna le notifiche dell'utente oltre che al desktop e al telefono anche a Slack, Matrix o un tuo server; l'utente collega l'account in Impostazioni → Integrazioni e il token resta in OpenChamber. Vedi [Canali di notifica](/it/sdk/host/#canali-di-notifica). Un servizio con `provides: ["tracker"]` è un tracker di attività accanto a Linear, con la sua scheda account sotto Account delle estensioni; vedi [Tracker](/it/sdk/host/#tracker). E un servizio con `provides: ["quota"]` riporta l'utilizzo accanto ai provider integrati, leggendo le credenziali che OpenCode conserva per i provider elencati nel manifest; vedi [Provider di utilizzo](/it/sdk/host/#provider-di-utilizzo). Un servizio può anche mettere piccole icone sulle righe della barra laterale con `contributes.marks`; vedi [Segni sulle righe della barra laterale](/it/sdk/host/#segni-sulle-righe-della-barra-laterale). Con `contributes.providerAccounts`, un servizio approvato può elencare e cambiare gli account salvati dei provider di modelli senza ricevere le credenziali. Vedi [Account dei provider](/it/sdk/host/#account-dei-provider).
+`contributes.service` è facoltativo. Dichiara un processo locale che ling avvia accanto all'estensione, per cose che una pagina web non può raggiungere, come un socket Docker. Quel processo gira con l'accesso completo dell'utente e senza sandbox, quindi la finestra di approvazione lo segnala; dichiaralo solo quando la pagina non può fare il lavoro. Vedi il file del pacchetto `GUEST_SERVICES.md`. Un servizio con `provides: ["browser"]` può anche fare le veci del browser dell'agente: risponde alle azioni `browser.*` sul server, così gli agenti navigano senza alcuna app desktop aperta, e l'utente lo sceglie in Impostazioni → Strumenti di ling. Un servizio del genere non ha bisogno di un pannello. A un servizio si può anche far sapere cosa succede nelle sessioni dell'utente: dichiara `contributes.sessionEvents` accanto a esso, e ling gli invia ogni turno che termina o fallisce e ogni permesso o domanda che l'agente pone, da tutti i progetti, senza alcuna finestra aperta. Vedi [Eventi di sessione](/it/sdk/host/#eventi-di-sessione). Un servizio con `provides: ["notifications"]` consegna le notifiche dell'utente oltre che al desktop e al telefono anche a Slack, Matrix o un tuo server; l'utente collega l'account in Impostazioni → Integrazioni e il token resta in ling. Vedi [Canali di notifica](/it/sdk/host/#canali-di-notifica). Un servizio con `provides: ["tracker"]` è un tracker di attività accanto a Linear, con la sua scheda account sotto Account delle estensioni; vedi [Tracker](/it/sdk/host/#tracker). E un servizio con `provides: ["quota"]` riporta l'utilizzo accanto ai provider integrati, leggendo le credenziali che OpenCode conserva per i provider elencati nel manifest; vedi [Provider di utilizzo](/it/sdk/host/#provider-di-utilizzo). Un servizio può anche mettere piccole icone sulle righe della barra laterale con `contributes.marks`; vedi [Segni sulle righe della barra laterale](/it/sdk/host/#segni-sulle-righe-della-barra-laterale). Con `contributes.providerAccounts`, un servizio approvato può elencare e cambiare gli account salvati dei provider di modelli senza ricevere le credenziali. Vedi [Account dei provider](/it/sdk/host/#account-dei-provider).
 
 ## Capacità
 
@@ -112,7 +112,7 @@ Disegnare un pannello e leggere la sessione corrente non richiedono permessi. Tu
 | `shells` | osservare i comandi shell che i tuoi agenti eseguono in background, leggerne l'output e fermarli (`onRunningShells`, `readShellOutput`, `stopShell`) |
 | `microphone` | ascoltare l'utente tramite il suo microfono, per chiamate o input vocale (`openMicrophone`) |
 
-Altre quattordici vengono aggiunte per te: `network` quando dichiari un `integration`, `service` quando dichiari un `service`, `filesystem` quando dichiari pattern `filesystem`, `origins` quando dichiari `origins`, `conversation` quando un'azione di sessione chiede i messaggi (vedi [Azioni, comandi e badge](#azioni-comandi-e-badge)), `transcript` quando `sessionEvents` o `sessionControl` chiede `content` (vedi [Eventi di sessione](/it/sdk/host/#eventi-di-sessione)), `sessionControl` quando il tuo servizio agisce sulle sessioni (vedi [Chiamare OpenChamber](/it/sdk/host/#chiamare-openchamber-dal-tuo-servizio)), `sessionAnswers` quando risponde alle richieste di permesso e ai moduli dell'agente al posto dell'utente (`sessionControl: { answers: true }`), `instructions` quando aggiunge qualcosa a ciò che gli agenti leggono, `skills` quando dichiari `contributes.skills`, una cartella del pacchetto con skill che arrivano a ogni agente finché l'estensione è attiva, `opencodePlugin` quando dichiari `contributes.opencodePlugin` (vedi [Un plugin OpenCode nel tuo pacchetto](#un-plugin-opencode-nel-tuo-pacchetto)), `links` quando dichiari `contributes.links` (vedi [Link nei messaggi della chat](#link-nei-messaggi-della-chat)), `marks` quando dichiari `contributes.marks` (vedi [Segni sulle righe della barra laterale](/it/sdk/host/#segni-sulle-righe-della-barra-laterale)) e `providerAccounts` quando dichiari `contributes.providerAccounts`.
+Altre quattordici vengono aggiunte per te: `network` quando dichiari un `integration`, `service` quando dichiari un `service`, `filesystem` quando dichiari pattern `filesystem`, `origins` quando dichiari `origins`, `conversation` quando un'azione di sessione chiede i messaggi (vedi [Azioni, comandi e badge](#azioni-comandi-e-badge)), `transcript` quando `sessionEvents` o `sessionControl` chiede `content` (vedi [Eventi di sessione](/it/sdk/host/#eventi-di-sessione)), `sessionControl` quando il tuo servizio agisce sulle sessioni (vedi [Chiamare ling](/it/sdk/host/#chiamare-ling-dal-tuo-servizio)), `sessionAnswers` quando risponde alle richieste di permesso e ai moduli dell'agente al posto dell'utente (`sessionControl: { answers: true }`), `instructions` quando aggiunge qualcosa a ciò che gli agenti leggono, `skills` quando dichiari `contributes.skills`, una cartella del pacchetto con skill che arrivano a ogni agente finché l'estensione è attiva, `opencodePlugin` quando dichiari `contributes.opencodePlugin` (vedi [Un plugin OpenCode nel tuo pacchetto](#un-plugin-opencode-nel-tuo-pacchetto)), `links` quando dichiari `contributes.links` (vedi [Link nei messaggi della chat](#link-nei-messaggi-della-chat)), `marks` quando dichiari `contributes.marks` (vedi [Segni sulle righe della barra laterale](/it/sdk/host/#segni-sulle-righe-della-barra-laterale)) e `providerAccounts` quando dichiari `contributes.providerAccounts`.
 
 L'utente vede l'elenco completo una sola volta, quando installa l'estensione, e lo approva oppure rimuove l'estensione. Se una nuova versione chiede di più, la finestra ricompare. Una chiamata che richiede una capacità non approvata dall'utente fallisce con `NOT_GRANTED`.
 
@@ -129,11 +129,11 @@ Un'estensione può includere un plugin OpenCode, così le persone installano una
 }
 ```
 
-La finestra di approvazione ottiene una riga in più, **Aggiungi un plugin a OpenCode**, che dice chiaramente che il codice del plugin gira dentro OpenCode con l'accesso completo dell'utente. Una volta consentito, OpenChamber elenca la tua cartella nella configurazione di OpenCode che gestisce, lo stesso file che contiene `contributes.skills`; l'OpenCode che avvia osserva quel file e carica il plugin entro un paio di secondi. Disattivare o rimuovere l'estensione toglie il plugin allo stesso modo. Nel `opencode.json` dell'utente non viene scritto nulla: quel file è suo, e un plugin lì sopravvivrebbe alla tua estensione e girerebbe in ogni OpenCode della macchina.
+La finestra di approvazione ottiene una riga in più, **Aggiungi un plugin a OpenCode**, che dice chiaramente che il codice del plugin gira dentro OpenCode con l'accesso completo dell'utente. Una volta consentito, ling elenca la tua cartella nella configurazione di OpenCode che gestisce, lo stesso file che contiene `contributes.skills`; l'OpenCode che avvia osserva quel file e carica il plugin entro un paio di secondi. Disattivare o rimuovere l'estensione toglie il plugin allo stesso modo. Nel `opencode.json` dell'utente non viene scritto nulla: quel file è suo, e un plugin lì sopravvivrebbe alla tua estensione e girerebbe in ogni OpenCode della macchina.
 
-Dove quel file non raggiunge OpenCode, la schermata dell'estensione lo dice e offre **Aggiungi alla configurazione globale**, che scrive la tua cartella nella configurazione globale di OpenCode dell'utente come voce che da quel momento appartiene a lui. Succede quando non è stato OpenChamber ad avviare l'OpenCode con cui parla, o quando l'ambiente del server imposta un proprio `OPENCODE_CONFIG` (il plugin si carica allora al successivo avvio di OpenCode). Un OpenCode su un'altra macchina non può caricare una cartella da questa; la schermata lo dice e non offre nulla. Un plugin che non si carica viene segnalato da OpenCode in Impostazioni → Plugin quando lì ha una voce; la tua estensione continua a funzionare in ogni caso. L'installazione rifiuta un pacchetto la cui cartella del plugin manca o il cui `package.json` non indica alcun file d'ingresso.
+Dove quel file non raggiunge OpenCode, la schermata dell'estensione lo dice e offre **Aggiungi alla configurazione globale**, che scrive la tua cartella nella configurazione globale di OpenCode dell'utente come voce che da quel momento appartiene a lui. Succede quando non è stato ling ad avviare l'OpenCode con cui parla, o quando l'ambiente del server imposta un proprio `OPENCODE_CONFIG` (il plugin si carica allora al successivo avvio di OpenCode). Un OpenCode su un'altra macchina non può caricare una cartella da questa; la schermata lo dice e non offre nulla. Un plugin che non si carica viene segnalato da OpenCode in Impostazioni → Plugin quando lì ha una voce; la tua estensione continua a funzionare in ogni caso. L'installazione rifiuta un pacchetto la cui cartella del plugin manca o il cui `package.json` non indica alcun file d'ingresso.
 
-VS Code non carica estensioni, quindi nessun plugin raggiunge l'OpenCode che avvia. Il telefono si collega a un server OpenChamber, e il plugin gira nell'OpenCode di quel server. Una sessione dentro uno spazio isolato avvia il proprio OpenCode, che non legge mai la configurazione dell'host. La modalità enterprise tratta il plugin come un servizio locale: si installa solo da un repository elencato dall'amministratore. L'SDK ha un esempio funzionante, `examples/opencode-plugin`.
+VS Code non carica estensioni, quindi nessun plugin raggiunge l'OpenCode che avvia. Il telefono si collega a un server ling, e il plugin gira nell'OpenCode di quel server. Una sessione dentro uno spazio isolato avvia il proprio OpenCode, che non legge mai la configurazione dell'host. La modalità enterprise tratta il plugin come un servizio locale: si installa solo da un repository elencato dall'amministratore. L'SDK ha un esempio funzionante, `examples/opencode-plugin`.
 
 ## Link nei messaggi della chat
 
@@ -148,15 +148,15 @@ Un'estensione può rendere cliccabili i propri identificatori e link nei messagg
 ```
 
 - `identifier.keys` sono fino a 8 chiavi letterali in maiuscolo. `DEMO` rivendica `DEMO-12` come parola intera; codice, link, percorsi e parole come `XDEMO-1` o versioni come `DEMO-1.5` restano testo.
-- `urls` rivendica i link su un'unica origine https, confrontata in modo esatto, oppure su tutti i sottodomini di un dominio con `https://*.example.com`, che rivendica `acme.example.com` e `acme.eu.example.com` ma non `example.com` stesso. Con un carattere jolly non c'è un host su cui costruire un link, quindi un identificatore nel testo arriva senza `url`. `item` sono modelli di link nella forma del tracker: `{id}` una volta, nel percorso o come `?name={id}`, e `{segment}` o `{segments+}` per le parti che variano. `identifier` dice che aspetto ha `{id}`: `key-number`, `number` o `short-code`. Non scrivi mai un'espressione regolare; OpenChamber compila i modelli.
+- `urls` rivendica i link su un'unica origine https, confrontata in modo esatto, oppure su tutti i sottodomini di un dominio con `https://*.example.com`, che rivendica `acme.example.com` e `acme.eu.example.com` ma non `example.com` stesso. Con un carattere jolly non c'è un host su cui costruire un link, quindi un identificatore nel testo arriva senza `url`. `item` sono modelli di link nella forma del tracker: `{id}` una volta, nel percorso o come `?name={id}`, e `{segment}` o `{segments+}` per le parti che variano. `identifier` dice che aspetto ha `{id}`: `key-number`, `number` o `short-code`. Non scrivi mai un'espressione regolare; ling compila i modelli.
 - `action: "open"` apre la tua estensione con `ready.item` (o `onItem`) impostato a `{ kind: "link", identifier, url? }`: nella tua finestra quando `attach` è `"dialog"`, altrimenti nel tuo pannello della barra. Restringilo con `isGuestLinkItem`. Richiede `panel.entry`. `url` è il link cliccato senza frammento e senza parametri di query diversi da quelli del modello; per un identificatore nel testo è il link indicato dal tuo primo modello senza `{segment}`, se ne hai uno e l'identificatore ha la forma dichiarata da `urls.identifier` (`DEMO-12` non riempie mai un `number`).
 - `action: "attach"` mette invece sul campo di composizione un chip con l'identificatore, e richiede un modello senza `{segment}` o `{segments+}` così il chip può indicare il suo link; con `identifier.keys`, `urls.identifier` non può essere `number` e `urls.origin` non può essere un carattere jolly.
 
-Il riconoscimento avviene nelle risposte degli agenti e nei messaggi dell'utente, non nel ragionamento, nell'output degli strumenti o nella vista File, e copiare un messaggio ne conserva il testo così com'è scritto. Con `action: "open"`, un link che rivendichi apre la tua estensione anche dove OpenChamber elenca i link di una sessione: sotto Fonti del contesto in Stato del lavoro e nella barra laterale. Con `"attach"`, quei punti lo aprono nel browser, perché il chip finirebbe nel campo di composizione che è sullo schermo, e quel campo può appartenere a un'altra sessione. Un link che OpenChamber legge da sé, un elemento di un tracker, una issue o una pull request di un repository, o un commit, mantiene il suo percorso abituale, e un clic con un tasto modificatore mantiene il significato del browser. Dichiarare `links` aggiunge la capacità `links`: la finestra di approvazione elenca le tue chiavi e la tua origine e dice cosa fa un clic, e una versione che ne cambia uno qualsiasi chiede di nuovo. `examples/tasks-demo` riconosce `DEMO-2` e `https://example.com/tasks/DEMO-2`.
+Il riconoscimento avviene nelle risposte degli agenti e nei messaggi dell'utente, non nel ragionamento, nell'output degli strumenti o nella vista File, e copiare un messaggio ne conserva il testo così com'è scritto. Con `action: "open"`, un link che rivendichi apre la tua estensione anche dove ling elenca i link di una sessione: sotto Fonti del contesto in Stato del lavoro e nella barra laterale. Con `"attach"`, quei punti lo aprono nel browser, perché il chip finirebbe nel campo di composizione che è sullo schermo, e quel campo può appartenere a un'altra sessione. Un link che ling legge da sé, un elemento di un tracker, una issue o una pull request di un repository, o un commit, mantiene il suo percorso abituale, e un clic con un tasto modificatore mantiene il significato del browser. Dichiarare `links` aggiunge la capacità `links`: la finestra di approvazione elenca le tue chiavi e la tua origine e dice cosa fa un clic, e una versione che ne cambia uno qualsiasi chiede di nuovo. `examples/tasks-demo` riconosce `DEMO-2` e `https://example.com/tasks/DEMO-2`.
 
 ## Generare testo
 
-Con la capacità `model`, `host.generate` chiede al Modello piccolo dell'utente una risposta una tantum: un riassunto, un titolo, una bozza. Nulla entra in una sessione, non viene conservata alcuna cronologia e l'estensione non sceglie mai un provider. OpenChamber usa lo stesso modello che usa per il proprio lavoro in background, scelto in Impostazioni → Sessioni → Modello piccolo, oppure il modello piccolo del provider con cui l'utente sta lavorando, oppure il modello predefinito della sua configurazione OpenCode.
+Con la capacità `model`, `host.generate` chiede al Modello piccolo dell'utente una risposta una tantum: un riassunto, un titolo, una bozza. Nulla entra in una sessione, non viene conservata alcuna cronologia e l'estensione non sceglie mai un provider. ling usa lo stesso modello che usa per il proprio lavoro in background, scelto in Impostazioni → Sessioni → Modello piccolo, oppure il modello piccolo del provider con cui l'utente sta lavorando, oppure il modello predefinito della sua configurazione OpenCode.
 
 ```ts
 const { text } = await host.generate({
@@ -172,7 +172,7 @@ Quando non c'è alcun modello disponibile la chiamata fallisce con `NO_MODEL`; u
 
 La tua pagina gira in una sandbox e non può raggiungere la rete da sola: script, stili, immagini, font e media si caricano solo dal tuo pacchetto, e `fetch` raggiunge solo i file del tuo pacchetto. Includi font e immagini nel pacchetto invece di caricarli da una CDN.
 
-Per parlare con un servizio esterno, dichiara un `integration` e OpenChamber fa le chiamate per te tramite `host.request`, con il token dell'utente allegato. Il token non raggiunge mai la tua pagina.
+Per parlare con un servizio esterno, dichiara un `integration` e ling fa le chiamate per te tramite `host.request`, con il token dell'utente allegato. Il token non raggiunge mai la tua pagina.
 
 Per qualsiasi altra cosa che serve direttamente alla tua pagina, come font o immagini da una CDN o un'API pubblica, elenca fino a 8 origini https:
 
@@ -186,12 +186,12 @@ In [modalità enterprise](/it/security/#modalità-enterprise), un'estensione con
 
 
 - `token`: l'utente incolla un token API nella scheda di Impostazioni → Integrazioni. `apiOrigin` è l'unica origine che `request` può chiamare. `account` è facoltativo: un percorso GET e il nome di un campo, così la scheda può mostrare chi è collegato. `scheme` dice come viene inviato il token; vedi la tabella sotto. Controlla nella documentazione API del provider quale header si aspetta.
-- `oauth`: l'utente incolla un client id e OpenChamber esegue il flusso di autorizzazione. Richiede `authorizeUrl`, `tokenUrl` e `apiOrigin`.
-- `host: { "provider": "linear" }`: riusa l'account Linear già collegato in OpenChamber. Nessun client id necessario.
+- `oauth`: l'utente incolla un client id e ling esegue il flusso di autorizzazione. Richiede `authorizeUrl`, `tokenUrl` e `apiOrigin`.
+- `host: { "provider": "linear" }`: riusa l'account Linear già collegato in ling. Nessun client id necessario.
 
 Cosa invia ciascuno `scheme`:
 
-| `scheme` | Header che OpenChamber invia | Quando usarlo |
+| `scheme` | Header che ling invia | Quando usarlo |
 | --- | --- | --- |
 | omesso | `Authorization: <token>` | l'API documenta un token nudo nell'header |
 | `"bearer"` | `Authorization: Bearer <token>` | l'API documenta un token bearer o un personal access token |
@@ -201,7 +201,7 @@ Cosa invia ciascuno `scheme`:
 
 ## File
 
-La tua pagina non può toccare il disco da sola. OpenChamber legge e scrive per lei, entro i limiti approvati dall'utente.
+La tua pagina non può toccare il disco da sola. ling legge e scrive per lei, entro i limiti approvati dall'utente.
 
 - Un percorso relativo (`README.md`, `src/index.ts`, `.`) indica il progetto aperto. Richiede la capacità `files`. Nessun progetto aperto dà `NO_DIRECTORY`.
 - Un percorso che inizia con `/` o `~/` indica qualsiasi altro punto. Deve corrispondere a uno dei pattern che dichiari in `contributes.filesystem`, e l'utente vede esattamente quei pattern nella finestra di approvazione:
@@ -218,7 +218,7 @@ await host.writeFile("~/.config/opencode/opencode.json", nextJson);
 const { entries } = await host.listDir(".");
 ```
 
-Le scritture sono atomiche: OpenChamber scrive un file temporaneo e lo rinomina, così chi legge non vede mai un file scritto a metà. I file si leggono e si scrivono come testo UTF-8, fino a 2 MB.
+Le scritture sono atomiche: ling scrive un file temporaneo e lo rinomina, così chi legge non vede mai un file scritto a metà. I file si leggono e si scrivono come testo UTF-8, fino a 2 MB.
 
 ## Una sezione in Stato del lavoro
 
@@ -233,11 +233,11 @@ Le scritture sono atomiche: OpenChamber scrive un file temporaneo e lo rinomina,
 - `title` sostituisce il nome del pannello nell'intestazione della sezione, fino a 60 caratteri.
 - `height` è l'altezza iniziale in pixel, da 24 a 480 (120 per impostazione predefinita). Chiama [`host.setHeight()`](/it/sdk/host/) quando il tuo contenuto cambia dimensione.
 
-La tua pagina vede `ctx.surface` come `status`. OpenChamber la carica solo mentre il pannello Stato del lavoro è visibile e la tua sezione è espansa, e la scarica quando l'utente comprime la sezione, quindi non tenerci nulla che non puoi ricostruire. Un'estensione fatta solo di una sezione può usare capacità, un servizio, un'integrazione, i file e una pagina con il proprio `entry`, ma non `page: true`, `attach`, `actions` o `commands`. La sezione compare su web, desktop e nella scheda Stato del lavoro del telefono, dove non richiede alcun opt-in e prende la larghezza del telefono. L'esempio `git-graph-status` è una sezione completa.
+La tua pagina vede `ctx.surface` come `status`. ling la carica solo mentre il pannello Stato del lavoro è visibile e la tua sezione è espansa, e la scarica quando l'utente comprime la sezione, quindi non tenerci nulla che non puoi ricostruire. Un'estensione fatta solo di una sezione può usare capacità, un servizio, un'integrazione, i file e una pagina con il proprio `entry`, ma non `page: true`, `attach`, `actions` o `commands`. La sezione compare su web, desktop e nella scheda Stato del lavoro del telefono, dove non richiede alcun opt-in e prende la larghezza del telefono. L'esempio `git-graph-status` è una sezione completa.
 
 ## Un editor per il tuo tipo di file
 
-`contributes.fileEditors` apre i file nella tua pagina invece che nell'editor di testo. Quando l'utente apre un file corrispondente in File, OpenChamber lì mostra il tuo editor, con lo stesso interruttore per il sorgente, il pulsante per lo schermo intero e il pulsante di salvataggio dei visualizzatori integrati.
+`contributes.fileEditors` apre i file nella tua pagina invece che nell'editor di testo. Quando l'utente apre un file corrispondente in File, ling lì mostra il tuo editor, con lo stesso interruttore per il sorgente, il pulsante per lo schermo intero e il pulsante di salvataggio dei visualizzatori integrati.
 
 ```json
 "fileEditors": [
@@ -250,10 +250,10 @@ La tua pagina vede `ctx.surface` come `status`. OpenChamber la carica solo mentr
 - `content` è `"text"` (il valore predefinito) o `"binary"`, vedi sotto.
 - Fino a 8 editor per estensione, fino a 16 pattern ciascuno.
 
-Il file lo gestisce OpenChamber. La tua pagina non lo legge né lo scrive mai e non ha bisogno di alcuna capacità per farlo. OpenChamber ti passa il testo, chiede il testo modificato quando salva e gestisce Cmd/Ctrl+S, il salvataggio automatico, la richiesta per le modifiche non salvate, i fine riga e le modifiche fatte su disco:
+Il file lo gestisce ling. La tua pagina non lo legge né lo scrive mai e non ha bisogno di alcuna capacità per farlo. ling ti passa il testo, chiede il testo modificato quando salva e gestisce Cmd/Ctrl+S, il salvataggio automatico, la richiesta per le modifiche non salvate, i fine riga e le modifiche fatte su disco:
 
 ```ts
-import { connectHost, createFileSaveTracker } from "@openchamber/sdk";
+import { connectHost, createFileSaveTracker } from "@ling/sdk";
 
 const host = connectHost();
 let tracker = createFileSaveTracker(null);
@@ -269,11 +269,11 @@ const changed = () => host.reportFileChange(tracker.observe(versionOf(currentTex
 
 host.onFileSnapshot(() => ({ content: currentText(), version: versionOf(currentText()) }));
 
-// Edits made while OpenChamber was writing keep the file unsaved.
+// Edits made while ling was writing keep the file unsaved.
 host.onFileSaved((version) => host.reportFileChange({ dirty: tracker.markSaved(version), edited: false }));
 ```
 
-`version` è una qualsiasi stringa breve che cambia quando cambia il documento, come un hash. Se un file non è qualcosa che il tuo editor sa aprire, chiama `host.reportFileUnsupported()` e OpenChamber ne mostra il sorgente con un avviso. I file oltre i 20 MB restano nella vista sorgente.
+`version` è una qualsiasi stringa breve che cambia quando cambia il documento, come un hash. Se un file non è qualcosa che il tuo editor sa aprire, chiama `host.reportFileUnsupported()` e ling ne mostra il sorgente con un avviso. I file oltre i 20 MB restano nella vista sorgente.
 
 ### File binari
 
@@ -288,15 +288,15 @@ host.onFileOpen((file) => {
 host.onFileSnapshot(() => ({ bytes: currentBytes(), version: versionOf(currentBytes()) }));
 ```
 
-Un editor binario può rivendicare qualsiasi file corrispondente ai suoi pattern, compresi quelli di cui OpenChamber mostra da sé l'anteprima, come immagini e PDF. Non ha una vista sorgente, e quando l'utente lo porta a schermo intero o lo riporta indietro con modifiche non salvate, OpenChamber le salva prima. Leggere e scrivere il formato spetta al tuo editor: OpenChamber riscrive esattamente i byte che restituisci.
+Un editor binario può rivendicare qualsiasi file corrispondente ai suoi pattern, compresi quelli di cui ling mostra da sé l'anteprima, come immagini e PDF. Non ha una vista sorgente, e quando l'utente lo porta a schermo intero o lo riporta indietro con modifiche non salvate, ling le salva prima. Leggere e scrivere il formato spetta al tuo editor: ling riscrive esattamente i byte che restituisci.
 
-La tua pagina vede `ctx.surface` come `file`. OpenChamber la ricarica, passandole di nuovo il file, quando il file cambia su disco, l'utente scarta le modifiche o l'editor passa a schermo intero o ne esce. Vince la prima estensione attiva il cui pattern corrisponde, prima delle anteprime di OpenChamber stesso. Un'estensione fatta solo di un editor può usare capacità, un servizio, un'integrazione, i file e una pagina con il proprio `entry`, ma non `page: true`, `attach`, `actions` o `commands`. L'editor si apre su web, desktop e nella scheda File del telefono, dove riempie lo schermo e non richiede alcun opt-in. L'esempio `checklist-editor` è un editor completo.
+La tua pagina vede `ctx.surface` come `file`. ling la ricarica, passandole di nuovo il file, quando il file cambia su disco, l'utente scarta le modifiche o l'editor passa a schermo intero o ne esce. Vince la prima estensione attiva il cui pattern corrisponde, prima delle anteprime di ling stesso. Un'estensione fatta solo di un editor può usare capacità, un servizio, un'integrazione, i file e una pagina con il proprio `entry`, ma non `page: true`, `attach`, `actions` o `commands`. L'editor si apre su web, desktop e nella scheda File del telefono, dove riempie lo schermo e non richiede alcun opt-in. L'esempio `checklist-editor` è un editor completo.
 
 ## Azioni, comandi e badge
 
 Oltre alla barra e al menu +, un'estensione può comparire in altri tre punti. Tutti passano all'estensione un `item` nello stesso modo in cui lo fa un clic su un chip.
 
-**Azioni su messaggi e sessioni.** Dichiara delle voci di menu e OpenChamber le mostra accanto a quelle integrate:
+**Azioni su messaggi e sessioni.** Dichiara delle voci di menu e ling le mostra accanto a quelle integrate:
 
 ```json
 "actions": [
@@ -322,7 +322,7 @@ host.onResolve(async ({ command, args }) => {
 });
 ```
 
-Quando l'utente digita `/task ABC-12` nel campo della chat, OpenChamber chiede alla tua estensione di risolverlo e allega ciò che restituisci come chip, senza aprire nulla. Restituisci `null` per "nessun risultato". Se il tuo pannello è chiuso, OpenChamber lo carica in background per la chiamata. Un nome già usato da OpenChamber o OpenCode viene ignorato.
+Quando l'utente digita `/task ABC-12` nel campo della chat, ling chiede alla tua estensione di risolverlo e allega ciò che restituisci come chip, senza aprire nulla. Restituisci `null` per "nessun risultato". Se il tuo pannello è chiuso, ling lo carica in background per la chiamata. Un nome già usato da ling o OpenCode viene ignorato.
 
 Le azioni di sessione e i comandi slash compaiono anche nella palette dei comandi (⌘P o Ctrl+P) quando l'utente cerca l'etichetta, il comando o il nome della tua estensione. Lì un'azione di sessione agisce sulla sessione aperta. Un comando va all'inizio del campo della chat, con ciò che l'utente ha già digitato come argomento, e si esegue quando lo invia. Le azioni su messaggi, selezioni, file e diff restano nei rispettivi menu.
 
@@ -391,9 +391,9 @@ Una parte il cui valore non è nell'output viene omessa. Se nulla di ciò che ha
 
 Il link apre solo un indirizzo `https`. `"{output.url}"` prende l'indirizzo dall'output così com'è. Puoi anche scrivere tu l'indirizzo attorno ai valori, come `"https://tracker.example.com/browse/{output.key}"`. Ogni valore viene allora codificato in percent-encoding, quindi non può cambiare l'host o il percorso che hai scritto. Un'estensione con `settings` di integrazione (vedi Account e rete sopra) può leggere anche un'impostazione non segreta: `"https://{settings.site}/browse/{output.key}"`, dove l'utente ha salvato un nome host come `acme.atlassian.net` come `site`. Un'impostazione che contiene un indirizzo completo, una porta o un percorso non produce alcun link, e lo stesso vale per un valore mancante.
 
-`open` aggiunge un pulsante che apre la tua estensione sull'elemento mostrato dalla scheda, con `ready.item` (o `onItem`) impostato a `{ kind: "tool", tool, value }`: nella tua finestra quando `attach` è `"dialog"`, altrimenti nel tuo pannello della barra. `tool` è il nome con cui è stato confrontato il tuo `match`: ciò che OpenCode riporta per una chiamata diretta, oppure, per uno script Code Mode che ha fatto una sola chiamata, quella chiamata con i punti trasformati in trattini bassi (`tasks.get` diventa `tasks_get`), così entrambi danno lo stesso `tool`. `value` è ciò in cui si è risolto il modello `item`. Compila il pannello con l'SDK della stessa release: conferma l'elemento a OpenChamber, che altrimenti segnala che l'elemento non si è aperto. Restringilo con `isGuestToolItem`. Richiede `panel.entry`. Ogni riga di un elenco ha il proprio pulsante per il proprio elemento. Il pulsante compare solo dove il tuo pannello può aprirsi, quindi su un telefono solo con `panel.mobile`.
+`open` aggiunge un pulsante che apre la tua estensione sull'elemento mostrato dalla scheda, con `ready.item` (o `onItem`) impostato a `{ kind: "tool", tool, value }`: nella tua finestra quando `attach` è `"dialog"`, altrimenti nel tuo pannello della barra. `tool` è il nome con cui è stato confrontato il tuo `match`: ciò che OpenCode riporta per una chiamata diretta, oppure, per uno script Code Mode che ha fatto una sola chiamata, quella chiamata con i punti trasformati in trattini bassi (`tasks.get` diventa `tasks_get`), così entrambi danno lo stesso `tool`. `value` è ciò in cui si è risolto il modello `item`. Compila il pannello con l'SDK della stessa release: conferma l'elemento a ling, che altrimenti segnala che l'elemento non si è aperto. Restringilo con `isGuestToolItem`. Richiede `panel.entry`. Ogni riga di un elenco ha il proprio pulsante per il proprio elemento. Il pulsante compare solo dove il tuo pannello può aprirsi, quindi su un telefono solo con `panel.mobile`.
 
-`card` richiede una release di OpenChamber successiva alla 2.7.0. Una più vecchia rifiuta l'estensione come non valida, e `engines.openchamber` non cambia le cose. `card.open` richiede una release successiva alla 2.9.1, e una più vecchia la rifiuta allo stesso modo.
+`card` richiede una release di ling successiva alla 2.7.0. Una più vecchia rifiuta l'estensione come non valida, e `engines.ling` non cambia le cose. `card.open` richiede una release successiva alla 2.9.1, e una più vecchia la rifiuta allo stesso modo.
 
 ## Il logo del tuo provider
 
@@ -409,7 +409,7 @@ La chiave è l'ID del provider come lo riporta OpenCode. Il valore è un `.svg` 
 
 ## Sul telefono
 
-L'app mobile, e OpenChamber aperto nel browser di un telefono, caricano le estensioni installate sul server a cui si collegano. Ciò che OpenChamber disegna dal tuo manifest funziona lì senza modifiche: link nei messaggi della chat, l'aspetto dei tuoi strumenti, i loghi dei provider, le righe del menu `@`, i segni sulle righe della barra laterale e le schede account. Un tocco su un segno apre la scheda del tuo spazio di lavoro nella sessione di quella riga quando imposti `panel.mobile`, come un clic sul desktop apre il tuo pannello; senza, il tocco mostra il testo del segno e apre il suo `url`, se ne ha uno.
+L'app mobile, e ling aperto nel browser di un telefono, caricano le estensioni installate sul server a cui si collegano. Ciò che ling disegna dal tuo manifest funziona lì senza modifiche: link nei messaggi della chat, l'aspetto dei tuoi strumenti, i loghi dei provider, le righe del menu `@`, i segni sulle righe della barra laterale e le schede account. Un tocco su un segno apre la scheda del tuo spazio di lavoro nella sessione di quella riga quando imposti `panel.mobile`, come un clic sul desktop apre il tuo pannello; senza, il tocco mostra il testo del segno e apre il suo `url`, se ne ha uno.
 
 I frame stretti compaiono sul telefono senza che tu debba fare altro, alla larghezza del telefono:
 
@@ -443,18 +443,18 @@ Impagina una pagina con opt-in per una larghezza di circa 360px e per il tocco. 
 | `insets` | `{ top, right, bottom, left }` in px: l'area sicura con cui l'app distanzia la propria schermata su un telefono con notch, zeri altrove |
 | `keyboard` | px dello schermo del frame coperti dalla tastiera a schermo, `0` quando è chiusa |
 
-OpenChamber invia un nuovo `ready` quando uno di questi cambia, come una rotazione o la comparsa della tastiera, quindi leggilo in `onReady` insieme al tema.
+ling invia un nuovo `ready` quando uno di questi cambia, come una rotazione o la comparsa della tastiera, quindi leggilo in `onReady` insieme al tema.
 
 Il [kit UI](/it/sdk/ui/) porta i suoi controlli a dimensioni adatte al tocco con `pointer: coarse`: righe degli elenchi e opzioni di selezione alte almeno 44px, pulsanti e campi di input 40px, pulsanti piccoli, trigger e schede 36px. I campi di input mantengono un testo di almeno 16px, perché iOS fa lo zoom su un campo con il focus più piccolo. Le dimensioni seguono la dimensione dell'interfaccia scelta dall'utente e arrivano alla tua estensione una volta che la ricompili con l'SDK attuale.
 
 Sul telefono un popover si apre nel pannello inferiore dell'app, alla larghezza del pannello e all'altezza che richiedi, fino al limite del pannello. Resta aperto finché l'utente non lo chiude, cosa che ricevi come `outside`. `mountPopoverAnchor` lo apre al tocco con un dito o una penna, e quel tocco sostituisce il clic dell'elemento: il tuo gestore del clic non viene eseguito. Metti nel popover ciò che faceva il clic quando serve a chi usa il tocco. Un clic con mouse o tastiera resta invariato. `API.md` nel pacchetto SDK descrive le chiamate per i popover.
 
-Le versioni più vecchie di OpenChamber ignorano `mobile` e installano il pacchetto come prima, e omettono `device` da `ready`, quindi tratta un `device` mancante come un desktop con un mouse.
+Le versioni più vecchie di ling ignorano `mobile` e installano il pacchetto come prima, e omettono `device` da `ready`, quindi tratta un `device` mancante come un desktop con un mouse.
 
 ## Le prime righe nel pannello
 
 ```ts
-import { connectHost } from "@openchamber/sdk";
+import { connectHost } from "@ling/sdk";
 
 const host = connectHost();
 
@@ -464,9 +464,9 @@ host.onReady((ctx) => {
 });
 ```
 
-`connectHost` funziona solo dentro OpenChamber. Se la pagina viene aperta come semplice file, ogni chiamata viene rifiutata con `HOST_UNAVAILABLE`.
+`connectHost` funziona solo dentro ling. Se la pagina viene aperta come semplice file, ogni chiamata viene rifiutata con `HOST_UNAVAILABLE`.
 
-Costruisci il pannello prima di tutto con i blocchi di `@openchamber/sdk/ui`: pulsanti, campi, menu a tendina, schede, elenchi e altro, con i colori e i font dell'app, così il pannello sembra parte di OpenChamber. Scrivi HTML e CSS tuoi solo per ciò che manca nel kit. Vedi [Kit UI](/it/sdk/ui/).
+Costruisci il pannello prima di tutto con i blocchi di `@ling/sdk/ui`: pulsanti, campi, menu a tendina, schede, elenchi e altro, con i colori e i font dell'app, così il pannello sembra parte di ling. Scrivi HTML e CSS tuoi solo per ciò che manca nel kit. Vedi [Kit UI](/it/sdk/ui/).
 
 ## Vedi anche
 

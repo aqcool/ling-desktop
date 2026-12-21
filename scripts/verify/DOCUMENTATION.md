@@ -1,6 +1,6 @@
 # Behavior verification
 
-`bun run verify` checks that the app still does what a user does with it: it starts an isolated dev instance, plays scenarios in headless Chrome, and exits non-zero when one fails. It is the net for refactors: a zone's scenarios are green before a large file is split and green after. How to use it during a refactor is in the `openchamber-change-discipline` skill (*Refactoring under the behavior net*).
+`bun run verify` checks that the app still does what a user does with it: it starts an isolated dev instance, plays scenarios in headless Chrome, and exits non-zero when one fails. It is the net for refactors: a zone's scenarios are green before a large file is split and green after. How to use it during a refactor is in the `ling-change-discipline` skill (*Refactoring under the behavior net*).
 
 Sections: *Ownership*, *Running it*, *The feature map*, *Steps*, *Invariants*, *Decisions*.
 
@@ -14,7 +14,7 @@ Sections: *Ownership*, *Running it*, *The feature map*, *Steps*, *Invariants*, *
 
 The stand reuses `scripts/perf`: `cdp.mjs` for Chrome, `fixture-provider.mjs` for the model, `fixture-conversations.mjs` for the scratch project and the scripted agent turns.
 
-The API and its children get a stand-local `GH_CONFIG_DIR` so GitHub CLI and OpenChamber resolve the same empty login directory on every platform. The launcher allowlists the child environment and disables Bun's automatic dotenv loading so host token variables do not reach either. Temporary files from processes that use the stand environment live under the stand root, which is removed after the processes stop. Chrome's profile has its own cleanup.
+The API and its children get a stand-local `GH_CONFIG_DIR` so GitHub CLI and ling resolve the same empty login directory on every platform. The launcher allowlists the child environment and disables Bun's automatic dotenv loading so host token variables do not reach either. Temporary files from processes that use the stand environment live under the stand root, which is removed after the processes stop. Chrome's profile has its own cleanup.
 
 Vite can bind the next available port if its preferred port is occupied. The stand waits for its own Vite child to publish the bound port before probing the UI or handing the `localhost` URL to Chrome and `--attach`. The Vite cache and the port record live under the stand root so they are cleaned up even if startup fails before Vite publishes its port.
 
@@ -50,7 +50,7 @@ On a local POSIX machine the runner prints `Babel snapshot:` with its private di
 The stand runs the OpenCode server the desktop app bundles, at the version this checkout pins (`@opencode/server` in `packages/electron/package.json`). It stages it into `packages/electron/resources/opencode-server` on first use, which downloads native packages from npm; without network access the stand stops at once and says so. `OPENCODE_BINARY` overrides it with an OpenCode CLI of that exact version; a separate official npm platform package can be extracted outside the checkout without changing `PATH`. For example, in Windows Command Prompt:
 
 ```bat
-cd /d C:\Users\openc\projects\openchamber
+cd /d C:\Users\openc\projects\ling
 set "OPENCODE_BINARY=C:\Users\openc\opencode-verify\package\bin\opencode.exe"
 start "" /b /wait /high bun run verify -- workspace > C:\Users\openc\verify-workspace.log 2>&1
 start "" /b /wait /high bun run verify -- composer > C:\Users\openc\verify-composer.log 2>&1
@@ -170,7 +170,7 @@ Every step waits up to 20 s (`"timeout"` in seconds changes it) and fails with w
 | `clipboard` `equals`, `contains`, or `set` | Waits for the clipboard text, `{var}` placeholders allowed; `set` writes a marker first, so a copy that does nothing cannot pass on old content |
 | `clipboard.permission` `state` | Sets this browser context's clipboard-read permission to `granted`, `denied` or `prompt`, as a browser permission choice; the next scenario starts with fresh permissions |
 | `settings` `values` or `expect` | `values` saves profile settings before `open`, such as `{"showTurnChangedFiles": true}`; `expect` only reads settings and waits for the named saved values, including global switches changed through the UI |
-| `server.stop`, `server.start` | Stops the stand's OpenChamber server (and the OpenCode it runs) and starts it again from the checkout's current server code; not with `--attach` |
+| `server.stop`, `server.start` | Stops the stand's ling server (and the OpenCode it runs) and starts it again from the checkout's current server code; not with `--attach` |
 | `network.block` `urls`; `network.allow` | Refuses matching browser requests using Chrome's URL patterns, then clears the block. Variable placeholders such as `{s}` resolve to scenario variables. A fresh browser context clears the block between scenarios. |
 | `screenshot` `name` | Saves a screenshot next to the result |
 | `inspect` `selector`, `props`, `full` | Writes the matching elements' attributes, text and properties to a JSON file; for writing scenarios, not for keeping |
@@ -185,7 +185,7 @@ Every step waits up to 20 s (`"timeout"` in seconds changes it) and fails with w
 
 ## Invariants
 
-- Nothing touches the user's data: the stand runs from a fresh folder under `/private/tmp` on macOS or the OS temp directory elsewhere with its own `HOME`, `XDG_*` and `OPENCHAMBER_DATA_DIR`, and its processes get only `PATH`, `USER`, `LOGNAME`, `SHELL`, `TMPDIR`, `LANG` and `TERM` from the shell. Windows also keeps `SystemRoot`, `ComSpec`, `PATHEXT`, `TEMP` and `TMP`, and redirects `USERPROFILE`, `APPDATA` and `LOCALAPPDATA` into the stand. No provider key, token or app variable reaches it or `stand.json`. It refuses to start, and `--attach` refuses to run, when the server lists sessions of the checkout itself. Ports are free ones picked per run.
+- Nothing touches the user's data: the stand runs from a fresh folder under `/private/tmp` on macOS or the OS temp directory elsewhere with its own `HOME`, `XDG_*` and `LING_DATA_DIR`, and its processes get only `PATH`, `USER`, `LOGNAME`, `SHELL`, `TMPDIR`, `LANG` and `TERM` from the shell. Windows also keeps `SystemRoot`, `ComSpec`, `PATHEXT`, `TEMP` and `TMP`, and redirects `USERPROFILE`, `APPDATA` and `LOCALAPPDATA` into the stand. No provider key, token or app variable reaches it or `stand.json`. It refuses to start, and `--attach` refuses to run, when the server lists sessions of the checkout itself. Ports are free ones picked per run.
 - A `settings` step refuses a key that is not a profile setting (`scope: "profile"` in `settings-registry.json`), since the reset drops only those.
 - The reset deletes only sessions under the stand's folder; a server holding any other session is not this stand, and the reset refuses before deleting anything.
 - Every scenario starts from the same state: all sessions deleted, linked worktrees removed, unfinished rebases and merges cleared, the project's starting branch and commit restored with a clean index and tree (which removes the repositories a scenario made inside it), saved drafts removed, scenario branches and stashes removed, the repository configuration restored, the server's settings put back as they were when the stand started and the user's profile settings (Settings > Chat and the like) dropped back to the stand's, the sidebar's folders removed, a fresh browser context. A scenario's result does not depend on which ran before it, so one that changes a setting needs no step to change it back. Worktree cleanup refuses any linked directory outside the stand before removing anything. A failed Git reset rebuilds the fixture and records the reason as a failed scenario; later scenarios still run. Other reset failures also become scenario results.
@@ -259,7 +259,7 @@ The user's Stop resumes with steered items still in OpenCode's inbox (`sync/DOCU
 
 ### Why Windows stops process trees
 
-Windows has no POSIX process groups or group signals. The stand uses `taskkill /PID <owned pid> /T /F` there, and macOS/Linux send signals to identified members, escalating survivors to SIGKILL. Windows uses the installed OpenChamber app's bundled OpenCode when present, resolving its path before redirecting the stand's user directories.
+Windows has no POSIX process groups or group signals. The stand uses `taskkill /PID <owned pid> /T /F` there, and macOS/Linux send signals to identified members, escalating survivors to SIGKILL. Windows uses the installed ling app's bundled OpenCode when present, resolving its path before redirecting the stand's user directories.
 
 Shutdown drains process log pipes for at most 1 s, then detaches and closes them before flushing the log file. A descendant retaining an inherited pipe must not prevent the runner from finishing cleanup.
 
@@ -287,7 +287,7 @@ Old runs without a registry are recognized only through `stand.json` in this che
 
 ### Why stands queue per machine and not per session
 
-A stand with its browser is the heaviest thing a session starts, and several sessions work on one machine. Two stands run side by side; a third pushed the machine into swap and made every run slower and flakier. So a run takes one of the machine's slots before it starts its stand (`slots.mjs`, slot files in the system temp folder holding the owner's process id) and waits when none is free; a slot whose owner is gone is taken over. Slots are read and changed by one process at a time, behind a guard folder, and a run gives back only a slot that still carries its own process id. A run frees its slot when it exits even if stopping its stand failed: a slot held by nobody would stop every later run, which is worse than one stand too many. `OPENCHAMBER_VERIFY_SLOTS` changes the limit for a bigger machine. `--attach` takes no slot, since its stand is already running; a stand kept with `--keep` holds its slot until it stops. Leaving the limit to each session's judgement was the alternative, and sessions cannot see each other.
+A stand with its browser is the heaviest thing a session starts, and several sessions work on one machine. Two stands run side by side; a third pushed the machine into swap and made every run slower and flakier. So a run takes one of the machine's slots before it starts its stand (`slots.mjs`, slot files in the system temp folder holding the owner's process id) and waits when none is free; a slot whose owner is gone is taken over. Slots are read and changed by one process at a time, behind a guard folder, and a run gives back only a slot that still carries its own process id. A run frees its slot when it exits even if stopping its stand failed: a slot held by nobody would stop every later run, which is worse than one stand too many. `LING_VERIFY_SLOTS` changes the limit for a bigger machine. `--attach` takes no slot, since its stand is already running; a stand kept with `--keep` holds its slot until it stops. Leaving the limit to each session's judgement was the alternative, and sessions cannot see each other.
 
 ### Why a dev instance and not the production build
 
@@ -307,7 +307,7 @@ A scenario is read the same way by every agent and every run: the steps are data
 
 ### Why other clients act through the CLI
 
-Sessions created and prompts sent through `openchamber session` reach the app the way a second window, the phone or an agent's tool do, so the same step seeds a scenario and tests live sync. Only what the user does in this window goes through the page.
+Sessions created and prompts sent through `ling session` reach the app the way a second window, the phone or an agent's tool do, so the same step seeds a scenario and tests live sync. Only what the user does in this window goes through the page.
 
 ### Why waits are on conditions
 
@@ -407,7 +407,7 @@ An added rule's text can reach disk before its effect does, and a removed rule d
 
 ### Why a shared file is found through imports and not listed
 
-A store or a library sits under dozens of features, and listing it in each would go stale with every new import. `--changed` reads the imports of every feature's sources instead (static, re-exports, `import()`, through the `@/`, `@web/` and `@openchamber/*` aliases; type-only imports change no behavior and are skipped) and selects a feature when the changed file is reachable from its sources. A regular expression over import lines is enough for this repository's code and needs no compiler; a specifier it cannot resolve is a package and is left out.
+A store or a library sits under dozens of features, and listing it in each would go stale with every new import. `--changed` reads the imports of every feature's sources instead (static, re-exports, `import()`, through the `@/`, `@web/` and `@ling/*` aliases; type-only imports change no behavior and are skipped) and selects a feature when the changed file is reachable from its sources. A regular expression over import lines is enough for this repository's code and needs no compiler; a specifier it cannot resolve is a package and is left out.
 
 ### Why the walk stops at the first store or library
 

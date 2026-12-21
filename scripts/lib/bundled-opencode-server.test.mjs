@@ -14,12 +14,12 @@ test('a CLI the caller names wins and nothing is prepared', () => {
 });
 
 test('without one, the bundled server is prepared and used', () => {
-  const env = devOpenCodeEnv({}, () => ({ OPENCHAMBER_BUNDLED_OPENCODE_SERVER_DIR: '/checkout/opencode-server' }));
-  assert.deepEqual(env, { OPENCHAMBER_BUNDLED_OPENCODE_SERVER_DIR: '/checkout/opencode-server' });
+  const env = devOpenCodeEnv({}, () => ({ LING_BUNDLED_OPENCODE_SERVER_DIR: '/checkout/opencode-server' }));
+  assert.deepEqual(env, { LING_BUNDLED_OPENCODE_SERVER_DIR: '/checkout/opencode-server' });
 });
 
 test('a failed preparation stops at once and says what to run', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-bundled-opencode-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-bundled-opencode-'));
   try {
     const electron = path.join(root, 'packages', 'electron');
     fs.mkdirSync(path.join(electron, 'scripts'), { recursive: true });
@@ -34,8 +34,8 @@ test('a failed preparation stops at once and says what to run', () => {
   }
 });
 
-test('a same-version bundle is stale when its OpenChamber build recipe changed', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-bundle-revision-'));
+test('a same-version bundle is stale when its Ling build recipe changed', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-bundle-revision-'));
   try {
     const electron = path.join(root, 'packages', 'electron');
     const web = path.join(root, 'packages', 'web');

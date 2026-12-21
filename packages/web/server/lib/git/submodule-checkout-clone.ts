@@ -131,7 +131,7 @@ export async function cloneSubmoduleCheckout<Transfer extends { authority: Auxil
           try {
             let running: ReturnType<typeof clone> | undefined;
             try {
-              await awaitMutation(() => fsImpl.mkdtemp(pathImpl.join(pathImpl.dirname(childDirectory), '.openchamber-submodule-')),
+              await awaitMutation(() => fsImpl.mkdtemp(pathImpl.join(pathImpl.dirname(childDirectory), '.ling-submodule-')),
                 controls, attemptDeadline, async (created) => { staging = created; });
               running = clone(assisted, occupied(staging), attemptDeadline, true, { store: referenceStore, advertisedTips: tips });
               await awaitPhase(() => occupied(running), controls, deadline);

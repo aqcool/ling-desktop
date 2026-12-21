@@ -1,6 +1,6 @@
 import { describe, expect, jest, test } from 'bun:test';
 
-import { OPENCHAMBER_SDK_API_VERSION, OPENCHAMBER_SDK_CHANNEL } from './api-version.ts';
+import { LING_SDK_API_VERSION, LING_SDK_CHANNEL } from './api-version.ts';
 import { connectHost, HostRequestError } from './host.ts';
 import {
   GUEST_ATTACH_TITLE_MAX,
@@ -32,8 +32,8 @@ const pointerEvent = (type: string, relatedTarget: EventTarget | null = null): E
 };
 
 const ready: HostMessage = {
-  channel: OPENCHAMBER_SDK_CHANNEL,
-  v: OPENCHAMBER_SDK_API_VERSION,
+  channel: LING_SDK_CHANNEL,
+  v: LING_SDK_API_VERSION,
   type: 'ready',
   payload: {
     theme: {
@@ -95,7 +95,7 @@ describe('connectHost', () => {
       const request = frame.posted.at(-1);
       if (request?.type !== 'open-session') throw new Error('Expected session open');
       expect(request.payload).toEqual({ sessionId: 'ses_1', messageId });
-      frame.dispatch(new MessageEvent('message', { data: { channel: OPENCHAMBER_SDK_CHANNEL, v: 1, type: 'result', id: request.id, ok: true } }));
+      frame.dispatch(new MessageEvent('message', { data: { channel: LING_SDK_CHANNEL, v: 1, type: 'result', id: request.id, ok: true } }));
       await pending;
     }
     host.dispose();
@@ -132,9 +132,9 @@ describe('connectHost', () => {
     const host = connectHost({ target: frame, acceptSource: () => true });
     const events: string[] = [];
     host.onPopoverClosed((event) => events.push(`${event.id}:${event.reason}`));
-    frame.dispatch(new MessageEvent('message', { data: { channel: OPENCHAMBER_SDK_CHANNEL, v: 1, type: 'popover-closed', payload: { id: 'preview-1', reason: 'escape' } } }));
+    frame.dispatch(new MessageEvent('message', { data: { channel: LING_SDK_CHANNEL, v: 1, type: 'popover-closed', payload: { id: 'preview-1', reason: 'escape' } } }));
     host.dispose();
-    frame.dispatch(new MessageEvent('message', { data: { channel: OPENCHAMBER_SDK_CHANNEL, v: 1, type: 'popover-closed', payload: { id: 'preview-1', reason: 'closed' } } }));
+    frame.dispatch(new MessageEvent('message', { data: { channel: LING_SDK_CHANNEL, v: 1, type: 'popover-closed', payload: { id: 'preview-1', reason: 'closed' } } }));
     expect(events).toEqual(['preview-1:escape']);
   });
 
@@ -146,7 +146,7 @@ describe('connectHost', () => {
     if (!request || request.type !== 'project-icon') throw new Error('Expected a project icon request');
     expect(request.payload).toEqual({ projectId: 'proj-1' });
     frame.dispatch(new MessageEvent('message', { data: {
-      channel: OPENCHAMBER_SDK_CHANNEL, v: 1, type: 'result', id: request.id, ok: true,
+      channel: LING_SDK_CHANNEL, v: 1, type: 'result', id: request.id, ok: true,
       payload: { kind: 'symbol', symbol: 'code', color: '#123456' },
     } }));
     await expect(pending).resolves.toEqual({ kind: 'symbol', symbol: 'code', color: '#123456' });
@@ -155,7 +155,7 @@ describe('connectHost', () => {
     const refusedRequest = frame.posted.at(-1);
     if (!refusedRequest || refusedRequest.type !== 'project-icon') throw new Error('Expected a project icon request');
     frame.dispatch(new MessageEvent('message', { data: {
-      channel: OPENCHAMBER_SDK_CHANNEL, v: 1, type: 'result', id: refusedRequest.id, ok: false,
+      channel: LING_SDK_CHANNEL, v: 1, type: 'result', id: refusedRequest.id, ok: false,
       error: 'No such project.', code: 'NOT_FOUND',
     } }));
     await expect(refused).rejects.toMatchObject({ code: 'NOT_FOUND', message: 'No such project.' });
@@ -169,7 +169,7 @@ describe('connectHost', () => {
     const request = frame.posted.at(-1);
     if (!request || request.type !== 'toast') throw new Error('Expected toast');
     expect(request.payload).toEqual({ kind: 'success', message: 'Result', copy: { text: '  original\n' }, dismiss: true, persistent: true });
-    frame.dispatch(new MessageEvent('message', { data: { channel: OPENCHAMBER_SDK_CHANNEL, v: 1, type: 'result', id: request.id, ok: true } }));
+    frame.dispatch(new MessageEvent('message', { data: { channel: LING_SDK_CHANNEL, v: 1, type: 'result', id: request.id, ok: true } }));
     await pending;
     host.dispose();
   });
@@ -218,13 +218,13 @@ describe('connectHost', () => {
     const req = frame.posted.at(-1);
     if (!req || req.type !== 'notify') throw new Error('Expected notify request');
     expect(req.payload).toEqual({ title: 'Reset in 24h', body: '12% left', tag: 'codex-reset', showWhenFocused: true });
-    frame.dispatch(new MessageEvent('message', { data: { channel: OPENCHAMBER_SDK_CHANNEL, v: 1, type: 'result', id: req.id, ok: true, payload: { delivered: true } } }));
+    frame.dispatch(new MessageEvent('message', { data: { channel: LING_SDK_CHANNEL, v: 1, type: 'result', id: req.id, ok: true, payload: { delivered: true } } }));
     await expect(sent).resolves.toEqual({ delivered: true });
 
     const muted = host.notify({ title: 'Reset in 48h' });
     const mutedReq = frame.posted.at(-1);
     if (!mutedReq || mutedReq.type !== 'notify') throw new Error('Expected notify request');
-    frame.dispatch(new MessageEvent('message', { data: { channel: OPENCHAMBER_SDK_CHANNEL, v: 1, type: 'result', id: mutedReq.id, ok: true, payload: { delivered: false, reason: 'extension-disabled' } } }));
+    frame.dispatch(new MessageEvent('message', { data: { channel: LING_SDK_CHANNEL, v: 1, type: 'result', id: mutedReq.id, ok: true, payload: { delivered: false, reason: 'extension-disabled' } } }));
     await expect(muted).resolves.toEqual({ delivered: false, reason: 'extension-disabled' });
     host.dispose();
   });
@@ -236,13 +236,13 @@ describe('connectHost', () => {
     const legacyRequest = frame.posted.at(-1);
     if (!legacyRequest || legacyRequest.type !== 'storage') throw new Error('Expected storage request');
     expect(legacyRequest.payload).toEqual({ op: 'get', key: 'saved' });
-    frame.dispatch(new MessageEvent('message', { data: { channel: OPENCHAMBER_SDK_CHANNEL, v: 1, type: 'result', id: legacyRequest.id, ok: true, payload: { storage: true, op: 'get', found: false } } }));
+    frame.dispatch(new MessageEvent('message', { data: { channel: LING_SDK_CHANNEL, v: 1, type: 'result', id: legacyRequest.id, ok: true, payload: { storage: true, op: 'get', found: false } } }));
     await expect(legacy).resolves.toBeUndefined();
     const explicitInstance = host.storage.keys({ scope: 'instance' });
     const instanceRequest = frame.posted.at(-1);
     if (!instanceRequest || instanceRequest.type !== 'storage') throw new Error('Expected storage request');
     expect(instanceRequest.payload).toEqual({ op: 'keys' });
-    frame.dispatch(new MessageEvent('message', { data: { channel: OPENCHAMBER_SDK_CHANNEL, v: 1, type: 'result', id: instanceRequest.id, ok: true, payload: { storage: true, op: 'keys', keys: [] } } }));
+    frame.dispatch(new MessageEvent('message', { data: { channel: LING_SDK_CHANNEL, v: 1, type: 'result', id: instanceRequest.id, ok: true, payload: { storage: true, op: 'keys', keys: [] } } }));
     await expect(explicitInstance).resolves.toEqual([]);
     await expect(host.storage.get('saved', { scope: 'device' })).rejects.toMatchObject({ code: 'UNSUPPORTED' });
     expect(frame.posted).toHaveLength(3);
@@ -260,7 +260,7 @@ describe('connectHost', () => {
     const request = frame.posted.at(-1);
     if (!request || request.type !== 'storage') throw new Error('Expected storage request');
     expect(request.payload).toEqual({ op: 'set', key: 'saved', value: { enabled: true }, scope: 'device' });
-    frame.dispatch(new MessageEvent('message', { data: { channel: OPENCHAMBER_SDK_CHANNEL, v: 1, type: 'result', id: request.id, ok: true, payload: { storage: true, op: 'set' } } }));
+    frame.dispatch(new MessageEvent('message', { data: { channel: LING_SDK_CHANNEL, v: 1, type: 'result', id: request.id, ok: true, payload: { storage: true, op: 'set' } } }));
     await pending;
     host.dispose();
   });
@@ -279,11 +279,11 @@ describe('connectHost', () => {
     const request = frame.posted.at(-1);
     if (!request || request.type !== 'status-controls') throw new Error('Expected status controls request');
     expect(request.payload).toEqual({ controls: [{ kind: 'button', id: 'refresh', label: 'Refresh' }] });
-    frame.dispatch(new MessageEvent('message', { data: { channel: OPENCHAMBER_SDK_CHANNEL, v: 1, type: 'result', id: request.id, ok: true } }));
+    frame.dispatch(new MessageEvent('message', { data: { channel: LING_SDK_CHANNEL, v: 1, type: 'result', id: request.id, ok: true } }));
     await pending;
-    frame.dispatch(new MessageEvent('message', { data: { channel: OPENCHAMBER_SDK_CHANNEL, v: 1, type: 'status-control-event', payload: { id: 'refresh' } } }));
+    frame.dispatch(new MessageEvent('message', { data: { channel: LING_SDK_CHANNEL, v: 1, type: 'status-control-event', payload: { id: 'refresh' } } }));
     remove();
-    frame.dispatch(new MessageEvent('message', { data: { channel: OPENCHAMBER_SDK_CHANNEL, v: 1, type: 'status-control-event', payload: { id: 'refresh' } } }));
+    frame.dispatch(new MessageEvent('message', { data: { channel: LING_SDK_CHANNEL, v: 1, type: 'status-control-event', payload: { id: 'refresh' } } }));
     expect(events).toEqual(['refresh']);
     host.dispose();
   });
@@ -310,7 +310,7 @@ describe('connectHost', () => {
   });
 
   const action: HostMessage = {
-    channel: OPENCHAMBER_SDK_CHANNEL, v: 1, type: 'action', id: 'action-1',
+    channel: LING_SDK_CHANNEL, v: 1, type: 'action', id: 'action-1',
     payload: { kind: 'message', action: 'count', sessionId: 's1', sessionTitle: 'Session', directory: '/repo', messageId: 'm1', role: 'assistant', text: 'Hello' },
   };
 
@@ -326,9 +326,9 @@ describe('connectHost', () => {
     const toast = frame.posted.find((message) => message.type === 'toast');
     if (!toast || toast.type !== 'toast') throw new Error('Expected toast');
     expect(frame.posted.some((message) => message.type === 'action-result')).toBe(false);
-    frame.dispatch(new MessageEvent('message', { data: { channel: OPENCHAMBER_SDK_CHANNEL, v: 1, type: 'result', id: toast.id, ok: true } }));
+    frame.dispatch(new MessageEvent('message', { data: { channel: LING_SDK_CHANNEL, v: 1, type: 'result', id: toast.id, ok: true } }));
     await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(frame.posted.at(-1)).toEqual({ channel: OPENCHAMBER_SDK_CHANNEL, v: 1, type: 'action-result', id: 'action-1', payload: { ok: true } });
+    expect(frame.posted.at(-1)).toEqual({ channel: LING_SDK_CHANNEL, v: 1, type: 'action-result', id: 'action-1', payload: { ok: true } });
     host.dispose();
   });
 
@@ -376,9 +376,9 @@ describe('connectHost', () => {
     const subscription = host.onProjects((snapshot) => seen.push(snapshot.state));
     const call = guest.posted.at(-1);
     if (call?.type !== 'workspace-subscribe') throw new Error('Expected subscription');
-    guest.dispatch(new MessageEvent('message', { data: { channel: OPENCHAMBER_SDK_CHANNEL, v: 1, type: 'workspace',
+    guest.dispatch(new MessageEvent('message', { data: { channel: LING_SDK_CHANNEL, v: 1, type: 'workspace',
       payload: { subscriptionId: call.payload.subscriptionId, snapshot: { kind: 'projects', state: 'loading', projects: [] } } } }));
-    guest.dispatch(new MessageEvent('message', { data: { channel: OPENCHAMBER_SDK_CHANNEL, v: 1, type: 'result', id: call.id, ok: true } }));
+    guest.dispatch(new MessageEvent('message', { data: { channel: LING_SDK_CHANNEL, v: 1, type: 'result', id: call.id, ok: true } }));
     const stop = await subscription;
     expect(seen).toEqual(['loading']);
     stop();
@@ -386,7 +386,7 @@ describe('connectHost', () => {
     const refused = host.onSessions('project', () => {});
     const next = guest.posted.at(-1);
     if (next?.type !== 'workspace-subscribe') throw new Error('Expected subscription');
-    guest.dispatch(new MessageEvent('message', { data: { channel: OPENCHAMBER_SDK_CHANNEL, v: 1, type: 'result', id: next.id, ok: false, code: 'NOT_GRANTED', error: 'Not allowed' } }));
+    guest.dispatch(new MessageEvent('message', { data: { channel: LING_SDK_CHANNEL, v: 1, type: 'result', id: next.id, ok: false, code: 'NOT_GRANTED', error: 'Not allowed' } }));
     await expect(refused).rejects.toMatchObject({ code: 'NOT_GRANTED' });
     host.dispose();
     await expect(host.listProjects()).rejects.toMatchObject({ code: 'HOST_UNAVAILABLE' });
@@ -398,7 +398,7 @@ describe('connectHost', () => {
 
     const host = connectHost({ target: guest, acceptSource: () => true });
     expect(parent.posted[0]).toEqual({
-      channel: OPENCHAMBER_SDK_CHANNEL,
+      channel: LING_SDK_CHANNEL,
       v: 1,
       type: 'hello',
     });
@@ -471,7 +471,7 @@ describe('connectHost', () => {
     });
     guest.dispatch(new MessageEvent('message', {
       data: {
-        channel: OPENCHAMBER_SDK_CHANNEL,
+        channel: LING_SDK_CHANNEL,
         v: 1,
         type: 'session',
         payload: { session: { id: 'ses-2', title: 'Later' } },
@@ -496,7 +496,7 @@ describe('connectHost', () => {
     host.onSession((session) => { seen.push(session); });
     const updated = { ...initial, context: null, tokens: { ...usage, output: 40 } };
     guest.dispatch(new MessageEvent('message', {
-      data: { channel: OPENCHAMBER_SDK_CHANNEL, v: 1,
+      data: { channel: LING_SDK_CHANNEL, v: 1,
         type: 'session', payload: { session: updated } },
     }));
     expect(seen).toEqual([initial, updated]);
@@ -524,8 +524,8 @@ describe('connectHost', () => {
 
     guest.dispatch(new MessageEvent('message', {
       data: {
-        channel: OPENCHAMBER_SDK_CHANNEL,
-        v: OPENCHAMBER_SDK_API_VERSION,
+        channel: LING_SDK_CHANNEL,
+        v: LING_SDK_API_VERSION,
         type: 'item',
         payload: { item: null },
       },
@@ -564,7 +564,7 @@ describe('connectHost', () => {
     guest.dispatch(new MessageEvent('message', { data: ready }));
     guest.dispatch(new MessageEvent('message', {
       data: {
-        channel: OPENCHAMBER_SDK_CHANNEL,
+        channel: LING_SDK_CHANNEL,
         v: 1,
         type: 'directory',
         payload: { directory: '/other' },
@@ -572,7 +572,7 @@ describe('connectHost', () => {
     }));
     guest.dispatch(new MessageEvent('message', {
       data: {
-        channel: OPENCHAMBER_SDK_CHANNEL,
+        channel: LING_SDK_CHANNEL,
         v: 1,
         type: 'session',
         payload: { session: { id: 'ses-9', title: 'Later' } },
@@ -607,7 +607,7 @@ describe('connectHost', () => {
 
     guest.dispatch(new MessageEvent('message', {
       data: {
-        channel: OPENCHAMBER_SDK_CHANNEL,
+        channel: LING_SDK_CHANNEL,
         v: 1,
         type: 'session-lifecycle',
         payload: { sessionId: 'ses-1', phase: 'started' },
@@ -648,7 +648,7 @@ describe('connectHost', () => {
 
     guest.dispatch(new MessageEvent('message', {
       data: {
-        channel: OPENCHAMBER_SDK_CHANNEL,
+        channel: LING_SDK_CHANNEL,
         v: 1,
         type: 'result',
         id: request.id,
@@ -691,10 +691,10 @@ describe('connectHost', () => {
     }
 
     guest.dispatch(new MessageEvent('message', {
-      data: { channel: OPENCHAMBER_SDK_CHANNEL, v: 1, type: 'result', id: writeRequest.id, ok: true },
+      data: { channel: LING_SDK_CHANNEL, v: 1, type: 'result', id: writeRequest.id, ok: true },
     }));
     guest.dispatch(new MessageEvent('message', {
-      data: { channel: OPENCHAMBER_SDK_CHANNEL, v: 1, type: 'result', id: composeRequest.id, ok: true },
+      data: { channel: LING_SDK_CHANNEL, v: 1, type: 'result', id: composeRequest.id, ok: true },
     }));
     await Promise.all([write, compose]);
     host.dispose();
@@ -720,10 +720,10 @@ describe('connectHost', () => {
     }
 
     guest.dispatch(new MessageEvent('message', {
-      data: { channel: OPENCHAMBER_SDK_CHANNEL, v: 1, type: 'result', id: attachRequest.id, ok: true },
+      data: { channel: LING_SDK_CHANNEL, v: 1, type: 'result', id: attachRequest.id, ok: true },
     }));
     guest.dispatch(new MessageEvent('message', {
-      data: { channel: OPENCHAMBER_SDK_CHANNEL, v: 1, type: 'result', id: closeRequest.id, ok: true },
+      data: { channel: LING_SDK_CHANNEL, v: 1, type: 'result', id: closeRequest.id, ok: true },
     }));
     await Promise.all([attach, close]);
     host.dispose();
@@ -747,7 +747,7 @@ describe('connectHost', () => {
     }
     expect(attachRequest.payload.title).toHaveLength(GUEST_ATTACH_TITLE_MAX);
     guest.dispatch(new MessageEvent('message', {
-      data: { channel: OPENCHAMBER_SDK_CHANNEL, v: 1, type: 'result', id: attachRequest.id, ok: true },
+      data: { channel: LING_SDK_CHANNEL, v: 1, type: 'result', id: attachRequest.id, ok: true },
     }));
     await attach;
     host.dispose();
@@ -777,7 +777,7 @@ describe('connectHost', () => {
       branches: { head: 'feature', base: 'main' },
     });
     guest.dispatch(new MessageEvent('message', {
-      data: { channel: OPENCHAMBER_SDK_CHANNEL, v: 1, type: 'result', id: attachRequest.id, ok: true },
+      data: { channel: LING_SDK_CHANNEL, v: 1, type: 'result', id: attachRequest.id, ok: true },
     }));
     await attach;
     host.dispose();
@@ -803,7 +803,7 @@ describe('connectHost', () => {
     expect(posted.payload.worktree).toBe(true);
     guest.dispatch(new MessageEvent('message', {
       data: {
-        channel: OPENCHAMBER_SDK_CHANNEL,
+        channel: LING_SDK_CHANNEL,
         v: 1,
         type: 'result',
         id: posted.id,
@@ -844,7 +844,7 @@ describe('connectHost', () => {
     expect(unlinkRequest.payload).toEqual({ url: linkRequest.payload.url, sessionId: 'ses-target' });
     guest.dispatch(new MessageEvent('message', {
       data: {
-        channel: OPENCHAMBER_SDK_CHANNEL,
+        channel: LING_SDK_CHANNEL,
         v: 1,
         type: 'result',
         id: promptRequest.id,
@@ -853,10 +853,10 @@ describe('connectHost', () => {
       },
     }));
     guest.dispatch(new MessageEvent('message', {
-      data: { channel: OPENCHAMBER_SDK_CHANNEL, v: 1, type: 'result', id: linkRequest.id, ok: true },
+      data: { channel: LING_SDK_CHANNEL, v: 1, type: 'result', id: linkRequest.id, ok: true },
     }));
     guest.dispatch(new MessageEvent('message', {
-      data: { channel: OPENCHAMBER_SDK_CHANNEL, v: 1, type: 'result', id: unlinkRequest.id, ok: false, code: 'NOT_FOUND', error: 'No owned link' },
+      data: { channel: LING_SDK_CHANNEL, v: 1, type: 'result', id: unlinkRequest.id, ok: false, code: 'NOT_FOUND', error: 'No owned link' },
     }));
     expect(await prompt).toEqual({ sent: 'sent' });
     await link;
@@ -876,7 +876,7 @@ describe('connectHost', () => {
     }
     guest.dispatch(new MessageEvent('message', {
       data: {
-        channel: OPENCHAMBER_SDK_CHANNEL,
+        channel: LING_SDK_CHANNEL,
         v: 1,
         type: 'result',
         id: posted.id,
@@ -938,7 +938,7 @@ describe('connectHost', () => {
     }
     guest.dispatch(new MessageEvent('message', {
       data: {
-        channel: OPENCHAMBER_SDK_CHANNEL,
+        channel: LING_SDK_CHANNEL,
         v: 1,
         type: 'result',
         id: posted.id,
@@ -964,7 +964,7 @@ describe('connectHost', () => {
         throw new Error(`expected ${type}`);
       }
       guest.dispatch(new MessageEvent('message', {
-        data: { channel: OPENCHAMBER_SDK_CHANNEL, v: 1, type: 'result', id: posted.id, ok: true, payload },
+        data: { channel: LING_SDK_CHANNEL, v: 1, type: 'result', id: posted.id, ok: true, payload },
       }));
       return posted;
     };
@@ -999,7 +999,7 @@ describe('connectHost', () => {
     const answer = (index: number, payload: Record<string, unknown>) => {
       const posted = parent.posted[index] as { id: string; type: string; payload?: unknown };
       guest.dispatch(new MessageEvent('message', {
-        data: { channel: OPENCHAMBER_SDK_CHANNEL, v: 1, type: 'result', id: posted.id, ok: true, payload },
+        data: { channel: LING_SDK_CHANNEL, v: 1, type: 'result', id: posted.id, ok: true, payload },
       }));
       return posted;
     };
@@ -1043,14 +1043,14 @@ describe('connectHost', () => {
     expect(listens()).toBe(2);
     const late = { request: { prompt: 'Summarize' }, ok: true, result: { text: 'Short.' } };
     const failed = { request: { prompt: 'Again' }, ok: false, code: 'MODEL_FAILED', error: 'The Small Model could not complete this request.' };
-    frame.dispatch(new MessageEvent('message', { data: { channel: OPENCHAMBER_SDK_CHANNEL, v: 1, type: 'generate-late', payload: late } }));
-    frame.dispatch(new MessageEvent('message', { data: { channel: OPENCHAMBER_SDK_CHANNEL, v: 1, type: 'generate-late', payload: failed } }));
+    frame.dispatch(new MessageEvent('message', { data: { channel: LING_SDK_CHANNEL, v: 1, type: 'generate-late', payload: late } }));
+    frame.dispatch(new MessageEvent('message', { data: { channel: LING_SDK_CHANNEL, v: 1, type: 'generate-late', payload: failed } }));
     expect(results).toEqual([late, failed]);
     stop();
     frame.dispatch(new MessageEvent('message', { data: supporting }));
     expect(listens()).toBe(2);
     // The host may still push after the last listener left; the answer waits for the next one.
-    frame.dispatch(new MessageEvent('message', { data: { channel: OPENCHAMBER_SDK_CHANNEL, v: 1, type: 'generate-late', payload: late } }));
+    frame.dispatch(new MessageEvent('message', { data: { channel: LING_SDK_CHANNEL, v: 1, type: 'generate-late', payload: late } }));
     expect(results).toHaveLength(2);
     const later: unknown[] = [];
     host.onLateGenerateResult((result) => later.push(result));
@@ -1092,7 +1092,7 @@ describe('connectHost', () => {
     }
     guest.dispatch(new MessageEvent('message', {
       data: {
-        channel: OPENCHAMBER_SDK_CHANNEL,
+        channel: LING_SDK_CHANNEL,
         v: 1,
         type: 'result',
         id: posted.id,
@@ -1148,7 +1148,7 @@ describe('connectHost', () => {
       if (posted?.type !== 'tracker') throw new Error('expected a tracker request');
       guest.dispatch(new MessageEvent('message', {
         data: {
-          channel: OPENCHAMBER_SDK_CHANNEL,
+          channel: LING_SDK_CHANNEL,
           v: 1,
           type: 'result',
           id: posted.id,
@@ -1191,8 +1191,8 @@ describe('connectHost', () => {
 
 describe('connectHost resolve and badge', () => {
   const resolveMessage = (id: string, command: string, args: string): HostMessage => ({
-    channel: OPENCHAMBER_SDK_CHANNEL,
-    v: OPENCHAMBER_SDK_API_VERSION,
+    channel: LING_SDK_CHANNEL,
+    v: LING_SDK_API_VERSION,
     type: 'resolve',
     id,
     payload: { command, args },
@@ -1348,7 +1348,7 @@ describe('connectHost resolve and badge', () => {
     try {
       const receipt = new Promise<MessageEvent>((resolve) => { port1.onmessage = resolve; });
       frame.dispatch(new MessageEvent('message', {
-        data: { channel: OPENCHAMBER_SDK_CHANNEL, v: OPENCHAMBER_SDK_API_VERSION, type: 'item', payload: { item } },
+        data: { channel: LING_SDK_CHANNEL, v: LING_SDK_API_VERSION, type: 'item', payload: { item } },
         ports: [port2],
       }));
       expect((await receipt).data).toBeNull();
@@ -1368,26 +1368,26 @@ describe('connectHost resolve and badge', () => {
     const call = guest.posted.at(-1);
     if (call?.type !== 'shells-subscribe') throw new Error('Expected subscription');
     expect(call.payload.scope).toEqual({ kind: 'session', sessionId: 'ses_1' });
-    guest.dispatch(new MessageEvent('message', { data: { channel: OPENCHAMBER_SDK_CHANNEL, v: 1, type: 'shells', payload: { subscriptionId: call.payload.subscriptionId, snapshot: { kind: 'shells', scope: { kind: 'session', sessionId: 'ses_1' }, shells: [], ended: [] } } } }));
-    guest.dispatch(new MessageEvent('message', { data: { channel: OPENCHAMBER_SDK_CHANNEL, v: 1, type: 'result', id: call.id, ok: true } }));
+    guest.dispatch(new MessageEvent('message', { data: { channel: LING_SDK_CHANNEL, v: 1, type: 'shells', payload: { subscriptionId: call.payload.subscriptionId, snapshot: { kind: 'shells', scope: { kind: 'session', sessionId: 'ses_1' }, shells: [], ended: [] } } } }));
+    guest.dispatch(new MessageEvent('message', { data: { channel: LING_SDK_CHANNEL, v: 1, type: 'result', id: call.id, ok: true } }));
     const stop = await subscription;
     expect(seen).toEqual(['session']);
     stop();
     expect(guest.posted.at(-1)?.type).toBe('shells-unsubscribe');
-    guest.dispatch(new MessageEvent('message', { data: { channel: OPENCHAMBER_SDK_CHANNEL, v: 1, type: 'shells', payload: { subscriptionId: call.payload.subscriptionId, snapshot: { kind: 'shells', scope: { kind: 'session', sessionId: 'ses_1' }, shells: [], ended: [] } } } }));
+    guest.dispatch(new MessageEvent('message', { data: { channel: LING_SDK_CHANNEL, v: 1, type: 'shells', payload: { subscriptionId: call.payload.subscriptionId, snapshot: { kind: 'shells', scope: { kind: 'session', sessionId: 'ses_1' }, shells: [], ended: [] } } } }));
     expect(seen).toEqual(['session']);
 
     const outputPromise = host.readShellOutput('sh_1', { cursor: 10, tailBytes: 1024 });
     const outputCall = guest.posted.at(-1);
     if (outputCall?.type !== 'shell-output') throw new Error('Expected output call');
     expect(outputCall.payload).toEqual({ shellId: 'sh_1', cursor: 10, tailBytes: 1024 });
-    guest.dispatch(new MessageEvent('message', { data: { channel: OPENCHAMBER_SDK_CHANNEL, v: 1, type: 'result', id: outputCall.id, ok: true, payload: { output: 'tick', cursor: 14, skipped: false } } }));
+    guest.dispatch(new MessageEvent('message', { data: { channel: LING_SDK_CHANNEL, v: 1, type: 'result', id: outputCall.id, ok: true, payload: { output: 'tick', cursor: 14, skipped: false } } }));
     await expect(outputPromise).resolves.toEqual({ output: 'tick', cursor: 14, skipped: false });
 
     const stopPromise = host.stopShell('sh_1');
     const stopCall = guest.posted.at(-1);
     if (stopCall?.type !== 'shell-stop') throw new Error('Expected stop call');
-    guest.dispatch(new MessageEvent('message', { data: { channel: OPENCHAMBER_SDK_CHANNEL, v: 1, type: 'result', id: stopCall.id, ok: true, payload: { stopped: true } } }));
+    guest.dispatch(new MessageEvent('message', { data: { channel: LING_SDK_CHANNEL, v: 1, type: 'result', id: stopCall.id, ok: true, payload: { stopped: true } } }));
     await expect(stopPromise).resolves.toEqual({ stopped: true });
 
     await expect(host.readShellOutput('')).rejects.toMatchObject({ code: 'HOST_REJECTED' });
@@ -1401,13 +1401,13 @@ describe('connectHost resolve and badge', () => {
     const globalCall = guest.posted.at(-1);
     if (globalCall?.type !== 'shells-subscribe') throw new Error('Expected subscription');
     expect(globalCall.payload.scope).toEqual({ kind: 'global' });
-    guest.dispatch(new MessageEvent('message', { data: { channel: OPENCHAMBER_SDK_CHANNEL, v: 1, type: 'result', id: globalCall.id, ok: true } }));
+    guest.dispatch(new MessageEvent('message', { data: { channel: LING_SDK_CHANNEL, v: 1, type: 'result', id: globalCall.id, ok: true } }));
     await globalSubscription;
     const projectSubscription = host.onRunningShells({ kind: 'project', projectId: 'p1' }, () => {});
     const projectCall = guest.posted.at(-1);
     if (projectCall?.type !== 'shells-subscribe') throw new Error('Expected subscription');
     expect(projectCall.payload.scope).toEqual({ kind: 'project', projectId: 'p1' });
-    guest.dispatch(new MessageEvent('message', { data: { channel: OPENCHAMBER_SDK_CHANNEL, v: 1, type: 'result', id: projectCall.id, ok: true } }));
+    guest.dispatch(new MessageEvent('message', { data: { channel: LING_SDK_CHANNEL, v: 1, type: 'result', id: projectCall.id, ok: true } }));
     await projectSubscription;
     await expect(host.onRunningShells({ kind: 'project', projectId: '' }, () => {})).rejects.toMatchObject({ code: 'HOST_REJECTED' });
     await expect(host.onRunningShells({ kind: 'session', sessionId: ' ' }, () => {})).rejects.toMatchObject({ code: 'HOST_REJECTED' });
@@ -1463,7 +1463,7 @@ describe('openMicrophone', () => {
     guest.parent = parent.parent;
     const host = connectHost({ target: guest, acceptSource: () => true });
     guest.dispatch(new MessageEvent('message', { data: microphoneReady }));
-    const envelope = { channel: OPENCHAMBER_SDK_CHANNEL, v: OPENCHAMBER_SDK_API_VERSION } as const;
+    const envelope = { channel: LING_SDK_CHANNEL, v: LING_SDK_API_VERSION } as const;
     const deliver = (data: HostMessage) => guest.dispatch(new MessageEvent('message', { data }));
     const answer = (id: string, outcome: { ok: true } | { ok: false; error: string; code: 'DENIED' }) => deliver(
       outcome.ok ? { ...envelope, type: 'result', id, ok: true, payload: { opened: true } } : { ...envelope, type: 'result', id, ...outcome },
@@ -1588,7 +1588,7 @@ describe('bytes between a panel and its service', () => {
       const request = parent.posted.at(-1);
       if (request?.type !== 'service-request') throw new Error('expected service-request');
       guest.dispatch(new MessageEvent('message', {
-        data: { channel: OPENCHAMBER_SDK_CHANNEL, v: 1, type: 'result', id: request.id, ok: true, payload },
+        data: { channel: LING_SDK_CHANNEL, v: 1, type: 'result', id: request.id, ok: true, payload },
       }));
       return request;
     };
@@ -1639,7 +1639,7 @@ describe('bytes between a panel and its service', () => {
 });
 
 describe('pickModel', () => {
-  const envelope = { channel: OPENCHAMBER_SDK_CHANNEL, v: OPENCHAMBER_SDK_API_VERSION } as const;
+  const envelope = { channel: LING_SDK_CHANNEL, v: LING_SDK_API_VERSION } as const;
   const pickerReady: HostMessage = { ...ready, payload: { ...ready.payload, features: { modelPicker: true } } };
   const connect = (data: HostMessage = pickerReady, requestTimeoutMs?: number) => {
     const frame = createFrame();
@@ -1792,7 +1792,7 @@ describe('setStatusSummary', () => {
       const posted = frame.posted.at(-1);
       if (posted?.type !== 'status-summary') throw new Error('Expected status-summary');
       expect(posted.payload).toEqual({ summary: expected, scope: 1 });
-      frame.dispatch(new MessageEvent('message', { data: { channel: OPENCHAMBER_SDK_CHANNEL, v: 1, type: 'result', id: posted.id, ok: true } }));
+      frame.dispatch(new MessageEvent('message', { data: { channel: LING_SDK_CHANNEL, v: 1, type: 'result', id: posted.id, ok: true } }));
       await pending;
     }
 
@@ -1808,7 +1808,7 @@ describe('setStatusSummary', () => {
     const refusedPosted = frame.posted.at(-1);
     if (refusedPosted?.type !== 'status-summary') throw new Error('Expected status-summary');
     expect(refusedPosted.payload).toEqual({ summary: 'UTC 10:47', scope: 2 });
-    frame.dispatch(new MessageEvent('message', { data: { channel: OPENCHAMBER_SDK_CHANNEL, v: 1, type: 'result', id: refusedPosted.id, ok: false, code: 'DISABLED', error: 'Inactive' } }));
+    frame.dispatch(new MessageEvent('message', { data: { channel: LING_SDK_CHANNEL, v: 1, type: 'result', id: refusedPosted.id, ok: false, code: 'DISABLED', error: 'Inactive' } }));
     await expect(refused).rejects.toMatchObject({ code: 'DISABLED', message: 'Inactive' });
     host.dispose();
   });

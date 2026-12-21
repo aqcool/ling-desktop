@@ -35,8 +35,8 @@ const reply = (id: string, text: string, ended = true, extra: Part[] = []): Item
   parts: [...extra, textPart(id, text, ended)],
 });
 const pageCall = (messageId: string, callID: string, title: string): Part => ({
-  id: callID, sessionID: sessionId, messageID: messageId, type: 'tool', callID, tool: 'openchamber_render',
-  state: { status: 'completed', input: { title, html: '<p>x</p>', answerLater: true }, output: '', metadata: { openchamber: { ok: true } }, time: { start: 1, end: 2 } },
+  id: callID, sessionID: sessionId, messageID: messageId, type: 'tool', callID, tool: 'ling_render',
+  state: { status: 'completed', input: { title, html: '<p>x</p>', answerLater: true }, output: '', metadata: { ling: { ok: true } }, time: { start: 1, end: 2 } },
 });
 const guests = parseGuestCatalogJson(JSON.stringify({ guests: [{
   id: 'desk', name: 'Desk', icon: 'apps', capabilities: { requested: [], granted: [] },
@@ -107,7 +107,7 @@ describe('the Open decisions section', () => {
     };
     fetchSpy = spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
       const target = String(input instanceof Request ? input.url : input);
-      if (target.includes('/api/openchamber/render/later')) return laterPages();
+      if (target.includes('/api/ling/render/later')) return laterPages();
       if (target.includes('/api/session-warming')) return Response.json({ revision: 0, enabled: false, minutes: 60, sessions: [] });
       if (target.includes('/event')) return new Response(new ReadableStream(), { headers: { 'content-type': 'text/event-stream' } });
       return Response.json({ data: [], cursor: {} });

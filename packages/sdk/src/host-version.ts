@@ -1,13 +1,13 @@
 const CORE_VERSION = /^(\d+)\.(\d+)\.(\d+)$/;
-export const OPENCHAMBER_ENGINE_PATTERN = /^(>=)?\d+\.\d+\.\d+$/;
+export const LING_ENGINE_PATTERN = /^(>=)?\d+\.\d+\.\d+$/;
 
-type OpenChamberVersionParts = {
+type LingVersionParts = {
   major: number;
   minor: number;
   patch: number;
 };
 
-export const parseOpenChamberVersion = (value: string): OpenChamberVersionParts | null => {
+export const parseLingVersion = (value: string): LingVersionParts | null => {
   const core = String(value || '').trim().replace(/^v/i, '').split(/[-+]/)[0] ?? '';
   const match = CORE_VERSION.exec(core);
   if (!match) {
@@ -20,9 +20,9 @@ export const parseOpenChamberVersion = (value: string): OpenChamberVersionParts 
   };
 };
 
-export const compareOpenChamberVersions = (left: string, right: string): number => {
-  const a = parseOpenChamberVersion(left);
-  const b = parseOpenChamberVersion(right);
+export const compareLingVersions = (left: string, right: string): number => {
+  const a = parseLingVersion(left);
+  const b = parseLingVersion(right);
   if (!a || !b) {
     return 0;
   }
@@ -31,25 +31,25 @@ export const compareOpenChamberVersions = (left: string, right: string): number 
   return a.patch - b.patch;
 };
 
-export const openChamberEngineMinimum = (engine: string): string | null => {
+export const lingEngineMinimum = (engine: string): string | null => {
   const trimmed = engine.trim();
-  if (!OPENCHAMBER_ENGINE_PATTERN.test(trimmed)) {
+  if (!LING_ENGINE_PATTERN.test(trimmed)) {
     return null;
   }
   const floor = trimmed.startsWith('>=') ? trimmed.slice(2) : trimmed;
-  return parseOpenChamberVersion(floor) ? floor : null;
+  return parseLingVersion(floor) ? floor : null;
 };
 
-export const hostMeetsOpenChamberEngine = (
+export const hostMeetsLingEngine = (
   hostVersion: string,
   engine: string,
 ): boolean => {
-  const minimum = openChamberEngineMinimum(engine);
+  const minimum = lingEngineMinimum(engine);
   if (!minimum) {
     return false;
   }
-  if (!parseOpenChamberVersion(hostVersion)) {
+  if (!parseLingVersion(hostVersion)) {
     return false;
   }
-  return compareOpenChamberVersions(hostVersion, minimum) >= 0;
+  return compareLingVersions(hostVersion, minimum) >= 0;
 };

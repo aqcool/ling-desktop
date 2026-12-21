@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
 
-import { OPENCHAMBER_SDK_CHANNEL } from './api-version.ts';
+import { LING_SDK_CHANNEL } from './api-version.ts';
 import { readHostMessage } from './contract.ts';
 import { guestMessageSchema, hostMessageSchema, parseGuestMessage } from './protocol.ts';
 
 test('workflow wire messages carry only bounded summaries scoped to their session', () => {
-  const envelope = { channel: OPENCHAMBER_SDK_CHANNEL, v: 1 };
+  const envelope = { channel: LING_SDK_CHANNEL, v: 1 };
   const open = { ...envelope, type: 'workflow-run-open', id: '1', payload: { sessionId: 's1', runId: 'r1' } };
   const list = { ...envelope, type: 'workflow-runs-list', id: '1', payload: { sessionId: 's1', runsOffset: 100 } };
   expect(parseGuestMessage(list)).toEqual(list);

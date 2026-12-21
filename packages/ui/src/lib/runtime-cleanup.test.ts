@@ -123,7 +123,7 @@ describe('cleanup on the runtime that created the resource', () => {
     // Replay the endpoint event after adopting the test tunnel, as a real
     // switch activates its tunnel before publishing the endpoint change.
     const dispatchEvent = runtimeWindow.dispatchEvent.bind(runtimeWindow);
-    runtimeWindow.dispatchEvent = (event) => event.type === 'openchamber:runtime-endpoint-changed' ? true : dispatchEvent(event);
+    runtimeWindow.dispatchEvent = (event) => event.type === 'ling:runtime-endpoint-changed' ? true : dispatchEvent(event);
     try {
       switchRuntimeEndpoint({ apiBaseUrl: 'https://origin.test', runtimeKey: 'owner-a', clientToken: 'refreshed-a' });
       adoptRelayTunnel(descriptor, tunnel);
@@ -131,7 +131,7 @@ describe('cleanup on the runtime that created the resource', () => {
       runtimeWindow.dispatchEvent = dispatchEvent;
     }
     const deleted = new Promise<void>(resolve => { onDelete = resolve; });
-    runtimeWindow.dispatchEvent(new CustomEvent('openchamber:runtime-endpoint-changed', { detail: { runtimeKey: 'owner-a' } }));
+    runtimeWindow.dispatchEvent(new CustomEvent('ling:runtime-endpoint-changed', { detail: { runtimeKey: 'owner-a' } }));
     await deleted;
     expect(deletes()).toHaveLength(1);
     expect(tunneledDeletes).toBe(1);

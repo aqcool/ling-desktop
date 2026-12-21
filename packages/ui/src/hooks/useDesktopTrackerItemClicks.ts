@@ -42,12 +42,12 @@ export const useDesktopTrackerItemClicks = (): void => {
         console.warn('Failed to read the pending tracker item', error);
       });
     };
-    window.addEventListener('openchamber:open-tracker-item', handler);
-    window.addEventListener('openchamber:tracker-item-waiting', takeWaiting);
+    window.addEventListener('ling:open-tracker-item', handler);
+    window.addEventListener('ling:tracker-item-waiting', takeWaiting);
     takeWaiting();
     return () => {
-      window.removeEventListener('openchamber:open-tracker-item', handler);
-      window.removeEventListener('openchamber:tracker-item-waiting', takeWaiting);
+      window.removeEventListener('ling:open-tracker-item', handler);
+      window.removeEventListener('ling:tracker-item-waiting', takeWaiting);
     };
   }, []);
 };

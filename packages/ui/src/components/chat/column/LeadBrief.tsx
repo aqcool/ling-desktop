@@ -20,7 +20,7 @@ export function LeadBrief({ sessionId, directory }: { sessionId: string; directo
     request.current = controller;
     const { signal } = controller;
     try {
-      const response = await runtimeFetch('/api/openchamber/control', {
+      const response = await runtimeFetch('/api/ling/control', {
         method: 'POST', signal, directory, headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ action: 'lead.readBrief', input: { sessionId } }),
       });
@@ -43,7 +43,7 @@ export function LeadBrief({ sessionId, directory }: { sessionId: string; directo
       </div> : null}
       {content?.trim() ? <SimpleMarkdownRenderer content={content} enableFileReferences={false} />
         : failed ? null : content === undefined ? <Spinner className="size-4" />
-          : <p className="text-muted-foreground">{t('chat.toolPart.openchamber.lead.briefEmpty')}</p>}
+          : <p className="text-muted-foreground">{t('chat.toolPart.ling.lead.briefEmpty')}</p>}
     </article>
   );
 }

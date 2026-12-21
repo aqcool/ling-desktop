@@ -4,7 +4,7 @@ import type { LimitFailoverAnnouncement } from './runtime.js';
 
 type NoticeClient = { session: Pick<OpenCodeClient['session'], 'get' | 'synthetic'> };
 
-export const MODEL_SWITCH_NOTICE_SOURCE = 'openchamber-model-switch';
+export const MODEL_SWITCH_NOTICE_SOURCE = 'ling-model-switch';
 
 export const createModelSwitchOwnerNotice = (client: () => NoticeClient) => async (announcement: LimitFailoverAnnouncement) => {
   if (announcement.kind !== 'model') return false;

@@ -73,15 +73,15 @@ interface PendingRun {
   allowed: AssistTargets;
 }
 
-const OPENCHAMBER_SETTINGS_FILE = path.join(
-  process.env.OPENCHAMBER_DATA_DIR
-    ? path.resolve(process.env.OPENCHAMBER_DATA_DIR)
-    : path.join(os.homedir(), '.config', 'openchamber'),
+const LING_SETTINGS_FILE = path.join(
+  process.env.LING_DATA_DIR
+    ? path.resolve(process.env.LING_DATA_DIR)
+    : path.join(os.homedir(), '.config', 'ling'),
   'settings.json',
 );
 
 const getSessionAssistTargets = () => {
-  const settings = readMergedSettingsSync({ fs, path, settingsFilePath: OPENCHAMBER_SETTINGS_FILE });
+  const settings = readMergedSettingsSync({ fs, path, settingsFilePath: LING_SETTINGS_FILE });
   return {
     recap: settings.sessionRecapEnabled !== false,
     suggestion: settings.sessionSuggestionEnabled !== false,

@@ -46,7 +46,7 @@ describe('local STT catalog', () => {
         }
         continue;
       }
-      expect(spec.archiveUrl, id).toMatch(/^https:\/\/github\.com\/(k2-fsa\/sherpa-onnx|openchamber\/openchamber)\/releases\/download\/asr-models\//);
+      expect(spec.archiveUrl, id).toMatch(/^https:\/\/github\.com\/(k2-fsa\/sherpa-onnx|ling\/ling)\/releases\/download\/asr-models\//);
     }
   });
 

@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import type { OutboxEntry } from '../node-self/outbox.js';
-import { OpenChamberControlError } from '../openchamber-control/error.js';
+import { LingControlError } from '../ling-control/error.js';
 import type { AgentPlacement, DeliveredTurn } from '../workflows/contracts.js';
 import { MACHINE_AGENT_PATH, turnFieldsSchema } from '../workflows/machine-agents.js';
 import type { MachineAgentPort } from '../workflows/machine-agents.js';
@@ -13,7 +13,7 @@ import type { NodeRecord } from './registry.js';
 import type { WorkflowAgentResults } from './result-delivery.js';
 
 const CALL_TIMEOUT_MS = 120_000;
-const NEW_WORK_ACTIONS: ReadonlySet<string> = new Set(['workflow-agent.start', 'workflow-agent.follow-up', 'workflow-agent.pool-reply']);
+const NEW_WORK_ACTIONS: ReadonlySet<string> = new Set(['workflow-agent.start', 'workflow-agent.follow-up', 'workflow-agent.squad-reply']);
 
 let port: MachineAgentPort | null = null;
 
@@ -67,7 +67,7 @@ export function createMachineAgentPort({ host, delegation, autoSources, localNam
 }): MachineAgentPort {
   const identityOf = async (directory: string) => {
     const identity = await delegation.callerIdentity(directory);
-    if (!identity) throw new OpenChamberControlError('This project has no git origin, so no machine can be matched to it', 400);
+    if (!identity) throw new LingControlError('This project has no git origin, so no machine can be matched to it', 400);
     return identity;
   };
 
@@ -75,13 +75,13 @@ export function createMachineAgentPort({ host, delegation, autoSources, localNam
     const folders = delegation.matchingFolders(await delegation.projectsOf(node.id), identity);
     const [only] = folders;
     if (folders.length === 1 && only) return { nodeId: node.id, name: node.name, directory: nodeKeyOf(node.id, only.directory) };
-    if (folders.length > 1) throw new OpenChamberControlError(`${node.name} has this project in several folders, so an agent cannot pick one`, 400);
-    throw new OpenChamberControlError(`${node.name} does not have this project`, 400);
+    if (folders.length > 1) throw new LingControlError(`${node.name} has this project in several folders, so an agent cannot pick one`, 400);
+    throw new LingControlError(`${node.name} does not have this project`, 400);
   };
 
   return {
     candidates: async ({ target, directory, model }) => {
-      if (host.isBlocked()) throw new OpenChamberControlError('The administrator turned off other machines', 403, { code: 'enterprise_mode' });
+      if (host.isBlocked()) throw new LingControlError('The administrator turned off other machines', 403, { code: 'enterprise_mode' });
       if (target.kind === 'local') return [null];
       if (target.kind === 'node') return [await placementOn(await delegation.resolveNodeForAgents(target.node), await identityOf(directory))];
       const identity = await delegation.callerIdentity(directory).catch(() => null);
@@ -89,7 +89,7 @@ export function createMachineAgentPort({ host, delegation, autoSources, localNam
       const query = { identity, model, localName: localName(), caller: 'agent' } as const;
       const { candidates, passed } = await autoCandidates(sources, query);
       if (candidates.length === 0 && (await autoCandidates(withFreeSlots(sources), query)).candidates.length > 0) return [];
-      if (candidates.length === 0) throw new OpenChamberControlError(`No machine can take this agent now. ${passedOverText(passed) || 'No machine is registered and this computer is left out of auto machine selection'}`, 503, { code: 'no_machine_free' });
+      if (candidates.length === 0) throw new LingControlError(`No machine can take this agent now. ${passedOverText(passed) || 'No machine is registered and this computer is left out of auto machine selection'}`, 503, { code: 'no_machine_free' });
       return Promise.all(candidates.map((candidate) => (candidate.kind === 'local' ? null : placementOn(candidate.node, identity ?? ''))));
     },
     call: async (nodeId, request) => {

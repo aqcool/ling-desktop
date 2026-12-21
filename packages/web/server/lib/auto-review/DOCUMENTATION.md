@@ -146,9 +146,9 @@ notifications for a chat of an isolated space do not ask the space's runs
 | `POST /api/auto-review/runs` | Start: `{ originalSessionID, reviewSessionID, directory, handoff?: { text, instructions }, prompts: { reviewStart, reviewRules, feedbackToImplementer, responseToReviewer } }`; 409 while a run of that session is running |
 | `DELETE /api/auto-review/runs/:originalSessionID` | Stop a running run or dismiss a finished one |
 
-Every change broadcasts `openchamber:auto-review.updated`
+Every change broadcasts `ling:auto-review.updated`
 `{ revision, originalSessionID, directory, run | null }` on the control stream
-(`/api/openchamber/events`) and the WS fan-out. `revision` is one counter per
+(`/api/ling/events`) and the WS fan-out. `revision` is one counter per
 server; the UI projection (`packages/ui/src/stores/useAutoReviewStore.ts`)
 orders by it per owner.
 
@@ -167,7 +167,7 @@ run under itself, where no host chat looks.
 
 Web, desktop and both mobile clients start and see runs on the server they are
 connected to, and the result row shows on every client of that server. VS Code
-has no OpenChamber server: the review dialog offers no auto-review there, and
+has no ling server: the review dialog offers no auto-review there, and
 the manual review works as before.
 
 ## Invariants

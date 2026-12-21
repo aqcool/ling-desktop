@@ -28,8 +28,8 @@ if [ -z "$service" ] && command -v systemctl >/dev/null; then
   for candidate_scope in user system; do
     systemctl_cmd=(systemctl)
     if [ "$candidate_scope" = user ]; then systemctl_cmd+=(--user); fi
-    if [ "$("${systemctl_cmd[@]}" show -p LoadState --value openchamber.service 2>/dev/null)" = loaded ]; then
-      service=openchamber.service
+    if [ "$("${systemctl_cmd[@]}" show -p LoadState --value ling.service 2>/dev/null)" = loaded ]; then
+      service=ling.service
       scope=$candidate_scope
       break
     fi
@@ -43,24 +43,24 @@ bun_root=
 npm_root=
 if command -v bun >/dev/null; then bun_root=$(bun pm ls -g | sed -n '1s/ node_modules (.*$//p'); fi
 if command -v npm >/dev/null; then npm_root=$(npm root -g); fi
-bun_package="${bun_root:+$bun_root/node_modules/@openchamber/web}"
-npm_package="${npm_root:+$npm_root/@openchamber/web}"
+bun_package="${bun_root:+$bun_root/node_modules/@ling/web}"
+npm_package="${npm_root:+$npm_root/@ling/web}"
 if [ -z "$manager" ]; then
-  cli=$(command -v openchamber || true)
+  cli=$(command -v ling || true)
   selected=$(readlink -f "$cli" 2>/dev/null || true)
   if [ -n "$service" ]; then
     # The service's explicit package or global shim wins over the SSH PATH.
     start=$("${systemctl_cmd[@]}" show -p ExecStart --value "$service")
-    if [ -n "$bun_package" ] && [[ "$start" == *"$bun_package/"* || "$start" == *"$(bun pm bin -g)/openchamber"* ]]; then
+    if [ -n "$bun_package" ] && [[ "$start" == *"$bun_package/"* || "$start" == *"$(bun pm bin -g)/ling"* ]]; then
       selected="$bun_package/"
-    elif [ -n "$npm_package" ] && [[ "$start" == *"$npm_package/"* || "$start" == *"$(npm prefix -g)/bin/openchamber"* ]]; then
+    elif [ -n "$npm_package" ] && [[ "$start" == *"$npm_package/"* || "$start" == *"$(npm prefix -g)/bin/ling"* ]]; then
       selected="$npm_package/"
     fi
   fi
   case "$selected" in
     "$bun_package"/*) manager=bun ;;
     "$npm_package"/*) manager=npm ;;
-    *) fail 'Cannot identify the global OpenChamber command; set packageManager for this target' ;;
+    *) fail 'Cannot identify the global Ling command; set packageManager for this target' ;;
   esac
 fi
 if [ "$manager" = bun ]; then
@@ -71,7 +71,7 @@ else
   install=(npm install --global)
 fi
 [ -n "$package_dir" ] && [ -f "$package_dir/package.json" ] ||
-  fail "No existing global @openchamber/web install for $manager"
+  fail "No existing global @ling/web install for $manager"
 
 restart=("${systemctl_cmd[@]}" restart "$service")
 listeners=(ss -H -ltnp)
@@ -85,7 +85,7 @@ if [ -n "$service" ] && [ "$scope" = system ] && [ "$EUID" -ne 0 ]; then
 fi
 printf 'Global package: %s (%s)\n' "$package_dir" "$manager"
 
-cache="${XDG_CACHE_HOME:-$HOME/.cache}/openchamber/oc-dev"
+cache="${XDG_CACHE_HOME:-$HOME/.cache}/ling/oc-dev"
 mkdir -p "$cache"
 exec 9>"$cache/install.lock"
 flock -n 9 || fail 'Another oc-dev install is running on this host'
@@ -96,8 +96,8 @@ if [ "$mode" = source ]; then
   trap 'rm -f "$incoming"' EXIT
   cat > "$incoming"
   tar -xOzf "$incoming" package/package.json |
-    EXPECTED_REVISION="$revision" node -e 'const p = JSON.parse(require("fs").readFileSync(0, "utf8")); if (p.name !== "@openchamber/web" || p.ocDevRevision !== process.env.EXPECTED_REVISION) process.exit(1)' ||
-    fail 'Archive does not match the requested OpenChamber source revision'
+    EXPECTED_REVISION="$revision" node -e 'const p = JSON.parse(require("fs").readFileSync(0, "utf8")); if (p.name !== "@ling/web" || p.ocDevRevision !== process.env.EXPECTED_REVISION) process.exit(1)' ||
+    fail 'Archive does not match the requested Ling source revision'
   archive="$cache/$revision.tgz"
   mv -f "$incoming" "$archive"
   source=$archive
@@ -110,7 +110,7 @@ if [ "$mode" = source ]; then
     fail 'The installed package does not match the requested source revision'
 fi
 installed_version=$(node -p 'require(process.env.PACKAGE_MANIFEST).version')
-printf 'Installed OpenChamber %s\n' "$installed_version"
+printf 'Installed Ling %s\n' "$installed_version"
 
 if [ -z "$service" ]; then
   url="http://127.0.0.1:$port/health"
@@ -144,7 +144,7 @@ running_installed_package() {
 
 for ((attempt = 0; attempt < 60; attempt++)); do
   if running_installed_package && curl -fsS --max-time 2 "http://127.0.0.1:$port/health" 2>/dev/null |
-    EXPECTED_VERSION="$installed_version" node -e 'try { const h = JSON.parse(require("fs").readFileSync(0,"utf8")); if (h.status !== "ok" || !h.isOpenCodeReady || h.openchamberVersion !== process.env.EXPECTED_VERSION) process.exit(1); console.log(`Healthy: OpenChamber ${h.openchamberVersion}`); } catch { process.exit(1); }'; then
+    EXPECTED_VERSION="$installed_version" node -e 'try { const h = JSON.parse(require("fs").readFileSync(0,"utf8")); if (h.status !== "ok" || !h.isOpenCodeReady || h.lingVersion !== process.env.EXPECTED_VERSION) process.exit(1); console.log(`Healthy: Ling ${h.lingVersion}`); } catch { process.exit(1); }'; then
     "${systemctl_cmd[@]}" is-active "$service"
     exit 0
   fi

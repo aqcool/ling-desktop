@@ -269,7 +269,7 @@ function HtmlRenderDocument({
                 const reply = (error?: string) => frame.contentWindow?.postMessage(htmlRenderSubmitReply(message.id, error), '*');
                 const { answerState: current, onSubmit: deliver } = submitRef.current;
                 if (!deliver || !current.waiting) return reply('This page is not waiting for an answer');
-                if (navigator.userActivation && !navigator.userActivation.isActive) return reply('openchamber.submit works only from a click');
+                if (navigator.userActivation && !navigator.userActivation.isActive) return reply('ling.submit works only from a click');
                 if (!message.submission.summary) return reply('summary is required: the choice in a few words');
                 deliver(message.submission).then(() => reply(), (error) => reply(error instanceof Error ? error.message : String(error)));
             }

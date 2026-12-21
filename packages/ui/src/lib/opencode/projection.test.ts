@@ -40,25 +40,25 @@ describe("projectSession", () => {
   })
 
   test("a workflow agent nests under the session that ran it, which OpenCode does not know as its parent", () => {
-    const metadata = { openchamber: { kind: "workflow-agent", parentID: "ses_parent" } }
+    const metadata = { ling: { kind: "workflow-agent", parentID: "ses_parent" } }
     expect(projectSession({ ...sessionInfo, metadata }).parentID).toBe("ses_parent")
     expect(projectSession({ ...sessionInfo, parentID: "ses_opencode", metadata }).parentID).toBe("ses_opencode")
-    expect("parentID" in projectSession({ ...sessionInfo, metadata: { openchamber: { parentID: "ses_parent" } } })).toBe(false)
+    expect("parentID" in projectSession({ ...sessionInfo, metadata: { ling: { parentID: "ses_parent" } } })).toBe(false)
   })
 
   test("a session an agent runs for its own work nests under that agent's session until the user takes it over", () => {
-    const link = { openchamber: { kind: "operator-child", parentID: "ses_operator", work: { state: "open" } } }
+    const link = { ling: { kind: "operator-child", parentID: "ses_operator", work: { state: "open" } } }
     const child = projectSession({ ...sessionInfo, metadata: link })
     expect(child.parentID).toBe("ses_operator")
 
-    const takenOver = withSessionMetadata(child, { openchamber: { work: { state: "open" } } })
+    const takenOver = withSessionMetadata(child, { ling: { work: { state: "open" } } })
     expect("parentID" in takenOver).toBe(false)
     expect(withSessionMetadata(takenOver, link).parentID).toBe("ses_operator")
   })
 
   test("a metadata change never moves a subagent away from its OpenCode parent", () => {
     const subagent = projectSession({ ...sessionInfo, parentID: "ses_opencode" })
-    const relinked = withSessionMetadata(subagent, { openchamber: { kind: "operator-child", parentID: "ses_other" } })
+    const relinked = withSessionMetadata(subagent, { ling: { kind: "operator-child", parentID: "ses_other" } })
     expect(relinked.parentID).toBe("ses_opencode")
     expect(withSessionMetadata(subagent, {}).parentID).toBe("ses_opencode")
   })

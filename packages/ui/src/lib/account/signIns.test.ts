@@ -46,8 +46,8 @@ const keys = {
 
 describe('fetchSignInSuggestions', () => {
   test('names the machines that hold each login and counts the ones without a name', async () => {
-    routes.set('/api/openchamber-account/sign-ins', Response.json({ logins: [github, chatgpt] }));
-    routes.set('/api/openchamber-account/keys', Response.json(keys));
+    routes.set('/api/ling-account/sign-ins', Response.json({ logins: [github, chatgpt] }));
+    routes.set('/api/ling-account/keys', Response.json(keys));
 
     const logins = await fetchSignInSuggestions();
 
@@ -59,7 +59,7 @@ describe('fetchSignInSuggestions', () => {
   });
 
   test('keeps the logins when device names cannot be read', async () => {
-    routes.set('/api/openchamber-account/sign-ins', Response.json({ logins: [chatgpt] }));
+    routes.set('/api/ling-account/sign-ins', Response.json({ logins: [chatgpt] }));
 
     const logins = await fetchSignInSuggestions();
 
@@ -67,7 +67,7 @@ describe('fetchSignInSuggestions', () => {
   });
 
   test('answers null when policy forbids sync or the server is unreachable', async () => {
-    routes.set('/api/openchamber-account/sign-ins', Response.json({ code: 'enterprise_mode' }, { status: 403 }));
+    routes.set('/api/ling-account/sign-ins', Response.json({ code: 'enterprise_mode' }, { status: 403 }));
     expect(await fetchSignInSuggestions()).toBeNull();
 
     routes.clear();
@@ -75,7 +75,7 @@ describe('fetchSignInSuggestions', () => {
   });
 
   test('answers an empty list when sync is off', async () => {
-    routes.set('/api/openchamber-account/sign-ins', Response.json({ logins: [] }));
+    routes.set('/api/ling-account/sign-ins', Response.json({ logins: [] }));
     expect(await fetchSignInSuggestions()).toEqual([]);
   });
 });

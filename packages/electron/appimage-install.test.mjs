@@ -12,15 +12,15 @@ const OLD = 'old version';
 const NEW = 'new version';
 const quiet = { info() {}, warn() {}, error() {}, debug() {} };
 
-const lab = (t, { name = 'openchamber.appimage', downloadRoot = os.tmpdir() } = {}) => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-appimage-'));
-  const downloads = fs.mkdtempSync(path.join(downloadRoot, 'openchamber-pending-'));
+const lab = (t, { name = 'ling.appimage', downloadRoot = os.tmpdir() } = {}) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-appimage-'));
+  const downloads = fs.mkdtempSync(path.join(downloadRoot, 'ling-pending-'));
   t.after(() => {
     fs.rmSync(root, { recursive: true, force: true });
     fs.rmSync(downloads, { recursive: true, force: true });
   });
   const appImagePath = path.join(root, name);
-  const downloadedFile = path.join(downloads, 'OpenChamber-2.0.0-linux-x86_64.AppImage');
+  const downloadedFile = path.join(downloads, 'Ling-2.0.0-linux-x86_64.AppImage');
   fs.writeFileSync(appImagePath, OLD, { mode: 0o755 });
   fs.writeFileSync(downloadedFile, NEW, { mode: 0o644 });
 
@@ -46,7 +46,7 @@ const assertOnly = ({ root, appImagePath }, content) => {
   assert.equal(fs.statSync(appImagePath).mode & 0o111, 0o111);
 };
 
-for (const name of ['openchamber.appimage', 'OpenChamber-1.0.0-linux-x86_64.AppImage']) {
+for (const name of ['ling.appimage', 'Ling-1.0.0-linux-x86_64.AppImage']) {
   test(`an update of ${name} keeps the path the user launches`, (t) => {
     const value = lab(t, { name });
     assert.equal(value.updater.install(false, true), true);
@@ -86,7 +86,7 @@ test('a damaged download leaves the old version', (t) => {
 
 test('a symlinked launch path stays a symlink', (t) => {
   const value = lab(t);
-  const link = path.join(path.dirname(value.downloadedFile), 'openchamber');
+  const link = path.join(path.dirname(value.downloadedFile), 'ling');
   fs.symlinkSync(value.appImagePath, link);
   makeAppImageInstallAtomic({ updater: value.updater, log: quiet, appImagePath: link });
   assert.equal(value.updater.install(true, false), true);
@@ -108,7 +108,7 @@ test('a download on another filesystem replaces the app through a file beside it
   skip: !otherVolume && 'needs /dev/shm on its own filesystem',
 }, (t) => {
   const value = lab(t, { downloadRoot: '/dev/shm' });
-  fs.writeFileSync(path.join(value.root, '.openchamber.appimage.update'), 'left by a killed update');
+  fs.writeFileSync(path.join(value.root, '.ling.appimage.update'), 'left by a killed update');
   assert.equal(value.updater.install(true, false), true);
   assertOnly(value, NEW);
   assert.equal(fs.existsSync(value.downloadedFile), false);

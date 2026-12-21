@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import { ContactError, verifyContact, type AccountCredential, type ContactProblem, type SignedHead, type VerifiedContact } from '@openchamber/account-core';
+import { ContactError, verifyContact, type AccountCredential, type ContactProblem, type SignedHead, type VerifiedContact } from '@ling/account-core';
 
-import { OpenChamberControlError } from '../openchamber-control/error.js';
+import { LingControlError } from '../ling-control/error.js';
 import type { ShareStoreOptions } from './contracts.js';
 import type { AccountPagesClient } from './account-client.js';
 import { createJsonFile } from './json-file.js';
@@ -31,7 +31,7 @@ export type ContactOutcome =
   | { outcome: 'refused'; problem: ContactProblem; message: string }
   | { outcome: 'no-account' };
 
-const staleContact = () => new OpenChamberControlError('Their keys changed meanwhile; share a link with a PIN instead', 409, { code: 'contact_keys_changed' });
+const staleContact = () => new LingControlError('Their keys changed meanwhile; share a link with a PIN instead', 409, { code: 'contact_keys_changed' });
 
 export const createContactStore = (options: ShareStoreOptions) => {
   const file = createJsonFile(options, 'contacts.json', fileSchema, () => ({ version: 1 as const, accounts: {} }));

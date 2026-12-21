@@ -1,4 +1,4 @@
-import type { SourceControlEmptyMutationResult } from '@openchamber/ui/lib/api/types';
+import type { SourceControlEmptyMutationResult } from '@ling/ui/lib/api/types';
 import type { MutationReceiptDTO, MutationResultDTO } from './source-control';
 
 type ExactKeyValue = MutationReceiptDTO

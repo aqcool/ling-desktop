@@ -22,8 +22,8 @@ const errorKeys = new Map<string, I18nKey>([
   ['pairing_rate_limited', 'settings.machines.error.pairing_rate_limited'],
   ['server_mismatch', 'settings.machines.error.server_mismatch'],
   ['needs_update', 'settings.machines.error.needs_update'],
-  ['not_openchamber', 'settings.machines.error.not_openchamber'],
-  ['openchamber_missing', 'settings.machines.error.openchamber_missing'],
+  ['not_ling', 'settings.machines.error.not_ling'],
+  ['ling_missing', 'settings.machines.error.ling_missing'],
   ['enroll_failed', 'settings.machines.error.enroll_failed'],
   ['ssh_failed', 'settings.machines.error.ssh_failed'],
   ['node_unreachable', 'settings.machines.error.node_unreachable'],
@@ -49,7 +49,7 @@ export function machineErrorText<T extends string | null>(t: Translate, code: st
   const key = code ? errorKeys.get(code) : undefined;
   return {
     text: key ? t(key) : fallback,
-    diagnostic: (code === 'ssh_failed' || code === 'openchamber_missing') && fallback ? fallback : undefined,
+    diagnostic: (code === 'ssh_failed' || code === 'ling_missing') && fallback ? fallback : undefined,
   };
 }
 

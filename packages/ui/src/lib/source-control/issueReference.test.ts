@@ -8,23 +8,23 @@ describe('parseIssueReference', () => {
   });
 
   test('parses GitHub issue URLs', () => {
-    expect(parseIssueReference('https://github.com/openchamber/openchamber/issues/42')).toEqual({
+    expect(parseIssueReference('https://github.com/ling/ling/issues/42')).toEqual({
       number: 42,
       identity: { provider: 'github', instance: 'github.com' },
-      project: { owner: 'openchamber', name: 'openchamber' },
+      project: { owner: 'ling', name: 'ling' },
     });
   });
 
   test('parses GitLab issue URLs with nested groups', () => {
-    expect(parseIssueReference('https://gitlab.example.com/platform/tools/openchamber/-/issues/42')).toEqual({
+    expect(parseIssueReference('https://gitlab.example.com/platform/tools/ling/-/issues/42')).toEqual({
       number: 42,
       identity: { provider: 'gitlab', instance: 'https://gitlab.example.com' },
-      project: { owner: 'platform/tools', name: 'openchamber' },
+      project: { owner: 'platform/tools', name: 'ling' },
     });
   });
 
   test('rejects unrelated and invalid references', () => {
-    expect(parseIssueReference('https://github.com/openchamber/openchamber/pull/42')).toBeNull();
+    expect(parseIssueReference('https://github.com/ling/ling/pull/42')).toBeNull();
     expect(parseIssueReference('#0')).toBeNull();
     expect(parseIssueReference('issue 42')).toBeNull();
   });

@@ -1,5 +1,5 @@
 {
-  "name": "@openchamber/example-browser-provider-stub",
+  "name": "@ling/example-browser-provider-stub",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -26,6 +26,6 @@
     }
   },
   "dependencies": {
-    "@openchamber/sdk": "workspace:*"
+    "@ling/sdk": "workspace:*"
   }
 }

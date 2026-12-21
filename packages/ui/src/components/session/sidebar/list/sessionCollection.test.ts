@@ -140,7 +140,7 @@ describe('projectSidebarActiveSessions', () => {
     // Ids are unique to this test: the ordering keeps each session's first seen time.
     const parent = at(session('order-parent', '/workspace/known'), 1);
     const oldSubagent = at({ ...session('order-old-subagent', '/workspace/known'), parentID: 'order-parent' }, 2);
-    const review = at({ ...session('order-review', '/workspace/known'), metadata: { openchamber: { kind: 'review', originalSessionID: 'order-parent' } } }, 3);
+    const review = at({ ...session('order-review', '/workspace/known'), metadata: { ling: { kind: 'review', originalSessionID: 'order-parent' } } }, 3);
     const newSubagent = at({ ...session('order-new-subagent', '/workspace/known'), parentID: 'order-parent' }, 4);
     const projection = buildSidebarSessionProjection({
       globalActiveSessions: [parent, oldSubagent, review, newSubagent],
@@ -207,7 +207,7 @@ describe('projectSidebarCollection', () => {
   });
 
   test('keeps managed Chats in a dedicated projection and out of project ownership', () => {
-    const managed = session('managed', '/home/.config/openchamber/chats/2026-08-24/session-managed');
+    const managed = session('managed', '/home/.config/ling/chats/2026-08-24/session-managed');
     const project = session('project', '/workspace/a');
     const projects = projectSidebarCollection({
       globalActiveSessions: [managed, project],
@@ -221,7 +221,7 @@ describe('projectSidebarCollection', () => {
   });
 
   test("keeps a managed Chat's subsession in an unknown folder under that Chat", () => {
-    const chat = session('chat', '/home/.config/openchamber/chats/2026-08-24/session-chat');
+    const chat = session('chat', '/home/.config/ling/chats/2026-08-24/session-chat');
     const worker = { ...session('worker', '/removed/worktree'), parentID: 'chat' };
     const input = { globalActiveSessions: [chat, worker], liveSessions: [], knownDirectories: new Set(['/workspace/a']), isVSCode: false };
     expect(projectSidebarCollection(input).map((entry) => entry.id)).toEqual(['worker']);
@@ -230,7 +230,7 @@ describe('projectSidebarCollection', () => {
   });
 
   test('keeps managed Chats out of the VS Code sidebar', () => {
-    const managed = session('managed', '/home/.config/openchamber/chats/2026-08-24/session-managed');
+    const managed = session('managed', '/home/.config/ling/chats/2026-08-24/session-managed');
 
     expect(partitionSidebarSessions([managed], true)).toEqual({ projectSessions: [], chatSessions: [] });
     expect(projectSidebarCollection({
@@ -242,7 +242,7 @@ describe('projectSidebarCollection', () => {
   });
 
   test('keeps a canonical managed chat visible when the server root uses different home casing', () => {
-    const managed = session('canonical-chat', '/HOME/.config/openchamber/chats/day/session-a');
+    const managed = session('canonical-chat', '/HOME/.config/ling/chats/day/session-a');
     const project = session('project', '/workspace/a');
     const projection = buildSidebarSessionProjection({
       globalActiveSessions: [managed, project], liveSessions: [],
@@ -256,8 +256,8 @@ describe('projectSidebarCollection', () => {
 
   test('excludes a /btw fork before project ownership and restores it when the marker is removed', () => {
     const fork = {
-      ...session('fork', '/home/.config/openchamber/chats/2026-08-24/session-fork'),
-      metadata: { openchamber: { kind: 'btw', originalSessionID: 'parent' } },
+      ...session('fork', '/home/.config/ling/chats/2026-08-24/session-fork'),
+      metadata: { ling: { kind: 'btw', originalSessionID: 'parent' } },
     };
     const project = session('project', '/workspace/a');
     const input = {
@@ -271,13 +271,13 @@ describe('projectSidebarCollection', () => {
 
     const promoted = {
       ...fork,
-      metadata: { openchamber: {} },
+      metadata: { ling: {} },
     };
     expect(partitionSidebarSessions([promoted], false).chatSessions.map((entry) => entry.id)).toEqual(['fork']);
   });
 
   test('leaves out the agents of a run that has no session, which open from the run instead', () => {
-    const runAgent = { ...session('run-agent', '/workspace/a'), metadata: { openchamber: { kind: 'workflow-agent', parentID: 'wf_run1', parentKind: 'run' } } };
+    const runAgent = { ...session('run-agent', '/workspace/a'), metadata: { ling: { kind: 'workflow-agent', parentID: 'wf_run1', parentKind: 'run' } } };
     const project = session('project', '/workspace/a');
     expect(partitionSidebarSessions([runAgent, project], false).projectSessions.map((entry) => entry.id)).toEqual(['project']);
   });
@@ -289,7 +289,7 @@ describe('projectSidebarCollection', () => {
       ...session('workflow-agent', '/workspace/a'),
       parentID: 'parent',
       time: { created: 3, updated: 3 },
-      metadata: { openchamber: { kind: 'workflow-agent' } },
+      metadata: { ling: { kind: 'workflow-agent' } },
     };
 
     const projection = buildSidebarSessionProjection({
@@ -306,9 +306,9 @@ describe('projectSidebarCollection', () => {
   });
 
   test('keeps a ranked managed root and its active child in the Chats hierarchy', () => {
-    const managedRoot = { ...session('managed-root', '/home/.config/openchamber/chats/2026-08-24/session-root'), time: { created: 1, updated: 1 } };
+    const managedRoot = { ...session('managed-root', '/home/.config/ling/chats/2026-08-24/session-root'), time: { created: 1, updated: 1 } };
     const managedChild = {
-      ...session('managed-child', '/home/.config/openchamber/chats/2026-08-24/session-root'),
+      ...session('managed-child', '/home/.config/ling/chats/2026-08-24/session-root'),
       parentID: 'managed-root',
       time: { created: 2, updated: 2 },
     };
@@ -430,8 +430,8 @@ describe('buildActiveSessionNode', () => {
 const originalHomeInfo = opencodeClient.getFilesystemHomeInfo;
 opencodeClient.getFilesystemHomeInfo = async () => ({
   home: '/home',
-  canonicalChatsRoot: '/HOME/.config/openchamber/chats',
-  canonicalLegacyChatsRoot: '/HOME/.config/openchamber/chats',
+  canonicalChatsRoot: '/HOME/.config/ling/chats',
+  canonicalLegacyChatsRoot: '/HOME/.config/ling/chats',
 });
 await ensureChatsRootDirectory();
 opencodeClient.getFilesystemHomeInfo = originalHomeInfo;
@@ -440,7 +440,7 @@ describe('listedAsRoot', () => {
   const noneNested = new Set<string>();
 
   test('a managed-chat subagent whose parent is missing reaches Chats as a root only while subagent sessions are shown', () => {
-    const orphan = { ...session('sub', '/home/.config/openchamber/chats/2026-08-24/session-sub'), parentID: 'missing-parent' };
+    const orphan = { ...session('sub', '/home/.config/ling/chats/2026-08-24/session-sub'), parentID: 'missing-parent' };
     const projection = buildSidebarSessionProjection({
       globalActiveSessions: [orphan], liveSessions: [], knownDirectories: new Set(), isVSCode: false,
       pinnedSessionIds: new Set(), sessionOrderRanks: new Map(),
@@ -464,7 +464,7 @@ describe('listedAsRoot', () => {
     const review = {
       ...session('review', '/repo'),
       parentID: 'missing-parent',
-      metadata: { openchamber: { kind: 'review', originalSessionID: 'missing-parent' } },
+      metadata: { ling: { kind: 'review', originalSessionID: 'missing-parent' } },
     };
 
     expect(listedAsRoot(session('chat', '/chats/one'), noneNested, false)).toBe(true);

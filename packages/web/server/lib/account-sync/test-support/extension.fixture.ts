@@ -15,7 +15,7 @@ export const extensionFixture = async (home: string, id: string, { origins = fal
   await fs.writeFile(path.join(root, 'package.json'), JSON.stringify({
     name: id,
     version: '1.0.0',
-    openchamber: { apiVersion: 1, contributes },
+    ling: { apiVersion: 1, contributes },
   }));
   const archive = path.join(home, `${id}.zip`);
   const files = ['package.json', 'index.html'];

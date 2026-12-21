@@ -13,8 +13,8 @@ import type { SessionGroup } from '../types';
 import type { FinishWorktreeWorkOutcome } from '../works/workActions';
 import { selectSessionsToMarkDone, useSidebarBulkActions } from './useSidebarBulkActions';
 
-const open = { openchamber: { work: { state: 'open', openedAt: 1, openedBy: 'user' } } };
-const done = { openchamber: { work: { state: 'done', doneAt: 2 } } };
+const open = { ling: { work: { state: 'open', openedAt: 1, openedBy: 'user' } } };
+const done = { ling: { work: { state: 'done', doneAt: 2 } } };
 // SAFETY: the bulk actions read only the id, parent, archive time and work metadata.
 const session = (id: string, overrides: Partial<Session> = {}): Session => ({
   id, directory: '/repo', time: { created: 1, updated: 1 }, metadata: open, ...overrides,

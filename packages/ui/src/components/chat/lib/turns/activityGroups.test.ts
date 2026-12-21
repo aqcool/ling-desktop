@@ -63,11 +63,11 @@ test('sums calls up by kind: anything that acts is a command, notes and question
     const failedCall = tool('shell');
     if (failedCall.type === 'tool') failedCall.state = { status: 'error', input: {}, error: 'Timed out', time: { start: 1, end: 2 } };
     expect(countActivityGroup([...reads(2), tool('grep'), tool('skill'), tool('shell', { exit: 1 }), failedCall, tool('linear_save_issue'), tool('execute'),
-        tool('subagent'), tool('webfetch'), tool('todowrite'), tool('question'), tool('openchamber_memory')]))
+        tool('subagent'), tool('webfetch'), tool('todowrite'), tool('question'), tool('ling_memory')]))
         .toEqual({ commands: 4, subagents: 1, explored: true, searchedWeb: true });
     expect(countActivityGroup([tool('todowrite'), tool('question')])).toEqual({ commands: 0, subagents: 0, explored: false, searchedWeb: false });
     const script = (calls: string[]) => tool('execute', { toolCalls: calls.map((name) => ({ tool: name, status: 'completed' })) });
-    expect(countActivityGroup([tool('opencode_session_rename'), script(['opencode.session.rename', 'openchamber_memory'])]).commands).toBe(0);
+    expect(countActivityGroup([tool('opencode_session_rename'), script(['opencode.session.rename', 'ling_memory'])]).commands).toBe(0);
     expect(countActivityGroup([script(['opencode.session.rename', 'linear.save_issue'])]).commands).toBe(1);
 });
 
@@ -92,7 +92,7 @@ test('a reply that has put nothing on screen yet does not end the work before it
 
 test('thinking that follows a report does not end the live group before it', () => {
     const report: Part = {
-        type: 'tool', tool: 'openchamber-session-report', id: 'report-1', callID: 'report-1', sessionID: 's', messageID: 'm',
+        type: 'tool', tool: 'ling-session-report', id: 'report-1', callID: 'report-1', sessionID: 's', messageID: 'm',
         state: { status: 'completed', input: {}, output: '', time: { start: 1, end: 1 } },
     };
     const thought: Part = { type: 'reasoning', id: 'thought-after-report', text: 'Reading the report', sessionID: 's', messageID: 'm', time: { start: 1 } };

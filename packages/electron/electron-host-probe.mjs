@@ -5,7 +5,7 @@ const optionalIdentity = z.string().catch('').transform((value) => value.trim())
 const versionEnvelope = z.object({
   status: z.literal('ok'),
   compatibility: z.union([z.looseObject({}), z.array(z.unknown())]),
-  openchamberVersion: optionalIdentity,
+  lingVersion: optionalIdentity,
 });
 
 const buildProbeUrl = (url, pathname) => {
@@ -28,11 +28,11 @@ const classifyVersionPayload = (payload) => {
   if (!parsed.success) {
     return 'wrong-service';
   }
-  const { compatibility, openchamberVersion } = parsed.data;
+  const { compatibility, lingVersion } = parsed.data;
   if (!Array.isArray(compatibility.capabilities) || !compatibility.capabilities.includes('api.runtime-url.v1')) {
     return 'incompatible';
   }
-  if (isServerBeforeOpenCode2(openchamberVersion)) {
+  if (isServerBeforeOpenCode2(lingVersion)) {
     return 'incompatible';
   }
   if (compatibility.apiVersion !== 1 || compatibility.minClientApiVersion > 1) {

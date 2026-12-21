@@ -432,7 +432,7 @@ test('the column ignores streaming timestamps and respects a legacy move pointer
     await act(async () => {
       store.setState({ session: [{
         ...streamedSession(STREAMED_STEPS + 1),
-        metadata: { openchamber: { movedTo: {
+        metadata: { ling: { movedTo: {
           nodeId: 'machine', machine: 'Build machine', sessionId: 'ses_moved', directory: '/checkout',
           key: '/nodes/machine/checkout', at: 20, sourceSessionId: 'ses_typing',
         } } },
@@ -663,8 +663,8 @@ test('an existing BTW composer on Auto shows its own agent pick', async () => {
         selections.pickSessionAgent(SEARCH_SESSION_ID, 'review');
         selections.pickSessionAgent(forkId, 'plan');
         store.setState({ session: [
-          { ...recordedAgent('build', forkId), metadata: { openchamber: { kind: 'btw', originalSessionID: SEARCH_SESSION_ID } } },
-          { ...recordedAgent('build'), metadata: { openchamber: { btwSessionID: forkId } } },
+          { ...recordedAgent('build', forkId), metadata: { ling: { kind: 'btw', originalSessionID: SEARCH_SESSION_ID } } },
+          { ...recordedAgent('build'), metadata: { ling: { btwSessionID: forkId } } },
         ] });
       });
       expect(agentNotice(composer.container)).toBe(planSelectedOnAuto);
@@ -982,7 +982,7 @@ test('a /btw question and a pinned comment recognize the snippets of the directo
     const store = getSyncChildStores().ensureChild('/workspace', { bootstrap: false });
     await act(async () => {
       store.setState({ session: [
-        { ...streamedSession(1), id: SEARCH_SESSION_ID, metadata: { openchamber: { btwSessionID: 'ses_side' } } },
+        { ...streamedSession(1), id: SEARCH_SESSION_ID, metadata: { ling: { btwSessionID: 'ses_side' } } },
         { ...streamedSession(1), id: 'ses_side', directory: '/side' },
       ] });
     });

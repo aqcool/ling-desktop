@@ -5,7 +5,7 @@ import { subscribeNodeToolView } from './nodeToolView';
 
 const MACHINE = '/nodes/a1b2c3d4e5f6/home/me/repo';
 const originalFetch = globalThis.fetch;
-const ready = new TextEncoder().encode(`data: ${JSON.stringify({ type: 'openchamber:event-stream-ready', properties: {} })}\n\n`);
+const ready = new TextEncoder().encode(`data: ${JSON.stringify({ type: 'ling:event-stream-ready', properties: {} })}\n\n`);
 const waitingPageIds = () => useGlobalBlockingRequestsStore.getState().bySession.get('m')?.pages.map((page) => page.id) ?? [];
 const flushMicrotasks = async (): Promise<void> => {
   for (let index = 0; index < 20; index += 1) await Promise.resolve();
@@ -81,7 +81,7 @@ for (const [name, origin, expected] of statusAnswers) test(name, async () => {
     }
     return new Response(null, { status: 404 });
   }, originalFetch);
-  applyWaitingPageEvent({ type: 'openchamber.page-waiting', properties: { sessionID: 'm', directory: MACHINE, page: { id: 'call_1', title: 'API token' } } }, () => MACHINE);
+  applyWaitingPageEvent({ type: 'ling.page-waiting', properties: { sessionID: 'm', directory: MACHINE, page: { id: 'call_1', title: 'API token' } } }, () => MACHINE);
 
   useSessionUIStore.setState({ currentSessionId: 'm', currentSessionDirectory: MACHINE });
   jest.useFakeTimers();

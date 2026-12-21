@@ -1,6 +1,6 @@
 type ExtensionInstallLink = { kind: 'url' | 'path'; source: string };
 
-const LINK_PREFIX = 'openchamber://extensions/install?';
+const LINK_PREFIX = 'ling://extensions/install?';
 
 export const parseExtensionInstallLink = (href: string): ExtensionInstallLink | null => {
   if (!href.toLowerCase().startsWith(LINK_PREFIX)) return null;

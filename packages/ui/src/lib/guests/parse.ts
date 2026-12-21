@@ -36,8 +36,8 @@ import {
   isGuestRequestPath,
   isOpenCodeProviderId,
   linkOriginValidator,
-} from '@openchamber/sdk';
-import { guestBlockArgNamesSchema, guestIconPacksSchema, guestSettingsSectionsSchema, guestToolCardSchema, guestToolInputCodeSchema, openCodePluginOptionFieldSchema } from '@openchamber/sdk/schemas';
+} from '@ling/sdk';
+import { guestBlockArgNamesSchema, guestIconPacksSchema, guestSettingsSectionsSchema, guestToolCardSchema, guestToolInputCodeSchema, openCodePluginOptionFieldSchema } from '@ling/sdk/schemas';
 import { z } from 'zod';
 
 import type { GuestCatalog, InstalledGuest } from './types.ts';

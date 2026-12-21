@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { isJsonObject } from './guards.js';
 import type { JsonValue } from './contracts.js';
 import type { Application } from '../shared/http-contracts.js';
-import type { SessionClient } from '../openchamber-sessions/opencode-client-contract.js';
+import type { SessionClient } from '../ling-sessions/opencode-client-contract.js';
 
 const PENDING_MS = 30 * 1000;
 const READ_TIMEOUT_MS = 5 * 1000;

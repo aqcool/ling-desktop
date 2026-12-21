@@ -11,7 +11,7 @@ const session = (id: string, providerId: string): Session => ({
   id, directory: DIRECTORY, title: id, projectID: 'shop', cost: 0,
   tokens: { input: 0, output: 0, reasoning: 0, cache: { read: 0, write: 0 } },
   time: { created: 1, updated: 1 },
-  metadata: { openchamber: { linked_issues: [{
+  metadata: { ling: { linked_issues: [{
     id: `guest:${providerId}:T1`, kind: 'guest', providerId, identifier: 'T1', title: 'Ticket',
     url: 'https://example.org/T1', linkedAt: 1,
   }] } },

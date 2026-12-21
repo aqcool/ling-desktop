@@ -102,7 +102,7 @@ export const createContextWindowUIStorage = ({
       placement: placementChanged ? placement : record.placement,
       sizes: sizesChanged ? sizesSchema.parse(state.contextZoneSizes) : record.sizes,
     };
-    const entry = { byDirectory: contextPanelsSchema.parse(state.contextPanelByDirectory), placement, touchedAt: now() };
+    const entry = { terminals: record.panels[ownerId]?.terminals, byDirectory: contextPanelsSchema.parse(state.contextPanelByDirectory), placement, touchedAt: now() };
     void layoutStorage.setItem(CONTEXT_WINDOW_STATE_KEY, { state: withPanelEntry(next, ownerId, entry), version: 1 });
   };
 

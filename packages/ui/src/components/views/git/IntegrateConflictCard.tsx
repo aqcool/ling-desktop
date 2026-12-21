@@ -53,7 +53,7 @@ export const IntegrateConflictCard: React.FC<{
       target_branch: payload.state.targetBranch,
       current_commit: payload.state.currentCommit,
     });
-    const payloadText = `Cherry-pick conflict context (JSON)\n${JSON.stringify({
+    const payloadText = `Cherry-pick 冲突上下文（JSON）\n${JSON.stringify({
       repoRoot,
       tempWorktreePath,
       sourceBranch: payload.state.sourceBranch,

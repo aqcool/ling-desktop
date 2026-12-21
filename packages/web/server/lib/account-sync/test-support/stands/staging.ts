@@ -36,7 +36,7 @@ import {
   verifyFirstHead,
   type DeviceKeys,
   type Head,
-} from '@openchamber/account-core';
+} from '@ling/account-core';
 
 import { createInstance } from '../instance.js';
 import { check } from '../stand.js';
@@ -46,18 +46,18 @@ const option = (name: string) => {
   const value = args.includes(name) ? args[args.indexOf(name) + 1] : undefined;
   return value?.startsWith('--') ? undefined : value;
 };
-const API = (option('--api') ?? process.env.OPENCHAMBER_ACCOUNT_API_URL)?.trim().replace(/\/+$/, '');
+const API = (option('--api') ?? process.env.LING_ACCOUNT_API_URL)?.trim().replace(/\/+$/, '');
 const API_DIR = option('--api-dir');
-const ORIGIN = process.env.OPENCHAMBER_ACCOUNT_SITE_URL?.trim().replace(/\/+$/, '');
+const ORIGIN = process.env.LING_ACCOUNT_SITE_URL?.trim().replace(/\/+$/, '');
 if (!API || !API_DIR || !ORIGIN) {
-  console.error('Usage: OPENCHAMBER_ACCOUNT_API_URL=<api> OPENCHAMBER_ACCOUNT_SITE_URL=<site> bun staging.ts --api-dir <apps/api> [--api <api>]');
+  console.error('Usage: LING_ACCOUNT_API_URL=<api> LING_ACCOUNT_SITE_URL=<site> bun staging.ts --api-dir <apps/api> [--api <api>]');
   process.exit(1);
 }
 const COOKIE = '__Host-oc_session_stg';
 
 const hex = (text: string) => createHash('sha256').update(text).digest('hex');
 const randomHex = (bytes: number) => nodeRandomBytes(bytes).toString('hex');
-const d1 = (sql: string) => execFileSync('bunx', ['wrangler', 'd1', 'execute', 'openchamber-account-staging', '--remote', '--env', 'staging', '--json', '--command', sql], { cwd: API_DIR, encoding: 'utf8' });
+const d1 = (sql: string) => execFileSync('bunx', ['wrangler', 'd1', 'execute', 'ling-account-staging', '--remote', '--env', 'staging', '--json', '--command', sql], { cwd: API_DIR, encoding: 'utf8' });
 
 const t = Math.floor(Date.now() / 1000);
 const accountId = `acc_sync${randomHex(11)}`;

@@ -170,7 +170,7 @@ describe('tunnel authentication lifecycle', () => {
 
   it('keeps separate exchange budgets for clients behind a configured LAN proxy', () => {
     vi.spyOn(Date, 'now').mockReturnValue(1_000);
-    vi.stubEnv('OPENCHAMBER_TRUSTED_PROXIES', '172.18.0.2');
+    vi.stubEnv('LING_TRUSTED_PROXIES', '172.18.0.2');
     const auth = activeAuth();
     auth.issueBootstrapToken({ ttlMs: null });
     const res = response();
@@ -197,7 +197,7 @@ describe('tunnel authentication lifecycle', () => {
 });
 
 const clientsWithHub = async () => {
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-tunnel-hub-'));
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-tunnel-hub-'));
   const clients = createRemoteClientAuthRuntime({ fsPromises: fs, path, crypto, storePath: path.join(dir, 'remote-clients.json') });
   const hub = await clients.createClient({ label: 'laptop', clientKind: 'hub', dedupeKey: 'hub:hub-server-id-0001' });
   const phone = await clients.createClient({ label: 'phone', clientKind: 'mobile' });

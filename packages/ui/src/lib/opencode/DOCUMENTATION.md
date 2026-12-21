@@ -16,12 +16,12 @@ generic rendering.
 - A shell row and the `execute` first-line fallback keep up to 400 characters of
   the first command or script line, cut before a split surrogate pair; the row
   truncates at its real width. The earlier 100-character cap left wide rows half
-  empty. OpenChamber tool labels stay capped at 100. The Subagents panel cuts
+  empty. ling tool labels stay capped at 100. The Subagents panel cuts
   these previews back to 100 (`PANEL_COMMAND_LENGTH`), because it appends the
   tool timer and agent/model after them on one truncated line.
 - `getSessionMessage` reads only the requested session. Pins, message references
   and linked-message existence checks must retain this strict behavior.
-- A cold history read can ask an OpenChamber proxy for the transcript window
+- A cold history read can ask an ling proxy for the transcript window
   in the first page. A short page is terminal unless the individual response
   confirms it was cut. A host capability alone cannot confirm that an older
   server inside an isolated space cut the page.
@@ -72,7 +72,7 @@ generic rendering.
   never received it, with the same message ID, up to four times, and starts no
   resend later than 10 seconds after the first attempt, however long an
   adapter held each attempt. That proof is the
-  `x-openchamber-error: opencode-unreachable` header, which `validateRuntimeResponse` turns into an undelivered transport
+  `x-ling-error: opencode-unreachable` header, which `validateRuntimeResponse` turns into an undelivered transport
   failure (`markUndeliveredTransportFailure`); the server's CORS answer exposes
   it to the packaged clients' origins (Electron, Capacitor), which fetch
   cross-origin. Two adapters send it, and only
@@ -114,7 +114,7 @@ generic rendering.
   delivers on the server and does not use this path.
 - Directory probes distinguish missing from unknown. Batched probes share a
   request within the admission window, respect the server's cap and resolve as
-  unknown across a runtime switch. Filesystem stats describe OpenChamber's
+  unknown across a runtime switch. Filesystem stats describe ling's
   machine; only OpenCode's own refusal proves its working folder is gone.
 - Home and chats roots belong to the same valid server response. The injected
   desktop home applies only to the local runtime. A failed read cannot use the
@@ -189,10 +189,10 @@ generic rendering.
   through the normal OpenCode bridge; an unsupported response never falls back
   to `session.revert.stage` with `files: false`. The OpenCode 2 wire format
   preserves the legacy `partID` field across restarts and stock CLI reads.
-  The reserved `openchamber:conversation-revert:v1` value is distinct from
+  The reserved `ling:conversation-revert:v1` value is distinct from
   legacy `prt_` IDs and identifies a conversation-only boundary.
 - `ServerCapabilities` reads `/api/version` for the host,
-  `/api/openchamber/node/version` for a paired machine, and
+  `/api/ling/node/version` for a paired machine, and
   `/api/spaces/<id>/version` for an isolated space, keeping capability state
   per runtime and upstream. Capabilities listed in `pendingCapabilities`
   (such as while OpenCode is starting or restarting) and failed or malformed
@@ -284,7 +284,7 @@ generic rendering.
   server implementations. Waiting pages survive interruption; shared pages
   appear as cards and cannot wait for answers in this chat. User-facing cards
   remain visible with Activity collapsed while they need an answer.
-- `scriptCards` projects only rows carrying a host-issued `openchamberCallID`.
+- `scriptCards` projects only rows carrying a host-issued `lingCallID`.
   A sole card replaces the script row unless the script failed. Multiple cards
   follow the expandable group in start order. Each has its own status and
   answer. A stopped parent cannot leave a running secret prompt in history.
@@ -404,7 +404,7 @@ buckets, and a project filter names an OpenCode project ID.
 ### Why attachments use OpenCode's temp folder and not the UI's filesystem
 
 OpenCode's temp directory is on the machine its agents can read, including when
-the UI and OpenChamber server run elsewhere. Each upload uses a fresh folder to
+the UI and ling server run elsewhere. Each upload uses a fresh folder to
 prevent repeated filenames from overwriting earlier attachments. File names are
 restricted to their basename so they cannot escape that folder.
 `temp-files.ts` writes a batch one file at a time. A file's bytes may be a

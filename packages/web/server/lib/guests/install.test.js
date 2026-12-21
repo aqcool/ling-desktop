@@ -23,7 +23,7 @@ const writeGuest = async (root, id) => {
   await fs.mkdir(path.join(root, 'panel'), { recursive: true });
   await fs.writeFile(path.join(root, 'panel', 'index.html'), '<html></html>');
   await fs.writeFile(path.join(root, 'package.json'), JSON.stringify({
-    name: `@openchamber/${id}`,
+    name: `@ling/${id}`,
     version: '1.0.0',
     openchamber: {
       apiVersion: 1,
@@ -203,7 +203,7 @@ describe('installGuestFromPath', () => {
     await fs.writeFile(path.join(guestRoot, 'panel', 'index.html'), '<script src="./main.js"></script>');
     await fs.writeFile(path.join(guestRoot, 'panel', 'main.ts'), 'console.log(1)');
     await fs.writeFile(path.join(guestRoot, 'package.json'), JSON.stringify({
-      name: '@openchamber/source-only',
+      name: '@ling/source-only',
       version: '1.0.0',
       openchamber: {
         apiVersion: 1,
@@ -225,7 +225,7 @@ describe('installGuestFromPath', () => {
     await fs.writeFile(path.join(guestRoot, 'panel', 'index.html'), '<html></html>');
     const packagePath = path.join(guestRoot, 'package.json');
     const manifest = {
-      name: '@openchamber/future',
+      name: '@ling/future',
       version: '1.0.0',
       openchamber: {
         apiVersion: 1,
@@ -247,11 +247,11 @@ describe('installGuestFromPath', () => {
       },
     }));
 
-    const refused = await installGuestFromPath(guestRoot, persistPath, { openchamberVersion: '1.22.0' });
+    const refused = await installGuestFromPath(guestRoot, persistPath, { lingVersion: '1.22.0' });
     expect(refused).toEqual({ ok: false, code: 'host-too-old', required: '9.9.9' });
 
     await fs.writeFile(packagePath, JSON.stringify(manifest));
-    const allowed = await installGuestFromPath(guestRoot, persistPath, { openchamberVersion: '9.9.9' });
+    const allowed = await installGuestFromPath(guestRoot, persistPath, { lingVersion: '9.9.9' });
     expect(allowed.ok).toBe(true);
 
     await fs.rm(dir, { recursive: true, force: true });
@@ -278,7 +278,7 @@ describe('installGuestFromPath', () => {
     const zipPath = path.join(dir, 'panel.zip');
     await fs.writeFile(zipPath, buildStoreZip([
       { name: 'package.json', data: JSON.stringify({
-        name: '@openchamber/zip-hello',
+        name: '@ling/zip-hello',
         version: '1.0.0',
         openchamber: {
           apiVersion: 1,

@@ -23,6 +23,16 @@ export interface DesktopUpdateInfo {
   installBlocked?: 'desktop-host';
 }
 
+export type ComputerRequest =
+  | { type: 'stop'; sessionID: string }
+  | { type: 'cancel'; sessionID: string; requestID: string }
+  | { type: 'execute'; sessionID: string; messageID: string; directory: string; requestID: string; input: object };
+export type ComputerResponse = { results: { action: string; text?: string; degraded?: boolean; effect?: string }[]; failedStep?: number; image?: { mimeType: string; dataBase64: string } };
+export interface DesktopComputer {
+  (request: { type: 'enabled' }): Promise<boolean | null>;
+  (request: ComputerRequest): Promise<ComputerResponse | null>;
+}
+
 export interface DesktopUpdater {
   check: () => Promise<DesktopUpdateInfo>;
   install: () => Promise<DesktopUpdateInfo>;
@@ -36,6 +46,7 @@ export interface StartWebUiServerOptions {
   exitOnShutdown?: boolean;
   uiPassword?: string | null;
   desktopUpdater?: DesktopUpdater;
+  desktopComputer?: DesktopComputer | undefined;
   desktopSshForward?: (hostId: string) => Promise<number | null>;
   desktopClientToken?: string;
   /** App-owned built-in resources outside Electron's ASAR archive. */

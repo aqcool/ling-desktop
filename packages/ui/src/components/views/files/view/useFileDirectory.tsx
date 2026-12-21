@@ -102,7 +102,7 @@ export function useFileDirectory({ fileDocument, layout, scope, tabs, files }: {
         }));
       }
     }, force);
-  }, [directoryRequests, files, mapDirectoryEntries, removeExpandedPathsByPrefix, root, showGitignored, treeActive]);
+  }, [directoryRequests, files, mapDirectoryEntries, removeExpandedPathsByPrefix, root, showGitignored, treeActive, treeScopeRef]);
 
   const refreshRoot = React.useCallback(async () => {
     if (!root) {
@@ -170,7 +170,10 @@ export function useFileDirectory({ fileDocument, layout, scope, tabs, files }: {
       setChildrenByDir((prev) => (Object.keys(prev).length === 0 ? prev : {}));
       void loadDirectory(root);
     }
-  }, [directoryRequests, fileScope, loadDirectory, root, treeScope]);
+  }, [
+    directoryRequests, fileScope, loadDirectory, root, treeScope, activeFileLoadIdRef, loadingFilePathRef,
+    setDesktopImageSrc, setFileContent, setFileError, setLoadedFilePath, setShowMobilePageContent,
+  ]);
 
   const treeOnScreen = treeActive && !showMobilePageContent;
 

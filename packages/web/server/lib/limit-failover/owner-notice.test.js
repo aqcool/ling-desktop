@@ -10,7 +10,7 @@ const createNotice = (session) => {
 
 describe('model switch owner notice', () => {
   it('tells the session that runs a child which model it moved to, without starting a turn', async () => {
-    const { tell, client } = createNotice({ id: 'ses_child', title: 'Port the parser', metadata: { openchamber: { kind: 'operator-child', parentID: 'ses_lead' } } });
+    const { tell, client } = createNotice({ id: 'ses_child', title: 'Port the parser', metadata: { ling: { kind: 'operator-child', parentID: 'ses_lead' } } });
     expect(await tell(move)).toBe(true);
     expect(client.session.synthetic).toHaveBeenCalledTimes(1);
     const note = client.session.synthetic.mock.calls[0][0];
@@ -21,7 +21,7 @@ describe('model switch owner notice', () => {
   it('stays quiet for a session nobody runs, for an account switch, and when the session cannot be read', async () => {
     const plain = createNotice({ id: 'ses_child', title: 'Chat', metadata: {} });
     expect(await plain.tell(move)).toBe(false);
-    const account = createNotice({ id: 'ses_child', metadata: { openchamber: { kind: 'operator-child', parentID: 'ses_lead' } } });
+    const account = createNotice({ id: 'ses_child', metadata: { ling: { kind: 'operator-child', parentID: 'ses_lead' } } });
     expect(await account.tell({ kind: 'account', sessionId: 'ses_child', providerId: 'zai', fromAccount: 'a', toAccount: 'b', borrowed: false })).toBe(false);
     const gone = createNotice(null);
     gone.client.session.get.mockRejectedValue(new Error('not found'));

@@ -18,9 +18,9 @@ describe('project action selection', () => {
   });
 
   test('reads unreadable stored data as no pick', () => {
-    getSafeStorage().setItem('oc.projectActions.selectedAction.v1', '{"local":["dev"]}');
+    getSafeStorage().setItem('ling.projectActions.selectedAction.v1', '{"local":["dev"]}');
     expect(getSelectedProjectActionId('project-1', 'local')).toBeNull();
-    getSafeStorage().setItem('oc.projectActions.selectedAction.v1', 'not json');
+    getSafeStorage().setItem('ling.projectActions.selectedAction.v1', 'not json');
     expect(getSelectedProjectActionId('project-1', 'local')).toBeNull();
   });
 });

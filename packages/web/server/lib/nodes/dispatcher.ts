@@ -112,7 +112,7 @@ const REWRITTEN_ANSWERS: readonly { pattern: RegExp; paths: readonly AnswerPath[
 ]);
 
 const adaptsAnswer = (method: string, pathname: string) => ADAPTED_ROUTES.some((route) => route.method === method && route.pattern.test(pathname));
-const METADATA_WRITE = /^\/api\/openchamber\/sessions\/([^/]+)\/(?:metadata(?:\/compare-and-set)?|links)$/;
+const METADATA_WRITE = /^\/api\/ling\/sessions\/([^/]+)\/(?:metadata(?:\/compare-and-set)?|links)$/;
 
 export const adaptSessionAnswer = (nodeId: string, project: (record: JsonValue) => JsonValue = (record) => record) => (payload: JsonValue): JsonValue => {
   const adapt = (record: JsonValue) => project(adaptSessionRecord(nodeId, record));
@@ -124,7 +124,7 @@ export const adaptSessionAnswer = (nodeId: string, project: (record: JsonValue) 
   return adapt(payload);
 };
 
-const LATER_PAGES_SNAPSHOT = /^\/api\/openchamber\/render\/later\/?$/i;
+const LATER_PAGES_SNAPSHOT = /^\/api\/ling\/render\/later\/?$/i;
 const LATER_PAGES_TIMEOUT_MS = 15_000;
 const STATUS_SNAPSHOT = /^\/api\/sessions\/status\/?$/i;
 const nameMachine = (nodeId: string) => (payload: JsonValue): JsonValue => (isJsonObject(payload) ? { ...payload, machine: nodeId } : payload);
@@ -209,7 +209,7 @@ export function createNodeDispatcher({ nodes, sessions, project = (_, record) =>
       },
       accepts: async (nodeId, credential) => {
         const answer = await nodes.requester.request(nodeId, {
-          method: 'GET', path: '/api/openchamber/node/status', headers: credential, body: null,
+          method: 'GET', path: '/api/ling/node/status', headers: credential, body: null,
         });
         answer.body.resume();
         if (answer.status === 401 || answer.status === 403) return false;
@@ -289,7 +289,7 @@ export function createNodeDispatcher({ nodes, sessions, project = (_, record) =>
       stripCredentialQuery(url);
       delete req.headers[VIA_MESSAGE_HEADER];
       const bodyRoute = bodyRouteOf(method, url.pathname);
-      const control = method === 'POST' && /^\/api\/openchamber\/control\/?$/i.test(url.pathname);
+      const control = method === 'POST' && /^\/api\/ling\/control\/?$/i.test(url.pathname);
       if (control && req.headers['content-encoding'] && req.headers['content-encoding'] !== 'identity') {
         answerFailure(res, 415, 'unsupported_encoding', 'Send machine control requests as uncompressed JSON.');
         return;
@@ -353,7 +353,7 @@ export function createNodeDispatcher({ nodes, sessions, project = (_, record) =>
         for (const field of ['directory', 'location[directory]', 'installId', 'currentVersion']) url.searchParams.delete(field);
         if (method === 'GET') url.searchParams.set('reportUsage', 'false');
       }
-      const pathname = updatePath ?? (method === 'GET' && url.pathname === '/api/openchamber/node/version' ? '/api/version' : machineReadPath(method, url.pathname));
+      const pathname = updatePath ?? (method === 'GET' && url.pathname === '/api/ling/node/version' ? '/api/version' : machineReadPath(method, url.pathname));
       if (pathname === null) return answerFailure(res, 400, 'invalid_path', 'Invalid machine request path.');
       const adaptJson = metadataSessionId ? adaptMetadata
         : adaptsAnswer(method, url.pathname) ? adaptSessionAnswer(nodeId, projectRecord)

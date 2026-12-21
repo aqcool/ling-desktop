@@ -45,14 +45,14 @@ spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
     lastLocalPngVersion = searchParams.get('v');
     return new Response('fixture image', { headers: { 'content-type': 'image/png' } });
   }
-  if (pathname === `/api/openchamber/nodes/${NODE}/guests/tasks/file`) {
+  if (pathname === `/api/ling/nodes/${NODE}/guests/tasks/file`) {
     files.push(String(init?.body));
     if (String(init?.body) === JSON.stringify({ path: 'art/there.png' })) {
-      return new Response('fixture image', { headers: { 'x-openchamber-file-type': 'image/png' } });
+      return new Response('fixture image', { headers: { 'x-ling-file-type': 'image/png' } });
     }
-    return new Response('<svg/>', { headers: { 'x-openchamber-file-type': 'image/svg+xml' } });
+    return new Response('<svg/>', { headers: { 'x-ling-file-type': 'image/svg+xml' } });
   }
-  if (pathname !== `/api/openchamber/nodes/${NODE}/guests`) return new Promise<Response>(() => undefined);
+  if (pathname !== `/api/ling/nodes/${NODE}/guests`) return new Promise<Response>(() => undefined);
   reads += 1;
   return Response.json({ guests: served }, { status });
 });
@@ -97,7 +97,7 @@ test('a machine shows its extensions on its own sessions, and one it may have pa
     return null;
   }
   const root = createRoot(document.body.appendChild(document.createElement('div')));
-  const emit = (nodeId: string) => act(async () => EventSourceFixture.instances[0].emit('openchamber:node-guests-changed', { nodeId }));
+  const emit = (nodeId: string) => act(async () => EventSourceFixture.instances[0].emit('ling:node-guests-changed', { nodeId }));
   applyNodeMarks(parseNodeMarks([{
     id: NODE, name: 'Shop', state: 'complete', conflicts: 0, reach: 'online',
     projects: [{ directory: `/nodes/${NODE}/home/shop/app`, path: '/home/shop/app', name: 'app', worktrees: [worktreeDir] }],
@@ -186,7 +186,7 @@ test('a chat reads links, tool cards and logos from the extensions of its own co
   expect(openAttachment('https://tasks.test/job/JOB-2', folder)).toBe('guest-panel');
 
   status = 502;
-  await act(async () => EventSourceFixture.instances.at(-1)?.emit('openchamber:node-guests-changed', { nodeId: NODE }));
+  await act(async () => EventSourceFixture.instances.at(-1)?.emit('ling:node-guests-changed', { nodeId: NODE }));
   await until(() => machineGuestOfMode(pluginModeFromId(machine)) === null);
   expect(machineGuestOfMode(pluginModeFromId(machine))).toBeNull();
   expect(seen.there).toEqual(there);
@@ -234,7 +234,7 @@ test('a Lead uses the catalog and PNG proxy of its own machine', async () => {
   expect(files).toContain(JSON.stringify({ path: 'art/there.png' }));
   expect(files).not.toContain(JSON.stringify({ path: 'art/here.png' }));
 
-  const change = () => act(async () => EventSourceFixture.instances.at(-1)?.emit('openchamber:node-guests-changed', { nodeId: NODE }));
+  const change = () => act(async () => EventSourceFixture.instances.at(-1)?.emit('ling:node-guests-changed', { nodeId: NODE }));
   status = 502;
   await change();
   expect(names.get(directory)).toEqual(['ling', 'there']);

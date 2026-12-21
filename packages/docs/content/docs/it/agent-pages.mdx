@@ -36,7 +36,7 @@ Quando la risposta deve arrivare da qualcun altro, per esempio un collega o un r
 
 1. L'agente crea un link per persona. Una scheda sotto il suo messaggio elenca ogni nome con **Copia link** e **Copia PIN**.
 2. Manda tu a ciascuno il suo link e il suo PIN, con qualsiasi app di messaggistica.
-3. La persona apre il link in un browser, inserisce il PIN e risponde sulla pagina. Non le serve OpenChamber.
+3. La persona apre il link in un browser, inserisce il PIN e risponde sulla pagina. Non le serve ling.
 4. La sua risposta torna nella sessione che l'ha chiesta, con una notifica per te. L'agente la legge e va avanti.
 
 L'agente può anche condividere una pagina che le persone si limitano a leggere, come un report con tabelle e grafici. Non ha un modulo e non torna indietro nessuna risposta.
@@ -50,13 +50,13 @@ La scheda mostra quando ogni persona ha aperto la pagina e quando ha risposto. *
 - Un link funziona per un massimo di due giorni lavorativi, senza contare sabato e domenica. Chiedi all'agente una durata più breve se ti serve.
 - **Annulla link** nel menu di una persona sulla scheda ritira il suo link.
 - Troppi PIN sbagliati bloccano il link.
-- OpenChamber non verifica chi risponde: può farlo chiunque abbia il link e il PIN. Il nome sulla scheda è quello che hai dato all'agente.
+- ling non verifica chi risponde: può farlo chiunque abbia il link e il PIN. Il nome sulla scheda è quello che hai dato all'agente.
 - La pagina e la risposta viaggiano cifrate. Il servizio di condivisione conserva solo la copia cifrata e la elimina appena la risposta ti arriva. Il link senza il suo PIN non apre nulla.
-- Le pagine passano dal servizio di condivisione di OpenChamber, oppure dal tuo relay se ne configuri uno in [Private Relay](/it/private-relay/).
+- Le pagine passano dal servizio di condivisione di ling, oppure dal tuo relay se ne configuri uno in [Private Relay](/it/private-relay/).
 
 ## Aprire una pagina che qualcuno ha condiviso con te
 
-Con OpenChamber puoi aprire una pagina condivisa nell'app, così il tuo agente può leggerla e aiutarti a decidere:
+Con ling puoi aprire una pagina condivisa nell'app, così il tuo agente può leggerla e aiutarti a decidere:
 
 1. Incolla il link nell'input della chat. Diventa un chip con un campo per il PIN.
 2. Inserisci il PIN, scrivi la tua domanda e invia. L'agente riceve il contenuto della pagina insieme al tuo messaggio, segnato come contenuto di un'altra persona.
@@ -68,11 +68,11 @@ L'agente può suggerire una risposta, ma solo tu puoi inviarla. Il link e il PIN
 
 ## Attivarle o disattivarle
 
-Le pagine dell'agente sono attive per impostazione predefinita. Per disattivarle, apri **Impostazioni → Generali → Strumenti di OpenChamber** e spegni **Grafici e mockup**.
+Le pagine dell'agente sono attive per impostazione predefinita. Per disattivarle, apri **Impostazioni → Generali → Strumenti di ling** e spegni **Grafici e mockup**.
 
 ## Da tenere a mente
 
-- Le pagine dell'agente richiedono il server OpenCode di OpenChamber, come lo [Strumento di controllo agente](/it/agent-control-tool/).
+- Le pagine dell'agente richiedono il server OpenCode di ling, come lo [Strumento di controllo agente](/it/agent-control-tool/).
 - Nell'estensione per VS Code, i link condivisi restano testo semplice, e una pagina a cui l'agente ti chiede di rispondere più tardi compare senza controlli per rispondere. Rispondi dall'app desktop o web.
 - In modalità enterprise, la condivisione funziona solo tramite il relay della tua organizzazione. Senza, all'agente non viene proprio offerta la condivisione. Vedi [Sicurezza](/it/security/).
 

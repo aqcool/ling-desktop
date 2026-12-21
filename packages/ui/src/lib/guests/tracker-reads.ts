@@ -1,4 +1,4 @@
-import type { GuestTrackerFilterOptions, GuestTrackerRequest, GuestTrackerResult, HostRequestErrorCode } from '@openchamber/sdk';
+import type { GuestTrackerFilterOptions, GuestTrackerRequest, GuestTrackerResult, HostRequestErrorCode } from '@ling/sdk';
 
 import type { TrackerAPI, TrackerItem, TrackerItemSummary } from '@/lib/trackers/types';
 

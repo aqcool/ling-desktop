@@ -18,7 +18,7 @@ itself; it can only ask and wait.
   under a short-lived token for the client that attaches them
   (`GET /api/browser-control/uploads/:token/:index`).
 - `client-events.js` supplies `emitRequest`, which writes the request to the
-  OpenChamber SSE clients `../../runtime.js` hands it and returns how many were
+  ling SSE clients `../../runtime.js` hands it and returns how many were
   reached. It exposes `connectedClientCount` so the broker can tell "no client
   is connected at all" from "only clients that cannot drive a page are
   connected". The event carries
@@ -29,7 +29,7 @@ itself; it can only ask and wait.
   an extension id goes to that extension's service (`contributes.service.provides`
   includes `browser`) as `POST /browser-control` on its loopback through
   `../guests/service.js`, with the open/action timeouts, the response cap, and
-  the idle stop from `@openchamber/sdk`. The body also carries `context`
+  the idle stop from `@ling/sdk`. The body also carries `context`
   (`directory`, `sessionId`, each `null` when unknown): the project and chat the
   tool call came from, threaded from the plugin (`contextDirectory`,
   `contextSessionId`) through the control service; the model never types it.
@@ -38,7 +38,7 @@ itself; it can only ask and wait.
   other status or shape is reported as unknown page state. A selected extension
   that cannot serve (`isBrowserProviderGuest`: enabled, fully approved, has the
   role) resets the setting to `builtin`, emits
-  `openchamber:browser-provider-reset`, and runs the action in-app. A settings
+  `ling:browser-provider-reset`, and runs the action in-app. A settings
   or catalog read that fails is not that: the action fails with 503, nothing
   runs anywhere, and the choice stays, because a read error says nothing
   about the extension and an action must never land in a browser the user
@@ -53,7 +53,7 @@ itself; it can only ask and wait.
 - `preferred-client.js` names the window an action goes to when several
   could serve it: the connection, among those opened with `browser=1`, whose
   window reported input last over `POST /api/browser-control/active`. Each change is broadcast to those
-  connections as `openchamber:browser-control-preferred`, and every request
+  connections as `ling:browser-control-preferred`, and every request
   carries the current value as `preferredConnectionId`, null when the
   preferred connection has closed or nobody has reported. The client half is
   `packages/ui/src/lib/browser/preferredClient.ts`: a window reports its first
@@ -71,8 +71,8 @@ itself; it can only ask and wait.
   is reported once that report settles, if the window is still not preferred. A
   reloaded window starts unpreferred: the page keeps no record of its old
   connection, so its next click or key press takes the preference back.
-- `../openchamber-control/service.js` is the only caller. It maps the
-  `browser.*` actions of the `openchamber_web` tool onto the router's
+- `../ling-control/service.js` is the only caller. It maps the
+  `browser.*` actions of the `ling_web` tool onto the router's
   `request()` (same signature as the broker) and owns their parameter
   validation.
 - The client half is `packages/ui/src/lib/browser/controlClient.ts`. Every
@@ -98,7 +98,7 @@ itself; it can only ask and wait.
   registers the opener; without `tabId` the session closes its own most recent
   tab, and a tab the user or another session opened is refused, never closed,
   even when an action without `tabId` would otherwise have used it. A close
-  with no calling session, which the `POST /api/openchamber/control` route can
+  with no calling session, which the `POST /api/ling/control` route can
   produce, owns no tab and is refused outright: a null session must not match
   an unowned (the user's) tab. When the named tab is gone, a client with the
   panel mounted answers "no such tab" after the claim delay rather than leaving
@@ -180,10 +180,10 @@ itself; it can only ask and wait.
   has focused the page. Focus returns before waiting out any load the action
   started.
   A tab an agent opened browses in a profile of its own,
-  `persist:openchamber-browser-agent`, without the user's logins: a page can
+  `persist:ling-browser-agent`, without the user's logins: a page can
   steer the agent, and with the user's sessions it would act as the user on
   every site. What is signed in to there stays for later agent tabs. The
-  setting `agentBrowserSharesLogins` (Settings, OpenChamber Web) puts agent
+  setting `agentBrowserSharesLogins` (Settings, ling Web) puts agent
   tabs in the user's profile instead; an open agent tab remounts at its
   current address when it changes, since a view keeps the partition it was
   created with. A link an agent's page opens in a new tab becomes another tab
@@ -254,7 +254,7 @@ itself; it can only ask and wait.
   swapped or grown afterwards changes nothing; the client may be on another machine, so it fetches them from
   `/api/browser-control/uploads/:token/:index`, the shell writes each to a folder of its own in its
   temp folder (kept a day; two files may share a name) and attaches only files it wrote there. Actions
-  beyond `BROWSER_CONTROL_ACTIONS` of `@openchamber/sdk` are refused when an
+  beyond `BROWSER_CONTROL_ACTIONS` of `@ling/sdk` are refused when an
   extension provider answers browser actions: its contract does not have them.
   `browser.select` changes a native single-value HTML select by exact label or
   value, dispatches `input` and `change`, and verifies the selected option
@@ -267,8 +267,8 @@ itself; it can only ask and wait.
   each label/value at 80 characters; `optionsTruncated: true` reports either
   cap. A selected option outside the cap is not promoted into the result.
   `tabId` is validated and passed through by
-  `../openchamber-control/service.js` for every action, so an extension
-  provider receives it untouched (`BrowserTabTarget` in `@openchamber/sdk`).
+  `../ling-control/service.js` for every action, so an extension
+  provider receives it untouched (`BrowserTabTarget` in `@ling/sdk`).
 
 ## Annotation overlay
 
@@ -321,11 +321,11 @@ The agent tool reaches the panel of the app the agent works from, so a change
 to `BrowserPane`, `controlClient`, `pageActions`, `pageDriver` or the desktop
 driver shows there only after that
 app is rebuilt. Run it in `electron:dev` instead and send the actions to that
-instance's API port, the one its log prints after `OpenChamber server
+instance's API port, the one its log prints after `ling server
 listening on`; the route has no session, so name the tab after the open:
 
 ```sh
-curl -s -X POST http://127.0.0.1:<api-port>/api/openchamber/control \
+curl -s -X POST http://127.0.0.1:<api-port>/api/ling/control \
   -H 'content-type: application/json' \
   -d '{"action":"browser.open","input":{"url":"http://localhost:<ui-port>/mobile.html","viewport":"mobile"},"contextDirectory":"<repo>"}'
 ```
@@ -337,8 +337,8 @@ what the actions alone do not show (frame rate, animations).
 
 Which window claims needs no Electron. Against `bun run dev`, a web tab of the
 UI plays one window, and a short Node script plays a desktop window: it reads
-`GET /api/openchamber/events?browser=1`, posts its `connectionId` to
-`/api/browser-control/active`, and on each `openchamber:browser-control-request`
+`GET /api/ling/events?browser=1`, posts its `connectionId` to
+`/api/browser-control/active`, and on each `ling:browser-control-request`
 claims after a delay and posts a result. The `browser.open` answer then says
 who served it: the script's own data, or `drivable: false` from the web tab.
 

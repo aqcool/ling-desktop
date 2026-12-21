@@ -2,8 +2,8 @@ import { z } from 'zod';
 
 import type { JsonObject, JsonValue } from '../event-stream/contracts.js';
 import { isJsonObject } from '../event-stream/guards.js';
-import { OpenChamberControlError } from '../openchamber-control/error.js';
-import type { ControlInput } from '../openchamber-control/contracts.js';
+import { LingControlError } from '../ling-control/error.js';
+import type { ControlInput } from '../ling-control/contracts.js';
 import type { Delegations } from './delegations.js';
 import { failureCode, isRouteRefusal } from './errors.js';
 import { NODE_AGENT_ROUTE, TARGETED_AGENT_ACTIONS, HOLDER_AGENT_ACTIONS } from './agent-actions.js';
@@ -21,14 +21,14 @@ const nodeTargetSchema = z.object({ kind: z.literal('node'), node: z.string().tr
 export const parseWorkTarget = (value: ControlInput['target']): WorkTarget | null => {
   if (value === undefined || value === null) return null;
   const parsed = targetSchema.safeParse(value);
-  if (!parsed.success) throw new OpenChamberControlError('target is an object: { kind: "local" }, { kind: "node", node: "<machine id or name>" } or { kind: "auto" }', 400);
+  if (!parsed.success) throw new LingControlError('target is an object: { kind: "local" }, { kind: "node", node: "<machine id or name>" } or { kind: "auto" }', 400);
   if (parsed.data.kind === 'local' || parsed.data.kind === 'auto') return { kind: parsed.data.kind };
   if (parsed.data.kind === 'node') {
     const node = nodeTargetSchema.safeParse(value);
-    if (!node.success) throw new OpenChamberControlError('target { kind: "node" } names the machine: { kind: "node", node: "<machine id or name>" }; machines.list lists them', 400);
+    if (!node.success) throw new LingControlError('target { kind: "node" } names the machine: { kind: "node", node: "<machine id or name>" }; machines.list lists them', 400);
     return node.data;
   }
-  throw new OpenChamberControlError(`target.kind ${JSON.stringify(parsed.data.kind)} is unknown: use local, node or auto`, 400);
+  throw new LingControlError(`target.kind ${JSON.stringify(parsed.data.kind)} is unknown: use local, node or auto`, 400);
 };
 
 const CONTROL_TIMEOUT_MS = 120_000;
@@ -60,7 +60,7 @@ interface DelegationHost {
   want(nodeId: string): void;
 }
 
-export class MachineCallError extends OpenChamberControlError {
+export class MachineCallError extends LingControlError {
   readonly transportFailure: boolean;
 
   constructor(message: string, statusCode: number, code: string | null, transportFailure = false) {
@@ -113,7 +113,7 @@ export function createDelegation({ host, delegations, readIdentity }: {
   };
 
   const control = async (nodeId: string, action: string, input: ControlInput | MachineCreateInput, timeoutMs = CONTROL_TIMEOUT_MS): Promise<JsonObject> => {
-    const path = TARGETED_AGENT_ACTIONS.has(action) || HOLDER_AGENT_ACTIONS.has(action) ? NODE_AGENT_ROUTE : '/api/openchamber/control';
+    const path = TARGETED_AGENT_ACTIONS.has(action) || HOLDER_AGENT_ACTIONS.has(action) ? NODE_AGENT_ROUTE : '/api/ling/control';
     const answer = await callJson(nodeId, { method: 'POST', path, body: { action, input }, timeoutMs });
     if (answer === null || !isJsonObject(answer)) throw new MachineCallError('The machine answered in a shape this hub does not read', 502, null);
     return answer;
@@ -127,7 +127,7 @@ export function createDelegation({ host, delegations, readIdentity }: {
     if (found && !found.agents) throw agentsOff(found);
     if (found) return found;
     const names = nodes.filter((node) => node.agents).map((node) => node.name).join(', ') || 'none';
-    throw new OpenChamberControlError(Array.isArray(match) && match.length > 1
+    throw new LingControlError(Array.isArray(match) && match.length > 1
       ? `Several machines are called ${reference}; name one by its id from machines.list`
       : `There is no machine called ${reference}. Machines: ${names}`, 400);
   };
@@ -135,7 +135,7 @@ export function createDelegation({ host, delegations, readIdentity }: {
   const projectsOf = async (nodeId: string) => {
     const live = host.liveOf(nodeId).projects;
     if (live) return live;
-    const parsed = projectsSchema.safeParse(await callJson(nodeId, { method: 'GET', path: '/api/openchamber/node/projects', timeoutMs: PROJECTS_TIMEOUT_MS }));
+    const parsed = projectsSchema.safeParse(await callJson(nodeId, { method: 'GET', path: '/api/ling/node/projects', timeoutMs: PROJECTS_TIMEOUT_MS }));
     return parsed.success ? parsed.data.projects : [];
   };
 
@@ -147,19 +147,19 @@ export function createDelegation({ host, delegations, readIdentity }: {
     const named = z.string().trim().min(1).safeParse(input.directory).data ?? null;
     const key = named ? parseNodeKey(named) : null;
     if (key) {
-      if (key.nodeId !== node.id) throw new OpenChamberControlError(`${named} is a folder of another machine`, 400);
+      if (key.nodeId !== node.id) throw new LingControlError(`${named} is a folder of another machine`, 400);
       return key.path;
     }
-    if (input.projectId !== undefined) throw new OpenChamberControlError('On another machine, name the folder with directory (a key from machines.list) or leave it out to use the project of this session', 400);
+    if (input.projectId !== undefined) throw new LingControlError('On another machine, name the folder with directory (a key from machines.list) or leave it out to use the project of this session', 400);
     const identity = await callerIdentity(named ?? contextDirectory);
-    if (!identity) throw new OpenChamberControlError('This project has no git origin, so no machine can be matched to it; name the folder on the machine with directory (a key from machines.list)', 400);
+    if (!identity) throw new LingControlError('This project has no git origin, so no machine can be matched to it; name the folder on the machine with directory (a key from machines.list)', 400);
     const folders = matchingFolders(await projectsOf(node.id), identity);
     const [only] = folders;
     if (folders.length === 1 && only) return only.directory;
     if (folders.length > 1) {
-      throw new OpenChamberControlError(`${node.name} has this project in several folders: ${folders.map((folder) => nodeKeyOf(node.id, folder.directory)).join(', ')}. Pass one as directory`, 400);
+      throw new LingControlError(`${node.name} has this project in several folders: ${folders.map((folder) => nodeKeyOf(node.id, folder.directory)).join(', ')}. Pass one as directory`, 400);
     }
-    throw new OpenChamberControlError(`${node.name} doesn't have this project yet. Use the project menu → Use on a machine…`, 400);
+    throw new LingControlError(`${node.name} doesn't have this project yet. Use the project menu → Use on a machine…`, 400);
   };
 
   const start = async ({ node, chosenBy, parentSessionId, input, contextDirectory, owned, requireSlot }: {
@@ -173,8 +173,8 @@ export function createDelegation({ host, delegations, readIdentity }: {
   }) => {
     const hasPrompt = z.string().trim().min(1).safeParse(input.prompt).success;
     const returnResult = input.returnResult === true || (owned && input.returnResult === undefined && hasPrompt);
-    if ((owned || returnResult) && !parentSessionId) throw new OpenChamberControlError('ownWork and returnResult on another machine need a calling session', 400);
-    if (returnResult && !hasPrompt) throw new OpenChamberControlError('returnResult on another machine requires prompt', 400);
+    if ((owned || returnResult) && !parentSessionId) throw new LingControlError('ownWork and returnResult on another machine need a calling session', 400);
+    if (returnResult && !hasPrompt) throw new LingControlError('returnResult on another machine requires prompt', 400);
     const directory = await folderOn(node, input, contextDirectory);
     const forwarded: MachineCreateInput = { ...forwardedCreateSchema.parse(input), directory };
     if (requireSlot) forwarded.requireSlot = true;
@@ -185,7 +185,7 @@ export function createDelegation({ host, delegations, readIdentity }: {
       if (chosenBy === 'auto') forwarded.remoteOwner.chosenByAuto = true;
     }
     const created = createdSchema.safeParse(await control(node.id, 'session.create', forwarded));
-    if (!created.success) throw new OpenChamberControlError(`${node.name} answered the new session in a shape this hub does not read`, 502);
+    if (!created.success) throw new LingControlError(`${node.name} answered the new session in a shape this hub does not read`, 502);
     const target: ResolvedTarget = { kind: 'node', nodeId: node.id, name: node.name, chosenBy };
     const answer = { ...created.data, directory: nodeKeyOf(node.id, created.data.directory), workDirectory: created.data.directory, target };
     if ((!owned && !returnResult) || !parentSessionId) return answer;
@@ -198,7 +198,7 @@ export function createDelegation({ host, delegations, readIdentity }: {
     try {
       await delegations.add(record);
     } catch (error) {
-      throw new OpenChamberControlError(`The session started on ${node.name}, but this hub could not record it, so it will not nest under you: ${error instanceof Error ? error.message : String(error)}`, 500, {
+      throw new LingControlError(`The session started on ${node.name}, but this hub could not record it, so it will not nest under you: ${error instanceof Error ? error.message : String(error)}`, 500, {
         partial: true, partialAction: 'session-created', sessionId: created.data.sessionId, directory: answer.directory,
       });
     }

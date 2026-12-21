@@ -6,18 +6,18 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { type JsonObject } from '@openchamber/account-core';
+import { type JsonObject } from '@ling/account-core';
 import { z } from 'zod';
 
 const args = process.argv.slice(2);
-const API = process.env.OPENCHAMBER_ACCOUNT_API_URL?.trim().replace(/\/+$/, '');
-const RELAY = process.env.OPENCHAMBER_ACCOUNT_RELAY_URL?.trim().replace(/\/+$/, '');
-const SITE = process.env.OPENCHAMBER_ACCOUNT_SITE_URL?.trim().replace(/\/+$/, '');
+const API = process.env.LING_ACCOUNT_API_URL?.trim().replace(/\/+$/, '');
+const RELAY = process.env.LING_ACCOUNT_RELAY_URL?.trim().replace(/\/+$/, '');
+const SITE = process.env.LING_ACCOUNT_SITE_URL?.trim().replace(/\/+$/, '');
 const COOKIE = '__Host-oc_session_stg';
 const backendOption = args.indexOf('--backend');
 const backendDir = backendOption < 0 ? undefined : args[backendOption + 1];
 if (!API || !RELAY || !SITE || !backendDir || backendDir.startsWith('--')) {
-  console.error('Usage: OPENCHAMBER_ACCOUNT_API_URL=<api> OPENCHAMBER_ACCOUNT_RELAY_URL=<relay> OPENCHAMBER_ACCOUNT_SITE_URL=<site> bun live-pages.ts --backend <apps/api>');
+  console.error('Usage: LING_ACCOUNT_API_URL=<api> LING_ACCOUNT_RELAY_URL=<relay> LING_ACCOUNT_SITE_URL=<site> bun live-pages.ts --backend <apps/api>');
   process.exit(1);
 }
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -52,7 +52,7 @@ const eventually = async <T>(probe: () => Promise<T | null | undefined | false>,
 
 const hex = (text: string) => createHash('sha256').update(text).digest('hex');
 const randomHex = (bytes: number) => randomBytes(bytes).toString('hex');
-const d1 = (sql: string) => execFileSync('bunx', ['wrangler', 'd1', 'execute', 'openchamber-account-staging', '--remote', '--env', 'staging', '--json', '--command', sql], {
+const d1 = (sql: string) => execFileSync('bunx', ['wrangler', 'd1', 'execute', 'ling-account-staging', '--remote', '--env', 'staging', '--json', '--command', sql], {
   cwd: backendDir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
 });
 
@@ -128,7 +128,7 @@ const descendants = (pid: number) => {
 
 const makeServer = async (account: Account) => {
   const base = path.join(root, account.name);
-  const dataDir = path.join(base, 'openchamber');
+  const dataDir = path.join(base, 'ling');
   const home = path.join(base, 'home');
   const project = path.join(base, 'project');
   const xdgConfig = path.join(base, 'xdg-config');
@@ -137,7 +137,7 @@ const makeServer = async (account: Account) => {
     $schema: 'https://opencode.ai/config.json', model: 'opencode-go/deepseek-v4.1-flash', enabled_providers: ['opencode-go'],
   }));
   const profile = { id: account.accountId, email: account.email, emailVerified: true, pendingEmail: null, firstName: FIRST[account.name], lastName: null, avatarUrl: null, managed: null, createdAt: t };
-  await fs.writeFile(path.join(dataDir, 'openchamber-account.json'), JSON.stringify({
+  await fs.writeFile(path.join(dataDir, 'ling-account.json'), JSON.stringify({
     version: 1,
     accounts: [{ apiUrl: API, accountId: account.accountId, deviceId: account.deviceId, siteUrl: SITE, token: account.token, profile, avatar: null, signedInAt: Date.now(), checkedAt: Date.now() }],
     pendingRevocations: [],
@@ -162,9 +162,9 @@ const makeServer = async (account: Account) => {
           PATH: `${path.join(os.homedir(), '.opencode/bin')}:/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin`,
           HOME: home, XDG_CONFIG_HOME: xdgConfig, XDG_DATA_HOME: path.join(base, 'xdg-data'),
           XDG_CACHE_HOME: path.join(base, 'xdg-cache'), XDG_STATE_HOME: path.join(base, 'xdg-state'), TMPDIR: os.tmpdir(),
-          OPENCHAMBER_DATA_DIR: dataDir, OPENCHAMBER_RELAY_HOST: 'off', OPENCHAMBER_ACCOUNT_API_URL: API,
-          OPENCHAMBER_ACCOUNT_RELAY_URL: RELAY,
-          OPENCHAMBER_BUNDLED_OPENCODE_SERVER_DIR: bundledOpenCode, ...env,
+          LING_DATA_DIR: dataDir, LING_RELAY_HOST: 'off', LING_ACCOUNT_API_URL: API,
+          LING_ACCOUNT_RELAY_URL: RELAY,
+          LING_BUNDLED_OPENCODE_SERVER_DIR: bundledOpenCode, ...env,
         },
         stdio: ['ignore', 'pipe', 'pipe'],
         detached: true,
@@ -210,7 +210,7 @@ const makeServer = async (account: Account) => {
               return '';
             }
           })();
-          const match = /^OPENCHAMBER_AGENT_TOOL_TOKEN=(\S+)$/m.exec(env);
+          const match = /^LING_AGENT_TOOL_TOKEN=(\S+)$/m.exec(env);
           if (match?.[1]) {
             toolToken = match[1];
             break;
@@ -218,10 +218,10 @@ const makeServer = async (account: Account) => {
         }
       }
       if (!toolToken) throw new Error(`No agent tool token found under server ${account.name}`);
-      const response = await fetch(`http://127.0.0.1:${port}/api/openchamber/agent-tool`, {
+      const response = await fetch(`http://127.0.0.1:${port}/api/ling/agent-tool`, {
         method: 'POST',
         headers: { authorization: `Bearer ${toolToken}`, 'content-type': 'application/json' },
-        body: JSON.stringify({ input, sessionID, callID, tool: 'openchamber_render' }),
+        body: JSON.stringify({ input, sessionID, callID, tool: 'ling_render' }),
       });
       return parse((await response.text()).trim());
     },
@@ -232,10 +232,10 @@ const makeServer = async (account: Account) => {
 type Server = Awaited<ReturnType<typeof makeServer>>;
 
 const keysOf = async (server: Server) => {
-  const list = (await server.api('GET', '/api/openchamber-account/keys')).json;
+  const list = (await server.api('GET', '/api/ling-account/keys')).json;
   return (list.accounts ?? []).find((entry: Json) => entry.accountId === server.account.accountId) ?? null;
 };
-const keysRoute = (server: Server, suffix: string) => `/api/openchamber-account/accounts/${server.account.accountId}/keys${suffix}`;
+const keysRoute = (server: Server, suffix: string) => `/api/ling-account/accounts/${server.account.accountId}/keys${suffix}`;
 const setUpStorage = async (server: Server) => {
   await eventually(async () => (await keysOf(server))?.keys === 'needs-setup', `${server.account.name.toUpperCase()} sees an account without encryption`);
   const kit = String((await server.api('POST', keysRoute(server, '/setup'))).json.kit);
@@ -247,7 +247,7 @@ const setUpStorage = async (server: Server) => {
   }, `${server.account.name.toUpperCase()} is ready with a safety code`);
 };
 
-const groupRoute = (sessionId: string, callId: string, suffix = '') => `/api/openchamber/sessions/${sessionId}/share-pages/${callId}${suffix}`;
+const groupRoute = (sessionId: string, callId: string, suffix = '') => `/api/ling/sessions/${sessionId}/share-pages/${callId}${suffix}`;
 const newCallId = () => `call_live_${randomHex(8)}`;
 
 const textsOf = (value: Json, found: string[] = []): string[] => {
@@ -285,7 +285,7 @@ try {
   check(sessionRes.status === 200 && sessionId.startsWith('ses'), `A has an OpenCode session (${sessionRes.status} ${JSON.stringify(sessionRes.json).slice(0, 300)})`);
   const sessionTexts = async () => textsOf((await a.api('GET', `/api/session/${sessionId}/message?directory=${encodeURIComponent(a.project)}`)).json);
   const answerArrives = (needles: string[], message: string) => eventually(async () => (
-    (await sessionTexts()).find((text) => text.includes('<openchamber-share-answer') && needles.every((needle) => text.includes(needle))) ?? null
+    (await sessionTexts()).find((text) => text.includes('<ling-share-answer') && needles.every((needle) => text.includes(needle))) ?? null
   ), message, 180_000);
 
   const bee = `Bee <${accounts.b.email}>`;
@@ -306,9 +306,9 @@ try {
   const posted = await postDocument(linkCall, html, title);
   const { link, pin, status } = posted.json.recipients?.[0] ?? {};
   check(posted.status === 200 && status === 'open' && Boolean(link && pin), 'the card has a link and PIN');
-  const registered = await b.api('POST', '/api/openchamber/received-pages', { url: link });
+  const registered = await b.api('POST', '/api/ling/received-pages', { url: link });
   check(registered.status === 200 && registered.json.opened === false, 'the recipient registers the link without opening it');
-  const received = `/api/openchamber/received-pages/${registered.json.receivedId}`;
+  const received = `/api/ling/received-pages/${registered.json.receivedId}`;
   const opened = await b.api('POST', `${received}/open`, { pin });
   check(opened.status === 200 && opened.json.opened === true, 'the PIN opens the page');
   check((await b.api('GET', `${received}/document`)).json.html === html, 'the recipient decrypts the document');
@@ -317,8 +317,8 @@ try {
   await answerArrives(['verified="false"', 'blue-7731'], 'the answer reaches the original session');
 
   await a.stop();
-  await a.start({ OPENCHAMBER_ENTERPRISE_MODE: '1' });
-  const waiting = await a.api('GET', '/api/openchamber/share-pages/waiting');
+  await a.start({ LING_ENTERPRISE_MODE: '1' });
+  const waiting = await a.api('GET', '/api/ling/share-pages/waiting');
   check(waiting.status === 403 && waiting.json.code === 'enterprise_mode', 'enterprise mode without a pinned relay refuses sharing');
   log('ALL CHECKS PASSED');
 } catch (error) {

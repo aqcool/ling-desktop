@@ -50,7 +50,7 @@ describe('codeBlockHtml', () => {
     const lines: HighlightToken[][] = [
       [{ content: 'const ', color: 'var(--md-syntax-keyword)', offset: 0 }, { content: 'a <b> & "c"', color: 'var(--md-syntax-string)', htmlStyle: italic, offset: 6 }],
       [{ content: '', offset: 0 }],
-      [{ content: 'src/app.ts', color: 'var(--md-syntax-variable)', bgColor: 'var(--md-bg)', offset: 0, htmlAttrs: { 'data-openchamber-file-link': 'true', 'data-openchamber-file-path': '/x/"q"&y', role: 'button', tabIndex: '0' } }],
+      [{ content: 'src/app.ts', color: 'var(--md-syntax-variable)', bgColor: 'var(--md-bg)', offset: 0, htmlAttrs: { 'data-ling-file-link': 'true', 'data-ling-file-path': '/x/"q"&y', role: 'button', tabIndex: '0' } }],
       [],
     ];
     expect(parse(codeBlockHtml(lines).__html)).toEqual(parse(reactLines(lines)));

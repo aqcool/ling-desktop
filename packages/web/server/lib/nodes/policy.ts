@@ -17,10 +17,10 @@ export const HOST_ONLY_ROUTES = Object.freeze([
   '/api/dictation',
   '/api/credential',
   '/api/integration',
-  '/api/openchamber/tunnel',
-  '/api/openchamber/secret',
-  '/api/openchamber/nodes',
-  '/api/openchamber/spaces',
+  '/api/ling/tunnel',
+  '/api/ling/secret',
+  '/api/ling/nodes',
+  '/api/ling/spaces',
 ]);
 
 export const READ_ONLY_ROUTES = Object.freeze(['/api/provider', '/api/providers', '/api/projects']);
@@ -31,23 +31,23 @@ export const LOCAL_DESKTOP_ROUTES = Object.freeze(['/api/fs/reveal']);
 
 const INTERNAL_NODE_ROUTES = [
   NODE_AGENT_ROUTE,
-  '/api/openchamber/node/workflow-agent',
-  '/api/openchamber/node/outbox',
-  '/api/openchamber/node/slots',
-  '/api/openchamber/node/satellite',
-  '/api/openchamber/node/projects/files',
-  '/api/openchamber/node/session-move',
-  '/api/openchamber/node/secret',
+  '/api/ling/node/workflow-agent',
+  '/api/ling/node/outbox',
+  '/api/ling/node/slots',
+  '/api/ling/node/satellite',
+  '/api/ling/node/projects/files',
+  '/api/ling/node/session-move',
+  '/api/ling/node/secret',
 ];
 
 const READ_METHODS = new Set(['GET', 'HEAD']);
 
 const MACHINE_UPDATE_ROUTES: ReadonlyMap<string, string> = new Map([
-  ['GET /api/openchamber/node/update-check', '/api/openchamber/update-check'],
-  ['POST /api/openchamber/node/update-install', '/api/openchamber/update-install'],
+  ['GET /api/ling/node/update-check', '/api/ling/update-check'],
+  ['POST /api/ling/node/update-install', '/api/ling/update-install'],
 ]);
 
-const MACHINE_UPDATE_FAMILY = /^\/api\/openchamber\/(?:node\/)?update-(?:check|install)(?:\/|$)/i;
+const MACHINE_UPDATE_FAMILY = /^\/api\/ling\/(?:node\/)?update-(?:check|install)(?:\/|$)/i;
 
 export const machineUpdatePath = (method: string, pathname: string) => MACHINE_UPDATE_ROUTES.get(`${method.toUpperCase()} ${pathname}`) ?? null;
 
@@ -114,11 +114,11 @@ export function machineReadPath(method: string, pathname: string) {
   if (!segments) return null;
   const canonical = `/${segments.join('/')}`;
   if (/^\/api\/(?:model(?:\/default)?|provider(?:\/[^/]+)?)$/i.test(canonical) && canonical.toLowerCase() !== '/api/provider/disabled') {
-    return `/api/openchamber/settings/catalog/${segments.slice(1).map(encodeURIComponent).join('/')}`;
+    return `/api/ling/settings/catalog/${segments.slice(1).map(encodeURIComponent).join('/')}`;
   }
   const plugin = /^\/api\/config\/plugins(?:\/(entry|file)\/([^/]+))?$/i.exec(canonical);
   if (plugin) return `/api/config/machine-plugins${plugin[1] && plugin[2] ? `/${plugin[1].toLowerCase()}/${encodeURIComponent(plugin[2])}` : ''}`;
-  if (/^\/api\/config$/i.test(canonical)) return '/api/openchamber/settings/config-view';
+  if (/^\/api\/config$/i.test(canonical)) return '/api/ling/settings/config-view';
   const mcp = /^\/api\/config\/mcp(?:\/([^/]+))?$/i.exec(canonical);
   if (mcp) return `/api/config/machine-mcp${mcp[1] ? `/${encodeURIComponent(mcp[1])}` : ''}`;
   const source = /^\/api\/provider\/([^/]+)\/source$/i.exec(canonical);

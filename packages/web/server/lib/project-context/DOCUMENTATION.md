@@ -3,7 +3,7 @@
 Server-owned storage for the Project Notes surface: free-form notes, todos, and
 plan markdown files.
 
-The managed Chats root (`~/.config/openchamber/chats`) is also one context owner. Every dated per-session directory beneath it resolves to that root, so Notes, Todo, Plans, pinned knowledge, and project memory are shared across ordinary chats without registering Chats as a user project.
+The managed Chats root (`~/.config/ling/chats`) is also one context owner. Every dated per-session directory beneath it resolves to that root, so Notes, Todo, Plans, pinned knowledge, and project memory are shared across ordinary chats without registering Chats as a user project.
 
 ## Ownership
 
@@ -12,7 +12,7 @@ The managed Chats root (`~/.config/openchamber/chats`) is also one context owner
 | `<projectsDir>/<projectId>.json` | `packages/web/server/lib/projects` (`project-config.js`) | scheduled tasks; personal setup until its first write moves it (see that module) |
 | `<projectsDir>/<identity>/setup.json` | `packages/web/server/lib/projects` (`project-setup.js` keys behind `/api/projects/:projectId/config`) | worktree setup, draft starters, project actions |
 | `<projectsDir>/<identity>/context.json` | **this module, exclusively** | notes, todos, plan manifest |
-| `<repo>/.openchamber/notes-todos.json` | this module, while the personal `notesTodosInRepository` option is on (see *Notes and todos in the repository*) | notes and todos |
+| `<repo>/.ling/notes-todos.json` | this module, while the personal `notesTodosInRepository` option is on (see *Notes and todos in the repository*) | notes and todos |
 | `<projectsDir>/<identity>/plans/*.md` | **this module, exclusively** | plan bodies |
 | `<projectsDir>/<identity>/memory.json` | `packages/web/server/lib/agent-memory` | what the agent chose to remember about the project |
 | `<repo>/<plansDir>/*.md` | this module (read, edit, delete, move) when the team config names a `plansDir`; the folder is the team's, any tool may write there | shared plan bodies |
@@ -88,7 +88,7 @@ the two ever disagree.
 
 The personal project option `notesTodosInRepository`
 (`packages/web/server/lib/projects`, `resolveNotesTodosFile`) moves notes and
-todos to `<repo>/.openchamber/notes-todos.json` (`{ version: 1, notes, todos }`,
+todos to `<repo>/.ling/notes-todos.json` (`{ version: 1, notes, todos }`,
 the same entry shapes) so Git carries them between machines. Plans, plan
 sessions and the legacy migration stay in `context.json`.
 
@@ -133,7 +133,7 @@ sessions and the legacy migration stay in `context.json`.
   project's context (`500`), so nothing is written over it; a missing file or
   key is empty.
 
-Changing the option announces `openchamber:project-context-changed`, so open
+Changing the option announces `ling:project-context-changed`, so open
 panels read the selected store.
 
 ### Why app-data saves follow symlinks
@@ -227,8 +227,8 @@ A deleted dependency counts as met, the same as a completed one.
 
 ## Shared plans
 
-Every `.md` file in the repository plans folder is a plan too: `.openchamber/plans`
-by default, or the `plansDir` the team config (`<repo>/.openchamber/project.json`,
+Every `.md` file in the repository plans folder is a plan too: `.ling/plans`
+by default, or the `plansDir` the team config (`<repo>/.ling/project.json`,
 see `packages/web/server/lib/projects`) names instead of it (the custom folder
 replaces the default outright; moving files between the two is the user's job). `readContext` appends them after the personal ones,
 each marked `source: "shared"` (personal ones get `source: "personal"`), and
@@ -307,7 +307,7 @@ Pinning and session linking do not advance that time.
 The store subscription receives a user hint for panel mutations. Imports and
 agent changes announce their commit with no hint.
 
-After `writeContext` atomically commits `context.json`, the runtime calls its optional `onChanged(projectId)` dependency. The server broadcasts `openchamber:project-context-changed` with `{ projectId }` on the existing OpenChamber control stream. It carries the path-derived owner id, not the bounded storage stem or any note content. Failed writes and missing-entry no-ops announce nothing. Updating or deleting a shared plan through the API announces the same way after the file write, since shared plans have no manifest entry.
+After `writeContext` atomically commits `context.json`, the runtime calls its optional `onChanged(projectId)` dependency. The server broadcasts `ling:project-context-changed` with `{ projectId }` on the existing ling control stream. It carries the path-derived owner id, not the bounded storage stem or any note content. Failed writes and missing-entry no-ops announce nothing. Updating or deleting a shared plan through the API announces the same way after the file write, since shared plans have no manifest entry.
 
 Clients re-read authoritative context for the visible owner. This is a commit notification, not a filesystem watcher; direct changes to shared plan files outside the API retain their existing read-on-open behavior.
 
@@ -382,7 +382,7 @@ Clients re-read authoritative context for the visible owner. This is a commit no
 - **Agents write conditionally; the panel does not.** `updateNote` and
   `updatePlan` take an optional `expectedBody` / `expectedRaw` and answer `409`
   without writing or announcing when the stored text differs. Only the agent
-  tool passes them (`../openchamber-control/project-knowledge.js`): what the
+  tool passes them (`../ling-control/project-knowledge.js`): what the
   user types in the panel is saved over an agent's change, and an agent that
   read before the user's save is refused and reads again.
 - **Notes are capped at 200 per project.** Past that, creation fails loudly

@@ -2,7 +2,7 @@
 
 ## Ownership
 
-This module owns the agent memory store (`runtime.ts`), the `openchamber_memory`
+This module owns the agent memory store (`runtime.ts`), the `ling_memory`
 tool's actions (`actions.ts`), the panel's routes (`routes.ts`), which store a
 folder belongs to (`project-resolution.ts`), and dreaming (`dreaming.ts`), the
 pass that tidies the store on its own. What a session is told about memory is
@@ -140,7 +140,7 @@ store too when that is due; the global store alone runs in the active project.
 
 The pass is a session in the project's folder, with the model from
 `agentMemoryDreamingModel` (else the session defaults), `metadata.hidden: true`
-and `metadata.openchamber.kind = 'memory-dream'`, by which a leftover is found. Its permission ruleset denies everything, then allows
+and `metadata.ling.kind = 'memory-dream'`, by which a leftover is found. Its permission ruleset denies everything, then allows
 reading (not `.env` files), `git log`/`git show`, skills, the model and Code Mode:
 session rules are read after the agent's, so no `ask` in the project's config
 can wait for a person who is not there. It gets every entry with its id, the

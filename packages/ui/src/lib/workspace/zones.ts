@@ -53,7 +53,7 @@ export const withZoneView = <P extends ZonedPanel>(panel: P, zone: ContextZone, 
     : { ...panel, zones: { ...panel.zones, [zone]: { ...panel.zones[zone], ...patch } } }
 );
 
-const tabsInZone = <T extends ZonedTab>(tabs: readonly T[], placement: ContextZonePlacement, zone: ContextZone): T[] =>
+export const tabsInZone = <T extends ZonedTab>(tabs: readonly T[], placement: ContextZonePlacement, zone: ContextZone): T[] =>
   tabs.filter((tab) => zoneOfMode(placement, tab.mode) === zone);
 
 export const resolveZoneActiveTabId = (
@@ -82,32 +82,37 @@ export const isZoneShown = (panel: ZonedPanel | undefined, placement: ContextZon
 
 export const canZoneExpand = (
   panel: ZonedPanel<ZonedTab & { targetPath?: string | null }> | undefined,
-  view: { contextSurfaceZones: ContextZonePlacement; contextEditorVisible: boolean; contextEditorTreeVisible: boolean },
+  view: EditorView,
   zone: ContextZone,
 ): boolean => {
   const tab = panel && isZoneShown(panel, view.contextSurfaceZones, zone)
     ? resolveZoneActiveTab(panel, view.contextSurfaceZones, zone)
     : null;
   if (!panel || !tab) return false;
-  if (zone === 'bottom' || tab.mode !== 'file') return true;
-  return panel.tabs.some((entry) => entry.mode === 'file' && entry.targetPath)
-    && (view.contextEditorVisible || !view.contextEditorTreeVisible);
+  return zone === 'bottom' || !showsFileTreeOnly(panel, tab, view);
 };
 
-type SideZoneSizing = {
-  contextZoneSizes: Partial<Record<ContextZone, number>>;
-  contextEditorVisible: boolean;
+type EditorView = {
+  contextSurfaceZones: ContextZonePlacement;
   contextEditorTreeVisible: boolean;
+  contextEditorVisible: boolean;
+};
+
+type SideZoneSizing = EditorView & {
+  contextZoneSizes: Partial<Record<ContextZone, number>>;
   contextEditorTreeWidth: number;
 };
 
 type SizedTab = ZonedTab & { targetPath?: string | null };
 
-export const showsFileTreeOnly = (panel: ZonedPanel<SizedTab>, tab: SizedTab, sizing: SideZoneSizing): boolean => {
+export const showsFileTreeOnly = (panel: ZonedPanel<SizedTab>, tab: SizedTab, sizing: EditorView): boolean => {
   if (tab.mode !== 'file') return false;
   const editorShown = panel.tabs.some((entry) => entry.mode === 'file' && entry.targetPath)
     && (sizing.contextEditorVisible || !sizing.contextEditorTreeVisible);
-  return !editorShown;
+  if (editorShown) return false;
+  // Switching tabs in a mixed panel must not resize the workspace.
+  const zone = zoneOfMode(sizing.contextSurfaceZones, 'file');
+  return !panel.tabs.some((entry) => entry.mode !== 'file' && zoneOfMode(sizing.contextSurfaceZones, entry.mode) === zone);
 };
 
 export const sideZoneWidth = (

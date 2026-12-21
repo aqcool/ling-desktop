@@ -52,7 +52,7 @@ test('a dangling context link creates its target', async () => {
 
 test('a repository-backed todo save replaces the link in the checkout', async () => {
   const outside = path.join(projectsDirPath, 'outside.json');
-  const repository = path.join(projectsDirPath, 'checkout', '.openchamber', 'notes-todos.json');
+  const repository = path.join(projectsDirPath, 'checkout', '.ling', 'notes-todos.json');
   const repoRuntime = createProjectContextRuntime({ fsPromises, path, projectsDirPath, resolveNotesTodosFile: async () => repository });
   await writeJson(outside, { notes: [], todos: [] });
   await fsPromises.mkdir(path.dirname(repository), { recursive: true });
@@ -67,7 +67,7 @@ test.each([true, false])('switching to repository storage preserves an aliased l
   const peer = 'other-project';
   const peerFile = path.join(projectsDirPath, peer, 'context.json');
   const [owner, link] = outbound ? [peerFile, contextPath()] : [contextPath(), peerFile];
-  const repository = path.join(projectsDirPath, 'checkout', '.openchamber', 'notes-todos.json');
+  const repository = path.join(projectsDirPath, 'checkout', '.ling', 'notes-todos.json');
   let enabled = false;
   const context = createProjectContextRuntime({
     fsPromises, path, projectsDirPath,

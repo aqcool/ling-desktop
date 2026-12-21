@@ -30,7 +30,7 @@ type GlobalBlockingRequestsState = {
 export type BlockingRequestKinds = { hasPermission: boolean; hasForm: boolean };
 
 const EMPTY: readonly never[] = [];
-type WaitingPageEvent = Extract<SyncEvent, { type: 'openchamber.page-waiting' | 'openchamber.page-settled' | 'session.deleted' }>;
+type WaitingPageEvent = Extract<SyncEvent, { type: 'ling.page-waiting' | 'ling.page-settled' | 'session.deleted' }>;
 const settledRequests = new Set<string>();
 const settledKey = (kind: 'permissions' | 'forms', sessionId: string, requestId: string): string => `${kind}:${sessionId}:${requestId}`;
 const pageSnapshotObservers = new Set<(event: WaitingPageEvent) => void>();
@@ -252,13 +252,13 @@ export const settleAbsentBlockingRequests = (
 };
 
 export const applyWaitingPageEvent = (
-  event: Extract<SyncEvent, { type: 'openchamber.page-waiting' | 'openchamber.page-settled' }>,
+  event: Extract<SyncEvent, { type: 'ling.page-waiting' | 'ling.page-settled' }>,
   resolveDirectory: (sessionId: string) => string | null,
 ): void => {
   recordWaitingPageEvent(event);
   const reducer = new Reducer(useGlobalBlockingRequestsStore.getState());
   let promotedIds: string[] = [];
-  if (event.type === 'openchamber.page-settled') {
+  if (event.type === 'ling.page-settled') {
     reducer.settle('pages', event.properties.sessionID, event.properties.pageID);
   } else {
     const { sessionID, page } = event.properties;
@@ -284,11 +284,11 @@ export const replaceWaitingPages = (
   if (owner && !isSameUpstream(owner, directory)) return;
   for (const { id } of existing?.pages ?? EMPTY) {
     if (pages.some((page) => page.id === id)) continue;
-    recordWaitingPageEvent({ type: 'openchamber.page-settled', properties: { sessionID: sessionId, pageID: id } });
+    recordWaitingPageEvent({ type: 'ling.page-settled', properties: { sessionID: sessionId, pageID: id } });
     reducer.settle('pages', sessionId, id);
   }
   for (const { id, title } of pages) {
-    recordWaitingPageEvent({ type: 'openchamber.page-waiting', properties: { sessionID: sessionId, directory, page: { id, title } } });
+    recordWaitingPageEvent({ type: 'ling.page-waiting', properties: { sessionID: sessionId, directory, page: { id, title } } });
     reducer.ask(normalizeDirectory(directory), sessionId, { kind: 'page', request: { id, sessionID: sessionId, title } });
   }
   reducer.publish();
@@ -321,7 +321,7 @@ export const readWaitingPages = async (
     const observe = (event: WaitingPageEvent): void => {
       if (event.properties.sessionID !== sessionId) return;
       if (event.type === 'session.deleted') deleted = true;
-      else if (event.type === 'openchamber.page-settled') changes.set(event.properties.pageID, null);
+      else if (event.type === 'ling.page-settled') changes.set(event.properties.pageID, null);
       else changes.set(event.properties.page.id, event.properties.page);
     };
     pageSnapshotObservers.add(observe);
@@ -375,7 +375,7 @@ export const readHostBlockingRequestsSnapshot = async (
       return;
     }
     const pages = changes.get(sessionId) ?? new Map<string, BlockingPageRequest | null>();
-    if (event.type === 'openchamber.page-settled') pages.set(event.properties.pageID, null);
+    if (event.type === 'ling.page-settled') pages.set(event.properties.pageID, null);
     else pages.set(event.properties.page.id, { id: event.properties.page.id, sessionID: sessionId, title: event.properties.page.title });
     changes.set(sessionId, pages);
   };

@@ -212,7 +212,7 @@ const removeDraftKey = (state: InlineCommentDraftState, key: string): InlineComm
   return { drafts };
 };
 
-const STORAGE_KEY = 'openchamber-inline-comment-drafts';
+const STORAGE_KEY = 'ling-inline-comment-drafts';
 
 const persistedValueSchema = z.object({ state: z.unknown(), version: z.number().optional() });
 

@@ -227,8 +227,8 @@ export interface WorkflowRuntimeOptions {
   store: WorkflowRunStore;
   agentSessions: WorkflowAgentSessions;
   postSynthetic: (sessionId: string, body: SyntheticReport) => Promise<void>;
-  broadcast?: (event: { type: 'openchamber:workflow-run'; properties: { run: ReturnType<typeof summarizeRun> } }
-    | { type: 'openchamber:workflow-run-removed'; properties: { runId: string; parentSessionId: string | null } }, identity?: Pick<WorkflowRun, 'id'>) => void;
+  broadcast?: (event: { type: 'ling:workflow-run'; properties: { run: ReturnType<typeof summarizeRun> } }
+    | { type: 'ling:workflow-run-removed'; properties: { runId: string; parentSessionId: string | null } }, identity?: Pick<WorkflowRun, 'id'>) => void;
   isEnabled?: () => Promise<boolean>;
   startsWithoutApproval?: (sessionId: string) => Promise<boolean>;
   onQuestionChange?: (change: WorkflowQuestionChange) => void;

@@ -350,7 +350,7 @@ describe('workflow agents run for a hub', () => {
   });
 
   it('keeps a pool worker on its claim across a restart while its command runs, and sends only the report', async () => {
-    const opencode = createFakeOpenCode({ metadata: { openchamber: { kind: 'workflow-agent', poolId: 'pool_1' } } });
+    const opencode = createFakeOpenCode({ metadata: { ling: { kind: 'workflow-agent', poolId: 'pool_1' } } });
     opencode.state.jobs = [opencode.job()];
     const realSessions = createWorkflowAgentSessions({ ...opencode.options, pollMs: 5 });
     const start = { ...startRequest, input: { ...startRequest.input, runId: 'pool_1', schema: undefined } };

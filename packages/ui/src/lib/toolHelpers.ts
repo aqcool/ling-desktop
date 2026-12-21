@@ -19,20 +19,21 @@ export interface ToolMetadata {
   category: 'file' | 'search' | 'code' | 'system' | 'ai' | 'web';
 }
 
-const OPENCHAMBER_TOOL_NAMES: [string, string][] = [
-  ['openchamber', 'ling'],
-  ['openchamber_schedule', 'ling Schedule'],
-  ['openchamber_web', 'ling Web'],
-  ['openchamber_memory', 'ling Memory'],
-  ['openchamber_knowledge', 'ling Knowledge'],
-  ['openchamber_notify', 'ling Notify'],
-  ['openchamber_usage', 'ling Usage'],
-  ['openchamber_render', 'ling Render'],
-  ['openchamber_image', 'ling Image'],
-  ['openchamber_secret', 'ling Secret'],
-  ['openchamber_workflow', 'ling Workflow'],
-  ['openchamber_terminal', 'ling Terminal'],
-  ['openchamber_actions', 'ling Project Actions'],
+const LING_TOOL_NAMES: [string, string][] = [
+  ['ling', 'ling'],
+  ['ling_schedule', 'ling Schedule'],
+  ['ling_web', 'ling Web'],
+  ['ling_memory', 'ling Memory'],
+  ['ling_knowledge', 'ling Knowledge'],
+  ['ling_notify', 'ling Notify'],
+  ['ling_usage', 'ling Usage'],
+  ['ling_render', 'ling Render'],
+  ['ling_image', 'ling Image'],
+  ['ling_secret', 'ling Secret'],
+  ['ling_workflow', 'ling Workflow'],
+  ['ling_terminal', 'ling Terminal'],
+  ['ling_computer', 'Computer control'],
+  ['ling_actions', 'ling Project Actions'],
 ];
 
 const TOOL_METADATA: Record<string, ToolMetadata> = {
@@ -186,7 +187,7 @@ const TOOL_METADATA: Record<string, ToolMetadata> = {
       inputFields: []
     },
 
-    ...Object.fromEntries(OPENCHAMBER_TOOL_NAMES.map(([name, displayName]) => [name, { displayName, category: 'system', outputLanguage: 'json', inputFields: [] }])),
+    ...Object.fromEntries(LING_TOOL_NAMES.map(([name, displayName]) => [name, { displayName, category: 'system', outputLanguage: 'json', inputFields: [] }])),
 
     plan_enter: {
       displayName: 'Plan Mode',

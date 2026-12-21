@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import type { JsonValue, Metadata } from './model';
-import { openChamberCallSummary } from './tools';
+import { lingCallSummary } from './tools';
 import { optionalText } from './toolInputSchemas';
 import { isRecord } from '@/lib/utils';
 
@@ -29,9 +29,9 @@ export function scriptCalls(metadata: Metadata | undefined): ScriptCall[] {
             index, tool, status: optionalText.parse(row.status),
             input: record(row.input) ?? {}, metadata: record(row.metadata),
         };
-        if (call.metadata?.openchamber) {
-            const own = report.safeParse(call.metadata.openchamber);
-            if (own.success && own.data.action === openChamberCallSummary(tool, call.input)?.action) call.outcome = own.data.ok;
+        if (call.metadata?.ling) {
+            const own = report.safeParse(call.metadata.ling);
+            if (own.success && own.data.action === lingCallSummary(tool, call.input)?.action) call.outcome = own.data.ok;
         }
         result.push(call);
     }
@@ -41,7 +41,7 @@ export function scriptCalls(metadata: Metadata | undefined): ScriptCall[] {
 export function dispatchInput(call: ScriptCall) {
     const { action, parameters } = call.input;
     if (action !== 'session.send' && action !== 'session.create' && action !== 'session.fork') return;
-    if (!openChamberCallSummary(call.tool, call.input)) return;
+    if (!lingCallSummary(call.tool, call.input)) return;
     const args = dispatch.safeParse(parameters ?? call.input);
     if (args.success) return { id: args.data.sessionId, prompt: args.data.prompt, action };
 }

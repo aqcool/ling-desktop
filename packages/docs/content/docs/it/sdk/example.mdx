@@ -1,6 +1,6 @@
 ---
 title: Esempio
-description: Un'estensione OpenChamber completa di tre file da copiare. Collega un token GitHub, elenca i repository e ne allega uno alla chat.
+description: Un'estensione ling completa di tre file da copiare. Collega un token GitHub, elenca i repository e ne allega uno alla chat.
 ---
 
 # Esempio
@@ -14,7 +14,7 @@ Questi tre file formano un'estensione funzionante. Collega un token GitHub, elen
   "name": "my-repos",
   "version": "1.0.0",
   "private": true,
-  "openchamber": {
+  "ling": {
     "apiVersion": 1,
     "id": "my-repos",
     "name": "Repos",
@@ -33,7 +33,7 @@ Questi tre file formano un'estensione funzionante. Collega un token GitHub, elen
       }
     }
   },
-  "dependencies": { "@openchamber/sdk": "^1.24.0" }
+  "dependencies": { "@ling/sdk": "^1.24.0" }
 }
 ```
 
@@ -56,8 +56,8 @@ Questi tre file formano un'estensione funzionante. Collega un token GitHub, elen
 `panel/main.ts`:
 
 ```ts
-import { connectHost, HostRequestError } from "@openchamber/sdk";
-import { applyHostReady, mountBanner, mountEmpty, mountList, mountSpinner } from "@openchamber/sdk/ui";
+import { connectHost, HostRequestError } from "@ling/sdk";
+import { applyHostReady, mountBanner, mountEmpty, mountList, mountSpinner } from "@ling/sdk/ui";
 
 type Repo = { full_name: string; html_url: string; description: string | null };
 
@@ -119,6 +119,6 @@ host.onConnection((connection) => {
 });
 ```
 
-Per le installazioni e gli aggiornamenti da URL Git, fai commit del `panel/main.js` compilato insieme all'HTML e al manifest. OpenChamber non installa dipendenze npm né compila TypeScript quando installa un'estensione. Fai commit del lockfile, tieni `node_modules/` in `.gitignore` e includi le dipendenze per il browser nell'IIFE. Per distribuire un aggiornamento, aumenta la versione nel `package.json` dell'estensione, ricompila, fai commit e push. In Impostazioni → Estensioni, scegli Aggiorna. Un URL fissato a un tag Git resta su quel tag.
+Per le installazioni e gli aggiornamenti da URL Git, fai commit del `panel/main.js` compilato insieme all'HTML e al manifest. ling non installa dipendenze npm né compila TypeScript quando installa un'estensione. Fai commit del lockfile, tieni `node_modules/` in `.gitignore` e includi le dipendenze per il browser nell'IIFE. Per distribuire un aggiornamento, aumenta la versione nel `package.json` dell'estensione, ricompila, fai commit e push. In Impostazioni → Estensioni, scegli Aggiorna. Un URL fissato a un tag Git resta su quel tag.
 
-Compilala dalla cartella con `bunx openchamber-guest-bundle panel/main.ts panel/main.js`, poi aggiungi la cartella in Impostazioni → Estensioni. Altri sei esempi (tutti i controlli UI, un elenco di attività con azioni e un comando slash, un servizio locale, un editor di file di configurazione, un pacchetto fatto solo di strumenti, una sezione di Stato del lavoro con un grafo git) sono su [github.com/openchamber/openchamber/tree/main/packages/sdk/examples](https://github.com/openchamber/openchamber/tree/main/packages/sdk/examples).
+Compilala dalla cartella con `bunx ling-guest-bundle panel/main.ts panel/main.js`, poi aggiungi la cartella in Impostazioni → Estensioni. Altri sei esempi (tutti i controlli UI, un elenco di attività con azioni e un comando slash, un servizio locale, un editor di file di configurazione, un pacchetto fatto solo di strumenti, una sezione di Stato del lavoro con un grafo git) sono su [github.com/openchamber/openchamber/tree/main/packages/sdk/examples](https://github.com/openchamber/openchamber/tree/main/packages/sdk/examples).

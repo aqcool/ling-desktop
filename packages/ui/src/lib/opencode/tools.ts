@@ -5,7 +5,7 @@ import type { JsonValue, Metadata, ToolInput, ToolState } from "./model"
 import { opencodeNamespaceTool } from "./opencode-namespace-tools"
 import { normalizeToolName, type ToolName } from "./tool-name"
 import { commandPreview, labelPreview } from "./toolRowPreview"
-import { OPENCHAMBER_RENDER_TOOL, renderedPage, spilledCallFields, type RenderedPageAsk } from "./renderedPage"
+import { LING_RENDER_TOOL, renderedPage, spilledCallFields, type RenderedPageAsk } from "./renderedPage"
 import { questionList } from "./questionInput"
 import { booleanish, optionalCount, optionalText } from "./toolInputSchemas"
 
@@ -184,7 +184,7 @@ export function executeToolCalls(metadata: Metadata | undefined): ExecuteToolCal
   for (const call of calls) {
     if (!call?.tool) continue
     const entry: ExecuteToolCall = { tool: call.tool }
-    const action = openChamberToolCall(call.tool, call.input)?.action
+    const action = lingToolCall(call.tool, call.input)?.action
     if (action) entry.action = action
     if (call.status) entry.status = call.status
     const json = stringifyOrUndefined(call.input)
@@ -234,7 +234,7 @@ export function soleNamedCall(metadata: Metadata | undefined): SoleCall | undefi
   const call = soleRawCall(metadata)
   if (!call) return undefined
   const opencodeTool = opencodeNamespaceTool(call.tool)
-  const tool = openChamberToolCall(call.tool, call.input)?.tool ?? (opencodeTool ? `opencode.${opencodeTool}` : undefined)
+  const tool = lingToolCall(call.tool, call.input)?.tool ?? (opencodeTool ? `opencode.${opencodeTool}` : undefined)
   return tool ? soleCallAs(tool, call) : undefined
 }
 
@@ -257,7 +257,7 @@ export function soleDirectCall(metadata: Metadata | undefined): SoleCall | undef
 export function executeNamespace(metadata: Metadata | undefined): string | undefined {
   const spaces = new Set(executeToolCalls(metadata).map(({ tool }) => {
     if (opencodeNamespaceTool(tool)) return "opencode"
-    if (OPENCHAMBER_TOOLS.has(normalizeToolName(tool))) return normalizeToolName(tool)
+    if (LING_TOOLS.has(normalizeToolName(tool))) return normalizeToolName(tool)
     const dot = tool.indexOf(".")
     return dot > 0 ? tool.slice(0, dot).toLowerCase() : ""
   }))
@@ -362,7 +362,7 @@ function secretDetail(action: string | undefined, input: ToolInput | undefined):
 }
 
 export function requestedSecretRun(toolName: ToolName, state: ToolState): RequestedSecretRun | null {
-  if (toolName !== OPENCHAMBER_SECRET_TOOL || state.status !== "running") return null
+  if (toolName !== LING_SECRET_TOOL || state.status !== "running") return null
   const parsed = secretRunInputSchema.parse(state.input ?? {})
   if (!isSecretRun(parsed.action)) return null
   const program = parsed.parameters?.program ?? parsed.program
@@ -378,11 +378,11 @@ export function requestedSecretRun(toolName: ToolName, state: ToolState): Reques
   }
 }
 
-export const requestedSecretForget = (toolName: ToolName, state: ToolState): boolean => toolName === OPENCHAMBER_SECRET_TOOL && state.status === "running"
-  && forgetsSavedSecrets(openChamberCallSchema.parse(state.input ?? {}))
+export const requestedSecretForget = (toolName: ToolName, state: ToolState): boolean => toolName === LING_SECRET_TOOL && state.status === "running"
+  && forgetsSavedSecrets(lingCallSchema.parse(state.input ?? {}))
 
 export function requestedSecret(toolName: ToolName, state: ToolState): RequestedSecret | null {
-  if (toolName !== OPENCHAMBER_SECRET_TOOL || state.status !== "running") return null
+  if (toolName !== LING_SECRET_TOOL || state.status !== "running") return null
   const action = secretRunInputSchema.parse(state.input ?? {}).action
   if (isSecretRun(action) || isSecretForget(action)) return null
   const parsed = secretRequestInputSchema.parse(state.input ?? {})
@@ -416,13 +416,13 @@ export type ToolDescription =
 const MAX_DESCRIBED_TOOL_CALLS = 4
 const MAX_TEXT_LENGTH = 120
 
-const OPENCHAMBER_SECRET_TOOL = "openchamber_secret"
-const OPENCHAMBER_WORKFLOW_TOOL = "openchamber_workflow"
-const OPENCHAMBER_IMAGE_TOOL = "openchamber_image"
+const LING_SECRET_TOOL = "ling_secret"
+const LING_WORKFLOW_TOOL = "ling_workflow"
+const LING_IMAGE_TOOL = "ling_image"
 
-const OPENCHAMBER_TOOLS = new Set(["openchamber", "openchamber_schedule", "openchamber_web", "openchamber_memory", "openchamber_knowledge", "openchamber_notify", "openchamber_usage", "openchamber_actions", OPENCHAMBER_RENDER_TOOL, OPENCHAMBER_IMAGE_TOOL, OPENCHAMBER_SECRET_TOOL, OPENCHAMBER_WORKFLOW_TOOL])
+const LING_TOOLS = new Set(["ling", "ling_schedule", "ling_web", "ling_memory", "ling_knowledge", "ling_notify", "ling_usage", "ling_actions", LING_RENDER_TOOL, LING_IMAGE_TOOL, LING_SECRET_TOOL, LING_WORKFLOW_TOOL])
 
-export const isOpenChamberTool = (toolName: ToolName): boolean => OPENCHAMBER_TOOLS.has(normalizeToolName(toolName))
+export const isLingTool = (toolName: ToolName): boolean => LING_TOOLS.has(normalizeToolName(toolName))
 
 const proposedWorkflowResultSchema = z.object({
   ok: z.literal(true),
@@ -431,7 +431,7 @@ const proposedWorkflowResultSchema = z.object({
 })
 
 export function proposedWorkflowRunId(toolName: ToolName, state: ToolState): string | null {
-  if (toolName !== OPENCHAMBER_WORKFLOW_TOOL || state.status !== "completed") return null
+  if (toolName !== LING_WORKFLOW_TOOL || state.status !== "completed") return null
   let parsed: unknown
   try {
     parsed = JSON.parse(state.output)
@@ -449,7 +449,7 @@ const generatedImagesResultSchema = z.object({
 })
 
 export function generatedImagePaths(toolName: ToolName, state: ToolState): string[] {
-  if (toolName !== OPENCHAMBER_IMAGE_TOOL || state.status !== "completed") return []
+  if (toolName !== LING_IMAGE_TOOL || state.status !== "completed") return []
   let parsed: unknown
   try {
     parsed = JSON.parse(state.output)
@@ -469,7 +469,7 @@ export const isShownInPlace = (toolName: ToolName, state: ToolState): boolean =>
   || requestedSecretForget(toolName, state)
 )
 
-const openChamberCallSchema = z
+const lingCallSchema = z
   .object({
     action: optionalText,
     awaitAnswer: booleanish,
@@ -477,9 +477,9 @@ const openChamberCallSchema = z
     parameters: z.object({ awaitAnswer: booleanish, saved: booleanish }).optional().catch(undefined),
   })
   .catch({})
-const forgetsSavedSecrets = (call: z.infer<typeof openChamberCallSchema>) => isSecretForget(call.action) && (call.parameters?.saved ?? call.saved) === true
+const forgetsSavedSecrets = (call: z.infer<typeof lingCallSchema>) => isSecretForget(call.action) && (call.parameters?.saved ?? call.saved) === true
 
-export type OpenChamberToolCall = { tool: string; action?: string; awaitsAnswer: boolean }
+export type LingToolCall = { tool: string; action?: string; awaitsAnswer: boolean }
 
 
 export function mcpToolServer(toolName: ToolName, servers: readonly string[]): string | undefined {
@@ -492,17 +492,17 @@ export function mcpToolServer(toolName: ToolName, servers: readonly string[]): s
   return match
 }
 
-export function openChamberToolCall(toolName: ToolName, input: JsonValue | undefined): OpenChamberToolCall | null {
+export function lingToolCall(toolName: ToolName, input: JsonValue | undefined): LingToolCall | null {
   const tool = normalizeToolName(toolName)
-  if (!OPENCHAMBER_TOOLS.has(tool)) return null
-  const parsed = openChamberCallSchema.parse(input ?? {})
-  const spilledWait = tool === OPENCHAMBER_RENDER_TOOL ? spilledCallFields(input).awaitAnswer : undefined
+  if (!LING_TOOLS.has(tool)) return null
+  const parsed = lingCallSchema.parse(input ?? {})
+  const spilledWait = tool === LING_RENDER_TOOL ? spilledCallFields(input).awaitAnswer : undefined
   const waits = parsed.parameters?.awaitAnswer ?? parsed.awaitAnswer ?? spilledWait
-  const awaitsAnswer = (tool === OPENCHAMBER_SECRET_TOOL && (!isSecretForget(parsed.action) || forgetsSavedSecrets(parsed))) || waits === true
+  const awaitsAnswer = (tool === LING_SECRET_TOOL && (!isSecretForget(parsed.action) || forgetsSavedSecrets(parsed))) || waits === true
   return { tool, action: parsed.action, awaitsAnswer }
 }
 
-function openChamberDetail(parsed: ParsedInput): string | undefined {
+function lingDetail(parsed: ParsedInput): string | undefined {
   const parameters = parsed.parameters
   const link = parameters?.link
   const linked = link ? [link.identifier, link.title].filter(Boolean).join(" ") : undefined
@@ -533,32 +533,32 @@ function describeOpencodeNamespaceTool(parsed: ParsedInput): ToolDescription | n
     ?? text(parsed.id)
 }
 
-function describeOpenChamberTool(parsed: ParsedInput, input: ToolInput | undefined): ToolDescription | null {
-  const label = [parsed.action, secretDetail(parsed.action, input) ?? openChamberDetail(parsed)].filter(Boolean).join(" · ")
+function describeLingTool(parsed: ParsedInput, input: ToolInput | undefined): ToolDescription | null {
+  const label = [parsed.action, secretDetail(parsed.action, input) ?? lingDetail(parsed)].filter(Boolean).join(" · ")
   return label ? { kind: "text", value: labelPreview(label) } : null
 }
 
 const ACTION_PREFIX_BY_TOOL = new Map<string, string>(Object.entries({
-  openchamber_memory: "memory",
-  openchamber_knowledge: "knowledge",
-  openchamber_schedule: "schedule",
-  openchamber_notify: "notify",
-  openchamber_usage: "usage",
-  openchamber_web: "browser",
-  openchamber_render: "render",
-  openchamber_image: "image",
-  openchamber_secret: "secret",
-  openchamber_workflow: "workflow",
+  ling_memory: "memory",
+  ling_knowledge: "knowledge",
+  ling_schedule: "schedule",
+  ling_notify: "notify",
+  ling_usage: "usage",
+  ling_web: "browser",
+  ling_render: "render",
+  ling_image: "image",
+  ling_secret: "secret",
+  ling_workflow: "workflow",
 }))
 
-export function openChamberCallSummary(toolName: ToolName, input: ToolInput | undefined): { action: string | undefined; detail: string | undefined } | null {
+export function lingCallSummary(toolName: ToolName, input: ToolInput | undefined): { action: string | undefined; detail: string | undefined } | null {
   const tool = normalizeToolName(toolName)
-  if (!OPENCHAMBER_TOOLS.has(tool)) return null
+  if (!LING_TOOLS.has(tool)) return null
   const parsed = readInput(input)
   const prefix = ACTION_PREFIX_BY_TOOL.get(tool)
-  const raw = tool === OPENCHAMBER_RENDER_TOOL ? "page" : tool === OPENCHAMBER_IMAGE_TOOL ? "generate" : parsed.action ?? (tool === "openchamber_notify" ? "send" : undefined)
+  const raw = tool === LING_RENDER_TOOL ? "page" : tool === LING_IMAGE_TOOL ? "generate" : parsed.action ?? (tool === "ling_notify" ? "send" : undefined)
   const action = raw && prefix && !raw.includes(".") ? `${prefix}.${raw}` : raw
-  return { action, detail: secretDetail(action, input) ?? openChamberDetail(parsed) }
+  return { action, detail: secretDetail(action, input) ?? lingDetail(parsed) }
 }
 
 const text = (value: string | undefined): ToolDescription | null =>
@@ -698,7 +698,7 @@ export function toolDescription(
     }
 
     default:
-      if (OPENCHAMBER_TOOLS.has(name)) return describeOpenChamberTool(parsed, input)
+      if (LING_TOOLS.has(name)) return describeLingTool(parsed, input)
       if (opencodeNamespaceTool(toolName)) return describeOpencodeNamespaceTool(parsed)
       return text(parsed.description) ?? asPath(parsed.path ?? parsed.filePath ?? parsed.file_path)
   }

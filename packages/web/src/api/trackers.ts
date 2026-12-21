@@ -21,10 +21,10 @@ import type {
   TrackerSessionStatusPostResult,
   TrackerStatesResult,
   TrackerStateUpdateInput,
-} from '@openchamber/ui/lib/api/types';
-import { trackerDescriptorListSchema } from '@openchamber/ui/lib/trackers/descriptor';
-import { runtimeFetch } from '@openchamber/ui/lib/runtime-fetch';
-import { getRuntimeKey } from '@openchamber/ui/lib/runtime-switch';
+} from '@ling/ui/lib/api/types';
+import { trackerDescriptorListSchema } from '@ling/ui/lib/trackers/descriptor';
+import { runtimeFetch } from '@ling/ui/lib/runtime-fetch';
+import { getRuntimeKey } from '@ling/ui/lib/runtime-switch';
 import { BUILT_IN_LINEAR_TRACKER, createLegacyLinearTrackerAPI } from './trackers-legacy-linear';
 import {
   authStartSchema,

@@ -6,7 +6,7 @@ import { areRemoteMachinesBlocked, isNetworkAccessBlocked } from '../enterprise-
 import type { PreviewListeners } from './preview-listeners.js';
 import { PREVIEW_COOKIE as COOKIE, previewAppCookies, previewHost } from './preview-origin.js';
 
-const LAUNCH = '/.openchamber-preview/';
+const LAUNCH = '/.ling-preview/';
 const MINUTE = 60_000;
 const INGRESS_PORT = 49642;
 
@@ -74,7 +74,7 @@ export function createDomainPreviews(listeners: PreviewListeners, readDomain: ()
     delete req.headers.authorization;
     delete req.headers['proxy-authorization'];
     for (const key of Object.keys(req.headers)) {
-      if (key === 'forwarded' || key.startsWith('x-forwarded-') || key.startsWith('x-openchamber-')) delete req.headers[key];
+      if (key === 'forwarded' || key.startsWith('x-forwarded-') || key.startsWith('x-ling-')) delete req.headers[key];
     }
     const localPort = await listeners.open(grant.machine, grant.port);
     target.set(req, `http://127.0.0.1:${localPort}`);

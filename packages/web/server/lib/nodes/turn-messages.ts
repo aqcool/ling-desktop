@@ -7,7 +7,7 @@ import { isJsonObject } from '../event-stream/guards.js';
 
 const MEMORY = 5_000;
 export const ENQUEUE_GRACE_MS = 2_000;
-export const TURN_STAMP_FIELD = 'openchamberTurn';
+export const TURN_STAMP_FIELD = 'lingTurn';
 
 const TERMINAL_TYPES = new Set(['session.execution.succeeded', 'session.execution.failed', 'session.execution.interrupted']);
 

@@ -1,5 +1,5 @@
 {
-  "name": "@openchamber/web",
+  "name": "@ling/web",
   "description": "Self-hosted workspace for AI coding agents. Work with one agent or coordinate dozens from your browser or phone.",
   "version": "2.11.0",
   "private": false,
@@ -7,16 +7,16 @@
   "main": "./build/server/index.js",
   "types": "./build/server/index.d.ts",
   "bin": {
-    "openchamber": "./build/bin/cli.js"
+    "ling": "./build/bin/cli.js"
   },
   "exports": {
     ".": {
       "types": "./build/server/index.d.ts",
-      "openchamber-source": "./server/index.js",
+      "ling-source": "./server/index.js",
       "default": "./build/server/index.js"
     },
     "./server/*": {
-      "openchamber-source": "./server/*",
+      "ling-source": "./server/*",
       "default": "./build/server/*"
     },
     "./package.json": "./package.json"
@@ -30,7 +30,7 @@
   },
   "scripts": {
     "dev": "bun run build:watch",
-    "dev:server": "bun ../../scripts/build-builtin-extensions.mjs && OPENCHAMBER_RELAY_HOST=${OPENCHAMBER_RELAY_HOST:-off} OPENCHAMBER_ALLOW_DEV_ORIGINS=1 bun server/index.js --port ${OPENCHAMBER_PORT:-3001}",
+    "dev:server": "bun ../../scripts/build-builtin-extensions.mjs && LING_RELAY_HOST=${LING_RELAY_HOST:-off} LING_ALLOW_DEV_ORIGINS=1 bun server/index.js --port ${LING_PORT:-3001}",
     "dev:server:watch": "bun ../../scripts/build-builtin-extensions.mjs && node ./scripts/dev-server-watch.mjs",
     "build": "bun run build:server && NODE_OPTIONS=--max-old-space-size=6144 vite build",
     "build:server": "bun ../../scripts/build-builtin-extensions.mjs && node scripts/build-server.mjs && bun scripts/one-byte-source.mjs build/server && bun ./scripts/prepare-opencode-server.mjs",
@@ -55,11 +55,11 @@
     "@huggingface/tokenizers": "0.2.0",
     "@lydell/node-pty": "1.2.0-beta.12",
     "@octokit/rest": "^22.0.1",
-    "@openchamber/sdk": "workspace:*",
-    "@opencode/client": "2.6.4",
+    "@ling/sdk": "workspace:*",
+    "@opencode/client": "2.6.6",
     "@opencode/pty": "0.6.1",
-    "@opencode/schema": "2.6.4",
-    "@parcel/watcher": "2.5.1",
+    "@opencode/schema": "2.6.6",
+    "@parcel/watcher": "2.6.0",
     "@simplewebauthn/server": "13.3.3",
     "@vscode/ripgrep": "^1.18.0",
     "bun-pty": "0.6.3",
@@ -78,7 +78,7 @@
     "reflect-metadata": "^0.2.2",
     "sherpa-onnx-node": "2.0.4",
     "simple-git": "^4.0.2",
-    "undici": "8.12.3",
+    "undici": "8.14.1",
     "web-push": "^3.6.7",
     "ws": "^8.18.3",
     "yaml": "^2.8.1",
@@ -89,14 +89,14 @@
     "zod"
   ],
   "devDependencies": {
-    "@openchamber/account-core": "workspace:*",
+    "@ling/account-core": "workspace:*",
     "@base-ui/react": "^1.9.0",
     "@codemirror/lang-cpp": "^6.0.3",
     "@codemirror/lang-go": "^6.0.1",
     "@effect/platform-node": "4.1.0",
-    "@opencode/plugin": "2.6.4",
-    "@opencode/server": "2.6.4",
-    "@opencode/util": "2.6.4",
+    "@opencode/plugin": "2.6.6",
+    "@opencode/server": "2.6.6",
+    "@opencode/util": "2.6.6",
     "@radix-ui/react-collapsible": "^1.1.12",
     "@radix-ui/react-dialog": "^1.1.15",
     "@radix-ui/react-dropdown-menu": "^2.1.16",
@@ -106,7 +106,6 @@
     "@radix-ui/react-slot": "^1.2.3",
     "@radix-ui/react-toggle": "^1.1.10",
     "@radix-ui/react-tooltip": "^1.2.8",
-    "@remixicon/react": "^4.7.0",
     "@simplewebauthn/browser": "13.3.0",
     "@tailwindcss/postcss": "^4.0.0",
     "@types/node": "^24.3.1",
@@ -122,6 +121,7 @@
     "cors": "^2.8.5",
     "cross-env": "^10.0.0",
     "effect": "4.1.0",
+    "kubai-icons": "0.23.1",
     "next-themes": "^0.4.6",
     "nodemon": "^3.1.7",
     "onnxruntime-common": "1.31.1",

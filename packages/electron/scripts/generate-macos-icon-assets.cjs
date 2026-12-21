@@ -38,7 +38,7 @@ const desktopCatalog = (tmpDir) => {
   return catalog;
 };
 
-const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-app-icon-'));
+const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-app-icon-'));
 try {
   const sourceIconPath = fs.existsSync(desktopIcon) ? desktopCatalog(tmpDir) : path.join(iconsDir, `${iconName}.icon`);
   execFileSync(resolveActool(), [

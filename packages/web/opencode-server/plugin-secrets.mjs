@@ -2,4 +2,4 @@ import { createRuntimePluginSecretResolver } from '../server/lib/guests/plugin-s
 
 const resolver = createRuntimePluginSecretResolver(process.env);
 
-export const resolveOpenChamberPluginOptions = (target, options) => resolver.resolve(target, options);
+export const resolveLingPluginOptions = (target, options) => resolver.resolve(target, options);

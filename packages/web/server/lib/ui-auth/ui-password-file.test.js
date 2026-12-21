@@ -30,13 +30,13 @@ describe('startup UI password', () => {
     try {
       for (const uiPasswordFile of ['', ' \t', path.join(dir, 'missing'), dir]) {
         await expect(resolveStartupUiPassword({ uiPassword, uiPasswordFile }, envPassword))
-          .rejects.toThrow(/OPENCHAMBER_UI_PASSWORD_FILE.*readable/);
+          .rejects.toThrow(/LING_UI_PASSWORD_FILE.*readable/);
       }
       const uiPasswordFile = path.join(dir, 'password');
       for (const contents of ['', ' \r\n\t\u00a0']) {
         await writeFile(uiPasswordFile, contents);
         await expect(resolveStartupUiPassword({ uiPassword, uiPasswordFile }, envPassword))
-          .rejects.toThrow(/OPENCHAMBER_UI_PASSWORD_FILE.*blank/);
+          .rejects.toThrow(/LING_UI_PASSWORD_FILE.*blank/);
       }
     } finally {
       await rm(dir, { recursive: true, force: true });

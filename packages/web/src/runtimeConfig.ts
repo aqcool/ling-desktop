@@ -1,12 +1,12 @@
-import { getRuntimeExtraHeadersSync, refreshLocalRuntimeUrlAuthToken, refreshRuntimeUrlAuthToken, setRuntimeAuthEndpoint, setRuntimeBearerToken, setRuntimeExtraHeaders } from '@openchamber/ui/lib/runtime-auth';
-import { installRuntimeFetchBridge } from '@openchamber/ui/lib/runtime-fetch';
-import { getRuntimeKey, initializeRuntimeEndpoint, subscribeRuntimeEndpointChanged } from '@openchamber/ui/lib/runtime-switch';
-import { warmDesktopHostStatuses } from '@openchamber/ui/lib/desktopHostStatus';
-import { restoreDesktopRelayRuntime } from '@openchamber/ui/lib/desktopRelayRestore';
-import { getInjectedBootOutcome } from '@openchamber/ui/lib/desktopBoot';
-import { configureRuntimeUrlResolver } from '@openchamber/ui/lib/runtime-url';
-import { opencodeClient } from '@openchamber/ui/lib/opencode/client';
-import { useNodesStore } from '@openchamber/ui/lib/locations/nodes-store';
+import { getRuntimeExtraHeadersSync, refreshLocalRuntimeUrlAuthToken, refreshRuntimeUrlAuthToken, setRuntimeAuthEndpoint, setRuntimeBearerToken, setRuntimeExtraHeaders } from '@ling/ui/lib/runtime-auth';
+import { installRuntimeFetchBridge } from '@ling/ui/lib/runtime-fetch';
+import { getRuntimeKey, initializeRuntimeEndpoint, subscribeRuntimeEndpointChanged } from '@ling/ui/lib/runtime-switch';
+import { warmDesktopHostStatuses } from '@ling/ui/lib/desktopHostStatus';
+import { restoreDesktopRelayRuntime } from '@ling/ui/lib/desktopRelayRestore';
+import { getInjectedBootOutcome } from '@ling/ui/lib/desktopBoot';
+import { configureRuntimeUrlResolver } from '@ling/ui/lib/runtime-url';
+import { opencodeClient } from '@ling/ui/lib/opencode/client';
+import { useNodesStore } from '@ling/ui/lib/locations/nodes-store';
 import { createWebAPIs } from './api';
 
 
@@ -23,17 +23,17 @@ const sameOrigin = (left: string, right: string): boolean => {
 
 declare global {
   interface Window {
-    __OPENCHAMBER_API_BASE_URL__?: string;
-    __OPENCHAMBER_CLIENT_TOKEN__?: string;
-    __OPENCHAMBER_RUNTIME_HEADERS__?: Record<string, string>;
-    __OPENCHAMBER_LOCAL_ORIGIN__?: string;
-    __OPENCHAMBER_RELAY_HOST_ID__?: string;
-    __OPENCHAMBER_EXPLICIT_RUNTIME__?: boolean;
-    __OPENCHAMBER_RUNTIME_KEY__?: string;
-    __OPENCHAMBER_WINDOW_RUNTIME__?: Omit<RuntimeBootstrapConfig, 'runtimeHeaders'> & { requestHeaders?: Record<string, string> };
-    __OPENCHAMBER_READ_RUNTIME_CONFIG__?: () => (Omit<RuntimeBootstrapConfig, 'runtimeHeaders'> & { requestHeaders?: Record<string, string> }) | null;
+    __LING_API_BASE_URL__?: string;
+    __LING_CLIENT_TOKEN__?: string;
+    __LING_RUNTIME_HEADERS__?: Record<string, string>;
+    __LING_LOCAL_ORIGIN__?: string;
+    __LING_RELAY_HOST_ID__?: string;
+    __LING_EXPLICIT_RUNTIME__?: boolean;
+    __LING_RUNTIME_KEY__?: string;
+    __LING_WINDOW_RUNTIME__?: Omit<RuntimeBootstrapConfig, 'runtimeHeaders'> & { requestHeaders?: Record<string, string> };
+    __LING_READ_RUNTIME_CONFIG__?: () => (Omit<RuntimeBootstrapConfig, 'runtimeHeaders'> & { requestHeaders?: Record<string, string> }) | null;
 
-    __OPENCHAMBER_DESKTOP__?: {
+    __LING_DESKTOP__?: {
       invoke?: (cmd: 'desktop_set_window_runtime_key', args: { runtimeKey: string; privateRelay: boolean }) => Promise<void>;
     };
   }
@@ -50,13 +50,13 @@ type RuntimeBootstrapConfig = {
 };
 
 const readWindowRuntimeSnapshot = () => {
-  if (window.__OPENCHAMBER_WINDOW_RUNTIME__) return window.__OPENCHAMBER_WINDOW_RUNTIME__;
-  const reader = window.__OPENCHAMBER_READ_RUNTIME_CONFIG__;
+  if (window.__LING_WINDOW_RUNTIME__) return window.__LING_WINDOW_RUNTIME__;
+  const reader = window.__LING_READ_RUNTIME_CONFIG__;
   if (!reader) return null;
   try {
     const snapshot = reader();
     if (!snapshot) return null;
-    window.__OPENCHAMBER_WINDOW_RUNTIME__ = snapshot;
+    window.__LING_WINDOW_RUNTIME__ = snapshot;
     return snapshot;
   } catch {
     return null;
@@ -69,13 +69,13 @@ export const readRuntimeBootstrapConfig = (): RuntimeBootstrapConfig => {
   const readString = (value: unknown): string => typeof value === 'string' ? value.trim() : '';
 
   return {
-    apiBaseUrl: readString(window.__OPENCHAMBER_API_BASE_URL__),
-    clientToken: readString(window.__OPENCHAMBER_CLIENT_TOKEN__),
-    localOrigin: readString(window.__OPENCHAMBER_LOCAL_ORIGIN__),
-    runtimeHeaders: window.__OPENCHAMBER_RUNTIME_HEADERS__,
-    relayHostId: readString(window.__OPENCHAMBER_RELAY_HOST_ID__),
-    explicitRuntime: window.__OPENCHAMBER_EXPLICIT_RUNTIME__ === true,
-    runtimeKey: readString(window.__OPENCHAMBER_RUNTIME_KEY__),
+    apiBaseUrl: readString(window.__LING_API_BASE_URL__),
+    clientToken: readString(window.__LING_CLIENT_TOKEN__),
+    localOrigin: readString(window.__LING_LOCAL_ORIGIN__),
+    runtimeHeaders: window.__LING_RUNTIME_HEADERS__,
+    relayHostId: readString(window.__LING_RELAY_HOST_ID__),
+    explicitRuntime: window.__LING_EXPLICIT_RUNTIME__ === true,
+    runtimeKey: readString(window.__LING_RUNTIME_KEY__),
   };
 };
 
@@ -104,13 +104,13 @@ export const createConfiguredWebAPIs = () => {
 
   const reportWindowRuntimeKey = (runtimeKey: string, privateRelay = false): void => {
     const key = runtimeKey.trim();
-    const invoke = window.__OPENCHAMBER_DESKTOP__?.invoke;
+    const invoke = window.__LING_DESKTOP__?.invoke;
     if (!key || !invoke) return;
     void invoke('desktop_set_window_runtime_key', { runtimeKey: key, privateRelay }).catch(() => {});
   };
   reportWindowRuntimeKey(getRuntimeKey(), Boolean(relayHostId));
   subscribeRuntimeEndpointChanged((detail) => reportWindowRuntimeKey(detail.runtimeKey, detail.privateRelay));
-  if (window.__OPENCHAMBER_WINDOW_RUNTIME__ || relayHostId) {
+  if (window.__LING_WINDOW_RUNTIME__ || relayHostId) {
     const authEndpoint: Parameters<typeof setRuntimeAuthEndpoint>[0] = {
       apiBaseUrl: effectiveApiBaseUrl,
       clientToken: relayHostId ? '' : clientToken,

@@ -25,7 +25,7 @@ describe('serve passwordless LAN output', () => {
         unref: () => {},
       });
       queueMicrotask(() => {
-        if (ready) child.emit('message', { type: 'openchamber:ready', port: daemonPort, unauthenticatedLan });
+        if (ready) child.emit('message', { type: 'ling:ready', port: daemonPort, unauthenticatedLan });
         else child.emit('exit', 1);
       });
       return child;
@@ -33,7 +33,7 @@ describe('serve passwordless LAN output', () => {
   };
 
   beforeEach(() => {
-    vi.stubEnv('OPENCHAMBER_ALLOW_UNAUTHENTICATED_LAN', 'true');
+    vi.stubEnv('LING_ALLOW_UNAUTHENTICATED_LAN', 'true');
     stdout = vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
     stderr = vi.spyOn(process.stderr, 'write').mockImplementation(() => true);
   });
@@ -59,7 +59,7 @@ describe('serve passwordless LAN output', () => {
   });
 
   it('omits the LAN notice when the daemon authenticated with the legacy password', async () => {
-    vi.stubEnv('OPENCHAMBER_UI_PASSWORD', undefined);
+    vi.stubEnv('LING_UI_PASSWORD', undefined);
     vi.stubEnv('OPENCODE_UI_PASSWORD', 'test-password');
     daemonStartup(true, false);
     await serve({ ...lanOptions, json: true });
@@ -89,7 +89,7 @@ describe('serve passwordless LAN output', () => {
   });
 
   it('still refuses a passwordless LAN start without the opt-in', async () => {
-    vi.stubEnv('OPENCHAMBER_ALLOW_UNAUTHENTICATED_LAN', '');
+    vi.stubEnv('LING_ALLOW_UNAUTHENTICATED_LAN', '');
     await expect(serve(lanOptions)).rejects.toThrow('refuses to bind');
     expect(spawnDaemon).not.toHaveBeenCalled();
   });
@@ -98,6 +98,6 @@ describe('serve passwordless LAN output', () => {
     daemonStartup(false);
     await expect(serve(lanOptions)).rejects.toThrow('daemon exited before reporting ready');
     const output = [...stdout.mock.calls, ...stderr.mock.calls].map(([chunk]) => chunk).join('');
-    expect(output).not.toContain('OPENCHAMBER_UI_PASSWORD is not set');
+    expect(output).not.toContain('LING_UI_PASSWORD is not set');
   });
 });

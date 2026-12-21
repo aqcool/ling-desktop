@@ -2,7 +2,7 @@ import { TunnelCliError, EXIT_CODE } from './cli-errors.js';
 import { requestJson } from './cli-http.js';
 import { shellQuote } from './cli-shell.js';
 import { asNonEmptyString } from '../../server/lib/shared/object-guards.js';
-import type { ControlInput } from '../../server/lib/openchamber-control/contracts.js';
+import type { ControlInput } from '../../server/lib/ling-control/contracts.js';
 import type { JsonRequestOptions } from './cli-http.js';
 
 const DEFAULT_WAIT_TIMEOUT_SECONDS = 600;
@@ -29,7 +29,7 @@ export const requestControlAction = async (port: number, action: string, input: 
     body: JSON.stringify({ action, input }),
   };
   if (timeoutMs) requestOptions.timeoutMs = timeoutMs;
-  const { response, body } = await requestJson(port, '/api/openchamber/control', requestOptions);
+  const { response, body } = await requestJson(port, '/api/ling/control', requestOptions);
   if (response?.ok) return body;
   const isPartial = body?.partial === true;
   const partialSessionId = isPartial ? asNonEmptyString(body?.sessionId) : null;
@@ -39,7 +39,7 @@ export const requestControlAction = async (port: number, action: string, input: 
     ? ` ${partialSubject} ${partialSessionId} remains available${partialDirectory ? ` in ${partialDirectory}` : ''}.`
     : '';
   if (isPartial && body?.partialAction === 'worktree-created' && partialDirectory) {
-    const retry = ['openchamber session create', '--directory', shellQuote(partialDirectory), '--port', String(port)];
+    const retry = ['ling session create', '--directory', shellQuote(partialDirectory), '--port', String(port)];
     const valueKeys: (keyof ControlInput)[] = ['prompt', 'title', 'model', 'agent', 'variant', 'timeout'];
     for (const key of valueKeys) {
       if (input?.[key] != null) retry.push(`--${key}`, shellQuote(String(input[key])));

@@ -10,7 +10,7 @@ class RuntimeRoutingResponseError extends Error {
 const OPENCODE_UNREACHABLE = "opencode-unreachable"
 
 export const validateRuntimeResponse = (response: Response): Response => {
-  const routingError = response.headers.get("x-openchamber-error")
+  const routingError = response.headers.get("x-ling-error")
   const unavailable = routingError === "runtime-unavailable"
   const unreachable = routingError === OPENCODE_UNREACHABLE
   const html = response.ok && (response.headers.get("content-type") ?? "").toLowerCase().includes("text/html")

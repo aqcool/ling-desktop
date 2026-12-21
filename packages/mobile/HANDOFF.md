@@ -1,4 +1,4 @@
-# OpenChamber Mobile Handoff
+# ling Mobile Handoff
 
 Status and process reference for the native iOS/Android apps. Written so work can continue after
 merge — either by finishing CI/release automation, or by adding features as follow-up fixes. The
@@ -11,7 +11,7 @@ renderer), not the desktop shell. The native app is a WKWebView (iOS) / Android 
 bundled copy of the web build; native capabilities are added via Capacitor plugins and two iOS app
 extensions.
 
-- App id / package: `com.openchamber.app`; app name `OpenChamber`.
+- App id / package: `com.aqcool.ling.mobile`; app name `ling`.
 - Capacitor config: `capacitor.config.json`. It is JSON because the Capacitor CLI reads a
   `capacitor.config.ts` through the TypeScript JS API (`transpileModule`), which TypeScript 7 no
   longer ships. Why its values are what they are:
@@ -103,7 +103,7 @@ iOS Simulator helpers: `mobile:sim:{boot,install,launch,run,serve,list,kill}` (s
   without Google Play Services. iOS uses the plugin's native scanner. CAMERA permission +
   `NSCameraUsageDescription` declared.
 - **Secure storage** — `@aparajita/capacitor-secure-storage` for connection tokens.
-- **Deep links** — `openchamber://` URL scheme; a reusable intent vocabulary (`apps/deepLinks.ts`)
+- **Deep links** — `ling://` URL scheme; a reusable intent vocabulary (`apps/deepLinks.ts`)
   used by notification taps, widgets, and Control Center. Cold-launch intents are stashed.
 - **Share intake (text, links, files)** — Android: `ACTION_SEND`/`ACTION_SEND_MULTIPLE` start
   `MainActivity`, which reads the intent off the UI thread (`SharedIntentReader`) into
@@ -129,7 +129,7 @@ iOS Simulator helpers: `mobile:sim:{boot,install,launch,run,serve,list,kill}` (s
   The share's files, text and citations stay together in that draft even when the user opens
   something else while the files are read. Files go through the composer's own policy, are
   attached unsent, and nothing is written where OpenCode runs before Send (the draft itself is
-  kept in OpenChamber's draft store like any draft, so it can be reopened): a HEIC the decoder
+  kept in ling's draft store like any draft, so it can be reopened): a HEIC the decoder
   cannot read is refused by name instead of being saved where OpenCode runs, and Office
   documents get the usual "Attach as is" / "Convert to text" choice, where "as is" keeps the
   original in the draft and writes it where OpenCode runs only when the message is sent (a user
@@ -143,14 +143,14 @@ iOS Simulator helpers: `mobile:sim:{boot,install,launch,run,serve,list,kill}` (s
   stuck in a provider at once; past that a file is refused without asking its provider. Items
   past the eight-file cap cost no provider call. Logcat carries counts and reasons, never a
   file name or URI.
-  iOS: the `OpenChamberShare` share extension is offered for text, a link, and images or files
+  iOS: the `LingShare` share extension is offered for text, a link, and images or files
   (up to 32; past the eighth each is refused by name, like Android). It has no screen: it copies
-  the share into the App Group inbox (`OpenChamberShare/ShareInbox.swift`) under the same limits
+  the share into the App Group inbox (`LingShare/ShareInbox.swift`) under the same limits
   and reasons as Android (15 s per item, 30 s per share, no file read into memory), then posts a
-  local notification "Tap to open the draft in OpenChamber" in the phone's language and shows
-  "Saved to OpenChamber" for a second (a Focus can hold the banner back). iOS gives a share
+  local notification "Tap to open the draft in ling" in the phone's language and shows
+  "Saved to ling" for a second (a Focus can hold the banner back). iOS gives a share
   extension no supported way to open its app, so the tap is what brings the app forward; with
-  notifications off the extension shows a short "Saved to OpenChamber" alert with an OK button. The
+  notifications off the extension shows a short "Saved to ling" alert with an OK button. The
   share waits in the inbox until the page takes it, however the app becomes active next (the
   notification, the icon, the app switcher, a cold launch). The app-local `SharedFiles` plugin
   (`App/SharedFiles.swift`) hands shares to the same page code as Android, oldest first, one at a
@@ -182,9 +182,9 @@ iOS Simulator helpers: `mobile:sim:{boot,install,launch,run,serve,list,kill}` (s
 - **Push notifications** — iOS APNs + Android FCM (see below). Presence-aware routing suppresses a
   device's push when an interactive (desktop/web) client is visible.
 - **iOS widgets + Control Center + Notification Service Extension** — WidgetKit extension
-  (`OpenChamberWidget`), a Control Center control, and an NSE (`OpenChamberNotificationService`)
-  that refreshes widgets from push. All share the App Group `group.com.openchamber.app`, as does
-  the share extension (`OpenChamberShare`).
+  (`LingWidget`), a Control Center control, and an NSE (`LingNotificationService`)
+  that refreshes widgets from push. All share the App Group `group.com.aqcool.ling.mobile`, as does
+  the share extension (`LingShare`).
 - **Native chrome** — status bar (iOS overlay + safe-area; Android inset + themed background),
   keyboard handling (iOS CSS inset; Android native `adjustResize`), edge-swipe session switch,
   back-button handling, app-icon badge.
@@ -207,24 +207,24 @@ iOS Simulator helpers: `mobile:sim:{boot,install,launch,run,serve,list,kill}` (s
 
 ### iOS (`ios/App`)
 
-- Extensions: `OpenChamberWidget` (WidgetKit, deployment 17.0), `OpenChamberNotificationService`
-  (NSE, 15.5) and `OpenChamberShare` (share extension, 16.0), all hand-wired into
+- Extensions: `LingWidget` (WidgetKit, deployment 17.0), `LingNotificationService`
+  (NSE, 15.5) and `LingShare` (share extension, 16.0), all hand-wired into
   `App.xcodeproj/project.pbxproj` and embedded via a copy phase.
-- App Group `group.com.openchamber.app` in all four targets' entitlements (app + widget + NSE +
+- App Group `group.com.aqcool.ling.mobile` in all four targets' entitlements (app + widget + NSE +
   share extension).
 - Android: `res/xml/shortcuts.xml` holds the same actions, and `android.app.shortcuts` must be
   declared on the launcher activity — the shortcut service ignores an application-level copy, which
   silently yields an empty long-press menu with no error anywhere. `MainActivity` needs the
-  `openchamber` VIEW intent filter for New session and Waiting on me to arrive. Dictate targets the unexported
+  `ling` VIEW intent filter for New session and Waiting on me to arrive. Dictate targets the unexported
   `DictateShortcut` activity alias instead, so no other app can start the microphone; the
   launcher may, because it starts shortcuts as this app.
-- `Info.plist`: `CFBundleURLTypes` scheme `openchamber`, `NSCameraUsageDescription`.
+- `Info.plist`: `CFBundleURLTypes` scheme `ling`, `NSCameraUsageDescription`.
 - Push entitlement (aps-environment) required.
 - APNs `mutable-content: 1` (set server/relay side) wakes the NSE to refresh widgets.
 
 ### Android (`android/app`)
 
-- `google-services.json` (committed; Firebase project `openchamber-8bf7e`). The Google Services
+- Supply a local `google-services.json` registered for `com.aqcool.ling.mobile`. The Google Services
   Gradle plugin is applied conditionally when the file exists; `@capacitor/push-notifications`
   brings `firebase-messaging`.
 - Manifest: permissions `INTERNET`, `CAMERA` (+ optional camera feature), `POST_NOTIFICATIONS`
@@ -250,7 +250,7 @@ iOS Simulator helpers: `mobile:sim:{boot,install,launch,run,serve,list,kill}` (s
   Files or Safari asks for the iPhone passcode ("Enable UI Automation") the first time after
   each reboot. The simulator asks nothing, so share runs iterate there; it has no Notes app.
   The test phone is a personal one: match banners by their app (the label starts with
-  `OPENCHAMBER`), never the first `NotificationShortLookView`, which once opened a chat that
+  `LING`), never the first `NotificationShortLookView`, which once opened a chat that
   arrived mid-run, and keep screenshots of share sheets (contacts) and Notification Center out
   of anything saved.
 - **iOS Simulator + MLKit**: `GoogleMLKit` barcode has no arm64-simulator slice, so
@@ -279,8 +279,8 @@ iOS Simulator helpers: `mobile:sim:{boot,install,launch,run,serve,list,kill}` (s
 - **`embedded.mobileprovision` decodes as `.isoLatin1`.** It is a binary CMS envelope around a plist;
   `.ascii`/`.utf8` return nil and the APNs environment silently falls back. APNs delivery is grouped
   per token by the environment it registered with (Xcode build → sandbox, TestFlight/App Store →
-  production); `OPENCHAMBER_APNS_ENVIRONMENT` is only a global override. For "no push on the phone",
-  check `~/.config/openchamber/apns-tokens.json` and remember the phone talks to the installed
+  production); `LING_APNS_ENVIRONMENT` is only a global override. For "no push on the phone",
+  check `~/.config/ling/apns-tokens.json` and remember the phone talks to the installed
   desktop app's server, which runs its own (possibly older) code.
 - **Native HTTP always sends the WebView's cookies**, whatever `credentials` says, so a leftover
   `oc_ui_session` rides along with every request. That is why `/auth/session` lets an explicit
@@ -316,9 +316,9 @@ TestFlight / Play internal testing:
 ### iOS
 
 - Apple Developer account; App IDs for the app **and** the three extensions
-  (`com.openchamber.app`, `.OpenChamberWidget`, `.OpenChamberNotificationService`,
-  `.OpenChamberShare`), each enabled for the **App Group** and (app) **Push**. Development signing
-  registered `.OpenChamberShare` with the App Group already; distribution needs its own App Store
+  (`com.aqcool.ling.mobile`, `.LingWidget`, `.LingNotificationService`,
+  `.LingShare`), each enabled for the **App Group** and (app) **Push**. Development signing
+  registered `.LingShare` with the App Group already; distribution needs its own App Store
   profile, which `mobile-release.yml` reads from the `IOS_SHARE_PROFILE_BASE64` and
   `IOS_SHARE_PROFILE_NAME` secrets, like the widget's and the NSE's.
 - Signing certificate + provisioning profiles for all four targets (extensions need their own).
@@ -332,7 +332,7 @@ TestFlight / Play internal testing:
   scripts here produce an unsigned debug APK.
 - Play Console app + internal testing track; a Play service account for automated upload (fastlane
   `supply` or the Play Developer API).
-- `google-services.json` is committed, so FCM builds in CI without extra setup.
+- Provide the matching `google-services.json` in CI to enable FCM.
 - Runner: Linux with the Android SDK + `openjdk@21`.
 
 ### Notes for CI

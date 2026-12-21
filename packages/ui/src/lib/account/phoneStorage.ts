@@ -1,8 +1,8 @@
-import { KeysActionError } from '@openchamber/account-core';
+import { KeysActionError } from '@ling/account-core';
 
 import { getRuntimeApiBaseUrl } from '@/lib/runtime-switch';
 import { readEnterpriseModeNow } from '@/stores/useEnterprisePolicyStore';
-import { useOpenChamberAccountStore } from '@/stores/useOpenChamberAccountStore';
+import { useLingAccountStore } from '@/stores/useLingAccountStore';
 
 import { phoneKeysRuntime, refreshPhoneCredentials, subscribePhoneKeys } from './phoneKeys';
 import { accountKeysListSchema, StorageRequestError, type AccountStorageBackend, type SyncStatus } from './storage';
@@ -28,7 +28,7 @@ const notOnPhone = (): Promise<never> => Promise.reject(new StorageRequestError(
 
 export const createPhoneStorageBackend = (): AccountStorageBackend => {
   const refreshCredentials = async () => {
-    const signedIn = useOpenChamberAccountStore.getState().status?.available === true;
+    const signedIn = useLingAccountStore.getState().status?.available === true;
     const allowed = signedIn && (!getRuntimeApiBaseUrl() || (await readEnterpriseModeNow()) === false);
     await refreshPhoneCredentials(allowed);
   };

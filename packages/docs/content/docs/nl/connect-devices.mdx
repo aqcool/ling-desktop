@@ -1,15 +1,15 @@
 ---
 title: Een apparaat verbinden
-description: Koppel de OpenChamber-telefoonapp aan uw computer met een eenmalige QR-code.
+description: Koppel de ling-telefoonapp aan uw computer met een eenmalige QR-code.
 ---
 
 # Een apparaat verbinden
 
-Scan een eenmalige QR-code om de [OpenChamber-telefoonapp](/nl/mobile/) toegang te geven tot uw computer. Wilt u een andere OpenChamber-computer verbinden, [gebruik dan een koppellink](/nl/remote-instances/#toevoegen-met-een-koppellink).
+Scan een eenmalige QR-code om de [ling-telefoonapp](/nl/mobile/) toegang te geven tot uw computer. Wilt u een andere ling-computer verbinden, [gebruik dan een koppellink](/nl/remote-instances/#toevoegen-met-een-koppellink).
 
 ## Een apparaat koppelen
 
-1. Open op de computer waarop OpenChamber draait **Instellingen › Machines › Wie deze computer kan gebruiken**, klik op **Deze computer gebruiken vanaf een telefoon of andere computer** en kies **Telefoon (QR-code)** voor een QR-code.
+1. Open op de computer waarop ling draait **Instellingen › Machines › Wie deze computer kan gebruiken**, klik op **Deze computer gebruiken vanaf een telefoon of andere computer** en kies **Telefoon (QR-code)** voor een QR-code.
 2. Geef het apparaat een naam (bijv. *Mijn iPhone*), zodat u het later herkent.
 3. Kies waar u het apparaat gebruikt:
    - **Alleen deze computer**: voor apps die op dezelfde machine draaien
@@ -40,18 +40,18 @@ Draait de server zonder interface (geen UI geopend), maak dan een verbindingslin
 Voor een apparaat op hetzelfde netwerk:
 
 ```bash
-openchamber connect-url --port 3000 --qr
+ling connect-url --port 3000 --qr
 ```
 
 Voor een apparaat dat **overal** vandaan moet kunnen verbinden, het equivalent van **Overal** kiezen in het dialoogvenster:
 
 ```bash
-openchamber connect-url --relay --qr
+ling connect-url --relay --qr
 ```
 
 Een `--relay`-link bevat beide routes, net als die uit het dialoogvenster: het apparaat maakt rechtstreeks verbinding via uw lokale netwerk als het de server kan bereiken, en valt onderweg terug op de [privérelay](/nl/private-relay/). De relay start vanzelf: een draaiende instantie pikt de link binnen een minuut op, een gestopte bij de volgende start.
 
-> De directe route werkt alleen als de server echt op uw netwerk luistert. Standaard luistert OpenChamber alleen op de machine zelf. Start het met `--lan` om het via wifi bereikbaar te maken. De opdracht waarschuwt u (`[LAN_UNREACHABLE]`) als de directe route van de link vanaf andere apparaten niet bruikbaar is; een `--relay`-link werkt dan nog steeds, alleen altijd via de relay.
+> De directe route werkt alleen als de server echt op uw netwerk luistert. Standaard luistert ling alleen op de machine zelf. Start het met `--lan` om het via wifi bereikbaar te maken. De opdracht waarschuwt u (`[LAN_UNREACHABLE]`) als de directe route van de link vanaf andere apparaten niet bruikbaar is; een `--relay`-link werkt dan nog steeds, alleen altijd via de relay.
 
 De getoonde link en QR-code werken precies zoals die uit het instellingenvenster: eenmalig, met een vervaldatum en in te trekken.
 

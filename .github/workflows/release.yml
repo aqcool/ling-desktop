@@ -29,8 +29,8 @@ on:
 env:
   CARGO_INCREMENTAL: 0
   RUST_BACKTRACE: short
-  CONTAINER_IMAGE: ghcr.io/openchamber/openchamber
-  CONTAINER_DESCRIPTION: OpenChamber web app with OpenCode included
+  CONTAINER_IMAGE: ghcr.io/${{ github.repository }}
+  CONTAINER_DESCRIPTION: ling web app with OpenCode included
 
 permissions:
   contents: write
@@ -83,7 +83,7 @@ jobs:
           VERSION: ${{ steps.get_version.outputs.version }}
         run: |
           title=$(node scripts/changelog/release-notes.mjs "$VERSION" artifacts/release-notes.md)
-          echo "name=OpenChamber v$VERSION: $title" >> "$GITHUB_OUTPUT"
+          echo "name=ling v$VERSION: $title" >> "$GITHUB_OUTPUT"
 
       - name: Create GitHub Release
         if: ${{ github.event.inputs.dry_run != 'true' }}
@@ -131,7 +131,7 @@ jobs:
         run: bun run check:packed-install
 
       # Both packages are packed and published with bun so the
-      # `workspace:*` link from @openchamber/web to @openchamber/sdk is
+      # `workspace:*` link from @ling/web to @ling/sdk is
       # rewritten to the released version. npm leaves it in place and the
       # published tarball then fails to install.
       - name: Publish SDK to npm
@@ -263,9 +263,9 @@ jobs:
           # crash on require inside the packaged app.
           bun run rebuild:native
           if [[ "$DRY_RUN" == true ]]; then
-            CSC_IDENTITY_AUTO_DISCOVERY=false bunx electron-builder --mac --${{ matrix.arch }} --publish=never -c.mac.notarize=false
+            CSC_IDENTITY_AUTO_DISCOVERY=false node ./scripts/package.mjs --mac --${{ matrix.arch }} --publish=never -c.mac.notarize=false
           else
-            bunx electron-builder --mac --${{ matrix.arch }} --publish=never
+            node ./scripts/package.mjs --mac --${{ matrix.arch }} --publish=never
           fi
           bun run verify:opencode-server:packaged
 
@@ -413,7 +413,7 @@ jobs:
 
       - name: Build web assets
         env:
-          OPENCHAMBER_REUSE_WEB_ASSETS: '1'
+          LING_REUSE_WEB_ASSETS: '1'
         working-directory: packages/electron
         run: bun run build:web-assets
 
@@ -422,7 +422,7 @@ jobs:
         shell: bash
         env:
           # Windows arm64 builds on an x64 runner; OpenCode and ripgrep need the target arch.
-          OPENCHAMBER_TARGET_ARCH: ${{ matrix.arch }}
+          LING_TARGET_ARCH: ${{ matrix.arch }}
         run: |
           bun run prepare:opencode-server
           bun run verify:opencode-server
@@ -449,7 +449,7 @@ jobs:
         shell: bash
         env:
           # verify:opencode-server:packaged checks the bundled server against the target arch.
-          OPENCHAMBER_TARGET_ARCH: ${{ matrix.arch }}
+          LING_TARGET_ARCH: ${{ matrix.arch }}
         run: |
           node ./scripts/package.mjs --win --${{ matrix.arch }} --publish=never
           bun run verify:opencode-server:packaged
@@ -531,11 +531,11 @@ jobs:
       - name: Verify native Linux architecture
         env:
           EXPECTED_HOST_ARCH: ${{ matrix.host_arch }}
-          OPENCHAMBER_TARGET_ARCH: ${{ matrix.arch }}
+          LING_TARGET_ARCH: ${{ matrix.arch }}
         run: |
           set -euo pipefail
           test "$(uname -m)" = "$EXPECTED_HOST_ARCH"
-          test "$(node -p 'process.arch')" = "$OPENCHAMBER_TARGET_ARCH"
+          test "$(node -p 'process.arch')" = "$LING_TARGET_ARCH"
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
@@ -577,8 +577,8 @@ jobs:
         working-directory: packages/electron
         env:
           DRY_RUN: ${{ github.event.inputs.dry_run }}
-          OPENCHAMBER_TARGET_ARCH: ${{ matrix.arch }}
-          OPENCHAMBER_REUSE_WEB_ASSETS: '1'
+          LING_TARGET_ARCH: ${{ matrix.arch }}
+          LING_REUSE_WEB_ASSETS: '1'
         run: |
           set -euo pipefail
           bun run build:web-assets
@@ -599,7 +599,7 @@ jobs:
         env:
           DRY_RUN: ${{ github.event.inputs.dry_run }}
           VERSION: ${{ needs.create-release.outputs.version }}
-          OPENCHAMBER_TARGET_ARCH: ${{ matrix.arch }}
+          LING_TARGET_ARCH: ${{ matrix.arch }}
           ARTIFACT_ARCH: ${{ matrix.artifact_arch }}
           DEB_ARCH: ${{ matrix.deb_arch }}
           RPM_ARCH: ${{ matrix.rpm_arch }}
@@ -618,9 +618,9 @@ jobs:
             exit 0
           fi
           node ./scripts/verify-update-manifest.mjs "dist/${MANIFEST}" "$VERSION" \
-            "dist/OpenChamber-${VERSION}-linux-${ARTIFACT_ARCH}.AppImage" \
-            "dist/OpenChamber-${VERSION}-linux-${DEB_ARCH}.deb" \
-            "dist/OpenChamber-${VERSION}-linux-${RPM_ARCH}.rpm"
+            "dist/ling-${VERSION}-linux-${ARTIFACT_ARCH}.AppImage" \
+            "dist/ling-${VERSION}-linux-${DEB_ARCH}.deb" \
+            "dist/ling-${VERSION}-linux-${RPM_ARCH}.rpm"
 
       - name: Upload validated Linux release files
         if: ${{ github.event.inputs.dry_run != 'true' }}
@@ -628,9 +628,9 @@ jobs:
         with:
           name: linux-release-${{ matrix.arch }}
           path: |
-            packages/electron/dist/OpenChamber-${{ needs.create-release.outputs.version }}-linux-${{ matrix.artifact_arch }}.AppImage
-            packages/electron/dist/OpenChamber-${{ needs.create-release.outputs.version }}-linux-${{ matrix.deb_arch }}.deb
-            packages/electron/dist/OpenChamber-${{ needs.create-release.outputs.version }}-linux-${{ matrix.rpm_arch }}.rpm
+            packages/electron/dist/ling-${{ needs.create-release.outputs.version }}-linux-${{ matrix.artifact_arch }}.AppImage
+            packages/electron/dist/ling-${{ needs.create-release.outputs.version }}-linux-${{ matrix.deb_arch }}.deb
+            packages/electron/dist/ling-${{ needs.create-release.outputs.version }}-linux-${{ matrix.rpm_arch }}.rpm
             packages/electron/dist/${{ matrix.manifest }}
           if-no-files-found: error
           retention-days: 1
@@ -674,14 +674,14 @@ jobs:
           set -euo pipefail
           node packages/electron/scripts/verify-update-manifest.mjs \
             artifacts/x64/latest-linux.yml "$VERSION" \
-            "artifacts/x64/OpenChamber-${VERSION}-linux-x86_64.AppImage" \
-            "artifacts/x64/OpenChamber-${VERSION}-linux-amd64.deb" \
-            "artifacts/x64/OpenChamber-${VERSION}-linux-x86_64.rpm"
+            "artifacts/x64/ling-${VERSION}-linux-x86_64.AppImage" \
+            "artifacts/x64/ling-${VERSION}-linux-amd64.deb" \
+            "artifacts/x64/ling-${VERSION}-linux-x86_64.rpm"
           node packages/electron/scripts/verify-update-manifest.mjs \
             artifacts/arm64/latest-linux-arm64.yml "$VERSION" \
-            "artifacts/arm64/OpenChamber-${VERSION}-linux-arm64.AppImage" \
-            "artifacts/arm64/OpenChamber-${VERSION}-linux-arm64.deb" \
-            "artifacts/arm64/OpenChamber-${VERSION}-linux-aarch64.rpm"
+            "artifacts/arm64/ling-${VERSION}-linux-arm64.AppImage" \
+            "artifacts/arm64/ling-${VERSION}-linux-arm64.deb" \
+            "artifacts/arm64/ling-${VERSION}-linux-aarch64.rpm"
 
       - name: Upload Linux packages and manifests to release
         if: ${{ github.event.inputs.dry_run != 'true' }}
@@ -690,13 +690,13 @@ jobs:
           tag_name: v${{ needs.create-release.outputs.version }}
           draft: true
           files: |
-            artifacts/x64/OpenChamber-${{ needs.create-release.outputs.version }}-linux-x86_64.AppImage
-            artifacts/x64/OpenChamber-${{ needs.create-release.outputs.version }}-linux-amd64.deb
-            artifacts/x64/OpenChamber-${{ needs.create-release.outputs.version }}-linux-x86_64.rpm
+            artifacts/x64/ling-${{ needs.create-release.outputs.version }}-linux-x86_64.AppImage
+            artifacts/x64/ling-${{ needs.create-release.outputs.version }}-linux-amd64.deb
+            artifacts/x64/ling-${{ needs.create-release.outputs.version }}-linux-x86_64.rpm
             artifacts/x64/latest-linux.yml
-            artifacts/arm64/OpenChamber-${{ needs.create-release.outputs.version }}-linux-arm64.AppImage
-            artifacts/arm64/OpenChamber-${{ needs.create-release.outputs.version }}-linux-arm64.deb
-            artifacts/arm64/OpenChamber-${{ needs.create-release.outputs.version }}-linux-aarch64.rpm
+            artifacts/arm64/ling-${{ needs.create-release.outputs.version }}-linux-arm64.AppImage
+            artifacts/arm64/ling-${{ needs.create-release.outputs.version }}-linux-arm64.deb
+            artifacts/arm64/ling-${{ needs.create-release.outputs.version }}-linux-aarch64.rpm
             artifacts/arm64/latest-linux-arm64.yml
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -726,7 +726,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           LATEST_YML_DIR: ${{ github.workspace }}/artifacts
           GH_REPO: ${{ github.repository }}
-          OPENCHAMBER_VERSION: ${{ needs.create-release.outputs.version }}
+          LING_VERSION: ${{ needs.create-release.outputs.version }}
         run: node packages/electron/scripts/finalize-latest-yml.mjs
 
       - name: Upload combined manifests to release
@@ -766,13 +766,13 @@ jobs:
           (async () => {
           const { REPOSITORY: repo, VERSION: version, RELEASE_ID: releaseId, GITHUB_TOKEN: token } = process.env;
           const expected = [
-            `OpenChamber-${version}-linux-x86_64.AppImage`,
-            `OpenChamber-${version}-linux-amd64.deb`,
-            `OpenChamber-${version}-linux-x86_64.rpm`,
+            `ling-${version}-linux-x86_64.AppImage`,
+            `ling-${version}-linux-amd64.deb`,
+            `ling-${version}-linux-x86_64.rpm`,
             'latest-linux.yml',
-            `OpenChamber-${version}-linux-arm64.AppImage`,
-            `OpenChamber-${version}-linux-arm64.deb`,
-            `OpenChamber-${version}-linux-aarch64.rpm`,
+            `ling-${version}-linux-arm64.AppImage`,
+            `ling-${version}-linux-arm64.deb`,
+            `ling-${version}-linux-aarch64.rpm`,
             'latest-linux-arm64.yml',
           ];
           // The release is still a draft here, and the by-tag endpoint
@@ -817,15 +817,16 @@ jobs:
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/release"
           gh api --paginate "repos/$REPOSITORY/releases/$RELEASE_ID/assets" \
-            -q ".[] | select(.name | startswith(\"OpenChamber-$VERSION-\") or test(\"^latest.*\\\\.yml$\")) | \"\\(.id) \\(.name)\"" |
+            -q ".[] | select(.name | startswith(\"ling-$VERSION-\") or test(\"^latest.*\\\\.yml$\")) | \"\\(.id) \\(.name)\"" |
             while read -r id name; do
               gh api -H 'Accept: application/octet-stream' "repos/$REPOSITORY/releases/assets/$id" > "$RUNNER_TEMP/release/$name"
             done
           ls -la "$RUNNER_TEMP/release"
 
       - name: Mirror to R2
-        if: ${{ github.event.inputs.dry_run != 'true' }}
+        if: ${{ vars.LING_RELEASE_BUCKET != '' && github.event.inputs.dry_run != 'true' }}
         env:
+          LING_RELEASE_BUCKET: ${{ vars.LING_RELEASE_BUCKET }}
           VERSION: ${{ needs.create-release.outputs.version }}
           R2_ACCOUNT_ID: ${{ vars.R2_ACCOUNT_ID }}
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
@@ -880,11 +881,11 @@ jobs:
             }
 
             const release = await releaseRes.json();
-            const description = (release.body || `OpenChamber ${tag} released.`).slice(0, 4096);
+            const description = (release.body || `ling ${tag} released.`).slice(0, 4096);
             const mention = updateRoleId ? `<@&${updateRoleId}>` : '';
 
             const payload = {
-              username: 'OpenChamber Releases',
+              username: 'ling Releases',
               ...(mention ? { content: mention } : {}),
               ...(updateRoleId
                 ? {
@@ -895,11 +896,11 @@ jobs:
                 : {}),
               embeds: [
                 {
-                  title: release.name || `OpenChamber ${tag}`,
+                  title: release.name || `ling ${tag}`,
                   url: release.html_url,
                   description,
                   color: 2105893,
-                  footer: { text: 'OpenChamber Changelog' },
+                  footer: { text: 'ling Changelog' },
                 },
               ],
             };
@@ -920,37 +921,12 @@ jobs:
           });
           NODE
 
-      - name: Trigger openchamber-website site refresh (optional)
-        env:
-          WEBSITE_REPO: openchamber/openchamber-website
-          WEBSITE_TOKEN: ${{ secrets.OPENCHAMBER_WEBSITE_REPO_TOKEN }}
-          VERSION: ${{ needs.create-release.outputs.version }}
-        run: |
-          if [ -z "$WEBSITE_TOKEN" ]; then
-            echo "OPENCHAMBER_WEBSITE_REPO_TOKEN not set; skip site refresh dispatch."
-            exit 0
-          fi
-
-          curl --fail-with-body -sS -X POST \
-            -H "Authorization: Bearer $WEBSITE_TOKEN" \
-            -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/repos/$WEBSITE_REPO/dispatches" \
-            -d @- <<JSON
-          {
-            "event_type": "site_refresh_requested",
-            "client_payload": {
-              "source_repo": "${{ github.repository }}",
-              "release_tag": "v$VERSION"
-            }
-          }
-          JSON
-
   # The container image is built on a native runner per architecture and
   # pushed by digest only, so nothing carries a tag until the release is
   # public. A failed image build does not hold back the release.
   build-container-image:
     needs: create-release
-    if: ${{ github.repository == 'openchamber/openchamber' && github.event.inputs.finish_published_release != 'true' }}
+    if: ${{ vars.LING_PUBLISH_CONTAINER == 'true' && github.event.inputs.finish_published_release != 'true' }}
     strategy:
       fail-fast: false
       matrix:
@@ -996,7 +972,7 @@ jobs:
           # labels (bun's) are inherited otherwise.
           labels: |
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
-            org.opencontainers.image.title=OpenChamber
+            org.opencontainers.image.title=ling
             org.opencontainers.image.description=${{ env.CONTAINER_DESCRIPTION }}
             org.opencontainers.image.licenses=MIT
             org.opencontainers.image.url=${{ github.server_url }}/${{ github.repository }}
@@ -1024,7 +1000,7 @@ jobs:
   # a pre-release version never moves it.
   publish-container-image:
     needs: [create-release, build-container-image, finalize-release]
-    if: ${{ !cancelled() && github.repository == 'openchamber/openchamber' && github.event.inputs.dry_run != 'true' && needs.build-container-image.result == 'success' && needs.finalize-release.outputs.published == 'success' }}
+    if: ${{ !cancelled() && vars.LING_PUBLISH_CONTAINER == 'true' && github.event.inputs.dry_run != 'true' && needs.build-container-image.result == 'success' && needs.finalize-release.outputs.published == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read

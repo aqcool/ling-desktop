@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { SessionMetadata } from '../openchamber-sessions/session-metadata-store.js';
+import type { SessionMetadata } from '../ling-sessions/session-metadata-store.js';
 import type { SessionMetadata as KnowledgeSessionMetadata } from '../session-knowledge/contracts.js';
 
 export const DIGEST_LIMITS = Object.freeze({
@@ -42,7 +42,7 @@ const links = {
   reportIds: z.array(z.string().trim().min(1).max(200)).max(200).optional(),
   goal: z.string().trim().min(1).max(1000).optional(),
   sessionIds: z.array(z.string().trim().min(1).max(200)).max(200).optional(),
-  poolIds: z.array(z.string().trim().min(1).max(200)).max(64).optional(),
+  squadIds: z.array(z.string().trim().min(1).max(200)).max(64).optional(),
   results: z.array(z.string().trim().min(1).max(1000)).max(20).optional(),
 };
 export const trackSchema = z.object({ id: z.string(), title: z.string(), line: z.string(), sessionId: z.string().optional().catch(undefined), ...links });
@@ -122,11 +122,11 @@ const leadSchema = leadMarkSchema.extend({
   avatar: z.object({ icon: z.string(), color: z.string().optional().catch(undefined) }).optional().catch(undefined),
 });
 
-const metadataSchema = z.object({ openchamber: z.object({ lead: leadSchema }) });
+const metadataSchema = z.object({ ling: z.object({ lead: leadSchema }) });
 
 export type Lead = z.infer<typeof leadSchema>;
 
-export const readLead = (metadata: SessionMetadata | KnowledgeSessionMetadata | null | undefined): Lead | null => metadataSchema.safeParse(metadata).data?.openchamber.lead ?? null;
+export const readLead = (metadata: SessionMetadata | KnowledgeSessionMetadata | null | undefined): Lead | null => metadataSchema.safeParse(metadata).data?.ling.lead ?? null;
 
 export const answeredKey = ({ id, at }: Pick<LeadQuestion, 'id' | 'at'>) => `${id}@${at}`;
 
@@ -269,7 +269,7 @@ const readTrack = (input: z.infer<typeof trackInputSchema>): Parsed<TrackChange>
   if (input.assignmentIds) value.assignmentIds = input.assignmentIds;
   if (input.reportIds) value.reportIds = input.reportIds;
   if (input.sessionIds) value.sessionIds = input.sessionIds;
-  if (input.poolIds) value.poolIds = input.poolIds;
+  if (input.squadIds) value.squadIds = input.squadIds;
   if (input.results) value.results = input.results;
   if (sessionId) value.sessionId = sessionId;
   return { value };
@@ -390,5 +390,5 @@ type LeadDigestPatch = { digest: LeadDigest & { needsYou: null; now: null }; ans
 export const digestPatch = ({ digest, answered }: Pick<AppliedDigest, 'digest' | 'answered'>) => {
   const lead: LeadDigestPatch = { digest: { ...digest, needsYou: null, now: null } };
   if (answered) lead.answered = answered;
-  return { openchamber: { lead } };
+  return { ling: { lead } };
 };

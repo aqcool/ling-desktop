@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, spyOn, test } from 'bun:test';
-import type { GuestMessageItem } from '@openchamber/sdk';
+import type { GuestMessageItem } from '@ling/sdk';
 import { toast } from 'sonner';
 import { Window } from 'happy-dom';
 
@@ -199,7 +199,7 @@ describe('guest action execution', () => {
       let finish: (records: SessionMessageRecord[]) => void = () => {};
       const history = new Promise<SessionMessageRecord[]>((resolve) => { finish = resolve; });
       const stale = runGuestSessionAction({ ...input, loadRecords: () => history });
-      dom.dispatchEvent(new dom.CustomEvent('openchamber:runtime-endpoint-changed'));
+      dom.dispatchEvent(new dom.CustomEvent('ling:runtime-endpoint-changed'));
       finish([]);
       await stale;
       expect(useGuestActionHostStore.getState().requests).toEqual([]);

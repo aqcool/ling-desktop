@@ -773,12 +773,12 @@ describe('eligible target discovery', () => {
       chatsScope: {
         id: 'chats-path-id',
         root: '/chats',
-        toStorageID: (projectId) => (projectId === 'openchamber:chats' ? 'chats-path-id' : projectId),
+        toStorageID: (projectId) => (projectId === 'ling:chats' ? 'chats-path-id' : projectId),
         contains: (directory) => directory.startsWith('/chats/'),
       },
     });
 
-    const eligible = await runtime.listEligibleTargets('openchamber:chats', [
+    const eligible = await runtime.listEligibleTargets('ling:chats', [
       { sessionId: 'ses_chat', directory: '/chats/2026-10-11/session-1' },
       { sessionId: 'ses_repo', directory: '/repo' },
     ]);

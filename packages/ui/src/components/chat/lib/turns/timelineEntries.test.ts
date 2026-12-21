@@ -139,7 +139,7 @@ describe('buildHistoryEntries', () => {
             parts: [{ id: `${id}_text`, sessionID: 's', messageID: id, type: 'text', text: 'done' }],
         });
         const fromLead = user('p1');
-        fromLead.info.metadata = { openchamber: { promptedBy: { sessionID: 'ses_lead' } } };
+        fromLead.info.metadata = { ling: { promptedBy: { sessionID: 'ses_lead' } } };
         const messages = [user('u0'), answer('a0'), fromLead, answer('a1'), user('u2'), answer('a2')];
         const footerMovesOn = (sessionPromptsAreOwn: boolean) => {
             const projection = projectTurnRecords(messages);

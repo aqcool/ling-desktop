@@ -5,12 +5,12 @@ description: Soluciona túneles, conexións a máquinas e o acceso dende outro d
 
 # Acceso remoto
 
-Cando non podes chegar a OpenChamber dende o teléfono ou dende outra máquina, a solución depende de como te conectes.
+Cando non podes chegar a ling dende o teléfono ou dende outra máquina, a solución depende de como te conectes.
 
 ## Comproba primeiro o básico
 
 - abre primeiro `http://localhost:3000` no mesmo equipo; se iso falla, non é un problema remoto: consulta [Conexión con OpenCode](/gl/troubleshooting/opencode-connection/)
-- confirma que o servidor está en marcha con `openchamber status`
+- confirma que o servidor está en marcha con `ling status`
 
 ## Un dispositivo vinculado non se conecta
 
@@ -23,7 +23,7 @@ Consulta [Conectar un dispositivo](/gl/connect-devices/) e [Relé privado](/gl/p
 
 ## A ligazón do túnel non funciona
 
-- executa `openchamber tunnel status --all`
+- executa `ling tunnel status --all`
 - reinicia o túnel dende a mesma instancia e o mesmo porto
 - xera de novo a ligazón de conexión se a anterior xa se usou
 
@@ -34,12 +34,12 @@ Consulta [Túneles](/gl/tunnels/) para a configuración completa.
 En **Axustes → Máquinas**, usa **Comprobar de novo** para reintentar cunha máquina sen conexión ou **Vincular de novo** cando se revogou o acceso. Para [unha conexión SSH](/gl/ssh-hosts-proxying/) na app de escritorio, o erro indica o paso que fallou:
 
 - **auth** — rexeitouse o teu contrasinal SSH ou da interface; introdúceo de novo
-- **install / start** — OpenChamber non puido instalar nin iniciar o servidor na máquina remota; revisa os requisitos desa máquina
+- **install / start** — ling non puido instalar nin iniciar o servidor na máquina remota; revisa os requisitos desa máquina
 - **forwarding** — a conexión está activa pero o porto non che chega; proba cun porto local distinto
 
 ## Detrás do teu propio servidor
 
-Se pos OpenChamber detrás dun proxy inverso e carga de forma estraña ou non se conecta, consulta [Proxy inverso](/gl/reverse-proxy/).
+Se pos ling detrás dun proxy inverso e carga de forma estraña ou non se conecta, consulta [Proxy inverso](/gl/reverse-proxy/).
 
 ## Relacionado
 

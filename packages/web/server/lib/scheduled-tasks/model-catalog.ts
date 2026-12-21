@@ -1,5 +1,5 @@
 import { OpenCode } from '@opencode/client';
-import { OpenChamberControlError } from '../openchamber-control/error.js';
+import { LingControlError } from '../ling-control/error.js';
 import { waitForLocationPlugins } from '../opencode/location-plugins.js';
 
 export interface ModelCatalogDependencies {
@@ -16,8 +16,8 @@ export const createModelCatalogReader = ({
   createClient = OpenCode.make,
 }: ModelCatalogDependencies) => async (directory = '') => {
   if (directory && isOpenCodeDirectoryTrusted && !(await isOpenCodeDirectoryTrusted(directory))) {
-    throw new OpenChamberControlError(
-      `OpenCode is paused for ${directory}: its configuration runs plugins or commands the user has not trusted. Ask the user to open the folder in OpenChamber and trust it.`,
+    throw new LingControlError(
+      `OpenCode is paused for ${directory}: its configuration runs plugins or commands the user has not trusted. Ask the user to open the folder in ling and trust it.`,
       403,
     );
   }

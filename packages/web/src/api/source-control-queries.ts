@@ -1,5 +1,5 @@
-import type { SourceControlReadContext } from '@openchamber/ui/lib/api/types';
-import { nodeIdOfLocation } from '@openchamber/ui/lib/locations/location';
+import type { SourceControlReadContext } from '@ling/ui/lib/api/types';
+import { nodeIdOfLocation } from '@ling/ui/lib/locations/location';
 
 export const machineScopeQuery = (directory?: string): URLSearchParams | undefined =>
   directory && nodeIdOfLocation(directory) ? new URLSearchParams({ directory }) : undefined;

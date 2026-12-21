@@ -42,12 +42,12 @@ export const useDesktopExtensionClicks = (): void => {
         console.warn('[desktop] failed to read the pending extension click', error);
       });
     };
-    window.addEventListener('openchamber:open-extension', handler);
-    window.addEventListener('openchamber:extension-waiting', takeWaiting);
+    window.addEventListener('ling:open-extension', handler);
+    window.addEventListener('ling:extension-waiting', takeWaiting);
     takeWaiting();
     return () => {
-      window.removeEventListener('openchamber:open-extension', handler);
-      window.removeEventListener('openchamber:extension-waiting', takeWaiting);
+      window.removeEventListener('ling:open-extension', handler);
+      window.removeEventListener('ling:extension-waiting', takeWaiting);
     };
   }, []);
 };

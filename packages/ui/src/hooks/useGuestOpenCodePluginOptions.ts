@@ -2,7 +2,7 @@ import React from 'react';
 import type {
   GuestOpenCodePluginOptionsUpdate,
   OpenCodePluginOptionsObject,
-} from '@openchamber/sdk';
+} from '@ling/sdk';
 
 import { toast } from '@/components/ui';
 import {
@@ -12,7 +12,7 @@ import {
 } from '@/lib/guests/opencode-plugin';
 import type { OpenCodePluginDeliveryState } from '@/lib/guests/types';
 import { useI18n } from '@/lib/i18n';
-import { subscribeOpenchamberEvents } from '@/lib/openchamberEvents';
+import { subscribeLingEvents } from '@/lib/lingEvents';
 import { reportSettingsSaveState } from '@/lib/persistence';
 
 type GuestOpenCodePluginOptionsState = {
@@ -81,7 +81,7 @@ export const useGuestOpenCodePluginOptions = (
     }
     setStatus('loading');
     void refresh();
-    return subscribeOpenchamberEvents((event) => {
+    return subscribeLingEvents((event) => {
       if (event.type === 'guests-changed' || event.type === 'event-stream-ready'
         || (event.type === 'guest-plugin-options-changed' && event.guestId === guestId)) {
         void refresh();

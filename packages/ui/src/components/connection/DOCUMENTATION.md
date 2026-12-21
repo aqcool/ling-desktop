@@ -8,11 +8,11 @@
 
 - It is the one place a dead server is reported. A session or directory read that fails while the app shows a cached copy keeps showing the copy; nothing per session or per directory offers a retry for a server that is down.
 - Health is read only while the connection is down, after a 6 s grace period, every 5 s while the screen shows, and never while the window is hidden. A connected app makes no health requests for it.
-- The verdict comes from OpenChamber's `/health`: no answer means OpenChamber is down (`server`); OpenCode not ready with `lastOpenCodeError` set means OpenCode is down (`opencode`); not ready without an error is a start or a restart, and shows nothing (the server reports no separate starting flag: `openCodeRunning` is false until OpenCode is ready). VS Code has no OpenChamber server, so OpenCode's own health decides there.
+- The verdict comes from ling's `/health`: no answer means ling is down (`server`); OpenCode not ready with `lastOpenCodeError` set means OpenCode is down (`opencode`); not ready without an error is a start or a restart, and shows nothing (the server reports no separate starting flag: `openCodeRunning` is false until OpenCode is ready). VS Code has no ling server, so OpenCode's own health decides there.
 - The Capacitor app without a configured server checks nothing: its server picker stays reachable.
 - A runtime switch while a check is in flight discards that answer and starts the new runtime's grace period.
 - Coming back to a hidden window with the connection down starts the grace period again, and an answer to a check the window left behind is discarded. A screen that already shows stays up and is rechecked at once.
-- The desktop window on its own local server never shows the screen while main is still starting that server. Main holds the window's requests to the server's address until it listens, so a health request then times out instead of being refused; until the server has answered once in this page, or main reported it already started when the page loaded (`__OPENCHAMBER_LOCAL_SERVER_STARTED__`), that timeout reads as starting. A startup that fails ends the app in main, so only a server that was up and went away shows the screen.
+- The desktop window on its own local server never shows the screen while main is still starting that server. Main holds the window's requests to the server's address until it listens, so a health request then times out instead of being refused; until the server has answered once in this page, or main reported it already started when the page loaded (`__LING_LOCAL_SERVER_STARTED__`), that timeout reads as starting. A startup that fails ends the app in main, so only a server that was up and went away shows the screen.
 - After a successful connection to this instance, one status notice appears beside the visible composer or in the window chrome. It never takes focus. The transcript and editor stay mounted. The notice goes away when the connection returns.
 - A different runtime clears the record of a successful connection. A route change within the same instance keeps it. Before the first connection the existing full recovery screen stays beside the sign-in gate. Mini Chat keeps its original cold start. Capacitor keeps its picker when there is no endpoint.
 - After the first connection, an unavailable health verdict disables chat submissions and visible Stop controls. A stream drop without a verdict keeps the normal send and retry path. The editor, local attachments and text selection remain available. Stop shortcuts and shared abort paths still attempt to stop the turn.
@@ -22,9 +22,9 @@
 
 ## Actions per runtime
 
-| Runtime | OpenCode down | OpenChamber down |
+| Runtime | OpenCode down | ling down |
 |---|---|---|
-| Desktop, local server | Restart OpenCode (server reload route) | Restart OpenChamber (`desktop_restart`) |
+| Desktop, local server | Restart OpenCode (server reload route) | Restart ling (`desktop_restart`) |
 | Desktop, remote host | Restart OpenCode, host switcher | Host switcher; nothing to restart from here |
 | Web, hosted mobile | Restart OpenCode | Check again only |
 | Capacitor | Restart OpenCode | Check again also probes the selected instance's routes |

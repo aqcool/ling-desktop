@@ -25,7 +25,7 @@ const componentLines = (): string => Object.values(uiBlockLibrary.toSpec().compo
 
 export const UI_BLOCKS_ASKING_GUIDANCE = [
   'Several independent decisions: ALWAYS a fenced block in your reply, never a tool. One uniquely titled Card per item, Button per option (value=item, primary=your pick). Answers and notes arrive together, possibly partial.',
-  'Quick clarification: question tool. A single decision on scope, approach or trade-offs: ALWAYS ask via openchamber_render({parameters:{ui,awaitAnswer:true}}); ui is an openui-lang string without fences. Use Choice; the form adds a note field (data.note).',
+  'Quick clarification: question tool. A single decision on scope, approach or trade-offs: ALWAYS ask via ling_render({parameters:{ui,awaitAnswer:true}}); ui is an openui-lang string without fences. Use Choice; the form adds a note field (data.note).',
   UI_BLOCK_EXAMPLES[1],
 ].join('\n');
 

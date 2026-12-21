@@ -32,7 +32,7 @@ const membershipSchema = z.object({
 const jsonValueSchema: z.ZodType<JsonValue> = z.lazy(() =>
   z.union([z.string(), z.number(), z.boolean(), z.null(), z.array(jsonValueSchema), z.record(z.string(), jsonValueSchema)]),
 );
-const openchamberSchema: z.ZodType<Metadata> = z.record(z.string(), jsonValueSchema);
+const lingSchema: z.ZodType<Metadata> = z.record(z.string(), jsonValueSchema);
 const membershipEnvelopeSchema = z.object({ multirun: membershipSchema });
 
 export type MultiRunMembership = z.infer<typeof membershipSchema>;
@@ -42,7 +42,7 @@ export const multiRunGroupKey = (group: MultiRunMembership['group'], groupSlug: 
   group.kind === 'id' ? JSON.stringify(['id', group.id]) : JSON.stringify(['legacy', group.scope, groupSlug]);
 
 export function getMultiRunMembership(session: Session): MultiRunMembership | null {
-  const envelope = parseMetadata(membershipEnvelopeSchema, session.metadata?.openchamber);
+  const envelope = parseMetadata(membershipEnvelopeSchema, session.metadata?.ling);
   return envelope.success && envelope.data.multirun.sessionID === session.id ? envelope.data.multirun : null;
 }
 
@@ -54,9 +54,9 @@ export function resolveMultiRunIdentity(
   session: Session,
   readLegacyDirectory: () => string | null | undefined,
 ): MultiRunIdentity | null {
-  const parsedOpenchamber = parseMetadata(openchamberSchema, session.metadata?.openchamber);
-  const openchamber = parsedOpenchamber.success ? parsedOpenchamber.data : null;
-  if (openchamber && Object.hasOwn(openchamber, 'multirun')) {
+  const parsedLing = parseMetadata(lingSchema, session.metadata?.ling);
+  const ling = parsedLing.success ? parsedLing.data : null;
+  if (ling && Object.hasOwn(ling, 'multirun')) {
     const membership = getMultiRunMembership(session);
     if (!membership) return null;
     const { group, groupSlug, runGroup, providerID, modelID, index, role, title, autoFusion } = membership;
@@ -65,7 +65,7 @@ export function resolveMultiRunIdentity(
       key: multiRunGroupKey(group, groupSlug),
     };
   }
-  if (session.parentID || openchamber?.kind === 'btw' || openchamber?.kind === 'review') return null;
+  if (session.parentID || ling?.kind === 'btw' || ling?.kind === 'review') return null;
   const title = parseMultiRunSessionTitle(session.title);
   if (!title) return null;
   const scope = normalizePath(readLegacyDirectory());
@@ -106,16 +106,16 @@ const membershipMetadata = (membership: MultiRunMembership): Metadata => {
 };
 
 export function withMultiRunMembership(session: Pick<Session, 'metadata'>, membership: MultiRunMembership): Metadata {
-  const parsed = openchamberSchema.safeParse(session.metadata?.openchamber);
-  const openchamber = parsed.success ? parsed.data : {};
+  const parsed = lingSchema.safeParse(session.metadata?.ling);
+  const ling = parsed.success ? parsed.data : {};
   return {
     ...session.metadata,
-    openchamber: { ...openchamber, multirun: membershipMetadata(membership) },
+    ling: { ...ling, multirun: membershipMetadata(membership) },
   };
 }
 
 export const multiRunMembershipPatch = (membership: MultiRunMembership): Metadata => ({
-  openchamber: { multirun: membershipMetadata(membership) },
+  ling: { multirun: membershipMetadata(membership) },
 });
 
 export function sameMultiRunIdentity(a: Session, b: Session): boolean {

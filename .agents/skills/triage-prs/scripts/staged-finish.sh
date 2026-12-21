@@ -120,7 +120,7 @@ case "$action" in
     trap 'rm -f "$receipt"' EXIT
     jq -e --argjson number "$number" --arg base "$base" --arg tree "$tree" --arg commit "$commit" \
       --arg subject "$subject" --arg author "$author" \
-      --arg repository "$owner/openchamber" --arg ref "$ref" --arg lease "$lease" \
+      --arg repository "$owner/ling" --arg ref "$ref" --arg lease "$lease" \
       '{reviewed, authorComment, closes, notes, declined} +
        {status: "PENDING_CI", number: $number, base: $base, tree: $tree, commit: $commit,
          subject: $subject, author: $author, source: {repository: $repository, ref: $ref, lease: $lease}}' \

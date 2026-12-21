@@ -31,7 +31,7 @@ const isGoalStatus = (value: unknown): value is SessionGoalStatus =>
 export function getSessionGoal(session: Pick<Session, 'metadata'> | null | undefined): SessionGoalPayload | null {
   const metadata = session?.metadata;
   if (!isRecord(metadata)) return null;
-  const namespace = metadata.openchamber;
+  const namespace = metadata.ling;
   if (!isRecord(namespace)) return null;
   const goal = namespace.goal;
   if (!isRecord(goal)) return null;

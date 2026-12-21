@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // OpenCode is pinned in three manifests: the UI's client in the root
 // package.json, the server the desktop app bundles in packages/electron, and the
-// server @openchamber/web bundles (the npm package and the Docker image, which
+// server @ling/web bundles (the npm package and the Docker image, which
 // builds packages/web). A bump that moves one and leaves another behind ships
 // two OpenCode versions. `scripts/check-opencode-pins.test.mjs` runs this
 // against the real tree, so a drift fails `bun run test`.

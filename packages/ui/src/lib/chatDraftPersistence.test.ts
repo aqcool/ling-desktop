@@ -14,14 +14,14 @@ const storage = getDeferredSafeStorage();
 
 describe('chatDraftPersistence', () => {
   beforeEach(() => {
-    storage.removeItem('openchamber.chatDrafts.v2');
+    storage.removeItem('ling.chatDrafts.v2');
   });
 
   test('never writes a share link\'s key to storage', () => {
     const identity = createChatDraftIdentity('runtime-a', '/repo-a', 'session-1')!;
     writeChatDraft(identity, 'see https://evil.test/p/AbCdEfGhIjKlMnOpQrStUv#Zm9vYmFyYmF6cXV4Zm9vYmFyYmF6cXV4Zm9vYmFyYmE now', []);
     expect(readChatDraft(identity).text).toBe('see https://evil.test/p/AbCdEfGhIjKlMnOpQrStUv now');
-    expect(storage.getItem('openchamber.chatDrafts.v2')).not.toContain('Zm9vYmFyYmF6cXV4Zm9vYmFyYmF6cXV4Zm9vYmFyYmE');
+    expect(storage.getItem('ling.chatDrafts.v2')).not.toContain('Zm9vYmFyYmF6cXV4Zm9vYmFyYmF6cXV4Zm9vYmFyYmE');
   });
 
   test('isolates drafts by runtime, directory, and session', () => {
@@ -70,14 +70,14 @@ describe('chatDraftPersistence', () => {
       writeChatDraft(identity, `draft-${index}`, []);
     }
 
-    const envelope = JSON.parse(storage.getItem('openchamber.chatDrafts.v2') ?? '{}') as { drafts?: object };
+    const envelope = JSON.parse(storage.getItem('ling.chatDrafts.v2') ?? '{}') as { drafts?: object };
     expect(Object.keys(envelope.drafts ?? {})).toHaveLength(50);
   });
 
   test('reuses a parsed envelope while the stored value is unchanged', () => {
     const identity = createChatDraftIdentity('runtime-cache', '/repo', 'session-1')!;
     const key = getChatDraftIdentityKey(identity);
-    storage.setItem('openchamber.chatDrafts.v2', JSON.stringify({
+    storage.setItem('ling.chatDrafts.v2', JSON.stringify({
       version: 2,
       drafts: { [key]: { text: 'cached', confirmedMentions: [], touchedAt: 1 } },
     }));

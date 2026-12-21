@@ -1,18 +1,18 @@
-import { accountRelayOrigin } from '@openchamber/account-core';
+import { accountRelayOrigin } from '@ling/account-core';
 import { z } from 'zod';
 import { resolveOpenCodeEnvConfig } from '../../server/lib/opencode/env-config.js';
 import type { JsonValue } from '../../server/lib/shared/json-values.js';
 
 const LAUNCH_SETTINGS = new Set([
   'NODE_BINARY',
-  'OPENCHAMBER_NODE_BINARY',
-  'OPENCHAMBER_BUN_BINARY',
-  'OPENCHAMBER_GIT_BINARY',
-  'OPENCHAMBER_WSL_BINARY',
+  'LING_NODE_BINARY',
+  'LING_BUN_BINARY',
+  'LING_GIT_BINARY',
+  'LING_WSL_BINARY',
   'OPENCODE_BINARY',
-  'OPENCHAMBER_DATA_DIR',
-  'OPENCHAMBER_CHATS_DIR',
-  'OPENCHAMBER_UI_PASSWORD_FILE',
+  'LING_DATA_DIR',
+  'LING_CHATS_DIR',
+  'LING_UI_PASSWORD_FILE',
   'OPENCODE_CONFIG',
   'OPENCODE_CONFIG_DIR',
   'OPENCODE_SERVER_DIR',
@@ -20,9 +20,9 @@ const LAUNCH_SETTINGS = new Set([
   'OPENCODE_HOSTNAME',
   'OPENCODE_PORT',
   'OPENCODE_SKIP_START',
-  'OPENCHAMBER_SKIP_OPENCODE_START',
-  'OPENCHAMBER_ACCOUNT_API_URL',
-  'OPENCHAMBER_ACCOUNT_RELAY_URL',
+  'LING_SKIP_OPENCODE_START',
+  'LING_ACCOUNT_API_URL',
+  'LING_ACCOUNT_RELAY_URL',
 ]);
 
 const SILENT = { warn: () => {}, error: () => {} };
@@ -48,7 +48,7 @@ const launchSettingsOf = (entries: [string, string | undefined][], platform: Nod
   for (const [name, value] of entries) {
     const setting = launchSettingName(name, platform);
     if (setting === null || value === undefined) continue;
-    if (setting === 'OPENCHAMBER_ACCOUNT_RELAY_URL') {
+    if (setting === 'LING_ACCOUNT_RELAY_URL') {
       settings.set(setting, value.trim() ? accountRelayOrigin('', value) ?? 'invalid' : '');
       continue;
     }

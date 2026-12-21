@@ -6,8 +6,8 @@ import test from 'node:test';
 import { installNativeElectron } from './test-support/native-electron.mjs';
 
 const directory = mkdtempSync(path.join(os.tmpdir(), 'oc-selection-'));
-const dataDirectory = process.env.OPENCHAMBER_DATA_DIR;
-process.env.OPENCHAMBER_DATA_DIR = directory;
+const dataDirectory = process.env.LING_DATA_DIR;
+process.env.LING_DATA_DIR = directory;
 const { handlers, electron: { clipboard }, hooks } = installNativeElectron({ directory });
 await import('../web/scripts/register-server-sources.mjs');
 const cwd = process.cwd();
@@ -22,16 +22,16 @@ try {
   hooks.deregister();
   delete globalThis.nativeElectronTestEdges;
   rmSync(directory, { recursive: true, force: true });
-  if (dataDirectory === undefined) delete process.env.OPENCHAMBER_DATA_DIR;
-  else process.env.OPENCHAMBER_DATA_DIR = dataDirectory;
+  if (dataDirectory === undefined) delete process.env.LING_DATA_DIR;
+  else process.env.LING_DATA_DIR = dataDirectory;
 }
-const invokeHandler = handlers.get('openchamber:invoke');
+const invokeHandler = handlers.get('ling:invoke');
 const createInvoke = (selection, platform = 'linux') => async (_window, command, args) => {
   const originalPlatform = process.platform;
   clipboard.selection = selection;
   Object.defineProperty(process, 'platform', { value: platform, configurable: true });
   try {
-    return await invokeHandler({ sender: { getURL: () => 'openchamber-ui://app/' } }, command, args);
+    return await invokeHandler({ sender: { getURL: () => 'ling-ui://app/' } }, command, args);
   } finally {
     Object.defineProperty(process, 'platform', { value: originalPlatform, configurable: true });
     delete clipboard.selection;

@@ -12,7 +12,7 @@ function state() {
 }
 
 async function audit(call, data, storage) {
-  const parent = s => s.parentID || s.metadata.openchamber.parentID
+  const parent = s => s.parentID || s.metadata.ling.parentID
   const children = data.sessions.filter(parent)
   const appearance = appearanceKeys.filter(key => Object.hasOwn(data.settings, key))
   const observed = await evaluate(call, (ids, keys) => {
@@ -34,7 +34,7 @@ async function audit(call, data, storage) {
       folders: Object.values(stores.useSessionFoldersStore.getState().foldersMap).flat().length,
       sessions: Array.from(index.entityById.keys()), active: index.activeSessions.length, archived: index.archivedSessions.length,
       tabs: JSON.parse(localStorage.getItem('session-tabs-store') || '{}').state?.tabIds?.length ?? 0,
-      sidebar: Object.keys(localStorage).filter(k => k.startsWith('oc.sessions.')).length,
+      sidebar: Object.keys(localStorage).filter(k => k.startsWith('ling.sessions.')).length,
       panels: Object.keys(ui.contextPanelByDirectory || {}).length,
       contextTabs: Object.values(ui.contextPanelByDirectory || {}).reduce((n, panel) => n + panel.tabs.length, 0),
       ui: JSON.parse(localStorage.getItem('ui-store') || '{}').state ?? {},

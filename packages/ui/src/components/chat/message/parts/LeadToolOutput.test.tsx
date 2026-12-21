@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { Window } from 'happy-dom';
 import React from 'react';
-import type { JsonValue } from '@openchamber/sdk';
+import type { JsonValue } from '@ling/sdk';
 
 const dom = new Window();
 Object.assign(globalThis, { window: dom, document: dom.document, CustomEvent: dom.CustomEvent, localStorage: dom.localStorage, HTMLElement: dom.HTMLElement, Event: dom.Event });

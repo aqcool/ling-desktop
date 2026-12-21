@@ -1,3 +1,5 @@
+export const APP_UPDATES_ENABLED = false;
+
 export type UpdateChannel = 'stable' | 'canary';
 
 export const isUpdateChannel = (value: string | null | undefined): value is UpdateChannel => (

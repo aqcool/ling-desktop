@@ -1,21 +1,21 @@
 import { z } from 'zod';
-import { fetchAccountHeads, fetchAccountPageDelivery, fetchPageInbox, fetchPageShare, postPageAnswer, type AccountCredential, type PageEndpoint, type SignedHead } from '@openchamber/account-core';
+import { fetchAccountHeads, fetchAccountPageDelivery, fetchPageInbox, fetchPageShare, postPageAnswer, type AccountCredential, type PageEndpoint, type SignedHead } from '@ling/account-core';
 
-import { OpenChamberControlError } from '../openchamber-control/error.js';
+import { LingControlError } from '../ling-control/error.js';
 
 const REQUEST_TIMEOUT_MS = 30_000;
 const UPLOAD_TIMEOUT_MS = 5 * 60_000;
 const MAX_STATE_BATCH = 50;
 
 const ACCOUNT_ENTERPRISE_ERROR = 'Sending pages to people\'s accounts is off in enterprise mode.';
-export const accountEnterpriseRefusal = () => new OpenChamberControlError(ACCOUNT_ENTERPRISE_ERROR, 403, { code: 'enterprise_mode' });
-export const accountDeliveryRefusal = () => new OpenChamberControlError(
+export const accountEnterpriseRefusal = () => new LingControlError(ACCOUNT_ENTERPRISE_ERROR, 403, { code: 'enterprise_mode' });
+export const accountDeliveryRefusal = () => new LingControlError(
   "Pages go to people by link with a PIN for now; sending to an account isn't available yet",
   403,
   { code: 'account_delivery_unavailable' },
 );
 export const RECIPIENT_DELIVERY_REFUSAL = "Pages can't go to this person's account; share a link with a PIN instead";
-export const recipientDeliveryRefusal = () => new OpenChamberControlError(RECIPIENT_DELIVERY_REFUSAL, 403, { code: 'delivery_not_allowed' });
+export const recipientDeliveryRefusal = () => new LingControlError(RECIPIENT_DELIVERY_REFUSAL, 403, { code: 'delivery_not_allowed' });
 
 const b64 = z.string().regex(/^[A-Za-z0-9_-]*$/);
 const bytes = (text: string) => new Uint8Array(Buffer.from(text, 'base64url'));
@@ -121,7 +121,7 @@ export const createAccountPagesClient = ({ relayFor, isEnterpriseMode, fetchImpl
   const api = (credential: AccountCredential, path: string) => `${credential.apiUrl.replace(/\/+$/, '')}${path}`;
   const relayOf = (credential: AccountCredential) => {
     const relay = relayFor(credential.apiUrl);
-    if (!relay) throw new OpenChamberControlError('Account pages require an HTTPS relay. Set OPENCHAMBER_ACCOUNT_RELAY_URL for this account API.', 503, { code: 'no_account_relay' });
+    if (!relay) throw new LingControlError('Account pages require an HTTPS relay. Set LING_ACCOUNT_RELAY_URL for this account API.', 503, { code: 'no_account_relay' });
     return relay;
   };
   const relay = (credential: AccountCredential, path: string) => `${relayOf(credential)}/a${path}`;

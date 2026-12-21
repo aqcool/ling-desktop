@@ -1,7 +1,7 @@
 import express from 'express';
 import { z } from 'zod';
 
-import { OpenChamberControlError } from '../openchamber-control/error.js';
+import { LingControlError } from '../ling-control/error.js';
 import type { RelayIdentity } from '../relay/identity.js';
 import type { Application, Request, Response } from '../shared/http-contracts.js';
 import { MACHINE_FILE_KEY_ROUTE, machineFileKeyProof, openMachineFilePayload, PROJECT_FILES_SEAL_PURPOSE, SEALED_PROJECT_FILES_ROUTE } from './file-seal.js';
@@ -71,7 +71,7 @@ export function registerSatelliteRoutes(app: Application, { satellites, hubOf, i
       await work(caller);
     }).catch((error: Error) => {
       if (error instanceof ProjectFilesError) res.status(error.statusCode).json({ error: error.message, code: error.code });
-      else if (error instanceof OpenChamberControlError && error.code === 'enterprise_mode') res.status(403).json({ error: error.message, code: error.code });
+      else if (error instanceof LingControlError && error.code === 'enterprise_mode') res.status(403).json({ error: error.message, code: error.code });
       else res.status(500).json({ error: error.message || 'The request could not be answered' });
     });
   };
@@ -139,7 +139,7 @@ export function registerSatelliteRoutes(app: Application, { satellites, hubOf, i
       if (worktree) pointRequestAt(req, worktree);
       next();
     }, (error: Error) => {
-      const statusCode = error instanceof OpenChamberControlError ? Number(error.statusCode) || 500 : 500;
+      const statusCode = error instanceof LingControlError ? Number(error.statusCode) || 500 : 500;
       res.status(statusCode).json({ error: error.message || 'The new worktree could not be made', code: 'satellite_worktree_failed' });
     });
   });

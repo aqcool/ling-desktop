@@ -1,0 +1,24 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'">
+<style>
+  :root { color-scheme: light dark; font: 13px -apple-system, system-ui; background: Canvas; color: CanvasText }
+  body { margin: 0; text-align: center; user-select: none; -webkit-app-region: drag }
+  h1 { font-size: 13px; margin: 0 68px; line-height: 38px; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; overflow: hidden }
+  button { border: 0; padding: 0; font: inherit; color: inherit; background: transparent; cursor: pointer; -webkit-app-region: no-drag }
+  #helper { display: grid; justify-items: center; gap: 10px; margin: 12px auto 0; font-weight: 500; cursor: grab }
+  #helper:active { cursor: grabbing }
+  img { width: 76px; height: 76px; border-radius: 22%; box-shadow: 0 2px 5px #0003 }
+  p { margin: 16px 20px 0; line-height: 19px; text-wrap: balance; white-space: pre-line }
+  footer { display: flex; justify-content: center; align-items: center; position: absolute; inset: auto 14px 20px; min-height: 32px; font-size: 12px; color: LinkText }
+  footer button { padding: 0 10px; text-wrap: balance }
+  footer button:hover { text-decoration: underline }
+  #finder { border-inline-start: 1px solid GrayText }
+</style>
+<h1></h1>
+<button id="helper" draggable="true"><img draggable="false" alt=""><bdi dir="ltr">Ling Computer Use.app</bdi></button>
+<p></p>
+<footer>
+  <button id="settings"><span aria-live="polite"></span> ↗</button>
+  <button id="finder"></button>
+</footer>

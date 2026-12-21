@@ -14,7 +14,7 @@ const key = (time) => {
 
 const tempDirs = [];
 const makeDataDir = () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-usage-history-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-usage-history-'));
   tempDirs.push(dir);
   return dir;
 };

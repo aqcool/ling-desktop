@@ -28,7 +28,7 @@ const create = (instance: StandInstance, directory: string, id: string, name: st
   });
 const drafts = async (instance: StandInstance) => (await instance.api<{ drafts: StoredDraft[] }>('/api/session-drafts')).drafts;
 const watchDraftChanges = async (instance: StandInstance) => {
-  const response = await fetch(`${instance.url}/api/openchamber/events`, { signal: AbortSignal.timeout(40_000) });
+  const response = await fetch(`${instance.url}/api/ling/events`, { signal: AbortSignal.timeout(40_000) });
   if (!response.ok || !response.body) throw new Error('The event stream is unavailable');
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
@@ -39,7 +39,7 @@ const watchDraftChanges = async (instance: StandInstance) => {
         const { done, value } = await reader.read();
         if (done) return false;
         text += decoder.decode(value, { stream: true });
-        if (text.includes('"openchamber:session-drafts-changed"')) return true;
+        if (text.includes('"ling:session-drafts-changed"')) return true;
       }
     },
     close: () => reader.cancel().catch(() => {}),
@@ -75,7 +75,7 @@ try {
   await fs.writeFile(path.join(a.dataDir, sourceFile), JSON.stringify(folderDisk));
   await eventually(async () => (await getFolders(b, pb.path))[0]?.name === 'Edited on disk', 'folder file edits sync without a manual round');
 
-  for (const instance of [a, b]) await instance.api('/api/openchamber-account/sync/kinds', { method: 'PUT', body: { folders: false } });
+  for (const instance of [a, b]) await instance.api('/api/ling-account/sync/kinds', { method: 'PUT', body: { folders: false } });
   await create(a, pa.path, 'twin-a', 'Same name', 'twin-session-a');
   await create(b, pb.path, 'twin-b', 'same name', 'twin-session-b');
   await b.api('/api/session-drafts/redirect-probe', {
@@ -88,7 +88,7 @@ try {
   };
   const draftChanges = await watchDraftChanges(b);
   try {
-    for (const instance of [a, b]) await instance.api('/api/openchamber-account/sync/kinds', { method: 'PUT', body: { folders: true } });
+    for (const instance of [a, b]) await instance.api('/api/ling-account/sync/kinds', { method: 'PUT', body: { folders: true } });
     await eventually(async () => joined(await getFolders(a, pa.path)) && joined(await getFolders(b, pb.path)), 'independently created same-name folders converge with both session lists', 30_000);
     check(await draftChanges.changed() && (await drafts(b))[0]?.targetFolderId === 'twin-a', 'a folder merge refreshes drafts that named the old folder');
   } finally { await draftChanges.close(); }
@@ -168,7 +168,7 @@ try {
   await stand.stop();
 }
 
-const enterprise = await startStand({ instances: 1, extraEnv: { OPENCHAMBER_ENTERPRISE_MODE: '1' } });
+const enterprise = await startStand({ instances: 1, extraEnv: { LING_ENTERPRISE_MODE: '1' } });
 try {
   const [instance] = enterprise.instances;
   if (!instance) throw new Error('An enterprise server is required');

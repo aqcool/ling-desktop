@@ -129,7 +129,7 @@ const readStopCursor = ({ open, migrationStateKey }: ImportV1SessionsOptions, co
 };
 
 export const importV1Sessions = async (options: ImportV1SessionsOptions) => {
-  const dataHome = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-v1-import-'));
+  const dataHome = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-v1-import-'));
   try {
     const copyPath = path.join(dataHome, 'opencode', 'opencode.db');
     fs.mkdirSync(path.dirname(copyPath), { recursive: true });

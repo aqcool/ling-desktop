@@ -26,7 +26,7 @@ describe('VS Code stash file counts', () => {
     { name: 'only tracked', tracked: true, untracked: false, staged: false, count: 1 },
     { name: 'a staged new file', tracked: false, untracked: false, staged: true, count: 1 },
   ])('counts stash files with $name', async ({ tracked, untracked, staged, count }) => {
-    const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-vscode-stash-'));
+    const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-vscode-stash-'));
     tempDirs.push(repo);
     runGit(repo, ['init', '-b', 'main']);
     runGit(repo, ['config', 'user.email', 'test@example.com']);

@@ -1,15 +1,15 @@
 ---
 title: Connecter un appareil
-description: Associez l'application mobile OpenChamber à votre ordinateur avec un code QR à usage unique.
+description: Associez l'application mobile ling à votre ordinateur avec un code QR à usage unique.
 ---
 
 # Connecter un appareil
 
-Scannez un code QR à usage unique pour donner à l'[application mobile OpenChamber](/fr/mobile/) l'accès à votre ordinateur. Pour connecter un autre ordinateur OpenChamber, [utilisez un lien d'association](/fr/remote-instances/#ajouter-par-lien-dassociation).
+Scannez un code QR à usage unique pour donner à l'[application mobile ling](/fr/mobile/) l'accès à votre ordinateur. Pour connecter un autre ordinateur ling, [utilisez un lien d'association](/fr/remote-instances/#ajouter-par-lien-dassociation).
 
 ## Associer un appareil
 
-1. Sur l'ordinateur qui exécute OpenChamber, ouvrez **Paramètres › Machines › Qui peut utiliser cet ordinateur**, appuyez sur **Utiliser cet ordinateur depuis un téléphone ou un autre ordinateur** et choisissez **Téléphone (code QR)** pour obtenir un code QR.
+1. Sur l'ordinateur qui exécute ling, ouvrez **Paramètres › Machines › Qui peut utiliser cet ordinateur**, appuyez sur **Utiliser cet ordinateur depuis un téléphone ou un autre ordinateur** et choisissez **Téléphone (code QR)** pour obtenir un code QR.
 2. Donnez un nom à l'appareil (par exemple *Mon iPhone*) pour le reconnaître plus tard.
 3. Choisissez où vous utiliserez l'appareil :
    - **Cet ordinateur uniquement** — pour les applications qui tournent sur cette même machine
@@ -40,18 +40,18 @@ Si le serveur tourne sans interface (aucune UI ouverte), créez un lien de conne
 Pour un appareil sur le même réseau :
 
 ```bash
-openchamber connect-url --port 3000 --qr
+ling connect-url --port 3000 --qr
 ```
 
 Pour un appareil qui doit se connecter **de partout** — l'équivalent de **Partout** dans la boîte de dialogue :
 
 ```bash
-openchamber connect-url --relay --qr
+ling connect-url --relay --qr
 ```
 
 Un lien `--relay` contient les deux itinéraires, comme celui de la boîte de dialogue : l'appareil se connecte directement par votre réseau local quand il peut joindre le serveur, et se rabat sur le [Relais privé](/fr/private-relay/) en déplacement. Le relais démarre tout seul : une instance en cours d'exécution prend le lien en compte en moins d'une minute, une instance arrêtée à son prochain lancement.
 
-> L'itinéraire direct ne fonctionne que si le serveur écoute réellement sur votre réseau. Par défaut, OpenChamber n'écoute que sur la machine elle-même — lancez-le avec `--lan` pour le rendre joignable en Wi-Fi. La commande vous avertit (`[LAN_UNREACHABLE]`) quand l'itinéraire direct du lien ne sera pas utilisable depuis d'autres appareils ; un lien `--relay` fonctionne quand même, simplement toujours via le relais.
+> L'itinéraire direct ne fonctionne que si le serveur écoute réellement sur votre réseau. Par défaut, ling n'écoute que sur la machine elle-même — lancez-le avec `--lan` pour le rendre joignable en Wi-Fi. La commande vous avertit (`[LAN_UNREACHABLE]`) quand l'itinéraire direct du lien ne sera pas utilisable depuis d'autres appareils ; un lien `--relay` fonctionne quand même, simplement toujours via le relais.
 
 Le lien et le code QR affichés fonctionnent exactement comme ceux de la boîte de dialogue des paramètres : usage unique, expiration, révocables.
 

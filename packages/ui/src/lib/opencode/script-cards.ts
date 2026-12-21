@@ -15,17 +15,17 @@ export function scriptCards(part: ToolPart): ToolPart[] {
     for (const item of calls) {
         const row = object(item);
         const metadata = object(row?.metadata);
-        const callID = optionalText.parse(metadata?.openchamberCallID);
+        const callID = optionalText.parse(metadata?.lingCallID);
         if (!row || !metadata || !callID) continue;
         const tool = row.tool;
-        if (tool !== 'openchamber_render' && tool !== 'openchamber_secret'
-            && tool !== 'openchamber_image' && tool !== 'openchamber_workflow') continue;
+        if (tool !== 'ling_render' && tool !== 'ling_secret'
+            && tool !== 'ling_image' && tool !== 'ling_workflow') continue;
         const input = object(row.input) ?? {};
         const { start } = parent.time;
         const time = { start, end: parent.status === 'running' ? start : parent.time.end };
         let state: ToolState;
         if (row.status === 'completed') {
-            const result = object(metadata.openchamber);
+            const result = object(metadata.ling);
             const output = result && (result.images || result.runId)
                 ? JSON.stringify({ ok: result.ok, action: result.action, data: result }) : '';
             state = { status: 'completed', input, metadata, time, output };

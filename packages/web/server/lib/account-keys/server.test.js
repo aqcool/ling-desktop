@@ -1,8 +1,8 @@
 import { EventEmitter } from 'node:events';
 import { describe, expect, it, vi } from 'vitest';
 
-import { createAccountChannels } from '../openchamber-account/channel.js';
-import { attachAccountWake } from '../openchamber-account/server.js';
+import { createAccountChannels } from '../ling-account/channel.js';
+import { attachAccountWake } from '../ling-account/server.js';
 import { accountKeysChannel } from './server.js';
 
 const setup = () => {

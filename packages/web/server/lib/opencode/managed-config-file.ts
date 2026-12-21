@@ -43,13 +43,13 @@ export interface ManagedConfigDependencies {
   instanceDir: string;
   dataDir?: string;
   env?: NodeJS.ProcessEnv;
-  agentToolRuntime?: Pick<ReturnType<typeof createAgentToolRuntime>, 'materializePlugin' | 'createChildEnv'> & Partial<Pick<ReturnType<typeof createAgentToolRuntime>, 'ensureBridgeCredentials'>> | null;
+  agentToolRuntime?: Pick<ReturnType<typeof createAgentToolRuntime>, 'materializePlugin' | 'createChildEnv'> & Partial<Pick<ReturnType<typeof createAgentToolRuntime>, 'ensureBridgeCredentials' | 'hasComputer'>> | null;
   limitFailoverRuntime?: { materializePlugin: (instanceDir?: string) => Promise<string> } | null;
   readSettings: () => ManagedConfigSettings | null | Promise<ManagedConfigSettings | null>;
   listExtensionSkillDirectories?: () => Promise<string[]>;
   listExtensionPluginDirectories?: () => Promise<string[]>;
   listExtensionPlugins?: () => Promise<ManagedPluginEntry[]>;
-  openchamberVersion?: string;
+  lingVersion?: string;
   materializeAuthoringCommands?: (targetDir: string) => Promise<Record<string, { description: string; template: string }>>;
   readPluginDenials?: () => Array<{ action: string; resource: string; effect: string }>;
   getOpenCodePluginDelivery?: () => OpenCodePluginDelivery;
@@ -93,18 +93,18 @@ export const createManagedConfigRuntime = ({
   listExtensionSkillDirectories = async () => [],
   listExtensionPluginDirectories = async () => [],
   listExtensionPlugins,
-  openchamberVersion,
+  lingVersion,
   materializeAuthoringCommands = async () => ({}),
   readPluginDenials = () => [],
   getOpenCodePluginDelivery,
   getOpenCodePluginSecretSupport,
 }: ManagedConfigDependencies) => {
-  const spacePermissionDefaultFile = env.OPENCHAMBER_SPACE_PERMISSION_DEFAULT_FILE;
+  const spacePermissionDefaultFile = env.LING_SPACE_PERMISSION_DEFAULT_FILE;
   const permissionLimitFiles = spacePermissionDefaultFile ? [...policyFilePaths(), spacePermissionDefaultFile] : undefined;
   let managedDir = instanceDir;
 
   const materializeAuthoring = async (targetDir: string) => {
-    const extension = await materializeAuthoringSkill({ fsPromises, instanceDir: targetDir, openchamberVersion });
+    const extension = await materializeAuthoringSkill({ fsPromises, instanceDir: targetDir, lingVersion });
     const commands = { [EXTENSION_AUTHORING_COMMAND]: extension.command, ...await materializeAuthoringCommands(targetDir) };
     return { skillsRoot: extension.skillsRoot, commands };
   };
@@ -165,7 +165,7 @@ export const createManagedConfigRuntime = ({
 
     const directories = [];
     let permissions: ReturnType<typeof managedPermissionRules> = [];
-    if (agentToolRuntime && (includeControl || includeSchedule || includeWeb || includeMemory || includeKnowledge || includeNotify || includeRender || includeImage || includeSecret || includeUsage || includeTerminal || includeActions || includeWorkflow)) {
+    if (agentToolRuntime && (agentToolRuntime.hasComputer || includeControl || includeSchedule || includeWeb || includeMemory || includeKnowledge || includeNotify || includeRender || includeImage || includeSecret || includeUsage || includeTerminal || includeActions || includeWorkflow)) {
       directories.push(await agentToolRuntime.materializePlugin({ includeControl, includeSchedule, includeWeb, includeMemory, includeKnowledge, includeNotify, includeRender, includeShare, includeImage, includeSecret, includeUsage, includeTerminal, includeActions, includeWorkflow }, targetDir));
       permissions = managedPermissionRules({ includeControl, includeWorkflow });
     }
@@ -261,7 +261,7 @@ export const createManagedConfigRuntime = ({
     const childEnv: Record<string, string> = agentToolRuntime ? agentToolRuntime.createChildEnv() : {};
     if (dataDir && getOpenCodePluginSecretSupport?.() !== false) {
       childEnv[PLUGIN_SECRETS_DIR_ENV] = dataDir;
-      if (env.OPENCHAMBER_PLUGIN_KEY_FILE !== undefined) childEnv.OPENCHAMBER_PLUGIN_KEY_FILE = env.OPENCHAMBER_PLUGIN_KEY_FILE;
+      if (env.LING_PLUGIN_KEY_FILE !== undefined) childEnv.LING_PLUGIN_KEY_FILE = env.LING_PLUGIN_KEY_FILE;
     }
     if (ownsConfigFile()) {
       await writeLatestConfigFile();

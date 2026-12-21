@@ -22,11 +22,11 @@ const NO_MAP_CHANGES = { features: new Set(), names: new Set() }
 const pick = (selector, files, mapChanges = NO_MAP_CHANGES) => Object.fromEntries(selector.explain(files, mapChanges).map((entry) => [entry.file, { reason: entry.reason, features: entry.features }]))
 
 test("settings scenarios are selected for the code that applies their choices", () => {
-  const settings = JSON.parse(readFileSync(new URL("./zones/openchamber.json", import.meta.url), "utf8"))
+  const settings = JSON.parse(readFileSync(new URL("./zones/ling.json", import.meta.url), "utf8"))
   const cases = [
-    ["packages/ui/src/contexts/ThemeSystemContext.tsx", "openchamber.themes"],
-    ["packages/ui/src/components/chat/composer/keyboardPolicy.ts", "openchamber.chat"],
-    ["packages/ui/src/components/chat/composer/input/createComposerKeyHandler.ts", "openchamber.chat"],
+    ["packages/ui/src/contexts/ThemeSystemContext.tsx", "ling.themes"],
+    ["packages/ui/src/components/chat/composer/keyboardPolicy.ts", "ling.chat"],
+    ["packages/ui/src/components/chat/composer/input/createComposerKeyHandler.ts", "ling.chat"],
   ]
   const tree = Object.fromEntries(cases.map(([file]) => [file, ""]))
   const selector = createSelector([settings], memoryFiles(tree))
@@ -64,11 +64,11 @@ test("specifiers resolve through the app's aliases, extensions and index files",
   const isFile = (file) => tree.has(file)
   const from = "packages/ui/src/components/X.tsx"
   assert.equal(resolveImport("@/stores/useThing", from, isFile), "packages/ui/src/stores/useThing.ts")
-  assert.equal(resolveImport("@openchamber/ui/lib/dir", from, isFile), "packages/ui/src/lib/dir/index.ts")
+  assert.equal(resolveImport("@ling/ui/lib/dir", from, isFile), "packages/ui/src/lib/dir/index.ts")
   assert.equal(resolveImport("@/only-web", "packages/web/src/main.tsx", isFile), "packages/web/src/only-web.tsx")
   assert.equal(resolveImport("../stores/useThing.js", from, isFile), "packages/ui/src/stores/useThing.ts")
   assert.equal(resolveImport("./a.js", "packages/web/server/lib/b.js", isFile), "packages/web/server/lib/a.js")
-  assert.equal(resolveImport("@openchamber/sdk", from, isFile), "packages/sdk/src/index.ts")
+  assert.equal(resolveImport("@ling/sdk", from, isFile), "packages/sdk/src/index.ts")
   assert.equal(resolveImport("react", from, isFile), null)
 })
 

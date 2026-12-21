@@ -23,8 +23,8 @@ import {
   type GuestWorkflowRunsSubscription,
   GUEST_SESSION_AGENT_MAX,
   GUEST_SESSION_MODEL_MAX,
-  OPENCHAMBER_SDK_API_VERSION,
-  OPENCHAMBER_SDK_CHANNEL,
+  LING_SDK_API_VERSION,
+  LING_SDK_CHANNEL,
   type AttachIssueRequest,
   type GuestItem,
   type GuestModelRef,
@@ -57,8 +57,8 @@ import {
   type ToastRequest,
   type GuestNotifyRequest,
   type GuestTrackerRequest,
-} from '@openchamber/sdk';
-import { guestTrackerEnvelopeSchema, guestTrackerRequestSchema, guestTrackerResultSchema } from '@openchamber/sdk/schemas';
+} from '@ling/sdk';
+import { guestTrackerEnvelopeSchema, guestTrackerRequestSchema, guestTrackerResultSchema } from '@ling/sdk/schemas';
 
 import type { GuestFileProxyResult, GuestFileRequest } from '@/lib/guests/files';
 import type { GuestGenerateProxyResult } from '@/lib/guests/generate';
@@ -121,7 +121,7 @@ type HostBridgeEffects = {
   request: (request: GuestRequest) => Promise<GuestRequestProxyResult>;
   serviceRequest: (request: GuestServiceRequest) => Promise<GuestServiceProxyResult>;
   serviceStatus: () => Promise<
-    | { ok: true; result: { status: import('@openchamber/sdk').ServiceStatus } }
+    | { ok: true; result: { status: import('@ling/sdk').ServiceStatus } }
     | { ok: false; code: HostRequestErrorCode; message: string }
   >;
   trackerRead: (request: GuestTrackerRequest) => Promise<GuestTrackerProxyResult>;
@@ -147,50 +147,50 @@ type HostBridgeEffects = {
 };
 
 const buildReadyMessage = (payload: HostReadyContext): HostMessage => ({
-  channel: OPENCHAMBER_SDK_CHANNEL,
-  v: OPENCHAMBER_SDK_API_VERSION,
+  channel: LING_SDK_CHANNEL,
+  v: LING_SDK_API_VERSION,
   type: 'ready',
   payload,
 });
 
 const buildDirectoryMessage = (directory: string | null): HostMessage => ({
-  channel: OPENCHAMBER_SDK_CHANNEL,
-  v: OPENCHAMBER_SDK_API_VERSION,
+  channel: LING_SDK_CHANNEL,
+  v: LING_SDK_API_VERSION,
   type: 'directory',
   payload: { directory },
 });
 
 export const buildSessionMessage = (session: SessionSnapshot | null): HostMessage => ({
-  channel: OPENCHAMBER_SDK_CHANNEL,
-  v: OPENCHAMBER_SDK_API_VERSION,
+  channel: LING_SDK_CHANNEL,
+  v: LING_SDK_API_VERSION,
   type: 'session',
   payload: { session },
 });
 
 const buildConnectionMessage = (connection: GuestConnection): HostMessage => ({
-  channel: OPENCHAMBER_SDK_CHANNEL,
-  v: OPENCHAMBER_SDK_API_VERSION,
+  channel: LING_SDK_CHANNEL,
+  v: LING_SDK_API_VERSION,
   type: 'connection',
   payload: { connection },
 });
 
 const buildSettingsMessage = (settings: GuestSettings): HostMessage => ({
-  channel: OPENCHAMBER_SDK_CHANNEL,
-  v: OPENCHAMBER_SDK_API_VERSION,
+  channel: LING_SDK_CHANNEL,
+  v: LING_SDK_API_VERSION,
   type: 'settings',
   payload: { settings },
 });
 
 export const buildOpenCodePluginOptionsMessage = (payload: GuestOpenCodePluginOptionsSnapshot): HostMessage => ({
-  channel: OPENCHAMBER_SDK_CHANNEL,
-  v: OPENCHAMBER_SDK_API_VERSION,
+  channel: LING_SDK_CHANNEL,
+  v: LING_SDK_API_VERSION,
   type: 'opencode-plugin-options',
   payload,
 });
 
 export const buildItemMessage = (item: GuestItem | null): HostMessage => ({
-  channel: OPENCHAMBER_SDK_CHANNEL,
-  v: OPENCHAMBER_SDK_API_VERSION,
+  channel: LING_SDK_CHANNEL,
+  v: LING_SDK_API_VERSION,
   type: 'item',
   payload: { item },
 });
@@ -204,23 +204,23 @@ export const pushGuestHostState = (post: (message: HostMessage) => void, ready: 
 };
 
 export const buildResolveMessage = (id: string, command: string, args: string): HostMessage => ({
-  channel: OPENCHAMBER_SDK_CHANNEL,
-  v: OPENCHAMBER_SDK_API_VERSION,
+  channel: LING_SDK_CHANNEL,
+  v: LING_SDK_API_VERSION,
   type: 'resolve',
   id,
   payload: { command, args },
 });
 
 export const buildGenerateLateMessage = (result: LateGenerateResult): HostMessage => ({
-  channel: OPENCHAMBER_SDK_CHANNEL,
-  v: OPENCHAMBER_SDK_API_VERSION,
+  channel: LING_SDK_CHANNEL,
+  v: LING_SDK_API_VERSION,
   type: 'generate-late',
   payload: result,
 });
 
 export const buildSessionLifecycleMessage = (event: SessionLifecycleEvent): HostMessage => ({
-  channel: OPENCHAMBER_SDK_CHANNEL,
-  v: OPENCHAMBER_SDK_API_VERSION,
+  channel: LING_SDK_CHANNEL,
+  v: LING_SDK_API_VERSION,
   type: 'session-lifecycle',
   payload: event,
 });
@@ -277,8 +277,8 @@ export const toGuestSessionSnapshot = (
 export const okResult = (id: string, payload?: HostResultPayload): HostMessage => {
   if (payload) {
     return {
-      channel: OPENCHAMBER_SDK_CHANNEL,
-      v: OPENCHAMBER_SDK_API_VERSION,
+      channel: LING_SDK_CHANNEL,
+      v: LING_SDK_API_VERSION,
       type: 'result',
       id,
       ok: true,
@@ -286,8 +286,8 @@ export const okResult = (id: string, payload?: HostResultPayload): HostMessage =
     };
   }
   return {
-    channel: OPENCHAMBER_SDK_CHANNEL,
-    v: OPENCHAMBER_SDK_API_VERSION,
+    channel: LING_SDK_CHANNEL,
+    v: LING_SDK_API_VERSION,
     type: 'result',
     id,
     ok: true,
@@ -295,8 +295,8 @@ export const okResult = (id: string, payload?: HostResultPayload): HostMessage =
 };
 
 export const errorResult = (id: string, error: string, code: HostRequestErrorCode = 'HOST_REJECTED'): HostMessage => ({
-  channel: OPENCHAMBER_SDK_CHANNEL,
-  v: OPENCHAMBER_SDK_API_VERSION,
+  channel: LING_SDK_CHANNEL,
+  v: LING_SDK_API_VERSION,
   type: 'result',
   id,
   ok: false,

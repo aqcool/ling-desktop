@@ -17,8 +17,6 @@ const Counter: React.FC = () => <span data-id="counter">{useDurationTickerNow(tr
 
 const SpinnerProbe: React.FC = () => <span data-id="spinner">{useSpinnerPhase(true, 8)}</span>;
 
-const FastSpinnerProbe: React.FC = () => <span data-id="fast">{useSpinnerPhase(true, 8, true)}</span>;
-
 const classOf = (id: string) => host.querySelector(`[data-id="${id}"]`)?.className ?? null;
 
 const textOf = (id: string) => host.querySelector(`[data-id="${id}"]`)?.textContent;
@@ -119,31 +117,17 @@ test('waiting indicators and live counters share one 1 s timer', async () => {
   setInterval.mockRestore();
 });
 
-test('a fast spinner steps ten times a second from a 100 ms timer while blinks keep their 1 s rhythm', async () => {
+test('the clock returns to a second when the last spinner leaves', async () => {
   const setInterval = spyOn(window, 'setInterval');
-  await render(<><FastSpinnerProbe /><Indicator id="blink" /></>);
-  expect(textOf('fast')).toBe('0');
-
-  await advance(300);
-  expect(textOf('fast')).toBe('3');
-  expect(classOf('blink')).toBe('');
-
-  await advance(700);
-  expect(textOf('fast')).toBe('2');
+  const view = (spinning: boolean) => <><Indicator id="blink" />{spinning && <SpinnerProbe />}</>;
+  await render(view(true));
+  await advance(1000);
+  expect(textOf('spinner')).toBe('4');
   expect(classOf('blink')).toBe('waiting-dim');
-  expect(setInterval.mock.calls.map((call) => call[1])).toEqual([100]);
-  setInterval.mockRestore();
-});
-
-test('a fast and a regular spinner share one 50 ms timer and each keeps its own step rate', async () => {
-  const setInterval = spyOn(window, 'setInterval');
-  await render(<><FastSpinnerProbe /><SpinnerProbe /></>);
-
-  await advance(500);
-  expect([textOf('fast'), textOf('spinner')]).toEqual(['5', '2']);
-  await advance(500);
-  expect([textOf('fast'), textOf('spinner')]).toEqual(['2', '4']);
-  expect(setInterval.mock.calls.map((call) => call[1])).toEqual([100, 50]);
+  await render(view(false));
+  await advance(1000);
+  expect(classOf('blink')).toBe('');
+  expect(setInterval.mock.calls.map((call) => call[1])).toEqual([1000, 250, 1000]);
   setInterval.mockRestore();
 });
 

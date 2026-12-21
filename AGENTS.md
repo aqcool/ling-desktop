@@ -1,8 +1,8 @@
-# OpenChamber Agent Guide
+# ling Agent Guide
 
 ## Purpose
 
-OpenChamber provides shared web, desktop, VS Code, hosted-mobile, and native-mobile UI surfaces for OpenCode.
+ling provides shared web, desktop, VS Code, hosted-mobile, and native-mobile UI surfaces for OpenCode.
 
 This file contains only always-on repository rules and routing. Detailed workflows belong to project skills and module documentation.
 
@@ -13,7 +13,7 @@ These steps are mandatory. Before editing, you **MUST**:
 1. Follow this root guide.
 2. Load every project skill whose `description` matches the change, and every
    reference those skills require. Any source change starts with
-   `openchamber-change-discipline`.
+   `ling-change-discipline`.
 3. Read the nearest `DOCUMENTATION.md` (under `packages/**`) for each module you
    change, and the package `README.md` for package-level work.
 4. Follow local code and test precedent.
@@ -23,21 +23,21 @@ Do not start editing before every matching skill and required reference is read.
 
 ## Working a Change
 
-Every fix and feature goes through these steps, in order. What counts as proof, and where to run each kind of change, is in `openchamber-change-discipline` (*Proof*, *Where to run it*).
+Every fix and feature goes through these steps, in order. What counts as proof, and where to run each kind of change, is in `ling-change-discipline` (*Proof*, *Where to run it*).
 
 1. **Reproduce.** Make the failure happen the way a user hits it, in the runtime that runs the code; for a feature, see what that runtime does today where the feature goes. Unreproduced goes to the report with what you tried before any fix.
 2. **Fix the cause.** The smallest change that removes it. A correctness problem you trip over is fixed in the same change when the fix is small, wherever it sits; one that would visibly grow the change or needs a maintainer decision goes to the report or its own pull request.
 3. **Prove it.** Run the same reproduction and watch it pass. A case you noticed and did not run is unfinished work, never a line in the report. The reply says the proof in a clause, as `communication-style` (*Replies in a session*) describes.
-4. **Second look.** The `review-changes` agent on the diff (`.opencode/agent/review-changes.md`), or a reviewer on another model where your tool has no such agent; one-line and text-only edits go without. Answer findings per `openchamber-change-discipline` (*Answering Review Findings*).
+4. **Second look.** The `review-changes` agent on the diff (`.opencode/agent/review-changes.md`), or a reviewer on another model where your tool has no such agent; one-line and text-only edits go without. Answer findings per `ling-change-discipline` (*Answering Review Findings*).
 5. **Hand off.** The working tree for the person you work with, or a pull request (*Pull Request Handoff*).
 
 ## Runtime Boundaries
 
 - `packages/ui`: shared React UI, state, sync, and runtime contracts.
-- `packages/web`: web surfaces, OpenChamber server, managed/external OpenCode lifecycle, and CLI.
+- `packages/web`: web surfaces, ling server, managed/external OpenCode lifecycle, and CLI.
 - `packages/electron`: native desktop shell and privileged Electron boundary.
 - `packages/vscode`: extension host, webview, and runtime bridge.
-- `packages/mobile`: Capacitor iOS/Android shell; bundles the mobile web surface and connects to an existing OpenChamber server.
+- `packages/mobile`: Capacitor iOS/Android shell; bundles the mobile web surface and connects to an existing ling server.
 - `packages/docs`: product documentation; not a Bun workspace.
 - `packages/sdk`: guest contract for third-party panels. Manifest parse, iframe envelope, `connectHost`. Host and guest import from here; do not copy these types into `packages/ui`.
 - `packages/extensions`: app-owned SDK extensions and their build registry, not a Bun workspace. See its `DOCUMENTATION.md` for trust, packaging, and migration rules.
@@ -54,7 +54,7 @@ Shared contracts must define intentional behavior for every applicable runtime: 
 - Never add or log secrets, bearer tokens, pairing credentials, or sensitive user data.
 - Launch Google Chrome for automation with `--disable-features=MacAppCodeSignClone` (`scripts/perf/cdp.mjs` does). Without it each launch on macOS copies the 1.4 GB app into `$TMPDIR`, and a killed browser leaves the copy.
 - Preserve unrelated worktree changes.
-- Several agent sessions often work in the same checkout at once. Never `git stash` to compare against a clean tree or to test something: a stash takes every session's uncommitted work, and a session writing to a stashed file meanwhile makes the pop fail. Compare in a detached worktree instead (`git worktree add --detach /tmp/<name> HEAD`, then `bun install --frozen-lockfile` in it, a few seconds from Bun's cache). Do not symlink this checkout's `node_modules` into it: the workspace links inside (`packages/*/node_modules/@openchamber/*`) resolve back to this checkout, so tests there quietly mix both trees' code, and the source resolver refuses the foreign files.
+- Several agent sessions often work in the same checkout at once. Never `git stash` to compare against a clean tree or to test something: a stash takes every session's uncommitted work, and a session writing to a stashed file meanwhile makes the pop fail. Compare in a detached worktree instead (`git worktree add --detach /tmp/<name> HEAD`, then `bun install --frozen-lockfile` in it, a few seconds from Bun's cache). Do not symlink this checkout's `node_modules` into it: the workspace links inside (`packages/*/node_modules/@ling/*`) resolve back to this checkout, so tests there quietly mix both trees' code, and the source resolver refuses the foreign files.
 - `changelog/` is read-only, and a fix, feature, or merged PR lands without a changelog line. Release notes are written only when the maintainer asks to update the changelog, through the `update-changelog` skill.
 - Enforce security and correctness in core/runtime logic, not only UI visibility or prompts.
 
@@ -82,9 +82,9 @@ implementation skills unless a specialized subsystem has to be interpreted.
 
 ## Validation
 
-- Use `package.json` scripts as the command source of truth. Which checks a change needs is in `openchamber-change-discipline`.
+- Use `package.json` scripts as the command source of truth. Which checks a change needs is in `ling-change-discipline`.
 - The default pre-commit gate for source changes is `bun run check:changed`. An explicit local check policy for the current branch and operation takes precedence over default commands in this guide, skills and module docs. It leaves the proof requirements intact. Fix the new findings; the pre-existing backlog stays out of scope unless the task is that cleanup. Never silence a rule, weaken severity, or launder types to make a check pass.
-- A correction becomes a check. When the maintainer or a reviewer corrects how code is written, the fix includes a lint rule (`tools/oxlint/openchamber`) that catches the same thing next time, with the reason in the rule's message; when the correction is about what the code does, the check is a test of that behavior (`openchamber-change-discipline`, *Test Design*), never a test that reads source as text. A line in a skill is for what no check can decide.
+- A correction becomes a check. When the maintainer or a reviewer corrects how code is written, the fix includes a lint rule (`tools/oxlint/ling`) that catches the same thing next time, with the reason in the rule's message; when the correction is about what the code does, the check is a test of that behavior (`ling-change-discipline`, *Test Design*), never a test that reads source as text. A line in a skill is for what no check can decide.
 
 ## Pull Request Handoff
 

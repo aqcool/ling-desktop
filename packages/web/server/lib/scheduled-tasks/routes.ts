@@ -1,10 +1,10 @@
 import { asNonEmptyString } from '../shared/guards.js';
 import { randomUUID } from 'node:crypto';
-import { controlErrorFields } from '../openchamber-control/error.js';
+import { controlErrorFields } from '../ling-control/error.js';
 import { hubServerIdOfRequest, wantsOwnState, markOwnOriginClient } from '../upstreams/own-origin.js';
 import { registerToolView } from '../nodes/tool-view.js';
 import { areRemoteMachinesBlocked } from '../enterprise-mode.js';
-import type { ControlErrorFields } from '../openchamber-control/error.js';
+import type { ControlErrorFields } from '../ling-control/error.js';
 import type { Application, Request, Response } from '../shared/http-contracts.js';
 import type { createScheduledTasksRuntime } from './runtime.js';
 import type { createProjectConfigRuntime } from '../projects/project-config.js';
@@ -12,14 +12,14 @@ import type { ScheduledTaskServiceDependencies } from './service.js';
 import type { createNotificationEmitterRuntime } from '../notifications/emitter-runtime.js';
 
 export interface ScheduledTaskEventClient extends Response {
-  openchamberBrowserCapable?: boolean;
-  openchamberConnectionId?: string;
+  lingBrowserCapable?: boolean;
+  lingConnectionId?: string;
 }
 
 export interface ScheduledTaskRouteDependencies extends ScheduledTaskServiceDependencies {
   projectConfigRuntime: ReturnType<typeof createProjectConfigRuntime>;
   scheduledTasksRuntime: ReturnType<typeof createScheduledTasksRuntime>;
-  getOpenChamberEventClients: () => Set<ScheduledTaskEventClient>;
+  getLingEventClients: () => Set<ScheduledTaskEventClient>;
   writeSseEvent: ReturnType<typeof createNotificationEmitterRuntime>['writeSseEvent'];
   readWaitingPages: (sessionId: string) => readonly { id: string; sessionID: string; title: string }[];
   scheduledTaskService?: ReturnType<typeof createScheduledTaskService>;
@@ -55,7 +55,7 @@ const parseTaskID = (req: Request) => asNonEmptyString(req?.params?.taskId);
 export const registerScheduledTaskRoutes = (app: Application, dependencies: ScheduledTaskRouteDependencies) => {
   const {
     scheduledTasksRuntime,
-    getOpenChamberEventClients,
+    getLingEventClients,
     writeSseEvent,
     readWaitingPages,
     scheduledTaskService = createScheduledTaskService(dependencies),
@@ -210,7 +210,7 @@ export const registerScheduledTaskRoutes = (app: Application, dependencies: Sche
     }
   });
 
-  app.get('/api/openchamber/scheduled-tasks/counts', async (_req, res) => {
+  app.get('/api/ling/scheduled-tasks/counts', async (_req, res) => {
     try {
       return res.json({ counts: await scheduledTaskService.counts() });
     } catch (error) {
@@ -219,7 +219,7 @@ export const registerScheduledTaskRoutes = (app: Application, dependencies: Sche
     }
   });
 
-  app.get('/api/openchamber/scheduled-tasks/status', async (_req, res) => {
+  app.get('/api/ling/scheduled-tasks/status', async (_req, res) => {
     try {
       return res.json(await scheduledTaskService.status());
     } catch (error) {
@@ -228,7 +228,7 @@ export const registerScheduledTaskRoutes = (app: Application, dependencies: Sche
     }
   });
 
-  app.get(['/api/openchamber/events', '/api/openchamber/sessions/:toolSession/tool-events'], async (req, res) => {
+  app.get(['/api/ling/events', '/api/ling/sessions/:toolSession/tool-events'], async (req, res) => {
     const client: ScheduledTaskEventClient = res;
     if (await wantsOwnState(req)) markOwnOriginClient(res);
     let pages: { id: string; title: string }[] | undefined;
@@ -247,18 +247,18 @@ export const registerScheduledTaskRoutes = (app: Application, dependencies: Sche
     res.setHeader('X-Accel-Buffering', 'no');
     res.flushHeaders?.();
 
-    client.openchamberBrowserCapable = req.query?.browser === '1';
-    client.openchamberConnectionId = randomUUID();
+    client.lingBrowserCapable = req.query?.browser === '1';
+    client.lingConnectionId = randomUUID();
 
-    const clients = getOpenChamberEventClients();
+    const clients = getLingEventClients();
     clients.add(res);
 
     try {
       writeSseEvent(res, {
-        type: 'openchamber:event-stream-ready',
+        type: 'ling:event-stream-ready',
         properties: {
           connectedAt: Date.now(),
-          connectionId: client.openchamberConnectionId,
+          connectionId: client.lingConnectionId,
           pages,
         },
       });
@@ -269,7 +269,7 @@ export const registerScheduledTaskRoutes = (app: Application, dependencies: Sche
     const heartbeat = setInterval(() => {
       try {
         writeSseEvent(res, {
-          type: 'openchamber:heartbeat',
+          type: 'ling:heartbeat',
           properties: {
             timestamp: Date.now(),
           },

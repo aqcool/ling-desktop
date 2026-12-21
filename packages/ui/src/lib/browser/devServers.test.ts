@@ -134,13 +134,13 @@ describe('placing dev servers', () => {
     const placed = placeDevServerCandidates({
       candidates: [server(3000, '/work/app'), server(4000, '/wt/app/feature')],
       folders: [
-        { path: '/work/app', projectPath: '/work/app', label: 'OpenChamber' },
+        { path: '/work/app', projectPath: '/work/app', label: 'Ling' },
         { path: '/wt/app/feature', projectPath: '/work/app', label: 'Faster startup' },
       ],
       directory: '/work/app',
     });
     expect(placed.map((entry) => [entry.folderName, entry.folderIsWorktree])).toEqual([
-      ['OpenChamber', false], ['Faster startup', true],
+      ['Ling', false], ['Faster startup', true],
     ]);
   });
 

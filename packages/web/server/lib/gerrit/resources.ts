@@ -13,7 +13,7 @@ import type { BindingMutationTarget } from '../source-control/binding-service-co
 import type { GerritChange, GerritComment, GerritFile, GerritIdentity, GerritJson, GerritProject, GerritQuery, GerritRevision, GerritReviewerState, GerritSubmitRequirement, GerritVoteLabel } from './contracts.js';
 import type { ProviderReadContext } from '../source-control/provider-contract.js';
 import type { ChangeRequestThreadSummary } from '../source-control/provider-contract.js';
-import type { SourceControlMutationTarget } from '@openchamber/sdk';
+import type { SourceControlMutationTarget } from '@ling/sdk';
 import type { reviewCommentPosition } from '../source-control/review-position.js';
 
 type Input = GerritJson | undefined;

@@ -1,6 +1,6 @@
 import express from 'express';
 
-import { asControlError } from '../openchamber-control/error.js';
+import { asControlError } from '../ling-control/error.js';
 import type { Application, Request, RequestHandler } from '../shared/http-contracts.js';
 import type { createReceivedPagesRuntime } from './received-runtime.js';
 import { SharingOffError, type createSharePagesRuntime } from './runtime.js';
@@ -23,7 +23,7 @@ interface PageErrorBody {
 
 const isPageBody = (value: unknown): value is PageBody => value !== null && typeof value === 'object';
 
-const BASE = '/api/openchamber/sessions/:sessionId/share-pages/:callId';
+const BASE = '/api/ling/sessions/:sessionId/share-pages/:callId';
 
 const handle = <Result>(fallback: string, work: (req: Request) => Promise<Result>): RequestHandler => async (req, res) => {
   try {
@@ -37,7 +37,7 @@ const handle = <Result>(fallback: string, work: (req: Request) => Promise<Result
   }
 };
 
-const RECEIVED = '/api/openchamber/received-pages';
+const RECEIVED = '/api/ling/received-pages';
 
 export const registerReceivedPageRoutes = (app: Application, runtime: ReturnType<typeof createReceivedPagesRuntime>) => {
   app.get(`${RECEIVED}/config`, handle('Could not read the shared pages settings', () => runtime.config()));
@@ -55,7 +55,7 @@ export const registerReceivedPageRoutes = (app: Application, runtime: ReturnType
 };
 
 export const registerSharePageRoutes = (app: Application, runtime: ReturnType<typeof createSharePagesRuntime>) => {
-  app.get('/api/openchamber/share-pages/waiting', handle('Could not read the pages waiting for answers', () => runtime.listWaiting()));
+  app.get('/api/ling/share-pages/waiting', handle('Could not read the pages waiting for answers', () => runtime.listWaiting()));
 
   app.get(BASE, handle('Could not read the shared page', (req) => runtime.getGroup(req.params.sessionId, req.params.callId)));
 

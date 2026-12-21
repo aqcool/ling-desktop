@@ -1,11 +1,11 @@
 ---
 title: Maschinen
-description: Verbinde Computer und Handys mit OpenChamber und verwalte Zugriff und Agentenkapazität.
+description: Verbinde Computer und Handys mit ling und verwalte Zugriff und Agentenkapazität.
 ---
 
 # Maschinen
 
-Unter **Einstellungen → Maschinen** verbindest du einen anderen Computer, auf dem OpenChamber läuft. Sobald er in der Liste steht, kannst du [seine Sitzungen](/de/sidebar/#sitzungen-auf-anderen-rechnern) im aktuellen Fenster öffnen oder OpenChamber auf diesem Rechner in einem eigenen Fenster nutzen.
+Unter **Einstellungen → Maschinen** verbindest du einen anderen Computer, auf dem ling läuft. Sobald er in der Liste steht, kannst du [seine Sitzungen](/de/sidebar/#sitzungen-auf-anderen-rechnern) im aktuellen Fenster öffnen oder ling auf diesem Rechner in einem eigenen Fenster nutzen.
 
 ## Per Kopplungslink hinzufügen
 
@@ -19,14 +19,14 @@ Die Maschine erscheint unter **Maschinen**. Der Link funktioniert einmal und lä
 
 Öffne **Einstellungen → Maschinen → Von hier aus eine andere Maschine nutzen** und wähle eine Verbindungsart:
 
-- **Adresse**. Gib eine Adresse ein, die dein OpenChamber-Server erreichen kann. Im Web gibst du das UI-Passwort der Maschine ein, falls sie eins hat. Das Adressformular der Desktop-App nimmt ein Verbindungstoken und zusätzliche Anfrage-Header an. Für einen Computer irgendwo im Internet verwende einen Kopplungslink.
-- **SSH**. Im Web gibst du ein SSH-Ziel wie `user@host` und den OpenChamber-Port auf dieser Maschine ein. Der Server verwendet seine SSH-Schlüssel oder seinen SSH-Agenten. Läuft OpenChamber dort noch nicht, wähle **OpenChamber bei Bedarf dort installieren**. In der Desktop-App wählst du einen gespeicherten SSH-Host oder gibst den SSH-Befehl ein, den du sonst verwendest. Siehe [SSH-Hosts & Proxying](/de/ssh-hosts-proxying/).
+- **Adresse**. Gib eine Adresse ein, die dein ling-Server erreichen kann. Im Web gibst du das UI-Passwort der Maschine ein, falls sie eins hat. Das Adressformular der Desktop-App nimmt ein Verbindungstoken und zusätzliche Anfrage-Header an. Für einen Computer irgendwo im Internet verwende einen Kopplungslink.
+- **SSH**. Im Web gibst du ein SSH-Ziel wie `user@host` und den ling-Port auf dieser Maschine ein. Der Server verwendet seine SSH-Schlüssel oder seinen SSH-Agenten. Läuft ling dort noch nicht, wähle **ling bei Bedarf dort installieren**. In der Desktop-App wählst du einen gespeicherten SSH-Host oder gibst den SSH-Befehl ein, den du sonst verwendest. Siehe [SSH-Hosts & Proxying](/de/ssh-hosts-proxying/).
 
 Wenn die Maschine sich nicht verbindet, hilft [Fehlerbehebung: Remote-Zugriff](/de/troubleshooting/remote-access/).
 
 ## Status und Aktionen einer Maschine
 
-Die Zeile einer Maschine zeigt ihren Namen, den Verbindungsstatus, den Verbindungsweg und die OpenChamber-Version. Bei Maschinen, die an der automatischen Maschinenwahl teilnehmen, zeigt sie außerdem freie Agentenplätze. Klappe die Zeile auf, um ihre Projekte und die [Projekte, die sie aktuell hält](/de/projects-on-machines/), zu sehen.
+Die Zeile einer Maschine zeigt ihren Namen, den Verbindungsstatus, den Verbindungsweg und die ling-Version. Bei Maschinen, die an der automatischen Maschinenwahl teilnehmen, zeigt sie außerdem freie Agentenplätze. Klappe die Zeile auf, um ihre Projekte und die [Projekte, die sie aktuell hält](/de/projects-on-machines/), zu sehen.
 
 Im Menü der Zeile kannst du ein Projekt öffnen oder hinzufügen, die Maschine umbenennen, **Agenten dürfen diese Maschine nutzen** oder **Arbeit hierher senden, wenn Platz ist** einschalten, bei eingeschalteter Option **Agenten gleichzeitig** ändern oder eine Offline-Verbindung erneut versuchen. Welche Aktionen verfügbar sind, hängt von der Verbindung ab:
 
@@ -47,4 +47,4 @@ Im Menü der Zeile kannst du ein Projekt öffnen oder hinzufügen, die Maschine 
 
 **Wer diesen Computer nutzen darf** listet die Verbindungen auf, denen dieser Computer Zugriff gegeben hat, wie sie ihn bekommen haben und wann. Mit **Widerrufen** an einem Eintrag beendest du seinen Zugriff. Um dich nach dem Widerruf wieder zu verbinden, erstelle auf diesem Computer einen neuen Kopplungslink.
 
-Ein Computer, der diesen als Maschine nutzt, hat außerdem **Agenten-Tools und Workflows von … erlauben**. Schalte es aus, damit die Agenten-Tools und Workflows von OpenChamber auf jenem Computer diesen nicht nutzen. Die Person dort kann hier weiterhin Sitzungen öffnen und nutzen. Sitzungen und geplante Aufgaben, die die Agenten schon gestartet haben, laufen weiter, bis du sie stoppst. Programme auf jenem Computer können weiterhin als diese Person handeln; um alles zu trennen, widerrufe den Zugriff.
+Ein Computer, der diesen als Maschine nutzt, hat außerdem **Agenten-Tools und Workflows von … erlauben**. Schalte es aus, damit die Agenten-Tools und Workflows von ling auf jenem Computer diesen nicht nutzen. Die Person dort kann hier weiterhin Sitzungen öffnen und nutzen. Sitzungen und geplante Aufgaben, die die Agenten schon gestartet haben, laufen weiter, bis du sie stoppst. Programme auf jenem Computer können weiterhin als diese Person handeln; um alles zu trennen, widerrufe den Zugriff.

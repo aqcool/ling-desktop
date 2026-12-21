@@ -113,15 +113,15 @@ export const setUnavailableRetryDelaysForTest = (delays = UNAVAILABLE_RETRY_DELA
   unavailableRetryDelaysMs = delays;
 };
 
-const OPENCHAMBER_SETTINGS_FILE = path.join(
-  process.env.OPENCHAMBER_DATA_DIR
-    ? path.resolve(process.env.OPENCHAMBER_DATA_DIR)
-    : path.join(os.homedir(), '.config', 'openchamber'),
+const LING_SETTINGS_FILE = path.join(
+  process.env.LING_DATA_DIR
+    ? path.resolve(process.env.LING_DATA_DIR)
+    : path.join(os.homedir(), '.config', 'ling'),
   'settings.json',
 );
 
 const readSmallModelSettingsOverride = () => {
-  const settings = readMergedSettingsSync({ fs, path, settingsFilePath: OPENCHAMBER_SETTINGS_FILE });
+  const settings = readMergedSettingsSync({ fs, path, settingsFilePath: LING_SETTINGS_FILE });
   if (settings.smallModelUseDefault !== false) return null;
   const model = parseModelRef(asNonEmptyString(settings.smallModelOverride));
   if (!model) return null;

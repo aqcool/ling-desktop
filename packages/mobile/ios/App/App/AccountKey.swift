@@ -24,9 +24,9 @@ public class AccountKeyPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "deleteState", returnType: CAPPluginReturnPromise),
     ]
 
-    private static let label = "openchamber.accountkey"
-    private static let stateService = "com.openchamber.app.accountkey.state"
-    private static let installMarker = "openchamber.accountkey.installed"
+    private static let label = "ling.accountkey"
+    private static let stateService = "com.aqcool.ling.mobile.accountkey.state"
+    private static let installMarker = "ling.accountkey.installed"
     private var freshInstall = false
 
     override public func load() {
@@ -40,7 +40,7 @@ public class AccountKeyPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     private func tag(_ alias: String, _ role: String) -> Data {
-        Data("com.openchamber.app.accountkey.\(alias).\(role)".utf8)
+        Data("com.aqcool.ling.mobile.accountkey.\(alias).\(role)".utf8)
     }
 
     private func findKey(_ alias: String, _ role: String) -> SecKey? {

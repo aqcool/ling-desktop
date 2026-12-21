@@ -18,7 +18,7 @@ answer the status). Pricing estimates, grouping and charts are the UI's
   and name. Which project a row belongs to on the page is decided when it is
   read, by `usageProjectKey` alone; OpenCode's `global` project (folders
   outside a repository) is `global`, and every OpenCode project inside an
-  OpenChamber chats folder is `chats`, because each chat folder is its own
+  ling chats folder is `chats`, because each chat folder is its own
   OpenCode project and none is a project to the user. Any other project is
   keyed by its project identity (`storageIdOf`, `../project-identity`): the
   repository identity for a registered checkout with a remote, so two
@@ -101,7 +101,7 @@ answer the status). Pricing estimates, grouping and charts are the UI's
 `session.stats` already aggregates prompts, steps, tokens and cost per model
 for any window and project, the same numbers the live report shows. Counting
 from events would duplicate OpenCode's accounting (forks, reverts, steps that
-update many times) and miss everything that happened while OpenChamber was
+update many times) and miss everything that happened while ling was
 not running. The rollup reads each finished day once more and then keeps it.
 
 ### Why days are stored per OpenCode project and keyed on read

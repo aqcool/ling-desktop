@@ -4,7 +4,7 @@ import { guardServerHosts, isRebindSafeHost } from './host-guard.js';
 
 describe('isRebindSafeHost', () => {
   it('accepts names a public website cannot point at this machine', () => {
-    for (const host of [undefined, 'localhost:3000', '127.0.0.1:3000', '[::1]:3000', '192.168.1.20', 'app.localhost', 'mybox.local', 'openchamber:3000', 'nas.home.arpa', 'LOCALHOST.']) {
+    for (const host of [undefined, 'localhost:3000', '127.0.0.1:3000', '[::1]:3000', '192.168.1.20', 'app.localhost', 'mybox.local', 'ling:3000', 'nas.home.arpa', 'LOCALHOST.']) {
       expect(isRebindSafeHost(host), String(host)).toBe(true);
     }
   });

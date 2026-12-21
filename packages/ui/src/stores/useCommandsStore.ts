@@ -79,7 +79,7 @@ const readCommandEntries = async (
       },
     });
     if (!response.ok) return null;
-    // SAFETY: `/api/config/command-configs` is OpenChamber's own route; each
+    // SAFETY: `/api/config/command-configs` is Ling's own route; each
     // entry is what `/api/config/commands/:name/config` answers.
     const data = await response.json() as { commands?: Array<{ name: string; entry: CommandEntityEnvelope }> };
     if (!Array.isArray(data.commands)) return null;
@@ -387,7 +387,7 @@ export const useCommandsStore = create<CommandsStore>()(
 
                         if (response.ok) {
                           // SAFETY: `/api/config/commands/:name/config` is
-                          // OpenChamber's own route; it normalizes the entry
+                          // Ling's own route; it normalizes the entry
                           // through `config-v2.js` before answering.
                           return withCommandEntry(cmd, await response.json() as CommandEntityEnvelope);
                         }

@@ -6,7 +6,7 @@ import type { Theme } from '@/types/theme';
 type Slot = 'ui' | 'code';
 
 const SLOTS: readonly Slot[] = ['ui', 'code'];
-const FAMILY = { ui: 'OpenChamber Theme UI', code: 'OpenChamber Theme Code' } satisfies Record<Slot, string>;
+const FAMILY = { ui: 'Ling Theme UI', code: 'Ling Theme Code' } satisfies Record<Slot, string>;
 const VARIABLE = { ui: '--theme-font-ui', code: '--theme-font-code' } satisfies Record<Slot, string>;
 const RETRY_DELAYS_MS = [1_000, 2_000, 4_000, 8_000];
 

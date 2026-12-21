@@ -381,8 +381,8 @@ describe.skipIf(process.platform !== 'win32')('reapOrphanedGuestServices on Wind
 
   test('does not infer identity from the desktop service executable name', async () => {
     const app = await fs.mkdtemp(path.join(os.tmpdir(), 'oc-guest-app-'));
-    await fs.copyFile(process.execPath, path.join(app, 'OpenChamber Extension.exe'));
-    const service = spawn(path.join(app, 'OpenChamber Extension.exe'), ['-e', 'setInterval(() => {}, 1000)', ENTRY], { stdio: 'ignore', windowsHide: true });
+    await fs.copyFile(process.execPath, path.join(app, 'Ling Extension.exe'));
+    const service = spawn(path.join(app, 'Ling Extension.exe'), ['-e', 'setInterval(() => {}, 1000)', ENTRY], { stdio: 'ignore', windowsHide: true });
     const deadHost = spawn(process.execPath, ['-e', '']);
     await once(deadHost, 'exit');
     try {

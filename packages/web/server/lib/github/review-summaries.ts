@@ -3,7 +3,7 @@ import { contextReviewFields, type ContextReviewFields } from './context-reviewe
 import type { Octokit } from './contracts.js';
 import { toReviewers, toReviewerStates, type GitHubReviewerState } from './reviewer-states.js';
 import type { ReferenceReview } from './contracts.js';
-import type { SourceControlReviewState, SourceControlReviewSummary } from '@openchamber/sdk';
+import type { SourceControlReviewState, SourceControlReviewSummary } from '@ling/sdk';
 
 type ReferenceReviewNode = {
   databaseId?: number | null | undefined;

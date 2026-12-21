@@ -1,11 +1,11 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-import { fromBase64Url } from '@openchamber/account-core';
+import { fromBase64Url } from '@ling/account-core';
 import express from 'express';
 import { expect, it } from 'vitest';
 
-import { ACCOUNT_API_URL_ENV } from '../openchamber-account/endpoint.js';
+import { ACCOUNT_API_URL_ENV } from '../ling-account/endpoint.js';
 import { createProjectConfigRuntime } from '../projects/project-config.js';
 import { isString } from '../shared/object-guards.js';
 import { createTasksSyncAdapter } from './adapters/tasks.js';
@@ -41,7 +41,7 @@ it('keeps paused tasks with this machine when it signs out and registers again u
     if (address === null || isString(address)) throw new Error('Expected a TCP address');
     const { port } = address;
     const post = async (route: string, body: Record<string, string>) => {
-      const response = await fetch(`http://127.0.0.1:${port}/api/openchamber-account/sync/${route}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+      const response = await fetch(`http://127.0.0.1:${port}/api/ling-account/sync/${route}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
       expect(response.status).toBe(200);
     };
     const stop = async () => {

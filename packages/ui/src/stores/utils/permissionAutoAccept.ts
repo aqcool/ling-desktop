@@ -13,9 +13,9 @@ const metadataModeSchema = z.object({ permissions: z.object({ mode: permissionMo
 export const sessionPermissionModeOf = (metadata: unknown): PermissionMode | null =>
   metadataModeSchema.safeParse(metadata).data?.permissions.mode ?? null;
 
-const linkedParentSchema = z.object({ openchamber: z.object({ parentID: z.string().min(1) }) });
+const linkedParentSchema = z.object({ ling: z.object({ parentID: z.string().min(1) }) });
 
-export const linkedParentOf = (metadata: unknown): string | null => linkedParentSchema.safeParse(metadata).data?.openchamber.parentID ?? null;
+export const linkedParentOf = (metadata: unknown): string | null => linkedParentSchema.safeParse(metadata).data?.ling.parentID ?? null;
 
 export const withSessionPermissionMode = (metadata: SessionMetadataRecord, mode: PermissionMode): SessionMetadataRecord => ({
   ...metadata,

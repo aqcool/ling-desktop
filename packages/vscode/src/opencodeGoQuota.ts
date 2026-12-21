@@ -134,7 +134,7 @@ const fetchConsoleUsageWithKey = async (apiKey: string) => {
 const fetchApiKeyUsage = async (credential: OpenCodeGoApiKeyCredential) => {
   const consoleWindows = await fetchConsoleUsageWithKey(credential.apiKey);
   if (consoleWindows) return consoleWindows;
-  const response = await fetch(API_KEY_USAGE_URL, { headers: { Accept: 'application/json', Authorization: `Bearer ${credential.apiKey}`, 'x-opencode-session': 'openchamber-usage' }, signal: AbortSignal.timeout(15_000) });
+  const response = await fetch(API_KEY_USAGE_URL, { headers: { Accept: 'application/json', Authorization: `Bearer ${credential.apiKey}`, 'x-opencode-session': 'ling-usage' }, signal: AbortSignal.timeout(15_000) });
   if (response.status === 403 && credential.consoleKey) throw new Error(NO_CONSOLE_SUBSCRIPTION);
   if (response.status === 401 && apiKeyErrorSchema.safeParse(await response.json().catch(() => null)).success) throw new Error(OPENCODE_GO_KEY_EXPIRED);
   if (response.status === 401 || response.status === 403 || (response.status >= 300 && response.status < 400)) throw new Error(KEY_AUTH_FAILED);

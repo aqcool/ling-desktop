@@ -61,7 +61,7 @@ const part: ToolPart = {
   sessionID: 'ses-1',
   messageID: 'msg-1',
   type: 'tool',
-  tool: 'openchamber_secret',
+  tool: 'ling_secret',
   callID: 'call-1',
   state: { status: 'pending', input: {}, raw: '' },
 };
@@ -226,7 +226,7 @@ test('a machine card checks again when the window moves to another route to the 
     expect(container.querySelectorAll('input').length).toBe(1);
     cardRead = { kind: 'machine-only', needsUpdate: false, retry: null };
     await act(async () => {
-      browser.dispatchEvent(new browser.CustomEvent('openchamber:runtime-endpoint-changed', { detail: {} }));
+      browser.dispatchEvent(new browser.CustomEvent('ling:runtime-endpoint-changed', { detail: {} }));
     });
     expect(container.querySelectorAll('input').length).toBe(0);
     expect(container.textContent).toContain('chat.secretRequest.onMachine');
@@ -306,7 +306,7 @@ test('a read started after a failed send never brings the inputs back over a new
       readCard = async () => cardRead;
       cardRead = { kind: 'machine-only', needsUpdate: false, retry: null };
       await act(async () => {
-        browser.dispatchEvent(new browser.CustomEvent('openchamber:runtime-endpoint-changed', { detail: {} }));
+        browser.dispatchEvent(new browser.CustomEvent('ling:runtime-endpoint-changed', { detail: {} }));
       });
       expect(container.textContent).toContain('chat.secretRequest.onMachine');
 
@@ -339,7 +339,7 @@ test('a Forget that lands after a newer machine-only read never brings the input
 
       cardRead = { kind: 'machine-only', needsUpdate: false, retry: null };
       await act(async () => {
-        browser.dispatchEvent(new browser.CustomEvent('openchamber:runtime-endpoint-changed', { detail: {} }));
+        browser.dispatchEvent(new browser.CustomEvent('ling:runtime-endpoint-changed', { detail: {} }));
       });
       expect(container.textContent).toContain('chat.secretRequest.onMachine');
 
@@ -360,7 +360,7 @@ test('in a run card with several fields, the keyboard key says Next while anothe
     sessionID: 'ses-3',
     messageID: 'msg-3',
     type: 'tool',
-    tool: 'openchamber_secret_run',
+    tool: 'ling_secret_run',
     callID: 'call-3',
     state: { status: 'pending', input: {}, raw: '' },
   };

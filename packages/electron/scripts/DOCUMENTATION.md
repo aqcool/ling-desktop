@@ -16,6 +16,9 @@ These scripts own desktop asset staging, Electron bundling and native-module rep
 - Development preloads the web package's `register-server-sources.mjs` before
   the launcher and Electron entry load. It resolves converted source modules
   behind `.js` specifiers; packaged builds continue to read emitted JavaScript.
+- The HMR launcher shares a fresh desktop token between Electron and the API
+  watcher. Both endpoints remove it from the environment before starting
+  children. The Vite process never inherits it.
 
 - The web package contributes `build/server` and `build/bin` to the archive.
   Its original source trees stay out. Server source maps remain packaged while
@@ -35,7 +38,7 @@ These scripts own desktop asset staging, Electron bundling and native-module rep
 - Native rebuilding uses the hoisted workspace node_modules and forces relinking against Electron. Prebuilt Node-API addons used by the separate speech worker are not rebuilt. Before electron-builder collects node_modules, `before-pack.cjs` places the target's platform packages of `sherpa-onnx-node` and `piper-phonemize-node` beside their wrappers, from the registry with the sha512 in bun.lock, unless the install already holds them. Every other architecture's package stays out of the archive, and the packaged check requires the target's addons unpacked and reads their headers.
 - Bundled OpenCode is pinned by the exact `@opencode/server` development dependency, the package the bundle is built from, so the pin and the bundled code cannot disagree. Development explicitly passes the staged server directory because Electron's development resourcesPath points to Electron's own resources.
 - The development launcher and behavior stand check the staged bundle's
-  fingerprint of the OpenChamber prepare scripts as well as the OpenCode
+  fingerprint of the ling prepare scripts as well as the OpenCode
   version and target. A patch can change the server contract while all
   upstream version and native target fields stay the same. The stand rebuilds
   stale artifacts; the launcher reports the command to restage them.

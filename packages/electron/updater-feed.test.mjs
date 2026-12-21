@@ -16,16 +16,16 @@ import {
 } from './updater-feed.mjs';
 
 const overrideEnvironment = {
-  OPENCHAMBER_E2E: '1',
-  OPENCHAMBER_UPDATER_E2E_URL: 'http://127.0.0.1:49152/updates/',
+  LING_E2E: '1',
+  LING_UPDATER_E2E_URL: 'http://127.0.0.1:49152/updates/',
 };
 
 test('production updater feed is immutable GitHub configuration', () => {
   assert.equal(Object.isFrozen(PRODUCTION_UPDATER_FEED), true);
   assert.deepEqual(PRODUCTION_UPDATER_FEED, {
     provider: 'github',
-    owner: 'openchamber',
-    repo: 'openchamber',
+    owner: 'ling',
+    repo: 'ling',
   });
 });
 
@@ -37,7 +37,7 @@ test('the Canary channel reads the canary pre-release; on a release build every 
   for (const value of ['stable', undefined, null, 'beta', 'Canary', 1]) assert.equal(normalizeUpdateChannel(value, '2.6.1'), 'stable');
   assert.deepEqual(['stable', 'canary', 'beta', undefined].map(isUpdateChannel), [true, true, false, false]);
   // The loopback feed wins on either channel.
-  assert.equal(resolveUpdaterFeed({ environment: overrideEnvironment, testBuild: true, channel: 'canary' }).url, overrideEnvironment.OPENCHAMBER_UPDATER_E2E_URL);
+  assert.equal(resolveUpdaterFeed({ environment: overrideEnvironment, testBuild: true, channel: 'canary' }).url, overrideEnvironment.LING_UPDATER_E2E_URL);
 });
 
 test('a Canary build nobody picked a channel for stays on Canary; a stored pick wins', () => {
@@ -55,9 +55,9 @@ test('requires the complete E2E environment and embedded build-marker conjunctio
   const cases = [
     {},
     { environment: overrideEnvironment },
-    { environment: { OPENCHAMBER_E2E: '1' }, testBuild: true },
+    { environment: { LING_E2E: '1' }, testBuild: true },
     {
-      environment: { OPENCHAMBER_UPDATER_E2E_URL: overrideEnvironment.OPENCHAMBER_UPDATER_E2E_URL },
+      environment: { LING_UPDATER_E2E_URL: overrideEnvironment.LING_UPDATER_E2E_URL },
       testBuild: true,
     },
     { environment: overrideEnvironment, testBuild: false },
@@ -97,7 +97,7 @@ test('uses a generic feed only when every test-only gate is valid', () => {
 test('invalid URLs fall back to the production feed even with both test gates', () => {
   for (const url of ['https://example.com/feed', 'http://localhost/feed', '']) {
     assert.equal(resolveUpdaterFeed({
-      environment: { ...overrideEnvironment, OPENCHAMBER_UPDATER_E2E_URL: url },
+      environment: { ...overrideEnvironment, LING_UPDATER_E2E_URL: url },
       testBuild: true,
     }), PRODUCTION_UPDATER_FEED);
   }
@@ -114,5 +114,5 @@ test('both channels read the mirror, and GitHub for an hour after the mirror fai
   assert.equal(resolveUpdaterFeed({ channel: 'canary', source: 'github' }), CANARY_UPDATER_FEED);
   assert.equal(STABLE_MIRROR_UPDATER_FEED.url, 'https://downloads.openchamber.dev/desktop/stable/');
   assert.equal(CANARY_MIRROR_UPDATER_FEED.url, 'https://downloads.openchamber.dev/desktop/canary/');
-  assert.equal(resolveUpdaterFeed({ environment: overrideEnvironment, testBuild: true, channel: 'stable', source: 'mirror' }).url, overrideEnvironment.OPENCHAMBER_UPDATER_E2E_URL);
+  assert.equal(resolveUpdaterFeed({ environment: overrideEnvironment, testBuild: true, channel: 'stable', source: 'mirror' }).url, overrideEnvironment.LING_UPDATER_E2E_URL);
 });

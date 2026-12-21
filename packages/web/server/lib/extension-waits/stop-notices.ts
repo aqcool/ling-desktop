@@ -1,5 +1,5 @@
-import { WAITS_STOP_PATH, WAITS_WIRE_VERSION } from '@openchamber/sdk';
-import type { JsonValue, WaitContribution } from '@openchamber/sdk';
+import { WAITS_STOP_PATH, WAITS_WIRE_VERSION } from '@ling/sdk';
+import type { JsonValue, WaitContribution } from '@ling/sdk';
 
 import type { PublicWait } from './public-wait.js';
 import type { StopWaitInput } from './runtime.js';

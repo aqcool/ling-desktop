@@ -74,7 +74,7 @@ export function assignmentHistory(journal: LeadJournal, owner: string, workers: 
     }
     return added;
   };
-  const project = (item: { id: string; assignmentIds?: string[] | undefined; closedAt: number | null; poolIds: string[] }, pools: Set<string>,
+  const project = (item: { id: string; assignmentIds?: string[] | undefined; closedAt: number | null; squadIds: string[] }, squads: Set<string>,
     intervalsOf: (key: string) => Interval[], live: ReadonlyMap<string, number>, now: number, continuing?: ReadonlyMap<string, string>) => {
     const jobs = [...byDirection.get(item.id) ?? []];
     for (const id of new Set(item.assignmentIds)) {
@@ -92,7 +92,7 @@ export function assignmentHistory(journal: LeadJournal, owner: string, workers: 
     const reports: string[] = [];
     const until = item.closedAt ?? now;
     const add = (key: string, span: Span, value: Usage) => {
-      if (pools.has(key)) return;
+      if (squads.has(key)) return;
       const list = windows.get(key) ?? [];
       list.push(span);
       windows.set(key, list);
@@ -155,11 +155,11 @@ export function assignmentHistory(journal: LeadJournal, owner: string, workers: 
       scoped.set(key, { tokens: sum('tokens'), cost: sum('cost'), cacheReadTokens: sum('cacheReadTokens') });
       missing.set(key, gaps);
     }
-    const intervals = [...pools, ...windows.keys(), ...item.poolIds.map(id => `pool:${id}`)].flatMap(intervalsOf);
+    const intervals = [...squads, ...windows.keys(), ...item.squadIds.map(id => `squad:${id}`)].flatMap(intervalsOf);
     let advances = false;
     const times = intervals.flatMap((interval) => {
       const key = interval.member.replace(/^job:/, '');
-      if (pools.has(key) || key.startsWith('pool:')) {
+      if (squads.has(key) || key.startsWith('squad:')) {
         if (interval.running) advances = true;
         return [interval];
       }

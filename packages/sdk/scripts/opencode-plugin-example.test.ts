@@ -35,7 +35,7 @@ describe('the opencode-plugin example', () => {
     expect(plugin).toMatchObject({ type: 'module' });
     // Only built files ship. Load outside the monorepo so its node_modules
     // cannot hide an accidentally unbundled dependency.
-    const installed = await mkdtemp(join(tmpdir(), 'openchamber-plugin-example-'));
+    const installed = await mkdtemp(join(tmpdir(), 'ling-plugin-example-'));
     try {
       await copyFile(new URL('plugin/package.json', example), join(installed, 'package.json'));
       await copyFile(new URL('plugin/index.js', example), join(installed, 'index.js'));

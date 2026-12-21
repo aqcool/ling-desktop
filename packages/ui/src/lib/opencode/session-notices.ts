@@ -109,11 +109,11 @@ const readMove = (message: Extract<Message, { role: "system" }>): SessionNotice 
 }
 
 const pullRequestWakeSchema = pullRequestNoticeSchema.pick({ url: true, events: true, queueRemovalReason: true }).extend({
-  source: z.literal("openchamber-pr-watch"),
+  source: z.literal("ling-pr-watch"),
   failedChecks: z.array(z.string()).default([]),
   authors: z.array(z.string()).default([]),
 })
-const PULL_REQUEST_NUMBER = /^\s*<openchamber-pull-request\b[^>]*\bnumber="(\d+)"/
+const PULL_REQUEST_NUMBER = /^\s*<ling-pull-request\b[^>]*\bnumber="(\d+)"/
 
 const readPullRequestWake = (text: string, metadata: Metadata): PullRequestNotice | undefined => {
   const parsed = pullRequestWakeSchema.safeParse(metadata)
@@ -126,7 +126,7 @@ const readPullRequestWake = (text: string, metadata: Metadata): PullRequestNotic
 }
 
 const extensionWaitWakeSchema = extensionWaitNoticeSchema.pick({ subject: true, outcome: true, summary: true }).extend({
-  source: z.literal("openchamber-wait"),
+  source: z.literal("ling-wait"),
   extension: z.string().nullable().optional().catch(undefined),
   type: z.string().optional().catch(undefined),
   minutes: z.number().optional().catch(undefined),
@@ -144,7 +144,7 @@ const readExtensionWaitWake = (text: string, metadata: Metadata): ExtensionWaitN
 }
 
 const pageAnswerWakeSchema = z.object({
-  source: z.literal("openchamber-page-answer"),
+  source: z.literal("ling-page-answer"),
   title: z.string(),
   outcome: pageAnswerOutcomeSchema,
 })
@@ -179,7 +179,7 @@ const readPageAnswerWake = (text: string, metadata: Metadata): PageAnswerNotice 
 }
 
 const leadReplyMetadataSchema = z.object({ [LEAD_ANSWER_METADATA_KEY]: leadReplySchema })
-const leadHandoverMetadataSchema = z.object({ source: z.literal("openchamber-lead-handover"), title: z.string() })
+const leadHandoverMetadataSchema = z.object({ source: z.literal("ling-lead-handover"), title: z.string() })
 
 const readLeadNotice = (text: string, metadata: Metadata): LeadNotice | undefined => {
   const reply = leadReplyMetadataSchema.safeParse(metadata).data?.[LEAD_ANSWER_METADATA_KEY]
@@ -341,11 +341,11 @@ export function readSessionNotice(message: Message): SessionNotice | undefined {
 }
 
 
-const SESSION_NOTICE_TOOL = "openchamber-session-notice"
+const SESSION_NOTICE_TOOL = "ling-session-notice"
 
-const SESSION_REPORT_TOOL = "openchamber-session-report"
+const SESSION_REPORT_TOOL = "ling-session-report"
 
-const NOTICE_METADATA_KEY = "openchamberSessionNotice"
+const NOTICE_METADATA_KEY = "lingSessionNotice"
 
 const noticeSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("plugin"), label: z.string(), text: z.string() }),
@@ -364,7 +364,7 @@ const noticePartMetadataSchema = z.object({ [NOTICE_METADATA_KEY]: noticeSchema 
 
 export type SessionNoticePlacement = "before" | "after"
 
-const PLACEMENT_METADATA_KEY = "openchamberSessionNoticePlacement"
+const PLACEMENT_METADATA_KEY = "lingSessionNoticePlacement"
 
 const placementMetadataSchema = z.object({ [PLACEMENT_METADATA_KEY]: z.enum(["before", "after"]) })
 

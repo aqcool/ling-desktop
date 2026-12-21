@@ -1,11 +1,11 @@
 import {
-  OPENCHAMBER_SDK_API_VERSION,
-  OPENCHAMBER_SDK_CHANNEL,
+  LING_SDK_API_VERSION,
+  LING_SDK_CHANNEL,
   type GuestProjectIcon,
   type GuestWorkspaceQuery,
   type GuestWorkspaceSubscription,
   type HostMessage,
-} from '@openchamber/sdk';
+} from '@ling/sdk';
 
 import type { createGuestFrameSubscriptions } from '@/lib/guests/frame-subscriptions';
 import { readGuestProjectIcon } from '@/lib/guests/project-icon';
@@ -34,7 +34,7 @@ export const guestWorkspaceEffects = (context: GuestWorkspaceEffectsContext) => 
   workspaceSubscribe: ({ subscriptionId, query }: GuestWorkspaceSubscription) => {
     context.requireSessions();
     context.subscriptions.subscribeTo(subscriptionId, () => observeGuestWorkspace(query, context.guestId(), (snapshot) => {
-      if (context.ownsFrame() && context.mayPostSessions()) context.post({ channel: OPENCHAMBER_SDK_CHANNEL, v: OPENCHAMBER_SDK_API_VERSION, type: 'workspace', payload: { subscriptionId, snapshot } });
+      if (context.ownsFrame() && context.mayPostSessions()) context.post({ channel: LING_SDK_CHANNEL, v: LING_SDK_API_VERSION, type: 'workspace', payload: { subscriptionId, snapshot } });
     }));
   },
   workspaceUnsubscribe: context.subscriptions.unsubscribeFrom,

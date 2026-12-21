@@ -12,17 +12,20 @@ import { isSplashColor } from './remote-page-policy.mjs';
 import { shouldUseLinuxTransparency } from './linux-window-transparency.mjs';
 import { supportsAcrylic } from './windows-acrylic.mjs';
 import { macTrafficLightPosition, macosMajorVersion } from './macos-titlebar.mjs';
-import { clearAppImageArgv0FromProcessEnv } from '@openchamber/web/server/lib/inherited-env.js';
-import { WINDOWS_REGISTRY_PATH_KEYS, expandWindowsEnvReferences, parseWindowsRegistryPath, windowsRegistryPathQuery } from '@openchamber/web/server/lib/opencode/windows-registry-path.js';
-import { parseJsonFileText } from '@openchamber/web/server/lib/shared/json-values.js';
+import { clearAppImageArgv0FromProcessEnv } from '@ling/web/server/lib/inherited-env.js';
+import { WINDOWS_REGISTRY_PATH_KEYS, expandWindowsEnvReferences, parseWindowsRegistryPath, windowsRegistryPathQuery } from '@ling/web/server/lib/opencode/windows-registry-path.js';
+import { parseJsonFileText } from '@ling/web/server/lib/shared/json-values.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-export const isDev = process.env.OPENCHAMBER_ELECTRON_DEV === '1' || !app.isPackaged;
+export const isDev = process.env.LING_ELECTRON_DEV === '1' || !app.isPackaged;
+export const hmrDesktopClientToken = !app.isPackaged && process.env.LING_ELECTRON_HMR_START_FILE
+  ? process.env.LING_HMR_DESKTOP_CLIENT_TOKEN : undefined;
+delete process.env.LING_HMR_DESKTOP_CLIENT_TOKEN;
 
-export const DEEP_LINK_PROTOCOL = 'openchamber';
-export const UI_PROTOCOL = 'openchamber-ui';
-const PACKAGED_APP_USER_MODEL_ID = 'dev.openchamber.desktop';
-const DEV_APP_USER_MODEL_ID = 'dev.openchamber.desktop.dev';
+export const DEEP_LINK_PROTOCOL = 'ling';
+export const UI_PROTOCOL = 'ling-ui';
+const PACKAGED_APP_USER_MODEL_ID = 'com.aqcool.ling';
+const DEV_APP_USER_MODEL_ID = 'com.aqcool.ling.dev';
 export const APP_USER_MODEL_ID = app.isPackaged ? PACKAGED_APP_USER_MODEL_ID : DEV_APP_USER_MODEL_ID;
 export const BACKGROUND_START_ARG = '--background';
 
@@ -80,10 +83,10 @@ const DEFAULT_WINDOW_WIDTH = 1280;
 const DEFAULT_WINDOW_HEIGHT = 800;
 
 export const settingsFilePath = () => {
-  if (typeof process.env.OPENCHAMBER_DATA_DIR === 'string' && process.env.OPENCHAMBER_DATA_DIR.trim()) {
-    return path.join(process.env.OPENCHAMBER_DATA_DIR.trim(), 'settings.json');
+  if (typeof process.env.LING_DATA_DIR === 'string' && process.env.LING_DATA_DIR.trim()) {
+    return path.join(process.env.LING_DATA_DIR.trim(), 'settings.json');
   }
-  return path.join(os.homedir(), '.config', app.isPackaged ? 'openchamber' : 'openchamber-dev', 'settings.json');
+  return path.join(os.homedir(), '.config', app.isPackaged ? 'ling' : 'ling-dev', 'settings.json');
 };
 
 const readJsonFile = (filePath) => {
@@ -282,7 +285,7 @@ export const resolveBrowserPanelPreloadPath = () => (
 );
 
 const resolveDevUiOrigin = () => (
-  isDev ? `http://127.0.0.1:${process.env.OPENCHAMBER_HMR_UI_PORT || '5173'}` : ''
+  isDev ? `http://127.0.0.1:${process.env.LING_HMR_UI_PORT || '5173'}` : ''
 );
 
 export const buildRendererAdditionalArguments = ({
@@ -299,20 +302,20 @@ export const buildRendererAdditionalArguments = ({
   nativeFrame = usesLinuxNativeFrame(),
   transparentWindow = usesTransparentWindow(),
 } = {}) => [
-  `--openchamber-local-origin=${localOrigin}`,
-  `--openchamber-dev-ui-origin=${devUiOrigin}`,
-  `--openchamber-api-base-url=${apiBaseUrl}`,
-  `--openchamber-client-token=${clientToken}`,
-  `--openchamber-runtime-headers=${JSON.stringify(requestHeaders)}`,
-  `--openchamber-home=${os.homedir() || ''}`,
-  `--openchamber-macos-major=${String(macosMajorVersion())}`,
-  `--openchamber-tray-enabled=${trayEnabled ? '1' : '0'}`,
-  `--openchamber-boot-outcome=${JSON.stringify(bootOutcome)}`,
-  `--openchamber-relay-host-id=${relayHostId}`,
-  `--openchamber-runtime-key=${runtimeKey}`,
-  `--openchamber-explicit-runtime=${explicitRuntime ? '1' : '0'}`,
-  `--openchamber-native-frame=${nativeFrame ? '1' : '0'}`,
-  `--openchamber-transparent-window=${transparentWindow ? '1' : '0'}`,
+  `--ling-local-origin=${localOrigin}`,
+  `--ling-dev-ui-origin=${devUiOrigin}`,
+  `--ling-api-base-url=${apiBaseUrl}`,
+  `--ling-client-token=${clientToken}`,
+  `--ling-runtime-headers=${JSON.stringify(requestHeaders)}`,
+  `--ling-home=${os.homedir() || ''}`,
+  `--ling-macos-major=${String(macosMajorVersion())}`,
+  `--ling-tray-enabled=${trayEnabled ? '1' : '0'}`,
+  `--ling-boot-outcome=${JSON.stringify(bootOutcome)}`,
+  `--ling-relay-host-id=${relayHostId}`,
+  `--ling-runtime-key=${runtimeKey}`,
+  `--ling-explicit-runtime=${explicitRuntime ? '1' : '0'}`,
+  `--ling-native-frame=${nativeFrame ? '1' : '0'}`,
+  `--ling-transparent-window=${transparentWindow ? '1' : '0'}`,
 ];
 
 const usesLinuxNativeFrame = () => (
@@ -326,7 +329,7 @@ const usesFramelessChrome = () => (
 const usesTransparentWindow = () => shouldUseLinuxTransparency({
   platform: process.platform,
   frameless: usesFramelessChrome(),
-  requested: process.env.OPENCHAMBER_TRANSPARENT_WINDOW,
+  requested: process.env.LING_TRANSPARENT_WINDOW,
 });
 
 export const buildWindowChromeOptions = () => {
@@ -362,8 +365,8 @@ export const buildMainWindowOptions = ({ bounds, backgroundColor, additionalArgu
     webPreferences: {
       additionalArguments: [
         ...additionalArguments,
-        ...(acrylic ? ['--openchamber-acrylic=1'] : []),
-        ...(supportsGlass ? [`--openchamber-window-transparency=${glass ? '1' : '0'}`] : []),
+        ...(acrylic ? ['--ling-acrylic=1'] : []),
+        ...(supportsGlass ? [`--ling-window-transparency=${glass ? '1' : '0'}`] : []),
       ],
       preload: resolvePreloadPath(),
       backgroundThrottling: false,
@@ -381,8 +384,8 @@ export const buildMainWindowOptions = ({ bounds, backgroundColor, additionalArgu
 };
 
 export const shouldUsePackagedUi = () => {
-  if (process.env.OPENCHAMBER_ELECTRON_LOAD_SERVER_UI === '1') return false;
-  if (process.env.OPENCHAMBER_ELECTRON_USE_BUNDLED_UI === '1') return true;
+  if (process.env.LING_ELECTRON_LOAD_SERVER_UI === '1') return false;
+  if (process.env.LING_ELECTRON_USE_BUNDLED_UI === '1') return true;
   return app.isPackaged;
 };
 

@@ -1,6 +1,6 @@
 import { resolveSettingsSlug, type SettingsPageSlug } from '@/lib/settings/metadata';
 
-export const SETTINGS_DETAIL_HISTORY_KEY = '__openchamberSettingsDetail';
+export const SETTINGS_DETAIL_HISTORY_KEY = '__lingSettingsDetail';
 type SettingsDetailHistoryEntry = {
   page: SettingsPageSlug;
   stage: 'page-content';

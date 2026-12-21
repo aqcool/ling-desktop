@@ -1,4 +1,4 @@
-import { isGuestPackageSvgIcon } from '@openchamber/sdk';
+import { isGuestPackageSvgIcon } from '@ling/sdk';
 
 import { iconSpriteData } from '@/components/icon/sprite';
 import type { IconName } from '@/components/icon/icons';
@@ -11,7 +11,7 @@ const HOST_PRODUCT_ICONS = new Set([
   'command-code',
   'cursor',
   'linear',
-  'openchamber',
+  'ling',
 ]);
 
 export const isGuestIconName = (name: string): name is IconName => (

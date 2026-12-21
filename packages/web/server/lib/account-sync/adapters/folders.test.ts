@@ -1,6 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { logicalKey } from '@openchamber/account-core';
+import { logicalKey } from '@ling/account-core';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { createSessionFoldersStore } from '../../session-folders/store.js';
 import type { IndexedSession, SessionIndexChange, SessionIndexState } from '../../session-index/index.js';
@@ -17,7 +17,7 @@ afterEach(async () => { await pair.close(); });
 const setup = async (name: string, present = true) => {
   const machine = await pair.machine(name, present);
   const { directory: scopeKey, dataDir, deviceId } = machine;
-  const store = createSessionFoldersStore({ fsPromises: fs, path, openchamberDataDir: dataDir });
+  const store = createSessionFoldersStore({ fsPromises: fs, path, lingDataDir: dataDir });
   const sessions = new Map<string, IndexedSession>();
   const index: FakeSessionIndex = { state: 'ready', listeners: new Set() };
   const sessionIndex = {

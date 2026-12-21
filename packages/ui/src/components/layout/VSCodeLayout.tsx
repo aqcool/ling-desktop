@@ -28,6 +28,7 @@ import { cn } from '@/lib/utils';
 import { normalizePath } from '@/lib/pathNormalization';
 import { useRuntimeAPIs } from '@/hooks/useRuntimeAPIs';
 import { useKeybinds } from '@/hooks/useKeybind';
+import { useWorkStatusToggle } from './useWorkStatusToggle';
 import { useTerminalSessionKeepalive } from '@/hooks/useTerminalSessionKeepalive';
 import { useUpdatePolling } from '@/hooks/useUpdatePolling';
 import { useI18n } from '@/lib/i18n';
@@ -115,7 +116,7 @@ export const VSCodeLayout: React.FC = () => {
   });
   const [connectionStatus, setConnectionStatus] = React.useState<'connecting' | 'connected' | 'error' | 'disconnected'>(
     () => (typeof window !== 'undefined'
-      ? (window as { __OPENCHAMBER_CONNECTION__?: { status?: string } }).__OPENCHAMBER_CONNECTION__?.status as
+      ? (window as { __LING_CONNECTION__?: { status?: string } }).__LING_CONNECTION__?.status as
         'connecting' | 'connected' | 'error' | 'disconnected' | undefined
       : 'connecting') || 'connecting'
   );
@@ -137,7 +138,7 @@ export const VSCodeLayout: React.FC = () => {
       return;
     }
 
-    void vscodeApi.executeCommand('openchamber.setActiveSession', currentSessionId, activeSessionTitle);
+    void vscodeApi.executeCommand('ling.setActiveSession', currentSessionId, activeSessionTitle);
   }, [activeSessionTitle, currentSessionId, runtimeApis.vscode, showSessionsOnly]);
 
   React.useEffect(() => {
@@ -150,7 +151,7 @@ export const VSCodeLayout: React.FC = () => {
       return;
     }
 
-    void vscodeApi.executeCommand('openchamber.updateSessionEditorTitle', currentSessionId, activeSessionTitle);
+    void vscodeApi.executeCommand('ling.updateSessionEditorTitle', currentSessionId, activeSessionTitle);
   }, [activeSessionTitle, currentSessionId, runtimeApis.vscode, viewMode]);
 
   React.useEffect(() => {
@@ -278,7 +279,7 @@ export const VSCodeLayout: React.FC = () => {
   React.useEffect(() => {
     const current =
       (typeof window !== 'undefined'
-        ? (window as { __OPENCHAMBER_CONNECTION__?: { status?: string } }).__OPENCHAMBER_CONNECTION__?.status
+        ? (window as { __LING_CONNECTION__?: { status?: string } }).__LING_CONNECTION__?.status
         : undefined) as 'connecting' | 'connected' | 'error' | 'disconnected' | undefined;
     if (current === 'connected' || current === 'connecting' || current === 'error' || current === 'disconnected') {
       setConnectionStatus(current);
@@ -291,8 +292,8 @@ export const VSCodeLayout: React.FC = () => {
         setConnectionStatus(status);
       }
     };
-    window.addEventListener('openchamber:connection-status', handler as EventListener);
-    return () => window.removeEventListener('openchamber:connection-status', handler as EventListener);
+    window.addEventListener('ling:connection-status', handler as EventListener);
+    return () => window.removeEventListener('ling:connection-status', handler as EventListener);
   }, []);
 
   React.useEffect(() => {
@@ -305,8 +306,8 @@ export const VSCodeLayout: React.FC = () => {
         setCurrentView('sessions');
       }
     };
-    window.addEventListener('openchamber:navigate', handler as EventListener);
-    return () => window.removeEventListener('openchamber:navigate', handler as EventListener);
+    window.addEventListener('ling:navigate', handler as EventListener);
+    return () => window.removeEventListener('ling:navigate', handler as EventListener);
   }, []);
 
   React.useEffect(() => {
@@ -324,13 +325,13 @@ export const VSCodeLayout: React.FC = () => {
         const debugEnabled = (() => {
           if (typeof window === 'undefined') return false;
           try {
-            return window.localStorage.getItem('openchamber_stream_debug') === '1';
+            return window.localStorage.getItem('ling_stream_debug') === '1';
           } catch {
             return false;
           }
         })();
 
-        if (debugEnabled) console.log('[OpenChamber][VSCode][bootstrap] attempt', { configInitialized });
+        if (debugEnabled) console.log('[Ling][VSCode][bootstrap] attempt', { configInitialized });
         if (!configInitialized) {
           await initializeConfig();
         }
@@ -349,7 +350,7 @@ export const VSCodeLayout: React.FC = () => {
         if (!configState.isInitialized || !configState.isConnected || !configState.providersLoaded || !configState.agentsLoaded) {
           return;
         }
-        if (debugEnabled) console.log('[OpenChamber][VSCode][bootstrap] post-load', {
+        if (debugEnabled) console.log('[Ling][VSCode][bootstrap] post-load', {
           providers: configState.providers.length,
           agents: configState.agents.length,
         });
@@ -554,20 +555,7 @@ const VSCodeHeader: React.FC<VSCodeHeaderProps> = ({ title, showBack, onBack, on
   const { totalCost: sessionTotalCost } = useSubagentCostRollup(currentSessionId ?? null);
   const currentSessionMessages = useSessionMessages(currentSessionId ?? '');
   const currentSessionMessagesResolved = useSessionMessagesResolved(currentSessionId ?? '');
-  const workStatusPanelEnabled = useUIStore((state) => state.workStatusPanelEnabled);
-  const setWorkStatusPanelEnabled = useUIStore((state) => state.setWorkStatusPanelEnabled);
-  const workStatusPanelFits = useUIStore((state) => state.workStatusPanelFits);
-  const workStatusOverlayOpen = useUIStore((state) => state.workStatusOverlayOpen);
-  const setWorkStatusOverlayOpen = useUIStore((state) => state.setWorkStatusOverlayOpen);
-  const workStatusOverlayForm = workStatusPanelEnabled && !workStatusPanelFits;
-  const workStatusToggleActive = workStatusOverlayForm ? workStatusOverlayOpen : workStatusPanelEnabled;
-  const handleWorkStatusToggle = () => {
-    if (workStatusOverlayForm) setWorkStatusOverlayOpen(!workStatusOverlayOpen);
-    else setWorkStatusPanelEnabled(!workStatusPanelEnabled);
-  };
-  const workStatusToggleTitle = workStatusToggleActive
-    ? t('header.workStatusPanel.hide')
-    : t(workStatusOverlayForm ? 'header.workStatusPanel.showOverlay' : 'header.workStatusPanel.show');
+  const workStatus = useWorkStatusToggle(Boolean(showWorkStatus) && !hidden);
 
   const updateSessionTitle = useSessionUIStore((state) => state.updateSessionTitle);
   const sessionTitle = useDirectorySync(
@@ -780,16 +768,16 @@ const VSCodeHeader: React.FC<VSCodeHeaderProps> = ({ title, showBack, onBack, on
         <button
           type="button"
           data-work-status-toggle="true"
-          onClick={handleWorkStatusToggle}
+          onClick={workStatus.toggle}
           className={cn(
             'inline-flex h-7 w-7 items-center justify-center rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-            workStatusToggleActive
+            workStatus.active
               ? 'oc-selected text-interactive-selection-foreground'
               : 'text-muted-foreground hover:bg-interactive-hover/60 hover:text-foreground',
           )}
           aria-label={t('header.workStatusPanel.toggleAria')}
-          aria-pressed={workStatusToggleActive}
-          title={workStatusToggleTitle}
+          aria-pressed={workStatus.active}
+          title={workStatus.shortcut ? `${workStatus.label} (${workStatus.shortcut})` : workStatus.label}
         >
           <Icon name="panel-card" className="h-4 w-4" />
         </button>

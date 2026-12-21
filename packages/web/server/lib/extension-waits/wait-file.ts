@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { z } from 'zod';
 
-import type { JsonValue } from '@openchamber/sdk';
+import type { JsonValue } from '@ling/sdk';
 import type { WaitArgs } from './wake-message.js';
 
 const FILE_NAME = 'extension-waits.json';

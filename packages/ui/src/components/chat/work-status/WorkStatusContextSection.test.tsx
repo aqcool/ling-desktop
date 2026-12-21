@@ -45,7 +45,7 @@ const sessionWith = (linked: LinkedIssue[]): Session => ({
   id: sessionId, projectID: 'project', directory, title: 'Unlink', cost: 0,
   tokens: { input: 0, output: 0, reasoning: 0, cache: { read: 0, write: 0 } },
   time: { created: 1, updated: 1 },
-  metadata: { openchamber: { linked_issues: linked } },
+  metadata: { ling: { linked_issues: linked } },
 });
 
 describe('agent-linked threads in the context section', () => {
@@ -252,7 +252,7 @@ describe('agent-linked threads in the context section', () => {
     const otherUrl = 'https://example.org/notes';
     const external: string[] = [];
     win.open = (url) => { external.push(String(url)); return null; };
-    Object.assign(win, { __OPENCHAMBER_SURFACE__: 'mobile' });
+    Object.assign(win, { __LING_SURFACE__: 'mobile' });
     useGuestsStore.setState({ guests: [{
       id: 'tasks', name: 'Tasks', icon: 'task', entry: 'panel/index.html', entryMobile: true,
       capabilities: { requested: ['links'], granted: ['links'] },
@@ -341,7 +341,7 @@ describe('agent-linked threads in the context section', () => {
       expect(external).toEqual([otherUrl]);
       expect(drawer()?.getAttribute('aria-hidden')).toBe('true');
     } finally {
-      Reflect.deleteProperty(win, '__OPENCHAMBER_SURFACE__');
+      Reflect.deleteProperty(win, '__LING_SURFACE__');
       useGuestsStore.setState(originalGuests, true);
       useUIStore.setState(originalUI, true);
       useSessionUIStore.setState(originalSessionUI, true);

@@ -54,9 +54,10 @@ import { memoryDreamingI18n } from './memory-dreaming.i18n';
 import { usageToolI18n } from './usage-tool.i18n';
 import { externalOpenCodePluginI18n } from './external-opencode-plugin.i18n';
 import { enterpriseAgentPolicyI18n } from './enterprise-agent-policy.i18n';
-import { openchamberToolsLayoutI18n } from './openchamber-tools-layout.i18n';
-import { openchamberToolOutputI18n } from './openchamber-tool-output.i18n';
+import { lingToolsLayoutI18n } from './ling-tools-layout.i18n';
+import { lingToolOutputI18n } from './ling-tool-output.i18n';
 import { opencodeToolOutputI18n } from './opencode-tool-output.i18n';
+import { activityVisualsI18n } from './activity-visuals.i18n';
 import { agentStatusI18n } from './agent-status.i18n';
 import { androidWidgetsI18n } from './android-widgets.i18n';
 import { selectionApprovalI18n } from './selection-approval.i18n';
@@ -71,6 +72,7 @@ import { sidebarSectionsI18n } from './sidebar-sections.i18n';
 import { worktreeArchiveI18n } from './worktree-archive.i18n';
 import { operatorChildrenI18n } from './operator-children.i18n';
 import { leadI18n } from './lead.i18n';
+import { sessionImportI18n } from './session-import.i18n';
 import { syncedItemsI18n } from './synced-items.i18n';
 import { omniSearchI18n } from './omni-search.i18n';
 import { overviewI18n } from './overview.i18n';
@@ -296,10 +298,11 @@ export const dict: Record<I18nKey, string> = {
   ...usageToolI18n.pl,
   ...externalOpenCodePluginI18n.pl,
   ...enterpriseAgentPolicyI18n.pl,
-  ...openchamberToolsLayoutI18n.pl,
-  ...openchamberToolOutputI18n.pl,
+  ...lingToolsLayoutI18n.pl,
+  ...lingToolOutputI18n.pl,
   ...opencodeToolOutputI18n.pl,
   ...agentStatusI18n.pl,
+  ...activityVisualsI18n.pl,
   ...androidWidgetsI18n.pl,
   ...snippetsI18n.pl,
   ...sidebarWorkI18n.pl,
@@ -311,6 +314,7 @@ export const dict: Record<I18nKey, string> = {
   ...worktreeArchiveI18n.pl,
   ...operatorChildrenI18n.pl,
   ...leadI18n.pl,
+  ...sessionImportI18n.pl,
   ...syncedItemsI18n.pl,
   ...omniSearchI18n.pl,
   ...overviewI18n.pl,
@@ -628,7 +632,7 @@ export const dict: Record<I18nKey, string> = {
   'sessions.sidebar.header.search.clear': 'Wyczyść wyszukiwanie',
   'sessions.sidebar.footer.actions.settings': 'Ustawienia',
   'sessions.sidebar.footer.actions.shortcuts': 'Skróty',
-  'sessions.sidebar.footer.actions.aboutOpenChamber': 'O ling',
+  'sessions.sidebar.footer.actions.aboutLing': 'O ling',
   'sessions.sidebar.footer.actions.update': 'Aktualizuj',
   'sessions.sidebar.footer.actions.updateApp': 'Zaktualizuj aplikację',
   'sessions.sidebar.empty.noSessions.title': 'Brak sesji',
@@ -1313,8 +1317,8 @@ export const dict: Record<I18nKey, string> = {
   'chat.textSelection.actions.read': 'Czytaj',
   'chat.textSelection.actions.stopReading': 'Zatrzymaj',
   'chat.textSelection.actions.comment': 'Skomentuj',
-  'chat.textSelection.actions.askOpenChamber': 'A tak przy okazji…',
-  'chat.textSelection.title.askOpenChamber': 'Otwórz szkic BTW z zaznaczonym tekstem',
+  'chat.textSelection.actions.askLing': 'A tak przy okazji…',
+  'chat.textSelection.title.askLing': 'Otwórz szkic BTW z zaznaczonym tekstem',
   'chat.textSelection.title.commentOnSelection': 'Skomentuj zaznaczenie',
   'chat.textSelection.comment.placeholder': 'Dodaj opcjonalny komentarz...',
   'chat.textSelection.comment.attach': 'Załącz',
@@ -1564,12 +1568,13 @@ export const dict: Record<I18nKey, string> = {
   'aboutDialog.actions.diagnosticsCopied': 'Diagnostyka skopiowana',
   'aboutDialog.actions.preparingDiagnostics': 'Przygotowywanie diagnostyki...',
   'aboutDialog.diagnosticsDescription': 'Zawiera stan ling, kondycję OpenCode, katalogi i projekty.',
-  'aboutDialog.footerNote': 'Stworzone z sercem dla społeczności',
+  'aboutDialog.actions.repository': 'Repozytorium GitHub',
+  'aboutDialog.actions.feedback': 'Zgłoś problem',
   'aboutDialog.toast.copyFailed': 'Nie udało się skopiować',
   'aboutDialog.toast.diagnosticsCopied': 'Diagnostyka skopiowana',
   'aboutDialog.toast.diagnosticsNotReady': 'Diagnostyka nie jest jeszcze gotowa. Poczekaj chwilę i spróbuj ponownie.',
   'aboutDialog.versionLabel': 'Wersja {version}',
-  'aboutDialog.openChamberVersionLabel': 'Wersja ling {version}',
+  'aboutDialog.lingVersionLabel': 'Wersja ling {version}',
   'aboutDialog.openCodeVersionLabel': 'Wersja OpenCode {version}',
   'aboutDialog.appVersionLabel': 'Wersja aplikacji {version}',
   'branchPickerDialog.actions.cancelDeleteAria': 'Anuluj usuwanie gałęzi',
@@ -1943,7 +1948,7 @@ export const dict: Record<I18nKey, string> = {
   'contextPanel.actions.expandPanel': 'Rozwiń panel',
   'contextPanel.actions.resizePanelAria': 'Zmień rozmiar panelu kontekstu',
   'contextPanel.iframe.sessionChatTitle': 'Czat sesji {sessionID}',
-  'contextPanel.mode.chat': 'Chat',
+  'contextPanel.mode.chat': 'Czat boczny',
   'contextPanel.mode.context': 'Context',
   "contextPanel.mode.diff": "Zmiany",
   'contextPanel.mode.stagedDiff': 'Staged Diff',
@@ -2113,6 +2118,12 @@ export const dict: Record<I18nKey, string> = {
   'contextPanel.browser.addressAria': 'Adres przeglądarki',
   'contextPanel.browser.history.label': 'Ostatnie adresy',
   'contextPanel.browser.history.forget': 'Usuń z historii',
+  'contextPanel.launcher.title': 'Nowa karta',
+  'contextPanel.launcher.search': 'Wyszukaj pliki lub wpisz adres URL',
+  'contextPanel.launcher.open': 'Otwórz',
+  'contextPanel.launcher.pin': 'Przypnij {name}',
+  'contextPanel.launcher.unpin': 'Odepnij {name}',
+  'contextPanel.launcher.reset': 'Przywróć domyślne',
   'contextPanel.browser.newTab': 'Nowa karta przeglądarki',
   'contextPanel.browser.empty': 'Przeglądarka internetowa',
   'contextPanel.browser.emptyHint': 'Wprowadź adres powyżej, aby rozpocząć przeglądanie',
@@ -2861,6 +2872,7 @@ export const dict: Record<I18nKey, string> = {
   'gitView.history.renderDiffAnyway': 'Render anyway',
   'gitView.history.title': 'History',
   'gitView.history.refresh': 'Odśwież',
+  'gitView.list.title': 'Lista',
   'gitView.graph.title': 'Graf',
   'gitView.integrate.checking': 'Sprawdzanie…',
   'gitView.integrate.cherryPickAbortedToast': 'Cherry-pick został przerwany',
@@ -3262,7 +3274,7 @@ export const dict: Record<I18nKey, string> = {
   'memoryDebugPanel.tabs.requests': 'Żądania',
   'memoryDebugPanel.title': 'Panel debugowania',
   'memoryDebugPanel.tooltip.logCurrentState': 'Zaloguj bieżący stan pamięci do konsoli przeglądarki',
-  'openChamberLogo.aria.logo': 'Logo ling',
+  'lingLogo.aria.logo': 'Logo ling',
   'openCodeStatusDialog.actions.copy': 'Kopiuj',
   'openCodeStatusDialog.actions.download': 'Pobierz dziennik',
   'openCodeStatusDialog.toast.collectFailed': 'Nie udało się zebrać danych diagnostycznych',
@@ -3673,7 +3685,7 @@ export const dict: Record<I18nKey, string> = {
   'updateDialog.actions.restartToUpdate': 'Uruchom ponownie, aby zaktualizować',
   'updateDialog.status.restarting': 'Ponowne uruchamianie...',
   'updateDialog.actions.updateNow': 'Aktualizuj teraz',
-  'updateDialog.error.takingLonger': 'Aktualizacja trwa dłużej niż oczekiwano. Poczekaj chwilę i odśwież albo uruchom: openchamber update',
+  'updateDialog.error.takingLonger': 'Aktualizacja trwa dłużej niż oczekiwano. Poczekaj chwilę i odśwież albo uruchom: ling update',
   'updateDialog.error.signatureRejected': 'Pobrana aktualizacja została odrzucona: jej podpis kodu nie pasuje do tej instalacji. Zwykle oznacza to, że uruchomiona kopia nie pochodzi z oficjalnego podpisanego wydania. Zainstaluj ling z oficjalnego wydania i zaktualizuj ponownie.',
   'updateDialog.error.updaterDisabled': 'Aktualizator zatrzymał się po nieudanej instalacji. Zamknij ling, otwórz go ponownie i spróbuj zaktualizować jeszcze raz.',
   'updateDialog.error.restartFailed': 'Nie udało się uruchomić ponownie, aby zainstalować aktualizację.',

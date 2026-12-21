@@ -202,9 +202,9 @@ export const projectSetupPatchToStored = z.unknown().transform((patch): StoredPr
   return stored;
 }).parse;
 
-export const SHARED_CONFIG_RELATIVE_PATH = '.openchamber/project.json';
-export const DEFAULT_PLANS_DIR = '.openchamber/plans';
-export const NOTES_TODOS_RELATIVE_PATH = '.openchamber/notes-todos.json';
+export const SHARED_CONFIG_RELATIVE_PATH = '.ling/project.json';
+export const DEFAULT_PLANS_DIR = '.ling/plans';
+export const NOTES_TODOS_RELATIVE_PATH = '.ling/notes-todos.json';
 const SHARED_CONFIG_VERSION = 1;
 export const SHARED_SETUP_KEYS = Object.freeze(['version', 'setupWorktree', 'setupWorktreeWait', 'teardownWorktree', 'projectActions', 'draftStarters', 'plansDir']);
 const SHARED_SETUP_KEY_SET = new Set(SHARED_SETUP_KEYS);

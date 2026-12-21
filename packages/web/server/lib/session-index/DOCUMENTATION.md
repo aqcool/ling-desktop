@@ -3,7 +3,7 @@
 ## Ownership
 
 The index holds one compact entry for every session OpenCode has, archived and
-hidden ones included: id, parent, link kind (`metadata.openchamber.kind`),
+hidden ones included: id, parent, link kind (`metadata.ling.kind`),
 directory, title, the creation, update, idle and archive times, the pin (time and
 list), whether the session is in work or hidden, its model
 (`provider/model#variant`) and its own permission mode
@@ -23,7 +23,7 @@ the service checks the current record again before cleanup.
 
 `index.ts` keeps the entries; `runtime.ts` connects it to OpenCode and the global
 event stream and hands its answers to the consumers; `routes.ts` serves them to
-clients (`GET /api/openchamber/session-index/children`, capability
+clients (`GET /api/ling/session-index/children`, capability
 `api.session-index.v1` in `/api/version`): `{ children: { [childId]:
 { parentID, directory, kind, archived } } }` for every visible child, or 503 `{ state }` when
 the index is not ready. It answers once the pending by-id refreshes have
@@ -73,7 +73,7 @@ the directory to resolve only the active children in its own scope (`packages/ui
   A by-id read that answers 404 removes the entry too.
 - Archive state is the record's, with the legacy archive store laid over it the
   way the session list does (`applyOwnedArchiveState`). The overlay is read again
-  for every batch of by-id reads, and OpenChamber's own archive and restore mark
+  for every batch of by-id reads, and ling's own archive and restore mark
   the session (`noteArchiveChange`), because removing a legacy entry raises no
   OpenCode event.
 - Hidden sessions: the hub drops their events before any server subscriber sees
@@ -94,7 +94,7 @@ the directory to resolve only the active children in its own scope (`packages/ui
 
 ### Why usage has a separate listener
 
-Overview needs a worker's latest usage, idle boundary and pool membership
+Overview needs a worker's latest usage, idle boundary and squad membership
 even when none of the listed fields changed. `onUsage` invalidates only
 those projections. Publishing a general list change on every step would
 wake unrelated consumers such as folder sync.

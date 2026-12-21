@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { markdownToPlainText as uiProjection } from '@openchamber/ui/lib/markdownText';
+import { markdownToPlainText as uiProjection } from '@ling/ui/lib/markdownText';
 import { markdownToPlainText as serverProjection } from './plainText.js';
 
 // The server keeps a copy of the chat's projection because it may not import packages/ui.

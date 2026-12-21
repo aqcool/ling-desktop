@@ -182,7 +182,7 @@ const ACTIONS = {
   async "session.seedMetadata"(step, ctx) {
     const id = Object.hasOwn(ctx.vars, step.session) ? ctx.vars[step.session] : null
     if (!id?.startsWith("ses_")) fail("session.seedMetadata needs a session created by this scenario")
-    const response = await fetch(`${ctx.stand.apiUrl}/api/openchamber/sessions/${encodeURIComponent(id)}/metadata`, {
+    const response = await fetch(`${ctx.stand.apiUrl}/api/ling/sessions/${encodeURIComponent(id)}/metadata`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ patch: step.patch }),

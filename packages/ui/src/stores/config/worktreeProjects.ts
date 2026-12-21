@@ -5,8 +5,8 @@ import { traitsOf } from '@/lib/locations/traits';
 import { resolveProjectForSessionDirectory } from '@/lib/projectResolution';
 import { normalizeConfigPath } from './directories';
 
-const WORKTREE_PROJECT_MAP_KEY = 'oc.worktreeProjectMap.v2';
-const LEGACY_WORKTREE_PROJECT_MAP_KEY = 'oc.worktreeProjectMap';
+const WORKTREE_PROJECT_MAP_KEY = 'ling.worktreeProjectMap.v2';
+const LEGACY_WORKTREE_PROJECT_MAP_KEY = 'ling.worktreeProjectMap';
 const MAX_WORKTREE_PROJECT_RUNTIME_MAPS = 8;
 type WorktreeProjectMapEnvelope = {
     version: 2;

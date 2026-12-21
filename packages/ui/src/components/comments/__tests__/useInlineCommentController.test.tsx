@@ -51,8 +51,8 @@ describe('inline comment target', () => {
 
   beforeEach(async () => {
     dom = installHookTestDom();
-    surfaceDescriptor = Object.getOwnPropertyDescriptor(window, '__OPENCHAMBER_SURFACE__');
-    Object.defineProperty(window, '__OPENCHAMBER_SURFACE__', { configurable: true, value: 'desktop' });
+    surfaceDescriptor = Object.getOwnPropertyDescriptor(window, '__LING_SURFACE__');
+    Object.defineProperty(window, '__LING_SURFACE__', { configurable: true, value: 'desktop' });
     frameDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'requestAnimationFrame');
     Object.defineProperty(globalThis, 'requestAnimationFrame', { configurable: true, value: () => 0 });
     const { createRoot } = await import('react-dom/client');
@@ -77,8 +77,8 @@ describe('inline comment target', () => {
     await act(async () => root.unmount());
     useInlineCommentDraftStore.setState({ drafts: {} });
     useInputStore.setState({ composerAddress: null });
-    if (surfaceDescriptor) Object.defineProperty(window, '__OPENCHAMBER_SURFACE__', surfaceDescriptor);
-    else Reflect.deleteProperty(window, '__OPENCHAMBER_SURFACE__');
+    if (surfaceDescriptor) Object.defineProperty(window, '__LING_SURFACE__', surfaceDescriptor);
+    else Reflect.deleteProperty(window, '__LING_SURFACE__');
     if (frameDescriptor) Object.defineProperty(globalThis, 'requestAnimationFrame', frameDescriptor);
     else Reflect.deleteProperty(globalThis, 'requestAnimationFrame');
     dom.restore();

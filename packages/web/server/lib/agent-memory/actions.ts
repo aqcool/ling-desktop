@@ -3,7 +3,7 @@ import { MEMORY_BODY_MAX_LENGTH, MEMORY_TITLE_MAX_LENGTH } from './runtime.js';
 import { isMemoryType } from './contracts.js';
 import type { AgentMemoryRuntime } from './runtime.js';
 import type { MemoryChangedEvent, MemoryEntry, MemoryScope, MemoryTarget, MemoryWriteInput } from './contracts.js';
-import type { ControlInput } from '../openchamber-control/contracts.js';
+import type { ControlInput } from '../ling-control/contracts.js';
 
 interface MemoryActionInput extends MemoryWriteInput {
   scope?: unknown;

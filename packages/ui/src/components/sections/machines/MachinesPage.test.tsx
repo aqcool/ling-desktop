@@ -39,11 +39,11 @@ test('shows machine status and enrollment errors, and only requests SSH installa
       }
       return Response.json({ autoIncludesLocal });
     }
-    if (path === '/api/openchamber/node/status') return Response.json({ slots: { total: 4, busy: 1, free: 3 } });
-    if (path === '/api/openchamber/nodes' && init?.method === 'POST') {
+    if (path === '/api/ling/node/status') return Response.json({ slots: { total: 4, busy: 1, free: 3 } });
+    if (path === '/api/ling/nodes' && init?.method === 'POST') {
       if (additions >= 3 && typeof init.body === 'string') {
         sshRequests.push(JSON.parse(init.body));
-        if (sshRequests.length === 1) return Response.json({ error: 'sh: custom-openchamber: not found', code: 'openchamber_missing' }, { status: 502 });
+        if (sshRequests.length === 1) return Response.json({ error: 'sh: custom-ling: not found', code: 'ling_missing' }, { status: 502 });
         return Response.json({ error: 'ssh: Permission denied', code: 'ssh_failed' }, { status: 502 });
       }
       expect(init.body).toBe(JSON.stringify({ method: 'pairing', link: 'workshop-link' }));
@@ -52,10 +52,10 @@ test('shows machine status and enrollment errors, and only requests SSH installa
       if (additions === 2) return Response.json({ error: 'The server sent a new error', code: 'future_code' }, { status: 400 });
       return Response.json({ error: 'The other computer did not answer', code: 'node_unreachable' }, { status: 503 });
     }
-    if (path === '/api/openchamber/nodes/node-offline/retry') {
+    if (path === '/api/ling/nodes/node-offline/retry') {
       return Response.json({ error: 'There is no such machine', code: 'node_not_found' }, { status: 404 });
     }
-    if (path === '/api/openchamber/nodes') {
+    if (path === '/api/ling/nodes') {
       return canLoadMachines
         ? Response.json({ nodes: additions >= 3 ? [node, offlineNode] : [] })
         : Response.json({ error: 'Unexpected server failure', code: 'nodes_failed' }, { status: 500 });
@@ -156,11 +156,11 @@ test('shows machine status and enrollment errors, and only requests SSH installa
     destination.value = 'user@workshop';
     const command = dialog()?.querySelector<HTMLInputElement>('input[name="command"]');
     if (!command) throw new Error('Missing SSH command field');
-    command.value = 'custom-openchamber';
+    command.value = 'custom-ling';
     await click('Add');
-    expect(sshRequests).toEqual([{ method: 'ssh', destination: 'user@workshop', port: 3000, command: 'custom-openchamber' }]);
+    expect(sshRequests).toEqual([{ method: 'ssh', destination: 'user@workshop', port: 3000, command: 'custom-ling' }]);
     expect(dialogStatus()?.textContent).toContain("Couldn't find the ling command");
-    expect(dialogStatus()?.querySelector('.text-muted-foreground')?.textContent).toBe('sh: custom-openchamber: not found');
+    expect(dialogStatus()?.querySelector('.text-muted-foreground')?.textContent).toBe('sh: custom-ling: not found');
 
     await act(async () => install.click());
     await click('SSH');
@@ -213,7 +213,7 @@ test('shows a saved window and its hub half as one row and removes both without 
     { id: 'host-old', label: 'Old box', url: 'http://192.168.1.9:3000/', nodeId: 'node-old' },
   ];
   Object.assign(browser, {
-    __OPENCHAMBER_DESKTOP__: { invoke: async () => ({ hosts: storedHosts, defaultHostId: 'local' }) },
+    __LING_DESKTOP__: { invoke: async () => ({ hosts: storedHosts, defaultHostId: 'local' }) },
   });
   const globals = {
     window: browser, document: browser.document, navigator: browser.navigator, HTMLElement: browser.HTMLElement, Element: browser.Element,
@@ -223,17 +223,17 @@ test('shows a saved window and its hub half as one row and removes both without 
     IS_REACT_ACT_ENVIRONMENT: true,
     fetch: async (input: string, init?: RequestInit) => {
       const pathname = new URL(input, browser.location.href).pathname;
-      if (pathname === '/api/openchamber/nodes/node-linked' && init?.method === 'DELETE') {
+      if (pathname === '/api/ling/nodes/node-linked' && init?.method === 'DELETE') {
         machines = machines.filter(({ id }) => id !== linked.id);
         storedHosts = storedHosts.filter(({ nodeId }) => nodeId !== linked.id);
         return Response.json({ removed: true, revoked: true });
       }
-      if (pathname === '/api/openchamber/nodes/node-linked' && init?.method === 'PATCH') {
+      if (pathname === '/api/ling/nodes/node-linked' && init?.method === 'PATCH') {
         machines = machines.map((machine) => machine.id === linked.id ? { ...machine, auto: false } : machine);
         return Response.json({ ok: true });
       }
-      if (pathname === '/api/openchamber/enterprise-policy' && hubOff) return Response.json({ enterpriseMode: true, source: 'environment', organization: null, policyError: null, remoteMachines: false });
-      if (pathname !== '/api/openchamber/nodes') return Response.json({}, { status: 404 });
+      if (pathname === '/api/ling/enterprise-policy' && hubOff) return Response.json({ enterpriseMode: true, source: 'environment', organization: null, policyError: null, remoteMachines: false });
+      if (pathname !== '/api/ling/nodes') return Response.json({}, { status: 404 });
       if (hubOff) return Response.json({ error: 'Other machines are turned off', code: 'enterprise_mode' }, { status: 403 });
       return Response.json({ nodes: machines });
     },
@@ -346,7 +346,7 @@ test('opens an account machine in this window and reconnects its saved window fr
   });
   const account = {
     id: 'acc-1', email: 'me@example.com', firstName: null, lastName: null, hasAvatar: false, managedBy: null,
-    siteUrl: 'https://openchamber.example', signedInAt: 1, checkedAt: 1, owner: true,
+    siteUrl: 'https://ling.example', signedInAt: 1, checkedAt: 1, owner: true,
   };
   const grants: unknown[] = [];
   const linkedHere: string[] = [];
@@ -358,15 +358,15 @@ test('opens an account machine in this window and reconnects its saved window fr
     IS_REACT_ACT_ENVIRONMENT: true,
     fetch: async (input: string, init?: RequestInit) => {
       const path = new URL(input, browser.location.href).pathname;
-      if (path === '/api/openchamber/nodes') return Response.json({ nodes: [studio] });
-      if (path === '/api/openchamber/nodes/account-machines') {
+      if (path === '/api/ling/nodes') return Response.json({ nodes: [studio] });
+      if (path === '/api/ling/nodes/account-machines') {
         return Response.json({ machines: [{ deviceId: 'dev-b', instanceId: 'instance-dev-b', serverId: 'srv-b', name: 'Lab', surface: 'desktop', online: true, nodeId: null, state: 'offline', error: null }] });
       }
-      if (path === '/api/openchamber/nodes/account-machines/srv-b/connect') linkedHere.push('srv-b');
-      if (path === '/api/openchamber-account/accounts/acc-1/machines') {
+      if (path === '/api/ling/nodes/account-machines/srv-b/connect') linkedHere.push('srv-b');
+      if (path === '/api/ling-account/accounts/acc-1/machines') {
         return Response.json({ machines: [accountMachine('dev-a', 'srv-a', 'Studio'), accountMachine('dev-b', 'srv-b', 'Lab')] });
       }
-      if (path === '/api/openchamber-account/accounts/acc-1/connect-grant' && typeof init?.body === 'string') {
+      if (path === '/api/ling-account/accounts/acc-1/connect-grant' && typeof init?.body === 'string') {
         grants.push(JSON.parse(init.body));
         return Response.json({ status: 'ok', grant: `oc_grant_test_${grants.length}`, expiresIn: 60, proof: { deviceId: 'this-device', nonce: 'A'.repeat(22), at: 1, sig: 'A'.repeat(86) } });
       }
@@ -379,8 +379,8 @@ test('opens an account machine in this window and reconnects its saved window fr
   const { I18nProvider } = await import('@/lib/i18n');
   const { useEnterprisePolicyStore } = await import('@/stores/useEnterprisePolicyStore');
   useEnterprisePolicyStore.setState({ status: 'known', remoteMachines: true });
-  const { useOpenChamberAccountStore } = await import('@/stores/useOpenChamberAccountStore');
-  useOpenChamberAccountStore.setState({ status: { available: true, apiHost: 'api.example', production: true, accounts: [account], signIn: null, reachable: true, machine: null } });
+  const { useLingAccountStore } = await import('@/stores/useLingAccountStore');
+  useLingAccountStore.setState({ status: { available: true, apiHost: 'api.example', production: true, accounts: [account], signIn: null, reachable: true, machine: null } });
   const { MachinesSection } = await import('./MachinesSection');
   const connected: string[] = [];
   const redeemedGrants: string[] = [];

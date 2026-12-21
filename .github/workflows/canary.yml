@@ -1,7 +1,7 @@
 name: Canary
 
-# OpenChamber Canary: the nightly desktop build of main. It is the release app
-# with the Canary icons (OPENCHAMBER_DESKTOP_CHANNEL=canary) and a version
+# ling Canary: the nightly desktop build of main. It is the release app
+# with the Canary icons (LING_DESKTOP_CHANNEL=canary) and a version
 # ahead of the latest release, 2.5.4-canary.20261030.123, so an app on the
 # Canary channel (Settings → About) updates into it, and one that goes back to
 # Stable updates into the latest release. It is published to one pre-release,
@@ -31,7 +31,7 @@ permissions:
   contents: read
 
 env:
-  OPENCHAMBER_DESKTOP_CHANNEL: canary
+  LING_DESKTOP_CHANNEL: canary
 
 jobs:
   prepare:
@@ -129,9 +129,9 @@ jobs:
           VERSION: ${{ needs.prepare.outputs.version }}
         run: |
           npm pkg set version="$VERSION" \
-            --workspace @openchamber/electron \
-            --workspace @openchamber/web \
-            --workspace @openchamber/ui \
+            --workspace @ling/electron \
+            --workspace @ling/web \
+            --workspace @ling/ui \
             --include-workspace-root
 
       - name: Get bundled OpenCode server version
@@ -214,7 +214,7 @@ jobs:
             sleep 30
           done
           # The same app as the release, at the Canary version.
-          test "$(defaults read "$PWD/$APP_PATH/Contents/Info" CFBundleIdentifier)" = "dev.openchamber.desktop"
+          test "$(defaults read "$PWD/$APP_PATH/Contents/Info" CFBundleIdentifier)" = "com.aqcool.ling"
           test "$(defaults read "$PWD/$APP_PATH/Contents/Info" CFBundleShortVersionString)" = "$VERSION"
 
       - name: Upload macOS files
@@ -222,9 +222,9 @@ jobs:
         with:
           name: canary-files-macos-${{ matrix.arch }}
           path: |
-            packages/electron/dist/OpenChamber-*.dmg
-            packages/electron/dist/OpenChamber-*.zip
-            packages/electron/dist/OpenChamber-*.blockmap
+            packages/electron/dist/ling-*.dmg
+            packages/electron/dist/ling-*.zip
+            packages/electron/dist/ling-*.blockmap
           if-no-files-found: error
           retention-days: 3
 
@@ -274,9 +274,9 @@ jobs:
           VERSION: ${{ needs.prepare.outputs.version }}
         run: |
           npm pkg set version="$VERSION" \
-            --workspace @openchamber/electron \
-            --workspace @openchamber/web \
-            --workspace @openchamber/ui \
+            --workspace @ling/electron \
+            --workspace @ling/web \
+            --workspace @ling/ui \
             --include-workspace-root
 
       - name: Get bundled OpenCode server version
@@ -300,7 +300,7 @@ jobs:
 
       - name: Build web assets
         env:
-          OPENCHAMBER_REUSE_WEB_ASSETS: '1'
+          LING_REUSE_WEB_ASSETS: '1'
         working-directory: packages/electron
         run: bun run build:web-assets
 
@@ -309,7 +309,7 @@ jobs:
         shell: bash
         env:
           # Windows arm64 builds on an x64 runner; OpenCode and ripgrep need the target arch.
-          OPENCHAMBER_TARGET_ARCH: ${{ matrix.arch }}
+          LING_TARGET_ARCH: ${{ matrix.arch }}
         run: |
           bun run prepare:opencode-server
           bun run verify:opencode-server
@@ -331,7 +331,7 @@ jobs:
         working-directory: packages/electron
         shell: bash
         env:
-          OPENCHAMBER_TARGET_ARCH: ${{ matrix.arch }}
+          LING_TARGET_ARCH: ${{ matrix.arch }}
         run: |
           node ./scripts/package.mjs --win --${{ matrix.arch }} --publish=never
           bun run verify:opencode-server:packaged
@@ -341,8 +341,8 @@ jobs:
         with:
           name: canary-files-windows-${{ matrix.arch }}
           path: |
-            packages/electron/dist/OpenChamber-*.exe
-            packages/electron/dist/OpenChamber-*.blockmap
+            packages/electron/dist/ling-*.exe
+            packages/electron/dist/ling-*.blockmap
           if-no-files-found: error
           retention-days: 3
 
@@ -401,11 +401,11 @@ jobs:
       - name: Verify native Linux architecture
         env:
           EXPECTED_HOST_ARCH: ${{ matrix.host_arch }}
-          OPENCHAMBER_TARGET_ARCH: ${{ matrix.arch }}
+          LING_TARGET_ARCH: ${{ matrix.arch }}
         run: |
           set -euo pipefail
           test "$(uname -m)" = "$EXPECTED_HOST_ARCH"
-          test "$(node -p 'process.arch')" = "$OPENCHAMBER_TARGET_ARCH"
+          test "$(node -p 'process.arch')" = "$LING_TARGET_ARCH"
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
@@ -417,9 +417,9 @@ jobs:
           VERSION: ${{ needs.prepare.outputs.version }}
         run: |
           npm pkg set version="$VERSION" \
-            --workspace @openchamber/electron \
-            --workspace @openchamber/web \
-            --workspace @openchamber/ui \
+            --workspace @ling/electron \
+            --workspace @ling/web \
+            --workspace @ling/ui \
             --include-workspace-root
 
       - name: Install rpmbuild for the .rpm package
@@ -446,9 +446,9 @@ jobs:
       - name: Build Canary AppImage, .deb and .rpm
         working-directory: packages/electron
         env:
-          OPENCHAMBER_TARGET_ARCH: ${{ matrix.arch }}
+          LING_TARGET_ARCH: ${{ matrix.arch }}
           VERSION: ${{ needs.prepare.outputs.version }}
-          OPENCHAMBER_REUSE_WEB_ASSETS: '1'
+          LING_REUSE_WEB_ASSETS: '1'
         run: |
           set -euo pipefail
           bun run build:web-assets
@@ -460,7 +460,7 @@ jobs:
           bun run rebuild:native
           node ./scripts/package.mjs --linux --${{ matrix.arch }} --publish=never
           bun run verify:opencode-server:packaged
-          node ./scripts/verify-linux-appimage.mjs "dist/OpenChamber-${VERSION}-linux-${{ matrix.artifact_arch }}.AppImage"
+          node ./scripts/verify-linux-appimage.mjs "dist/ling-${VERSION}-linux-${{ matrix.artifact_arch }}.AppImage"
 
       - name: Validate Linux update manifest
         working-directory: packages/electron
@@ -473,23 +473,23 @@ jobs:
         run: |
           set -euo pipefail
           node ./scripts/verify-update-manifest.mjs "dist/${MANIFEST}" "$VERSION" \
-            "dist/OpenChamber-${VERSION}-linux-${ARTIFACT_ARCH}.AppImage" \
-            "dist/OpenChamber-${VERSION}-linux-${DEB_ARCH}.deb" \
-            "dist/OpenChamber-${VERSION}-linux-${RPM_ARCH}.rpm"
+            "dist/ling-${VERSION}-linux-${ARTIFACT_ARCH}.AppImage" \
+            "dist/ling-${VERSION}-linux-${DEB_ARCH}.deb" \
+            "dist/ling-${VERSION}-linux-${RPM_ARCH}.rpm"
 
       - name: Upload Linux files and manifest
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: canary-files-linux-${{ matrix.arch }}
           path: |
-            packages/electron/dist/OpenChamber-*.AppImage
-            packages/electron/dist/OpenChamber-*.deb
-            packages/electron/dist/OpenChamber-*.rpm
+            packages/electron/dist/ling-*.AppImage
+            packages/electron/dist/ling-*.deb
+            packages/electron/dist/ling-*.rpm
             packages/electron/dist/${{ matrix.manifest }}
           if-no-files-found: error
           retention-days: 3
 
-  # The same build for servers installed from npm: `@openchamber/web` (and the
+  # The same build for servers installed from npm: `@ling/web` (and the
   # SDK it links to) at the Canary version under the `canary` dist-tag, so
   # `latest`, and with it every Stable install, never sees it. A server on the
   # Canary channel (Settings → About in its browser page) reads that dist-tag.
@@ -521,9 +521,9 @@ jobs:
           VERSION: ${{ needs.prepare.outputs.version }}
         run: |
           npm pkg set version="$VERSION" \
-            --workspace @openchamber/web \
-            --workspace @openchamber/ui \
-            --workspace @openchamber/sdk \
+            --workspace @ling/web \
+            --workspace @ling/ui \
+            --workspace @ling/sdk \
             --include-workspace-root
 
       - name: Build packages
@@ -541,8 +541,8 @@ jobs:
           NPM_CONFIG_TOKEN: ${{ secrets.NPM_TOKEN }}
           VERSION: ${{ needs.prepare.outputs.version }}
         run: |
-          if npm view "@openchamber/sdk@$VERSION" version >/dev/null 2>&1; then
-            echo "@openchamber/sdk@$VERSION is already published."
+          if npm view "@ling/sdk@$VERSION" version >/dev/null 2>&1; then
+            echo "@ling/sdk@$VERSION is already published."
           else
             bun publish --access public --tag canary
           fi
@@ -556,8 +556,8 @@ jobs:
           NPM_CONFIG_TOKEN: ${{ secrets.NPM_TOKEN }}
           VERSION: ${{ needs.prepare.outputs.version }}
         run: |
-          if npm view "@openchamber/web@$VERSION" version >/dev/null 2>&1; then
-            echo "@openchamber/web@$VERSION is already published."
+          if npm view "@ling/web@$VERSION" version >/dev/null 2>&1; then
+            echo "@ling/web@$VERSION is already published."
           else
             bun publish --access public --tag canary
           fi
@@ -644,7 +644,7 @@ jobs:
       - name: Download Android files
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
-          pattern: openchamber-android-*
+          pattern: ling-android-*
           path: android
           merge-multiple: true
 
@@ -656,14 +656,14 @@ jobs:
           set -euo pipefail
           apk=$(find android -name '*.apk' | head -1)
           test -n "$apk"
-          cp "$apk" "files/OpenChamber-${VERSION}-${BUILD_NUMBER}-android.apk"
+          cp "$apk" "files/ling-${VERSION}-${BUILD_NUMBER}-android.apk"
           # A name that never changes, for the website's download buttons.
-          cp "$apk" files/OpenChamber-canary-android.apk
+          cp "$apk" files/ling-canary-android.apk
 
       - name: Combine macOS and Windows manifests
         env:
           LATEST_YML_DIR: ${{ github.workspace }}/manifests
-          OPENCHAMBER_VERSION: ${{ needs.prepare.outputs.version }}
+          LING_VERSION: ${{ needs.prepare.outputs.version }}
         run: node packages/electron/scripts/finalize-latest-yml.mjs
 
       # What changed since the build the release notes name (or, for the
@@ -696,7 +696,9 @@ jobs:
       # unpublished; the GitHub release still names the previous commit, so
       # the next run builds this one again.
       - name: Mirror to R2
+        if: ${{ vars.LING_RELEASE_BUCKET != '' }}
         env:
+          LING_RELEASE_BUCKET: ${{ vars.LING_RELEASE_BUCKET }}
           R2_ACCOUNT_ID: ${{ vars.R2_ACCOUNT_ID }}
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
@@ -707,7 +709,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/mirror"
-          cp files/OpenChamber-* files/latest-linux.yml files/latest-linux-arm64.yml \
+          cp files/ling-* files/latest-linux.yml files/latest-linux-arm64.yml \
             "$RUNNER_TEMP/latest-mac.yml" "$RUNNER_TEMP/latest.yml" "$RUNNER_TEMP/latest-arm64.yml" \
             "$RUNNER_TEMP/canary-notes.json" "$RUNNER_TEMP/mirror/"
           node scripts/release-mirror/mirror-to-r2.mjs --channel canary --dir "$RUNNER_TEMP/mirror" --version "$VERSION"
@@ -717,8 +719,8 @@ jobs:
           BUILD_NUMBER: ${{ needs.prepare.outputs.build_number }}
         run: |
           set -euo pipefail
-          BASE="https://github.com/openchamber/openchamber/releases/download/canary/OpenChamber-${VERSION}"
-          NOTES="OpenChamber Canary ${VERSION}, built from ${SHA}. The nightly build of main. In the desktop app, or in the browser page of a server installed from npm (@openchamber/web@canary), Settings → About → Updates: pick Canary to update into it, Stable to go back. Expect rough edges.
+          BASE="https://github.com/$GITHUB_REPOSITORY/releases/download/canary/ling-${VERSION}"
+          NOTES="ling Canary ${VERSION}, built from ${SHA}. The nightly build of main. In the desktop app, or in the browser page of a server installed from npm (@ling/web@canary), Settings → About → Updates: pick Canary to update into it, Stable to go back. Expect rough edges.
 
           ## Downloads
 
@@ -734,7 +736,7 @@ jobs:
           # The notes name the published commit, which tells the next night
           # whether main moved, so they are written last, once every file is up.
           if ! gh release view canary >/dev/null 2>&1; then
-            gh release create canary --prerelease --latest=false --target "$SHA" --title "OpenChamber Canary" --notes "OpenChamber Canary: the first build is being published."
+            gh release create canary --prerelease --latest=false --target "$SHA" --title "ling Canary" --notes "ling Canary: the first build is being published."
           fi
           OLD_ASSETS=$(gh release view canary --json assets --jq '.assets[].name')
           # Only this build stays, so the release page lists one file per
@@ -742,13 +744,13 @@ jobs:
           # its download and finds this build on its next update check.
           # New files first, then the manifests that name them, then the old
           # files: an updater always reads a manifest whose files exist.
-          gh release upload canary files/OpenChamber-* "$RUNNER_TEMP/canary-notes.json" --clobber
+          gh release upload canary files/ling-* "$RUNNER_TEMP/canary-notes.json" --clobber
           gh release upload canary \
             "$RUNNER_TEMP/latest-mac.yml" "$RUNNER_TEMP/latest.yml" "$RUNNER_TEMP/latest-arm64.yml" \
             files/latest-linux.yml files/latest-linux-arm64.yml --clobber
           for asset in $OLD_ASSETS; do
             case "$asset" in
-              latest*.yml|canary-notes.json|OpenChamber-canary-android.apk|*"-${VERSION}-"*) ;;
+              latest*.yml|canary-notes.json|ling-canary-android.apk|*"-${VERSION}-"*) ;;
               *) gh release delete-asset canary "$asset" --yes ;;
             esac
           done

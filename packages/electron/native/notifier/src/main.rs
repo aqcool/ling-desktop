@@ -28,7 +28,7 @@ pub fn read_notices() -> impl Iterator<Item = Notice> {
 }
 
 fn main() {
-    let app_id = std::env::args().nth(1).unwrap_or_else(|| "OpenChamber".to_string());
+    let app_id = std::env::args().nth(1).unwrap_or_else(|| "ling".to_string());
     #[cfg(target_os = "linux")]
     let result = linux::run(&app_id, std::env::args().any(|argument| argument == "--report-clicks"));
     #[cfg(windows)]
@@ -36,7 +36,7 @@ fn main() {
     #[cfg(not(any(target_os = "linux", windows)))]
     let result: Result<(), String> = Err("this platform has its own notifier".to_string());
     if let Err(error) = result {
-        eprintln!("openchamber-notifier: {error}");
+        eprintln!("ling-notifier: {error}");
         std::process::exit(1);
     }
 }

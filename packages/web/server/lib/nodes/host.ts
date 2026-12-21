@@ -257,7 +257,7 @@ export function createNodesHost({ registry, hubIdentity, controlDirectory, insta
     if (parsed.serverId !== node.serverId) throw new NodeError('server_mismatch', 'A different ling answers on this route now');
     if (!isLive(node.id, state) || isBlocked()) throw new NodeError('node_unreachable', 'The machine is unavailable');
     if (!token) throw new NodeError('node_refused', 'The hub holds no token for this machine');
-    const answer = await sendToNode(connection, { path: '/api/openchamber/node/status', headers: { authorization: `Bearer ${token}` }, timeoutMs, signal });
+    const answer = await sendToNode(connection, { path: '/api/ling/node/status', headers: { authorization: `Bearer ${token}` }, timeoutMs, signal });
     if (answer.status === 404) return { connection, status: null, reach: 'needs_update' as const };
     if (answer.status === 401 || answer.status === 403) throw new NodeError('node_refused', 'The machine no longer accepts the hub\'s token; add it again');
     const status = answer.status === 200 ? parseJsonAnswer(answer, statusSchema) : null;
@@ -267,7 +267,7 @@ export function createNodesHost({ registry, hubIdentity, controlDirectory, insta
   };
 
   const readProjects = async (connection: RouteConnection, token: string, previous: NodeProjectEntry[] | null) => {
-    const answer = await sendToNode(connection, { path: '/api/openchamber/node/projects', headers: { authorization: `Bearer ${token}` }, timeoutMs: PROJECTS_TIMEOUT_MS });
+    const answer = await sendToNode(connection, { path: '/api/ling/node/projects', headers: { authorization: `Bearer ${token}` }, timeoutMs: PROJECTS_TIMEOUT_MS });
     const report = answer.status === 200 ? parseJsonAnswer(answer, projectsSchema) : null;
     if (!report) return null;
     const projects = report.projects.map((project) => {

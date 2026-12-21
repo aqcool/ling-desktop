@@ -1,26 +1,3 @@
-import fs from 'node:fs';
-
-export const PRODUCTION_UPDATER_FEED = Object.freeze({
-  provider: 'github',
-  owner: 'openchamber',
-  repo: 'openchamber',
-});
-
-export const CANARY_UPDATER_FEED = Object.freeze({
-  provider: 'generic',
-  url: 'https://github.com/openchamber/openchamber/releases/download/canary/',
-});
-
-export const STABLE_MIRROR_UPDATER_FEED = Object.freeze({
-  provider: 'generic',
-  url: 'https://downloads.openchamber.dev/desktop/stable/',
-});
-
-export const CANARY_MIRROR_UPDATER_FEED = Object.freeze({
-  provider: 'generic',
-  url: 'https://downloads.openchamber.dev/desktop/canary/',
-});
-
 export const MIRROR_FAILURE_BACKOFF_MS = 60 * 60 * 1000;
 
 export const pickUpdaterSource = ({ mirrorFailedAt = null, now = Date.now() } = {}) => (
@@ -65,18 +42,13 @@ export const parseLoopbackUpdaterUrl = (value) => {
 export const resolveUpdaterFeed = ({
   environment = process.env,
   testBuild = false,
-  channel = 'stable',
-  source = 'github',
 } = {}) => {
-  const productionFeed = channel === 'canary'
-    ? (source === 'mirror' ? CANARY_MIRROR_UPDATER_FEED : CANARY_UPDATER_FEED)
-    : (source === 'mirror' ? STABLE_MIRROR_UPDATER_FEED : PRODUCTION_UPDATER_FEED);
-  if (environment.OPENCHAMBER_E2E !== '1'
+  if (environment.LING_E2E !== '1'
     || testBuild !== true) {
-    return productionFeed;
+    return null;
   }
 
-  const url = parseLoopbackUpdaterUrl(environment.OPENCHAMBER_UPDATER_E2E_URL);
-  if (!url) return productionFeed;
+  const url = parseLoopbackUpdaterUrl(environment.LING_UPDATER_E2E_URL);
+  if (!url) return null;
   return { provider: 'generic', url };
 };

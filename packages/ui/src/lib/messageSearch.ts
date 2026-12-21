@@ -81,7 +81,7 @@ export const searchMessages = async (request: MessageSearchRequest): Promise<Mes
   if (request.order) params.set('order', request.order);
   if (request.before) params.set('before', request.before);
   if (request.lifecycle) params.set('lifecycle', request.lifecycle);
-  const response = await runtimeFetch(`/api/openchamber/message-search?${params.toString()}`, { signal: request.signal });
+  const response = await runtimeFetch(`/api/ling/message-search?${params.toString()}`, { signal: request.signal });
   if (response.status === 503 || response.status === 404) return { status: 'unavailable' };
   if (!response.ok) throw new Error(`Message search failed (${response.status})`);
   const parsed = responseSchema.safeParse(await response.json());
@@ -95,7 +95,7 @@ export const searchConversations = async (request: ConversationSearchRequest): P
   for (const sessionId of request.exclude ?? []) params.append('exclude', sessionId);
   if (request.role) params.set('role', request.role);
   if (request.before) params.set('before', request.before);
-  const response = await runtimeFetch(`/api/openchamber/message-search/sessions?${params}`, { signal: request.signal });
+  const response = await runtimeFetch(`/api/ling/message-search/sessions?${params}`, { signal: request.signal });
   if (response.status === 503 || response.status === 404) return { status: 'unavailable' };
   if (!response.ok) throw new Error(`Conversation search failed (${response.status})`);
   const parsed = conversationResponseSchema.safeParse(await response.json());
@@ -119,11 +119,11 @@ const parseStatus = async (response: Response): Promise<MessageSearchServerStatu
 };
 
 export const readMessageSearchStatus = async (signal?: AbortSignal): Promise<MessageSearchServerStatus> => (
-  parseStatus(await runtimeFetch('/api/openchamber/message-search/status', { signal }))
+  parseStatus(await runtimeFetch('/api/ling/message-search/status', { signal }))
 );
 
 export const deleteMessageSearchIndex = async (): Promise<MessageSearchServerStatus> => (
-  parseStatus(await runtimeFetch('/api/openchamber/message-search/index', { method: 'DELETE' }))
+  parseStatus(await runtimeFetch('/api/ling/message-search/index', { method: 'DELETE' }))
 );
 
 export const splitSnippet = (snippet: string): MatchSegment[] => {

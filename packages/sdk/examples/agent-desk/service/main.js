@@ -78,7 +78,7 @@ var SESSION_EVENTS_IDLE_MS = 10 * 60000;
 var EVENT_TYPES = new Set(GUEST_SESSION_EVENT_TYPES);
 // packages/sdk/src/service-host.ts
 var SERVICE_HOST_PATH = "/service/call";
-var OPENCHAMBER_HOST_CALLBACK_URL_ENV = "OPENCHAMBER_HOST_CALLBACK_URL";
+var LING_HOST_CALLBACK_URL_ENV = "OPENCHAMBER_HOST_CALLBACK_URL";
 var SERVICE_HOST_TIMEOUT_MS = 30000;
 var SERVICE_SCHEDULE_PATH = "/schedule";
 var SERVICE_SCHEDULE_WIRE_VERSION = 1;
@@ -119,10 +119,10 @@ class ServiceHostError extends Error {
 }
 var createServiceHost = ({ env }) => {
   const call = async (method, input) => {
-    const base = env[OPENCHAMBER_HOST_CALLBACK_URL_ENV];
+    const base = env[LING_HOST_CALLBACK_URL_ENV];
     const token = env.OPENCHAMBER_SERVICE_TOKEN;
     if (!base || !token)
-      throw new ServiceHostError("This service was not started by OpenChamber.", "HOST_UNAVAILABLE", 0);
+      throw new ServiceHostError("This service was not started by Ling.", "HOST_UNAVAILABLE", 0);
     let response;
     try {
       response = await fetch(`${base.replace(/\/+$/, "")}${SERVICE_HOST_PATH}`, {
@@ -132,12 +132,12 @@ var createServiceHost = ({ env }) => {
         signal: AbortSignal.timeout(SERVICE_HOST_TIMEOUT_MS)
       });
     } catch {
-      throw new ServiceHostError("OpenChamber did not answer.", "HOST_UNAVAILABLE", 0);
+      throw new ServiceHostError("Ling did not answer.", "HOST_UNAVAILABLE", 0);
     }
     const body = await response.json().catch(() => null);
     if (response.ok && body?.result !== undefined)
       return body.result;
-    throw new ServiceHostError(body?.error?.message ?? `OpenChamber answered HTTP ${response.status}.`, body?.error?.code ?? "HOST_UNAVAILABLE", response.status);
+    throw new ServiceHostError(body?.error?.message ?? `Ling answered HTTP ${response.status}.`, body?.error?.code ?? "HOST_UNAVAILABLE", response.status);
   };
   return {
     sessions: {

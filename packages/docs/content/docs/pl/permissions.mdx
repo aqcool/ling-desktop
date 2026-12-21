@@ -5,7 +5,7 @@ description: Zdecyduj osobno dla każdej sesji, ile agent może zrobić bez pyta
 
 # Uprawnienia i siatka bezpieczeństwa
 
-Każde działanie agenta (uruchomienie polecenia, edycja pliku, wywołanie narzędzia MCP, pobranie strony) najpierw przechodzi przez jego reguły uprawnień. Tryby uprawnień OpenChamber decydują, co się dzieje, gdy reguła mówi „ask”.
+Każde działanie agenta (uruchomienie polecenia, edycja pliku, wywołanie narzędzia MCP, pobranie strony) najpierw przechodzi przez jego reguły uprawnień. Tryby uprawnień ling decydują, co się dzieje, gdy reguła mówi „ask”.
 
 ## Allow, ask i deny
 
@@ -15,7 +15,7 @@ Reguły uprawnień żyją w OpenCode. Każda reguła daje działaniu jeden z trz
 - **deny:** działanie jest zablokowane
 - **ask:** agent zatrzymuje się i czeka na odpowiedź
 
-Od razu po instalacji prawie wszystko jest dozwolone. OpenCode pyta tylko wtedy, gdy agent sięga do folderów spoza projektu albo czyta pliki `.env`. Dodaj własne reguły, żeby na przykład pytał przed każdym poleceniem w terminalu. Format reguł opisuje [dokumentacja OpenCode o uprawnieniach](https://opencode.ai/v2/docs/permissions/), a uprawnienia agenta zobaczysz w OpenChamber w **Ustawienia → Agenci**.
+Od razu po instalacji prawie wszystko jest dozwolone. OpenCode pyta tylko wtedy, gdy agent sięga do folderów spoza projektu albo czyta pliki `.env`. Dodaj własne reguły, żeby na przykład pytał przed każdym poleceniem w terminalu. Format reguł opisuje [dokumentacja OpenCode o uprawnieniach](https://opencode.ai/v2/docs/permissions/), a uprawnienia agenta zobaczysz w ling w **Ustawienia → Agenci**.
 
 Tryby uprawnień zmieniają tylko to, kto odpowiada na „ask”. Nigdy nie znoszą „deny”, a „allow” w ogóle nie pyta.
 
@@ -25,7 +25,7 @@ Tryby uprawnień zmieniają tylko to, kto odpowiada na „ask”. Nigdy nie znos
 | --- | --- |
 | **Pytaj za każdym razem** | Ty. Każda prośba czeka na Twoją odpowiedź. |
 | **Siatka bezpieczeństwa** | Jev przepuszcza rutynowe działania, a ryzykowne zostawia Tobie. |
-| **Akceptuj wszystko** | OpenChamber, zawsze na tak. Każda prośba jest od razu dozwolona, bez sprawdzania. |
+| **Akceptuj wszystko** | ling, zawsze na tak. Każda prośba jest od razu dozwolona, bez sprawdzania. |
 
 **Akceptuj wszystko** nie potrzebuje niczego więcej: ten tryb po prostu traktuje każde „ask” jako dozwolone. Używaj go, gdy ufasz zadaniu i nie chcesz, żeby coś Ci przerywało.
 
@@ -38,7 +38,7 @@ Subagenci idą za sesją, która ich uruchomiła, także gdy zmienisz tryb w tra
 
 ## Siatka bezpieczeństwa
 
-W tym trybie OpenChamber pyta [Jev](/pl/classification-providers/) o każdą prośbę, przy której Twoje reguły mówią „ask”: czy to rutyna, czy decyzja należy do Ciebie? Działania, na które Twoje reguły pozwalają, wykonują się bez sprawdzania, również te, na które zezwolono przyciskiem „Zezwalaj zawsze” na karcie. Jev widzi całe polecenie tak, jak napisał je agent.
+W tym trybie ling pyta [Jev](/pl/classification-providers/) o każdą prośbę, przy której Twoje reguły mówią „ask”: czy to rutyna, czy decyzja należy do Ciebie? Działania, na które Twoje reguły pozwalają, wykonują się bez sprawdzania, również te, na które zezwolono przyciskiem „Zezwalaj zawsze” na karcie. Jev widzi całe polecenie tak, jak napisał je agent.
 
 Jev szuka najbardziej ryzykownego kroku działania i nazywa jego rodzaj. Rutynowa praca przechodzi: czytanie, wyszukiwanie, budowanie, uruchamianie testów, edycja plików projektu, zwykłe commity i pushe własnej gałęzi agenta, otwarcie lub edycja własnego pull requesta agenta dla jego gałęzi oraz praca w folderach tymczasowych.
 
@@ -70,13 +70,13 @@ Siatka bezpieczeństwa potrzebuje [dostawcy klasyfikacji](/pl/classification-pro
 
 ## Działa, gdy Cię nie ma
 
-Tryb jest zapisany w sesji w OpenCode i stosowany tam, zanim powstanie prośba, więc działa dalej, gdy zamkniesz kartę albo zablokujesz telefon, i przetrwa restarty. Sama siatka bezpieczeństwa działa na serwerze OpenChamber: jeśli serwer jest nieosiągalny, działanie czeka na Ciebie.
+Tryb jest zapisany w sesji w OpenCode i stosowany tam, zanim powstanie prośba, więc działa dalej, gdy zamkniesz kartę albo zablokujesz telefon, i przetrwa restarty. Sama siatka bezpieczeństwa działa na serwerze ling: jeśli serwer jest nieosiągalny, działanie czeka na Ciebie.
 
 ## OpenCode uruchomiony przez Ciebie
 
-Gdy OpenChamber łączy się z OpenCode, który uruchamiasz samodzielnie, „Siatka bezpieczeństwa” i „Akceptuj wszystko” potrzebują w tym OpenCode wtyczki OpenChamber: dodaj ją w **Ustawienia → Ogólne → Serwer OpenCode**. Bez wtyczki tarcza zostaje na „Pytaj za każdym razem”, a jej podpowiedź to wyjaśnia. Przy OpenCode na innym komputerze tarcza też zostaje na „Pytaj za każdym razem”.
+Gdy ling łączy się z OpenCode, który uruchamiasz samodzielnie, „Siatka bezpieczeństwa” i „Akceptuj wszystko” potrzebują w tym OpenCode wtyczki ling: dodaj ją w **Ustawienia → Ogólne → Serwer OpenCode**. Bez wtyczki tarcza zostaje na „Pytaj za każdym razem”, a jej podpowiedź to wyjaśnia. Przy OpenCode na innym komputerze tarcza też zostaje na „Pytaj za każdym razem”.
 
-> VS Code nie ma siatki bezpieczeństwa. Rozszerzenie oferuje „Pytaj za każdym razem” i „Akceptuj wszystko” i odpowiada na prośby tylko wtedy, gdy panel OpenChamber jest otwarty.
+> VS Code nie ma siatki bezpieczeństwa. Rozszerzenie oferuje „Pytaj za każdym razem” i „Akceptuj wszystko” i odpowiada na prośby tylko wtedy, gdy panel ling jest otwarty.
 
 > W izolowanej przestrzeni nie ma dostawcy klasyfikacji: sesja ustawiona tam na „Siatka bezpieczeństwa” pyta tak samo jak w trybie „Pytaj za każdym razem”.
 

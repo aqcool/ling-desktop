@@ -80,7 +80,7 @@ The host compares versions to decide whether the editor's text is the one on dis
 
 ### Why the source-control service splits a diff per file
 
-`splitUnifiedDiff` keys each `diff --git` part by the file's new path, or its old path for a deletion, and keeps each part's header. This is the split OpenChamber's built-in Gitea host makes, and the comparison view and file walkthrough expect that shape.
+`splitUnifiedDiff` keys each `diff --git` part by the file's new path, or its old path for a deletion, and keeps each part's header. This is the split ling's built-in Gitea host makes, and the comparison view and file walkthrough expect that shape.
 
 ### Why a branch's pull request may be closed
 
@@ -100,7 +100,7 @@ Gitea reads a bare head ref as a branch of the target repository, so `perform` p
 
 ### Why mutations resolve before they perform, and what reconcile may claim
 
-OpenChamber records the target and the idempotency digest. The service resolves what the write acts on, performs it once, and on a later `mutation.reconcile` reports `succeeded` or `failed` only from evidence the forge still holds. An edit the forge no longer shows, and a comment, leave `outcome-unknown`, because the service cannot tell a lost write from one never sent.
+ling records the target and the idempotency digest. The service resolves what the write acts on, performs it once, and on a later `mutation.reconcile` reports `succeeded` or `failed` only from evidence the forge still holds. An edit the forge no longer shows, and a comment, leave `outcome-unknown`, because the service cannot tell a lost write from one never sent.
 
 ### Why a fork pull request's file reads go to the target repository
 
@@ -112,7 +112,7 @@ Gitea keeps a fork pull request's head commit in the target repository as well. 
 
 ### Why the tracker sends upper-case identifiers
 
-OpenChamber compares tracker identifiers case-insensitively in upper case. `toSummary` and `toLiveSummary` upper-case the server's key, and `tracker-server.ts` matches keys case-insensitively so a pasted lower-case link still resolves.
+ling compares tracker identifiers case-insensitively in upper case. `toSummary` and `toLiveSummary` upper-case the server's key, and `tracker-server.ts` matches keys case-insensitively so a pasted lower-case link still resolves.
 
 ### Why the tracker handlers are typed through the SDK's maps
 
@@ -120,15 +120,15 @@ OpenChamber compares tracker identifiers case-insensitively in upper case. `toSu
 
 ### Why the quota service keeps a not-configured branch
 
-OpenChamber answers "not configured" itself when OpenCode holds no credential for a listed provider. The service keeps the same answer for a call that still arrives, so the branch is deliberate and not dead code.
+ling answers "not configured" itself when OpenCode holds no credential for a listed provider. The service keeps the same answer for a call that still arrives, so the branch is deliberate and not dead code.
 
 ### Why the quota service has a fixed API address
 
-OpenChamber gives a service none of the host's environment. `TEAPOT_USAGE_URL` is read for the example's own test, which starts a server on a free port; in the app the address is the example's fixed default.
+ling gives a service none of the host's environment. `TEAPOT_USAGE_URL` is read for the example's own test, which starts a server on a free port; in the app the address is the example's fixed default.
 
 ### Why the journal treats an empty list as every project and acknowledges an event it skips
 
-`SESSION_JOURNAL_PROJECTS` unset is the common case for a user with no list to write, so an empty list means every project and a non-empty list is an allow-list. OpenChamber treats a successful answer as delivered, so the journal answers `ok` for an event it chose not to write and reserves a failure for a write that failed on this side.
+`SESSION_JOURNAL_PROJECTS` unset is the common case for a user with no list to write, so an empty list means every project and a non-empty list is an allow-list. ling treats a successful answer as delivered, so the journal answers `ok` for an event it chose not to write and reserves a failure for a write that failed on this side.
 
 ### Why the task board parses an attach item and queues a late brief
 

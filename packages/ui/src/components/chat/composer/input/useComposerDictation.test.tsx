@@ -58,7 +58,7 @@ function Probe({ identity }: { identity: ChatDraftIdentity }) {
 const render = (identity: ChatDraftIdentity) => act(() => { root.render(<Probe identity={identity} />); });
 
 beforeEach(() => {
-    getDeferredSafeStorage().removeItem('openchamber.chatDrafts.v2');
+    getDeferredSafeStorage().removeItem('ling.chatDrafts.v2');
     dom = installHookTestDom();
     root = createRoot(dom.container);
     composerText.set('');

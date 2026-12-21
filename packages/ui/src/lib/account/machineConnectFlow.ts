@@ -1,6 +1,6 @@
-import { dialableRoutes } from '@openchamber/account-core';
+import { dialableRoutes } from '@ling/account-core';
 
-import type { AccountActionResult } from '@/stores/useOpenChamberAccountStore';
+import type { AccountActionResult } from '@/stores/useLingAccountStore';
 
 import type { AccountKeysNeed } from './accountKeysPrompt';
 import type { AccountMachine, ConnectGrantResult, MachineConnectOutcome, MachineGrant, MachineRefusal, MachineTarget } from './machines';

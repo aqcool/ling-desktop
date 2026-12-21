@@ -1,6 +1,6 @@
 import path from 'node:path';
 
-import { logicalKey, logicalKeyComponents } from '@openchamber/account-core';
+import { logicalKey, logicalKeyComponents } from '@ling/account-core';
 import { z } from 'zod';
 
 import { parsePublicGitIdentityProfile, toPublicGitIdentityProfile, type createGitIdentityStore, type StoredGitIdentityProfile } from '../../git/identity-storage.js';
@@ -174,7 +174,7 @@ export const createSecretsAdapter = ({
     watch(markDirty) {
       const stopEnv = environmentStore.subscribeChanges(markDirty);
       const stopIdentities = identities.subscribeChanges(markDirty);
-      const stopFiles = watchFiles([...paths, path.join(homeDir, '.config', 'openchamber', 'git-identities.json')], markDirty);
+      const stopFiles = watchFiles([...paths, path.join(homeDir, '.config', 'ling', 'git-identities.json')], markDirty);
       const stopConfig = config.watch(markDirty);
       const stopCredentials = watchCredentials(markDirty);
       return () => { stopEnv(); stopIdentities(); stopFiles(); stopConfig(); stopCredentials(); };

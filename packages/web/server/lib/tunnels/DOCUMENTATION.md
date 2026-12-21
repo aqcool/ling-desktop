@@ -1,7 +1,7 @@
 # Tunnels Module Documentation
 
 ## Purpose
-This module contains tunnel provider orchestration for OpenChamber, including provider registry/service wiring, managed remote token config lifecycle, and tunnel HTTP route registration.
+This module contains tunnel provider orchestration for ling, including provider registry/service wiring, managed remote token config lifecycle, and tunnel HTTP route registration.
 
 Public tunnels require a UI password on the running server. The shared tunnel start operation enforces this for startup tunnels and HTTP requests; the HTTP route rejects passwordless starts before touching an existing tunnel.
 
@@ -31,7 +31,7 @@ In enterprise mode (`../enterprise-mode.js`) no tunnel starts at all: Cloudflare
   unsupported port; saved defaults apply only to modes listing that port.
 - Request fields remain unchecked until normalization. An explicit own
   `configPath` overrides defaults even when its value is undefined.
-- Tunnel-locality checks account for forwarded client addresses even when the Host header says localhost. Tailscale passes Host through, so a remote caller can choose it; forwarded non-loopback addresses can only reduce trust. The bootstrap-exchange budget keys on the client the same way as login (`../ui-auth/DOCUMENTATION.md`): `X-Forwarded-For` counts only through loopback or `OPENCHAMBER_TRUSTED_PROXIES` peers. `/connect` is outside the relay's HTTP allowlist, so the exchange never arrives through the relay.
+- Tunnel-locality checks account for forwarded client addresses even when the Host header says localhost. Tailscale passes Host through, so a remote caller can choose it; forwarded non-loopback addresses can only reduce trust. The bootstrap-exchange budget keys on the client the same way as login (`../ui-auth/DOCUMENTATION.md`): `X-Forwarded-For` counts only through loopback or `LING_TRUSTED_PROXIES` peers. `/connect` is outside the relay's HTTP allowlist, so the exchange never arrives through the relay.
 - Raw WebSocket upgrades have no Express hostname. While a tunnel is active, a forwarded public host can require tunnel authentication; a forwarded local name cannot lift it. An open host terminal is bound to its tunnel session until disconnect, revocation, replacement or expiry. Expiry timers recheck the deadline because the supported 30-day lifetime exceeds a single Node timer.
 - A public tunnel host also admits a valid `oc_client_` bearer whose client record is `clientKind: 'hub'`, at the HTTP gate and at the terminal upgrade, and no other bearer kind: a hub dials a machine's public address with its own token and has no tunnel cookie. A hub's open terminal is bound to its client record and closes when the machine revokes that record (`subscribeRevoked` of `../client-auth/remote-clients.ts`). Bearer sockets of phones and desktops are not bound to revocation today.
 
@@ -117,7 +117,7 @@ A mode that takes an HTTPS port lists the allowed ones in its capability descrip
 
 ## Tailscale
 Facts below come from Tailscale's documentation and CLI source, not from observation alone.
-- OpenChamber runs `tailscale serve|funnel --https=<port> http://127.0.0.1:<port>` in the foreground. Tailscale ties a foreground config to the CLI's session and deletes it when the process ends (`DeleteForegroundSession` in `ipn/ipnlocal`), so killing the child is the whole cleanup on every platform; OpenChamber never resets or edits the user's other Serve config.
+- ling runs `tailscale serve|funnel --https=<port> http://127.0.0.1:<port>` in the foreground. Tailscale ties a foreground config to the CLI's session and deletes it when the process ends (`DeleteForegroundSession` in `ipn/ipnlocal`), so killing the child is the whole cleanup on every platform; ling never resets or edits the user's other Serve config.
 - Tailscale routes by TLS SNI and forwards the client's `Host` unchanged from loopback, so a remote client could send `Host: localhost` and pass as a local visitor (password login instead of the connect-link lock). It always overwrites `X-Forwarded-For` with the real client address, so while a tunnel runs, `classifyRequestScope` in `tunnel-auth.js` never treats a loopback request with a non-loopback `X-Forwarded-For` as local. Funnel's lock depends on that rule; it also applies to a reverse proxy on the same machine while a tunnel runs, and to nothing when no tunnel runs.
 - Before HTTPS (Serve) or Funnel is turned on for the tailnet, the CLI prints an approval link and waits. The start fails fast with code `approval_required` and the link, which Settings shows as a button.
 - The Mac App Store and Standalone apps keep the CLI inside `/Applications/Tailscale.app`, and that binary opens the app window unless `TAILSCALE_BE_CLI=1` is set. Their "CLI integration" adds `/usr/local/bin/tailscale`, a `/bin/sh` wrapper that runs the binary as a child: a signal sent to the wrapper never reaches Tailscale, so Stop would leave the tunnel up. `resolveTailscaleTarget` runs the bundle binary directly whenever the app exists (seen live on 1.104.2).

@@ -1,4 +1,4 @@
-import { accountsEnabled } from '../server/lib/openchamber-account/endpoint.js';
+import { accountsEnabled } from '../server/lib/ling-account/endpoint.js';
 import fs from 'fs';
 import path from 'path';
 import { spawnSync } from 'child_process';
@@ -47,7 +47,7 @@ import { createServeCommand } from './lib/commands-serve.js';
 import { createTunnelCommand, isValidTunnelDoctorResponse, shouldDisplayTunnelQr } from './lib/commands-tunnel.js';
 import {
   discoverRunningInstances,
-  discoverOpenChamberInstanceOnPort,
+  discoverLingInstanceOnPort,
   discoverLifecycleInstances,
   discoverUnconfirmedRegistryInstanceOnPort,
   resolveTunnelProviders,
@@ -60,9 +60,9 @@ import {
   getPidFilePath,
   getInstanceFilePath,
   isProcessRunning,
-  isOpenchamberCmdline,
-  isOpenchamberProcessRunning,
-  getOpenchamberProcessState,
+  isLingCmdline,
+  isLingProcessRunning,
+  getLingProcessState,
 } from './lib/cli-process.js';
 import {
   intro as clackIntro, outro as clackOutro, cancel as clackCancel,
@@ -387,7 +387,7 @@ async function main() {
   await commands[command](options);
 }
 
-const isCliExecution = isModuleCliExecution(process.argv[1], new URL('./cli.js', import.meta.url).href, fs.realpathSync, 'openchamber')
+const isCliExecution = isModuleCliExecution(process.argv[1], new URL('./cli.js', import.meta.url).href, fs.realpathSync, 'ling')
   || isModuleCliExecution(process.argv[1], new URL('../../bin/cli.js', import.meta.url).href, fs.realpathSync);
 
 if (isCliExecution) {
@@ -482,14 +482,14 @@ export {
   getPidFilePath,
   getInstanceFilePath,
   isProcessRunning,
-  isOpenchamberProcessRunning,
-  isOpenchamberCmdline,
-  getOpenchamberProcessState,
+  isLingProcessRunning,
+  isLingCmdline,
+  getLingProcessState,
   resolveTunnelProviders,
   fetchTunnelProvidersFromPort,
   fetchSystemInfoFromPort,
   discoverRunningInstances,
-  discoverOpenChamberInstanceOnPort,
+  discoverLingInstanceOnPort,
   discoverLifecycleInstances,
   discoverUnconfirmedRegistryInstanceOnPort,
   ensureTunnelProfilesMigrated,

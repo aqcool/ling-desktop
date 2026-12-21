@@ -107,22 +107,22 @@ the events that clear each tag are in `DOCUMENTATION.md`, *Clearing handled noti
 
 ## Modes
 
-- **Relay (default):** server has no Apple key; `OPENCHAMBER_PUSH_RELAY_URL` defaults to
+- **Relay (default):** server has no Apple key; `LING_PUSH_RELAY_URL` defaults to
   `https://api.openchamber.dev/v1/push/send` (register URL is derived as `…/register-token`).
-- **Direct (fallback):** set `OPENCHAMBER_PUSH_RELAY_DISABLED=true` + `OPENCHAMBER_APNS_KEY_ID/
+- **Direct (fallback):** set `LING_PUSH_RELAY_DISABLED=true` + `LING_APNS_KEY_ID/
   TEAM_ID/P8` to sign+send from the server itself (HTTP/2 + ES256 JWT); no relay binding needed.
 
 ## Config
 
 Server (`apns-runtime.js`):
-- `OPENCHAMBER_PUSH_RELAY_URL` (default the public relay), `OPENCHAMBER_APNS_ENVIRONMENT`
+- `LING_PUSH_RELAY_URL` (default the public relay), `LING_APNS_ENVIRONMENT`
   (optional override forcing every send to `sandbox` or `production`; normally unset — each
   token is delivered to the environment it registered with: the iOS shell reads the
   `aps-environment` entitlement from the embedded provisioning profile and reports it at
   registration, so Xcode dev builds go to sandbox and TestFlight/App Store to production).
   The signing keypair is auto-generated — nothing to set.
-- Direct fallback: `OPENCHAMBER_APNS_KEY_ID`, `OPENCHAMBER_APNS_TEAM_ID`, `OPENCHAMBER_APNS_P8`
-  (or `_P8_PATH`), `OPENCHAMBER_APNS_BUNDLE_ID`, `OPENCHAMBER_PUSH_RELAY_DISABLED=true`.
+- Direct fallback: `LING_APNS_KEY_ID`, `LING_APNS_TEAM_ID`, `LING_APNS_P8`
+  (or `_P8_PATH`), `LING_APNS_BUNDLE_ID`, `LING_PUSH_RELAY_DISABLED=true`.
 
 Relay (Cloudflare Worker secrets via `wrangler secret put` / GitHub Actions): `APNS_P8`,
 `APNS_KEY_ID`, `APNS_TEAM_ID`, optional `APNS_BUNDLE_ID` / `APNS_DEFAULT_ENV`. The binding table
@@ -133,7 +133,7 @@ is `push_token_servers`, one row per token and server, created by
 ## Apple setup (one-time)
 
 1. Apple **Keys** (not Certificates) → create an **APNs Auth Key** (`.p8`) → Key ID + Team ID;
-   enable **Push Notifications** on App ID `com.openchamber.app`.
+   enable **Push Notifications** on App ID `com.aqcool.ling.mobile`.
 2. In the **openchamber-website** repo → Actions secrets: `APNS_P8` (PEM), `APNS_KEY_ID`,
    `APNS_TEAM_ID`. Push to `main` → relay deploys, secrets sync, D1 migrations apply.
 3. Xcode: confirm the Push Notifications capability; Clean Build Folder; run on device.
@@ -160,11 +160,11 @@ generic scenario title in the clear, an empty body, and `data.enc`: AES-256-GCM 
 phone shows. That is the session name as title and what happened as body: the agent's reply,
 the question, the command or file a permission is for, the error, the goal outcome
 (`runtime.js` → `toApnsGenericPayload` → `sealed`, at most 250 characters). A pull request
-notification also seals `url`, the link a tap follows (`openchamber://tracker-item?url=<the pull
+notification also seals `url`, the link a tap follows (`ling://tracker-item?url=<the pull
 request>&dir=<its project folder>`), since it names the repository. The iOS
 Notification Service Extension and Android's `SealedPushMessagingService` open it on the device;
 the extension writes the link into the notification's `userInfo.url`, the service into the tap
-intent's `url` extra, and only a link that starts with `openchamber://` and came out of a blob
+intent's `url` extra, and only a link that starts with `ling://` and came out of a blob
 this phone's key opened; both drop a `url` that arrived in the clear. A `simctl push` to the
 iOS Simulator is added by CoreSimulatorBridge straight to the notification list and never runs
 the extension, so the sealed path can only be seen with a real APNs push. The app reads `url` before `sessionId` (`deepLinkNavigation.ts`).

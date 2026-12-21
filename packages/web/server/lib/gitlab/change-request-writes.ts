@@ -1,4 +1,4 @@
-import type { SourceControlJson, SourceControlJsonObject, SourceControlMutationTarget } from '@openchamber/sdk';
+import type { SourceControlJson, SourceControlJsonObject, SourceControlMutationTarget } from '@ling/sdk';
 import type { MutationContextInput } from '../source-control/binding-service-contracts.js';
 import type { createGitLabResourceService } from './resources.js';
 

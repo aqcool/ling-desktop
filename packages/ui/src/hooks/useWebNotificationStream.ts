@@ -3,7 +3,7 @@ import { getRegisteredRuntimeAPIs } from '@/contexts/runtimeAPIRegistry';
 import { toast } from '@/components/ui';
 import { isDesktopShell, isWebRuntime } from '@/lib/desktop';
 import { extensionToastAction } from '@/lib/guests/extension-toast-action';
-import { subscribeOpenchamberEvents } from '@/lib/openchamberEvents';
+import { subscribeLingEvents } from '@/lib/lingEvents';
 import { useUIStore } from '@/stores/useUIStore';
 
 const isFocused = () => {
@@ -38,7 +38,7 @@ export const useWebNotificationStream = (options?: { enabled?: boolean }) => {
       return;
     }
 
-    return subscribeOpenchamberEvents((event) => {
+    return subscribeLingEvents((event) => {
       if (event.type !== 'notification') return;
       if (event.payload.kind === 'share-answer' && event.payload.toastOnly === true) return;
       const settings = useUIStore.getState();

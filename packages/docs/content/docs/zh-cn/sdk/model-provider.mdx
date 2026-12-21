@@ -5,9 +5,9 @@ description: 在扩展中带上一个 OpenCode 插件，注册模型提供商、
 
 # 添加模型提供商
 
-扩展可以添加 OpenChamber 没有自带的模型提供商。它的 OpenCode 插件注册提供商及其模型、一个带登录方式的集成，并在账户登录后注册一个连接。之后，设置 → 提供商 会显示该提供商的状态和模型，这些模型也会出现在模型选择器中。
+扩展可以添加 ling 没有自带的模型提供商。它的 OpenCode 插件注册提供商及其模型、一个带登录方式的集成，并在账户登录后注册一个连接。之后，设置 → 提供商 会显示该提供商的状态和模型，这些模型也会出现在模型选择器中。
 
-本示例在 OpenChamber 2.8.2 和 OpenCode 2.4.3 上运行过。
+本示例在 ling 2.8.2 和 OpenCode 2.4.3 上运行过。
 
 ## 开始之前
 
@@ -23,9 +23,9 @@ description: 在扩展中带上一个 OpenCode 插件，注册模型提供商、
   "name": "@acme/acme-cloud",
   "version": "1.0.0",
   "type": "module",
-  "openchamber": {
+  "ling": {
     "apiVersion": 1,
-    "engines": { "openchamber": ">=2.8.2" },
+    "engines": { "ling": ">=2.8.2" },
     "contributes": {
       "panel": { "id": "acme-cloud", "name": "Acme Cloud", "icon": "cloud" },
       "opencodePlugin": "plugin",
@@ -174,7 +174,7 @@ await ctx.provider.reload();
 
 ## 集成及其登录方式
 
-`ctx.integration.transform` 创建集成，也就是提供商的登录。OpenChamber 按 ID 把两者配对，所以集成使用提供商的 ID。第一个账户以集成的名称作为标签，之后的账户会得到另一个默认标签。
+`ctx.integration.transform` 创建集成，也就是提供商的登录。ling 按 ID 把两者配对，所以集成使用提供商的 ID。第一个账户以集成的名称作为标签，之后的账户会得到另一个默认标签。
 
 登录方式的类型是 `key`、`oauth`、`command`、`env` 或 `external`。当凭据保存在 OpenCode 之外时使用 `external`，例如某个 CLI 自己的登录。OpenCode 会为它保存 `{ type: "external", methodID }`；如果登录方式带有 `form`，还会把回答作为元数据保存，所以不要在表单里索要机密信息。
 
@@ -214,7 +214,7 @@ if (connection) {
 }
 ```
 
-OpenCode 重启时会丢弃报告并保留连接，所以一旦你的插件发现账户仍处于退出登录状态，就再报告一次。在 OpenChamber 2.8.2 中，已经打开的提供商页面会保留旧状态，无论是设置的还是清除的，直到用户再次打开提供商页面。
+OpenCode 重启时会丢弃报告并保留连接，所以一旦你的插件发现账户仍处于退出登录状态，就再报告一次。在 ling 2.8.2 中，已经打开的提供商页面会保留旧状态，无论是设置的还是清除的，直到用户再次打开提供商页面。
 
 ## 卡片显示什么
 

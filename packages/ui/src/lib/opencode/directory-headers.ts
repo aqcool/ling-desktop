@@ -5,6 +5,6 @@ export const toOpenCodeDirectory = (directory: string): string =>
   /^\/\/[^/]/.test(directory) ? directory.replace(/\//g, "\\") : directory
 
 export function directoryHeaders(directory?: string | null): Record<string, string> | undefined {
-  if (directory === null) return { 'x-openchamber-settings-global': '1' };
+  if (directory === null) return { 'x-ling-settings-global': '1' };
   return directory ? { [OPENCODE_DIRECTORY_HEADER]: encodeURIComponent(toOpenCodeDirectory(directory)) } : undefined;
 }

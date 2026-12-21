@@ -4,7 +4,7 @@ import { switchRuntimeEndpoint } from '@/lib/runtime-switch';
 
 const LOCAL_HOME = 'C:/Users/me';
 const REMOTE_HOME = '/Users/me';
-const REMOTE_CHATS = '/Users/me/.config/openchamber/chats';
+const REMOTE_CHATS = '/Users/me/.config/ling/chats';
 const environment = directoryEnvironment({ home: LOCAL_HOME });
 let homeLookups = 0;
 let answerBootLookup: () => void = () => undefined;
@@ -15,7 +15,7 @@ environment.respond(async (url) => {
   homeLookups += 1;
   if (homeLookups === 1) await bootLookup;
   return Response.json(local
-    ? { home: LOCAL_HOME, chatsRoot: `${LOCAL_HOME}/.config/openchamber/chats` }
+    ? { home: LOCAL_HOME, chatsRoot: `${LOCAL_HOME}/.config/ling/chats` }
     : { home: REMOTE_HOME, chatsRoot: REMOTE_CHATS });
 });
 switchRuntimeEndpoint({ apiBaseUrl: 'https://local.test', runtimeKey: 'local' });

@@ -148,7 +148,7 @@ export function translateWireEvent(payload: JsonValue) {
 
     case 'session.execution.succeeded':
       if (!sessionID) return [];
-      return [status({ type: 'idle' }), event('session.idle', compact({ sessionID, turnMessage: data.openchamberTurn }))];
+      return [status({ type: 'idle' }), event('session.idle', compact({ sessionID, turnMessage: data.lingTurn }))];
 
     case 'session.execution.interrupted': {
       if (!sessionID) return [];
@@ -162,7 +162,7 @@ export function translateWireEvent(payload: JsonValue) {
 
     case 'session.execution.failed':
       if (!sessionID) return [];
-      return [status({ type: 'idle' }), event('session.error', compact({ sessionID, error: toServerError(data.error), turnMessage: data.openchamberTurn }))];
+      return [status({ type: 'idle' }), event('session.error', compact({ sessionID, error: toServerError(data.error), turnMessage: data.lingTurn }))];
 
     case 'session.inbox.enqueued': {
       const item: JsonObject = isRecord(data.item) ? data.item : {};

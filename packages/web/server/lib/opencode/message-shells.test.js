@@ -47,7 +47,7 @@ describe('shellMessagePage', () => {
       }));
       const query = { limit: '200', order: 'desc' };
       const response = shellMessagePage({ data, cursor: { next: 'after-200' } }, options, query);
-      expect(response.openchamberColdWindow).toBe(true);
+      expect(response.lingColdWindow).toBe(true);
       if (spacing === 2) {
         expect(JSON.parse(Buffer.from(response.cursor.next, 'base64url').toString()).id).toBe('msg_101');
         expect(response.data).toEqual(data.slice(0, 100));
@@ -66,7 +66,7 @@ describe('shellMessagePage', () => {
     const initial = { data, cursor: { next: 'upstream' } };
     const options = parsePartShellsHeader('v1,cold-window');
     const result = shellMessagePage(initial, options, { limit: '200' });
-    expect(result.openchamberColdWindow).toBe(true);
+    expect(result.lingColdWindow).toBe(true);
     expect(result.data).toEqual(data.slice(0, 110));
     expect(JSON.parse(Buffer.from(result.cursor.next, 'base64url').toString())).toEqual({
       id: 'msg_91', order: 'desc', direction: 'next',
@@ -113,10 +113,10 @@ describe('shellMessagePage', () => {
 
   test('keeps whole the results the chat draws a card from: a proposed workflow run and generated images', () => {
     const envelope = (action, ok = true) => [{ type: 'text', text: JSON.stringify({ schemaVersion: 1, ok, action, data: { runId: 'wf_1', images: [{ path: '/a.png' }] } }) }];
-    const workflow = tool('openchamber_workflow', completed({ content: envelope('workflow.run') }));
-    const image = tool('openchamber_image', completed({ content: envelope('image.generate') }));
-    const status = tool('openchamber_workflow', completed({ content: envelope('workflow.status') }));
-    const failed = tool('openchamber_workflow', completed({ content: envelope('workflow.run', false) }));
+    const workflow = tool('ling_workflow', completed({ content: envelope('workflow.run') }));
+    const image = tool('ling_image', completed({ content: envelope('image.generate') }));
+    const status = tool('ling_workflow', completed({ content: envelope('workflow.status') }));
+    const failed = tool('ling_workflow', completed({ content: envelope('workflow.run', false) }));
     const parts = shellMessagePage(page([workflow, image, status, failed]), new Set()).data[0].content;
     expect(parts[0].state).toEqual(workflow.state);
     expect(parts[1].state).toEqual(image.state);
@@ -124,13 +124,13 @@ describe('shellMessagePage', () => {
     expect(parts[3].state.metadata[CONTENT_SHELL_METADATA_KEY].envelope).toEqual({ ok: false, action: 'workflow.run' });
   });
 
-  test('keeps which action an OpenChamber envelope answers and whether it succeeded', () => {
+  test('keeps which action an Ling envelope answers and whether it succeeded', () => {
     const envelope = (ok) => JSON.stringify({ schemaVersion: 1, ok, action: 'memory.save', data: { memory: { title: 'Uses bun' } } });
     const marker = (name, text) => shellMessagePage(page([tool(name, completed({ content: [{ type: 'text', text }], metadata: {} }))]), new Set())
       .data[0].content[0].state.metadata[CONTENT_SHELL_METADATA_KEY];
     expect(marker('execute', envelope(true)).envelope).toEqual({ ok: true, action: 'memory.save' });
     expect(marker('execute', JSON.stringify(envelope(false))).envelope).toEqual({ ok: false, action: 'memory.save' });
-    expect(marker('openchamber_memory', JSON.stringify(JSON.parse(envelope(true)), null, 2)).envelope).toEqual({ ok: true, action: 'memory.save' });
+    expect(marker('ling_memory', JSON.stringify(JSON.parse(envelope(true)), null, 2)).envelope).toEqual({ ok: true, action: 'memory.save' });
     // A script's own answer, another tool, or text that only looks like one stays a plain marker.
     expect(marker('execute', '{"saved":true}')).toEqual({ chars: 14 });
     expect(marker('shell', envelope(true)).envelope).toBeUndefined();

@@ -5,7 +5,7 @@ import { getSafeStorage } from '@/stores/utils/safeStorage';
 const MAX_CACHE_CHARS = 200_000;
 const unconfirmed = new WeakSet<Theme>();
 
-const cacheKey = (runtimeKey: string): string => `oc.custom-themes.v1.${runtimeKey}`;
+const cacheKey = (runtimeKey: string): string => `ling.custom-themes.v1.${runtimeKey}`;
 
 const readStored = (runtimeKey: string): Theme[] => {
   try {

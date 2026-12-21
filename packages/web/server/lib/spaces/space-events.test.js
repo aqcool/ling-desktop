@@ -92,7 +92,7 @@ describe('createSpaceEventSources', () => {
     expect(await until(() => streams[ID].length === 1)).toBe(true);
     expect(requests[0]).toMatchObject({ spaceId: ID, path: '/api/event', headers: expect.objectContaining({ Accept: 'text/event-stream' }) });
     expect(await until(() => received.length >= 3)).toBe(true);
-    expect(received[0].payload).toMatchObject({ type: 'openchamber:space-stream', properties: { spaceId: ID, status: 'connected', wasReady: false } });
+    expect(received[0].payload).toMatchObject({ type: 'ling:space-stream', properties: { spaceId: ID, status: 'connected', wasReady: false } });
     expect(received.slice(1).map((event) => [event.payload.type, event.payload.data.sessionID, event.payload.data.status.type])).toEqual([
       ['session.status', 'busy1', 'busy'],
       ['session.status', 'idle1', 'idle'],
@@ -116,7 +116,7 @@ describe('createSpaceEventSources', () => {
     write({ id: 'bad2', type: 'session.created', data: { sessionID: 's2', location: { directory: `/spaces/${OTHER}/repo` } }, location: { directory: `/spaces/${ID}/repo` } });
     write({ id: 'bad3', type: 'session.execution.started', data: { sessionID: 'host-1' } });
     // The client opens the folder a ready step names, so only the host's journey may announce one.
-    write({ id: 'bad4', type: 'openchamber:space-progress', properties: { spaceId: ID, step: 'ready', directory: '/home/me/project', failure: null } });
+    write({ id: 'bad4', type: 'ling:space-progress', properties: { spaceId: ID, step: 'ready', directory: '/home/me/project', failure: null } });
     write({ id: 'good', type: 'session.execution.started', data: { sessionID: 's1' } });
     expect(await until(() => received.some((event) => event.payload.id === 'good'))).toBe(true);
     expect(received.map((event) => event.payload.id).filter((id) => id?.startsWith('bad'))).toEqual([]);
@@ -128,7 +128,7 @@ describe('createSpaceEventSources', () => {
     start();
     sources.sync([ID, OTHER]);
     expect(await until(() => streams[ID].length === 1 && streams[OTHER].length === 1)).toBe(true);
-    expect(await until(() => received.filter((event) => event.payload.type === 'openchamber:space-stream').length === 2)).toBe(true);
+    expect(await until(() => received.filter((event) => event.payload.type === 'ling:space-stream').length === 2)).toBe(true);
     streams[ID][0].end();
     expect(await until(() => received.some((event) => event.payload.properties?.status === 'disconnected' && event.payload.properties?.spaceId === ID))).toBe(true);
     // The first attempt after the gap waits a second, so it is not there at once.
@@ -231,9 +231,9 @@ describe('createSpaceEventSources: the queue connection', () => {
     hub.subscribeEvent((event) => received.push(event), { spaces: true });
     sources = createSpaceEventSources({ requestInside, index, hub, broadcastUiEvent: (event) => broadcast.push(event), logger, stallTimeoutMs: 0 });
   };
-  const controlStream = () => streams.filter((entry) => entry.spaceId === ID && entry.path === '/api/openchamber/events').at(-1)?.stream;
+  const controlStream = () => streams.filter((entry) => entry.spaceId === ID && entry.path === '/api/ling/events').at(-1)?.stream;
   const queueUpdate = (sessionId, directory, extra = {}) => ({
-    type: 'openchamber:message-queue.updated',
+    type: 'ling:message-queue.updated',
     properties: { revision: 3, session: { sessionId, directory, items: [{ id: 'q1', content: 'next' }], sendingId: null, ...extra } },
   });
 
@@ -250,14 +250,14 @@ describe('createSpaceEventSources: the queue connection', () => {
     expect(await until(() => Boolean(controlStream()))).toBe(true);
     expect(await until(() => broadcast.length === 2)).toBe(true);
     expect(broadcast).toEqual([
-      { type: 'openchamber:space-queue-stream', properties: { spaceId: ID, status: 'connected' } },
-      { type: 'openchamber:terminal-sessions-changed', properties: { spaceId: ID } },
+      { type: 'ling:space-queue-stream', properties: { spaceId: ID, status: 'connected' } },
+      { type: 'ling:terminal-sessions-changed', properties: { spaceId: ID } },
     ]);
 
     controlStream().write(`data: ${JSON.stringify(queueUpdate('s1', `/spaces/${ID}/repo`, { injected: 'x' }))}\n\n`);
     expect(await until(() => broadcast.length === 3)).toBe(true);
     expect(broadcast[2]).toEqual({
-      type: 'openchamber:message-queue.updated',
+      type: 'ling:message-queue.updated',
       properties: { revision: 3, session: { sessionId: 's1', directory: `/spaces/${ID}/repo`, items: [{ id: 'q1', content: 'next' }], sendingId: null }, spaceId: ID },
     });
   });
@@ -265,7 +265,7 @@ describe('createSpaceEventSources: the queue connection', () => {
   it('paces terminal change and reconnect notices using only the host-assigned space id', async () => {
     vi.useFakeTimers();
     start();
-    const notice = { type: 'openchamber:terminal-sessions-changed', properties: { spaceId: ID } };
+    const notice = { type: 'ling:terminal-sessions-changed', properties: { spaceId: ID } };
     const notices = () => broadcast.filter((event) => event.type === notice.type);
     const spoofed = { type: notice.type, properties: { spaceId: OTHER, nodeId: 'f0f00f5875a1', directory: '/home/me/project' } };
     const burst = () => {
@@ -308,11 +308,11 @@ describe('createSpaceEventSources: the queue connection', () => {
     write(queueUpdate('s2', `/spaces/${OTHER}/repo`));
     write(queueUpdate('host-1', `/spaces/${ID}/repo`));
     write(queueUpdate('other-1', `/spaces/${ID}/repo`));
-    write({ type: 'openchamber:notification', properties: { title: 'from inside' } });
+    write({ type: 'ling:notification', properties: { title: 'from inside' } });
     write(queueUpdate('good', `/spaces/${ID}/repo`));
     expect(await until(() => broadcast.some((event) => event.properties.session?.sessionId === 'good'))).toBe(true);
-    expect(broadcast.map((event) => event.type === 'openchamber:message-queue.updated' ? event.properties.session.sessionId : event.type))
-      .toEqual(['openchamber:space-queue-stream', 'openchamber:terminal-sessions-changed', 'good']);
+    expect(broadcast.map((event) => event.type === 'ling:message-queue.updated' ? event.properties.session.sessionId : event.type))
+      .toEqual(['ling:space-queue-stream', 'ling:terminal-sessions-changed', 'good']);
     expect(logs.filter((line) => line.includes('dropped a queue update'))).toHaveLength(4);
     expect(logs.join('\n')).not.toContain('/home/me/project');
   });
@@ -326,7 +326,7 @@ describe('createSpaceEventSources: the queue connection', () => {
     sources.sync([ID]);
     expect(await until(() => Boolean(controlStream()))).toBe(true);
     const write = (payload) => controlStream().write(`data: ${JSON.stringify(payload)}\n\n`);
-    const type = `openchamber:lead-${view}-changed`;
+    const type = `ling:lead-${view}-changed`;
     const notice = (sessionId, extra = {}) => ({
       type,
       properties: { sessionId, ...extra },
@@ -340,7 +340,7 @@ describe('createSpaceEventSources: the queue connection', () => {
     write(queueUpdate('sentinel', directory));
     expect(await until(() => broadcast.some((event) => event.properties.session?.sessionId === 'sentinel'))).toBe(true);
     const properties = view === 'overview' ? { sessionId: 'own-1', spaceId: ID } : { sessionId: 'own-1' };
-    expect(broadcast.filter((event) => event.type.startsWith('openchamber:lead-'))).toEqual([
+    expect(broadcast.filter((event) => event.type.startsWith('ling:lead-'))).toEqual([
       { type, properties },
     ]);
     expect(received.some((event) => event.payload.type === type)).toBe(false);
@@ -359,7 +359,7 @@ describe('createSpaceEventSources: the queue connection', () => {
       originalSessionID, reviewSessionID, directory, status: 'running', step: 'review', round: 1, maxRounds: 15, startedAt: 1, updatedAt: 2, ...extra,
     });
     const update = (originalSessionID, value, at = directory) => ({
-      type: 'openchamber:auto-review.updated',
+      type: 'ling:auto-review.updated',
       properties: { revision: 4, originalSessionID, directory: at, run: value },
     });
     const write = (payload) => controlStream().write(`data: ${JSON.stringify(payload)}\n\n`);
@@ -368,18 +368,18 @@ describe('createSpaceEventSources: the queue connection', () => {
     write(update('s1', run('other', 's2')));
     write(update('s1', null, '/home/me/project'));
     write(update('s1', run('s1', 's2', { injected: 'x' })));
-    expect(await until(() => broadcast.some((event) => event.type === 'openchamber:auto-review.updated'))).toBe(true);
+    expect(await until(() => broadcast.some((event) => event.type === 'ling:auto-review.updated'))).toBe(true);
     await sleep(50);
-    const forwarded = broadcast.filter((event) => event.type === 'openchamber:auto-review.updated');
+    const forwarded = broadcast.filter((event) => event.type === 'ling:auto-review.updated');
     expect(forwarded).toEqual([{
-      type: 'openchamber:auto-review.updated',
+      type: 'ling:auto-review.updated',
       properties: { revision: 4, originalSessionID: 's1', directory, run: run('s1', 's2'), spaceId: ID },
     }]);
     expect(logs.filter((line) => line.includes('dropped an auto-review update'))).toHaveLength(4);
 
     // A failure with a whole provider body as its error still ends the run in the browsers.
     write(update('s1', run('s1', 's2', { status: 'failed', error: 'x'.repeat(3_000) })));
-    expect(await until(() => broadcast.filter((event) => event.type === 'openchamber:auto-review.updated').length === 2)).toBe(true);
+    expect(await until(() => broadcast.filter((event) => event.type === 'ling:auto-review.updated').length === 2)).toBe(true);
     expect(broadcast.at(-1).properties.run).toMatchObject({ status: 'failed', error: 'x'.repeat(2_000) });
   });
 
@@ -391,12 +391,12 @@ describe('createSpaceEventSources: the queue connection', () => {
     expect(await until(() => Boolean(controlStream()))).toBe(true);
     const first = controlStream();
     for (let beat = 0; beat < 8; beat += 1) {
-      first.write(`data: ${JSON.stringify({ type: 'openchamber:heartbeat', properties: { timestamp: beat } })}\n\n`);
+      first.write(`data: ${JSON.stringify({ type: 'ling:heartbeat', properties: { timestamp: beat } })}\n\n`);
       await sleep(150);
     }
-    const controlCount = () => streams.filter((entry) => entry.path === '/api/openchamber/events').length;
+    const controlCount = () => streams.filter((entry) => entry.path === '/api/ling/events').length;
     expect(controlCount()).toBe(1);
-    expect(broadcast.filter((event) => event.type === 'openchamber:space-queue-stream')).toHaveLength(1);
+    expect(broadcast.filter((event) => event.type === 'ling:space-queue-stream')).toHaveLength(1);
     // Silent past the timeout: the reader gives up and, after its first backoff of a second, connects again.
     expect(await until(() => controlCount() === 2, 3_000)).toBe(true);
   });

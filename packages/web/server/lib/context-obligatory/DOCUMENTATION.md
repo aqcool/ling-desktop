@@ -1,7 +1,7 @@
 # Context Obligatory Messages
 
 Messages explicitly pinned by the user are stored under
-`session.metadata.openchamber.context_obligatory_messages` as `{ id, createdAt,
+`session.metadata.ling.context_obligatory_messages` as `{ id, createdAt,
 role, sessionID }`. The UI uses a fresh-read metadata merge when pinning or
 unpinning and requires an owner for every new pin. The runtime only re-injects
 into root sessions. A session with a `parentID` is skipped before its metadata
@@ -25,13 +25,13 @@ requests.
 After a successful send, the runtime merge-writes
 `context_obligatory_last_compaction_message_id`. This cursor prevents a
 replayed compaction event from reinjecting the same summary. The runtime is
-owned by the OpenChamber web backend and therefore is not available in
+owned by the ling web backend and therefore is not available in
 extension-only VS Code mode.
 
 ## Invariants
 
 - The runtime stays inert without both metadata read and cursor persistence
-  dependencies. Cursor writes merge only their fields into the OpenChamber
+  dependencies. Cursor writes merge only their fields into the ling
   namespace, preserving concurrent goal and assist changes.
 - Metadata pins are checked for a string id, numeric creation time and user or
   assistant role. Other metadata fields remain unchecked. The compaction cursor

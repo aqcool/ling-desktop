@@ -8,7 +8,7 @@ import { fetchSystemInfoFromPort } from './cli-http.js';
 import { isPortAvailable, resolveAvailablePort } from './cli-ports.js';
 import { ensureLogsDir, getLogFilePath } from './cli-paths.js';
 import { rotateLogFile } from './cli-log-files.js';
-import { discoverOpenChamberInstanceOnPort, isDesktopRuntimeForPort } from './cli-lifecycle.js';
+import { discoverLingInstanceOnPort, isDesktopRuntimeForPort } from './cli-lifecycle.js';
 import { getPidFilePath, getInstanceFilePath, writePidFile, writeInstanceOptions, removePidFile, removeInstanceFile, isProcessRunning, terminateProcessTree } from './cli-process.js';
 import { isNetworkExposedBindHost } from '../../server/lib/security/bind-host.js';
 import type { ServerReadyMessage } from '../../server/lib/server-frame/server-startup-runtime.js';
@@ -58,7 +58,7 @@ function hasReadyMessageFields(value: unknown): value is Partial<Record<keyof Se
 
 function isReadyMessage(value: unknown): value is ServerReadyMessage {
   return hasReadyMessageFields(value)
-    && value.type === 'openchamber:ready'
+    && value.type === 'ling:ready'
     && typeof value.port === 'number'
     && typeof value.unauthenticatedLan === 'boolean';
 }
@@ -121,40 +121,40 @@ async function serveCommand(options: ServeOptions) {
     const targetPort = await resolveAvailablePort(isServePort(options.port) ? options.port : undefined, explicitPort, emitNotice);
 
     if (targetPort !== 0 && !options.suppressUnsafePortWarning) {
-      assertSafeBrowserPort(targetPort, { context: 'OpenChamber serve' });
+      assertSafeBrowserPort(targetPort, { context: 'The serve command' });
     }
 
     if (targetPort !== 0) {
-      const existingInstance = await discoverOpenChamberInstanceOnPort(targetPort, { host: effectiveHost });
+      const existingInstance = await discoverLingInstanceOnPort(targetPort, { host: effectiveHost });
       if (existingInstance?.runtime === 'desktop') {
         throw new Error(
-          `Port ${targetPort} is used by OpenChamber Desktop app. Choose another port or stop the desktop app.`
+          `Port ${targetPort} is used by ling Desktop app. Choose another port or stop the desktop app.`
         );
       }
       if (existingInstance) {
         const pidSuffix = Number.isFinite(existingInstance.pid) ? ` (PID: ${existingInstance.pid})` : '';
         if (existingInstance.source === 'probe') {
-          throw new Error(`OpenChamber is already running on port ${targetPort}. Use \`openchamber status\` or \`openchamber stop --port ${targetPort}\`.`);
+          throw new Error(`ling is already running on port ${targetPort}. Use \`ling status\` or \`ling stop --port ${targetPort}\`.`);
         }
-        throw new Error(`OpenChamber is already running on port ${targetPort}${pidSuffix}`);
+        throw new Error(`ling is already running on port ${targetPort}${pidSuffix}`);
       }
 
       if (explicitPort && !(await isPortAvailable(targetPort, effectiveHost))) {
         const systemInfo = await fetchSystemInfoFromPort(targetPort, globalThis.fetch, effectiveHost);
         if (isDesktopRuntimeForPort(systemInfo, targetPort)) {
           throw new Error(
-            `Port ${targetPort} is used by OpenChamber Desktop app. Choose another port or stop the desktop app.`
+            `Port ${targetPort} is used by ling Desktop app. Choose another port or stop the desktop app.`
           );
         }
         const systemInfoRuntimeMatchesPort = systemInfo?.runtime !== 'desktop' || isDesktopRuntimeForPort(systemInfo, targetPort);
         if (systemInfo?.runtime && systemInfoRuntimeMatchesPort) {
-          throw new Error(`OpenChamber is already running on port ${targetPort}. Use \`openchamber status\` or \`openchamber stop --port ${targetPort}\`.`);
+          throw new Error(`ling is already running on port ${targetPort}. Use \`ling status\` or \`ling stop --port ${targetPort}\`.`);
         }
         throw new Error(`Port ${targetPort} is already in use by another process.`);
       }
     }
 
-    const configuredPasswordFile = process.env.OPENCHAMBER_UI_PASSWORD_FILE;
+    const configuredPasswordFile = process.env.LING_UI_PASSWORD_FILE;
     const uiPasswordFile = configuredPasswordFile?.trim() ? path.resolve(configuredPasswordFile) : configuredPasswordFile;
     const hasUiPasswordFile = uiPasswordFile !== undefined;
     const opencodeBinary = await checkOpenCodeCLI(emitNotice);
@@ -176,7 +176,7 @@ async function serveCommand(options: ServeOptions) {
     const shouldWarnMissingUiPassword = !hasUiPasswordFile && !effectiveUiPassword && !options.suppressUiPasswordWarning;
     const networkExposed = isNetworkExposedBindHost(effectiveHost);
     const emitUiPasswordWarning = (warningDetail: string) => {
-      const warningLine = 'OPENCHAMBER_UI_PASSWORD is not set';
+      const warningLine = 'LING_UI_PASSWORD is not set';
       if (showOutput) {
         logStatus('warning', warningLine, warningDetail);
       } else if (isJsonMode(options)) {
@@ -188,7 +188,7 @@ async function serveCommand(options: ServeOptions) {
       }
     };
     if (shouldWarnMissingUiPassword && !networkExposed) {
-      emitUiPasswordWarning('browser UI is unsecured. Use --ui-password or OPENCHAMBER_UI_PASSWORD.');
+      emitUiPasswordWarning('browser UI is unsecured. Use --ui-password or LING_UI_PASSWORD.');
     }
     if (options.foreground) {
       if (isJsonMode(options)) {
@@ -203,9 +203,9 @@ async function serveCommand(options: ServeOptions) {
       }
       for (const key of injectedEnvKeys(process.env)) delete process.env[key];
       assignInjectedEnv(process.env, {
-        OPENCHAMBER_UI_PASSWORD: effectiveUiPassword || undefined,
-        OPENCHAMBER_HOST: effectiveHost,
-        OPENCHAMBER_RUNTIME: 'web',
+        LING_UI_PASSWORD: effectiveUiPassword || undefined,
+        LING_HOST: effectiveHost,
+        LING_RUNTIME: 'web',
       });
 
       const suppressServerOutput = isQuietMode(options);
@@ -227,7 +227,7 @@ async function serveCommand(options: ServeOptions) {
       }
 
       if (!isQuietMode(options)) {
-        console.log(`Starting OpenChamber on port ${targetPort === 0 ? 'auto' : targetPort} (foreground)`);
+        console.log(`Starting ling on port ${targetPort === 0 ? 'auto' : targetPort} (foreground)`);
       }
 
       const { startWebUiServer } = await import(pathToFileURL(serverPath).href);
@@ -310,8 +310,8 @@ async function serveCommand(options: ServeOptions) {
     const serveSpin = showOutput ? createSpinner(options) : null;
 
     const childBaseEnv = withoutInjectedEnv(process.env);
-    delete childBaseEnv.OPENCHAMBER_UI_PASSWORD_FILE;
-    if (uiPasswordFile !== undefined) childBaseEnv.OPENCHAMBER_UI_PASSWORD_FILE = uiPasswordFile;
+    delete childBaseEnv.LING_UI_PASSWORD_FILE;
+    if (uiPasswordFile !== undefined) childBaseEnv.LING_UI_PASSWORD_FILE = uiPasswordFile;
     if (opencodeBinary) {
       childBaseEnv.OPENCODE_BINARY = opencodeBinary;
     }
@@ -321,17 +321,17 @@ async function serveCommand(options: ServeOptions) {
       windowsHide: true,
       stdio: ['ignore', logFd, logFd, 'ipc'],
       env: assignInjectedEnv(childBaseEnv, {
-        OPENCHAMBER_PORT: String(targetPort),
-        OPENCHAMBER_RUNTIME: 'web',
-        OPENCHAMBER_HOST: effectiveHost,
-        OPENCHAMBER_UI_PASSWORD: effectiveUiPassword || undefined,
-        OPENCHAMBER_API_ONLY: options.apiOnly === true ? 'true' : undefined,
-        OPENCHAMBER_SKIP_OPENCODE_START: process.env.OPENCODE_SKIP_START || undefined,
+        LING_PORT: String(targetPort),
+        LING_RUNTIME: 'web',
+        LING_HOST: effectiveHost,
+        LING_UI_PASSWORD: effectiveUiPassword || undefined,
+        LING_API_ONLY: options.apiOnly === true ? 'true' : undefined,
+        LING_SKIP_OPENCODE_START: process.env.OPENCODE_SKIP_START || undefined,
       }),
     });
 
     child.unref();
-    serveSpin?.start(`Starting OpenChamber on port ${targetPort === 0 ? 'auto' : targetPort}...`);
+    serveSpin?.start(`Starting ling on port ${targetPort === 0 ? 'auto' : targetPort}...`);
 
     let ready;
     try {
@@ -340,7 +340,7 @@ async function serveCommand(options: ServeOptions) {
         const timeout = setTimeout(() => {
           if (settled) return;
           settled = true;
-          reject(new Error(`OpenChamber daemon did not report ready within ${DAEMON_READY_TIMEOUT_MS / 1000}s`));
+          reject(new Error(`ling daemon did not report ready within ${DAEMON_READY_TIMEOUT_MS / 1000}s`));
         }, DAEMON_READY_TIMEOUT_MS);
 
         child.on('message', (msg) => {
@@ -364,7 +364,7 @@ async function serveCommand(options: ServeOptions) {
           settled = true;
           clearTimeout(timeout);
           const logHint = hasUiPasswordFile ? `; see ${initialLogPath} for the startup error.` : '';
-          reject(new Error(`OpenChamber daemon exited before reporting ready${signal ? ` (${signal})` : ` (code ${code ?? 'unknown'})`}${logHint}`));
+          reject(new Error(`ling daemon exited before reporting ready${signal ? ` (${signal})` : ` (code ${code ?? 'unknown'})`}${logHint}`));
         });
       });
     } catch (error) {
@@ -397,7 +397,7 @@ async function serveCommand(options: ServeOptions) {
     }
 
     if (!isProcessRunning(child.pid)) {
-      serveSpin?.error('Failed to start OpenChamber');
+      serveSpin?.error('Failed to start ling');
       throw new Error('Failed to start server in daemon mode');
     }
 
@@ -418,7 +418,7 @@ async function serveCommand(options: ServeOptions) {
       port: resolvedPort,
       pid: child.pid,
       url: buildLocalUrl(resolvedPort, '/'),
-      logs: `openchamber logs -p ${resolvedPort}`,
+      logs: `ling logs -p ${resolvedPort}`,
       launchMode: 'daemon',
     };
 
@@ -426,7 +426,7 @@ async function serveCommand(options: ServeOptions) {
     if (unauthenticatedLan && !options.suppressUiPasswordWarning) {
       emitUiPasswordWarning(
         `server is bound to ${effectiveHost} and reachable on your network with no UI auth. `
-        + 'Set --ui-password or OPENCHAMBER_UI_PASSWORD before exposing it over LAN.',
+        + 'Set --ui-password or LING_UI_PASSWORD before exposing it over LAN.',
       );
     }
 
@@ -454,7 +454,7 @@ async function serveCommand(options: ServeOptions) {
     }
 
     if (!options.suppressStartupSummary && showOutput) {
-      clackIntro('OpenChamber Started');
+      clackIntro('ling Started');
       logStatus('success', `port ${serveResult.port} (PID: ${serveResult.pid})`);
       if (autoGeneratedUiPassword) {
         logStatus('success', 'UI password', effectiveUiPassword);

@@ -33,10 +33,10 @@ import {
 } from './settings-files';
 import { parseJsonFileText } from '../../web/server/lib/shared/json-values.js';
 
-const SETTINGS_KEY = 'openchamber.settings';
-const OPENCHAMBER_SHARED_SETTINGS_PATH = path.join(os.homedir(), '.config', 'openchamber', 'settings.json');
-const OPENCHAMBER_PREFERENCES_PATH = preferencesFilePathFor(OPENCHAMBER_SHARED_SETTINGS_PATH);
-const OPENCHAMBER_MAGIC_PROMPTS_PATH = path.join(os.homedir(), '.config', 'openchamber', 'magic-prompts.json');
+const SETTINGS_KEY = 'ling.settings';
+const LING_SHARED_SETTINGS_PATH = path.join(os.homedir(), '.config', 'ling', 'settings.json');
+const LING_PREFERENCES_PATH = preferencesFilePathFor(LING_SHARED_SETTINGS_PATH);
+const LING_MAGIC_PROMPTS_PATH = path.join(os.homedir(), '.config', 'ling', 'magic-prompts.json');
 
 const worktreeRegistry = createWorktreeRegistry(async (directory, args, failure) => {
   const result = await execGit(args, directory, { env: { LC_ALL: 'C', LANGUAGE: '' } });
@@ -47,7 +47,7 @@ const worktreeRegistry = createWorktreeRegistry(async (directory, args, failure)
 export const projectSetupStore = createProjectSetupStore();
 
 export const magicPrompts = createMagicPromptService({
-  globalFilePath: OPENCHAMBER_MAGIC_PROMPTS_PATH,
+  globalFilePath: LING_MAGIC_PROMPTS_PATH,
   sharedFiles: projectSetupStore,
   listProjects: () => workspaceProjectsOf(resolveWorkspaceFolders(vscode.workspace.workspaceFolders ?? [])),
   repositoryOf: async (directory) => {
@@ -243,7 +243,7 @@ type SettingsTextReader = (filePath: string) => string;
 const readSettingsJsonFromDisk = (readText: SettingsTextReader): Record<string, unknown> | null => {
   let parsed: unknown;
   try {
-    parsed = parseJsonFileText(readText(OPENCHAMBER_SHARED_SETTINGS_PATH));
+    parsed = parseJsonFileText(readText(LING_SHARED_SETTINGS_PATH));
   } catch (error) {
     // SAFETY: fs errors carry a `code` string; anything else is a read failure.
     if ((error as NodeJS.ErrnoException | null)?.code === 'ENOENT') return null;
@@ -268,7 +268,7 @@ let preferencesUnavailableLogged = false;
 const readPreferencesFromDisk = (readText: SettingsTextReader): PreferencesReadResult => {
   let result: PreferencesReadResult;
   try {
-    const parsed = parsePreferencesDocument(readText(OPENCHAMBER_PREFERENCES_PATH));
+    const parsed = parsePreferencesDocument(readText(LING_PREFERENCES_PATH));
     result = parsed.ok ? { status: 'ok', fields: parsed.fields } : { status: 'unreadable', reason: parsed.reason };
   } catch (error) {
     // SAFETY: fs errors carry a `code` string; anything else is reported by message.
@@ -281,7 +281,7 @@ const readPreferencesFromDisk = (readText: SettingsTextReader): PreferencesReadR
   if (result.status === 'unreadable') {
     if (!preferencesUnavailableLogged) {
       preferencesUnavailableLogged = true;
-      console.warn(`[OpenChamber] ${OPENCHAMBER_PREFERENCES_PATH} could not be read (${result.reason}); profile settings are unavailable until the file is fixed or removed.`);
+      console.warn(`[ling] ${LING_PREFERENCES_PATH} could not be read (${result.reason}); profile settings are unavailable until the file is fixed or removed.`);
     }
   }
   return result;
@@ -296,11 +296,11 @@ const readSharedSettingsFromDisk = (ctx?: BridgeContext, recover = false) => {
   const readText: SettingsTextReader = (filePath) => readSettingsFileTextSync(
     filePath,
     recover ? (name) => {
-      if (filePath === OPENCHAMBER_SHARED_SETTINGS_PATH) instanceRecoveryPending = true;
+      if (filePath === LING_SHARED_SETTINGS_PATH) instanceRecoveryPending = true;
       setAsideSettingsFiles.push(name);
     } : undefined,
     () => {
-      if (filePath === OPENCHAMBER_SHARED_SETTINGS_PATH) blankSettings = true;
+      if (filePath === LING_SHARED_SETTINGS_PATH) blankSettings = true;
       else blankPreferences = true;
     },
   );
@@ -323,8 +323,8 @@ const writeSharedSettingsToDisk = async (
   changedKeys: Iterable<string> | null = null,
 ): Promise<void> => {
   if (snapshot.preferences.status === 'unreadable') {
-    console.warn('[OpenChamber] preferences.json is unreadable; profile settings were not saved.');
-    await publishSettingsFile(OPENCHAMBER_SHARED_SETTINGS_PATH, JSON.stringify({
+    console.warn('[ling] preferences.json is unreadable; profile settings were not saved.');
+    await publishSettingsFile(LING_SHARED_SETTINGS_PATH, JSON.stringify({
       ...instancePartOf(document),
       ...profilePartOf(snapshot.settings),
     }, null, 2));
@@ -335,8 +335,8 @@ const writeSharedSettingsToDisk = async (
     surface: VSCODE_SETTINGS_SURFACE,
     changedKeys,
   });
-  await publishSettingsFile(OPENCHAMBER_PREFERENCES_PATH, serializePreferencesDocument(nextFields));
-  await publishSettingsFile(OPENCHAMBER_SHARED_SETTINGS_PATH, JSON.stringify(legacySettingsDocumentOf(document, nextFields), null, 2));
+  await publishSettingsFile(LING_PREFERENCES_PATH, serializePreferencesDocument(nextFields));
+  await publishSettingsFile(LING_SHARED_SETTINGS_PATH, JSON.stringify(legacySettingsDocumentOf(document, nextFields), null, 2));
   instanceRecoveryPending = false;
 };
 
@@ -367,7 +367,7 @@ const initializeSettings = (ctx?: BridgeContext) => {
   if (initializingSettings) return;
   const requestedContext = pendingMigrationContext;
   pendingMigrationContext = undefined;
-  initializingSettings = withSettingsFileLock(OPENCHAMBER_SHARED_SETTINGS_PATH, async () => {
+  initializingSettings = withSettingsFileLock(LING_SHARED_SETTINGS_PATH, async () => {
     const migrationContext = pendingMigrationContext ?? requestedContext;
     pendingMigrationContext = undefined;
     if (!migrationContext?.context && readSharedSettingsFromDisk().blankSettings) return;
@@ -376,12 +376,12 @@ const initializeSettings = (ctx?: BridgeContext) => {
     if (Object.keys(missing).length > 0 || snapshot.blankSettings) {
       await writeSharedSettingsToDisk({ ...missing, ...snapshot.document }, snapshot, Object.keys(missing));
     } else if (snapshot.preferences.status === 'missing') {
-      await publishSettingsFile(OPENCHAMBER_PREFERENCES_PATH, serializePreferencesDocument(snapshot.fields));
+      await publishSettingsFile(LING_PREFERENCES_PATH, serializePreferencesDocument(snapshot.fields));
     }
     if (migrationContext?.context && snapshot.preferences.status !== 'unreadable') migratedGlobalState = true;
   }).catch((error) => {
     pendingMigrationContext = undefined;
-    console.warn('[OpenChamber] Failed to initialize shared settings:', error instanceof Error ? error.message : String(error));
+    console.warn('[ling] Failed to initialize shared settings:', error instanceof Error ? error.message : String(error));
   }).finally(() => {
     initializingSettings = null;
     if (pendingMigrationContext) {
@@ -403,7 +403,7 @@ const readPersistedSettings = (ctx?: BridgeContext, allowInitialization = true) 
   } catch (error) {
     if (!settingsUnreadableLogged) {
       settingsUnreadableLogged = true;
-      console.warn(`[OpenChamber] ${OPENCHAMBER_SHARED_SETTINGS_PATH} could not be read (${error instanceof Error ? error.message : String(error)}); settings are not saved until it reads again.`);
+      console.warn(`[ling] ${LING_SHARED_SETTINGS_PATH} could not be read (${error instanceof Error ? error.message : String(error)}); settings are not saved until it reads again.`);
     }
     return globalStateSettingsOf(ctx);
   }
@@ -492,7 +492,7 @@ export const persistSettings = async (changes: Record<string, unknown>, ctx?: Br
     restChanges.opencodeBinary = restChanges.opencodeBinary.trim();
   }
 
-  const persistable = await withSettingsFileLock(OPENCHAMBER_SHARED_SETTINGS_PATH, async () => {
+  const persistable = await withSettingsFileLock(LING_SHARED_SETTINGS_PATH, async () => {
     const snapshot = readSharedSettingsFromDisk(ctx, true);
     const missing = missingGlobalStateSettings(snapshot, ctx);
     const persistedCurrent = { ...missing, ...withoutRetiredSettings(snapshot.document) };

@@ -43,7 +43,7 @@ environment.respond(async (url, init) => {
   if (url.pathname === '/api/config/skills') return Response.json({ skills: [] });
   if (url.pathname === '/api/config/skills/catalog') return Response.json({ sources: [] });
   if (url.pathname === '/api/config/plugins') return Response.json({ entries: [], files: [] });
-  if (url.pathname === '/api/openchamber/models-metadata') return Response.json({});
+  if (url.pathname === '/api/ling/models-metadata') return Response.json({});
   if (url.pathname === '/api/fs/home') return Response.json({ home: '/workspace', chatsRoot: CHATS });
   if (url.pathname === '/api/fs/directory-stats') return Response.json({ results: [{ path: PROJECT, isDirectory: true }] });
   if (url.pathname === '/api/location' || url.pathname === '/api/session') return Response.json({}, { status: 401 });

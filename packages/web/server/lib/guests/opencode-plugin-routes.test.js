@@ -10,7 +10,7 @@ import { registerGuestRoutes } from './routes.js';
 
 const roots = [];
 afterEach(async () => {
-  delete process.env.OPENCHAMBER_ENTERPRISE_MODE;
+  delete process.env.LING_ENTERPRISE_MODE;
   await Promise.all(roots.splice(0).map((root) => fs.rm(root, { recursive: true, force: true })));
 });
 
@@ -37,7 +37,7 @@ const harness = async () => {
   const onGuestsChanged = vi.fn();
   const app = express();
   registerGuestRoutes(app, {
-    openchamberDataDir: root,
+    lingDataDir: root,
     resolveGitBinaryForSpawn: () => 'git',
     onGuestsChanged,
     opencodePlugins: {
@@ -172,13 +172,13 @@ describe('an extension\'s OpenCode plugin on the guest routes', () => {
     await install();
     await approve().expect(200);
     state.delivery = 'none';
-    process.env.OPENCHAMBER_ENTERPRISE_MODE = '1';
+    process.env.LING_ENTERPRISE_MODE = '1';
     const [guest] = (await listing()).guests;
     expect(guest.enterpriseBlocked).toEqual(['opencodePlugin']);
     expect(guest.capabilities.granted).toEqual([]);
     expect((await press().expect(403)).body).toEqual({ error: 'enterprise-mode' });
     expect(addGlobalEntry).not.toHaveBeenCalled();
-    delete process.env.OPENCHAMBER_ENTERPRISE_MODE;
+    delete process.env.LING_ENTERPRISE_MODE;
     expect((await press().expect(200)).body).toEqual({ path: state.globalConfigPath });
   });
 });

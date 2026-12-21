@@ -5,7 +5,7 @@ import { toOneByteSource } from '../../web/scripts/one-byte-source.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
-const updaterE2eBuild = process.env.OPENCHAMBER_UPDATER_E2E_BUILD === '1';
+const updaterE2eBuild = process.env.LING_UPDATER_E2E_BUILD === '1';
 
 const buildOptions = {
   outdir: path.join(root, 'dist-bundle'),
@@ -13,8 +13,8 @@ const buildOptions = {
   format: 'esm',
   external: [
     'electron',
-    '@openchamber/web',
-    '@openchamber/web/*',
+    '@ling/web',
+    '@ling/web/*',
     'bun-pty',
     'node-pty',
     'zod',
@@ -26,7 +26,7 @@ const buildOptions = {
   sourcemap: 'none',
   naming: '[name].mjs',
   define: {
-    __OPENCHAMBER_UPDATER_E2E_BUILD__: updaterE2eBuild ? 'true' : 'false',
+    __LING_UPDATER_E2E_BUILD__: updaterE2eBuild ? 'true' : 'false',
   },
 };
 

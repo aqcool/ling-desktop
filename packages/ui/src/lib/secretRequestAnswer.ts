@@ -10,8 +10,8 @@ type SecretAction = 'fields' | 'answer' | 'forget-saved';
 
 export const secretRoute = (directory: string | undefined, action: SecretAction) => {
     const nodeId = nodeIdOfLocation(directory);
-    if (nodeId) return { path: `/api/openchamber/nodes/${encodeURIComponent(nodeId)}/secret/${action}`, directory: undefined, onMachine: true };
-    return { path: `/api/openchamber/secret/${action}`, directory, onMachine: false };
+    if (nodeId) return { path: `/api/ling/nodes/${encodeURIComponent(nodeId)}/secret/${action}`, directory: undefined, onMachine: true };
+    return { path: `/api/ling/secret/${action}`, directory, onMachine: false };
 };
 
 const LOOPBACK_HOST = /^(?:localhost|127(?:\.\d{1,3}){3}|\[::1\])$/i;

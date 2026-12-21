@@ -1,13 +1,13 @@
 import { z } from 'zod';
 
 import { runtimeFetch } from '@/lib/runtime-fetch';
-import { subscribeOpenchamberEvents } from '@/lib/openchamberEvents';
+import { subscribeLingEvents } from '@/lib/lingEvents';
 
 import { accountStatusSchema, signInStateSchema, type AccountStatus } from './status';
 import { connectGrantResultSchema, machinesAnswerSchema } from './machines';
 import { AccountActionError, type AccountBackend, type AccountRequestError } from './backend';
 
-const BASE = '/api/openchamber-account';
+const BASE = '/api/ling-account';
 
 const errorBodySchema = z.object({ error: z.string().optional(), code: z.string().optional() });
 
@@ -97,7 +97,7 @@ export const createServerAccountBackend = (): AccountBackend => ({
     return response.status === 202;
   },
 
-  subscribe: (onChange, onStale) => subscribeOpenchamberEvents((event) => {
+  subscribe: (onChange, onStale) => subscribeLingEvents((event) => {
     if (event.type === 'account-changed') onChange(event.status, event.signedOutRemotely);
     if (event.type === 'event-stream-ready') onStale();
   }),

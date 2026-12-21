@@ -1,6 +1,6 @@
-import { accountsEnabled } from '../openchamber-account/endpoint.js';
-import { answerAccountsOff } from '../openchamber-account/off-switch.js';
-import { parseAccountLink, type AccountKeysRuntime } from '@openchamber/account-core';
+import { accountsEnabled } from '../ling-account/endpoint.js';
+import { answerAccountsOff } from '../ling-account/off-switch.js';
+import { parseAccountLink, type AccountKeysRuntime } from '@ling/account-core';
 
 import { areRemoteMachineFilesBlocked, areRemoteMachinesBlocked, REMOTE_MACHINES_BLOCKED_ERROR } from '../enterprise-mode.js';
 import { failureCode } from '../nodes/errors.js';

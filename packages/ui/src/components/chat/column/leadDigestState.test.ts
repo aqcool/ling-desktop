@@ -9,7 +9,7 @@ import { trackState } from './leadTracks';
 
 const user = (at: number): Message => ({ id: `u${at}`, sessionID: 's', role: 'user', time: { created: at } });
 const reply = (at: number, value: unknown): Message => ({
-  id: `r${at}`, sessionID: 's', role: 'synthetic', time: { created: at }, text: 'x', metadata: JSON.parse(JSON.stringify({ openchamberLeadAnswer: value })),
+  id: `r${at}`, sessionID: 's', role: 'synthetic', time: { created: at }, text: 'x', metadata: JSON.parse(JSON.stringify({ lingLeadAnswer: value })),
 });
 
 describe('lead replies', () => {

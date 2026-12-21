@@ -10,7 +10,7 @@ export function planSessionPage(req: Request, upstreamPath: string, canMerge: bo
   const merge = canMerge && !query.get('cursor') && !query.get('directory') && !req.get('x-opencode-directory') && !isOwnOriginRequest(req);
   const requested = Number(query.get('limit'));
   const limit = Number.isSafeInteger(requested) && requested > 0 ? requested : 100;
-  const machineId = merge ? machineIdSchema.safeParse(req.get('x-openchamber-machine-head')).data : undefined;
+  const machineId = merge ? machineIdSchema.safeParse(req.get('x-ling-machine-head')).data : undefined;
   const hostLimit = machineId ? 1 : merge ? hostLimitFor(limit) : limit;
   if (hostLimit !== limit) query.set('limit', String(hostLimit));
   return { merge, limit, machineId, path: hostLimit === limit ? upstreamPath : `${url.pathname}${url.search}` };

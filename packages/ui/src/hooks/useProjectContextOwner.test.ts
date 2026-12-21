@@ -4,7 +4,7 @@ import { CHAT_DRAFT_PROJECT_ID } from '@/lib/chatDirectories';
 import { resolveProjectContextOwner } from './useProjectContextOwner';
 
 const projects = [
-  { id: 'openchamber', path: '/workspace/openchamber', label: 'OpenChamber' },
+  { id: 'ling', path: '/workspace/ling', label: 'Ling' },
 ];
 
 describe('resolveProjectContextOwner', () => {
@@ -12,16 +12,16 @@ describe('resolveProjectContextOwner', () => {
     const owner = resolveProjectContextOwner({
       projects,
       worktreesByProject: new Map(),
-      directory: '/Users/test/.config/openchamber/chats/2026-08-27/session-a',
-      activeProjectId: 'openchamber',
+      directory: '/Users/test/.config/ling/chats/2026-08-27/session-a',
+      activeProjectId: 'ling',
       chatDraftOpen: false,
       chatDraftTarget: 'project',
-      chatsRoot: '/Users/test/.config/openchamber/chats',
+      chatsRoot: '/Users/test/.config/ling/chats',
     });
 
     expect(owner).toEqual({
       id: CHAT_DRAFT_PROJECT_ID,
-      path: '/Users/test/.config/openchamber/chats',
+      path: '/Users/test/.config/ling/chats',
     });
   });
 
@@ -29,21 +29,21 @@ describe('resolveProjectContextOwner', () => {
     const owner = resolveProjectContextOwner({
       projects,
       worktreesByProject: new Map([
-        ['/workspace/openchamber', [{
-          path: '/workspace/openchamber-feature',
-          projectDirectory: '/workspace/openchamber',
+        ['/workspace/ling', [{
+          path: '/workspace/ling-feature',
+          projectDirectory: '/workspace/ling',
           branch: 'feature',
           label: 'feature',
         }]],
       ]),
-      directory: '/workspace/openchamber-feature',
+      directory: '/workspace/ling-feature',
       activeProjectId: null,
       chatDraftOpen: false,
       chatDraftTarget: 'project',
-      chatsRoot: '/Users/test/.config/openchamber/chats',
+      chatsRoot: '/Users/test/.config/ling/chats',
     });
 
-    expect(owner).toEqual({ id: 'openchamber', path: '/workspace/openchamber' });
+    expect(owner).toEqual({ id: 'ling', path: '/workspace/ling' });
   });
 
   test('returns null for a recognized directory that owns nothing, instead of borrowing the active project', () => {
@@ -51,10 +51,10 @@ describe('resolveProjectContextOwner', () => {
       projects,
       worktreesByProject: new Map(),
       directory: '/some/other/project',
-      activeProjectId: 'openchamber',
+      activeProjectId: 'ling',
       chatDraftOpen: false,
       chatDraftTarget: 'project',
-      chatsRoot: '/Users/test/.config/openchamber/chats',
+      chatsRoot: '/Users/test/.config/ling/chats',
     });
 
     expect(owner).toBeNull();
@@ -65,13 +65,13 @@ describe('resolveProjectContextOwner', () => {
       projects,
       worktreesByProject: new Map(),
       directory: null,
-      activeProjectId: 'openchamber',
+      activeProjectId: 'ling',
       chatDraftOpen: false,
       chatDraftTarget: 'project',
-      chatsRoot: '/Users/test/.config/openchamber/chats',
+      chatsRoot: '/Users/test/.config/ling/chats',
     });
 
-    expect(owner).toEqual({ id: 'openchamber', path: '/workspace/openchamber' });
+    expect(owner).toEqual({ id: 'ling', path: '/workspace/ling' });
   });
 
   test('never falls back to the first project when the active project is unknown', () => {
@@ -82,7 +82,7 @@ describe('resolveProjectContextOwner', () => {
       activeProjectId: 'missing-project',
       chatDraftOpen: false,
       chatDraftTarget: 'project',
-      chatsRoot: '/Users/test/.config/openchamber/chats',
+      chatsRoot: '/Users/test/.config/ling/chats',
     });
 
     expect(owner).toBeNull();
@@ -96,13 +96,13 @@ describe('resolvePlanRequestOwner', () => {
     const { resolvePlanRequestOwner } = await import('./useProjectContextOwner');
     const other = { id: 'other', path: '/workspace/other', label: 'Other' };
     useProjectsStore.setState({ projects: [...projects, other] });
-    const openchamberId = resolveProjectContextId(projects[0]);
+    const lingId = resolveProjectContextId(projects[0]);
 
-    expect(resolvePlanRequestOwner('/workspace/openchamber/packages/ui', openchamberId))
-      .toEqual({ id: 'openchamber', path: '/workspace/openchamber' });
+    expect(resolvePlanRequestOwner('/workspace/ling/packages/ui', lingId))
+      .toEqual({ id: 'ling', path: '/workspace/ling' });
     // The agent named another project than the one its session works in.
-    expect(resolvePlanRequestOwner('/workspace/openchamber', resolveProjectContextId(other)))
+    expect(resolvePlanRequestOwner('/workspace/ling', resolveProjectContextId(other)))
       .toEqual({ id: 'other', path: '/workspace/other' });
-    expect(resolvePlanRequestOwner('/workspace/openchamber', 'path_unknown')).toBeNull();
+    expect(resolvePlanRequestOwner('/workspace/ling', 'path_unknown')).toBeNull();
   });
 });

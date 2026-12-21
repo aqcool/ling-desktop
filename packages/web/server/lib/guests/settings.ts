@@ -1,4 +1,4 @@
-import { GUEST_SETTING_VALUE_MAX, type GuestSettingField, type GuestSettingsSection } from '@openchamber/sdk';
+import { GUEST_SETTING_VALUE_MAX, type GuestSettingField, type GuestSettingsSection } from '@ling/sdk';
 import type { GuestAuthEntry } from './auth-store.js';
 import type { GuestRecord } from './contracts.js';
 

@@ -75,7 +75,7 @@ try {
   const big = path.join(a.openCodeConfigDir, 'agents', 'library-large.md');
   await writeFixtureFile(big, Buffer.alloc(6_000_000, 'x'));
   await sync('agents');
-  const { status } = await a.api<{ status: { namespaces: Record<string, { skipped: { key: string; reason: string }[] }> } }>('/api/openchamber-account/sync/status');
+  const { status } = await a.api<{ status: { namespaces: Record<string, { skipped: { key: string; reason: string }[] }> } }>('/api/ling-account/sync/status');
   check(status.namespaces.agents?.skipped.some((item) => item.key === 'global/library-large.md' && item.reason === 'too-large') === true, 'the 6 MB agent is listed as skipped');
   check(await fs.stat(path.join(b.openCodeConfigDir, 'agents', 'library-large.md')).then(() => false, () => true), 'the 6 MB agent does not reach the second server');
 

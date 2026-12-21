@@ -5,7 +5,7 @@ import { toast } from '@/components/ui';
 import { readComposerDraftTarget } from '@/hooks/useComposerAddress';
 import { useRuntimeAPIs } from '@/hooks/useRuntimeAPIs';
 import { useI18n } from '@/lib/i18n';
-import { subscribeOpenchamberEvents } from '@/lib/openchamberEvents';
+import { subscribeLingEvents } from '@/lib/lingEvents';
 import { useSourceControlProvider } from '@/lib/source-control/providers/registry';
 import { reviewThreadCapability } from '@/lib/source-control/reviewThreads';
 import { formatChangeRequestLabel } from '@/lib/source-control/providers/terminology';
@@ -140,7 +140,7 @@ export function useChangeRequestReview(target: ChangeRequestReviewTarget | null)
         };
         window.addEventListener('focus', onReturn);
         document.addEventListener('visibilitychange', onReturn);
-        const releaseEvents = subscribeOpenchamberEvents((event) => {
+        const releaseEvents = subscribeLingEvents((event) => {
             if (event.type === 'source-control-activity' && event.directory === directory) void read();
         });
         return () => {

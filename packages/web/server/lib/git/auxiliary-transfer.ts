@@ -58,7 +58,7 @@ export const createAuxiliaryTransfers = ({
     const kind = auxiliaryPlan.auxiliaryKind;
     const recordId = `git:${hydrationPlan.operationId}:auxiliary:${crypto.randomUUID()}`;
     const claimed = await awaitPhase(() => auditStore.plan({
-      id: recordId, initiator: 'user', executorKind: 'openchamber-server-git', runtime: runtimeIdentity,
+      id: recordId, initiator: 'user', executorKind: 'ling-server-git', runtime: runtimeIdentity,
       repositoryId: hydrationPlan.repositoryAuthority?.repositoryId ?? null, providerAccountId: null,
       target: { kind: 'git-network', operation: 'checkout-hydration', remotes: [], auxiliaries: [{ kind, endpointFingerprint }] },
       transportReference: { kind: 'auxiliary', entries: [{ kind, endpointFingerprint, transport: auditTransportPart(authority) }] },

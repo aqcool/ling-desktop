@@ -3,10 +3,10 @@ import * as vscode from 'vscode';
 
 import { DELIVERY_CONFIRMATION_TIMEOUT_MS, canCommentOnDocument, composingThreadFate, nextDraftId, reconcileThreadFate, resolveCommentFilePath, resolveCommentOrigin, selectionLineRange, shiftLineRangeOnEdits, shouldAbandonUnconfirmed, shouldDisposeOnEmptyBody, snapshotOwnsThread, type CommentOrigin, type LineEdit, type LineRange } from './inlineCommentSelection';
 
-const INLINE_COMMENT_CONTROLLER_ID = 'openchamber.inlineComments';
+const INLINE_COMMENT_CONTROLLER_ID = 'ling.inlineComments';
 
 export function writesInChatComposer(): boolean {
-    return vscode.workspace.getConfiguration('openchamber').get<string>('lineCommentPlacement') === 'chat';
+    return vscode.workspace.getConfiguration('ling').get<string>('lineCommentPlacement') === 'chat';
 }
 
 export interface InlineCommentDraftPayload {
@@ -25,7 +25,7 @@ export interface InlineCommentDraftPayload {
 
 export type LineCommentMessage = Omit<InlineCommentDraftPayload, 'draftId'> & { draftId?: string };
 
-interface OpenChamberCommentThread extends vscode.CommentThread {
+interface LingCommentThread extends vscode.CommentThread {
     draftId?: string;
     composedInChat?: boolean;
     anchorLines?: LineRange;
@@ -61,7 +61,7 @@ export interface InlineCommentThreadsOptions {
 
 export class InlineCommentThreads implements vscode.Disposable {
     private readonly controller: vscode.CommentController;
-    private readonly threadsByDraftId = new Map<string, OpenChamberCommentThread>();
+    private readonly threadsByDraftId = new Map<string, LingCommentThread>();
     private readonly compositionsByDraftId = new Map<string, PendingComposition>();
     private pendingAnchorListener: vscode.Disposable | undefined;
     private readonly placementListener: vscode.Disposable;
@@ -71,11 +71,11 @@ export class InlineCommentThreads implements vscode.Disposable {
         this.options = options;
         this.controller = vscode.comments.createCommentController(
             INLINE_COMMENT_CONTROLLER_ID,
-            'OpenChamber',
+            'ling',
         );
         this.assignCommentingRanges();
         this.placementListener = vscode.workspace.onDidChangeConfiguration((event) => {
-            if (event.affectsConfiguration('openchamber.lineCommentPlacement')) this.assignCommentingRanges();
+            if (event.affectsConfiguration('ling.lineCommentPlacement')) this.assignCommentingRanges();
         });
     }
 
@@ -99,12 +99,12 @@ export class InlineCommentThreads implements vscode.Disposable {
         const lines = selectionLineRange(range);
         // SAFETY: this controller creates and owns the thread; the added fields
         // are optional extension-local bookkeeping on VS Code's mutable object.
-        const thread = this.controller.createCommentThread(uri, range, []) as OpenChamberCommentThread;
+        const thread = this.controller.createCommentThread(uri, range, []) as LingCommentThread;
         thread.commentOrigin = this.resolveOrigin(uri);
         thread.label = this.options.strings.threadLabel(lines);
         thread.collapsibleState = vscode.CommentThreadCollapsibleState.Expanded;
         thread.canReply = true;
-        thread.contextValue = 'openchamberPending';
+        thread.contextValue = 'lingPending';
         return thread;
     }
 
@@ -158,8 +158,8 @@ export class InlineCommentThreads implements vscode.Disposable {
 
     public async submitReply(reply: { thread: vscode.CommentThread; text: string }): Promise<void> {
         // SAFETY: this command is registered only for threads created by this
-        // controller, which are initialized as OpenChamberCommentThread above.
-        const thread = reply.thread as OpenChamberCommentThread;
+        // controller, which are initialized as LingCommentThread above.
+        const thread = reply.thread as LingCommentThread;
         if (shouldDisposeOnEmptyBody(reply.text)) {
             this.disposeThread(thread);
             return;
@@ -217,7 +217,7 @@ export class InlineCommentThreads implements vscode.Disposable {
         const range = new vscode.Range(startLine - 1, 0, endLine - 1, 0);
         // SAFETY: this controller creates and owns the thread; the added fields
         // are optional extension-local bookkeeping on VS Code's mutable object.
-        const thread = this.controller.createCommentThread(pending.uri, range, []) as OpenChamberCommentThread;
+        const thread = this.controller.createCommentThread(pending.uri, range, []) as LingCommentThread;
         thread.commentOrigin = pending.origin;
         thread.anchorLines = pending.lines;
         thread.label = this.options.strings.threadLabel(pending.lines);
@@ -227,7 +227,7 @@ export class InlineCommentThreads implements vscode.Disposable {
         this.markAttached(thread, pending.surfaceId, draftId, text);
     }
 
-    private parkComposition(thread: OpenChamberCommentThread, surfaceId: string): void {
+    private parkComposition(thread: LingCommentThread, surfaceId: string): void {
         const draftId = thread.draftId;
         const lines = thread.anchorLines ?? (thread.range ? selectionLineRange(thread.range) : undefined);
         if (!draftId || !lines) return;
@@ -241,12 +241,12 @@ export class InlineCommentThreads implements vscode.Disposable {
         this.ensurePendingAnchorListener();
     }
 
-    private markAttached(thread: OpenChamberCommentThread, surfaceId: string, draftId: string, text: string): void {
+    private markAttached(thread: LingCommentThread, surfaceId: string, draftId: string, text: string): void {
         thread.surfaceId = surfaceId;
         thread.draftId = draftId;
         thread.commentBody = text;
         thread.canReply = false;
-        thread.contextValue = 'openchamberAttached';
+        thread.contextValue = 'lingAttached';
         thread.comments = [this.buildComment(text)];
         this.threadsByDraftId.set(draftId, thread);
         this.startConfirmationTimer(thread);
@@ -280,7 +280,7 @@ export class InlineCommentThreads implements vscode.Disposable {
         };
     }
 
-    private startConfirmationTimer(thread: OpenChamberCommentThread): void {
+    private startConfirmationTimer(thread: LingCommentThread): void {
         const draftId = thread.draftId;
         if (thread.confirmed || !draftId) return;
         thread.confirmationTimer = setTimeout(() => {
@@ -343,7 +343,7 @@ export class InlineCommentThreads implements vscode.Disposable {
 
     public removeThread(thread: vscode.CommentThread): void {
         // SAFETY: removeThread is wired only to this controller's comment menu.
-        const draftId = (thread as OpenChamberCommentThread).draftId;
+        const draftId = (thread as LingCommentThread).draftId;
         if (draftId) {
             this.options.removeDraft(draftId);
         }
@@ -374,11 +374,11 @@ export class InlineCommentThreads implements vscode.Disposable {
             mode: vscode.CommentMode.Preview,
             author: { name: this.options.strings.author, iconPath: this.options.avatar },
             label: this.options.strings.notSent,
-            contextValue: 'openchamberAttached',
+            contextValue: 'lingAttached',
         };
     }
 
-    private disposeThread(thread: OpenChamberCommentThread): void {
+    private disposeThread(thread: LingCommentThread): void {
         if (thread.confirmationTimer) {
             clearTimeout(thread.confirmationTimer);
             thread.confirmationTimer = undefined;

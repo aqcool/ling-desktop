@@ -27,7 +27,7 @@ describe('createNodeStatusPublisher', () => {
     publisher.notify();
     await settle();
     expect(published.map((event) => event.properties.slots.busy)).toEqual([0]);
-    expect(published[0].type).toBe('openchamber:node.status');
+    expect(published[0].type).toBe('ling:node.status');
 
     busy = 1;
     now = 500;

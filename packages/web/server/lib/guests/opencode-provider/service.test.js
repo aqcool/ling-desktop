@@ -5,7 +5,7 @@ import path from 'node:path';
 import http from 'node:http';
 import { once } from 'node:events';
 
-import { GUEST_REQUEST_RESPONSE_MAX } from '@openchamber/sdk';
+import { GUEST_REQUEST_RESPONSE_MAX } from '@ling/sdk';
 import { inspectGuestPackage, listInstalledGuests } from '../catalog.js';
 import { effectiveGrants, guestGrantScope } from '../grant-scope.js';
 import { readExtensionStore, setCapabilityGrants, writeExtensionStore } from '../persist.js';
@@ -27,8 +27,8 @@ const token = process.env.OPENCHAMBER_SERVICE_TOKEN;
 http.createServer(async (req, res) => {
   if (req.headers.authorization !== 'Bearer ' + token) return res.writeHead(401).end();
   if (req.url === '/health') return res.end('{}');
-  if (req.url === '/connection') return res.end(JSON.stringify({ url: process.env.OPENCHAMBER_OPENCODE_URL, callback: process.env.OPENCHAMBER_HOST_CALLBACK_URL, token }));
-  const answer = await fetch(process.env.OPENCHAMBER_OPENCODE_URL + '/api/session', { headers: { authorization: 'Bearer ' + token } });
+  if (req.url === '/connection') return res.end(JSON.stringify({ url: process.env.LING_OPENCODE_URL, callback: process.env.OPENCHAMBER_HOST_CALLBACK_URL, token }));
+  const answer = await fetch(process.env.LING_OPENCODE_URL + '/api/session', { headers: { authorization: 'Bearer ' + token } });
   res.writeHead(answer.status).end(await answer.text());
 }).listen(Number(process.env.OPENCHAMBER_SERVICE_PORT), '127.0.0.1');
 `);
@@ -88,7 +88,7 @@ http.createServer(async (req, res) => {
   const upstreamPath = req.url === '/large-sessions'
     ? '/api/session?limit=500'
     : '/api/session/ses_big/message';
-  const answer = await fetch(process.env.OPENCHAMBER_OPENCODE_URL + upstreamPath, { headers: { authorization: 'Bearer ' + token } });
+  const answer = await fetch(process.env.LING_OPENCODE_URL + upstreamPath, { headers: { authorization: 'Bearer ' + token } });
   const text = await answer.text();
   res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ status: answer.status, body: JSON.parse(text) }));
 }).listen(Number(process.env.OPENCHAMBER_SERVICE_PORT), '127.0.0.1');

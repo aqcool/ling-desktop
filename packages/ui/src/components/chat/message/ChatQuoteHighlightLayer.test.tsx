@@ -122,7 +122,7 @@ test('loads an older quote source before scrolling to it', async () => {
         // These reveal attempts are independent of the loader failure cases.
         events.length = 0;
 
-        for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown', 'openchamber:frame-scroll']) {
+        for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown', 'ling:frame-scroll']) {
             scrollNode.innerHTML = '<div data-message-id="cancelled"><div data-chat-quote-root><div data-chat-quote-pending /></div></div>';
             await act(async () => {
                 revealHandler?.('cancelled', { text: 'late text', prefix: '', suffix: '', start: 0 });

@@ -4,11 +4,11 @@ import { z } from "zod"
 import { compact, type Part, type ToolPart } from "./model"
 import { isNavigationTool } from "./tools"
 
-export const PART_SHELLS_HEADER = "x-openchamber-part-shells"
+export const PART_SHELLS_HEADER = "x-ling-part-shells"
 
 export const PART_SHELLS_VERSION = "v1"
 
-const CONTENT_SHELL_METADATA_KEY = "openchamberContentShell"
+const CONTENT_SHELL_METADATA_KEY = "lingContentShell"
 
 const contentShellMarker = z.object({
   chars: z.number(),

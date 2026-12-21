@@ -6,7 +6,7 @@ import { afterAll, expect, it, vi } from 'vitest';
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'provider-create-'));
 vi.stubEnv('XDG_CONFIG_HOME', root);
-vi.stubEnv('OPENCHAMBER_DATA_DIR', path.join(root, 'app'));
+vi.stubEnv('LING_DATA_DIR', path.join(root, 'app'));
 vi.stubEnv('OPENCODE_CONFIG', '');
 const { createMachineProvider, RemovedProviderCreation, RolledBackProviderCreation } = await import('./machine-provider-create.js');
 const { configureOpenCodeCredentials } = await import('./auth.js');
@@ -66,7 +66,7 @@ it('stops before the next key write when enterprise policy changes during regist
     name: 'Fixture', package: 'aisdk:@ai-sdk/openai-compatible', settings: { baseURL: 'https://fixture.invalid' }, models: { fixture: { name: 'Fixture' } },
   } };
   const key = vi.fn(async () => {
-    vi.stubEnv('OPENCHAMBER_ENTERPRISE_MODE', '1');
+    vi.stubEnv('LING_ENTERPRISE_MODE', '1');
     throw new Error('integration not found');
   });
   list.mockResolvedValue([]);

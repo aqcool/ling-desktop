@@ -30,7 +30,7 @@ const page = '<script src="./main.js"></script>';
 
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aD1sAAAAASUVORK5CYII=', 'base64');
 
-describe('openchamber-guest-check', () => {
+describe('ling-guest-check', () => {
   test('passes a built package', async () => {
     expect(check(await packageWith({ panel }, { 'panel/index.html': page, 'panel/main.js': '' })).code).toBe(0);
   });
@@ -93,7 +93,7 @@ describe('openchamber-guest-check', () => {
     const service = { entry: 'service/main.js', runtime: 'host' };
     const result = check(await packageWith({ panel: { id: 'x', name: 'X', icon: 'window' }, service, background: { entry: 'b.html' } }, {
       'b.html': '<p>x</p>',
-      'service/main.js': "import { createServiceHost } from '@openchamber/sdk';",
+      'service/main.js': "import { createServiceHost } from '@ling/sdk';",
     }));
     expect(result.code).toBe(1);
     expect(result.text).toContain('--node');

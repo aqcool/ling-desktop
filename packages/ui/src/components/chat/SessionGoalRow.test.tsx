@@ -35,7 +35,7 @@ const record = (id: string, extra: Partial<Session> = {}): Session => ({
   ...extra,
 });
 const goalSession = record(sessionId, {
-  metadata: { openchamber: { goal: { id: 'goal-1', objective: 'Ship it', status: 'active', tokensUsed: 0, turnsUsed: 1 } } },
+  metadata: { ling: { goal: { id: 'goal-1', objective: 'Ship it', status: 'active', tokensUsed: 0, turnsUsed: 1 } } },
 });
 
 const DOM_GLOBAL_NAMES = ['window', 'document', 'navigator', 'Node', 'Element', 'HTMLElement', 'localStorage', 'getComputedStyle', 'requestAnimationFrame', 'cancelAnimationFrame', 'IS_REACT_ACT_ENVIRONMENT'] as const;

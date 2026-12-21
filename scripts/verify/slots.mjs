@@ -5,7 +5,7 @@ import { setTimeout as delay } from "node:timers/promises"
 
 export const DEFAULT_SLOTS = 2
 const uidSuffix = typeof process.getuid === "function" ? `-${process.getuid()}` : ""
-const SLOTS_DIR = join(tmpdir(), `openchamber-verify-slots${uidSuffix}`)
+const SLOTS_DIR = join(tmpdir(), `ling-verify-slots${uidSuffix}`)
 const RETRY_MS = 5000
 const REMINDER_EVERY = 60
 const GUARD_STALE_MS = 30_000
@@ -87,7 +87,7 @@ export const releaseSlot = ({ file, pid }) => {
  * with its browser is the heaviest thing a session starts, and a machine runs
  * only a few at once before every run slows down; the rest wait their turn.
  */
-export const acquireSlot = async ({ log, dir = SLOTS_DIR, slots = slotLimit(process.env.OPENCHAMBER_VERIFY_SLOTS), pid = process.pid, isAlive = processIsAlive, wait = () => delay(RETRY_MS) }) => {
+export const acquireSlot = async ({ log, dir = SLOTS_DIR, slots = slotLimit(process.env.LING_VERIFY_SLOTS), pid = process.pid, isAlive = processIsAlive, wait = () => delay(RETRY_MS) }) => {
   for (let attempt = 0; ; attempt += 1) {
     const taken = takeSlot({ dir, slots, pid, isAlive })
     if (taken?.file) {

@@ -254,7 +254,7 @@ const serializeInlineElement = (element: Element, format: RenderedCopyFormat): s
       const media = element.querySelector('[data-oc-media-source]');
       if (media?.getAttribute('data-oc-media-source') === href && Array.from(element.childNodes).every((node) =>
         node === media || (isElement(node) && node.contains(media)) || !node.textContent?.trim())) return text;
-      if (plain || !href || element.getAttribute('data-openchamber-file-link') === 'true') return text;
+      if (plain || !href || element.getAttribute('data-ling-file-link') === 'true') return text;
       const label = text.trim();
       if (label === href) return href;
       if (wholeBareLinkUrl(label) === href) return text;
@@ -364,7 +364,7 @@ export const normalizeMarkdownCopyContent = (root: HTMLElement): void => {
   });
   for (const element of [root, ...Array.from(root.querySelectorAll('*'))]) {
     for (const attribute of Array.from(element.attributes)) {
-      if (attribute.name.startsWith('data-oc-') || attribute.name.startsWith('data-openchamber-')
+      if (attribute.name.startsWith('data-oc-') || attribute.name.startsWith('data-ling-')
         || attribute.name.startsWith('data-streamdown') || attribute.name.startsWith('data-message-image-export-')
         || attribute.name === 'data-markdown-content') element.removeAttribute(attribute.name);
     }

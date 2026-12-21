@@ -57,7 +57,7 @@ const unlessWindows = test.skipIf(process.platform === 'win32');
 unlessWindows('wraps the server in a scope with OOMPolicy=continue', async () => {
   const fake = fakeSystemdRun();
   try {
-    const launch = { command: '/opt/OpenChamber/openchamber', args: ['--title=OpenChamber Server', '/opt/OpenChamber/service.mjs'], env: fake.env };
+    const launch = { command: '/opt/Ling/ling', args: ['--title=Ling Server', '/opt/Ling/service.mjs'], env: fake.env };
     const wrapped = await wrapInOwnScope(launch, 'linux');
 
     expect(wrapped.command).toBe('systemd-run');
@@ -72,7 +72,7 @@ unlessWindows('starts the server directly when no scope can be created', async (
   for (const mode of ['fails', 'missing']) {
     const fake = fakeSystemdRun(mode);
     try {
-      const launch = { command: '/opt/OpenChamber/openchamber', args: ['/opt/OpenChamber/service.mjs'], env: fake.env };
+      const launch = { command: '/opt/Ling/ling', args: ['/opt/Ling/service.mjs'], env: fake.env };
       expect(await wrapInOwnScope(launch, 'linux')).toEqual({ command: launch.command, args: launch.args });
     } finally {
       fake.cleanup();
@@ -83,7 +83,7 @@ unlessWindows('starts the server directly when no scope can be created', async (
 unlessWindows('looks for systemd again at the next start after it was unavailable', async () => {
   const fake = fakeSystemdRun();
   try {
-    const launch = { command: '/opt/OpenChamber/openchamber', args: ['/opt/OpenChamber/service.mjs'], env: fake.env };
+    const launch = { command: '/opt/Ling/ling', args: ['/opt/Ling/service.mjs'], env: fake.env };
     const unavailable = { ...launch, env: { ...fake.env, FAKE_SYSTEMD_RUN_MODE: 'fails' } };
 
     expect(await wrapInOwnScope(unavailable, 'linux')).toEqual({ command: launch.command, args: launch.args });
@@ -110,7 +110,7 @@ unlessWindows('passes a literal ${HOME} through on systemd that expands it and o
 unlessWindows('keeps the event loop running while systemd hangs, then starts the server directly', async () => {
   const fake = fakeSystemdRun('hangs');
   try {
-    const launch = { command: '/opt/OpenChamber/openchamber', args: ['/opt/OpenChamber/service.mjs'], env: fake.env };
+    const launch = { command: '/opt/Ling/ling', args: ['/opt/Ling/service.mjs'], env: fake.env };
     const starting = wrapInOwnScope(launch, 'linux');
     const otherWork = once(spawn('true'), 'exit').then(() => 'other work ran');
     expect(await Promise.race([starting, otherWork])).toBe('other work ran');
@@ -124,7 +124,7 @@ unlessWindows('keeps the event loop running while systemd hangs, then starts the
 test('leaves macOS and Windows alone', async () => {
   const fake = fakeSystemdRun();
   try {
-    const launch = { command: 'OpenChamber', args: ['service.mjs'], env: fake.env };
+    const launch = { command: 'Ling', args: ['service.mjs'], env: fake.env };
     for (const platform of ['darwin', 'win32']) {
       expect(await wrapInOwnScope(launch, platform)).toEqual({ command: launch.command, args: launch.args });
     }

@@ -54,9 +54,10 @@ import { memoryDreamingI18n } from './memory-dreaming.i18n';
 import { usageToolI18n } from './usage-tool.i18n';
 import { externalOpenCodePluginI18n } from './external-opencode-plugin.i18n';
 import { enterpriseAgentPolicyI18n } from './enterprise-agent-policy.i18n';
-import { openchamberToolsLayoutI18n } from './openchamber-tools-layout.i18n';
-import { openchamberToolOutputI18n } from './openchamber-tool-output.i18n';
+import { lingToolsLayoutI18n } from './ling-tools-layout.i18n';
+import { lingToolOutputI18n } from './ling-tool-output.i18n';
 import { opencodeToolOutputI18n } from './opencode-tool-output.i18n';
+import { activityVisualsI18n } from './activity-visuals.i18n';
 import { agentStatusI18n } from './agent-status.i18n';
 import { androidWidgetsI18n } from './android-widgets.i18n';
 import { selectionApprovalI18n } from './selection-approval.i18n';
@@ -71,6 +72,7 @@ import { sidebarSectionsI18n } from './sidebar-sections.i18n';
 import { worktreeArchiveI18n } from './worktree-archive.i18n';
 import { operatorChildrenI18n } from './operator-children.i18n';
 import { leadI18n } from './lead.i18n';
+import { sessionImportI18n } from './session-import.i18n';
 import { syncedItemsI18n } from './synced-items.i18n';
 import { omniSearchI18n } from './omni-search.i18n';
 import { overviewI18n } from './overview.i18n';
@@ -296,10 +298,11 @@ export const dict: Record<I18nKey, string> = {
   ...usageToolI18n.ko,
   ...externalOpenCodePluginI18n.ko,
   ...enterpriseAgentPolicyI18n.ko,
-  ...openchamberToolsLayoutI18n.ko,
-  ...openchamberToolOutputI18n.ko,
+  ...lingToolsLayoutI18n.ko,
+  ...lingToolOutputI18n.ko,
   ...opencodeToolOutputI18n.ko,
   ...agentStatusI18n.ko,
+  ...activityVisualsI18n.ko,
   ...androidWidgetsI18n.ko,
   ...snippetsI18n.ko,
   ...sidebarWorkI18n.ko,
@@ -311,6 +314,7 @@ export const dict: Record<I18nKey, string> = {
   ...worktreeArchiveI18n.ko,
   ...operatorChildrenI18n.ko,
   ...leadI18n.ko,
+  ...sessionImportI18n.ko,
   ...syncedItemsI18n.ko,
   ...omniSearchI18n.ko,
   ...overviewI18n.ko,
@@ -798,7 +802,7 @@ export const dict: Record<I18nKey, string> = {
   'sessions.sidebar.header.search.clear': '검색 지우기',
   'sessions.sidebar.footer.actions.settings': '설정',
   'sessions.sidebar.footer.actions.shortcuts': '단축키',
-  'sessions.sidebar.footer.actions.aboutOpenChamber': 'ling 정보',
+  'sessions.sidebar.footer.actions.aboutLing': 'ling 정보',
   'sessions.sidebar.footer.actions.update': '업데이트',
   'sessions.sidebar.footer.actions.updateApp': '앱 업데이트',
   'sessions.sidebar.empty.noSessions.title': '아직 세션 없음',
@@ -1293,6 +1297,7 @@ export const dict: Record<I18nKey, string> = {
   'gitView.history.renderDiffAnyway': '그래도 렌더링',
   'gitView.history.title': '히스토리',
   'gitView.history.refresh': '새로고침',
+  'gitView.list.title': '목록',
   'gitView.graph.title': '그래프',
   'gitView.integrate.checking': '확인 중…',
   'gitView.integrate.cherryPickAbortedToast': 'Cherry-pick이 중단되었습니다',
@@ -1549,7 +1554,7 @@ export const dict: Record<I18nKey, string> = {
   'gitView.toast.contributorPublishCancelledAfterUpdate': '변경 사항은 로컬에서 업데이트되었지만 게시가 취소되었습니다.',
   'gitView.toast.unstageFileFailed': '변경사항 스테이징 해제 실패',
   'gitView.worktree.availableInWorktreeMode': '워크트리 모드에서만 사용할 수 있습니다',
-  'contextPanel.mode.chat': '채팅',
+  'contextPanel.mode.chat': '사이드 채팅',
   'contextPanel.mode.files': '파일',
   "contextPanel.mode.diff": "Changes",
   'contextPanel.mode.stagedDiff': 'Staged Diff',
@@ -1719,6 +1724,12 @@ export const dict: Record<I18nKey, string> = {
   'contextPanel.browser.addressAria': '브라우저 주소',
   'contextPanel.browser.history.label': '최근 주소',
   'contextPanel.browser.history.forget': '기록에서 제거',
+  'contextPanel.launcher.title': '새 탭',
+  'contextPanel.launcher.search': '파일 검색 또는 URL 입력',
+  'contextPanel.launcher.open': '열기',
+  'contextPanel.launcher.pin': '{name} 고정',
+  'contextPanel.launcher.unpin': '{name} 고정 해제',
+  'contextPanel.launcher.reset': '기본값으로 재설정',
   'contextPanel.browser.newTab': '새 브라우저 탭',
   'contextPanel.browser.empty': '웹 브라우저',
   'contextPanel.browser.emptyHint': '위에 주소를 입력하여 탐색을 시작하세요',
@@ -2459,14 +2470,15 @@ export const dict: Record<I18nKey, string> = {
   'directoryTree.section.pinned': '고정됨',
   'directoryTree.section.browse': '찾아보기',
   'aboutDialog.versionLabel': '버전 {version}',
-  'aboutDialog.openChamberVersionLabel': 'ling 버전 {version}',
+  'aboutDialog.lingVersionLabel': 'ling 버전 {version}',
   'aboutDialog.openCodeVersionLabel': 'OpenCode 버전 {version}',
   'aboutDialog.appVersionLabel': '앱 버전 {version}',
   'aboutDialog.actions.copyDiagnostics': '진단 정보 복사',
   'aboutDialog.actions.preparingDiagnostics': '진단 정보 준비 중…',
   'aboutDialog.actions.diagnosticsCopied': '진단 정보 복사됨',
   'aboutDialog.diagnosticsDescription': 'ling 상태, OpenCode 상태, 디렉터리 및 프로젝트를 포함합니다.',
-  'aboutDialog.footerNote': '커뮤니티를 위해 정성껏 만들었습니다',
+  'aboutDialog.actions.repository': 'GitHub 저장소',
+  'aboutDialog.actions.feedback': '문제 신고',
   'aboutDialog.toast.copyFailed': '복사 실패',
   'aboutDialog.toast.diagnosticsNotReady': '진단 정보가 아직 준비되지 않았습니다. 잠시 후 다시 시도하세요.',
   'aboutDialog.toast.diagnosticsCopied': '진단 정보 복사됨',
@@ -2795,8 +2807,8 @@ export const dict: Record<I18nKey, string> = {
   'chat.textSelection.actions.read': '읽기',
   'chat.textSelection.actions.stopReading': '중지',
   'chat.textSelection.actions.comment': '댓글',
-  'chat.textSelection.actions.askOpenChamber': '그런데…',
-  'chat.textSelection.title.askOpenChamber': '선택한 텍스트로 BTW 초안 열기',
+  'chat.textSelection.actions.askLing': '그런데…',
+  'chat.textSelection.title.askLing': '선택한 텍스트로 BTW 초안 열기',
   'chat.textSelection.title.commentOnSelection': '선택 영역에 댓글 달기',
   'chat.textSelection.comment.placeholder': '선택적 댓글 추가...',
   'chat.textSelection.comment.attach': '첨부',
@@ -3668,7 +3680,7 @@ export const dict: Record<I18nKey, string> = {
   'updateDialog.status.updating': '업데이트 중…',
   'updateDialog.error.updateFailed': '업데이트 실패',
   'updateDialog.error.installFailed': '업데이트에 실패했습니다. ling {version}이(가) 계속 실행 중입니다.',
-  'updateDialog.error.takingLonger': '업데이트가 예상보다 오래 걸립니다. 잠시 기다린 뒤 새로고침하거나 `openchamber update`를 실행하세요.',
+  'updateDialog.error.takingLonger': '업데이트가 예상보다 오래 걸립니다. 잠시 기다린 뒤 새로고침하거나 `ling update`를 실행하세요.',
   'updateDialog.error.signatureRejected': '다운로드한 업데이트가 거부되었습니다. 코드 서명이 이 설치본과 일치하지 않습니다. 보통 실행 중인 복사본이 공식 서명 릴리스에서 설치되지 않았다는 뜻입니다. 공식 릴리스에서 ling를 설치한 뒤 다시 업데이트하세요.',
   'updateDialog.error.updaterDisabled': '설치에 실패하여 업데이터가 중지되었습니다. ling를 종료했다가 다시 열고 업데이트를 재시도하세요.',
   'updateDialog.error.restartFailed': '업데이트를 설치하기 위한 재시작에 실패했습니다.',
@@ -3750,7 +3762,7 @@ export const dict: Record<I18nKey, string> = {
   'sidebar.resize.rightPanelAria': '오른쪽 패널 크기 조정',
   'mainLayout.mobile.closeDrawerAria': '드로어 닫기',
   'sortableTabsStrip.aria.tabs': '탭',
-  'openChamberLogo.aria.logo': 'ling 로고',
+  'lingLogo.aria.logo': 'ling 로고',
   'markdownRenderer.code.proposal': '제안',
   'markdownRenderer.code.actions.copyTitle': '코드 복사',
   'markdownRenderer.code.actions.copiedTitle': '복사됨',

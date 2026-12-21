@@ -26,13 +26,13 @@ const instructionsUpdate = (sources: string[], text = "updated"): Message => ({
 
 describe("readSessionNotice: shown", () => {
   test("an answer from a lead's digest and a hand-over read from their metadata, with or without a description", () => {
-    expect(readSessionNotice(synthetic(undefined, { openchamberLeadAnswer: { question: "Which license?", answer: "MIT" } }, "answer text"))).toEqual({
+    expect(readSessionNotice(synthetic(undefined, { lingLeadAnswer: { question: "Which license?", answer: "MIT" } }, "answer text"))).toEqual({
       kind: "lead-answer",
       answers: [{ question: "Which license?", answer: "MIT" }],
       suggestions: [],
       text: "answer text",
     })
-    expect(readSessionNotice(synthetic(undefined, { openchamberLeadAnswer: {
+    expect(readSessionNotice(synthetic(undefined, { lingLeadAnswer: {
       answers: [{ id: "relay", question: "Relay", answer: "Keep", note: "until v3" }, { id: "license", question: "License", note: "ask legal" }],
       suggestions: [],
     } }, "noted text"))).toEqual({
@@ -42,8 +42,8 @@ describe("readSessionNotice: shown", () => {
       text: "noted text",
     })
     const reply = { answers: [], suggestions: [{ item: "Speed up CI", accepted: true }] }
-    expect(readSessionNotice(synthetic(undefined, { openchamberLeadAnswer: reply }, "reply text"))).toEqual({ kind: "lead-answer", ...reply, text: "reply text" })
-    expect(readSessionNotice(synthetic("Handed over: README intro", { source: "openchamber-lead-handover", sessionID: "ses_2", title: "README intro" }))).toEqual({
+    expect(readSessionNotice(synthetic(undefined, { lingLeadAnswer: reply }, "reply text"))).toEqual({ kind: "lead-answer", ...reply, text: "reply text" })
+    expect(readSessionNotice(synthetic("Handed over: README intro", { source: "ling-lead-handover", sessionID: "ses_2", title: "README intro" }))).toEqual({
       kind: "lead-handover",
       title: "README intro",
       text: "model text",
@@ -74,10 +74,10 @@ describe("readSessionNotice: shown", () => {
 
   describe("a pull request wake", () => {
     const url = "https://github.com/acme/app/pull/7"
-    const text = `<openchamber-pull-request url="${url}" number="7">\nPull request #7: a check failed (lint).\nYou are no longer watching it.\n</openchamber-pull-request>`
+    const text = `<ling-pull-request url="${url}" number="7">\nPull request #7: a check failed (lint).\nYou are no longer watching it.\n</ling-pull-request>`
 
     test("reads what changed from the metadata and the number from the envelope", () => {
-      const metadata = { source: "openchamber-pr-watch", url, events: ["checks-failed", "activity"], failedChecks: ["lint"], authors: ["bob"] }
+      const metadata = { source: "ling-pr-watch", url, events: ["checks-failed", "activity"], failedChecks: ["lint"], authors: ["bob"] }
       expect(readSessionNotice(synthetic("Pull request #7: a check failed (lint)", metadata, text))).toEqual({
         kind: "pull-request",
         url,
@@ -90,15 +90,15 @@ describe("readSessionNotice: shown", () => {
     })
 
     test("a message written before the names were in the metadata reads without them", () => {
-      const notice = readSessionNotice(synthetic("Pull request #7: merged", { source: "openchamber-pr-watch", url, events: ["merged"] }, text))
+      const notice = readSessionNotice(synthetic("Pull request #7: merged", { source: "ling-pr-watch", url, events: ["merged"] }, text))
       expect(notice).toMatchObject({ kind: "pull-request", number: 7, failedChecks: [], authors: [] })
     })
 
     test("keeps a merge queue removal structured in Activity with or without a reason", () => {
-      const removalText = `<openchamber-pull-request url="${url}" number="7">\nPull request #7: removed from the merge queue.\n</openchamber-pull-request>`
+      const removalText = `<ling-pull-request url="${url}" number="7">\nPull request #7: removed from the merge queue.\n</ling-pull-request>`
       const variants: Metadata[] = [{}, { queueRemovalReason: "Required check failed" }]
       for (const details of variants) {
-        const metadata = { source: "openchamber-pr-watch", url, events: ["queue-removed"], ...details }
+        const metadata = { source: "ling-pr-watch", url, events: ["queue-removed"], ...details }
         const message = synthetic("Pull request #7: removed from the merge queue", metadata, removalText)
         const notice = readSessionNotice(message)!
         expect(Object.hasOwn(notice, "queueRemovalReason")).toBe(Object.hasOwn(details, "queueRemovalReason"))
@@ -116,21 +116,21 @@ describe("readSessionNotice: shown", () => {
     })
 
     test("a wait ended because the pull request could not be read is a pull request row", () => {
-      const metadata = { source: "openchamber-pr-watch", url, events: ["unreadable"] }
-      const notice = readSessionNotice(synthetic("Pull request #7: OpenChamber could not read it for 30 minutes", metadata, text))
+      const metadata = { source: "ling-pr-watch", url, events: ["unreadable"] }
+      const notice = readSessionNotice(synthetic("Pull request #7: Ling could not read it for 30 minutes", metadata, text))
       expect(notice).toMatchObject({ kind: "pull-request", number: 7, events: ["unreadable"] })
     })
 
     test("an event this build does not know stays a plain notice", () => {
-      const metadata = { source: "openchamber-pr-watch", url, events: ["reopened"] }
+      const metadata = { source: "ling-pr-watch", url, events: ["reopened"] }
       expect(readSessionNotice(synthetic("Pull request #7: reopened", metadata, text))?.kind).toBe("plugin")
     })
   })
 
   describe("an extension wait's wake", () => {
-    const text = `<openchamber-wait source="wait-kit/timer" wait="wait_1" outcome="fired">\nTimer (8 s) fired.\n8 seconds passed\n</openchamber-wait>`
+    const text = `<ling-wait source="wait-kit/timer" wait="wait_1" outcome="fired">\nTimer (8 s) fired.\n8 seconds passed\n</ling-wait>`
     const summary = "8 seconds passed\nThe second line the description leaves out"
-    const metadata = { source: "openchamber-wait", waitId: "wait_1", extension: "wait-kit", type: "timer", title: "Timer", label: "8 s", outcome: "fired", subject: "Timer (8 s)", summary }
+    const metadata = { source: "ling-wait", waitId: "wait_1", extension: "wait-kit", type: "timer", title: "Timer", label: "8 s", outcome: "fired", subject: "Timer (8 s)", summary }
 
     test("reads the wait's name and the whole report, and survives as an Activity row", () => {
       const message = synthetic("Timer (8 s): 8 seconds passed", metadata, text)
@@ -332,7 +332,7 @@ describe("readSessionNotice: hidden", () => {
 
   test("a subagent report and a dispatched session's result", () => {
     expect(readSessionNotice(synthetic("review", { source: "subagent", childID: "ses_c", state: "completed" }))).toBeUndefined()
-    expect(readSessionNotice(synthetic("Fix it", { source: "openchamber-session", sessionID: "ses_d", state: "completed" }))).toBeUndefined()
+    expect(readSessionNotice(synthetic("Fix it", { source: "ling-session", sessionID: "ses_d", state: "completed" }))).toBeUndefined()
   })
 
   test("a background command's completion", () => {

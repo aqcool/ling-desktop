@@ -5,7 +5,7 @@ description: Escolha, sessão por sessão, quanto o agente pode fazer sem pergun
 
 # Permissões e rede de segurança
 
-Cada ação do agente (executar um comando, editar um arquivo, chamar uma ferramenta MCP, buscar uma página) passa primeiro pelas regras de permissão dele. Os modos de permissão do OpenChamber decidem o que acontece quando uma regra diz "ask".
+Cada ação do agente (executar um comando, editar um arquivo, chamar uma ferramenta MCP, buscar uma página) passa primeiro pelas regras de permissão dele. Os modos de permissão do ling decidem o que acontece quando uma regra diz "ask".
 
 ## Allow, ask e deny
 
@@ -15,7 +15,7 @@ As regras de permissão ficam no OpenCode. Cada regra dá a uma ação um de tr�
 - **deny:** a ação é bloqueada
 - **ask:** o agente para e espera uma resposta
 
-De fábrica, quase tudo é permitido. O OpenCode só pergunta antes de o agente mexer em pastas fora do projeto ou ler arquivos `.env`. Adicione suas próprias regras para, por exemplo, perguntar antes de qualquer comando de terminal. O formato das regras está na [documentação do OpenCode sobre permissões](https://opencode.ai/v2/docs/permissions/), e você pode ver as permissões de um agente no OpenChamber em **Configurações → Agentes**.
+De fábrica, quase tudo é permitido. O OpenCode só pergunta antes de o agente mexer em pastas fora do projeto ou ler arquivos `.env`. Adicione suas próprias regras para, por exemplo, perguntar antes de qualquer comando de terminal. O formato das regras está na [documentação do OpenCode sobre permissões](https://opencode.ai/v2/docs/permissions/), e você pode ver as permissões de um agente no ling em **Configurações → Agentes**.
 
 Os modos de permissão só mudam quem responde ao "ask". Eles nunca liberam um "deny", e "allow" nem chega a perguntar.
 
@@ -25,7 +25,7 @@ Os modos de permissão só mudam quem responde ao "ask". Eles nunca liberam um "
 | --- | --- |
 | **Perguntar sempre** | Você. Cada pedido espera a sua resposta. |
 | **Rede de segurança** | O Jev deixa passar as ações rotineiras e guarda as arriscadas para você. |
-| **Aceitar tudo** | O OpenChamber, sempre com sim. Cada pedido é permitido na hora, sem verificação. |
+| **Aceitar tudo** | O ling, sempre com sim. Cada pedido é permitido na hora, sem verificação. |
 
 **Aceitar tudo** não precisa de mais nada: esse modo simplesmente trata cada "ask" como permitido. Use quando você confia na tarefa e não quer interrupções.
 
@@ -38,7 +38,7 @@ Os subagentes seguem a sessão que os iniciou, inclusive quando você muda o mod
 
 ## A rede de segurança
 
-Nesse modo, o OpenChamber pergunta ao [Jev](/pt-br/classification-providers/) sobre cada pedido em que as suas regras dizem "ask": é rotina ou a decisão é sua? As ações que as suas regras permitem rodam sem verificação, inclusive as que você permitiu com "Permitir sempre" em um cartão. O Jev vê o comando inteiro, do jeito que o agente escreveu.
+Nesse modo, o ling pergunta ao [Jev](/pt-br/classification-providers/) sobre cada pedido em que as suas regras dizem "ask": é rotina ou a decisão é sua? As ações que as suas regras permitem rodam sem verificação, inclusive as que você permitiu com "Permitir sempre" em um cartão. O Jev vê o comando inteiro, do jeito que o agente escreveu.
 
 O Jev procura o passo mais arriscado da ação e diz de que tipo ele é. O trabalho de rotina passa: ler, buscar, compilar, rodar testes, editar arquivos do projeto, fazer commits e pushes comuns do branch do próprio agente, abrir ou editar o pull request do próprio agente para o branch dele e trabalhar em pastas temporárias.
 
@@ -70,13 +70,13 @@ A rede de segurança precisa de um [provedor de classificação](/pt-br/classifi
 
 ## Continua funcionando enquanto você está fora
 
-O modo fica salvo na sessão, no OpenCode, e é aplicado lá antes de um pedido ser criado, então continua funcionando depois que você fecha a aba ou bloqueia o celular, e sobrevive a reinicializações. A rede de segurança em si roda no servidor do OpenChamber: se o servidor não estiver acessível, a ação espera por você.
+O modo fica salvo na sessão, no OpenCode, e é aplicado lá antes de um pedido ser criado, então continua funcionando depois que você fecha a aba ou bloqueia o celular, e sobrevive a reinicializações. A rede de segurança em si roda no servidor do ling: se o servidor não estiver acessível, a ação espera por você.
 
 ## Um OpenCode que você mesmo iniciou
 
-Quando o OpenChamber se conecta a um OpenCode que você roda por conta própria, "Rede de segurança" e "Aceitar tudo" precisam do plugin do OpenChamber nesse OpenCode: adicione-o em **Configurações → Geral → Servidor do OpenCode**. Sem o plugin, o escudo fica em "Perguntar sempre" e a dica dele explica isso. Com um OpenCode em outro computador, o escudo também fica em "Perguntar sempre".
+Quando o ling se conecta a um OpenCode que você roda por conta própria, "Rede de segurança" e "Aceitar tudo" precisam do plugin do ling nesse OpenCode: adicione-o em **Configurações → Geral → Servidor do OpenCode**. Sem o plugin, o escudo fica em "Perguntar sempre" e a dica dele explica isso. Com um OpenCode em outro computador, o escudo também fica em "Perguntar sempre".
 
-> O VS Code não tem rede de segurança. A extensão oferece "Perguntar sempre" e "Aceitar tudo", e só responde aos pedidos enquanto um painel do OpenChamber estiver aberto.
+> O VS Code não tem rede de segurança. A extensão oferece "Perguntar sempre" e "Aceitar tudo", e só responde aos pedidos enquanto um painel do ling estiver aberto.
 
 > Dentro de um espaço isolado não há provedor de classificação: uma sessão em "Rede de segurança" ali pergunta do mesmo jeito que em "Perguntar sempre".
 

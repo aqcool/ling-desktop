@@ -1,4 +1,4 @@
-import { GUEST_ITEM_MESSAGE_TEXT_MAX } from '@openchamber/sdk';
+import { GUEST_ITEM_MESSAGE_TEXT_MAX } from '@ling/sdk';
 
 import type { I18nKey, I18nParams } from '@/lib/i18n';
 import { guestActionsWhere, type GuestActionEntry } from '@/lib/guests/actions';

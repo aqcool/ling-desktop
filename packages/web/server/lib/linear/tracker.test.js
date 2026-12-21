@@ -27,7 +27,7 @@ const relatedNode = (identifier, type) => ({
   id: `uuid-${identifier}`,
   identifier,
   title: `Title ${identifier}`,
-  url: `https://linear.app/openchamber/issue/${identifier}`,
+  url: `https://linear.app/ling/issue/${identifier}`,
   priority: 3,
   updatedAt: '2026-09-30T10:00:00.000Z',
   state: { id: `state-${type}`, name: type, type },
@@ -100,17 +100,17 @@ describe('Linear tracker mapping rules', () => {
     const status = toTrackerAuthStatus({
       connected: true,
       user: { id: 'u', name: 'Ada Lovelace', displayName: 'ada', email: 'ada@example.com', avatarUrl: null },
-      organization: { id: 'org-1', name: 'OpenChamber' },
+      organization: { id: 'org-1', name: 'Ling' },
       workspaces: [
-        { id: 'org-1', name: 'OpenChamber', urlKey: 'oc', current: true, user: { id: 'u', name: 'Ada Lovelace', displayName: 'ada', email: 'ada@example.com', avatarUrl: null }, authorizedAt: 10 },
+        { id: 'org-1', name: 'Ling', urlKey: 'oc', current: true, user: { id: 'u', name: 'Ada Lovelace', displayName: 'ada', email: 'ada@example.com', avatarUrl: null }, authorizedAt: 10 },
         { id: 'org-2', name: null, urlKey: null, current: false, user: null, authorizedAt: null },
       ],
     });
     expect(status).toEqual({
       connected: true,
-      account: { id: 'org-1', name: 'OpenChamber', user: { name: 'Ada Lovelace', avatarUrl: null }, current: true, authorizedAt: 10 },
+      account: { id: 'org-1', name: 'Ling', user: { name: 'Ada Lovelace', avatarUrl: null }, current: true, authorizedAt: 10 },
       accounts: [
-        { id: 'org-1', name: 'OpenChamber', user: { name: 'Ada Lovelace', avatarUrl: null }, current: true, authorizedAt: 10 },
+        { id: 'org-1', name: 'Ling', user: { name: 'Ada Lovelace', avatarUrl: null }, current: true, authorizedAt: 10 },
         { id: 'org-2', name: null, user: null, current: false, authorizedAt: null },
       ],
     });
@@ -124,9 +124,9 @@ describe('Linear tracker over the Linear libraries', () => {
   let tracker;
 
   beforeEach(async () => {
-    previousDataDir = process.env.OPENCHAMBER_DATA_DIR;
-    dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-linear-tracker-'));
-    process.env.OPENCHAMBER_DATA_DIR = dataDir;
+    previousDataDir = process.env.LING_DATA_DIR;
+    dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-linear-tracker-'));
+    process.env.LING_DATA_DIR = dataDir;
     setLinearAuth({
       accessToken: 'access-1',
       refreshToken: 'refresh-1',
@@ -140,8 +140,8 @@ describe('Linear tracker over the Linear libraries', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     clearLinearAuth();
-    if (previousDataDir === undefined) delete process.env.OPENCHAMBER_DATA_DIR;
-    else process.env.OPENCHAMBER_DATA_DIR = previousDataDir;
+    if (previousDataDir === undefined) delete process.env.LING_DATA_DIR;
+    else process.env.LING_DATA_DIR = previousDataDir;
     fs.rmSync(dataDir, { recursive: true, force: true });
   });
 
@@ -168,7 +168,7 @@ describe('Linear tracker over the Linear libraries', () => {
         id: 'uuid-ENG-12',
         identifier: 'ENG-12',
         title: 'Broken login',
-        url: 'https://linear.app/openchamber/issue/ENG-12',
+        url: 'https://linear.app/ling/issue/ENG-12',
         state: { id: 'state-started', name: 'In Progress', category: 'in-progress' },
         priority: 'urgent',
         assignee: { name: 'Ada Lovelace', avatarUrl: 'https://example.com/a.png' },
@@ -180,7 +180,7 @@ describe('Linear tracker over the Linear libraries', () => {
           id: 'uuid-ENG-1',
           identifier: 'ENG-1',
           title: 'Title ENG-1',
-          url: 'https://linear.app/openchamber/issue/ENG-1',
+          url: 'https://linear.app/ling/issue/ENG-1',
           state: { id: 'state-unstarted', name: 'unstarted', category: 'todo' },
           priority: 'medium',
           assignee: null,

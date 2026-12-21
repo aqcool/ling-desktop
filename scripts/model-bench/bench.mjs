@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Model bench: replays a real OpenChamber commit as a task for a model.
+// Model bench: replays a real Ling commit as a task for a model.
 //
 //   node scripts/model-bench/bench.mjs validate <task|all>
 //   node scripts/model-bench/bench.mjs run <task|all> <provider/model[#variant]>... [--parallel N] [--keep]
@@ -8,8 +8,8 @@
 // no git history (so the model cannot read the real fix), lets `opencode run`
 // work there, then drops in the commit's own tests and runs them. Every
 // task × model pair goes into one queue that runs N at a time. Results go to
-// ~/.config/openchamber/model-bench/results.jsonl; each run's patch, event log
-// and test output stay in ~/.cache/openchamber-model-bench/results/<run>/, and
+// ~/.config/ling/model-bench/results.jsonl; each run's patch, event log
+// and test output stay in ~/.cache/ling-model-bench/results/<run>/, and
 // the copy itself is deleted unless --keep is given.
 
 import { spawn, spawnSync } from 'node:child_process';
@@ -21,8 +21,8 @@ import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, '../..');
 const tasks = JSON.parse(readFileSync(path.join(here, 'tasks.json'), 'utf8'));
-const benchHome = path.join(os.homedir(), '.config/openchamber/model-bench');
-const cacheRoot = path.join(os.homedir(), '.cache/openchamber-model-bench');
+const benchHome = path.join(os.homedir(), '.config/ling/model-bench');
+const cacheRoot = path.join(os.homedir(), '.cache/ling-model-bench');
 
 // Generous on purpose: slow models still finish hard tasks, and `minutes` in
 // each record answers "within a ten-minute session" separately. --timeout N
@@ -134,7 +134,7 @@ const validate = async (task) => {
 };
 
 // The model must see only the copy. The calling shell may run inside the
-// OpenChamber desktop app, whose env (OPENCODE_CONFIG, OPENCHAMBER_*) loads
+// Ling desktop app, whose env (OPENCODE_CONFIG, LING_*) loads
 // its plugins, memory and agent tools, and the user's global AGENTS.md names
 // the real checkout's path: with them a model walked into the real repository
 // and found the shipped fix. A private config home without either keeps
@@ -158,7 +158,7 @@ const isolatedEnv = (dir) => {
     ],
   }, null, 2));
   const env = Object.fromEntries(Object.entries(process.env)
-    .filter(([key]) => !/^(OPENCODE|OPENCHAMBER)/.test(key)));
+    .filter(([key]) => !/^(OPENCODE|LING)/.test(key)));
   // OpenCode takes its directory from PWD, not from the process cwd: an
   // inherited PWD put every run in the real checkout.
   return { ...env, XDG_CONFIG_HOME: configHome, PWD: dir };
@@ -177,7 +177,7 @@ const touchesRealRepo = (line) => {
 };
 // The shell can still reach GitHub (`gh api`, `curl`). A run that asks the
 // public repository for its own future is stopped and marked leaked.
-const REMOTE_REPO = /github\.com\/[\w.-]+\/openchamber|githubusercontent\.com\/[\w.-]+\/openchamber|repos\/[\w.-]+\/openchamber|gh (api|pr|search|repo|browse)\b/i;
+const REMOTE_REPO = /github\.com\/[\w.-]+\/ling|githubusercontent\.com\/[\w.-]+\/ling|repos\/[\w.-]+\/ling|gh (api|pr|search|repo|browse)\b/i;
 const leaksRemote = (line) => {
   let ev;
   try { ev = JSON.parse(line); } catch { return false; }

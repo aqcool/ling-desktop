@@ -3,7 +3,7 @@ import fileSystem from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-import { logicalKey, logicalKeyComponents, type JsonObject, type JsonValue } from '@openchamber/account-core';
+import { logicalKey, logicalKeyComponents, type JsonObject, type JsonValue } from '@ling/account-core';
 import type { z } from 'zod';
 
 import { createFolderChangeWatch } from '../../fs/folder-change-watch.js';

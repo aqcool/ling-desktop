@@ -13,7 +13,7 @@ const session = (id: string, directory: string, parentID?: string, metadata?: Se
   { id, title: id, directory, parentID, metadata, time: { created: 1, updated: 1 } } as Session
 );
 const node = (value: Session, children: SessionNode[] = []): SessionNode => ({ session: value, children, worktree: null });
-const review = (id: string, parentID: string): SessionNode => node(session(id, '/repo', undefined, { openchamber: { kind: 'review', originalSessionID: parentID } }));
+const review = (id: string, parentID: string): SessionNode => node(session(id, '/repo', undefined, { ling: { kind: 'review', originalSessionID: parentID } }));
 
 const askPermission = (directory: string, sessionID: string): void => applyGlobalBlockingRequestEvents(directory, [{
   type: 'permission.asked',
@@ -24,7 +24,7 @@ const askQuestion = (directory: string, sessionID: string): void => applyGlobalB
   properties: { form: { id: `form-${sessionID}`, sessionID, title: 'Pick one', fields: [{ key: 'answer', type: 'boolean' }] } },
 }]);
 const waitOnPage = (directory: string, sessionID: string): void => applyWaitingPageEvent(
-  { type: 'openchamber.page-waiting', properties: { sessionID, directory, page: { id: `call-${sessionID}`, title: 'Pick a layout' } } },
+  { type: 'ling.page-waiting', properties: { sessionID, directory, page: { id: `call-${sessionID}`, title: 'Pick a layout' } } },
   () => directory,
 );
 

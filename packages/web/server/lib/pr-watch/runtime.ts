@@ -21,7 +21,7 @@ const RETRY_BASE_DELAY_MS = 2_000;
 const RETRY_MAX_DELAY_MS = 60_000;
 const MAX_DELIVERY_FAILURES = 8;
 const FETCH_TIMEOUT_MS = 15_000;
-export const PR_WATCH_SOURCE = 'openchamber-pr-watch';
+export const PR_WATCH_SOURCE = 'ling-pr-watch';
 
 const EVENT_TEXT = {
   merged: 'it was merged',
@@ -138,7 +138,7 @@ export interface PrWatchOptions {
   buildOpenCodeUrl: (route: string, query: string) => string | URL;
   getOpenCodeAuthHeaders: () => Record<string, string>;
   broadcastUiEvent?: (event: {
-    type: 'openchamber:pr-watch.updated';
+    type: 'ling:pr-watch.updated';
     properties: { revision: number; sessionID: string; watches: PublicPrWatch[]; watch: PublicPrWatch | null };
   }) => void;
   dataDir: string;
@@ -280,7 +280,7 @@ const buildWakeMessage = (watch: WakingWatch) => {
       ? UNREADABLE_NEXT
       : 'You are no longer watching it. Read what changed and act on it; call wait.start with source "pr" again when you need to wait for it once more.';
   return {
-    text: `<openchamber-pull-request url="${escapeAttribute(watch.url)}" number="${number}">\nPull request #${number}: ${changes.join('; ')}.\n${next}\n</openchamber-pull-request>`,
+    text: `<ling-pull-request url="${escapeAttribute(watch.url)}" number="${number}">\nPull request #${number}: ${changes.join('; ')}.\n${next}\n</ling-pull-request>`,
     description: `Pull request #${number}: ${changes.join(', ')}`,
     metadata: {
       source: PR_WATCH_SOURCE,
@@ -315,7 +315,7 @@ const toPublicWatch = (watch: Watch): PublicPrWatch => ({
 const PR_WAIT_SOURCE = 'pr';
 const PR_WAIT = {
   source: PR_WAIT_SOURCE,
-  extension: 'OpenChamber',
+  extension: 'ling',
   title: 'Pull request',
   description: 'Wakes the session when a check fails or every check passes, someone comments or reviews, the branch conflicts or falls behind, GitHub removes it from the merge queue, or it is merged or closed, and ends with a message when the pull request could not be read for 30 minutes. Each pull request is its own wait; starting one again starts it over',
   params: { url: { type: 'string', description: 'Address of a GitHub pull request or GitLab merge request', required: true } },
@@ -439,7 +439,7 @@ export function createPrWatchRuntime({
     revision += 1;
     const current = watchesOf(sessionID).map(toPublicWatch);
     broadcastUiEvent?.({
-      type: 'openchamber:pr-watch.updated',
+      type: 'ling:pr-watch.updated',
       properties: { revision, sessionID, watches: current, watch: current.at(-1) ?? null },
     });
     return persist();

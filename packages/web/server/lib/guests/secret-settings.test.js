@@ -36,7 +36,7 @@ const installed = async ({ settings, integration = true } = {}) => {
   await fs.writeFile(path.join(packageRoot, 'index.html'), '<script src="main.js"></script>');
   await fs.writeFile(path.join(packageRoot, 'main.js'), 'void 0;');
   const app = express();
-  registerGuestRoutes(app, { openchamberDataDir: root, resolveGitBinaryForSpawn: () => 'git' });
+  registerGuestRoutes(app, { lingDataDir: root, resolveGitBinaryForSpawn: () => 'git' });
   await request(app).post('/api/guests').send({ path: packageRoot }).expect(201);
   return { app, stored: async () => (await getGuestAuth('secret-test', guestAuthPersistPath(root)))?.settings };
 };

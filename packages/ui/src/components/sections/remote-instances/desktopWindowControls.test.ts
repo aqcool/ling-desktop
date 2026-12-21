@@ -10,7 +10,7 @@ test('opens a disconnected SSH machine in its own window only after its connecti
     sshCommand: 'ssh build',
     sshParsed: { destination: 'build', args: [] },
     connectionTimeoutSec: 60,
-    remoteOpenchamber: { mode: 'managed', keepRunning: true, bindHost: '127.0.0.1', installMethod: 'auto', uploadBundleOverSsh: false },
+    remoteLing: { mode: 'managed', keepRunning: true, bindHost: '127.0.0.1', installMethod: 'auto', uploadBundleOverSsh: false },
     localForward: { bindHost: '127.0.0.1' },
     auth: {},
     portForwards: [],

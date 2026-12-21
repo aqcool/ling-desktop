@@ -191,7 +191,7 @@ const forwardConnection = (route: ForwardRoute, open: DesktopForward | null): Ro
       portOf().then((port) => callback(null, net.connect(port, '127.0.0.1')), (error: Error) => callback(error));
     },
   });
-  const host = 'openchamber-ssh-forward';
+  const host = 'ling-ssh-forward';
   const openSocket = async (target: SocketTarget) => {
     const port = await portOf();
     return openWsUpstream({ url: `ws://127.0.0.1:${port}${target.pathWithQuery}`, protocols: target.protocols, headers: socketHeaders(target, `http://127.0.0.1:${port}`) });

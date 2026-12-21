@@ -119,7 +119,7 @@ function requestAppNavigation(client: WindowClient, url: string): Promise<Naviga
     channel.port1.onmessageerror = () => finish(false);
     try {
       client.postMessage({
-        type: 'openchamber:notification-navigation',
+        type: 'ling:notification-navigation',
         url,
         expiresAt: Date.now() + waitMs,
         canOpenWindow: true,

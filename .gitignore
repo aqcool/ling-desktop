@@ -21,7 +21,7 @@ changelog-*.png
 *.vsix
 /npm
 /tsc
-/openchamber@*
+/ling@*
 local-dev*
 .tmp/
 /tmp/
@@ -73,8 +73,8 @@ workspaces/
 *.pid
 .worktrees/
 
-# OpenChamber app runtime state (sessions db, screenshots)
-.openchamber/screenshots/
+# Ling app runtime state (sessions db, screenshots)
+.ling/screenshots/
 
 # Marks a disposable clone dedicated to unattended maintenance tasks.
 .maintenance-clone
@@ -84,3 +84,6 @@ artifacts/
 # TypeScript build-mode caches: UI declarations for project references
 packages/ui/.tsbuild/
 *.tsbuildinfo
+
+# Local Firebase registration for the Android application
+/packages/mobile/android/app/google-services.json

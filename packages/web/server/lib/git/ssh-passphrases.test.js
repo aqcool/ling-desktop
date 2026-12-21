@@ -5,8 +5,8 @@ describe('OpenCode SSH passphrase storage', () => {
   it('reads and removes exact SSH credentials independently of provider accounts', async () => {
     const entries = [
       { id: 'provider', integrationID: 'openai', value: { type: 'key', key: 'provider-secret' } },
-      { id: 'ssh_one', integrationID: 'openchamber-git-ssh', value: { type: 'key', key: 'first' } },
-      { id: 'ssh_two', integrationID: 'openchamber-git-ssh', value: { type: 'key', key: 'second' } },
+      { id: 'ssh_one', integrationID: 'ling-git-ssh', value: { type: 'key', key: 'first' } },
+      { id: 'ssh_two', integrationID: 'ling-git-ssh', value: { type: 'key', key: 'second' } },
     ];
     const store = createSshPassphraseStore({ list: async () => entries,
       remove: async (id) => { entries.splice(entries.findIndex((entry) => entry.id === id), 1); } });

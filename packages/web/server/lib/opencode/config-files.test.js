@@ -7,7 +7,7 @@ import { CONFIG_READ_ONLY, readConfigFile, readConfigLayers, writeConfig } from 
 import { updateMcpConfig, createMcpConfig, deleteMcpConfig } from './mcp.js';
 import { encodePluginId, updatePluginEntry } from './plugins.js';
 
-const FIXTURE_DIR = path.join(os.tmpdir(), `openchamber-shared-test-${process.pid}`);
+const FIXTURE_DIR = path.join(os.tmpdir(), `ling-shared-test-${process.pid}`);
 
 const writeFixture = (name, content) => {
   const filePath = path.join(FIXTURE_DIR, name);
@@ -119,7 +119,7 @@ describe('readConfigFile / writeConfig JSONC safety (issue #2923)', () => {
       /cannot be loaded safely/,
     );
     expect(fs.readFileSync(file, 'utf8')).toBe(PARTIAL_PARSE_CONFIG);
-    expect(fs.existsSync(`${file}.openchamber.backup`)).toBe(false);
+    expect(fs.existsSync(`${file}.ling.backup`)).toBe(false);
   });
 
   it('preserves a valid config across MCP updates', () => {
@@ -132,18 +132,18 @@ describe('readConfigFile / writeConfig JSONC safety (issue #2923)', () => {
     expect(rewritten.plugin).toEqual(['opencode-see-image']);
     expect(rewritten.provider['ollama-cloud'].name).toBe('Ollama Cloud');
     expect(rewritten.mcp.openproject.enabled).toBe(false);
-    expect(fs.readFileSync(`${file}.openchamber.backup`, 'utf8')).toBe(VALID_CONFIG);
+    expect(fs.readFileSync(`${file}.ling.backup`, 'utf8')).toBe(VALID_CONFIG);
   });
 
   it('still writes after a read-only config left a read-only backup', () => {
     const file = writeFixture('opencode.jsonc', VALID_CONFIG);
-    fs.writeFileSync(`${file}.openchamber.backup`, 'old', 'utf8');
-    fs.chmodSync(`${file}.openchamber.backup`, 0o444);
+    fs.writeFileSync(`${file}.ling.backup`, 'old', 'utf8');
+    fs.chmodSync(`${file}.ling.backup`, 0o444);
 
     writeConfig({ plugin: [] }, file);
 
     expect(readConfigFile(file).plugin).toEqual([]);
-    expect(fs.readFileSync(`${file}.openchamber.backup`, 'utf8')).toBe(VALID_CONFIG);
+    expect(fs.readFileSync(`${file}.ling.backup`, 'utf8')).toBe(VALID_CONFIG);
   });
 
   it('does not wipe an unparseable user config during MCP mutation attempts', () => {
@@ -156,7 +156,7 @@ describe('readConfigFile / writeConfig JSONC safety (issue #2923)', () => {
         /cannot be loaded safely/,
       );
       expect(fs.readFileSync(file, 'utf8')).toBe(PARTIAL_PARSE_CONFIG);
-      expect(fs.existsSync(`${file}.openchamber.backup`)).toBe(false);
+      expect(fs.existsSync(`${file}.ling.backup`)).toBe(false);
     } finally {
       if (previousOpenCodeConfig === undefined) delete process.env.OPENCODE_CONFIG;
       else process.env.OPENCODE_CONFIG = previousOpenCodeConfig;
@@ -175,7 +175,7 @@ describe('readConfigFile / writeConfig JSONC safety (issue #2923)', () => {
       /cannot be loaded safely/,
     );
     expect(fs.readFileSync(yamlish, 'utf8')).toBe('mcp:\n  openproject:\n    type: remote\n');
-    expect(fs.existsSync(`${yamlish}.openchamber.backup`)).toBe(false);
+    expect(fs.existsSync(`${yamlish}.ling.backup`)).toBe(false);
   });
 
   it('keeps a valid custom layer readable when a project layer is unparseable', () => {
@@ -204,7 +204,7 @@ describe('readConfigFile / writeConfig JSONC safety (issue #2923)', () => {
       expect(rewritten.mcp.openproject).toBeUndefined();
       expect(rewritten.mcp.servers.openproject.disabled).toBe(true);
       expect(fs.readFileSync(projectFile, 'utf8')).toBe(PARTIAL_PARSE_CONFIG);
-      expect(fs.existsSync(`${projectFile}.openchamber.backup`)).toBe(false);
+      expect(fs.existsSync(`${projectFile}.ling.backup`)).toBe(false);
     } finally {
       if (previousOpenCodeConfig === undefined) delete process.env.OPENCODE_CONFIG;
       else process.env.OPENCODE_CONFIG = previousOpenCodeConfig;
@@ -274,7 +274,7 @@ describe('writeConfig preserves JSONC comments (issue #3587)', () => {
       },
       plugin: ['opencode-see-image'],
     });
-    expect(fs.readFileSync(`${file}.openchamber.backup`, 'utf8')).toBe(COMMENTED_CONFIG);
+    expect(fs.readFileSync(`${file}.ling.backup`, 'utf8')).toBe(COMMENTED_CONFIG);
   });
 
   it('keeps comments when adding a new MCP server', () => {
@@ -412,7 +412,7 @@ describe('writeConfig preserves JSONC comments (issue #3587)', () => {
         'example-plugin-b@2.0.0',
       ],
     });
-    expect(fs.readFileSync(`${file}.openchamber.backup`, 'utf8')).toBe(original);
+    expect(fs.readFileSync(`${file}.ling.backup`, 'utf8')).toBe(original);
   });
 
   it('preserves array comments when plugin options and a nested array entry change', () => {
@@ -552,7 +552,7 @@ describe('writeConfig replaces the file atomically', () => {
     writeConfig({ providers }, file);
     writeConfig({ providers, model: 'sample/model' }, file);
     expect(readConfigFile(file)).toEqual({ providers, model: 'sample/model' });
-    expect(fs.existsSync(`${file}.openchamber.backup`)).toBe(false);
+    expect(fs.existsSync(`${file}.ling.backup`)).toBe(false);
     if (process.platform !== 'win32') expect(fs.statSync(file).mode & 0o777).toBe(0o600);
   });
 
@@ -596,7 +596,7 @@ describe('writeConfig replaces the file atomically', () => {
     expect(seen[0].temp).toBe('{\n  // keep me\n  "a": 2,\n}\n');
     expect(fs.statSync(file).ino).not.toBe(inodeBefore);
     expect(readConfigFile(file)).toEqual({ a: 2 });
-    expect(fs.readdirSync(FIXTURE_DIR).sort()).toEqual(['opencode.jsonc', 'opencode.jsonc.openchamber.backup']);
+    expect(fs.readdirSync(FIXTURE_DIR).sort()).toEqual(['opencode.jsonc', 'opencode.jsonc.ling.backup']);
   });
 
   it.skipIf(process.platform === 'win32')('keeps the mode of the existing file', () => {
@@ -637,7 +637,7 @@ describe('writeConfig replaces the file atomically', () => {
 
   it.skipIf(process.platform === 'win32' || process.getuid?.() === 0)('writes a config made writable again despite a read-only backup of it', () => {
     const file = writeFixture('opencode.jsonc', OLD_CONFIG);
-    const backup = `${file}.openchamber.backup`;
+    const backup = `${file}.ling.backup`;
     fs.writeFileSync(backup, 'stale');
     fs.chmodSync(backup, 0o444);
 
@@ -652,7 +652,7 @@ describe('writeConfig replaces the file atomically', () => {
 
     writeConfig({ a: 2 }, file);
 
-    expect(fs.readFileSync(`${file}.openchamber.backup`, 'utf8')).toBe(OLD_CONFIG);
+    expect(fs.readFileSync(`${file}.ling.backup`, 'utf8')).toBe(OLD_CONFIG);
   });
 
   it('still refuses an unparseable file and leaves no temp file behind', () => {
@@ -676,7 +676,7 @@ describe('writeConfig replaces the file atomically', () => {
     expect(() => writeConfig({ a: 2 }, file)).toThrow('Failed to write OpenCode configuration');
 
     expect(fs.readFileSync(file, 'utf8')).toBe(OLD_CONFIG);
-    expect(fs.readdirSync(FIXTURE_DIR).sort()).toEqual(['opencode.jsonc', 'opencode.jsonc.openchamber.backup']);
+    expect(fs.readdirSync(FIXTURE_DIR).sort()).toEqual(['opencode.jsonc', 'opencode.jsonc.ling.backup']);
   });
 
   it.skipIf(process.platform === 'win32')('writes through a symlinked config instead of replacing the link', () => {

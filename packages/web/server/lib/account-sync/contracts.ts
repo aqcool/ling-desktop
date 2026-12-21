@@ -1,4 +1,4 @@
-import type { ConflictRegion, JsonObject, SyncOverview, PullPage, SnapshotPage, CommitRequest, SyncErrorCode } from '@openchamber/account-core';
+import type { ConflictRegion, JsonObject, SyncOverview, PullPage, SnapshotPage, CommitRequest, SyncErrorCode } from '@ling/account-core';
 
 export type ItemBody = { body: Uint8Array; contentType: string; meta: JsonObject };
 export type LocalItem = { key: string; scope: string; fingerprint: string };

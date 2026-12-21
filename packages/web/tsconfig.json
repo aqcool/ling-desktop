@@ -22,10 +22,10 @@
       "node"
     ],
     "paths": {
-      "@openchamber/sdk": [
+      "@ling/sdk": [
         "../sdk/src/index.ts"
       ],
-      "@openchamber/sdk/schemas": [
+      "@ling/sdk/schemas": [
         "../sdk/src/schemas.ts"
       ],
       "@/*": [
@@ -35,10 +35,10 @@
       "@web/*": [
         "./src/*"
       ],
-      "@openchamber/ui/*": [
+      "@ling/ui/*": [
         "../ui/src/*"
       ],
-      "@openchamber/web/*": [
+      "@ling/web/*": [
         "./src/*"
       ]
     }

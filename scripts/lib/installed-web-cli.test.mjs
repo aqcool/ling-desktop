@@ -8,12 +8,12 @@ import { installedWebCli } from './installed-web-cli.mjs';
 for (const entry of ['bin/cli.js', 'build/bin/cli.js']) {
   test(`local and remote deployment find the installed ${entry}`, () => {
     const directory = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'oc installed cli ')));
-    const root = path.join(directory, 'node_modules', '@openchamber', 'web');
+    const root = path.join(directory, 'node_modules', '@ling', 'web');
     const cli = path.join(root, entry);
     try {
       fs.mkdirSync(path.dirname(cli), { recursive: true });
       fs.writeFileSync(cli, '');
-      fs.writeFileSync(path.join(root, 'package.json'), JSON.stringify({ bin: { openchamber: `./${entry}` } }));
+      fs.writeFileSync(path.join(root, 'package.json'), JSON.stringify({ bin: { ling: `./${entry}` } }));
       assert.equal(installedWebCli(directory), cli);
       fs.unlinkSync(path.join(root, 'package.json'));
       assert.equal(installedWebCli(directory), entry === 'bin/cli.js' ? cli : '');

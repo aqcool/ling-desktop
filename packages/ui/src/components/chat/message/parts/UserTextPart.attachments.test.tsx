@@ -115,7 +115,7 @@ const IMAGE = filePart('image-1.png', 'image/png', 'data:image/png;base64,iVBORw
 const BY_PATH = filePart('notes.md', 'text/plain', 'file:///repo/docs/notes.md');
 const PDF = filePart('spec.pdf', 'application/pdf', 'data:application/pdf;base64,JVBERg==');
 const ZIP = filePart('build.zip', 'application/zip', 'data:application/zip;base64,UEsDBA==');
-const GUEST_ISSUE = filePart('DEMO-12', 'application/vnd.openchamber.guest-issue-link', 'https://tasks.example.com/tasks/DEMO-12');
+const GUEST_ISSUE = filePart('DEMO-12', 'application/vnd.ling.guest-issue-link', 'https://tasks.example.com/tasks/DEMO-12');
 const FILES = [PASTED, IMAGE, BY_PATH, PDF, ZIP, GUEST_ISSUE];
 
 const unavailable = (): never => { throw new Error('Attachment citations must not call these runtime APIs'); };

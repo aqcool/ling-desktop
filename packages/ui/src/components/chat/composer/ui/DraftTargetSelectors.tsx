@@ -43,7 +43,6 @@ import { DraftBranchPicker } from './DraftBranchPicker';
 import { usePopupContainers } from './usePopupContainers';
 import { DraftMachinePicker, MobileDraftMachineSheet, MobileDraftRemoteBranchSections } from './DraftMachinePicker';
 import { ProjectLabel } from './DraftProjectLabel';
-import { FIT_LABEL_CLASS, FOLDED_LABEL_CLASS, useFittingLabels } from '@/hooks/useFittingLabels';
 import { useAutoMachineTarget } from './useAutoMachineTarget';
 import { resolveDraftMachineState, type DraftMachineOption, type MachineTargetOption, type MachineWorktreeOption } from '../state/machineTargetOptions';
 
@@ -52,7 +51,6 @@ export { ProjectIcon, ProjectLabel } from './DraftProjectLabel';
 const ADD_PROJECT_ITEM = '__add_project__';
 const NO_MACHINE_WORKTREES: readonly MachineWorktreeOption[] = [];
 const NO_MACHINE_OPTIONS: readonly DraftMachineOption[] = [];
-const FIT_ORDER = ['machine', 'branch', 'project'] as const;
 
 interface BranchOption {
     value: string;
@@ -136,20 +134,18 @@ function DraftTargetSelectorsView(props: DraftTargetProps) {
     const [projectQuery, setProjectQuery] = React.useState('');
     const [projectActiveId, setProjectActiveId] = React.useState<string | null>(null);
     const [projectFocusReturn, setProjectFocusReturn] = React.useState(false);
-    const rowRef = React.useRef<HTMLDivElement>(null);
     const selectedIsWorktree = selectedDirectory !== null && [...worktreeBranchOptions, ...selectedRemoteWorktrees].some((option) => option.value === selectedDirectory);
-    const folded = useFittingLabels(rowRef, FIT_ORDER);
-    const labelClass = (key: typeof FIT_ORDER[number]) => folded.has(key) ? FOLDED_LABEL_CLASS : FIT_LABEL_CLASS;
     const projectTriggerRef = React.useRef<HTMLButtonElement>(null);
     const worktreeTriggerRef = React.useRef<HTMLButtonElement>(null);
     useWidthMorph(projectTriggerRef);
-    useWidthMorph(worktreeTriggerRef);
     const keyboardCloseRef = React.useRef(false);
     const getComposerInput = () => projectTriggerRef.current?.closest('form')?.querySelector<HTMLElement>('[data-chat-input="true"] .cm-content');
     const getFinalFocus = () => keyboardCloseRef.current ? getComposerInput() : true;
     const projectSearchRef = React.useRef<HTMLInputElement>(null);
     const projectPopup = usePopupContainers();
-    const projectPopupSide = usePopupSideOnOpen(openPicker === 'project', projectTriggerRef);
+    // The machine and worktree pickers live inside the project popup.
+    const projectOpen = openPicker !== null;
+    const projectPopupSide = usePopupSideOnOpen(projectOpen, projectTriggerRef);
     const pickerSuspendRef = React.useRef<(() => void) | null>(null);
     React.useEffect(() => {
         if (openPicker !== 'project' && openPicker !== 'worktree') return;
@@ -181,32 +177,32 @@ function DraftTargetSelectorsView(props: DraftTargetProps) {
     useKeybind('open_draft_project_picker', openProjectPicker);
     useKeybind('open_draft_worktree_picker', () => {
         if (!showBranchSelector) return false;
-        worktreeTriggerRef.current?.focus();
+        projectTriggerRef.current?.focus();
         onRefreshTarget?.();
         setOpenPicker('worktree');
     });
 
-    const orderedProjects = useProjectsInSidebarOrder(projects, openPicker === 'project');
+    const orderedProjects = useProjectsInSidebarOrder(projects, projectOpen);
     const filteredProjects = React.useMemo(
-        () => openPicker === 'project'
+        () => projectOpen
             ? rankByQuery(orderedProjects, projectQuery, (project) => [getProjectDisplayLabel(project), project.path])
             : orderedProjects,
-        [openPicker, orderedProjects, projectQuery],
+        [projectOpen, orderedProjects, projectQuery],
     );
 
     React.useEffect(() => {
-        if (openPicker !== 'project') {
+        if (!projectOpen) {
             setProjectQuery('');
             setProjectActiveId(null);
         }
-    }, [openPicker]);
+    }, [projectOpen]);
     React.useEffect(() => {
-        if (openPicker !== 'project') return;
+        if (!projectOpen) return;
         setProjectActiveId((current) => {
             if (current && filteredProjects.some((project) => project.id === current)) return current;
             return filteredProjects[0]?.id ?? null;
         });
-    }, [filteredProjects, openPicker]);
+    }, [filteredProjects, projectOpen]);
 
     const addProjectShortcut = formatShortcutForDisplay(getEffectiveShortcutCombo('add_project', shortcutOverrides), '');
 
@@ -225,18 +221,22 @@ function DraftTargetSelectorsView(props: DraftTargetProps) {
 
     const handleMachineChange = (machineId: string) => {
         onMachineChange?.(machineId);
+        setProjectFocusReturn(true);
         setOpenPicker(null);
     };
 
-    return (
-        <div ref={rowRef} className="mb-1.5 flex min-w-0 items-center gap-1.5 overflow-hidden px-0.5">
+    const projectOptions = (
+        <div className={cn(
+            'flex shrink-0 flex-wrap items-center gap-1 border-border/50 p-1 empty:hidden',
+            projectPopupSide === 'top' ? 'order-first border-b' : 'border-t',
+        )}>
             {onMachineChange ? (
                 <DraftMachinePicker
                     options={machineOptions}
                     selectedValue={selectedMachineValue}
                     selectedLabel={selectedMachineLabel}
                     selectedUnavailable={selectedMachineOption?.unavailable}
-                    labelClassName={labelClass('machine')}
+                    labelClassName="max-w-24 truncate"
                     open={openPicker === 'machine'}
                     onOpenChange={(open, isKeydown) => {
                         keyboardCloseRef.current = isKeydown;
@@ -248,8 +248,52 @@ function DraftTargetSelectorsView(props: DraftTargetProps) {
                     finalFocus={getFinalFocus}
                 />
             ) : null}
+            {showBranchSelector ? (
+                <DraftBranchPicker
+                    open={openPicker === 'worktree'}
+                    onOpenChange={(open) => setOpenPicker(open ? 'worktree' : null)}
+                    triggerRef={worktreeTriggerRef}
+                    getComposerInput={getComposerInput}
+                    selectedValue={selectedDirectory ?? branchItems[0]?.value ?? normalizePath(selectedProject.path) ?? ''}
+                    selectedDirectory={selectedDirectory}
+                    selectedBranchLabel={selectedBranchLabel}
+                    selectedBranchIsKnown={selectedBranchIsKnown}
+                    selectedIsSpace={selectedIsSpace}
+                    selectedIsWorktree={selectedIsWorktree}
+                    hasUncommittedChanges={hasUncommittedChanges}
+                    labelFolded={false}
+                    labelClassName="max-w-24"
+                    shortcut={formatShortcutForDisplay(getEffectiveShortcutCombo('open_draft_worktree_picker', shortcutOverrides), '')}
+                    projectRootBranchOption={projectRootBranchOption}
+                    worktreeBranchOptions={worktreeBranchOptions}
+                    spaceBranchOptions={spaceBranchOptions}
+                    remote={selectedMachineId !== null ? {
+                        root: selectedRemoteRoot,
+                        target: selectedRemoteTarget,
+                        machineLabel: selectedMachineLabel,
+                        unavailable: selectedMachineOption?.unavailable,
+                        worktrees: selectedRemoteWorktrees,
+                        onCreateWorktree: onCreateMachineWorktree,
+                    } : null}
+                    onSelect={(directory) => {
+                        onDirectoryChange(directory);
+                        setProjectFocusReturn(true);
+                    }}
+                    onRefresh={onRefreshTarget}
+                    onCreateQuickWorktree={() => { void createWorktreeDraft(); }}
+                    onCreateCustomWorktree={onCreateCustomWorktree}
+                    onCreateSpace={onCreateSpace}
+                />
+            ) : null}
+            <DraftFolderTarget />
+            <DraftsHerePicker />
+        </div>
+    );
+
+    return (
+        <div className="flex h-9 min-w-0 shrink-0 items-center justify-between gap-1.5 px-2">
             <Popover.Root
-                open={openPicker === 'project'}
+                open={projectOpen}
                 onOpenChange={(open, eventDetails) => {
                     if (open) {
                         setProjectFocusReturn(false);
@@ -286,7 +330,7 @@ function DraftTargetSelectorsView(props: DraftTargetProps) {
                             size="sm"
                             aria-haspopup="dialog"
                             aria-label={selectedProject.kind === 'chat' ? t('chat.chatInput.chooseProject') : getProjectDisplayLabel(selectedProject)}
-                            className="h-7 w-fit shrink-0 justify-start gap-1 overflow-hidden px-1.5 normal-case hover:bg-transparent data-[popup-open]:bg-transparent"
+                            className="h-7 w-fit min-w-0 shrink justify-start gap-1 overflow-hidden px-1.5 normal-case hover:bg-transparent data-[popup-open]:bg-transparent"
                             onPointerDownCapture={(event) => projectPopup.sync(event.currentTarget)}
                             onFocusCapture={(event) => projectPopup.sync(event.currentTarget)}
                         />
@@ -296,10 +340,10 @@ function DraftTargetSelectorsView(props: DraftTargetProps) {
                         {selectedProject.kind === 'chat' ? (
                             <span className="inline-flex min-w-0 items-center gap-1.5">
                                 <Icon name="chat-4" className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-                                <span data-fit-label="project" className={cn(labelClass('project'), 'typography-ui-label')}>{t('chat.chatInput.chooseProject')}</span>
+                                <span className="truncate typography-ui-label">{t('chat.chatInput.chooseProject')}</span>
                             </span>
                         ) : (
-                            <ProjectLabel project={selectedProject} theme={theme} labelClassName={labelClass('project')} fitLabel="project" />
+                            <ProjectLabel project={selectedProject} theme={theme} labelClassName="max-w-[16rem]" />
                         )}
                         <Icon name="arrow-down-s" className="size-4 shrink-0 opacity-50" />
                     </span>
@@ -396,51 +440,14 @@ function DraftTargetSelectorsView(props: DraftTargetProps) {
                                     ) : null}
                                 </CommandList>
                             </Command>
+                            {projectOptions}
                             <GlassRedrawGuard />
                         </Popover.Popup>
                     </Popover.Positioner>
                 </Popover.Portal>
             </Popover.Root>
 
-            {showBranchSelector ? (
-                <DraftBranchPicker
-                    open={openPicker === 'worktree'}
-                    onOpenChange={(open) => setOpenPicker(open ? 'worktree' : null)}
-                    triggerRef={worktreeTriggerRef}
-                    getComposerInput={getComposerInput}
-                    selectedValue={selectedDirectory ?? branchItems[0]?.value ?? normalizePath(selectedProject.path) ?? ''}
-                    selectedDirectory={selectedDirectory}
-                    selectedBranchLabel={selectedBranchLabel}
-                    selectedBranchIsKnown={selectedBranchIsKnown}
-                    selectedIsSpace={selectedIsSpace}
-                    selectedIsWorktree={selectedIsWorktree}
-                    hasUncommittedChanges={hasUncommittedChanges}
-                    labelFolded={folded.has('branch')}
-                    labelClassName={labelClass('branch')}
-                    shortcut={formatShortcutForDisplay(getEffectiveShortcutCombo('open_draft_worktree_picker', shortcutOverrides), '')}
-                    projectRootBranchOption={projectRootBranchOption}
-                    worktreeBranchOptions={worktreeBranchOptions}
-                    spaceBranchOptions={spaceBranchOptions}
-                    remote={selectedMachineId !== null ? {
-                        root: selectedRemoteRoot,
-                        target: selectedRemoteTarget,
-                        machineLabel: selectedMachineLabel,
-                        unavailable: selectedMachineOption?.unavailable,
-                        worktrees: selectedRemoteWorktrees,
-                        onCreateWorktree: onCreateMachineWorktree,
-                    } : null}
-                    onSelect={onDirectoryChange}
-                    onRefresh={onRefreshTarget}
-                    onCreateQuickWorktree={() => { void createWorktreeDraft(); }}
-                    onCreateCustomWorktree={onCreateCustomWorktree}
-                    onCreateSpace={onCreateSpace}
-                />
-            ) : null}
-            <DraftFolderTarget />
-            <div className="ms-auto flex shrink-0 items-center gap-2">
-                <DraftsHerePicker />
-                <DraftKindToggle />
-            </div>
+            <DraftKindToggle />
         </div>
     );
 }

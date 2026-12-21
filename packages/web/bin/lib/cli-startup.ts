@@ -15,7 +15,7 @@ import { injectedEnvKeys } from '../../server/lib/injected-env.js';
 import { createOpenCodeEnvRuntime } from '../../server/lib/opencode/env-runtime.js';
 import { fileURLToPath } from 'node:url';
 
-const STARTUP_SERVICE_ID = 'dev.openchamber.web';
+const STARTUP_SERVICE_ID = 'com.aqcool.ling.web';
 
 export type StartupOptions = Pick<Partial<CliOptions>, 'port' | 'host' | 'apiOnly' | 'uiPassword' | 'envSnapshot'>;
 
@@ -72,7 +72,7 @@ function getStartupServicePaths() {
   if (process.platform === 'linux') {
     return {
       platform: 'linux',
-      servicePath: path.join(os.homedir(), '.config', 'systemd', 'user', 'openchamber.service'),
+      servicePath: path.join(os.homedir(), '.config', 'systemd', 'user', 'ling.service'),
     };
   }
   if (process.platform === 'win32') {
@@ -123,11 +123,11 @@ function getStartupEnvFilePath() {
 }
 
 function getMacosStartupWrapperPath() {
-  return path.join(getDataDir(), 'bin', 'OpenChamber');
+  return path.join(getDataDir(), 'bin', 'Ling');
 }
 
 function getWindowsStartupWrapperPath() {
-  return path.join(getDataDir(), 'bin', 'OpenChamber.ps1');
+  return path.join(getDataDir(), 'bin', 'Ling.ps1');
 }
 
 function collectStartupEnv(options: StartupOptions = {}) {
@@ -156,13 +156,13 @@ function collectStartupEnv(options: StartupOptions = {}) {
   }
   const uiPassword = hasUiPasswordConfigured(options.uiPassword) ? options.uiPassword : undefined;
   if (uiPassword) {
-    env.OPENCHAMBER_UI_PASSWORD = uiPassword;
+    env.LING_UI_PASSWORD = uiPassword;
   }
   if (options.apiOnly === true) {
-    env.OPENCHAMBER_API_ONLY = 'true';
+    env.LING_API_ONLY = 'true';
   }
-  if (isStartupText(process.env.OPENCHAMBER_DATA_DIR) && process.env.OPENCHAMBER_DATA_DIR.trim().length > 0) {
-    env.OPENCHAMBER_DATA_DIR = path.resolve(process.env.OPENCHAMBER_DATA_DIR.trim());
+  if (isStartupText(process.env.LING_DATA_DIR) && process.env.LING_DATA_DIR.trim().length > 0) {
+    env.LING_DATA_DIR = path.resolve(process.env.LING_DATA_DIR.trim());
   }
   return env;
 }
@@ -277,7 +277,7 @@ function removeStartupEnvFile() {
 }
 
 const PNPM_STORE_SEGMENT = `${path.sep}.pnpm${path.sep}`;
-const PACKAGE_SEGMENT = `${path.sep}node_modules${path.sep}@openchamber${path.sep}web${path.sep}`;
+const PACKAGE_SEGMENT = `${path.sep}node_modules${path.sep}@ling${path.sep}web${path.sep}`;
 
 function stablePnpmEntrypoint(resolved: string, exists = fs.existsSync) {
   const storeIndex = resolved.indexOf(PNPM_STORE_SEGMENT);
@@ -286,7 +286,7 @@ function stablePnpmEntrypoint(resolved: string, exists = fs.existsSync) {
   if (packageIndex < 0) return null;
   const stable = path.join(
     resolved.slice(0, storeIndex),
-    '@openchamber',
+    '@ling',
     'web',
     resolved.slice(packageIndex + PACKAGE_SEGMENT.length),
   );
@@ -369,7 +369,7 @@ function buildMacosLaunchAgent(options: StartupOptions = {}) {
   const wrapperPath = writeMacosStartupWrapper(options);
   const args = [wrapperPath];
   const env = collectStartupEnv(options);
-  const logDir = path.join(os.homedir(), 'Library', 'Logs', 'OpenChamber');
+  const logDir = path.join(os.homedir(), 'Library', 'Logs', 'Ling');
   const argXml = args.map((arg) => `    <string>${escapeXml(arg)}</string>`).join('\n');
   const envXml = Object.entries(env).length > 0
     ? `  <key>EnvironmentVariables</key>\n  <dict>\n${Object.entries(env).map(([key, value]) => `    <key>${escapeXml(key)}</key>\n    <string>${escapeXml(value)}</string>`).join('\n')}\n  </dict>\n`
@@ -403,7 +403,7 @@ function buildSystemdUserService(options: StartupOptions = {}) {
   const args = buildStartupArgs(options).map((arg) => `"${systemdEscapeArg(arg)}"`).join(' ');
   const envFilePath = getStartupEnvFilePath();
   return `[Unit]
-Description=OpenChamber web server
+Description=ling web server
 After=network-online.target
 
 [Service]
@@ -492,8 +492,8 @@ function getStartupStatus() {
     return { supported: true, platform: paths.platform, enabled: result.status === 0, active: null, servicePath: paths.servicePath };
   }
   if (paths.platform === 'linux') {
-    const enabledResult = runStartupCommand('systemctl', ['--user', 'is-enabled', 'openchamber.service'], { allowFailure: true });
-    const activeResult = runStartupCommand('systemctl', ['--user', 'is-active', 'openchamber.service'], { allowFailure: true });
+    const enabledResult = runStartupCommand('systemctl', ['--user', 'is-enabled', 'ling.service'], { allowFailure: true });
+    const activeResult = runStartupCommand('systemctl', ['--user', 'is-active', 'ling.service'], { allowFailure: true });
     const activeState = (activeResult.stdout || '').trim() || 'inactive';
     const lingerUser = getCurrentUsername();
     return {
@@ -531,7 +531,7 @@ function getStartupServicePid() {
   if (process.platform === 'linux') {
     let result;
     try {
-      result = runStartupCommand('systemctl', ['--user', 'show', '--property=MainPID', '--value', 'openchamber.service'], { allowFailure: true });
+      result = runStartupCommand('systemctl', ['--user', 'show', '--property=MainPID', '--value', 'ling.service'], { allowFailure: true });
     } catch {
       return null;
     }
@@ -610,7 +610,7 @@ function findWindowsTaskInstance<Instance extends Pick<StartupInstance, 'pid'>>(
 }
 
 function windowsTaskOwnershipError<Detail>(detail: Detail) {
-  return new Error(`Could not tell which running server belongs to the startup task: ${detail}. Nothing was stopped or installed. Run \`openchamber startup disable\`, update, then run \`openchamber startup enable\`.`);
+  return new Error(`Could not tell which running server belongs to the startup task: ${detail}. Nothing was stopped or installed. Run \`ling startup disable\`, update, then run \`ling startup enable\`.`);
 }
 
 function findStartupServiceInstance<Instance extends Pick<StartupInstance, 'pid'>>(instances: Instance[], {
@@ -626,7 +626,7 @@ function findStartupServiceInstance<Instance extends Pick<StartupInstance, 'pid'
 }
 
 function restartSystemdService() {
-  runStartupCommand('systemctl', ['--user', 'restart', 'openchamber.service']);
+  runStartupCommand('systemctl', ['--user', 'restart', 'ling.service']);
 }
 
 function buildWindowsTaskStartScript(serverPid: number | null) {
@@ -710,7 +710,7 @@ function enableStartupService(options: StartupOptions = {}) {
   if (paths.platform === 'macos') {
     removeStartupEnvFile();
     fs.mkdirSync(path.dirname(paths.servicePath), { recursive: true, mode: 0o700 });
-    fs.mkdirSync(path.join(os.homedir(), 'Library', 'Logs', 'OpenChamber'), { recursive: true, mode: 0o700 });
+    fs.mkdirSync(path.join(os.homedir(), 'Library', 'Logs', 'Ling'), { recursive: true, mode: 0o700 });
     fs.writeFileSync(paths.servicePath, buildMacosLaunchAgent(options), { mode: 0o600 });
     runStartupCommand('/bin/launchctl', ['bootout', `gui/${getStartupUid()}`, paths.servicePath], { allowFailure: true });
     runStartupCommand('/bin/launchctl', ['bootstrap', `gui/${getStartupUid()}`, paths.servicePath]);
@@ -723,7 +723,7 @@ function enableStartupService(options: StartupOptions = {}) {
     fs.mkdirSync(path.dirname(paths.servicePath), { recursive: true, mode: 0o700 });
     fs.writeFileSync(paths.servicePath, buildSystemdUserService(options), { mode: 0o600 });
     runStartupCommand('systemctl', ['--user', 'daemon-reload']);
-    runStartupCommand('systemctl', ['--user', 'enable', 'openchamber.service']);
+    runStartupCommand('systemctl', ['--user', 'enable', 'ling.service']);
     restartSystemdService();
     return getStartupStatus();
   }
@@ -756,7 +756,7 @@ function disableStartupService() {
   }
 
   if (paths.platform === 'linux') {
-    runStartupCommand('systemctl', ['--user', 'disable', '--now', 'openchamber.service'], { allowFailure: true });
+    runStartupCommand('systemctl', ['--user', 'disable', '--now', 'ling.service'], { allowFailure: true });
     try { fs.unlinkSync(paths.servicePath); } catch { void 0; }
     runStartupCommand('systemctl', ['--user', 'daemon-reload'], { allowFailure: true });
     return getStartupStatus();

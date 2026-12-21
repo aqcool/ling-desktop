@@ -22,7 +22,7 @@ import {
   signHead,
   softwareDeviceKeys,
   toBase64Url,
-} from '@openchamber/account-core';
+} from '@ling/account-core';
 
 import { AccountPagesError, createAccountPagesClient } from './account-client.js';
 import { createAccountInbox } from './account-inbox.js';
@@ -30,8 +30,8 @@ import { createAccountSender } from './account-send.js';
 import { createContactStore } from './contacts.js';
 import { createReceivedPagesRuntime } from './received-runtime.js';
 import { createReceivedPageStore, receivedPageId } from './received-store.js';
-import { resolveAccountRelayUrl } from '../openchamber-account/endpoint.js';
-import { createRenderPageAction } from '../openchamber-control/render-page.js';
+import { resolveAccountRelayUrl } from '../ling-account/endpoint.js';
+import { createRenderPageAction } from '../ling-control/render-page.js';
 import { createSharePagesRuntime } from './runtime.js';
 import { parseShareRequest } from './share-input.js';
 import { createSharePageStore } from './store.js';
@@ -42,7 +42,7 @@ afterEach(async () => {
   await Promise.all(directories.splice(0).map((directory) => fs.rm(directory, { recursive: true, force: true })));
 });
 const tempDir = async () => {
-  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-account-pages-'));
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-account-pages-'));
   directories.push(directory);
   return directory;
 };
@@ -556,9 +556,9 @@ describe('pages to a person in another account', () => {
   it('sends account requests only to the account relay tied to the account API', async () => {
     const apiUrl = 'https://api.example.test';
     const relayUrl = 'https://relay.example.test';
-    const env = { OPENCHAMBER_ACCOUNT_API_URL: apiUrl };
+    const env = { LING_ACCOUNT_API_URL: apiUrl };
     expect(resolveAccountRelayUrl('https://api.openchamber.dev', {})).toBe('https://relay.openchamber.dev');
-    expect(resolveAccountRelayUrl(apiUrl, { ...env, OPENCHAMBER_ACCOUNT_RELAY_URL: 'http://relay.example.test' })).toBeNull();
+    expect(resolveAccountRelayUrl(apiUrl, { ...env, LING_ACCOUNT_RELAY_URL: 'http://relay.example.test' })).toBeNull();
     const seen = [];
     const client = createAccountPagesClient({
       fetchImpl: async (url, init) => {
@@ -569,9 +569,9 @@ describe('pages to a person in another account', () => {
       isEnterpriseMode: () => false,
     });
     const credential = { accountId: 'a', apiUrl, token: 'tok', deviceId: 'd' };
-    await expect(client.inbox(credential)).rejects.toMatchObject({ code: 'no_account_relay', message: expect.stringContaining('OPENCHAMBER_ACCOUNT_RELAY_URL') });
+    await expect(client.inbox(credential)).rejects.toMatchObject({ code: 'no_account_relay', message: expect.stringContaining('LING_ACCOUNT_RELAY_URL') });
     expect(seen).toEqual([]);
-    env.OPENCHAMBER_ACCOUNT_RELAY_URL = `${relayUrl}/x`;
+    env.LING_ACCOUNT_RELAY_URL = `${relayUrl}/x`;
     await client.inbox(credential);
     await expect(client.inbox({ ...credential, apiUrl: 'https://elsewhere.test' })).rejects.toMatchObject({ code: 'no_account_relay' });
     expect(seen).toEqual([[`${relayUrl}/a/inbox`, 'error', 'Bearer tok']]);

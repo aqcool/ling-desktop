@@ -14,16 +14,16 @@ export function packRemoteWeb(run, checkout, output, revision) {
     const web = pack('web');
     run('tar', ['-xzf', web, '-C', staging]);
 
-    const sdkDirectory = path.join(staging, 'package', 'build', 'node_modules', '@openchamber', 'sdk');
+    const sdkDirectory = path.join(staging, 'package', 'build', 'node_modules', '@ling', 'sdk');
     mkdirSync(sdkDirectory, { recursive: true });
     run('tar', ['-xzf', sdk, '-C', sdkDirectory, '--strip-components=1']);
     const manifestPath = path.join(staging, 'package', 'package.json');
     const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
-    delete manifest.dependencies['@openchamber/sdk'];
+    delete manifest.dependencies['@ling/sdk'];
     manifest.ocDevRevision = revision;
     writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
 
-    const archive = path.join(output, `openchamber-web-${revision}.tgz`);
+    const archive = path.join(output, `ling-web-${revision}.tgz`);
     run('tar', ['--no-xattrs', '-czf', archive, '-C', staging, 'package'], { env: { COPYFILE_DISABLE: '1' } });
     return archive;
   } finally {
@@ -61,7 +61,7 @@ export function deployGlobalWeb(remotes, options, { run, step, quote, log }) {
         // The workspace's postinstall builds the SDK before the web build.
         run('bun', ['install', '--frozen-lockfile'], { cwd: checkout });
         run('bun', ['run', '--cwd', 'packages/web', 'build'], {
-          cwd: checkout, env: { OPENCHAMBER_SKIP_BUNDLED_OPENCODE_SERVER: '0' },
+          cwd: checkout, env: { LING_SKIP_BUNDLED_OPENCODE_SERVER: '0' },
         });
         archive = packRemoteWeb(run, checkout, scratch, revision);
       });
@@ -69,12 +69,12 @@ export function deployGlobalWeb(remotes, options, { run, step, quote, log }) {
     const failed = [];
     for (const remote of remotes) {
       const args = [rollback ? 'registry' : 'source', remote.port, remote.serviceScope ?? 'user',
-        remote.service ?? '', rollback ? `@openchamber/web@${rollback}` : '', revision,
+        remote.service ?? '', rollback ? `@ling/web@${rollback}` : '', revision,
         remote.packageManager ?? ''];
       const command = ['bash', '-c', installer, 'oc-dev-remote', ...args].map(quote).join(' ');
       const stdin = archive ? openSync(path.resolve(archive), 'r') : 'ignore';
       try {
-        step(`Installing global OpenChamber on ${remote.host}`, () => run('ssh', [
+        step(`Installing global Ling on ${remote.host}`, () => run('ssh', [
           '-T', '--', remote.host, command,
         ], { stdin, label: `Global install on ${remote.host}` }));
       } catch (error) {

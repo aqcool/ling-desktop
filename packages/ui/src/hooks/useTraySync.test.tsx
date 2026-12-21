@@ -68,7 +68,7 @@ describe('Dock badge with the macOS menu bar disabled', () => {
     if (args?.dockUnreadSessions) unreadLists.push(args.dockUnreadSessions);
     return null;
   };
-  const listen = async (event: string) => { if (event === 'openchamber:tray-action') listenerCount += 1; return () => {}; };
+  const listen = async (event: string) => { if (event === 'ling:tray-action') listenerCount += 1; return () => {}; };
   const intervals = () => { intervalCount += 1; return 1; };
   let clock = 1;
   const patchSession = (id: string, patch: (time: Session['time']) => Session['time']) => useGlobalSessionsStore.setState((state) => ({
@@ -81,9 +81,9 @@ describe('Dock badge with the macOS menu bar disabled', () => {
     dom = new Window({ url: 'http://localhost/' });
     jest.useFakeTimers();
     Object.assign(dom, {
-      __OPENCHAMBER_PLATFORM__: 'darwin',
-      __OPENCHAMBER_ELECTRON__: { runtime: 'electron', trayEnabled: false },
-      __OPENCHAMBER_DESKTOP__: { invoke, listen },
+      __LING_PLATFORM__: 'darwin',
+      __LING_ELECTRON__: { runtime: 'electron', trayEnabled: false },
+      __LING_DESKTOP__: { invoke, listen },
       setInterval: intervals,
       setTimeout: globalThis.setTimeout,
       clearTimeout: globalThis.clearTimeout,
@@ -116,7 +116,7 @@ describe('Dock badge with the macOS menu bar disabled', () => {
       activeSessions: [
         session('root'),
         session('elsewhere', undefined, '/tmp/eval-run'),
-        { ...session('btw-fork'), metadata: { openchamber: { kind: 'btw', originalSessionID: 'root' } } },
+        { ...session('btw-fork'), metadata: { ling: { kind: 'btw', originalSessionID: 'root' } } },
         { ...session('archived'), time: { created: 1, updated: 1, archived: 5 } },
       ],
     });
@@ -136,7 +136,7 @@ describe('Dock badge with the macOS menu bar disabled', () => {
     useGlobalSessionsStore.setState({
       activeSessions: [{
         ...session('chat', undefined, '/tmp/chats', CHAT_DRAFT_PROJECT_ID),
-        metadata: { openchamber: { pinned: { at: 1 }, work: { state: 'open' } } },
+        metadata: { ling: { pinned: { at: 1 }, work: { state: 'open' } } },
       }],
     });
     useSessionDisplayStore.setState({ showChatsSection: false, showPinnedSection: false });
@@ -149,12 +149,12 @@ describe('Dock badge with the macOS menu bar disabled', () => {
   });
 
   describe('a pinned chat with the Chats section hidden', () => {
-    const chatDir = '/home/.config/openchamber/chats/2026-10-26/session-1';
+    const chatDir = '/home/.config/ling/chats/2026-10-26/session-1';
     const pinnedChat = (list?: string) => {
       useGlobalSessionsStore.setState({
         activeSessions: [{
           ...session('chat', undefined, chatDir, CHAT_DRAFT_PROJECT_ID),
-          metadata: { openchamber: { pinned: list ? { at: 1, list } : { at: 1 } } },
+          metadata: { ling: { pinned: list ? { at: 1, list } : { at: 1 } } },
         }],
       });
       const pinKey = getPinnedSessionKey(getRuntimeKey(), chatDir, 'chat');
@@ -272,8 +272,8 @@ describe('Dock badge with the macOS menu bar disabled', () => {
   test('never counts an unregistered destination through the Pinned or In work zones', async () => {
     useGlobalSessionsStore.setState({
       activeSessions: [
-        { ...session('in-work', undefined, '/tmp/eval-run'), metadata: { openchamber: { work: { state: 'open' } } } },
-        { ...session('pinned', undefined, '/tmp/eval-run'), metadata: { openchamber: { pinned: { at: 1 } } } },
+        { ...session('in-work', undefined, '/tmp/eval-run'), metadata: { ling: { work: { state: 'open' } } } },
+        { ...session('pinned', undefined, '/tmp/eval-run'), metadata: { ling: { pinned: { at: 1 } } } },
       ],
     });
     useSessionDisplayStore.setState({ showPinnedSection: false, showWorkSection: false });
@@ -401,7 +401,7 @@ describe('Dock badge with the macOS menu bar disabled', () => {
   });
 
   test('lists the most recent chats first in the tray menu, up to its limit', async () => {
-    Object.assign(dom, { __OPENCHAMBER_ELECTRON__: { runtime: 'electron', trayEnabled: true } });
+    Object.assign(dom, { __LING_ELECTRON__: { runtime: 'electron', trayEnabled: true } });
     const order = [7, 29, 3, 18, 0, 25, 11, 22, 14, 5, 27, 9, 20, 1, 16, 24, 6, 13, 28, 2, 19, 10, 26, 4, 15, 21, 8, 23, 12, 17];
     useGlobalSessionsStore.setState({
       activeSessions: order.map((rank) => ({ ...session(`root-${rank}`), time: { created: 1, updated: 100 + rank } })),
@@ -411,7 +411,7 @@ describe('Dock badge with the macOS menu bar disabled', () => {
   });
 
   test('keeps the dock unread list in snapshots with the tray enabled too', async () => {
-    Object.assign(dom, { __OPENCHAMBER_ELECTRON__: { runtime: 'electron', trayEnabled: true } });
+    Object.assign(dom, { __LING_ELECTRON__: { runtime: 'electron', trayEnabled: true } });
     finishTurn('root');
     await act(async () => root.render(<Harness />));
     expect(unreadLists.at(-1)).toEqual([{ id: 'root', title: 'root', directory: '/project' }]);
@@ -428,7 +428,7 @@ describe('Dock badge with the macOS menu bar disabled', () => {
   });
 
   test('does not publish desktop state outside Electron', async () => {
-    Object.assign(dom, { __OPENCHAMBER_ELECTRON__: undefined });
+    Object.assign(dom, { __LING_ELECTRON__: undefined });
     await act(async () => root.render(<Harness />));
     finishTurn('root');
     await flush();
@@ -460,9 +460,9 @@ describe('tray approvals carry whether a permission can be remembered', () => {
     dom = new Window({ url: 'http://localhost/' });
     jest.useFakeTimers();
     Object.assign(dom, {
-      __OPENCHAMBER_PLATFORM__: 'darwin',
-      __OPENCHAMBER_ELECTRON__: { runtime: 'electron', trayEnabled: true },
-      __OPENCHAMBER_DESKTOP__: { invoke, listen },
+      __LING_PLATFORM__: 'darwin',
+      __LING_ELECTRON__: { runtime: 'electron', trayEnabled: true },
+      __LING_DESKTOP__: { invoke, listen },
       setTimeout: globalThis.setTimeout,
       clearTimeout: globalThis.clearTimeout,
       setInterval: globalThis.setInterval,
@@ -535,7 +535,7 @@ describe('tray approvals carry whether a permission can be remembered', () => {
   test('a complete host snapshot removes an answered page from tray approvals', async () => {
     await act(async () => root.render(<Harness />));
     applyWaitingPageEvent({
-      type: 'openchamber.page-waiting',
+      type: 'ling.page-waiting',
       properties: { sessionID: 'root', directory: '/repo', page: { id: 'answered-page', title: 'Services page binding' } },
     }, () => null);
     await flush();
@@ -569,9 +569,9 @@ describe('tray usage names the account its meters belong to', () => {
     dom = new Window({ url: 'http://localhost/' });
     jest.useFakeTimers();
     Object.assign(dom, {
-      __OPENCHAMBER_PLATFORM__: 'darwin',
-      __OPENCHAMBER_ELECTRON__: { runtime: 'electron', trayEnabled: true },
-      __OPENCHAMBER_DESKTOP__: { invoke, listen },
+      __LING_PLATFORM__: 'darwin',
+      __LING_ELECTRON__: { runtime: 'electron', trayEnabled: true },
+      __LING_DESKTOP__: { invoke, listen },
       setTimeout: globalThis.setTimeout,
       clearTimeout: globalThis.clearTimeout,
       setInterval: globalThis.setInterval,
@@ -640,9 +640,9 @@ describe('Tray sessions follow the configured projects', () => {
     dom = new Window({ url: 'http://localhost/' });
     jest.useFakeTimers();
     Object.assign(dom, {
-      __OPENCHAMBER_PLATFORM__: 'darwin',
-      __OPENCHAMBER_ELECTRON__: { runtime: 'electron', trayEnabled: true },
-      __OPENCHAMBER_DESKTOP__: { invoke, listen },
+      __LING_PLATFORM__: 'darwin',
+      __LING_ELECTRON__: { runtime: 'electron', trayEnabled: true },
+      __LING_DESKTOP__: { invoke, listen },
       setTimeout: globalThis.setTimeout,
       clearTimeout: globalThis.clearTimeout,
       setInterval: globalThis.setInterval,
@@ -689,7 +689,7 @@ describe('Tray sessions follow the configured projects', () => {
   test('keeps a managed chat and an isolated space session', async () => {
     useGlobalSessionsStore.setState({
       activeSessions: [
-        session('chat', undefined, '/home/.config/openchamber/chats/2026-10-26/session-1', CHAT_DRAFT_PROJECT_ID),
+        session('chat', undefined, '/home/.config/ling/chats/2026-10-26/session-1', CHAT_DRAFT_PROJECT_ID),
         session('space', undefined, '/spaces/a1b2c3d4e5f6/app'),
         session('elsewhere', undefined, '/tmp/eval-run'),
       ],
@@ -726,7 +726,7 @@ describe('Tray sessions follow the configured projects', () => {
   test('hides in-work and pinned sessions until their destination is registered', async () => {
     useGlobalSessionsStore.setState({
       activeSessions: [
-        { ...session('in-work', undefined, '/tmp/removed'), metadata: { openchamber: { work: { state: 'open' } } } },
+        { ...session('in-work', undefined, '/tmp/removed'), metadata: { ling: { work: { state: 'open' } } } },
         session('pinned', undefined, '/tmp/removed-too'),
         session('elsewhere', undefined, '/tmp/eval-run'),
       ],
@@ -747,7 +747,7 @@ describe('Tray sessions follow the configured projects', () => {
     useGlobalSessionsStore.setState({
       activeSessions: [
         session('in-project'),
-        { ...session('btw-fork'), metadata: { openchamber: { kind: 'btw', originalSessionID: 'in-project' } } },
+        { ...session('btw-fork'), metadata: { ling: { kind: 'btw', originalSessionID: 'in-project' } } },
       ],
     });
     await act(async () => root.render(<Harness />));

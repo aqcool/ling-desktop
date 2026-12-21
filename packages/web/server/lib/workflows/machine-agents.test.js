@@ -7,7 +7,7 @@ import { createOutboxReader } from '../nodes/outbox-reader.js';
 import { workflowAgentResults } from '../nodes/workflow-agents.js';
 import { createNodeWorkflowAgents } from '../node-self/workflow-agents.js';
 import { createDispatchOutboxStore } from '../node-self/outbox.js';
-import { OpenChamberControlError } from '../openchamber-control/error.js';
+import { LingControlError } from '../ling-control/error.js';
 import { readAgentOptions } from './agent-call.js';
 import { createLimiter } from './limiter.js';
 import { createWorkflowAgentRouter } from './machine-agents.js';
@@ -87,7 +87,7 @@ const fakeMachine = ({ busyStarts = 0 } = {}) => {
         if (action === 'workflow-agent.start') {
           if (refusals > 0) {
             refusals -= 1;
-            throw new OpenChamberControlError('All 1 agent slots of this machine are taken', 409, { code: 'no_free_slot' });
+            throw new LingControlError('All 1 agent slots of this machine are taken', 409, { code: 'no_free_slot' });
           }
           sessions += 1;
           return { sessionId: `ses_m${sessions}`, afterIdleId: null };
@@ -212,7 +212,7 @@ describe('workflow agent router', () => {
     const machine = fakeMachine();
     machine.port.call = async (nodeId, { action, input }) => {
       machine.calls.push({ nodeId, action, input });
-      throw new OpenChamberControlError('Agents are turned off for island', 403, { code: 'agents_off' });
+      throw new LingControlError('Agents are turned off for island', 403, { code: 'agents_off' });
     };
     const router = createWorkflowAgentRouter({ local: fakeLocal(), machines: () => machine.port, slotRetryMs: 5 });
     const remote = router.start({ directory: KEY, parentSessionId: null, runId: 'wf_run0000000001', agentKey: 'key1', requestId: 'start1', title: 'Remote', text: 'go', signal: neverAborted(), onSession: () => undefined });
@@ -287,14 +287,14 @@ const outboxEntry = (runId, agentKey) => ({
   sessionId: 'ses_m1',
   text: 'handed over',
   description: 'remote work',
-  metadata: { source: 'openchamber-session', sessionID: 'ses_m1', state: 'completed', outcome: { turn: 'ses_m1:', errorMessage: '', answer: { value: { ok: true } }, usage } },
+  metadata: { source: 'ling-session', sessionID: 'ses_m1', state: 'completed', outcome: { turn: 'ses_m1:', errorMessage: '', answer: { value: { ok: true } }, usage } },
   wake: false,
   at: new Date().toISOString(),
   acked: false,
 });
 
 const newDataDirectory = async () => {
-  const dataDir = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-machine-agents-'));
+  const dataDir = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-machine-agents-'));
   directories.push(dataDir);
   return dataDir;
 };
@@ -480,7 +480,7 @@ describe('placement in a workflow run', () => {
         requests.push(request);
         if (requests.filter(({ action }) => action === request.action).length === 1) {
           if (failure === 'body error') throw new Error('Relay closed before the response body finished');
-          if (failure === 'truncated 503') throw new OpenChamberControlError('The machine answered with 503', 503);
+          if (failure === 'truncated 503') throw new LingControlError('The machine answered with 503', 503);
           return null;
         }
         return { sessionId: 'ses_m1', afterIdleId: request.action === 'workflow-agent.start' ? null : 'idle_1' };
@@ -507,7 +507,7 @@ describe('placement in a workflow run', () => {
       if (lost && args[1].action === 'workflow-agent.start') {
         await originalCall(...args);
         lost = false;
-        throw new OpenChamberControlError('Response lost', 503, { code: 'node_unreachable' });
+        throw new LingControlError('Response lost', 503, { code: 'node_unreachable' });
       }
       if (args[1].action === 'workflow-agent.start') {
         await originalCall(...args);
@@ -576,7 +576,7 @@ describe('placement in a workflow run', () => {
       const result = await originalCall(...args);
       if (lost && args[1].action === 'workflow-agent.follow-up') {
         lost = false;
-        throw new OpenChamberControlError('Response lost', 503, { code: 'node_unreachable' });
+        throw new LingControlError('Response lost', 503, { code: 'node_unreachable' });
       }
       return result;
     };

@@ -8,8 +8,8 @@ import { deleteObjective, GOAL_OBJECTIVE_CHAR_LIMIT, readObjective, writeObjecti
 let dataDir;
 
 beforeEach(async () => {
-  dataDir = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-goals-'));
-  vi.stubEnv('OPENCHAMBER_DATA_DIR', dataDir);
+  dataDir = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-goals-'));
+  vi.stubEnv('LING_DATA_DIR', dataDir);
 });
 
 afterEach(async () => {

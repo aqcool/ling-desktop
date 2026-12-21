@@ -41,7 +41,7 @@ const isNgrokHost = (hostname: string): boolean =>
 export const addRuntimeProxyHeaders = (url: string, headers: Headers): Headers => {
   try {
     if (isNgrokHost(new URL(url).hostname) && !headers.has('ngrok-skip-browser-warning')) {
-      headers.set('ngrok-skip-browser-warning', 'openchamber');
+      headers.set('ngrok-skip-browser-warning', 'ling');
     }
   } catch {
     // Relative and non-HTTP runtime paths do not need proxy-specific headers.
@@ -275,7 +275,7 @@ const coalesceReadKey = (method: string, url: string, hasSignal: boolean, header
   if (url.includes('/event')) return null;
   if (url.includes('/api/config/settings')) return null;
   if (!COALESCE_READ_PATH.test(url)) return null;
-  return `GET ${url}\u0000${headers.get('x-opencode-directory') ?? ''}\u0000${headers.get('x-openchamber-settings-global') ?? ''}`;
+  return `GET ${url}\u0000${headers.get('x-opencode-directory') ?? ''}\u0000${headers.get('x-ling-settings-global') ?? ''}`;
 };
 
 type RuntimeRequestObserver = (request: { method: string; url: string; status: number | null; durationMs: number }) => void;

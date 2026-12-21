@@ -32,11 +32,11 @@ const healthFields = z.object({
 
 type HealthVerdict = 'healthy' | 'starting' | ServerUnavailability;
 
-let serverAnswered = globalThis.window?.__OPENCHAMBER_LOCAL_SERVER_STARTED__ === true;
+let serverAnswered = globalThis.window?.__LING_LOCAL_SERVER_STARTED__ === true;
 
 export const unansweredHealthVerdict = (localServerStarting: boolean): HealthVerdict => (localServerStarting ? 'starting' : 'server');
 
-const readOpenChamberHealth = async (url: string): Promise<HealthVerdict> => {
+const readLingHealth = async (url: string): Promise<HealthVerdict> => {
   let response: Response;
   try {
     response = await withAbortDeadline(HEALTH_TIMEOUT_MS, (signal) => runtimeFetch(url, { signal }));
@@ -52,7 +52,7 @@ const readOpenChamberHealth = async (url: string): Promise<HealthVerdict> => {
 
 const readHealth = async (): Promise<HealthVerdict> => {
   const url = isVSCodeRuntime() ? null : getRuntimeUrlResolver().health();
-  if (url) return readOpenChamberHealth(url);
+  if (url) return readLingHealth(url);
   return (await opencodeClient.probeHealth()) === 'healthy' ? 'healthy' : 'opencode';
 };
 

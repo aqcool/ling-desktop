@@ -31,7 +31,7 @@ interface ShutdownDependencies {
   sessionWarmingRuntime?: OptionalStop;
   sessionTodosRuntime?: OptionalStop;
   usageHistoryRuntime?: OptionalStop;
-  openChamberAccountRuntime?: OptionalStop;
+  lingAccountRuntime?: OptionalStop;
   autoReviewRuntime?: OptionalStop;
   prWatchRuntime?: OptionalStop;
   extensionWaitsRuntime?: OptionalStop;
@@ -93,7 +93,7 @@ export const createGracefulShutdownRuntime = (dependencies: ShutdownDependencies
     sessionWarmingRuntime,
     sessionTodosRuntime,
     usageHistoryRuntime,
-    openChamberAccountRuntime,
+    lingAccountRuntime,
     autoReviewRuntime,
     prWatchRuntime,
     extensionWaitsRuntime = null,
@@ -189,7 +189,7 @@ export const createGracefulShutdownRuntime = (dependencies: ShutdownDependencies
       () => sessionWarmingRuntime?.stop?.(),
       () => sessionTodosRuntime?.stop?.(),
       () => usageHistoryRuntime?.stop?.(),
-      () => openChamberAccountRuntime?.stop?.(),
+      () => lingAccountRuntime?.stop?.(),
       () => autoReviewRuntime?.stop?.(),
       () => prWatchRuntime?.stop?.(),
       () => mergeFollowRuntime?.stop?.(),

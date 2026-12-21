@@ -1,4 +1,4 @@
-# OpenChamber server
+# ling server
 
 ## Ownership
 
@@ -19,9 +19,9 @@ it imports.
   entry fields.
 
 - Package-owned paths come from `lib/web-package-paths.js`, which locates the
-  ancestor manifest named `@openchamber/web` and caches the resolved paths.
+  ancestor manifest named `@ling/web` and caches the resolved paths.
   Server and CLI entries follow that manifest; UI assets remain in package-root
-  `dist`, with `OPENCHAMBER_DIST_DIR` taking precedence. Importer-relative sibling
+  `dist`, with `LING_DIST_DIR` taking precedence. Importer-relative sibling
   assets and the built-in extensions override retain their own contracts.
 
 - The fetch trust guard is installed before feature runtimes capture `fetch`.
@@ -40,7 +40,7 @@ it imports.
   and resets transient retry backoff on hub `connect`.
 - OpenCode process state survives HMR and stays synchronized with the
   module-local bindings, so a reload cannot orphan a managed child.
-- OpenChamber events use one control-stream broadcaster and the WebSocket
+- ling events use one control-stream broadcaster and the WebSocket
   fan-out. Permission requests and modes reach both global and control streams,
   because SSE windows rely on the latter. OpenCode's proxy carries upstream
   events only. Metadata broadcasts carry the merged record so a client can
@@ -68,7 +68,7 @@ it imports.
 - Browser dispatch counts clients capable of the requested action. Opening a
   page needs a panel; driving one needs a capable browser client. File and plan
   opens are one-way broadcasts, so their delivery count is the agent's only
-  confirmation. Memory change broadcasts use `openchamber:agent-memory-changed`, the
+  confirmation. Memory change broadcasts use `ling:agent-memory-changed`, the
   name the UI subscribes to.
 - Runtime tool gates remain authoritative after plugin generation. Turning off
   knowledge or page rendering prevents an older generated plugin from writing
@@ -96,14 +96,14 @@ it imports.
 - Only a managed OpenCode exposes a process id to the desktop killer.
   An external endpoint supplies no kill target even if a caller misreads the
   managed flag.
-- Every OpenChamber-owned user folder follows the selected data root. Legacy
+- Every ling-owned user folder follows the selected data root. Legacy
   folders copy only into absent destinations; a failed copy removes its partial
   destination and reports the failure while startup continues. Managed chats
   exist before the UI attempts its first workspace read. A relocated chats
   root permits a separate OpenCode user that cannot traverse the server's home.
-- Injected environment names are recorded only when OpenChamber changes a
+- Injected environment names are recorded only when ling changes a
   value. Unchanged inherited credentials stay user-owned, so startup helpers
-  can distinguish user exports from OpenChamber configuration without a
+  can distinguish user exports from ling configuration without a
   separate list of variable names.
 - AppImage list cleanup removes launcher entries and launcher-created empty
   entries, while preserving the user's empty PATH entries. Outbound proxy
@@ -143,7 +143,7 @@ it imports.
   lookup, so user-controlled environment changes cannot hide installed policy.
 - The OpenCode binary pin and built-in skill-catalog hiding are file-only
   controls even outside enterprise mode. A pinned binary never falls back to
-  bundled or PATH discovery and OpenChamber never installs or upgrades it.
+  bundled or PATH discovery and ling never installs or upgrades it.
 - Provider connection and credential creation are refused at server boundaries.
   Configured MCP sign-in, cancelling a connection and selecting or removing an
   existing credential remain allowed. Ambiguous upstream path parsing fails
@@ -288,7 +288,7 @@ shim or convert a dependency outside the assignment.
 
 `type-check:server` rejects an implementation that still has its paired
 declaration. `lint:server` enforces the TypeScript rules and the existing
-OpenChamber rules on all converted implementations, independently of the
+ling rules on all converted implementations, independently of the
 changed-file backlog. Both checks run through the normal package/root gate.
 TypeScript suppressions require a reason of at least 10 characters. External
 input guards with an explicit `value is DomainType` predicate may accept
@@ -305,7 +305,7 @@ returns and stored values remain subject to the rule.
 Bun, Vitest and the VS Code esbuild bundle resolve `.js` imports to converted
 `.ts` files. Node source consumers, including Electron development, preload
 `packages/web/scripts/register-server-sources.mjs` and use the
-`openchamber-source` export condition. The hook falls back only for a missing
+`ling-source` export condition. The hook falls back only for a missing
 `.js` whose real `.ts` file belongs to this package's server or bin. Installed
 Node and Electron read emitted JavaScript and never use this hook. The source
 server entry automatically loads it before its runtime graph, so plain Node
@@ -420,7 +420,7 @@ while keeping the same exports and CLI entry identity.
 
 Server files can run at different depths in a checkout or an installed package.
 The named ancestor manifest establishes ownership without counting parent folders.
-Checkout-only tools and the registry user agent recognize `openchamber-monorepo`
+Checkout-only tools and the registry user agent recognize `ling-monorepo`
 only when it owns this package at `packages/web`. An npm install has no local
 tools checkout and keeps the registry user agent's `dev` fallback.
 
@@ -429,13 +429,13 @@ tools checkout and keeps the registry user agent's `dev` fallback.
 Compression filters run before handlers set Content-Type. Clients can omit
 Accept, so explicit SSE paths also bypass compression to keep events streaming.
 
-### Why OpenChamber credentials stop at the proxy and not at OpenCode
+### Why ling credentials stop at the proxy and not at OpenCode
 
 UI client bearer tokens authenticate this server. Forwarding them to managed
 OpenCode replaces its own authentication and turns valid upstream calls into 401s.
 Browser fetch-metadata headers also stop at this hop. OpenCode 2.2.6 rejects
 cross-site fetch metadata, while packaged clients terminate that request at
-OpenChamber. The browser session cookie is this server's own credential as well,
+ling. The browser session cookie is this server's own credential as well,
 so it stops at the same hop on every path that forwards request headers, a remote
 `OPENCODE_HOST` included. One list of credential headers feeds both the copy
 filter and the headers the catch-all proxy strips before it applies the managed

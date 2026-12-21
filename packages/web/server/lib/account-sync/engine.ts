@@ -1,6 +1,6 @@
 import path from 'node:path';
 
-import { AccountCoreError, acceptObject, isReservedKey, type Compression } from '@openchamber/account-core';
+import { AccountCoreError, acceptObject, isReservedKey, type Compression } from '@ling/account-core';
 
 import type { ApplyOp, FirstSyncChoice, ItemBody, KeyAccess, Listing, SyncAdapter, SyncPolicy, SyncTransport } from './contracts.js';
 import { SyncTransportError } from './contracts.js';

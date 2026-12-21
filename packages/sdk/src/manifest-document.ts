@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import type { JsonValue } from './contract.ts';
-import { hostMeetsOpenChamberEngine, openChamberEngineMinimum } from './host-version.ts';
+import { hostMeetsLingEngine, lingEngineMinimum } from './host-version.ts';
 
 const packageEnvelopeSchema = z.union([
   z.object({ openchamber: z.null() }),
@@ -16,8 +16,8 @@ export const inspectManifestDocument = (document: JsonValue, hostVersion: string
   const envelope = packageEnvelopeSchema.safeParse(document);
   if (hostVersion !== undefined) {
     const engine = manifestEngineSchema.safeParse(envelope.success ? envelope.data.openchamber : document);
-    const required = engine.success ? openChamberEngineMinimum(engine.data.engines.openchamber) : null;
-    if (required && !hostMeetsOpenChamberEngine(hostVersion, required)) {
+    const required = engine.success ? lingEngineMinimum(engine.data.engines.openchamber) : null;
+    if (required && !hostMeetsLingEngine(hostVersion, required)) {
       return { ok: false, code: 'host-too-old', required };
     }
   }

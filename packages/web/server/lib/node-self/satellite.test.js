@@ -18,7 +18,7 @@ const HUB = 'hub-server-id-0000000000';
 const COMMIT = '1234567890abcdef1234567890abcdef12345678';
 const SOURCE = { ref: 'refs/remotes/origin/main', commit: COMMIT };
 const setup = async ({ clone = async () => ({ ok: true }), fetch = async () => ({ ok: true, prefix: '', start: SOURCE }), localStart = async (_directory, _identity, startRef) => startRef ? { ...SOURCE, ref: startRef } : SOURCE, known = [], isBlocked } = {}) => {
-  const dataDir = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-satellite-'));
+  const dataDir = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-satellite-'));
   directories.push(dataDir);
   const root = path.join(dataDir, 'projects');
   const present = new Set();

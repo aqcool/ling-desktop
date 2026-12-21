@@ -7,7 +7,7 @@ import { afterAll, expect, it, vi } from 'vitest';
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'project-provider-'));
 vi.stubEnv('XDG_CONFIG_HOME', path.join(root, 'config'));
-vi.stubEnv('OPENCHAMBER_DATA_DIR', path.join(root, 'app'));
+vi.stubEnv('LING_DATA_DIR', path.join(root, 'app'));
 vi.stubEnv('OPENCODE_CONFIG', '');
 const { configureOpenCodeCredentials } = await import('./auth.js');
 const { discoverMachineProviderModels } = await import('./machine-provider-discovery.js');

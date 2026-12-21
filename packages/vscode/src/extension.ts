@@ -43,7 +43,7 @@ let activeSessionTitle: string | null = null;
 
 const t = vscode.l10n.t;
 
-const SETTINGS_KEY = 'openchamber.settings';
+const SETTINGS_KEY = 'ling.settings';
 const CHAT_VIEW_BOOTSTRAP_DELAY_MS = 80;
 
 const waitForChatViewBootstrap = () => new Promise<void>((resolve) => setTimeout(resolve, CHAT_VIEW_BOOTSTRAP_DELAY_MS));
@@ -104,12 +104,12 @@ export async function activate(context: vscode.ExtensionContext) {
     if (!moveCommandId) return 'unsupported';
 
     try {
-      await vscode.commands.executeCommand('openchamber.chatView.focus');
+      await vscode.commands.executeCommand('ling.chatView.focus');
       await vscode.commands.executeCommand(moveCommandId);
       return 'moved';
     } catch (error) {
       outputChannel?.appendLine(
-        `[OpenChamber] Failed moving chat view to right sidebar (command=${moveCommandId}): ${error instanceof Error ? error.message : String(error)}`
+        `[ling] Failed moving chat view to right sidebar (command=${moveCommandId}): ${error instanceof Error ? error.message : String(error)}`
       );
       return 'failed';
     }
@@ -118,9 +118,9 @@ export async function activate(context: vscode.ExtensionContext) {
   const maybeMoveChatToRightSidebarOnStartup = async () => {
     if (isCursorLikeHost()) return;
 
-    const attempted = context.globalState.get<boolean>('openchamber.sidebarAutoMoveAttempted') || false;
+    const attempted = context.globalState.get<boolean>('ling.sidebarAutoMoveAttempted') || false;
     if (attempted) return;
-    await context.globalState.update('openchamber.sidebarAutoMoveAttempted', true);
+    await context.globalState.update('ling.sidebarAutoMoveAttempted', true);
 
     if (moveToRightSidebarScheduled) return;
     moveToRightSidebarScheduled = true;
@@ -137,7 +137,7 @@ export async function activate(context: vscode.ExtensionContext) {
   };
 
 
-  const config = vscode.workspace.getConfiguration('openchamber');
+  const config = vscode.workspace.getConfiguration('ling');
   const sessionTabs = config.get<boolean>('openSessionsInEditorTabs') === true;
   const legacyApiUrl = readMachineSetting('apiUrl');
   if (readMachineSetting('useSharedOpenCodeService') !== true && /^https?:\/\/localhost:4768\d\/?$/.test(legacyApiUrl.trim())) {
@@ -168,24 +168,24 @@ export async function activate(context: vscode.ExtensionContext) {
   );
 
   context.subscriptions.push(
-    vscode.commands.registerCommand('openchamber.openSidebar', async () => {
+    vscode.commands.registerCommand('ling.openSidebar', async () => {
       try {
-        await vscode.commands.executeCommand('workbench.view.extension.openchamber');
+        await vscode.commands.executeCommand('workbench.view.extension.ling');
       } catch (e) {
-        outputChannel?.appendLine(`[OpenChamber] workbench.view.extension.openchamber failed: ${e}`);
+        outputChannel?.appendLine(`[ling] workbench.view.extension.ling failed: ${e}`);
       }
 
       try {
-        await vscode.commands.executeCommand('openchamber.chatView.focus');
+        await vscode.commands.executeCommand('ling.chatView.focus');
       } catch (e) {
-        outputChannel?.appendLine(`[OpenChamber] openchamber.chatView.focus failed: ${e}`);
-        vscode.window.showErrorMessage(t('OpenChamber: Failed to open sidebar - {0}', String(e)));
+        outputChannel?.appendLine(`[ling] ling.chatView.focus failed: ${e}`);
+        vscode.window.showErrorMessage(t('ling: Failed to open sidebar - {0}', String(e)));
         return false;
       }
 
       if (!chatViewProvider?.hasResolvedView()) {
-        outputChannel?.appendLine('[OpenChamber] Chat sidebar focus completed before the webview was resolved');
-        vscode.window.showWarningMessage(t('OpenChamber: Chat sidebar is not ready'));
+        outputChannel?.appendLine('[ling] Chat sidebar focus completed before the webview was resolved');
+        vscode.window.showWarningMessage(t('ling: Chat sidebar is not ready'));
         return false;
       }
 
@@ -194,15 +194,15 @@ export async function activate(context: vscode.ExtensionContext) {
   );
 
   const revealChatViewForPayload = async () => {
-    const opened = await vscode.commands.executeCommand<boolean>('openchamber.openSidebar');
+    const opened = await vscode.commands.executeCommand<boolean>('ling.openSidebar');
     if (!opened) {
       return false;
     }
 
     await waitForChatViewBootstrap();
     if (!chatViewProvider?.hasResolvedView()) {
-      outputChannel?.appendLine('[OpenChamber] Chat sidebar webview was disposed before payload delivery');
-      vscode.window.showWarningMessage(t('OpenChamber: Chat sidebar is not ready'));
+      outputChannel?.appendLine('[ling] Chat sidebar webview was disposed before payload delivery');
+      vscode.window.showWarningMessage(t('ling: Chat sidebar is not ready'));
       return false;
     }
 
@@ -210,7 +210,7 @@ export async function activate(context: vscode.ExtensionContext) {
   };
 
   context.subscriptions.push(
-    vscode.commands.registerCommand('openchamber.focusChat', async () => {
+    vscode.commands.registerCommand('ling.focusChat', async () => {
       if (sessionTabs) {
         await sessionEditorProvider?.focusChatInput();
         return;
@@ -228,14 +228,14 @@ export async function activate(context: vscode.ExtensionContext) {
   context.subscriptions.push(sessionEditorProvider.registerSessionTabs());
 
   context.subscriptions.push(
-    vscode.commands.registerCommand('openchamber.internal.settingsSynced', (settings: unknown) => {
+    vscode.commands.registerCommand('ling.internal.settingsSynced', (settings: unknown) => {
       chatViewProvider?.notifySettingsSynced(settings);
       sessionEditorProvider?.notifySettingsSynced(settings);
     })
   );
 
   context.subscriptions.push(
-    vscode.commands.registerCommand('openchamber.internal.permissionAutoAcceptSynced', (snapshot: unknown) => {
+    vscode.commands.registerCommand('ling.internal.permissionAutoAcceptSynced', (snapshot: unknown) => {
       chatViewProvider?.notifyPermissionAutoAcceptSynced(snapshot);
       sessionEditorProvider?.notifyPermissionAutoAcceptSynced(snapshot);
     })
@@ -257,8 +257,8 @@ export async function activate(context: vscode.ExtensionContext) {
   });
 
   context.subscriptions.push(
-    vscode.commands.registerCommand('openchamber.internal.showNotification', showSessionNotification),
-    vscode.commands.registerCommand('openchamber.internal.openSession', (sessionId: unknown) => typeof sessionId === 'string' && sessionId ? openSession(sessionId) : undefined),
+    vscode.commands.registerCommand('ling.internal.showNotification', showSessionNotification),
+    vscode.commands.registerCommand('ling.internal.openSession', (sessionId: unknown) => typeof sessionId === 'string' && sessionId ? openSession(sessionId) : undefined),
   );
 
   context.subscriptions.push(
@@ -269,7 +269,7 @@ export async function activate(context: vscode.ExtensionContext) {
   );
 
   context.subscriptions.push(
-    vscode.commands.registerCommand('openchamber.openAgentManager', async () => {
+    vscode.commands.registerCommand('ling.openAgentManager', async () => {
       const workspace = await selectNewSessionWorkspace(openCodeManager);
       if (!workspace) {
         return;
@@ -279,7 +279,7 @@ export async function activate(context: vscode.ExtensionContext) {
   );
 
   context.subscriptions.push(
-    vscode.commands.registerCommand('openchamber.setActiveSession', (sessionId: unknown, title?: unknown) => {
+    vscode.commands.registerCommand('ling.setActiveSession', (sessionId: unknown, title?: unknown) => {
       if (typeof sessionId === 'string' && sessionId.trim().length > 0) {
         activeSessionId = sessionId.trim();
         activeSessionTitle = typeof title === 'string' && title.trim().length > 0 ? title.trim() : null;
@@ -292,9 +292,9 @@ export async function activate(context: vscode.ExtensionContext) {
   );
 
   context.subscriptions.push(
-    vscode.commands.registerCommand('openchamber.openActiveSessionInEditor', () => {
+    vscode.commands.registerCommand('ling.openActiveSessionInEditor', () => {
       if (!activeSessionId) {
-        vscode.window.showInformationMessage(t('OpenChamber: No active session'));
+        vscode.window.showInformationMessage(t('ling: No active session'));
         return;
       }
       return sessionEditorProvider?.createOrShow(activeSessionId, activeSessionTitle ?? undefined);
@@ -302,7 +302,7 @@ export async function activate(context: vscode.ExtensionContext) {
   );
 
   context.subscriptions.push(
-    vscode.commands.registerCommand('openchamber.openSessionInEditor', (...args: unknown[]) => {
+    vscode.commands.registerCommand('ling.openSessionInEditor', (...args: unknown[]) => {
       const parsed = openSessionInEditorArgsSchema.safeParse(args);
       if (!parsed.success) return;
       const [sessionId, title, overview] = parsed.data;
@@ -311,7 +311,7 @@ export async function activate(context: vscode.ExtensionContext) {
   );
 
   context.subscriptions.push(
-    vscode.commands.registerCommand('openchamber.openNewSessionInEditor', async () => {
+    vscode.commands.registerCommand('ling.openNewSessionInEditor', async () => {
       const workspace = await selectNewSessionWorkspace(openCodeManager);
       if (!workspace) {
         return;
@@ -321,7 +321,7 @@ export async function activate(context: vscode.ExtensionContext) {
   );
 
   context.subscriptions.push(
-    vscode.commands.registerCommand('openchamber.openCurrentOrNewSessionInEditor', async () => {
+    vscode.commands.registerCommand('ling.openCurrentOrNewSessionInEditor', async () => {
       if (activeSessionId) {
         await sessionEditorProvider?.createOrShow(activeSessionId, activeSessionTitle ?? undefined);
         return;
@@ -335,27 +335,27 @@ export async function activate(context: vscode.ExtensionContext) {
   );
 
   context.subscriptions.push(
-    vscode.commands.registerCommand('openchamber.restartApi', async () => {
+    vscode.commands.registerCommand('ling.restartApi', async () => {
       try {
         if (chatViewProvider?.reloadOpenCode()) {
           return;
         }
         if (!await openCodeManager?.restart()) {
-          vscode.window.showErrorMessage(t('OpenChamber: OpenCode is not ready'));
+          vscode.window.showErrorMessage(t('ling: OpenCode is not ready'));
           return;
         }
-        vscode.window.showInformationMessage(t('OpenChamber: API connection restarted'));
+        vscode.window.showInformationMessage(t('ling: API connection restarted'));
       } catch (e) {
-        vscode.window.showErrorMessage(t('OpenChamber: Failed to restart API - {0}', String(e)));
+        vscode.window.showErrorMessage(t('ling: Failed to restart API - {0}', String(e)));
       }
     })
   );
 
   context.subscriptions.push(
-    vscode.commands.registerCommand('openchamber.addToContext', async () => {
+    vscode.commands.registerCommand('ling.addToContext', async () => {
       const editor = vscode.window.activeTextEditor;
       if (!editor) {
-        vscode.window.showWarningMessage(t('OpenChamber [Add to Context]: No active editor'));
+        vscode.window.showWarningMessage(t('ling [Add to Context]: No active editor'));
         return;
       }
 
@@ -363,7 +363,7 @@ export async function activate(context: vscode.ExtensionContext) {
       const selectedText = editor.document.getText(selection);
 
       if (!selectedText) {
-        vscode.window.showWarningMessage(t('OpenChamber [Add to Context]: No text selected'));
+        vscode.window.showWarningMessage(t('ling [Add to Context]: No text selected'));
         return;
       }
 
@@ -389,7 +389,7 @@ export async function activate(context: vscode.ExtensionContext) {
   );
 
   context.subscriptions.push(
-    vscode.commands.registerCommand('openchamber.attachExplorerToChat', async (resource?: vscode.Uri, resources?: vscode.Uri[]) => {
+    vscode.commands.registerCommand('ling.attachExplorerToChat', async (resource?: vscode.Uri, resources?: vscode.Uri[]) => {
       const uriCandidates: vscode.Uri[] = [];
       if (Array.isArray(resources)) {
         uriCandidates.push(...resources.filter((entry): entry is vscode.Uri => entry instanceof vscode.Uri));
@@ -442,7 +442,7 @@ export async function activate(context: vscode.ExtensionContext) {
       }
 
       if (attachedFiles.length === 0) {
-        vscode.window.showWarningMessage(t('OpenChamber: No file selected to mention'));
+        vscode.window.showWarningMessage(t('ling: No file selected to mention'));
         return;
       }
 
@@ -454,16 +454,16 @@ export async function activate(context: vscode.ExtensionContext) {
       }
 
       if (skippedEntries.length > 0) {
-        vscode.window.showInformationMessage(t('OpenChamber: Some selected entries were skipped (folders or unsupported resources)'));
+        vscode.window.showInformationMessage(t('ling: Some selected entries were skipped (folders or unsupported resources)'));
       }
     })
   );
 
   context.subscriptions.push(
-    vscode.commands.registerCommand('openchamber.explain', async () => {
+    vscode.commands.registerCommand('ling.explain', async () => {
       const editor = vscode.window.activeTextEditor;
       if (!editor) {
-        vscode.window.showWarningMessage(t('OpenChamber [Explain]: No active editor'));
+        vscode.window.showWarningMessage(t('ling [Explain]: No active editor'));
         return;
       }
 
@@ -493,10 +493,10 @@ export async function activate(context: vscode.ExtensionContext) {
   );
 
   context.subscriptions.push(
-    vscode.commands.registerCommand('openchamber.improveCode', async () => {
+    vscode.commands.registerCommand('ling.improveCode', async () => {
       const editor = vscode.window.activeTextEditor;
       if (!editor) {
-        vscode.window.showWarningMessage(t('OpenChamber [Improve Code]: No active editor'));
+        vscode.window.showWarningMessage(t('ling [Improve Code]: No active editor'));
         return;
       }
 
@@ -504,7 +504,7 @@ export async function activate(context: vscode.ExtensionContext) {
       const selectedText = editor.document.getText(selection);
 
       if (!selectedText) {
-        vscode.window.showWarningMessage(t('OpenChamber [Improve Code]: No text selected'));
+        vscode.window.showWarningMessage(t('ling [Improve Code]: No text selected'));
         return;
       }
 
@@ -535,7 +535,7 @@ export async function activate(context: vscode.ExtensionContext) {
         return null;
       }
       if (!chatViewProvider) {
-        vscode.window.showWarningMessage(t('OpenChamber: Chat sidebar is not ready'));
+        vscode.window.showWarningMessage(t('ling: Chat sidebar is not ready'));
         return null;
       }
       chatViewProvider.addLineComment(payload);
@@ -546,14 +546,14 @@ export async function activate(context: vscode.ExtensionContext) {
       chatViewProvider?.removeLineComment(draftId);
     },
     reportUndelivered: () => {
-      vscode.window.showWarningMessage(t('OpenChamber [Add Comment]: The comment never reached the chat and was discarded'));
+      vscode.window.showWarningMessage(t('ling [Add Comment]: The comment never reached the chat and was discarded'));
     },
     avatar: vscode.Uri.joinPath(context.extensionUri, 'assets', 'app-icon.png'),
     strings: {
       threadLabel: ({ startLine, endLine }) => (startLine === endLine
         ? t('Comment on line {0}', String(startLine))
         : t('Comment on lines {0}-{1}', String(startLine), String(endLine))),
-      author: t('OpenChamber'),
+      author: t('ling'),
       notSent: t('Not sent yet'),
     },
   });
@@ -562,19 +562,19 @@ export async function activate(context: vscode.ExtensionContext) {
   context.subscriptions.push(registerAddLineCommentCommand(inlineCommentThreads));
 
   context.subscriptions.push(
-    vscode.commands.registerCommand('openchamber.submitLineComment', async (reply: vscode.CommentReply) => {
+    vscode.commands.registerCommand('ling.submitLineComment', async (reply: vscode.CommentReply) => {
       await inlineCommentThreads.submitReply(reply);
     })
   );
 
   context.subscriptions.push(
-    vscode.commands.registerCommand('openchamber.removeLineComment', (thread: vscode.CommentThread) => {
+    vscode.commands.registerCommand('ling.removeLineComment', (thread: vscode.CommentThread) => {
       inlineCommentThreads.removeThread(thread);
     })
   );
 
   context.subscriptions.push(
-    vscode.commands.registerCommand('openchamber.internal.inlineCommentsSync', (message: { snapshot: unknown; surfaceId: string }) => {
+    vscode.commands.registerCommand('ling.internal.inlineCommentsSync', (message: { snapshot: unknown; surfaceId: string }) => {
       const drafts = readDraftSnapshot(message.snapshot);
       if (!drafts || !message.surfaceId) return;
       inlineCommentThreads.reconcile(message.surfaceId, drafts);
@@ -582,7 +582,7 @@ export async function activate(context: vscode.ExtensionContext) {
   );
 
   context.subscriptions.push(
-    vscode.commands.registerCommand('openchamber.newSession', async (directory?: unknown) => {
+    vscode.commands.registerCommand('ling.newSession', async (directory?: unknown) => {
       const workspace = await selectNewSessionWorkspace(openCodeManager, typeof directory === 'string' ? directory : undefined);
       if (!workspace) {
         return;
@@ -593,7 +593,7 @@ export async function activate(context: vscode.ExtensionContext) {
         chatViewProvider?.createNewSession(workspace);
       }
     }),
-    vscode.commands.registerCommand('openchamber.newSessionTab', async (...args: unknown[]) => {
+    vscode.commands.registerCommand('ling.newSessionTab', async (...args: unknown[]) => {
       if (!sessionTabs) return;
       const [draft] = newSessionTabArgsSchema.parse(args);
       const workspace = await selectNewSessionWorkspace(openCodeManager, draft.directory);
@@ -608,18 +608,18 @@ export async function activate(context: vscode.ExtensionContext) {
   );
 
   context.subscriptions.push(
-    vscode.commands.registerCommand('openchamber.showSettings', (input?: VSCodeSettingsNavigation | null) => {
+    vscode.commands.registerCommand('ling.showSettings', (input?: VSCodeSettingsNavigation | null) => {
       const navigation = input === undefined || input === null ? undefined : vscodeSettingsNavigationSchema.parse(input);
       sessionEditorProvider?.showSettings(navigation);
     })
   );
 
   context.subscriptions.push(
-    vscode.commands.registerCommand('openchamber.closeSettings', () => sessionEditorProvider?.closeSettings()),
+    vscode.commands.registerCommand('ling.closeSettings', () => sessionEditorProvider?.closeSettings()),
   );
 
   context.subscriptions.push(
-    vscode.commands.registerCommand('openchamber.showOpenCodeStatus', async () => {
+    vscode.commands.registerCommand('ling.showOpenCodeStatus', async () => {
       const configuredApiUrl = readMachineSetting('apiUrl').trim();
 
       const extensionVersion = String(context.extension?.packageJSON?.version || '');
@@ -653,7 +653,7 @@ export async function activate(context: vscode.ExtensionContext) {
 
       const lines = [
         `Time: ${new Date().toISOString()}`,
-        `OpenChamber version: ${extensionVersion || '(unknown)'}`,
+        `ling version: ${extensionVersion || '(unknown)'}`,
         `OpenCode Version: ${debug?.version ?? '(unknown)'}`,
         `VS Code version: ${vscode.version}`,
         `Platform: ${process.platform} ${process.arch}`,

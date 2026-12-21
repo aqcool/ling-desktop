@@ -3,7 +3,7 @@ import { quotaGiftResetBridgePayload } from './quotaGiftResetRequest';
 import { extractJsonBody } from './requestBodyTransport';
 
 const payloadFor = async (body: { recordId: number; resetType: string; grantType?: string | null }) => {
-  const request = new Request('https://openchamber.local/api/quota/zai-coding-plan/gift-reset/use', {
+  const request = new Request('https://ling.local/api/quota/zai-coding-plan/gift-reset/use', {
     method: 'POST',
     body: JSON.stringify(body),
   });

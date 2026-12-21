@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createInsideSpaceTaskNaming, sanitizeSpaceTaskTitle, SPACE_TASK_TITLE_EVENT, SPACE_TASK_TITLE_ROUTE } from './task-title.js';
 import { createSpaceRecords } from './space-records.js';
 import { createSpaceEventSources } from './space-events.js';
-import { createWorkNamer } from '../openchamber-sessions/work-naming.js';
+import { createWorkNamer } from '../ling-sessions/work-naming.js';
 
 const ID = 'a1b2c3d4e5f6';
 const OTHER = '0f0f0f0f0f0f';
@@ -143,7 +143,7 @@ it('the host seeds on control connect and accepts only sanitized agent proposals
   disposers.push(() => sources.close());
   sources.sync([ID]);
   await vi.waitFor(() => expect(records.read(ID).record.taskTitle).toEqual({ title: 'Initial task', by: 'agent' }));
-  const control = streamFor.get('/api/openchamber/events');
+  const control = streamFor.get('/api/ling/events');
   const emit = (spaceId, title) => control.write(`data: ${JSON.stringify({ type: SPACE_TASK_TITLE_EVENT, properties: { spaceId, title, by: 'user' } })}\n\n`);
   emit(ID, `\u001b\u202e${'a'.repeat(130)}\nHidden`);
   await vi.waitFor(() => expect(records.read(ID).record.taskTitle).toEqual({ title: 'a'.repeat(120), by: 'agent' }));

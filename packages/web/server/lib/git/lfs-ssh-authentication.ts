@@ -14,7 +14,7 @@ const authenticateArgs = (sshRemote: string) => {
   const destination = sshRemote.replace(/^ssh:\/\//i, '').match(/^[^:/]+/)?.[0] ?? '';
   if (kind !== 'ssh' || !SAFE_DESTINATION.test(destination) || !SAFE_PATH.test(path)) return null;
   return [
-    '-c', `alias.openchamber-ssh=${SSH_ALIAS}`, 'openchamber-ssh',
+    '-c', `alias.ling-ssh=${SSH_ALIAS}`, 'ling-ssh',
     ...(port ? ['-p', port] : []), destination, `git-lfs-authenticate ${path} download`,
   ];
 };

@@ -1,4 +1,4 @@
-import { OPENCHAMBER_SDK_API_VERSION, OPENCHAMBER_SDK_CHANNEL } from './api-version.ts';
+import { LING_SDK_API_VERSION, LING_SDK_CHANNEL } from './api-version.ts';
 import type { GuestCall, HostRequestErrorCode, HostResultPayload } from './contract.ts';
 
 export const GUEST_NOTIFY_TITLE_MAX = 120;
@@ -66,8 +66,8 @@ export const guestNotifyCalls = (
       next.showWhenFocused = payload.showWhenFocused;
     }
     const result = await send({
-      channel: OPENCHAMBER_SDK_CHANNEL,
-      v: OPENCHAMBER_SDK_API_VERSION,
+      channel: LING_SDK_CHANNEL,
+      v: LING_SDK_API_VERSION,
       type: 'notify',
       id: nextId(),
       payload: next,

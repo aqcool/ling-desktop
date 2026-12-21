@@ -16,14 +16,14 @@ export type GuestUpdateErrorResponse = { error: string; required?: string };
 
 export const registerGuestUpdateRoutes = (app: Application, {
   persistPath,
-  openchamberVersion,
+  lingVersion,
   resolveGitBinaryForSpawn,
   gitAccounts,
   loadGuest,
   packageChanged,
 }: {
   persistPath: string;
-  openchamberVersion: string | undefined;
+  lingVersion: string | undefined;
   resolveGitBinaryForSpawn: () => string;
   gitAccounts: GuestGitAccounts | undefined;
   loadGuest: (id: string | undefined) => ReturnType<typeof findInstalledGuest>;
@@ -58,7 +58,7 @@ export const registerGuestUpdateRoutes = (app: Application, {
         guest,
         origin: guest.gitOrigin,
         persistPath,
-        openchamberVersion,
+        lingVersion,
         gitBinary: resolveGitBinaryForSpawn(),
         gitAccounts,
       });

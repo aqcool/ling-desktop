@@ -978,7 +978,7 @@ const formatWorktreePopulateError = (message: string | null | undefined): string
   return [
     text,
     'The worktree checkout path exceeds this system\'s path-length limit.',
-    'OpenChamber enables Git `core.longpaths` for worktree population; if this still fails on Windows, enable OS long paths (LongPathsEnabled) or open the repository from a shorter absolute path.',
+    'ling enables Git `core.longpaths` for worktree population; if this still fails on Windows, enable OS long paths (LongPathsEnabled) or open the repository from a shorter absolute path.',
   ].join('\n');
 };
 
@@ -1191,7 +1191,7 @@ const resolveCandidateDirectory = async (
       return { name, directory, branch: explicitBranchName };
     }
 
-    const branch = `openchamber/${name}`;
+    const branch = `ling/${name}`;
     const branchRef = `refs/heads/${branch}`;
     const branchExists = await runGitCommand(primaryWorktree, ['show-ref', '--verify', '--quiet', branchRef]);
     if (branchExists.success) {
@@ -1422,7 +1422,7 @@ const findWorktreeAtPath = async (primaryWorktree: string, directory: string): P
   return null;
 };
 
-const CREATED_BY_COMMAND_MARK = 'openchamber-created-by-command';
+const CREATED_BY_COMMAND_MARK = 'ling-created-by-command';
 
 const worktreeCreatedByCommandMarkPath = async (worktreeDirectory: string): Promise<string | null> => {
   const gitDir = await runGitCommand(worktreeDirectory, ['rev-parse', '--absolute-git-dir']);
@@ -2267,7 +2267,7 @@ const removeGitWorktreeWhenFree = async (
 };
 
 const contributorProvenancePath = (): string => path.join(
-  process.env.OPENCHAMBER_DATA_DIR ? path.resolve(process.env.OPENCHAMBER_DATA_DIR) : path.join(os.homedir(), '.config', 'openchamber'),
+  process.env.LING_DATA_DIR ? path.resolve(process.env.LING_DATA_DIR) : path.join(os.homedir(), '.config', 'ling'),
   'git-contributor-provenance.json',
 );
 
@@ -2407,7 +2407,7 @@ export async function removeWorktree(directory: string, input: RemoveGitWorktree
   return true;
 }
 
-const RUN_SNAPSHOT_REF_PATTERN = /^refs\/openchamber\/runs\/[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/;
+const RUN_SNAPSHOT_REF_PATTERN = /^refs\/ling\/runs\/[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/;
 
 const assertRunSnapshotRef = (ref: string | undefined): string => {
   const value = typeof ref === 'string' ? ref.trim() : '';
@@ -2418,10 +2418,10 @@ const assertRunSnapshotRef = (ref: string | undefined): string => {
 };
 
 const SNAPSHOT_IDENTITY_ENV = {
-  GIT_AUTHOR_NAME: 'OpenChamber',
-  GIT_AUTHOR_EMAIL: 'snapshot@openchamber.local',
-  GIT_COMMITTER_NAME: 'OpenChamber',
-  GIT_COMMITTER_EMAIL: 'snapshot@openchamber.local',
+  GIT_AUTHOR_NAME: 'Ling',
+  GIT_AUTHOR_EMAIL: 'snapshot@ling.local',
+  GIT_COMMITTER_NAME: 'Ling',
+  GIT_COMMITTER_EMAIL: 'snapshot@ling.local',
 };
 
 export async function snapshotWorktree(directory: string, input: { ref?: string }): Promise<{ ref: string; commit: string; head: string }> {
@@ -2432,7 +2432,7 @@ export async function snapshotWorktree(directory: string, input: { ref?: string 
   const ref = assertRunSnapshotRef(input?.ref);
   const head = (await runGitCommandOrThrow(worktreeDirectory, ['rev-parse', '--verify', 'HEAD'], 'Worktree has no HEAD commit')).stdout.trim();
 
-  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'openchamber-snapshot-'));
+  const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'ling-snapshot-'));
   const indexEnv = { GIT_INDEX_FILE: path.join(tempDir, 'index') };
   try {
     const run = async (args: string[], message: string, env: NodeJS.ProcessEnv = indexEnv): Promise<string> => {
@@ -2446,7 +2446,7 @@ export async function snapshotWorktree(directory: string, input: { ref?: string 
     await run(['add', '-A'], 'Failed to collect worktree changes');
     const tree = await run(['write-tree'], 'Failed to write snapshot tree');
     const commit = await run(
-      ['commit-tree', tree, '-p', head, '-m', 'OpenChamber run snapshot'],
+      ['commit-tree', tree, '-p', head, '-m', 'Ling run snapshot'],
       'Failed to write snapshot commit',
       { ...indexEnv, ...SNAPSHOT_IDENTITY_ENV },
     );
@@ -2511,7 +2511,7 @@ export async function applyGitHunk(
 
   const flags = HUNK_ACTION_ARGS[action];
   const tmpDir = os.tmpdir();
-  const tmpPath = path.join(tmpDir, `openchamber-hunk-${Date.now()}-${Math.random().toString(36).slice(2)}.patch`);
+  const tmpPath = path.join(tmpDir, `ling-hunk-${Date.now()}-${Math.random().toString(36).slice(2)}.patch`);
 
   try {
     await fs.promises.writeFile(tmpPath, patch, 'utf8');
@@ -2573,7 +2573,7 @@ export async function countGitStashFiles(directory: string, refs: string[]): Pro
 }
 
 export async function stashGitChanges(directory: string, options: { message?: string } = {}): Promise<{ success: boolean; created: boolean; message: string; output: string }> {
-  const message = options.message?.trim() || `OpenChamber stash ${new Date().toISOString()}`;
+  const message = options.message?.trim() || `ling stash ${new Date().toISOString()}`;
   const result = await execGit(['stash', 'push', '--include-untracked', '-m', message], directory);
   if (result.exitCode !== 0) throw new Error(result.stderr.trim() || 'Failed to stash changes');
   const output = result.stdout.trim() || result.stderr.trim();

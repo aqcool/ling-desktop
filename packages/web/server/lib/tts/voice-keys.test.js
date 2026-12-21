@@ -10,14 +10,14 @@ describe('voice keys store', () => {
   let previousDataDir;
 
   beforeEach(() => {
-    previousDataDir = process.env.OPENCHAMBER_DATA_DIR;
+    previousDataDir = process.env.LING_DATA_DIR;
     dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'oc-voice-keys-'));
-    process.env.OPENCHAMBER_DATA_DIR = dataDir;
+    process.env.LING_DATA_DIR = dataDir;
   });
 
   afterEach(() => {
-    if (previousDataDir === undefined) delete process.env.OPENCHAMBER_DATA_DIR;
-    else process.env.OPENCHAMBER_DATA_DIR = previousDataDir;
+    if (previousDataDir === undefined) delete process.env.LING_DATA_DIR;
+    else process.env.LING_DATA_DIR = previousDataDir;
     fs.rmSync(dataDir, { recursive: true, force: true });
   });
 
@@ -74,11 +74,11 @@ describe('voice keys store', () => {
   it("a runtime's approvals do not apply to another runtime's key", () => {
     updateVoiceKeys({ openaiCompatible: 'sk-a' }, SERVER);
     const { keyId } = readSpeechServerKey(SERVER);
-    process.env.OPENCHAMBER_DATA_DIR = path.join(dataDir, 'other');
+    process.env.LING_DATA_DIR = path.join(dataDir, 'other');
     updateVoiceKeys({ openaiCompatible: 'sk-b' });
     expect(readSpeechServerKey(SERVER).approvedKey).toBeUndefined();
     expect(approveSpeechServer(SERVER, keyId)).toBe('refused');
-    process.env.OPENCHAMBER_DATA_DIR = dataDir;
+    process.env.LING_DATA_DIR = dataDir;
     expect(readSpeechServerKey(SERVER).approvedKey).toBe('sk-a');
   });
 

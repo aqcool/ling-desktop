@@ -115,7 +115,7 @@ export function runCommand(file: string, args: string[], options: CommandOptions
     };
     if (keepAtExit) {
       try {
-        const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-stderr-'));
+        const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-stderr-'));
         errorFile = { folder, fd: fs.openSync(path.join(folder, 'stderr'), 'w+') };
       } catch (error) {
         reject(new SpaceError('command_spawn_failed', `Could not start ${file}: no file for its output: ${errorField(error, 'message')}`, { errno: errorField(error, 'code') ?? null }));

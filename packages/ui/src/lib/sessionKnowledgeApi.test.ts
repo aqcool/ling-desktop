@@ -49,10 +49,10 @@ test('VS Code writes, changes and clears the style through the real SDK transpor
     await syncSessionKnowledge('/repo', 'session-1', undefined);
     await syncSessionKnowledge('/repo', 'session-1', null);
     expect(calls.map(c => [new URL(c.url).pathname, c.method, c.body, c.directory])).toEqual([
-      ['/api/experimental/session/session-1/instructions/entries/openchamber.response-style', 'PUT', JSON.stringify({ value: 'First style' }), '%2Frepo'],
-      ['/api/experimental/session/session-1/instructions/entries/openchamber.response-style', 'PUT', JSON.stringify({ value: 'Second style' }), '%2Frepo'],
-      ['/api/experimental/session/fusion-judge/instructions/entries/openchamber.response-style', 'PUT', JSON.stringify({ value: 'Judge style' }), '%2Frepo'],
-      ['/api/experimental/session/session-1/instructions/entries/openchamber.response-style', 'DELETE', '', '%2Frepo'],
+      ['/api/experimental/session/session-1/instructions/entries/ling.response-style', 'PUT', JSON.stringify({ value: 'First style' }), '%2Frepo'],
+      ['/api/experimental/session/session-1/instructions/entries/ling.response-style', 'PUT', JSON.stringify({ value: 'Second style' }), '%2Frepo'],
+      ['/api/experimental/session/fusion-judge/instructions/entries/ling.response-style', 'PUT', JSON.stringify({ value: 'Judge style' }), '%2Frepo'],
+      ['/api/experimental/session/session-1/instructions/entries/ling.response-style', 'DELETE', '', '%2Frepo'],
     ]);
   } finally {
     Object.defineProperty(globalThis, 'window', { configurable: true, writable: true, value: originalWindow });

@@ -42,7 +42,7 @@ describe('review feedback model pick settlement', () => {
     useSelectionStore.getState().saveSessionModelSelection('original', 'p', 'picked');
     useSelectionStore.getState().pickSessionModel('original', 'p', 'picked');
     spies.push(spyOn(opencodeClient, 'getSession').mockResolvedValue({
-      ...original, id: 'review', metadata: { openchamber: { kind: 'review', originalSessionID: 'original' } },
+      ...original, id: 'review', metadata: { ling: { kind: 'review', originalSessionID: 'original' } },
     }));
     spies.push(spyOn(globalThis, 'fetch').mockImplementation(async () => Response.json({ version: 1, overrides: {} })));
   });

@@ -20,7 +20,7 @@ import {
   type PageIdentity,
   type PageInboxEntry,
   type VerifiedContact,
-} from '@openchamber/account-core';
+} from '@ling/account-core';
 import { z } from 'zod';
 
 import type { JsonValue } from '@/lib/opencode/model';

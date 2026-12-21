@@ -14,7 +14,7 @@ for (const [key, value] of Object.entries({ window: browser, document: browser.d
   originals.set(key, Object.getOwnPropertyDescriptor(globalThis, key));
   Object.defineProperty(globalThis, key, { value, configurable: true });
 }
-const rootDirectory = '/home/user/.config/openchamber/chats';
+const rootDirectory = '/home/user/.config/ling/chats';
 const filesystemSpies = [
   spyOn(opencodeClient, 'getFilesystemHome').mockResolvedValue('/home/user'),
   spyOn(opencodeClient, 'getFilesystemHomeInfo').mockResolvedValue({ home: '/home/user', chatsRoot: rootDirectory }),
@@ -22,7 +22,7 @@ const filesystemSpies = [
 ];
 Object.assign(window, {
   __VSCODE_CONFIG__: { workspaceFolder: '', workspaceFolders: [], viewMode: 'editor', initialSessionId: 'second' },
-  __OPENCHAMBER_CONNECTION__: { status: 'connected' },
+  __LING_CONNECTION__: { status: 'connected' },
 });
 const empty = () => null;
 const noOp = () => {};

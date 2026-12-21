@@ -1,4 +1,4 @@
-import { isSessionNotFound, type MetadataDecider, type SessionMetadata } from '../openchamber-sessions/session-metadata-store.js';
+import { isSessionNotFound, type MetadataDecider, type SessionMetadata } from '../ling-sessions/session-metadata-store.js';
 import { isRecord } from '../shared/object-guards.js';
 import type { SessionGoal } from './runtime.js';
 
@@ -29,17 +29,17 @@ export const createGoalPersistence = (
 ): PersistSessionGoal =>
   async (sessionId, directory, goal, canWrite) => {
     if (!('update' in goal) && !canWrite) {
-      return persistPatch(sessionId, { openchamber: { goal } }, { directory });
+      return persistPatch(sessionId, { ling: { goal } }, { directory });
     }
     const result = await updateMetadata(sessionId, (metadata) => {
       const next = 'update' in goal ? goal.update(metadata) : canWrite?.(metadata) && goal;
-      return next ? { openchamber: { goal: next } } : null;
+      return next ? { ling: { goal: next } } : null;
     }, { directory });
     return result.changed;
   };
 
 const patchesGoal = (patch: SessionMetadata | null) => {
-  const namespace = patch?.openchamber;
+  const namespace = patch?.ling;
   return isRecord(namespace) && 'goal' in namespace;
 };
 

@@ -88,7 +88,7 @@ export function useDiffViewStackedViewport({
             }
             return changed ? next : previous;
         });
-    }, [activeDiffScope, changedFilePathsKey, effectiveDirectory, stackedDefaultCollapsedAll]);
+    }, [activeDiffScope, changedFilePathsKey, effectiveDirectory, stackedDefaultCollapsedAll, setExpandedFiles, setMountedStackedFiles]);
 
     const syncVisibleStackedFiles = React.useCallback(() => {
         visibleSyncFrameRef.current = null;
@@ -122,7 +122,7 @@ export function useDiffViewStackedViewport({
             }
             return changed ? mounted : previous;
         });
-    }, [expandedFiles, visible]);
+    }, [expandedFiles, visible, diffScrollRef, fileSectionRefs, lastScrollAnchorRef, setMountedStackedFiles]);
 
     const queueVisibleStackedFilesSync = React.useCallback(() => {
         if (!visible) return;
@@ -149,7 +149,7 @@ export function useDiffViewStackedViewport({
                 visibleSyncFrameRef.current = null;
             }
         };
-    }, [changedFiles, expandedFiles, queueVisibleStackedFilesSync, visible]);
+    }, [changedFiles, expandedFiles, queueVisibleStackedFilesSync, visible, diffScrollRef]);
 
     const getLayoutForFile = React.useCallback((file: FileEntry): 'inline' | 'side-by-side' => {
         const override = diffFileLayout[file.path];
@@ -186,7 +186,7 @@ export function useDiffViewStackedViewport({
             map.delete(path);
         }
         queueVisibleStackedFilesSyncRef.current();
-    }, []);
+    }, [fileSectionRefs]);
 
     const handleStackedEntryExpandedChange = React.useCallback((path: string, expanded: boolean) => {
         cancelPendingScrollAlignment();
@@ -212,7 +212,7 @@ export function useDiffViewStackedViewport({
             });
         }
         queueVisibleStackedFilesSyncRef.current();
-    }, [cancelPendingScrollAlignment]);
+    }, [cancelPendingScrollAlignment, setExpandedFiles, setMountedStackedFiles]);
 
     const handleExpandOrCollapseAll = React.useCallback(() => {
         cancelPendingScrollAlignment();
@@ -224,7 +224,7 @@ export function useDiffViewStackedViewport({
         });
         setMountedStackedFiles(new Set());
         queueVisibleStackedFilesSync();
-    }, [cancelPendingScrollAlignment, changedFiles, queueVisibleStackedFilesSync]);
+    }, [cancelPendingScrollAlignment, changedFiles, queueVisibleStackedFilesSync, setExpandedFiles, setMountedStackedFiles]);
 
     return { registerSectionRef, handleStackedEntryExpandedChange, handleExpandOrCollapseAll, getLayoutForFile, currentLayoutForAllFiles };
 }

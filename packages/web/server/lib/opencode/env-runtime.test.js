@@ -11,12 +11,12 @@ const originalComSpec = process.env.ComSpec;
 const originalPath = process.env.PATH;
 const originalLocalAppData = process.env.LOCALAPPDATA;
 const originalSystemRoot = process.env.SystemRoot;
-const originalBundledOpencodeServerDir = process.env.OPENCHAMBER_BUNDLED_OPENCODE_SERVER_DIR;
+const originalBundledOpencodeServerDir = process.env.LING_BUNDLED_OPENCODE_SERVER_DIR;
 const originalResourcesPath = process.resourcesPath;
 const originalWslBinary = process.env.WSL_BINARY;
-const originalOpenChamberWslBinary = process.env.OPENCHAMBER_WSL_BINARY;
+const originalLingWslBinary = process.env.LING_WSL_BINARY;
 const originalPlatform = process.platform;
-const originalRuntime = process.env.OPENCHAMBER_RUNTIME;
+const originalRuntime = process.env.LING_RUNTIME;
 const tempDirs = [];
 const itIf = (condition) => condition ? it : it.skip;
 
@@ -29,7 +29,7 @@ const createTempDir = (prefix) => {
 // The layout an OpenCode Desktop installer leaves: OpenCode.exe with the
 // Electron bundle in resources\app.asar beside it.
 const createWindowsDesktopInstall = (folder) => {
-  const installDir = path.join(createTempDir('openchamber-localappdata-'), 'Programs', folder);
+  const installDir = path.join(createTempDir('ling-localappdata-'), 'Programs', folder);
   fs.mkdirSync(path.join(installDir, 'resources'), { recursive: true });
   fs.writeFileSync(path.join(installDir, 'resources', 'app.asar'), '');
   const desktopBinary = path.join(installDir, 'OpenCode.exe');
@@ -44,8 +44,8 @@ const setPlatform = (platform) => {
 };
 
 afterEach(() => {
-  if (originalRuntime === undefined) delete process.env.OPENCHAMBER_RUNTIME;
-  else process.env.OPENCHAMBER_RUNTIME = originalRuntime;
+  if (originalRuntime === undefined) delete process.env.LING_RUNTIME;
+  else process.env.LING_RUNTIME = originalRuntime;
   Object.defineProperty(process, 'platform', {
     value: originalPlatform,
   });
@@ -85,9 +85,9 @@ afterEach(() => {
   }
 
   if (typeof originalBundledOpencodeServerDir === 'string') {
-    process.env.OPENCHAMBER_BUNDLED_OPENCODE_SERVER_DIR = originalBundledOpencodeServerDir;
+    process.env.LING_BUNDLED_OPENCODE_SERVER_DIR = originalBundledOpencodeServerDir;
   } else {
-    delete process.env.OPENCHAMBER_BUNDLED_OPENCODE_SERVER_DIR;
+    delete process.env.LING_BUNDLED_OPENCODE_SERVER_DIR;
   }
 
   Object.defineProperty(process, 'resourcesPath', {
@@ -101,10 +101,10 @@ afterEach(() => {
     delete process.env.WSL_BINARY;
   }
 
-  if (typeof originalOpenChamberWslBinary === 'string') {
-    process.env.OPENCHAMBER_WSL_BINARY = originalOpenChamberWslBinary;
+  if (typeof originalLingWslBinary === 'string') {
+    process.env.LING_WSL_BINARY = originalLingWslBinary;
   } else {
-    delete process.env.OPENCHAMBER_WSL_BINARY;
+    delete process.env.LING_WSL_BINARY;
   }
 });
 
@@ -140,7 +140,7 @@ const createRuntime = (settings, options = {}) => {
 
 // The desktop's bundled OpenCode: the server script staged under Electron's resources folder.
 const createBundledServer = () => {
-  const resourcesPath = createTempDir('openchamber-resources-');
+  const resourcesPath = createTempDir('ling-resources-');
   const directory = path.join(resourcesPath, 'opencode-server');
   fs.mkdirSync(directory);
   const entry = path.join(directory, 'serve.mjs');
@@ -159,9 +159,9 @@ const createExecutable = (prefix) => {
 describe('OpenCode env runtime', () => {
   it.each(['linux', 'darwin', 'win32'])('keeps the bundled server off PATH and OPENCODE_BINARY across relaunch on %s', (platform) => {
     setPlatform(platform);
-    process.env.OPENCHAMBER_RUNTIME = 'desktop';
+    process.env.LING_RUNTIME = 'desktop';
     delete process.env.OPENCODE_BINARY;
-    delete process.env.OPENCHAMBER_BUNDLED_OPENCODE_SERVER_DIR;
+    delete process.env.LING_BUNDLED_OPENCODE_SERVER_DIR;
     const pathBefore = process.env.PATH;
 
     const oldEntry = createBundledServer();
@@ -194,16 +194,16 @@ describe('OpenCode env runtime', () => {
     });
     expect(runtime.resolveManagedOpenCodeLaunchSpec(entry, { allowBundled: false }))
       .toEqual({ binary: entry, args: [], wrapperType: null });
-    const binary = createExecutable('openchamber-plain-opencode-');
+    const binary = createExecutable('ling-plain-opencode-');
     expect(runtime.resolveManagedOpenCodeLaunchSpec(binary)).toEqual({ binary, args: [], wrapperType: null });
   });
 
   it.each(['env', 'settings'])('keeps an explicit desktop %s selection ahead of the bundled server', async (source) => {
-    process.env.OPENCHAMBER_RUNTIME = 'desktop';
+    process.env.LING_RUNTIME = 'desktop';
     delete process.env.OPENCODE_BINARY;
-    delete process.env.OPENCHAMBER_BUNDLED_OPENCODE_SERVER_DIR;
+    delete process.env.LING_BUNDLED_OPENCODE_SERVER_DIR;
     createBundledServer();
-    const binary = createExecutable('openchamber-explicit-opencode-');
+    const binary = createExecutable('ling-explicit-opencode-');
     if (source === 'env') process.env.OPENCODE_BINARY = binary;
     const { runtime, state } = createRuntime(source === 'settings' ? { opencodeBinary: binary } : {});
     await runtime.applyOpencodeBinaryFromSettings({ strict: true });
@@ -213,10 +213,10 @@ describe('OpenCode env runtime', () => {
   });
 
   it('preserves automatic PATH binary export for desktop without a bundled server', () => {
-    process.env.OPENCHAMBER_RUNTIME = 'desktop';
+    process.env.LING_RUNTIME = 'desktop';
     delete process.env.OPENCODE_BINARY;
-    delete process.env.OPENCHAMBER_BUNDLED_OPENCODE_SERVER_DIR;
-    const binary = createExecutable('openchamber-path-opencode-');
+    delete process.env.LING_BUNDLED_OPENCODE_SERVER_DIR;
+    const binary = createExecutable('ling-path-opencode-');
     Object.defineProperty(process, 'resourcesPath', { configurable: true, value: undefined });
     process.env.PATH = path.dirname(binary);
     const { runtime, state } = createRuntime({});
@@ -226,8 +226,8 @@ describe('OpenCode env runtime', () => {
   });
 
   it('searches an explicit PATH without mutating the process environment', () => {
-    const defaultDir = createTempDir('openchamber-default-path-');
-    const explicitDir = createTempDir('openchamber-explicit-path-');
+    const defaultDir = createTempDir('ling-default-path-');
+    const explicitDir = createTempDir('ling-explicit-path-');
     const binary = path.join(explicitDir, process.platform === 'win32' ? 'custom-shell.exe' : 'custom-shell');
     fs.writeFileSync(binary, '#!/bin/sh\nexit 0\n');
     if (process.platform !== 'win32') fs.chmodSync(binary, 0o755);
@@ -240,21 +240,21 @@ describe('OpenCode env runtime', () => {
 
   it('clears AppImage ARGV0 when applying a login-shell env snapshot', () => {
     const previousArgv0 = process.env.ARGV0;
-    process.env.ARGV0 = '/path/to/OpenChamber.AppImage';
-    delete process.env.OPENCHAMBER_ARGV0_TEST_MARKER;
+    process.env.ARGV0 = '/path/to/Ling.AppImage';
+    delete process.env.LING_ARGV0_TEST_MARKER;
     const { runtime, state } = createRuntime({});
     state.cachedLoginShellEnvSnapshot = {
       PATH: '/usr/bin',
       ARGV0: '/leaked/from/shell.AppImage',
-      OPENCHAMBER_ARGV0_TEST_MARKER: '1',
+      LING_ARGV0_TEST_MARKER: '1',
     };
 
     try {
       runtime.applyLoginShellEnvSnapshot();
       expect(process.env.ARGV0).toBeUndefined();
-      expect(process.env.OPENCHAMBER_ARGV0_TEST_MARKER).toBe('1');
+      expect(process.env.LING_ARGV0_TEST_MARKER).toBe('1');
     } finally {
-      delete process.env.OPENCHAMBER_ARGV0_TEST_MARKER;
+      delete process.env.LING_ARGV0_TEST_MARKER;
       if (previousArgv0 === undefined) delete process.env.ARGV0;
       else process.env.ARGV0 = previousArgv0;
     }
@@ -277,7 +277,7 @@ describe('OpenCode env runtime', () => {
   it('keeps shell startup output out of the login-shell snapshot', () => {
     setPlatform('darwin');
     const previousShell = process.env.SHELL;
-    const shell = path.join(createTempDir('openchamber-shell-'), 'zsh');
+    const shell = path.join(createTempDir('ling-shell-'), 'zsh');
     fs.writeFileSync(shell, '#!/bin/sh\n', { mode: 0o755 });
     process.env.SHELL = shell;
     try {
@@ -315,7 +315,7 @@ describe('OpenCode env runtime', () => {
 
   it('clears AppImage ARGV0 even when no login-shell snapshot is available', () => {
     const previousArgv0 = process.env.ARGV0;
-    process.env.ARGV0 = '/path/to/OpenChamber.AppImage';
+    process.env.ARGV0 = '/path/to/Ling.AppImage';
     const { runtime, state } = createRuntime({});
     state.cachedLoginShellEnvSnapshot = null;
 
@@ -329,10 +329,10 @@ describe('OpenCode env runtime', () => {
   });
 
   it.each([
-    '/missing/OpenChamber.app/Contents/Resources/opencode-cli/opencode',
-    'C:\\missing\\OpenChamber\\resources\\opencode-cli\\opencode.exe',
-    '/missing/OpenChamber/resources/opencode-cli/',
-    '"/missing/OpenChamber Canary.app/Contents/Resources/opencode-cli/opencode"',
+    '/missing/Ling.app/Contents/Resources/opencode-cli/opencode',
+    'C:\\missing\\Ling\\resources\\opencode-cli\\opencode.exe',
+    '/missing/Ling/resources/opencode-cli/',
+    '"/missing/Ling Canary.app/Contents/Resources/opencode-cli/opencode"',
   ])('treats a saved path to the CLI older desktop builds shipped as no setting: %s', async (retired) => {
     const { runtime, state } = createRuntime({ opencodeBinary: retired });
     await expect(runtime.applyOpencodeBinaryFromSettings({ strict: true })).resolves.toBeNull();
@@ -354,7 +354,7 @@ describe('OpenCode env runtime', () => {
   });
 
   it('throws a specific error for a configured directory without an executable CLI in strict mode', async () => {
-    const dir = createTempDir('openchamber-opencode-dir-');
+    const dir = createTempDir('ling-opencode-dir-');
     const { runtime } = createRuntime({ opencodeBinary: dir });
 
     await expect(runtime.applyOpencodeBinaryFromSettings({ strict: true })).rejects.toMatchObject({
@@ -364,7 +364,7 @@ describe('OpenCode env runtime', () => {
   });
 
   it('applies a valid configured executable OpenCode binary', async () => {
-    const dir = createTempDir('openchamber-opencode-bin-');
+    const dir = createTempDir('ling-opencode-bin-');
     const binary = path.join(dir, 'opencode');
     fs.writeFileSync(binary, '#!/bin/sh\nexit 0\n');
     fs.chmodSync(binary, 0o755);
@@ -377,7 +377,7 @@ describe('OpenCode env runtime', () => {
   });
 
   it('keeps an env-provided OPENCODE_BINARY when the setting is an empty-string sentinel', async () => {
-    const dir = createTempDir('openchamber-env-opencode-');
+    const dir = createTempDir('ling-env-opencode-');
     const binary = path.join(dir, 'opencode');
     fs.writeFileSync(binary, '#!/bin/sh\nexit 0\n');
     if (process.platform !== 'win32') fs.chmodSync(binary, 0o755);
@@ -391,7 +391,7 @@ describe('OpenCode env runtime', () => {
   });
 
   it('drops a previously applied settings override when the setting is cleared to an empty string', async () => {
-    const dir = createTempDir('openchamber-settings-opencode-');
+    const dir = createTempDir('ling-settings-opencode-');
     const binary = path.join(dir, 'opencode');
     fs.writeFileSync(binary, '#!/bin/sh\nexit 0\n');
     if (process.platform !== 'win32') fs.chmodSync(binary, 0o755);
@@ -419,10 +419,10 @@ describe('OpenCode env runtime', () => {
 
     it('wins over the user setting, the environment and the bundled server', async () => {
       createBundledServer();
-      process.env.OPENCODE_BINARY = createCli('openchamber-env-opencode-');
-      const pinned = createCli('openchamber-pinned-opencode-');
+      process.env.OPENCODE_BINARY = createCli('ling-env-opencode-');
+      const pinned = createCli('ling-pinned-opencode-');
       const { runtime, state } = createRuntime(
-        { opencodeBinary: createCli('openchamber-settings-opencode-') },
+        { opencodeBinary: createCli('ling-settings-opencode-') },
         { readPinnedOpencodeBinary: () => pinned },
       );
 
@@ -433,14 +433,14 @@ describe('OpenCode env runtime', () => {
     });
 
     it('accepts a directory that holds the CLI', async () => {
-      const pinned = createCli('openchamber-pinned-dir-');
+      const pinned = createCli('ling-pinned-dir-');
       const { runtime } = createRuntime({}, { readPinnedOpencodeBinary: () => path.dirname(pinned) });
       await expect(runtime.applyOpencodeBinaryFromSettings({ strict: true })).resolves.toBe(pinned);
     });
 
     it('refuses to start and never falls back when the pinned path is unusable', async () => {
       createBundledServer();
-      const { runtime, state } = createRuntime({ opencodeBinary: createCli('openchamber-settings-opencode-') }, { readPinnedOpencodeBinary: () => '/missing/opencode' });
+      const { runtime, state } = createRuntime({ opencodeBinary: createCli('ling-settings-opencode-') }, { readPinnedOpencodeBinary: () => '/missing/opencode' });
 
       await expect(runtime.applyOpencodeBinaryFromSettings({ strict: true })).rejects.toMatchObject({
         code: 'OPENCODE_BINARY_INVALID',
@@ -452,8 +452,8 @@ describe('OpenCode env runtime', () => {
 
     it('hands resolution back to the usual order once the pin is removed', async () => {
       delete process.env.OPENCODE_BINARY;
-      const pinned = createCli('openchamber-pinned-opencode-');
-      const fromSettings = createCli('openchamber-settings-opencode-');
+      const pinned = createCli('ling-pinned-opencode-');
+      const fromSettings = createCli('ling-settings-opencode-');
       let pin = pinned;
       const { runtime, state } = createRuntime({ opencodeBinary: fromSettings }, { readPinnedOpencodeBinary: () => pin });
 
@@ -465,11 +465,11 @@ describe('OpenCode env runtime', () => {
   });
 
   it('prefers the bundled server over a user-installed OpenCode from PATH', () => {
-    const bundledDir = createTempDir('openchamber-bundled-opencode-');
+    const bundledDir = createTempDir('ling-bundled-opencode-');
     const bundledEntry = path.join(bundledDir, 'serve.mjs');
     fs.writeFileSync(bundledEntry, '');
-    process.env.OPENCHAMBER_BUNDLED_OPENCODE_SERVER_DIR = bundledDir;
-    process.env.PATH = path.dirname(createExecutable('openchamber-path-opencode-'));
+    process.env.LING_BUNDLED_OPENCODE_SERVER_DIR = bundledDir;
+    process.env.PATH = path.dirname(createExecutable('ling-path-opencode-'));
     delete process.env.OPENCODE_BINARY;
     const { runtime, state } = createRuntime({});
 
@@ -478,10 +478,10 @@ describe('OpenCode env runtime', () => {
   });
 
   it('recognizes the bundled server by canonical path', () => {
-    const bundledDir = createTempDir('openchamber-bundled-opencode-');
+    const bundledDir = createTempDir('ling-bundled-opencode-');
     const bundledEntry = path.join(bundledDir, 'serve.mjs');
     fs.writeFileSync(bundledEntry, '');
-    process.env.OPENCHAMBER_BUNDLED_OPENCODE_SERVER_DIR = bundledDir;
+    process.env.LING_BUNDLED_OPENCODE_SERVER_DIR = bundledDir;
     const { runtime } = createRuntime({});
 
     expect(runtime.isBundledOpenCodePath(bundledEntry)).toBe(true);
@@ -489,10 +489,10 @@ describe('OpenCode env runtime', () => {
   });
 
   it('keeps explicit OpenCode binary ahead of the bundled server', () => {
-    const bundledDir = createTempDir('openchamber-bundled-opencode-');
+    const bundledDir = createTempDir('ling-bundled-opencode-');
     fs.writeFileSync(path.join(bundledDir, 'serve.mjs'), '');
-    const explicitBinary = createExecutable('openchamber-explicit-opencode-');
-    process.env.OPENCHAMBER_BUNDLED_OPENCODE_SERVER_DIR = bundledDir;
+    const explicitBinary = createExecutable('ling-explicit-opencode-');
+    process.env.LING_BUNDLED_OPENCODE_SERVER_DIR = bundledDir;
     process.env.OPENCODE_BINARY = explicitBinary;
     const { runtime, state } = createRuntime({});
 
@@ -501,7 +501,7 @@ describe('OpenCode env runtime', () => {
   });
 
   it('resolves the web package bundled OpenCode server only from a built package layout', () => {
-    const root = createTempDir('openchamber-web-pkg-');
+    const root = createTempDir('ling-web-pkg-');
     const builtModuleDir = path.join(root, 'build', 'server', 'lib', 'opencode');
     const builtServerDir = path.join(root, 'build', 'opencode-server');
     fs.mkdirSync(builtModuleDir, { recursive: true });
@@ -523,7 +523,7 @@ describe('OpenCode env runtime', () => {
 
   describe('Linux libc detection for the web package bundled server', () => {
     const createBuiltPackage = () => {
-      const root = createTempDir('openchamber-web-pkg-libc-');
+      const root = createTempDir('ling-web-pkg-libc-');
       const builtModuleDir = path.join(root, 'build', 'server', 'lib', 'opencode');
       const builtServerDir = path.join(root, 'build', 'opencode-server');
       fs.mkdirSync(builtModuleDir, { recursive: true });
@@ -657,10 +657,10 @@ describe('OpenCode env runtime', () => {
 
   it('resolves the bundled OpenCode server from Electron resourcesPath', () => {
     const bundledEntry = createBundledServer();
-    process.env.PATH = createTempDir('openchamber-empty-path-');
-    delete process.env.OPENCHAMBER_BUNDLED_OPENCODE_SERVER_DIR;
+    process.env.PATH = createTempDir('ling-empty-path-');
+    delete process.env.LING_BUNDLED_OPENCODE_SERVER_DIR;
     delete process.env.OPENCODE_BINARY;
-    const emptyHome = createTempDir('openchamber-empty-home-');
+    const emptyHome = createTempDir('ling-empty-home-');
     const { runtime, state } = createRuntime({}, {
       spawnSync: () => ({ status: 1, stdout: '', stderr: '' }),
       homedir: () => emptyHome,
@@ -704,12 +704,12 @@ describe('OpenCode env runtime', () => {
 
   it('bounds every login-shell probe and falls through when one overruns', () => {
     setPlatform('darwin');
-    process.env.PATH = createTempDir('openchamber-empty-path-');
+    process.env.PATH = createTempDir('ling-empty-path-');
     process.env.SHELL = '/bin/zsh';
     delete process.env.OPENCODE_BINARY;
     const shellCalls = [];
     const { runtime, state } = createRuntime({}, {
-      homedir: () => createTempDir('openchamber-empty-home-'),
+      homedir: () => createTempDir('ling-empty-home-'),
       // This machine has a brew-installed opencode at one of the well-known
       // absolute fallbacks; an empty list keeps the fall-through assertion
       // about the probes themselves, not about what the developer installed.
@@ -735,13 +735,13 @@ describe('OpenCode env runtime', () => {
 
   it('bounds every Windows startup probe and falls through when one overruns', () => {
     setPlatform('win32');
-    process.env.LOCALAPPDATA = createTempDir('openchamber-localappdata-');
-    process.env.PATH = createTempDir('openchamber-empty-path-');
-    process.env.SystemRoot = createTempDir('openchamber-empty-systemroot-');
+    process.env.LOCALAPPDATA = createTempDir('ling-localappdata-');
+    process.env.PATH = createTempDir('ling-empty-path-');
+    process.env.SystemRoot = createTempDir('ling-empty-systemroot-');
     delete process.env.OPENCODE_BINARY;
     const calls = [];
     const { runtime, state } = createRuntime({}, {
-      homedir: () => createTempDir('openchamber-empty-home-'),
+      homedir: () => createTempDir('ling-empty-home-'),
       spawnSync: (command, args, options) => {
         calls.push({ command, args, options });
         return { status: null, signal: 'SIGTERM', error: new Error('spawnSync ETIMEDOUT'), stdout: '', stderr: '' };
@@ -761,7 +761,7 @@ describe('OpenCode env runtime', () => {
 
   it('puts the Windows registry PATH before the process PATH and expands only REG_EXPAND_SZ', () => {
     setPlatform('win32');
-    const processPath = createTempDir('openchamber-process-path-');
+    const processPath = createTempDir('ling-process-path-');
     process.env.PATH = processPath;
     process.env.SystemRoot = 'C:\\Windows';
     const machineOutput = [
@@ -789,8 +789,8 @@ describe('OpenCode env runtime', () => {
   it('does not auto-detect the Windows OpenCode desktop app as a CLI', () => {
     setPlatform('win32');
     process.env.OPENCODE_BINARY = createWindowsDesktopInstall('@opencode-aidesktop');
-    process.env.PATH = createTempDir('openchamber-empty-path-');
-    process.env.SystemRoot = createTempDir('openchamber-empty-systemroot-');
+    process.env.PATH = createTempDir('ling-empty-path-');
+    process.env.SystemRoot = createTempDir('ling-empty-systemroot-');
     const { runtime } = createRuntime({}, {
       spawnSync: () => ({ status: 1, stdout: '', stderr: '' }),
     });
@@ -801,10 +801,10 @@ describe('OpenCode env runtime', () => {
   it('skips Windows OpenCode desktop app entries returned by where.exe', () => {
     setPlatform('win32');
     const desktopBinary = createWindowsDesktopInstall('@opencode-aidesktop');
-    const cliBinary = path.join(createTempDir('openchamber-cli-'), 'opencode.exe');
+    const cliBinary = path.join(createTempDir('ling-cli-'), 'opencode.exe');
     fs.writeFileSync(cliBinary, '');
-    process.env.PATH = createTempDir('openchamber-empty-path-');
-    process.env.SystemRoot = createTempDir('openchamber-empty-systemroot-');
+    process.env.PATH = createTempDir('ling-empty-path-');
+    process.env.SystemRoot = createTempDir('ling-empty-systemroot-');
     delete process.env.OPENCODE_BINARY;
     const { runtime, state } = createRuntime({}, {
       spawnSync: () => ({ status: 0, stdout: `${desktopBinary}\r\n${cliBinary}\r\n`, stderr: '' }),
@@ -816,11 +816,11 @@ describe('OpenCode env runtime', () => {
 
   it('rejects WSL settings in strict mode', async () => {
     setPlatform('win32');
-    const dir = createTempDir('openchamber-no-wsl-');
+    const dir = createTempDir('ling-no-wsl-');
     process.env.PATH = dir;
     process.env.SystemRoot = dir;
     process.env.WSL_BINARY = path.join(dir, 'missing-wsl.exe');
-    process.env.OPENCHAMBER_WSL_BINARY = path.join(dir, 'missing-openchamber-wsl.exe');
+    process.env.LING_WSL_BINARY = path.join(dir, 'missing-ling-wsl.exe');
     const { runtime } = createRuntime({ opencodeBinary: 'wsl:/usr/local/bin/opencode' });
 
     await expect(runtime.applyOpencodeBinaryFromSettings({ strict: true })).rejects.toMatchObject({
@@ -830,7 +830,7 @@ describe('OpenCode env runtime', () => {
 
   it('does not auto-detect OpenCode from WSL fallback paths', () => {
     setPlatform('win32');
-    const dir = createTempDir('openchamber-wsl-opencode-');
+    const dir = createTempDir('ling-wsl-opencode-');
     const wslBinary = path.join(dir, 'wsl.exe');
     fs.writeFileSync(wslBinary, '');
     process.env.PATH = dir;
@@ -864,7 +864,7 @@ describe('OpenCode env runtime', () => {
   it('launches Windows cmd shims through cmd call without embedded quotes', () => {
     setPlatform('win32');
     process.env.ComSpec = 'C:\\Windows\\System32\\cmd.exe';
-    const dir = createTempDir('openchamber-opencode-cmd-');
+    const dir = createTempDir('ling-opencode-cmd-');
     const shim = path.join(dir, 'opencode.cmd');
     fs.writeFileSync(shim, '@echo off\r\nexit /b 0\r\n');
     const { runtime } = createRuntime({});
@@ -878,7 +878,7 @@ describe('OpenCode env runtime', () => {
 
   it('resolves an npm-installed OpenCode 2.x cmd shim to its packaged Windows executable', () => {
     setPlatform('win32');
-    const npmDir = createTempDir('openchamber-opencode-npm-v2-');
+    const npmDir = createTempDir('ling-opencode-npm-v2-');
     const shim = path.join(npmDir, 'opencode.cmd');
     const nativeBinary = path.join(npmDir, 'node_modules', '@opencode', 'cli', 'bin', 'opencode.exe');
     fs.mkdirSync(path.dirname(nativeBinary), { recursive: true });
@@ -895,7 +895,7 @@ describe('OpenCode env runtime', () => {
 
   it('resolves npm OpenCode cmd shims to the packaged Windows executable', () => {
     setPlatform('win32');
-    const npmDir = createTempDir('openchamber-opencode-npm-');
+    const npmDir = createTempDir('ling-opencode-npm-');
     const shim = path.join(npmDir, 'opencode.cmd');
     const nativeBinary = path.join(npmDir, 'node_modules', 'opencode-ai', 'bin', 'opencode.exe');
     fs.mkdirSync(path.dirname(nativeBinary), { recursive: true });
@@ -913,12 +913,12 @@ describe('OpenCode env runtime', () => {
 
 describe('resolveGitBinaryForSpawn', () => {
   const originalGitBinary = process.env.GIT_BINARY;
-  const originalOpenChamberGitBinary = process.env.OPENCHAMBER_GIT_BINARY;
+  const originalLingGitBinary = process.env.LING_GIT_BINARY;
   afterEach(() => {
     if (originalGitBinary === undefined) delete process.env.GIT_BINARY;
     else process.env.GIT_BINARY = originalGitBinary;
-    if (originalOpenChamberGitBinary === undefined) delete process.env.OPENCHAMBER_GIT_BINARY;
-    else process.env.OPENCHAMBER_GIT_BINARY = originalOpenChamberGitBinary;
+    if (originalLingGitBinary === undefined) delete process.env.LING_GIT_BINARY;
+    else process.env.LING_GIT_BINARY = originalLingGitBinary;
   });
 
   it.each(['linux', 'darwin'])('uses an executable override on %s and PATH git otherwise', (platform) => {
@@ -926,11 +926,11 @@ describe('resolveGitBinaryForSpawn', () => {
     delete process.env.GIT_BINARY;
     const { runtime } = createRuntime({}, { isExecutable: (candidate) => candidate === '/opt/git/bin/git' });
 
-    process.env.OPENCHAMBER_GIT_BINARY = '/opt/git/bin/git';
+    process.env.LING_GIT_BINARY = '/opt/git/bin/git';
     expect(runtime.resolveGitBinaryForSpawn()).toBe('/opt/git/bin/git');
-    process.env.OPENCHAMBER_GIT_BINARY = '/missing/git';
+    process.env.LING_GIT_BINARY = '/missing/git';
     expect(runtime.resolveGitBinaryForSpawn()).toBe('git');
-    delete process.env.OPENCHAMBER_GIT_BINARY;
+    delete process.env.LING_GIT_BINARY;
     process.env.GIT_BINARY = '/opt/git/bin/git';
     expect(runtime.resolveGitBinaryForSpawn()).toBe('/opt/git/bin/git');
   });
@@ -940,9 +940,9 @@ describe('resolveGitBinaryForSpawn', () => {
     delete process.env.GIT_BINARY;
     const { runtime } = createRuntime({}, { isExecutable: (candidate) => candidate.startsWith('C:\\Git') });
 
-    process.env.OPENCHAMBER_GIT_BINARY = 'C:\\Git\\git.exe';
+    process.env.LING_GIT_BINARY = 'C:\\Git\\git.exe';
     expect(runtime.resolveGitBinaryForSpawn()).toBe('C:\\Git\\git.exe');
-    process.env.OPENCHAMBER_GIT_BINARY = 'C:\\Git\\other.exe';
+    process.env.LING_GIT_BINARY = 'C:\\Git\\other.exe';
     expect(runtime.resolveGitBinaryForSpawn()).toBe('C:\\Git\\git.exe');
   });
 });

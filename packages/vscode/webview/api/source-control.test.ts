@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { hostMessage, location } from './hostMessage.fixture';
 import { beforeEach, describe, test } from 'node:test';
-import type { SourceControlReadContext, SourceControlRepositoryRemote } from '@openchamber/ui/lib/api/types';
+import type { SourceControlReadContext, SourceControlRepositoryRemote } from '@ling/ui/lib/api/types';
 
 const listeners = new EventTarget();
 const messages: Array<{ id: string; type: string; payload?: unknown }> = [];

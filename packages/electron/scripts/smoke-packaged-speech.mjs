@@ -13,7 +13,7 @@ const STT_MODEL = 'whisper-tiny-int8';
 const SENTENCE = 'The quick brown fox jumps over the lazy dog.';
 const EXPECTED_WORDS = ['quick', 'brown', 'fox', 'lazy', 'dog'];
 
-const dictation = path.join(path.resolve(resourcesDir), 'app.asar', 'node_modules', '@openchamber', 'web', 'build', 'server', 'lib', 'dictation');
+const dictation = path.join(path.resolve(resourcesDir), 'app.asar', 'node_modules', '@ling', 'web', 'build', 'server', 'lib', 'dictation');
 const load = (relative) => import(pathToFileURL(path.join(dictation, relative)).href);
 
 const readWav = (wav) => {

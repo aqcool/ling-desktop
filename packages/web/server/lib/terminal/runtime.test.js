@@ -462,7 +462,7 @@ describe('terminal runtime', () => {
 
   it('strips AppImage ARGV0 from PTY child environments', async () => {
     const previousArgv0 = process.env.ARGV0;
-    process.env.ARGV0 = '/path/to/OpenChamber/OpenChamber-1.17.2-linux-x86_64.AppImage';
+    process.env.ARGV0 = '/path/to/Ling/Ling-1.17.2-linux-x86_64.AppImage';
     const harness = createHarness();
     try {
       const response = createResponse();
@@ -501,8 +501,8 @@ describe('terminal runtime', () => {
   });
 
   it('lists available shells and uses the selected shell for create and restart', async () => {
-    const previousShell = process.env.OPENCHAMBER_TERMINAL_SHELL;
-    process.env.OPENCHAMBER_TERMINAL_SHELL = '/bin/zsh';
+    const previousShell = process.env.LING_TERMINAL_SHELL;
+    process.env.LING_TERMINAL_SHELL = '/bin/zsh';
     const executables = new Set(['/bin/zsh', '/bin/bash', '/bin/sh']);
     const harness = createHarness({
       fs: {
@@ -546,8 +546,8 @@ describe('terminal runtime', () => {
         expect(harness.processes[1].args).toEqual(['-l']);
       }
     } finally {
-      if (previousShell === undefined) delete process.env.OPENCHAMBER_TERMINAL_SHELL;
-      else process.env.OPENCHAMBER_TERMINAL_SHELL = previousShell;
+      if (previousShell === undefined) delete process.env.LING_TERMINAL_SHELL;
+      else process.env.LING_TERMINAL_SHELL = previousShell;
       await harness.runtime.shutdown();
     }
   });
@@ -603,9 +603,9 @@ describe('terminal runtime', () => {
   });
 
   it('starts the first Auto shell with login mode before shells without it', async () => {
-    const previousShell = process.env.OPENCHAMBER_TERMINAL_SHELL;
+    const previousShell = process.env.LING_TERMINAL_SHELL;
     const previousUserShell = process.env.SHELL;
-    process.env.OPENCHAMBER_TERMINAL_SHELL = '/bin/sh';
+    process.env.LING_TERMINAL_SHELL = '/bin/sh';
     process.env.SHELL = '/bin/zsh';
     const executables = new Set(['/bin/sh', '/bin/zsh']);
     const harness = createHarness({
@@ -628,8 +628,8 @@ describe('terminal runtime', () => {
       expect(shellOf(harness.processes[1])).toBe('/bin/sh');
       expect(argsOf(harness.processes[1])).toEqual([]);
     } finally {
-      if (previousShell === undefined) delete process.env.OPENCHAMBER_TERMINAL_SHELL;
-      else process.env.OPENCHAMBER_TERMINAL_SHELL = previousShell;
+      if (previousShell === undefined) delete process.env.LING_TERMINAL_SHELL;
+      else process.env.LING_TERMINAL_SHELL = previousShell;
       if (previousUserShell === undefined) delete process.env.SHELL;
       else process.env.SHELL = previousUserShell;
       await harness.runtime.shutdown();
@@ -637,8 +637,8 @@ describe('terminal runtime', () => {
   });
 
   it('falls back to an Auto shell without login mode when none can log in', async () => {
-    const previousShell = process.env.OPENCHAMBER_TERMINAL_SHELL;
-    process.env.OPENCHAMBER_TERMINAL_SHELL = '/bin/sh';
+    const previousShell = process.env.LING_TERMINAL_SHELL;
+    process.env.LING_TERMINAL_SHELL = '/bin/sh';
     const harness = createHarness({
       searchPathFor: (name) => name === 'sh' ? '/bin/sh' : null,
       isExecutable: (candidate) => candidate === '/bin/sh',
@@ -663,8 +663,8 @@ describe('terminal runtime', () => {
       expect(harness.processes[2].args).not.toContain('-l');
       expect(harness.processes[2].args).toContain('-c');
     } finally {
-      if (previousShell === undefined) delete process.env.OPENCHAMBER_TERMINAL_SHELL;
-      else process.env.OPENCHAMBER_TERMINAL_SHELL = previousShell;
+      if (previousShell === undefined) delete process.env.LING_TERMINAL_SHELL;
+      else process.env.LING_TERMINAL_SHELL = previousShell;
       await harness.runtime.shutdown();
     }
   });
@@ -793,7 +793,7 @@ describe('terminal runtime', () => {
     const harness = createHarness({ broadcastUiEvent });
     try {
       await harness.routes.post.get('/api/terminal/create')({ body: { sessionId: 'term-1', cwd: '/repo' } }, createResponse());
-      expect(broadcastUiEvent.mock.calls).toEqual([[{ type: 'openchamber:terminal-sessions-changed', properties: {} }]]);
+      expect(broadcastUiEvent.mock.calls).toEqual([[{ type: 'ling:terminal-sessions-changed', properties: {} }]]);
       harness.processes[0].emitData('last output');
       expect(broadcastUiEvent).toHaveBeenCalledTimes(1);
       harness.processes[0].emitExit(7, 0);

@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { resolveAttachMode } from '@openchamber/sdk';
+import { resolveAttachMode } from '@ling/sdk';
 
 import { useMobileAppActions } from '@/apps/mobileAppContext';
 import { openAppLinkWithConfirmation } from '@/components/chat/appLinkConfirmation';

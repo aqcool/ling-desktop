@@ -68,7 +68,7 @@ with the owner's runtime; the web opens a same-origin popup with
   call settles when the owner answers (`session-opened`), with the owner's
   error when it could not open the session.
 - The panel window's zone layout is its own. It persists placement, zone
-  sizes and its tabs in `openchamber.context-window.v1` (`storage.ts`), never
+  sizes and its tabs in `ling.context-window.v1` (`storage.ts`), never
   in `ui-store`, so `followZonePlacementOfOtherWindows` never carries its
   moves to a main window, and it does not run that follower itself. Shared
   preferences it changes are merged into the stored `ui-store` field by
@@ -80,6 +80,11 @@ with the owner's runtime; the web opens a same-origin popup with
   tabs were shown under, which the return reads. Entries keep comparison
   targets of other worktrees for the live handoff; a restore after a restart
   drops them, as `ui-store` does.
+- The outgoing window saves terminal tab IDs, labels, active selection and
+  server session references for the panel directories. The receiving window
+  restores these before displaying the terminal. The return action and
+  page hide flush the current layout before notifying the owner. Terminal
+  output and preview URLs stay out of the window record.
 - Its `bottom` zone is the center column, where the main window has the
   chat. A surface it has never placed starts there (`panelWindowPlacement`;
   extension surfaces when the catalog lists them, `useContextWindowPanel`);
@@ -96,7 +101,7 @@ with the owner's runtime; the web opens a same-origin popup with
   window showed. A panel window that is not ready, or does not answer within
   `PANEL_REPLY_MS`, is returned from the owner's side and told to close.
 - Closing the panel window ends the mode. Desktop reports it through
-  `openchamber:context-window-closed`; the web checks the popup it holds
+  `ling:context-window-closed`; the web checks the popup it holds
   right after `panel-gone`. The return button sends `panel-returned` first,
   so it is immediate everywhere. A main window that closes takes its panel
   window with it.

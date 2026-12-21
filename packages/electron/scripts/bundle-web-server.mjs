@@ -3,7 +3,7 @@ import path from 'node:path';
 import { parseAst, transformWithEsbuild } from 'vite';
 import { BUNDLED_RUNTIME, RUNTIME, generatedChunk } from './server-build-view.mjs';
 
-const WEB_SERVER_PREFIX = '@openchamber/web/server/';
+const WEB_SERVER_PREFIX = '@ling/web/server/';
 const nonAscii = /[^\x00-\x7f]/;
 const asSpecifier = (file) => `./${file.split(path.sep).join('/')}`;
 

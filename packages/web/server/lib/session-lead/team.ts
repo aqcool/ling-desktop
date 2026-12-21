@@ -7,7 +7,7 @@ import type { TranslatedEvent } from '../event-stream/translate-v2.js';
 import type { createStrategy } from './strategy.js';
 import type { createRoster } from './roster.js';
 import type { WaitingPageChange } from '../opencode/session-runtime.js';
-import type { createPoolRuntime } from '../pools/runtime.js';
+import type { createSquadRuntime } from '../squads/runtime.js';
 import { sessionTokenCount } from '../session-index/index.js';
 import { trackBackground } from './background.js';
 import type { SessionActivityProbe } from '../opencode/session-activity.js';
@@ -22,7 +22,7 @@ const inbox = z.object({
 });
 export interface TeamSources {
   hasLeads?: (() => boolean) | undefined;
-  executing?: ReturnType<typeof createPoolRuntime>['executing'] | undefined;
+  executing?: ReturnType<typeof createSquadRuntime>['executing'] | undefined;
   pendingRequests: () => Readonly<Record<string, PendingRequests>>;
   indexed: (id: string) => IndexedSession | null;
   isQuiet: (id: string) => boolean;
@@ -48,7 +48,7 @@ export function createLeadTeam({ journal, strategy, overview, indexed, ready, is
   const busy = new Map<string, { id: string; parent?: string | undefined }>();
   const held = new Map<string, Set<string>>();
   const internal = new Set<string>();
-  const poolMembers = new Map<string, Map<string, Set<string>>>();
+  const squadMembers = new Map<string, Map<string, Set<string>>>();
   const paths = new Map<string, Set<string>>();
   const branches = new Map<string, Set<string>>();
   const untrack = (key: string) => {
@@ -121,11 +121,11 @@ export function createLeadTeam({ journal, strategy, overview, indexed, ready, is
     const owner = session && !held.has(key) && !internal.has(key) && !isQuiet(key) ? ownerOf(session.parent ?? session.id, key) : null;
     update(key, owner);
   };
-  const poolChanged = (parent: string, delta?: Parameters<typeof overview.syncPools>[1]) => {
+  const squadChanged = (parent: string, delta?: Parameters<typeof overview.syncSquads>[1]) => {
     const owner = ownerOf(parent);
     if (!owner) return null;
-    const { pools, changed } = overview.syncPools(parent, delta);
-    const tracked = poolMembers.get(parent) ?? new Map<string, Set<string>>();
+    const { squads, changed } = overview.syncSquads(parent, delta);
+    const tracked = squadMembers.get(parent) ?? new Map<string, Set<string>>();
     const release = (id: string, remote: Set<string>) => {
       for (const key of tracked.get(id) ?? []) if (!remote.has(key)) {
         forget(key);
@@ -134,28 +134,28 @@ export function createLeadTeam({ journal, strategy, overview, indexed, ready, is
       if (!remote.size) tracked.delete(id);
     };
     if (!delta) {
-      const ids = new Set(pools.map(pool => pool.poolId));
+      const ids = new Set(squads.map(squad => squad.squadId));
       for (const id of tracked.keys()) if (!ids.has(id)) {
         release(id, new Set());
-        update(`pool:${id}`, null);
+        update(`squad:${id}`, null);
       }
     }
-    for (const pool of pools) {
+    for (const squad of squads) {
       const remote = new Set<string>();
-      const attempts = pool.running ? executing?.(pool.poolId) : [];
+      const attempts = squad.running ? executing?.(squad.squadId) : [];
       const clock = !attempts || attempts.some(({ sessionId }) => !sessionId);
       for (const { machine, sessionId } of attempts ?? []) {
         if (!sessionId || !machine) continue;
         const key = `${machine.nodeId}:${sessionId}`;
         remote.add(key);
-        roster?.record(owner, { nodeId: machine.nodeId, name: machine.name, parentSessionId: parent, sessionId, pool: pool.poolId, settled: false });
+        roster?.record(owner, { nodeId: machine.nodeId, name: machine.name, parentSessionId: parent, sessionId, squad: squad.squadId, settled: false });
       }
-      release(pool.poolId, remote);
-      if (remote.size || clock) tracked.set(pool.poolId, remote);
-      update(`pool:${pool.poolId}`, clock ? owner : null);
+      release(squad.squadId, remote);
+      if (remote.size || clock) tracked.set(squad.squadId, remote);
+      update(`squad:${squad.squadId}`, clock ? owner : null);
     }
-    if (tracked.size) poolMembers.set(parent, tracked);
-    else poolMembers.delete(parent);
+    if (tracked.size) squadMembers.set(parent, tracked);
+    else squadMembers.delete(parent);
     return changed ? owner : null;
   };
   const pause = (id: string) => {
@@ -250,8 +250,8 @@ export function createLeadTeam({ journal, strategy, overview, indexed, ready, is
       const key = node ? `${node}:${data.sessionID}` : data.sessionID;
       const owner = ownerOf(key);
       if (owner) {
-        const sender = z.object({ openchamber: z.object({ promptedBy: z.object({ sessionID: z.string() }) }) })
-          .safeParse(data.item.payload?.metadata).data?.openchamber.promptedBy.sessionID;
+        const sender = z.object({ ling: z.object({ promptedBy: z.object({ sessionID: z.string() }) }) })
+          .safeParse(data.item.payload?.metadata).data?.ling.promptedBy.sessionID;
         const peer = sender && sender !== owner && sender !== key && participants.get(key) === owner
           && !node && ownerOf(sender) === owner;
         const db = journal.database();
@@ -271,11 +271,11 @@ export function createLeadTeam({ journal, strategy, overview, indexed, ready, is
     }
     if (node) return;
     const metadata = data.item.payload?.metadata;
-    if (data.item.type === 'synthetic' && metadata?.openchamberLeadAnswer) {
-      const reply = replySchema.safeParse(metadata.openchamberLeadAnswer).data;
+    if (data.item.type === 'synthetic' && metadata?.lingLeadAnswer) {
+      const reply = replySchema.safeParse(metadata.lingLeadAnswer).data;
       if (reply && journal.matches(data.sessionID, data.inboxID, reply)) journal.confirm(data.sessionID, data.inboxID);
     }
-    if (metadata?.source === 'openchamber-strategy') {
+    if (metadata?.source === 'ling-strategy') {
       if (!busy.has(data.sessionID)) internal.add(data.sessionID);
     } else if (internal.delete(data.sessionID)) reconcile(data.sessionID);
   };
@@ -290,7 +290,7 @@ export function createLeadTeam({ journal, strategy, overview, indexed, ready, is
       background?.reconcile();
       for (const key of busy.keys()) reconcile(key);
     }
-    if (id && indexed(id)?.leadDirectory) poolChanged(id);
+    if (id && indexed(id)?.leadDirectory) squadChanged(id);
   };
   const disconnect = () => {
     recovery?.abort();
@@ -303,7 +303,7 @@ export function createLeadTeam({ journal, strategy, overview, indexed, ready, is
     busy.clear();
     held.clear();
     internal.clear();
-    poolMembers.clear();
+    squadMembers.clear();
     paths.clear();
     branches.clear();
     participants.clear();
@@ -332,7 +332,7 @@ export function createLeadTeam({ journal, strategy, overview, indexed, ready, is
       }
       roster?.ready();
       indexChanged();
-      for (const { id } of owners) poolChanged(id);
+      for (const { id } of owners) squadChanged(id);
     } finally {
       if (recovery === controller) {
         recovery = undefined;
@@ -368,7 +368,7 @@ export function createLeadTeam({ journal, strategy, overview, indexed, ready, is
   const activity = (owner: string) => ({
     ...background?.snapshot(owner),
     waitingForHuman: [...held.keys()].filter((key) => ownerOf(key) === owner).length,
-    executing: [...members.get(owner) ?? []].filter((key) => !key.startsWith('job:') && !key.startsWith('pool:')).length,
+    executing: [...members.get(owner) ?? []].filter((key) => !key.startsWith('job:') && !key.startsWith('squad:')).length,
   });
-  return { observe, onInbox, poolChanged, indexChanged, disconnect, recover, dropNode, remotePending, page, ownerOf, forget, background, activity, continuing, isBusy: (key: string) => busy.has(key), isHeld: (key: string) => held.has(key) };
+  return { observe, onInbox, squadChanged, indexChanged, disconnect, recover, dropNode, remotePending, page, ownerOf, forget, background, activity, continuing, isBusy: (key: string) => busy.has(key), isHeld: (key: string) => held.has(key) };
 }

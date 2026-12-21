@@ -13,7 +13,7 @@ import {
 } from './file-download-sink.mjs';
 
 const makeTempDir = async (t) => {
-  const dir = await fsp.mkdtemp(path.join(os.tmpdir(), 'openchamber-dl-sink-'));
+  const dir = await fsp.mkdtemp(path.join(os.tmpdir(), 'ling-dl-sink-'));
   t.after(() => fsp.rm(dir, { recursive: true, force: true }));
   return dir;
 };
@@ -58,7 +58,7 @@ test('streams chunks into a sibling .part file and commits atomically on finish'
   assert.equal(opened.savePath, destination);
 
   assert.equal(fs.existsSync(destination), false);
-  assert.deepEqual(await fsp.readdir(dir), ['.openchamber-dl-0123456789abcdef0123456789abcdef.part']);
+  assert.deepEqual(await fsp.readdir(dir), ['.ling-dl-0123456789abcdef0123456789abcdef.part']);
 
   const first = await sink.write({ ownerId: 7, id: opened.id, chunk: new Uint8Array([1, 2, 3]) });
   const second = await sink.write({ ownerId: 7, id: opened.id, chunk: new Uint8Array([4, 5]) });
@@ -493,7 +493,7 @@ test('cancel and abortAll during a Windows replace retry wait for the retry inst
   const aborting = sink.abort({ ownerId: 13, id: opened.id });
   const quitting = sink.abortAll();
   await new Promise((resolve) => setImmediate(resolve));
-  assert.equal(fs.existsSync(path.join(dir, `.openchamber-dl-${opened.id}.part`)), true);
+  assert.equal(fs.existsSync(path.join(dir, `.ling-dl-${opened.id}.part`)), true);
 
   releaseRetry.resolve();
   assert.equal((await finishing).status, 'ok');

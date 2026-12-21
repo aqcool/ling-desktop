@@ -8,7 +8,7 @@ import { buildServer } from './build-server.mjs';
 
 test('emits server and CLI with declarations, inline source maps and runtime siblings only', async () => {
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'oc-server-build-'));
-  const packageRoot = path.join(directory, 'node_modules', '@openchamber', 'web');
+  const packageRoot = path.join(directory, 'node_modules', '@ling', 'web');
   const output = path.join(packageRoot, 'build');
   try {
     await buildServer(output);
@@ -35,7 +35,7 @@ test('emits server and CLI with declarations, inline source maps and runtime sib
     expect((await fs.stat(path.join(output, 'server/vendor/account-core/index.js'))).isFile()).toBe(true);
     const bareAccountCore = [];
     for (const file of files.filter((name) => name.endsWith('.js') || name.endsWith('.d.ts'))) {
-      if ((await fs.readFile(path.join(output, file), 'utf8')).includes("'@openchamber/account-core'")) bareAccountCore.push(file);
+      if ((await fs.readFile(path.join(output, file), 'utf8')).includes("'@ling/account-core'")) bareAccountCore.push(file);
     }
     expect(bareAccountCore).toEqual([]);
     const map = JSON.parse(await fs.readFile(path.join(output, 'server/index.js.map'), 'utf8'));
@@ -66,13 +66,13 @@ test('emits server and CLI with declarations, inline source maps and runtime sib
       await fs.symlink(directory, stableLink, 'dir');
       await fs.writeFile(path.join(fakeBin, 'systemctl'), '#!/bin/sh\nexit 0\n', { mode: 0o755 });
       await fs.writeFile(path.join(fakeBin, 'loginctl'), '#!/bin/sh\necho Linger=yes\n', { mode: 0o755 });
-      const stableEntry = path.join(stableLink, 'node_modules', '@openchamber', 'web', 'bin', 'cli.js');
+      const stableEntry = path.join(stableLink, 'node_modules', '@ling', 'web', 'bin', 'cli.js');
       const startup = spawnSync(process.execPath, [stableEntry, 'startup', 'enable', '--api-only', '--json'], {
         encoding: 'utf8',
         env: { HOME: home, PATH: `${fakeBin}:${process.env.PATH}`, USER: 'test' },
       });
       expect(startup.status, startup.stderr).toBe(0);
-      const unit = await fs.readFile(path.join(home, '.config', 'systemd', 'user', 'openchamber.service'), 'utf8');
+      const unit = await fs.readFile(path.join(home, '.config', 'systemd', 'user', 'ling.service'), 'utf8');
       expect(unit).toContain(`"${stableEntry}"`);
     }
     const result = spawnSync(process.execPath, ['--input-type=module', '-e', `

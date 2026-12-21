@@ -11,8 +11,8 @@ const deliver = (frame, notify, ready) => {
   if (!body) return;
   let event;
   try { event = JSON.parse(body); } catch { return; }
-  if (event?.type === 'openchamber:notification-stream-ready') ready();
-  if (event?.type !== 'openchamber:notification' || event.properties?.toastOnly) return;
+  if (event?.type === 'ling:notification-stream-ready') ready();
+  if (event?.type !== 'ling:notification' || event.properties?.toastOnly) return;
   notify(normalizeNotificationInput(event.properties));
 };
 

@@ -35,7 +35,7 @@ interface IntegrationDependencies {
 
 const NO_DETAILS: IntegrateConflictDetails = { statusPorcelain: '', unmergedFiles: [], diff: '', currentPatchMeta: '', currentPatch: '' };
 
-const LOCK_FILE = 'openchamber-integrate.lock';
+const LOCK_FILE = 'ling-integrate.lock';
 
 const stdoutText = (result: GitCommandResult) => String(result.stdout || '').trim();
 const stderrText = (result: GitCommandResult) => String(result.stderr || result.message || '').trim();

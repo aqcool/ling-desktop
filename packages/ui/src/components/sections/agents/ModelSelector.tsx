@@ -310,7 +310,7 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
                                 <span className="typography-meta text-muted-foreground">{isUnavailable ? t('common.unavailable') : t('common.loading')}</span>
                             </>
                         ) : isAutoSelected ? (
-                            <Icon name="openchamber" className="h-3.5 w-3.5 flex-shrink-0" />
+                            <Icon name="ling" className="h-3.5 w-3.5 flex-shrink-0" />
                         ) : providerId ? (
                             <ProviderLogo providerId={providerId} className="h-3.5 w-3.5 flex-shrink-0" />
                         ) : (
@@ -361,7 +361,7 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
                 ) : (
                     <>
                         {isAutoSelected
-                            ? <Icon name="openchamber" className="size-4 flex-shrink-0" />
+                            ? <Icon name="ling" className="size-4 flex-shrink-0" />
                             : providerId
                                 ? <ProviderLogo providerId={providerId} className="size-[17px] flex-shrink-0" />
                                 : <Icon name="pencil-ai" className="size-4 flex-shrink-0 text-muted-foreground" />}

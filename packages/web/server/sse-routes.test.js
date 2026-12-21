@@ -140,7 +140,7 @@ describe('local SSE routes', () => {
       expect(res.getHeader('connection')).toBe('keep-alive');
       expect(res.getHeader('x-accel-buffering')).toBe('no');
       expect(res.flushed).toBe(true);
-      expect(res.body).toContain('openchamber:notification-stream-ready');
+      expect(res.body).toContain('ling:notification-stream-ready');
       expect(clients.has(res)).toBe(true);
       expect(vi.getTimerCount()).toBe(1);
       expect(res.bodyFlushCount).toBe(1);
@@ -161,18 +161,18 @@ describe('local SSE routes', () => {
     }
   });
 
-  it('serves OpenChamber SSE with nginx-safe headers', async () => {
+  it('serves Ling SSE with nginx-safe headers', async () => {
     const { app, getRoute } = createRouteRegistry();
     const clients = new Set();
 
     registerScheduledTaskRoutes(app, {
-      getOpenChamberEventClients: () => clients,
+      getLingEventClients: () => clients,
       writeSseEvent(res, payload) {
         res.write(`data: ${JSON.stringify(payload)}\n\n`);
       },
     });
 
-    const handler = getRoute('GET', '/api/openchamber/events');
+    const handler = getRoute('GET', '/api/ling/events');
     const req = createMockRequest();
     const res = createMockResponse();
 
@@ -184,7 +184,7 @@ describe('local SSE routes', () => {
     expect(res.getHeader('connection')).toBe('keep-alive');
     expect(res.getHeader('x-accel-buffering')).toBe('no');
     expect(res.flushed).toBe(true);
-    expect(res.body).toContain('openchamber:event-stream-ready');
+    expect(res.body).toContain('ling:event-stream-ready');
     expect(clients.has(res)).toBe(true);
 
     req.emit('close');
@@ -194,7 +194,7 @@ describe('local SSE routes', () => {
   it('starts a paired hub\'s tool view with the pages its session waits on, and no other stream with any', async () => {
     const { app, getRoute } = createRouteRegistry();
     registerScheduledTaskRoutes(app, {
-      getOpenChamberEventClients: () => new Set(),
+      getLingEventClients: () => new Set(),
       writeSseEvent(res, payload) {
         res.write(`data: ${JSON.stringify(payload)}\n\n`);
       },
@@ -210,25 +210,25 @@ describe('local SSE routes', () => {
       return JSON.parse(res.body.split('\n\n')[0].slice('data: '.length)).properties;
     };
 
-    const view = await readyOf('/api/openchamber/sessions/:toolSession/tool-events', (req) => {
+    const view = await readyOf('/api/ling/sessions/:toolSession/tool-events', (req) => {
       req.params.toolSession = 'ses_abcdefgh1';
       markHubRequest(req, 'hub-a');
     });
     expect(view.pages).toEqual([{ id: 'call_1', title: 'API token' }]);
-    expect((await readyOf('/api/openchamber/events')).pages).toBeUndefined();
+    expect((await readyOf('/api/ling/events')).pages).toBeUndefined();
   });
 
-  it('beats the OpenChamber SSE at the interval the client asks for, held between 15 and 30 s', async () => {
+  it('beats the Ling SSE at the interval the client asks for, held between 15 and 30 s', async () => {
     vi.useFakeTimers();
     try {
       const { app, getRoute } = createRouteRegistry();
       registerScheduledTaskRoutes(app, {
-        getOpenChamberEventClients: () => new Set(),
+        getLingEventClients: () => new Set(),
         writeSseEvent(res, payload) {
           res.write(`data: ${JSON.stringify(payload)}\n\n`);
         },
       });
-      const handler = getRoute('GET', '/api/openchamber/events');
+      const handler = getRoute('GET', '/api/ling/events');
       const beatsInFiveMinutes = async (heartbeat) => {
         const req = createMockRequest();
         req.query = heartbeat === undefined ? {} : { heartbeat };
@@ -236,7 +236,7 @@ describe('local SSE routes', () => {
         await handler(req, res);
         vi.advanceTimersByTime(300_000);
         req.emit('close');
-        return res.body.split('openchamber:heartbeat').length - 1;
+        return res.body.split('ling:heartbeat').length - 1;
       };
 
       // No parameter is a client built before it: the old 25 s.

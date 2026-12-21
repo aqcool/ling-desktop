@@ -19,7 +19,7 @@ from round_io import require
 
 
 HOME = io.ROOT / "rounds"
-WORKFLOW = Path(".openchamber/workflows/pr-triage.js")
+WORKFLOW = Path(".ling/workflows/pr-triage.js")
 AGENTS = {"Sweep", "Verdict", "Fix", "Review", "Apply"}
 LIGHT = {"Sweep", "Inspect", "Verdict", "Review"}
 EDIT = {"Prepare", "Fix", "Apply", "Validate", "Check"}

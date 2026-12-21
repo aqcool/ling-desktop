@@ -145,7 +145,7 @@ describe('queue descendant activity', () => {
 
 describe('working children', () => {
   const running = { type: 'running' };
-  const link = (parentID) => ({ openchamber: { kind: 'workflow-agent', parentID } });
+  const link = (parentID) => ({ ling: { kind: 'workflow-agent', parentID } });
   // `children` is what OpenCode lists for `?parentID=root`; `sessions` answers single reads.
   const probeWith = ({ children = [], sessions = {} }) => createSessionActivityProbe({
     buildOpenCodeUrl: (route) => `http://opencode.test${route}`,

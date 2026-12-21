@@ -1,5 +1,5 @@
 {
-  "name": "@openchamber/example-tracker-provider",
+  "name": "@ling/example-tracker-provider",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -65,6 +65,6 @@
     }
   },
   "dependencies": {
-    "@openchamber/sdk": "workspace:*"
+    "@ling/sdk": "workspace:*"
   }
 }

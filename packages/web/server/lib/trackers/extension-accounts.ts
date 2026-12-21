@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 
 import { z } from 'zod';
 
-import { TRACKER_PROVIDER_HEALTH_REASON_MAX } from '@openchamber/sdk';
+import { TRACKER_PROVIDER_HEALTH_REASON_MAX } from '@ling/sdk';
 
 import { TrackerRouteError } from './route-error.js';
 import type { TrackerOAuthTarget } from './extension-oauth.js';

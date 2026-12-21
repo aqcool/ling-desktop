@@ -1,21 +1,32 @@
 import React from 'react';
-
-import { useSpinnerPhase } from '@/hooks/useDurationTicker';
+import type { IconName } from '@/components/icon/icons';
+import { iconSpriteData } from '@/components/icon/sprite';
+import { ClockPausedContext } from '@/hooks/clockPausedContext';
 import { cn } from '@/lib/utils';
 
-const COLUMNS = 2;
-const ROWS = 4;
-const DOTS = COLUMNS * ROWS;
+const activityIcons = {
+  running: 'record-circle',
+  workflow: 'flow-chart',
+  subagent: 'robot-2',
+  shell: 'terminal',
+  image: 'image',
+  pullRequest: 'git-pull-request',
+  extensionWait: 'timer',
+  projectAction: 'pulse',
+  question: 'question',
+  permission: 'shield',
+} as const satisfies Record<string, IconName>;
 
-const dot = (index: number) => `M${(index % COLUMNS) * 4} ${(ROWS - 1 - Math.floor(index / COLUMNS)) * 3}h2v2h-2z`;
-const LIT = Array.from({ length: DOTS + 1 }, (_, count) => Array.from({ length: count }, (_, index) => dot(index)).join(''));
+export type Activity = keyof typeof activityIcons;
 
-export const ProgressGlyph: React.FC<{ className?: string }> = ({ className }) => {
-  const lit = useSpinnerPhase(true, DOTS + 1, true);
+export const ProgressGlyph: React.FC<{ state: Activity; className?: string }> = ({ state, className }) => {
+  const paused = React.useContext(ClockPausedContext);
+  // Expose Kubai's named layers to CSS. A sprite <use> hides them in a shadow tree.
+  const markup = iconSpriteData[activityIcons[state]];
   return (
-    <svg viewBox="-3 0 12 12" className={cn('size-3 shrink-0', className)} data-progress-glyph="" aria-hidden="true">
-      <path d={LIT[DOTS]} fill="currentColor" opacity="0.25" />
-      <path d={LIT[lit]} fill="currentColor" />
+    <svg viewBox="0 0 24 24" className={cn('size-3 shrink-0', className)}
+      data-progress-glyph={state} data-paused={paused ? '' : undefined} aria-hidden="true">
+      <g data-kubai-motion="" dangerouslySetInnerHTML={{ __html: markup }} />
     </svg>
   );
 };

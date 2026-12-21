@@ -13,7 +13,7 @@ const serverServiceStatusSchema = z.object({
 export type DesktopServerServiceStatus = z.infer<typeof serverServiceStatusSchema>;
 
 export const isDesktopServerServiceActive = (): boolean => (
-  typeof window !== 'undefined' && window.__OPENCHAMBER_SERVER_SERVICE__ === true && isDesktopLocalOriginActive()
+  typeof window !== 'undefined' && window.__LING_SERVER_SERVICE__ === true && isDesktopLocalOriginActive()
 );
 
 const available = () => canUseElectronDesktopIPC() && isDesktopServerServiceActive();

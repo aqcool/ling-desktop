@@ -1,5 +1,5 @@
 import { TASK_DUE_SLACK_MS, computeNextRunAt } from './next-run.js';
-import { controlErrorFields } from '../openchamber-control/error.js';
+import { controlErrorFields } from '../ling-control/error.js';
 import type { ScheduledTask, ScheduledTaskStore } from '../projects/contracts.js';
 import type { readProcessInstance as readProcessInstanceDefault } from './process-instance.js';
 

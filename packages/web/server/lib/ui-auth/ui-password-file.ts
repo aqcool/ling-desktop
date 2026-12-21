@@ -13,7 +13,7 @@ export async function resolveStartupUiPassword(
 ): Promise<string | null> {
   if (uiPasswordFile === undefined) return isString(uiPassword) ? uiPassword : envPassword ?? null;
   if (!uiPasswordFile.trim()) {
-    throw new Error('OPENCHAMBER_UI_PASSWORD_FILE must name a readable password file.');
+    throw new Error('LING_UI_PASSWORD_FILE must name a readable password file.');
   }
 
   let password: string;
@@ -26,11 +26,11 @@ export async function resolveStartupUiPassword(
       await file.close();
     }
   } catch {
-    throw new Error('OPENCHAMBER_UI_PASSWORD_FILE must name a readable password file.');
+    throw new Error('LING_UI_PASSWORD_FILE must name a readable password file.');
   }
 
   if (!password) {
-    throw new Error('OPENCHAMBER_UI_PASSWORD_FILE contains a blank password.');
+    throw new Error('LING_UI_PASSWORD_FILE contains a blank password.');
   }
   return password;
 }

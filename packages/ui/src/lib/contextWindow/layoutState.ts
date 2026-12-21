@@ -14,7 +14,7 @@ import {
 import { sanitizeContextPanelByDirectory } from '@/stores/ui/contextPanelState';
 import type { ContextPanelDirectoryState } from '@/stores/ui/types';
 
-export const CONTEXT_WINDOW_STATE_KEY = 'openchamber.context-window.v1';
+export const CONTEXT_WINDOW_STATE_KEY = 'ling.context-window.v1';
 
 const MAX_PANELS = 8;
 
@@ -24,7 +24,27 @@ export type ContextWindowPlacement = Partial<Record<ContextPanelMode, ContextZon
 
 export type ContextWindowSizes = Partial<Record<ContextZone, number>>;
 
+// Transfer session references only. PTY output and preview URLs stay out of shared storage.
+const terminalGroups = z.array(z.object({
+  directory: z.string().min(1),
+  activeTabId: z.string().nullable(),
+  tabs: z.array(z.object({
+    id: z.string().min(1),
+    terminalSessionId: z.string().nullable(),
+    mode: z.enum(['interactive', 'command']).optional(),
+    lifecycle: z.enum(['idle', 'starting', 'running', 'stopping', 'exited']),
+    label: z.string(),
+    iconKey: z.string().nullable(),
+    createdAt: z.number(),
+    purpose: z.discriminatedUnion('type', [
+      z.object({ type: z.literal('terminal') }),
+      z.object({ type: z.literal('project-action'), actionId: z.string(), executionId: z.string().nullable(), agentSessionId: z.string().optional() }),
+    ]),
+  })).min(1),
+}));
+
 export type ContextWindowPanelEntry = {
+  terminals?: z.infer<typeof terminalGroups>;
   byDirectory: ContextPanels;
   placement: ContextWindowPlacement;
   touchedAt: number;
@@ -64,6 +84,7 @@ export const sizesSchema = entriesSchema.transform((entries) => {
 export const contextPanelsSchema = z.unknown().transform((value) => sanitizeContextPanelByDirectory(value));
 
 const panelEntrySchema = z.object({
+  terminals: terminalGroups.optional().catch(undefined),
   byDirectory: contextPanelsSchema,
   placement: placementSchema,
   touchedAt: z.number().finite().catch(0),

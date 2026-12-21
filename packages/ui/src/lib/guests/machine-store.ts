@@ -5,7 +5,7 @@ import { formatMessage, useI18nStore } from '@/lib/i18n';
 import { machinePathOf, nodeIdOfLocation } from '@/lib/locations/location';
 import { useNodeMark, useNodesStore } from '@/lib/locations/nodes-store';
 import { isVSCodeRuntime } from '@/lib/desktop';
-import { subscribeOpenchamberEvents } from '@/lib/openchamberEvents';
+import { subscribeLingEvents } from '@/lib/lingEvents';
 import { captureRuntimeInstance, subscribeRuntimeEndpointWillChange } from '@/lib/runtime-switch';
 import type { ContextSurfaceDescriptor } from '@/lib/surfaces/registry';
 import { machinePluginMode, machinePluginOf, pluginIdFromMode, pluginModeFromId, type PluginContextPanelMode } from '@/lib/surfaces/modes';
@@ -108,7 +108,7 @@ const watches = new Map<string, { watchers: number; stop: () => void }>();
 const watchMachineGuests = (nodeId: string): (() => void) => {
   const watch = watches.get(nodeId) ?? {
     watchers: 0,
-    stop: subscribeOpenchamberEvents((event) => {
+    stop: subscribeLingEvents((event) => {
       const ofMachine = event.type === 'node-guests-changed' || event.type === 'node-queue-stream';
       if (event.type === 'event-stream-ready' || (ofMachine && event.nodeId === nodeId)) void readMachineGuests(nodeId);
     }),

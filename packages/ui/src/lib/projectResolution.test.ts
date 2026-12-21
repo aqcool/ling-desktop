@@ -7,7 +7,7 @@ import { getSafeStorage } from '@/stores/utils/safeStorage';
 import { useSpacesStore } from './spaces/spaces-store';
 
 const projects = [
-  { id: 'openchamber', path: '/workspace/openchamber', label: 'OpenChamber' },
+  { id: 'ling', path: '/workspace/ling', label: 'Ling' },
 ];
 
 describe('resolveProjectForSessionDirectory', () => {
@@ -20,26 +20,26 @@ describe('resolveProjectForSessionDirectory', () => {
 
   test('matches a project or worktree only at a path segment boundary', () => {
     const worktrees = new Map([
-      ['/workspace/openchamber', [{ path: '/worktrees/feature', projectDirectory: '/workspace/openchamber', branch: 'feature', label: 'feature' }]],
+      ['/workspace/ling', [{ path: '/worktrees/feature', projectDirectory: '/workspace/ling', branch: 'feature', label: 'feature' }]],
     ]);
-    expect(resolveProjectForSessionDirectory(projects, worktrees, '/workspace/openchamber')).toEqual(projects[0]);
-    expect(resolveProjectForSessionDirectory(projects, worktrees, '/workspace/openchamber/packages/ui')).toEqual(projects[0]);
-    expect(resolveProjectForSessionDirectory(projects, worktrees, '/workspace/openchamber-other')).toBeNull();
+    expect(resolveProjectForSessionDirectory(projects, worktrees, '/workspace/ling')).toEqual(projects[0]);
+    expect(resolveProjectForSessionDirectory(projects, worktrees, '/workspace/ling/packages/ui')).toEqual(projects[0]);
+    expect(resolveProjectForSessionDirectory(projects, worktrees, '/workspace/ling-other')).toBeNull();
     expect(resolveProjectForSessionDirectory(projects, worktrees, '/worktrees/feature/src')).toEqual(projects[0]);
     expect(resolveProjectForSessionDirectory(projects, worktrees, '/worktrees/feature-2')).toBeNull();
   });
 
   test('resolves a sibling worktree to its registered project', () => {
     const worktrees = new Map([
-      ['/workspace/openchamber', [{
-        path: '/workspace/openchamber-feature',
-        projectDirectory: '/workspace/openchamber',
+      ['/workspace/ling', [{
+        path: '/workspace/ling-feature',
+        projectDirectory: '/workspace/ling',
         branch: 'feature',
         label: 'feature',
       }]],
     ]);
 
-    expect(resolveProjectForSessionDirectory(projects, worktrees, '/workspace/openchamber-feature')).toEqual(projects[0]);
+    expect(resolveProjectForSessionDirectory(projects, worktrees, '/workspace/ling-feature')).toEqual(projects[0]);
   });
 
   test('prefers registered worktree ownership over a containing project', () => {
@@ -65,9 +65,9 @@ describe('resolveProjectForSessionDirectory', () => {
     const initial = useSpacesStore.getState();
     try {
       // Unknown space: no project, rather than a guess from the path.
-      expect(resolveProjectForSessionDirectory(projects, new Map(), `/spaces/${space}/openchamber/src`)).toBeNull();
-      useSpacesStore.setState({ spaces: new Map([[space, { id: space, name: 'quick-falcon', state: 'complete', projectDirectory: '/workspace/openchamber', directory: `/spaces/${space}/openchamber` }]]) });
-      expect(resolveProjectForSessionDirectory(projects, new Map(), `/spaces/${space}/openchamber/src`)).toEqual(projects[0]);
+      expect(resolveProjectForSessionDirectory(projects, new Map(), `/spaces/${space}/ling/src`)).toBeNull();
+      useSpacesStore.setState({ spaces: new Map([[space, { id: space, name: 'quick-falcon', state: 'complete', projectDirectory: '/workspace/ling', directory: `/spaces/${space}/ling` }]]) });
+      expect(resolveProjectForSessionDirectory(projects, new Map(), `/spaces/${space}/ling/src`)).toEqual(projects[0]);
     } finally {
       useSpacesStore.setState(initial, true);
     }
@@ -77,7 +77,7 @@ describe('resolveProjectForSessionDirectory', () => {
 describe('a checkout integration opened', () => {
   const home = { id: 'home', path: '/Users/elfy' };
   const app = { id: 'app', path: '/Users/elfy/app' };
-  const checkout = '/Users/elfy/.config/openchamber/tmp/oc-integrate-x';
+  const checkout = '/Users/elfy/.config/ling/tmp/oc-integrate-x';
 
   afterEach(() => {
     for (const projectPath of [app.path, '/Users/elfy/app/packages/ui']) publishIntegrateCheckouts(projectPath, app.path, []);
@@ -85,11 +85,11 @@ describe('a checkout integration opened', () => {
 
   test('is remembered for the next load of this server only', () => {
     publishIntegrateCheckouts(app.path, app.path, [checkout]);
-    const stored = JSON.parse(getSafeStorage().getItem('oc.integrateCheckouts.v1') ?? '{}');
+    const stored = JSON.parse(getSafeStorage().getItem('ling.integrateCheckouts.v1') ?? '{}');
     expect(Object.values(stored)).toEqual([{ [app.path]: { repositoryRoot: app.path, paths: [checkout] } }]);
     expect(findIntegrateCheckout(`${checkout}/src`)?.path).toBe(checkout);
     publishIntegrateCheckouts(app.path, app.path, []);
-    expect(getSafeStorage().getItem('oc.integrateCheckouts.v1')).toBe('{}');
+    expect(getSafeStorage().getItem('ling.integrateCheckouts.v1')).toBe('{}');
   });
 
   test('belongs to its repository\'s project and is not a listed worktree', () => {
@@ -116,7 +116,7 @@ describe('a checkout integration opened', () => {
 
   test('keeps what another window stored for another project', () => {
     publishIntegrateCheckouts(app.path, app.path, [checkout]);
-    const key = 'oc.integrateCheckouts.v1';
+    const key = 'ling.integrateCheckouts.v1';
     const stored = JSON.parse(getSafeStorage().getItem(key) ?? '{}');
     const other = { repositoryRoot: '/Users/elfy/other', paths: ['/tmp/oc-integrate-y'] };
     for (const runtime of Object.keys(stored)) stored[runtime]['/Users/elfy/other'] = other;

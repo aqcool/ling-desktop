@@ -72,19 +72,19 @@ describe('relay service passive hosting', () => {
     service.registerRoutes(app, server);
     try {
       await new Promise(resolve => server.once('listening', resolve));
-      const enable = () => fetch(`http://127.0.0.1:${server.address().port}/api/openchamber/relay/enable`, {
+      const enable = () => fetch(`http://127.0.0.1:${server.address().port}/api/ling/relay/enable`, {
         method: 'POST', headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ relayUrl: 'ws://127.0.0.1:2/ws' }),
       });
-      vi.stubEnv('OPENCHAMBER_ENTERPRISE_MODE', '1');
-      vi.stubEnv('OPENCHAMBER_RELAY_URL', 'ws://127.0.0.1:1/ws');
+      vi.stubEnv('LING_ENTERPRISE_MODE', '1');
+      vi.stubEnv('LING_RELAY_URL', 'ws://127.0.0.1:1/ws');
       const denied = await enable();
       expect(denied.status).toBe(403);
       expect(await denied.json()).toMatchObject({ code: 'enterprise_mode' });
       expect(getSettings()).toBe(before);
       expect(hostLock.forceClaim).not.toHaveBeenCalled();
-      vi.stubEnv('OPENCHAMBER_ENTERPRISE_MODE', '0');
-      vi.stubEnv('OPENCHAMBER_RELAY_URL', '');
+      vi.stubEnv('LING_ENTERPRISE_MODE', '0');
+      vi.stubEnv('LING_RELAY_URL', '');
       expect((await enable()).status).toBe(200);
       expect(getSettings().privateRelay.relayUrl).toBe('ws://127.0.0.1:2/ws');
     } finally {
@@ -113,9 +113,9 @@ describe('relay service passive hosting', () => {
     }
   });
 
-  it('in enterprise mode runs only on a relay pinned by OPENCHAMBER_RELAY_URL', async () => {
-    process.env.OPENCHAMBER_ENTERPRISE_MODE = '1';
-    delete process.env.OPENCHAMBER_RELAY_URL;
+  it('in enterprise mode runs only on a relay pinned by LING_RELAY_URL', async () => {
+    process.env.LING_ENTERPRISE_MODE = '1';
+    delete process.env.LING_RELAY_URL;
     const blocked = makeService();
     try {
       await blocked.service.startIfEnabled();
@@ -127,7 +127,7 @@ describe('relay service passive hosting', () => {
       await expect(blocked.service.ensureEnabledForPairing()).rejects.toMatchObject({ statusCode: 403 });
       expect(blocked.hostLock.forceClaim).not.toHaveBeenCalled();
 
-      process.env.OPENCHAMBER_RELAY_URL = 'wss://relay.company.test/ws';
+      process.env.LING_RELAY_URL = 'wss://relay.company.test/ws';
       const own = makeService();
       try {
         const candidate = await own.service.ensureEnabledForPairing();
@@ -138,8 +138,8 @@ describe('relay service passive hosting', () => {
       }
     } finally {
       blocked.service.stop();
-      delete process.env.OPENCHAMBER_ENTERPRISE_MODE;
-      delete process.env.OPENCHAMBER_RELAY_URL;
+      delete process.env.LING_ENTERPRISE_MODE;
+      delete process.env.LING_RELAY_URL;
     }
   });
 
@@ -151,11 +151,11 @@ describe('relay service passive hosting', () => {
       expect(route).toMatchObject({ type: 'relay', relayUrl: 'wss://relay.example.test/ws', serverId: await service.getServerId() });
       expect(route.hostEncPubJwk).toMatchObject({ kty: 'EC' });
       expect((await service.getStatus()).state).toBe('disabled');
-      process.env.OPENCHAMBER_ENTERPRISE_MODE = '1';
-      delete process.env.OPENCHAMBER_RELAY_URL;
+      process.env.LING_ENTERPRISE_MODE = '1';
+      delete process.env.LING_RELAY_URL;
       expect(await service.getRouteCandidate()).toBeNull();
     } finally {
-      delete process.env.OPENCHAMBER_ENTERPRISE_MODE;
+      delete process.env.LING_ENTERPRISE_MODE;
       service.stop();
     }
   });

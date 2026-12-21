@@ -45,7 +45,7 @@ Hafıza, ajanların oturumlar arasında kendileri için tuttuklarıdır: düzelt
 
 Bir girdiyi okuduğunuz yerde düzenleyebilir veya menüsünden unutturabilirsiniz. **Toparla**, bir ajanın her girdiyi projeyle karşılaştırdığı, kopyaları birleştirdiği, eskiyenleri yeniden yazdığı ve neyi değiştirdiğini bildirdiği bir oturum başlatır. Ajana verilen bir talimat gibi okunan bir girdi saklanır ama oturumlara söylenenlerin dışında tutulur ve sekme onu bir uyarıyla gösterir.
 
-Hafıza varsayılan olarak kapalıdır. **Ayarlar → Genel → OpenChamber Araçları** bölümünde **Agent hafıza aracı** ile açın; yeniden kapatmak sekmeyi gizler ve oturumlara listeyi vermeyi durdurur. Proje bilgisi aracı gibi, OpenChamber'ın kendi OpenCode sunucusunu gerektirir.
+Hafıza varsayılan olarak kapalıdır. **Ayarlar → Genel → ling Araçları** bölümünde **Agent hafıza aracı** ile açın; yeniden kapatmak sekmeyi gizler ve oturumlara listeyi vermeyi durdurur. Proje bilgisi aracı gibi, ling'ın kendi OpenCode sunucusunu gerektirir.
 
 ## Silme ve geri alma
 
@@ -59,11 +59,11 @@ Bir ajan bir notu veya yapılacak öğesini bir plana bağlayabilir ve bir yapı
 
 Bir ajan, oturumunun ait olduğu proje üzerinde çalışır; worktree'ler de buna dahildir. Siz bir not veya plan içinde yazarken ajan onu değiştirirse, sizin yazdıklarınız ajanın değişikliğinin üzerine kaydedilir. Ajanlardan, tamamen değiştirdikleri bir not veya planla birlikte okudukları metni de göndermeleri istenir; metin o arada değiştiyse yazma reddedilir ve ajan onu yeniden okur.
 
-Araç varsayılan olarak açıktır. **Ayarlar → Genel → OpenChamber Araçları** bölümünde **Proje bilgisi aracı** ile kapatın. Diğer OpenChamber araçları gibi yalnızca OpenChamber kendi OpenCode sunucusunu çalıştırdığında bulunur; harici bir sunucuyla veya VS Code eklentisinde yoktur.
+Araç varsayılan olarak açıktır. **Ayarlar → Genel → ling Araçları** bölümünde **Proje bilgisi aracı** ile kapatın. Diğer ling araçları gibi yalnızca ling kendi OpenCode sunucusunu çalıştırdığında bulunur; harici bir sunucuyla veya VS Code eklentisinde yoktur.
 
 ## Notları ve yapılacakları depoda tutmak
 
-Notlar ve yapılacaklar bu makinede OpenChamber'ın kendi verilerine kaydedilir. Onları Git üzerinden eşitlemek için **Ayarlar → Projeler** sayfasını açın, projeyi seçin ve Genel sekmesinde **Notları ve yapılacakları depoda tut** seçeneğini açın. Bundan sonra `.openchamber/notes-todos.json` dosyasına kaydedilirler; bu dosyayı diğer dosyalar gibi commit edin. Seçenek yalnızca bu makine için geçerlidir, bu yüzden dosyayı kullanacak her makinede açın.
+Notlar ve yapılacaklar bu makinede ling'ın kendi verilerine kaydedilir. Onları Git üzerinden eşitlemek için **Ayarlar → Projeler** sayfasını açın, projeyi seçin ve Genel sekmesinde **Notları ve yapılacakları depoda tut** seçeneğini açın. Bundan sonra `.ling/notes-todos.json` dosyasına kaydedilirler; bu dosyayı diğer dosyalar gibi commit edin. Seçenek yalnızca bu makine için geçerlidir, bu yüzden dosyayı kullanacak her makinede açın.
 
 Seçeneği açmak notlarınızı ve yapılacaklarınızı, dosyada zaten olanların arkasına ekleyerek dosyaya taşır. Kapatmak dosyadaki girdileri bu makineye geri kopyalar ve dosya depoda kalır. Planlar dosyanın parçası değildir; bir planı paylaşmak için onu deponun planlar klasörüne taşıyın. Dosyada bir Git çakışması varsa, siz dosyayı düzeltene kadar panel notları ve yapılacakları yükleyemez ve kaydedemez.
 
@@ -71,4 +71,4 @@ Seçeneği açmak notlarınızı ve yapılacaklarınızı, dosyada zaten olanlar
 
 - [Worktree Oturumları](/tr/worktrees/): bir yapılacak öğesini kendi branch'inde çalıştırın
 - [Projeler](/tr/projects/): bunlar etkin projeye aittir
-- [Agent kontrol aracı](/tr/agent-control-tool/): ajanların aldığı diğer OpenChamber araçları
+- [Agent kontrol aracı](/tr/agent-control-tool/): ajanların aldığı diğer ling araçları

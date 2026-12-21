@@ -9,7 +9,7 @@ import { extractPatchTargetPath } from './gitHunkTarget';
 // Git quotes the name of café.ts in the patch header.
 describe('the file a VS Code hunk patch targets', () => {
   it('is the real name of a file git quotes', () => {
-    const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-vscode-hunk-'));
+    const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-vscode-hunk-'));
     try {
       const runGit = (args) => execFileSync('git', args, { cwd: repo, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
       runGit(['init', '-b', 'main']);

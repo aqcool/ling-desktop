@@ -67,7 +67,7 @@ export const isSharingTurnedOff = (error: Error): boolean => (
 );
 
 const groupPath = (sessionId: string, callId: string) => (
-  `/api/openchamber/sessions/${encodeURIComponent(sessionId)}/share-pages/${encodeURIComponent(callId)}`
+  `/api/ling/sessions/${encodeURIComponent(sessionId)}/share-pages/${encodeURIComponent(callId)}`
 );
 
 const postJson = (body: Record<string, JsonValue>): RequestInit => ({
@@ -153,7 +153,7 @@ const waitingPageSchema = z.object({
 export type WaitingPage = z.infer<typeof waitingPageSchema>;
 
 export async function fetchWaitingAnswers(): Promise<WaitingPage[]> {
-  const response = await runtimeFetch('/api/openchamber/share-pages/waiting');
+  const response = await runtimeFetch('/api/ling/share-pages/waiting');
   if (!response.ok) throw await shareRequestFailure(response, 'Could not read the pages waiting for answers');
   const { pages } = z.object({ pages: z.array(z.unknown()) }).parse(await response.json());
   return pages.flatMap((entry) => {

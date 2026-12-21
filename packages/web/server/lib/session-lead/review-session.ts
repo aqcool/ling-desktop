@@ -15,7 +15,7 @@ type Options = Parameters<typeof dreamRequest>[0] & { hide: (id: string) => void
 const MAX_CHARS = 60_000;
 const KIND = 'lead-review';
 const privateReview = z.object({ id: z.string(), agent: z.literal(REVIEW_AGENT), metadata: z.object({
-  hidden: z.literal(true), openchamber: z.object({ kind: z.literal(KIND), expires: z.number() }),
+  hidden: z.literal(true), ling: z.object({ kind: z.literal(KIND), expires: z.number() }),
 }) });
 export function createReviewSessions({ hide, ...options }: Options) {
   const request = dreamRequest({ ...options, requestTimeoutMs: 10_000 });
@@ -51,8 +51,8 @@ export function createReviewSessions({ hide, ...options }: Options) {
           const answer = await request('GET', route, { signal });
           const current = z.object({ data: privateReview }).safeParse(answer).data?.data;
           if (current?.id === id && !active.has(id)) {
-            if (current.metadata.openchamber.expires > Date.now()) {
-              pending.set(id, current.metadata.openchamber.expires);
+            if (current.metadata.ling.expires > Date.now()) {
+              pending.set(id, current.metadata.ling.expires);
               continue;
             }
             await request('DELETE', route, { signal });
@@ -72,7 +72,7 @@ export function createReviewSessions({ hide, ...options }: Options) {
   const observe = (value: JsonValue) => {
     const record = privateReview.safeParse(value).data;
     if (!record || active.has(record.id)) return;
-    pending.set(record.id, record.metadata.openchamber.expires);
+    pending.set(record.id, record.metadata.ling.expires);
     schedule();
   };
   const connect = (signal: AbortSignal) => {
@@ -104,7 +104,7 @@ export function createReviewSessions({ hide, ...options }: Options) {
     signal.throwIfAborted();
     const answer = await request('POST', '/api/session', { directory, body: {
       title: 'Private process review', agent: REVIEW_AGENT, location: { directory }, model: selected, permissions: reviewPermissions,
-      metadata: { hidden: true, openchamber: { kind: KIND, expires: Date.now() + 200_000 } },
+      metadata: { hidden: true, ling: { kind: KIND, expires: Date.now() + 200_000 } },
     } });
     const id = createdSessionSchema.parse(answer);
     const route = `/api/session/${encodeURIComponent(id)}`;

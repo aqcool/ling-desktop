@@ -36,7 +36,7 @@ const isFreePortRouteRequest = (req: Request, pathname: string) => (
   && pathname.replace(/\/$/, '').toLowerCase() === FREE_PORT_PATH
 );
 
-const CLIENT_STREAM_PATHS = new Set(['/api/event', '/api/global/event', '/api/openchamber/events', '/api/notifications/stream']);
+const CLIENT_STREAM_PATHS = new Set(['/api/event', '/api/global/event', '/api/ling/events', '/api/notifications/stream']);
 
 const isRoutedClientStreamPath = (pathname: string) => CLIENT_STREAM_PATHS.has(pathname.toLowerCase().replace(/\/+$/, ''));
 

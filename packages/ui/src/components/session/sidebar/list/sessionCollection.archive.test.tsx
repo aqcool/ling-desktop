@@ -70,7 +70,7 @@ describe('useSessionProjectCollection archive coverage', () => {
   let restoreSpies: Array<() => void>;
   let restoreWarmingRefresh: () => void;
   let initialGlobalState: ReturnType<typeof useGlobalSessionsStore.getState>;
-  let previousSurface: typeof window.__OPENCHAMBER_SURFACE__;
+  let previousSurface: typeof window.__LING_SURFACE__;
 
   const render = async (showOtherMachines = true) => {
     await act(async () => root.render(
@@ -90,8 +90,8 @@ describe('useSessionProjectCollection archive coverage', () => {
 
   beforeEach(() => {
     dom = installHookTestDom();
-    previousSurface = window.__OPENCHAMBER_SURFACE__;
-    window.__OPENCHAMBER_SURFACE__ = 'desktop';
+    previousSurface = window.__LING_SURFACE__;
+    window.__LING_SURFACE__ = 'desktop';
     initialGlobalState = useGlobalSessionsStore.getState();
     resetSessionOrdering();
     const spies = [
@@ -119,7 +119,7 @@ describe('useSessionProjectCollection archive coverage', () => {
     resetSessionOrdering();
     restoreSpies.forEach((restore) => restore());
     restoreWarmingRefresh();
-    window.__OPENCHAMBER_SURFACE__ = previousSurface;
+    window.__LING_SURFACE__ = previousSurface;
     dom.restore();
   });
 

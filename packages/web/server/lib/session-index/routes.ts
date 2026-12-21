@@ -18,7 +18,7 @@ export const childLinksOf = (index: Pick<SessionIndex, 'entries'>, isHidden: (se
 };
 
 export const registerSessionIndexRoutes = (app: Application, index: SessionIndex, isHidden: (sessionID: string) => boolean) => {
-  app.get('/api/openchamber/session-index/children', async (_req, res) => {
+  app.get('/api/ling/session-index/children', async (_req, res) => {
     if (index.state() !== 'ready' || !(await index.whenSettled())) {
       res.status(503).json({ state: index.state() });
       return;

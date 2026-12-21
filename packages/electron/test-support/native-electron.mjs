@@ -15,7 +15,7 @@ export function installNativeElectron({ directory, app: appOverrides = {}, fetch
     isPackaged: false, isReady: () => true,
     whenReady: () => new Promise(() => {}),
     getPath: () => directory, getAppPath: () => directory,
-    getVersion: () => '2.7.2', getName: () => 'OpenChamber Test',
+    getVersion: () => '2.7.2', getName: () => 'Ling Test',
     isDefaultProtocolClient: () => true,
     exit: (code) => { throw new Error(`Unexpected app exit: ${code}`); },
     focus() {},
@@ -93,7 +93,7 @@ export function installNativeElectron({ directory, app: appOverrides = {}, fetch
       if (specifier === 'electron' || specifier === 'electron-log/main.js') {
         return { url: new URL(specifier === 'electron' ? './electron.cjs' : './log.cjs', import.meta.url).href, shortCircuit: true };
       }
-      return nextResolve(specifier, { ...context, conditions: [...context.conditions, 'openchamber-source'] });
+      return nextResolve(specifier, { ...context, conditions: [...context.conditions, 'ling-source'] });
     },
     load(url, context, nextLoad) {
       if (url === new URL('./electron.cjs', import.meta.url).href) {

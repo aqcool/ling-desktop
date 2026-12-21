@@ -8,14 +8,22 @@ import { resolveTargetArchitecture } from './target-architecture.mjs';
 const env = { ...process.env };
 const builderArgs = process.argv.slice(2);
 
-if (env.OPENCHAMBER_DESKTOP_CHANNEL === 'canary') {
+const canary = env.LING_DESKTOP_CHANNEL === 'canary';
+const repository = env.GITHUB_ACTIONS === 'true' && env.GITHUB_REPOSITORY;
+if (canary || repository) {
   const packageDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
   const releaseConfig = JSON.parse(fs.readFileSync(path.join(packageDir, 'package.json'), 'utf8')).build;
-  const configPath = path.join(packageDir, '.cache', 'canary-builder-config.json');
+  const config = canary ? canaryBuildConfig(releaseConfig) : releaseConfig;
+  if (repository) {
+    if (!/^[\w.-]+\/[\w.-]+$/.test(repository)) throw new Error('Invalid GITHUB_REPOSITORY');
+    const [owner, repo] = repository.split('/');
+    config.publish = { provider: 'github', owner, repo };
+    config.extraMetadata = { ...config.extraMetadata, homepage: 'https://github.com/' + repository };
+  }
+  const configPath = path.join(packageDir, '.cache', 'desktop-builder-config.json');
   fs.mkdirSync(path.dirname(configPath), { recursive: true });
-  fs.writeFileSync(configPath, `${JSON.stringify(canaryBuildConfig(releaseConfig), null, 2)}\n`);
+  fs.writeFileSync(configPath, JSON.stringify(config, null, 2) + '\n');
   builderArgs.unshift('--config', configPath);
-  console.log('[electron] building Canary: the release app with the Canary icons');
 }
 const targetArchitecture = resolveTargetArchitecture({ environment: env, builderArgs });
 

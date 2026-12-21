@@ -4,7 +4,7 @@ import { readdirSync, readFileSync, realpathSync, statSync, writeFileSync } from
 import { join } from 'node:path'
 import { repo } from './isolation.mjs'
 
-const source = join(repo, 'packages/electron/dist/mac-arm64/OpenChamber.app')
+const source = join(repo, 'packages/electron/dist/mac-arm64/ling.app')
 const resources = 'Contents/Resources'
 const version = (file, field) => execFileSync('/usr/bin/plutil', ['-extract', field, 'raw', file], { encoding: 'utf8' }).trim()
 const hash = file => createHash('sha256').update(readFileSync(file)).digest('hex')

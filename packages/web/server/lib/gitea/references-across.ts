@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { mapLimited } from '../shared/map-limited.js';
-import type { SourceControlJson } from '@openchamber/sdk';
+import type { SourceControlJson } from '@ling/sdk';
 import type { JsonValue } from '../shared/json-values.js';
 import type { ProviderReadContext } from '../source-control/provider-contract.js';
 

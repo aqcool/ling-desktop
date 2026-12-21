@@ -1,7 +1,7 @@
 import express from 'express';
 import { z } from 'zod';
 import { allowedPermissionMode, readEnterprisePolicy } from '../enterprise-mode.js';
-import { isSessionNotFound } from '../openchamber-sessions/session-metadata-store.js';
+import { isSessionNotFound } from '../ling-sessions/session-metadata-store.js';
 import type { GlobalMessageStreamHub, GlobalStreamEvent } from '../event-stream/global-hub.js';
 import type { SessionIndex } from '../session-index/index.js';
 import type { Application } from '../shared/http-contracts.js';
@@ -17,9 +17,9 @@ interface ModesSnapshot {
 }
 
 export type LegacyPermissionEvent =
-  | { type: 'openchamber:permission-auto-accept.updated'; properties: ModesSnapshot }
+  | { type: 'ling:permission-auto-accept.updated'; properties: ModesSnapshot }
   | {
-    type: 'openchamber:permission-auto-accept.left-for-user';
+    type: 'ling:permission-auto-accept.left-for-user';
     properties: { permissionId: string; sessionId: string; directory: string | null };
   };
 
@@ -90,7 +90,7 @@ export function createLegacyPermissionClients({ setSessionMode, sessionIndex, st
     const key = JSON.stringify(modes);
     if (key === announced) return;
     announced = key;
-    broadcast({ type: 'openchamber:permission-auto-accept.updated', properties: snapshotOf(modes) });
+    broadcast({ type: 'ling:permission-auto-accept.updated', properties: snapshotOf(modes) });
   };
 
   const observe = (event: GlobalStreamEvent) => {
@@ -100,7 +100,7 @@ export function createLegacyPermissionClients({ setSessionMode, sessionIndex, st
     const { type, data } = parsed.data;
     if (type === 'permission.asked' && data.id && data.sessionID) {
       broadcast({
-        type: 'openchamber:permission-auto-accept.left-for-user',
+        type: 'ling:permission-auto-accept.left-for-user',
         properties: { permissionId: data.id, sessionId: data.sessionID, directory: event.directory === 'global' ? null : event.directory },
       });
       return;

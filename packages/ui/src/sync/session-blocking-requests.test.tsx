@@ -94,8 +94,8 @@ const ComposerProbe = () => {
 
 const withProbe = async (includeChild: boolean, assert: () => Promise<void>, options?: { coldVSCode?: boolean }) => {
   const dom = installHookTestDom()
-  const previousSurface = window.__OPENCHAMBER_SURFACE__
-  window.__OPENCHAMBER_SURFACE__ = 'desktop'
+  const previousSurface = window.__LING_SURFACE__
+  window.__LING_SURFACE__ = 'desktop'
   if (options?.coldVSCode) Object.assign(window, { __VSCODE_CONFIG__: { workspaceFolder: PARENT_DIR } })
   const homeInfo = spyOn(opencodeClient, 'getFilesystemHomeInfo').mockResolvedValue({ home: '/home' })
   const home = spyOn(opencodeClient, 'getFilesystemHome').mockResolvedValue('/home')
@@ -126,7 +126,7 @@ const withProbe = async (includeChild: boolean, assert: () => Promise<void>, opt
     config.mockRestore()
     projects.mockRestore()
     bootstrap.mockRestore()
-    window.__OPENCHAMBER_SURFACE__ = previousSurface
+    window.__LING_SURFACE__ = previousSurface
     if (options?.coldVSCode) Reflect.deleteProperty(window, '__VSCODE_CONFIG__')
     dom.restore()
   }

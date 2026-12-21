@@ -1,5 +1,5 @@
 import React from 'react';
-import { subscribeOpenchamberEvents } from '@/lib/openchamberEvents';
+import { subscribeLingEvents } from '@/lib/lingEvents';
 import { getRuntimeKey } from '@/lib/runtime-switch';
 import { useProjectsStore } from '@/stores/useProjectsStore';
 import { useSessionUIStore } from '@/sync/session-ui-store';
@@ -60,7 +60,7 @@ export const useWorktreeTopologyEvents = ({
       }
     };
 
-    const unsubscribeEvents = subscribeOpenchamberEvents((event) => {
+    const unsubscribeEvents = subscribeLingEvents((event) => {
       if (event.type === 'session-created') {
         const project = resolveProjectForCreatedSession(event.directory, useProjectsStore.getState().projects);
         if (!project) {
@@ -80,7 +80,7 @@ export const useWorktreeTopologyEvents = ({
   React.useEffect(() => {
     if (!enabled) return;
     return subscribeWorktreeTopologyRevalidation(requestDiscovery, runtimeKey, {
-      subscribeEvents: subscribeOpenchamberEvents,
+      subscribeEvents: subscribeLingEvents,
       getRuntimeKey,
       now: () => Date.now(),
     });

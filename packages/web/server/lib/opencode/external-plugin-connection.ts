@@ -1,8 +1,8 @@
 export const BRIDGE_CONNECTION_PLUGIN_HELPERS = `
 // A null reason with no connection is the deliberate dormancy: a managed OpenCode
-// already has OpenChamber's own plugins, and both must not register the same tools.
+// already has ling's own plugins, and both must not register the same tools.
 const readBridge = () => {
-  if (process.env.OPENCHAMBER_AGENT_TOOL_URL) return { connection: null, reason: null }
+  if (process.env.LING_AGENT_TOOL_URL) return { connection: null, reason: null }
   const dormant = (reason) => ({ connection: null, reason })
   try {
     const raw = fs.readFileSync(BRIDGE_FILE_PATH, "utf8")
@@ -23,6 +23,6 @@ const readBridge = () => {
 const resolveConnection = () => readBridge().connection
 
 const warnDormant = (when, reason) => {
-  if (reason) console.warn("[openchamber] plugin dormant " + when + ": " + reason + "; its tools are not registered while no running OpenChamber owns the bridge file")
+  if (reason) console.warn("[ling] plugin dormant " + when + ": " + reason + "; its tools are not registered while no running ling instance owns the bridge file")
 }
 `;

@@ -54,9 +54,10 @@ import { memoryDreamingI18n } from './memory-dreaming.i18n';
 import { usageToolI18n } from './usage-tool.i18n';
 import { externalOpenCodePluginI18n } from './external-opencode-plugin.i18n';
 import { enterpriseAgentPolicyI18n } from './enterprise-agent-policy.i18n';
-import { openchamberToolsLayoutI18n } from './openchamber-tools-layout.i18n';
-import { openchamberToolOutputI18n } from './openchamber-tool-output.i18n';
+import { lingToolsLayoutI18n } from './ling-tools-layout.i18n';
+import { lingToolOutputI18n } from './ling-tool-output.i18n';
 import { opencodeToolOutputI18n } from './opencode-tool-output.i18n';
+import { activityVisualsI18n } from './activity-visuals.i18n';
 import { agentStatusI18n } from './agent-status.i18n';
 import { androidWidgetsI18n } from './android-widgets.i18n';
 import { selectionApprovalI18n } from './selection-approval.i18n';
@@ -71,6 +72,7 @@ import { sidebarSectionsI18n } from './sidebar-sections.i18n';
 import { worktreeArchiveI18n } from './worktree-archive.i18n';
 import { operatorChildrenI18n } from './operator-children.i18n';
 import { leadI18n } from './lead.i18n';
+import { sessionImportI18n } from './session-import.i18n';
 import { syncedItemsI18n } from './synced-items.i18n';
 import { omniSearchI18n } from './omni-search.i18n';
 import { overviewI18n } from './overview.i18n';
@@ -306,10 +308,11 @@ export const dict: Record<I18nKey, string> = {
   ...usageToolI18n.uk,
   ...externalOpenCodePluginI18n.uk,
   ...enterpriseAgentPolicyI18n.uk,
-  ...openchamberToolsLayoutI18n.uk,
-  ...openchamberToolOutputI18n.uk,
+  ...lingToolsLayoutI18n.uk,
+  ...lingToolOutputI18n.uk,
   ...opencodeToolOutputI18n.uk,
   ...agentStatusI18n.uk,
+  ...activityVisualsI18n.uk,
   ...androidWidgetsI18n.uk,
   ...snippetsI18n.uk,
   ...sidebarWorkI18n.uk,
@@ -321,6 +324,7 @@ export const dict: Record<I18nKey, string> = {
   ...worktreeArchiveI18n.uk,
   ...operatorChildrenI18n.uk,
   ...leadI18n.uk,
+  ...sessionImportI18n.uk,
   ...syncedItemsI18n.uk,
   ...omniSearchI18n.uk,
   ...overviewI18n.uk,
@@ -807,7 +811,7 @@ export const dict: Record<I18nKey, string> = {
   "sessions.sidebar.header.search.clear": "Очистити пошук",
   "sessions.sidebar.footer.actions.settings": "Налаштування",
   "sessions.sidebar.footer.actions.shortcuts": "Гарячі клавіші",
-  "sessions.sidebar.footer.actions.aboutOpenChamber": "Про ling",
+  "sessions.sidebar.footer.actions.aboutLing": "Про ling",
   "sessions.sidebar.footer.actions.update": "Оновити",
   "sessions.sidebar.footer.actions.updateApp": "Оновити застосунок",
   "sessions.sidebar.empty.noSessions.title": "Сесій ще немає",
@@ -1287,6 +1291,7 @@ export const dict: Record<I18nKey, string> = {
   "gitView.history.renderDiffAnyway": "Показати все одно",
   "gitView.history.title": "Історія",
   "gitView.history.refresh": "Оновити",
+  "gitView.list.title": "Список",
   "gitView.graph.title": "Граф",
   "gitView.integrate.checking": "Перевірка…",
   "gitView.integrate.cherryPickAbortedToast": "Cherry-pick перервано",
@@ -1539,7 +1544,7 @@ export const dict: Record<I18nKey, string> = {
   'gitView.toast.contributorPublishCancelledAfterUpdate': 'Зміни оновлено локально, але публікацію скасовано.',
   "gitView.toast.unstageFileFailed": "Не вдалося прибрати зміни з індексу",
   "gitView.worktree.availableInWorktreeMode": "Доступно лише в режимі worktree",
-  "contextPanel.mode.chat": "Чат",
+  'contextPanel.mode.chat': 'Бічний чат',
   "contextPanel.mode.files": "Файли",
   "contextPanel.mode.diff": "Зміни",
   "contextPanel.mode.stagedDiff": "Staged Diff",
@@ -1709,6 +1714,12 @@ export const dict: Record<I18nKey, string> = {
   "contextPanel.browser.addressAria": "Адреса браузера",
   "contextPanel.browser.history.label": "Нещодавні адреси",
   "contextPanel.browser.history.forget": "Прибрати з історії",
+  'contextPanel.launcher.title': 'Нова вкладка',
+  'contextPanel.launcher.search': 'Знайдіть файли або введіть URL',
+  'contextPanel.launcher.open': 'Відкрити',
+  'contextPanel.launcher.pin': 'Закріпити {name}',
+  'contextPanel.launcher.unpin': 'Відкріпити {name}',
+  'contextPanel.launcher.reset': 'Відновити типові налаштування',
   "contextPanel.browser.newTab": "Нова вкладка браузера",
   "contextPanel.browser.empty": "Веб-браузер",
   "contextPanel.browser.emptyHint": "Введіть адресу вище, щоб почати перегляд",
@@ -2440,14 +2451,15 @@ export const dict: Record<I18nKey, string> = {
   "directoryTree.section.pinned": "Закріплено",
   "directoryTree.section.browse": "Огляд",
   "aboutDialog.versionLabel": "Версія {version}",
-  "aboutDialog.openChamberVersionLabel": "Версія ling {version}",
+  "aboutDialog.lingVersionLabel": "Версія ling {version}",
   "aboutDialog.openCodeVersionLabel": "Версія OpenCode {version}",
   "aboutDialog.appVersionLabel": "Версія застосунку {version}",
   "aboutDialog.actions.copyDiagnostics": "Скопіювати діагностику",
   "aboutDialog.actions.preparingDiagnostics": "Підготовка діагностики...",
   "aboutDialog.actions.diagnosticsCopied": "Діагностику скопійовано",
   "aboutDialog.diagnosticsDescription": "Містить стан ling, стан OpenCode, каталоги та проєкти.",
-  "aboutDialog.footerNote": "Зроблено з любов'ю до спільноти",
+  "aboutDialog.actions.repository": "Репозиторій GitHub",
+  "aboutDialog.actions.feedback": "Повідомити про проблему",
   "aboutDialog.toast.copyFailed": "Помилка копіювання",
   "aboutDialog.toast.diagnosticsNotReady": "Діагностика ще не готова. Зачекайте секунду та повторіть спробу.",
   "aboutDialog.toast.diagnosticsCopied": "Діагностику скопійовано",
@@ -2776,8 +2788,8 @@ export const dict: Record<I18nKey, string> = {
   "chat.textSelection.actions.read": "Читати",
   "chat.textSelection.actions.stopReading": "Зупинити",
   "chat.textSelection.actions.comment": "Коментувати",
-  "chat.textSelection.actions.askOpenChamber": "До речі…",
-  "chat.textSelection.title.askOpenChamber": "Відкрити BTW-чернетку з виділеним текстом",
+  "chat.textSelection.actions.askLing": "До речі…",
+  "chat.textSelection.title.askLing": "Відкрити BTW-чернетку з виділеним текстом",
   "chat.textSelection.title.commentOnSelection": "Коментувати виділене",
   "chat.textSelection.comment.placeholder": "Додайте коментар за бажанням...",
   "chat.textSelection.comment.attach": "Прикріпити",
@@ -3624,7 +3636,7 @@ export const dict: Record<I18nKey, string> = {
   "updateDialog.status.updating": "Оновлення...",
   "updateDialog.error.updateFailed": "Помилка оновлення",
   "updateDialog.error.installFailed": "Оновлення не вдалося. ling {version} і далі працює.",
-  "updateDialog.error.takingLonger": "Оновлення триває довше, ніж очікувалося. Зачекайте трохи та оновіть або запустіть: openchamber update",
+  "updateDialog.error.takingLonger": "Оновлення триває довше, ніж очікувалося. Зачекайте трохи та оновіть або запустіть: ling update",
   "updateDialog.error.signatureRejected": "Завантажене оновлення відхилено: його підпис коду не збігається з цією інсталяцією. Зазвичай це означає, що запущену копію встановлено не з офіційного підписаного релізу. Встановіть ling з офіційного релізу й оновіться ще раз.",
   "updateDialog.error.updaterDisabled": "Оновлювач зупинився після невдалого встановлення. Закрийте ling, відкрийте його знову й повторіть оновлення.",
   "updateDialog.error.restartFailed": "Не вдалося перезапустити, щоб встановити оновлення.",
@@ -3706,7 +3718,7 @@ export const dict: Record<I18nKey, string> = {
   "sidebar.resize.rightPanelAria": "Змінити розмір правої панелі",
   "mainLayout.mobile.closeDrawerAria": "Закрити панель",
   "sortableTabsStrip.aria.tabs": "Вкладки",
-  "openChamberLogo.aria.logo": "Логотип ling",
+  "lingLogo.aria.logo": "Логотип ling",
   "markdownRenderer.code.proposal": "Пропозиція",
   "markdownRenderer.code.actions.copyTitle": "Скопіювати код",
   "markdownRenderer.code.actions.copiedTitle": "Скопійовано",

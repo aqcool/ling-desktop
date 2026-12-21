@@ -6,9 +6,9 @@ type ParentOf = (sessionId: string) => string | null;
 const PROJECTED_EVENTS = new Set(['session.created', 'session.updated', 'session.metadata.updated']);
 
 const projectedMetadata = (metadata: JsonValue | undefined, parentSessionId: string): JsonValue | undefined => {
-  if (metadata === undefined || !isJsonObject(metadata) || !isJsonObject(metadata.openchamber) || !isJsonObject(metadata.openchamber.remoteOwner)) return metadata;
-  const { remoteOwner: _remoteOwner, ...openchamber } = metadata.openchamber;
-  return { ...metadata, openchamber: { ...openchamber, kind: 'operator-child', parentID: parentSessionId } };
+  if (metadata === undefined || !isJsonObject(metadata) || !isJsonObject(metadata.ling) || !isJsonObject(metadata.ling.remoteOwner)) return metadata;
+  const { remoteOwner: _remoteOwner, ...ling } = metadata.ling;
+  return { ...metadata, ling: { ...ling, kind: 'operator-child', parentID: parentSessionId } };
 };
 
 const withMetadata = (holder: JsonObject, parentSessionId: string | null): JsonObject => {

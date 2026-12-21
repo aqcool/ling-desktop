@@ -27,7 +27,7 @@ let agentBuiltInByName: Record<string, boolean> | null = null;
 let agentSourceDirectories: Array<string | null> = [];
 let listAgentsImpl: ((directory?: string | null) => Promise<TestAgent[]>) | null = null;
 let getProvidersForConfigImpl: ((directory?: string | null) => Promise<TestProviderResponse>) | null = null;
-let persistedOpenChamberSettings: DesktopSettings | null = {};
+let persistedLingSettings: DesktopSettings | null = {};
 let settingsLoadCalls = 0;
 let checkHealthImpl = async () => true;
 let probeHealthImpl: (() => Promise<'healthy' | 'unhealthy' | 'unreachable'>) | null = null;
@@ -136,11 +136,11 @@ let worktreeBootstrapStatuses = new Map<string, GitWorktreeBootstrapStatus>();
 const providerReads = new Map<string, { promise: Promise<TestProviderResponse>; remaining: number }>();
 environment.respondSettings(async (_url, init) => {
   if (init?.method === 'PUT' || init?.method === 'PATCH') {
-    persistedOpenChamberSettings = { ...persistedOpenChamberSettings, ...JSON.parse(String(init.body)) };
-    return Response.json(persistedOpenChamberSettings);
+    persistedLingSettings = { ...persistedLingSettings, ...JSON.parse(String(init.body)) };
+    return Response.json(persistedLingSettings);
   }
   settingsLoadCalls += 1;
-  const settings = loadSettingsImpl ? await loadSettingsImpl() : persistedOpenChamberSettings;
+  const settings = loadSettingsImpl ? await loadSettingsImpl() : persistedLingSettings;
   return settings === null ? Response.json({}, { status: 500 }) : Response.json(settings);
 });
 environment.respond(async (url, init) => {
@@ -201,7 +201,7 @@ environment.respond(async (url, init) => {
     if (health === 'unreachable') throw new Error('offline');
     return Response.json({ healthy: health === 'healthy' });
   }
-  if (url.pathname === '/api/fs/home') return Response.json({ home: '/workspace', chatsRoot: '/workspace/.config/openchamber/chats' });
+  if (url.pathname === '/api/fs/home') return Response.json({ home: '/workspace', chatsRoot: '/workspace/.config/ling/chats' });
   if (url.pathname === '/api/fs/directory-stats') {
     const { paths } = JSON.parse(String(init?.body));
     return Response.json({ results: paths.map((path: string) => ({ path, isDirectory: directoryAvailability === 'available', reason: directoryAvailability === 'missing' ? 'not-found' : 'unavailable' })) });
@@ -320,7 +320,7 @@ describe('useConfigStore provider persistence', () => {
     clearWorktreeBootstrapState(DIRECTORY);
     trustPrompts.length = 0;
     opencodeClient.setDirectory(DIRECTORY);
-    persistedOpenChamberSettings = {};
+    persistedLingSettings = {};
     settingsLoadCalls = 0;
     checkHealthImpl = async () => true;
     probeHealthImpl = null;
@@ -569,7 +569,7 @@ describe('useConfigStore provider persistence', () => {
   for (const cached of [false, true]) for (const starting of [false, true]) {
     test(`thinking picked with the automatic model survives switching to a ${cached ? 'cached' : 'new'} ${starting ? 'starting' : 'ready'} worktree`, async () => {
       const worktree = '/workspace/effort-worktree';
-      persistedOpenChamberSettings = { defaultModel: 'shared/B', defaultVariant: 'low' };
+      persistedLingSettings = { defaultModel: 'shared/B', defaultVariant: 'low' };
       await useConfigStore.getState().loadSessionDefaults();
       const fullCatalog = {
         providers: [providerInfo('shared')],
@@ -603,7 +603,7 @@ describe('useConfigStore provider persistence', () => {
   }
 
   test('a picked effort is what an agent load leaves for the send', async () => {
-    persistedOpenChamberSettings = { defaultModel: 'shared/B', defaultVariant: 'low', defaultAgent: 'build' };
+    persistedLingSettings = { defaultModel: 'shared/B', defaultVariant: 'low', defaultAgent: 'build' };
     liveAgents = [testAgent('build')];
     getProvidersForConfigImpl = async () => ({
       providers: [providerInfo('shared')],
@@ -1065,7 +1065,7 @@ describe('useConfigStore provider persistence', () => {
       activeDirectoryKey: DIRECTORY,
       providers: [provider('openai', 'gpt-5.5', ['low', 'high'])],
       agents: [testAgent('plan', { model: { providerID: 'openai', modelID: 'gpt-5.5' } })],
-      currentProviderId: 'openchamber',
+      currentProviderId: 'ling',
       currentModelId: 'auto',
       currentVariant: 'low',
       currentVariantSelection: { override: 'low', inherited: undefined },
@@ -1076,7 +1076,7 @@ describe('useConfigStore provider persistence', () => {
 
     const state = useConfigStore.getState();
     expect(state.currentAgentName).toBe('plan');
-    expect([state.currentProviderId, state.currentModelId, state.currentVariant]).toEqual(['openchamber', 'auto', 'low']);
+    expect([state.currentProviderId, state.currentModelId, state.currentVariant]).toEqual(['ling', 'auto', 'low']);
     expect(useSelectionStore.getState().getSessionAgentSelection('ses_follow_agent')).toBe('plan');
   });
 
@@ -2084,17 +2084,17 @@ describe('useConfigStore provider persistence', () => {
     expect(getConfigCalls).toBe(0);
   });
 
-  test('refreshes cached OpenChamber defaults after the default model changes', async () => {
+  test('refreshes cached Ling defaults after the default model changes', async () => {
     liveAgents = [testAgent('build')];
     liveProviderId = 'first';
-    persistedOpenChamberSettings = { defaultModel: 'first/first-model' };
+    persistedLingSettings = { defaultModel: 'first/first-model' };
 
     await useConfigStore.getState().loadProviders({ directory: DIRECTORY, source: 'test:defaults-cache-first' });
     await useConfigStore.getState().loadAgents({ directory: DIRECTORY, source: 'test:defaults-cache-first' });
     expect(useConfigStore.getState().settingsDefaultModel).toBe('first/first-model');
 
     liveProviderId = 'second';
-    persistedOpenChamberSettings = { defaultModel: 'second/second-model' };
+    persistedLingSettings = { defaultModel: 'second/second-model' };
     await updateDesktopSettings({ defaultModel: 'second/second-model' });
     useConfigStore.getState().setSettingsDefaultModel('second/second-model');
 
@@ -2129,7 +2129,7 @@ describe('useConfigStore provider persistence', () => {
   });
 
   test('startup with an open chat loads the chat folder catalog, not the active project one (#5522)', async () => {
-    const chatDirectory = '/workspace/.config/openchamber/chats/chat-1';
+    const chatDirectory = '/workspace/.config/ling/chats/chat-1';
     opencodeClient.setDirectory(chatDirectory);
     const agentDirectories: Array<string | null | undefined> = [];
     listAgentsImpl = async (directory) => {
@@ -2160,13 +2160,13 @@ describe('useConfigStore provider persistence', () => {
       useSessionUIStore.setState({ newSessionDraft: draftBefore });
     }
 
-    expect(useConfigStore.getState().activeDirectoryKey).toBe('/workspace/.config/openchamber/chats');
-    expect(agentDirectories).toEqual(['/workspace/.config/openchamber/chats']);
+    expect(useConfigStore.getState().activeDirectoryKey).toBe('/workspace/.config/ling/chats');
+    expect(agentDirectories).toEqual(['/workspace/.config/ling/chats']);
     expect(opencodeClient.getDirectory()).toBe(DIRECTORY);
   });
 
   test('startup left a chat draft while the Chats root was loading keeps the opened session catalog (#6283)', async () => {
-    const chatDirectory = '/workspace/.config/openchamber/chats/chat-1';
+    const chatDirectory = '/workspace/.config/ling/chats/chat-1';
     opencodeClient.setDirectory(chatDirectory);
     const agentDirectories: Array<string | null | undefined> = [];
     listAgentsImpl = async (directory) => {
@@ -2415,7 +2415,7 @@ describe('useConfigStore provider persistence', () => {
     const agents = deferred<TestAgent[]>();
     getProvidersForConfigImpl = () => providers.promise;
     listAgentsImpl = () => agents.promise;
-    persistedOpenChamberSettings = { defaultModel: 'sidecar/chosen', defaultAgent: 'review', defaultVariant: 'high' };
+    persistedLingSettings = { defaultModel: 'sidecar/chosen', defaultAgent: 'review', defaultVariant: 'high' };
     useConfigStore.setState({ settingsDefaultsLoaded: false });
     const initialization = useConfigStore.getState().initializeApp();
     try {
@@ -2462,7 +2462,7 @@ describe('useConfigStore provider persistence', () => {
   test('loads preferences before a slow OpenCode health check finishes', async () => {
     const health = deferred<boolean>();
     checkHealthImpl = () => health.promise;
-    persistedOpenChamberSettings = { defaultModel: 'sidecar/chosen', defaultAgent: 'review' };
+    persistedLingSettings = { defaultModel: 'sidecar/chosen', defaultAgent: 'review' };
     useConfigStore.setState({ settingsDefaultsLoaded: false });
     liveAgents = [testAgent('review')];
     const initialization = useConfigStore.getState().initializeApp();
@@ -2513,7 +2513,7 @@ describe('useConfigStore provider persistence', () => {
     const pendingProviders = deferred<TestProviderResponse>();
     getProvidersForConfigImpl = async () => pendingProviders.promise;
     liveAgents = [testAgent('build'), testAgent('review')];
-    persistedOpenChamberSettings = {
+    persistedLingSettings = {
       defaultModel: 'sidecar/old-model',
       defaultVariant: 'low',
       defaultAgent: 'build',
@@ -2580,13 +2580,13 @@ describe('useConfigStore provider persistence', () => {
   test('does not retain another runtime defaults or directory snapshots on a failed read', async () => {
     switchRuntimeEndpoint({ apiBaseUrl: 'https://retained-a.example', runtimeKey: 'retained-a' });
     liveAgents = [testAgent('build')];
-    persistedOpenChamberSettings = { defaultModel: 'live/live-model', defaultVariant: 'high', defaultAgent: 'build' };
+    persistedLingSettings = { defaultModel: 'live/live-model', defaultVariant: 'high', defaultAgent: 'build' };
     await useConfigStore.getState().loadProviders({ directory: DIRECTORY });
     await useConfigStore.getState().loadAgents({ directory: DIRECTORY });
     expect(useConfigStore.getState().directoryScoped[DIRECTORY]).toBeDefined();
 
     switchRuntimeEndpoint({ apiBaseUrl: 'https://retained-b.example', runtimeKey: 'retained-b' });
-    persistedOpenChamberSettings = null;
+    persistedLingSettings = null;
     expect(useConfigStore.getState().directoryScoped).toEqual({});
     await useConfigStore.getState().activateDirectory(DIRECTORY);
     expect(useConfigStore.getState().providers).toEqual([]);
@@ -2957,7 +2957,7 @@ describe('useConfigStore provider persistence', () => {
   test('a saved default the live catalog no longer lists stands instead of a model nobody chose', async () => {
     liveAgents = [testAgent('build')];
     liveProviderId = 'sidecar';
-    persistedOpenChamberSettings = { defaultModel: 'sidecar/default' };
+    persistedLingSettings = { defaultModel: 'sidecar/default' };
 
     await useConfigStore.getState().loadProviders({ directory: DIRECTORY, source: 'test:sidecar-default' });
     await useConfigStore.getState().loadAgents({ directory: DIRECTORY, source: 'test:sidecar-default' });
@@ -2970,7 +2970,7 @@ describe('useConfigStore provider persistence', () => {
   test('a live catalog without the project default selects the global default (provider removed)', async () => {
     liveAgents = [testAgent('build')];
     projectsState.projects[0] = { ...projectsState.projects[0], defaultModel: 'removed/chosen', defaultVariant: 'high' };
-    persistedOpenChamberSettings = { defaultModel: 'global/global-model', defaultVariant: 'low' };
+    persistedLingSettings = { defaultModel: 'global/global-model', defaultVariant: 'low' };
     getProvidersForConfigImpl = async () => ({
       providers: [providerInfo('global'), providerInfo('opencode')],
       models: [model('global', 'global-model', ['low', 'high']), model('opencode', 'big-pickle')],
@@ -2990,7 +2990,7 @@ describe('useConfigStore provider persistence', () => {
   test('a draft on the project default moves to the global default when a re-read drops its provider', async () => {
     liveAgents = [testAgent('build')];
     projectsState.projects[0] = { ...projectsState.projects[0], defaultModel: 'project/chosen' };
-    persistedOpenChamberSettings = { defaultModel: 'global/global-model' };
+    persistedLingSettings = { defaultModel: 'global/global-model' };
     const withProject = {
       providers: [providerInfo('project'), providerInfo('global')],
       models: [model('project', 'chosen'), model('global', 'global-model')],
@@ -3027,7 +3027,7 @@ describe('useConfigStore provider persistence', () => {
   test('with every named model gone from the live catalog the first one stands and Big Pickle is not chosen', async () => {
     liveAgents = [testAgent('build')];
     projectsState.projects[0] = { ...projectsState.projects[0], defaultModel: 'removed/chosen' };
-    persistedOpenChamberSettings = { defaultModel: 'removed/global' };
+    persistedLingSettings = { defaultModel: 'removed/global' };
     useUIStore.getState().setLastSelectedModel('removed', 'picked', DIRECTORY);
     getProvidersForConfigImpl = async () => providerResponse('opencode', 'big-pickle');
 
@@ -3036,7 +3036,7 @@ describe('useConfigStore provider persistence', () => {
     expect(useConfigStore.getState()).toMatchObject({ currentProviderId: 'removed', currentModelId: 'chosen' });
   });
 
-  const reloadCases: Array<[string, NonNullable<typeof persistedOpenChamberSettings>, string | undefined, 'chosen' | 'zen' | undefined]> = [
+  const reloadCases: Array<[string, NonNullable<typeof persistedLingSettings>, string | undefined, 'chosen' | 'zen' | undefined]> = [
     ['settings default', { defaultModel: 'perf/chosen' }, undefined, undefined],
     ['OpenCode config model', {}, 'perf/chosen', undefined],
     ['last chat pick', {}, undefined, 'chosen'],
@@ -3044,7 +3044,7 @@ describe('useConfigStore provider persistence', () => {
   ];
   for (const [name, settings, opencodeDefaultModel, lastPick] of reloadCases) test(`a reload that lists only the built-in provider keeps the ${name}`, async () => {
     liveAgents = [testAgent('build')];
-    persistedOpenChamberSettings = settings;
+    persistedLingSettings = settings;
     useConfigStore.setState({ opencodeDefaultModel });
     if (lastPick === 'chosen') useUIStore.getState().setLastSelectedModel('perf', 'chosen', DIRECTORY);
     if (lastPick === 'zen') useUIStore.getState().setLastSelectedModel('opencode', 'big-pickle', DIRECTORY);
@@ -3065,7 +3065,7 @@ describe('useConfigStore provider persistence', () => {
 
   test('an empty live catalog keeps the configured default', async () => {
     liveAgents = [testAgent('build')];
-    persistedOpenChamberSettings = { defaultModel: 'sidecar/chosen' };
+    persistedLingSettings = { defaultModel: 'sidecar/chosen' };
     getProvidersForConfigImpl = async () => ({ ...providerResponse('opencode', 'big-pickle'), providers: [], models: [] });
 
     await useConfigStore.getState().loadProviders({ directory: DIRECTORY });
@@ -3082,7 +3082,7 @@ describe('useConfigStore provider persistence', () => {
     expect(useConfigStore.getState()).toMatchObject({
       currentProviderId: 'sidecar', currentModelId: 'chosen', currentVariant: 'high', currentAgentName: 'build',
     });
-    persistedOpenChamberSettings = { defaultModel: 'sidecar/chosen', defaultVariant: 'high', defaultAgent: 'build' };
+    persistedLingSettings = { defaultModel: 'sidecar/chosen', defaultVariant: 'high', defaultAgent: 'build' };
     liveAgents = [testAgent('build')];
     getProvidersForConfigImpl = async () => (providerResponse('sidecar', 'chosen', ['high']));
     await useConfigStore.getState().loadProviders({ directory: DIRECTORY });
@@ -3093,7 +3093,7 @@ describe('useConfigStore provider persistence', () => {
   });
 
   test('an effort picked in a draft survives the settings document arriving late', async () => {
-    persistedOpenChamberSettings = { defaultModel: 'sidecar/chosen', defaultVariant: 'high' };
+    persistedLingSettings = { defaultModel: 'sidecar/chosen', defaultVariant: 'high' };
     useConfigStore.setState({
       activeDirectoryKey: DIRECTORY,
       providers: [provider('sidecar', 'chosen')],
@@ -3125,7 +3125,7 @@ describe('useConfigStore provider persistence', () => {
     await useConfigStore.getState().loadProviders({ directory: DIRECTORY });
     useConfigStore.getState().applyDefaultModelAgentSelection();
     expect(useConfigStore.getState().currentModelId).toBe('');
-    persistedOpenChamberSettings = { defaultModel: 'sidecar/chosen' };
+    persistedLingSettings = { defaultModel: 'sidecar/chosen' };
     liveAgents = [testAgent('build')];
     await useConfigStore.getState().loadAgents({ directory: DIRECTORY });
     expect(useConfigStore.getState().currentModelId).toBe('chosen');
@@ -3251,7 +3251,7 @@ describe('useConfigStore provider persistence', () => {
 
   test('does not turn an unavailable settings read into an empty default', async () => {
     liveAgents = [testAgent('build')];
-    persistedOpenChamberSettings = null;
+    persistedLingSettings = null;
     useConfigStore.setState({ settingsDefaultModel: 'sidecar/default' });
 
     await useConfigStore.getState().loadProviders({ directory: DIRECTORY, source: 'test:settings-unavailable' });
@@ -3259,7 +3259,7 @@ describe('useConfigStore provider persistence', () => {
 
     expect(useConfigStore.getState().settingsDefaultModel).toBe('sidecar/default');
 
-    persistedOpenChamberSettings = { defaultModel: 'live/live-model' };
+    persistedLingSettings = { defaultModel: 'live/live-model' };
     await useConfigStore.getState().loadAgents({ directory: DIRECTORY, source: 'test:settings-retry' });
 
     expect(useConfigStore.getState().settingsDefaultModel).toBe('live/live-model');
@@ -3458,7 +3458,7 @@ describe('useConfigStore provider persistence', () => {
 
   test('worktree sync config applies only to its own snapshot', () => {
     const worktree = '/workspace/project-worktree';
-    storage.set('oc.worktreeProjectMap', JSON.stringify({ [worktree]: DIRECTORY }));
+    storage.set('ling.worktreeProjectMap', JSON.stringify({ [worktree]: DIRECTORY }));
     useConfigStore.setState({
       activeDirectoryKey: worktree,
       providers: [provider('openai', 'gpt-5.5')],
@@ -3614,7 +3614,7 @@ describe('useConfigStore provider persistence', () => {
 
   test('worktree loadAgents preserves defaults previously applied from its config event', async () => {
     const worktree = '/workspace/project-worktree';
-    storage.set('oc.worktreeProjectMap', JSON.stringify({ [worktree]: DIRECTORY }));
+    storage.set('ling.worktreeProjectMap', JSON.stringify({ [worktree]: DIRECTORY }));
     useConfigStore.setState({
       activeDirectoryKey: worktree,
       providers: [provider('openai', 'gpt-5.5')],
@@ -3985,7 +3985,7 @@ describe('useConfigStore provider persistence', () => {
     expect(useConfigStore.getState().currentAgentName).toBe('custom-agent');
   });
 
-  // VS Code gives every OpenChamber webview one origin, so each config-store
+  // VS Code gives every Ling webview one origin, so each config-store
   // write reaches every webview in every window as a StorageEvent carrying the
   // old and the new value. Persisting the catalogs made each write ~27 MB.
   test('persisted config keeps selections but no provider or agent catalogs', () => {
@@ -4327,7 +4327,7 @@ describe('useConfigStore provider persistence', () => {
   });
 
   describe('Chats defaults', () => {
-    const CHAT_DIR = '/workspace/.config/openchamber/chats/2026-11-18/session-a';
+    const CHAT_DIR = '/workspace/.config/ling/chats/2026-11-18/session-a';
 
     beforeEach(async () => {
       const { ensureChatsRootDirectory } = await import('@/lib/chatDirectories');
@@ -4384,14 +4384,14 @@ describe('useConfigStore provider persistence', () => {
       useConfigStore.getState().applyDefaultModelAgentSelection();
       expect(useConfigStore.getState().currentAgentName).toBe('plan');
 
-      persistedOpenChamberSettings = { defaultAgent: 'build', chatsDefaultAgent: 'plan' };
+      persistedLingSettings = { defaultAgent: 'build', chatsDefaultAgent: 'plan' };
       await useConfigStore.getState().loadSessionDefaults();
 
       expect(useConfigStore.getState().currentAgentName).toBe('plan');
     });
 
     test('a chat folder that is not active reads the Chats thinking level and defaults', async () => {
-      persistedOpenChamberSettings = { defaultModel: 'chat/global-model', defaultVariant: 'low', defaultAgent: 'build', chatsDefaultModel: 'chat/chat-model', chatsDefaultVariant: 'high', chatsDefaultAgent: 'plan' };
+      persistedLingSettings = { defaultModel: 'chat/global-model', defaultVariant: 'low', defaultAgent: 'build', chatsDefaultModel: 'chat/chat-model', chatsDefaultVariant: 'high', chatsDefaultAgent: 'plan' };
       await useConfigStore.getState().loadSessionDefaults();
       getProvidersForConfigImpl = async () => ({
         providers: [providerInfo('chat')],
@@ -4554,7 +4554,7 @@ describe('useConfigStore provider persistence', () => {
         expect(useConfigStore.getState().currentModelId).toBe('live-model');
 
         useConfigStore.setState({ activeDirectoryKey: '__global__', currentModelId: '', currentAgentName: 'build' });
-        persistedOpenChamberSettings = { chatsDefaultModel: 'chat/chat-model', chatsDefaultAgent: 'plan' };
+        persistedLingSettings = { chatsDefaultModel: 'chat/chat-model', chatsDefaultAgent: 'plan' };
         useConfigStore.getState().setSettingsDefaultModel(undefined);
         await useConfigStore.getState().loadSessionDefaults();
         expect(useConfigStore.getState()).toMatchObject({ currentModelId: 'chat-model', currentAgentName: 'plan' });
@@ -4580,7 +4580,7 @@ describe('ttsChunkedMode default', () => {
 });
 
 describe('stale Auto selection', () => {
-  const AUTO = { currentProviderId: 'openchamber', currentModelId: 'auto' };
+  const AUTO = { currentProviderId: 'ling', currentModelId: 'auto' };
 
   beforeEach(() => {
     useUIStore.setState({ routingFeatureAvailable: false });
@@ -4591,7 +4591,7 @@ describe('stale Auto selection', () => {
   test('a manual Auto pick is replaced on providers load when this server has no routing', async () => {
     useConfigStore.setState({ ...AUTO, selectionSource: 'manual' });
     await useConfigStore.getState().loadProviders({ directory: DIRECTORY });
-    expect(useConfigStore.getState().currentProviderId).not.toBe('openchamber');
+    expect(useConfigStore.getState().currentProviderId).not.toBe('ling');
     expect(useConfigStore.getState().currentModelId).not.toBe('auto');
   });
 
@@ -4611,7 +4611,7 @@ describe('stale Auto selection', () => {
     useRoutingStore.setState({ loaded: true, available: true, autoReady: false, tokenPresent: false });
     const sessionId = 'ses_auto';
     useSessionUIStore.setState({ currentSessionId: sessionId });
-    useSelectionStore.getState().saveSessionModelSelection(sessionId, 'openchamber', 'auto');
+    useSelectionStore.getState().saveSessionModelSelection(sessionId, 'ling', 'auto');
     useConfigStore.setState({ ...AUTO, selectionSource: 'manual', providers: [provider('live')], providersLoaded: true });
 
     useConfigStore.getState().dropStaleAutoSelection();
@@ -4628,10 +4628,10 @@ describe('stale Auto selection', () => {
     useRoutingStore.setState({ loaded: true, available: true, autoReady: false, tokenPresent: false });
     const sessionId = 'ses_auto_default';
     useSessionUIStore.setState({ currentSessionId: sessionId });
-    useSelectionStore.getState().saveSessionModelSelection(sessionId, 'openchamber', 'auto');
+    useSelectionStore.getState().saveSessionModelSelection(sessionId, 'ling', 'auto');
     useConfigStore.setState({
       ...AUTO,
-      settingsDefaultModel: 'openchamber/auto',
+      settingsDefaultModel: 'ling/auto',
       selectionSource: 'manual',
       providers: [provider('live')],
       providersLoaded: true,
@@ -4658,7 +4658,7 @@ describe('stale Auto selection', () => {
     useConfigStore.setState({
       currentProviderId: '',
       currentModelId: '',
-      settingsDefaultModel: 'openchamber/auto',
+      settingsDefaultModel: 'ling/auto',
       providers: [provider('live')],
       agents: [testAgent('build')],
     });
@@ -4667,7 +4667,7 @@ describe('stale Auto selection', () => {
     expect(useConfigStore.getState()).toMatchObject({ currentProviderId: 'live', currentModelId: 'live-model' });
 
     useConfigStore.setState({ currentProviderId: '', currentModelId: '', settingsDefaultModel: undefined });
-    useConfigStore.getState().applyDefaultModelAgentSelection({ projectDefaultModel: 'openchamber/auto' });
+    useConfigStore.getState().applyDefaultModelAgentSelection({ projectDefaultModel: 'ling/auto' });
     expect(useConfigStore.getState()).toMatchObject({ currentProviderId: 'live', currentModelId: 'live-model' });
   });
 });

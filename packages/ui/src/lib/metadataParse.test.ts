@@ -3,8 +3,8 @@ import { z } from 'zod';
 
 import { parseMetadata } from './metadataParse';
 
-const inWork = z.object({ openchamber: z.object({ work: z.object({ state: z.literal('open') }) }) });
-const pinned = z.object({ openchamber: z.object({ pinned: z.object({ at: z.number() }) }) });
+const inWork = z.object({ ling: z.object({ work: z.object({ state: z.literal('open') }) }) });
+const pinned = z.object({ ling: z.object({ pinned: z.object({ at: z.number() }) }) });
 
 const countingSchema = <S extends z.ZodType>(schema: S) => {
   let calls = 0;
@@ -17,10 +17,10 @@ const countingSchema = <S extends z.ZodType>(schema: S) => {
 
 describe('parseMetadata', () => {
   test('answers like safeParse', () => {
-    const metadata = { openchamber: { work: { state: 'open' }, pinned: { at: 1 } } };
-    expect(parseMetadata(inWork, metadata)).toEqual({ success: true, data: { openchamber: { work: { state: 'open' } } } });
-    expect(parseMetadata(inWork, { openchamber: { work: { state: 'done' } } }).success).toBe(false);
-    expect(parseMetadata(pinned, metadata).data?.openchamber.pinned.at).toBe(1);
+    const metadata = { ling: { work: { state: 'open' }, pinned: { at: 1 } } };
+    expect(parseMetadata(inWork, metadata)).toEqual({ success: true, data: { ling: { work: { state: 'open' } } } });
+    expect(parseMetadata(inWork, { ling: { work: { state: 'done' } } }).success).toBe(false);
+    expect(parseMetadata(pinned, metadata).data?.ling.pinned.at).toBe(1);
     expect(parseMetadata(inWork, undefined).success).toBe(false);
     expect(parseMetadata(inWork, null).success).toBe(false);
     expect(parseMetadata(z.string(), 'text')).toEqual({ success: true, data: 'text' });
@@ -29,7 +29,7 @@ describe('parseMetadata', () => {
   test('parses one metadata object once per schema', () => {
     const counted = countingSchema(inWork);
     const other = countingSchema(pinned);
-    const metadata = { openchamber: { work: { state: 'open' } } };
+    const metadata = { ling: { work: { state: 'open' } } };
     for (let index = 0; index < 5; index += 1) {
       parseMetadata(counted.schema, metadata);
       parseMetadata(other.schema, metadata);
@@ -40,8 +40,8 @@ describe('parseMetadata', () => {
 
   test('a replaced metadata object is parsed again', () => {
     const counted = countingSchema(inWork);
-    expect(parseMetadata(counted.schema, { openchamber: { work: { state: 'open' } } }).success).toBe(true);
-    expect(parseMetadata(counted.schema, { openchamber: { work: { state: 'done' } } }).success).toBe(false);
+    expect(parseMetadata(counted.schema, { ling: { work: { state: 'open' } } }).success).toBe(true);
+    expect(parseMetadata(counted.schema, { ling: { work: { state: 'done' } } }).success).toBe(false);
     expect(counted.calls()).toBe(2);
   });
 

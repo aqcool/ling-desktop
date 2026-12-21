@@ -2,7 +2,7 @@
 import React from 'react';
 
 import type { SourceControlAPI } from '@/lib/api/types';
-import { subscribeOpenchamberEvents } from '@/lib/openchamberEvents';
+import { subscribeLingEvents } from '@/lib/lingEvents';
 import { useSourceControlProviderRegistry } from '@/lib/source-control/providers/registry';
 import { getSourceControlAuthKey, useSourceControlAuthStore } from '@/stores/useSourceControlAuthStore';
 
@@ -28,7 +28,7 @@ export const useSourceControlProviderSync = (
     return () => window.removeEventListener('focus', onFocus);
   }, [sourceControl]);
 
-  React.useEffect(() => subscribeOpenchamberEvents((event) => {
+  React.useEffect(() => subscribeLingEvents((event) => {
     if (event.type !== 'source-control-providers-changed' && event.type !== 'event-stream-ready') return;
     void refresh(sourceControl);
     void refreshAuth(sourceControl, { force: true });

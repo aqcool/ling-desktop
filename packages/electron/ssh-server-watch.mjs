@@ -4,7 +4,7 @@ import net from 'node:net';
 const SERVER_DOWN_LIMIT_MS = 30_000;
 const HEALTH_TIMEOUT_MS = 5000;
 
-const UPDATE_PROBE = "if ps -A -ww -o args= | grep -Eq '[u]pdate-install\\.failed|openchamber[^ ]* [u]pdate( |$)'; then echo updating; fi";
+const UPDATE_PROBE = "if ps -A -ww -o args= | grep -Eq '[u]pdate-install\\.failed|ling[^ ]* [u]pdate( |$)'; then echo updating; fi";
 
 export const isLocalTunnelReachable = async (localPort) => {
   return await new Promise((resolve) => {
@@ -34,7 +34,7 @@ const closedUnanswered = (localPort) => new Promise((resolve) => {
 export const createServerWatch = (runRemoteCommand) => {
   let downSince = null;
   return async ({ instance, parsed, controlPath, localPort }) => {
-    if (instance.remoteOpenchamber.mode !== 'managed') return false;
+    if (instance.remoteLing.mode !== 'managed') return false;
     if (!(await closedUnanswered(localPort))) {
       downSince = null;
       return false;

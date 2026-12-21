@@ -60,13 +60,13 @@ async function createLineHeightFixture() {
 
 let chrome;
 try {
-  chrome = resolveChrome(process.env.OPENCHAMBER_TEST_CHROME);
+  chrome = resolveChrome(process.env.LING_TEST_CHROME);
 } catch (error) {
-  if (process.env.OPENCHAMBER_TEST_CHROME) throw error;
+  if (process.env.LING_TEST_CHROME) throw error;
 }
 
 test('chat line height keeps the default spacing at 100% and scales only chat text', {
-  skip: !chrome && 'Set OPENCHAMBER_TEST_CHROME to run the browser regression', timeout: 120_000,
+  skip: !chrome && 'Set LING_TEST_CHROME to run the browser regression', timeout: 120_000,
 }, async () => {
   const fixture = await createLineHeightFixture();
   let browser;

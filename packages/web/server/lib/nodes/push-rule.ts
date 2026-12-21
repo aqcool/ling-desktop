@@ -17,7 +17,7 @@ const markSchema = z.object({
   at: z.number().optional().catch(undefined),
 });
 const metadataSchema = z.object({
-  openchamber: z.object({ via: z.record(z.string(), z.unknown()).nullish().catch(null) }).passthrough().nullish().catch(null),
+  ling: z.object({ via: z.record(z.string(), z.unknown()).nullish().catch(null) }).passthrough().nullish().catch(null),
 }).passthrough();
 const hubTurnSchema = z.object({ hubTurn: z.object({ messageID: z.string().min(1), turnID: z.string().min(1), receivedAt: z.number(), announcedAt: z.number().optional() }) });
 
@@ -29,11 +29,11 @@ export type Via = {
 };
 
 type MarkPatch = { hub?: string; notified?: 'hub' | 'machine' | null; turn?: string; at?: number } | null;
-export type ViaPatch = { openchamber: { via: { [messageId: string]: MarkPatch } } };
+export type ViaPatch = { ling: { via: { [messageId: string]: MarkPatch } } };
 
 const marksOf = <Metadata,>(metadata: Metadata) => {
   const parsed = metadataSchema.safeParse(metadata);
-  return (parsed.success ? parsed.data.openchamber?.via : null) ?? {};
+  return (parsed.success ? parsed.data.ling?.via : null) ?? {};
 };
 
 export const viaOf = <Metadata,>(metadata: Metadata, messageId: string): Via | null => {
@@ -42,17 +42,17 @@ export const viaOf = <Metadata,>(metadata: Metadata, messageId: string): Via | n
 };
 
 export const admissionPatch = <Metadata,>(metadata: Metadata, messageId: string, hub: string, now: number): ViaPatch => {
-  const via: ViaPatch['openchamber']['via'] = {};
+  const via: ViaPatch['ling']['via'] = {};
   const older = Object.entries(marksOf(metadata))
     .filter(([id]) => id !== messageId)
     .map(([id, mark]) => ({ id, at: markSchema.safeParse(mark).data?.at ?? 0 }))
     .sort((left, right) => right.at - left.at);
   for (const { id } of older.slice(MAX_TURN_MARKS - 1)) via[id] = null;
   via[messageId] = { hub, notified: null, at: now };
-  return { openchamber: { via } };
+  return { ling: { via } };
 };
 
-export const deliveryPatch = (messageId: string, notified: 'hub' | 'machine', turnId: string): ViaPatch => ({ openchamber: { via: { [messageId]: { notified, turn: turnId } } } });
+export const deliveryPatch = (messageId: string, notified: 'hub' | 'machine', turnId: string): ViaPatch => ({ ling: { via: { [messageId]: { notified, turn: turnId } } } });
 
 export const deliverOnce = (messageId: string, notified: 'hub' | 'machine', turnId: string) => <Metadata,>(current: Metadata): ViaPatch | null => {
   const via = viaOf(current, messageId);
@@ -91,7 +91,7 @@ export interface TurnEnd {
   announcedAt: number | null;
 }
 
-export const TURN_END_EVENT = 'openchamber:node.turn-end';
+export const TURN_END_EVENT = 'ling:node.turn-end';
 export const ADMISSION_WAIT_MS = 10_000;
 export const HUB_PUSH_DEADLINE_MS = 20_000;
 
@@ -167,7 +167,7 @@ export const admittedSessionOf = (method: string, pathname: string) => {
   return sessionId ? decodeURIComponent(sessionId) : null;
 };
 
-export const VIA_MESSAGE_HEADER = 'x-openchamber-via-message';
+export const VIA_MESSAGE_HEADER = 'x-ling-via-message';
 
 const messageIdSchema = z.object({ id: z.string().min(1).optional(), messageID: z.string().min(1).optional() }).passthrough();
 

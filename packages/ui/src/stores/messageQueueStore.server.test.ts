@@ -73,7 +73,7 @@ const serverItem = (id: string, content: string, extra: Partial<OrdinaryServerIt
   ...extra,
 })
 
-const issueMetadata = { openchamberContext: { kind: "repository-issue" as const, number: 3, title: "Bug", url: "https://x/issues/3" } }
+const issueMetadata = { lingContext: { kind: "repository-issue" as const, number: 3, title: "Bug", url: "https://x/issues/3" } }
 
 const session = (items: ServerItem[], sendingId: string | null = null): ServerSession => ({
   sessionId: "session-1",
@@ -83,7 +83,7 @@ const session = (items: ServerItem[], sendingId: string | null = null): ServerSe
 })
 
 const updated = (revision: number, updatedSession: ServerSession): MessageQueueUpdatedEvent => ({
-  type: "openchamber:message-queue.updated",
+  type: "ling:message-queue.updated",
   properties: { revision, session: updatedSession },
 })
 
@@ -421,7 +421,7 @@ describe("server-owned message queue", () => {
     respond = () => new Response(JSON.stringify({
       revision: 8,
       session: session([]),
-      item: { ...serverItem("srv-1", "x"), context: [{ kind: "context", text: "x", metadata: { openchamberContext: { kind: "nope" } } }] },
+      item: { ...serverItem("srv-1", "x"), context: [{ kind: "context", text: "x", metadata: { lingContext: { kind: "nope" } } }] },
     }), { status: 200 })
     await expect(useMessageQueueStore.getState().takeForSend(target, "srv-1")).rejects.toThrow()
   })
@@ -1057,7 +1057,7 @@ describe("a session in an isolated space", () => {
     await useMessageQueueStore.getState().hydrate()
 
     const fromSpace = (spaceId: string | undefined, revision: number, changed: ServerSession): MessageQueueUpdatedEvent => ({
-      type: "openchamber:message-queue.updated",
+      type: "ling:message-queue.updated",
       properties: { revision, session: changed, spaceId },
     })
     applyMessageQueueUpdatedEvent(fromSpace(SPACE, 1, spaceSession([serverItem("s1", "next")])), "runtime-a")
@@ -1080,11 +1080,11 @@ describe("a session on another machine", () => {
   const machineKey = getMessageQueueKey(machineTarget)
   const machineSession = (items: ServerItem[]): ServerSession => ({ sessionId: "machine-session", directory: machineDirectory, items, sendingId: null })
   const fromMachine = (revision: number, changed: ServerSession): MessageQueueUpdatedEvent => ({
-    type: "openchamber:message-queue.updated",
+    type: "ling:message-queue.updated",
     properties: { revision, session: changed, nodeId: MACHINE },
   })
   const fromHub = (revision: number, changed: ServerSession): MessageQueueUpdatedEvent => ({
-    type: "openchamber:message-queue.updated",
+    type: "ling:message-queue.updated",
     properties: { revision, session: changed },
   })
 

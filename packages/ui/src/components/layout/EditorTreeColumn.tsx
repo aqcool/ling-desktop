@@ -75,26 +75,22 @@ export const EditorTreeColumn: React.FC<{
   }, [setWidth, width]);
   useWindowPointerRelease(isResizing, finishResize);
 
-  const appliedWidth = visible ? width : 0;
-  const stretched = fill && stretch && visible;
+  const stretched = !visible || (fill && stretch);
 
   return (
     <div
       ref={columnRef}
       className={cn(
-        'relative h-full flex-shrink-0 overflow-hidden bg-background will-change-[width] motion-reduce:transition-none',
+        'relative shrink-0 overflow-hidden bg-background',
+        visible ? 'h-full' : fill ? 'h-auto' : 'hidden',
         fill && (side === 'left' ? 'me-auto' : 'ms-auto'),
       )}
       style={{
-        width: stretched ? '100%' : `${isResizing ? (liveWidthRef.current ?? appliedWidth) : appliedWidth}px`,
+        width: stretched ? '100%' : `${isResizing ? (liveWidthRef.current ?? width) : width}px`,
         maxWidth: fill ? '100%' : undefined,
         ['--oc-editor-tree-width' as string]: `${isResizing ? (liveWidthRef.current ?? width) : width}px`,
         overflowX: 'clip',
-        transitionProperty: isResizing || stretch ? 'none' : 'width',
-        transitionDuration: '200ms',
-        transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)',
       }}
-      aria-hidden={!visible}
     >
       {visible && !fill && (
         <div aria-hidden="true" className={cn('pointer-events-none absolute inset-y-0 z-20 w-px bg-border', side === 'left' ? 'inset-e-0' : 'inset-s-0')} />
@@ -115,13 +111,8 @@ export const EditorTreeColumn: React.FC<{
         />
       )}
       <div
-        className={cn(
-          'relative z-10 h-full shrink-0 transition-opacity duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none',
-          isResizing && 'pointer-events-none',
-          !visible && 'pointer-events-none select-none opacity-0'
-        )}
+        className={cn('relative z-10', visible && 'h-full', isResizing && 'pointer-events-none')}
         style={{ width: stretched ? '100%' : 'var(--oc-editor-tree-width)', maxWidth: fill ? '100%' : undefined }}
-        aria-hidden={!visible}
       >
         {children}
       </div>

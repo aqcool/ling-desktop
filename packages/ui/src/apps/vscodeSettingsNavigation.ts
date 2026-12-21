@@ -47,7 +47,7 @@ export const connectVSCodeSettingsNavigation = (
     };
     ui.setSettingsDialogOpen(false);
     const revision = ++requestRevision;
-    void vscode.executeCommand('openchamber.showSettings', navigation).then(() => {
+    void vscode.executeCommand('ling.showSettings', navigation).then(() => {
       if (!active || revision !== requestRevision) return;
       const current = useUIStore.getState();
       if (current.settingsJumpRequest === jump) current.clearSettingsJumpRequest();

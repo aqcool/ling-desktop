@@ -11,6 +11,19 @@ own their contracts in `project-context/DOCUMENTATION.md` and
 
 ## Invariants
 
+- The local desktop project menu and Sessions settings open the same lazy
+  `session-import` dialog. The menu starts with the project filter on. Changing
+  the target, source or filter clears selection. The project filter uses the
+  shared session directory resolver for nested projects and linked worktrees.
+  Select all includes matching sessions beyond the visible page. A runtime
+  switch closes the dialog.
+- A failed session import listing shows its cause and retry action in the
+  list. File access guidance applies only to a history read failure. Import
+  results and partial failures keep the current rows and selection visible.
+- Import submits a project ID and source session IDs. The server resolves the
+  paths. A successful copy or skip leaves the selection, so retry only sends
+  outstanding items. Refresh only the destination directory after a write
+  or a lost response. A rejected request or an all-failed batch needs no refresh.
 - Directory browsing resolves relative names against the browsed folder because
   the server's working directory can be somewhere else. An absolute path pasted
   after the untouched `~/` prefix remains absolute.
@@ -47,7 +60,7 @@ own their contracts in `project-context/DOCUMENTATION.md` and
 - VS Code session-tabs mode passes the chosen workspace, folder and lead draft
   intent from the sidebar to the editor that will own the draft.
 - Forks inside an isolated space stay there because a host worktree contains none
-  of the space's changes. Goal and review loops require the OpenChamber server,
+  of the space's changes. Goal and review loops require the ling server,
   so VS Code only displays their state.
 - Dialog defaults reset on opening. Background configuration refreshes and goal
   toggles preserve user-edited instructions; closing retains fields through the

@@ -1,7 +1,7 @@
 import type { CodeHighlighterPlugin, HighlightOptions, HighlightResult, HighlightToken } from 'streamdown';
 import { markdownCodeHighlighter } from './markdownCodeHighlighter';
 
-const themes: ReturnType<CodeHighlighterPlugin['getThemes']> = [{ name: 'openchamber-md' }, { name: 'openchamber-md' }];
+const themes: ReturnType<CodeHighlighterPlugin['getThemes']> = [{ name: 'ling-md' }, { name: 'ling-md' }];
 function nativeLanguage(language: string): string {
   return language.trim().toLowerCase() || 'text';
 }
@@ -55,9 +55,9 @@ function annotateCodePaths(result: HighlightResult, paths: readonly ConfirmedCod
           content: token.content.slice(offset - start, next - start),
           htmlAttrs: path ? {
             ...token.htmlAttrs,
-            'data-openchamber-file-link': 'true',
-            'data-openchamber-file-ref': path.raw,
-            'data-openchamber-file-path': path.path,
+            'data-ling-file-link': 'true',
+            'data-ling-file-ref': path.raw,
+            'data-ling-file-path': path.path,
             role: 'button',
             tabIndex: '0',
           } : token.htmlAttrs,

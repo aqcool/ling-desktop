@@ -52,7 +52,7 @@ test('translated fallbacks preserve user titles and permission actions', () => {
   expect(actions).toEqual([{ type: 'respond-permission', sessionId: 'untitled', id: 'p1', response: 'once' }]);
 });
 
-const snapshotWith = (...approvals) => ({ instanceName: 'OpenChamber', sessions: [], approvals });
+const snapshotWith = (...approvals) => ({ instanceName: 'Ling', sessions: [], approvals });
 
 const submenuLabels = (snapshot, id) => buildTrayMenuTemplate(snapshot, { onAction: () => {}, statusIcons: {} })
   .filter((row) => Array.isArray(row.submenu) && String(row.label).includes(id))
@@ -86,7 +86,7 @@ describe('tray approval submenu', () => {
 
 describe('tray usage submenu', () => {
   const usageSnapshot = (account) => ({
-    instanceName: 'OpenChamber', sessions: [], approvals: [],
+    instanceName: 'Ling', sessions: [], approvals: [],
     usage: { mode: 'usage', groups: [{ provider: 'OpenCode Go', account, status: null, rows: [{ label: '5h', value: '25%' }] }] },
   });
   const usageLabels = (snapshot) => buildTrayMenuTemplate(snapshot, { onAction: () => {}, statusIcons: {} })

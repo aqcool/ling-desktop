@@ -1,5 +1,5 @@
 {
-  "name": "@openchamber/example-tools-only",
+  "name": "@ling/example-tools-only",
   "version": "1.2.0",
   "private": true,
   "type": "module",
@@ -77,6 +77,6 @@
     }
   },
   "dependencies": {
-    "@openchamber/sdk": "workspace:*"
+    "@ling/sdk": "workspace:*"
   }
 }

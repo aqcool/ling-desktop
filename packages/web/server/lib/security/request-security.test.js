@@ -11,7 +11,7 @@ describe('request security runtime', () => {
 
     expect(await runtime.isRequestOriginAllowed({
       headers: {
-        origin: 'openchamber-ui://app',
+        origin: 'ling-ui://app',
         host: '192.168.1.130:1202',
       },
       socket: {},
@@ -125,18 +125,18 @@ describe('request security runtime', () => {
     expect(await devRuntime.isRequestOriginAllowed(devPage)).toBe(true);
 
     expect(allowsLocalDevOrigins({})).toBe(false);
-    expect(allowsLocalDevOrigins({ OPENCHAMBER_ALLOW_DEV_ORIGINS: '1' })).toBe(true);
-    expect(allowsLocalDevOrigins({ OPENCHAMBER_ELECTRON_DEV: '1' })).toBe(true);
+    expect(allowsLocalDevOrigins({ LING_ALLOW_DEV_ORIGINS: '1' })).toBe(true);
+    expect(allowsLocalDevOrigins({ LING_ELECTRON_DEV: '1' })).toBe(true);
   });
 
   test('a development server trusts the preview host of the built-in browser, and no lookalike', () => {
     const write = (origin) => resolveClientCorsHeaders({ headers: { origin } }, { allowLocalDevOrigins: true });
-    expect(write('http://openchamber-preview.localhost:42889')).not.toBeNull();
+    expect(write('http://ling-preview.localhost:42889')).not.toBeNull();
     expect(write('http://app.localhost:42889')).toBeNull();
-    expect(write('http://openchamber-preview.localhost.evil.com:80')).toBeNull();
+    expect(write('http://ling-preview.localhost.evil.com:80')).toBeNull();
     expect(write('http://localhost.evil.com:80')).toBeNull();
-    expect(write('http://openchamber-previewxlocalhost:80')).toBeNull();
-    expect(resolveClientCorsHeaders({ headers: { origin: 'http://openchamber-preview.localhost:42889' } })).toBeNull();
+    expect(write('http://ling-previewxlocalhost:80')).toBeNull();
+    expect(resolveClientCorsHeaders({ headers: { origin: 'http://ling-preview.localhost:42889' } })).toBeNull();
   });
 
   test('without a UI password, refuses a socket a foreign page opens and keeps non-browser clients', async () => {
@@ -149,7 +149,7 @@ describe('request security runtime', () => {
     expect(await allowed({ origin: 'http://localhost:5173', host: '127.0.0.1:3000' })).toBe(false);
     // The app itself, the desktop shell and the relay host's loopback dial pass.
     expect(await allowed({ origin: 'http://127.0.0.1:3000', host: '127.0.0.1:3000' })).toBe(true);
-    expect(await allowed({ origin: 'openchamber-ui://app', host: '127.0.0.1:3000' })).toBe(true);
+    expect(await allowed({ origin: 'ling-ui://app', host: '127.0.0.1:3000' })).toBe(true);
     // A client that is not a page sends no origin.
     expect(await allowed({ host: '127.0.0.1:3000' })).toBe(true);
   });
@@ -158,7 +158,7 @@ describe('request security runtime', () => {
     const runtime = createRuntime();
 
     const fastPath = runtime.isRequestOriginAllowed({
-      headers: { origin: 'openchamber-ui://app', host: '192.168.1.130:1202' },
+      headers: { origin: 'ling-ui://app', host: '192.168.1.130:1202' },
       socket: {},
     });
     expect(fastPath).toBeInstanceOf(Promise);
@@ -173,7 +173,7 @@ describe('request security runtime', () => {
   });
 
   test('lets only the app, its shells and named embedders frame it', () => {
-    expect(buildFrameAncestorsPolicy()).toBe("frame-ancestors 'self' openchamber-ui://app capacitor://localhost https://localhost");
+    expect(buildFrameAncestorsPolicy()).toBe("frame-ancestors 'self' ling-ui://app capacitor://localhost https://localhost");
     expect(buildFrameAncestorsPolicy({ allowLocalDevOrigins: true })).toContain('http://127.0.0.1:*');
     expect(buildFrameAncestorsPolicy({ extra: 'https://dash.example.com, *' })).toMatch(/ https:\/\/dash\.example\.com \*$/);
     // Anything that is not a plain origin stays out of the policy.
@@ -242,25 +242,25 @@ describe('client CORS headers', () => {
   }, options);
 
   test('reflects the requested header names for the desktop origin', () => {
-    const headers = preflight('openchamber-ui://app', 'content-type, x-token');
-    expect(headers['Access-Control-Allow-Origin']).toBe('openchamber-ui://app');
+    const headers = preflight('ling-ui://app', 'content-type, x-token');
+    expect(headers['Access-Control-Allow-Origin']).toBe('ling-ui://app');
     expect(headers['Access-Control-Allow-Headers']).toBe('content-type, x-token');
     const exposed = headers['Access-Control-Expose-Headers'].split(',').map((h) => h.trim().toLowerCase());
     expect(exposed).toContain('content-length');
     expect(exposed).toContain('content-encoding');
-    expect(exposed).toContain('x-openchamber-file-type');
+    expect(exposed).toContain('x-ling-file-type');
   });
 
   test('reflects any valid field-name token, with space or tab around commas', () => {
-    expect(preflight('openchamber-ui://app', 'x-edge*token')['Access-Control-Allow-Headers']).toBe('x-edge*token');
-    expect(preflight('openchamber-ui://app', 'x-a,\tx-b , x-c')['Access-Control-Allow-Headers']).toBe('x-a, x-b, x-c');
+    expect(preflight('ling-ui://app', 'x-edge*token')['Access-Control-Allow-Headers']).toBe('x-edge*token');
+    expect(preflight('ling-ui://app', 'x-a,\tx-b , x-c')['Access-Control-Allow-Headers']).toBe('x-a, x-b, x-c');
   });
 
   test('keeps the fixed header list for the mobile origins', () => {
     for (const origin of ['capacitor://localhost', 'https://localhost']) {
-      const headers = preflight(origin, 'x-token,x-openchamber-machine-head,x-openchamber-settings-global');
-      expect(headers['Access-Control-Allow-Headers'].toLowerCase()).toContain('x-openchamber-settings-global');
-      expect(headers['Access-Control-Allow-Headers'].toLowerCase()).toContain('x-openchamber-machine-head');
+      const headers = preflight(origin, 'x-token,x-ling-machine-head,x-ling-settings-global');
+      expect(headers['Access-Control-Allow-Headers'].toLowerCase()).toContain('x-ling-settings-global');
+      expect(headers['Access-Control-Allow-Headers'].toLowerCase()).toContain('x-ling-machine-head');
       expect(headers['Access-Control-Allow-Origin']).toBe(origin);
       expect(headers['Access-Control-Allow-Headers']).not.toContain('x-token');
       expect(headers['Access-Control-Allow-Headers']).toContain('Authorization');
@@ -278,13 +278,13 @@ describe('client CORS headers', () => {
   });
 
   test('falls back to the fixed list when nothing or something malformed is requested', () => {
-    expect(preflight('openchamber-ui://app')['Access-Control-Allow-Headers']).toContain('Authorization');
-    expect(preflight('openchamber-ui://app', 'x-a\r\nSet-Cookie: b')['Access-Control-Allow-Headers']).toContain('Authorization');
-    expect(preflight('openchamber-ui://app', '*')['Access-Control-Allow-Headers']).toContain('Authorization');
-    expect(preflight('openchamber-ui://app', 'x-token, *')['Access-Control-Allow-Headers']).toContain('Authorization');
-    expect(preflight('openchamber-ui://app', '')['Access-Control-Allow-Headers']).toContain('Authorization');
+    expect(preflight('ling-ui://app')['Access-Control-Allow-Headers']).toContain('Authorization');
+    expect(preflight('ling-ui://app', 'x-a\r\nSet-Cookie: b')['Access-Control-Allow-Headers']).toContain('Authorization');
+    expect(preflight('ling-ui://app', '*')['Access-Control-Allow-Headers']).toContain('Authorization');
+    expect(preflight('ling-ui://app', 'x-token, *')['Access-Control-Allow-Headers']).toContain('Authorization');
+    expect(preflight('ling-ui://app', '')['Access-Control-Allow-Headers']).toContain('Authorization');
     for (const whitespace of ['x-a,\vx-b', 'x-a,\fx-b', 'x-a ,x-b', 'x-a,\nx-b', 'x-a,,x-b']) {
-      expect(preflight('openchamber-ui://app', whitespace)['Access-Control-Allow-Headers']).toContain('Authorization');
+      expect(preflight('ling-ui://app', whitespace)['Access-Control-Allow-Headers']).toContain('Authorization');
     }
   });
 

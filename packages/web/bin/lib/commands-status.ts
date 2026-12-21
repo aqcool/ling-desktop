@@ -95,7 +95,7 @@ async function statusCommand(options: Partial<CliOptions> = {}) {
     return;
   }
 
-  clackIntro('OpenChamber Status');
+  clackIntro('ling Status');
 
   if (runningCount === 0) {
     logStatus('warning', 'stopped');

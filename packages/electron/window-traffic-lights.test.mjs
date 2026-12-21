@@ -4,7 +4,7 @@ import { attachMacTrafficLightRefreshers, setMacTrafficLightHeaderHeight } from 
 
 const originalPlatform = process.platform;
 const originalGetSystemVersion = process.getSystemVersion;
-const appUrls = () => ['openchamber-ui://app', 'http://127.0.0.1:3000', undefined, 'https://host.test/team'];
+const appUrls = () => ['ling-ui://app', 'http://127.0.0.1:3000', undefined, 'https://host.test/team'];
 
 beforeEach(() => {
   Object.defineProperty(process, 'platform', { value: 'darwin', configurable: true });
@@ -31,8 +31,8 @@ const report = (window, height, frame = window.webContents.mainFrame) => (
 );
 
 test.each([
-  'openchamber-ui://app/index.html?contextWindow=owner-123',
-  'openchamber-ui://app/mini-chat.html?mode=draft',
+  'ling-ui://app/index.html?contextWindow=owner-123',
+  'ling-ui://app/mini-chat.html?mode=draft',
   'http://127.0.0.1:3000/?session=ses_1',
   'https://host.test/team',
   'https://host.test/team/index.html',
@@ -51,7 +51,7 @@ test.each([
   'https://host.test/',
   'https://host.test/teammate',
   'https://host.test/team/api/fs/raw?path=page.html',
-  'openchamber-ui://other/index.html',
+  'ling-ui://other/index.html',
   'about:blank',
   '',
 ])('a page that is not the app cannot move the buttons: %s', (url) => {
@@ -70,14 +70,14 @@ test('an embedded, replaced or foreign frame cannot move the buttons', () => {
 });
 
 test.each([0, -1, 201, Infinity, NaN, '60', null, undefined])('refuses the height %p and keeps the last good one', (height) => {
-  const window = openWindow('openchamber-ui://app/index.html');
+  const window = openWindow('ling-ui://app/index.html');
   report(window, 60);
   expect(() => report(window, height)).toThrow('Invalid header height');
   expect(window.buttons).toEqual({ x: 14, y: 23 });
 });
 
 test('a committed document starts at the base position until it reports its height', () => {
-  const window = openWindow('openchamber-ui://app/index.html');
+  const window = openWindow('ling-ui://app/index.html');
   report(window, 60);
   window.webContents.emit('did-start-navigation');
   window.webContents.emit('did-navigate-in-page');

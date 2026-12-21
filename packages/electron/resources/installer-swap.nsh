@@ -13,7 +13,7 @@
 !define LAST_TRANSACTION_ERROR 6860
 !define FILE_SUPPORTS_TRANSACTIONS 0x00200000
 
-# "1" when the install folder holds a registered OpenChamber, so everything in
+# "1" when the install folder holds a registered Ling, so everything in
 # it belongs to the old version. Otherwise only the names that the new version
 # brings are replaced.
 Var ownsInstallDir

@@ -3,7 +3,7 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 
-import { SESSION_EVENTS_PATH, readSessionEventRequest, type GuestSessionEventResult } from '@openchamber/sdk';
+import { SESSION_EVENTS_PATH, readSessionEventRequest, type GuestSessionEventResult } from '@ling/sdk';
 
 const port = Number(process.env.OPENCHAMBER_SERVICE_PORT);
 const token = process.env.OPENCHAMBER_SERVICE_TOKEN ?? '';
@@ -12,7 +12,7 @@ if (!port || !token) {
   process.exit(1);
 }
 
-const journalFile = process.env.SESSION_JOURNAL_FILE || path.join(os.homedir(), '.openchamber-session-events.log');
+const journalFile = process.env.SESSION_JOURNAL_FILE || path.join(os.homedir(), '.ling-session-events.log');
 
 const projects = (process.env.SESSION_JOURNAL_PROJECTS ?? '').split(',').map((entry) => entry.trim()).filter(Boolean);
 const journals = (directory: string | null): boolean => projects.length === 0 || (directory !== null && projects.includes(directory));

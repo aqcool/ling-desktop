@@ -2,7 +2,7 @@ import { expect, spyOn, test } from 'bun:test';
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Window } from 'happy-dom';
-import type { GuestRequest, GuestStatusView } from '@openchamber/sdk';
+import type { GuestRequest, GuestStatusView } from '@ling/sdk';
 
 import { toast } from '@/components/ui/toast';
 import { I18nProvider } from '@/lib/i18n';

@@ -321,7 +321,7 @@ jobs:
 
             // Visual evidence (pr-checks.cjs). A PR closed for an in-house issue is left alone.
             const closedByGate = blocked && !gateWaived;
-            const howToAttach = "Drag screenshots into the PR description editor and GitHub hosts them, or run `node scripts/pr-evidence.mjs --title \"openchamber #" + number + " evidence\" <files>`, which uploads images to a secret gist and prints the Markdown to paste.";
+            const howToAttach = "Drag screenshots into the PR description editor and GitHub hosts them, or run `node scripts/pr-evidence.mjs --title \"ling #" + number + " evidence\" <files>`, which uploads images to a secret gist and prints the Markdown to paste.";
             const evidence = evaluateVisualEvidence({ pr, files });
             const proof = evaluateRuntimeProof({ pr, files });
             const evidenceChecks = [

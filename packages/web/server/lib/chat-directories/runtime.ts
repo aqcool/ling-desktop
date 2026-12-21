@@ -3,7 +3,7 @@ import type { BigIntStats } from 'node:fs';
 import path from 'node:path';
 import { z } from 'zod';
 import { canonicalDirectoryPath } from '../fs/canonical-path.js';
-import type { createOpenCodeClient } from '../openchamber-sessions/opencode-client.js';
+import type { createOpenCodeClient } from '../ling-sessions/opencode-client.js';
 import type { TranslatedEvent } from '../event-stream/translate-v2.js';
 import type { JsonValue } from '../shared/json-values.js';
 

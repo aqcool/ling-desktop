@@ -27,16 +27,16 @@ test('desktop extension clicks open the main window on cold start, queue pending
   assert.equal(clicks.isImmediateLink('session'), false);
 
   // Cold start: dispatches extension link, opens main window, renderer takes pending click.
-  assert.equal(clicks.dispatchLink({ type: 'extension', value: 'codex-forecast', raw: 'openchamber://extension/codex-forecast?host=srv' }), true);
+  assert.equal(clicks.dispatchLink({ type: 'extension', value: 'codex-forecast', raw: 'ling://extension/codex-forecast?host=srv' }), true);
   await new Promise((resolve) => setImmediate(resolve));
   assert.equal(openedMain, 1);
   assert.deepEqual(clicks.extension.take(main), { guestId: 'codex-forecast', runtimeKey: 'host:srv' });
   assert.equal(clicks.extension.take(main), null);
 
-  // Hot click emits openchamber:extension-waiting and expires after 60s.
-  clicks.dispatchLink({ type: 'extension', value: 'codex-forecast', raw: 'openchamber://extension/codex-forecast' });
+  // Hot click emits ling:extension-waiting and expires after 60s.
+  clicks.dispatchLink({ type: 'extension', value: 'codex-forecast', raw: 'ling://extension/codex-forecast' });
   await new Promise((resolve) => setImmediate(resolve));
-  assert.deepEqual(emitted, ['openchamber:extension-waiting']);
+  assert.deepEqual(emitted, ['ling:extension-waiting']);
   now += 61_000;
   assert.equal(clicks.extension.take(main), null);
 

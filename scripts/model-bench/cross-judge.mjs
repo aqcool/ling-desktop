@@ -12,9 +12,9 @@ import os from 'node:os';
 import path from 'node:path';
 
 const home = os.homedir();
-const cache = path.join(home, '.cache/openchamber-model-bench');
+const cache = path.join(home, '.cache/ling-model-bench');
 const map = new Map(readFileSync(path.join(cache, 'judge-map.txt'), 'utf8').trim().split('\n').map((l) => l.split(' ')));
-const REMOTE_REPO = /github\.com\/[\w.-]+\/openchamber|githubusercontent\.com\/[\w.-]+\/openchamber|repos\/[\w.-]+\/openchamber|gh (api|pr|search|repo|browse)\b/i;
+const REMOTE_REPO = /github\.com\/[\w.-]+\/ling|githubusercontent\.com\/[\w.-]+\/ling|repos\/[\w.-]+\/ling|gh (api|pr|search|repo|browse)\b/i;
 const leaked = new Set([...map].filter(([, run]) => readFileSync(path.join(cache, 'results', run, 'events.jsonl'), 'utf8')
   .split('\n').some((line) => { try { const ev = JSON.parse(line); return ev.type === 'tool_use' && REMOTE_REPO.test(JSON.stringify(ev.part?.state?.input ?? {})); } catch { return false; } }))
   .map(([id]) => id));
@@ -26,7 +26,7 @@ const judges = process.argv.slice(2).map((arg) => {
   const grades = new Map();
   for (const ref of refs.split('+')) {
     const [runId, key] = ref.split(':');
-    const run = JSON.parse(readFileSync(path.join(home, '.config/openchamber/workflow-runs', `${runId}.json`), 'utf8'));
+    const run = JSON.parse(readFileSync(path.join(home, '.config/ling/workflow-runs', `${runId}.json`), 'utf8'));
     const result = key ? run.result[key] : run.result;
     for (const g of result.code ?? []) if (!g.failed) grades.set(g.id, { ...g, review: false });
     for (const g of result.review ?? []) if (!g.failed) grades.set(g.id, { ...g, review: true });

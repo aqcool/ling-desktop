@@ -5,7 +5,7 @@ import { isString } from '../shared/guards.js';
 type Remote = {
   born?: number | undefined;
   nodeId: string; sessionId: string; parentSessionId: string;
-  name?: string | undefined; title?: string | undefined; pool?: string | undefined;
+  name?: string | undefined; title?: string | undefined; squad?: string | undefined;
   settled: boolean; tokens?: number | undefined; cost?: number | undefined;
 };
 type Invalidation = {
@@ -27,19 +27,19 @@ export function createRoster(journal: LeadJournal, changed: (owner: string) => v
   let connected = false;
   const write = (owner: string, entry: Remote) => {
     const key = `${entry.nodeId}:${entry.sessionId}`;
-    return db().get(`INSERT INTO lead_workers(owner,member,parent,session,machine,title,pool,settled,tokens,cost,born)
+    return db().get(`INSERT INTO lead_workers(owner,member,parent,session,machine,title,squad,settled,tokens,cost,born)
       VALUES(?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(owner,member) DO UPDATE SET
       born=COALESCE(lead_workers.born,excluded.born),
       parent=excluded.parent, machine=COALESCE(?,lead_workers.machine),title=COALESCE(excluded.title,lead_workers.title),
-      pool=COALESCE(excluded.pool,lead_workers.pool), settled=excluded.settled,
+      squad=COALESCE(excluded.squad,lead_workers.squad), settled=excluded.settled,
       tokens=COALESCE(excluded.tokens,lead_workers.tokens),cost=COALESCE(excluded.cost,lead_workers.cost)
       WHERE parent IS NOT excluded.parent OR settled IS NOT excluded.settled
         OR machine IS NOT COALESCE(?,machine) OR title IS NOT COALESCE(excluded.title,title)
-        OR pool IS NOT COALESCE(excluded.pool,pool) OR tokens IS NOT COALESCE(excluded.tokens,tokens)
+        OR squad IS NOT COALESCE(excluded.squad,squad) OR tokens IS NOT COALESCE(excluded.tokens,tokens)
         OR cost IS NOT COALESCE(excluded.cost,cost) OR born IS NOT COALESCE(born,excluded.born)
       RETURNING member`,
     [owner, key, entry.parentSessionId, entry.sessionId, entry.name ?? entry.nodeId, entry.title ?? null,
-      entry.pool ?? null, Number(entry.settled), entry.tokens ?? null, entry.cost ?? null, entry.born ?? null, entry.name ?? null, entry.name ?? null]);
+      entry.squad ?? null, Number(entry.settled), entry.tokens ?? null, entry.cost ?? null, entry.born ?? null, entry.name ?? null, entry.name ?? null]);
   };
   const release = (key: string) => {
     parents.delete(key);
@@ -97,7 +97,7 @@ export function createRoster(journal: LeadJournal, changed: (owner: string) => v
       checkpoint(owner, key, since, Date.now());
     }
     invalidate?.activity(owner, key);
-    if (!key.startsWith('pool:')) changed(owner);
+    if (!key.startsWith('squad:')) changed(owner);
   };
   const flush = (owner: string) => {
     const now = Date.now();

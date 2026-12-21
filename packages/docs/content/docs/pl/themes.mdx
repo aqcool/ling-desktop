@@ -1,11 +1,11 @@
 ---
 title: Motywy
-description: Dostosuj OpenChamber za pomocą wbudowanych i własnych motywów.
+description: Dostosuj ling za pomocą wbudowanych i własnych motywów.
 ---
 
 # Motywy
 
-OpenChamber ma wbudowane motywy, importuje motywy VS Code i wczytuje motywy, które tworzysz sam albo dostajesz od kogoś innego. Wybierz motyw w **Ustawienia → Wygląd**. Rozszerzenie VS Code korzysta natomiast z motywu samego VS Code.
+ling ma wbudowane motywy, importuje motywy VS Code i wczytuje motywy, które tworzysz sam albo dostajesz od kogoś innego. Wybierz motyw w **Ustawienia → Wygląd**. Rozszerzenie VS Code korzysta natomiast z motywu samego VS Code.
 
 ## Instalowanie pliku motywu
 
@@ -16,7 +16,7 @@ Udostępniony motyw przychodzi jako jeden plik `.octheme`, który zawiera motyw 
 
 Na stronie internetowej przycisk instalacji otwiera aplikację desktopową, która pyta o zgodę przed instalacją. Linki instalacyjne działają tylko dla motywów z `openchamber.dev`.
 
-Po instalacji OpenChamber przełącza się na nowy motyw. Jeśli motyw o tym samym ID jest już zainstalowany, OpenChamber pyta przed jego zastąpieniem.
+Po instalacji ling przełącza się na nowy motyw. Jeśli motyw o tym samym ID jest już zainstalowany, ling pyta przed jego zastąpieniem.
 
 ## Udostępnianie własnego motywu
 
@@ -28,9 +28,9 @@ Przycisk kosza obok usuwa motyw razem z obrazem i czcionkami, które przyszły z
 
 Otwórz **Ustawienia → Wygląd → Przeglądaj motywy**, aby wyszukać motywy w Open VSX. Wyniki pokazują ikonę, nazwę i autora. Wybierz pakiet, porównaj podglądy kolorów i zaimportuj wybrane warianty. Import zbiorczy zachowuje bieżący motyw. Open VSX to osobny katalog, więc motywy opublikowane tylko w Microsoft Marketplace mogą się nie pojawić.
 
-**Wybierz plik motywu** przyjmuje też lokalny plik VS Code `.json` lub `.jsonc` do 512 KiB. Aplikacja desktopowa otwiera lokalny folder `~/.vscode/extensions`, jeśli istnieje. OpenChamber konwertuje kolory interfejsu, ogólnej składni i diffów, a potem wybiera motyw z pliku i jego tryb jasny lub ciemny. Usunięcie wybranego motywu przywraca motyw domyślny dla tego trybu.
+**Wybierz plik motywu** przyjmuje też lokalny plik VS Code `.json` lub `.jsonc` do 512 KiB. Aplikacja desktopowa otwiera lokalny folder `~/.vscode/extensions`, jeśli istnieje. ling konwertuje kolory interfejsu, ogólnej składni i diffów, a potem wybiera motyw z pliku i jego tryb jasny lub ciemny. Usunięcie wybranego motywu przywraca motyw domyślny dla tego trybu.
 
-Motyw jest zapisywany na podłączonym serwerze OpenChamber, także przy imporcie z aplikacji desktopowej lub mobilnej. Ponowny import tego samego pliku nie tworzy duplikatu i nie nadpisuje motywu edytowanego na serwerze.
+Motyw jest zapisywany na podłączonym serwerze ling, także przy imporcie z aplikacji desktopowej lub mobilnej. Ponowny import tego samego pliku nie tworzy duplikatu i nie nadpisuje motywu edytowanego na serwerze.
 
 Jeśli plik używa `include` lub odwołuje się do osobnego pliku tokenów, uruchom **Developer: Generate Color Theme From Current Settings** w palecie poleceń VS Code i zaimportuj wygenerowany JSON.
 
@@ -43,11 +43,11 @@ Aby napisać motyw ręcznie:
 1. Utwórz katalog motywów:
 
 ```bash
-mkdir -p ~/.config/openchamber/themes
+mkdir -p ~/.config/ling/themes
 ```
 
 2. Skopiuj do tego katalogu [JSON wbudowanego motywu](https://github.com/openchamber/openchamber/tree/main/packages/ui/src/lib/theme/themes) albo [przykład startowy](https://github.com/openchamber/openchamber/blob/main/docs/CUSTOM_THEMES.md#create-your-own-theme) jako `my-theme.json`. Nadaj mu unikalne `metadata.id` i własne `metadata.name`, a potem zmień kolory.
-3. Otwórz **Ustawienia → Wygląd**. OpenChamber wykryje nowy plik w ciągu kilku sekund.
+3. Otwórz **Ustawienia → Wygląd**. ling wykryje nowy plik w ciągu kilku sekund.
 4. Wybierz swój motyw z listy. Zostanie zastosowany od razu.
 
 Zapisane zmiany pojawiają się w ten sam sposób, w każdym otwartym oknie. Aby utworzyć parę jasną i ciemną, przygotuj dwa pliki z różnymi ID i ustaw `metadata.variant` na `light` lub `dark`.
@@ -56,7 +56,7 @@ Zacznij od teł, tekstu głównego i koloru akcentu. Obramowania i zaznaczone wi
 
 ## Tło, rogi i części
 
-Plik motywu potrafi więcej niż kolory. Wszystko w nim to wartości, które OpenChamber stosuje sam, w przeglądarce, na komputerze i na telefonie; motyw nie zawiera CSS ani kodu.
+Plik motywu potrafi więcej niż kolory. Wszystko w nim to wartości, które ling stosuje sam, w przeglądarce, na komputerze i na telefonie; motyw nie zawiera CSS ani kodu.
 
 ### Obraz tła
 
@@ -78,9 +78,9 @@ Obraz stoi w miejscu za czatem, gdy panele się otwierają i zamykają. `dim`, o
 
 ### Rogi
 
-`"windowTint": "#18406080"` nadaje nagłówkowi, paskowi bocznemu, paskowi ikon i odstępom między panelami niebieski odcień o kryciu 50%. Pomiń to pole, aby OpenChamber automatycznie dobrał odcień.
+`"windowTint": "#18406080"` nadaje nagłówkowi, paskowi bocznemu, paskowi ikon i odstępom między panelami niebieski odcień o kryciu 50%. Pomiń to pole, aby ling automatycznie dobrał odcień.
 
-`"corners": 0` robi wszystkie rogi kwadratowe, `1` zostawia rogi OpenChamber, a `2` zaokrągla je dwa razy mocniej.
+`"corners": 0` robi wszystkie rogi kwadratowe, `1` zostawia rogi ling, a `2` zaokrągla je dwa razy mocniej.
 
 ### Części
 
@@ -143,13 +143,13 @@ Motyw może zawierać do dwóch plików czcionek (WOFF2, WOFF, TTF lub OTF, każ
 
 Stają się czcionkami interfejsu i kodu, chyba że wybierzesz czcionkę w **Ustawienia → Wygląd**; wtedy ona ma pierwszeństwo. Zanim wyślesz motyw innym, sprawdź, czy licencja czcionki pozwala na jej udostępnianie.
 
-Jeśli opcja zdaje się nic nie robić, sprawdź jej nazwę i wartość: OpenChamber pomija wartość, której nie może użyć, i stosuje resztę motywu.
+Jeśli opcja zdaje się nic nie robić, sprawdź jej nazwę i wartość: ling pomija wartość, której nie może użyć, i stosuje resztę motywu.
 
 ## Lokalizacja motywów
 
-- macOS/Linux: `~/.config/openchamber/themes/`
+- macOS/Linux: `~/.config/ling/themes/`
 
-Ten folder znajduje się na maszynie, na której działa Twój serwer OpenChamber. Jeśli łączysz się ze zdalnym serwerem, zapisz pliki tam. Własny katalog danych OpenChamber używa swojego folderu `themes`.
+Ten folder znajduje się na maszynie, na której działa Twój serwer ling. Jeśli łączysz się ze zdalnym serwerem, zapisz pliki tam. Własny katalog danych ling używa swojego folderu `themes`.
 
 ## Pełna dokumentacja formatu JSON
 

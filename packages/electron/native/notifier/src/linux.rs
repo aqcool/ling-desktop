@@ -41,10 +41,10 @@ fn proxy(connection: &Connection) -> zbus::Result<Proxy<'static>> {
 fn notify(proxy: &Proxy<'_>, app_name: &str, notice: &Notice, replaces: u32) -> zbus::Result<u32> {
     let actions: Vec<&str> = if notice.url.is_some() { vec!["default", "Open"] } else { vec![] };
     let mut hints: HashMap<&str, Value<'_>> = HashMap::new();
-    hints.insert("desktop-entry", Value::from("openchamber"));
+    hints.insert("desktop-entry", Value::from("ling"));
     proxy.call(
         "Notify",
-        &(app_name, replaces, "openchamber", notice.title.as_str(), notice.body.as_str(), actions, hints, -1i32),
+        &(app_name, replaces, "ling", notice.title.as_str(), notice.body.as_str(), actions, hints, -1i32),
     )
 }
 
@@ -87,7 +87,7 @@ pub fn run(app_name: &str, report_clicks: bool) -> Result<(), String> {
     std::thread::spawn(move || {
         for notice in read_notices() {
             if queued.load(Ordering::Relaxed) >= MAX_PENDING {
-                eprintln!("openchamber-notifier: dropped a notification: the notification daemon is not answering");
+                eprintln!("ling-notifier: dropped a notification: the notification daemon is not answering");
                 continue;
             }
             queued.fetch_add(1, Ordering::Relaxed);
@@ -118,7 +118,7 @@ pub fn run(app_name: &str, report_clicks: bool) -> Result<(), String> {
                         }
                         open.insert(id, notice.url.clone());
                     }
-                    Err(error) => eprintln!("openchamber-notifier: could not notify: {error}"),
+                    Err(error) => eprintln!("ling-notifier: could not notify: {error}"),
                 }
             }
             Ok(Event::InputClosed) => input_open = false,

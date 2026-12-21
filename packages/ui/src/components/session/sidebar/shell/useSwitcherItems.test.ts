@@ -120,7 +120,7 @@ describe('switcher trees', () => {
   // SAFETY: the fixture carries the fields the switcher tree reads: id, parent and the workflow-agent kind.
   const workflowAgent = (id: string, parentID: string): Session => ({
     ...session(id, { parentID }),
-    metadata: { openchamber: { kind: 'workflow-agent' } },
+    metadata: { ling: { kind: 'workflow-agent' } },
   } as Session);
 
   test('a run blocked by a workflow agent keeps the child for its badge, with no row, no chevron and no expansion of its own', () => {

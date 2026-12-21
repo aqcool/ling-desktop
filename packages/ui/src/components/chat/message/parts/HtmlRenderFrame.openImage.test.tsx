@@ -101,13 +101,13 @@ const renderPart = (callID: string, html: string): ToolPart => ({
   sessionID: 'ses-1',
   messageID: 'msg-1',
   type: 'tool',
-  tool: 'openchamber_render',
+  tool: 'ling_render',
   callID,
   state: {
     status: 'completed',
     input: { title: 'Report Page', html },
     output: 'ok',
-    metadata: { openchamber: { ok: true } },
+    metadata: { ling: { ok: true } },
     time: { start: 0, end: 1 },
   },
 });
@@ -131,7 +131,7 @@ const postOpenImage = async (
 ) => {
   await act(async () => {
     const event = new MessageEvent('message', {
-      data: { type: 'openchamber:html-render:open-image', images, index },
+      data: { type: 'ling:html-render:open-image', images, index },
     });
     Object.defineProperty(event, 'source', { value: source });
     window.dispatchEvent(event);
@@ -182,7 +182,7 @@ describe('HtmlRenderFrame open-image host gate and viewer handoff', () => {
 
         let readImages = false;
         await act(async () => {
-          const payload = { type: 'openchamber:html-render:open-image', index: 0 };
+          const payload = { type: 'ling:html-render:open-image', index: 0 };
           Object.defineProperty(payload, 'images', {
             enumerable: true,
             get: () => {

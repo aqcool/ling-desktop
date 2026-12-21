@@ -41,7 +41,7 @@ type SyncRegistration = {
   id: string;
   update: (store: ExtensionStore, guest: GuestPackage, root: string) => Promise<ExtensionStore | null>;
 };
-type InstallOptions = { openchamberVersion?: string | undefined; replace?: boolean; folders?: readonly string[] | undefined; sync?: SyncRegistration | undefined };
+type InstallOptions = { lingVersion?: string | undefined; replace?: boolean; folders?: readonly string[] | undefined; sync?: SyncRegistration | undefined };
 type GitInstallOptions = InstallOptions & {
   gitBinary?: string | undefined;
   gitIdentityId?: string | undefined;
@@ -145,7 +145,7 @@ const removeDir = async (dir: string) => {
   await fs.rm(dir, { recursive: true, force: true });
 };
 
-const installCopiedGuest = async ({ source, prepare, persistPath, openchamberVersion, replace = false, origin = null, folders, portable, sync }: CopiedInstallOptions): Promise<InstallResult> => {
+const installCopiedGuest = async ({ source, prepare, persistPath, lingVersion, replace = false, origin = null, folders, portable, sync }: CopiedInstallOptions): Promise<InstallResult> => {
   const copies = guestCopiesDir(persistPath);
   await fs.mkdir(copies, { recursive: true });
   const staging = path.join(copies, `.tmp-${process.pid}-${randomUUID()}`);
@@ -156,7 +156,7 @@ const installCopiedGuest = async ({ source, prepare, persistPath, openchamberVer
       return prepared;
     }
     const packageRoot = await unwrapGuestRoot(prepared.root ?? staging);
-    const inspected = await inspectGuestPackage(packageRoot, { openchamberVersion });
+    const inspected = await inspectGuestPackage(packageRoot, { lingVersion });
     if (!inspected.ok) {
       await removeDir(staging);
       return inspected;
@@ -245,7 +245,7 @@ const requestHttpsPinned = (url: string, target: ResolvedAddress, maxBytes: numb
         : callback(null, target.address, target.family)
     ),
     autoSelectFamily: false,
-    headers: { 'User-Agent': 'openchamber' },
+    headers: { 'User-Agent': 'ling' },
     timeout: DOWNLOAD_TIMEOUT_MS,
   };
   const request = https.request(parsed, options, (response) => {
@@ -318,11 +318,11 @@ export const downloadZip = async (url: string, { request = requestHttpsPinned, l
   return null;
 };
 
-export const installGuestFromZipBuffer = async (buffer: Buffer, persistPath: string, { openchamberVersion, replace = false, folders, sync }: InstallOptions = {}) => (
+export const installGuestFromZipBuffer = async (buffer: Buffer, persistPath: string, { lingVersion, replace = false, folders, sync }: InstallOptions = {}) => (
   installCopiedGuest({
     source: 'zip',
     persistPath,
-    openchamberVersion,
+    lingVersion,
     replace,
     folders,
     sync,
@@ -334,7 +334,7 @@ export const installGuestFromZipBuffer = async (buffer: Buffer, persistPath: str
   })
 );
 
-export const installGuestFromPath = async (rawPath: string, persistPath: string, { openchamberVersion, replace = false, folders }: InstallOptions = {}): Promise<InstallResult> => {
+export const installGuestFromPath = async (rawPath: string, persistPath: string, { lingVersion, replace = false, folders }: InstallOptions = {}): Promise<InstallResult> => {
   if (!path.isAbsolute(rawPath)) {
     return { ok: false, code: 'invalid-path' };
   }
@@ -345,7 +345,7 @@ export const installGuestFromPath = async (rawPath: string, persistPath: string,
       if (!buffer) {
         return { ok: false, code: 'not-found' };
       }
-      return installGuestFromZipBuffer(buffer, persistPath, { openchamberVersion, replace, folders });
+      return installGuestFromZipBuffer(buffer, persistPath, { lingVersion, replace, folders });
     }
   } catch {
     return { ok: false, code: 'not-found' };
@@ -355,7 +355,7 @@ export const installGuestFromPath = async (rawPath: string, persistPath: string,
   if (!root || await isGuestSwapArtifactPath(persistPath, root)) {
     return { ok: false, code: 'not-found' };
   }
-  const inspected = await inspectGuestPackage(root, { openchamberVersion });
+  const inspected = await inspectGuestPackage(root, { lingVersion });
   if (!inspected.ok) {
     return inspected;
   }
@@ -366,14 +366,14 @@ export const installGuestFromPath = async (rawPath: string, persistPath: string,
   return withGuestCheckoutLock(persistPath, () => persistGuest(inspected.guest, root, 'path', persistPath, { replace, folders }));
 };
 
-export const installGuestFromUrl = async (rawUrl: string, persistPath: string, { openchamberVersion, replace = false, gitBinary, gitIdentityId, gitAccounts, folders }: GitInstallOptions = {}): Promise<InstallResult> => {
+export const installGuestFromUrl = async (rawUrl: string, persistPath: string, { lingVersion, replace = false, gitBinary, gitIdentityId, gitAccounts, folders }: GitInstallOptions = {}): Promise<InstallResult> => {
   if (isHttpsZipUrl(rawUrl)) {
     try {
       const buffer = await downloadZip(rawUrl);
       if (!buffer) {
         return { ok: false, code: 'extract-failed' };
       }
-      return installGuestFromZipBuffer(buffer, persistPath, { openchamberVersion, replace, folders });
+      return installGuestFromZipBuffer(buffer, persistPath, { lingVersion, replace, folders });
     } catch {
       return { ok: false, code: 'extract-failed' };
     }
@@ -382,17 +382,17 @@ export const installGuestFromUrl = async (rawUrl: string, persistPath: string, {
   if (!gitSource) {
     return { ok: false, code: 'invalid-url' };
   }
-  return installGuestFromGitSource(gitSource.url, persistPath, { openchamberVersion, replace, gitBinary, ref: gitSource.ref, gitIdentityId, gitAccounts, folders });
+  return installGuestFromGitSource(gitSource.url, persistPath, { lingVersion, replace, gitBinary, ref: gitSource.ref, gitIdentityId, gitAccounts, folders });
 };
 
-export const installGuestFromGitSource = async (source: string, persistPath: string, { openchamberVersion, replace = false, gitBinary, ref, commit, gitIdentityId, gitAccounts, folders, sync }: GitInstallOptions = {}) => {
+export const installGuestFromGitSource = async (source: string, persistPath: string, { lingVersion, replace = false, gitBinary, ref, commit, gitIdentityId, gitAccounts, folders, sync }: GitInstallOptions = {}) => {
   const origin: GitOrigin = { url: source };
   if (ref) origin.ref = ref;
   if (gitIdentityId) origin.gitIdentityId = gitIdentityId;
   return installCopiedGuest({
     source: 'git',
     persistPath,
-    openchamberVersion,
+    lingVersion,
     replace,
     origin,
     folders,
@@ -405,13 +405,13 @@ export const installGuestFromGitSource = async (source: string, persistPath: str
   });
 };
 
-export const installGuest = async (request: z.infer<typeof installBodySchema>, persistPath: string, { openchamberVersion, gitBinary, gitAccounts, folders }: GitInstallOptions = {}) => {
+export const installGuest = async (request: z.infer<typeof installBodySchema>, persistPath: string, { lingVersion, gitBinary, gitAccounts, folders }: GitInstallOptions = {}) => {
   const replace = Boolean(request.replace);
   if (request.url) {
-    return installGuestFromUrl(request.url, persistPath, { openchamberVersion, replace, gitBinary, gitIdentityId: request.gitIdentityId, gitAccounts, folders });
+    return installGuestFromUrl(request.url, persistPath, { lingVersion, replace, gitBinary, gitIdentityId: request.gitIdentityId, gitAccounts, folders });
   }
   if (request.path === undefined) throw Object.assign(new TypeError('The "path" argument must be of type string. Received undefined'), { code: 'ERR_INVALID_ARG_TYPE' });
-  return installGuestFromPath(request.path, persistPath, { openchamberVersion, replace, folders });
+  return installGuestFromPath(request.path, persistPath, { lingVersion, replace, folders });
 };
 
 const unregisterGuest = async (id: string, persistPath: string, preserveStorageId: boolean): Promise<{ ok: true; root: string | null } | InstallFailure> => {

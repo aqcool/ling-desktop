@@ -1271,12 +1271,12 @@ export const createSettingsHelpers = (dependencies: SettingsHelpersDependencies)
     const appNameFields: AppNameFields = {};
     if (pwaAppName) appNameFields.pwaAppName = pwaAppName;
     const desktopFields: DesktopSettingsFields = {};
-    if (process.env.OPENCHAMBER_RUNTIME === 'desktop') {
-      desktopFields.desktopLanAccessActive = process.env.OPENCHAMBER_DESKTOP_LAN_ACCESS_ACTIVE === 'true';
+    if (process.env.LING_RUNTIME === 'desktop') {
+      desktopFields.desktopLanAccessActive = process.env.LING_DESKTOP_LAN_ACCESS_ACTIVE === 'true';
       desktopFields.desktopLanAccessBlockedReason =
-        process.env.OPENCHAMBER_DESKTOP_LAN_ACCESS_BLOCKED_REASON === 'missing-password'
-          || process.env.OPENCHAMBER_DESKTOP_LAN_ACCESS_BLOCKED_REASON === 'enterprise-mode'
-          ? process.env.OPENCHAMBER_DESKTOP_LAN_ACCESS_BLOCKED_REASON
+        process.env.LING_DESKTOP_LAN_ACCESS_BLOCKED_REASON === 'missing-password'
+          || process.env.LING_DESKTOP_LAN_ACCESS_BLOCKED_REASON === 'enterprise-mode'
+          ? process.env.LING_DESKTOP_LAN_ACCESS_BLOCKED_REASON
           : null;
     }
 

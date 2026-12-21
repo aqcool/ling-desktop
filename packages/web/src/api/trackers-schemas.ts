@@ -1,9 +1,9 @@
 
 import { z } from 'zod';
 
-import { TRACKER_PROVIDER_HEALTH_REASON_MAX } from '@openchamber/sdk';
+import { TRACKER_PROVIDER_HEALTH_REASON_MAX } from '@ling/sdk';
 
-import type { RuntimeFetchOptions } from '@openchamber/ui/lib/runtime-fetch';
+import type { RuntimeFetchOptions } from '@ling/ui/lib/runtime-fetch';
 import type {
   TrackerAccount,
   TrackerAuthStart,
@@ -24,7 +24,7 @@ import type {
   TrackerSessionStatusPostResult,
   TrackerStatesResult,
   TrackerWorkflowState,
-} from '@openchamber/ui/lib/api/types';
+} from '@ling/ui/lib/api/types';
 
 export type TrackerFetch = (input: string, init?: RuntimeFetchOptions) => Promise<Response>;
 

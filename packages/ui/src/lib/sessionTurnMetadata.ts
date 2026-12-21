@@ -2,7 +2,7 @@ import { z } from 'zod';
 import type { Session } from '@/lib/opencode/model';
 
 const turnMetadataSchema = z.object({
-  openchamber: z.object({
+  ling: z.object({
     turn: z.object({
       endedAt: z.number().finite(),
       durationMs: z.number().finite().nonnegative(),
@@ -19,7 +19,7 @@ const readRecordedTurnDurationMs = (session: Session): number | undefined => {
   if (idle === undefined) return undefined;
   const parsed = turnMetadataSchema.safeParse(session.metadata);
   if (!parsed.success) return undefined;
-  const { endedAt, durationMs } = parsed.data.openchamber.turn;
+  const { endedAt, durationMs } = parsed.data.ling.turn;
   return Math.abs(idle - endedAt) <= SAME_TURN_TOLERANCE_MS ? durationMs : undefined;
 };
 

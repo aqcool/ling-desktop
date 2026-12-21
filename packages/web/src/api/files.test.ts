@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import type { RuntimeUrlQuery, RuntimeUrlResolver } from '@openchamber/ui/lib/runtime-url';
+import type { RuntimeUrlQuery, RuntimeUrlResolver } from '@ling/ui/lib/runtime-url';
 
 const runtimeFetchMock = vi.fn();
 const searchFilesMock = vi.fn();
@@ -10,7 +10,7 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-vi.mock('@openchamber/ui/lib/runtime-fetch', () => ({
+vi.mock('@ling/ui/lib/runtime-fetch', () => ({
   runtimeFetch: runtimeFetchMock,
 }));
 
@@ -98,7 +98,7 @@ describe('createWebFilesAPI', () => {
 
   it("keeps a file of this computer on this computer while a machine session is open, with a local folder as its workspace", async () => {
     const { createWebFilesAPI } = await import('./files');
-    const { useProjectsStore } = await import('@openchamber/ui/stores/useProjectsStore');
+    const { useProjectsStore } = await import('@ling/ui/stores/useProjectsStore');
     const projects = useProjectsStore.getState().projects;
     useProjectsStore.setState({ projects: [{ id: 'local', path: '/Users/me/local-project', addedAt: 1, lastOpenedAt: 1 }] });
     let open = '/Users/me/other';
@@ -395,7 +395,7 @@ describe('createWebFilesAPI', () => {
     const abort = vi.fn(async () => true);
 
     vi.stubGlobal('window', {
-      __OPENCHAMBER_DESKTOP__: { fileDownload: { open, write, finish, abort } },
+      __LING_DESKTOP__: { fileDownload: { open, write, finish, abort } },
     });
 
     let streamController!: ReadableStreamDefaultController<Uint8Array>;
@@ -445,7 +445,7 @@ describe('createWebFilesAPI', () => {
     const abort = vi.fn(async () => true);
 
     vi.stubGlobal('window', {
-      __OPENCHAMBER_DESKTOP__: { fileDownload: { open, write, finish, abort } },
+      __LING_DESKTOP__: { fileDownload: { open, write, finish, abort } },
     });
 
     const controller = new AbortController();
@@ -483,7 +483,7 @@ describe('createWebFilesAPI', () => {
     const abort = vi.fn(async () => true);
 
     vi.stubGlobal('window', {
-      __OPENCHAMBER_DESKTOP__: { fileDownload: { open, write, finish, abort } },
+      __LING_DESKTOP__: { fileDownload: { open, write, finish, abort } },
     });
 
     const body = new ReadableStream<Uint8Array>({
@@ -520,7 +520,7 @@ describe('createWebFilesAPI', () => {
     });
     const abort = vi.fn(async () => true);
     vi.stubGlobal('window', {
-      __OPENCHAMBER_DESKTOP__: { fileDownload: { open, write, finish, abort } },
+      __LING_DESKTOP__: { fileDownload: { open, write, finish, abort } },
     });
     const body = new ReadableStream<Uint8Array>({
       start(c) {
@@ -550,7 +550,7 @@ describe('createWebFilesAPI', () => {
     const finish = vi.fn(async () => ({ status: 'canceled' as const }));
     const abort = vi.fn(async () => true);
     vi.stubGlobal('window', {
-      __OPENCHAMBER_DESKTOP__: { fileDownload: { open, write, finish, abort } },
+      __LING_DESKTOP__: { fileDownload: { open, write, finish, abort } },
     });
     const body = new ReadableStream<Uint8Array>({
       start(c) {
@@ -569,7 +569,7 @@ describe('createWebFilesAPI', () => {
     const api = createWebFilesAPI({ urls, getDirectory: () => '/workspace' });
     const open = vi.fn(async () => ({ status: 'canceled' as const }));
     vi.stubGlobal('window', {
-      __OPENCHAMBER_DESKTOP__: { fileDownload: { open, write: vi.fn(), finish: vi.fn(), abort: vi.fn() } },
+      __LING_DESKTOP__: { fileDownload: { open, write: vi.fn(), finish: vi.fn(), abort: vi.fn() } },
     });
 
     await expect(api.downloadFile?.('/workspace/skip.bin')).resolves.toEqual({ status: 'canceled' });
@@ -609,7 +609,7 @@ describe('createWebFilesAPI', () => {
 
   it('streams directly to showSaveFilePicker when web cannot delegate to a browser URL', async () => {
     const { createWebFilesAPI } = await import('./files');
-    const { setRuntimeExtraHeaders } = await import('@openchamber/ui/lib/runtime-auth');
+    const { setRuntimeExtraHeaders } = await import('@ling/ui/lib/runtime-auth');
     const api = createWebFilesAPI({ urls, getDirectory: () => '/workspace' });
     const written: Uint8Array[] = [];
     const close = vi.fn(async () => {});
@@ -653,7 +653,7 @@ describe('createWebFilesAPI', () => {
 
   it('keeps a save-picker save that a cancel reaches while the file is being closed', async () => {
     const { createWebFilesAPI } = await import('./files');
-    const { setRuntimeExtraHeaders } = await import('@openchamber/ui/lib/runtime-auth');
+    const { setRuntimeExtraHeaders } = await import('@ling/ui/lib/runtime-auth');
     const api = createWebFilesAPI({ urls, getDirectory: () => '/workspace' });
     const closeStarted = deferred();
     const closeGate = deferred();
@@ -701,7 +701,7 @@ describe('createWebFilesAPI', () => {
     const written: Uint8Array[] = [];
     const progressEvents: Array<{ receivedBytes: number; totalBytes: number | null }> = [];
     vi.stubGlobal('window', {
-      __OPENCHAMBER_DESKTOP__: {
+      __LING_DESKTOP__: {
         fileDownload: {
           open: async () => ({ status: 'opened', id: 'dl-gzip', savePath: '/Users/me/Downloads/log.txt' }),
           write: async (_id: string, chunk: Uint8Array) => {
@@ -740,7 +740,7 @@ describe('createWebFilesAPI', () => {
     const dialogGate = new Promise<void>((resolve) => { releaseDialog = resolve; });
 
     vi.stubGlobal('window', {
-      __OPENCHAMBER_DESKTOP__: {
+      __LING_DESKTOP__: {
         fileDownload: {
           open: async () => {
             await dialogGate;
@@ -781,7 +781,7 @@ describe('createWebFilesAPI', () => {
 
   it('cancels and aborts desktop sink without fetching if the runtime endpoint switches before transfer starts', async () => {
     const { createWebFilesAPI } = await import('./files');
-    const { switchRuntimeEndpoint } = await import('@openchamber/ui/lib/runtime-switch');
+    const { switchRuntimeEndpoint } = await import('@ling/ui/lib/runtime-switch');
     const api = createWebFilesAPI({ urls, getDirectory: () => '/workspace' });
     const abort = vi.fn(async () => true);
     let releaseDialog!: () => void;
@@ -791,7 +791,7 @@ describe('createWebFilesAPI', () => {
       dispatchEvent: () => true,
       addEventListener: () => {},
       removeEventListener: () => {},
-      __OPENCHAMBER_DESKTOP__: {
+      __LING_DESKTOP__: {
         fileDownload: {
           open: async () => {
             await dialogGate;

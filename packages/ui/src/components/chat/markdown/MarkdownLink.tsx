@@ -48,9 +48,9 @@ export function MarkdownInlineCode({ children, node: _node, ...props }: React.Co
       dir="ltr"
       data-streamdown="inline-code"
       data-short={raw.length > 0 && raw.length <= SHORT_INLINE_CODE_CHARS ? '' : undefined}
-      data-openchamber-file-link={path ? 'true' : undefined}
-      data-openchamber-file-ref={path ? raw : undefined}
-      data-openchamber-file-path={path ?? undefined}
+      data-ling-file-link={path ? 'true' : undefined}
+      data-ling-file-ref={path ? raw : undefined}
+      data-ling-file-path={path ?? undefined}
       role={path ? 'button' : undefined}
       tabIndex={path ? 0 : undefined}
       onClick={path ? activate : checksOnTap ? tap : undefined}
@@ -192,7 +192,7 @@ function ScreenMarkdownHref({ href, children: originalChildren, node, ...props }
   }
   if (agent) {
     return (
-      <a data-openchamber-agent-mention="true" className="text-primary hover:underline" href={buildAgentMentionUrl(agent)} target="_blank" rel="noopener noreferrer">
+      <a data-ling-agent-mention="true" className="text-primary hover:underline" href={buildAgentMentionUrl(agent)} target="_blank" rel="noopener noreferrer">
         {children}
       </a>
     );
@@ -209,9 +209,9 @@ function ScreenMarkdownHref({ href, children: originalChildren, node, ...props }
         className={skill ? INTERACTIVE_REFERENCE_CHIP_CLASS : props.className}
         data-skill-name={skill ?? undefined}
         title={skill ? `$${skill}` : props.title}
-        data-openchamber-file-link={path ? 'true' : undefined}
-        data-openchamber-file-ref={path ? probe : undefined}
-        data-openchamber-file-path={path ?? undefined}
+        data-ling-file-link={path ? 'true' : undefined}
+        data-ling-file-ref={path ? probe : undefined}
+        data-ling-file-path={path ?? undefined}
         onClick={handleClick}
         onAuxClick={(event) => activateMarkdownAuxHref(event, href, app, desktopMailto)}
         onDragStart={app ? (event) => event.preventDefault() : undefined}

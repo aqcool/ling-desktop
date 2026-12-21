@@ -2,7 +2,7 @@
 
 ## Ownership
 
-What the phone does with its own OpenChamber account without a server: keys (`phoneKeys.ts`, the `AccountKey` plugin), sign-in (`phoneAccount.ts`), the storage backend the Account page talks to (`phoneStorage.ts`), and pages people send to the account (`phonePages.ts`, wired to the device in `phonePagesNative.ts`). The crypto and the relay and directory wire shapes are `@openchamber/account-core`; the server's own copy of the receiving logic is `packages/web/server/lib/share-pages/account-inbox.ts`.
+What the phone does with its own ling account without a server: keys (`phoneKeys.ts`, the `AccountKey` plugin), sign-in (`phoneAccount.ts`), the storage backend the Account page talks to (`phoneStorage.ts`), and pages people send to the account (`phonePages.ts`, wired to the device in `phonePagesNative.ts`). The crypto and the relay and directory wire shapes are `@ling/account-core`; the server's own copy of the receiving logic is `packages/web/server/lib/share-pages/account-inbox.ts`.
 
 ## Invariants
 
@@ -33,7 +33,7 @@ until the stack overflowed.
 
 ### Why the phone asks for notifications at sign-in, once
 
-Requests to add a device and pages from people reach a phone only as notifications, and a phone starts with them off. So the moment a phone signs in to its first account (the account list goes from none to one or more while the app is open), `MobileNotificationsAsk` asks once, with the reason, and its Turn on runs the system permission prompt (`phoneNotifications.ts`). Not now, or a permission the system refused, is remembered on the device (`openchamber.phoneNotificationsAsk.declined` in local storage) and the question is not asked again; the account section of Account then shows a quiet line with Turn on while notifications stay off, or where to allow them when the system blocks them. With an account signed in, the phone registers for notifications even with no server connected (`useNativePushRegistration`), so the account's pushes do not wait for a connection.
+Requests to add a device and pages from people reach a phone only as notifications, and a phone starts with them off. So the moment a phone signs in to its first account (the account list goes from none to one or more while the app is open), `MobileNotificationsAsk` asks once, with the reason, and its Turn on runs the system permission prompt (`phoneNotifications.ts`). Not now, or a permission the system refused, is remembered on the device (`ling.phoneNotificationsAsk.declined` in local storage) and the question is not asked again; the account section of Account then shows a quiet line with Turn on while notifications stay off, or where to allow them when the system blocks them. With an account signed in, the phone registers for notifications even with no server connected (`useNativePushRegistration`), so the account's pushes do not wait for a connection.
 
 ### Why the welcome screen shows a signed-in account with no machines
 
@@ -41,18 +41,18 @@ A phone signed in to an account that has no machine to connect to still shows th
 
 ### Why the phone's account API comes from a link and not only from the build
 
-A phone takes the account API and its pages relay from local storage first and from the build (`OPENCHAMBER_ACCOUNT_API_URL` and `OPENCHAMBER_ACCOUNT_RELAY_URL`) second. The link `openchamber://account-api?url=<https URL>&relay=<https URL>` stores the API and optional relay together. Both origins must be on `openchamber.dev` or one of its subdomains, and a link cannot redirect the production API's relay to another origin. An API-only link, including a value stored by an older build, uses the default production relay for the production API. Other APIs need the `relay` parameter for account pages; they keep working for sign-in without it. The phone only uses the relay for credentials from the selected API. A link that repeats the stored settings does not reload the app.
+A phone takes the account API and its pages relay from local storage first and from the build (`LING_ACCOUNT_API_URL` and `LING_ACCOUNT_RELAY_URL`) second. The link `ling://account-api?url=<https URL>&relay=<https URL>` stores the API and optional relay together. Both origins must be on `openchamber.dev` or one of its subdomains, and a link cannot redirect the production API's relay to another origin. An API-only link, including a value stored by an older build, uses the default production relay for the production API. Other APIs need the `relay` parameter for account pages; they keep working for sign-in without it. The phone only uses the relay for credentials from the selected API. A link that repeats the stored settings does not reload the app.
 
-`openchamber://account-api?off` stores `off`, which wins over the build. Turning off first removes the account's push registration for the address in use (`removeAccountPushFor`, at most five seconds) and clears the native seal ids; when the removal does not get through, the address is kept in `openchamber.accountPushRemoval` and the removal is tried again at every start and when the phone comes online (`settlePendingAccountPushRemoval`), without turning accounts back on. Enterprise policy still turns accounts off whatever the switch says.
+`ling://account-api?off` stores `off`, which wins over the build. Turning off first removes the account's push registration for the address in use (`removeAccountPushFor`, at most five seconds) and clears the native seal ids; when the removal does not get through, the address is kept in `ling.accountPushRemoval` and the removal is tried again at every start and when the phone comes online (`settlePendingAccountPushRemoval`), without turning accounts back on. Enterprise policy still turns accounts off whatever the switch says.
 
 With no address (`phoneAccountsOn()` false), nothing account-related runs on the phone:
 
 - The phone backend answers `not_launched` before it reads the keychain, runs no first-install cleanup or revocation queue, and its `subscribe` installs no foreground listener and no revalidation timer.
-- The native account inbox (`phonePagesNative.ts`) and the keys runtime are not created: the received-pages feed, the page list and `syncPhonePages` skip the phone side, so only the connected server's link pages show; a disconnected phone does not open the account-only Pages surface for `openchamber://pages`.
+- The native account inbox (`phonePagesNative.ts`) and the keys runtime are not created: the received-pages feed, the page list and `syncPhonePages` skip the phone side, so only the connected server's link pages show; a disconnected phone does not open the account-only Pages surface for `ling://pages`.
 - `useNativePushRegistration` skips the account push branch and keeps paired-server push.
 - Account links (`settings/account`, enrolment links) open nothing; on web and desktop the same links open only when the account status says accounts are available (or enterprise mode, which shows its notice).
 
 On web and desktop, once a runtime answered `not_launched`, event-stream reconnects do not ask its account status again; selecting another runtime does. Scheduled tasks read the account's devices and show another runner or Run here only while accounts are available.
 
-`openchamber://account-api?off` removes the account push registration (waited for at most 5 s) and clears the native seal device ids before it stores `off` and reloads, so the native notification handlers have nothing left to open an account push with.
+`ling://account-api?off` removes the account push registration (waited for at most 5 s) and clears the native seal device ids before it stores `off` and reloads, so the native notification handlers have nothing left to open an account push with.
 

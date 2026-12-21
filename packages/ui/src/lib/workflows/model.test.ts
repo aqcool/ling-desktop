@@ -108,9 +108,9 @@ describe('readWorkflowReport', () => {
     sessionID: 'ses_parent',
     role: 'synthetic',
     time: { created: 5 },
-    text: '<openchamber-workflow runId="wf_one" name="audit-routes" state="completed">\nAgents: 2 completed.\n</openchamber-workflow>',
+    text: '<ling-workflow runId="wf_one" name="audit-routes" state="completed">\nAgents: 2 completed.\n</ling-workflow>',
     description: 'audit-routes',
-    metadata: { source: 'openchamber-workflow', runId: 'wf_one', name: 'audit-routes', state: 'completed' },
+    metadata: { source: 'ling-workflow', runId: 'wf_one', name: 'audit-routes', state: 'completed' },
     ...overrides,
   });
 
@@ -121,6 +121,6 @@ describe('readWorkflowReport', () => {
   });
 
   test('ignores other synthetic messages', () => {
-    expect(readWorkflowReport(message({ metadata: { source: 'openchamber-session', sessionID: 'ses_1', state: 'completed' } }))).toBeUndefined();
+    expect(readWorkflowReport(message({ metadata: { source: 'ling-session', sessionID: 'ses_1', state: 'completed' } }))).toBeUndefined();
   });
 });

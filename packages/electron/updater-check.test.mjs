@@ -151,7 +151,7 @@ test('keeps the downloaded payload when the same version is checked again', asyn
     version: '2.0.0',
     electronUpdate: { id: 'existing' },
     downloaded: true,
-    downloadedFile: 'C:/cache/OpenChamber-2.0.0-win-x64.exe',
+    downloadedFile: 'C:/cache/Ling-2.0.0-win-x64.exe',
   };
   const result = await checkForDesktopUpdate({
     autoUpdater: { checkForUpdates: async () => ({ isUpdateAvailable: true, updateInfo: { version: '2.0.0' } }) },
@@ -161,7 +161,7 @@ test('keeps the downloaded payload when the same version is checked again', asyn
   assert.equal(result.available, true);
   assert.equal(result.pendingUpdate.version, '2.0.0');
   assert.equal(result.pendingUpdate.downloaded, true);
-  assert.equal(result.pendingUpdate.downloadedFile, 'C:/cache/OpenChamber-2.0.0-win-x64.exe');
+  assert.equal(result.pendingUpdate.downloadedFile, 'C:/cache/Ling-2.0.0-win-x64.exe');
   assert.notEqual(result.pendingUpdate.electronUpdate, pendingUpdate.electronUpdate);
 });
 

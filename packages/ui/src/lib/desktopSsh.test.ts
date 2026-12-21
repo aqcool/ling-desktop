@@ -35,8 +35,8 @@ describe('opening a project in an editor over SSH', () => {
     runtime.apiBaseUrl = SSH_A;
     runtime.sshForwardApiUrl = options.sshForwardApiUrl;
     globalThis.window = Object.assign(Object.create(null), {
-      __OPENCHAMBER_ELECTRON__: { runtime: 'electron' },
-      __OPENCHAMBER_DESKTOP__: {
+      __LING_ELECTRON__: { runtime: 'electron' },
+      __LING_DESKTOP__: {
         invoke: async (command: string, args: OpenArgs) => {
           calls.push({ command, args });
           return options.reply ? options.reply(args) : { opened: true };
@@ -44,8 +44,8 @@ describe('opening a project in an editor over SSH', () => {
       },
     });
     Object.defineProperties(globalThis.window, {
-      __OPENCHAMBER_API_BASE_URL__: { get: () => runtime.apiBaseUrl },
-      __OPENCHAMBER_SSH_FORWARD_API_URL__: { get: () => runtime.sshForwardApiUrl },
+      __LING_API_BASE_URL__: { get: () => runtime.apiBaseUrl },
+      __LING_SSH_FORWARD_API_URL__: { get: () => runtime.sshForwardApiUrl },
     });
     return calls;
   };
@@ -120,25 +120,25 @@ describe('connecting an SSH instance', () => {
 
   const shellFailingWith = (message: string) => {
     globalThis.window = Object.assign(Object.create(null), {
-      __OPENCHAMBER_DESKTOP__: { invoke: async () => { throw new Error(message); } },
+      __LING_DESKTOP__: { invoke: async () => { throw new Error(message); } },
     });
   };
 
   const rejection = (work: Promise<void>) => work.then(() => null, (error: Error) => error);
 
   test('reports a connect the shell cancelled as the cancellation error', async () => {
-    shellFailingWith("Error invoking remote method 'openchamber:invoke': SshConnectCancelled: SSH connection cancelled");
+    shellFailingWith("Error invoking remote method 'ling:invoke': SshConnectCancelled: SSH connection cancelled");
     expect((await rejection(desktopSshConnect('ssh-1')))?.message).toBe(SSH_CONNECT_CANCELLED_ERROR);
   });
 
   test('passes on any other connect failure as the shell reported it', async () => {
-    const timedOut = "Error invoking remote method 'openchamber:invoke': Error: SSH ControlMaster connection timed out";
+    const timedOut = "Error invoking remote method 'ling:invoke': Error: SSH ControlMaster connection timed out";
     shellFailingWith(timedOut);
     expect((await rejection(desktopSshConnect('ssh-1')))?.message).toBe(timedOut);
   });
 
   test('keeps a failure that only quotes the cancellation text as a failure', async () => {
-    const quoted = "Error invoking remote method 'openchamber:invoke': Error: SSH ControlMaster failed: SshConnectCancelled: SSH connection cancelled";
+    const quoted = "Error invoking remote method 'ling:invoke': Error: SSH ControlMaster failed: SshConnectCancelled: SSH connection cancelled";
     shellFailingWith(quoted);
     expect((await rejection(desktopSshConnect('ssh-1')))?.message).toBe(quoted);
   });

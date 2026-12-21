@@ -101,10 +101,10 @@ it('scopes the saved proxy to eligible Bun requests and keeps the launch proxy',
     delete process.env.HTTP_PROXY;
     delete process.env.NO_PROXY;
 
-    process.env.OPENCHAMBER_ENTERPRISE_MODE = '1';
+    process.env.LING_ENTERPRISE_MODE = '1';
     await probe();
     await probe(auditFetch);
-    delete process.env.OPENCHAMBER_ENTERPRISE_MODE;
+    delete process.env.LING_ENTERPRISE_MODE;
     await probe();
 
     delete process.env.NO_PROXY;
@@ -177,10 +177,10 @@ it('scopes the saved proxy to eligible Node requests and keeps the launch proxy 
     assert.equal(await (await directAudit()).text(), 'direct');
     refuseHeld();
     await proxied;
-    process.env.OPENCHAMBER_ENTERPRISE_MODE = '1';
+    process.env.LING_ENTERPRISE_MODE = '1';
     await probe();
     await probe(auditFetch);
-    delete process.env.OPENCHAMBER_ENTERPRISE_MODE;
+    delete process.env.LING_ENTERPRISE_MODE;
     setOutboundProxyUrl(dead.url);
     await assert.rejects(() => fetchWithOutboundProxy('https://upstream.invalid/', { signal: AbortSignal.timeout(10_000) }));
     setOutboundProxyUrl('');

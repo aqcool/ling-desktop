@@ -2,11 +2,11 @@ import type { DesktopBootOutcome } from '@/lib/desktopBoot';
 
 declare global {
   interface Window {
-    __OPENCHAMBER_HOME__?: string;
-    __OPENCHAMBER_MACOS_MAJOR__?: number;
-    __OPENCHAMBER_LOCAL_ORIGIN__?: string;
-    __OPENCHAMBER_SSH_FORWARD_API_URL__?: string;
-    __OPENCHAMBER_ELECTRON__?: {
+    __LING_HOME__?: string;
+    __LING_MACOS_MAJOR__?: number;
+    __LING_LOCAL_ORIGIN__?: string;
+    __LING_SSH_FORWARD_API_URL__?: string;
+    __LING_ELECTRON__?: {
       runtime?: string;
       arch?: string;
       trayEnabled?: boolean;
@@ -18,12 +18,12 @@ declare global {
       windowTransparency?: () => boolean;
       setWindowTransparency?: (enabled: boolean) => Promise<boolean>;
     };
-    __OPENCHAMBER_PLATFORM__?: string;
-    __OPENCHAMBER_DESKTOP_BOOT_OUTCOME__?: DesktopBootOutcome;
-    __OPENCHAMBER_STARTUP_CONTENT_READY__?: () => void;
-    __OPENCHAMBER_LOCAL_SERVER_STARTED__?: boolean;
-    __OPENCHAMBER_TAKE_BOOT_SESSION_STATUS__?: () => object | null;
-    __OPENCHAMBER_SERVER_SERVICE__?: boolean;
+    __LING_PLATFORM__?: string;
+    __LING_DESKTOP_BOOT_OUTCOME__?: DesktopBootOutcome;
+    __LING_STARTUP_CONTENT_READY__?: () => void;
+    __LING_LOCAL_SERVER_STARTED__?: boolean;
+    __LING_TAKE_BOOT_SESSION_STATUS__?: () => object | null;
+    __LING_SERVER_SERVICE__?: boolean;
   }
 
   interface WebviewElement extends HTMLElement {

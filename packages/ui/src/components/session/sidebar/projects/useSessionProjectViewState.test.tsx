@@ -91,10 +91,10 @@ const installMinimalDom = () => {
 describe('useSessionProjectViewState', () => {
   beforeEach(() => {
     const storage = getDeferredSafeStorage();
-    storage.removeItem('oc.sessions.projectCollapse');
-    storage.removeItem('oc.sessions.groupCollapse');
-    storage.removeItem('oc.sessions.activityCollapse');
-    storage.removeItem(`oc.sessions.projectCollapse.pending:${encodeURIComponent(getRuntimeKey())}`);
+    storage.removeItem('ling.sessions.projectCollapse');
+    storage.removeItem('ling.sessions.groupCollapse');
+    storage.removeItem('ling.sessions.activityCollapse');
+    storage.removeItem(`ling.sessions.projectCollapse.pending:${encodeURIComponent(getRuntimeKey())}`);
     useProjectsStore.setState({ hasServerSnapshot: false, projects: [] });
     settingsWrites.length = 0;
   });
@@ -143,9 +143,9 @@ describe('useSessionProjectViewState', () => {
 
       await new Promise((resolve) => setTimeout(resolve, 0));
       const storage = getDeferredSafeStorage();
-      expect(JSON.parse(storage.getItem('oc.sessions.projectCollapse') ?? 'null')).toEqual([]);
-      expect(JSON.parse(storage.getItem('oc.sessions.groupCollapse') ?? 'null')).toEqual(['project-a:group-a']);
-      expect(JSON.parse(storage.getItem('oc.sessions.activityCollapse') ?? 'null')).toEqual(['retired-zone']);
+      expect(JSON.parse(storage.getItem('ling.sessions.projectCollapse') ?? 'null')).toEqual([]);
+      expect(JSON.parse(storage.getItem('ling.sessions.groupCollapse') ?? 'null')).toEqual(['project-a:group-a']);
+      expect(JSON.parse(storage.getItem('ling.sessions.activityCollapse') ?? 'null')).toEqual(['retired-zone']);
     } finally {
       await act(async () => root.unmount());
       dom.restore();
@@ -183,7 +183,7 @@ describe('useSessionProjectViewState', () => {
   test('preserves malformed group storage until explicit user mutation', async () => {
     const storage = getDeferredSafeStorage();
     const malformedCollapse = '{malformed-collapse';
-    storage.setItem('oc.sessions.groupCollapse', malformedCollapse);
+    storage.setItem('ling.sessions.groupCollapse', malformedCollapse);
     const dom = installMinimalDom();
     const root = createRoot(dom.container);
     const capture: HookCapture = { renderCount: 0 };
@@ -199,11 +199,11 @@ describe('useSessionProjectViewState', () => {
       await act(async () => root.render(React.createElement(Harness)));
       await new Promise((resolve) => setTimeout(resolve, 0));
       expect(capture.state?.collapsedGroups).toEqual(new Set());
-      expect(storage.getItem('oc.sessions.groupCollapse')).toBe(malformedCollapse);
+      expect(storage.getItem('ling.sessions.groupCollapse')).toBe(malformedCollapse);
 
       await act(async () => capture.actions!.toggleGroup('project-a:group-a'));
       await new Promise((resolve) => setTimeout(resolve, 0));
-      expect(JSON.parse(storage.getItem('oc.sessions.groupCollapse') ?? 'null')).toEqual(['project-a:group-a']);
+      expect(JSON.parse(storage.getItem('ling.sessions.groupCollapse') ?? 'null')).toEqual(['project-a:group-a']);
     } finally {
       await act(async () => root.unmount());
       dom.restore();
@@ -212,9 +212,9 @@ describe('useSessionProjectViewState', () => {
 
   test('retains persisted project/group state while hidden and across a full remount', async () => {
     const storage = getDeferredSafeStorage();
-    storage.setItem('oc.sessions.projectCollapse', JSON.stringify(['project-a']));
-    storage.setItem('oc.sessions.groupCollapse', JSON.stringify(['project-a:group-a']));
-    storage.setItem('oc.sessions.activityCollapse', JSON.stringify(['chats', 'work']));
+    storage.setItem('ling.sessions.projectCollapse', JSON.stringify(['project-a']));
+    storage.setItem('ling.sessions.groupCollapse', JSON.stringify(['project-a:group-a']));
+    storage.setItem('ling.sessions.activityCollapse', JSON.stringify(['chats', 'work']));
     const dom = installMinimalDom();
     const root = createRoot(dom.container);
     const capture: HookCapture = { renderCount: 0 };
@@ -246,7 +246,7 @@ describe('useSessionProjectViewState', () => {
   });
   test('adopts the instance\'s own collapse state when its project list arrives after a switch', async () => {
     // The device-wide key still lists the previous instance's projects.
-    getDeferredSafeStorage().setItem('oc.sessions.projectCollapse', JSON.stringify(['local-a']));
+    getDeferredSafeStorage().setItem('ling.sessions.projectCollapse', JSON.stringify(['local-a']));
     const dom = installMinimalDom();
     const root = createRoot(dom.container);
     const capture: HookCapture = { renderCount: 0 };
@@ -280,7 +280,7 @@ describe('useSessionProjectViewState', () => {
 
   test("keeps a machine's project folded after a reload, which no project list saves", async () => {
     const path = '/nodes/a1b2c3d4e5f6/srv/notes';
-    getDeferredSafeStorage().setItem('oc.sessions.projectCollapse', JSON.stringify(['local-a', 'machine-notes']));
+    getDeferredSafeStorage().setItem('ling.sessions.projectCollapse', JSON.stringify(['local-a', 'machine-notes']));
     const dom = installMinimalDom();
     const root = createRoot(dom.container);
     const capture: HookCapture = { renderCount: 0 };
@@ -325,7 +325,7 @@ describe('useSessionProjectViewState', () => {
   });
   test('replays a fold made while the instance loads over its own collapse state', async () => {
     // The local key still lists the previous instance's projects.
-    getDeferredSafeStorage().setItem('oc.sessions.projectCollapse', JSON.stringify(['local-a']));
+    getDeferredSafeStorage().setItem('ling.sessions.projectCollapse', JSON.stringify(['local-a']));
     const dom = installMinimalDom();
     const root = createRoot(dom.container);
     const capture: HookCapture = { renderCount: 0 };
@@ -413,7 +413,7 @@ describe('useSessionProjectViewState', () => {
       await act(async () => root.render(React.createElement(Harness)));
       await act(async () => capture.actions!.toggleProject('remote-a'));
       expect(savedCollapse()).toEqual([['remote-a']]);
-      expect(getDeferredSafeStorage().getItem('oc.sessions.projectCollapse')).toBe(JSON.stringify(['remote-a']));
+      expect(getDeferredSafeStorage().getItem('ling.sessions.projectCollapse')).toBe(JSON.stringify(['remote-a']));
     } finally {
       await act(async () => root.unmount());
       dom.restore();

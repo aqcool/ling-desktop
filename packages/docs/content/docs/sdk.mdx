@@ -1,13 +1,13 @@
 ---
 title: Build an extension
-description: Add your own panel to OpenChamber with @openchamber/sdk, install it from a folder or a git URL, and talk to the app through connectHost.
+description: Add your own panel to ling with @ling/sdk, install it from a folder or a git URL, and talk to the app through connectHost.
 ---
 
 # Build an extension
 
-Use `@openchamber/sdk` to add your own panel to OpenChamber. An extension is a small web page that OpenChamber shows on the panel rail, the row of panel icons at the right edge of the window or along its bottom. It talks to the app through `connectHost()`: it can read the current project and session, show toasts, put text in the chat box, attach a task to a session, and, with the user's approval, start sessions and send prompts.
+Use `@ling/sdk` to add your own panel to ling. An extension is a small web page that ling shows on the panel rail, the row of panel icons at the right edge of the window or along its bottom. It talks to the app through `connectHost()`: it can read the current project and session, show toasts, put text in the chat box, attach a task to a session, and, with the user's approval, start sessions and send prompts.
 
-Extensions run in OpenChamber web, desktop, and the mobile app. On the phone your panel and page show only when you say they fit a phone; see [On the phone](#on-the-phone). VS Code does not load extensions.
+Extensions run in ling web, desktop, and the mobile app. On the phone your panel and page show only when you say they fit a phone; see [On the phone](#on-the-phone). VS Code does not load extensions.
 
 The website has [a map of every place an extension can add something](https://openchamber.dev/extensions/build/).
 
@@ -15,15 +15,15 @@ The website has [a map of every place an extension can add something](https://op
 
 A folder with three files:
 
-- `package.json` with an `openchamber` block (the manifest)
-- `panel/index.html`, the page OpenChamber shows
+- `package.json` with an `ling` block (the manifest)
+- `panel/index.html`, the page ling shows
 - `panel/main.js`, your script, built into a single classic file (an IIFE, not an ES module, because the page loads in a sandboxed iframe)
 
-OpenChamber never compiles your code. Ship the built `.js` file. The SDK includes a bundler command; any bundler that outputs an IIFE works too.
+ling never compiles your code. Ship the built `.js` file. The SDK includes a bundler command; any bundler that outputs an IIFE works too.
 
 ```bash
-npm install @openchamber/sdk
-bunx openchamber-guest-bundle panel/main.ts panel/main.js
+npm install @ling/sdk
+bunx ling-guest-bundle panel/main.ts panel/main.js
 ```
 
 The bundler command runs on Bun. Without Bun, use esbuild or any other bundler with `--format=iife --platform=browser`.
@@ -34,13 +34,13 @@ Point `index.html` at `main.js` with a normal `<script src="main.js"></script>`.
 
 ## Install it while you work
 
-1. Run OpenChamber on web or desktop.
+1. Run ling on web or desktop.
 2. Open Settings → Extensions.
 3. Paste the absolute path of your folder and click Add.
 
-OpenChamber reads the manifest and shows a dialog listing what the extension asks for (see [Capabilities](#capabilities)). Approve it, and your icon appears on the rail. Click it and your page loads.
+ling reads the manifest and shows a dialog listing what the extension asks for (see [Capabilities](#capabilities)). Approve it, and your icon appears on the rail. Click it and your page loads.
 
-You can also add a local `.zip` or an https link to a git repository or a zip file. A git install is the one that can update: raise `version` in `package.json` and push, and OpenChamber checks soon after it opens and every few hours, tells the user once, and offers the update in Settings → Extensions. A link to `openchamber://extensions/install?url=<encoded repository URL>` on any page opens the desktop app with that repository in the add dialog, so you can offer an install button. A `#tag` or `#branch` on the URL pins which one it follows. Those are copied into OpenChamber's data folder and run from that copy, so ship the built files, not `node_modules` or TypeScript sources. Removing the extension deletes the copy. A folder install runs from your folder directly, so you can edit, rebuild, and reload.
+You can also add a local `.zip` or an https link to a git repository or a zip file. A git install is the one that can update: raise `version` in `package.json` and push, and ling checks soon after it opens and every few hours, tells the user once, and offers the update in Settings → Extensions. A link to `ling://extensions/install?url=<encoded repository URL>` on any page opens the desktop app with that repository in the add dialog, so you can offer an install button. A `#tag` or `#branch` on the URL pins which one it follows. Those are copied into ling's data folder and run from that copy, so ship the built files, not `node_modules` or TypeScript sources. Removing the extension deletes the copy. A folder install runs from your folder directly, so you can edit, rebuild, and reload.
 
 ## Manifest
 
@@ -48,9 +48,9 @@ You can also add a local `.zip` or an https link to a git repository or a zip fi
 {
   "name": "@acme/hello",
   "version": "1.0.0",
-  "openchamber": {
+  "ling": {
     "apiVersion": 1,
-    "engines": { "openchamber": ">=1.24.0" },
+    "engines": { "ling": ">=1.24.0" },
     "id": "acme-hello",
     "name": "Hello",
     "icon": "window",
@@ -76,9 +76,9 @@ You can also add a local `.zip` or an https link to a git repository or a zip fi
 
 `version` is required and must be semver. Settings → Extensions shows it on the card.
 
-`apiVersion` is `1`. OpenChamber refuses any other value.
+`apiVersion` is `1`. ling refuses any other value.
 
-`engines.openchamber` is optional. Set the oldest OpenChamber version your extension works with, as any `X.Y.Z` or `>=X.Y.Z`, such as `1.24.0` or `>=1.24.0`. Both forms mean that version or newer. On install, OpenChamber checks this version before the rest of the manifest, so an older OpenChamber tells the user which version they need, even when your manifest uses fields it does not know yet. OpenChamber does not offer a Git update if the current host rejects its new manifest. Unknown fields it simply ignores don't hide an update, and applying one that needs a newer OpenChamber gets the same message. Releases from before this check can still refuse such a manifest as invalid.
+`engines.ling` is optional. Set the oldest ling version your extension works with, as any `X.Y.Z` or `>=X.Y.Z`, such as `1.24.0` or `>=1.24.0`. Both forms mean that version or newer. On install, ling checks this version before the rest of the manifest, so an older ling tells the user which version they need, even when your manifest uses fields it does not know yet. ling does not offer a Git update if the current host rejects its new manifest. Unknown fields it simply ignores don't hide an update, and applying one that needs a newer ling gets the same message. Releases from before this check can still refuse such a manifest as invalid.
 
 `id`, `name` and `icon` name the extension. `id` is kebab-case and must be unique among installed extensions. `icon` is a Remixicon name (`RiWindowLine` becomes `window`) or an SVG file inside your folder, like `icon.svg`. `contributes.panel` is the extension's panel on the rail: its `entry` is the HTML file inside your folder. An extension with no rail panel leaves `panel` out. Older packages keep `id`, `name` and `icon` inside `panel`, and that keeps working.
 
@@ -97,7 +97,7 @@ For a board, use `host.storage` for persistent JSON and the project/worktree/ses
 
 `contributes.integration` is optional. It adds a card at Settings → Integrations where the user connects an account. See [Accounts and network](#accounts-and-network).
 
-`contributes.service` is optional. It declares a local process OpenChamber starts next to the extension, for things a web page cannot reach, like a Docker socket. That process runs with the user's full access and no sandbox, so the approval dialog warns about it; declare one only when the page cannot do the job. See the package file `GUEST_SERVICES.md`. A service with `provides: ["browser"]` can also stand in for the agent's browser: it answers the `browser.*` actions on the server, so agents browse with no desktop app open, and the user picks it under Settings → OpenChamber Tools. Such a service needs no panel. A service can also be told what happens in the user's sessions: declare `contributes.sessionEvents` next to it, and OpenChamber posts each turn that finishes or fails and each permission or question the agent asks to the service, from every project, with no window open. See [Session events](/sdk/host/#session-events). And a service with `provides: ["notifications"]` delivers the user's notifications next to the desktop and the phone, to Slack, Matrix or a server of your own; the user connects the account in Settings → Integrations and the token stays in OpenChamber. See [Notification channels](/sdk/host/#notification-channels). A service with `provides: ["tracker"]` is a work item tracker next to Linear, with its account card under Extension accounts; see [Trackers](/sdk/host/#trackers). And a service with `provides: ["quota"]` reports usage next to the built-in providers, reading the credentials OpenCode holds for the providers it lists in the manifest; see [Usage providers](/sdk/host/#usage-providers). A service can also put small icons on sidebar rows with `contributes.marks`; see [Marks on sidebar rows](/sdk/host/#marks-on-sidebar-rows). With `contributes.providerAccounts`, an approved service can list and switch saved model-provider accounts without receiving credentials. See [Provider accounts](/sdk/host/#provider-accounts).
+`contributes.service` is optional. It declares a local process ling starts next to the extension, for things a web page cannot reach, like a Docker socket. That process runs with the user's full access and no sandbox, so the approval dialog warns about it; declare one only when the page cannot do the job. See the package file `GUEST_SERVICES.md`. A service with `provides: ["browser"]` can also stand in for the agent's browser: it answers the `browser.*` actions on the server, so agents browse with no desktop app open, and the user picks it under Settings → ling Tools. Such a service needs no panel. A service can also be told what happens in the user's sessions: declare `contributes.sessionEvents` next to it, and ling posts each turn that finishes or fails and each permission or question the agent asks to the service, from every project, with no window open. See [Session events](/sdk/host/#session-events). And a service with `provides: ["notifications"]` delivers the user's notifications next to the desktop and the phone, to Slack, Matrix or a server of your own; the user connects the account in Settings → Integrations and the token stays in ling. See [Notification channels](/sdk/host/#notification-channels). A service with `provides: ["tracker"]` is a work item tracker next to Linear, with its account card under Extension accounts; see [Trackers](/sdk/host/#trackers). And a service with `provides: ["quota"]` reports usage next to the built-in providers, reading the credentials OpenCode holds for the providers it lists in the manifest; see [Usage providers](/sdk/host/#usage-providers). A service can also put small icons on sidebar rows with `contributes.marks`; see [Marks on sidebar rows](/sdk/host/#marks-on-sidebar-rows). With `contributes.providerAccounts`, an approved service can list and switch saved model-provider accounts without receiving credentials. See [Provider accounts](/sdk/host/#provider-accounts).
 
 ## Capabilities
 
@@ -113,7 +113,7 @@ Drawing a panel and reading the current session need no permission. Anything tha
 | `microphone` | hear the user through their microphone, for calls or voice input (`openMicrophone`) |
 | `notify` | send desktop and phone notifications (`host.notify` from a frame or local service). Starts muted until the user enables the extension in Settings → Notifications. |
 
-Fourteen more are added for you: `network` when you declare an `integration`, `service` when you declare a `service`, `filesystem` when you declare `filesystem` patterns, `origins` when you declare `origins`, `conversation` when a session action asks for the messages (see [Actions, commands, and the badge](#actions-commands-and-the-badge)), `transcript` when `sessionEvents` or `sessionControl` asks for `content` (see [Session events](/sdk/host/#session-events)), `sessionControl` when your service acts on sessions (see [Calling OpenChamber](/sdk/host/#calling-openchamber-from-your-service)), `sessionAnswers` when it answers the agent's permission requests and forms for the user (`sessionControl: { answers: true }`), `instructions` when it adds to what agents read, `skills` when you declare `contributes.skills`, a package folder of skills that reach every agent while the extension is on, `opencodePlugin` when you declare `contributes.opencodePlugin` (see [An OpenCode plugin in your package](#an-opencode-plugin-in-your-package)), `links` when you declare `contributes.links` (see [Links in chat messages](#links-in-chat-messages)), `marks` when you declare `contributes.marks` (see [Marks on sidebar rows](/sdk/host/#marks-on-sidebar-rows)), and `providerAccounts` when you declare `contributes.providerAccounts`.
+Fourteen more are added for you: `network` when you declare an `integration`, `service` when you declare a `service`, `filesystem` when you declare `filesystem` patterns, `origins` when you declare `origins`, `conversation` when a session action asks for the messages (see [Actions, commands, and the badge](#actions-commands-and-the-badge)), `transcript` when `sessionEvents` or `sessionControl` asks for `content` (see [Session events](/sdk/host/#session-events)), `sessionControl` when your service acts on sessions (see [Calling ling](/sdk/host/#calling-ling-from-your-service)), `sessionAnswers` when it answers the agent's permission requests and forms for the user (`sessionControl: { answers: true }`), `instructions` when it adds to what agents read, `skills` when you declare `contributes.skills`, a package folder of skills that reach every agent while the extension is on, `opencodePlugin` when you declare `contributes.opencodePlugin` (see [An OpenCode plugin in your package](#an-opencode-plugin-in-your-package)), `links` when you declare `contributes.links` (see [Links in chat messages](#links-in-chat-messages)), `marks` when you declare `contributes.marks` (see [Marks on sidebar rows](/sdk/host/#marks-on-sidebar-rows)), and `providerAccounts` when you declare `contributes.providerAccounts`.
 
 The user sees the full list once, when they install the extension, and approves it or removes the extension. If a new version asks for more, the dialog appears again. A call that needs a capability the user has not approved fails with `NOT_GRANTED`.
 
@@ -130,11 +130,11 @@ An extension can ship an OpenCode plugin, so people install one thing instead of
 }
 ```
 
-The approval dialog gets one more row, **Add a plugin to OpenCode**, which says plainly that plugin code runs inside OpenCode with the user's full access. Once allowed, OpenChamber lists your folder in the OpenCode config it manages, the same file that carries `contributes.skills`; the OpenCode it runs watches that file and loads the plugin within a couple of seconds. Disabling or removing the extension takes the plugin out the same way. Nothing is written into the user's own `opencode.json`: that file is theirs, and a plugin there would outlive your extension and run in every OpenCode on the machine.
+The approval dialog gets one more row, **Add a plugin to OpenCode**, which says plainly that plugin code runs inside OpenCode with the user's full access. Once allowed, ling lists your folder in the OpenCode config it manages, the same file that carries `contributes.skills`; the OpenCode it runs watches that file and loads the plugin within a couple of seconds. Disabling or removing the extension takes the plugin out the same way. Nothing is written into the user's own `opencode.json`: that file is theirs, and a plugin there would outlive your extension and run in every OpenCode on the machine.
 
-Where that file does not reach OpenCode, the extension's screen says so and offers **Add to global config**, which writes your folder into the user's global OpenCode config as an entry they own from then on. That happens when OpenChamber did not start the OpenCode it talks to, or when the server's environment sets its own `OPENCODE_CONFIG` (the plugin then loads at the next OpenCode start). An OpenCode on another machine cannot load a folder from this one; the screen says so and offers nothing. A plugin that fails to load is reported by OpenCode on Settings → Plugins when it has an entry there; your extension keeps working either way. The install refuses a package whose plugin folder is missing or whose `package.json` names no entry file.
+Where that file does not reach OpenCode, the extension's screen says so and offers **Add to global config**, which writes your folder into the user's global OpenCode config as an entry they own from then on. That happens when ling did not start the OpenCode it talks to, or when the server's environment sets its own `OPENCODE_CONFIG` (the plugin then loads at the next OpenCode start). An OpenCode on another machine cannot load a folder from this one; the screen says so and offers nothing. A plugin that fails to load is reported by OpenCode on Settings → Plugins when it has an entry there; your extension keeps working either way. The install refuses a package whose plugin folder is missing or whose `package.json` names no entry file.
 
-VS Code loads no extensions, so no plugin reaches the OpenCode it runs. The phone connects to an OpenChamber server, and the plugin runs in that server's OpenCode. A session inside an isolated space runs its own OpenCode, which never reads the host's config. Enterprise mode treats the plugin like a local service: it installs only from a repository the administrator listed. The SDK has a working example, `examples/opencode-plugin`.
+VS Code loads no extensions, so no plugin reaches the OpenCode it runs. The phone connects to an ling server, and the plugin runs in that server's OpenCode. A session inside an isolated space runs its own OpenCode, which never reads the host's config. Enterprise mode treats the plugin like a local service: it installs only from a repository the administrator listed. The SDK has a working example, `examples/opencode-plugin`.
 
 ## Links in chat messages
 
@@ -149,15 +149,15 @@ An extension can make its identifiers and links clickable in chat messages, so `
 ```
 
 - `identifier.keys` are up to 8 literal upper-case keys. `DEMO` claims `DEMO-12` as a whole word; code, links, paths, and words like `XDEMO-1` or versions like `DEMO-1.5` stay text.
-- `urls` claims links on one https origin, matched exactly, or on every subdomain of a domain with `https://*.example.com`, which claims `acme.example.com` and `acme.eu.example.com` but not `example.com` itself. With a wildcard there is no host to build a link on, so an identifier in text comes without `url`. `item` are link templates in the tracker's form: `{id}` once, in the path or as `?name={id}`, and `{segment}` or `{segments+}` for parts that vary. `identifier` says what `{id}` looks like: `key-number`, `number`, or `short-code`. You never write a regular expression; OpenChamber compiles the templates.
+- `urls` claims links on one https origin, matched exactly, or on every subdomain of a domain with `https://*.example.com`, which claims `acme.example.com` and `acme.eu.example.com` but not `example.com` itself. With a wildcard there is no host to build a link on, so an identifier in text comes without `url`. `item` are link templates in the tracker's form: `{id}` once, in the path or as `?name={id}`, and `{segment}` or `{segments+}` for parts that vary. `identifier` says what `{id}` looks like: `key-number`, `number`, or `short-code`. You never write a regular expression; ling compiles the templates.
 - `action: "open"` opens your extension with `ready.item` (or `onItem`) set to `{ kind: "link", identifier, url? }`: in your dialog when `attach` is `"dialog"`, otherwise in your rail panel. Narrow it with `isGuestLinkItem`. It needs `panel.entry`. `url` is the clicked link without its fragment and without query parameters other than the template's own; for an identifier in text it is the link your first template without `{segment}` names, when you have one and the identifier has the shape `urls.identifier` declares (`DEMO-12` never fills a `number`).
 - `action: "attach"` puts a chip with the identifier on the composer instead, and needs a template without `{segment}` or `{segments+}` so the chip can name its link; with `identifier.keys`, `urls.identifier` can't be `number` and `urls.origin` can't be a wildcard.
 
-Recognition runs in agent replies and in the user's own messages, not in reasoning, tool output, or the Files view, and copying a message keeps its text as written. With `action: "open"`, a link you claim also opens your extension where OpenChamber lists a session's links: under Context sources in Work status and in the sidebar. With `"attach"`, those places open it in the browser, because the chip would land in whichever composer is on screen, and that composer can belong to another session. A link OpenChamber reads itself, a tracker item, a repository issue or pull request, or a commit, keeps its usual route, and a click with a modifier key keeps the browser's meaning. Declaring `links` adds the `links` capability: the approval dialog lists your keys and origin and says what a click does, and a version that changes any of them asks again. `examples/tasks-demo` recognises `DEMO-2` and `https://example.com/tasks/DEMO-2`.
+Recognition runs in agent replies and in the user's own messages, not in reasoning, tool output, or the Files view, and copying a message keeps its text as written. With `action: "open"`, a link you claim also opens your extension where ling lists a session's links: under Context sources in Work status and in the sidebar. With `"attach"`, those places open it in the browser, because the chip would land in whichever composer is on screen, and that composer can belong to another session. A link ling reads itself, a tracker item, a repository issue or pull request, or a commit, keeps its usual route, and a click with a modifier key keeps the browser's meaning. Declaring `links` adds the `links` capability: the approval dialog lists your keys and origin and says what a click does, and a version that changes any of them asks again. `examples/tasks-demo` recognises `DEMO-2` and `https://example.com/tasks/DEMO-2`.
 
 ## Generate text
 
-With the `model` capability, `host.generate` asks the user's Small Model for a one-off answer: a summary, a title, a draft. Nothing enters a session, no history is kept, and the extension never picks a provider. OpenChamber uses the same model it uses for its own background work, chosen in Settings → Sessions → Small Model, or the small model of the provider the user is working with, or the default model from their OpenCode config.
+With the `model` capability, `host.generate` asks the user's Small Model for a one-off answer: a summary, a title, a draft. Nothing enters a session, no history is kept, and the extension never picks a provider. ling uses the same model it uses for its own background work, chosen in Settings → Sessions → Small Model, or the small model of the provider the user is working with, or the default model from their OpenCode config.
 
 ```ts
 const { text } = await host.generate({
@@ -173,7 +173,7 @@ When no model is available the call fails with `NO_MODEL`; a model that errored 
 
 Your page runs in a sandbox and cannot reach the network on its own: scripts, styles, images, fonts and media load only from your package, and `fetch` reaches only your package's files. Ship fonts and images inside the package rather than loading them from a CDN.
 
-To talk to an outside service, declare an `integration` and OpenChamber makes the calls for you through `host.request`, with the user's token attached. The token never reaches your page.
+To talk to an outside service, declare an `integration` and ling makes the calls for you through `host.request`, with the user's token attached. The token never reaches your page.
 
 For anything else your page needs directly, such as fonts or images from a CDN or a public API, list up to 8 https origins:
 
@@ -187,12 +187,12 @@ In [enterprise mode](/security/#enterprise-mode), an extension with `origins`, a
 
 
 - `token`: the user pastes an API token on the Settings → Integrations card. `apiOrigin` is the only origin `request` may call. `account` is optional: a GET path and a field name, so the card can show who is connected. `scheme` says how the token is sent; see the table below. Check the provider's API docs for which header it expects.
-- `oauth`: the user pastes a client id, and OpenChamber runs the authorize flow. Needs `authorizeUrl`, `tokenUrl`, and `apiOrigin`.
-- `host: { "provider": "linear" }`: reuse the Linear account already connected in OpenChamber. No client id needed.
+- `oauth`: the user pastes a client id, and ling runs the authorize flow. Needs `authorizeUrl`, `tokenUrl`, and `apiOrigin`.
+- `host: { "provider": "linear" }`: reuse the Linear account already connected in ling. No client id needed.
 
 What each `scheme` sends:
 
-| `scheme` | Header OpenChamber sends | When to use it |
+| `scheme` | Header ling sends | When to use it |
 | --- | --- | --- |
 | omitted | `Authorization: <token>` | the API documents a bare token in the header |
 | `"bearer"` | `Authorization: Bearer <token>` | the API documents a bearer or personal access token |
@@ -202,7 +202,7 @@ What each `scheme` sends:
 
 ## Files
 
-Your page cannot touch the disk itself. OpenChamber reads and writes for it, inside limits the user approved.
+Your page cannot touch the disk itself. ling reads and writes for it, inside limits the user approved.
 
 - A relative path (`README.md`, `src/index.ts`, `.`) means the open project. Needs the `files` capability. No open project is `NO_DIRECTORY`.
 - A path starting with `/` or `~/` means anywhere else. It must match one of the patterns you declare in `contributes.filesystem`, and the user sees those exact patterns in the approval dialog:
@@ -219,7 +219,7 @@ await host.writeFile("~/.config/opencode/opencode.json", nextJson);
 const { entries } = await host.listDir(".");
 ```
 
-Writes are atomic: OpenChamber writes a temporary file and renames it, so a reader never sees a half-written file. Files are read and written as UTF-8 text, up to 2 MB.
+Writes are atomic: ling writes a temporary file and renames it, so a reader never sees a half-written file. Files are read and written as UTF-8 text, up to 2 MB.
 
 ## A section in Work Status
 
@@ -234,11 +234,11 @@ Writes are atomic: OpenChamber writes a temporary file and renames it, so a read
 - `title` replaces the panel name in the section header, up to 60 characters.
 - `height` is the starting height in pixels, from 24 to 480 (120 by default). Call [`host.setHeight()`](/sdk/host/) when your content changes size.
 
-Your page sees `ctx.surface` as `status`. OpenChamber loads it only while the Work Status panel is visible and your section is expanded, and unloads it when the user collapses the section, so keep nothing there you can't rebuild. To leave a short value visible in the collapsed section header, check `ctx.features?.statusSummary` and call [`host.setStatusSummary()`](/sdk/host/) while open; OpenChamber shows that last value when folded and clears it on session or project switches. A section-only extension can use capabilities, a service, an integration, files, and a page with its own `entry`, but not `page: true`, `attach`, `actions`, or `commands`. The section shows on web, desktop, and in the phone's Work status tab, where it needs no opt-in and gets the phone's width. The `git-graph-status` example is a complete section.
+Your page sees `ctx.surface` as `status`. ling loads it only while the Work Status panel is visible and your section is expanded, and unloads it when the user collapses the section, so keep nothing there you can't rebuild. To leave a short value visible in the collapsed section header, check `ctx.features?.statusSummary` and call [`host.setStatusSummary()`](/sdk/host/) while open; ling shows that last value when folded and clears it on session or project switches. A section-only extension can use capabilities, a service, an integration, files, and a page with its own `entry`, but not `page: true`, `attach`, `actions`, or `commands`. The section shows on web, desktop, and in the phone's Work status tab, where it needs no opt-in and gets the phone's width. The `git-graph-status` example is a complete section.
 
 ## An editor for your file type
 
-`contributes.fileEditors` opens files in your page instead of the text editor. When the user opens a matching file in Files, OpenChamber shows your editor there, with the same source toggle, fullscreen button, and save button the built-in viewers have.
+`contributes.fileEditors` opens files in your page instead of the text editor. When the user opens a matching file in Files, ling shows your editor there, with the same source toggle, fullscreen button, and save button the built-in viewers have.
 
 ```json
 "fileEditors": [
@@ -251,10 +251,10 @@ Your page sees `ctx.surface` as `status`. OpenChamber loads it only while the Wo
 - `content` is `"text"` (the default) or `"binary"`, see below.
 - Up to 8 editors per extension, up to 16 patterns each.
 
-OpenChamber keeps the file. Your page never reads or writes it and needs no capability for it. OpenChamber hands you the text, asks for the edited text when it saves, and handles Cmd/Ctrl+S, autosave, the unsaved-changes prompt, line endings, and changes made on disk:
+ling keeps the file. Your page never reads or writes it and needs no capability for it. ling hands you the text, asks for the edited text when it saves, and handles Cmd/Ctrl+S, autosave, the unsaved-changes prompt, line endings, and changes made on disk:
 
 ```ts
-import { connectHost, createFileSaveTracker } from "@openchamber/sdk";
+import { connectHost, createFileSaveTracker } from "@ling/sdk";
 
 const host = connectHost();
 let tracker = createFileSaveTracker(null);
@@ -270,11 +270,11 @@ const changed = () => host.reportFileChange(tracker.observe(versionOf(currentTex
 
 host.onFileSnapshot(() => ({ content: currentText(), version: versionOf(currentText()) }));
 
-// Edits made while OpenChamber was writing keep the file unsaved.
+// Edits made while ling was writing keep the file unsaved.
 host.onFileSaved((version) => host.reportFileChange({ dirty: tracker.markSaved(version), edited: false }));
 ```
 
-`version` is any short string that changes when the document changes, such as a hash. If a file isn't something your editor can open, call `host.reportFileUnsupported()` and OpenChamber shows its source with a notice. Files over 20 MB stay in the source view.
+`version` is any short string that changes when the document changes, such as a hash. If a file isn't something your editor can open, call `host.reportFileUnsupported()` and ling shows its source with a notice. Files over 20 MB stay in the source view.
 
 ### Binary files
 
@@ -289,15 +289,15 @@ host.onFileOpen((file) => {
 host.onFileSnapshot(() => ({ bytes: currentBytes(), version: versionOf(currentBytes()) }));
 ```
 
-A binary editor can claim any file its patterns match, including ones OpenChamber previews itself, like images and PDFs. It has no source view, and when the user moves it to or from fullscreen with unsaved changes, OpenChamber saves them first. Reading and writing the format is up to your editor: OpenChamber writes back exactly the bytes you return.
+A binary editor can claim any file its patterns match, including ones ling previews itself, like images and PDFs. It has no source view, and when the user moves it to or from fullscreen with unsaved changes, ling saves them first. Reading and writing the format is up to your editor: ling writes back exactly the bytes you return.
 
-Your page sees `ctx.surface` as `file`. OpenChamber reloads it, with the file handed over again, when the file changes on disk, the user discards changes, or the editor moves to or from fullscreen. The first enabled extension whose pattern matches wins, ahead of OpenChamber's own previews. An editor-only extension can use capabilities, a service, an integration, files, and a page with its own `entry`, but not `page: true`, `attach`, `actions`, or `commands`. The editor opens on web, desktop, and in the phone's Files tab, where it fills the screen and needs no opt-in. The `checklist-editor` example is a complete editor.
+Your page sees `ctx.surface` as `file`. ling reloads it, with the file handed over again, when the file changes on disk, the user discards changes, or the editor moves to or from fullscreen. The first enabled extension whose pattern matches wins, ahead of ling's own previews. An editor-only extension can use capabilities, a service, an integration, files, and a page with its own `entry`, but not `page: true`, `attach`, `actions`, or `commands`. The editor opens on web, desktop, and in the phone's Files tab, where it fills the screen and needs no opt-in. The `checklist-editor` example is a complete editor.
 
 ## Actions, commands, and the badge
 
 Beyond the rail and the + menu, an extension can appear in three more places. All of them hand the extension an `item` the same way a chip click does.
 
-**Actions on messages and sessions.** Declare menu entries and OpenChamber shows them next to the built-in ones:
+**Actions on messages and sessions.** Declare menu entries and ling shows them next to the built-in ones:
 
 ```json
 "actions": [
@@ -323,7 +323,7 @@ host.onResolve(async ({ command, args }) => {
 });
 ```
 
-When the user types `/task ABC-12` in the chat box, OpenChamber asks your extension to resolve it and attaches what you return as a chip, without opening anything. Return `null` for "nothing found". If your panel is closed, OpenChamber loads it in the background for the call. A name that OpenChamber or OpenCode already uses is ignored.
+When the user types `/task ABC-12` in the chat box, ling asks your extension to resolve it and attaches what you return as a chip, without opening anything. Return `null` for "nothing found". If your panel is closed, ling loads it in the background for the call. A name that ling or OpenCode already uses is ignored.
 
 Session actions and slash commands also turn up in the command palette (⌘P or Ctrl+P) when the user searches for the label, the command, or your extension's name. A session action there runs on the open session. A command goes to the start of the chat box, with what the user already typed as its argument, and runs when they send it. Message, selection, file, and diff actions stay in their own menus.
 
@@ -392,9 +392,9 @@ A part whose value is not in the output is left out. If nothing you named is the
 
 The link opens only an `https` address. `"{output.url}"` takes the address from the output as it is. You can also write the address yourself around values, as `"https://tracker.example.com/browse/{output.key}"`. Each value is then percent-encoded, so it cannot change the host or the path you wrote. An extension with integration `settings` (see Accounts and network above) can read a setting that is not secret too: `"https://{settings.site}/browse/{output.key}"`, where the user saved a host name like `acme.atlassian.net` as `site`. A setting that holds a full address, a port or a path gives no link, and neither does a value that is missing.
 
-`open` adds a button that opens your extension on the item the card shows, with `ready.item` (or `onItem`) set to `{ kind: "tool", tool, value }`: in your dialog when `attach` is `"dialog"`, otherwise in your rail panel. `tool` is the name your `match` was checked against: what OpenCode reports for a direct call, or for a Code Mode script that made one call, that call with dots turned into underscores (`tasks.get` becomes `tasks_get`), so both give the same `tool`. `value` is what the `item` template resolved to. Build the panel with the SDK from the same release: it confirms the item to OpenChamber, which otherwise reports that the item did not open. Narrow it with `isGuestToolItem`. It needs `panel.entry`. Each row of a list gets its own button for its own item. The button shows only where your panel can open, so on a phone only with `panel.mobile`.
+`open` adds a button that opens your extension on the item the card shows, with `ready.item` (or `onItem`) set to `{ kind: "tool", tool, value }`: in your dialog when `attach` is `"dialog"`, otherwise in your rail panel. `tool` is the name your `match` was checked against: what OpenCode reports for a direct call, or for a Code Mode script that made one call, that call with dots turned into underscores (`tasks.get` becomes `tasks_get`), so both give the same `tool`. `value` is what the `item` template resolved to. Build the panel with the SDK from the same release: it confirms the item to ling, which otherwise reports that the item did not open. Narrow it with `isGuestToolItem`. It needs `panel.entry`. Each row of a list gets its own button for its own item. The button shows only where your panel can open, so on a phone only with `panel.mobile`.
 
-`card` needs an OpenChamber release newer than 2.7.0. An older one refuses the extension as invalid, and `engines.openchamber` does not change that. `card.open` needs a release newer than 2.9.1, and an older one refuses it the same way.
+`card` needs an ling release newer than 2.7.0. An older one refuses the extension as invalid, and `engines.ling` does not change that. `card.open` needs a release newer than 2.9.1, and an older one refuses it the same way.
 
 ## Your provider's logo
 
@@ -410,7 +410,7 @@ The key is the provider ID as OpenCode reports it. The value is a `.svg` or `.pn
 
 ## On the phone
 
-The mobile app, and OpenChamber opened in a phone's browser, load the extensions installed on the server they connect to. What OpenChamber draws from your manifest works there unchanged: links in chat messages, your tools' layout, provider logos, `@` menu rows, marks on sidebar rows, and account cards. A tap on a mark opens your workspace tab in that row's session when you set `panel.mobile`, as a desktop click opens your panel; without it the tap shows the mark's text and opens its `url`, when it has one.
+The mobile app, and ling opened in a phone's browser, load the extensions installed on the server they connect to. What ling draws from your manifest works there unchanged: links in chat messages, your tools' layout, provider logos, `@` menu rows, marks on sidebar rows, and account cards. A tap on a mark opens your workspace tab in that row's session when you set `panel.mobile`, as a desktop click opens your panel; without it the tap shows the mark's text and opens its `url`, when it has one.
 
 Narrow frames show on the phone with nothing more from you, at the phone's width:
 
@@ -444,18 +444,18 @@ Lay an opted-in page out for about 360px wide and for touch. `ready.device` says
 | `insets` | `{ top, right, bottom, left }` in px: the safe area the app pads its own screen by on a notched phone, zeros elsewhere |
 | `keyboard` | px of the frame's screen the on-screen keyboard covers, `0` while it is down |
 
-OpenChamber sends a new `ready` when one of these changes, such as a rotation or the keyboard coming up, so read it in `onReady` along with the theme.
+ling sends a new `ready` when one of these changes, such as a rotation or the keyboard coming up, so read it in `onReady` along with the theme.
 
 The [UI kit](/sdk/ui/) grows its controls to touch sizes under `pointer: coarse`: list rows and select options at least 44px tall, buttons and inputs 40px, small buttons, triggers and tabs 36px. Inputs keep at least 16px text, because iOS zooms into a smaller focused field. The sizes scale with the user's interface size and reach your extension once you rebuild with the current SDK.
 
 A popover opens in the app's bottom sheet on the phone, at the sheet's width and your requested height, up to the sheet's limit. It stays until the user closes it, which you hear as `outside`. `mountPopoverAnchor` opens it on a tap with a finger or pen, and that tap replaces the element's own click: your click handler does not run for it. Put what the click did into the popover when a touch user needs it. A mouse or keyboard click is unchanged. `API.md` in the SDK package has the popover calls.
 
-Older OpenChamber versions ignore `mobile` and install the package as before, and they leave `device` out of `ready`, so treat a missing `device` as a desktop with a mouse.
+Older ling versions ignore `mobile` and install the package as before, and they leave `device` out of `ready`, so treat a missing `device` as a desktop with a mouse.
 
 ## First lines in the panel
 
 ```ts
-import { connectHost } from "@openchamber/sdk";
+import { connectHost } from "@ling/sdk";
 
 const host = connectHost();
 
@@ -465,9 +465,9 @@ host.onReady((ctx) => {
 });
 ```
 
-`connectHost` only works inside OpenChamber. Opened as a plain file, every call rejects with `HOST_UNAVAILABLE`.
+`connectHost` only works inside ling. Opened as a plain file, every call rejects with `HOST_UNAVAILABLE`.
 
-Build the panel from the blocks in `@openchamber/sdk/ui` first: buttons, fields, dropdowns, tabs, lists, and more, styled with the app's colours and fonts, so the panel feels like part of OpenChamber. Write your own HTML and CSS only for what the kit lacks. See [UI kit](/sdk/ui/).
+Build the panel from the blocks in `@ling/sdk/ui` first: buttons, fields, dropdowns, tabs, lists, and more, styled with the app's colours and fonts, so the panel feels like part of ling. Write your own HTML and CSS only for what the kit lacks. See [UI kit](/sdk/ui/).
 
 ## Related
 

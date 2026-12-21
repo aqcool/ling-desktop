@@ -10,7 +10,7 @@ import {
   type ChannelMessage,
   type DeviceKeys,
   channelMessageSchema,
-} from '@openchamber/account-core';
+} from '@ling/account-core';
 import { registerPlugin } from '@capacitor/core';
 import { z } from 'zod';
 

@@ -79,7 +79,7 @@ export const useSessionActions = (args: Args) => {
       streamPerfMark('navigation.session_select');
       if (vscodeApi && sidebarOpensVSCodeSessionTabs()) {
         const title = useGlobalSessionsStore.getState().entityById.get(sessionId)?.title;
-        void vscodeApi.executeCommand('openchamber.openSessionInEditor', sessionId, title);
+        void vscodeApi.executeCommand('ling.openSessionInEditor', sessionId, title);
         return;
       }
       guardGuestPageLeave(() => {

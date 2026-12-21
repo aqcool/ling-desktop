@@ -1,6 +1,6 @@
 import { normalizeHostUrl, sanitizeClientTokenForStorage } from './desktop-hosts-storage.mjs';
 
-const CLIENT_TOKEN_RENEWED_EVENT = 'openchamber:client-token-renewed';
+const CLIENT_TOKEN_RENEWED_EVENT = 'ling:client-token-renewed';
 
 export const createClientTokenSharing = ({ readLocalServer, readHostsConfig, writeHostsConfig, appWindows, emitToWindow }) => {
   const storedToken = (apiBaseUrl) => {

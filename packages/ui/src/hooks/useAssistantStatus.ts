@@ -10,9 +10,9 @@ import {
     lastExecuteToolCall,
     mcpToolServer,
     opencodeNamespaceTool,
-    openChamberToolCall,
+    lingToolCall,
 } from '@/lib/opencode/tools';
-import type { OpenChamberToolCall } from '@/lib/opencode/tools';
+import type { LingToolCall } from '@/lib/opencode/tools';
 
 import type { MessageStreamPhase } from '@/stores/types/sessionTypes';
 import { selectMcpServersForDirectory, useMcpConfigStore } from '@/stores/useMcpConfigStore';
@@ -116,6 +116,8 @@ const TOOL_BUCKETS = new Map<string, ToolBucket>(Object.entries({
     skill: 'skill',
 } satisfies Record<string, ToolBucket>));
 
+export const toolBucket = (toolName: string) => TOOL_BUCKETS.get(toolName);
+
 const BUCKET_STATUS = {
     read: ['chat.agentStatus.read', 'chat.agentStatus.read.count'],
     search: ['chat.agentStatus.search', 'chat.agentStatus.search'],
@@ -156,8 +158,8 @@ type ParsedStatusResult = {
 
 type ToolActionStatus = { fallback: I18nKey; actions?: Record<string, I18nKey> };
 
-const OPENCHAMBER_STATUS = new Map(Object.entries<ToolActionStatus>({
-    openchamber: {
+const LING_STATUS = new Map(Object.entries<ToolActionStatus>({
+    ling: {
         fallback: 'chat.agentStatus.sessions.manage',
         actions: {
             'projects.list': 'chat.agentStatus.sessions.projects',
@@ -177,14 +179,14 @@ const OPENCHAMBER_STATUS = new Map(Object.entries<ToolActionStatus>({
             'file.open': 'chat.agentStatus.sessions.openFile',
         },
     },
-    openchamber_schedule: {
+    ling_schedule: {
         fallback: 'chat.agentStatus.schedule.update',
         actions: {
             'schedule.list': 'chat.agentStatus.schedule.list',
             'schedule.run': 'chat.agentStatus.schedule.run',
         },
     },
-    openchamber_web: {
+    ling_web: {
         fallback: 'chat.agentStatus.browser.use',
         actions: {
             'browser.open': 'chat.agentStatus.browser.open',
@@ -194,14 +196,14 @@ const OPENCHAMBER_STATUS = new Map(Object.entries<ToolActionStatus>({
             'browser.close': 'chat.agentStatus.browser.close',
         },
     },
-    openchamber_memory: {
+    ling_memory: {
         fallback: 'chat.agentStatus.memory.check',
         actions: {
             'memory.save': 'chat.agentStatus.memory.save',
             'memory.delete': 'chat.agentStatus.memory.delete',
         },
     },
-    openchamber_knowledge: {
+    ling_knowledge: {
         fallback: 'chat.agentStatus.knowledge.check',
         actions: {
             'knowledge.save': 'chat.agentStatus.knowledge.update',
@@ -209,23 +211,23 @@ const OPENCHAMBER_STATUS = new Map(Object.entries<ToolActionStatus>({
             'knowledge.show': 'chat.agentStatus.knowledge.showPlan',
         },
     },
-    openchamber_notify: { fallback: 'chat.agentStatus.notify' },
-    openchamber_usage: { fallback: 'chat.agentStatus.usage' },
-    openchamber_actions: {
+    ling_notify: { fallback: 'chat.agentStatus.notify' },
+    ling_usage: { fallback: 'chat.agentStatus.usage' },
+    ling_actions: {
         fallback: 'chat.agentStatus.actions',
         actions: {
             'actions.run': 'chat.agentStatus.actions.run',
             'actions.stop': 'chat.agentStatus.actions.stop',
         },
     },
-    openchamber_render: { fallback: 'chat.agentStatus.render' },
-    openchamber_image: { fallback: 'chat.agentStatus.image' },
-    openchamber_secret: { fallback: 'chat.agentStatus.secret', actions: { 'secret.run': 'chat.agentStatus.secretRun' } },
+    ling_render: { fallback: 'chat.agentStatus.render' },
+    ling_image: { fallback: 'chat.agentStatus.image' },
+    ling_secret: { fallback: 'chat.agentStatus.secret', actions: { 'secret.run': 'chat.agentStatus.secretRun' } },
 }));
 
-const getOpenChamberStatus = (call: OpenChamberToolCall, running: boolean): AgentStatus => {
+const getLingStatus = (call: LingToolCall, running: boolean): AgentStatus => {
     if (call.awaitsAnswer && running) return status('chat.agentStatus.waitingAnswer');
-    const known = OPENCHAMBER_STATUS.get(call.tool);
+    const known = LING_STATUS.get(call.tool);
     return status((call.action ? known?.actions?.[call.action] : undefined) ?? known?.fallback ?? 'chat.agentStatus.working');
 };
 
@@ -271,8 +273,8 @@ const getNamedToolStatus = (
     running: boolean,
     mcpServers: readonly string[],
 ): AgentStatus | undefined => {
-    const ownCall = openChamberToolCall(toolName, input);
-    if (ownCall) return getOpenChamberStatus(ownCall, running);
+    const ownCall = lingToolCall(toolName, input);
+    if (ownCall) return getLingStatus(ownCall, running);
     const opencodeTool = opencodeNamespaceTool(toolName);
     if (opencodeTool) {
         const key = OPENCODE_NAMESPACE_STATUS.get(opencodeTool);
@@ -285,7 +287,7 @@ const getNamedToolStatus = (
 const getRunningToolStatus = (part: ToolPart, toolName: string, count: number, mcpServers: readonly string[], waitingCalls?: ReadonlySet<string>): AgentStatus => {
     const state = part.state;
     const running = state?.status === 'running'
-        && (!waitingCalls || part.tool !== 'openchamber_secret' || waitingCalls.has(part.callID));
+        && (!waitingCalls || part.tool !== 'ling_secret' || waitingCalls.has(part.callID));
     const named = getNamedToolStatus(toolName, state?.input, running, mcpServers);
     if (named) {
         return named;

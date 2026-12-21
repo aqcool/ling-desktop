@@ -889,7 +889,7 @@ describe('createOpenCodeTrust', () => {
     expect((await move(repo, plain))?.body.directory).toBe(repo);
 
     expect(await move(plain, path.join(plain, 'sub'))).toBeNull();
-    // A folder that is gone opens nothing: OpenChamber moves sessions out of those.
+    // A folder that is gone opens nothing: Ling moves sessions out of those.
     expect(await move(path.join(home, 'projects', 'gone'), plain)).toBeNull();
 
     const shown = await trust.handleRoute({ method: 'GET', query: { directory: repo } });

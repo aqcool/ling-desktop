@@ -40,19 +40,19 @@ describe('global blocking requests index', () => {
   test('keeps a waiting page beside the session\'s forms until the server says it stopped waiting', () => {
     const noDirectory = () => null;
     applyGlobalBlockingRequestEvents('/far', [formCreated(form('q1', 's1'))]);
-    applyWaitingPageEvent({ type: 'openchamber.page-waiting', properties: { sessionID: 's1', directory: '/far/', page: { id: 'call_1', title: 'Pick a layout' } } }, noDirectory);
+    applyWaitingPageEvent({ type: 'ling.page-waiting', properties: { sessionID: 's1', directory: '/far/', page: { id: 'call_1', title: 'Pick a layout' } } }, noDirectory);
 
     expect(bySession().get('s1')).toEqual({ directory: '/far', permissions: [], forms: [form('q1', 's1')], pages: [{ id: 'call_1', sessionID: 's1', title: 'Pick a layout' }] });
 
     // Settling the form leaves the page; settling the page empties the session.
     applyGlobalBlockingRequestEvents('/far', [{ type: 'form.settled', properties: { sessionID: 's1', formID: 'q1' } }]);
     expect(bySession().get('s1')?.pages.map((page) => page.id)).toEqual(['call_1']);
-    applyWaitingPageEvent({ type: 'openchamber.page-settled', properties: { sessionID: 's1', pageID: 'call_1' } }, noDirectory);
+    applyWaitingPageEvent({ type: 'ling.page-settled', properties: { sessionID: 's1', pageID: 'call_1' } }, noDirectory);
     expect(bySession().has('s1')).toBe(false);
   });
 
   test('places a waiting page by its session when the server names no directory, and skips one it cannot place', () => {
-    const page = (sessionID: string) => ({ type: 'openchamber.page-waiting' as const, properties: { sessionID, directory: null, page: { id: 'call_1', title: 'Pick' } } });
+    const page = (sessionID: string) => ({ type: 'ling.page-waiting' as const, properties: { sessionID, directory: null, page: { id: 'call_1', title: 'Pick' } } });
     applyWaitingPageEvent(page('s1'), (sessionId) => (sessionId === 's1' ? '/known' : null));
     applyWaitingPageEvent(page('s2'), () => null);
 
@@ -66,7 +66,7 @@ describe('global blocking requests index', () => {
   });
 
   test('reports a page the host snapshot settled after its end event was missed, and only that one', async () => {
-    const waiting = (sessionID: string, id: string) => ({ type: 'openchamber.page-waiting' as const, properties: { sessionID, directory: '/repo', page: { id, title: 'Pick' } } });
+    const waiting = (sessionID: string, id: string) => ({ type: 'ling.page-waiting' as const, properties: { sessionID, directory: '/repo', page: { id, title: 'Pick' } } });
     applyWaitingPageEvent(waiting('s1', 'call_1'), () => null);
     applyWaitingPageEvent(waiting('s1', 'call_2'), () => null);
     applyWaitingPageEvent(waiting('s2', 'call_3'), () => null);
@@ -153,7 +153,7 @@ describe('global blocking requests index', () => {
 
   test('a machine session takes the requests the hub still holds for it, and keeps the pages its machine owns', async () => {
     const machine = '/nodes/a1b2c3d4e5f6/home/me/repo';
-    applyWaitingPageEvent({ type: 'openchamber.page-waiting', properties: { sessionID: 'm2', directory: machine, page: { id: 'call_1', title: 'Pick' } } }, () => machine);
+    applyWaitingPageEvent({ type: 'ling.page-waiting', properties: { sessionID: 'm2', directory: machine, page: { id: 'call_1', title: 'Pick' } } }, () => machine);
     await readHostBlockingRequestsSnapshot(async () => ({
       sessions: {},
       pending: {
@@ -170,7 +170,7 @@ describe('global blocking requests index', () => {
 
   test('a machine session takes the pages its machine lists when the tool view connects, and a host read in flight keeps them', async () => {
     const machine = '/nodes/a1b2c3d4e5f6/home/me/repo';
-    const waiting = (sessionID: string, id: string) => ({ type: 'openchamber.page-waiting' as const, properties: { sessionID, directory: machine, page: { id, title: 'Pick' } } });
+    const waiting = (sessionID: string, id: string) => ({ type: 'ling.page-waiting' as const, properties: { sessionID, directory: machine, page: { id, title: 'Pick' } } });
     applyGlobalBlockingRequestEvents(machine, [formCreated(form('q1', 'm'))]);
     applyWaitingPageEvent(waiting('other', 'call_2'), () => machine);
 
@@ -191,7 +191,7 @@ describe('global blocking requests index', () => {
   test('a machine session moved to another folder on its machine still takes the machine\'s list', () => {
     const before = '/nodes/a1b2c3d4e5f6/home/me/repo';
     const after = '/nodes/a1b2c3d4e5f6/home/me/repo-worktree';
-    applyWaitingPageEvent({ type: 'openchamber.page-waiting', properties: { sessionID: 'm', directory: before, page: { id: 'call_1', title: 'Pick' } } }, () => before);
+    applyWaitingPageEvent({ type: 'ling.page-waiting', properties: { sessionID: 'm', directory: before, page: { id: 'call_1', title: 'Pick' } } }, () => before);
 
     replaceWaitingPages('m', after, [{ id: 'call_2', title: 'API token' }], () => after);
 
@@ -208,7 +208,7 @@ describe('global blocking requests index', () => {
     const local = '/home/me/repo';
     const machine = '/nodes/a1b2c3d4e5f6/home/me/repo';
     applyGlobalBlockingRequestEvents(local, [permissionAsked(permission('p1', 's'))]);
-    applyWaitingPageEvent({ type: 'openchamber.page-waiting', properties: { sessionID: 's', directory: local, page: { id: 'call_local', title: 'Pick' } } }, () => local);
+    applyWaitingPageEvent({ type: 'ling.page-waiting', properties: { sessionID: 's', directory: local, page: { id: 'call_local', title: 'Pick' } } }, () => local);
     const before = bySession().get('s');
 
     replaceWaitingPages('s', machine, [], () => local);
@@ -220,11 +220,11 @@ describe('global blocking requests index', () => {
   test('an older machine\'s page list read late never undoes a wait that started or settled during the read', async () => {
     const machine = '/nodes/a1b2c3d4e5f6/home/me/repo';
     const live = (event: Parameters<typeof applyWaitingPageEvent>[0]) => applyWaitingPageEvent(event, () => machine);
-    live({ type: 'openchamber.page-waiting', properties: { sessionID: 'm', directory: machine, page: { id: 'call_old', title: 'Old' } } });
+    live({ type: 'ling.page-waiting', properties: { sessionID: 'm', directory: machine, page: { id: 'call_old', title: 'Old' } } });
 
     await readWaitingPages('m', machine, async () => {
-      live({ type: 'openchamber.page-waiting', properties: { sessionID: 'm', directory: machine, page: { id: 'call_new', title: 'API token' } } });
-      live({ type: 'openchamber.page-settled', properties: { sessionID: 'm', pageID: 'call_old' } });
+      live({ type: 'ling.page-waiting', properties: { sessionID: 'm', directory: machine, page: { id: 'call_new', title: 'API token' } } });
+      live({ type: 'ling.page-settled', properties: { sessionID: 'm', pageID: 'call_old' } });
       return [{ id: 'call_old', title: 'Old' }];
     }, () => machine, new AbortController().signal);
 
@@ -268,7 +268,7 @@ describe('global blocking requests index', () => {
 
   test('a page list read that its stream dropped writes nothing and stops reading', async () => {
     const machine = '/nodes/a1b2c3d4e5f6/home/me/repo';
-    applyWaitingPageEvent({ type: 'openchamber.page-waiting', properties: { sessionID: 'm', directory: machine, page: { id: 'call_1', title: 'API token' } } }, () => machine);
+    applyWaitingPageEvent({ type: 'ling.page-waiting', properties: { sessionID: 'm', directory: machine, page: { id: 'call_1', title: 'API token' } } }, () => machine);
     const stream = new AbortController();
     let reads = 0;
 
@@ -303,7 +303,7 @@ describe('global blocking requests index', () => {
     for (const [where, id] of [[directory, 'm'], ['/repo', 'local'], ['/spaces/abcdefabcdef/repo', 'space'], ['/nodes/ffffffffffff/repo', 'other']]) {
       applyGlobalBlockingRequestEvents(where, [permissionAsked(permission(`p-${id}`, id)), formCreated(form(`q-${id}`, id))]);
     }
-    applyWaitingPageEvent({ type: 'openchamber.page-waiting', properties: { sessionID: 'm', directory, page: { id: 'call_1', title: 'Pick' } } }, () => null);
+    applyWaitingPageEvent({ type: 'ling.page-waiting', properties: { sessionID: 'm', directory, page: { id: 'call_1', title: 'Pick' } } }, () => null);
     const before = bySession();
     await readHostBlockingRequestsSnapshot(async () => {
       applyGlobalBlockingRequestEvents(directory, [permissionAsked(permission('p-live', 'm'))]);

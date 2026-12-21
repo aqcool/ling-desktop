@@ -1,6 +1,6 @@
 import React, { act } from 'react';
 import { afterAll, afterEach, beforeEach, expect, jest, spyOn, test } from 'bun:test';
-import { GUEST_REQUEST_TIMEOUT_MS, OPENCHAMBER_SDK_API_VERSION, OPENCHAMBER_SDK_CHANNEL } from '@openchamber/sdk';
+import { GUEST_REQUEST_TIMEOUT_MS, LING_SDK_API_VERSION, LING_SDK_CHANNEL } from '@ling/sdk';
 import { Window } from 'happy-dom';
 
 const NODE = 'a1b2c3d4e5f6';
@@ -61,7 +61,7 @@ function Watch() {
 const root = createRoot(document.body.appendChild(document.createElement('div')));
 const listGuests = async (guests: Array<ReturnType<typeof machineGuest>>) => {
   machineGuests = guests;
-  await act(async () => EventSourceFixture.last?.onmessage?.({ data: JSON.stringify({ type: 'openchamber:node-guests-changed', properties: { nodeId: NODE } }) }));
+  await act(async () => EventSourceFixture.last?.onmessage?.({ data: JSON.stringify({ type: 'ling:node-guests-changed', properties: { nodeId: NODE } }) }));
 };
 const invoke = () => invokeMachineGuest(NODE, 'desk', { type: 'resolve', payload: { command: 'task', args: '' } });
 const waiting = () => useMachineInvocations.getState().requests;
@@ -115,7 +115,7 @@ test('file actions hand the extension a path on its own machine', async () => {
   try {
     expect(invocation.take()).toMatchObject({ type: 'action', payload: { directory: '/repo', path: '/repo/src/file.ts' } });
   } finally {
-    invocation.finish({ channel: OPENCHAMBER_SDK_CHANNEL, v: OPENCHAMBER_SDK_API_VERSION, type: 'action-result', id: invocation.request.id, payload: { ok: true } });
+    invocation.finish({ channel: LING_SDK_CHANNEL, v: LING_SDK_API_VERSION, type: 'action-result', id: invocation.request.id, payload: { ok: true } });
     await done;
   }
 });
@@ -164,7 +164,7 @@ test('a write starts once per press, after delivery, and soon after it', async (
 });
 
 test('a reply for a chat, session or machine that has moved on is dropped', async () => {
-  const answer = (id: string) => ({ channel: OPENCHAMBER_SDK_CHANNEL, v: OPENCHAMBER_SDK_API_VERSION, type: 'resolve-result', id, payload: { item: null } }) as const;
+  const answer = (id: string) => ({ channel: LING_SDK_CHANNEL, v: LING_SDK_API_VERSION, type: 'resolve-result', id, payload: { item: null } }) as const;
   const asked = async (change: () => void | Promise<void>) => {
     const reply = invoke();
     const invocation = waiting()[0];

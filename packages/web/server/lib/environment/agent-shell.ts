@@ -6,8 +6,8 @@ import { overlayEnvironment } from './variables.js';
 import type { EnvironmentRuntime } from './runtime.js';
 import type { Application, ExpressFactory, Request } from '../shared/http-contracts.js';
 
-const PLUGIN_ID = 'openchamber-agent-shell-env';
-const ROUTE = '/api/openchamber/agent-shell-environment';
+const PLUGIN_ID = 'ling-agent-shell-env';
+const ROUTE = '/api/ling/agent-shell-environment';
 const HOOK_TIMEOUT_MS = 20_000;
 
 const PLUGIN_PACKAGE_JSON = `${JSON.stringify({
@@ -52,8 +52,8 @@ export const createAgentShellSetupCode = ({ callbackExpr, storePowerShell = fals
 
 const PLUGIN_SOURCE = `${AGENT_SHELL_PLUGIN_HELPERS}
 const agentShellCallback = () => {
-  const base = process.env.OPENCHAMBER_AGENT_TOOL_URL
-  const token = process.env.OPENCHAMBER_AGENT_TOOL_TOKEN
+  const base = process.env.LING_AGENT_TOOL_URL
+  const token = process.env.LING_AGENT_TOOL_TOKEN
   if (!base || !token || !URL.canParse(base)) return null
   return { url: new URL(AGENT_SHELL_ENVIRONMENT_ROUTE, base).href, token }
 }

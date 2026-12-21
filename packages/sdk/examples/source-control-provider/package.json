@@ -1,5 +1,5 @@
 {
-  "name": "@openchamber/example-source-control-provider",
+  "name": "@ling/example-source-control-provider",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -116,6 +116,6 @@
     }
   },
   "dependencies": {
-    "@openchamber/sdk": "workspace:*"
+    "@ling/sdk": "workspace:*"
   }
 }

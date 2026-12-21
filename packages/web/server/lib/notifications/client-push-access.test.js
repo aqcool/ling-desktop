@@ -39,10 +39,10 @@ describe('client push access', () => {
   const stored = async (file, field) => JSON.parse(await fs.readFile(path.join(dir, file), 'utf8'))[field];
 
   beforeEach(async () => {
-    dir = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-client-push-access-'));
+    dir = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-client-push-access-'));
     relayedTokens = [];
     webPushed = [];
-    process.env.OPENCHAMBER_PUSH_RELAY_URL = RELAY_URL;
+    process.env.LING_PUSH_RELAY_URL = RELAY_URL;
     vi.stubGlobal('fetch', vi.fn(async (url, init) => {
       if (String(url) === RELAY_URL) relayedTokens.push(...JSON.parse(init.body).tokens);
       return new Response(JSON.stringify({ results: [] }), { status: 200 });
@@ -88,7 +88,7 @@ describe('client push access', () => {
 
   afterEach(async () => {
     vi.unstubAllGlobals();
-    delete process.env.OPENCHAMBER_PUSH_RELAY_URL;
+    delete process.env.LING_PUSH_RELAY_URL;
     await fs.rm(dir, { recursive: true, force: true });
   });
 

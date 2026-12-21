@@ -30,7 +30,7 @@ async function loadSkillSwitch() {
 }
 
 beforeEach(() => {
-  root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-skill-switch-')));
+  root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ling-skill-switch-')));
   process.env.XDG_CONFIG_HOME = path.join(root, 'xdg');
   delete process.env.OPENCODE_CONFIG;
   globalConfig = path.join(root, 'xdg', 'opencode', 'opencode.json');

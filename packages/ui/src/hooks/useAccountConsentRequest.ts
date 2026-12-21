@@ -1,7 +1,7 @@
 import React from 'react';
 
 import { answerAccountConsent, readAccountConsentRequests, type AccountConsentRequest } from '@/lib/locations/machine-work-api';
-import { subscribeOpenchamberEvents } from '@/lib/openchamberEvents';
+import { subscribeLingEvents } from '@/lib/lingEvents';
 
 export function useAccountConsentRequest() {
   const [requests, setRequests] = React.useState<AccountConsentRequest[]>([]);
@@ -18,7 +18,7 @@ export function useAccountConsentRequest() {
 
   React.useEffect(() => {
     load();
-    return subscribeOpenchamberEvents((event) => {
+    return subscribeLingEvents((event) => {
       if (event.type === 'account-consent-changed' || event.type === 'event-stream-ready') load();
     });
   }, [load]);

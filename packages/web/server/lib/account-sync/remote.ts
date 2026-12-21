@@ -1,4 +1,4 @@
-import { AccountCoreError, acceptObject, fromBase64Url, parseCutover, RESERVED_KEYS, type JsonObject, type RejectReason, type SyncItem } from '@openchamber/account-core';
+import { AccountCoreError, acceptObject, fromBase64Url, parseCutover, RESERVED_KEYS, type JsonObject, type RejectReason, type SyncItem } from '@ling/account-core';
 import { z } from 'zod';
 
 import { SyncTransportError, type ItemBody, type SyncTransport } from './contracts.js';

@@ -4,7 +4,7 @@ import { runtimeFetch } from '@/lib/runtime-fetch';
 
 import { accountKeysListSchema } from './storage';
 
-const BASE = '/api/openchamber-account';
+const BASE = '/api/ling-account';
 
 const signInActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('source-control'), provider: z.string(), instance: z.string().nullable() }),

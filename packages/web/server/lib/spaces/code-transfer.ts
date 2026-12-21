@@ -32,10 +32,10 @@ const GIT_VERSION_FLOOR = Object.freeze({ major: 2, minor: 29, patch: 0 });
 const GIT_VERSION_FLOOR_TEXT = '2.29';
 
 export const SNAPSHOT_IDENTITY = Object.freeze({
-  GIT_AUTHOR_NAME: 'OpenChamber',
-  GIT_AUTHOR_EMAIL: 'spaces@openchamber.invalid',
-  GIT_COMMITTER_NAME: 'OpenChamber',
-  GIT_COMMITTER_EMAIL: 'spaces@openchamber.invalid',
+  GIT_AUTHOR_NAME: 'Ling',
+  GIT_AUTHOR_EMAIL: 'spaces@ling.invalid',
+  GIT_COMMITTER_NAME: 'Ling',
+  GIT_COMMITTER_EMAIL: 'spaces@ling.invalid',
 });
 
 export const EXT_UNCARRIABLE = /(?![\x80-\x9f])\p{Cc}/u;
@@ -45,7 +45,7 @@ const MAX_INNER_MARGIN_SECONDS = 3600;
 const MIN_TIMEOUT_MS = 1_000;
 const MAX_TIMEOUT_MS = 24 * 60 * 60_000;
 
-export const spaceRefPrefix = (spaceId: string) => `refs/openchamber/spaces/${requireSpaceId(spaceId)}/`;
+export const spaceRefPrefix = (spaceId: string) => `refs/ling/spaces/${requireSpaceId(spaceId)}/`;
 export const startRef = (spaceId: string) => `${spaceRefPrefix(spaceId)}start`;
 
 export const line = (text: string) => text.replace(/\r?\n$/, '');
@@ -94,7 +94,7 @@ export function createTransferSession({ git, temporaryDirectory, removeDirectory
   const withHostGit = async <Result>(failureCode: string, work: (g: HostGit, directory: string) => Promise<Result>) => {
     let directory;
     try {
-      directory = await fs.mkdtemp(path.join(temporaryDirectory, `openchamber-${name.replace(' ', '-')}-`));
+      directory = await fs.mkdtemp(path.join(temporaryDirectory, `ling-${name.replace(' ', '-')}-`));
     } catch (error) {
       throw new SpaceError(failureCode, `Could not make a temporary folder for ${name}: ${transferErrorProperty(error, 'message')}`, { step: 'make a temporary folder', cause: transferErrorProperty(error, 'code') ?? null });
     }

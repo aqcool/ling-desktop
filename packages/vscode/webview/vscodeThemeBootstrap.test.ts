@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import type { VSCodeThemeKind, VSCodeThemePayload } from '@openchamber/ui/lib/theme/vscode/adapter';
+import type { VSCodeThemeKind, VSCodeThemePayload } from '@ling/ui/lib/theme/vscode/adapter';
 import { startVSCodeThemeBootstrap } from './vscodeThemeBootstrap';
 
 // See issue #7262: a fork may inject the webview's `--vscode-*` variables
@@ -35,7 +35,7 @@ const installWebviewDom = (): WebviewDom => {
   const windowStub = {
     matchMedia: () => ({ matches: false }),
     dispatchEvent: (event: { type: string; detail?: VSCodeThemePayload }) => {
-      if (event.type === 'openchamber:vscode-theme' && event.detail) {
+      if (event.type === 'ling:vscode-theme' && event.detail) {
         published.push(event.detail);
       }
       return true;
@@ -185,6 +185,6 @@ describe('startVSCodeThemeBootstrap', () => {
 
     startVSCodeThemeBootstrap(() => 'dark', { schedule: clock.schedule });
 
-    expect(window.__OPENCHAMBER_VSCODE_THEME__?.metadata.variant).toBe('dark');
+    expect(window.__LING_VSCODE_THEME__?.metadata.variant).toBe('dark');
   });
 });

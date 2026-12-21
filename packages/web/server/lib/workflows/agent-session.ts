@@ -1,17 +1,17 @@
 import { OpenCode } from '@opencode/client';
 import { z } from 'zod';
 
-import { readDispatchOutcome } from '../dispatch-results/runtime.js';
+import { readDispatchOutcome } from '../dispatch-results/turns.js';
 import type { DispatchOutcome, DispatchResultsOptions } from '../dispatch-results/runtime.js';
 import { createMessageId } from '../dispatch-results/message.js';
-import { WORKFLOW_ANSWER_TOOL } from '../openchamber-control/actions.js';
-import { OPERATOR_CHILD_NOTE_SOURCE, remoteChildPlaceNote } from '../openchamber-sessions/create-session.js';
-import { OpenChamberControlError } from '../openchamber-control/error.js';
-import { isSessionNotFound } from '../openchamber-sessions/session-metadata-store.js';
+import { WORKFLOW_ANSWER_TOOL } from '../ling-control/actions.js';
+import { OPERATOR_CHILD_NOTE_SOURCE, remoteChildPlaceNote } from '../ling-sessions/create-session.js';
+import { LingControlError } from '../ling-control/error.js';
+import { isSessionNotFound } from '../ling-sessions/session-metadata-store.js';
 import { canonicalizeWith } from '../opencode/directory-canonicalization.js';
 import type { SessionDirectoryCanonicalizer } from '../opencode/directory-canonicalization.js';
 import { actionMatches } from '../opencode/permission-rules.js';
-import { readReport } from '../pools/contracts.js';
+import { readReport } from '../squads/contracts.js';
 import { createSessionActivityProbe } from '../opencode/session-activity.js';
 import type { ActiveSessionStatuses, RunningSessionJob, SessionActivityOptions } from '../opencode/session-activity.js';
 import { sessionWalkParentId } from '../session-lineage.js';
@@ -37,7 +37,7 @@ const sessionSchema = z.object({
   location: z.object({ directory: z.string().min(1) }).nullish(),
   permissions: z.array(permissionRuleSchema).optional(),
 });
-const poolSessionSchema = z.object({ metadata: z.object({ openchamber: z.object({ poolId: z.string() }) }) });
+const squadSessionSchema = z.object({ metadata: z.object({ ling: z.object({ squadId: z.string() }) }) });
 const usageSessionSchema = z.object({
   model: z.object({ id: z.string().min(1), providerID: z.string().min(1) }).nullish(),
   cost: z.number(),
@@ -84,7 +84,7 @@ const parseModelRef = (value: string) => {
 const sameModel = (a: ModelRef, b: ModelRef | null | undefined) =>
   Boolean(b) && a.providerID === b?.providerID && a.id === b.id && (a.variant ?? null) === (b.variant ?? null);
 
-const workflowAgentMetadata = (parentSessionId: string) => ({ openchamber: { kind: 'workflow-agent', parentID: parentSessionId } });
+const workflowAgentMetadata = (parentSessionId: string) => ({ ling: { kind: 'workflow-agent', parentID: parentSessionId } });
 type RemoteOwner = { hub: string; hubLabel: string } | undefined;
 
 type RunAgentLink = {
@@ -97,7 +97,7 @@ type RunAgentLink = {
 const runAgentMetadata = (runId: string, remoteOwner: RemoteOwner) => {
   const link: RunAgentLink = { kind: 'workflow-agent', parentID: runId, parentKind: 'run' };
   if (remoteOwner) link.remoteOwner = { ...remoteOwner, sessionId: runId };
-  return { openchamber: runId.startsWith('pool_') ? { ...link, poolId: runId } : link };
+  return { ling: runId.startsWith('squad_') ? { ...link, squadId: runId } : link };
 };
 
 type PermissionRule = z.infer<typeof permissionRuleSchema>;
@@ -231,10 +231,10 @@ export const createWorkflowAgentSessions = ({
     return newestIdleId(records);
   };
 
-  const isPoolRun = async (client: WorkflowSessionClient, sessionId: string, runId: string | undefined) => {
-    if (runId) return runId.startsWith('pool_');
+  const isSquadRun = async (client: WorkflowSessionClient, sessionId: string, runId: string | undefined) => {
+    if (runId) return runId.startsWith('squad_');
     try {
-      return poolSessionSchema.safeParse(await client.session.get({ sessionID: sessionId })).success;
+      return squadSessionSchema.safeParse(await client.session.get({ sessionID: sessionId })).success;
     } catch (error) {
       return isSessionNotFound(error) ? false : null;
     }
@@ -245,9 +245,9 @@ export const createWorkflowAgentSessions = ({
       noted.add(job.id);
       await postSynthetic(job.sessionID, {
         id: createMessageId(Date.now()),
-        text: `This pool task ended, and that stopped your background work ${job.command ? `\`${job.command}\` ` : ''}(ID: ${job.id}). Do not start it again.`,
-        description: 'Background work stopped with the pool task',
-        metadata: { source: 'openchamber-pool' },
+        text: `This squad task ended, and that stopped your background work ${job.command ? `\`${job.command}\` ` : ''}(ID: ${job.id}). Do not start it again.`,
+        description: 'Background work stopped with the squad task',
+        metadata: { source: 'ling-squad' },
         delivery: 'steer',
         resume: false,
       }).catch(() => undefined);
@@ -258,7 +258,7 @@ export const createWorkflowAgentSessions = ({
         return client.shell.remove({ id: job.id });
       });
     } catch (error) {
-      console.warn(`[workflows] could not stop background job ${job.id} of ${job.sessionID}, so its pool claim stays held:`, hasErrorMessage(error) ? error.message ?? error : error);
+      console.warn(`[workflows] could not stop background job ${job.id} of ${job.sessionID}, so its squad claim stays held:`, hasErrorMessage(error) ? error.message ?? error : error);
     }
   };
 
@@ -275,20 +275,20 @@ export const createWorkflowAgentSessions = ({
     Promise.all(Object.keys(statuses).map(async (id) => {
       if (id === sessionId || !await descendsFrom(client, id, sessionId)) return;
       await client.session.interrupt({ sessionID: id }).catch((error) => {
-        console.warn(`[workflows] could not interrupt ${id}, so the pool claim of ${sessionId} stays held:`, hasErrorMessage(error) ? error.message ?? error : error);
+        console.warn(`[workflows] could not interrupt ${id}, so the squad claim of ${sessionId} stays held:`, hasErrorMessage(error) ? error.message ?? error : error);
       });
     }));
 
   const createReportHold = (client: WorkflowSessionClient, sessionId: string, runId: string | undefined) => {
-    let pool: boolean | null = null;
+    let squad: boolean | null = null;
     let quiet: { idleId: string | null; since: number } | null = null;
     const noted = new Set<string>();
     return {
       reset: () => { quiet = null; },
       stopDescendants: async (statuses: ActiveSessionStatuses) => {
         if (!released.has(sessionId)) return;
-        pool ??= await isPoolRun(client, sessionId, runId);
-        if (!pool) return;
+        squad ??= await isSquadRun(client, sessionId, runId);
+        if (!squad) return;
         const jobs = await activityProbe.fetchRunningBackgroundJobs(sessionId);
         await Promise.all((jobs ?? []).map((job) => cancelJob(client, job, noted)));
         await interruptDescendants(client, sessionId, statuses);
@@ -296,9 +296,9 @@ export const createWorkflowAgentSessions = ({
       holds: async ({ state, text }: DispatchOutcome, idleId: string | null) => {
         const stopping = released.has(sessionId) || state !== 'completed';
         if (!stopping && readReport(text).success) return false;
-        pool ??= await isPoolRun(client, sessionId, runId);
-        if (pool === false) return false;
-        const jobs = pool ? await activityProbe.fetchRunningBackgroundJobs(sessionId) : null;
+        squad ??= await isSquadRun(client, sessionId, runId);
+        if (squad === false) return false;
+        const jobs = squad ? await activityProbe.fetchRunningBackgroundJobs(sessionId) : null;
         if (jobs === undefined) return false;
         if (!jobs || jobs.length > 0) {
           quiet = null;
@@ -385,7 +385,7 @@ export const createWorkflowAgentSessions = ({
   const start: AgentSessions['start'] = async ({ directory, parentSessionId, runId = '', approvedRound, remoteOwner, defaults, forkFromSessionId, createId, existingForkId, title, agent, model, allowTools = [], readOnly = false, text, signal, onSession, onPrompt, admission }) => {
     const client = await getClient(directory);
     let modelRef = model ? parseModelRef(model) : null;
-    if (model && !modelRef) throw new OpenChamberControlError(`model must be provider/model or provider/model#variant, got ${model}`, 400, { code: 'invalid_workflow_model' });
+    if (model && !modelRef) throw new LingControlError(`model must be provider/model or provider/model#variant, got ${model}`, 400, { code: 'invalid_workflow_model' });
     if (forkFromSessionId) {
       const source = sessionSchema.parse(await client.session.get({ sessionID: forkFromSessionId }));
       if (signal.aborted) throw new WorkflowAgentStopped();
@@ -427,12 +427,12 @@ export const createWorkflowAgentSessions = ({
     const request: WorkflowSessionRequest = {
       title,
       metadata: approvedRound
-        ? { openchamber: { ...workflowAgentMetadata(parentSessionId).openchamber, roundId: runId } }
-        : runId.startsWith('pool_')
-        ? { openchamber: { ...workflowAgentMetadata(parentSessionId).openchamber, poolId: runId } }
+        ? { ling: { ...workflowAgentMetadata(parentSessionId).ling, roundId: runId } }
+        : runId.startsWith('squad_')
+        ? { ling: { ...workflowAgentMetadata(parentSessionId).ling, squadId: runId } }
         : workflowAgentMetadata(parentSessionId),
       location: {
-        directory: await canonicalizeWith(getSessionDirectoryCanonicalizer?.(), approvedRound || runId.startsWith('pool_') ? directory : parent.location?.directory || directory),
+        directory: await canonicalizeWith(getSessionDirectoryCanonicalizer?.(), approvedRound || runId.startsWith('squad_') ? directory : parent.location?.directory || directory),
       },
     };
     if (agent) request.agent = agent;

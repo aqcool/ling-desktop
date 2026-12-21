@@ -8,10 +8,10 @@ const json = (status: number, body: string) => new Response(body, { status, head
 const card = { fields: ['API_TOKEN'], reused: [], saved: [], savedGlobally: [], savedInBoth: [], canSave: true, canSaveGlobally: true };
 
 test('a machine session answers through the hub, which seals the answer, and a local one keeps its own routes', () => {
-  expect(secretRoute(MACHINE_DIRECTORY, 'answer')).toEqual({ path: '/api/openchamber/nodes/a1b2c3d4e5f6/secret/answer', directory: undefined, onMachine: true });
-  expect(secretRoute(MACHINE_DIRECTORY, 'forget-saved')).toEqual({ path: '/api/openchamber/nodes/a1b2c3d4e5f6/secret/forget-saved', directory: undefined, onMachine: true });
-  expect(secretRoute(MACHINE_DIRECTORY, 'fields').path).toBe('/api/openchamber/nodes/a1b2c3d4e5f6/secret/fields');
-  expect(secretRoute('/home/me/app', 'answer')).toEqual({ path: '/api/openchamber/secret/answer', directory: '/home/me/app', onMachine: false });
+  expect(secretRoute(MACHINE_DIRECTORY, 'answer')).toEqual({ path: '/api/ling/nodes/a1b2c3d4e5f6/secret/answer', directory: undefined, onMachine: true });
+  expect(secretRoute(MACHINE_DIRECTORY, 'forget-saved')).toEqual({ path: '/api/ling/nodes/a1b2c3d4e5f6/secret/forget-saved', directory: undefined, onMachine: true });
+  expect(secretRoute(MACHINE_DIRECTORY, 'fields').path).toBe('/api/ling/nodes/a1b2c3d4e5f6/secret/fields');
+  expect(secretRoute('/home/me/app', 'answer')).toEqual({ path: '/api/ling/secret/answer', directory: '/home/me/app', onMachine: false });
 });
 
 test('a local card is a card once the server lists it, and is read again until then', async () => {

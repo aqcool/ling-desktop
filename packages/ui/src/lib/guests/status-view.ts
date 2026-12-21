@@ -1,5 +1,5 @@
-import type { GuestRequest, GuestStatusActionEvent, GuestStatusView } from '@openchamber/sdk';
-import { guestStatusViewSchema } from '@openchamber/sdk/schemas';
+import type { GuestRequest, GuestStatusActionEvent, GuestStatusView } from '@ling/sdk';
+import { guestStatusViewSchema } from '@ling/sdk/schemas';
 import { z } from 'zod';
 
 import { proxyGuestServiceRequest } from './service';

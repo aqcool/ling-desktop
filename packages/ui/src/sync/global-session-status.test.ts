@@ -507,7 +507,7 @@ describe("an extension wait marks a waiting session without holding its turn tim
   })
   const idle = (sessionID: string): SyncEvent => ({ type: "session.idle", properties: { sessionID } })
   const wait = {
-    waitId: "timer-1", sessionID: "session", directory: "/repo", source: "timer", extension: "OpenChamber",
+    waitId: "timer-1", sessionID: "session", directory: "/repo", source: "timer", extension: "Ling",
     title: "Timer", label: null, args: { minutes: 30 }, startedAt: 1, status: "waiting" as const,
   }
   const timing = () => useSessionActivityTimingStore.getState()

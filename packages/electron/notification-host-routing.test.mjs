@@ -273,47 +273,47 @@ test('a forwarded pull request notification keeps the address and folder its cli
 });
 
 test('a click target is only a plain web address', () => {
-  for (const itemUrl of ['javascript:alert(1)', 'file:///etc/passwd', 'openchamber://session/x', 'https://user:pass@github.com/a/b/pull/1', 'not a url', '', undefined]) {
+  for (const itemUrl of ['javascript:alert(1)', 'file:///etc/passwd', 'ling://session/x', 'https://user:pass@github.com/a/b/pull/1', 'not a url', '', undefined]) {
     assert.equal(readTrackerItemTarget({ itemUrl, directory: '/work/app' }), null, String(itemUrl));
   }
 });
 
 test('a host window opens a session or a tracker item through its route', () => {
   assert.equal(withWindowRoute('http://127.0.0.1:3000/', { sessionId: 'ses_a', messageId: 'msg_1' }), 'http://127.0.0.1:3000/?session=ses_a&message=msg_1');
-  const opened = new URL(withWindowRoute('openchamber-ui://app/index.html', { trackerItem: { url: 'https://github.com/acme/app/pull/7', directory: '/work/app' } }));
+  const opened = new URL(withWindowRoute('ling-ui://app/index.html', { trackerItem: { url: 'https://github.com/acme/app/pull/7', directory: '/work/app' } }));
   assert.equal(opened.searchParams.get('item'), 'https://github.com/acme/app/pull/7');
   assert.equal(opened.searchParams.get('itemDir'), '/work/app');
   assert.equal(opened.searchParams.has('session'), false);
-  assert.deepEqual(windowRouteEvent({ trackerItem: { url: 'https://github.com/acme/app/pull/7' } }), ['openchamber:open-tracker-item', { url: 'https://github.com/acme/app/pull/7' }]);
-  assert.deepEqual(windowRouteEvent({ sessionId: 'ses_a' }), ['openchamber:open-session', { sessionId: 'ses_a' }]);
+  assert.deepEqual(windowRouteEvent({ trackerItem: { url: 'https://github.com/acme/app/pull/7' } }), ['ling:open-tracker-item', { url: 'https://github.com/acme/app/pull/7' }]);
+  assert.deepEqual(windowRouteEvent({ sessionId: 'ses_a' }), ['ling:open-session', { sessionId: 'ses_a' }]);
 });
 
 test('a question of a run without a session links to that run, its folder and its host', () => {
-  assert.equal(workflowRunDeepLink({ workflowRunId: 'wf_1', directory: '/work/app' }, 'openchamber', 'srv'), 'openchamber://workflow-run/wf_1?dir=%2Fwork%2Fapp&host=srv');
-  assert.equal(workflowRunDeepLink({ workflowRunId: 'wf_1', directory: '/work/app', sessionId: 'ses_1' }, 'openchamber'), null);
-  assert.equal(workflowRunDeepLink({ workflowRunId: 'wf_1' }, 'openchamber'), null);
-  const link = { value: 'wf_1', raw: 'openchamber://workflow-run/wf_1?dir=%2Fwork%2Fapp&host=srv' };
+  assert.equal(workflowRunDeepLink({ workflowRunId: 'wf_1', directory: '/work/app' }, 'ling', 'srv'), 'ling://workflow-run/wf_1?dir=%2Fwork%2Fapp&host=srv');
+  assert.equal(workflowRunDeepLink({ workflowRunId: 'wf_1', directory: '/work/app', sessionId: 'ses_1' }, 'ling'), null);
+  assert.equal(workflowRunDeepLink({ workflowRunId: 'wf_1' }, 'ling'), null);
+  const link = { value: 'wf_1', raw: 'ling://workflow-run/wf_1?dir=%2Fwork%2Fapp&host=srv' };
   assert.deepEqual(workflowRunLinkTarget(link), { runId: 'wf_1', directory: '/work/app', runtimeKey: 'host:srv' });
-  assert.equal(workflowRunLinkTarget({ value: 'wf_1', raw: 'openchamber://workflow-run/wf_1' }), null);
+  assert.equal(workflowRunLinkTarget({ value: 'wf_1', raw: 'ling://workflow-run/wf_1' }), null);
   assert.equal(workflowRunHostRoute({ runtimeKey: 'host:missing', runId: 'wf_1', directory: '/work/app' }, { hosts: [], localUrl: null, localClientToken: null }), null);
   assert.equal(withWindowRoute('http://localhost:5173/', { workflowRun: { runId: 'wf_1', directory: '/work/app' } }), 'http://localhost:5173/?workflowRun=wf_1&workflowDir=%2Fwork%2Fapp');
-  assert.deepEqual(windowRouteEvent({ workflowRun: { runId: 'wf_1', directory: '/work/app' } }), ['openchamber:open-workflow-run', { runId: 'wf_1', directory: '/work/app' }]);
+  assert.deepEqual(windowRouteEvent({ workflowRun: { runId: 'wf_1', directory: '/work/app' } }), ['ling:open-workflow-run', { runId: 'wf_1', directory: '/work/app' }]);
 });
 
 test('an extension notification links to that extension and its host and validates the id', () => {
-  assert.equal(extensionDeepLink({ guestId: 'codex-forecast' }, 'openchamber', 'srv'), 'openchamber://extension/codex-forecast?host=srv');
-  assert.equal(extensionDeepLink({ guestId: 'codex-forecast', sessionId: 'ses_1' }, 'openchamber', 'srv'), null);
-  assert.equal(extensionDeepLink({ guestId: 'NotKebab' }, 'openchamber', 'srv'), null);
-  assert.equal(notificationTargetDeepLink({ guestId: 'codex-forecast' }, 'openchamber', 'srv'), 'openchamber://extension/codex-forecast?host=srv');
-  assert.deepEqual(extensionLinkTarget({ value: 'codex-forecast', raw: 'openchamber://extension/codex-forecast?host=srv' }), { guestId: 'codex-forecast', runtimeKey: 'host:srv' });
+  assert.equal(extensionDeepLink({ guestId: 'codex-forecast' }, 'ling', 'srv'), 'ling://extension/codex-forecast?host=srv');
+  assert.equal(extensionDeepLink({ guestId: 'codex-forecast', sessionId: 'ses_1' }, 'ling', 'srv'), null);
+  assert.equal(extensionDeepLink({ guestId: 'NotKebab' }, 'ling', 'srv'), null);
+  assert.equal(notificationTargetDeepLink({ guestId: 'codex-forecast' }, 'ling', 'srv'), 'ling://extension/codex-forecast?host=srv');
+  assert.deepEqual(extensionLinkTarget({ value: 'codex-forecast', raw: 'ling://extension/codex-forecast?host=srv' }), { guestId: 'codex-forecast', runtimeKey: 'host:srv' });
   const longId = `a${'b'.repeat(64)}`;
-  assert.equal(extensionDeepLink({ guestId: longId }, 'openchamber', 'srv'), `openchamber://extension/${longId}?host=srv`);
-  assert.deepEqual(extensionLinkTarget({ value: longId, raw: `openchamber://extension/${longId}` }), { guestId: longId });
-  assert.equal(extensionLinkTarget({ value: `${longId}.`, raw: `openchamber://extension/${longId}.` }), null);
-  assert.equal(extensionLinkTarget({ value: 'NotKebab', raw: 'openchamber://extension/NotKebab' }), null);
+  assert.equal(extensionDeepLink({ guestId: longId }, 'ling', 'srv'), `ling://extension/${longId}?host=srv`);
+  assert.deepEqual(extensionLinkTarget({ value: longId, raw: `ling://extension/${longId}` }), { guestId: longId });
+  assert.equal(extensionLinkTarget({ value: `${longId}.`, raw: `ling://extension/${longId}.` }), null);
+  assert.equal(extensionLinkTarget({ value: 'NotKebab', raw: 'ling://extension/NotKebab' }), null);
   assert.equal(extensionHostRoute({ runtimeKey: 'host:missing', guestId: 'codex-forecast' }, { hosts: [], localUrl: null, localClientToken: null }), null);
   assert.equal(withWindowRoute('http://localhost:5173/', { extension: { guestId: 'codex-forecast' } }), 'http://localhost:5173/?extension=codex-forecast');
-  assert.deepEqual(windowRouteEvent({ extension: { guestId: 'codex-forecast' } }), ['openchamber:open-extension', { guestId: 'codex-forecast' }]);
+  assert.deepEqual(windowRouteEvent({ extension: { guestId: 'codex-forecast' } }), ['ling:open-extension', { guestId: 'codex-forecast' }]);
 });
 
 test('an extension notification never reuses a Mini Chat or detached panel window, which cannot open extensions', () => {

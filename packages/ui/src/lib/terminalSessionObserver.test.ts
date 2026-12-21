@@ -72,7 +72,7 @@ test('a failed invalidation retries with bounded backoff on a connected stream a
   const flush = async () => { for (let index = 0; index < 40; index += 1) await Promise.resolve(); };
   try {
     source.fail(true);
-    MockEventSource.instances[0].emit('openchamber:terminal-sessions-changed');
+    MockEventSource.instances[0].emit('ling:terminal-sessions-changed');
     await flush();
     for (const delay of [2000, 4000, 8000, 16_000, 32_000, 60_000, 60_000]) {
       const retry = retries.shift();
@@ -88,7 +88,7 @@ test('a failed invalidation retries with bounded backoff on a connected stream a
     expect(seen.at(-1)).toEqual([running]);
     expect(retries).toEqual([]);
     source.fail(true);
-    MockEventSource.instances[0].emit('openchamber:terminal-sessions-changed');
+    MockEventSource.instances[0].emit('ling:terminal-sessions-changed');
     await flush();
     expect(retries[0]?.delay).toBe(2000);
     Object.defineProperty(browser.document, 'visibilityState', { value: 'hidden', configurable: true });
@@ -111,8 +111,8 @@ test('visible consumers share one event subscription and coalesce peer run inval
   expect(MockEventSource.instances).toHaveLength(1);
   source.setRecords([running]);
   const stream = MockEventSource.instances[0];
-  stream.emit('openchamber:terminal-sessions-changed');
-  stream.emit('openchamber:terminal-sessions-changed');
+  stream.emit('ling:terminal-sessions-changed');
+  stream.emit('ling:terminal-sessions-changed');
   // The stream owns a heartbeat watchdog. Once the event has arrived, the
   // observer's request and completion must schedule no timer of their own.
   const timers = spyOn(globalThis, 'setTimeout');
@@ -132,13 +132,13 @@ test('every control stream connection refreshes authority and unsubscribe remove
   await tick();
   const stream = MockEventSource.instances[0];
   for (let index = 0; index < 2; index += 1) {
-    stream.emit('openchamber:event-stream-ready');
+    stream.emit('ling:event-stream-ready');
     await tick();
   }
   expect(source.reads).toHaveLength(3);
   cleanups.pop()?.();
   expect(stream.readyState).toBe(MockEventSource.CLOSED);
-  stream.emit('openchamber:terminal-sessions-changed');
+  stream.emit('ling:terminal-sessions-changed');
   await tick();
   expect(source.reads).toHaveLength(3);
 });
@@ -150,7 +150,7 @@ test('visibility recovery discovers changes whose events arrived while hidden', 
   await tick();
   Object.defineProperty(browser.document, 'visibilityState', { value: 'hidden', configurable: true });
   source.setRecords([running]);
-  MockEventSource.instances[0].emit('openchamber:terminal-sessions-changed');
+  MockEventSource.instances[0].emit('ling:terminal-sessions-changed');
   await tick();
   expect(source.reads).toHaveLength(1);
   Object.defineProperty(browser.document, 'visibilityState', { value: 'visible', configurable: true });
@@ -170,8 +170,8 @@ test('an invalidation during a pending list requests one follow-up snapshot', as
   cleanups.push(observeTerminalSessions(source.terminal, '/repo', () => new Map(), result => seen.push(result.sessions)));
   await tick();
   const stream = MockEventSource.instances[0];
-  stream.emit('openchamber:terminal-sessions-changed');
-  stream.emit('openchamber:terminal-sessions-changed');
+  stream.emit('ling:terminal-sessions-changed');
+  stream.emit('ling:terminal-sessions-changed');
   resolvePending([]);
   await tick();
   expect(calls).toBe(2);
@@ -259,7 +259,7 @@ test('rejects a replaced runtime response and refreshes the new runtime', async 
   const seen: TerminalServerSession[][] = [];
   cleanups.push(observeTerminalSessions(source.terminal, '/repo', () => new Map([['/repo\0build', 3]]), result => seen.push(result.sessions)));
   await tick();
-  browser.dispatchEvent(new browser.CustomEvent('openchamber:runtime-endpoint-changed', { detail: {} }));
+  browser.dispatchEvent(new browser.CustomEvent('ling:runtime-endpoint-changed', { detail: {} }));
   resolvePending([running]);
   await tick();
   expect(seen).toEqual([[]]);
@@ -278,7 +278,7 @@ test('a remote terminal change refreshes every watched directory on that server 
   const stream = MockEventSource.instances[0];
   const readsAfter = async (properties?: EventProperties) => {
     source.reads.length = 0;
-    stream.emit('openchamber:terminal-sessions-changed', properties);
+    stream.emit('ling:terminal-sessions-changed', properties);
     await tick();
     return [...source.reads].sort();
   };

@@ -16,7 +16,7 @@ import { hubStandingOf, resolveClientCreation } from './hub-clients.js';
 const HUB = 'hubServerIdAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
 
 const makeServer = async ({ machinesOff = false, devicesOff = false } = {}) => {
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-hub-clients-test-'));
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-hub-clients-test-'));
   const refusesClientKind = (kind) => (machinesOff && isMachineClientKind(kind)) || (devicesOff && isDeviceClientKind(kind));
   const clients = createRemoteClientAuthRuntime({ fsPromises: fs, path, crypto, storePath: path.join(dir, 'clients.json'), refusesClientKind });
   const pairing = createClientPairingRuntime({ fsPromises: fs, path, crypto, storePath: path.join(dir, 'pairing.json'), remoteClientAuthRuntime: clients, refusesClientKind });
@@ -26,7 +26,7 @@ const makeServer = async ({ machinesOff = false, devicesOff = false } = {}) => {
 const redeem = (pairing, session, fields) => pairing.redeemPairingSession({ pairingId: session.pairing.id, secret: session.pairing.secret, ...fields });
 
 describe('hub clients', () => {
-  it('pairs a hub from a link made for another OpenChamber, and pairing the same hub again replaces its record', async () => {
+  it('pairs a hub from a link made for another Ling, and pairing the same hub again replaces its record', async () => {
     const { clients, pairing } = await makeServer();
     const first = await redeem(pairing, await pairing.createPairingSession({ allowedClientKinds: ['hub'], label: 'island' }), { clientKind: 'hub', hubServerId: HUB, clientLabel: 'laptop' });
     expect(first.client).toMatchObject({ clientKind: 'hub', label: 'laptop' });
@@ -187,7 +187,7 @@ describe('hub clients', () => {
     const closed = await makeServer({ devicesOff: true });
     await expect(closed.pairing.createPairingSession()).rejects.toMatchObject({ statusCode: 403, code: 'enterprise_mode' });
     await expect(closed.clients.createClient({ clientKind: 'mobile', authMethod: 'password' })).rejects.toMatchObject({ statusCode: 403, code: 'enterprise_mode' });
-    expect((await closed.clients.createClient({ label: 'OpenChamber Desktop SSH', authMethod: 'password' })).client.clientKind).toBeNull();
+    expect((await closed.clients.createClient({ label: 'Ling Desktop SSH', authMethod: 'password' })).client.clientKind).toBeNull();
     expect((await closed.clients.createClient({ clientKind: 'desktop-local', dedupeKey: 'desktop-local' })).client.clientKind).toBe('desktop-local');
   });
 

@@ -31,7 +31,7 @@ import { runtimeFetch } from '@/lib/runtime-fetch';
 import { themeSchema, themeListSchema, type ThemeDefinition } from '@/lib/theme/definition';
 import { ThemeImportError } from '@/lib/theme/importErrors';
 import { getRuntimeKey, subscribeRuntimeEndpointChanged } from '@/lib/runtime-switch';
-import { subscribeOpenchamberEvents } from '@/lib/openchamberEvents';
+import { subscribeLingEvents } from '@/lib/lingEvents';
 import { getSafeStorage } from '@/stores/utils/safeStorage';
 import { forgetCachedCustomTheme, isUnconfirmedCustomTheme, readCachedCustomThemes, writeCachedCustomThemes } from './customThemeCache';
 import {
@@ -129,7 +129,7 @@ export function ThemeSystemProvider({ children, defaultThemeId }: ThemeSystemPro
     if (typeof window === 'undefined' || !isVSCodeRuntime()) {
       return null;
     }
-    const existing = (window as unknown as { __OPENCHAMBER_VSCODE_THEME__?: Theme }).__OPENCHAMBER_VSCODE_THEME__;
+    const existing = (window as unknown as { __LING_VSCODE_THEME__?: Theme }).__LING_VSCODE_THEME__;
     return existing || null;
   });
   const isVSCode = useMemo(() => isVSCodeRuntime(), []);
@@ -180,8 +180,8 @@ export function ThemeSystemProvider({ children, defaultThemeId }: ThemeSystemPro
       });
     };
 
-    window.addEventListener('openchamber:theme-hmr', handleThemeHmr);
-    return () => window.removeEventListener('openchamber:theme-hmr', handleThemeHmr);
+    window.addEventListener('ling:theme-hmr', handleThemeHmr);
+    return () => window.removeEventListener('ling:theme-hmr', handleThemeHmr);
   }, []);
 
   const getThemeByIdFromAvailable = useCallback(
@@ -267,7 +267,7 @@ export function ThemeSystemProvider({ children, defaultThemeId }: ThemeSystemPro
 
   useEffect(() => {
     if (isVSCode) return;
-    return subscribeOpenchamberEvents((event) => {
+    return subscribeLingEvents((event) => {
       if (event.type === 'themes-changed' || event.type === 'event-stream-ready') void reloadCustomThemes();
     });
   }, [isVSCode, reloadCustomThemes]);
@@ -315,13 +315,13 @@ export function ThemeSystemProvider({ children, defaultThemeId }: ThemeSystemPro
       }
     };
 
-    const existing = (window as unknown as { __OPENCHAMBER_VSCODE_THEME__?: Theme }).__OPENCHAMBER_VSCODE_THEME__;
+    const existing = (window as unknown as { __LING_VSCODE_THEME__?: Theme }).__LING_VSCODE_THEME__;
     if (existing) {
       applyVSCodeTheme(existing);
     }
 
-    window.addEventListener('openchamber:vscode-theme', handleThemeEvent as EventListener);
-    return () => window.removeEventListener('openchamber:vscode-theme', handleThemeEvent as EventListener);
+    window.addEventListener('ling:vscode-theme', handleThemeEvent as EventListener);
+    return () => window.removeEventListener('ling:vscode-theme', handleThemeEvent as EventListener);
   }, [isVSCode]);
 
   const updateBrowserChrome = useCallback((theme: Theme) => {
@@ -535,8 +535,8 @@ export function ThemeSystemProvider({ children, defaultThemeId }: ThemeSystemPro
       }
     };
 
-    window.addEventListener('openchamber:settings-synced', handleSettingsSynced);
-    return () => window.removeEventListener('openchamber:settings-synced', handleSettingsSynced);
+    window.addEventListener('ling:settings-synced', handleSettingsSynced);
+    return () => window.removeEventListener('ling:settings-synced', handleSettingsSynced);
   }, [applySyncedTheme, reloadCustomThemes]);
 
   const setTheme = useCallback(

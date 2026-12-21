@@ -1,12 +1,12 @@
 import express from 'express';
 import { mintOutsideFileGrant } from '../fs/routes.js';
 import { unwrapOpenCodeResponse } from '../opencode/response-envelope.js';
-import { fitRenderPageImages, renderPageImageSources } from '../openchamber-control/render-page.js';
-import { generatedImagePaths } from '../openchamber-control/generate-image.js';
-import { capturedScreenshotPaths } from '../openchamber-control/screenshots.js';
+import { fitRenderPageImages, renderPageImageSources } from '../ling-control/render-page.js';
+import { generatedImagePaths } from '../ling-control/generate-image.js';
+import { capturedScreenshotPaths } from '../ling-control/screenshots.js';
 import { asNonEmptyString, isRecord, isString } from '../shared/guards.js';
 import { inspectLocalImage } from './inspect-image.js';
-import type { PageImageInspection } from '../openchamber-control/render-page.js';
+import type { PageImageInspection } from '../ling-control/render-page.js';
 import type { DirectoryValidation } from '../projects/contracts.js';
 import type { Application } from '../shared/http-contracts.js';
 import type { JsonObject, JsonValue } from '../shared/json-values.js';
@@ -209,13 +209,13 @@ function* imageToolParts(message: JsonObject) {
     if (!isJsonRecord(metadata) || !Array.isArray(metadata.toolCalls)) continue;
     for (const row of metadata.toolCalls) {
       if (!isJsonRecord(row) || !isJsonRecord(row.metadata)) continue;
-      const id = asNonEmptyString(row.metadata.openchamberCallID);
+      const id = asNonEmptyString(row.metadata.lingCallID);
       if (!id) continue;
-      if (row.tool === 'openchamber_render' && isJsonRecord(row.input)) {
+      if (row.tool === 'ling_render' && isJsonRecord(row.input)) {
         yield { type: 'tool', id, name: row.tool, state: { input: row.input } };
       }
-      const result = row.metadata.openchamber;
-      if (row.tool === 'openchamber_image' && row.status === 'completed' && isJsonRecord(result)
+      const result = row.metadata.ling;
+      if (row.tool === 'ling_image' && row.status === 'completed' && isJsonRecord(result)
         && result.action === 'image.generate' && result.ok === true) {
         const text = JSON.stringify({ ...result, data: { images: result.images } });
         yield { type: 'tool', id, name: row.tool, state: { status: 'completed', content: [{ type: 'text', text }] } };
@@ -227,7 +227,7 @@ function* imageToolParts(message: JsonObject) {
 const renderPages = (message: JsonObject) => {
   const pages = new Map<JsonValue | undefined, string>();
   for (const part of imageToolParts(message)) {
-    if (part.name !== 'openchamber_render') continue;
+    if (part.name !== 'ling_render') continue;
     const state = isJsonRecord(part.state) ? part.state : undefined;
     const input = isJsonRecord(state?.input) ? state.input : undefined;
     const parameters = isJsonRecord(input?.parameters) ? input.parameters : undefined;
@@ -279,8 +279,8 @@ const comparablePath = (value: string) => {
 };
 
 const TOOL_RESULT_IMAGE_PATHS = new Map([
-  ['openchamber_image', generatedImagePaths],
-  ['openchamber_web', capturedScreenshotPaths],
+  ['ling_image', generatedImagePaths],
+  ['ling_web', capturedScreenshotPaths],
   ['execute', capturedScreenshotPaths],
 ]);
 
@@ -329,7 +329,7 @@ export const registerMarkdownImageGrantRoutes = (app: Application, dependencies:
   } = dependencies;
 
   app.post(
-    '/api/openchamber/sessions/:sessionId/markdown-image-grants',
+    '/api/ling/sessions/:sessionId/markdown-image-grants',
     express.json({ limit: '256kb' }),
     async (req, res) => {
       const body = isRecord(req.body) ? req.body : undefined;

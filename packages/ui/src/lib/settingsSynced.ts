@@ -16,7 +16,7 @@ export const dispatchSettingsSynced = (settings: DesktopSettings, bootstrap: boo
   if (typeof window === 'undefined') {
     return;
   }
-  window.dispatchEvent(new CustomEvent<SettingsSyncedDetail>('openchamber:settings-synced', {
+  window.dispatchEvent(new CustomEvent<SettingsSyncedDetail>('ling:settings-synced', {
     detail: { settings, bootstrap, adoptTheme },
   }));
   notifySettingsSynced();

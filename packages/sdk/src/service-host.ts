@@ -10,10 +10,10 @@ import type {
 } from './opencode-plugin.ts';
 
 export const SERVICE_HOST_PATH = '/service/call';
-export const OPENCHAMBER_HOST_CALLBACK_URL_ENV = 'OPENCHAMBER_HOST_CALLBACK_URL';
-export const OPENCHAMBER_LOCALE_ENV = 'OPENCHAMBER_LOCALE';
-export const OPENCHAMBER_LOCALE_HEADER = 'x-openchamber-locale';
-const OPENCHAMBER_LOCALE_MAX = 32;
+export const LING_HOST_CALLBACK_URL_ENV = 'OPENCHAMBER_HOST_CALLBACK_URL';
+export const LING_LOCALE_ENV = 'OPENCHAMBER_LOCALE';
+export const LING_LOCALE_HEADER = 'x-openchamber-locale';
+const LING_LOCALE_MAX = 32;
 const isLanguageTag = (value: string) => {
   try {
     return Intl.getCanonicalLocales(value).length === 1;
@@ -22,8 +22,8 @@ const isLanguageTag = (value: string) => {
   }
 };
 
-export const isOpenChamberLocale = (value: unknown): value is string => (
-  String(value) === value && value.length <= OPENCHAMBER_LOCALE_MAX && isLanguageTag(value)
+export const isLingLocale = (value: unknown): value is string => (
+  String(value) === value && value.length <= LING_LOCALE_MAX && isLanguageTag(value)
 );
 
 export const SERVICE_PROMPT_MAX = 64_000;
@@ -217,9 +217,9 @@ export type ServiceHost = {
 
 export const createServiceHost = ({ env }: { env: ServiceHostEnv }): ServiceHost => {
   const call = async <M extends ServiceHostMethod>(method: M, input: ServiceHostCalls[M]['input']): Promise<ServiceHostCalls[M]['result']> => {
-    const base = env[OPENCHAMBER_HOST_CALLBACK_URL_ENV];
+    const base = env[LING_HOST_CALLBACK_URL_ENV];
     const token = env.OPENCHAMBER_SERVICE_TOKEN;
-    if (!base || !token) throw new ServiceHostError('This service was not started by OpenChamber.', 'HOST_UNAVAILABLE', 0);
+    if (!base || !token) throw new ServiceHostError('This service was not started by ling.', 'HOST_UNAVAILABLE', 0);
     let response: Response;
     try {
       response = await fetch(`${base.replace(/\/+$/, '')}${SERVICE_HOST_PATH}`, {
@@ -229,12 +229,12 @@ export const createServiceHost = ({ env }: { env: ServiceHostEnv }): ServiceHost
         signal: AbortSignal.timeout(SERVICE_HOST_TIMEOUT_MS),
       });
     } catch {
-      throw new ServiceHostError('OpenChamber did not answer.', 'HOST_UNAVAILABLE', 0);
+      throw new ServiceHostError('ling did not answer.', 'HOST_UNAVAILABLE', 0);
     }
     const body: { result?: ServiceHostCalls[M]['result']; error?: { message?: string; code?: string } } | null = await response.json().catch(() => null);
     if (response.ok && body?.result !== undefined) return body.result;
     throw new ServiceHostError(
-      body?.error?.message ?? `OpenChamber answered HTTP ${response.status}.`,
+      body?.error?.message ?? `ling answered HTTP ${response.status}.`,
       body?.error?.code ?? 'HOST_UNAVAILABLE',
       response.status,
     );

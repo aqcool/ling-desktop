@@ -34,7 +34,7 @@ const months = 'ledna února března dubna května června července srpna zář
 const days = ' prvního druhého třetího čtvrtého pátého šestého sedmého osmého devátého desátého jedenáctého dvanáctého třináctého čtrnáctého patnáctého šestnáctého sedmnáctého osmnáctého devatenáctého dvacátého'.split(' ');
 const letters = 'á bé cé dé é ef gé há í jé ká el em en ó pé kvé er es té ú vé dvojité-vé iks ypsilon zet'.split(' ');
 const names = new Map([
-    ['Speaker', 'spíkr'], ['HolosTTS', 'Holos té té es'], ['OpenChamber', 'Oupen Čejmbr'],
+    ['Speaker', 'spíkr'], ['HolosTTS', 'Holos té té es'], ['Ling', 'Oupen Čejmbr'],
     ['OpenCode', 'Oupen Koud'], ['OpenAI', 'Oupen ej aj'], ['ONNX', 'Onyx'], ['Piper', 'Pajpr'],
     ['Parakeet', 'Perakít'], ['GitHub', 'Git hab'], ['iOS', 'aj ou es'], ['Android', 'Android'],
     ['macOS', 'mek ou es'], ['RAM', 'ram'], ['JSON', 'džejson'],

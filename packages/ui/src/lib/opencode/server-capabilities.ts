@@ -9,7 +9,7 @@ const PART_SHELLS_CAPABILITY = "api.message-part-shells.v1"
 const COLD_MESSAGE_WINDOW_CAPABILITY = "api.cold-message-window.v1"
 export const CONVERSATION_ONLY_REWIND_CAPABILITY = "api.session-revert-conversation-only.v1"
 export const ROOTS_ONLY_CAPABILITY = "api.session-roots-only.v1"
-export const ROOTS_ONLY_HEADER = "x-openchamber-roots-only"
+export const ROOTS_ONLY_HEADER = "x-ling-roots-only"
 
 const CHECK_WAIT_MS = 5_000
 const CHECK_ABORT_MS = 15_000
@@ -186,7 +186,7 @@ export class ServerCapabilities {
   }
 
   private requestPath(target: CapabilityTarget): CapabilityRequest {
-    if (target.kind === "node") return { path: "/api/openchamber/node/version", query: { directory: `/nodes/${target.id}` } }
+    if (target.kind === "node") return { path: "/api/ling/node/version", query: { directory: `/nodes/${target.id}` } }
     if (target.kind === "space") return { path: `/api/spaces/${encodeURIComponent(target.id)}/version` }
     return { path: "/api/version" }
   }

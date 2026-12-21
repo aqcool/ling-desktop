@@ -1,6 +1,6 @@
 import express from 'express';
 import { z } from 'zod';
-import { isGuestApproved, requestedGuestCapabilities } from '@openchamber/sdk';
+import { isGuestApproved, requestedGuestCapabilities } from '@ling/sdk';
 import type { Application } from '../shared/http-contracts.js';
 import type { TrackerRegistry } from '../trackers/tracker-contract.js';
 import type { InstalledGuest } from './catalog.js';

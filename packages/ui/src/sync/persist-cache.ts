@@ -12,7 +12,7 @@ import { z } from "zod"
 const PERSISTED_SESSION_LIMIT = 50
 const SESSION_CACHE_FALLBACK_LIMITS = [PERSISTED_SESSION_LIMIT, 25, 10, 5, 1, 0] as const
 const SESSION_PERSIST_THROTTLE_MS = 2_000
-const MANAGED_CHATS_CACHE_SCOPE = "openchamber:managed-chats"
+const MANAGED_CHATS_CACHE_SCOPE = "ling:managed-chats"
 const GLOBAL_SNAPSHOT_LIMITS = [200, 100, 50, 25, 10, 0] as const
 const GLOBAL_SNAPSHOT_MAX_CHARS = 256 * 1024
 const GLOBAL_SNAPSHOT_VERSION = 1
@@ -40,7 +40,7 @@ function hashCode(str: string): string {
 
 function legacyStoragePrefix(directory: string): string {
   const head = directory.slice(0, 12).replace(/[^a-zA-Z0-9]/g, "_")
-  return `oc.dir.${head}.${hashCode(directory)}`
+  return `ling.dir.${head}.${hashCode(directory)}`
 }
 
 function storagePrefix(directory: string): string {
@@ -49,7 +49,7 @@ function storagePrefix(directory: string): string {
 
 function storagePrefixForRuntime(runtimeKey: string, directory: string): string {
   const head = directory.slice(0, 12).replace(/[^a-zA-Z0-9]/g, "_")
-  return `oc.dir.v2.${head}.${hashCode(`${runtimeKey}\0${directory}`)}`
+  return `ling.dir.v2.${head}.${hashCode(`${runtimeKey}\0${directory}`)}`
 }
 
 
@@ -168,10 +168,10 @@ const metadataNamespaceSchema = z.record(z.string(), z.json())
 function toPersistedSession(session: Session): PersistedSession {
   const persisted = { ...session, cost: undefined, tokens: undefined, permissions: undefined }
   const metadata = session.metadata
-  const namespace = metadata?.openchamber === undefined ? undefined : parseMetadata(metadataNamespaceSchema, metadata.openchamber).data
+  const namespace = metadata?.ling === undefined ? undefined : parseMetadata(metadataNamespaceSchema, metadata.ling).data
   if (!metadata || !namespace || !("assist" in namespace)) return persisted
-  const openchamber = Object.fromEntries(Object.entries(namespace).filter(([key]) => key !== "assist"))
-  return { ...persisted, metadata: { ...metadata, openchamber } }
+  const ling = Object.fromEntries(Object.entries(namespace).filter(([key]) => key !== "assist"))
+  return { ...persisted, metadata: { ...metadata, ling } }
 }
 
 function tryWriteSerialized(key: string, serialized: string, legacyKey?: string): boolean {
@@ -266,7 +266,7 @@ subscribeRuntimeEndpointWillChange(({ previousRuntimeKey }) => {
 if (typeof window !== "undefined") {
   window.addEventListener("pagehide", flushPendingSessionWrites, { capture: true })
   window.addEventListener("beforeunload", flushPendingSessionWrites, { capture: true })
-  window.addEventListener("openchamber:flush-persisted-state", flushPendingSessionWrites)
+  window.addEventListener("ling:flush-persisted-state", flushPendingSessionWrites)
   if (typeof document !== "undefined") {
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "hidden") flushPendingSessionWrites()
@@ -358,7 +358,7 @@ export function persistManagedChatSessions(sessions: Session[]): void {
 
 
 function globalSnapshotKey(runtimeKey: string): string {
-  return `oc.global-sessions.v${GLOBAL_SNAPSHOT_VERSION}.${hashCode(runtimeKey)}`
+  return `ling.global-sessions.v${GLOBAL_SNAPSHOT_VERSION}.${hashCode(runtimeKey)}`
 }
 
 const globalSnapshotSchema = z.object({

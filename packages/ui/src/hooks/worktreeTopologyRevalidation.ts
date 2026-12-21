@@ -1,13 +1,13 @@
-import type { subscribeOpenchamberEvents } from '@/lib/openchamberEvents';
+import type { subscribeLingEvents } from '@/lib/lingEvents';
 
 export type WorktreeTopologyRevalidationDeps = {
-  subscribeEvents: typeof subscribeOpenchamberEvents;
+  subscribeEvents: typeof subscribeLingEvents;
   getRuntimeKey: () => string;
   now: () => number;
 };
 
 const RETURN_REFRESH_THROTTLE_MS = 2_000;
-const RETURN_SIGNALS = ['focus', 'pageshow', 'online', 'openchamber:system-resume'] as const;
+const RETURN_SIGNALS = ['focus', 'pageshow', 'online', 'ling:system-resume'] as const;
 
 export const subscribeWorktreeTopologyRevalidation = (
   requestDiscovery: (force?: boolean) => void,
@@ -45,7 +45,7 @@ export const subscribeWorktreeTopologyRevalidation = (
       refresh();
       return;
     }
-    const isReturn = event.type === 'visibilitychange' || event.type === 'openchamber:system-resume';
+    const isReturn = event.type === 'visibilitychange' || event.type === 'ling:system-resume';
     if (!isReturn || deps.now() - lastRefreshAt < RETURN_REFRESH_THROTTLE_MS) return;
     refresh();
   };

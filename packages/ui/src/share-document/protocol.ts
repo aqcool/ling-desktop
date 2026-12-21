@@ -2,8 +2,8 @@ import { z } from 'zod';
 
 import type { JsonValue } from '@/lib/opencode/model';
 
-export const SHARE_DOCUMENT_SOURCE = 'openchamber-share-document';
-export const SHARE_VIEWER_SOURCE = 'openchamber-share-viewer';
+export const SHARE_DOCUMENT_SOURCE = 'ling-share-document';
+export const SHARE_VIEWER_SOURCE = 'ling-share-viewer';
 
 export const viewerMessageSchema = z.discriminatedUnion('type', [
   z.object({

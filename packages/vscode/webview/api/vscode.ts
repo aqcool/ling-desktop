@@ -1,4 +1,4 @@
-import type { VSCodeAPI } from '@openchamber/ui/lib/api/types';
+import type { VSCodeAPI } from '@ling/ui/lib/api/types';
 import { executeVSCodeCommand, openVSCodeExternalUrl, sendBridgeMessage, sendBridgeMessageWithOptions } from './bridge';
 
 export const createVSCodeActionsAPI = (): VSCodeAPI => ({

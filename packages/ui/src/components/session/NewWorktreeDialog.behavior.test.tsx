@@ -162,7 +162,7 @@ mock.module('@/lib/worktrees/worktreeCreate', () => ({ createWorktreeWithDefault
   return createdPath ? { path: createdPath, branch: args.branchName, name: args.worktreeName } : null;
 } }));
 mock.module('@/lib/worktrees/worktreeBootstrap', () => ({ waitForWorktreeBootstrap: async () => undefined }));
-mock.module('@/lib/openchamberConfig', () => ({
+mock.module('@/lib/lingConfig', () => ({
   getWorktreeCreateCommand: async () => '',
   getProjectSetup: async () => ({ setupWorktree: ['bun install'] }),
   getWorktreeSetupCommands: async () => [],

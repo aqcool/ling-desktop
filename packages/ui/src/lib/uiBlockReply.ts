@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 export const fieldValue = z.union([z.string(), z.array(z.string())]);
-export const UI_BLOCK_ANSWER_METADATA_KEY = 'openchamberUiBlockAnswer';
+export const UI_BLOCK_ANSWER_METADATA_KEY = 'lingUiBlockAnswer';
 export const uiBlockAnswerRecord = z.object({
   messageId: z.string(),
   block: z.string(),

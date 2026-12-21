@@ -32,7 +32,7 @@ describe('wait wire', () => {
   const check = { v: 1, requestId: 'req-2', waits: [{ id: 'wait_1', type: 'timer', args: { seconds: 5 }, state: { due: 1 } }] };
   const stop = { v: 1, requestId: 'req-3', wait: { id: 'wait_1', type: 'timer', args: { seconds: 5 }, state: { due: 1 } } };
 
-  test('a service reads the requests OpenChamber posts', () => {
+  test('a service reads the requests Ling posts', () => {
     expect(readWaitStartRequest(JSON.stringify(start))).toEqual(start);
     expect(readWaitStartRequest(JSON.stringify({ ...start, wait: { ...start.wait, session: { id: 'ses_1', directory: null } } }))?.wait.session.directory).toBeNull();
     expect(readWaitCheckRequest(JSON.stringify(check))).toEqual(check);

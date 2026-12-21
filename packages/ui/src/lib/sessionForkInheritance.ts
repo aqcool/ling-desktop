@@ -12,7 +12,7 @@ const asRecord = (value: JsonValue | undefined): Metadata | null => {
 };
 
 export function withoutSourceOwnedLinks(metadata: Metadata): Metadata {
-  const namespace = asRecord(metadata.openchamber);
+  const namespace = asRecord(metadata.ling);
   if (!namespace) return metadata;
   const next: Metadata = { ...namespace };
   delete next.btwSessionID;
@@ -39,20 +39,20 @@ export function withoutSourceOwnedLinks(metadata: Metadata): Metadata {
   if (!pausedGoal && Object.keys(next).length === Object.keys(namespace).length) return metadata;
   const result: Metadata = { ...metadata };
   if (Object.keys(next).length > 0) {
-    result.openchamber = next;
+    result.ling = next;
   } else {
-    delete result.openchamber;
+    delete result.ling;
   }
   return result;
 }
 
 function withInlineGoalObjective(metadata: Metadata, goalId: string, objective: string): Metadata {
-  const namespace = asRecord(metadata.openchamber);
+  const namespace = asRecord(metadata.ling);
   const goal = namespace ? asRecord(namespace.goal) : null;
   if (!namespace || !goal || goal.id !== goalId) return metadata;
   return {
     ...metadata,
-    openchamber: { ...namespace, goal: { ...goal, objective, objectiveFile: false } },
+    ling: { ...namespace, goal: { ...goal, objective, objectiveFile: false } },
   };
 }
 
@@ -92,7 +92,7 @@ function forkPinMapping(
   };
   const originals = counts(source);
   const copies = counts(copied);
-  const pins = asRecord(fork.metadata?.openchamber)?.context_obligatory_messages;
+  const pins = asRecord(fork.metadata?.ling)?.context_obligatory_messages;
   const mapping = new Map<string, string | null>();
   if (!Array.isArray(pins)) return mapping;
   for (const value of pins) {
@@ -111,7 +111,7 @@ function forkPinMapping(
 }
 
 function remapPins(metadata: Metadata, mapping: Map<string, string | null>, forkId: string): Metadata {
-  const namespace = asRecord(metadata.openchamber);
+  const namespace = asRecord(metadata.ling);
   const pins = namespace?.context_obligatory_messages;
   if (!namespace || !Array.isArray(pins)) return metadata;
   const pinned = new Set(pins.flatMap((value) => {
@@ -127,11 +127,11 @@ function remapPins(metadata: Metadata, mapping: Map<string, string | null>, fork
     return id && !pinned.has(id) ? [{ ...pin.data, id, sessionID: forkId }] : [];
   });
   if (!changed) return metadata;
-  return { ...metadata, openchamber: { ...namespace, context_obligatory_messages: result } };
+  return { ...metadata, ling: { ...namespace, context_obligatory_messages: result } };
 }
 
 function hasInheritedPin(fork: Session, sourceSessionId: string): boolean {
-  const pins = asRecord(fork.metadata?.openchamber)?.context_obligatory_messages;
+  const pins = asRecord(fork.metadata?.ling)?.context_obligatory_messages;
   return Array.isArray(pins) && pins.some((value) => {
     const pin = PinSchema.safeParse(value);
     return pin.success && (!pin.data.sessionID || pin.data.sessionID === sourceSessionId);

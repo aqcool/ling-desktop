@@ -1,6 +1,6 @@
 import net from 'node:net';
 import { z } from 'zod';
-import { assignInjectedEnv } from '@openchamber/web/server/lib/injected-env.js';
+import { assignInjectedEnv } from '@ling/web/server/lib/injected-env.js';
 
 export const DEFAULT_DESKTOP_PORT = 57123;
 export const LOOPBACK_BIND_HOST = '127.0.0.1';
@@ -65,19 +65,19 @@ export const lanBlockedWarning = (reason) => (
 );
 
 export const applyLocalServerEnv = (env, config, { distDir, registryId, opencodeCwd }) => {
-  if (!config.lanBlockedReason) delete env.OPENCHAMBER_DESKTOP_LAN_ACCESS_BLOCKED_REASON;
-  if (!config.uiPassword) delete env.OPENCHAMBER_UI_PASSWORD;
+  if (!config.lanBlockedReason) delete env.LING_DESKTOP_LAN_ACCESS_BLOCKED_REASON;
+  if (!config.uiPassword) delete env.LING_UI_PASSWORD;
   assignInjectedEnv(env, {
-    OPENCHAMBER_HOST: config.bindHost,
-    OPENCHAMBER_DESKTOP_LAN_ACCESS_ACTIVE: config.lanActive ? 'true' : 'false',
-    OPENCHAMBER_DESKTOP_LAN_ACCESS_BLOCKED_REASON: config.lanBlockedReason ?? undefined,
-    OPENCHAMBER_DIST_DIR: distDir,
-    OPENCHAMBER_RUNTIME: 'desktop',
-    OPENCHAMBER_DESKTOP_REGISTRY_ID: registryId,
-    OPENCHAMBER_OPENCODE_CWD: opencodeCwd,
-    OPENCHAMBER_DESKTOP_NOTIFY: 'true',
-    OPENCHAMBER_UI_PASSWORD: config.uiPassword ?? undefined,
-    OPENCHAMBER_SKIP_API_COMPRESSION: env.OPENCHAMBER_SKIP_API_COMPRESSION || 'true',
+    LING_HOST: config.bindHost,
+    LING_DESKTOP_LAN_ACCESS_ACTIVE: config.lanActive ? 'true' : 'false',
+    LING_DESKTOP_LAN_ACCESS_BLOCKED_REASON: config.lanBlockedReason ?? undefined,
+    LING_DIST_DIR: distDir,
+    LING_RUNTIME: 'desktop',
+    LING_DESKTOP_REGISTRY_ID: registryId,
+    LING_OPENCODE_CWD: opencodeCwd,
+    LING_DESKTOP_NOTIFY: 'true',
+    LING_UI_PASSWORD: config.uiPassword ?? undefined,
+    LING_SKIP_API_COMPRESSION: env.LING_SKIP_API_COMPRESSION || 'true',
     NO_PROXY: env.NO_PROXY || 'localhost,127.0.0.1',
     no_proxy: env.no_proxy || 'localhost,127.0.0.1',
   });

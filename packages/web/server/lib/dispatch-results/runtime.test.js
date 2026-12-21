@@ -8,8 +8,8 @@ import {
   createDispatchResultsRuntime,
   readDispatchOutcome,
 } from './runtime.js';
-import { createSessionReport } from '../openchamber-control/session-report.js';
-import { mergeMetadataPatch } from '../openchamber-sessions/session-metadata-store.js';
+import { createSessionReport } from '../ling-control/session-report.js';
+import { mergeMetadataPatch } from '../ling-sessions/session-metadata-store.js';
 import { createWatchRuntime } from '../watch/runtime.js';
 
 const temporaryDirectories = [];
@@ -25,7 +25,7 @@ afterEach(async () => {
 });
 
 const makeDataDir = async () => {
-  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-dispatch-results-'));
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-dispatch-results-'));
   temporaryDirectories.push(directory);
   return directory;
 };
@@ -66,14 +66,14 @@ const createOpenCode = () => {
     shells: {},
   };
   const withReport = (id, stored) => {
-    const namespace = stored.metadata?.openchamber;
+    const namespace = stored.metadata?.ling;
     // A child made with the report tool has its allow rule, unless a test gives it rules of its own.
     const session = namespace?.kind === 'operator-child' && !stored.permissions
-      ? { ...stored, permissions: [{ action: 'openchamber_report', resource: '*', effect: 'allow' }] }
+      ? { ...stored, permissions: [{ action: 'ling_report', resource: '*', effect: 'allow' }] }
       : stored;
     if (namespace?.kind !== 'operator-child' || namespace.report || state.unreported.has(id)) return session;
     state.reportClock += 1;
-    return { ...session, metadata: { openchamber: { ...namespace, report: { state: 'done', summary: 'Reported', at: state.reportClock } } } };
+    return { ...session, metadata: { ling: { ...namespace, report: { state: 'done', summary: 'Reported', at: state.reportClock } } } };
   };
   const fetchImpl = vi.fn(async (url, init = {}) => {
     const { pathname } = new URL(url);
@@ -218,7 +218,7 @@ describe('readDispatchOutcome', () => {
   });
 
   it('matches the turn by record order when the baseline is known, whatever the clocks say', () => {
-    // OpenCode's clock lags OpenChamber's: every record looks older than the
+    // OpenCode's clock lags Ling's: every record looks older than the
     // dispatch at 1000, yet a newer idle record than the baseline ended the turn.
     const records = [idle('succeeded', 30), assistant('Done on the remote', 20), user(15), idle('succeeded', 5), assistant('older', 4)];
     expect(readDispatchOutcome(records, 1000, 'msg_i5')).toEqual({ state: 'completed', text: 'Done on the remote', errorMessage: '' });
@@ -250,8 +250,8 @@ describe('buildDispatchResultMessage', () => {
       title: 'Say "hi" <now>',
       outcome: { state: 'completed', text: 'Hello', errorMessage: '' },
     });
-    expect(message.text).toBe('<openchamber-session sessionID="ses_child" state="completed" title="Say &quot;hi&quot; &lt;now&gt;">\nHello\n</openchamber-session>');
-    expect(message.metadata).toEqual({ source: 'openchamber-session', sessionID: 'ses_child', state: 'completed', title: 'Say "hi" <now>' });
+    expect(message.text).toBe('<ling-session sessionID="ses_child" state="completed" title="Say &quot;hi&quot; &lt;now&gt;">\nHello\n</ling-session>');
+    expect(message.metadata).toEqual({ source: 'ling-session', sessionID: 'ses_child', state: 'completed', title: 'Say "hi" <now>' });
     expect(message.description).toBe('Say "hi" <now>');
   });
 
@@ -279,7 +279,7 @@ describe('a lead whose reports are batched', () => {
     runtimes.push({ stop: watch.stop, flush: async () => {} });
     run = await createRuntime({ dataDir, openCode, watchReports: watch.reports, now: () => 1_000, waitCheckMs: 10, waitGraceMs: 0, ...overrides });
     const child = async (id, report) => {
-      openCode.state.sessions[id] = { id, metadata: { openchamber: { kind: 'operator-child', parentID: 'ses_parent', ...(report && { report: { ...report, at: 100, afterIdleId: '' } }) } } };
+      openCode.state.sessions[id] = { id, metadata: { ling: { kind: 'operator-child', parentID: 'ses_parent', ...(report && { report: { ...report, at: 100, afterIdleId: '' } }) } } };
       openCode.state.records[id] = [];
       await run.runtime.register({ parentSessionId: 'ses_parent', sessionId: id, dispatchedAt: 10, afterIdleId: null });
     };
@@ -334,7 +334,7 @@ describe('a lead whose reports are batched', () => {
     await settle();
     expect(sent).toEqual([]);
     const { metadata } = openCode.state.sessions.ses_two;
-    metadata.openchamber.report = { state: 'waiting', summary: 'Polling', waitingFor: 'the queue', minutes: 5, at: 900, afterIdleId: '' };
+    metadata.ling.report = { state: 'waiting', summary: 'Polling', waitingFor: 'the queue', minutes: 5, at: 900, afterIdleId: '' };
     emit({ type: 'session.metadata.updated', properties: { sessionID: 'ses_two', metadata } });
     await vi.waitFor(() => expect(sent).toHaveLength(1));
     expect(sent[0].text).toContain('Waiting: ses_two for the queue');
@@ -436,7 +436,7 @@ describe('dispatch results runtime', () => {
         id: expect.stringMatching(/^msg_[0-9a-f]{12}[A-Za-z0-9]{14}$/),
         text: expect.stringContaining('Toolbar fixed'),
         description: 'Fix the toolbar',
-        metadata: { source: 'openchamber-session', sessionID: 'ses_child', state: 'completed', title: 'Fix the toolbar', assignment: { id: 'msg_u11', started: 11, ended: 30 } },
+        metadata: { source: 'ling-session', sessionID: 'ses_child', state: 'completed', title: 'Fix the toolbar', assignment: { id: 'msg_u11', started: 11, ended: 30 } },
         delivery: 'steer',
         resume: true,
       })]);
@@ -462,8 +462,8 @@ describe('dispatch results runtime', () => {
   it('delivers the answer of an idle session while its subagents, workflow agents and ownWork sessions still run', async () => {
     const { runtime, openCode } = await createRuntime();
     openCode.state.sessions.ses_sub = { id: 'ses_sub', parentID: 'ses_child' };
-    openCode.state.sessions.ses_agent = { id: 'ses_agent', metadata: { openchamber: { kind: 'workflow-agent', parentID: 'ses_child' } } };
-    openCode.state.sessions.ses_worker = { id: 'ses_worker', metadata: { openchamber: { kind: 'operator-child', parentID: 'ses_child' } } };
+    openCode.state.sessions.ses_agent = { id: 'ses_agent', metadata: { ling: { kind: 'workflow-agent', parentID: 'ses_child' } } };
+    openCode.state.sessions.ses_worker = { id: 'ses_worker', metadata: { ling: { kind: 'operator-child', parentID: 'ses_child' } } };
     openCode.state.active.ses_sub = { type: 'running' };
     openCode.state.active.ses_agent = { type: 'running' };
     openCode.state.active.ses_worker = { type: 'running' };
@@ -474,7 +474,7 @@ describe('dispatch results runtime', () => {
 
   it('keeps sending every later answer of a session the parent runs with ownWork, whatever started its turn', async () => {
     const { runtime, openCode, emit } = await createRuntime();
-    openCode.state.sessions.ses_child.metadata = { openchamber: { kind: 'operator-child', parentID: 'ses_parent' } };
+    openCode.state.sessions.ses_child.metadata = { ling: { kind: 'operator-child', parentID: 'ses_parent' } };
     const idleEvent = () => emit({ type: 'session.status', properties: { sessionID: 'ses_child', status: { type: 'idle' } } });
     openCode.state.records.ses_child.push(user(11), assistant('Started two reviews, waiting on them', 12), idle('succeeded', 13));
     await runtime.register({ parentSessionId: 'ses_parent', sessionId: 'ses_child', dispatchedAt: 10, afterIdleId: null });
@@ -497,7 +497,7 @@ describe('dispatch results runtime', () => {
 
   it('stops following a session the user took over or the parent archived, without sending its next answer', async () => {
     const { runtime, openCode, emit } = await createRuntime();
-    openCode.state.sessions.ses_child.metadata = { openchamber: { kind: 'operator-child', parentID: 'ses_parent' } };
+    openCode.state.sessions.ses_child.metadata = { ling: { kind: 'operator-child', parentID: 'ses_parent' } };
     openCode.state.records.ses_child.push(user(11), assistant('First answer', 12), idle('succeeded', 13));
     await runtime.register({ parentSessionId: 'ses_parent', sessionId: 'ses_child', dispatchedAt: 10, afterIdleId: null });
     await vi.waitFor(() => expect(openCode.state.synthetic).toHaveLength(1));
@@ -512,7 +512,7 @@ describe('dispatch results runtime', () => {
 
   it('frees the slot of a followed session as soon as it is archived, without waiting for another turn', async () => {
     const { runtime, openCode, dataDir, emit } = await createRuntime();
-    openCode.state.sessions.ses_child.metadata = { openchamber: { kind: 'operator-child', parentID: 'ses_parent' } };
+    openCode.state.sessions.ses_child.metadata = { ling: { kind: 'operator-child', parentID: 'ses_parent' } };
     openCode.state.records.ses_child.push(user(11), assistant('First answer', 12), idle('succeeded', 13));
     await runtime.register({ parentSessionId: 'ses_parent', sessionId: 'ses_child', dispatchedAt: 10, afterIdleId: null });
     await vi.waitFor(() => expect(openCode.state.synthetic).toHaveLength(1));
@@ -529,7 +529,7 @@ describe('dispatch results runtime', () => {
 
   it('sends both answers when two turns of a followed session end before it is read', async () => {
     const { runtime, openCode } = await createRuntime();
-    openCode.state.sessions.ses_child.metadata = { openchamber: { kind: 'operator-child', parentID: 'ses_parent' } };
+    openCode.state.sessions.ses_child.metadata = { ling: { kind: 'operator-child', parentID: 'ses_parent' } };
     openCode.state.records.ses_child.push(idle('succeeded', 5), assistant('Report from review one', 12), idle('succeeded', 13), assistant('Report from review two', 20), idle('succeeded', 21));
     await runtime.register({ parentSessionId: 'ses_parent', sessionId: 'ses_child', dispatchedAt: 10, afterIdleId: 'msg_i5' });
     await vi.waitFor(() => expect(openCode.state.synthetic).toHaveLength(1));
@@ -540,7 +540,7 @@ describe('dispatch results runtime', () => {
 
   it('keeps a failed turn in the report when a later one succeeded before the read', async () => {
     const { runtime, openCode } = await createRuntime();
-    openCode.state.sessions.ses_child.metadata = { openchamber: { kind: 'operator-child', parentID: 'ses_parent' } };
+    openCode.state.sessions.ses_child.metadata = { ling: { kind: 'operator-child', parentID: 'ses_parent' } };
     openCode.state.records.ses_child.push(idle('succeeded', 5), assistant('', 12, { error: { message: 'timed out' } }), idle('failed', 13), assistant('Recovered', 20), idle('succeeded', 21));
     await runtime.register({ parentSessionId: 'ses_parent', sessionId: 'ses_child', dispatchedAt: 10, afterIdleId: 'msg_i5' });
     await vi.waitFor(() => expect(openCode.state.synthetic).toHaveLength(1));
@@ -560,7 +560,7 @@ describe('dispatch results runtime', () => {
     await fs.writeFile(path.join(dataDir, 'dispatch-results.json'), JSON.stringify({ version: 1, entries: followers }));
     const { runtime, openCode, emit } = await createRuntime({ dataDir });
     openCode.state.active = { ses_worker0: { type: 'busy' } };
-    openCode.state.sessions.ses_child.metadata = { openchamber: { kind: 'operator-child', parentID: 'ses_parent' } };
+    openCode.state.sessions.ses_child.metadata = { ling: { kind: 'operator-child', parentID: 'ses_parent' } };
     openCode.state.records.ses_child.push(idle('succeeded', 5), user(11));
 
     const registered = await runtime.register({ parentSessionId: 'ses_parent', sessionId: 'ses_child', dispatchedAt: 700, afterIdleId: 'msg_i5' });
@@ -611,7 +611,7 @@ describe('dispatch results runtime', () => {
     openCode.state.active = Object.fromEntries(followers.filter((entry) => !entry.awaitingTurn).map((entry) => [entry.sessionId, { type: 'busy' }]));
     openCode.state.records.ses_child.push(idle('succeeded', 5), user(11));
 
-    await expect(runtime.register({ parentSessionId: 'ses_other', sessionId: 'ses_new', dispatchedAt: 500 })).rejects.toThrow('too many saved result subscriptions (limit: 200 across all parent sessions). OpenChamber could not find an idle session that had answered and could give up its place');
+    await expect(runtime.register({ parentSessionId: 'ses_other', sessionId: 'ses_new', dispatchedAt: 500 })).rejects.toThrow('too many saved result subscriptions (limit: 200 across all parent sessions). Ling could not find an idle session that had answered and could give up its place');
     expect(await storedIds(dataDir)).toHaveLength(200);
 
     openCode.state.records.ses_child.push(assistant('Child answer', 12), idle('succeeded', 13));
@@ -627,7 +627,7 @@ describe('dispatch results runtime', () => {
     openCode.fetchImpl.mockImplementation((url, init) => (new URL(url).pathname === '/api/session/active' ? json({ error: 'down' }, 503) : serve(url, init)));
     const { runtime } = await createRuntime({ dataDir, openCode });
 
-    await expect(runtime.register({ parentSessionId: 'ses_parent', sessionId: 'ses_child', dispatchedAt: 500 })).rejects.toThrow('limit: 200 across all parent sessions). OpenChamber could not find an idle session that had answered and could give up its place, or could not read which sessions were active');
+    await expect(runtime.register({ parentSessionId: 'ses_parent', sessionId: 'ses_child', dispatchedAt: 500 })).rejects.toThrow('limit: 200 across all parent sessions). Ling could not find an idle session that had answered and could give up its place, or could not read which sessions were active');
     expect(await storedIds(dataDir)).toHaveLength(200);
   });
 
@@ -637,7 +637,7 @@ describe('dispatch results runtime', () => {
       id: 'dispatch-1', parentSessionId: 'ses_parent', sessionId: 'ses_child', dispatchedAt: 10, afterIdleId: 'msg_i5', messageId: 'msg_000000000001AAAAAAAAAAAAAA',
     }] }));
     const openCode = createOpenCode();
-    openCode.state.sessions.ses_child.metadata = { openchamber: { kind: 'operator-child', parentID: 'ses_parent' } };
+    openCode.state.sessions.ses_child.metadata = { ling: { kind: 'operator-child', parentID: 'ses_parent' } };
     openCode.state.records.ses_child.push(idle('succeeded', 5), assistant('Answer', 12), idle('succeeded', 13));
     const { runtime } = await createRuntime({ dataDir, openCode });
     runtime.start();
@@ -654,7 +654,7 @@ describe('dispatch results runtime', () => {
     }] }));
     const openCode = createOpenCode();
     openCode.state.seenIds.add('msg_000000000001AAAAAAAAAAAAAA');
-    openCode.state.sessions.ses_child.metadata = { openchamber: { kind: 'operator-child', parentID: 'ses_parent' } };
+    openCode.state.sessions.ses_child.metadata = { ling: { kind: 'operator-child', parentID: 'ses_parent' } };
     openCode.state.records.ses_child.push(idle('succeeded', 5), assistant('Turn A', 12), idle('succeeded', 13), assistant('Turn B', 20), idle('succeeded', 21));
     const { runtime } = await createRuntime({ dataDir, openCode });
     runtime.start();
@@ -665,7 +665,7 @@ describe('dispatch results runtime', () => {
 
   it('does not deliver the same followed result again after another server saves an older snapshot', async () => {
     const { runtime, openCode, dataDir } = await createRuntime();
-    openCode.state.sessions.ses_child.metadata = { openchamber: { kind: 'operator-child', parentID: 'ses_parent' } };
+    openCode.state.sessions.ses_child.metadata = { ling: { kind: 'operator-child', parentID: 'ses_parent' } };
     openCode.state.active.ses_child = { type: 'running' };
     await runtime.register({ parentSessionId: 'ses_parent', sessionId: 'ses_child', dispatchedAt: 10, afterIdleId: null });
     await vi.waitFor(() => expect(runtime.pending()).toEqual([expect.objectContaining({ follow: true })]));
@@ -706,7 +706,7 @@ describe('dispatch results runtime', () => {
     const { runtime, openCode, dataDir } = await createRuntime({ quietMs: 60_000 });
     const other = await createRuntime({ openCode, dataDir });
     await other.runtime.load();
-    openCode.state.sessions.ses_child.metadata = { openchamber: { kind: 'operator-child', parentID: 'ses_parent' } };
+    openCode.state.sessions.ses_child.metadata = { ling: { kind: 'operator-child', parentID: 'ses_parent' } };
     const dispatch = { parentSessionId: 'ses_parent', sessionId: 'ses_child', dispatchedAt: 10, afterIdleId: null };
     const first = await runtime.register(dispatch);
     const stale = await createRuntime({ openCode, dataDir });
@@ -732,7 +732,7 @@ describe('dispatch results runtime', () => {
 
   it('never sends a followed session\'s answer to a parent that lost it before its first turn ended', async () => {
     const { runtime, openCode, emit } = await createRuntime();
-    openCode.state.sessions.ses_child.metadata = { openchamber: { kind: 'operator-child', parentID: 'ses_parent' } };
+    openCode.state.sessions.ses_child.metadata = { ling: { kind: 'operator-child', parentID: 'ses_parent' } };
     openCode.state.active.ses_child = { type: 'running' };
     await runtime.register({ parentSessionId: 'ses_parent', sessionId: 'ses_child', dispatchedAt: 10, afterIdleId: null });
     await vi.waitFor(() => expect(runtime.pending()).toEqual([expect.objectContaining({ follow: true })]));
@@ -754,7 +754,7 @@ describe('dispatch results runtime', () => {
     await settle();
     expect(openCode.state.synthetic).toEqual([]);
     expect(runtime.pending()).toHaveLength(2);
-    openCode.state.sessions.ses_child = { id: 'ses_child', title: 'Fix', metadata: { openchamber: { kind: 'operator-child', parentID: 'ses_parent' } } };
+    openCode.state.sessions.ses_child = { id: 'ses_child', title: 'Fix', metadata: { ling: { kind: 'operator-child', parentID: 'ses_parent' } } };
     await vi.waitFor(() => expect(openCode.state.synthetic).toHaveLength(1));
     await settle();
     expect(syntheticPosts(openCode)).toHaveLength(1);
@@ -766,7 +766,7 @@ describe('dispatch results runtime', () => {
     const start = async (overrides = {}) => {
       let clock = 1_000;
       const openCode = createOpenCode();
-      openCode.state.sessions.ses_child.metadata = { openchamber: { kind: 'operator-child', parentID: 'ses_parent' } };
+      openCode.state.sessions.ses_child.metadata = { ling: { kind: 'operator-child', parentID: 'ses_parent' } };
       openCode.state.unreported.add('ses_child');
       openCode.state.jobs = [job];
       const run = await createRuntime({ openCode, dataDir: await seedUnreported(), now: () => clock, waitCheckMs: 10, waitGraceMs: 0, ...overrides });
@@ -991,7 +991,7 @@ describe('dispatch results runtime', () => {
     it('stays within the limit and shows the last failure however many answers are sent together', async () => {
       const dataDir = await makeDataDir();
       const openCode = createOpenCode();
-      openCode.state.sessions.ses_child.metadata = { openchamber: { kind: 'operator-child', parentID: 'ses_parent' } };
+      openCode.state.sessions.ses_child.metadata = { ling: { kind: 'operator-child', parentID: 'ses_parent' } };
       openCode.state.records.ses_child.push(idle('succeeded', 5), assistant('', 12, { error: { message: 'SIGKILL' } }), idle('failed', 13));
       await fs.writeFile(path.join(dataDir, 'dispatch-results.json'), JSON.stringify({ version: 1, entries: [{
         id: 'dispatch-1', parentSessionId: 'ses_parent', sessionId: 'ses_child', dispatchedAt: 1, afterIdleId: 'msg_i5', follow: true,
@@ -1044,9 +1044,9 @@ describe('dispatch results runtime', () => {
 
       const nestedState = {};
       const nested = await createRuntime({ dataDir: await seedUnreported(), waitCheckMs: 10, ownWorkSources: sourcesOf(nestedState) });
-      nested.openCode.state.sessions.ses_child.metadata = { openchamber: { kind: 'operator-child', parentID: 'ses_parent' } };
+      nested.openCode.state.sessions.ses_child.metadata = { ling: { kind: 'operator-child', parentID: 'ses_parent' } };
       nested.openCode.state.unreported.add('ses_child');
-      nested.openCode.state.sessions.ses_grand = { id: 'ses_grand', metadata: { openchamber: { kind: 'operator-child', parentID: 'ses_child' } } };
+      nested.openCode.state.sessions.ses_grand = { id: 'ses_grand', metadata: { ling: { kind: 'operator-child', parentID: 'ses_child' } } };
       nested.openCode.state.active.ses_grand = { type: 'running' };
       nested.openCode.state.records.ses_child.push(assistant('Delegated', 12), idle('succeeded', 13));
       await nested.runtime.register({ parentSessionId: 'ses_child', sessionId: 'ses_grand', dispatchedAt: 10, afterIdleId: null });
@@ -1060,7 +1060,7 @@ describe('dispatch results runtime', () => {
     it('wakes the parent when what still runs cannot be read', async () => {
       const openCode = createOpenCode();
       openCode.state.jobs = null;
-      openCode.state.sessions.ses_child.metadata = { openchamber: { kind: 'operator-child', parentID: 'ses_parent' } };
+      openCode.state.sessions.ses_child.metadata = { ling: { kind: 'operator-child', parentID: 'ses_parent' } };
       openCode.state.records.ses_child.push(assistant('On it', 12), idle('succeeded', 13));
       openCode.state.unreported.add('ses_child');
       const { runtime } = await createRuntime({ openCode, dataDir: await seedUnreported() });
@@ -1085,7 +1085,7 @@ describe('dispatch results runtime', () => {
       let clock = 1_000;
       const openCode = createOpenCode();
       const child = openCode.state.sessions.ses_child;
-      child.metadata = { openchamber: { kind: 'operator-child', parentID: 'ses_parent' } };
+      child.metadata = { ling: { kind: 'operator-child', parentID: 'ses_parent' } };
       openCode.state.unreported.add('ses_child');
       openCode.state.jobs = jobs;
       const run = await createRuntime({ openCode, now: () => clock, waitCheckMs: 10, waitGraceMs: 0, ...overrides });
@@ -1094,7 +1094,7 @@ describe('dispatch results runtime', () => {
       const reportNow = (report) => {
         clock += 1;
         const newestIdle = openCode.state.records.ses_child.filter((record) => record.type === 'idle').at(-1)?.id ?? '';
-        child.metadata.openchamber.report = { ...report, at: clock, afterIdleId: newestIdle };
+        child.metadata.ling.report = { ...report, at: clock, afterIdleId: newestIdle };
       };
       // One turn of the child: the report it made, if any, then the records the turn left.
       const end = (report, text) => {
@@ -1155,7 +1155,7 @@ describe('dispatch results runtime', () => {
         await reaches('ses_child', 1);
         expect(sentTo('ses_parent')[0]).toMatchObject({ resume: true, metadata: { status: 'waiting', wakesLead: true, wait: { first: 3, reports: 2, minutes: 5 } } });
         expect(sentTo('ses_parent')[0].text).toContain('Waiting 6 min so far over 2 waiting reports; its first estimate was 3 min.');
-        expect(sentTo('ses_child')[0]).toMatchObject({ resume: true, delivery: 'steer', metadata: { source: 'openchamber-check-in', reason: 'overdue' } });
+        expect(sentTo('ses_child')[0]).toMatchObject({ resume: true, delivery: 'steer', metadata: { source: 'ling-check-in', reason: 'overdue' } });
         expect(sentTo('ses_child')[0].text).toContain('You first estimated 3 minutes for this wait (the stuck request); 6 minutes have passed over 2 waiting reports. Stop polling.');
 
         // The turn itself still reaches the parent once it ends, as a quiet note, and nobody is told twice.
@@ -1288,7 +1288,7 @@ describe('dispatch results runtime', () => {
       expect(sentTo('ses_parent')[0]).toMatchObject({
         resume: true,
         delivery: 'steer',
-        metadata: { source: 'openchamber-session', sessionID: 'ses_child', state: 'completed', status: 'done', title: 'Fix the toolbar' },
+        metadata: { source: 'ling-session', sessionID: 'ses_child', state: 'completed', status: 'done', title: 'Fix the toolbar' },
       });
       expect(sentTo('ses_parent')[0].text).toContain('state="completed" status="done"');
       expect(sentTo('ses_parent')[0].text).toContain('Status: done\nToolbar fixed, checks pass\n\nThe long final answer');
@@ -1336,7 +1336,7 @@ describe('dispatch results runtime', () => {
         id: expect.stringMatching(/^msg_/),
         resume: true,
         delivery: 'steer',
-        metadata: { source: 'openchamber-check-in', reason: 'overdue', parentSessionID: 'ses_parent' },
+        metadata: { source: 'ling-check-in', reason: 'overdue', parentSessionID: 'ses_parent' },
       });
       expect(sentTo('ses_child')[0].text).toContain('You reported waiting for: bun run verify, expected about 20 minutes; 30 minutes have passed. If that is still how it should be, report waiting again');
       await settle();
@@ -1359,7 +1359,7 @@ describe('dispatch results runtime', () => {
       await reaches('ses_child', 1);
       expect(sentTo('ses_parent')[2]).toMatchObject({ resume: true, metadata: { status: 'waiting', wakesLead: true } });
       expect(sentTo('ses_parent')[2].text).toContain('Waiting 41 min so far over 2 waiting reports; its first estimate was 20 min. It is being told to stop polling and report the cause.');
-      expect(sentTo('ses_child')[0]).toMatchObject({ resume: true, metadata: { source: 'openchamber-check-in' } });
+      expect(sentTo('ses_child')[0]).toMatchObject({ resume: true, metadata: { source: 'ling-check-in' } });
       expect(sentTo('ses_child')[0].text).toContain('You first estimated 20 minutes for this wait (bun run verify); 41 minutes have passed over 2 waiting reports. Stop polling.');
 
       end({ ...waitingOnVerify, minutes: 60 }, 'Found the cause, it ends with the queue');
@@ -1440,7 +1440,7 @@ describe('dispatch results runtime', () => {
         expect(sentTo('ses_child')).toEqual([]);
         pass(30);
         await reaches('ses_child', 1);
-        expect(sentTo('ses_child')[0]).toMatchObject({ resume: true, metadata: { source: 'openchamber-check-in', reason: 'ended' } });
+        expect(sentTo('ses_child')[0]).toMatchObject({ resume: true, metadata: { source: 'ling-check-in', reason: 'ended' } });
         expect(sentTo('ses_child')[0].text).toBe([
           'You reported waiting for: the build. Since then:',
           "- shell sh_build (bun run build) ended (completed); OpenCode's notice with its result arrives with this message.",
@@ -1548,8 +1548,8 @@ describe('dispatch results runtime', () => {
       const { end, sentTo, reaches, runtime } = await start({ jobs: [], waitGraceMs: 60_000 });
       end(null, 'First answer');
       await reaches('ses_child', 1);
-      expect(sentTo('ses_child')[0]).toMatchObject({ resume: true, metadata: { source: 'openchamber-check-in', reason: 'no-status' } });
-      expect(sentTo('ses_child')[0].text).toContain('You ended your turn without a status. Call openchamber_report');
+      expect(sentTo('ses_child')[0]).toMatchObject({ resume: true, metadata: { source: 'ling-check-in', reason: 'no-status' } });
+      expect(sentTo('ses_child')[0].text).toContain('You ended your turn without a status. Call ling_report');
       expect(sentTo('ses_parent')).toEqual([]);
 
       end(null, 'Second answer');
@@ -1625,7 +1625,7 @@ describe('dispatch results runtime', () => {
       end(null, 'The real result');
       await reaches('ses_child', 1);
       // The report of that turn turns up only after the reminder moved past it.
-      openCode.state.sessions.ses_child.metadata.openchamber.report = { state: 'done', summary: 'Result is above', at: 9_000, afterIdleId: '' };
+      openCode.state.sessions.ses_child.metadata.ling.report = { state: 'done', summary: 'Result is above', at: 9_000, afterIdleId: '' };
       emit({ type: 'session.status', properties: { sessionID: 'ses_child', status: { type: 'idle' } } });
       await reaches('ses_parent', 1);
       expect(sentTo('ses_parent')[0]).toMatchObject({ resume: true, metadata: { status: 'done' } });
@@ -1657,7 +1657,7 @@ describe('dispatch results runtime', () => {
       const checkIn = { messageId: 'msg_000000000002AAAAAAAAAAAAAA', reason: 'overdue', text: 'You reported waiting for: bun run verify' };
       const waiting = { since: 900, at: 1_000, minutes: 20, waitingFor: 'bun run verify', summary: 'Verify is running', checkIns: 1 };
       const openCode = createOpenCode();
-      openCode.state.sessions.ses_child.metadata = { openchamber: { kind: 'operator-child', parentID: 'ses_parent', report: { state: 'done', summary: 'Verify is green', at: 1_100, afterIdleId: 'msg_i13' } } };
+      openCode.state.sessions.ses_child.metadata = { ling: { kind: 'operator-child', parentID: 'ses_parent', report: { state: 'done', summary: 'Verify is green', at: 1_100, afterIdleId: 'msg_i13' } } };
       openCode.state.jobs = [];
       openCode.state.records.ses_child.push(assistant('Started verify', 12), idle('succeeded', 13), assistant('All green', 20), idle('succeeded', 21));
       const dataDir = await seedUnreported({ unreported: undefined, afterIdleId: 'msg_i13', reportAt: 900, waiting, checkIn });
@@ -1672,8 +1672,8 @@ describe('dispatch results runtime', () => {
 
     it('never gives the report tool back to a child the user took over during the upgrade', async () => {
       const deny = { action: 'question', resource: '*', effect: 'deny' };
-      const link = () => ({ openchamber: { kind: 'operator-child', parentID: 'ses_parent' } });
-      const takeOver = (id) => () => { Object.assign(openCode.state.sessions[id], { metadata: { openchamber: {} }, permissions: [] }); };
+      const link = () => ({ ling: { kind: 'operator-child', parentID: 'ses_parent' } });
+      const takeOver = (id) => () => { Object.assign(openCode.state.sessions[id], { metadata: { ling: {} }, permissions: [] }); };
       const openCode = createOpenCode();
       openCode.state.unreported.add('ses_child');
       Object.assign(openCode.state.sessions.ses_child, { metadata: link(), permissions: [deny] });
@@ -1691,7 +1691,7 @@ describe('dispatch results runtime', () => {
       openCode.state.unreported.add('ses_other');
       const otherDir = await makeDataDir();
       await fs.writeFile(path.join(otherDir, 'dispatch-results.json'), JSON.stringify({ version: 1, entries: [{ id: 'dispatch-b', parentSessionId: 'ses_parent', sessionId: 'ses_other', dispatchedAt: 10, afterIdleId: null, follow: true }] }));
-      openCode.state.afterPatch = () => { openCode.state.sessions.ses_other.metadata = { openchamber: {} }; };
+      openCode.state.afterPatch = () => { openCode.state.sessions.ses_other.metadata = { ling: {} }; };
       const second = await createRuntime({ openCode, dataDir: otherDir });
       second.runtime.start();
       await vi.waitFor(() => expect(openCode.fetchImpl.mock.calls.filter(([url, init]) => url.endsWith('/ses_other') && init?.method === 'PATCH')).toHaveLength(2));
@@ -1703,20 +1703,20 @@ describe('dispatch results runtime', () => {
       const deny = { action: 'question', resource: '*', effect: 'deny' };
       const openCode = createOpenCode();
       openCode.state.unreported.add('ses_child');
-      Object.assign(openCode.state.sessions.ses_child, { metadata: { openchamber: { kind: 'operator-child', parentID: 'ses_parent' } }, permissions: [deny] });
+      Object.assign(openCode.state.sessions.ses_child, { metadata: { ling: { kind: 'operator-child', parentID: 'ses_parent' } }, permissions: [deny] });
       const dataDir = await makeDataDir();
       await fs.writeFile(path.join(dataDir, 'dispatch-results.json'), JSON.stringify({ version: 1, entries: [{ id: 'dispatch-a', parentSessionId: 'ses_parent', sessionId: 'ses_child', dispatchedAt: 10, afterIdleId: null }] }));
       const { runtime } = await createRuntime({ openCode, dataDir });
       runtime.start();
-      await vi.waitFor(() => expect(openCode.state.sessions.ses_child.permissions).toEqual([deny, { action: 'openchamber_report', resource: '*', effect: 'allow' }]));
+      await vi.waitFor(() => expect(openCode.state.sessions.ses_child.permissions).toEqual([deny, { action: 'ling_report', resource: '*', effect: 'allow' }]));
       await vi.waitFor(() => expect(runtime.pending()).toEqual([expect.objectContaining({ follow: true, statusNote: true })]));
       expect(openCode.state.synthetic).toEqual([expect.objectContaining({ sessionID: 'ses_child', resume: false })]);
     });
 
     it('gives each child made before the report tool its rule and the status note once, without waking it, retrying a failed one on the next start', async () => {
       const deny = { action: 'question', resource: '*', effect: 'deny' };
-      const allow = { action: 'openchamber_report', resource: '*', effect: 'allow' };
-      const link = { openchamber: { kind: 'operator-child', parentID: 'ses_parent' } };
+      const allow = { action: 'ling_report', resource: '*', effect: 'allow' };
+      const link = { ling: { kind: 'operator-child', parentID: 'ses_parent' } };
       const openCode = createOpenCode();
       openCode.state.unreported.add('ses_child');
       Object.assign(openCode.state.sessions.ses_child, { metadata: link, permissions: [deny] });
@@ -1738,7 +1738,7 @@ describe('dispatch results runtime', () => {
       await vi.waitFor(() => expect(first.pending().map((entry) => entry.statusNote)).toEqual([expect.stringMatching(/^msg_/), true]));
       expect(openCode.state.sessions.ses_child.permissions).toEqual([deny]);
       for (const sessionID of ['ses_child', 'ses_other']) {
-        expect(notes(sessionID)).toEqual([expect.objectContaining({ resume: false, metadata: { source: 'openchamber-operator-child', parentSessionID: 'ses_parent' }, text: expect.stringContaining('End every turn by calling openchamber_report') })]);
+        expect(notes(sessionID)).toEqual([expect.objectContaining({ resume: false, metadata: { source: 'ling-operator-child', parentSessionID: 'ses_parent' }, text: expect.stringContaining('End every turn by calling ling_report') })]);
       }
       first.stop();
       await first.flush();
@@ -1792,7 +1792,7 @@ describe('dispatch results runtime', () => {
       const waiting = { since: 900, at: 1_000, minutes: 20, waitingFor: 'bun run verify', summary: 'Verify is running', checkIns: 1 };
       for (const landed of [true, false]) {
         const openCode = createOpenCode();
-        openCode.state.sessions.ses_child.metadata = { openchamber: { kind: 'operator-child', parentID: 'ses_parent', report: { ...waitingOnVerify, at: 900 } } };
+        openCode.state.sessions.ses_child.metadata = { ling: { kind: 'operator-child', parentID: 'ses_parent', report: { ...waitingOnVerify, at: 900 } } };
         openCode.state.jobs = [job];
         openCode.state.records.ses_child.push(assistant('Started verify', 12), idle('succeeded', 13));
         if (landed) openCode.state.seenIds.add(checkIn.messageId);
@@ -1810,7 +1810,7 @@ describe('dispatch results runtime', () => {
 
   it('says a failed turn failed, also when a later turn it is sent with succeeded', async () => {
     const { runtime, openCode } = await createRuntime();
-    openCode.state.sessions.ses_child.metadata = { openchamber: { kind: 'operator-child', parentID: 'ses_parent' } };
+    openCode.state.sessions.ses_child.metadata = { ling: { kind: 'operator-child', parentID: 'ses_parent' } };
     openCode.state.records.ses_child.push(assistant('', 12, { error: { message: 'SIGKILL' } }), idle('failed', 13), assistant('The net runs alone', 20), idle('succeeded', 21));
     await runtime.register({ parentSessionId: 'ses_parent', sessionId: 'ses_child', dispatchedAt: 10, afterIdleId: null });
     await vi.waitFor(() => expect(openCode.state.synthetic).toHaveLength(1));
@@ -1877,7 +1877,7 @@ describe('dispatch results runtime', () => {
     delete openCode.state.sessions.ses_child;
     emit({ type: 'session.deleted', properties: { sessionID: 'ses_child', info: { id: 'ses_child' } } });
     await vi.waitFor(() => expect(openCode.state.synthetic).toEqual([expect.objectContaining({
-      metadata: { source: 'openchamber-session', sessionID: 'ses_child', state: 'cancelled' },
+      metadata: { source: 'ling-session', sessionID: 'ses_child', state: 'cancelled' },
       text: expect.stringContaining('stopped before it finished'),
     })]));
   });
@@ -2084,8 +2084,8 @@ describe('dispatch results runtime', () => {
     holdOpenCode.state.jobs = [{ id: 'sh_verify', kind: 'shell', sessionID: 'ses_held', status: 'running', command: 'bun run verify', time: { started: 1 } }];
     holdOpenCode.state.sessions.ses_held = {
       title: 'Held',
-      metadata: { openchamber: { kind: 'operator-child', parentID: 'ses_parent' } },
-      permissions: [{ action: 'openchamber_report', resource: '*', effect: 'allow' }],
+      metadata: { ling: { kind: 'operator-child', parentID: 'ses_parent' } },
+      permissions: [{ action: 'ling_report', resource: '*', effect: 'allow' }],
     };
     holdOpenCode.state.records.ses_held = [user(1), assistant('Working', 2), idle('succeeded', 3)];
     const holdStatusListeners = [];

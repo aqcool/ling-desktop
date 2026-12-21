@@ -13,7 +13,7 @@ describe('confirmed desktop app links', () => {
     const opened: string[] = [];
     const browserOpened: string[] = [];
     Object.defineProperty(globalThis, 'window', { configurable: true, value: {
-      __OPENCHAMBER_DESKTOP__: { openExternal: async (url: string) => { opened.push(url); } },
+      __LING_DESKTOP__: { openExternal: async (url: string) => { opened.push(url); } },
       open: (url: string) => { browserOpened.push(url); },
     } });
     const url = 'vscode://file/C:/Project/src/PlayerData.luau:42:3';
@@ -27,7 +27,7 @@ describe('confirmed desktop app links', () => {
   test('does not open a browser window when the native app handler fails', async () => {
     const browserOpened: string[] = [];
     Object.defineProperty(globalThis, 'window', { configurable: true, value: {
-      __OPENCHAMBER_DESKTOP__: { openExternal: async () => { throw new Error('No protocol handler'); } },
+      __LING_DESKTOP__: { openExternal: async () => { throw new Error('No protocol handler'); } },
       open: (url: string) => { browserOpened.push(url); },
     } });
     expect(await openConfirmedAppLinkUrl('cursor://file/Project/a.ts:12')).toBe(false);
@@ -40,7 +40,7 @@ describe('confirmed desktop app links', () => {
     const opened: string[] = [];
     const browserOpened: string[] = [];
     Object.defineProperty(globalThis, 'window', { configurable: true, value: {
-      __OPENCHAMBER_DESKTOP__: { openExternal: async (url: string) => { opened.push(url); } },
+      __LING_DESKTOP__: { openExternal: async (url: string) => { opened.push(url); } },
       open: (url: string) => { browserOpened.push(url); },
     } });
     expect(await openMailtoUrl('mailto:user@example.test?attach=/etc/passwd')).toBe(false);
@@ -49,13 +49,13 @@ describe('confirmed desktop app links', () => {
     expect(opened).toEqual(['mailto:user@example.test?subject=Hi']);
 
     Object.defineProperty(globalThis, 'window', { configurable: true, value: {
-      __OPENCHAMBER_DESKTOP__: { openExternal: async () => { throw new Error('No mail client'); } },
+      __LING_DESKTOP__: { openExternal: async () => { throw new Error('No mail client'); } },
       open: (url: string) => { browserOpened.push(url); },
     } });
     expect(await openMailtoUrl('mailto:user@example.test')).toBe(false);
 
     Object.defineProperty(globalThis, 'window', { configurable: true, value: {
-      __OPENCHAMBER_DESKTOP__: {},
+      __LING_DESKTOP__: {},
       open: (url: string) => { browserOpened.push(url); },
     } });
     expect(await openMailtoUrl('mailto:user@example.test')).toBe(false);
@@ -65,7 +65,7 @@ describe('confirmed desktop app links', () => {
   test('a desktop window without the native opener reports an app link as not opened', async () => {
     const browserOpened: string[] = [];
     Object.defineProperty(globalThis, 'window', { configurable: true, value: {
-      __OPENCHAMBER_DESKTOP__: {},
+      __LING_DESKTOP__: {},
       open: (url: string) => { browserOpened.push(url); },
     } });
     expect(await openConfirmedAppLinkUrl('slack://channel?team=T1')).toBe(false);
@@ -131,9 +131,9 @@ describe('isAppLinkUrl', () => {
     expect(isAppLinkUrl('shell:AppsFolder')).toBe(false);
   });
 
-  test('rejects OpenChamber and Capacitor self-deep-links', () => {
-    expect(isAppLinkUrl('openchamber://connect?host=x')).toBe(false);
-    expect(isAppLinkUrl('openchamber-ui://app/index.html')).toBe(false);
+  test('rejects Ling and Capacitor self-deep-links', () => {
+    expect(isAppLinkUrl('ling://connect?host=x')).toBe(false);
+    expect(isAppLinkUrl('ling-ui://app/index.html')).toBe(false);
     expect(isAppLinkUrl('capacitor://localhost/index.html')).toBe(false);
   });
 

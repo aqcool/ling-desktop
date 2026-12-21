@@ -164,12 +164,12 @@ describe('settings runtime', () => {
       getDesktopNotifyEnabled: () => false,
       desktopNotifyPrefix: '',
       getUiNotificationClients: () => new Set(),
-      getOpenChamberEventClients: () => clients,
+      getLingEventClients: () => clients,
     });
     const app = express();
     app.use('/api', auth.requireAuth);
     registerScheduledTaskRoutes(app, {
-      getOpenChamberEventClients: () => clients,
+      getLingEventClients: () => clients,
       writeSseEvent: emitter.writeSseEvent,
     });
     const server = createServer(app);
@@ -182,19 +182,19 @@ describe('settings runtime', () => {
         const changes = await runtime.reconcileExternalSettings(properties);
         announced.push(...changes);
         for (const change of changes) {
-          for (const client of clients) emitter.writeSseEvent(client, { type: 'openchamber:settings-changed', properties: change });
+          for (const client of clients) emitter.writeSseEvent(client, { type: 'ling:settings-changed', properties: change });
         }
       } });
       await watch.ready;
       await new Promise((resolve) => server.listen(0, 'localhost', resolve));
       const base = `http://localhost:${server.address().port}`;
-      expect((await fetch(`${base}/api/openchamber/events`)).status).toBe(401);
-      const response = await fetch(`${base}/api/openchamber/events`, {
+      expect((await fetch(`${base}/api/ling/events`)).status).toBe(401);
+      const response = await fetch(`${base}/api/ling/events`, {
         headers: { Authorization: 'Bearer fixture-client' }, signal: abort.signal,
       });
       expect(response.status).toBe(200);
       const reader = response.body.getReader();
-      expect(new TextDecoder().decode((await reader.read()).value)).toContain('openchamber:event-stream-ready');
+      expect(new TextDecoder().decode((await reader.read()).value)).toContain('ling:event-stream-ready');
       const events = [];
       const collect = (async () => {
         while (true) {
@@ -244,8 +244,8 @@ describe('settings runtime', () => {
     const events = [];
     let watch;
     const retained = {
-      themeId: 'openchamber-dark', useSystemTheme: false, themeVariant: 'light',
-      lightThemeId: 'openchamber-light', darkThemeId: 'openchamber-dark',
+      themeId: 'ling-dark', useSystemTheme: false, themeVariant: 'light',
+      lightThemeId: 'ling-light', darkThemeId: 'ling-dark',
     };
     try {
       await runtime.persistSettings(retained);
@@ -1184,12 +1184,12 @@ describe('settings runtime', () => {
     }
   });
 
-  it('uses OpenChamber themes when a new install has no theme preferences', async () => {
+  it('uses Ling themes when a new install has no theme preferences', async () => {
     const { runtime, cleanup } = await createRuntime();
     try {
       await expect(runtime.readSettingsFromDiskMigrated()).resolves.toMatchObject({
-        lightThemeId: 'openchamber-light',
-        darkThemeId: 'openchamber-dark',
+        lightThemeId: 'ling-light',
+        darkThemeId: 'ling-dark',
       });
     } finally {
       await cleanup();
@@ -1641,7 +1641,7 @@ describe('settings runtime: preferences.json split', () => {
   it('seeds preferences.json from the profile keys of an existing settings.json and leaves that file intact', async () => {
     const { runtime, settingsFilePath, tempRoot, cleanup } = await createRuntime();
     try {
-      const legacy = { projects: [], fontSize: 110, themeId: 'openchamber-dark', desktopLanAccessEnabled: true };
+      const legacy = { projects: [], fontSize: 110, themeId: 'ling-dark', desktopLanAccessEnabled: true };
       await fsPromises.writeFile(settingsFilePath, JSON.stringify(legacy));
 
       const merged = await runtime.readSettingsFromDisk();
@@ -2253,8 +2253,8 @@ describe('settings runtime with the real sanitizer', () => {
       await fsPromises.mkdir(sharedDir, { recursive: true });
       await fsPromises.mkdir(localDir, { recursive: true });
 
-      const sharedSettingsPath = path.join(sharedDir, 'openchamber-settings.json');
-      const sharedPreferencesPath = path.join(sharedDir, 'openchamber-preferences.json');
+      const sharedSettingsPath = path.join(sharedDir, 'ling-settings.json');
+      const sharedPreferencesPath = path.join(sharedDir, 'ling-preferences.json');
       const localSettingsPath = path.join(localDir, 'settings.json');
       const localPreferencesPath = path.join(localDir, 'preferences.json');
       const settingsText = JSON.stringify({ themeVariant: 'light' });
@@ -2277,9 +2277,9 @@ describe('settings runtime with the real sanitizer', () => {
       }
 
       const oldTimestamp = Date.now() - 120_000;
-      const abandonedSettingsTemp = path.join(sharedDir, `openchamber-settings.json.tmp-2147483647-${oldTimestamp}-123e4567-e89b-42d3-a456-426614174000`);
-      const abandonedPreferencesTemp = path.join(sharedDir, `openchamber-preferences.json.tmp-2147483647-${oldTimestamp}-123e4567-e89b-42d3-a456-426614174111`);
-      const manualBackup = path.join(sharedDir, 'openchamber-settings.json.tmp-manual-backup');
+      const abandonedSettingsTemp = path.join(sharedDir, `ling-settings.json.tmp-2147483647-${oldTimestamp}-123e4567-e89b-42d3-a456-426614174000`);
+      const abandonedPreferencesTemp = path.join(sharedDir, `ling-preferences.json.tmp-2147483647-${oldTimestamp}-123e4567-e89b-42d3-a456-426614174111`);
+      const manualBackup = path.join(sharedDir, 'ling-settings.json.tmp-manual-backup');
       const wrongBasenameTemp = path.join(sharedDir, `settings.json.tmp-2147483647-${oldTimestamp}-123e4567-e89b-42d3-a456-426614174222`);
       await Promise.all([abandonedSettingsTemp, abandonedPreferencesTemp, manualBackup, wrongBasenameTemp].map((file) => fsPromises.writeFile(file, '{"broken": true}')));
       for (const file of [abandonedSettingsTemp, abandonedPreferencesTemp, manualBackup, wrongBasenameTemp]) {

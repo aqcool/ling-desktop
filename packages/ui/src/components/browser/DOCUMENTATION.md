@@ -140,7 +140,7 @@ Transcript and state messages require ordering, but microphone levels become sta
 
 ### Why overlay dictation has a narrower shortcut contract
 
-The overlay matches physical letter and digit keys in a single chord, so other shortcuts remain unavailable there. VS Code has no OpenChamber dictation server behind its bridge and exposes no annotation microphone.
+The overlay matches physical letter and digit keys in a single chord, so other shortcuts remain unavailable there. VS Code has no ling dictation server behind its bridge and exposes no annotation microphone.
 
 ### Why mobile Back uses a frame-history guard
 

@@ -5,7 +5,7 @@ description: Conecte provedores de IA, escolha modelos e configure agentes.
 
 # Provedores, Modelos e Agentes
 
-Antes de o OpenChamber poder fazer qualquer coisa, ele precisa de pelo menos um provedor de IA conectado. Esta página cobre conectar um provedor, escolher um modelo e personalizar agentes.
+Antes de o ling poder fazer qualquer coisa, ele precisa de pelo menos um provedor de IA conectado. Esta página cobre conectar um provedor, escolher um modelo e personalizar agentes.
 
 ## Conectar um provedor
 
@@ -13,7 +13,7 @@ Antes de o OpenChamber poder fazer qualquer coisa, ele precisa de pelo menos um 
 2. Abra o menu **Conectar provedor** e escolha um provedor que ainda não esteja conectado, ou escolha **Provedor personalizado** para um endpoint compatível com OpenAI.
 3. Faça login de uma de duas maneiras, dependendo do provedor:
    - **Chave de API** — cole sua chave e salve.
-   - **Login (device flow)** — o OpenChamber mostra um link e um código curto. Abra o link, insira o código e aprove. O OpenChamber conclui a conexão sozinho.
+   - **Login (device flow)** — o ling mostra um link e um código curto. Abra o link, insira o código e aprove. O ling conclui a conexão sozinho.
 
 ### Provedores personalizados
 
@@ -23,7 +23,7 @@ Para gateways, LLMs de universidades, Ollama, LiteLLM e APIs parecidas compatív
 2. Informe um ID do provedor, um nome de exibição, uma URL base (`http://` ou `https://`), uma chave de API (ou `{env:VAR_NAME}`) e pelo menos um ID/nome de modelo.
 3. Se quiser, liste os níveis de raciocínio de um modelo (por exemplo `low, medium, high`). Cada nível aparece no seletor de variantes do modelo no chat, igual aos provedores embutidos.
 4. Se quiser, adicione cabeçalhos de requisição. Para um gateway que exige TLS mútuo, adicione os caminhos do certificado de cliente e da chave privada em **Certificado de cliente** (OpenCode 2.3.0 ou mais recente); uma chave criptografada também precisa da senha dela, de preferência como `{env:VAR_NAME}`.
-5. Salve — o OpenChamber grava o bloco do provedor na configuração do OpenCode e guarda a chave na autenticação do OpenCode (chaves literais) ou registra uma referência `{env:VAR}`.
+5. Salve — o ling grava o bloco do provedor na configuração do OpenCode e guarda a chave na autenticação do OpenCode (chaves literais) ou registra uma referência `{env:VAR}`.
 6. Para alterar um provedor personalizado existente, abra-o e escolha **Editar**.
 
 Provedores personalizados precisam de uma chave de API ou de `{env:VAR_NAME}` antes de aparecerem como totalmente conectados. Sem credenciais, os modelos podem aparecer, mas as chamadas no chat vão falhar.
@@ -54,7 +54,7 @@ Um agente é uma configuração nomeada — um modelo, uma personalidade e o que
 
 ## Onde ficam seus logins
 
-Os logins de provedores são armazenados pelo OpenCode, não pelo OpenChamber, então são compartilhados com a CLI do OpenCode. Se você definir o mesmo provedor em mais de um lugar, a configuração mais específica vence: uma configuração por projeto sobrescreve a sua pessoal.
+Os logins de provedores são armazenados pelo OpenCode, não pelo ling, então são compartilhados com a CLI do OpenCode. Se você definir o mesmo provedor em mais de um lugar, a configuração mais específica vence: uma configuração por projeto sobrescreve a sua pessoal.
 
 ## Relacionado
 

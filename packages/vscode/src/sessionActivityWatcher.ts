@@ -76,7 +76,7 @@ const setSessionActivityPhase = (sessionId: string, phase: ActivityPhase, starte
   });
 
   chatViewProvider?.postMessage({
-    type: 'openchamber:session-activity',
+    type: 'ling:session-activity',
     properties: {
       sessionId,
       phase,
@@ -89,7 +89,7 @@ const setSessionActivityPhase = (sessionId: string, phase: ActivityPhase, starte
       if (now?.phase === 'cooldown') {
         sessionActivityPhases.set(sessionId, { phase: 'idle', updatedAt: Date.now() });
         chatViewProvider?.postMessage({
-          type: 'openchamber:session-activity',
+          type: 'ling:session-activity',
           properties: {
             sessionId,
             phase: 'idle',

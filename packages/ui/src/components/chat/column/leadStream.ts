@@ -5,7 +5,7 @@ import { mayHaveReplyBlock } from '@/lib/leadConversation';
 import { isPartAppend } from '@/sync/part-appends';
 
 const page = (part: Part) => part.type === 'tool' && part.state.status !== 'pending'
-    && (renderedPage(part.tool, part.state) !== null || scriptCards(part).some((card) => card.tool === 'openchamber_render'));
+    && (renderedPage(part.tool, part.state) !== null || scriptCards(part).some((card) => card.tool === 'ling_render'));
 const closingLine = /^ {0,3}(?:`{3,}|~{3,})[ \t]*$/;
 
 function changedBlock(before: Part, after: Part) {

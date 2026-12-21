@@ -41,7 +41,7 @@ const compaction: Extract<Message, { role: 'compaction' }> = {
     model: { id: 'model', providerID: 'provider' },
 };
 const user: ChatMessageEntry = {
-    info: { id: 'prompt', role: 'user', sessionID, time, metadata: { openchamber: { promptedBy: { sessionID: 'child', title: 'Saved title' } } } },
+    info: { id: 'prompt', role: 'user', sessionID, time, metadata: { ling: { promptedBy: { sessionID: 'child', title: 'Saved title' } } } },
     parts: [{ type: 'text', id: 'text', sessionID, messageID: 'prompt', text: 'Read **this**.' }],
 };
 const subagent = synthetic('subagent', { source: 'subagent', childID: 'child', state: 'completed', agent: 'explore' });
@@ -68,20 +68,20 @@ const cases: [string, Message][] = [
     ['subagent run', subagent],
     ['running subagent', { ...subagent, id: 'subagent-run:child', metadata: { ...subagent.metadata, state: 'running' } }],
     ['called subagent', called],
-    ['dispatched session', synthetic('dispatched', { source: 'openchamber-session', sessionID: 'child', state: 'error', title: '  Build report  ' })],
-    ['untitled dispatched session', synthetic('dispatched', { source: 'openchamber-session', sessionID: 'child', state: 'cancelled' })],
-    ...(['completed', 'failed', 'stopped', 'declined'] as const).map((state): [string, Message] => [`workflow ${state}`, synthetic('workflow', { source: 'openchamber-workflow', runId: 'run', name: 'Review', state })]),
-    ['share answer', synthetic('share', { source: 'openchamber-share-answer', callId: 'call', recipientId: 'recipient', label: 'Review', title: 'Fallback' }, 'Summary: "A short answer"')],
+    ['dispatched session', synthetic('dispatched', { source: 'ling-session', sessionID: 'child', state: 'error', title: '  Build report  ' })],
+    ['untitled dispatched session', synthetic('dispatched', { source: 'ling-session', sessionID: 'child', state: 'cancelled' })],
+    ...(['completed', 'failed', 'stopped', 'declined'] as const).map((state): [string, Message] => [`workflow ${state}`, synthetic('workflow', { source: 'ling-workflow', runId: 'run', name: 'Review', state })]),
+    ['share answer', synthetic('share', { source: 'ling-share-answer', callId: 'call', recipientId: 'recipient', label: 'Review', title: 'Fallback' }, 'Summary: "A short answer"')],
     ['plugin', synthetic('plugin')],
     ['restart', synthetic('restart', { notice: 'restart' })],
     ['command failed', synthetic('command', { source: 'shell', state: 'error' })],
     ['moved', { id: 'moved', role: 'system', sessionID, time, text: 'Working directory: /project/work', metadata: { notice: 'instructions', instructionSources: ['core/environment'] } }],
-    ['pull request', synthetic('pr', { source: 'openchamber-pr-watch', url: 'https://github.com/example/repo/pull/42', events: ['checks-failed'], failedChecks: ['CI'] }, '<openchamber-pull-request number="42">')],
-    ['extension wait', synthetic('wait', { source: 'openchamber-wait', subject: 'Quota', outcome: 'ended', summary: 'Quota reset' })],
-    ['timer', synthetic('timer', { source: 'openchamber-wait', subject: 'Timer', outcome: 'fired', summary: '', extension: null, type: 'timer', minutes: 2 })],
-    ['page answer', synthetic('page', { source: 'openchamber-page-answer', title: 'Review', outcome: 'answered' }, '{"summary":"Approved"}')],
-    ['lead answer', synthetic('lead', { openchamberLeadAnswer: { question: 'Which license?', answer: 'MIT' } })],
-    ['lead handover', synthetic('lead', { source: 'openchamber-lead-handover', title: 'Review' })],
+    ['pull request', synthetic('pr', { source: 'ling-pr-watch', url: 'https://github.com/example/repo/pull/42', events: ['checks-failed'], failedChecks: ['CI'] }, '<ling-pull-request number="42">')],
+    ['extension wait', synthetic('wait', { source: 'ling-wait', subject: 'Quota', outcome: 'ended', summary: 'Quota reset' })],
+    ['timer', synthetic('timer', { source: 'ling-wait', subject: 'Timer', outcome: 'fired', summary: '', extension: null, type: 'timer', minutes: 2 })],
+    ['page answer', synthetic('page', { source: 'ling-page-answer', title: 'Review', outcome: 'answered' }, '{"summary":"Approved"}')],
+    ['lead answer', synthetic('lead', { lingLeadAnswer: { question: 'Which license?', answer: 'MIT' } })],
+    ['lead handover', synthetic('lead', { source: 'ling-lead-handover', title: 'Review' })],
     ['hidden record', { ...synthetic('hidden'), description: 'ACP embedded context' }],
 ];
 
@@ -250,7 +250,7 @@ for (const { label, status, output, truncated, shown, hidden } of [
 }
 
 const dispatchedResult = (origin: typeof STUDIO | undefined, chosenByAuto: boolean) => synthetic('dispatched', {
-    source: 'openchamber-session', sessionID: 'child', state: 'completed', title: 'README heading',
+    source: 'ling-session', sessionID: 'child', state: 'completed', title: 'README heading',
     ...(origin ? { origin } : {}), ...(chosenByAuto ? { chosenByAuto } : {}),
 });
 

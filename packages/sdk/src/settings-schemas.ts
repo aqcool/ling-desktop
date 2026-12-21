@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { GUEST_SETTING_VALUE_MAX } from './contract.ts';
-import { PANEL_ID, type OpenChamberContributes } from './manifest.ts';
+import { PANEL_ID, type LingContributes } from './manifest.ts';
 
 export const integrationSettingSchema = z.object({
   id: z.string().trim().regex(PANEL_ID),
@@ -36,7 +36,7 @@ export const guestSettingsSectionsSchema = z.array(z.object({
   return ids.length <= 64 && ids.length === new Set(ids).size;
 }, { message: 'Declare at most 64 fields with unique ids across sections.' });
 
-export const checkSettingIds = (contributes: Pick<OpenChamberContributes, 'settings' | 'integration'>, ctx: z.RefinementCtx) => {
+export const checkSettingIds = (contributes: Pick<LingContributes, 'settings' | 'integration'>, ctx: z.RefinementCtx) => {
   const integrationIds = new Set(contributes.integration?.settings?.map((field) => field.id));
   if (contributes.settings?.some((section) => section.fields.some((field) => integrationIds.has(field.id)))) {
     ctx.addIssue({ code: 'custom', path: ['settings'], message: 'Field ids must differ from integration.settings ids.' });

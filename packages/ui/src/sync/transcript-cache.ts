@@ -6,7 +6,7 @@ import { compactHistoryPart, historyPartImageBytes } from "@/lib/opencode/histor
 
 export type CachedTranscriptRecord = { info: Message; parts: Part[] }
 
-const DATABASE = "openchamber-transcripts"
+const DATABASE = "ling-transcripts"
 const DATABASE_VERSION = 1
 const STORE = "transcripts"
 const SAVED_AT_INDEX = "savedAt"

@@ -27,9 +27,9 @@ describe('wait presentation', () => {
     expect(timerMinutesLeft({ source: 'kit/deploy', title: 'Deploy', startedAt: 0 }, 0)).toBeUndefined();
   });
 
-  test('names the extension only for an extension\'s wait, never OpenChamber for its own', () => {
+  test('names the extension only for an extension\'s wait, never Ling for its own', () => {
     expect(waitOrigin({ source: 'kit/deploy', title: 'Deploy', extension: 'Deploy Kit' })).toBe('Deploy Kit');
-    expect(waitOrigin({ source: 'timer', title: 'Timer', extension: 'OpenChamber' })).toBeUndefined();
-    expect(waitOrigin({ source: 'pr', title: '#7', extension: 'OpenChamber' })).toBeUndefined();
+    expect(waitOrigin({ source: 'timer', title: 'Timer', extension: 'Ling' })).toBeUndefined();
+    expect(waitOrigin({ source: 'pr', title: '#7', extension: 'Ling' })).toBeUndefined();
   });
 });

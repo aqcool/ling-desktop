@@ -41,8 +41,6 @@ interface UpdateDialogProps {
   runtimeType?: 'desktop' | 'web' | 'vscode' | 'mobile' | null;
 }
 
-const GITHUB_RELEASES_URL = 'https://github.com/openchamber/openchamber/releases';
-
 type NotesGroup = { heading: string; bullets: string[] };
 
 type ChangelogSection = {
@@ -169,21 +167,19 @@ export const UpdateDialog: React.FC<UpdateDialogProps> = ({
   const [unwritableDirectory, setUnwritableDirectory] = useState<string | null>(null);
   const [stillRunningVersion, setStillRunningVersion] = useState<string | null>(null);
 
-  const releaseUrl = info?.version
-    ? (info.releaseUrl || `${GITHUB_RELEASES_URL}/tag/${parseCanaryVersion(info.version) ? 'canary' : `v${info.version}`}`)
-    : GITHUB_RELEASES_URL;
+  const releaseUrl = info?.releaseUrl;
+  const mobileUpdateUrl = info?.downloadUrl || releaseUrl;
   const describeChangeCount = (groups: NotesGroup[]) => {
     const count = groups.reduce((total, group) => total + group.bullets.length, 0);
-    return count === 1 ? t('updateDialog.changelog.changeCountSingle') : t('updateDialog.changelog.changeCountPlural', { count });
+    return t(count === 1 ? 'updateDialog.changelog.changeCountSingle' : 'updateDialog.changelog.changeCountPlural', { count });
   };
   const bothCanary = Boolean(parseCanaryVersion(info?.currentVersion) && parseCanaryVersion(info?.version));
-  const describeVersion = (version: string, beside: string | undefined) => {
+  const describeVersion = (version: string, beside?: string | null) => {
     const canary = parseCanaryVersion(version);
     if (!canary) return version;
     const values = { version: canary.release, date: formatCanaryBuild(canary, getCurrentIntlLocale(), parseCanaryVersion(beside)) };
-    return bothCanary ? t('updateDialog.canary.build', values) : t('updateDialog.canary.version', values);
+    return t(bothCanary ? 'updateDialog.canary.build' : 'updateDialog.canary.version', values);
   };
-  const mobileUpdateUrl = info?.downloadUrl || releaseUrl;
 
   const progressPercent = updateProgressPercent(progress);
   const offersIdleInstall = runtimeType === 'desktop';
@@ -197,7 +193,7 @@ export const UpdateDialog: React.FC<UpdateDialogProps> = ({
   const desktopHostInstall = isWebRuntime && info?.installBlocked === 'desktop-host';
   const needsNewerOpenCode = isWebRuntime && info?.installBlocked === 'opencode-version';
   const isMobileRuntime = runtimeType === 'mobile';
-  const updateCommand = unwritableDirectory ? 'sudo openchamber update' : (info?.updateCommand || 'openchamber update');
+  const updateCommand = unwritableDirectory ? 'sudo ling update' : (info?.updateCommand || 'ling update');
 
   useEffect(() => {
     if (!open) {
@@ -254,7 +250,7 @@ export const UpdateDialog: React.FC<UpdateDialogProps> = ({
   }, [info?.currentVersion, t]);
 
   const handleMobileUpdate = useCallback(() => {
-    void handleOpenExternal(mobileUpdateUrl);
+    if (mobileUpdateUrl) void handleOpenExternal(mobileUpdateUrl);
   }, [handleOpenExternal, mobileUpdateUrl]);
 
   const isWebUpdating = webUpdateState !== 'idle' && webUpdateState !== 'error' && webUpdateState !== 'failed';
@@ -488,7 +484,7 @@ export const UpdateDialog: React.FC<UpdateDialogProps> = ({
         </div>
 
         <div className="mt-4 flex items-center justify-between gap-4">
-          <a
+          {releaseUrl && <a
             href={releaseUrl}
             target="_blank"
             rel="noopener noreferrer"
@@ -496,7 +492,7 @@ export const UpdateDialog: React.FC<UpdateDialogProps> = ({
           >
             <Icon name="external-link" className="h-4 w-4" />
             GitHub
-          </a>
+          </a>}
 
           <div className="flex-1 flex flex-wrap items-center justify-end gap-2">
             {!isWebRuntime && !isMobileRuntime && !downloaded && !downloading && !idleQueued && (
@@ -566,7 +562,7 @@ export const UpdateDialog: React.FC<UpdateDialogProps> = ({
               </button>
             )}
 
-            {isMobileRuntime && (
+            {isMobileRuntime && mobileUpdateUrl && (
               <Button
                 onClick={handleMobileUpdate}
                 size="default"

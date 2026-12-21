@@ -55,7 +55,7 @@ const formatModelsOutput = (settings: ModelSettingsInput = {}) => {
 
 async function modelsCommand(options: Partial<CliOptions> = {}, action = 'show') {
   if (action === 'help') {
-    process.stdout.write(`OpenChamber Models Commands\n\nUSAGE:\n  openchamber models [OPTIONS]\n\nOUTPUT OPTIONS:\n  -p, --port <port>       OpenChamber server port\n  --json                  Output machine-readable JSON\n`);
+    process.stdout.write(`ling Models Commands\n\nUSAGE:\n  ling models [OPTIONS]\n\nOUTPUT OPTIONS:\n  -p, --port <port>       ling server port\n  --json                  Output machine-readable JSON\n`);
     return;
   }
   if (action !== 'show') {

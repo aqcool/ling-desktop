@@ -8,7 +8,7 @@ import type { ReceivedPageItem } from '@/lib/received-pages/api';
 
 import { useSharedPagesFeeds } from '@/hooks/useSharedPagesFeeds';
 
-import { OpenChamberBadge } from '../accountBadges';
+import { LingBadge } from '../accountBadges';
 import { reloadReceivedPages, useReceivedPagesStore } from './receivedPagesStore';
 import { receivedStatusLook } from './status';
 
@@ -65,7 +65,7 @@ export function ReceivedPageRow({ page, onOpen }: { page: ReceivedPageItem; onOp
           {page.via === 'account' && page.sender ? (
             <>
               <span dir="auto" className="min-w-0 shrink truncate">{page.sender.label}</span>
-              <OpenChamberBadge />
+              <LingBadge />
             </>
           ) : <span dir="ltr" className="min-w-0 shrink truncate">{page.host}</span>}
         </span>

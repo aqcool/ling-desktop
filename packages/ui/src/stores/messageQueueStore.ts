@@ -873,7 +873,7 @@ export const useMessageQueueStore = create<MessageQueueStore>()(
 flushedQueues = useMessageQueueStore.getState().queuedMessages;
 
 export const messageQueueUpdatedEventSchema = z.object({
-    type: z.literal('openchamber:message-queue.updated'),
+    type: z.literal('ling:message-queue.updated'),
     properties: z.object({ revision: z.number(), session: serverSessionSchema, spaceId: z.string().optional(), nodeId: z.string().optional() }),
 });
 

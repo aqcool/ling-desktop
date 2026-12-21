@@ -16,8 +16,8 @@
     "allowImportingTsExtensions": true,
     "resolveJsonModule": true,
     "paths": {
-      "@openchamber/ui/*": ["./packages/ui/src/*"],
-      "@openchamber/web/*": ["./packages/web/src/*"]
+      "@ling/ui/*": ["./packages/ui/src/*"],
+      "@ling/web/*": ["./packages/web/src/*"]
     }
   }
 }

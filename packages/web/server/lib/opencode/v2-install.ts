@@ -118,7 +118,7 @@ export const installOpenCodeV2 = async ({
   const binaryNames: [string, ...string[]] = windows ? ['opencode.exe'] : ['opencode', 'opencode2'];
   const directory = path.join(homeDirectory, '.opencode', 'bin');
   await fs.mkdir(directory, { recursive: true });
-  const lock = path.join(directory, '.openchamber-install');
+  const lock = path.join(directory, '.ling-install');
   await fs.mkdir(lock).catch(() => { throw new Error('Another OpenCode installation is already in progress.'); });
   const snapshots = [];
   let started = false;
@@ -155,7 +155,7 @@ export const installOpenCodeV2 = async ({
         }
       } catch {
         cleanup = false;
-        throw new Error('Could not restore the previous OpenCode installation. The backup remains in .opencode/bin/.openchamber-install.');
+        throw new Error('Could not restore the previous OpenCode installation. The backup remains in .opencode/bin/.ling-install.');
       }
     }
     throw error;

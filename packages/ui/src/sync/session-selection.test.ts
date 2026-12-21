@@ -388,6 +388,28 @@ describe("send model selection", () => {
     expect(selection).toEqual({ model: undefined, agent: undefined })
   })
 
+  test("only sends carrying a composer callback bind their actual optimistic prompt", async () => {
+    const wasConnected = useConfigStore.getState().isConnected
+    useConfigStore.setState({ isConnected: true })
+    setActionRefs(manager, () => DIRECTORY)
+    setOptimisticRefs(() => {}, () => {})
+    const observed: string[][] = []
+    const send = spyOn(opencodeClient, "sendMessage").mockImplementation(async (params) => {
+      await params.beforeSend?.()
+      return params.messageId ?? ""
+    })
+    try {
+      const options = { runtimeKey: getRuntimeKey(), sessionId: SESSION_ID, directory: DIRECTORY, content: "Work", providerID: MODEL.providerID, modelID: MODEL.id }
+      await routeMessage(options)
+      await routeMessage({ ...options, beforePrompt: async (id, message) => { observed.push([id, message]) } })
+      expect(send.mock.calls).toHaveLength(2)
+      expect(observed).toEqual([[SESSION_ID, send.mock.calls[1]?.[0].messageId]])
+    } finally {
+      send.mockRestore()
+      useConfigStore.setState({ isConnected: wasConnected })
+    }
+  })
+
   test("a send in a drifted session switches the server's model before the prompt (#6501)", async () => {
     const wasConnected = useConfigStore.getState().isConnected
     useConfigStore.setState({ isConnected: true })

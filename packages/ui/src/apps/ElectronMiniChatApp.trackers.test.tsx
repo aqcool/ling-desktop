@@ -141,7 +141,7 @@ test('a tracker site disconnected in the main window leaves the Mini Chat compos
 
     sites = [SITE_B];
     await act(async () => {
-      for (const source of EventSourceFixture.instances) source.emit('openchamber:tracker-providers-changed');
+      for (const source of EventSourceFixture.instances) source.emit('ling:tracker-providers-changed');
     });
     expect(content.textContent).toContain(URL_A);
     expect(content.textContent).not.toContain(URL_B);

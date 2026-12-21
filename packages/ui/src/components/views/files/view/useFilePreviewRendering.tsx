@@ -72,7 +72,10 @@ export function useFilePreviewRendering({ draft, editor, fileComments, fileDocum
       },
       onDelete: deleteDraft,
     });
-  }, [cancel, commentText, deleteDraft, editingDraftId, filesLineDrafts, handleSaveComment, isDragging, lineSelection, selectedFile?.path, setCommentText, startEdit]);
+  }, [
+    cancel, commentText, deleteDraft, editingDraftId, filesLineDrafts, handleSaveComment, isDragging, lineSelection,
+    selectedFile?.path, setCommentText, startEdit, setLineSelection,
+  ]);
 
   const mainViewVirtualizer = useFileViewVirtualizer();
   const previewReady = !fileLoading && !fileError && loadedFilePath === selectedFilePath;
@@ -95,7 +98,7 @@ export function useFilePreviewRendering({ draft, editor, fileComments, fileDocum
     markdownPreviewRef.current = node;
     mdPreviewContainerRef.current = node;
     setMainMarkdownScroll(node);
-  }, [setMainMarkdownScroll]);
+  }, [setMainMarkdownScroll, markdownPreviewRef, mdPreviewContainerRef]);
   const openLinkedFile = React.useCallback((absolutePath: string) => {
     if (!panelRoot) return;
     useUIStore.getState().openContextFile(panelRoot, absolutePath);

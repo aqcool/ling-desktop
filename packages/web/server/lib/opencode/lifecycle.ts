@@ -162,19 +162,19 @@ const parsePositiveInt = (value: string | undefined, fallback: number) => {
   return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
 };
 
-const HEALTH_CHECK_TIMEOUT_MS = parsePositiveInt(process.env.OPENCHAMBER_OPENCODE_HEALTH_TIMEOUT_MS, 5000);
+const HEALTH_CHECK_TIMEOUT_MS = parsePositiveInt(process.env.LING_OPENCODE_HEALTH_TIMEOUT_MS, 5000);
 const HEALTH_CHECK_MAX_CONSECUTIVE_FAILURES = parsePositiveInt(
-  process.env.OPENCHAMBER_OPENCODE_HEALTH_CONSECUTIVE_FAILURES,
+  process.env.LING_OPENCODE_HEALTH_CONSECUTIVE_FAILURES,
   20
 );
-const HEALTH_CHECK_INTERVAL_OVERRIDE_MS = parsePositiveInt(process.env.OPENCHAMBER_OPENCODE_HEALTH_INTERVAL_MS, 0);
-const HEALTH_CHECK_RESULT_CACHE_MS = parsePositiveInt(process.env.OPENCHAMBER_OPENCODE_HEALTH_CACHE_MS, 750);
+const HEALTH_CHECK_INTERVAL_OVERRIDE_MS = parsePositiveInt(process.env.LING_OPENCODE_HEALTH_INTERVAL_MS, 0);
+const HEALTH_CHECK_RESULT_CACHE_MS = parsePositiveInt(process.env.LING_OPENCODE_HEALTH_CACHE_MS, 750);
 const EXTERNAL_READINESS_RECHECK_MS = 5_000;
 const OPENCODE_HEALTH_PATH = '/api/info';
 const OPENCODE_REQUIRED_MAJOR_VERSION = 2;
 
 const OPENCODE_VERSION_REQUIREMENT_DETAIL =
-  `OpenChamber requires OpenCode ${OPENCODE_REQUIRED_MAJOR_VERSION}.x`;
+  `ling requires OpenCode ${OPENCODE_REQUIRED_MAJOR_VERSION}.x`;
 
 const classifyOpenCodeVersion = (version: string | undefined): { ok: true } | { ok: false; detail: string } => {
   if (version === undefined) return { ok: true };
@@ -183,7 +183,7 @@ const classifyOpenCodeVersion = (version: string | undefined): { ok: true } | { 
   if (Number(match[1]) >= OPENCODE_REQUIRED_MAJOR_VERSION) return { ok: true };
   return {
     ok: false,
-    detail: `${OPENCODE_VERSION_REQUIREMENT_DETAIL}, found ${version.trim()}. Update OpenCode and start OpenChamber again.`,
+    detail: `${OPENCODE_VERSION_REQUIREMENT_DETAIL}, found ${version.trim()}. Update OpenCode and start ling again.`,
   };
 };
 const WARMUP_DIRECTORY_LIMIT = 1;
@@ -348,7 +348,7 @@ export const createOpenCodeLifecycleRuntime = (deps: OpenCodeLifecycleDependenci
   const createManagedOpenCodeServerProcess = async ({ resolvedBinary, hostname, port, timeout, cwd, env: processEnv, shellEnvKeysCount = 0, attempt }: ManagedOpenCodeServerOptions) => {
     const sourceBinary = (resolvedBinary || process.env.OPENCODE_BINARY || 'opencode').trim() || 'opencode';
     const stdinLease = process.platform === 'win32';
-    const darwinStandalone = process.platform === 'darwin' && process.env.OPENCHAMBER_RUNTIME !== 'desktop'
+    const darwinStandalone = process.platform === 'darwin' && process.env.LING_RUNTIME !== 'desktop'
       && !managedProcessRegistry?.supportsRecovery;
 
     if (process.platform === 'win32' && state.useWslForOpencode) {
@@ -422,11 +422,11 @@ export const createOpenCodeLifecycleRuntime = (deps: OpenCodeLifecycleDependenci
       ownerPid: process.pid,
       port,
       binary,
-      runtime: process.env.OPENCHAMBER_RUNTIME || 'web',
+      runtime: process.env.LING_RUNTIME || 'web',
       launchFingerprint,
       appVersion: managedAdoption?.appVersion,
       instanceId: managedAdoption?.instanceId,
-      callbackUrl: processEnv.OPENCHAMBER_AGENT_TOOL_URL,
+      callbackUrl: processEnv.LING_AGENT_TOOL_URL,
       darwinLease,
       darwinDirect,
     }).catch(() => {
@@ -666,8 +666,8 @@ export const createOpenCodeLifecycleRuntime = (deps: OpenCodeLifecycleDependenci
     const managedOpenCodeEnv = await getManagedOpenCodeEnv();
     const userEnvironment = getUserEnvironment();
     const inheritedEnv = overlayEnvironment(dropOverriddenProxyVariables({ ...shellEnv, ...process.env, PATH: envPath }, userEnvironment), userEnvironment);
-    delete inheritedEnv.OPENCHAMBER_PLUGIN_KEY_FILE;
-    delete inheritedEnv.OPENCHAMBER_PLUGIN_SECRETS_DIR;
+    delete inheritedEnv.LING_PLUGIN_KEY_FILE;
+    delete inheritedEnv.LING_PLUGIN_SECRETS_DIR;
     const processEnv = stripAppImageLauncherEnv(stripAppImageArgv0Leak(prepareManagedOpenCodeEnv(assignInjectedEnv(
       { ...inheritedEnv },
       {
@@ -677,6 +677,10 @@ export const createOpenCodeLifecycleRuntime = (deps: OpenCodeLifecycleDependenci
         OPENCODE_SERVER_PASSWORD: password ?? undefined,
       },
     ))));
+    const flags = processEnv.OPENCODE_FLAGS;
+    if (!flags?.split(',').some((flag) => /^-?todo$/.test(flag.trim()))) {
+      processEnv.OPENCODE_FLAGS = flags ? `${flags},todo` : 'todo';
+    }
     if (managedProcessRegistry?.supportsRecovery) assignInjectedEnv(processEnv, { [managedUserEnvironmentKeyList]: managedLaunchEnvironmentKeys(processEnv, userEnvironment) });
     return { processEnv, inheritedEnv, shellEnvKeysCount: Object.keys(shellEnv).length };
   };
@@ -1189,7 +1193,7 @@ export const createOpenCodeLifecycleRuntime = (deps: OpenCodeLifecycleDependenci
         env.ENV_CONFIGURED_OPENCODE_HOST?.origin,
       ))) {
         const label = env.ENV_CONFIGURED_OPENCODE_HOST ? env.ENV_CONFIGURED_OPENCODE_HOST.origin : `http://localhost:${env.ENV_EFFECTIVE_PORT}`;
-        console.warn(`OpenCode ${unsupportedExternalVersion} at ${label} is not supported by this OpenChamber`);
+        console.warn(`OpenCode ${unsupportedExternalVersion} at ${label} is not supported by this version of ling`);
         state.openCodeBaseUrl = env.ENV_CONFIGURED_OPENCODE_HOST?.origin ?? null;
         setOpenCodePort(env.ENV_EFFECTIVE_PORT);
         state.isExternalOpenCode = true;

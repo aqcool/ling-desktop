@@ -171,7 +171,7 @@ let scratch;
 
 const build = () => {
   built ??= (async () => {
-    scratch = await mkdtemp(join(tmpdir(), 'openchamber-picture-bytes-'));
+    scratch = await mkdtemp(join(tmpdir(), 'ling-picture-bytes-'));
     const mainPath = join(scratch, 'main.swift');
     const binary = join(scratch, 'picture-bytes');
     await writeFile(mainPath, main);

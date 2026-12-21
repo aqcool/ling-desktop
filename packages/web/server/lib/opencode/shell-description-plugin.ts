@@ -1,4 +1,4 @@
-const PLUGIN_ID = 'openchamber-shell-description';
+const PLUGIN_ID = 'ling-shell-description';
 
 const PLUGIN_PACKAGE_JSON = `${JSON.stringify({
   name: PLUGIN_ID,

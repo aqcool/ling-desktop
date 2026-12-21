@@ -1,5 +1,5 @@
 #!/bin/sh
-exec node --input-type=module - "${1:-/home/openchamber/.openchamber-container-server}" <<'JS'
+exec node --input-type=module - "${1:-/home/ling/.ling-container-server}" <<'JS'
 import { readFileSync } from 'node:fs';
 import { get } from 'node:http';
 

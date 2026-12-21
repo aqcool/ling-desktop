@@ -10,7 +10,7 @@ The diff is the source of truth: read it with `git diff` (against the base the c
 
 Review by reading only. Run nothing: no tests, type-checks, lint, builds, scripts, dev servers or browsers. The author already ran the checks, and running them again doubles the load on a laptop that other sessions share, for no new information. A finding stands on a trace through the code.
 
-Scope the pass per [Answering Review Findings](../../.agents/skills/openchamber-change-discipline/SKILL.md#answering-review-findings). Report only the few findings that matter, most severe first. For each, give `severity | evidence | file:line`, then the user action, cause and consequence.
+Scope the pass per [Answering Review Findings](../../.agents/skills/ling-change-discipline/SKILL.md#answering-review-findings). Report only the few findings that matter, most severe first. For each, give `severity | evidence | file:line`, then the user action, cause and consequence.
 
 - Severity: `data loss/corruption`, `wrong target`, `secret leak`, `policy bypass`, `crash/hang`, or `minor`.
 - Evidence: `verified (traced)` or `plausible`. Cite the trace, or name the missing link. Report a multi-window race only with a concrete sequence of actions a user takes.

@@ -35,7 +35,7 @@ export function ReplyUiBlock({ code, originalSource, complete, reply, directory 
   const answered = useUiBlockReplyAnswer(target);
   const runtimeKey = React.useSyncExternalStore(subscribeRuntimeEndpointChanged, getRuntimeKey, getRuntimeKey);
   const draftKey = target && complete
-    ? `oc.ui-block.reply-draft.v1:${JSON.stringify([runtimeKey, target.directory, target.sessionId, target.messageId, target.block])}`
+    ? `ling.ui-block.reply-draft.v1:${JSON.stringify([runtimeKey, target.directory, target.sessionId, target.messageId, target.block])}`
     : undefined;
   const draft = React.useMemo(() => draftKey ? {
     load: () => loadDraft(draftKey),

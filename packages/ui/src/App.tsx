@@ -219,7 +219,7 @@ function App({ apis }: AppProps) {
   React.useEffect(() => {
     markStartupTrace('App:mounted');
     if (startupTraceEnabled()) {
-      console.info('[startup-trace] enabled. Run console.table(window.__OPENCHAMBER_STARTUP_TRACE__) after startup.');
+      console.info('[startup-trace] enabled. Run console.table(window.__LING_STARTUP_TRACE__) after startup.');
     }
   }, []);
 
@@ -520,7 +520,7 @@ function App({ apis }: AppProps) {
       void openSessionForNotice(sessionId, { directory, messageId, requireKnownSession: detail?.requireKnownSession === true });
     };
 
-    window.addEventListener('openchamber:open-session', handler as EventListener);
+    window.addEventListener('ling:open-session', handler as EventListener);
     // A link that launched the app arrived before this listener existed; the
     // desktop shell keeps it until the window asks. Taking is one-shot, so a
     // cleanup must not drop links already taken (Strict Mode re-runs this).
@@ -531,7 +531,7 @@ function App({ apis }: AppProps) {
         else void openSessionLink(link.sessionId, link.messageId);
       }
     });
-    return () => window.removeEventListener('openchamber:open-session', handler as EventListener);
+    return () => window.removeEventListener('ling:open-session', handler as EventListener);
   }, []);
 
   // Host work the desktop shell queued (a confirmed pairing link, a relay host
@@ -548,9 +548,9 @@ function App({ apis }: AppProps) {
             : t('onboarding.remoteConnection.errors.failedToSaveConnection'));
       });
     };
-    window.addEventListener('openchamber:host-actions-ready', run);
+    window.addEventListener('ling:host-actions-ready', run);
     run();
-    return () => window.removeEventListener('openchamber:host-actions-ready', run);
+    return () => window.removeEventListener('ling:host-actions-ready', run);
   }, [t]);
 
   // Launch continuity: reopen the session that was open when the app last
@@ -603,8 +603,8 @@ function App({ apis }: AppProps) {
         ...getMiniChatRuntimeArgs(),
       });
     };
-    window.addEventListener('openchamber:open-mini-chat', onOpenMiniChat);
-    return () => window.removeEventListener('openchamber:open-mini-chat', onOpenMiniChat);
+    window.addEventListener('ling:open-mini-chat', onOpenMiniChat);
+    return () => window.removeEventListener('ling:open-mini-chat', onOpenMiniChat);
   }, []);
 
   // When the window regains focus, mark the currently-selected session as seen.
@@ -642,8 +642,8 @@ function App({ apis }: AppProps) {
       });
     };
 
-    window.addEventListener('openchamber:open-draft-session', handler as EventListener);
-    return () => window.removeEventListener('openchamber:open-draft-session', handler as EventListener);
+    window.addEventListener('ling:open-draft-session', handler as EventListener);
+    return () => window.removeEventListener('ling:open-draft-session', handler as EventListener);
   }, []);
 
   React.useEffect(() => {
@@ -651,8 +651,8 @@ function App({ apis }: AppProps) {
     if (!isInitialized || isSwitchingDirectory) return;
     if (appReadyDispatchedRef.current) return;
     appReadyDispatchedRef.current = true;
-    (window as unknown as { __openchamberAppReady?: boolean }).__openchamberAppReady = true;
-    window.dispatchEvent(new Event('openchamber:app-ready'));
+    (window as unknown as { __lingAppReady?: boolean }).__lingAppReady = true;
+    window.dispatchEvent(new Event('ling:app-ready'));
   }, [isInitialized, isSwitchingDirectory]);
 
   // useEventStream replaced by SyncProvider + SyncBridge
@@ -699,8 +699,8 @@ function App({ apis }: AppProps) {
   // Palette-only action: the memory debug panel has no keyboard shortcut.
   React.useEffect(() => {
     const handleToggle = () => setShowMemoryDebug((previous) => !previous);
-    window.addEventListener('openchamber:memory-debug-toggle', handleToggle);
-    return () => window.removeEventListener('openchamber:memory-debug-toggle', handleToggle);
+    window.addEventListener('ling:memory-debug-toggle', handleToggle);
+    return () => window.removeEventListener('ling:memory-debug-toggle', handleToggle);
   }, []);
 
   React.useEffect(() => {
@@ -711,7 +711,7 @@ function App({ apis }: AppProps) {
   }, [clearError, error]);
 
   // Poll for the injected boot outcome until it becomes available (desktop only).
-  // The Rust backend sets window.__OPENCHAMBER_DESKTOP_BOOT_OUTCOME__ once the
+  // The Rust backend sets window.__LING_DESKTOP_BOOT_OUTCOME__ once the
   // sidecar reaches a stable state. We poll with exponential backoff to handle
   // potential race conditions during startup and config writes.
   React.useEffect(() => {

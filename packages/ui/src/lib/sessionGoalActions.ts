@@ -27,7 +27,7 @@ const writeGoal = (
   condition?: MetadataWriteCondition,
 ) =>
   patchSessionMetadata(sessionId, directory, (metadata) => {
-    const namespace = isRecord(metadata.openchamber) ? metadata.openchamber : {};
+    const namespace = isRecord(metadata.ling) ? metadata.ling : {};
     const currentGoal = isRecord(namespace.goal) ? namespace.goal : null;
     const nextGoal = update(currentGoal);
     const nextNamespace = { ...namespace };
@@ -36,7 +36,7 @@ const writeGoal = (
     } else {
       delete nextNamespace.goal;
     }
-    return { ...metadata, openchamber: nextNamespace };
+    return { ...metadata, ling: nextNamespace };
   }, expectedRuntimeKey, condition);
 
 export interface SetSessionGoalInput {

@@ -494,7 +494,7 @@ export const createNotificationTriggerRuntime = (deps: NotificationTriggerDepend
       const metadata = spaceId
         ? (await fetchSessionRecord(sessionId, undefined, spaceId))?.metadata
         : await readSessionMetadata?.(sessionId);
-      const goal = jsonField(jsonField(metadata, 'openchamber'), 'goal');
+      const goal = jsonField(jsonField(metadata, 'ling'), 'goal');
       return isJsonObject(goal) && goal.status === 'active';
     } catch {
       return false;
@@ -522,7 +522,7 @@ export const createNotificationTriggerRuntime = (deps: NotificationTriggerDepend
     }
 
     const settledAskId = payload.type === 'form.settled' ? payload.properties?.formID
-      : payload.type === 'openchamber:page-settled' ? payload.properties?.pageID
+      : payload.type === 'ling:page-settled' ? payload.properties?.pageID
         : undefined;
     if (settledAskId !== undefined && sessionId) {
       const cause = settledAskId || null;
@@ -808,7 +808,7 @@ export const createNotificationTriggerRuntime = (deps: NotificationTriggerDepend
     }
 
     const ask = payload.type === 'form.created' ? readFormAsk(payload)
-      : payload.type === 'openchamber:page-waiting' ? readPageAsk(payload)
+      : payload.type === 'ling:page-waiting' ? readPageAsk(payload)
         : null;
     if (ask && sessionId) {
       const askedAt = Date.now();

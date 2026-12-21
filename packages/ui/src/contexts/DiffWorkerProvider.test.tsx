@@ -12,7 +12,7 @@ plugin({ name: 'diff-worker-provider-worker-url', setup(build) {
   }));
 } });
 
-const mountView = async (onPool: (pool: WorkerPoolManager) => void, themeIds = { light: 'openchamber-light', dark: 'openchamber-dark' }) => {
+const mountView = async (onPool: (pool: WorkerPoolManager) => void, themeIds = { light: 'ling-light', dark: 'ling-dark' }) => {
   const dom = new Window({ url: 'http://localhost' });
   const originals = new Map<string, PropertyDescriptor | undefined>();
   const globals = {

@@ -83,27 +83,27 @@ describe('prepareUserMarkdownContent', () => {
             skillNames: new Set(['skill-name']),
         });
 
-        expect(content).toContain('[@agent](#openchamber-agent:build-agent)');
-        expect(content).toContain('[/skill-name](#openchamber-skill:skill-name)');
+        expect(content).toContain('[@agent](#ling-agent:build-agent)');
+        expect(content).toContain('[/skill-name](#ling-skill:skill-name)');
         expect(content).toContain('hello  \n[/skill-name]');
     });
 
     test('links a skill an MCP server serves, named <server>:<skill>', () => {
         const content = prepareUserMarkdownContent({ textContent: 'use $docs:pdf.', skillNames: new Set(['docs:pdf']) });
 
-        expect(content).toContain('[/docs:pdf](#openchamber-skill:docs%3Apdf)');
+        expect(content).toContain('[/docs:pdf](#ling-skill:docs%3Apdf)');
         expect(prepareUserMarkdownContent({ textContent: 'ship $deploy:prod', skillNames: new Set(['deploy']) }))
-            .toBe('ship [/deploy](#openchamber-skill:deploy)⁠:prod');
+            .toBe('ship [/deploy](#ling-skill:deploy)⁠:prod');
     });
 
     test('turns citations of the message attachments into attachment links', () => {
         const content = prepareUserMarkdownContent({
-            textContent: 'Look at [OpenChamber_2026@2x.png] and [notes], see [docs](https://example.com)',
+            textContent: 'Look at [Ling_2026@2x.png] and [notes], see [docs](https://example.com)',
             skillNames: new Set(),
-            attachments: [{ filename: 'OpenChamber_2026@2x.png', iconId: 'png' }],
+            attachments: [{ filename: 'Ling_2026@2x.png', iconId: 'png' }],
         });
 
-        expect(content).toContain('[OpenChamber\\_2026@2x.png](#openchamber-attachment:png:OpenChamber_2026%402x.png)');
+        expect(content).toContain('[Ling\\_2026@2x.png](#ling-attachment:png:Ling_2026%402x.png)');
         expect(content).toContain('[notes]');
         expect(content).toContain('[docs](https://example.com)');
     });
@@ -126,11 +126,11 @@ describe('prepareUserMarkdownContent', () => {
         ] as Part[];
         const chips = sessionMentionChipsOf(parts);
         const content = prepareUserMarkdownContent({
-            textContent: 'see openchamber://session/ses_a and https://chamber.example/?session=ses_a&message=msg_1, not openchamber://session/ses_b',
+            textContent: 'see ling://session/ses_a and https://chamber.example/?session=ses_a&message=msg_1, not ling://session/ses_b',
             skillNames: new Set(),
             sessionMentions: { chips, origins: ['https://chamber.example'] },
         });
-        expect(content).toBe('see [Tweet \\*writing\\*](<openchamber://session/ses_a>) and [Draft three](<https://chamber.example/?session=ses_a&message=msg_1>)\u2060, not openchamber://session/ses_b');
+        expect(content).toBe('see [Tweet \\*writing\\*](<ling://session/ses_a>) and [Draft three](<https://chamber.example/?session=ses_a&message=msg_1>)\u2060, not ling://session/ses_b');
     });
 
     test('a mentioned link the user already linked, or put in code, is left as written; a backslash cannot break out', () => {
@@ -138,22 +138,22 @@ describe('prepareUserMarkdownContent', () => {
         const parts = [{ id: 'p1', sessionID: 's', messageID: 'm', type: 'text', text: 'ctx', metadata: { [CONTEXT_METADATA_KEY]: { kind: 'session', sessionId: 'ses_a', title: 'A' } } }] as Part[];
         const sessionMentions = { chips: sessionMentionChipsOf(parts), origins: ['https://own.example'] };
         const content = prepareUserMarkdownContent({
-            textContent: '[this](https://own.example/?session=ses_a) and `openchamber://session/ses_a` and https://own.example/?session=ses_a&x=a\\',
+            textContent: '[this](https://own.example/?session=ses_a) and `ling://session/ses_a` and https://own.example/?session=ses_a&x=a\\',
             skillNames: new Set(),
             sessionMentions,
         });
-        expect(content).toBe('[this](https://own.example/?session=ses_a) and `openchamber://session/ses_a` and [A](<https://own.example/?session=ses_a&x=a%5C>)');
+        expect(content).toBe('[this](https://own.example/?session=ses_a) and `ling://session/ses_a` and [A](<https://own.example/?session=ses_a&x=a%5C>)');
     });
 
     test('a chip and the punctuation after it are joined, so the line never breaks between them', () => {
         // SAFETY: a context part a sent message carries; chips read its metadata only.
         const parts = [{ id: 'p1', sessionID: 's', messageID: 'm', type: 'text', text: 'ctx', metadata: { [CONTEXT_METADATA_KEY]: { kind: 'session', sessionId: 'ses_a', title: 'A' } } }] as Part[];
         const content = prepareUserMarkdownContent({
-            textContent: 'see openchamber://session/ses_a, then openchamber://session/ses_a next',
+            textContent: 'see ling://session/ses_a, then ling://session/ses_a next',
             skillNames: new Set(),
             sessionMentions: { chips: sessionMentionChipsOf(parts), origins: [] },
         });
-        expect(content).toBe('see [A](<openchamber://session/ses_a>)\u2060, then [A](<openchamber://session/ses_a>) next');
+        expect(content).toBe('see [A](<ling://session/ses_a>)\u2060, then [A](<ling://session/ses_a>) next');
     });
 
     test('doubles backslashes before ASCII punctuation so the markdown renderer keeps them literal', () => {

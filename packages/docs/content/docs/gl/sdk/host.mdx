@@ -1,6 +1,6 @@
 ---
 title: API do host
-description: Todos os métodos de connectHost que pode chamar unha extensión, o que lle envía OpenChamber, os límites e os códigos de erro.
+description: Todos os métodos de connectHost que pode chamar unha extensión, o que lle envía ling, os límites e os códigos de erro.
 ---
 
 # API do host
@@ -8,16 +8,16 @@ description: Todos os métodos de connectHost que pode chamar unha extensión, o
 Usa esta páxina cando necesites os métodos exactos de `connectHost`, os límites e os códigos de erro. Para a estrutura de cartafoles, o manifest e a instalación, comeza en [Crear unha extensión](/gl/sdk/).
 
 ```ts
-import { connectHost, HostRequestError } from "@openchamber/sdk";
+import { connectHost, HostRequestError } from "@ling/sdk";
 
 const host = connectHost();
 ```
 
-`connectHost` lanza `HOST_UNAVAILABLE` cando non hai `window`. Fóra de OpenChamber devolve un cliente no que todas as chamadas se rexeitan con `HOST_UNAVAILABLE`. Chama a `dispose()` cando desmontes a páxina; as chamadas que aínda estean en curso rexéitanse co mesmo código.
+`connectHost` lanza `HOST_UNAVAILABLE` cando non hai `window`. Fóra de ling devolve un cliente no que todas as chamadas se rexeitan con `HOST_UNAVAILABLE`. Chama a `dispose()` cando desmontes a páxina; as chamadas que aínda estean en curso rexéitanse co mesmo código.
 
-## O que che envía OpenChamber
+## O que che envía ling
 
-`onReady` dispárase coa primeira instantánea e outra vez cada vez que OpenChamber a actualiza.
+`onReady` dispárase coa primeira instantánea e outra vez cada vez que ling a actualiza.
 
 Non é un callback de montaxe que se executa unha soa vez. Monta a túa UI e rexistra as subscricións unha vez; usa as instantáneas posteriores para actualizar o tema e o contexto sen substituír os campos de entrada nin os borradores. Tes o exemplo coa protección en [UI kit](/gl/sdk/ui/). Os listeners de campos como `onConnection` reproducen o seu valor actual e poden recibilo de novo cunha instantánea actualizada. Compara os campos dos que dependen os teus datos antes de lanzar outra petición e ignora as respostas das peticións que xa quedaron superadas.
 
@@ -49,7 +49,7 @@ Declara `contributes.settings` para mostrar opcións en Axustes → Extensións 
 | Chamada | Que fai |
 | --- | --- |
 | `toast({ kind, message })` | mostra un aviso na app. `kind` é `info`, `success` ou `error`. |
-| `openUrl(url)` | abre un URL onde se abriría a mesma ligazón nunha mensaxe do chat. Cun proxecto aberto, unha ligazón a unha issue ou pull request de GitHub, GitLab ou outra forxa ábrese en Seguimento xunto ao chat, ou no teléfono no taboleiro Issues e PR, mentres estea activado o axuste do usuario "Abrir issues e pull requests en OpenChamber". Na app de escritorio, un enderezo local ábrese no panel do navegador xunto ao chat. |
+| `openUrl(url)` | abre un URL onde se abriría a mesma ligazón nunha mensaxe do chat. Cun proxecto aberto, unha ligazón a unha issue ou pull request de GitHub, GitLab ou outra forxa ábrese en Seguimento xunto ao chat, ou no teléfono no taboleiro Issues e PR, mentres estea activado o axuste do usuario "Abrir issues e pull requests en ling". Na app de escritorio, un enderezo local ábrese no panel do navegador xunto ao chat. |
 | `openSurface(surfaceId, options?)` | abre un panel integrado ou o teu propio panel de extensión, opcionalmente nun [destino](#destinos-dos-paneis) |
 | `writeClipboard(text)` | copia texto. De 1 a 32000 caracteres. |
 | `compose({ text, mode? })` | pon texto na caixa do chat sen envialo. `mode` é `append` (predeterminado) ou `replace`. De 1 a 16000 caracteres despois de recortar. |
@@ -71,14 +71,14 @@ Declara `contributes.settings` para mostrar opcións en Axustes → Extensións 
 | `generate({ prompt, system?, maxOutputTokens? })` | texto puntual do Small Model do usuario. Devolve `{ text }`. Necesita a capacidade `model`. |
 | `onResolve(handler)` | rexistra o manexador dos teus comandos de barra. Recibe `{ command, args }` e devolve un elemento para anexar ou `null`. |
 | `setBadge(count)` | marca a icona da túa barra lateral cun punto e pon o número (de 0 a 999) na súa axuda emerxente, ou `null` para limpala |
-| `openCommit(sha)` | abre a vista Diff nese commit do proxecto actual. `sha` ten de 7 a 64 caracteres hexadecimais; OpenChamber le o commit por si mesmo. |
+| `openCommit(sha)` | abre a vista Diff nese commit do proxecto actual. `sha` ten de 7 a 64 caracteres hexadecimais; ling le o commit por si mesmo. |
 | `openWalkthrough({ base })` | abre Percorrido en Esta rama do proxecto actual, comparada con `base`: `main`, `origin/main` ou unha referencia completa. A base pasa a ser a base escollida para a rama; o usuario pode cambiala igualmente e é quen preme Xerar. Unha base que o repositorio non ten rexéitase con `NOT_FOUND` e non cambia nada. O teléfono, o Minichat e VS Code rexéitano con `UNSUPPORTED`. |
-| `pickModel({ current })` | mostra o selector de modelos propio de OpenChamber e devolve o modelo que escolleu o usuario, como `{ providerID, modelID }`, ou `null` se o pechou |
-| `setHeight(px)` | fixa a altura da túa sección en Estado do traballo. OpenChamber mantena entre 24 e 480 píxeles; o contido máis alto desprázase dentro da túa páxina. Nos demais sitios ignórase. |
+| `pickModel({ current })` | mostra o selector de modelos propio de ling e devolve o modelo que escolleu o usuario, como `{ providerID, modelID }`, ou `null` se o pechou |
+| `setHeight(px)` | fixa a altura da túa sección en Estado do traballo. ling mantena entre 24 e 480 píxeles; o contido máis alto desprázase dentro da túa páxina. Nos demais sitios ignórase. |
 | `onFileOpen(listener)` | editores de ficheiros: recibe o ficheiro que hai que editar, `{ path, name, readOnly }` máis `encoding: "text"` con `content`, ou `encoding: "binary"` con `bytes`. Ademais fai que Cmd/Ctrl+S garde na túa páxina. |
-| `onFileSnapshot(handler)` | editores de ficheiros: devolve `{ content, version }` (ou `{ bytes, version }` nun editor binario), o ficheiro editado enteiro. OpenChamber chámao para gardar e antes de pasar á vista de código fonte ou a pantalla completa. |
+| `onFileSnapshot(handler)` | editores de ficheiros: devolve `{ content, version }` (ou `{ bytes, version }` nun editor binario), o ficheiro editado enteiro. ling chámao para gardar e antes de pasar á vista de código fonte ou a pantalla completa. |
 | `onFileSaved(listener)` | editores de ficheiros: a instantánea con esa `version` xa está no disco. Responde con `reportFileChange`. |
-| `reportFileChange({ dirty, edited })` | editores de ficheiros: dille a OpenChamber se hai cambios sen gardar e se o documento acaba de cambiar |
+| `reportFileChange({ dirty, edited })` | editores de ficheiros: dille a ling se hai cambios sen gardar e se o documento acaba de cambiar |
 | `requestFileSave()` | editores de ficheiros: garda agora, como fai Cmd/Ctrl+S |
 | `reportFileUnsupported()` | editores de ficheiros: este ficheiro non se pode abrir aquí, mostra no seu lugar o código fonte |
 
@@ -97,7 +97,7 @@ Constrúe o panel receptor co SDK da versión compatible ou dunha posterior, par
 
 As dúas opcións funcionan tamén desde a xanela principal cando o panel de contexto está separado. Omite `options` para abrir o panel sen cambiar a súa selección nin o seu elemento. Un destino non válido ou un elemento dirixido a outra extensión rexéitase con `HOST_REJECTED`. Un panel que non se pode abrir aquí, como no Minichat, rexéitase con `UNSUPPORTED`.
 
-Os destinos chegan na primeira versión posterior á 2.8.2; a 2.8.2 e os hosts máis antigos ignoran `options`. Se a túa extensión depende de `{ tab }` ou `{ item }`, pon o mínimo de `engines.openchamber` do seu manifest en `2.8.3`, para que a 2.8.2 a rexeite.
+Os destinos chegan na primeira versión posterior á 2.8.2; a 2.8.2 e os hosts máis antigos ignoran `options`. Se a túa extensión depende de `{ tab }` ou `{ item }`, pon o mínimo de `engines.ling` do seu manifest en `2.8.3`, para que a 2.8.2 a rexeite.
 
 ## attach, startSession e sessionLink
 
@@ -133,7 +133,7 @@ await host.startSession({
 });
 ```
 
-`providerId` é o id do teu panel; OpenChamber sobrescríbeo co teu id de todos os xeitos. `id` é o teu propio identificador para o elemento. `kind` é `issue` (predeterminado) ou `pull`. `text` é contexto opcional para o modelo, de 1 a 16000 caracteres despois de recortar. `data` é JSON opcional teu (estado, comentarios, o que sexa), ata 16000 caracteres serializado. OpenChamber gárdao coa etiqueta e devólvecho sen cambios en `ctx.item` cando o usuario preme na etiqueta; nunca chega ao modelo.
+`providerId` é o id do teu panel; ling sobrescríbeo co teu id de todos os xeitos. `id` é o teu propio identificador para o elemento. `kind` é `issue` (predeterminado) ou `pull`. `text` é contexto opcional para o modelo, de 1 a 16000 caracteres despois de recortar. `data` é JSON opcional teu (estado, comentarios, o que sexa), ata 16000 caracteres serializado. ling gárdao coa etiqueta e devólvecho sen cambios en `ctx.item` cando o usuario preme na etiqueta; nunca chega ao modelo.
 
 `startSession` acepta `projectId` sen cambiar o proxecto actual. Omite `worktree` para o directorio de destino, usa `true` para unha worktree xerada, `{ kind: "existing", directory }` para unha worktree coñecida ou `{ kind: "new", name?, baseBranch? }` para unha nova con nome. O nome define tanto a rama como a worktree. `navigation` é `"preserve"` por defecto; usa `"open"` para seleccionar o novo chat. O modelo, o axente e a variante da primeira mensaxe fíxanse cando comeza a creación.
 
@@ -141,9 +141,9 @@ O resultado inclúe `sessionId`, `directory`, `sent`, `linked` e, opcionalmente,
 
 `sessionLink` recibe os mesmos campos de elemento ca `attach`. As dúas chamadas de ligazón usan a sesión actual do marco salvo que pases un `sessionId`. Un destino explícito ten que estar no proxecto do marco. As sesións arquivadas e as sesións das worktrees dese proxecto son destinos válidos. Ningunha das dúas chamadas abre a sesión de destino.
 
-`sessionUnlink` recibe o URL que se pasou a `sessionLink` ou a `startSession`. Ligar un URL que xa existe non lle dá a propiedade á túa extensión. Un elemento que a túa extensión ligou nun OpenChamber máis antigo actualízase con `sessionLink` (gárdanse o título e `data`), pero queda sen propietario, así que `sessionUnlink` non o pode eliminar. A chamada rexéitase con `NOT_FOUND` se o destino falta ou está fóra do proxecto, ou se a túa extensión non é propietaria dunha ligazón que coincida. Unha sesión que se move a outro proxecto mentres se executa a chamada tamén recibe `NOT_FOUND`, e non cambia nada.
+`sessionUnlink` recibe o URL que se pasou a `sessionLink` ou a `startSession`. Ligar un URL que xa existe non lle dá a propiedade á túa extensión. Un elemento que a túa extensión ligou nun ling máis antigo actualízase con `sessionLink` (gárdanse o título e `data`), pero queda sen propietario, así que `sessionUnlink` non o pode eliminar. A chamada rexéitase con `NOT_FOUND` se o destino falta ou está fóra do proxecto, ou se a túa extensión non é propietaria dunha ligazón que coincida. Unha sesión que se move a outro proxecto mentres se executa a chamada tamén recibe `NOT_FOUND`, e non cambia nada.
 
-`ready.features.sessionLinks` indica o que admite a app que mostra o teu marco, non o servidor de OpenChamber que ten detrás. Sen esa marca, `sessionUnlink` e un `sessionLink` con `sessionId` rexéitanse con `UNSUPPORTED`. Cando a app é máis nova ca o seu servidor, a marca está posta pero o servidor é anterior a estas chamadas: un `sessionLink` sen `sessionId` segue funcionando, mentres que `sessionUnlink` e un `sessionLink` con `sessionId` rexéitanse con `HOST_REJECTED` e non cambian nada.
+`ready.features.sessionLinks` indica o que admite a app que mostra o teu marco, non o servidor de ling que ten detrás. Sen esa marca, `sessionUnlink` e un `sessionLink` con `sessionId` rexéitanse con `UNSUPPORTED`. Cando a app é máis nova ca o seu servidor, a marca está posta pero o servidor é anterior a estas chamadas: un `sessionLink` sen `sessionId` segue funcionando, mentres que `sessionUnlink` e un `sessionLink` con `sessionId` rexéitanse con `HOST_REJECTED` e non cambian nada.
 
 Límites que aplica o cliente antes de enviar nada:
 
@@ -199,7 +199,7 @@ O `activity` dunha sesión é `unknown`, `idle`, `running`, `retrying`, `waiting
 
 ## Shells en segundo plano
 
-Coa capacidade `shells`, observa os comandos de shell que se executan en segundo plano, limitados a unha sesión e os seus subaxentes, a un proxecto rexistrado ou a todas as sesións. OpenChamber responde desde o seu almacén local; non se fai ningunha lectura pola rede.
+Coa capacidade `shells`, observa os comandos de shell que se executan en segundo plano, limitados a unha sesión e os seus subaxentes, a un proxecto rexistrado ou a todas as sesións. ling responde desde o seu almacén local; non se fai ningunha lectura pola rede.
 
 | Chamada | Que fai |
 | --- | --- |
@@ -209,9 +209,9 @@ Coa capacidade `shells`, observa os comandos de shell que se executan en segundo
 
 A instantánea é `{ kind: "shells", scope, shells, ended }`, onde `scope` repite o ámbito da subscrición. Cada shell en execución é `{ id, sessionID, command, startedAt, background }`, como máximo 200, do máis antigo ao máis novo. `background` é `true` para un traballo que a quenda non agarda.
 
-`ended` lista os comandos que OpenChamber viu rematar, primeiro o que rematou antes, como máximo 200 conservando os máis recentes. Cada un engade `status`, `endedAt` e `exit` cando o comando saíu cun código. O estado é `exited`, `timeout`, `killed` por un sinal, `stopped` por un usuario ou `unknown` cando o final ocorreu durante unha reconexión. OpenChamber garda esta lista só na memoria. Queda baleira despois de recargar a app, así que garda o que mostre o teu panel no almacenamento da extensión.
+`ended` lista os comandos que ling viu rematar, primeiro o que rematou antes, como máximo 200 conservando os máis recentes. Cada un engade `status`, `endedAt` e `exit` cando o comando saíu cun código. O estado é `exited`, `timeout`, `killed` por un sinal, `stopped` por un usuario ou `unknown` cando o final ocorreu durante unha reconexión. ling garda esta lista só na memoria. Queda baleira despois de recargar a app, así que garda o que mostre o teu panel no almacenamento da extensión.
 
-OpenCode garda a saída dun comando rematado para os seus 25 últimos comandos rematados por directorio. Un comando detido perde a saída de inmediato. Ler unha shell que OpenChamber nunca viu, ou unha saída que OpenCode xa non ten, dá `NOT_FOUND`. O mesmo pasa ao deter unha shell que non se está a executar. Unha capacidade `shells` sen aprobar dá `NOT_GRANTED`.
+OpenCode garda a saída dun comando rematado para os seus 25 últimos comandos rematados por directorio. Un comando detido perde a saída de inmediato. Ler unha shell que ling nunca viu, ou unha saída que OpenCode xa non ten, dá `NOT_FOUND`. O mesmo pasa ao deter unha shell que non se está a executar. Unha capacidade `shells` sen aprobar dá `NOT_GRANTED`.
 
 ## Execucións dos fluxos de traballo
 
@@ -248,7 +248,7 @@ Sen aprobación, as chamadas devolven `NOT_GRANTED`. Un proxecto non rexistrado 
 
 ## Micrófono
 
-Coa capacidade `microphone`, `openMicrophone()` dálle ao teu panel o micrófono do usuario como un `MediaStream`. O teu marco non pode chamar por si mesmo a `getUserMedia`, porque o navegador llo nega a un marco illado, así que OpenChamber captura o audio e transmíteo cara a dentro.
+Coa capacidade `microphone`, `openMicrophone()` dálle ao teu panel o micrófono do usuario como un `MediaStream`. O teu marco non pode chamar por si mesmo a `getUserMedia`, porque o navegador llo nega a un marco illado, así que ling captura o audio e transmíteo cara a dentro.
 
 ```ts
 button.addEventListener("click", async () => {
@@ -261,7 +261,7 @@ button.addEventListener("click", async () => {
 
 Ábreo desde un clic dentro do teu marco: o audio só comeza a partir dun xesto do usuario. Comproba antes `features.microphone` en `onReady`; os hosts máis antigos e os marcos ocultos en segundo plano responden `UNSUPPORTED`. Só hai un micrófono aberto por marco, así que unha segunda chamada mentres está aberto dá `HOST_REJECTED`. Unha negativa do usuario ou do sistema dá `DENIED`, a falta de dispositivo de entrada dá `NOT_FOUND` e unha capacidade sen aprobar dá `NOT_GRANTED`.
 
-`close()` detén a captura e remata a pista. `onEnded` avísate cando OpenChamber o detivo pola súa conta: `revoked` cando o usuario retirou a capacidade ou pausou a extensión, `device-lost` cando desapareceu o dispositivo. Recargar ou eliminar o marco tamén o detén. O fluxo é mono, coa cancelación de eco, a supresión de ruído e o control automático de ganancia activados.
+`close()` detén a captura e remata a pista. `onEnded` avísate cando ling o detivo pola súa conta: `revoked` cando o usuario retirou a capacidade ou pausou a extensión, `device-lost` cando desapareceu o dispositivo. Recargar ou eliminar o marco tamén o detén. O fluxo é mono, coa cancelación de eco, a supresión de ruído e o control automático de ganancia activados.
 
 ## Selector de modelos
 
@@ -272,7 +272,7 @@ const model = await host.pickModel({ current: saved });
 if (model) save(model.providerID, model.modelID);
 ```
 
-A chamada resólvese con `null` cando o usuario pecha o selector, e agarda por el ata 24 horas. `current` marca como seleccionado o modelo que xa tes. Chámaa desde un clic dentro do teu marco; sen el, a chamada dá `HOST_REJECTED`. Comproba antes `features.modelPicker` en `onReady`; as versións máis antigas de OpenChamber responden `UNSUPPORTED`. Só hai un selector aberto de cada vez, así que unha segunda chamada mentres está aberto dá `HOST_REJECTED`.
+A chamada resólvese con `null` cando o usuario pecha o selector, e agarda por el ata 24 horas. `current` marca como seleccionado o modelo que xa tes. Chámaa desde un clic dentro do teu marco; sen el, a chamada dá `HOST_REJECTED`. Comproba antes `features.modelPicker` en `onReady`; as versións máis antigas de ling responden `UNSUPPORTED`. Só hai un selector aberto de cada vez, así que unha segunda chamada mentres está aberto dá `HOST_REJECTED`.
 
 ## Datos persistentes da extensión
 
@@ -291,9 +291,9 @@ Non fai falta ningún permiso adicional. O almacenamento pertence a esta extensi
 const user = await host.request({ method: "GET", path: "/api/v2/user" });
 ```
 
-`path` comeza por `/` e non leva esquema nin host; OpenChamber úneo ao `apiOrigin` do teu manifest e engade a cabeceira `Authorization`. As integracións con token envían o token pegado tal cal, como `Bearer <token>` cando o manifest define `token.scheme: "bearer"`, ou como `Basic base64(username:token)` cando define `"basic"`. As integracións OAuth e Linear envían sempre `Bearer`. O resultado é `{ status, body }`. O corpo é texto; analiza ti o JSON.
+`path` comeza por `/` e non leva esquema nin host; ling úneo ao `apiOrigin` do teu manifest e engade a cabeceira `Authorization`. As integracións con token envían o token pegado tal cal, como `Bearer <token>` cando o manifest define `token.scheme: "bearer"`, ou como `Basic base64(username:token)` cando define `"basic"`. As integracións OAuth e Linear envían sempre `Bearer`. O resultado é `{ status, body }`. O corpo é texto; analiza ti o JSON.
 
-Unha integración de Linear tamén pode facer `GET /api/linear/issues/get`, que OpenChamber responde desde a súa propia ruta de Linear.
+Unha integración de Linear tamén pode facer `GET /api/linear/issues/get`, que ling responde desde a súa propia ruta de Linear.
 
 Se non hai resposta en 20 segundos, dá `HOST_TIMEOUT`.
 
@@ -309,7 +309,7 @@ try {
 
 ## serviceRequest
 
-Cando o manifest declara `contributes.service`, OpenChamber inicia ese proceso e a túa páxina fálalle co mesmo tipo de chamada. A páxina nunca abre o socket por si mesma.
+Cando o manifest declara `contributes.service`, ling inicia ese proceso e a túa páxina fálalle co mesmo tipo de chamada. A páxina nunca abre o socket por si mesma.
 
 ```ts
 const status = await host.serviceStatus();
@@ -331,11 +331,11 @@ const { bytes } = await host.serviceRequest({ method: "GET", path: "/sessions/ex
 
 O servizo recibe os bytes como corpo bruto da petición con `Content-Type: application/octet-stream`, e a súa resposta volve sen tocar. Cada dirección leva ata 64 MiB (`GUEST_SERVICE_BYTES_MAX`): uns `bytes` maiores dan `FILE_TOO_LARGE`, e unha resposta maior dá `RESPONSE_TOO_LARGE`. Unha chamada con bytes agarda ata 300 segundos. `bytes` non pode ir con `body` nin con `GET`.
 
-Comproba antes `features.serviceBytes` en `onReady`. Un OpenChamber sen esa marca só move texto, e a chamada rexéitase con `UNSUPPORTED`.
+Comproba antes `features.serviceBytes` en `onReady`. Un ling sen esa marca só move texto, e a chamada rexéitase con `UNSUPPORTED`.
 
 ## Eventos de sesión
 
-A túa páxina só sabe dunha sesión mentres está aberta. O teu servizo pode saber máis: declara `contributes.sessionEvents` xunto a `contributes.service`, e OpenChamber envíalle ao servizo os eventos que listes, de todos os proxectos, haxa ou non unha xanela aberta.
+A túa páxina só sabe dunha sesión mentres está aberta. O teu servizo pode saber máis: declara `contributes.sessionEvents` xunto a `contributes.service`, e ling envíalle ao servizo os eventos que listes, de todos os proxectos, haxa ou non unha xanela aberta.
 
 ```json
 "service": { "entry": "service/main.js", "runtime": "host" },
@@ -347,7 +347,7 @@ Os eventos son `turn-started`, `session-created`, `session-archived`, `session-d
 Cada evento chega como un `POST /session-events` co bearer do servizo. Leo con `readSessionEventRequest` e responde `{ "ok": true }`:
 
 ```ts
-import { SESSION_EVENTS_PATH, readSessionEventRequest } from "@openchamber/sdk";
+import { SESSION_EVENTS_PATH, readSessionEventRequest } from "@ling/sdk";
 
 // inside your service's request handler, after the bearer check
 if (url.pathname === SESSION_EVENTS_PATH) {
@@ -361,14 +361,14 @@ if (url.pathname === SESSION_EVENTS_PATH) {
 }
 ```
 
-Envíanse os eventos de todos os proxectos; compara `event.project.directory` cos teus propios axustes e responde `{ "ok": true }` ao resto. A entrega é como moito unha vez e en orde, unha petición de cada vez; unha resposta fallida descarta os teus eventos durante 30 segundos, e non se reproduce nada despois de que OpenChamber ou o teu servizo estivesen caídos. O servizo non necesita ningún panel para isto. O exemplo `session-events-log` rexistra cada evento nun ficheiro.
+Envíanse os eventos de todos os proxectos; compara `event.project.directory` cos teus propios axustes e responde `{ "ok": true }` ao resto. A entrega é como moito unha vez e en orde, unha petición de cada vez; unha resposta fallida descarta os teus eventos durante 30 segundos, e non se reproduce nada despois de que ling ou o teu servizo estivesen caídos. O servizo non necesita ningún panel para isto. O exemplo `session-events-log` rexistra cada evento nun ficheiro.
 
-## Chamar a OpenChamber desde o teu servizo
+## Chamar a ling desde o teu servizo
 
 Un servizo pode actuar sen ningunha xanela aberta. `createServiceHost` é o seu camiño de volta:
 
 ```ts
-import { createServiceHost } from '@openchamber/sdk';
+import { createServiceHost } from '@ling/sdk';
 
 const host = createServiceHost({ env: process.env });
 
@@ -388,7 +388,7 @@ Para levar as peticións do axente a outro sitio, como unha app de chat, engade 
 
 ## Funcionar sen que ninguén o pida
 
-Un servizo arrinca coa primeira petición, e o servizo dun rol detense cando está inactivo. `service.keepRunning: true` arríncao xunto con OpenChamber e volve levantalo cando se detén. `service.schedule` desperta o servizo segundo un horario:
+Un servizo arrinca coa primeira petición, e o servizo dun rol detense cando está inactivo. `service.keepRunning: true` arríncao xunto con ling e volve levantalo cando se detén. `service.schedule` desperta o servizo segundo un horario:
 
 ```json
 "service": {
@@ -399,7 +399,7 @@ Un servizo arrinca coa primeira petición, e o servizo dun rol detense cando est
 }
 ```
 
-Unha execución é un `POST /schedule`. Leo con `readServiceScheduleRequest` e responde 200. Unha execución perdida mentres OpenChamber estaba caído pérdese. Un servizo que necesite eventos de fóra mantén a súa propia conexión ou consulta periodicamente.
+Unha execución é un `POST /schedule`. Leo con `readServiceScheduleRequest` e responde 200. Unha execución perdida mentres ling estaba caído pérdese. Un servizo que necesite eventos de fóra mantén a súa propia conexión ou consulta periodicamente.
 
 ## Marcas nas filas da barra lateral
 
@@ -421,7 +421,7 @@ await host.setMark({ sessionId }, null);
 
 Definir de novo un destino substitúe a súa marca, e `null` elimínaa. Unha fila debuxa como moito dúas marcas, unha por extensión, e lístaas todas na súa axuda emerxente. Nunha fila dunha liña, os botóns da fila tapan as marcas mentres o punteiro está enriba, así que un clic chega a unha marca nas filas de dúas liñas e nas pantallas táctiles.
 
-Unha marca dura o mesmo ca o proceso do teu servizo, así que declara `service.keepRunning` e volve definir as marcas cando arrinque o servizo. Un servizo ten ata 200 marcas e cámbiaas ata 60 veces por minuto. As marcas necesitan unha versión de OpenChamber posterior á 2.7.0: unha máis antiga ignora a clave e rexeita a chamada.
+Unha marca dura o mesmo ca o proceso do teu servizo, así que declara `service.keepRunning` e volve definir as marcas cando arrinque o servizo. Un servizo ten ata 200 marcas e cámbiaas ata 60 veces por minuto. As marcas necesitan unha versión de ling posterior á 2.7.0: unha máis antiga ignora a clave e rexeita a chamada.
 
 ## Contas de provedores
 
@@ -458,7 +458,7 @@ host.onBlock(({ args, answered }) => draw(args.key, answered));
 button.onclick = () => host.answerBlock('Close this ticket');
 ```
 
-Pon `"answers": true` nun compoñente que faga isto. Indícaselles aos axentes que pregunten con el en lugar da opción integrada cando a súa descrición encaixe, e unha páxina que agarda unha resposta omite o seu botón Enviar. Debaixo dun bloque así, OpenChamber ofrece o mesmo campo de nota ca nos seus propios formularios: o axente le a nota coa túa resposta, e unha nota soa tamén é unha resposta.
+Pon `"answers": true` nun compoñente que faga isto. Indícaselles aos axentes que pregunten con el en lugar da opción integrada cando a súa descrición encaixe, e unha páxina que agarda unha resposta omite o seu botón Enviar. Debaixo dun bloque así, ling ofrece o mesmo campo de nota ca nos seus propios formularios: o axente le a nota coa túa resposta, e unha nota soa tamén é unha resposta.
 
 Os argumentos escríbeos un modelo, así que o texto dunha páxina web ou dun ticket pode dirixilos. Trátaos como non fiables e non fagas nada con efectos secundarios ata que o usuario prema.
 
@@ -475,12 +475,12 @@ Un servizo pode entregar as notificacións do usuario, xunto ao escritorio e ao 
 }
 ```
 
-A partir desa descrición, OpenChamber debuxa unha tarxeta de conta para a canle en Axustes → Integracións e garda a conta: o usuario conéctaa alí, o token queda en OpenChamber e o teu servizo nunca o ve. Unha vez conectada unha conta, cada notificación que OpenChamber enviaría ao teléfono vai tamén ao teu servizo, despois dos propios interruptores de notificacións do usuario, e só mentres non haxa ningunha xanela visible, salvo que o usuario escollese recibir avisos sempre. Pausar a extensión detena.
+A partir desa descrición, ling debuxa unha tarxeta de conta para a canle en Axustes → Integracións e garda a conta: o usuario conéctaa alí, o token queda en ling e o teu servizo nunca o ve. Unha vez conectada unha conta, cada notificación que ling enviaría ao teléfono vai tamén ao teu servizo, despois dos propios interruptores de notificacións do usuario, e só mentres non haxa ningunha xanela visible, salvo que o usuario escollese recibir avisos sempre. Pausar a extensión detena.
 
-OpenChamber reenvía tres chamadas a `POST /notifications`: `auth.probe` (se este é un servidor ao que entregas), `auth.verify` (a quen pertence este token) e `notify` (unha notificación). Le cada unha con `readNotificationsProviderRequest`, e chega ao servidor da canle só a través do axudante de saída, que lle envía a túa petición a OpenChamber co identificador da chamada; OpenChamber engade o token e mantén a petición no servidor da conta.
+ling reenvía tres chamadas a `POST /notifications`: `auth.probe` (se este é un servidor ao que entregas), `auth.verify` (a quen pertence este token) e `notify` (unha notificación). Le cada unha con `readNotificationsProviderRequest`, e chega ao servidor da canle só a través do axudante de saída, que lle envía a túa petición a ling co identificador da chamada; ling engade o token e mantén a petición no servidor da conta.
 
 ```ts
-import { NOTIFICATIONS_PROVIDER_PATH, createNotificationsOutbound, readNotificationsProviderRequest } from "@openchamber/sdk";
+import { NOTIFICATIONS_PROVIDER_PATH, createNotificationsOutbound, readNotificationsProviderRequest } from "@ling/sdk";
 
 const outbound = createNotificationsOutbound({ env: process.env });
 
@@ -505,7 +505,7 @@ A que sala ou canle vai cada proxecto decídeo a túa extensión: a notificació
 
 ## Seguimento de tarefas
 
-Un servizo pode ser un xestor de tarefas xunto a Linear: declara `provides: ["tracker"]` e describe o xestor en `contributes.tracker`. OpenChamber lístao entón xunto a Linear en todos os sitios onde aparecen os xestores de tarefas, só co manifest, antes de que o servizo se execute por primeira vez.
+Un servizo pode ser un xestor de tarefas xunto a Linear: declara `provides: ["tracker"]` e describe o xestor en `contributes.tracker`. ling lístao entón xunto a Linear en todos os sitios onde aparecen os xestores de tarefas, só co manifest, antes de que o servizo se execute por primeira vez.
 
 ```json
 "service": { "entry": "service/main.js", "runtime": "host", "provides": ["tracker"] },
@@ -521,12 +521,12 @@ Un servizo pode ser un xestor de tarefas xunto a Linear: declara `provides: ["tr
 }
 ```
 
-O usuario conecta as contas na tarxeta do xestor, en Contas das extensións: cun token, ou cun inicio de sesión no navegador cando declaras `auth.oauth` (OpenChamber fai o inicio de sesión co id de cliente que introduce o usuario e garda os tokens). O teu servizo nunca ve esas credenciais. Cando o teu servizo xa ten o seu propio inicio de sesión, como un token que o usuario lle deu ao teu panel ou un login dunha CLI, declara `auth.login: { kind: "service", hint }`: a tarxeta mostra a conta da que informa o teu servizo, ou `hint` mentres non informe de ningunha, e OpenChamber non garda nada para ela. `urls.item` son modelos para o enderezo dun elemento, con `{id}` para o identificador (tamén como `?name={id}` cando vai na consulta); OpenChamber compílaos para que as ligazóns pegadas se convertan en elementos ligados. `identifier` indica que aspecto ten a clave: `key-number` (`PROJ-42`), `number` ou `short-code`.
+O usuario conecta as contas na tarxeta do xestor, en Contas das extensións: cun token, ou cun inicio de sesión no navegador cando declaras `auth.oauth` (ling fai o inicio de sesión co id de cliente que introduce o usuario e garda os tokens). O teu servizo nunca ve esas credenciais. Cando o teu servizo xa ten o seu propio inicio de sesión, como un token que o usuario lle deu ao teu panel ou un login dunha CLI, declara `auth.login: { kind: "service", hint }`: a tarxeta mostra a conta da que informa o teu servizo, ou `hint` mentres non informe de ningunha, e ling non garda nada para ela. `urls.item` son modelos para o enderezo dun elemento, con `{id}` para o identificador (tamén como `?name={id}` cando vai na consulta); ling compílaos para que as ligazóns pegadas se convertan en elementos ligados. `identifier` indica que aspecto ten a clave: `key-number` (`PROJ-42`), `number` ou `short-code`.
 
-OpenChamber reenvía dez chamadas a `POST /tracker`: `auth.probe`, `auth.verify` e `auth.status` (esta só se envía con `auth.login`), as lecturas `items.list`, `items.get`, `items.liveSummaries`, `states.list` e `containers.list`, e as escrituras `items.updateState` e `comments.create`. Le cada unha con `readTrackerProviderRequest`, responde coas formas neutras dos elementos e chega ao servidor do xestor só a través do axudante de saída, que lle envía a túa petición a OpenChamber co identificador da chamada; OpenChamber engade a credencial e mantén a petición no servidor da conta. O identificador dunha lectura só envía `GET`. Unha chamada feita co inicio de sesión propio do teu servizo recibe un identificador que o axudante de saída rexeita: chega ao servidor coa túa propia credencial.
+ling reenvía dez chamadas a `POST /tracker`: `auth.probe`, `auth.verify` e `auth.status` (esta só se envía con `auth.login`), as lecturas `items.list`, `items.get`, `items.liveSummaries`, `states.list` e `containers.list`, e as escrituras `items.updateState` e `comments.create`. Le cada unha con `readTrackerProviderRequest`, responde coas formas neutras dos elementos e chega ao servidor do xestor só a través do axudante de saída, que lle envía a túa petición a ling co identificador da chamada; ling engade a credencial e mantén a petición no servidor da conta. O identificador dunha lectura só envía `GET`. Unha chamada feita co inicio de sesión propio do teu servizo recibe un identificador que o axudante de saída rexeita: chega ao servidor coa túa propia credencial.
 
 ```ts
-import { TRACKER_PROVIDER_PATH, createTrackerOutbound, readTrackerProviderRequest } from "@openchamber/sdk";
+import { TRACKER_PROVIDER_PATH, createTrackerOutbound, readTrackerProviderRequest } from "@ling/sdk";
 
 const outbound = createTrackerOutbound({ env: process.env });
 
@@ -543,23 +543,23 @@ if (url.pathname === TRACKER_PROVIDER_PATH) {
 }
 ```
 
-Cando o usuario activa os comentarios de sesión, OpenChamber chama a `comments.create` con "session started", "completed" ou "failed" e unha ligazón á sesión, unha vez cada un; o comentario non leva nada máis. O exemplo `tracker-provider` é un xestor completo cun servidor falso contra o que probalo.
+Cando o usuario activa os comentarios de sesión, ling chama a `comments.create` con "session started", "completed" ou "failed" e unha ligazón á sesión, unha vez cada un; o comentario non leva nada máis. O exemplo `tracker-provider` é un xestor completo cun servidor falso contra o que probalo.
 
 ## Provedores de uso
 
-Un servizo pode informar do uso xunto aos provedores integrados: declara `provides: ["quota"]` e lista en `contributes.quota.providers` os provedores de OpenCode cuxas credenciais necesita. OpenChamber chama ao provedor `ext-<panel.id>`, debuxa a súa tarxeta co nome e a icona da extensión e pregúntalle igual que a un integrado.
+Un servizo pode informar do uso xunto aos provedores integrados: declara `provides: ["quota"]` e lista en `contributes.quota.providers` os provedores de OpenCode cuxas credenciais necesita. ling chama ao provedor `ext-<panel.id>`, debuxa a súa tarxeta co nome e a icona da extensión e pregúntalle igual que a un integrado.
 
 ```json
 "service": { "entry": "service/main.js", "runtime": "host", "provides": ["quota"] },
 "quota": { "providers": ["openrouter"] }
 ```
 
-O diálogo de aprobación lista eses provedores, e unha versión que cambie a lista pregunta de novo. En cada actualización, OpenChamber envía unha chamada, `usage.read`, a `POST /quota`, con `input.credentials`, que contén a credencial que OpenCode garda para cada provedor listado do que teña unha (unha clave de API, ou os tokens dun inicio de sesión no navegador) e nada máis do almacén. Un provedor listado para o que OpenCode non ten credencial móstrase como non configurado e non se chama ao servizo; unha lista baleira está permitida, para un provedor cuxa clave estea nos axustes propios da extensión.
+O diálogo de aprobación lista eses provedores, e unha versión que cambie a lista pregunta de novo. En cada actualización, ling envía unha chamada, `usage.read`, a `POST /quota`, con `input.credentials`, que contén a credencial que OpenCode garda para cada provedor listado do que teña unha (unha clave de API, ou os tokens dun inicio de sesión no navegador) e nada máis do almacén. Un provedor listado para o que OpenCode non ten credencial móstrase como non configurado e non se chama ao servizo; unha lista baleira está permitida, para un provedor cuxa clave estea nos axustes propios da extensión.
 
-Le o corpo con `readQuotaProviderRequest` e responde `{ ok: true, data }` co resultado que calcula un integrado: `ok`, `configured`, `error`, `planLabel` e `usage.windows` indexado polo nome da xanela, cada unha con `usedPercent`, `windowSeconds`, `resetAt` (milisegundos desde a época) e un `valueLabel` ou `value` opcional, máis `usage.models` para as xanelas por modelo. OpenChamber deriva a parte restante, a conta atrás ata o restablecemento e os textos formatados, así que a tarxeta coincide coa dun integrado.
+Le o corpo con `readQuotaProviderRequest` e responde `{ ok: true, data }` co resultado que calcula un integrado: `ok`, `configured`, `error`, `planLabel` e `usage.windows` indexado polo nome da xanela, cada unha con `usedPercent`, `windowSeconds`, `resetAt` (milisegundos desde a época) e un `valueLabel` ou `value` opcional, máis `usage.models` para as xanelas por modelo. ling deriva a parte restante, a conta atrás ata o restablecemento e os textos formatados, así que a tarxeta coincide coa dun integrado.
 
 ```ts
-import { QUOTA_PROVIDER_PATH, readQuotaProviderRequest } from "@openchamber/sdk";
+import { QUOTA_PROVIDER_PATH, readQuotaProviderRequest } from "@ling/sdk";
 
 // inside your service's request handler, after the bearer check
 if (url.pathname === QUOTA_PROVIDER_PATH) {
@@ -613,9 +613,9 @@ As chamadas fallidas lanzan `HostRequestError`. `code` é un destes; `message` d
 
 | Código | Cando |
 | --- | --- |
-| `HOST_UNAVAILABLE` | non hai `window`, non está dentro de OpenChamber ou xa se executou `dispose()` |
+| `HOST_UNAVAILABLE` | non hai `window`, non está dentro de ling ou xa se executou `dispose()` |
 | `HOST_TIMEOUT` | sen resposta durante 20 segundos |
-| `HOST_REJECTED` | OpenChamber rexeitou a chamada, ou respondeu cun código que este SDK non coñece |
+| `HOST_REJECTED` | ling rexeitou a chamada, ou respondeu cun código que este SDK non coñece |
 | `DISCONNECTED` | non hai token nin conexión con Linear para a túa integración |
 | `BAD_PATH` | `path` estaba mal formado ou tentou saír da orixe permitida |
 | `NO_INTEGRATION` | o manifest non ten `integration` |
@@ -631,7 +631,7 @@ As chamadas fallidas lanzan `HostRequestError`. `code` é un destes; `message` d
 | `DENIED` | o sistema operativo rexeitou a operación co ficheiro |
 | `NO_MODEL` | `generate` sen ningún Small Model dispoñible |
 | `MODEL_FAILED` | o Small Model devolveu un erro |
-| `UNSUPPORTED` | este OpenChamber non pode facer a chamada, por exemplo `openCommit` onde non hai vista Diff, ou `openSurface` para unha pantalla que non se pode abrir aí |
+| `UNSUPPORTED` | este ling non pode facer a chamada, por exemplo `openCommit` onde non hai vista Diff, ou `openSurface` para unha pantalla que non se pode abrir aí |
 
 ## Relacionado
 

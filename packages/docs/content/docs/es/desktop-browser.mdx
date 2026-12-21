@@ -25,7 +25,7 @@ La barra de direcciones recuerda las páginas que has abierto en este proyecto y
 
 Al lado está **Recargar**, junto con **Recargar ignorando la caché**, para cuando un cambio se niega a aparecer, y los controles de zoom, que escalan solo la página.
 
-**Borrar cookies** y **Borrar caché** afectan únicamente a este panel. Tu sesión de OpenChamber y cualquier otra ventana quedan intactas.
+**Borrar cookies** y **Borrar caché** afectan únicamente a este panel. Tu sesión de ling y cualquier otra ventana quedan intactas.
 
 ## Anotar una página
 
@@ -39,7 +39,7 @@ Escribe lo que quieres en el cuadro que aparece junto a tu marca y pulsa **Adjun
 
 La página en sí nunca se modifica: anotar solo marca lo que ya está ahí. `Esc` cancela y cierra la barra.
 
-Con el dictado activado (**Ajustes → OpenChamber → Voz**), el cuadro tiene un botón de micrófono: habla, pulsa la marca de verificación y tus palabras aparecen donde está el cursor. El atajo de dictado también funciona ahí cuando es una sola combinación de teclas que termina en una letra o un dígito, como el predeterminado. `Esc` durante una grabación detiene solo la grabación, y Enter la termina y luego adjunta.
+Con el dictado activado (**Ajustes → ling → Voz**), el cuadro tiene un botón de micrófono: habla, pulsa la marca de verificación y tus palabras aparecen donde está el cursor. El atajo de dictado también funciona ahí cuando es una sola combinación de teclas que termina en una letra o un dígito, como el predeterminado. `Esc` durante una grabación detiene solo la grabación, y Enter la termina y luego adjunta.
 
 También puedes anotar PDF, con **Región** y **Dibujar**. El PDF se sigue desplazando mientras lo marcas.
 
@@ -47,17 +47,17 @@ También puedes anotar PDF, con **Región** y **Dibujar**. El PDF se sigue despl
 
 El agente puede usar el panel del navegador por su cuenta — abrir una página, leer lo que hay en ella (marcos incrustados incluidos), hacer clic, pasar el puntero por encima, escribir y pulsar teclas, arrastrar, desplazarse, responder a los avisos y confirmaciones de la página, adjuntar archivos a un campo de subida y alternar entre diseño móvil, de tableta y de escritorio — para comprobar su propio trabajo en lugar de pedírtelo a ti. Lo verás ocurrir en el panel.
 
-El agente no puede ejecutar código arbitrario en la página. El navegador conserva tus sesiones reales, así que se limita a las acciones anteriores. Los archivos que adjunta a un campo de subida solo pueden venir de la carpeta del proyecto y de la carpeta temporal de OpenCode. Las páginas que abre el propio agente usan un perfil de navegador propio, sin tus sesiones; lo que tú o el agente inicien ahí queda para el agente. Para que esas pestañas usen tus sesiones, activa **Las pestañas del agente usan mis sesiones** en la herramienta OpenChamber Web, en **Ajustes → General → Herramientas de OpenChamber**.
+El agente no puede ejecutar código arbitrario en la página. El navegador conserva tus sesiones reales, así que se limita a las acciones anteriores. Los archivos que adjunta a un campo de subida solo pueden venir de la carpeta del proyecto y de la carpeta temporal de OpenCode. Las páginas que abre el propio agente usan un perfil de navegador propio, sin tus sesiones; lo que tú o el agente inicien ahí queda para el agente. Para que esas pestañas usen tus sesiones, activa **Las pestañas del agente usan mis sesiones** en la herramienta ling Web, en **Ajustes → General → Herramientas de ling**.
 
-También puede guardar una imagen de lo que está viendo en `.openchamber/screenshots/` de tu proyecto y mostrártela en su respuesta. Eso es lo que hace posible un antes y después, y el archivo se queda ahí para adjuntarlo a un pull request.
+También puede guardar una imagen de lo que está viendo en `.ling/screenshots/` de tu proyecto y mostrártela en su respuesta. Eso es lo que hace posible un antes y después, y el archivo se queda ahí para adjuntarlo a un pull request.
 
-Las acciones del navegador son la **herramienta OpenChamber Web**, que se activa y desactiva por separado en **Ajustes → General → Herramientas de OpenChamber**.
+Las acciones del navegador son la **herramienta ling Web**, que se activa y desactiva por separado en **Ajustes → General → Herramientas de ling**.
 
 Esto necesita la aplicación de escritorio: una página mostrada en una pestaña del navegador no se puede controlar.
 
 ### Proveedor del navegador
 
-Una extensión puede sustituir aquí a la aplicación de escritorio. Una que declare un proveedor de navegador ejecuta su propio navegador en el servidor de OpenChamber y responde a las mismas acciones, así un agente puede navegar aunque no haya ninguna aplicación de escritorio abierta, por ejemplo en un servidor remoto. Elígela en **Ajustes → General → Herramientas de OpenChamber → Proveedor del navegador**; sin una extensión así instalada, el desplegable solo muestra "OpenChamber Web" y está desactivado. La elección se aplica a la siguiente acción de navegador. Si esa extensión se pausa o se elimina, se vuelve a usar OpenChamber Web y un aviso te lo indica. Autores de extensiones: consulten `GUEST_SERVICES.md` en el paquete del SDK.
+Una extensión puede sustituir aquí a la aplicación de escritorio. Una que declare un proveedor de navegador ejecuta su propio navegador en el servidor de ling y responde a las mismas acciones, así un agente puede navegar aunque no haya ninguna aplicación de escritorio abierta, por ejemplo en un servidor remoto. Elígela en **Ajustes → General → Herramientas de ling → Proveedor del navegador**; sin una extensión así instalada, el desplegable solo muestra "ling Web" y está desactivado. La elección se aplica a la siguiente acción de navegador. Si esa extensión se pausa o se elimina, se vuelve a usar ling Web y un aviso te lo indica. Autores de extensiones: consulten `GUEST_SERVICES.md` en el paquete del SDK.
 
 ## Tamaño y apariencia
 

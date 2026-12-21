@@ -413,7 +413,7 @@ test('Auto as the configured default pins a named model instead, the composer\'s
   const routingBefore = useRoutingStore.getState();
   useUIStore.setState({ lastSelectedModel: 'betalab/plain', routingFeatureAvailable: true });
   useRoutingStore.setState({ loaded: true, available: true, autoReady: true });
-  config.useConfigStore.setState({ settingsDefaultModel: 'openchamber/auto' });
+  config.useConfigStore.setState({ settingsDefaultModel: 'ling/auto' });
   try {
     await withCatalogClient(async ({ providers, agents }) => {
       providers.mockResolvedValue({ providers: [provider('betalab', [])], models: [model('betalab', 'first', 'first', []), model('betalab', 'plain', 'plain', [])] });
@@ -574,7 +574,7 @@ const toggleDefaults = async (on: boolean) => {
   expect(sessionDefaultsBox()?.getAttribute('aria-checked')).toBe(String(on));
 };
 const withStoredChatsRoot = async (runtimeKey: string, body: (lookup: { fail: (failing: boolean) => void; confirm: () => Promise<void> }) => Promise<void>) => {
-  const legacy = '/home/me/.config/openchamber/chats';
+  const legacy = '/home/me/.config/ling/chats';
   const { getRuntimeApiBaseUrl, getRuntimeKey, switchRuntimeEndpoint } = await import('@/lib/runtime-switch');
   const { getSafeStorage } = await import('@/stores/utils/safeStorage');
   const before = { apiBaseUrl: getRuntimeApiBaseUrl(), runtimeKey: getRuntimeKey() };
@@ -587,7 +587,7 @@ const withStoredChatsRoot = async (runtimeKey: string, body: (lookup: { fail: (f
     return { home: '/home/me', chatsRoot: CHATS };
   });
   try {
-    getSafeStorage().setItem(`oc.chats-roots.v1.${runtimeKey}`, JSON.stringify({ configured: STORED_CHATS, legacy, canonicalConfigured: STORED_CHATS, canonicalLegacy: legacy }));
+    getSafeStorage().setItem(`ling.chats-roots.v1.${runtimeKey}`, JSON.stringify({ configured: STORED_CHATS, legacy, canonicalConfigured: STORED_CHATS, canonicalLegacy: legacy }));
     switchRuntimeEndpoint({ apiBaseUrl: 'http://editor.test', runtimeKey });
     config.useConfigStore.setState({ directoryScoped: { [directoryKey(CHATS)]: chatsCatalog([]), [directoryKey(STORED_CHATS)]: chatsCatalog([]) } });
     answers.set(STORED_CHATS, { providerId: 'oldlab', modelId: 'old-model', variant: 'old-variant', agentName: 'old-agent' });

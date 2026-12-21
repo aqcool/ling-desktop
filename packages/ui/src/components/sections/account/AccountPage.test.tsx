@@ -6,9 +6,9 @@ test('shows approvals and account invitations while the computer list lives in M
   const browser = new Window({ url: 'http://localhost/' });
   const account = {
     id: 'acc-test', email: 'test@example.com', firstName: null, lastName: null, hasAvatar: false, managedBy: null,
-    siteUrl: 'https://openchamber.example', signedInAt: 1, checkedAt: 1, owner: true,
+    siteUrl: 'https://ling.example', signedInAt: 1, checkedAt: 1, owner: true,
   };
-  const status = { available: true as const, apiHost: 'openchamber.example', production: true, accounts: [account], signIn: null, reachable: true, machine: null };
+  const status = { available: true as const, apiHost: 'ling.example', production: true, accounts: [account], signIn: null, reachable: true, machine: null };
   const keys = {
     accounts: [{
       accountId: account.id, keys: 'ready', syncs: true, draft: null, enrolment: null, enrolmentEnded: null,
@@ -38,13 +38,13 @@ test('shows approvals and account invitations while the computer list lives in M
   Object.assign(globalThis, globals);
   const { createRoot } = await import('react-dom/client');
   const { I18nProvider } = await import('@/lib/i18n');
-  const { useOpenChamberAccountStore } = await import('@/stores/useOpenChamberAccountStore');
+  const { useLingAccountStore } = await import('@/stores/useLingAccountStore');
   const { useUIStore } = await import('@/stores/useUIStore');
   const { AccountPage } = await import('./AccountPage');
   const host = document.createElement('div');
   document.body.append(host);
   const root = createRoot(host);
-  useOpenChamberAccountStore.setState({ status });
+  useLingAccountStore.setState({ status });
   try {
     await act(async () => root.render(<I18nProvider><AccountPage /></I18nProvider>));
     expect(host.textContent).toContain('Devices asking to be added');

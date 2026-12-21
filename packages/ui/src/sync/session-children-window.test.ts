@@ -22,7 +22,7 @@ const session = (id: string, cost: number, parentID?: string): Session => {
   };
   if (parentID) {
     record.parentID = parentID;
-    record.metadata = { openchamber: { kind: 'operator-child', parentID } };
+    record.metadata = { ling: { kind: 'operator-child', parentID } };
   }
   return record;
 };

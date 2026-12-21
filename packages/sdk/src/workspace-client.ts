@@ -1,4 +1,4 @@
-import { OPENCHAMBER_SDK_API_VERSION, OPENCHAMBER_SDK_CHANNEL } from './api-version.ts';
+import { LING_SDK_API_VERSION, LING_SDK_CHANNEL } from './api-version.ts';
 import type { GuestMessage, HostResultPayload } from './contract.ts';
 import { isGuestProjectIcon } from './project-icon.ts';
 import type { GuestProjectIcon, GuestProjectsSnapshot, GuestSessionsSnapshot, GuestWorkspaceQuery, GuestWorkspaceSnapshot, GuestWorktreesSnapshot } from './workspace.ts';
@@ -18,7 +18,7 @@ export const guestWorkspaceCalls = (
   requireIdentity: (value: string) => void,
   refuse: (message: string) => Promise<never>,
 ): GuestWorkspaceClient => {
-  const envelope = { channel: OPENCHAMBER_SDK_CHANNEL, v: OPENCHAMBER_SDK_API_VERSION } as const;
+  const envelope = { channel: LING_SDK_CHANNEL, v: LING_SDK_API_VERSION } as const;
   const readWorkspace = async (query: GuestWorkspaceQuery): Promise<GuestWorkspaceSnapshot> => {
     if (query.kind !== 'projects') requireIdentity(query.projectId);
     const result = await send({ ...envelope, type: 'workspace-read', id: nextId(), payload: query });

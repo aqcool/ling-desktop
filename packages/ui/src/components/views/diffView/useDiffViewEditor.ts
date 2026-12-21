@@ -102,7 +102,7 @@ export function useDiffViewEditor({
     const handleOpenInEditor = React.useCallback((filePath: string, diffData: DiffData | null, staged: boolean = activeDiffStaged, directory?: string) => {
         void openFileInEditorAtChange(filePath, diffData, staged, directory);
     }, [activeDiffStaged, openFileInEditorAtChange]);
-    const handleRetryComparisonDiff = React.useCallback(() => setComparisonRetryRevision((revision) => revision + 1), []);
+    const handleRetryComparisonDiff = React.useCallback(() => setComparisonRetryRevision((revision) => revision + 1), [setComparisonRetryRevision]);
 
     return {
         handleHeaderLayoutChange, openingEditorFilePath: opening?.path ?? null, openingEditor: opening, handleOpenInEditor, handleRetryComparisonDiff,

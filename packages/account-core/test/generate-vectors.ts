@@ -118,7 +118,7 @@ const generateEnvelopes = async () => {
   const address = async (namespace: string, k: string) => ({
     keyspace: KEYSPACE, incarnation: INCARNATION, namespace, oid: await objectId(await objectIdKey(ID_KEY, KEYSPACE, INCARNATION, namespace), k),
   });
-  const long = utf8(JSON.stringify({ text: 'openchamber '.repeat(400) }));
+  const long = utf8(JSON.stringify({ text: 'ling '.repeat(400) }));
   const specs = [
     { name: 'plain', namespace: 'profile', k: 'preferences', generation: 1, head: header('preferences', 1), body: utf8('{"theme":"dark"}'), compress: 'never' as const, pad: false },
     { name: 'compressed', namespace: 'notes', k: 'p/long', generation: 2, head: header('p/long', 3, { m: { title: 'Long' } }), body: long, compress: 'auto' as const, pad: false },

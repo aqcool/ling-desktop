@@ -5,7 +5,7 @@ description: Organisez votre travail en projets et passez de l’un à l’autre
 
 # Projets
 
-Un projet est un dossier de votre ordinateur qu’OpenChamber suit — généralement un codebase. Changer de projet change le dossier dans lequel l’agent travaille, ainsi que les sessions et paramètres de ce projet.
+Un projet est un dossier de votre ordinateur qu’ling suit — généralement un codebase. Changer de projet change le dossier dans lequel l’agent travaille, ainsi que les sessions et paramètres de ce projet.
 
 ## Ajouter un projet
 
@@ -15,7 +15,7 @@ Vous pouvez ajouter un projet depuis plusieurs endroits :
 - le bouton **+** en haut de la barre latérale des sessions
 - le navigateur de dossiers lorsque vous choisissez un répertoire
 
-Pointez vers un dossier et OpenChamber s’en souvient. Le nom vient du dossier ; vous pouvez le modifier plus tard.
+Pointez vers un dossier et ling s’en souvient. Le nom vient du dossier ; vous pouvez le modifier plus tard.
 
 ## Changer de projet
 
@@ -23,15 +23,15 @@ Choisissez un projet dans la barre latérale pour le rendre actif. Tout — sess
 
 ## Rendre un projet reconnaissable
 
-Ouvrez **Paramètres → Projets** pour donner à un projet un nom, une couleur ou une icône personnalisés. OpenChamber essaie de trouver une icône automatiquement — voir [Icônes de projet](/fr/project-icons/).
+Ouvrez **Paramètres → Projets** pour donner à un projet un nom, une couleur ou une icône personnalisés. ling essaie de trouver une icône automatiquement — voir [Icônes de projet](/fr/project-icons/).
 
-> Dans VS Code, OpenChamber utilise toujours le dossier ouvert comme seul projet ; il n’y a donc rien à ajouter ni à changer. La page de paramètres Projets y est masquée.
+> Dans VS Code, ling utilise toujours le dossier ouvert comme seul projet ; il n’y a donc rien à ajouter ni à changer. La page de paramètres Projets y est masquée.
 
 ## Regrouper les sessions dans des dossiers
 
 Dans la barre latérale, faites un clic droit sur une session et choisissez **Déplacer vers le dossier** pour la ranger dans un dossier, ou **Nouveau dossier...** pour en créer un. Un dossier appartient à la racine du projet ou à un worktree, et la ligne du dossier a des boutons pour le renommer ou le supprimer. Un dossier de la racine du projet peut aussi contenir des worktrees entiers : ouvrez le menu d’un worktree et choisissez **Déplacer vers le dossier**. Supprimer un dossier conserve son contenu, qui retourne au projet.
 
-Les dossiers sont stockés sur le serveur OpenChamber, donc tout ce qui est connecté au même serveur affiche les mêmes : un autre ordinateur connecté à ce serveur, l’application web et le téléphone. Un changement fait sur l’un apparaît sur les autres en moins d’une seconde, sans rechargement. Chaque serveur a ses propres dossiers. L’état replié ou déplié des dossiers reste propre à chaque appareil.
+Les dossiers sont stockés sur le serveur ling, donc tout ce qui est connecté au même serveur affiche les mêmes : un autre ordinateur connecté à ce serveur, l’application web et le téléphone. Un changement fait sur l’un apparaît sur les autres en moins d’une seconde, sans rechargement. Chaque serveur a ses propres dossiers. L’état replié ou déplié des dossiers reste propre à chaque appareil.
 
 Le téléphone affiche les dossiers, y compris les worktrees qu’ils contiennent, mais ne peut pas les modifier. Déplacez les sessions sur le bureau ou dans l’application web.
 
@@ -50,7 +50,7 @@ La commande s’exécute dans le dossier du projet, et pour un worktree dans le 
 
 Ces variables vont à Git, au terminal et aux actions de projet, en plus de celles de **Paramètres → Général → Variables d’environnement** (voir [Variables d’environnement](/fr/environment/#variables-pour-opencode-git-et-le-terminal)). OpenCode sert tous les projets depuis un seul processus, il ne reçoit donc pas les variables de projet : mettez ce dont l’agent a besoin dans la liste générale.
 
-La commande n’appartient qu’à vous. Elle n’est pas lue depuis le dépôt, donc un dépôt cloné ne peut pas faire exécuter quoi que ce soit à OpenChamber.
+La commande n’appartient qu’à vous. Elle n’est pas lue depuis le dépôt, donc un dépôt cloné ne peut pas faire exécuter quoi que ce soit à ling.
 
 ## Pages liées
 

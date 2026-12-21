@@ -15,7 +15,7 @@ const noopVSCodeApi: VSCodeAPI = {
   postMessage: (message) => {
     if (!noopWarned) {
       noopWarned = true;
-      console.warn('[openchamber] VS Code API unavailable; dropping postMessage', message);
+      console.warn('[ling] VS Code API unavailable; dropping postMessage', message);
     }
   },
 };

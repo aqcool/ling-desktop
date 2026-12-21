@@ -5,21 +5,21 @@ description: Scripts que executan un proceso enteiro con moitos axentes, agardan
 
 # Workflows
 
-Un workflow é un script que executa un proceso enteiro con moitos axentes. Decide que axentes iniciar, execútaos en paralelo ou por fases, pásalle ao seguinte o que devolve un axente, executa pasos de código simple sen modelo e pode deterse para preguntarche algo: consulta [Pasos e preguntas nun script](#pasos-e-preguntas-nun-script). Un workflow gardado é un ficheiro do teu proxecto, en `.openchamber/workflows/`, e vólvese executar cando o necesites. Para un traballo puntual, o axente da túa sesión tamén pode escribir un no momento. Unha execución traballa en segundo plano, así que a túa sesión queda libre, e unha execución iniciada desde unha sesión infórmaa cando remata.
+Un workflow é un script que executa un proceso enteiro con moitos axentes. Decide que axentes iniciar, execútaos en paralelo ou por fases, pásalle ao seguinte o que devolve un axente, executa pasos de código simple sen modelo e pode deterse para preguntarche algo: consulta [Pasos e preguntas nun script](#pasos-e-preguntas-nun-script). Un workflow gardado é un ficheiro do teu proxecto, en `.ling/workflows/`, e vólvese executar cando o necesites. Para un traballo puntual, o axente da túa sesión tamén pode escribir un no momento. Unha execución traballa en segundo plano, así que a túa sesión queda libre, e unha execución iniciada desde unha sesión infórmaa cando remata.
 
-Unha execución pode agardar pola túa resposta durante días, mesmo a través dun reinicio de OpenChamber, e continúa desde o mesmo punto cando respondes no escritorio ou no teléfono. Un workflow gardado tamén pode iniciarse só: segundo unha programación, ante un evento como que se fusione unha pull request ou fallen as súas comprobacións, ou desde un webhook. Un webhook permite que outro servizo, como GitHub, Sentry ou Linear, inicie o workflow cando algo pasa alí e lle pase os datos dese evento. Consulta [Iniciar un workflow gardado por si só](#iniciar-un-workflow-gardado-por-si-só) e [Iniciar desde un webhook](#iniciar-desde-un-webhook).
+Unha execución pode agardar pola túa resposta durante días, mesmo a través dun reinicio de ling, e continúa desde o mesmo punto cando respondes no escritorio ou no teléfono. Un workflow gardado tamén pode iniciarse só: segundo unha programación, ante un evento como que se fusione unha pull request ou fallen as súas comprobacións, ou desde un webhook. Un webhook permite que outro servizo, como GitHub, Sentry ou Linear, inicie o workflow cando algo pasa alí e lle pase os datos dese evento. Consulta [Iniciar un workflow gardado por si só](#iniciar-un-workflow-gardado-por-si-só) e [Iniciar desde un webhook](#iniciar-desde-un-webhook).
 
 Os workflows encaixan con traballo de moitas pezas semellantes, como revisar cada ficheiro modificado, procesos de varios pasos cunha decisión túa no medio e tarefas que se repiten. Unha soa funcionalidade ou uns poucos pasos van máis rápido nunha sesión.
 
 ## Activalos
 
-A ferramenta de workflows está desactivada por defecto. Abre o panel **Workflows** desde a barra de paneis e selecciona **Activar os workflows**, ou abre **Axustes → Xeral → Ferramentas de OpenChamber** e activa **Ferramenta de workflows**. As sesións en curso recíbena na súa seguinte quenda. Ao desactivala de novo quítanse a ferramenta e as súas instrucións de todas as sesións, e o panel Workflows só ofrece volver activala; as execucións que xa tes volven aparecer cando a activas.
+A ferramenta de workflows está desactivada por defecto. Abre o panel **Workflows** desde a barra de paneis e selecciona **Activar os workflows**, ou abre **Axustes → Xeral → Ferramentas de ling** e activa **Ferramenta de workflows**. As sesións en curso recíbena na súa seguinte quenda. Ao desactivala de novo quítanse a ferramenta e as súas instrucións de todas as sesións, e o panel Workflows só ofrece volver activala; as execucións que xa tes volven aparecer cando a activas.
 
-Os workflows funcionan automaticamente co servidor de OpenCode xestionado por OpenChamber, e tamén nun servidor de OpenCode externo local ou compartido despois de rexistrar o plugin de OpenChamber na túa configuración global de OpenCode desde **Axustes → Xeral → Servidor de OpenCode** (consulta [Servidor de OpenCode](/gl/opencode-server/#como-atopa-openchamber-un-servidor)). Non están dispoñibles nun servidor de OpenCode remoto nin na extensión de VS Code.
+Os workflows funcionan automaticamente co servidor de OpenCode xestionado por ling, e tamén nun servidor de OpenCode externo local ou compartido despois de rexistrar o plugin de ling na túa configuración global de OpenCode desde **Axustes → Xeral → Servidor de OpenCode** (consulta [Servidor de OpenCode](/gl/opencode-server/#como-atopa-ling-un-servidor)). Non están dispoñibles nun servidor de OpenCode remoto nin na extensión de VS Code.
 
 ## Crear un workflow
 
-Selecciona **Novo** no panel Workflows (ou **Novo workflow** nun proxecto que aínda non ten ningún). Describe o que debe facer o workflow, escolle cando se executa (cando ti o inicias, segundo unha programación ou ante un evento) e que axente e modelo o escriben, e despois selecciona **Crear cun axente**. Ábrese unha sesión nova coas túas palabras; o axente escribe o workflow, compróbao, gárdao en `.openchamber/workflows/` e cóntache o que fai. Despois aparece en **Gardados** no panel. Os tres exemplos dun panel baleiro enchen o formulario por ti.
+Selecciona **Novo** no panel Workflows (ou **Novo workflow** nun proxecto que aínda non ten ningún). Describe o que debe facer o workflow, escolle cando se executa (cando ti o inicias, segundo unha programación ou ante un evento) e que axente e modelo o escriben, e despois selecciona **Crear cun axente**. Ábrese unha sesión nova coas túas palabras; o axente escribe o workflow, compróbao, gárdao en `.ling/workflows/` e cóntache o que fai. Despois aparece en **Gardados** no panel. Os tres exemplos dun panel baleiro enchen o formulario por ti.
 
 Para cambiar un workflow gardado do mesmo xeito, ábreo no panel e selecciona **Cambiar cun axente**.
 
@@ -76,7 +76,7 @@ Escolle unha resposta, escribe unha nota se queres engadir algo e selecciona **E
 
 Unha execución que só agarda polas túas respostas garda onde se detivo e libera a súa memoria. Continúa cando respondes, aínda que sexa días despois.
 
-Se OpenChamber se reinicia ou se actualiza mentres unha execución traballa, a execución continúa desde o mesmo punto cando OpenChamber volve. Os axentes que xa responderon conservan as súas respostas, os que aínda traballaban retómanse e os pasos rematados non se volven executar.
+Se ling se reinicia ou se actualiza mentres unha execución traballa, a execución continúa desde o mesmo punto cando ling volve. Os axentes que xa responderon conservan as súas respostas, os que aínda traballaban retómanse e os pasos rematados non se volven executar.
 
 ## Iniciar execucións sen aprobación
 
@@ -113,7 +113,7 @@ Escribe as rutas dos ficheiros relativas ao proxecto. A fila do axente en **Prog
 
 ## O panel Workflows
 
-O panel **Workflows** da barra de paneis amosa todos os workflows do proxecto. A súa lista comeza coas execucións que te precisan (unha aprobación ou unha pregunta) e as que están traballando, despois os teus workflows gardados e despois o historial, agrupado por workflow coas cinco execucións máis recentes de cada un e **Amosar N máis** para o resto. OpenChamber garda as últimas 500 execucións rematadas de cada workflow e descarta as rematadas máis antigas dese workflow; nunca se descartan as execucións que aínda traballan, que agardan por ti ou cuxo informe aínda non chegou á súa sesión. A busca atopa unha execución polo seu nome, a súa sesión, os seus axentes, as súas preguntas, as liñas do seu rexistro ou o seu resultado. Nun panel ancho a lista queda á esquerda e o botón da lista ocúltaa; nun estreito a lista é unha pantalla propia e a frecha lévate de volta a ela.
+O panel **Workflows** da barra de paneis amosa todos os workflows do proxecto. A súa lista comeza coas execucións que te precisan (unha aprobación ou unha pregunta) e as que están traballando, despois os teus workflows gardados e despois o historial, agrupado por workflow coas cinco execucións máis recentes de cada un e **Amosar N máis** para o resto. ling garda as últimas 500 execucións rematadas de cada workflow e descarta as rematadas máis antigas dese workflow; nunca se descartan as execucións que aínda traballan, que agardan por ti ou cuxo informe aínda non chegou á súa sesión. A busca atopa unha execución polo seu nome, a súa sesión, os seus axentes, as súas preguntas, as liñas do seu rexistro ou o seu resultado. Nun panel ancho a lista queda á esquerda e o botón da lista ocúltaa; nun estreito a lista é unha pantalla propia e a frecha lévate de volta a ela.
 
 Unha execución ten tres vistas:
 
@@ -127,7 +127,7 @@ Os axentes dos workflows non aparecen na barra lateral de sesións, xa que unha 
 
 ## Workflows gardados
 
-Pídelle ao axente que garde un workflow que queiras volver executar. Almacénase como `.openchamber/workflows/<name>.js` no proxecto, así que podes facer commit del co resto do repositorio.
+Pídelle ao axente que garde un workflow que queiras volver executar. Almacénase como `.ling/workflows/<name>.js` no proxecto, así que podes facer commit del co resto do repositorio.
 
 Executa un workflow gardado co botón de execución da súa fila en **Gardados**, ou ábreo e selecciona **Executar**. Comeza na sesión aberta ou nunha nova, e o seu informe volve a esa sesión. Tamén podes pedirlle ao axente que o execute polo nome. A páxina dun workflow gardado amosa o que fai, cando se inicia só, todas as súas execucións (**Fallidas** filtra as que fallaron) e o seu ficheiro.
 
@@ -164,7 +164,7 @@ export const meta = {
 
 Un workflow pode ter ata 10 disparadores destes tipos:
 
-- `{ cron, timezone }`: unha programación en formato cron, aquí ás 9:00 os días laborables. Sen `timezone` úsase o fuso horario do servidor. Unha hora que se perdeu mentres OpenChamber estaba apagado non se executa despois.
+- `{ cron, timezone }`: unha programación en formato cron, aquí ás 9:00 os días laborables. Sen `timezone` úsase o fuso horario do servidor. Unha hora que se perdeu mentres ling estaba apagado non se executa despois.
 - `{ event: 'pr', args: { url } }`: cambios nunha pull request: as comprobacións fallan ou pasan, aparece un conflito de fusión, alguén comenta ou revisa, ou fusiónase ou péchase.
 - un evento polo que pode agardar unha [extensión](/gl/extensions/) instalada. O axente sabe cales ofrecen as túas extensións.
 
@@ -183,16 +183,16 @@ Despois a páxina lista cada disparador coa próxima hora programada e o que pas
 - Unha execución disparada non pertence a ningunha sesión. Atópala no historial do panel baixo o seu workflow; a súa fila di como comezou (pola súa programación, por un evento, desde un webhook). O seu informe non vai a ningún chat e non chega ningunha notificación cando remata; le o seu resultado e o seu rexistro no panel.
 - Os seus axentes comezan co modelo e o axente predeterminados do proxecto, salvo que o script indique outros. Quedan fóra da barra lateral de sesións e ábrelos desde a execución.
 - As súas preguntas agardan na execución, no panel Workflows e en **Precísate**.
-- A aplicación de escritorio en macOS, Windows e nas compilacións `.deb` e `.rpm` de Linux mantén o seu servidor en marcha despois de saír (consulta [Instalación](/gl/install/#cando-saes)), así que as programacións e os eventos seguen iniciando execucións coa xanela pechada. Noutros casos, os disparadores só se activan mentres o servidor de OpenChamber está en marcha.
+- A aplicación de escritorio en macOS, Windows e nas compilacións `.deb` e `.rpm` de Linux mantén o seu servidor en marcha despois de saír (consulta [Instalación](/gl/install/#cando-saes)), así que as programacións e os eventos seguen iniciando execucións coa xanela pechada. Noutros casos, os disparadores só se activan mentres o servidor de ling está en marcha.
 
 ## Iniciar desde un webhook
 
-Un webhook é un disparador máis: un workflow gardado pode iniciarse cando GitHub, GitLab, Linear, Sentry, Stripe ou calquera outro servizo lle envía un evento. Pídelle ao axente que engada un disparador de webhook ao workflow e despois activa o workflow co interruptor da súa páxina no panel, igual que máis arriba. A páxina amosa entón o enderezo do workflow. Para GitHub e GitLab, OpenChamber tamén crea un segredo: pega o enderezo e o segredo no servizo, ou preme **Rexistrar en GitHub** para un repositorio de GitHub. Linear, Sentry e Stripe crean o segredo eles mesmos cando engades alí o enderezo; pégao no panel, xa que ata entón rexéitase cada evento. Mentres o teu ordenador está apagado, os eventos agardan no relay de OpenChamber ata 48 horas e inician o workflow cando volve. O relay gárdaos cifrados para a túa máquina.
+Un webhook é un disparador máis: un workflow gardado pode iniciarse cando GitHub, GitLab, Linear, Sentry, Stripe ou calquera outro servizo lle envía un evento. Pídelle ao axente que engada un disparador de webhook ao workflow e despois activa o workflow co interruptor da súa páxina no panel, igual que máis arriba. A páxina amosa entón o enderezo do workflow. Para GitHub e GitLab, ling tamén crea un segredo: pega o enderezo e o segredo no servizo, ou preme **Rexistrar en GitHub** para un repositorio de GitHub. Linear, Sentry e Stripe crean o segredo eles mesmos cando engades alí o enderezo; pégao no panel, xa que ata entón rexéitase cada evento. Mentres o teu ordenador está apagado, os eventos agardan no relay de ling ata 48 horas e inician o workflow cando volve. O relay gárdaos cifrados para a túa máquina.
 
 Calquera que poida crear eses eventos no servizo escribe o texto que len os axentes do workflow. Mantén `readOnly: true` no disparador salvo que os axentes teñan que cambiar ficheiros: así só poden ler ficheiros do proxecto. **Entregas recentes** no panel amosa cada entrega e o que pasou con ela.
 
 ## Relacionado
 
-- [Agent Control Tool](/gl/agent-control-tool/): as outras ferramentas de OpenChamber que reciben os axentes
+- [Agent Control Tool](/gl/agent-control-tool/): as outras ferramentas de ling que reciben os axentes
 - [Notas, tarefas e plans do proxecto](/gl/notes-todos-plans/): as ferramentas de coñecemento e memoria do proxecto
 - [Uso](/gl/usage/): o que custan as túas sesións

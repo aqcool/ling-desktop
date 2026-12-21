@@ -1,9 +1,9 @@
-# Contributing to OpenChamber
+# Contributing to ling
 
 ## Before you start
 
-- **Bug fix.** Open a [bug report](https://github.com/openchamber/openchamber/issues/new?template=bug_report.yml), or find the existing one, and put `Fixes #N` in the PR description. You don't need to wait for anyone.
-- **New feature or a change to how something behaves.** Whether it goes in and how it behaves is my call. The surest way is a [feature request](https://github.com/openchamber/openchamber/issues/new?template=feature_request.yml) first: once I mark it `accepted`, a pull request for it is welcome. Write it in a few sentences of your own: what you were trying to do, what got in your way, what you'd want instead. A long generated write-up with headings, implementation plans and file lists isn't read. A pull request without one stays open too, and I judge the feature on its merits, but I may decline it or ask for a different shape.
+- **Bug fix.** Open a [bug report](https://github.com/aqcool/ling-desktop/issues/new?template=bug_report.yml), or find the existing one, and put `Fixes #N` in the PR description. You don't need to wait for anyone.
+- **New feature or a change to how something behaves.** Whether it goes in and how it behaves is my call. The surest way is a [feature request](https://github.com/aqcool/ling-desktop/issues/new?template=feature_request.yml) first: once I mark it `accepted`, a pull request for it is welcome. Write it in a few sentences of your own: what you were trying to do, what got in your way, what you'd want instead. A long generated write-up with headings, implementation plans and file lists isn't read. A pull request without one stays open too, and I judge the feature on its merits, but I may decline it or ask for a different shape.
 
 Link the issue a pull request works on with `Fixes #N`, or `Part of #N` for one piece of a larger feature. An issue labeled `in-house` is one I'm building myself, so a pull request from outside the core team that links it is closed automatically, and reopens if I hand the issue to contributors.
 
@@ -34,8 +34,8 @@ a PR that mixes unrelated fixes waits for the largest of them.
 ## Getting Started
 
 ```bash
-git clone https://github.com/openchamber/openchamber.git
-cd openchamber
+git clone https://github.com/aqcool/ling-desktop.git
+cd ling-desktop
 bun install
 ```
 
@@ -55,7 +55,7 @@ Run commands from the project root unless a section says otherwise.
 | `bun run dev` | Vite dev server + Express API. **Open the Vite URL for HMR**, not the backend. | `5180` (Vite HMR), `3902` (API) |
 | `bun run start:web` | Start the packaged web server. | `3000` by default |
 
-Both are configurable via env vars: `OPENCHAMBER_PORT`, `OPENCHAMBER_HMR_UI_PORT`, `OPENCHAMBER_HMR_API_PORT`.
+Both are configurable via env vars: `LING_PORT`, `LING_HMR_UI_PORT`, `LING_HMR_API_PORT`.
 
 ### Desktop (Electron)
 
@@ -83,9 +83,9 @@ bun run vscode:build    # Build extension + webview
 bun run vscode:package  # Create a local .vsix package
 ```
 
-`bun run vscode:dev` opens an Extension Development Host automatically. You can override the editor or workspace with `OPENCHAMBER_VSCODE_BIN` and `OPENCHAMBER_VSCODE_DEV_WORKSPACE`.
+`bun run vscode:dev` opens an Extension Development Host automatically. You can override the editor or workspace with `LING_VSCODE_BIN` and `LING_VSCODE_DEV_WORKSPACE`.
 
-Example: `OPENCHAMBER_VSCODE_BIN=cursor bun run vscode:dev`.
+Example: `LING_VSCODE_BIN=cursor bun run vscode:dev`.
 
 ### Shared UI (`packages/ui`)
 
@@ -110,7 +110,7 @@ bun run lint:ui
 | `bun run electron:build` | Build packaged desktop app for the current OS |
 | `bun run vscode:build` | Build the VS Code extension |
 | `bun run vscode:package` | Package the VS Code extension as `.vsix` |
-| `bun run pack:web` | Create a package archive for `@openchamber/web` |
+| `bun run pack:web` | Create a package archive for `@ling/web` |
 
 ## Platform Build Notes
 
@@ -133,9 +133,9 @@ bun run electron:build
 Linux x64 and arm64 packages are built natively on the matching host architecture. Use Bun for dependency installation and packaging orchestration:
 
 ```bash
-OPENCHAMBER_TARGET_ARCH=x64 bun run electron:build
+LING_TARGET_ARCH=x64 bun run electron:build
 # On an arm64 host:
-OPENCHAMBER_TARGET_ARCH=arm64 bun run electron:build
+LING_TARGET_ARCH=arm64 bun run electron:build
 
 bun run --cwd packages/electron verify:linux-appimage
 ```
@@ -280,7 +280,7 @@ recordings, logs and traces ship in every clone of the repository, and the
 intake check asks you to remove them. Two ways to attach it:
 
 - By hand: drag the files into the PR description editor and GitHub hosts them.
-- From an agent or a script: `node scripts/pr-evidence.mjs --title "openchamber #123 evidence" before.png after.png`
+- From an agent or a script: `node scripts/pr-evidence.mjs --title "ling #123 evidence" before.png after.png`
   uploads PNG, JPEG, GIF or WebP files to a secret gist and prints the Markdown
   to paste into the description. Record motion as a GIF. It needs an
   authenticated `gh`.
@@ -387,9 +387,9 @@ You can still help:
 
 - Report bugs. Even "this felt confusing" is useful. Write issues in English (machine translation is fine); reports in other languages wait until someone translates them
 - Test on different devices, browsers, or OS versions
-- Suggest features with a [feature request](https://github.com/openchamber/openchamber/issues/new?template=feature_request.yml)
-- Answer questions in [Q&A discussions](https://github.com/openchamber/openchamber/discussions/categories/q-a)
+- Suggest features with a [feature request](https://github.com/aqcool/ling-desktop/issues/new?template=feature_request.yml)
+- Answer questions in [issues](https://github.com/aqcool/ling-desktop/issues)
 
 ## Questions?
 
-Open a [Q&A discussion](https://github.com/openchamber/openchamber/discussions/categories/q-a).
+Open a [question](https://github.com/aqcool/ling-desktop/issues/new).

@@ -1,5 +1,5 @@
 import React from 'react';
-import type { GuestHostSurface, GuestItem, HostMessage } from '@openchamber/sdk';
+import type { GuestHostSurface, GuestItem, HostMessage } from '@ling/sdk';
 
 import { buildItemMessage } from '@/lib/guests/host-bridge';
 import { guestPanelItemOwner, useGuestItemStore } from '@/lib/guests/item-store';

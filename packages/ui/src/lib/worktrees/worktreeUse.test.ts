@@ -125,7 +125,7 @@ describe('worktreeHasWorkInProgress', () => {
 
   test('a lead holds its worktree even with nothing running', () => {
     settle();
-    expect(worktreeHasWorkInProgress([{ ...idle, metadata: { openchamber: { lead: { at: 1 } } } }])).toBe(true);
+    expect(worktreeHasWorkInProgress([{ ...idle, metadata: { ling: { lead: { at: 1 } } } }])).toBe(true);
   });
 
   test('an idle session holds it while its child in another folder still runs, and lets go once the child stops', () => {
@@ -146,7 +146,7 @@ describe('worktreeHasWorkInProgress', () => {
     try {
       settle();
       useExtensionWaitsStore.setState({ bySession: new Map([['ses_parent', [{
-        waitId: 'w1', sessionID: 'ses_parent', directory: '/repo-feature', source: 'timer', extension: 'OpenChamber',
+        waitId: 'w1', sessionID: 'ses_parent', directory: '/repo-feature', source: 'timer', extension: 'Ling',
         title: 'Timer', label: null, startedAt: 1, status: 'waiting' as const,
       }]]]) });
       expect(worktreeHasWorkInProgress([idle])).toBe(true);

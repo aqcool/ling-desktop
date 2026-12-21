@@ -1,6 +1,6 @@
 ---
 title: Host API
-description: Every connectHost method an extension can call, what OpenChamber pushes to it, the limits, and the error codes.
+description: Every connectHost method an extension can call, what ling pushes to it, the limits, and the error codes.
 ---
 
 # Host API
@@ -8,16 +8,16 @@ description: Every connectHost method an extension can call, what OpenChamber pu
 Use this page when you need the exact `connectHost` methods, limits, and error codes. For the folder layout, the manifest, and installing, start at [Build an extension](/sdk/).
 
 ```ts
-import { connectHost, HostRequestError } from "@openchamber/sdk";
+import { connectHost, HostRequestError } from "@ling/sdk";
 
 const host = connectHost();
 ```
 
-`connectHost` throws `HOST_UNAVAILABLE` when there is no `window`. Outside OpenChamber it returns a client whose every call rejects with `HOST_UNAVAILABLE`. Call `dispose()` when you tear the page down; calls still in flight reject with the same code.
+`connectHost` throws `HOST_UNAVAILABLE` when there is no `window`. Outside ling it returns a client whose every call rejects with `HOST_UNAVAILABLE`. Call `dispose()` when you tear the page down; calls still in flight reject with the same code.
 
-## What OpenChamber pushes to you
+## What ling pushes to you
 
-`onReady` fires with the first snapshot and again whenever OpenChamber refreshes it.
+`onReady` fires with the first snapshot and again whenever ling refreshes it.
 
 It is not a one-time mount callback. Mount your UI and register subscriptions once; use later snapshots to update the theme and context without replacing inputs or drafts. See the guarded example in [UI kit](/sdk/ui/). Field listeners such as `onConnection` replay their current value and can receive it again with a refreshed snapshot. Compare the fields your data depends on before starting another request, and ignore responses from superseded requests.
 
@@ -50,7 +50,7 @@ Declare `contributes.settings` to show options in Settings → Extensions withou
 | --- | --- |
 | `toast({ kind, message })` | show a toast in the app. `kind` is `info`, `success`, or `error`. |
 | `notify({ title, body?, tag?, showWhenFocused? })` | send a desktop and phone notification that opens your extension page or panel when tapped. Needs the `notify` capability and the user's per-extension switch in Settings → Notifications. Repeated `tag` values replace the previous alert from this extension. Returns `{ delivered: true }` or `{ delivered: false, reason: "extension-disabled" }`. Check `features.notify` in `onReady` first. |
-| `openUrl(url)` | open a URL where the same link in a chat message opens. With a project open, an issue or pull request link from GitHub, GitLab or another forge opens in the Tracker beside the chat, or on the phone on the Issues and PRs board, while the user's "Open issues and pull requests in OpenChamber" setting is on. In the desktop app a local address opens in the browser panel beside the chat. |
+| `openUrl(url)` | open a URL where the same link in a chat message opens. With a project open, an issue or pull request link from GitHub, GitLab or another forge opens in the Tracker beside the chat, or on the phone on the Issues and PRs board, while the user's "Open issues and pull requests in ling" setting is on. In the desktop app a local address opens in the browser panel beside the chat. |
 | `openSurface(surfaceId, options?)` | open a built-in panel or your own extension panel, optionally at a [destination](#panel-destinations) |
 | `writeClipboard(text)` | copy text. 1 to 32000 characters. |
 | `compose({ text, mode? })` | put text in the chat box without sending. `mode` is `append` (default) or `replace`. 1 to 16000 characters after trim. |
@@ -72,15 +72,15 @@ Declare `contributes.settings` to show options in Settings → Extensions withou
 | `generate({ prompt, system?, maxOutputTokens? })` | one-off text from the user's Small Model. Returns `{ text }`. Needs the `model` capability. |
 | `onResolve(handler)` | register the handler for your slash commands. It gets `{ command, args }` and returns an attach item or `null`. |
 | `setBadge(count)` | mark your rail icon with a dot and put the count (0 to 999) in its tooltip, or `null` to clear it |
-| `openCommit(sha)` | open the Diff view on that commit of the current project. `sha` is 7 to 64 hex characters; OpenChamber reads the commit itself. |
+| `openCommit(sha)` | open the Diff view on that commit of the current project. `sha` is 7 to 64 hex characters; ling reads the commit itself. |
 | `openWalkthrough({ base })` | open Walkthrough on This branch of the current project, compared with `base`: `main`, `origin/main`, or a full ref. The base becomes the branch's chosen base; the user can still change it and clicks **Generate walkthrough** themselves. A base the repository does not have rejects with `NOT_FOUND` and changes nothing. The phone, Mini Chat and VS Code reject with `UNSUPPORTED`. |
-| `pickModel({ current })` | show OpenChamber's own model picker and get the model the user chose, as `{ providerID, modelID }`, or `null` if they closed it |
-| `setHeight(px)` | set the height of your Work Status section. OpenChamber keeps it between 24 and 480 pixels; taller content scrolls inside your page. Other places ignore it. |
+| `pickModel({ current })` | show ling's own model picker and get the model the user chose, as `{ providerID, modelID }`, or `null` if they closed it |
+| `setHeight(px)` | set the height of your Work Status section. ling keeps it between 24 and 480 pixels; taller content scrolls inside your page. Other places ignore it. |
 | `setStatusSummary(summary)` | set or clear the short plain-text value shown in the Work Status header while your section is collapsed, up to 60 characters after trimming. Pass `null`, `undefined`, or blank text to clear it. A value sent just before the user switches session or project rejects with `HOST_REJECTED`; publish again for the new one. Check `features.statusSummary` in `onReady` first; other surfaces and older hosts reject with `UNSUPPORTED`. |
 | `onFileOpen(listener)` | file editors: get the file to edit, `{ path, name, readOnly }` plus `encoding: "text"` with `content`, or `encoding: "binary"` with `bytes`. Also makes Cmd/Ctrl+S in your page save. |
-| `onFileSnapshot(handler)` | file editors: return `{ content, version }` (or `{ bytes, version }` for a binary editor), the whole edited file. OpenChamber calls it to save and before switching to the source view or fullscreen. |
+| `onFileSnapshot(handler)` | file editors: return `{ content, version }` (or `{ bytes, version }` for a binary editor), the whole edited file. ling calls it to save and before switching to the source view or fullscreen. |
 | `onFileSaved(listener)` | file editors: the snapshot with that `version` is on disk. Answer with `reportFileChange`. |
-| `reportFileChange({ dirty, edited })` | file editors: tell OpenChamber whether there are unsaved changes and whether the document just changed |
+| `reportFileChange({ dirty, edited })` | file editors: tell ling whether there are unsaved changes and whether the document just changed |
 | `requestFileSave()` | file editors: save now, as Cmd/Ctrl+S does |
 | `reportFileUnsupported()` | file editors: this file can't be opened here, show its source instead |
 
@@ -99,7 +99,7 @@ Build the receiving panel with the SDK from the supporting release or later so i
 
 Both options also work from the main window when the context panel is detached. Leave `options` out to open the panel without changing its selection or item. An invalid destination or an item addressed to another extension rejects with `HOST_REJECTED`. A panel that cannot open here, such as in Mini Chat, rejects with `UNSUPPORTED`.
 
-Destinations ship in the first release after 2.8.2; 2.8.2 and older hosts ignore `options`. If your extension relies on `{ tab }` or `{ item }`, set its manifest's `engines.openchamber` minimum to `2.8.3`, so 2.8.2 refuses it.
+Destinations ship in the first release after 2.8.2; 2.8.2 and older hosts ignore `options`. If your extension relies on `{ tab }` or `{ item }`, set its manifest's `engines.ling` minimum to `2.8.3`, so 2.8.2 refuses it.
 
 ## attach, startSession, and sessionLink
 
@@ -135,7 +135,7 @@ await host.startSession({
 });
 ```
 
-`providerId` is your panel id; OpenChamber overwrites it with your id anyway. `id` is your own identifier for the item. `kind` is `issue` (default) or `pull`. `text` is optional context for the model, 1 to 16000 characters after trim. `data` is optional JSON of your own (status, comments, anything), up to 16000 characters when serialized. OpenChamber stores it with the chip and hands it back unchanged in `ctx.item` when the user clicks the chip; it never reaches the model.
+`providerId` is your panel id; ling overwrites it with your id anyway. `id` is your own identifier for the item. `kind` is `issue` (default) or `pull`. `text` is optional context for the model, 1 to 16000 characters after trim. `data` is optional JSON of your own (status, comments, anything), up to 16000 characters when serialized. ling stores it with the chip and hands it back unchanged in `ctx.item` when the user clicks the chip; it never reaches the model.
 
 `startSession` accepts `projectId` without switching the current project. Omit `worktree` for the target directory, use `true` for a generated worktree, `{ kind: "existing", directory }` for a known worktree, or `{ kind: "new", name?, baseBranch? }` for a named new one. The name sets both branch and worktree. `navigation` defaults to `"preserve"`; use `"open"` to select the new chat. The first-message model, agent, and variant are captured when creation starts.
 
@@ -143,9 +143,9 @@ The result includes `sessionId`, `directory`, `sent`, `linked`, and optional `wo
 
 `sessionLink` takes the same item fields as `attach`. Both link calls use the frame's current session unless you pass a `sessionId`. An explicit target must be in the frame's project. Archived sessions and sessions in that project's worktrees are valid targets. Neither call opens the target session.
 
-`sessionUnlink` takes the URL passed to `sessionLink` or `startSession`. Linking a URL that already exists does not give your extension ownership. An item your extension linked on an older OpenChamber is refreshed by `sessionLink` (title and `data` are saved) but stays without an owner, so `sessionUnlink` can't remove it. The call rejects with `NOT_FOUND` if the target is missing or outside the project, or if your extension does not own a matching link. A session moved to another project while the call runs gets `NOT_FOUND` too, and nothing changes.
+`sessionUnlink` takes the URL passed to `sessionLink` or `startSession`. Linking a URL that already exists does not give your extension ownership. An item your extension linked on an older ling is refreshed by `sessionLink` (title and `data` are saved) but stays without an owner, so `sessionUnlink` can't remove it. The call rejects with `NOT_FOUND` if the target is missing or outside the project, or if your extension does not own a matching link. A session moved to another project while the call runs gets `NOT_FOUND` too, and nothing changes.
 
-`ready.features.sessionLinks` says what the app showing your frame supports, not the OpenChamber server behind it. Without the flag, `sessionUnlink` and a `sessionLink` with a `sessionId` reject with `UNSUPPORTED`. When the app is newer than its server, the flag is set but the server predates these calls: a `sessionLink` without `sessionId` still works, while `sessionUnlink` and a `sessionLink` with a `sessionId` reject with `HOST_REJECTED` and change nothing.
+`ready.features.sessionLinks` says what the app showing your frame supports, not the ling server behind it. Without the flag, `sessionUnlink` and a `sessionLink` with a `sessionId` reject with `UNSUPPORTED`. When the app is newer than its server, the flag is set but the server predates these calls: a `sessionLink` without `sessionId` still works, while `sessionUnlink` and a `sessionLink` with a `sessionId` reject with `HOST_REJECTED` and change nothing.
 
 Limits the client applies before anything is sent:
 
@@ -201,7 +201,7 @@ Session `activity` is `unknown`, `idle`, `running`, `retrying`, `waiting-permiss
 
 ## Background shells
 
-With the `shells` capability, watch the shell commands running in the background, scoped to a session and its subagents, a registered project, or every session. OpenChamber answers from its local store; no network read happens.
+With the `shells` capability, watch the shell commands running in the background, scoped to a session and its subagents, a registered project, or every session. ling answers from its local store; no network read happens.
 
 | Call | What it does |
 | --- | --- |
@@ -211,9 +211,9 @@ With the `shells` capability, watch the shell commands running in the background
 
 The snapshot is `{ kind: "shells", scope, shells, ended }`, with `scope` echoing the subscription's scope. Each running shell is `{ id, sessionID, command, startedAt, background }`, at most 200, oldest first. `background` is `true` for a job the turn does not wait for.
 
-`ended` lists the commands OpenChamber saw end, oldest end first, at most 200 with the newest kept. Each one adds `status`, `endedAt`, and `exit` when the command exited with a code. The status is `exited`, `timeout`, `killed` by a signal, `stopped` by a user, or `unknown` when the end happened during a reconnect. OpenChamber keeps this list in memory only. It is empty after the app reloads, so save what your panel shows in extension storage.
+`ended` lists the commands ling saw end, oldest end first, at most 200 with the newest kept. Each one adds `status`, `endedAt`, and `exit` when the command exited with a code. The status is `exited`, `timeout`, `killed` by a signal, `stopped` by a user, or `unknown` when the end happened during a reconnect. ling keeps this list in memory only. It is empty after the app reloads, so save what your panel shows in extension storage.
 
-OpenCode keeps an ended command's output for its latest 25 ended commands per directory. A stopped command loses its output right away. Reading a shell OpenChamber never saw, or output OpenCode no longer has, is `NOT_FOUND`. So is stopping a shell that is not running. An unapproved `shells` capability is `NOT_GRANTED`.
+OpenCode keeps an ended command's output for its latest 25 ended commands per directory. A stopped command loses its output right away. Reading a shell ling never saw, or output OpenCode no longer has, is `NOT_FOUND`. So is stopping a shell that is not running. An unapproved `shells` capability is `NOT_GRANTED`.
 
 ## Workflow runs
 
@@ -251,7 +251,7 @@ Without approval, calls return `NOT_GRANTED`. An unregistered project or a missi
 
 ## Microphone
 
-With the `microphone` capability, `openMicrophone()` gives your panel the user's microphone as a `MediaStream`. Your frame can't call `getUserMedia` itself, since the browser refuses it to a sandboxed frame, so OpenChamber captures the audio and streams it in.
+With the `microphone` capability, `openMicrophone()` gives your panel the user's microphone as a `MediaStream`. Your frame can't call `getUserMedia` itself, since the browser refuses it to a sandboxed frame, so ling captures the audio and streams it in.
 
 ```ts
 button.addEventListener("click", async () => {
@@ -264,7 +264,7 @@ button.addEventListener("click", async () => {
 
 Open it from a click inside your frame: the audio starts only from the user's gesture. Check `features.microphone` in `onReady` first; older hosts and hidden background frames answer `UNSUPPORTED`. One microphone is open per frame, so a second call while it's open is `HOST_REJECTED`. A refusal by the user or the system is `DENIED`, no input device is `NOT_FOUND`, and an unapproved capability is `NOT_GRANTED`.
 
-`close()` stops the capture and ends the track. `onEnded` tells you when OpenChamber stopped it on its own: `revoked` when the user withdrew the capability or paused the extension, `device-lost` when the device went away. Reloading or removing the frame stops it too. The stream is mono, with echo cancellation, noise suppression and auto gain on.
+`close()` stops the capture and ends the track. `onEnded` tells you when ling stopped it on its own: `revoked` when the user withdrew the capability or paused the extension, `device-lost` when the device went away. Reloading or removing the frame stops it too. The stream is mono, with echo cancellation, noise suppression and auto gain on.
 
 ## Model picker
 
@@ -275,7 +275,7 @@ const model = await host.pickModel({ current: saved });
 if (model) save(model.providerID, model.modelID);
 ```
 
-The call resolves with `null` when the user closes the picker, and it waits for them for up to 24 hours. `current` marks the model you already have as selected. Call it from a click inside your frame; without one the call is `HOST_REJECTED`. Check `features.modelPicker` in `onReady` first; older versions of OpenChamber answer `UNSUPPORTED`. One picker is open at a time, so a second call while it's open is `HOST_REJECTED`.
+The call resolves with `null` when the user closes the picker, and it waits for them for up to 24 hours. `current` marks the model you already have as selected. Call it from a click inside your frame; without one the call is `HOST_REJECTED`. Check `features.modelPicker` in `onReady` first; older versions of ling answer `UNSUPPORTED`. One picker is open at a time, so a second call while it's open is `HOST_REJECTED`.
 
 ## Persistent extension data
 
@@ -294,9 +294,9 @@ No extra permission is needed. Storage belongs to this extension on the connecte
 const user = await host.request({ method: "GET", path: "/api/v2/user" });
 ```
 
-`path` starts with `/` and has no scheme or host; OpenChamber joins it to the `apiOrigin` from your manifest and adds the `Authorization` header. Token integrations send the pasted token as is, as `Bearer <token>` when the manifest sets `token.scheme: "bearer"`, or as `Basic base64(username:token)` when it sets `"basic"`. OAuth and Linear integrations always send `Bearer`. The result is `{ status, body }`. The body is text; parse JSON yourself.
+`path` starts with `/` and has no scheme or host; ling joins it to the `apiOrigin` from your manifest and adds the `Authorization` header. Token integrations send the pasted token as is, as `Bearer <token>` when the manifest sets `token.scheme: "bearer"`, or as `Basic base64(username:token)` when it sets `"basic"`. OAuth and Linear integrations always send `Bearer`. The result is `{ status, body }`. The body is text; parse JSON yourself.
 
-A Linear integration may also `GET /api/linear/issues/get`, which OpenChamber answers from its own Linear route.
+A Linear integration may also `GET /api/linear/issues/get`, which ling answers from its own Linear route.
 
 No answer within 20 seconds is `HOST_TIMEOUT`.
 
@@ -312,7 +312,7 @@ try {
 
 ## serviceRequest
 
-When the manifest declares `contributes.service`, OpenChamber starts that process and your page talks to it through the same kind of call. The page never opens the socket itself.
+When the manifest declares `contributes.service`, ling starts that process and your page talks to it through the same kind of call. The page never opens the socket itself.
 
 ```ts
 const status = await host.serviceStatus();
@@ -334,11 +334,11 @@ const { bytes } = await host.serviceRequest({ method: "GET", path: "/sessions/ex
 
 The service receives the bytes as the raw request body with `Content-Type: application/octet-stream`, and its answer comes back untouched. Each direction carries up to 64 MiB (`GUEST_SERVICE_BYTES_MAX`): more `bytes` is `FILE_TOO_LARGE`, a larger answer is `RESPONSE_TOO_LARGE`. A call with bytes waits up to 300 seconds. `bytes` cannot go with `body` or with `GET`.
 
-Check `features.serviceBytes` in `onReady` first. An OpenChamber without it moves text only, and the call rejects with `UNSUPPORTED`.
+Check `features.serviceBytes` in `onReady` first. An ling without it moves text only, and the call rejects with `UNSUPPORTED`.
 
 ## Session events
 
-Your page only knows about a session while it is open. Your service can know more: declare `contributes.sessionEvents` next to `contributes.service`, and OpenChamber posts the events you list to the service, from every project, whether or not a window is open.
+Your page only knows about a session while it is open. Your service can know more: declare `contributes.sessionEvents` next to `contributes.service`, and ling posts the events you list to the service, from every project, whether or not a window is open.
 
 ```json
 "service": { "entry": "service/main.js", "runtime": "host" },
@@ -350,7 +350,7 @@ The events are `turn-started`, `session-created`, `session-archived`, `session-d
 Each event arrives as one `POST /session-events` with the service bearer. Read it with `readSessionEventRequest` and answer `{ "ok": true }`:
 
 ```ts
-import { SESSION_EVENTS_PATH, readSessionEventRequest } from "@openchamber/sdk";
+import { SESSION_EVENTS_PATH, readSessionEventRequest } from "@ling/sdk";
 
 // inside your service's request handler, after the bearer check
 if (url.pathname === SESSION_EVENTS_PATH) {
@@ -364,14 +364,14 @@ if (url.pathname === SESSION_EVENTS_PATH) {
 }
 ```
 
-Every project's events are sent; compare `event.project.directory` with your own settings and answer `{ "ok": true }` for the rest. Delivery is at most once and in order, one request at a time; a failed answer drops your events for 30 seconds, and nothing is replayed after OpenChamber or your service was down. The service needs no panel for this. The `session-events-log` example journals every event to a file.
+Every project's events are sent; compare `event.project.directory` with your own settings and answer `{ "ok": true }` for the rest. Delivery is at most once and in order, one request at a time; a failed answer drops your events for 30 seconds, and nothing is replayed after ling or your service was down. The service needs no panel for this. The `session-events-log` example journals every event to a file.
 
-## Calling OpenChamber from your service
+## Calling ling from your service
 
 A service can act with no window open. `createServiceHost` is its way back:
 
 ```ts
-import { createServiceHost } from '@openchamber/sdk';
+import { createServiceHost } from '@ling/sdk';
 
 const host = createServiceHost({ env: process.env });
 
@@ -393,7 +393,7 @@ To carry the agent's requests somewhere else, such as a chat app, add `answers: 
 
 ## Running with nobody asking
 
-A service starts on the first request, and a role's service stops when idle. `service.keepRunning: true` starts it with OpenChamber and brings it back when it stops. `service.schedule` wakes it on a clock:
+A service starts on the first request, and a role's service stops when idle. `service.keepRunning: true` starts it with ling and brings it back when it stops. `service.schedule` wakes it on a clock:
 
 ```json
 "service": {
@@ -404,7 +404,7 @@ A service starts on the first request, and a role's service stops when idle. `se
 }
 ```
 
-A run is one `POST /schedule`. Read it with `readServiceScheduleRequest` and answer 200. A run missed while OpenChamber was down is gone. A service that needs outside events holds its own connection or polls.
+A run is one `POST /schedule`. Read it with `readServiceScheduleRequest` and answer 200. A run missed while ling was down is gone. A service that needs outside events holds its own connection or polls.
 
 ## Marks on sidebar rows
 
@@ -426,7 +426,7 @@ await host.setMark({ sessionId }, null);
 
 Setting a target again replaces its mark, and `null` removes it. A row draws two marks at most, one per extension, and lists them all in its tooltip. On a one-line row the row's buttons cover the marks while the pointer is over it, so a click reaches a mark on two-line rows and on touch screens.
 
-A mark lives as long as your service process, so declare `service.keepRunning` and set the marks again when the service starts. A service holds up to 200 marks and changes them up to 60 times a minute. Marks need an OpenChamber release newer than 2.7.0: an older one ignores the key and refuses the call.
+A mark lives as long as your service process, so declare `service.keepRunning` and set the marks again when the service starts. A service holds up to 200 marks and changes them up to 60 times a minute. Marks need an ling release newer than 2.7.0: an older one ignores the key and refuses the call.
 
 ## Provider accounts
 
@@ -463,7 +463,7 @@ host.onBlock(({ args, answered }) => draw(args.key, answered));
 button.onclick = () => host.answerBlock('Close this ticket');
 ```
 
-Set `"answers": true` on a component that does this. Agents are told to ask with it instead of the built-in choice when its description fits, and a page that waits for an answer leaves out its Send button. Under such a block OpenChamber offers the same note field as its own forms: the agent reads the note with your answer, and a note on its own is an answer too.
+Set `"answers": true` on a component that does this. Agents are told to ask with it instead of the built-in choice when its description fits, and a page that waits for an answer leaves out its Send button. Under such a block ling offers the same note field as its own forms: the agent reads the note with your answer, and a note on its own is an answer too.
 
 The arguments are written by a model, so text from a web page or a ticket can steer them. Treat them as untrusted, and do nothing with side effects until the user clicks.
 
@@ -480,12 +480,12 @@ A service can deliver the user's notifications, next to the desktop and the phon
 }
 ```
 
-OpenChamber draws an account card for the channel in Settings → Integrations from that description, and keeps the account: the user connects it there, the token stays in OpenChamber, and your service never sees it. Once an account is connected, every notification OpenChamber would send to the phone goes to your service too, after the user's own notification toggles, and only while no window is visible unless the user chose to be notified always. Pausing the extension stops it.
+ling draws an account card for the channel in Settings → Integrations from that description, and keeps the account: the user connects it there, the token stays in ling, and your service never sees it. Once an account is connected, every notification ling would send to the phone goes to your service too, after the user's own notification toggles, and only while no window is visible unless the user chose to be notified always. Pausing the extension stops it.
 
-OpenChamber forwards three calls to `POST /notifications`: `auth.probe` (is this server one you deliver to), `auth.verify` (who does this token belong to) and `notify` (one notification). Read each with `readNotificationsProviderRequest`, and reach the channel's server only through the outbound helper, which posts your request to OpenChamber with the call's handle; OpenChamber adds the token and keeps the request on the account's server.
+ling forwards three calls to `POST /notifications`: `auth.probe` (is this server one you deliver to), `auth.verify` (who does this token belong to) and `notify` (one notification). Read each with `readNotificationsProviderRequest`, and reach the channel's server only through the outbound helper, which posts your request to ling with the call's handle; ling adds the token and keeps the request on the account's server.
 
 ```ts
-import { NOTIFICATIONS_PROVIDER_PATH, createNotificationsOutbound, readNotificationsProviderRequest } from "@openchamber/sdk";
+import { NOTIFICATIONS_PROVIDER_PATH, createNotificationsOutbound, readNotificationsProviderRequest } from "@ling/sdk";
 
 const outbound = createNotificationsOutbound({ env: process.env });
 
@@ -510,7 +510,7 @@ Which room or channel a project goes to is your extension's own choice: the noti
 
 ## Trackers
 
-A service can be a work item tracker next to Linear: declare `provides: ["tracker"]` and describe the tracker in `contributes.tracker`. OpenChamber then lists it beside Linear everywhere trackers appear, from the manifest alone, before the service ever runs.
+A service can be a work item tracker next to Linear: declare `provides: ["tracker"]` and describe the tracker in `contributes.tracker`. ling then lists it beside Linear everywhere trackers appear, from the manifest alone, before the service ever runs.
 
 ```json
 "service": { "entry": "service/main.js", "runtime": "host", "provides": ["tracker"] },
@@ -526,12 +526,12 @@ A service can be a work item tracker next to Linear: declare `provides: ["tracke
 }
 ```
 
-The user connects accounts on the tracker's card under Extension accounts: a token, or a browser sign-in when you declare `auth.oauth` (OpenChamber runs the sign-in with the client id the user enters and keeps the tokens). Your service never sees those credentials. When your service already holds its own sign-in, such as a token the user gave your panel or a CLI login, declare `auth.login: { kind: "service", hint }`: the card shows the account your service reports, or `hint` while it reports none, and OpenChamber stores nothing for it. `urls.item` are templates for an item's address, with `{id}` for the identifier (also as `?name={id}` when it travels in the query); OpenChamber compiles them so pasted links become linked items. `identifier` says what the key looks like: `key-number` (`PROJ-42`), `number`, or `short-code`.
+The user connects accounts on the tracker's card under Extension accounts: a token, or a browser sign-in when you declare `auth.oauth` (ling runs the sign-in with the client id the user enters and keeps the tokens). Your service never sees those credentials. When your service already holds its own sign-in, such as a token the user gave your panel or a CLI login, declare `auth.login: { kind: "service", hint }`: the card shows the account your service reports, or `hint` while it reports none, and ling stores nothing for it. `urls.item` are templates for an item's address, with `{id}` for the identifier (also as `?name={id}` when it travels in the query); ling compiles them so pasted links become linked items. `identifier` says what the key looks like: `key-number` (`PROJ-42`), `number`, or `short-code`.
 
-OpenChamber forwards ten calls to `POST /tracker`: `auth.probe`, `auth.verify` and `auth.status` (sent only with `auth.login`), the reads `items.list`, `items.get`, `items.liveSummaries`, `states.list` and `containers.list`, and the writes `items.updateState` and `comments.create`. Read each with `readTrackerProviderRequest`, answer in the neutral item shapes, and reach the tracker's server only through the outbound helper, which posts your request to OpenChamber with the call's handle; OpenChamber adds the credential and keeps the request on the account's server. A read's handle sends `GET` only. A call made with your service's own sign-in gets a handle the outbound helper refuses: reach the server with your own credential.
+ling forwards ten calls to `POST /tracker`: `auth.probe`, `auth.verify` and `auth.status` (sent only with `auth.login`), the reads `items.list`, `items.get`, `items.liveSummaries`, `states.list` and `containers.list`, and the writes `items.updateState` and `comments.create`. Read each with `readTrackerProviderRequest`, answer in the neutral item shapes, and reach the tracker's server only through the outbound helper, which posts your request to ling with the call's handle; ling adds the credential and keeps the request on the account's server. A read's handle sends `GET` only. A call made with your service's own sign-in gets a handle the outbound helper refuses: reach the server with your own credential.
 
 ```ts
-import { TRACKER_PROVIDER_PATH, createTrackerOutbound, readTrackerProviderRequest } from "@openchamber/sdk";
+import { TRACKER_PROVIDER_PATH, createTrackerOutbound, readTrackerProviderRequest } from "@ling/sdk";
 
 const outbound = createTrackerOutbound({ env: process.env });
 
@@ -548,23 +548,23 @@ if (url.pathname === TRACKER_PROVIDER_PATH) {
 }
 ```
 
-When the user turns session comments on, OpenChamber calls `comments.create` with "session started", "completed" or "failed" and a link to the session, once each; the comment carries nothing else. The `tracker-provider` example is a complete tracker with a fake server to try it against.
+When the user turns session comments on, ling calls `comments.create` with "session started", "completed" or "failed" and a link to the session, once each; the comment carries nothing else. The `tracker-provider` example is a complete tracker with a fake server to try it against.
 
 ## Usage providers
 
-A service can report usage next to the built-in providers: declare `provides: ["quota"]` and list in `contributes.quota.providers` the OpenCode providers whose credentials it needs. OpenChamber names the provider `ext-<panel.id>`, draws its card with the extension's name and icon, and asks it the way it asks a built-in.
+A service can report usage next to the built-in providers: declare `provides: ["quota"]` and list in `contributes.quota.providers` the OpenCode providers whose credentials it needs. ling names the provider `ext-<panel.id>`, draws its card with the extension's name and icon, and asks it the way it asks a built-in.
 
 ```json
 "service": { "entry": "service/main.js", "runtime": "host", "provides": ["quota"] },
 "quota": { "providers": ["openrouter"] }
 ```
 
-The approval dialog lists those providers, and a version that changes the list asks again. On every refresh OpenChamber posts one call, `usage.read`, to `POST /quota`, with `input.credentials` holding the credential OpenCode stores for each listed provider it has one for (an API key, or a browser login's tokens) and nothing else of the store. A listed provider OpenCode holds no credential for is shown as not configured and the service is not called; an empty list is allowed, for a provider whose key lives in the extension's own settings.
+The approval dialog lists those providers, and a version that changes the list asks again. On every refresh ling posts one call, `usage.read`, to `POST /quota`, with `input.credentials` holding the credential OpenCode stores for each listed provider it has one for (an API key, or a browser login's tokens) and nothing else of the store. A listed provider OpenCode holds no credential for is shown as not configured and the service is not called; an empty list is allowed, for a provider whose key lives in the extension's own settings.
 
-Read the body with `readQuotaProviderRequest` and answer `{ ok: true, data }` with the result a built-in computes: `ok`, `configured`, `error`, `planLabel`, and `usage.windows` keyed by window name, each with `usedPercent`, `windowSeconds`, `resetAt` (epoch milliseconds) and an optional `valueLabel` or `value`, plus `usage.models` for per-model windows. OpenChamber derives the remaining share, the reset countdown and the formatted strings, so the card matches a built-in's.
+Read the body with `readQuotaProviderRequest` and answer `{ ok: true, data }` with the result a built-in computes: `ok`, `configured`, `error`, `planLabel`, and `usage.windows` keyed by window name, each with `usedPercent`, `windowSeconds`, `resetAt` (epoch milliseconds) and an optional `valueLabel` or `value`, plus `usage.models` for per-model windows. ling derives the remaining share, the reset countdown and the formatted strings, so the card matches a built-in's.
 
 ```ts
-import { QUOTA_PROVIDER_PATH, readQuotaProviderRequest } from "@openchamber/sdk";
+import { QUOTA_PROVIDER_PATH, readQuotaProviderRequest } from "@ling/sdk";
 
 // inside your service's request handler, after the bearer check
 if (url.pathname === QUOTA_PROVIDER_PATH) {
@@ -618,9 +618,9 @@ Failed calls throw `HostRequestError`. `code` is one of these; `message` says mo
 
 | Code | When |
 | --- | --- |
-| `HOST_UNAVAILABLE` | no window, not inside OpenChamber, or `dispose()` ran |
+| `HOST_UNAVAILABLE` | no window, not inside ling, or `dispose()` ran |
 | `HOST_TIMEOUT` | no answer for 20 seconds |
-| `HOST_REJECTED` | OpenChamber refused, or answered with a code this SDK does not know |
+| `HOST_REJECTED` | ling refused, or answered with a code this SDK does not know |
 | `DISCONNECTED` | no token or Linear connection for your integration |
 | `BAD_PATH` | `path` was malformed or tried to leave the allowed origin |
 | `NO_INTEGRATION` | the manifest has no `integration` |
@@ -636,7 +636,7 @@ Failed calls throw `HostRequestError`. `code` is one of these; `message` says mo
 | `DENIED` | the operating system refused the file operation |
 | `NO_MODEL` | `generate` with no Small Model available |
 | `MODEL_FAILED` | the Small Model returned an error |
-| `UNSUPPORTED` | this OpenChamber cannot do the call, for example `openCommit` where there is no Diff view, or `openSurface` for a screen that cannot open there |
+| `UNSUPPORTED` | this ling cannot do the call, for example `openCommit` where there is no Diff view, or `openSurface` for a screen that cannot open there |
 
 ## Related
 

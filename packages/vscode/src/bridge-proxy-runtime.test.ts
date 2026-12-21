@@ -446,7 +446,7 @@ describe('VS Code prompt forward failures', () => {
   test('marks a prompt whose connection to OpenCode was refused as never delivered', async () => {
     const answer = await forwardPromptThatFails(new TypeError('fetch failed', { cause: Object.assign(new Error('refused'), { code: 'ECONNREFUSED' }) }));
     assert.equal(answer.status, 503);
-    assert.equal(answer.headers['x-openchamber-error'], 'opencode-unreachable');
+    assert.equal(answer.headers['x-ling-error'], 'opencode-unreachable');
   });
 
   test('marks a prompt sent before OpenCode is up as never delivered', async () => {
@@ -459,12 +459,12 @@ describe('VS Code prompt forward failures', () => {
     // SAFETY: api:session:message always answers with an ApiProxyResponsePayload.
     const answer = response.data as { status: number; headers: Record<string, string> };
     assert.equal(answer.status, 503);
-    assert.equal(answer.headers['x-openchamber-error'], 'opencode-unreachable');
+    assert.equal(answer.headers['x-ling-error'], 'opencode-unreachable');
   });
 
   test('leaves a prompt whose connection dropped after it opened as an unknown outcome', async () => {
     const answer = await forwardPromptThatFails(new TypeError('fetch failed', { cause: Object.assign(new Error('reset'), { code: 'ECONNRESET' }) }));
     assert.equal(answer.status, 503);
-    assert.equal(answer.headers['x-openchamber-error'], undefined);
+    assert.equal(answer.headers['x-ling-error'], undefined);
   });
 });

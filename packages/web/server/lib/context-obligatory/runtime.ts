@@ -20,13 +20,13 @@ export interface ContextObligatoryOptions {
   buildOpenCodeUrl: (path: string, query: string) => string | URL;
   getOpenCodeAuthHeaders: () => Record<string, string>;
   persistContextCursor?: ((sessionId: string, directory: string, patch: {
-    openchamber: { context_obligatory_last_compaction_message_id: unknown };
+    ling: { context_obligatory_last_compaction_message_id: unknown };
   }) => Promise<StoredMetadata | void>) | null;
   readSessionMetadata?: ((sessionId: string) => Promise<StoredMetadata | null | undefined>) | null;
 }
 
 export interface StoredMetadata {
-  openchamber?: unknown;
+  ling?: unknown;
 }
 
 interface BoundaryFields extends StoredMetadata {
@@ -70,11 +70,11 @@ const isSessionId = (value: unknown): value is string => typeof value === 'strin
 
 const readContextState = (session: { metadata: unknown }) => {
   const metadata = isMetadataRecord(session.metadata) ? session.metadata : {};
-  const openchamber = isMetadataRecord(metadata.openchamber) ? metadata.openchamber : {};
-  const messages = Array.isArray(openchamber.context_obligatory_messages)
-    ? openchamber.context_obligatory_messages.filter(isPinnedMessage)
+  const ling = isMetadataRecord(metadata.ling) ? metadata.ling : {};
+  const messages = Array.isArray(ling.context_obligatory_messages)
+    ? ling.context_obligatory_messages.filter(isPinnedMessage)
     : [];
-  return { metadata, openchamber, messages };
+  return { metadata, ling, messages };
 };
 
 const buildContextPrompt = (entries: ContextEntry[]) => {
@@ -148,7 +148,7 @@ export const createContextObligatoryRuntime = ({
     const summary = recentMessages.find((message): message is BoundaryFields =>
       isMetadataRecord(message) && message.type === 'compaction' && message.status === 'completed');
     if (!summary?.id) return;
-    if (state.openchamber.context_obligatory_last_compaction_message_id === summary.id) return;
+    if (state.ling.context_obligatory_last_compaction_message_id === summary.id) return;
 
     const fetched = await Promise.allSettled(state.messages.map(async (pinned) => {
       const message = await openCodeFetch(
@@ -181,7 +181,7 @@ export const createContextObligatoryRuntime = ({
     });
 
     await persistContextCursor(sessionId, directory, {
-      openchamber: { context_obligatory_last_compaction_message_id: summary.id },
+      ling: { context_obligatory_last_compaction_message_id: summary.id },
     });
   };
 

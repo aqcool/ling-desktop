@@ -28,7 +28,7 @@ export const registerToolView = (client: SseWriter, sessionId: string, hub: stri
 export const grantViewedPlan = <Payload>(client: SseWriter, payload: Payload) => {
   if (!views.has(client)) return null;
   const event = envelope.safeParse(payload).data;
-  if (event?.type !== 'openchamber:plan-open-request') return null;
+  if (event?.type !== 'ling:plan-open-request') return null;
   const properties = plan.safeParse(event.properties).data;
   if (!properties) return null;
   const now = Date.now();
@@ -47,7 +47,7 @@ const takeViewedPlan = (key: string, hub: string | null, sessionId: string) => {
 };
 
 export const registerViewedPlanRoute = (app: Application, read: (projectId: string, planId: string) => Promise<{ raw: string } | null>) => {
-  app.post('/api/openchamber/sessions/:sessionId/tool-plan', express.json({ limit: '1kb' }), async (req, res) => {
+  app.post('/api/ling/sessions/:sessionId/tool-plan', express.json({ limit: '1kb' }), async (req, res) => {
     const key = z.object({ grant: z.string().uuid() }).safeParse(req.body).data?.grant;
     const plan = key && takeViewedPlan(key, hubServerIdOfRequest(req), req.params.sessionId ?? '');
     if (!plan) return res.status(403).json({ error: 'This session has no grant for that plan.' });
@@ -60,14 +60,14 @@ export const registerViewedPlanRoute = (app: Application, read: (projectId: stri
 
 const toolSession = ({ type, properties }: z.infer<typeof envelope>): string | null | undefined => {
   switch (type) {
-    case 'openchamber:browser-control-request': return browser.safeParse(properties).data?.context.sessionId ?? null;
-    case 'openchamber:file-open-request':
-    case 'openchamber:plan-open-request': return session.safeParse(properties).data?.sessionId ?? null;
-    case 'openchamber:page-waiting':
-    case 'openchamber:page-settled':
-    case 'openchamber:render-later.updated': return sessionID.safeParse(properties).data?.sessionID ?? null;
-    case 'openchamber:workflow-run': return workflow.safeParse(properties).data?.run.parentSessionId ?? null;
-    case 'openchamber:workflow-run-removed': return removed.safeParse(properties).data?.parentSessionId ?? null;
+    case 'ling:browser-control-request': return browser.safeParse(properties).data?.context.sessionId ?? null;
+    case 'ling:file-open-request':
+    case 'ling:plan-open-request': return session.safeParse(properties).data?.sessionId ?? null;
+    case 'ling:page-waiting':
+    case 'ling:page-settled':
+    case 'ling:render-later.updated': return sessionID.safeParse(properties).data?.sessionID ?? null;
+    case 'ling:workflow-run': return workflow.safeParse(properties).data?.run.parentSessionId ?? null;
+    case 'ling:workflow-run-removed': return removed.safeParse(properties).data?.parentSessionId ?? null;
     default: return undefined;
   }
 };
@@ -80,5 +80,5 @@ export const acceptsToolViewEvent = <Payload>(client: SseWriter | BrowserEventCl
   const owner = toolSession(event);
   if (!view) return owner === undefined;
   if (areRemoteMachinesBlocked()) return false;
-  return owner === view.sessionId || event.type === 'openchamber:heartbeat' || event.type === 'openchamber:event-stream-ready';
+  return owner === view.sessionId || event.type === 'ling:heartbeat' || event.type === 'ling:event-stream-ready';
 };

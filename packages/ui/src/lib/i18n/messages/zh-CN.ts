@@ -54,9 +54,10 @@ import { memoryDreamingI18n } from './memory-dreaming.i18n';
 import { usageToolI18n } from './usage-tool.i18n';
 import { externalOpenCodePluginI18n } from './external-opencode-plugin.i18n';
 import { enterpriseAgentPolicyI18n } from './enterprise-agent-policy.i18n';
-import { openchamberToolsLayoutI18n } from './openchamber-tools-layout.i18n';
-import { openchamberToolOutputI18n } from './openchamber-tool-output.i18n';
+import { lingToolsLayoutI18n } from './ling-tools-layout.i18n';
+import { lingToolOutputI18n } from './ling-tool-output.i18n';
 import { opencodeToolOutputI18n } from './opencode-tool-output.i18n';
+import { activityVisualsI18n } from './activity-visuals.i18n';
 import { agentStatusI18n } from './agent-status.i18n';
 import { androidWidgetsI18n } from './android-widgets.i18n';
 import { selectionApprovalI18n } from './selection-approval.i18n';
@@ -71,6 +72,7 @@ import { sidebarSectionsI18n } from './sidebar-sections.i18n';
 import { worktreeArchiveI18n } from './worktree-archive.i18n';
 import { operatorChildrenI18n } from './operator-children.i18n';
 import { leadI18n } from './lead.i18n';
+import { sessionImportI18n } from './session-import.i18n';
 import { syncedItemsI18n } from './synced-items.i18n';
 import { omniSearchI18n } from './omni-search.i18n';
 import { overviewI18n } from './overview.i18n';
@@ -296,10 +298,11 @@ export const dict: Record<I18nKey, string> = {
   ...usageToolI18n['zh-CN'],
   ...externalOpenCodePluginI18n['zh-CN'],
   ...enterpriseAgentPolicyI18n['zh-CN'],
-  ...openchamberToolsLayoutI18n['zh-CN'],
-  ...openchamberToolOutputI18n['zh-CN'],
+  ...lingToolsLayoutI18n['zh-CN'],
+  ...lingToolOutputI18n['zh-CN'],
   ...opencodeToolOutputI18n['zh-CN'],
   ...agentStatusI18n['zh-CN'],
+  ...activityVisualsI18n['zh-CN'],
   ...androidWidgetsI18n['zh-CN'],
   ...snippetsI18n['zh-CN'],
   ...sidebarWorkI18n['zh-CN'],
@@ -311,6 +314,7 @@ export const dict: Record<I18nKey, string> = {
   ...worktreeArchiveI18n['zh-CN'],
   ...operatorChildrenI18n['zh-CN'],
   ...leadI18n['zh-CN'],
+  ...sessionImportI18n['zh-CN'],
   ...syncedItemsI18n['zh-CN'],
   ...omniSearchI18n['zh-CN'],
   ...overviewI18n['zh-CN'],
@@ -798,7 +802,7 @@ export const dict: Record<I18nKey, string> = {
   'sessions.sidebar.header.search.clear': '清除搜索',
   'sessions.sidebar.footer.actions.settings': '设置',
   'sessions.sidebar.footer.actions.shortcuts': '快捷键',
-  'sessions.sidebar.footer.actions.aboutOpenChamber': '关于 ling',
+  'sessions.sidebar.footer.actions.aboutLing': '关于 ling',
   'sessions.sidebar.footer.actions.update': '更新',
   'sessions.sidebar.footer.actions.updateApp': '更新应用',
   'sessions.sidebar.empty.noSessions.title': '暂无会话',
@@ -1293,6 +1297,7 @@ export const dict: Record<I18nKey, string> = {
   'gitView.history.renderDiffAnyway': '仍然渲染',
   'gitView.history.title': '历史',
   'gitView.history.refresh': '刷新',
+  'gitView.list.title': '列表',
   'gitView.graph.title': '图谱',
   'gitView.integrate.checking': '检查中…',
   'gitView.integrate.cherryPickAbortedToast': '已中止 cherry-pick',
@@ -1549,7 +1554,7 @@ export const dict: Record<I18nKey, string> = {
   'gitView.toast.contributorPublishCancelledAfterUpdate': '更改已在本地更新，但发布已取消。',
   'gitView.toast.unstageFileFailed': '取消暂存更改失败',
   'gitView.worktree.availableInWorktreeMode': '仅在工作树模式下可用',
-  'contextPanel.mode.chat': '聊天',
+  'contextPanel.mode.chat': '侧边聊天',
   'contextPanel.mode.files': '文件',
   "contextPanel.mode.diff": "更改",
   'contextPanel.mode.stagedDiff': '暂存区差异',
@@ -1719,6 +1724,12 @@ export const dict: Record<I18nKey, string> = {
   'contextPanel.browser.addressAria': '浏览器地址',
   'contextPanel.browser.history.label': '最近访问的地址',
   'contextPanel.browser.history.forget': '从历史记录中移除',
+  'contextPanel.launcher.title': '新标签页',
+  'contextPanel.launcher.search': '搜索文件或输入 URL',
+  'contextPanel.launcher.open': '打开',
+  'contextPanel.launcher.pin': '固定{name}',
+  'contextPanel.launcher.unpin': '取消固定{name}',
+  'contextPanel.launcher.reset': '重置为默认设置',
   'contextPanel.browser.newTab': '新建浏览器标签页',
   'contextPanel.browser.empty': '网页浏览器',
   'contextPanel.browser.emptyHint': '在上方输入网址开始浏览',
@@ -2425,14 +2436,15 @@ export const dict: Record<I18nKey, string> = {
   'directoryTree.section.pinned': '已固定',
   'directoryTree.section.browse': '浏览',
   'aboutDialog.versionLabel': '版本 {version}',
-  'aboutDialog.openChamberVersionLabel': 'ling 版本 {version}',
+  'aboutDialog.lingVersionLabel': 'ling 版本 {version}',
   'aboutDialog.openCodeVersionLabel': 'OpenCode 版本 {version}',
   'aboutDialog.appVersionLabel': '应用版本 {version}',
   'aboutDialog.actions.copyDiagnostics': '复制诊断信息',
   'aboutDialog.actions.preparingDiagnostics': '正在准备诊断信息...',
   'aboutDialog.actions.diagnosticsCopied': '诊断信息已复制',
   'aboutDialog.diagnosticsDescription': '包含 ling 状态、OpenCode 健康信息、目录和项目。',
-  'aboutDialog.footerNote': '为社区用心打造',
+  'aboutDialog.actions.repository': 'GitHub 仓库',
+  'aboutDialog.actions.feedback': '问题反馈',
   'aboutDialog.toast.copyFailed': '复制失败',
   'aboutDialog.toast.diagnosticsNotReady': '诊断信息尚未就绪。请稍候重试。',
   'aboutDialog.toast.diagnosticsCopied': '诊断信息已复制',
@@ -2761,8 +2773,8 @@ export const dict: Record<I18nKey, string> = {
   'chat.textSelection.actions.read': '朗读',
   'chat.textSelection.actions.stopReading': '停止',
   'chat.textSelection.actions.comment': '评论',
-  'chat.textSelection.actions.askOpenChamber': '顺便问一下…',
-  'chat.textSelection.title.askOpenChamber': '用所选文本打开 BTW 草稿',
+  'chat.textSelection.actions.askLing': '顺便问一下…',
+  'chat.textSelection.title.askLing': '用所选文本打开 BTW 草稿',
   'chat.textSelection.title.commentOnSelection': '评论所选内容',
   'chat.textSelection.comment.placeholder': '添加可选评论...',
   'chat.textSelection.comment.attach': '附加',
@@ -3634,7 +3646,7 @@ export const dict: Record<I18nKey, string> = {
   'updateDialog.status.updating': '更新中...',
   'updateDialog.error.updateFailed': '更新失败',
   'updateDialog.error.installFailed': '更新失败。ling {version} 仍在运行。',
-  'updateDialog.error.takingLonger': '更新耗时超出预期。请稍等后刷新，或运行：openchamber update',
+  'updateDialog.error.takingLonger': '更新耗时超出预期。请稍等后刷新，或运行：ling update',
   'updateDialog.error.signatureRejected': '下载的更新被拒绝：其代码签名与当前安装不匹配。这通常说明正在运行的副本不是从官方签名版本安装的。请从官方版本安装 ling，然后再次更新。',
   'updateDialog.error.updaterDisabled': '一次安装失败后，更新程序已停止。请退出 ling，重新打开后再试一次更新。',
   'updateDialog.error.restartFailed': '无法重启以安装更新。',
@@ -3716,7 +3728,7 @@ export const dict: Record<I18nKey, string> = {
   'sidebar.resize.rightPanelAria': '调整右侧面板大小',
   'mainLayout.mobile.closeDrawerAria': '关闭抽屉',
   'sortableTabsStrip.aria.tabs': '标签页',
-  'openChamberLogo.aria.logo': 'ling 标志',
+  'lingLogo.aria.logo': 'ling 标志',
   'markdownRenderer.code.proposal': '提议',
   'markdownRenderer.code.actions.copyTitle': '复制代码',
   'markdownRenderer.code.actions.copiedTitle': '已复制',

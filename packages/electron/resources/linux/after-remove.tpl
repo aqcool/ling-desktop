@@ -10,7 +10,7 @@ APPARMOR_PROFILE_DEST='/etc/apparmor.d/${executable}'
 # Stop the desktop server services still running from the files this package
 # replaced or removed; each starts again from the new files when its user opens
 # the app. SIGTERM lets the server stop its OpenCode cleanly. A service names
-# itself OpenChamber Server, so its command line is that title (or still
+# itself ling Server, so its command line is that title (or still
 # carries --title= before Node rewrites it).
 stop_server_services() {
   for exe_link in /proc/[0-9]*/exe; do
@@ -21,7 +21,7 @@ stop_server_services() {
       '/opt/${sanitizedProductName}/'*) ;;
       *) continue ;;
     esac
-    if tr '\0' '\n' < "/proc/$pid/cmdline" 2>/dev/null | grep -qx -e 'OpenChamber Server' -e '--title=OpenChamber Server'; then
+    if tr '\0' '\n' < "/proc/$pid/cmdline" 2>/dev/null | grep -qx -e 'ling Server' -e '--title=ling Server' -e 'Ling Server' -e '--title=Ling Server'; then
       kill -TERM "$pid" 2>/dev/null || true
     fi
   done

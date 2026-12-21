@@ -1,4 +1,4 @@
-import { GUEST_MICROPHONE_FRAME_MAX, HostRequestError } from '@openchamber/sdk';
+import { GUEST_MICROPHONE_FRAME_MAX, HostRequestError } from '@ling/sdk';
 import { create } from 'zustand';
 
 import { openMicrophone, rescueSilentMicrophone, stopTracks } from '@/lib/microphone';

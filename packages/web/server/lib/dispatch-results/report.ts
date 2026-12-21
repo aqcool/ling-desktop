@@ -38,8 +38,8 @@ export type WaitNote = z.infer<typeof waitNoteSchema>;
 
 export type SessionReport = Omit<z.infer<typeof reportSchema>, 'afterIdleId'> & { afterIdleId?: string | null | undefined };
 
-export const sessionReportMetadataSchema = z.object({ openchamber: z.object({ report: reportSchema }) })
-  .transform(({ openchamber: { report } }): SessionReport => (report.afterIdleId === REPORT_NO_IDLE ? { ...report, afterIdleId: null } : report));
+export const sessionReportMetadataSchema = z.object({ ling: z.object({ report: reportSchema }) })
+  .transform(({ ling: { report } }): SessionReport => (report.afterIdleId === REPORT_NO_IDLE ? { ...report, afterIdleId: null } : report));
 
 export const nextEpisode = (previous: SessionReport | null, { state, minutes, at, waitOver }: Pick<SessionReport, 'state' | 'minutes' | 'at'> & { waitOver: boolean }): WaitEpisode | null => {
   if (state === 'done' || state === 'failed') return null;

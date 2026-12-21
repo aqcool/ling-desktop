@@ -1,7 +1,7 @@
 import type {
   SourceControlChangeRequestContext, SourceControlJsonObject, SourceControlMutationResult, SourceControlReconcileData,
   SourceControlReviewerState, SourceControlReviewState, SourceControlReviewSummary,
-} from '@openchamber/sdk';
+} from '@ling/sdk';
 
 export type GiteaPerson = { id: number; login: string; avatar_url?: string };
 

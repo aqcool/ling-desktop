@@ -69,7 +69,7 @@ function layoutSeed(source, { session, mapPath }) {
   }
   const rewrite = key => key.replace(/\/.*$/, path => mapPath(path))
   for (const [key, value] of Object.entries(source)) {
-    if (!key.startsWith("oc.sessions.")) continue
+    if (!key.startsWith("ling.sessions.")) continue
     const mapped = Array.isArray(value)
       ? value.filter(id => !id.startsWith("ses_") || session(id)).map(rewrite)
       : Object.fromEntries(Object.entries(value)
@@ -81,7 +81,7 @@ function layoutSeed(source, { session, mapPath }) {
 }
 
 export function preferences(dataset) {
-  const directory = join(homedir(), ".config/openchamber")
+  const directory = join(homedir(), ".config/ling")
   const load = file => JSON.parse(readFileSync(join(directory, file), "utf8"))
   const instance = load("settings.json")
   const profile = parsePreferencesDocument(readFileSync(join(directory, "preferences.json"), "utf8"))
@@ -128,7 +128,7 @@ export function preferences(dataset) {
     sourceContextTabs: panels(source["ui-store"].state),
     contextTabs: panels(JSON.parse(storage["ui-store"]).state),
     storageKeys: Object.keys(storage).length, tabCount: tabs ? JSON.parse(tabs).state.tabIds.length : 0,
-    sidebarKeys: Object.keys(storage).filter(k => k.startsWith("oc.sessions.")).length,
+    sidebarKeys: Object.keys(storage).filter(k => k.startsWith("ling.sessions.")).length,
   }
   return { settings, storage, machines, counts, folders }
 }

@@ -1,5 +1,5 @@
 import React from 'react';
-import { resolveAttachMode, type GuestTone } from '@openchamber/sdk';
+import { resolveAttachMode, type GuestTone } from '@ling/sdk';
 
 import { Icon } from '@/components/icon/Icon';
 import type { IconName } from '@/components/icon/icons';

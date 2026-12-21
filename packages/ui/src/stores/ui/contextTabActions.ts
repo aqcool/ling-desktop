@@ -317,7 +317,7 @@ export const createContextTabActions: UIStoreSlice<
     if (options?.expanded) {
       const zone = zoneOfMode(get().contextSurfaceZones, 'file');
       const panel = get().contextPanelByDirectory[normalizedDirectory];
-      if (panel && !getZoneView(panel, zone).expanded) {
+      if (panel && get().expandedContextZone !== zone) {
         get().toggleContextPanelExpanded(normalizedDirectory, zone);
       }
     }
@@ -559,7 +559,7 @@ export const createContextTabActions: UIStoreSlice<
     useFilesViewTabsStore.getState().removeOpenPath(normalizedDirectory, normalizedFilePath);
   },
 
-  closeContextPanelTabs: (directory, tabIds) => {
+  closeContextPanelTabs: (directory, tabIds, options) => {
     const normalizedDirectory = normalizeDirectoryPath((directory || '').trim());
     const branchTabIds = new Set((get().contextPanelByDirectory[normalizedDirectory]?.tabs ?? [])
       .filter(isTrackerBranchTab)
@@ -583,7 +583,7 @@ export const createContextTabActions: UIStoreSlice<
         return state;
       }
 
-      const next = closeContextPanelTabs(current, normalizedTabIds, placement);
+      const next = closeContextPanelTabs(current, normalizedTabIds, placement, options?.closeFileSurface);
       let contextZoneReturnStack = state.contextZoneReturnStack;
 
       for (const zone of CONTEXT_ZONES) {

@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-import { jsonObjectSchema, logicalKey, logicalKeyComponents } from '@openchamber/account-core';
+import { jsonObjectSchema, logicalKey, logicalKeyComponents } from '@ling/account-core';
 import { z } from 'zod';
 
 import { BACKGROUND_IMAGE, themeBackgroundImage } from '../../appearance/theme-assets.js';

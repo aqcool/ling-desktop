@@ -8,16 +8,16 @@ const guestExtensionIdSchema = z.string().trim().regex(GUEST_EXTENSION_ID);
 
 const notificationLink = (payload) => {
   if (payload.sessionId) {
-    const message = typeof payload.messageId === 'string' && payload.messageId ? `?message=${encodeURIComponent(payload.messageId)}` : '';
-    return `openchamber://session/${encodeURIComponent(payload.sessionId)}${message}`;
+    const message = typeof payload.messageId === 'string' && payload.messageId ? `&message=${encodeURIComponent(payload.messageId)}` : '';
+    return `ling://session/${encodeURIComponent(payload.sessionId)}?host=local${message}`;
   }
-  if (payload.clickId) return `openchamber://notification/${encodeURIComponent(payload.clickId)}`;
+  if (payload.clickId) return `ling://notification/${encodeURIComponent(payload.clickId)}`;
   if (payload.workflowRunId && payload.directory) {
-    return `openchamber://workflow-run/${encodeURIComponent(payload.workflowRunId)}?dir=${encodeURIComponent(payload.directory)}&host=local`;
+    return `ling://workflow-run/${encodeURIComponent(payload.workflowRunId)}?dir=${encodeURIComponent(payload.directory)}&host=local`;
   }
   const guestId = guestExtensionIdSchema.safeParse(payload.guestId);
   return guestId.success
-    ? `openchamber://extension/${encodeURIComponent(guestId.data)}?host=local`
+    ? `ling://extension/${encodeURIComponent(guestId.data)}?host=local`
     : null;
 };
 
@@ -134,7 +134,7 @@ export const createPermissionRequest = ({ notifier, isEnabled, log }) => {
       pending = null;
       answered = status !== null;
       if (status !== 'authorized') {
-        log.warn(`[notifier] notification permission: ${status ?? 'unknown'}; macOS shows no OpenChamber notifications until they are allowed in System Settings > Notifications`);
+        log.warn(`[notifier] notification permission: ${status ?? 'unknown'}; macOS shows no ling notifications until they are allowed in System Settings > Notifications`);
       }
       return status;
     });

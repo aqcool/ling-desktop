@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { registerNodeGuestRoutes } from './guests.js';
 
 const NODE = 'a1b2c3d4e5f6';
-const ROUTE = `/api/openchamber/nodes/${NODE}/guests`;
+const ROUTE = `/api/ling/nodes/${NODE}/guests`;
 const ROW = {
   id: 'print-queue', name: 'Print queue', icon: 'icon.svg', entry: 'panel/index.html',
   capabilities: { requested: ['sessions'], granted: ['sessions'] },
@@ -65,9 +65,9 @@ describe('a machine\'s extensions on the hub', () => {
     const bodies = [];
     const hub = await startHub(null, { respond: ({ path, body }) => {
       if (path === '/api/guests') return { body: { guests: [{ ...ROW, storageId: 'printer-install', capabilities: { requested: ['sessions', 'prompt'], granted: ['sessions', 'prompt'] } }] } };
-      if (path === '/api/openchamber/node/projects') return { body: { projects: [{ directory: '/shop', worktrees: [] }] } };
+      if (path === '/api/ling/node/projects') return { body: { projects: [{ directory: '/shop', worktrees: [] }] } };
       bodies.push(JSON.parse(body.toString()));
-      if (path === '/api/openchamber/sessions') return { body: { sessionId: 'ses_1', directory: '/shop', promptDispatched: false } };
+      if (path === '/api/ling/sessions') return { body: { sessionId: 'ses_1', directory: '/shop', promptDispatched: false } };
       if (path.endsWith('/links')) return { body: {} };
       if (path.endsWith('/send')) return { status: 503, body: {} };
       throw new Error(`Unexpected request: ${path}`);
@@ -94,7 +94,7 @@ describe('a machine\'s extensions on the hub', () => {
   it('refuses an unknown project or checkout before creating a machine session', async () => {
     const hub = await startHub(null, { respond: ({ path }) => {
       if (path === '/api/guests') return { body: { guests: [{ ...ROW, storageId: 'printer-install' }] } };
-      if (path === '/api/openchamber/node/projects') return { body: { projects: [{ directory: '/shop', projectId: 'shop', worktrees: [] }] } };
+      if (path === '/api/ling/node/projects') return { body: { projects: [{ directory: '/shop', projectId: 'shop', worktrees: [] }] } };
       throw new Error(`Unexpected request: ${path}`);
     } });
     await hub.ask(`${ROUTE}/${ROW.id}/chat-permission`, { allowed: true, storageId: 'printer-install' }, 'PUT');
@@ -116,7 +116,7 @@ describe('a machine\'s extensions on the hub', () => {
         await approve('replacement');
         return { body: { guests: [{ ...ROW, storageId: 'replacement' }] } };
       }
-      if (path === '/api/openchamber/node/projects') return { body: { projects: [{ directory: '/shop', worktrees: [] }] } };
+      if (path === '/api/ling/node/projects') return { body: { projects: [{ directory: '/shop', worktrees: [] }] } };
       return { body: { sessionId: 'ses_wrong', directory: '/shop', promptDispatched: false } };
     } });
     await approve('original');
@@ -133,8 +133,8 @@ describe('a machine\'s extensions on the hub', () => {
     const starts = [];
     const hub = await startHub(null, { respond: ({ path, body }) => {
       if (path === '/api/guests') return { body: { guests: [{ ...ROW, storageId: 'printer-install', capabilities: { requested: ['sessions'], granted: ['sessions'] } }] } };
-      if (path === '/api/openchamber/node/projects') return { body: { projects: [{ directory: '/shop', projectId: 'shop', worktrees: [{ directory: '/shop/worktree', branch: 'fix' }] }] } };
-      if (path === '/api/openchamber/sessions') {
+      if (path === '/api/ling/node/projects') return { body: { projects: [{ directory: '/shop', projectId: 'shop', worktrees: [{ directory: '/shop/worktree', branch: 'fix' }] }] } };
+      if (path === '/api/ling/sessions') {
         const parsed = JSON.parse(body.toString());
         starts.push(parsed.directory);
         return { body: { sessionId: `ses_${starts.length}`, directory: parsed.directory, promptDispatched: false } };
@@ -204,7 +204,7 @@ describe('a machine\'s extensions on the hub', () => {
     const svg = await startHub({ headers: { 'content-type': 'image/svg+xml' }, body: { raw: '<svg/>' } });
     const answer = await svg.ask(`${ROUTE}/print-queue/file`, { path: 'logos/a.svg', logo: 'dark' });
     expect(await answer.text()).toBe('<svg/>');
-    expect(answer.headers.get('x-openchamber-file-type')).toBe('image/svg+xml');
+    expect(answer.headers.get('x-ling-file-type')).toBe('image/svg+xml');
     expect(svg.sent).toEqual([{ id: NODE, method: 'GET', path: '/api/guests/print-queue/logos/a.svg?theme=dark' }]);
     expect((await svg.ask(`${ROUTE}/print-queue/file`, { path: 'logos/a.svg', logo: 'dark&x=1' })).status).toBe(400);
     const heavy = await startHub({ body: { raw: 'x'.repeat(1024 * 1024 + 1) } });
@@ -226,7 +226,7 @@ describe('a machine\'s extensions on the hub', () => {
     const image = await hub.ask(`${ROUTE}/print-queue/file`, { path });
     expect(image.status).toBe(200);
     expect(Buffer.from(await image.arrayBuffer())).toEqual(png);
-    expect(image.headers.get('x-openchamber-file-type')).toBe('image/png');
+    expect(image.headers.get('x-ling-file-type')).toBe('image/png');
     expect(image.headers.get('content-disposition')).toBe('attachment');
     expect((await hub.ask(`${ROUTE}/print-queue/file`, { path: 'pack/../cat.png' })).status).toBe(400);
     expect((await hub.ask(`${ROUTE}/print-queue/file`, { path: 'pack/.drawings/cat.png' })).status).toBe(400);
@@ -324,7 +324,7 @@ describe('a machine\'s extensions on the hub', () => {
   });
 
   it('follows the administrator\'s switch for other machines, in enterprise mode too', async () => {
-    vi.stubEnv('OPENCHAMBER_ENTERPRISE_MODE', '1');
+    vi.stubEnv('LING_ENTERPRISE_MODE', '1');
     const allowed = await startHub({ body: { guests: [ROW] } });
     expect((await allowed.ask(ROUTE)).status).toBe(200);
     const off = await startHub({ body: { guests: [ROW] } }, { machinesAllowed: false });
@@ -339,7 +339,7 @@ describe('a machine\'s extensions on the hub', () => {
     const asMachine = await startHub({ body: { guests: [] } }, { isHubCaller: true });
     expect((await asMachine.ask(ROUTE)).status).toBe(403);
     const hub = await startHub({ body: { guests: [] } });
-    expect((await hub.ask('/api/openchamber/nodes/ffffffffffff/guests')).status).toBe(404);
+    expect((await hub.ask('/api/ling/nodes/ffffffffffff/guests')).status).toBe(404);
     expect([...asMachine.sent, ...hub.sent]).toEqual([]);
   });
 });

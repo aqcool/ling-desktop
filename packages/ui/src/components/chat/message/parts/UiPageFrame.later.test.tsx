@@ -69,7 +69,7 @@ const part = (callID: string): ToolPart => ({
   sessionID: 'ses-1',
   messageID: 'msg-1',
   type: 'tool',
-  tool: 'openchamber_render',
+  tool: 'ling_render',
   callID,
   state: { status: 'pending', input: {}, raw: '' },
 });

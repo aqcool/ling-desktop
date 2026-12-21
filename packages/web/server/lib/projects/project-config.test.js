@@ -89,7 +89,7 @@ describe('project-config runtime', () => {
     });
     const record = {
       projectDirectory: tempRoot, worktreeDirectory: path.join(tempRoot, 'run'), directoryIdentity: '1:2',
-      sessionID: 'ses_cancelled', branch: 'openchamber/run', startedAt: 1, ownerPID: process.pid, phase: 'waiting',
+      sessionID: 'ses_cancelled', branch: 'ling/run', startedAt: 1, ownerPID: process.pid, phase: 'waiting',
     };
     const remove = vi.fn(async () => { if (stage === 'clear') await holdLock(); });
     try {
@@ -117,14 +117,14 @@ describe('project-config runtime', () => {
     const file = path.join(tempRoot, 'project-test.json');
     const base = {
       projectDirectory: path.join(tempRoot, 'repo'), worktreeDirectory: path.join(tempRoot, 'run-1'),
-      directoryIdentity: '1:2', sessionID: 'ses_run_1', branch: 'openchamber/run-1',
+      directoryIdentity: '1:2', sessionID: 'ses_run_1', branch: 'ling/run-1',
       startedAt: 1, ownerPID: process.pid, phase: 'waiting',
     };
     try {
       await writeFile(file, JSON.stringify({ version: 1, scheduledTasks: [], custom: { keep: true } }));
       await runtime.saveScheduledWorktreeCleanup('project-test', base);
       await runtime.saveScheduledWorktreeCleanup('project-test', {
-        ...base, worktreeDirectory: path.join(tempRoot, 'run-2'), sessionID: 'ses_run_2', branch: 'openchamber/run-2',
+        ...base, worktreeDirectory: path.join(tempRoot, 'run-2'), sessionID: 'ses_run_2', branch: 'ling/run-2',
       });
       expect(await reopened.listScheduledWorktreeCleanups()).toHaveLength(2);
       const entered = Promise.withResolvers();
@@ -154,7 +154,7 @@ describe('project-config runtime', () => {
     const warning = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const record = {
       projectDirectory: tempRoot, worktreeDirectory: path.join(tempRoot, 'run'), directoryIdentity: '1:2',
-      sessionID: 'ses_valid', branch: 'openchamber/run', startedAt: 1, ownerPID: process.pid, phase: 'waiting',
+      sessionID: 'ses_valid', branch: 'ling/run', startedAt: 1, ownerPID: process.pid, phase: 'waiting',
     };
     try {
       await writeFile(path.join(tempRoot, 'project-test.json'), JSON.stringify({
@@ -172,7 +172,7 @@ describe('project-config runtime', () => {
     const fsPromises = await import('fs/promises');
     const record = {
       projectDirectory: tempRoot, worktreeDirectory: path.join(tempRoot, 'run'), directoryIdentity: '1:2',
-      sessionID: 'ses_1', branch: 'openchamber/run', startedAt: 1, ownerPID: process.pid, phase: 'waiting',
+      sessionID: 'ses_1', branch: 'ling/run', startedAt: 1, ownerPID: process.pid, phase: 'waiting',
     };
     try {
       await runtime.saveScheduledWorktreeCleanup('project-test', record);

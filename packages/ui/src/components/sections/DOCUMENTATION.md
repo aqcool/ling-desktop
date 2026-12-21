@@ -50,7 +50,7 @@ switching methods (and a phone's transport) never changes the dialog's height
 and a disabled form adds nothing to the submitted data. Explanations that would push the
 form around (what a port or start command is, what installing does) sit behind
 info hints; the SSH start command is always visible and disabled while
-"Install OpenChamber there" is on.
+"Install ling there" is on.
 
 The concurrent session limit is separate from the opt-in for auto machine
 selection because workflows can send agents to a specific machine. A linked
@@ -284,7 +284,7 @@ kind, says in one line how it works, and carries a pill: In use, Not in use,
 Sign in again or Not connected. Opened, it lists the stored accounts of its
 kind with their Use, Rename and Remove actions, then the field or button that
 adds another. An OAuth account also offers Check / renew (`POST /api/provider/accounts/:credentialId/renew`),
-which exchanges the stored refresh token when OpenChamber supports that method
+which exchanges the stored refresh token when ling supports that method
 (OpenAI's ChatGPT and Codex methods) and reports the outcome in the row's status
 line; when the refresh credential is gone or the method cannot be renewed here,
 the action switches to Sign in again, which runs the OAuth flow with the
@@ -392,7 +392,7 @@ Providers page, which has already read that list. OpenCode copies the source
 provider's settings, headers and body into this one, so the server refuses a
 source whose config entry sets any of them: a gateway's TLS certificate or
 headers would otherwise go to this provider's endpoint. OpenCode copies from its own
-provider registry, and the models.dev feed OpenChamber fetches is older and
+provider registry, and the models.dev feed ling fetches is older and
 misses providers OpenCode has, so that feed is not the source. The list has
 a few hundred entries, so `CanonicalProviderPicker` is searchable and mounts rows
 in steps as its end scrolls into view, with a sheet on the phone; None leads the
@@ -449,7 +449,7 @@ the smallest tier at zero; the picker then shows no price rather than a tier's. 
 is no tier editor (a maintainer decision). The row's number fields, limits and prices,
 are parsed, checked and turned into config in `providers/model-numbers.ts`.
 
-Custom-provider icons are OpenChamber profile preferences, keyed by provider
+Custom-provider icons are ling profile preferences, keyed by provider
 ID. They are not written into OpenCode config because OpenCode has no provider
 icon field. "Default" stores nothing, so the provider's own logo (or the
 generic fallback) still shows; `ProviderLogo` reads a chosen icon before trying
@@ -474,7 +474,7 @@ was last configured, or one another client just uploaded). A failed image write
 is its own toast and does not reopen the form, whose next Save would store the
 key again. Every other provider, and a custom one while
 enterprise mode hides its form, sets it in a Logo section on its page, applied
-at once. The chosen icon stays the fallback. VS Code runs no OpenChamber server,
+at once. The chosen icon stays the fallback. VS Code runs no ling server,
 so it neither offers the upload nor draws an uploaded logo; it shows the icon.
 
 The "Connect provider" page lists `GET /api/integration` minus the
@@ -714,7 +714,7 @@ or Off. A skill's id is its `SKILL.md` folder name, not its display name. Off
 writes an exact `skill.use` deny for the id where the skill lives (project config for a
 project skill, global config otherwise) and leaves the file's flag alone;
 leaving Off removes the exact deny, in either spelling (`skill.use` `<id>` or
-the legacy `integration.use` `skill:<id>` an older OpenChamber wrote), from
+the legacy `integration.use` `skill:<id>` an older ling wrote), from
 every config file OpenCode reads for the directory, hand-written ones included. A skill an exact deny turns off
 reads "Off" in the sidebar. A wildcard deny is someone else's rule: the choice
 is locked, the row reads "Blocked", and the page names the rule and its file.
@@ -738,14 +738,14 @@ clears the skill's exact deny wherever it is, so no file keeps a stale rule.
 
 The Plugins list is the only place a plugin is switched on or off; the detail
 page carries no control. The switch records the entry's `plugin:` resource in
-OpenChamber's own store, and the config layer of the OpenCode OpenChamber starts
+ling's own store, and the config layer of the OpenCode ling starts
 denies it there. The user's OpenCode config is not written, so the TUI and any
 external server keep loading the plugin. A switched-off plugin reports what
 OpenCode reports for any plugin that does not load: `Not loaded` on the card's
 status pill. The pill keeps that wording, and the card never adds a "Disabled"
 pill, because the switch beside it already says who turned it off.
 
-The switch belongs to OpenChamber and covers every project of the OpenCode it
+The switch belongs to ling and covers every project of the OpenCode it
 starts, while web and VS Code each keep their own. The page description says
 that plainly, because a project-scope card suggests otherwise.
 
@@ -753,10 +753,10 @@ When a deny the user wrote themselves blocks the entry, the switch is disabled
 and the detail page says under the status banner that a rule in the config
 blocks it. The switch also stays disabled until the policy read succeeds, and
 while it is failing, because a denied plugin and an enabled one look the same
-before the config is read. A runtime OpenChamber did not start, or a store it
+before the config is read. A runtime ling did not start, or a store it
 cannot read, reports `unavailable`: the switch stays disabled and says the switch
-applies only to the OpenCode OpenChamber starts. VS Code renders the same switch
-through its bridge; an external OpenCode server (`openchamber.apiUrl`) reports
+applies only to the OpenCode ling starts. VS Code renders the same switch
+through its bridge; an external OpenCode server (`ling.apiUrl`) reports
 every row as unavailable because the extension applies a switch only to the
 OpenCode it starts.
 
@@ -769,7 +769,7 @@ system and Console policies. The absence of a deny proves nothing there: OpenCod
 applies a rewritten managed file a moment after the write, and the
 `OPENCODE_CONFIG_CONTENT` path only at the next launch.
 
-The same delay keeps OpenChamber's own deny in `/api/config` after a plugin is
+The same delay keeps ling's own deny in `/api/config` after a plugin is
 switched back on. A row switched on ignores an exact deny from that layer
 (`opencode.managed.json`, or the pathless `OPENCODE_CONFIG_CONTENT` document),
 so the page never tells the user to remove a rule that is ours. `config.updated`
@@ -825,7 +825,7 @@ here. Source-control cards are left out in VS Code, which uses the editor's own
 Git integration; tracker cards exist where the runtime has `RuntimeAPIs.trackers`.
 
 `integrations/SourceControlProviderCard.tsx` takes its name, mark and wording
-term from the descriptor. Its body is one `openchamber/ProviderInstanceAccounts`
+term from the descriptor. Its body is one `ling/ProviderInstanceAccounts`
 block per instance of that provider (the default instance stands in until one
 is listed), and "Add instance" where the descriptor's settings take an address
 (an `instance-url` field) and `instances.multiple` allows another or none is
@@ -866,12 +866,12 @@ Invariants:
   known ones stay listed for display; `connected` is false until a read succeeds.
   After an activation the server has already saved the selection, so `setStatus`
   takes the activated account id and moves the `current` mark to it.
-- The github.com device flow (`openchamber/GitHubComAccountSection.tsx`) shows
+- The github.com device flow (`ling/GitHubComAccountSection.tsx`) shows
   only for a descriptor whose `instances.legacyFlow.kind` is
   `github-com-device`; the instance list under it, titled "Other instances",
   leaves that instance out.
 - A descriptor that names a settings field kind this version cannot draw shows
-  an "update OpenChamber" line instead of the instance setup.
+  an "update ling" line instead of the instance setup.
 - Settings search anchors: the card is `integrations.source-control.<id>`, its
   body `.connect`; tracker cards keep `integrations.<id>` and its
   `.add-workspace`, `.mapping` and `.session-comments` anchors, the ids
@@ -937,7 +937,7 @@ leaves it out.
 
 The maintainer placed it beside the extension's notification channel rather
 than among the built-in integrations: everything one extension owns is in one
-place, and "Built-in integrations" stays what ships with OpenChamber. The card
+place, and "Built-in integrations" stays what ships with ling. The card
 itself is `TrackerSettings`, so mapping and session comments read the same.
 
 ### Why `{provider}` keys and not keys per provider
@@ -945,7 +945,7 @@ itself is `TrackerSettings`, so mapping and session comments read the same.
 The sentences these cards show name the provider through `{provider}` and the
 CLI through `{cli}` (`settings.sourceControl.*`, `settings.integrations.tracker.*`),
 so a provider the server adds reads correct sentences with no keys of its own.
-`openchamber/sourceControlProviderSettings.ts` selects only what really differs:
+`ling/sourceControlProviderSettings.ts` selects only what really differs:
 the description by change-request term and the instance hint by
 `allowLoopbackHttp`. `integrations/trackerSettingsCopy.ts` keeps whole sentences
 per tracker only where they carry the tracker's own nouns (Linear's workspace
@@ -1115,7 +1115,7 @@ menu item. The edit dialog leaves it out, because the menu that opens the dialog
 already holds Close project. VS Code shows no Projects page in Settings: its
 projects are the workspace folders VS Code has open.
 
-A project's setup lives in two files: the team's `.openchamber/project.json` in
+A project's setup lives in two files: the team's `.ling/project.json` in
 the repo and the user's own config (`packages/web/server/lib/projects`). The page
 shows one list per kind with every entry marked Team or Only me, and
 `projects/projectSetupModel.ts` maps each edit onto the file the entry lives in:
@@ -1145,8 +1145,8 @@ and the colour field shows them as a selected swatch until the user picks again.
 
 ## Appearance: color mode and theme list
 
-`openchamber/ThemeAppearancePicker.tsx` owns the color mode cards and the
-theme list; `openchamber/ThemeSchematic.tsx` draws the app on the cards.
+`ling/ThemeAppearancePicker.tsx` owns the color mode cards and the
+theme list; `ling/ThemeSchematic.tsx` draws the app on the cards.
 
 - The schematic paints each part with the token the real component uses, with
   `cssGenerator`'s fallback chain and the opacity the component puts on top
@@ -1182,7 +1182,7 @@ the page below the list moves further down with every import.
 
 On the Android app, About shows the app's version with a "Download app
 {version}" button while the app's update check offers a newer APK, the same
-link as the update toast (`openchamber/AboutSettings.tsx`,
+link as the update toast (`ling/AboutSettings.tsx`,
 `MobileAppUpdateToast.tsx`). The check button there checks the app build too.
 Closing the toast skips that version for the toast only; the button stays
 until the version is installed. iOS updates through the App Store and gets no
@@ -1218,7 +1218,7 @@ that deletes the tunnels the page never read.
 ### Drafts, selection and policies
 
 - The OpenCode and Library groups each have their own machine picker in their navigation header (`SettingsTargetArea` in `lib/settings/machine-target.ts`): OpenCode's choice drives only the OpenCode pages, Library's drives Magic prompts, Snippets, Skills and the Skills catalog. Until a person makes a choice, both open on the current project, using the owning checkout for a paired-machine session when known. A deliberate Global selection stays selected in that group. Code outside a page names its area explicitly (stores, draft guards, `captureSettingsDirectory`); a page's project selector reads it from `SettingsTargetAreaContext`, which `SettingsMachineTarget` provides. Switching one area keeps the other's machine and drafts. The pickers sit in the header rows, which keep their height, and each header reserves the wider of the two group labels so both pickers get the same room and their names line up; a machine that is not online cannot be chosen, and one that goes offline while chosen leaves its pages unavailable rather than falling back to this computer. Checkout-aware pages keep the project picker in their own toolbar or sidebar so its options belong to the machine named in navigation. Behavior has only machine-wide settings.
-- Settings → Usage stays in the OpenChamber group and has its own machine picker, the same trigger and menu, in its sidebar header (`SettingsTargetArea` `usage`). It starts at this computer and, unlike the other two, survives a reload (`openchamber.settings.usageMachine.v1`, kept with its runtime). The sidebar and the page read that machine's usage scope (`stores/DOCUMENTATION.md`, *Usage per machine*). A machine that is not online, or that answered its usage with `needs_update`, a refusal or unreachable, shows the shared machine-unavailable state with usage wording, and Use this computer switches only this picker. Usage credentials (Cursor, exe.dev, ZenMux) and the Claude Code sign-in are set up on the machine that holds them: for another machine the page says so in place of the form, because the hub's policy refuses those writes. A Z.ai gift reset goes to the machine whose usage is shown.
+- Settings → Usage stays in the ling group and has its own machine picker, the same trigger and menu, in its sidebar header (`SettingsTargetArea` `usage`). It starts at this computer and, unlike the other two, survives a reload (`ling.settings.usageMachine.v1`, kept with its runtime). The sidebar and the page read that machine's usage scope (`stores/DOCUMENTATION.md`, *Usage per machine*). A machine that is not online, or that answered its usage with `needs_update`, a refusal or unreachable, shows the shared machine-unavailable state with usage wording, and Use this computer switches only this picker. Usage credentials (Cursor, exe.dev, ZenMux) and the Claude Code sign-in are set up on the machine that holds them: for another machine the page says so in place of the form, because the hub's policy refuses those writes. A Z.ai gift reset goes to the machine whose usage is shown.
 - With no paired machines, the three pickers and their reserved label space disappear. Settings reads the recent session page when machine marks have not loaded yet. Until it answers, a saved machine with no mark stays pending. If the loaded list omits it, its area returns to this computer and forgets that choice, including the saved Usage preference.
 - Settings project selection leaves the chat, session list and file tree in place. Provider detail selection is page-local because the chat's provider selection records a manual model choice.
 - An agent override without a stored mode keeps its resolved mode, so an unrelated edit cannot turn a built-in agent into a subagent. Choosing the inherited mode again clears the mode override. For an override already on disk that mode comes from the server (`builtInMode`), because the catalog only has the effective one. Clearing the last field or permission rule of an override for a runtime-provided agent asks the server to remove its file or entry; custom definitions keep theirs. `useAgentOverride` owns that request: it names the revision the form read or last wrote, the permission editor writes through it too, and a refusal (the override changed on disk) reads the agent again. A built-in agent id translates to its localized label only when its source was confirmed built-in; a failed source read keeps the folder's last known answer, and an unknown one shows the agent's own name. Duplicating carries the stored permission rules into creation.
@@ -1287,11 +1287,11 @@ that deletes the tunnels the page never read.
 - Project environment never reaches shared managed OpenCode because it serves every project. A changed environment command runs immediately to expose its result.
 - Passkeys are web-only because the other shells do not display the login screen. Capacitor uses native notification permission, suppresses focused notifications and uses generic notification text.
 - The Notifications page offers two classified events beside Agent completion. Their controls and templates are absent in VS Code, which has no server classifier. The classifier setup note tells which provider reads a turn, and the organization policy can disable both events.
-- Classification, goal automation and per-session warming require an OpenChamber server. VS Code offers OpenCode's global warming and renders existing goal state.
+- Classification, goal automation and per-session warming require an ling server. VS Code offers OpenCode's global warming and renders existing goal state.
 - Unavailable classification shows the server's effective safety-mode and goal-checker fallback without erasing the saved choice. Administrator-pinned endpoints remain read-only; empty custom-endpoint keys keep the saved key, including draft tests.
 - Server-persisted language survives lost browser storage and reaches other clients. Enterprise font previews show the effective system font where a stored font needs a CDN.
 - Session defaults preserve a chat's manual model and an explicitly selected agent's pinned model. Offered choices require verified credentials and the live catalog.
-- The Session title model is an OpenChamber setting (`titleModelOverride`, `titleModelVariant`), never a write to the user's OpenCode config. New sessions get it only from an OpenCode that reads OpenChamber's managed config, so with any other plugin delivery the row says the choice covers Rename with AI alone. VS Code has neither, so the row and its search entry are absent there.
+- The Session title model is an ling setting (`titleModelOverride`, `titleModelVariant`), never a write to the user's OpenCode config. New sessions get it only from an OpenCode that reads ling's managed config, so with any other plugin delivery the row says the choice covers Rename with AI alone. VS Code has neither, so the row and its search entry are absent there.
 - Thinking levels belong to their model and reset on model change. Clearing the goal-model picker explicitly returns to the small model.
 - Walkthrough models exclude only an explicit lack of structured output; missing metadata keeps a model eligible because the catalog omits capabilities for working models.
 - A memory-organizing model missing from the catalog stays named. A removed browser-provider extension shows the built-in provider because the server already falls back to it.
@@ -1364,7 +1364,7 @@ that deletes the tunnels the page never read.
 
 ### Why Jev has a dedicated page and not an OpenCode provider editor
 
-Jev answers OpenChamber classification requests and the server owns its selection and keys. A dedicated Gemini key enables Jev without enabling Gemini chat models.
+Jev answers ling classification requests and the server owns its selection and keys. A dedicated Gemini key enables Jev without enabling Gemini chat models.
 
 ### Why settings links use text color and not the accent
 

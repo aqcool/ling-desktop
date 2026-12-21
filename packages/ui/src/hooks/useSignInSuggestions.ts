@@ -1,7 +1,7 @@
 import React from 'react';
 
 import { fetchSignInSuggestions, type SignInSuggestion } from '@/lib/account/signIns';
-import { subscribeOpenchamberEvents } from '@/lib/openchamberEvents';
+import { subscribeLingEvents } from '@/lib/lingEvents';
 
 export const useSignInSuggestions = () => {
   const [logins, setLogins] = React.useState<SignInSuggestion[]>([]);
@@ -16,7 +16,7 @@ export const useSignInSuggestions = () => {
 
   React.useEffect(() => {
     refresh();
-    const unsubscribe = subscribeOpenchamberEvents((event) => {
+    const unsubscribe = subscribeLingEvents((event) => {
       if ((event.type === 'account-sync-changed' && event.status.state !== 'syncing') || event.type === 'event-stream-ready') refresh();
     });
     return () => {

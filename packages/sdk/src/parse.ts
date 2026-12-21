@@ -1,11 +1,11 @@
 import { z } from 'zod';
 
-import { OPENCHAMBER_SDK_MANIFEST_API_VERSIONS } from './api-version.ts';
+import { LING_SDK_MANIFEST_API_VERSIONS } from './api-version.ts';
 import { blocksSchema } from './block-contribution-schema.ts';
 import { checkSettingIds, guestSettingsSectionsSchema, integrationSettingSchema } from './settings-schemas.ts';
 import { sourceControlCapabilitiesSchema } from './source-control-capabilities.ts';
 import { GUEST_URL_SCHEMES_MAX, isApprovableOrigin, isAppUrlScheme, isHttpsOrigin } from './external-addresses.ts';
-import { OPENCHAMBER_ENGINE_PATTERN } from './host-version.ts';
+import { LING_ENGINE_PATTERN } from './host-version.ts';
 import { inspectManifestDocument, type HostTooOld } from './manifest-document.ts';
 import { GUEST_ICON_PACKS_MAX } from './icon-packs.ts';
 import { guestProviderLogosSchema, iconPackPath } from './icon-schemas.ts';
@@ -641,10 +641,10 @@ const runtimeContributions = (contributes: z.output<typeof contributesSchema>): 
   return declared;
 };
 
-export const openChamberManifestSchema = z.object({
-  apiVersion: z.literal(OPENCHAMBER_SDK_MANIFEST_API_VERSIONS[0]),
+export const lingManifestSchema = z.object({
+  apiVersion: z.literal(LING_SDK_MANIFEST_API_VERSIONS[0]),
   engines: z.object({
-    openchamber: z.string().trim().regex(OPENCHAMBER_ENGINE_PATTERN),
+    openchamber: z.string().trim().regex(LING_ENGINE_PATTERN),
   }).strict().optional(),
   contributes: contributesSchema.superRefine((contributes, ctx) => {
     checkSettingIds(contributes, ctx);
@@ -660,7 +660,7 @@ export const openChamberManifestSchema = z.object({
     if (providesSourceControl && contributes.panel.id.length > SOURCE_CONTROL_GUEST_ID_MAX) {
       ctx.addIssue({
         code: 'custom', path: ['service', 'provides'],
-        message: `A source-control extension's panel.id is at most ${SOURCE_CONTROL_GUEST_ID_MAX} characters: OpenChamber names its Git host "ext-<panel.id>".`,
+        message: `A source-control extension's panel.id is at most ${SOURCE_CONTROL_GUEST_ID_MAX} characters: ling names its Git host "ext-<panel.id>".`,
       });
       return;
     }
@@ -675,7 +675,7 @@ export const openChamberManifestSchema = z.object({
     if (providesNotifications && contributes.panel.id.length > NOTIFICATIONS_GUEST_ID_MAX) {
       ctx.addIssue({
         code: 'custom', path: ['service', 'provides'],
-        message: `A notifications extension's panel.id is at most ${NOTIFICATIONS_GUEST_ID_MAX} characters: OpenChamber names its channel "ext-<panel.id>".`,
+        message: `A notifications extension's panel.id is at most ${NOTIFICATIONS_GUEST_ID_MAX} characters: ling names its channel "ext-<panel.id>".`,
       });
       return;
     }
@@ -690,7 +690,7 @@ export const openChamberManifestSchema = z.object({
     if (providesTracker && contributes.panel.id.length > TRACKER_GUEST_ID_MAX) {
       ctx.addIssue({
         code: 'custom', path: ['service', 'provides'],
-        message: `A tracker extension's panel.id is at most ${TRACKER_GUEST_ID_MAX} characters: OpenChamber names its tracker "ext-<panel.id>".`,
+        message: `A tracker extension's panel.id is at most ${TRACKER_GUEST_ID_MAX} characters: ling names its tracker "ext-<panel.id>".`,
       });
       return;
     }
@@ -712,7 +712,7 @@ export const openChamberManifestSchema = z.object({
     if (providesQuota && contributes.panel.id.length > QUOTA_GUEST_ID_MAX) {
       ctx.addIssue({
         code: 'custom', path: ['service', 'provides'],
-        message: `A quota extension's panel.id is at most ${QUOTA_GUEST_ID_MAX} characters: OpenChamber names its usage provider "ext-<panel.id>".`,
+        message: `A quota extension's panel.id is at most ${QUOTA_GUEST_ID_MAX} characters: ling names its usage provider "ext-<panel.id>".`,
       });
       return;
     }
@@ -801,10 +801,10 @@ const packageVersionSchema = z.string().trim().regex(PACKAGE_VERSION_PATTERN).ma
 
 export const packageManifestSchema = z.object({
   version: packageVersionSchema.optional(),
-  openchamber: openChamberManifestSchema,
+  openchamber: lingManifestSchema,
 });
 
-export type ManifestDocument = z.input<typeof openChamberManifestSchema> | z.input<typeof packageManifestSchema>;
+export type ManifestDocument = z.input<typeof lingManifestSchema> | z.input<typeof packageManifestSchema>;
 
 const identityBlockSchema = z.looseObject({
   id: z.string().optional(),
@@ -855,7 +855,7 @@ const failureFromIssue = (issue: ManifestIssue): ParseManifestFailure => {
   if (path === 'apiVersion') {
     return fail(
       'unsupported-api-version',
-      `Unsupported apiVersion. This host accepts ${OPENCHAMBER_SDK_MANIFEST_API_VERSIONS.join(' and ')}.`,
+      `Unsupported apiVersion. This host accepts ${LING_SDK_MANIFEST_API_VERSIONS.join(' and ')}.`,
     );
   }
   if (path === 'engines' || path.startsWith('engines.')) {
@@ -924,7 +924,7 @@ const failureFromIssue = (issue: ManifestIssue): ParseManifestFailure => {
   if (path.startsWith('contributes.urlSchemes')) {
     return fail(
       'invalid-url-schemes',
-      `contributes.urlSchemes lists 1 to ${GUEST_URL_SCHEMES_MAX} unique lowercase URL schemes without ":", like "slack". http, https, mailto, file, javascript and other schemes a browser or OpenChamber reserves are refused.`,
+      `contributes.urlSchemes lists 1 to ${GUEST_URL_SCHEMES_MAX} unique lowercase URL schemes without ":", like "slack". http, https, mailto, file, javascript and other schemes a browser or ling reserves are refused.`,
     );
   }
   if (path.startsWith('contributes.actions')) {
@@ -1041,7 +1041,7 @@ const failureFromIssue = (issue: ManifestIssue): ParseManifestFailure => {
   return fail('missing-panel', 'The manifest needs id, name and icon.');
 };
 
-const decodeManifest = (parsed: ReturnType<typeof openChamberManifestSchema.safeParse>): ParseManifestResult => {
+const decodeManifest = (parsed: ReturnType<typeof lingManifestSchema.safeParse>): ParseManifestResult => {
   if (parsed.success) {
     return { ok: true, manifest: parsed.data };
   }
@@ -1068,7 +1068,7 @@ const decodePackage = (document: ReturnType<typeof withLiftedIdentity>): ParseMa
 
 export const parseManifest = (document: ManifestDocument): ParseManifestResult => {
   if ('openchamber' in document) return decodePackage(withLiftedIdentity(document));
-  return decodeManifest(openChamberManifestSchema.safeParse(withLiftedIdentity(document)));
+  return decodeManifest(lingManifestSchema.safeParse(withLiftedIdentity(document)));
 };
 
 type ManifestHostCheck = { hostVersion: string };
@@ -1083,7 +1083,7 @@ export function parseManifestJson(json: string, options?: ManifestHostCheck): Pa
     const document = withLiftedIdentity(raw);
     return inspection.isPackage
       ? decodePackage(document)
-      : decodeManifest(openChamberManifestSchema.safeParse(document));
+      : decodeManifest(lingManifestSchema.safeParse(document));
   } catch {
     return fail('not-object', 'Manifest must be a plain object.');
   }

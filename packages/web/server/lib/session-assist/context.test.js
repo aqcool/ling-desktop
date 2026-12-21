@@ -73,7 +73,7 @@ describe('session assist context', () => {
     // v1 carried an attachment as a synthetic part of the user message; v2
     // sends it as its own turn just before the prompt.
     const attachment = synthetic('s', 'Serialized attachment', {
-      metadata: { openchamberContext: { kind: 'chat-quote', quote: 'English quoted source', text: 'Виправ саме це' } },
+      metadata: { lingContext: { kind: 'chat-quote', quote: 'English quoted source', text: 'Виправ саме це' } },
     });
     const context = await load(async () => page([attachment, user('u', 'Fix it'), assistant('a', 'Done')]));
     expect(context.turns).toHaveLength(1);
@@ -85,7 +85,7 @@ describe('session assist context', () => {
 
   it('reads a linked item as context, never as the user\'s own words, for the current link kinds and the legacy ones', async () => {
     for (const kind of ['repository-issue', 'change-request', 'tracker-item', 'github-issue', 'linear-issue']) {
-      const link = user('u', `Linked ${kind}: ENG-12 Search`, { metadata: { openchamberContext: { kind } } });
+      const link = user('u', `Linked ${kind}: ENG-12 Search`, { metadata: { lingContext: { kind } } });
       const context = await load(async () => page([link, assistant('a', 'Done')]));
       expect(context.turns[0].user.text, kind).toContain(`Linked ${kind}: ENG-12 Search`);
       // The authored text is the language sample; a linked item's title is not one.
@@ -96,7 +96,7 @@ describe('session assist context', () => {
   it('retains the comment after a large quote and the conclusion after a long answer', async () => {
     const attachment = synthetic('s', 'attachment', {
       metadata: {
-        openchamberContext: { kind: 'browser-annotation', prompt: 'x'.repeat(30_000), text: 'USER_REQUEST_END' },
+        lingContext: { kind: 'browser-annotation', prompt: 'x'.repeat(30_000), text: 'USER_REQUEST_END' },
       },
     });
     const context = await load(async () => page([
@@ -112,7 +112,7 @@ describe('session assist context', () => {
 
   it.each(['quote', 'text', 'fileLabel', 'label', 'pageUrl', 'terminalLabel'])('fails explicitly on malformed attachment %s', async (field) => {
     const attachment = synthetic('s', 'attachment', {
-      metadata: { openchamberContext: { kind: 'chat-quote', quote: 'source', [field]: 42 } },
+      metadata: { lingContext: { kind: 'chat-quote', quote: 'source', [field]: 42 } },
     });
     await expect(load(async () => page([attachment, user('u', 'Fix'), assistant('a', 'done')]))).rejects.toThrow();
   });

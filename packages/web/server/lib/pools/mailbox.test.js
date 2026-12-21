@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { expect, it } from 'vitest';
-import { createOpenChamberControlService } from '../openchamber-control/service.js';
+import { createLingControlService } from '../ling-control/service.js';
 import { createDispatchOutboxStore } from '../node-self/outbox.js';
 import { createPoolServer } from './server.js';
 import { createPoolStore } from './store.js';
@@ -16,7 +16,7 @@ it('routes a worker control call to its hub and refuses the same worker after it
   const workflows = { shutdown() {} };
   const hub = createPoolServer(dir, {}, workflows, null, settings, () => {});
   const worker = createPoolServer(machine, {}, workflows, null, settings, () => {});
-  const control = createOpenChamberControlService({ poolRuntime: worker });
+  const control = createLingControlService({ poolRuntime: worker });
   const store = createPoolStore(dir);
   const node = { id: 'aaaabbbbcccc', agents: true };
   const session = 'ses_worker';

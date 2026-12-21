@@ -412,7 +412,7 @@ export function CodeMirrorEditor({
       if (typeof document === 'undefined') return null;
       const metaNonce = document.querySelector('meta[name="csp-nonce"]')?.getAttribute('content');
       if (metaNonce) return metaNonce;
-      const windowNonce = (window as Window & { __OPENCHAMBER_CSP_NONCE__?: string }).__OPENCHAMBER_CSP_NONCE__;
+      const windowNonce = (window as Window & { __LING_CSP_NONCE__?: string }).__LING_CSP_NONCE__;
       return typeof windowNonce === 'string' && windowNonce.length > 0 ? windowNonce : null;
     })();
 

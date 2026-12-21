@@ -1,4 +1,4 @@
-const PREFIX = 'openchamber://safety/';
+const PREFIX = 'ling://safety/';
 
 export type SafetyIdentity = { accountId: string; root: string };
 

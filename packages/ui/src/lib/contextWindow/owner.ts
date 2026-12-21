@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { HostRequestError } from '@openchamber/sdk';
+import { HostRequestError } from '@ling/sdk';
 import { openGuestSession } from '@/lib/guests/workspace';
 import { flushDeferredStorage, getSafeSessionStorage, getSafeStorage } from '@/stores/utils/safeStorage';
 import { useUIStore } from '@/stores/useUIStore';
@@ -19,14 +19,15 @@ import { buildContextWindowUrl, isContextWindow, isContextWindowUrl, isWindowId 
 import { carryShownSurfaces, closeEveryZone, explicitPanelWindowPlacement, latestPanelOwner, panelWindowPlacement, withPanelEntry, withoutPanelEntry } from './layoutState';
 import { withoutForeignComparisons } from '@/stores/ui/contextPanelState';
 import type { UIStore } from '@/stores/ui/types';
+import { captureTerminals, restoreTerminals } from './terminals';
 import { readContextWindowRecord, writeContextWindowRecord } from './storage';
 import { setContextActionForwarder, type RoutedContextAction } from './routing';
 import { contextWindowMessageSchema, openContextWindowChannel, type ContextWindowFollowState, type ContextWindowMessage, type GuestSurfaceDestination } from './protocol';
 import { useContextWindowStore } from './store';
 import { contextWindowRuntimeArgs, contextWindowRuntimeKey } from './runtime';
 
-const WINDOW_ID_KEY = 'openchamber.window-id';
-const DETACHED_KEY = 'openchamber.context-window.detached';
+const WINDOW_ID_KEY = 'ling.window-id';
+const DETACHED_KEY = 'ling.context-window.detached';
 const PANEL_REPLY_MS = 8000;
 const PANEL_START_MS = 45_000;
 const PANEL_CLOSED_CHECK_MS = 300;
@@ -226,7 +227,7 @@ const openPanelWindow = async (id: string): Promise<'opened' | 'blocked' | 'fail
       return 'failed';
     }
   }
-  const panel = window.open(buildContextWindowUrl(window.location.href, id), `openchamber-context-${id}`, WEB_WINDOW_FEATURES);
+  const panel = window.open(buildContextWindowUrl(window.location.href, id), `ling-context-${id}`, WEB_WINDOW_FEATURES);
   if (!panel) return 'blocked';
   if (owner) owner.panel = panel;
   return 'opened';
@@ -248,7 +249,8 @@ export const detachContextPanel = async (options: { restoreFrom?: ReadonlySet<st
     ? withoutForeignComparisons(restored.byDirectory)
     : carryShownSurfaces(ui.contextPanelByDirectory, ui.contextSurfaceZones, panelWindowPlacement(record.placement));
   const base = restoredOwner ? withoutPanelEntry(record, restoredOwner) : record;
-  writeContextWindowRecord(storage, withPanelEntry(base, owner.id, { byDirectory, placement, touchedAt: Date.now() }));
+  const terminals = restored?.terminals ?? captureTerminals(byDirectory);
+  writeContextWindowRecord(storage, withPanelEntry(base, owner.id, { byDirectory, placement, terminals, touchedAt: Date.now() }));
   flushDeferredStorage();
 
   owner.ready = false;
@@ -271,7 +273,7 @@ const readHref = (target: Window): string | null => {
 
 const findWebPanelWindow = (current: Owner): Window | null => {
   if (current.panel && !current.panel.closed) return current.panel;
-  const found = window.open('', `openchamber-context-${current.id}`);
+  const found = window.open('', `ling-context-${current.id}`);
   if (!found) return null;
   const href = readHref(found);
   if (href === 'about:blank') found.close();
@@ -336,6 +338,7 @@ const returnContextPanel = (): void => {
   const entry = record.panels[owner.id];
   writeContextWindowRecord(storage, withoutPanelEntry(record, owner.id));
   if (entry) {
+    restoreTerminals(entry.terminals);
     useUIStore.setState({
       contextPanelByDirectory: carryShownSurfaces(entry.byDirectory, panelWindowPlacement(entry.placement), useUIStore.getState().contextSurfaceZones),
     });
@@ -490,7 +493,7 @@ export const startContextWindowOwner = (): (() => void) => {
     if (parsed.success && parsed.data.detail.ownerId === current.id) returnContextPanel();
   };
   window.addEventListener('pagehide', onPageHide);
-  window.addEventListener('openchamber:context-window-closed', onDesktopClosed);
+  window.addEventListener('ling:context-window-closed', onDesktopClosed);
 
   if (isElectronShell() && !useContextWindowStore.getState().detached) {
     restoreRequest ??= invokeDesktop('desktop_take_context_window_restore')
@@ -503,7 +506,7 @@ export const startContextWindowOwner = (): (() => void) => {
   return () => {
     for (const unsubscribe of unsubscribers) unsubscribe();
     window.removeEventListener('pagehide', onPageHide);
-    window.removeEventListener('openchamber:context-window-closed', onDesktopClosed);
+    window.removeEventListener('ling:context-window-closed', onDesktopClosed);
     stopWaiting();
     failGuestOpens(current);
     setContextActionForwarder(null);

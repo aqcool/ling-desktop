@@ -21,7 +21,7 @@ const answers: SentAnswer[] = [];
 const realFetch = globalThis.fetch;
 globalThis.fetch = async (request, init) => {
   const url = new URL(request instanceof Request ? request.url : String(request), 'http://localhost/');
-  if (url.pathname === '/api/openchamber/render/answer') {
+  if (url.pathname === '/api/ling/render/answer') {
     const incoming = request instanceof Request ? request : new Request(url, init);
     const body = sentAnswerSchema.parse(JSON.parse(await incoming.text()));
     answers.push(body);
@@ -119,7 +119,7 @@ const htmlPart = (callID: string, html: string): ToolPart => ({
   sessionID: 'ses-1',
   messageID: 'msg-1',
   type: 'tool',
-  tool: 'openchamber_render',
+  tool: 'ling_render',
   callID,
   state: { status: 'running', input: { action: 'render.page', parameters: { html, title: 'Decision', awaitAnswer: true } }, time: { start: 0 } },
 });
@@ -129,7 +129,7 @@ const uiPart = (callID: string): ToolPart => ({
   sessionID: 'ses-1',
   messageID: 'msg-1',
   type: 'tool',
-  tool: 'openchamber_render',
+  tool: 'ling_render',
   callID,
   state: { status: 'running', input: {}, time: { start: 0 } },
 });
@@ -153,8 +153,8 @@ const setTextarea = async (textarea: HTMLTextAreaElement, value: string) => {
 };
 
 type FrameInboundMessage =
-  | { type: 'openchamber:html-render:decline' }
-  | { type: 'openchamber:html-render:decline-placed'; placed: boolean };
+  | { type: 'ling:html-render:decline' }
+  | { type: 'ling:html-render:decline-placed'; placed: boolean };
 
 type FrameOutboundMessage = { type?: string; waiting?: boolean; answer?: JsonValue };
 
@@ -185,7 +185,7 @@ describe('waiting HTML page decline protection and note-only controls', () => {
     try {
       const frame = view.container.querySelector('iframe');
       if (!frame) throw new Error('Expected iframe');
-      await postFromFrame(frame, { type: 'openchamber:html-render:decline-placed', placed: false });
+      await postFromFrame(frame, { type: 'ling:html-render:decline-placed', placed: false });
 
       await clickButton('Add a note');
       const controls = [...view.container.querySelectorAll('button')]
@@ -220,7 +220,7 @@ describe('waiting HTML page decline protection and note-only controls', () => {
     try {
       const frame = view.container.querySelector('iframe');
       if (!frame) throw new Error('Expected iframe');
-      await postFromFrame(frame, { type: 'openchamber:html-render:decline-placed', placed: false });
+      await postFromFrame(frame, { type: 'ling:html-render:decline-placed', placed: false });
       await clickButton('Add a note');
       const textarea = view.container.querySelector('textarea');
       if (!textarea) throw new Error('Expected note textarea');
@@ -243,7 +243,7 @@ describe('waiting HTML page decline protection and note-only controls', () => {
       const posted: FrameOutboundMessage[] = [];
       const fakeFrameWindow = { postMessage: (message: FrameOutboundMessage) => { posted.push(message); } };
       Object.defineProperty(frame, 'contentWindow', { value: fakeFrameWindow, configurable: true });
-      await postFromFrame(frame, { type: 'openchamber:html-render:decline-placed', placed: true });
+      await postFromFrame(frame, { type: 'ling:html-render:decline-placed', placed: true });
 
       await clickButton('Add a note');
       const textarea = view.container.querySelector('textarea');
@@ -251,15 +251,15 @@ describe('waiting HTML page decline protection and note-only controls', () => {
       await setTextarea(textarea, 'Keep option B');
 
       posted.length = 0;
-      await postFromFrame(frame, { type: 'openchamber:html-render:decline' });
+      await postFromFrame(frame, { type: 'ling:html-render:decline' });
       expect(answers).toEqual([]);
       expect(document.querySelector('[data-slot="dialog-title"]')?.textContent).toBe('Discard note and decline?');
 
       await clickButton('Cancel');
       expect(answers).toEqual([]);
-      expect(posted.some((entry) => entry.type === 'openchamber:html-render:answer-state' && entry.waiting === true && entry.answer === null)).toBe(true);
+      expect(posted.some((entry) => entry.type === 'ling:html-render:answer-state' && entry.waiting === true && entry.answer === null)).toBe(true);
 
-      await postFromFrame(frame, { type: 'openchamber:html-render:decline' });
+      await postFromFrame(frame, { type: 'ling:html-render:decline' });
       await clickButton('Discard and decline');
       expect(answers).toEqual([{ sessionId: 'ses-1', callId: 'call-html-inframe', declined: true }]);
     } finally {

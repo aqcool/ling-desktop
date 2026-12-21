@@ -331,7 +331,7 @@ describe('a pass', () => {
     await createDreaming({ openCode, hiddenSessions }).check();
 
     const create = openCode.calls.find((call) => call.method === 'POST' && call.pathname === '/api/session');
-    expect(create.body.metadata).toEqual({ hidden: true, openchamber: { kind: 'memory-dream' } });
+    expect(create.body.metadata).toEqual({ hidden: true, ling: { kind: 'memory-dream' } });
     expect(create.body.model).toEqual({ providerID: 'zai', id: 'glm' });
     expect(create.body.permissions[0]).toEqual({ action: '*', resource: '*', effect: 'deny' });
     expect(create.body.permissions).toContainEqual({ action: 'execute', resource: '*', effect: 'allow' });

@@ -9,7 +9,7 @@ import { deletePluginDirFile, listPluginDirFiles, readPluginDirFile, writePlugin
 
 describe('plugin file listing', () => {
   test('lists a plugin file reached through a symlink', () => {
-    const project = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-vscode-plugin-link-'));
+    const project = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-vscode-plugin-link-'));
     try {
       const pluginDir = path.join(project, '.opencode', 'plugins');
       fs.mkdirSync(pluginDir, { recursive: true });
@@ -33,7 +33,7 @@ describe('plugin file listing', () => {
   });
 
   test('keeps the on-disk name of mixed-case and space-led links through every file action', () => {
-    const project = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-vscode-plugin-names-'));
+    const project = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-vscode-plugin-names-'));
     try {
       const pluginDir = path.join(project, '.opencode', 'plugins');
       fs.mkdirSync(pluginDir, { recursive: true });

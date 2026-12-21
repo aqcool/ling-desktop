@@ -46,7 +46,7 @@ interface RouteOptions {
   getArchive?: () => ReturnType<typeof createSpaceArchive> | null;
 }
 
-export const SPACES_ROUTE = '/api/openchamber/spaces';
+export const SPACES_ROUTE = '/api/ling/spaces';
 
 const directoryQuerySchema = z.string().min(1);
 

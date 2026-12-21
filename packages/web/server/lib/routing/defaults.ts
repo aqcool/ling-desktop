@@ -1,7 +1,7 @@
 
 import { z } from 'zod';
 
-const AUTO_PROVIDER_ID = 'openchamber';
+const AUTO_PROVIDER_ID = 'ling';
 const AUTO_MODEL_ID = 'auto';
 
 const autoModelSchema = z.object({ providerID: z.literal(AUTO_PROVIDER_ID), id: z.literal(AUTO_MODEL_ID) });
@@ -17,7 +17,7 @@ export const JEV_MODEL = 'jev-latest';
 
 export const ZEN_JEV_API_URL = 'https://opencode.ai/zen/v1/systemone';
 export const ZEN_JEV_MODEL = 'jev-1.13-free';
-export const ZEN_CLIENT_ID = 'openchamber';
+export const ZEN_CLIENT_ID = 'ling';
 
 export const ZEN_JEV_PROMOTION_ACTIVE = true;
 

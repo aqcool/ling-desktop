@@ -17,7 +17,7 @@ describe('requestControlAction', () => {
       worktree: { name: 'task' }, prompt: 'Review this', agent: 'plan', model: 'example/model', variant: 'high',
     }).catch((error) => error);
     expect(error.message).toContain(`A worktree remains at ${directory}.`);
-    expect(error.message).toContain(`openchamber session create --directory '/fixture/someone'"'"'s worktree'`);
+    expect(error.message).toContain(`ling session create --directory '/fixture/someone'"'"'s worktree'`);
     expect(error.message).toContain(`--port 3000 --prompt 'Review this' --model example/model --agent plan --variant high`);
     expect(error.message).toContain('without --worktree');
     expect(error.message).not.toMatch(/(?:Created|Forked) session/);
@@ -38,7 +38,7 @@ describe('requestControlAction', () => {
   it('keeps an existing-checkout retry alive through bootstrap and discovery', async () => {
     vi.mocked(requestJson).mockResolvedValueOnce({ response: { ok: true }, body: { sessionId: 'ses_retry' } });
     await requestControlAction(3000, 'session.create', { directory: '/fixture/checkout/ai', prompt: 'Review this' });
-    expect(requestJson).toHaveBeenLastCalledWith(3000, '/api/openchamber/control', expect.objectContaining({ timeoutMs: 360_000 }));
+    expect(requestJson).toHaveBeenLastCalledWith(3000, '/api/ling/control', expect.objectContaining({ timeoutMs: 360_000 }));
   });
 });
 

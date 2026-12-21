@@ -5,21 +5,21 @@ description: Scripts que conduzem um processo inteiro por muitos agentes, espera
 
 # Workflows
 
-Um workflow é um script que conduz um processo inteiro por muitos agentes. Ele decide quais agentes iniciar, roda esses agentes em paralelo ou em fases, passa para o próximo o que um agente devolveu, executa etapas de código simples sem modelo e pode parar para perguntar algo a você: veja [Etapas e perguntas em um script](#etapas-e-perguntas-em-um-script). Um workflow salvo é um arquivo no seu projeto, em `.openchamber/workflows/`, e roda de novo sempre que você precisar. Para uma tarefa avulsa, o agente da sua sessão também pode escrever um na hora. Uma execução trabalha em segundo plano, então sua sessão fica livre, e uma execução iniciada a partir de uma sessão manda o relatório para ela quando termina.
+Um workflow é um script que conduz um processo inteiro por muitos agentes. Ele decide quais agentes iniciar, roda esses agentes em paralelo ou em fases, passa para o próximo o que um agente devolveu, executa etapas de código simples sem modelo e pode parar para perguntar algo a você: veja [Etapas e perguntas em um script](#etapas-e-perguntas-em-um-script). Um workflow salvo é um arquivo no seu projeto, em `.ling/workflows/`, e roda de novo sempre que você precisar. Para uma tarefa avulsa, o agente da sua sessão também pode escrever um na hora. Uma execução trabalha em segundo plano, então sua sessão fica livre, e uma execução iniciada a partir de uma sessão manda o relatório para ela quando termina.
 
-Uma execução pode esperar sua resposta por dias, inclusive depois de um reinício do OpenChamber, e continua do mesmo ponto assim que você responde no desktop ou no celular. Um workflow salvo também pode iniciar sozinho: em um horário agendado, em um evento, como um pull request mesclado ou checagens que falharam, ou por um webhook. Um webhook permite que outro serviço, como GitHub, Sentry ou Linear, inicie o workflow quando algo acontece lá, e passa os dados desse evento para ele. Veja [Deixar um workflow salvo iniciar sozinho](#deixar-um-workflow-salvo-iniciar-sozinho) e [Iniciar por um webhook](#iniciar-por-um-webhook).
+Uma execução pode esperar sua resposta por dias, inclusive depois de um reinício do ling, e continua do mesmo ponto assim que você responde no desktop ou no celular. Um workflow salvo também pode iniciar sozinho: em um horário agendado, em um evento, como um pull request mesclado ou checagens que falharam, ou por um webhook. Um webhook permite que outro serviço, como GitHub, Sentry ou Linear, inicie o workflow quando algo acontece lá, e passa os dados desse evento para ele. Veja [Deixar um workflow salvo iniciar sozinho](#deixar-um-workflow-salvo-iniciar-sozinho) e [Iniciar por um webhook](#iniciar-por-um-webhook).
 
 Workflows servem para trabalhos com muitas partes parecidas, como a revisão de cada arquivo alterado, para processos de várias etapas com uma decisão sua no meio e para tarefas que se repetem. Uma única funcionalidade ou poucos passos saem mais rápido em uma só sessão.
 
 ## Ativar
 
-A ferramenta de workflows vem desativada por padrão. Abra o painel **Workflows** na barra lateral direita e selecione **Ativar workflows**, ou abra **Configurações → Geral → Ferramentas do OpenChamber** e ative **Ferramenta de workflows**. Sessões em andamento passam a tê-la no próximo turno; desativá-la de novo remove a ferramenta e as instruções sobre ela de todas as sessões, e o painel Workflows passa a só oferecer ativá-la de novo. As execuções que você já tem voltam quando você a ativa de novo.
+A ferramenta de workflows vem desativada por padrão. Abra o painel **Workflows** na barra lateral direita e selecione **Ativar workflows**, ou abra **Configurações → Geral → Ferramentas do ling** e ative **Ferramenta de workflows**. Sessões em andamento passam a tê-la no próximo turno; desativá-la de novo remove a ferramenta e as instruções sobre ela de todas as sessões, e o painel Workflows passa a só oferecer ativá-la de novo. As execuções que você já tem voltam quando você a ativa de novo.
 
-Workflows funcionam automaticamente com o servidor OpenCode gerenciado pelo OpenChamber, e também funcionam em um servidor OpenCode local externo ou compartilhado depois que você registra o plugin do OpenChamber na sua configuração global do OpenCode em **Configurações → Geral → Servidor do OpenCode** (veja [OpenCode Server](/pt-br/opencode-server/#como-o-openchamber-encontra-um-servidor)). Eles não ficam disponíveis em um servidor OpenCode remoto nem dentro da extensão do VS Code.
+Workflows funcionam automaticamente com o servidor OpenCode gerenciado pelo ling, e também funcionam em um servidor OpenCode local externo ou compartilhado depois que você registra o plugin do ling na sua configuração global do OpenCode em **Configurações → Geral → Servidor do OpenCode** (veja [OpenCode Server](/pt-br/opencode-server/#como-o-ling-encontra-um-servidor)). Eles não ficam disponíveis em um servidor OpenCode remoto nem dentro da extensão do VS Code.
 
 ## Criar um workflow
 
-Selecione **Novo** no painel Workflows (ou **Novo workflow** em um projeto que ainda não tem nenhum). Descreva o que o workflow deve fazer, escolha quando ele roda (quando você o inicia, em um horário ou em um evento) e qual agente e modelo o escrevem, e então selecione **Criar com um agente**. Uma nova sessão abre com as suas palavras; o agente escreve o workflow, confere, salva em `.openchamber/workflows/` e conta o que ele faz. Depois ele aparece em **Salvos** no painel. Os três exemplos de um painel vazio preenchem o formulário para você.
+Selecione **Novo** no painel Workflows (ou **Novo workflow** em um projeto que ainda não tem nenhum). Descreva o que o workflow deve fazer, escolha quando ele roda (quando você o inicia, em um horário ou em um evento) e qual agente e modelo o escrevem, e então selecione **Criar com um agente**. Uma nova sessão abre com as suas palavras; o agente escreve o workflow, confere, salva em `.ling/workflows/` e conta o que ele faz. Depois ele aparece em **Salvos** no painel. Os três exemplos de um painel vazio preenchem o formulário para você.
 
 Para alterar um workflow salvo do mesmo jeito, abra-o no painel e selecione **Alterar com um agente**.
 
@@ -76,7 +76,7 @@ Escolha uma resposta, acrescente uma nota se quiser e selecione **Enviar respost
 
 Uma execução que espera só pelas suas respostas salva onde parou e libera a memória. Ela continua quando você responde, mesmo dias depois.
 
-Se o OpenChamber reiniciar ou atualizar enquanto uma execução trabalha, a execução continua do mesmo ponto assim que o OpenChamber volta. Agentes que já responderam mantêm as respostas, agentes que ainda trabalhavam são retomados, e etapas concluídas não rodam de novo.
+Se o ling reiniciar ou atualizar enquanto uma execução trabalha, a execução continua do mesmo ponto assim que o ling volta. Agentes que já responderam mantêm as respostas, agentes que ainda trabalhavam são retomados, e etapas concluídas não rodam de novo.
 
 ## Iniciar execuções sem aprovação
 
@@ -98,7 +98,7 @@ No máximo 8 agentes trabalham ao mesmo tempo, e uma execução inicia no máxim
 
 ## Executar agentes em outras máquinas
 
-[Adicione a máquina](/pt-br/remote-instances/) e [prepare o projeto nela](/pt-br/projects-on-machines/). Use `agent(prompt, { target: { kind: 'node', node: 'studio' } })` com o nome que aparece em **Máquinas**. Com `target: { kind: 'auto' }`, o OpenChamber escolhe a máquina elegível com mais vagas para agentes. Pode escolher este computador. Essa é a **Seleção automática de máquina**.
+[Adicione a máquina](/pt-br/remote-instances/) e [prepare o projeto nela](/pt-br/projects-on-machines/). Use `agent(prompt, { target: { kind: 'node', node: 'studio' } })` com o nome que aparece em **Máquinas**. Com `target: { kind: 'auto' }`, o ling escolhe a máquina elegível com mais vagas para agentes. Pode escolher este computador. Essa é a **Seleção automática de máquina**.
 
 ```js
 const readme = await agent('Summarize README.md.', {
@@ -113,7 +113,7 @@ Use caminhos relativos ao projeto. **Progresso** mostra onde o agente rodou. Omi
 
 ## O painel Workflows
 
-O painel **Workflows** na barra lateral direita mostra todos os workflows do projeto. A lista começa pelas execuções que precisam de você (uma aprovação ou uma pergunta) e pelas execuções em andamento, depois vêm os seus workflows salvos e depois o histórico, agrupado por workflow com as cinco execuções mais recentes de cada um e **Mostrar mais** para o restante. O OpenChamber mantém as 500 execuções concluídas mais recentes de cada workflow e remove as concluídas mais antigas desse workflow; execuções ainda em andamento, esperando por você ou cujo relatório ainda não chegou à sessão nunca são removidas. A busca encontra uma execução pelo nome, pela sessão, pelos agentes, pelas perguntas, pelas linhas do log ou pelo resultado. Em um painel largo, a lista fica à esquerda e o botão de lista a esconde; em um estreito, a lista é uma tela própria, e a seta leva você de volta a ela.
+O painel **Workflows** na barra lateral direita mostra todos os workflows do projeto. A lista começa pelas execuções que precisam de você (uma aprovação ou uma pergunta) e pelas execuções em andamento, depois vêm os seus workflows salvos e depois o histórico, agrupado por workflow com as cinco execuções mais recentes de cada um e **Mostrar mais** para o restante. O ling mantém as 500 execuções concluídas mais recentes de cada workflow e remove as concluídas mais antigas desse workflow; execuções ainda em andamento, esperando por você ou cujo relatório ainda não chegou à sessão nunca são removidas. A busca encontra uma execução pelo nome, pela sessão, pelos agentes, pelas perguntas, pelas linhas do log ou pelo resultado. Em um painel largo, a lista fica à esquerda e o botão de lista a esconde; em um estreito, a lista é uma tela própria, e a seta leva você de volta a ela.
 
 Uma execução tem três visões:
 
@@ -127,7 +127,7 @@ Agentes de workflow não aparecem na barra lateral de sessões, já que uma exec
 
 ## Workflows salvos
 
-Peça ao agente para salvar um workflow que você quer rodar de novo. Ele fica guardado como `.openchamber/workflows/<name>.js` no projeto, então você pode fazer commit dele junto com o resto do repositório.
+Peça ao agente para salvar um workflow que você quer rodar de novo. Ele fica guardado como `.ling/workflows/<name>.js` no projeto, então você pode fazer commit dele junto com o resto do repositório.
 
 Rode um workflow salvo com o botão de executar na linha dele em **Salvos**, ou abra-o e selecione **Executar**. Ele começa na sessão aberta ou em uma nova, e o relatório volta para essa sessão. Você também pode pedir ao agente que o rode pelo nome. A página de um workflow salvo mostra o que ele faz, quando ele inicia sozinho, todas as execuções dele (**Com falha** filtra só as que falharam) e o arquivo.
 
@@ -164,7 +164,7 @@ export const meta = {
 
 Um workflow pode ter até 10 gatilhos destes tipos:
 
-- `{ cron, timezone }`: um horário no formato cron, aqui às 9:00 nos dias úteis. Sem `timezone`, vale o fuso horário do servidor. Um horário que passou enquanto o OpenChamber estava desligado não é recuperado depois.
+- `{ cron, timezone }`: um horário no formato cron, aqui às 9:00 nos dias úteis. Sem `timezone`, vale o fuso horário do servidor. Um horário que passou enquanto o ling estava desligado não é recuperado depois.
 - `{ event: 'pr', args: { url } }`: mudanças em um pull request: checks falham ou passam, surge um conflito de merge, alguém comenta ou revisa, ou ele é mesclado ou fechado.
 - um evento que uma [extensão](/pt-br/extensions/) instalada sabe esperar. O agente sabe quais eventos suas extensões oferecem.
 
@@ -183,16 +183,16 @@ A página passa a mostrar cada gatilho com o próximo horário agendado, e o que
 - Uma execução por gatilho não pertence a nenhuma sessão. Ela fica no histórico do painel, sob o workflow dela; a linha diz como ela começou (pela agenda, por um evento, por um webhook). O relatório dela não vai para nenhum chat, e nenhuma notificação chega quando ela termina; leia o resultado e o log no painel.
 - Os agentes dela começam com o modelo e o agente padrão do projeto, a menos que o script indique outros. Eles não aparecem na barra lateral de sessões; abra-os pela execução.
 - As perguntas dela esperam na execução dentro do painel Workflows e em **Precisa de você**.
-- O app desktop no macOS, no Windows e nas versões `.deb` e `.rpm` do Linux mantém o servidor rodando depois que você sai (veja [Instalação](/pt-br/install/#ao-sair)), então horários e eventos continuam iniciando execuções com a janela fechada. Nos outros casos, os gatilhos só disparam enquanto o servidor do OpenChamber está rodando.
+- O app desktop no macOS, no Windows e nas versões `.deb` e `.rpm` do Linux mantém o servidor rodando depois que você sai (veja [Instalação](/pt-br/install/#ao-sair)), então horários e eventos continuam iniciando execuções com a janela fechada. Nos outros casos, os gatilhos só disparam enquanto o servidor do ling está rodando.
 
 ## Iniciar por um webhook
 
-Um webhook é mais um gatilho: um workflow salvo pode iniciar quando GitHub, GitLab, Linear, Sentry, Stripe ou qualquer outro serviço envia um evento a ele. Peça ao agente para adicionar um gatilho de webhook ao workflow e depois ative o workflow com o interruptor na página dele no painel, como acima. A página passa a mostrar o endereço do workflow. Para GitHub e GitLab, o OpenChamber também cria um segredo: cole o endereço e o segredo no serviço ou clique em **Registrar no GitHub** para um repositório do GitHub. Linear, Sentry e Stripe criam o segredo eles mesmos quando você adiciona o endereço lá; cole-o no painel, porque até lá todo evento é recusado. Enquanto o computador está desligado, os eventos esperam no relay do OpenChamber por até 48 horas e iniciam o workflow quando ele volta. O relay os guarda criptografados para a sua máquina.
+Um webhook é mais um gatilho: um workflow salvo pode iniciar quando GitHub, GitLab, Linear, Sentry, Stripe ou qualquer outro serviço envia um evento a ele. Peça ao agente para adicionar um gatilho de webhook ao workflow e depois ative o workflow com o interruptor na página dele no painel, como acima. A página passa a mostrar o endereço do workflow. Para GitHub e GitLab, o ling também cria um segredo: cole o endereço e o segredo no serviço ou clique em **Registrar no GitHub** para um repositório do GitHub. Linear, Sentry e Stripe criam o segredo eles mesmos quando você adiciona o endereço lá; cole-o no painel, porque até lá todo evento é recusado. Enquanto o computador está desligado, os eventos esperam no relay do ling por até 48 horas e iniciam o workflow quando ele volta. O relay os guarda criptografados para a sua máquina.
 
 Qualquer pessoa que possa criar esses eventos no serviço escreve o texto que os agentes do workflow leem. Mantenha `readOnly: true` no gatilho, a menos que os agentes precisem alterar arquivos: assim eles só podem ler arquivos do projeto. **Entregas recentes** no painel mostra cada entrega e o que aconteceu com ela.
 
 ## Relacionado
 
-- [Ferramenta de controle para agentes](/pt-br/agent-control-tool/): as outras ferramentas do OpenChamber que os agentes recebem
+- [Ferramenta de controle para agentes](/pt-br/agent-control-tool/): as outras ferramentas do ling que os agentes recebem
 - [Notas, Tarefas e Planos do Projeto](/pt-br/notes-todos-plans/): as ferramentas de conhecimento e memória do projeto
 - [Uso e Cotas](/pt-br/usage/): quanto custam suas sessões

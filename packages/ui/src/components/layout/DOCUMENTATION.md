@@ -21,7 +21,7 @@ client). VS Code does not mount `ContextPanel`, so it has no such menu.
 
 ## Context panel file tabs
 
-`ContextPanel` owns the open-file strip in each workspace zone. Its editor mounts `FilesView`, which has no tab row of its own. The file strip enables `SortableTabsStrip`'s `scrollWithWheel` option, so a regular vertical mouse wheel reaches tabs past either edge without changing the open file or showing a scrollbar. Other context panel tab modes keep their existing wheel behavior.
+The main and detached panels share a Files resource. The outer strip shows one folder, and the editor toolbar hosts the open documents from the same ordered panel tabs. Closing a document stays in Files, with an empty folder after the last document. Closing the folder covers all its documents. Each strip scopes bulk actions and sorting to its own items. The file strip enables `SortableTabsStrip`'s `scrollWithWheel` option, so a regular vertical mouse wheel reaches tabs past either edge without changing the open file or showing a scrollbar. Other context panel tab modes keep their existing wheel behavior.
 
 ## Context panel shared pages header
 
@@ -34,27 +34,23 @@ outer slot includes the gutters and stays mounted even when closed. Giving
 it the card fill paints stripes beside and below the chat.
 
 `ContextWindowLayout.tsx` is the context panel in a window of its own: the
-rail and three zones, with the bottom zone as the center column where a main
+three zones, with the bottom zone as the center column where a main
 window has the chat. `ContextPanel` `variant="center"` fills that column with
 no resize handle; `variant="side"` marks the side zones there. No zone in
 that window expands, since the center already takes the room. The mode
 itself, routing and following the main window live in `lib/contextWindow`
 (`DOCUMENTATION.md` there). While a main window is detached, `MainLayout`
 mounts no zones, panes, drop overlay or fit arbiter, and keeps only the
-closed right zone, which coordinates Work status with the chat width pin. In the rail's place
-it shows `DetachedPanelRail`: a pressed button that brings the panel window
-to the front, and in the slot of the detach control a button that brings the
-panel back to this window, so the panel is never out of reach from the chat
-window. The rail and
-the zone header (`ContextZoneWindowButtons`) carry the control that detaches
-the panel; in the panel window the rail's control sends it back.
+closed right zone, which coordinates Work status with the chat width pin.
+`ResourcePanelToggle` stays at the end of the workspace titlebar. When
+detached it can raise the panel or bring it back. Zone headers detach the
+panel and the detached window header returns it.
 
 - The three zone cards in the panel window start at one top edge and share
   one header height: the center card takes no top gutter (the side cards
-  have none), and without the desktop header the row is padded by the
-  cards' bottom gutter so no card touches the window's edge.
+  have none). The window header holds the return control on desktop and web.
 - With macOS vibrancy or Windows Acrylic the detached window tints its whole frame once, including the
-  titlebar, rail and empty center. Only the cards paint the opaque canvas;
+  titlebar and empty center. Only the cards paint the opaque canvas;
   painting the center slot would hide the native blur even with no tab open.
 - The center is a destination everywhere a zone is chosen: the zone menu
   (`ZoneMoveMenuItems`) names the bottom zone "center" there with its own
@@ -105,11 +101,9 @@ new-session draft decline it.
   shown. The project icon sits at the start; on hover or keyboard focus the
   close button takes its slot, so the tab reserves no room for a control.
 - While the session or one of its subagents waits for an answer or a
-  permission, the mark and the title text blink (`useWaitingBlink`), on the
-  active tab too. The tab's background, project icon, lead mark and close
-  button stay still, as does an open rename field. Reduced motion keeps the
-  mark and the title steady. The hook sits in the mark and the title, so a
-  tick does not re-render the sortable tab with its menu.
+  permission, only the yellow request icon moves, on the active tab too.
+  The title and rename field stay still. Reduced motion or turning off
+  animated indicators keeps the request icon static, as in the sidebar.
 - A lead session's tab carries the lead's face, the sidebar's lead mark in
   the lead's color (`LeadAvatarIcon`, see the sidebar's *Leads*), between the
   project icon and the title, so the working set shows which of its sessions
@@ -152,8 +146,8 @@ so it survives the sidebar closing and reopening. A folder change remounts the t
 
 ## Invariants
 
-- Zone placement belongs to a whole surface. A rail icon, panel tab, header or
-  nested terminal strip moves that surface once on drop. Targets are measured
+- Zone placement belongs to a whole surface. A panel tab or header moves
+  that surface once on drop. Targets are measured
   at drag start; only hover state changes before release. A gesture outside its
   source consumes the source action even when it misses a target.
 - A zone renders only its own tabs. During closing it keeps the last visible
@@ -181,18 +175,32 @@ so it survives the sidebar closing and reopening. A folder change remounts the t
   instead of trading them forever.
 - The right zone and Work status each animate their own width on the sidebar's
   clock. The chat pin counts both, so one can replace the other without a
-  second reflow. The right and bottom zones animate from their outer gutter
-  sizes, so opening never nudges the chat the wrong way on the first frame. Avoid
+  second reflow. Closed zones occupy zero space. The bottom inset belongs
+  to the transcript alone so the work-status column fills the frame. Avoid
   `:has()` on the chat area to detect a panel toggle: Chromium invalidates
   styles across the transcript before the first frame.
 - Full-page surfaces hide the chat, its floating controls, the work-status card
   and the bottom zone. Selecting a session or draft closes the page, including
   switching between drafts whose open boolean stays true. Desktop Close acts
   on that page before session tabs or the window.
-- File and terminal Close handlers belong to their own editors or strips. File
-  closure must retain the unsaved-edits prompt and reconcile the panel's tabs.
+- The launcher shows search and a grid of pinned resources. Its menu lists
+  available surfaces, shortcuts and configuration. Both windows use the
+  same launcher and mixed resource tab strip. Cards follow the visible
+  resource order. Reset restores order, visibility and pins together.
+  Resource entries resume existing tabs through `openContextSurface`.
+  Browser and terminal toolbars each offer a separate new-instance action.
+- Terminal and Browser each occupy one resource tab. The terminal's own
+  tab bar manages sessions, rename, ordering and the close shortcut.
+  Closing its last session closes the resource. Bulk resource closes skip
+  Terminal. Moving between windows preserves session IDs and selection.
+- Browser page tabs sit above the address bar. Their menu, new-page button,
+  close shortcut and sorting apply to pages. Closing the Browser resource
+  closes all of its pages. The viewports keep their original page IDs.
 - A file surface always shows its tree or editor. A hidden tree forces the
-  editor back, so hiding one column cannot leave a blank panel.
+  editor back, so hiding one column cannot leave a blank panel. The tree
+  toolbar keeps its toggle between Add and More. With an editor open,
+  collapsing the tree moves its actions to the same row beside the editor
+  tools. Without a file, typing in the search row opens the tree.
 - Chat-tab titles read all live directories, select the most recently updated
   duplicate session and retain stored fallbacks for unloaded directories.
   Closed zones and zones showing other surfaces subscribe to no session titles.
@@ -215,13 +223,11 @@ so it survives the sidebar closing and reopening. A folder change remounts the t
   chats carry their own directory; tabs lacking one use the panel's directory.
 - Knowledge tabs resolve their owner through the shared ownership hook. Unknown
   directories own nothing; a display-label lookup cannot borrow the active project.
-- Rail visibility stores hidden surfaces, so newly added surfaces appear by
+- Launcher visibility stores hidden surfaces, so newly added surfaces appear by
   default. Hidden entries leave digit shortcuts too. Settings retain temporarily
   unavailable extensions and runtime-filtered entries; groups remain contiguous.
-- Rail modifier badges reset on release, blur or digit consumption. A digit
-  stays consumed until the next hold, and the configuration control takes no
-  digit or sortable position. Disconnected integrations close their surfaces.
-- The Git rail badge uses the same root and the same repository list as
+- The launcher menu displays the configured shortcuts. Disconnected integrations close their surfaces.
+- The Git launcher badge uses the same root and the same repository list as
   GitView and counts the changed files of every listed repository together
   (`countChangedFiles`). It reads their statuses only while the badge
   can show and no surface showing the repositories reads them already; while
@@ -250,10 +256,6 @@ so it survives the sidebar closing and reopening. A folder change remounts the t
   the same frame the transcript re-wraps. Skipping the pin for Full left the
   transcript re-wrapping on every animation frame. A width drag clears the
   pin until the layout settles.
-- Rail items are memoized and each `SortableContext` gets an id array that
-  keeps its identity until the surfaces change. dnd-kit hands a new context to
-  every sortable item when its `items` array is new, which re-rendered every
-  rail item, with its tooltip and context menu, on each panel toggle.
 - Guest badges clear when the visible panel opens, while microphone activity
   remains visible on that panel. Counts stay in accessible labels and tooltips;
   state indicators remain steady and selection remains neutral.
@@ -271,7 +273,7 @@ so it survives the sidebar closing and reopening. A folder change remounts the t
 - Message measurements and raw rows use message-record identity, which sync
   replaces when parts change. Unchanged rows stay stable and removed records
   remain collectible. Context-fill subscribers update only on fill changes;
-  the rail tooltip mounts its all-session cost reader only while open.
+  the context usage tooltip mounts its all-session cost reader only while open.
 - Raw previews show message-id suffixes because the prefixes are shared. Text
   remains React-escaped, and zero token counts remain visible before streaming.
 - The header leaves context usage to the inline Work Status card's Session

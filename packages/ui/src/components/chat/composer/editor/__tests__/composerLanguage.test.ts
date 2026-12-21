@@ -239,11 +239,11 @@ describe('composerLanguage — attachment citations', () => {
             ['ses_a:msg_1', { label: 'Draft three', title: 'Tweet writing: Draft three', iconHref: '#oc-double-quotes-l' }],
         ]);
         const state = stateWith(
-            'see openchamber://session/ses_a, then https://chamber.example/?session=ses_a&message=msg_1 and openchamber://session/ses_b',
+            'see ling://session/ses_a, then https://chamber.example/?session=ses_a&message=msg_1 and ling://session/ses_b',
             context({ sessionLinkChips: chips, sessionLinkOrigins: ['https://chamber.example'] }),
         );
         expect(citationChips(state)).toEqual([
-            ['openchamber://session/ses_a', 'Tweet writing'],
+            ['ling://session/ses_a', 'Tweet writing'],
             ['https://chamber.example/?session=ses_a&message=msg_1', 'Draft three'],
         ]);
     });
@@ -253,7 +253,7 @@ describe('composerLanguage — attachment citations', () => {
             ['ses_a:', { label: 'Tweet writing', title: 'Tweet writing', iconHref: '#oc-chat-3' }],
             ['ses_a:msg_1', { label: 'Draft three', title: 'Draft three', iconHref: '#oc-double-quotes-l' }],
         ]);
-        const doc = 'see openchamber://session/ses_a now openchamber://session/ses_a?message=msg_1';
+        const doc = 'see ling://session/ses_a now ling://session/ses_a?message=msg_1';
         const ctx = context({ sessionLinkChips: chips });
         let state = stateWith(doc, ctx);
         const backspaceAt = (anchor: number, head = anchor) => {
@@ -261,8 +261,8 @@ describe('composerLanguage — attachment citations', () => {
             return unlinkSessionChipBeforeCaret({ state, dispatch: (transaction) => { state = transaction.state; } });
         };
 
-        expect(backspaceAt('see openchamber://session/ses_a'.length)).toBe(true);
-        expect(state.doc.toString()).toBe('see ses_a now openchamber://session/ses_a?message=msg_1');
+        expect(backspaceAt('see ling://session/ses_a'.length)).toBe(true);
+        expect(state.doc.toString()).toBe('see ses_a now ling://session/ses_a?message=msg_1');
         expect(state.selection.main.head).toBe('see ses_a'.length);
         expect(citationChips(state).map(([, label]) => label)).toEqual(['Draft three']);
         expect(backspaceAt('see ses_a'.length)).toBe(false);

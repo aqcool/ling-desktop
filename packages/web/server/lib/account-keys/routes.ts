@@ -2,9 +2,9 @@ import express from 'express';
 import { z } from 'zod';
 
 import type { Application, Request, Response } from '../shared/http-contracts.js';
-import { KeysActionError, type AccountKeysRuntime } from '@openchamber/account-core';
+import { KeysActionError, type AccountKeysRuntime } from '@ling/account-core';
 
-const BASE = '/api/openchamber-account';
+const BASE = '/api/ling-account';
 const idSchema = z.string().regex(/^[A-Za-z0-9_-]{1,80}$/);
 const checkSchema = z.object({ check: z.string().min(1).max(16) });
 const enrolSchema = z.object({ code: z.string().max(32).optional() });

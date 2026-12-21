@@ -17,7 +17,7 @@ export interface NotificationPayload {
   showWhenFocused?: boolean;
 }
 
-export type OpenchamberNotification = {
+export type LingNotification = {
   kind?: string
   sessionId?: string
   messageId?: string
@@ -35,8 +35,8 @@ export type OpenchamberNotification = {
   desktopStdoutActive?: boolean
 };
 
-export const openchamberNotificationSchema = z.object({
-  type: z.literal('openchamber:notification'),
+export const lingNotificationSchema = z.object({
+  type: z.literal('ling:notification'),
   properties: z
     .object({
       kind: z.string(),

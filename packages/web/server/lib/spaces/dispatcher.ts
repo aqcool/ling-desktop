@@ -89,7 +89,7 @@ const HOST_ONLY_ROUTES = Object.freeze([
   '/api/system',
   '/api/push',
   '/api/notifications',
-  '/api/openchamber/tunnel',
+  '/api/ling/tunnel',
 ]);
 
 const REFUSED_ACROSS_BOUNDARY_ROUTES = Object.freeze([

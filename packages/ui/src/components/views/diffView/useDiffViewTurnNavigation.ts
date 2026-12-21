@@ -60,7 +60,7 @@ export function useDiffViewTurnNavigation({
         pendingScrollTargetRef.current = path;
         expandStackedFile(path);
         setScrollRequestNonce((value) => value + 1);
-    }, [expandStackedFile]);
+    }, [expandStackedFile, pendingScrollTargetRef, setDisplayFile, setDisplayFileStaged, setScrollRequestNonce, shouldPinAfterAlignRef]);
 
     React.useEffect(() => {
         if (!pendingTurnDiffFile) return;
@@ -84,7 +84,11 @@ export function useDiffViewTurnNavigation({
         });
         setActiveDiffScope('working');
         onDiffScopeChange?.('working');
-    }, [activeDiffScope, diffScope, editorOpenGate, lastTurnDiffs, onDiffScopeChange, panelSessionId, pendingTurnDiffFile, revealListedFile, rootDirectory, setPendingTurnDiffFile, turnDiffSettled, visible]);
+    }, [
+      activeDiffScope, diffScope, editorOpenGate, lastTurnDiffs, onDiffScopeChange, panelSessionId,
+      pendingTurnDiffFile, revealListedFile, rootDirectory, setPendingTurnDiffFile, turnDiffSettled, visible,
+      setActiveDiffScope,
+    ]);
 
     React.useEffect(() => {
         if (gateSessionRef.current !== panelSessionId) {

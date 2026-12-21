@@ -13,6 +13,6 @@ describe('a scanned safety code', () => {
     expect(compareSafetyScan(safetyLink(shown), shown)).toBe('match');
     expect(compareSafetyScan(safetyLink({ ...shown, root: 'other' }), shown)).toBe('mismatch');
     expect(compareSafetyScan(safetyLink({ ...shown, accountId: 'acc_z' }), shown)).toBe('mismatch');
-    expect(compareSafetyScan('openchamber://add-device/x', shown)).toBe('invalid');
+    expect(compareSafetyScan('ling://add-device/x', shown)).toBe('invalid');
   });
 });

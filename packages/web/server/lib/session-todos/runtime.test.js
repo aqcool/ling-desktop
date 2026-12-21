@@ -11,7 +11,7 @@ const ON = [{ type: 'document', info: { experimental: { todo: true } } }];
 const tempDirs = [];
 const runtimes = [];
 const makeDataDir = () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-session-todos-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-session-todos-'));
   tempDirs.push(dir);
   return dir;
 };
@@ -133,7 +133,7 @@ describe('session todos', () => {
     const { runtime, events, messageReads } = makeRuntime();
     const todos = list(['Write tests', 'pending']);
     callTodos(runtime, todos);
-    expect(events.at(-1)).toMatchObject({ type: 'openchamber:session-todos', properties: { sessionId: SESSION, directory: DIRECTORY, todos } });
+    expect(events.at(-1)).toMatchObject({ type: 'ling:session-todos', properties: { sessionId: SESSION, directory: DIRECTORY, todos } });
     expect(await runtime.read(SESSION, DIRECTORY)).toMatchObject({ state: 'ready', todos });
     expect(messageReads()).toBe(0);
   });
@@ -172,7 +172,7 @@ describe('session todos', () => {
   it('tells clients to read again when OpenCode\'s stream reconnects', () => {
     const { runtime, events } = makeRuntime();
     runtime.onConnected();
-    expect(events.at(-1)).toMatchObject({ type: 'openchamber:session-todos', properties: { sessionId: null, directory: null, todos: null } });
+    expect(events.at(-1)).toMatchObject({ type: 'ling:session-todos', properties: { sessionId: null, directory: null, todos: null } });
   });
 
   it('looks the list up again before the revert boundary', async () => {

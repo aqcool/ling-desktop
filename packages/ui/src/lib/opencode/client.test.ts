@@ -30,9 +30,9 @@ const json = (value: unknown, status = 200) =>
   new Response(JSON.stringify(value), { status, headers: { "content-type": "application/json" } })
 const noContent = () => new Response(null, { status: 204 })
 const settle = () => new Promise((resolve) => setImmediate(resolve))
-// What the OpenChamber proxy answers when the prompt never reached OpenCode.
+// What the Ling proxy answers when the prompt never reached OpenCode.
 const unreachable = () => new Response('{"error":"OpenCode service unavailable"}', {
-  status: 503, headers: { "content-type": "application/json", "x-openchamber-error": "opencode-unreachable" },
+  status: 503, headers: { "content-type": "application/json", "x-ling-error": "opencode-unreachable" },
 })
 const agentList = (...ids: string[]) => json({ data: ids.map((id) => ({ id })) })
 const activatedPlugins = () => json({ location: {}, data: [{ source: { type: "builtin" }, features: {}, state: { status: "active" } }] })
@@ -131,7 +131,7 @@ beforeEach(() => {
 
 describe('runtime routing responses', () => {
   const routingFailureSchema = z.object({ message: z.string(), status: z.number() })
-  const html = () => new Response('<!doctype html><title>OpenChamber</title>', { status: 200, headers: { 'content-type': 'text/html; charset=utf-8' } })
+  const html = () => new Response('<!doctype html><title>Ling</title>', { status: 200, headers: { 'content-type': 'text/html; charset=utf-8' } })
   const rejectedMessage = async (params: Parameters<typeof opencodeClient.sendMessage>[0]) => {
     try {
       await opencodeClient.sendMessage(params)
@@ -166,7 +166,7 @@ describe('runtime routing responses', () => {
   test('a packaged routing 503 is definite and never trips the provider circuit', async () => {
     for (let attempt = 0; attempt < 6; attempt += 1) {
       responses.push(new Response('{"error":{"code":"runtime_unavailable"}}', {
-        status: 503, headers: { 'content-type': 'application/json', 'x-openchamber-error': 'runtime-unavailable' },
+        status: 503, headers: { 'content-type': 'application/json', 'x-ling-error': 'runtime-unavailable' },
       }))
       const error = await rejectedMessage({ id: 'ses_1', providerID: 'routing-unavailable', text: 'hello' })
       expect(error.data.message).toContain('runtime_unavailable')
@@ -180,20 +180,20 @@ describe('runtime routing responses', () => {
 })
 
 describe("request fidelity", () => {
-  test("project creation uses the OpenChamber directory route", async () => {
+  test("project creation uses the Ling directory route", async () => {
     responses.push(json({ success: true, restarted: false, path: "/repo/new" }))
     expect(await opencodeClient.createDirectory("/repo/new", { asProject: true }))
       .toEqual({ success: true, path: "/repo/new" })
-    expect(requests[0].url.pathname).toBe("/api/openchamber/directory")
+    expect(requests[0].url.pathname).toBe("/api/ling/directory")
     expect(requests[0].method).toBe("POST")
     expect(requests[0].body).toEqual({ path: "/repo/new", create: true })
   })
 
-  test("project activation uses the OpenChamber directory route without creation", async () => {
+  test("project activation uses the Ling directory route without creation", async () => {
     const result = { success: true, restarted: false, path: "/repo/existing" }
     responses.push(json(result))
     expect(await opencodeClient.setOpenCodeWorkingDirectory("/repo/existing")).toEqual(result)
-    expect(requests[0].url.pathname).toBe("/api/openchamber/directory")
+    expect(requests[0].url.pathname).toBe("/api/ling/directory")
     expect(requests[0].method).toBe("POST")
     expect(requests[0].body).toEqual({ path: "/repo/existing" })
   })
@@ -262,7 +262,7 @@ describe("request fidelity", () => {
     expect(requests[0].headers.has("x-opencode-directory")).toBe(false)
     responses.push(json({ data: [], cursor: {} }))
     await opencodeClient.listSessionsPage({ global: true, limit: 100, machineId: "a1b2c3d4e5f6" })
-    expect(requests[1].headers.get("x-openchamber-machine-head")).toBe("a1b2c3d4e5f6")
+    expect(requests[1].headers.get("x-ling-machine-head")).toBe("a1b2c3d4e5f6")
     expect(requests[1].headers.has("x-opencode-directory")).toBe(false)
   })
 
@@ -272,12 +272,12 @@ describe("request fidelity", () => {
     const linked = (id: string, archived?: number) => ({
       ...sessionInfo,
       id,
-      metadata: { openchamber: { kind: "operator-child", parentID: "ses_1" } },
+      metadata: { ling: { kind: "operator-child", parentID: "ses_1" } },
       time: archived === undefined ? { created: 1, updated: 2 } : { created: 1, updated: 2, archived },
     })
     responses.push(json({ data: [sessionInfo, linked("ses_active"), linked("ses_archived", 3)], cursor: {} }))
     const page = await opencodeClient.listSessionsPage({ global: true, rootsOnly: true })
-    expect(requests.at(-1)?.headers.get("x-openchamber-roots-only")).toBe("1")
+    expect(requests.at(-1)?.headers.get("x-ling-roots-only")).toBe("1")
     expect(page.sessions.map((session: Session) => session.id)).toEqual(["ses_1", "ses_archived"])
   })
 
@@ -494,7 +494,7 @@ describe("sendMessage", () => {
       agent: "build",
       text: "hello",
       messageId: "msg_1",
-      context: [{ text: "selected code", metadata: { openchamberContext: { kind: "file-quote" } } as never }],
+      context: [{ text: "selected code", metadata: { lingContext: { kind: "file-quote" } } as never }],
       agentMentions: [{ name: "explore", source: { value: "@explore", start: 0, end: 8 } }],
       directory: "/repo/app",
     })
@@ -507,7 +507,7 @@ describe("sendMessage", () => {
       "POST /api/session/ses_1/prompt",
     ])
     expect(requests[1].body).toEqual({ model: { id: "gpt-5.6-luna", providerID: "openai" } })
-    expect(requests[3].body).toMatchObject({ text: "selected code", resume: false, metadata: { openchamberContext: { kind: "file-quote" } } })
+    expect(requests[3].body).toMatchObject({ text: "selected code", resume: false, metadata: { lingContext: { kind: "file-quote" } } })
     expect(requests[4].body).toEqual({
       id: "msg_1",
       text: "hello",
@@ -1213,7 +1213,7 @@ describe("server capabilities", () => {
     expect(await capabilities.supports(CONVERSATION_ONLY_REWIND_CAPABILITY)).toBe(true)
     expect(await capabilities.supports(CONVERSATION_ONLY_REWIND_CAPABILITY, "/nodes/aaaaaaaaaaaa/repo")).toBe(false)
     expect(requests.map((request) => request.url.pathname)).toEqual([
-      "/api/version", "/api/openchamber/node/version",
+      "/api/version", "/api/ling/node/version",
     ])
 
     capabilities.invalidateLocation("/nodes/aaaaaaaaaaaa")
@@ -1502,12 +1502,12 @@ describe("messages and config", () => {
     runtimeKey = "cold-window-host"
     responses.push(json({ compatibility: { capabilities: ["api.message-part-shells.v1", "api.cold-message-window.v1"] } }))
     const short = { data: [{ id: "msg_only", type: "user", time: { created: 1 }, text: "hi" }], cursor: { next: "n1" } }
-    responses.push(json({ ...short, openchamberColdWindow: true }), json(short))
+    responses.push(json({ ...short, lingColdWindow: true }), json(short))
     const options = { limit: 200, partShells: true, coldWindow: true }
     expect((await opencodeClient.getSessionMessages("ses_1", options)).cursor).toEqual({ next: "n1" })
     expect((await opencodeClient.getSessionMessages("ses_1", options)).cursor).toEqual({})
     expect(requests.filter((request) => request.url.pathname.endsWith("/message"))
-      .map((request) => request.headers.get("x-openchamber-part-shells"))).toEqual(["v1,cold-window", "v1,cold-window"])
+      .map((request) => request.headers.get("x-ling-part-shells"))).toEqual(["v1,cold-window", "v1,cold-window"])
   })
 
   test("asks for shelled pages only from a server that lists the capability, and stops when the header is refused", async () => {
@@ -1522,7 +1522,7 @@ describe("messages and config", () => {
     await learnCapability(["api.health.v1"])
     responses.push(json({ data: [], cursor: {} }))
     await opencodeClient.getSessionMessages("ses_1", { limit: 20, partShells: true })
-    expect(pageRequests().map((request) => request.headers.get("x-openchamber-part-shells"))).toEqual([null])
+    expect(pageRequests().map((request) => request.headers.get("x-ling-part-shells"))).toEqual([null])
 
     requests.length = 0
     runtimeKey = "shells-refused-header"
@@ -1532,7 +1532,7 @@ describe("messages and config", () => {
     responses.push(new TypeError("Failed to fetch"), json({ data: [], cursor: {} }), json({ data: [], cursor: {} }))
     await opencodeClient.getSessionMessages("ses_1", { limit: 20, partShells: true })
     await opencodeClient.getSessionMessages("ses_1", { limit: 20, partShells: true })
-    expect(pageRequests().map((request) => request.headers.get("x-openchamber-part-shells"))).toEqual(["v1", null, null])
+    expect(pageRequests().map((request) => request.headers.get("x-ling-part-shells"))).toEqual(["v1", null, null])
   })
 
   test("negotiates shell support once per machine across its directories", async () => {
@@ -1545,7 +1545,7 @@ describe("messages and config", () => {
     for (const directory of [`${supported}/repo`, `${old}/repo`, `${supported}/other`]) {
       await opencodeClient.getSessionMessages("ses_1", { partShells: true }, directory)
     }
-    expect(requests.filter((r) => r.url.pathname.endsWith("/message")).map((r) => r.headers.get("x-openchamber-part-shells"))).toEqual([null, null, "v1"])
+    expect(requests.filter((r) => r.url.pathname.endsWith("/message")).map((r) => r.headers.get("x-ling-part-shells"))).toEqual([null, null, "v1"])
     expect(requests.filter((r) => r.url.pathname.endsWith("/node/version"))).toHaveLength(2)
   })
 
@@ -1556,14 +1556,14 @@ describe("messages and config", () => {
     responses.push(() => probe, json({ data: [], cursor: {} }))
     const page = await opencodeClient.getSessionMessages("ses_1", { partShells: true }, "/nodes/cccccccccccc/repo")
     expect(page.items).toEqual([])
-    expect(requests.map((r) => r.url.pathname)).toEqual(["/api/openchamber/node/version", "/api/session/ses_1/message"])
+    expect(requests.map((r) => r.url.pathname)).toEqual(["/api/ling/node/version", "/api/session/ses_1/message"])
     finish(json({ compatibility: { capabilities: ["api.message-part-shells.v1"] } }))
   })
 
   describe("a page asked before the capability is known", () => {
     const shellsHeaders = () => requests
       .filter((request) => request.url.pathname === "/api/session/ses_1/message")
-      .map((request) => request.headers.get("x-openchamber-part-shells"))
+      .map((request) => request.headers.get("x-ling-part-shells"))
     const capable = () => json({ compatibility: { capabilities: ["api.message-part-shells.v1"] } })
     const emptyPage = () => json({ data: [], cursor: {} })
     // A macrotask: every request the client would send without waiting is out by then.
@@ -1637,7 +1637,7 @@ describe("messages and config", () => {
       responses.push(new Error("relay tunnel reset: relay keepalive timeout"), json({ data: [], cursor: {} }))
       await expect(opencodeClient.getSessionMessages("ses_1", { limit: 20, partShells: true })).rejects.toThrow("transport failure")
       await opencodeClient.getSessionMessages("ses_1", { limit: 20, partShells: true })
-      expect(pageRequests().map((request) => request.headers.get("x-openchamber-part-shells"))).toEqual(["v1", "v1"])
+      expect(pageRequests().map((request) => request.headers.get("x-ling-part-shells"))).toEqual(["v1", "v1"])
     } finally {
       deactivateRelayTunnel()
     }

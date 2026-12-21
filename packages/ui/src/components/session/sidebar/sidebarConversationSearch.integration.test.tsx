@@ -87,7 +87,7 @@ sessions[1]!.time.archived = 2;
 const archivedSessions = Array.from({ length: 7 }, (_, index) => ({ id: `old-${index}`, title: `Legacy plan ${index}`, directory: '/repo/a', time: { created: 1, updated: 1, archived: 2 } } as Session));
 const projects = fixture.sections.map((section) => section.project);
 const worktrees = new Map<string, WorktreeMetadata[]>();
-const windowsChatDirectory = String.raw`C:\Users\example\.config\openchamber\chats\2026-10-13\session-1a2b3c4d`;
+const windowsChatDirectory = String.raw`C:\Users\example\.config\ling\chats\2026-10-13\session-1a2b3c4d`;
 const knownDirectories = new Set(['/repo/a', '/repo/b', windowsChatDirectory]);
 
 // The collection's own wiring: scope, metadata, the shared hook, the row model, the rows.

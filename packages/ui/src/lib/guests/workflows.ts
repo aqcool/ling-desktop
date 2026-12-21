@@ -2,7 +2,7 @@ import {
   GUEST_WORKFLOW_AGENTS_MAX, GUEST_WORKFLOW_DESCRIPTION_MAX, GUEST_WORKFLOW_NAME_MAX,
   GUEST_WORKFLOW_PHASES_MAX, GUEST_WORKFLOW_PHASE_TITLE_MAX, GUEST_WORKFLOW_RUNS_MAX,
   HostRequestError, type GuestWorkflowRunRequest, type GuestWorkflowRunsSnapshot,
-} from '@openchamber/sdk';
+} from '@ling/sdk';
 
 import { isZoneCoveredByPage, useRightSlotStore } from '@/components/layout/rightSlot';
 import { useContextWindowStore } from '@/lib/contextWindow/store';

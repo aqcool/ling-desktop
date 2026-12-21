@@ -1,4 +1,4 @@
-import { HostRequestError } from '@openchamber/sdk';
+import { HostRequestError } from '@ling/sdk';
 
 export const createGuestFrameSubscriptions = () => {
   const subscriptions = new Map<string, () => void>();

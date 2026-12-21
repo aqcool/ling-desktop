@@ -207,7 +207,11 @@ export function useFileOperations({ fileDirectory, fileDocument, layout, scope, 
     }
 
     done();
-  }, [activeDialog, dialogData, dialogInputValue, files, panelRoot, refreshDirectory, isMobile, removeOpenPathsByPrefix, root, selectedFile?.path, setSelectedPath, t]);
+  }, [
+    activeDialog, dialogData, dialogInputValue, files, panelRoot, refreshDirectory, isMobile,
+    removeOpenPathsByPrefix, root, selectedFile?.path, setSelectedPath, t, setDesktopImageSrc, setFileContent,
+    setFileError, setLoadedFilePath, setShowMobilePageContent,
+  ]);
 
   return { dialogInputRef, activeDialog, dialogData, dialogInputValue, setDialogInputValue, isDialogSubmitting, canCreateFile, canCreateFolder, canRename, canDelete, handleOpenDialog, handleCloseDialog, handleDialogSubmit };
 }

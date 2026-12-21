@@ -1,4 +1,4 @@
-import { isAppUrlScheme } from '@openchamber/sdk';
+import { isAppUrlScheme } from '@ling/sdk';
 
 const EDITOR_BLOCKED_APP_LINK_SCHEMES: ReadonlySet<string> = new Set(['command', 'vscode', 'vscode-insiders']);
 

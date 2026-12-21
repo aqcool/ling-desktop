@@ -38,7 +38,7 @@ test('web terminal zoom handles configured shortcuts only while focused', async 
       terminal.append(input);
       document.body.append(terminal);
       const actions: string[] = [];
-      window.addEventListener('openchamber:zoom', (event) => {
+      window.addEventListener('ling:zoom', (event) => {
         if (event instanceof CustomEvent) actions.push(event.detail);
       });
       const press = (target: HTMLElement, key: string, code: string) => {
@@ -84,13 +84,13 @@ test('web terminal zoom handles configured shortcuts only while focused', async 
       input.focus();
       expect(press(input, '-', 'Minus')).toBe(false);
       terminal.dataset.terminalOwner = 'main';
-      window.__OPENCHAMBER_SURFACE__ = 'mobile';
+      window.__LING_SURFACE__ = 'mobile';
       input.focus();
       expect(press(input, '=', 'Equal')).toBe(false);
       expect(press(input, '-', 'Minus')).toBe(false);
       expect(press(input, '0', 'Digit0')).toBe(false);
-      window.__OPENCHAMBER_SURFACE__ = undefined;
-      Object.defineProperty(window, '__OPENCHAMBER_ELECTRON__', { configurable: true, value: { runtime: 'electron' } });
+      window.__LING_SURFACE__ = undefined;
+      Object.defineProperty(window, '__LING_ELECTRON__', { configurable: true, value: { runtime: 'electron' } });
       input.focus();
       expect(press(input, '-', 'Minus')).toBe(false);
       expect(actions).toHaveLength(4);

@@ -1,4 +1,4 @@
-import type { GuestItem, HostRequestErrorCode, OpenSurfaceOptions } from '@openchamber/sdk';
+import type { GuestItem, HostRequestErrorCode, OpenSurfaceOptions } from '@ling/sdk';
 
 import { resolveProjectContextOwner } from '@/hooks/useProjectContextOwner';
 import { getChatsRoot } from '@/lib/chatDirectories';

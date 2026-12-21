@@ -4,7 +4,7 @@ import path from 'node:path';
 import { createProjectIdFromPath } from '../projects/project-id.js';
 import { asNonEmptyString } from '../shared/guards.js';
 
-export const CHATS_SCOPE_PUBLIC_ID = 'openchamber:chats';
+export const CHATS_SCOPE_PUBLIC_ID = 'ling:chats';
 
 interface ChatsDefaultsSettings { chatsDefaultAgent?: unknown; chatsDefaultModel?: unknown; chatsDefaultVariant?: unknown }
 

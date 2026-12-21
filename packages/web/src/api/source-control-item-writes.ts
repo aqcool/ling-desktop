@@ -1,5 +1,5 @@
-import type { SetAssigneesInput, SetIssueStateInput } from '@openchamber/ui/lib/api/types';
-import type { SourceControlEmptyMutationResult, SourceControlMutationReceipt, SourceControlStateMutationResult } from '@openchamber/ui/lib/source-control/types';
+import type { SetAssigneesInput, SetIssueStateInput } from '@ling/ui/lib/api/types';
+import type { SourceControlEmptyMutationResult, SourceControlMutationReceipt, SourceControlStateMutationResult } from '@ling/ui/lib/source-control/types';
 import { parseEmptyMutationResult } from './source-control-mutation-result';
 import {
   mutationBody, normalizeIdentity, parseMutationReceipt, parseStateMutationResult, post,

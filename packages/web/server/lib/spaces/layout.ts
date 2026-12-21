@@ -36,9 +36,9 @@ export function requireSpaceProjectPath(spaceId: string, value: string | null | 
   return text;
 }
 
-export const spaceHistoryPath = (spaceId: string) => `${spaceWorkPath(spaceId)}/.openchamber-history.git`;
+export const spaceHistoryPath = (spaceId: string) => `${spaceWorkPath(spaceId)}/.ling-history.git`;
 
-export const TOOLS_MOUNT_PATH = '/opt/openchamber-tools';
+export const TOOLS_MOUNT_PATH = '/opt/ling-tools';
 export const TOOLS_BIN_PATH = `${TOOLS_MOUNT_PATH}/node_modules/.bin`;
 export const TOOLS_PLUGIN_PATH = `${TOOLS_MOUNT_PATH}/node_modules/@opencode/plugin`;
 export const TOOLS_MARKER_PATH = `${TOOLS_MOUNT_PATH}/.filled`;
@@ -46,7 +46,7 @@ export const TOOLS_MARKER_PATH = `${TOOLS_MOUNT_PATH}/.filled`;
 export const SPACE_SERVER_HOST = '127.0.0.1';
 export const SPACE_SERVER_PORT = 27600;
 
-export const SPACE_TOKEN_DIRECTORY = `${SPACE_HOME}/.openchamber-space`;
+export const SPACE_TOKEN_DIRECTORY = `${SPACE_HOME}/.ling-space`;
 export const SPACE_TOKEN_PATH = `${SPACE_TOKEN_DIRECTORY}/token`;
 export const SPACE_IDLE_STOP_PATH = `${SPACE_TOKEN_DIRECTORY}/idle-stop.json`;
 export const SPACE_IDLE_EXIT_CODE = 75;
@@ -63,7 +63,7 @@ export const GATEKEEPER_CONTROL_PORT = 9099;
 const GATEKEEPER_CORRIDOR_URL = `http://${GATEKEEPER_ALIAS}:${GATEKEEPER_CORRIDOR_PORT}`;
 export const spaceWindowUrl = (grantId: string) => `http://${GATEKEEPER_ALIAS}:${GATEKEEPER_WINDOW_PORT}/model/${grantId}`;
 
-export const GATEKEEPER_PROGRAM_DIRECTORY = '/tmp/openchamber-gatekeeper';
+export const GATEKEEPER_PROGRAM_DIRECTORY = '/tmp/ling-gatekeeper';
 export const GATEKEEPER_PROGRAM_PATH = `${GATEKEEPER_PROGRAM_DIRECTORY}/gatekeeper.cjs`;
 export const GATEKEEPER_BIND_PATH = `${GATEKEEPER_PROGRAM_DIRECTORY}/bind`;
 
@@ -97,18 +97,18 @@ export const SPACE_ENVIRONMENT = Object.freeze({
   NODE_USE_ENV_PROXY: '1',
   OPENCODE_DISABLE_MODELS_FETCH: '1',
   OPENCODE_DISABLE_AUTOUPDATE: '1',
-  OPENCHAMBER_RELAY_HOST: 'off',
-  OPENCHAMBER_SPACE_IDLE_STOP_FILE: SPACE_IDLE_STOP_PATH,
-  OPENCHAMBER_SPACE_PERMISSION_DEFAULT_FILE: SPACE_PERMISSION_DEFAULT_PATH,
-  OPENCHAMBER_SPACE_TASK_TITLE_FILE: SPACE_AGENT_TASK_TITLE_PATH,
-  OPENCHAMBER_SPACE_USER_TASK_TITLE_FILE: SPACE_USER_TASK_TITLE_PATH,
+  LING_RELAY_HOST: 'off',
+  LING_SPACE_IDLE_STOP_FILE: SPACE_IDLE_STOP_PATH,
+  LING_SPACE_PERMISSION_DEFAULT_FILE: SPACE_PERMISSION_DEFAULT_PATH,
+  LING_SPACE_TASK_TITLE_FILE: SPACE_AGENT_TASK_TITLE_PATH,
+  LING_SPACE_USER_TASK_TITLE_FILE: SPACE_USER_TASK_TITLE_PATH,
 });
 
 const SERVER_SCRIPT = [
   `while [ ! -s ${SPACE_TOKEN_PATH} ]; do ${IMAGE_SLEEP} 0.2; done;`,
-  `OPENCHAMBER_UI_PASSWORD="$(${IMAGE_CAT} ${SPACE_TOKEN_PATH})";`,
-  'export OPENCHAMBER_UI_PASSWORD;',
-  `exec openchamber serve --foreground --api-only --host ${SPACE_SERVER_HOST} --port ${SPACE_SERVER_PORT}`,
+  `LING_UI_PASSWORD="$(${IMAGE_CAT} ${SPACE_TOKEN_PATH})";`,
+  'export LING_UI_PASSWORD;',
+  `exec ling serve --foreground --api-only --host ${SPACE_SERVER_HOST} --port ${SPACE_SERVER_PORT}`,
 ].join(' ');
 
 export const SPACE_SERVER_COMMAND = Object.freeze([IMAGE_SH, '-c', SERVER_SCRIPT]);

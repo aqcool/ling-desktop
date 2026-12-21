@@ -1,9 +1,9 @@
-import { linkedWorktreeOf } from '../openchamber-sessions/work-naming.js';
+import { linkedWorktreeOf } from '../ling-sessions/work-naming.js';
 import { isBridgePluginLoaded } from '../opencode/external-plugin-bridge.js';
 import { waitForLocationPlugins } from '../opencode/location-plugins.js';
 import { createSessionKnowledgeRuntime } from './runtime.js';
 import { remoteDirectoryKind } from '../upstreams/remote-directory.js';
-import type { createOpenCodeClient } from '../openchamber-sessions/opencode-client.js';
+import type { createOpenCodeClient } from '../ling-sessions/opencode-client.js';
 import type { SessionKnowledgeDependencies } from './contracts.js';
 
 interface ToolSettings {

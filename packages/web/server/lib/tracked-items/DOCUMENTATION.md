@@ -4,14 +4,14 @@ Server-owned live state of the change requests, issues, discussions and tracker 
 
 ## Contract
 
-- A client announces what it shows with `POST /api/tracked-items/interest` `{ connectionId, visible, items }`, replacing its previous set. `connectionId` names its `/api/openchamber/events` connection (sent in `openchamber:event-stream-ready`); interest lives exactly as long as that connection. The answer carries what is already known (`{ states }`). A connection the server does not know answers `409`; the client resends after its next `event-stream-ready`.
-- Changes arrive as `openchamber:tracked-items.changed` `{ states }`, only on connections that show the item, only when its state moved. A state is `{ key, item, state, fetchedAt }`; `state` is null when unknown (never answered, or the provider no longer answers it), never a guessed closed state.
+- A client announces what it shows with `POST /api/tracked-items/interest` `{ connectionId, visible, items }`, replacing its previous set. `connectionId` names its `/api/ling/events` connection (sent in `ling:event-stream-ready`); interest lives exactly as long as that connection. The answer carries what is already known (`{ states }`). A connection the server does not know answers `409`; the client resends after its next `event-stream-ready`.
+- Changes arrive as `ling:tracked-items.changed` `{ states }`, only on connections that show the item, only when its state moved. A state is `{ key, item, state, fetchedAt }`; `state` is null when unknown (never answered, or the provider no longer answers it), never a guessed closed state.
 - `POST /api/tracked-items/presence` `{ connectionId, visible }` is sent when the window's visibility flips; `POST /api/tracked-items/refresh` `{ items }` asks now (manual refresh, our own mutations). Clients never poll.
 - Items (`items.js`): a source-control item `{ provider, instance, kind: 'pull' | 'issue' | 'discussion', owner, repo, number, accountId? }` (`discussion` only on a provider with `capabilities.discussions`; elsewhere it parses as nothing), parsed by its provider's descriptor (`trackedItems.nestedOwners`, `instance.form`; a host-form instance may be missing and means `trackedItems.defaultInstance`, github.com), or a work item `{ provider, kind: 'work-item', identifier }`. The legacy `{ provider: 'linear', identifier }` without `kind` is still accepted and parses to the work-item shape. A work item's provider is any well-formed id that is not a source-control id or a reserved one; whether a tracker answers is decided at read time. An unregistered source-control provider parses as nothing and is dropped, from requests and from the persisted file alike.
 - Item keys (`items.js` `trackedItemKey`) must match `packages/ui/src/lib/trackedItems/model.ts`: `${provider}|${IDENTIFIER}` for a work item, `${provider}|${instance}|${kind}|${owner}/${repo}#${number}[@accountId]` otherwise. A source-control item may name `accountId`, the account its repository is bound to (a branch's request): on GitHub that bound account resolves with its own octokit on github.com and on a trusted enterprise host alike, falling back to the host's current account only when it is absent or no longer resolves; without `accountId` the host's current account reads it (a link). The same request read with two accounts is two items.
 - A server module follows items of its own with `setServerInterest(owner, items)` (an empty map ends it) and hears every moved state through `subscribe(listener)`, which gets the same `{ key, item, state, fetchedAt }` records clients do, plus the read's `requestedAt`. `../pr-watch` follows the pull requests agents wait on; `../github/merge-follow.js` follows merges users initiated here for system notifications. These items refresh on the usual cadence whether or not any client is visible, and they are never trimmed while followed.
 - A pull or merge request's state carries `activity` where the provider gives it: GitHub's conversation comments plus reviews, GitLab's user notes. It grows when someone writes on it, which is how a waiting agent hears about a comment or review.
-- `openchamber:source-control.activity` `{ directory }` goes to every client 3 s after an agent turn finishes there, so branches without a pull request are looked up again (discovery stays with the `pr/status` routes).
+- `ling:source-control.activity` `{ directory }` goes to every client 3 s after an agent turn finishes there, so branches without a pull request are looked up again (discovery stays with the `pr/status` routes).
 
 ## Refresh
 
@@ -28,7 +28,7 @@ Server-owned live state of the change requests, issues, discussions and tracker 
 
 ## Runtimes
 
-Web, desktop, hosted and native mobile use it over the event stream (relayed on mobile; idle traffic is the stream's existing heartbeat). VS Code has no OpenChamber event stream, so it follows nothing, as before.
+Web, desktop, hosted and native mobile use it over the event stream (relayed on mobile; idle traffic is the stream's existing heartbeat). VS Code has no ling event stream, so it follows nothing, as before.
 
 ## Invariants
 

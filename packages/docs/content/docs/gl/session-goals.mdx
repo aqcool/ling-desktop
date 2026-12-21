@@ -5,7 +5,7 @@ description: Converte un prompt nun obxectivo cara ao que o axente segue traball
 
 # Obxectivos de sesión
 
-Un obxectivo converte un prompt nunha liña de meta. En lugar de empurrar o axente con "continúa" despois de cada resposta, defines un obxectivo unha vez e OpenChamber mantén a sesión traballando cara a el automaticamente, comprobando o progreso cun auditor independente despois de cada quenda. Segue funcionando aínda que non esteas.
+Un obxectivo converte un prompt nunha liña de meta. En lugar de empurrar o axente con "continúa" despois de cada resposta, defines un obxectivo unha vez e ling mantén a sesión traballando cara a el automaticamente, comprobando o progreso cun auditor independente despois de cada quenda. Segue funcionando aínda que non esteas.
 
 ## Iniciar un obxectivo
 
@@ -31,7 +31,7 @@ Para pequenas continuacións con contexto non precisas un obxectivo: envía unha
 
 ## Como funciona
 
-Despois de que o axente se deteña e a sesión quede en silencio un momento, OpenChamber:
+Despois de que o axente se deteña e a sesión quede en silencio un momento, ling:
 
 1. Pídelle a un modelo pequeno e barato que audite a última quenda fronte ao propósito: seguir, rematado ou atascado?
 2. Se o veredicto é "seguir", envía un prompt de continuación e o axente retoma o traballo.
@@ -63,7 +63,7 @@ En **Axustes → Chat → Obxectivo** podes definir un orzamento de tokens prede
 
 ## Ten en conta
 
-- O bucle do obxectivo execútase no servidor de OpenChamber, non na lapela do navegador. Pecha a lapela, bloquea o teléfono: o axente segue traballando e recibes unha notificación cando o obxectivo se resolve. O servidor (a aplicación de escritorio ou o proceso `openchamber`) ten que seguir en marcha.
+- O bucle do obxectivo execútase no servidor de ling, non na lapela do navegador. Pecha a lapela, bloquea o teléfono: o axente segue traballando e recibes unha notificación cando o obxectivo se resolve. O servidor (a aplicación de escritorio ou o proceso `ling`) ten que seguir en marcha.
 - Os obxectivos usan o provedor e o modelo da propia sesión, tamén para as chamadas do auditor: nada sae dos provedores que xa usas.
 - Un obxectivo por sesión de cada vez.
 

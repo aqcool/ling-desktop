@@ -34,7 +34,7 @@ function metrics(stand, stage) {
   const dev = readFileSync(stand.serverLog, "utf8")
   const last = [...dev.matchAll(/^lab-babel (.*)$/gm)].at(-1)
   if (!last) throw new Error("Vite did not report React Babel measurements")
-  const cache = join(stand.home, ".cache", "openchamber", "react-babel")
+  const cache = join(stand.home, ".cache", "ling", "react-babel")
   output({ stage, ...JSON.parse(last[1]), ...stand.restored, cacheEntries: readdirSync(cache).length })
 }
 

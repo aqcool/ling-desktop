@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-import { logicalKey } from '@openchamber/account-core';
+import { logicalKey } from '@ling/account-core';
 import { expect, it } from 'vitest';
 
 import { createManagedSshCredentialStore } from '../../git/ssh-credential-storage.js';

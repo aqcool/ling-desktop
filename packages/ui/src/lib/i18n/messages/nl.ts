@@ -54,9 +54,10 @@ import { memoryDreamingI18n } from './memory-dreaming.i18n';
 import { usageToolI18n } from './usage-tool.i18n';
 import { externalOpenCodePluginI18n } from './external-opencode-plugin.i18n';
 import { enterpriseAgentPolicyI18n } from './enterprise-agent-policy.i18n';
-import { openchamberToolsLayoutI18n } from './openchamber-tools-layout.i18n';
-import { openchamberToolOutputI18n } from './openchamber-tool-output.i18n';
+import { lingToolsLayoutI18n } from './ling-tools-layout.i18n';
+import { lingToolOutputI18n } from './ling-tool-output.i18n';
 import { opencodeToolOutputI18n } from './opencode-tool-output.i18n';
+import { activityVisualsI18n } from './activity-visuals.i18n';
 import { agentStatusI18n } from './agent-status.i18n';
 import { androidWidgetsI18n } from './android-widgets.i18n';
 import { selectionApprovalI18n } from './selection-approval.i18n';
@@ -71,6 +72,7 @@ import { sidebarSectionsI18n } from './sidebar-sections.i18n';
 import { worktreeArchiveI18n } from './worktree-archive.i18n';
 import { operatorChildrenI18n } from './operator-children.i18n';
 import { leadI18n } from './lead.i18n';
+import { sessionImportI18n } from './session-import.i18n';
 import { syncedItemsI18n } from './synced-items.i18n';
 import { omniSearchI18n } from './omni-search.i18n';
 import { overviewI18n } from './overview.i18n';
@@ -296,10 +298,11 @@ export const dict: LocaleDictionary = {
   ...usageToolI18n.nl,
   ...externalOpenCodePluginI18n.nl,
   ...enterpriseAgentPolicyI18n.nl,
-  ...openchamberToolsLayoutI18n.nl,
-  ...openchamberToolOutputI18n.nl,
+  ...lingToolsLayoutI18n.nl,
+  ...lingToolOutputI18n.nl,
   ...opencodeToolOutputI18n.nl,
   ...agentStatusI18n.nl,
+  ...activityVisualsI18n.nl,
   ...androidWidgetsI18n.nl,
   ...snippetsI18n.nl,
   ...sidebarWorkI18n.nl,
@@ -311,6 +314,7 @@ export const dict: LocaleDictionary = {
   ...worktreeArchiveI18n.nl,
   ...operatorChildrenI18n.nl,
   ...leadI18n.nl,
+  ...sessionImportI18n.nl,
   ...syncedItemsI18n.nl,
   ...omniSearchI18n.nl,
   ...overviewI18n.nl,
@@ -798,7 +802,7 @@ export const dict: LocaleDictionary = {
   'sessions.sidebar.header.search.clear': 'Zoekopdracht wissen',
   'sessions.sidebar.footer.actions.settings': 'Instellingen',
   'sessions.sidebar.footer.actions.shortcuts': 'Sneltoetsen',
-  'sessions.sidebar.footer.actions.aboutOpenChamber': 'Over ling',
+  'sessions.sidebar.footer.actions.aboutLing': 'Over ling',
   'sessions.sidebar.footer.actions.update': 'Bijwerken',
   'sessions.sidebar.footer.actions.updateApp': 'App bijwerken',
   'sessions.sidebar.empty.noSessions.title': 'Nog geen sessies',
@@ -1288,6 +1292,7 @@ export const dict: LocaleDictionary = {
   'gitView.history.renderDiffAnyway': 'Toch weergeven',
   'gitView.history.title': 'Geschiedenis',
   'gitView.history.refresh': 'Vernieuwen',
+  'gitView.list.title': 'Lijst',
   'gitView.graph.title': 'Grafiek',
   'gitView.integrate.checking': 'Controleren…',
   'gitView.integrate.cherryPickAbortedToast': 'Cherry-pick afgebroken',
@@ -1544,7 +1549,7 @@ export const dict: LocaleDictionary = {
   'gitView.toast.contributorPublishCancelledAfterUpdate': 'De wijzigingen zijn lokaal bijgewerkt, maar het publiceren is geannuleerd.',
   'gitView.toast.unstageFileFailed': 'Kan de wijzigingen niet unstagen',
   'gitView.worktree.availableInWorktreeMode': 'Alleen beschikbaar in worktree-modus',
-  'contextPanel.mode.chat': 'Chat',
+  'contextPanel.mode.chat': 'Zijchat',
   'contextPanel.mode.files': 'Bestanden',
   'contextPanel.mode.diff': 'Wijzigingen',
   'contextPanel.mode.stagedDiff': 'Gestagede diff',
@@ -1714,6 +1719,12 @@ export const dict: LocaleDictionary = {
   'contextPanel.browser.addressAria': 'Browseradres',
   'contextPanel.browser.history.label': 'Recente adressen',
   'contextPanel.browser.history.forget': 'Uit geschiedenis verwijderen',
+  'contextPanel.launcher.title': 'Nieuw tabblad',
+  'contextPanel.launcher.search': 'Bestanden zoeken of URL invoeren',
+  'contextPanel.launcher.open': 'Openen',
+  'contextPanel.launcher.pin': '{name} vastmaken',
+  'contextPanel.launcher.unpin': '{name} losmaken',
+  'contextPanel.launcher.reset': 'Standaardinstellingen herstellen',
   'contextPanel.browser.newTab': 'Nieuw browsertabblad',
   'contextPanel.browser.empty': 'Webbrowser',
   'contextPanel.browser.emptyHint': 'Voer hierboven een adres in om op het web te beginnen',
@@ -2460,14 +2471,15 @@ export const dict: LocaleDictionary = {
   'directoryTree.section.pinned': 'Vastgezet',
   'directoryTree.section.browse': 'Verkennen',
   'aboutDialog.versionLabel': 'Versie {version}',
-  'aboutDialog.openChamberVersionLabel': 'ling-versie {version}',
+  'aboutDialog.lingVersionLabel': 'ling-versie {version}',
   'aboutDialog.openCodeVersionLabel': 'OpenCode-versie {version}',
   'aboutDialog.appVersionLabel': 'Appversie {version}',
   'aboutDialog.actions.copyDiagnostics': 'Diagnostiek kopiëren',
   'aboutDialog.actions.preparingDiagnostics': 'Diagnostiek voorbereiden...',
   'aboutDialog.actions.diagnosticsCopied': 'Diagnostiek gekopieerd',
   'aboutDialog.diagnosticsDescription': 'Bevat de status van ling, de gezondheid van OpenCode, mappen en projecten.',
-  'aboutDialog.footerNote': 'Met liefde gemaakt voor de community',
+  'aboutDialog.actions.repository': 'GitHub-repository',
+  'aboutDialog.actions.feedback': 'Probleem melden',
   'aboutDialog.toast.copyFailed': 'Kan niet kopiëren',
   'aboutDialog.toast.diagnosticsNotReady': 'Diagnostiek is nog niet klaar. Wacht een seconde en probeer het opnieuw.',
   'aboutDialog.toast.diagnosticsCopied': 'Diagnostiek gekopieerd',
@@ -2796,8 +2808,8 @@ export const dict: LocaleDictionary = {
   'chat.textSelection.actions.read': 'Voorlezen',
   'chat.textSelection.actions.stopReading': 'Stoppen',
   'chat.textSelection.actions.comment': 'Reactie',
-  'chat.textSelection.actions.askOpenChamber': 'Trouwens…',
-  'chat.textSelection.title.askOpenChamber': 'Open een BTW-concept met de selectie',
+  'chat.textSelection.actions.askLing': 'Trouwens…',
+  'chat.textSelection.title.askLing': 'Open een BTW-concept met de selectie',
   'chat.textSelection.title.commentOnSelection': 'Reageren op de selectie',
   'chat.textSelection.comment.placeholder': 'Voeg een optionele reactie toe...',
   'chat.textSelection.comment.attach': 'Toevoegen',
@@ -3669,7 +3681,7 @@ export const dict: LocaleDictionary = {
   'updateDialog.status.updating': 'Bijwerken...',
   'updateDialog.error.updateFailed': 'Kan niet bijwerken',
   'updateDialog.error.installFailed': 'De update is mislukt. ling {version} draait nog steeds.',
-  'updateDialog.error.takingLonger': 'De update duurt langer dan verwacht. Wacht even en vernieuw, of voer uit: openchamber update',
+  'updateDialog.error.takingLonger': 'De update duurt langer dan verwacht. Wacht even en vernieuw, of voer uit: ling update',
   'updateDialog.error.signatureRejected': 'De gedownloade update is geweigerd: de codesignatuur komt niet overeen met deze installatie. Meestal betekent dit dat de actieve versie niet is geïnstalleerd vanaf een officieel ondertekende release. Installeer ling vanaf een officiële release en werk daarna opnieuw bij.',
   'updateDialog.error.updaterDisabled': 'De updater is na een mislukte installatie gestopt. Sluit ling af, open het opnieuw en probeer de update opnieuw.',
   'updateDialog.error.restartFailed': 'Kan niet herstarten om de update te installeren.',
@@ -3751,7 +3763,7 @@ export const dict: LocaleDictionary = {
   'sidebar.resize.rightPanelAria': 'Grootte van rechterpaneel wijzigen',
   'mainLayout.mobile.closeDrawerAria': 'Mobiel paneel sluiten',
   'sortableTabsStrip.aria.tabs': 'Tabbladen',
-  'openChamberLogo.aria.logo': 'ling-logo',
+  'lingLogo.aria.logo': 'ling-logo',
   'markdownRenderer.code.proposal': 'Voorstel',
   'markdownRenderer.code.actions.copyTitle': 'Code kopiëren',
   'markdownRenderer.code.actions.copiedTitle': 'Gekopieerd',

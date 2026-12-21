@@ -9,7 +9,7 @@ before loading TypeScript through the existing `.js` import specifiers.
 
 ## Invariants
 
-- Execution detection resolves symlinks and retains the `openchamber` wrapper-name
+- Execution detection resolves symlinks and retains the `ling` wrapper-name
   fallback. Missing, non-string and blank entry values fail detection.
 - JSON output copies non-array objects, wraps other values in `data` and preserves
   explicit status fields, including invalid ones. Message arrays are checked at

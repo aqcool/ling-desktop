@@ -54,7 +54,7 @@ describe('VS Code skill discovery parity', () => {
   });
 
   test('deletes only the selected project source and refuses invalid folder names', () => {
-    const project = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-skill-delete-'));
+    const project = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-skill-delete-'));
     const name = path.basename(project);
     const user = path.join(process.env.XDG_CONFIG_HOME, 'opencode', 'skills', name);
     const selected = path.join(project, '.opencode', 'skills', name);
@@ -81,7 +81,7 @@ describe('VS Code skill discovery parity', () => {
   });
 
   test('refuses linked skill roots and linked skill directories', () => {
-    const project = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-skill-links-'));
+    const project = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-skill-links-'));
     const root = path.join(project, '.agents', 'skills');
     const outside = path.join(project, 'other');
     const skill = path.join(outside, 'one');
@@ -103,7 +103,7 @@ describe('VS Code skill discovery parity', () => {
   });
 
   test('lists one skill per directory and skips hidden, dependency and nested ones', () => {
-    const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-vscode-skill-scan-')));
+    const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ling-vscode-skill-scan-')));
     const write = (relative, name) => {
       const file = path.join(root, relative);
       fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -131,7 +131,7 @@ describe('VS Code skill discovery parity', () => {
 
   // A file link needs elevation on Windows.
   test.skipIf(process.platform === 'win32')('treats a linked SKILL.md as the skill and does not search below it', () => {
-    const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-vscode-linked-skill-')));
+    const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ling-vscode-linked-skill-')));
     const write = (relative, name) => {
       const file = path.join(root, relative);
       fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -187,7 +187,7 @@ describe('VS Code skill discovery parity', () => {
       content: '# Customize opencode\n\nUse for config work.',
     };
 
-    const sources = getSkillSources('customize-opencode', '/tmp/openchamber-vscode-skills-test', discoveredSkill);
+    const sources = getSkillSources('customize-opencode', '/tmp/ling-vscode-skills-test', discoveredSkill);
 
     expect(sources.md.exists).toBe(true);
     expect(sources.md.path).toBeNull();
@@ -202,7 +202,7 @@ describe('VS Code skill discovery parity', () => {
 
 describe('VS Code skill supporting files', () => {
   const withSkillDir = (run) => {
-    const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-vscode-skill-files-')));
+    const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ling-vscode-skill-files-')));
     const skillDir = path.join(root, 'skill');
     fs.mkdirSync(skillDir, { recursive: true });
     fs.writeFileSync(path.join(skillDir, 'SKILL.md'), '---\nname: demo\ndescription: demo skill\n---\nBody\n', 'utf8');
@@ -281,7 +281,7 @@ describe('VS Code skill supporting files', () => {
 
 describe('VS Code skill supporting files in create and update', () => {
   const withProject = (run) => {
-    const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-vscode-skill-batch-')));
+    const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ling-vscode-skill-batch-')));
     try {
       run({ root });
     } finally {

@@ -363,8 +363,8 @@ describe('settings registry', () => {
   test('section order: a saved default moves on apply, a dragged order stays', () => {
     const original = useUIStore.getState();
     const savedDefault = ['session', 'repository', 'usage', 'telemetry', 'subagents', 'workflows', 'mcp', 'pinned', 'contextSources'];
-    // Sections added after an order was saved land in it: Tasks after Subagents, Open decisions after MCP.
-    const savedWithLaterSections = ['session', 'repository', 'usage', 'telemetry', 'subagents', 'tasks', 'workflows', 'mcp', 'openDecisions', 'pinned', 'contextSources'];
+    // Sections added after an order was saved land in it: Tasks and Tool calls after Subagents, Open decisions after MCP.
+    const savedWithLaterSections = ['session', 'repository', 'usage', 'telemetry', 'subagents', 'tasks', 'toolCalls', 'workflows', 'mcp', 'openDecisions', 'pinned', 'contextSources'];
     try {
       applySettingsToStores(parseSettingsDocument({ workStatusSectionOrder: savedDefault }) ?? {});
       expect(useUIStore.getState().workStatusSectionOrder.slice(0, 4)).toEqual(['session', 'repository', 'usage', 'contextSources']);
@@ -390,7 +390,7 @@ describe('settings registry', () => {
     if (!migrate) throw new Error('Expected a migration');
     const savedDefault = ['session', 'repository', 'usage', 'telemetry', 'subagents', 'workflows', 'mcp', 'pinned', 'contextSources'];
     expect(await migrate({ workStatusSectionOrder: savedDefault }, 26)).toMatchObject({
-      workStatusSectionOrder: ['session', 'repository', 'usage', 'contextSources', 'telemetry', 'subagents', 'tasks', 'workflows', 'mcp', 'openDecisions', 'pinned'],
+      workStatusSectionOrder: ['session', 'repository', 'usage', 'contextSources', 'telemetry', 'subagents', 'tasks', 'toolCalls', 'workflows', 'mcp', 'openDecisions', 'pinned'],
     });
   });
 
@@ -611,7 +611,7 @@ test('the server\'s message search value replaces whatever the client remembered
 describe('transcription prompt setting', () => {
   test('is a profile setting that keeps multiline Unicode text as typed and treats a missing key as unset', () => {
     expect(SETTINGS_REGISTRY.sttPrompt.scope).toBe('profile');
-    const typed = 'Español e inglés.\nTérminos: 東京, OpenChamber\n';
+    const typed = 'Español e inglés.\nTérminos: 東京, Ling\n';
     expect(parseSettingsDocument({ sttPrompt: typed })).toEqual({ sttPrompt: typed });
     expect(parseSettingsDocument({ sttPrompt: 'x'.repeat(STT_PROMPT_MAX_LENGTH + 1) })).toEqual({});
     expect(parseSettingsDocument({ sttLanguage: 'es' })).toEqual({ sttLanguage: 'es' });

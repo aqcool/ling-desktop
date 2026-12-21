@@ -8,7 +8,8 @@ import { randomUUID } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { configureDevDataDir } from '../dev-data-dir.mjs';
 import { createShellEnvironmentLoader } from '../shell-environment.mjs';
-import { injectedEnvKeys } from '@openchamber/web/server/lib/injected-env.js';
+import { injectedEnvKeys } from '@ling/web/server/lib/injected-env.js';
+import { createDesktopLocalClientToken } from '@ling/web/server/lib/client-auth/desktop-local-token.js';
 import { isBundledOpenCodeServerCurrent } from '../../../scripts/lib/bundled-opencode-server.mjs';
 import { waitForHmrApi } from './hmr-readiness.mjs';
 import { buildMacOSProcessProbe } from './opencode-server-staging.mjs';
@@ -19,8 +20,8 @@ const __dirname = path.dirname(__filename);
 const repoRoot = path.resolve(__dirname, '../../..');
 const electronDir = path.join(repoRoot, 'packages/electron');
 const bundledOpenCodeServerDir = path.join(electronDir, 'resources', 'opencode-server');
-const preferredHmrUiPort = Number(process.env.OPENCHAMBER_HMR_UI_PORT || '5173');
-const preferredHmrApiPort = Number(process.env.OPENCHAMBER_HMR_API_PORT || '3901');
+const preferredHmrUiPort = Number(process.env.LING_HMR_UI_PORT || '5173');
+const preferredHmrApiPort = Number(process.env.LING_HMR_API_PORT || '3901');
 
 const quoteWindowsCommandArg = (value) => `"${String(value).replace(/"/g, '""')}"`;
 
@@ -48,7 +49,7 @@ function spawnProcess(command, args, options = {}) {
 
   return spawn(spawnCommand, spawnArgs, {
     cwd: repoRoot,
-    env: { ...process.env, OPENCHAMBER_ELECTRON_DEV: '1' },
+    env: { ...process.env, LING_ELECTRON_DEV: '1' },
     stdio: 'inherit',
     detached: process.platform !== 'win32',
     windowsVerbatimArguments: isWindowsCommandScript,
@@ -67,7 +68,7 @@ function resolveBundledOpenCodeServerEnv() {
   } else if (!isBundledOpenCodeServerCurrent(repoRoot)) {
     throw new Error('The staged OpenCode server is out of date. Run `bun run --cwd packages/electron prepare:opencode-server`.');
   }
-  return { OPENCHAMBER_BUNDLED_OPENCODE_SERVER_DIR: bundledOpenCodeServerDir };
+  return { LING_BUNDLED_OPENCODE_SERVER_DIR: bundledOpenCodeServerDir };
 }
 
 function ensureElectronInstalled() {
@@ -90,7 +91,7 @@ function runProcess(command, args, options = {}) {
   return new Promise((resolve, reject) => {
     const child = spawn(command, args, {
       cwd: repoRoot,
-      env: { ...process.env, OPENCHAMBER_ELECTRON_DEV: '1' },
+      env: { ...process.env, LING_ELECTRON_DEV: '1' },
       stdio: 'inherit',
       ...options,
     });
@@ -219,9 +220,9 @@ async function stopChildTree(child) {
 }
 
 async function main() {
-  const useBundledUi = process.env.OPENCHAMBER_ELECTRON_USE_BUNDLED_UI === '1';
-  const hmrStartFile = useBundledUi ? '' : path.join(os.tmpdir(), `openchamber-hmr-${randomUUID()}`);
-  const shellEnvPromise = !useBundledUi && !process.env.OPENCHAMBER_DATA_DIR?.trim() && process.platform !== 'win32'
+  const useBundledUi = process.env.LING_ELECTRON_USE_BUNDLED_UI === '1';
+  const hmrStartFile = useBundledUi ? '' : path.join(os.tmpdir(), `ling-hmr-${randomUUID()}`);
+  const shellEnvPromise = !useBundledUi && !process.env.LING_DATA_DIR?.trim() && process.platform !== 'win32'
     ? createShellEnvironmentLoader({ loadWindowsEnv: () => null })()
     : Promise.resolve(null);
   let devServer = null;
@@ -255,20 +256,27 @@ async function main() {
     hmrUiPort = String(await findAvailablePort(preferredHmrUiPort));
   }
 
+  // The HMR API can restart independently of the window. Both belong to this launch.
+  const hmrEnv = useBundledUi ? {} : {
+    LING_HMR_COMPUTER_ID: randomUUID(),
+    LING_HMR_COMPUTER_KEY: randomUUID(),
+    LING_HMR_DESKTOP_CLIENT_TOKEN: createDesktopLocalClientToken(),
+  };
   const relaunchExitCode = 75;
   const startElectron = () => spawnProcess('bun', ['x', 'electron', './entry.mjs'], {
     cwd: electronDir,
     env: {
       ...process.env,
       ...bundledOpenCodeServerEnv,
-      OPENCHAMBER_ELECTRON_DEV: '1',
-      NODE_OPTIONS: `${process.env.NODE_OPTIONS || ''} --conditions=openchamber-source --import=${pathToFileURL(path.join(repoRoot, 'packages/web/scripts/register-server-sources.mjs')).href}`.trim(),
-      OPENCHAMBER_ELECTRON_DEV_RELAUNCH_EXIT_CODE: String(relaunchExitCode),
-      OPENCHAMBER_ELECTRON_HMR_START_FILE: hmrStartFile,
-      ...(useBundledUi ? { OPENCHAMBER_ELECTRON_USE_BUNDLED_UI: '1' } : {}),
-      OPENCHAMBER_HMR_UI_PORT: hmrUiPort,
-      OPENCHAMBER_HMR_API_PORT: hmrApiPort,
-      OPENCHAMBER_DISABLE_PWA_DEV: '1',
+      LING_ELECTRON_DEV: '1',
+      NODE_OPTIONS: `${process.env.NODE_OPTIONS || ''} --conditions=ling-source --import=${pathToFileURL(path.join(repoRoot, 'packages/web/scripts/register-server-sources.mjs')).href}`.trim(),
+      LING_ELECTRON_DEV_RELAUNCH_EXIT_CODE: String(relaunchExitCode),
+      ...hmrEnv,
+      LING_ELECTRON_HMR_START_FILE: hmrStartFile,
+      ...(useBundledUi ? { LING_ELECTRON_USE_BUNDLED_UI: '1' } : {}),
+      LING_HMR_UI_PORT: hmrUiPort,
+      LING_HMR_API_PORT: hmrApiPort,
+      LING_DISABLE_PWA_DEV: '1',
     },
   });
 
@@ -322,8 +330,8 @@ async function main() {
 
   if (!useBundledUi) {
     const shellEnv = await shellEnvPromise;
-    if (!process.env.OPENCHAMBER_DATA_DIR?.trim() && shellEnv?.OPENCHAMBER_DATA_DIR?.trim()) {
-      process.env.OPENCHAMBER_DATA_DIR = shellEnv.OPENCHAMBER_DATA_DIR;
+    if (!process.env.LING_DATA_DIR?.trim() && shellEnv?.LING_DATA_DIR?.trim()) {
+      process.env.LING_DATA_DIR = shellEnv.LING_DATA_DIR;
     }
     configureDevDataDir(process.env, false);
     if (cleaning) return;
@@ -331,11 +339,12 @@ async function main() {
       env: {
         ...process.env,
         ...bundledOpenCodeServerEnv,
-        OPENCHAMBER_ELECTRON_DEV: '1',
-        OPENCHAMBER_ELECTRON_DEV_DATA_DIR: process.env.OPENCHAMBER_DATA_DIR,
-        OPENCHAMBER_HMR_UI_PORT: hmrUiPort,
-        OPENCHAMBER_HMR_API_PORT: hmrApiPort,
-        OPENCHAMBER_DISABLE_PWA_DEV: '1',
+        LING_ELECTRON_DEV: '1',
+        ...hmrEnv,
+        LING_ELECTRON_DEV_DATA_DIR: process.env.LING_DATA_DIR,
+        LING_HMR_UI_PORT: hmrUiPort,
+        LING_HMR_API_PORT: hmrApiPort,
+        LING_DISABLE_PWA_DEV: '1',
       },
     });
     devServer.on('exit', onChildExit('dev server'));
@@ -347,8 +356,8 @@ async function main() {
       await waitForHmrApi(hmrApiPort);
       if (cleaning) return;
       fs.writeFileSync(`${hmrStartFile}.tmp`, JSON.stringify({
-        directory: process.env.OPENCHAMBER_DATA_DIR,
-        injected: injectedEnvKeys(process.env).has('OPENCHAMBER_DATA_DIR'),
+        directory: process.env.LING_DATA_DIR,
+        injected: injectedEnvKeys(process.env).has('LING_DATA_DIR'),
       }), { mode: 0o600 });
       fs.renameSync(`${hmrStartFile}.tmp`, hmrStartFile);
     } catch (error) {

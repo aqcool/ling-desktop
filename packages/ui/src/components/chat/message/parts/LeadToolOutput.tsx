@@ -3,7 +3,7 @@ import * as React from 'react';
 import type { ToolInput } from '@/lib/opencode/model';
 import { useI18n } from '@/lib/i18n';
 import { useUIStore } from '@/stores/useUIStore';
-import { leadBriefReadSchema, leadBriefSavedSchema, leadDigestSchema, readLeadBriefCall, readLeadDigestView, type OpenChamberEnvelope } from './openChamberToolEnvelope';
+import { leadBriefReadSchema, leadBriefSavedSchema, leadDigestSchema, readLeadBriefCall, readLeadDigestView, type LingEnvelope } from './lingToolEnvelope';
 import { RawToggleContext, usePanelsAvailable } from './toolResultContext';
 import { Actions, Section, Warning } from './ToolResultParts';
 
@@ -15,7 +15,7 @@ const StrandChange: React.FC<{ id: string; text: string | undefined; closed: boo
     const { t } = useI18n();
     return (
         <div className="min-w-0 space-y-0.5">
-            <div className="typography-meta break-words text-muted-foreground">{closed ? t('chat.toolPart.openchamber.lead.strandClosed', { id }) : id}</div>
+            <div className="typography-meta break-words text-muted-foreground">{closed ? t('chat.toolPart.ling.lead.strandClosed', { id }) : id}</div>
             {!closed && text ? <div className="typography-meta line-clamp-4 whitespace-pre-wrap break-words text-foreground">{text}</div> : null}
         </div>
     );
@@ -33,7 +33,7 @@ const LeadBriefBody: React.FC<{ data: unknown; input: ToolInput | undefined; dir
     const brief = saved.success ? call.brief : read.data?.brief;
     return (
         <>
-            {read.data?.empty ? <div className="typography-meta text-muted-foreground">{t('chat.toolPart.openchamber.lead.briefEmpty')}</div> : null}
+            {read.data?.empty ? <div className="typography-meta text-muted-foreground">{t('chat.toolPart.ling.lead.briefEmpty')}</div> : null}
             {saved.success && call.edits.length > 0 ? call.edits.map((edit, index) => (
                 <div key={index} className="min-w-0 space-y-0.5">
                     <div className="typography-meta line-clamp-3 whitespace-pre-wrap break-words text-muted-foreground line-through">{edit.find}</div>
@@ -41,8 +41,8 @@ const LeadBriefBody: React.FC<{ data: unknown; input: ToolInput | undefined; dir
                 </div>
             )) : brief?.trim() ? <BriefText text={brief.trim()} /> : null}
             {strands.map((strand, index) => <StrandChange key={index} id={strand.id} text={strand.text} closed={'close' in strand && strand.close === true} />)}
-            {size ? <div className="typography-meta text-muted-foreground">{t('chat.toolPart.openchamber.lead.briefSize', { length: String(size.length), limit: String(size.limit) })}</div> : null}
-            <Actions open={panels && file && directory ? { label: t('chat.toolPart.openchamber.open.brief'), icon: 'file-text', onOpen: () => useUIStore.getState().openContextFile(directory, file) } : null} />
+            {size ? <div className="typography-meta text-muted-foreground">{t('chat.toolPart.ling.lead.briefSize', { length: String(size.length), limit: String(size.limit) })}</div> : null}
+            <Actions open={panels && file && directory ? { label: t('chat.toolPart.ling.open.brief'), icon: 'file-text', onOpen: () => useUIStore.getState().openContextFile(directory, file) } : null} />
         </>
     );
 };
@@ -69,7 +69,7 @@ const LeadDigestBody: React.FC<{ data: unknown; input: ToolInput | undefined }> 
                     <ul className="min-w-0 space-y-1">
                         {digest.questions.map(({ id, closed, title, question, options, recommended }) => (
                             <li key={id} className="min-w-0 typography-meta">
-                                {closed ? <div className="break-words text-muted-foreground">{t('chat.toolPart.openchamber.lead.digestItemClosed', { id })}</div> : (
+                                {closed ? <div className="break-words text-muted-foreground">{t('chat.toolPart.ling.lead.digestItemClosed', { id })}</div> : (
                                     <>
                                         <div className="break-words text-foreground">{title}</div>
                                         {question ? <div className="break-words text-foreground">{question}</div> : null}
@@ -92,7 +92,7 @@ const LeadDigestBody: React.FC<{ data: unknown; input: ToolInput | undefined }> 
                     <ul className="min-w-0 space-y-0.5">
                         {digest.tracks.map(({ id, closed, title, line }) => (
                             <li key={id} className="typography-meta break-words">
-                                {closed ? <span className="text-muted-foreground">{t('chat.toolPart.openchamber.lead.digestItemClosed', { id })}</span> : (
+                                {closed ? <span className="text-muted-foreground">{t('chat.toolPart.ling.lead.digestItemClosed', { id })}</span> : (
                                     <>
                                         {title ? <span className="text-foreground">{title}</span> : null}
                                         {title && line ? ' ' : null}
@@ -105,16 +105,16 @@ const LeadDigestBody: React.FC<{ data: unknown; input: ToolInput | undefined }> 
                 </Section>
             ) : null}
             {digest.answeredRemoved.length > 0 ? (
-                <div className="typography-meta break-words text-muted-foreground">{t('chat.toolPart.openchamber.lead.answeredRemoved', { ids: digest.answeredRemoved.join(', ') })}</div>
+                <div className="typography-meta break-words text-muted-foreground">{t('chat.toolPart.ling.lead.answeredRemoved', { ids: digest.answeredRemoved.join(', ') })}</div>
             ) : null}
-            <Warning text={digest.dropped.length > 0 ? t('chat.toolPart.openchamber.lead.dropped', { items: digest.dropped.join('; ') }) : undefined} />
+            <Warning text={digest.dropped.length > 0 ? t('chat.toolPart.ling.lead.dropped', { items: digest.dropped.join('; ') }) : undefined} />
             <Actions />
         </>
     );
 };
 
 export const LeadToolOutput: React.FC<{
-    envelope: OpenChamberEnvelope;
+    envelope: LingEnvelope;
     input: ToolInput | undefined;
     directory: string;
     isMobile: boolean;

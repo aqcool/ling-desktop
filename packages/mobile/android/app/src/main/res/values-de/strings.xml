@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="tile_new_session">Neue Sitzung</string>
-    <string name="tile_new_session_description">Neue OpenChamber-Sitzung starten</string>
+    <string name="tile_new_session_description">Neue ling-Sitzung starten</string>
     <string name="shortcut_new_session">Neue Sitzung</string>
     <string name="shortcut_waiting">Wartet auf mich</string>
     <string name="shortcut_dictate">Spracheingabe</string>
@@ -10,7 +10,7 @@
     <string name="widget_sessions_label">Sitzungen</string>
     <string name="widget_usage_description">Nutzungskontingente verbundener Anbieter</string>
     <string name="widget_sessions_description">Letzte Sitzungen und Verknüpfung für neuen Chat</string>
-    <string name="widget_open_to_sync">OpenChamber öffnen zum Synchronisieren</string>
+    <string name="widget_open_to_sync">ling öffnen zum Synchronisieren</string>
     <string name="widget_refresh">Aktualisieren</string>
     <string name="widget_new_session">Neue Sitzung</string>
     <string name="enrolment_push_title">Dieses neue Gerät hinzufügen?</string>

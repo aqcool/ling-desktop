@@ -1,4 +1,4 @@
-import { subscribeOpenchamberEvents } from '@/lib/openchamberEvents';
+import { subscribeLingEvents } from '@/lib/lingEvents';
 import { getRuntimeKey } from '@/lib/runtime-switch';
 import { useSpacesStore } from '@/lib/spaces/spaces-store';
 import { applyAutoReviewUpdatedEvent, isAutoReviewAvailable, useAutoReviewStore } from '@/stores/useAutoReviewStore';
@@ -19,14 +19,14 @@ export const subscribeAutoReviewSync = (runtimeKey: string): (() => void) => {
   const unsubscribeSpaces = useSpacesStore.subscribe((state, previous) => {
     if (state.spaces !== previous.spaces) readNewSpaces(state.spaces.keys());
   });
-  const unsubscribeEvents = subscribeOpenchamberEvents((event) => {
+  const unsubscribeEvents = subscribeLingEvents((event) => {
     if (runtimeKey !== getRuntimeKey()) return;
     if (event.type === 'event-stream-ready') {
       void useAutoReviewStore.getState().hydrate().catch(() => undefined);
       for (const spaceId of useSpacesStore.getState().spaces.keys()) refreshSpace(spaceId);
     } else if (event.type === 'space-queue-stream') {
       refreshSpace(event.spaceId);
-    } else if (event.type === 'openchamber:auto-review.updated') {
+    } else if (event.type === 'ling:auto-review.updated') {
       applyAutoReviewUpdatedEvent(event, runtimeKey);
     }
   });

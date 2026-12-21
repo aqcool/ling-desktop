@@ -3,16 +3,6 @@ import { holdLayoutTransition, prefersReducedMotion } from '@/lib/layoutAnimatio
 import { PANEL_FLIGHT_TIMEOUT_MS, panelFrameLoop, panelOpacity, PanelSpring, panelSpringDuration } from '@/lib/motion/panelSpring';
 import { afterDelay } from '@/lib/timing/afterDelay';
 
-const resolveClosedPx = (closedSize: string): number => {
-  if (closedSize.endsWith('rem')) {
-    const doc = globalThis.document;
-    const rootFontSize = doc ? parseFloat(getComputedStyle(doc.documentElement).fontSize) || 16 : 16;
-    return parseFloat(closedSize) * rootFontSize;
-  }
-  const parsed = parseFloat(closedSize);
-  return Number.isFinite(parsed) ? parsed : 0;
-};
-
 interface UseContextPanelSpringParams {
   panelRef: React.RefObject<HTMLElement | null>;
   cardRef: React.RefObject<HTMLDivElement | null>;
@@ -22,7 +12,6 @@ interface UseContextPanelSpringParams {
   disabled: boolean;
   coverChanged: boolean;
   size: number;
-  closedSize: string;
   gutterSize: string;
   layoutAnimationMs: number;
   sizeFromDragRef: React.RefObject<boolean>;
@@ -44,7 +33,6 @@ export const useContextPanelSpring = ({
   disabled,
   coverChanged,
   size,
-  closedSize,
   gutterSize,
   layoutAnimationMs,
   sizeFromDragRef,
@@ -54,11 +42,9 @@ export const useContextPanelSpring = ({
   const stopFlightRef = React.useRef<(() => void) | null>(null);
   const cancelFlightTimerRef = React.useRef<(() => void) | null>(null);
   const releaseFlightHoldRef = React.useRef<(() => void) | null>(null);
-  const closedPxRef = React.useRef(0);
   const springMountedRef = React.useRef(false);
   const prevOpenRef = React.useRef(isOpen);
   const prevSizeRef = React.useRef(size);
-  const lastClosedSizeKeyRef = React.useRef<string | null>(null);
   const lastCardSizeCssRef = React.useRef<string | null>(null);
   const lastCardOpacityRef = React.useRef<string | null>(null);
 
@@ -96,11 +82,11 @@ export const useContextPanelSpring = ({
     const openPx = sizeSpring.value;
 
     if (closed >= 1) {
-      panel.style[property] = closedSize;
+      panel.style[property] = '0px';
     } else if (closed <= 0) {
       panel.style[property] = `min(${Math.round(openPx)}px, 100%)`;
     } else {
-      const px = closedPxRef.current + (openPx - closedPxRef.current) * (1 - closed);
+      const px = openPx * (1 - closed);
       panel.style[property] = `min(${px.toFixed(2)}px, 100%)`;
     }
 
@@ -115,7 +101,7 @@ export const useContextPanelSpring = ({
       lastCardOpacityRef.current = nextOpacity;
       card.style.opacity = nextOpacity;
     }
-  }, [cardRef, closedSize, gutterSize, isVertical, panelRef]);
+  }, [cardRef, gutterSize, isVertical, panelRef]);
 
   const snapForDragStart = React.useCallback((currentSize: number) => {
     stopFlight(true);
@@ -136,13 +122,13 @@ export const useContextPanelSpring = ({
     } else if (panel && card) {
       const property = isVertical ? 'height' : 'width';
       const nextCardSize = `calc(${finalSize}px - ${gutterSize})`;
-      panel.style[property] = closedSize;
+      panel.style[property] = '0px';
       card.style[property] = nextCardSize;
       card.style.opacity = '0';
       lastCardSizeCssRef.current = nextCardSize;
       lastCardOpacityRef.current = '0';
     }
-  }, [cardRef, closedSize, gutterSize, isVertical, panelRef, writeDragSize]);
+  }, [cardRef, gutterSize, isVertical, panelRef, writeDragSize]);
 
   React.useLayoutEffect(() => {
     if (disabled) return;
@@ -150,13 +136,8 @@ export const useContextPanelSpring = ({
     const card = cardRef.current;
     if (!panel || !card) return;
 
-    if (lastClosedSizeKeyRef.current !== closedSize) {
-      lastClosedSizeKeyRef.current = closedSize;
-      closedPxRef.current = resolveClosedPx(closedSize);
-    }
-    const closedPx = closedPxRef.current;
     if (!isVertical) {
-      panel.dataset.targetWidth = String(isOpen ? size : closedPx);
+      panel.dataset.targetWidth = String(isOpen ? size : 0);
     }
 
     if (!springMountedRef.current) {
@@ -207,10 +188,10 @@ export const useContextPanelSpring = ({
     if (openChanged) {
       if (isOpen) {
         sizeSpring.snap(size);
-        closedSpring.configure(panelSpringDuration(Math.abs(size - closedPx)), 0);
+        closedSpring.configure(panelSpringDuration(size), 0);
         closedSpring.set(0);
       } else {
-        closedSpring.configure(panelSpringDuration(Math.abs(sizeSpring.value - closedPx)), 0);
+        closedSpring.configure(panelSpringDuration(Math.abs(sizeSpring.value)), 0);
         closedSpring.set(100);
       }
     } else if (isOpen && sizeChanged) {
@@ -252,7 +233,7 @@ export const useContextPanelSpring = ({
       stopFlightRef.current?.();
       land();
     });
-  }, [cardRef, closedSize, coverChanged, disabled, isOpen, isResizing, isVertical, layoutAnimationMs, paintSpring, panelRef, size, sizeFromDragRef, stopFlight]);
+  }, [cardRef, coverChanged, disabled, isOpen, isResizing, isVertical, layoutAnimationMs, paintSpring, panelRef, size, sizeFromDragRef, stopFlight]);
 
   React.useEffect(() => () => stopFlight(true), [stopFlight]);
 

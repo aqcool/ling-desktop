@@ -24,8 +24,8 @@ import type { NodeWorkflowAgentsOptions } from '../node-self/workflow-agents.js'
 import { registerHubAgentGate, registerNodeSelfRoutes } from '../node-self/routes.js';
 import type { HubCaller } from '../node-self/routes.js';
 import { createSlotReservations } from '../node-self/slots.js';
-import { OpenChamberControlError } from '../openchamber-control/error.js';
-import type { MachineWork } from '../openchamber-control/remote-children.js';
+import { LingControlError } from '../ling-control/error.js';
+import type { MachineWork } from '../ling-control/remote-children.js';
 import { repositoryIdentityOfRemotes } from '../projects/repository-identity.js';
 import { getBearerTokenFromRequest } from '../ui-auth/ui-auth.js';
 import { createNodeStatusPublisher } from '../node-self/status-publisher.js';
@@ -33,9 +33,9 @@ import { createNodeStatusReader } from '../node-self/status.js';
 import { openMachineFilePayload } from '../node-self/file-seal.js';
 import type { RelayIdentity } from '../relay/identity.js';
 import { readOpenCodeCatalog } from '../small-model/client.js';
-import { isSessionNotFound } from '../openchamber-sessions/session-metadata-store.js';
-import type { SessionMetadata } from '../openchamber-sessions/session-metadata-store.js';
-import type { SessionClient } from '../openchamber-sessions/opencode-client-contract.js';
+import { isSessionNotFound } from '../ling-sessions/session-metadata-store.js';
+import type { SessionMetadata } from '../ling-sessions/session-metadata-store.js';
+import type { SessionClient } from '../ling-sessions/opencode-client-contract.js';
 import { createSpaceFetch } from '../spaces/space-fetch.js';
 import type { Application, ExpressFactory, Request, RequestHandler } from '../shared/http-contracts.js';
 import { readCappedText } from '../upstreams/event-sources.js';
@@ -197,10 +197,10 @@ export const machineWork: MachineWork = {
   route: (action, input, contextDirectory, options, here) => {
     if (active) return active.machineWork.route(action, input, contextDirectory, options, here);
     const target = z.object({ kind: z.string() }).safeParse(input.target).data?.kind;
-    if (MACHINE_ACTIONS.has(action) || (target !== undefined && target !== 'local')) return Promise.reject(new OpenChamberControlError(NO_MACHINES, 503));
+    if (MACHINE_ACTIONS.has(action) || (target !== undefined && target !== 'local')) return Promise.reject(new LingControlError(NO_MACHINES, 503));
     return here();
   },
-  reserveSlot: () => (active ? active.machineWork.reserveSlot() : Promise.reject(new OpenChamberControlError(NO_MACHINES, 503))),
+  reserveSlot: () => (active ? active.machineWork.reserveSlot() : Promise.reject(new LingControlError(NO_MACHINES, 503))),
 };
 
 export interface MachineTurnEnd {
@@ -285,8 +285,8 @@ export function createMachinesRuntime<Settings>({ dataDir, pendingWorkflowNodes,
     if (!serverId) throw new Error('This server has no identity yet; try again in a moment');
     return { serverId, label: readServerLabel(), version };
   };
-  const installSpec = () => process.env.OPENCHAMBER_NODE_INSTALL_SPEC?.trim() || `@openchamber/web@${version}`;
-  const relayClient = { appVersion: version, platform: process.env.OPENCHAMBER_RUNTIME || 'web', beforeDial: (route: RelayRoute) => extension?.beforeRelayDial?.(route) ?? Promise.resolve() };
+  const installSpec = () => process.env.LING_NODE_INSTALL_SPEC?.trim() || `@ling/web@${version}`;
+  const relayClient = { appVersion: version, platform: process.env.LING_RUNTIME || 'web', beforeDial: (route: RelayRoute) => extension?.beforeRelayDial?.(route) ?? Promise.resolve() };
   const host = createNodesHost({ registry, hubIdentity, controlDirectory: path.join(directory, 'ssh'), installSpec, relayClient, forward: desktopForward, isBlocked: areRemoteMachinesBlocked, satelliteView: (node, status) => satelliteRuntime.views(node, status) });
 
   const readModels = cached(MODELS_TTL_MS, async () => {
@@ -346,7 +346,7 @@ export function createMachinesRuntime<Settings>({ dataDir, pendingWorkflowNodes,
   const sessions = createNodeSessions({
     host, hubName: () => readServerLabel().replace(/\.local$/i, ''), readHubProjects: hubProjects.read, hubHolds, claimsStore: createClaimsStore({ directory }), project: projectSession,
     onListChange: (nodeId) => globalEventHub.injectEvent({
-      directory: 'global', nodeId, payload: { type: 'openchamber:node-stream', properties: { nodeId, state: 'list' } },
+      directory: 'global', nodeId, payload: { type: 'ling:node-stream', properties: { nodeId, state: 'list' } },
     }),
   });
   const dispatcher = createNodeDispatcher({
@@ -358,7 +358,7 @@ export function createMachinesRuntime<Settings>({ dataDir, pendingWorkflowNodes,
       tokenOf: host.tokenOf,
       want: host.want,
       requester: {
-        request: (nodeId, request) => host.request(nodeId, request.method === 'GET' && /^\/api\/(?:openchamber\/node\/status|version|session\/[^/?]+(?:\/(?:message|inbox))?)(?:\?|$)/.test(request.path)
+        request: (nodeId, request) => host.request(nodeId, request.method === 'GET' && /^\/api\/(?:ling\/node\/status|version|session\/[^/?]+(?:\/(?:message|inbox))?)(?:\?|$)/.test(request.path)
           ? { ...request, timeoutMs: NODE_SESSION_READ_TIMEOUT_MS } : request),
         hostFor: host.hostOf,
         close: () => undefined,
@@ -416,7 +416,7 @@ export function createMachinesRuntime<Settings>({ dataDir, pendingWorkflowNodes,
     askStatus: async (nodeId: string, timeoutMs: number) => {
       const live = host.liveOf(nodeId);
       if (live.reach !== 'online' || live.projects === null) return host.demandStatus(nodeId, timeoutMs);
-      const answer = await delegation.callJson(nodeId, { method: 'GET', path: '/api/openchamber/node/status', timeoutMs });
+      const answer = await delegation.callJson(nodeId, { method: 'GET', path: '/api/ling/node/status', timeoutMs });
       return host.acceptStatus(nodeId, answer) ? host.liveOf(nodeId).status : null;
     },
     local: async () => {
@@ -484,7 +484,7 @@ export function createMachinesRuntime<Settings>({ dataDir, pendingWorkflowNodes,
     const payload: JsonValue = JSON.parse(await readCappedText(answer.body, MAX_METADATA_BYTES));
     return isJsonObject(payload) ? { metadata: payload.metadata ?? null, conflict: payload.conflict === true } : { metadata: null, conflict: false };
   };
-  const metadataPath = (sessionId: string) => `/api/openchamber/sessions/${encodeURIComponent(sessionId)}/metadata`;
+  const metadataPath = (sessionId: string) => `/api/ling/sessions/${encodeURIComponent(sessionId)}/metadata`;
   const readNodeMetadata = async (nodeId: string, sessionId: string) => (await nodeMetadataJson(nodeId, metadataPath(sessionId))).metadata;
 
   const markNode = async (nodeId: string, sessionId: string, messageId: string, turnId: string) => deliverOnRemote({
@@ -526,7 +526,7 @@ export function createMachinesRuntime<Settings>({ dataDir, pendingWorkflowNodes,
       return issued?.client?.clientKind === HUB_CLIENT_KIND ? { hubServerId: issued.hubServerId ?? null } : null;
     },
     marksHub: (method, pathname) => admittedSessionOf(method, pathname) !== null || isMachineSignInRoute(method, pathname) || isProviderToggle(method, pathname)
-      || /^\/api\/(?:browser-control\/|openchamber\/secret\/)/i.test(pathname)
+      || /^\/api\/(?:browser-control\/|ling\/secret\/)/i.test(pathname)
       || /^\/api\/routing(?:\/|$)/i.test(pathname)
       || /^\/api\/quota\/(?:credentials(?:\/|$)|[^/]+\/(?:gift-reset|limit-resets?)(?:\/|$))/i.test(pathname)
       || /^\/api\/config\/plugins(?:\/|$)/i.test(pathname)
@@ -585,11 +585,11 @@ export function createMachinesRuntime<Settings>({ dataDir, pendingWorkflowNodes,
   };
 
   let workflowAgents: ReturnType<typeof registerNodeWorkflowAgents> | undefined;
-  const registerRoutes = (app: Application, express: ExpressFactory, tunnelScope: { classifyRequestScope: (req: Request) => string }, workflow: Pick<NodeWorkflowAgentsOptions, 'sessions' | 'schemaEnabled' | 'holdAnswer' | 'poolMailbox'>) => {
+  const registerRoutes = (app: Application, express: ExpressFactory, tunnelScope: { classifyRequestScope: (req: Request) => string }, workflow: Pick<NodeWorkflowAgentsOptions, 'sessions' | 'schemaEnabled' | 'holdAnswer' | 'squadMailbox'>) => {
     const agentsOffFor = async (req: Request) => (await clientOf(req))?.client?.agentsOff;
     registerHubAgentGate(app, agentsOffFor, express);
     workflowAgents = registerNodeWorkflowAgents(app, { ...workflow, dataDir, hubOf: hubCallerOf, agentsOff: agentsOffFor, outbox: () => outbox, reserveSlot });
-    registerNodeSelfRoutes(app, { readStatus: status.read, readProjects: projects, readSidebar: async () => nodeSidebarOf(await readSettings({ surface: process.env.OPENCHAMBER_RUNTIME === 'desktop' ? 'desktop' : 'web' })), isActiveClientToken: async (token, req) => Boolean(await authenticateClientToken(token, req)), hubOf: hubCallerOf, agentsOff: agentsOffFor, outbox, writeSlotSetting });
+    registerNodeSelfRoutes(app, { readStatus: status.read, readProjects: projects, readSidebar: async () => nodeSidebarOf(await readSettings({ surface: process.env.LING_RUNTIME === 'desktop' ? 'desktop' : 'web' })), isActiveClientToken: async (token, req) => Boolean(await authenticateClientToken(token, req)), hubOf: hubCallerOf, agentsOff: agentsOffFor, outbox, writeSlotSetting });
     registerNodesRoutes(app, {
       express,
       getHost: () => (areRemoteMachinesBlocked() ? null : host),
@@ -597,7 +597,7 @@ export function createMachinesRuntime<Settings>({ dataDir, pendingWorkflowNodes,
       previews,
       domainPreviews,
       isHubCaller: async (req) => urlTokenClientOf(req)?.client?.clientKind === HUB_CLIENT_KIND || Boolean(await noTransit.identify(req)),
-      setSlots: async (nodeId, total) => { await delegation.callJson(nodeId, { method: 'PUT', path: '/api/openchamber/node/slots', body: { total }, timeoutMs: METADATA_TIMEOUT_MS }); },
+      setSlots: async (nodeId, total) => { await delegation.callJson(nodeId, { method: 'PUT', path: '/api/ling/node/slots', body: { total }, timeoutMs: METADATA_TIMEOUT_MS }); },
       chooseAuto,
       localName: readServerLabel,
       renewAccountNode: extension?.renewAccountNode,

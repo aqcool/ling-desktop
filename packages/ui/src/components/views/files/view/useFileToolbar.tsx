@@ -61,7 +61,7 @@ export function useFileToolbar({ fileAssets, draft, fileKinds, canvasState, view
   const clipboard = useFileClipboard({ fileDocument, fileKinds, t });
 
 
-  const renderFileToolbar = () => {
+  const renderFileToolbar = (fileTabs?: React.ReactNode) => {
     if (!selectedFile) {
       return null;
     }
@@ -90,7 +90,7 @@ export function useFileToolbar({ fileAssets, draft, fileKinds, canvasState, view
     } : null;
 
     const copyPathLabel = t('filesView.editor.copyFilePathTitle', { path: displaySelectedPath });
-    const showsPathLabel = Boolean(displaySelectedPath) && !isMobile;
+    const showsPathLabel = !fileTabs && Boolean(displaySelectedPath) && !isMobile;
     const pathLabelCopies = showsPathLabel && canCopyPath;
     const commentAction: ToolbarAction = {
       id: 'comment-on-file',
@@ -114,8 +114,8 @@ export function useFileToolbar({ fileAssets, draft, fileKinds, canvasState, view
     const { status } = renderFileSaveStatus({ canvasState, diagram, draft, fileKinds, fileSaving, saveButtons, viewModes, saveShortcut, t });
     return (
       <ActionToolbar
-        className="flex-1"
-        start={renderFileToolbarPath({ clipboard, fileKinds, copyPathLabel, pathLabelCopies, showsPathLabel })}
+        className={fileTabs ? 'flex-1 gap-1 [&>div:first-child]:min-w-20' : 'flex-1'}
+        start={fileTabs ?? renderFileToolbarPath({ clipboard, fileKinds, copyPathLabel, pathLabelCopies, showsPathLabel })}
         status={status}
         inline={hasSourceEditor ? (
           <GoToLineDialog

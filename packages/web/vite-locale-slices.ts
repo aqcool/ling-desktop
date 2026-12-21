@@ -57,7 +57,7 @@ export const sliceLocale = (code: string, id: string): string | null => {
 
 export const localeSlicesPlugins = (): Plugin[] => [
   {
-    name: 'openchamber-i18n-locale-slices:resolve',
+    name: 'ling-i18n-locale-slices:resolve',
     enforce: 'pre',
     async resolveId(source, importer, options) {
       if (!importer || !source.includes('.i18n')) return null;
@@ -69,7 +69,7 @@ export const localeSlicesPlugins = (): Plugin[] => [
     },
   },
   {
-    name: 'openchamber-i18n-locale-slices:slice',
+    name: 'ling-i18n-locale-slices:slice',
     enforce: 'post',
     transform(code, id) {
       const sliced = sliceLocale(code, id);

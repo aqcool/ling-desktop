@@ -6,14 +6,14 @@ import { phoneAccountApiUrl } from '@/lib/account/phoneAccountSwitch';
 import { getClientPlatform } from '@/lib/platform';
 import type { ApnsTokenPayload } from '@/lib/api/push';
 import { useUIStore } from '@/stores/useUIStore';
-import { accountActions, useOpenChamberAccountStore } from '@/stores/useOpenChamberAccountStore';
+import { accountActions, useLingAccountStore } from '@/stores/useLingAccountStore';
 
 import { MOBILE_CONNECTIONS_CHANGED_EVENT } from './mobileConnections';
 import { loadStoredPushToken, nativePushHasTarget, syncPushTokenToSavedConnections } from './mobilePushTokens';
 
 const getApnsEnvironment = (): 'sandbox' | 'production' | undefined => {
   if (typeof window === 'undefined') return undefined;
-  const env = (window as typeof window & { __OPENCHAMBER_APNS_ENV__?: string }).__OPENCHAMBER_APNS_ENV__;
+  const env = (window as typeof window & { __LING_APNS_ENV__?: string }).__LING_APNS_ENV__;
   if (env === 'development') return 'sandbox';
   if (env === 'production') return 'production';
   return undefined;
@@ -23,7 +23,7 @@ const PUSH_KEY_PATTERN = /^[A-Za-z0-9+/]{43}=$/;
 
 declare global {
   interface Window {
-    __OPENCHAMBER_PUSH_KEY__?: string;
+    __LING_PUSH_KEY__?: string;
   }
 }
 
@@ -34,7 +34,7 @@ interface PushKeyPlugin {
 const PushKey = registerPlugin<PushKeyPlugin>('PushKey');
 
 const getPushKey = async (): Promise<string | undefined> => {
-  const injected = window.__OPENCHAMBER_PUSH_KEY__;
+  const injected = window.__LING_PUSH_KEY__;
   if (injected && PUSH_KEY_PATTERN.test(injected)) return injected;
   const key = await PushKey.get().then((result) => result.key).catch(() => undefined);
   return key && PUSH_KEY_PATTERN.test(key) ? key : undefined;
@@ -48,7 +48,7 @@ const isNativePushPlatform = (): boolean => {
 };
 
 export const useNativePushRegistration = (options: { enabled: boolean }): void => {
-  const signedIn = useOpenChamberAccountStore((state) => state.status?.available === true && state.status.accounts.length > 0);
+  const signedIn = useLingAccountStore((state) => state.status?.available === true && state.status.accounts.length > 0);
   const enabled = options.enabled || signedIn;
   const nativeNotificationsEnabled = useUIStore((state) => state.nativeNotificationsEnabled);
   const lastTokenRef = React.useRef<string | null>(null);

@@ -14,8 +14,8 @@ import {
   requestedGuestCapabilities,
   serviceProvides,
   trackerProviderTimeoutMs,
-} from '@openchamber/sdk';
-import { trackerProviderSchemasV1 as schemas } from '@openchamber/sdk/schemas';
+} from '@ling/sdk';
+import { trackerProviderSchemasV1 as schemas } from '@ling/sdk/schemas';
 
 import { GuestOAuthError } from '../guests/oauth.js';
 import { proxyGuestServiceRequest, SERVICE_READY_TIMEOUT_MS } from '../guests/service.js';
@@ -27,7 +27,7 @@ import { TrackerRouteError, routeError } from './route-error.js';
 import { createSessionStatusRuntime } from './session-status-runtime.js';
 import { buildSessionOpenUrl, buildSessionStatusComment, isPublicSessionOrigin, readSessionOrigin } from './session-origin.js';
 import { z } from 'zod';
-import type { TrackerProviderHealth, TrackerProviderInputs, TrackerProviderMethod } from '@openchamber/sdk';
+import type { TrackerProviderHealth, TrackerProviderInputs, TrackerProviderMethod } from '@ling/sdk';
 import type { GuestRecord } from '../guests/contracts.js';
 import type { createOutboundHandles } from '../source-control/outbound-handles.js';
 import type { createTrackerAccounts, StoredTracker, StoredTrackerAccount, TrackerCredential } from './extension-accounts.js';

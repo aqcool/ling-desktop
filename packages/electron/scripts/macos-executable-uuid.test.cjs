@@ -28,7 +28,7 @@ const machO = () => {
 const withExecutable = (contents, run) => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'oc-executable-uuid-'));
   try {
-    const executablePath = path.join(directory, 'OpenChamber');
+    const executablePath = path.join(directory, 'Ling');
     fs.writeFileSync(executablePath, contents);
     run(executablePath);
   } finally {
@@ -39,10 +39,10 @@ const withExecutable = (contents, run) => {
 test('replaces only the UUID, with one derived from the appId', () => {
   const original = machO();
   withExecutable(original, (executablePath) => {
-    setExecutableUuid(executablePath, 'dev.openchamber.desktop');
+    setExecutableUuid(executablePath, 'com.aqcool.ling');
     const patched = fs.readFileSync(executablePath);
     const uuidOffset = 32 + 72 + 8;
-    assert.deepEqual(patched.subarray(uuidOffset, uuidOffset + 16), deriveExecutableUuid('dev.openchamber.desktop'));
+    assert.deepEqual(patched.subarray(uuidOffset, uuidOffset + 16), deriveExecutableUuid('com.aqcool.ling'));
     assert.notDeepEqual(patched.subarray(uuidOffset, uuidOffset + 16), STOCK_UUID);
     assert.deepEqual(patched.subarray(0, uuidOffset), original.subarray(0, uuidOffset));
     assert.deepEqual(patched.subarray(uuidOffset + 16), original.subarray(uuidOffset + 16));
@@ -50,17 +50,17 @@ test('replaces only the UUID, with one derived from the appId', () => {
 });
 
 test('the UUID is stable for an appId and differs between appIds', () => {
-  assert.deepEqual(deriveExecutableUuid('dev.openchamber.desktop'), deriveExecutableUuid('dev.openchamber.desktop'));
-  assert.notDeepEqual(deriveExecutableUuid('dev.openchamber.desktop'), deriveExecutableUuid('dev.openchamber.desktop.canary'));
+  assert.deepEqual(deriveExecutableUuid('com.aqcool.ling'), deriveExecutableUuid('com.aqcool.ling'));
+  assert.notDeepEqual(deriveExecutableUuid('com.aqcool.ling'), deriveExecutableUuid('com.aqcool.ling.canary'));
 });
 
 test('an executable it cannot patch fails the build', () => {
   withExecutable(Buffer.from('#!/bin/sh\n'), (executablePath) => {
-    assert.throws(() => setExecutableUuid(executablePath, 'dev.openchamber.desktop'), /thin 64-bit/);
+    assert.throws(() => setExecutableUuid(executablePath, 'com.aqcool.ling'), /thin 64-bit/);
   });
   const withoutUuid = machO();
   withoutUuid.writeUInt32LE(1, 16);
   withExecutable(withoutUuid, (executablePath) => {
-    assert.throws(() => setExecutableUuid(executablePath, 'dev.openchamber.desktop'), /no LC_UUID/);
+    assert.throws(() => setExecutableUuid(executablePath, 'com.aqcool.ling'), /no LC_UUID/);
   });
 });

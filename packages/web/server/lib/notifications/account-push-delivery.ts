@@ -3,8 +3,8 @@ import { z } from 'zod';
 import { sealPushContentV2 } from './push-seal.js';
 import type { PushContent } from './push-seal.js';
 import type { JsonValue } from './contracts.js';
-import type { AccountPush, AccountPushTargets } from '../openchamber-account/push.js';
-import type { AccountPushDevice, AccountPushNotification } from '../openchamber-account/api-client.js';
+import type { AccountPush, AccountPushTargets } from '../ling-account/push.js';
+import type { AccountPushDevice, AccountPushNotification } from '../ling-account/api-client.js';
 
 type AccountPushClearRequest = Parameters<AccountPush['clear']>[0];
 

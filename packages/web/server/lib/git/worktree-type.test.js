@@ -6,7 +6,7 @@ import { GIT_COMMON_DIR_ARGS, GIT_DIR_ARGS, isLinkedWorktreeAnswer, readIsLinked
 
 const tempDirs = [];
 const createTempDir = () => {
-  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-worktree-type-')));
+  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ling-worktree-type-')));
   tempDirs.push(dir);
   return dir;
 };

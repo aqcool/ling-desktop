@@ -93,7 +93,7 @@ export const createDarwinManagedProcessRecovery = (helper: string, readProcess =
     const ipv4 = (worker.families & 1) && ['localhost', '127.0.0.1', '0.0.0.0'].includes(bindHost);
     const ipv6 = (worker.families & 2) && ['localhost', '::1', '[::1]', '::', '[::]'].includes(bindHost);
     if (!ipv4 && !ipv6) throw new Error('Could not verify the surviving macOS OpenCode listener');
-    if (!worker.env.OPENCODE_PASSWORD || !worker.env.OPENCHAMBER_MANAGED_USER_ENV_KEYS) {
+    if (!worker.env.OPENCODE_PASSWORD || !worker.env.LING_MANAGED_USER_ENV_KEYS) {
       throw new Error('Could not read the surviving macOS OpenCode launch environment');
     }
     return { env: worker.env, origin: `http://${ipv4 ? '127.0.0.1' : '[::1]'}:${port}` };

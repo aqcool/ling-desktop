@@ -10,7 +10,7 @@ const gutterTargetOf = (argument: LineCommentArgument | undefined): { uri: vscod
     if (!argument || argument instanceof vscode.Uri) return undefined;
     const { uri, lineNumber } = argument;
     if (uri && Number.isInteger(lineNumber) && lineNumber >= 1) return { uri, lineNumber };
-    console.warn('[openchamber] addLineComment: no usable line number in the command argument', argument);
+    console.warn('[ling] addLineComment: no usable line number in the command argument', argument);
     return undefined;
 };
 
@@ -25,14 +25,14 @@ const commentTargetOf = async (argument: LineCommentArgument | undefined): Promi
 };
 
 export const registerAddLineCommentCommand = (threads: InlineCommentThreads): vscode.Disposable =>
-    vscode.commands.registerCommand('openchamber.addLineComment', async (argument?: LineCommentArgument) => {
+    vscode.commands.registerCommand('ling.addLineComment', async (argument?: LineCommentArgument) => {
         const target = await commentTargetOf(argument);
         if (!target) {
-            vscode.window.showWarningMessage(t('OpenChamber [Add Comment]: No active editor'));
+            vscode.window.showWarningMessage(t('ling [Add Comment]: No active editor'));
             return;
         }
         if (!threads.canCommentOn(target.uri)) {
-            vscode.window.showWarningMessage(t('OpenChamber [Add Comment]: File is outside the workspace'));
+            vscode.window.showWarningMessage(t('ling [Add Comment]: File is outside the workspace'));
             return;
         }
         if (writesInChatComposer()) await threads.composeInChat(target.uri, target.range);

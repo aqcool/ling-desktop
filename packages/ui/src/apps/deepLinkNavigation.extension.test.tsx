@@ -64,7 +64,7 @@ beforeEach(async () => {
     originals.set(key, Object.getOwnPropertyDescriptor(globalThis, key));
     Object.defineProperty(globalThis, key, { configurable: true, value });
   }
-  window.__OPENCHAMBER_SURFACE__ = 'mobile';
+  window.__LING_SURFACE__ = 'mobile';
   const runtimeKey = getRuntimeKey();
   useGuestsStore.getState().resetForRuntimeSwitch(runtimeKey);
   useGuestsStore.getState().replaceCatalog([
@@ -93,7 +93,7 @@ afterEach(async () => {
   await dom.happyDOM.close();
 });
 
-const tap = (id: string) => act(async () => { openDeepLinkUrl(`openchamber://extension/${id}`); });
+const tap = (id: string) => act(async () => { openDeepLinkUrl(`ling://extension/${id}`); });
 const screen = () => {
   const main = host.querySelector('main');
   return { settings: main?.getAttribute('data-settings'), workspace: main?.getAttribute('data-workspace'), page: useUIStore.getState().openGuestPageId };

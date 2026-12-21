@@ -45,12 +45,12 @@ jobs:
 
       - name: Evaluate the flake's outputs
         run: |
-          nix eval --raw .#openchamber.drvPath
-          nix eval --raw .#openchamber-desktop.drvPath
+          nix eval --raw .#ling.drvPath
+          nix eval --raw .#ling-desktop.drvPath
           nix eval --raw .#opencode-cli.drvPath
-          nix eval --raw .#openchamber.bunDeps.drvPath
+          nix eval --raw .#ling.bunDeps.drvPath
           nix eval --raw .#opencode-cli.node_modules.drvPath
           nix flake check --no-build
 
       - name: Build server and desktop
-        run: nix build --no-link -L .#openchamber .#openchamber-desktop
+        run: nix build --no-link -L .#ling .#ling-desktop

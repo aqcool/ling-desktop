@@ -330,7 +330,7 @@ test('a sticky header keeps the file tile when an expanded citation is below its
 });
 
 test('a terminal context and inline repository reference match ChatMessage', async () => {
-    const link = 'https://github.com/openchamber/openchamber/pull/74';
+    const link = 'https://github.com/ling/ling/pull/74';
     const { native } = await compare(input([
         contextPart({ kind: 'terminal', terminalId: 'terminal', terminalLabel: 'Shell', startLine: 2, endLine: 3, output: 'done' }),
         text(`Please read ${link}.`),
@@ -344,7 +344,7 @@ test('a terminal context and inline repository reference match ChatMessage', asy
 test('skill, session and agent mentions match ChatMessage', async () => {
     useSkillsStore.setState({ skills: [{ id: 'review', name: 'review', scope: 'user', source: 'agents', path: '/tmp/SKILL.md' }] });
     const { native } = await compare(input([
-        text('@plan asks $review, then openchamber://session/ses_example.'),
+        text('@plan asks $review, then ling://session/ses_example.'),
         { ...record, id: 'agent', type: 'agent', name: 'plan' },
         contextPart({ kind: 'session', sessionId: 'ses_example', title: 'Source session' }),
     ]));
@@ -357,15 +357,15 @@ test('Markdown preserves attachment, reference, skill, agent and session chips w
     await loadMarkdownRendererModule();
     useUIStore.setState({ userMessageRenderingMode: 'markdown' });
     useSkillsStore.setState({ skills: [{ id: 'review', name: 'review', scope: 'user', source: 'agents', path: '/tmp/SKILL.md' }] });
-    const link = 'https://github.com/openchamber/openchamber/pull/74';
+    const link = 'https://github.com/ling/ling/pull/74';
     const { native, react } = await compare(input([
-        text(`@plan asks $review, then openchamber://session/ses_example. See [note.txt] and ${link}.`),
+        text(`@plan asks $review, then ling://session/ses_example. See [note.txt] and ${link}.`),
         { ...record, id: 'agent', type: 'agent', name: 'plan' },
         ...attachments,
         contextPart({ kind: 'session', sessionId: 'ses_example', title: 'Source session' }),
         contextPart({ kind: 'change-request', provider: 'github', number: 74, url: link, title: 'A reference', sourceLinks: [link] }, 'issue'),
     ]));
-    expect(native.querySelector('[data-openchamber-agent-mention]')?.textContent).toBe('@plan');
+    expect(native.querySelector('[data-ling-agent-mention]')?.textContent).toBe('@plan');
     expect(native.querySelector('[data-skill-name="review"]')?.textContent).toBe('review');
     for (const frame of [native, react]) {
         expect(frame.querySelector('[data-attachment-open="note.txt"]')).not.toBeNull();
@@ -376,7 +376,7 @@ test('Markdown preserves attachment, reference, skill, agent and session chips w
 });
 
 test('mobile prompt and its sheet trigger match ChatMessage', async () => {
-    window.__OPENCHAMBER_SURFACE__ = 'mobile';
+    window.__LING_SURFACE__ = 'mobile';
     const { native } = await compare(input([text('Sent from mobile.')]));
     expect(native.querySelector('[data-message-id]')?.classList.contains('pt-2')).toBe(true);
     expect(native.querySelectorAll('[data-user-message-actions] button')).toHaveLength(1);
@@ -393,7 +393,7 @@ test('a touch tablet uses the sheet trigger at desktop row height', async () => 
 
 test('prompt origin link matches ChatMessage', async () => {
     const { native } = await compare(input([text('A prompt from another session.')], {
-        metadata: { openchamber: { promptedBy: { sessionID: 'ses_source', title: 'Source session' } } },
+        metadata: { ling: { promptedBy: { sessionID: 'ses_source', title: 'Source session' } } },
     }));
     expect(native.querySelector('button[title="Source session"]')?.getAttribute('dir')).toBe('auto');
 });
@@ -458,7 +458,7 @@ test('show more dispatches row-expand while still clamped; the expanded DOM matc
 });
 
 test('an expanded desktop prompt is expanded before a rebuilt row is measured', async () => {
-    Object.defineProperty(window, '__OPENCHAMBER_ELECTRON__', { configurable: true, value: { runtime: 'electron' } });
+    Object.defineProperty(window, '__LING_ELECTRON__', { configurable: true, value: { runtime: 'electron' } });
     const value = input([text(longPrompt)], { id: 'desktop-rebuilt-prompt' });
     const { native } = await mount(value);
     const body = native.querySelector<HTMLElement>('.typography-markdown-body')!;
@@ -531,7 +531,7 @@ test('copy writes the exact same text as ChatMessage and displays its copied mar
 
 test('plain prompts and prompt origins mount no idle row islands', async () => {
     const { native, react, hub } = await mount(input([text('Prompt')], {
-        metadata: { openchamber: { promptedBy: { sessionID: 'ses_source', title: 'Source session' } } },
+        metadata: { ling: { promptedBy: { sessionID: 'ses_source', title: 'Source session' } } },
     }));
     expect(native.querySelector('button[title="Source session"]')?.textContent).toBe('Source session');
     expect(hub.getSnapshot()).toHaveLength(0);
@@ -641,7 +641,7 @@ test('Mini Chat anchors the attachment-only rewind menu to the arrow and dismiss
 });
 
 test('mobile More opens one sheet overlay and releases it on selection', async () => {
-    window.__OPENCHAMBER_SURFACE__ = 'mobile';
+    window.__LING_SURFACE__ = 'mobile';
     const { native, hub } = await mount(input([text('Prompt')]));
     const trigger = native.querySelector<HTMLButtonElement>('[data-user-message-actions] button')!;
     await act(async () => { trigger.click(); });

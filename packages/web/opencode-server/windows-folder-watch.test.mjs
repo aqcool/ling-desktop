@@ -17,7 +17,7 @@ const withPatch = async (platform, run, original = fs.watch) => {
     await run();
   } finally {
     fs.watch = real;
-    delete globalThis.__openchamberHeadGuard;
+    delete globalThis.__lingHeadGuard;
     syncBuiltinESMExports();
   }
 };

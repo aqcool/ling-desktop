@@ -38,9 +38,9 @@ export const voiceKeysPatchSchema = z.object({
 
 export type VoiceKeysPatch = z.input<typeof voiceKeysPatchSchema>;
 
-const resolveDataDir = () => (process.env.OPENCHAMBER_DATA_DIR
-  ? path.resolve(process.env.OPENCHAMBER_DATA_DIR)
-  : path.join(os.homedir(), '.config', 'openchamber'));
+const resolveDataDir = () => (process.env.LING_DATA_DIR
+  ? path.resolve(process.env.LING_DATA_DIR)
+  : path.join(os.homedir(), '.config', 'ling'));
 
 const voiceKeysPath = () => path.join(resolveDataDir(), 'voice-keys.json');
 

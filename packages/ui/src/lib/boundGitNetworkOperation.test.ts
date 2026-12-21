@@ -254,7 +254,7 @@ describe('structured Git operation recovery', () => {
           planNetworkOperation: async () => { calls.push('plan'); return plan; },
           executeNetworkOperation: async (id) => {
             calls.push(`execute:${id}`);
-            const persisted = storage.getItem('openchamber.git.pending-operations.v1');
+            const persisted = storage.getItem('ling.git.pending-operations.v1');
             expect(persisted).toContain(plan.operationId);
             expect(persisted).not.toContain('https://');
             expect(persisted).not.toContain('192.168.1.20');
@@ -266,7 +266,7 @@ describe('structured Git operation recovery', () => {
       });
       expect(result.state).toBe('succeeded');
       expect(calls).toEqual(['plan', 'execute:operation-one']);
-      expect(storage.getItem('openchamber.git.pending-operations.v1')).toBe('{"version":1,"references":[]}');
+      expect(storage.getItem('ling.git.pending-operations.v1')).toBe('{"version":1,"references":[]}');
     });
   });
 
@@ -682,7 +682,7 @@ describe('explicit publication selection', () => {
         ...dependencies, selection, isCurrentVisit: () => visitCurrent,
         onOperation: (read) => reported.push(read.operation.state),
       });
-      const stored = () => storage.getItem('openchamber.git.pending-operations.v1');
+      const stored = () => storage.getItem('ling.git.pending-operations.v1');
       if (switchDuring === 'recording the plan') {
         await expect(operation).rejects.toThrow('stale-runtime');
         expect(stored()).toContain(pushPlan.operationId);

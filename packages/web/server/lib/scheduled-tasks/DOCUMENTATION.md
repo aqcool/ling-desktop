@@ -1,13 +1,13 @@
 # Scheduled Tasks module
 
-Server-owned scheduled task runtime and routes for OpenChamber-only automation.
+Server-owned scheduled task runtime and routes for ling-only automation.
 
 ## Scope
 
 - Per-project scheduled task persistence is owned by `packages/web/server/lib/projects/project-config.js`.
 - Markdown loop discovery/parsing is owned by `packages/web/server/lib/scheduled-tasks/loops.ts`.
 - Runtime orchestration and execution is owned by `packages/web/server/lib/scheduled-tasks/runtime.ts`.
-- This module is OpenChamber feature logic; it is intentionally separate from OpenCode proxy/runtime internals.
+- This module is ling feature logic; it is intentionally separate from OpenCode proxy/runtime internals.
 - The chats scope is owned by `packages/web/server/lib/scheduled-tasks/chats-scope.ts`.
 
 ## Invariants
@@ -43,7 +43,7 @@ Server-owned scheduled task runtime and routes for OpenChamber-only automation.
   that errors leaves it.
 - A prompt sent to an existing session names its task. Its text starts with
   `Scheduled task "<name>":` and its metadata is
-  `{ source: 'openchamber-schedule', schedule: { id, name } }`.
+  `{ source: 'ling-schedule', schedule: { id, name } }`.
 
 ## The check before a run
 
@@ -331,12 +331,12 @@ follow requests live exactly as long as the connection receiving their changes.
 Chats (sessions outside any project) can have scheduled tasks too. They are
 scheduled like one more project, with three differences:
 
-- **Identity.** The UI and the routes address the scope as `openchamber:chats`
+- **Identity.** The UI and the routes address the scope as `ling:chats`
   (the UI's `CHAT_DRAFT_PROJECT_ID`). A colon is not a valid Windows file name,
   so tasks are stored under the chats root's path id
   (`createProjectIdFromPath(<chats root>)`, the same id agent memory uses for
   chats). The service maps the public id to the storage id on the way in, and
-  `openchamber:scheduled-task-ran` events map it back on the way out.
+  `ling:scheduled-task-ran` events map it back on the way out.
 - **One new chat per run.** A project run works in the project path. A chats run
   creates `<chats root>/<yyyy-mm-dd>/session-<uuid>`, the layout the UI uses for
   a new chat, and starts the session there, so each run lands in the sidebar's
@@ -354,12 +354,12 @@ scheduled like one more project, with three differences:
   subdirectory session schedules for the project it belongs to; anything
   still unmatched fails as not-found.
 
-The chats root is `OPENCHAMBER_CHATS_DIR` (default `<config root>/chats`). The
+The chats root is `LING_CHATS_DIR` (default `<config root>/chats`). The
 VS Code extension has no chats, so its UI does not offer the scope.
 
 ## Cross-instance occurrence claiming
 
-Multiple OpenChamber server processes can share the same on-disk project config
+Multiple ling server processes can share the same on-disk project config
 (for example CLI `serve` on port 3000 and the Electron desktop server on port
 57123). Each process keeps its own timers, so without coordination a daily (or
 weekly / cron / once) slot would dispatch twice.
@@ -379,7 +379,7 @@ in shared project config under the project write lock:
   other project's tasks are still scheduled. Only `listProjects` failing
   aborts the sync as a whole. `syncProject` for one project still throws, so
   a route for that project reports the failure.
-- The sharing processes may run different OpenChamber versions. Normalization
+- The sharing processes may run different ling versions. Normalization
   keeps only the fields a build knows, so every writer persists tasks it did
   not change verbatim from disk and swaps only `state` onto a task whose state
   it updated; a task goes out normalized only when it was deliberately
@@ -542,7 +542,7 @@ reaches it on its next run without editing it. Each such run reads the run
 directory's model list first: a default model that list lacks or disables is
 skipped for the next one, and a thinking level the chosen model doesn't offer
 is dropped. A failed or empty read keeps the configured model, because only a
-catalog that was read proves a model gone. Auto is OpenChamber's routing
+catalog that was read proves a model gone. Auto is ling's routing
 choice and never in that list, so it passes the check and the run routes. An empty project or Chats level on
 the global model takes the global level. With nothing set, the session is
 created without a model or agent and OpenCode applies its own. A pinned value
@@ -782,7 +782,7 @@ dependencies lose redundant `typeof` checks.
 ### Why metadata fields remain unchecked
 
 The metadata store returns its loose schema result. Cleanup reads
-`openchamber.goal.status` through non-null property-access guards, including
+`ling.goal.status` through non-null property-access guards, including
 inherited fields and primitive property reads, without asserting a validated
 goal interface. Native errors use the control owner's unchecked field reader,
 which preserves inherited error properties and nullish fallback behavior.
@@ -802,7 +802,7 @@ retain the journal when absence cannot be confirmed.
   - Timer scheduling and queueing
   - Concurrency controls
   - Session create + prompt_async execution
-  - Emits OpenChamber task-run events
+  - Emits ling task-run events
 
 - `packages/web/server/lib/scheduled-tasks/loops.ts`
   - Discovery of `.agents/loops/*.md` (project scope, ancestors up to the worktree root) and `~/.agents/loops/*.md` (user scope)
@@ -814,7 +814,7 @@ retain the journal when absence cannot be confirmed.
   - Listing tasks reconciles loop files first, so opening the Scheduled Tasks UI discovers file additions, edits, and removals without a server restart
   - Loop-file endpoints toggle `enabled` in frontmatter or delete the authoritative markdown file, then reconcile the project
   - Manual run endpoint
-  - OpenChamber events SSE stream endpoint
+  - ling events SSE stream endpoint
 
 ## Loop file format
 
@@ -953,7 +953,7 @@ project write lock on every `syncProject` when the project path is known:
   here) or `outdated` (enabled, then the file changed); the UI explains the
   pause from it. The field is never stored.
 - **Agent tool and CLI.** `setEnabled` (behind `schedule.toggle` and
-  `openchamber schedule enable|disable`) changes a loop task the way the
+  `ling schedule enable|disable`) changes a loop task the way the
   Scheduled tasks checkbox does, through the loop file. It refuses (409) to
   enable a paused project-scope loop: the approval is the user's decision in
   Scheduled tasks, never an agent's or a script's. Disabling works for every
@@ -1030,11 +1030,11 @@ project write lock on every `syncProject` when the project path is known:
   - `PATCH /api/projects/:projectId/scheduled-tasks/:taskId/loop-file`
   - `DELETE /api/projects/:projectId/scheduled-tasks/:taskId/loop-file`
   - `POST /api/projects/:projectId/scheduled-tasks/:taskId/run`
-  - `GET /api/openchamber/scheduled-tasks/counts`
-  - `GET /api/openchamber/scheduled-tasks/status`
-  - `GET /api/openchamber/events`
+  - `GET /api/ling/scheduled-tasks/counts`
+  - `GET /api/ling/scheduled-tasks/status`
+  - `GET /api/ling/events`
 
-An idle `/api/openchamber/events` stream carries one `openchamber:heartbeat`
+An idle `/api/ling/events` stream carries one `ling:heartbeat`
 per interval. The client asks for the interval in the `heartbeat` query parameter
 (milliseconds), held between 15 s and 30 s; the UI asks for 25 s and a phone for
 30 s, two idle frames a minute instead of 2.4. A client that sends no
@@ -1042,6 +1042,6 @@ parameter, an older build or a space's reader in `space-events.ts`, keeps 25 s.
 The 30 s cap keeps a reverse proxy that closes idle connections at 60 s safe
 even when one heartbeat is late.
 
-The shared `/api/openchamber/events` stream also carries web notifications.
+The shared `/api/ling/events` stream also carries web notifications.
 Its connection ownership and browser capability flag stay unchanged. Delivery
 and duplicate handling are documented in `../notifications/DOCUMENTATION.md`.

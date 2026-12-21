@@ -4,7 +4,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { useI18n } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
-export type AutocompleteScope = 'user' | 'project' | 'opencode' | 'openchamber';
+export type AutocompleteScope = 'user' | 'project' | 'opencode' | 'ling';
 
 const SCOPE_TONE = {
   project: 'bg-[color-mix(in_srgb,var(--status-info)_12%,transparent)] text-[color-mix(in_srgb,var(--status-info)_70%,transparent)] border-[color-mix(in_srgb,var(--status-info)_24%,transparent)]',
@@ -16,7 +16,7 @@ const SCOPE_LABEL = {
   user: 'chat.autocomplete.scope.user',
   project: 'chat.autocomplete.scope.project',
   opencode: 'chat.autocomplete.scope.opencode',
-  openchamber: 'chat.autocomplete.scope.openchamber',
+  ling: 'chat.autocomplete.scope.ling',
 } as const;
 
 export function AutocompleteLoadingRow() {
@@ -44,7 +44,8 @@ export function AutocompleteRowDetail({ scope, extension, description }: {
       {label ? (
         <span
           className={cn(
-            'max-w-32 shrink-0 truncate rounded border px-1.5 py-1 text-[0.625rem] font-bold uppercase leading-none tracking-tight',
+            'max-w-32 shrink-0 truncate rounded border px-1.5 py-1 text-[0.625rem] font-bold leading-none tracking-tight',
+            (extension || scope !== 'ling') && 'uppercase',
             scope === 'project' ? SCOPE_TONE.project : scope === 'user' ? SCOPE_TONE.user : SCOPE_TONE.other,
           )}
         >

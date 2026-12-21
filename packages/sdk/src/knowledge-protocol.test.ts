@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
 
-import { OPENCHAMBER_SDK_CHANNEL } from './api-version.ts';
+import { LING_SDK_CHANNEL } from './api-version.ts';
 import { readHostMessage } from './contract.ts';
 import { guestMessageSchema, hostMessageSchema, parseGuestMessage } from './protocol.ts';
 
 test('knowledge messages carry project and plan ids, snapshots and markdown', () => {
-  const envelope = { channel: OPENCHAMBER_SDK_CHANNEL, v: 1 };
+  const envelope = { channel: LING_SDK_CHANNEL, v: 1 };
   const request = { ...envelope, type: 'knowledge-read-plan', id: 'r1', payload: { projectId: 'p1', planId: 'shared:plan.md' } };
   expect(guestMessageSchema.parse(request)).toEqual(request);
   expect(guestMessageSchema.safeParse({ ...request, payload: { ...request.payload, path: '/private' } }).success).toBe(false);

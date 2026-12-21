@@ -27,7 +27,7 @@ const mount = async (saved = new Map<string, string>(), existingOwner?: ReturnTy
   }));
   class TestWindow extends EventTarget {
     HTMLIFrameElement = class {};
-    __OPENCHAMBER_API_BASE_URL__ = 'https://runtime-a.example.com';
+    __LING_API_BASE_URL__ = 'https://runtime-a.example.com';
   }
   const runtimeWindow = new TestWindow();
   const document = Object.assign(new EventTarget(), { nodeType: 9, defaultView: runtimeWindow, activeElement: null });
@@ -116,9 +116,9 @@ const mount = async (saved = new Map<string, string>(), existingOwner?: ReturnTy
     setDirectory: async (next: string) => { directory = next; render(); await settle(); calls.length = 0; },
     setRuntime: async (next: string) => {
       act(() => {
-        runtimeWindow.dispatchEvent(new Event('openchamber:runtime-endpoint-will-change'));
-        runtimeWindow.__OPENCHAMBER_API_BASE_URL__ = next;
-        runtimeWindow.dispatchEvent(new Event('openchamber:runtime-endpoint-changed'));
+        runtimeWindow.dispatchEvent(new Event('ling:runtime-endpoint-will-change'));
+        runtimeWindow.__LING_API_BASE_URL__ = next;
+        runtimeWindow.dispatchEvent(new Event('ling:runtime-endpoint-changed'));
       });
       await settle();
       calls.length = 0;
@@ -126,9 +126,9 @@ const mount = async (saved = new Map<string, string>(), existingOwner?: ReturnTy
     online: () => act(async () => { runtimeWindow.dispatchEvent(new Event('online')); }),
     // Switches the server without waiting for checks in flight to end.
     switchRuntime: (next: string) => act(() => {
-      runtimeWindow.dispatchEvent(new Event('openchamber:runtime-endpoint-will-change'));
-      runtimeWindow.__OPENCHAMBER_API_BASE_URL__ = next;
-      runtimeWindow.dispatchEvent(new Event('openchamber:runtime-endpoint-changed'));
+      runtimeWindow.dispatchEvent(new Event('ling:runtime-endpoint-will-change'));
+      runtimeWindow.__LING_API_BASE_URL__ = next;
+      runtimeWindow.dispatchEvent(new Event('ling:runtime-endpoint-changed'));
     }),
   };
 };

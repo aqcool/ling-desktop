@@ -105,7 +105,7 @@ const withProcessDirectories = async (spawn: typeof nodeSpawn, listeners: DevSer
   const serverPids = new Set<number>();
   for (const line of (processes ?? '').split('\n')) {
     const match = /^\s*(\d+)\s+(.+)$/.exec(line);
-    if (match && /(?:^|[\s/])(?:(?:openchamber|opencode)\s+(?:serve|web)\b|(?:@openchamber\/web|openchamber\/packages\/web)\/(?:build\/)?bin\/cli\.js\s+serve\b|opencode-server\/serve\.mjs\b)/i.test(match[2] ?? '')) {
+    if (match && /(?:^|[\s/])(?:(?:ling|opencode)\s+(?:serve|web)\b|(?:@ling\/web|ling\/packages\/web)\/(?:build\/)?bin\/cli\.js\s+serve\b|opencode-server\/serve\.mjs\b)/i.test(match[2] ?? '')) {
       serverPids.add(Number(match[1]));
     }
   }

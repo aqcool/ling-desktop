@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-const MOBILE_LAST_TRANSPORT_STORAGE_KEY = 'openchamber.mobile.lastTransport.v1';
+const MOBILE_LAST_TRANSPORT_STORAGE_KEY = 'ling.mobile.lastTransport.v1';
 const lastTransportSchema = z.enum(['direct', 'relay']);
 type TransportKind = z.infer<typeof lastTransportSchema>;
 

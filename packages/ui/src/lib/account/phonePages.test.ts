@@ -23,7 +23,7 @@ import {
   type PageContext,
   type PageIdentity,
   type SignedHead,
-} from '@openchamber/account-core';
+} from '@ling/account-core';
 
 import type { JsonValue } from '@/lib/opencode/model';
 import { SharePageRequestError } from '@/lib/share-pages/api';

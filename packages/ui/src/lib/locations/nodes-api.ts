@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { runtimeFetch } from '@/lib/runtime-fetch';
 
-const nodesPath = '/api/openchamber/nodes';
+const nodesPath = '/api/ling/nodes';
 const routeKind = z.enum(['direct', 'ssh', 'relay']);
 const slots = z.object({
   total: z.number().int().positive(),
@@ -107,7 +107,7 @@ export function removeMachine(id: string) {
 }
 
 export function readThisMachine(signal: AbortSignal) {
-  return request('/api/openchamber/node/status', z.object({ name: z.string().optional(), slots }), { signal });
+  return request('/api/ling/node/status', z.object({ name: z.string().optional(), slots }), { signal });
 }
 
 const autoChoice = z.object({

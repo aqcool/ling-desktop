@@ -109,14 +109,14 @@ const SHOULD_DISPATCH_VSCODE_NOTIFICATIONS = isVSCodeRuntime()
 
 const dispatchVSCodeRuntimeNotificationEvent = (directory: string, payload: SyncEvent) => {
   if (!SHOULD_DISPATCH_VSCODE_NOTIFICATIONS || typeof window === "undefined") return
-  window.dispatchEvent(new CustomEvent("openchamber:vscode-notification-event", {
+  window.dispatchEvent(new CustomEvent("ling:vscode-notification-event", {
     detail: { directory, payload },
   }))
 }
 
 const dispatchOpenCodeUpdateAvailable = (payload: { version: string }) => {
   if (typeof window === "undefined") return
-  window.dispatchEvent(new CustomEvent("openchamber:opencode-update-available", { detail: payload }))
+  window.dispatchEvent(new CustomEvent("ling:opencode-update-available", { detail: payload }))
 }
 
 const followCurrentChatToArchive = (goneIds: ReadonlySet<string>): boolean => {
@@ -296,8 +296,8 @@ export function SyncProvider(props: {
         .finally(() => resyncing.delete(directory))
     }
 
-    window.addEventListener("openchamber:system-resume", onSystemResume)
-    return () => window.removeEventListener("openchamber:system-resume", onSystemResume)
+    window.addEventListener("ling:system-resume", onSystemResume)
+    return () => window.removeEventListener("ling:system-resume", onSystemResume)
   }, [childStores])
 
   useEffect(() => {

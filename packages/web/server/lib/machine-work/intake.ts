@@ -10,7 +10,7 @@ import { normalizeRepositoryUrl } from '../projects/repository-identity.js';
 import type { SessionProject } from '../projects/contracts.js';
 import type { Application, ExpressFactory, Request, Response } from '../shared/http-contracts.js';
 
-export const INTAKE_ROUTE = '/api/openchamber/node';
+export const INTAKE_ROUTE = '/api/ling/node';
 export const MAX_CARRIED_FILE_BYTES = 1024 * 1024;
 export const MAX_CARRIED_TOTAL_BYTES = 8 * 1024 * 1024;
 

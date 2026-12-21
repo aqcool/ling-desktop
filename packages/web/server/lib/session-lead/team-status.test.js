@@ -35,7 +35,7 @@ const start = async ({ rows = [], waits = [], pools = [], delegations = [], read
     listPools: () => [], readWatch: () => [], isQuiet: () => false,
     entries: () => all, complete: () => state.ready, ready: async () => state.ready, indexed: (id) => all.find((row) => row.id === id) ?? null,
     resolveSessionDirectory: async () => dataDir,
-    readSessionMetadata: async (id) => (id === owner ? { openchamber: { lead: { at: 1 } } } : {}),
+    readSessionMetadata: async (id) => (id === owner ? { ling: { lead: { at: 1 } } } : {}),
     buildOpenCodeUrl: (route) => `http://localhost${route}`, getOpenCodeAuthHeaders: () => ({}),
     listLeads: async () => [{ id: owner, directory: dataDir }], pendingRequests: () => ({}),
     readInstanceSettings: async () => ({ leadsAutoCompact: false }),
@@ -54,8 +54,8 @@ const start = async ({ rows = [], waits = [], pools = [], delegations = [], read
 const status = (sessionID, type) => ({ type: 'session.status', properties: { sessionID, status: { type } } });
 const busy = (id) => server.processPayload(status(id, 'busy'), dataDir);
 const report = (sessionID, state, { text = 'Result', origin, wait, id = `${sessionID}-${state}-${Date.now()}` } = {}) => server.recordReport(owner, id, {
-  text: `<openchamber-session sessionID="${sessionID}">\nStatus: ${state}\n${text}\n</openchamber-session>`,
-  metadata: { source: 'openchamber-session', sessionID, state: 'completed', status: state, origin, wait },
+  text: `<ling-session sessionID="${sessionID}">\nStatus: ${state}\n${text}\n</ling-session>`,
+  metadata: { source: 'ling-session', sessionID, state: 'completed', status: state, origin, wait },
 });
 const waitingEntry = (sessionId, ageMinutes, extra = {}) => ({
   id: `dispatch-${sessionId}`, parentSessionId: owner, sessionId, dispatchedAt: 1, follow: true,

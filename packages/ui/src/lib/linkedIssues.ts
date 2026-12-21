@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import type { Session } from '@/lib/opencode/model';
-import { isJsonValue, type JsonValue } from '@openchamber/sdk';
+import { isJsonValue, type JsonValue } from '@ling/sdk';
 import { getSessionMetadata, type SessionMetadataRecord } from './sessionReviewMetadata';
 import type { RepositoryUrlMatcher } from './source-control/repositoryUrlMatcher';
 import { formatChangeRequestReference } from './source-control/providers/terminology';
@@ -283,9 +283,9 @@ export const toStoredLinkedIssue = (entry: LinkedIssue): StoredLinkedIssue => (
 );
 
 export const getLinkedIssues = (session: Session | null | undefined): LinkedIssue[] => {
-  const openchamber = getSessionMetadata(session).openchamber;
-  if (!isRecord(openchamber) || !Array.isArray(openchamber.linked_issues)) return [];
-  return linkedIssueListSchema.parse(openchamber.linked_issues);
+  const ling = getSessionMetadata(session).ling;
+  if (!isRecord(ling) || !Array.isArray(ling.linked_issues)) return [];
+  return linkedIssueListSchema.parse(ling.linked_issues);
 };
 
 export type RepositoryThreadRef = {
@@ -444,17 +444,17 @@ export const withLinkedIssue = (
   issue: LinkedIssue,
   linked: boolean,
 ): SessionMetadataRecord => {
-  const openchamber = isRecord(metadata.openchamber) ? metadata.openchamber : {};
-  const current = Array.isArray(openchamber.linked_issues)
-    ? linkedIssueListSchema.parse(openchamber.linked_issues)
+  const ling = isRecord(metadata.ling) ? metadata.ling : {};
+  const current = Array.isArray(ling.linked_issues)
+    ? linkedIssueListSchema.parse(ling.linked_issues)
     : [];
   const withoutIssue = current.filter((entry) => !isSameLinkedEntry(entry, issue));
   const next = linked ? [...withoutIssue, issue] : withoutIssue;
 
   return {
     ...metadata,
-    openchamber: {
-      ...openchamber,
+    ling: {
+      ...ling,
       linked_issues: next.map(toStoredLinkedIssue),
     },
   };

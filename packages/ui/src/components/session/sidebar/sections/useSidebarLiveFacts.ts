@@ -10,7 +10,7 @@ import { useWorkflowActivityStore } from '@/sync/workflow-activity';
 import { useGlobalSessionsStore } from '@/stores/useGlobalSessionsStore';
 import { useProjectContextStore } from '@/stores/useProjectContextStore';
 import { runBackgroundNetworkTask } from '@/lib/background-network';
-import { subscribeOpenchamberEvents } from '@/lib/openchamberEvents';
+import { subscribeLingEvents } from '@/lib/lingEvents';
 import { resolveProjectContextId, type ProjectRef } from '@/lib/projectContextApi';
 import { nodeIdOfLocation } from '@/lib/locations/location';
 import { sidebarSectionReadsPlans } from '@/lib/sidebarSections';
@@ -103,7 +103,7 @@ export const useSidebarPlanSessions = (projects: readonly ProjectRef[]): Readonl
       const entry = store.entries[contextId];
       if (!entry || (!entry.plansLoaded && !entry.loading && (entry.loaded || !entry.error))) read(project, entry?.loaded === true);
     }
-    return subscribeOpenchamberEvents((event) => {
+    return subscribeLingEvents((event) => {
       if (event.type !== 'project-context-changed' || event.nodeId !== undefined) return;
       const project = byContextId.get(event.projectId);
       if (project) read(project, true);

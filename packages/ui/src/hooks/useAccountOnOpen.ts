@@ -1,7 +1,7 @@
 import React from 'react';
 
 import type { AccountSummary } from '@/lib/account/status';
-import { accountActions, connectAccountStore } from '@/stores/useOpenChamberAccountStore';
+import { accountActions, connectAccountStore } from '@/stores/useLingAccountStore';
 
 export function useAccountRefreshOnOpen(): void {
   React.useEffect(() => {

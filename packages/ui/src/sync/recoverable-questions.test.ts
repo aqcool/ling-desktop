@@ -431,7 +431,7 @@ describe("restarts and unknown states do not orphan", () => {
 
   test("a question whose tool call still waits stays unrecovered", () => {
     // A hard kill leaves the ask gone and the tool part running with no death
-    // record: indistinguishable from a turn another process owns (openchamber
+    // record: indistinguishable from a turn another process owns (ling
     // #4156), so it is neither shown nor tombstoned — a recorded death may
     // still settle it later.
     applyRecoverableQuestionEvents("/repo", [formCreated(questionForm("frm_1"))])
@@ -726,7 +726,7 @@ describe("a question deferred on send (#5391)", () => {
     expect(open(userMessage("ses_other", deferredAnswerMetadata("frm_1")))).toBe(1)
     expect(open(userMessage("ses_ask", deferredAnswerMetadata("frm_2")))).toBe(1)
     expect(open(userMessage("ses_ask", deferredAnswerMetadata("frm_1"), "synthetic"))).toBe(1)
-    expect(open(userMessage("ses_ask", { openchamber: { deferredAnswer: "frm_1" } }))).toBe(1)
+    expect(open(userMessage("ses_ask", { ling: { deferredAnswer: "frm_1" } }))).toBe(1)
     expect(open(userMessage("ses_ask"))).toBe(1)
   })
 

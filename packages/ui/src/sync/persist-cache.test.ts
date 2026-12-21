@@ -66,7 +66,7 @@ const hashCode = (value: string): string => {
 
 const legacySessionKey = (value: string): string => {
   const head = value.slice(0, 12).replace(/[^a-zA-Z0-9]/g, "_")
-  return `oc.dir.${head}.${hashCode(value)}.sessions`
+  return `ling.dir.${head}.${hashCode(value)}.sessions`
 }
 
 const session = (
@@ -103,7 +103,7 @@ afterEach(() => {
 
 describe("persisted directory sessions", () => {
   test("keeps one runtime-scoped startup snapshot for managed chats", async () => {
-    const chat = session(1, 2, "Chat", "/home/user/.config/openchamber/chats/2026-08-21/session-a")
+    const chat = session(1, 2, "Chat", "/home/user/.config/ling/chats/2026-08-21/session-a")
     persistManagedChatSessions([session(2, 3), chat])
     await waitForPersistence()
 
@@ -244,7 +244,7 @@ const fullSession = (index: number, updated: number, sessionDirectory = director
   outcome: "succeeded",
   time: { created: updated - 1000, updated, idle: updated },
   metadata: {
-    openchamber: {
+    ling: {
       work: { state: "open", openedAt: updated - 900, openedBy: "user" },
       assist: {
         recap: "Investigated why the sidebar paints only managed chats on launch. ".repeat(6),
@@ -293,7 +293,7 @@ describe("persisted session projection", () => {
     expect(cached).not.toHaveProperty("permissions")
     expect(cached).not.toHaveProperty("tokens")
     expect(cached).not.toHaveProperty("cost")
-    expect(cached?.metadata).toEqual({ openchamber: { work: { state: "open", openedAt: 999_100, openedBy: "user" } } })
+    expect(cached?.metadata).toEqual({ ling: { work: { state: "open", openedAt: 999_100, openedBy: "user" } } })
     expect(cached?.model).toEqual(sessions[0]?.model)
   })
 
@@ -341,12 +341,12 @@ describe("persisted global session snapshot", () => {
     expect(ids.has("ses_999")).toBe(true)
     expect(ids.has(oldParent.id)).toBe(true)
     expect(seeded).toHaveLength(201)
-    const written = [...storage.values.entries()].find(([key]) => key.startsWith("oc.global-sessions."))?.[1] ?? ""
+    const written = [...storage.values.entries()].find(([key]) => key.startsWith("ling.global-sessions."))?.[1] ?? ""
     console.info(`[persist-cache] global snapshot of 200 sessions: ${written.length} chars`)
   })
 
   test("leaves out archived sessions and managed chats", async () => {
-    const chat = fullSession(1, 5, "/home/user/.config/openchamber/chats/2026-08-21/session-a")
+    const chat = fullSession(1, 5, "/home/user/.config/ling/chats/2026-08-21/session-a")
     const archived = { ...fullSession(2, 6), time: { created: 1, updated: 6, archived: 7 } }
     persistGlobalSessionSnapshot([chat, archived, fullSession(3, 7, "/repo-worktree")])
     await waitForPersistence()
@@ -367,7 +367,7 @@ describe("persisted global session snapshot", () => {
   test("drops a corrupt snapshot", async () => {
     persistGlobalSessionSnapshot([fullSession(1, 1)])
     await waitForPersistence()
-    const key = [...storage.values.keys()].find((item) => item.startsWith("oc.global-sessions.")) ?? ""
+    const key = [...storage.values.keys()].find((item) => item.startsWith("ling.global-sessions.")) ?? ""
 
     storage.setItem(key, "{not json")
     expect(readGlobalSessionSnapshot()).toEqual([])
@@ -434,7 +434,7 @@ describe("persisted global session snapshot", () => {
 
   test("trims the sidebar's rows among the records each cache holds, so chats above the projects do not crowd them out", async () => {
     storage.maxValueLength = 30_000
-    const root = "/home/user/.config/openchamber/chats/2026-08-21"
+    const root = "/home/user/.config/ling/chats/2026-08-21"
     const chats = Array.from({ length: 200 }, (_, index) => fullSession(index + 1, index + 1, `${root}/session-${index}`))
     const projectRows = Array.from({ length: 200 }, (_, index) => fullSession(index + 500, index + 500, `/repo-${index % 5}`))
     setSidebarRetainedSessionIds([...chats, ...projectRows].map((item) => item.id))
@@ -446,7 +446,7 @@ describe("persisted global session snapshot", () => {
   })
 
   test("keeps a chat the sidebar shows in the chats cache beyond the newest 50", async () => {
-    const root = "/home/user/.config/openchamber/chats/2026-08-21"
+    const root = "/home/user/.config/ling/chats/2026-08-21"
     const oldChat = fullSession(1, 1, `${root}/session-old`)
     setSidebarRetainedSessionIds([oldChat.id])
     persistManagedChatSessions([oldChat, ...Array.from({ length: 80 }, (_, index) => fullSession(index + 10, index + 100, `${root}/session-${index}`))])

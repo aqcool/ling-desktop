@@ -401,7 +401,7 @@ describe('events of isolated spaces in the global hub', () => {
     const cursor = hub.cursor();
     hub.injectEvent({ payload: { type: 'message', text: 'x'.repeat(500) }, directory: '/repo', nodeId: 'a1b2c3d4e5f6' });
     const frames = hub.replayAfter(cursor, true).map(entry => JSON.parse(entry.serializedFrame));
-    expect(frames.map(frame => frame.payload.type)).toEqual(['openchamber:node-stream', 'openchamber:replay-cursor']);
+    expect(frames.map(frame => frame.payload.type)).toEqual(['ling:node-stream', 'ling:replay-cursor']);
     expect(hub.replayAfter(frames[1].eventId, true)).toEqual([]);
   });
   it('keeps a host cursor through remote traffic and repairs only the machine whose frames expired', () => {
@@ -417,7 +417,7 @@ describe('events of isolated spaces in the global hub', () => {
     expect(hub.replayAfter(cursor)).toBeNull();
     const tail = id => hub.replayAfter(id, true).map(entry => JSON.parse(entry.serializedFrame).payload);
     expect(tail(cursor)).toEqual([
-      { type: 'openchamber:node-stream', properties: { nodeId: 'a1b2c3d4e5f6', state: 'gap', wasReady: true } },
+      { type: 'ling:node-stream', properties: { nodeId: 'a1b2c3d4e5f6', state: 'gap', wasReady: true } },
       ...[2, 3, 4].map(n => ({ type: 'message', n })),
     ]);
     expect(tail(remoteCursor).map(event => event.n)).toEqual([2, 3, 4]);

@@ -21,7 +21,7 @@ const projects = [
   { id: 'other', path: '/other' },
 ];
 
-mock.module('@/lib/openchamberConfig', () => ({
+mock.module('@/lib/lingConfig', () => ({
   getWorktreeCreateCommand: async () => '',
   substituteCommandVariables: (command: string) => command,
 }));

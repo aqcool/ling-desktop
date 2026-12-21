@@ -108,7 +108,7 @@ const Picker: React.FC<{ directory?: string; query?: string }> = ({ directory = 
       providers={providers}
       favoriteModels={[entry('openai')]}
       recentModels={[entry('openai', 1), entry('opencode')]}
-      leadingEntry={{ providerID: 'openchamber', modelID: 'auto', model: { id: 'auto', name: 'Auto' } }}
+      leadingEntry={{ providerID: 'ling', modelID: 'auto', model: { id: 'auto', name: 'Auto' } }}
       space={picker}
       searchQuery={query}
       onSearchQueryChange={() => {}}

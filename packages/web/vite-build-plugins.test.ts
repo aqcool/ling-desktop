@@ -109,17 +109,17 @@ describe('preloadAppGraph', () => {
     const run = (protocol: string) => {
       const added: Array<{ rel: string; href: string }> = [];
       const document = { createElement: () => ({}), head: { appendChild: (link: { rel: string; href: string }) => added.push(link) } };
-      new Function('location', 'document', preloadScript(['/assets/app.js'], ['openchamber-ui:']))({ protocol }, document);
+      new Function('location', 'document', preloadScript(['/assets/app.js'], ['ling-ui:']))({ protocol }, document);
       return added.map((link) => `${link.rel} ${link.href}`);
     };
-    expect(run('openchamber-ui:')).toEqual(['modulepreload /assets/app.js']);
+    expect(run('ling-ui:')).toEqual(['modulepreload /assets/app.js']);
     expect(run('https:')).toEqual([]);
   });
 
   test('a Windows path finds the module Rollup keys with forward slashes', () => {
-    const modules = { 'D:/a/openchamber/packages/ui/src/main.tsx': {} };
-    expect(chunkHasModule(modules, 'D:\\a\\openchamber\\packages\\ui\\src\\main.tsx')).toBe(true);
-    expect(chunkHasModule(modules, 'D:\\a\\openchamber\\packages\\ui\\src\\other.tsx')).toBe(false);
+    const modules = { 'D:/a/ling/packages/ui/src/main.tsx': {} };
+    expect(chunkHasModule(modules, 'D:\\a\\ling\\packages\\ui\\src\\main.tsx')).toBe(true);
+    expect(chunkHasModule(modules, 'D:\\a\\ling\\packages\\ui\\src\\other.tsx')).toBe(false);
     expect(chunkHasModule({ '/repo/packages/ui/src/main.tsx': {} }, '/repo/packages/ui/src/main.tsx')).toBe(true);
   });
 });

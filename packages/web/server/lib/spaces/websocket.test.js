@@ -18,8 +18,8 @@ import { createSpaceDispatcher } from './dispatcher.js';
 import { buildHandshake, closeFrame, createSpaceWebSocketForwarder, parseHandshakeAnswer } from './websocket.js';
 import { clientConnections, rememberRequestClient } from '../client-auth/client-connections.js';
 
-const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-space-ws-test-'));
-process.env.OPENCHAMBER_DATA_DIR = dataDir;
+const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-space-ws-test-'));
+process.env.LING_DATA_DIR = dataDir;
 
 const ID = 'a1b2c3d4e5f6';
 const OTHER = '0f0f0f0f0f0f';

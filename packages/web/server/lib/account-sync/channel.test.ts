@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
-import type { ChannelMessage } from '@openchamber/account-core';
+import type { ChannelMessage } from '@ling/account-core';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { createSyncChannel } from './channel.js';

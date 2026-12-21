@@ -4,7 +4,7 @@ import { z } from 'zod';
 import type { Application, ExpressFactory, NextFunction, Request, Response } from '../shared/http-contracts.js';
 import { buildDispatchResultMessage } from '../dispatch-results/message.js';
 import { AGENTS_OFF, NODE_AGENT_ROUTE } from '../nodes/agent-actions.js';
-import { OPENCHAMBER_USER_ACTIONS } from '../openchamber-control/actions.js';
+import { LING_USER_ACTIONS } from '../ling-control/actions.js';
 import { getBearerTokenFromRequest } from '../ui-auth/ui-auth.js';
 import { turnFieldsSchema } from '../workflows/machine-agents.js';
 import type { DispatchOutboxStore, OutboxEntry } from './outbox.js';
@@ -12,7 +12,7 @@ import type { NodeStatus } from './status.js';
 import type { NodeProject } from './projects.js';
 import type { NodeSidebar } from './sidebar.js';
 
-export const NODE_SELF_ROUTE = '/api/openchamber/node';
+export const NODE_SELF_ROUTE = '/api/ling/node';
 
 export interface HubCaller {
   hub: string;
@@ -22,7 +22,7 @@ export interface HubCaller {
 const ackSchema = z.object({ ids: z.array(z.string().min(1).max(200)).max(1_000) });
 const slotsSchema = z.object({ total: z.number().int().min(1).max(64) });
 
-const CONTROL_ROUTE = '/api/openchamber/control';
+const CONTROL_ROUTE = '/api/ling/control';
 const HUB_AGENT_ROUTES = [NODE_AGENT_ROUTE, CONTROL_ROUTE];
 const userLeadAction = z.object({ action: z.string() });
 
@@ -39,7 +39,7 @@ export function registerHubAgentGate(app: Application, agentsOff: ReadAgentsOff,
       const afterParse: NextFunction = (error) => {
         if (error) return next(error);
         const action = userLeadAction.safeParse(req.body).data?.action;
-        if (action && action !== 'lead.handover' && OPENCHAMBER_USER_ACTIONS.includes(action)) return next();
+        if (action && action !== 'lead.handover' && LING_USER_ACTIONS.includes(action)) return next();
         return res.status(403).json(AGENTS_OFF);
       };
       return parseControl(req, res, afterParse);

@@ -7,7 +7,7 @@ let focusedWebview: vscode.Webview | null = null;
 export const clearSettingsShortcutFocus = (webview: vscode.Webview): void => {
   if (focusedWebview !== webview) return;
   focusedWebview = null;
-  void vscode.commands.executeCommand('setContext', 'openchamber.settingsShortcutTarget', '');
+  void vscode.commands.executeCommand('setContext', 'ling.settingsShortcutTarget', '');
 };
 
 export const handleSettingsShortcutFocus = (
@@ -23,6 +23,6 @@ export const handleSettingsShortcutFocus = (
     return true;
   }
   focusedWebview = webview;
-  void vscode.commands.executeCommand('setContext', 'openchamber.settingsShortcutTarget', kind);
+  void vscode.commands.executeCommand('setContext', 'ling.settingsShortcutTarget', kind);
   return true;
 };

@@ -5,13 +5,13 @@ import type { LeadDirection, OverviewState } from './useOverview';
 const direction: LeadDirection = {
   id: 'chat', title: 'Chat is ready', goal: null, line: 'Waiting for review', state: 'closed',
   results: ['Chat is ready', 'History is available'], closedAt: 20, updatedAt: 20,
-  sessions: [], decisions: [], pools: [], evidence: [],
+  sessions: [], decisions: [], squads: [], evidence: [],
   stats: { agents: 1, activeAgents: 0, activeMs: 100, tokens: null, cost: null,
     coverage: { agents: 'complete', activeAgents: 'complete', activeMs: 'partial', tokens: 'unknown', cost: 'unknown' } },
 };
 const data: NonNullable<OverviewState['data']> = {
   sessionId: 'lead', directions: [direction], stale: false, summary: 'Waiting for review', summaryAt: 30,
-  decisions: [], pools: [], evidence: [], nextBefore: null,
+  decisions: [], squads: [], evidence: [], nextBefore: null,
   refresh: { running: false, needed: false, nextAllowedAt: null, error: null },
   strategy: { enabled: false, running: false, error: null, lastReviewAt: null },
 };

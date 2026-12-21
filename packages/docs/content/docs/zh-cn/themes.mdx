@@ -1,11 +1,11 @@
 ---
 title: 主题
-description: 使用内置主题和你自己的主题来自定义 OpenChamber。
+description: 使用内置主题和你自己的主题来自定义 ling。
 ---
 
 # 主题
 
-OpenChamber 自带内置主题，可以导入 VS Code 主题，也能加载你自己制作或从别人那里得到的主题。在**设置 → 外观**中选择主题。VS Code 扩展则跟随 VS Code 自身的主题。
+ling 自带内置主题，可以导入 VS Code 主题，也能加载你自己制作或从别人那里得到的主题。在**设置 → 外观**中选择主题。VS Code 扩展则跟随 VS Code 自身的主题。
 
 ## 安装主题文件
 
@@ -16,7 +16,7 @@ OpenChamber 自带内置主题，可以导入 VS Code 主题，也能加载你�
 
 在网站上，安装按钮会打开桌面应用，应用会在安装前询问你。安装链接只适用于 `openchamber.dev` 上的主题。
 
-主题安装完成后，OpenChamber 会切换到该主题。如果已经安装了相同 ID 的主题，它会在替换前询问你。
+主题安装完成后，ling 会切换到该主题。如果已经安装了相同 ID 的主题，它会在替换前询问你。
 
 ## 分享你的主题
 
@@ -28,9 +28,9 @@ OpenChamber 自带内置主题，可以导入 VS Code 主题，也能加载你�
 
 打开**设置 → 外观 → 浏览主题**即可搜索 Open VSX。结果显示图标、名称和作者。选择扩展包，比较颜色预览，然后导入所需变体。批量导入会保留当前主题。Open VSX 是独立的目录，仅发布在 Microsoft Marketplace 的主题可能不会出现。
 
-**选择主题文件**也接受不超过 512 KiB 的本地 VS Code `.json` 或 `.jsonc` 文件。桌面端在本地 `~/.vscode/extensions` 文件夹存在时会打开它。OpenChamber 会转换界面、通用语法和 diff 的颜色，然后选中文件中的主题及其浅色或深色模式。删除已选中的主题会恢复该模式的默认主题。
+**选择主题文件**也接受不超过 512 KiB 的本地 VS Code `.json` 或 `.jsonc` 文件。桌面端在本地 `~/.vscode/extensions` 文件夹存在时会打开它。ling 会转换界面、通用语法和 diff 的颜色，然后选中文件中的主题及其浅色或深色模式。删除已选中的主题会恢复该模式的默认主题。
 
-主题保存在所连接的 OpenChamber 服务器上，从桌面端或移动端导入时也是如此。再次导入同一个文件不会产生重复，也不会覆盖在服务器上编辑过的主题。
+主题保存在所连接的 ling 服务器上，从桌面端或移动端导入时也是如此。再次导入同一个文件不会产生重复，也不会覆盖在服务器上编辑过的主题。
 
 如果文件使用了 `include` 或引用了单独的 token 文件，请在 VS Code 命令面板中运行 **Developer: Generate Color Theme From Current Settings**，然后导入生成的 JSON。
 
@@ -43,11 +43,11 @@ OpenChamber 自带内置主题，可以导入 VS Code 主题，也能加载你�
 1. 创建主题目录：
 
 ```bash
-mkdir -p ~/.config/openchamber/themes
+mkdir -p ~/.config/ling/themes
 ```
 
 2. 将一个[内置主题 JSON](https://github.com/openchamber/openchamber/tree/main/packages/ui/src/lib/theme/themes) 或[入门示例](https://github.com/openchamber/openchamber/blob/main/docs/CUSTOM_THEMES.md#create-your-own-theme)复制到该目录，命名为 `my-theme.json`。为它设置唯一的 `metadata.id` 和你自己的 `metadata.name`，然后编辑颜色。
-3. 打开**设置 → 外观**。OpenChamber 会在几秒内识别新文件。
+3. 打开**设置 → 外观**。ling 会在几秒内识别新文件。
 4. 从列表中选择你的主题。它会立即生效。
 
 保存后的修改也会以同样方式出现在每个打开的窗口中。要制作浅色/深色一对主题，请创建两个 ID 不同的文件，并将 `metadata.variant` 设为 `light` 或 `dark`。
@@ -56,7 +56,7 @@ mkdir -p ~/.config/openchamber/themes
 
 ## 背景、圆角和部件
 
-主题文件能做的不只是颜色。里面的一切都是 OpenChamber 自己在网页、桌面和移动端上应用的值；主题不包含 CSS，也不包含代码。
+主题文件能做的不只是颜色。里面的一切都是 ling 自己在网页、桌面和移动端上应用的值；主题不包含 CSS，也不包含代码。
 
 ### 背景图片
 
@@ -78,9 +78,9 @@ mkdir -p ~/.config/openchamber/themes
 
 ### 圆角
 
-`"windowTint": "#18406080"` 为顶栏、侧边栏、图标栏和面板间隙叠加不透明度为 50% 的蓝色。省略此字段时，OpenChamber 会自动选择色调。
+`"windowTint": "#18406080"` 为顶栏、侧边栏、图标栏和面板间隙叠加不透明度为 50% 的蓝色。省略此字段时，ling 会自动选择色调。
 
-`"corners": 0` 让所有角变成直角，`1` 保留 OpenChamber 自己的圆角，`2` 让圆角加倍。
+`"corners": 0` 让所有角变成直角，`1` 保留 ling 自己的圆角，`2` 让圆角加倍。
 
 ### 部件
 
@@ -143,13 +143,13 @@ mkdir -p ~/.config/openchamber/themes
 
 它们会成为界面和代码字体，除非你在**设置 → 外观**中选择了字体，此时以你的选择为准。把主题发给别人之前，请确认字体的许可证允许分享。
 
-如果某个选项看起来不起作用，请检查它的名称和取值：OpenChamber 会跳过无法使用的值，并应用主题的其余部分。
+如果某个选项看起来不起作用，请检查它的名称和取值：ling 会跳过无法使用的值，并应用主题的其余部分。
 
 ## 主题位置
 
-- macOS/Linux：`~/.config/openchamber/themes/`
+- macOS/Linux：`~/.config/ling/themes/`
 
-此文件夹位于运行你的 OpenChamber 服务器的机器上。如果你连接的是远程服务器，请把文件保存在那里。自定义的 OpenChamber 数据目录会使用它自己的 `themes` 文件夹。
+此文件夹位于运行你的 ling 服务器的机器上。如果你连接的是远程服务器，请把文件保存在那里。自定义的 ling 数据目录会使用它自己的 `themes` 文件夹。
 
 ## 完整 JSON 格式参考
 

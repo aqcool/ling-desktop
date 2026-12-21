@@ -126,8 +126,8 @@ with its named pin lists. How the rows are drawn stays with the row model
   folder goes with it.
 - "Lead" and "Scheduled run" are types of their own beside what the work is (a
   session or a worktree): a work whose top-level session is marked as a lead
-  (`openchamber.lead`, cleared on a fork) or started by a scheduled task
-  (`openchamber.kind = 'scheduled'`, cleared on a fork). With the text
+  (`ling.lead`, cleared on a fork) or started by a scheduled task
+  (`ling.kind = 'scheduled'`, cleared on a fork). With the text
   condition "Scheduled run" lists the runs of one task, whose sessions carry the
   task's name.
 - The text condition ("Title or branch") holds phrases, any one of which
@@ -200,8 +200,8 @@ with its named pin lists. How the rows are drawn stays with the row model
   Machine reads use the paired route and that machine's own project ID.
   Changes carry their machine ID so an identical local path does not refresh
   a different project's plans.
-- A pin's list lives where the pin does: `openchamber.pinned.list` in session
-  metadata, `<at> <list>` in the branch's `openchamberPinned` for a worktree.
+- A pin's list lives where the pin does: `ling.pinned.list` in session
+  metadata, `<at> <list>` in the branch's `lingPinned` for a worktree.
   Pinned lists the pins with no list. Deleting a list takes it out of every
   section's filter and deletes a section left asking for no pin list, whose
   other chips would otherwise list far more than it did; a pin filed in it stays
@@ -255,7 +255,7 @@ under the pointer. New sections keep "Also show under projects" on.
 
 ### Why the attention link focuses the list on a section and does not add one
 
-`openchamber://sessions?filter=attention` (the *Waiting on me* quick action and the iOS widget's attention link) opens the phone's session list on the sessions waiting on the user. `useSidebarSectionsUiStore` holds only which filter is on (`focus`, set by `focusSidebarSection`, cleared by `clearSidebarFocus`); the list builds the section from it on each render (`attentionFocusSection`, the *Waiting on me* template under the fixed id `focus-attention`, needs an answer or unread, `hideWhenEmpty` off), so its name follows the current language. `resolveVisibleSidebarSections` then returns that one section, marked `focus`, so membership, facts and rows are the ones a saved section gets, with two differences:
+`ling://sessions?filter=attention` (the *Waiting on me* quick action and the iOS widget's attention link) opens the phone's session list on the sessions waiting on the user. `useSidebarSectionsUiStore` holds only which filter is on (`focus`, set by `focusSidebarSection`, cleared by `clearSidebarFocus`); the list builds the section from it on each render (`attentionFocusSection`, the *Waiting on me* template under the fixed id `focus-attention`, needs an answer or unread, `hideWhenEmpty` off), so its name follows the current language. `resolveVisibleSidebarSections` then returns that one section, marked `focus`, so membership, facts and rows are the ones a saved section gets, with two differences:
 
 - It lists Chats too. A saved section leaves Chats to the Chats section, but the focus replaces that section, and the widget's count includes Chats.
 - Until the session list has loaded once, an empty result says "Loading sessions…" or that the read failed, never "Nothing here yet".

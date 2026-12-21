@@ -1,4 +1,4 @@
-import { parseGuestIconRef } from '@openchamber/sdk';
+import { parseGuestIconRef } from '@ling/sdk';
 import type { IconName } from '@/components/icon/icons';
 import { isHexColor } from '@/lib/colorPresets';
 

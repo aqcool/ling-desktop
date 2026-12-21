@@ -1,23 +1,23 @@
-import { accountsEnabled } from '../openchamber-account/endpoint.js';
+import { accountsEnabled } from '../ling-account/endpoint.js';
 import { nodeCompression } from '../account-sync/compression.js';
 import { createCutoverBuilder } from '../account-sync/rotation.js';
 import { createHttpSyncTransport } from '../account-sync/transport.js';
-import type { AccountChangedEvent } from '../openchamber-account/runtime.js';
-import { startServerAccountRuntime } from '../openchamber-account/server.js';
-import { createAccountChannels, type AccountChannels } from '../openchamber-account/channel.js';
+import type { AccountChangedEvent } from '../ling-account/runtime.js';
+import { startServerAccountRuntime } from '../ling-account/server.js';
+import { createAccountChannels, type AccountChannels } from '../ling-account/channel.js';
 import { openOutboundWebSocket } from '../relay/host-client.js';
 import { fetchWithOutboundProxy } from '../outbound-proxy.js';
 import type { RelayKeyStore } from '../relay/key-store.js';
 import type { Application } from '../shared/http-contracts.js';
 import { registerAccountKeysRoutes } from './routes.js';
 import { createKeyFile } from './key-file.js';
-import { createBrowserDevices, type BrowserDevices } from '../openchamber-account/browser-devices.js';
-import { createLiveMembers } from '../openchamber-account/live-members.js';
-import { channelMessageSchema, createAccountKeysRuntime, type AccountCredential, type AccountKeysChangedEvent, type AccountKeysRuntime } from '@openchamber/account-core';
+import { createBrowserDevices, type BrowserDevices } from '../ling-account/browser-devices.js';
+import { createLiveMembers } from '../ling-account/live-members.js';
+import { channelMessageSchema, createAccountKeysRuntime, type AccountCredential, type AccountKeysChangedEvent, type AccountKeysRuntime } from '@ling/account-core';
 
 type AccountKeysRuntimeOptions = Parameters<typeof createAccountKeysRuntime>[0];
 
-export const CRASH_AFTER_PUBLISH_ENV = 'OPENCHAMBER_ACCOUNT_KEYS_CRASH_AFTER';
+export const CRASH_AFTER_PUBLISH_ENV = 'LING_ACCOUNT_KEYS_CRASH_AFTER';
 
 export const accountKeysChannel = (channels: Pick<AccountChannels, 'subscribe'>): AccountKeysRuntimeOptions['openChannel'] => (credential, onMessage) =>
   channels.subscribe({ apiUrl: credential.apiUrl, token: credential.token }, {
@@ -55,7 +55,7 @@ export const startServerAccountKeys = ({ dataDir, appVersion, credentials, chann
     broadcast,
     onUnauthorized,
     fetchImpl: fetchWithOutboundProxy,
-    userAgent: `OpenChamber/${appVersion}`,
+    userAgent: `Ling/${appVersion}`,
     timers: {
       after: (callback, ms) => {
         const handle = setTimeout(callback, ms);

@@ -27,7 +27,7 @@ describe('listedChildren', () => {
   test('hides a spawned session when subagent sessions are hidden, keeping other children', () => {
     const subagent = child(session('sub', { parentID: 'parent' }));
     const review = child(session('review', {
-      metadata: { openchamber: { kind: 'review', originalSessionID: 'parent' } },
+      metadata: { ling: { kind: 'review', originalSessionID: 'parent' } },
     }));
     const parent = node('parent', [subagent, review]);
 
@@ -35,7 +35,7 @@ describe('listedChildren', () => {
   });
 
   test('keeps withholding a workflow agent session in both modes', () => {
-    const workflowAgent = child(session('workflow', { metadata: { openchamber: { kind: 'workflow-agent' } } }));
+    const workflowAgent = child(session('workflow', { metadata: { ling: { kind: 'workflow-agent' } } }));
     const parent = node('parent', [workflowAgent]);
 
     expect(listedChildren(parent)).toEqual([]);

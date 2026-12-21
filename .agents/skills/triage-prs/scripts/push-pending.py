@@ -12,7 +12,7 @@ import sys
 
 
 ROOT = Path("/tmp/triage")
-REPO = "openchamber/openchamber"
+REPO = "aqcool/ling-desktop"
 SHA = re.compile(r"[0-9a-f]{40}")
 OWNER = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]{0,38}")
 
@@ -35,7 +35,7 @@ def run(*args, cwd=None):
 
 def github(number):
     query = """query($number: Int!) {
-      repository(owner: "openchamber", name: "openchamber") {
+      repository(owner: "ling", name: "ling") {
         ref(qualifiedName: "refs/heads/main") { target { __typename oid } }
         pullRequest(number: $number) {
           number state isDraft maintainerCanModify headRefName headRefOid
@@ -112,10 +112,10 @@ def checked_pr(number, owner, branch, repository):
     require(pr.get("number") == number and pr.get("state") == "OPEN", "PR is no longer open")
     require(pr.get("isDraft") is False, "PR is a draft or draft state is unknown")
     require(pr.get("headRefName") == branch
-            and remote.get("nameWithOwner", "").casefold() == f"{owner}/openchamber".casefold(),
+            and remote.get("nameWithOwner", "").casefold() == f"{owner}/ling".casefold(),
             "Current GitHub head branch or repository differs from cur.txt")
     require(base.get("name") == "main" and (base.get("repository") or {}).get("nameWithOwner") == REPO,
-            "PR no longer targets openchamber/openchamber main")
+            "PR no longer targets aqcool/ling-desktop main")
     return pr, remote
 
 
@@ -169,7 +169,7 @@ def reissue(number, commit, tree, base, previous, worktree, metadata):
         **{key: metadata.get(key) for key in ("reviewed", "authorComment", "closes", "notes", "declined")},
         "status": "PENDING_CI", "number": number, "commit": commit, "tree": tree, "base": base,
         "subject": git("log", "-1", "--format=%s", commit), "author": author,
-        "source": {"repository": f"{owner}/openchamber", "ref": ref, "lease": lease},
+        "source": {"repository": f"{owner}/ling", "ref": ref, "lease": lease},
         "previousLease": previous, "worktree": str(worktree),
     }, number, commit)
     check_local(git, number, receipt, lease)
@@ -233,7 +233,7 @@ def process(number, commit, push, *, confirm_only=False):
     receipt = read_receipt(state / f"pending-ci-{commit}.json", number, commit)
     git = worktree_git(Path(receipt.get("worktree", ROOT / f"wt-{number}")))
     owner, branch, may_modify, lease, ref = prepared_source(state, git)
-    require(receipt["source"] == {"repository": f"{owner}/openchamber", "ref": ref, "lease": lease},
+    require(receipt["source"] == {"repository": f"{owner}/ling", "ref": ref, "lease": lease},
             "Receipt source differs from the prepared fork, branch or lease")
     check_local(git, number, receipt, lease)
 

@@ -31,9 +31,11 @@ export function useTextareaInlinePicker(
 ): React.ReactNode {
   const [field, setField] = React.useState<HTMLTextAreaElement | null>(null);
 
-  React.useEffect(() => {
+  // The host may replace the textarea while keeping the same ref.
+  const syncField = () => {
     if (fieldRef.current !== field) setField(fieldRef.current);
-  });
+  };
+  React.useEffect(syncField);
 
   const { sync, close, handleKeyDown, picker } = useInlinePicker({
     pickers,

@@ -11,7 +11,7 @@ const run = async (body) => {
   const scratch = await mkdtemp(new URL('../.share-inbox-test-', import.meta.url));
   try {
     const sources = await Promise.all(['ShareInbox.swift', 'ShareStrings.swift'].map((file) => (
-      readFile(new URL(`../ios/App/OpenChamberShare/${file}`, import.meta.url), 'utf8')
+      readFile(new URL(`../ios/App/LingShare/${file}`, import.meta.url), 'utf8')
     )));
     const child = spawn('/usr/bin/swift', ['-module-cache-path', scratch, '-'], { stdio: ['pipe', 'pipe', 'pipe'] });
     let errors = '';

@@ -4,8 +4,8 @@ let reads = 0;
 let runtimeKey = 'runtime-a';
 let emit: (event: { type: string; updatedAt?: number }) => void = () => {};
 
-mock.module('@/lib/openchamberEvents', () => ({
-  subscribeOpenchamberEvents: (listener: typeof emit) => {
+mock.module('@/lib/lingEvents', () => ({
+  subscribeLingEvents: (listener: typeof emit) => {
     emit = listener;
     return () => { emit = () => {}; };
   },
@@ -48,7 +48,7 @@ describe('subscribeSessionFoldersSync', () => {
     Date.now = originalNow;
   });
 
-  for (const signal of ['focus', 'pageshow', 'online', 'openchamber:system-resume']) {
+  for (const signal of ['focus', 'pageshow', 'online', 'ling:system-resume']) {
     test(`reads the folders on ${signal}`, () => {
       fakeWindow.dispatchEvent(new Event(signal));
       expect(reads).toBe(1);

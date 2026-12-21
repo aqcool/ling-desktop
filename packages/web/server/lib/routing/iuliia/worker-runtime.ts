@@ -3,7 +3,7 @@ import { requestHeadSchema, workerRequestSchema } from './worker-protocol.js';
 import type { WorkerRequest, WorkerResponse } from './worker-protocol.js';
 import type { SafetyEngine } from './engine.js';
 
-process.title = 'OpenChamber Safety Model';
+process.title = 'ling Safety Model';
 optOutOfPowerThrottling();
 
 let loaded: { modelDir: string; engine: Promise<SafetyEngine> } | null = null;

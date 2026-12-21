@@ -5,7 +5,7 @@ const createPlatformNotifier = ({ packaged, resourcesPath, mainDirectory, platfo
   if (platform !== 'linux' && !(platform === 'darwin' && packaged)) return null;
   return createNativeNotifier({
     binary: resolveNotifierPath({ packaged, resourcesPath, mainDirectory, platform }),
-    appId: platform === 'linux' ? 'OpenChamber' : '',
+    appId: platform === 'linux' ? 'ling' : '',
     platform,
     log,
     onClick,

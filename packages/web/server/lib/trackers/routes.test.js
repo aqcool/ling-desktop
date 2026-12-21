@@ -396,14 +396,14 @@ describe('tracker routes over the built-in Linear tracker', () => {
   let previousDataDir;
 
   beforeEach(() => {
-    previousDataDir = process.env.OPENCHAMBER_DATA_DIR;
-    dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-tracker-routes-'));
-    process.env.OPENCHAMBER_DATA_DIR = dataDir;
+    previousDataDir = process.env.LING_DATA_DIR;
+    dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-tracker-routes-'));
+    process.env.LING_DATA_DIR = dataDir;
   });
 
   afterEach(() => {
-    if (previousDataDir === undefined) delete process.env.OPENCHAMBER_DATA_DIR;
-    else process.env.OPENCHAMBER_DATA_DIR = previousDataDir;
+    if (previousDataDir === undefined) delete process.env.LING_DATA_DIR;
+    else process.env.LING_DATA_DIR = previousDataDir;
     fs.rmSync(dataDir, { recursive: true, force: true });
   });
 

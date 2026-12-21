@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 
-import { OPENCHAMBER_SDK_API_VERSION } from './api-version.ts';
-import { GUEST_PROVIDER_LOGOS_MAX, GUEST_TONES, GUEST_TOOL_CARD_FIELDS_MAX, GUEST_TOOL_CARD_TONES_MAX, GUEST_TOOL_CARD_TONE_KEY_MAX, GUEST_TOOL_TEMPLATE_MAX, guestToolLinkSettingIds, clampStatusSectionHeight, hasGuestPage, requestedGuestCapabilities, toPublicNotifications, toPublicQuota, toPublicSessionEvents, toPublicSourceControl, resolveAttachEntry, resolvePageEntry, resolvePageMobile, resolveStatusSectionEntry, resolveStatusSectionSource, resolveAttachMode, resolveIntegrationApi, toPublicIntegration, type OpenChamberContributes, isOpenCodeProviderId, isTrackerUrlTemplate, toPublicTracker } from './manifest.ts';
+import { LING_SDK_API_VERSION } from './api-version.ts';
+import { GUEST_PROVIDER_LOGOS_MAX, GUEST_TONES, GUEST_TOOL_CARD_FIELDS_MAX, GUEST_TOOL_CARD_TONES_MAX, GUEST_TOOL_CARD_TONE_KEY_MAX, GUEST_TOOL_TEMPLATE_MAX, guestToolLinkSettingIds, clampStatusSectionHeight, hasGuestPage, requestedGuestCapabilities, toPublicNotifications, toPublicQuota, toPublicSessionEvents, toPublicSourceControl, resolveAttachEntry, resolvePageEntry, resolvePageMobile, resolveStatusSectionEntry, resolveStatusSectionSource, resolveAttachMode, resolveIntegrationApi, toPublicIntegration, type LingContributes, isOpenCodeProviderId, isTrackerUrlTemplate, toPublicTracker } from './manifest.ts';
 import type { JsonValue } from './contract.ts';
 import type { LinksContribution } from './manifest.ts';
 import { parseManifest, parseManifestJson } from './parse.ts';
@@ -10,7 +10,7 @@ import { guestIconPackSchema, guestIconPacksSchema, isIconPngHeader } from './sc
 import { WAIT_CHECK_INTERVAL_DEFAULT, toPublicWaits } from './waits.ts';
 
 const validBlock = {
-  apiVersion: OPENCHAMBER_SDK_API_VERSION,
+  apiVersion: LING_SDK_API_VERSION,
   contributes: {
     panel: {
       id: 'acme-hello',
@@ -311,7 +311,7 @@ describe('parseManifest', () => {
     }
   });
 
-  test('rejects URL schemes a browser or OpenChamber reserves, malformed ones and repeats', () => {
+  test('rejects URL schemes a browser or Ling reserves, malformed ones and repeats', () => {
     const reserved = ['http', 'https', 'mailto', 'file', 'javascript', 'data', 'blob', 'about', 'chrome-extension', 'intent', 'ms-msdt', 'search', 'openchamber', 'capacitor'];
     const malformed = ['Slack', 'slack:', 'slack://', ' slack', '1password', 's', 'a'.repeat(33), 'sl ack'];
     for (const bad of [...reserved.map((scheme) => [scheme]), ...malformed.map((scheme) => [scheme]), ['slack', 'slack'], [], new Array(9).fill(0).map((_, i) => `app${i}`)]) {
@@ -805,9 +805,9 @@ describe('parseManifest', () => {
 
   test('reads a token integration', () => {
     const result = parseManifestJson(JSON.stringify({
-      name: '@openchamber/clickup',
+      name: '@ling/clickup',
       openchamber: {
-        apiVersion: OPENCHAMBER_SDK_API_VERSION,
+        apiVersion: LING_SDK_API_VERSION,
         contributes: {
           panel: { id: 'clickup', name: 'ClickUp', icon: 'window', entry: 'panel/index.html' },
           integration: {
@@ -832,9 +832,9 @@ describe('parseManifest', () => {
 
   test('reads a host Linear integration', () => {
     const result = parseManifestJson(JSON.stringify({
-      name: '@openchamber/linear',
+      name: '@ling/linear',
       openchamber: {
-        apiVersion: OPENCHAMBER_SDK_API_VERSION,
+        apiVersion: LING_SDK_API_VERSION,
         contributes: {
           panel: { id: 'linear-issues', name: 'Linear', icon: 'window', entry: 'panel/index.html' },
           integration: {
@@ -856,9 +856,9 @@ describe('parseManifest', () => {
 
   test('reads an OAuth integration', () => {
     const result = parseManifestJson(JSON.stringify({
-      name: '@openchamber/gitlab',
+      name: '@ling/gitlab',
       openchamber: {
-        apiVersion: OPENCHAMBER_SDK_API_VERSION,
+        apiVersion: LING_SDK_API_VERSION,
         contributes: {
           panel: { id: 'gitlab', name: 'GitLab', icon: 'window', entry: 'panel/index.html' },
           integration: {
@@ -1278,7 +1278,7 @@ describe('contributes.tools card', () => {
 
 describe('page-less extensions', () => {
   const pageless = { id: 'tools-only', name: 'Tools Only', icon: 'tools' };
-  const withContributes = (extra: Partial<Omit<OpenChamberContributes, 'panel'>>) => parseManifest({
+  const withContributes = (extra: Partial<Omit<LingContributes, 'panel'>>) => parseManifest({
     apiVersion: 1,
     contributes: { panel: pageless, ...extra },
   });
@@ -1398,7 +1398,7 @@ describe('page-less extensions', () => {
   });
 
   test('background-only packages reject visible surfaces and actions that would open a panel', () => {
-    const visible: Partial<Omit<OpenChamberContributes, 'panel'>>[] = [
+    const visible: Partial<Omit<LingContributes, 'panel'>>[] = [
       { page: true }, { attach: true }, { attach: 'dialog' },
       { actions: [{ id: 'inspect', label: 'Inspect', where: 'message' }] },
       { actions: [{ id: 'inspect', label: 'Inspect', where: 'session', mode: 'open' }] },
@@ -1451,7 +1451,7 @@ describe('page-less extensions', () => {
   });
 
   test('refuses every page-only contribution without entry as invalid-panel', () => {
-    const cases: Partial<Omit<OpenChamberContributes, 'panel'>>[] = [
+    const cases: Partial<Omit<LingContributes, 'panel'>>[] = [
       { attach: true },
       { attach: 'panel' },
       { attach: 'dialog' },
@@ -1690,7 +1690,7 @@ describe('contributes.sourceControl', () => {
   });
 
   test('accepts service login alone or beside a token, and requires at least one', () => {
-    const login = { kind: 'service', hint: 'Run teahouse auth login on the OpenChamber server' };
+    const login = { kind: 'service', hint: 'Run teahouse auth login on the Ling server' };
     const result = withSourceControl({ token: undefined, login });
     expect(result).toMatchObject({ ok: true, manifest: { contributes: { sourceControl: { login } } } });
     if (result.ok) expect(result.manifest.contributes.sourceControl).not.toHaveProperty('token');
@@ -1956,7 +1956,7 @@ describe('contributes.sourceControl', () => {
 describe('contributes.sessionEvents', () => {
   const pageless = { id: 'acme-events', name: 'Events', icon: 'window' };
   const service = { entry: 'service/main.js', runtime: 'host' };
-  const parse = <T,>(contributes: T) => parseManifestJson(JSON.stringify({ apiVersion: OPENCHAMBER_SDK_API_VERSION, contributes }));
+  const parse = <T,>(contributes: T) => parseManifestJson(JSON.stringify({ apiVersion: LING_SDK_API_VERSION, contributes }));
 
   test('a service-only package may subscribe to events and asks for transcript only with content', () => {
     const result = parse({ panel: pageless, service, sessionEvents: { events: ['turn-finished', 'question-asked'] } });
@@ -1995,7 +1995,7 @@ describe('contributes.waits', () => {
   const pageless = { id: 'wait-kit', name: 'Wait Kit', icon: 'timer' };
   const service = { entry: 'service/main.js', runtime: 'host' };
   const timer = { id: 'timer', title: 'Timer', description: 'Wakes the session after some seconds', params: { seconds: { type: 'number', required: true } }, interval: 10_000, stop: true };
-  const parse = <T,>(contributes: T) => parseManifestJson(JSON.stringify({ apiVersion: OPENCHAMBER_SDK_API_VERSION, contributes }));
+  const parse = <T,>(contributes: T) => parseManifestJson(JSON.stringify({ apiVersion: LING_SDK_API_VERSION, contributes }));
 
   test('a service-only package may declare waits and asks for wake', () => {
     const result = parse({ panel: pageless, service, waits: [timer, { id: 'url-ready', title: 'URL ready', description: 'Wakes when a URL answers' }] });
@@ -2039,9 +2039,9 @@ describe('contributes.notifications', () => {
     instances: { kind: 'fixed', origin: 'https://slack.com' },
     token: { header: 'authorization', scheme: 'bearer', scopes: ['chat:write'], createPath: '/apps' },
   };
-  const parse = <T,>(contributes: T) => parseManifestJson(JSON.stringify({ apiVersion: OPENCHAMBER_SDK_API_VERSION, contributes }));
+  const parse = <T,>(contributes: T) => parseManifestJson(JSON.stringify({ apiVersion: LING_SDK_API_VERSION, contributes }));
 
-  test('the role and the contribution come together and name a channel OpenChamber can draw without the service', () => {
+  test('the role and the contribution come together and name a channel Ling can draw without the service', () => {
     const result = parse({ panel: pageless, service: role, notifications: channel });
     expect(result).toMatchObject({ ok: true, manifest: { contributes: { notifications: channel } } });
     if (!result.ok) throw new Error(result.message);
@@ -2086,9 +2086,9 @@ describe('contributes.tracker', () => {
     identifier: 'key-number',
     urls: { item: ['/issue/{id}', '/{segments+}/issue/{id}', '/agiles/{segment}/current?issue={id}'] },
   };
-  const parse = <T,>(contributes: T) => parseManifestJson(JSON.stringify({ apiVersion: OPENCHAMBER_SDK_API_VERSION, contributes }));
+  const parse = <T,>(contributes: T) => parseManifestJson(JSON.stringify({ apiVersion: LING_SDK_API_VERSION, contributes }));
 
-  test('the role and the contribution come together and name a tracker OpenChamber can list without the service', () => {
+  test('the role and the contribution come together and name a tracker Ling can list without the service', () => {
     const result = parse({ panel: pageless, service: role, tracker });
     expect(result).toMatchObject({ ok: true });
     if (!result.ok) throw new Error(result.message);
@@ -2195,7 +2195,7 @@ describe('contributes.quota', () => {
   const pageless = { id: 'teapot-usage', name: 'Teapot Usage', icon: 'cup' };
   const role = { entry: 'service/main.js', runtime: 'host', provides: ['quota'] };
   const quota = { providers: ['openrouter', 'deepinfra'] };
-  const parse = <T,>(contributes: T) => parseManifestJson(JSON.stringify({ apiVersion: OPENCHAMBER_SDK_API_VERSION, contributes }));
+  const parse = <T,>(contributes: T) => parseManifestJson(JSON.stringify({ apiVersion: LING_SDK_API_VERSION, contributes }));
 
   test('the role and the contribution come together and name the providers whose credentials the service receives', () => {
     const result = parse({ panel: pageless, service: role, quota });
@@ -2227,7 +2227,7 @@ describe('contributes.quota', () => {
 describe('services that act on their own', () => {
   const pageless = { id: 'desk', name: 'Desk', icon: 'robot-2' };
   const service = { entry: 'service/main.js', runtime: 'host' };
-  const parse = (contributes: JsonValue) => parseManifestJson(JSON.stringify({ apiVersion: OPENCHAMBER_SDK_API_VERSION, contributes }));
+  const parse = (contributes: JsonValue) => parseManifestJson(JSON.stringify({ apiVersion: LING_SDK_API_VERSION, contributes }));
 
   test('keepRunning and a schedule need no frame', () => {
     expect(parse({ panel: pageless, service: { ...service, keepRunning: true } }).ok).toBe(true);
@@ -2246,7 +2246,7 @@ describe('services that act on their own', () => {
   });
 
   test('each one asks for its own capability, and content asks for transcript', () => {
-    const declared: OpenChamberContributes['service'] = { entry: 'service/main.js', runtime: 'host' };
+    const declared: LingContributes['service'] = { entry: 'service/main.js', runtime: 'host' };
     expect(requestedGuestCapabilities({ service: declared, sessionControl: {} })).toEqual(['service', 'sessionControl']);
     expect(requestedGuestCapabilities({ service: declared, sessionControl: { content: true }, instructions: true, skills: 'skills' }))
       .toEqual(['service', 'transcript', 'sessionControl', 'instructions', 'skills']);
@@ -2313,7 +2313,7 @@ describe('services that act on their own', () => {
 describe('contributes.blocks', () => {
   const block = { name: 'JiraIssue', description: 'A Jira ticket', args: ['key'], entry: 'blocks/issue.html' };
   const parse = (blocks: JsonValue[]) => parseManifestJson(JSON.stringify({
-    apiVersion: OPENCHAMBER_SDK_API_VERSION,
+    apiVersion: LING_SDK_API_VERSION,
     contributes: { panel: { id: 'desk', name: 'Desk', icon: 'robot-2' }, blocks },
   }));
 
@@ -2351,7 +2351,7 @@ describe('contributes.links', () => {
   const panel = { id: 'tasks', name: 'Tasks', icon: 'task', entry: 'panel/index.html' };
   const urls: NonNullable<LinksContribution['urls']> = { origin: 'https://tasks.example.com', identifier: 'key-number', item: ['/tasks/{id}'] };
   const parse = (links: JsonValue, withPanel: JsonValue = panel) => parseManifestJson(JSON.stringify({
-    apiVersion: OPENCHAMBER_SDK_API_VERSION,
+    apiVersion: LING_SDK_API_VERSION,
     contributes: { panel: withPanel, links },
   }));
 
@@ -2406,7 +2406,7 @@ describe('contributes.links', () => {
 });
 
 describe('phone opt-in', () => {
-  const onPhone = (contributes: Partial<OpenChamberContributes>) => parseManifest({
+  const onPhone = (contributes: Partial<LingContributes>) => parseManifest({
     apiVersion: 1,
     contributes: { panel: { id: 'kit', name: 'Kit', icon: 'box' }, ...contributes },
   });

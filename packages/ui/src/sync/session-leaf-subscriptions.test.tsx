@@ -106,7 +106,7 @@ describe('session leaf subscriptions', () => {
   let dom: ReturnType<typeof installHookTestDom>
   let root: Root
   let restoreSpies: Array<() => void>
-  let previousSurface: typeof window.__OPENCHAMBER_SURFACE__
+  let previousSurface: typeof window.__LING_SURFACE__
 
   const render = async (excludedIds: ReadonlySet<string>) => {
     await act(async () => root.render(
@@ -122,8 +122,8 @@ describe('session leaf subscriptions', () => {
 
   beforeEach(() => {
     dom = installHookTestDom()
-    previousSurface = window.__OPENCHAMBER_SURFACE__
-    window.__OPENCHAMBER_SURFACE__ = 'desktop'
+    previousSurface = window.__LING_SURFACE__
+    window.__LING_SURFACE__ = 'desktop'
     const spies = [
       spyOn(opencodeClient, 'getFilesystemHomeInfo').mockResolvedValue({ home: '/home' }),
       spyOn(opencodeClient, 'getFilesystemHome').mockResolvedValue('/home'),
@@ -144,7 +144,7 @@ describe('session leaf subscriptions', () => {
   afterEach(async () => {
     await act(async () => root.unmount())
     restoreSpies.forEach((restore) => restore())
-    window.__OPENCHAMBER_SURFACE__ = previousSurface
+    window.__LING_SURFACE__ = previousSurface
     dom.restore()
   })
 

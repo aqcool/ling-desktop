@@ -55,7 +55,7 @@ test('apply, pop and drop name the listed stash by its commit hash', async () =>
     calls.push(`${kind}:${ref}`);
     return { success: true, ref };
   };
-  Object.defineProperty(window, '__OPENCHAMBER_RUNTIME_APIS__', {
+  Object.defineProperty(window, '__LING_RUNTIME_APIS__', {
     value: {
       git: {
         listGitStashes: async () => ({ stashes: [
@@ -119,7 +119,7 @@ for (const scenario of [
       calls.push(`${kind}:${ref}`);
       return { success: true, ref };
     };
-    Object.defineProperty(window, '__OPENCHAMBER_RUNTIME_APIS__', {
+    Object.defineProperty(window, '__LING_RUNTIME_APIS__', {
       value: {
         git: {
           listGitStashes: async () => ({ stashes: scenario.stashes, hashActions: scenario.hashActions }),
@@ -171,7 +171,7 @@ for (const action of ['apply', 'create']) for (const late of [action, 'reload'])
   let answer: () => void = () => {};
   const answered = new Promise<void>((resolve) => { answer = resolve; });
   let lists = 0;
-  Object.defineProperty(window, '__OPENCHAMBER_RUNTIME_APIS__', { value: { git: {
+  Object.defineProperty(window, '__LING_RUNTIME_APIS__', { value: { git: {
     listGitStashes: async () => {
       lists += 1;
       if (late === 'reload' && lists === 2) return answered.then(() => Promise.reject(new Error('Failed to list stashes')));

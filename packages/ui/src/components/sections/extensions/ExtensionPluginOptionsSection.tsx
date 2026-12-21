@@ -1,5 +1,5 @@
 import React from 'react';
-import type { JsonValue, OpenCodePluginOptionField } from '@openchamber/sdk';
+import type { JsonValue, OpenCodePluginOptionField } from '@ling/sdk';
 
 import {
   SETTINGS_CONTROL_CLUSTER_CLASS,

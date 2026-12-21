@@ -8,7 +8,7 @@ import { getLeadAvatar, getLeadDigest, isLeadSession, leadReplySchema, leadReply
 const lead = (digest: Metadata, dismissed: string[] = [], answered?: string[]): Metadata => {
   const stored: Metadata = { at: 1, digest, dismissed };
   if (answered) stored.answered = answered;
-  return { openchamber: { lead: stored } };
+  return { ling: { lead: stored } };
 };
 
 const session = (metadata: Metadata): Session => ({
@@ -75,11 +75,11 @@ describe('lead digest', () => {
   test('records a dismissal once, keeps the digest, and leaves a session that is no lead alone', () => {
     const digest = { needsYou: [], now: ['x'], news: [], suggestions: ['Drop v1'], updatedAt: 5 };
     expect(withDismissedSuggestions(lead(digest, ['Drop v1', 'Old']), ['drop v1', 'Speed up CI'])).toEqual(lead(digest, ['Old', 'drop v1', 'Speed up CI']));
-    expect(withDismissedSuggestions({ openchamber: {} }, ['x'])).toEqual({ openchamber: {} });
+    expect(withDismissedSuggestions({ ling: {} }, ['x'])).toEqual({ ling: {} });
   });
 
   test('reads a child\'s own report and ignores one with an unknown state', () => {
-    const child = (report: Metadata) => session({ openchamber: { report } });
+    const child = (report: Metadata) => session({ ling: { report } });
     expect(readSessionReport(child({ state: 'waiting', summary: 'CI', waitingFor: 'CI run', minutes: 20, at: 3 })))
       .toEqual({ state: 'waiting', summary: 'CI', waitingFor: 'CI run', minutes: 20, question: undefined, at: 3 });
     expect(readSessionReport(child({ state: 'thinking', summary: '', at: 3 }))).toBeNull();
@@ -97,19 +97,19 @@ describe('lead avatar', () => {
 
   test('a pick lands whole on the mark it was made for, and no color reads back as no color', () => {
     const digest = { needsYou: [], now: ['x'], news: [], suggestions: [], updatedAt: 5 };
-    const before: Metadata = { openchamber: { pinned: true, lead: { at: 1, digest, dismissed: ['Old'], answered: ['relay@7'], future: 'kept' } } };
+    const before: Metadata = { ling: { pinned: true, lead: { at: 1, digest, dismissed: ['Old'], answered: ['relay@7'], future: 'kept' } } };
     const after = withLeadAvatar(before, 1, { icon: 'cat', color: null });
-    expect(after).toEqual({ openchamber: { pinned: true, lead: { at: 1, digest, dismissed: ['Old'], answered: ['relay@7'], future: 'kept', avatar: { icon: 'cat', color: 'none' } } } });
+    expect(after).toEqual({ ling: { pinned: true, lead: { at: 1, digest, dismissed: ['Old'], answered: ['relay@7'], future: 'kept', avatar: { icon: 'cat', color: 'none' } } } });
     expect(getLeadAvatar(session(after))).toEqual({ icon: 'cat', color: null, directory: '/repo', at: 1 });
     expect(withLeadAvatar(before, 2, { icon: 'cat', color: 'type' })).toBe(before);
-    expect(withLeadAvatar({ openchamber: {} }, 1, { icon: 'cat', color: null })).toEqual({ openchamber: {} });
+    expect(withLeadAvatar({ ling: {} }, 1, { icon: 'cat', color: null })).toEqual({ ling: {} });
     const external = { icon: 'fixtures:pixel:cat', color: '#0e8294' };
     const remote = { ...session(withLeadAvatar(before, 1, external)), directory: '/nodes/123456789abc/repo' };
     expect(getLeadAvatar(remote)).toEqual({ ...external, directory: remote.directory, at: 1 });
   });
 
   test('turning a lead back into an ordinary session and into a lead again starts from a fresh face', () => {
-    const picked = withLeadAvatar({ openchamber: { lead: { at: 1 } } }, 1, { icon: 'cat', color: 'function' });
+    const picked = withLeadAvatar({ ling: { lead: { at: 1 } } }, 1, { icon: 'cat', color: 'function' });
     const again = withSessionLead(withSessionLead(picked, false, 2), true, 3);
     expect(getLeadAvatar(session(again))).toEqual({ ...derivedLeadAvatar(3), directory: '/repo', at: 3 });
   });

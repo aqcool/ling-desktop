@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, spyOn, test } from 'bun:test';
-import type { HostMessage } from '@openchamber/sdk';
-import { guestMessageSchema } from '@openchamber/sdk/schemas';
+import type { HostMessage } from '@ling/sdk';
+import { guestMessageSchema } from '@ling/sdk/schemas';
 import { toast } from 'sonner';
 
 import { useI18nStore } from '@/lib/i18n';

@@ -1,1 +1,1 @@
-export const PREVIEW_HOSTNAME = 'openchamber-preview.localhost';
+export const PREVIEW_HOSTNAME = 'ling-preview.localhost';

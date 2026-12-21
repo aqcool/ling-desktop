@@ -521,17 +521,17 @@ export const createWebManagedProcessRegistry = (dataDir: string, env: NodeJS.Pro
   resourcesPath?: string;
   readDarwinProcess?: Parameters<typeof createDarwinManagedProcessRecovery>[1];
 } = {}) => {
-  const desktopRegistryId = env.OPENCHAMBER_DESKTOP_REGISTRY_ID;
+  const desktopRegistryId = env.LING_DESKTOP_REGISTRY_ID;
   const desktopScope = desktopRegistryId && /^[a-f0-9]{64}$/.test(desktopRegistryId)
     ? `desktop-${desktopRegistryId}` : 'desktop';
-  const desktop = env.OPENCHAMBER_RUNTIME === 'desktop';
+  const desktop = env.LING_RUNTIME === 'desktop';
   const scope = desktop ? desktopScope : 'web';
   let recovery: ManagedProcessRecovery | undefined;
   if (process.platform === 'linux') recovery = linuxManagedProcessRecovery;
   if (process.platform === 'darwin' && desktop && resourcesPath) {
-    const isDev = env.OPENCHAMBER_ELECTRON_DEV === '1';
-    const helperDirectory = isDev && env.OPENCHAMBER_BUNDLED_OPENCODE_SERVER_DIR
-      ? env.OPENCHAMBER_BUNDLED_OPENCODE_SERVER_DIR : path.join(resourcesPath, 'opencode-server');
+    const isDev = env.LING_ELECTRON_DEV === '1';
+    const helperDirectory = isDev && env.LING_BUNDLED_OPENCODE_SERVER_DIR
+      ? env.LING_BUNDLED_OPENCODE_SERVER_DIR : path.join(resourcesPath, 'opencode-server');
     const helper = path.join(helperDirectory, 'opencode-process-probe');
     if (!isDev || existsSync(helper)) recovery = createDarwinManagedProcessRecovery(helper, readDarwinProcess);
   }

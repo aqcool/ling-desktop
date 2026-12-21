@@ -11,7 +11,7 @@ import express from 'express';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import { SpaceError } from './errors.js';
-import { registerOpenChamberControlRoutes } from '../openchamber-control/routes.js';
+import { registerLingControlRoutes } from '../ling-control/routes.js';
 import { registerCommonRequestMiddleware, registerServerStatusRoutes } from '../server-frame/core-routes.js';
 import {
   classifySpacePath,
@@ -25,8 +25,8 @@ import {
 } from './dispatcher.js';
 
 // The UI auth keeps its signing secret in the data directory, and reads that path when it loads.
-const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-dispatcher-test-'));
-process.env.OPENCHAMBER_DATA_DIR = dataDir;
+const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-dispatcher-test-'));
+process.env.LING_DATA_DIR = dataDir;
 
 const ID = 'a1b2c3d4e5f6';
 const OTHER = '0f0f0f0f0f0f';
@@ -72,7 +72,7 @@ const startInside = async ({ password = TOKEN } = {}) => {
     req.on('data', (chunk) => chunks.push(chunk));
     req.on('end', () => res.json({ raw: Buffer.concat(chunks).toString('utf8') }));
   });
-  registerOpenChamberControlRoutes(app, {
+  registerLingControlRoutes(app, {
     controlService: { execute: async (action, input) => ({ action, input }) },
   });
   app.get('/api/event', (req, res) => {
@@ -161,7 +161,7 @@ const startHost = async (dispatcher, { commonMiddleware = false, preserveDirecto
     });
   }
   app.use(dispatcher.validateDirectoryHeaders);
-  registerServerStatusRoutes(app, { process, openchamberVersion: 'test', runtimeName: 'web', getHealthSnapshot: () => ({}) });
+  registerServerStatusRoutes(app, { process, lingVersion: 'test', runtimeName: 'web', getHealthSnapshot: () => ({}) });
   if (commonMiddleware) {
     registerCommonRequestMiddleware(app, { express, skipBodyParsing: isSpaceRequest });
   }
@@ -507,7 +507,7 @@ describe('space dispatcher', () => {
       { action: 'lead.readBrief', input: { sessionId: 'ses_lead' } },
       { action: 'lead.answer', input: { sessionId: 'ses_lead', messageId: 'msg_reply', add: ['q@1'] } },
     ]) {
-      const response = await fetch(host.url('/api/openchamber/control'), {
+      const response = await fetch(host.url('/api/ling/control'), {
         method: 'POST',
         headers: {
           'content-type': 'application/json',

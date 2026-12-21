@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-import type { JsonObject } from '@openchamber/account-core';
+import type { JsonObject } from '@ling/account-core';
 import { expect, it } from 'vitest';
 
 import { adapterTest, assertRoundTrip } from '../test-support/adapter-test.js';

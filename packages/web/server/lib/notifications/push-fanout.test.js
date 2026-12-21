@@ -5,11 +5,11 @@ import { createPushTags } from './push-tags.js';
 
 describe('workflowRunPhoneLink', () => {
   it('gives the phone app a link to a run without a session, in its folder', () => {
-    expect(workflowRunPhoneLink('/?workflowRun=wf_1&workflowDir=%2Fwork%2Fapp')).toBe('openchamber://workflow-run/wf_1?dir=%2Fwork%2Fapp');
+    expect(workflowRunPhoneLink('/?workflowRun=wf_1&workflowDir=%2Fwork%2Fapp')).toBe('ling://workflow-run/wf_1?dir=%2Fwork%2Fapp');
   });
 
   it('names the run of a question in a session, so a tap opens that run and not another', () => {
-    expect(workflowRunPhoneLink('/?session=ses_1&workflowRun=wf_1')).toBe('openchamber://session/ses_1?workflowRun=wf_1');
+    expect(workflowRunPhoneLink('/?session=ses_1&workflowRun=wf_1')).toBe('ling://session/ses_1?workflowRun=wf_1');
   });
 
   it('leaves plain session links and incomplete run links to the session data', () => {
@@ -19,11 +19,11 @@ describe('workflowRunPhoneLink', () => {
 });
 
 describe('extensionPhoneLink', () => {
-  it('maps valid extension web routes to openchamber://extension/<id> and rejects invalid ids', () => {
+  it('maps valid extension web routes to ling://extension/<id> and rejects invalid ids', () => {
     expect(extensionWebRoute('codex-forecast')).toBe('/?extension=codex-forecast');
-    expect(extensionPhoneLink('/?extension=codex-forecast')).toBe('openchamber://extension/codex-forecast');
+    expect(extensionPhoneLink('/?extension=codex-forecast')).toBe('ling://extension/codex-forecast');
     const longId = `a${'b'.repeat(64)}`;
-    expect(extensionPhoneLink(extensionWebRoute(longId))).toBe(`openchamber://extension/${longId}`);
+    expect(extensionPhoneLink(extensionWebRoute(longId))).toBe(`ling://extension/${longId}`);
     expect(extensionPhoneLink(`/?extension=${longId}_`)).toBeNull();
     expect(extensionPhoneLink('/?extension=NotKebab')).toBeNull();
     expect(extensionPhoneLink('/?extension=../escape')).toBeNull();
@@ -50,7 +50,7 @@ describe('createPushFanout', () => {
     expect(await fanout(async () => { throw new Error('down'); }, async () => false)(payload, { requireNoSse: true })).toBe(false);
   });
 
-  it('seals openchamber://extension/<id> onto phone push outside enterprise mode', async () => {
+  it('seals ling://extension/<id> onto phone push outside enterprise mode', async () => {
     const apnsSent = [];
     const send = fanout(async () => true, async (item) => { apnsSent.push(item); return true; });
     await send({
@@ -60,12 +60,12 @@ describe('createPushFanout', () => {
       tag: 'plugin-ext-0123456789abcdef',
       data: { url: '/?extension=codex-forecast', type: 'plugin' },
     }, { requireNoSse: true });
-    expect(apnsSent[0]?.sealed?.url).toBe('openchamber://extension/codex-forecast');
+    expect(apnsSent[0]?.sealed?.url).toBe('ling://extension/codex-forecast');
   });
 
   it('strips extension deep-link URLs and sealed text from push payloads in enterprise mode', async () => {
-    const previous = process.env.OPENCHAMBER_ENTERPRISE_MODE;
-    process.env.OPENCHAMBER_ENTERPRISE_MODE = 'true';
+    const previous = process.env.LING_ENTERPRISE_MODE;
+    process.env.LING_ENTERPRISE_MODE = 'true';
     try {
       const webSent = [];
       const apnsSent = [];
@@ -83,8 +83,8 @@ describe('createPushFanout', () => {
       expect(webSent[0]).toMatchObject({ title: 'Agent update', body: '', data: { url: '/', type: 'plugin' } });
       expect(apnsSent[0]).toMatchObject({ title: 'Agent update', body: '', sealed: undefined });
     } finally {
-      if (previous === undefined) delete process.env.OPENCHAMBER_ENTERPRISE_MODE;
-      else process.env.OPENCHAMBER_ENTERPRISE_MODE = previous;
+      if (previous === undefined) delete process.env.LING_ENTERPRISE_MODE;
+      else process.env.LING_ENTERPRISE_MODE = previous;
     }
   });
 });

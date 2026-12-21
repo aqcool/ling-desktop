@@ -190,7 +190,7 @@ export const inlineRelayHtmlDocument = async ({
     for (const node of document.querySelectorAll('base')) node.remove();
     if (headScript) {
       const script = document.createElement('script');
-      script.setAttribute('data-openchamber-inline-nav', '');
+      script.setAttribute('data-ling-inline-nav', '');
       script.textContent = headScript;
       document.head.prepend(script);
     }

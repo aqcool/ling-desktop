@@ -9,13 +9,13 @@ import { createFixtureDir, serveFixture } from './fixture-page.mjs';
 
 let chrome;
 try {
-  chrome = resolveChrome(process.env.OPENCHAMBER_TEST_CHROME);
+  chrome = resolveChrome(process.env.LING_TEST_CHROME);
 } catch (error) {
-  if (process.env.OPENCHAMBER_TEST_CHROME) throw error;
+  if (process.env.LING_TEST_CHROME) throw error;
 }
 
 // Real CSS layout catches the unbounded viewport that happy-dom cannot measure.
-test('JSON tree stays bounded and its tail remains reachable', { skip: !chrome && 'Set OPENCHAMBER_TEST_CHROME to run the browser regression', timeout: 120_000 }, async (t) => {
+test('JSON tree stays bounded and its tail remains reachable', { skip: !chrome && 'Set LING_TEST_CHROME to run the browser regression', timeout: 120_000 }, async (t) => {
   const fixture = createFixtureDir('json-tree-view');
   writeFileSync(path.join(fixture, 'index.html'), '<!doctype html><html><body><div id="host" style="height:520px;width:320px;overflow:auto"></div><script type="module" src="/fixture.tsx"></script></body></html>');
   writeFileSync(path.join(fixture, 'fixture.tsx'), `

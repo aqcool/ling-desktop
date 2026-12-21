@@ -33,7 +33,7 @@ test('Thai counts in groups of a million with special tens and final one', () =>
 
 test('technical names and short acronyms expand without changing unknown words', () => {
     for (const rules of [el, tr, th]) {
-        for (const label of 'Speaker HolosTTS OpenChamber OpenCode OpenAI ONNX Piper Parakeet GitHub iOS Android macOS RAM JSON ABCXYZ M'.split(' ')) {
+        for (const label of 'Speaker HolosTTS Ling OpenCode OpenAI ONNX Piper Parakeet GitHub iOS Android macOS RAM JSON ABCXYZ M'.split(' ')) {
             expect(rules.term(label)).toBeTruthy();
         }
         expect(rules.term('ABCDEFG')).toBeUndefined();

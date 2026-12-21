@@ -90,7 +90,7 @@ mock.module('@/lib/modelIdentifier', () => ({
   parseModelIdentifier: () => null,
 }));
 
-mock.module('@/lib/openchamberConfig', () => ({
+mock.module('@/lib/lingConfig', () => ({
   getWorktreeSetupWaitEnabled: async () => false,
 }));
 

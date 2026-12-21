@@ -7,7 +7,7 @@ const preferences = z.object({
     say: z.array(z.object({ language, voice: z.string() })),
 });
 type Preferences = z.infer<typeof preferences>;
-const storageKey = 'openchamber.languageVoices.v1';
+const storageKey = 'ling.languageVoices.v1';
 
 function read(): Preferences {
     try {

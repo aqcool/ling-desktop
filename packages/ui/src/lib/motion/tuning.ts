@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { MOTION_SPRING_NAMES, MOTION_SPRINGS, springCssVariables, type MotionSpringName, type SpringSpec } from './springs';
 
 
-const STORAGE_KEY = 'oc.dev.motionTuning';
+const STORAGE_KEY = 'ling.dev.motionTuning';
 
 export type MotionTuning = {
   springs: Record<MotionSpringName, SpringSpec>;

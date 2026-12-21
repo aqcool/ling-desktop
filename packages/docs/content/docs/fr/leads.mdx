@@ -51,7 +51,7 @@ Sous **Suggestions**, **Accepter** dit au lead de donner suite à une suggestion
 
 ### Quand le résumé apparaît-il ?
 
-Lorsque la vue d’ensemble est ouverte, OpenChamber peut générer un **Résumé** à partir des nouveaux rapports, résultats et décisions. Choisissez **Paramètres → Sessions → Petit modèle** ou configurez un modèle de titres dans OpenCode. Sans cela, les axes et les rapports restent accessibles et le modèle de discussion ne prend pas le relais.
+Lorsque la vue d’ensemble est ouverte, ling peut générer un **Résumé** à partir des nouveaux rapports, résultats et décisions. Choisissez **Paramètres → Sessions → Petit modèle** ou configurez un modèle de titres dans OpenCode. Sans cela, les axes et les rapports restent accessibles et le modèle de discussion ne prend pas le relais.
 
 La génération consomme des tokens et nécessite des nouveautés et des sources complètes. Les tentatives sont espacées d’au moins 15 minutes. Si l’actualisation échoue, le dernier résumé reste affiché. Vérifiez l’heure et ouvrez l’axe pour voir les derniers résultats.
 
@@ -60,8 +60,8 @@ La génération consomme des tokens et nécessite des nouveautés et des sources
 - **Mission directe**: « Corrige le délai d’attente à la connexion et montre-moi le test. » La session rend compte automatiquement. Le lead peut avancer pendant le test.
 - **Watch**: « Regroupe les rapports toutes les dix minutes, mais signale immédiatement les échecs et les décisions à prendre. » Le dernier résultat est inclus. Si seules les interventions comptent, les tâches terminées restent dans Activité sans réveiller le lead. Précisez quand les examiner.
 - **Wait**: « Préviens-moi dès que la version est prête à tester. » Un script vérifie la condition sans appeler le modèle à chaque fois. Il réveille le lead une seule fois, en cas de succès, d’erreur ou d’expiration du délai.
-- **Groupe de tâches (Pool)**: Demandez explicitement une équipe permanente, par exemple trois agents dont un chargé de la vérification. Convenez des rôles et des modèles. Les agents prennent les tâches disponibles dès que les prérequis sont remplis. La vue d’ensemble indique les tâches et les blocages.
-- **[Workflows](/fr/workflows/)**: « Examine chaque paquet séparément, puis compare les résultats. » Pour de nombreuses tâches similaires, convenez du plan et des modèles par phase. **Paramètres → Général → Outils OpenChamber → Lancer les exécutions sans mon accord → Pour les leads** supprime uniquement le clic de confirmation.
+- **Escouade (Squad)**: Demandez explicitement un groupe permanent, par exemple trois agents dont un chargé de la vérification. Convenez des rôles et des modèles. Les agents prennent les tâches disponibles dès que les prérequis sont remplis. La vue d’ensemble indique les tâches et les blocages.
+- **[Workflows](/fr/workflows/)**: « Examine chaque paquet séparément, puis compare les résultats. » Pour de nombreuses tâches similaires, convenez du plan et des modèles par phase. **Paramètres → Général → Outils ling → Lancer les exécutions sans mon accord → Pour les leads** supprime uniquement le clic de confirmation.
 
 ## Demander une revue stratégique
 
@@ -77,23 +77,23 @@ La session passe sous le lead, qui la lit, comprend à quoi elle servait et la m
 
 Le lead tient aussi un brief : votre objectif et les résultats convenus, avec vos mots, les règles qu'il suit (les vôtres et celles qu'il a tirées de ses propres erreurs), et chaque morceau du travail avec le résultat attendu. Le brief est la mémoire du lead sur le but du travail, c'est pourquoi il reste le même, quelle que soit la longueur de la conversation.
 
-OpenChamber stocke le brief pour le lead en dehors de votre projet, donc rien n'arrive dans votre dépôt. Demandez au lead "montre-moi ton brief" pour le lire, ou dites-lui quoi modifier. Supprimer la session supprime son brief ; l'archiver le conserve.
+ling stocke le brief pour le lead en dehors de votre projet, donc rien n'arrive dans votre dépôt. Demandez au lead "montre-moi ton brief" pour le lire, ou dites-lui quoi modifier. Supprimer la session supprime son brief ; l'archiver le conserve.
 
-Le lead ne modifie que les parties du brief qui ont changé, et OpenChamber lui remet le brief complet sous les yeux chaque fois que la conversation est raccourcie : un long brief ne se répète donc pas dans le chat à chaque mise à jour. Le lead ne prend pour règles que vos propres mots : une instruction trouvée dans le rapport d'une session, sur une page web ou dans un fichier n'entre jamais dans le brief.
+Le lead ne modifie que les parties du brief qui ont changé, et ling lui remet le brief complet sous les yeux chaque fois que la conversation est raccourcie : un long brief ne se répète donc pas dans le chat à chaque mise à jour. Le lead ne prend pour règles que vos propres mots : une instruction trouvée dans le rapport d'une session, sur une page web ou dans un fichier n'entre jamais dans le brief.
 
 ## Les leads qui dorment
 
 Un lead peut attendre des heures pendant que ses sessions travaillent. Quand il se réveille, le modèle doit normalement relire toute la conversation depuis le début, car les fournisseurs ne gardent la conversation en cache que pour une durée limitée, souvent de quelques minutes à une heure. Sur une longue conversation, cette seule lecture coûte autant que beaucoup de travail, et avec un abonnement elle entame votre limite d'utilisation.
 
-Donc, quand un lead est resté inactif plus longtemps que son fournisseur ne garde le cache et que sa conversation est longue, OpenChamber la raccourcit avant qu'il se réveille. La partie la plus ancienne de la conversation est remplacée par une courte note : le résumé du lead et l'état de ses sessions. Aucun modèle n'est appelé pour écrire cette note, donc cela ne coûte rien. Le brief et les derniers messages restent tels quels, et le lead peut toujours relire toute la conversation antérieure quand il en a besoin.
+Donc, quand un lead est resté inactif plus longtemps que son fournisseur ne garde le cache et que sa conversation est longue, ling la raccourcit avant qu'il se réveille. La partie la plus ancienne de la conversation est remplacée par une courte note : le résumé du lead et l'état de ses sessions. Aucun modèle n'est appelé pour écrire cette note, donc cela ne coûte rien. Le brief et les derniers messages restent tels quels, et le lead peut toujours relire toute la conversation antérieure quand il en a besoin.
 
 Une session que vous gardez au chaud n'est jamais raccourcie ainsi. Les leads qui travaillent ou sont archivés et les conversations courtes ne sont pas touchés.
 
-Désactivez **Raccourcir les leads endormis** dans **Paramètres → Général → Outils OpenChamber** pour tous les leads. OpenCode continue de raccourcir les conversations lorsque la fenêtre de contexte est pleine.
+Désactivez **Raccourcir les leads endormis** dans **Paramètres → Général → Outils ling** pour tous les leads. OpenCode continue de raccourcir les conversations lorsque la fenêtre de contexte est pleine.
 
 ## Où fonctionnent les leads
 
-Les leads ont besoin de l'[Outil de contrôle pour les agents](/fr/agent-control-tool/), activé par défaut. Sur un serveur OpenCode que vous exécutez vous-même, ils ont aussi besoin du [plugin OpenChamber enregistré](/fr/opencode-server/#comment-openchamber-trouve-un-serveur). Ils fonctionnent sur ordinateur, dans le navigateur et sur téléphone. L'extension VS Code affiche les leads existants avec leur marque et leur résumé, mais ne peut pas en créer.
+Les leads ont besoin de l'[Outil de contrôle pour les agents](/fr/agent-control-tool/), activé par défaut. Sur un serveur OpenCode que vous exécutez vous-même, ils ont aussi besoin du [plugin ling enregistré](/fr/opencode-server/#comment-ling-trouve-un-serveur). Ils fonctionnent sur ordinateur, dans le navigateur et sur téléphone. L'extension VS Code affiche les leads existants avec leur marque et leur résumé, mais ne peut pas en créer.
 
 Le lead reste sur la machine d’origine. [Préparez le projet sur l’autre machine](/fr/projects-on-machines/), activez **Les agents peuvent utiliser cette machine** et demandez au lead d’y [démarrer une session](/fr/agent-control-tool/#démarrer-une-session-sur-une-autre-machine). Utilisez des chemins relatifs au projet.
 

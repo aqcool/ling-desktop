@@ -1,6 +1,6 @@
 import type { CredentialSource } from '../opencode/auth.js';
 
-const INTEGRATION_ID = 'openchamber-git-ssh';
+const INTEGRATION_ID = 'ling-git-ssh';
 
 export function createSshPassphraseStore(source: Required<Pick<CredentialSource, 'create' | 'list' | 'remove'>>) {
   return {

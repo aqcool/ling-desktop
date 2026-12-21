@@ -1,4 +1,4 @@
-import type { ConnectProof } from '@openchamber/account-core';
+import type { ConnectProof } from '@ling/account-core';
 import { z } from 'zod';
 
 import { machineRefusalOf, type MachineRefusal } from '@/lib/account/machines';

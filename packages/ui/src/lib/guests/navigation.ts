@@ -1,4 +1,4 @@
-import type { GuestModelRef } from '@openchamber/sdk';
+import type { GuestModelRef } from '@ling/sdk';
 
 import { getRegisteredRuntimeAPIs } from '@/contexts/runtimeAPIRegistry';
 import { isVSCodeRuntime } from '@/lib/desktop';

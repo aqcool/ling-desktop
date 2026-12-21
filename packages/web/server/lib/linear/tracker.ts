@@ -3,7 +3,7 @@ import { isPlainObject, readTrimmedString } from './parse.js';
 import type { TrackerDescriptor, TrackerStateCategory, TrackerPriority, TrackerItemSummary, TrackerItem, TrackerWorkflowState, TrackerAuthStatus, TrackerImplementation } from '../trackers/tracker-contract.js';
 import type { linearLibraries } from './index.js';
 import type { createLinearSessionStatusRuntime } from './status-runtime.js';
-import type { HOST_LINEAR_API_ORIGIN } from '@openchamber/sdk';
+import type { HOST_LINEAR_API_ORIGIN } from '@ling/sdk';
 import type { LinearIssue, LinearIssueSummary, LinearWorkflowState } from './issue-contracts.js';
 import type { LinearTeam } from './teams.js';
 import type { LinearAuth, getLinearAuthWorkspaces } from './auth.js';
@@ -383,7 +383,7 @@ export const linearTracker = Object.freeze({
     const [{ linearLibraries }, { createLinearSessionStatusRuntime }, { HOST_LINEAR_API_ORIGIN }] = await Promise.all([
       import('./index.js'),
       import('./status-runtime.js'),
-      import('@openchamber/sdk'),
+      import('@ling/sdk'),
     ]);
     return createLinearTracker({ ...linearLibraries, createLinearSessionStatusRuntime, HOST_LINEAR_API_ORIGIN });
   },

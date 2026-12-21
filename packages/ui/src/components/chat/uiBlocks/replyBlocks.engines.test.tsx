@@ -112,7 +112,7 @@ const cases = {
   indentedBody: fenceOf('openui-lang', ask.split('\n').map((line) => `  ${line}`).join('\n')),
 } satisfies Record<string, string>;
 
-const draftKey = 'oc.ui-block.reply-draft.v1:';
+const draftKey = 'ling.ui-block.reply-draft.v1:';
 const rendered = async (draw: () => Promise<void>): Promise<string[]> => {
   const asked: string[] = [];
   const original = Object.getOwnPropertyDescriptor(globalThis, 'sessionStorage');

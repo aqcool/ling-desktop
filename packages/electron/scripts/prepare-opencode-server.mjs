@@ -90,7 +90,7 @@ const stageRipgrep = async (coreDir, platform, arch, assetsDir) => {
 };
 
 const main = async () => {
-  const platform = process.env.OPENCHAMBER_OPENCODE_SERVER_PLATFORM || process.platform;
+  const platform = process.env.LING_OPENCODE_SERVER_PLATFORM || process.platform;
   const { node: arch } = resolveTargetArchitecture();
   const sourceFingerprint = bundledOpenCodeSourceFingerprint(path.resolve(electronRoot, '../..'));
 

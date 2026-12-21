@@ -532,6 +532,22 @@ button:enabled:hover > .oc-action-disc:not([data-idle]) {
   background-color: color-mix(in srgb, var(--oc-action-disc-fg) 9%, var(--oc-action-disc-bg));
 }
 
+/* Grow the outer rim into the column gutters so the editor stays aligned with messages. */
+.oc-composer-frame {
+  --oc-composer-radius: calc(1.3125rem * var(--oc-corners, 1));
+  --oc-composer-rim: 0.3125rem;
+  margin-inline: calc(-1 * var(--oc-composer-rim));
+  margin-block-end: calc(-1 * var(--oc-composer-rim));
+  padding: var(--oc-composer-rim);
+  border-radius: calc(1.625rem * var(--oc-corners, 1));
+  background-color: color-mix(in oklab, var(--surface-foreground) 3%, var(--surface-background));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--oc-elevation-ring) 40%, transparent);
+}
+
+.oc-composer-frame .oc-composer-surface.oc-composer-sheen {
+  box-shadow: 0 0 0 1px var(--oc-elevation-ring), var(--oc-elevation-raised-shadow);
+}
+
 /* The desktop composer box in dark themes: the text fields' faint sheen,
    fading down from the lit top edge. Light themes keep the plain fill. */
 .dark .oc-composer-sheen {
@@ -552,13 +568,12 @@ button:enabled:hover > .oc-action-disc:not([data-idle]) {
   box-shadow: var(--oc-elevation-floating);
 }
 
-/* The workspace panels share a hairline ring and the composer's shadow.
+/* Tool panels share a hairline ring and the composer's shadow.
    Over the chat the work status card is a dropdown and takes the
    floating light. The ring sits inside, on ::after above the content: the context panel card is
    flush under the header in a clipping container, which cut an outside
    ring's top edge, and an editor or diff painting its own background would
    cover an inset on the card itself. Needs a positioned element. */
-.oc-chat-frame,
 .oc-panel-edge {
   box-shadow: var(--oc-elevation-raised-shadow);
   /* Its own stacking context, so the ring below can sit above every layer
@@ -566,15 +581,9 @@ button:enabled:hover > .oc-action-disc:not([data-idle]) {
      with anything outside the card. Not a backdrop root, so the work status
      glass still blurs what is behind it. */
   isolation: isolate;
-}
-
-.oc-panel-edge {
-  /* The raised level's cast shadow, the composer's; the ring is the inset
-     one below, and dark themes add the lit top line there. */
   transition: box-shadow 200ms ease;
 }
 
-.oc-chat-frame::after,
 .oc-panel-edge::after {
   content: "";
   position: absolute;
@@ -636,8 +645,32 @@ button:enabled:hover > .oc-action-disc:not([data-idle]) {
   border-radius: calc(12px * var(--oc-corners, 1));
 }
 
+[data-resource-shell] {
+  --oc-toggle-width: 2.5rem;
+}
+
+[data-resource-shell][data-detached] {
+  --oc-toggle-width: 4.5rem;
+}
+
+[data-resource-shell][data-end-controls] {
+  --oc-window-buttons-width: 8.5rem;
+}
+
+[data-resource-shell]:not(:has([data-context-zone="right"][data-context-panel-open="true"])) .oc-chat-frame .header-safe-area {
+  margin-inline-end: calc(var(--oc-toggle-width) + var(--oc-window-buttons-width, 0px));
+}
+
+[data-resource-shell] [data-context-zone="right"] [data-zone-card] > header {
+  padding-inline-end: calc(var(--oc-toggle-width) + var(--oc-window-buttons-width, 0px));
+}
+
+[data-resource-shell] .oc-status-column,
+[data-resource-shell] [data-context-zone="left"] {
+  padding-block-start: var(--oc-header-height);
+}
+
 .oc-chat-frame {
-  background-color: var(--background);
   margin-inline-start: 0.5rem;
 }
 
@@ -675,6 +708,10 @@ button:enabled:hover > .oc-action-disc:not([data-idle]) {
   margin-inline-start: 0;
 }
 
+[data-resource-shell] .oc-status-divider {
+  border-image: linear-gradient(to bottom, transparent, var(--oc-edge-muted) 12% 88%, transparent) 1;
+}
+
 .dark .oc-status-column {
   --oc-status-tint: 1%;
 }
@@ -685,7 +722,6 @@ button:enabled:hover > .oc-action-disc:not([data-idle]) {
 }
 
 /* Dark themes add a faint lit top line to the hairline. */
-.dark .oc-chat-frame::after,
 .dark .oc-panel-edge::after {
   box-shadow:
     inset 0 0.5px 0 0 rgb(255 255 255 / 0.06),

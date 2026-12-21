@@ -239,7 +239,7 @@ describe('sidebar project sections keep references across unrelated updates', ()
     const origin = session('rise-origin', '/c');
     const review = {
       ...session('rise-review', '/c'),
-      metadata: { openchamber: { kind: 'review', originalSessionID: 'rise-origin' } },
+      metadata: { ling: { kind: 'review', originalSessionID: 'rise-origin' } },
       time: { created: 1, updated: 2 },
     };
     const subagent = { ...session('rise-subagent', '/c'), parentID: 'rise-origin', time: { created: 1, updated: 3 } };
@@ -262,7 +262,7 @@ describe('sidebar project sections keep references across unrelated updates', ()
     const btw = {
       ...session('rise-btw', '/c'),
       fork: { sessionID: 'rise-btw-origin', boundary: { type: 'through' as const, messageID: 'message' } },
-      metadata: { openchamber: { btwPromoted: true } },
+      metadata: { ling: { btwPromoted: true } },
       time: { created: 1, updated: 2 },
     };
     const subagent = { ...session('rise-btw-subagent', '/c'), parentID: 'rise-btw-origin', time: { created: 1, updated: 3 } };
@@ -282,7 +282,7 @@ describe('sidebar project sections keep references across unrelated updates', ()
   test('a foreign child arriving after a newer review invalidates only affected project trees', async () => {
     const review = {
       ...session('review', a1.directory),
-      metadata: { openchamber: { kind: 'review', originalSessionID: 'a1' } },
+      metadata: { ling: { kind: 'review', originalSessionID: 'a1' } },
       // Mixed children sort together by last activity, newest first.
       time: { created: 1, updated: 2 },
     };

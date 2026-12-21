@@ -9,8 +9,8 @@ type BtwMetadata = {
   btwPromoted?: boolean;
 };
 
-const getOpenChamberMetadata = (metadata: SessionMetadataRecord): BtwMetadata => {
-  const value = metadata.openchamber;
+const getLingMetadata = (metadata: SessionMetadataRecord): BtwMetadata => {
+  const value = metadata.ling;
   if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
   // SAFETY: session metadata is persisted, externally writable data; this is
   // its parsing boundary. `BtwMetadata` only declares optional fields and
@@ -22,23 +22,23 @@ const nonEmpty = (value: string | undefined): string | null =>
   typeof value === 'string' && value.trim().length > 0 ? value : null;
 
 export const getBtwSessionID = (session: Session | null | undefined): string | null =>
-  nonEmpty(getOpenChamberMetadata(getSessionMetadata(session)).btwSessionID);
+  nonEmpty(getLingMetadata(getSessionMetadata(session)).btwSessionID);
 
 export const wasPromotedBtwSession = (session: Session | null | undefined): boolean =>
-  getOpenChamberMetadata(getSessionMetadata(session)).btwPromoted === true;
+  getLingMetadata(getSessionMetadata(session)).btwPromoted === true;
 
 export const isBtwSession = (session: Session | null | undefined): boolean =>
-  getOpenChamberMetadata(getSessionMetadata(session)).kind === 'btw'
+  getLingMetadata(getSessionMetadata(session)).kind === 'btw'
   && Boolean(getBtwOriginalSessionID(session));
 
 export const getBtwOriginalSessionID = (session: Session | null | undefined): string | null => {
-  const openchamber = getOpenChamberMetadata(getSessionMetadata(session));
-  return openchamber.kind === 'btw' ? nonEmpty(openchamber.originalSessionID) : null;
+  const ling = getLingMetadata(getSessionMetadata(session));
+  return ling.kind === 'btw' ? nonEmpty(ling.originalSessionID) : null;
 };
 
 export const getBtwBoundaryMessageID = (session: Session | null | undefined): string | null => {
-  const openchamber = getOpenChamberMetadata(getSessionMetadata(session));
-  return openchamber.kind === 'btw' ? nonEmpty(openchamber.btwBoundaryMessageID) : null;
+  const ling = getLingMetadata(getSessionMetadata(session));
+  return ling.kind === 'btw' ? nonEmpty(ling.btwBoundaryMessageID) : null;
 };
 
 export const withBtwSessionLink = (
@@ -46,8 +46,8 @@ export const withBtwSessionLink = (
   btwSessionID: string,
 ): SessionMetadataRecord => ({
   ...metadata,
-  openchamber: {
-    ...getOpenChamberMetadata(metadata),
+  ling: {
+    ...getLingMetadata(metadata),
     btwSessionID,
   },
 });
@@ -57,35 +57,35 @@ export const withBtwSessionMarker = (
   originalSessionID: string,
   boundaryMessageID: string | null,
 ): SessionMetadataRecord => {
-  const openchamber: BtwMetadata = { kind: 'btw', originalSessionID };
-  if (boundaryMessageID) openchamber.btwBoundaryMessageID = boundaryMessageID;
-  return { ...metadata, openchamber };
+  const ling: BtwMetadata = { kind: 'btw', originalSessionID };
+  if (boundaryMessageID) ling.btwBoundaryMessageID = boundaryMessageID;
+  return { ...metadata, ling };
 };
 
 export const withoutBtwSessionMarker = (metadata: SessionMetadataRecord): SessionMetadataRecord => {
-  const openchamber = getOpenChamberMetadata(metadata);
-  if (openchamber.kind !== 'btw') return metadata;
-  const rest: BtwMetadata = { ...openchamber };
+  const ling = getLingMetadata(metadata);
+  if (ling.kind !== 'btw') return metadata;
+  const rest: BtwMetadata = { ...ling };
   delete rest.kind;
   delete rest.originalSessionID;
   delete rest.btwBoundaryMessageID;
   rest.btwPromoted = true;
-  return { ...metadata, openchamber: rest };
+  return { ...metadata, ling: rest };
 };
 
 export const withoutBtwSessionLink = (
   metadata: SessionMetadataRecord,
   btwSessionID: string,
 ): SessionMetadataRecord => {
-  const openchamber = getOpenChamberMetadata(metadata);
-  if (openchamber.btwSessionID !== btwSessionID) return metadata;
-  const rest: BtwMetadata = { ...openchamber };
+  const ling = getLingMetadata(metadata);
+  if (ling.btwSessionID !== btwSessionID) return metadata;
+  const rest: BtwMetadata = { ...ling };
   delete rest.btwSessionID;
   const next: SessionMetadataRecord = { ...metadata };
   if (Object.keys(rest).length > 0) {
-    next.openchamber = rest;
+    next.ling = rest;
   } else {
-    delete next.openchamber;
+    delete next.ling;
   }
   return next;
 };

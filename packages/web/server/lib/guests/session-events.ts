@@ -9,14 +9,14 @@ import {
   SESSION_EVENT_TIMEOUT_MS,
   isGuestApproved,
   requestedGuestCapabilities,
-} from '@openchamber/sdk';
-import { sessionEventResultSchema } from '@openchamber/sdk/schemas';
+} from '@ling/sdk';
+import { sessionEventResultSchema } from '@ling/sdk/schemas';
 
 import { unwrapOpenCodeResponse } from '../opencode/response-envelope.js';
 import { createSessionActivityProbe } from '../opencode/session-activity.js';
 import type { SessionActivityOptions } from '../opencode/session-activity.js';
 import { sessionParentId } from '../session-lineage.js';
-import type { GuestSessionEventType, GuestSessionLinkedItem, GuestFormField, GuestSessionTitleContent } from '@openchamber/sdk';
+import type { GuestSessionEventType, GuestSessionLinkedItem, GuestFormField, GuestSessionTitleContent } from '@ling/sdk';
 import type { GuestRecord } from './contracts.js';
 import type {
   PreparedSessionEvent, SessionEventAnnouncement, SessionEventAsk,
@@ -37,7 +37,7 @@ const DELIVERED_PERMISSIONS_MAX = 2_000;
 const RESULT_MAX = 4_096;
 const LOCATION_SCOPED_FORM_SESSION_ID = 'global';
 const INELIGIBLE_CODES = new Set(['NO_SERVICE', 'DISABLED', 'CANCELLED']);
-const ANNOUNCEMENT_EVENTS = new Set(['session.idle', 'session.error', 'permission.asked', 'form.created', 'openchamber:page-waiting', 'session.created', 'session.deleted', 'session.status', 'session.archived', 'openchamber:session-archived']);
+const ANNOUNCEMENT_EVENTS = new Set(['session.idle', 'session.error', 'permission.asked', 'form.created', 'ling:page-waiting', 'session.created', 'session.deleted', 'session.status', 'session.archived', 'ling:session-archived']);
 
 const isText = (value: unknown): value is string => typeof value === 'string' && value.length > 0;
 const isString = (value: unknown): value is string => typeof value === 'string';
@@ -81,7 +81,7 @@ const recordDirectoryOf = (record: JsonObject | JsonValue[] | null) => {
 };
 
 const linkedItemsOf = (metadata: StoredMetadata) => {
-  const entries = propertyOf(propertyOf(metadata, 'openchamber'), 'linked_issues');
+  const entries = propertyOf(propertyOf(metadata, 'ling'), 'linked_issues');
   if (!Array.isArray(entries)) return [];
   const items: GuestSessionLinkedItem[] = [];
   for (const entry of entries) {
@@ -263,7 +263,7 @@ export const createExtensionSessionEvents = ({
   };
 
   const hasActiveGoal = async (sessionId: string) => {
-    const goal = propertyOf(propertyOf(await readMetadata(sessionId), 'openchamber'), 'goal');
+    const goal = propertyOf(propertyOf(await readMetadata(sessionId), 'ling'), 'goal');
     return Boolean(isObject(goal) && propertyOf(goal, 'status') === 'active');
   };
 
@@ -670,7 +670,7 @@ export const createExtensionSessionEvents = ({
       }
       case 'session.archived':
         return onArchived(payload, directory, admitted);
-      case 'openchamber:session-archived':
+      case 'ling:session-archived':
         if (Number.isFinite(propertyOf(props, 'archivedAt'))) return onArchived(payload, directory, admitted);
         archivedSessions.delete(sessionIdOf(payload));
         return undefined;
@@ -694,14 +694,14 @@ export const createExtensionSessionEvents = ({
         if (sessionId && isText(formId)) removeAsk(sessionId, `form:${formId}`);
         return undefined;
       }
-      case 'openchamber:page-waiting': {
+      case 'ling:page-waiting': {
         const page = propertyOf(props, 'page');
         if (!hasFormId(page)) return undefined;
         return onQuestion(payload, directory, `page:${page.id}`, {
           kind: 'page', id: page.id, title: isString(page.title) ? page.title : '',
         }, admitted);
       }
-      case 'openchamber:page-settled': {
+      case 'ling:page-settled': {
         const sessionId = sessionIdOf(payload);
         const pageId = propertyOf(props, 'pageID');
         if (sessionId && isText(pageId)) removeAsk(sessionId, `page:${pageId}`);

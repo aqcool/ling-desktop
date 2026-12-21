@@ -6,7 +6,7 @@ const record = (id: string, title: string, extra: Partial<GlobalSessionRecord> =
   id, projectID: 'p', directory: '/repo', title, cost: 0,
   tokens: { input: 0, output: 0, reasoning: 0, cache: { read: 0, write: 0 } },
   time: { created: 1, updated: 2 },
-  metadata: { openchamber: { assist: { forMessageID: 'm', recap: 'r' } } },
+  metadata: { ling: { assist: { forMessageID: 'm', recap: 'r' } } },
   ...extra,
 })
 

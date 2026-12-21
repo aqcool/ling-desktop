@@ -53,9 +53,10 @@ import { memoryDreamingI18n } from './memory-dreaming.i18n';
 import { usageToolI18n } from './usage-tool.i18n';
 import { externalOpenCodePluginI18n } from './external-opencode-plugin.i18n';
 import { enterpriseAgentPolicyI18n } from './enterprise-agent-policy.i18n';
-import { openchamberToolsLayoutI18n } from './openchamber-tools-layout.i18n';
-import { openchamberToolOutputI18n } from './openchamber-tool-output.i18n';
+import { lingToolsLayoutI18n } from './ling-tools-layout.i18n';
+import { lingToolOutputI18n } from './ling-tool-output.i18n';
 import { opencodeToolOutputI18n } from './opencode-tool-output.i18n';
+import { activityVisualsI18n } from './activity-visuals.i18n';
 import { agentStatusI18n } from './agent-status.i18n';
 import { androidWidgetsI18n } from './android-widgets.i18n';
 import { selectionApprovalI18n } from './selection-approval.i18n';
@@ -70,6 +71,7 @@ import { sidebarSectionsI18n } from './sidebar-sections.i18n';
 import { worktreeArchiveI18n } from './worktree-archive.i18n';
 import { operatorChildrenI18n } from './operator-children.i18n';
 import { leadI18n } from './lead.i18n';
+import { sessionImportI18n } from './session-import.i18n';
 import { syncedItemsI18n } from './synced-items.i18n';
 import { omniSearchI18n } from './omni-search.i18n';
 import { overviewI18n } from './overview.i18n';
@@ -297,10 +299,11 @@ export const dict = {
   ...usageToolI18n.it,
   ...externalOpenCodePluginI18n.it,
   ...enterpriseAgentPolicyI18n.it,
-  ...openchamberToolsLayoutI18n.it,
-  ...openchamberToolOutputI18n.it,
+  ...lingToolsLayoutI18n.it,
+  ...lingToolOutputI18n.it,
   ...opencodeToolOutputI18n.it,
   ...agentStatusI18n.it,
+  ...activityVisualsI18n.it,
   ...androidWidgetsI18n.it,
   ...snippetsI18n.it,
   ...sidebarWorkI18n.it,
@@ -312,6 +315,7 @@ export const dict = {
   ...worktreeArchiveI18n.it,
   ...operatorChildrenI18n.it,
   ...leadI18n.it,
+  ...sessionImportI18n.it,
   ...syncedItemsI18n.it,
   ...omniSearchI18n.it,
   ...overviewI18n.it,
@@ -747,7 +751,7 @@ export const dict = {
   'sessions.sidebar.header.search.clear': "Cancella ricerca",
   'sessions.sidebar.footer.actions.settings': "Impostazioni",
   'sessions.sidebar.footer.actions.shortcuts': "Scorciatoie",
-  'sessions.sidebar.footer.actions.aboutOpenChamber': "Informazioni su ling",
+  'sessions.sidebar.footer.actions.aboutLing': "Informazioni su ling",
   'sessions.sidebar.footer.actions.update': "Aggiorna",
   'sessions.sidebar.footer.actions.updateApp': "Aggiorna l'app",
   'sessions.sidebar.empty.noSessions.title': "Nessuna sessione",
@@ -1194,6 +1198,7 @@ export const dict = {
   'gitView.history.renamedNoDiff': "File rinominato — diff non supportato",
   'gitView.history.renderDiffAnyway': "Visualizza comunque",
   'gitView.history.title': "Cronologia",
+  'gitView.list.title': 'Elenco',
   'gitView.graph.title': "Grafo",
   'gitView.integrate.checking': "Verifica…",
   'gitView.integrate.cherryPickAbortedToast': "Cherry-pick annullato",
@@ -1445,7 +1450,7 @@ export const dict = {
   'gitView.toast.contributorPublishCancelledAfterUpdate': "Le modifiche sono state aggiornate localmente, ma la pubblicazione è stata annullata.",
   'gitView.toast.unstageFileFailed': "Impossibile rimuovere le modifiche dallo stage",
   'gitView.worktree.availableInWorktreeMode': "Disponibile solo in modalità worktree",
-  'contextPanel.mode.chat': "Chat",
+  'contextPanel.mode.chat': 'Chat laterale',
   'contextPanel.mode.files': "File",
   'contextPanel.mode.diff': "Modifiche",
   'contextPanel.mode.stagedDiff': "Diff in stage",
@@ -1457,6 +1462,12 @@ export const dict = {
   'contextPanel.browser.addressAria': "Indirizzo del browser",
   'contextPanel.browser.history.label': "Indirizzi recenti",
   'contextPanel.browser.history.forget': "Rimuovi dalla cronologia",
+  'contextPanel.launcher.title': 'Nuova scheda',
+  'contextPanel.launcher.search': 'Cerca file o inserisci un URL',
+  'contextPanel.launcher.open': 'Apri',
+  'contextPanel.launcher.pin': 'Fissa {name}',
+  'contextPanel.launcher.unpin': 'Rimuovi {name} dai preferiti',
+  'contextPanel.launcher.reset': 'Ripristina impostazioni predefinite',
   'contextPanel.browser.newTab': "Nuova scheda del browser",
   'contextPanel.browser.empty': "Browser web",
   'contextPanel.browser.emptyHint': "Inserisci un indirizzo qui sopra per iniziare a navigare",
@@ -2190,14 +2201,15 @@ export const dict = {
   'directoryTree.section.pinned': "Fissati",
   'directoryTree.section.browse': "Sfoglia",
   'aboutDialog.versionLabel': "Versione {version}",
-  'aboutDialog.openChamberVersionLabel': "Versione di ling {version}",
+  'aboutDialog.lingVersionLabel': "Versione di ling {version}",
   'aboutDialog.openCodeVersionLabel': "Versione di OpenCode {version}",
   'aboutDialog.appVersionLabel': "Versione dell'app {version}",
   'aboutDialog.actions.copyDiagnostics': "Copia diagnostica",
   'aboutDialog.actions.preparingDiagnostics': "Preparazione della diagnostica...",
   'aboutDialog.actions.diagnosticsCopied': "Diagnostica copiata",
   'aboutDialog.diagnosticsDescription': "Include lo stato di ling, lo stato di OpenCode, directory e progetti.",
-  'aboutDialog.footerNote': "Realizzato con amore per la comunità",
+  'aboutDialog.actions.repository': 'Repository GitHub',
+  'aboutDialog.actions.feedback': 'Segnala un problema',
   'aboutDialog.toast.copyFailed': "Copia non riuscita",
   'aboutDialog.toast.diagnosticsNotReady': "La diagnostica non è ancora pronta. Attendi un secondo e riprova.",
   'aboutDialog.toast.diagnosticsCopied': "Diagnostica copiata",
@@ -2510,8 +2522,8 @@ export const dict = {
   'chat.textSelection.actions.read': "Leggi",
   'chat.textSelection.actions.stopReading': "Ferma",
   'chat.textSelection.actions.comment': "Commenta",
-  'chat.textSelection.actions.askOpenChamber': "A proposito…",
-  'chat.textSelection.title.askOpenChamber': "Apri una bozza btw con la selezione",
+  'chat.textSelection.actions.askLing': "A proposito…",
+  'chat.textSelection.title.askLing': "Apri una bozza btw con la selezione",
   'chat.textSelection.title.commentOnSelection': "Commenta la selezione",
   'chat.textSelection.comment.placeholder': "Aggiungi un commento facoltativo...",
   'chat.textSelection.comment.attach': "Allega",
@@ -3363,7 +3375,7 @@ export const dict = {
   'updateDialog.status.updating': "Aggiornamento...",
   'updateDialog.error.updateFailed': "Aggiornamento non riuscito",
   'updateDialog.error.installFailed': "Aggiornamento non riuscito. ling {version} è ancora in esecuzione.",
-  'updateDialog.error.takingLonger': "L'aggiornamento sta richiedendo più tempo del previsto. Attendi un po' e ricarica, oppure esegui: openchamber update",
+  'updateDialog.error.takingLonger': "L'aggiornamento sta richiedendo più tempo del previsto. Attendi un po' e ricarica, oppure esegui: ling update",
   'updateDialog.error.signatureRejected': "L'aggiornamento scaricato è stato rifiutato: la sua firma del codice non corrisponde a questa installazione. Di solito significa che la copia in esecuzione non è stata installata da una release ufficiale firmata. Installa ling da una release ufficiale, poi aggiorna di nuovo.",
   'updateDialog.error.updaterDisabled': "L'updater si è fermato dopo un'installazione non riuscita. Chiudi ling, riaprilo e riprova l'aggiornamento.",
   'updateDialog.error.restartFailed': "Impossibile riavviare per installare l'aggiornamento.",
@@ -3445,7 +3457,7 @@ export const dict = {
   'sidebar.resize.rightPanelAria': "Ridimensiona il pannello destro",
   'mainLayout.mobile.closeDrawerAria': "Chiudi il pannello a scomparsa",
   'sortableTabsStrip.aria.tabs': "Schede",
-  'openChamberLogo.aria.logo': "Logo di ling",
+  'lingLogo.aria.logo': "Logo di ling",
   'markdownRenderer.code.proposal': "Proposta",
   'markdownRenderer.code.actions.copyTitle': "Copia il codice",
   'markdownRenderer.code.actions.copiedTitle': "Copiato",
@@ -4266,10 +4278,10 @@ export const dict = {
   'chat.messageBody.toast.imageSavedAndCopied': "Immagine salvata e copiata",
   'chat.messageBody.toast.imageCopyFailed': "Impossibile copiare l'immagine negli appunti",
   'chat.messageBody.toast.imageSavedCopyFailed': "Immagine salvata, ma la copia negli appunti non è riuscita",
-  'settings.openchamber.visual.field.imageExportTarget': "Salvataggio di un'immagine",
-  'settings.openchamber.visual.field.imageExportTargetAria': "Cosa succede quando si salva un'immagine",
-  'settings.openchamber.visual.field.imageExportTargetInfo': "L'azione immagine nel menu di un messaggio scrive un file PNG, mette l'immagine negli appunti o fa entrambe le cose, e la sua etichetta segue questa scelta.",
-  'settings.openchamber.visual.option.imageExportTarget.file.label': "Salva su file",
-  'settings.openchamber.visual.option.imageExportTarget.clipboard.label': "Copia negli appunti",
-  'settings.openchamber.visual.option.imageExportTarget.both.label': "Fai entrambe le cose",
+  'settings.ling.visual.field.imageExportTarget': "Salvataggio di un'immagine",
+  'settings.ling.visual.field.imageExportTargetAria': "Cosa succede quando si salva un'immagine",
+  'settings.ling.visual.field.imageExportTargetInfo': "L'azione immagine nel menu di un messaggio scrive un file PNG, mette l'immagine negli appunti o fa entrambe le cose, e la sua etichetta segue questa scelta.",
+  'settings.ling.visual.option.imageExportTarget.file.label': "Salva su file",
+  'settings.ling.visual.option.imageExportTarget.clipboard.label': "Copia negli appunti",
+  'settings.ling.visual.option.imageExportTarget.both.label': "Fai entrambe le cose",
 };

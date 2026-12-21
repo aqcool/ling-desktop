@@ -21,7 +21,7 @@ export const checkOpenCodeVersionOutput = (output: string): OpenCodeVersionCheck
     return {
       supported: false,
       version: null,
-      reason: `Could not read the OpenCode version from "${output.trim() || '(no output)'}". OpenChamber requires OpenCode ${REQUIRED_OPENCODE_MAJOR}.x.`,
+      reason: `Could not read the OpenCode version from "${output.trim() || '(no output)'}". ling requires OpenCode ${REQUIRED_OPENCODE_MAJOR}.x.`,
     };
   }
   const major = openCodeMajorVersion(version);
@@ -29,7 +29,7 @@ export const checkOpenCodeVersionOutput = (output: string): OpenCodeVersionCheck
     return {
       supported: false,
       version,
-      reason: `OpenCode ${version} is not supported. OpenChamber requires OpenCode ${REQUIRED_OPENCODE_MAJOR}.x — upgrade OpenCode, or point openchamber.opencodeBinary at a ${REQUIRED_OPENCODE_MAJOR}.x build.`,
+      reason: `OpenCode ${version} is not supported. ling requires OpenCode ${REQUIRED_OPENCODE_MAJOR}.x — upgrade OpenCode, or point ling.opencodeBinary at a ${REQUIRED_OPENCODE_MAJOR}.x build.`,
     };
   }
   return { supported: true, version };

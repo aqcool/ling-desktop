@@ -1,7 +1,7 @@
 # Performance Measurement Tooling
 
 Owns the unattended performance capture commands and their shared Chrome
-DevTools Protocol plumbing. Read this before measuring OpenChamber performance
+DevTools Protocol plumbing. Read this before measuring ling performance
 or extending these scripts. The methodology rules they enforce come from
 `.agents/skills/performance-engineering/SKILL.md`.
 
@@ -59,14 +59,14 @@ diagnostic build with `--render-probe` and read it with `profile:analyze`
 behaviour does not represent what users run.
 
 When launching from an agent inside packaged Desktop, explicitly set
-`OPENCHAMBER_DIST_DIR` to the checkout's `packages/web/dist`. The inherited
+`LING_DIST_DIR` to the checkout's `packages/web/dist`. The inherited
 value can point at the installed app's `web-dist`, so rebuilding the checkout
 would leave the browser running the old bundle. Before comparing runs, match
 the loaded module script URL against the checkout's built `index.html`. Bypass
 the service worker and HTTP cache during this check.
 
 An authenticated browser run can use a separate server with an isolated
-`HOME` and `OPENCHAMBER_DATA_DIR`, a generated `OPENCHAMBER_UI_PASSWORD`, and
+`HOME` and `LING_DATA_DIR`, a generated `LING_UI_PASSWORD`, and
 its own Chrome profile. Keep the password inside the launcher and pass it to
 CDP input without logging it. For heap comparisons, start each run in a fresh
 page and close previous test pages; retained back/forward-cache documents can
@@ -86,7 +86,7 @@ OpenCode and the fixture provider on Ctrl-C. `--fresh` (and every seed
 restore in `profile:compare` and `scripts/design/shots.mjs`) resets only `state/home` and
 `state/oc-data`, copying back just those two from the seed. It refuses a
 symlinked `state/`, and a `home` or `oc-data` the tool never marked as its own
-(`state/.openchamber-isolated-state`): the reset deletes recursively, and a
+(`state/.ling-isolated-state`): the reset deletes recursively, and a
 name alone does not prove the contents are disposable. A root from before the
 marker existed is refused once: pass a new `--root`, or check the `home` and
 `oc-data` the refusal names and move just those aside. Seeds hold only those two
@@ -104,30 +104,30 @@ their original arguments.
 Any server, dev shell or Electron an agent starts for a check runs beside the
 maintainer's own app and dev shell, on the same machine.
 
-- **Own data dir, own env.** Use a scratch `OPENCHAMBER_DATA_DIR` (and `HOME`
+- **Own data dir, own env.** Use a scratch `LING_DATA_DIR` (and `HOME`
   where the run needs one); a headless client on the real
-  `~/.config/openchamber` writes its default theme into the user's settings and
+  `~/.config/ling` writes its default theme into the user's settings and
   the desktop app flips themes. Copy `settings.json` in, minus
   `desktopUiPassword`, when the run needs the saved projects or hosts. A shell
-  inside the desktop app inherits its `OPENCHAMBER_*` variables (UI password,
+  inside the desktop app inherits its `LING_*` variables (UI password,
   dist dir, agent-tool URL and token) and `OPENCODE_PASSWORD`: start copies
   with `env -i HOME USER PATH SHELL TMPDIR` or unset them first. When
   `~/.opencode/bin/opencode` lags the version the repo needs, run the OpenCode
   the desktop bundles instead: `bun run --cwd packages/electron prepare:opencode-server`,
-  then `OPENCHAMBER_BUNDLED_OPENCODE_SERVER_DIR=$PWD/packages/electron/resources/opencode-server`
+  then `LING_BUNDLED_OPENCODE_SERVER_DIR=$PWD/packages/electron/resources/opencode-server`
   for a server started from `packages/web/server` (the CLI's `serve` still needs a real
   CLI in `OPENCODE_BINARY`).
 - **Dev server:** from the repo root, after the env is clean,
-  `OPENCHAMBER_DATA_DIR=<scratch>/oc-data OPENCHAMBER_HMR_UI_PORT=5391 OPENCHAMBER_HMR_API_PORT=3991 bun run dev`
+  `LING_DATA_DIR=<scratch>/oc-data LING_HMR_UI_PORT=5391 LING_HMR_API_PORT=3991 bun run dev`
   in the background; the UI is at `http://127.0.0.1:5391/`. It runs React
   StrictMode, which detaches and reattaches ref callbacks right after mount.
-- **Packaged-UI Electron** (the `openchamber-ui://` origin, host windows,
+- **Packaged-UI Electron** (the `ling-ui://` origin, host windows,
   shared localStorage): `bun run --cwd packages/electron build:web-assets`,
   then from `packages/electron`, in the background,
-  `env -i … OPENCHAMBER_ELECTRON_DEV=1 OPENCHAMBER_ELECTRON_USE_BUNDLED_UI=1 OPENCHAMBER_DISABLE_PWA_DEV=1 OPENCHAMBER_DATA_DIR=<scratch>/oc-data OPENCHAMBER_DESKTOP_USER_DATA_DIR=<scratch>/electron-userdata bun x electron ./entry.mjs --remote-debugging-port=9339`.
+  `env -i … LING_ELECTRON_DEV=1 LING_ELECTRON_USE_BUNDLED_UI=1 LING_DISABLE_PWA_DEV=1 LING_DATA_DIR=<scratch>/oc-data LING_DESKTOP_USER_DATA_DIR=<scratch>/electron-userdata bun x electron ./entry.mjs --remote-debugging-port=9339`.
   The userData override avoids the installed app's single-instance lock; the
   window does appear on screen, and its logs mix into
-  `~/Library/Logs/OpenChamber/main.log`.
+  `~/Library/Logs/ling/main.log`.
 - **Probes:** drive pages through `cdp.mjs` (`http://127.0.0.1:<port>/json/list`).
   Wait about 10 s after load before clicking, or navigation is ignored. Keep
   probe scripts in the gitignored `tmp/`. For chat scrolling, sample
@@ -342,8 +342,8 @@ relaunched with a debugging port when the window's requests are needed. A
 relaunch ends running agent turns, so do it with none running.
 
 ```bash
-osascript -e 'quit app "OpenChamber"'; sleep 5
-open -a OpenChamber --args --remote-debugging-port=9339
+osascript -e 'quit app "ling"'; sleep 5
+open -a ling --args --remote-debugging-port=9339
 # after the app settled, with no agent running:
 sudo sh scripts/perf/soak-capture.sh tmp/soak/run1 15 &
 bun run profile:soak -- --minutes 15 --delay 0 --cdp-port 9339 --output tmp/soak/run1
@@ -388,7 +388,7 @@ OpenCode work, tool processes and streaming land in the measured processes.
 ## profile:session
 
 Creates a session, opens it in a browser, dispatches a prompt through the
-supported `openchamber session` CLI, and records until the session reports
+supported `ling session` CLI, and records until the session reports
 itself idle. No input is synthesised; the prompt is the only stimulus.
 
 Streaming is judged by responsiveness, not totals, so the report leads with the
@@ -419,7 +419,7 @@ numbers. Streaming at 300 characters per second, the main thread is 17% busy
 while the renderer process uses 34% of a core, because the compositor thread,
 raster and garbage-collection workers, and the GPU process never appear in a
 main-thread profile. Every run reports CPU per process, of one core, for each
-Chrome process, the OpenChamber server, and the OpenCode instance it manages.
+Chrome process, the ling server, and the OpenCode instance it manages.
 
 The sampler and the trace run inside the renderer and inflate that figure
 (15% uninstrumented became 21-24% instrumented on the same scenario). Quote
@@ -569,7 +569,7 @@ and at 60 Hz, what a user calls jank while text streams. These counts use the
 `finalizeLongestTaskMs` is the longest main-thread task within 1000 ms after
 the session went idle: the spike when the finished turn is finalised. The idle
 edge is the first idle status frame for the session on the page's realtime
-WebSocket after a busy one (OpenChamber's `openchamber:session-status`, or
+WebSocket after a busy one (ling's `ling:session-status`, or
 OpenCode's `session.status` / `session.idle`), timestamped by the
 browser, so the window starts when the page learned the reply ended; the CLI
 poll that ends the recording is a second late and is not used. CDP network
@@ -584,17 +584,17 @@ warning, never as zero. Keep `--tail` at 1 s or more so the window is recorded.
 launching Chrome: the packaged desktop build started with
 `--remote-debugging-port=<port>`. The session opens in the app's own window on
 its own scheme, the window keeps the size the user gave it, and the report says
-it was attached. `--url` still names the OpenChamber server the CLI talks to,
+it was attached. `--url` still names the ling server the CLI talks to,
 which for the desktop is the port in `desktopLocalPort` of its settings; run the
-command with `OPENCHAMBER_DATA_DIR` pointing at that app's data directory so the
+command with `LING_DATA_DIR` pointing at that app's data directory so the
 CLI reads the same settings. Electron's main process hosts the server, so the
 per-process table lists it once, as `chrome browser`, and the managed OpenCode as
 a server child.
 
 Launch the build in an isolated home the way `profile:startup` does
-(`HOME`, the `XDG_*` directories, `OPENCHAMBER_DATA_DIR` and
-`OPENCHAMBER_DESKTOP_USER_DATA_DIR` under one temporary directory, and
-`OPENCHAMBER_*` / `OPENCODE_*` / `ELECTRON_*` stripped from the environment),
+(`HOME`, the `XDG_*` directories, `LING_DATA_DIR` and
+`LING_DESKTOP_USER_DATA_DIR` under one temporary directory, and
+`LING_*` / `OPENCODE_*` / `ELECTRON_*` stripped from the environment),
 seed its `settings.json` with the project to measure and a `desktopLocalPort`
 that the installed app does not use, and pass the fixture provider through
 `OPENCODE_CONFIG_CONTENT`. The installed app can keep running.
@@ -953,7 +953,7 @@ than one means the window loaded the application again during startup.
 - `modelPickerReady`: the app's `ModelControls:ready` trace mark with providers
   and a selected model;
 - `trace:<name>`: the first occurrence of every `markStartupTrace` mark (the
-  recorder turns the `OPENCHAMBER_STARTUP_TRACE` flag on);
+  recorder turns the `LING_STARTUP_TRACE` flag on);
 - `transcriptPresent` and `transcriptShown` with `--transcript`: a message of
   the session the launch restores is rendered, then its reveal has finished.
   The home has to restore one: import a session into the bench home
@@ -968,7 +968,7 @@ never mounts, the recorder never ran, or it never becomes usable within
 CDP calls are bounded, so a dead renderer fails the launch instead of hanging
 the run.
 
-`--url <OpenChamber URL>` measures the web app the same way in a fresh Chrome
+`--url <ling URL>` measures the web app the same way in a fresh Chrome
 per launch, from navigation start, and also records every request made until
 `usable` with its bytes, grouped by endpoint. `--cache cold` (default) uses an
 empty profile per launch, a first visit; `--cache warm` reuses one profile, a
@@ -989,15 +989,15 @@ bun run profile:startup -- --url http://127.0.0.1:4599 --runs 10 --warmup 1 --ca
 ```bash
 bun run electron:build           # or the package steps with --dir; only the .app is needed
 bun run profile:startup -- --runs 5 --warmup 1 --window-at 1400,100
-bun run profile:startup -- --app dist-a/OpenChamber.app --compare dist-b/OpenChamber.app
+bun run profile:startup -- --app dist-a/ling.app --compare dist-b/ling.app
 ```
 
 The app runs in an isolated home (`--home`, default under the OS temp
 directory): its own settings, Electron profile, logs and OpenCode data, with
-`OPENCHAMBER_*`, `OPENCODE_*` and `ELECTRON_*` stripped from the environment.
+`LING_*`, `OPENCODE_*` and `ELECTRON_*` stripped from the environment.
 It never touches the installed app, and the installed app can keep running.
 Electron on macOS resolves the home directory from the user record rather than
-`$HOME`, so the profile is moved through the `OPENCHAMBER_DESKTOP_USER_DATA_DIR`
+`$HOME`, so the profile is moved through the `LING_DESKTOP_USER_DATA_DIR`
 hook the entry module honours; a build without that hook would hit the
 installed app's single-instance lock and exit at once.
 
@@ -1008,7 +1008,7 @@ load on the machine moves every figure by tens of percent between sessions.
 Gatekeeper scan and takes seconds. `--opencode cold` (default) lets the app
 start its own OpenCode on every launch, the way a user's login does;
 `--opencode warm` starts one from the bundled CLI before the runs and attaches
-every launch to it through `OPENCODE_PORT`, which isolates OpenChamber's own
+every launch to it through `OPENCODE_PORT`, which isolates ling's own
 startup from OpenCode's. `--fresh` wipes the home before every launch to
 measure the first launch after an install.
 
@@ -1041,7 +1041,7 @@ startup is paid twice.
 ```bash
 node --test scripts/perf/json-tree-view.browser.test.mjs
 # When Chrome is outside the standard locations:
-OPENCHAMBER_TEST_CHROME=/path/to/chrome node --test scripts/perf/json-tree-view.browser.test.mjs
+LING_TEST_CHROME=/path/to/chrome node --test scripts/perf/json-tree-view.browser.test.mjs
 ```
 
 The test reports a skip if Chrome is unavailable. An explicit invalid Chrome path fails. This is layout correctness coverage; measure Files performance in the built app.
@@ -1052,7 +1052,7 @@ The test reports a skip if Chrome is unavailable. An explicit invalid Chrome pat
 
 ```bash
 node --test scripts/perf/chat-quote-popover.browser.test.mjs
-OPENCHAMBER_TEST_CHROME=/path/to/chrome node --test scripts/perf/chat-quote-popover.browser.test.mjs
+LING_TEST_CHROME=/path/to/chrome node --test scripts/perf/chat-quote-popover.browser.test.mjs
 ```
 
 It skips without Chrome and fails on an explicit invalid Chrome path, the same as the JSON tree test.
@@ -1063,18 +1063,18 @@ It skips without Chrome and fails on an explicit invalid Chrome path, the same a
 
 ```bash
 node --test scripts/perf/chat-line-height.browser.test.mjs
-OPENCHAMBER_TEST_CHROME=/path/to/chrome node --test scripts/perf/chat-line-height.browser.test.mjs
+LING_TEST_CHROME=/path/to/chrome node --test scripts/perf/chat-line-height.browser.test.mjs
 ```
 
 It skips without Chrome and fails on an explicit invalid Chrome path.
 
 ## Chat image preview regression
 
-`chat-image-preview.browser.test.mjs` renders the real `ToolOutputDialog` with the UI stylesheet in an isolated Vite fixture. At 1407×900 it opens a 64×64 image and an 88×24 badge, and checks that each keeps its natural size under a title row as wide as the card, that the row's six controls (zoom out, the percent, zoom in, Fit, download, close) stay inside it, that clicking the picture keeps the viewer open, that a completed click beside it dismisses it, and that a 2000×1000 image still fits the window. When `OPENCHAMBER_TEST_SCREENSHOT_DIR` is set, it also writes the 64×64 and badge screenshots there. Like the tests around it, it stays on loopback and stops what it started.
+`chat-image-preview.browser.test.mjs` renders the real `ToolOutputDialog` with the UI stylesheet in an isolated Vite fixture. At 1407×900 it opens a 64×64 image and an 88×24 badge, and checks that each keeps its natural size under a title row as wide as the card, that the row's six controls (zoom out, the percent, zoom in, Fit, download, close) stay inside it, that clicking the picture keeps the viewer open, that a completed click beside it dismisses it, and that a 2000×1000 image still fits the window. When `LING_TEST_SCREENSHOT_DIR` is set, it also writes the 64×64 and badge screenshots there. Like the tests around it, it stays on loopback and stops what it started.
 
 ```bash
 node --test scripts/perf/chat-image-preview.browser.test.mjs
-OPENCHAMBER_TEST_CHROME=/path/to/chrome node --test scripts/perf/chat-image-preview.browser.test.mjs
+LING_TEST_CHROME=/path/to/chrome node --test scripts/perf/chat-image-preview.browser.test.mjs
 ```
 
 It skips without Chrome and fails on an explicit invalid Chrome path.
@@ -1085,7 +1085,7 @@ It skips without Chrome and fails on an explicit invalid Chrome path.
 
 ```bash
 node --test scripts/perf/chat-image-viewer.browser.test.mjs
-OPENCHAMBER_TEST_CHROME=/path/to/chrome node --test scripts/perf/chat-image-viewer.browser.test.mjs
+LING_TEST_CHROME=/path/to/chrome node --test scripts/perf/chat-image-viewer.browser.test.mjs
 ```
 
 It skips without Chrome and fails on an explicit invalid Chrome path.
@@ -1098,7 +1098,7 @@ The app draws in the system font, so the fixture pins `--font-sans` to fonts `pd
 
 ```bash
 node --test scripts/perf/session-goal-row.browser.test.mjs
-OPENCHAMBER_TEST_CHROME=/path/to/chrome node --test scripts/perf/session-goal-row.browser.test.mjs
+LING_TEST_CHROME=/path/to/chrome node --test scripts/perf/session-goal-row.browser.test.mjs
 ```
 
 ## Background commands strip regression
@@ -1107,7 +1107,7 @@ OPENCHAMBER_TEST_CHROME=/path/to/chrome node --test scripts/perf/session-goal-ro
 
 ```bash
 node --test scripts/perf/background-shells-strip.browser.test.mjs
-OPENCHAMBER_TEST_CHROME=/path/to/chrome node --test scripts/perf/background-shells-strip.browser.test.mjs
+LING_TEST_CHROME=/path/to/chrome node --test scripts/perf/background-shells-strip.browser.test.mjs
 ```
 
 It skips without Chrome and fails on an explicit invalid Chrome path.
@@ -1118,7 +1118,7 @@ It skips without Chrome and fails on an explicit invalid Chrome path.
 
 ```bash
 node --test scripts/perf/html-render-page-fit.browser.test.mjs
-OPENCHAMBER_TEST_CHROME=/path/to/chrome node --test scripts/perf/html-render-page-fit.browser.test.mjs
+LING_TEST_CHROME=/path/to/chrome node --test scripts/perf/html-render-page-fit.browser.test.mjs
 ```
 
 It skips without Chrome and fails on an explicit invalid Chrome path, the same as the JSON tree test.
@@ -1129,7 +1129,7 @@ It skips without Chrome and fails on an explicit invalid Chrome path, the same a
 
 ```bash
 node --test scripts/perf/session-tabs-drag-scroll.browser.test.mjs
-OPENCHAMBER_TEST_CHROME=/path/to/chrome node --test scripts/perf/session-tabs-drag-scroll.browser.test.mjs
+LING_TEST_CHROME=/path/to/chrome node --test scripts/perf/session-tabs-drag-scroll.browser.test.mjs
 ```
 
 It skips without Chrome and fails on an explicit invalid Chrome path.
@@ -1621,12 +1621,12 @@ The measurement rules are in `.agents/skills/performance-engineering/SKILL.md`, 
 
 | File | Responsibility |
 |---|---|
-| `cdp.mjs` | Chrome launch, target discovery, minimal CDP client. Owns the anti-throttling launch flags and the per-run temporary Chrome profile (`resolveProfileDir`, which also removes the `openchamber-perf-*` profiles earlier runs left: those whose `SingletonLock` symlink names a dead process); `profile:browser` alone keeps a reusable profile, for a manually driven session. |
+| `cdp.mjs` | Chrome launch, target discovery, minimal CDP client. Owns the anti-throttling launch flags and the per-run temporary Chrome profile (`resolveProfileDir`, which also removes the `ling-perf-*` profiles earlier runs left: those whose `SingletonLock` symlink names a dead process); `profile:browser` alone keeps a reusable profile, for a manually driven session. |
 | `metrics.mjs` | Metric derivations shared by the profilers: growth rates, percentiles, long-task, frame-budget, windowed longest-task, trace-event and per-thread summaries. |
 | `process-cpu.mjs` | CPU per process from cumulative counters: Chrome through browser-level `SystemInfo`, the server and its OpenCode child through `ps`. Context switches (wakes) and idle wakeups per process from macOS `top`, read around the measured window. Unresolved processes are reported as missing, never as zero. |
 | `fixture-provider.mjs` | Deterministic OpenAI-compatible provider: one fixed document at a rate chosen by model name. A prompt from `fixture-conversations.mjs` gets that conversation's scripted answer instead. |
 | `fixture-conversations.mjs` | Scripted conversations keyed by prompt, with tool steps OpenCode runs for real, and the scratch project files they edit. `scripts/design/shots.mjs` seeds its sessions from them; no perf scenario sends these prompts. |
-| `seed-long-session.mjs` | Builds a long session (default 120 turns) through the `openchamber session` CLI and the fixture provider's seeding models. |
+| `seed-long-session.mjs` | Builds a long session (default 120 turns) through the `ling session` CLI and the fixture provider's seeding models. |
 | `aggregate-runs.mjs` | Median, p95, min and max per metric over repeated single-run captures, excluding runs whose validity flags say they measured nothing. |
 | `network.mjs` | Request and byte accounting over the CDP Network domain, grouped by endpoint pattern, with each request's span (sent, headers, last byte) and queue time on the epoch clock. |
 | `startup-probe.mjs` | Page-side startup recorder: React mounted, splash and overlay gone, composer usable, model picker, and the app's startup trace marks. |
@@ -1634,7 +1634,7 @@ The measurement rules are in `.agents/skills/performance-engineering/SKILL.md`, 
 | `idle-probe.mjs` | Page-side instrumentation installed before application code runs; attributes scheduled work to the call site that scheduled it. Must never change observable behaviour. |
 | `scenario.mjs` | Shared scenario setup: sidebar expansion and waiting until the app is ready and quiet. Setup always runs before the measured window. |
 | `animation-fixture.html` | Isolated animation variants for `profile:animation`. |
-| `isolated-server.mjs` | `profile:serve`, and the server, fixture, seed-restore and bundle-check functions `profile:compare` uses. Strips `OPENCHAMBER_*`, `OPENCODE_*` and `ELECTRON_*` from every child it starts. |
+| `isolated-server.mjs` | `profile:serve`, and the server, fixture, seed-restore and bundle-check functions `profile:compare` uses. Strips `LING_*`, `OPENCODE_*` and `ELECTRON_*` from every child it starts. |
 | `render-probe.mjs` | Page-side render attribution: React commit hook, store probe, DOM mutations per region; its summary and report. Must never change observable behaviour. |
 | `run-summary.mjs` | Reading run directories, and the one definition of a run that measured nothing and of a modified run. |
 | `compare-runs.mjs` | The before/after table over two directories of runs: pairing, each scenario's primary metric, verdict words. |

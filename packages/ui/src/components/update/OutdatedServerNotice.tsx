@@ -29,7 +29,7 @@ export function OutdatedServerNotice({ version }: { version: string }) {
   };
 
   const manual = offer.kind === 'manual' ? offer : null;
-  const manualCommand = manual?.info?.updateCommand || 'openchamber update';
+  const manualCommand = manual?.info?.updateCommand || 'ling update';
 
   return (
     <div className="flex w-full flex-col items-center gap-3">

@@ -20,7 +20,7 @@ const setupWith = (commands: string[]) => ({
   projectActionsPrimaryId: null,
   draftStarters: [],
   shared: {
-    status: 'missing', path: '.openchamber/project.json', setupWorktree: [], setupWorktreeWait: null,
+    status: 'missing', path: '.ling/project.json', setupWorktree: [], setupWorktreeWait: null,
     teardownWorktree: [], projectActions: [], draftStarters: [], plansDir: null,
   },
   personal: {

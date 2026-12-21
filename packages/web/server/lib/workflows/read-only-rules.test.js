@@ -27,9 +27,9 @@ describe('read-only agent rules', () => {
 
   it('keeps a restriction the agent gives through a wildcard action, and the answer tool when asked for', () => {
     const agent = [{ action: '*', resource: '*', effect: 'allow' }, { action: '*', resource: 'secrets/*', effect: 'deny' }];
-    const session = readOnlyAgentRules(agent, ['openchamber_workflow_answer']);
+    const session = readOnlyAgentRules(agent, ['ling_workflow_answer']);
     expect(evaluate(agent, session, 'grep', 'secrets/key.pem')).toBe('deny');
     expect(evaluate(agent, session, 'glob', 'src/*')).toBe('allow');
-    expect(evaluate(agent, session, 'openchamber_workflow_answer', '*')).toBe('allow');
+    expect(evaluate(agent, session, 'ling_workflow_answer', '*')).toBe('allow');
   });
 });

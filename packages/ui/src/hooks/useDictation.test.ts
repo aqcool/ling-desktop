@@ -103,11 +103,11 @@ describe('getDictationStartOptions', () => {
 
     test('asks for the chosen OpenCode model with the language and prompt', () => {
         useConfigStore.setState({ sttProvider: 'opencode', sttOpencodeModel: 'openai/gpt-4o-transcribe', sttLanguage: 'uk' });
-        setTranscriptionPrompt('OpenChamber');
+        setTranscriptionPrompt('Ling');
         expect(getDictationStartOptions()).toEqual({
             provider: 'opencode',
             language: 'uk',
-            opencode: { model: 'openai/gpt-4o-transcribe', prompt: 'OpenChamber' },
+            opencode: { model: 'openai/gpt-4o-transcribe', prompt: 'Ling' },
         });
     });
 
@@ -160,9 +160,9 @@ describe('getDictationStartOptions', () => {
             sttLanguage: '',
             sttEndpointPath: '',
         });
-        setTranscriptionPrompt('  Español e inglés.\nTérminos: OpenChamber  ');
+        setTranscriptionPrompt('  Español e inglés.\nTérminos: Ling  ');
 
-        expect(getDictationStartOptions().openaiCompatible?.prompt).toBe('Español e inglés.\nTérminos: OpenChamber');
+        expect(getDictationStartOptions().openaiCompatible?.prompt).toBe('Español e inglés.\nTérminos: Ling');
 
         useConfigStore.setState({ sttProvider: 'local' });
         expect(JSON.stringify(getDictationStartOptions())).not.toContain('prompt');

@@ -3,7 +3,7 @@ import { sessionKeyFor, withHashedSessionKeys } from './session-key.js';
 import { parsePushKey, sealPushContent } from './push-seal.js';
 import { createAccountPushDelivery, parseAccountDeviceIds } from './account-push-delivery.js';
 import { describeRelayError, normalizePem, postToRelay, trimmedEnv } from './apns-relay-post.js';
-import type { AccountPush } from '../openchamber-account/push.js';
+import type { AccountPush } from '../ling-account/push.js';
 import {
   deriveServerId,
   getOrCreateRelaySigningKeypair,
@@ -90,7 +90,7 @@ const APNS_TOKENS_VERSION = 1;
 const APNS_HOST_PRODUCTION = 'https://api.push.apple.com';
 const APNS_HOST_SANDBOX = 'https://api.sandbox.push.apple.com';
 const JWT_TTL_MS = 50 * 60 * 1000;
-const DEFAULT_BUNDLE_ID = 'com.openchamber.app';
+const DEFAULT_BUNDLE_ID = 'com.aqcool.ling.mobile';
 const DEFAULT_RELAY_URL = 'https://api.openchamber.dev/v1/push/send';
 const MAX_TOKENS_PER_SESSION = 10;
 const MAX_CLEAR_TAGS = 20;
@@ -331,18 +331,18 @@ export const createApnsRuntime = (deps: ApnsDependencies) => {
 
 
   const resolveApnsConfig = async (): Promise<ApnsConfig | null> => {
-    let keyId = trimmedEnv('OPENCHAMBER_APNS_KEY_ID');
-    let teamId = trimmedEnv('OPENCHAMBER_APNS_TEAM_ID');
-    let bundleId = trimmedEnv('OPENCHAMBER_APNS_BUNDLE_ID');
-    let environment = (trimmedEnv('OPENCHAMBER_APNS_ENVIRONMENT') || '').toLowerCase();
-    let p8 = normalizePem(process.env.OPENCHAMBER_APNS_P8 || '');
+    let keyId = trimmedEnv('LING_APNS_KEY_ID');
+    let teamId = trimmedEnv('LING_APNS_TEAM_ID');
+    let bundleId = trimmedEnv('LING_APNS_BUNDLE_ID');
+    let environment = (trimmedEnv('LING_APNS_ENVIRONMENT') || '').toLowerCase();
+    let p8 = normalizePem(process.env.LING_APNS_P8 || '');
 
-    const p8Path = trimmedEnv('OPENCHAMBER_APNS_P8_PATH');
+    const p8Path = trimmedEnv('LING_APNS_P8_PATH');
     if (!p8 && p8Path) {
       try {
         p8 = (await fsPromises.readFile(p8Path, 'utf8')).trim();
       } catch (error) {
-        console.warn('[APNs] Failed to read OPENCHAMBER_APNS_P8_PATH:', hasErrorProperties(error) ? error.message ?? error : error);
+        console.warn('[APNs] Failed to read LING_APNS_P8_PATH:', hasErrorProperties(error) ? error.message ?? error : error);
       }
     }
 
@@ -478,9 +478,9 @@ export const createApnsRuntime = (deps: ApnsDependencies) => {
     });
 
   const resolveRelayConfig = (): RelayConfig | null => {
-    if (trimmedEnv('OPENCHAMBER_PUSH_RELAY_DISABLED') === 'true') return null;
-    const url = trimmedEnv('OPENCHAMBER_PUSH_RELAY_URL') || DEFAULT_RELAY_URL;
-    const override = (trimmedEnv('OPENCHAMBER_APNS_ENVIRONMENT') || '').toLowerCase();
+    if (trimmedEnv('LING_PUSH_RELAY_DISABLED') === 'true') return null;
+    const url = trimmedEnv('LING_PUSH_RELAY_URL') || DEFAULT_RELAY_URL;
+    const override = (trimmedEnv('LING_APNS_ENVIRONMENT') || '').toLowerCase();
     return {
       url,
       registerUrl: url.replace(/\/send$/, '/register-token'),
@@ -535,7 +535,7 @@ export const createApnsRuntime = (deps: ApnsDependencies) => {
       if (!warnedUnconfigured) {
         warnedUnconfigured = true;
         console.warn(
-          '[APNs] Relay disabled and no direct config; set OPENCHAMBER_APNS_KEY_ID / OPENCHAMBER_APNS_TEAM_ID / OPENCHAMBER_APNS_P8 for direct send.',
+          '[APNs] Relay disabled and no direct config; set LING_APNS_KEY_ID / LING_APNS_TEAM_ID / LING_APNS_P8 for direct send.',
         );
       }
       return false;

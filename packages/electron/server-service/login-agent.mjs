@@ -2,11 +2,11 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { z } from 'zod';
-import { parseJsonFileText } from '@openchamber/web/server/lib/shared/json-values.js';
+import { parseJsonFileText } from '@ling/web/server/lib/shared/json-values.js';
 
 const AGENT_LAUNCH_FILE = 'server-agent.json';
 const AGENT_PLIST_SUFFIX = '.server.plist';
-const AGENT_ENV_KEYS = ['OPENCHAMBER_DATA_DIR', 'OPENCHAMBER_RELAY_HOST', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME', 'XDG_STATE_HOME', 'XDG_CACHE_HOME'];
+const AGENT_ENV_KEYS = ['LING_DATA_DIR', 'LING_RELAY_HOST', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME', 'XDG_STATE_HOME', 'XDG_CACHE_HOME'];
 
 const agentLaunchSchema = z.object({
   userDataDir: z.string().min(1),

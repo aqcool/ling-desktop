@@ -20,7 +20,7 @@ export const nestedScrollableConsumesWheelUp = (root: HTMLElement, target: Event
     return nested !== null && nested.scrollTop > 0;
 };
 
-const FRAME_SCROLL_EVENT = 'openchamber:frame-scroll';
+const FRAME_SCROLL_EVENT = 'ling:frame-scroll';
 
 export type FrameScrollDirection = 'up' | 'down';
 
@@ -36,7 +36,7 @@ export function onFrameScroll(container: HTMLElement, listener: (direction: Fram
     return () => container.removeEventListener(FRAME_SCROLL_EVENT, handle);
 }
 
-const ROW_EXPAND_EVENT = 'openchamber:row-expand';
+const ROW_EXPAND_EVENT = 'ling:row-expand';
 
 export function dispatchRowExpand(row: HTMLElement | null): void {
     row?.dispatchEvent(new CustomEvent(ROW_EXPAND_EVENT, { bubbles: true }));
@@ -47,7 +47,7 @@ export function onRowExpand(container: HTMLElement, listener: () => void): () =>
     return () => container.removeEventListener(ROW_EXPAND_EVENT, listener);
 }
 
-const NAVIGATION_RELEASE_EVENT = 'openchamber:navigation-release';
+const NAVIGATION_RELEASE_EVENT = 'ling:navigation-release';
 
 export function dispatchNavigationRelease(scroller: HTMLElement): void {
     scroller.dispatchEvent(new CustomEvent(NAVIGATION_RELEASE_EVENT));
@@ -58,7 +58,7 @@ export function onNavigationRelease(scroller: HTMLElement, listener: () => void)
     return () => scroller.removeEventListener(NAVIGATION_RELEASE_EVENT, listener);
 }
 
-const PAGE_WAITING_EVENT = 'openchamber:page-waiting';
+const PAGE_WAITING_EVENT = 'ling:page-waiting';
 
 export function dispatchPageWaiting(block: HTMLElement | null): void {
     block?.dispatchEvent(new CustomEvent(PAGE_WAITING_EVENT, { bubbles: true }));
@@ -81,7 +81,7 @@ export function onPageWaiting(container: HTMLElement, listener: (block: HTMLElem
     return () => container.removeEventListener(PAGE_WAITING_EVENT, handle);
 }
 
-const TAB_STEP_EVENT = 'openchamber:tab-step';
+const TAB_STEP_EVENT = 'ling:tab-step';
 
 export function dispatchTabStep(tabs: HTMLElement | null): void {
     tabs?.dispatchEvent(new CustomEvent(TAB_STEP_EVENT, { bubbles: true }));

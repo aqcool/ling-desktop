@@ -181,8 +181,8 @@ describe('collectParentIdDescendantIds', () => {
     const root = node(linked('root', null));
     const subagent = node(linked('subagent', 'root'), [node(linked('grandchild', 'subagent'))]);
     const fork = node(linked('fork', null), [node(linked('fork-subagent', 'fork'))]);
-    const review = node({ ...linked('review', null), metadata: { openchamber: { kind: 'review', originalSessionID: 'root' } } });
-    const promoted = node({ ...linked('promoted', null), metadata: { openchamber: { btwPromoted: true } } });
+    const review = node({ ...linked('review', null), metadata: { ling: { kind: 'review', originalSessionID: 'root' } } });
+    const promoted = node({ ...linked('promoted', null), metadata: { ling: { btwPromoted: true } } });
     return node(root.session, [subagent, fork, review, promoted]);
   };
 

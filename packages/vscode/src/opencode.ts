@@ -23,7 +23,7 @@ import { promisify } from 'node:util';
 import { createOpenCodeEnvRuntime } from '../../web/server/lib/opencode/env-runtime.js';
 import { resolveServiceCliBinary } from '../../web/server/lib/opencode/shared-service.js';
 import { connectSharedOpenCodeService, type SharedOpenCodeConnection } from './sharedOpenCodeService';
-import { readOpenChamberSettings, readPinnedOpencodeBinary, resolveOpencodeCliPath, stripWrappingQuotes, validateConfiguredOpencodeBinaryForManagedStart } from './opencodeCliSettings';
+import { readLingSettings, readPinnedOpencodeBinary, resolveOpencodeCliPath, stripWrappingQuotes, validateConfiguredOpencodeBinaryForManagedStart } from './opencodeCliSettings';
 
 const t = vscode.l10n.t;
 
@@ -35,7 +35,7 @@ let managerOutputChannel: vscode.OutputChannel | null = null;
 
 function getManagerOutputChannel(): vscode.OutputChannel {
   if (!managerOutputChannel) {
-    managerOutputChannel = vscode.window.createOutputChannel('OpenChamberManager');
+    managerOutputChannel = vscode.window.createOutputChannel('LingManager');
   }
   return managerOutputChannel;
 }
@@ -203,7 +203,7 @@ function spawnManagedOpenCodeServer(
     port, timeoutMs, signal, sourceBinary: binary,
     stdinLeaseGraceMs: stdinLease ? WINDOWS_OPENCODE_STDIN_SHUTDOWN_GRACE_MS : undefined,
     appBundleHint: isMacOpenCodeAppBundlePath(binary)
-      ? ' The configured binary points at the macOS desktop app bundle; OpenChamber needs the standalone opencode CLI.'
+      ? ' The configured binary points at the macOS desktop app bundle; ling needs the standalone opencode CLI.'
       : '',
   });
 }
@@ -236,7 +236,7 @@ export function createOpenCodeManager(
     ? `vscode-dev-${createHash('sha256').update(context.extensionPath).digest('hex')}`
     : 'vscode';
   const registry = createManagedProcessRegistry({
-    directory: path.join(process.env.OPENCHAMBER_DATA_DIR?.trim() || serverWorkingDirectory(), 'managed-opencode', registryScope),
+    directory: path.join(process.env.LING_DATA_DIR?.trim() || serverWorkingDirectory(), 'managed-opencode', registryScope),
   });
   let workingDirectory: string = workspaceDirectory();
   let startCount = 0;
@@ -322,7 +322,7 @@ export function createOpenCodeManager(
         const launch = createOpenCodeEnvRuntime({
           state: {},
           normalizeDirectoryPath: normalizeWindowsDriveLetter,
-          readSettingsFromDiskMigrated: async () => readOpenChamberSettings(),
+          readSettingsFromDiskMigrated: async () => readLingSettings(),
         }).resolveManagedOpenCodeLaunchSpec(binary, { allowBundled: false });
         if (launch.wrapperType === 'cmd-wrapper') {
           const sibling = path.join(path.dirname(binary), 'opencode.exe');
@@ -330,7 +330,7 @@ export function createOpenCodeManager(
             && /^\s*@?echo off[^\S\r\n]*\r?\n\s*@?"%~dp0opencode\.exe"[^\S\r\n]+%\*\s*$/i.test(fs.readFileSync(binary, 'utf8'))) {
             return { binary: sibling, args: [] };
           }
-          throw new Error('Set openchamber.opencodeBinary to a standalone OpenCode executable to start the shared service.');
+          throw new Error('Set ling.opencodeBinary to a standalone OpenCode executable to start the shared service.');
         }
         cliPath = binary;
         return launch;
@@ -340,7 +340,7 @@ export function createOpenCodeManager(
         sharedConnection = null;
         detectedPort = null;
         version = null;
-        setStatus('error', lastError ?? t('OpenChamber: OpenCode is not ready'));
+        setStatus('error', lastError ?? t('ling: OpenCode is not ready'));
         return false;
       }
       version = next.version;
@@ -388,7 +388,7 @@ export function createOpenCodeManager(
         if (controller.signal.aborted || server !== running || running?.exited) return false;
         version = detectedVersion;
         if (detectedVersion && isSupportedOpenCodeVersion(detectedVersion)) setStatus('connected');
-        else setStatus('error', detectedVersion ? t('OpenChamber: OpenCode is not ready') : undefined);
+        else setStatus('error', detectedVersion ? t('ling: OpenCode is not ready') : undefined);
         return detectedVersion !== null;
       });
     const result = probe.finally(() => {
@@ -687,7 +687,7 @@ export function createOpenCodeManager(
         }
         const binary = await installOpenCodeV2();
         if (revision !== lifecycleRevision) throw new Error('OpenCode installation was cancelled.');
-        const config = vscode.workspace.getConfiguration('openchamber');
+        const config = vscode.workspace.getConfiguration('ling');
         const setting = config.inspect<string>('opencodeBinary');
         const target = setting?.workspaceFolderValue !== undefined
           ? vscode.ConfigurationTarget.WorkspaceFolder
@@ -704,7 +704,7 @@ export function createOpenCodeManager(
     },
     upgradeCli: () => enqueueOperation(async () => {
       if (mode !== 'managed') {
-        throw new Error('This OpenCode runtime cannot be upgraded by OpenChamber.');
+        throw new Error('This OpenCode runtime cannot be upgraded by ling.');
       }
       const binary = cliPath || resolveOpencodeCliPath();
       if (!binary) throw new Error('OpenCode CLI could not be found.');

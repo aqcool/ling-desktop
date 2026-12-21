@@ -15,7 +15,7 @@ import {
   type OpenCodeTrustAnswer,
   type OpenCodeTrustRouteRequest,
 } from '../../web/server/lib/opencode-trust/index.js';
-import { isSessionRecordPath, overlaySessionResponseBody, parseJson, type SessionStateStore } from './openchamberSessionState';
+import { isSessionRecordPath, overlaySessionResponseBody, parseJson, type SessionStateStore } from './lingSessionState';
 
 type BridgeMessageInput = {
   id: string;
@@ -64,7 +64,7 @@ const collectProxyResponseHeaders = (headers: Headers, deps: Pick<ProxyRuntimeDe
 
 const isSseProxyPath = (requestPath: string): boolean => {
   try {
-    return new URL(requestPath, 'https://openchamber.invalid').pathname === '/api/event';
+    return new URL(requestPath, 'https://ling.invalid').pathname === '/api/event';
   } catch {
     return requestPath === '/api/event';
   }
@@ -145,7 +145,7 @@ const overlayOwnedSessionState = async (
   if (!sessionState || method !== 'GET' || data.status !== 200 || typeof data.bodyText !== 'string') return data;
   let pathname: string;
   try {
-    pathname = new URL(requestPath, 'https://openchamber.invalid').pathname;
+    pathname = new URL(requestPath, 'https://ling.invalid').pathname;
   } catch {
     return data;
   }
@@ -421,7 +421,7 @@ export async function handleProxyBridgeMessage(
       const apiUrl = await waitForApiUrl(ctx?.manager);
       if (!apiUrl) {
         const unavailable = deps.buildUnavailableApiResponse();
-        const data = { ...unavailable, headers: { ...unavailable.headers, 'x-openchamber-error': 'opencode-unreachable' } };
+        const data = { ...unavailable, headers: { ...unavailable.headers, 'x-ling-error': 'opencode-unreachable' } };
         return { id, type, success: true, data };
       }
 
@@ -509,7 +509,7 @@ export async function handleProxyBridgeMessage(
         const data: ApiProxyResponsePayload = {
           status: isTimeout ? 504 : 503,
           headers: !isTimeout && isUndeliveredFetchFailure(error)
-            ? { 'content-type': 'application/json', 'x-openchamber-error': 'opencode-unreachable' }
+            ? { 'content-type': 'application/json', 'x-ling-error': 'opencode-unreachable' }
             : { 'content-type': 'application/json' },
           bodyText: body,
         };

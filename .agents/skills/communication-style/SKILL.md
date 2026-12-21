@@ -1,12 +1,12 @@
 ---
 name: communication-style
 description: Rules for everything a person reads, from your own replies in a session to documentation, UI copy, PR and issue comments, release notes, and posts. Strips AI-generated patterns so the text reads like a person wrote it.
-author: poteto (pstack), extended with OpenChamber's own drafts
+author: poteto (pstack), extended with ling's own drafts
 ---
 
 # Communication style
 
-The openchamber and openchamber-website repositories carry identical copies of this skill; an edit to one goes to both.
+The ling and openchamber-website repositories carry identical copies of this skill; an edit to one goes to both.
 
 These rules cover everything you write that a person reads: your replies in a session, in any language, and every text that lands somewhere.
 
@@ -71,7 +71,7 @@ Asked to pick one of four PR titles, the right answer says so when none works an
 - **A post in the maintainer's name** starts with an interview about one thing, keeps the maintainer's own words and emotions, aims the self-irony at the maintainer, and invents no personal moments.
 - **Nothing says an AI wrote it:** no model signatures, no "on behalf of".
 
-## What OpenChamber's public text says
+## What ling's public text says
 
 - **Closing an issue after its fix.** Name the commit or PR and the version it ships in: "Ships in 2.0.3", or "Ships in the next release" while the version isn't known. Then "if it still happens there, comment and I'll reopen".
 - **Declining a feature.** The close comment says why the idea or the change is wrong or not needed. That is the whole reason: no process points, no other shape to try. Match thanks to the effort and leave out "feel free to reopen".

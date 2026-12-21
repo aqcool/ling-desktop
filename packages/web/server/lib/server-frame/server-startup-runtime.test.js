@@ -28,7 +28,7 @@ describe('passwordless LAN startup warning', () => {
         process: { connected: true, send },
       });
       expect(send).toHaveBeenCalledExactlyOnceWith(
-        { type: 'openchamber:ready', port: activePort, unauthenticatedLan },
+        { type: 'ling:ready', port: activePort, unauthenticatedLan },
         expect.any(Function),
       );
       expect(warn).toHaveBeenCalledTimes(warnings);

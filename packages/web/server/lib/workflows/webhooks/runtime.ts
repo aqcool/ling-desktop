@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 
 import { z } from 'zod';
 
-import { OpenChamberControlError } from '../../openchamber-control/error.js';
+import { LingControlError } from '../../ling-control/error.js';
 import { savedFingerprint } from '../saved.js';
 import type { createSavedWorkflows } from '../saved.js';
 import { parseWorkflowScript } from '../script.js';
@@ -344,7 +344,7 @@ export const createWorkflowWebhooks = ({
 
   const hookOf = async (directory: string, name: string) => {
     const hook = await store.get(triggerKeyOf(directory, name));
-    if (!hook) throw new OpenChamberControlError(`${name} has no webhook on this machine yet: turn it on in the Workflows panel first`, 404);
+    if (!hook) throw new LingControlError(`${name} has no webhook on this machine yet: turn it on in the Workflows panel first`, 404);
     return hook;
   };
 
@@ -360,16 +360,16 @@ export const createWorkflowWebhooks = ({
 
   const githubConfig = async (hook: WebhookRecord) => {
     const url = await relayUrlOf(hook);
-    if (!url) throw new OpenChamberControlError('The relay is not available on this machine, so GitHub has no address to send to', 409);
-    if (!hook.secret) throw new OpenChamberControlError('This webhook has no secret yet', 409);
+    if (!url) throw new LingControlError('The relay is not available on this machine, so GitHub has no address to send to', 409);
+    if (!hook.secret) throw new LingControlError('This webhook has no secret yet', 409);
     return { url, content_type: 'json', secret: hook.secret, insecure_ssl: '0' };
   };
 
   const registerOnGitHub = async ({ directory, name }: { directory: string; name: string }) => {
-    if (isBlocked()) throw new OpenChamberControlError('Enterprise mode does not allow webhooks on this machine', 403);
+    if (isBlocked()) throw new LingControlError('Enterprise mode does not allow webhooks on this machine', 403);
     const hook = await hookOf(directory, name);
     const { found } = await scriptOf(directory, name);
-    if (found?.trigger.webhook !== 'github') throw new OpenChamberControlError(`${name} has no github webhook trigger`, 400);
+    if (found?.trigger.webhook !== 'github') throw new LingControlError(`${name} has no github webhook trigger`, 400);
     const client = await github(directory);
     const config = await githubConfig(hook);
     const events = githubEvents(found.trigger);
@@ -385,7 +385,7 @@ export const createWorkflowWebhooks = ({
     if (hookId === null) {
       const created = await client.request('POST /repos/{owner}/{repo}/hooks', { owner: client.owner, repo: client.repo, name: 'web', active: true, events, config });
       const id = created.data.id;
-      if (id === undefined) throw new OpenChamberControlError('GitHub did not answer with a webhook id', 502);
+      if (id === undefined) throw new LingControlError('GitHub did not answer with a webhook id', 502);
       hookId = id;
     }
     const registered = { owner: client.owner, repo: client.repo, host: client.host, hookId };
@@ -402,7 +402,7 @@ export const createWorkflowWebhooks = ({
       hook: { ...stored, id: newId, secret: generatesSecret(provider) ? newWebhookSecret() : null, seen: {}, log: [...stored.log, { at: now(), outcome: 'off' as const, reason: 'The address and secret were replaced; the old ones no longer work' }] },
       result: true,
     } : { result: false })));
-    if (!rotated) throw new OpenChamberControlError(`${name} has no webhook on this machine`, 404);
+    if (!rotated) throw new LingControlError(`${name} has no webhook on this machine`, 404);
     await startPolling();
     await poll();
     let githubError: string | null = null;

@@ -1,8 +1,8 @@
 import { hasOrchestrator } from '../orchestrator/database.js';
 import type { Application } from '../shared/http-contracts.js';
-import type { ControlInput } from '../openchamber-control/contracts.js';
+import type { ControlInput } from '../ling-control/contracts.js';
 import type { DispatchResultMessage } from '../dispatch-results/message.js';
-import { controlErrorFields, OpenChamberControlError } from '../openchamber-control/error.js';
+import { controlErrorFields, LingControlError } from '../ling-control/error.js';
 import { configSchema, parseInput, selector, type Batch, type QuotaConfig, type WatchQuery, type WatchReports } from './contracts.js';
 import { openWatchStore, OPENING_LIMIT, type Subscription } from './store.js';
 import { describeTeam, type ReadTeam } from '../dispatch-results/team-standing.js';
@@ -30,7 +30,7 @@ export const createWatchRuntime = ({ dataDir, now = Date.now, archiveState, send
   let running: Promise<void> | undefined;
   let again = false;
   const open = () => {
-    if (stopped) throw new OpenChamberControlError('Watch is stopping', 503);
+    if (stopped) throw new LingControlError('Watch is stopping', 503);
     return store ??= openWatchStore(dataDir, now);
   };
   const existing = () => store ?? (hasOrchestrator(dataDir, 'watch') ? open() : undefined);
@@ -144,20 +144,20 @@ export const createWatchRuntime = ({ dataDir, now = Date.now, archiveState, send
     const { action: _action, watchId: _id, ...parameters } = input;
     const config = action === 'watch.start' ? parseInput(configSchema.safeParse(parameters)) : undefined;
     const initial = config?.mode === 'quota' ? await sample(config) : null;
-    if (config && await archiveState(owner) !== 'active') throw new OpenChamberControlError('Watch needs an active session', 409);
+    if (config && await archiveState(owner) !== 'active') throw new LingControlError('Watch needs an active session', 409);
     const result = open().replace(owner, watchId, config, initial);
     void reconcile();
     return result;
   };
   const registerRoutes = (app: Application) => {
-    app.get('/api/openchamber/sessions/:sessionId/watch', (req, res) => {
+    app.get('/api/ling/sessions/:sessionId/watch', (req, res) => {
       res.setHeader('Cache-Control', 'no-store');
       try {
         const owner = req.params.sessionId;
         if (!owner) return res.status(400).json({ error: 'Missing session id' });
         res.json(read(owner, req.query, true));
       } catch (error) {
-        if (error instanceof OpenChamberControlError) return res.status(Number(error.statusCode)).json({ error: error.message });
+        if (error instanceof LingControlError) return res.status(Number(error.statusCode)).json({ error: error.message });
         return res.status(503).json({ error: 'Could not read watch activity' });
       }
     });

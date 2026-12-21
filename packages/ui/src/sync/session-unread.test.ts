@@ -114,7 +114,7 @@ describe("markSessionUnreadSeen", () => {
   })
 })
 
-const marked = (at = 50) => ({ metadata: { openchamber: { markedUnread: { at } } } })
+const marked = (at = 50) => ({ metadata: { ling: { markedUnread: { at } } } })
 
 describe("sessions the user marked unread", () => {
   let view = spyOn(opencodeClient, "viewSession")
@@ -151,7 +151,7 @@ describe("sessions the user marked unread", () => {
     const [id, patch, directory] = update.mock.calls[0]
     expect(id).toBe("a")
     expect(directory).toBe("/repo")
-    expect(/^\{"openchamber":\{"markedUnread":\{"at":\d+\}\}\}$/.test(JSON.stringify(patch))).toBe(true)
+    expect(/^\{"ling":\{"markedUnread":\{"at":\d+\}\}\}$/.test(JSON.stringify(patch))).toBe(true)
     expect(isSessionUnread(record("a"))).toBe(true)
   })
 
@@ -170,7 +170,7 @@ describe("sessions the user marked unread", () => {
     releaseKeptUnreadMarks()
     markSessionUnreadSeen("a")
     expect(isSessionUnread(record("a"))).toBe(false)
-    expect(update.mock.calls[1]?.[1]).toEqual({ openchamber: { markedUnread: null } })
+    expect(update.mock.calls[1]?.[1]).toEqual({ ling: { markedUnread: null } })
     await Promise.resolve()
     expect(isSessionUnread(record("a"))).toBe(false)
   })
@@ -189,7 +189,7 @@ describe("sessions the user marked unread", () => {
     markSessionUnreadSeen("a")
     expect(isSessionUnread(record("a"))).toBe(false)
     expect(view.mock.calls).toEqual([])
-    expect(update.mock.calls.map(([id, patch]) => [id, patch])).toEqual([["a", { openchamber: { markedUnread: null } }]])
+    expect(update.mock.calls.map(([id, patch]) => [id, patch])).toEqual([["a", { ling: { markedUnread: null } }]])
   })
 
   test("a late answer keeps metadata another feature wrote meanwhile", async () => {
@@ -201,11 +201,11 @@ describe("sessions the user marked unread", () => {
     if (!current) throw new Error("missing session")
     useGlobalSessionsStore.getState().upsertSession({
       ...current,
-      metadata: { openchamber: { markedUnread: { at: 1 }, pinned: { at: 7 } } },
+      metadata: { ling: { markedUnread: { at: 1 }, pinned: { at: 7 } } },
     })
-    answer({ outcome: "updated", metadata: { openchamber: { markedUnread: { at: 1 } } } })
+    answer({ outcome: "updated", metadata: { ling: { markedUnread: { at: 1 } } } })
     expect(await saved).toBe(true)
-    expect(record("a")?.metadata).toMatchObject({ openchamber: { pinned: { at: 7 } } })
+    expect(record("a")?.metadata).toMatchObject({ ling: { pinned: { at: 7 } } })
     expect(isSessionMarkedUnread(record("a"))).toBe(true)
   })
 

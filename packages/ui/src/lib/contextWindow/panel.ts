@@ -5,12 +5,15 @@ import { afterDelay } from '@/lib/timing/afterDelay';
 import { generateUuid } from '@/lib/uuid';
 import { openDetachedGuestSurface, type GuestOpenSurfaceResult } from '@/lib/guests/open-surface';
 import type { AttachedFile } from '@/stores/types/sessionTypes';
-import { HostRequestError, resolveHostRequestErrorCode } from '@openchamber/sdk';
+import { HostRequestError, resolveHostRequestErrorCode } from '@ling/sdk';
 import { setComposerFocusForwarder } from '@/components/chat/composer/editor/dom';
 import { isElectronShell } from '@/lib/desktop';
 import { setOwnerComposerForwarder } from './ownerComposer';
 import { contextWindowOwnerId } from './role';
-import { setSharedFieldsListener } from './storage';
+import { flushDeferredStorage, getSafeStorage } from '@/stores/utils/safeStorage';
+import { captureTerminals, restoreTerminals } from './terminals';
+import { withPanelEntry } from './layoutState';
+import { readContextWindowRecord, setSharedFieldsListener, writeContextWindowRecord } from './storage';
 import { contextWindowMessageSchema, openContextWindowChannel, type ContextWindowFollowState, type ContextWindowMessage } from './protocol';
 import type { RoutedContextAction } from './routing';
 import { useContextWindowStore } from './store';
@@ -120,6 +123,17 @@ export const startContextWindowPanel = (): (() => void) => {
     }
   };
 
+  const storage = getSafeStorage();
+  restoreTerminals(readContextWindowRecord(storage).panels[ownerId]?.terminals);
+  const savePanel = () => {
+    flushDeferredStorage();
+    const record = readContextWindowRecord(storage);
+    const entry = record.panels[ownerId];
+    if (!entry) return;
+    const terminals = captureTerminals(entry.byDirectory, entry.terminals);
+    writeContextWindowRecord(storage, withPanelEntry(record, ownerId, { ...entry, terminals }));
+  };
+
   const attachments = forwardAttachments(ownerId, channel);
   const sessionOpens = forwardSessionOpens(ownerId, channel);
   openInOwner = sessionOpens.open;
@@ -189,9 +203,15 @@ export const startContextWindowPanel = (): (() => void) => {
     post({ kind: 'focus-composer', ownerId });
     if (!isElectronShell()) window.opener?.focus();
   });
-  sendReturned = () => post({ kind: 'panel-returned', ownerId });
+  sendReturned = () => {
+    savePanel();
+    post({ kind: 'panel-returned', ownerId });
+  };
   setSharedFieldsListener((fields) => post({ kind: 'prefs', ownerId, fields }));
-  const onPageHide = () => post({ kind: 'panel-gone', ownerId });
+  const onPageHide = () => {
+    savePanel();
+    post({ kind: 'panel-gone', ownerId });
+  };
   window.addEventListener('pagehide', onPageHide);
 
   return () => {

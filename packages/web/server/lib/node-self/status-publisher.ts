@@ -1,6 +1,6 @@
 import type { NodeStatus } from './status.js';
 
-export const NODE_STATUS_EVENT = 'openchamber:node.status';
+export const NODE_STATUS_EVENT = 'ling:node.status';
 export const STATUS_PUBLISH_INTERVAL_MS = 2_000;
 
 const changeOf = (status: NodeStatus) => JSON.stringify([status.slots, status.satellite, status.agentsOff]);

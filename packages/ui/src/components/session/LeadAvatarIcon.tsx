@@ -1,5 +1,5 @@
 import React from 'react';
-import { parseGuestIconRef } from '@openchamber/sdk';
+import { parseGuestIconRef } from '@ling/sdk';
 import { Icon } from '@/components/icon/Icon';
 import { useLeadIconPacks } from '@/lib/guests/lead-icon-packs';
 import { derivedLeadAvatar, isLeadBotKey, LEAD_BOT_ICONS, leadColorValue } from '@/lib/leadAvatar';

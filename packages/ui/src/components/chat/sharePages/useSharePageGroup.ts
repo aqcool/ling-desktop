@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { subscribeOpenchamberEvents } from '@/lib/openchamberEvents';
+import { subscribeLingEvents } from '@/lib/lingEvents';
 import { fetchSharePageGroup, isSharingTurnedOff, SharePageRequestError, type SharePageGroup } from '@/lib/share-pages/api';
 import { useEnterpriseMode } from '@/stores/useEnterprisePolicyStore';
 
@@ -59,7 +59,7 @@ export function useSharePageGroup(sessionId: string, callId: string, enabled = t
     if (!enabled) return;
     void reload();
     let connected = false;
-    return subscribeOpenchamberEvents((event) => {
+    return subscribeLingEvents((event) => {
       if (event.type === 'event-stream-ready') {
         if (connected) void reload();
         connected = true;

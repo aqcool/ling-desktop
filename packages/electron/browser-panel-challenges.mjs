@@ -56,7 +56,7 @@ export const createBrowserPanelChallenges = ({ app, isPanelSession, canAnswer })
     const requestId = randomUUID();
     pending.set(requestId, { contents, host, key, callback });
     if (alreadyAsked) return;
-    host.send('openchamber:emit', {
+    host.send('ling:emit', {
       event: BROWSER_PANEL_AUTH_EVENT,
       detail: { requestId, webContentsId: contents.id, url: details.url, retry: details.firstAuthAttempt === false },
     });
@@ -126,7 +126,7 @@ export const createBrowserPanelChallenges = ({ app, isPanelSession, canAnswer })
     denyCertificate(id);
     const requestId = randomUUID();
     pendingCertificates.set(id, { requestId, contents, host, panelSession, key, callback });
-    host.send('openchamber:emit', {
+    host.send('ling:emit', {
       event: BROWSER_PANEL_CERTIFICATE_EVENT,
       detail: {
         requestId, webContentsId: contents.id, site, error,

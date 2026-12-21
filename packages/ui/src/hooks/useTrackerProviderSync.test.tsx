@@ -65,15 +65,15 @@ test('re-reads the tracker list and every status when the server announces a cha
 
     // An extension's tracker attached: the list and the statuses are read again.
     served = [linearLikeTrackerDescriptor(), acmeTrackerDescriptor({ id: 'ext-acme' })];
-    await act(async () => source.emit('openchamber:tracker-providers-changed'));
+    await act(async () => source.emit('ling:tracker-providers-changed'));
     expect(reads).toBe(2);
     expect(ids()).toEqual(['linear', 'ext-acme']);
     expect(statusReads).toContain('ext-acme');
 
     // A reconnect reads again too; an unrelated event does not.
-    await act(async () => source.emit('openchamber:source-control-providers-changed'));
+    await act(async () => source.emit('ling:source-control-providers-changed'));
     expect(reads).toBe(2);
-    await act(async () => source.emit('openchamber:event-stream-ready'));
+    await act(async () => source.emit('ling:event-stream-ready'));
     expect(reads).toBe(3);
 
     // A committed health report and its clear reach an open card in the same session.
@@ -83,14 +83,14 @@ test('re-reads the tracker list and every status when the server announces a cha
       account: { id: 'u-1', name: 'Mona', current: true, health },
       accounts: [{ id: 'u-1', name: 'Mona', current: true, health }],
     };
-    await act(async () => source.emit('openchamber:tracker-providers-changed'));
+    await act(async () => source.emit('ling:tracker-providers-changed'));
     expect(useTrackerAuthStore.getState().entries.linear?.status).toMatchObject({ accounts: [{ health }] });
     linearStatus = {
       connected: true,
       account: { id: 'u-1', name: 'Mona', current: true },
       accounts: [{ id: 'u-1', name: 'Mona', current: true }],
     };
-    await act(async () => source.emit('openchamber:tracker-providers-changed'));
+    await act(async () => source.emit('ling:tracker-providers-changed'));
     expect(useTrackerAuthStore.getState().entries.linear?.status).toMatchObject({ accounts: [{ id: 'u-1' }] });
     expect(useTrackerAuthStore.getState().entries.linear?.status?.accounts?.[0]?.health).toBeUndefined();
   } finally {

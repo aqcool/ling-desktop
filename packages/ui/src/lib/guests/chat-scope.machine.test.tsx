@@ -1,6 +1,6 @@
 import React, { act } from 'react';
 import { afterAll, afterEach, beforeEach, expect, spyOn, test } from 'bun:test';
-import { OPENCHAMBER_SDK_API_VERSION, OPENCHAMBER_SDK_CHANNEL, type HostMessage, type HostReadyContext } from '@openchamber/sdk';
+import { LING_SDK_API_VERSION, LING_SDK_CHANNEL, type HostMessage, type HostReadyContext } from '@ling/sdk';
 import { Window } from 'happy-dom';
 
 const NODE = 'a1b2c3d4e5f6';
@@ -37,8 +37,8 @@ spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
   const address = input instanceof Request ? input.url : String(input);
   const { pathname } = new URL(address, 'http://machine.test');
   if (pathname.endsWith('/guests')) return Response.json({ guests: [machineGuest] });
-  if (pathname.endsWith('/file')) return new Response('<html><head></head><body>Desk</body></html>', { headers: { 'x-openchamber-file-type': 'text/html' } });
-  if (pathname === '/api/fs/home') return Response.json({ home: '/home/test', chatsRoot: '/chats', canonicalChatsRoot: '/chats', canonicalLegacyChatsRoot: '/home/test/.config/openchamber/chats' });
+  if (pathname.endsWith('/file')) return new Response('<html><head></head><body>Desk</body></html>', { headers: { 'x-ling-file-type': 'text/html' } });
+  if (pathname === '/api/fs/home') return Response.json({ home: '/home/test', chatsRoot: '/chats', canonicalChatsRoot: '/chats', canonicalLegacyChatsRoot: '/home/test/.config/ling/chats' });
   if (pathname === '/api/location') return Response.json({ directory: WINDOW_DIRECTORY, project: { directory: WINDOW_DIRECTORY } });
   if (pathname === '/api/fs/stat') return Response.json({ exists: false });
   return Response.json([]);
@@ -198,7 +198,7 @@ test('two columns on one machine keep their own session and ignore the window se
   const running = runGuestAction(action, item, t, undefined, scopeA);
   const actionInvocation = useMachineInvocations.getState().requests.at(-1)!;
   expect(actionInvocation.sessionId).toBe('ses_a');
-  actionInvocation.finish({ channel: OPENCHAMBER_SDK_CHANNEL, v: OPENCHAMBER_SDK_API_VERSION, type: 'action-result', id: actionInvocation.request.id, payload: { ok: true } });
+  actionInvocation.finish({ channel: LING_SDK_CHANNEL, v: LING_SDK_API_VERSION, type: 'action-result', id: actionInvocation.request.id, payload: { ok: true } });
   await running;
 
   await act(async () => useSessionUIStore.setState({ currentSessionId: 'ses_b' }));
@@ -259,7 +259,7 @@ const mountMachinePane = async (initial: PaneProps) => {
   const hello = async () => {
     const event = new dom.Event('message');
     Object.defineProperties(event, {
-      data: { value: { message: { channel: OPENCHAMBER_SDK_CHANNEL, v: OPENCHAMBER_SDK_API_VERSION, type: 'hello' }, clicked: false } },
+      data: { value: { message: { channel: LING_SDK_CHANNEL, v: LING_SDK_API_VERSION, type: 'hello' }, clicked: false } },
       source: { value: guestWindow },
     });
     await act(async () => { dom.dispatchEvent(event); });

@@ -45,7 +45,7 @@ async function waitForServerVersion({ port, host }: Pick<RunningInstance, 'port'
     try {
       const response = await fetch(buildLocalUrl(port, '/health', host), { signal: AbortSignal.timeout(1000) });
       const body = response.ok ? await response.json() : null;
-      if (body && (!version || body.openchamberVersion === version)) {
+      if (body && (!version || body.lingVersion === version)) {
         return true;
       }
     } catch {
@@ -83,7 +83,7 @@ function createUpdateCommand({
     const currentVersion = getCurrentVersion();
 
     if (showOutput) {
-      clackIntro('OpenChamber Update');
+      clackIntro('ling Update');
     }
 
     if (showOutput && !updateSpin) {
@@ -202,11 +202,11 @@ function createUpdateCommand({
       }
       const reason = result.error || `Update failed with exit code ${result.exitCode}`;
       if (notStarted.length > 0) {
-        throw new Error(`${reason}. OpenChamber ${currentVersion} is still installed, but did not start again on port ${notStarted.join(', ')}. Run openchamber serve to start it.`);
+        throw new Error(`${reason}. ling ${currentVersion} is still installed, but did not start again on port ${notStarted.join(', ')}. Run ling serve to start it.`);
       }
       throw new Error(runningInstances.length > 0
-        ? `${reason}. OpenChamber ${currentVersion} is still running.`
-        : `${reason}. OpenChamber ${currentVersion} is still installed.`);
+        ? `${reason}. ling ${currentVersion} is still running.`
+        : `${reason}. ling ${currentVersion} is still installed.`);
     }
 
     if (runningInstances.length > 0) {
@@ -230,7 +230,7 @@ function createUpdateCommand({
         if (showOutput) {
           clackOutro('update failed');
         }
-        throw new Error(`The startup service is not running ${updateInfo.version || 'the new version'}. Run \`openchamber startup enable\` to point it at the new install.`);
+        throw new Error(`The startup service is not running ${updateInfo.version || 'the new version'}. Run \`ling startup enable\` to point it at the new install.`);
       }
     }
 

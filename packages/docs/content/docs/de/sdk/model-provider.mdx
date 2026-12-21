@@ -5,9 +5,9 @@ description: Liefere in deiner Erweiterung ein OpenCode-Plugin mit, das einen Mo
 
 # Einen Modellanbieter hinzufügen
 
-Eine Erweiterung kann einen Modellanbieter hinzufügen, den OpenChamber nicht mitbringt. Ihr OpenCode-Plugin registriert den Anbieter und seine Modelle, eine Integration mit einer Anmeldemethode und eine Verbindung, sobald ein Konto angemeldet ist. Einstellungen → Anbieter zeigt dann Status und Modelle des Anbieters, und die Modelle stehen in der Modellauswahl.
+Eine Erweiterung kann einen Modellanbieter hinzufügen, den ling nicht mitbringt. Ihr OpenCode-Plugin registriert den Anbieter und seine Modelle, eine Integration mit einer Anmeldemethode und eine Verbindung, sobald ein Konto angemeldet ist. Einstellungen → Anbieter zeigt dann Status und Modelle des Anbieters, und die Modelle stehen in der Modellauswahl.
 
-Das Beispiel lief auf OpenChamber 2.8.2 mit OpenCode 2.4.3.
+Das Beispiel lief auf ling 2.8.2 mit OpenCode 2.4.3.
 
 ## Bevor du anfängst
 
@@ -23,9 +23,9 @@ Das Beispiel lief auf OpenChamber 2.8.2 mit OpenCode 2.4.3.
   "name": "@acme/acme-cloud",
   "version": "1.0.0",
   "type": "module",
-  "openchamber": {
+  "ling": {
     "apiVersion": 1,
-    "engines": { "openchamber": ">=2.8.2" },
+    "engines": { "ling": ">=2.8.2" },
     "contributes": {
       "panel": { "id": "acme-cloud", "name": "Acme Cloud", "icon": "cloud" },
       "opencodePlugin": "plugin",
@@ -174,7 +174,7 @@ Ein bereits geöffneter Anbieter-Bildschirm zeigt die neuen Modelle sofort.
 
 ## Die Integration und ihre Anmeldemethode
 
-`ctx.integration.transform` legt die Integration an, also die Anmeldung des Anbieters. OpenChamber ordnet beide über die ID einander zu, deshalb bekommt die Integration die ID des Anbieters. Das erste Konto trägt den Namen der Integration, spätere bekommen eine andere Standardbezeichnung.
+`ctx.integration.transform` legt die Integration an, also die Anmeldung des Anbieters. ling ordnet beide über die ID einander zu, deshalb bekommt die Integration die ID des Anbieters. Das erste Konto trägt den Namen der Integration, spätere bekommen eine andere Standardbezeichnung.
 
 Der Typ einer Methode ist `key`, `oauth`, `command`, `env` oder `external`. Nimm `external`, wenn die Zugangsdaten außerhalb von OpenCode liegen, etwa im eigenen Login einer CLI. OpenCode speichert dafür `{ type: "external", methodID }` und, falls die Methode ein `form` hat, die Antworten als Metadaten. Frag in einem `form` also nicht nach Geheimnissen.
 
@@ -214,7 +214,7 @@ if (connection) {
 }
 ```
 
-OpenCode verwirft die Meldung bei einem Neustart und behält die Verbindung. Melde das Problem also erneut, sobald dein Plugin feststellt, dass das Konto weiterhin abgemeldet ist. In OpenChamber 2.8.2 behält ein bereits geöffneter Anbieter-Bildschirm den alten Status, ob gesetzt oder gelöscht, bis der Nutzer Anbieter erneut öffnet.
+OpenCode verwirft die Meldung bei einem Neustart und behält die Verbindung. Melde das Problem also erneut, sobald dein Plugin feststellt, dass das Konto weiterhin abgemeldet ist. In ling 2.8.2 behält ein bereits geöffneter Anbieter-Bildschirm den alten Status, ob gesetzt oder gelöscht, bis der Nutzer Anbieter erneut öffnet.
 
 ## Was die Karte zeigt
 

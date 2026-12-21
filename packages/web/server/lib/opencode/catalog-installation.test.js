@@ -27,7 +27,7 @@ it('only offers the matching catalog copy and refuses ambiguous or replaced inst
       expect(catalogInstallation(entries, 'docs', 'agents', 'docs', directory, true, parseSkillRepoSource(other))).toEqual({ isInstalled: false });
     }
     expect(() => checkedInstallationId(path.join(directory, '.agents', 'skills', 'docs'), entries[0].installationId)).toThrow('changed');
-    fs.writeFileSync(path.join(directory, '.agents', 'skills', 'docs', '.openchamber-installed'), 'x'.repeat(80));
+    fs.writeFileSync(path.join(directory, '.agents', 'skills', 'docs', '.ling-installed'), 'x'.repeat(80));
     expect(catalogInstallation(entries, 'docs', 'agents', 'docs', directory, true, repo)).toEqual({ isInstalled: true });
   } finally {
     fs.rmSync(directory, { recursive: true, force: true });

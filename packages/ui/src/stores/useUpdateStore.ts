@@ -1,3 +1,4 @@
+import { APP_UPDATES_ENABLED } from '@/lib/updateChannel';
 import { create } from 'zustand';
 import { z } from 'zod';
 import type { UpdateInfo, UpdateProgress } from '@/lib/desktop';
@@ -98,7 +99,7 @@ async function checkForWebUpdates(runtime: 'web' | 'mobile'): Promise<UpdateInfo
       params.set('platform', getClientPlatform());
       if (typeof __APP_VERSION__ !== 'undefined') params.set('currentVersion', __APP_VERSION__);
     }
-    const response = await runtimeFetch(`/api/openchamber/update-check?${params.toString()}`, {
+    const response = await runtimeFetch(`/api/ling/update-check?${params.toString()}`, {
       method: 'GET',
       headers: { Accept: 'application/json' },
       priority: 'low',
@@ -119,7 +120,7 @@ const updateCheckFailure = z.object({ error: z.string().trim().min(1) });
 
 export async function checkConnectedServerForUpdates(): Promise<UpdateInfo> {
   const params = webUpdateParams();
-  const response = await runtimeFetch(`/api/openchamber/update-check?${params.toString()}`, {
+  const response = await runtimeFetch(`/api/ling/update-check?${params.toString()}`, {
     method: 'GET',
     headers: { Accept: 'application/json' },
   });
@@ -166,6 +167,7 @@ export const useUpdateStore = create<UpdateStore>()((set, get) => ({
   ...initialState,
 
   checkForUpdates: async () => {
+    if (!APP_UPDATES_ENABLED) return null;
     const runtime = detectRuntimeType();
     if (!runtime) return null;
 

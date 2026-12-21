@@ -1,15 +1,15 @@
 ---
 title: Połącz urządzenie
-description: Sparuj aplikację OpenChamber na telefonie z komputerem za pomocą jednorazowego kodu QR.
+description: Sparuj aplikację ling na telefonie z komputerem za pomocą jednorazowego kodu QR.
 ---
 
 # Połącz urządzenie
 
-Zeskanuj jednorazowy kod QR, żeby dać [aplikacji OpenChamber na telefon](/pl/mobile/) dostęp do komputera. Aby połączyć inny komputer z OpenChamber, [użyj linku do parowania](/pl/remote-instances/#dodawanie-przez-link-do-parowania).
+Zeskanuj jednorazowy kod QR, żeby dać [aplikacji ling na telefon](/pl/mobile/) dostęp do komputera. Aby połączyć inny komputer z ling, [użyj linku do parowania](/pl/remote-instances/#dodawanie-przez-link-do-parowania).
 
 ## Parowanie urządzenia
 
-1. Na komputerze z OpenChamber otwórz **Ustawienia › Maszyny › Kto może korzystać z tego komputera**, naciśnij **Używaj tego komputera z telefonu lub innego komputera** i wybierz **Telefon (kod QR)**, żeby dostać kod QR.
+1. Na komputerze z ling otwórz **Ustawienia › Maszyny › Kto może korzystać z tego komputera**, naciśnij **Używaj tego komputera z telefonu lub innego komputera** i wybierz **Telefon (kod QR)**, żeby dostać kod QR.
 2. Nadaj urządzeniu nazwę (np. *Mój iPhone*), żeby później je rozpoznać.
 3. Wybierz, gdzie będziesz używać urządzenia:
    - **Tylko ten komputer** — dla aplikacji działających na tym samym komputerze
@@ -40,18 +40,18 @@ Jeśli serwer działa bez interfejsu (żaden UI nie jest otwarty), utwórz link 
 Dla urządzenia w tej samej sieci:
 
 ```bash
-openchamber connect-url --port 3000 --qr
+ling connect-url --port 3000 --qr
 ```
 
 Dla urządzenia, które ma się łączyć **z dowolnego miejsca** — odpowiednik wyboru **Wszędzie** w oknie:
 
 ```bash
-openchamber connect-url --relay --qr
+ling connect-url --relay --qr
 ```
 
 Link z `--relay` niesie obie drogi, tak jak w oknie: urządzenie łączy się bezpośrednio przez sieć lokalną, gdy dociera do serwera, a poza domem przechodzi na [Private Relay](/pl/private-relay/). Relay uruchamia się sam: działająca instancja odbiera link w ciągu minuty, a zatrzymana przy następnym uruchomieniu.
 
-> Droga bezpośrednia działa tylko wtedy, gdy serwer faktycznie nasłuchuje w twojej sieci. Domyślnie OpenChamber nasłuchuje tylko na samym komputerze — uruchom go z `--lan`, żeby był osiągalny przez Wi-Fi. Polecenie ostrzega (`[LAN_UNREACHABLE]`), gdy bezpośrednia droga linku nie zadziała z innych urządzeń; link z `--relay` nadal wtedy działa, tylko zawsze przez relay.
+> Droga bezpośrednia działa tylko wtedy, gdy serwer faktycznie nasłuchuje w twojej sieci. Domyślnie ling nasłuchuje tylko na samym komputerze — uruchom go z `--lan`, żeby był osiągalny przez Wi-Fi. Polecenie ostrzega (`[LAN_UNREACHABLE]`), gdy bezpośrednia droga linku nie zadziała z innych urządzeń; link z `--relay` nadal wtedy działa, tylko zawsze przez relay.
 
 Wypisany link i kod QR działają dokładnie tak samo jak te z okna ustawień — jednorazowe, wygasające, z możliwością unieważnienia.
 

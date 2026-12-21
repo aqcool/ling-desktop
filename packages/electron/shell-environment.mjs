@@ -1,8 +1,8 @@
 import { spawn } from 'node:child_process';
 import path from 'node:path';
 
-const ENV_MARKER = '__OPENCHAMBER_ENV__';
-const ENV_END_MARKER = '__OPENCHAMBER_ENV_END__';
+const ENV_MARKER = '__LING_ENV__';
+const ENV_END_MARKER = '__LING_ENV_END__';
 const ENV_END_LINE = `${ENV_END_MARKER}\n`;
 const ENV_COMMAND = `echo ${ENV_MARKER}; env -0 && echo ${ENV_END_MARKER}`;
 const KILL_SIGNAL = 'SIGKILL';

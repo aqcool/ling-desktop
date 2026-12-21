@@ -11,7 +11,7 @@ export type OpenCodeUpgradeCapability =
   | { supported: false; manager: 'external'; reason: 'external' }
   | { supported: false; manager: 'administrator'; reason: 'policy' }
   | { supported: false; manager: null; reason: 'unavailable' }
-  | { supported: false; manager: 'openchamber'; reason: 'bundled' }
+  | { supported: false; manager: 'ling'; reason: 'bundled' }
   | { supported: true; manager: 'opencode'; reason: null };
 
 export const resolveOpenCodeUpgradeCapability = ({
@@ -53,7 +53,7 @@ export const resolveOpenCodeUpgradeCapability = ({
   if (isBundledBinary(activeBinary)) {
     return {
       supported: false,
-      manager: 'openchamber',
+      manager: 'ling',
       reason: 'bundled',
     };
   }

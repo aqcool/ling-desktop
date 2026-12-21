@@ -5,9 +5,9 @@ description: Incluye en tu extensión un plugin de OpenCode que registra un prov
 
 # Añade un proveedor de modelos
 
-Una extensión puede añadir un proveedor de modelos que OpenChamber no incluye. Su plugin de OpenCode registra el proveedor y sus modelos, una integración con un método de inicio de sesión y una conexión cuando una cuenta ha iniciado sesión. Configuración → Proveedores muestra entonces el estado y los modelos del proveedor, y los modelos están en el selector de modelo.
+Una extensión puede añadir un proveedor de modelos que ling no incluye. Su plugin de OpenCode registra el proveedor y sus modelos, una integración con un método de inicio de sesión y una conexión cuando una cuenta ha iniciado sesión. Configuración → Proveedores muestra entonces el estado y los modelos del proveedor, y los modelos están en el selector de modelo.
 
-El ejemplo se ejecutó en OpenChamber 2.8.2 con OpenCode 2.4.3.
+El ejemplo se ejecutó en ling 2.8.2 con OpenCode 2.4.3.
 
 ## Antes de empezar
 
@@ -23,9 +23,9 @@ El ejemplo se ejecutó en OpenChamber 2.8.2 con OpenCode 2.4.3.
   "name": "@acme/acme-cloud",
   "version": "1.0.0",
   "type": "module",
-  "openchamber": {
+  "ling": {
     "apiVersion": 1,
-    "engines": { "openchamber": ">=2.8.2" },
+    "engines": { "ling": ">=2.8.2" },
     "contributes": {
       "panel": { "id": "acme-cloud", "name": "Acme Cloud", "icon": "cloud" },
       "opencodePlugin": "plugin",
@@ -174,7 +174,7 @@ Una pantalla de proveedor que ya está abierta muestra los modelos nuevos al mom
 
 ## La integración y su método de inicio de sesión
 
-`ctx.integration.transform` crea la integración, que es el inicio de sesión del proveedor. OpenChamber empareja ambos por ID, así que la integración lleva el ID del proveedor. La primera cuenta se etiqueta con el nombre de la integración, y las siguientes reciben otra etiqueta por defecto.
+`ctx.integration.transform` crea la integración, que es el inicio de sesión del proveedor. ling empareja ambos por ID, así que la integración lleva el ID del proveedor. La primera cuenta se etiqueta con el nombre de la integración, y las siguientes reciben otra etiqueta por defecto.
 
 El tipo de un método es `key`, `oauth`, `command`, `env` o `external`. Usa `external` cuando las credenciales viven fuera de OpenCode, como el inicio de sesión propio de una CLI. OpenCode guarda `{ type: "external", methodID }` para él, más las respuestas como metadatos si el método tiene un `form`, así que no pidas secretos en ese formulario.
 
@@ -214,7 +214,7 @@ if (connection) {
 }
 ```
 
-OpenCode descarta el aviso cuando se reinicia y conserva la conexión, así que vuelve a enviarlo cuando tu plugin detecte que la cuenta sigue sin sesión iniciada. En OpenChamber 2.8.2, una pantalla de Proveedores que ya está abierta conserva el estado anterior, establecido o borrado, hasta que el usuario vuelve a abrir Proveedores.
+OpenCode descarta el aviso cuando se reinicia y conserva la conexión, así que vuelve a enviarlo cuando tu plugin detecte que la cuenta sigue sin sesión iniciada. En ling 2.8.2, una pantalla de Proveedores que ya está abierta conserva el estado anterior, establecido o borrado, hasta que el usuario vuelve a abrir Proveedores.
 
 ## Qué muestra la tarjeta
 

@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process';
 const OPT_OUT_SCRIPT = `
 Add-Type @"
 using System; using System.Runtime.InteropServices;
-public static class OpenChamberPower {
+public static class LingPower {
   [StructLayout(LayoutKind.Sequential)] public struct State { public uint Version; public uint ControlMask; public uint StateMask; }
   [DllImport("kernel32.dll", SetLastError=true)] public static extern IntPtr OpenProcess(uint access, bool inherit, int pid);
   [DllImport("kernel32.dll", SetLastError=true)] public static extern bool SetProcessInformation(IntPtr process, int kind, ref State state, int size);
@@ -18,7 +18,7 @@ public static class OpenChamberPower {
   }
 }
 "@
-exit [OpenChamberPower]::Off(PROCESS_ID)
+exit [LingPower]::Off(PROCESS_ID)
 `;
 
 export const optOutOfPowerThrottling = ({ platform = process.platform, pid = process.pid, run = spawn }: { platform?: NodeJS.Platform; pid?: number; run?: typeof spawn } = {}) => {

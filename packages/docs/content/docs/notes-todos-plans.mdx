@@ -45,7 +45,7 @@ Memory is what agents keep for themselves between sessions: your corrections and
 
 You can edit an entry where you read it, or forget it from its menu. **Tidy up** starts a session in which an agent checks every entry against the project, merges duplicates, rewrites what went stale, and reports what it changed. An entry that reads like an instruction to the agent is stored but kept out of what sessions are told, and the tab shows it with a warning.
 
-Memory is off by default. Turn it on in **Settings → General → OpenChamber Tools** with **Agent memory tool**; turning it off again hides the tab and stops giving sessions the list. Like the project knowledge tool, it needs OpenChamber's own OpenCode server.
+Memory is off by default. Turn it on in **Settings → General → ling Tools** with **Agent memory tool**; turning it off again hides the tab and stops giving sessions the list. Like the project knowledge tool, it needs ling's own OpenCode server.
 
 ## Deleting and undo
 
@@ -59,11 +59,11 @@ An agent can link a note or todo to a plan and make a todo depend on other todos
 
 An agent works on the project its session belongs to, worktrees included. If an agent changes a note or plan while you are typing in it, what you type is saved over the agent's change. Agents are asked to send the text they read along with a note or plan they replace whole; if it changed since, the write is refused and the agent reads it again.
 
-The tool is on by default. Turn it off in **Settings → General → OpenChamber Tools** with **Project knowledge tool**. Like the other OpenChamber tools, it is only there when OpenChamber runs its own OpenCode server, so not with an external server or in the VS Code extension.
+The tool is on by default. Turn it off in **Settings → General → ling Tools** with **Project knowledge tool**. Like the other ling tools, it is only there when ling runs its own OpenCode server, so not with an external server or in the VS Code extension.
 
 ## Keeping notes and todos in the repository
 
-Notes and todos are saved in OpenChamber's own data on this machine. To sync them through Git, open **Settings → Projects**, pick the project, and turn on **Keep notes and todos in the repository** on the General tab. They are then saved in `.openchamber/notes-todos.json`; commit it like any other file. The option applies to this machine only, so turn it on on every machine that should use the file.
+Notes and todos are saved in ling's own data on this machine. To sync them through Git, open **Settings → Projects**, pick the project, and turn on **Keep notes and todos in the repository** on the General tab. They are then saved in `.ling/notes-todos.json`; commit it like any other file. The option applies to this machine only, so turn it on on every machine that should use the file.
 
 Turning the option on moves your notes and todos into the file, after any that are already there. Turning it off copies the file's entries back to this machine, and the file stays in the repository. Plans are not part of the file; to share a plan, move it to the repository's plans folder. If the file has a Git conflict, the panel cannot load or save notes and todos until you fix the file.
 
@@ -71,4 +71,4 @@ Turning the option on moves your notes and todos into the file, after any that a
 
 - [Worktree Sessions](/worktrees/) — run a todo in its own branch
 - [Projects](/projects/) — these belong to the active project
-- [Agent Control Tool](/agent-control-tool/) — the other OpenChamber tools agents get
+- [Agent Control Tool](/agent-control-tool/) — the other ling tools agents get

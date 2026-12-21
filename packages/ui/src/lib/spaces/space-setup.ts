@@ -1,5 +1,5 @@
 
-import { fetchProjectSetup, getProjectSetup, getWorktreeSetupWaitEnabled } from '@/lib/openchamberConfig';
+import { fetchProjectSetup, getProjectSetup, getWorktreeSetupWaitEnabled } from '@/lib/lingConfig';
 import { resolveWorktreeSetupCommands } from '@/lib/sharedTrustConfirmation';
 import { useProjectsStore } from '@/stores/useProjectsStore';
 import { runSpaceSetup, SpacesRequestError, type SpaceEntry } from './spaces-api';

@@ -4,8 +4,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { consumeRelayProof, relayProofHeaders } from '../relay/provenance.js';
 
-const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-ui-auth-test-'));
-process.env.OPENCHAMBER_DATA_DIR = dataDir;
+const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-ui-auth-test-'));
+process.env.LING_DATA_DIR = dataDir;
 
 afterAll(() => {
   fs.rmSync(dataDir, { recursive: true, force: true });
@@ -490,7 +490,7 @@ describe('ui auth client credential seam', () => {
       body: {
         password: 'secret',
         issueClientToken: true,
-        clientLabel: 'OpenChamber Desktop',
+        clientLabel: 'Ling Desktop',
       },
     };
     const res = createResponse();
@@ -498,7 +498,7 @@ describe('ui auth client credential seam', () => {
     await auth.handleSessionCreate(req, res);
 
     expect(res.body.clientToken).toBe('client-token');
-    expect(createClientInput.fallbackLabel).toBe('OpenChamber Desktop');
+    expect(createClientInput.fallbackLabel).toBe('Ling Desktop');
     const expiresAt = Date.parse(createClientInput.expiresAt);
     expect(expiresAt).toBeGreaterThanOrEqual(before + 122_000);
     expect(expiresAt).toBeLessThanOrEqual(Date.now() + 124_000);
@@ -721,7 +721,7 @@ describe('ui auth login rate limit', () => {
   });
 
   it('keeps separate budgets for clients behind a configured LAN proxy', async () => {
-    process.env.OPENCHAMBER_TRUSTED_PROXIES = '10.0.0.0/24, fd00::5';
+    process.env.LING_TRUSTED_PROXIES = '10.0.0.0/24, fd00::5';
     try {
       const createUiAuth = await loadCreateUiAuth();
       const auth = createUiAuth({ password: 'secret' });
@@ -749,7 +749,7 @@ describe('ui auth login rate limit', () => {
       }
       expect(await attempt('10.0.1.7', '203.0.113.99')).toBe(429);
     } finally {
-      delete process.env.OPENCHAMBER_TRUSTED_PROXIES;
+      delete process.env.LING_TRUSTED_PROXIES;
     }
   });
 

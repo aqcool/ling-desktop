@@ -1,4 +1,4 @@
-import { OpenChamberControlError } from '../../openchamber-control/error.js';
+import { LingControlError } from '../../ling-control/error.js';
 import { asNonEmptyString, isString } from '../../shared/guards.js';
 import { contentHash } from '../agent-call.js';
 import type { Execution, WorkflowAnswerValue, WorkflowQuestionChange } from '../contracts.js';
@@ -17,14 +17,14 @@ const answerOf = (question: WorkflowQuestion): WorkflowAnswerValue => ({ choice:
 
 export const readQuestionAnswer = (question: WorkflowQuestion, input: { choice?: unknown; note?: unknown }): WorkflowAnswerValue => {
   const note = isString(input.note) ? String(input.note).trim() : '';
-  if (note.length > MAX_NOTE_LENGTH) throw new OpenChamberControlError(`The note is ${note.length} characters; the limit is ${MAX_NOTE_LENGTH}`, 400);
+  if (note.length > MAX_NOTE_LENGTH) throw new LingControlError(`The note is ${note.length} characters; the limit is ${MAX_NOTE_LENGTH}`, 400);
   const choice = asNonEmptyString(input.choice)?.trim() ?? null;
   if (question.choices) {
-    if (choice !== null && !question.choices.includes(choice)) throw new OpenChamberControlError('choice must be one of the question\'s choices', 400);
-    if (choice === null && !note) throw new OpenChamberControlError('Pick a choice or write a note', 400);
+    if (choice !== null && !question.choices.includes(choice)) throw new LingControlError('choice must be one of the question\'s choices', 400);
+    if (choice === null && !note) throw new LingControlError('Pick a choice or write a note', 400);
   } else {
-    if (choice !== null) throw new OpenChamberControlError('This question has no choices; answer it with a note', 400);
-    if (!note) throw new OpenChamberControlError('Write an answer', 400);
+    if (choice !== null) throw new LingControlError('This question has no choices; answer it with a note', 400);
+    if (!note) throw new LingControlError('Write an answer', 400);
   }
   return { choice, note };
 };
@@ -85,8 +85,8 @@ export const createWorkflowQuestions = ({ persist, announce, log, now, onQuestio
 
   const answer = async (run: WorkflowRun, key: string, input: { choice?: unknown; note?: unknown }, wake: boolean) => {
     const question = run.questions.find((candidate) => candidate.key === key);
-    if (!question) throw new OpenChamberControlError(`No question ${key} in run ${run.id}`, 404);
-    if (question.answer) throw new OpenChamberControlError('The question is already answered', 409);
+    if (!question) throw new LingControlError(`No question ${key} in run ${run.id}`, 404);
+    if (question.answer) throw new LingControlError('The question is already answered', 409);
     const value = readQuestionAnswer(question, input);
     question.answer = value;
     question.answeredAt = now();

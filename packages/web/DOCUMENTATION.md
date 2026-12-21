@@ -10,7 +10,7 @@ This package owns the browser build, Vite plugins, development launchers and web
   the separate no-emit strict configuration. JavaScript dependencies supply
   inferred shapes without being checked. A paired handwritten declaration
   must be removed when its implementation becomes TypeScript.
-- `lint:server` enforces TypeScript and OpenChamber rules on every converted
+- `lint:server` enforces TypeScript and ling rules on every converted
   implementation without accepting the JavaScript backlog. Conversion workers
   follow [the server conversion brief](server/DOCUMENTATION.md#converting-a-folder-to-typescript).
 
@@ -39,8 +39,8 @@ This package owns the browser build, Vite plugins, development launchers and web
   depends on an SDK version that may not be on npm yet. Patches of UI
   dependencies need no entry: Vite bundles them into `dist`.
 - Local `oc-dev` deployment resolves the installed executable from the
-  package's `bin.openchamber`. Remote deployment uses the package manager's
-  existing global `openchamber` command and restarts the host's service.
+  package's `bin.ling`. Remote deployment uses the package manager's
+  existing global `ling` command and restarts the host's service.
 - Runtime JSON, text and CJS siblings are copied beside their emitted importers,
   including built-in extensions. Tests and test-support files are excluded.
   Paired handwritten declarations remain source-side; the 2 declaration-only
@@ -58,7 +58,7 @@ This package owns the browser build, Vite plugins, development launchers and web
 - UI fixtures that import Vite assets execute through Vitest because Bun's raw TypeScript loader cannot load those assets.
 - Tests use isolated configuration and loopback binds. Inherited enterprise policy, pinned endpoints and OpenCode skill-discovery switches cannot determine a test's result; cases that need those settings provide them explicitly.
 - Vitest starts each file with empty global and system Git configuration and clears inherited `GIT_CONFIG*` overrides. Tests that exercise Git configuration supply their own.
-- The development launcher removes names recorded in `OPENCHAMBER_INJECTED_ENV`, including inline replacements, so an app-owned password, desktop runtime or asset path cannot leak into the dev instance. Removing that record from the launch environment preserves inherited values. With the inherited bind removed, the server defaults to loopback; the Vite UI has a separate allowed loopback origin.
+- The development launcher removes names recorded in `LING_INJECTED_ENV`, including inline replacements, so an app-owned password, desktop runtime or asset path cannot leak into the dev instance. Removing that record from the launch environment preserves inherited values. With the inherited bind removed, the server defaults to loopback; the Vite UI has a separate allowed loopback origin.
 
 ## Decisions
 

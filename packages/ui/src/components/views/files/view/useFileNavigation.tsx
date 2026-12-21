@@ -195,6 +195,11 @@ export function useFileNavigation({ closeState, draft, editor, fileDocument, fil
     textViewMode,
     toFileNode,
     zoneInteractive,
+    editorViewRef,
+    pendingNavigationCycleRef,
+    pendingNavigationRafRef,
+    setEditorViewReadyNonce,
+    setTextViewMode,
   ]);
 
   React.useEffect(() => {
@@ -236,6 +241,7 @@ export function useFileNavigation({ closeState, draft, editor, fileDocument, fil
     setPendingFileFocusPath,
     textViewMode,
     zoneInteractive,
+    editorViewRef,
   ]);
 
   return {

@@ -17,7 +17,7 @@ const { handleStandardGitBridgeMessage } = await import('./bridge-git-runtime');
 const tempDirs = [];
 
 const createTempDir = () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-vscode-git-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-vscode-git-'));
   tempDirs.push(dir);
   return dir;
 };

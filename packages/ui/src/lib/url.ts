@@ -155,7 +155,7 @@ const openValidatedExternalUrl = async (url: string, browserFallback = true): Pr
     }
   }
 
-  const desktop = (window as unknown as { __OPENCHAMBER_DESKTOP__?: DesktopBridgeGlobal }).__OPENCHAMBER_DESKTOP__;
+  const desktop = (window as unknown as { __LING_DESKTOP__?: DesktopBridgeGlobal }).__LING_DESKTOP__;
   if (desktop?.openExternal) {
     try {
       await desktop.openExternal(normalizedTarget);

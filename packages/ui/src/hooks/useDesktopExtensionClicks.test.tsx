@@ -70,9 +70,9 @@ test('opens local extension clicks in-window when local origin is active under a
 
   let pending: { guestId: string; runtimeKey?: string } | null = { guestId: 'codex-forecast', runtimeKey: 'local' };
   const invokes: Array<{ cmd: string; args?: Record<string, string> }> = [];
-  Object.defineProperty(window, '__OPENCHAMBER_ELECTRON__', { value: { runtime: 'electron' }, configurable: true });
-  Object.defineProperty(window, '__OPENCHAMBER_LOCAL_ORIGIN__', { value: 'http://127.0.0.1:3901', configurable: true });
-  Object.defineProperty(window, '__OPENCHAMBER_DESKTOP__', {
+  Object.defineProperty(window, '__LING_ELECTRON__', { value: { runtime: 'electron' }, configurable: true });
+  Object.defineProperty(window, '__LING_LOCAL_ORIGIN__', { value: 'http://127.0.0.1:3901', configurable: true });
+  Object.defineProperty(window, '__LING_DESKTOP__', {
     value: {
       invoke: async (cmd: string, args?: Record<string, string>) => {
         invokes.push({ cmd, args });
@@ -97,7 +97,7 @@ test('opens local extension clicks in-window when local origin is active under a
   // Remote host click delegates to desktop_open_host_extension IPC.
   pending = { guestId: 'codex-forecast', runtimeKey: 'host:srv-remote' };
   await act(async () => {
-    window.dispatchEvent(new window.Event('openchamber:extension-waiting'));
+    window.dispatchEvent(new window.Event('ling:extension-waiting'));
     await Promise.resolve();
     await Promise.resolve();
   });
@@ -130,8 +130,8 @@ test('guards leaving an active dirty full-screen extension page on desktop pendi
   ], runtimeKey);
 
   let pending: { guestId: string; runtimeKey?: string } | null = null;
-  Object.defineProperty(window, '__OPENCHAMBER_ELECTRON__', { value: { runtime: 'electron' }, configurable: true });
-  Object.defineProperty(window, '__OPENCHAMBER_DESKTOP__', {
+  Object.defineProperty(window, '__LING_ELECTRON__', { value: { runtime: 'electron' }, configurable: true });
+  Object.defineProperty(window, '__LING_DESKTOP__', {
     value: {
       invoke: async (cmd: string) => {
         if (cmd === 'desktop_take_pending_extension') {
@@ -161,7 +161,7 @@ test('guards leaving an active dirty full-screen extension page on desktop pendi
     // Clicking a notification for a different extension asks before closing Settings or replacing the dirty page.
     pending = { guestId: 'other-page', runtimeKey };
     await act(async () => {
-      window.dispatchEvent(new window.Event('openchamber:extension-waiting'));
+      window.dispatchEvent(new window.Event('ling:extension-waiting'));
       await waitForPendingLeave();
     });
     expect(useGuestPageDirtyStore.getState().pendingLeave?.guestId).toBe('dirty-page');
@@ -176,7 +176,7 @@ test('guards leaving an active dirty full-screen extension page on desktop pendi
     // Same-id notification closes Settings without prompting to leave the dirty page.
     pending = { guestId: 'dirty-page', runtimeKey };
     await act(async () => {
-      window.dispatchEvent(new window.Event('openchamber:extension-waiting'));
+      window.dispatchEvent(new window.Event('ling:extension-waiting'));
       await Promise.resolve();
       await Promise.resolve();
     });
@@ -188,7 +188,7 @@ test('guards leaving an active dirty full-screen extension page on desktop pendi
     useUIStore.setState({ isSettingsDialogOpen: true });
     pending = { guestId: 'other-page', runtimeKey };
     await act(async () => {
-      window.dispatchEvent(new window.Event('openchamber:extension-waiting'));
+      window.dispatchEvent(new window.Event('ling:extension-waiting'));
       await waitForPendingLeave();
     });
     await act(async () => { confirmGuestPageLeave(); await Promise.resolve(); await Promise.resolve(); });

@@ -22,7 +22,7 @@ Relative imports and the API headings retain `.js` specifiers for emitted JavaSc
 ## Invariants
 
 - The in-memory scan and metadata caches are authoritative. A disk write that fails or is skipped keeps every entry for the running process, and the next successful write persists the current entries.
-- The data directory is resolved on every call, so a test can point `OPENCHAMBER_DATA_DIR` at a fresh directory. The installed-sources temp file name is unique per write, so two installs finishing together never rename each other's file away.
+- The data directory is resolved on every call, so a test can point `LING_DATA_DIR` at a fresh directory. The installed-sources temp file name is unique per write, so two installs finishing together never rename each other's file away.
 - A scan of a subpath that does not exist returns `ok: true` with no items. A failed `ls-tree` reads as an empty catalog, so a mistyped or removed subpath shows no skills instead of an error.
 - A root-level `SKILL.md` is dropped from scan results. OpenCode names a skill after the folder that holds it, and a file at the repository root has no such folder name.
 - Explicit and default subpaths preserve spaces, including at either end. A subpath written in a shorthand source (`owner/repo/<subpath>`) is trimmed at its ends; the subpath field keeps it exact. Git's sparse patterns are line-based, so scan uses a literal tree lookup for a subpath with a line break and install refuses folder names it cannot pass as a single pattern. On Windows it also refuses components ending in a space or dot, which may resolve as a different name.
@@ -79,7 +79,7 @@ The following functions are exported and used by the web server:
 - `setCachedScan(key, value, ttlMs)`: Store scan result with TTL (default 3 hours).
 - `scanWithCache(key, loader, { refresh })`: Run a scan loader with cache lookup, in-flight deduplication, and a global concurrency limit (2 concurrent scans); only `ok: true` results are cached.
 - `clearCache()`: Clear all cached scan results.
-- Scan results persist to `skills-catalog-cache.json` in the OpenChamber data dir (debounced, atomic rename) and survive server restarts within the TTL.
+- Scan results persist to `skills-catalog-cache.json` in the ling data dir (debounced, atomic rename) and survive server restarts within the TTL.
 
 ### Curated Sources (`curated-sources.js`)
 - `getCuratedSkillsSources()`: Return list of curated skill sources (Anthropic, OpenAI, Cursor, Matt Pocock).
@@ -100,7 +100,7 @@ The following functions are exported and used by the web server:
 - `installSkillsFromRepository({ source, subpath, defaultSubpath, identity, credentialResolver, scope, targetSource, workingDirectory, userSkillDir, selections, conflictPolicy, conflictDecisions })`: Install selected skills from a Git repository. It uses the same identity transports as scanning and supports user/project scopes, opencode/agents targets, conflict resolution (prompt/skipAll/overwriteAll), and sparse checkout.
 
 ### Install provenance (`installed-sources.js`)
-The catalog's Installed badge used to match by name alone, so every same-named entry from every source read as installed (#4756). An install that names its catalog `sourceId` now records `{ skillName, skillDir, sourceId, scope, source, sourceRef }` in `skills-installed-sources.json` in the OpenChamber data dir (`version: 1`, mode 0600, atomic rename through a per-write temporary name).
+The catalog's Installed badge used to match by name alone, so every same-named entry from every source read as installed (#4756). An install that names its catalog `sourceId` now records `{ skillName, skillDir, sourceId, scope, source, sourceRef }` in `skills-installed-sources.json` in the ling data dir (`version: 1`, mode 0600, atomic rename through a per-write temporary name).
 - `appendInstalledSources(entries)`: record installs, deduped on source, subpath and scope. A pinned user reinstall replaces the previous record for that location. Web installs roll back if the new provenance cannot be recorded.
 - `readInstalledSources()`: entries keyed by skill name. A missing or malformed file means "no records", never an error.
 - `removeInstalledSources(skillName)`: forget a deleted skill's records, called after a skill delete.
@@ -120,8 +120,8 @@ The following functions are internal helpers used by exported functions:
 - `validateSkillName(skillName)`: Validate skill name against pattern `/^[a-z0-9][a-z0-9-]*[a-z0-9]$|^[a-z0-9]$/` (1-64 chars, lowercase alphanumeric with hyphens).
 
 ### File System Helpers (`install.js`, `scan.js`, `remove-directory.js`)
-- `removeDirectory(dir, { warn })` (`remove-directory.js`): Remove a directory recursively, trying again after 250, 500, 1000 and 2000 ms. A delete that still fails logs a warning naming the folder and leaves it; the scan or install still succeeds. `packages/vscode/src/skillsCatalog.ts` uses the same helper and passes a `warn` that writes to the "OpenChamber" Output channel, because the extension host's console is not kept in any log.
-- `removeStaleCatalogFolders()` (`remove-directory.js`): Remove `openchamber-(vscode-)?skills-(scan|install)-*` folders the current user owns and that are older than an hour from the temp directory. Every scan and install, in both runtimes, starts it right before creating its own clone and does not wait for it. One sweep runs at a time per process. A folder it cannot delete stays without a log line; a failed delete removes some of its files and so makes the folder new again, and the first sweep an hour after that tries again.
+- `removeDirectory(dir, { warn })` (`remove-directory.js`): Remove a directory recursively, trying again after 250, 500, 1000 and 2000 ms. A delete that still fails logs a warning naming the folder and leaves it; the scan or install still succeeds. `packages/vscode/src/skillsCatalog.ts` uses the same helper and passes a `warn` that writes to the "ling" Output channel, because the extension host's console is not kept in any log.
+- `removeStaleCatalogFolders()` (`remove-directory.js`): Remove `ling-(vscode-)?skills-(scan|install)-*` folders the current user owns and that are older than an hour from the temp directory. Every scan and install, in both runtimes, starts it right before creating its own clone and does not wait for it. One sweep runs at a time per process. A folder it cannot delete stays without a log line; a failed delete removes some of its files and so makes the folder new again, and the first sweep an hour after that tries again.
 - `ensureDir(dirPath)`: Ensure directory exists with recursive creation.
 - `copyDirectoryNoSymlinks(srcDir, dstDir)`: Copy directory contents without symlinks, with path traversal protection.
 - `normalizeUserSkillDir(userSkillDir)`: Normalize the user skill directory path (handles the legacy `skill` directory in the XDG config location, or `~/.config/opencode/skill` when XDG is unset, by selecting the plural `skills` directory when appropriate).
@@ -197,7 +197,7 @@ An SSH URL is `git@host:owner/repo.git`, so the part after the colon is the repo
 ### Cache Management
 - Cache keys include `normalizedRepo`, `ref`, the exact `subpath`, and `identityId`. The dialog and saved settings preserve spaces in explicit subpaths, so `team` and ` team ` scan and cache separate catalogs. The ref belongs in the key because branches of one repository are different catalogs.
 - Default TTL is 3 hours for both scan results and GitHub repository metadata.
-- Scan and GitHub metadata caches persist to JSON files in the OpenChamber data dir, so app restarts and page refreshes reuse previous results instead of re-hitting GitHub.
+- Scan and GitHub metadata caches persist to JSON files in the ling data dir, so app restarts and page refreshes reuse previous results instead of re-hitting GitHub.
 - GitHub metadata lookups time out after 1.5 seconds, well under the catalog route's client request deadline, so optional enrichment never aborts catalog loading. A failed lookup is cached for five minutes, which keeps a rate-limited or failing API from being hit on every catalog load.
 - Scans run through a global concurrency limiter (2 at a time) with per-key in-flight deduplication.
 - The refresh button passes `refresh: true` and bypasses the cache.

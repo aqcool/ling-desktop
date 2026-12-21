@@ -4,11 +4,11 @@ import * as vscode from 'vscode';
 import { getProviderSources, getStoredProviderConfig, readConfigLayers, upsertProviderConfig } from './opencodeConfig';
 import { providerRemovePayloadSchema, removeProviderFromAllLayers } from './providerRemoval';
 import { readInheritedProviderCanonical } from '../../web/server/lib/opencode/inherited-canonical.js';
-import { createArchivedSessionShellStop } from '../../web/server/lib/openchamber-sessions/archived-session-shells.js';
+import { createArchivedSessionShellStop } from '../../web/server/lib/ling-sessions/archived-session-shells.js';
 import { getProviderAuth } from './opencodeAuth';
 import { handleRenewProviderAccountBridge } from './providerRenewBridge';
 import { OpenCode } from '@opencode/client';
-import { asSessionId, asSessionIdList, asSessionMetadata, asTimestamp, parseJson, type JsonValue, type SessionArchiveOnOpenCode, type SessionMetadataOnOpenCode, type SessionStateStore } from './openchamberSessionState';
+import { asSessionId, asSessionIdList, asSessionMetadata, asTimestamp, parseJson, type JsonValue, type SessionArchiveOnOpenCode, type SessionMetadataOnOpenCode, type SessionStateStore } from './lingSessionState';
 import type { OpenCodeManager } from './opencode';
 import { activateQuotaGiftReset, fetchQuotaForProvider, listConfiguredQuotaProviders, type QuotaGiftResetType } from './quotaProviders';
 import { handleQuotaLimitResetsBridge } from './bridge-quota-limit-resets';
@@ -102,7 +102,7 @@ type SystemRuntimeDeps = {
   clientReloadDelayMs: number;
 };
 
-const VIRTUAL_DIFF_SCHEME = 'openchamber-diff';
+const VIRTUAL_DIFF_SCHEME = 'ling-diff';
 const virtualDiffContents = new Map<string, string>();
 let virtualDiffCounter = 0;
 let virtualDiffProviderDisposable: vscode.Disposable | null = null;
@@ -155,7 +155,7 @@ export async function handleSystemBridgeMessage(
   const { id, type, payload } = message;
 
   switch (type) {
-    case 'api:openchamber/directory': {
+    case 'api:ling/directory': {
       const target = (payload as { path?: string })?.path;
       if (!target) {
         return { id, type, success: false, error: 'Path is required' };
@@ -238,7 +238,7 @@ export async function handleSystemBridgeMessage(
       if (!notification.success) {
         return { id, type, success: false, error: 'Invalid notification' };
       }
-      const shown = await vscode.commands.executeCommand<boolean>('openchamber.internal.showNotification', notification.data);
+      const shown = await vscode.commands.executeCommand<boolean>('ling.internal.showNotification', notification.data);
       return { id, type, success: true, data: { shown: shown === true } };
     }
 
@@ -247,7 +247,7 @@ export async function handleSystemBridgeMessage(
       return { id, type, success: true, data: { models } };
     }
 
-    case 'api:openchamber:enterprise-policy': {
+    case 'api:ling:enterprise-policy': {
       return { id, type, success: true, data: publicEnterprisePolicy() };
     }
 

@@ -10,9 +10,9 @@ import {
   type JsonValue as CoreJsonValue,
   type PageIdentity,
   type PageInboxEntry,
-} from '@openchamber/account-core';
+} from '@ling/account-core';
 
-import { OpenChamberControlError, controlErrorFields } from '../openchamber-control/error.js';
+import { LingControlError, controlErrorFields } from '../ling-control/error.js';
 import { accountEnterpriseRefusal, type AccountPagesClient } from './account-client.js';
 import { resolveByAccount, type ContactStore } from './contacts.js';
 import type { AccountPageKeys, ShareStoreOptions } from './contracts.js';
@@ -42,7 +42,7 @@ export interface AccountInboxOptions {
   store: ReturnType<typeof createReceivedPageStore>;
   files: ShareStoreOptions;
   isEnterpriseMode: () => boolean;
-  broadcast?: (event: { type: 'openchamber:received-page'; properties: { receivedId: string } }) => void;
+  broadcast?: (event: { type: 'ling:received-page'; properties: { receivedId: string } }) => void;
   now?: () => number;
   logger?: Pick<Console, 'warn'>;
   setIntervalImpl?: typeof setInterval;
@@ -80,7 +80,7 @@ export const createAccountInbox = ({
 
   const announce = (id: string) => {
     try {
-      broadcast({ type: 'openchamber:received-page', properties: { receivedId: id } });
+      broadcast({ type: 'ling:received-page', properties: { receivedId: id } });
     } catch (error) {
       logger.warn('[received-pages] broadcast failed:', controlErrorFields(error)?.message ?? error);
     }
@@ -238,7 +238,7 @@ export const createAccountInbox = ({
   const identityOf = async (record: AccountRecord) => {
     if (isEnterpriseMode()) throw accountEnterpriseRefusal();
     const identity = await keys?.pageIdentity(record.account.ownAccountId) ?? null;
-    if (!identity || identity.deviceId !== record.account.deviceId) throw new OpenChamberControlError('No such shared page', 404);
+    if (!identity || identity.deviceId !== record.account.deviceId) throw new LingControlError('No such shared page', 404);
     return identity;
   };
 

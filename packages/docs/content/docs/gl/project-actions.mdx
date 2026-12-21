@@ -27,18 +27,18 @@ Cada acción execútase nun terminal no cartafol da sesión, que é o worktree c
 
 ## Abrir automaticamente un servidor de desenvolvemento
 
-Activa **Abrir o URL que imprime** nunha acción que inicia un servidor. OpenChamber vixía a saída á procura dun enderezo local e ofrécese a abrilo: consulta [Vista previa e servidores de desenvolvemento](/gl/preview/). No escritorio tamén podes encamiñalo por un reenvío de portos SSH.
+Activa **Abrir o URL que imprime** nunha acción que inicia un servidor. ling vixía a saída á procura dun enderezo local e ofrécese a abrilo: consulta [Vista previa e servidores de desenvolvemento](/gl/preview/). No escritorio tamén podes encamiñalo por un reenvío de portos SSH.
 
-Se o servidor ten un enderezo fixo, pono no campo URL da acción. `{worktree}` e `{branch}` enchen o checkout no que se executa a acción, así que unha soa acción funciona en todos os worktrees. Con [portless](https://github.com/vercel-labs/portless), `https://{worktree}.myapp.localhost` abre `https://auth.myapp.localhost` nun worktree en `feature/auth` e `https://myapp.localhost` no checkout principal. Pode que nin sequera necesites o campo: cando portless imprime o seu enderezo, OpenChamber abre ese en vez do porto que hai detrás. Nun escritorio conectado a unha instancia remota abre o porto, xa que só os portos de loopback viaxan polo túnel ata a máquina remota.
+Se o servidor ten un enderezo fixo, pono no campo URL da acción. `{worktree}` e `{branch}` enchen o checkout no que se executa a acción, así que unha soa acción funciona en todos os worktrees. Con [portless](https://github.com/vercel-labs/portless), `https://{worktree}.myapp.localhost` abre `https://auth.myapp.localhost` nun worktree en `feature/auth` e `https://myapp.localhost` no checkout principal. Pode que nin sequera necesites o campo: cando portless imprime o seu enderezo, ling abre ese en vez do porto que hai detrás. Nun escritorio conectado a unha instancia remota abre o porto, xa que só os portos de loopback viaxan polo túnel ata a máquina remota.
 
 ## Deixar que o axente execute accións
 
-Un axente tamén pode executar as accións do proxecto, así que inicia o teu servidor de desenvolvemento coa orde que gardaches. Activa **Accións do proxecto** en **Axustes → Xeral → Ferramentas de OpenChamber**; está desactivado de serie. Entón as sesións dun proxecto que ten accións reciben información sobre elas.
+Un axente tamén pode executar as accións do proxecto, así que inicia o teu servidor de desenvolvemento coa orde que gardaches. Activa **Accións do proxecto** en **Axustes → Xeral → Ferramentas de ling**; está desactivado de serie. Entón as sesións dun proxecto que ten accións reciben información sobre elas.
 
-O axente lista as accións para este computador, executa unha no mesmo cartafol que ti, le o que imprimiu e volve detela. A súa execución aparece no menú de accións marcada **polo axente**, para que non inicies unha segunda copia. Cando xa estás executando a acción, o axente usa a túa execución e non pode detela. As execucións do axente detéñense cando se arquiva a súa sesión ou OpenChamber se pecha. As sesións dun espazo illado non reciben a ferramenta.
+O axente lista as accións para este computador, executa unha no mesmo cartafol que ti, le o que imprimiu e volve detela. A súa execución aparece no menú de accións marcada **polo axente**, para que non inicies unha segunda copia. Cando xa estás executando a acción, o axente usa a túa execución e non pode detela. As execucións do axente detéñense cando se arquiva a súa sesión ou ling se pecha. As sesións dun espazo illado non reciben a ferramenta.
 
 ## Relacionado
 
 - [Configuración do repositorio](/gl/repository-config/) — garda accións e ordes de configuración no repositorio para todo o equipo
 
-- [Vista previa e servidores de desenvolvemento](/gl/preview/) — abre un servidor de desenvolvemento en execución dentro de OpenChamber
+- [Vista previa e servidores de desenvolvemento](/gl/preview/) — abre un servidor de desenvolvemento en execución dentro de ling

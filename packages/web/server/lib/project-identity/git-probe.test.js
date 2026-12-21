@@ -46,14 +46,14 @@ describe('git identity probe', () => {
     await fsPromises.mkdir(second, { recursive: true });
     await fsPromises.mkdir(first);
     git(first, 'init', '-q');
-    git(first, 'remote', 'add', 'origin', 'https://github.com/OpenChamber/openchamber.git');
+    git(first, 'remote', 'add', 'origin', 'https://github.com/Ling/ling.git');
     git(second, 'init', '-q');
-    git(second, 'remote', 'add', 'origin', 'git@github-work:openchamber/openchamber.git');
+    git(second, 'remote', 'add', 'origin', 'git@github-work:ling/ling.git');
 
     const probe = probeWith({ 'github-work': 'github.com' });
     const a = await probe(first, 'path_a');
     const b = await probe(second, 'path_b');
-    expect(a).toMatchObject({ status: 'resolved', identity: { kind: 'git', remote: { name: 'origin', url: 'github.com/openchamber/openchamber' }, subpath: '' } });
+    expect(a).toMatchObject({ status: 'resolved', identity: { kind: 'git', remote: { name: 'origin', url: 'github.com/ling/ling' }, subpath: '' } });
     expect(b.status === 'resolved' && b.identity.id).toBe(a.status === 'resolved' && a.identity.id);
     expect(a.status === 'resolved' && a.gitConfig?.path).toBe(path.join(first, '.git', 'config'));
   });
@@ -62,17 +62,17 @@ describe('git identity probe', () => {
     const repo = path.join(await tempDir(), 'repo');
     await fsPromises.mkdir(path.join(repo, 'packages', 'ui'), { recursive: true });
     git(repo, 'init', '-q');
-    git(repo, 'remote', 'add', 'origin', 'git@github.com:me/openchamber.git');
-    git(repo, 'remote', 'add', 'upstream', 'https://github.com/openchamber/openchamber.git');
+    git(repo, 'remote', 'add', 'origin', 'git@github.com:me/ling.git');
+    git(repo, 'remote', 'add', 'upstream', 'https://github.com/ling/ling.git');
 
     const result = await probeWith()(path.join(repo, 'packages', 'ui'), 'path_ui');
     expect(result).toMatchObject({
       status: 'resolved',
       identity: {
         kind: 'git',
-        id: gitIdentityIdOf('github.com/me/openchamber', 'packages/ui'),
+        id: gitIdentityIdOf('github.com/me/ling', 'packages/ui'),
         subpath: 'packages/ui',
-        upstream: 'github.com/openchamber/openchamber',
+        upstream: 'github.com/ling/ling',
       },
     });
   });

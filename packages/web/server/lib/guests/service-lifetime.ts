@@ -9,8 +9,8 @@ import {
   SERVICE_SCHEDULE_WIRE_VERSION,
   isGuestApproved,
   requestedGuestCapabilities,
-} from '@openchamber/sdk';
-import type { ServiceScheduleEntry } from '@openchamber/sdk';
+} from '@ling/sdk';
+import type { ServiceScheduleEntry } from '@ling/sdk';
 import type { GuestRecord } from './contracts.js';
 import type { GuestServiceRequest } from './service.js';
 import { hasErrorCode } from './input-guards.js';

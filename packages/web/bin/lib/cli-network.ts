@@ -33,9 +33,9 @@ function isUnsafeBrowserPort(port: number | undefined) {
 }
 
 function resolveConfiguredBindHost(hostOverride?: JsonValue) {
-  const configuredHost = injectedEnvKeys(process.env).has('OPENCHAMBER_HOST')
+  const configuredHost = injectedEnvKeys(process.env).has('LING_HOST')
     ? undefined
-    : process.env.OPENCHAMBER_HOST;
+    : process.env.LING_HOST;
   const configured = isNetworkText(hostOverride) && hostOverride.trim()
     ? hostOverride.trim()
     : isNetworkText(configuredHost)
@@ -117,7 +117,7 @@ async function detectLanIPv4Address() {
 
 
 function formatUnsafePortWarning(port: number | undefined) {
-  return `Port ${port} is browser-unsafe (ERR_UNSAFE_PORT) and is not supported for OpenChamber UI at ${buildLocalUrl(port, '/')}.`;
+  return `Port ${port} is browser-unsafe (ERR_UNSAFE_PORT) and is not supported for ling UI at ${buildLocalUrl(port, '/')}.`;
 }
 
 function assertSafeBrowserPort(port: number | undefined, { context = 'This action' } = {}) {
@@ -146,9 +146,9 @@ function generateUiPassword(length = 16) {
 }
 
 function resolveTunnelAutoStartPassword(hasUiPassword: boolean) {
-  if (process.env.OPENCHAMBER_UI_PASSWORD_FILE !== undefined) {
+  if (process.env.LING_UI_PASSWORD_FILE !== undefined) {
     throw new TunnelCliError(
-      'Tunnel start cannot auto-start a server with OPENCHAMBER_UI_PASSWORD_FILE. Run `openchamber serve`, sign in, and start the tunnel from the UI.',
+      'Tunnel start cannot auto-start a server with LING_UI_PASSWORD_FILE. Run `ling serve`, sign in, and start the tunnel from the UI.',
       EXIT_CODE.AUTH_CONFIG_ERROR,
     );
   }
@@ -173,9 +173,9 @@ function assertAuthenticatedNetworkExposure({ host, uiPassword }: { host?: strin
   if (!isNetworkExposedBindHost(bindHost)) {
     return;
   }
-  const envPassword = process.env.OPENCHAMBER_UI_PASSWORD;
-  if (envPassword !== undefined && !envPassword.trim() && !injectedEnvKeys(process.env).has('OPENCHAMBER_UI_PASSWORD')) {
-    throw new TunnelCliError('OPENCHAMBER_UI_PASSWORD is blank. Set a password or unset the variable.', EXIT_CODE.AUTH_CONFIG_ERROR);
+  const envPassword = process.env.LING_UI_PASSWORD;
+  if (envPassword !== undefined && !envPassword.trim() && !injectedEnvKeys(process.env).has('LING_UI_PASSWORD')) {
+    throw new TunnelCliError('LING_UI_PASSWORD is blank. Set a password or unset the variable.', EXIT_CODE.AUTH_CONFIG_ERROR);
   }
   if (isUnsafeUnauthenticatedLanAllowed(process.env)) {
     return;

@@ -14,7 +14,7 @@ server owns run state and report delivery in `packages/web/server/lib/workflows`
   tool call. Needs you opens the session on that card.
 - A run started from the Workflows panel is answered in the panel on web and
   desktop: its question gets no chat card there. Needs you, the session's
-  question badge, the page toast, a notification click (`openchamber:open-session`)
+  question badge, the page toast, a notification click (`ling:open-session`)
   and a push link (`workflowRun`) open the session and the panel on the run
   (`revealPanelQuestion`, `openWorkflowRunFromLink`); the work-status row
   already opens it.
@@ -181,7 +181,7 @@ server owns run state and report delivery in `packages/web/server/lib/workflows`
   phase of steps and questions only counts those in the phase strip, so a
   phase whose question was answered never reads as not started.
 - Resume shows only for a run the server can resume: a version 1 run, made by
-  an earlier OpenChamber, offers none. Switching to a run's own
+  an earlier ling, offers none. Switching to a run's own
   session selects that run first, because the panel remembers a run per session.
 - Spend columns appear only when measured: sessions gone leave no numbers, and
   a provider on a subscription reports a cost of zero that is not shown as a price.
@@ -203,7 +203,7 @@ server owns run state and report delivery in `packages/web/server/lib/workflows`
   workflows, with the same content and actions. Opening a run there
   (`openWorkflowRunInPanel`) opens that tab; `MobileWorkspacePanel` gives the
   panel its own header row for the toolbar. A native push for a run without
-  a session carries the sealed link `openchamber://workflow-run/<id>?dir=`. VS Code has no Workflows context panel or injected workflow
+  a session carries the sealed link `ling://workflow-run/<id>?dir=`. VS Code has no Workflows context panel or injected workflow
   tool. Where workflows are unavailable or turned off, a card renders that
   notice and reads no run.
 

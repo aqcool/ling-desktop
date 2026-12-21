@@ -180,7 +180,7 @@ describe('round-trip through part metadata', () => {
 
     test('a shared page carries its wrapped text and the page it names, opened or not', () => {
         const opened: ContextPartPayload = { kind: 'shared-page', receivedId: 'rp_1', host: 'share.openchamber.dev', title: 'Pick', opened: true };
-        const part = asPart(opened, '<openchamber-shared-page from-link="true">…</openchamber-shared-page>');
+        const part = asPart(opened, '<ling-shared-page from-link="true">…</ling-shared-page>');
         expect(readContextPart(part)).toEqual(opened);
         expect(draftFromContextPayload(opened)).toBeNull();
         const unread: ContextPartPayload = { kind: 'shared-page', receivedId: null, host: 'share.openchamber.dev', title: '', opened: false };

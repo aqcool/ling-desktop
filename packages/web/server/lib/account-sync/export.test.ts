@@ -65,9 +65,9 @@ describe('account export and removing a kind', () => {
 
     const out = await tempDir('out');
     const archive = path.join(out, 'export.tar.gz');
-    await fs.writeFile(archive, exportArchive(files, report, 'openchamber-export'));
+    await fs.writeFile(archive, exportArchive(files, report, 'ling-export'));
     expect(spawnSync('tar', ['-xzf', archive, '-C', out]).status).toBe(0);
-    const folder = path.join(out, 'openchamber-export');
+    const folder = path.join(out, 'ling-export');
     expect(await fs.readFile(path.join(folder, 'sync-test/p2/nested/from-b.txt'), 'utf8')).toBe('B wrote this');
     expect(await fs.readFile(path.join(folder, 'sync-test/p1/kept.txt'), 'utf8')).toBe('kept');
     await expect(fs.stat(path.join(folder, 'sync-test/p1/from-a.md'))).rejects.toThrow();
@@ -129,9 +129,9 @@ describe('account export and removing a kind', () => {
     });
     const out = await tempDir('long');
     const archive = path.join(out, 'export.tar.gz');
-    await fs.writeFile(archive, exportArchive(files, report, 'openchamber-export'));
+    await fs.writeFile(archive, exportArchive(files, report, 'ling-export'));
     expect(spawnSync('tar', ['-xzf', archive, '-C', out]).status).toBe(0);
-    const folder = path.join(out, 'openchamber-export');
+    const folder = path.join(out, 'ling-export');
     const map = z.record(z.string(), z.string()).parse(JSON.parse(await fs.readFile(path.join(folder, 'long-names.json'), 'utf8')));
     const entries = Object.entries(map).sort(([, left], [, right]) => (left < right ? -1 : 1));
     expect(entries.map(([, original]) => original)).toEqual([`sync-test/p/${stem}-one.txt`, `sync-test/p/${stem}-two.txt`]);

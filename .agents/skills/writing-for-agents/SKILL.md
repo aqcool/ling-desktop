@@ -126,7 +126,7 @@ A document is a hypothesis about what an agent does with it, and a run is the on
 | Product decisions | root `AGENTS.md` |
 | PR verdicts, pickup mode, review output | `pr-review` |
 | Public text (closes, declines, thanks) | `communication-style` |
-| Change scope, abstraction discipline, and validation risk | `openchamber-change-discipline` |
+| Change scope, abstraction discipline, and validation risk | `ling-change-discipline` |
 | State authority, reconciliation, optimistic state, and lifecycle correctness | `sync-state-invariants` |
 | Isolated-space trust boundaries and the evidence that each one holds | `isolated-space-boundary` |
 | Enterprise mode: what counts as egress or exposure, how it is gated, and administrator knobs | `enterprise-boundary` |
@@ -135,7 +135,7 @@ A document is a hypothesis about what an agent does with it, and a run is the on
 | WebSocket/SSE and private relay mechanics | `relay-transport` |
 | Electron native ownership and privilege boundary | `desktop-shell` |
 | UI tokens, primitives, icons, and animation styling | `theme-system` |
-| Visual language and interaction patterns: depth, surfaces, stability, sizing, composition, density | `openchamber-ui-guidance` |
+| Visual language and interaction patterns: depth, surfaces, stability, sizing, composition, density | `ling-ui-guidance` |
 | Layout direction: logical sides, physical exceptions, and direction-aware geometry | `rtl-layout` |
 | Settings composition and search behavior | `settings-ui-patterns` |
 | How human-facing text and replies read | `communication-style` |

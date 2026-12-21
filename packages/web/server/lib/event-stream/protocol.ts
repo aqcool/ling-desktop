@@ -19,7 +19,7 @@ export function resolveMessageStreamWsHeartbeat(requested: string | null, defaul
 }
 
 export function sendMessageStreamWsHeartbeat(socket: StreamSocket) {
-  return sendMessageStreamWsEvent(socket, { type: 'openchamber:heartbeat', timestamp: Date.now() }, { directory: 'global' });
+  return sendMessageStreamWsEvent(socket, { type: 'ling:heartbeat', timestamp: Date.now() }, { directory: 'global' });
 }
 
 export function parseSseEventEnvelope(block: string): SseEnvelope | null {

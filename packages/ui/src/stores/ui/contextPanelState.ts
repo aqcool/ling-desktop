@@ -7,6 +7,7 @@ import {
   keepZoneViewsOnTabs,
   zoneViewsSchema,
   settleZones,
+  tabsInZone,
   withZoneView,
   zoneOfMode,
   CLOSED_ZONE_VIEW,
@@ -80,6 +81,19 @@ export const touchContextPanelState = (
   };
 };
 
+// A resource keeps its place in the outer strip as its documents or pages change.
+const groupSurfaceTabs = (tabs: ContextPanelTab[], mode: 'file' | 'browser'): ContextPanelTab[] => {
+  const first = tabs.findIndex((tab) => tab.mode === mode);
+  if (first < 0) return tabs;
+  const group = tabs.filter((tab) => tab.mode === mode);
+  if (group.every((tab, index) => tab === tabs[first + index])) return tabs;
+  const grouped = tabs.filter((tab) => tab.mode !== mode);
+  grouped.splice(first, 0, ...group);
+  return grouped;
+};
+
+const groupResourceTabs = (tabs: ContextPanelTab[]) => groupSurfaceTabs(groupSurfaceTabs(tabs, 'file'), 'browser');
+
 export const upsertContextPanelTab = (
   current: ContextPanelDirectoryState,
   descriptor: ContextPanelTabDescriptor,
@@ -88,15 +102,13 @@ export const upsertContextPanelTab = (
 ): ContextPanelDirectoryState => {
   const reveal = options?.reveal !== false;
   const nextTab = createContextPanelTab(descriptor);
-  const baseTabs = nextTab.mode === 'file' && nextTab.targetPath
-    ? current.tabs.filter((tab) => !(tab.mode === 'file' && !tab.targetPath))
-    : current.tabs;
+  const baseTabs = current.tabs;
   const existingIndex = baseTabs.findIndex((tab) => tab.id === nextTab.id);
-  const replacedPreviewIndex = existingIndex === -1 && nextTab.preview
-    ? baseTabs.findIndex((tab) => tab.preview)
+  const replaceIndex = existingIndex === -1 && nextTab.mode === 'file' && nextTab.targetPath
+    ? baseTabs.findIndex((tab) => tab.mode === 'file' && (!tab.targetPath || (nextTab.preview && tab.preview)))
     : -1;
-  const tabs = replacedPreviewIndex !== -1
-    ? baseTabs.map((tab, index) => (index === replacedPreviewIndex ? nextTab : tab))
+  const tabs = replaceIndex !== -1
+    ? baseTabs.map((tab, index) => (index === replaceIndex ? nextTab : tab))
     : existingIndex === -1
     ? [...baseTabs, nextTab]
     : baseTabs.map((tab, index) => (index === existingIndex
@@ -126,7 +138,9 @@ export const upsertContextPanelTab = (
 
   return settleZones(withZoneView({
     ...current,
-    tabs: clampedTabs,
+    tabs: nextTab.mode === 'file' || nextTab.mode === 'browser'
+      ? groupSurfaceTabs(clampedTabs, nextTab.mode)
+      : clampedTabs,
     touchedAt: Date.now(),
   }, zone, {
     isOpen: reveal ? true : view.isOpen,
@@ -138,10 +152,11 @@ export const closeContextPanelTabs = (
   current: ContextPanelDirectoryState,
   tabIds: readonly string[],
   placement: ContextZonePlacement,
+  closeFileSurface = false,
 ): ContextPanelDirectoryState => {
   const closed = new Set(tabIds);
-  const closedTabs = current.tabs.filter((tab) => closed.has(tab.id));
-  let nextTabs = current.tabs.filter((tab) => !closed.has(tab.id));
+  const ordered = groupResourceTabs(current.tabs);
+  const nextTabs = ordered.filter((tab) => !closed.has(tab.id));
   if (nextTabs.length === current.tabs.length) {
     return current;
   }
@@ -152,22 +167,32 @@ export const closeContextPanelTabs = (
     const activeClosed = view.activeTabId ? closed.has(view.activeTabId) : false;
     if (!activeClosed) continue;
 
-    const activeMode = closedTabs.find((tab) => tab.id === view.activeTabId)?.mode ?? null;
-    const sameModeTabs = activeMode ? nextTabs.filter((tab) => tab.mode === activeMode) : [];
-    const nextSameModeTab = sameModeTabs.length > 0
-      ? sameModeTabs.reduce((best, tab) => (tab.touchedAt >= best.touchedAt ? tab : best))
-      : null;
-
-    if (activeMode === 'file' && !nextSameModeTab && closedTabs.some((tab) => tab.mode === 'file' && tab.targetPath)) {
+    const tabs = tabsInZone(ordered, placement, zone);
+    const index = tabs.findIndex((tab) => tab.id === view.activeTabId);
+    const closingFile = tabs[index]?.mode === 'file' && tabs[index].targetPath;
+    const keepFiles = closingFile && !closeFileSurface;
+    const neighbors = [...tabs.slice(index + 1), ...tabs.slice(0, index).reverse()];
+    const remaining = neighbors.filter((tab) => !closed.has(tab.id));
+    const neighbor = keepFiles
+      ? remaining.find((tab) => tab.mode === 'file')
+      : tabs[index]?.mode === 'browser'
+        ? remaining.find((tab) => tab.mode === 'browser') ?? remaining[0]
+        : remaining[0];
+    if (neighbor) {
+      const grouped = neighbor.mode === 'file' || neighbor.mode === 'browser';
+      const selected = grouped && neighbor.mode !== tabs[index]?.mode
+        ? nextTabs.filter((tab) => tab.mode === neighbor.mode)
+          .reduce((best, tab) => tab.touchedAt >= best.touchedAt ? tab : best)
+        : neighbor;
+      if (grouped) nextTabs[nextTabs.indexOf(selected)] = { ...selected, touchedAt: Date.now() };
+      views[zone] = { activeTabId: selected.id };
+    } else if (keepFiles) {
       const placeholder = createContextPanelTab({ mode: 'file' });
-      nextTabs = [...nextTabs, placeholder];
+      nextTabs.splice(ordered.findIndex((tab) => tab.mode === 'file'), 0, placeholder);
       views[zone] = { activeTabId: placeholder.id };
-      continue;
+    } else {
+      views[zone] = { activeTabId: null, isOpen: false, expanded: false };
     }
-
-    views[zone] = nextSameModeTab
-      ? { activeTabId: nextSameModeTab.id }
-      : { activeTabId: null, isOpen: false, expanded: false };
   }
 
   let next: ContextPanelDirectoryState = { ...current, tabs: nextTabs, touchedAt: Date.now() };
@@ -187,19 +212,20 @@ export const reorderContextPanelTabs = (
     return current;
   }
 
-  const fromIndex = current.tabs.findIndex((tab) => tab.id === activeTabID);
-  const toIndex = current.tabs.findIndex((tab) => tab.id === overTabID);
-  if (fromIndex === -1 || toIndex === -1) {
-    return current;
-  }
+  const ordered = groupResourceTabs(current.tabs);
+  const from = ordered.find((tab) => tab.id === activeTabID);
+  const over = ordered.find((tab) => tab.id === overTabID);
+  if (!from || !over) return current;
 
-  const tabs = [...current.tabs];
-  const [moved] = tabs.splice(fromIndex, 1);
-  if (!moved) {
-    return current;
-  }
-
-  tabs.splice(toIndex, 0, moved);
+  const sameStrip = from.mode === over.mode;
+  const members = (target: ContextPanelTab) => !sameStrip && (target.mode === 'file' || target.mode === 'browser')
+    ? ordered.filter((tab) => tab.mode === target.mode)
+    : [target];
+  const moved = members(from);
+  const destination = members(over);
+  const tabs = ordered.filter((tab) => !moved.includes(tab));
+  const insertAfter = ordered.indexOf(from) < ordered.indexOf(over);
+  tabs.splice(tabs.indexOf(destination[0]) + (insertAfter ? destination.length : 0), 0, ...moved);
 
   return {
     ...current,

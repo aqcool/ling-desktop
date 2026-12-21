@@ -10,8 +10,8 @@ import { workflowAgentParentId } from "@/lib/sessionWorkflowMetadata"
 import { resolveGlobalSessionDirectory, useGlobalSessionsStore } from "@/stores/useGlobalSessionsStore"
 import { requestSessionMetadataUpdate } from "./session-archive-batch"
 
-const markSchema = z.object({ openchamber: z.object({ markedUnread: z.object({ at: z.number() }) }) })
-const openchamberSchema = z.object({ openchamber: z.record(z.string(), z.json()) })
+const markSchema = z.object({ ling: z.object({ markedUnread: z.object({ at: z.number() }) }) })
+const lingSchema = z.object({ ling: z.record(z.string(), z.json()) })
 
 const markByMetadata = new WeakMap<Metadata, number | null>()
 
@@ -20,7 +20,7 @@ const markOf = (session: Session): number | null => {
   if (!metadata) return null
   const cached = markByMetadata.get(metadata)
   if (cached !== undefined) return cached
-  const at = markSchema.safeParse(metadata).data?.openchamber.markedUnread.at ?? null
+  const at = markSchema.safeParse(metadata).data?.ling.markedUnread.at ?? null
   markByMetadata.set(metadata, at)
   return at
 }
@@ -104,10 +104,10 @@ export const releaseKeptUnreadMarks = (): void => {
 
 const withMarkedUnread = (metadata: Metadata | undefined, at: number | null): Metadata => {
   const current = metadata ?? {}
-  const namespace = { ...openchamberSchema.safeParse(current).data?.openchamber }
+  const namespace = { ...lingSchema.safeParse(current).data?.ling }
   if (at === null) delete namespace.markedUnread
   else namespace.markedUnread = { at }
-  return { ...current, openchamber: namespace }
+  return { ...current, ling: namespace }
 }
 
 const setLocalMark = (sessionId: string, at: number | null): void => {
@@ -129,7 +129,7 @@ const writeUnreadMark = async (session: Session, at: number | null): Promise<boo
 
   const result = await requestSessionMetadataUpdate(
     sessionId,
-    { openchamber: { markedUnread: at === null ? null : { at } } },
+    { ling: { markedUnread: at === null ? null : { at } } },
     resolveGlobalSessionDirectory(session),
   )
   const newest = markWrites.get(sessionId) === write

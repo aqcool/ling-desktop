@@ -10,7 +10,7 @@ export interface IndexedSession {
   tokens?: number | undefined;
   cacheReadTokens?: number | undefined;
   cost?: number | undefined;
-  poolId?: string | undefined;
+  squadId?: string | undefined;
   id: string;
   parentID: string | null;
   kind: string | null;
@@ -75,11 +75,11 @@ const recordSchema = z.object({
   metadata: z.object({
     hidden: z.unknown().optional(),
     permissions: z.object({ mode: z.enum(PERMISSION_MODES) }).nullish().catch(null),
-    openchamber: z.object({
+    ling: z.object({
       pinned: z.object({ at: z.number(), list: z.string().min(1).optional() }).nullish().catch(null),
       work: z.object({ state: z.string() }).nullish().catch(null),
       kind: z.string().nullish().catch(null),
-      poolId: z.string().optional().catch(undefined),
+      squadId: z.string().optional().catch(undefined),
       parentID: z.unknown().optional(),
       lead: leadMarkSchema.nullish().catch(null),
     }).nullish().catch(null),
@@ -106,7 +106,7 @@ export const toIndexedSession = (value: JsonValue, overlay: ArchiveOverlay): Ind
   const archived = archivedWithOverlay(record.id, record.time?.archived || null, overlay);
   const parentID = sessionParentId(record);
   const hidden = record.metadata?.hidden === true;
-  const leadDirectory = !parentID && !archived && !hidden && record.metadata?.openchamber?.lead
+  const leadDirectory = !parentID && !archived && !hidden && record.metadata?.ling?.lead
     ? asNonEmptyString(record.location?.directory) ?? asNonEmptyString(record.directory) ?? ''
     : null;
   return {
@@ -115,18 +115,18 @@ export const toIndexedSession = (value: JsonValue, overlay: ArchiveOverlay): Ind
     tokens: record.tokens && totalTokens(record.tokens),
     cacheReadTokens: record.tokens?.cache.read,
     cost: record.cost,
-    poolId: record.metadata?.openchamber?.poolId,
+    squadId: record.metadata?.ling?.squadId,
     parentID,
-    kind: record.metadata?.openchamber?.kind ?? null,
+    kind: record.metadata?.ling?.kind ?? null,
     directory: record.location?.directory ?? record.directory ?? '',
     title: record.title,
     created: record.time?.created ?? 0,
     updated: record.time?.updated ?? 0,
     idle: record.time?.idle ?? 0,
     archived,
-    pinned: Boolean(record.metadata?.openchamber?.pinned),
-    pin: record.metadata?.openchamber?.pinned ? { at: record.metadata.openchamber.pinned.at, list: record.metadata.openchamber.pinned.list ?? null } : null,
-    inWork: record.metadata?.openchamber?.work?.state === 'open',
+    pinned: Boolean(record.metadata?.ling?.pinned),
+    pin: record.metadata?.ling?.pinned ? { at: record.metadata.ling.pinned.at, list: record.metadata.ling.pinned.list ?? null } : null,
+    inWork: record.metadata?.ling?.work?.state === 'open',
     hidden,
     leadDirectory,
     permissionMode: record.metadata?.permissions?.mode ?? null,
@@ -225,7 +225,7 @@ export function createSessionIndex({
     if (entry.leadDirectory === null) leads.delete(entry.id);
     else leads.set(entry.id, entry);
     if (state === 'ready' && (!previous || listedFieldsDiffer(previous, entry))) onChange({ before: previous ?? null, after: entry });
-    if (previous && (previous.idle !== entry.idle || previous.created !== entry.created || previous.poolId !== entry.poolId
+    if (previous && (previous.idle !== entry.idle || previous.created !== entry.created || previous.squadId !== entry.squadId
       || previous.tokens !== entry.tokens || previous.cacheReadTokens !== entry.cacheReadTokens || previous.cost !== entry.cost)) {
       for (const listener of usageListeners) listener(entry);
     }

@@ -24,7 +24,7 @@ const archivedMessageSearchRequests: string[] = [];
 let respondToMessageSearch: (url: URL) => Promise<Response> = async () => Response.json({ status: 'ok', hits: [], next: null, index: null });
 const fakeFetch = async (input: RequestInfo | URL): Promise<Response> => {
   const url = new URL(String(input), 'http://localhost');
-  if (url.pathname === '/api/openchamber/message-search') {
+  if (url.pathname === '/api/ling/message-search') {
     (url.searchParams.get('lifecycle') === 'archived' ? archivedMessageSearchRequests : messageSearchRequests).push(url.toString());
     return respondToMessageSearch(url);
   }

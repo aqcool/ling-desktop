@@ -58,9 +58,9 @@ try {
   for (const [installer, command] of Object.entries(installers)) {
     const project = path.join(root, installer);
     fs.mkdirSync(project);
-    fs.writeFileSync(path.join(project, 'package.json'), JSON.stringify({ private: true, overrides: { '@openchamber/sdk': `file:${sdkTarball}` } }));
+    fs.writeFileSync(path.join(project, 'package.json'), JSON.stringify({ private: true, overrides: { '@ling/sdk': `file:${sdkTarball}` } }));
     run(...command(webTarball), project);
-    const installed = path.join(project, 'node_modules', '@openchamber', 'web');
+    const installed = path.join(project, 'node_modules', '@ling', 'web');
     for (const name of manifest.bundleDependencies ?? []) {
       if (!fs.existsSync(path.join(installed, 'node_modules', name, 'package.json'))) {
         failures.push(`${installer}: ${name} is not in the tarball packed by bun ${run('bun', ['--version'], webRoot).trim()}; bun 1.4.2 leaves symlinked bundleDependencies out`);
@@ -81,6 +81,6 @@ try {
 }
 
 if (failures.length > 0) {
-  console.error(`Patched dependencies missing from the packed @openchamber/web:\n${failures.join('\n')}`);
+  console.error(`Patched dependencies missing from the packed @ling/web:\n${failures.join('\n')}`);
   process.exit(1);
 }

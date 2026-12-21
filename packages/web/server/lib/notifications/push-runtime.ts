@@ -403,16 +403,16 @@ export const createPushRuntime = (deps: PushDependencies) => {
   };
 
   const resolveVapidSubject = async () => {
-    const configured = process.env.OPENCHAMBER_VAPID_SUBJECT;
+    const configured = process.env.LING_VAPID_SUBJECT;
     if (isString(configured) && configured.trim().length > 0) {
       return configured.trim();
     }
 
-    const originEnv = process.env.OPENCHAMBER_PUBLIC_ORIGIN;
+    const originEnv = process.env.LING_PUBLIC_ORIGIN;
     if (isString(originEnv) && originEnv.trim().length > 0) {
       const trimmed = originEnv.trim();
       if (isLoopbackHttpOrigin(trimmed)) {
-        return 'mailto:openchamber@localhost';
+        return 'mailto:ling@localhost';
       }
       return trimmed;
     }
@@ -423,15 +423,15 @@ export const createPushRuntime = (deps: PushDependencies) => {
       if (isString(stored) && stored.trim().length > 0) {
         const trimmed = stored.trim();
         if (isLoopbackHttpOrigin(trimmed)) {
-          return 'mailto:openchamber@localhost';
+          return 'mailto:ling@localhost';
         }
         return trimmed;
       }
     } catch {
-      return 'mailto:openchamber@localhost';
+      return 'mailto:ling@localhost';
     }
 
-    return 'mailto:openchamber@localhost';
+    return 'mailto:ling@localhost';
   };
 
   const ensurePushInitialized = async () => {
@@ -439,8 +439,8 @@ export const createPushRuntime = (deps: PushDependencies) => {
     const keys = await getOrCreateVapidKeys();
     const subject = await resolveVapidSubject();
 
-    if (subject === 'mailto:openchamber@localhost') {
-      console.warn('[Push] No public origin configured for VAPID; set OPENCHAMBER_VAPID_SUBJECT or enable push once from a real origin.');
+    if (subject === 'mailto:ling@localhost') {
+      console.warn('[Push] No public origin configured for VAPID; set LING_VAPID_SUBJECT or enable push once from a real origin.');
     }
 
     const webPush = await loadWebPush();

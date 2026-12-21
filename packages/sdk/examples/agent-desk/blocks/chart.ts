@@ -1,5 +1,5 @@
-import { connectHost } from '@openchamber/sdk';
-import { applyHostReady, mountButton } from '@openchamber/sdk/ui';
+import { connectHost } from '@ling/sdk';
+import { applyHostReady, mountButton } from '@ling/sdk/ui';
 
 const host = connectHost();
 const root = document.querySelector<HTMLElement>('#root');

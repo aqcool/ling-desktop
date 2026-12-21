@@ -1,6 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { parseManifestJson } from '@openchamber/sdk/schemas';
+import { parseManifestJson } from '@ling/sdk/schemas';
 import { hasErrorCode } from './input-guards.js';
 import { updateExtensionStore } from './persist.js';
 

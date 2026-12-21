@@ -25,15 +25,15 @@ describe('fileRowMatchRanges', () => {
 
 describe('projectRowMatchRanges', () => {
   test('a labelled project marks the label and the path separately', () => {
-    // Matched text: "Chamber /home/me/openchamber"
-    const project = { label: 'Chamber', path: '/home/me/openchamber', displayName: 'Chamber' };
+    // Matched text: "Chamber /home/me/ling"
+    const project = { label: 'Chamber', path: '/home/me/ling', displayName: 'Chamber' };
     expect(projectRowMatchRanges(project, [[0, 4]])).toEqual({ nameRanges: [[0, 4]], pathRanges: [] });
     expect(projectRowMatchRanges(project, [[17, 21]])).toEqual({ nameRanges: [], pathRanges: [[9, 13]] });
   });
 
   test('without a label the name takes the matches in the last path segment', () => {
-    // Matched text: " /home/me/openchamber"; "open" sits at 10.
-    const project = { path: '/home/me/openchamber', displayName: 'openchamber' };
+    // Matched text: " /home/me/ling"; "open" sits at 10.
+    const project = { path: '/home/me/ling', displayName: 'ling' };
     expect(projectRowMatchRanges(project, [[10, 14]])).toEqual({ nameRanges: [[0, 4]], pathRanges: [[9, 13]] });
   });
 });

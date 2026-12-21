@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { createMessageId } from '../../dispatch-results/runtime.js';
-import { OpenChamberControlError } from '../../openchamber-control/error.js';
+import { LingControlError } from '../../ling-control/error.js';
 import { hasErrorStatus } from '../contracts.js';
 import type { AgentOptions, WorkflowInput, WorkflowRuntimeOptions } from '../contracts.js';
 import type { WorkflowRun } from '../store.js';
@@ -42,7 +42,7 @@ const updateSchema = z.strictObject({
 });
 
 type Round = z.infer<typeof roundSchema>;
-const refuse = (message: string): never => { throw new OpenChamberControlError(message, 400); };
+const refuse = (message: string): never => { throw new LingControlError(message, 400); };
 
 export const readRound = (value: WorkflowInput['roundPlan'], limit: number): Round => {
   const parsed = plan.safeParse(value);
@@ -78,7 +78,7 @@ export const createRoundQueue = (run: WorkflowRun, persist: (run: WorkflowRun) =
   const advance = async (raw: WorkflowInput['args'], post: WorkflowRuntimeOptions['postSynthetic'], now: number) => {
     const parsed = updateSchema.safeParse(raw);
     if (!committed || !parsed.success) return refuse('Expected round keys or close');
-    if (saving) throw new OpenChamberControlError('A round update is being saved', 409);
+    if (saving) throw new LingControlError('A round update is being saved', 409);
     const { release = [], read = [], close = false, needs } = parsed.data;
     const previous = committed;
     const results = parsed.data.outcomes;
@@ -109,7 +109,7 @@ export const createRoundQueue = (run: WorkflowRun, persist: (run: WorkflowRun) =
         committed = run.round;
         const delivered = await post(run.parentSessionId, {
           id: notice.id, description: 'Round needs a decision', delivery: 'steer', resume: true,
-          metadata: { source: 'openchamber-round-decision', runId: run.id, name: run.name, state: run.state },
+          metadata: { source: 'ling-round-decision', runId: run.id, name: run.name, state: run.state },
           text: `Round ${run.name} (${run.id}) needs a decision or permission. Check the coordinator status and journal for these job IDs: ${notice.jobs.join(', ')}. Other work continues.`,
         }).then(() => true, error => hasErrorStatus(error) && error.status === 409);
         if (!delivered) return { state: run.state, agents: [], notified: false };

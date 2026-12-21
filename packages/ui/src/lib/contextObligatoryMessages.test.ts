@@ -11,22 +11,22 @@ const sessionWith = (id: string, created: number | undefined, pins: ContextOblig
   id,
   parentID,
   time: { created, updated: created },
-  metadata: { openchamber: { context_obligatory_messages: pins } },
+  metadata: { ling: { context_obligatory_messages: pins } },
 }) as unknown as Session;
 
 describe('context obligatory message metadata', () => {
   test('preserves sibling metadata while pinning and unpinning without duplicates', () => {
     const message = { id: 'msg_1', createdAt: 10, role: 'user' as const };
-    const initial = { openchamber: { goal: { id: 'goal_1' } }, external: true };
+    const initial = { ling: { goal: { id: 'goal_1' } }, external: true };
     const pinned = withContextObligatoryMessage(initial, message, true, 'ses_top');
     const repinned = withContextObligatoryMessage(pinned, message, true, 'ses_top');
     const session = { ...sessionWith('ses_top', 1, []), metadata: repinned } as never;
 
     expect(getContextObligatoryMessages(session)).toEqual([{ ...message, sessionID: 'ses_top' }]);
-    expect((repinned.openchamber as Record<string, unknown>).goal).toEqual({ id: 'goal_1' });
+    expect((repinned.ling as Record<string, unknown>).goal).toEqual({ id: 'goal_1' });
     expect(withContextObligatoryMessage(repinned, message, false, 'ses_top')).toEqual({
       external: true,
-      openchamber: { goal: { id: 'goal_1' }, context_obligatory_messages: [] },
+      ling: { goal: { id: 'goal_1' }, context_obligatory_messages: [] },
     });
   });
 
@@ -46,7 +46,7 @@ describe('context obligatory message metadata', () => {
     const metadata = withContextObligatoryMessage({}, pin('msg_child', 110), true, 'ses_child');
     expect(getContextObligatoryMessages(sessionWith('ses_child', 100, []))).toEqual([]);
     expect(metadata).toEqual({
-      openchamber: {
+      ling: {
         context_obligatory_messages: [{ id: 'msg_child', createdAt: 110, role: 'user', sessionID: 'ses_child' }],
       },
     });
@@ -89,7 +89,7 @@ describe('context obligatory message metadata', () => {
     const foreign = pin('msg_foreign', 110, 'ses_sibling');
     expect(getContextObligatoryMessages(sessionWith('ses_child', 100, [foreign], 'ses_parent'))).toEqual([]);
     expect(getContextObligatoryMessages(sessionWith('ses_child', undefined, [pin('msg_legacy', 110)], 'ses_parent'))).toEqual([]);
-    expect(getContextObligatoryMessages({ metadata: { openchamber: { context_obligatory_messages: [pin('msg_legacy', 110)] } } } as never)).toEqual([]);
+    expect(getContextObligatoryMessages({ metadata: { ling: { context_obligatory_messages: [pin('msg_legacy', 110)] } } } as never)).toEqual([]);
   });
 
   test('a legacy own pin remains listed when its message is genuinely gone', () => {

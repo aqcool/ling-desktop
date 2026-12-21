@@ -88,13 +88,13 @@ const MEASURE = `document.fonts.ready.then(() => {
 
 let chrome;
 try {
-  chrome = resolveChrome(process.env.OPENCHAMBER_TEST_CHROME);
+  chrome = resolveChrome(process.env.LING_TEST_CHROME);
 } catch (error) {
-  if (process.env.OPENCHAMBER_TEST_CHROME) throw error;
+  if (process.env.LING_TEST_CHROME) throw error;
 }
 
 test('tab labels keep the tails of g, p and y in a font taller than their line, still truncate, and keep the tab size', {
-  skip: !chrome && 'Set OPENCHAMBER_TEST_CHROME to run the browser regression', timeout: 120_000,
+  skip: !chrome && 'Set LING_TEST_CHROME to run the browser regression', timeout: 120_000,
 }, async () => {
   const fixture = await createTabsFixture();
   let browser;

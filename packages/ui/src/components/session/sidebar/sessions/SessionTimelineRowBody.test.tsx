@@ -37,7 +37,7 @@ const project = { id: 'project-a', icon: null, color: null, iconImage: null, ico
 const renderRow = (compact: boolean, withProject = false, overrides: Partial<React.ComponentProps<typeof SessionTimelineRowBody>> = {}) => root.render(<SessionTimelineRowBody
   compact={compact}
   project={withProject ? project : null}
-  projectLabel={withProject ? 'openchamber' : null}
+  projectLabel={withProject ? 'ling' : null}
   title={title}
   titleClassName=""
   branchLabel={null}
@@ -171,13 +171,13 @@ test('a zone row prints its project name once there are several projects, and th
     await setProjects(1);
     await act(async () => renderRow(false, true, { project: named, branchLabel: 'main' }));
     expect(secondLine()?.textContent).toBe('main');
-    expect(secondLine()?.querySelector('[aria-label="openchamber"]')).not.toBeNull();
+    expect(secondLine()?.querySelector('[aria-label="ling"]')).not.toBeNull();
 
     // Several: the name, a dot, the branch; the icon no longer repeats the name.
     await setProjects(2);
     await act(async () => renderRow(false, true, { project: named, branchLabel: 'main' }));
     expect(secondLine()?.textContent).toBe('openchamber-website·main');
-    expect(secondLine()?.querySelector('[aria-label="openchamber"]')).toBeNull();
+    expect(secondLine()?.querySelector('[aria-label="ling"]')).toBeNull();
     const name = Array.from(secondLine()?.querySelectorAll('span') ?? []).find((node) => node.textContent === 'openchamber-website');
     expect(name?.className).toContain('shrink-[999]');
     expect(name?.className).toContain('min-w-16');
@@ -191,7 +191,7 @@ test('a zone row prints its project name once there are several projects, and th
     await act(async () => renderRow(false, true, { project: named }));
     expect(secondLine()?.textContent).toBe('openchamber-website');
     await act(async () => renderRow(false, true, { project: named, branchLabel: 'Fix login', placeMark: { place: 'space', label: 'Space' } }));
-    expect(secondLine()?.textContent).toBe('openchamber-websiteFix login');
+    expect(secondLine()?.textContent).toBe('ling-websiteFix login');
 
     // Under its project header a row names no project.
     await act(async () => renderRow(false, false, { branchLabel: 'main' }));

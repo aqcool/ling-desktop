@@ -1,4 +1,4 @@
-import { connectProofSchema, type ConnectProof } from '@openchamber/account-core';
+import { connectProofSchema, type ConnectProof } from '@ling/account-core';
 import { z } from 'zod';
 
 const publicJwkSchema = z.object({ kty: z.literal('EC'), crv: z.literal('P-256'), x: z.string(), y: z.string() });

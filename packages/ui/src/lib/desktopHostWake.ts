@@ -9,7 +9,7 @@ const localAccounts = new Map<string, Promise<boolean>>();
 const localAccountsAvailable = (origin: string, token: string): Promise<boolean> => {
   const known = localAccounts.get(origin);
   if (known) return known;
-  const asked = fetchBypassingRuntimeBridge(new URL('/api/openchamber-account/status', origin), {
+  const asked = fetchBypassingRuntimeBridge(new URL('/api/ling-account/status', origin), {
     headers: { Accept: 'application/json', Authorization: `Bearer ${token}` },
   }).then(async (response) => {
     if (response.status === 404) return false;
@@ -29,7 +29,7 @@ export const desktopHostRelayWake = (instanceId: string | undefined): RelayWake 
     const origin = getLocalDesktopOrigin();
     const token = await desktopLocalClientTokenGet();
     if (!origin || !token || !(await localAccountsAvailable(origin, token))) return false;
-    const response = await fetchBypassingRuntimeBridge(new URL('/api/openchamber-account/wake', origin), {
+    const response = await fetchBypassingRuntimeBridge(new URL('/api/ling-account/wake', origin), {
       method: 'POST',
       headers: { Accept: 'application/json', 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
       body: JSON.stringify({ instanceId }),

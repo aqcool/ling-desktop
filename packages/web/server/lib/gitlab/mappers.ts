@@ -1,7 +1,7 @@
 import { isPlainObject, isString } from './validation.js';
 import { normalizeGitLabInstance } from './instance.js';
 import { parseGitLabRemoteUrl, parseGitLabSshProjectPath } from './repo.js';
-import type { SourceControlProjectRef } from '@openchamber/sdk';
+import type { SourceControlProjectRef } from '@ling/sdk';
 import type { JsonValue } from '../shared/json-values.js';
 
 export interface GitLabIdentity { provider: string; instance: string }

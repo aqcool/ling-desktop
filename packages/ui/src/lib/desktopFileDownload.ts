@@ -23,15 +23,15 @@ type DesktopFileDownloadBridge = {
 };
 
 type WindowWithDesktopDownload = Window & {
-  __OPENCHAMBER_DESKTOP__?: {
+  __LING_DESKTOP__?: {
     fileDownload?: DesktopFileDownloadBridge;
   };
 };
 
 export const getDesktopFileDownloadBridge = (): DesktopFileDownloadBridge | null => {
-  // SAFETY: Global window carries __OPENCHAMBER_DESKTOP__ when exposed by Electron preload.
+  // SAFETY: Global window carries __LING_DESKTOP__ when exposed by Electron preload.
   const host = globalThis.window as WindowWithDesktopDownload | undefined;
-  const bridge = host?.__OPENCHAMBER_DESKTOP__?.fileDownload;
+  const bridge = host?.__LING_DESKTOP__?.fileDownload;
   if (!bridge || !bridge.open || !bridge.write || !bridge.finish || !bridge.abort) {
     return null;
   }

@@ -52,7 +52,7 @@ describe('plugin secret markers and authoritative bindings', () => {
     const entries = new Map([[secretKey({ guestId: 'teapot', installationId: INSTALLATION, fieldId: 'apiKey', version: VERSION_1 }), 'first-secret']]);
     const vault = fakeVault(entries);
     const marker = createPluginSecretMarker();
-    expect(marker).toEqual({ $openchamberPluginSecret: 1 });
+    expect(marker).toEqual({ $lingPluginSecret: 1 });
     const binding = { directory: '/pkg/plugin', guestId: 'teapot', installationId: INSTALLATION, fields: { apiKey: VERSION_1 } };
     const initial = await resolvePluginOptionMarkers('/pkg/plugin', { endpoint: 'https://example.test', apiKey: marker }, vault, [binding]);
     expect(initial.options).toEqual({ endpoint: 'https://example.test', apiKey: 'first-secret' });
@@ -94,7 +94,7 @@ describe('plugin secret markers and authoritative bindings', () => {
     const noBinding = await resolvePluginOptionMarkers('/pkg/plugin', { endpoint: 'https://example.test', apiKey: marker }, vault, []);
     expect(noBinding.options).toEqual({ endpoint: 'https://example.test' });
 
-    const forged = { $openchamberPluginSecret: 1, guestId: 'other', installationId: 'other', fieldId: 'other', plugin: 'a'.repeat(64) };
+    const forged = { $lingPluginSecret: 1, guestId: 'other', installationId: 'other', fieldId: 'other', plugin: 'a'.repeat(64) };
     const forgedResolved = await resolvePluginOptionMarkers('/pkg/plugin', { apiKey: forged }, vault, [binding]);
     expect(forgedResolved.options).toEqual({ apiKey: 'first-secret' });
 
@@ -119,7 +119,7 @@ describe('plugin secret markers and authoritative bindings', () => {
     const entries = new Map();
     const vault = fakeVault(entries);
     const marker = createPluginSecretMarker();
-    const env = { OPENCHAMBER_PLUGIN_SECRETS_DIR: root };
+    const env = { LING_PLUGIN_SECRETS_DIR: root };
     const resolver = createRuntimePluginSecretResolver(env, vault);
     await writePluginSecretBindings(root, [{
       directory: pluginDir,
@@ -191,7 +191,7 @@ describe('protected system vault backends', () => {
     expect(await vault.get(key)).toBe('sk-mac-secret-1');
     await vault.set(key, 'sk-mac-secret-2');
     expect(await vault.get(key)).toBe('sk-mac-secret-2');
-    for (const value of ['synthetic\r', 'synthetic\n', 'synthetic\r\n', 'Ω', 'openchamber:b64:YQ==', '6162630d']) {
+    for (const value of ['synthetic\r', 'synthetic\n', 'synthetic\r\n', 'Ω', 'ling:b64:YQ==', '6162630d']) {
       await vault.set(key, value);
       expect(await vault.get(key)).toBe(value);
     }

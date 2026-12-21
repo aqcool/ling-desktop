@@ -87,7 +87,7 @@ function readProfile(path) {
   function record(key, value, seq) {
     if (key[0] !== 95) return
     const split = key.indexOf(0)
-    if (split < 1 || key.toString("utf8", 1, split) !== "openchamber-ui://app") return
+    if (split < 1 || key.toString("utf8", 1, split) !== "ling-ui://app") return
     const name = decode(key.subarray(split + 1))
     if (!layoutKey.test(name)) return
     if ((profile.get(name)?.seq ?? -1) < seq) profile.set(name, { seq, value: value && decode(value) })
@@ -120,7 +120,7 @@ function readProfile(path) {
 }
 
 export function readLayout() {
-  const path = join(homedir(), "Library/Application Support/OpenChamber/Local Storage/leveldb")
+  const path = join(homedir(), "Library/Application Support/Ling/Local Storage/leveldb")
   try {
     return readProfile(path)
   } catch (error) {

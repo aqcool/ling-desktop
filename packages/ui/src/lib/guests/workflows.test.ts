@@ -1,7 +1,7 @@
 import { beforeEach, expect, spyOn, test } from 'bun:test';
 import { OpenCode } from '@opencode/client';
 import { Window } from 'happy-dom';
-import { HostRequestError, type GuestWorkflowRunRequest, type GuestWorkflowRunsSnapshot } from '@openchamber/sdk';
+import { HostRequestError, type GuestWorkflowRunRequest, type GuestWorkflowRunsSnapshot } from '@ling/sdk';
 
 import { setChatCovered } from '@/components/layout/rightSlot';
 import { setContextActionForwarder } from '@/lib/contextWindow/routing';
@@ -256,7 +256,7 @@ test('subscribers share a load and follow updates, availability, and session rem
     useWorkflowRunsStore.getState().apply({ ...fetched, state: 'completed' });
     await Promise.resolve();
     expect(snapshots.at(-1)?.runs[0]?.state).toBe('completed');
-    applyControlStreamOnlyEvent({ type: 'openchamber.workflow-run-removed', properties: { parentSessionId: sessionId, runId: run.id } });
+    applyControlStreamOnlyEvent({ type: 'ling.workflow-run-removed', properties: { parentSessionId: sessionId, runId: run.id } });
     await Promise.resolve();
     expect(snapshots.at(-1)).toMatchObject({ state: 'ready', runs: [], runsTotal: 0, complete: true });
     useUIStore.setState({ agentWorkflowToolEnabled: false });
@@ -492,7 +492,7 @@ test('a watch survives reconnecting to the same server without a loading update'
   let ready: () => void = () => {};
   const initial = new Promise<void>((resolve) => { ready = resolve; });
   const switchEndpoint = (runtimeKey: string) => dom.dispatchEvent(
-    new dom.CustomEvent('openchamber:runtime-endpoint-changed', {
+    new dom.CustomEvent('ling:runtime-endpoint-changed', {
       detail: { apiBaseUrl: 'https://relay.test', previousApiBaseUrl: 'http://direct.test', runtimeKey, previousRuntimeKey: 'server', privateRelay: true },
     }));
   const stop = observeGuestWorkflowRuns(sessionId, (snapshot) => {

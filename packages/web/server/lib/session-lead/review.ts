@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { poolDemand } from '../pools/review.js';
+import { squadDemand } from '../squads/review.js';
 import type { LeadJournal } from './journal.js';
 import type { createLeadOverview } from './overview.js';
 
@@ -7,15 +7,15 @@ import { reviewWindow } from './review-window.js';
 import { reviewResult, type PageRequest } from './review-contract.js';
 type Inputs = ReturnType<ReturnType<typeof createLeadOverview>['inputs']>;
 export type ReviewActivity = { waitingForHuman: number; executing: number; observedBackgroundOwners?: number; localJobSnapshot?: string; remoteJobs?: string };
-export function reviewContext(journal: LeadJournal, owner: string, goal: string | null, { evidence, pools, stale, through }: Inputs, end = Date.now(), activity?: ReviewActivity) {
+export function reviewContext(journal: LeadJournal, owner: string, goal: string | null, { evidence, squads, stale, through }: Inputs, end = Date.now(), activity?: ReviewActivity) {
   const db = journal.database();
   const window = reviewWindow(journal, owner, through ?? 0, end);
   const original = z.string().optional().parse(db.get('SELECT brief FROM lead_objectives WHERE owner=?', [owner])?.brief);
   const decisions = journal.page(owner, undefined, true).decisions.slice(0, 5).map(({ id, authority, topic, decision, reason, note, directionId }) =>
     ({ id, authority, topic, decision: decision.slice(0, 600), reason: reason?.slice(0, 400), note: note?.slice(0, 400), directionId }));
-  const scoped = pools.filter((pool) => pool.state !== 'done' && pool.state !== 'stopped').slice(0, 12).map(({ poolId, goal, revision, state, running, blocked, done, total }) => ({
-    id: `pool:${poolId}:${revision}`, goal: goal.slice(0, 400), state, running, blocked, done, total,
-    demand: stale ? null : poolDemand(db, owner, poolId, revision),
+  const scoped = squads.filter((squad) => squad.state !== 'done' && squad.state !== 'stopped').slice(0, 12).map(({ squadId, goal, revision, state, running, blocked, done, total }) => ({
+    id: `squad:${squadId}:${revision}`, goal: goal.slice(0, 400), state, running, blocked, done, total,
+    demand: stale ? null : squadDemand(db, owner, squadId, revision),
   }));
   const reports = evidence.slice(0, 3).map(({ id, source, state, at, text, sessionId, machineId }) => ({ id, source, state, at, text: text.slice(0, 400), sessionId, machineId }));
   const ids = new Set([...reports, ...scoped, ...window.starts].map(({ id }) => id));
@@ -28,7 +28,7 @@ export function reviewContext(journal: LeadJournal, owner: string, goal: string 
       if (kind === 'waiting') return window.starts.some((start) => evidenceIds.includes(start.id)
         && reports.some((row) => row.at > start.at && row.sessionId === start.sessionId && row.machineId === start.machineId && evidenceIds.includes(row.id)));
       return objectiveQuote && objective.some((value) => value?.includes(objectiveQuote))
-        && scoped.some((pool) => evidenceIds.includes(pool.id) && pool.demand?.candidates.some(({ key }) => key === taskKey))
+        && scoped.some((squad) => evidenceIds.includes(squad.id) && squad.demand?.candidates.some(({ key }) => key === taskKey))
         && feasibilityQuote && reports.some((report) => report.source === 'session' && evidenceIds.includes(report.id) && report.text.includes(feasibilityQuote));
     }) };
   };
@@ -43,6 +43,6 @@ export function reviewContext(journal: LeadJournal, owner: string, goal: string 
       return JSON.stringify({ source: query.read, ...page });
     },
     prompt: JSON.stringify({ interval: window.snapshot, waitingStarts: window.starts, activity, originalObjective: original && original !== goal?.trim() ? original.slice(0, 4500) : null, goal, decisions,
-      partialSources: stale, pools: scoped, evidence: reports }),
+      partialSources: stale, squads: scoped, evidence: reports }),
   };
 }

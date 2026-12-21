@@ -94,6 +94,11 @@ stores own durable state and shared caches.
 
 ### Settings navigation and tracker reads
 
+- Desktop and wide web Settings use the whole workspace. The chat and tools
+  stay mounted and inert until Back restores them. Settings fields get the
+  first chance to consume Escape. The server unavailable screen hosts the
+  same page in its own overlay container.
+
 - Mobile Settings seeds deep-link handling from the mount-time slug. Reopening
   or returning to navigation cannot re-enter a remembered page. Header Back and
   Android Back follow the same page-list-item ladder; the shell handles only a
@@ -629,7 +634,7 @@ while previewing, so same-length edits in the middle invalidate cached output.
 
 Markdown plan previews use the file preview's local-asset handling. Relative
 images resolve from the plan file's directory, including personal plans stored
-under the OpenChamber data directory and repository plans in a custom folder.
+under the ling data directory and repository plans in a custom folder.
 
 ## Code size in files and diffs
 

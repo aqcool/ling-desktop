@@ -7,7 +7,7 @@
 //   node scripts/release-mirror/mirror-to-r2.mjs --channel stable --dir <files> --version 2.7.1 --keep 2.7.0
 //   node scripts/release-mirror/mirror-to-r2.mjs --channel canary --dir <files> --version 2.7.1-canary.20261108.12
 //
-// The directory holds the build's `OpenChamber-<version>-*` files and its
+// The directory holds the build's `ling-<version>-*` files and its
 // `latest*.yml` manifests; for Canary also the files whose names never change
 // (the Android APK the website links, `canary-notes.json`). Uploads go through
 // the AWS CLI's S3 commands with R2's endpoint; it reads AWS_ACCESS_KEY_ID,
@@ -39,9 +39,9 @@ if (!process.versions.bun) await import('../../packages/web/scripts/register-ser
 const { compareVersions } = await import('../../packages/web/server/lib/version-order.js');
 import { NIGHTS_KEPT } from '../changelog/canary-notes.mjs';
 
-const BUCKET = 'openchamber-releases';
+const BUCKET = process.env.LING_RELEASE_BUCKET;
 const MANIFEST_PATTERN = /^latest.*\.yml$/;
-const RELEASE_FILE_PATTERN = /^OpenChamber-(\d+\.\d+\.\d+(?:-canary\.\d+\.\d+)?)-/;
+const RELEASE_FILE_PATTERN = /^ling-(\d+\.\d+\.\d+(?:-canary\.\d+\.\d+)?)-/;
 
 const CHANNELS = {
   stable: {
@@ -57,7 +57,7 @@ const CHANNELS = {
     prefix: 'desktop/canary/',
     version: /^\d+\.\d+\.\d+-canary\.\d+\.\d+$/,
     // Replaced every night under the same name.
-    fixedNames: ['OpenChamber-canary-android.apk', 'canary-notes.json'],
+    fixedNames: ['ling-canary-android.apk', 'canary-notes.json'],
     // The website reaches Canary through the API, which reads files.json.
     buildsKept: 1,
     blockmapBuildsKept: NIGHTS_KEPT,
@@ -125,6 +125,7 @@ const main = () => {
   if (!dir || !config || !config.version.test(version ?? '')) {
     throw new Error('usage: mirror-to-r2.mjs --channel stable|canary --dir <files> --version <version of that channel>');
   }
+  if (!BUCKET || !/^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/.test(BUCKET)) throw new Error('Invalid LING_RELEASE_BUCKET');
   const accountId = process.env.R2_ACCOUNT_ID;
   if (!accountId) throw new Error('R2_ACCOUNT_ID is not set');
   const endpoint = `https://${accountId}.r2.cloudflarestorage.com`;

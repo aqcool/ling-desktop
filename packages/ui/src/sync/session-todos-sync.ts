@@ -1,5 +1,5 @@
 import { isVSCodeRuntime } from '@/lib/desktop';
-import { subscribeOpenchamberEvents } from '@/lib/openchamberEvents';
+import { subscribeLingEvents } from '@/lib/lingEvents';
 import { getRuntimeKey } from '@/lib/runtime-switch';
 import { useSessionTodosStore } from '@/stores/useSessionTodosStore';
 
@@ -9,7 +9,7 @@ export const subscribeSessionTodosSync = (runtimeKey: string): (() => void) => {
   if (isVSCodeRuntime()) return () => undefined;
 
   const isCurrent = () => runtimeKey === getRuntimeKey();
-  return subscribeOpenchamberEvents((event) => {
+  return subscribeLingEvents((event) => {
     if (!isCurrent()) return;
     if (event.type === 'event-stream-ready') {
       store.refresh(null, isCurrent);

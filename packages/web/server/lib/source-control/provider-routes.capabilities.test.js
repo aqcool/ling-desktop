@@ -65,7 +65,7 @@ const appFor = (providers) => {
     identityProvisioning: { backfillAccountIdentities: vi.fn(), ensureAccountIdentity: vi.fn(), repointAccountIdentities: vi.fn() },
     mutationExecutor: { read: vi.fn(), execute: vi.fn() },
   });
-  // Stands in for the OpenCode proxy registered after every OpenChamber route.
+  // Stands in for the OpenCode proxy registered after every Ling route.
   app.use('/api', proxy);
   return { app, proxy };
 };

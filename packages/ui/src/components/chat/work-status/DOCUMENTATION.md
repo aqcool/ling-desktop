@@ -20,7 +20,7 @@ own data fetching and reconciliation; Work status owns its column width.
   folder supplies a file before the installed list arrives; built-ins and entries
   without a file open in Settings.
 - Session knowledge reads its server summary independently of the notes panel.
-  OpenChamber metadata, source content and memory invalidate it; whole-session
+  ling metadata, source content and memory invalidate it; whole-session
   updates would refetch it on every step without changing its contents.
 - Linked-item summaries stay associated with their list index, because the same
   repository thread can be linked from different instances. The session's links
@@ -379,7 +379,7 @@ its own read when requested.
 | Subagent activity and context | the child's own messages and parts in the directory store (`subagentActivity.ts`, `SubagentLive.tsx`), one leaf subscription per row | see *What a subagent is doing* below |
 | Subagent report | the newest subagent report (`<background-result kind="subagent">`) in the parent: a report message for a background run, the call's own result for a foreground one (`useSubagentReports`) | recomputed when the parent's message list changes (per message, never per streamed part), with each message's and each part array's reports cached; nothing is read while the session has no subagents |
 | Subagent blockers | directory `permission` / `question` maps | one subscription covers every child |
-| Workflows | `useSessionWorkflowRuns` (`lib/workflows/store.ts`): the session's runs read once from the server, then kept current by `openchamber:workflow-run` events | only while workflows are shown: not in VS Code, and only with the workflow tool on (`selectWorkflowsShown`) |
+| Workflows | `useSessionWorkflowRuns` (`lib/workflows/store.ts`): the session's runs read once from the server, then kept current by `ling:workflow-run` events | only while workflows are shown: not in VS Code, and only with the workflow tool on (`selectWorkflowsShown`) |
 | Usage | `components/usage/usageGroups.ts` over `useQuotaStore`, the scope of the session's machine (`nodeIdOfLocation` of the section list's directory), switching with the session; a machine that stopped answering keeps its last figures with *Last known* as the summary | grouping shared with the mobile popover; presentation is not: a provider line in the text colour with its logo muted (`ProviderLogo tint`), groups set apart by 8px, limit rows under the name at the label x with a short reset time (`formatQuotaResetShort`) and compacted counts (`compactQuotaValueLabel`), full figures in the row tooltip; the collapsed headline compacts the same way and truncates its label before its value; values muted unless a limit is in its warning or critical band (`usageValueTone`) |
 | Linked plans | `useProjectContextStore` plans of the session's project whose `session.sessionId` is this session | refreshed through `observeProjectContext` |
 | Linked threads | `lib/linkedIssues.ts` over session metadata; state from tracked items | written by the flows that attach an issue or PR, and removable from the row; a linked PR that is also the checked-out branch's PR shows the branch summary, as its sidebar row does |
@@ -389,7 +389,8 @@ its own read when requested.
 | MCP | `useMcpStore` | the switch reuses `useMcpStore.setEnabled`; a failed toggle shows its error in a toast and leaves the switch usable |
 | Pinned messages | `getContextObligatoryMessages` + `state.part`, else one `getSessionMessage` read (`hooks/usePinnedMessageLabels.ts`, shared with the phone's pinned row) | see below |
 | Pinned notes and plans, memory counts | `useSessionKnowledge` over `useSessionKnowledgeStore`, the server's summary for the session | one store with the pin toggles in Project knowledge and the phone's pinned row; read again when the session's pins change, when the owning project's notes or plans change and when the stored memories change (`storedRevision` of `useAgentMemoryStore`, moved only after the server confirmed a delete, because a count read during it is the old one). A failed read keeps the last answer |
-| Tasks | `useSessionTodosStore`: the server's list for the session (`packages/web/server/lib/session-todos`), read once by `useLoadSessionTodos` in `WorkStatusPanel` and in the mobile Status pane (outside the section list, which the pane unmounts while an `off` Tasks leaves every section hidden) while the panel is visible and Tasks is enabled in its section layout, or while the Panel sections dialog is open (so a hidden Tasks section can still be discovered and turned back on), then kept current by `openchamber:session-todos` events | listed only once the server says OpenCode's experimental `todowrite` tool is on in the session's directory; while it is off nothing is read or shown. VS Code has no such route, so the loader never reads there and Tasks stays unlisted |
+| Task progress | `useWorkStatusTurn` reads the latest successful `todowrite` in the visible turn. The session todo store covers incomplete history. Live phases come from session status, parts and blocking requests. The idle record or the session outcome dated after the user message supplies the result. | Visible with a live phase, result or task list. Only a list supplies a percentage. An unfinished list stays unfinished when a reply succeeds. |
+| Tool calls | The same turn, excluding session notices and respecting the revert boundary. | Independent section with the last four calls when collapsed. Its elapsed time moves to Task progress when hidden or empty. |
 
 ### Subagent rows
 
@@ -743,7 +744,7 @@ The section lists what the session on screen still asks of the user: reply block
 
 It shows in the desktop card, the phone's Work status tab and the VS Code card, not in pinned columns or Mini Chat, and a user can hide it like any section. It reads only while the card is visible; nothing survives closing it or switching session or runtime (`hooks/useOpenDecisions.ts`).
 
-The scan (`openDecisions/scan.ts`) reads `getSessionMessages` newest first: the first request asks for 200 messages, and the cursor requests carry no limit, so the server's own page size applies (50 on OpenCode 2.3, read 2026-12-17), in passes of five requests, about 400 messages with that handler; "Older messages not checked yet" with **Check older** continues the same scan. It follows `findMessagePageItem`'s paging rules: a repeated or empty cursor with items is an error, and an empty last page counts as the start only once the previous page's last message is read back. Closing the section or changing its session cancels the requests in flight. Each read lists the session's server inbox first and history second, so an answer that moves from the inbox to history between the two reads is never missed. At most one head read (inbox, then history) is in flight at any time, across restarts too: a restart waits for a head read still in flight before its own first read; every completed head read is published, being a valid server snapshot of its moment, and a change that arrived meanwhile starts one more read after a short coalescing delay, so progress never depends on a quiet session and older-history passes are not blocked by head reads. Restarts coalesce into one new scan with no read from a superseded one. A failed head re-read is kept apart from the older scan's status and clears when a later re-read succeeds; Retry after a head-only failure reads the head again, it does not restart the history pass or mark the retained rows as rechecking, while Retry after a failed history page continues that pass from its cursor. When the position itself is lost (a repeated cursor, one the server refuses, or a last message the server answers 404 for), reading on can only fail again, so Retry starts over from the newest page. A failed inbox read or re-read shows the failure with Retry even when no row exists. The scan keeps every message it reads and derives the staged-revert boundary from the merged sequence (`model.ts`): messages at or after `revert.messageID` count for no block and no answer, and a boundary not found while the scan is incomplete hides everything read so far, while a complete scan without it hides nothing. A change of that id (stage, undo, commit) drops every retained row and all scan state and starts again from "Reading messages…": rows read under an older boundary are never kept or unhidden, because a commit deletes the messages with the marker. A gap restarts too but keeps the known rows, marked as rechecking, until the new pass ends. `openDecisions/model.ts` derives the rows from the scan, the open pages and the extension catalog.
+The scan (`openDecisions/scan.ts`) requests the newest 50 messages in one page on open or restart. When the server returns a cursor, **Check older** continues from it for up to five pages at the server’s page size. It follows `findMessagePageItem`'s paging rules: a repeated or empty cursor with items is an error, and an empty last page counts as the start only once the previous page's last message is read back. Closing the section or changing its session cancels the requests in flight. Each read lists the session's server inbox first and history second, so an answer that moves from the inbox to history between the two reads is never missed. At most one head read (inbox, then history) is in flight at any time, across restarts too: a restart waits for a head read still in flight before its own first read; every completed head read is published, being a valid server snapshot of its moment, and a change that arrived meanwhile starts one more read after a short coalescing delay, so progress never depends on a quiet session and older-history passes are not blocked by head reads. Restarts coalesce into one new scan with no read from a superseded one. A failed head re-read is kept apart from the older scan's status and clears when a later re-read succeeds; Retry after a head-only failure reads the head again, it does not restart the history pass or mark the retained rows as rechecking, while Retry after a failed history page continues that pass from its cursor. When the position itself is lost (a repeated cursor, one the server refuses, or a last message the server answers 404 for), reading on can only fail again, so Retry starts over from the newest page. A failed inbox read or re-read shows the failure with Retry even when no row exists. The scan keeps every message it reads and derives the staged-revert boundary from the merged sequence (`model.ts`): messages at or after `revert.messageID` count for no block and no answer, and a boundary not found while the scan is incomplete hides everything read so far, while a complete scan without it hides nothing. A change of that id (stage, undo, commit) drops every retained row and all scan state and starts again from "Reading messages…": rows read under an older boundary are never kept or unhidden, because a commit deletes the messages with the marker. A gap restarts too but keeps the known rows, marked as rechecking, until the new pass ends. `openDecisions/model.ts` derives the rows from the scan, the open pages and the extension catalog.
 
 States show even with zero rows: reading, checking again, a failed read with Retry, older messages not checked, replies still checking (the catalog or a last text part that a fresh page cannot prove ended) or unknown (the catalog or the inbox read failed), open pages loading, or failed with their own Retry (it re-reads the host's snapshot, or the viewed machine session's: `retryLaterPages`, `retryMachineLaterPages`; when both reads fail, each Retry's accessible name adds its own failure text, "Retry: …", so the two buttons differ), and "pages are not available here" in VS Code and isolated spaces (reply blocks still list). "No open decisions" appears only when the scan reached the start, the inbox read succeeded, no block is checking or unknown, and the applicable page source is loaded.
 
@@ -761,9 +762,9 @@ A section is reached through the Work Status toggle that already exists on the d
 
 A gap is usually followed by the same list. Clearing the rows meanwhile makes every open decision flash away, and showing "none" would be a wrong answer; the old rows stay, marked as rechecking, and the new pass replaces them when it ends. A failed pass keeps them too, with the error and Retry; Retry continues the failed history pass from its cursor or re-reads the head, and starts over only when the cursor leads nowhere. A revert change (stage, undo, commit) is the exception: rows read under the older boundary can be wrong, since a commit deletes the messages with the marker, so it drops every row and restarts from "Reading messages…".
 
-### Why a pass is five pages
+### Why opening reads one page
 
-It is a guess. A pass must stay cheap enough to run on opening a long session and long enough to cross most sessions in one go; live check 7 measures bytes, time and parse cost per page (web and VS Code, with and without part shells) and sets the number. Until then the five-request pass is the value in `scan.ts`; no request is made larger to widen it.
+Automatic pagination delayed opening Work status on long sessions. The first page covers recent replies and leaves older history available on demand. Until the cursor is exhausted, the section shows the partial state even when it has no rows.
 
 ## Section order
 
@@ -775,14 +776,14 @@ The default order is by durability:
    long as the session is open. Usage sits here rather than lower down because a
    spent quota stops the work outright, and Context sources because it holds the
    linked issue and PR, which tell what the session is about;
-2. **Subagents**, **Tasks** and **Workflows** — what is happening right now;
+2. **Subagents**, **Tasks**, **Tool calls** and **Workflows** — what is happening right now;
 3. **MCP**, **Open decisions** and **Pinned messages** — supporting material.
 
 The sections dialog has drag handles for changing this order, including hidden
 sections. A drop updates the panel immediately. `workStatusSectionOrder` is a
 profile preference persisted through the settings registry and the local UI
 store. Missing or empty order uses the default; duplicate and obsolete ids are
-discarded, and newly introduced sections append in default order, except those listed in `PLACED_AFTER` (`sections.ts`), which go right after their default neighbour: Tasks lands after Subagents and Open decisions after MCP in every saved list, where the default puts them. Visibility
+discarded, and newly introduced sections append in default order, except those listed in `PLACED_AFTER` (`sections.ts`), which go right after their default neighbour: Tasks follows Subagents, Tool calls follows Tasks and Open decisions follows MCP in every saved list, where the default puts them. Visibility
 changes never alter positions.
 
 Clients saved the default as their order without the user choosing it, so a
@@ -1292,11 +1293,11 @@ something other than "tools available".
 
 Written by the flows that already attach a thread — sending a message with
 issues, PRs or guest items attached in the composer, session creation from an
-issue or PR in `NewWorktreeDialog`, and an agent calling the `openchamber`
+issue or PR in `NewWorktreeDialog`, and an agent calling the `ling`
 tool's `session.link`. There is no manual "link this" control: attaching a
 thread to the work *is* the act of linking it. A message's references are
 written in one server operation (`sessionActions.addLinkedIssues`): each
-operation sends the items to link, and the OpenChamber server decides the new
+operation sends the items to link, and the ling server decides the new
 list from a fresh read inside the session's write queue, so a link an agent
 made while the request was in flight survives it.
 
@@ -1310,8 +1311,8 @@ shows what is attached can detach it — not the visual one. Pressing it sends
 the removal through the same server operation (`setLinkedIssue(…, false)`) the
 attach flows use — one writer for the list, so a link cannot be dropped by a
 path that does not know the others. An agent removes a link with the
-`openchamber` tool's `session.unlink`, which runs the same list transform on
-the server (`packages/web/server/lib/openchamber-sessions/session-link.js`).
+`ling` tool's `session.unlink`, which runs the same list transform on
+the server (`packages/web/server/lib/ling-sessions/session-link.js`).
 A failed removal reports `chat.workStatus.linkedIssues.unlinkFailed` rather than
 leaving the row looking removed.
 
@@ -1329,7 +1330,7 @@ or focused, so the title is full width at rest and narrows only under the
 pointer.
 
 Stored in session metadata as a **snapshot** (`lib/linkedIssues.ts`, namespace
-`openchamber.linked_issues`), persisted through the same server-owned metadata
+`ling.linked_issues`), persisted through the same server-owned metadata
 store as pinned messages. Number, title, url, author and avatar only — the
 body,
 comments and state belong to their provider, and mirroring them would mean
@@ -1396,7 +1397,7 @@ the quota loader treats a working proxy as a transient disconnected runtime
 and skips the initial load.
 
 Quotas, MCP status, skills, agent memory and the tracker and source-control logins are all
-served by whichever OpenChamber instance is connected, and each was cached
+served by whichever ling instance is connected, and each was cached
 globally or by directory alone — which two instances can share. A switch left
 the previous instance's answers on screen, and its tracker login usable against
 a runtime that has no such tracker. The tracker list itself is per runtime

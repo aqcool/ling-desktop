@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 
 import express from 'express';
-import { requestedGuestCapabilities, resolveOpenCodePluginEntry } from '@openchamber/sdk';
+import { requestedGuestCapabilities, resolveOpenCodePluginEntry } from '@ling/sdk';
 
 import type { Application } from '../shared/http-contracts.js';
 import type { InstalledGuest } from './catalog.js';

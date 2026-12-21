@@ -3,7 +3,7 @@ import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { Window } from 'happy-dom';
 
-import { EMPTY_GUEST_CONNECTION, type GuestConnection, type GuestTrackerRequest } from '@openchamber/sdk';
+import { EMPTY_GUEST_CONNECTION, type GuestConnection, type GuestTrackerRequest } from '@ling/sdk';
 
 import { RuntimeAPIContext } from '@/contexts/runtimeAPIContext';
 import { useTrackerAuthStore } from '@/stores/useTrackerAuthStore';

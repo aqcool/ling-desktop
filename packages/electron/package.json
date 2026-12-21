@@ -1,14 +1,15 @@
 {
-  "name": "@openchamber/electron",
+  "name": "@ling/electron",
   "version": "2.11.0",
   "private": true,
   "description": "Electron desktop runtime for ling",
-  "author": "OpenChamber",
-  "homepage": "https://openchamber.dev",
+  "author": "ling",
+  "homepage": "https://github.com/aqcool/ling-desktop",
+  "bugs": "https://github.com/aqcool/ling-desktop/issues",
   "type": "module",
   "main": "./dist-bundle/entry.mjs",
   "dependencies": {
-    "@openchamber/web": "workspace:*",
+    "@ling/web": "workspace:*",
     "electron-context-menu": "^5.1.0",
     "electron-log": "^5.4.3",
     "electron-updater": "^6.8.12",
@@ -17,10 +18,10 @@
   "devDependencies": {
     "@effect/platform-node": "4.1.0",
     "@electron/rebuild": "^4.2.0",
-    "@opencode/plugin": "2.6.4",
-    "@opencode/schema": "2.6.4",
-    "@opencode/server": "2.6.4",
-    "@opencode/util": "2.6.4",
+    "@opencode/plugin": "2.6.6",
+    "@opencode/schema": "2.6.6",
+    "@opencode/server": "2.6.6",
+    "@opencode/util": "2.6.6",
     "effect": "4.1.0",
     "electron": "^45.6.1",
     "electron-builder": "^26.0.0",
@@ -37,7 +38,7 @@
     "Linux: native x64 or arm64 host (no cross-arch packaging); FUSE/libfuse2 to run AppImages, or APPIMAGE_EXTRACT_AND_RUN=1"
   ],
   "scripts": {
-    "dev": "bun ../../scripts/build-builtin-extensions.mjs && node --import ../web/scripts/register-server-sources.mjs --conditions=openchamber-source ./scripts/electron-dev.mjs",
+    "dev": "bun ../../scripts/build-builtin-extensions.mjs && node --import ../web/scripts/register-server-sources.mjs --conditions=ling-source ./scripts/electron-dev.mjs",
     "build:web-assets": "node ./scripts/build-web-assets.mjs",
     "build": "bun -e \"process.exit(0)\"",
     "ensure:electron": "node ./scripts/ensure-electron.mjs",
@@ -62,17 +63,17 @@
     "lint": "oxlint -c ../../oxlint.config.ts --report-unused-disable-directives --ignore-pattern 'resources/**' ."
   },
   "build": {
-    "appId": "dev.openchamber.desktop",
+    "appId": "com.aqcool.ling",
     "productName": "ling",
     "asarUnpack": [
       "node_modules/7zip-bin/win/**/*",
-      "node_modules/@openchamber/web/build/server/built-in-extensions/**/*",
-      "node_modules/@openchamber/web/build/server/lib/git/credential-helper.js",
-      "node_modules/@openchamber/web/build/server/lib/git/credential-helper-runtime.js",
-      "node_modules/@openchamber/web/build/server/lib/git/ssh-wrapper.js",
-      "node_modules/@openchamber/web/build/server/lib/git/ssh-wrapper-runtime.js",
-      "node_modules/@openchamber/web/build/server/lib/git/repository-credential-helper.js",
-      "node_modules/@openchamber/web/build/server/lib/git/repository-credential-helper-runtime.js",
+      "node_modules/@ling/web/build/server/built-in-extensions/**/*",
+      "node_modules/@ling/web/build/server/lib/git/credential-helper.js",
+      "node_modules/@ling/web/build/server/lib/git/credential-helper-runtime.js",
+      "node_modules/@ling/web/build/server/lib/git/ssh-wrapper.js",
+      "node_modules/@ling/web/build/server/lib/git/ssh-wrapper-runtime.js",
+      "node_modules/@ling/web/build/server/lib/git/repository-credential-helper.js",
+      "node_modules/@ling/web/build/server/lib/git/repository-credential-helper-runtime.js",
       "**/node_modules/piper-phonemize-node/espeak-ng-data/**/*"
     ],
     "files": [
@@ -83,17 +84,21 @@
       "dist-bundle/agent.mjs",
       "dist-bundle/server-build.json",
       "preload.cjs",
+      "computer-preview.cjs",
+      "computer-preview.html",
+      "computer-permission.cjs",
+      "computer-permission.html",
       "browser-panel-preload.cjs",
       "!**/node_modules/**/*.{ts,mts,cts,tsx}",
-      "!**/node_modules/!(@openchamber)/**/*.map",
-      "!**/node_modules/@openchamber/!(web)/**/*.map",
+      "!**/node_modules/!(@ling)/**/*.map",
+      "!**/node_modules/@ling/!(web)/**/*.map",
       "!**/node_modules/**/!(LICENSE*|LICENCE*|license*|licence*|License*).md",
       "!**/node_modules/bun-pty{,/**}",
       "!**/node_modules/luxon/{src,build/amd,build/global,build/cjs-browser}{,/**}",
-      "!node_modules/@openchamber/web/{dist,src,public,scripts,test,server,bin,opencode-server}{,/**}",
-      "!node_modules/@openchamber/web/build/opencode-server{,/**}",
-      "!node_modules/@openchamber/web/*.{html,tgz}",
-      "!node_modules/@openchamber/web/{tsconfig*.json,tsconfig.tsbuildinfo}",
+      "!node_modules/@ling/web/{dist,src,public,scripts,test,server,bin,opencode-server}{,/**}",
+      "!node_modules/@ling/web/build/opencode-server{,/**}",
+      "!node_modules/@ling/web/*.{html,tgz}",
+      "!node_modules/@ling/web/{tsconfig*.json,tsconfig.tsbuildinfo}",
       "!**/node_modules/7zip-bin/{linux,mac}{,/**}",
       "!**/node_modules/7zip-bin/!(${os})/**/*",
       "!**/node_modules/7zip-bin/win/!(${arch}){,/**}",
@@ -143,7 +148,7 @@
       "buildResources": "resources/icons",
       "output": "dist"
     },
-    "artifactName": "OpenChamber-${version}-${arch}.${ext}",
+    "artifactName": "ling-${version}-${arch}.${ext}",
     "npmRebuild": false,
     "mac": {
       "category": "public.app-category.developer-tools",
@@ -154,7 +159,7 @@
         }
       ],
       "icon": "resources/icons/icon.icns",
-      "artifactName": "OpenChamber-${version}-mac-${arch}.${ext}",
+      "artifactName": "ling-${version}-mac-${arch}.${ext}",
       "extendInfo": {
         "CFBundleIconName": "AppIcon",
         "NSLocalNetworkUsageDescription": "ling needs access to devices and services on your local network.",
@@ -182,7 +187,7 @@
         "nsis"
       ],
       "verifyUpdateCodeSignature": false,
-      "artifactName": "OpenChamber-${version}-win-${arch}.${ext}"
+      "artifactName": "ling-${version}-win-${arch}.${ext}"
     },
     "linux": {
       "target": [
@@ -191,18 +196,18 @@
         "rpm"
       ],
       "category": "Development",
-      "maintainer": "OpenChamber <security@openchamber.dev>",
-      "vendor": "OpenChamber",
+      "maintainer": "ling",
+      "vendor": "ling",
       "synopsis": "Desktop runtime for ling",
       "icon": "resources/icons/app-icon.png",
-      "executableName": "openchamber",
-      "artifactName": "OpenChamber-${version}-linux-${arch}.${ext}",
+      "executableName": "ling",
+      "artifactName": "ling-${version}-linux-${arch}.${ext}",
       "desktop": {
         "entry": {
           "Name": "ling",
           "Comment": "Desktop runtime for ling",
-          "Icon": "openchamber",
-          "StartupWMClass": "openchamber"
+          "Icon": "ling",
+          "StartupWMClass": "ling"
         }
       }
     },
@@ -246,10 +251,6 @@
         }
       ]
     },
-    "publish": {
-      "provider": "github",
-      "owner": "openchamber",
-      "repo": "openchamber"
-    }
+    "publish": null
   }
 }

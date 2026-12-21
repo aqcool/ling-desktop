@@ -59,7 +59,7 @@ const main = async () => {
     return;
   }
   if (options.command === 'unsupported') {
-    process.stderr.write(`OpenChamber's built-in OpenCode only runs the server. Install the OpenCode CLI for other commands.\n${usage}\n`);
+    process.stderr.write(`ling's built-in OpenCode only runs the server. Install the OpenCode CLI for other commands.\n${usage}\n`);
     process.exit(2);
   }
 

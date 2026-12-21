@@ -3,15 +3,16 @@
 ## Ownership
 
 Keeps the agent's todo list of each session for the Work Status panel's Tasks
-section. The list comes from OpenCode's experimental `todowrite` tool, which
-is off unless the user turns on `experimental.todo`. OpenCode stores nothing
+section. LING opts its managed OpenCode into `todowrite` via `OPENCODE_FLAGS=todo`
+unless the launch flags already specify `todo` or `-todo`. External servers keep
+their own configuration. OpenCode stores nothing
 for it: the current list is the input of the session's newest completed
 `todowrite` call before its revert boundary, and OpenCode's own clients find it
 by scanning loaded messages.
 
 The module owns the per-session lists, the state file `session-todos.json` in
 the data dir, the `/api/session-todos/:sessionId` route and the
-`openchamber:session-todos` broadcast. The UI side is
+`ling:session-todos` broadcast. The UI side is
 `packages/ui/src/stores/useSessionTodosStore.ts` and
 `packages/ui/src/sync/session-todos-sync.ts`.
 
@@ -21,7 +22,7 @@ the data dir, the `/api/session-todos/:sessionId` route and the
   than the prior process's list. Restarted lists remain unverified until checked
   against history, because persisted data cannot account for missed events.
 - While the tool is off in a directory, the route answers `off` and reads no
-  history; the UI lists no Tasks section. The event handling costs nothing
+  history. The UI still shows live phases and turn outcomes without a list. The event handling costs nothing
   there: an OpenCode with the tool off emits no `todowrite` calls.
 - The tool counts as on in a directory as OpenCode resolves its flag:
   `OPENCODE_FLAGS` of the managed OpenCode (an external one's environment is

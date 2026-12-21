@@ -38,7 +38,7 @@ const session = (id: string, parentID?: string): Session => {
 const node = (value: Session, children: SessionNode[] = []): SessionNode => ({ session: value, children, worktree: null });
 const subagentNode = (): SessionNode => ({ session: session('ses_subagent', 'ses_parent'), children: [], worktree: null });
 const reviewNode = (): SessionNode => ({
-  session: { ...session('ses_review'), metadata: { openchamber: { kind: 'review', originalSessionID: 'ses_parent' } } },
+  session: { ...session('ses_review'), metadata: { ling: { kind: 'review', originalSessionID: 'ses_parent' } } },
   children: [],
   worktree: null,
 });
@@ -253,7 +253,7 @@ test('a tap on the badge opens the hidden subagent and closes the drawer, from a
 test('a detailed row draws the badge over its second line, outside the row button, and holds its room there', async () => {
   useSessionDisplayStore.setState({ showSubagentSessions: false });
   await act(async () => applyWaitingPageEvent(
-    { type: 'openchamber.page-waiting', properties: { sessionID: 'ses_subagent', directory: '/project', page: { id: 'call-1', title: 'Pick a layout' } } },
+    { type: 'ling.page-waiting', properties: { sessionID: 'ses_subagent', directory: '/project', page: { id: 'call-1', title: 'Pick a layout' } } },
     () => '/project',
   ));
   await render({ ...row(), detailed: true });
@@ -277,7 +277,7 @@ test('a tap on the row away from the badge still opens the parent', async () => 
 
 test('a lead row puts the lead mark right before the title, in one-line and detailed rows', async () => {
   const lead = parentNode([]);
-  lead.session = { ...lead.session, metadata: { openchamber: { lead: { at: 1 } } } };
+  lead.session = { ...lead.session, metadata: { ling: { lead: { at: 1 } } } };
   for (const detailed of [false, true]) {
     await render({ ...row(undefined, lead), detailed });
     const mark = host.querySelector('[aria-label="Lead"]');

@@ -8,13 +8,13 @@ import {
   GUEST_REQUEST_RESPONSE_MAX,
   GUEST_REQUEST_TIMEOUT_MS,
   OPENCHAMBER_HOST_CALLBACK_URL,
-  OPENCHAMBER_LOCALE_ENV,
-  OPENCHAMBER_LOCALE_HEADER,
+  LING_LOCALE_ENV,
+  LING_LOCALE_HEADER,
   OPENCHAMBER_SERVICE_DATA_DIR,
   isGuestRequestPath,
-  isOpenChamberLocale,
+  isLingLocale,
   serviceProvides,
-} from '@openchamber/sdk';
+} from '@ling/sdk';
 
 import { isGuestPackageUnloaded } from './catalog.js';
 import { hostCallbackUrl } from './host-callback.js';
@@ -30,7 +30,7 @@ import { resolveServiceSocketEnv } from './sockets.js';
 import { guestDataDir } from './storage.js';
 import { waitForOrphanSweep } from '../opencode/managed-process-registry.js';
 import type { ChildProcess } from 'node:child_process';
-import type { ServiceContribution } from '@openchamber/sdk';
+import type { ServiceContribution } from '@ling/sdk';
 import type { createGuestOpenCodeProvider } from './opencode-provider/index.js';
 import { hasErrorMessage, isString } from './input-guards.js';
 import { PROCESS_TITLES, processTitleArgs, titledExecutable } from '../process-title.js';
@@ -39,8 +39,8 @@ const METHODS = new Set(['GET', 'POST', 'PUT', 'PATCH', 'DELETE']);
 export const SERVICE_READY_TIMEOUT_MS = 15_000;
 const SERVICE_KILL_TIMEOUT_MS = 5_000;
 const SERVICE_HEALTH_PATH = '/health';
-const OPENCHAMBER_SERVICE_AUTH_HEADER = 'authorization';
-type ServiceHeaders = { Accept: string; authorization: string; [OPENCHAMBER_LOCALE_HEADER]: string; 'Content-Type'?: string };
+const LING_SERVICE_AUTH_HEADER = 'authorization';
+type ServiceHeaders = { Accept: string; authorization: string; [LING_LOCALE_HEADER]: string; 'Content-Type'?: string };
 
 type ServiceRuntime = {
   child: ChildProcess;
@@ -134,9 +134,9 @@ export const beginGuestServiceHostWithDeferredSweep = (options: Parameters<typeo
 };
 
 export const readGuestServiceLocale = async (requested?: string): Promise<string> => {
-  if (isOpenChamberLocale(requested)) return requested;
+  if (isLingLocale(requested)) return requested;
   const { locale: configured } = await hostLifecycle.readSettings().catch(() => ({ locale: undefined }));
-  return isOpenChamberLocale(configured) ? configured : 'en';
+  return isLingLocale(configured) ? configured : 'en';
 };
 
 export const beginGuestServiceShutdown = () => {
@@ -193,7 +193,7 @@ const waitForServiceReady = async (port: number, token: string, shouldStop = () 
         method: 'GET',
         headers: {
           Accept: 'application/json',
-          [OPENCHAMBER_SERVICE_AUTH_HEADER]: `Bearer ${token}`,
+          [LING_SERVICE_AUTH_HEADER]: `Bearer ${token}`,
         },
         signal: AbortSignal.timeout(1_500),
       });
@@ -490,7 +490,7 @@ const startGuestService = async ({
     OPENCHAMBER_SERVICE_PORT: String(port),
     [SERVICE_TOKEN_ENV]: token,
     [OPENCHAMBER_SERVICE_DATA_DIR]: dataDir,
-    [OPENCHAMBER_LOCALE_ENV]: await readGuestServiceLocale(),
+    [LING_LOCALE_ENV]: await readGuestServiceLocale(),
     ELECTRON_RUN_AS_NODE: '1',
   };
   if (Object.keys(socketEnv).length > 0) {
@@ -624,7 +624,7 @@ export const openGuestServiceRequest = async ({
     throw new GuestServiceError('Request path must stay on the service.', 'BAD_PATH');
   }
   const epoch = stopEpochOf(guestId);
-  const locale = await readGuestServiceLocale(extraHeaders?.[OPENCHAMBER_LOCALE_HEADER]);
+  const locale = await readGuestServiceLocale(extraHeaders?.[LING_LOCALE_HEADER]);
   const store = await readExtensionStore(persistPath);
   assertGuestHostActive(lifecycle);
   if (store.disabledGuests?.[guestId]) {
@@ -687,8 +687,8 @@ export const openGuestServiceRequest = async ({
   const headers: ServiceHeaders = {
     ...extraHeaders,
     Accept: accept,
-    [OPENCHAMBER_SERVICE_AUTH_HEADER]: `Bearer ${runtime.token}`,
-    [OPENCHAMBER_LOCALE_HEADER]: locale,
+    [LING_SERVICE_AUTH_HEADER]: `Bearer ${runtime.token}`,
+    [LING_LOCALE_HEADER]: locale,
   };
   if (body !== undefined && method !== 'GET') {
     headers['Content-Type'] = isString(body) ? 'application/json' : 'application/octet-stream';

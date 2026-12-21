@@ -22,9 +22,9 @@ export type SyncSystem = SyncRuntime & {
   directory: string
 }
 
-const SYNC_CONTEXT_GLOBAL_KEY = "__openchamber_sync_context__"
+const SYNC_CONTEXT_GLOBAL_KEY = "__ling_sync_context__"
 
-const SYNC_RUNTIME_CONTEXT_GLOBAL_KEY = "__openchamber_sync_runtime_context__"
+const SYNC_RUNTIME_CONTEXT_GLOBAL_KEY = "__ling_sync_runtime_context__"
 
 type SyncGlobal = typeof globalThis & {
   [SYNC_CONTEXT_GLOBAL_KEY]?: React.Context<SyncSystem | null>

@@ -79,7 +79,7 @@ export function useComposerFileDrop({
         e.preventDefault();
         e.stopPropagation();
         dragEnterCountRef.current++;
-        const isInternal = e.dataTransfer.types?.includes('application/x-openchamber-file-path') ?? false;
+        const isInternal = e.dataTransfer.types?.includes('application/x-ling-file-path') ?? false;
         if (isInternal !== isInternalDrag) {
             setIsInternalDrag(isInternal);
         }
@@ -132,7 +132,7 @@ export function useComposerFileDrop({
 
         if (!currentSessionId && !newSessionDraftOpen) return;
 
-        const internalPath = e.dataTransfer.getData('application/x-openchamber-file-path');
+        const internalPath = e.dataTransfer.getData('application/x-ling-file-path');
         if (internalPath && internalPath !== '.') {
             confirmMention(internalPath, confirmedMentionsRef.current);
             const mention = `@${internalPath}`;

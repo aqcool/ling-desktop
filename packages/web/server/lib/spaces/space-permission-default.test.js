@@ -9,7 +9,7 @@ import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { createPermissionAutoAcceptRuntime, sessionModeOf } from '../permission-auto-accept/runtime.js';
-import { mergeMetadataPatch } from '../openchamber-sessions/session-metadata-store.js';
+import { mergeMetadataPatch } from '../ling-sessions/session-metadata-store.js';
 import { permissionDefaultOf, readSpacePermissionDefault } from './space-permission-default.js';
 
 const folders = [];
@@ -19,7 +19,7 @@ afterEach(() => {
 });
 
 const settingFile = () => {
-  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-default-mode-'));
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-default-mode-'));
   folders.push(folder);
   return path.join(folder, 'permission-default.json');
 };

@@ -661,7 +661,7 @@ test('a notice disclosure opens by keyboard and its line closes the measured det
     };
     const rows = [row(native), row(react)];
     let expands = 0;
-    native.addEventListener('openchamber:row-expand', () => expands++);
+    native.addEventListener('ling:row-expand', () => expands++);
     for (const key of ['Enter', ' ']) {
         await act(async () => {
             for (const { button } of rows) {
@@ -769,7 +769,7 @@ test('an answer pinned into context shows the pressed action', async () => {
         id: sessionId, projectID: 'project', directory: '/project', title: 'Parity',
         cost: 0, tokens: { input: 0, output: 0, reasoning: 0, cache: { read: 0, write: 0 } },
         time: { created, updated: completed },
-        metadata: { openchamber: { context_obligatory_messages: [{ id: messageId, createdAt: created, role: 'assistant' }] } },
+        metadata: { ling: { context_obligatory_messages: [{ id: messageId, createdAt: created, role: 'assistant' }] } },
     }) });
     // Opening a session gives the column the folder of this record.
     await compare(assistant(), undefined, '/project');
@@ -922,7 +922,7 @@ test('the native context pin writes the assistant identity and updates the press
         const { native } = await draw(assistant());
         const pin = errorButton(native, 'button[aria-pressed="false"]');
         await act(async () => { pin.click(); });
-        expect(writes).toEqual([{ expected: {}, patch: { openchamber: { context_obligatory_messages: [
+        expect(writes).toEqual([{ expected: {}, patch: { ling: { context_obligatory_messages: [
             { id: messageId, createdAt: created, role: 'assistant', sessionID: sessionId },
         ] } } }]);
         expect(pin.getAttribute('aria-pressed')).toBe('true');

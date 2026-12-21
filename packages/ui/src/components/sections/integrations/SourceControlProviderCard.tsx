@@ -15,14 +15,14 @@ import {
   SettingsFieldRow,
 } from '@/components/sections/shared/SettingsSection';
 import { getSourceControlAuthKey, useSourceControlAuthStore } from '@/stores/useSourceControlAuthStore';
-import { GitHubComAccountSection } from '@/components/sections/openchamber/GitHubComAccountSection';
-import { ProviderInstanceAccounts } from '@/components/sections/openchamber/ProviderInstanceAccounts';
+import { GitHubComAccountSection } from '@/components/sections/ling/GitHubComAccountSection';
+import { ProviderInstanceAccounts } from '@/components/sections/ling/ProviderInstanceAccounts';
 import {
   hasUnknownSettingsField,
   needsInsecureHttpConfirmation,
   normalizeInstanceInput,
   providerSettingsCopy,
-} from '@/components/sections/openchamber/sourceControlProviderSettings';
+} from '@/components/sections/ling/sourceControlProviderSettings';
 import { IntegrationCatalogCard } from './IntegrationCatalogCard';
 
 export const SourceControlProviderCard: React.FC<{ descriptor: SourceControlProviderDescriptor }> = ({ descriptor }) => {

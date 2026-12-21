@@ -67,7 +67,7 @@ async function fixture(seed = async () => {}) {
     git(checkout, ['config', 'core.sshCommand', transport]);
     git(checkout, ['config', 'ssh.variant', 'simple']);
   }
-  const info = { id: ID, title: 'Fix', location: { directory: laptop }, metadata: { openchamber: { work: { state: 'open' } } } };
+  const info = { id: ID, title: 'Fix', location: { directory: laptop }, metadata: { ling: { work: { state: 'open' } } } };
   const message = { id: 'msg_test', type: 'user', text: 'keep this', files: [{ content: 'private-inline-attachment' }] };
   const localSessions = new Map([[ID, { info, messages: [message] }]]);
   const remoteSessions = new Map();
@@ -381,7 +381,7 @@ describe('session moves', () => {
     expect(stand.local.journal.isMoving(back.sessionId)).toBe(false);
     expect(stand.local.journal.get(out.sessionId)).toMatchObject({ sessionId: back.sessionId, key: stand.local.directory });
     expect(stand.remote.journal.get(out.sessionId)).toMatchObject({ sessionId: back.sessionId, machine: 'Laptop', key: null });
-    expect(stand.local.sessions.get(back.sessionId)).toMatchObject({ messages: [stand.message], info: { metadata: { openchamber: { work: { state: 'open' } } } } });
+    expect(stand.local.sessions.get(back.sessionId)).toMatchObject({ messages: [stand.message], info: { metadata: { ling: { work: { state: 'open' } } } } });
     expect(stand.intercepted.find(({ input }) => input.action === 'capture').options).toBeUndefined();
     const capture = stand.responses.find(({ action }) => action === 'capture').text;
     expect(capture).not.toContain('private-inline-attachment');

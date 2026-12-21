@@ -81,7 +81,7 @@ the allocator's part is the likely cause, not a proven one.
 On Windows the probe opens the folder as a file handle (`fs.promises.open`,
 which libuv opens with backup semantics) and closes it: libuv reads that error
 right after `CreateFileW`, and the open reaches the share. The
-`openchamber/no-opendir` lint rule keeps `opendir` out of server and desktop
+`ling/no-opendir` lint rule keeps `opendir` out of server and desktop
 code; this module's non-Windows branch is its one exception. A recursive
 `fs.cp` still calls `opendir` for each folder it copies; the one in
 `../data-dir-migration.ts` runs once at startup on the user's own data folder

@@ -501,7 +501,7 @@ export function SessionActionsMenuItems({
       disabled: false,
       run: () => {
         if (vscodeApi && sidebarOpensVSCodeSessionTabs()) {
-          void vscodeApi.executeCommand('openchamber.openSessionInEditor', session.id, sessionTitle, { runKey: multiRunKey });
+          void vscodeApi.executeCommand('ling.openSessionInEditor', session.id, sessionTitle, { runKey: multiRunKey });
         } else {
           useUIStore.getState().setRunOverviewKey(multiRunKey);
         }

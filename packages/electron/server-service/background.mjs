@@ -1,4 +1,4 @@
-import { readEnterprisePolicy } from '@openchamber/web/server/lib/enterprise-mode.js';
+import { readEnterprisePolicy } from '@ling/web/server/lib/enterprise-mode.js';
 
 const KEEP_RUNNING_SETTING = 'desktopKeepServerRunning';
 

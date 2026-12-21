@@ -13,11 +13,11 @@ export const useCancelCaptureOnVisibilityChange = (visible: boolean, captureRef:
   }, [captureRef, visible]);
 };
 
-export const useBrowserCaptureViewport = <Viewport>(viewport: Viewport, captureRef: RefObject<ActiveCapture | null>) => {
+export const useBrowserCaptureViewport = <Viewport>(viewport: Viewport, cancelActiveCapture: () => void) => {
   const committed = useRef(viewport);
   useLayoutEffect(() => {
     committed.current = viewport;
-    return () => captureRef.current?.controller.abort();
-  }, [captureRef, viewport]);
+    return cancelActiveCapture;
+  }, [cancelActiveCapture, viewport]);
   return committed;
 };

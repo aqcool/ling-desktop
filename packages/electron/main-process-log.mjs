@@ -5,7 +5,7 @@ export const initializeMainProcessLog = ({ app, log, isDev }) => {
   log.initialize({ preload: false });
   log.transports.file.maxSize = 5 * 1024 * 1024;
   log.transports.file.level = 'info';
-  if (String(process.env.OPENCHAMBER_DESKTOP_USER_DATA_DIR || '').trim()) {
+  if (String(process.env.LING_DESKTOP_USER_DATA_DIR || '').trim()) {
     log.transports.file.resolvePathFn = (variables) => path.join(app.getPath('logs'), variables.fileName);
   }
   log.transports.console.level = isDev ? 'debug' : 'warn';

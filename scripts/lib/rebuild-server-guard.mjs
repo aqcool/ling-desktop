@@ -13,7 +13,7 @@ const CAUSE = {
 };
 
 export const rebuildServerWarning = ({ workingSessions, reason }) => {
-  if (workingSessions === null) return `${CAUSE[reason]}. OpenChamber could not tell whether sessions are running.`;
+  if (workingSessions === null) return `${CAUSE[reason]}. Ling could not tell whether sessions are running.`;
   return workingSessions === 1
     ? `${CAUSE[reason]}: 1 running session will be interrupted.`
     : `${CAUSE[reason]}: ${workingSessions} running sessions will be interrupted.`;

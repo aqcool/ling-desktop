@@ -31,7 +31,7 @@ description: "你可以在聊天输入框中输入什么：命令、技能、代
 - `@filename`: 插入某个文件的内容
 - `` !`command` ``: 插入某个 shell 命令的输出
 
-内置的 `init` 和 `review` 命令可以重置，但不能删除。OpenChamber 还内置了 `/explore`、`/summary` 等命令；完整列表见 [Magic Prompts](/zh-cn/magic-prompts/)。
+内置的 `init` 和 `review` 命令可以重置，但不能删除。ling 还内置了 `/explore`、`/summary` 等命令；完整列表见 [Magic Prompts](/zh-cn/magic-prompts/)。
 
 ## 技能
 
@@ -47,7 +47,7 @@ description: "你可以在聊天输入框中输入什么：命令、技能、代
 2. 给它一个名称以及它所代表的文本。如果你想要多个触发词，可以添加别名。
 3. 选择个人或项目范围。
 
-在聊天中，输入 `#` 并选择一个代码片段。OpenChamber 会在发送前替换为完整文本。
+在聊天中，输入 `#` 并选择一个代码片段。ling 会在发送前替换为完整文本。
 
 ## 文件和智能体
 
@@ -71,20 +71,20 @@ description: "你可以在聊天输入框中输入什么：命令、技能、代
 
 ## 粘贴带格式的文本
 
-复制带格式的文本，例如从 Word、Outlook、Google Docs 或网页复制，然后粘贴到聊天框。OpenChamber 会把格式保留为 Markdown（带简单标记的纯文本），这样智能体就能看到你强调了什么：粗体、斜体、链接、标题、列表和代码块。聊天框提示以文件形式附加的长粘贴内容，也保留同样的 Markdown。
+复制带格式的文本，例如从 Word、Outlook、Google Docs 或网页复制，然后粘贴到聊天框。ling 会把格式保留为 Markdown（带简单标记的纯文本），这样智能体就能看到你强调了什么：粗体、斜体、链接、标题、列表和代码块。聊天框提示以文件形式附加的长粘贴内容，也保留同样的 Markdown。
 
-有些粘贴仍是纯文本：从编辑器或终端复制的代码、电子表格单元格，以及从 OpenChamber 聊天中复制的内容。在 shell 模式下（以 `!` 开头的消息），粘贴始终是纯文本。
+有些粘贴仍是纯文本：从编辑器或终端复制的代码、电子表格单元格，以及从 ling 聊天中复制的内容。在 shell 模式下（以 `!` 开头的消息），粘贴始终是纯文本。
 
 只粘贴纯文本的方法：
 
 - 在浏览器中，Windows 和 Linux 按 **Ctrl+Shift+V**，macOS 按 **Cmd+Option+Shift+V**（Firefox 中为 **Cmd+Shift+V**）。
 - 在桌面应用中，Windows 和 Linux 按 **Ctrl+Shift+V**。在任何系统上，都可以右键点击聊天框并选择 **粘贴并匹配样式**。
 
-OpenChamber 在 VS Code 扩展和手机应用中不提供自己的纯文本粘贴。
+ling 在 VS Code 扩展和手机应用中不提供自己的纯文本粘贴。
 
 ## 运行 shell 命令
 
-以 `!` 开头，OpenChamber 会把它当作 shell 命令运行，不会发送给智能体。按 **Esc**，或一直删除到空输入框，即可退出 shell 模式。
+以 `!` 开头，ling 会把它当作 shell 命令运行，不会发送给智能体。按 **Esc**，或一直删除到空输入框，即可退出 shell 模式。
 
 ## 键盘
 

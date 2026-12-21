@@ -161,11 +161,12 @@ The hooks accept the values and actions they use. Deriving their inputs from
 another view hook's entire return type tied unrelated responsibilities together
 and made the setup hook a second copy of the component's prologue.
 
-### Why stable setters and refs stay out of dependency lists
+### Why hooks list the setters and refs they receive
 
-State setters, store actions and the refs passed by the retained view keep their
-identities for its lifetime. The lists retain the original reactive dependencies;
-including stable inputs would suggest changes that never occur.
+The retained view passes stable setters and refs to its hooks. Listing them
+keeps dependencies explicit across the hook boundary. Updating a ref's current
+value does not trigger a refresh.
+
 ## Reviewing files
 
 The review action and its shortcut use the same file order as file stepping.

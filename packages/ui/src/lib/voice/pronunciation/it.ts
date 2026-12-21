@@ -32,7 +32,7 @@ function cardinal(n: number): string {
 
 const letters = 'a bi ci di e effe gi acca i i-lunga cappa elle emme enne o pi cu erre esse ti u vi doppia-vu ics ipsilon zeta'.split(' ');
 const terms = new Map([
-    ['Speaker', 'spìcher'], ['HolosTTS', 'Holos ti ti esse'], ['OpenChamber', 'Open Cèimber'],
+    ['Speaker', 'spìcher'], ['HolosTTS', 'Holos ti ti esse'], ['Ling', 'Open Cèimber'],
     ['OpenCode', 'Open Còud'], ['OpenAI', 'Open ei ai'], ['ONNX', 'ònics'], ['Piper', 'Pàiper'],
     ['Parakeet', 'Parakìt'], ['GitHub', 'Ghit Hab'], ['iOS', 'ai o esse'], ['Android', 'Android'],
     ['macOS', 'Mac o esse'], ['RAM', 'ram'], ['JSON', 'gèison'],

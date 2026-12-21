@@ -21,7 +21,7 @@ let database: Promise<IDBDatabase> | undefined;
 
 function openDatabase(): Promise<IDBDatabase> {
     return database ??= new Promise((resolve, reject) => {
-        const request = indexedDB.open('openchamber-window-attachment-drafts', 1);
+        const request = indexedDB.open('ling-window-attachment-drafts', 1);
         request.onupgradeneeded = () => request.result.createObjectStore(STORE).createIndex(SAVED_AT, SAVED_AT);
         request.onsuccess = () => resolve(request.result);
         request.onerror = () => reject(request.error);

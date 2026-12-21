@@ -4,7 +4,7 @@ import { promptAccountKeys } from '@/lib/account/accountKeysPrompt';
 import { reloadAccountMachine, runMachineConnect, type MachineConnectProblem, type MachineConnector } from '@/lib/account/machineConnectFlow';
 import type { AccountMachine } from '@/lib/account/machines';
 import { openExternalUrl } from '@/lib/url';
-import { accountActions } from '@/stores/useOpenChamberAccountStore';
+import { accountActions } from '@/stores/useLingAccountStore';
 
 export type MachineConnectState =
   | { machineId: string; phase: 'connecting' | 'approval' }

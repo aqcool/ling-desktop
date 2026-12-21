@@ -24,7 +24,7 @@ const git = async (directory, ...args) => {
 };
 
 const repository = async (gitignore, files, tracked) => {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-ignored-paths-'));
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-ignored-paths-'));
   directories.push(root);
   await git(root, 'init', '-q');
   await fs.writeFile(path.join(root, '.gitignore'), gitignore);
@@ -521,7 +521,7 @@ describe('ignored paths', () => {
   it('takes an exit that comes with a Git warning as an answer, also with pathspec settings inherited and an SSH agent lookup that would stall, and a run cut at its time limit or stopped by its signal as no answer', async () => {
     const root = await repository('*.env\n', ['a1.env', 'a[1].env'], ['a1.env']);
     await git(root, 'config', 'core.fsyncObjectFiles', 'true');
-    const tools = mkdtempSync(path.join(os.tmpdir(), 'openchamber-gpgconf-'));
+    const tools = mkdtempSync(path.join(os.tmpdir(), 'ling-gpgconf-'));
     directories.push(tools);
     await fs.writeFile(path.join(tools, 'gpgconf'), `#!/bin/sh\n: > '${path.join(tools, 'ran')}'\nsleep 5\n`, { mode: 0o755 });
     for (const name of ['GIT_GLOB_PATHSPECS', 'Git_Icase_Pathspecs']) vi.stubEnv(name, '1');

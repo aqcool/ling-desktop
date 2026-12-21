@@ -40,9 +40,9 @@ const START_TEXT = {
 
 const newWorkflowBrief = (request: NewWorkflowRequest): string => [
   request.edit
-    ? `Change the saved OpenChamber workflow "${request.edit}" (.openchamber/workflows/${request.edit}.js in this project) as the user's message above says. Read the file first.`
-    : 'Write an OpenChamber workflow for this project that does what the user\'s message above says.',
-  'Use the openchamber_workflow tool: its script parameter describes the language. Read the parts of the project the task touches first, so the prompts name real paths and commands.',
+    ? `Change the saved ling workflow "${request.edit}" (.ling/workflows/${request.edit}.js in this project) as the user's message above says. Read the file first.`
+    : 'Write a ling workflow for this project that does what the user\'s message above says.',
+  'Use the ling_workflow tool: its script parameter describes the language. Read the parts of the project the task touches first, so the prompts name real paths and commands.',
   request.edit ? 'Keep its triggers and declared args as they are unless the message asks to change them.' : START_TEXT[request.start](request),
   'If the task needs input that changes from run to run (paths, numbers, a mode), declare it in meta.args so the Workflows panel asks for it before each run.',
   'Pick a model per phase: a cheap one for reading and checking against a fixed list, a strong one where a phase weighs judgement or writes what lands in the project.',

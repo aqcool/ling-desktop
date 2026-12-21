@@ -72,6 +72,12 @@ export const HelpDialog: React.FC = () => {
           keys: '',
         },
         {
+          id: 'toggle_work_status',
+          descriptionKey: "header.workStatusPanel.toggleAria",
+          icon: "panel-card",
+          keys: '',
+        },
+        {
           id: 'add_selection_to_chat',
           descriptionKey: "helpDialog.item.addSelectionToChat",
           icon: "add",
@@ -391,7 +397,7 @@ export const HelpDialog: React.FC = () => {
               ? renderShortcut(
                   shortcut.id,
                   shortcutOverrides,
-                  t('settings.openchamber.keyboardShortcuts.unassigned'),
+                  t('settings.ling.keyboardShortcuts.unassigned'),
                 )
               : (Array.isArray(shortcut.keys) ? shortcut.keys : shortcut.keys.split(" / "));
 
@@ -459,7 +465,7 @@ export const HelpDialog: React.FC = () => {
                         shortcut: renderShortcut(
                           'open_command_palette',
                           shortcutOverrides,
-                          t('settings.openchamber.keyboardShortcuts.unassigned'),
+                          t('settings.ling.keyboardShortcuts.unassigned'),
                         ),
                       })}
                     </li>

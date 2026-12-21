@@ -3,7 +3,7 @@ import path from 'node:path';
 
 import { check, eventually, startStand } from '../stand.js';
 
-import type { JsonObject } from '@openchamber/account-core';
+import type { JsonObject } from '@ling/account-core';
 
 type Settings = JsonObject;
 
@@ -22,7 +22,7 @@ try {
   await b.syncNow('profile');
   const firstStatus = await b.syncStatus();
   check(JSON.stringify(firstStatus.status).includes('"profile":{"state":"needs-choice"'), 'b, which has its own settings, asks before its first sync');
-  await b.api('/api/openchamber-account/sync/first-sync', { body: { choice: 'account' } });
+  await b.api('/api/ling-account/sync/first-sync', { body: { choice: 'account' } });
   await b.syncNow('profile');
   const onB = await settingsOf(b);
   check(onB.themeId === 'stand-nord' && onB.locale === 'uk', 'a profile change on a reaches b');

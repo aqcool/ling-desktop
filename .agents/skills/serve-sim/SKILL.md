@@ -1,6 +1,6 @@
 ---
 name: serve-sim
-description: Use when working with the OpenChamber iOS Simulator app without opening Xcode - boot/install/launch the Capacitor iOS app, start a browser stream, tap/type/gesture/rotate, inspect accessibility, or hand a simulator URL to the user.
+description: Use when working with the ling iOS Simulator app without opening Xcode - boot/install/launch the Capacitor iOS app, start a browser stream, tap/type/gesture/rotate, inspect accessibility, or hand a simulator URL to the user.
 ---
 
 # serve-sim
@@ -54,9 +54,9 @@ If accessibility lookup cannot identify a target, report the missing target inst
 
 ## Pairing and Notifications
 
-- Pair with a server from the welcome screen: copy the link from the server's add-device dialog (`openchamber://connect?v=2&p=…`), open Connect by address and type it into Server URL (`bunx serve-sim type -d <udid> "<link>"`). The app redeems it as soon as it parses, so a compact `v=3` QR link can redeem a cut-off address halfway through typing. `xcrun simctl openurl` with this link opens the app and pairs nothing. Account links are a different kind, see *Testing on the simulator* in `packages/mobile/DOCUMENTATION.md`.
+- Pair with a server from the welcome screen: copy the link from the server's add-device dialog (`ling://connect?v=2&p=…`), open Connect by address and type it into Server URL (`bunx serve-sim type -d <udid> "<link>"`). The app redeems it as soon as it parses, so a compact `v=3` QR link can redeem a cut-off address halfway through typing. `xcrun simctl openurl` with this link opens the app and pairs nothing. Account links are a different kind, see *Testing on the simulator* in `packages/mobile/DOCUMENTATION.md`.
 - A link whose addresses are all plain `http`, with no relay candidate, pairs for the home network only. The server sends that device no push, so an app with no account and no other saved connection never asks for notification permission, and `xcrun simctl push` is refused until it is granted.
-- To open a notification once the permission is granted, tap its live banner: `xcrun simctl push <udid> com.openchamber.app <payload.json>`, wait about 5 s for the banner, then `bunx serve-sim tap -d <udid> 0.5 0.125`.
+- To open a notification once the permission is granted, tap its live banner: `xcrun simctl push <udid> com.aqcool.ling.mobile <payload.json>`, wait about 5 s for the banner, then `bunx serve-sim tap -d <udid> 0.5 0.125`.
 
 ## iPhone Duo (foldable)
 

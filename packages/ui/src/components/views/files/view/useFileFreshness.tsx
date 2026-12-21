@@ -48,7 +48,7 @@ export function useFileFreshness({ diagram, draft, fileDocument, fileSaving, sco
     setFileError(null);
     setLoadedFilePath(null);
     setFileContentRevision((revision) => revision + 1);
-  }, []);
+  }, [activeFileLoadIdRef, lastLoadedFileStatRef, loadingFilePathRef, setDesktopImageSrc, setFileContentRevision, setFileError, setLoadedFilePath]);
 
   React.useEffect(() => subscribeToFileContentInvalidation(({ runtimeKey, paths }) => {
     const selectedPath = selectedFile?.path;
@@ -206,7 +206,13 @@ export function useFileFreshness({ diagram, draft, fileDocument, fileSaving, sco
       watch?.stop();
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
-  }, [applyLoadedTextContent, contentDetectedBinary, failedFilePath, keepsPdfPreview, loadedFilePath, readFile, readFileStat, root, selectedFile?.path, t, visible]);
+  }, [
+    applyLoadedTextContent, contentDetectedBinary, failedFilePath, keepsPdfPreview, loadedFilePath, readFile,
+    readFileStat, root, selectedFile?.path, t, visible, diagramSavedXmlRef, diagramXmlRef, fileScopeRef,
+    lastLoadedFileContentRef, lastLoadedFileRevisionRef, lastLoadedFileStatRef, missingSeenPathRef,
+    pendingPathMoveRef, setDraftContent, setFailedFilePath, setFileContent, setFileContentRevision, setFileError,
+    setLoadedFileEncoding, setLoadedFilePath,
+  ]);
   return {
   reloadSelectedFile,
   };

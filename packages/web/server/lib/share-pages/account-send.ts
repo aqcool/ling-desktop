@@ -16,10 +16,10 @@ import {
   type JsonValue as CoreJsonValue,
   type PageContext,
   type PageIdentity,
-} from '@openchamber/account-core';
+} from '@ling/account-core';
 
 import { createMessageId } from '../dispatch-results/runtime.js';
-import { OpenChamberControlError, controlErrorFields } from '../openchamber-control/error.js';
+import { LingControlError, controlErrorFields } from '../ling-control/error.js';
 import { accountDeliveryRefusal, accountEnterpriseRefusal, AccountPagesError, recipientDeliveryRefusal, type AccountPagesClient, type AccountShareState } from './account-client.js';
 import { resolveByAccount, resolveRecipient, type ContactOutcome, type ContactStore } from './contacts.js';
 import type { AccountPageKeys } from './contracts.js';
@@ -342,7 +342,7 @@ export const createAccountSender = ({ keys, client, contacts, sealed, ownName, i
     const identity = await requireIdentity(recipient.account);
     const result = await client.closeIfUnanswered(identity.credential, shareId).catch((error) => {
       if (controlErrorFields(error)?.status === 404) return null;
-      throw new OpenChamberControlError(`Could not reach the relay: ${controlErrorFields(error)?.message ?? 'unknown error'}`, 502);
+      throw new LingControlError(`Could not reach the relay: ${controlErrorFields(error)?.message ?? 'unknown error'}`, 502);
     });
     if (!result) {
       const keys = isMaybePosted(recipient) ? keysOf(recipient.account) : null;
@@ -356,8 +356,8 @@ export const createAccountSender = ({ keys, client, contacts, sealed, ownName, i
     }
     const answered = result.answered;
     await commit(() => merge(group, recipient, answered));
-    if (recipient.status === 'answered') throw new OpenChamberControlError('They answered before the page was withdrawn', 409);
-    throw new OpenChamberControlError(recipient.error ?? 'An answer arrived before the page was withdrawn', 409);
+    if (recipient.status === 'answered') throw new LingControlError('They answered before the page was withdrawn', 409);
+    throw new LingControlError(recipient.error ?? 'An answer arrived before the page was withdrawn', 409);
   };
 
   const sweepOne = async (recipient: ShareRecipient, entry: Withdrawing, commit: Commit) => {

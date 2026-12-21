@@ -10,10 +10,10 @@ import type { ToolsFile } from './tools-filler.js';
 import { parseJson } from './json.js';
 import type { JsonValue } from './json.js';
 
-export const TOOLS_STAGING_PATH = '/tmp/openchamber-fill';
+export const TOOLS_STAGING_PATH = '/tmp/ling-fill';
 
-const WEB_TARBALL_NAME = 'openchamber-web.tgz';
-const SDK_TARBALL_NAME = 'openchamber-sdk.tgz';
+const WEB_TARBALL_NAME = 'ling-web.tgz';
+const SDK_TARBALL_NAME = 'ling-sdk.tgz';
 
 const EXACT_VERSION_PATTERN = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
 
@@ -26,7 +26,7 @@ const requireVersion = <Value>(value: Value, what: string) => {
 
 const sha256 = (bytes: string | Buffer) => crypto.createHash('sha256').update(bytes).digest('hex');
 
-const packageJsonText = <Fields extends object>(fields: Fields) => JSON.stringify({ name: 'openchamber-space-tools', private: true, ...fields });
+const packageJsonText = <Fields extends object>(fields: Fields) => JSON.stringify({ name: 'ling-space-tools', private: true, ...fields });
 
 const madeHere = new WeakSet();
 
@@ -59,7 +59,7 @@ export function readHostToolVersions(packageJsonUrl = webPackagePaths.packageJso
   const fields: unknown = Object(manifest);
   const dependencies: unknown = Object(isVersionManifest(fields) ? fields.dependencies : undefined);
   return {
-    webVersion: requireVersion(isVersionManifest(fields) ? fields.version : undefined, '@openchamber/web'),
+    webVersion: requireVersion(isVersionManifest(fields) ? fields.version : undefined, '@ling/web'),
     openCodeVersion: requireVersion(isVersionDependencies(dependencies) ? dependencies['@opencode/client'] : undefined, 'OpenCode'),
   };
 }
@@ -70,7 +70,7 @@ const isVersionDependencies = (value: unknown): value is { '@opencode/client'?: 
 export function createRegistryToolsSource({ webVersion, openCodeVersion, revision = '' }: { webVersion: unknown; openCodeVersion: unknown; revision?: string }) {
   const files: ToolsFile[] = [];
   const packages = {
-    '@openchamber/web': requireVersion(webVersion, '@openchamber/web'),
+    '@ling/web': requireVersion(webVersion, '@ling/web'),
     ...openCodePackages(requireVersion(openCodeVersion, 'OpenCode')),
     ...RUNTIME_PACKAGES,
   };
@@ -102,11 +102,11 @@ export function createPackedToolsSource({ webTarballPath, sdkTarballPath, openCo
     canonical: { kind: 'packed', tarballs: files.map((file) => ({ name: file.name, sha256: sha256(file.bytes) })), packages, revision: requireRevision(revision) },
     packageJson: packageJsonText({
       dependencies: {
-        '@openchamber/web': `file:${TOOLS_STAGING_PATH}/${WEB_TARBALL_NAME}`,
-        '@openchamber/sdk': `file:${TOOLS_STAGING_PATH}/${SDK_TARBALL_NAME}`,
+        '@ling/web': `file:${TOOLS_STAGING_PATH}/${WEB_TARBALL_NAME}`,
+        '@ling/sdk': `file:${TOOLS_STAGING_PATH}/${SDK_TARBALL_NAME}`,
         ...packages,
       },
-      overrides: { '@openchamber/sdk': '$@openchamber/sdk' },
+      overrides: { '@ling/sdk': '$@ling/sdk' },
     }),
     files,
   });

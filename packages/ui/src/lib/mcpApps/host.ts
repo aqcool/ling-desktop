@@ -132,7 +132,7 @@ export function createMcpAppBridge(input: {
             declaredModes = init.appCapabilities?.availableDisplayModes;
             return {
                 protocolVersion: init.protocolVersion ?? MCP_APP_PROTOCOL,
-                hostInfo: { name: 'openchamber', version: input.host.version },
+                hostInfo: { name: 'ling', version: input.host.version },
                 hostCapabilities: {
                     openLinks: {},
                     serverTools: {},

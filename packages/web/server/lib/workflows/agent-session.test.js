@@ -44,7 +44,7 @@ describe('workflow agent sessions', () => {
     const request = await createSessionRequest({ parent: { id: 'ses_parent', location: { directory: '/moved' } },
       approvedRound: true, runId: 'wf_round', model: 'fixture/reviewer' });
     expect(request.location.directory).toBe('/repo');
-    expect(request.metadata.openchamber.roundId).toBe('wf_round');
+    expect(request.metadata.ling.roundId).toBe('wf_round');
   });
   it.each([false, true])('awaits the child-id checkpoint before prompting, rejection=%s', async (rejectCheckpoint) => {
     let release;
@@ -87,7 +87,7 @@ describe('workflow agent sessions', () => {
       parent: { id: 'ses_parent', location: { directory: '/repo/worktree' } }, runId: 'pool_one',
     });
     expect(request.location.directory).toBe('/repo');
-    expect(request.metadata.openchamber.poolId).toBe('pool_one');
+    expect(request.metadata.ling.poolId).toBe('pool_one');
   });
 
   it('links the agent to its parent by metadata, without an OpenCode parentID that would wake the parent', async () => {
@@ -98,7 +98,7 @@ describe('workflow agent sessions', () => {
     });
     expect(request).not.toHaveProperty('parentID');
     expect(request).toMatchObject({
-      metadata: { openchamber: { kind: 'workflow-agent', parentID: 'ses_parent' } },
+      metadata: { ling: { kind: 'workflow-agent', parentID: 'ses_parent' } },
       location: { directory: '/repo/worktree' },
     });
   });
@@ -148,8 +148,8 @@ describe('workflow agent sessions', () => {
       })).rejects.toBeInstanceOf(WorkflowAgentStopped);
     }
     expect(created).toEqual([
-      { title: 'agent', metadata: { openchamber: { kind: 'workflow-agent', parentID: 'wf_run1', parentKind: 'run' } }, location: { directory: '/repo' }, agent: 'build', model: { providerID: 'zai', id: 'glm' } },
-      { title: 'agent', metadata: { openchamber: { kind: 'workflow-agent', parentID: 'wf_run1', parentKind: 'run' } }, location: { directory: '/repo' }, agent: 'build', model: { providerID: 'openai', id: 'gpt-6-luna' } },
+      { title: 'agent', metadata: { ling: { kind: 'workflow-agent', parentID: 'wf_run1', parentKind: 'run' } }, location: { directory: '/repo' }, agent: 'build', model: { providerID: 'zai', id: 'glm' } },
+      { title: 'agent', metadata: { ling: { kind: 'workflow-agent', parentID: 'wf_run1', parentKind: 'run' } }, location: { directory: '/repo' }, agent: 'build', model: { providerID: 'openai', id: 'gpt-6-luna' } },
     ]);
   });
 
@@ -210,10 +210,10 @@ describe('workflow agent sessions', () => {
     const parentRule = { action: 'bash', resource: '*', effect: 'deny' };
     const request = await createSessionRequest({
       parent: { id: 'ses_parent', permissions: [parentRule] },
-      allowTools: ['openchamber_workflow_answer'],
+      allowTools: ['ling_workflow_answer'],
       model: 'openai/gpt-6-luna',
     });
-    expect(request.permissions).toEqual([parentRule, { action: 'openchamber_workflow_answer', resource: '*', effect: 'allow' }]);
+    expect(request.permissions).toEqual([parentRule, { action: 'ling_workflow_answer', resource: '*', effect: 'allow' }]);
   });
 
   it("copies the parent's rules without tools to allow", async () => {
@@ -257,7 +257,7 @@ describe('workflow agent sessions', () => {
         session: {
           // A fork copies no permissions, agent, or model, so they are read
           // from the source session itself.
-          get: async ({ sessionID }) => { calls.push(['get', sessionID]); return { id: 'ses_explore', agent: 'explore', model: { providerID: 'openai', id: 'gpt-6-luna' }, permissions: [{ action: 'bash', resource: '*', effect: 'allow' }, { action: 'openchamber_workflow_answer', resource: '*', effect: 'allow' }] }; },
+          get: async ({ sessionID }) => { calls.push(['get', sessionID]); return { id: 'ses_explore', agent: 'explore', model: { providerID: 'openai', id: 'gpt-6-luna' }, permissions: [{ action: 'bash', resource: '*', effect: 'allow' }, { action: 'ling_workflow_answer', resource: '*', effect: 'allow' }] }; },
           fork: async ({ sessionID }) => { calls.push(['fork', sessionID]); return { id: 'ses_branch' }; },
           create: async () => { calls.push(['create']); return { id: 'ses_wrong' }; },
           update: async ({ sessionID, title, metadata, permissions }) => { calls.push(['update', sessionID, title, metadata, permissions]); },
@@ -280,10 +280,10 @@ describe('workflow agent sessions', () => {
     // denied outright: a copied allow would let a branch answer a schema it
     // was never asked.
     expect(calls[2]).toEqual(['update', 'ses_branch', 'branch',
-      { openchamber: { kind: 'workflow-agent', parentID: 'ses_parent' } },
+      { ling: { kind: 'workflow-agent', parentID: 'ses_parent' } },
       [
         { action: 'bash', resource: '*', effect: 'allow' },
-        { action: 'openchamber_workflow_answer', resource: '*', effect: 'deny' },
+        { action: 'ling_workflow_answer', resource: '*', effect: 'deny' },
       ],
     ]);
     expect(calls[3]).toEqual(['switchAgent', 'ses_branch', 'explore']);
@@ -339,7 +339,7 @@ describe('workflow agent sessions', () => {
       globalEventHub: { subscribeEvent: () => () => {} },
       createClient: () => ({
         session: {
-          get: async () => ({ id: 'ses_explore', permissions: [{ action: 'openchamber_workflow_answer', resource: '*', effect: 'deny' }] }),
+          get: async () => ({ id: 'ses_explore', permissions: [{ action: 'ling_workflow_answer', resource: '*', effect: 'deny' }] }),
           fork: async () => ({ id: 'ses_branch' }),
           update: async (request) => { updates.push(request); },
           prompt: async () => { throw new Error('prompt reached'); },
@@ -349,10 +349,10 @@ describe('workflow agent sessions', () => {
     });
     await expect(sessions.start({
       directory: '/repo', parentSessionId: 'ses_parent', forkFromSessionId: 'ses_explore',
-      title: 'branch', text: 'work', allowTools: ['openchamber_workflow_answer'],
+      title: 'branch', text: 'work', allowTools: ['ling_workflow_answer'],
       signal: new AbortController().signal, onSession: () => {},
     })).rejects.toThrow('prompt reached');
-    expect(updates[0].permissions).toEqual([{ action: 'openchamber_workflow_answer', resource: '*', effect: 'allow' }]);
+    expect(updates[0].permissions).toEqual([{ action: 'ling_workflow_answer', resource: '*', effect: 'allow' }]);
     sessions.stop();
   });
 

@@ -18,15 +18,15 @@ const fakeShell = (details) => {
   };
 };
 
-const shortcut = startMenuShortcutPath('C:\\Users\\me\\AppData\\Roaming', 'OpenChamber');
+const shortcut = startMenuShortcutPath('C:\\Users\\me\\AppData\\Roaming', 'Ling');
 
 test('the Start menu shortcut gets the toast activator once, keeping the app id', () => {
-  const shell = fakeShell({ target: 'C:\\OpenChamber.exe', appUserModelId: 'dev.openchamber.desktop' });
-  assert.equal(ensureToastActivatorShortcut({ shell, shortcutPath: shortcut, appUserModelId: 'dev.openchamber.desktop', log: console }), true);
+  const shell = fakeShell({ target: 'C:\\Ling.exe', appUserModelId: 'com.aqcool.ling' });
+  assert.equal(ensureToastActivatorShortcut({ shell, shortcutPath: shortcut, appUserModelId: 'com.aqcool.ling', log: console }), true);
   assert.deepEqual(shell.writes, [{
-    file: 'C:\\Users\\me\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\OpenChamber.lnk',
+    file: 'C:\\Users\\me\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\Ling.lnk',
     operation: 'update',
-    options: { toastActivatorClsid: TOAST_ACTIVATOR_CLSID, appUserModelId: 'dev.openchamber.desktop' },
+    options: { toastActivatorClsid: TOAST_ACTIVATOR_CLSID, appUserModelId: 'com.aqcool.ling' },
   }]);
 
   const marked = fakeShell({ toastActivatorClsid: TOAST_ACTIVATOR_CLSID.toLowerCase() });
@@ -42,8 +42,8 @@ test('a missing shortcut is left alone', () => {
 
 test('the shortcut is looked up where Windows keeps this user\'s Start menu, even when it is redirected', async () => {
   const output = '\r\nHKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Shell Folders\r\n    Programs    REG_SZ    \\\\fileserver\\profiles\\me\\Start Menu\\Programs\r\n\r\n';
-  const redirected = await resolveStartMenuShortcutPath({ appDataDir: 'C:\\Users\\me\\AppData\\Roaming', productName: 'OpenChamber', run: (_file, _args, _options, done) => done(null, output) });
-  assert.equal(redirected, '\\\\fileserver\\profiles\\me\\Start Menu\\Programs\\OpenChamber.lnk');
-  const fallback = await resolveStartMenuShortcutPath({ appDataDir: 'C:\\Users\\me\\AppData\\Roaming', productName: 'OpenChamber', run: (_file, _args, _options, done) => done(new Error('no reg')) });
-  assert.equal(fallback, startMenuShortcutPath('C:\\Users\\me\\AppData\\Roaming', 'OpenChamber'));
+  const redirected = await resolveStartMenuShortcutPath({ appDataDir: 'C:\\Users\\me\\AppData\\Roaming', productName: 'Ling', run: (_file, _args, _options, done) => done(null, output) });
+  assert.equal(redirected, '\\\\fileserver\\profiles\\me\\Start Menu\\Programs\\Ling.lnk');
+  const fallback = await resolveStartMenuShortcutPath({ appDataDir: 'C:\\Users\\me\\AppData\\Roaming', productName: 'Ling', run: (_file, _args, _options, done) => done(new Error('no reg')) });
+  assert.equal(fallback, startMenuShortcutPath('C:\\Users\\me\\AppData\\Roaming', 'Ling'));
 });

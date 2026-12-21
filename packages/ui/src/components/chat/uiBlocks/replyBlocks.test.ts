@@ -131,14 +131,14 @@ describe('readReplyAnswerRecord', () => {
   });
 
   test('a valid synthetic record is returned whole', () => {
-    expect(readReplyAnswerRecord(synthetic({ openchamberUiBlockAnswer: { messageId: 'msg_1', block: 'k', answer } })))
+    expect(readReplyAnswerRecord(synthetic({ lingUiBlockAnswer: { messageId: 'msg_1', block: 'k', answer } })))
       .toEqual({ messageId: 'msg_1', block: 'k', answer });
   });
 
   test('an invalid record, no metadata, or a non-synthetic message answers nothing', () => {
-    expect(readReplyAnswerRecord(synthetic({ openchamberUiBlockAnswer: { messageId: 'msg_1', block: 'k' } }))).toBeNull();
+    expect(readReplyAnswerRecord(synthetic({ lingUiBlockAnswer: { messageId: 'msg_1', block: 'k' } }))).toBeNull();
     expect(readReplyAnswerRecord(synthetic(undefined))).toBeNull();
-    const user: Message = { id: 'msg_3', sessionID: 'ses_1', role: 'user', time: { created: 3 }, metadata: { openchamberUiBlockAnswer: { messageId: 'msg_1', block: 'k', answer } } };
+    const user: Message = { id: 'msg_3', sessionID: 'ses_1', role: 'user', time: { created: 3 }, metadata: { lingUiBlockAnswer: { messageId: 'msg_1', block: 'k', answer } } };
     expect(readReplyAnswerRecord(user)).toBeNull();
   });
 });

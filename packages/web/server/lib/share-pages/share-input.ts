@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
-import { OpenChamberControlError } from '../openchamber-control/error.js';
-import type { ControlInput } from '../openchamber-control/contracts.js';
+import { LingControlError } from '../ling-control/error.js';
+import type { ControlInput } from '../ling-control/contracts.js';
 import { isPlainObject, isString } from '../shared/guards.js';
 
 export const SHARE_MAX_RECIPIENTS = 10;
@@ -76,11 +76,11 @@ const readRecipient = (raw: string): ShareRecipientInput => {
   const named = /^(.*?)\s*<([^<>]+)>$/.exec(raw);
   if (named) {
     const email = (named[2] ?? '').trim().toLowerCase();
-    if (!EMAIL_PATTERN.test(email) || email.length > SHARE_MAX_EMAIL_LENGTH) throw new OpenChamberControlError(`share.recipients: "${raw.slice(0, 40)}" has no valid email`, 400);
+    if (!EMAIL_PATTERN.test(email) || email.length > SHARE_MAX_EMAIL_LENGTH) throw new LingControlError(`share.recipients: "${raw.slice(0, 40)}" has no valid email`, 400);
     return { label: (named[1] ?? '').trim().replace(/^"(.*)"$/, '$1').trim() || email, email };
   }
   if (EMAIL_PATTERN.test(raw)) {
-    if (raw.length > SHARE_MAX_EMAIL_LENGTH) throw new OpenChamberControlError(`share.recipients: an email is longer than ${SHARE_MAX_EMAIL_LENGTH} characters`, 400);
+    if (raw.length > SHARE_MAX_EMAIL_LENGTH) throw new LingControlError(`share.recipients: an email is longer than ${SHARE_MAX_EMAIL_LENGTH} characters`, 400);
     return { label: raw.toLowerCase(), email: raw.toLowerCase() };
   }
   return { label: raw, email: null };
@@ -89,7 +89,7 @@ const readRecipient = (raw: string): ShareRecipientInput => {
 const readPlan = (plan: z.infer<typeof planSchema> | undefined): SharePlanStep[] | null => {
   if (!plan) return null;
   const steps = plan.steps.map((step, index) => ({ id: step.id || `s${index + 1}`, title: step.title, detail: step.detail || null }));
-  if (new Set(steps.map((step) => step.id)).size !== steps.length) throw new OpenChamberControlError('share.plan names a step id twice; each step needs its own', 400);
+  if (new Set(steps.map((step) => step.id)).size !== steps.length) throw new LingControlError('share.plan names a step id twice; each step needs its own', 400);
   return steps;
 };
 
@@ -99,37 +99,37 @@ export const parseShareRequest = (raw: ControlInput['share']) => {
     try {
       value = JSON.parse(raw);
     } catch {
-      throw new OpenChamberControlError('share must be an object: { recipients: ["Name"] }', 400);
+      throw new LingControlError('share must be an object: { recipients: ["Name"] }', 400);
     }
   }
-  if (!isPlainObject(value)) throw new OpenChamberControlError('share must be an object: { recipients: ["Name"] }', 400);
+  if (!isPlainObject(value)) throw new LingControlError('share must be an object: { recipients: ["Name"] }', 400);
   const parsed = shareInputSchema.safeParse(value);
   if (!parsed.success) {
-    throw new OpenChamberControlError(SHARE_INPUT_ERRORS[String(parsed.error.issues[0]?.path[0])] ?? 'share is malformed', 400);
+    throw new LingControlError(SHARE_INPUT_ERRORS[String(parsed.error.issues[0]?.path[0])] ?? 'share is malformed', 400);
   }
   const { recipients: names, expectAnswer, expiresInHours } = parsed.data;
   if (names.length > SHARE_MAX_RECIPIENTS) {
-    throw new OpenChamberControlError(`share.recipients names ${names.length} people; the limit is ${SHARE_MAX_RECIPIENTS}`, 400);
+    throw new LingControlError(`share.recipients names ${names.length} people; the limit is ${SHARE_MAX_RECIPIENTS}`, 400);
   }
-  if (names.some((name) => !name)) throw new OpenChamberControlError('share.recipients must be non-empty names', 400);
+  if (names.some((name) => !name)) throw new LingControlError('share.recipients must be non-empty names', 400);
   const tooLong = names.find((name) => name.length > SHARE_MAX_RECIPIENT_LENGTH);
-  if (tooLong) throw new OpenChamberControlError(`share.recipients: "${tooLong.slice(0, 20)}…" is too long`, 400);
+  if (tooLong) throw new LingControlError(`share.recipients: "${tooLong.slice(0, 20)}…" is too long`, 400);
   const recipients = names.map(readRecipient);
   const longLabel = recipients.find(({ label, email }) => !email && label.length > SHARE_MAX_LABEL_LENGTH)
     ?? recipients.find(({ label, email }) => email && label !== email && label.length > SHARE_MAX_LABEL_LENGTH);
-  if (longLabel) throw new OpenChamberControlError(`share.recipients: "${longLabel.label.slice(0, 20)}…" is longer than ${SHARE_MAX_LABEL_LENGTH} characters`, 400);
+  if (longLabel) throw new LingControlError(`share.recipients: "${longLabel.label.slice(0, 20)}…" is longer than ${SHARE_MAX_LABEL_LENGTH} characters`, 400);
   const keys = recipients.map(({ label, email }) => email ?? label.toLocaleLowerCase());
   if (new Set(keys).size !== keys.length) {
-    throw new OpenChamberControlError('share.recipients names someone twice; each person gets one link', 400);
+    throw new LingControlError('share.recipients names someone twice; each person gets one link', 400);
   }
   const summary = (parsed.data.summary ?? '').replace(/\s+/g, ' ').trim();
   if (summary.length > SHARE_MAX_SUMMARY_LENGTH) {
-    throw new OpenChamberControlError(`share.summary is ${summary.length} characters; the limit is ${SHARE_MAX_SUMMARY_LENGTH}`, 400);
+    throw new LingControlError(`share.summary is ${summary.length} characters; the limit is ${SHARE_MAX_SUMMARY_LENGTH}`, 400);
   }
   const message = parsed.data.message?.trim() ?? null;
   const plan = readPlan(parsed.data.plan);
-  if (message !== null && plan) throw new OpenChamberControlError('Send share.message or share.plan, not both', 400);
-  if (message === '') throw new OpenChamberControlError('share.message is empty', 400);
+  if (message !== null && plan) throw new LingControlError('Send share.message or share.plan, not both', 400);
+  if (message === '') throw new LingControlError('share.message is empty', 400);
   return { recipients, summary: summary || null, expectAnswer: expectAnswer !== false, expiresInHours, message, plan };
 };
 

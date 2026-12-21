@@ -96,7 +96,7 @@ const requiresNoteKey = {
 
 const CATEGORY_LABEL_KEY = {
   product: 'integrationsCatalog.category.product',
-  openchamber: 'integrationsCatalog.category.openchamber',
+  ling: 'integrationsCatalog.category.ling',
   code: 'integrationsCatalog.category.code',
   design: 'integrationsCatalog.category.design',
   cloud: 'integrationsCatalog.category.cloud',

@@ -13,7 +13,7 @@ it('publishes the first lead and last removal before notifying recovery listener
     onChange: () => counts.push([...index.leads()].length),
   });
   await index.rebuild();
-  session.metadata = { openchamber: { lead: { at: 1 } } };
+  session.metadata = { ling: { lead: { at: 1 } } };
   index.touch(session.id);
   await index.settle();
   delete session.metadata;
@@ -53,7 +53,7 @@ const makeIndex = ({ pages, records = {}, overlay = null, failPage = false, fail
 describe('session index', () => {
   it('holds every session of a complete walk with the sidebar fields', async () => {
     const { index } = makeIndex({
-      pages: [[record('a', { metadata: { openchamber: { pinned: { at: 5 }, work: { state: 'open' } } }, model: { providerID: 'p', id: 'm', variant: 'high' } })], [record('b', { parentID: 'a', time: { idle: 9 } }), record('h', { metadata: { hidden: true } })]],
+      pages: [[record('a', { metadata: { ling: { pinned: { at: 5 }, work: { state: 'open' } } }, model: { providerID: 'p', id: 'm', variant: 'high' } })], [record('b', { parentID: 'a', time: { idle: 9 } }), record('h', { metadata: { hidden: true } })]],
     });
     expect(await index.rebuild()).toBe(true);
     expect(index.state()).toBe('ready');
@@ -70,7 +70,7 @@ describe('session index', () => {
       pages: [[
         record('root'),
         record('sub', { parentID: 'root' }),
-        record('worker', { metadata: { openchamber: { kind: 'operator-child', parentID: 'root' } } }),
+        record('worker', { metadata: { ling: { kind: 'operator-child', parentID: 'root' } } }),
         record('gone', { parentID: 'root', time: { archived: 3 } }),
         record('secret', { parentID: 'root', metadata: { hidden: true } }),
         record('hiddenLater', { parentID: 'root' }),

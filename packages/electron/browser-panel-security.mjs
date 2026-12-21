@@ -106,7 +106,7 @@ export const parseChromeVersion = (userAgent) => {
 };
 
 export const plainChromeUserAgent = (userAgent) => String(userAgent || '')
-  .replace(/\s(?:Electron|OpenChamber|ling)\/\S+/gi, '')
+  .replace(/\s(?:Electron|Ling|ling)\/\S+/gi, '')
   .replace(/Chrome\/(\d+)\.[\d.]+/g, 'Chrome/$1.0.0.0')
   .replace(/\s{2,}/g, ' ')
   .trim();

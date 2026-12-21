@@ -72,12 +72,12 @@ const runtimeWindowBootstrapSchema = z.object({
 type RuntimeWindowBootstrap = z.infer<typeof runtimeWindowBootstrapSchema>;
 
 const runtimeWindowGlobalsSchema = z.object({
-  __OPENCHAMBER_WINDOW_RUNTIME__: runtimeWindowBootstrapSchema.optional(),
-  __OPENCHAMBER_READ_RUNTIME_CONFIG__: z.function({ input: [], output: runtimeWindowBootstrapSchema.nullable().optional() }).optional(),
-  __OPENCHAMBER_RELAY_HOST_ID__: z.string().optional(),
-  __OPENCHAMBER_API_BASE_URL__: z.string().optional(),
-  __OPENCHAMBER_CLIENT_TOKEN__: z.string().optional(),
-  __OPENCHAMBER_RUNTIME_HEADERS__: z.record(z.string(), z.string()).optional(),
+  __LING_WINDOW_RUNTIME__: runtimeWindowBootstrapSchema.optional(),
+  __LING_READ_RUNTIME_CONFIG__: z.function({ input: [], output: runtimeWindowBootstrapSchema.nullable().optional() }).optional(),
+  __LING_RELAY_HOST_ID__: z.string().optional(),
+  __LING_API_BASE_URL__: z.string().optional(),
+  __LING_CLIENT_TOKEN__: z.string().optional(),
+  __LING_RUNTIME_HEADERS__: z.record(z.string(), z.string()).optional(),
 });
 
 const liveWindowRuntimeCache = new WeakMap<Window, RuntimeWindowBootstrap | null>();
@@ -104,8 +104,8 @@ const readInjectedRuntimeSnapshot = () => {
   const parsed = runtimeWindowGlobalsSchema.safeParse(globalThis.window);
   if (!parsed.success) return null;
   const data = parsed.data;
-  const bootstrap = data.__OPENCHAMBER_WINDOW_RUNTIME__
-    ?? readLiveWindowRuntime(globalThis.window, data.__OPENCHAMBER_READ_RUNTIME_CONFIG__);
+  const bootstrap = data.__LING_WINDOW_RUNTIME__
+    ?? readLiveWindowRuntime(globalThis.window, data.__LING_READ_RUNTIME_CONFIG__);
   if (bootstrap) {
     const relayHostId = bootstrap.relayHostId?.trim() || '';
     return {
@@ -115,12 +115,12 @@ const readInjectedRuntimeSnapshot = () => {
       requestHeaders: relayHostId ? {} : sanitizeRuntimeExtraHeaders(bootstrap.requestHeaders),
     };
   }
-  const relayHostId = data.__OPENCHAMBER_RELAY_HOST_ID__?.trim() || '';
+  const relayHostId = data.__LING_RELAY_HOST_ID__?.trim() || '';
   return {
     relayHostId,
-    apiBaseUrl: relayHostId ? '' : (data.__OPENCHAMBER_API_BASE_URL__?.trim() || ''),
-    clientToken: relayHostId ? '' : normalizeBearerToken(data.__OPENCHAMBER_CLIENT_TOKEN__),
-    requestHeaders: relayHostId ? {} : sanitizeRuntimeExtraHeaders(data.__OPENCHAMBER_RUNTIME_HEADERS__),
+    apiBaseUrl: relayHostId ? '' : (data.__LING_API_BASE_URL__?.trim() || ''),
+    clientToken: relayHostId ? '' : normalizeBearerToken(data.__LING_CLIENT_TOKEN__),
+    requestHeaders: relayHostId ? {} : sanitizeRuntimeExtraHeaders(data.__LING_RUNTIME_HEADERS__),
   };
 };
 

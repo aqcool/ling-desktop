@@ -1,4 +1,4 @@
-import { resolveAccountApiUrl } from '../../server/lib/openchamber-account/endpoint.js';
+import { resolveAccountApiUrl } from '../../server/lib/ling-account/endpoint.js';
 import { TunnelCliError, EXIT_CODE } from './cli-errors.js';
 
 export interface HostCliOptions {

@@ -1,9 +1,9 @@
 // external: #4816 A message id can age past the newest page, so the read walks cursor pages until it appears or the history runs out.
-import type { Part, Session } from '@openchamber/ui/lib/opencode/model';
-import { getBtwOriginalSessionID } from '@openchamber/ui/lib/sessionBtwMetadata';
-import type { findMessagePageItem } from '@openchamber/ui/lib/opencode/messagePaging';
-import type { SyncEvent } from '@openchamber/ui/lib/opencode/events';
-import { markdownToPlainText } from '@openchamber/ui/lib/markdownText';
+import type { Part, Session } from '@ling/ui/lib/opencode/model';
+import { getBtwOriginalSessionID } from '@ling/ui/lib/sessionBtwMetadata';
+import type { findMessagePageItem } from '@ling/ui/lib/opencode/messagePaging';
+import type { SyncEvent } from '@ling/ui/lib/opencode/events';
+import { markdownToPlainText } from '@ling/ui/lib/markdownText';
 
 export type FindPageItem = typeof findMessagePageItem;
 

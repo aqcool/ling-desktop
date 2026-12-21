@@ -4,7 +4,7 @@ type AddDeviceLink = { type: 'add-device'; accountId: string; enrolmentId: strin
 type JoinAccountLink = { type: 'join-account'; accountId: string; code: string };
 export type AccountLink = AddDeviceLink | JoinAccountLink;
 
-const SCHEME = 'openchamber:';
+const SCHEME = 'ling:';
 const ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
 
 export const accountLinkText = (link: AccountLink): string => {

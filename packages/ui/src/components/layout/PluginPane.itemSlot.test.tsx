@@ -3,8 +3,8 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { OpenCode } from '@opencode/client';
 import { Window } from 'happy-dom';
-import { hostMessageSchema } from '@openchamber/sdk/schemas';
-import type { GuestLinkItem, GuestMessage, HostMessage } from '@openchamber/sdk';
+import { hostMessageSchema } from '@ling/sdk/schemas';
+import type { GuestLinkItem, GuestMessage, HostMessage } from '@ling/sdk';
 
 import { ExtensionBlockFrame } from '@/components/chat/uiBlocks/ExtensionBlockFrame';
 import { ChatColumnSessionContext } from '@/components/chat/chatColumnSession';
@@ -46,7 +46,7 @@ test('a local block can read workflow runs and leaves parked link items for the 
     if (target.includes('/frame-grant')) return Response.json({ grant: 'grant-test', expiresAt: Date.now() + 60_000 });
     if (target.includes('/auth/url-token')) return Response.json({ token: 'scoped-test', expiresAt: Date.now() + 60_000 });
     if (target.includes('/event')) return new Response(new ReadableStream(), { headers: { 'content-type': 'text/event-stream' } });
-    if (method === 'GET' && pathname === '/api/openchamber/workflows' && searchParams.get('sessionId') === 'ses_block') {
+    if (method === 'GET' && pathname === '/api/ling/workflows' && searchParams.get('sessionId') === 'ses_block') {
       return Response.json({ runs: [{
         id: 'run', parentSessionId: 'ses_block', directory: '/pinned', name: 'Review', description: '',
         state: 'completed', attempt: 1, createdAt: 1, currentPhase: null, phases: [], agents: [], logs: [],

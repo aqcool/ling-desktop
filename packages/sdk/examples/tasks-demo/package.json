@@ -1,5 +1,5 @@
 {
-  "name": "@openchamber/example-tasks-demo",
+  "name": "@ling/example-tasks-demo",
   "version": "1.2.0",
   "private": true,
   "openchamber": {
@@ -106,6 +106,6 @@
     }
   },
   "dependencies": {
-    "@openchamber/sdk": "workspace:*"
+    "@ling/sdk": "workspace:*"
   }
 }

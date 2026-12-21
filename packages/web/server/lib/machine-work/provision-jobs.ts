@@ -37,7 +37,7 @@ interface JobEntry {
 }
 
 const FINISHED_KEEP_MS = 10 * 60_000;
-const CONSENT_REQUEST = '/api/openchamber/node/account-consent/request';
+const CONSENT_REQUEST = '/api/ling/node/account-consent/request';
 
 export function createProvisionJobs({ callNode, invitationFor, ownAccountIds, accountEmail, now = Date.now, logger = console }: ProvisionJobsDependencies) {
   const jobs = new Map<string, JobEntry>();
@@ -134,10 +134,10 @@ export function createProvisionJobs({ callNode, invitationFor, ownAccountIds, ac
       void callNode(nodeId)('DELETE', CONSENT_REQUEST).catch(() => undefined);
       return entry.job;
     }
-    void callNode(nodeId)('DELETE', '/api/openchamber-account/sign-in').catch(() => undefined);
+    void callNode(nodeId)('DELETE', '/api/ling-account/sign-in').catch(() => undefined);
     const accountId = entry.job.account?.accountId;
     if (accountId && entry.job.enrolment) {
-      void callNode(nodeId)('DELETE', `/api/openchamber-account/accounts/${encodeURIComponent(accountId)}/keys/enrol`).catch(() => undefined);
+      void callNode(nodeId)('DELETE', `/api/ling-account/accounts/${encodeURIComponent(accountId)}/keys/enrol`).catch(() => undefined);
     }
     return entry.job;
   };

@@ -54,7 +54,7 @@ const capacitorGlobal: CapacitorGlobal = {
       }
       // As PushBannersPlugin: a banner goes only while it shows the push the view listed.
       const seen = options.banners ?? [];
-      shade = shade.filter((shown) => !seen.some((banner) => sameSlot(banner, shown) && banner.nid === shown.data['openchamber.nid']));
+      shade = shade.filter((shown) => !seen.some((banner) => sameSlot(banner, shown) && banner.nid === shown.data['ling.nid']));
       onRemoval?.();
       return;
     }
@@ -82,7 +82,7 @@ globalThis.fetch = Object.assign((input: string | URL | Request) => {
   return Promise.reject(new TypeError('fetch failed'));
 }, { preconnect: () => {} });
 
-storage.set('openchamber.mobile.connections.v1', JSON.stringify([
+storage.set('ling.mobile.connections.v1', JSON.stringify([
   { id: 'a', label: 'A', candidates: [{ kind: 'direct', url: 'https://a.example' }], serverId: 'srv_a', lastUsedAt: 2 },
   { id: 'b', label: 'B', candidates: [{ kind: 'direct', url: 'https://b.example' }], serverId: 'srv_b', lastUsedAt: 1 },
 ]));
@@ -110,15 +110,15 @@ const session = (id: string, extra: Partial<Session> = {}): Session => ({
   time: { created: 1, updated: 1 },
   ...extra,
 });
-const linked = (id: string, kind: string, parentID: string) => session(id, { metadata: { openchamber: { kind, parentID } } });
+const linked = (id: string, kind: string, parentID: string) => session(id, { metadata: { ling: { kind, parentID } } });
 
 let nextNid = 1;
 const banner = (sessionId: string, serverId = 'srv_a'): Banner => ({
   id: 0,
   tag: `ready-${sessionId}@${serverId}`,
-  data: { sessionId, serverId, 'openchamber.nid': String(nextNid++) },
+  data: { sessionId, serverId, 'ling.nid': String(nextNid++) },
 });
-const pullRequestAlert: Banner = { id: 0, tag: 'pr-12', data: { serverId: 'srv_a', 'openchamber.nid': '900' } };
+const pullRequestAlert: Banner = { id: 0, tag: 'pr-12', data: { serverId: 'srv_a', 'ling.nid': '900' } };
 
 const nextRemoval = () => new Promise<void>((resolve) => {
   onRemoval = resolve;
@@ -134,7 +134,7 @@ beforeEach(() => {
     linked('workflow', 'workflow-agent', 'parent'),
     linked('operator', 'operator-child', 'workflow'),
     session('nested', { parentID: 'operator' }),
-    session('review', { metadata: { openchamber: { kind: 'review', originalSessionID: 'parent' } } }),
+    session('review', { metadata: { ling: { kind: 'review', originalSessionID: 'parent' } } }),
     session('other'),
   ], [], 'ready');
 });

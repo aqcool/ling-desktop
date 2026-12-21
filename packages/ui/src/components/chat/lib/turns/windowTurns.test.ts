@@ -78,7 +78,7 @@ describe('windowTurns', () => {
     test('keeps a session report the run picked up inside its turn and opens one at a report after the answer', () => {
         const report = (id: string): ChatMessageEntry => entry({
             id, sessionID: 's', role: 'synthetic', time: { created: 3 }, text: 'Done', description: 'Fix',
-            metadata: { source: 'openchamber-session', sessionID: 'ses_child', state: 'completed', title: 'Fix' },
+            metadata: { source: 'ling-session', sessionID: 'ses_child', state: 'completed', title: 'Fix' },
         });
         const messages: ChatMessageEntry[] = [
             entry({ id: 'u1', sessionID: 's', role: 'user', time: { created: 1 } }),
@@ -100,7 +100,7 @@ describe('windowTurns', () => {
     test('keeps a report admitted after a steer in the steer\'s turn and opens one after an idle marker', () => {
         const report = (id: string, created: number): ChatMessageEntry => entry({
             id, sessionID: 's', role: 'synthetic', time: { created }, text: 'Done', description: 'Fix',
-            metadata: { source: 'openchamber-session', sessionID: 'ses_child', state: 'completed', title: 'Fix' },
+            metadata: { source: 'ling-session', sessionID: 'ses_child', state: 'completed', title: 'Fix' },
         });
         const working = entry({ id: 'a1', sessionID: 's', role: 'assistant', time: { created: 2, completed: 3 }, agent: 'build', providerID: 'p', modelID: 'm', finish: 'tool-calls' });
         const steered: ChatMessageEntry[] = [

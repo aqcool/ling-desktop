@@ -33,7 +33,7 @@ const parts = [
 ];
 
 async function download({ reset }) {
-  const root = mkdtempSync(join(tmpdir(), 'openchamber-updater-range-'));
+  const root = mkdtempSync(join(tmpdir(), 'ling-updater-range-'));
   const profile = join(root, 'profile');
   const cacheBase = process.platform === 'darwin' ? join(root, 'Library', 'Caches') : join(root, 'cache');
   const cachedInstaller = join(cacheBase, 'fixture-updater', 'installer.exe');
@@ -75,10 +75,10 @@ async function download({ reset }) {
     writeFileSync(cachedInstaller, oldArtifact);
     writeFileSync(config, JSON.stringify({ provider: 'generic', url, updaterCacheDirName: 'fixture-updater' }));
     writeFileSync(join(root, 'package.json'), JSON.stringify({
-      name: 'openchamber-updater-fixture', version: '1.0.0',
+      name: 'ling-updater-fixture', version: '1.0.0',
       main: fileURLToPath(new URL('./updater-differential-download.fixture.cjs', import.meta.url)),
     }));
-    const electron = process.env.OPENCHAMBER_TEST_ELECTRON ?? require('electron');
+    const electron = process.env.LING_TEST_ELECTRON ?? require('electron');
     const electronArgs = ['--no-sandbox', '--disable-gpu', '--noerrdialogs', `--user-data-dir=${profile}`, root];
     const headlessLinux = process.platform === 'linux' && !process.env.DISPLAY;
     const result = await run(headlessLinux ? 'xvfb-run' : electron,

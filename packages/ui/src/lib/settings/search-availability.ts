@@ -47,7 +47,7 @@ export const useSettingsSearchAvailability = (runtime: SettingsRuntimeContext, o
   const mcpSkillsFlagSupported = useMcpSkillsFlagAvailability(open || runtime.isVSCode);
   const geminiModelAvailable = useGeminiModelAvailability(open && !runtime.isVSCode);
   return React.useMemo(() => {
-    const platform = isDesktopShell() ? window.__OPENCHAMBER_PLATFORM__ : undefined;
+    const platform = isDesktopShell() ? window.__LING_PLATFORM__ : undefined;
     return {
       ...runtime,
       isDesktopLocalOrigin: isDesktopShell() && isDesktopLocalOriginActive(),

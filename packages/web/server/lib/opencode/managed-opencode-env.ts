@@ -1,7 +1,7 @@
 import { applyProviderEnvAliases } from './provider-env-aliases.js';
 import { managedOpenCodeProxyEnv } from './managed-proxy-env.js';
 
-const OPENCODE_CLIENT_NAME = 'openchamber';
+const OPENCODE_CLIENT_NAME = 'ling';
 
 export const prepareManagedOpenCodeEnv = (env: NodeJS.ProcessEnv): NodeJS.ProcessEnv => {
   const child = applyProviderEnvAliases({ ...env });

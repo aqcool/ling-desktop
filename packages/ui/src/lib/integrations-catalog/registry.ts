@@ -1,7 +1,7 @@
 import type { IconName } from '@/components/icon/icons';
 import type { I18nKey } from '@/lib/i18n';
 
-export type CatalogCategory = 'product' | 'openchamber' | 'code' | 'design' | 'cloud' | 'data' | 'quality' | 'ai' | 'other';
+export type CatalogCategory = 'product' | 'ling' | 'code' | 'design' | 'cloud' | 'data' | 'quality' | 'ai' | 'other';
 
 export type CatalogEntryStatus = 'stable' | 'beta';
 
@@ -2389,11 +2389,11 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = [
   {
     id: 'opencode-search-providers',
     name: 'Search Providers',
-    publisher: 'OpenChamber',
+    publisher: 'Ling',
     verified: true,
     descriptionKey: 'integrationsCatalog.entry.opencode-search-providers.description',
     detailsKey: 'integrationsCatalog.entry.opencode-search-providers.details',
-    categories: ['openchamber', 'ai'],
+    categories: ['ling', 'ai'],
     icon: 'search',
     homepage: 'https://github.com/openchamber/opencode-search-providers',
     status: 'stable',
@@ -2403,11 +2403,11 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = [
   {
     id: 'excalidraw',
     name: 'Excalidraw',
-    publisher: 'OpenChamber',
+    publisher: 'Ling',
     verified: true,
     descriptionKey: 'integrationsCatalog.entry.excalidraw.description',
     detailsKey: 'integrationsCatalog.entry.excalidraw.details',
-    categories: ['openchamber'],
+    categories: ['ling'],
     icon: 'pencil-ruler-2',
     homepage: 'https://github.com/openchamber/openchamber-excalidraw',
     status: 'stable',
@@ -2416,11 +2416,11 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = [
   {
     id: 'resource-monitor',
     name: 'Resource Monitor',
-    publisher: 'OpenChamber',
+    publisher: 'Ling',
     verified: true,
     descriptionKey: 'integrationsCatalog.entry.resource-monitor.description',
     detailsKey: 'integrationsCatalog.entry.resource-monitor.details',
-    categories: ['openchamber'],
+    categories: ['ling'],
     icon: 'pulse',
     homepage: 'https://github.com/openchamber/openchamber-resource-monitor',
     status: 'stable',
@@ -2430,7 +2430,7 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = [
 
 export const CATALOG_FEATURED_IDS: readonly string[] = ['linear', 'github', 'atlassian', 'figma', 'supabase', 'cloudflare'];
 
-export const CATALOG_CATEGORY_ORDER: readonly CatalogCategory[] = ['product', 'openchamber', 'code', 'design', 'cloud', 'data', 'quality', 'ai', 'other'];
+export const CATALOG_CATEGORY_ORDER: readonly CatalogCategory[] = ['product', 'ling', 'code', 'design', 'cloud', 'data', 'quality', 'ai', 'other'];
 
 export const getCatalogEntry = (id: string): CatalogEntry | undefined =>
   CATALOG_ENTRIES.find((entry) => entry.id === id);

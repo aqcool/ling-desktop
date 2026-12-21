@@ -25,10 +25,10 @@ const writePackage = (root, manifest) => {
 };
 
 const webManifest = {
-  name: '@openchamber/web',
+  name: '@ling/web',
   type: 'module',
   main: './server/index.js',
-  bin: { openchamber: './bin/cli.js' },
+  bin: { ling: './bin/cli.js' },
 };
 
 const expectPaths = (paths, root, prefix = '') => {
@@ -55,11 +55,11 @@ describe('web package paths', () => {
   });
 
   it('resolves its own URL under node_modules and an emitted build directory', async () => {
-    const root = path.join(temporaryDirectory(), 'node_modules/@openchamber/web');
+    const root = path.join(temporaryDirectory(), 'node_modules/@ling/web');
     writePackage(root, {
       ...webManifest,
       main: './build/server/index.js',
-      bin: { openchamber: './build/bin/cli.js' },
+      bin: { ling: './build/bin/cli.js' },
     });
     const modulePath = path.join(root, 'build/server/lib/web-package-paths.js');
     fs.mkdirSync(path.dirname(modulePath), { recursive: true });
@@ -73,11 +73,11 @@ describe('web package paths', () => {
     const root = temporaryDirectory();
     writePackage(root, { name: 'another-package' });
     expect(() => getWebPackagePaths(pathToFileURL(path.join(root, 'nested/entry.js'))))
-      .toThrow('Could not find @openchamber/web package.json above');
+      .toThrow('Could not find @ling/web package.json above');
   });
 
   it('keeps Node path errors for malformed entry fields in its named manifest', () => {
-    for (const fields of [{ main: 42 }, { bin: { openchamber: false } }, { bin: null }]) {
+    for (const fields of [{ main: 42 }, { bin: { ling: false } }, { bin: null }]) {
       const root = temporaryDirectory();
       writePackage(root, { ...webManifest, ...fields });
       expect(() => getWebPackagePaths(pathToFileURL(path.join(root, 'entry.js')))).toThrow(TypeError);
@@ -86,11 +86,11 @@ describe('web package paths', () => {
 
   it('recognizes only the checkout that owns this package at packages/web', () => {
     const checkout = temporaryDirectory();
-    writePackage(checkout, { name: 'openchamber-monorepo', version: '1.2.3' });
+    writePackage(checkout, { name: 'ling-monorepo', version: '1.2.3' });
     const webRoot = path.join(checkout, 'packages/web');
     writePackage(webRoot, webManifest);
     expect(findWebCheckoutRoot(webRoot)).toBe(checkout);
-    const installed = path.join(checkout, 'node_modules/@openchamber/web');
+    const installed = path.join(checkout, 'node_modules/@ling/web');
     writePackage(installed, webManifest);
     expect(findWebCheckoutRoot(installed)).toBeNull();
   });

@@ -93,7 +93,7 @@ function createSettingsAccessors() {
   return createSettingsAccessorsModule({
     fsPromises: fs.promises,
     path,
-    dataDir: getOpenChamberDataDir(),
+    dataDir: getLingDataDir(),
     settingsFileName: 'settings.json',
   });
 }
@@ -105,7 +105,7 @@ async function buildRelayPairingCandidate(): Promise<{ enabled: boolean; relayUr
   const relayKeyStore = createRelayKeyStore({
     fsPromises: fs.promises,
     path,
-    dataDir: getOpenChamberDataDir(),
+    dataDir: getLingDataDir(),
     ...accessors,
   });
   const identityRuntime = createRelayIdentityRuntime({ crypto, relayKeyStore });
@@ -126,7 +126,7 @@ async function buildRelayPairingCandidate(): Promise<{ enabled: boolean; relayUr
 }
 
 function createCliPairingRuntime() {
-  const dataDir = getOpenChamberDataDir();
+  const dataDir = getLingDataDir();
   const remoteClientAuthRuntime = createRemoteClientAuthRuntime({
     fsPromises: fs.promises,
     path,
@@ -146,7 +146,7 @@ function createCliPairingRuntime() {
 
 function encodePairingConnectUrl(payload: ReturnType<typeof buildPairingPayload>) {
   const encoded = bytesToBase64Url(new TextEncoder().encode(JSON.stringify(payload)));
-  return `openchamber://connect?v=2&p=${encoded}`;
+  return `ling://connect?v=2&p=${encoded}`;
 }
 
 function buildPairingPayload({ pairing, label, serverId, candidates }: PairingPayloadInput) {
@@ -164,7 +164,7 @@ function buildPairingPayload({ pairing, label, serverId, candidates }: PairingPa
 
 async function resolveConnectUrlServerUrl(options: ConnectUrlOptions) {
   let hostOverride = options.host;
-  if (!isString(hostOverride) && !process.env.OPENCHAMBER_HOST) {
+  if (!isString(hostOverride) && !process.env.LING_HOST) {
     const storedOptions = readInstanceOptions(await getInstanceFilePath(options.port));
     if (hasInstanceFields(storedOptions) && isString(storedOptions.host) && storedOptions.host.trim()) {
       hostOverride = storedOptions.host.trim();
@@ -227,10 +227,10 @@ function normalizeServerUrlForConnection(value: string) {
   }
 }
 
-function getOpenChamberDataDir() {
-  return process.env.OPENCHAMBER_DATA_DIR
-    ? path.resolve(process.env.OPENCHAMBER_DATA_DIR)
-    : path.join(os.homedir(), '.config', 'openchamber');
+function getLingDataDir() {
+  return process.env.LING_DATA_DIR
+    ? path.resolve(process.env.LING_DATA_DIR)
+    : path.join(os.homedir(), '.config', 'ling');
 }
 
 function assertQrFailure(error: unknown): asserts error is { message?: unknown } {
@@ -256,7 +256,7 @@ async function displayTunnelQrCode(url: string) {
 
 function createConnectUrlCommand({ serveCommand }: ConnectUrlDependencies) {
   return async function connectUrlCommand(options: ConnectUrlOptions = {}) {
-    assertSafeBrowserPort(options.port, { context: 'OpenChamber connect-url' });
+    assertSafeBrowserPort(options.port, { context: 'The connect-url command' });
     const explicitServerUrl = options.server ? normalizeServerUrlForConnection(options.server) : null;
     if (options.server && !explicitServerUrl) {
       throw new TunnelCliError('Invalid --server URL. Use an http:// or https:// URL.', EXIT_CODE.USAGE_ERROR);
@@ -269,7 +269,7 @@ function createConnectUrlCommand({ serveCommand }: ConnectUrlDependencies) {
       ? await fetch(`http://127.0.0.1:${options.port}/health`, { signal: AbortSignal.timeout(5_000) }).then((answer) => answer.ok, () => false)
       : running.some((entry) => entry.port === options.port);
     if (options.kind === 'hub' && !isRunning) {
-      throw new TunnelCliError(`No OpenChamber runs on port ${options.port}. A link for another OpenChamber points at a running instance.`, EXIT_CODE.USAGE_ERROR);
+      throw new TunnelCliError(`Start ling on port ${options.port} before creating a hub link.`, EXIT_CODE.USAGE_ERROR);
     }
     const serverState = isRunning
       ? { port: options.port, autoStarted: false }
@@ -323,9 +323,9 @@ function createConnectUrlCommand({ serveCommand }: ConnectUrlDependencies) {
       return;
     }
 
-    clackIntro('OpenChamber pairing link');
+    clackIntro('ling pairing link');
     if (serverState.autoStarted) {
-      logStatus('success', `started OpenChamber on port ${options.port}`);
+      logStatus('success', `started ling on port ${options.port}`);
     }
     logStatus('success', connectUrl);
     clackLog.info(`Server URL: ${serverUrl}`);
@@ -339,13 +339,13 @@ function createConnectUrlCommand({ serveCommand }: ConnectUrlDependencies) {
       clackLog.info(`Fingerprint: ${pairing.fingerprint}`);
     }
     if (resolvedServerUrl.source === 'lan-detected') {
-      clackLog.info('Detected a LAN address because OpenChamber is bound to all interfaces. Use --server to override it.');
+      clackLog.info('Detected a LAN address because ling is bound to all interfaces. Use --server to override it.');
     } else if (resolvedServerUrl.source === 'loopback-fallback') {
-      clackLog.warn('OpenChamber is bound to all interfaces, but no LAN address was detected. Use --server to provide a reachable URL.');
+      clackLog.warn('ling is bound to all interfaces, but no LAN address was detected. Use --server to provide a reachable URL.');
     } else if (isLoopbackServerUrl(serverUrl)) {
       logStatus('info', '[LOOPBACK_URL]', 'This link uses localhost for direct connections. For another device, use --server with a reachable address or include --relay.');
     }
-    clackLog.info('Scan or paste this link into another OpenChamber client. It is single-use and expires.');
+    clackLog.info('Scan or paste this link into another ling client. It is single-use and expires.');
     if (options.qr === true) {
       await displayTunnelQrCode(connectUrl);
     }

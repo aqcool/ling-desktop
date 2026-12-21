@@ -89,7 +89,7 @@ export const createGuestMicrophoneHost = ({
   const open = async (): Promise<GuestMicrophone> => {
     if (microphone) throw new HostRequestError('HOST_REJECTED', 'The microphone is already open in this frame.');
     if (!isEnabled()) {
-      throw new HostRequestError('UNSUPPORTED', 'This OpenChamber cannot share the microphone with extensions.');
+      throw new HostRequestError('UNSUPPORTED', 'This version of ling cannot share the microphone with extensions.');
     }
     const AudioContextCtor = globalThis.AudioContext;
     if (!(AudioContextCtor instanceof Function)) throw new HostRequestError('UNSUPPORTED', 'This frame has no Web Audio.');

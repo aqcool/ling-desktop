@@ -33,11 +33,11 @@ A rotated phone's viewport and `screen.width` both report the long side, so a wi
 
 Tailwind puts every `hover:` style behind `@media (hover: hover)`, and Chromium on Windows answers `hover: none` on a touch-first machine while a mouse is hovering. The desktop layout was already chosen for that machine, yet every control a row reveals on hover stayed invisible, with its tooltip still opening. The media check alone stays for phones and tablets, where a tap would otherwise leave the hover style stuck on the tapped control.
 
-# OpenChamber control stream
+# ling control stream
 
 ## Ownership
 
-`openchamberEvents.ts` owns the authenticated server control stream and its renderer subscriptions. `appearanceEvents.ts` parses theme and settings change hints at the stream boundary. Runtime HTTP owns credentials and routing; settings and theme consumers own reconciliation.
+`lingEvents.ts` owns the authenticated server control stream and its renderer subscriptions. `appearanceEvents.ts` parses theme and settings change hints at the stream boundary. Runtime HTTP owns credentials and routing; settings and theme consumers own reconciliation.
 
 ## Invariants
 
@@ -68,7 +68,7 @@ HMR can serve the UI and API from different origins while its local proxy URL to
 
 ### Why a notice and not an automatic reload
 
-A tab left open across a server update asks for files the new build no longer has. Reloading by itself dropped whatever lived only in memory, such as an unsent question or a file edit before its autosave. The notice lets the user save first and reload when ready. Startup imports in `packages/web/src/*main.tsx` go through `importAtStartup` and do not reload either: before the app mounts there is no notice to show, so a missing file replaces the page with "OpenChamber didn't load" and a Reload button, in the stored language (`i18n/bootstrap.ts`). The entrypoints run through `startApp`, which logs a failed start once and leaves no unhandled rejection. A page left blank told the user nothing, and an automatic reload loops while the server is down.
+A tab left open across a server update asks for files the new build no longer has. Reloading by itself dropped whatever lived only in memory, such as an unsent question or a file edit before its autosave. The notice lets the user save first and reload when ready. Startup imports in `packages/web/src/*main.tsx` go through `importAtStartup` and do not reload either: before the app mounts there is no notice to show, so a missing file replaces the page with "ling didn't load" and a Reload button, in the stored language (`i18n/bootstrap.ts`). The entrypoints run through `startApp`, which logs a failed start once and leaves no unhandled rejection. A page left blank told the user nothing, and an automatic reload loops while the server is down.
 
 ### Why a failed lazy view renders nothing
 
@@ -137,10 +137,10 @@ It is already a dependency, but importing it into the chat's eager graph adds 87
 ## Invariants
 
 - A banner is removed only when its push names a session, the server that sent it (`serverId`) equals the active connection's push identity (`apps/mobilePushIdentity.ts`), and it carries its push id (`nid`). Pull-request alerts, banners from another paired server sharing or cloning the session, and banners whose server cannot be told stay.
-- Opening a session removes the banners of that session and of every known session it owns by the server's rules (`web/server/lib/session-lineage.ts`): OpenCode's `parentID`, and the `metadata.openchamber.parentID` of workflow agents and operator children, nested, through archived records too. Its dock shows the requests they wait on. A review session links to its original through other metadata and keeps its banners.
+- Opening a session removes the banners of that session and of every known session it owns by the server's rules (`web/server/lib/session-lineage.ts`): OpenCode's `parentID`, and the `metadata.ling.parentID` of workflow agents and operator children, nested, through archived records too. Its dock shows the requests they wait on. A review session links to its original through other metadata and keeps its banners.
 - "Mark all as read" clears the banners of every session this runtime's store knows, including one with no unread mark such as a permission request, and the mobile menu offers it while such a banner shows, asking again as sessions load (`hooks/useHasNativeSessionBanners.ts`).
 - Removal names each banner by its slot (tag and id) and the push it showed. Android reuses the slot for a newer push about the same thing, so a push that replaced a listed banner before the removal stays, including one the system has not shown yet: posts and removals share a lock and the removal checks the push the slot last got (`PushBannersPlugin.java`, `SeenBanners.java`). iOS keeps the identifier (the collapse id) for a newer push, so its removal reads the list again and takes an identifier only while it still carries the listed `nid` (`ios/App/App/PushBanners.swift`); iOS offers no lock against delivery, so a push that lands between that read and the removal can go with it.
-- Android keeps the push id in the extras as `openchamber.nid`; iOS keeps the push's own `nid` in `userInfo`.
+- Android keeps the push id in the extras as `ling.nid`; iOS keeps the push's own `nid` in `userInfo`.
 - A list read that fails before push registration completes is harmless on Android; the next view clears what this one missed. iOS lists through the app plugin, which needs no registration.
 - The session ids and the server identity belong to the same runtime: a clear or check whose runtime was switched away while the native bridge loaded does nothing.
 
@@ -185,14 +185,14 @@ WSLg reports a press and release as `mouse` and the motion between them as a pri
 
 ## Ownership
 
-The library owns shared session metadata readers, runtime transport and credentials, project API clients, file and selection helpers, and device-local coordination. Subfolder documents own their specialized contracts. The OpenChamber server owns stored project data and execution; the native shells own privileged device operations; sync owns authoritative session and transcript state.
+The library owns shared session metadata readers, runtime transport and credentials, project API clients, file and selection helpers, and device-local coordination. Subfolder documents own their specialized contracts. The ling server owns stored project data and execution; the native shells own privileged device operations; sync owns authoritative session and transcript state.
 
 ## Invariants
 
 ### Session identity and side conversations
 
 - A btw panel belongs to its parent's metadata link and survives reloads. Its inherited-history boundary is located in transcript order by identity because message IDs can roll over or come from different client clocks.
-- A btw fork replaces the inherited OpenChamber namespace so source-owned review and side-conversation links cannot leak into it. Its marker lands before local insertion so it never flashes as an ordinary sidebar session.
+- A btw fork replaces the inherited ling namespace so source-owned review and side-conversation links cannot leak into it. Its marker lands before local insertion so it never flashes as an ordinary sidebar session.
 - A side question forks the conversation without switching the main chat. Every send carries position-independent boundary instructions so the inherited task stays reference material without discarding earlier side-question turns.
 - Promotion carries a revocation notice on every send because persisted boundary parts remain in history and are read again on each turn.
 - A mid-turn fork inherits only settled records. The first question receives a fresh server-read text snapshot of the unfinished step so it has current context without unanswered tool calls.
@@ -304,12 +304,12 @@ The library owns shared session metadata readers, runtime transport and credenti
 - Layout-animation observers wait until the final drawn frame before measuring widths; pinned transcript end remains frame-aligned. Drag holds extend that interval through release, repeated tasks deduplicate, and the root profiling attribute has no CSS selectors because a root selector would restyle the whole document. Slow-start easing keeps a zone's leading column from appearing as a separate first step.
 - `noopener` can produce a null window handle after a successful open, so it cannot prove popup failure. Dangerous and internal URL schemes stay excluded from application links; confirmed custom schemes remain separate from native communication handlers.
 - Invisible-text detection applies only to whole text parts so zero-width model output disappears without stripping joiners from emoji or Persian words. JSON tree closing-row keys remain separate from node identities, and only expanded containers with children have closing rows.
-- Disabled model providers are read from configuration because they disappear from OpenCode's live catalog. Project legacy theme-key colors keep rendering until the user selects hex; uploaded logos use the server's MIME contract and remain unavailable in VS Code, which has no OpenChamber asset server.
+- Disabled model providers are read from configuration because they disappear from OpenCode's live catalog. Project legacy theme-key colors keep rendering until the user selects hex; uploaded logos use the server's MIME contract and remain unavailable in VS Code, which has no ling asset server.
 - Provider brand logos keep one successful response per URL as a data URL in memory (200 entries), served immediately on the next mount while a stale entry revalidates in the background; a failed refresh keeps the stored logo, and a failed image load still uses the retry and fallback path.
 - Plan saves serialize per logical document and revision so debounce and close-time flush preserve edit order without duplicate writes. Reopen waits for outstanding writes and resets the watermark; failure permits retry of the same revision without poisoning later writes or blocking another document.
 - Native close-tab routing follows the last-used innermost context zone, with covering surfaces taking priority, because the native menu owns the shortcut. Focus capture includes embedded webviews that emit no pointer event or `focusin`; registration itself counts as use until another surface is selected.
 - Exported transcripts include conversation roles and user-attached context while excluding server plumbing, so extensions receive the same content as Markdown export. A default effort sentinel is not a user-selected level and stays unnamed.
-- OpenChamber control events identify changed entities and trigger authoritative re-reads instead of copying potentially stale payload data. Connection-ready state replays to late subscribers because the server sends it only once; SSE needs the control stream for app announcements, and native mobile uses authenticated fetch because EventSource cannot attach instance headers. VS Code never opens this server-owned stream.
+- ling control events identify changed entities and trigger authoritative re-reads instead of copying potentially stale payload data. Connection-ready state replays to late subscribers because the server sends it only once; SSE needs the control stream for app announcements, and native mobile uses authenticated fetch because EventSource cannot attach instance headers. VS Code never opens this server-owned stream.
 - Browser capabilities are declared per connection from the actual host because a browser tab can display a page without Chromium control. Agent-opened files on mobile open only for the session on screen; other requests are announced without changing that session.
 - Diagnostic exports retain only fixed classifications and numeric positions; sensitive startup text, raw arguments and full local status remain outside the export. An empty send-failure or turn-error list is meaningful evidence of no recorded failure. Directory routing diagnostics prefer ownership records over store containment because a repository store may also hold its worktrees' sessions.
 - Scheduled-task candidate validation uses the scheduler's own membership rule and chunks beyond the route cap so the picker cannot disagree with execution. Optional malformed fields drop independently; the run's directory names its actual chat or project location.
@@ -335,7 +335,7 @@ A link moved between machines picks up characters it never holds: line breaks fr
 
 ### Why a connect link's request headers refuse the whole link and go to one origin only
 
-A connect link may carry request headers for an instance behind an auth proxy (`pairingHeaders.ts`). Their values are credentials anyone holding the link can read, so the rules sit in the parser rather than in the screens: a forbidden name (`Host`, `Cookie`, `Origin`, `Referer`, `Content-Length`, `Transfer-Encoding`, `Connection`, `Upgrade`, `Authorization`, `Content-Type`, `Accept`, any `Sec-*` or `Proxy-*`, matched case-insensitively, or the same name twice in different case), a malformed name or value, a second address or a relay leg, and plain `http://` to a public address each refuse the link. Dropping the bad headers and connecting anyway was rejected: half a proxy setup fails at the same place, and a silent drop hides why. The single direct origin is what the confirmation names, the redeem refuses redirects, and the stored host has no relay leg, so the headers reach no other route. Electron main imports the same module for the `openchamber://connect` prompt, so the prompt never names headers the renderer would refuse. Mobile does not carry link headers through its transports and says so instead of connecting without them.
+A connect link may carry request headers for an instance behind an auth proxy (`pairingHeaders.ts`). Their values are credentials anyone holding the link can read, so the rules sit in the parser rather than in the screens: a forbidden name (`Host`, `Cookie`, `Origin`, `Referer`, `Content-Length`, `Transfer-Encoding`, `Connection`, `Upgrade`, `Authorization`, `Content-Type`, `Accept`, any `Sec-*` or `Proxy-*`, matched case-insensitively, or the same name twice in different case), a malformed name or value, a second address or a relay leg, and plain `http://` to a public address each refuse the link. Dropping the bad headers and connecting anyway was rejected: half a proxy setup fails at the same place, and a silent drop hides why. The single direct origin is what the confirmation names, the redeem refuses redirects, and the stored host has no relay leg, so the headers reach no other route. Electron main imports the same module for the `ling://connect` prompt, so the prompt never names headers the renderer would refuse. Mobile does not carry link headers through its transports and says so instead of connecting without them.
 
 # Electron runtime capabilities
 

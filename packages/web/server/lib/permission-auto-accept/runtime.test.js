@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { createPermissionAutoAcceptRuntime, sessionModeOf, withStoredSessionMode } from './runtime.js';
-import { mergeMetadataPatch } from '../openchamber-sessions/session-metadata-store.js';
+import { mergeMetadataPatch } from '../ling-sessions/session-metadata-store.js';
 
 const notFound = (id) => Object.assign(new Error(`Session not found: ${id}`), { _tag: 'SessionNotFoundError' });
 
@@ -84,13 +84,13 @@ describe('session permission modes', () => {
   it('lets a subagent follow its parent by dropping the mode OpenCode copied, and keeps one of its own', async () => {
     const sessions = createSessions({
       parent: { metadata: { permissions: { mode: 'safety' } } },
-      child: { parentID: 'parent', metadata: { permissions: { mode: 'safety' }, openchamber: { kind: 'x' } } },
+      child: { parentID: 'parent', metadata: { permissions: { mode: 'safety' }, ling: { kind: 'x' } } },
       own: { parentID: 'parent', metadata: { permissions: { mode: 'ask' } } },
     });
     const { created } = createRuntime({ sessions, defaultMode: 'auto' });
     created({ id: 'child', parentID: 'parent', metadata: { permissions: { mode: 'safety' } } });
     created({ id: 'own', parentID: 'parent', metadata: { permissions: { mode: 'ask' } } });
-    await vi.waitFor(() => expect(sessions.records.get('child').metadata).toEqual({ openchamber: { kind: 'x' } }));
+    await vi.waitFor(() => expect(sessions.records.get('child').metadata).toEqual({ ling: { kind: 'x' } }));
     expect(sessions.modeOf('own')).toBe('ask');
   });
 
@@ -197,8 +197,8 @@ describe('the modes stored in settings before they lived in session metadata', (
 
   it('shows on the session record a client reads, unless the session has its own mode', () => {
     const modes = new Map([['old', 'auto'], ['newer', 'auto']]);
-    expect(withStoredSessionMode({ id: 'old', title: 'Old', metadata: { openchamber: { work: {} } } }, modes))
-      .toEqual({ id: 'old', title: 'Old', metadata: { openchamber: { work: {} }, permissions: { mode: 'auto' } } });
+    expect(withStoredSessionMode({ id: 'old', title: 'Old', metadata: { ling: { work: {} } } }, modes))
+      .toEqual({ id: 'old', title: 'Old', metadata: { ling: { work: {} }, permissions: { mode: 'auto' } } });
     expect(withStoredSessionMode({ id: 'old' }, modes).metadata).toEqual({ permissions: { mode: 'auto' } });
     const newer = { id: 'newer', metadata: { permissions: { mode: 'ask' } } };
     expect(withStoredSessionMode(newer, modes)).toBe(newer);

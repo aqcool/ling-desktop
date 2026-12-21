@@ -8,7 +8,7 @@ interface NotificationEmitterDependencies {
   getDesktopNotifyEnabled: () => boolean;
   desktopNotifyPrefix: string;
   getUiNotificationClients: () => Set<SseWriter>;
-  getOpenChamberEventClients?: () => Set<SseWriter>;
+  getLingEventClients?: () => Set<SseWriter>;
   getBroadcastGlobalUiEvent?: () => ((event: NotificationUiEvent) => void) | null;
   onDesktopNotification?: DesktopNotificationHandler | null;
 }
@@ -19,7 +19,7 @@ export const createNotificationEmitterRuntime = (dependencies: NotificationEmitt
     getDesktopNotifyEnabled,
     desktopNotifyPrefix,
     getUiNotificationClients,
-    getOpenChamberEventClients = () => new Set(),
+    getLingEventClients = () => new Set(),
     getBroadcastGlobalUiEvent,
     onDesktopNotification: initialOnDesktopNotification,
   } = dependencies;
@@ -73,7 +73,7 @@ export const createNotificationEmitterRuntime = (dependencies: NotificationEmitt
     const desktopNotificationDelivered = options.desktopNotificationDelivered === true;
 
     const syntheticPayload: NotificationUiEvent = {
-      type: 'openchamber:notification',
+      type: 'ling:notification',
       properties: {
         ...payload,
         desktopNotificationDelivered,
@@ -81,7 +81,7 @@ export const createNotificationEmitterRuntime = (dependencies: NotificationEmitt
       },
     };
 
-    const controlClients = getOpenChamberEventClients();
+    const controlClients = getLingEventClients();
     if (controlClients.size > 0) {
       const serializedPayload = JSON.stringify(syntheticPayload);
       for (const client of controlClients) {

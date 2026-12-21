@@ -89,7 +89,7 @@ afterEach(async () => {
   await act(async () => root.unmount());
   document.body.replaceChildren();
   globalThis.fetch = realFetch;
-  Reflect.deleteProperty(window, '__OPENCHAMBER_LOCAL_ORIGIN__');
+  Reflect.deleteProperty(window, '__LING_LOCAL_ORIGIN__');
   switchRuntimeEndpoint({ apiBaseUrl: '' });
   Object.assign(sshState, noSsh);
   failures.length = 0;
@@ -144,11 +144,11 @@ const openMenu = async (name: string) => {
 };
 
 test("on this computer's server keeps a saved connection's menu open when its machine arrives", async () => {
-  Object.assign(window, { __OPENCHAMBER_LOCAL_ORIGIN__: 'http://localhost' });
+  Object.assign(window, { __LING_LOCAL_ORIGIN__: 'http://localhost' });
   let arrive = () => {};
   const arrived = new Promise<void>((resolve) => { arrive = resolve; });
   const answer = async (input: RequestInfo | URL) => {
-    if (!String(input).endsWith('/api/openchamber/nodes')) return Response.json({}, { status: 404 });
+    if (!String(input).endsWith('/api/ling/nodes')) return Response.json({}, { status: 404 });
     await arrived;
     return Response.json({ nodes: [machine('node-1', 'Workshop', 'server-2')] });
   };
@@ -168,11 +168,11 @@ test("on another computer's server lists each computer once, marks that server, 
   let machines = [machine('there-1', 'Lab', 'server-3'), machine('there-2', 'Workshop', 'server-2')];
   const answer = async (input: RequestInfo | URL, init?: RequestInit) => {
     const { pathname } = new URL(input instanceof Request ? input.url : input, 'http://localhost/');
-    if (pathname.startsWith('/studio/api/openchamber/nodes/') && init?.method === 'DELETE') {
+    if (pathname.startsWith('/studio/api/ling/nodes/') && init?.method === 'DELETE') {
       machines = machines.filter(({ id }) => !pathname.endsWith(id));
       return Response.json({ removed: true, revoked: true });
     }
-    if (pathname === '/studio/api/openchamber/nodes') return Response.json({ nodes: machines });
+    if (pathname === '/studio/api/ling/nodes') return Response.json({ nodes: machines });
     return Response.json({}, { status: 404 });
   };
   Object.assign(globalThis, { fetch: answer });
@@ -236,7 +236,7 @@ for (const { phase, action, failure, reported } of sshOutcomes) {
     host = { id: 'ssh-1', label: 'SSH box', url: 'http://localhost:4321' };
     sshState.instances = [{
       id: 'ssh-1', sshCommand: 'ssh box', connectionTimeoutSec: 60,
-      remoteOpenchamber: { mode: 'managed', keepRunning: true, bindHost: '127.0.0.1', installMethod: 'auto', uploadBundleOverSsh: false },
+      remoteLing: { mode: 'managed', keepRunning: true, bindHost: '127.0.0.1', installMethod: 'auto', uploadBundleOverSsh: false },
       localForward: { bindHost: '127.0.0.1' }, auth: {}, portForwards: [],
     }];
     sshState.statusesById = { 'ssh-1': { id: 'ssh-1', phase, startedByUs: false, retryAttempt: 0, requiresUserAction: false, updatedAtMs: 0 } };

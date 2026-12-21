@@ -105,7 +105,7 @@ export const notifyFormCreated = (form: FormRequest, directory: string): void =>
   })
 }
 
-export const notifyWaitingPage = (event: Extract<SyncEvent, { type: "openchamber.page-waiting" }>): void => {
+export const notifyWaitingPage = (event: Extract<SyncEvent, { type: "ling.page-waiting" }>): void => {
   const { sessionID, page } = event.properties
   const directory = event.properties.directory ?? resolveCachedSessionDirectory(sessionID)
   if (!directory || isViewedInCurrentSession(directory, sessionID)) return

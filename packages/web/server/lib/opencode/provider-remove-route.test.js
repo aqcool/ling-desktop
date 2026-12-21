@@ -7,7 +7,7 @@ import request from 'supertest';
 
 // The global config paths are frozen when the modules load, so point
 // XDG_CONFIG_HOME at a scratch directory before importing them.
-const root = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-provider-remove-'));
+const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-provider-remove-'));
 process.env.XDG_CONFIG_HOME = path.join(root, 'xdg');
 delete process.env.OPENCODE_CONFIG;
 

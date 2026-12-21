@@ -3,7 +3,7 @@ import { z } from 'zod';
 
 import { runtimeFetch } from '@/lib/runtime-fetch';
 
-const SPACES_ROUTE = '/api/openchamber/spaces';
+const SPACES_ROUTE = '/api/ling/spaces';
 
 const spaceIdSchema = z.string().regex(/^[0-9a-f]{12}$/);
 export const spaceTaskTitleSchema = z.object({ title: z.string().min(1).max(120), by: z.enum(['user', 'agent']) });
@@ -106,8 +106,8 @@ export type SpaceCreationStep = (typeof SPACE_CREATION_STEPS)[number];
 
 const spaceCreationStepSchema = z.enum(SPACE_CREATION_STEPS);
 
-export const openchamberSpaceProgressSchema = z.object({
-  type: z.literal('openchamber:space-progress'),
+export const lingSpaceProgressSchema = z.object({
+  type: z.literal('ling:space-progress'),
   properties: z.object({
     spaceId: z.string().regex(/^[0-9a-f]{12}$/),
     step: z.union([spaceCreationStepSchema, z.literal('failed'), z.literal('removed')]),
@@ -116,15 +116,15 @@ export const openchamberSpaceProgressSchema = z.object({
   }),
 });
 
-export type SpaceProgress = z.infer<typeof openchamberSpaceProgressSchema>['properties'];
+export type SpaceProgress = z.infer<typeof lingSpaceProgressSchema>['properties'];
 
-export const openchamberSpaceTaskTitleSchema = z.object({
-  type: z.literal('openchamber:space-task-title.updated'),
+export const lingSpaceTaskTitleSchema = z.object({
+  type: z.literal('ling:space-task-title.updated'),
   properties: z.object({ spaceId: z.string().regex(/^[0-9a-f]{12}$/), taskTitle: spaceTaskTitleSchema.nullable() }),
 });
 
-export const openchamberSpaceSetupSchema = z.object({
-  type: z.literal('openchamber:space-setup'),
+export const lingSpaceSetupSchema = z.object({
+  type: z.literal('ling:space-setup'),
   properties: z.object({ spaceId: z.string().regex(/^[0-9a-f]{12}$/) }),
 });
 

@@ -134,7 +134,7 @@ describe('native fold lines match the React lines', () => {
         const order: string[] = [];
         const view = new EarlierLinesView({ count: 2, open: false, onToggle: () => order.push('toggle') }, context());
         document.body.append(view.element);
-        view.element.addEventListener('openchamber:row-expand', () => order.push('expand'));
+        view.element.addEventListener('ling:row-expand', () => order.push('expand'));
         view.element.querySelector('button')?.click();
         view.update({ count: 2, open: true, onToggle: () => order.push('toggle') }, context());
         view.element.querySelector('button')?.click();

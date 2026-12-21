@@ -35,7 +35,7 @@ function cardinal(n: number, male = false): string {
 const months = 'ינואר פברואר מרץ אפריל מאי יוני יולי אוגוסט ספטמבר אוקטובר נובמבר דצמבר'.split(' ');
 const letters = 'איי בי סי די אי אף ג׳י אייץ׳ איי ג׳יי קיי אל אם אן או פי קיו אר אס טי יו וי דאבליו אקס וואי זד'.split(' ');
 const terms = new Map([
-    ['Speaker', 'ספיקר'], ['HolosTTS', 'הולוס טי טי אס'], ['OpenChamber', 'אופן צ׳יימבר'],
+    ['Speaker', 'ספיקר'], ['HolosTTS', 'הולוס טי טי אס'], ['Ling', 'אופן צ׳יימבר'],
     ['OpenCode', 'אופן קוד'], ['OpenAI', 'אופן איי איי'], ['ONNX', 'אוניקס'], ['Piper', 'פייפר'],
     ['Parakeet', 'פאראקיט'], ['GitHub', 'גיטהאב'], ['iOS', 'איי או אס'], ['Android', 'אנדרואיד'],
     ['macOS', 'מאק או אס'], ['RAM', 'ראם'], ['JSON', 'ג׳ייסון'],

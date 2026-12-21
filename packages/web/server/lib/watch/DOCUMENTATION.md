@@ -4,15 +4,15 @@
 
 The session receiving a dispatch owns its subscriptions and activity. `watch.start`,
 `watch.list`, `watch.stop` and `watch.read` take the owner from the calling tool
-session. `GET /api/openchamber/sessions/:sessionId/watch` reads the same store
+session. `GET /api/ling/sessions/:sessionId/watch` reads the same store
 newest first; no client reads it today. The agent reads oldest first. A cursor
 continues in that direction, exclusive of the last returned sequence. `hasMore` covers both
 the record limit and the page text budget. A single large report remains whole.
 
 Web, desktop, hosted mobile and Capacitor share the server. A standalone VS Code
-host has no Watch service. Watch handles OpenChamber dispatch reports, not
+host has no Watch service. Watch handles ling dispatch reports, not
 OpenCode's native subagent inbox, user messages, PR and extension waits,
-workflow triggers or pool notifications.
+workflow triggers or squad notifications.
 
 ## Invariants
 
@@ -51,7 +51,7 @@ workflow triggers or pool notifications.
   `batch`; their events and queued deliveries stay readable. An unreadable
   subscription releases its reports once it is due and loses its due time, so
   it cannot hold up other owners.
-- The `watch_` tables in `<dataDir>/openchamber.sqlite` hold subscriptions, ordered
+- The `watch_` tables in `<dataDir>/ling.sqlite` hold subscriptions, ordered
   activity, original admission decisions and outstanding sends. Activity survives
   a stop, replacement or archive. Session deletion removes it. Stopping or
   replacing a schedule releases pending results together. Archive stops subscriptions and cancels queued wakes.
@@ -66,7 +66,7 @@ workflow triggers or pool notifications.
   Thresholds fire on downward crossings. A reset requires a newer reading past
   the old deadline with a new deadline. An unavailable reading preserves the
   baseline and reports the outage once.
-- A newly committed deferred report sends `openchamber:watch-changed` on the
+- A newly committed deferred report sends `ling:watch-changed` on the
   existing UI event stream with only the owner session ID. A replay sends
   nothing. The client parses the event, and no view subscribes to it.
 

@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import { lstatSync } from 'node:fs';
 import path from 'node:path';
 
-import { logicalKey, logicalKeyComponents } from '@openchamber/account-core';
+import { logicalKey, logicalKeyComponents } from '@ling/account-core';
 import { z } from 'zod';
 
 import { serializeSkillWrite } from '../../opencode/skills.js';

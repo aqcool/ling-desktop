@@ -66,7 +66,7 @@ Stop-ProcessTree $targetPid $true
     'sleep "$grace"',
     'kill -KILL "-$pid" 2>/dev/null; kill -KILL "$pid" 2>/dev/null',
   ].join('; ');
-  const child = spawn('/bin/sh', ['-c', script, 'openchamber-opencode-killer', String(pid), String(OPENCODE_SHUTDOWN_GRACE_MS / 1000)], {
+  const child = spawn('/bin/sh', ['-c', script, 'ling-opencode-killer', String(pid), String(OPENCODE_SHUTDOWN_GRACE_MS / 1000)], {
     detached: true,
     stdio: 'ignore',
     windowsHide: true,

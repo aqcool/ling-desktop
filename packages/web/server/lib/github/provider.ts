@@ -22,7 +22,7 @@ import type { AccountEvents, ConnectedAccount, ProviderDescriptor, ProviderImple
 import type { createSourceControlAuthStore } from '../source-control/auth-storage.js';
 import type { GitHubEnvelope, Octokit } from './contracts.js';
 import type { PullSummaryRef, SummaryRef } from './pr-summaries.js';
-import type { SourceControlMutationTarget } from '@openchamber/sdk';
+import type { SourceControlMutationTarget } from '@ling/sdk';
 import type { readGitHubChangeRequestPatch, readGitHubChangeRequestFile } from './change-request-patch.js';
 
 type SessionAccount = ReturnType<GitHubResourceOptions['accountOf']>;
@@ -127,7 +127,7 @@ export function createProvider({
           if (!persisted) await events?.invalidated(identity);
         },
       });
-      const accountHost = account?.octokit?.openChamberHost;
+      const accountHost = account?.octokit?.lingHost;
       if (account && (!accountHost || accountHost === host)) {
         return sessionFor({
           instance: host,

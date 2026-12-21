@@ -4,7 +4,7 @@ const SYSTEMD_RUN = 'systemd-run';
 const PROBE_TIMEOUT_MS = 2_000;
 const SCOPE_ARGS = ['--user', '--scope', '--quiet', '--collect', '--property=OOMPolicy=continue'];
 const LITERAL_SCOPE_ARGS = [...SCOPE_ARGS, '--expand-environment=no'];
-const LITERAL_PROBE = ['test', '-n', '${OPENCHAMBER_SCOPE_PROBE_UNSET}'];
+const LITERAL_PROBE = ['test', '-n', '${LING_SCOPE_PROBE_UNSET}'];
 
 const passesLiteralsInScope = (scopeArgs, env, signal) => new Promise((resolve) => {
   const probe = spawn(SYSTEMD_RUN, [...scopeArgs, '--', ...LITERAL_PROBE], { env, stdio: 'ignore', signal });
@@ -24,5 +24,5 @@ const findScopeArgs = async (env) => {
 export const wrapInOwnScope = async ({ command, args, env }, platform = process.platform) => {
   const scopeArgs = platform === 'linux' ? await findScopeArgs(env) : null;
   if (!scopeArgs) return { command, args };
-  return { command: SYSTEMD_RUN, args: [...scopeArgs, '--description=OpenChamber server', '--', command, ...args] };
+  return { command: SYSTEMD_RUN, args: [...scopeArgs, '--description=ling server', '--', command, ...args] };
 };

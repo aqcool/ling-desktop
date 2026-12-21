@@ -31,7 +31,7 @@ env:
   # test-signing signs with SignPath's untrusted test certificate.
   SIGNPATH_SIGNING_POLICY: test-signing
   SIGNPATH_ORGANIZATION_ID: 93af596b-78c4-47ad-a997-0a6ed795b76e
-  SIGNPATH_PROJECT: openchamber
+  SIGNPATH_PROJECT: ling
 
 jobs:
   build-app:
@@ -87,7 +87,7 @@ jobs:
         shell: bash
         env:
           # Windows arm64 builds on an x64 runner; OpenCode and ripgrep need the target arch.
-          OPENCHAMBER_TARGET_ARCH: ${{ matrix.arch }}
+          LING_TARGET_ARCH: ${{ matrix.arch }}
         run: |
           bun run prepare:opencode-server
           bun run verify:opencode-server
@@ -112,7 +112,7 @@ jobs:
         working-directory: packages/electron
         shell: bash
         env:
-          OPENCHAMBER_TARGET_ARCH: ${{ matrix.arch }}
+          LING_TARGET_ARCH: ${{ matrix.arch }}
         run: |
           node ./scripts/windows-signpath.mjs build-app ${{ matrix.arch }} dist/signpath/app
           bun run verify:opencode-server:packaged

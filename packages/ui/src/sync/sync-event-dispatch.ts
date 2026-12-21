@@ -102,7 +102,7 @@ export function handleEvent(
   batch?: DirectoryEventBatch,
   globalEffectsAlreadyApplied = false,
 ) {
-  if (payload.type === "openchamber.notification") {
+  if (payload.type === "ling.notification") {
     handleUiNotificationEvent(payload.properties, normalizeEventDirectory(rawDirectory))
     return
   }

@@ -27,11 +27,11 @@ export const SessionSuggestionChip: React.FC<SessionSuggestionChipProps> = React
     setDismissing(true);
     try {
       await patchSessionMetadata(sessionId, undefined, (metadata) => {
-        const namespace = isRecord(metadata.openchamber) ? metadata.openchamber : {};
+        const namespace = isRecord(metadata.ling) ? metadata.ling : {};
         const assist = isRecord(namespace.assist) ? namespace.assist : {};
         const nextAssist = { ...assist };
         delete nextAssist.suggestion;
-        return { ...metadata, openchamber: { ...namespace, assist: nextAssist } };
+        return { ...metadata, ling: { ...namespace, assist: nextAssist } };
       });
     } catch (error) {
       console.warn('Failed to dismiss suggestion:', error);

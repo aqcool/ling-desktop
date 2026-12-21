@@ -16,7 +16,7 @@ type PlacedSession = {
 
 const compactPath = (value: string): string => {
   if (!value) return '';
-  const home = typeof window !== 'undefined' ? window.__OPENCHAMBER_HOME__ : '';
+  const home = typeof window !== 'undefined' ? window.__LING_HOME__ : '';
   if (home && value === home) return '~';
   if (home && value.startsWith(`${home}/`)) return `~/${value.slice(home.length + 1)}`;
   const segments = value.split('/').filter(Boolean);

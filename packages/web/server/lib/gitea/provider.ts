@@ -11,10 +11,10 @@ import { isForgejoVersion, probeGiteaVersion, verifyGiteaToken } from './verify.
 import type { PatAccountAuthOptions } from '../source-control/pat-account-auth.js';
 import type { createSourceControlAuthStore } from '../source-control/auth-storage.js';
 import type { ProviderDescriptor, ProviderMutationContext, ProviderReadContext, ProviderSession, ReadContextRequest } from '../source-control/provider-contract.js';
-import type { SourceControlJson } from '@openchamber/sdk';
+import type { SourceControlJson } from '@ling/sdk';
 import type { MutationRecord } from '../source-control/mutation-storage.js';
 import type { StandardMutationInput } from '../source-control/standard-mutations.js';
-import type { SourceControlMutationTarget } from '@openchamber/sdk';
+import type { SourceControlMutationTarget } from '@ling/sdk';
 import type { BindingMutationTarget } from '../source-control/binding-service-contracts.js';
 import type { GiteaFetch } from './client.js';
 import type { GiteaResourceOptions } from './resources.js';

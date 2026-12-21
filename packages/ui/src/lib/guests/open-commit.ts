@@ -1,4 +1,4 @@
-import { isGuestCommitSha, type HostRequestErrorCode } from '@openchamber/sdk';
+import { isGuestCommitSha, type HostRequestErrorCode } from '@ling/sdk';
 
 import type { GitAPI, GitLogEntry } from '@/lib/api/types';
 import { discoversNestedRepos } from '@/lib/nestedRepositories';

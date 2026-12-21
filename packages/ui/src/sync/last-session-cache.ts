@@ -1,6 +1,6 @@
 import { getDeferredSafeStorage } from "@/stores/utils/safeStorage"
 
-const STORAGE_KEY = "oc.lastSession.v1"
+const STORAGE_KEY = "ling.lastSession.v1"
 const MAX_RUNTIME_ENTRIES = 8
 
 export type PersistedLastSession = {

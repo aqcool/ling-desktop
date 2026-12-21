@@ -1,9 +1,9 @@
 import {
   GUEST_BLOCKS_MAX, GUEST_BLOCK_ARGS_MAX, GUEST_BLOCK_ARG_NAME, GUEST_BLOCK_DESCRIPTION_MAX, GUEST_BLOCK_HEIGHT_MAX, GUEST_BLOCK_NAME,
-  GUEST_PROVIDER_LOGO_BYTES_MAX, GUEST_REQUEST_RESPONSE_MAX, isOpenChamberLocale,
+  GUEST_PROVIDER_LOGO_BYTES_MAX, GUEST_REQUEST_RESPONSE_MAX, isLingLocale,
   GUEST_GENERATE_TIMEOUT_MS, GUEST_GENERATE_PROMPT_MAX, GUEST_GENERATE_SYSTEM_MAX, GUEST_GENERATE_OUTPUT_TOKENS_MAX,
-} from '@openchamber/sdk';
-import { actionsSchema, commandsSchema, guestBlockArgNamesSchema, guestIconPacksSchema, guestMessageSchema, guestProviderLogosSchema, guestToolsSchema } from '@openchamber/sdk/schemas';
+} from '@ling/sdk';
+import { actionsSchema, commandsSchema, guestBlockArgNamesSchema, guestIconPacksSchema, guestMessageSchema, guestProviderLogosSchema, guestToolsSchema } from '@ling/sdk/schemas';
 import { z } from 'zod';
 
 import type { JsonValue } from '../event-stream/contracts.js';
@@ -15,7 +15,7 @@ import type { NodesHost } from './host.js';
 import { NODE_ID } from './registry.js';
 import { readAnswerBytes, readAnswerText } from './transport.js';
 
-const ROUTE = '/api/openchamber/nodes/:id/guests';
+const ROUTE = '/api/ling/nodes/:id/guests';
 const TIMEOUT_MS = 20_000;
 const MAX_FILE_BYTES = 16 * 1024 * 1024;
 const MAX_ICON_BYTES = 64 * 1024;
@@ -182,7 +182,7 @@ export function registerNodeGuestRoutes(app: Application, { express, getHost, bl
       return;
     }
     const type = String(answer.headers['content-type'] ?? '').split(';')[0]?.trim().toLowerCase() ?? '';
-    res.setHeader('X-OpenChamber-File-Type', CONTENT_TYPE.test(type) ? type : 'application/octet-stream');
+    res.setHeader('X-Ling-File-Type', CONTENT_TYPE.test(type) ? type : 'application/octet-stream');
     res.setHeader('Content-Type', 'application/octet-stream');
     res.setHeader('Content-Disposition', 'attachment');
     res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -201,7 +201,7 @@ export function registerNodeGuestRoutes(app: Application, { express, getHost, bl
     const body = 'payload' in parsed.data ? Buffer.from(JSON.stringify(parsed.data.payload), 'utf8') : null;
     const answer = await host.request(nodeId, {
       method: call.method,
-      path: `/api/guests/${guestId}/${call.path}${isOpenChamberLocale(locale) ? `?locale=${locale}` : ''}`,
+      path: `/api/guests/${guestId}/${call.path}${isLingLocale(locale) ? `?locale=${locale}` : ''}`,
       headers: { accept: 'application/json', ...(body && { 'content-type': 'application/json' }) },
       body,
       timeoutMs: TIMEOUT_MS,

@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { subscribeOpenchamberEvents } from '@/lib/openchamberEvents';
+import { subscribeLingEvents } from '@/lib/lingEvents';
 import { resolveProjectContextId, type ProjectRef } from '@/lib/projectContextApi';
 import {
   pinnedIdsOf,
@@ -45,13 +45,13 @@ export const useSessionKnowledge = (
   sessionId: string | null,
   { enabled: wanted = true, project = null }: Options = {},
 ): SessionKnowledgeView => {
-  const { runtimeKey } = useSyncRuntime();
+  useSyncRuntime(); // Recompute the runtime-scoped key when switching machines.
   const recordPins = useSessionKnowledgePinsRecord(sessionId, directory);
   const recordPinsKey = recordPins ? sessionKnowledgePinsKey(pinnedIdsOf(recordPins)) : null;
   const enabled = wanted === 'pinned'
     ? recordPins !== null && recordPins.notes.length + recordPins.plans.length > 0
     : wanted;
-  const key = React.useMemo(() => sessionKnowledgeKey(directory, sessionId), [directory, runtimeKey, sessionId]);
+  const key = sessionKnowledgeKey(directory, sessionId);
   const entry = useSessionKnowledgeStore((state) => state.entries[key]);
 
   React.useEffect(() => {
@@ -66,7 +66,7 @@ export const useSessionKnowledge = (
   React.useEffect(() => {
     if (!enabled || !projectContextId) return;
     let replaying = true;
-    const release = subscribeOpenchamberEvents((event) => {
+    const release = subscribeLingEvents((event) => {
       const changed = event.type === 'project-context-changed' && event.nodeId === undefined && event.projectId === projectContextId;
       const reconnected = event.type === 'event-stream-ready' && !replaying;
       if (!changed && !reconnected) return;

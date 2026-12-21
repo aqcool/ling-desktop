@@ -1,13 +1,13 @@
 ---
 name: theme-system
-description: Use when creating or modifying OpenChamber UI components, styling, colors, buttons, visual states, themes, or icons.
+description: Use when creating or modifying ling UI components, styling, colors, buttons, visual states, themes, or icons.
 ---
 
 # Theme System
 
 ## Core Rules
 
-- Use semantic OpenChamber theme tokens; never hardcode hex colors or generic Tailwind palette colors.
+- Use semantic ling theme tokens; never hardcode hex colors or generic Tailwind palette colors.
 - Use shared UI primitives before introducing feature-local controls.
 - Every dropdown-style value-picker trigger takes its chrome from `dropdownTriggerVariants` in `packages/ui/src/components/ui/dropdown-trigger.ts`; call sites add layout classes only. Deliberately chrome-less pickers in composers or headers are the exception.
 - Apply hover tokens only to interactive elements.
@@ -22,7 +22,7 @@ description: Use when creating or modifying OpenChamber UI components, styling, 
 | Adding, converting, storing, or generating icons | `references/icons.md` |
 | Adding built-in or custom themes | `references/adding-themes.md` |
 
-Load every matching reference before editing. How a screen should look and behave (depth and borders, which surface class to use, layout stability, sizing, composition, text density) is owned by `openchamber-ui-guidance`; load it for any visible UI change. User-facing or accessible text must load `locale-ui-patterns`. Spacing, positioning and directional icons follow `rtl-layout`, which owns how a layout works in both directions.
+Load every matching reference before editing. How a screen should look and behave (depth and borders, which surface class to use, layout stability, sizing, composition, text density) is owned by `ling-ui-guidance`; load it for any visible UI change. User-facing or accessible text must load `locale-ui-patterns`. Spacing, positioning and directional icons follow `rtl-layout`, which owns how a layout works in both directions.
 
 ## Token Decision
 
@@ -81,7 +81,7 @@ import { Icon } from '@/components/icon/Icon';
 <Icon name="check" className="size-4" />
 ```
 
-Never import icons directly from `@remixicon/react`. Use `IconName` for icon values stored in arrays, objects, state, or config. `Icon` has no `size` prop. Run `bun run icons:generate` when introducing a sprite name, and never edit `sprite.ts` manually. Load `references/icons.md` for the complete workflow.
+Use the shared sprite for Kubai icons. Use `IconName` for icon values stored in arrays, objects, state, or config. `Icon` has no `size` prop. Run `bun run icons:generate` when introducing a sprite name, and never edit `sprite.ts` manually. Load `references/icons.md` for the complete workflow.
 
 ## Animation Contract
 

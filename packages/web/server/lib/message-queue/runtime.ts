@@ -84,7 +84,7 @@ export interface MessageQueueOptions {
   buildOpenCodeUrl: (route: string, query: string) => string | URL;
   getOpenCodeAuthHeaders: () => Record<string, string>;
   sessionKnowledgeRuntime?: Pick<ReturnType<typeof createSessionKnowledgeRuntime>, 'sync'> | null;
-  broadcastGlobalUiEvent?: (event: { type: 'openchamber:message-queue.updated'; properties: { revision: number; session: MessageQueueSessionSnapshot } }) => void;
+  broadcastGlobalUiEvent?: (event: { type: 'ling:message-queue.updated'; properties: { revision: number; session: MessageQueueSessionSnapshot } }) => void;
   onPromptSent?: (sessionId: string) => void;
   beforeScheduledTaskSend?: ReturnType<typeof createExistingSessionTasks>['beforeSend'];
   validateScheduledTaskTarget?: ReturnType<typeof createExistingSessionTasks>['validateTarget'];
@@ -239,7 +239,7 @@ const toPublicItem = (item: QueuedItem) => {
   publicItem.attachments = item.attachments.map(toPublicAttachment);
   const contextPreview = item.contextPreview || item.context
     .filter((part) => part.kind !== 'instruction')
-    .map((part) => asNonEmptyString(asRecord(part.metadata?.openchamberContext)?.text) || part.text.trim())
+    .map((part) => asNonEmptyString(asRecord(part.metadata?.lingContext)?.text) || part.text.trim())
     .find(Boolean);
   if (contextPreview) {
     const [firstLine = ''] = contextPreview.split('\n', 1);
@@ -424,7 +424,7 @@ export function createMessageQueueRuntime({
 
   const broadcast = (sessionId: string) => {
     broadcastGlobalUiEvent?.({
-      type: 'openchamber:message-queue.updated',
+      type: 'ling:message-queue.updated',
       properties: { revision, session: sessionSnapshot(sessionId) },
     });
   };

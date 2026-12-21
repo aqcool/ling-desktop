@@ -192,7 +192,7 @@ const seedPersistedSessions = (directory: string, sessions: Session[]): void => 
     hash = ((hash << 5) - hash) + hashSource.charCodeAt(i)
     hash |= 0
   }
-  const key = `oc.dir.v2.${head}.${Math.abs(hash).toString(36)}.sessions`
+  const key = `ling.dir.v2.${head}.${Math.abs(hash).toString(36)}.sessions`
   window.localStorage.setItem(key, JSON.stringify(sessions))
 }
 

@@ -18,7 +18,7 @@ describe('createTrackerUrlMatcher', () => {
   test('reads each tracker through its own patterns, in registry order', () => {
     const both = createTrackerUrlMatcher([linearLikeTrackerDescriptor(), acmeTrackerDescriptor()]);
     expect(both('https://tickets.example.com/t/OPS-7')).toEqual({ provider: 'acme-tickets', identifier: 'OPS-7', instance: 'https://tickets.example.com' });
-    expect(both('https://linear.app/openchamber/issue/ENG-1')).toEqual({ provider: 'linear', identifier: 'ENG-1', instance: 'https://linear.app' });
+    expect(both('https://linear.app/ling/issue/ENG-1')).toEqual({ provider: 'linear', identifier: 'ENG-1', instance: 'https://linear.app' });
   });
 
   test('reads the identifier from the query parameter a pattern names, checked against the identifier shape', () => {
@@ -63,9 +63,9 @@ describe('createTrackerUrlMatcher', () => {
   });
 
   test('matches nothing without served trackers, and skips a pattern that does not compile', () => {
-    expect(createTrackerUrlMatcher([])('https://linear.app/openchamber/issue/ENG-1')).toBeNull();
+    expect(createTrackerUrlMatcher([])('https://linear.app/ling/issue/ENG-1')).toBeNull();
     const broken = createTrackerUrlMatcher([linearLikeTrackerDescriptor({ urlPatterns: [{ host: 'linear.app', path: '([' }] })]);
-    expect(broken('https://linear.app/openchamber/issue/ENG-1')).toBeNull();
+    expect(broken('https://linear.app/ling/issue/ENG-1')).toBeNull();
   });
 });
 

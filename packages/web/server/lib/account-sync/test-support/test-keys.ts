@@ -1,4 +1,4 @@
-import { randomBytes, toBase64Url } from '@openchamber/account-core';
+import { randomBytes, toBase64Url } from '@ling/account-core';
 
 import type { KeyAccess } from '../contracts.js';
 import { createKeyringKeyAccess, type SharedKeyring } from '../dev-keys.js';

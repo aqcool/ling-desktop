@@ -1,11 +1,11 @@
 ---
 title: Temas
-description: Personaliza OpenChamber con temas integrados e temas propios.
+description: Personaliza ling con temas integrados e temas propios.
 ---
 
 # Temas
 
-OpenChamber trae temas integrados, importa temas de VS Code e carga temas que fagas ti ou que che pase outra persoa. Escolle un en **Axustes → Aparencia**. A extensión de VS Code segue no seu lugar o tema do propio VS Code.
+ling trae temas integrados, importa temas de VS Code e carga temas que fagas ti ou que che pase outra persoa. Escolle un en **Axustes → Aparencia**. A extensión de VS Code segue no seu lugar o tema do propio VS Code.
 
 ## Instalar un ficheiro de tema
 
@@ -16,7 +16,7 @@ Un tema compartido chega como un só ficheiro `.octheme` que contén o tema coa 
 
 Nun sitio web, un botón de instalación abre a aplicación de escritorio, que pregunta antes de instalar. As ligazóns de instalación só funcionan con temas de `openchamber.dev`.
 
-OpenChamber cambia ao tema en canto queda instalado. Se xa hai instalado un tema co mesmo ID, pregunta antes de substituílo.
+ling cambia ao tema en canto queda instalado. Se xa hai instalado un tema co mesmo ID, pregunta antes de substituílo.
 
 ## Compartir o teu tema
 
@@ -28,9 +28,9 @@ O botón da papeleira ao lado elimina o tema, xunto coa imaxe e as fontes que vi
 
 Abre **Axustes → Aparencia → Explorar temas** para buscar en Open VSX. Os resultados amosan a icona, o nome e o autor. Escolle un paquete, compara as vistas previas das súas cores e importa as variantes que queiras. A importación en lote mantén activo o tema actual. Open VSX é un catálogo á parte; os temas publicados só no Microsoft Marketplace poden non aparecer.
 
-**Escoller ficheiro de tema** tamén acepta un ficheiro local `.json` ou `.jsonc` de VS Code de ata 512 KiB. No escritorio ábrese o cartafol local `~/.vscode/extensions` cando existe. OpenChamber converte as cores da interface, da sintaxe xeral e dos diffs, e despois selecciona o tema do ficheiro e o modo claro ou escuro. Eliminar un tema seleccionado restaura o predeterminado dese modo.
+**Escoller ficheiro de tema** tamén acepta un ficheiro local `.json` ou `.jsonc` de VS Code de ata 512 KiB. No escritorio ábrese o cartafol local `~/.vscode/extensions` cando existe. ling converte as cores da interface, da sintaxe xeral e dos diffs, e despois selecciona o tema do ficheiro e o modo claro ou escuro. Eliminar un tema seleccionado restaura o predeterminado dese modo.
 
-O tema gárdase no servidor de OpenChamber ao que estás conectado, tamén cando importas dende o escritorio ou o móbil. Importar o mesmo ficheiro outra vez non crea un duplicado nin sobrescribe un tema editado no servidor.
+O tema gárdase no servidor de ling ao que estás conectado, tamén cando importas dende o escritorio ou o móbil. Importar o mesmo ficheiro outra vez non crea un duplicado nin sobrescribe un tema editado no servidor.
 
 Se o ficheiro usa `include` ou fai referencia a un ficheiro de tokens á parte, executa **Developer: Generate Color Theme From Current Settings** na paleta de comandos de VS Code e importa o JSON xerado.
 
@@ -43,11 +43,11 @@ Para escribir un a man:
 1. Crea o directorio de temas:
 
 ```bash
-mkdir -p ~/.config/openchamber/themes
+mkdir -p ~/.config/ling/themes
 ```
 
 2. Copia un [JSON de tema integrado](https://github.com/openchamber/openchamber/tree/main/packages/ui/src/lib/theme/themes) ou o [exemplo inicial](https://github.com/openchamber/openchamber/blob/main/docs/CUSTOM_THEMES.md#create-your-own-theme) nese directorio como `my-theme.json`. Dálle un `metadata.id` único e o teu propio `metadata.name`, e despois edita as cores.
-3. Abre **Axustes → Aparencia**. OpenChamber detecta o ficheiro novo nun par de segundos.
+3. Abre **Axustes → Aparencia**. ling detecta o ficheiro novo nun par de segundos.
 4. Escolle o teu tema na lista. Aplícase deseguida.
 
 As edicións que gardes aparecen do mesmo xeito, en todas as xanelas abertas. Para un par claro/escuro, crea dous ficheiros con IDs distintos e pon `metadata.variant` a `light` ou `dark`.
@@ -56,7 +56,7 @@ Empeza polos fondos, o texto principal e a cor de acento. Mantén discretos os b
 
 ## Fondo, esquinas e partes
 
-Un ficheiro de tema pode facer máis ca cores. Todo o que contén son valores que OpenChamber aplica por si mesmo, na web, no escritorio e no móbil; un tema non leva CSS nin código.
+Un ficheiro de tema pode facer máis ca cores. Todo o que contén son valores que ling aplica por si mesmo, na web, no escritorio e no móbil; un tema non leva CSS nin código.
 
 ### Unha imaxe de fondo
 
@@ -78,9 +78,9 @@ A imaxe queda quieta detrás do chat mentres se abren e se pechan os paneis. `di
 
 ### Esquinas
 
-`"windowTint": "#18406080"` tingue de azul cun 50 % de opacidade a cabeceira, a barra lateral, a barra de iconas e os espazos entre paneis. Omite este campo para que OpenChamber escolla o ton automaticamente.
+`"windowTint": "#18406080"` tingue de azul cun 50 % de opacidade a cabeceira, a barra lateral, a barra de iconas e os espazos entre paneis. Omite este campo para que ling escolla o ton automaticamente.
 
-`"corners": 0` fai cadradas todas as esquinas, `1` mantén as esquinas propias de OpenChamber e `2` fainas o dobre de redondeadas.
+`"corners": 0` fai cadradas todas as esquinas, `1` mantén as esquinas propias de ling e `2` fainas o dobre de redondeadas.
 
 ### Partes
 
@@ -143,13 +143,13 @@ Un tema pode traer ata dous ficheiros de fonte (WOFF2, WOFF, TTF ou OTF, de ata 
 
 Pasan a ser as fontes da interface e do código, salvo que escolleses unha fonte en **Axustes → Aparencia**, que ten prioridade. Comproba que a licenza dunha fonte permite compartila antes de enviarlle o tema a outras persoas.
 
-Se unha opción parece non facer nada, revisa o seu nome e o seu valor: OpenChamber omite un valor que non pode usar e aplica o resto do tema.
+Se unha opción parece non facer nada, revisa o seu nome e o seu valor: ling omite un valor que non pode usar e aplica o resto do tema.
 
 ## Localización dos temas
 
-- macOS/Linux: `~/.config/openchamber/themes/`
+- macOS/Linux: `~/.config/ling/themes/`
 
-Este cartafol pertence á máquina na que se executa o teu servidor de OpenChamber. Se te conectas a un servidor remoto, garda alí os ficheiros. Un directorio de datos de OpenChamber personalizado usa o seu propio cartafol `themes`.
+Este cartafol pertence á máquina na que se executa o teu servidor de ling. Se te conectas a un servidor remoto, garda alí os ficheiros. Un directorio de datos de ling personalizado usa o seu propio cartafol `themes`.
 
 ## Referencia completa do formato JSON
 

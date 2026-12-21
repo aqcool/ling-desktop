@@ -89,7 +89,7 @@ const responseFor = (input: RequestInfo | URL, init?: RequestInit) => {
     id: sessionId, projectID: 'project', location: { directory: WORKTREE }, title: sessionId,
     time: { created: 1, updated: 1 }, cost: 0,
     tokens: { input: 0, output: 0, reasoning: 0, cache: { read: 0, write: 0 } },
-    metadata: { openchamber: sessionId === 'ses_btw'
+    metadata: { ling: sessionId === 'ses_btw'
       ? { kind: 'btw', originalSessionID: 'ses_feature' } : { btwSessionID: 'ses_btw' } },
   } });
   if (url.pathname.endsWith('/session')) return Response.json({ data: [] });
@@ -469,7 +469,7 @@ const setupBtwCompaction = () => {
   const parent: Session = {
     id: 'ses_feature', projectID: 'project', directory: WORKTREE, title: 'Main',
     model: { providerID: 'provider', id: 'old-model', variant: 'medium' },
-    metadata: { openchamber: { btwSessionID: 'ses_btw' } },
+    metadata: { ling: { btwSessionID: 'ses_btw' } },
     time: { created: 1, updated: 1 }, cost: 0,
     tokens: { input: 0, output: 0, reasoning: 0, cache: { read: 0, write: 0 } },
   };
@@ -477,7 +477,7 @@ const setupBtwCompaction = () => {
     session: [parent, {
       ...parent, id: 'ses_btw', title: 'BTW',
       model: { providerID: 'btw-provider', id: 'btw-model', variant: 'low' },
-      metadata: { openchamber: { kind: 'btw', originalSessionID: parent.id } },
+      metadata: { ling: { kind: 'btw', originalSessionID: parent.id } },
     }],
   });
   const selection = useSelectionStore.getState();

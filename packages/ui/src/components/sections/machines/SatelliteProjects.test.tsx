@@ -41,7 +41,7 @@ test('shows each kept project with its state, asks to sign in on the machine, an
     IS_REACT_ACT_ENVIRONMENT: true,
     fetch: async (input: string, init?: RequestInit) => {
       const url = new URL(input, browser.location.href);
-      if (init?.method === 'DELETE' && url.pathname === '/api/openchamber/nodes/0123456789ab/satellite') {
+      if (init?.method === 'DELETE' && url.pathname === '/api/ling/nodes/0123456789ab/satellite') {
         deletions.push(url.searchParams.get('identity') ?? '');
         return Response.json({ satellite: satellite.map((project) => project.identity === 'github.com/acme/app' ? { ...project, state: 'removing' } : project) });
       }

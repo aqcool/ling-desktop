@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
-import { PROCESS_TITLES, titleArg, titledExecutable } from '@openchamber/web/server/lib/process-title.js';
+import { PROCESS_TITLES, titleArg, titledExecutable } from '@ling/web/server/lib/process-title.js';
 import { createServiceConnection } from './client.mjs';
 import { buildServiceLaunchEnv, launchKeyFor } from './launch.mjs';
 import { INHERITED_DESCRIPTORS_ENV, listInheritableDescriptors } from './inherited-descriptors.mjs';
@@ -20,8 +20,8 @@ const RESTARTS_PER_WINDOW = 5;
 const BOOT_STATUS_TIMEOUT_MS = 1_500;
 
 export const serverServiceSwitch = (env = process.env) => {
-  if (env.OPENCHAMBER_DESKTOP_SERVICE === '0') return 'off';
-  return env.OPENCHAMBER_DESKTOP_SERVICE === '1' ? 'on' : 'default';
+  if (env.LING_DESKTOP_SERVICE === '0') return 'off';
+  return env.LING_DESKTOP_SERVICE === '1' ? 'on' : 'default';
 };
 
 export const isServerServiceEnabled = ({ env = process.env, packaged, platform = process.platform }) => {
@@ -49,7 +49,7 @@ export const resolveServiceEntry = (mainDirectory) => {
   return fs.existsSync(bundled) ? bundled : path.join(mainDirectory, 'server-service', 'service.mjs');
 };
 
-const MAC_NOTIFIER = path.join('OpenChamber Notifications.app', 'Contents', 'MacOS', 'OpenChamber Notifications');
+const MAC_NOTIFIER = path.join('ling Notifications.app', 'Contents', 'MacOS', 'ling Notifications');
 
 export const resolveNotifierPath = ({ packaged, resourcesPath, mainDirectory, platform = process.platform }) => {
   if (platform === 'darwin') {
@@ -57,7 +57,7 @@ export const resolveNotifierPath = ({ packaged, resourcesPath, mainDirectory, pl
       ? path.join(resourcesPath, '..', 'Helpers', MAC_NOTIFIER)
       : path.join(mainDirectory, 'resources', 'notifier-macos', MAC_NOTIFIER);
   }
-  const binary = platform === 'win32' ? 'openchamber-notifier.exe' : 'openchamber-notifier';
+  const binary = platform === 'win32' ? 'ling-notifier.exe' : 'ling-notifier';
   return packaged
     ? path.join(resourcesPath, 'notifier', binary)
     : path.join(mainDirectory, 'resources', 'notifier', binary);
@@ -161,6 +161,7 @@ export const createDesktopServerService = ({
   onSessionsNotifiedWithoutMain = () => {},
   updater,
   openSshForward = async () => null,
+  desktopComputer = async () => null,
   onPortChanged,
   onInstallChanged = () => {},
   onGaveUp,
@@ -198,6 +199,7 @@ export const createDesktopServerService = ({
         'updater.check': () => updater.check(),
         'updater.install': () => updater.install(),
         'updater.restart': () => updater.restart(),
+        'computer.request': desktopComputer,
         'sshForward.open': (params) => openSshForward(String(params?.hostId || '')),
       },
       onNotification,
@@ -226,7 +228,7 @@ export const createDesktopServerService = ({
       const now = Date.now();
       while (restarts.length && now - restarts[0] > RESTART_WINDOW_MS) restarts.shift();
       if (restarts.length >= RESTARTS_PER_WINDOW) {
-        log.warn('[service] the OpenChamber server keeps stopping; giving up');
+        log.warn('[service] the ling server keeps stopping; giving up');
         gate?.close();
         onGaveUp();
         return false;
@@ -242,7 +244,7 @@ export const createDesktopServerService = ({
       }
       try {
         const { info } = await connect();
-        log.info(`[service] reattached to the OpenChamber server (pid ${info.pid})`);
+        log.info(`[service] reattached to the ling server (pid ${info.pid})`);
         if (info.port !== port) {
           gate?.close();
           onPortChanged(info.port);
@@ -252,7 +254,7 @@ export const createDesktopServerService = ({
         gate = null;
         return true;
       } catch (error) {
-        log.warn('[service] could not restart the OpenChamber server:', error?.message || error);
+        log.warn('[service] could not restart the ling server:', error?.message || error);
       }
     }
     return false;
@@ -262,7 +264,7 @@ export const createDesktopServerService = ({
     if (connection !== current || ending) return;
     current = null;
     if (recovery) return;
-    log.warn('[service] lost the OpenChamber server; restarting it');
+    log.warn('[service] lost the ling server; restarting it');
     gate ??= createRequestGate(webRequest, port);
     recovery = recover().finally(() => {
       recovery = null;

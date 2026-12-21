@@ -1,5 +1,5 @@
 {
-  "name": "@openchamber/example-notification-webhook",
+  "name": "@ling/example-notification-webhook",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -36,6 +36,6 @@
     }
   },
   "dependencies": {
-    "@openchamber/sdk": "workspace:*"
+    "@ling/sdk": "workspace:*"
   }
 }

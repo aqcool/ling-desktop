@@ -2,14 +2,14 @@ import {
   GUEST_REQUEST_RESPONSE_MAX,
   GUEST_SERVICE_BYTES_MAX,
   GUEST_SERVICE_BYTES_TIMEOUT_MS,
-  OPENCHAMBER_LOCALE_HEADER,
-} from '@openchamber/sdk';
+  LING_LOCALE_HEADER,
+} from '@ling/sdk';
 import {
   decodeServiceTransfer,
   encodeServiceTransfer,
   SERVICE_TRANSFER_HEAD_MAX,
   serviceTransferRequestHeadSchema,
-} from '@openchamber/sdk/schemas';
+} from '@ling/sdk/schemas';
 
 import type { Application, Request, Response } from '../shared/http-contracts.js';
 import type { findInstalledGuest } from './catalog.js';
@@ -24,7 +24,7 @@ export const sendServiceRequestFailure = (res: Response, error: GuestServiceErro
 
 export const withRequesterLocale = (req: Request, headers: Record<string, string> | undefined) => {
   const { locale } = req.query;
-  return isString(locale) ? { ...headers, [OPENCHAMBER_LOCALE_HEADER]: locale } : headers;
+  return isString(locale) ? { ...headers, [LING_LOCALE_HEADER]: locale } : headers;
 };
 
 export const registerGuestServiceTransferRoute = (app: Application, {

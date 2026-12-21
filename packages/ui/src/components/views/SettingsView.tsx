@@ -6,7 +6,7 @@ import {
   getEffectiveShortcutCombo,
 } from '@/lib/shortcuts';
 import { useUIStore } from '@/stores/useUIStore';
-import { accountsAvailableIn, useOpenChamberAccountStore } from '@/stores/useOpenChamberAccountStore';
+import { accountsAvailableIn, useLingAccountStore } from '@/stores/useLingAccountStore';
 import { useConfigStore } from '@/stores/useConfigStore';
 import { useSettingsDirectory } from '@/hooks/useSettingsDirectory';
 import { settingsTargetArea, useSettingsTarget } from '@/lib/settings/machine-target';
@@ -21,7 +21,7 @@ import { openMcpSearchResult } from './settingsMcpSearchResult';
 import { getSettingsSnippetsStore } from '@/stores/useSnippetsStore';
 import { projectSettingsTabForSearchTarget, useProjectSettingsTabStore } from '@/components/sections/projects/projectSettingsTabs';
 import { openSettingsTabFor } from './openSettingsTabFor';
-import { useVoiceDetail, useVoiceTab } from '@/components/sections/openchamber/voiceSettingsTabs';
+import { useVoiceDetail, useVoiceTab } from '@/components/sections/ling/voiceSettingsTabs';
 import { useSkillsStore } from '@/stores/useSkillsStore';
 import { Tooltip, TooltipTrigger } from '@/components/ui/tooltip';
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
@@ -54,12 +54,12 @@ import { AccountPage } from '@/components/sections/account/AccountPage';
 import { useSettingsRuntimeContext } from '@/hooks/useSettingsRuntimeContext';
 import { RoutingPage } from '@/components/sections/routing/RoutingPage';
 import { ExtensionsPage } from '@/components/sections/extensions/ExtensionsPage';
-import type { OpenChamberSection } from '@/components/sections/openchamber/types';
-import { OpenChamberPage } from '@/components/sections/openchamber/OpenChamberPage';
+import type { LingSection } from '@/components/sections/ling/types';
+import { LingPage } from '@/components/sections/ling/LingPage';
 import { useSettingsSearchAvailability } from '@/lib/settings/search-availability';
-import { AboutSettings } from '@/components/sections/openchamber/AboutSettings';
+import { AboutSettings } from '@/components/sections/ling/AboutSettings';
 import { SettingsPageLayout } from '@/components/sections/shared/SettingsPageLayout';
-import { SettingsScrollbarTopClearanceContext } from '@/components/sections/shared/settingsScrollbarClearance';
+import { SettingsLayoutContext } from '@/components/sections/shared/settingsLayoutContext';
 import {
   SETTINGS_SECTION_TITLE_CLASS,
   SettingsAvailabilityProvider,
@@ -67,6 +67,8 @@ import {
 } from '@/components/sections/shared/SettingsSection';
 import { useDeviceInfo } from '@/lib/device';
 import { isDesktopShell } from '@/lib/desktop';
+import { WindowsWindowControls } from '@/components/desktop/WindowsWindowControls';
+import { useDesktopWindowControlsLayout } from '@/hooks/useDesktopWindowControlsLayout';
 import { useI18n } from '@/lib/i18n';
 import { Icon } from "@/components/icon/Icon";
 import { McpIcon } from '@/components/icons/McpIcon';
@@ -160,7 +162,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onClose, forceMobile
   const isSettingsDialogOpen = useUIStore((state) => state.isSettingsDialogOpen);
   const setSettingsPage = useUIStore((state) => state.setSettingsPage);
   const openSettingsShortcutOverride = useUIStore((state) => state.shortcutOverrides.open_settings);
-  const accountPageClosed = useOpenChamberAccountStore((state) => state.status !== null && !accountsAvailableIn(state.status));
+  const accountPageClosed = useLingAccountStore((state) => state.status !== null && !accountsAvailableIn(state.status));
   const requestedSlug = resolveSettingsSlug(settingsPageRaw);
   const accountFallback = requestedSlug === 'account' && accountPageClosed;
   const settingsSlug = accountFallback ? (isMobile ? 'home' : 'general') : requestedSlug;
@@ -189,6 +191,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onClose, forceMobile
     return isDesktopShell();
   }, []);
   const runtimeCtx = useSettingsRuntimeContext(isDesktopApp, isMobile);
+  const fullPage = !isMobile && !runtimeCtx.isVSCode;
+  const { usesFramelessChrome, side } = useDesktopWindowControlsLayout();
 
   const visiblePages = React.useMemo(() => {
     const allowedPages = visiblePageSlugs ? new Set<SettingsPageSlug>(visiblePageSlugs) : null;
@@ -272,7 +276,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onClose, forceMobile
     ? `settings-nav:${getRuntimeKey()}${navSearch ? `:search:${navSearch}` : ''}`
     : null;
 
-  const openChamberSectionBySlug: Partial<Record<SettingsPageSlug, OpenChamberSection>> = React.useMemo(() => ({
+  const lingSectionBySlug: Partial<Record<SettingsPageSlug, LingSection>> = React.useMemo(() => ({
     general: 'general',
     appearance: 'visual',
     chat: 'chat',
@@ -408,7 +412,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onClose, forceMobile
     }
     if (result.id === 'plugins.create') {
       window.setTimeout(() => {
-        window.dispatchEvent(new CustomEvent('openchamber:settings-open-plugin-add'));
+        window.dispatchEvent(new CustomEvent('ling:settings-open-plugin-add'));
       }, 50);
     }
   }, [confirmReplacement, isMobile, openPage, prepareSettingsSearchTarget]);
@@ -592,14 +596,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onClose, forceMobile
       case 'voice':
       case 'tunnel':
       case 'isolated-spaces': {
-        const section = openChamberSectionBySlug[slug] ?? 'visual';
-        return <OpenChamberPage section={section} />;
+        const section = lingSectionBySlug[slug] ?? 'visual';
+        return <LingPage section={section} />;
       }
       case 'home':
       default:
         return null;
     }
-  }, [openChamberSectionBySlug, renderUnavailable, runtimeCtx, t]);
+  }, [lingSectionBySlug, renderUnavailable, runtimeCtx, t]);
 
   React.useEffect(() => {
     if (!isMobile) {
@@ -742,10 +746,25 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onClose, forceMobile
 
     return (
       <div className="flex h-full flex-col overflow-hidden">
-        <div className={isMobile ? 'px-2 pt-1' : 'px-4 pt-3'}>
-          <div className={isMobile
-            ? 'flex h-9 items-center gap-2 border-b border-edge-muted px-2.5 text-muted-foreground'
-            : 'oc-surface-elevated oc-raised oc-field flex h-7 items-center gap-1.5 rounded-md bg-[var(--surface-elevated)] ps-2 pe-1 text-muted-foreground'}
+        {fullPage && onClose && (
+          <button
+            type="button"
+            onClick={onClose}
+            className="mx-2 flex h-8 shrink-0 items-center gap-2 rounded-lg px-2 typography-ui-label font-medium text-foreground hover:bg-interactive-hover focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <Icon name="arrow-left" className="size-4 rtl:rotate-180" />
+            {t('settings.view.actions.backToApp')}
+          </button>
+        )}
+        <div className={fullPage ? 'px-2 pt-4' : isMobile ? 'px-2 pt-1' : 'px-4 pt-3'}>
+          <div className={cn(
+            'flex items-center text-muted-foreground',
+            fullPage
+              ? 'h-8 gap-2 rounded-full border border-edge ps-3 pe-2 focus-within:border-ring'
+              : isMobile
+                ? 'h-9 gap-2 border-b border-edge-muted px-2.5'
+                : 'oc-surface-elevated oc-raised oc-field h-7 gap-1.5 rounded-md bg-[var(--surface-elevated)] ps-2 pe-1',
+          )}
           >
             <Icon name="search" className="size-3.5 shrink-0" />
             <input
@@ -771,7 +790,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onClose, forceMobile
         </div>
 
         <ScrollableOverlay memoryKey={navMemoryKey} outerClassName="flex-1 min-h-0" disableHorizontal>
-          <div className="flex flex-col gap-0.5 px-4 pt-4 pb-2">
+          <div className={cn('flex flex-col gap-0.5 pb-2', fullPage ? 'px-2 pt-3' : 'px-4 pt-4')}>
             {hasSearchQuery ? (
               settingsSearchResults.length > 0 ? (() => {
                 let resultIndex = 0;
@@ -849,6 +868,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onClose, forceMobile
                             aria-current={selected ? 'page' : undefined}
                             className={cn(
                               'flex h-11 w-full items-center gap-2.5 rounded-md px-3 overflow-hidden sm:h-8 sm:gap-2 sm:px-2',
+                              fullPage && 'rounded-lg',
                               selected
                                 ? 'oc-selected text-foreground'
                                 : 'text-foreground hover:bg-interactive-hover'
@@ -923,11 +943,11 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onClose, forceMobile
       return null;
     }
 
-    const scrollbarTopClearance = onClose ? SETTINGS_CLOSE_BUTTON_CLEARANCE : 0;
+    const scrollbarTopClearance = onClose && !fullPage ? SETTINGS_CLOSE_BUTTON_CLEARANCE : 0;
     const content = (
-      <SettingsScrollbarTopClearanceContext.Provider value={scrollbarTopClearance}>
+      <SettingsLayoutContext.Provider value={{ fullPage, scrollbarTopClearance }}>
         <ErrorBoundary>{renderPageContent(settingsSlug)}</ErrorBoundary>
-      </SettingsScrollbarTopClearanceContext.Provider>
+      </SettingsLayoutContext.Provider>
     );
 
     if (activePageMeta.kind === 'split') {
@@ -954,7 +974,12 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onClose, forceMobile
     <SettingsAvailabilityProvider value={searchAvailabilityCtx}>
     <SettingsTargetSelectionProvider>
     {snippetDialog}
-    <div ref={containerRef} data-settings-view="true" className={cn('relative flex h-full min-h-0 flex-col overflow-hidden bg-background')}>
+    <div ref={containerRef} data-settings-view="true" className={cn('relative flex h-full min-h-0 flex-col overflow-hidden', !fullPage && 'bg-background')}>
+      {fullPage && isDesktopApp && (
+        <div dir="ltr" className={cn('app-region-drag absolute inset-x-0 top-0 z-30 flex h-[var(--oc-header-height)] items-center', side === 'right' && 'justify-end')}>
+          <WindowsWindowControls visible={usesFramelessChrome} position={side} />
+        </div>
+      )}
       {isMobile ? (
         <div
           className={cn(
@@ -997,22 +1022,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onClose, forceMobile
             </button>
           )}
         </div>
-      ) : (
-        <>
-          {showBackButton && (
-            <div className={cn('absolute inset-s-3 z-50', isWindowed ? 'top-2' : 'top-3')}>
-              <button
-                type="button"
-                onClick={handleBack}
-                aria-label={t('settings.view.actions.back')}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg p-2 text-muted-foreground hover:text-foreground hover:bg-interactive-hover/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <Icon name="arrow-left-s" className="h-5 w-5" />
-              </button>
-            </div>
-          )}
-
-      {onClose && (
+      ) : !fullPage && onClose && (
         <div className={cn('absolute inset-e-0.5 z-50', isWindowed ? 'top-0.5' : 'top-1')}>
           <button
             type="button"
@@ -1025,33 +1035,32 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onClose, forceMobile
           </button>
         </div>
       )}
-        </>
-      )}
 
       <div className="flex flex-1 min-h-0 overflow-hidden">
         {isMobile ? (
           mobileStage === 'nav' ? renderMobileStage() : withMachineTarget(renderMobileStage())
         ) : (
           <>
-            <div
+            <nav
+              aria-label={t('settings.view.home.title')}
               className={cn(
-                'relative flex h-full min-h-0 w-36 min-w-36 flex-col overflow-hidden border-e sm:w-64 sm:min-w-64',
-                isDesktopApp
-                  ? 'bg-sidebar'
-                  : runtimeCtx.isVSCode
-                    ? 'bg-background'
-                    : 'bg-sidebar',
+                'relative flex h-full min-h-0 shrink-0 flex-col overflow-hidden',
+                fullPage
+                  ? 'w-[clamp(12rem,22vw,18rem)] pt-[var(--oc-header-height,2.75rem)]'
+                  : 'w-36 border-e bg-background sm:w-64',
               )}
-              style={{
-                borderColor: 'var(--interactive-border)',
-              }}
+              style={{ borderColor: 'var(--interactive-border)' }}
             >
               <ErrorBoundary>
                 {renderSettingsNav()}
               </ErrorBoundary>
-            </div>
+            </nav>
 
-            <div className="flex-1 overflow-hidden bg-background">
+            <div className={cn(
+              'min-w-0 flex-1 overflow-hidden bg-background',
+              fullPage && 'oc-workspace-panel m-[3px] border border-edge-muted shadow-sm',
+              fullPage && isDesktopApp && 'pt-[var(--oc-header-height,2.75rem)]',
+            )}>
               {withMachineTarget(renderDesktopContent())}
             </div>
           </>

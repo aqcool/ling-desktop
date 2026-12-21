@@ -25,8 +25,8 @@ const { buildMainWindowOptions, buildRendererAdditionalArguments, buildWindowChr
 const { readContextWindowState } = await import('./context-window.mjs');
 
 const originalPlatform = process.platform;
-const originalDataDir = process.env.OPENCHAMBER_DATA_DIR;
-const originalTransparency = process.env.OPENCHAMBER_TRANSPARENT_WINDOW;
+const originalDataDir = process.env.LING_DATA_DIR;
+const originalTransparency = process.env.LING_TRANSPARENT_WINDOW;
 let dataDir;
 
 const setPlatform = (platform) => {
@@ -48,9 +48,9 @@ test.each(['darwin', 'win32'])('opaque %s windows start without blur but can ena
     expect(options.backgroundColor).toBe('#000000');
     expect(options.vibrancy).toBeUndefined();
     expect(options.backgroundMaterial).toBeUndefined();
-    expect(options.webPreferences.additionalArguments).toContain('--openchamber-window-transparency=0');
+    expect(options.webPreferences.additionalArguments).toContain('--ling-window-transparency=0');
     writeSettings({});
-    expect(mainWindowOptions().webPreferences.additionalArguments).toContain('--openchamber-window-transparency=1');
+    expect(mainWindowOptions().webPreferences.additionalArguments).toContain('--ling-window-transparency=1');
   } finally {
     version.mockRestore();
   }
@@ -58,20 +58,20 @@ test.each(['darwin', 'win32'])('opaque %s windows start without blur but can ena
 
 beforeAll(() => {
   dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'oc-early-startup-'));
-  process.env.OPENCHAMBER_DATA_DIR = dataDir;
+  process.env.LING_DATA_DIR = dataDir;
 });
 
 afterEach(() => {
   displays = [{ workArea }];
   setPlatform(originalPlatform);
   fs.rmSync(path.join(dataDir, 'settings.json'), { force: true });
-  if (originalTransparency === undefined) delete process.env.OPENCHAMBER_TRANSPARENT_WINDOW;
-  else process.env.OPENCHAMBER_TRANSPARENT_WINDOW = originalTransparency;
+  if (originalTransparency === undefined) delete process.env.LING_TRANSPARENT_WINDOW;
+  else process.env.LING_TRANSPARENT_WINDOW = originalTransparency;
 });
 
 afterAll(() => {
-  if (originalDataDir === undefined) delete process.env.OPENCHAMBER_DATA_DIR;
-  else process.env.OPENCHAMBER_DATA_DIR = originalDataDir;
+  if (originalDataDir === undefined) delete process.env.LING_DATA_DIR;
+  else process.env.LING_DATA_DIR = originalDataDir;
   fs.rmSync(dataDir, { recursive: true, force: true });
 });
 
@@ -112,7 +112,7 @@ test.each([
     const options = mainWindowOptions();
     expect(options.backgroundMaterial).toBe(supported ? 'acrylic' : undefined);
     expect(options.backgroundColor).toBe(supported ? '#00000000' : '#000000');
-    expect(options.webPreferences.additionalArguments.includes('--openchamber-acrylic=1')).toBe(supported);
+    expect(options.webPreferences.additionalArguments.includes('--ling-acrylic=1')).toBe(supported);
     expect(options.transparent).toBe(false);
   } finally {
     version.mockRestore();
@@ -138,10 +138,10 @@ test.each([
 ])('window and renderer agree on native transparency for %s with native frame %s and opt-in %s', (platform, nativeFrame, requested, expected) => {
   setPlatform(platform);
   writeSettings({ desktopLinuxNativeFrame: nativeFrame });
-  process.env.OPENCHAMBER_TRANSPARENT_WINDOW = requested;
+  process.env.LING_TRANSPARENT_WINDOW = requested;
   expect(mainWindowOptions().transparent).toBe(expected);
   expect(buildWindowChromeOptions().transparent).toBe(expected);
-  expect(buildRendererAdditionalArguments()).toContain(`--openchamber-transparent-window=${expected ? '1' : '0'}`);
+  expect(buildRendererAdditionalArguments()).toContain(`--ling-transparent-window=${expected ? '1' : '0'}`);
   if (expected) expect(resolveSplashBackgroundColor()).toBe('#00000000');
 });
 

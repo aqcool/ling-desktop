@@ -192,12 +192,12 @@ async function assertHintFits(client, url) {
 
 let chrome;
 try {
-  chrome = resolveChrome(process.env.OPENCHAMBER_TEST_CHROME);
+  chrome = resolveChrome(process.env.LING_TEST_CHROME);
 } catch (error) {
-  if (process.env.OPENCHAMBER_TEST_CHROME) throw error;
+  if (process.env.LING_TEST_CHROME) throw error;
 }
 test('a paused goal row shows the whole hint and Resume on a 360-390 px phone, and its token count on a wide row, in every locale and a wide font', {
-  skip: !chrome && 'Set OPENCHAMBER_TEST_CHROME to run the browser regression', timeout: 480_000,
+  skip: !chrome && 'Set LING_TEST_CHROME to run the browser regression', timeout: 480_000,
 }, async () => {
   const fixture = await createGoalRowFixture();
   let browser;

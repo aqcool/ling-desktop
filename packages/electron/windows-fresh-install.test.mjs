@@ -14,8 +14,8 @@ const ACCESS_VIOLATION = 0xC0000005;
 // unloads at the end, after everything is installed. The files and shortcuts
 // below tell whether the install got that far.
 const FINISHED = [0, 0xC0000421];
-const NAME = 'openchamber-fresh-install-test';
-const PRODUCT = 'OpenChamber Fresh Install Test';
+const NAME = 'ling-fresh-install-test';
+const PRODUCT = 'Ling Fresh Install Test';
 const ELECTRON_DIR = import.meta.dirname;
 const IMAGE_OPTIONS = 'HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Image File Execution Options';
 const REGISTRY_VIEWS = ['/reg:32', '/reg:64'];
@@ -35,7 +35,7 @@ const buildInstaller = async (name, include) => {
   fs.mkdirSync(path.join(appDir, 'resources'), { recursive: true });
   fs.copyFileSync(process.execPath, path.join(appDir, `${PRODUCT}.exe`));
   fs.writeFileSync(path.join(appDir, 'resources', 'app.txt'), name);
-  fs.writeFileSync(path.join(projectDir, 'package.json'), JSON.stringify({ name: NAME, version: '1.0.0', description: PRODUCT, author: 'OpenChamber', main: 'index.js' }));
+  fs.writeFileSync(path.join(projectDir, 'package.json'), JSON.stringify({ name: NAME, version: '1.0.0', description: PRODUCT, author: 'Ling', main: 'index.js' }));
   const { nsis } = JSON.parse(fs.readFileSync(path.join(ELECTRON_DIR, 'package.json'), 'utf8')).build;
   await build({
     projectDir,
@@ -43,7 +43,7 @@ const buildInstaller = async (name, include) => {
     targets: Platform.WINDOWS.createTarget('nsis', Arch[process.arch]),
     publish: 'never',
     config: {
-      appId: 'dev.openchamber.freshinstalltest',
+      appId: 'com.aqcool.ling.freshinstalltest',
       productName: PRODUCT,
       electronVersion: require('electron/package.json').version,
       directories: { output: outDir },

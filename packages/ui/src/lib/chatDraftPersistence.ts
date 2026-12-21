@@ -25,7 +25,7 @@ type PersistedChatDraftEnvelope = {
   drafts: Record<string, PersistedChatDraft>;
 };
 
-export const CHAT_DRAFTS_STORAGE_KEY = 'openchamber.chatDrafts.v2';
+export const CHAT_DRAFTS_STORAGE_KEY = 'ling.chatDrafts.v2';
 const MAX_DRAFTS = 50;
 const storage = getDeferredSafeStorage();
 const deletionListeners = new Set<(identity: ChatDraftIdentity) => void>();

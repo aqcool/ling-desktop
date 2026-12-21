@@ -116,7 +116,7 @@ export async function calibrate(call) {
 }
 
 function snapshot() {
-  return { ...window.__openchamberSyncPerformance?.getSnapshot(), flushes: window.__nshFlushes ?? 0,
+  return { ...window.__lingSyncPerformance?.getSnapshot(), flushes: window.__nshFlushes ?? 0,
     approvalScans: window.__nshApprovals ?? 0,
     chatCommits: window.__nsh_chat ?? 0, sidebarCommits: window.__nsh_sidebar ?? 0, leadCommits: window.__nsh_lead ?? 0,
     partCopies: window.__nshPartCopies ?? 0, discardedCopies: window.__nshDiscardedCopies ?? 0,
@@ -187,7 +187,7 @@ export function hottest(profile, dist) {
     const { url, lineNumber, columnNumber, functionName } = node.callFrame
     const asset = basename(url)
     let label = ['(idle)', '(program)', '(garbage collector)'].includes(functionName) ? functionName : 'native/unknown'
-    if (/^openchamber-ui:\/\/app\/assets\/[\w.-]+\.js$/.test(url)) {
+    if (/^ling-ui:\/\/app\/assets\/[\w.-]+\.js$/.test(url)) {
       if (!maps.has(asset)) {
         try { maps.set(asset, new SourceMap(JSON.parse(readFileSync(join(dist, 'assets', `${asset}.map`), 'utf8')))) }
         catch { maps.set(asset, null) }

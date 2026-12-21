@@ -9,7 +9,7 @@ describe('desktop selection clipboard', () => {
 
   test('is absent where the preload exposes no native clipboard', () => {
     globalThis.window = Object.assign(Object.create(null), {
-      __OPENCHAMBER_DESKTOP__: { invoke: async () => null },
+      __LING_DESKTOP__: { invoke: async () => null },
     });
     expect(createDesktopClipboardAPI()).toBeUndefined();
   });
@@ -17,7 +17,7 @@ describe('desktop selection clipboard', () => {
   test('forwards the local Linux clipboard bridge', async () => {
     const calls: Array<{ command: string; text: string }> = [];
     globalThis.window = Object.assign(Object.create(null), {
-      __OPENCHAMBER_DESKTOP__: {
+      __LING_DESKTOP__: {
         clipboard: {
           readSelection: async () => 'primary text',
           writeSelection: async (text: string) => { calls.push({ command: 'selection', text }); return true; },
@@ -52,10 +52,10 @@ describe('desktop local origin', () => {
     Object.defineProperty(globalThis, 'window', {
       configurable: true,
       value: {
-        location: { origin: 'openchamber-ui://app' },
-        __OPENCHAMBER_ELECTRON__: options.electron ? { runtime: 'electron' } : undefined,
-        __OPENCHAMBER_LOCAL_ORIGIN__: options.localOrigin,
-        __OPENCHAMBER_API_BASE_URL__: options.apiBaseUrl,
+        location: { origin: 'ling-ui://app' },
+        __LING_ELECTRON__: options.electron ? { runtime: 'electron' } : undefined,
+        __LING_LOCAL_ORIGIN__: options.localOrigin,
+        __LING_API_BASE_URL__: options.apiBaseUrl,
       },
     });
   };
@@ -94,11 +94,11 @@ describe('pending desktop session links', () => {
     Object.defineProperty(globalThis, 'window', {
       configurable: true,
       value: {
-        location: { origin: 'openchamber-ui://app' },
-        __OPENCHAMBER_ELECTRON__: { runtime: 'electron' },
-        __OPENCHAMBER_LOCAL_ORIGIN__: 'http://127.0.0.1:51761',
-        __OPENCHAMBER_API_BASE_URL__: 'http://127.0.0.1:51761',
-        __OPENCHAMBER_DESKTOP__: { invoke: async () => pending },
+        location: { origin: 'ling-ui://app' },
+        __LING_ELECTRON__: { runtime: 'electron' },
+        __LING_LOCAL_ORIGIN__: 'http://127.0.0.1:51761',
+        __LING_API_BASE_URL__: 'http://127.0.0.1:51761',
+        __LING_DESKTOP__: { invoke: async () => pending },
       },
     });
   };
@@ -132,11 +132,11 @@ describe('opening a session in its owning host window', () => {
     Object.defineProperty(globalThis, 'window', {
       configurable: true,
       value: {
-        location: { origin: 'openchamber-ui://app' },
-        __OPENCHAMBER_ELECTRON__: { runtime: 'electron' },
-        __OPENCHAMBER_LOCAL_ORIGIN__: 'http://127.0.0.1:51761',
-        __OPENCHAMBER_API_BASE_URL__: 'http://127.0.0.1:51761',
-        __OPENCHAMBER_DESKTOP__: {
+        location: { origin: 'ling-ui://app' },
+        __LING_ELECTRON__: { runtime: 'electron' },
+        __LING_LOCAL_ORIGIN__: 'http://127.0.0.1:51761',
+        __LING_API_BASE_URL__: 'http://127.0.0.1:51761',
+        __LING_DESKTOP__: {
           invoke: async (command: string, args: Record<string, string>) => {
             calls.push({ command, args });
             return { opened: true };

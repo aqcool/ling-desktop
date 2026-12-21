@@ -54,14 +54,14 @@ const hasErrorDetails = (value: unknown): value is { code?: unknown; message?: u
 const WINDOWS_PROGRAM_DATA = 'C:\\ProgramData';
 
 export const policyFilePaths = ({ platform = process.platform, env = process.env }: Pick<EnterprisePolicyOptions, 'platform' | 'env'> = {}) => {
-  if (platform === 'darwin') return ['/Library/Application Support/OpenChamber/policy.json'];
+  if (platform === 'darwin') return ['/Library/Application Support/Ling/policy.json'];
   if (platform === 'win32') {
-    const fixed = path.win32.join(WINDOWS_PROGRAM_DATA, 'OpenChamber', 'policy.json');
+    const fixed = path.win32.join(WINDOWS_PROGRAM_DATA, 'Ling', 'policy.json');
     const programData = (env.ProgramData ?? '').trim();
-    const fromEnv = programData ? path.win32.join(programData, 'OpenChamber', 'policy.json') : null;
+    const fromEnv = programData ? path.win32.join(programData, 'Ling', 'policy.json') : null;
     return fromEnv && fromEnv.toLowerCase() !== fixed.toLowerCase() ? [fixed, fromEnv] : [fixed];
   }
-  return ['/etc/openchamber/policy.json'];
+  return ['/etc/ling/policy.json'];
 };
 
 const optionalText = z.string().trim().transform((value) => value || undefined).optional();
@@ -235,31 +235,31 @@ export const readEnterprisePolicy = (options: EnterprisePolicyOptions = {}): Ent
 
   const fromFile = file.status === 'ok' ? file.policy : null;
   const fileGoverns = fromFile?.enterpriseMode === true;
-  const enterpriseMode = fileGoverns || envFlag(env, 'OPENCHAMBER_ENTERPRISE_MODE');
+  const enterpriseMode = fileGoverns || envFlag(env, 'LING_ENTERPRISE_MODE');
 
-  const envJevUrl = fileGoverns ? null : envString(env, 'OPENCHAMBER_JEV_URL');
+  const envJevUrl = fileGoverns ? null : envString(env, 'LING_JEV_URL');
   const jev = fromFile?.jev
     ?? (envJevUrl
       ? {
         url: envJevUrl,
-        model: envString(env, 'OPENCHAMBER_JEV_MODEL'),
-        apiKey: envString(env, 'OPENCHAMBER_JEV_API_KEY'),
-        format: envString(env, 'OPENCHAMBER_JEV_FORMAT'),
+        model: envString(env, 'LING_JEV_MODEL'),
+        apiKey: envString(env, 'LING_JEV_API_KEY'),
+        format: envString(env, 'LING_JEV_FORMAT'),
       }
       : null);
-  const relayUrl = fromFile?.relayUrl ?? (fileGoverns ? null : envString(env, 'OPENCHAMBER_RELAY_URL'));
+  const relayUrl = fromFile?.relayUrl ?? (fileGoverns ? null : envString(env, 'LING_RELAY_URL'));
   const allowNetworkAccess = fromFile?.allowNetworkAccess
-    ?? (fileGoverns ? false : envFlag(env, 'OPENCHAMBER_ALLOW_NETWORK_ACCESS'));
+    ?? (fileGoverns ? false : envFlag(env, 'LING_ALLOW_NETWORK_ACCESS'));
   const allowWebhooks = fromFile?.allowWebhooks
-    ?? (fileGoverns ? false : envFlag(env, 'OPENCHAMBER_ALLOW_WEBHOOKS'));
+    ?? (fileGoverns ? false : envFlag(env, 'LING_ALLOW_WEBHOOKS'));
   const remoteMachines = fromFile?.remoteMachines
-    ?? (fileGoverns ? false : !enterpriseMode || envFlag(env, 'OPENCHAMBER_ALLOW_REMOTE_MACHINES'));
+    ?? (fileGoverns ? false : !enterpriseMode || envFlag(env, 'LING_ALLOW_REMOTE_MACHINES'));
   const remoteMachineFiles = remoteMachines && (fromFile?.remoteMachineFiles
-    ?? (fileGoverns ? false : !enterpriseMode || envFlag(env, 'OPENCHAMBER_ALLOW_REMOTE_MACHINE_FILES')));
+    ?? (fileGoverns ? false : !enterpriseMode || envFlag(env, 'LING_ALLOW_REMOTE_MACHINE_FILES')));
   const allowedExtensions = fromFile?.allowedExtensions
-    ?? (fileGoverns ? [] : envList(env, 'OPENCHAMBER_ALLOWED_EXTENSIONS'));
+    ?? (fileGoverns ? [] : envList(env, 'LING_ALLOWED_EXTENSIONS'));
   const allowLocalExtensions = fromFile?.allowLocalExtensions
-    ?? (fileGoverns ? false : envFlag(env, 'OPENCHAMBER_ALLOW_LOCAL_EXTENSIONS'));
+    ?? (fileGoverns ? false : envFlag(env, 'LING_ALLOW_LOCAL_EXTENSIONS'));
 
   return {
     enterpriseMode,
@@ -280,8 +280,8 @@ export const readEnterprisePolicy = (options: EnterprisePolicyOptions = {}): Ent
     permissionModes: fromFile?.permissionModes ?? null,
     permissionDefaultMode: fromFile?.permissionDefaultMode ?? null,
     workflows: fromFile?.workflows ?? NO_WORKFLOW_POLICY,
-    accountSync: fromFile?.accountSync ?? (fileGoverns ? false : enterpriseMode ? envFlag(env, 'OPENCHAMBER_ALLOW_ACCOUNT_SYNC') : true),
-    accountSyncSecrets: fromFile?.accountSyncSecrets ?? (fileGoverns ? false : enterpriseMode ? envFlag(env, 'OPENCHAMBER_ALLOW_ACCOUNT_SYNC_SECRETS') : true),
+    accountSync: fromFile?.accountSync ?? (fileGoverns ? false : enterpriseMode ? envFlag(env, 'LING_ALLOW_ACCOUNT_SYNC') : true),
+    accountSyncSecrets: fromFile?.accountSyncSecrets ?? (fileGoverns ? false : enterpriseMode ? envFlag(env, 'LING_ALLOW_ACCOUNT_SYNC_SECRETS') : true),
   };
 };
 
@@ -347,7 +347,7 @@ export const REMOTE_MACHINE_FILES_BLOCKED_ERROR = 'The administrator turned off 
 export const REMOTE_MACHINES_BLOCKED_ERROR = 'The administrator turned off other machines for this computer: it does not connect to other ling servers and they do not connect to it as a hub.';
 
 export const NETWORK_ACCESS_BLOCKED_ERROR = 'Enterprise mode keeps ling on this machine: it does not listen on a network address. '
-  + 'An administrator can allow it with "allowNetworkAccess": true in the policy file, or OPENCHAMBER_ALLOW_NETWORK_ACCESS=1 where the environment turns enterprise mode on.';
+  + 'An administrator can allow it with "allowNetworkAccess": true in the policy file, or LING_ALLOW_NETWORK_ACCESS=1 where the environment turns enterprise mode on.';
 
 export const publicEnterprisePolicy = (options?: EnterprisePolicyOptions): PublicEnterprisePolicy => {
   const policy = readEnterprisePolicy(options);

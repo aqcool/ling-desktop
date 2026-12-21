@@ -134,7 +134,7 @@ const MAX_EMAIL_UNAVAILABLE_CACHE = 64;
 const EMAIL_UNAVAILABLE_TTL_MS = 15 * 60 * 1000;
 
 const cacheIdentityOf = (octokit: Octokit): string => {
-  const candidate = 'openChamberCacheIdentity' in octokit ? octokit.openChamberCacheIdentity : null;
+  const candidate = 'lingCacheIdentity' in octokit ? octokit.lingCacheIdentity : null;
   return isProviderString(candidate) ? candidate : '';
 };
 
@@ -375,7 +375,7 @@ export function createGitHubAccounts({ createOctokit, events, fetch: fetchImpl, 
     startDeviceFlow: async ({ instance }: Instance) => {
       if (instance !== GITHUB_COM) throw responseError(400, { error: 'GitHub device flow is only available for github.com', status: 'invalid-client' });
       const clientId = getGitHubClientId();
-      if (!clientId) throw responseError(400, { error: 'GitHub OAuth client not configured. Set OPENCHAMBER_GITHUB_CLIENT_ID.' });
+      if (!clientId) throw responseError(400, { error: 'GitHub OAuth client not configured. Set LING_GITHUB_CLIENT_ID.' });
       const scope = getGitHubScopes();
       const payload = await startDeviceFlow({ clientId, scope, fetch: fetchImpl, timeoutMs });
       const result: DeviceGrantResult = {

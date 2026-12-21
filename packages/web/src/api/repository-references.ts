@@ -8,9 +8,9 @@ import type {
   RepositoryReferenceReview,
   RepositoryReferencesAcrossResult,
   SourceControlReadContext,
-} from '@openchamber/ui/lib/api/types';
-import type { ChangeRequestReviewStateResult } from '@openchamber/ui/lib/source-control/types';
-import type { RuntimeFetchOptions } from '@openchamber/ui/lib/runtime-fetch';
+} from '@ling/ui/lib/api/types';
+import type { ChangeRequestReviewStateResult } from '@ling/ui/lib/source-control/types';
+import type { RuntimeFetchOptions } from '@ling/ui/lib/runtime-fetch';
 import { z } from 'zod';
 import { providerPath } from './source-control-providers';
 import { parseSourceReferenceLinks } from './source-reference-link';

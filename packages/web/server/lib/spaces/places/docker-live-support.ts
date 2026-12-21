@@ -16,8 +16,8 @@ import { SPACE_BASE_IMAGE, createDockerPlace } from './docker.js';
 import { parseInspectOutput } from './docker-wire.js';
 import { createSshConnections } from './ssh-connections.js';
 
-export const LIVE_DOCKER_ENABLED = process.env.OPENCHAMBER_TEST_DOCKER === '1';
-const LIVE_DOCKER_HOST = process.env.OPENCHAMBER_TEST_DOCKER_HOST || null;
+export const LIVE_DOCKER_ENABLED = process.env.LING_TEST_DOCKER === '1';
+const LIVE_DOCKER_HOST = process.env.LING_TEST_DOCKER_HOST || null;
 
 const LISTINGS = [
   ['ps', '--all', '--format', '{{.Names}}'],
@@ -83,7 +83,7 @@ export function createLiveDockerPlace({ toolsSource = createRegistryToolsSource(
 
     startHostListener: async () => {
       const port = 20_000 + crypto.randomInt(20_000);
-      const name = `openchamber-test-listener-${owner}`;
+      const name = `ling-test-listener-${owner}`;
       await docker(['run', '--detach', '--name', name, ...helperLabels, '--network', 'host', SPACE_BASE_IMAGE, 'node', '-e', HOST_LISTENER(port)], { timeoutMs: 120_000 });
       let addresses: string[] = [];
       for (let attempt = 0; attempt < 40 && addresses.length === 0; attempt += 1) {
@@ -96,7 +96,7 @@ export function createLiveDockerPlace({ toolsSource = createRegistryToolsSource(
     },
 
     createPlainInternalNetwork: async () => {
-      const name = `openchamber-test-plain-${owner}`;
+      const name = `ling-test-plain-${owner}`;
       await docker(['network', 'create', '--driver', 'bridge', '--internal', '--ipv6=false', ...helperLabels, name]);
       return {
         run: (script: string) => docker(['run', '--rm', ...helperLabels, '--network', name, SPACE_BASE_IMAGE, 'node', '-e', script], { timeoutMs: 120_000 }),
@@ -119,7 +119,7 @@ export function createLiveDockerPlace({ toolsSource = createRegistryToolsSource(
     },
 
     startWindowUpstream: async (spaceId: string) => {
-      const name = `openchamber-test-upstream-${owner}`;
+      const name = `ling-test-upstream-${owner}`;
       const program = `
 const crypto = require('node:crypto');
 const hash = (value) => (value === undefined ? 'none' : 'sha256:' + crypto.createHash('sha256').update(String(value)).digest('hex'));
@@ -165,7 +165,7 @@ require('node:http').createServer((request, response) => {
       };
     },
 
-    connectWindowUpstream: (spaceId: string) => docker(['network', 'connect', '--alias', 'upstream', spaceResourceName(spaceId, ROLE_OUTER_NETWORK), `openchamber-test-upstream-${owner}`]),
+    connectWindowUpstream: (spaceId: string) => docker(['network', 'connect', '--alias', 'upstream', spaceResourceName(spaceId, ROLE_OUTER_NETWORK), `ling-test-upstream-${owner}`]),
 
     probeFromOuterNetwork: (spaceId: string, script: string) => docker(
       ['run', '--rm', ...helperLabels, '--network', spaceResourceName(spaceId, ROLE_OUTER_NETWORK), SPACE_BASE_IMAGE, 'node', '-e', script],
@@ -173,7 +173,7 @@ require('node:http').createServer((request, response) => {
     ),
 
     startBlockedName: async (spaceId: string) => {
-      const name = `openchamber-test-blocked-${owner}`;
+      const name = `ling-test-blocked-${owner}`;
       const alias = 'blocked-by-address.test';
       const network = spaceResourceName(spaceId, ROLE_OUTER_NETWORK);
       await docker([

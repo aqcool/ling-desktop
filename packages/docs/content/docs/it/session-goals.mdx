@@ -5,7 +5,7 @@ description: Trasforma un prompt in un obiettivo verso cui l'agente continua a l
 
 # Obiettivi di sessione
 
-Un obiettivo trasforma un prompt in un traguardo. Invece di spronare l'agente con "continua" dopo ogni risposta, imposti l'obiettivo una volta e OpenChamber fa lavorare la sessione verso di esso in automatico, verificando i progressi con un revisore indipendente dopo ogni turno. Continua a lavorare anche mentre sei via.
+Un obiettivo trasforma un prompt in un traguardo. Invece di spronare l'agente con "continua" dopo ogni risposta, imposti l'obiettivo una volta e ling fa lavorare la sessione verso di esso in automatico, verificando i progressi con un revisore indipendente dopo ogni turno. Continua a lavorare anche mentre sei via.
 
 ## Avviare un obiettivo
 
@@ -31,7 +31,7 @@ Per piccoli seguiti legati al contesto non ti serve un obiettivo: invia un messa
 
 ## Come funziona
 
-Dopo che l'agente si ferma e la sessione resta tranquilla per un momento, OpenChamber:
+Dopo che l'agente si ferma e la sessione resta tranquilla per un momento, ling:
 
 1. Chiede a un modello piccolo ed economico di valutare l'ultimo turno rispetto al traguardo: continuare, fatto o bloccato?
 2. Se il verdetto è "continuare", invia un prompt di continuazione e l'agente riprende il lavoro.
@@ -63,7 +63,7 @@ In **Impostazioni → Chat → Obiettivo** puoi impostare un budget di token pre
 
 ## Da tenere a mente
 
-- Il ciclo dell'obiettivo gira nel server di OpenChamber, non nella scheda del browser. Chiudi la scheda, blocca il telefono: l'agente continua a lavorare e ricevi una notifica quando l'obiettivo si conclude. Il server (app desktop o processo `openchamber`) deve restare in esecuzione.
+- Il ciclo dell'obiettivo gira nel server di ling, non nella scheda del browser. Chiudi la scheda, blocca il telefono: l'agente continua a lavorare e ricevi una notifica quando l'obiettivo si conclude. Il server (app desktop o processo `ling`) deve restare in esecuzione.
 - Gli obiettivi usano il provider e il modello della sessione stessa, comprese le chiamate al revisore: nulla esce dai provider che già usi.
 - Un solo obiettivo per sessione alla volta.
 

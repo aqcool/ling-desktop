@@ -346,7 +346,7 @@ export const withKnipSnapshot = (root, analyze) => {
 
 export function typeCheckEnvironment(fast, platform, env) {
   if (!fast || platform !== 'darwin' || env.CI || env.GITHUB_ACTIONS) return env;
-  return { ...env, OPENCHAMBER_FAST_GATE: '1' };
+  return { ...env, LING_FAST_GATE: '1' };
 }
 
 const runStep = (label, command, args, cwd = REPO_ROOT, env = process.env) => {
@@ -364,7 +364,7 @@ function canSplitLint(ui) {
     const scripts = manifest(REPO_ROOT).scripts;
     const pkg = manifest(ui);
     return scripts.lint === "bun run --filter '*' lint" && !scripts.prelint && !scripts.postlint
-      && pkg.name === '@openchamber/ui' && !pkg.scripts.prelint && !pkg.scripts.postlint
+      && pkg.name === '@ling/ui' && !pkg.scripts.prelint && !pkg.scripts.postlint
       && pkg.scripts.lint === 'oxlint -c ../../oxlint.config.ts --report-unused-disable-directives src';
   } catch {
     return false;
@@ -376,7 +376,7 @@ async function lint(bun, env) {
   const ui = path.join(REPO_ROOT, 'packages/ui');
   if (!cache || !canSplitLint(ui)) return runStep('lint', bun, ['run', 'lint']);
   console.log('\n▶ lint');
-  const rest = spawn(bun, ['run', '--filter', '*', '--filter', '!@openchamber/ui', 'lint'],
+  const rest = spawn(bun, ['run', '--filter', '*', '--filter', '!@ling/ui', 'lint'],
     { cwd: REPO_ROOT, env, stdio: 'inherit' });
   const finished = new Promise((resolve) => {
     rest.once('error', (error) => { console.error(error.message); resolve(false); });

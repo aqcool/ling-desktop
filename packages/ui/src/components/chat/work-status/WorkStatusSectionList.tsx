@@ -6,6 +6,8 @@ import { WorkStatusUsageSection } from './WorkStatusUsageSection';
 import { WorkStatusTelemetrySection } from './WorkStatusTelemetrySection';
 import { WorkStatusSubagentsSection } from './WorkStatusSubagentsSection';
 import { WorkStatusWorkflowsSection } from './WorkStatusWorkflowsSection';
+import { WorkStatusToolCallsSection } from './WorkStatusToolCallsSection';
+import { useWorkStatusTurn } from './useWorkStatusTurn';
 import { WorkStatusTasksSection } from './WorkStatusTasksSection';
 import { WorkStatusMcpSection } from './WorkStatusMcpSection';
 import { WorkStatusOpenDecisionsSection } from './WorkStatusOpenDecisionsSection';
@@ -29,11 +31,14 @@ export const WorkStatusSectionList: React.FC<{
   const sectionVisible = (id: Parameters<typeof isWorkStatusSectionVisible>[1]) => isWorkStatusSectionVisible(hiddenSections, id);
   useSessionRecordDemand(sessionId, visible && sectionVisible('contextSources'));
 
+  const showCalls = sectionVisible('toolCalls');
+  const turn = useWorkStatusTurn(sectionVisible('tasks') || showCalls ? sessionId : null, directory);
   const secondarySections = {
     usage: <GuestMachine nodeId={nodeIdOfLocation(directory)}><WorkStatusUsageSection visible={visible} directory={directory} /></GuestMachine>,
     telemetry: <WorkStatusTelemetrySection sessionId={sessionId} directory={directory} />,
     subagents: <WorkStatusSubagentsSection sessionId={sessionId} directory={directory} />,
-    tasks: <WorkStatusTasksSection sessionId={sessionId} />,
+    tasks: <WorkStatusTasksSection key={sessionId} sessionId={sessionId} directory={directory} turn={turn} showElapsed={!showCalls || !turn.parts.length} />,
+    toolCalls: <WorkStatusToolCallsSection key={sessionId} turn={turn} directory={directory} />,
     workflows: <WorkStatusWorkflowsSection sessionId={sessionId} directory={directory} />,
     mcp: <WorkStatusMcpSection sessionId={sessionId} directory={directory} />,
     openDecisions: <WorkStatusOpenDecisionsSection sessionId={sessionId} directory={directory} visible={visible} />,

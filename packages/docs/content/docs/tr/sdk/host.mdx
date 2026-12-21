@@ -1,6 +1,6 @@
 ---
 title: Host API
-description: Bir eklentinin çağırabileceği her connectHost metodu, OpenChamber'ın ona gönderdikleri, sınırlar ve hata kodları.
+description: Bir eklentinin çağırabileceği her connectHost metodu, ling'ın ona gönderdikleri, sınırlar ve hata kodları.
 ---
 
 # Host API
@@ -8,16 +8,16 @@ description: Bir eklentinin çağırabileceği her connectHost metodu, OpenChamb
 Bu sayfayı `connectHost` metodlarını, sınırları ve hata kodlarını tam olarak bilmeniz gerektiğinde kullanın. Klasör düzeni, manifest ve kurulum için [Eklenti oluşturma](/tr/sdk/) sayfasından başlayın.
 
 ```ts
-import { connectHost, HostRequestError } from "@openchamber/sdk";
+import { connectHost, HostRequestError } from "@ling/sdk";
 
 const host = connectHost();
 ```
 
-`connectHost`, `window` yoksa `HOST_UNAVAILABLE` fırlatır. OpenChamber dışında, her çağrısı `HOST_UNAVAILABLE` ile reddedilen bir istemci döndürür. Sayfayı kapatırken `dispose()` çağırın; hâlâ süren çağrılar aynı kodla reddedilir.
+`connectHost`, `window` yoksa `HOST_UNAVAILABLE` fırlatır. ling dışında, her çağrısı `HOST_UNAVAILABLE` ile reddedilen bir istemci döndürür. Sayfayı kapatırken `dispose()` çağırın; hâlâ süren çağrılar aynı kodla reddedilir.
 
-## OpenChamber'ın size gönderdikleri
+## ling'ın size gönderdikleri
 
-`onReady` ilk anlık görüntüyle tetiklenir ve OpenChamber onu her yenilediğinde yeniden tetiklenir.
+`onReady` ilk anlık görüntüyle tetiklenir ve ling onu her yenilediğinde yeniden tetiklenir.
 
 Bu, yalnızca bir kez çalışan bir bağlama callback'i değildir. Arayüzü ve abonelikleri bir kez oluşturun; sonraki çağrılarda alanları veya taslakları değiştirmeden temayı ve bağlamı güncelleyin. [UI kit](/tr/sdk/ui/) sayfasındaki korumalı örneğe bakın. `onConnection` gibi dinleyiciler mevcut değeri hemen iletir ve yeni görüntülerde aynı değeri tekrar iletebilir. Yeni istekten önce ilgili alanları karşılaştırın ve yerini yeni isteklerin aldığı eski yanıtları yok sayın.
 
@@ -49,7 +49,7 @@ Entegrasyon olmadan Ayarlar → Uzantılar altında seçenek göstermek için `c
 | Çağrı | Ne yapar |
 | --- | --- |
 | `toast({ kind, message })` | uygulamada bildirim gösterir. `kind` değeri `info`, `success` veya `error`. |
-| `openUrl(url)` | bir URL'yi, sohbet mesajındaki aynı bağlantının açıldığı yerde açar. Bir proje açıkken GitHub, GitLab veya başka bir forge'dan gelen issue ya da pull request bağlantısı, kullanıcının "Issue’ları ve pull request’leri OpenChamber’da aç" ayarı açık olduğu sürece sohbetin yanındaki Takip panelinde, telefonda ise Issue’lar ve PR’lar panosunda açılır. Masaüstü uygulamasında yerel bir adres, sohbetin yanındaki tarayıcı panelinde açılır. |
+| `openUrl(url)` | bir URL'yi, sohbet mesajındaki aynı bağlantının açıldığı yerde açar. Bir proje açıkken GitHub, GitLab veya başka bir forge'dan gelen issue ya da pull request bağlantısı, kullanıcının "Issue’ları ve pull request’leri ling’da aç" ayarı açık olduğu sürece sohbetin yanındaki Takip panelinde, telefonda ise Issue’lar ve PR’lar panosunda açılır. Masaüstü uygulamasında yerel bir adres, sohbetin yanındaki tarayıcı panelinde açılır. |
 | `openSurface(surfaceId, options?)` | yerleşik bir paneli ya da kendi uzantı panelinizi açar, isteğe bağlı olarak bir [hedefte](#panel-hedefleri) |
 | `writeClipboard(text)` | metni kopyalar. 1 ile 32000 karakter arası. |
 | `compose({ text, mode? })` | metni göndermeden sohbet kutusuna koyar. `mode` değeri `append` (varsayılan) veya `replace`. Boşluklar kırpıldıktan sonra 1 ile 16000 karakter arası. |
@@ -71,14 +71,14 @@ Entegrasyon olmadan Ayarlar → Uzantılar altında seçenek göstermek için `c
 | `generate({ prompt, system?, maxOutputTokens? })` | kullanıcının Small Model'inden tek seferlik metin. `{ text }` döndürür. `model` yeteneği gerekir. |
 | `onResolve(handler)` | eğik çizgi komutlarınız için işleyiciyi kaydeder. `{ command, args }` alır ve iliştirilecek bir öğe ya da `null` döndürür. |
 | `setBadge(count)` | şerit simgenizi bir noktayla işaretler ve sayıyı (0 ile 999 arası) ipucunda gösterir, `null` ile temizler |
-| `openCommit(sha)` | geçerli projenin o commit'inde Diff görünümünü açar. `sha` 7 ile 64 onaltılık karakterdir; commit'i OpenChamber kendisi okur. |
+| `openCommit(sha)` | geçerli projenin o commit'inde Diff görünümünü açar. `sha` 7 ile 64 onaltılık karakterdir; commit'i ling kendisi okur. |
 | `openWalkthrough({ base })` | geçerli projenin Bu branch kapsamında İnceleme turunu açar ve `base` ile karşılaştırır: `main`, `origin/main` ya da tam bir ref. Base, branch için seçilen base olur; kullanıcı onu yine değiştirebilir ve İnceleme turu oluştur düğmesine kendisi basar. Depoda olmayan bir base `NOT_FOUND` ile reddedilir ve hiçbir şeyi değiştirmez. Telefonda, Mini Sohbet'te ve VS Code'da `UNSUPPORTED`. |
-| `pickModel({ current })` | OpenChamber'ın kendi model seçicisini gösterir ve kullanıcının seçtiği modeli `{ providerID, modelID }` olarak verir; seçici kapatılırsa `null` döner |
-| `setHeight(px)` | Çalışma durumu bölümünüzün yüksekliğini ayarlar. OpenChamber bunu 24 ile 480 piksel arasında tutar; daha uzun içerik sayfanızın içinde kayar. Başka yerlerde yok sayılır. |
+| `pickModel({ current })` | ling'ın kendi model seçicisini gösterir ve kullanıcının seçtiği modeli `{ providerID, modelID }` olarak verir; seçici kapatılırsa `null` döner |
+| `setHeight(px)` | Çalışma durumu bölümünüzün yüksekliğini ayarlar. ling bunu 24 ile 480 piksel arasında tutar; daha uzun içerik sayfanızın içinde kayar. Başka yerlerde yok sayılır. |
 | `onFileOpen(listener)` | dosya düzenleyiciler: düzenlenecek dosyayı alır, `{ path, name, readOnly }` ile birlikte `encoding: "text"` ve `content` ya da `encoding: "binary"` ve `bytes`. Ayrıca sayfanızda Cmd/Ctrl+S ile kaydetmeyi sağlar. |
-| `onFileSnapshot(handler)` | dosya düzenleyiciler: düzenlenmiş dosyanın tamamını `{ content, version }` (ikili bir düzenleyicide `{ bytes, version }`) olarak döndürür. OpenChamber bunu kaydetmek için ve kaynak görünümüne ya da tam ekrana geçmeden önce çağırır. |
+| `onFileSnapshot(handler)` | dosya düzenleyiciler: düzenlenmiş dosyanın tamamını `{ content, version }` (ikili bir düzenleyicide `{ bytes, version }`) olarak döndürür. ling bunu kaydetmek için ve kaynak görünümüne ya da tam ekrana geçmeden önce çağırır. |
 | `onFileSaved(listener)` | dosya düzenleyiciler: bu `version` değerine sahip anlık görüntü diske yazıldı. `reportFileChange` ile yanıt verin. |
-| `reportFileChange({ dirty, edited })` | dosya düzenleyiciler: OpenChamber'a kaydedilmemiş değişiklik olup olmadığını ve belgenin az önce değişip değişmediğini bildirir |
+| `reportFileChange({ dirty, edited })` | dosya düzenleyiciler: ling'a kaydedilmemiş değişiklik olup olmadığını ve belgenin az önce değişip değişmediğini bildirir |
 | `requestFileSave()` | dosya düzenleyiciler: Cmd/Ctrl+S gibi hemen kaydeder |
 | `reportFileUnsupported()` | dosya düzenleyiciler: bu dosya burada açılamaz, onun yerine kaynağını gösterir |
 
@@ -97,7 +97,7 @@ await host.openSurface("plugin:tasks-demo", { item: { kind: "link", identifier: 
 
 Bağlam paneli ayrı bir pencereye alındığında iki seçenek ana pencereden de çalışır. Paneli seçimini veya öğesini değiştirmeden açmak için `options` vermeyin. Geçersiz bir hedef ya da başka bir uzantıya yönelik bir öğe `HOST_REJECTED` ile reddedilir. Burada açılamayan bir panel, örneğin Mini Sohbet'te, `UNSUPPORTED` ile reddedilir.
 
-Hedefler 2.8.2'den sonraki ilk sürümle gelir; 2.8.2 ve daha eski host'lar `options` değerini yok sayar. Uzantınız `{ tab }` veya `{ item }` seçeneğine dayanıyorsa manifestinizde `engines.openchamber` alt sınırını `2.8.3` yapın; böylece 2.8.2 uzantıyı reddeder.
+Hedefler 2.8.2'den sonraki ilk sürümle gelir; 2.8.2 ve daha eski host'lar `options` değerini yok sayar. Uzantınız `{ tab }` veya `{ item }` seçeneğine dayanıyorsa manifestinizde `engines.ling` alt sınırını `2.8.3` yapın; böylece 2.8.2 uzantıyı reddeder.
 
 ## attach, startSession ve sessionLink
 
@@ -133,7 +133,7 @@ await host.startSession({
 });
 ```
 
-`providerId` panel id'nizdir; OpenChamber bunun üzerine zaten sizin id'nizi yazar. `id` öğe için kendi tanımlayıcınızdır. `kind` değeri `issue` (varsayılan) veya `pull`. `text` model için isteğe bağlı bağlamdır; boşluklar kırpıldıktan sonra 1 ile 16000 karakter arası. `data` size ait isteğe bağlı bir JSON'dur (durum, yorumlar, ne isterseniz); serileştirildiğinde en fazla 16000 karakter. OpenChamber bunu etiketle birlikte saklar ve kullanıcı etikete tıkladığında `ctx.item` içinde değiştirmeden geri verir; modele hiçbir zaman ulaşmaz.
+`providerId` panel id'nizdir; ling bunun üzerine zaten sizin id'nizi yazar. `id` öğe için kendi tanımlayıcınızdır. `kind` değeri `issue` (varsayılan) veya `pull`. `text` model için isteğe bağlı bağlamdır; boşluklar kırpıldıktan sonra 1 ile 16000 karakter arası. `data` size ait isteğe bağlı bir JSON'dur (durum, yorumlar, ne isterseniz); serileştirildiğinde en fazla 16000 karakter. ling bunu etiketle birlikte saklar ve kullanıcı etikete tıkladığında `ctx.item` içinde değiştirmeden geri verir; modele hiçbir zaman ulaşmaz.
 
 `startSession`, etkin projeyi değiştirmeden `projectId` kabul eder. `worktree` verilmezse hedef dizin kullanılır; `true` otomatik adlı yeni worktree, `{ kind: "existing", directory }` mevcut worktree, `{ kind: "new", name?, baseBranch? }` ise adı ve temel dalı seçilen yeni worktree içindir. Ad, dal için de kullanılır. `navigation` varsayılanı `"preserve"` olur; `"open"` yeni sohbeti açar. İlk mesajın modeli, ajanı ve varyantı başlangıçta yakalanır.
 
@@ -141,9 +141,9 @@ Sonuç `sessionId`, `directory`, `sent`, `linked` ve isteğe bağlı `worktree` 
 
 `sessionLink`, `attach` ile aynı öğe alanlarını alır. İki bağlantı çağrısı da siz bir `sessionId` vermedikçe çerçevenin geçerli oturumunu kullanır. Açıkça verilen bir hedef, çerçevenin projesinde olmalıdır. Arşivlenmiş oturumlar ve o projenin worktree'lerindeki oturumlar geçerli hedeflerdir. Hiçbir çağrı hedef oturumu açmaz.
 
-`sessionUnlink`, `sessionLink` veya `startSession` çağrısına verilen URL'yi alır. Zaten var olan bir URL'yi bağlamak, uzantınıza onun sahipliğini vermez. Uzantınızın eski bir OpenChamber sürümünde bağladığı bir öğe `sessionLink` ile yenilenir (başlık ve `data` kaydedilir), ancak sahipsiz kalır; bu yüzden `sessionUnlink` onu kaldıramaz. Hedef yoksa ya da proje dışındaysa veya uzantınız eşleşen bir bağlantının sahibi değilse çağrı `NOT_FOUND` ile reddedilir. Çağrı sürerken başka bir projeye taşınan bir oturum da `NOT_FOUND` alır ve hiçbir şey değişmez.
+`sessionUnlink`, `sessionLink` veya `startSession` çağrısına verilen URL'yi alır. Zaten var olan bir URL'yi bağlamak, uzantınıza onun sahipliğini vermez. Uzantınızın eski bir ling sürümünde bağladığı bir öğe `sessionLink` ile yenilenir (başlık ve `data` kaydedilir), ancak sahipsiz kalır; bu yüzden `sessionUnlink` onu kaldıramaz. Hedef yoksa ya da proje dışındaysa veya uzantınız eşleşen bir bağlantının sahibi değilse çağrı `NOT_FOUND` ile reddedilir. Çağrı sürerken başka bir projeye taşınan bir oturum da `NOT_FOUND` alır ve hiçbir şey değişmez.
 
-`ready.features.sessionLinks`, çerçevenizi gösteren uygulamanın neyi desteklediğini söyler, arkasındaki OpenChamber sunucusunu değil. Bu bayrak yoksa `sessionUnlink` ve `sessionId` içeren bir `sessionLink` `UNSUPPORTED` ile reddedilir. Uygulama sunucusundan daha yeniyse bayrak ayarlıdır ama sunucu bu çağrılardan eskidir: `sessionId` içermeyen bir `sessionLink` yine çalışır, `sessionUnlink` ve `sessionId` içeren bir `sessionLink` ise `HOST_REJECTED` ile reddedilir ve hiçbir şeyi değiştirmez.
+`ready.features.sessionLinks`, çerçevenizi gösteren uygulamanın neyi desteklediğini söyler, arkasındaki ling sunucusunu değil. Bu bayrak yoksa `sessionUnlink` ve `sessionId` içeren bir `sessionLink` `UNSUPPORTED` ile reddedilir. Uygulama sunucusundan daha yeniyse bayrak ayarlıdır ama sunucu bu çağrılardan eskidir: `sessionId` içermeyen bir `sessionLink` yine çalışır, `sessionUnlink` ve `sessionId` içeren bir `sessionLink` ise `HOST_REJECTED` ile reddedilir ve hiçbir şeyi değiştirmez.
 
 İstemcinin herhangi bir şey gönderilmeden önce uyguladığı sınırlar:
 
@@ -199,7 +199,7 @@ Oturum `activity` değeri `unknown`, `idle`, `running`, `retrying`, `waiting-per
 
 ## Arka plan kabukları
 
-`shells` yeteneğiyle arka planda çalışan kabuk komutlarını izleyebilirsiniz; kapsam bir oturum ve alt ajanları, kayıtlı bir proje ya da tüm oturumlar olabilir. OpenChamber kendi yerel deposundan yanıt verir; ağ üzerinden okuma yapılmaz.
+`shells` yeteneğiyle arka planda çalışan kabuk komutlarını izleyebilirsiniz; kapsam bir oturum ve alt ajanları, kayıtlı bir proje ya da tüm oturumlar olabilir. ling kendi yerel deposundan yanıt verir; ağ üzerinden okuma yapılmaz.
 
 | Çağrı | Ne yapar |
 | --- | --- |
@@ -209,9 +209,9 @@ Oturum `activity` değeri `unknown`, `idle`, `running`, `retrying`, `waiting-per
 
 Anlık görüntü `{ kind: "shells", scope, shells, ended }` biçimindedir; `scope` aboneliğin kapsamını yansıtır. Her çalışan kabuk `{ id, sessionID, command, startedAt, background }` olur; en fazla 200 tane, en eskisi önce. `background`, turun beklemediği bir iş için `true` olur.
 
-`ended`, OpenChamber'ın bittiğini gördüğü komutları en eski bitenden başlayarak listeler; en fazla 200 tane, en yeniler tutulur. Her biri `status`, `endedAt` ve komut bir kodla çıktıysa `exit` ekler. Durum `exited`, `timeout`, sinyalle `killed`, kullanıcı tarafından `stopped` ya da bitiş yeniden bağlanma sırasında olduysa `unknown` olur. OpenChamber bu listeyi yalnızca bellekte tutar. Uygulama yeniden yüklendikten sonra boştur; bu yüzden panelinizin gösterdiklerini uzantı deposuna kaydedin.
+`ended`, ling'ın bittiğini gördüğü komutları en eski bitenden başlayarak listeler; en fazla 200 tane, en yeniler tutulur. Her biri `status`, `endedAt` ve komut bir kodla çıktıysa `exit` ekler. Durum `exited`, `timeout`, sinyalle `killed`, kullanıcı tarafından `stopped` ya da bitiş yeniden bağlanma sırasında olduysa `unknown` olur. ling bu listeyi yalnızca bellekte tutar. Uygulama yeniden yüklendikten sonra boştur; bu yüzden panelinizin gösterdiklerini uzantı deposuna kaydedin.
 
-OpenCode, bitmiş bir komutun çıktısını her dizin için son 25 bitmiş komut boyunca saklar. Durdurulan bir komut çıktısını hemen kaybeder. OpenChamber'ın hiç görmediği bir kabuğu ya da OpenCode'un artık tutmadığı bir çıktıyı okumak `NOT_FOUND` olur. Çalışmayan bir kabuğu durdurmak da öyle. Onaylanmamış bir `shells` yeteneği `NOT_GRANTED` olur.
+OpenCode, bitmiş bir komutun çıktısını her dizin için son 25 bitmiş komut boyunca saklar. Durdurulan bir komut çıktısını hemen kaybeder. ling'ın hiç görmediği bir kabuğu ya da OpenCode'un artık tutmadığı bir çıktıyı okumak `NOT_FOUND` olur. Çalışmayan bir kabuğu durdurmak da öyle. Onaylanmamış bir `shells` yeteneği `NOT_GRANTED` olur.
 
 ## İş akışı çalıştırmaları
 
@@ -248,7 +248,7 @@ Onay yoksa çağrılar `NOT_GRANTED` döndürür. Kayıtsız bir proje ya da bul
 
 ## Mikrofon
 
-`microphone` yeteneğiyle `openMicrophone()`, panelinize kullanıcının mikrofonunu bir `MediaStream` olarak verir. Çerçeveniz `getUserMedia` çağrısını kendisi yapamaz, çünkü tarayıcı bunu korumalı bir çerçeveye reddeder; bu yüzden sesi OpenChamber yakalar ve içeri aktarır.
+`microphone` yeteneğiyle `openMicrophone()`, panelinize kullanıcının mikrofonunu bir `MediaStream` olarak verir. Çerçeveniz `getUserMedia` çağrısını kendisi yapamaz, çünkü tarayıcı bunu korumalı bir çerçeveye reddeder; bu yüzden sesi ling yakalar ve içeri aktarır.
 
 ```ts
 button.addEventListener("click", async () => {
@@ -261,7 +261,7 @@ button.addEventListener("click", async () => {
 
 Mikrofonu çerçevenizdeki bir tıklamadan açın: ses yalnızca kullanıcının hareketiyle başlar. Önce `onReady` içinde `features.microphone` değerine bakın; eski host'lar ve gizli arka plan çerçeveleri `UNSUPPORTED` yanıtı verir. Çerçeve başına bir mikrofon açık olur, bu yüzden açıkken yapılan ikinci çağrı `HOST_REJECTED` olur. Kullanıcının ya da sistemin reddi `DENIED`, giriş cihazı olmaması `NOT_FOUND`, onaylanmamış bir yetenek ise `NOT_GRANTED` olur.
 
-`close()` yakalamayı durdurur ve izi sonlandırır. `onEnded`, OpenChamber'ın onu kendiliğinden durdurduğunu bildirir: kullanıcı yeteneği geri aldığında veya eklentiyi duraklattığında `revoked`, cihaz kaybolduğunda `device-lost`. Çerçeveyi yeniden yüklemek ya da kaldırmak da onu durdurur. Akış monodur; yankı engelleme, gürültü bastırma ve otomatik kazanç açıktır.
+`close()` yakalamayı durdurur ve izi sonlandırır. `onEnded`, ling'ın onu kendiliğinden durdurduğunu bildirir: kullanıcı yeteneği geri aldığında veya eklentiyi duraklattığında `revoked`, cihaz kaybolduğunda `device-lost`. Çerçeveyi yeniden yüklemek ya da kaldırmak da onu durdurur. Akış monodur; yankı engelleme, gürültü bastırma ve otomatik kazanç açıktır.
 
 ## Model seçici
 
@@ -272,7 +272,7 @@ const model = await host.pickModel({ current: saved });
 if (model) save(model.providerID, model.modelID);
 ```
 
-Kullanıcı seçiciyi kapatırsa çağrı `null` döner ve kullanıcıyı 24 saate kadar bekler. `current`, elinizdeki modeli seçili olarak işaretler. Çağrıyı çerçevenizdeki bir tıklamadan yapın; tıklama olmadan çağrı `HOST_REJECTED` olur. Önce `onReady` içinde `features.modelPicker` değerine bakın; OpenChamber'ın eski sürümleri `UNSUPPORTED` yanıtı verir. Aynı anda tek bir seçici açık olur, bu yüzden açıkken yapılan ikinci çağrı `HOST_REJECTED` olur.
+Kullanıcı seçiciyi kapatırsa çağrı `null` döner ve kullanıcıyı 24 saate kadar bekler. `current`, elinizdeki modeli seçili olarak işaretler. Çağrıyı çerçevenizdeki bir tıklamadan yapın; tıklama olmadan çağrı `HOST_REJECTED` olur. Önce `onReady` içinde `features.modelPicker` değerine bakın; ling'ın eski sürümleri `UNSUPPORTED` yanıtı verir. Aynı anda tek bir seçici açık olur, bu yüzden açıkken yapılan ikinci çağrı `HOST_REJECTED` olur.
 
 ## Kalıcı uzantı verisi
 
@@ -291,9 +291,9 @@ Ek izin gerekmez. Depolama, bağlı sunucuda bu uzantıya aittir, yeniden yükle
 const user = await host.request({ method: "GET", path: "/api/v2/user" });
 ```
 
-`path` `/` ile başlar, şema ve host içermez; OpenChamber onu manifestinizdeki `apiOrigin` ile birleştirir ve `Authorization` başlığını ekler. Token entegrasyonları yapıştırılan token'ı olduğu gibi, manifest `token.scheme: "bearer"` ayarlıyorsa `Bearer <token>` olarak, `"basic"` ayarlıyorsa `Basic base64(username:token)` olarak gönderir. OAuth ve Linear entegrasyonları her zaman `Bearer` gönderir. Sonuç `{ status, body }` olur. body metindir; JSON'ı kendiniz ayrıştırın.
+`path` `/` ile başlar, şema ve host içermez; ling onu manifestinizdeki `apiOrigin` ile birleştirir ve `Authorization` başlığını ekler. Token entegrasyonları yapıştırılan token'ı olduğu gibi, manifest `token.scheme: "bearer"` ayarlıyorsa `Bearer <token>` olarak, `"basic"` ayarlıyorsa `Basic base64(username:token)` olarak gönderir. OAuth ve Linear entegrasyonları her zaman `Bearer` gönderir. Sonuç `{ status, body }` olur. body metindir; JSON'ı kendiniz ayrıştırın.
 
-Bir Linear entegrasyonu ayrıca `GET /api/linear/issues/get` çağırabilir; OpenChamber bunu kendi Linear rotasından yanıtlar.
+Bir Linear entegrasyonu ayrıca `GET /api/linear/issues/get` çağırabilir; ling bunu kendi Linear rotasından yanıtlar.
 
 20 saniye içinde yanıt gelmezse `HOST_TIMEOUT`.
 
@@ -309,7 +309,7 @@ try {
 
 ## serviceRequest
 
-Manifest `contributes.service` tanımladığında OpenChamber o süreci başlatır ve sayfanız onunla aynı türden bir çağrıyla konuşur. Sayfa soketi asla kendisi açmaz.
+Manifest `contributes.service` tanımladığında ling o süreci başlatır ve sayfanız onunla aynı türden bir çağrıyla konuşur. Sayfa soketi asla kendisi açmaz.
 
 ```ts
 const status = await host.serviceStatus();
@@ -331,11 +331,11 @@ const { bytes } = await host.serviceRequest({ method: "GET", path: "/sessions/ex
 
 Servis baytları `Content-Type: application/octet-stream` ile ham istek gövdesi olarak alır ve yanıtı olduğu gibi geri gelir. Her yön en fazla 64 MiB taşır (`GUEST_SERVICE_BYTES_MAX`): daha fazla `bytes` `FILE_TOO_LARGE`, daha büyük bir yanıt `RESPONSE_TOO_LARGE` olur. Bayt içeren bir çağrı en fazla 300 saniye bekler. `bytes`, `body` ile ya da `GET` ile birlikte kullanılamaz.
 
-Önce `onReady` içinde `features.serviceBytes` değerine bakın. Bu özelliği olmayan bir OpenChamber yalnızca metin taşır ve çağrı `UNSUPPORTED` ile reddedilir.
+Önce `onReady` içinde `features.serviceBytes` değerine bakın. Bu özelliği olmayan bir ling yalnızca metin taşır ve çağrı `UNSUPPORTED` ile reddedilir.
 
 ## Oturum olayları
 
-Sayfanız bir oturumu yalnızca açıkken bilir. Servisiniz daha fazlasını bilebilir: `contributes.service` yanına `contributes.sessionEvents` tanımlayın, OpenChamber listelediğiniz olayları her projeden, bir pencere açık olsun ya da olmasın servise gönderir.
+Sayfanız bir oturumu yalnızca açıkken bilir. Servisiniz daha fazlasını bilebilir: `contributes.service` yanına `contributes.sessionEvents` tanımlayın, ling listelediğiniz olayları her projeden, bir pencere açık olsun ya da olmasın servise gönderir.
 
 ```json
 "service": { "entry": "service/main.js", "runtime": "host" },
@@ -347,7 +347,7 @@ Olaylar şunlardır: `turn-started`, `session-created`, `session-archived`, `ses
 Her olay servis bearer token'ı ile tek bir `POST /session-events` olarak gelir. `readSessionEventRequest` ile okuyun ve `{ "ok": true }` yanıtlayın:
 
 ```ts
-import { SESSION_EVENTS_PATH, readSessionEventRequest } from "@openchamber/sdk";
+import { SESSION_EVENTS_PATH, readSessionEventRequest } from "@ling/sdk";
 
 // inside your service's request handler, after the bearer check
 if (url.pathname === SESSION_EVENTS_PATH) {
@@ -361,14 +361,14 @@ if (url.pathname === SESSION_EVENTS_PATH) {
 }
 ```
 
-Her projenin olayları gönderilir; `event.project.directory` değerini kendi ayarlarınızla karşılaştırın ve geri kalanına `{ "ok": true }` yanıtlayın. Teslimat en fazla bir kez ve sıralıdır, aynı anda tek istek; başarısız bir yanıt olaylarınızı 30 saniye düşürür ve OpenChamber ya da servisiniz kapalıyken olanlar sonradan yeniden gönderilmez. Servisin bunun için panele ihtiyacı yoktur. `session-events-log` örneği her olayı bir dosyaya yazar.
+Her projenin olayları gönderilir; `event.project.directory` değerini kendi ayarlarınızla karşılaştırın ve geri kalanına `{ "ok": true }` yanıtlayın. Teslimat en fazla bir kez ve sıralıdır, aynı anda tek istek; başarısız bir yanıt olaylarınızı 30 saniye düşürür ve ling ya da servisiniz kapalıyken olanlar sonradan yeniden gönderilmez. Servisin bunun için panele ihtiyacı yoktur. `session-events-log` örneği her olayı bir dosyaya yazar.
 
-## OpenChamber'ı servisinizden çağırma
+## ling'ı servisinizden çağırma
 
-Bir servis, hiçbir pencere açık değilken de işlem yapabilir. `createServiceHost`, servisin OpenChamber'a dönüş yoludur:
+Bir servis, hiçbir pencere açık değilken de işlem yapabilir. `createServiceHost`, servisin ling'a dönüş yoludur:
 
 ```ts
-import { createServiceHost } from '@openchamber/sdk';
+import { createServiceHost } from '@ling/sdk';
 
 const host = createServiceHost({ env: process.env });
 
@@ -388,7 +388,7 @@ Ajanın isteklerini başka bir yere, örneğin bir sohbet uygulamasına taşıma
 
 ## Kimse istemeden çalışma
 
-Bir servis ilk istekle başlar ve bir role sahip servis boşta kalınca durur. `service.keepRunning: true`, servisi OpenChamber ile birlikte başlatır ve durduğunda geri getirir. `service.schedule` servisi zamanlamaya göre uyandırır:
+Bir servis ilk istekle başlar ve bir role sahip servis boşta kalınca durur. `service.keepRunning: true`, servisi ling ile birlikte başlatır ve durduğunda geri getirir. `service.schedule` servisi zamanlamaya göre uyandırır:
 
 ```json
 "service": {
@@ -399,7 +399,7 @@ Bir servis ilk istekle başlar ve bir role sahip servis boşta kalınca durur. `
 }
 ```
 
-Bir çalıştırma tek bir `POST /schedule` isteğidir. `readServiceScheduleRequest` ile okuyun ve 200 yanıtlayın. OpenChamber kapalıyken kaçırılan bir çalıştırma kaybolur. Dış olaylara ihtiyaç duyan bir servis kendi bağlantısını tutar ya da yoklama yapar.
+Bir çalıştırma tek bir `POST /schedule` isteğidir. `readServiceScheduleRequest` ile okuyun ve 200 yanıtlayın. ling kapalıyken kaçırılan bir çalıştırma kaybolur. Dış olaylara ihtiyaç duyan bir servis kendi bağlantısını tutar ya da yoklama yapar.
 
 ## Kenar çubuğu satırlarındaki işaretler
 
@@ -421,7 +421,7 @@ await host.setMark({ sessionId }, null);
 
 Bir hedefi yeniden ayarlamak işaretini değiştirir, `null` ise kaldırır. Bir satır en fazla iki işaret çizer, uzantı başına bir tane, ve hepsini kendi ipucunda listeler. Tek satırlık bir satırda, işaretçi üzerindeyken satırın düğmeleri işaretleri örter; bu yüzden tıklama bir işarete iki satırlık satırlarda ve dokunmatik ekranlarda ulaşır.
 
-Bir işaret, servis süreciniz yaşadığı sürece yaşar; bu yüzden `service.keepRunning` tanımlayın ve servis başladığında işaretleri yeniden ayarlayın. Bir servis en fazla 200 işaret tutar ve bunları dakikada en fazla 60 kez değiştirir. İşaretler 2.7.0'dan yeni bir OpenChamber sürümü gerektirir: daha eski bir sürüm anahtarı yok sayar ve çağrıyı reddeder.
+Bir işaret, servis süreciniz yaşadığı sürece yaşar; bu yüzden `service.keepRunning` tanımlayın ve servis başladığında işaretleri yeniden ayarlayın. Bir servis en fazla 200 işaret tutar ve bunları dakikada en fazla 60 kez değiştirir. İşaretler 2.7.0'dan yeni bir ling sürümü gerektirir: daha eski bir sürüm anahtarı yok sayar ve çağrıyı reddeder.
 
 ## Sağlayıcı hesapları
 
@@ -458,7 +458,7 @@ host.onBlock(({ args, answered }) => draw(args.key, answered));
 button.onclick = () => host.answerBlock('Close this ticket');
 ```
 
-Bunu yapan bir bileşende `"answers": true` ayarlayın. Açıklaması uyduğunda ajanlara yerleşik seçim yerine onunla sormaları söylenir ve yanıt bekleyen bir sayfa kendi Gönder düğmesini göstermez. Böyle bir bloğun altında OpenChamber, kendi formlarındaki not alanının aynısını sunar: ajan notu yanıtınızla birlikte okur ve tek başına bir not da yanıt sayılır.
+Bunu yapan bir bileşende `"answers": true` ayarlayın. Açıklaması uyduğunda ajanlara yerleşik seçim yerine onunla sormaları söylenir ve yanıt bekleyen bir sayfa kendi Gönder düğmesini göstermez. Böyle bir bloğun altında ling, kendi formlarındaki not alanının aynısını sunar: ajan notu yanıtınızla birlikte okur ve tek başına bir not da yanıt sayılır.
 
 Argümanları bir model yazar, bu yüzden bir web sayfasındaki ya da bir bilet metnindeki yazı onları yönlendirebilir. Argümanları güvenilmez sayın ve kullanıcı tıklayana kadar yan etkisi olan hiçbir şey yapmayın.
 
@@ -475,12 +475,12 @@ Bir servis, kullanıcının bildirimlerini masaüstü ve telefonun yanında ilet
 }
 ```
 
-OpenChamber bu tarife göre Ayarlar → Entegrasyonlar'da kanal için bir hesap kartı çizer ve hesabı saklar: kullanıcı hesabı orada bağlar, token OpenChamber'da kalır ve servisiniz onu hiç görmez. Bir hesap bağlandıktan sonra OpenChamber'ın telefona göndereceği her bildirim, kullanıcının kendi bildirim anahtarlarından geçtikten sonra servisinize de gider; kullanıcı her zaman bildirilmeyi seçmediyse yalnızca hiçbir pencere görünür değilken. Eklentiyi duraklatmak bunu durdurur.
+ling bu tarife göre Ayarlar → Entegrasyonlar'da kanal için bir hesap kartı çizer ve hesabı saklar: kullanıcı hesabı orada bağlar, token ling'da kalır ve servisiniz onu hiç görmez. Bir hesap bağlandıktan sonra ling'ın telefona göndereceği her bildirim, kullanıcının kendi bildirim anahtarlarından geçtikten sonra servisinize de gider; kullanıcı her zaman bildirilmeyi seçmediyse yalnızca hiçbir pencere görünür değilken. Eklentiyi duraklatmak bunu durdurur.
 
-OpenChamber üç çağrıyı `POST /notifications` adresine iletir: `auth.probe` (bu sunucu ilettiğiniz bir sunucu mu), `auth.verify` (bu token kime ait) ve `notify` (bir bildirim). Her birini `readNotificationsProviderRequest` ile okuyun ve kanalın sunucusuna yalnızca giden yardımcı üzerinden ulaşın; yardımcı isteğinizi çağrının tanıtıcısıyla OpenChamber'a gönderir, OpenChamber token'ı ekler ve isteği hesabın sunucusuyla sınırlı tutar.
+ling üç çağrıyı `POST /notifications` adresine iletir: `auth.probe` (bu sunucu ilettiğiniz bir sunucu mu), `auth.verify` (bu token kime ait) ve `notify` (bir bildirim). Her birini `readNotificationsProviderRequest` ile okuyun ve kanalın sunucusuna yalnızca giden yardımcı üzerinden ulaşın; yardımcı isteğinizi çağrının tanıtıcısıyla ling'a gönderir, ling token'ı ekler ve isteği hesabın sunucusuyla sınırlı tutar.
 
 ```ts
-import { NOTIFICATIONS_PROVIDER_PATH, createNotificationsOutbound, readNotificationsProviderRequest } from "@openchamber/sdk";
+import { NOTIFICATIONS_PROVIDER_PATH, createNotificationsOutbound, readNotificationsProviderRequest } from "@ling/sdk";
 
 const outbound = createNotificationsOutbound({ env: process.env });
 
@@ -505,7 +505,7 @@ Bir projenin hangi odaya ya da kanala gideceği eklentinizin kendi seçimidir: b
 
 ## İzleyiciler
 
-Bir servis, Linear'ın yanında bir iş öğesi izleyicisi olabilir: `provides: ["tracker"]` tanımlayın ve izleyiciyi `contributes.tracker` içinde tarif edin. OpenChamber bunu, servis daha hiç çalışmadan yalnızca manifestten yola çıkarak izleyicilerin göründüğü her yerde Linear'ın yanında listeler.
+Bir servis, Linear'ın yanında bir iş öğesi izleyicisi olabilir: `provides: ["tracker"]` tanımlayın ve izleyiciyi `contributes.tracker` içinde tarif edin. ling bunu, servis daha hiç çalışmadan yalnızca manifestten yola çıkarak izleyicilerin göründüğü her yerde Linear'ın yanında listeler.
 
 ```json
 "service": { "entry": "service/main.js", "runtime": "host", "provides": ["tracker"] },
@@ -521,12 +521,12 @@ Bir servis, Linear'ın yanında bir iş öğesi izleyicisi olabilir: `provides: 
 }
 ```
 
-Kullanıcı, Uzantı hesapları altındaki izleyici kartında hesap bağlar: bir token ya da `auth.oauth` tanımladığınızda tarayıcıda oturum açma (OpenChamber oturum açmayı kullanıcının girdiği client id ile yürütür ve token'ları saklar). Servisiniz bu kimlik bilgilerini hiçbir zaman görmez. Servisiniz zaten kendi oturum açma bilgisini tutuyorsa, örneğin kullanıcının panelinize verdiği bir token ya da bir CLI girişi, `auth.login: { kind: "service", hint }` tanımlayın: kart, servisinizin bildirdiği hesabı, servis hiçbirini bildirmediği sürece de `hint` değerini gösterir ve OpenChamber bunun için hiçbir şey saklamaz. `urls.item`, bir öğenin adresi için şablonlardır; `{id}` tanımlayıcının yerini tutar (sorguda taşındığında `?name={id}` olarak da). OpenChamber bunları derler, böylece yapıştırılan bağlantılar bağlı öğelere dönüşür. `identifier` anahtarın neye benzediğini söyler: `key-number` (`PROJ-42`), `number` ya da `short-code`.
+Kullanıcı, Uzantı hesapları altındaki izleyici kartında hesap bağlar: bir token ya da `auth.oauth` tanımladığınızda tarayıcıda oturum açma (ling oturum açmayı kullanıcının girdiği client id ile yürütür ve token'ları saklar). Servisiniz bu kimlik bilgilerini hiçbir zaman görmez. Servisiniz zaten kendi oturum açma bilgisini tutuyorsa, örneğin kullanıcının panelinize verdiği bir token ya da bir CLI girişi, `auth.login: { kind: "service", hint }` tanımlayın: kart, servisinizin bildirdiği hesabı, servis hiçbirini bildirmediği sürece de `hint` değerini gösterir ve ling bunun için hiçbir şey saklamaz. `urls.item`, bir öğenin adresi için şablonlardır; `{id}` tanımlayıcının yerini tutar (sorguda taşındığında `?name={id}` olarak da). ling bunları derler, böylece yapıştırılan bağlantılar bağlı öğelere dönüşür. `identifier` anahtarın neye benzediğini söyler: `key-number` (`PROJ-42`), `number` ya da `short-code`.
 
-OpenChamber on çağrıyı `POST /tracker` adresine iletir: `auth.probe`, `auth.verify` ve `auth.status` (yalnızca `auth.login` ile gönderilir), okuma çağrıları `items.list`, `items.get`, `items.liveSummaries`, `states.list` ve `containers.list`, yazma çağrıları `items.updateState` ve `comments.create`. Her birini `readTrackerProviderRequest` ile okuyun, yansız öğe biçimlerinde yanıtlayın ve izleyicinin sunucusuna yalnızca giden yardımcı üzerinden ulaşın; yardımcı isteğinizi çağrının tanıtıcısıyla OpenChamber'a gönderir, OpenChamber kimlik bilgisini ekler ve isteği hesabın sunucusuyla sınırlı tutar. Bir okumanın tanıtıcısı yalnızca `GET` gönderir. Servisinizin kendi oturum açma bilgisiyle yapılan bir çağrı, giden yardımcının reddettiği bir tanıtıcı alır: sunucuya kendi kimlik bilginizle ulaşın.
+ling on çağrıyı `POST /tracker` adresine iletir: `auth.probe`, `auth.verify` ve `auth.status` (yalnızca `auth.login` ile gönderilir), okuma çağrıları `items.list`, `items.get`, `items.liveSummaries`, `states.list` ve `containers.list`, yazma çağrıları `items.updateState` ve `comments.create`. Her birini `readTrackerProviderRequest` ile okuyun, yansız öğe biçimlerinde yanıtlayın ve izleyicinin sunucusuna yalnızca giden yardımcı üzerinden ulaşın; yardımcı isteğinizi çağrının tanıtıcısıyla ling'a gönderir, ling kimlik bilgisini ekler ve isteği hesabın sunucusuyla sınırlı tutar. Bir okumanın tanıtıcısı yalnızca `GET` gönderir. Servisinizin kendi oturum açma bilgisiyle yapılan bir çağrı, giden yardımcının reddettiği bir tanıtıcı alır: sunucuya kendi kimlik bilginizle ulaşın.
 
 ```ts
-import { TRACKER_PROVIDER_PATH, createTrackerOutbound, readTrackerProviderRequest } from "@openchamber/sdk";
+import { TRACKER_PROVIDER_PATH, createTrackerOutbound, readTrackerProviderRequest } from "@ling/sdk";
 
 const outbound = createTrackerOutbound({ env: process.env });
 
@@ -543,23 +543,23 @@ if (url.pathname === TRACKER_PROVIDER_PATH) {
 }
 ```
 
-Kullanıcı oturum yorumlarını açtığında OpenChamber, `comments.create` çağrısını "session started", "completed" ya da "failed" ile ve oturuma bir bağlantıyla, her biri için bir kez yapar; yorum başka bir şey taşımaz. `tracker-provider` örneği, karşısında deneyebileceğiniz sahte bir sunucuyla birlikte eksiksiz bir izleyicidir.
+Kullanıcı oturum yorumlarını açtığında ling, `comments.create` çağrısını "session started", "completed" ya da "failed" ile ve oturuma bir bağlantıyla, her biri için bir kez yapar; yorum başka bir şey taşımaz. `tracker-provider` örneği, karşısında deneyebileceğiniz sahte bir sunucuyla birlikte eksiksiz bir izleyicidir.
 
 ## Kullanım sağlayıcıları
 
-Bir servis, yerleşik sağlayıcıların yanında kullanımı bildirebilir: `provides: ["quota"]` tanımlayın ve kimlik bilgilerine ihtiyaç duyduğu OpenCode sağlayıcılarını `contributes.quota.providers` içinde listeleyin. OpenChamber sağlayıcıya `ext-<panel.id>` adını verir, kartını uzantının adı ve simgesiyle çizer ve yerleşik bir sağlayıcıya sorduğu gibi sorar.
+Bir servis, yerleşik sağlayıcıların yanında kullanımı bildirebilir: `provides: ["quota"]` tanımlayın ve kimlik bilgilerine ihtiyaç duyduğu OpenCode sağlayıcılarını `contributes.quota.providers` içinde listeleyin. ling sağlayıcıya `ext-<panel.id>` adını verir, kartını uzantının adı ve simgesiyle çizer ve yerleşik bir sağlayıcıya sorduğu gibi sorar.
 
 ```json
 "service": { "entry": "service/main.js", "runtime": "host", "provides": ["quota"] },
 "quota": { "providers": ["openrouter"] }
 ```
 
-Onay iletişim kutusu bu sağlayıcıları listeler; listeyi değiştiren bir sürüm yeniden sorar. Her yenilemede OpenChamber `POST /quota` adresine tek bir çağrı, `usage.read`, gönderir; `input.credentials` içinde, listelenen sağlayıcılardan OpenCode'un kimlik bilgisi sakladığı her biri için o kimlik bilgisi (bir API anahtarı ya da bir tarayıcı girişinin token'ları) bulunur ve depodan başka hiçbir şey bulunmaz. OpenCode'un kimlik bilgisi saklamadığı listelenmiş bir sağlayıcı yapılandırılmamış olarak gösterilir ve servis çağrılmaz; anahtarı uzantının kendi ayarlarında duran bir sağlayıcı için boş listeye izin verilir.
+Onay iletişim kutusu bu sağlayıcıları listeler; listeyi değiştiren bir sürüm yeniden sorar. Her yenilemede ling `POST /quota` adresine tek bir çağrı, `usage.read`, gönderir; `input.credentials` içinde, listelenen sağlayıcılardan OpenCode'un kimlik bilgisi sakladığı her biri için o kimlik bilgisi (bir API anahtarı ya da bir tarayıcı girişinin token'ları) bulunur ve depodan başka hiçbir şey bulunmaz. OpenCode'un kimlik bilgisi saklamadığı listelenmiş bir sağlayıcı yapılandırılmamış olarak gösterilir ve servis çağrılmaz; anahtarı uzantının kendi ayarlarında duran bir sağlayıcı için boş listeye izin verilir.
 
-Gövdeyi `readQuotaProviderRequest` ile okuyun ve yerleşik bir sağlayıcının hesapladığı sonucu `{ ok: true, data }` ile yanıtlayın: `ok`, `configured`, `error`, `planLabel` ve pencere adına göre `usage.windows`, her biri `usedPercent`, `windowSeconds`, `resetAt` (epoch milisaniye) ve isteğe bağlı `valueLabel` ya da `value` ile; ayrıca model başına pencereler için `usage.models`. Kalan payı, sıfırlamaya geri sayımı ve biçimlendirilmiş metinleri OpenChamber türetir, böylece kart yerleşik bir sağlayıcınınkiyle eşleşir.
+Gövdeyi `readQuotaProviderRequest` ile okuyun ve yerleşik bir sağlayıcının hesapladığı sonucu `{ ok: true, data }` ile yanıtlayın: `ok`, `configured`, `error`, `planLabel` ve pencere adına göre `usage.windows`, her biri `usedPercent`, `windowSeconds`, `resetAt` (epoch milisaniye) ve isteğe bağlı `valueLabel` ya da `value` ile; ayrıca model başına pencereler için `usage.models`. Kalan payı, sıfırlamaya geri sayımı ve biçimlendirilmiş metinleri ling türetir, böylece kart yerleşik bir sağlayıcınınkiyle eşleşir.
 
 ```ts
-import { QUOTA_PROVIDER_PATH, readQuotaProviderRequest } from "@openchamber/sdk";
+import { QUOTA_PROVIDER_PATH, readQuotaProviderRequest } from "@ling/sdk";
 
 // inside your service's request handler, after the bearer check
 if (url.pathname === QUOTA_PROVIDER_PATH) {
@@ -613,9 +613,9 @@ Başarısız çağrılar `HostRequestError` fırlatır. `code` şunlardan biridi
 
 | Kod | Ne zaman |
 | --- | --- |
-| `HOST_UNAVAILABLE` | window yok, OpenChamber içinde değil veya `dispose()` çalıştı |
+| `HOST_UNAVAILABLE` | window yok, ling içinde değil veya `dispose()` çalıştı |
 | `HOST_TIMEOUT` | 20 saniye boyunca yanıt yok |
-| `HOST_REJECTED` | OpenChamber reddetti veya bu SDK'nın tanımadığı bir kodla yanıtladı |
+| `HOST_REJECTED` | ling reddetti veya bu SDK'nın tanımadığı bir kodla yanıtladı |
 | `DISCONNECTED` | entegrasyonunuz için token veya Linear bağlantısı yok |
 | `BAD_PATH` | `path` hatalı biçimlendirilmiş ya da izin verilen kaynağın dışına çıkmaya çalıştı |
 | `NO_INTEGRATION` | manifestte `integration` yok |
@@ -631,7 +631,7 @@ Başarısız çağrılar `HostRequestError` fırlatır. `code` şunlardan biridi
 | `DENIED` | işletim sistemi dosya işlemini reddetti |
 | `NO_MODEL` | kullanılabilir Small Model olmadan `generate` |
 | `MODEL_FAILED` | Small Model bir hata döndürdü |
-| `UNSUPPORTED` | bu OpenChamber çağrıyı yapamaz, örneğin Diff görünümü olmayan yerde `openCommit` ya da orada açılamayan bir ekran için `openSurface` |
+| `UNSUPPORTED` | bu ling çağrıyı yapamaz, örneğin Diff görünümü olmayan yerde `openCommit` ya da orada açılamayan bir ekran için `openSurface` |
 
 ## İlgili sayfalar
 

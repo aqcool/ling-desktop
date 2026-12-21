@@ -1,5 +1,5 @@
 import express from 'express';
-import { guestStorageRequestSchema } from '@openchamber/sdk/schemas';
+import { guestStorageRequestSchema } from '@ling/sdk/schemas';
 import { runGuestStorage } from './storage.js';
 import { registerExtensionSettingsRoute } from './settings-routes.js';
 import fs from 'node:fs/promises';
@@ -25,7 +25,7 @@ import {
   requestedGuestCapabilities,
   resolveIntegrationAuth,
   resolveOpenCodePluginEntry,
-} from '@openchamber/sdk';
+} from '@ling/sdk';
 
 import {
   findInstalledGuest,
@@ -231,8 +231,8 @@ export const settleGuestDeactivationListeners = (listeners: { name: string; list
 const PANEL_SERVICE_IDLE_MS = 10 * 60_000;
 
 export type GuestRoutesOptions = {
-  openchamberDataDir: string;
-  openchamberVersion?: string;
+  lingDataDir: string;
+  lingVersion?: string;
   resolveGitBinaryForSpawn: () => string;
   gitAccounts?: GuestGitAccounts;
   resolveOptionalProjectDirectory: (req: Request) => Promise<{ directory: string | null }> | { directory: string | null };
@@ -262,8 +262,8 @@ export type GuestRoutesOptions = {
   workflowReads?: Omit<Parameters<typeof registerGuestWorkflowReads>[1], 'loadGuest'> | undefined;
 };
 export const registerGuestRoutes = (app: Application, {
-  openchamberDataDir,
-  openchamberVersion,
+  lingDataDir,
+  lingVersion,
   resolveGitBinaryForSpawn,
   gitAccounts,
   resolveOptionalProjectDirectory,
@@ -283,11 +283,11 @@ export const registerGuestRoutes = (app: Application, {
   pluginSecretVault,
   marks = guestMarks, guestNotifier = null, workflowReads,
 }: GuestRoutesOptions) => {
-  const persistPath = extensionsPersistPath(openchamberDataDir);
-  const authPath = guestAuthPersistPath(openchamberDataDir);
-  const pluginOptionsPath = guestPluginOptionsPersistPath(openchamberDataDir);
+  const persistPath = extensionsPersistPath(lingDataDir);
+  const authPath = guestAuthPersistPath(lingDataDir);
+  const pluginOptionsPath = guestPluginOptionsPersistPath(lingDataDir);
   const frameGrants = createGuestFrameGrants();
-  const installOptions = () => ({ openchamberVersion, gitBinary: resolveGitBinaryForSpawn(), gitAccounts });
+  const installOptions = () => ({ lingVersion, gitBinary: resolveGitBinaryForSpawn(), gitAccounts });
 
   const announce = () => {
     try {
@@ -477,7 +477,7 @@ export const registerGuestRoutes = (app: Application, {
         return res.status(body.status).json({ error: body.error });
       }
       const replace = req.query?.replace === 'true';
-      const result = await installGuestFromZipBuffer(body.buffer, persistPath, { openchamberVersion, replace, folders });
+      const result = await installGuestFromZipBuffer(body.buffer, persistPath, { lingVersion, replace, folders });
       if (result.ok) await packageChanged(result.guest.id);
       sendInstallResult(res, result);
     } catch (error) {
@@ -486,7 +486,7 @@ export const registerGuestRoutes = (app: Application, {
     }
   });
 
-  registerGuestUpdateRoutes(app, { persistPath, openchamberVersion, resolveGitBinaryForSpawn, gitAccounts, loadGuest, packageChanged });
+  registerGuestUpdateRoutes(app, { persistPath, lingVersion, resolveGitBinaryForSpawn, gitAccounts, loadGuest, packageChanged });
 
   app.delete('/api/guests/:id', async (req, res) => {
     try {
@@ -839,8 +839,8 @@ export const registerGuestRoutes = (app: Application, {
         return res.status(400).json({ error: 'invalid-request' });
       }
       const { directory } = await resolveOptionalProjectDirectory(req);
-      const provider = providerHeaderSchema.safeParse(req.get('x-openchamber-provider'));
-      const composerModel = providerHeaderSchema.safeParse(req.get('x-openchamber-model'));
+      const provider = providerHeaderSchema.safeParse(req.get('x-ling-provider'));
+      const composerModel = providerHeaderSchema.safeParse(req.get('x-ling-model'));
       const { generateSmallModelText } = await getSmallModelService();
       let generated;
       try {

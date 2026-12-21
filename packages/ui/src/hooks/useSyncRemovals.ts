@@ -2,7 +2,7 @@ import React from 'react';
 import { z } from 'zod';
 
 import { useGuestsStore } from '@/lib/guests/store';
-import { subscribeOpenchamberEvents } from '@/lib/openchamberEvents';
+import { subscribeLingEvents } from '@/lib/lingEvents';
 import { runtimeFetch } from '@/lib/runtime-fetch';
 
 const removalsSchema = z.object({ pending: z.array(z.string()) });
@@ -28,7 +28,7 @@ export const useSyncRemovals = (enabled: boolean) => {
   React.useEffect(() => {
     if (!enabled) return undefined;
     reload();
-    return subscribeOpenchamberEvents((event) => {
+    return subscribeLingEvents((event) => {
       if (event.type === 'account-sync-changed' || event.type === 'event-stream-ready') reload();
     });
   }, [enabled, reload]);

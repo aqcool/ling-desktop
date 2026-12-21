@@ -14,7 +14,7 @@ This module owns workflow response parsing, event-fed run state, saved-workflow 
 - A summary from an older server has no `steps` or `questions`; both read as empty lists. A question's id in the session's pending pages is `workflow:<runId>:<key>`, built the same way as on the server, and a page with that prefix never holds the session's turn (`useIsPageWaiting` skips it).
 - Search over runs reads only what the run summaries in the store hold (names, session titles, agent labels, questions and answers, log lines, the result's preview, the error). It never fetches a run file, so a word that appears only deep in a full result does not match.
 - The declared-args form keeps every arg key it does not show (a triggered run's `trigger`), leaves an empty optional field out so the server fills its default, and reports the first field that is missing or does not parse; the server's check is the authority.
-- A new workflow session's visible message is the user's own words; the brief rides as a synthetic part and is English, like every prompt OpenChamber writes for an agent.
+- A new workflow session's visible message is the user's own words; the brief rides as a synthetic part and is English, like every prompt ling writes for an agent.
 
 ## Decisions
 

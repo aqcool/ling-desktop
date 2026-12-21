@@ -4,7 +4,7 @@ import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { OpenCode } from '@opencode/client';
 import type { InstalledGuest } from '@/lib/guests/types';
-import type { GuestItem } from '@openchamber/sdk';
+import type { GuestItem } from '@ling/sdk';
 
 class EventSourceFixture {
   static CLOSED = 2;
@@ -55,9 +55,9 @@ const realFetch = globalThis.fetch;
 globalThis.fetch = async (input) => {
   const address = input instanceof URL ? input.href : input instanceof Request ? input.url : input;
   const pathname = new URL(address, 'http://localhost/').pathname;
-  const match = /^\/api\/openchamber\/nodes\/([0-9a-f]{12})\/guests$/.exec(pathname);
+  const match = /^\/api\/ling\/nodes\/([0-9a-f]{12})\/guests$/.exec(pathname);
   if (match) return Response.json({ guests: servedByNode.get(match[1]) ?? [] });
-  if (pathname === '/api/fs/home') return Response.json({ home: '/home/test', chatsRoot: '/chats', canonicalChatsRoot: '/chats', canonicalLegacyChatsRoot: '/home/test/.config/openchamber/chats' });
+  if (pathname === '/api/fs/home') return Response.json({ home: '/home/test', chatsRoot: '/chats', canonicalChatsRoot: '/chats', canonicalLegacyChatsRoot: '/home/test/.config/ling/chats' });
   if (pathname === '/api/location') return Response.json({ directory: '/window', project: { directory: '/window' } });
   if (pathname === '/api/fs/stat') return Response.json({ exists: false });
   return Response.json([]);

@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { GUEST_BLOCK_RESERVED_NAMES, GUEST_OPENCODE_PLUGIN_OPTION_SUBSTITUTION, isGuestApproved, parseOpenChamberVersion, requestedGuestCapabilities, resolveOpenCodePluginEntry } from '@openchamber/sdk';
+import { GUEST_BLOCK_RESERVED_NAMES, GUEST_OPENCODE_PLUGIN_OPTION_SUBSTITUTION, isGuestApproved, parseLingVersion, requestedGuestCapabilities, resolveOpenCodePluginEntry } from '@ling/sdk';
 
 import { listInstalledGuests } from './catalog.js';
 import { resolveOpenCodePluginFolder } from './opencode-plugin.js';
@@ -16,13 +16,13 @@ import {
 } from './opencode-plugin-options.js';
 import { writePluginSecretBindings, type PluginSecretBinding, type PluginSecretMarker } from './plugin-secret-vault.js';
 import { withGuestCheckoutLock } from './persist.js';
-import type { GuestBlockContribution, OpenCodePluginOptionsObject } from '@openchamber/sdk';
+import type { GuestBlockContribution, OpenCodePluginOptionsObject } from '@ling/sdk';
 import type { ManagedPluginEntry } from '../opencode/managed-plugin-config.js';
 import type { GuestRecord } from './contracts.js';
 import type { PluginSecretVault } from './plugin-secret-vault.js';
 
 
-const AUTHORING_SKILL_NAME = 'openchamber-extensions';
+const AUTHORING_SKILL_NAME = 'ling-extensions';
 const AUTHORING_SKILL_SOURCE = fileURLToPath(new URL('./authoring/skill.txt', import.meta.url));
 
 export const EXTENSION_AUTHORING_COMMAND = 'new-extension';
@@ -177,20 +177,20 @@ export const createGuestAgentContext = ({ listGuests, persistPath, instructions,
   return { instructionText, skillDirectories, pluginDirectories, pluginEntries };
 };
 
-const pinAuthoringSkill = (template: string, openchamberVersion = '') => {
-  const core = parseOpenChamberVersion(openchamberVersion);
+const pinAuthoringSkill = (template: string, lingVersion = '') => {
+  const core = parseLingVersion(lingVersion);
   return template
-    .replaceAll('{{sdkVersion}}', core ? openchamberVersion : 'latest')
+    .replaceAll('{{sdkVersion}}', core ? lingVersion : 'latest')
     .replaceAll('{{engineFloor}}', core ? `${core.major}.${core.minor}.${core.patch}` : '0.0.0');
 };
 
-export const materializeAuthoringSkill = async ({ fsPromises, instanceDir, openchamberVersion }: { fsPromises: typeof fs; instanceDir: string; openchamberVersion?: string | undefined }) => {
+export const materializeAuthoringSkill = async ({ fsPromises, instanceDir, lingVersion }: { fsPromises: typeof fs; instanceDir: string; lingVersion?: string | undefined }) => {
   const skillsRoot = path.join(instanceDir, 'skills');
   const directory = path.join(skillsRoot, AUTHORING_SKILL_NAME);
   const target = path.join(directory, 'SKILL.md');
   await fsPromises.mkdir(directory, { recursive: true });
   const template = await fsPromises.readFile(AUTHORING_SKILL_SOURCE, 'utf8');
-  const skill = pinAuthoringSkill(template, openchamberVersion);
+  const skill = pinAuthoringSkill(template, lingVersion);
   const current = await fsPromises.readFile(target, 'utf8').catch(() => null);
   if (current !== skill) await fsPromises.writeFile(target, skill, 'utf8');
   return {

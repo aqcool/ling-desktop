@@ -53,7 +53,7 @@ import { isChatListedInPinSections, resolveVisibleSidebarSections } from '@/comp
 import { sidebarSectionReadsActivity } from '@/lib/sidebarSections';
 import { buildSidebarWorkFacts, type SidebarLiveFacts } from '@/components/session/sidebar/sections/workFacts';
 
-const TRAY_ACTION_EVENT = 'openchamber:tray-action';
+const TRAY_ACTION_EVENT = 'ling:tray-action';
 const POLL_INTERVAL_MS = 5000;
 const FLUSH_DEBOUNCE_MS = 500;
 const MAX_SESSIONS = 20;
@@ -108,12 +108,12 @@ type DesktopBridgeGlobal = {
 
 const isTrayPlatform = (): boolean => {
   if (typeof window === 'undefined') return false;
-  const platform = (window as unknown as { __OPENCHAMBER_PLATFORM__?: string }).__OPENCHAMBER_PLATFORM__;
+  const platform = (window as unknown as { __LING_PLATFORM__?: string }).__LING_PLATFORM__;
   return platform === 'darwin' || platform === 'win32' || platform === 'linux';
 };
 
 const isTrayEnabled = (): boolean =>
-  typeof window !== 'undefined' && window.__OPENCHAMBER_ELECTRON__?.trayEnabled !== false;
+  typeof window !== 'undefined' && window.__LING_ELECTRON__?.trayEnabled !== false;
 
 const permissionLabel = (request: BlockingPermissionRequest): string => {
   const head = request.action.trim();
@@ -223,7 +223,7 @@ const buildUsage = (): TrayUsage => {
 const resolveInstanceName = async (): Promise<{ kind: 'local' | 'fallback' } | { kind: 'named'; name: string } | null> => {
   try {
     if (isDesktopLocalOriginActive()) return { kind: 'local' };
-    const localOrigin = (window as unknown as { __OPENCHAMBER_LOCAL_ORIGIN__?: string }).__OPENCHAMBER_LOCAL_ORIGIN__
+    const localOrigin = (window as unknown as { __LING_LOCAL_ORIGIN__?: string }).__LING_LOCAL_ORIGIN__
       || window.location.origin;
     const runtimeApiBaseUrl = getRuntimeApiBaseUrl();
     if (runtimeApiBaseUrl && locationMatchesHost(runtimeApiBaseUrl, localOrigin)) return { kind: 'local' };
@@ -660,7 +660,7 @@ export const useTraySync = (): void => {
 
   React.useEffect(() => {
     if (!isTrayPlatform() || !canUseElectronDesktopIPC()) return;
-    const bridge = (window as unknown as { __OPENCHAMBER_DESKTOP__?: DesktopBridgeGlobal }).__OPENCHAMBER_DESKTOP__;
+    const bridge = (window as unknown as { __LING_DESKTOP__?: DesktopBridgeGlobal }).__LING_DESKTOP__;
     const listen = bridge?.listen;
     if (typeof listen !== 'function') return;
 

@@ -5,8 +5,8 @@ import { Transform } from 'node:stream';
 import type { TransformCallback } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 
-import { GUEST_REQUEST_RESPONSE_MAX, GUEST_REQUEST_TIMEOUT_MS, requestedGuestCapabilities, serviceProvides } from '@openchamber/sdk';
-import type { GuestCapability } from '@openchamber/sdk';
+import { GUEST_REQUEST_RESPONSE_MAX, GUEST_REQUEST_TIMEOUT_MS, requestedGuestCapabilities, serviceProvides } from '@ling/sdk';
+import type { GuestCapability } from '@ling/sdk';
 
 import { sanitizeSessionListPayload } from '../../opencode/proxy.js';
 import { shouldForwardProxyResponseHeader } from '../../../proxy-headers.js';
@@ -366,7 +366,7 @@ export const createGuestOpenCodeProvider = ({ currentGuest, buildOpenCodeUrl, ge
       const { url } = await listening;
       if (stopped) throw new Error('The OpenCode provider stopped.');
       leases.set(token, { guestId, calls: new Set() });
-      return { OPENCHAMBER_OPENCODE_URL: url };
+      return { LING_OPENCODE_URL: url };
     },
     revokeGuest,
     revokeAll,

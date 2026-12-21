@@ -23,7 +23,7 @@ export interface ProjectIconDependencies {
   fsPromises: Pick<typeof fs, 'readFile' | 'writeFile' | 'unlink' | 'mkdir' | 'readdir'>;
   path: typeof nodePath;
   crypto: Pick<typeof nodeCrypto, 'createHash'>;
-  openchamberDataDir: string;
+  lingDataDir: string;
   sanitizeProjects: (input: ProjectIconSettings['projects']) => ProjectIconProject[] | undefined;
   readSettingsFromDiskMigrated: () => Promise<ProjectIconSettings>;
   persistSettings: (changes: ProjectIconSavedSettings) => Promise<ProjectIconSavedSettings>;
@@ -66,7 +66,7 @@ export const injectSvgRootColor = (svgMarkup: string, color: string) => {
     return svgMarkup;
   }
 
-  const overrideStyle = `<style data-openchamber-theme-icon="1">:root{color:${color}!important;}</style>`;
+  const overrideStyle = `<style data-ling-theme-icon="1">:root{color:${color}!important;}</style>`;
   return `${svgMarkup.slice(0, svgOpenTagEndIndex + 1)}${overrideStyle}${svgMarkup.slice(svgOpenTagEndIndex + 1)}`;
 };
 
@@ -75,7 +75,7 @@ export const registerProjectIconRoutes = (app: Application, dependencies: Projec
     fsPromises,
     path,
     crypto,
-    openchamberDataDir,
+    lingDataDir,
     sanitizeProjects,
     readSettingsFromDiskMigrated,
     persistSettings,
@@ -85,7 +85,7 @@ export const registerProjectIconRoutes = (app: Application, dependencies: Projec
     resolveGitBinaryForSpawn,
   } = dependencies;
 
-  const projectIconsDirPath = path.join(openchamberDataDir, 'project-icons');
+  const projectIconsDirPath = path.join(lingDataDir, 'project-icons');
   const projectIconMimeToExtension: IconMimeExtensions = {
     'image/png': 'png',
     'image/jpeg': 'jpg',

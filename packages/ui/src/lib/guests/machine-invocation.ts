@@ -1,4 +1,4 @@
-import { GUEST_GENERATE_TIMEOUT_MS, GUEST_REQUEST_TIMEOUT_MS, OPENCHAMBER_SDK_API_VERSION, OPENCHAMBER_SDK_CHANNEL, type GuestMessage, type HostMessage } from '@openchamber/sdk';
+import { GUEST_GENERATE_TIMEOUT_MS, GUEST_REQUEST_TIMEOUT_MS, LING_SDK_API_VERSION, LING_SDK_CHANNEL, type GuestMessage, type HostMessage } from '@ling/sdk';
 import { create } from 'zustand';
 
 import { useNodesStore } from '@/lib/locations/nodes-store';
@@ -93,7 +93,7 @@ export const invokeMachineGuest = (
   };
   if (!entry || !current() || useMachineInvocations.getState().requests.length >= 8) return Promise.resolve(null);
   const id = generateUuid();
-  const request = { ...input, channel: OPENCHAMBER_SDK_CHANNEL, v: OPENCHAMBER_SDK_API_VERSION, id } satisfies Request;
+  const request = { ...input, channel: LING_SDK_CHANNEL, v: LING_SDK_API_VERSION, id } satisfies Request;
   const pressed = navigator.userActivation?.isActive === true;
   return new Promise((resolve) => {
     let active = true;

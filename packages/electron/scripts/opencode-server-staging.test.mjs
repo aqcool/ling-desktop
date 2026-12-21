@@ -28,7 +28,7 @@ const manifest = {
 };
 
 const stage = (overrides = {}) => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-opencode-server-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-opencode-server-'));
   const assets = path.join(dir, 'assets');
   const values = { ...manifest, ...overrides };
   fs.writeFileSync(path.join(dir, 'serve.mjs'), 'process.stdout.write("2.3.0\\n")\n');

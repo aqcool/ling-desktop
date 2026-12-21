@@ -9,7 +9,7 @@ import {
   createExtensionSessionEvents,
   isSessionEventSubscriber,
 } from './session-events.js';
-import { SESSION_EVENT_PENDING_MAX } from '@openchamber/sdk';
+import { SESSION_EVENT_PENDING_MAX } from '@ling/sdk';
 
 const settle = async () => {
   for (let i = 0; i < 12; i += 1) await new Promise((resolve) => { setTimeout(resolve, 0); });
@@ -233,12 +233,12 @@ describe('turn-finished', () => {
 
   test('waits for an open page, form or permission and announces the idle after the answer', async () => {
     const h = harness();
-    h.runtime.processPayload({ type: 'openchamber:page-waiting', properties: { sessionID: 'ses_1', directory: '/repo', page: { id: 'call_1', title: 'Pick one' } } });
+    h.runtime.processPayload({ type: 'ling:page-waiting', properties: { sessionID: 'ses_1', directory: '/repo', page: { id: 'call_1', title: 'Pick one' } } });
     await settle();
     h.runtime.processPayload(idle());
     await settle();
     expect(h.bodies().map((body) => body.event.type)).toEqual(['question-asked']);
-    h.runtime.processPayload({ type: 'openchamber:page-settled', properties: { sessionID: 'ses_1', pageID: 'call_1' } });
+    h.runtime.processPayload({ type: 'ling:page-settled', properties: { sessionID: 'ses_1', pageID: 'call_1' } });
     h.runtime.processPayload(idle());
     await settle();
     expect(h.bodies().map((body) => body.event.type)).toEqual(['question-asked', 'turn-finished']);
@@ -333,7 +333,7 @@ describe('question-asked', () => {
 
   test('a waiting page is named on the event so a service can tell it from a form', async () => {
     const h = harness({ catalog: [reader()] });
-    h.runtime.processPayload({ type: 'openchamber:page-waiting', properties: { sessionID: 'ses_1', directory: '/repo', page: { id: 'call_1', title: 'Pick a layout' } } });
+    h.runtime.processPayload({ type: 'ling:page-waiting', properties: { sessionID: 'ses_1', directory: '/repo', page: { id: 'call_1', title: 'Pick a layout' } } });
     await settle();
     expect(h.bodies()[0].event.question).toEqual({ kind: 'page', id: 'call_1' });
   });
@@ -353,7 +353,7 @@ describe('delivery', () => {
     await reading;
     for (let i = 1; i <= SESSION_EVENT_PENDING_MAX; i += 1) h.runtime.processPayload(error(`ses_${i}`));
     for (const sessionID of ['ses_waiting', 'ses_cleared']) {
-      h.runtime.processPayload({ type: 'openchamber:page-waiting', properties: { sessionID, page: { id: 'page_1', title: 'Pick' } } });
+      h.runtime.processPayload({ type: 'ling:page-waiting', properties: { sessionID, page: { id: 'page_1', title: 'Pick' } } });
       h.runtime.processPayload({ type: 'permission.asked', properties: { sessionID, id: 'permission_1', action: 'bash' } });
     }
     h.runtime.processPayload(error('ses_cleared'));
@@ -365,7 +365,7 @@ describe('delivery', () => {
     h.runtime.processPayload(idle('ses_cleared'));
     await settle();
     expect(h.bodies().filter((body) => body.event.type === 'turn-finished').map((body) => body.event.session.id)).toEqual(['ses_cleared']);
-    h.runtime.processPayload({ type: 'openchamber:page-settled', properties: { sessionID: 'ses_waiting', pageID: 'page_1' } });
+    h.runtime.processPayload({ type: 'ling:page-settled', properties: { sessionID: 'ses_waiting', pageID: 'page_1' } });
     h.runtime.processPayload({ type: 'permission.replied', properties: { sessionID: 'ses_waiting', requestID: 'permission_1' } });
     h.runtime.processPayload(idle('ses_waiting'));
     await settle();
@@ -610,10 +610,10 @@ describe('session lifecycle events', () => {
     };
     try {
       const { runtime, calls } = harness({ catalog: [lifecycle()] });
-      runtime.processPayload({ type: 'openchamber:session-archived', properties: { sessionID: 'ses_1', archivedAt: null } }, '');
+      runtime.processPayload({ type: 'ling:session-archived', properties: { sessionID: 'ses_1', archivedAt: null } }, '');
       await settleEvents();
       expect(typesPosted(calls)).toEqual([]);
-      runtime.processPayload({ type: 'openchamber:session-archived', properties: { sessionID: 'ses_1', archivedAt: 5 } }, '');
+      runtime.processPayload({ type: 'ling:session-archived', properties: { sessionID: 'ses_1', archivedAt: 5 } }, '');
       await settleEvents();
       expect(typesPosted(calls)).toEqual(['session-archived']);
     } finally {
@@ -626,7 +626,7 @@ describe('session lifecycle events', () => {
     const opencode = (type, id) => {
       for (const payload of translateWireEvent({ type, id: `evt_${id}`, created: 1_000, data: { sessionID: id } })) runtime.processPayload(payload, '/repo');
     };
-    const fromFile = (id, archivedAt) => runtime.processPayload({ type: 'openchamber:session-archived', properties: { sessionID: id, archivedAt } }, '');
+    const fromFile = (id, archivedAt) => runtime.processPayload({ type: 'ling:session-archived', properties: { sessionID: id, archivedAt } }, '');
     const announced = async () => { await settle(); return calls.map((call) => JSON.parse(call.body).event.session.id); };
     opencode('session.archived', 'ses_1');
     fromFile('ses_1', 5);
@@ -659,7 +659,7 @@ describe('session lifecycle events', () => {
     h.runtime.processPayload(archived('session.archived', 'ses_late'));
     release();
     await settle();
-    h.runtime.processPayload(archived('openchamber:session-archived', 'ses_late'));
+    h.runtime.processPayload(archived('ling:session-archived', 'ses_late'));
     await settle();
     expect(h.bodies().at(-1).event.session.id).toBe('ses_late');
   });

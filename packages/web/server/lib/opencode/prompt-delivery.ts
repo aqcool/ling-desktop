@@ -8,7 +8,7 @@ type PromptRequest = Pick<Request, 'method' | 'originalUrl'>;
 
 const markPrompt = <Target extends Response | Socket>(req: PromptRequest, res: Target): Target => {
   if (req.method === 'POST' && PROMPT_ROUTE.test(req.originalUrl ?? '') && 'setHeader' in res && !res.headersSent) {
-    res.setHeader('x-openchamber-error', 'opencode-unreachable');
+    res.setHeader('x-ling-error', 'opencode-unreachable');
   }
   return res;
 };

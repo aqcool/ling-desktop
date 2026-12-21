@@ -6,19 +6,19 @@ import { isDoneSuggested, isReviewSuggested } from '@/lib/sessionWorkMetadata';
 
 const ROW_ONLY_FIELDS: ReadonlySet<string> = new Set(['tokens', 'cost', 'outcome', 'model', 'agent']);
 
-const openchamberSchema = z.object({ openchamber: z.record(z.string(), z.json()) });
+const lingSchema = z.object({ ling: z.record(z.string(), z.json()) });
 
 const structuralMetadata = (metadata: Session['metadata']): Session['metadata'] => {
   if (!metadata) return undefined;
-  const openchamber = parseMetadata(openchamberSchema, metadata).data?.openchamber;
+  const ling = parseMetadata(lingSchema, metadata).data?.ling;
   const next: NonNullable<Session['metadata']> = {};
   for (const [field, value] of Object.entries(metadata)) {
-    if (field !== 'openchamber' || !openchamber) {
+    if (field !== 'ling' || !ling) {
       next[field] = value;
       continue;
     }
-    const { turn: _turn, ...rest } = openchamber;
-    if (Object.keys(rest).length > 0) next.openchamber = rest;
+    const { turn: _turn, ...rest } = ling;
+    if (Object.keys(rest).length > 0) next.ling = rest;
   }
   return Object.keys(next).length > 0 ? next : undefined;
 };

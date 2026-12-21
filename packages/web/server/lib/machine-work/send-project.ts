@@ -152,7 +152,7 @@ export function createProjectSender({ requestNode, prepareMachineFileSeal }: Sen
   };
 
   const machineCheckouts = async (nodeId: string, identity: string) => {
-    const projects = z.object({ projects: z.array(projectEntrySchema) }).transform((answer) => answer.projects).safeParse(await ok(nodeId, 'GET', '/api/openchamber/node/projects'));
+    const projects = z.object({ projects: z.array(projectEntrySchema) }).transform((answer) => answer.projects).safeParse(await ok(nodeId, 'GET', '/api/ling/node/projects'));
     if (!projects.success) throw new IntakeError('machine_refused', 'The machine listed its projects in a form this version does not read');
     return projects.data.filter((project) => project.identity === identity).map((project) => ({ directory: project.directory, name: project.name }));
   };
@@ -181,7 +181,7 @@ export function createProjectSender({ requestNode, prepareMachineFileSeal }: Sen
       if (state?.state !== 'succeeded' && state?.state !== 'partial') {
         throw new IntakeError('clone_failed', `The clone failed there${state?.message ? `: ${state.message}` : `: ${answerError(done)}`}. Sign in to ${hostOfIdentity(origin.identity)} on that machine, or add its key there.`);
       }
-      await ok(nodeId, 'POST', '/api/openchamber/node/projects/register', { directory: destinationPath, label: name });
+      await ok(nodeId, 'POST', '/api/ling/node/projects/register', { directory: destinationPath, label: name });
       return destinationPath;
     }
     throw new IntakeError('clone_failed', `${name} and its numbered variants already exist in ~/projects there`);

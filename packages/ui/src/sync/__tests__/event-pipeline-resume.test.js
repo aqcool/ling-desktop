@@ -10,7 +10,7 @@ afterEach(() => {
 });
 
 describe('createEventPipeline — system resume reconnect', () => {
-  it('reconnects immediately on openchamber:system-resume event', async () => {
+  it('reconnects immediately on ling:system-resume event', async () => {
     const winListeners = {};
     globalThis.document = {
       visibilityState: 'visible',
@@ -88,7 +88,7 @@ describe('createEventPipeline — system resume reconnect', () => {
 
     try {
       await connected.promise;
-      const handler = winListeners['openchamber:system-resume'];
+      const handler = winListeners['ling:system-resume'];
       if (handler) handler();
       await recovered.promise;
 

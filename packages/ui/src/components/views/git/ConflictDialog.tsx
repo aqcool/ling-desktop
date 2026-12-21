@@ -93,7 +93,7 @@ export const ConflictDialog: React.FC<ConflictDialogProps> = ({
       continue_cmd: continueCmd,
     });
 
-    const payloadText = `${operationLabel} conflict context (JSON)\n${JSON.stringify(
+    const payloadText = `${operationLabel} 冲突上下文（JSON）\n${JSON.stringify(
       {
         directory,
         operation: conflictDetails.operation,

@@ -1,6 +1,6 @@
-import type { SettingsAPI, SettingsLoadResult, SettingsPayload, SettingsUpdatePayload } from '@openchamber/ui/lib/api/types';
-import { runtimeFetch } from '@openchamber/ui/lib/runtime-fetch';
-import { SETTINGS_CLIENT_QUERY, SETTINGS_SURFACE_QUERY, getSettingsSurface, settingsClientId } from '@openchamber/ui/lib/settings/surface';
+import type { SettingsAPI, SettingsLoadResult, SettingsPayload, SettingsUpdatePayload } from '@ling/ui/lib/api/types';
+import { runtimeFetch } from '@ling/ui/lib/runtime-fetch';
+import { SETTINGS_CLIENT_QUERY, SETTINGS_SURFACE_QUERY, getSettingsSurface, settingsClientId } from '@ling/ui/lib/settings/surface';
 
 const SETTINGS_ENDPOINT = '/api/config/settings';
 

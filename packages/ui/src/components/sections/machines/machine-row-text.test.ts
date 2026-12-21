@@ -24,10 +24,10 @@ test('offers LAN addresses without assuming where the browser can route', () => 
     Object.defineProperty(globalThis, 'window', {
       configurable: true,
       value: {
-        location: new URL('openchamber-ui://app'),
-        __OPENCHAMBER_ELECTRON__: { runtime: 'electron' },
-        __OPENCHAMBER_LOCAL_ORIGIN__: 'http://127.0.0.1:3001',
-        __OPENCHAMBER_API_BASE_URL__: 'http://127.0.0.1:3001',
+        location: new URL('ling-ui://app'),
+        __LING_ELECTRON__: { runtime: 'electron' },
+        __LING_LOCAL_ORIGIN__: 'http://127.0.0.1:3001',
+        __LING_API_BASE_URL__: 'http://127.0.0.1:3001',
       },
     });
     expect(browserCanOpen('http://127.0.0.1:3000', 'app')).toBe(true);

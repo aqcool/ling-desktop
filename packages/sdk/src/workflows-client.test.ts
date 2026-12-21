@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 
 import { createFrame } from '../test-support/host-frame.ts';
-import { OPENCHAMBER_SDK_CHANNEL } from './api-version.ts';
+import { LING_SDK_CHANNEL } from './api-version.ts';
 import type { HostMessage } from './contract.ts';
 import { connectHost } from './host.ts';
 import type { GuestWorkflowRunsSnapshot } from './workflows.ts';
@@ -9,7 +9,7 @@ import type { GuestWorkflowRunsSnapshot } from './workflows.ts';
 test('workflow calls are scoped to their requested session and release subscriptions', async () => {
   const guest = createFrame();
   const host = connectHost({ target: guest, acceptSource: () => true });
-  const envelope = { channel: OPENCHAMBER_SDK_CHANNEL, v: 1 } as const;
+  const envelope = { channel: LING_SDK_CHANNEL, v: 1 } as const;
   const dispatch = (data: Extract<HostMessage, { type: 'result' | 'workflow-runs' }>) =>
     guest.dispatch(new MessageEvent('message', { data }));
   const snapshot: GuestWorkflowRunsSnapshot = { kind: 'workflow-runs', sessionId: 's1', state: 'ready', runs: [], runsTotal: 0, complete: true };

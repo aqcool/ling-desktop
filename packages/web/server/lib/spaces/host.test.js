@@ -18,7 +18,7 @@ const folders = [];
 const servers = [];
 const hosts = [];
 const temporary = () => {
-  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-spaces-host-test-'));
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-spaces-host-test-'));
   folders.push(folder);
   return folder;
 };
@@ -224,8 +224,8 @@ const startSpaceServer = async ({ sessions, status = {} }) => {
     res.json({ data: page, cursor: { next: start + 2 < state.sessions.length ? String(start + 2) : undefined } });
   });
   app.get('/api/sessions/status', (_req, res) => res.json({ sessions: status }));
-  app.get('/api/openchamber/space-task-title', (_req, res) => res.json({ title: state.taskTitle, by: 'user' }));
-  app.get('/api/openchamber/events', (req, res) => {
+  app.get('/api/ling/space-task-title', (_req, res) => res.json({ title: state.taskTitle, by: 'user' }));
+  app.get('/api/ling/events', (req, res) => {
     res.setHeader('content-type', 'text/event-stream');
     res.flushHeaders();
     res.write(':ready\n\n');
@@ -291,12 +291,12 @@ describe('createSpacesHost: sessions and events', () => {
     hub.subscribeEvent((event) => received.push(event), { spaces: true });
     await host.startEvents(hub, { broadcastUiEvent: () => {} });
     expect(await until(() => records.read(ID).record.taskTitle?.title === 'Seed')).toBe(true);
-    const emit = (spaceId, title) => space.state.controlStreams[0].write(`data: ${JSON.stringify({ type: 'openchamber:space-task-title.updated', properties: { spaceId, title, by: 'user' } })}\n\n`);
+    const emit = (spaceId, title) => space.state.controlStreams[0].write(`data: ${JSON.stringify({ type: 'ling:space-task-title.updated', properties: { spaceId, title, by: 'user' } })}\n\n`);
     emit(OTHER, 'Spoofed space');
     emit(ID, `\u001b\u202e${'x'.repeat(130)}\nSecond line`);
     expect(await until(() => records.read(ID).record.taskTitle?.title === 'x'.repeat(120))).toBe(true);
     expect(records.read(ID).record.taskTitle.by).toBe('agent');
-    expect(received.filter((event) => event.payload.type === 'openchamber:space-task-title.updated').map((event) => event.payload.properties.taskTitle.title)).toEqual(['Seed', 'x'.repeat(120)]);
+    expect(received.filter((event) => event.payload.type === 'ling:space-task-title.updated').map((event) => event.payload.properties.taskTitle.title)).toEqual(['Seed', 'x'.repeat(120)]);
     await host.journey.setTaskTitle(ID, 'User owns this');
     emit(ID, 'Agent replacement');
     space.state.controlStreams[0].end();

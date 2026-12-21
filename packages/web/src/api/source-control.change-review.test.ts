@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import type { SourceControlExistingMutationTarget, SourceControlMutationContext, SourceControlReadContext } from '@openchamber/ui/lib/api/types';
-import { changeHostDescriptor } from '@openchamber/ui/lib/source-control/providers/descriptor.fixture';
+import type { SourceControlExistingMutationTarget, SourceControlMutationContext, SourceControlReadContext } from '@ling/ui/lib/api/types';
+import { changeHostDescriptor } from '@ling/ui/lib/source-control/providers/descriptor.fixture';
 import { createWebSourceControlAPI } from './source-control';
 import { BUILT_IN_SOURCE_CONTROL_PROVIDERS } from './source-control-providers';
 

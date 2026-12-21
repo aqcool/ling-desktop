@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from 'bun:test';
-import { decodeServiceTransfer, encodeServiceTransfer } from '@openchamber/sdk/schemas';
+import { decodeServiceTransfer, encodeServiceTransfer } from '@ling/sdk/schemas';
 
 import { useI18nStore } from '@/lib/i18n';
 

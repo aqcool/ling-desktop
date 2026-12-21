@@ -1,17 +1,17 @@
-# OpenChamber Desktop: the Electron GUI, packaged the way the Linux AppImage
+# ling Desktop: the Electron GUI, packaged the way the Linux AppImage
 # is assembled (see packages/electron/README.md "Packaging" and the Linux job
 # in .github/workflows/release.yml), but using nixpkgs' Electron instead of
 # electron-builder's runtime download.
 #
 # Recipe parity with the AppImage build:
-#   1. build:web-assets    -> done by openchamberCore (packages/web build)
+#   1. build:web-assets    -> done by lingCore (packages/web build)
 #   2. prepare:opencode-server -> replaced by opencodeCli on the launcher's
 #                             PATH: the OpenCode CLI built from upstream's
 #                             flake at the pinned tag (see runtimePath)
 #   3. bundle:main         -> bun ./scripts/bundle-main.mjs
 #   4. rebuild:native      -> node-pty rebuilt against the Electron headers
 #   5. electron-builder    -> replaced by a plain Electron tree at
-#                             $out/share/openchamber (resources/app instead
+#                             $out/share/ling (resources/app instead
 #                             of app.asar); the renamed executable is what
 #                             makes Electron treat it as a packaged app.
 #
@@ -44,7 +44,7 @@
   self,
   version,
   src,
-  openchamberCore,
+  lingCore,
   opencodeCli,
   notifier ? null,
   ozonePlatformHint ? "auto",
@@ -74,19 +74,19 @@ let
   ];
 
   desktopItem = makeDesktopItem {
-    name = "openchamber";
-    desktopName = "OpenChamber";
-    comment = "Desktop runtime for OpenChamber";
-    exec = "openchamber-desktop %U";
-    icon = "openchamber";
+    name = "ling";
+    desktopName = "ling";
+    comment = "Desktop runtime for ling";
+    exec = "ling-desktop %U";
+    icon = "ling";
     categories = [ "Development" ];
-    startupWMClass = "openchamber";
-    mimeTypes = [ "x-scheme-handler/openchamber" ];
+    startupWMClass = "ling";
+    mimeTypes = [ "x-scheme-handler/ling" ];
     terminal = false;
   };
 in
 stdenv.mkDerivation {
-  pname = "openchamber-desktop";
+  pname = "ling-desktop";
   inherit version src;
 
   nativeBuildInputs = [
@@ -100,7 +100,7 @@ stdenv.mkDerivation {
 
   buildPhase = ''
     # Runtime tree: the same layout the server CLI ships...
-    cp -a "${openchamberCore}/lib/openchamber" ./app
+    cp -a "${lingCore}/lib/ling" ./app
     chmod -R u+w ./app
 
     # Add the electron sources so bundle:main resolves its inlined deps
@@ -109,7 +109,7 @@ stdenv.mkDerivation {
     # per-package node_modules (relative symlinks into the root .bun store),
     # so overlay them from the pinned deps tree.
     cp -a packages/electron ./app/packages/electron
-    cp -a "${openchamberCore.passthru.bunDeps}/packages/electron/node_modules" \
+    cp -a "${lingCore.passthru.bunDeps}/packages/electron/node_modules" \
       ./app/packages/electron/node_modules
 
     # The main process inlines translations shared with the UI through relative
@@ -122,7 +122,7 @@ stdenv.mkDerivation {
     # packages/web into the app.
     ln -s "$PWD/packages/web/scripts" ./app/packages/web/scripts
 
-    # bundle:main — small electron-* deps get inlined; @openchamber/web and
+    # bundle:main — small electron-* deps get inlined; @ling/web and
     # the native modules stay external and resolve from node_modules at
     # runtime, exactly as in the packaged AppImage.
     (
@@ -145,13 +145,13 @@ stdenv.mkDerivation {
   installPhase = ''
     ${if stdenv.hostPlatform.isDarwin then ''
       mkdir -p "$out/Applications"
-      cp -a "${electron.dist}/Electron.app" "$out/Applications/OpenChamber.app"
-      chmod -R u+w "$out/Applications/OpenChamber.app"
-      tree="$out/Applications/OpenChamber.app/Contents"
+      cp -a "${electron.dist}/Electron.app" "$out/Applications/ling.app"
+      chmod -R u+w "$out/Applications/ling.app"
+      tree="$out/Applications/ling.app/Contents"
       resources="$tree/Resources"
-      mv "$tree/MacOS/Electron" "$tree/MacOS/OpenChamber"
-      executable="$tree/MacOS/OpenChamber"
-      cp "${self}/packages/electron/resources/icons/icon.icns" "$resources/openchamber.icns"
+      mv "$tree/MacOS/Electron" "$tree/MacOS/ling"
+      executable="$tree/MacOS/ling"
+      cp "${self}/packages/electron/resources/icons/icon.icns" "$resources/ling.icns"
       python3 - "$tree/Info.plist" "${self}/packages/electron/package.json" <<'PY'
     import json
     import plistlib
@@ -162,14 +162,14 @@ stdenv.mkDerivation {
     with open(path, "rb") as handle:
         info = plistlib.load(handle)
     info.update(
-        CFBundleName="OpenChamber",
-        CFBundleDisplayName="OpenChamber",
-        CFBundleExecutable="OpenChamber",
+        CFBundleName="ling",
+        CFBundleDisplayName="ling",
+        CFBundleExecutable="ling",
         CFBundleIdentifier=package["build"]["appId"],
-        CFBundleIconFile="openchamber.icns",
+        CFBundleIconFile="ling.icns",
         CFBundleShortVersionString="${version}",
         CFBundleVersion="${version}",
-        CFBundleURLTypes=[dict(CFBundleURLName="OpenChamber", CFBundleURLSchemes=["openchamber"])],
+        CFBundleURLTypes=[dict(CFBundleURLName="ling", CFBundleURLSchemes=["ling"])],
         NSLocalNetworkUsageDescription=package["build"]["mac"]["extendInfo"]["NSLocalNetworkUsageDescription"],
         NSAppleEventsUsageDescription=package["build"]["mac"]["extendInfo"]["NSAppleEventsUsageDescription"],
         NSCalendarsUsageDescription=package["build"]["mac"]["extendInfo"]["NSCalendarsUsageDescription"],
@@ -178,7 +178,7 @@ stdenv.mkDerivation {
         NSRemindersUsageDescription=package["build"]["mac"]["extendInfo"]["NSRemindersUsageDescription"],
         NSRemindersFullAccessUsageDescription=package["build"]["mac"]["extendInfo"]["NSRemindersFullAccessUsageDescription"],
         NSCameraUsageDescription=package["build"]["mac"]["extendInfo"]["NSCameraUsageDescription"],
-        # Finder and openchamber:// links start this executable directly, past the
+        # Finder and ling:// links start this executable directly, past the
         # wrapper's PATH, so name the pinned CLI here too. Settings still win.
         LSEnvironment=dict(OPENCODE_BINARY="${opencodeCli}/bin/opencode"),
     )
@@ -186,13 +186,13 @@ stdenv.mkDerivation {
         plistlib.dump(info, handle)
     PY
     '' else ''
-      tree="$out/share/openchamber"
+      tree="$out/share/ling"
       mkdir -p "$tree"
       cp -a "${electron.dist}"/. "$tree/"
       chmod -R u+w "$tree"
-      mv "$tree/electron" "$tree/openchamber"
+      mv "$tree/electron" "$tree/ling"
       resources="$tree/resources"
-      executable="$tree/openchamber"
+      executable="$tree/ling"
     ''}
     mkdir -p "$resources"
     ${lib.optionalString stdenv.hostPlatform.isDarwin ''
@@ -215,11 +215,11 @@ stdenv.mkDerivation {
     # packages/* side by side) so bun's relative links — e.g.
     # packages/web/node_modules/reflect-metadata -> ../../../node_modules/.bun
     # — keep resolving, and expose the workspace packages the way bun does.
-    mkdir -p "$app/packages" "$app/node_modules/@openchamber"
+    mkdir -p "$app/packages" "$app/node_modules/@ling"
     cp -a ./app/packages/web "$app/packages/web"
     cp -a ./app/packages/sdk "$app/packages/sdk"
-    ln -s ../../packages/web "$app/node_modules/@openchamber/web"
-    ln -s ../../packages/sdk "$app/node_modules/@openchamber/sdk"
+    ln -s ../../packages/web "$app/node_modules/@ling/web"
+    ln -s ../../packages/sdk "$app/node_modules/@ling/sdk"
 
     # extraResources (same set as the electron-builder config).
     cp -a ./app/packages/web/dist "$resources/web-dist"
@@ -227,7 +227,7 @@ stdenv.mkDerivation {
     ${lib.optionalString (notifier != null) ''
     # The notification helper the server service runs while no window is
     # open (resources/notifier, like build:notifier stages it).
-    install -Dm755 "${notifier}/bin/openchamber-notifier" "$resources/notifier/openchamber-notifier"
+    install -Dm755 "${notifier}/bin/ling-notifier" "$resources/notifier/ling-notifier"
     ''}
     cp -a "${self}/packages/electron/resources/icons/icon.png" \
       "${self}/packages/electron/resources/icons/app-icon.png" \
@@ -240,7 +240,7 @@ stdenv.mkDerivation {
       --set-default ELECTRON_OZONE_PLATFORM_HINT "${ozonePlatformHint}"
     )
     ''}
-    makeWrapper "$executable" "$out/bin/openchamber-desktop" \
+    makeWrapper "$executable" "$out/bin/ling-desktop" \
       --prefix PATH : "${runtimePath}" \
       --set NODE_ENV production \
       "''${platformFlags[@]}" \
@@ -249,20 +249,20 @@ stdenv.mkDerivation {
       )}
 
     ${lib.optionalString stdenv.hostPlatform.isLinux ''
-    # Desktop identity, same as the AppImage: executable openchamber, desktop
-    # entry openchamber.desktop, StartupWMClass=openchamber.
-    install -Dm644 "${desktopItem}/share/applications/openchamber.desktop" \
-      "$out/share/applications/openchamber.desktop"
+    # Desktop identity, same as the AppImage: executable ling, desktop
+    # entry ling.desktop, StartupWMClass=ling.
+    install -Dm644 "${desktopItem}/share/applications/ling.desktop" \
+      "$out/share/applications/ling.desktop"
     install -Dm644 "${self}/packages/electron/resources/icons/app-icon.png" \
-      "$out/share/icons/hicolor/512x512/apps/openchamber.png"
+      "$out/share/icons/hicolor/512x512/apps/ling.png"
     install -Dm644 "${self}/packages/electron/resources/icons/app-icon.png" \
-      "$out/share/pixmaps/openchamber.png"
+      "$out/share/pixmaps/ling.png"
     ''}
     ${lib.optionalString stdenv.hostPlatform.isDarwin ''
     # Changing the app bundle invalidates Electron's resource seal.
     /usr/bin/codesign --force --deep --sign - \
       --entitlements "${self}/packages/electron/resources/entitlements.mac.plist" \
-      "$out/Applications/OpenChamber.app"
+      "$out/Applications/ling.app"
     ''}
   '';
 
@@ -270,14 +270,13 @@ stdenv.mkDerivation {
   dontFixup = true;
 
   passthru = {
-    inherit opencodeCli openchamberCore;
+    inherit opencodeCli lingCore;
   };
 
   meta = {
-    description = "OpenChamber desktop GUI (Electron) for OpenCode";
-    homepage = "https://github.com/openchamber/openchamber";
+    description = "ling desktop GUI (Electron) for OpenCode";
     license = lib.licenses.mit;
-    mainProgram = "openchamber-desktop";
+    mainProgram = "ling-desktop";
     platforms = [
       "x86_64-linux"
       "aarch64-linux"

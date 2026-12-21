@@ -4,11 +4,11 @@ import type {} from './dependency-contracts.js';
 
 export interface OpenCodeEnvironmentFields {
   OPENCODE_PORT?: unknown;
-  OPENCHAMBER_OPENCODE_PORT?: unknown;
-  OPENCHAMBER_INTERNAL_PORT?: unknown;
+  LING_OPENCODE_PORT?: unknown;
+  LING_INTERNAL_PORT?: unknown;
   OPENCODE_HOST?: unknown;
-  OPENCHAMBER_OPENCODE_HOSTNAME?: unknown;
-  OPENCHAMBER_PROXY_TIMEOUT_MS?: unknown;
+  LING_OPENCODE_HOSTNAME?: unknown;
+  LING_PROXY_TIMEOUT_MS?: unknown;
 }
 export interface OpenCodeEnvConfigOptions {
   env?: unknown;
@@ -32,14 +32,14 @@ export const isValidOpenCodeHostname = (value: unknown): value is string => {
   return trimmed.split('.').every((label) => HOSTNAME_LABEL_RE.test(label));
 };
 
-export const resolveProxyRequestTimeoutMs = (env: Pick<OpenCodeEnvironmentFields, 'OPENCHAMBER_PROXY_TIMEOUT_MS'> = {}, logger: Pick<Console, 'warn'> | null = null) => {
-  const raw = isString(env.OPENCHAMBER_PROXY_TIMEOUT_MS) ? env.OPENCHAMBER_PROXY_TIMEOUT_MS.trim() : '';
+export const resolveProxyRequestTimeoutMs = (env: Pick<OpenCodeEnvironmentFields, 'LING_PROXY_TIMEOUT_MS'> = {}, logger: Pick<Console, 'warn'> | null = null) => {
+  const raw = isString(env.LING_PROXY_TIMEOUT_MS) ? env.LING_PROXY_TIMEOUT_MS.trim() : '';
   if (!raw) return 4 * 60 * 1000;
   const parsed = Number(raw);
   if (Number.isInteger(parsed) && parsed >= 0 && parsed <= 2147483647) return parsed;
   if (logger) {
     logger.warn(
-      `[config] Ignoring OPENCHAMBER_PROXY_TIMEOUT_MS=${JSON.stringify(raw)}: `
+      `[config] Ignoring LING_PROXY_TIMEOUT_MS=${JSON.stringify(raw)}: `
       + 'must be an integer from 0 to 2147483647 milliseconds (0 removes the deadline); '
       + 'keeping the 4-minute default',
     );
@@ -54,8 +54,8 @@ export const resolveOpenCodeEnvConfig = (options: OpenCodeEnvConfigOptions = {})
   const configuredOpenCodePort = (() => {
     const raw =
       env.OPENCODE_PORT ||
-      env.OPENCHAMBER_OPENCODE_PORT ||
-      env.OPENCHAMBER_INTERNAL_PORT;
+      env.LING_OPENCODE_PORT ||
+      env.LING_INTERNAL_PORT;
     if (!raw) {
       return null;
     }
@@ -98,20 +98,20 @@ export const resolveOpenCodeEnvConfig = (options: OpenCodeEnvConfigOptions = {})
   const effectivePort = configuredOpenCodeHost?.port ?? configuredOpenCodePort;
 
   const configuredOpenCodeHostname = (() => {
-    const raw = env.OPENCHAMBER_OPENCODE_HOSTNAME;
+    const raw = env.LING_OPENCODE_HOSTNAME;
     if (!isString(raw)) {
       return '127.0.0.1';
     }
     const trimmed = raw.trim();
     if (!trimmed) {
       logger.warn(
-        `[config] Ignoring OPENCHAMBER_OPENCODE_HOSTNAME=${JSON.stringify(raw)}: empty after trimming`,
+        `[config] Ignoring LING_OPENCODE_HOSTNAME=${JSON.stringify(raw)}: empty after trimming`,
       );
       return '127.0.0.1';
     }
     if (!isValidOpenCodeHostname(trimmed)) {
       logger.error(
-        `[config] Rejecting OPENCHAMBER_OPENCODE_HOSTNAME=${JSON.stringify(raw)}: `
+        `[config] Rejecting LING_OPENCODE_HOSTNAME=${JSON.stringify(raw)}: `
         + 'must be a valid hostname or IP address (for example 127.0.0.1, 0.0.0.0, localhost, [::1]); '
         + 'falling back to 127.0.0.1 (loopback only)',
       );

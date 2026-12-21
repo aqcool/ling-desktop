@@ -1,4 +1,4 @@
-import type { SourceControlJson, SourceControlJsonObject, SourceControlMutationTarget } from '@openchamber/sdk';
+import type { SourceControlJson, SourceControlJsonObject, SourceControlMutationTarget } from '@ling/sdk';
 import { fieldAt } from './contracts.js';
 import type { Octokit } from './contracts.js';
 import { isProviderString, requireProviderArray } from './mappers.js';

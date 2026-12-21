@@ -1,9 +1,9 @@
 import { isRecord as isObjectRecord } from '../shared/guards.js';
-import type { OpenChamberMetadata, SessionMetadata, StoredPins } from './contracts.js';
+import type { LingMetadata, SessionMetadata, StoredPins } from './contracts.js';
 
 export const isSessionMetadata = (value: unknown): value is SessionMetadata => isObjectRecord(value);
 
-export const isOpenChamberMetadata = (value: unknown): value is OpenChamberMetadata => isObjectRecord(value);
+export const isLingMetadata = (value: unknown): value is LingMetadata => isObjectRecord(value);
 
 export const isStoredPins = (value: unknown): value is StoredPins => isObjectRecord(value);
 

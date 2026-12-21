@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, mock, test } from 'bun:test';
 
-import type { ProjectSetup } from './openchamberConfig';
+import type { ProjectSetup } from './lingConfig';
 import { switchRuntimeEndpoint } from './runtime-switch';
 
 const project = { id: 'p', path: '/repo' };
@@ -12,7 +12,7 @@ let saveOk = true;
 let readFails = false;
 let readGate: Promise<void> | null = null;
 
-mock.module('./openchamberConfig', () => ({
+mock.module('./lingConfig', () => ({
   getProjectSetup: mock(async () => setup),
   fetchProjectSetup: mock(async () => {
     const gate = readGate;
@@ -47,7 +47,7 @@ const baseSetup = (): ProjectSetup => ({
   draftStarters: [],
   shared: {
     status: 'ok',
-    path: '.openchamber/project.json',
+    path: '.ling/project.json',
     setupWorktree: ['bun install'],
     setupWorktreeWait: null,
     teardownWorktree: ['docker compose down'],
@@ -95,7 +95,7 @@ describe('shared trust confirmation', () => {
   test('asks with the exact commands and records a trust answer against the hash', async () => {
     const pending = ensureSharedSetupTrusted(project, setup);
     const request = getSharedTrustConfirmationSnapshot();
-    expect(request?.sharedPath).toBe('.openchamber/project.json');
+    expect(request?.sharedPath).toBe('.ling/project.json');
     expect(request?.setupCommands).toEqual(['bun install']);
     expect(request?.actions).toEqual([{ id: 'dev', name: 'Dev', command: 'bun run dev' }]);
 

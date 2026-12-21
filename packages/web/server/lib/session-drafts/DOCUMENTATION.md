@@ -6,7 +6,7 @@ sidebar on the phone too and opens there with its attachments.
 
 ## Storage
 
-- `session-drafts.json` in the OpenChamber data directory: `{ version: 1,
+- `session-drafts.json` in the ling data directory: `{ version: 1,
   drafts }`, each draft with its id, directory, project id, optional target folder id, `lead: true` when it starts a lead, text, confirmed
   mentions, attachments and times. A file that does not parse as a store is a
   500, never an empty list.
@@ -43,10 +43,10 @@ sidebar on the phone too and opens there with its attachments.
   attachment's bytes.
 
 Writes are serialized, and each one that changes the store sends
-`openchamber:session-drafts-changed` to every connected client, which reads
+`ling:session-drafts-changed` to every connected client, which reads
 the drafts again. The client side is `packages/ui/src/stores/useSessionDraftsStore.ts`
 and the sidebar's Drafts section (`packages/ui/src/components/session/sidebar/DOCUMENTATION.md`).
-VS Code has no OpenChamber server and does not use these routes.
+VS Code has no ling server and does not use these routes.
 If the change callback throws, the completed write remains saved and clients
 read it on their next load.
 

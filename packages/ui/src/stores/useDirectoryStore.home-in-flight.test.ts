@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { directoryEnvironment } from './test-support/directoryEnvironment';
 
 const HOME = '/home/user';
-const CHATS_ROOT = '/home/user/.config/openchamber/chats';
+const CHATS_ROOT = '/home/user/.config/ling/chats';
 const environment = directoryEnvironment();
 let homeReads = 0;
 let answerPageLoadRead: () => void = () => undefined;

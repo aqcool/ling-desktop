@@ -31,8 +31,8 @@ export const createBrowserPanelWindowOpen = ({ BrowserWindow, log, isBrowsingSes
       loadUrlInsideWebContents(contents, url, { httpReferrer: referrer });
       return;
     }
-    host.send('openchamber:emit', {
-      event: 'openchamber:browser-panel-open-tab',
+    host.send('ling:emit', {
+      event: 'ling:browser-panel-open-tab',
       detail: { webContentsId: contents.id, url, background, referrer, sessionId },
     });
   };

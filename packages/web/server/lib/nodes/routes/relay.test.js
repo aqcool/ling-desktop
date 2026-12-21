@@ -167,7 +167,7 @@ describe('relay request deadline', () => {
     const events = await connection.request({ path: '/api/event' });
     events.body.on('data', () => undefined);
     const deadline = new AbortController();
-    const status = await connection.request({ path: '/api/openchamber/node/status', signal: deadline.signal });
+    const status = await connection.request({ path: '/api/ling/node/status', signal: deadline.signal });
     const text = readAnswerText(status.body);
     const statusClosed = once(status.body, 'close').catch(() => undefined);
     deadline.abort();
@@ -204,10 +204,10 @@ describe('relay policy', () => {
 
   it('allows any relay outside enterprise mode and only the pinned one inside it', () => {
     expect(relayAllowedByPolicy('wss://relay.example/ws')).toBe(true);
-    vi.stubEnv('OPENCHAMBER_ENTERPRISE_MODE', '1');
+    vi.stubEnv('LING_ENTERPRISE_MODE', '1');
     try {
       expect(relayAllowedByPolicy('wss://relay.example/ws')).toBe(false);
-      vi.stubEnv('OPENCHAMBER_RELAY_URL', 'wss://relay.acme.example/ws');
+      vi.stubEnv('LING_RELAY_URL', 'wss://relay.acme.example/ws');
       expect(relayAllowedByPolicy('wss://relay.acme.example/ws')).toBe(true);
       expect(relayAllowedByPolicy('wss://relay.example/ws')).toBe(false);
     } finally {

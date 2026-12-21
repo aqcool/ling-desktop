@@ -168,7 +168,7 @@ test('a certificate error holds the original load and only the owning window can
   assert.deepEqual(calls, []);
   assert.equal(host.sent.length, 1);
   const { channel, payload: { event, detail } } = host.sent[0];
-  assert.equal(channel, 'openchamber:emit');
+  assert.equal(channel, 'ling:emit');
   assert.equal(event, BROWSER_PANEL_CERTIFICATE_EVENT);
   assert.deepEqual({ ...detail, requestId: 'id' }, {
     requestId: 'id', webContentsId: page.id, site: '192.0.2.1:4747', error: authorityInvalid,

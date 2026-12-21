@@ -1,7 +1,7 @@
 import { afterAll, afterEach, beforeEach, expect, spyOn, test } from 'bun:test';
 import type { Spy } from 'bun:test';
 import { Window } from 'happy-dom';
-import type { JsonValue } from '@openchamber/sdk';
+import type { JsonValue } from '@ling/sdk';
 import type { Root } from 'react-dom/client';
 
 // React decides at import time whether a DOM exists, so the window comes first.
@@ -86,7 +86,7 @@ const view = (projectId: string): Response => {
   if (!project) return json({ error: 'Project not found', code: 'project_not_found' }, 404);
   return json({
     version: 1,
-    project: { id: projectId, path: project.path, file: '.openchamber/project.json' },
+    project: { id: projectId, path: project.path, file: '.ling/project.json' },
     scopes: { global: scopeState(server.global), project: scopeState(project.stored) },
   });
 };

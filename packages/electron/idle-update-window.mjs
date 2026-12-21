@@ -105,7 +105,7 @@ export const createDesktopIdleUpdate = ({
 
   const controller = createIdleUpdateQueue({
     readIdle,
-    onChange: (snapshot) => emitToAllWindows('openchamber:idle-update', snapshot),
+    onChange: (snapshot) => emitToAllWindows('ling:idle-update', snapshot),
     openCountdown,
     updateCountdown: paint,
     closeCountdown,

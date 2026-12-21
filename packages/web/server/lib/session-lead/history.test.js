@@ -18,7 +18,7 @@ import { create } from '../pools/queue.js';
 import { createRoster } from './roster.js';
 import { createPublications } from './publication.js';
 import { createSessionActivityProbe } from '../opencode/session-activity.js';
-import { mergeMetadataPatch } from '../openchamber-sessions/session-metadata-store.js';
+import { mergeMetadataPatch } from '../ling-sessions/session-metadata-store.js';
 import { createSettingsRuntime, readPersistedLocale } from '../settings/settings-runtime.js';
 import { isString } from '../shared/object-guards.js';
 
@@ -101,7 +101,7 @@ describe('lead history', () => {
       : { data: [idle, answer('first')], cursor: { next: 'next' } });
     const published = [];
     const runtime = createPublications(journal, () => ({ message: { list } }), async () => dataDir, async (_, decide) => {
-      published.push(...Object.keys(decide({ openchamber: { lead: { at: 1 } } }).openchamber.leadPublished));
+      published.push(...Object.keys(decide({ ling: { lead: { at: 1 } } }).ling.leadPublished));
     });
     journal.stagePublication(owner, 'step1', 1);
     journal.stagePublication(owner, 'step2', 1);
@@ -260,7 +260,7 @@ describe('lead history', () => {
   });
 
   it('counts nested live agents once, recovers remote edges and preserves closed work', async () => {
-    const metadata = { openchamber: { lead: { at: 1 } } };
+    const metadata = { ling: { lead: { at: 1 } } };
     const rows = [owner, 'child', 'nested', 'archived'].map((id) => ({
       id, parentID: id === owner ? null : id === 'nested' ? 'child' : owner, leadDirectory: id === owner ? dataDir : null,
       archived: id === 'archived' ? 1 : null, tokens: 10, cacheReadTokens: 7, cost: 0.5,
@@ -270,7 +270,7 @@ describe('lead history', () => {
       entries: () => rows, complete: () => true, indexed: (id) => rows.find((row) => row.id === id),
       resolveSessionDirectory: async () => dataDir, readSessionMetadata: async () => metadata,
       updateMetadata: async (_, decide) => {
-        Object.assign(metadata.openchamber.lead, decide(metadata).openchamber.lead);
+        Object.assign(metadata.ling.lead, decide(metadata).ling.lead);
         return { changed: true };
       },
     });
@@ -357,14 +357,14 @@ describe('lead history', () => {
       dataDir, createError, broadcast, listPools: () => pools, readWatch: () => [], isQuiet: () => false,
       entries: () => [{ id: owner }], complete: () => true,
       indexed: (id) => ({ id, leadDirectory: dataDir }), resolveSessionDirectory: async () => dataDir,
-      readSessionMetadata: async () => ({ openchamber: { lead: { at: 1 } } }),
+      readSessionMetadata: async () => ({ ling: { lead: { at: 1 } } }),
     });
     const read = () => server.actions.execute('lead.overview', { sessionId: owner }, null);
     try {
       server.recordReport(owner, 'original', message);
       server.recordReport(owner, 'original', message);
       expect((await read()).evidence).toHaveLength(1);
-      expect(broadcast).toHaveBeenCalledExactlyOnceWith({ type: 'openchamber:lead-overview-changed', properties: { sessionId: owner } });
+      expect(broadcast).toHaveBeenCalledExactlyOnceWith({ type: 'ling:lead-overview-changed', properties: { sessionId: owner } });
       pools.push({ poolId: 'pool', goal: 'Verify', revision: 1, state: 'running', total: 1, running: 1, done: 0, blocked: 0 });
       server.poolChanged(owner);
       server.poolChanged(owner);
@@ -415,7 +415,7 @@ describe('lead history', () => {
   });
 
   it('tells a lead from its own record while the session index cannot be read', async () => {
-    let metadata = { openchamber: { lead: { at: 1 } } };
+    let metadata = { ling: { lead: { at: 1 } } };
     const server = createSessionLeadServer({
       dataDir, createError, listPools: () => [], readWatch: () => [], isQuiet: () => false, entries: () => [], complete: () => false,
       indexed: () => null, ready: async () => false, readSessionMetadata: async () => metadata,
@@ -444,7 +444,7 @@ describe('lead history', () => {
       dataDir, createError, broadcast, listPools: () => [], readWatch: () => [], isQuiet: () => false,
       entries: () => ready ? rows : [], complete: () => ready, ready: async () => ready,
       indexed: (id) => ready ? rows.find((row) => row.id === id) : null, resolveSessionDirectory: async () => dataDir,
-      readSessionMetadata: async () => ({ openchamber: { lead: { at: 1 } } }),
+      readSessionMetadata: async () => ({ ling: { lead: { at: 1 } } }),
       buildOpenCodeUrl: (route) => `http://localhost${route}`, getOpenCodeAuthHeaders: () => ({}),
       listLeads: async () => [{ id: owner, directory: dataDir }], pendingRequests: () => ({}),
       readInstanceSettings: async () => ({ leadsAutoCompact: false }),
@@ -456,7 +456,7 @@ describe('lead history', () => {
       ready = true;
       server.indexChanged();
       await vi.advanceTimersByTimeAsync(100);
-      expect(broadcast).toHaveBeenCalledWith({ type: 'openchamber:lead-overview-changed', properties: { sessionId: owner } });
+      expect(broadcast).toHaveBeenCalledWith({ type: 'ling:lead-overview-changed', properties: { sessionId: owner } });
       expect(await read()).toMatchObject({ tokens: 30, coverage: { activeAgents: 'unknown' } });
       broadcast.mockClear();
       unavailable = false;
@@ -479,7 +479,7 @@ describe('lead history', () => {
       journal.stage(owner, { digest: { questions: [card] } }, id, reply, 1);
     }
     journal.close();
-    const metadata = (id) => ({ openchamberLeadAnswer: replies.get(id) });
+    const metadata = (id) => ({ lingLeadAnswer: replies.get(id) });
     vi.stubGlobal('fetch', async (input) => {
       const url = new URL(input instanceof Request ? input.url : input);
       const id = url.pathname.split('/').pop();
@@ -510,7 +510,7 @@ describe('lead history', () => {
 
   it.each([true, false])('reconciles only the staged answer after a lost response (admitted: %s)', async (admitted) => {
     const card = { id: 'q', title: 'Layout', about: 'The layout', question: 'Which layout?', at: 1, options: [{ label: 'List' }] };
-    let metadata = { openchamber: { lead: { at: 1, digest: { questions: [card], tracks: [], suggestions: [], news: [], updatedAt: 1 } } } };
+    let metadata = { ling: { lead: { at: 1, digest: { questions: [card], tracks: [], suggestions: [], news: [], updatedAt: 1 } } } };
     const actions = createLeadActions({
       journal, createError, getSession: async () => ({ id: owner, directory: '/repo', metadata }),
       updateMetadata: async (_id, decide) => {
@@ -523,11 +523,11 @@ describe('lead history', () => {
     const send = (params) => actions.execute('lead.answer', { sessionId: owner, messageId: 'msg', ...params }, null);
     await send({ reply: { answers: [{ id: 'q', at: 1, question: 'Layout', answer: 'List' }], suggestions: [] } });
     await send({ messageId: 'unrelated', remove: ['q@1'] });
-    expect(metadata.openchamber.lead.answered).toEqual(['q@1']);
+    expect(metadata.ling.lead.answered).toEqual(['q@1']);
     const result = admitted ? { confirmed: true } : { answered: [] };
     expect(await send({ remove: ['q@1'] })).toMatchObject(result);
     expect(await send({ remove: ['q@1'] })).toMatchObject(result);
-    expect(metadata.openchamber.lead.answered).toEqual(admitted ? ['q@1'] : []);
+    expect(metadata.ling.lead.answered).toEqual(admitted ? ['q@1'] : []);
     expect(journal.pending()).toEqual([]);
     expect(journal.page(owner).decisions).toHaveLength(admitted ? 1 : 0);
   });
@@ -606,7 +606,7 @@ describe('lead history', () => {
     const refreshOverview = vi.fn(async () => ({ direction: null }));
     const actions = createLeadActions({
       journal, createError, refreshOverview,
-      getSession: async () => ({ id: owner, directory: '/repo', metadata: { openchamber: { lead: { at: 1 } } } }),
+      getSession: async () => ({ id: owner, directory: '/repo', metadata: { ling: { lead: { at: 1 } } } }),
     });
     await actions.execute('lead.refreshOverview', { sessionId: owner, locale: 'zh-CN' }, null);
     expect(refreshOverview).toHaveBeenCalledWith(owner, '/repo', undefined, false, 'zh-CN');
@@ -616,7 +616,7 @@ describe('lead history', () => {
     const refreshOverview = vi.fn(async () => ({ direction: null }));
     const actions = createLeadActions({
       journal, createError, refreshOverview,
-      getSession: async () => ({ id: owner, directory: '/repo', metadata: { openchamber: { lead: { at: 1 } } } }),
+      getSession: async () => ({ id: owner, directory: '/repo', metadata: { ling: { lead: { at: 1 } } } }),
     });
     await expect(actions.execute('lead.refreshOverview', { sessionId: owner, locale: 42 }, null))
       .rejects.toMatchObject({ status: 400 });
@@ -628,7 +628,7 @@ describe('lead history', () => {
     const strategy = vi.fn(async () => ({ direction: null }));
     const actions = createLeadActions({
       journal, createError, overview, strategy,
-      getSession: async () => ({ id: owner, directory: '/repo', metadata: { openchamber: { lead: { at: 1 } } } }),
+      getSession: async () => ({ id: owner, directory: '/repo', metadata: { ling: { lead: { at: 1 } } } }),
     });
     await expect(actions.execute('lead.overview', { sessionId: owner, locale: 42 }, null))
       .rejects.toMatchObject({ status: 400 });
@@ -706,7 +706,7 @@ describe('lead history', () => {
       entries: () => [{ id: owner, leadDirectory: dataDir }], complete: () => true,
       indexed: (id) => id === owner ? { id, leadDirectory: dataDir } : null,
       resolveSessionDirectory: async () => dataDir,
-      readSessionMetadata: async () => ({ openchamber: { lead: { at: 1 } } }),
+      readSessionMetadata: async () => ({ ling: { lead: { at: 1 } } }),
       readOverviewLocale: async () => 'zh-CN', generateOverview,
     });
     try {
@@ -751,7 +751,7 @@ describe('lead history', () => {
       entries: () => [{ id: owner, leadDirectory: dataDir }], complete: () => true,
       indexed: (id) => id === owner ? { id, leadDirectory: dataDir } : null,
       resolveSessionDirectory: async () => dataDir,
-      readSessionMetadata: async () => ({ openchamber: { lead: { at: 1 } } }),
+      readSessionMetadata: async () => ({ ling: { lead: { at: 1 } } }),
       readOverviewLocale: () => readPersistedLocale(settingsRuntime),
       generateOverview,
     });
@@ -774,7 +774,7 @@ describe('lead history', () => {
       entries: () => [{ id: owner, leadDirectory: dataDir }], complete: () => true,
       indexed: (id) => id === owner ? { id, leadDirectory: dataDir } : null,
       resolveSessionDirectory: async () => dataDir,
-      readSessionMetadata: async () => ({ openchamber: { lead: { at: 1 } } }),
+      readSessionMetadata: async () => ({ ling: { lead: { at: 1 } } }),
       readOverviewLocale: async () => 'zh-CN', generateOverview,
     });
     try {
@@ -798,7 +798,7 @@ describe('lead history', () => {
       entries: () => [{ id: owner, leadDirectory: dataDir }], complete: () => true,
       indexed: (id) => id === owner ? { id, leadDirectory: dataDir } : null,
       resolveSessionDirectory: async () => dataDir,
-      readSessionMetadata: async () => ({ openchamber: { lead: { at: 1 } } }),
+      readSessionMetadata: async () => ({ ling: { lead: { at: 1 } } }),
       readOverviewLocale: async () => { throw new Error('Unreadable settings'); }, generateOverview,
     });
     try {

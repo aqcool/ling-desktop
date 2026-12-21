@@ -5,9 +5,9 @@ description: Lever in uw extensie een OpenCode-plugin mee die een modelprovider,
 
 # Een modelprovider toevoegen
 
-Een extensie kan een modelprovider toevoegen die OpenChamber niet meelevert. De OpenCode-plugin van de extensie registreert de provider en zijn modellen, een integratie met een aanmeldmethode, en een verbinding zodra een account is aangemeld. Instellingen → Providers toont dan de status en de modellen van de provider, en de modellen staan in de modelkiezer.
+Een extensie kan een modelprovider toevoegen die ling niet meelevert. De OpenCode-plugin van de extensie registreert de provider en zijn modellen, een integratie met een aanmeldmethode, en een verbinding zodra een account is aangemeld. Instellingen → Providers toont dan de status en de modellen van de provider, en de modellen staan in de modelkiezer.
 
-Het voorbeeld is uitgevoerd op OpenChamber 2.8.2 met OpenCode 2.4.3.
+Het voorbeeld is uitgevoerd op ling 2.8.2 met OpenCode 2.4.3.
 
 ## Voordat u begint
 
@@ -23,9 +23,9 @@ Het voorbeeld is uitgevoerd op OpenChamber 2.8.2 met OpenCode 2.4.3.
   "name": "@acme/acme-cloud",
   "version": "1.0.0",
   "type": "module",
-  "openchamber": {
+  "ling": {
     "apiVersion": 1,
-    "engines": { "openchamber": ">=2.8.2" },
+    "engines": { "ling": ">=2.8.2" },
     "contributes": {
       "panel": { "id": "acme-cloud", "name": "Acme Cloud", "icon": "cloud" },
       "opencodePlugin": "plugin",
@@ -174,7 +174,7 @@ Een providerscherm dat al openstaat, toont de nieuwe modellen meteen.
 
 ## De integratie en haar aanmeldmethode
 
-`ctx.integration.transform` maakt de integratie aan, de aanmelding van de provider. OpenChamber koppelt de twee op ID, dus de integratie krijgt de ID van de provider. Het eerste account krijgt de naam van de integratie als label, en latere accounts krijgen een ander standaardlabel.
+`ctx.integration.transform` maakt de integratie aan, de aanmelding van de provider. ling koppelt de twee op ID, dus de integratie krijgt de ID van de provider. Het eerste account krijgt de naam van de integratie als label, en latere accounts krijgen een ander standaardlabel.
 
 Het type van een methode is `key`, `oauth`, `command`, `env` of `external`. Gebruik `external` als de aanmeldgegevens buiten OpenCode staan, zoals de eigen login van een CLI. OpenCode bewaart daarvoor `{ type: "external", methodID }`, plus de antwoorden als metadata als de methode een `form` heeft. Vraag in een `form` dus niet om geheimen.
 
@@ -214,7 +214,7 @@ if (connection) {
 }
 ```
 
-OpenCode laat de melding vallen bij een herstart en houdt de verbinding. Meld het probleem dus opnieuw zodra uw plugin ziet dat het account nog steeds is afgemeld. In OpenChamber 2.8.2 houdt een Providers-scherm dat al openstaat de oude status, gezet of gewist, totdat de gebruiker Providers opnieuw opent.
+OpenCode laat de melding vallen bij een herstart en houdt de verbinding. Meld het probleem dus opnieuw zodra uw plugin ziet dat het account nog steeds is afgemeld. In ling 2.8.2 houdt een Providers-scherm dat al openstaat de oude status, gezet of gewist, totdat de gebruiker Providers opnieuw opent.
 
 ## Wat de kaart toont
 

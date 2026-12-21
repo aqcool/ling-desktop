@@ -88,7 +88,7 @@ const toolPart = (output: string, metadata: Metadata): ToolPartData => ({
   state: { status: 'completed', input: { command: 'ls' }, output, metadata, time: { start: 1, end: 2 } },
 });
 
-const shelled = toolPart('', { openchamberContentShell: { chars: OUTPUT.length } });
+const shelled = toolPart('', { lingContentShell: { chars: OUTPUT.length } });
 const whole = toolPart(OUTPUT, {});
 
 let happyWindow: Window;

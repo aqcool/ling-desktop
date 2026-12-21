@@ -53,7 +53,7 @@ jobs:
         working-directory: packages/web
         env:
           NODE_OPTIONS: --require=${{ github.workspace }}/scripts/verify/network-guard.cjs
-          OPENCHAMBER_VERIFY_GUARD_LOG: ${{ runner.temp }}/macos-web-guard.jsonl
+          LING_VERIFY_GUARD_LOG: ${{ runner.temp }}/macos-web-guard.jsonl
         run: |
           node ./node_modules/vitest/vitest.mjs run \
             server/lib/opencode/lifecycle-process.test.js \
@@ -73,13 +73,13 @@ jobs:
               and all($expected[]; . as $title
                 | [$results[] | select(.title == $title) | .status] == ["passed"])
           ' "$RUNNER_TEMP/macos-web-results.json" >/dev/null
-          jq -es 'length > 0 and all(.[]; .type == "armed")' "$OPENCHAMBER_VERIFY_GUARD_LOG" >/dev/null
+          jq -es 'length > 0 and all(.[]; .type == "armed")' "$LING_VERIFY_GUARD_LOG" >/dev/null
       - name: Run the VS Code synthetic process regressions
         env:
           NODE_OPTIONS: --require=${{ github.workspace }}/scripts/verify/network-guard.cjs
-          OPENCHAMBER_VERIFY_GUARD_LOG: ${{ runner.temp }}/macos-vscode-guard.jsonl
+          LING_VERIFY_GUARD_LOG: ${{ runner.temp }}/macos-vscode-guard.jsonl
         run: |
-          bun test --preload ./scripts/verify/network-guard.cjs --conditions=openchamber-source \
+          bun test --preload ./scripts/verify/network-guard.cjs --conditions=ling-source \
             --reporter=junit --reporter-outfile="$RUNNER_TEMP/macos-vscode-results.xml" \
             packages/vscode/src/managed-opencode-process.test.ts
           NODE_OPTIONS= node --input-type=module - "$RUNNER_TEMP/macos-vscode-results.xml" <<'JS'
@@ -92,4 +92,4 @@ jobs:
             assert.ok(report.includes(`name="managed ${mode} reaps parent and SIGTERM-resistant descendant"`), mode);
           }
           JS
-          jq -es 'length > 0 and all(.[]; .type == "armed")' "$OPENCHAMBER_VERIFY_GUARD_LOG" >/dev/null
+          jq -es 'length > 0 and all(.[]; .type == "armed")' "$LING_VERIFY_GUARD_LOG" >/dev/null

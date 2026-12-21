@@ -1,4 +1,4 @@
-import { OPENCHAMBER_SDK_API_VERSION, OPENCHAMBER_SDK_CHANNEL } from './api-version.ts';
+import { LING_SDK_API_VERSION, LING_SDK_CHANNEL } from './api-version.ts';
 import type { HostRequestErrorCode, HostResultPayload } from './contract.ts';
 import {
   isOpenCodePluginOptionsObject,
@@ -26,7 +26,7 @@ type OptionsTransport = {
   emit: (listeners: Iterable<OptionsListener>, snapshot: GuestOpenCodePluginOptionsSnapshot) => void;
 };
 
-const envelope = { channel: OPENCHAMBER_SDK_CHANNEL, v: OPENCHAMBER_SDK_API_VERSION } as const;
+const envelope = { channel: LING_SDK_CHANNEL, v: LING_SDK_API_VERSION } as const;
 
 const toSnapshot = (result: OpenCodePluginOptionsResult): GuestOpenCodePluginOptionsSnapshot => (
   result.applied === undefined
@@ -57,7 +57,7 @@ export const guestOpenCodePluginOptionsCalls = ({
   const calls: GuestOpenCodePluginOptionsClient = {
     getOpenCodePluginOptions: async () => {
       if (!hostSupportsOptions()) {
-        return refuse('UNSUPPORTED', 'This OpenChamber does not support OpenCode plugin options.');
+        return refuse('UNSUPPORTED', 'This version of ling does not support OpenCode plugin options.');
       }
       const result = await send({
         ...envelope,
@@ -71,7 +71,7 @@ export const guestOpenCodePluginOptionsCalls = ({
     },
     setOpenCodePluginOptions: async (options, update) => {
       if (!hostSupportsOptions()) {
-        return refuse('UNSUPPORTED', 'This OpenChamber does not support OpenCode plugin options.');
+        return refuse('UNSUPPORTED', 'This version of ling does not support OpenCode plugin options.');
       }
       if (!isOpenCodePluginOptionsObject(options)) {
         return refuse('HOST_REJECTED', 'Plugin options must be a bounded JSON object with safe keys.');

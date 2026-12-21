@@ -1,7 +1,7 @@
 
 import type { OpenCodeClient, OpenCodeEvent } from "@opencode/client"
 import { z } from "zod"
-import { openchamberNotificationSchema } from "@/lib/notifications/notificationShapes"
+import { lingNotificationSchema } from "@/lib/notifications/notificationShapes"
 import { opencodeClient } from "@/lib/opencode/client"
 import { GLOBAL_EVENT_DIRECTORY, hostTurnStart, routeWireEvent, syncEventSessionID, type SyncEvent } from "@/lib/opencode/events"
 import { createTurnBoundaryOrder, wireEventSchema, type StaleWireEventCheck } from "@/lib/opencode/wire-admission"
@@ -13,7 +13,7 @@ import { type RelayTunnelWebSocket } from "@/lib/relay/tunnel-client"
 import { openRuntimeWebSocket } from "@/lib/relay/runtime-socket"
 import { isVSCodeRuntime } from "@/lib/desktop"
 import { isServerOffline } from "@/lib/server-offline"
-import { openchamberSpaceProgressSchema, openchamberSpaceSetupSchema, openchamberSpaceTaskTitleSchema, type SpaceProgress, type SpaceTaskTitle } from "@/lib/spaces/spaces-api"
+import { lingSpaceProgressSchema, lingSpaceSetupSchema, lingSpaceTaskTitleSchema, type SpaceProgress, type SpaceTaskTitle } from "@/lib/spaces/spaces-api"
 import { workflowRunSchema } from "@/lib/workflows/model"
 import { syncDebug } from "./debug"
 import { readUpstreamStream, type UpstreamStream } from "./upstream-stream"
@@ -75,8 +75,8 @@ const wsFrameSchema = z.object({
   message: z.string().optional(),
 })
 
-const openchamberStatusSchema = z.object({
-  type: z.literal("openchamber:session-status"),
+const lingStatusSchema = z.object({
+  type: z.literal("ling:session-status"),
   properties: z.object({
     sessionID: z.string().min(1).optional(),
     sessionId: z.string().min(1).optional(),
@@ -87,18 +87,18 @@ const openchamberStatusSchema = z.object({
   }),
 })
 
-const openchamberArchivedSchema = z.object({
-  type: z.literal("openchamber:session-archived"),
+const lingArchivedSchema = z.object({
+  type: z.literal("ling:session-archived"),
   properties: z.object({ sessionID: z.string().min(1), archivedAt: z.number().nullable() }),
 })
 
-const openchamberMetadataSchema = z.object({
-  type: z.literal("openchamber:session-metadata"),
+const lingMetadataSchema = z.object({
+  type: z.literal("ling:session-metadata"),
   properties: z.object({ sessionID: z.string().min(1), metadata: z.record(z.string(), z.unknown()) }),
 })
 
-const openchamberPageWaitingSchema = z.object({
-  type: z.literal("openchamber:page-waiting"),
+const lingPageWaitingSchema = z.object({
+  type: z.literal("ling:page-waiting"),
   properties: z.object({
     sessionID: z.string().min(1),
     directory: z.string().min(1).nullable().catch(null),
@@ -106,13 +106,13 @@ const openchamberPageWaitingSchema = z.object({
   }),
 })
 
-const openchamberPageSettledSchema = z.object({
-  type: z.literal("openchamber:page-settled"),
+const lingPageSettledSchema = z.object({
+  type: z.literal("ling:page-settled"),
   properties: z.object({ sessionID: z.string().min(1), pageID: z.string().min(1) }),
 })
 
-const openchamberSessionAssistSchema = z.object({
-  type: z.literal("openchamber:session-assist"),
+const lingSessionAssistSchema = z.object({
+  type: z.literal("ling:session-assist"),
   properties: z.object({
     sessionID: z.string().min(1),
     directory: z.string().min(1).nullable().catch(null),
@@ -120,22 +120,22 @@ const openchamberSessionAssistSchema = z.object({
   }),
 })
 
-const openchamberWorkflowRunSchema = z.object({
-  type: z.literal("openchamber:workflow-run"),
+const lingWorkflowRunSchema = z.object({
+  type: z.literal("ling:workflow-run"),
   properties: z.object({ run: workflowRunSchema }),
 })
 
-const openchamberWorkflowRunRemovedSchema = z.object({
-  type: z.literal("openchamber:workflow-run-removed"),
+const lingWorkflowRunRemovedSchema = z.object({
+  type: z.literal("ling:workflow-run-removed"),
   properties: z.object({ runId: z.string().min(1), parentSessionId: z.string().min(1).nullable() }),
 })
 
 const payloadTypeSchema = z.object({ type: z.string() })
 
-const OPENCHAMBER_TYPE_PREFIX = "openchamber:"
+const LING_TYPE_PREFIX = "ling:"
 
-function translateOpenchamberStatus(payload: unknown): SyncEvent | null {
-  const parsed = openchamberStatusSchema.safeParse(payload)
+function translateLingStatus(payload: unknown): SyncEvent | null {
+  const parsed = lingStatusSchema.safeParse(payload)
   if (!parsed.success) return null
   const { sessionID, sessionId, status, metadata, timestamp, turnStartedAt } = parsed.data.properties
   const id = sessionID ?? sessionId
@@ -153,47 +153,47 @@ function translateOpenchamberStatus(payload: unknown): SyncEvent | null {
   return { type: "session.status", properties: { sessionID: id, status: { type: status }, ...turnStart } }
 }
 
-function translateOpenchamberEvent(type: string, payload: unknown): SyncEvent | null {
+function translateLingEvent(type: string, payload: unknown): SyncEvent | null {
   switch (type) {
-    case "openchamber:session-status":
-      return translateOpenchamberStatus(payload)
-    case "openchamber:session-archived": {
-      const parsed = openchamberArchivedSchema.safeParse(payload)
+    case "ling:session-status":
+      return translateLingStatus(payload)
+    case "ling:session-archived": {
+      const parsed = lingArchivedSchema.safeParse(payload)
       if (!parsed.success) return null
       const { sessionID, archivedAt } = parsed.data.properties
       return { type: "session.patched", properties: { sessionID, patch: { time: { archived: archivedAt } } } }
     }
-    case "openchamber:session-metadata": {
-      const parsed = openchamberMetadataSchema.safeParse(payload)
+    case "ling:session-metadata": {
+      const parsed = lingMetadataSchema.safeParse(payload)
       if (!parsed.success) return null
       const { sessionID } = parsed.data.properties
       // SAFETY: the server serialises this object from JSON, so every value is a JsonValue.
       const value = parsed.data.properties.metadata as Metadata
       return { type: "session.patched", properties: { sessionID, patch: { metadata: value } } }
     }
-    case "openchamber:notification": {
-      const parsed = openchamberNotificationSchema.safeParse(payload)
-      return parsed.success ? { type: "openchamber.notification", properties: parsed.data.properties } : null
+    case "ling:notification": {
+      const parsed = lingNotificationSchema.safeParse(payload)
+      return parsed.success ? { type: "ling.notification", properties: parsed.data.properties } : null
     }
-    case "openchamber:page-waiting": {
-      const parsed = openchamberPageWaitingSchema.safeParse(payload)
-      return parsed.success ? { type: "openchamber.page-waiting", properties: parsed.data.properties } : null
+    case "ling:page-waiting": {
+      const parsed = lingPageWaitingSchema.safeParse(payload)
+      return parsed.success ? { type: "ling.page-waiting", properties: parsed.data.properties } : null
     }
-    case "openchamber:page-settled": {
-      const parsed = openchamberPageSettledSchema.safeParse(payload)
-      return parsed.success ? { type: "openchamber.page-settled", properties: parsed.data.properties } : null
+    case "ling:page-settled": {
+      const parsed = lingPageSettledSchema.safeParse(payload)
+      return parsed.success ? { type: "ling.page-settled", properties: parsed.data.properties } : null
     }
-    case "openchamber:session-assist": {
-      const parsed = openchamberSessionAssistSchema.safeParse(payload)
-      return parsed.success ? { type: "openchamber.session-assist", properties: parsed.data.properties } : null
+    case "ling:session-assist": {
+      const parsed = lingSessionAssistSchema.safeParse(payload)
+      return parsed.success ? { type: "ling.session-assist", properties: parsed.data.properties } : null
     }
-    case "openchamber:workflow-run": {
-      const parsed = openchamberWorkflowRunSchema.safeParse(payload)
-      return parsed.success ? { type: "openchamber.workflow-run", properties: parsed.data.properties } : null
+    case "ling:workflow-run": {
+      const parsed = lingWorkflowRunSchema.safeParse(payload)
+      return parsed.success ? { type: "ling.workflow-run", properties: parsed.data.properties } : null
     }
-    case "openchamber:workflow-run-removed": {
-      const parsed = openchamberWorkflowRunRemovedSchema.safeParse(payload)
-      return parsed.success ? { type: "openchamber.workflow-run-removed", properties: parsed.data.properties } : null
+    case "ling:workflow-run-removed": {
+      const parsed = lingWorkflowRunRemovedSchema.safeParse(payload)
+      return parsed.success ? { type: "ling.workflow-run-removed", properties: parsed.data.properties } : null
     }
     default:
       return null
@@ -215,7 +215,7 @@ function translateWirePayload(payload: unknown, frameDirectory: string | undefin
 type ClassifiedStreamPayload =
   | { kind: "upstream-stream"; stream: UpstreamStream }
   | { kind: "space-progress"; properties: SpaceProgress }
-  | { kind: "space-task-title"; properties: z.infer<typeof openchamberSpaceTaskTitleSchema>["properties"] }
+  | { kind: "space-task-title"; properties: z.infer<typeof lingSpaceTaskTitleSchema>["properties"] }
   | { kind: "space-setup"; spaceId: string }
   | { kind: "events"; events: Array<{ directory: string; event: SyncEvent }> }
 
@@ -225,28 +225,28 @@ export function classifyStreamPayload(payload: unknown, frameDirectory: string |
   const typed = payloadTypeSchema.safeParse(payload)
   if (!typed.success) return NO_EVENTS
   const { type } = typed.data
-  if (!type.startsWith(OPENCHAMBER_TYPE_PREFIX)) return { kind: "events", events: translateWirePayload(payload, frameDirectory, isStale) }
+  if (!type.startsWith(LING_TYPE_PREFIX)) return { kind: "events", events: translateWirePayload(payload, frameDirectory, isStale) }
 
   switch (type) {
-    case "openchamber:space-stream":
-    case "openchamber:node-stream": {
+    case "ling:space-stream":
+    case "ling:node-stream": {
       const stream = readUpstreamStream(payload)
       return stream ? { kind: "upstream-stream", stream } : NO_EVENTS
     }
-    case "openchamber:space-progress": {
-      const parsed = openchamberSpaceProgressSchema.safeParse(payload)
+    case "ling:space-progress": {
+      const parsed = lingSpaceProgressSchema.safeParse(payload)
       return parsed.success ? { kind: "space-progress", properties: parsed.data.properties } : NO_EVENTS
     }
-    case "openchamber:space-task-title.updated": {
-      const parsed = openchamberSpaceTaskTitleSchema.safeParse(payload)
+    case "ling:space-task-title.updated": {
+      const parsed = lingSpaceTaskTitleSchema.safeParse(payload)
       return parsed.success ? { kind: "space-task-title", properties: parsed.data.properties } : NO_EVENTS
     }
-    case "openchamber:space-setup": {
-      const parsed = openchamberSpaceSetupSchema.safeParse(payload)
+    case "ling:space-setup": {
+      const parsed = lingSpaceSetupSchema.safeParse(payload)
       return parsed.success ? { kind: "space-setup", spaceId: parsed.data.properties.spaceId } : NO_EVENTS
     }
   }
-  const bridged = translateOpenchamberEvent(type, payload)
+  const bridged = translateLingEvent(type, payload)
   if (bridged) return { kind: "events", events: [{ directory: frameDirectory ?? GLOBAL_EVENT_DIRECTORY, event: bridged }] }
   return { kind: "events", events: translateWirePayload(payload, frameDirectory, isStale) }
 }
@@ -864,7 +864,7 @@ export function createEventPipeline(input: EventPipelineInput): EventPipeline {
   }
 
   if (typeof globalThis.window !== "undefined") {
-    globalThis.window.addEventListener("openchamber:system-resume", onSystemResume)
+    globalThis.window.addEventListener("ling:system-resume", onSystemResume)
     globalThis.window.addEventListener("online", onOnline)
     globalThis.window.addEventListener("offline", onOffline)
   }
@@ -875,7 +875,7 @@ export function createEventPipeline(input: EventPipelineInput): EventPipeline {
       window.removeEventListener("pageshow", onPageShow)
     }
     if (typeof globalThis.window !== "undefined") {
-      globalThis.window.removeEventListener("openchamber:system-resume", onSystemResume)
+      globalThis.window.removeEventListener("ling:system-resume", onSystemResume)
       globalThis.window.removeEventListener("online", onOnline)
       globalThis.window.removeEventListener("offline", onOffline)
     }

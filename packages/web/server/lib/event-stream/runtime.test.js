@@ -7,7 +7,7 @@ import { createNotificationEmitterRuntime } from '../notifications/emitter-runti
 
 it('serializes a UI broadcast once per wire format and isolates failed clients', () => {
   let serializations = 0;
-  const payload = { toJSON() { serializations++; return { type: 'openchamber:test', properties: { value: 'same' } }; } };
+  const payload = { toJSON() { serializations++; return { type: 'ling:test', properties: { value: 'same' } }; } };
   const writes = [];
   const sseClients = new Set(Array.from({ length: 4 }, () => ({ write: text => writes.push(text) })));
   const sockets = Array.from({ length: 4 }, () => ({ readyState: 1, bufferedAmount: 0, send: text => writes.push(text) }));
@@ -208,18 +208,18 @@ describe('event stream broadcaster', () => {
       },
     });
 
-    broadcast({ type: 'openchamber:session-status' }, { eventId: 'evt-1', directory: '/tmp/project' });
+    broadcast({ type: 'ling:session-status' }, { eventId: 'evt-1', directory: '/tmp/project' });
 
     expect(sseEvents).toEqual([
       {
         res: sseClient,
-        payload: { type: 'openchamber:session-status' },
+        payload: { type: 'ling:session-status' },
       },
     ]);
     expect(wsPayloads).toEqual([
       {
         type: 'event',
-        payload: { type: 'openchamber:session-status' },
+        payload: { type: 'ling:session-status' },
         eventId: 'evt-1',
         directory: '/tmp/project',
       },
@@ -244,7 +244,7 @@ describe('event stream broadcaster', () => {
       },
     });
 
-    broadcast({ type: 'openchamber:notification' });
+    broadcast({ type: 'ling:notification' });
 
     expect(wsClients.size).toBe(0);
   });
@@ -599,7 +599,7 @@ describe('message stream websocket runtime', () => {
         // The bridge forwards the RAW v2 payload; the synthetic frames the UI
         // also expects are derived from it in `index.js`.
         if (payload.type === 'session.renamed') {
-          emitSynthetic({ type: 'openchamber:session-status', sessionID: 'ses_1' });
+          emitSynthetic({ type: 'ling:session-status', sessionID: 'ses_1' });
         }
       },
       wsClients,
@@ -616,7 +616,7 @@ describe('message stream websocket runtime', () => {
     const socket = new FakeSocket();
     runtime.wsServer.emit('connection', socket, { url: '/api/global/event/ws' });
 
-    await socket.waitForFrame(frame => frame.payload?.type === 'openchamber:session-status');
+    await socket.waitForFrame(frame => frame.payload?.type === 'ling:session-status');
 
     expect(socket.sent).toContainEqual({
       type: 'event',
@@ -626,7 +626,7 @@ describe('message stream websocket runtime', () => {
     });
     expect(socket.sent).toContainEqual({
       type: 'event',
-      payload: { type: 'openchamber:session-status', sessionID: 'ses_1' },
+      payload: { type: 'ling:session-status', sessionID: 'ses_1' },
       directory: 'global',
     });
 
@@ -684,7 +684,7 @@ describe('message stream websocket runtime', () => {
     runtime.wsServer.emit('connection', fast, { url: '/api/global/event/ws?heartbeat=5' });
     runtime.wsServer.emit('connection', aware, { url: '/api/global/event/ws?heartbeat=60' });
     runtime.wsServer.emit('connection', legacy, { url: '/api/global/event/ws' });
-    const heartbeats = (socket) => socket.sent.filter(frame => frame.payload?.type === 'openchamber:heartbeat').length;
+    const heartbeats = (socket) => socket.sent.filter(frame => frame.payload?.type === 'ling:heartbeat').length;
     const unavailable = (socket) => socket.sent.filter(frame => frame.type === 'upstream-unavailable').length;
     const readies = (socket) => socket.sent.filter(frame => frame.type === 'ready').length;
 

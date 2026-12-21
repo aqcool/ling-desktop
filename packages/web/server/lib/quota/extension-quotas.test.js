@@ -99,8 +99,8 @@ describe('extension usage providers follow the catalog', () => {
     };
     const guest = guestRow({ source: 'git', gitOrigin: { url: 'https://github.com/acme/teapot-usage.git' } });
     const off = {};
-    const blocked = { OPENCHAMBER_ENTERPRISE_MODE: '1', OPENCHAMBER_ALLOWED_EXTENSIONS: 'https://github.com/acme/another-extension' };
-    const allowed = { OPENCHAMBER_ENTERPRISE_MODE: '1', OPENCHAMBER_ALLOWED_EXTENSIONS: 'https://github.com/acme/teapot-usage' };
+    const blocked = { LING_ENTERPRISE_MODE: '1', LING_ALLOWED_EXTENSIONS: 'https://github.com/acme/another-extension' };
+    const allowed = { LING_ENTERPRISE_MODE: '1', LING_ALLOWED_EXTENSIONS: 'https://github.com/acme/teapot-usage' };
     expect(underPolicy(guest, blocked)).toMatchObject({ capabilityGrants: [], enterpriseBlocked: ['service'] });
     expect(underPolicy(guest, allowed)).toBe(guest);
     expect(underPolicy(guest, off)).toBe(guest);

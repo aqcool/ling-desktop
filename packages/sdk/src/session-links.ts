@@ -1,4 +1,4 @@
-import { OPENCHAMBER_SDK_API_VERSION, OPENCHAMBER_SDK_CHANNEL } from './api-version.ts';
+import { LING_SDK_API_VERSION, LING_SDK_CHANNEL } from './api-version.ts';
 import { GUEST_ATTACH_URL_MAX, clampAttachRequest, type AttachIssueRequest, type GuestCall, type HostRequestErrorCode } from './contract.ts';
 
 export type SessionLinkRequest = AttachIssueRequest & { sessionId?: string };
@@ -20,9 +20,9 @@ export const guestSessionLinkCalls = (
   refuse: (code: HostRequestErrorCode, message: string) => Promise<never>,
   hostSupportsTargets: () => boolean,
 ): GuestSessionLinkClient => {
-  const envelope = { channel: OPENCHAMBER_SDK_CHANNEL, v: OPENCHAMBER_SDK_API_VERSION } as const;
+  const envelope = { channel: LING_SDK_CHANNEL, v: LING_SDK_API_VERSION } as const;
   const badTarget = (sessionId: string | undefined) => sessionId !== undefined && (!sessionId.trim() || sessionId.length > 1024);
-  const unsupported = () => refuse('UNSUPPORTED', 'This OpenChamber cannot target a session or remove a link.');
+  const unsupported = () => refuse('UNSUPPORTED', 'This version of ling cannot target a session or remove a link.');
   return {
     sessionLink: (payload) => {
       if (badTarget(payload.sessionId)) return refuse('HOST_REJECTED', 'Identity must contain 1 to 1024 characters.');

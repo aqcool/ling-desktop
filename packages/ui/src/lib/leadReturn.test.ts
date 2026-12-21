@@ -11,8 +11,8 @@ const user = (minutesAgo: number): Message => ({ id: `u${minutesAgo}`, sessionID
 const synthetic = (minutesAgo: number, metadata: Metadata): Message => ({
   id: `s${minutesAgo}`, sessionID: 's', role: 'synthetic', time: { created: NOW - minutesAgo * MINUTE }, text: 'x', metadata,
 });
-const report = (minutesAgo: number, source = 'openchamber-session') => synthetic(minutesAgo, { source });
-const waitingNote = (minutesAgo: number) => synthetic(minutesAgo, { source: 'openchamber-session', state: 'completed', status: 'waiting' });
+const report = (minutesAgo: number, source = 'ling-session') => synthetic(minutesAgo, { source });
+const waitingNote = (minutesAgo: number) => synthetic(minutesAgo, { source: 'ling-session', state: 'completed', status: 'waiting' });
 const reply = (minutesAgo: number): Message => ({
   id: `a${minutesAgo}`, sessionID: 's', role: 'assistant', agent: 'build', providerID: 'fixture', modelID: 'stub', finish: 'stop',
   time: { created: NOW - minutesAgo * MINUTE + 1, completed: NOW - minutesAgo * MINUTE + 2 },
@@ -21,14 +21,14 @@ const reply = (minutesAgo: number): Message => ({
 describe('lead return', () => {
   test('keeps both digest exchanges around a session dispatch, its commands and a strategy review', () => {
     const answer = (minutesAgo: number) => synthetic(minutesAgo, {
-      openchamberLeadAnswer: { answers: [{ question: 'Which?', answer: 'First' }], suggestions: [] },
+      lingLeadAnswer: { answers: [{ question: 'Which?', answer: 'First' }], suggestions: [] },
     });
     const first = answer(200);
     const second = answer(40);
-    const sent = { ...user(150), metadata: { openchamber: { promptedBy: { sessionID: 'child' } } } };
+    const sent = { ...user(150), metadata: { ling: { promptedBy: { sessionID: 'child' } } } };
     const messages = [
       first, reply(199), report(180), reply(179), sent, reply(149), report(140, 'shell'), reply(139),
-      report(130, 'openchamber-strategy'), reply(129), second, reply(39), report(38, 'openchamber-watch'), reply(37),
+      report(130, 'ling-strategy'), reply(129), second, reply(39), report(38, 'ling-watch'), reply(37),
     ];
     expect(leadConversation(messages.map((info) => ({ info, parts: [] }))).messages.map(({ info }) => info))
       .toEqual([first, reply(199), second, reply(39)]);
@@ -38,20 +38,20 @@ describe('lead return', () => {
 
   test('a report inside a human run does not take its final answer, while a new human prompt takes over a background run', () => {
     const step: Message = { ...reply(180), role: 'assistant', agent: 'build', providerID: 'fixture', modelID: 'stub', finish: 'tool-calls' };
-    const messages = [user(200), step, report(179, 'openchamber-pool'), reply(170), report(160), reply(150), user(140), reply(130)];
+    const messages = [user(200), step, report(179, 'ling-pool'), reply(170), report(160), reply(150), user(140), reply(130)];
     expect(leadConversation(messages.map((info) => ({ info, parts: [] }))).messages.map(({ info }) => info.id))
       .toEqual(['u200', 'a180', 'a170', 'u140', 'a130']);
   });
   test('counts the turns something else started since the user last wrote, once they have been away over half an hour', () => {
     const messages = [
       user(300), report(200), reply(200), user(120), report(90), reply(90), report(60, 'shell'), reply(60),
-      report(40, 'openchamber-wait'), reply(40), synthetic(20, { source: 'openchamber-pr-watch' }), reply(20),
+      report(40, 'ling-wait'), reply(40), synthetic(20, { source: 'ling-pr-watch' }), reply(20),
     ];
     expect(readLeadReturn(messages, 2, NOW)).toEqual({ awayMinutes: 120, turns: 4, atLeast: false, questions: 2 });
   });
 
   test('inputs that arrive together run one turn, whatever their status, and inputs no reply followed count for nothing', () => {
-    const approval = synthetic(60, { source: 'openchamber-session', state: 'completed', status: 'waiting', resume: true });
+    const approval = synthetic(60, { source: 'ling-session', state: 'completed', status: 'waiting', resume: true });
     const messages = [
       user(300), waitingNote(100), waitingNote(95), report(90), report(89, 'shell'), reply(89),
       approval, reply(60), waitingNote(30), report(25),
@@ -66,14 +66,14 @@ describe('lead return', () => {
   });
 
   test('an answer sent from the digest is the user writing', () => {
-    const answer = synthetic(10, { openchamberLeadAnswer: { answers: [{ question: 'Q', answer: 'Yes' }], suggestions: [] } });
+    const answer = synthetic(10, { lingLeadAnswer: { answers: [{ question: 'Q', answer: 'Yes' }], suggestions: [] } });
     expect(readLeadReturn([user(300), report(200), reply(200), answer], 0, NOW)).toBeNull();
-    expect(readLeadReturn([user(300), report(200), reply(200), synthetic(100, { openchamberLeadAnswer: { question: 'Q', answer: 'Yes' } }), report(50), reply(50)], 0, NOW))
+    expect(readLeadReturn([user(300), report(200), reply(200), synthetic(100, { lingLeadAnswer: { question: 'Q', answer: 'Yes' } }), report(50), reply(50)], 0, NOW))
       .toEqual({ awayMinutes: 100, turns: 1, atLeast: false, questions: 0 });
   });
 
   test('a session result the run picks up while it works is part of the user\'s turn, and one after the answer is a turn', () => {
-    const result = (minutesAgo: number) => synthetic(minutesAgo, { source: 'openchamber-session', sessionID: 'ses_child', state: 'completed' });
+    const result = (minutesAgo: number) => synthetic(minutesAgo, { source: 'ling-session', sessionID: 'ses_child', state: 'completed' });
     const working: Message = {
       id: 'a250', sessionID: 's', role: 'assistant', agent: 'build', providerID: 'fixture', modelID: 'stub', finish: 'tool-calls',
       time: { created: NOW - 250 * MINUTE, completed: NOW - 250 * MINUTE + 1 },

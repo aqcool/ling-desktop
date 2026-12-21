@@ -17,7 +17,7 @@ const previousDataHome = process.env.XDG_DATA_HOME;
 const runGit = (cwd, args) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 
 const createWorkspace = () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-vscode-worktree-config-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-vscode-worktree-config-'));
   tempDirs.push(root);
   const repo = path.join(root, 'repository');
   fs.mkdirSync(repo);

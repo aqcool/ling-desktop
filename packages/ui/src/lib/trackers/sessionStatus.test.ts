@@ -29,9 +29,9 @@ describe('resolveTrackerSessionOrigin', () => {
     Object.defineProperty(globalThis, 'window', {
       configurable: true,
       value: {
-        location: { origin: 'openchamber-ui://app' },
-        __OPENCHAMBER_ELECTRON__: { runtime: 'electron' },
-        __OPENCHAMBER_LOCAL_ORIGIN__: 'http://127.0.0.1:3001',
+        location: { origin: 'ling-ui://app' },
+        __LING_ELECTRON__: { runtime: 'electron' },
+        __LING_LOCAL_ORIGIN__: 'http://127.0.0.1:3001',
       },
     });
     expect(resolveTrackerSessionOrigin()).toBe('http://127.0.0.1:3001');
@@ -41,9 +41,9 @@ describe('resolveTrackerSessionOrigin', () => {
     Object.defineProperty(globalThis, 'window', {
       configurable: true,
       value: {
-        location: { origin: 'openchamber-ui://app' },
-        __OPENCHAMBER_ELECTRON__: { runtime: 'electron' },
-        __OPENCHAMBER_LOCAL_ORIGIN__: 'openchamber-ui://app',
+        location: { origin: 'ling-ui://app' },
+        __LING_ELECTRON__: { runtime: 'electron' },
+        __LING_LOCAL_ORIGIN__: 'ling-ui://app',
       },
     });
     // A deep link is unopenable for everyone but this machine, so the server

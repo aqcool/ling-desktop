@@ -32,7 +32,7 @@ async function startupCommand(options: Partial<CliOptions>, action: string | nul
   const normalized = isStartupAction(action) ? action.trim().toLowerCase() : 'status';
   if (!['status', 'enable', 'disable'].includes(normalized)) {
     throw new TunnelCliError(
-      `Unknown startup subcommand '${action}'. Use 'openchamber startup --help'.`,
+      `Unknown startup subcommand '${action}'. Use 'ling startup --help'.`,
       EXIT_CODE.USAGE_ERROR
     );
   }
@@ -55,7 +55,7 @@ async function startupCommand(options: Partial<CliOptions>, action: string | nul
   }
   if (normalized === 'enable' && result.activeState === 'failed') {
     throw new TunnelCliError(
-      'Startup service was installed but failed to start. Run `journalctl --user -u openchamber.service -n 80 --no-pager` for details.',
+      'Startup service was installed but failed to start. Run `journalctl --user -u ling.service -n 80 --no-pager` for details.',
       EXIT_CODE.GENERAL_ERROR
     );
   }
@@ -86,13 +86,13 @@ async function startupCommand(options: Partial<CliOptions>, action: string | nul
     return;
   }
 
-  clackIntro('OpenChamber Startup');
+  clackIntro('ling Startup');
   logStatus(result.enabled ? 'success' : 'info', `startup ${result.enabled ? 'enabled' : 'disabled'}`, result.servicePath || undefined);
   if (result.activeState !== undefined) {
     logStatus(result.active ? 'success' : result.activeState === 'failed' ? 'error' : 'warning', `service ${result.activeState}`);
   }
   if (normalized === 'enable') {
-    logStatus('info', 'service command', 'openchamber serve --foreground');
+    logStatus('info', 'service command', 'ling serve --foreground');
   }
   if (result.platform === 'linux') {
     if (result.lingerEnabled === true) {

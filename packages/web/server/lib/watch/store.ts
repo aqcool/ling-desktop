@@ -5,7 +5,7 @@ import { openOrchestrator } from '../orchestrator/database.js';
 import type { SqliteConnection } from '../message-search/sqlite.js';
 import { isString } from '../shared/guards.js';
 import { createMessageId, dispatchResultBody, type DispatchResultMessage } from '../dispatch-results/message.js';
-import { OpenChamberControlError } from '../openchamber-control/error.js';
+import { LingControlError } from '../ling-control/error.js';
 import { batchSchema, DEFAULT_MINUTES, eventSchema, LEAD_WATCH, page, parseInput, storedConfigSchema } from './contracts.js';
 import type { Batch, Config, WatchEvent, WatchQuery } from './contracts.js';
 import { sampleSchema, type Sample } from './quota.js';
@@ -98,7 +98,7 @@ export const openWatchStore = (directory: string, now: () => number) => {
     lines.push(...reports.map(({ head, text }) => head + text));
     const batch: Batch = {
       sessionID: owner, id, text: lines.join('\n').slice(0, limit), description: `Watch: ${kind}`,
-      metadata: { source: 'openchamber-watch', watchId, batchId: id, count, kind },
+      metadata: { source: 'ling-watch', watchId, batchId: id, count, kind },
     };
     if (early) batch.early = true;
     if (notice) insert(owner, { id, at: now(), watchId, source: 'quota', state: kind, text: notice }, false, false, id);
@@ -109,9 +109,9 @@ export const openWatchStore = (directory: string, now: () => number) => {
   const replace = (owner: string, watchId: string | undefined, config?: Config, sample: Sample | null = null) => db.transaction(() => {
     const existing = list(owner);
     const everyChild = config && config.mode !== 'quota' && !config.childIds;
-    if (config && watchId === LEAD_WATCH && !everyChild) throw new OpenChamberControlError(`${LEAD_WATCH} covers every session. Leave watchId out to watch a group or usage.`, 400);
+    if (config && watchId === LEAD_WATCH && !everyChild) throw new LingControlError(`${LEAD_WATCH} covers every session. Leave watchId out to watch a group or usage.`, 400);
     const removed = existing.filter((s) => s.watchId === watchId || (!config && !watchId) || (everyChild && s.watchId === LEAD_WATCH));
-    if (config && existing.length - removed.length >= 64) throw new OpenChamberControlError('Stop a watch first. This session has 64 subscriptions.', 409);
+    if (config && existing.length - removed.length >= 64) throw new LingControlError('Stop a watch first. This session has 64 subscriptions.', 409);
     for (const sub of removed) {
       if (sub.config.mode === 'batch') enqueue(sub, 'batch');
       db.run('DELETE FROM watch_subscriptions WHERE owner=? AND id=?', [owner, sub.watchId]);

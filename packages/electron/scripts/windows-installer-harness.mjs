@@ -10,9 +10,9 @@ const STAGED = '.update-new';
 const RETIRED = '.update-old';
 
 export const TEST_APP = {
-  name: 'openchamber-update-test',
-  appId: 'dev.openchamber.updatetest',
-  productName: 'OpenChamber Update Test',
+  name: 'ling-update-test',
+  appId: 'com.aqcool.ling.updatetest',
+  productName: 'Ling Update Test',
 };
 
 export const buildTestInstaller = async ({ appDir, outDir, version, arch = process.arch, include }) => {
@@ -23,7 +23,7 @@ export const buildTestInstaller = async ({ appDir, outDir, version, arch = proce
   const projectDir = path.join(outDir, 'project');
   fs.mkdirSync(projectDir, { recursive: true });
   fs.writeFileSync(path.join(projectDir, 'package.json'), JSON.stringify({
-    name: TEST_APP.name, version, description: 'Update test', author: 'OpenChamber', main: 'index.js',
+    name: TEST_APP.name, version, description: 'Update test', author: 'Ling', main: 'index.js',
   }));
   process.env.CSC_IDENTITY_AUTO_DISCOVERY = 'false';
   const [installer] = (await build({

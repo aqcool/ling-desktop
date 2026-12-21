@@ -744,7 +744,7 @@ describe('OpenCode proxy SSE forwarding', () => {
             tokens: { input: 10, output: 20 },
             outcome: 'succeeded',
             fork: { sessionID: 'ses_source', boundary: { type: 'through' } },
-            metadata: { openchamber: { kind: 'review', originalSessionID: 'ses_original' } },
+            metadata: { ling: { kind: 'review', originalSessionID: 'ses_original' } },
             permissions: [{ action: 'deny', resources: ['*'] }],
             revert: { messageID: 'msg_1', partID: 'part_1', snapshot: 'abc123', files: ['a.ts'] },
           },
@@ -812,7 +812,7 @@ describe('OpenCode proxy SSE forwarding', () => {
           tokens: { input: 10, output: 20 },
           outcome: 'succeeded',
           fork: { sessionID: 'ses_source', boundary: { type: 'through' } },
-          metadata: { openchamber: { kind: 'review', originalSessionID: 'ses_original' } },
+          metadata: { ling: { kind: 'review', originalSessionID: 'ses_original' } },
           revert: { messageID: 'msg_1', partID: 'part_1' },
         },
       ],
@@ -983,35 +983,35 @@ describe('OpenCode proxy SSE forwarding', () => {
     });
     proxyServer = await listen(app);
     const base = `http://127.0.0.1:${proxyServer.address().port}`;
-    const asking = { 'x-openchamber-part-shells': 'v1' };
+    const asking = { 'x-ling-part-shells': 'v1' };
 
     const shelled = await (await fetch(`${base}/api/session/ses_1/message?limit=50`, { headers: asking })).json();
     expect(shelled.data[0].content[0].state).toEqual({
       status: 'completed',
       input: { path: 'a.ts' },
       content: [{ type: 'text', text: '' }],
-      metadata: { openchamberContentShell: { chars: 9 } },
+      metadata: { lingContentShell: { chars: 9 } },
     });
 
     const plain = await (await fetch(`${base}/api/session/ses_1/message?limit=50`)).json();
     expect(plain).toEqual({ data: [message], cursor: {} });
 
-    const cold = await (await fetch(`${base}/api/session/ses_1/message?limit=200`, { headers: { 'x-openchamber-part-shells': 'v1,cold-window' } })).json();
+    const cold = await (await fetch(`${base}/api/session/ses_1/message?limit=200`, { headers: { 'x-ling-part-shells': 'v1,cold-window' } })).json();
     expect(cold.data).toHaveLength(109);
-    expect(cold.openchamberColdWindow).toBe(true);
+    expect(cold.lingColdWindow).toBe(true);
     expect(limits).toEqual(['50', '50', '200']);
 
     const single = await (await fetch(`${base}/api/session/ses_1/message/msg_1`, { headers: asking })).json();
     expect(single).toEqual(message);
   });
 
-  it('folds OpenChamber-owned archive state and metadata onto sessions it serves', async () => {
+  it('folds Ling-owned archive state and metadata onto sessions it serves', async () => {
     const upstream = express();
     upstream.get('/api/session', (_req, res) => {
       res.json({
         data: [
           { id: 'ses_1', location: { directory: '/repo/app' }, title: 'Alpha', time: { created: 1, updated: 2 }, metadata: { fromOpenCode: true, shared: 'theirs', removed: 'stale' } },
-          { id: 'ses_2', location: { directory: '/repo/app' }, title: 'Beta', time: { created: 1, updated: 3, archived: 999 }, metadata: { openchamber: { reviewSessionID: 'ses_old' } } },
+          { id: 'ses_2', location: { directory: '/repo/app' }, title: 'Beta', time: { created: 1, updated: 3, archived: 999 }, metadata: { ling: { reviewSessionID: 'ses_old' } } },
           { id: 'ses_3', metadata: { untouched: true } },
         ],
         cursor: {},
@@ -1021,7 +1021,7 @@ describe('OpenCode proxy SSE forwarding', () => {
       res.json({ id: 'ses_1', location: { directory: '/repo/app' }, title: 'Alpha', metadata: { fromOpenCode: true, shared: 'theirs', removed: 'stale' } });
     });
     upstream.get('/api/session/ses_2', (_req, res) => {
-      res.json({ id: 'ses_2', metadata: { openchamber: { reviewSessionID: 'ses_old' } } });
+      res.json({ id: 'ses_2', metadata: { ling: { reviewSessionID: 'ses_old' } } });
     });
     upstreamServer = await listen(upstream);
     const upstreamPort = upstreamServer.address().port;
@@ -1046,7 +1046,7 @@ describe('OpenCode proxy SSE forwarding', () => {
       getArchivedSessions: async () => ({ ses_1: 4242 }),
       getStoredSessionState: async () => ({
         metadata: {
-          ses_1: { fromOpenCode: true, openchamber: { goal: { status: 'active' } }, shared: 'ours' },
+          ses_1: { fromOpenCode: true, ling: { goal: { status: 'active' } }, shared: 'ours' },
           ses_2: {},
         },
         modes: new Map(),
@@ -1061,7 +1061,7 @@ describe('OpenCode proxy SSE forwarding', () => {
     expect(list.data[0]).toMatchObject({
       id: 'ses_1',
       time: { created: 1, updated: 2, archived: 4242 },
-      metadata: { fromOpenCode: true, shared: 'ours', openchamber: { goal: { status: 'active' } } },
+      metadata: { fromOpenCode: true, shared: 'ours', ling: { goal: { status: 'active' } } },
     });
     expect(list.data[0].metadata).not.toHaveProperty('removed');
     expect(list.data[1].metadata).toEqual({});
@@ -1074,7 +1074,7 @@ describe('OpenCode proxy SSE forwarding', () => {
     expect(detail).toMatchObject({
       id: 'ses_1',
       time: { archived: 4242 },
-      metadata: { fromOpenCode: true, shared: 'ours', openchamber: { goal: { status: 'active' } } },
+      metadata: { fromOpenCode: true, shared: 'ours', ling: { goal: { status: 'active' } } },
     });
     expect(detail.metadata).not.toHaveProperty('removed');
     const cleared = await (await fetch(`http://127.0.0.1:${proxyPort}/api/session/ses_2`)).json();
@@ -1213,7 +1213,7 @@ describe('OpenCode proxy SSE forwarding', () => {
     expect(head.data.filter(({ id }) => id.startsWith('remote'))).toHaveLength(10);
     expect(head.cursor.next).toBe('hub-older');
     expect(head.nodes[0].clipped).toBe(true);
-    const slice = await page(100, { 'x-openchamber-machine-head': machine });
+    const slice = await page(100, { 'x-ling-machine-head': machine });
     expect(slice.data).toHaveLength(100);
     expect(slice.data[99]).toMatchObject({ id: 'remote99', location: { directory: `/nodes/${machine}/repo` } });
     expect(slice.nodes[0].state).toBe('partial');
@@ -1270,12 +1270,12 @@ describe('OpenCode proxy SSE forwarding', () => {
     const upstream = express();
     upstream.get('/api/session', (_req, res) => res.json({ data: [
       { id: 'root', location: { directory: '/repo' } },
-      { id: 'worker', location: { directory: '/repo' }, metadata: { openchamber: { kind: 'operator-child', parentID: 'root' } } },
-      { id: 'archived-worker', location: { directory: '/repo' }, time: { created: 1, updated: 2, archived: 3 }, metadata: { openchamber: { kind: 'operator-child', parentID: 'root' } } },
-      { id: 'overlay-worker', location: { directory: '/repo' }, time: { created: 1, updated: 2 }, metadata: { openchamber: { kind: 'operator-child', parentID: 'root' } } },
-      { id: 'null-archived-worker', location: { directory: '/repo' }, time: { created: 1, updated: 2, archived: null }, metadata: { openchamber: { kind: 'operator-child', parentID: 'root' } } },
-      { id: 'restored-worker', location: { directory: '/repo' }, time: { created: 1, updated: 2, archived: 0 }, metadata: { openchamber: { kind: 'operator-child', parentID: 'root' } } },
-      { id: 'null-time-worker', location: { directory: '/repo' }, time: null, metadata: { openchamber: { kind: 'operator-child', parentID: 'root' } } },
+      { id: 'worker', location: { directory: '/repo' }, metadata: { ling: { kind: 'operator-child', parentID: 'root' } } },
+      { id: 'archived-worker', location: { directory: '/repo' }, time: { created: 1, updated: 2, archived: 3 }, metadata: { ling: { kind: 'operator-child', parentID: 'root' } } },
+      { id: 'overlay-worker', location: { directory: '/repo' }, time: { created: 1, updated: 2 }, metadata: { ling: { kind: 'operator-child', parentID: 'root' } } },
+      { id: 'null-archived-worker', location: { directory: '/repo' }, time: { created: 1, updated: 2, archived: null }, metadata: { ling: { kind: 'operator-child', parentID: 'root' } } },
+      { id: 'restored-worker', location: { directory: '/repo' }, time: { created: 1, updated: 2, archived: 0 }, metadata: { ling: { kind: 'operator-child', parentID: 'root' } } },
+      { id: 'null-time-worker', location: { directory: '/repo' }, time: null, metadata: { ling: { kind: 'operator-child', parentID: 'root' } } },
       { id: 'sub', parentID: 'root', location: { directory: '/repo' } },
     ], cursor: {} }));
     upstreamServer = await listen(upstream);
@@ -1293,7 +1293,7 @@ describe('OpenCode proxy SSE forwarding', () => {
     proxyServer = await listen(app);
     const base = `http://127.0.0.1:${proxyServer.address().port}`;
 
-    const roots = await (await fetch(`${base}/api/session?limit=50`, { headers: { 'x-openchamber-roots-only': '1' } })).json();
+    const roots = await (await fetch(`${base}/api/session?limit=50`, { headers: { 'x-ling-roots-only': '1' } })).json();
     // An archived linked child stays: no later list demands it, so dropping it
     // here would make it unreachable from the Archive. The overlay-only stamp
     // counts too: the owned archive state applies before the filter reads it.

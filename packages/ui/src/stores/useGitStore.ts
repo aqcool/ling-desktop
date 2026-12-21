@@ -227,9 +227,9 @@ const createEmptyDirectoryState = (): DirectoryGitState => ({
   isLoadingIdentity: false,
 });
 
-const GIT_BRANCH_CACHE_INDEX_KEY = 'oc.gitBranchCache.v3';
-const GIT_BRANCH_CACHE_ENTRY_PREFIX = 'oc.gitBranchCache.v3:';
-const RETIRED_BRANCH_CACHE_KEYS = ['oc.gitBranchCache', 'oc.gitBranchCache.v2'];
+const GIT_BRANCH_CACHE_INDEX_KEY = 'ling.gitBranchCache.v3';
+const GIT_BRANCH_CACHE_ENTRY_PREFIX = 'ling.gitBranchCache.v3:';
+const RETIRED_BRANCH_CACHE_KEYS = ['ling.gitBranchCache', 'ling.gitBranchCache.v2'];
 const MAX_BRANCH_CACHE_RUNTIMES = 8;
 const MAX_BRANCH_CACHE_DIRECTORIES = 50;
 type BranchCacheIndex = {
@@ -334,7 +334,7 @@ const seedDirectoriesFromBranchCache = (runtimeKey: string): Map<string, Directo
   return directories;
 };
 
-const GIT_NESTED_REPO_SELECTION_KEY = 'oc.gitNestedRepoSelection.v1';
+const GIT_NESTED_REPO_SELECTION_KEY = 'ling.gitNestedRepoSelection.v1';
 const MAX_NESTED_REPO_RUNTIMES = 8;
 const MAX_NESTED_REPO_ROOTS = 50;
 type NestedRepoSelectionEnvelope = {

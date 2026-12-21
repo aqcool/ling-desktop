@@ -25,7 +25,7 @@ function yearName(year: number): string {
 
 const letters = 'ay bee cee dee ee eff gee aitch eye jay kay el em en oh pee cue ar ess tee you vee double-you ex why zee'.split(' ');
 const names = new Map(Object.entries({
-    Speaker: 'speaker', HolosTTS: 'Holos tee tee ess', OpenChamber: 'Open Chamber', OpenCode: 'Open Code',
+    Speaker: 'speaker', HolosTTS: 'Holos tee tee ess', Ling: 'Open Chamber', OpenCode: 'Open Code',
     OpenAI: 'Open ay eye', ONNX: 'onyx', Piper: 'Piper', Parakeet: 'parakeet', GitHub: 'Git Hub',
     iOS: 'eye oh ess', Android: 'Android', macOS: 'Mac oh ess', RAM: 'ram', JSON: 'Jason',
 }));

@@ -502,7 +502,7 @@ export const OPERATOR_PHONE_PROMPT = "Start a worker of your own in a new worktr
 // so a worker in another directory than its agent waits on the user.
 const OPERATOR_SECRET_WORKTREE_PROMPT = "Start a worker of your own in a new worktree for the secret notes."
 const operatorWorktreeCode = (title, worktree, task = "Fix it.", model = "perf/think-30s") => [
-  `return await tools.openchamber({ action: 'session.create', parameters: { title: '${title}', prompt: '${task}', model: '${model}', ownWork: true, worktree: '${worktree}' } })`,
+  `return await tools.ling({ action: 'session.create', parameters: { title: '${title}', prompt: '${task}', model: '${model}', ownWork: true, worktree: '${worktree}' } })`,
 ].join("\n")
 
 const operatorWorktreeTurn = (id, prompt, title, worktree, task, model) => ({
@@ -633,7 +633,7 @@ const VERIFY_TURNS = [
   prompt: "Run the workflow we agreed on over the API files.",
   steps: [{
     text: "Starting the workflow we agreed on.",
-    calls: [cardCall("openchamber_workflow", "workflow.run", { script: VERIFY_WORKFLOW_SCRIPT })],
+    calls: [cardCall("ling_workflow", "workflow.run", { script: VERIFY_WORKFLOW_SCRIPT })],
   }],
   answer: "The workflow card is in the chat; its report comes back here when the run ends.\n",
 }, {
@@ -643,7 +643,7 @@ const VERIFY_TURNS = [
     text: "Starting a worker for it.",
     calls: [{
       name: "execute",
-      arguments: { code: "return await tools.openchamber({ action: 'session.create', parameters: { title: 'Parser worker', prompt: 'Fix the parser.', model: 'perf/think-30s', ownWork: true } })" },
+      arguments: { code: "return await tools.ling({ action: 'session.create', parameters: { title: 'Parser worker', prompt: 'Fix the parser.', model: 'perf/think-30s', ownWork: true } })" },
     }],
   }],
   answer: "The worker is running; its answer comes back here when it finishes.\n",
@@ -747,9 +747,9 @@ const VERIFY_TURNS = [
     answer: "The report is long.\n",
   },
   {
-    id: "tools_openchamber_failure",
+    id: "tools_ling_failure",
     prompt: "Delete the verify note that does not exist.",
-    steps: [{ text: "Deleting it.", calls: [{ name: "execute", arguments: { code: "return await tools.openchamber_knowledge({ action: 'knowledge.delete', parameters: { kind: 'note', id: 'verify-missing-note' } })" } }] }],
+    steps: [{ text: "Deleting it.", calls: [{ name: "execute", arguments: { code: "return await tools.ling_knowledge({ action: 'knowledge.delete', parameters: { kind: 'note', id: 'verify-missing-note' } })" } }] }],
     answer: "There was no such note.\n",
   },
   {
@@ -781,9 +781,9 @@ const VERIFY_TURNS = [
     answer: "Those are the worktrees.\n",
   },
   {
-    id: "tools_openchamber_call",
+    id: "tools_ling_call",
     prompt: "Save the verify note to the project knowledge.",
-    steps: [{ text: "Saving it.", calls: [{ name: "execute", arguments: { code: "return await tools.openchamber_knowledge({ action: 'knowledge.save', parameters: { kind: 'note', body: 'The verify runner answers from a fixture model.' } })" } }] }],
+    steps: [{ text: "Saving it.", calls: [{ name: "execute", arguments: { code: "return await tools.ling_knowledge({ action: 'knowledge.save', parameters: { kind: 'note', body: 'The verify runner answers from a fixture model.' } })" } }] }],
     answer: "Saved.\n",
   },
   // A fetch waits on the user's permission (the verify stand asks before
@@ -812,9 +812,9 @@ const VERIFY_TURNS = [
     prompt: "Show me a page to pick the release day.",
     steps: [{
       text: "Showing the page.",
-      calls: [cardCall("openchamber_render", "render.page", {
+      calls: [cardCall("ling_render", "render.page", {
         title: "Release day", awaitAnswer: true,
-        html: "<p>Which day should the release go out?</p><button class=\"oc-button\" onclick=\"openchamber.submit({ day: 'friday' }, 'Friday')\">Friday</button>",
+        html: "<p>Which day should the release go out?</p><button class=\"oc-button\" onclick=\"ling.submit({ day: 'friday' }, 'Friday')\">Friday</button>",
       })],
     }],
     answer: "Releasing on the day you picked.\n",
@@ -825,9 +825,9 @@ const VERIFY_TURNS = [
     prompt: "Leave me a page to decide the release day later.",
     steps: [{
       text: "Leaving the page.",
-      calls: [cardCall("openchamber_render", "render.page", {
+      calls: [cardCall("ling_render", "render.page", {
         title: "Release day later", answerLater: true,
-        html: "<p>Which day should the release go out?</p><button class=\"oc-button\" onclick=\"openchamber.submit({ day: 'friday' }, 'Friday')\">Friday</button>",
+        html: "<p>Which day should the release go out?</p><button class=\"oc-button\" onclick=\"ling.submit({ day: 'friday' }, 'Friday')\">Friday</button>",
       })],
     }],
     answer: "The page waits for you.\n",
@@ -839,7 +839,7 @@ const VERIFY_TURNS = [
       const target = /\bses_[A-Za-z0-9_-]+/.exec(prompt)?.[0]
       return [
         "[Open the release source](./src/release-check.ts)",
-        target ? `[Open the release discussion](openchamber://session/${target})` : "No release discussion was supplied.",
+        target ? `[Open the release discussion](ling://session/${target})` : "No release discussion was supplied.",
         "![Release swatch](data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAYCAIAAAAUMWhjAAAAJElEQVR4nGNQKZ1FU8QwasGoBaMWjFowasGoBaMWjFowNCwAAEhtmS5ocEjmAAAAAElFTkSuQmCC)",
         ["```mermaid", "flowchart LR", "  A[Review release] --> B[Publish release]", "```"].join("\n"),
       ].join("\n\n")
@@ -896,7 +896,7 @@ const VERIFY_TURNS = [
       },
       {
         text: "Putting the checklist here.",
-        calls: [cardCall("openchamber_render", "render.page", {
+        calls: [cardCall("ling_render", "render.page", {
           title: "Release checklist", html: "<p>Review the release notes before publishing.</p>",
         })],
       },
@@ -915,7 +915,7 @@ const VERIFY_TURNS = [
       ["Undefined name", "root = Stack([missingThing])"],
       ["Other root", 'root = Steps([{title: "Only step"}])'],
       ["Valid page", 'root = Stack([note])\nnote = Text("The release is ready to publish.")'],
-    ].map(([title, ui]) => ({ text: `Showing the page: ${title}.`, calls: [cardCall("openchamber_render", "render.page", { title, ui })] })),
+    ].map(([title, ui]) => ({ text: `Showing the page: ${title}.`, calls: [cardCall("ling_render", "render.page", { title, ui })] })),
     answer: (_prompt, toolResults) => ["Undefined name", "Other root", "Valid page"]
       .map((title, index) => `${title}: ${renderOutcome(fixtureMessageText(toolResults[index]?.content))}`)
       .join("\n\n"),
@@ -974,10 +974,10 @@ const VERIFY_TURNS = [
         name: "execute",
         arguments: {
           code: [
-            "const listing = await tools.openchamber({ action: 'session.list', parameters: { query: 'Notice recipient' } })",
+            "const listing = await tools.ling({ action: 'session.list', parameters: { query: 'Notice recipient' } })",
             "const recipient = JSON.parse(listing).data.sessions.find((session) => session.title === 'Notice recipient')",
             "if (!recipient) throw new Error('Notice recipient session was not found')",
-            "return await tools.openchamber({ action: 'session.send', parameters: { sessionId: recipient.id, prompt: 'Review the release notes for missing entries.' } })",
+            "return await tools.ling({ action: 'session.send', parameters: { sessionId: recipient.id, prompt: 'Review the release notes for missing entries.' } })",
           ].join("\n"),
         },
       }],

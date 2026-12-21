@@ -23,7 +23,7 @@ const sshInstance = {
   sshCommand: 'ssh -J jump build',
   sshParsed: { destination: 'build', args: ['-J', 'jump'] },
   connectionTimeoutSec: 60,
-  remoteOpenchamber: { mode: 'managed', keepRunning: true, installMethod: 'auto', bindHost: '127.0.0.1', uploadBundleOverSsh: false },
+  remoteLing: { mode: 'managed', keepRunning: true, installMethod: 'auto', bindHost: '127.0.0.1', uploadBundleOverSsh: false },
   localForward: { bindHost: '127.0.0.1', preferredLocalPort: 41234 },
   auth: { sshPassword: { enabled: true, store: 'settings', value: 'hunter2' } },
   portForwards: [],
@@ -35,7 +35,7 @@ const enrollment = (overrides = {}) => ({
 });
 
 const setup = () => {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-windows-'));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-windows-'));
   return { directory, windows: createDesktopWindows({ directory }), registry: createNodeRegistry({ directory }) };
 };
 

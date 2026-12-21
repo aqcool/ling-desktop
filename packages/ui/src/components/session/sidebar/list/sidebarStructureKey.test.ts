@@ -11,7 +11,7 @@ const session = (overrides: Partial<Session> = {}): Session => ({
   cost: 0,
   tokens: { input: 0, output: 0, reasoning: 0, cache: { read: 0, write: 0 } },
   time: { created: 1, updated: 2 },
-  metadata: { openchamber: { work: { state: 'open', openedAt: 1, openedBy: 'auto' } } },
+  metadata: { ling: { work: { state: 'open', openedAt: 1, openedBy: 'auto' } } },
   ...overrides,
 });
 
@@ -29,17 +29,17 @@ describe('haveSameSidebarStructure', () => {
       outcome: 'failed',
       model: { providerID: 'perf', id: 'stream-300cps' },
       agent: 'plan',
-      metadata: { openchamber: { work: { state: 'open', openedAt: 1, openedBy: 'auto' }, turn: { endedAt: 9, durationMs: 8 } } },
+      metadata: { ling: { work: { state: 'open', openedAt: 1, openedBy: 'auto' }, turn: { endedAt: 9, durationMs: 8 } } },
     });
     expect(same(before, after)).toBe(true);
 
     const bare = session({ metadata: undefined });
-    expect(same(bare, session({ metadata: { openchamber: { turn: { endedAt: 9, durationMs: 8 } } } }))).toBe(true);
-    expect(same(session({ metadata: { openchamber: {} } }), session({ metadata: { openchamber: { turn: { endedAt: 9, durationMs: 8 } } } }))).toBe(true);
+    expect(same(bare, session({ metadata: { ling: { turn: { endedAt: 9, durationMs: 8 } } } }))).toBe(true);
+    expect(same(session({ metadata: { ling: {} } }), session({ metadata: { ling: { turn: { endedAt: 9, durationMs: 8 } } } }))).toBe(true);
     const work = { state: 'open', openedAt: 1 };
     expect(same(
-      session({ metadata: { openchamber: { work }, other: 1 } }),
-      session({ metadata: { openchamber: { work, turn: { endedAt: 9, durationMs: 8 } }, other: 1 } }),
+      session({ metadata: { ling: { work }, other: 1 } }),
+      session({ metadata: { ling: { work, turn: { endedAt: 9, durationMs: 8 } }, other: 1 } }),
     )).toBe(true);
   });
 
@@ -49,8 +49,8 @@ describe('haveSameSidebarStructure', () => {
     expect(same(before, session({ parentID: 'ses_parent' }))).toBe(false);
     expect(same(before, session({ directory: '/repo/worktree' }))).toBe(false);
     expect(same(before, session({ time: { created: 1, updated: 2, archived: 3 } }))).toBe(false);
-    expect(same(before, session({ metadata: { openchamber: { work: { state: 'done', doneAt: 3 } } } }))).toBe(false);
-    expect(same(before, session({ metadata: { openchamber: { work: { state: 'open' }, pinned: { at: 3 } } } }))).toBe(false);
+    expect(same(before, session({ metadata: { ling: { work: { state: 'done', doneAt: 3 } } } }))).toBe(false);
+    expect(same(before, session({ metadata: { ling: { work: { state: 'open' }, pinned: { at: 3 } } } }))).toBe(false);
     expect(haveSameSidebarStructure([before], [before, session({ id: 'ses_b' })], false)).toBe(false);
     expect(haveSameSidebarStructure([before, session({ id: 'ses_b' })], [session({ id: 'ses_b' }), before], false)).toBe(false);
   });
@@ -63,7 +63,7 @@ describe('haveSameSidebarStructure', () => {
   });
 
   test('a turn ending after a done suggestion takes the suggestion back', () => {
-    const suggested = { openchamber: { work: { state: 'open', suggestDoneAt: 5 } } };
+    const suggested = { ling: { work: { state: 'open', suggestDoneAt: 5 } } };
     const before = session({ time: { created: 1, updated: 4, idle: 4 }, metadata: suggested });
     expect(same(before, session({ time: { created: 1, updated: 4, idle: 4 }, metadata: suggested }))).toBe(true);
     expect(same(before, session({ time: { created: 1, updated: 9, idle: 9 }, metadata: suggested }))).toBe(false);

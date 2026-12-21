@@ -7,21 +7,21 @@ description: Problemi comuni di configurazione e di esecuzione, con soluzioni ra
 
 Qualcosa non va? Trova il sintomo qui sotto e prova la soluzione.
 
-## Il comando openchamber si chiude o non si avvia
+## Il comando ling si chiude o non si avvia
 
 - verifica che Node.js sia `>=24.14`
-- esegui `openchamber --version`
+- esegui `ling --version`
 - se serve, reinstalla la CLI più recente
 
 ## La UI web non è raggiungibile
 
-- controlla i log del server con `openchamber logs`
+- controlla i log del server con `ling logs`
 - verifica la porta attiva (predefinita `3000`)
 - apri prima direttamente `http://localhost:3000`, prima di provare i link del tunnel
 
 ## Il link remoto/del tunnel non funziona
 
-- esegui `openchamber tunnel status --all`
+- esegui `ling tunnel status --all`
 - riavvia il tunnel dalla stessa istanza/porta
 - rigenera il link di connessione se il token precedente è già stato usato
 
@@ -29,7 +29,7 @@ Vedi [Tunnel](/it/tunnels/) per la configurazione completa e [Reverse proxy](/it
 
 ## L'estensione per VS Code non si collega
 
-- verifica che il server di OpenChamber sia in esecuzione
+- verifica che il server di ling sia in esecuzione
 - controlla che l'estensione sia aggiornata
 - ricarica la finestra di VS Code e riprova la connessione
 

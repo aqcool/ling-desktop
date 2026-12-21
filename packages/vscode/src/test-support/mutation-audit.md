@@ -57,7 +57,7 @@ The audit base is `39df119d49fe5cd7a6df9eac7df04d18d8c338d8`, the starting HEAD 
 | `` magic-prompts.test.ts `` | 3 | 3 | 0 | 0 |
 | `` managed-opencode-process.test.ts `` | 1 | 1 | 0 | 0 |
 | `` networkDefaults.test.ts `` | 2 | 2 | 0 | 0 |
-| `` openchamberSessionState.test.ts `` | 13 | 13 | 0 | 0 |
+| `` lingSessionState.test.ts `` | 13 | 13 | 0 | 0 |
 | `` opencode-ready.test.ts `` | 5 | 5 | 0 | 0 |
 | `` opencode-upgrade-runtime.test.ts `` | 7 | 7 | 0 | 0 |
 | `` opencodeAuth.test.ts `` | 2 | 2 | 0 | 0 |
@@ -262,12 +262,12 @@ Mutation snippets show the exact edited expression or statement. Empty replaceme
 
 ## bridge-localfs-proxy-runtime.test.js
 
-- Kept `` rejects existing files outside the workspace, including a sibling with the same prefix `` claims `` packages/vscode/src/bridge-localfs-proxy-runtime.ts `` in `` tryHandleLocalFsProxy ``. Red with `` /^\/api\/openchamber\/sessions\/[^/]+\/markdown-image-grants$/.test(parsed.pathname) `` -> `` !(/^\/api\/openchamber\/sessions\/[^/]+\/markdown-image-grants$/.test(parsed.pathname)) ``.
-- Kept `` does not forward server-owned Markdown image grant routes to OpenCode `` claims `` packages/vscode/src/bridge-localfs-proxy-runtime.ts `` in `` tryHandleLocalFsProxy ``. Red with `` /^\/api\/openchamber\/sessions\/[^/]+\/markdown-image-grants$/.test(parsed.pathname) `` -> `` !(/^\/api\/openchamber\/sessions\/[^/]+\/markdown-image-grants$/.test(parsed.pathname)) ``.
+- Kept `` rejects existing files outside the workspace, including a sibling with the same prefix `` claims `` packages/vscode/src/bridge-localfs-proxy-runtime.ts `` in `` tryHandleLocalFsProxy ``. Red with `` /^\/api\/ling\/sessions\/[^/]+\/markdown-image-grants$/.test(parsed.pathname) `` -> `` !(/^\/api\/ling\/sessions\/[^/]+\/markdown-image-grants$/.test(parsed.pathname)) ``.
+- Kept `` does not forward server-owned Markdown image grant routes to OpenCode `` claims `` packages/vscode/src/bridge-localfs-proxy-runtime.ts `` in `` tryHandleLocalFsProxy ``. Red with `` /^\/api\/ling\/sessions\/[^/]+\/markdown-image-grants$/.test(parsed.pathname) `` -> `` !(/^\/api\/ling\/sessions\/[^/]+\/markdown-image-grants$/.test(parsed.pathname)) ``.
 - Kept `` returns a quiet optional stat miss for missing files `` claims `` packages/vscode/src/bridge-localfs-proxy-runtime.ts `` in `` tryHandleLocalFsProxy ``. Red with `` 200 `` -> `` 201 ``.
-- Kept `` keeps regular stat miss behavior without optional flag `` claims `` packages/vscode/src/bridge-localfs-proxy-runtime.ts `` in `` tryHandleLocalFsProxy ``. Red with `` /^\/api\/openchamber\/sessions\/[^/]+\/markdown-image-grants$/.test(parsed.pathname) `` -> `` !(/^\/api\/openchamber\/sessions\/[^/]+\/markdown-image-grants$/.test(parsed.pathname)) ``.
+- Kept `` keeps regular stat miss behavior without optional flag `` claims `` packages/vscode/src/bridge-localfs-proxy-runtime.ts `` in `` tryHandleLocalFsProxy ``. Red with `` /^\/api\/ling\/sessions\/[^/]+\/markdown-image-grants$/.test(parsed.pathname) `` -> `` !(/^\/api\/ling\/sessions\/[^/]+\/markdown-image-grants$/.test(parsed.pathname)) ``.
 - Kept `` does not forward directory availability probes to OpenCode `` claims `` packages/vscode/src/bridge-localfs-proxy-runtime.ts `` in `` tryHandleLocalFsProxy ``. Red with `` parsed.pathname === '/api/fs/directory-stat' \|\| parsed.pathname === '/api/fs/directory-stats' `` -> `` !(parsed.pathname === '/api/fs/directory-stat' \|\| parsed.pathname === '/api/fs/directory-stats') ``.
-- Kept `` reads from the active directory when it is the second workspace root `` claims `` packages/vscode/src/bridge-localfs-proxy-runtime.ts `` in `` tryHandleLocalFsProxy ``. Red with `` /^\/api\/openchamber\/sessions\/[^/]+\/markdown-image-grants$/.test(parsed.pathname) `` -> `` !(/^\/api\/openchamber\/sessions\/[^/]+\/markdown-image-grants$/.test(parsed.pathname)) ``.
+- Kept `` reads from the active directory when it is the second workspace root `` claims `` packages/vscode/src/bridge-localfs-proxy-runtime.ts `` in `` tryHandleLocalFsProxy ``. Red with `` /^\/api\/ling\/sessions\/[^/]+\/markdown-image-grants$/.test(parsed.pathname) `` -> `` !(/^\/api\/ling\/sessions\/[^/]+\/markdown-image-grants$/.test(parsed.pathname)) ``.
 
 ## bridge-permission-auto-accept-runtime.test.ts
 
@@ -476,7 +476,7 @@ Mutation snippets show the exact edited expression or statement. Empty replaceme
 
 ## localizationBundles.test.ts
 
-- Kept `` every runtime string bundle covers the English keys with matching placeholders `` claims `` packages/vscode/l10n/bundle.l10n.fr.json ``. Red with `` OpenChamber: Failed to open sidebar - {0} `` -> `` OpenChamber: Failed to open sidebar ``.
+- Kept `` every runtime string bundle covers the English keys with matching placeholders `` claims `` packages/vscode/l10n/bundle.l10n.fr.json ``. Red with `` ling: Failed to open sidebar - {0} `` -> `` ling: Failed to open sidebar ``.
 - Kept `` every manifest bundle covers the English keys `` claims `` packages/vscode/package.nls.fr.json ``. Red with `` "extension.description" `` -> `` "extension.wrongDescription" ``.
 
 ## machine-settings.test.js
@@ -502,21 +502,21 @@ Mutation snippets show the exact edited expression or statement. Empty replaceme
 - Kept `` allows slow connections without changing address-family selection `` claims `` packages/vscode/src/networkDefaults.ts `` in `` applyConnectAttemptTimeout ``. Red with `` !netModule.setDefaultAutoSelectFamilyAttemptTimeout `` -> `` !(!netModule.setDefaultAutoSelectFamilyAttemptTimeout) ``.
 - Kept `` unsupported runtimes retain their existing behavior `` claims `` packages/vscode/src/networkDefaults.ts `` in `` applyConnectAttemptTimeout ``. Red with `` false `` -> `` true ``.
 
-## openchamberSessionState.test.ts
+## lingSessionState.test.ts
 
-- Kept `` creates the unread baseline once and reads it back, sharing the web server file `` claims `` packages/vscode/src/openchamberSessionState.ts `` in `` readUnreadBaseline / createSessionStateStore ``. Red with `` !(error instanceof Error && isMissingFileError(error)) `` -> `` !(!(error instanceof Error && isMissingFileError(error))) ``.
-- Kept `` leaves an unreadable unread baseline alone `` claims `` packages/vscode/src/openchamberSessionState.ts `` in `` readUnreadBaseline / createSessionStateStore ``. Red with `` isJsonObject(parsed) `` -> `` !(isJsonObject(parsed)) ``.
-- Kept `` archives and restores on OpenCode, reports what it refused, and writes no file `` claims `` packages/vscode/src/openchamberSessionState.ts `` in `` forgetEntries / createSessionStateStore ``. Red with `` !ids.some((id) => id in current) `` -> `` !(!ids.some((id) => id in current)) ``.
-- Kept `` drops the entry of a session OpenCode now holds, and writes nothing when there is none `` claims `` packages/vscode/src/openchamberSessionState.ts `` in `` readJsonObjectFile / createSessionStateStore ``. Red with `` isJsonObject(parsed) `` -> `` !(isJsonObject(parsed)) ``.
-- Kept `` keeps OpenCode changes when the archive file cannot be read `` claims `` packages/vscode/src/openchamberSessionState.ts `` in `` readArchived / createSessionStateStore ``. Red with `` !parsed `` -> `` !(!parsed) ``.
-- Kept `` moves an unreadable file aside instead of overwriting it `` claims `` packages/vscode/src/openchamberSessionState.ts `` in `` readJsonObjectFile / createSessionStateStore ``. Red with `` isJsonObject(parsed) `` -> `` !(isJsonObject(parsed)) ``.
-- Kept `` merges metadata patches on OpenCode per key and deletes on null `` claims `` packages/vscode/src/openchamberSessionState.ts `` in `` readJsonObjectFile / createSessionStateStore ``. Red with `` error instanceof Error && isMissingFileError(error) `` -> `` !(error instanceof Error && isMissingFileError(error)) ``.
-- Kept `` folds a legacy entry into the first write, then drops it from the file `` claims `` packages/vscode/src/openchamberSessionState.ts `` in `` readJsonObjectFile / createSessionStateStore ``. Red with `` isJsonObject(parsed) `` -> `` !(isJsonObject(parsed)) ``.
-- Kept `` replaces non-object values and recurses into objects `` claims `` packages/vscode/src/openchamberSessionState.ts `` in `` mergeMetadataPatch ``. Red with `` isJsonObject(value) `` -> `` !(isJsonObject(value)) ``.
-- Kept `` folds archive time and stored metadata onto list and detail envelopes `` claims `` packages/vscode/src/openchamberSessionState.ts `` in `` overlaySessionResponseBody ``. Red with `` !archived && !stored && unreadSince === null `` -> `` !(!archived && !stored && unreadSince === null) ``.
-- Kept `` serves turns that ended before the unread baseline as seen `` claims `` packages/vscode/src/openchamberSessionState.ts `` in `` overlaySessionResponseBody ``. Red with `` !archived && !stored && unreadSince === null `` -> `` !(!archived && !stored && unreadSince === null) ``.
-- Kept `` leaves the body alone when nothing is known `` claims `` packages/vscode/src/openchamberSessionState.ts `` in `` overlaySessionResponseBody ``. Red with `` !archived && !stored && unreadSince === null `` -> `` !(!archived && !stored && unreadSince === null) ``.
-- Kept `` matches only the list and single-record session paths `` claims `` packages/vscode/src/openchamberSessionState.ts `` in `` isSessionRecordPath ``. Red with `` \|\| `` -> `` && ``.
+- Kept `` creates the unread baseline once and reads it back, sharing the web server file `` claims `` packages/vscode/src/lingSessionState.ts `` in `` readUnreadBaseline / createSessionStateStore ``. Red with `` !(error instanceof Error && isMissingFileError(error)) `` -> `` !(!(error instanceof Error && isMissingFileError(error))) ``.
+- Kept `` leaves an unreadable unread baseline alone `` claims `` packages/vscode/src/lingSessionState.ts `` in `` readUnreadBaseline / createSessionStateStore ``. Red with `` isJsonObject(parsed) `` -> `` !(isJsonObject(parsed)) ``.
+- Kept `` archives and restores on OpenCode, reports what it refused, and writes no file `` claims `` packages/vscode/src/lingSessionState.ts `` in `` forgetEntries / createSessionStateStore ``. Red with `` !ids.some((id) => id in current) `` -> `` !(!ids.some((id) => id in current)) ``.
+- Kept `` drops the entry of a session OpenCode now holds, and writes nothing when there is none `` claims `` packages/vscode/src/lingSessionState.ts `` in `` readJsonObjectFile / createSessionStateStore ``. Red with `` isJsonObject(parsed) `` -> `` !(isJsonObject(parsed)) ``.
+- Kept `` keeps OpenCode changes when the archive file cannot be read `` claims `` packages/vscode/src/lingSessionState.ts `` in `` readArchived / createSessionStateStore ``. Red with `` !parsed `` -> `` !(!parsed) ``.
+- Kept `` moves an unreadable file aside instead of overwriting it `` claims `` packages/vscode/src/lingSessionState.ts `` in `` readJsonObjectFile / createSessionStateStore ``. Red with `` isJsonObject(parsed) `` -> `` !(isJsonObject(parsed)) ``.
+- Kept `` merges metadata patches on OpenCode per key and deletes on null `` claims `` packages/vscode/src/lingSessionState.ts `` in `` readJsonObjectFile / createSessionStateStore ``. Red with `` error instanceof Error && isMissingFileError(error) `` -> `` !(error instanceof Error && isMissingFileError(error)) ``.
+- Kept `` folds a legacy entry into the first write, then drops it from the file `` claims `` packages/vscode/src/lingSessionState.ts `` in `` readJsonObjectFile / createSessionStateStore ``. Red with `` isJsonObject(parsed) `` -> `` !(isJsonObject(parsed)) ``.
+- Kept `` replaces non-object values and recurses into objects `` claims `` packages/vscode/src/lingSessionState.ts `` in `` mergeMetadataPatch ``. Red with `` isJsonObject(value) `` -> `` !(isJsonObject(value)) ``.
+- Kept `` folds archive time and stored metadata onto list and detail envelopes `` claims `` packages/vscode/src/lingSessionState.ts `` in `` overlaySessionResponseBody ``. Red with `` !archived && !stored && unreadSince === null `` -> `` !(!archived && !stored && unreadSince === null) ``.
+- Kept `` serves turns that ended before the unread baseline as seen `` claims `` packages/vscode/src/lingSessionState.ts `` in `` overlaySessionResponseBody ``. Red with `` !archived && !stored && unreadSince === null `` -> `` !(!archived && !stored && unreadSince === null) ``.
+- Kept `` leaves the body alone when nothing is known `` claims `` packages/vscode/src/lingSessionState.ts `` in `` overlaySessionResponseBody ``. Red with `` !archived && !stored && unreadSince === null `` -> `` !(!archived && !stored && unreadSince === null) ``.
+- Kept `` matches only the list and single-record session paths `` claims `` packages/vscode/src/lingSessionState.ts `` in `` isSessionRecordPath ``. Red with `` \|\| `` -> `` && ``.
 
 ## opencode-ready.test.ts
 

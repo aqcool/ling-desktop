@@ -15,7 +15,7 @@ environment.respond(async (url) => {
   const remote = url.hostname === 'remote.test';
   homeReads += 1;
   await holdLookup;
-  if (!remote) return Response.json({ home: MAC_HOME, chatsRoot: `${MAC_HOME}/.config/openchamber/chats` });
+  if (!remote) return Response.json({ home: MAC_HOME, chatsRoot: `${MAC_HOME}/.config/ling/chats` });
   return loggedInOnRemote
     ? Response.json({ home: REMOTE_HOME, chatsRoot: REMOTE_CHATS })
     : Response.json({}, { status: 401 });

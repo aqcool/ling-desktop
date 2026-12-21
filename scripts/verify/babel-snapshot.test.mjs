@@ -11,10 +11,10 @@ const local = (name, run) => test(name, { skip: process.getuid?.() === undefined
   const directory = () => mkdtempSync(join(parent, "dir-"))
   const checkout = directory()
   const start = overrides => babelSnapshot({ parent, checkout, scope: "verify", env: {}, log: () => {}, ...overrides })
-  const file = home => join(home, ".cache/openchamber/react-babel", `${"a".repeat(64)}.json`)
+  const file = home => join(home, ".cache/ling/react-babel", `${"a".repeat(64)}.json`)
   function stage(value) {
     const home = directory()
-    mkdirSync(join(home, ".cache/openchamber/react-babel"), { recursive: true })
+    mkdirSync(join(home, ".cache/ling/react-babel"), { recursive: true })
     writeFileSync(file(home), value)
     const snapshot = start()
     snapshot.stage(home)
@@ -25,7 +25,7 @@ const local = (name, run) => test(name, { skip: process.getuid?.() === undefined
     start(overrides)?.restore(home)
     return existsSync(file(home)) ? readFileSync(file(home), "utf8") : null
   }
-  const root = () => join(parent, readdirSync(parent).find(name => name.startsWith("openchamber-babel-")))
+  const root = () => join(parent, readdirSync(parent).find(name => name.startsWith("ling-babel-")))
   run({ t, checkout, directory, start, stage, read, file, root })
 })
 
@@ -33,7 +33,7 @@ if (process.platform === "darwin") local("only registered worktrees inherit matc
   const module = "packages/ui/src/Button.tsx"
   const source = "export const Button = () => <button />"
   const standInputs = ["scripts/verify/vite-stand.mjs", "scripts/verify/react-babel-worker.mjs"]
-  const portable = JSON.stringify({ code: "compiled", map: { version: 3, sources: [`@@openchamber-checkout-root@@/${module}`], sourcesContent: [source] } })
+  const portable = JSON.stringify({ code: "compiled", map: { version: 3, sources: [`@@ling-checkout-root@@/${module}`], sourcesContent: [source] } })
   function prepare(path) {
     mkdirSync(join(path, "packages/ui/src"), { recursive: true })
     mkdirSync(join(path, "packages/web"), { recursive: true })

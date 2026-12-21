@@ -10,7 +10,7 @@ import type { PreviewListeners } from './preview-listeners.js';
 import type { createDomainPreviews } from './preview-domain.js';
 import { NODE_ID } from './registry.js';
 
-export const NODES_ROUTE = '/api/openchamber/nodes';
+export const NODES_ROUTE = '/api/ling/nodes';
 
 const addSchema = z.discriminatedUnion('method', [
   z.object({ method: z.literal('pairing'), link: z.string().trim().min(1).max(16_384) }),
@@ -45,8 +45,8 @@ const STATUS_OF = new Map(Object.entries({
   needs_update: 409,
   ssh_not_connected: 503,
   hub_held_by_another_device: 409,
-  not_openchamber: 502,
-  openchamber_missing: 502,
+  not_ling: 502,
+  ling_missing: 502,
   enroll_failed: 502,
   ssh_failed: 502,
   node_unreachable: 503,

@@ -20,7 +20,7 @@ const HIDDEN_WINDOW = { FullName: EXPLORER, LocationURL: 'file:///work/OC%20%23C
 const WINDOWS = `
 $env:windir = 'C:\\Windows'
 $fixture = $env:FIXTURE | ConvertFrom-Json -AsHashtable
-Microsoft.PowerShell.Utility\\Add-Type -TypeDefinition 'namespace OpenChamber { public static class NativeWindow { public static bool IsWindowVisible(System.IntPtr window) { return window != System.IntPtr.Zero; } } }'
+Microsoft.PowerShell.Utility\\Add-Type -TypeDefinition 'namespace Ling { public static class NativeWindow { public static bool IsWindowVisible(System.IntPtr window) { return window != System.IntPtr.Zero; } } }'
 function Add-Type { }
 function Test-Path { param($LiteralPath) $fixture.registry.ContainsKey($LiteralPath.Replace('Registry::HKEY_CLASSES_ROOT\\', '')) }
 function Get-ItemProperty {

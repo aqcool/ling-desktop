@@ -1,6 +1,6 @@
 import { compileTrackerUrlTemplate, identifierOfPattern, identifierPatternOf, templateOfTrackerUrl } from '../trackers/extension-descriptor.js';
-import { isWildcardLinkOrigin, type LinksContribution } from '@openchamber/sdk';
-import { guestLinksSchema } from '@openchamber/sdk/schemas';
+import { isWildcardLinkOrigin, type LinksContribution } from '@ling/sdk';
+import { guestLinksSchema } from '@ling/sdk/schemas';
 
 type DeclaredLinks = Pick<LinksContribution, 'action'> & { [Key in 'identifier' | 'urls']?: LinksContribution[Key] | undefined };
 

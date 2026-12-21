@@ -30,15 +30,16 @@ const HeaderContextCost: React.FC<{ sessionId: string }> = ({ sessionId }) => {
   );
 };
 
-const HeaderContextUsageComponent: React.FC<{ buttonClassName: string }> = ({ buttonClassName }) => {
+const HeaderContextUsageComponent: React.FC<{ buttonClassName: string; miniChat?: boolean }> = ({ buttonClassName, miniChat = false }) => {
   const { t } = useI18n();
-  const { sessionId, fill, limit } = useCurrentContextReading();
+  const usageId = React.useId();
+  const { sessionId, fill, limit, output } = useCurrentContextReading();
   const effectiveDirectory = useEffectiveDirectory();
-  const directoryKey = effectiveDirectory ? normalizeContextPanelDirectoryKey(effectiveDirectory) : '';
+  const directoryKey = !miniChat && effectiveDirectory ? normalizeContextPanelDirectoryKey(effectiveDirectory) : '';
   const openContextSurface = useUIStore((state) => state.openContextSurface);
   const contextShown = useUIStore((state) => directoryKey !== ''
     && shownContextModes(state.contextPanelByDirectory[directoryKey], state.contextSurfaceZones).has('context'));
-  const cardShowsContext = useUIStore((state) => state.workStatusPanelVisible
+  const cardShowsContext = useUIStore((state) => !miniChat && state.workStatusPanelVisible
     && !state.workStatusHiddenSections.includes('session'));
 
   if (!sessionId || !fill || cardShowsContext) {
@@ -47,28 +48,32 @@ const HeaderContextUsageComponent: React.FC<{ buttonClassName: string }> = ({ bu
 
   const percent = fill.state === 'measured' ? (fill.totalTokens / limit) * 100 : null;
   const arcColor = percent === null ? undefined : TONE_COLOR[resolveUsageTone(Math.round(percent))];
+  const Trigger = miniChat ? 'span' : 'button';
 
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <button
-          type="button"
+        <Trigger
+          type={miniChat ? undefined : 'button'}
+          role={miniChat ? 'img' : undefined}
+          tabIndex={miniChat ? 0 : undefined}
           onClick={directoryKey ? () => openContextSurface(directoryKey, 'context') : undefined}
           aria-label={t('contextUsage.aria.label')}
-          aria-pressed={contextShown}
-          className={cn(buttonClassName, 'w-auto gap-1.5 px-1 tabular-nums', contextShown && 'text-foreground')}
+          aria-describedby={usageId}
+          aria-pressed={miniChat ? undefined : contextShown}
+          className={cn(buttonClassName, !miniChat && 'cursor-pointer', contextShown && 'text-foreground')}
         >
           <ContextRing percent={percent ?? 0} arcColor={arcColor} className="size-4" />
-          <span dir="ltr" className="typography-meta whitespace-nowrap">
+          <span id={usageId} dir="ltr" className="sr-only">
             {percent === null ? UNKNOWN_PERCENT : `${Math.min(percent, 999).toFixed(1)}%`}
             <HeaderContextCost sessionId={sessionId} />
           </span>
-        </button>
+        </Trigger>
       </TooltipTrigger>
-      <TooltipContent side="bottom">
+      <TooltipContent side="top">
         <div className="flex flex-col gap-0.5">
-          {contextShown ? null : <span>{t('chat.workStatus.action.openContext')}</span>}
-          <ContextRailTooltipDetails showCostBreakdown />
+          {miniChat || contextShown ? null : <span>{t('chat.workStatus.action.openContext')}</span>}
+          <ContextRailTooltipDetails showCostBreakdown outputLimit={miniChat ? output : undefined} />
         </div>
       </TooltipContent>
     </Tooltip>

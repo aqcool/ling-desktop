@@ -135,11 +135,11 @@ it('delivers one-time and kept .env files as ciphertext over plain network HTTP'
     if (req.headers.authorization === `Bearer ${token}`) return next();
     return res.sendStatus(401);
   });
-  app.get('/api/openchamber/node/status', (_req, res) => res.json({
+  app.get('/api/ling/node/status', (_req, res) => res.json({
     v: 1, serverId: identity.serverId, name: 'Workshop', version: '2.9.0', platform: process.platform,
     capabilities: isOld ? ['node.hub.v1'] : ['node.hub.v1', SEALED_PROJECT_FILES_CAPABILITY], slots: { total: 1, busy: 0, free: 1 },
   }));
-  app.get('/api/openchamber/node/projects', (_req, res) => res.json({ projects }));
+  app.get('/api/ling/node/projects', (_req, res) => res.json({ projects }));
   app.get(MACHINE_FILE_KEY_ROUTE, (_req, res, next) => {
     proofCalls.push(true);
     if (isOld) return res.sendStatus(404);
@@ -168,7 +168,7 @@ it('delivers one-time and kept .env files as ciphertext over plain network HTTP'
   try {
     expect(routeCarriesSecrets({ kind: 'direct', url })).toBe(false);
     const wrongPairing = { v: 2, pairingId: 'pair_fixture', secret: 'fixture', serverId: 'A'.repeat(43), candidates: [{ type: 'lan', url }] };
-    const link = `openchamber://connect?v=2&p=${Buffer.from(JSON.stringify(wrongPairing)).toString('base64url')}`;
+    const link = `ling://connect?v=2&p=${Buffer.from(JSON.stringify(wrongPairing)).toString('base64url')}`;
     await expect(host.add({ method: 'pairing', link })).rejects.toMatchObject({ code: 'server_mismatch' });
     const added = await host.add({ method: 'password', url, password: 'fixture' });
     const node = (await registry.list())[0];
@@ -212,8 +212,8 @@ it('delivers one-time and kept .env files as ciphertext over plain network HTTP'
     const decoded = await openMachineFilePayload(identity, posted[2].sealed, PROJECT_FILES_SEAL_PURPOSE);
     expect(decoded.files[0].content).toBe(Buffer.from('FIXTURE=updated\n').toString('base64'));
 
-    vi.stubEnv('OPENCHAMBER_ENTERPRISE_MODE', '1');
-    vi.stubEnv('OPENCHAMBER_ALLOW_REMOTE_MACHINES', '1');
+    vi.stubEnv('LING_ENTERPRISE_MODE', '1');
+    vi.stubEnv('LING_ALLOW_REMOTE_MACHINES', '1');
     await expect(sender.send(node.id, selected(['.env']))).rejects.toMatchObject({ code: 'enterprise_mode' });
     expect(posted).toHaveLength(5);
     vi.unstubAllEnvs();

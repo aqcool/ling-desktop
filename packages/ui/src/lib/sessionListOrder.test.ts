@@ -43,7 +43,7 @@ describe('session list stepping', () => {
     const visible = session('visible', 30);
     const elsewhere = session('elsewhere', 20);
     const btw = session('btw', 40, {
-      metadata: { openchamber: { kind: 'btw', originalSessionID: 'visible' } },
+      metadata: { ling: { kind: 'btw', originalSessionID: 'visible' } },
     });
     const subagent = session('child', 50, { parentID: 'visible' });
     useGlobalSessionsStore.getState().applySnapshot([visible, elsewhere, btw, subagent], []);

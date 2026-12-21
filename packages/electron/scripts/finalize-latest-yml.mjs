@@ -5,11 +5,11 @@ import path from 'node:path';
 
 const dir = process.env.LATEST_YML_DIR;
 const repo = process.env.GH_REPO;
-const version = process.env.OPENCHAMBER_VERSION;
+const version = process.env.LING_VERSION;
 
 if (!dir) throw new Error('LATEST_YML_DIR is required');
 if (!repo) throw new Error('GH_REPO is required');
-if (!version) throw new Error('OPENCHAMBER_VERSION is required');
+if (!version) throw new Error('LING_VERSION is required');
 
 const parse = (content) => {
   const lines = content.split('\n');
@@ -110,8 +110,8 @@ if (windowsFromRelease) {
   });
   if (!response.ok) throw new Error(`Failed to read release ${releaseId}: ${response.status} ${await response.text()}`);
   const { assets } = await response.json();
-  output['latest.yml'] = serialize(await manifestFromReleaseAsset(assets, `OpenChamber-${version}-win-x64.exe`, token));
-  output['latest-arm64.yml'] = serialize(await manifestFromReleaseAsset(assets, `OpenChamber-${version}-win-arm64.exe`, token));
+  output['latest.yml'] = serialize(await manifestFromReleaseAsset(assets, `ling-${version}-win-x64.exe`, token));
+  output['latest-arm64.yml'] = serialize(await manifestFromReleaseAsset(assets, `ling-${version}-win-arm64.exe`, token));
 } else {
   const winX64 = await read('latest-yml-x86_64-pc-windows-msvc', 'latest.yml');
   const winArm64 = await read('latest-yml-aarch64-pc-windows-msvc', 'latest.yml');

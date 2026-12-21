@@ -8,8 +8,8 @@ import {
   SOURCE_CONTROL_PROVIDER_RESPONSE_MAX,
   SOURCE_CONTROL_PROVIDER_WIRE_VERSION,
   sourceControlProviderTimeoutMs,
-} from '@openchamber/sdk';
-import { sourceControlProviderSchemasV1 } from '@openchamber/sdk/schemas';
+} from '@ling/sdk';
+import { sourceControlProviderSchemasV1 } from '@ling/sdk/schemas';
 
 import { GuestServiceError, proxyGuestServiceRequest } from '../guests/service.js';
 import { isSourceControlString as isString, isSourceControlInteger } from './input-guards.js';
@@ -18,7 +18,7 @@ import { createPatAccountAuth } from './pat-account-auth.js';
 import { isProviderUsername } from './provider-id.js';
 import { createStandardMutations, isThreadId } from './standard-mutations.js';
 import type { z } from 'zod';
-import type { SourceControlJson, SourceControlProviderInputs, SourceControlProviderMethod, SourceControlResourceMethod, ServiceContribution } from '@openchamber/sdk';
+import type { SourceControlJson, SourceControlProviderInputs, SourceControlProviderMethod, SourceControlResourceMethod, ServiceContribution } from '@ling/sdk';
 import type { ProviderDescriptor, ProviderReadContext, ProviderSession } from './provider-contract.js';
 import type { GuestRecord } from '../guests/contracts.js';
 import type { PatAccountAuthOptions } from './pat-account-auth.js';

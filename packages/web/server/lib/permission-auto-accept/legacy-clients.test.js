@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { createPermissionAutoAcceptRuntime } from './runtime.js';
 import { createSessionIndex } from '../session-index/index.js';
-import { mergeMetadataPatch } from '../openchamber-sessions/session-metadata-store.js';
+import { mergeMetadataPatch } from '../ling-sessions/session-metadata-store.js';
 
 const notFound = (id) => Object.assign(new Error(`session ${id} was not found`), { _tag: 'SessionNotFoundError' });
 
@@ -150,7 +150,7 @@ describe('an app older than the server', () => {
     wire('permission.asked', { id: 'per_1', sessionID: 'a' });
 
     expect(broadcast).toHaveBeenCalledWith({
-      type: 'openchamber:permission-auto-accept.left-for-user',
+      type: 'ling:permission-auto-accept.left-for-user',
       properties: { permissionId: 'per_1', sessionId: 'a', directory: '/repo' },
     });
   });
@@ -166,8 +166,8 @@ describe('an app older than the server', () => {
     await vi.waitFor(() => expect(broadcast).toHaveBeenCalledTimes(2));
 
     expect(broadcast.mock.calls.map(([event]) => [event.type, event.properties.modes])).toEqual([
-      ['openchamber:permission-auto-accept.updated', { a: 'safety', b: 'auto' }],
-      ['openchamber:permission-auto-accept.updated', { a: 'safety', b: 'ask' }],
+      ['ling:permission-auto-accept.updated', { a: 'safety', b: 'auto' }],
+      ['ling:permission-auto-accept.updated', { a: 'safety', b: 'ask' }],
     ]);
     expect(broadcast.mock.calls[1][0].properties.sessions).toEqual({ a: true, b: false });
   });

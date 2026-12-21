@@ -13,8 +13,8 @@ import {
   type GuestOpenCodePluginOptionsUpdate,
   type OpenCodePluginOptionField,
   type OpenCodePluginOptionsObject,
-} from '@openchamber/sdk';
-import { openCodePluginOptionsObjectSchema, openCodePluginOptionsSetPayloadSchema } from '@openchamber/sdk/schemas';
+} from '@ling/sdk';
+import { openCodePluginOptionsObjectSchema, openCodePluginOptionsSetPayloadSchema } from '@ling/sdk/schemas';
 
 import { withSourceControlFileLock } from '../source-control/file-lock.js';
 import type { GuestRecord, JsonValue } from './contracts.js';

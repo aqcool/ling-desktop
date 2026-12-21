@@ -1,11 +1,11 @@
-import { accountsEnabled } from '../openchamber-account/endpoint.js';
-import { answerAccountsOff } from '../openchamber-account/off-switch.js';
+import { accountsEnabled } from '../ling-account/endpoint.js';
+import { answerAccountsOff } from '../ling-account/off-switch.js';
 import crypto from 'crypto';
 import { z } from 'zod';
 import type { Application, Request, Response } from '../shared/http-contracts.js';
-import type { AccountLogin } from '../openchamber-account/server.js';
+import type { AccountLogin } from '../ling-account/server.js';
 import type { RequestAccount } from '../client-auth/client-connections.js';
-import { ACCOUNT_LOGIN_CALLBACK_PATH } from '../openchamber-account/host-endpoints.js';
+import { ACCOUNT_LOGIN_CALLBACK_PATH } from '../ling-account/host-endpoints.js';
 import { getCurrentRequestOrigin } from './ui-passkeys.js';
 import { ACCOUNT_BROWSER_STEP_PARAM, browserDeviceRequest, createAccountBrowserStep, type BrowserSessionAccount } from './account-browser.js';
 

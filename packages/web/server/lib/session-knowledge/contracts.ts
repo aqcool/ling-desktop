@@ -1,4 +1,4 @@
-import type { createOpenCodeClient } from '../openchamber-sessions/opencode-client.js';
+import type { createOpenCodeClient } from '../ling-sessions/opencode-client.js';
 import type { PermissionRule } from '../opencode/permission-rules.js';
 
 type InstructionEntries = ReturnType<typeof createOpenCodeClient>['experimental']['session']['instructions']['entry'];
@@ -73,22 +73,22 @@ export interface KnowledgeInput {
 }
 
 export interface KnowledgeEntries {
-  'openchamber.pinned'?: string;
-  'openchamber.memory': string;
-  'openchamber.guidance': string;
-  'openchamber.naming': string;
-  'openchamber.machines': string;
-  'openchamber.actions': string;
-  'openchamber.render': string;
-  'openchamber.secrets': string;
-  'openchamber.workflow': string;
-  'openchamber.cards': string;
-  'openchamber.memory-rules': string;
-  'openchamber.checkout'?: string;
-  'openchamber.response-style'?: string;
-  'openchamber.extensions'?: string;
-  'openchamber.lead'?: string;
-  'openchamber.lead-brief'?: string;
+  'ling.pinned'?: string;
+  'ling.memory': string;
+  'ling.guidance': string;
+  'ling.naming': string;
+  'ling.machines': string;
+  'ling.actions': string;
+  'ling.render': string;
+  'ling.secrets': string;
+  'ling.workflow': string;
+  'ling.cards': string;
+  'ling.memory-rules': string;
+  'ling.checkout'?: string;
+  'ling.response-style'?: string;
+  'ling.extensions'?: string;
+  'ling.lead'?: string;
+  'ling.lead-brief'?: string;
 }
 
 export interface KnowledgeSummaryNote {
@@ -139,7 +139,7 @@ export interface SessionKnowledgeDependencies {
   readLeadBrief?: ((sessionId: string) => Promise<string | null>) | null;
   readSessionMetadata?: ((sessionId: string) => Promise<SessionMetadata | undefined>) | null;
   persistSessionMetadata?: ((sessionId: string, directory: string, patch: {
-    openchamber: { project_context_pins: SessionPins };
+    ling: { project_context_pins: SessionPins };
   }) => Promise<SessionMetadata>) | null;
   instructionEntries?: {
     list?: (sessionId: string, directory: string) => ReturnType<InstructionEntries['list']>;
@@ -148,10 +148,10 @@ export interface SessionKnowledgeDependencies {
   } | null;
 }
 export interface SessionMetadata {
-  openchamber?: unknown;
+  ling?: unknown;
 }
 
-export interface OpenChamberMetadata {
+export interface LingMetadata {
   project_context_pins?: unknown;
 }
 

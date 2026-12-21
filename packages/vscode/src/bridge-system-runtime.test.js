@@ -402,7 +402,7 @@ describe('VS Code v2 migration bridge', () => {
 describe('VS Code system bridge api:sessions/metadata:set', () => {
   const manager = { getApiUrl: () => 'http://127.0.0.1:9', getOpenCodeAuthHeaders: () => ({}) };
   const failingWith = (error) => ({ ...deps, sessionState: { setMetadata: async () => { throw error; } } });
-  const message = { id: 'meta', type: 'api:sessions/metadata:set', payload: { sessionId: 'ses_a', patch: { openchamber: { work: { state: 'done' } } } } };
+  const message = { id: 'meta', type: 'api:sessions/metadata:set', payload: { sessionId: 'ses_a', patch: { ling: { work: { state: 'done' } } } } };
 
   test('reports a failed write', async () => {
     const response = await handleSystemBridgeMessage(message, { manager }, failingWith(new Error('OpenCode is down')));
@@ -448,10 +448,10 @@ describe('VS Code system bridge vscode:command allowlist', () => {
     for (const command of [
       'workbench.action.terminal.sendSequence',
       'vscode.openFolder',
-      'openchamber.settingsReady',
-      'openchamber.updateSessionEditorTitle',
-      'openchamber.internal.showNotification',
-      ' openchamber.showSettings ',
+      'ling.settingsReady',
+      'ling.updateSessionEditorTitle',
+      'ling.internal.showNotification',
+      ' ling.showSettings ',
     ]) {
       const response = await handleSystemBridgeMessage({
         id: `deny-${command}`,
@@ -489,35 +489,35 @@ describe('VS Code system bridge vscode:command allowlist', () => {
 
   test('refuses malformed arguments for every allowed command', async () => {
     const malformedCases = [
-      { command: 'openchamber.showSettings', args: [false] },
-      { command: 'openchamber.showSettings', args: [''] },
-      { command: 'openchamber.showSettings', args: [{}] },
-      { command: 'openchamber.showSettings', args: [{ page: 42 }] },
-      { command: 'openchamber.showSettings', args: [{ page: '' }] },
-      { command: 'openchamber.showSettings', args: [{ page: 'appearance' }, 'extra'] },
-      { command: 'openchamber.showSettings', args: 'not-an-array' },
-      { command: 'openchamber.closeSettings', args: ['extra'] },
-      { command: 'openchamber.closeSettings', args: [null] },
-      { command: 'openchamber.closeSettings', args: null },
-      { command: 'openchamber.setActiveSession', args: [123] },
-      { command: 'openchamber.setActiveSession', args: [''] },
-      { command: 'openchamber.setActiveSession', args: ['   '] },
-      { command: 'openchamber.setActiveSession', args: ['ses_1', 42] },
-      { command: 'openchamber.setActiveSession', args: ['ses_1', 'Title', 'extra'] },
-      { command: 'openchamber.openSessionInEditor' },
-      { command: 'openchamber.openSessionInEditor', args: [] },
-      { command: 'openchamber.openSessionInEditor', args: [null] },
-      { command: 'openchamber.openSessionInEditor', args: [''] },
-      { command: 'openchamber.openSessionInEditor', args: [123] },
-      { command: 'openchamber.openSessionInEditor', args: ['ses_1', 42] },
-      { command: 'openchamber.openSessionInEditor', args: ['ses_1', 'Title', 'extra'] },
-      { command: 'openchamber.internal.openSession' },
-      { command: 'openchamber.internal.openSession', args: [] },
-      { command: 'openchamber.internal.openSession', args: [null] },
-      { command: 'openchamber.internal.openSession', args: [''] },
-      { command: 'openchamber.internal.openSession', args: ['   '] },
-      { command: 'openchamber.internal.openSession', args: [123] },
-      { command: 'openchamber.internal.openSession', args: ['ses_1', 'extra'] },
+      { command: 'ling.showSettings', args: [false] },
+      { command: 'ling.showSettings', args: [''] },
+      { command: 'ling.showSettings', args: [{}] },
+      { command: 'ling.showSettings', args: [{ page: 42 }] },
+      { command: 'ling.showSettings', args: [{ page: '' }] },
+      { command: 'ling.showSettings', args: [{ page: 'appearance' }, 'extra'] },
+      { command: 'ling.showSettings', args: 'not-an-array' },
+      { command: 'ling.closeSettings', args: ['extra'] },
+      { command: 'ling.closeSettings', args: [null] },
+      { command: 'ling.closeSettings', args: null },
+      { command: 'ling.setActiveSession', args: [123] },
+      { command: 'ling.setActiveSession', args: [''] },
+      { command: 'ling.setActiveSession', args: ['   '] },
+      { command: 'ling.setActiveSession', args: ['ses_1', 42] },
+      { command: 'ling.setActiveSession', args: ['ses_1', 'Title', 'extra'] },
+      { command: 'ling.openSessionInEditor' },
+      { command: 'ling.openSessionInEditor', args: [] },
+      { command: 'ling.openSessionInEditor', args: [null] },
+      { command: 'ling.openSessionInEditor', args: [''] },
+      { command: 'ling.openSessionInEditor', args: [123] },
+      { command: 'ling.openSessionInEditor', args: ['ses_1', 42] },
+      { command: 'ling.openSessionInEditor', args: ['ses_1', 'Title', 'extra'] },
+      { command: 'ling.internal.openSession' },
+      { command: 'ling.internal.openSession', args: [] },
+      { command: 'ling.internal.openSession', args: [null] },
+      { command: 'ling.internal.openSession', args: [''] },
+      { command: 'ling.internal.openSession', args: ['   '] },
+      { command: 'ling.internal.openSession', args: [123] },
+      { command: 'ling.internal.openSession', args: ['ses_1', 'extra'] },
     ];
 
     for (const payload of malformedCases) {
@@ -540,75 +540,75 @@ describe('VS Code system bridge vscode:command allowlist', () => {
   test('executes all 5 allowed commands with validated and sanitized arguments', async () => {
     const validCases = [
       {
-        payload: { command: 'openchamber.showSettings' },
-        expectedCall: ['openchamber.showSettings'],
+        payload: { command: 'ling.showSettings' },
+        expectedCall: ['ling.showSettings'],
       },
       {
-        payload: { command: 'openchamber.showSettings', args: [] },
-        expectedCall: ['openchamber.showSettings'],
+        payload: { command: 'ling.showSettings', args: [] },
+        expectedCall: ['ling.showSettings'],
       },
       {
-        payload: { command: 'openchamber.showSettings', args: [null] },
-        expectedCall: ['openchamber.showSettings'],
+        payload: { command: 'ling.showSettings', args: [null] },
+        expectedCall: ['ling.showSettings'],
       },
       {
-        payload: { command: 'openchamber.showSettings', args: [undefined] },
-        expectedCall: ['openchamber.showSettings'],
+        payload: { command: 'ling.showSettings', args: [undefined] },
+        expectedCall: ['ling.showSettings'],
       },
       {
         payload: {
-          command: 'openchamber.showSettings',
+          command: 'ling.showSettings',
           args: [{ page: ' mcp ', itemId: 'mcp.create', directory: '/work/repo', connectProvider: false, providerId: null, ignored: 'strip-me' }],
         },
-        expectedCall: ['openchamber.showSettings', { page: 'mcp', itemId: 'mcp.create', directory: '/work/repo', connectProvider: false, providerId: null }],
+        expectedCall: ['ling.showSettings', { page: 'mcp', itemId: 'mcp.create', directory: '/work/repo', connectProvider: false, providerId: null }],
       },
       {
-        payload: { command: 'openchamber.closeSettings' },
-        expectedCall: ['openchamber.closeSettings'],
+        payload: { command: 'ling.closeSettings' },
+        expectedCall: ['ling.closeSettings'],
       },
       {
-        payload: { command: 'openchamber.closeSettings', args: [] },
-        expectedCall: ['openchamber.closeSettings'],
+        payload: { command: 'ling.closeSettings', args: [] },
+        expectedCall: ['ling.closeSettings'],
       },
       {
-        payload: { command: 'openchamber.setActiveSession', args: [null, null] },
-        expectedCall: ['openchamber.setActiveSession', null, null],
+        payload: { command: 'ling.setActiveSession', args: [null, null] },
+        expectedCall: ['ling.setActiveSession', null, null],
       },
       {
-        payload: { command: 'openchamber.setActiveSession', args: [' ses_abc ', 'Session Title'] },
-        expectedCall: ['openchamber.setActiveSession', 'ses_abc', 'Session Title'],
+        payload: { command: 'ling.setActiveSession', args: [' ses_abc ', 'Session Title'] },
+        expectedCall: ['ling.setActiveSession', 'ses_abc', 'Session Title'],
       },
       {
-        payload: { command: 'openchamber.setActiveSession', args: ['ses_abc', 'x'.repeat(5000)] },
-        expectedCall: ['openchamber.setActiveSession', 'ses_abc', 'x'.repeat(4096)],
+        payload: { command: 'ling.setActiveSession', args: ['ses_abc', 'x'.repeat(5000)] },
+        expectedCall: ['ling.setActiveSession', 'ses_abc', 'x'.repeat(4096)],
       },
       {
-        payload: { command: 'openchamber.setActiveSession', args: ['ses_abc'] },
-        expectedCall: ['openchamber.setActiveSession', 'ses_abc'],
+        payload: { command: 'ling.setActiveSession', args: ['ses_abc'] },
+        expectedCall: ['ling.setActiveSession', 'ses_abc'],
       },
       {
-        payload: { command: 'openchamber.setActiveSession', args: [] },
-        expectedCall: ['openchamber.setActiveSession'],
+        payload: { command: 'ling.setActiveSession', args: [] },
+        expectedCall: ['ling.setActiveSession'],
       },
       {
-        payload: { command: 'openchamber.openSessionInEditor', args: ['ses_abc'] },
-        expectedCall: ['openchamber.openSessionInEditor', 'ses_abc'],
+        payload: { command: 'ling.openSessionInEditor', args: ['ses_abc'] },
+        expectedCall: ['ling.openSessionInEditor', 'ses_abc'],
       },
       {
-        payload: { command: 'openchamber.openSessionInEditor', args: [' ses_abc ', 'My Session'] },
-        expectedCall: ['openchamber.openSessionInEditor', 'ses_abc', 'My Session'],
+        payload: { command: 'ling.openSessionInEditor', args: [' ses_abc ', 'My Session'] },
+        expectedCall: ['ling.openSessionInEditor', 'ses_abc', 'My Session'],
       },
       {
-        payload: { command: 'openchamber.openSessionInEditor', args: ['ses_abc', null] },
-        expectedCall: ['openchamber.openSessionInEditor', 'ses_abc'],
+        payload: { command: 'ling.openSessionInEditor', args: ['ses_abc', null] },
+        expectedCall: ['ling.openSessionInEditor', 'ses_abc'],
       },
       {
-        payload: { command: 'openchamber.internal.openSession', args: ['ses_abc'] },
-        expectedCall: ['openchamber.internal.openSession', 'ses_abc'],
+        payload: { command: 'ling.internal.openSession', args: ['ses_abc'] },
+        expectedCall: ['ling.internal.openSession', 'ses_abc'],
       },
       {
-        payload: { command: 'openchamber.internal.openSession', args: [' ses_abc '] },
-        expectedCall: ['openchamber.internal.openSession', 'ses_abc'],
+        payload: { command: 'ling.internal.openSession', args: [' ses_abc '] },
+        expectedCall: ['ling.internal.openSession', 'ses_abc'],
       },
     ];
 
@@ -707,7 +707,7 @@ describe('VS Code system bridge vscode:openExternalUrl', () => {
       'ms-msdt:id%20PCWDiagnostic',
       'search-ms:query=report',
       'shell:AppsFolder',
-      'openchamber://connect?host=x',
+      'ling://connect?host=x',
       'mailto:support@example.test',
       'tel:+1234567890',
       'a://short',
@@ -760,12 +760,12 @@ describe('VS Code system bridge api:provider:remove', () => {
       const response = await handleSystemBridgeMessage({ id: 'rm', type: 'api:provider:remove', payload }, { manager }, deps);
       expect(response.success).toBe(false);
     }
-    process.env.OPENCHAMBER_ENTERPRISE_MODE = '1';
+    process.env.LING_ENTERPRISE_MODE = '1';
     try {
       const response = await handleSystemBridgeMessage({ id: 'rm', type: 'api:provider:remove', payload: { providerId: 'oops' } }, { manager }, deps);
       expect(response.success).toBe(false);
     } finally {
-      delete process.env.OPENCHAMBER_ENTERPRISE_MODE;
+      delete process.env.LING_ENTERPRISE_MODE;
     }
     expect(removeProviderConfig).not.toHaveBeenCalled();
     expect(restart).not.toHaveBeenCalled();
@@ -786,8 +786,8 @@ describe('VS Code system bridge api:provider:renew-account', () => {
       error: 'Credential ID is required',
     });
 
-    const previous = process.env.OPENCHAMBER_ENTERPRISE_MODE;
-    process.env.OPENCHAMBER_ENTERPRISE_MODE = '1';
+    const previous = process.env.LING_ENTERPRISE_MODE;
+    process.env.LING_ENTERPRISE_MODE = '1';
     try {
       const enterprise = await handleSystemBridgeMessage({
         id: 'renew-enterprise',
@@ -797,8 +797,8 @@ describe('VS Code system bridge api:provider:renew-account', () => {
       expect(enterprise.success).toBe(false);
       expect(enterprise.error).toContain('enterprise mode');
     } finally {
-      if (previous === undefined) delete process.env.OPENCHAMBER_ENTERPRISE_MODE;
-      else process.env.OPENCHAMBER_ENTERPRISE_MODE = previous;
+      if (previous === undefined) delete process.env.LING_ENTERPRISE_MODE;
+      else process.env.LING_ENTERPRISE_MODE = previous;
     }
   });
 });

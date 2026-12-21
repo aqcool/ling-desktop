@@ -17,26 +17,26 @@ Une session worktree s’exécute dans sa propre copie extraite de votre dépôt
 3. Vérifiez **Based on** (la branche de départ d'une nouvelle branche, par défaut la branche par défaut du dépôt distant, par exemple `origin/main`) et **Folder name** ; ne les modifiez que si nécessaire.
 4. Créez-le. Si le projet a des commandes de configuration, elles s'exécutent juste après.
 
-OpenChamber crée la branche, prépare le dossier et y ouvre une nouvelle session, prête pour votre premier message. Vous pouvez aussi en lancer une directement depuis une [todo](/fr/notes-todos-plans/) ou une [issue ou pull request](/fr/github/).
+ling crée la branche, prépare le dossier et y ouvre une nouvelle session, prête pour votre premier message. Vous pouvez aussi en lancer une directement depuis une [todo](/fr/notes-todos-plans/) ou une [issue ou pull request](/fr/github/).
 
-Pour éviter les questions, choisissez **Worktree rapide** dans le même menu : OpenChamber donne à la branche un nom provisoire et y place la nouvelle session. Une fois que l’agent a nommé la tâche, il renomme aussi la branche d’après elle, par exemple `fix/login-timeout`, tant que la branche n’a pas encore été poussée.
+Pour éviter les questions, choisissez **Worktree rapide** dans le même menu : ling donne à la branche un nom provisoire et y place la nouvelle session. Une fois que l’agent a nommé la tâche, il renomme aussi la branche d’après elle, par exemple `fix/login-timeout`, tant que la branche n’a pas encore été poussée.
 
 ## Créer des worktrees avec votre propre outil
 
 Chaque nouveau worktree est un checkout tout neuf, et un gros projet peut donc passer plusieurs minutes à installer ses dépendances avant que quoi que ce soit ne tourne. Un outil copy-on-write crée plutôt le worktree comme un clone d'un checkout que vous avez déjà : `node_modules`, `.venv` et les fichiers de build suivent, sans prendre de place en plus sur le disque tant qu'ils ne changent pas.
 
-Pour en utiliser un, ouvrez les réglages du projet, allez dans **Worktrees** et saisissez la commande de votre outil sous **Création des worktrees**. OpenChamber crée d'abord la branche, puis lance la commande à la racine du projet avec deux variables d'environnement :
+Pour en utiliser un, ouvrez les réglages du projet, allez dans **Worktrees** et saisissez la commande de votre outil sous **Création des worktrees**. ling crée d'abord la branche, puis lance la commande à la racine du projet avec deux variables d'environnement :
 
 - `$WORKTREE_PATH` est le dossier où créer le worktree. Il n'existe pas encore.
 - `$WORKTREE_BRANCH` est la branche à récupérer à cet endroit. Elle existe déjà.
 
-Cette commande fait ce que fait OpenChamber quand aucune n'est définie ; mettez la commande de votre outil à la place de `git worktree add` :
+Cette commande fait ce que fait ling quand aucune n'est définie ; mettez la commande de votre outil à la place de `git worktree add` :
 
 ```bash
 git worktree add "$WORKTREE_PATH" "$WORKTREE_BRANCH"
 ```
 
-Le worktree apparaît ensuite dans la barre latérale comme les autres, et les commandes de configuration du projet s'y exécutent. Si l'outil range le checkout ailleurs et laisse un lien à `$WORKTREE_PATH`, OpenChamber travaille dans le vrai dossier. Si la commande échoue, OpenChamber affiche sa sortie et supprime la branche qu'il a créée. Supprimer le worktree plus tard fonctionne même si l'outil l'a verrouillé.
+Le worktree apparaît ensuite dans la barre latérale comme les autres, et les commandes de configuration du projet s'y exécutent. Si l'outil range le checkout ailleurs et laisse un lien à `$WORKTREE_PATH`, ling travaille dans le vrai dossier. Si la commande échoue, ling affiche sa sortie et supprime la branche qu'il a créée. Supprimer le worktree plus tard fonctionne même si l'outil l'a verrouillé.
 
 La commande ne concerne que vous : elle n'est pas enregistrée dans le dépôt, donc les collègues qui n'ont pas l'outil gardent la création habituelle. Laissez le champ vide pour revenir à git. Les worktrees d'une pull request venant du fork de quelqu'un d'autre utilisent toujours git.
 
@@ -46,7 +46,7 @@ Un worktree occupe une ligne dans la barre latérale, avec toutes ses sessions d
 
 ## Projets ouverts sur un dossier du dépôt
 
-Si vous ouvrez un projet sur un dossier à l'intérieur d'un dépôt, comme `repo/ai`, les nouveaux worktrees s'ouvrent aussi à cet endroit. Une session dans un nouveau worktree démarre dans le même dossier du checkout, et OpenCode trouve ainsi la configuration qui s'y trouve. Un projet ouvert à la racine du dépôt démarre à la racine du worktree, comme avant. Si une branche n'a pas ce dossier, la session démarre à la racine du worktree et OpenChamber vous le signale.
+Si vous ouvrez un projet sur un dossier à l'intérieur d'un dépôt, comme `repo/ai`, les nouveaux worktrees s'ouvrent aussi à cet endroit. Une session dans un nouveau worktree démarre dans le même dossier du checkout, et OpenCode trouve ainsi la configuration qui s'y trouve. Un projet ouvert à la racine du dépôt démarre à la racine du worktree, comme avant. Si une branche n'a pas ce dossier, la session démarre à la racine du worktree et ling vous le signale.
 
 ## Ramener le travail
 
@@ -56,7 +56,7 @@ Pour reprendre une session de worktree sur un autre ordinateur, [déplacez la se
 
 ## Nettoyer
 
-Quand la tâche est finie, choisissez **Archiver le worktree** dans le menu de la ligne, ou maintenez Maj et cliquez sur le bouton d’archivage qui remplace le bouton de nouvelle session sur la ligne. OpenChamber l’archive : le dossier disparaît, et ses sessions, ses changements non commités et sa branche attendent sur la page Archives. Si une session y tourne encore, le worktree reste.
+Quand la tâche est finie, choisissez **Archiver le worktree** dans le menu de la ligne, ou maintenez Maj et cliquez sur le bouton d’archivage qui remplace le bouton de nouvelle session sur la ligne. ling l’archive : le dossier disparaît, et ses sessions, ses changements non commités et sa branche attendent sur la page Archives. Si une session y tourne encore, le worktree reste.
 
 Marquer la ligne comme terminée la retire seulement du bloc En cours. Pour archiver un worktree chaque fois que vous le marquez comme terminé, ou une fois sa PR fusionnée, activez-le dans **Paramètres → Sessions → Worktrees terminés**.
 
@@ -66,9 +66,9 @@ Pour vous débarrasser d’un worktree pour de bon, supprimez-le depuis son menu
 
 ## Si quelque chose semble étrange
 
-Un worktree peut demander votre attention si son dossier a disparu, si sa branche est détachée, ou si un merge ou rebase est à moitié terminé. OpenChamber signale ces cas pour que vous puissiez les corriger — voir [Worktrees et Git](/fr/troubleshooting/worktrees-git/).
+Un worktree peut demander votre attention si son dossier a disparu, si sa branche est détachée, ou si un merge ou rebase est à moitié terminé. ling signale ces cas pour que vous puissiez les corriger — voir [Worktrees et Git](/fr/troubleshooting/worktrees-git/).
 
 ## Pages liées
 
 - [Multi-run](/fr/multi-run/) — lancer plusieurs sessions worktree à la fois
-- [Workflows Git](/fr/git/) — commiter et intégrer depuis OpenChamber
+- [Workflows Git](/fr/git/) — commiter et intégrer depuis ling

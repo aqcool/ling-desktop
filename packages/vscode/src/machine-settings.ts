@@ -16,7 +16,7 @@ function comesOnlyFromLocalUserSettings(levels: MachineSettingLevels | undefined
 }
 
 export function readMachineSetting<Key extends MachineSettingKey>(key: Key): (typeof defaults)[Key] {
-  const config = vscode.workspace.getConfiguration('openchamber');
+  const config = vscode.workspace.getConfiguration('ling');
   if (vscode.env.remoteName) {
     const levels: MachineSettingLevels | undefined = config.inspect(key);
     if (comesOnlyFromLocalUserSettings(levels)) {

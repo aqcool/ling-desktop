@@ -21,17 +21,17 @@
     "GET /api/message-queue",
     "GET /api/model",
     "GET /api/model/default",
-    "GET /api/openchamber-account/status",
-    "GET /api/openchamber/enterprise-policy",
-    "GET /api/openchamber/events",
-    "GET /api/openchamber/models-metadata",
-    "GET /api/openchamber/node/account-consent",
-    "GET /api/openchamber/nodes",
-    "GET /api/openchamber/received-pages",
-    "GET /api/openchamber/render/later",
-    "GET /api/openchamber/session-index/children",
-    "GET /api/openchamber/share-pages/waiting",
-    "GET /api/openchamber/spaces",
+    "GET /api/ling-account/status",
+    "GET /api/ling/enterprise-policy",
+    "GET /api/ling/events",
+    "GET /api/ling/models-metadata",
+    "GET /api/ling/node/account-consent",
+    "GET /api/ling/nodes",
+    "GET /api/ling/received-pages",
+    "GET /api/ling/render/later",
+    "GET /api/ling/session-index/children",
+    "GET /api/ling/share-pages/waiting",
+    "GET /api/ling/spaces",
     "GET /api/opencode/compatibility",
     "GET /api/opencode/health",
     "GET /api/plugin",
@@ -86,7 +86,7 @@
     "GET /api/config/skills/catalog",
     "GET /api/environment",
     "GET /api/info",
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "GET /api/opencode/upgrade-status",
     "GET /api/terminal/shells",
     "PATCH /api/config/agents/:name",
@@ -102,7 +102,7 @@
     "GET /api/config/skills/catalog",
     "GET /api/environment",
     "GET /api/info",
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "GET /api/opencode/upgrade-status",
     "GET /api/terminal/shells",
     "PATCH /api/config/agents/:name"
@@ -118,7 +118,7 @@
     "GET /api/config/skills/catalog",
     "GET /api/environment",
     "GET /api/info",
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "GET /api/terminal/shells",
     "PATCH /api/config/agents/:name",
     "POST /api/config/agents/:name"
@@ -133,7 +133,7 @@
     "GET /api/config/skills/catalog",
     "GET /api/environment",
     "GET /api/info",
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "GET /api/terminal/shells",
     "PATCH /api/config/agents/:name"
   ],
@@ -147,7 +147,7 @@
     "GET /api/config/skills/catalog",
     "GET /api/environment",
     "GET /api/info",
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "GET /api/terminal/shells",
     "PATCH /api/config/agents/:name"
   ],
@@ -178,8 +178,8 @@
   "chat.activity": [
     "GET /api/fs/find-by-name",
     "GET /api/fs/stat",
-    "GET /api/openchamber/message-search",
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/message-search",
+    "GET /api/ling/update-check",
     "GET /api/opencode/upgrade-status",
     "POST /api/guests/updates/check",
     "POST /api/session/:sessionID"
@@ -187,7 +187,7 @@
   "chat.attachment-preview": [
     "GET /api/fs/find-by-name",
     "GET /api/fs/stat",
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "GET /api/opencode/upgrade-status",
     "GET /api/session/:sessionID/message/:messageID",
     "POST /api/session/:sessionID"
@@ -211,7 +211,7 @@
     "GET /api/git/toplevel",
     "GET /api/git/worktrees/bootstrap-status",
     "GET /api/info",
-    "GET /api/openchamber/message-search/status",
+    "GET /api/ling/message-search/status",
     "GET /api/terminal/shells",
     "POST /api/git/integrate",
     "POST /api/session/:sessionID",
@@ -248,8 +248,8 @@
     "GET /api/fs/find-by-name",
     "GET /api/fs/stat",
     "GET /api/git/branches",
-    "GET /api/openchamber/update-check",
-    "POST /api/openchamber/sessions/:sessionId/metadata/compare-and-set",
+    "GET /api/ling/update-check",
+    "POST /api/ling/sessions/:sessionId/metadata/compare-and-set",
     "POST /api/session/:sessionID",
     "POST /api/session/:sessionID/fork"
   ],
@@ -264,7 +264,7 @@
   "chat.live": [
     "GET /api/fs/find-by-name",
     "GET /api/fs/stat",
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "GET /api/opencode/upgrade-status",
     "POST /api/guests/updates/check",
     "POST /api/message-queue/sessions/:sessionId/items",
@@ -294,7 +294,7 @@
     "GET /api/fs/read",
     "GET /api/fs/stat",
     "GET /api/git/file-diff",
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "GET /api/opencode/upgrade-status",
     "POST /api/session-knowledge/sync",
     "POST /api/session/:sessionID",
@@ -306,11 +306,11 @@
   "chat.navigate": [
     "GET /api/fs/find-by-name",
     "GET /api/fs/stat",
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "POST /api/session/:sessionID"
   ],
   "chat.notices": [
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "GET /api/opencode/upgrade-status",
     "POST /api/guests/updates/check",
     "POST /api/session/:sessionID",
@@ -318,7 +318,7 @@
     "POST /api/sessions/:id/message-sent"
   ],
   "chat.page-cards": [
-    "POST /api/openchamber/render/answer",
+    "POST /api/ling/render/answer",
     "POST /api/session/:sessionID",
     "PUT@step /api/config/settings"
   ],
@@ -330,14 +330,14 @@
     "GET /api/config/snippets",
     "GET /api/fs/find-by-name",
     "GET /api/fs/stat",
-    "POST /api/openchamber/sessions/:sessionId/metadata/compare-and-set",
+    "POST /api/ling/sessions/:sessionId/metadata/compare-and-set",
     "POST /api/session/:sessionID",
     "POST /api/session/:sessionID/fork"
   ],
   "chat.prompt-parts": [
     "GET /api/fs",
     "GET /api/fs/search",
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "GET /api/skill",
     "POST /api/session-knowledge/sync",
     "POST /api/session/:sessionID",
@@ -353,7 +353,7 @@
     "GET /api/config/skills/catalog",
     "GET /api/environment",
     "GET /api/info",
-    "GET /api/openchamber/message-search/status",
+    "GET /api/ling/message-search/status",
     "GET /api/terminal/shells",
     "POST /api/session/:sessionID",
     "POST /api/session/:sessionId/form/:formId/reply"
@@ -374,7 +374,7 @@
   "chat.reasoning-disclosure": [
     "GET /api/fs/find-by-name",
     "GET /api/fs/stat",
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "GET /api/opencode/upgrade-status",
     "POST /api/guests/updates/check",
     "POST /api/session/:sessionID",
@@ -383,27 +383,27 @@
   "chat.return": [
     "GET /api/fs/find-by-name",
     "GET /api/fs/stat",
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "GET /api/opencode/upgrade-status",
     "POST /api/session/:sessionID"
   ],
   "chat.scroll": [
     "GET /api/fs/find-by-name",
     "GET /api/fs/stat",
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "POST /api/session/:sessionID"
   ],
   "chat.search": [
     "GET /api/fs/find-by-name",
     "GET /api/fs/stat",
-    "GET /api/openchamber/message-search",
+    "GET /api/ling/message-search",
     "POST /api/session/:sessionID",
     "PUT@step /api/config/settings"
   ],
   "chat.selection": [
     "GET /api/fs/find-by-name",
     "GET /api/fs/stat",
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "GET /api/opencode/upgrade-status",
     "POST /api/session/:sessionID"
   ],
@@ -433,7 +433,7 @@
     "GET /api/fs/find-by-name",
     "GET /api/fs/stat",
     "GET /api/info",
-    "GET /api/openchamber/message-search/status",
+    "GET /api/ling/message-search/status",
     "GET /api/terminal/shells",
     "POST /api/session/:sessionID"
   ],
@@ -500,8 +500,8 @@
     "GET /api/config/skills/catalog",
     "GET /api/environment",
     "GET /api/info",
-    "GET /api/openchamber/message-search/status",
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/message-search/status",
+    "GET /api/ling/update-check",
     "GET /api/opencode/upgrade-status",
     "GET /api/terminal/shells",
     "POST /api/session/:sessionID",
@@ -529,7 +529,7 @@
     "GET /api/config/skills/catalog",
     "GET /api/environment",
     "GET /api/info",
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "GET /api/terminal/shells",
     "PATCH /api/config/commands/:name",
     "POST /api/config/commands/:name"
@@ -551,7 +551,7 @@
     "GET /api/config/skills/catalog",
     "GET /api/environment",
     "GET /api/info",
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "GET /api/terminal/shells",
     "PATCH /api/config/commands/:name"
   ],
@@ -563,7 +563,7 @@
     "GET /api/config/skills/catalog",
     "GET /api/environment",
     "GET /api/info",
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "GET /api/terminal/shells",
     "POST /api/config/commands/:name"
   ],
@@ -614,7 +614,7 @@
     "GET /api/fs/find-by-name",
     "GET /api/fs/stat",
     "GET /api/git/branches",
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "POST /api/session",
     "POST /api/session-knowledge/sync",
     "POST /api/session/:sessionID",
@@ -655,7 +655,7 @@
     "GET /api/config/command-configs",
     "GET /api/fs/find-by-name",
     "GET /api/fs/stat",
-    "POST /api/openchamber/sessions/:sessionId/metadata",
+    "POST /api/ling/sessions/:sessionId/metadata",
     "POST /api/session-knowledge/sync",
     "POST /api/session/:sessionID",
     "POST /api/session/:sessionID/prompt",
@@ -664,7 +664,7 @@
     "POST /api/sessions/:id/message-sent"
   ],
   "composer.queue": [
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "GET /api/opencode/upgrade-status",
     "POST /api/guests/updates/check",
     "POST /api/message-queue/sessions/:sessionId/items",
@@ -730,7 +730,7 @@
     "GET /api/fs/find-by-name",
     "GET /api/fs/stat",
     "GET /api/git/branches",
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "GET /api/opencode/upgrade-status",
     "POST /api/session-knowledge/sync",
     "POST /api/session/:sessionID",
@@ -772,7 +772,7 @@
     "GET /api/git/remotes",
     "GET /api/git/toplevel",
     "GET /api/git/worktrees/bootstrap-status",
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "POST /api/fs/write",
     "POST /api/git/integrate",
     "POST /api/session/:sessionID"
@@ -791,7 +791,7 @@
     "GET /api/git/remotes",
     "GET /api/git/toplevel",
     "GET /api/git/worktrees/bootstrap-status",
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "POST /api/git/integrate",
     "POST /api/session/:sessionID"
   ],
@@ -845,7 +845,7 @@
     "GET /api/git/remotes",
     "GET /api/git/toplevel",
     "GET /api/git/worktrees/bootstrap-status",
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "GET /api/opencode/upgrade-status",
     "POST /api/git/apply-hunk",
     "POST /api/git/integrate",
@@ -887,7 +887,7 @@
     "GET /api/git/remotes",
     "GET /api/git/toplevel",
     "GET /api/git/worktrees/bootstrap-status",
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "POST /api/git/commit",
     "POST /api/git/integrate",
     "POST /api/git/stage",
@@ -912,7 +912,7 @@
     "GET /api/git/remotes",
     "GET /api/git/toplevel",
     "GET /api/git/worktrees/bootstrap-status",
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "POST /api/git/branch-push-status",
     "POST /api/git/branches",
     "POST /api/git/checkout",
@@ -968,7 +968,7 @@
     "GET /api/fs/read",
     "GET /api/fs/stat",
     "GET /api/git/file-diff",
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "GET /api/opencode/upgrade-status",
     "POST /api/fs/write",
     "POST /api/guests/updates/check"
@@ -978,7 +978,7 @@
     "GET /api/fs/read",
     "GET /api/fs/stat",
     "GET /api/git/file-diff",
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "POST /api/fs/create",
     "POST /api/fs/rename"
   ],
@@ -999,7 +999,7 @@
     "GET /api/fs/read",
     "GET /api/fs/stat",
     "GET /api/git/file-diff",
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "GET /api/opencode/upgrade-status",
     "POST /api/session/:sessionID"
   ],
@@ -1009,7 +1009,7 @@
     "GET /api/fs/read",
     "GET /api/fs/stat",
     "GET /api/git/file-diff",
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "POST /api/fs/preview",
     "POST /api/fs/upload",
     "POST /api/fs/write"
@@ -1038,7 +1038,7 @@
     "GET /api/git/toplevel",
     "GET /api/git/worktrees/bootstrap-status",
     "GET /api/info",
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "GET /api/opencode/upgrade-status",
     "GET /api/terminal/shells",
     "POST /api/fs/reverted-folders/remove",
@@ -1061,7 +1061,7 @@
     "GET /api/git/remotes",
     "GET /api/git/toplevel",
     "GET /api/git/worktrees/bootstrap-status",
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "POST /api/git/branch-push-status",
     "POST /api/git/branches",
     "POST /api/git/checkout",
@@ -1081,7 +1081,7 @@
     "GET /api/git/remotes",
     "GET /api/git/toplevel",
     "GET /api/git/worktrees/bootstrap-status",
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "POST /api/git/integrate",
     "POST /api/git/revert",
     "POST /api/git/stage",
@@ -1100,7 +1100,7 @@
     "GET /api/git/remotes",
     "GET /api/git/toplevel",
     "GET /api/git/worktrees/bootstrap-status",
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "POST /api/git/branch-push-status",
     "POST /api/git/branches",
     "POST /api/git/checkout",
@@ -1120,7 +1120,7 @@
     "GET /api/git/remotes",
     "GET /api/git/toplevel",
     "GET /api/git/worktrees/bootstrap-status",
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "POST /api/git/integrate"
   ],
   "git.phone-repositories": [
@@ -1132,7 +1132,7 @@
     "GET /api/git/identities",
     "GET /api/git/log",
     "GET /api/git/remotes",
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "POST /api/git/commit",
     "POST /api/git/stage",
     "POST /api/git/status/batch"
@@ -1162,7 +1162,7 @@
     "GET /api/git/remotes",
     "GET /api/git/toplevel",
     "GET /api/git/worktrees/bootstrap-status",
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "POST /api/git/commit",
     "POST /api/git/integrate",
     "POST /api/git/revert",
@@ -1185,7 +1185,7 @@
     "GET /api/git/stashes",
     "GET /api/git/toplevel",
     "GET /api/git/worktrees/bootstrap-status",
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "POST /api/git/integrate",
     "POST /api/git/stash",
     "POST /api/git/stash/apply",
@@ -1241,7 +1241,7 @@
     "GET /api/environment",
     "GET /api/info",
     "GET /api/notifications/channels",
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "GET /api/terminal/shells"
   ],
   "integrations.source-auth": [
@@ -1274,8 +1274,8 @@
     "GET /api/config/skills/catalog",
     "GET /api/environment",
     "GET /api/info",
-    "GET /api/openchamber/node/status",
-    "GET /api/openchamber/relay/status",
+    "GET /api/ling/node/status",
+    "GET /api/ling/relay/status",
     "GET /api/terminal/shells"
   ],
   "machines.connection": [
@@ -1288,8 +1288,8 @@
     "GET /api/config/skills/catalog",
     "GET /api/environment",
     "GET /api/info",
-    "GET /api/openchamber/node/status",
-    "GET /api/openchamber/relay/status",
+    "GET /api/ling/node/status",
+    "GET /api/ling/relay/status",
     "GET /api/terminal/shells"
   ],
   "mcp.browse": [
@@ -1311,7 +1311,7 @@
     "GET /api/config/skills/catalog",
     "GET /api/environment",
     "GET /api/info",
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "GET /api/terminal/shells"
   ],
   "mcp.draft": [
@@ -1322,7 +1322,7 @@
     "GET /api/config/skills/catalog",
     "GET /api/environment",
     "GET /api/info",
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "GET /api/terminal/shells",
     "POST /api/config/mcp/:name"
   ],
@@ -1356,7 +1356,7 @@
     "GET /api/config/skills/catalog",
     "GET /api/environment",
     "GET /api/info",
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "GET /api/terminal/shells"
   ],
   "mcp.runtime": [
@@ -1367,7 +1367,7 @@
     "GET /api/config/skills/catalog",
     "GET /api/environment",
     "GET /api/info",
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "GET /api/terminal/shells",
     "PATCH /api/config/mcp/:name"
   ],
@@ -1380,13 +1380,13 @@
     "GET /api/provider/disabled"
   ],
   "model-picker.favorites": [
-    "GET /api/openchamber/update-check"
+    "GET /api/ling/update-check"
   ],
   "model-picker.keyboard": [],
   "model-picker.phone": [],
   "model-picker.search": [],
   "model-picker.sections": [],
-  "openchamber.chat": [
+  "ling.chat": [
     "DELETE /api/session-drafts/:id",
     "GET /api/command",
     "GET /api/config/command-configs",
@@ -1397,7 +1397,7 @@
     "GET /api/fs/find-by-name",
     "GET /api/fs/stat",
     "GET /api/info",
-    "GET /api/openchamber/message-search/status",
+    "GET /api/ling/message-search/status",
     "GET /api/terminal/shells",
     "POST /api/session",
     "POST /api/session-knowledge/sync",
@@ -1406,7 +1406,7 @@
     "POST /api/sessions/:id/message-sent",
     "PUT@step /api/config/settings"
   ],
-  "openchamber.editor": [
+  "ling.editor": [
     "GET /api/command",
     "GET /api/config/command-configs",
     "GET /api/config/plugins",
@@ -1415,7 +1415,7 @@
     "GET /api/info",
     "GET /api/terminal/shells"
   ],
-  "openchamber.retention": [
+  "ling.retention": [
     "GET /api/command",
     "GET /api/config/command-configs",
     "GET /api/config/plugins",
@@ -1424,13 +1424,13 @@
     "GET /api/info",
     "GET /api/terminal/shells"
   ],
-  "openchamber.shortcuts": [
+  "ling.shortcuts": [
     "GET /api/environment",
     "GET /api/info",
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "GET /api/terminal/shells"
   ],
-  "openchamber.theme-import": [
+  "ling.theme-import": [
     "GET /api/command",
     "GET /api/config/command-configs",
     "GET /api/config/plugins",
@@ -1440,7 +1440,7 @@
     "GET /api/terminal/shells",
     "POST /api/config/themes/catalog/search"
   ],
-  "openchamber.themes": [
+  "ling.themes": [
     "GET /api/command",
     "GET /api/config/command-configs",
     "GET /api/config/plugins",
@@ -1453,29 +1453,29 @@
     "GET /api/command",
     "GET /api/config/command-configs",
     "GET /api/git/branches",
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "GET /api/opencode/upgrade-status",
     "POST /api/guests/updates/check",
-    "POST /api/openchamber/sessions/:sessionId/metadata",
+    "POST /api/ling/sessions/:sessionId/metadata",
     "POST /api/session/:sessionID",
     "POST /api/session/:sessionID/interrupt"
   ],
   "operator.nest": [
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "GET /api/opencode/upgrade-status",
     "POST /api/guests/updates/check",
     "POST /api/session/:sessionID"
   ],
   "operator.phone": [
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "PATCH /api/session/:sessionID",
-    "POST /api/openchamber/sessions/:sessionId/metadata",
+    "POST /api/ling/sessions/:sessionId/metadata",
     "POST /api/session/:sessionID",
     "POST /api/session/:sessionID/interrupt"
   ],
   "operator.take-over": [
     "PATCH /api/session/:sessionID",
-    "POST /api/openchamber/sessions/:sessionId/metadata",
+    "POST /api/ling/sessions/:sessionId/metadata",
     "POST /api/session/:sessionID"
   ],
   "projects.actions": [
@@ -1485,7 +1485,7 @@
     "GET /api/config/skills/catalog",
     "GET /api/environment",
     "GET /api/info",
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "GET /api/opencode/upgrade-status",
     "GET /api/terminal/shells",
     "PUT /api/projects/:projectId/config",
@@ -1509,7 +1509,7 @@
     "GET /api/environment",
     "GET /api/environment/projects/:projectId",
     "GET /api/info",
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "GET /api/projects/:projectId/identity",
     "GET /api/terminal/shells",
     "POST /api/environment/projects/:projectId/reload",
@@ -1523,7 +1523,7 @@
     "GET /api/environment",
     "GET /api/git/branches",
     "GET /api/info",
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "GET /api/projects/:projectId/identity",
     "GET /api/terminal/shells",
     "PUT /api/projects/:projectId/config",
@@ -1536,7 +1536,7 @@
     "GET /api/config/skills/catalog",
     "GET /api/environment",
     "GET /api/info",
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "GET /api/projects/:projectId/identity",
     "GET /api/terminal/shells"
   ],
@@ -1547,7 +1547,7 @@
     "GET /api/config/skills/catalog",
     "GET /api/environment",
     "GET /api/info",
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "GET /api/projects/:projectId/identity",
     "GET /api/terminal/shells",
     "PUT /api/projects/:projectId/config",
@@ -1560,7 +1560,7 @@
     "GET /api/config/skills/catalog",
     "GET /api/environment",
     "GET /api/info",
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "GET /api/provider/:providerId/source",
     "GET /api/provider/disabled",
     "GET /api/terminal/shells"
@@ -1573,7 +1573,7 @@
     "GET /api/config/skills/catalog",
     "GET /api/environment",
     "GET /api/info",
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "GET /api/provider/:providerId/source",
     "GET /api/provider/disabled",
     "GET /api/terminal/shells",
@@ -1586,7 +1586,7 @@
     "GET /api/config/skills/catalog",
     "GET /api/environment",
     "GET /api/info",
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "GET /api/provider/:providerId/source",
     "GET /api/provider/disabled",
     "GET /api/terminal/shells",
@@ -1600,7 +1600,7 @@
     "GET /api/config/skills/catalog",
     "GET /api/environment",
     "GET /api/info",
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "GET /api/provider/:providerId/source",
     "GET /api/provider/disabled",
     "GET /api/terminal/shells",
@@ -1624,7 +1624,7 @@
     "GET /api/config/skills/catalog",
     "GET /api/environment",
     "GET /api/info",
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "GET /api/provider/:providerId/source",
     "GET /api/provider/disabled",
     "GET /api/terminal/shells"
@@ -1647,7 +1647,7 @@
     "GET /api/environment",
     "GET /api/git/identities",
     "GET /api/info",
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "GET /api/terminal/shells",
     "POST /api/config/skills/scan"
   ],
@@ -1659,7 +1659,7 @@
     "GET /api/config/skills/catalog",
     "GET /api/environment",
     "GET /api/info",
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "GET /api/terminal/shells",
     "POST /api/config/skills/:name"
   ],
@@ -1684,7 +1684,7 @@
     "GET /api/config/skills/catalog",
     "GET /api/environment",
     "GET /api/info",
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "GET /api/terminal/shells",
     "PUT /api/config/skills/:name/files/*filePath"
   ],
@@ -1697,7 +1697,7 @@
     "GET /api/config/skills/catalog",
     "GET /api/environment",
     "GET /api/info",
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "GET /api/terminal/shells",
     "PATCH /api/config/skills/:name"
   ],
@@ -1727,7 +1727,7 @@
     "GET /api/event",
     "GET /api/experimental/session",
     "GET /api/fs/list",
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "GET /api/opencode/upgrade-status",
     "GET /api/quota/:providerId",
     "POST /api/session/:sessionID"
@@ -1736,45 +1736,45 @@
     "DELETE /api/session/:sessionID",
     "PATCH /api/session-folders",
     "PATCH /api/session/:sessionID",
-    "POST /api/openchamber/sessions/:sessionId/metadata",
-    "POST /api/openchamber/sessions/archive"
+    "POST /api/ling/sessions/:sessionId/metadata",
+    "POST /api/ling/sessions/archive"
   ],
   "sync.notify": [
     "POST /api/session/:sessionID",
     "POST /api/session/:sessionID/permission"
   ],
   "sync.phone-pin": [
-    "POST /api/openchamber/sessions/:sessionId/metadata"
+    "POST /api/ling/sessions/:sessionId/metadata"
   ],
   "sync.row-actions": [
     "DELETE /api/session/:sessionID",
     "GET /api/git/worktrees/archives",
     "PATCH /api/session-folders",
-    "POST /api/openchamber/sessions/:sessionId/metadata",
-    "POST /api/openchamber/sessions/archive"
+    "POST /api/ling/sessions/:sessionId/metadata",
+    "POST /api/ling/sessions/archive"
   ],
   "sync.row-menu": [
     "GET /api/fs/find-by-name",
     "GET /api/fs/stat",
     "PATCH /api/session-folders",
-    "POST /api/openchamber/sessions/:sessionId/metadata",
+    "POST /api/ling/sessions/:sessionId/metadata",
     "POST /api/session/:sessionID"
   ],
   "sync.row-open": [
     "GET /api/fs/find-by-name",
     "GET /api/fs/stat",
-    "POST /api/openchamber/sessions/:sessionId/metadata",
+    "POST /api/ling/sessions/:sessionId/metadata",
     "POST /api/session/:sessionID"
   ],
   "sync.row-rename": [
     "GET /api/fs/find-by-name",
     "GET /api/fs/stat",
     "PATCH /api/session/:sessionID",
-    "POST /api/openchamber/sessions/:sessionId/metadata",
+    "POST /api/ling/sessions/:sessionId/metadata",
     "POST /api/session/:sessionID"
   ],
   "sync.row-select": [
-    "POST /api/openchamber/sessions/:sessionId/metadata"
+    "POST /api/ling/sessions/:sessionId/metadata"
   ],
   "sync.row-state": [
     "GET /api/command",
@@ -1783,9 +1783,9 @@
     "GET /api/config/skills/catalog",
     "GET /api/fs/find-by-name",
     "GET /api/fs/stat",
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "GET /api/opencode/upgrade-status",
-    "POST /api/openchamber/sessions/:sessionId/metadata",
+    "POST /api/ling/sessions/:sessionId/metadata",
     "POST /api/session/:sessionID"
   ],
   "sync.row-tree": [
@@ -1800,9 +1800,9 @@
     "GET /api/config/skills/catalog",
     "GET /api/fs/find-by-name",
     "GET /api/fs/stat",
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "GET /api/opencode/upgrade-status",
-    "POST /api/openchamber/sessions/:sessionId/metadata",
+    "POST /api/ling/sessions/:sessionId/metadata",
     "POST /api/session",
     "POST /api/session-knowledge/sync",
     "POST /api/session/:sessionID",
@@ -1816,20 +1816,20 @@
     "POST /api/session/:sessionID"
   ],
   "terminal.clipboard": [
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "POST /api/terminal/:sessionId/appearance",
     "POST /api/terminal/:sessionId/resize",
     "WS /api/terminal/ws"
   ],
   "terminal.context-menu": [
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "POST /api/terminal/:sessionId/appearance",
     "POST /api/terminal/:sessionId/resize",
     "WS /api/terminal/ws"
   ],
   "terminal.history": [
     "GET /api/fs/list",
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "POST /api/terminal/:sessionId/appearance",
     "POST /api/terminal/:sessionId/resize",
     "POST /api/terminal/create",
@@ -1848,9 +1848,9 @@
   "ui-blocks.decisions": [
     "GET /api/fs/find-by-name",
     "GET /api/fs/stat",
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "GET /api/session/:sessionID/message/:messageID",
-    "POST /api/openchamber/sessions/:sessionId/metadata/compare-and-set",
+    "POST /api/ling/sessions/:sessionId/metadata/compare-and-set",
     "POST /api/session/:sessionID"
   ],
   "usage.browse": [
@@ -1878,7 +1878,7 @@
     "GET /api/config/skills/catalog",
     "GET /api/environment",
     "GET /api/info",
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "GET /api/opencode/upgrade-status",
     "GET /api/quota/credentials/:providerId",
     "GET /api/terminal/shells",
@@ -1892,7 +1892,7 @@
     "GET /api/config/skills/catalog",
     "GET /api/environment",
     "GET /api/info",
-    "GET /api/openchamber/update-check",
+    "GET /api/ling/update-check",
     "GET /api/terminal/shells"
   ],
   "usage.refresh": [
@@ -1912,10 +1912,10 @@
     "GET /api/config/skills/catalog",
     "GET /api/environment",
     "GET /api/info",
-    "GET /api/openchamber/update-check",
-    "GET /api/openchamber/workflows",
+    "GET /api/ling/update-check",
+    "GET /api/ling/workflows",
     "GET /api/terminal/shells",
-    "POST /api/openchamber/workflows/:runId/:action",
+    "POST /api/ling/workflows/:runId/:action",
     "POST /api/session/:sessionID"
   ],
   "workflows.hidden-panel": [],
@@ -1935,7 +1935,7 @@
     "GET /api/fs/read",
     "GET /api/fs/stat",
     "GET /api/git/file-diff",
-    "GET /api/openchamber/update-check"
+    "GET /api/ling/update-check"
   ],
   "workspace.reasoning-toggle": [
     "GET /api/fs/find-by-name",
@@ -1950,7 +1950,7 @@
     "GET /api/config/skills/catalog",
     "GET /api/environment",
     "GET /api/info",
-    "GET /api/openchamber/message-search/status",
+    "GET /api/ling/message-search/status",
     "GET /api/terminal/shells"
   ],
   "workspace.sidebar": []

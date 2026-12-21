@@ -164,8 +164,8 @@ describe('rich paste in a mounted composer', () => {
         expect(changes[0]?.fromPaste).toBe(true);
     });
 
-    test('OpenChamber\'s own marked copy pastes as its text/plain', async () => {
-        await pasteFlavours({ 'text/plain': '**kept** source', 'text/html': '<span data-openchamber-copy=""><strong>kept</strong> source</span>' });
+    test('Ling\'s own marked copy pastes as its text/plain', async () => {
+        await pasteFlavours({ 'text/plain': '**kept** source', 'text/html': '<span data-ling-copy=""><strong>kept</strong> source</span>' });
         expect(hookPrevented).toBe(false);
         expect(editor.current?.getValue()).toBe('before **kept** source after');
     });

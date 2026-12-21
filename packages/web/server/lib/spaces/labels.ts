@@ -2,13 +2,13 @@ import crypto from 'node:crypto';
 
 import { SpaceError } from './errors.js';
 
-export const LABEL_MARKER = 'openchamber.space';
-const LABEL_ID = 'openchamber.space.id';
-const LABEL_ROLE = 'openchamber.space.role';
-export const LABEL_OWNER = 'openchamber.space.owner';
-const LABEL_PROJECT = 'openchamber.space.project';
-const LABEL_NAME = 'openchamber.space.name';
-const LABEL_CREATED = 'openchamber.space.created';
+export const LABEL_MARKER = 'ling.space';
+const LABEL_ID = 'ling.space.id';
+const LABEL_ROLE = 'ling.space.role';
+export const LABEL_OWNER = 'ling.space.owner';
+const LABEL_PROJECT = 'ling.space.project';
+const LABEL_NAME = 'ling.space.name';
+const LABEL_CREATED = 'ling.space.created';
 
 const MARKER_VALUE = 'true';
 
@@ -20,8 +20,8 @@ export const ROLE_GATEKEEPER = 'gatekeeper';
 export const ROLE_OUTER_NETWORK = 'outer-network';
 const ROLES = new Set([ROLE_SPACE, ROLE_SETUP, ROLE_NETWORK, ROLE_VOLUME, ROLE_GATEKEEPER, ROLE_OUTER_NETWORK]);
 
-const LABEL_TOOLS_KEY = 'openchamber.space.tools.key';
-const LABEL_TOOLS_DESCRIPTION = 'openchamber.space.tools.description';
+const LABEL_TOOLS_KEY = 'ling.space.tools.key';
+const LABEL_TOOLS_DESCRIPTION = 'ling.space.tools.description';
 export const ROLE_TOOLS = 'tools';
 export const ROLE_TOOLS_FILL = 'tools-fill';
 export const ROLE_TOOLS_CHECK = 'tools-check';
@@ -72,7 +72,7 @@ export function hashProjectDirectory(directory: string | null | undefined) {
 }
 
 export function spaceResourcePrefix(spaceId: string) {
-  return `openchamber-space-${requireSpaceId(spaceId)}-`;
+  return `ling-space-${requireSpaceId(spaceId)}-`;
 }
 
 export function spaceResourceName(spaceId: string, role: string, suffix = '') {
@@ -120,15 +120,15 @@ export function labelFilterArgs({ owner, spaceId = null }: { owner: string; spac
 }
 
 export interface InspectLabels<Value = unknown> {
-  'openchamber.space'?: Value;
-  'openchamber.space.id'?: Value;
-  'openchamber.space.role'?: Value;
-  'openchamber.space.owner'?: Value;
-  'openchamber.space.project'?: Value;
-  'openchamber.space.name'?: Value;
-  'openchamber.space.created'?: Value;
-  'openchamber.space.tools.key'?: Value;
-  'openchamber.space.tools.description'?: Value;
+  'ling.space'?: Value;
+  'ling.space.id'?: Value;
+  'ling.space.role'?: Value;
+  'ling.space.owner'?: Value;
+  'ling.space.project'?: Value;
+  'ling.space.name'?: Value;
+  'ling.space.created'?: Value;
+  'ling.space.tools.key'?: Value;
+  'ling.space.tools.description'?: Value;
 }
 
 export function parseSpaceLabels<Value = unknown>(labels: InspectLabels<Value> | null | undefined) {
@@ -166,12 +166,12 @@ export function toolsResourceName(owner: string, key: string, role = ROLE_TOOLS)
   if (!TOOLS_ROLES.has(role)) {
     throw new SpaceError('invalid_role', `Unknown tools resource role '${role}'`);
   }
-  const volume = `openchamber-tools-${requireOwner(owner)}-${requireToolsKey(key)}`;
+  const volume = `ling-tools-${requireOwner(owner)}-${requireToolsKey(key)}`;
   return role === ROLE_TOOLS ? volume : `${volume}-${role.slice(ROLE_TOOLS.length + 1)}`;
 }
 
 export function toolsKeyFromVolumeName(name: string | null | undefined, owner: string) {
-  const prefix = `openchamber-tools-${requireOwner(owner)}-`;
+  const prefix = `ling-tools-${requireOwner(owner)}-`;
   const text = String(name ?? '');
   const key = text.slice(prefix.length);
   return text.startsWith(prefix) && isToolsKey(key) ? key : null;

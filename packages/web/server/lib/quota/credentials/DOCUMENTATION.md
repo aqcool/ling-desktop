@@ -17,8 +17,8 @@ Provider implementations own credential discovery and usage requests.
 - Status responses contain no secret. An unconfigured status contains only
   `configured: false`; a configured Cursor status also reports whether its
   refresh token is present.
-- `OPENCHAMBER_DATA_DIR` selects the storage root when non-empty; otherwise
-  storage uses `~/.config/openchamber/quota`. Only the three managed provider
+- `LING_DATA_DIR` selects the storage root when non-empty; otherwise
+  storage uses `~/.config/ling/quota`. Only the three managed provider
   IDs may select a credential path.
 - Missing files return `null` without warning. Other read or normalization
   failures warn without exposing the credential and return `null`.

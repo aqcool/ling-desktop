@@ -101,7 +101,7 @@ describe('inspectRestoreTarget', () => {
   it.runIf(process.platform === 'darwin')('gives no verdict for a worktree whose Git directory sits on an unmounted volume', async () => {
     const root = await makeRoot();
     const worktree = await makeDirectory(root, 'worktree');
-    await linkWorktree(worktree, '/Volumes/openchamber-unmounted-test-volume/repo/.git/worktrees/worktree');
+    await linkWorktree(worktree, '/Volumes/ling-unmounted-test-volume/repo/.git/worktrees/worktree');
 
     expect(await inspect(worktree)).toBe('unknown');
   });

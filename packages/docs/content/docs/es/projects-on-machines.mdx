@@ -8,7 +8,7 @@ description: Prepara un proyecto Git en otra máquina una vez o mantenlo al día
 Usa el menú de un proyecto en la barra lateral para prepararlo en una [máquina que hayas añadido](/es/remote-instances/).
 
 1. Selecciona **Usar en un equipo…** y elige la máquina.
-2. Usa una copia de trabajo que ya exista allí o deja que OpenChamber clone el repositorio Git con las credenciales Git propias de esa máquina.
+2. Usa una copia de trabajo que ya exista allí o deja que ling clone el repositorio Git con las credenciales Git propias de esa máquina.
 3. Deja **Mantener actualizado** desactivado para prepararlo una sola vez. Actívalo para que la máquina obtenga cambios del remoto Git periódicamente y antes de cada sesión nueva. Las sesiones nuevas de un proyecto que se mantiene actualizado empiezan en su propio [worktree](/es/worktrees/), basado en la última versión de la rama predeterminada.
 4. En **Archivos que ignora git**, selecciona los archivos que necesite la máquina, como `.env` si Git lo ignora. Pulsa **Usar en** seguido del nombre de la máquina.
 
@@ -16,7 +16,7 @@ Cuando el diálogo diga **Listo en** la máquina, puedes iniciar una sesión all
 
 ## Qué archivos pueden ir con el proyecto
 
-La copia de trabajo de Git viene del repositorio. Los archivos adicionales que selecciones deben ser archivos sin seguimiento que Git ignore. OpenChamber los envía por HTTPS, SSH o [Private Relay](/es/private-relay/), nunca por HTTP sin cifrar a través de la red. Un archivo que ya existe en el destino se queda como está. **Mantener actualizado** obtiene las actualizaciones de Git; no sigue copiando tus archivos ignorados locales.
+La copia de trabajo de Git viene del repositorio. Los archivos adicionales que selecciones deben ser archivos sin seguimiento que Git ignore. ling los envía por HTTPS, SSH o [Private Relay](/es/private-relay/), nunca por HTTP sin cifrar a través de la red. Un archivo que ya existe en el destino se queda como está. **Mantener actualizado** obtiene las actualizaciones de Git; no sigue copiando tus archivos ignorados locales.
 
 ## Dejar de mantener actualizado un proyecto
 

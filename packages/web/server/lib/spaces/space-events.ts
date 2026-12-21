@@ -16,7 +16,7 @@ export { RECONNECT_CAP_MS, reconnectDelayAfter } from '../upstreams/event-source
 type RequestInside = ReturnType<typeof createSpaceDispatcher>['requestInside'];
 type WithSpace<Event extends { properties: object }> = Omit<Event, 'properties'> & { properties: Event['properties'] & { spaceId: string } };
 type UiEvent =
-  | { type: 'openchamber:space-queue-stream'; properties: { spaceId: string; status: 'connected' } }
+  | { type: 'ling:space-queue-stream'; properties: { spaceId: string; status: 'connected' } }
   | { type: typeof LEAD_OVERVIEW_CHANGED; properties: { sessionId: string; spaceId: string } }
   | { type: typeof LEAD_BRIEF_CHANGED; properties: { sessionId: string } }
   | { type: typeof TERMINAL_SESSIONS_CHANGED; properties: { spaceId: string } }
@@ -39,14 +39,14 @@ const payloadType = (value: unknown): value is { type?: unknown } => value != nu
 const errorSummary = <Cause>(error: Cause) => spaceErrorProperty(error, 'code') ?? spaceErrorProperty(error, 'message') ?? error;
 
 const EVENT_PATH = '/api/event';
-const CONTROL_PATH = '/api/openchamber/events';
+const CONTROL_PATH = '/api/ling/events';
 const STATUS_PATH = '/api/sessions/status';
-const QUEUE_UPDATED = 'openchamber:message-queue.updated';
-const AUTO_REVIEW_UPDATED = 'openchamber:auto-review.updated';
-const LEAD_OVERVIEW_CHANGED = 'openchamber:lead-overview-changed';
-const LEAD_BRIEF_CHANGED = 'openchamber:lead-brief-changed';
-const TERMINAL_SESSIONS_CHANGED = 'openchamber:terminal-sessions-changed';
-const SPACE_PROGRESS = 'openchamber:space-progress';
+const QUEUE_UPDATED = 'ling:message-queue.updated';
+const AUTO_REVIEW_UPDATED = 'ling:auto-review.updated';
+const LEAD_OVERVIEW_CHANGED = 'ling:lead-overview-changed';
+const LEAD_BRIEF_CHANGED = 'ling:lead-brief-changed';
+const TERMINAL_SESSIONS_CHANGED = 'ling:terminal-sessions-changed';
+const SPACE_PROGRESS = 'ling:space-progress';
 const SPACE_STATE_STALL_TIMEOUT_MS = UPSTREAM_STALL_TIMEOUT_CONCURRENT_MS;
 const STATUS_TIMEOUT_MS = 10_000;
 
@@ -110,7 +110,7 @@ export function createSpaceEventSources({ requestInside, index, hub, broadcastUi
   const terminalNotices = createNoticePacer((spaceId) => broadcastUiEvent?.({ type: TERMINAL_SESSIONS_CHANGED, properties: { spaceId } }));
 
   const announce = (spaceId: string, status: 'connected' | 'disconnected', wasReady: boolean) => {
-    inject(spaceId, { type: 'openchamber:space-stream', properties: { spaceId, status, wasReady, timestamp: now() } }, 'global');
+    inject(spaceId, { type: 'ling:space-stream', properties: { spaceId, status, wasReady, timestamp: now() } }, 'global');
   };
 
   const speaksFor = (spaceId: string, what: string, sessionId: string, directory: string | null = null) => {
@@ -175,7 +175,7 @@ export function createSpaceEventSources({ requestInside, index, hub, broadcastUi
     control: broadcastUiEvent ? {
       path: CONTROL_PATH,
       onConnect(spaceId, isRunning) {
-        broadcastUiEvent({ type: 'openchamber:space-queue-stream', properties: { spaceId, status: 'connected' } });
+        broadcastUiEvent({ type: 'ling:space-queue-stream', properties: { spaceId, status: 'connected' } });
         terminalNotices.note(spaceId);
         if (!onTaskTitle) return;
         const revision = bumpTitle(spaceId);

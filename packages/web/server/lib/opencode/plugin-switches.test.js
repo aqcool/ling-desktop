@@ -10,7 +10,7 @@ let directory;
 let filePath;
 
 beforeEach(() => {
-  directory = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-plugin-switches-'));
+  directory = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-plugin-switches-'));
   filePath = path.join(directory, 'plugin-switches.json');
 });
 
@@ -18,7 +18,7 @@ afterEach(() => {
   fs.rmSync(directory, { recursive: true, force: true });
 });
 
-describe('OpenChamber plugin switch store', () => {
+describe('Ling plugin switch store', () => {
   it('reads a missing file as nothing switched off', () => {
     const store = createPluginSwitchStore({ filePath });
 

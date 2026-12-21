@@ -277,7 +277,7 @@ describe('createNodeSessions', () => {
   });
 
   describe('claims across a hub restart', () => {
-    const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-claims-'));
+    const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'ling-claims-'));
 
     it('keeps a claim missing from a complete scan while its holder still answers for it, as when an update moved it between pages', async () => {
       const lists = { [A]: [], [B]: [record('ses_moved', '/b')] };
@@ -357,7 +357,7 @@ describe('createNodeSessions', () => {
     };
 
     it('keeps the machine that first listed an id as its holder after the hub restarts, even when the other machine is read first', async () => {
-      const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-claims-'));
+      const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-claims-'));
       const before = hub(directory, { lists: { [A]: [record(SESSION, '/a')], [B]: [] } });
       await before.sessions.mergeSessionList({ data: [] });
       expect(before.sessions.holderOf(SESSION)).toBe(A);
@@ -373,7 +373,7 @@ describe('createNodeSessions', () => {
     });
 
     it('drops the claims of a machine that is no longer registered, and of an id its holder\'s complete list no longer has', async () => {
-      const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-claims-'));
+      const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-claims-'));
       const first = hub(directory, { lists: { [A]: [record('ses_a', '/a')], [B]: [record('ses_b', '/b'), record('ses_gone', '/b')] } });
       await first.sessions.mergeSessionList({ data: [] });
       await first.store.flush();
@@ -388,7 +388,7 @@ describe('createNodeSessions', () => {
     });
 
     it('forgets the claims of a machine removed while the hub runs', async () => {
-      const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-claims-'));
+      const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-claims-'));
       const known = [node(A, 'island'), node(B, 'box')];
       const running = hub(directory, { lists: { [A]: [record('ses_a', '/a')], [B]: [] }, known });
       await running.sessions.mergeSessionList({ data: [] });

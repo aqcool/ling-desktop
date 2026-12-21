@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
-import { HostRequestError, type GuestCapability } from '@openchamber/sdk';
+import { HostRequestError, type GuestCapability } from '@ling/sdk';
 
 import { markMiniChatWindow } from '@/lib/miniChatWindow';
 import { useUIStore } from '@/stores/useUIStore';
@@ -31,7 +31,7 @@ describe('openGuestUrl with app URL schemes', () => {
     return { capabilities: { requested, granted }, urlSchemes };
   };
   const desktop = (opened: string[]) => {
-    Object.assign(globalThis, { window: { __OPENCHAMBER_DESKTOP__: { openExternal: async (url: string) => { opened.push(url); } } } });
+    Object.assign(globalThis, { window: { __LING_DESKTOP__: { openExternal: async (url: string) => { opened.push(url); } } } });
   };
   afterEach(() => {
     Reflect.deleteProperty(globalThis, 'window');
@@ -98,7 +98,7 @@ describe('openMachineUrl', () => {
   });
 
   test('the phone has no panel to show that page in, and does not open its own localhost instead', async () => {
-    Object.assign(window, { __OPENCHAMBER_SURFACE__: 'mobile' });
+    Object.assign(window, { __LING_SURFACE__: 'mobile' });
     expect(await openMachineUrl('http://localhost:3000/', FOLDER)).toBe(false);
     expect([opened, previews]).toEqual([[], []]);
     expect(await openMachineUrl('https://example.com/', FOLDER)).toBe(true);
@@ -106,11 +106,11 @@ describe('openMachineUrl', () => {
 
   test('an address of this computer, its network, this server or another app does not open', async () => {
     for (const url of [
-      'http://127.0.0.2/', 'http://127.1.2.3:3000/', 'http://0x7f000002/', 'http://localhost./', 'http://app.localhost:3000/', 'http://openchamber-preview.localhost:3000/',
+      'http://127.0.0.2/', 'http://127.1.2.3:3000/', 'http://0x7f000002/', 'http://localhost./', 'http://app.localhost:3000/', 'http://ling-preview.localhost:3000/',
       'http://192.168.1.1/', 'http://10.0.0.5:8080/', 'http://172.16.0.1/', 'http://169.254.169.254/', 'http://100.100.1.1/', 'http://8.8.8.8/',
       'http://[::ffff:127.0.0.1]/', 'http://[fe80::1]/', 'http://[fd00::1]/', 'http://router/', 'http://nas.local/', 'http://nas.lan./', 'http://mac.tail1234.ts.net/', 'http://box.home.arpa/',
       'https://hub.example.com/connect?t=x', 'https://HUB.example.com:8443/', 'https://user@hub.example.com./',
-      'javascript:alert(1)', 'file:///etc/passwd', 'slack://open', 'openchamber://connect?p=x', 'mailto:a@example.com', '/api/session', 'not a url',
+      'javascript:alert(1)', 'file:///etc/passwd', 'slack://open', 'ling://connect?p=x', 'mailto:a@example.com', '/api/session', 'not a url',
     ]) expect([url, await openMachineUrl(url, FOLDER)]).toEqual([url, false]);
     expect([opened, previews]).toEqual([[], []]);
   });

@@ -51,7 +51,7 @@ describe('readWorktreeDirectorySetting', () => {
   };
 
   beforeEach(async () => {
-    root = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-worktree-config-'));
+    root = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-worktree-config-'));
     checkout = path.join(root, 'workspace', 'repository');
     globalDir = path.join(root, 'global');
     fs.mkdirSync(checkout, { recursive: true });

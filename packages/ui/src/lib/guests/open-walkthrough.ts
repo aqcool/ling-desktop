@@ -1,4 +1,4 @@
-import type { HostRequestErrorCode } from '@openchamber/sdk';
+import type { HostRequestErrorCode } from '@ling/sdk';
 
 import { resolveBranchComparisonBase } from '@/components/views/git/baseBranch';
 import { chooseAutoNestedRepo, discoversNestedRepos } from '@/lib/nestedRepositories';

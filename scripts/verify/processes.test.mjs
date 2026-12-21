@@ -309,8 +309,8 @@ test("legacy cleanup uses isolated environment evidence for API and Vite wrapper
   mkdirSync(web, { recursive: true })
   const children = []
   try {
-    const api = await childAt(web, { OPENCHAMBER_DATA_DIR: `${root}/oc-data` }, "bun run dev:server")
-    const vite = await childAt(web, { OPENCHAMBER_VITE_CACHE_DIR: `${web}/node_modules/.vite-dev-12345` }, "vite")
+    const api = await childAt(web, { LING_DATA_DIR: `${root}/oc-data` }, "bun run dev:server")
+    const vite = await childAt(web, { LING_VITE_CACHE_DIR: `${web}/node_modules/.vite-dev-12345` }, "vite")
     const unrelated = await childAt(web)
     children.push(api, vite, unrelated)
     const run = join(checkout, "tmp/verify/old-run")

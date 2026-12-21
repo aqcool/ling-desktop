@@ -34,7 +34,7 @@ const createHarness = ({
 
   attachWindowNavigationGuards({
     webContents,
-    uiProtocol: 'openchamber-ui',
+    uiProtocol: 'ling-ui',
     getAllowedOrigins: () => allowedOrigins,
     findConfiguredHostForUrl: (raw) => {
       try {
@@ -124,7 +124,7 @@ for (const [label, routeLinks] of [['main window', true], ['mini chat window', f
     const harness = createHarness({ routeLinks });
 
     assert.equal(harness.triggerWillNavigate('http://127.0.0.1:3901/index.html'), false);
-    assert.equal(harness.triggerWillNavigate('openchamber-ui://app/index.html'), false);
+    assert.equal(harness.triggerWillNavigate('ling-ui://app/index.html'), false);
     assert.equal(harness.triggerWillNavigate('devtools://devtools/bundled/inspector.html'), false);
     assert.deepEqual(harness.externalOpened, []);
 
@@ -161,7 +161,7 @@ test('main window routes configured hosts to their window, local session links t
   assert.deepEqual(harness.triggerWindowOpen('http://127.0.0.1:5173/?session=ses_123'), { action: 'deny' });
   assert.deepEqual(harness.triggerWindowOpen('http://127.0.0.1:3901/docs'), { action: 'deny' });
   assert.deepEqual(harness.triggerWindowOpen('http://127.0.0.1:5173/other.html'), { action: 'deny' });
-  assert.deepEqual(harness.triggerWindowOpen('openchamber-ui://app/other.html'), { action: 'deny' });
+  assert.deepEqual(harness.triggerWindowOpen('ling-ui://app/other.html'), { action: 'deny' });
   assert.deepEqual(harness.sessionOpened, [{ sessionId: 'ses_123' }]);
   assert.deepEqual(harness.externalOpened, ['http://127.0.0.1:3901/docs', 'http://127.0.0.1:5173/other.html']);
   assert.equal(harness.hostOpened.length, 1);

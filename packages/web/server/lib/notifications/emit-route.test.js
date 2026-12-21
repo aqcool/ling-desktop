@@ -231,7 +231,7 @@ describe('plugin notifications on devices away from ling', () => {
   });
 
   it('keeps the text out of push in enterprise mode', async () => {
-    vi.stubEnv('OPENCHAMBER_ENTERPRISE_MODE', '1');
+    vi.stubEnv('LING_ENTERPRISE_MODE', '1');
     const { webPush, apns } = await pushThroughRuntime({ title: 'Release is out', body: 'v2.0.0', sessionId: 'ses_1' });
     expect(webPush).toMatchObject({ title: 'Agent update', body: '' });
     expect(webPush.data.sessionName).toBeUndefined();
@@ -242,7 +242,7 @@ describe('plugin notifications on devices away from ling', () => {
   it('sends a session OpenCode does not know as a generic notice, in enterprise mode too', async () => {
     const missing = async () => new Response('not found', { status: 404 });
     for (const enterprise of [false, true]) {
-      if (enterprise) vi.stubEnv('OPENCHAMBER_ENTERPRISE_MODE', '1');
+      if (enterprise) vi.stubEnv('LING_ENTERPRISE_MODE', '1');
       const { runtime, webPush, apns, clearApns } = await pushThroughRuntime({ title: 'Release is out', tag: 'deploy', sessionId: 'ses_forged' }, { fetchImpl: missing });
       expect(webPush.data).toMatchObject({ url: '/', type: 'plugin' });
       expect(webPush.data.sessionId).toBeUndefined();
@@ -256,7 +256,7 @@ describe('plugin notifications on devices away from ling', () => {
   });
 
   it('attaches no session when OpenCode answers without the session asked for', async () => {
-    vi.stubEnv('OPENCHAMBER_ENTERPRISE_MODE', '1');
+    vi.stubEnv('LING_ENTERPRISE_MODE', '1');
     for (const answer of [{}, { id: 'ses_other', title: 'Other' }]) {
       const { runtime, webPush, apns, clearApns } = await pushThroughRuntime({ title: 'Release is out', sessionId: 'ses_forged' }, { fetchImpl: async () => Response.json(answer) });
       expect(webPush.data).toMatchObject({ url: '/', type: 'plugin' });

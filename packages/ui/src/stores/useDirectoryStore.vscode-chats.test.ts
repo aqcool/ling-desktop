@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import { directoryEnvironment } from './test-support/directoryEnvironment';
 
 const home = '/home/user';
-const chatsRoot = `${home}/.config/openchamber/chats`;
+const chatsRoot = `${home}/.config/ling/chats`;
 const environment = directoryEnvironment({ home, vscode: true });
 let rootAvailable = false;
 let allowMkdir = false;

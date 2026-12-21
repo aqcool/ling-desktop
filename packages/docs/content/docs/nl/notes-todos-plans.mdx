@@ -45,7 +45,7 @@ Het geheugen is wat agents tussen sessies voor zichzelf bewaren: uw correcties e
 
 U kunt een item bewerken waar u het leest, of het vergeten via het menu. **Opruimen** start een sessie waarin een agent elk item met het project vergelijkt, dubbele samenvoegt, verouderde herschrijft en meldt wat er is veranderd. Een item dat leest als een instructie aan de agent, wordt wel opgeslagen maar niet meegegeven aan sessies, en het tabblad toont het met een waarschuwing.
 
-Het geheugen staat standaard uit. Zet het aan in **Instellingen → Algemeen → OpenChamber-tools** met **Geheugentool voor agents**; zet u het weer uit, dan verdwijnt het tabblad en krijgen sessies de lijst niet meer. Net als de projectkennistool heeft het de eigen OpenCode-server van OpenChamber nodig.
+Het geheugen staat standaard uit. Zet het aan in **Instellingen → Algemeen → ling-tools** met **Geheugentool voor agents**; zet u het weer uit, dan verdwijnt het tabblad en krijgen sessies de lijst niet meer. Net als de projectkennistool heeft het de eigen OpenCode-server van ling nodig.
 
 ## Verwijderen en ongedaan maken
 
@@ -59,11 +59,11 @@ Een agent kan een notitie of taak aan een plan koppelen en een taak afhankelijk 
 
 Een agent werkt aan het project waartoe zijn sessie behoort, worktrees inbegrepen. Wijzigt een agent een notitie of plan terwijl u erin typt, dan wordt wat u typt over de wijziging van de agent heen opgeslagen. Agents wordt gevraagd de tekst die ze hebben gelezen mee te sturen wanneer ze een notitie of plan in zijn geheel vervangen; is die sindsdien veranderd, dan wordt het schrijven geweigerd en leest de agent haar opnieuw.
 
-De tool staat standaard aan. Zet hem uit in **Instellingen → Algemeen → OpenChamber-tools** met **Projectkennis-tool**. Net als de andere OpenChamber-tools is hij er alleen als OpenChamber zijn eigen OpenCode-server draait, dus niet met een externe server of in de VS Code-extensie.
+De tool staat standaard aan. Zet hem uit in **Instellingen → Algemeen → ling-tools** met **Projectkennis-tool**. Net als de andere ling-tools is hij er alleen als ling zijn eigen OpenCode-server draait, dus niet met een externe server of in de VS Code-extensie.
 
 ## Notities en taken in de repository bewaren
 
-Notities en taken worden opgeslagen in de eigen gegevens van OpenChamber op deze machine. Om ze via Git te synchroniseren, opent u **Instellingen → Projecten**, kiest u het project en zet u op het tabblad **Algemeen** **Notities en taken in de repository bewaren** aan. Daarna worden ze bewaard in `.openchamber/notes-todos.json`; commit dat bestand zoals elk ander. De optie geldt alleen voor deze machine, dus zet hem aan op elke machine die het bestand moet gebruiken.
+Notities en taken worden opgeslagen in de eigen gegevens van ling op deze machine. Om ze via Git te synchroniseren, opent u **Instellingen → Projecten**, kiest u het project en zet u op het tabblad **Algemeen** **Notities en taken in de repository bewaren** aan. Daarna worden ze bewaard in `.ling/notes-todos.json`; commit dat bestand zoals elk ander. De optie geldt alleen voor deze machine, dus zet hem aan op elke machine die het bestand moet gebruiken.
 
 Zet u de optie aan, dan worden uw notities en taken naar het bestand verplaatst, na de items die er al in staan. Zet u haar uit, dan worden de items uit het bestand teruggekopieerd naar deze machine, en het bestand blijft in de repository. Plannen horen niet in het bestand; om een plan te delen, verplaatst u het naar de plannenmap van de repository. Heeft het bestand een Git-conflict, dan kan het paneel notities en taken pas weer laden of opslaan als u het bestand herstelt.
 
@@ -71,4 +71,4 @@ Zet u de optie aan, dan worden uw notities en taken naar het bestand verplaatst,
 
 - [Worktree-sessies](/nl/worktrees/): voer een taak uit in een eigen branch
 - [Projecten](/nl/projects/): deze gegevens horen bij het actieve project
-- [Besturingstool voor agents](/nl/agent-control-tool/): de andere OpenChamber-tools die agents krijgen
+- [Besturingstool voor agents](/nl/agent-control-tool/): de andere ling-tools die agents krijgen

@@ -327,7 +327,7 @@
     {
       "id": "font-size",
       "name": "Interface font size",
-      "sources": ["packages/ui/src/components/sections/openchamber/OpenChamberVisualSettings.tsx"],
+      "sources": ["packages/ui/src/components/sections/ling/LingVisualSettings.tsx"],
       "what": "The interface font size from Settings > Appearance scales the whole app.",
       "reach": "Settings > Appearance > Interface font size, or the same setting saved from another window.",
       "proof": "With the size at 120 %, the page's root font size is 120 %.",

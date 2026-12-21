@@ -4,30 +4,30 @@ import { withPrColors } from './prColors';
 import { requireTheme } from '../definition';
 import flexokiLightRaw from './flexoki-light.json';
 import flexokiDarkRaw from './flexoki-dark.json';
-import openchamberLightRaw from './openchamber-light.json';
-import openchamberDarkRaw from './openchamber-dark.json';
-import openchamberLowContrastLightRaw from './openchamber-low-contrast-light.json';
-import openchamberLowContrastDarkRaw from './openchamber-low-contrast-dark.json';
+import lingLightRaw from './ling-light.json';
+import lingDarkRaw from './ling-dark.json';
+import lingLowContrastLightRaw from './ling-low-contrast-light.json';
+import lingLowContrastDarkRaw from './ling-low-contrast-dark.json';
 
 const flexokiLightTheme = withPrColors(requireTheme(flexokiLightRaw));
 const flexokiDarkTheme = withPrColors(requireTheme(flexokiDarkRaw));
-const openchamberLightTheme = withPrColors(requireTheme(openchamberLightRaw));
-const openchamberDarkTheme = withPrColors(requireTheme(openchamberDarkRaw));
-const openchamberLowContrastLightTheme = withPrColors(requireTheme(openchamberLowContrastLightRaw));
-const openchamberLowContrastDarkTheme = withPrColors(requireTheme(openchamberLowContrastDarkRaw));
+const lingLightTheme = withPrColors(requireTheme(lingLightRaw));
+const lingDarkTheme = withPrColors(requireTheme(lingDarkRaw));
+const lingLowContrastLightTheme = withPrColors(requireTheme(lingLowContrastLightRaw));
+const lingLowContrastDarkTheme = withPrColors(requireTheme(lingLowContrastDarkRaw));
 
-export const DEFAULT_LIGHT_THEME_ID = 'openchamber-light' as const;
-export const DEFAULT_DARK_THEME_ID = 'openchamber-dark' as const;
+export const DEFAULT_LIGHT_THEME_ID = 'ling-light' as const;
+export const DEFAULT_DARK_THEME_ID = 'ling-dark' as const;
 
 export const themes: Theme[] = [
-  openchamberLightTheme,
-  openchamberDarkTheme,
-  openchamberLowContrastLightTheme,
-  openchamberLowContrastDarkTheme,
+  lingLightTheme,
+  lingDarkTheme,
+  lingLowContrastLightTheme,
+  lingLowContrastDarkTheme,
   flexokiLightTheme,
   flexokiDarkTheme,
   ...presetThemes.filter(
-    (theme) => theme.metadata.id !== 'openchamber-light' && theme.metadata.id !== 'openchamber-dark',
+    (theme) => theme.metadata.id !== 'ling-light' && theme.metadata.id !== 'ling-dark',
   ),
 ];
 

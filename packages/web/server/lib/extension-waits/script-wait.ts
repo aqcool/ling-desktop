@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { WAIT_SUMMARY_MAX } from '@openchamber/sdk';
+import { WAIT_SUMMARY_MAX } from '@ling/sdk';
 
 import { isOpenCodeOlderThan } from '../opencode/compatibility.js';
 import { scriptHistoryOf } from './script-history.js';
@@ -9,7 +9,7 @@ import type { ScriptHistory } from './script-history.js';
 
 export const SCRIPT_SOURCE = 'script';
 export const SCRIPT_CODE_MAX = 8_000;
-const SCRIPT_AUTOMATION_NAME = 'OpenChamber script wait';
+const SCRIPT_AUTOMATION_NAME = 'Ling script wait';
 export const scriptAutomationName = (owner: string) => `${SCRIPT_AUTOMATION_NAME} ${owner}`;
 const SCRIPT_MINIMUM_OPENCODE = '2.4.0';
 const MINUTES_MAX = 24 * 60;
@@ -19,16 +19,16 @@ const REASON_MAX = 500;
 
 export const SCRIPT = {
   source: SCRIPT_SOURCE,
-  extension: 'OpenChamber',
+  extension: 'ling',
   title: 'Script',
   description: [
     'Runs a Code Mode script every few minutes without a model and wakes the session when it says so.',
     'The script may call tools.<ns>.<tool>(...) and fetch, and reads `state`: what it returned as { state } last time, null at first.',
     'Return a non-empty string, or { wake: "..." }, to wake this session with that text; return nothing, or { state }, to keep waiting.',
     'A run that throws ends the wait with its error, so catch the errors you expect. Tools whose permission asks the user cannot run in a script.',
-    'Script waits cannot show chat cards. If openchamber_workflow is available, only workflow.status, workflow.result, workflow.list and workflow.check work here. For other workflow actions, render, secrets or image generation, return {wake: "reason"} and call the tool in chat.',
-    'Each run has 30 seconds and 32 KiB of output. Pool already reports questions and completion. Example for your own pool: wake when proof is done with work still queued. Replace POOL_ID and proof. Use only the requested condition, not an assumed stall threshold.',
-    `const r = JSON.parse(await tools.openchamber({action:"pool.status",parameters:{poolId:"POOL_ID"}}));
+    'Script waits cannot show chat cards. If ling_workflow is available, only workflow.status, workflow.result, workflow.list and workflow.check work here. For other workflow actions, render, secrets or image generation, return {wake: "reason"} and call the tool in chat.',
+    'Each run has 30 seconds and 32 KiB of output. Squad already reports questions and completion. Example for your own squad: wake when proof is done with work still queued. Replace SQUAD_ID and proof. Use only the requested condition, not an assumed stall threshold.',
+    `const r = JSON.parse(await tools.ling({action:"squad.status",parameters:{squadId:"SQUAD_ID"}}));
 if (!r.ok) throw Error(r.error.message);
 const {tasks,done} = r.data;
 if (tasks.some(t => t.key === "proof" && t.state === "done") && tasks.some(t => t.state === "queued"))
@@ -64,18 +64,18 @@ export const parseScriptArgs = (given: ScriptArgsInput): { ok: true; args: Scrip
 };
 
 export const wrapScript = (code: string) => [
-  'let __openchamberResult;',
+  'let __lingResult;',
   'try {',
-  '  __openchamberResult = await (async (state) => {',
+  '  __lingResult = await (async (state) => {',
   code,
   '  })(state?.s ?? null);',
-  '} catch (__openchamberError) {',
-  '  return { done: true, state: { s: state?.s ?? null, error: String(__openchamberError?.stack ?? __openchamberError).slice(0, 2000) || "it threw an empty value" } };',
+  '} catch (__lingError) {',
+  '  return { done: true, state: { s: state?.s ?? null, error: String(__lingError?.stack ?? __lingError).slice(0, 2000) || "it threw an empty value" } };',
   '}',
-  'const __openchamberState = __openchamberResult !== null && typeof __openchamberResult === "object" && "state" in __openchamberResult ? __openchamberResult.state : (state?.s ?? null);',
-  'const __openchamberWake = typeof __openchamberResult === "string" ? __openchamberResult : __openchamberResult?.wake;',
-  'if (typeof __openchamberWake === "string" && __openchamberWake.trim()) return { done: true, state: { s: __openchamberState, wake: __openchamberWake.trim() } };',
-  'return { state: { s: __openchamberState } };',
+  'const __lingState = __lingResult !== null && typeof __lingResult === "object" && "state" in __lingResult ? __lingResult.state : (state?.s ?? null);',
+  'const __lingWake = typeof __lingResult === "string" ? __lingResult : __lingResult?.wake;',
+  'if (typeof __lingWake === "string" && __lingWake.trim()) return { done: true, state: { s: __lingState, wake: __lingWake.trim() } };',
+  'return { state: { s: __lingState } };',
 ].join('\n');
 
 export type ScriptAutomationRequest = (fetchPath: string, init: { method: 'GET' | 'POST' | 'DELETE'; body?: object }) => Promise<JsonValue | undefined>;

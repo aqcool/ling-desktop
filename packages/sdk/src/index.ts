@@ -1,4 +1,4 @@
-export { OPENCHAMBER_SDK_API_VERSION, OPENCHAMBER_SDK_CHANNEL, OPENCHAMBER_SDK_MANIFEST_API_VERSIONS } from './api-version.ts';
+export { LING_SDK_API_VERSION, LING_SDK_CHANNEL, LING_SDK_MANIFEST_API_VERSIONS } from './api-version.ts';
 export { GUEST_SCROLLBAR_CSS, GUEST_SCROLLBAR_SCRIPT } from './scrollbar-style.ts';
 export { guestFramePolicy } from './frame-policy.ts';
 export type { GuestLoadState, GuestProject, GuestProjectIcon, GuestWorktree, GuestSessionActivity, GuestSessionRecord, GuestSessionLink, GuestSessionContext, GuestSessionTokenTotals, GuestDirectoryCoverage, GuestProjectsSnapshot, GuestWorktreesSnapshot, GuestSessionsSnapshot, GuestWorkspaceSnapshot, GuestWorkspaceQuery, GuestWorkspaceSubscription, GuestWorkspaceUpdate, GuestStorageRequest, GuestStorageResult, GuestStorageOptions, GuestStorageScope, GuestSessionWorktree } from './workspace.ts';
@@ -31,13 +31,13 @@ export type {
   GuestStatusView,
   StatusSectionSource,
 } from './status-view.ts';
-export type { OpenChamberManifestApiVersion } from './api-version.ts';
+export type { LingManifestApiVersion } from './api-version.ts';
 export {
-  compareOpenChamberVersions,
-  hostMeetsOpenChamberEngine,
-  openChamberEngineMinimum,
-  OPENCHAMBER_ENGINE_PATTERN,
-  parseOpenChamberVersion,
+  compareLingVersions,
+  hostMeetsLingEngine,
+  lingEngineMinimum,
+  LING_ENGINE_PATTERN,
+  parseLingVersion,
 } from './host-version.ts';
 export {
   DECLARED_GUEST_CAPABILITIES,
@@ -179,7 +179,7 @@ export {
   MENTION_ID_MAX,
   MENTION_TEXT_MAX,
   MENTION_TITLE_MAX,
-  OPENCHAMBER_HOST_CALLBACK_URL_ENV, OPENCHAMBER_LOCALE_ENV, OPENCHAMBER_LOCALE_HEADER, isOpenChamberLocale,
+  LING_HOST_CALLBACK_URL_ENV, LING_LOCALE_ENV, LING_LOCALE_HEADER, isLingLocale,
   SERVICE_ANSWER_MESSAGE_MAX,
   SERVICE_EVENT_DATA_MAX,
   SERVICE_EVENT_RATE_MAX,
@@ -308,9 +308,9 @@ export type {
   TrackerIdentifierKind,
   TrackerAuth, TrackerOAuth,
   TrackerTokenAuth,
-  OpenChamberContributes,
-  OpenChamberEngines,
-  OpenChamberManifest,
+  LingContributes,
+  LingEngines,
+  LingManifest,
   PanelContribution,
   BackgroundContribution,
   PageContribution,

@@ -191,7 +191,7 @@ export const createRelayTunnelClient = (options: RelayTunnelClientOptions) => {
     url.searchParams.set('v', String(RELAY_PROTOCOL_VERSION));
     url.searchParams.set('role', 'client');
     url.searchParams.set('serverId', options.serverId);
-    url.searchParams.set('appId', 'openchamber');
+    url.searchParams.set('appId', 'ling');
     url.searchParams.set('appVersion', options.appVersion);
     url.searchParams.set('platform', options.platform);
     return url.toString();

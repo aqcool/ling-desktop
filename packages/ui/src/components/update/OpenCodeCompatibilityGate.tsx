@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { OpenChamberLogo } from '@/components/ui/OpenChamberLogo';
+import { LingLogo } from '@/components/ui/LingLogo';
 import { Icon } from '@/components/icon/Icon';
 import { Spinner } from '@/components/ui/spinner';
 import { Button } from '@/components/ui/button';
@@ -33,7 +33,7 @@ export const OpenCodeCompatibilityGate: React.FC<CompatibilityGateProps> = ({ ch
         const result = await request;
         if (result && mounted && revision === generation.current) setCompatibility(result);
       } catch {
-        // An unavailable host or an older OpenChamber host keeps its existing
+        // An unavailable host or an older Ling host keeps its existing
         // connection UI. Failed reads never dismiss a known incompatible CLI.
       }
     };
@@ -92,7 +92,7 @@ export const OpenCodeCompatibilityGate: React.FC<CompatibilityGateProps> = ({ ch
   return (
     <ScrollableOverlay as="section" outerClassName="h-full min-h-0 bg-background" className="app-region-drag flex items-center justify-center px-6 py-10 text-foreground select-none" aria-labelledby={titleId} disableHorizontal>
       <div className="flex w-full max-w-sm flex-col items-center text-center">
-        <OpenChamberLogo width={48} height={48} />
+        <LingLogo width={48} height={48} />
         <h1 id={titleId} className="mt-6 text-xl font-semibold tracking-tight">{t(outdated ? 'opencodeCompatibility.outdatedTitle' : 'opencodeCompatibility.title')}</h1>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground text-balance">
           {t(descriptionKey, { version: compatibility.version ?? '', minimum: minimum ?? '' })}
@@ -121,15 +121,15 @@ export const OpenCodeCompatibilityGate: React.FC<CompatibilityGateProps> = ({ ch
             <span role={operation === 'reconnect' ? 'status' : undefined}>{t(operation === 'reconnect' ? 'opencodeCompatibility.reconnecting' : 'opencodeCompatibility.reconnect')}</span>
           </Button>
         </div>
-        <a
+        {!bundled && <a
           className="app-region-no-drag mt-6 inline-flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
-          href={bundled ? 'https://github.com/openchamber/openchamber/releases/latest' : 'https://opencode.ai/download'}
+          href="https://opencode.ai/download"
           target="_blank"
           rel="noopener noreferrer"
         >
           {t('opencodeCompatibility.guide')}
           <Icon name="external-link" className="size-3" />
-        </a>
+        </a>}
         <div className="app-region-no-drag mt-3 w-full">
           <DesktopHostSwitcherInline />
         </div>

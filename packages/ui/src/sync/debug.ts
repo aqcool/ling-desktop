@@ -1,5 +1,5 @@
 
-const FLAG_KEY = "openchamber:sync:debug"
+const FLAG_KEY = "ling:sync:debug"
 
 let _enabled: boolean | undefined
 

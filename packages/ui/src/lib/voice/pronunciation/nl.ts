@@ -20,7 +20,7 @@ function cardinal(n: number): string {
 
 const letters = 'aa bee cee dee ee ef gee haa ie jee kaa el em en oo pee kuu er es tee uu vee wee iks ij zet'.split(' ');
 const names = new Map(Object.entries({
-    Speaker: 'speaker', HolosTTS: 'Holos tee tee es', OpenChamber: 'Open Chamber', OpenCode: 'Open Code',
+    Speaker: 'speaker', HolosTTS: 'Holos tee tee es', Ling: 'Open Chamber', OpenCode: 'Open Code',
     OpenAI: 'Open ee ai', ONNX: 'onyx', Piper: 'Paiper', Parakeet: 'Parakiet', GitHub: 'Git Hub',
     iOS: 'ai oo es', Android: 'Android', macOS: 'Mac oo es', RAM: 'ram', JSON: 'Jason',
 }));

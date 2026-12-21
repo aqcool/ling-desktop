@@ -25,7 +25,7 @@ import {
   type SourceControlProviderResult,
   type SourceControlProviderSession,
   type SourceControlReconcileData,
-} from '@openchamber/sdk';
+} from '@ling/sdk';
 import type { ReviewDraftsDeps, Reviews } from './review-drafts.ts';
 
 const modulePath = (name: string) => `./${name}${'.js'}`;

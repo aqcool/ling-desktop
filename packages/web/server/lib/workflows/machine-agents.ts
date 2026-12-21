@@ -3,14 +3,14 @@ import { z } from 'zod';
 import type { WorkTarget } from '../nodes/delegation.js';
 import { failureCode } from '../nodes/errors.js';
 import { parseNodeKey } from '../nodes/paths.js';
-import { OpenChamberControlError } from '../openchamber-control/error.js';
-import { reply } from '../pools/mailbox.js';
+import { LingControlError } from '../ling-control/error.js';
+import { reply } from '../squads/mailbox.js';
 import type { JsonValue } from '../shared/json-values.js';
 import { WORKFLOW_PARKED, WorkflowAgentStopped } from './agent-session.js';
 import { isWorkflowSchema } from './contracts.js';
 import type { AgentPlacement, WorkflowAgentSessions, WorkflowSchema, WorkflowTurnOutcome } from './contracts.js';
 
-export const MACHINE_AGENT_PATH = '/api/openchamber/node/workflow-agent';
+export const MACHINE_AGENT_PATH = '/api/ling/node/workflow-agent';
 export const REARM_MS = 60_000;
 export const SLOT_RETRY_MS = 10_000;
 
@@ -20,7 +20,7 @@ const sessionTargetSchema = z.object({ directory: z.string().min(1), sessionId: 
 const admissionSchema = addressSchema.extend({ requestId: idSchema });
 
 export const machineAgentRequestSchema = z.discriminatedUnion('action', [
-  z.object({ action: z.literal('workflow-agent.pool-reply'), input: reply }),
+  z.object({ action: z.literal('workflow-agent.squad-reply'), input: reply }),
   z.object({
     action: z.literal('workflow-agent.start'),
     input: admissionSchema.extend({
@@ -144,7 +144,7 @@ export function createWorkflowAgentRouter({ local, machines, rearmMs = REARM_MS,
       } catch (error) {
         if (signal.aborted) throw stopped();
         const code = failureCode(error);
-        if (error instanceof OpenChamberControlError && code && ADMISSION_REFUSALS.has(code)) throw error;
+        if (error instanceof LingControlError && code && ADMISSION_REFUSALS.has(code)) throw error;
       }
       await pause(slotRetryMs, signal);
     }

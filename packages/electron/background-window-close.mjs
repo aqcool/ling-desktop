@@ -2,7 +2,7 @@ import { readTrimmedString, resolveHostEntryForRuntimeKey } from './notification
 
 export const FLUSH_WINDOW_STATE = `(() => {
   const pending = [];
-  window.dispatchEvent(new CustomEvent('openchamber:flush-persisted-state', {
+  window.dispatchEvent(new CustomEvent('ling:flush-persisted-state', {
     detail: { waitUntil: (operation) => pending.push(operation) },
   }));
   return Promise.allSettled(pending).then(() => undefined);

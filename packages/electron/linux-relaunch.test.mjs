@@ -46,14 +46,14 @@ test('an AppImage restarts from its own file, because its mount is gone after ex
       isLinuxPackageInstall: () => packageInstall,
       platform,
       env,
-      argv: ['/tmp/.mount_x/openchamber', '--background'],
+      argv: ['/tmp/.mount_x/ling', '--background'],
       relaunch: ({ command }) => { started = command; },
     });
     return started;
   };
-  const env = { APPIMAGE: '/home/u/AppImages/openchamber.appimage' };
-  assert.deepEqual(restart({ env }), ['/home/u/AppImages/openchamber.appimage', '--background']);
-  assert.deepEqual(restart({ env, packageInstall: true }), ['/tmp/.mount_x/openchamber', '--background']);
+  const env = { APPIMAGE: '/home/u/AppImages/ling.appimage' };
+  assert.deepEqual(restart({ env }), ['/home/u/AppImages/ling.appimage', '--background']);
+  assert.deepEqual(restart({ env, packageInstall: true }), ['/tmp/.mount_x/ling', '--background']);
   assert.equal(restart({}), 'electron');
   assert.equal(restart({ env, platform: 'darwin' }), 'electron');
 });

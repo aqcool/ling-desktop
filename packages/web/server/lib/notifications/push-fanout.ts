@@ -41,7 +41,7 @@ export const itemWebRoute = ({ url, directory }: PushItemTarget) => {
 export const itemPhoneLink = ({ url, directory }: PushItemTarget) => {
   const params = new URLSearchParams({ url });
   if (directory) params.set('dir', directory);
-  return `openchamber://tracker-item?${params.toString()}`;
+  return `ling://tracker-item?${params.toString()}`;
 };
 
 export const extensionWebRoute = (guestId: string): string => `/?${new URLSearchParams({ extension: guestId }).toString()}`;
@@ -50,7 +50,7 @@ export const extensionPhoneLink = (webUrl: string): string | null => {
   if (!webUrl.startsWith('/?')) return null;
   const guestId = new URLSearchParams(webUrl.slice(2)).get('extension')?.trim() ?? '';
   if (!isGuestPanelId(guestId)) return null;
-  return `openchamber://extension/${encodeURIComponent(guestId)}`;
+  return `ling://extension/${encodeURIComponent(guestId)}`;
 };
 
 export const workflowRunPhoneLink = (webUrl: string): string | null => {
@@ -58,10 +58,10 @@ export const workflowRunPhoneLink = (webUrl: string): string | null => {
   const query = new URLSearchParams(webUrl.slice(2));
   const runId = query.get('workflowRun');
   const sessionId = query.get('session');
-  if (runId && sessionId) return `openchamber://session/${encodeURIComponent(sessionId)}?${new URLSearchParams({ workflowRun: runId }).toString()}`;
+  if (runId && sessionId) return `ling://session/${encodeURIComponent(sessionId)}?${new URLSearchParams({ workflowRun: runId }).toString()}`;
   const directory = query.get('workflowDir');
   if (!runId || !directory) return null;
-  return `openchamber://workflow-run/${encodeURIComponent(runId)}?${new URLSearchParams({ dir: directory }).toString()}`;
+  return `ling://workflow-run/${encodeURIComponent(runId)}?${new URLSearchParams({ dir: directory }).toString()}`;
 };
 
 interface PushFanoutDependencies {

@@ -2,8 +2,8 @@ import { z } from 'zod';
 
 import type { JsonObject } from '../shared/json-values.js';
 
-const ACCOUNT = '/api/openchamber-account';
-const CONSENT = '/api/openchamber/node/account-consent/request';
+const ACCOUNT = '/api/ling-account';
+const CONSENT = '/api/ling/node/account-consent/request';
 
 export type ProvisionCall = (method: 'GET' | 'POST' | 'DELETE', path: string, body?: JsonObject) => Promise<{ status: number; body: unknown }>;
 
@@ -115,7 +115,7 @@ export async function provisionWithAccount({ call, onProgress, consent, invitati
     const answer = await call(method, path, body);
     const fields = errorFieldsSchema.safeParse(answer.body).data;
     if (answer.status === 403 && fields?.code === 'enterprise_mode') throw new ProvisionError('enterprise_mode', 'Enterprise mode turns accounts off on this machine.');
-    if (answer.status === 404 && fields?.code === 'not_launched') throw new ProvisionError('accounts_unavailable', 'This ling has no account service. Start it with OPENCHAMBER_ACCOUNT_API_URL set.');
+    if (answer.status === 404 && fields?.code === 'not_launched') throw new ProvisionError('accounts_unavailable', 'This ling has no account service. Start it with LING_ACCOUNT_API_URL set.');
     if (answer.status === 404 && whenMissing) throw whenMissing;
     if (answer.status === 502 && fields?.code === 'unreachable') throw new ProvisionError('unreachable', 'The account service could not be reached from this machine.');
     if (answer.status === 403 && fields?.code === 'consent_required') throw new ProvisionError('consent_required', 'Nobody on that computer allowed setting it up with this account. Start again and choose Allow there.');
@@ -177,7 +177,7 @@ export async function provisionWithAccount({ call, onProgress, consent, invitati
       if (!status.available) {
         throw status.reason === 'enterprise_mode'
           ? new ProvisionError('enterprise_mode', 'Enterprise mode turns accounts off on this machine.')
-          : new ProvisionError('accounts_unavailable', 'This ling has no account service. Start it with OPENCHAMBER_ACCOUNT_API_URL set.');
+          : new ProvisionError('accounts_unavailable', 'This ling has no account service. Start it with LING_ACCOUNT_API_URL set.');
       }
       const signedIn = status.accounts[0];
       if (signedIn) return signedIn;

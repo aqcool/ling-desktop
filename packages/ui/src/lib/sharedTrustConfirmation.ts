@@ -1,5 +1,5 @@
 
-import { fetchProjectSetup, getProjectSetup, updateProjectSetup, type ProjectRef, type ProjectSetup } from './openchamberConfig';
+import { fetchProjectSetup, getProjectSetup, updateProjectSetup, type ProjectRef, type ProjectSetup } from './lingConfig';
 import { captureRuntimeInstance } from './runtime-switch';
 import { WorktreeKeepStoppedError } from './worktrees/worktreeRemovalFlow';
 

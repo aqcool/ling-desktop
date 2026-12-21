@@ -12,7 +12,7 @@ import type {
   SessionMetadata,
   SessionPins,
 } from './contracts.js';
-import { hasMessage, isNonEmptyString, isOpenChamberMetadata, isSessionMetadata, isStoredPins } from './guards.js';
+import { hasMessage, isNonEmptyString, isLingMetadata, isSessionMetadata, isStoredPins } from './guards.js';
 import { z } from 'zod';
 import type { PinCopy } from './contracts.js';
 
@@ -26,22 +26,22 @@ const pinCopies = z.array(z.object({ kind: z.enum(['note', 'plan']), id: z.strin
 const PINS_METADATA_KEY = 'project_context_pins';
 
 export const KNOWLEDGE_ENTRY_KEYS = {
-  checkout: 'openchamber.checkout',
-  pinned: 'openchamber.pinned',
-  memory: 'openchamber.memory',
-  guidance: 'openchamber.guidance',
-  naming: 'openchamber.naming',
-  machines: 'openchamber.machines',
-  actions: 'openchamber.actions',
-  render: 'openchamber.render',
-  secrets: 'openchamber.secrets',
-  workflow: 'openchamber.workflow',
-  cards: 'openchamber.cards',
-  memoryRules: 'openchamber.memory-rules',
-  responseStyle: 'openchamber.response-style',
-  extensions: 'openchamber.extensions',
-  lead: 'openchamber.lead',
-  leadBrief: 'openchamber.lead-brief',
+  checkout: 'ling.checkout',
+  pinned: 'ling.pinned',
+  memory: 'ling.memory',
+  guidance: 'ling.guidance',
+  naming: 'ling.naming',
+  machines: 'ling.machines',
+  actions: 'ling.actions',
+  render: 'ling.render',
+  secrets: 'ling.secrets',
+  workflow: 'ling.workflow',
+  cards: 'ling.cards',
+  memoryRules: 'ling.memory-rules',
+  responseStyle: 'ling.response-style',
+  extensions: 'ling.extensions',
+  lead: 'ling.lead',
+  leadBrief: 'ling.lead-brief',
 } as const;
 
 const TOOL_ENTRY_KEYS = [
@@ -60,12 +60,12 @@ const TOOL_ENTRY_KEYS = [
   KNOWLEDGE_ENTRY_KEYS.leadBrief,
 ] as const;
 
-const CONTROL_TOOL = 'openchamber';
-const MEMORY_TOOL = 'openchamber_memory';
-const RENDER_TOOL = 'openchamber_render';
-const SECRET_TOOL = 'openchamber_secret';
-const WORKFLOW_TOOL = 'openchamber_workflow';
-const ACTIONS_TOOL = 'openchamber_actions';
+const CONTROL_TOOL = 'ling';
+const MEMORY_TOOL = 'ling_memory';
+const RENDER_TOOL = 'ling_render';
+const SECRET_TOOL = 'ling_secret';
+const WORKFLOW_TOOL = 'ling_workflow';
+const ACTIONS_TOOL = 'ling_actions';
 
 const KNOWLEDGE_MAX_LENGTH = 8000;
 
@@ -93,35 +93,35 @@ const memoryTitleLines = (entries: MemoryTitle[]) => entries
   .sort((a, b) => (b.updatedAt ?? b.createdAt) - (a.updatedAt ?? a.createdAt))
   .map((entry) => `- ${entry.title}`);
 
-const MEMORY_SAVE_GUIDANCE = 'openchamber_memory persists across sessions. Save to it in the moment without asking: user corrections, preferences and confirmed non-obvious solutions.'
+const MEMORY_SAVE_GUIDANCE = 'ling_memory persists across sessions. Save to it in the moment without asking: user corrections, preferences and confirmed non-obvious solutions.'
   + ' Record project decisions with reasons, rules, recipes and hard-won findings in matching AGENTS.md, skills or module docs; use memory only if none exist or for private facts.'
   + ' Skip duplicates of code, docs or commits, unresolved decisions and unfinished work (use todos/plans). Mention saves and doc updates after your last tool call in the final reply.';
 
-export const SESSION_LINK_GUIDANCE = 'For control actions use tools.openchamber inside execute; if execute is unavailable call openchamber directly.'
+export const SESSION_LINK_GUIDANCE = 'For control actions use tools.ling inside execute; if execute is unavailable call ling directly.'
   + ' Immediately session.link each issue, PR or MR assigned for work, investigation or review, opened or resolved here. Skip passing mentions.';
 
 export const WORK_NAME_GUIDANCE = "Call work.name once the task is clear: up to 4 words naming the task, never a step, in the language of the user's latest message. A branch name stays in English. Rename only for a different task. Keep user names.";
 
-export const WAIT_GUIDANCE = 'Code Mode: JSON.parse openchamber results, check ok before data. Use wait.start only for pending work that will not wake you itself.'
+export const WAIT_GUIDANCE = 'Code Mode: JSON.parse ling results, check ok before data. Use wait.start only for pending work that will not wake you itself.'
   + ' A background subagent or an ownWork session that reports back wakes you itself, so end your turn at dispatch and wait for that report instead of arming a timer for it.'
   + ' Check wait.list, register {source:"script",args:{code,minutes,hours}} for one model-free check and wake, then end turn. No polling or recurring model calls. A recurring check for a duty the user gave you: schedule.create with a check command, which wakes you only on a finding.';
 
 export const DISPATCH_GUIDANCE = 'Small tasks: subagent tool. New chat for user interaction: session.create without ownWork. Delegate for your own result (even if user requested): nested ownership only from session.create with ownWork: true.'
   + ' Find existing sessions by title via session.list. For a result from session.send or session.fork, pass returnResult: true with the prompt.'
-  + ' Background subagents and ownWork results wake you. Keep immediate delivery unless noisy (watch.start childIds, minutes; watch.read for detail). Many similar tasks or a standing team sharing resources: weigh pool.create within the approved models, verify pool.result evidence.';
+  + ' Background subagents and ownWork results wake you. Keep immediate delivery unless noisy (watch.start childIds, minutes; watch.read for detail). Many similar tasks or a standing team sharing resources: weigh squad.create within the approved models, verify squad.result evidence.';
 
 export const WAKE_REPLY_GUIDANCE = 'After a background or session wake, say in your final reply what changed since your last one and repeat outstanding questions, decisions and user steps. Do not recap earlier findings.';
 
 export const directToolsGuidance = (names: string[]) =>
   `For ${names.join(', ')}, call directly when offered as a direct tool. Otherwise in execute use search({query: name, limit: 1}) with the exact tool name alone (no namespace or keywords), then await the call.`;
 
-const SHOW_PAGE_GUIDANCE = 'openchamber_render: one inline HTML page per answer for mockups (match project CSS/theme) or custom drawings. Always use reply blocks for data, charts and comparisons. Show display-only pages just before final reply; avoid repeating them.';
+const SHOW_PAGE_GUIDANCE = 'ling_render: one inline HTML page per answer for mockups (match project CSS/theme) or custom drawings. Always use reply blocks for data, charts and comparisons. Show display-only pages just before final reply; avoid repeating them.';
 
 export const RENDER_PAGE_GUIDANCE = SHOW_PAGE_GUIDANCE
   + ' Visual design choices: html with awaitAnswer. For any nonblocking choice use answerLater instead and continue; answers arrive as messages.';
 
 export const LEAD_ASKING_GUIDANCE = 'Asking the user: a decision goes on a lead.digest question card, never in a block of your reply or the question tool.'
-  + ' When the answer needs what a card cannot hold, such as a visual comparison or typed fields, use openchamber_render with answerLater:'
+  + ' When the answer needs what a card cannot hold, such as a visual comparison or typed fields, use ling_render with answerLater:'
   + ' the call returns at once, so reports keep reaching you while the page is open.';
 
 const LEAD_UI_BLOCKS_GUIDANCE = UI_BLOCKS_GUIDANCE.replace(UI_BLOCKS_ASKING_GUIDANCE, () => LEAD_ASKING_GUIDANCE);
@@ -129,7 +129,7 @@ const LEAD_UI_BLOCKS_GUIDANCE = UI_BLOCKS_GUIDANCE.replace(UI_BLOCKS_ASKING_GUID
 const memoryRules = ({ global, project, enabled }: MemoryIndex) => [
   enabled ? MEMORY_SAVE_GUIDANCE : '',
   enabled || global.length || project.length
-    ? 'Memory titles only, newest first. Before acting read every relevant entry via openchamber_memory for conditions and reasons, once per conversation and again after summarization. Verify files, flags and commands.'
+    ? 'Memory titles only, newest first. Before acting read every relevant entry via ling_memory for conditions and reasons, once per conversation and again after summarization. Verify files, flags and commands.'
     : '',
 ].filter(Boolean).join('\n\n');
 
@@ -197,13 +197,13 @@ const buildPinnedBlock = ({ notes, plans }: { notes: KnowledgeNote[]; plans: Kno
 
 export const REPLY_COMMAND_GUIDANCE = 'Commands for the user to run: reply with a ```bash fence and end turn. Run uses the session folder without stdin; no prompts. Continue automatically on output.';
 
-export const WORKFLOW_GUIDANCE = 'When a task has many similar independent pieces (a review per file, an audit across modules, a migration of many files) or needs cross-checks at scale, explicitly offer a workflow (openchamber_workflow runs many background agents). Do this even when only planning. Skip single features and short loops.'
-  + ' Before proposing, look up models.list via tools.openchamber inside execute (await tools.openchamber({action:"models.list"})) or call openchamber directly if execute is unavailable. For each phase, propose a specific model from an available provider based on the capabilities needed and remaining quota when known. Unspecified agents inherit your model.'
+export const WORKFLOW_GUIDANCE = 'When a task has many similar independent pieces (a review per file, an audit across modules, a migration of many files) or needs cross-checks at scale, explicitly offer a workflow (ling_workflow runs many background agents). Do this even when only planning. Skip single features and short loops.'
+  + ' Before proposing, look up models.list via tools.ling inside execute (await tools.ling({action:"models.list"})) or call ling directly if execute is unavailable. For each phase, propose a specific model from an available provider based on the capabilities needed and remaining quota when known. Unspecified agents inherit your model.'
   + ' For planning only, give the workflow proposal in your reply without asking for approval yet. Run on request after chat approval of plan and models even with auto-approval; never start one unasked.';
 
-export const SECRET_REQUEST_GUIDANCE = 'Always request API keys, tokens, passwords and other secrets privately via openchamber_secret (action "secret.request" for a file, "secret.run" for a command). Never ask for them in chat text.';
+export const SECRET_REQUEST_GUIDANCE = 'Always request API keys, tokens, passwords and other secrets privately via ling_secret (action "secret.request" for a file, "secret.run" for a command). Never ask for them in chat text.';
 
-export const PROJECT_ACTIONS_GUIDANCE = 'Start this app via saved actions.list then actions.run (tools.openchamber_actions in execute or direct if unavailable). Avoid duplicate shell runs.';
+export const PROJECT_ACTIONS_GUIDANCE = 'Start this app via saved actions.list then actions.run (tools.ling_actions in execute or direct if unavailable). Avoid duplicate shell runs.';
 
 export const MACHINES_GUIDANCE = 'machines.list: free slots and project folders. Target remote work by {kind:"node",node:"id or name"} (session.create, models.search). session.create also takes {kind:"auto"} for most slots including local. Use project-relative prompts. Missing project: project menu → Use on a machine….';
 
@@ -290,8 +290,8 @@ export const createSessionKnowledgeRuntime = (dependencies: SessionKnowledgeDepe
 
   const readPins = (session?: { metadata?: unknown } | null): SessionPins => {
     const metadata = isSessionMetadata(session?.metadata) ? session.metadata : {};
-    const openchamber = isOpenChamberMetadata(metadata.openchamber) ? metadata.openchamber : {};
-    const pins = isStoredPins(openchamber[PINS_METADATA_KEY]) ? openchamber[PINS_METADATA_KEY] : {};
+    const ling = isLingMetadata(metadata.ling) ? metadata.ling : {};
+    const pins = isStoredPins(ling[PINS_METADATA_KEY]) ? ling[PINS_METADATA_KEY] : {};
     const copies = pinCopies.safeParse(pins.copies);
     const result: SessionPins = {
       notes: Array.isArray(pins.notes)
@@ -508,7 +508,7 @@ export const createSessionKnowledgeRuntime = (dependencies: SessionKnowledgeDepe
     const stored = { ...pins, [key]: [...next] };
     if (copies.length || pins.copies) stored.copies = copies;
     await persistSessionMetadata(sessionId, directory, {
-      openchamber: { [PINS_METADATA_KEY]: stored },
+      ling: { [PINS_METADATA_KEY]: stored },
     });
     return {
       notes: [...stored.notes, ...copies.filter((item) => item.kind === 'note').map((item) => item.id)],

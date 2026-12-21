@@ -11,8 +11,8 @@ import { verifyUpdateManifest } from './verify-update-manifest.mjs';
 
 const ELECTRON_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SELF = path.join(ELECTRON_DIR, 'scripts', 'windows-signpath.mjs');
-const STAGE_ENV = 'OPENCHAMBER_SIGNPATH_STAGE';
-const DIR_ENV = 'OPENCHAMBER_SIGNPATH_DIR';
+const STAGE_ENV = 'LING_SIGNPATH_STAGE';
+const DIR_ENV = 'LING_SIGNPATH_DIR';
 const BUILDER_UNINSTALLER_SUFFIX = '__uninstaller.exe';
 
 const APP_EXE = 'ling.exe';
@@ -90,7 +90,7 @@ const requireSigned = (filePath) => {
   if (!hasAuthenticodeSignature(filePath)) throw new Error(`Not signed: ${filePath}`);
 };
 
-const NOTIFIER_EXE = 'openchamber-notifier.exe';
+const NOTIFIER_EXE = 'ling-notifier.exe';
 const notifierPath = (unpackedDir) => path.join(unpackedDir, 'resources', 'notifier', NOTIFIER_EXE);
 
 const buildApp = (arch, outDir) => {

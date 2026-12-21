@@ -42,7 +42,7 @@ describe('space server channel: token', () => {
 
     expect(calls).toEqual([{
       spaceId: ID,
-      argv: ['/bin/sh', '-c', 'PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin; umask 077; mkdir -p /home/space/.openchamber-space && chmod 700 /home/space/.openchamber-space && cat > /home/space/.openchamber-space/token.new && mv /home/space/.openchamber-space/token.new /home/space/.openchamber-space/token'],
+      argv: ['/bin/sh', '-c', 'PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin; umask 077; mkdir -p /home/space/.ling-space && chmod 700 /home/space/.ling-space && cat > /home/space/.ling-space/token.new && mv /home/space/.ling-space/token.new /home/space/.ling-space/token'],
       options: { stdin: 'the-token' },
     }]);
   });
@@ -52,7 +52,7 @@ describe('space server channel: token', () => {
     const { channel, calls } = channelWith(ok(`${token}\n`));
 
     expect(await channel.readToken(ID)).toBe(token);
-    expect(calls[0].argv).toEqual(['/bin/cat', '/home/space/.openchamber-space/token']);
+    expect(calls[0].argv).toEqual(['/bin/cat', '/home/space/.ling-space/token']);
     expect(calls[0].options.timeoutMs).toBe(10_000);
   });
 
@@ -74,7 +74,7 @@ describe('space server channel: token', () => {
   });
 
   it('says when the token file cannot be read at all', async () => {
-    const { channel } = channelWith({ code: 1, stdout: '', stderr: 'cat: /home/space/.openchamber-space/token: No such file or directory\n' });
+    const { channel } = channelWith({ code: 1, stdout: '', stderr: 'cat: /home/space/.ling-space/token: No such file or directory\n' });
     await expect(channel.readToken(ID)).rejects.toMatchObject({ code: 'space_setup_failed', message: expect.stringContaining('No such file') });
   });
 
@@ -91,7 +91,7 @@ describe('space server channel: idle stop setting', () => {
 
     expect(calls).toEqual([{
       spaceId: ID,
-      argv: ['/bin/sh', '-c', 'PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin; umask 077; mkdir -p /home/space/.openchamber-space && chmod 700 /home/space/.openchamber-space && cat > /home/space/.openchamber-space/idle-stop.json.new && mv /home/space/.openchamber-space/idle-stop.json.new /home/space/.openchamber-space/idle-stop.json'],
+      argv: ['/bin/sh', '-c', 'PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin; umask 077; mkdir -p /home/space/.ling-space && chmod 700 /home/space/.ling-space && cat > /home/space/.ling-space/idle-stop.json.new && mv /home/space/.ling-space/idle-stop.json.new /home/space/.ling-space/idle-stop.json'],
       options: { stdin: '{"enabled":true,"hours":6}' },
     }]);
   });
@@ -103,7 +103,7 @@ describe('space server channel: default permission mode', () => {
     await channel.writeUserTaskTitle(ID, { title: 'Name $(never a command)' });
     expect(calls[0].options.stdin).toBe('{"title":"Name $(never a command)"}');
     expect(calls[0].argv.join(' ')).not.toContain('never a command');
-    expect(calls[0].argv[2]).toContain('cat > /home/space/.openchamber-space/user-task-title.json.new && mv');
+    expect(calls[0].argv[2]).toContain('cat > /home/space/.ling-space/user-task-title.json.new && mv');
   });
   it('writes the mode on stdin through a temporary name, beside the token', async () => {
     const { channel, calls } = channelWith(ok());
@@ -111,7 +111,7 @@ describe('space server channel: default permission mode', () => {
 
     expect(calls).toEqual([{
       spaceId: ID,
-      argv: ['/bin/sh', '-c', 'PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin; umask 077; mkdir -p /home/space/.openchamber-space && chmod 700 /home/space/.openchamber-space && cat > /home/space/.openchamber-space/permission-default.json.new && mv /home/space/.openchamber-space/permission-default.json.new /home/space/.openchamber-space/permission-default.json'],
+      argv: ['/bin/sh', '-c', 'PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin; umask 077; mkdir -p /home/space/.ling-space && chmod 700 /home/space/.ling-space && cat > /home/space/.ling-space/permission-default.json.new && mv /home/space/.ling-space/permission-default.json.new /home/space/.ling-space/permission-default.json'],
       options: { stdin: '{"mode":"auto"}' },
     }]);
   });
@@ -124,7 +124,7 @@ describe('space server channel: plugin link', () => {
 
     expect(calls[0].argv).toEqual([
       '/bin/sh', '-c', 'PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin; mkdir -p "$1/node_modules/@opencode" && ln -sfn "$2" "$1/node_modules/@opencode/plugin"',
-      'sh', `/spaces/${ID}`, '/opt/openchamber-tools/node_modules/@opencode/plugin',
+      'sh', `/spaces/${ID}`, '/opt/ling-tools/node_modules/@opencode/plugin',
     ]);
   });
 });
@@ -166,10 +166,10 @@ describe('space server channel: request', () => {
 
   it('sends a body that starts with @ as text, not as the content of a file', async () => {
     const { channel, calls } = channelWith(ok(http(200, '')));
-    await channel.request(ID, { method: 'POST', path: '/x', body: '@/home/space/.openchamber-space/token' });
+    await channel.request(ID, { method: 'POST', path: '/x', body: '@/home/space/.ling-space/token' });
 
     const lines = calls[0].options.stdin.split('\n');
-    expect(lines).toContain('data-raw = "@/home/space/.openchamber-space/token"');
+    expect(lines).toContain('data-raw = "@/home/space/.ling-space/token"');
     expect(lines.some((line) => line.startsWith('data-binary') || line.startsWith('data ='))).toBe(false);
   });
 

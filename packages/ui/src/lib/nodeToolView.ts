@@ -9,7 +9,7 @@ import { buildControlStreamQuery, controlStreamSilenceLimitMs } from './controlS
 import { isVSCodeRuntime } from './desktop';
 import { nodeDirectoryKey, nodeIdOfLocation } from './locations/location';
 import { hostSessionStatusSnapshotSchema } from './opencode/session-status';
-import { dispatchToolViewEvent } from './openchamberEvents';
+import { dispatchToolViewEvent } from './lingEvents';
 import { readControlEvents } from './readControlEvents';
 import { runtimeFetch } from './runtime-fetch';
 import { workflowRunSchema } from './workflows/model';
@@ -44,7 +44,7 @@ const connectToolView = (sessionId: string | null, directory: string | null) => 
       const cancelDeadline = afterDelay(15_000, abort);
       setLaterPagesMachineRead(sessionId, 'loading');
       try {
-        const result = await runtimeFetch('/api/openchamber/render/later', { directory, query: { sessionId }, signal: attempt.signal });
+        const result = await runtimeFetch('/api/ling/render/later', { directory, query: { sessionId }, signal: attempt.signal });
         if (!result.ok) throw new Error(`Later pages failed to load (${result.status})`);
         const snapshot = laterPagesSnapshotSchema.parse(await result.json());
         if (!isCurrent()) return;
@@ -70,7 +70,7 @@ const connectToolView = (sessionId: string | null, directory: string | null) => 
       const event = envelope.safeParse(wire).data;
       if (!event) return;
       const { type, properties } = event;
-      if (type === 'openchamber:event-stream-ready') {
+      if (type === 'ling:event-stream-ready') {
         void useWorkflowRunsStore.getState().load(sessionId);
         void loadLater();
         const pages = waitingPages.safeParse(properties.pages).data;
@@ -78,38 +78,38 @@ const connectToolView = (sessionId: string | null, directory: string | null) => 
         else void loadWaitingPages(stream);
         return;
       }
-      if (type === 'openchamber:heartbeat') { delay = 500; return; }
-      if (type === 'openchamber:browser-control-request') {
+      if (type === 'ling:heartbeat') { delay = 500; return; }
+      if (type === 'ling:browser-control-request') {
         const request = parseBrowserControlEvent(event);
         if (request?.type !== 'browser-control-request' || request.context.sessionId !== sessionId) return;
         dispatchToolViewEvent({ type, properties: { ...request, preferredConnectionId: null, context: { directory, sessionId } } });
         return;
       }
-      if (type === 'openchamber:render-later.updated') {
+      if (type === 'ling:render-later.updated') {
         const update = laterPagesUpdatedEventSchema.safeParse(event).data?.properties;
         if (update?.sessionID === sessionId) applyLaterPages(update.revision, sessionId, update.pages.filter((p) => p.sessionID === sessionId), true);
         return;
       }
-      if (type === 'openchamber:workflow-run') {
+      if (type === 'ling:workflow-run') {
         const run = workflowRunSchema.safeParse(properties.run).data;
         if (run?.parentSessionId !== sessionId) return;
         dispatchToolViewEvent({ type, properties: { run: machineWorkflowRun(node, run) } });
         return;
       }
-      if (type === 'openchamber:workflow-run-removed' && properties.parentSessionId === sessionId) dispatchToolViewEvent(event);
-      if ((type === 'openchamber:page-waiting' || type === 'openchamber:page-settled') && properties.sessionID === sessionId) {
+      if (type === 'ling:workflow-run-removed' && properties.parentSessionId === sessionId) dispatchToolViewEvent(event);
+      if ((type === 'ling:page-waiting' || type === 'ling:page-settled') && properties.sessionID === sessionId) {
         dispatchToolViewEvent({ type, properties: { ...properties, directory } });
       }
       if (properties.sessionId !== sessionId) return;
-      if (type === 'openchamber:file-open-request') {
+      if (type === 'ling:file-open-request') {
         const path = machinePath.safeParse(properties.path).data;
         if (path) dispatchToolViewEvent({ type, properties: { path: nodeDirectoryKey(node, path), sessionId, directory } });
       }
-      if (type === 'openchamber:plan-open-request' && typeof properties.grant === 'string') {
+      if (type === 'ling:plan-open-request' && typeof properties.grant === 'string') {
         const show = (raw: string | null) => {
           if (!signal.aborted) dispatchToolViewEvent({ type, properties: { ...properties, directory, nodePlan: { raw } } });
         };
-        void runtimeFetch(`/api/openchamber/sessions/${encodeURIComponent(sessionId)}/tool-plan`, {
+        void runtimeFetch(`/api/ling/sessions/${encodeURIComponent(sessionId)}/tool-plan`, {
           method: 'POST', directory, signal, headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ grant: properties.grant }),
         }).then(async (response) => show(response.ok ? z.object({ raw: z.string() }).parse(await response.json()).raw : null)).catch(() => show(null));
@@ -121,7 +121,7 @@ const connectToolView = (sessionId: string | null, directory: string | null) => 
       signal.addEventListener('abort', abort, { once: true });
       let cancelTimeout = afterDelay(controlStreamSilenceLimitMs(), abort);
       try {
-        const result = await runtimeFetch(`/api/openchamber/sessions/${encodeURIComponent(sessionId)}/tool-events`, {
+        const result = await runtimeFetch(`/api/ling/sessions/${encodeURIComponent(sessionId)}/tool-events`, {
           directory, query: buildControlStreamQuery(canDriveBrowserPage()), signal: attempt.signal,
           headers: { Accept: 'text/event-stream' }, credentials: 'include',
         });

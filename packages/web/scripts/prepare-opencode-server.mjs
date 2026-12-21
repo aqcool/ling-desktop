@@ -80,28 +80,28 @@ const chatCardsPlugin = (rewritten) => ({
       rewritten.add(path);
       return { contents: code.replace(start, `
           let chatCard = false;
-          if (["openchamber_render", "openchamber_secret", "openchamber_image", "openchamber_workflow"].includes(name)) {
+          if (["ling_render", "ling_secret", "ling_image", "ling_workflow"].includes(name)) {
             yield* record((items) => {
               const row = keys.get(key);
               if (row === undefined || !items[row]) return;
-              const full = name === "openchamber_render" || name === "openchamber_secret";
+              const full = name === "ling_render" || name === "ling_secret";
               const size = full ? JSON.stringify(input).length : 0;
               if (shown.chars + size > ROW_BUDGET_CHARS) return;
               shown.chars += size;
-              items[row] = { ...items[row], ...(full ? { input } : {}), metadata: { openchamberCallID: id } };
+              items[row] = { ...items[row], ...(full ? { input } : {}), metadata: { lingCallID: id } };
               chatCard = true;
             });
           }
           ${start}
-            openchamberChatCard: chatCard,`).replace(finish, `
-              if (items[row].metadata?.openchamberCallID === id) {
-                items[row] = { ...items[row], metadata: { ...metadata, openchamberCallID: id } };
+            lingChatCard: chatCard,`).replace(finish, `
+              if (items[row].metadata?.lingCallID === id) {
+                items[row] = { ...items[row], metadata: { ...metadata, lingCallID: id } };
                 return;
               }
               ${finish}`).replace(progress, `codemode: true,
             progress: (update) => chatCard ? record((items) => {
               const row = keys.get(key);
-              if (row !== undefined && items[row]) items[row] = { ...items[row], metadata: { ...update, openchamberCallID: id } };
+              if (row !== undefined && items[row]) items[row] = { ...items[row], metadata: { ...update, lingCallID: id } };
             }) : Effect.void,`) };
     });
   },
@@ -110,7 +110,7 @@ const chatCardsPlugin = (rewritten) => ({
 const worktreeReleasePlugin = (rewritten) => ({
   name: 'opencode-windows-worktrees',
   setup(build) {
-    build.onResolve({ filter: /^openchamber:windows-worktrees$/ }, () => ({ path: path.join(webRoot, 'opencode-server', 'windows-worktrees.mjs') }));
+    build.onResolve({ filter: /^ling:windows-worktrees$/ }, () => ({ path: path.join(webRoot, 'opencode-server', 'windows-worktrees.mjs') }));
     build.onLoad({ filter: /[/\\]@opencode[/\\]core[/\\]dist[/\\]instance\.js$/ }, async (args) => {
       const code = await Bun.file(args.path).text();
       const boot = 'Layer.tap(() => Effect.logInfo("location services booted",';
@@ -134,16 +134,25 @@ import { Service as OCPty } from "./pty.js";\n${code}`
     });
     build.onLoad({ filter: /[/\\]@opencode[/\\]core[/\\]dist[/\\]chunks[/\\][^/\\]+\.js$/ }, async (args) => {
       const code = await Bun.file(args.path).text();
-      const moved = 'Moved: (result) => drain(sessionID, result.at, promotable),';
-      const children = 'const children = yield* store.list({ directory: session.location.directory, parentID: session.id });';
-      if (code.includes(moved) || (code.includes('Effect.fn("SessionMove.move")') && code.includes(children))) {
+      const moved = 'Moved: (result) => drain(sessionID, result.at),';
+      const serialize = 'yield* admission.serialized(input.sessionID, Effect.gen(function* () {';
+      const committed = 'yield* bus.publishAll([first, ...cancellations.slice(1), moved]);\n          return;';
+      const poke = 'yield* execution.poke(input.sessionID);';
+      if (code.includes(moved) || code.includes('Effect.fn("SessionMove.move")')) {
         const release = 'afterWorktreeMove(Effect, bus, store, session)';
-        rewritten.add(code.includes(moved) ? 'active' : 'idle');
+        const active = code.includes(moved);
+        if (!active && ![serialize, committed, poke].every((anchor) => code.includes(anchor))) {
+          throw new Error('Cannot find OpenCode direct session move');
+        }
+        rewritten.add(active ? 'active' : 'idle');
+        const patched = active
+          ? code.replace(moved, `Moved: (result) => ${release}.pipe(Effect.andThen(() => drain(sessionID, result.at))),`)
+          : code.replace(serialize, `const movedDirectly = ${serialize}`)
+            .replace(committed, committed.replace('return;', 'return true;'))
+            .replace(poke, `${poke}\n      if (movedDirectly) yield* ${release};`);
         return {
           loader: 'js',
-          contents: `import { afterWorktreeMove } from "openchamber:windows-worktrees";\n${code}`
-            .replace(moved, `Moved: (result) => ${release}.pipe(Effect.andThen(() => drain(sessionID, result.at, promotable))),`)
-            .replace(children, `if (!admitted) yield* ${release};\n${children}`),
+          contents: `import { afterWorktreeMove } from "ling:windows-worktrees";\n${patched}`,
         };
       }
       const failure = 'function removeFailure(directory, error) {';
@@ -151,7 +160,7 @@ import { Service as OCPty } from "./pty.js";\n${code}`
         rewritten.add('failure');
         return {
           loader: 'js',
-          contents: `import { leftoverMessage } from "openchamber:windows-worktrees";\n${code}`
+          contents: `import { leftoverMessage } from "ling:windows-worktrees";\n${code}`
             .replace(failure, `${failure}\n  if (error.message === leftoverMessage) return directory + ": " + leftoverMessage;`),
         };
       }
@@ -163,7 +172,7 @@ import { Service as OCPty } from "./pty.js";\n${code}`
       rewritten.add('remove');
       return {
         loader: 'js',
-        contents: `import { windowsWorktrees } from "openchamber:windows-worktrees";\n${code}`
+        contents: `import { windowsWorktrees } from "ling:windows-worktrees";\n${code}`
           .replace(remove, `const windows = process.platform === "win32" && local ? yield* windowsWorktrees({ Effect, bus, locations, ops, changed, Worktree, processService, ChildProcess }) : undefined;\n${remove}`)
           .replace(call, `const removeCheckout = windows ? (request) => windows.remove(row, strategy, request) : (request) => strategy.remove(request);
     const removed = yield* removeCheckout({`)
@@ -185,8 +194,36 @@ const headWatchPlugin = (rewritten) => ({
       return {
         loader: 'js',
         contents: code
-          .replace(names, `${names} const headUnchanged = globalThis.__openchamberHeadGuard?.(input);`)
+          .replace(names, `${names} const headUnchanged = globalThis.__lingHeadGuard?.(input);`)
           .replace(check, 'if (file && (!names.has(file) || headUnchanged?.()))'),
+      };
+    });
+  },
+});
+
+const quietSubagentReportPlugin = (rewritten) => ({
+  name: 'opencode-quiet-subagent-report',
+  setup(build) {
+    build.onResolve({ filter: /^ling:quiet-subagent-report$/ }, () => ({ path: path.join(webRoot, 'opencode-server', 'quiet-subagent-report.mjs') }));
+    build.onLoad({ filter: /[/\\]@opencode[/\\]core[/\\]dist[/\\]chunks[/\\][^/\\]+\.js$/ }, async (args) => {
+      const code = await Bun.file(args.path).text();
+      const start = code.indexOf('const deliverReport = Effect.fnUntraced(');
+      if (start === -1) return undefined;
+      const end = code.indexOf('const settleHeldReport = ', start);
+      let body = code.slice(start, end);
+      for (const [original, next] of [
+        ['const delivered = yield* ', `const quiet = __ocTakeQuietReport({ report, join, parent: yield* deps.store.get(parentID) });
+      const delivered = yield* `],
+        ['wake: true', 'wake: !quiet'],
+        ['yield* deps.poke(parentID);', 'yield* quiet ? __ocWakeAtLimit(Effect, { report, deps }) : deps.poke(parentID);'],
+      ]) {
+        if (end === -1 || body.split(original).length !== 2) throw new Error(`Cannot find the OpenCode subagent report wake: ${original}`);
+        body = body.replace(original, next);
+      }
+      rewritten.add(args.path);
+      return {
+        loader: 'js',
+        contents: `import { takeQuietReport as __ocTakeQuietReport, wakeAtLimit as __ocWakeAtLimit } from "ling:quiet-subagent-report";\n${code.slice(0, start)}${body}${code.slice(end)}`,
       };
     });
   },
@@ -198,7 +235,7 @@ const mcpPoolCwdPlugin = (rewritten) => ({
     build.onLoad({ filter: /[/\\]@opencode[/\\]core[/\\]dist[/\\]chunks[/\\][^/\\]+\.js$/ }, async (args) => {
       let code = await Bun.file(args.path).text();
       const original = code;
-      const sharedDirectory = 'spec.target.type === "local" && spec.target.config.cwd === undefined ? (globalThis.__openchamberMcpCwd?.(spec.directory) ?? spec.directory) : spec.directory';
+      const sharedDirectory = 'spec.target.type === "local" && spec.target.config.cwd === undefined ? (globalThis.__lingMcpCwd?.(spec.directory) ?? spec.directory) : spec.directory';
       const poolAnchor = 'const open = (key, spec) => {';
       if (code.includes(poolAnchor)) {
         const start = code.indexOf(poolAnchor);
@@ -210,7 +247,7 @@ const mcpPoolCwdPlugin = (rewritten) => ({
         code = `${code.slice(0, match.index)}spec: { ...spec, directory: ${sharedDirectory} },${match[1]}${code.slice(match.index + match[0].length)}`;
         const warning = 'input.spec.target.type === "local" && input.spec.target.config.cwd === undefined && !unfixed.has(input.spec.name)';
         if (!code.includes(warning)) throw new Error('Cannot find MCP unfixed cwd warning');
-        code = code.replace(warning, `${warning} && globalThis.__openchamberIsChatDirectory?.(input.spec.directory) !== true`);
+        code = code.replace(warning, `${warning} && globalThis.__lingIsChatDirectory?.(input.spec.directory) !== true`);
       }
       const keyCwd = 'resolveCwd(spec.directory, configuredCwd)';
       if (code.includes(keyCwd)) {
@@ -224,7 +261,7 @@ const mcpPoolCwdPlugin = (rewritten) => ({
       const pooledIdx = code.indexOf(pooledLine, makeEntryIdx);
       if (pooledIdx === -1) return undefined;
       rewritten.add('defaults');
-      const pooledReplacement = 'const isChatDir = globalThis.__openchamberIsChatDirectory?.(location.directory) === true; const pooled = identity === undefined && config.protocol !== "legacy" && (config.type === "remote" ? config.pool !== false : environment.local === true && (config.pool === true || (isChatDir && config.pool !== false)));';
+      const pooledReplacement = 'const isChatDir = globalThis.__lingIsChatDirectory?.(location.directory) === true; const pooled = identity === undefined && config.protocol !== "legacy" && (config.type === "remote" ? config.pool !== false : environment.local === true && (config.pool === true || (isChatDir && config.pool !== false)));';
       return {
         loader: 'js',
         contents: `${code.slice(0, pooledIdx)}${pooledReplacement}${code.slice(pooledIdx + pooledLine.length)}`,
@@ -233,8 +270,8 @@ const mcpPoolCwdPlugin = (rewritten) => ({
   },
 });
 
-const CONVERSATION_REVERT_MARKER = 'openchamber:conversation-revert:v1';
-const STAGED_FILE_REVERT = 'openchamber:staged-file-revert';
+const CONVERSATION_REVERT_MARKER = 'ling:conversation-revert:v1';
+const STAGED_FILE_REVERT = 'ling:staged-file-revert';
 const STAGED_FILE_REVERT_DEFECT = `Symbol.for(${JSON.stringify(STAGED_FILE_REVERT)})`;
 const preserveRevertFilesPlugin = (rewritten) => ({
   name: 'opencode-preserve-revert-files',
@@ -290,7 +327,7 @@ const preserveRevertFilesPlugin = (rewritten) => ({
         rewritten.add('projector');
         return { loader: 'js', contents: code.replace(projector, (_original, label, update) => `${label}
       return Effect.gen(function* () {
-        const expected = event.metadata?.openchamberConversationRevert;
+        const expected = event.metadata?.lingConversationRevert;
         if (expected !== undefined) {
           const row = yield* db.select({ revert: ${table}.revert }).from(${table}).where(eq(${table}.id, event.data.sessionID)).get().pipe(Effect.orDie);
           const current = row?.revert;
@@ -316,7 +353,7 @@ const preserveRevertFilesPlugin = (rewritten) => ({
     if (input.files === "preserve" || input.files === "clear-conversation") {
       const clear = input.files === "clear-conversation";
       const revert = { messageID: input.messageID, partID: ${JSON.stringify(CONVERSATION_REVERT_MARKER)}, files: [] };
-      const options = { metadata: { openchamberConversationRevert: clear ? input.messageID : (input.expectedMessageID ?? null) } };
+      const options = { metadata: { lingConversationRevert: clear ? input.messageID : (input.expectedMessageID ?? null) } };
       if (clear) yield* bus.publish(${event}.Cleared, { sessionID: input.session.id }, options);
       else yield* bus.publish(${event}.Staged, { sessionID: input.session.id, revert }, options);
       return revert;
@@ -387,12 +424,12 @@ const PLUGIN_OPTIONS_EFFECT_ANCHOR = 'effect: (host) => plugin.effect({ ...host,
 const pluginOptionsPlugin = (rewritten, pluginSecretsEntry) => ({
   name: 'opencode-plugin-options',
   setup(build) {
-    build.onResolve({ filter: /^openchamber:plugin-secrets$/ }, () => ({ path: pluginSecretsEntry }));
+    build.onResolve({ filter: /^ling:plugin-secrets$/ }, () => ({ path: pluginSecretsEntry }));
     build.onLoad({ filter: /[/\\]@opencode[/\\]core[/\\]dist[/\\]chunks[/\\][^/\\]+\.js$/ }, async (args) => {
       const code = await Bun.file(args.path).text();
       if (!code.includes(PLUGIN_OPTIONS_REVISION_ANCHOR) || !code.includes(PLUGIN_OPTIONS_EFFECT_ANCHOR)) return undefined;
       const resolved = `const __ocPluginOptionsResolved = yield* Effect.promise(() => __ocResolvePluginOptions(operation.target, operation.options));\n  const __ocPluginOptions = __ocPluginOptionsResolved && __ocPluginOptionsResolved.options !== undefined ? __ocPluginOptionsResolved.options : operation.options;\n  const revision = __ocPluginOptionsResolved && __ocPluginOptionsResolved.revision !== undefined ? JSON.stringify([operation, server ? server.version : installed?.revision, __ocPluginOptionsResolved.revision]) : ${PLUGIN_OPTIONS_REVISION_EXPR};`;
-      const next = `import { resolveOpenChamberPluginOptions as __ocResolvePluginOptions } from "openchamber:plugin-secrets";\n${code}`
+      const next = `import { resolveLingPluginOptions as __ocResolvePluginOptions } from "ling:plugin-secrets";\n${code}`
         .replace(PLUGIN_OPTIONS_REVISION_ANCHOR, resolved)
         .replace(PLUGIN_OPTIONS_EFFECT_ANCHOR, 'effect: (host) => plugin.effect({ ...host, options: __ocPluginOptions })');
       if (next === code) throw new Error('Failed to rewrite OpenCode plugin option resolution');
@@ -405,7 +442,7 @@ const pluginOptionsPlugin = (rewritten, pluginSecretsEntry) => ({
 const sqliteStatementsPlugin = (rewritten) => ({
   name: 'opencode-sqlite-statements',
   setup(build) {
-    build.onResolve({ filter: /^openchamber:sqlite-statements$/ }, () => ({
+    build.onResolve({ filter: /^ling:sqlite-statements$/ }, () => ({
       path: path.join(webRoot, 'opencode-server', 'sqlite-statements.mjs'),
     }));
     build.onLoad({ filter: /[/\\]@effect[/\\]sql-sqlite-node[/\\]dist[/\\]SqliteClient\.js$/ }, async (args) => {
@@ -425,7 +462,7 @@ const sqliteStatementsPlugin = (rewritten) => ({
         .replace(cache, 'const cached = { prepare: cacheStatements(db, options.prepareCacheSize ?? 200, Duration.toMillis(prepareCacheTTL)) };')
         .replaceAll(lookup, 'prepare(sql, cached)');
       rewritten.add(args.path);
-      return { loader: 'js', contents: `import { cacheStatements } from "openchamber:sqlite-statements";\n${next}` };
+      return { loader: 'js', contents: `import { cacheStatements } from "ling:sqlite-statements";\n${next}` };
     });
   },
 });
@@ -501,6 +538,24 @@ const v1MigrationPlugin = (coreDir) => ({
   },
 });
 
+const undiciPlugin = {
+  name: 'opencode-undici',
+  setup(build) {
+    build.onResolve({ filter: /^undici(?:\/|$)/ }, (args) => ({
+      path: path.join(packageDir('undici', webRoot), args.path === 'undici' ? 'index.js' : args.path.slice('undici/'.length)),
+    }));
+  },
+};
+
+const assertUndiciNotOlder = (coreDir) => {
+  const pinned = readManifest(webRoot).dependencies?.undici;
+  const expected = readManifest(coreDir).dependencies?.undici;
+  if (!expected) throw new Error('@opencode/core no longer lists undici in dependencies');
+  if (Bun.semver.order(pinned, expected) < 0) {
+    throw new Error(`packages/web/package.json pins undici ${pinned}, older than the ${expected} @opencode/core names`);
+  }
+};
+
 const nativeLoaderPlugin = {
   name: 'opencode-native-loaders',
   setup(build) {
@@ -563,6 +618,8 @@ export const bundleOpenCodeServer = async ({
     throw new Error(`Installed @opencode/server ${serverVersion} does not match the pinned ${pinnedVersion}; run bun install.`);
   }
 
+  assertUndiciNotOlder(coreDir);
+
   const assetsDir = path.join(outputDir, 'assets');
   fs.rmSync(outputDir, { recursive: true, force: true });
   fs.mkdirSync(assetsDir, { recursive: true });
@@ -575,6 +632,7 @@ export const bundleOpenCodeServer = async ({
   const headWatches = new Set();
   const worktreeReleases = new Set();
   const chatCards = new Set();
+  const quietSubagentReports = new Set();
   const mcpPoolCwds = new Set();
   const generateLocations = new Set();
   const preserveRevertFiles = new Set();
@@ -602,12 +660,14 @@ export const bundleOpenCodeServer = async ({
       chatCardsPlugin(chatCards),
       headWatchPlugin(headWatches),
       worktreeReleasePlugin(worktreeReleases),
+      quietSubagentReportPlugin(quietSubagentReports),
       mcpPoolCwdPlugin(mcpPoolCwds),
       generateLocationPlugin(generateLocations),
       pluginOptionsPlugin(rewrittenPluginOptions, path.join(webRoot, 'opencode-server', 'plugin-secrets.mjs')),
       preserveRevertFilesPlugin(preserveRevertFiles),
       workerUrlPlugin(workerUrls),
       clientTlsHttp1Plugin(clientTlsAgents),
+      undiciPlugin,
       sqliteStatementsPlugin(sqliteClients),
       pacoteGitFallbackPlugin(pacoteGitFallbacks),
       v1MigrationPlugin(coreDir),
@@ -619,6 +679,7 @@ export const bundleOpenCodeServer = async ({
     throw new Error('Bundling the OpenCode server failed');
   }
   if (headWatches.size === 0) throw new Error('Failed to rewrite the HEAD watch');
+  if (!quietSubagentReports.size) throw new Error('Failed to hold interim subagent notes');
   if (!chatCards.size) throw new Error('Failed to bundle Code Mode chat cards');
   if (worktreeReleases.size !== 5) throw new Error('Failed to bundle Windows worktree release');
   if (preserveRevertFiles.size !== 6) throw new Error('Failed to bundle conversation-only revert staging');
@@ -672,18 +733,23 @@ const assertWebNativeDependenciesMatch = (coreDir) => {
   const webManifest = readManifest(webRoot);
   const coreManifest = readManifest(coreDir);
   for (const name of WEB_NATIVE_DEPENDENCIES) {
-    const expected = coreManifest.dependencies?.[name];
-    const actual = webManifest.dependencies?.[name];
-    if (!expected) throw new Error(`@opencode/core no longer lists ${name} in dependencies`);
-    if (actual !== expected) {
-      throw new Error(`packages/web/package.json must pin ${name} to ${expected} (matches @opencode/core), got ${actual ?? '(missing)'}`);
+    const named = coreManifest.dependencies?.[name];
+    const pinned = webManifest.dependencies?.[name];
+    if (!named) throw new Error(`@opencode/core no longer lists ${name} in dependencies`);
+    if (!pinned) throw new Error(`packages/web/package.json must list ${name} in dependencies`);
+    const bundled = readManifest(packageDir(name, coreDir)).version;
+    if (pinned !== bundled) {
+      throw new Error(`packages/web/package.json pins ${name} to ${pinned}, but the bundle takes its JavaScript from ${bundled}. Pin ${named}, which @opencode/core names, or set ${pinned} in the root package.json overrides too`);
+    }
+    if (Bun.semver.order(pinned, named) < 0) {
+      throw new Error(`The override holds ${name} at ${pinned}, older than the ${named} @opencode/core names. Remove it and pin ${named}`);
     }
   }
 };
 
 const prepareWebOpenCodeServer = async () => {
-  if (process.env.OPENCHAMBER_SKIP_BUNDLED_OPENCODE_SERVER === '1') {
-    console.log('[web] skipping bundled OpenCode server (OPENCHAMBER_SKIP_BUNDLED_OPENCODE_SERVER=1)');
+  if (process.env.LING_SKIP_BUNDLED_OPENCODE_SERVER === '1') {
+    console.log('[web] skipping bundled OpenCode server (LING_SKIP_BUNDLED_OPENCODE_SERVER=1)');
     return;
   }
   const electronCacheRoot = path.resolve(webRoot, '..', 'electron', '.cache', 'opencode-server');

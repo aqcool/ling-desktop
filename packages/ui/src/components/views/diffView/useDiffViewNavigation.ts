@@ -41,7 +41,11 @@ export function useDiffViewNavigation({
             expandStackedFile(pendingDiffFile);
             setScrollRequestNonce((value) => value + 1);
         }
-    }, [activeDiffScope, expandStackedFile, pendingDiffFile, pendingDiffScope, pendingDiffStaged, setPendingDiffFile, visible]);
+    }, [
+      activeDiffScope, expandStackedFile, pendingDiffFile, pendingDiffScope, pendingDiffStaged, setPendingDiffFile,
+      visible, pendingScrollTargetRef, setActiveDiffScope, setDisplayFile, setDisplayFileStaged,
+      setScrollRequestNonce, shouldPinAfterAlignRef,
+    ]);
 
     React.useEffect(() => {
         if (activeDiffScope === 'all') {
@@ -57,5 +61,8 @@ export function useDiffViewNavigation({
         pendingScrollTargetRef.current = normalizedTarget;
         expandStackedFile(normalizedTarget);
         setScrollRequestNonce((value) => value + 1);
-    }, [activeDiffScope, expandStackedFile, targetFilePath]);
+    }, [
+      activeDiffScope, expandStackedFile, targetFilePath, pendingScrollTargetRef, setDisplayFile,
+      setDisplayFileStaged, setScrollRequestNonce, shouldPinAfterAlignRef,
+    ]);
 }

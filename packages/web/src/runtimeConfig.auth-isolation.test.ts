@@ -84,14 +84,14 @@ describe('createConfiguredWebAPIs cross-host credential isolation on fresh modul
   test('never sends creation-time host A token or headers during module evaluation or bootstrap when reloaded on tokenless direct host B', () => {
     const { requests } = runFreshModuleGraph(`
       const win = {
-        location: { origin: 'openchamber-ui://app', search: '' },
+        location: { origin: 'ling-ui://app', search: '' },
         fetch: globalThis.fetch,
         setTimeout: globalThis.setTimeout.bind(globalThis),
         clearTimeout: globalThis.clearTimeout.bind(globalThis),
         addEventListener: () => {},
         removeEventListener: () => {},
         dispatchEvent: () => true,
-        __OPENCHAMBER_WINDOW_RUNTIME__: {
+        __LING_WINDOW_RUNTIME__: {
           localOrigin: 'http://127.0.0.1:4100',
           apiBaseUrl: 'https://host-b.example',
           clientToken: '',
@@ -103,10 +103,10 @@ describe('createConfiguredWebAPIs cross-host credential isolation on fresh modul
       };
       win.parent = win;
       for (const [key, value] of Object.entries({
-        __OPENCHAMBER_LOCAL_ORIGIN__: 'http://127.0.0.1:4100',
-        __OPENCHAMBER_API_BASE_URL__: 'http://127.0.0.1:4100',
-        __OPENCHAMBER_CLIENT_TOKEN__: 'host-a-secret-token',
-        __OPENCHAMBER_RUNTIME_HEADERS__: { 'X-Host-A': 'host-a-secret-header' },
+        __LING_LOCAL_ORIGIN__: 'http://127.0.0.1:4100',
+        __LING_API_BASE_URL__: 'http://127.0.0.1:4100',
+        __LING_CLIENT_TOKEN__: 'host-a-secret-token',
+        __LING_RUNTIME_HEADERS__: { 'X-Host-A': 'host-a-secret-header' },
       })) {
         Object.defineProperty(win, key, { value, writable: false, configurable: true, enumerable: true });
       }
@@ -133,15 +133,15 @@ describe('createConfiguredWebAPIs cross-host credential isolation on fresh modul
     const { requests, runtimeApiBaseUrl, desktopHostsGetCalls } = runFreshModuleGraph(`
       let desktopHostsGetCalls = 0;
       const win = {
-        location: { origin: 'openchamber-ui://app', search: '' },
+        location: { origin: 'ling-ui://app', search: '' },
         fetch: globalThis.fetch,
         setTimeout: globalThis.setTimeout.bind(globalThis),
         clearTimeout: globalThis.clearTimeout.bind(globalThis),
         addEventListener: () => {},
         removeEventListener: () => {},
         dispatchEvent: () => true,
-        __OPENCHAMBER_ELECTRON__: { runtime: 'electron' },
-        __OPENCHAMBER_DESKTOP__: {
+        __LING_ELECTRON__: { runtime: 'electron' },
+        __LING_DESKTOP__: {
           invoke: async (cmd) => {
             if (cmd === 'desktop_hosts_get') {
               desktopHostsGetCalls += 1;
@@ -150,7 +150,7 @@ describe('createConfiguredWebAPIs cross-host credential isolation on fresh modul
             return null;
           },
         },
-        __OPENCHAMBER_WINDOW_RUNTIME__: {
+        __LING_WINDOW_RUNTIME__: {
           localOrigin: 'http://127.0.0.1:4100',
           apiBaseUrl: 'http://127.0.0.1:4100',
           clientToken: 'relay-b-secret-token',
@@ -162,10 +162,10 @@ describe('createConfiguredWebAPIs cross-host credential isolation on fresh modul
       };
       win.parent = win;
       for (const [key, value] of Object.entries({
-        __OPENCHAMBER_LOCAL_ORIGIN__: 'http://127.0.0.1:4100',
-        __OPENCHAMBER_API_BASE_URL__: 'http://127.0.0.1:4100',
-        __OPENCHAMBER_CLIENT_TOKEN__: 'host-a-secret-token',
-        __OPENCHAMBER_RUNTIME_HEADERS__: { 'X-Host-A': 'host-a-secret-header' },
+        __LING_LOCAL_ORIGIN__: 'http://127.0.0.1:4100',
+        __LING_API_BASE_URL__: 'http://127.0.0.1:4100',
+        __LING_CLIENT_TOKEN__: 'host-a-secret-token',
+        __LING_RUNTIME_HEADERS__: { 'X-Host-A': 'host-a-secret-header' },
       })) {
         Object.defineProperty(win, key, { value, writable: false, configurable: true, enumerable: true });
       }
@@ -208,8 +208,8 @@ describe('createConfiguredWebAPIs cross-host credential isolation on fresh modul
         addEventListener: () => {},
         removeEventListener: () => {},
         dispatchEvent: () => true,
-        __OPENCHAMBER_ELECTRON__: { runtime: 'electron' },
-        __OPENCHAMBER_DESKTOP__: {
+        __LING_ELECTRON__: { runtime: 'electron' },
+        __LING_DESKTOP__: {
           invoke: (cmd) => {
             if (cmd === 'desktop_hosts_get') {
               desktopHostsGetCalls += 1;
@@ -221,13 +221,13 @@ describe('createConfiguredWebAPIs cross-host credential isolation on fresh modul
       };
       win.parent = win;
       for (const [key, value] of Object.entries({
-        __OPENCHAMBER_LOCAL_ORIGIN__: 'http://127.0.0.1:4100',
-        __OPENCHAMBER_API_BASE_URL__: 'http://127.0.0.1:4100',
-        __OPENCHAMBER_CLIENT_TOKEN__: 'paired-secret-token',
-        __OPENCHAMBER_RUNTIME_HEADERS__: { 'X-Paired': 'paired-secret' },
-        __OPENCHAMBER_RELAY_HOST_ID__: 'remote-relay',
-        __OPENCHAMBER_EXPLICIT_RUNTIME__: true,
-        __OPENCHAMBER_RUNTIME_KEY__: 'host:remote-relay',
+        __LING_LOCAL_ORIGIN__: 'http://127.0.0.1:4100',
+        __LING_API_BASE_URL__: 'http://127.0.0.1:4100',
+        __LING_CLIENT_TOKEN__: 'paired-secret-token',
+        __LING_RUNTIME_HEADERS__: { 'X-Paired': 'paired-secret' },
+        __LING_RELAY_HOST_ID__: 'remote-relay',
+        __LING_EXPLICIT_RUNTIME__: true,
+        __LING_RUNTIME_KEY__: 'host:remote-relay',
       })) {
         Object.defineProperty(win, key, { value, writable: false, configurable: true, enumerable: true });
       }
@@ -264,8 +264,8 @@ describe('createConfiguredWebAPIs cross-host credential isolation on fresh modul
         addEventListener: () => {},
         removeEventListener: () => {},
         dispatchEvent: () => true,
-        __OPENCHAMBER_ELECTRON__: { runtime: 'electron' },
-        __OPENCHAMBER_READ_RUNTIME_CONFIG__: () => ({
+        __LING_ELECTRON__: { runtime: 'electron' },
+        __LING_READ_RUNTIME_CONFIG__: () => ({
           localOrigin: 'http://127.0.0.1:4100',
           apiBaseUrl: 'http://127.0.0.1:4100',
           clientToken: 'local-token',
@@ -277,9 +277,9 @@ describe('createConfiguredWebAPIs cross-host credential isolation on fresh modul
       };
       win.parent = win;
       for (const [key, value] of Object.entries({
-        __OPENCHAMBER_LOCAL_ORIGIN__: 'http://127.0.0.1:4100',
-        __OPENCHAMBER_API_BASE_URL__: 'http://127.0.0.1:4100',
-        __OPENCHAMBER_RELAY_HOST_ID__: 'paired-host',
+        __LING_LOCAL_ORIGIN__: 'http://127.0.0.1:4100',
+        __LING_API_BASE_URL__: 'http://127.0.0.1:4100',
+        __LING_RELAY_HOST_ID__: 'paired-host',
       })) {
         Object.defineProperty(win, key, { value, writable: false, configurable: true, enumerable: true });
       }
@@ -309,11 +309,11 @@ describe('createConfiguredWebAPIs cross-host credential isolation on fresh modul
         addEventListener: () => {},
         removeEventListener: () => {},
         dispatchEvent: () => true,
-        __OPENCHAMBER_LOCAL_ORIGIN__: 'http://127.0.0.1:3901',
-        __OPENCHAMBER_API_BASE_URL__: 'https://host-a.example',
-        __OPENCHAMBER_CLIENT_TOKEN__: 'host-a-secret-token',
-        __OPENCHAMBER_DESKTOP_BOOT_OUTCOME__: { target: 'remote', status: 'ok', hostId: 'paired', url: 'https://paired.example', localAvailable: true },
-        __OPENCHAMBER_READ_RUNTIME_CONFIG__: () => ({
+        __LING_LOCAL_ORIGIN__: 'http://127.0.0.1:3901',
+        __LING_API_BASE_URL__: 'https://host-a.example',
+        __LING_CLIENT_TOKEN__: 'host-a-secret-token',
+        __LING_DESKTOP_BOOT_OUTCOME__: { target: 'remote', status: 'ok', hostId: 'paired', url: 'https://paired.example', localAvailable: true },
+        __LING_READ_RUNTIME_CONFIG__: () => ({
           localOrigin: 'http://127.0.0.1:3901',
           apiBaseUrl: '',
           clientToken: '',

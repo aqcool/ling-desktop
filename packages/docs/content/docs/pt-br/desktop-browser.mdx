@@ -24,7 +24,7 @@ A barra de endereço lembra as páginas que você abriu neste projeto e as ofere
 
 Ao lado fica **Recarregar**, junto de **Recarregar ignorando o cache**, que ignora o cache quando uma mudança teima em não aparecer, e os controles de zoom, que ampliam apenas a página.
 
-**Limpar cookies** e **Limpar cache** valem só para este painel. Sua sessão do OpenChamber e as outras janelas ficam intactas.
+**Limpar cookies** e **Limpar cache** valem só para este painel. Sua sessão do ling e as outras janelas ficam intactas.
 
 ## Anotar uma página
 
@@ -38,7 +38,7 @@ Escreva o que quer no campo que aparece ao lado da sua marcação e pressione **
 
 A página em si nunca é modificada — anotar apenas marca o que já está lá. `Esc` cancela e fecha a barra.
 
-Com o ditado ativado (**Configurações → OpenChamber → Voz**), o campo tem um botão de microfone: fale, pressione a marca de seleção e suas palavras entram onde está o cursor. O atalho de ditado também funciona ali quando é uma única combinação de teclas que termina em uma letra ou um dígito, como o padrão. `Esc` durante uma gravação para só a gravação, e Enter a conclui e depois anexa.
+Com o ditado ativado (**Configurações → ling → Voz**), o campo tem um botão de microfone: fale, pressione a marca de seleção e suas palavras entram onde está o cursor. O atalho de ditado também funciona ali quando é uma única combinação de teclas que termina em uma letra ou um dígito, como o padrão. `Esc` durante uma gravação para só a gravação, e Enter a conclui e depois anexa.
 
 PDFs também podem ser anotados, com **Região** e **Desenhar**. O PDF continua rolando enquanto você o marca.
 
@@ -46,17 +46,17 @@ PDFs também podem ser anotados, com **Região** e **Desenhar**. O PDF continua 
 
 O agente pode usar o painel do navegador sozinho — abrir uma página, ler o que há nela (incluindo frames incorporados), clicar, passar o mouse por cima, digitar e pressionar teclas, arrastar, rolar, responder aos alertas e confirmações da página, anexar arquivos a um campo de upload e alternar entre layout móvel, de tablet e de desktop — para conferir o próprio trabalho em vez de pedir isso a você. Você vê acontecendo no painel.
 
-O agente não pode executar código arbitrário na página. O navegador guarda seus logins reais, então ele fica limitado às ações acima. Os arquivos que ele anexa a um campo de upload vêm apenas da pasta do projeto e da pasta temporária do OpenCode. As páginas que o próprio agente abre usam um perfil de navegador próprio, sem seus logins; o que você ou o agente entrarem ali fica para o agente. Para essas abas usarem seus logins, ative **Abas do agente usam meus logins** na ferramenta OpenChamber Web em **Configurações → Geral → Ferramentas do OpenChamber**.
+O agente não pode executar código arbitrário na página. O navegador guarda seus logins reais, então ele fica limitado às ações acima. Os arquivos que ele anexa a um campo de upload vêm apenas da pasta do projeto e da pasta temporária do OpenCode. As páginas que o próprio agente abre usam um perfil de navegador próprio, sem seus logins; o que você ou o agente entrarem ali fica para o agente. Para essas abas usarem seus logins, ative **Abas do agente usam meus logins** na ferramenta ling Web em **Configurações → Geral → Ferramentas do ling**.
 
-Ele também pode salvar uma imagem do que está vendo em `.openchamber/screenshots/` no seu projeto e mostrá-la na resposta. É isso que torna possível um antes e depois, e o arquivo continua lá para anexar a um pull request.
+Ele também pode salvar uma imagem do que está vendo em `.ling/screenshots/` no seu projeto e mostrá-la na resposta. É isso que torna possível um antes e depois, e o arquivo continua lá para anexar a um pull request.
 
-As ações do navegador são a **ferramenta OpenChamber Web**, que pode ser ligada e desligada por conta própria em **Configurações → Geral → Ferramentas do OpenChamber**.
+As ações do navegador são a **ferramenta ling Web**, que pode ser ligada e desligada por conta própria em **Configurações → Geral → Ferramentas do ling**.
 
 Isso exige o aplicativo de desktop: uma página exibida numa aba do navegador não pode ser controlada.
 
 ### Provedor do navegador
 
-Uma extensão pode substituir o aplicativo de desktop aqui. Uma que declare um provedor de navegador executa seu próprio navegador no servidor do OpenChamber e responde às mesmas ações, então um agente pode navegar sem nenhum aplicativo de desktop aberto, por exemplo num servidor remoto. Escolha-a em **Configurações → Geral → Ferramentas do OpenChamber → Provedor do navegador**; sem uma extensão assim instalada, a lista mostra apenas "OpenChamber Web" e fica desativada. A escolha vale a partir da próxima ação de navegador. Se essa extensão for pausada ou removida, o OpenChamber Web volta a ser usado e um aviso informa você. Autores de extensões: veja `GUEST_SERVICES.md` no pacote do SDK.
+Uma extensão pode substituir o aplicativo de desktop aqui. Uma que declare um provedor de navegador executa seu próprio navegador no servidor do ling e responde às mesmas ações, então um agente pode navegar sem nenhum aplicativo de desktop aberto, por exemplo num servidor remoto. Escolha-a em **Configurações → Geral → Ferramentas do ling → Provedor do navegador**; sem uma extensão assim instalada, a lista mostra apenas "ling Web" e fica desativada. A escolha vale a partir da próxima ação de navegador. Se essa extensão for pausada ou removida, o ling Web volta a ser usado e um aviso informa você. Autores de extensões: veja `GUEST_SERVICES.md` no pacote do SDK.
 
 ## Tamanho e aparência
 

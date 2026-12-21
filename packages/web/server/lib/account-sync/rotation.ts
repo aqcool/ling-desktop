@@ -18,7 +18,7 @@ import {
   toBase64Url,
   type Compression,
   type SyncItem,
-} from '@openchamber/account-core';
+} from '@ling/account-core';
 
 import type { SyncTransport } from './contracts.js';
 import { LIMITS } from './push.js';

@@ -29,9 +29,9 @@ export const createFeatureFolderWatches = () => {
     const { fsPromises, path, customThemesDir } = dependencies;
     themeWatch = customThemesDir ? createThemeFolderWatch({
       fsPromises, path, themesDir: customThemesDir,
-      onChange: () => announceChange('openchamber:themes-changed'),
+      onChange: () => announceChange('ling:themes-changed'),
     }) : null;
-    unsubscribeTakenIn = dependencies.settingsRuntime.subscribeSettingsChanges((change) => announceChange('openchamber:settings-changed', change));
+    unsubscribeTakenIn = dependencies.settingsRuntime.subscribeSettingsChanges((change) => announceChange('ling:settings-changed', change));
     const next = dependencies.settingsRuntime.watchSettingsFiles({
       onChange: async (properties) => {
         await dependencies.settingsRuntime.reconcileExternalSettings(properties);

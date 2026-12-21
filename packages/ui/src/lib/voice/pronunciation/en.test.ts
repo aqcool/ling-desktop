@@ -25,7 +25,7 @@ test('uses native letter names and leaves unfamiliar words alone', () => {
     expect([en, de, nl, sv].map(p => p.term('CPU'))).toEqual(['cee pee you', 'ze pe u', 'cee pee uu', 'se pe u']);
     for (const p of [en, de, nl, sv]) {
         expect(p.term('M')).toBeDefined();
-        expect(p.term('OpenChamber')).toBe('Open Chamber');
+        expect(p.term('Ling')).toBe('Open Chamber');
         expect(p.term('ONNX')?.toLowerCase()).toBe('onyx');
         expect(p.term('ABCDEFG')).toBeUndefined();
         expect(p.term('constructor')).toBeUndefined();

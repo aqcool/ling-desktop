@@ -19,7 +19,7 @@ Add-Type -TypeDefinition @'
 using System;
 using System.Runtime.InteropServices;
 
-public static class OpenChamberProcess {
+public static class LingProcess {
     [DllImport("kernel32.dll", SetLastError=true)]
     static extern IntPtr OpenProcess(uint access, bool inherit, int pid);
     [DllImport("kernel32.dll")]
@@ -96,7 +96,7 @@ public static class OpenChamberProcess {
 
 const run = async (pid: number, owner: number, identity: string, ownerIdentity: string, signal?: AbortSignal) => {
   if (!validPid(pid) || !validPid(owner) || pid === owner || signal?.aborted) return 'unknown';
-  const command = `${helper}\n[OpenChamberProcess]::Run(${pid}, ${owner}, '${identity}', '${ownerIdentity}')`;
+  const command = `${helper}\n[LingProcess]::Run(${pid}, ${owner}, '${identity}', '${ownerIdentity}')`;
   try {
     const root = process.env.SystemRoot;
     if (!root || !path.win32.isAbsolute(root)) return 'unknown';

@@ -1,4 +1,4 @@
-import { type OpenchamberNotification } from "@/lib/opencode/events"
+import { type LingNotification } from "@/lib/opencode/events"
 import { toast } from "@/components/ui"
 import { openSessionFromToast } from "./session-navigation"
 import { getRuntimeKey } from "@/lib/runtime-switch"
@@ -12,7 +12,7 @@ export const isUiFocused = (): boolean => (
 
 export const isUiAway = (): boolean => "document" in globalThis && !isUiFocused()
 
-export const handleUiNotificationEvent = (notification: OpenchamberNotification, fallbackDirectory: string): void => {
+export const handleUiNotificationEvent = (notification: LingNotification, fallbackDirectory: string): void => {
   const kind = trimmedOrUndefined(notification.kind)
   const sessionId = trimmedOrUndefined(notification.sessionId)
   const messageId = trimmedOrUndefined(notification.messageId)

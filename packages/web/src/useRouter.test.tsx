@@ -2,9 +2,9 @@
 import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterAll, afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { useRouter } from '@openchamber/ui/hooks/useRouter';
-import { navigateFromNotification } from '@openchamber/ui/lib/router/notificationNavigation';
-import { useSessionUIStore } from '@openchamber/ui/sync/session-ui-store';
+import { useRouter } from '@ling/ui/hooks/useRouter';
+import { navigateFromNotification } from '@ling/ui/lib/router/notificationNavigation';
+import { useSessionUIStore } from '@ling/ui/sync/session-ui-store';
 
 const { loadSessions } = vi.hoisted(() => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
@@ -13,12 +13,12 @@ const { loadSessions } = vi.hoisted(() => {
   return { loadSessions: vi.fn() };
 });
 
-vi.mock('@openchamber/ui/stores/useGlobalSessionsStore', () => ({
+vi.mock('@ling/ui/stores/useGlobalSessionsStore', () => ({
   ensureGlobalSessionsLoaded: loadSessions,
   resolveGlobalSessionDirectory: (session: { directory: string }) => session.directory,
   useGlobalSessionsStore: { getState: () => ({ entityById: new Map() }) },
 }));
-vi.mock('@openchamber/ui/sync/session-ui-store', async () => {
+vi.mock('@ling/ui/sync/session-ui-store', async () => {
   const { create } = await import('zustand');
   let navigationRevision = 0;
   return {
@@ -34,7 +34,7 @@ vi.mock('@openchamber/ui/sync/session-ui-store', async () => {
     })),
   };
 });
-vi.mock('@openchamber/ui/stores/useUIStore', async () => {
+vi.mock('@ling/ui/stores/useUIStore', async () => {
   const { create } = await import('zustand');
   return {
     useUIStore: create((set) => ({
@@ -46,7 +46,7 @@ vi.mock('@openchamber/ui/stores/useUIStore', async () => {
     })),
   };
 });
-vi.mock('@openchamber/ui/lib/settings/metadata', () => ({ resolveSettingsSlug: (slug: string) => slug }));
+vi.mock('@ling/ui/lib/settings/metadata', () => ({ resolveSettingsSlug: (slug: string) => slug }));
 
 let root: Root;
 let host: HTMLDivElement;

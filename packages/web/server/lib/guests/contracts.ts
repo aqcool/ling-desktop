@@ -1,22 +1,22 @@
-import type { AttachMode, GuestCapability, GuestIconPack, OpenChamberManifest, PublicSocketBinding } from '@openchamber/sdk';
+import type { AttachMode, GuestCapability, GuestIconPack, LingManifest, PublicSocketBinding } from '@ling/sdk';
 import type { GitOrigin } from './persist.js';
 
 export type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
 export type JsonObject = { [key: string]: JsonValue };
 
-export type GuestPackage = Partial<Omit<OpenChamberManifest['contributes'], 'panel' | 'background' | 'page' | 'attach' | 'statusSection' | 'iconPacks'>> & {
+export type GuestPackage = Partial<Omit<LingManifest['contributes'], 'panel' | 'background' | 'page' | 'attach' | 'statusSection' | 'iconPacks'>> & {
   id: string;
   name: string;
   icon: string;
   packageRoot: string;
   iconPacks?: GuestIconPack[];
   entry?: string;
-  entryDock?: NonNullable<OpenChamberManifest['contributes']['panel']['dock']>;
+  entryDock?: NonNullable<LingManifest['contributes']['panel']['dock']>;
   entrySize?: number;
   entryMobile?: true;
   backgroundEntry?: string;
   version?: string;
-  engines?: OpenChamberManifest['engines'];
+  engines?: LingManifest['engines'];
   attach?: AttachMode;
   attachEntry?: string;
   pageEntry?: string;

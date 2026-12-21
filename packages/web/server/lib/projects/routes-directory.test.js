@@ -30,14 +30,14 @@ const missingThenValid = (directory) => {
   });
 };
 
-describe('OpenChamber project directory route', () => {
+describe('Ling project directory route', () => {
   it('creates and activates a requested project outside the active workspace', async () => {
     const { app, dependencies } = createApp({
       validateDirectoryPath: missingThenValid('/projects/testing-one'),
     });
 
     const response = await request(app)
-      .post('/api/openchamber/directory')
+      .post('/api/ling/directory')
       .send({ path: '/projects/testing-one', create: true })
       .expect(200);
 
@@ -60,7 +60,7 @@ describe('OpenChamber project directory route', () => {
     const { app, dependencies } = createApp();
 
     await request(app)
-      .post('/api/openchamber/directory')
+      .post('/api/ling/directory')
       .send({ path: '/projects/existing', create: true })
       .expect(200);
 
@@ -74,7 +74,7 @@ describe('OpenChamber project directory route', () => {
     });
 
     const response = await request(app)
-      .post('/api/openchamber/directory')
+      .post('/api/ling/directory')
       .send({ path: '/spaces/a1b2c3d4e5f6/repo', create: true })
       .expect(400);
 
@@ -89,7 +89,7 @@ describe('OpenChamber project directory route', () => {
     });
 
     await request(app)
-      .post('/api/openchamber/directory')
+      .post('/api/ling/directory')
       .send({ path: '~/project', create: true })
       .expect(200);
 
@@ -101,7 +101,7 @@ describe('OpenChamber project directory route', () => {
     const { app, dependencies } = createApp();
 
     await request(app)
-      .post('/api/openchamber/directory')
+      .post('/api/ling/directory')
       .send({ path: '/projects/existing' })
       .expect(200);
 
@@ -110,7 +110,7 @@ describe('OpenChamber project directory route', () => {
 
   it.each([false, 'true', 1, null, {}, []].map((create) => [create]))('creates nothing for a non-literal create value: %j', async (create) => {
     const { app, dependencies } = createApp();
-    await request(app).post('/api/openchamber/directory')
+    await request(app).post('/api/ling/directory')
       .send({ path: '/projects/existing', create }).expect(200);
     expect(dependencies.fsPromises.mkdir).not.toHaveBeenCalled();
   });
@@ -128,7 +128,7 @@ describe('OpenChamber project directory route', () => {
     app.use((error, _req, res, _next) => res.status(500).json({ error: error.message }));
     const log = vi.spyOn(console, 'error').mockImplementation(() => {});
     try {
-      const response = await request(app).post('/api/openchamber/directory')
+      const response = await request(app).post('/api/ling/directory')
         .send({ path: '/projects/new' }).expect(500);
       expect(response.body).toEqual({ error: expected });
     } finally {
@@ -144,7 +144,7 @@ describe('OpenChamber project directory route', () => {
     });
 
     const response = await request(app)
-      .post('/api/openchamber/directory')
+      .post('/api/ling/directory')
       .send({ path: ' /projects/existing ' })
       .expect(200);
 
@@ -158,7 +158,7 @@ describe('OpenChamber project directory route', () => {
 
   it.each([{}, { path: '' }, { path: '  ' }, { path: 42 }])('refuses an invalid path without side effects: %j', async (body) => {
     const { app, dependencies } = createApp();
-    await request(app).post('/api/openchamber/directory').send(body).expect(400);
+    await request(app).post('/api/ling/directory').send(body).expect(400);
     expect(dependencies.fsPromises.mkdir).not.toHaveBeenCalled();
     expect(dependencies.validateDirectoryPath).not.toHaveBeenCalled();
     expect(dependencies.persistSettings).not.toHaveBeenCalled();
@@ -169,7 +169,7 @@ describe('OpenChamber project directory route', () => {
       validateDirectoryPath: vi.fn(async () => ({ ok: false, error: 'Directory not found' })),
     });
     const response = await request(app)
-      .post('/api/openchamber/directory')
+      .post('/api/ling/directory')
       .send({ path: '/projects/missing' })
       .expect(400);
     expect(response.body).toEqual({ error: 'Directory not found' });
@@ -184,7 +184,7 @@ describe('OpenChamber project directory route', () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => {});
     try {
       const response = await request(app)
-        .post('/api/openchamber/directory')
+        .post('/api/ling/directory')
         .send({ path: '/projects/new', create: true })
         .expect(500);
       expect(response.body).toEqual({ error: 'Settings write failed' });

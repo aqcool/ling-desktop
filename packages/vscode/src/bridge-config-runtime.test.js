@@ -17,7 +17,7 @@ mock.module('vscode', () => ({
 // the bridge writes agents, commands and plugins there, and a built-in agent
 // such as `build` is materialised as a user-level file. Nothing here may touch
 // the real ~/.config/opencode.
-const scratchConfigRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-vscode-bridge-config-'));
+const scratchConfigRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-vscode-bridge-config-'));
 process.env.XDG_CONFIG_HOME = path.join(scratchConfigRoot, 'xdg');
 process.env.OPENCODE_CONFIG_DIR = '';
 
@@ -104,7 +104,7 @@ describe('VS Code config bridge plugin parity', () => {
   });
 
   test('keeps custom relative targets when the global config is a symlink alias', async () => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-vscode-plugin-alias-'));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-vscode-plugin-alias-'));
     const globalDir = path.join(process.env.XDG_CONFIG_HOME, 'opencode');
     tempRoots.push(root, globalDir);
     const configPath = path.join(root, 'opencode.json');
@@ -129,7 +129,7 @@ describe('VS Code config bridge plugin parity', () => {
   });
 
   test('explicit config reload restarts OpenCode', async () => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-vscode-reload-'));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-vscode-reload-'));
     tempRoots.push(root);
     const ctx = createCtx(root);
 
@@ -148,7 +148,7 @@ describe('VS Code config bridge plugin parity', () => {
   });
 
   test('removes agent fields when update payload sends null', async () => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-vscode-agent-null-'));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-vscode-agent-null-'));
     tempRoots.push(root);
     const ctx = createCtx(root);
     const configDir = path.join(root, '.opencode');
@@ -186,7 +186,7 @@ describe('VS Code config bridge plugin parity', () => {
   });
 
   test('creates, lists, updates, and deletes project plugin entries', async () => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-vscode-plugins-'));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-vscode-plugins-'));
     tempRoots.push(root);
     const ctx = createCtx(root);
 
@@ -250,7 +250,7 @@ describe('VS Code config bridge plugin parity', () => {
   });
 
   test('creates and reads project plugin files', async () => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-vscode-plugin-files-'));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-vscode-plugin-files-'));
     tempRoots.push(root);
     const ctx = createCtx(root);
 
@@ -284,7 +284,7 @@ describe('VS Code config bridge plugin parity', () => {
   });
 
   test('updates and deletes user plugin entries from OPENCODE_CONFIG source', async () => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-vscode-custom-config-'));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-vscode-custom-config-'));
     tempRoots.push(root);
     const configDir = path.join(root, 'custom-config');
     const configPath = path.join(configDir, 'opencode.json');
@@ -335,7 +335,7 @@ describe('VS Code config bridge plugin parity', () => {
   });
 
   test('lists the global config and plugins folder when OPENCODE_CONFIG names a missing file', async () => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-vscode-missing-custom-'));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-vscode-missing-custom-'));
     tempRoots.push(root);
     const globalDir = path.join(process.env.XDG_CONFIG_HOME, 'opencode');
     const globalConfigPath = path.join(globalDir, 'opencode.json');
@@ -361,7 +361,7 @@ describe('VS Code config bridge plugin parity', () => {
   });
 
   test('writes user plugin files to the global plugins folder when OPENCODE_CONFIG is set', async () => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-vscode-custom-files-'));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-vscode-custom-files-'));
     tempRoots.push(root);
     const configDir = path.join(root, 'custom-config');
     const configPath = path.join(configDir, 'opencode.json');
@@ -393,7 +393,7 @@ describe('VS Code config bridge plugin parity', () => {
   // lands: there is no restart to defer and no restart that can fail. The
   // mutation just reports where it wrote.
   test('creates an MCP server under mcp.servers without restarting OpenCode', async () => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-vscode-mcp-create-'));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-vscode-mcp-create-'));
     tempRoots.push(root);
     const ctx = createCtx(root, async () => {
       throw new Error('restart failed');
@@ -431,7 +431,7 @@ describe('VS Code config bridge plugin parity', () => {
 });
 
 test('switching on a disabled MCP command needs approval before the configuration is written', async () => {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-vscode-mcp-trust-')));
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ling-vscode-mcp-trust-')));
   tempRoots.push(root);
   fs.writeFileSync(path.join(root, 'opencode.json'), JSON.stringify({
     mcp: { servers: { probe: { type: 'local', command: ['fixture'], disabled: true } } },
@@ -452,7 +452,7 @@ test('switching on a disabled MCP command needs approval before the configuratio
 });
 
 test('a project server created through the bridge switches off and on without a prompt', async () => {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-vscode-mcp-own-')));
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ling-vscode-mcp-own-')));
   tempRoots.push(root);
   const trust = createOpenCodeTrust({ storePath: path.join(root, 'trust.json'), homeDirectory: path.join(root, 'home') });
   const write = (method, body) => {
@@ -467,7 +467,7 @@ test('a project server created through the bridge switches off and on without a 
 });
 
 test('skill deletion refuses missing locations and a different active project', async () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-vscode-skill-target-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-vscode-skill-target-'));
   tempRoots.push(root);
   const folder = path.join(root, '.opencode', 'skills', path.basename(root));
   fs.mkdirSync(folder, { recursive: true });
@@ -501,7 +501,7 @@ describe('skills catalog bridge', () => {
   // A local bare repository stands in for github.com/acme/skills, and a `git`
   // wrapper first on PATH records every Git command the scan runs.
   const createCatalogFixture = (files = { ...skillFile('skills/alpha'), ...skillFile('skills/beta'), ...skillFile('plugins/bundle/skills/gamma') }, links = {}) => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-vscode-skills-catalog-'));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-vscode-skills-catalog-'));
     tempRoots.push(root);
     const realGit = execFileSync('sh', ['-c', 'command -v git'], { encoding: 'utf8' }).trim();
     const runGit = (cwd, ...args) => execFileSync(realGit, ['-c', 'user.name=lab', '-c', 'user.email=lab@example.com', ...args], { cwd, stdio: 'pipe' });
@@ -529,7 +529,7 @@ describe('skills catalog bridge', () => {
     setEnv('GIT_CONFIG_COUNT', '1');
     setEnv('GIT_CONFIG_KEY_0', `url.${new URL(`file://${path.join(root, 'remote')}/`).href}.insteadOf`);
     setEnv('GIT_CONFIG_VALUE_0', 'https://github.com/');
-    setEnv('OPENCHAMBER_DATA_DIR', path.join(root, 'data'));
+    setEnv('LING_DATA_DIR', path.join(root, 'data'));
 
     const gitCommands = () => (fs.existsSync(log) ? fs.readFileSync(log, 'utf8').split('\n').filter(Boolean) : []);
     return { root, gitCommands };
@@ -572,7 +572,7 @@ describe('skills catalog bridge', () => {
   });
 
   test.if(path.sep === '\\')('leaves out a listed folder whose name holds a backslash, which Windows would read as a way out of the clone', async () => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-vscode-skills-escape-'));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-vscode-skills-escape-'));
     tempRoots.push(root);
     fs.mkdirSync(path.join(root, 'outside'));
     fs.writeFileSync(path.join(root, 'outside', 'SKILL.md'), '---\nname: outside\ndescription: Outside\n---\n');
@@ -645,7 +645,7 @@ describe('skills catalog bridge', () => {
     });
 
     test('offers to install the skills the installer accepts, POSIX names included, and never shows what a SKILL.md link points to', async () => {
-      const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-vscode-skills-outside-'));
+      const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-vscode-skills-outside-'));
       tempRoots.push(outside);
       fs.writeFileSync(path.join(outside, 'SKILL.md'), '---\nname: linked\ndescription: Outside secret\n---\n');
       createCatalogFixture({ ...namedFolders, ...skillFile('dir\\name/five'), ...skillFile('withlink') }, { 'linked/SKILL.md': path.join(outside, 'SKILL.md'), 'withlink/notes.md': '/etc/hosts' });
@@ -986,7 +986,7 @@ describe('skills catalog bridge', () => {
     });
 
     test('skips a selection through a linked folder and keeps the installed skill of that name', async () => {
-      const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-vscode-skills-outside-'));
+      const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-vscode-skills-outside-'));
       tempRoots.push(outside);
       fs.mkdirSync(path.join(outside, 'evil'));
       fs.writeFileSync(path.join(outside, 'evil', 'SKILL.md'), '---\nname: evil\ndescription: Outside\n---\n');

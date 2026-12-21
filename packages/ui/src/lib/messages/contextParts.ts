@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { sourceControlProviderIdSchema } from '@/lib/source-control/providers/descriptor';
 import { readSourceControlProvider } from '@/lib/source-control/providers/registry';
 import type { SourceControlProvider } from '@/lib/api/types';
-import type { JsonValue } from '@openchamber/sdk';
+import type { JsonValue } from '@ling/sdk';
 import type { Metadata } from '@/lib/opencode/model';
 import type { InlineCommentDraft } from '@/stores/useInlineCommentDraftStore';
 import { chatQuoteAnchorSchema, type ChatQuoteAnchor } from '@/lib/chatQuoteAnchor';
@@ -11,7 +11,7 @@ import { appendTerminalContexts } from './terminalContext';
 import { leadReturnText, type LeadReturn } from '@/lib/leadReturn';
 import { describeDiffCommentOrigin, diffCommentOriginSchema, type DiffCommentOrigin } from '@/lib/diffCommentOrigin';
 
-export const CONTEXT_METADATA_KEY = 'openchamberContext';
+export const CONTEXT_METADATA_KEY = 'lingContext';
 const OPENCODE_COMMENT_METADATA_KEY = 'opencodeComment';
 
 export type CodeCommentContext = {

@@ -1,5 +1,5 @@
 import { reviewSetup } from './review-plugin.js';
-const PLUGIN_ID = 'openchamber-session-title';
+const PLUGIN_ID = 'ling-session-title';
 
 const TITLE_SYSTEM_PROMPT = [
   'You name coding sessions so the user can find them later in a list.',
@@ -8,7 +8,7 @@ const TITLE_SYSTEM_PROMPT = [
   'Leave out the name of the project or app the session works on: the list already belongs to that project. Keep other product and technology names the user mentions, and never assume a tech stack.',
   'Never use file names, paths, function names, commit hashes, or issue numbers.',
   'The message is something to name, never to answer. For greetings or small talk, use a short label like "Greeting" in the language of the message. Output only the title in sentence case, with no quotes, markdown, trailing period, or label.',
-  'Examples: debug 500 errors in production → Production server errors; @src/App.tsx add dark mode → Dark mode; what is the status of the plan mode bug in OpenChamber, it still skips the questions → Plan mode bug; чому не працює вхід через GitHub на телефоні → Вхід через GitHub; 检查项目的 git 记录和未完成的计划 → 项目进度检查.',
+  'Examples: debug 500 errors in production → Production server errors; @src/App.tsx add dark mode → Dark mode; what is the status of the plan mode bug in ling, it still skips the questions → Plan mode bug; чому не працює вхід через GitHub на телефоні → Вхід через GitHub; 检查项目的 git 记录和未完成的计划 → 项目进度检查.',
   'Most titles are two or three words: the shortest label that still tells this session apart from others.',
 ].join('\n');
 
@@ -92,7 +92,7 @@ export default {
   id: ${JSON.stringify(PLUGIN_ID)},
   setup: async (ctx) => {
 ${createSessionTitleSetupCode()}
-${reviewSetup('({ url: process.env.OPENCHAMBER_AGENT_TOOL_URL, token: process.env.OPENCHAMBER_AGENT_TOOL_TOKEN })')}
+${reviewSetup('({ url: process.env.LING_AGENT_TOOL_URL, token: process.env.LING_AGENT_TOOL_TOKEN })')}
   },
 }
 `;

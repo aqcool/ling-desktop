@@ -13,7 +13,7 @@ export const guardEnv = (logFile) => ({
   ...proxies,
   no_proxy: LOCAL_HOSTS,
   NO_PROXY: LOCAL_HOSTS,
-  OPENCHAMBER_VERIFY_GUARD_LOG: logFile,
+  LING_VERIFY_GUARD_LOG: logFile,
   NODE_OPTIONS: `--require="${PRELOAD}"`,
   BUN_OPTIONS: `--no-env-file --preload=${PRELOAD}`,
 })

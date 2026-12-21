@@ -283,7 +283,7 @@ export async function installSkillsFromRepository({
   }
 
   void removeStaleCatalogFolders();
-  const tempBase = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'openchamber-skills-install-'));
+  const tempBase = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'ling-skills-install-'));
 
   try {
     const cloned = commit

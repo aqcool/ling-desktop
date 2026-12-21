@@ -18,7 +18,7 @@ import type { SocketTarget, UpstreamSocket } from './upstream-socket.js';
 
 export const TERMINAL_SOCKET_PATH = '/api/terminal/ws';
 export const NODE_SOCKET_PATHS = Object.freeze([TERMINAL_SOCKET_PATH, DEV_TUNNEL_PATH]);
-export const CLAIMED_SOCKET_PATH = '/api/openchamber/nodes/socket';
+export const CLAIMED_SOCKET_PATH = '/api/ling/nodes/socket';
 
 const WEBSOCKET_KEY = /^[+/0-9A-Za-z]{22}==$/;
 const WEBSOCKET_VERSIONS = new Set(['8', '13']);

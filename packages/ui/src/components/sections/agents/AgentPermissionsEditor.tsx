@@ -29,7 +29,7 @@ import {
 import {
   BUILTIN_ACTIONS,
   EFFECTS,
-  OPENCHAMBER_ACTIONS,
+  LING_ACTIONS,
   cloneModel,
   effectiveEffect,
   emptyModel,
@@ -159,7 +159,7 @@ export const AgentPermissionsEditor: React.FC<AgentPermissionsEditorProps> = ({
     [mcpServers],
   );
   const toolKeys = React.useMemo(() => {
-    const keys: string[] = [...BUILTIN_ACTIONS, ...OPENCHAMBER_ACTIONS];
+    const keys: string[] = [...BUILTIN_ACTIONS, ...LING_ACTIONS];
     const mcp = new Set(mcpKeys.map((entry) => entry.key));
     for (const key of Object.keys(model.keys)) {
       if (!keys.includes(key) && !mcp.has(key)) keys.push(key);

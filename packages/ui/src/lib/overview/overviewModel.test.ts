@@ -25,7 +25,7 @@ const session = (id: string, time: Partial<Session['time']> = {}, extra: Partial
   ...extra,
 });
 
-const inWork = (extra: Record<string, Metadata[string]> = {}): Metadata => ({ openchamber: { work: { state: 'open', openedAt: 1 }, ...extra } });
+const inWork = (extra: Record<string, Metadata[string]> = {}): Metadata => ({ ling: { work: { state: 'open', openedAt: 1 }, ...extra } });
 
 const facts = (value: Session, extra: Partial<OverviewSessionFacts> = {}): OverviewSessionFacts => ({
   session: value, activity: null, blocking: null, prs: [], prsPending: false, issues: [], worktreeDirty: null, ...extra,
@@ -56,7 +56,7 @@ describe('classifyOverviewSession', () => {
   test('subagents, archived sessions and side questions have no row', () => {
     expect(classifyOverviewSession(facts(session('a', {}, { parentID: 'p' }), { blocking: 'permission' }), on)).toBeNull();
     expect(classifyOverviewSession(facts(session('a', { archived: 1 }), { activity: 'running' }), on)).toBeNull();
-    expect(classifyOverviewSession(facts(session('a', {}, { metadata: { openchamber: { kind: 'btw' } } }), { activity: 'running' }), on)).toBeNull();
+    expect(classifyOverviewSession(facts(session('a', {}, { metadata: { ling: { kind: 'btw' } } }), { activity: 'running' }), on)).toBeNull();
   });
 
   test('with In work on, an unread end counts only for sessions in work', () => {
@@ -75,7 +75,7 @@ describe('classifyOverviewSession', () => {
   });
 
   test('a failed scheduled run waits on the user; a successful one does not', () => {
-    const scheduled = { metadata: { openchamber: { kind: 'scheduled' } } };
+    const scheduled = { metadata: { ling: { kind: 'scheduled' } } };
     expect(classifyOverviewSession(facts(session('a', { idle: NOW }, { ...scheduled, outcome: 'failed' })), on))
       .toMatchObject({ section: 'waiting', reason: 'error' });
     expect(classifyOverviewSession(facts(session('a', { idle: NOW }, { ...scheduled, outcome: 'succeeded' })), on)).toBeNull();

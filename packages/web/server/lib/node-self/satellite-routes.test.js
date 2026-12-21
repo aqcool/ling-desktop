@@ -2,7 +2,7 @@ import express from 'express';
 import request from 'supertest';
 import { describe, expect, it, vi } from 'vitest';
 
-import { OpenChamberControlError } from '../openchamber-control/error.js';
+import { LingControlError } from '../ling-control/error.js';
 import { registerSatelliteRoutes } from './satellite-routes.js';
 
 const HUB = { hub: 'hub-server-id-0000000000', hubLabel: 'Laptop' };
@@ -22,7 +22,7 @@ const createApp = ({ filesBlocked = false, projectRoot = true, checkout = null }
     isProjectRoot: async () => projectRoot,
     startSessionWorktree: async (directory) => {
       if (!checkout || !directory.startsWith(checkout)) return null;
-      if (directory.endsWith('/broken')) throw new OpenChamberControlError('The project could not be fetched', 409);
+      if (directory.endsWith('/broken')) throw new LingControlError('The project could not be fetched', 409);
       return '/home/me/worktrees/app/work-1';
     },
   });
@@ -37,12 +37,12 @@ describe('satellite routes on a machine', () => {
     const { app, satellites } = createApp();
     const body = { projects: [{ identity: 'github.com/acme/app', cloneUrl: 'https://github.com/acme/app.git' }] };
 
-    await request(app).put('/api/openchamber/node/satellite/projects').send(body).expect(403);
-    const accepted = await asHub(request(app).put('/api/openchamber/node/satellite/projects')).send(body).expect(200);
+    await request(app).put('/api/ling/node/satellite/projects').send(body).expect(403);
+    const accepted = await asHub(request(app).put('/api/ling/node/satellite/projects')).send(body).expect(200);
     expect(accepted.body.satellite).toEqual([{ identity: 'github.com/acme/app', directory: null, state: 'cloning', fetchedAt: null, error: null }]);
     expect(satellites.apply).toHaveBeenCalledWith(HUB.hub, body.projects);
 
-    const refused = await asHub(request(app).put('/api/openchamber/node/satellite/projects'))
+    const refused = await asHub(request(app).put('/api/ling/node/satellite/projects'))
       .send({ projects: [{ identity: 'github.com/acme/app', cloneUrl: 'https://evil.example/acme/app' }] }).expect(400);
     expect(refused.body.code).toBe('invalid_clone_url');
   });
@@ -50,11 +50,11 @@ describe('satellite routes on a machine', () => {
   it('refuse project files when the policy forbids them, from anyone but a hub, outside a project, and across machines', async () => {
     const body = { directory: '/work/app', files: [{ path: '.env', content: Buffer.from('A=1').toString('base64') }] };
 
-    expect((await asHub(request(createApp({ filesBlocked: true }).app).post('/api/openchamber/node/projects/files')).send(body).expect(403)).body.code).toBe('enterprise_mode');
-    expect((await request(createApp().app).post('/api/openchamber/node/projects/files').send(body).expect(403)).body.code).toBe('hub_only');
-    expect((await asHub(request(createApp({ projectRoot: false }).app).post('/api/openchamber/node/projects/files')).send(body).expect(404)).body.code).toBe('project_not_found');
-    expect((await asHub(request(createApp().app).post('/api/openchamber/node/projects/files')).send({ ...body, directory: '/nodes/0123456789ab/work/app' }).expect(400)).body.code).toBe('no_transit');
-    expect((await asHub(request(createApp().app).post('/api/openchamber/node/projects/files')).send({ ...body, files: [{ path: '../.env', content: '' }] }).expect(400)).body.code).toBe('invalid_path');
+    expect((await asHub(request(createApp({ filesBlocked: true }).app).post('/api/ling/node/projects/files')).send(body).expect(403)).body.code).toBe('enterprise_mode');
+    expect((await request(createApp().app).post('/api/ling/node/projects/files').send(body).expect(403)).body.code).toBe('hub_only');
+    expect((await asHub(request(createApp({ projectRoot: false }).app).post('/api/ling/node/projects/files')).send(body).expect(404)).body.code).toBe('project_not_found');
+    expect((await asHub(request(createApp().app).post('/api/ling/node/projects/files')).send({ ...body, directory: '/nodes/0123456789ab/work/app' }).expect(400)).body.code).toBe('no_transit');
+    expect((await asHub(request(createApp().app).post('/api/ling/node/projects/files')).send({ ...body, files: [{ path: '../.env', content: '' }] }).expect(400)).body.code).toBe('invalid_path');
   });
 
   it('start a plain session in the main folder of a satellite project in a new worktree, and pass every other folder through', async () => {

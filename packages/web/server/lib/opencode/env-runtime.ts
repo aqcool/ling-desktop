@@ -48,7 +48,7 @@ const desktopProcess: NodeJS.Process & { resourcesPath?: string } = process;
 const SHELL_PROBE_TIMEOUT_MS = 5_000;
 const WINDOWS_PROBE_TIMEOUT_MS = 10_000;
 
-const LOGIN_SHELL_ENV_MARKER = '__OPENCHAMBER_ENV__';
+const LOGIN_SHELL_ENV_MARKER = '__LING_ENV__';
 const LOGIN_SHELL_ENV_COMMAND = `echo ${LOGIN_SHELL_ENV_MARKER}; env -0`;
 
 const WELL_KNOWN_OPENCODE_PATHS = [
@@ -339,8 +339,8 @@ export const createOpenCodeEnvRuntime = (deps: OpenCodeEnvDependencies) => {
     const explicit = [
       process.env.OPENCODE_BINARY,
       process.env.OPENCODE_PATH,
-      process.env.OPENCHAMBER_OPENCODE_PATH,
-      process.env.OPENCHAMBER_OPENCODE_BIN,
+      process.env.LING_OPENCODE_PATH,
+      process.env.LING_OPENCODE_BIN,
     ]
       .map(stripWrappingQuotes)
       .filter(Boolean);
@@ -455,7 +455,7 @@ export const createOpenCodeEnvRuntime = (deps: OpenCodeEnvDependencies) => {
   };
 
   const resolveNodeCliPath = () => {
-    const explicit = [process.env.NODE_BINARY, process.env.OPENCHAMBER_NODE_BINARY]
+    const explicit = [process.env.NODE_BINARY, process.env.LING_NODE_BINARY]
       .map((v) => (isString(v) ? v.trim() : ''))
       .filter(Boolean);
 
@@ -524,7 +524,7 @@ export const createOpenCodeEnvRuntime = (deps: OpenCodeEnvDependencies) => {
   };
 
   const resolveBunCliPath = () => {
-    const explicit = [process.env.BUN_BINARY, process.env.OPENCHAMBER_BUN_BINARY]
+    const explicit = [process.env.BUN_BINARY, process.env.LING_BUN_BINARY]
       .map((v) => (isString(v) ? v.trim() : ''))
       .filter(Boolean);
 
@@ -1068,7 +1068,7 @@ export const createOpenCodeEnvRuntime = (deps: OpenCodeEnvDependencies) => {
         if (strict) {
           throw createConfiguredWslOpencodeError(raw);
         }
-        console.warn(`Configured settings.opencodeBinary uses WSL, which is no longer supported by OpenChamber desktop: ${raw}`);
+        console.warn(`Configured settings.opencodeBinary uses WSL, which is no longer supported by ling desktop: ${raw}`);
         return null;
       }
 
@@ -1077,7 +1077,7 @@ export const createOpenCodeEnvRuntime = (deps: OpenCodeEnvDependencies) => {
         if (strict) {
           throw createConfiguredWslOpencodeError(raw);
         }
-        console.warn(`Configured settings.opencodeBinary points to WSL, which is no longer supported by OpenChamber desktop: ${raw}`);
+        console.warn(`Configured settings.opencodeBinary points to WSL, which is no longer supported by ling desktop: ${raw}`);
         return null;
       }
 
@@ -1153,7 +1153,7 @@ export const createOpenCodeEnvRuntime = (deps: OpenCodeEnvDependencies) => {
   };
 
   const resolveExplicitGitBinary = () => {
-    const explicit = [process.env.GIT_BINARY, process.env.OPENCHAMBER_GIT_BINARY]
+    const explicit = [process.env.GIT_BINARY, process.env.LING_GIT_BINARY]
       .map((value) => (isString(value) ? value.trim() : ''))
       .filter(Boolean);
     return explicit.map((candidate) => (/[\\/]/.test(candidate) && !path.win32.isAbsolute(candidate) ? path.resolve(candidate) : candidate)).find((candidate) => isExecutable(candidate)) || null;

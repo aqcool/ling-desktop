@@ -1,11 +1,11 @@
 ---
 title: Machines
-description: Connect computers and phones to OpenChamber and manage access and agent capacity.
+description: Connect computers and phones to ling and manage access and agent capacity.
 ---
 
 # Machines
 
-Use **Settings → Machines** to connect another computer running OpenChamber. Once it appears in the list, you can [open its sessions](/sidebar/#sessions-on-other-machines) in your current window or use OpenChamber on that machine in a window of its own.
+Use **Settings → Machines** to connect another computer running ling. Once it appears in the list, you can [open its sessions](/sidebar/#sessions-on-other-machines) in your current window or use ling on that machine in a window of its own.
 
 ## Add by pairing link
 
@@ -19,14 +19,14 @@ The machine appears in **Machines**. The link works once and expires if unused. 
 
 Open **Settings → Machines → Use another machine from here** and choose a connection:
 
-- **Address**. Enter an address your OpenChamber server can reach. On the web, enter the machine's UI password if it has one. The desktop app's address form accepts a connection token and extra request headers. For a computer across the internet, use a pairing link.
-- **SSH**. On the web, enter an SSH destination such as `user@host` and the OpenChamber port on that machine. The server uses its SSH keys or agent. If OpenChamber isn't running there yet, select **Install OpenChamber there if needed**. In the desktop app, choose a saved SSH host or enter the SSH command you normally use. See [SSH Hosts & Proxying](/ssh-hosts-proxying/).
+- **Address**. Enter an address your ling server can reach. On the web, enter the machine's UI password if it has one. The desktop app's address form accepts a connection token and extra request headers. For a computer across the internet, use a pairing link.
+- **SSH**. On the web, enter an SSH destination such as `user@host` and the ling port on that machine. The server uses its SSH keys or agent. If ling isn't running there yet, select **Install ling there if needed**. In the desktop app, choose a saved SSH host or enter the SSH command you normally use. See [SSH Hosts & Proxying](/ssh-hosts-proxying/).
 
 If the machine doesn't connect, see [Remote Access troubleshooting](/troubleshooting/remote-access/).
 
 ## Machine status and actions
 
-A machine's row shows its name, connection status, route and OpenChamber version. For machines included in auto machine selection, the row also shows any free agent slots. Expand the row to see its projects and any [projects it keeps up to date](/projects-on-machines/).
+A machine's row shows its name, connection status, route and ling version. For machines included in auto machine selection, the row also shows any free agent slots. Expand the row to see its projects and any [projects it keeps up to date](/projects-on-machines/).
 
 Open the row's menu to open or add a project, rename the machine, turn on **Agents can use this machine** or **Send work here when it has room**, change its **Agents at once** when it's on, or retry an offline connection. The available actions depend on the connection:
 
@@ -45,4 +45,4 @@ Open the row's menu to open or add a project, rename the machine, turn on **Agen
 
 **Who can use this computer** lists the connections this computer has granted, how each got access, and when. Use **Revoke** on an entry to end its access. To connect again after revocation, create a new pairing link on this computer.
 
-A computer that uses this one as a machine also has **Allow agent tools and workflows from …**. Turn it off to keep OpenChamber's agent tools and workflows on that computer from using this one. The person there can still open and use sessions here. Sessions and schedules the agents already started keep running until you stop them. Programs on that computer can still act as the person, so to cut off everything, revoke its access.
+A computer that uses this one as a machine also has **Allow agent tools and workflows from …**. Turn it off to keep ling's agent tools and workflows on that computer from using this one. The person there can still open and use sessions here. Sessions and schedules the agents already started keep running until you stop them. Programs on that computer can still act as the person, so to cut off everything, revoke its access.

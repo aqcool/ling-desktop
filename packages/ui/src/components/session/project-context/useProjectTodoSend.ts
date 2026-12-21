@@ -32,7 +32,7 @@ export const useProjectTodoSend = (options: {
 
   const currentSessionId = useSessionUIStore((state) => state.currentSessionId);
   const createSession = useSessionUIStore((state) => state.createSession);
-  const initializeNewOpenChamberSession = useSessionUIStore((state) => state.initializeNewOpenChamberSession);
+  const initializeNewLingSession = useSessionUIStore((state) => state.initializeNewLingSession);
   const sendMessage = useSessionUIStore((state) => state.sendMessage);
   const setCurrentSession = useSessionUIStore((state) => state.setCurrentSession);
   const setPendingInputText = useInputStore((state) => state.setPendingInputText);
@@ -129,7 +129,7 @@ export const useProjectTodoSend = (options: {
           }
           sessionId = session.id;
           directoryHint = session.directory ?? directory;
-          initializeNewOpenChamberSession(session.id, useConfigStore.getState().agents ?? []);
+          initializeNewLingSession(session.id, useConfigStore.getState().agents ?? []);
         }
 
         if (!sessionId) {
@@ -177,7 +177,7 @@ export const useProjectTodoSend = (options: {
         setSendingTodoId(null);
       }
     },
-    [canCreateWorktree, createSession, initializeNewOpenChamberSession, onActionComplete, pendingSendTarget, directory, routeToChat, sendMessage, setCurrentSession, t]
+    [canCreateWorktree, createSession, initializeNewLingSession, onActionComplete, pendingSendTarget, directory, routeToChat, sendMessage, setCurrentSession, t]
   );
 
   const closeDialog = React.useCallback(() => {

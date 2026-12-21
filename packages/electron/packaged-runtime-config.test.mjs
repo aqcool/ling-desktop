@@ -43,9 +43,9 @@ describe('runtime config script', () => {
   it('keeps a tokenless window isolated from the main runtime', () => {
     for (const clientToken of [null, '', undefined]) {
       const config = { apiBaseUrl: 'https://other.example', clientToken };
-      const window = run({ __OPENCHAMBER_READ_RUNTIME_CONFIG__: () => ({ ...config, ...windowCredentials(config, VALUES) }) });
-      assert.equal(window.__OPENCHAMBER_CLIENT_TOKEN__, undefined);
-      assert.equal(window.__OPENCHAMBER_RUNTIME_HEADERS__, undefined);
+      const window = run({ __LING_READ_RUNTIME_CONFIG__: () => ({ ...config, ...windowCredentials(config, VALUES) }) });
+      assert.equal(window.__LING_CLIENT_TOKEN__, undefined);
+      assert.equal(window.__LING_RUNTIME_HEADERS__, undefined);
     }
     assert.equal(windowCredentials({ clientToken: null }, VALUES).clientToken, '');
     assert.equal(windowCredentials({ clientToken: '' }, VALUES).clientToken, '');
@@ -55,52 +55,52 @@ describe('runtime config script', () => {
   });
 
   it('sets what the bridge returns', () => {
-    const window = run({ __OPENCHAMBER_READ_RUNTIME_CONFIG__: () => VALUES });
-    assert.equal(window.__OPENCHAMBER_LOCAL_ORIGIN__, VALUES.localOrigin);
-    assert.equal(window.__OPENCHAMBER_API_BASE_URL__, VALUES.apiBaseUrl);
-    assert.equal(window.__OPENCHAMBER_CLIENT_TOKEN__, VALUES.clientToken);
-    assert.deepEqual(window.__OPENCHAMBER_RUNTIME_HEADERS__, VALUES.requestHeaders);
+    const window = run({ __LING_READ_RUNTIME_CONFIG__: () => VALUES });
+    assert.equal(window.__LING_LOCAL_ORIGIN__, VALUES.localOrigin);
+    assert.equal(window.__LING_API_BASE_URL__, VALUES.apiBaseUrl);
+    assert.equal(window.__LING_CLIENT_TOKEN__, VALUES.clientToken);
+    assert.deepEqual(window.__LING_RUNTIME_HEADERS__, VALUES.requestHeaders);
   });
 
   it('keeps the values the preload exposed for this window', () => {
     const window = run({
-      __OPENCHAMBER_READ_RUNTIME_CONFIG__: () => VALUES,
-      __OPENCHAMBER_API_BASE_URL__: 'http://other-host',
-      __OPENCHAMBER_CLIENT_TOKEN__: 'other-value',
-      __OPENCHAMBER_RUNTIME_HEADERS__: { 'X-Other': 'other-value' },
+      __LING_READ_RUNTIME_CONFIG__: () => VALUES,
+      __LING_API_BASE_URL__: 'http://other-host',
+      __LING_CLIENT_TOKEN__: 'other-value',
+      __LING_RUNTIME_HEADERS__: { 'X-Other': 'other-value' },
     });
-    assert.equal(window.__OPENCHAMBER_API_BASE_URL__, 'http://other-host');
-    assert.equal(window.__OPENCHAMBER_CLIENT_TOKEN__, 'other-value');
-    assert.deepEqual(window.__OPENCHAMBER_RUNTIME_HEADERS__, { 'X-Other': 'other-value' });
+    assert.equal(window.__LING_API_BASE_URL__, 'http://other-host');
+    assert.equal(window.__LING_CLIENT_TOKEN__, 'other-value');
+    assert.deepEqual(window.__LING_RUNTIME_HEADERS__, { 'X-Other': 'other-value' });
   });
 
   it('sets the boot outcome before the application runs, so it never waits for the one injected at dom-ready', () => {
     const outcome = { target: 'local', status: 'ok', localAvailable: true };
-    assert.deepEqual(run({ __OPENCHAMBER_READ_RUNTIME_CONFIG__: () => ({ ...VALUES, bootOutcome: outcome }) }).__OPENCHAMBER_DESKTOP_BOOT_OUTCOME__, outcome);
-    assert.equal(run({ __OPENCHAMBER_READ_RUNTIME_CONFIG__: () => ({ ...VALUES, bootOutcome: null }) }).__OPENCHAMBER_DESKTOP_BOOT_OUTCOME__, undefined);
+    assert.deepEqual(run({ __LING_READ_RUNTIME_CONFIG__: () => ({ ...VALUES, bootOutcome: outcome }) }).__LING_DESKTOP_BOOT_OUTCOME__, outcome);
+    assert.equal(run({ __LING_READ_RUNTIME_CONFIG__: () => ({ ...VALUES, bootOutcome: null }) }).__LING_DESKTOP_BOOT_OUTCOME__, undefined);
   });
 
   it('tells the page whether its local server had started when the page loaded', () => {
-    assert.equal(run({ __OPENCHAMBER_READ_RUNTIME_CONFIG__: () => ({ ...VALUES, localServerStarted: true }) }).__OPENCHAMBER_LOCAL_SERVER_STARTED__, true);
-    assert.equal(run({ __OPENCHAMBER_READ_RUNTIME_CONFIG__: () => VALUES }).__OPENCHAMBER_LOCAL_SERVER_STARTED__, false);
+    assert.equal(run({ __LING_READ_RUNTIME_CONFIG__: () => ({ ...VALUES, localServerStarted: true }) }).__LING_LOCAL_SERVER_STARTED__, true);
+    assert.equal(run({ __LING_READ_RUNTIME_CONFIG__: () => VALUES }).__LING_LOCAL_SERVER_STARTED__, false);
   });
 
   it('leaves the token and headers unset when there are none', () => {
-    const window = run({ __OPENCHAMBER_READ_RUNTIME_CONFIG__: () => ({ ...VALUES, clientToken: '', requestHeaders: {} }) });
-    assert.equal(window.__OPENCHAMBER_CLIENT_TOKEN__, undefined);
-    assert.equal(window.__OPENCHAMBER_RUNTIME_HEADERS__, undefined);
+    const window = run({ __LING_READ_RUNTIME_CONFIG__: () => ({ ...VALUES, clientToken: '', requestHeaders: {} }) });
+    assert.equal(window.__LING_CLIENT_TOKEN__, undefined);
+    assert.equal(window.__LING_RUNTIME_HEADERS__, undefined);
   });
 
   it('sets nothing in a frame without the bridge, or when main refuses', () => {
     assert.deepEqual(run({}), {});
-    assert.equal(run({ __OPENCHAMBER_READ_RUNTIME_CONFIG__: () => null }).__OPENCHAMBER_API_BASE_URL__, undefined);
+    assert.equal(run({ __LING_READ_RUNTIME_CONFIG__: () => null }).__LING_API_BASE_URL__, undefined);
   });
 });
 
 describe('runtime config frame check', () => {
   it('accepts only the top frame of the packaged application', () => {
-    assert.equal(isRuntimeConfigFrame({ parent: null, origin: 'openchamber-ui://app' }), true);
-    assert.equal(isRuntimeConfigFrame({ parent: {}, origin: 'openchamber-ui://app' }), false);
+    assert.equal(isRuntimeConfigFrame({ parent: null, origin: 'ling-ui://app' }), true);
+    assert.equal(isRuntimeConfigFrame({ parent: {}, origin: 'ling-ui://app' }), false);
     assert.equal(isRuntimeConfigFrame({ parent: {}, origin: 'null' }), false);
     assert.equal(isRuntimeConfigFrame({ parent: null, origin: 'http://127.0.0.1:3000' }), false);
     assert.equal(isRuntimeConfigFrame({ parent: null, origin: 'null' }), false);
@@ -170,7 +170,7 @@ describe('runtime config of a dev window behind the Vite proxy', () => {
   });
 
   it('keeps every endpoint of packaged and server-served windows', () => {
-    for (const origin of ['openchamber-ui://app', state.localOrigin]) {
+    for (const origin of ['ling-ui://app', state.localOrigin]) {
       assert.deepEqual(read(origin, local), local);
       assert.deepEqual(read(origin, remote), remote);
     }
@@ -179,7 +179,7 @@ describe('runtime config of a dev window behind the Vite proxy', () => {
 
 describe('runtime config of a paired host', () => {
   it('never pairs its credentials with the local sidecar or startup server before relay restore', () => {
-    const frame = { parent: null, origin: 'openchamber-ui://app' };
+    const frame = { parent: null, origin: 'ling-ui://app' };
     const paired = {
       apiBaseUrl: '',
       clientToken: 'paired-token',

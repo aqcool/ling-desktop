@@ -78,9 +78,6 @@ export function useComposerSelection({
     );
 
     const configVariant = useConfigStore((state) => state.currentVariant);
-
-    const currentVariant = pinnedComposerSelection ? pinnedComposerSelection.variant ?? undefined : configVariant;
-
     const currentVariantSelection = useConfigStore((state) => state.currentVariantSelection);
 
     const configAgentName = useConfigStore((state) => state.currentAgentName);
@@ -105,10 +102,11 @@ export function useComposerSelection({
         [btwAgentSelection, btwComposerSessionId, btwModelSelection],
     ));
 
-    const btwComposerVariant = pinnedComposerSelection
+    const composerVariant = pinnedComposerSelection
         ? pinnedComposerSelection.variant
         : currentVariantSelection.override === null ? null : currentVariantSelection.override ?? configVariant;
 
+    const currentVariant = composerVariant ?? undefined;
     const effectiveBtwSelection = React.useMemo(() => resolveBtwSelection({
         agents,
         savedAgent: btwAgentSelection,
@@ -116,8 +114,8 @@ export function useComposerSelection({
         savedModel: btwModelSelection,
         savedVariant: btwSavedVariant,
         composerModel: currentProviderId && currentModelId ? { providerId: currentProviderId, modelId: currentModelId } : null,
-        composerVariant: btwComposerVariant,
-    }), [agents, autoReady, btwAgentSelection, btwComposerVariant, btwModelSelection, btwSavedVariant, currentModelId, currentProviderId, spaceOffer, usableProviders]);
+        composerVariant: composerVariant,
+    }), [agents, autoReady, btwAgentSelection, composerVariant, btwModelSelection, btwSavedVariant, currentModelId, currentProviderId, spaceOffer, usableProviders]);
 
     const promptSessionId = isBtwActive ? btwSessionId : currentSessionId;
     const promptDirectory = (isBtwActive ? btwDirectory : null) ?? currentSessionDirectoryForSync ?? currentDirectory;

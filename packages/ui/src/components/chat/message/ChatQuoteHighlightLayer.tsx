@@ -377,7 +377,7 @@ export const ChatQuoteHighlightLayer = React.memo(function ChatQuoteHighlightLay
             observer?.disconnect();
             if (frame !== null) window.cancelAnimationFrame(frame);
             frame = null;
-            for (const event of ['wheel', 'touchstart', 'pointerdown', 'openchamber:frame-scroll']) {
+            for (const event of ['wheel', 'touchstart', 'pointerdown', 'ling:frame-scroll']) {
                 scrollNode?.removeEventListener(event, cancel);
             }
             scrollNode?.removeEventListener('keydown', cancelOnKey);
@@ -387,7 +387,7 @@ export const ChatQuoteHighlightLayer = React.memo(function ChatQuoteHighlightLay
             if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)) cancel();
         };
         cancelRevealRef.current = cancel;
-        for (const event of ['wheel', 'touchstart', 'pointerdown', 'openchamber:frame-scroll']) {
+        for (const event of ['wheel', 'touchstart', 'pointerdown', 'ling:frame-scroll']) {
             scrollNode?.addEventListener(event, cancel, { passive: true });
         }
         scrollNode?.addEventListener('keydown', cancelOnKey);
@@ -665,7 +665,7 @@ export const ChatQuoteHighlightLayer = React.memo(function ChatQuoteHighlightLay
         })
         : [];
     const overlay = scrollNode && capsules.length > 0 ? createPortal(
-        // oxlint-disable-next-line openchamber/no-physical-sides -- the capsules stand at measured coordinates
+        // oxlint-disable-next-line ling/no-physical-sides -- the capsules stand at measured coordinates
         <div data-chat-quote-overlay="" className="pointer-events-none absolute top-0 left-0 z-[15] size-0">
             {capsules.map(({ id, number, width, left, top, comment }) => (
                 <button

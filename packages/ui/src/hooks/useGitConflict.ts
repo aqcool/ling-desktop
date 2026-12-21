@@ -20,7 +20,7 @@ export function useGitConflict({ directory, sessionId, status }: {
 
   const [runtimeKey] = React.useState(getRuntimeKey);
   const storageKey = React.useCallback((repository: string) => (
-    sessionId ? `openchamber.conflict:${JSON.stringify([runtimeKey, sessionId, repository])}` : null
+    sessionId ? `ling.conflict:${JSON.stringify([runtimeKey, sessionId, repository])}` : null
   ), [runtimeKey, sessionId]);
 
   const persistConflictState = React.useCallback((repository: string, files: string[], operation: ConflictOperation) => {

@@ -1,4 +1,4 @@
-import { clampAttachRequest, resolveAttachMode } from '@openchamber/sdk';
+import { clampAttachRequest, resolveAttachMode } from '@ling/sdk';
 
 import { openGuestFrameSurface } from '@/components/layout/openGuestFrameSurface';
 import { toast } from '@/components/ui';

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { sourceControlServiceLoginSchema } from '@openchamber/sdk/schemas';
+import { sourceControlServiceLoginSchema } from '@ling/sdk/schemas';
 
 
 export const SHARED_RESERVED_PROVIDER_IDS: readonly string[] = ['guest', 'link', 'external', 'repository'];

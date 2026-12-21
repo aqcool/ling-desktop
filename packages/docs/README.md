@@ -1,6 +1,6 @@
-# OpenChamber Docs Source
+# ling Docs Source
 
-This package is the source-of-truth for OpenChamber public docs content.
+This package is the source-of-truth for ling public docs content.
 
 ## Layout
 

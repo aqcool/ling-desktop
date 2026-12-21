@@ -242,8 +242,8 @@ mock.module('@/components/ui', () => ({
   },
 }));
 
-mock.module('@/components/ui/OpenChamberLogo', () => ({
-  OpenChamberLogo: () => 'logo',
+mock.module('@/components/ui/LingLogo', () => ({
+  LingLogo: () => 'logo',
 }));
 
 mock.module('@/components/icon/Icon', () => ({

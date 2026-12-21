@@ -76,9 +76,9 @@ const bodyDirectory = (body: Request['body']) => {
   return hasDirectory(body) ? body.directory : undefined;
 };
 
-const defaultConfigRoot = () => process.env.OPENCHAMBER_DATA_DIR
-  ? path.resolve(process.env.OPENCHAMBER_DATA_DIR)
-  : path.join(os.homedir(), '.config', 'openchamber');
+const defaultConfigRoot = () => process.env.LING_DATA_DIR
+  ? path.resolve(process.env.LING_DATA_DIR)
+  : path.join(os.homedir(), '.config', 'ling');
 
 const resolveDirectoryQuery = (value: QueryValue | undefined): QueryValue | undefined => {
   const directory = Array.isArray(value) ? value[0] : value;

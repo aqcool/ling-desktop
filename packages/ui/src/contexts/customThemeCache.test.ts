@@ -32,7 +32,7 @@ describe('the custom theme cache', () => {
     writeCachedCustomThemes('runtime-c', [night], ['my-night'], true);
     writeCachedCustomThemes('runtime-c', [other], ['my-night'], true);
     expect(readCachedCustomThemes('runtime-c')).toEqual([]);
-    getSafeStorage().setItem('oc.custom-themes.v1.runtime-d', '{broken');
+    getSafeStorage().setItem('ling.custom-themes.v1.runtime-d', '{broken');
     expect(readCachedCustomThemes('runtime-d')).toEqual([]);
   });
 

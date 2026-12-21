@@ -99,7 +99,7 @@ describe('resolveGitHubPrStatus host scoping', () => {
     const result = await resolveWith({
       requestHost: 'github.com',
       octokit: {
-        openChamberCacheIdentity: 'search-fallback-account',
+        lingCacheIdentity: 'search-fallback-account',
         rest: { repos: { get: reposGet }, pulls: { list: failingList, get: pullsGet }, search: { issuesAndPullRequests: search } },
       },
     });

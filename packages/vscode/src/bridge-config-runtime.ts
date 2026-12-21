@@ -530,7 +530,7 @@ export async function handleConfigBridgeMessage(
           throw codedBridgeError('enabled must be a boolean', 'INVALID_STATE');
         }
         if (!switchAvailable || !switchDirectory || !manager) {
-          throw codedBridgeError('Plugin switches apply only to the OpenCode OpenChamber starts', 'SWITCH_UNAVAILABLE');
+          throw codedBridgeError('Plugin switches apply only to the OpenCode ling starts', 'SWITCH_UNAVAILABLE');
         }
         if (target !== 'entry' && target !== 'file') {
           throw codedBridgeError('Unsupported plugin switch target', 'INVALID_SPEC');

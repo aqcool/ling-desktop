@@ -90,8 +90,8 @@ const getToolIconName = (toolName: string): IconName => {
     if (tool === 'cancel') {
         return 'stop';
     }
-    if (tool === 'openchamber') {
-        return 'openchamber';
+    if (tool === 'ling') {
+        return 'ling';
     }
     if (tool === 'linear' || tool.startsWith('linear_')) {
         return 'linear';
@@ -99,37 +99,37 @@ const getToolIconName = (toolName: string): IconName => {
     if (tool === 'cloudflare' || tool.startsWith('cloudflare_') || tool === 'claudflare' || tool.startsWith('claudflare_')) {
         return 'cloudflare';
     }
-    if (tool === 'openchamber_web') {
+    if (tool === 'ling_web') {
         return 'global';
     }
-    if (tool === 'openchamber_schedule') {
+    if (tool === 'ling_schedule') {
         return 'calendar-schedule';
     }
-    if (tool === 'openchamber_notify') {
+    if (tool === 'ling_notify') {
         return 'notification-3';
     }
-    if (tool === 'openchamber_actions') {
+    if (tool === 'ling_actions') {
         return 'play';
     }
-    if (tool === 'openchamber_usage') {
+    if (tool === 'ling_usage') {
         return 'bar-chart-2';
     }
-    if (tool === 'openchamber_render') {
+    if (tool === 'ling_render') {
         return 'bar-chart-box';
     }
-    if (tool === 'openchamber_image') {
+    if (tool === 'ling_image') {
         return 'image';
     }
-    if (tool === 'openchamber_secret') {
+    if (tool === 'ling_secret') {
         return 'shield-keyhole';
     }
-    if (tool === 'openchamber_knowledge') {
+    if (tool === 'ling_knowledge') {
         return 'sticky-note';
     }
-    if (tool === 'openchamber_memory') {
+    if (tool === 'ling_memory') {
         return 'brain-4';
     }
-    if (tool === 'openchamber_workflow') {
+    if (tool === 'ling_workflow') {
         return 'flow-chart';
     }
     if (tool === 'question') {

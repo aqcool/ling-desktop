@@ -732,7 +732,7 @@ describe('useGitStore', () => {
   test('persists local branches per directory and seeds them back after a reload', async () => {
     const runtime = getRuntimeKey();
     const storage = getDeferredSafeStorage();
-    storage.setItem('oc.gitBranchCache.v2', JSON.stringify({ version: 2, legacyClaimed: true, runtimes: {} }));
+    storage.setItem('ling.gitBranchCache.v2', JSON.stringify({ version: 2, legacyClaimed: true, runtimes: {} }));
     const detail = { current: false, name: '', commit: '', label: '' };
     const answers = new Map([
       ['/repo', ['main', 'feature', 'remotes/origin/main', 'remotes/origin/feature']],
@@ -754,13 +754,13 @@ describe('useGitStore', () => {
     await useGitStore.getState().fetchBranches('/repo', git);
     // The store keeps the live answer, remotes included.
     expect(useGitStore.getState().getDirectoryState('/repo')?.branches?.all).toContain('remotes/origin/main');
-    const repoEntryKey = `oc.gitBranchCache.v3:${JSON.stringify([runtime, '/repo'])}`;
+    const repoEntryKey = `ling.gitBranchCache.v3:${JSON.stringify([runtime, '/repo'])}`;
     const repoEntry = storage.getItem(repoEntryKey);
 
     // A write for another directory leaves the first directory's entry untouched.
     await useGitStore.getState().fetchBranches('/other', git);
     expect(storage.getItem(repoEntryKey)).toBe(repoEntry);
-    expect(storage.getItem('oc.gitBranchCache.v2')).toBeNull();
+    expect(storage.getItem('ling.gitBranchCache.v2')).toBeNull();
 
     useGitStore.getState().resetForRuntimeSwitch(runtime);
     const seeded = useGitStore.getState().getDirectoryState('/repo');
@@ -773,7 +773,7 @@ describe('useGitStore', () => {
     expect(useGitStore.getState().getDirectoryState('/other')?.branches?.all).toEqual(['trunk']);
 
     // An entry whose index write never persisted is removed on the next seed.
-    const orphanKey = `oc.gitBranchCache.v3:${JSON.stringify([runtime, '/orphan'])}`;
+    const orphanKey = `ling.gitBranchCache.v3:${JSON.stringify([runtime, '/orphan'])}`;
     // Written durably, past the deferred layer, as a flushed entry would be.
     getSafeStorage().setItem(orphanKey, JSON.stringify({ all: ['main'], current: 'main', branches: {} }));
     useGitStore.getState().resetForRuntimeSwitch(runtime);
@@ -1058,7 +1058,7 @@ describe('useGitStore nested repository discovery', () => {
   test('legacy selections cannot become explicit picks after upgrade', () => {
     const runtime = getRuntimeKey();
     const storage = getDeferredSafeStorage();
-    storage.setItem('oc.gitNestedRepoSelection.v1', JSON.stringify({
+    storage.setItem('ling.gitNestedRepoSelection.v1', JSON.stringify({
       version: 1,
       runtimes: { [runtime]: { updatedAt: Date.now(), roots: { '/legacy': '/legacy/child' } } },
     }));

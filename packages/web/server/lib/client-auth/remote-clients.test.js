@@ -6,7 +6,7 @@ import crypto from 'node:crypto';
 import { createRemoteClientAuthRuntime } from './remote-clients.js';
 import { consumeRelayProof, relayProofHeaders } from '../relay/provenance.js';
 import { createDesktopLocalClientToken, trustDesktopLocalClientToken } from './desktop-local-token.js';
-import { createLiveMembers } from '../openchamber-account/live-members.js';
+import { createLiveMembers } from '../ling-account/live-members.js';
 
 const issueDesktopLocalClientToken = () => {
   const token = createDesktopLocalClientToken();
@@ -22,7 +22,7 @@ const received = (headers) => {
 };
 
 const createRuntime = async (options = {}) => {
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-remote-clients-test-'));
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-remote-clients-test-'));
   const runtime = createRemoteClientAuthRuntime({
     fsPromises: fs,
     path,
@@ -103,15 +103,15 @@ describe('remote client auth runtime', () => {
   it('keeps the replaced record label on a dedupe re-mint without an explicit label', async () => {
     const { dir, runtime } = await createRuntime();
     try {
-      await runtime.createClient({ label: 'Iryna iPhone', dedupeKey: 'mobile:device-1', fallbackLabel: 'OpenChamber Mobile' });
-      const remint = await runtime.createClient({ dedupeKey: 'mobile:device-1', fallbackLabel: 'OpenChamber Mobile' });
+      await runtime.createClient({ label: 'Iryna iPhone', dedupeKey: 'mobile:device-1', fallbackLabel: 'Ling Mobile' });
+      const remint = await runtime.createClient({ dedupeKey: 'mobile:device-1', fallbackLabel: 'Ling Mobile' });
       expect(remint.client.label).toBe('Iryna iPhone');
 
-      const renamed = await runtime.createClient({ label: 'Work phone', dedupeKey: 'mobile:device-1', fallbackLabel: 'OpenChamber Mobile' });
+      const renamed = await runtime.createClient({ label: 'Work phone', dedupeKey: 'mobile:device-1', fallbackLabel: 'Ling Mobile' });
       expect(renamed.client.label).toBe('Work phone');
 
-      const fresh = await runtime.createClient({ dedupeKey: 'mobile:device-2', fallbackLabel: 'OpenChamber Mobile' });
-      expect(fresh.client.label).toBe('OpenChamber Mobile');
+      const fresh = await runtime.createClient({ dedupeKey: 'mobile:device-2', fallbackLabel: 'Ling Mobile' });
+      expect(fresh.client.label).toBe('Ling Mobile');
     } finally {
       await fs.rm(dir, { recursive: true, force: true });
     }

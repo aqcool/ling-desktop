@@ -31,7 +31,7 @@ describe('folder install edits', () => {
     await fs.writeFile(path.join(packageRoot, 'main.js'), 'void 0;');
     const onGuestsChanged = vi.fn();
     const app = express();
-    registerGuestRoutes(app, { openchamberDataDir: root, resolveGitBinaryForSpawn: () => 'git', onGuestsChanged, watchFolderInstalls: true });
+    registerGuestRoutes(app, { lingDataDir: root, resolveGitBinaryForSpawn: () => 'git', onGuestsChanged, watchFolderInstalls: true });
     await request(app).post('/api/guests').send({ path: packageRoot }).expect(201);
     const installed = await revisionOf(app);
     onGuestsChanged.mockClear();

@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { OpenCode } from '@opencode/client';
-import { createSessionListing } from '../openchamber-control/session-listing.js';
+import { createSessionListing } from '../ling-control/session-listing.js';
 import { createHiddenSessionRegistry } from '../opencode/hidden-sessions.js';
 import { createSessionIndexRuntime } from './runtime.js';
 
 const BASE = 'http://opencode.test';
-const LEAD = { openchamber: { lead: { at: 1 } } };
+const LEAD = { ling: { lead: { at: 1 } } };
 const session = (id, updated, fields = {}) => ({
   id, location: { directory: '/repo' }, time: { created: 1, updated }, metadata: LEAD, ...fields,
 });
@@ -76,14 +76,14 @@ describe('lead sleep inventory', () => {
       session('child', 20, { parentID: 'parent' }),
       session('hidden-in-runtime', 19),
       session('hidden', 18, { metadata: { ...LEAD, hidden: true } }),
-      session('linked', 17, { metadata: { openchamber: { ...LEAD.openchamber, kind: 'operator-child', parentID: 'parent' } } }),
+      session('linked', 17, { metadata: { ling: { ...LEAD.ling, kind: 'operator-child', parentID: 'parent' } } }),
       session('wire-archived', 16, { time: { updated: 16, archived: 10 } }),
       session('legacy-archived', 15),
       session('legacy-restored', 14, { time: { updated: 14, archived: 9 } }),
       session('z-lead', 13, { location: { directory: '/another-repo' } }),
       session('a-lead', 13, { location: { directory: '' }, directory: ' /legacy-repo ' }),
       session('plain', 12, { metadata: {} }),
-      session('bad-mark', 11, { metadata: { openchamber: { lead: { at: '1' } } } }),
+      session('bad-mark', 11, { metadata: { ling: { lead: { at: '1' } } } }),
     ], { 'legacy-archived': 2, 'legacy-restored': null });
     const full = await fixture.fullWalk();
     expect(full).toEqual([

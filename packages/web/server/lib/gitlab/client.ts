@@ -2,7 +2,7 @@ import { createRequire } from 'node:module';
 import type { Gitlab } from '@gitbeaker/rest';
 import { isPlainObject, isString } from './validation.js';
 import { isInsecureHttpOrigin } from '../source-control/origin-instance.js';
-import type { SourceControlJson } from '@openchamber/sdk';
+import type { SourceControlJson } from '@ling/sdk';
 import type { JsonValue } from '../shared/json-values.js';
 
 type RequestValue = JsonValue | Date | undefined | RequestValue[] | RequestFields;

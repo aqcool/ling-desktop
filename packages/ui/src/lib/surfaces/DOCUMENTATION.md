@@ -3,9 +3,8 @@
 ## Purpose
 
 `packages/ui/src/lib/surfaces` owns the declarative registry of context panel
-surfaces — the desktop workspaces switched by the rail of icons on the right
-edge, or along the bottom edge when the user docks it there
-(`components/layout/ContextPanelRail.tsx`), and rendered in the zones
+surfaces. The new-tab launcher lists available resources and pinned shortcuts
+(`components/layout/ContextPanelRail.tsx`). Resources open as tabs in zones
 around the chat by `components/layout/ContextPanel.tsx` (one per zone) and
 `components/layout/ContextSurfacePanes.tsx`.
 
@@ -17,7 +16,7 @@ Full-screen extension pages are separate from this rail registry. `contributes.p
   Built-in modes stay a closed list. Installed guests add `plugin:${id}`
   surfaces through `extras` on `sortContextSurfaces` /
   `getVisibleContextRailSurfaces`. Do not copy guest types out of
-  `@openchamber/sdk`.
+  `@ling/sdk`.
 - The rail's icons scroll when the window is too short for them (too narrow,
   for a rail at the bottom), without a
   scrollbar, with the scroll fades drawn as bands in the rail's background
@@ -152,7 +151,10 @@ height). The chat is always the centre and cannot move.
   in between (`ZoneFitArbiter`). The zone takes the row as it will be once
   the sidebar has folded, so it grows in one move with it.
 - Another window's move is adopted through the `storage` event
-  (`zoneSync.ts`); each window keeps its own open zones.
+  (`zoneSync.ts`); each directory keeps its own open zones and tabs.
+  The expanded edge follows the window across directories. A closed edge
+  stays closed and shows no placeholder. Returning to an open edge resumes
+  expansion until the user collapses it or restarts the app.
 - A surface moves between zones whole; its tabs never split across zones.
   Showing a reference page beside a form by dragging one `pages` tab to
   another zone was weighed and rejected as not worth building.
@@ -192,9 +194,9 @@ waits for the release.
 1. Built-in: add a `ContextPanelMode` value in `packages/ui/src/lib/surfaces/modes.ts`
    (the sanitizer uses `isContextPanelMode`). Register a descriptor here.
    Render the mode in `ContextPanel.tsx`. Add label/hint i18n keys.
-2. Guest panel: ship a package with `openchamber.contributes.panel`. The host
+2. Guest panel: ship a package with `ling.contributes.panel`. The host
   lists it from `GET /api/guests` and renders `PluginPane`. Settings →
-  Extensions installs a folder path on that OpenChamber instance. A runtime
+  Extensions installs a folder path on that ling instance. A runtime
   switch clears the catalog so a previous instance cannot leave a rail slot
   from the last host. The rail paints `panel.icon` as a Remixicon glyph.
   `contributes.attach: true` or `"panel"` puts a row on
@@ -381,4 +383,4 @@ chat/palette go through the `openContext*` actions in `useUIStore`.
   dropped on load, like any unknown mode.
 
 - User ordering keeps surfaces together in groups at each group's first position, preserving saved pre-group orders. Missing known surfaces append in default order, and unknown IDs drop.
-- Walkthrough visibility requires room for a stop list beside code and OpenChamber's Git routes. VS Code exposes no browser surface because its host lacks Chromium annotation, agent control and remote-preview capabilities.
+- Walkthrough visibility requires room for a stop list beside code and ling's Git routes. VS Code exposes no browser surface because its host lacks Chromium annotation, agent control and remote-preview capabilities.

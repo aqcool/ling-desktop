@@ -135,7 +135,7 @@ export interface TrackedItemReaderOptions {
 export interface TrackedItemsServiceOptions {
   readers: TrackedItemReaders;
   send(connectionId: string, event: {
-    type: 'openchamber:tracked-items.changed';
+    type: 'ling:tracked-items.changed';
     properties: { states: PublicTrackedItemState[] };
   }): boolean;
   isConnectionOpen(connectionId: string): boolean;

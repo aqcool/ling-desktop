@@ -2,7 +2,7 @@ import { create } from 'zustand';
 
 import { isVSCodeRuntime } from '@/lib/desktop';
 import { phoneAccountsOn } from '@/lib/account/phoneAccountSwitch';
-import { subscribeOpenchamberEvents } from '@/lib/openchamberEvents';
+import { subscribeLingEvents } from '@/lib/lingEvents';
 import { fetchReceivedPages, type ReceivedPageItem, type ReceivedPageSender } from '@/lib/received-pages/api';
 import { getRuntimeKey, subscribeRuntimeEndpointWillChange } from '@/lib/runtime-switch';
 import { isSharingTurnedOff } from '@/lib/share-pages/api';
@@ -64,7 +64,7 @@ export const ensureReceivedPagesFeed = (enterpriseMode: boolean) => {
   publishPages(null, false);
   void reload();
   let connected = false;
-  const stopEvents = subscribeOpenchamberEvents((event) => {
+  const stopEvents = subscribeLingEvents((event) => {
     if (event.type === 'event-stream-ready') {
       if (connected || useReceivedPagesStore.getState().pages === null) void reload();
       connected = true;

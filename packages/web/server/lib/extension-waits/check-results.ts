@@ -1,4 +1,4 @@
-import { waitCheckOutcomeSchema } from '@openchamber/sdk/schemas';
+import { waitCheckOutcomeSchema } from '@ling/sdk/schemas';
 
 import type { Wait } from './wait-file.js';
 

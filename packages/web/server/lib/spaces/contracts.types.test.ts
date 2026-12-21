@@ -8,11 +8,11 @@ describe('space boundary types', () => {
   it('does not turn coercible labels into checked strings', () => {
     const id = [123456789012];
     const labels = parseSpaceLabels<unknown>({
-      'openchamber.space': 'true',
-      'openchamber.space.id': id,
-      'openchamber.space.role': 'space',
-      'openchamber.space.owner': 'owner',
-      'openchamber.space.name': 7,
+      'ling.space': 'true',
+      'ling.space.id': id,
+      'ling.space.role': 'space',
+      'ling.space.owner': 'owner',
+      'ling.space.name': 7,
     });
     expect(labels?.id).toBe(id);
     expect(labels?.name).toBe(7);
@@ -23,8 +23,8 @@ describe('space boundary types', () => {
   it('keeps version values that the coercing pattern accepts', () => {
     const version = ['1.2.3'];
     const source = createRegistryToolsSource({ webVersion: version, openCodeVersion: '2.3.0' });
-    expect(source.canonical.packages['@openchamber/web']).toBe(version);
-    expectTypeOf(source.canonical.packages['@openchamber/web']).toBeUnknown();
+    expect(source.canonical.packages['@ling/web']).toBe(version);
+    expectTypeOf(source.canonical.packages['@ling/web']).toBeUnknown();
     expectTypeOf<ReturnType<typeof readHostToolVersions>['webVersion']>().toBeUnknown();
   });
 

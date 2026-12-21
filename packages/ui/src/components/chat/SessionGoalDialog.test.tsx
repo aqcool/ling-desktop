@@ -32,7 +32,7 @@ const session = (updated: number, turnsUsed: number): Session => ({
   id: sessionId, projectID: 'project', directory, title: 'test', cost: 0,
   tokens: { input: 0, output: 0, reasoning: 0, cache: { read: 0, write: 0 } },
   time: { created: 0, updated },
-  metadata: { openchamber: { goal: { id: 'goal-1', objective: 'Ship it', status: 'active', tokensUsed: updated * 100, turnsUsed } } },
+  metadata: { ling: { goal: { id: 'goal-1', objective: 'Ship it', status: 'active', tokensUsed: updated * 100, turnsUsed } } },
 });
 
 const DOM_GLOBAL_NAMES = ['window', 'document', 'navigator', 'Node', 'Element', 'HTMLElement', 'localStorage', 'getComputedStyle', 'requestAnimationFrame', 'cancelAnimationFrame', 'IS_REACT_ACT_ENVIRONMENT'] as const;
@@ -121,7 +121,7 @@ describe('SessionGoalDialog', () => {
     await render(true);
     expect(document.querySelector('textarea')?.value).toBe('Ship it');
 
-    await stage({ ...session(2, 0), metadata: { openchamber: { goal: { id: 'goal-2', objective: 'Their goal', status: 'active', tokensUsed: 0, turnsUsed: 0 } } } });
+    await stage({ ...session(2, 0), metadata: { ling: { goal: { id: 'goal-2', objective: 'Their goal', status: 'active', tokensUsed: 0, turnsUsed: 0 } } } });
 
     expect(document.querySelector('textarea')?.value).toBe('Their goal');
   });

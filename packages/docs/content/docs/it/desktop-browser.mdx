@@ -25,7 +25,7 @@ La barra degli indirizzi ricorda le pagine che hai aperto in questo progetto e t
 
 Accanto c'è **Ricarica**, insieme a **Ricarica ignorando la cache**, per quando una modifica non vuole comparire, e ai controlli di zoom, che ridimensionano solo la pagina.
 
-**Cancella cookie** e **Svuota cache** valgono solo per questo pannello. La tua sessione di OpenChamber e le altre finestre restano intatte.
+**Cancella cookie** e **Svuota cache** valgono solo per questo pannello. La tua sessione di ling e le altre finestre restano intatte.
 
 ## Annotare una pagina
 
@@ -39,7 +39,7 @@ Scrivi cosa vuoi nella casella che compare accanto al tuo segno e premi **Allega
 
 La pagina in sé non viene mai modificata: annotare segna ciò che c'è. `Esc` annulla e chiude la barra.
 
-Con la dettatura attiva (**Impostazioni → OpenChamber → Voce**), la casella ha un pulsante con il microfono: parla, premi il segno di spunta e le tue parole finiscono dove si trova il cursore. Lì funziona anche la scorciatoia della dettatura, purché sia una sola combinazione di tasti che termina con una lettera o una cifra, come quella predefinita. `Esc` durante una registrazione ferma solo la registrazione, mentre Invio la conclude e poi allega.
+Con la dettatura attiva (**Impostazioni → ling → Voce**), la casella ha un pulsante con il microfono: parla, premi il segno di spunta e le tue parole finiscono dove si trova il cursore. Lì funziona anche la scorciatoia della dettatura, purché sia una sola combinazione di tasti che termina con una lettera o una cifra, come quella predefinita. `Esc` durante una registrazione ferma solo la registrazione, mentre Invio la conclude e poi allega.
 
 Si possono annotare anche i PDF, con **Area** e **Disegna**. Il PDF continua a scorrere mentre lo segni.
 
@@ -47,17 +47,17 @@ Si possono annotare anche i PDF, con **Area** e **Disegna**. Il PDF continua a s
 
 L'agente può usare il pannello browser da solo: aprire una pagina, leggere cosa contiene (frame incorporati compresi), fare clic, passare sopra con il mouse, scrivere e premere tasti, trascinare, scorrere, rispondere agli avvisi e alle conferme della pagina, allegare file a un campo di caricamento e passare tra layout mobile, tablet e desktop. Così può verificare il proprio lavoro invece di chiederlo a te. Lo vedrai succedere nel pannello.
 
-L'agente non può eseguire codice arbitrario nella pagina. Il browser conserva i tuoi accessi reali, quindi è limitato alle azioni specifiche elencate sopra. I file che allega a un campo di caricamento provengono solo dalla cartella del progetto e dalla cartella temporanea di OpenCode. Le pagine che l'agente apre da sé usano un profilo del browser tutto loro, senza i tuoi accessi; ciò a cui tu o l'agente accedete lì resta all'agente. Per dare invece a quelle schede i tuoi accessi, attiva **Le schede dell'agente usano i miei accessi** sotto lo strumento OpenChamber Web in **Impostazioni → Generali → Strumenti di OpenChamber**.
+L'agente non può eseguire codice arbitrario nella pagina. Il browser conserva i tuoi accessi reali, quindi è limitato alle azioni specifiche elencate sopra. I file che allega a un campo di caricamento provengono solo dalla cartella del progetto e dalla cartella temporanea di OpenCode. Le pagine che l'agente apre da sé usano un profilo del browser tutto loro, senza i tuoi accessi; ciò a cui tu o l'agente accedete lì resta all'agente. Per dare invece a quelle schede i tuoi accessi, attiva **Le schede dell'agente usano i miei accessi** sotto lo strumento ling Web in **Impostazioni → Generali → Strumenti di ling**.
 
-Può anche salvare un'immagine di ciò che sta guardando in `.openchamber/screenshots/` nel tuo progetto e mostrartela nella risposta. È questo che rende possibile un confronto prima-e-dopo, e il file resta lì per essere allegato a una pull request.
+Può anche salvare un'immagine di ciò che sta guardando in `.ling/screenshots/` nel tuo progetto e mostrartela nella risposta. È questo che rende possibile un confronto prima-e-dopo, e il file resta lì per essere allegato a una pull request.
 
-Le azioni del browser sono lo strumento OpenChamber Web, che nelle impostazioni si chiama **Browser** e che puoi attivare e disattivare da solo in **Impostazioni → Generali → Strumenti di OpenChamber**.
+Le azioni del browser sono lo strumento ling Web, che nelle impostazioni si chiama **Browser** e che puoi attivare e disattivare da solo in **Impostazioni → Generali → Strumenti di ling**.
 
 Serve l'app desktop: una pagina mostrata in una scheda del browser web non può essere guidata.
 
 ### Provider del browser
 
-Qui un'estensione può prendere il posto dell'app desktop. Un'estensione che dichiara un provider del browser esegue un proprio browser sul server di OpenChamber e risponde alle stesse azioni, così un agente può navigare anche quando nessuna app desktop è aperta, per esempio su un server remoto. Sceglila in **Impostazioni → Generali → Strumenti di OpenChamber → Provider del browser**; se non è installata alcuna estensione di questo tipo, il menu a tendina mostra solo "OpenChamber Web" ed è disattivato. La scelta vale dall'azione del browser successiva. Se l'estensione viene messa in pausa o rimossa, si torna a OpenChamber Web e un avviso te lo segnala. Autori di estensioni: vedete `GUEST_SERVICES.md` nel pacchetto SDK.
+Qui un'estensione può prendere il posto dell'app desktop. Un'estensione che dichiara un provider del browser esegue un proprio browser sul server di ling e risponde alle stesse azioni, così un agente può navigare anche quando nessuna app desktop è aperta, per esempio su un server remoto. Sceglila in **Impostazioni → Generali → Strumenti di ling → Provider del browser**; se non è installata alcuna estensione di questo tipo, il menu a tendina mostra solo "ling Web" ed è disattivato. La scelta vale dall'azione del browser successiva. Se l'estensione viene messa in pausa o rimossa, si torna a ling Web e un avviso te lo segnala. Autori di estensioni: vedete `GUEST_SERVICES.md` nel pacchetto SDK.
 
 ## Dimensioni e aspetto
 

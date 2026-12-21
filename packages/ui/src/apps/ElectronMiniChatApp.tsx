@@ -40,13 +40,13 @@ import {
   worktreeMapsEqual,
 } from '@/lib/worktrees/worktreeManager';
 import { refreshWorktreeTopologyForChange } from '@/lib/worktrees/worktreeTopologyRefresh';
-import { subscribeOpenchamberEvents } from '@/lib/openchamberEvents';
+import { subscribeLingEvents } from '@/lib/lingEvents';
 import type { WorktreeMetadata } from '@/types/worktree';
 import { CHAT_DRAFT_PROJECT_ID } from '@/lib/chatDirectories';
 import { openSessionInOwningHostWindow } from '@/lib/desktop';
 import { readMiniChatConfig, type MiniChatConfig } from './miniChatConfig';
 
-const MINI_CHAT_PRESENCE_CHANNEL = 'openchamber:mini-chat-presence';
+const MINI_CHAT_PRESENCE_CHANNEL = 'ling:mini-chat-presence';
 
 type ElectronMiniChatAppProps = {
   apis: RuntimeAPIs;
@@ -166,8 +166,8 @@ const MiniChatBootstrap: React.FC<{ config: MiniChatConfig }> = ({ config }) => 
       void openSession(sessionId, { directory, messageId: messageId || null });
       sessionBootstrappedRef.current = true;
     };
-    window.addEventListener('openchamber:open-session', onOpenSession);
-    return () => window.removeEventListener('openchamber:open-session', onOpenSession);
+    window.addEventListener('ling:open-session', onOpenSession);
+    return () => window.removeEventListener('ling:open-session', onOpenSession);
   }, [sessions, sync]);
 
   React.useEffect(() => {
@@ -226,7 +226,7 @@ const MiniChatBootstrap: React.FC<{ config: MiniChatConfig }> = ({ config }) => 
   React.useEffect(() => {
     if (projects.length === 0) return;
     let cancelled = false;
-    const unsubscribe = subscribeOpenchamberEvents((event) => {
+    const unsubscribe = subscribeLingEvents((event) => {
       if (event.type !== 'worktree-changed') return;
       void refreshWorktreeTopologyForChange(projects, event.directories, () => cancelled);
     });
@@ -260,12 +260,12 @@ const MiniChatPresencePublisher: React.FC = () => {
     const interval = window.setInterval(() => postPresence(true), 5_000);
     const handleBeforeUnload = () => postPresence(false);
     window.addEventListener('beforeunload', handleBeforeUnload);
-    window.addEventListener('openchamber:flush-persisted-state', handleBeforeUnload);
+    window.addEventListener('ling:flush-persisted-state', handleBeforeUnload);
 
     return () => {
       window.clearInterval(interval);
       window.removeEventListener('beforeunload', handleBeforeUnload);
-      window.removeEventListener('openchamber:flush-persisted-state', handleBeforeUnload);
+      window.removeEventListener('ling:flush-persisted-state', handleBeforeUnload);
       postPresence(false);
       channel.close();
     };

@@ -19,7 +19,7 @@
 set -eu
 WT=${TRIAGE_WT:-/tmp/triage/wt}
 STATE=${TRIAGE_STATE:-/tmp/triage}
-REPO=openchamber/openchamber
+REPO=aqcool/ling-desktop
 n=$1; subject=$2; thanks=$3; body=${4:-}
 cd "$WT"
 read -r owner branch _mcm author_head < "$STATE/cur.txt"
@@ -27,8 +27,8 @@ if [ -z "${author_head:-}" ]; then
   echo "$STATE/cur.txt has no author head; run prep.sh again" >&2
   exit 1
 fi
-if [ "$owner" = openchamber ] && [ "$branch" = main ]; then
-  echo "pr$n targets openchamber/openchamber main; refusing to push there" >&2
+if [ "$owner" = ling ] && [ "$branch" = main ]; then
+  echo "pr$n targets aqcool/ling-desktop main; refusing to push there" >&2
   exit 1
 fi
 author=$(git log -1 --format='%an <%ae>' "pr${n}-head")

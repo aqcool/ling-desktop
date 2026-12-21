@@ -30,10 +30,10 @@ describe('live aggregate', () => {
   })
 
   it('detects a metadata write, which leaves the timestamp alone', () => {
-    const original = session('ses-1', '/a', 10, { metadata: { openchamber: { goal: { status: 'active' } } } })
+    const original = session('ses-1', '/a', 10, { metadata: { ling: { goal: { status: 'active' } } } })
 
     expect(areSessionListsEquivalent([original], [{ ...original, time: { ...original.time } }])).toBe(true)
-    expect(areSessionListsEquivalent([original], [{ ...original, metadata: { openchamber: { goal: { status: 'complete' } } } }])).toBe(false)
+    expect(areSessionListsEquivalent([original], [{ ...original, metadata: { ling: { goal: { status: 'complete' } } } }])).toBe(false)
   })
 
   it('detects a spend change, which leaves the timestamp alone', () => {

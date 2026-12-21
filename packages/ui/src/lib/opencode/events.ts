@@ -1,4 +1,4 @@
-import type { OpenchamberNotification } from "@/lib/notifications/notificationShapes"
+import type { LingNotification } from "@/lib/notifications/notificationShapes"
 import type { OpenCodeEvent } from "@opencode/client"
 import type { WorkflowRun } from "@/lib/workflows/model"
 import {
@@ -107,14 +107,14 @@ export type SyncEvent =
   | { type: "mcp.status.changed"; properties: { server: string } }
   | { type: "catalog.updated"; properties: { kind: CatalogKind } }
   | { type: "location.shutdown"; properties: Record<never, never> }
-  | { type: "openchamber.notification"; properties: OpenchamberNotification }
-  | { type: "openchamber.page-waiting"; properties: { sessionID: string; directory: string | null; page: { id: string; title: string } } }
-  | { type: "openchamber.page-settled"; properties: { sessionID: string; pageID: string } }
-  | { type: "openchamber.session-assist"; properties: { sessionID: string; directory: string | null; pending: boolean } }
-  | { type: "openchamber.workflow-run"; properties: { run: WorkflowRun } }
-  | { type: "openchamber.workflow-run-removed"; properties: { runId: string; parentSessionId: string | null } }
+  | { type: "ling.notification"; properties: LingNotification }
+  | { type: "ling.page-waiting"; properties: { sessionID: string; directory: string | null; page: { id: string; title: string } } }
+  | { type: "ling.page-settled"; properties: { sessionID: string; pageID: string } }
+  | { type: "ling.session-assist"; properties: { sessionID: string; directory: string | null; pending: boolean } }
+  | { type: "ling.workflow-run"; properties: { run: WorkflowRun } }
+  | { type: "ling.workflow-run-removed"; properties: { runId: string; parentSessionId: string | null } }
 
-export type { OpenchamberNotification }
+export type { LingNotification }
 
 export type RoutedSyncEvent = {
   directory: string

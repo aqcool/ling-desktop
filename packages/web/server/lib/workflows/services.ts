@@ -27,8 +27,8 @@ const RUN_QUESTION_PREFIX = 'workflow-run:';
 const questionSessionOf = (pageId: string) => `${RUN_QUESTION_PREFIX}${pageId.split(':')[2] ?? ''}`;
 
 type QuestionPush =
-  | { type: 'openchamber:page-waiting'; properties: { sessionID: string; directory: string | null; page: { id: string; title: string } } }
-  | { type: 'openchamber:page-settled'; properties: { sessionID: string; pageID: string } };
+  | { type: 'ling:page-waiting'; properties: { sessionID: string; directory: string | null; page: { id: string; title: string } } }
+  | { type: 'ling:page-settled'; properties: { sessionID: string; pageID: string } };
 
 interface WorkflowServicesOptions extends Pick<WorkflowRuntimeOptions, 'agentSessions' | 'broadcast' | 'isEnabled' | 'startsWithoutApproval' | 'onWorkChanged'> {
   onQuestionChange: (change: WorkflowQuestionChange & { sessionId: string }) => void;
@@ -75,9 +75,9 @@ export const createWorkflowServices = ({ dataDir, fsPromises, path, agentSession
     onTriggeredRunEnded: (key) => void triggers.drain(key),
     onQuestionChange: (change) => {
       if (change.sessionId) return onQuestionChange({ ...change, sessionId: change.sessionId });
-      if (change.type === 'settled') return void pushQuestion({ type: 'openchamber:page-settled', properties: { sessionID: questionSessionOf(change.callId), pageID: change.callId } });
+      if (change.type === 'settled') return void pushQuestion({ type: 'ling:page-settled', properties: { sessionID: questionSessionOf(change.callId), pageID: change.callId } });
       if (change.restored) return undefined;
-      return void pushQuestion({ type: 'openchamber:page-waiting', properties: { sessionID: questionSessionOf(change.callId), directory: change.directory ?? null, page: { id: change.callId, title: change.title ?? '' } } });
+      return void pushQuestion({ type: 'ling:page-waiting', properties: { sessionID: questionSessionOf(change.callId), directory: change.directory ?? null, page: { id: change.callId, title: change.title ?? '' } } });
     },
     fsPromises,
     path,

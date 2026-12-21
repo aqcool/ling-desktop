@@ -1,6 +1,6 @@
 ---
 title: Instalacja
-description: Zainstaluj OpenChamber na komputerze, w przeglądarce, w VS Code lub na telefonie.
+description: Zainstaluj ling na komputerze, w przeglądarce, w VS Code lub na telefonie.
 ---
 
 # Instalacja
@@ -19,13 +19,13 @@ Pobierz najnowszą wersję ze [strony pobierania](https://openchamber.dev/downlo
 Na macOS możesz zainstalować aplikację przez Homebrew, a na Windowsie przez winget:
 
 ```bash
-brew install --cask openchamber
-winget install OpenChamber.OpenChamber
+brew install --cask ling
+winget install ling.ling
 ```
 
 Oba dostają każde wydanie Stable w ciągu kilku godzin. Po instalacji aplikacja aktualizuje się sama, tak jak pobrana wersja.
 
-Aplikacja na komputer ma własną kopię [OpenCode](https://opencode.ai) (agenta AI do kodu, na którym działa OpenChamber), więc nie trzeba niczego więcej instalować.
+Aplikacja na komputer ma własną kopię [OpenCode](https://opencode.ai) (agenta AI do kodu, na którym działa ling), więc nie trzeba niczego więcej instalować.
 
 ### Po zamknięciu
 
@@ -33,8 +33,8 @@ Na macOS, Windows i w linuksowych wersjach `.deb` i `.rpm` serwer działa jako o
 
 - Aby serwer zatrzymywał się razem z aplikacją, wyłącz **Ustawienia → Ogólne → Pracuj dalej po zamknięciu**. Obok jest **Uruchom ponownie serwer**.
 - Aby zatrzymać go jednorazowo, wybierz **Zakończ i zatrzymaj serwer** w menu aplikacji lub w menu zasobnika.
-- Jeśli włączone jest też **Uruchamiaj OpenChamber przy logowaniu**, przy logowaniu startuje tylko serwer, bez okna i bez ikony w zasobniku. macOS pokazuje go jako element w tle w rzeczach otwieranych przy logowaniu w Ustawieniach systemowych.
-- W Monitorze aktywności lub Menedżerze zadań widać go jako **OpenChamber Server**, obok **OpenCode** i **OpenChamber Git**.
+- Jeśli włączone jest też **Uruchamiaj ling przy logowaniu**, przy logowaniu startuje tylko serwer, bez okna i bez ikony w zasobniku. macOS pokazuje go jako element w tle w rzeczach otwieranych przy logowaniu w Ustawieniach systemowych.
+- W Monitorze aktywności lub Menedżerze zadań widać go jako **ling Server**, obok **OpenCode** i **ling Git**.
 
 AppImage zatrzymuje serwer przy zamknięciu aplikacji. Administrator może wyłączyć serwer w tle dla wszystkich, zobacz [Bezpieczeństwo](/pl/security/#wyłączenie-działania-serwera-desktopowego-w-tle).
 
@@ -44,14 +44,14 @@ Aplikacja webowa potrzebuje Node.js w wersji 24.14 lub nowszej na maszynie, na k
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/openchamber/openchamber/main/scripts/install.sh | bash
-openchamber --ui-password be-creative-here
+ling --ui-password be-creative-here
 ```
 
-Otwórz adres URL wypisany przez CLI (zwykle `http://localhost:3000`). Powinna pojawić się lista sesji OpenChamber. Żeby mieć ją pod ręką, użyj opcji „Zainstaluj” w pasku adresu przeglądarki i dodaj ją jako aplikację.
+Otwórz adres URL wypisany przez CLI (zwykle `http://localhost:3000`). Powinna pojawić się lista sesji ling. Żeby mieć ją pod ręką, użyj opcji „Zainstaluj” w pasku adresu przeglądarki i dodaj ją jako aplikację.
 
 ## VS Code
 
-Zainstaluj OpenChamber z [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=fedaykindev.openchamber). Cursor, Windsurf i Trae instalują go z [Open VSX](https://open-vsx.org/extension/FedaykinDev/openchamber). Rozszerzenie wymaga zainstalowanego [OpenCode](https://opencode.ai); potem widok OpenChamber otwiera się na pasku bocznym.
+Zainstaluj ling z [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=fedaykindev.openchamber). Cursor, Windsurf i Trae instalują go z [Open VSX](https://open-vsx.org/extension/FedaykinDev/openchamber). Rozszerzenie wymaga zainstalowanego [OpenCode](https://opencode.ai); potem widok ling otwiera się na pasku bocznym.
 
 ## Telefon
 
@@ -62,26 +62,26 @@ Zainstaluj aplikację na iPhone’a przez TestFlight albo aplikację na Androida
 Każde wydanie publikuje aplikację webową jako obraz kontenera `ghcr.io/openchamber/openchamber` dla Linuksa x86_64 i ARM64. Zawiera OpenCode i działa jako użytkownik bez uprawnień roota. Kontener nasłuchuje poza sobą, więc potrzebuje hasła interfejsu:
 
 ```bash
-docker run -d --name openchamber -p 127.0.0.1:3000:3000 \
-  -e OPENCHAMBER_UI_PASSWORD=be-creative-here \
-  -v openchamber-config:/home/openchamber/.config \
-  -v openchamber-data:/home/openchamber/.local \
-  -v openchamber-ssh:/home/openchamber/.ssh \
-  -v openchamber-workspaces:/home/openchamber/workspaces \
+docker run -d --name ling -p 127.0.0.1:3000:3000 \
+  -e LING_UI_PASSWORD=be-creative-here \
+  -v ling-config:/home/ling/.config \
+  -v ling-data:/home/ling/.local \
+  -v ling-ssh:/home/ling/.ssh \
+  -v ling-workspaces:/home/ling/workspaces \
   ghcr.io/openchamber/openchamber:latest
 ```
 
-Otwórz `http://localhost:3000`. Wolumeny zachowują ustawienia, sesje, klucz SSH i twoje projekty, gdy podmieniasz kontener; klonuj projekty do `/home/openchamber/workspaces`. `latest` to najnowsze wydanie. Aby przypiąć konkretne, użyj jego wersji jako tagu, na przykład `:2.8.0`.
+Otwórz `http://localhost:3000`. Wolumeny zachowują ustawienia, sesje, klucz SSH i twoje projekty, gdy podmieniasz kontener; klonuj projekty do `/home/ling/workspaces`. `latest` to najnowsze wydanie. Aby przypiąć konkretne, użyj jego wersji jako tagu, na przykład `:2.8.0`.
 
 ## Nix
 
-Na NixOS albo dowolnym Linuksie z Nix flake z repozytorium OpenChamber buduje te same aplikacje:
+Na NixOS albo dowolnym Linuksie z Nix flake z repozytorium ling buduje te same aplikacje:
 
 ```bash
 nix run github:openchamber/openchamber        # web server on http://localhost:3000
 nix run github:openchamber/openchamber#gui    # desktop app
 ```
 
-Flake udostępnia też `packages.openchamber` i `packages.openchamber-desktop` oraz moduł systemd `nixosModules.openchamber` z opcjami `host`, `port`, `openFirewall` i `uiPasswordFile`. Plik hasła jest odczytywany przez `LoadCredential` systemd, więc sekret należący do roota z uprawnieniami 0400 działa z domyślnym dynamicznym użytkownikiem.
+Flake udostępnia też `packages.ling` i `packages.ling-desktop` oraz moduł systemd `nixosModules.ling` z opcjami `host`, `port`, `openFirewall` i `uiPasswordFile`. Plik hasła jest odczytywany przez `LoadCredential` systemd, więc sekret należący do roota z uprawnieniami 0400 działa z domyślnym dynamicznym użytkownikiem.
 
 Aktualizacje idą przez flake. Spakowane CLI OpenCode ma wyłączony wbudowany aktualizator, bo ścieżka w Nix store nie może się sama zaktualizować, więc aby zaktualizować, pobierz nowszy flake i przebuduj.

@@ -15,7 +15,7 @@ afterEach(async () => {
   await Promise.all(roots.splice(0).map((root) => fsPromises.rm(root, { recursive: true, force: true })));
 });
 
-const REPO = 'github.com/openchamber/openchamber';
+const REPO = 'github.com/ling/ling';
 const gitIdentity = (url = REPO) => ({ kind: 'git', id: gitIdentityIdOf(url, ''), remote: { name: 'origin', url }, subpath: '' });
 
 // The whole storage stack runs for real; only git is answered by `remotes`.

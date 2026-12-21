@@ -1,6 +1,6 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
 
-import type { subscribeOpenchamberEvents } from '@/lib/openchamberEvents';
+import type { subscribeLingEvents } from '@/lib/lingEvents';
 import {
   subscribeWorktreeTopologyRevalidation,
   type WorktreeTopologyRevalidationDeps,
@@ -17,13 +17,13 @@ afterAll(() => {
   Object.defineProperty(globalThis, 'document', { configurable: true, value: originalDocument });
 });
 
-type OpenChamberEventListener = Parameters<typeof subscribeOpenchamberEvents>[0];
+type LingEventListener = Parameters<typeof subscribeLingEvents>[0];
 
 describe('subscribeWorktreeTopologyRevalidation', () => {
   let requests = 0;
   const forces: boolean[] = [];
   let runtimeKey = 'runtime-a';
-  let emit: OpenChamberEventListener = () => {};
+  let emit: LingEventListener = () => {};
   let now = 1_000_000;
   let unsubscribe: () => void = () => {};
 
@@ -58,7 +58,7 @@ describe('subscribeWorktreeTopologyRevalidation', () => {
     fakeDocument.visibilityState = 'visible';
   };
 
-  for (const signal of ['online', 'openchamber:system-resume']) {
+  for (const signal of ['online', 'ling:system-resume']) {
     test(`re-lists the worktrees on ${signal}`, () => {
       fakeWindow.dispatchEvent(new Event(signal));
       expect(requests).toBe(1);
@@ -95,7 +95,7 @@ describe('subscribeWorktreeTopologyRevalidation', () => {
     fakeDocument.dispatchEvent(new Event('visibilitychange'));
     fakeWindow.dispatchEvent(new Event('focus'));
     fakeWindow.dispatchEvent(new Event('pageshow'));
-    fakeWindow.dispatchEvent(new Event('openchamber:system-resume'));
+    fakeWindow.dispatchEvent(new Event('ling:system-resume'));
     expect(requests).toBe(1);
 
     now += 2_000;
@@ -119,20 +119,20 @@ describe('subscribeWorktreeTopologyRevalidation', () => {
   });
 
   test('coming back online reads even right after a read made while still offline', () => {
-    fakeWindow.dispatchEvent(new Event('openchamber:system-resume'));
+    fakeWindow.dispatchEvent(new Event('ling:system-resume'));
     fakeWindow.dispatchEvent(new Event('online'));
     expect(requests).toBe(2);
   });
 
   test('a window of another runtime does not read, and an unsubscribed one stops', () => {
     runtimeKey = 'runtime-b';
-    fakeWindow.dispatchEvent(new Event('openchamber:system-resume'));
+    fakeWindow.dispatchEvent(new Event('ling:system-resume'));
     emit({ type: 'event-stream-ready', connectionId: 'connection-2' });
     expect(requests).toBe(0);
 
     runtimeKey = 'runtime-a';
     unsubscribe();
-    fakeWindow.dispatchEvent(new Event('openchamber:system-resume'));
+    fakeWindow.dispatchEvent(new Event('ling:system-resume'));
     emit({ type: 'event-stream-ready', connectionId: 'connection-3' });
     expect(requests).toBe(0);
   });
@@ -144,7 +144,7 @@ describe('subscribeWorktreeTopologyRevalidation', () => {
   });
 
   test('a reconnect right after a return still reads', () => {
-    fakeWindow.dispatchEvent(new Event('openchamber:system-resume'));
+    fakeWindow.dispatchEvent(new Event('ling:system-resume'));
     emit({ type: 'event-stream-ready', connectionId: 'connection-2' });
     expect(requests).toBe(2);
   });
@@ -157,13 +157,13 @@ describe('subscribeWorktreeTopologyRevalidation', () => {
     fakeDocument.visibilityState = 'visible';
     fakeDocument.dispatchEvent(new Event('visibilitychange'));
     fakeWindow.dispatchEvent(new Event('focus'));
-    fakeWindow.dispatchEvent(new Event('openchamber:system-resume'));
+    fakeWindow.dispatchEvent(new Event('ling:system-resume'));
     expect(requests).toBe(1);
     expect(forces).toEqual([true]);
   });
 
   test('a hidden reconnect followed by a quick return still gives one fresh read', () => {
-    fakeWindow.dispatchEvent(new Event('openchamber:system-resume'));
+    fakeWindow.dispatchEvent(new Event('ling:system-resume'));
     expect(requests).toBe(1);
 
     now += 500;

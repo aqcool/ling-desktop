@@ -4,11 +4,11 @@ import { z } from 'zod';
 
 import type { Application, ExpressFactory, Request, RequestHandler, Response } from '../shared/http-contracts.js';
 
-export const ACCOUNT_CONSENT_ROUTE = '/api/openchamber/node/account-consent';
-export const ACCOUNT_CONSENT_EVENT = 'openchamber:account-consent.changed';
+export const ACCOUNT_CONSENT_ROUTE = '/api/ling/node/account-consent';
+export const ACCOUNT_CONSENT_EVENT = 'ling:account-consent.changed';
 export const ACCOUNT_CONSENT_MS = 10 * 60_000;
 
-const ACCOUNT_ROUTE = '/api/openchamber-account';
+const ACCOUNT_ROUTE = '/api/ling-account';
 const HUB_CLIENT_KIND = 'hub';
 const CLIENT_BEARER = /^Bearer\s+(oc_client_\S+)$/i;
 const authorizationSchema = z.string().transform((header) => CLIENT_BEARER.exec(header.trim())?.[1] ?? null).catch(null);

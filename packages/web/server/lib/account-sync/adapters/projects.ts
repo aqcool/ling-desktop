@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { logicalKeyComponents } from '@openchamber/account-core';
+import { logicalKeyComponents } from '@ling/account-core';
 import { z } from 'zod';
 import { projectPathFromId } from '../../projects/project-id.js';
 import type { ProjectIdentityRuntime } from '../../project-identity/runtime.js';

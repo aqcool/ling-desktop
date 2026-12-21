@@ -198,7 +198,7 @@ describe('dictation runtime', () => {
         socket.write(`HTTP/1.1 ${status} ${message}\r\n\r\n`);
         socket.destroy();
       },
-      modelsDir: path.join(os.tmpdir(), 'openchamber-dictation-runtime-test'),
+      modelsDir: path.join(os.tmpdir(), 'ling-dictation-runtime-test'),
       service: fakeService,
     });
   });
@@ -333,7 +333,7 @@ describe('dictation sockets of a client', () => {
         socket.write(`HTTP/1.1 ${status} ${message}\r\n\r\n`);
         socket.destroy();
       },
-      modelsDir: path.join(os.tmpdir(), 'openchamber-dictation-runtime-test'),
+      modelsDir: path.join(os.tmpdir(), 'ling-dictation-runtime-test'),
       service: fakeService,
     });
     try {

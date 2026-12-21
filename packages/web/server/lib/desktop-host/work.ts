@@ -8,7 +8,7 @@ import { hasRelayProvenance } from '../relay/provenance.js';
 import { isLoopbackBindHost } from '../security/bind-host.js';
 import { getBearerTokenFromRequest } from '../ui-auth/ui-auth.js';
 import type { createSessionRuntime, OpenCodeRequests, ReadLocalPendingRequests } from '../opencode/session-runtime.js';
-import type { createOpenCodeClient } from '../openchamber-sessions/opencode-client.js';
+import type { createOpenCodeClient } from '../ling-sessions/opencode-client.js';
 import type { createWorkflowRuntime } from '../workflows/runtime.js';
 
 export { createDesktopWorkReaders };
@@ -207,17 +207,23 @@ export function createDesktopActivity({
     changed: work.changed,
     registerRoute: (
       app: Application,
-      { hasDesktopRuntimeConfig, isAuthorized }: {
+      { hasDesktopRuntimeConfig, isAuthorized, refreshComputer }: {
         hasDesktopRuntimeConfig: boolean;
         isAuthorized: (req: Request, res: Response) => Promise<boolean> | boolean;
+        refreshComputer?: (() => Promise<void>) | undefined;
       },
     ) => {
-      if (!hasDesktopRuntimeConfig && process.env.OPENCHAMBER_ELECTRON_DEV !== '1') return;
+      if (!hasDesktopRuntimeConfig && process.env.LING_ELECTRON_DEV !== '1') return;
+      const local = (req: Request, res: Response) => hasDesktopRuntimeConfig
+        ? isDesktopLocalClientRequest(getBearerTokenFromRequest(req) ?? '', req)
+        : isLoopbackBindHost(req.socket.remoteAddress ?? '') && !hasRelayProvenance(req) && isAuthorized(req, res);
+      if (refreshComputer) app.post('/api/desktop/computer/refresh', async (req, res) => {
+        if (!await local(req, res)) return res.sendStatus(403);
+        await refreshComputer();
+        return res.sendStatus(204);
+      });
       app.get('/api/desktop/work', async (req, res) => {
-        const authorized = hasDesktopRuntimeConfig
-          ? isDesktopLocalClientRequest(getBearerTokenFromRequest(req) ?? '', req)
-          : isLoopbackBindHost(req.socket.remoteAddress ?? '') && !hasRelayProvenance(req) && await isAuthorized(req, res);
-        if (!authorized) return res.sendStatus(403);
+        if (!await local(req, res)) return res.sendStatus(403);
         if (res.destroyed) return;
         res.set({ 'Content-Type': 'application/octet-stream', 'Cache-Control': 'no-store, no-transform' });
         const unsubscribe = work.subscribe((working) => res.write(Buffer.from([working === null ? 2 : Number(working)])));

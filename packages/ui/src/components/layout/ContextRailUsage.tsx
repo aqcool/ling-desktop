@@ -49,7 +49,7 @@ export const ContextRing: React.FC<{ percent: number; arcColor?: string; classNa
   );
 };
 
-export const ContextRailTooltipDetails: React.FC<{ showCostBreakdown?: boolean }> = ({ showCostBreakdown = false }) => {
+export const ContextRailTooltipDetails: React.FC<{ showCostBreakdown?: boolean; outputLimit?: number }> = ({ showCostBreakdown = false, outputLimit }) => {
   const { t } = useI18n();
   const { sessionId, fill, limit } = useCurrentContextReading();
   const { totalCost, ownCost, subagentCost } = useSubagentCostRollup(sessionId);
@@ -60,6 +60,7 @@ export const ContextRailTooltipDetails: React.FC<{ showCostBreakdown?: boolean }
       ? t('contextUsage.tooltip.usedTokens', { tokens: formatTokens(fill.totalTokens) })
       : t('contextUsage.compacted.description'),
     t('contextUsage.tooltip.contextLimit', { tokens: formatTokens(limit) }),
+    ...(outputLimit !== undefined ? [t('contextUsage.tooltip.outputLimit', { tokens: formatTokens(outputLimit) })] : []),
     ...(totalCost !== null && totalCost > 0 ? [t('contextUsage.tooltip.cost', { cost: showCostBreakdown ? formatCost(totalCost) : formatMoney(totalCost) })] : []),
   ];
 

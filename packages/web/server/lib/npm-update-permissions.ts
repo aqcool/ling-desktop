@@ -28,7 +28,7 @@ export function getNpmUpdatePermissionError(pm: string, options: NpmUpdatePermis
   const binDir = path.join(prefix, 'bin');
   let directory: string;
   if (isWriteAccessDenied(binDir) && (
-    fs.existsSync(path.join(binDir, 'openchamber'))
+    fs.existsSync(path.join(binDir, 'ling'))
     || getCommandOutput('npm', ['config', 'get', 'bin-links', '--global', ...getNpmPrefixArgs('npm', packagePath)]) !== 'false'
   )) {
     directory = binDir;
@@ -37,10 +37,10 @@ export function getNpmUpdatePermissionError(pm: string, options: NpmUpdatePermis
       ? getNpmGlobalNodeModulesRoot(installPrefix)
       : getCommandOutput('npm', ['root', '-g']);
     if (!globalRoot || !path.isAbsolute(globalRoot)) return null;
-    const scopeDir = path.join(globalRoot, '@openchamber');
+    const scopeDir = path.join(globalRoot, '@ling');
     if (!isWriteAccessDenied(scopeDir)) return null;
     directory = scopeDir;
   }
 
-  return { directory, message: `Can't write to ${directory}.\nRun the update as root: sudo openchamber update` };
+  return { directory, message: `Can't write to ${directory}.\nRun the update as root: sudo ling update` };
 }

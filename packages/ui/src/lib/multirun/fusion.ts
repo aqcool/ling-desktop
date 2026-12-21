@@ -5,7 +5,7 @@ import type { Session } from '@/lib/opencode/model';
 import type { GitWorktreeSnapshotResult } from '@/lib/api/types';
 import { getGitRangeDiff, snapshotGitWorktree } from '@/lib/gitApi';
 import { loadMagicPrompts } from '@/lib/magicPrompts';
-import { getWorktreeSetupWaitEnabled } from '@/lib/openchamberConfig';
+import { getWorktreeSetupWaitEnabled } from '@/lib/lingConfig';
 import { getRuntimeKey } from '@/lib/runtime-switch';
 import { resolveWorktreeSetupCommands } from '@/lib/sharedTrustConfirmation';
 import { waitForWorktreeBootstrap } from '@/lib/worktrees/worktreeBootstrap';
@@ -191,27 +191,27 @@ export async function startRunFusion(input: {
     sources.forEach((source, index) => {
       const snapshot = snapshots[index];
       const diff = diffs[index];
-      const stat = diff ? `${diff.files} files, +${diff.insertions} −${diff.deletions}` : 'unknown';
+      const stat = diff ? `${diff.files} 个文件， +${diff.insertions} −${diff.deletions}` : '未知';
       const lines = [
         `\n\n--- ATTEMPT ${index + 1}: ${source.label} ---`,
-        `Snapshot commit: ${snapshot.commit}`,
-        `Started from: ${snapshot.head}`,
-        `Changes: ${stat}`,
-        'Final answer:',
+        `快照提交 ${snapshot.commit}`,
+        `起始提交 ${snapshot.head}`,
+        `变更统计 ${stat}`,
+        '最终答复',
         source.reply,
       ];
-      if (inlineDiffs && diffTexts[index]) lines.push('Diff:', diffTexts[index]);
+      if (inlineDiffs && diffTexts[index]) lines.push('差异', diffTexts[index]);
       lines.push(`--- END ATTEMPT ${index + 1} ---`);
       context.push({ text: lines.join('\n') });
     });
-    context.push({ text: '\n\n--- FUSION INPUTS END ---\nNow build the fused result in this worktree.' });
+    context.push({ text: '\n\n--- FUSION INPUTS END ---\n现在请在当前工作树中完成代码融合。' });
   } else {
     context.push({ text: magicPrompts.render('session.fusion.instructions') });
     context.push(...taskBlocks(prompts).map((text) => ({ text })));
     sources.forEach((source, index) => {
       context.push({ text: `\n\n--- RESULT ${index + 1}: ${source.label} ---\n${source.reply}\n--- END RESULT ${index + 1} ---` });
     });
-    context.push({ text: '\n\n--- FUSION INPUTS END ---\nNow write the final fused answer.' });
+    context.push({ text: '\n\n--- FUSION INPUTS END ---\n现在请写出融合后的最终答复。' });
   }
   assertCurrent();
 

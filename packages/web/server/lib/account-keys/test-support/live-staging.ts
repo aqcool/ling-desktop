@@ -26,7 +26,7 @@ import {
   syncOverviewSchema,
   type JsonObject,
   type JsonValue,
-} from '@openchamber/account-core';
+} from '@ling/account-core';
 import { z } from 'zod';
 
 
@@ -35,12 +35,12 @@ const option = (name: string) => {
   const value = args.includes(name) ? args[args.indexOf(name) + 1] : undefined;
   return value?.startsWith('--') ? undefined : value;
 };
-const API = (option('--api') ?? process.env.OPENCHAMBER_ACCOUNT_API_URL)?.trim().replace(/\/+$/, '');
-const SITE = process.env.OPENCHAMBER_ACCOUNT_SITE_URL?.trim().replace(/\/+$/, '');
+const API = (option('--api') ?? process.env.LING_ACCOUNT_API_URL)?.trim().replace(/\/+$/, '');
+const SITE = process.env.LING_ACCOUNT_SITE_URL?.trim().replace(/\/+$/, '');
 const COOKIE = '__Host-oc_session_stg';
 const backendDir = option('--backend');
 if (!API || !SITE || !backendDir) {
-  console.error('Usage: OPENCHAMBER_ACCOUNT_API_URL=<api> OPENCHAMBER_ACCOUNT_SITE_URL=<site> bun live-staging.ts --backend <apps/api> [--api <api>]');
+  console.error('Usage: LING_ACCOUNT_API_URL=<api> LING_ACCOUNT_SITE_URL=<site> bun live-staging.ts --backend <apps/api> [--api <api>]');
   process.exit(1);
 }
 const serverEntry = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../index.js');
@@ -72,7 +72,7 @@ const eventually = async <T>(probe: () => Promise<T | null | undefined | false>,
 
 const hex = (text: string) => createHash('sha256').update(text).digest('hex');
 const randomHex = (bytes: number) => randomBytes(bytes).toString('hex');
-const d1 = (sql: string) => JSON.parse(execFileSync('bunx', ['wrangler', 'd1', 'execute', 'openchamber-account-staging', '--remote', '--env', 'staging', '--json', '--command', sql], {
+const d1 = (sql: string) => JSON.parse(execFileSync('bunx', ['wrangler', 'd1', 'execute', 'ling-account-staging', '--remote', '--env', 'staging', '--json', '--command', sql], {
   cwd: backendDir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
 }));
 
@@ -131,7 +131,7 @@ const freePort = () => new Promise<number>((resolve, reject) => {
   });
   probe.on('error', reject);
 });
-const cleanEnv = (): NodeJS.ProcessEnv => Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^(OPENCODE_|OPENCHAMBER_|GIT_|XDG_)/.test(key)));
+const cleanEnv = (): NodeJS.ProcessEnv => Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^(OPENCODE_|LING_|GIT_|XDG_)/.test(key)));
 const OFF_KINDS = ['profile', 'themes', 'magic-prompts', 'snippets', 'agents', 'commands', 'skills', 'plugins', 'skill-catalogs', 'opencode-config', 'mcp', 'memory', 'notes', 'todos', 'plans', 'secrets', 'ssh-keys'];
 
 type Device = {
@@ -151,12 +151,12 @@ const running = new Set<ChildProcess>();
 
 const makeDevice = async (name: Name): Promise<Device> => {
   const base = path.join(root, name);
-  const dataDir = path.join(base, 'openchamber');
+  const dataDir = path.join(base, 'ling');
   const syncDir = path.join(base, 'sync-test');
   const home = path.join(base, 'home');
   await Promise.all([dataDir, path.join(syncDir, 'live'), home, path.join(base, 'xdg-config', 'opencode'), path.join(dataDir, 'account-sync')].map((dir) => fs.mkdir(dir, { recursive: true })));
   const profile = { id: accountId, email, emailVerified: true, pendingEmail: null, firstName: 'Keys', lastName: null, avatarUrl: null, managed: null, createdAt: t };
-  await fs.writeFile(path.join(dataDir, 'openchamber-account.json'), JSON.stringify({
+  await fs.writeFile(path.join(dataDir, 'ling-account.json'), JSON.stringify({
     version: 1,
     accounts: [{ apiUrl: API, accountId, deviceId: devices[name].id, siteUrl: SITE, token: devices[name].token, profile, avatar: null, signedInAt: Date.now(), checkedAt: Date.now() }],
     pendingRevocations: [],
@@ -174,8 +174,8 @@ const makeDevice = async (name: Name): Promise<Device> => {
         env: {
           ...cleanEnv(), HOME: home, XDG_CONFIG_HOME: path.join(base, 'xdg-config'), XDG_DATA_HOME: path.join(base, 'xdg-data'),
           XDG_CACHE_HOME: path.join(base, 'xdg-cache'), XDG_STATE_HOME: path.join(base, 'xdg-state'),
-          OPENCHAMBER_DATA_DIR: dataDir, OPENCHAMBER_RELAY_HOST: 'off', OPENCHAMBER_SKIP_OPENCODE_START: 'true',
-          OPENCHAMBER_ACCOUNT_API_URL: API, OPENCHAMBER_ACCOUNT_SYNC_TEST_DIR: syncDir, ...env,
+          LING_DATA_DIR: dataDir, LING_RELAY_HOST: 'off', LING_SKIP_OPENCODE_START: 'true',
+          LING_ACCOUNT_API_URL: API, LING_ACCOUNT_SYNC_TEST_DIR: syncDir, ...env,
         },
         stdio: ['ignore', 'pipe', 'pipe'],
         detached: true,
@@ -186,9 +186,9 @@ const makeDevice = async (name: Name): Promise<Device> => {
       current.stdout?.on('data', (chunk: Buffer) => { output += chunk.toString(); });
       current.stderr?.on('data', (chunk: Buffer) => { output += chunk.toString(); });
       for (let attempt = 0; attempt < 240; attempt++) {
-        const ready = await fetch(`http://localhost:${port}/api/openchamber-account/keys`).then((response) => response.ok).catch(() => false);
+        const ready = await fetch(`http://localhost:${port}/api/ling-account/keys`).then((response) => response.ok).catch(() => false);
         if (ready) return;
-        if (current.exitCode !== null && env.OPENCHAMBER_ACCOUNT_KEYS_CRASH_AFTER) return;
+        if (current.exitCode !== null && env.LING_ACCOUNT_KEYS_CRASH_AFTER) return;
         if (current.exitCode !== null) break;
         await settle(250);
       }
@@ -212,7 +212,7 @@ const makeDevice = async (name: Name): Promise<Device> => {
       return { status: response.status, json: objectOf(await response.text()) };
     },
     async keys() {
-      const answer = pageKeysListSchema.parse((await device.api('GET', '/api/openchamber-account/keys')).json);
+      const answer = pageKeysListSchema.parse((await device.api('GET', '/api/ling-account/keys')).json);
       return answer.accounts.find((entry) => entry.accountId === accountId) ?? { accountId, keys: 'signed-out', generation: 0, enrolmentEnded: null, pendingEnrolments: [] };
     },
     output: () => output,
@@ -232,12 +232,12 @@ const pageKeysListSchema = z.object({ accounts: z.array(pageKeysSchema) });
 const headsSchema = z.object({ heads: z.array(z.object({ bytes: z.string(), signature: z.string() })) });
 const jsonArrayLength = (value: JsonValue | undefined) => (Array.isArray(value) ? value.length : -1);
 
-const keysRoute = (suffix: string) => `/api/openchamber-account/accounts/${accountId}/keys${suffix}`;
+const keysRoute = (suffix: string) => `/api/ling-account/accounts/${accountId}/keys${suffix}`;
 const stateIs = (device: Device, state: string) => async () => {
   const keys = await device.keys();
   return keys.keys === state ? keys : null;
 };
-const syncNow = (device: Device) => device.api('POST', '/api/openchamber-account/sync/now', { namespace: 'sync-test' });
+const syncNow = (device: Device) => device.api('POST', '/api/ling-account/sync/now', { namespace: 'sync-test' });
 const readSynced = async (device: Device, file: string) => fs.readFile(path.join(device.syncDir, file), 'utf8').catch(() => null);
 const sees = (device: Device, file: string, text: string) => async () => {
   await syncNow(device);
@@ -246,7 +246,7 @@ const sees = (device: Device, file: string, text: string) => async () => {
 
 const approveWith = async (approver: Device, code: string) => {
   const keys = await eventually(async () => {
-    await approver.api('POST', '/api/openchamber-account/keys/refresh');
+    await approver.api('POST', '/api/ling-account/keys/refresh');
     const current = await approver.keys();
     return current.pendingEnrolments.length > 0 ? current : null;
   }, `${approver.name} sees the enrolment request`);
@@ -290,28 +290,28 @@ try {
   log('== B cancels a request, then joins');
   check((await b.api('POST', keysRoute('/enrol'))).status === 200, 'B asks to join');
   await eventually(async () => {
-    await a.api('POST', '/api/openchamber-account/keys/refresh');
+    await a.api('POST', '/api/ling-account/keys/refresh');
     return (await a.keys()).pendingEnrolments.length === 1;
   }, 'A sees B\'s request');
   check((await b.api('DELETE', keysRoute('/enrol'))).status === 200, 'B cancels its request');
   await eventually(async () => {
-    await a.api('POST', '/api/openchamber-account/keys/refresh');
+    await a.api('POST', '/api/ling-account/keys/refresh');
     return (await a.keys()).pendingEnrolments.length === 0;
   }, 'the request is gone on A');
   check((await b.keys()).keys === 'needs-enrolment', 'B is back to joining');
 
   log('== B joins by comparing codes, after one wrong pick');
   const requestOn = async (approver: Device) => eventually(async () => {
-    await approver.api('POST', '/api/openchamber-account/keys/refresh');
+    await approver.api('POST', '/api/ling-account/keys/refresh');
     return (await approver.keys()).pendingEnrolments[0] ?? null;
   }, `${approver.name} sees the request`);
   const matchOf = async (request: { id: string }) => eventually(async () => {
-    await a.api('POST', '/api/openchamber-account/keys/refresh');
+    await a.api('POST', '/api/ling-account/keys/refresh');
     const current = (await a.keys()).pendingEnrolments.find((entry) => entry.id === request.id);
     return current?.match?.state === 'choose' ? current.match.choices ?? null : null;
   }, 'A shows three codes to pick from');
   const shownOnB = async () => eventually(async () => {
-    await b.api('POST', '/api/openchamber-account/keys/refresh');
+    await b.api('POST', '/api/ling-account/keys/refresh');
     return (await b.keys()).enrolment?.match ?? null;
   }, 'B shows its code');
   check((await b.api('POST', keysRoute('/enrol'))).status === 200, 'B asks to join');
@@ -324,7 +324,7 @@ try {
   const wrong = await a.api('POST', keysRoute(`/enrolments/${firstRequest.id}/match/confirm`), { code: firstChoices.find((choice: string) => choice !== firstShown) ?? "" });
   check(wrong.json.approved === false && wrong.json.reason === 'mismatch', 'picking a code B does not show adds nothing');
   await eventually(async () => {
-    await b.api('POST', '/api/openchamber-account/keys/refresh');
+    await b.api('POST', '/api/ling-account/keys/refresh');
     return (await b.keys()).enrolmentEnded === 'denied';
   }, 'the wrong pick declines B\'s request');
   check((await b.api('POST', keysRoute('/enrol'))).status === 200, 'B asks to join again');
@@ -334,7 +334,7 @@ try {
   const secondShown = await shownOnB();
   const right = await a.api('POST', keysRoute(`/enrolments/${secondRequest.id}/match/confirm`), { code: secondShown });
   check(right.json.approved === true && secondChoices.includes(secondShown), 'A adds B by picking the code B shows');
-  await b.api('POST', '/api/openchamber-account/keys/refresh');
+  await b.api('POST', '/api/ling-account/keys/refresh');
   check((await b.keys()).keys === 'waiting-approval', 'B does not take the key before the person confirms the code on B too');
   check((await b.api('POST', keysRoute('/enrol/match-seen'))).status === 200, 'B confirms it showed the picked code');
   await eventually(stateIs(b, 'ready'), 'B holds the account key, sealed to its own key by the device it compared with');
@@ -375,20 +375,20 @@ try {
   await d.start();
   await eventually(stateIs(d, 'needs-enrolment'), 'D is asked to join');
   await a.stop();
-  await a.start({ OPENCHAMBER_ACCOUNT_KEYS_CRASH_AFTER: 'approve' });
+  await a.start({ LING_ACCOUNT_KEYS_CRASH_AFTER: 'approve' });
   const dCode = String((await d.api('POST', keysRoute('/enrol'))).json.code);
   const aExit = a.waitExit();
   void approveWith(a, dCode).catch(() => null);
   check(await aExit === 70, 'A stopped right after its approval was published');
   await d.stop();
-  await d.start({ OPENCHAMBER_ACCOUNT_KEYS_CRASH_AFTER: 'enrol' });
+  await d.start({ LING_ACCOUNT_KEYS_CRASH_AFTER: 'enrol' });
   check(await d.waitExit() === 70, 'D stopped after opening the approval and before saving it');
   await d.start();
   await eventually(stateIs(d, 'ready'), 'D finishes its enrolment after the restart');
   await a.start();
   await eventually(stateIs(a, 'ready'), 'A comes back ready, past the head it published before stopping');
   await d.stop();
-  await e.start({ OPENCHAMBER_ACCOUNT_KEYS_CRASH_AFTER: 'restore' });
+  await e.start({ LING_ACCOUNT_KEYS_CRASH_AFTER: 'restore' });
   await eventually(stateIs(e, 'needs-enrolment'), 'E is asked to join');
   const eExit = e.waitExit();
   void e.api('POST', keysRoute('/restore'), { kit }).catch(() => null);
@@ -419,7 +419,7 @@ try {
   await a.stop();
   const bChannelNotice = b.output().length;
   check((await call('DELETE', `/v1/devices/${devices.b.id}`, { session: true })).status === 200, 'the site revokes B');
-  await eventually(async () => jsonArrayLength((await b.api('GET', '/api/openchamber-account/status')).json.accounts) === 0, 'B is signed out by the revocation', 90_000);
+  await eventually(async () => jsonArrayLength((await b.api('GET', '/api/ling-account/status')).json.accounts) === 0, 'B is signed out by the revocation', 90_000);
   check(b.output().slice(bChannelNotice).length >= 0, 'B logged its revocation');
   check((await call('GET', '/v1/keys', { token: devices.b.token })).status === 401, 'B\'s token answers 401');
   await eventually(async () => {
@@ -474,13 +474,13 @@ try {
   check(await readSynced(c, 'live/one.txt') === 'first from A', 'C still reads objects from before the rotation, through the cutover');
 
   log('== export on C');
-  const exported = await fetch(`${c.baseUrl()}/api/openchamber-account/sync/export`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ includeSecrets: false }) });
+  const exported = await fetch(`${c.baseUrl()}/api/ling-account/sync/export`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ includeSecrets: false }) });
   check(exported.status === 200 && /\.tar\.gz/.test(exported.headers.get('content-disposition') ?? ''), 'C exports an archive');
   const exportDir = path.join(root, 'export');
   await fs.mkdir(exportDir, { recursive: true });
   await fs.writeFile(path.join(exportDir, 'export.tar.gz'), new Uint8Array(await exported.arrayBuffer()));
   check(execFileSync('tar', ['-xzf', 'export.tar.gz'], { cwd: exportDir }).length === 0, 'the archive unpacks');
-  const [exportFolder] = (await fs.readdir(exportDir)).filter((name) => name.startsWith('openchamber-export-'));
+  const [exportFolder] = (await fs.readdir(exportDir)).filter((name) => name.startsWith('ling-export-'));
   const exportedText = async (file: string) => fs.readFile(path.join(exportDir, exportFolder ?? '', 'sync-test', file), 'utf8').catch(() => null);
   check(await exportedText('live/one.txt') === 'first from A' && await exportedText('live/three.txt') === 'after rotation', 'the export holds what was written before and after the rotation, decrypted');
 
@@ -519,13 +519,13 @@ try {
   await f.stop();
   await fs.rm(path.join(d.dataDir, 'account-keys.json'), { force: true });
   await call('DELETE', `/v1/devices/${devices.d.id}`, { session: true });
-  await a.api('POST', '/api/openchamber-account/keys/refresh');
+  await a.api('POST', '/api/ling-account/keys/refresh');
   await eventually(async () => (await a.keys()).generation === 3, 'A rotated D out too', 90_000);
   const newKitCode = String((await a.api('POST', keysRoute('/new-kit'))).json.kit);
   check(/^OCRK1/.test(newKitCode) && newKitCode !== kit, 'A shows a new kit');
   check((await a.api('POST', keysRoute('/draft/confirm'), { check: newKitCode.replace(/-/g, '').slice(-4) })).status === 200, 'the new kit is published');
   await eventually(async () => (await a.keys()).generation === 4, 'the new kit rotated the key to generation 4');
-  await c.api('POST', '/api/openchamber-account/keys/refresh');
+  await c.api('POST', '/api/ling-account/keys/refresh');
   await c.stop();
   await fs.rm(path.join(c.dataDir, 'account-keys.json'), { force: true });
   const cOld = await (async () => { await c.start(); return c.api('POST', keysRoute('/restore'), { kit }); })();
@@ -535,7 +535,7 @@ try {
   log('== reset on the site');
   const reset = await call('POST', '/v1/keys/reset', { session: true });
   check(reset.status === 200, 'the site resets the account storage');
-  await a.api('POST', '/api/openchamber-account/keys/refresh');
+  await a.api('POST', '/api/ling-account/keys/refresh');
   await eventually(stateIs(a, 'incarnation-changed'), 'A sees the reset and stops');
   check(await readSynced(a, 'live/three.txt') === 'after rotation', 'A keeps its local files');
   check((await a.api('POST', keysRoute('/rejoin'))).status === 200, 'A forgets the old storage');
@@ -543,7 +543,7 @@ try {
   log('ALL CHECKS PASSED');
 } catch (error) {
   for (const device of Object.values(all)) {
-    const sync = await device.api('GET', '/api/openchamber-account/sync/status').catch(() => null);
+    const sync = await device.api('GET', '/api/ling-account/sync/status').catch(() => null);
     if (sync) console.error(`--- ${device.name} sync ---`, JSON.stringify(sync.json.status).slice(0, 1500));
     const tail = device.output().split('\n').filter((line) => /account|keys|sync/i.test(line)).slice(-15).join('\n');
     if (tail) console.error(`--- ${device.name} log ---\n${tail}`);

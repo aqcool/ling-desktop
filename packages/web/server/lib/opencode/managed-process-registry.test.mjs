@@ -212,7 +212,7 @@ describe('reapOrphanedProcesses', () => {
       expect(await fs.readFile(recordPath(), 'utf8')).toBe(record());
     });
 
-    it('starts no check for a record without a creation time, written before it was read or by an older OpenChamber', async () => {
+    it('starts no check for a record without a creation time, written before it was read or by an older Ling', async () => {
       await seed({ created: null });
       const registry = windows();
 
@@ -643,13 +643,13 @@ it.skipIf(process.platform !== 'linux')('separates a successful claim and stop f
 it.skipIf(process.platform !== 'linux')('recognizes a fresh mount of the same AppImage and rejects a replaced AppImage', async () => {
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'oc-appimage-'));
   try {
-    const image = path.join(directory, 'OpenChamber.AppImage');
+    const image = path.join(directory, 'Ling.AppImage');
     await fs.writeFile(image, 'original archive');
     vi.stubEnv('APPIMAGE', image);
     const fingerprint = async (mount) => {
       const appDir = path.join(directory, mount);
       vi.stubEnv('APPDIR', appDir);
-      return managedLaunchFingerprint(path.join(appDir, 'openchamber'), [path.join(appDir, 'resources', 'serve.mjs'), 'serve']);
+      return managedLaunchFingerprint(path.join(appDir, 'ling'), [path.join(appDir, 'resources', 'serve.mjs'), 'serve']);
     };
     const previous = await fingerprint('old-mount');
     expect(await fingerprint('new-mount')).toBe(previous);
@@ -673,7 +673,7 @@ it.skipIf(process.platform !== 'linux')('stops a leftover it registered and leav
   try {
     const registry = createManagedProcessRegistry({ directory });
     await registry.registerManagedProcess({ pid: leftover.pid, ownerPid: deadOwner.pid, port: 45991, binary: 'opencode', runtime: 'vscode' });
-    // An older OpenChamber wrote the record; the process now holding that PID is not the one it started.
+    // An older Ling wrote the record; the process now holding that PID is not the one it started.
     await fs.writeFile(path.join(directory, `${foreign.pid}.json`), JSON.stringify({
       pid: foreign.pid, scope: directory, ownerPid: deadOwner.pid, port: 45992, binary: 'opencode', runtime: 'vscode', startedAt: new Date().toISOString(),
     }));
@@ -735,7 +735,7 @@ it.skipIf(process.platform !== 'win32')('on Windows leaves the same program and 
     if (shift !== null) await fs.writeFile(path.join(directory, `${process_.pid}-${startedAt}.created`), String(created + shift));
   };
   // A PID Windows gave to a process created a second after the recorded one, a process a clock set back makes look a
-  // second older than its record, and a record without a creation time, as an older OpenChamber wrote it.
+  // second older than its record, and a record without a creation time, as an older Ling wrote it.
   const [newer, older, unread] = [start(), start(), start()];
   try {
     await record(newer, 45992, -10_000_000n);

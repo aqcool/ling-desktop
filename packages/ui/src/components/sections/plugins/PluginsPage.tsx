@@ -144,13 +144,13 @@ const PluginEditor: React.FC = () => {
 
   React.useEffect(() => {
     const handleOpenAdd = () => setIsAddOpen(true);
-    window.addEventListener('openchamber:settings-open-plugin-add', handleOpenAdd);
-    return () => window.removeEventListener('openchamber:settings-open-plugin-add', handleOpenAdd);
+    window.addEventListener('ling:settings-open-plugin-add', handleOpenAdd);
+    return () => window.removeEventListener('ling:settings-open-plugin-add', handleOpenAdd);
   }, []);
 
   React.useEffect(() => () => {
     usePluginsStore.getState().setSelected(null);
-  }, []);
+  }, [usePluginsStore]);
 
   const selectedEntry = React.useMemo(
     () => (selectedId ? entries.find((e) => e.id === selectedId) ?? null : null),
@@ -231,7 +231,7 @@ const PluginEditor: React.FC = () => {
     return () => {
       cancelled = true;
     };
-  }, [selectedEntry, selectedFile, readFile, setDraft, catalogIsCurrent, configDirectory, fileKey]);
+  }, [selectedEntry, selectedFile, readFile, setDraft, catalogIsCurrent, configDirectory, fileKey, getPluginsConfigDirectory, usePluginsStore]);
 
   const save = React.useCallback(async (): Promise<AutosaveResult> => {
     if (!draft || !catalogIsCurrent || getPluginsConfigDirectory() !== configDirectory) return AUTOSAVE_UNCHANGED;
@@ -274,7 +274,7 @@ const PluginEditor: React.FC = () => {
     }
 
     return AUTOSAVE_UNCHANGED;
-  }, [draft, selectedEntry, selectedFile, t, updateEntry, updateFile, catalogIsCurrent, configDirectory, fileKey]);
+  }, [draft, selectedEntry, selectedFile, t, updateEntry, updateFile, catalogIsCurrent, configDirectory, fileKey, getPluginsConfigDirectory]);
 
   const autosave = useAutosave(save);
 

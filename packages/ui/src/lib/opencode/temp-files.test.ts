@@ -9,7 +9,7 @@ describe('writeTempFiles', () => {
       return path;
     });
     expect(written).toHaveLength(1);
-    expect(written[0]?.startsWith('C:\\Temp/openchamber/')).toBe(true);
+    expect(written[0]?.startsWith('C:\\Temp/ling/')).toBe(true);
     expect(written[0]?.endsWith('/plan_final__.docx')).toBe(true);
     expect(results).toEqual([{ filename: 'plan<final>?.docx', path: written[0] }]);
   });

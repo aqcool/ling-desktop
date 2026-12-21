@@ -18,7 +18,7 @@ The module owns the managed OpenCode plugin that reports limit failures
 (`runtime.ts`, `PLUGIN_SOURCE`) and sends requests with a borrowed account,
 the decision (`decide`), the queue that orders decisions with every account
 switch the server knows of (`withAccountWrite`), and the
-`openchamber:limit-failover` event the clients turn into a toast
+`ling:limit-failover` event the clients turn into a toast
 (`packages/ui/src/hooks/useLimitFailoverNotices.ts`). The managed config layer
 (`../opencode/managed-config-file.js`) lists the plugin; the plugin reaches the
 server through the agent tool's callback address and token
@@ -39,7 +39,7 @@ same token.
    limits) and `provider.rate-limit` the plugin
    posts the error with OpenCode's `retryAfterMs`,
    OpenCode's proposed decision, the provider's stored accounts and the active
-   one to `POST /api/openchamber/limit-failover`.
+   one to `POST /api/ling/limit-failover`.
 3. `decide` answers `use-credential`, `switch-model`, `retry` or `none`.
    Either move carries a ticket and holds the account queue until it settles,
    at most `ACCOUNT_LEASE_MS`.
@@ -66,7 +66,7 @@ same token.
    next request then goes out as OpenCode built it.
 6. The plugin reports the ticket's outcome, and whether it borrowed, to
    `POST .../limit-failover/settle`. An applied move is broadcast as
-   `openchamber:limit-failover` with `borrowed`, which picks the toast's
+   `ling:limit-failover` with `borrowed`, which picks the toast's
    wording; a failed one is forgotten, so its account does not count as just
    moved to. An applied model move of a session another session runs
    (`operator-child` with a local owner) also leaves that owner a note with
@@ -88,7 +88,7 @@ account out it switched accounts first.
 
 ## Invariants
 
-- A session with `metadata.openchamber.poolId` or `metadata.openchamber.roundId` keeps its owner-approved model.
+- A session with `metadata.ling.squadId` or `metadata.ling.roundId` keeps its owner-approved model.
   A model switch ticket is settled as unapplied before changing the session.
 
 - The plugin's error filter is generated from `LIMIT_ERROR_TYPES` in
@@ -153,7 +153,7 @@ account out it switched accounts first.
   URL and body carry no workspace (read from a live config on 2.4.4).
 - The secret of a borrowed account is read inside OpenCode at request time
   (`integration.connection.resolve`) and goes only into that request's
-  headers. It never reaches the OpenChamber server, a log or the plugin's
+  headers. It never reaches the ling server, a log or the plugin's
   state.
 - The `http.request` hook is registered per provider, on the first borrow,
   so requests to providers that never borrowed skip OpenCode's HTTP hook path.
@@ -192,9 +192,9 @@ account out it switched accounts first.
   where the account was made active, and into the same borrow again where it
   was borrowed. An unsettled ticket expires silently; a plugin that stops
   midway cannot claim that a move happened.
-- Works only while the OpenChamber server runs: the decision state lives
+- Works only while the ling server runs: the decision state lives
   there, and a plugin without a callback address, or whose server does not
-  answer, leaves OpenCode's own decision and writes nothing. OpenChamber
+  answer, leaves OpenCode's own decision and writes nothing. ling
   starts the managed plugin; a local external OpenCode needs the configured
   external plugin bridge. VS Code loads neither and hides both controls.
 

@@ -39,8 +39,8 @@ const windowShim = {
     scheduledCallbacks.push(fn);
     return 0;
   },
-  location: { origin: 'app://openchamber' },
-  __OPENCHAMBER_LOCAL_ORIGIN__: 'http://localhost:4100',
+  location: { origin: 'app://ling' },
+  __LING_LOCAL_ORIGIN__: 'http://localhost:4100',
 };
 Object.assign(globalThis, { window: windowShim });
 
@@ -201,7 +201,7 @@ describe('reconnecting a relay host saved from an account', () => {
     scheduledCallbacks.length = 0;
     Object.defineProperty(globalThis, 'fetch', { configurable: true, value: async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input);
-      if (url.endsWith('/api/openchamber-account/status')) {
+      if (url.endsWith('/api/ling-account/status')) {
         statusReads.push(url);
         return status();
       }
@@ -224,8 +224,8 @@ describe('reconnecting a relay host saved from an account', () => {
 
     await restore();
 
-    expect(wakes).toEqual([{ url: 'http://localhost:4100/api/openchamber-account/wake', authorization: 'Bearer local-token', body: '{"instanceId":"inst_1"}', switchesBefore: 0 }]);
-    expect(switches).toEqual([{ apiBaseUrl: 'app://openchamber', runtimeKey: 'host:host-1' }]);
+    expect(wakes).toEqual([{ url: 'http://localhost:4100/api/ling-account/wake', authorization: 'Bearer local-token', body: '{"instanceId":"inst_1"}', switchesBefore: 0 }]);
+    expect(switches).toEqual([{ apiBaseUrl: 'app://ling', runtimeKey: 'host:host-1' }]);
   });
 
   test('still dials the relay when the wake fails, and wakes nothing without an account instance', async () => {
@@ -243,15 +243,15 @@ describe('reconnecting a relay host saved from an account', () => {
   });
 
   test('sends no wake when the local server has accounts off, asks it once, and still dials the relay', async () => {
-    windowShim.__OPENCHAMBER_LOCAL_ORIGIN__ = 'http://localhost:4200';
+    windowShim.__LING_LOCAL_ORIGIN__ = 'http://localhost:4200';
     storedHosts = [{ id: 'host-1', url: 'relay://srv_123', relay: RELAY, instanceId: 'inst_1' }];
     const off = async () => Response.json({ error: 'Accounts are not available on this server', code: 'not_launched' }, { status: 404 });
     try {
       answerWakes(async () => Response.json({}, { status: 202 }), off);
       await restore();
       expect(wakes).toEqual([]);
-      expect(statusReads).toEqual(['http://localhost:4200/api/openchamber-account/status']);
-      expect(switches).toEqual([{ apiBaseUrl: 'app://openchamber', runtimeKey: 'host:host-1' }]);
+      expect(statusReads).toEqual(['http://localhost:4200/api/ling-account/status']);
+      expect(switches).toEqual([{ apiBaseUrl: 'app://ling', runtimeKey: 'host:host-1' }]);
 
       answerWakes(async () => Response.json({}, { status: 202 }), off);
       await restore();
@@ -259,7 +259,7 @@ describe('reconnecting a relay host saved from an account', () => {
       expect(statusReads).toEqual([]);
       expect(switches).toHaveLength(1);
     } finally {
-      windowShim.__OPENCHAMBER_LOCAL_ORIGIN__ = 'http://localhost:4100';
+      windowShim.__LING_LOCAL_ORIGIN__ = 'http://localhost:4100';
     }
   });
 
@@ -270,7 +270,7 @@ describe('reconnecting a relay host saved from an account', () => {
 
     await restoreDesktopRelayRuntime();
 
-    expect(switches).toEqual([{ apiBaseUrl: 'app://openchamber', runtimeKey: 'host:host-1' }]);
+    expect(switches).toEqual([{ apiBaseUrl: 'app://ling', runtimeKey: 'host:host-1' }]);
 
     switches = [];
     activeApiBaseUrl = 'https://paired.example';

@@ -5,8 +5,8 @@ import path from 'node:path';
 import { consumeRelayProof, relayProofHeaders } from '../relay/provenance.js';
 import { TERMINAL_WS_PATH } from './terminal-ws-protocol.js';
 
-const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-terminal-upgrade-test-'));
-process.env.OPENCHAMBER_DATA_DIR = dataDir;
+const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-terminal-upgrade-test-'));
+process.env.LING_DATA_DIR = dataDir;
 
 afterAll(() => {
   fs.rmSync(dataDir, { recursive: true, force: true });

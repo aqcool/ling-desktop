@@ -57,7 +57,7 @@ describe('buildSidebarWorkFacts', () => {
     expect(findWorkFolderId(ref, folderByMember)).toBe('own-folder');
   });
   test('an explicit session pin list takes precedence over its projected worktree pin', () => {
-    const record = session({ openchamber: { pinned: { at: 1, list: 'reviews' } } });
+    const record = session({ ling: { pinned: { at: 1, list: 'reviews' } } });
     const originGroup: SessionGroup = {
       id: 'wt', label: 'topic', branch: 'topic', description: null, isMain: false, directory: '/wt',
       worktree: { path: '/wt', projectDirectory: '/p', branch: 'topic', label: 'topic', pinnedAt: 10 },
@@ -83,14 +83,14 @@ describe('buildSidebarWorkFacts', () => {
   });
 
   test('a disabled hint leaves a looks-done session out of the state', () => {
-    const hinted = session({ openchamber: { work: { state: 'open', suggestDoneAt: 5 } } });
+    const hinted = session({ ling: { work: { state: 'open', suggestDoneAt: 5 } } });
     expect(factsFor(hinted).looksDone).toBe(true);
     expect(factsFor(hinted, false).looksDone).toBe(false);
   });
 
   test('a worktree is filed in its own pin list and in each list one of its top-level sessions is pinned to', () => {
     const pinnedTo = (id: string, list: string | null, parentID?: string): SessionNode => ({
-      session: { ...session(list ? { openchamber: { pinned: list === 'pinned' ? { at: 1 } : { at: 1, list } } } : {}), id, parentID },
+      session: { ...session(list ? { ling: { pinned: list === 'pinned' ? { at: 1 } : { at: 1, list } } } : {}), id, parentID },
       children: [],
       worktree: null,
     });
@@ -116,15 +116,15 @@ describe('buildSidebarWorkFacts', () => {
   });
 
   test('a session updated into a new record is read again', () => {
-    const before = session({ openchamber: { kind: 'scheduled' } });
+    const before = session({ ling: { kind: 'scheduled' } });
     expect(factsFor(before)).toMatchObject({ scheduled: true, lead: false, inWork: false });
     expect(factsFor(before)).toMatchObject({ scheduled: true, lead: false, inWork: false });
-    const after = session({ openchamber: { kind: 'scheduled', lead: { at: 2 }, work: { state: 'open', at: 3 } } });
+    const after = session({ ling: { kind: 'scheduled', lead: { at: 2 }, work: { state: 'open', at: 3 } } });
     expect(factsFor(after)).toMatchObject({ scheduled: true, lead: true, inWork: true });
   });
 
   test('a running child excludes its open parent even while that child needs an answer', () => {
-    const root = session({ openchamber: { work: { state: 'open', at: 3 } } });
+    const root = session({ ling: { work: { state: 'open', at: 3 } } });
     const child = { ...session({}), id: 'child', parentID: root.id };
     const live = { ...EMPTY_SIDEBAR_LIVE_FACTS, activeIds: new Set(['child']), blockingIds: new Set(['child']) };
     const context = { sessionById: new Map([[root.id, root], [child.id, child]]), childrenMap: new Map([[root.id, [child]]]),

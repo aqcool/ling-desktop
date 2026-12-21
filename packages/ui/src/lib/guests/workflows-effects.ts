@@ -1,4 +1,4 @@
-import { HostRequestError, OPENCHAMBER_SDK_API_VERSION, OPENCHAMBER_SDK_CHANNEL, type GuestWorkflowRunsSnapshot, type HostMessage } from '@openchamber/sdk';
+import { HostRequestError, LING_SDK_API_VERSION, LING_SDK_CHANNEL, type GuestWorkflowRunsSnapshot, type HostMessage } from '@ling/sdk';
 
 import { guestMay, NOT_GRANTED_MESSAGE } from './capabilities';
 import type { answerGuestMessage } from './host-bridge';
@@ -46,7 +46,7 @@ export const guestReadEffects = (frame: ReadFrame): ReadEffects & ReturnType<typ
         const post = (snapshot: GuestWorkflowRunsSnapshot, terminal?: true) => {
           if (!canPost()) return;
           frame.postToGuest({
-            channel: OPENCHAMBER_SDK_CHANNEL, v: OPENCHAMBER_SDK_API_VERSION,
+            channel: LING_SDK_CHANNEL, v: LING_SDK_API_VERSION,
             type: 'workflow-runs', payload: terminal ? { subscriptionId, snapshot, terminal } : { subscriptionId, snapshot },
           });
         };

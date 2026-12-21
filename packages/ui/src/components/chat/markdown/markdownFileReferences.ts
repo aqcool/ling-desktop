@@ -46,7 +46,7 @@ export function activateMarkdownFile(event: React.MouseEvent | React.KeyboardEve
 export function releaseFileReferenceTabStop(event: React.PointerEvent | PointerEvent): void {
   press = null;
   if (event.button !== 0 || !(event.target instanceof Element)) return;
-  const reference = event.target.closest<HTMLElement>('[data-openchamber-file-link="true"][tabindex]');
+  const reference = event.target.closest<HTMLElement>('[data-ling-file-link="true"][tabindex]');
   const tabIndex = reference?.getAttribute('tabindex');
   if (!reference || tabIndex == null) return;
   reference.removeAttribute('tabindex');

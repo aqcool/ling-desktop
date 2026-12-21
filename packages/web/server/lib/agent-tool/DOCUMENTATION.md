@@ -1,15 +1,15 @@
-# Managed OpenChamber Agent Tool
+# Managed ling Agent Tool
 
 ## Purpose
 
 `watch.*` controls the current tool session's incoming reports. The owner is
 the actual invoking session, even if the call carries another context session.
 
-This module exposes OpenChamber to agents as typed OpenCode custom tools. There
+This module exposes ling to agents as typed OpenCode custom tools. There
 are two, because controlling sessions and driving a page are separate intents
 the user can want independently:
 
-- `openchamber` — projects, sessions, worktrees, and showing a file to the
+- `ling` — projects, sessions, worktrees, and showing a file to the
   user (`file.open`). Enabled while the persisted `agentControlToolEnabled`
   setting is not `false`. `machines.list` names the machines available to this
   agent. Session creation, model and project reads, session listing, usage and
@@ -27,35 +27,35 @@ the user can want independently:
   calling lead and the open direction before routing the prompt. The nested
   `lead.digest` track schema accepts `assignmentIds` for earlier work and
   `reportIds` for citations without importing usage.
-- `openchamber_schedule` — the `schedule.*` actions of the same control
+- `ling_schedule` — the `schedule.*` actions of the same control
   service, for scheduled tasks. Enabled while `agentScheduleToolEnabled` is not
-  `false`. It used to be part of `openchamber`; reading settings sets it to
+  `false`. It used to be part of `ling`; reading settings sets it to
   `false` once for someone who had switched the control tool off
   (`settings-runtime.js`), so the split hands nobody a tool they turned off.
   The owner machine stores and runs the task. A paired hub must use the
   authenticated agent route; the destination checks its tool setting and
   project trust before calling its scheduler.
-- `openchamber_web` — looking at and interacting with the page in OpenChamber's
+- `ling_web` — looking at and interacting with the page in ling's
   browser panel. Enabled while `agentWebToolEnabled` is not `false`.
-- `openchamber_notify` — `notify.send`, a notification to the user through
+- `ling_notify` — `notify.send`, a notification to the user through
   `lib/notifications/emit-route.js` (same limits and rate window as
   `POST /api/notifications/emit`). Off by default: enabled only while
   `agentNotifyToolEnabled` is `true`, and the control service refuses the
   action when the setting is off, so a stale plugin cannot keep paging.
-- `openchamber_knowledge` — the project's Notes, Todos and Plans, the items of
+- `ling_knowledge` — the project's Notes, Todos and Plans, the items of
   the Project knowledge panel (`knowledge.list`, `save`, `delete`, `show`,
   with `kind` naming note, todo or plan; plans are files, so list and save
   give their path and the agent reads and edits them with its own file tools;
   dispatched by
-  `../openchamber-control/project-knowledge.js` into
+  `../ling-control/project-knowledge.js` into
   `../project-context/runtime.js`). On by default: enabled while
   `agentKnowledgeToolEnabled` is not `false`, and the control service refuses
   these actions when it is, so a stale plugin cannot keep writing. Writes are
   attributed to the session OpenCode reported, never to a payload field.
-- `openchamber_render` — `render.page`, a self-contained HTML page (`html`,
+- `ling_render` — `render.page`, a self-contained HTML page (`html`,
   `title`) the chat draws inline above the agent's answer, such as a chart or
   table. The page travels in the call's input, which OpenCode stores and
-  syncs, so the server keeps no copy: `../openchamber-control/render-page.js`
+  syncs, so the server keeps no copy: `../ling-control/render-page.js`
   only checks the input (`html` at most 200,000 characters so the callback
   body stays under its 1 MB limit, `title` at most 120) and the setting.
   On by default: enabled while `agentRenderToolEnabled` is not `false`, and the
@@ -84,11 +84,11 @@ the user can want independently:
   to ask on a page is the `awaitAnswer` input's description; `answerLater`,
   a boolean the plugin normalizes like `awaitAnswer`, returns at once and is
   not a wait here (no call registration, no `timeout: false`), see
-  `../openchamber-control/DOCUMENTATION.md`.
+  `../ling-control/DOCUMENTATION.md`.
   With `awaitAnswer` the call waits for the user's answer on the page. The
   plugin sends the call id (`context.id`) with the callback so the server can
   find the waiting call when the chat answers it, and copies the answer into
-  the call's metadata (`metadata.openchamber.answer`), so every client shows
+  the call's metadata (`metadata.ling.answer`), so every client shows
   the page as answered. The route keeps the response of a long call alive
   (*Why a long call's response starts before its result*), and the waiting
   callback also sends Bun's `timeout: false`. While the call waits, OpenCode holds any chat message
@@ -97,7 +97,7 @@ the user can want independently:
   waiting call, which returns `{ answered: false, reason: "chat" }`, and the
   agent reads the message next. Two kinds of prompt leave the wait running.
   The first is an agent's: its metadata names a sending session in the
-  `openchamber.promptedBy` record `session.send` writes (a non-empty
+  `ling.promptedBy` record `session.send` writes (a non-empty
   `sessionID`), or it is a run of OpenCode's own scheduler
   (`experimental.schedules`), an ordinary steer prompt marked
   `schedule: { id }` with a non-empty `id` (`isAgentPrompt` in `render-page.js`, embedded with
@@ -110,12 +110,12 @@ the user can want independently:
   `session.inbox.delivery.changed` to `"steer"` for one of them ends the wait,
   `session.inbox.delivered` or `session.inbox.cancelled` forgets it, and
   `session.deleted` forgets all of that session's. Every other prompt, the TUI's and the
-  API's included, counts as the user's. OpenChamber's own background wakes
+  API's included, counts as the user's. ling's own background wakes
   (extension waits, dispatch results, pull request watches, restart resumes)
   arrive as synthetic messages, which never reach this hook. Known limits:
   - An agent's `session.send` whose prompt is a slash command (`/review`) goes
     to `client.session.command` (`dispatchPrompt` in
-    `../openchamber-sessions/routes.js`), which sends no sender metadata, and
+    `../ling-sessions/routes.js`), which sends no sender metadata, and
     OpenCode's command endpoint has no metadata field. The command's prompt
     therefore counts as the user's and ends the wait.
   - The user's undelivered prompts are remembered in the plugin's memory
@@ -133,13 +133,13 @@ the user can want independently:
   `../opencode/managed-config-file.js` with `isSharingAvailable`): in
   enterprise mode without a pinned relay the agent never hears of it, and the
   managed config is rewritten when the policy changes.
-- `openchamber_image` — `image.generate`, images made or edited by the image
-  model the user chose in Settings (`../openchamber-control/generate-image.js`).
+- `ling_image` — `image.generate`, images made or edited by the image
+  model the user chose in Settings (`../ling-control/generate-image.js`).
   Off by default: enabled only while `agentImageToolEnabled` is `true`, and
   the control service refuses the action when it is not. Never behind Code
   Mode, like render: the chat draws the images in place of the call's row from
   its stored result, which an `execute` script would hide.
-- `openchamber_secret` — `secret.run`, `secret.request` and `secret.forget`.
+- `ling_secret` — `secret.run`, `secret.request` and `secret.forget`.
   Its description and parameters live in `secret-tool.ts`, under names of
   their own, since `label` means something else in the web tool. `secret.run`
   asks OpenCode's shell permission for its command line in the
@@ -164,12 +164,12 @@ the user can want independently:
   for a message sent before the card appeared). The value never
   travels through the call: the chat posts it to the server, which writes it
   to a private file, and the call returns only `{ status, file }`
-  (`../openchamber-control/secret-request.js`). Direct, never behind Code
+  (`../ling-control/secret-request.js`). Direct, never behind Code
   Mode, because the chat draws the card from the call. On by default:
   enabled while `agentSecretToolEnabled` is not `false`, and the control
   service refuses the action when it is, so a stale plugin cannot keep asking.
-- `openchamber_usage` — `usage.read`, the provider quotas Settings → Usage
-  shows (`../openchamber-control/usage-read.js`): every configured provider's
+- `ling_usage` — `usage.read`, the provider quotas Settings → Usage
+  shows (`../ling-control/usage-read.js`): every configured provider's
   result as the page gets it, without `accountLabel`, or one with
   `providerId`. Off by default:
   enabled only while `agentUsageToolEnabled` is `true`, and the action reads
@@ -179,8 +179,8 @@ the user can want independently:
   sits behind Code Mode like notify, since the chat draws nothing from its
   call, and its catalog line says to read it when the user asks about limits
   or a model choice depends on them, never before every task.
-- `openchamber_terminal` — `terminal.list` and `terminal.read`, the terminal
-  panel read-only (`../openchamber-control/terminal-read.js`): the terminals
+- `ling_terminal` — `terminal.list` and `terminal.read`, the terminal
+  panel read-only (`../ling-control/terminal-read.js`): the terminals
   open in the session's folder and one's retained output as plain text. Off by
   default: enabled only while `agentTerminalToolEnabled` is `true`, and the
   action reads the setting on every call and refuses while it is not. A read
@@ -192,9 +192,9 @@ the user can want independently:
   control route refuses `terminal.*`. VS Code has no such tool, since the
   plugin is not injected there. It sits behind Code Mode like usage, and its catalog line says to
   read it when the answer is in a terminal the user is looking at.
-- `openchamber_actions` — `actions.list`, `actions.run`, `actions.logs` and
+- `ling_actions` — `actions.list`, `actions.run`, `actions.logs` and
   `actions.stop`, the project's actions the actions menu runs
-  (`../openchamber-control/project-actions.js`). Off by default: enabled only
+  (`../ling-control/project-actions.js`). Off by default: enabled only
   while `agentActionsToolEnabled` is `true`, and the actions read the setting
   on every call and refuse while it is not. The runtime builds that module from
   its `projectActions` dependency and calls it itself, outside the control
@@ -204,15 +204,15 @@ the user can want independently:
   `actions-tool.ts`.
   Behind Code Mode; the session context tells an agent about the tool only in a
   project that has actions (`../session-knowledge/`).
-- `openchamber_workflow` — `workflow.*`, scripts that fan a large task out to
-  many agents, run by OpenChamber (`../workflows/DOCUMENTATION.md`). Off by
+- `ling_workflow` — `workflow.*`, scripts that fan a large task out to
+  many agents, run by ling (`../workflows/DOCUMENTATION.md`). Off by
   default: enabled only while `agentWorkflowToolEnabled` is `true`, and the
   workflow runtime refuses every action while it is not. How to write a script is the `script`
   input's description, read while the agent writes one, for the same reason
   render's page rules sit on `html`. With `roundPlan` or `workflow.advance`,
   the managed callback takes the calling session ID and resolves its directory
   itself. A context override cannot redirect a round to another owner.
-- `openchamber_workflow_answer` — `workflow.answer`, how a workflow agent
+- `ling_workflow_answer` — `workflow.answer`, how a workflow agent
   asked for a schema answer hands it over. The `answer` input is a JSON object
   rather than JSON text in a string: as text, models escaped JSON inside JSON
   and some looped until their output budget ran out. Registered with the
@@ -221,12 +221,12 @@ the user can want independently:
   so no other session carries its declaration. Direct, never behind Code Mode:
   the agent's prompt names it,
   and the sessions that see it are the ones that need it.
-- `openchamber_report` — `report.send`, how a session another agent runs
+- `ling_report` — `report.send`, how a session another agent runs
   states where it stands as its turn ends: `state` (`done`, `waiting`,
   `needs-decision`, `failed`) with `summary`, plus `waitingFor`, `minutes`
   and `waitingOn` (the ids the wait is bound to) for a wait, `question` for
   a decision and `waitOver` when an earlier wait has ended
-  (`../openchamber-control/session-report.ts`). A report that cannot reach
+  (`../ling-control/session-report.ts`). A report that cannot reach
   the server (no connection at all) is sent again every half second for up
   to a minute: after a restart OpenCode wakes sessions before the server
   listens, and a lost report left the parent without the child's status.
@@ -247,8 +247,8 @@ the user can want independently:
   session cannot report for another. Its description and inputs live in
   `gated-tools.ts`, next to the workflow answer tool's and the deny rules.
 
-Both default to on, are toggled in Settings → General → OpenChamber Tools, and take
-effect in the running OpenCode within a couple of seconds: OpenChamber rewrites
+Both default to on, are toggled in Settings → General → ling Tools, and take
+effect in the running OpenCode within a couple of seconds: ling rewrites
 the plugin, whose files OpenCode watches, and the managed config file (see
 `lib/opencode/managed-config-file.js`). Installs where the user's own
 environment sets `OPENCODE_CONFIG` fall back to `OPENCODE_CONFIG_CONTENT`,
@@ -260,17 +260,30 @@ turned off, and whether OpenCode's own image and automation tools are off.
 Each tool carries only its own actions and
 only the parameters those actions use, so turning one off removes its inputs
 from the schema rather than leaving them visible. The plugin is injected only
-when OpenChamber launches and owns the OpenCode process, and not at all when
+when ling launches and owns the OpenCode process, and not at all when
 both settings are `false`.
 
-- `openchamber`, `openchamber_schedule`, `openchamber_web`,
-  `openchamber_memory`, `openchamber_knowledge` and `openchamber_notify` are
+- `ling_interim` (`interim-note.ts`) — how a subagent says the turn it
+  ends is only a pause for its own background work. It takes no input and
+  never calls the ling server: it marks the session in a registry that the bundled OpenCode
+  publishes as `globalThis[Symbol.for("ling.subagent.interim")]`, and
+  the bundle then leaves that report unread in the parent's inbox
+  (`packages/web/opencode-server/DOCUMENTATION.md`, *Why a declared interim note
+  waits in an agent-run parent's inbox*). An OpenCode without the registry gets
+  no such tool. Only a subagent whose parent is a top-level `ownWork` session
+  is offered it; a subagent copies its parent's metadata, so the check reads
+  the parent. Any other tool call or a new message clears the mark, so a
+  question or a result that follows is delivered at once. Models skipped the
+  tool when only its description named it, so the result of a shell command
+  that goes to the background reminds such a subagent of it.
+- `ling`, `ling_schedule`, `ling_web`,
+  `ling_memory`, `ling_knowledge` and `ling_notify` are
   registered with `codemode: true`, behind OpenCode's Code Mode `execute`
   tool; there is no setting for it. On `scripts/tool-use-bench` with three
   models this cut the first request of a session by about 30% with the same or
   better use of the tools, and one provider's tool-call streaming stalled on
-  their direct schemas. `openchamber_render`, `openchamber_secret`,
-  `openchamber_image` and `openchamber_workflow` use Code Mode on hosts with
+  their direct schemas. `ling_render`, `ling_secret`,
+  `ling_image` and `ling_workflow` use Code Mode on hosts with
   nested chat cards (`card-tools.ts`). Other hosts keep direct calls. A
   script without a visible row, including a background check, can call
   `workflow.status`, `workflow.result`, `workflow.list` and `workflow.check`
@@ -278,18 +291,18 @@ both settings are `false`.
   All other actions of the four tools require a visible row before the
   callback. Only the host can mark a call as visible. The result
   adds saved image paths or the proposed run ID to the row; no secret value
-  or command output goes into card metadata. `openchamber_workflow_answer`
-  and `openchamber_report` stay direct for the reasons in their entries above.
+  or command output goes into card metadata. `ling_workflow_answer`,
+  `ling_report` and `ling_interim` stay direct for the reasons in their entries above.
 - Behind Code Mode each tool also registers a namespace of its own name with
   a one-line description (`toolNamespaces`). The catalog always
   lists namespaces with their descriptions but tools only within a small
   budget, and with large MCP servers connected ours showed as bare rows such
-  as `openchamber_web (1 tool, none shown)`; agents asked to open a page in the
+  as `ling_web (1 tool, none shown)`; agents asked to open a page in the
   browser panel fetched it instead and said they had no browser
   (`scripts/tool-use-bench`). The line also carries a use the session guidance
   does not state, where it is always seen, rather than only in the tool
   description the agent reads after choosing the tool. Names and paths stay as
-  they are: agents call `tools.openchamber(...)` straight from the session
+  they are: agents call `tools.ling(...)` straight from the session
   guidance, and both a control tool renamed into a shared namespace and one
   with the other tools nested under it made them stop calling it.
 - The plugin accepts the action's inputs either inside `parameters` or beside
@@ -312,7 +325,7 @@ both settings are `false`.
   and its name in the action's allowlist. Cover the new field with a valid
   call so it cannot be documented yet refused.
 
-### Why scheduling is its own tool and not part of `openchamber`
+### Why scheduling is its own tool and not part of `ling`
 
 Scheduling is a separate intent from running sessions, and its ten inputs
 (`taskId`, `name`, `daily` ... `disabled`) rode in the control tool's schema on
@@ -337,7 +350,7 @@ metadata and failure handling identical, which is what the caller depends on.
 
 ## Runtime flow
 
-1. The OpenChamber HTTP listener binds and publishes its authoritative port.
+1. The ling HTTP listener binds and publishes its authoritative port.
 2. `materializePlugin()` writes the plugin under
    `<instance-dir>/agent-tool/` and returns its directory; the managed
    config layer lists that directory in `<instance-dir>/opencode.managed.json` and
@@ -353,16 +366,16 @@ metadata and failure handling identical, which is what the caller depends on.
    uses the bound address instead. The limit failover plugin
    (`../limit-failover/`) calls back with the same address and token, and its
    route checks them with `authorizeRequest`.
-4. The plugin calls `POST /api/openchamber/agent-tool` with its typed input and
-   the session id OpenCode gives the tool; OpenChamber resolves the session's
+4. The plugin calls `POST /api/ling/agent-tool` with its typed input and
+   the session id OpenCode gives the tool; ling resolves the session's
    directory on its own side.
 5. The route delegates the fixed action allowlist directly to the shared
-   OpenChamber control service. The CLI uses the same service through its
+   ling control service. The CLI uses the same service through its
    authenticated HTTP adapter, so Goal Mode ordering, CLI wait behavior,
    result delivery, partial-failure reporting, and scheduled-task contracts
    have one owner.
-6. While the `openchamber` tool is on, the plugin also hooks OpenCode's
-   `compaction` and asks `POST /api/openchamber/agent-tool/lead-compaction`
+6. While the `ling` tool is on, the plugin also hooks OpenCode's
+   `compaction` and asks `POST /api/ling/agent-tool/lead-compaction`
    (same address and token, route in `../session-lead/server.js`) whether this
    compaction is a lead's sleep compaction. A summary in the answer becomes the
    compaction's result and OpenCode makes no model call; no summary, or any
@@ -441,7 +454,7 @@ default and when to set it. Field names and JSON types carry the rest.
   answer for itself, `session.*` when the user asks for a separate session
   they will follow and talk to.
 - The tool exposes only agent-relevant actions
-  (`OPENCHAMBER_AGENT_TOOL_ACTIONS`): `schedule.status` stays CLI-only because
+  (`LING_AGENT_TOOL_ACTIONS`): `schedule.status` stays CLI-only because
   `schedule.list` already returns scheduler status, and enable/disable are one
   `schedule.toggle` action driven by the `disabled` boolean.
 - The tool description frames intent: created sessions and scheduled tasks are
@@ -459,7 +472,7 @@ default and when to set it. Field names and JSON types carry the rest.
   and a worker started in plan cannot write anything. `session.create` without
   an agent takes the project default, then the Chats or global default, then
   OpenCode `default_agent`, then `build` (`resolveDefaultSelection` in
-  `../openchamber-sessions/routes.ts`). A scheduled task this tool creates in
+  `../ling-sessions/routes.ts`). A scheduled task this tool creates in
   a new session always names its model, so it skips those settings and gets OpenCode
   `default_agent`, then `build`. The defaults themselves stay: sessions an
   agent starts follow the same defaults as the user's own new chats.
@@ -468,7 +481,7 @@ default and when to set it. Field names and JSON types carry the rest.
   (`../git/DOCUMENTATION.md`, *Worktree creation from a GitHub pull request*);
   everything else about the request is resolved on the server.
 - `session.moveToWorktree` moves the calling session (or `sessionId`) into a
-  new worktree of its repository (`../openchamber-sessions/worktree-move.js`).
+  new worktree of its repository (`../ling-sessions/worktree-move.js`).
   `worktree` is required there and `startRef` defaults to the repository's
   default branch; `existingBranch` checks out a branch that already exists
   instead, local or remote (`origin/feature`), and cannot be combined with
@@ -543,10 +556,10 @@ that change, the catalog line remains.
 
 A terminal is the one surface here whose content the user did not write for the
 agent: it may hold a token they pasted, a password prompt, or a log line from a
-service they are debugging. Leaving it inside `openchamber` would hand it to
+service they are debugging. Leaving it inside `ling` would hand it to
 every session the moment that tool was on, which is on by default. Its own row
-makes the trade visible and reversible, the same shape `openchamber_image`,
-`openchamber_notify` and `openchamber_usage` use, and the setting is read again
+makes the trade visible and reversible, the same shape `ling_image`,
+`ling_notify` and `ling_usage` use, and the setting is read again
 on each call so a materialized plugin cannot outlive the decision.
 
 It sits behind Code Mode like usage: two actions with a short result are worth
@@ -558,7 +571,7 @@ sample the panel on every task.
 
 Running an action starts a process on the user's machine, often a server that
 binds a port, so it is a trade the user switches on, the same as the terminal
-reader; inside `openchamber` it would arrive with a tool that is on by default.
+reader; inside `ling` it would arrive with a tool that is on by default.
 A run the agent starts belongs to the agent: the user's own run of that action
 is never replaced or stopped, a run call while it goes answers with whose run
 it is, and `actions.stop` refuses any run another session or the user started.
@@ -577,7 +590,7 @@ compression middleware from holding the spaces back. Every action gets it, so a
 new slow one needs nothing. It lives in the server because the generated plugin
 imports nothing, and raising Node's limit takes undici's own dispatcher.
 
-A waiting call whose connection still breaks (OpenChamber stopped or crashed
+A waiting call whose connection still breaks (ling stopped or crashed
 while an external OpenCode went on) answers with the tool's connection-lost
 note in place of the raw fetch error, which an agent read as a reason to ask
 again.
@@ -587,7 +600,7 @@ again.
 The chat may draw a `ui` page before its call ends, but only one the server
 accepted, and the client cannot tell: it would have to repeat every refusal
 rule. So once `render.page` waits for the draw, the route sends the headers
-early with `x-openchamber-render-accepted: 1`, and the plugin puts
+early with `x-ling-render-accepted: 1`, and the plugin puts
 `accepted: true` in the call's progress metadata, where `renderedPage` reads
 it. The last progress repeats it, so the page does not turn back into a row
 just before the result. An event on the control stream was rejected: it needs
@@ -597,7 +610,7 @@ a card's progress to its row (`packages/web/opencode-server/DOCUMENTATION.md`).
 
 ## Security invariants
 
-- `pool.*` uses the calling `sessionID` even when a payload supplies another
+- `squad.*` uses the calling `sessionID` even when a payload supplies another
   context. Worker claims and outcomes belong to the server execution channel.
 
 - The callback accepts same-machine requests only and requires the current
@@ -659,11 +672,22 @@ error state. No output schema is declared, so the envelope travels as text
 content and a result never carries an `output` field: OpenCode rejects a result
 that declares output without a schema.
 
+### Computer control
+
+The managed plugin includes `ling_computer` only while the desktop switch
+is on. The local refresh route asks main for the setting over the private
+desktop connection. Its HTTP caller cannot set the value or submit input.
+Main checks permission again even if OpenCode still has a previous tool list.
+
+An uncertain action returns `ok: false` with the one-based `data.failedStep`.
+The last entry in `data.results` describes that step. Only earlier steps
+completed. Replaying the batch can duplicate input.
+
 ## Runtime parity
 
 - Web and Desktop managed OpenCode: injected automatically.
 - External OpenCode selected with `OPENCODE_HOST` or skip-start: not injected,
-  because OpenChamber does not control that process environment.
+  because ling does not control that process environment.
 - VS Code: not injected; the extension owns a separate OpenCode lifecycle.
 - Hosted and Capacitor mobile clients use the server's managed OpenCode tool
   when connected to such a server; no tool runs in the client runtime.
@@ -671,7 +695,7 @@ that declares output without a schema.
 ## The calling tool is part of the request
 
 Each generated tool sends its own name with every callback. Models routinely
-drop the namespace their tool's name appears to supply — `openchamber_memory`
+drop the namespace their tool's name appears to supply — `ling_memory`
 asked for `memory.read` gets called as `read` — and resolving the bare name
 inside the calling tool's action set makes that unambiguous even where it is not
 globally (`delete` belongs to both schedule and memory).
@@ -695,8 +719,8 @@ keep their `.js` specifiers.
 and result envelope. Action fields remain unchecked until their owning service
 validates them. `AgentToolInput` extends the control service's `ControlInput`
 with the adapter and tool-specific fields. Execution options and successful
-results come from `../openchamber-control/service.js`; partial failure fields
-retain the unchecked types exported by `../openchamber-control/error.js`.
+results come from `../ling-control/service.js`; partial failure fields
+retain the unchecked types exported by `../ling-control/error.js`.
 Express uses `../shared/http-contracts.js`.
 
 The injected execution and directory-resolution callbacks are optional typed

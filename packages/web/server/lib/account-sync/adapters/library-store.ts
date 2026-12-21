@@ -1,6 +1,6 @@
 import path from 'node:path';
 
-import { jsonObjectSchema, mergeFields } from '@openchamber/account-core';
+import { jsonObjectSchema, mergeFields } from '@ling/account-core';
 
 import type { ItemBody, MergeInput, MergeResult, SyncAdapter } from '../contracts.js';
 import { writeFileDurable } from '../state-store.js';

@@ -410,7 +410,7 @@ const loadSnippetRegistry = (workingDirectory?: string): Map<string, Snippet> =>
         const snippet = loadSnippetFile(dir, filename, source);
         if (snippet) registerSnippet(registry, snippet);
       } catch (error) {
-        console.warn(`[OpenChamber][VSCode] Failed to load snippet ${path.join(dir, filename)}:`, error);
+        console.warn(`[ling][VSCode] Failed to load snippet ${path.join(dir, filename)}:`, error);
       }
     }
   }
@@ -1122,7 +1122,7 @@ export const writeConfig = (config: Record<string, unknown>, filePath: string = 
     if (existingRaw.trim()) {
       existingParse = parseConfigResult(existingRaw.trim(), filePath);
     }
-    const backupFile = `${filePath}.openchamber.backup`;
+    const backupFile = `${filePath}.ling.backup`;
     try {
       fs.copyFileSync(filePath, backupFile);
     } catch {
@@ -1460,7 +1460,7 @@ export const deletePluginEntry = (id: string, workingDirectory?: string): void =
 
 const recordPluginSwitch = (resource: string, enabled: boolean, workingDirectory: string | undefined, switchDirectory: string) => {
   if (!enabled && isPluginDenialOverridden(resource, configsAheadOfManagedLayer(workingDirectory))) {
-    throw codedError('A rule in the OpenCode config allows this plugin, so OpenChamber cannot switch it off', 'SWITCH_OVERRIDDEN');
+    throw codedError('A rule in the OpenCode config allows this plugin, so ling cannot switch it off', 'SWITCH_OVERRIDDEN');
   }
   return { enabled, resource, ...setPluginSwitch(switchDirectory, resource, enabled) };
 };
@@ -1472,7 +1472,7 @@ export const setPluginEntryEnabled = (
   switchDirectory?: string,
 ) => {
   if (!switchDirectory) {
-    throw codedError('Plugin switches apply only to the OpenCode OpenChamber starts', 'SWITCH_UNAVAILABLE');
+    throw codedError('Plugin switches apply only to the OpenCode ling starts', 'SWITCH_UNAVAILABLE');
   }
   const target = getPluginTarget(id, workingDirectory);
   if (!target) throw codedError('Plugin entry not found', 'NOT_FOUND');
@@ -1489,7 +1489,7 @@ export const setPluginFileEnabled = (
   switchDirectory?: string,
 ) => {
   if (!switchDirectory) {
-    throw codedError('Plugin switches apply only to the OpenCode OpenChamber starts', 'SWITCH_UNAVAILABLE');
+    throw codedError('Plugin switches apply only to the OpenCode ling starts', 'SWITCH_UNAVAILABLE');
   }
   const target = getPluginFileTarget(id, workingDirectory);
   return recordPluginSwitch(`plugin:${target.filePath}`, enabled, workingDirectory, switchDirectory);
@@ -1594,7 +1594,7 @@ const lookupNpmPackage = async (name: string): Promise<NpmLookupResult> => {
   try {
     const request = resolveNpmRegistryRequest(name);
     const response = await fetch(request.url, {
-      headers: { Accept: 'application/json', 'User-Agent': 'openchamber-vscode/dev', ...request.headers },
+      headers: { Accept: 'application/json', 'User-Agent': 'ling-vscode/dev', ...request.headers },
       signal: AbortSignal.timeout(5000),
     });
     if (response.ok) {
@@ -2080,7 +2080,7 @@ const parseMdFile = (filePath: string): { frontmatter: Record<string, unknown>; 
   try {
     frontmatter = (yaml.parse(match[1]) || {}) as Record<string, unknown>;
   } catch (error) {
-    console.warn(`[OpenChamber][VSCode] Failed to parse frontmatter for ${filePath}, treating as empty:`, error);
+    console.warn(`[ling][VSCode] Failed to parse frontmatter for ${filePath}, treating as empty:`, error);
     frontmatter = {};
   }
   return { frontmatter, body: (match[2] || '').trim() };

@@ -8,14 +8,14 @@ import type { ContextPanelTab } from '@/stores/ui/types';
 
 export const useContextFileTabDrafts = (directoryKey: string, tabs: readonly ContextPanelTab[]) => {
   const { t } = useI18n();
-  const closeContextPanelTabs = useUIStore((state) => state.closeContextPanelTabs);
+  const closeTabs = useUIStore((state) => state.closeContextPanelTabs);
   const draftKeys = useFileDraftsStore(useShallow((state) => Object.keys(state.drafts)));
 
-  const closeTabsKeepingDrafts = React.useCallback((tabIds: string[]) => {
+  const closeTabsKeepingDrafts = React.useCallback((tabIds: string[], closeFileSurface = false) => {
     if (!directoryKey) return;
     const filePaths = tabs.flatMap((tab) => (tab.mode === 'file' && tab.targetPath && tabIds.includes(tab.id) ? [tab.targetPath] : []));
-    closeFilesKeepingDrafts(filePaths, () => closeContextPanelTabs(directoryKey, tabIds));
-  }, [closeContextPanelTabs, directoryKey, tabs]);
+    closeFilesKeepingDrafts(filePaths, () => closeTabs(directoryKey, tabIds, { closeFileSurface }));
+  }, [closeTabs, directoryKey, tabs]);
 
   const unsavedMark = React.useMemo(() => {
     const unsavedKeys = new Set(draftKeys);

@@ -269,7 +269,7 @@ the user is still speaking, so only the tail is left to transcribe on stop.
   bound to it: record the owner on `start`, compare it on `start` (resume),
   `chunk`, `finish` and `cancel`, and answer a mismatch with a non-retryable
   error instead of touching the stream.
-- Model files live under `~/.config/openchamber/speech-models`.
+- Model files live under `~/.config/ling/speech-models`.
 - Model installation verifies required files in staging before promotion because the installed check only tests file presence. Extraction failures remove staging and the cached archive. Partial destination directories are removed before retry; recognized model-load or Protobuf failures remove the installed copy so the next attempt can download clean files.
 - An open stream keeps its worker session, and any open session keeps the
   worker and about 1 GB of model alive. Closing a session never starts a
@@ -385,7 +385,7 @@ fell from 9.24% to 8.01% on Ukrainian and from 6.85% to 5.50% on English.
 Nemotron 3.5 ASR Streaming, the other candidate, scored 19.5% and 13.5% on the
 same clips.
 
-The archive is OpenChamber's own, in the `asr-models` pre-release: the sherpa
+The archive is ling's own, in the `asr-models` pre-release: the sherpa
 v3 export script run on the Ultra `.nemo`, with the encoder convolutions kept
 in float32 (next entry). A pre-release keeps the desktop updater, which reads
 the latest full release, away from it.
@@ -471,7 +471,7 @@ forms ("шо", "gonna") as speech to keep, because small models otherwise
 ### Why the transcription prompt is sent to any model and not gated by model name
 
 The server model is free text, and the same name can mean different engines on
-different servers, so OpenChamber cannot tell which models accept a prompt.
+different servers, so ling cannot tell which models accept a prompt.
 The prompt goes out whenever the user filled it; a model without prompt
 support ignores it or the server rejects the request, and that error reaches
 the user like any other transcription error. A model catalog or an automatic

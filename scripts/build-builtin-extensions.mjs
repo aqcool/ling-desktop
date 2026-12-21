@@ -68,7 +68,7 @@ export const buildBuiltInExtensions = async ({ sourceRoot = path.join(repoRoot, 
           plugins: [{
             name: 'public-sdk-entrypoints',
             setup(build) {
-              build.onResolve({ filter: /^@openchamber\/sdk(?:\/ui|\/schemas)?$/ }, ({ path: specifier }) => ({
+              build.onResolve({ filter: /^@ling\/sdk(?:\/ui|\/schemas)?$/ }, ({ path: specifier }) => ({
                 path: path.join(repoRoot, 'packages/sdk/src', specifier.endsWith('/ui') ? 'ui/index.ts' : specifier.endsWith('/schemas') ? 'schemas.ts' : 'index.ts'),
               }));
             },
@@ -81,7 +81,7 @@ export const buildBuiltInExtensions = async ({ sourceRoot = path.join(repoRoot, 
         await fs.mkdir(path.dirname(output), { recursive: true });
         await fs.writeFile(output, new Uint8Array(await result.outputs[0].arrayBuffer()));
       }
-      const inspected = await inspectGuestPackage(destination, { openchamberVersion: app.version });
+      const inspected = await inspectGuestPackage(destination, { lingVersion: app.version });
       if (!inspected.ok || inspected.guest.id !== entry.id) throw new Error(`Built-in package failed validation: ${entry.id}`);
     }
     await fs.writeFile(path.join(staging, 'registry.json'), `${JSON.stringify(registry, null, 2)}\n`);

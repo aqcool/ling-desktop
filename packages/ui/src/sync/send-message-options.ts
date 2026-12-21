@@ -37,6 +37,7 @@ export type SendMessageOptions = {
   queuedGoal?: QueuedMessageGoal | null
   recordEffort?: boolean
   effortRevision?: number
+  beforePrompt?: (sessionID: string, messageID: string) => Promise<void>
   progress?: SendProgress
   keepSessionModel?: boolean
   shownModelFallback?: boolean

@@ -11,7 +11,7 @@ Use **Settings → Machines** in the desktop app to import saved SSH hosts and m
 
 ## Import an SSH host
 
-OpenChamber can read hosts from your local SSH config, the same place used by commands like `ssh work-server`.
+ling can read hosts from your local SSH config, the same place used by commands like `ssh work-server`.
 
 1. Open **Settings → Machines → Use another machine from here → SSH**.
 2. Open **From SSH config** and choose a host.
@@ -24,7 +24,7 @@ Once the connection is online, use the machine's row menu to [switch the window 
 
 Open the SSH machine's row menu and choose **Edit connection → Advanced settings → Port forwards**. Select **Add forward** when something on one side of the SSH connection needs to reach a port on the other side.
 
-OpenChamber supports three forward types:
+ling supports three forward types:
 
 - **Local (-L)** — open a port on your computer that connects to something on the remote machine.
 - **Remote (-R)** — open a port on the remote machine that connects back to your computer.
@@ -34,7 +34,7 @@ For most app previews and dashboards running on the remote machine, use **Local 
 
 ## Use the SOCKS proxy
 
-Choose **Dynamic (-D)** when you want other tools on your computer to browse through the remote machine. OpenChamber opens a local SOCKS proxy port for that SSH connection.
+Choose **Dynamic (-D)** when you want other tools on your computer to browse through the remote machine. ling opens a local SOCKS proxy port for that SSH connection.
 
 After the connection is ready, copy or use the local proxy address from the forward row. Configure your browser or tool to use it as a SOCKS5 proxy.
 

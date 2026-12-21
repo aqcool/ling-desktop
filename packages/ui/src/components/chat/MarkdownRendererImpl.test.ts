@@ -162,7 +162,7 @@ test('file navigation respects disabling, stream settlement and selection-ending
       expect(open.mock.calls).toHaveLength(0);
     }
     await draw(true, true);
-    const targets = host.querySelectorAll<HTMLElement>('a, code[data-openchamber-file-ref], pre [data-openchamber-file-ref]');
+    const targets = host.querySelectorAll<HTMLElement>('a, code[data-ling-file-ref], pre [data-ling-file-ref]');
     expect(targets.length).toBe(3);
     for (const target of targets) {
       const range = document.createRange();
@@ -208,7 +208,7 @@ test('a file:// folder link opens in the file manager in the desktop app only, a
   const surfaces = [['browser', 'web', false], ['vscode', 'vscode', false], ['desktop', 'web', true]] as const;
   try {
     for (const [surface, platform, electron] of surfaces) {
-      Object.assign(window, { __OPENCHAMBER_ELECTRON__: electron ? { runtime: 'electron' } : undefined });
+      Object.assign(window, { __LING_ELECTRON__: electron ? { runtime: 'electron' } : undefined });
       const apis = { ...web, files, runtime: { ...web.runtime, platform } };
       await act(() => root.render(React.createElement(I18nProvider, null, React.createElement(RuntimeAPIContext.Provider, { value: apis }, content))));
       const event = new window.MouseEvent('click', { bubbles: true, cancelable: true });
@@ -217,7 +217,7 @@ test('a file:// folder link opens in the file manager in the desktop app only, a
     }
     expect(revealed).toEqual(['/Users/me/some_path/']);
   } finally {
-    Object.assign(window, { __OPENCHAMBER_ELECTRON__: undefined });
+    Object.assign(window, { __LING_ELECTRON__: undefined });
   }
 });
 
@@ -261,7 +261,7 @@ test('links keep the old renderer behaviour: inert when unsafe, bare URLs LTR, f
 
 test('a bare link takes the same way as a named one', async () => {
   openedLinks.length = 0;
-  const url = 'https://github.com/openchamber/openchamber/pull/6206';
+  const url = 'https://github.com/ling/ling/pull/6206';
   await render(`${url} and [#6206](${url})`);
   for (const anchor of host.querySelectorAll('a')) {
     anchor.dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true }));
@@ -631,8 +631,8 @@ test('native copy uses the selected Markdown and current plain-text setting', as
   copy();
   expect(copied.get('text/plain')).toBe('**chosen**');
   expect(copied.get('text/html')).toContain('<strong>chosen</strong>');
-  // The composer reads this marker to paste OpenChamber's own copy as the Markdown source; an inline selection gets a span so it stays inline elsewhere.
-  expect(copied.get('text/html')).toBe('<span data-openchamber-copy=""><strong>chosen</strong></span>');
+  // The composer reads this marker to paste Ling's own copy as the Markdown source; an inline selection gets a span so it stays inline elsewhere.
+  expect(copied.get('text/html')).toBe('<span data-ling-copy=""><strong>chosen</strong></span>');
   state.copyMessagesAsPlainText = true;
   copy();
   expect(copied.get('text/plain')).toBe('chosen');
@@ -656,7 +656,7 @@ test('ordinary code copy and desktop menu use raw selected source under both pro
       code.dispatchEvent(event);
       expect(copied.get('text/plain')).toBe('alpha\nbeta\n');
       expect(copied.has('text/html')).toBe(false);
-      const menu = new Event('openchamber:copy', { cancelable: true });
+      const menu = new Event('ling:copy', { cancelable: true });
       window.dispatchEvent(menu);
       expect(menu.defaultPrevented).toBe(true);
       expect(write.mock.calls.at(-1)).toEqual(['alpha\nbeta\n']);
@@ -702,7 +702,7 @@ test('desktop prose menu follows the copy setting and prevents the menu fallback
   try {
     for (const plain of [false, true]) {
       state.copyMessagesAsPlainText = plain;
-      const menu = new Event('openchamber:copy', { cancelable: true });
+      const menu = new Event('ling:copy', { cancelable: true });
       window.dispatchEvent(menu);
       expect(menu.defaultPrevented).toBe(true);
       expect(write.mock.calls.at(-1)).toEqual([plain ? 'menu' : '**menu**']);
@@ -740,11 +740,11 @@ test('desktop menu copy marks rich HTML: a span for an inline selection, a div f
   };
   try {
     select(strong);
-    const [inline] = await richClipboardWrites(async () => { window.dispatchEvent(new Event('openchamber:copy', { cancelable: true })); await Promise.resolve(); });
-    expect(inline?.['text/html']).toBe('<span data-openchamber-copy=""><strong>menu</strong></span>');
+    const [inline] = await richClipboardWrites(async () => { window.dispatchEvent(new Event('ling:copy', { cancelable: true })); await Promise.resolve(); });
+    expect(inline?.['text/html']).toBe('<span data-ling-copy=""><strong>menu</strong></span>');
     select(list);
-    const [block] = await richClipboardWrites(async () => { window.dispatchEvent(new Event('openchamber:copy', { cancelable: true })); await Promise.resolve(); });
-    expect(block?.['text/html']?.startsWith('<div data-openchamber-copy="">')).toBe(true);
+    const [block] = await richClipboardWrites(async () => { window.dispatchEvent(new Event('ling:copy', { cancelable: true })); await Promise.resolve(); });
+    expect(block?.['text/html']?.startsWith('<div data-ling-copy="">')).toBe(true);
     expect(block?.['text/html']).toContain('>one</li>');
   } finally { document.getSelection()?.removeAllRanges(); }
 });
@@ -753,13 +753,13 @@ test('the message Copy button and the selection export mark their HTML, and the 
   const { copyAssistantText } = await import('./message/copyAssistantText');
   const { copySelectionMarkdown } = await import('./messageSelection/selectionExport');
   const [button] = await richClipboardWrites(() => copyAssistantText('Some **bold** text'));
-  expect(button?.['text/html']?.startsWith('<div data-openchamber-copy="">')).toBe(true);
+  expect(button?.['text/html']?.startsWith('<div data-ling-copy="">')).toBe(true);
   expect(button?.['text/html']).toContain('<strong>bold</strong>');
   expect(button?.['text/plain']).toBe('Some **bold** text');
   const [selection] = await richClipboardWrites(() => copySelectionMarkdown([
     { kind: 'answer', key: 'm1', messageId: 'm1', segments: ['An *answer*'], providerID: null, modelID: null },
   ]));
-  expect(selection?.['text/html']?.startsWith('<div data-openchamber-copy="">')).toBe(true);
+  expect(selection?.['text/html']?.startsWith('<div data-ling-copy="">')).toBe(true);
   expect(selection?.['text/html']).toContain('<em>answer</em>');
 });
 

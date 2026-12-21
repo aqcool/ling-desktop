@@ -10,9 +10,9 @@ const session = (id: string, directory: string, extra: Partial<Session> = {}): S
   ...extra,
 });
 
-const inWork = { openchamber: { work: { state: 'open' } } };
+const inWork = { ling: { work: { state: 'open' } } };
 const review = (originalSessionID: string, work = false) => ({
-  openchamber: { kind: 'review', originalSessionID, ...(work ? { work: { state: 'open' } } : {}) },
+  ling: { kind: 'review', originalSessionID, ...(work ? { work: { state: 'open' } } : {}) },
 });
 
 const worktree = { path: '/repo-wt', projectDirectory: '/repo', branch: 'feature' } as WorktreeMetadata;
@@ -30,7 +30,7 @@ const placementOf = (target: Session, sessions: Session[] = [target]) => resolve
 
 const RUN_ID = '0b6c2a52-6f5e-4c1b-9d55-3a7f0d1c9e01';
 const runLane = (id: string, directory: string): Session => session(id, directory, {
-  metadata: { openchamber: { multirun: {
+  metadata: { ling: { multirun: {
     version: 1, sessionID: id, group: { kind: 'id', id: RUN_ID }, groupSlug: 'run',
     providerID: 'opencode', modelID: 'big-pickle', role: 'run',
   } } },

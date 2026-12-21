@@ -17,7 +17,7 @@ export const localRuntimeInfoResponse = async (
   }
   if (pathname !== '/api/system/info') return null;
   return jsonResponse({
-    openchamberVersion: config?.extensionVersion || 'VS Code Extension',
+    lingVersion: config?.extensionVersion || 'VS Code Extension',
     runtime: 'vscode', platform: config?.platform || '', arch: config?.arch || '',
   });
 };

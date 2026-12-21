@@ -1,9 +1,9 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-import { GUEST_ICON_PACK_IMAGE_BYTES_MAX, GUEST_ICON_PACK_IMAGE_SIDE_MAX, GUEST_ICON_PACK_MANIFEST_BYTES_MAX } from '@openchamber/sdk';
-import type { GuestIconPack } from '@openchamber/sdk';
-import { guestIconPackSchema, guestIconPacksSchema, ICON_PNG_HEADER_BYTES, isIconPngHeader } from '@openchamber/sdk/schemas';
+import { GUEST_ICON_PACK_IMAGE_BYTES_MAX, GUEST_ICON_PACK_IMAGE_SIDE_MAX, GUEST_ICON_PACK_MANIFEST_BYTES_MAX } from '@ling/sdk';
+import type { GuestIconPack } from '@ling/sdk';
+import { guestIconPackSchema, guestIconPacksSchema, ICON_PNG_HEADER_BYTES, isIconPngHeader } from '@ling/sdk/schemas';
 
 import { isString } from './input-guards.js';
 

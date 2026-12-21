@@ -1,4 +1,4 @@
-import type { GuestHostSurface, HostReadyContext } from '@openchamber/sdk';
+import type { GuestHostSurface, HostReadyContext } from '@ling/sdk';
 
 import { isVSCodeRuntime } from '@/lib/desktop';
 import { canCaptureGuestMicrophone } from '@/lib/guests/microphone';

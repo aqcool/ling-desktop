@@ -2,11 +2,11 @@
 
 ## Ownership
 
-This module holds this server's keys for account storage and runs the key ceremonies of the storage plan: setup with the recovery kit, enrolling this device with a typed code, approving another device, restoring from the kit, rotation after a revocation, a new kit, and leaving a storage that was reset on the site. It owns `<data>/account-keys.json`, the key status shown on the Account page, the routes under `/api/openchamber-account/keys` and `/api/openchamber-account/accounts/:id/keys/*`, the `openchamber:account-keys.changed` UI event, and its subscription to the account service's change channel for every signed-in account. The socket itself belongs to the shared hub in `../openchamber-account/channel.ts`, created here in `startServerAccounts`: the API keeps one channel socket per device, so storage and the relay wake share the owner device's socket instead of each opening one. `accountKeysChannel` parses each message with `channelMessageSchema`, ignores types it does not know (`connect` is the relay wake's), and reports each (re)open as `{ t: 'open' }`.
+This module holds this server's keys for account storage and runs the key ceremonies of the storage plan: setup with the recovery kit, enrolling this device with a typed code, approving another device, restoring from the kit, rotation after a revocation, a new kit, and leaving a storage that was reset on the site. It owns `<data>/account-keys.json`, the key status shown on the Account page, the routes under `/api/ling-account/keys` and `/api/ling-account/accounts/:id/keys/*`, the `ling:account-keys.changed` UI event, and its subscription to the account service's change channel for every signed-in account. The socket itself belongs to the shared hub in `../ling-account/channel.ts`, created here in `startServerAccounts`: the API keeps one channel socket per device, so storage and the relay wake share the owner device's socket instead of each opening one. `accountKeysChannel` parses each message with `channelMessageSchema`, ignores types it does not know (`connect` is the relay wake's), and reports each (re)open as `{ t: 'open' }`.
 
-It does not own the byte formats and crypto (`@openchamber/account-core`), the sign-in and the token (`openchamber-account`, which hands over `credentials()` and calls back on sign-out), or what syncs (`account-sync`, which gets a `KeyAccess` from here through `onKeys`). The cutover manifests of a rotation are built by `account-sync/rotation.ts` and passed in as a `CutoverBuilder`, because they need the sync transport and the envelope reader.
+It does not own the byte formats and crypto (`@ling/account-core`), the sign-in and the token (`ling-account`, which hands over `credentials()` and calls back on sign-out), or what syncs (`account-sync`, which gets a `KeyAccess` from here through `onKeys`). The cutover manifests of a rotation are built by `account-sync/rotation.ts` and passed in as a `CutoverBuilder`, because they need the sync transport and the envelope reader.
 
-The ceremonies, the `/v1/keys` client and the runtime state machine live in `@openchamber/account-core` (`src/keys/`), because the phone runs them too, over its own `AccountKeyStore` (the native `AccountKey` plugin for the key pairs and the state). This module keeps the key file (`key-file.ts`), the routes and the server composition (`server.ts`: unref'd timers, the outbound proxy, the cutover builder).
+The ceremonies, the `/v1/keys` client and the runtime state machine live in `@ling/account-core` (`src/keys/`), because the phone runs them too, over its own `AccountKeyStore` (the native `AccountKey` plugin for the key pairs and the state). This module keeps the key file (`key-file.ts`), the routes and the server composition (`server.ts`: unref'd timers, the outbound proxy, the cutover builder).
 
 ## Invariants
 
@@ -46,10 +46,10 @@ Two signed-in accounts syncing the same local stores would copy one account's se
 
 ### Why there are development hooks in the server
 
-`OPENCHAMBER_ACCOUNT_KEYS_CRASH_AFTER=<ceremony>` stops the process right after the server accepted a ceremony, and `OPENCHAMBER_ACCOUNT_SYNC_TEST_DIR` syncs a plain folder as the `sync-test` namespace. The live run in `test-support/live-staging.ts` uses both to prove crash recovery and decryption across devices against the real service; neither is set in a normal start.
+`LING_ACCOUNT_KEYS_CRASH_AFTER=<ceremony>` stops the process right after the server accepted a ceremony, and `LING_ACCOUNT_SYNC_TEST_DIR` syncs a plain folder as the `sync-test` namespace. The live run in `test-support/live-staging.ts` uses both to prove crash recovery and decryption across devices against the real service; neither is set in a normal start.
 
 ## Running it against staging
 
 `test-support/live-staging.ts` provisions a throwaway account in staging D1 (through `wrangler` in the website's `apps/api`), runs real servers as devices and deletes the account at the end. `test-support/provision-staging.ts` makes such an account for a check by hand: it writes each device's credential into a data dir, and revokes, resets or deletes on the site's behalf.
 
-Set `OPENCHAMBER_ACCOUNT_API_URL` and `OPENCHAMBER_ACCOUNT_SITE_URL` before running either script with `--backend <openchamber-website>/apps/api`. The live script also accepts `--api` for the staging API.
+Set `LING_ACCOUNT_API_URL` and `LING_ACCOUNT_SITE_URL` before running either script with `--backend <openchamber-website>/apps/api`. The live script also accepts `--api` for the staging API.

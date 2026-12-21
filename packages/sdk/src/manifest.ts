@@ -1,4 +1,4 @@
-import type { OpenChamberManifestApiVersion } from './api-version.ts';
+import type { LingManifestApiVersion } from './api-version.ts';
 import type { DeclaredGuestCapability } from './capabilities.ts';
 import type { SourceControlCapabilities } from './source-control-capabilities.ts';
 import type { TrackerCapabilities } from './tracker-capabilities.ts';
@@ -569,7 +569,7 @@ export type GuestBlockContribution = {
   answers?: boolean;
 };
 
-export type OpenChamberContributes = {
+export type LingContributes = {
   panel: PanelContribution;
   background?: BackgroundContribution;
   attach?: AttachContribution;
@@ -611,7 +611,7 @@ export const toPublicSessionEvents = (contribution: SessionEventsContribution): 
 });
 
 export const hasGuestPage = (
-  contributes: Pick<OpenChamberContributes, 'panel'>,
+  contributes: Pick<LingContributes, 'panel'>,
 ): boolean => Boolean(contributes.panel.entry);
 
 const isAttachObject = (attach: AttachContribution | undefined): attach is AttachContributionObject => (
@@ -626,25 +626,25 @@ export const resolveAttachMode = (attach: AttachContribution | undefined): Attac
 };
 
 export const resolveAttachEntry = (
-  contributes: Pick<OpenChamberContributes, 'attach'>,
+  contributes: Pick<LingContributes, 'attach'>,
 ): string | null => {
   const attach = contributes.attach;
   if (!isAttachObject(attach) || attach.mode !== 'dialog') return null;
   return attach.entry ?? null;
 };
 
-export const resolvePageEntry = (contributes: Pick<OpenChamberContributes, 'panel' | 'page'>): string | null => {
+export const resolvePageEntry = (contributes: Pick<LingContributes, 'panel' | 'page'>): string | null => {
   if (!contributes.page) return null;
   return contributes.page === true ? contributes.panel.entry ?? null : contributes.page.entry;
 };
 
-export const resolvePageMobile = (contributes: Pick<OpenChamberContributes, 'panel' | 'page'>): boolean => {
+export const resolvePageMobile = (contributes: Pick<LingContributes, 'panel' | 'page'>): boolean => {
   if (!contributes.page) return false;
   return (contributes.page === true ? contributes.panel.mobile : contributes.page.mobile) === true;
 };
 
 export const resolveStatusSectionEntry = (
-  contributes: Pick<OpenChamberContributes, 'panel' | 'statusSection'>,
+  contributes: Pick<LingContributes, 'panel' | 'statusSection'>,
 ): string | null => {
   const section = contributes.statusSection;
   if (!section) return null;
@@ -652,7 +652,7 @@ export const resolveStatusSectionEntry = (
 };
 
 export const resolveStatusSectionSource = (
-  contributes: Pick<OpenChamberContributes, 'statusSection'>,
+  contributes: Pick<LingContributes, 'statusSection'>,
 ): Required<StatusSectionSource> | null => {
   const section = contributes.statusSection;
   if (!section || section === true || !section.source) return null;
@@ -664,14 +664,14 @@ export const clampStatusSectionHeight = (height: number): number => {
   return Math.min(GUEST_STATUS_SECTION_HEIGHT_MAX, Math.max(GUEST_STATUS_SECTION_HEIGHT_MIN, Math.round(height)));
 };
 
-export type OpenChamberEngines = {
+export type LingEngines = {
   openchamber: string;
 };
 
-export type OpenChamberManifest = {
-  apiVersion: OpenChamberManifestApiVersion;
-  engines?: OpenChamberEngines;
-  contributes: OpenChamberContributes;
+export type LingManifest = {
+  apiVersion: LingManifestApiVersion;
+  engines?: LingEngines;
+  contributes: LingContributes;
 };
 
 export type ParseManifestFailure = {
@@ -682,7 +682,7 @@ export type ParseManifestFailure = {
 
 export type ParseManifestSuccess = {
   ok: true;
-  manifest: OpenChamberManifest;
+  manifest: LingManifest;
   version?: string;
 };
 

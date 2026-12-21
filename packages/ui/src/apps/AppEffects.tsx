@@ -17,7 +17,7 @@ import { useSync } from '@/sync/use-sync';
 import { isServerOwnedMessageQueue } from '@/stores/messageQueueStore';
 import { useAccountStoreConnection } from '@/hooks/useAccountStoreConnection';
 
-const MINI_CHAT_PRESENCE_CHANNEL = 'openchamber:mini-chat-presence';
+const MINI_CHAT_PRESENCE_CHANNEL = 'ling:mini-chat-presence';
 
 type MiniChatPresenceMessage = {
   type?: string;

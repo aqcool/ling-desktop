@@ -1,6 +1,6 @@
 export const NODE_AGENT_TOOLS_CAPABILITY = 'node.agent-tools.v1';
 export const NODE_SCHEDULE_APPROVAL_CAPABILITY = 'node.schedule-approval.v1';
-export const NODE_AGENT_ROUTE = '/api/openchamber/node/agent-action';
+export const NODE_AGENT_ROUTE = '/api/ling/node/agent-action';
 
 export const AGENTS_OFF = {
   error: "This machine's owner turned off agent tools and workflows from your computer. Do the work somewhere else, or ask the user.",

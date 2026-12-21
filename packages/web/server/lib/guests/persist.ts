@@ -4,8 +4,8 @@ import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 
-import { GUEST_CAPABILITIES } from '@openchamber/sdk';
-import type { GuestCapability } from '@openchamber/sdk';
+import { GUEST_CAPABILITIES } from '@ling/sdk';
+import type { GuestCapability } from '@ling/sdk';
 import { withSourceControlFileLock } from '../source-control/file-lock.js';
 import { extensionDigestSchema, extensionSourceSchema, guestPackageDigest, type ExtensionSource } from './sync-source.js';
 

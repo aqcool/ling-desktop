@@ -5,7 +5,7 @@ description: Verbinde KI-Provider, wähle Modelle aus und richte Agents ein.
 
 # Provider, Modelle & Agents
 
-Bevor OpenChamber etwas tun kann, braucht es mindestens einen verbundenen KI-Provider. Diese Seite erklärt, wie du einen Provider verbindest, ein Modell auswählst und Agents anpasst.
+Bevor ling etwas tun kann, braucht es mindestens einen verbundenen KI-Provider. Diese Seite erklärt, wie du einen Provider verbindest, ein Modell auswählst und Agents anpasst.
 
 ## Einen Provider verbinden
 
@@ -13,7 +13,7 @@ Bevor OpenChamber etwas tun kann, braucht es mindestens einen verbundenen KI-Pro
 2. Öffne **Anbieter verbinden** und wähle einen Provider aus, der noch nicht verbunden ist, oder wähle **Benutzerdefinierter Anbieter** für einen OpenAI-kompatiblen Endpunkt.
 3. Melde dich auf eine von zwei Arten an, je nach Provider:
    - **API-Schlüssel** — füge deinen Schlüssel ein und speichere.
-   - **Anmeldung (Gerätefluss)** — OpenChamber zeigt einen Link und einen kurzen Code an. Öffne den Link, gib den Code ein und bestätige. OpenChamber schließt die Verbindung dann selbstständig ab.
+   - **Anmeldung (Gerätefluss)** — ling zeigt einen Link und einen kurzen Code an. Öffne den Link, gib den Code ein und bestätige. ling schließt die Verbindung dann selbstständig ab.
 
 ### Benutzerdefinierte und andere Provider
 
@@ -23,7 +23,7 @@ Für Gateways, LLMs von Hochschulen, Ollama, LiteLLM und ähnliche OpenAI-kompat
 2. Gib eine Anbieter-ID, einen Anzeigenamen, eine Basis-URL (`http://` oder `https://`), einen API-Schlüssel (oder `{env:VAR_NAME}`) und mindestens eine Modell-ID bzw. einen Modellnamen ein.
 3. Optional kannst du die Reasoning-Stufen eines Modells auflisten (zum Beispiel `low, medium, high`). Jede Stufe erscheint im Chat in der Variantenauswahl des Modells, genau wie bei eingebauten Providern.
 4. Optional kannst du Anfrage-Header hinzufügen. Für ein Gateway, das gegenseitiges TLS verlangt, trage die Pfade seines Client-Zertifikats und privaten Schlüssels unter **Client-Zertifikat** ein (OpenCode 2.3.0 oder neuer); ein verschlüsselter Schlüssel braucht zusätzlich seine Passphrase, am besten als `{env:VAR_NAME}`.
-5. Speichere — OpenChamber schreibt den Provider-Block in die OpenCode-Konfiguration und legt den Schlüssel in der OpenCode-Authentifizierung ab (wörtliche Schlüssel) oder speichert einen Verweis `{env:VAR}`.
+5. Speichere — ling schreibt den Provider-Block in die OpenCode-Konfiguration und legt den Schlüssel in der OpenCode-Authentifizierung ab (wörtliche Schlüssel) oder speichert einen Verweis `{env:VAR}`.
 6. Um einen bestehenden benutzerdefinierten Provider zu ändern, öffne ihn und wähle **Bearbeiten**.
 
 Benutzerdefinierte Provider brauchen einen API-Schlüssel oder `{env:VAR_NAME}`, bevor sie als vollständig verbunden erscheinen. Ohne Zugangsdaten können Modelle zwar auftauchen, aber Chat-Aufrufe schlagen fehl.
@@ -54,7 +54,7 @@ Ein Agent ist eine benannte Konfiguration — ein Modell, eine Persönlichkeit u
 
 ## Wo deine Anmeldungen gespeichert werden
 
-Provider-Anmeldungen werden von OpenCode gespeichert, nicht von OpenChamber, daher sind sie mit der OpenCode-CLI geteilt. Wenn du denselben Provider an mehr als einem Ort einrichtest, gewinnt die spezifischste Einstellung: Eine projektbezogene Einstellung überschreibt deine persönliche.
+Provider-Anmeldungen werden von OpenCode gespeichert, nicht von ling, daher sind sie mit der OpenCode-CLI geteilt. Wenn du denselben Provider an mehr als einem Ort einrichtest, gewinnt die spezifischste Einstellung: Eine projektbezogene Einstellung überschreibt deine persönliche.
 
 ## Verwandt
 

@@ -319,7 +319,7 @@ describe('a form in a reply without buttons', () => {
           time: { created: 1 },
           text: '',
           metadata: {
-            openchamberUiBlockAnswer: {
+            lingUiBlockAnswer: {
               messageId,
               block: uiBlockKey(original),
               answer: { picks: [], values: { deploy: 'Yes' }, skipped: [] },

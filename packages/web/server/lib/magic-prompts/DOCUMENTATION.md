@@ -2,7 +2,7 @@
 
 ## Ownership
 
-Server storage for Magic Prompt overrides in two scopes: global (`<data dir>/magic-prompts.json`) and project (the `magicPrompts` key of the checkout's `.openchamber/project.json`, written through `../projects`, which owns that file). For a directory it answers which overrides apply; built-in text lives only in the client (`packages/ui/src/lib/magicPrompts.ts`).
+Server storage for Magic Prompt overrides in two scopes: global (`<data dir>/magic-prompts.json`) and project (the `magicPrompts` key of the checkout's `.ling/project.json`, written through `../projects`, which owns that file). For a directory it answers which overrides apply; built-in text lives only in the client (`packages/ui/src/lib/magicPrompts.ts`).
 
 `service.ts` handles every request for both transports: `routes.ts` adapts Express, and the VS Code extension host (`packages/vscode/src/magic-prompts.ts`) calls it with its own project list and owner resolution. Keep `runtime.ts` and `service.ts` free of runtime imports outside this folder, so the extension bundle takes nothing else from the server. Relative import specifiers retain `.js` for source resolution and emitted Node modules.
 

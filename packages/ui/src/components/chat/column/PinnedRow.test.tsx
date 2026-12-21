@@ -97,7 +97,7 @@ const sessionWith = (id: string, messages: string[], pins: Pins = { notes: [], p
   tokens: { input: 0, output: 0, reasoning: 0, cache: { read: 0, write: 0 } },
   time: { created: 1, updated: 1 },
   metadata: {
-    openchamber: {
+    ling: {
       context_obligatory_messages: messages.map((messageId, index) => ({ id: messageId, createdAt: 10 + index, role: 'user' })),
       project_context_pins: pins,
     },

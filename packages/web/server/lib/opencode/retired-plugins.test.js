@@ -28,8 +28,8 @@ describe('retireReplacedPlugins', () => {
     const userPath = path.join(dir, 'opencode.jsonc');
     const config = {
       model: 'claude-code/claude-opus-5-5',
-      plugins: ['@openchamber/opencode-claude@1.7.0', 'acme-plugin', ['@openchamber/opencode-claude', { effort: 'high' }]],
-      plugin: ['@openchamber/opencode-claude'],
+      plugins: ['@ling/opencode-claude@1.7.0', 'acme-plugin', ['@ling/opencode-claude', { effort: 'high' }]],
+      plugin: ['@ling/opencode-claude'],
     };
     await fs.writeFile(userPath, `// mine\n${JSON.stringify(config, null, 2)}\n`);
 
@@ -46,7 +46,7 @@ describe('retireReplacedPlugins', () => {
     const result = retireReplacedPlugins({
       readLayers: layersFor('/cfg/opencode.json', { plugins: ['acme-plugin'] }, {
         overridePath: '/cfg/opencode.jsonc',
-        overrideConfig: { plugins: ['@openchamber/opencode-claude'] },
+        overrideConfig: { plugins: ['@ling/opencode-claude'] },
         layerErrors: [{ path: '/cfg/opencode.jsonc', code: 'INVALID', message: 'bad' }],
       }),
       writeLayer: (config, filePath) => writes.push(filePath),

@@ -51,7 +51,7 @@ export async function buildServer(outputDirectory = path.join(webRoot, 'build'))
   console.log(`Server build ready: ${outputDirectory}`);
 }
 
-export const ACCOUNT_CORE = '@openchamber/account-core';
+export const ACCOUNT_CORE = '@ling/account-core';
 const ACCOUNT_CORE_VENDOR = path.join('server', 'vendor', 'account-core');
 
 async function vendorAccountCore(outputDirectory) {

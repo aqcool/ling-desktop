@@ -1,9 +1,9 @@
 import { z } from 'zod';
-import { HOST_REQUEST_ERROR_CODES, PROJECT_KNOWLEDGE_TABS } from '@openchamber/sdk';
-import { guestItemSchema } from '@openchamber/sdk/schemas';
+import { HOST_REQUEST_ERROR_CODES, PROJECT_KNOWLEDGE_TABS } from '@ling/sdk';
+import { guestItemSchema } from '@ling/sdk/schemas';
 import { ROUTED_CONTEXT_ACTIONS } from './routing';
 
-const CONTEXT_WINDOW_CHANNEL = 'openchamber.context-window';
+const CONTEXT_WINDOW_CHANNEL = 'ling.context-window';
 
 const nullableString = z.string().nullable().catch(null);
 

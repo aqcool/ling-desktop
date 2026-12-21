@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 
 const icons = ['fold-indigo', 'fold-coral', 'relay-dark', 'relay-light'];
-const channel = 'openchamber:app-icon';
+const channel = 'ling:app-icon';
 
 export function createApplicationIcon({ app, BrowserWindow, nativeImage, directory, isLocalSender, readSettingsRoot, mutateSettingsRoot, log }) {
   const load = (name) => {

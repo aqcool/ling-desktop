@@ -1,6 +1,6 @@
 import React from 'react';
 import { Popover } from '@base-ui/react/popover';
-import { parseGuestIconRef } from '@openchamber/sdk';
+import { parseGuestIconRef } from '@ling/sdk';
 import { Icon } from '@/components/icon/Icon';
 import { SETTINGS_FIELD_LABEL_CLASS } from '@/components/sections/shared/SettingsSection';
 import { toast } from '@/components/ui';

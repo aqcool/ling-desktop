@@ -37,9 +37,9 @@ the replay window. Neither value counts simultaneous model requests.
 The driver builds the current web UI in a private directory, adds references
 to the UI stores for observation and navigation, and packages a local copy of
 Electron with the desktop preload. Its measurement entry point uses the
-packaged `openchamber-ui://app` origin. It has no single-instance handoff,
+packaged `ling-ui://app` origin. It has no single-instance handoff,
 native command handler, updater or debugging listener. Only this window's
-`webContents.debugger` receives commands. The real OpenChamber server runs in
+`webContents.debugger` receives commands. The real ling server runs in
 a separate Node process with an external OpenCode replay on authenticated
 loopback. macOS sandbox profiles constrain the two children before launch.
 The backend cannot spawn tools. The browser denies external navigation,

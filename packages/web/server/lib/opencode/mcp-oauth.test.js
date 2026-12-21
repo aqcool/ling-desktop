@@ -535,7 +535,7 @@ describe('MCP OAuth sign-in', () => {
       expect(response.body.data).toMatchObject({ attemptID: 'attempt-1', paste: true });
       expect(config.updates).toEqual([]);
       expect(opencode.cancelled).toEqual([]);
-      // Nothing was bound, so no browser can finish it through OpenChamber.
+      // Nothing was bound, so no browser can finish it through Ling.
       await request(app).get(`${CALLBACK}?code=c&state=state-1`).expect(400);
       expect(opencode.listenerHits).toBe(0);
     });

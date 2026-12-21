@@ -2,14 +2,14 @@ import { promptAccountKeys } from '@/lib/account/accountKeysPrompt';
 import { reloadAccountMachine, runMachineConnect } from '@/lib/account/machineConnectFlow';
 import { hasActiveDirtyGuestPage, requestGuestPageLeave } from '@/lib/guests/page-dirty';
 import { openExternalUrl } from '@/lib/url';
-import { accountActions, useOpenChamberAccountStore } from '@/stores/useOpenChamberAccountStore';
+import { accountActions, useLingAccountStore } from '@/stores/useLingAccountStore';
 
 import type { InstanceTarget } from './deepLinkNavigation';
 import { connectAccountMachineWithGrant, findActiveConnection, pushServerIdOf, switchToSavedAccountInstance, switchToSavedInstance, type SavedInstanceSwitchOutcome } from './mobileConnections';
 
 const connectThroughAccount = async (instanceId: string): Promise<SavedInstanceSwitchOutcome> => {
-  if (!useOpenChamberAccountStore.getState().status) await accountActions.load();
-  const status = useOpenChamberAccountStore.getState().status;
+  if (!useLingAccountStore.getState().status) await accountActions.load();
+  const status = useLingAccountStore.getState().status;
   const accounts = status?.available ? status.accounts : [];
   for (const account of accounts) {
     const machines = await accountActions.machines(account.id);

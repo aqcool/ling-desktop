@@ -1,11 +1,11 @@
 import crypto from 'crypto';
 import express from 'express';
 import { z } from 'zod';
-import { fromBase64Url, keyId, KeysApiError, newBrowserLoginChallenge, verifyBrowserLogin } from '@openchamber/account-core';
+import { fromBase64Url, keyId, KeysApiError, newBrowserLoginChallenge, verifyBrowserLogin } from '@ling/account-core';
 
 import type { Application, Request, Response } from '../shared/http-contracts.js';
-import type { BrowserDeviceRequest } from '../openchamber-account/api-client.js';
-import type { BrowserDevices } from '../openchamber-account/browser-devices.js';
+import type { BrowserDeviceRequest } from '../ling-account/api-client.js';
+import type { BrowserDevices } from '../ling-account/browser-devices.js';
 import type { PasskeyAccount } from './ui-passkeys.js';
 
 export const ACCOUNT_BROWSER_PATH = '/auth/account/browser';

@@ -10,7 +10,7 @@ const receipt = z.object({ attempt: z.uuid(), request: z.string(), entry: z.stri
 export const creationDigest = (serialized: string) => createHash('sha256').update(serialized).digest('hex');
 
 export function providerCreationReceipt(id: string) {
-  const directory = path.join(process.env.OPENCHAMBER_DATA_DIR || path.join(os.homedir(), '.config', 'openchamber'), 'pending-providers');
+  const directory = path.join(process.env.LING_DATA_DIR || path.join(os.homedir(), '.config', 'ling'), 'pending-providers');
   const file = path.join(directory, `${id}.json`);
   const read = () => fs.existsSync(file) ? receipt.parse(JSON.parse(fs.readFileSync(file, 'utf8'))) : null;
   const retiredFile = (attempt: string) => path.join(directory, 'retired', id, z.uuid().parse(attempt));

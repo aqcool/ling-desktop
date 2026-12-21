@@ -13,7 +13,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 function getSessionAssist(session: Session | null | undefined): SessionAssistPayload | null {
   const metadata = (session as { metadata?: unknown } | null | undefined)?.metadata;
   if (!isRecord(metadata)) return null;
-  const namespace = metadata.openchamber;
+  const namespace = metadata.ling;
   if (!isRecord(namespace)) return null;
   const assist = namespace.assist;
   if (!isRecord(assist)) return null;

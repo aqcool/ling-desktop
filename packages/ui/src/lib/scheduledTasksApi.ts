@@ -89,7 +89,7 @@ export type TaskCounts = Readonly<Record<string, number>>;
 const taskCountsResponseSchema = z.object({ counts: z.record(z.string(), z.number()) });
 
 export const fetchScheduledTaskCounts = async (): Promise<TaskCounts> => {
-  const response = await runtimeFetch('/api/openchamber/scheduled-tasks/counts');
+  const response = await runtimeFetch('/api/ling/scheduled-tasks/counts');
   if (!response.ok) {
     throw new Error(await parseErrorMessage(response, 'Failed to count scheduled tasks'));
   }

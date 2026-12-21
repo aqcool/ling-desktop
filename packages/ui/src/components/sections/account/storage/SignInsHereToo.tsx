@@ -1,7 +1,7 @@
 import React from 'react';
 
-import { GitHubComAccountSection } from '@/components/sections/openchamber/GitHubComAccountSection';
-import { ProviderInstanceAccounts } from '@/components/sections/openchamber/ProviderInstanceAccounts';
+import { GitHubComAccountSection } from '@/components/sections/ling/GitHubComAccountSection';
+import { ProviderInstanceAccounts } from '@/components/sections/ling/ProviderInstanceAccounts';
 import { ProviderOAuthMethods } from '@/components/sections/providers/ProviderOAuthMethods';
 import { findIntegrationForProvider, getSignInMethods } from '@/components/sections/providers/providerAuth';
 import { trackerSettingsCopy } from '@/components/sections/integrations/trackerSettingsCopy';

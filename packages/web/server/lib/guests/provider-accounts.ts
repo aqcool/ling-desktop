@@ -1,6 +1,6 @@
 import { OpenCode } from '@opencode/client';
 import type { CredentialEntry, ProviderInfo } from '@opencode/client';
-import type { ServiceProviderAccountActivation, ServiceProviderAccountActivationResult, ServiceProviderAccounts } from '@openchamber/sdk';
+import type { ServiceProviderAccountActivation, ServiceProviderAccountActivationResult, ServiceProviderAccounts } from '@ling/sdk';
 
 import { routeSegments } from '../enterprise-mode.js';
 import { LOCATION_PLUGINS_NOT_READY, waitForPluginList } from '../opencode/location-plugins.js';

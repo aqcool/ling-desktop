@@ -158,13 +158,13 @@ export function getWebviewHtml(options: WebviewHtmlOptions): string {
       max-width: 280px;
     }
   </style>
-  <title>OpenChamber</title>
+  <title>ling</title>
 </head>
 <body>
-  <!-- Initial loading screen with the OpenChamber logo -->
+  <!-- Initial loading screen with the Ling logo -->
   <div id="initial-loading">
-    <svg class="logo" width="70" height="70" viewBox="-50 -50 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <!-- brand:flat-logo:start --><defs><linearGradient id="oc-logo-l" gradientUnits="userSpaceOnUse" x1="-42" y1="-20" x2="-2" y2="12"><stop offset="0" stop-color="currentColor" stop-opacity="0.025"/><stop offset="0.72" stop-color="currentColor" stop-opacity="0.143"/><stop offset="1" stop-color="currentColor" stop-opacity="0.198"/></linearGradient><linearGradient id="oc-logo-r" gradientUnits="userSpaceOnUse" x1="40" y1="3" x2="3" y2="-16"><stop offset="0" stop-color="currentColor" stop-opacity="0.071"/><stop offset="0.68" stop-color="currentColor" stop-opacity="0.174"/><stop offset="1" stop-color="currentColor" stop-opacity="0.223"/></linearGradient></defs><path d="M-41.568 -24 L-41.568 24 L0 0 Z" fill="url(#oc-logo-l)"/><path d="M41.568 -24 L0 0 L41.568 24 Z" fill="url(#oc-logo-r)"/><path d="M0 -48 L41.568 -24 L0 0 L-41.568 -24 Z" fill="currentColor" fill-opacity="0.08"/><path data-tier="0" data-rest="0.12" data-lit="0.55" d="M0 -43.2 L33.254 -24 L0 -4.8 L-33.254 -24 Z" fill="currentColor" fill-opacity="0.22"/><path data-tier="1" data-rest="0.15" data-lit="0.48" d="M0 -37.92 L24.109 -24 L0 -10.08 L-24.109 -24 Z" fill="currentColor" fill-opacity="0.27"/><path data-tier="2" data-rest="0.38" data-lit="0.85" d="M0 -32.64 L14.964 -24 L0 -15.36 L-14.964 -24 Z" fill="currentColor" fill-opacity="0.85"/><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M0 -48 L-41.568 -24 L0 0 L41.568 -24 Z"/><path d="M-41.568 -24 L-41.568 24 L0 48 L41.568 24 L41.568 -24"/><path d="M0 0 L0 48"/></g><!-- brand:flat-logo:end -->
+    <svg class="logo" width="70" height="70" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- brand:flat-logo:start --><path data-tier="0" data-rest="0.34" data-lit="1" d="M11 7H22Q23.5 7 24.5 8.2L28 12.3Q29 13.5 29 15V17L22 16H11Z" fill="currentColor" fill-opacity="0.58"/><path data-tier="1" data-rest="0.48" data-lit="1" d="M11 14H26Q29 14 29 17V30Q29 32 27 32H12V24H20V16Q20 14 18 14Z" fill="currentColor" fill-opacity="0.8"/><path data-tier="2" data-rest="0.62" data-lit="1" d="M3 6Q3 4.5 4.3 3.7L10.3.3Q12-.6 12 1.4V22Q12 24 14 24H20L28.5 31.3Q28 32 27 32H9Q7.6 32 6.7 31L3.9 27.6Q3 26.5 3 25Z" fill="currentColor" fill-opacity="1"/><!-- brand:flat-logo:end -->
     </svg>
     <!-- Status text stays empty while things are fine; populated only on error. -->
     <div class="status-text" id="loading-status"></div>
@@ -215,23 +215,23 @@ export function getWebviewHtml(options: WebviewHtmlOptions): string {
       initialDraft: ${initialDraftJson},
       editorDraftId: ${JSON.stringify(editorDraftId ?? null)},
     };
-    window.__OPENCHAMBER_HOME__ = ${workspaceFolderJson};
+    window.__LING_HOME__ = ${workspaceFolderJson};
     // VS Code's display language. The UI bundle uses it as the default locale
     // until the user picks one; the splash below picks its strings from it too.
-    window.__OPENCHAMBER_HOST_LANGUAGE__ = ${JSON.stringify(vscode.env.language)};
+    window.__LING_HOST_LANGUAGE__ = ${JSON.stringify(vscode.env.language)};
 
-    // OpenChamber's own saved locale wins; before one exists, VS Code's display
+    // Ling's own saved locale wins; before one exists, VS Code's display
     // language decides, so a fresh install in a supported language never boots
     // in English.
     function resolveBootstrapLanguage() {
       try {
-        var rawLocale = window.localStorage.getItem('openchamber.i18n.v1');
+        var rawLocale = window.localStorage.getItem('ling.i18n.v1');
         if (rawLocale) {
           var parsedLocale = JSON.parse(rawLocale);
           if (parsedLocale && typeof parsedLocale.locale === 'string') return parsedLocale.locale.toLowerCase();
         }
       } catch {}
-      return String(window.__OPENCHAMBER_HOST_LANGUAGE__ || '').toLowerCase();
+      return String(window.__LING_HOST_LANGUAGE__ || '').toLowerCase();
     }
 
     function getBootstrapMessages() {
@@ -416,7 +416,7 @@ export function getWebviewHtml(options: WebviewHtmlOptions): string {
           })
           .catch((error) => {
             attempt += 1;
-            console.warn('[OpenChamber] VS Code webview dev bundle unavailable, retrying...', error);
+            console.warn('[ling] VS Code webview dev bundle unavailable, retrying...', error);
             setStatus(devMessages.waitingDevServer(hostLabel, attempt));
             window.setTimeout(() => {
               tryLoadDevBundle();

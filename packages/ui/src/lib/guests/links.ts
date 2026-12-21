@@ -1,5 +1,5 @@
 import React from 'react';
-import { GUEST_ATTACH_URL_MAX, buildLinkUrl, isWildcardLinkOrigin, linkOriginMatches, type GuestLinkAction } from '@openchamber/sdk';
+import { GUEST_ATTACH_URL_MAX, buildLinkUrl, isWildcardLinkOrigin, linkOriginMatches, type GuestLinkAction } from '@ling/sdk';
 
 import { guestMay } from './capabilities.ts';
 import { isGuestInFolders } from './folders.ts';

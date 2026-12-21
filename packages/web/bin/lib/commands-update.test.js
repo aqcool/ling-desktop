@@ -6,17 +6,17 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { createUpdateCommand } from './commands-update.js';
 
-async function withTempOpenChamberDataDir(fn) {
-  const previous = process.env.OPENCHAMBER_DATA_DIR;
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-update-test-'));
-  process.env.OPENCHAMBER_DATA_DIR = dir;
+async function withTempLingDataDir(fn) {
+  const previous = process.env.LING_DATA_DIR;
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-update-test-'));
+  process.env.LING_DATA_DIR = dir;
   try {
     return await fn(dir);
   } finally {
     if (typeof previous === 'string') {
-      process.env.OPENCHAMBER_DATA_DIR = previous;
+      process.env.LING_DATA_DIR = previous;
     } else {
-      delete process.env.OPENCHAMBER_DATA_DIR;
+      delete process.env.LING_DATA_DIR;
     }
     fs.rmSync(dir, { recursive: true, force: true });
   }
@@ -24,7 +24,7 @@ async function withTempOpenChamberDataDir(fn) {
 
 describe('update command', () => {
   it('reports the denied folder before trying to stop a running server', async () => {
-    const message = "Can't write to /usr/local/bin.\nRun the update as root: sudo openchamber update";
+    const message = "Can't write to /usr/local/bin.\nRun the update as root: sudo ling update";
     const executeUpdate = vi.fn();
     const serveCommand = vi.fn();
     let shutdownRequests = 0;
@@ -60,7 +60,7 @@ describe('update command', () => {
   });
 
   it('uses the package-manager helpers on the update-available path', async () => {
-    await withTempOpenChamberDataDir(async () => {
+    await withTempLingDataDir(async () => {
       const originalWrite = process.stdout.write;
       process.stdout.write = vi.fn(() => true);
       const executeUpdate = vi.fn(() => ({ success: true, exitCode: 0 }));
@@ -107,7 +107,7 @@ describe('update command', () => {
       const calls = [];
       const servedNodeBinaries = [];
       const serveCommand = providedServeCommand ?? vi.fn(async () => {
-        servedNodeBinaries.push(process.env.OPENCHAMBER_NODE_BINARY);
+        servedNodeBinaries.push(process.env.LING_NODE_BINARY);
         return 1;
       });
       const updateCommand = createUpdateCommand({
@@ -136,7 +136,7 @@ describe('update command', () => {
           getCurrentVersion: vi.fn(() => '1.0.0'),
         })),
       });
-      return withTempOpenChamberDataDir(async () => {
+      return withTempLingDataDir(async () => {
         const originalWrite = process.stdout.write;
         process.stdout.write = vi.fn(() => true);
         try {
@@ -159,7 +159,7 @@ describe('update command', () => {
     it('fails when the service does not come back on the new version', async () => {
       const { error } = await runUpdate({ serviceVersionReached: false });
 
-      expect(error?.message).toMatch(/not running 9\.9\.9.*openchamber startup enable/);
+      expect(error?.message).toMatch(/not running 9\.9\.9.*ling startup enable/);
     });
 
     it('fails when the service restart fails', async () => {
@@ -238,11 +238,11 @@ describe('update command', () => {
 
     it('starts a daemon instance again with the launch settings it was started with', async () => {
       const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'oc-update-instance-'));
-      const instanceFilePath = path.join(dir, 'openchamber-1.json');
-      fs.writeFileSync(instanceFilePath, JSON.stringify({ port: 1, launchMode: 'daemon', apiOnly: true, launchEnv: { OPENCHAMBER_NODE_BINARY: '/opt/node22/bin/node' } }));
+      const instanceFilePath = path.join(dir, 'ling-1.json');
+      fs.writeFileSync(instanceFilePath, JSON.stringify({ port: 1, launchMode: 'daemon', apiOnly: true, launchEnv: { LING_NODE_BINARY: '/opt/node22/bin/node' } }));
       try {
-        const previous = process.env.OPENCHAMBER_NODE_BINARY;
-        process.env.OPENCHAMBER_NODE_BINARY = '/from/the/updating/shell';
+        const previous = process.env.LING_NODE_BINARY;
+        process.env.LING_NODE_BINARY = '/from/the/updating/shell';
         const { serveCommand, error, servedNodeBinaries } = await runUpdate({
           serviceVersionReached: true,
           instances: [{ pid: 999999, port: 1, pidFilePath: '/fake/pid', instanceFilePath, launchMode: 'daemon' }],
@@ -251,9 +251,9 @@ describe('update command', () => {
         expect(error).toBeNull();
         expect(serveCommand.mock.calls[0][0]).toMatchObject({ port: 1, apiOnly: true });
         expect(servedNodeBinaries).toEqual(['/opt/node22/bin/node']);
-        expect(process.env.OPENCHAMBER_NODE_BINARY).toBe('/from/the/updating/shell');
-        if (previous === undefined) delete process.env.OPENCHAMBER_NODE_BINARY;
-        else process.env.OPENCHAMBER_NODE_BINARY = previous;
+        expect(process.env.LING_NODE_BINARY).toBe('/from/the/updating/shell');
+        if (previous === undefined) delete process.env.LING_NODE_BINARY;
+        else process.env.LING_NODE_BINARY = previous;
       } finally {
         fs.rmSync(dir, { recursive: true, force: true });
       }
@@ -273,7 +273,7 @@ describe('update command', () => {
         installResult: { success: false, exitCode: 1, error: 'Package manager exited with code 1' },
       });
 
-      expect(error?.message).toBe('Package manager exited with code 1. OpenChamber 1.0.0 is still running.');
+      expect(error?.message).toBe('Package manager exited with code 1. Ling 1.0.0 is still running.');
       expect(serveCommand).toHaveBeenCalledTimes(1);
       expect(serveCommand.mock.calls[0][0]).toMatchObject({ port: 1, explicitPort: true });
       // The service was never stopped, so it is not restarted either.
@@ -293,7 +293,7 @@ describe('update command', () => {
         installResult: { success: false, exitCode: 1, error: 'Package manager exited with code 1' },
       });
 
-      expect(error?.message).toBe('Package manager exited with code 1. OpenChamber 1.0.0 is still installed, but did not start again on port 1. Run openchamber serve to start it.');
+      expect(error?.message).toBe('Package manager exited with code 1. Ling 1.0.0 is still installed, but did not start again on port 1. Run ling serve to start it.');
       expect(serveCommand).toHaveBeenCalledTimes(2);
     });
 
@@ -314,13 +314,13 @@ describe('update command', () => {
   });
 
   it('surfaces the installed-version verification failure', async () => {
-    await withTempOpenChamberDataDir(async () => {
+    await withTempLingDataDir(async () => {
       const originalWrite = process.stdout.write;
       process.stdout.write = vi.fn(() => true);
       const executeUpdate = vi.fn(() => ({
         success: false,
         exitCode: 0,
-        error: 'Installed @openchamber/web version 1.0.0 does not match target 9.9.9.',
+        error: 'Installed @ling/web version 1.0.0 does not match target 9.9.9.',
       }));
       const updateCommand = createUpdateCommand({
         packageManagerPath: '/fake/package-manager.js',

@@ -6,7 +6,7 @@ import { pathToFileURL } from "node:url"
 import { REPO_ROOT } from "../perf/isolated-server.mjs"
 import { buildServiceLaunchEnv } from "../../packages/electron/server-service/launch.mjs"
 
-export const usesServerService = () => process.env.OPENCHAMBER_VERIFY_SERVICE === "1"
+export const usesServerService = () => process.env.LING_VERIFY_SERVICE === "1"
 
 const electronBinary = () => {
   const electronRoot = join(REPO_ROOT, "packages/electron")
@@ -22,8 +22,8 @@ export const serviceLaunch = ({ info, baseEnv }) => {
   const sourceLoader = pathToFileURL(join(REPO_ROOT, "packages/web/scripts/register-server-sources.mjs")).href
   const env = buildServiceLaunchEnv({
     ...baseEnv,
-    NODE_OPTIONS: `${baseEnv.NODE_OPTIONS ?? ""} --conditions=openchamber-source --import=${sourceLoader}`.trim(),
-    OPENCHAMBER_ALLOW_DEV_ORIGINS: "1",
+    NODE_OPTIONS: `${baseEnv.NODE_OPTIONS ?? ""} --conditions=ling-source --import=${sourceLoader}`.trim(),
+    LING_ALLOW_DEV_ORIGINS: "1",
   }, {
     userDataDir: join(info.root, "electron-user-data"),
     settingsPath,

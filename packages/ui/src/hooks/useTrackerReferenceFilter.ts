@@ -46,13 +46,10 @@ export function useTrackerReferenceFilter({
     const scope = (chosen && chosen.key === providerKey ? chosen.filter : undefined)
         ?? rememberedTrackerScope(providerKey)
         ?? DEFAULT_TRACKER_FILTER;
-    const remembered = {
-        ...scope,
-        saved: accountKey ? rememberedSavedFilter(accountKey) ?? '' : '',
-    };
+    const saved = accountKey ? rememberedSavedFilter(accountKey) ?? '' : '';
     const filter = React.useMemo(
-        () => normalizedTrackerFilter(remembered, descriptor, savedFilters, savedFiltersSettled, savedFiltersConnected),
-        [remembered, descriptor, savedFilters, savedFiltersConnected, savedFiltersSettled],
+        () => normalizedTrackerFilter({ ...scope, saved }, descriptor, savedFilters, savedFiltersSettled, savedFiltersConnected),
+        [scope, saved, descriptor, savedFilters, savedFiltersConnected, savedFiltersSettled],
     );
     React.useEffect(() => {
         if (!accountKey || !savedFiltersSettled) return;

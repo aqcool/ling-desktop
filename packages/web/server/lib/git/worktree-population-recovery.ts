@@ -34,8 +34,8 @@ const MANAGED_NO_NETWORK_ENV_KEYS = new Set([
 const EXPLICIT_FALSE_BOOLS = new Set(['0', 'false', 'no', 'off']);
 const EXPLICIT_TRUE_BOOLS = new Set(['1', 'true', 'yes', 'on']);
 const LOCAL_DANGEROUS_CONFIG_PATTERN = '^(core\\.(sshcommand|askpass|gitproxy|fsmonitor|hookspath)|credential(\\..*)?\\.(helper|askpass)|http(\\..*)?\\.(proxy|extraheader|cookiefile|savecookies|emptyauth|delegation|ssl.*)|remote\\..*\\.(uploadpack|proxy)|uploadpack\\..*|protocol\\..*|url\\..*\\.(insteadof|pushinsteadof)|include\\..*|includeif\\..*)$';
-const CARRIED_FILES_NAME = 'openchamber-carried-files.json';
-const CHECKOUT_FAILURE_NAME = 'openchamber-checkout-failure.json';
+const CARRIED_FILES_NAME = 'ling-carried-files.json';
+const CHECKOUT_FAILURE_NAME = 'ling-checkout-failure.json';
 
 type WorktreeObjectTransfer = (input: Omit<CheckoutObjectsInput, 'repositoryAuthority'>) => Promise<{ state: string; error?: { code: string } }>;
 let transferWorktreeObjects: WorktreeObjectTransfer | null = null;
@@ -482,7 +482,7 @@ const hasPendingSetupForRecovery = async (directory: string, deps: WorktreeRecov
 
   const primaryDirectory = path.basename(commonDir) === '.git' ? path.dirname(commonDir) : null;
   for (const projectDir of new Set([directory, ...(primaryDirectory ? [primaryDirectory] : [])])) {
-    const sharedSetupRaw = await fsp.readFile(path.join(projectDir, '.openchamber', 'project.json'), 'utf8').catch((error) => (
+    const sharedSetupRaw = await fsp.readFile(path.join(projectDir, '.ling', 'project.json'), 'utf8').catch((error) => (
       error instanceof Error && 'code' in error && error.code === 'ENOENT' ? null : undefined
     ));
     if (sharedSetupRaw === undefined) return true;

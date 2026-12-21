@@ -5,14 +5,14 @@ import path from 'path';
 import { readMergedSettingsSync } from '../settings/settings-files.js';
 import { isNumber } from '../shared/object-guards.js';
 
-const OPENCHAMBER_SETTINGS_FILE = path.join(
-  process.env.OPENCHAMBER_DATA_DIR
-    ? path.resolve(process.env.OPENCHAMBER_DATA_DIR)
-    : path.join(os.homedir(), '.config', 'openchamber'),
+const LING_SETTINGS_FILE = path.join(
+  process.env.LING_DATA_DIR
+    ? path.resolve(process.env.LING_DATA_DIR)
+    : path.join(os.homedir(), '.config', 'ling'),
   'settings.json',
 );
 
-export const readGoalSettingsFile = () => readMergedSettingsSync({ fs, path, settingsFilePath: OPENCHAMBER_SETTINGS_FILE });
+export const readGoalSettingsFile = () => readMergedSettingsSync({ fs, path, settingsFilePath: LING_SETTINGS_FILE });
 
 export const readAuditTimeoutMs = (settings = readGoalSettingsFile()): number | undefined => {
   const { sessionGoalAuditTimeout: mode, sessionGoalAuditTimeoutSeconds: seconds = 60 } = settings;

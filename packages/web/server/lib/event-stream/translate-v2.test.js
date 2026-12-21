@@ -33,7 +33,7 @@ describe('translateWireEvent', () => {
   test("session.created names a workflow agent's run session as its parent", () => {
     const [event] = translateWireEvent(wire('session.created', {
       sessionID: 'agent',
-      metadata: { openchamber: { kind: 'workflow-agent', parentID: 'run' } },
+      metadata: { ling: { kind: 'workflow-agent', parentID: 'run' } },
       location: { directory: '/repo' },
     }));
     expect(event.properties.info.parentID).toBe('run');
@@ -113,8 +113,8 @@ describe('translateWireEvent', () => {
 
   test('an execution end carries the turn stamp the server put on it to the turn-end event', () => {
     const turn = { messageID: 'msg_1' };
-    expect(translateWireEvent(wire('session.execution.succeeded', { sessionID: 's1', openchamberTurn: turn }))[1].properties).toMatchObject({ sessionID: 's1', turnMessage: turn });
-    const failed = translateWireEvent(wire('session.execution.failed', { sessionID: 's1', error: { type: 'unknown', message: 'x' }, openchamberTurn: { messageID: null } }));
+    expect(translateWireEvent(wire('session.execution.succeeded', { sessionID: 's1', lingTurn: turn }))[1].properties).toMatchObject({ sessionID: 's1', turnMessage: turn });
+    const failed = translateWireEvent(wire('session.execution.failed', { sessionID: 's1', error: { type: 'unknown', message: 'x' }, lingTurn: { messageID: null } }));
     expect(failed[1].properties.turnMessage).toEqual({ messageID: null });
   });
 

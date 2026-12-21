@@ -17,7 +17,7 @@ import { AutocompleteRowDetail } from './composer/ui/AutocompleteRowParts';
 import { useAutocompleteSelectionScroll } from './composer/ui/useAutocompleteSelectionScroll';
 import { useHeightMorph } from '@/lib/motion/useSizeMorph';
 
-type CommandSource = 'openchamber' | 'opencode' | 'extension';
+type CommandSource = 'ling' | 'opencode' | 'extension';
 
 export interface CommandInfo {
   id: string;
@@ -28,7 +28,7 @@ export interface CommandInfo {
   agent?: string;
   model?: string;
   isBuiltIn?: boolean;
-  isOpenChamber?: boolean;
+  isLing?: boolean;
   scope?: string;
   extensionName?: string;
 }
@@ -115,70 +115,70 @@ export const CommandAutocomplete = React.forwardRef<CommandAutocompleteHandle, C
       agent: cmd.agent ?? undefined,
       model: cmd.model ?? undefined,
       isBuiltIn: cmd.name === 'init' || cmd.name === 'review',
-      isOpenChamber: cmd.name === 'new-extension',
+      isLing: cmd.name === 'new-extension',
       scope: cmd.scope,
     }));
 
     const builtInCommands: CommandInfo[] = [
       ...(hasSession
-        ? [{ id: 'openchamber:init', name: 'init', source: 'openchamber' as const, description: t('chat.commandAutocomplete.command.initDescription'), isBuiltIn: true }]
+        ? [{ id: 'ling:init', name: 'init', source: 'ling' as const, description: t('chat.commandAutocomplete.command.initDescription'), isBuiltIn: true }]
         : []
       ),
       ...(hasSession
         ? [
-            { id: 'openchamber:undo', name: 'undo', source: 'openchamber' as const, description: t('chat.commandAutocomplete.command.undoDescription'), isBuiltIn: true },
-            { id: 'openchamber:redo', name: 'redo', source: 'openchamber' as const, description: t('chat.commandAutocomplete.command.redoDescription'), isBuiltIn: true },
-            { id: 'openchamber:timeline', name: 'timeline', source: 'openchamber' as const, description: t('chat.commandAutocomplete.command.timelineDescription'), isBuiltIn: true },
-            { id: 'openchamber:compact', name: 'compact', source: 'openchamber' as const, description: t('chat.commandAutocomplete.command.compactDescription'), isBuiltIn: true },
+            { id: 'ling:undo', name: 'undo', source: 'ling' as const, description: t('chat.commandAutocomplete.command.undoDescription'), isBuiltIn: true },
+            { id: 'ling:redo', name: 'redo', source: 'ling' as const, description: t('chat.commandAutocomplete.command.redoDescription'), isBuiltIn: true },
+            { id: 'ling:timeline', name: 'timeline', source: 'ling' as const, description: t('chat.commandAutocomplete.command.timelineDescription'), isBuiltIn: true },
+            { id: 'ling:compact', name: 'compact', source: 'ling' as const, description: t('chat.commandAutocomplete.command.compactDescription'), isBuiltIn: true },
           ]
         : []
       ),
       ...(hasSession
-        ? [{ id: 'openchamber:btw', name: 'btw', source: 'openchamber' as const, description: t('chat.commandAutocomplete.command.btwDescription'), isOpenChamber: true }]
+        ? [{ id: 'ling:btw', name: 'btw', source: 'ling' as const, description: t('chat.commandAutocomplete.command.btwDescription'), isLing: true }]
         : []
       ),
       ...(hasSession
-        ? [{ id: 'openchamber:fork', name: 'fork', source: 'openchamber' as const, description: t('chat.commandAutocomplete.command.forkDescription'), isOpenChamber: true }]
+        ? [{ id: 'ling:fork', name: 'fork', source: 'ling' as const, description: t('chat.commandAutocomplete.command.forkDescription'), isLing: true }]
         : []
       ),
       ...(hasSession
-        ? [{ id: 'openchamber:summary', name: 'summary', source: 'openchamber' as const, description: t('chat.commandAutocomplete.command.summaryDescription'), isOpenChamber: true }]
+        ? [{ id: 'ling:summary', name: 'summary', source: 'ling' as const, description: t('chat.commandAutocomplete.command.summaryDescription'), isLing: true }]
         : []
       ),
       ...(canStartSessionCommand
-        ? [{ id: 'openchamber:workspace-review', name: 'workspace-review', source: 'openchamber' as const, description: t('chat.commandAutocomplete.command.workspaceReviewDescription'), isOpenChamber: true }]
+        ? [{ id: 'ling:workspace-review', name: 'workspace-review', source: 'ling' as const, description: t('chat.commandAutocomplete.command.workspaceReviewDescription'), isLing: true }]
         : []
       ),
       ...(canUseReviewHandoffFlow
-        ? [{ id: 'openchamber:handoff-review', name: 'handoff-review', source: 'openchamber' as const, description: t('chat.commandAutocomplete.command.handoffReviewDescription'), isOpenChamber: true }]
+        ? [{ id: 'ling:handoff-review', name: 'handoff-review', source: 'ling' as const, description: t('chat.commandAutocomplete.command.handoffReviewDescription'), isLing: true }]
         : []
       ),
       ...(canStartSessionCommand
-        ? [{ id: 'openchamber:plan-feature', name: 'plan-feature', source: 'openchamber' as const, description: t('chat.commandAutocomplete.command.featurePlanDescription'), isOpenChamber: true }]
+        ? [{ id: 'ling:plan-feature', name: 'plan-feature', source: 'ling' as const, description: t('chat.commandAutocomplete.command.featurePlanDescription'), isLing: true }]
         : []
       ),
       ...(canStartSessionCommand
-        ? [{ id: 'openchamber:craft-goal', name: 'craft-goal', source: 'openchamber' as const, description: t('chat.commandAutocomplete.command.craftGoalDescription'), isOpenChamber: true }]
+        ? [{ id: 'ling:craft-goal', name: 'craft-goal', source: 'ling' as const, description: t('chat.commandAutocomplete.command.craftGoalDescription'), isLing: true }]
         : []
       ),
       ...(canStartSessionCommand
-        ? [{ id: 'openchamber:schedule-task', name: 'schedule-task', source: 'openchamber' as const, description: t('chat.commandAutocomplete.command.scheduleTaskDescription'), isOpenChamber: true }]
+        ? [{ id: 'ling:schedule-task', name: 'schedule-task', source: 'ling' as const, description: t('chat.commandAutocomplete.command.scheduleTaskDescription'), isLing: true }]
         : []
       ),
       ...(canStartSessionCommand
-        ? [{ id: 'openchamber:catch-up', name: 'catch-up', source: 'openchamber' as const, description: t('chat.commandAutocomplete.command.catchUpDescription'), isOpenChamber: true }]
+        ? [{ id: 'ling:catch-up', name: 'catch-up', source: 'ling' as const, description: t('chat.commandAutocomplete.command.catchUpDescription'), isLing: true }]
         : []
       ),
       ...(canStartSessionCommand
-        ? [{ id: 'openchamber:debug', name: 'debug', source: 'openchamber' as const, description: t('chat.commandAutocomplete.command.debugDescription'), isOpenChamber: true }]
+        ? [{ id: 'ling:debug', name: 'debug', source: 'ling' as const, description: t('chat.commandAutocomplete.command.debugDescription'), isLing: true }]
         : []
       ),
       ...(canStartSessionCommand
-        ? [{ id: 'openchamber:weigh', name: 'weigh', source: 'openchamber' as const, description: t('chat.commandAutocomplete.command.weighDescription'), isOpenChamber: true }]
+        ? [{ id: 'ling:weigh', name: 'weigh', source: 'ling' as const, description: t('chat.commandAutocomplete.command.weighDescription'), isLing: true }]
         : []
       ),
       ...(canStartSessionCommand
-        ? [{ id: 'openchamber:explore', name: 'explore', source: 'openchamber' as const, description: t('chat.commandAutocomplete.command.exploreDescription'), isOpenChamber: true }]
+        ? [{ id: 'ling:explore', name: 'explore', source: 'ling' as const, description: t('chat.commandAutocomplete.command.exploreDescription'), isLing: true }]
         : []
       ),
     ];
@@ -309,7 +309,7 @@ export const CommandAutocomplete = React.forwardRef<CommandAutocompleteHandle, C
                 >
                   <span className="max-w-[60%] shrink-0 truncate font-medium">/{command.name}</span>
                   <AutocompleteRowDetail
-                    scope={command.isOpenChamber ? 'openchamber' : command.isBuiltIn ? 'opencode' : command.scope === 'project' ? 'project' : command.scope ? 'user' : null}
+                    scope={command.isLing ? 'ling' : command.isBuiltIn ? 'opencode' : command.scope === 'project' ? 'project' : command.scope ? 'user' : null}
                     extension={command.extensionName}
                     description={command.description}
                   />

@@ -1,4 +1,4 @@
-import type { ComposeRequest } from '@openchamber/sdk';
+import type { ComposeRequest } from '@ling/sdk';
 import { create } from 'zustand';
 import { getChatDraftIdentityKey, subscribeChatDraftDeletion, type ChatDraftIdentity } from '@/lib/chatDraftPersistence';
 import { appendWithLineBreaks } from './text';

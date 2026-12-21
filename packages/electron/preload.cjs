@@ -11,17 +11,17 @@ const readArgValue = (name) => {
   return entry.slice(prefix.length);
 };
 
-const localOrigin = readArgValue('--openchamber-local-origin');
-const devUiOrigin = readArgValue('--openchamber-dev-ui-origin');
-const apiBaseUrl = readArgValue('--openchamber-api-base-url');
-const clientToken = readArgValue('--openchamber-client-token');
-const runtimeHeadersRaw = readArgValue('--openchamber-runtime-headers');
-const homeDirectory = readArgValue('--openchamber-home');
-const macosMajorRaw = readArgValue('--openchamber-macos-major');
+const localOrigin = readArgValue('--ling-local-origin');
+const devUiOrigin = readArgValue('--ling-dev-ui-origin');
+const apiBaseUrl = readArgValue('--ling-api-base-url');
+const clientToken = readArgValue('--ling-client-token');
+const runtimeHeadersRaw = readArgValue('--ling-runtime-headers');
+const homeDirectory = readArgValue('--ling-home');
+const macosMajorRaw = readArgValue('--ling-macos-major');
 const macosMajor = Number.parseInt(macosMajorRaw, 10);
-const trayEnabled = process.platform !== 'darwin' || readArgValue('--openchamber-tray-enabled') !== '0';
-const nativeFrame = readArgValue('--openchamber-native-frame') === '1';
-const transparentWindow = readArgValue('--openchamber-transparent-window') === '1';
+const trayEnabled = process.platform !== 'darwin' || readArgValue('--ling-tray-enabled') !== '0';
+const nativeFrame = readArgValue('--ling-native-frame') === '1';
+const transparentWindow = readArgValue('--ling-transparent-window') === '1';
 
 const currentOrigin = (() => {
   try {
@@ -31,63 +31,63 @@ const currentOrigin = (() => {
   }
 })();
 const isLocalPage = currentOrigin !== 'null'
-  && (currentOrigin === 'openchamber-ui://app'
+  && (currentOrigin === 'ling-ui://app'
   || (localOrigin && currentOrigin === localOrigin)
   || (devUiOrigin && currentOrigin === devUiOrigin));
 
 if (localOrigin) {
-  contextBridge.exposeInMainWorld('__OPENCHAMBER_LOCAL_ORIGIN__', localOrigin);
+  contextBridge.exposeInMainWorld('__LING_LOCAL_ORIGIN__', localOrigin);
 }
 
 if (apiBaseUrl) {
-  contextBridge.exposeInMainWorld('__OPENCHAMBER_API_BASE_URL__', apiBaseUrl);
+  contextBridge.exposeInMainWorld('__LING_API_BASE_URL__', apiBaseUrl);
 }
 
 if (clientToken && isLocalPage) {
-  contextBridge.exposeInMainWorld('__OPENCHAMBER_CLIENT_TOKEN__', clientToken);
+  contextBridge.exposeInMainWorld('__LING_CLIENT_TOKEN__', clientToken);
 }
 
 if (isLocalPage) {
-  contextBridge.exposeInMainWorld('__OPENCHAMBER_READ_RUNTIME_CONFIG__', () => ipcRenderer.sendSync('openchamber:read-runtime-config'));
+  contextBridge.exposeInMainWorld('__LING_READ_RUNTIME_CONFIG__', () => ipcRenderer.sendSync('ling:read-runtime-config'));
 }
 
-if (currentOrigin === 'openchamber-ui://app') {
-  contextBridge.exposeInMainWorld('__OPENCHAMBER_TAKE_BOOT_SESSION_STATUS__', () => ipcRenderer.sendSync('openchamber:take-boot-session-status'));
-  contextBridge.exposeInMainWorld('__OPENCHAMBER_STARTUP_CONTENT_READY__', () => ipcRenderer.send('openchamber:startup-content-ready'));
+if (currentOrigin === 'ling-ui://app') {
+  contextBridge.exposeInMainWorld('__LING_TAKE_BOOT_SESSION_STATUS__', () => ipcRenderer.sendSync('ling:take-boot-session-status'));
+  contextBridge.exposeInMainWorld('__LING_STARTUP_CONTENT_READY__', () => ipcRenderer.send('ling:startup-content-ready'));
 }
 
-const relayHostId = readArgValue('--openchamber-relay-host-id');
-const runtimeKey = readArgValue('--openchamber-runtime-key');
-if (runtimeKey) contextBridge.exposeInMainWorld('__OPENCHAMBER_RUNTIME_KEY__', runtimeKey);
+const relayHostId = readArgValue('--ling-relay-host-id');
+const runtimeKey = readArgValue('--ling-runtime-key');
+if (runtimeKey) contextBridge.exposeInMainWorld('__LING_RUNTIME_KEY__', runtimeKey);
 if (relayHostId && isLocalPage) {
-  contextBridge.exposeInMainWorld('__OPENCHAMBER_RELAY_HOST_ID__', relayHostId);
+  contextBridge.exposeInMainWorld('__LING_RELAY_HOST_ID__', relayHostId);
 }
 
-if (readArgValue('--openchamber-explicit-runtime') === '1') {
-  contextBridge.exposeInMainWorld('__OPENCHAMBER_EXPLICIT_RUNTIME__', true);
+if (readArgValue('--ling-explicit-runtime') === '1') {
+  contextBridge.exposeInMainWorld('__LING_EXPLICIT_RUNTIME__', true);
 }
 
 if (runtimeHeadersRaw && isLocalPage) {
   try {
     const runtimeHeaders = JSON.parse(runtimeHeadersRaw);
     if (runtimeHeaders && typeof runtimeHeaders === 'object' && Object.keys(runtimeHeaders).length > 0) {
-      contextBridge.exposeInMainWorld('__OPENCHAMBER_RUNTIME_HEADERS__', runtimeHeaders);
+      contextBridge.exposeInMainWorld('__LING_RUNTIME_HEADERS__', runtimeHeaders);
     }
   } catch {
   }
 }
 
 if (isLocalPage && homeDirectory) {
-  contextBridge.exposeInMainWorld('__OPENCHAMBER_HOME__', homeDirectory);
+  contextBridge.exposeInMainWorld('__LING_HOME__', homeDirectory);
 }
 
 if (Number.isFinite(macosMajor) && macosMajor > 0) {
-  contextBridge.exposeInMainWorld('__OPENCHAMBER_MACOS_MAJOR__', macosMajor);
+  contextBridge.exposeInMainWorld('__LING_MACOS_MAJOR__', macosMajor);
 }
 
-const acrylicWorkspace = process.platform === 'win32' && readArgValue('--openchamber-acrylic') === '1';
-const initialTransparency = readArgValue('--openchamber-window-transparency');
-const transparencyChannel = 'openchamber:window-transparency';
+const acrylicWorkspace = process.platform === 'win32' && readArgValue('--ling-acrylic') === '1';
+const initialTransparency = readArgValue('--ling-window-transparency');
+const transparencyChannel = 'ling:window-transparency';
 let transparentWorkspace = initialTransparency !== '0';
 const hasBackdrop = process.isMainFrame && !!initialTransparency && location.protocol !== 'data:' && location.pathname !== '/__splash';
 if (hasBackdrop) {
@@ -100,7 +100,7 @@ if (hasBackdrop) {
   // Launch arguments survive reloads, including changes made in another window.
   ipcRenderer.invoke(transparencyChannel).then(apply).catch(() => {});
 }
-const appIconChannel = 'openchamber:app-icon';
+const appIconChannel = 'ling:app-icon';
 const canSetAppIcon = process.isMainFrame && isLocalPage && location.pathname !== '/__splash';
 let appIcon;
 if (canSetAppIcon) {
@@ -112,7 +112,7 @@ if (canSetAppIcon) {
   ipcRenderer.on(appIconChannel, (_, name) => updateIcon(name));
   ipcRenderer.invoke(appIconChannel).then(updateIcon).catch(() => {});
 }
-contextBridge.exposeInMainWorld('__OPENCHAMBER_ELECTRON__', {
+contextBridge.exposeInMainWorld('__LING_ELECTRON__', {
   runtime: 'electron',
   arch: process.arch,
   trayEnabled,
@@ -127,7 +127,7 @@ contextBridge.exposeInMainWorld('__OPENCHAMBER_ELECTRON__', {
   ...(hasBackdrop && isLocalPage && { setWindowTransparency: enabled => ipcRenderer.invoke(transparencyChannel, enabled) }),
 });
 
-contextBridge.exposeInMainWorld('__OPENCHAMBER_PLATFORM__', process.platform);
+contextBridge.exposeInMainWorld('__LING_PLATFORM__', process.platform);
 
 if (process.platform === 'darwin' && process.isMainFrame && isLocalPage) {
   window.addEventListener('DOMContentLoaded', () => {
@@ -137,7 +137,7 @@ if (process.platform === 'darwin' && process.isMainFrame && isLocalPage) {
     let active = false;
     let timer;
     let cards = [];
-    const send = layout => ipcRenderer.send('openchamber:backdrop-layout', layout);
+    const send = layout => ipcRenderer.send('ling:backdrop-layout', layout);
     const measure = () => {
       if (reduced.matches || !root.classList.contains('oc-glass-workspace')) return;
       const layout = [innerWidth, innerHeight];
@@ -208,8 +208,8 @@ const isStartupSplash = (() => {
     return false;
   }
 })();
-if (!isStartupSplash && ipcRenderer.sendSync('openchamber:take-safe-start') === true) {
-  contextBridge.exposeInMainWorld('__OPENCHAMBER_SAFE_START__', true);
+if (!isStartupSplash && ipcRenderer.sendSync('ling:take-safe-start') === true) {
+  contextBridge.exposeInMainWorld('__LING_SAFE_START__', true);
 }
 
 
@@ -252,7 +252,7 @@ const dispatchNativeEvent = (event, detail) => {
   }
 };
 
-ipcRenderer.on('openchamber:emit', (_evt, payload) => {
+ipcRenderer.on('ling:emit', (_evt, payload) => {
   if (!payload || typeof payload !== 'object') {
     return;
   }
@@ -267,7 +267,7 @@ ipcRenderer.on('openchamber:emit', (_evt, payload) => {
 
 const relayDevTunnelPorts = new Map();
 let relayDevTunnelHandler = null;
-ipcRenderer.on('openchamber:relay-dev-tunnel-connect', (event, payload) => {
+ipcRenderer.on('ling:relay-dev-tunnel-connect', (event, payload) => {
   if (!isLocalPage || !payload || typeof payload.connectionId !== 'string' || !event.ports?.[0]) return;
   const port = event.ports[0];
   relayDevTunnelPorts.set(payload.connectionId, port);
@@ -283,27 +283,35 @@ ipcRenderer.on('openchamber:relay-dev-tunnel-connect', (event, payload) => {
 });
 
 const desktopBridge = {
-  invoke: (cmd, args) => ipcRenderer.invoke('openchamber:invoke', cmd, args || {}),
-  openDialog: (options) => ipcRenderer.invoke('openchamber:dialog:open', options || {}),
-  grantFileAccess: (filePath) => ipcRenderer.invoke('openchamber:file:grant-existing', filePath),
+  invoke: (cmd, args) => ipcRenderer.invoke('ling:invoke', cmd, args || {}),
+  openDialog: (options) => ipcRenderer.invoke('ling:dialog:open', options || {}),
+  grantFileAccess: (filePath) => ipcRenderer.invoke('ling:file:grant-existing', filePath),
   listen: async (event, handler) => addListener(event, handler),
   pathForFile: (file) => webUtils.getPathForFile(file),
 };
 
+if (isLocalPage && process.isMainFrame && !isStartupSplash) {
+  let computerEnabled = false;
+  ipcRenderer.on('ling:computer-enabled', (_, enabled) => { computerEnabled = enabled === true; });
+  ipcRenderer.invoke('ling:invoke', 'computer_use', { action: 'enabled' })
+    .then((enabled) => { computerEnabled = enabled === true; }).catch(() => {});
+  desktopBridge.computerEnabled = () => computerEnabled;
+}
+
 if (isLocalPage) {
-  desktopBridge.openExternal = (url) => ipcRenderer.invoke('openchamber:invoke', 'desktop_open_external_url', { url });
-  desktopBridge.pickThemeFile = () => ipcRenderer.invoke('openchamber:invoke', 'desktop_pick_theme_file', {});
+  desktopBridge.openExternal = (url) => ipcRenderer.invoke('ling:invoke', 'desktop_open_external_url', { url });
+  desktopBridge.pickThemeFile = () => ipcRenderer.invoke('ling:invoke', 'desktop_pick_theme_file', {});
   desktopBridge.fileDownload = {
-    open: (suggestedName) => ipcRenderer.invoke('openchamber:invoke', 'desktop_file_download_open', { suggestedName }),
-    write: (id, chunk) => ipcRenderer.invoke('openchamber:invoke', 'desktop_file_download_write', { id, chunk }),
-    finish: (id) => ipcRenderer.invoke('openchamber:invoke', 'desktop_file_download_finish', { id }),
-    abort: (id) => ipcRenderer.invoke('openchamber:invoke', 'desktop_file_download_abort', { id }),
-    reveal: (filePath) => ipcRenderer.invoke('openchamber:invoke', 'desktop_reveal_path', { path: filePath }),
+    open: (suggestedName) => ipcRenderer.invoke('ling:invoke', 'desktop_file_download_open', { suggestedName }),
+    write: (id, chunk) => ipcRenderer.invoke('ling:invoke', 'desktop_file_download_write', { id, chunk }),
+    finish: (id) => ipcRenderer.invoke('ling:invoke', 'desktop_file_download_finish', { id }),
+    abort: (id) => ipcRenderer.invoke('ling:invoke', 'desktop_file_download_abort', { id }),
+    reveal: (filePath) => ipcRenderer.invoke('ling:invoke', 'desktop_reveal_path', { path: filePath }),
   };
   if (process.platform === 'linux') {
     desktopBridge.clipboard = {
-      readSelection: () => ipcRenderer.invoke('openchamber:invoke', 'desktop_clipboard_read_selection', {}),
-      writeSelection: (text) => ipcRenderer.invoke('openchamber:invoke', 'desktop_clipboard_write_selection', { text }),
+      readSelection: () => ipcRenderer.invoke('ling:invoke', 'desktop_clipboard_read_selection', {}),
+      writeSelection: (text) => ipcRenderer.invoke('ling:invoke', 'desktop_clipboard_write_selection', { text }),
     };
   }
   desktopBridge.relayDevTunnelListen = (handler) => {
@@ -315,4 +323,4 @@ if (isLocalPage) {
   };
 }
 
-contextBridge.exposeInMainWorld('__OPENCHAMBER_DESKTOP__', desktopBridge);
+contextBridge.exposeInMainWorld('__LING_DESKTOP__', desktopBridge);

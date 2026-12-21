@@ -31,9 +31,9 @@ const isInstalledSourcesPayload = (value: unknown): value is { version: number; 
     && 'entries' in value && Array.isArray(value.entries);
 
 const installedSourcesPath = () => path.join(
-  process.env.OPENCHAMBER_DATA_DIR
-    ? path.resolve(process.env.OPENCHAMBER_DATA_DIR)
-    : path.join(os.homedir(), '.config', 'openchamber'),
+  process.env.LING_DATA_DIR
+    ? path.resolve(process.env.LING_DATA_DIR)
+    : path.join(os.homedir(), '.config', 'ling'),
   FILE_NAME,
 );
 

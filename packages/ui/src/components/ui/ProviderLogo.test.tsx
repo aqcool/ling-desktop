@@ -184,7 +184,7 @@ describe('ProviderLogo precedence', () => {
     expect(view.querySelector('img')?.className).toContain('dark:invert');
   });
 
-  test('VS Code, which runs no OpenChamber server, draws the chosen icon', async () => {
+  test('VS Code, which runs no Ling server, draws the chosen icon', async () => {
     registerRuntimeAPIs(vscodeRuntimeApis);
     useUIStore.setState({
       customProviderIcons: { acme: 'cloud' },

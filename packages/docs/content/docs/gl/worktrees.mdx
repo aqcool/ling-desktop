@@ -17,26 +17,26 @@ Unha sesión de worktree execútase na súa propia copia do teu repositorio, na 
 3. Revisa **Rama de orixe** (a rama da que parte a nova, por defecto a rama predeterminada do remoto, como `origin/main`) e **Directorio do worktree**; cámbiaos só se o precisas.
 4. Créao. Se o proxecto ten comandos de configuración, execútanse xusto despois.
 
-OpenChamber crea a rama, prepara o cartafol e abre alí unha sesión nova, lista para a túa primeira mensaxe. Tamén podes iniciar unha directamente dende unha [tarefa](/gl/notes-todos-plans/) ou dende unha [issue ou pull request](/gl/github/).
+ling crea a rama, prepara o cartafol e abre alí unha sesión nova, lista para a túa primeira mensaxe. Tamén podes iniciar unha directamente dende unha [tarefa](/gl/notes-todos-plans/) ou dende unha [issue ou pull request](/gl/github/).
 
-Para saltar as preguntas, escolle **Worktree rápido** no mesmo menú de ramas: OpenChamber dálle á rama un nome provisional e apunta a sesión nova a ela. En canto o axente lle pon nome á tarefa, renomea tamén a rama segundo ela, como `fix/login-timeout`, sempre que a rama aínda non se enviase.
+Para saltar as preguntas, escolle **Worktree rápido** no mesmo menú de ramas: ling dálle á rama un nome provisional e apunta a sesión nova a ela. En canto o axente lle pon nome á tarefa, renomea tamén a rama segundo ela, como `fix/login-timeout`, sempre que a rama aínda non se enviase.
 
 ## Crear worktrees coa túa propia ferramenta
 
 Cada worktree novo é unha copia nova, así que un proxecto grande pode pasar minutos instalando dependencias antes de que se execute nada. Unha ferramenta de copia en escritura crea o worktree como clon dunha copia que xa tes: `node_modules`, `.venv` e os resultados da compilación véñense con el e non ocupan espazo extra no disco ata que cambian.
 
-Para usar unha, abre os axustes do proxecto, vai a **Worktrees** e escribe o comando da túa ferramenta en **Creación de worktrees**. OpenChamber crea primeiro a rama e despois executa o comando na raíz do proxecto con dúas variables de contorno:
+Para usar unha, abre os axustes do proxecto, vai a **Worktrees** e escribe o comando da túa ferramenta en **Creación de worktrees**. ling crea primeiro a rama e despois executa o comando na raíz do proxecto con dúas variables de contorno:
 
 - `$WORKTREE_PATH` é o cartafol no que crear o worktree. Aínda non existe.
 - `$WORKTREE_BRANCH` é a rama que hai que usar alí. Xa existe.
 
-Este comando fai o mesmo que fai OpenChamber sen ningún; pon o comando da túa ferramenta no lugar de `git worktree add`:
+Este comando fai o mesmo que fai ling sen ningún; pon o comando da túa ferramenta no lugar de `git worktree add`:
 
 ```bash
 git worktree add "$WORKTREE_PATH" "$WORKTREE_BRANCH"
 ```
 
-Despois o worktree aparece na barra lateral coma calquera outro, e os comandos de configuración do proxecto execútanse nel. Se a ferramenta garda a copia noutro sitio e deixa unha ligazón en `$WORKTREE_PATH`, OpenChamber traballa no cartafol real. Se o comando falla, OpenChamber amosa a súa saída e elimina a rama que creou. Eliminar o worktree máis adiante funciona aínda que a ferramenta o bloquease.
+Despois o worktree aparece na barra lateral coma calquera outro, e os comandos de configuración do proxecto execútanse nel. Se a ferramenta garda a copia noutro sitio e deixa unha ligazón en `$WORKTREE_PATH`, ling traballa no cartafol real. Se o comando falla, ling amosa a súa saída e elimina a rama que creou. Eliminar o worktree máis adiante funciona aínda que a ferramenta o bloquease.
 
 O comando é só teu: non se garda no repositorio, así que os compañeiros sen a ferramenta seguen coa creación habitual. Deixa o campo baleiro para volver a git. Os worktrees para unha pull request dende o fork doutra persoa usan sempre git.
 
@@ -46,7 +46,7 @@ Un worktree é unha fila na barra lateral, con todas as súas sesións debaixo. 
 
 ## Proxectos abertos nun cartafol do repositorio
 
-Se abres un proxecto nun cartafol dentro dun repositorio, como `repo/ai`, os worktrees novos ábrense tamén alí. Unha sesión nun worktree novo empeza no mesmo cartafol da copia, así que OpenCode atopa a configuración que hai nel. Un proxecto aberto na raíz do repositorio empeza na raíz do worktree, coma antes. Cando unha rama non ten ese cartafol, a sesión empeza na raíz do worktree e OpenChamber avísate.
+Se abres un proxecto nun cartafol dentro dun repositorio, como `repo/ai`, os worktrees novos ábrense tamén alí. Unha sesión nun worktree novo empeza no mesmo cartafol da copia, así que OpenCode atopa a configuración que hai nel. Un proxecto aberto na raíz do repositorio empeza na raíz do worktree, coma antes. Cando unha rama non ten ese cartafol, a sesión empeza na raíz do worktree e ling avísate.
 
 ## Traer de volta o traballo
 
@@ -56,7 +56,7 @@ Para continuar unha sesión de worktree noutro ordenador, mira [Mover unha sesi�
 
 ## Recoller
 
-Cando a tarefa está rematada, escolle **Arquivar o worktree** no menú da fila, ou mantén premido Shift e fai clic no botón de arquivar que aparece no lugar do botón de sesión nova da fila. OpenChamber arquívao: o cartafol desaparece, e as súas sesións, os seus cambios sen confirmar e a súa rama agardan na páxina Arquivo. Se unha sesión de alí aínda está en marcha, o worktree queda.
+Cando a tarefa está rematada, escolle **Arquivar o worktree** no menú da fila, ou mantén premido Shift e fai clic no botón de arquivar que aparece no lugar do botón de sesión nova da fila. ling arquívao: o cartafol desaparece, e as súas sesións, os seus cambios sen confirmar e a súa rama agardan na páxina Arquivo. Se unha sesión de alí aínda está en marcha, o worktree queda.
 
 Marcar a fila como feita só a saca de En curso. Para arquivar un worktree cada vez que o marques como feito, ou en canto se fusione a súa PR, actívao en **Axustes → Sesións → Worktrees rematados**.
 
@@ -66,9 +66,9 @@ Para desfacerte dun worktree para sempre, elimínao dende o seu menú, ou elimin
 
 ## Se algo non cadra
 
-Un worktree pode precisar atención se o seu cartafol desapareceu, se a súa rama está nun estado separado (detached) ou se un merge ou un rebase quedou a medias. OpenChamber sinálao para que o poidas arranxar: mira [Worktrees e Git](/gl/troubleshooting/worktrees-git/).
+Un worktree pode precisar atención se o seu cartafol desapareceu, se a súa rama está nun estado separado (detached) ou se un merge ou un rebase quedou a medias. ling sinálao para que o poidas arranxar: mira [Worktrees e Git](/gl/troubleshooting/worktrees-git/).
 
 ## Relacionado
 
 - [Multi-run](/gl/multi-run/): lanza moitas sesións de worktree á vez
-- [Fluxos de Git](/gl/git/): fai commit e integra dende OpenChamber
+- [Fluxos de Git](/gl/git/): fai commit e integra dende ling

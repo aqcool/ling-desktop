@@ -104,9 +104,9 @@ test('the direct notification stream is reused and becomes ready only after regi
     await started.promise;
     expect(notifications.start(input)).toBe(ready);
     expect(calls).toBe(1);
-    controller.enqueue(encoder.encode('data: {"type":"openchamber:notification-stream-ready"}\n\n'));
+    controller.enqueue(encoder.encode('data: {"type":"ling:notification-stream-ready"}\n\n'));
     await ready;
-    controller.enqueue(encoder.encode('data: {"type":"openchamber:notification","properties":{"title":"Question","sessionId":"ses_fixture"}}\n\n'));
+    controller.enqueue(encoder.encode('data: {"type":"ling:notification","properties":{"title":"Question","sessionId":"ses_fixture"}}\n\n'));
     expect(await delivered.promise).toMatchObject({ title: 'Question', sessionId: 'ses_fixture', runtimeKey: 'host:switched' });
     const owner = {};
     expect(notifications.start({ ...input, owner })).toBe(ready);

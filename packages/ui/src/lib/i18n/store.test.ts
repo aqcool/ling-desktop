@@ -30,7 +30,7 @@ const withBrowserLanguage = async (locale: Locale, run: (storage: Map<string, st
     configurable: true,
     writable: true,
     value: {
-      __OPENCHAMBER_HOST_LANGUAGE__: locale,
+      __LING_HOST_LANGUAGE__: locale,
       localStorage: {
         getItem: (key: string) => storage.get(key) ?? null,
         setItem: (key: string, value: string) => storage.set(key, value),

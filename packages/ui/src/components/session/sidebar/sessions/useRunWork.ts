@@ -46,7 +46,7 @@ export function useRunWork(run: MultiRunSummary, laneNodes: readonly SessionNode
     const sessionId = run.fusions[0]?.sessionId ?? run.memberIds[0];
     if (sessionId && vscodeApi && sidebarOpensVSCodeSessionTabs()) {
       const title = useGlobalSessionsStore.getState().entityById.get(sessionId)?.title;
-      void vscodeApi.executeCommand('openchamber.openSessionInEditor', sessionId, title, { runKey: run.key });
+      void vscodeApi.executeCommand('ling.openSessionInEditor', sessionId, title, { runKey: run.key });
       return;
     }
     useUIStore.getState().setRunOverviewKey(run.key);
@@ -60,7 +60,7 @@ export function useRunWork(run: MultiRunSummary, laneNodes: readonly SessionNode
     }
     if (vscodeApi && sidebarOpensVSCodeSessionTabs()) {
       const title = useGlobalSessionsStore.getState().entityById.get(fusionId)?.title;
-      void vscodeApi.executeCommand('openchamber.openSessionInEditor', fusionId, title);
+      void vscodeApi.executeCommand('ling.openSessionInEditor', fusionId, title);
       return;
     }
     guardGuestPageLeave(() => {

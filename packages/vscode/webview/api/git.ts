@@ -1,7 +1,7 @@
 import { BridgeRequestError, sendBridgeMessage, sendBridgeMessageWithOptions } from './bridge';
-import { GIT_REPOSITORY_UNREADABLE, GitRepositoryUnreadableError } from '@openchamber/ui/lib/gitRepositoryUnreadable';
-import { GitNetworkOperationRequestError } from '@openchamber/ui/lib/api/types';
-import { gitIdentityProfilesSchema } from '@openchamber/ui/lib/api/git-identity';
+import { GIT_REPOSITORY_UNREADABLE, GitRepositoryUnreadableError } from '@ling/ui/lib/gitRepositoryUnreadable';
+import { GitNetworkOperationRequestError } from '@ling/ui/lib/api/types';
+import { gitIdentityProfilesSchema } from '@ling/ui/lib/api/git-identity';
 import { readRepositoryContext, readRepositoryRemotes } from './git-remotes';
 import type {
   GitAPI,
@@ -28,7 +28,7 @@ import type {
   GitNetworkOperationTarget,
   GitNetworkTransport,
   GitNetworkTransportMode,
-} from '@openchamber/ui/lib/api/types';
+} from '@ling/ui/lib/api/types';
 
 const requestWorktreeBootstrapStatus = (directory: string): Promise<GitWorktreeBootstrapStatus> => {
   return sendBridgeMessage<GitWorktreeBootstrapStatus>('api:git/worktrees/bootstrap-status', { directory });

@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 
 import { parseWorkTarget } from '../nodes/delegation.js';
 import type { WorkTarget } from '../nodes/delegation.js';
-import { OpenChamberControlError } from '../openchamber-control/error.js';
+import { LingControlError } from '../ling-control/error.js';
 import { asNonEmptyString } from '../shared/guards.js';
 import type { JsonValue } from '../shared/json-values.js';
 import { isAgentOptions, isWorkflowSchema } from './contracts.js';
@@ -33,7 +33,7 @@ export const readAgentOptions = (raw: WorkflowAgentCall['options']) => {
   try {
     target = parseWorkTarget(source.target);
   } catch (error) {
-    if (error instanceof OpenChamberControlError) throw new TypeError(String(error.message));
+    if (error instanceof LingControlError) throw new TypeError(String(error.message));
     throw error;
   }
   if (target) options.target = target;

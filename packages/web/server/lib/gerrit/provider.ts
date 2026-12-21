@@ -10,7 +10,7 @@ import type { createSourceControlAuthStore } from '../source-control/auth-storag
 import type { ProviderDescriptor, ProviderMutationContext, ProviderReadContext, ProviderSession } from '../source-control/provider-contract.js';
 import type { MutationRecord } from '../source-control/mutation-storage.js';
 import type { StandardMutationInput } from '../source-control/standard-mutations.js';
-import type { SourceControlMutationTarget } from '@openchamber/sdk';
+import type { SourceControlMutationTarget } from '@ling/sdk';
 import type { BindingMutationTarget } from '../source-control/binding-service-contracts.js';
 
 type Service = ReturnType<typeof createGerritResourceService>;

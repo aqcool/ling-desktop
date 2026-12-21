@@ -7,10 +7,10 @@ import {
   keyId,
   toBase64Url,
   type DeviceKeys,
-} from '@openchamber/account-core';
+} from '@ling/account-core';
 import { z } from 'zod';
 
-const DATABASE = 'openchamber-account-browser-keys';
+const DATABASE = 'ling-account-browser-keys';
 const DATABASE_VERSION = 1;
 const STORE = 'keys';
 

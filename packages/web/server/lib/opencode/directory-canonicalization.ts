@@ -4,8 +4,8 @@ import path from 'node:path';
 import { promisify } from 'node:util';
 
 import { directoryReachability } from '../directory-reachability/index.js';
-import type { SessionClient } from '../openchamber-sessions/opencode-client-contract.js';
-import { withSessionLocation } from '../openchamber-sessions/session-location-gate.js';
+import type { SessionClient } from '../ling-sessions/opencode-client-contract.js';
+import { withSessionLocation } from '../ling-sessions/session-location-gate.js';
 import { createRealpathCache } from '../path-realpath-cache.js';
 import type { RealpathCacheOptions } from '../path-realpath-cache.js';
 import { isString } from '../shared/object-guards.js';
@@ -95,7 +95,7 @@ export const relocateSessionsFromDriveTargets = async ({
       .then(() => { moved += 1; })
       .catch((error) => console.warn(`[sessions] could not move session ${move.sessionID} back to its project folder:`, error instanceof Error ? error.message : error));
   }
-  if (moved > 0) console.info(`[openchamber-sessions] moved ${moved} session(s) from a mapped drive's network path back to their project folder`);
+  if (moved > 0) console.info(`[ling-sessions] moved ${moved} session(s) from a mapped drive's network path back to their project folder`);
   return moved;
 };
 

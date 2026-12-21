@@ -83,7 +83,12 @@ export async function resolveSendSelection(
   let fallback: ModelRef | undefined
   if (!modelChanged && desired.keepSessionModel && desired.shownModelFallback && serverSession.model) {
     const recorded = serverSession.model
-    fallback = await resolveShownModelFallback(recorded, model, serverSession.directory)
+    const sameModel = recorded.providerID === model.providerID && recorded.id === model.id
+    const restoreEffort = sameModel && !isAutoModel(model.providerID, model.id)
+      && (!recorded.variant || recorded.variant === "default") && model.variant && model.variant !== "default"
+      && syncSession?.model && isSameModelRef(syncSession.model, recorded)
+      && useSelectionStore.getState().sessionFollowedModels.get(sessionId) === `${recorded.providerID}/${recorded.id}#${recorded.variant ?? ""}`
+    fallback = restoreEffort ? model : await resolveShownModelFallback(recorded, model, serverSession.directory)
     if (!isCurrentRuntime()) throw new Error("Message was not sent because the runtime changed.")
     if (fallback) {
       const current = await opencodeClient.getSession(sessionId, directory).catch(() => undefined)

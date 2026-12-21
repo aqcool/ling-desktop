@@ -1,0 +1,93 @@
+import { constants, statSync } from 'node:fs';
+import { open, readdir, realpath, stat } from 'node:fs/promises';
+import path from 'node:path';
+import { createInterface } from 'node:readline';
+import { isRecord } from '../../shared/guards.js';
+import type { Conversation, Turn } from '../opencode.js';
+
+export type Row = Record<string, unknown>;
+export type Listing = { items: Conversation[]; unreadable: number };
+
+// Permission errors belong in the listing, not in the "no history" state.
+export function present(file: string) {
+  try {
+    return Boolean(statSync(file, { throwIfNoEntry: false }));
+  } catch {
+    return true;
+  }
+}
+
+export const string = (value: unknown) => typeof value === 'string' ? value : '';
+export const timestamp = (value: unknown) => typeof value === 'number' && Number.isFinite(new Date(value).getTime())
+  ? value : Date.parse(string(value)) || 0;
+
+export function parseRow(line: string): Row {
+  const parsed: unknown = JSON.parse(line);
+  if (!isRecord(parsed)) throw new Error('Invalid transcript row');
+  return parsed;
+}
+
+export async function* rows(file: string, preview = false) {
+  const handle = await open(file, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+  const stream = handle.createReadStream({ autoClose: false });
+  try {
+    if (!(await handle.stat()).isFile()) throw new Error('Expected a transcript file');
+    let size = 0;
+    for await (const line of createInterface({ input: stream, crlfDelay: Infinity })) {
+      if (!line.trim()) continue;
+      yield parseRow(line);
+      size += line.length;
+      if (preview && size >= 128 * 1024) break;
+    }
+  } finally {
+    stream.destroy();
+    await handle.close();
+  }
+}
+
+type Header = { title: string; directory: string; subagent?: boolean; archived?: boolean };
+type TranscriptReader = {
+  descend: (relative: string) => boolean;
+  include: (key: string) => boolean;
+  match: (relative: string) => string | undefined;
+  header: (file: string, key: string) => Promise<Header>;
+  read: (file: string, key: string) => Promise<Turn[]>;
+};
+
+export async function listTranscripts(root: string, reader: TranscriptReader): Promise<Listing> {
+  const listing: Listing = { items: [], unreadable: 0 };
+  const base = await realpath(root).catch(() => null);
+  if (!base) return { items: [], unreadable: 1 };
+  const visit = async (folder: string, depth: number): Promise<void> => {
+    for (const entry of await readdir(folder, { withFileTypes: true })) {
+      const file = path.join(folder, entry.name);
+      try {
+        const relative = path.relative(base, file).split(path.sep).join('/');
+        if (entry.isDirectory() && depth > 0 && reader.descend(relative)) {
+          await visit(file, depth - 1);
+          continue;
+        }
+        if (!entry.isFile() || !file.endsWith('.jsonl')) continue;
+        const key = reader.match(relative);
+        if (!key || !reader.include(key)) continue;
+        const { mtimeMs, size } = await stat(file);
+        if (!size) continue;
+        const summary = await reader.header(file, key);
+        if (summary.subagent) continue;
+        listing.items.push({
+          key, directory: summary.directory, archived: Boolean(summary.archived),
+          title: summary.title.trim().replace(/\s+/g, ' ').slice(0, 160) || key,
+          updated: Math.floor(mtimeMs),
+          read: async () => {
+            if (await realpath(file) !== file) throw new Error('Transcript path changed');
+            return reader.read(file, key);
+          },
+        });
+      } catch {
+        listing.unreadable++;
+      }
+    }
+  };
+  await visit(base, 4).catch(() => { listing.unreadable++; });
+  return listing;
+}

@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-import { jsonObjectSchema, mergeFields } from '@openchamber/account-core';
+import { jsonObjectSchema, mergeFields } from '@ling/account-core';
 
 import type { ProfileUnits } from '../../settings/settings-profile-sync.js';
 import { hasOnlyStartupProfileDefaults, isSyncableProfileKey } from '../../settings/settings-profile-sync.js';

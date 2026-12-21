@@ -73,7 +73,7 @@ const startHub = async (openSocket) => {
   return port;
 };
 
-const connect = (port, path, protocols = ['openchamber-terminal']) => new Promise((resolve, reject) => {
+const connect = (port, path, protocols = ['ling-terminal']) => new Promise((resolve, reject) => {
   const ws = new WebSocket(`ws://127.0.0.1:${port}${path}`, protocols);
   const messages = [];
   const waiting = [];
@@ -114,7 +114,7 @@ describe('sockets to a machine over a direct route', () => {
   it('passes a terminal\'s messages both ways with the bearer, the dialed host as origin, the machine path and the subprotocol', async () => {
     const { seen, hubPort, machinePort } = await startDirect();
     const client = await connect(hubPort, `/api/terminal/ws?directory=${encodeURIComponent(key('/Users/me'))}&oc_url_token=user-secret`);
-    expect(client.ws.protocol).toBe('openchamber-terminal');
+    expect(client.ws.protocol).toBe('ling-terminal');
     client.ws.send('hello');
     expect(await client.next()).toEqual({ data: 'hello', binary: false });
     client.ws.send(Buffer.from([1, 2, 3]));
@@ -273,7 +273,7 @@ describe('sockets to a machine behind the hub\'s real UI auth', () => {
   };
 
   const open = (port, path, headers) => new Promise((resolve, reject) => {
-    const ws = new WebSocket(`ws://127.0.0.1:${port}${path}`, ['openchamber-terminal'], { headers: { origin: `http://127.0.0.1:${port}`, ...headers } });
+    const ws = new WebSocket(`ws://127.0.0.1:${port}${path}`, ['ling-terminal'], { headers: { origin: `http://127.0.0.1:${port}`, ...headers } });
     ws.once('message', (data) => resolve({ ws, first: data.toString() }));
     ws.once('open', () => ws.send('hello'));
     ws.once('unexpected-response', (_req, res) => reject(Object.assign(new Error('refused'), { status: res.statusCode })));
@@ -355,7 +355,7 @@ describe('sockets to a machine behind the hub\'s real UI auth', () => {
     let release;
     const hold = new Promise((resolve) => { release = resolve; });
     const { hubPort, seen, clients } = await withRevocation({ hold });
-    const ws = new WebSocket(`ws://127.0.0.1:${hubPort}${terminalPath()}`, ['openchamber-terminal'], { headers: { origin: `http://127.0.0.1:${hubPort}`, authorization: `Bearer ${CLIENT_TOKEN}` } });
+    const ws = new WebSocket(`ws://127.0.0.1:${hubPort}${terminalPath()}`, ['ling-terminal'], { headers: { origin: `http://127.0.0.1:${hubPort}`, authorization: `Bearer ${CLIENT_TOKEN}` } });
     ws.on('error', () => undefined);
     const ended = new Promise((resolve) => { ws.once('close', () => resolve('closed')); ws.once('unexpected-response', () => resolve('refused')); });
     while (seen.upgrades.length === 0) await new Promise((resolve) => { setImmediate(resolve); });

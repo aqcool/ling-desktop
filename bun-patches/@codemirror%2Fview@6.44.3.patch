@@ -1,4 +1,4 @@
-Temporary OpenChamber patch for @codemirror/view 6.44.3 (issue #5746).
+Temporary Ling patch for @codemirror/view 6.44.3 (issue #5746).
 
 An iOS keyboard cleaning up dictation inserts a paragraph DIV and keeps writing
 into it. Since 6.44 CodeMirror defers reading such a paragraph by one frame,
@@ -30,7 +30,7 @@ index 472714603988533bff6a1ff122b5035962f80a84..d3941babc207c6750301101e475d60ee
              else if (browser.ios && mutations.some(m => m.type == "childList" &&
 -                Array.prototype.some.call(m.addedNodes, isBlockElement)))
 +                Array.prototype.some.call(m.addedNodes, isBlockElement))) {
-+                // OpenChamber patch (temporary, drop once @codemirror/view
++                // Ling patch (temporary, drop once @codemirror/view
 +                // fixes it upstream): the keyboard keeps writing into the
 +                // paragraph it just inserted, so focusing the editor or
 +                // reading its layout within this frame must still read the
@@ -45,7 +45,7 @@ index 472714603988533bff6a1ff122b5035962f80a84..d3941babc207c6750301101e475d60ee
          }
      }
      ignore(f) {
-+        // OpenChamber patch: read a deferred iOS paragraph before the
++        // Ling patch: read a deferred iOS paragraph before the
 +        // records are cleared below.
 +        if (this.iosParagraphPending && this.view.updateState == 0 /* UpdateState.Idle */)
 +            this.forceFlush();
@@ -74,7 +74,7 @@ index 472714603988533bff6a1ff122b5035962f80a84..d3941babc207c6750301101e475d60ee
          }
          this.measureScheduled = 0; // Prevent requestMeasure calls from scheduling another animation frame
 -        if (flush)
-+        // OpenChamber patch: a layout read must not drop a deferred iOS paragraph.
++        // Ling patch: a layout read must not drop a deferred iOS paragraph.
 +        if (flush || this.observer.iosParagraphPending)
              this.observer.forceFlush();
          let updated = null;
@@ -97,7 +97,7 @@ index 71fdc3208232c21d0133c49f8f67f8be66557395..8176ca86a7fa5765109d7a9162658f1c
              else if (browser.ios && mutations.some(m => m.type == "childList" &&
 -                Array.prototype.some.call(m.addedNodes, isBlockElement)))
 +                Array.prototype.some.call(m.addedNodes, isBlockElement))) {
-+                // OpenChamber patch (temporary, drop once @codemirror/view
++                // Ling patch (temporary, drop once @codemirror/view
 +                // fixes it upstream): the keyboard keeps writing into the
 +                // paragraph it just inserted, so focusing the editor or
 +                // reading its layout within this frame must still read the
@@ -112,7 +112,7 @@ index 71fdc3208232c21d0133c49f8f67f8be66557395..8176ca86a7fa5765109d7a9162658f1c
          }
      }
      ignore(f) {
-+        // OpenChamber patch: read a deferred iOS paragraph before the
++        // Ling patch: read a deferred iOS paragraph before the
 +        // records are cleared below.
 +        if (this.iosParagraphPending && this.view.updateState == 0 /* UpdateState.Idle */)
 +            this.forceFlush();
@@ -141,7 +141,7 @@ index 71fdc3208232c21d0133c49f8f67f8be66557395..8176ca86a7fa5765109d7a9162658f1c
          }
          this.measureScheduled = 0; // Prevent requestMeasure calls from scheduling another animation frame
 -        if (flush)
-+        // OpenChamber patch: a layout read must not drop a deferred iOS paragraph.
++        // Ling patch: a layout read must not drop a deferred iOS paragraph.
 +        if (flush || this.observer.iosParagraphPending)
              this.observer.forceFlush();
          let updated = null;

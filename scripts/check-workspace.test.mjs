@@ -67,7 +67,7 @@ test('a failing referenced build still reports independent errors and global tes
     const script = fileURLToPath(new URL('./check-workspace.mjs', import.meta.url));
     for (const mode of ['', '1']) {
       const result = spawnSync(process.execPath, [script], {
-        cwd: root, encoding: 'utf8', env: { ...process.env, OPENCHAMBER_FAST_GATE: mode },
+        cwd: root, encoding: 'utf8', env: { ...process.env, LING_FAST_GATE: mode },
       });
       const output = result.stdout + result.stderr;
       assert.ok(result.status > 0, output);
@@ -105,7 +105,7 @@ test('the workspace launcher preserves compiler output, exit status and signals'
     const bun = path.join(root, 'bun');
     const script = fileURLToPath(new URL('./check-workspace.mjs', import.meta.url));
     const run = () => spawnSync(process.execPath, [script], {
-      env: { ...process.env, npm_execpath: bun, OPENCHAMBER_FAST_GATE: '' }, encoding: 'utf8',
+      env: { ...process.env, npm_execpath: bun, LING_FAST_GATE: '' }, encoding: 'utf8',
     });
     writeFileSync(bun, '#!/bin/sh\necho "$@"\necho diagnostic >&2\nexit 7\n', { mode: 0o755 });
     const failed = run();

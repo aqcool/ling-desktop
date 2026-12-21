@@ -15,7 +15,7 @@ export type LaterPage = z.infer<typeof laterPageSchema>;
 export const laterPagesSnapshotSchema = z.object({ revision: z.number(), pages: z.array(laterPageSchema) });
 
 export const laterPagesUpdatedEventSchema = z.object({
-  type: z.literal('openchamber:render-later.updated'),
+  type: z.literal('ling:render-later.updated'),
   properties: z.object({ revision: z.number(), sessionID: z.string().min(1), pages: z.array(laterPageSchema) }),
 });
 

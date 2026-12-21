@@ -5,7 +5,6 @@ import os from 'os';
 import path from 'path';
 import { pathToFileURL } from 'url';
 import { getWebPackagePaths } from './web-package-paths.js';
-import { fetchUpdateNotes } from './changelog/update-notes.js';
 import { compareVersions } from './version-order.js';
 import { getCommandOutput, getSpawnSyncBaseOptions, spawnPackageManagerProbe } from './package-manager-probe.js';
 import {
@@ -67,45 +66,9 @@ const hasJsonFields = (value: JsonValue | undefined): value is JsonObject =>
 const isPackageManager = (value: string): value is PackageManager =>
   ['npm', 'pnpm', 'yarn', 'bun'].includes(value);
 
-const PACKAGE_NAME = '@openchamber/web';
+const PACKAGE_NAME = '@ling/web';
 const PACKAGE_PATH_SEGMENTS = PACKAGE_NAME.split('/');
-const GITHUB_RELEASES_URL = 'https://github.com/openchamber/openchamber/releases';
-const GITHUB_RELEASES_API_URL = 'https://api.github.com/repos/openchamber/openchamber/releases';
 let cachedDetection: PackageManagerDetection | null = null;
-
-const CANARY_MIRROR_URL = 'https://downloads.openchamber.dev/desktop/canary/';
-
-const CANARY_ANDROID_APK_RE = /^OpenChamber-(\d+\.\d+\.\d+-canary\.\d+\.\d+)-\d+-android\.apk$/;
-
-async function fetchCanaryAndroidApk() {
-  try {
-    const response = await fetchWithOutboundProxy(`${GITHUB_RELEASES_API_URL}/tags/canary`, {
-      headers: {
-        Accept: 'application/vnd.github+json',
-        'User-Agent': 'openchamber-update-check',
-      },
-      signal: AbortSignal.timeout(10000),
-    });
-    if (response.status === 404) return { newest: null };
-    if (!response.ok) return null;
-
-    const release: JsonValue = await response.json();
-    let newest: { version: string; name: string; url: string } | null = null;
-    for (const asset of hasJsonFields(release) && Array.isArray(release.assets) ? release.assets : []) {
-      const match = hasJsonFields(asset) && isText(asset.name) ? CANARY_ANDROID_APK_RE.exec(asset.name) : null;
-      if (!match || match[1] === undefined || !hasJsonFields(asset) || !isText(asset.name) || !isText(asset.browser_download_url)) continue;
-      if (!newest || compareVersions(match[1], newest.version) > 0) {
-        newest = { version: match[1], name: asset.name, url: asset.browser_download_url };
-      }
-    }
-    if (!newest) return { newest: null };
-    const mirrorUrl = `${CANARY_MIRROR_URL}${newest.name}`;
-    const mirrored = await fetchWithOutboundProxy(mirrorUrl, { method: 'HEAD', signal: AbortSignal.timeout(3000) }).then((head) => head.ok, () => false);
-    return { newest: { version: newest.version, url: mirrored ? mirrorUrl : newest.url } };
-  } catch {
-    return null;
-  }
-}
 
 function getCurrentPackagePath(): string {
   return getWebPackagePaths().root;
@@ -212,7 +175,7 @@ function getGlobalNodeModulesRoots(pm: string) {
 function getOwnedPackagePathsFromGlobalBins(pm: string) {
   const packagePaths = [];
   for (const binDir of getGlobalBinDirs(pm)) {
-    const binaryName = process.platform === 'win32' ? 'openchamber.cmd' : 'openchamber';
+    const binaryName = process.platform === 'win32' ? 'ling.cmd' : 'ling';
     const binaryPath = path.join(binDir, binaryName);
     if (!fs.existsSync(binaryPath)) continue;
 
@@ -279,7 +242,7 @@ function rememberDetection(packageManager: PackageManager, reason: DetectionReas
 }
 
 export function detectPackageManagerDetails(): PackageManagerDetection {
-  if (process.env.OPENCHAMBER_RUNTIME === 'desktop') {
+  if (process.env.LING_RUNTIME === 'desktop') {
     return {
       packageManager: 'electron',
       reason: 'desktop-runtime',
@@ -293,7 +256,7 @@ export function detectPackageManagerDetails(): PackageManagerDetection {
     return { ...cachedDetection };
   }
 
-  const forcedPm = process.env.OPENCHAMBER_PACKAGE_MANAGER?.trim();
+  const forcedPm = process.env.LING_PACKAGE_MANAGER?.trim();
   if (forcedPm && isPackageManager(forcedPm)) {
     if (isCommandAvailable(resolvePackageManagerCommand(forcedPm))) {
       return rememberDetection(forcedPm, 'forced-env');
@@ -479,13 +442,13 @@ function isPackageInstalledWith(pm: string) {
     });
 
     if (result.status !== 0) return false;
-    return result.stdout.includes(PACKAGE_NAME) || result.stdout.includes('openchamber');
+    return result.stdout.includes(PACKAGE_NAME) || result.stdout.includes('ling');
   } catch {
     return false;
   }
 }
 
-const GLOBAL_VERSION_PATTERN = /@openchamber\/web[@\s]+v?(\d[\w.+-]*)/;
+const GLOBAL_VERSION_PATTERN = /@ling\/web[@\s]+v?(\d[\w.+-]*)/;
 
 function getInstalledGlobalVersion(pm: string) {
   try {
@@ -553,8 +516,8 @@ const UPDATE_CHANNELS = new Set(['stable', 'canary']);
 const isCanaryVersion = (version: VersionValue) => /-canary\./.test(String(version || ''));
 
 function getSettingsFilePath() {
-  const dataDir = process.env.OPENCHAMBER_DATA_DIR?.trim();
-  return path.join(dataDir ? path.resolve(dataDir) : path.join(os.homedir(), '.config', 'openchamber'), 'settings.json');
+  const dataDir = process.env.LING_DATA_DIR?.trim();
+  return path.join(dataDir ? path.resolve(dataDir) : path.join(os.homedir(), '.config', 'ling'), 'settings.json');
 }
 
 export function readUpdateChannel(currentVersion = getCurrentVersion()) {
@@ -565,25 +528,6 @@ export function readUpdateChannel(currentVersion = getCurrentVersion()) {
     void 0;
   }
   return isCanaryVersion(currentVersion) ? 'canary' : 'stable';
-}
-
-async function fetchDistTags() {
-  try {
-    const request = resolveNpmRegistryRequest(PACKAGE_NAME);
-    const response = await fetchWithOutboundProxy(request.url, {
-      headers: { Accept: 'application/json', ...request.headers },
-      signal: AbortSignal.timeout(10000),
-    });
-
-    if (!response.ok) {
-      throw new Error(`Registry responded with ${response.status}`);
-    }
-
-    const data: JsonValue = await response.json();
-    return (hasJsonFields(data) ? data['dist-tags'] : undefined) ?? {};
-  } catch {
-    return null;
-  }
 }
 
 export async function fetchRequiredOpenCodeVersion(version: VersionValue) {
@@ -604,91 +548,14 @@ export async function fetchRequiredOpenCodeVersion(version: VersionValue) {
   }
 }
 
-async function getLatestVersion() {
-  const tags = await fetchDistTags();
-  return (hasJsonFields(tags) && tags.latest) || null;
-}
-
-async function fetchChangelogNotes(fromVersion: VersionValue, toVersion: VersionValue) {
-  return (await fetchUpdateNotes<VersionValue>(fromVersion, toVersion, compareVersions, { fetch: fetchWithOutboundProxy })) ?? undefined;
-}
-
-async function checkChannelForUpdates(channel: string, currentVersion: VersionValue) {
-  const distTags = await fetchDistTags();
-  if (!distTags) {
-    return { available: false, currentVersion, error: 'Unable to determine versions' };
-  }
-  const target = normalizeTargetVersion(hasJsonFields(distTags) ? (channel === 'canary' ? distTags.canary : distTags.latest) : undefined);
-  if (!target) {
-    return { available: false, currentVersion };
-  }
-  const available = channel === 'canary' ? compareVersions(target, currentVersion) > 0 : target !== currentVersion;
-  return {
-    available,
-    version: target,
-    currentVersion,
-    body: available ? await fetchChangelogNotes(currentVersion, target) : undefined,
-    releaseUrl: channel === 'canary' ? `${GITHUB_RELEASES_URL}/tag/canary` : `${GITHUB_RELEASES_URL}/tag/v${target}`,
-  };
-}
+export const APP_UPDATES_ENABLED = false;
 
 export async function checkForUpdates(options: UpdateCheckOptions = {}): Promise<UpdateCheckResult> {
-  const currentVersion = options.currentVersion || getCurrentVersion();
-  const pm = detectPackageManager();
-  const appType = options.appType ?? 'web';
-
-  if (appType === 'web' && currentVersion !== 'unknown') {
-    const channel = readUpdateChannel(currentVersion);
-    if (channel === 'canary' || isCanaryVersion(currentVersion)) {
-      return {
-        ...await checkChannelForUpdates(channel, currentVersion),
-        packageManager: pm,
-        updateCommand: 'openchamber update',
-      };
-    }
-  }
-
-  if (appType === 'mobile-capacitor' && options.platform === 'android' && currentVersion !== 'unknown') {
-    const canary = await fetchCanaryAndroidApk();
-    if (!canary) {
-      return { available: false, currentVersion, error: 'Unable to determine versions' };
-    }
-    const available = canary.newest !== null && compareVersions(canary.newest.version, currentVersion) > 0;
-    return {
-      available,
-      version: canary.newest?.version,
-      currentVersion,
-      body: available && canary.newest ? await fetchChangelogNotes(currentVersion, canary.newest.version) : undefined,
-      releaseUrl: `${GITHUB_RELEASES_URL}/tag/canary`,
-      downloadUrl: available && canary.newest ? canary.newest.url : undefined,
-    };
-  }
-
-  const latestVersion = await getLatestVersion();
-
-  if (!latestVersion || currentVersion === 'unknown') {
-    return {
-      available: false,
-      currentVersion,
-      error: 'Unable to determine versions',
-    };
-  }
-
-  const available = compareVersions(latestVersion, currentVersion) > 0;
-  const changelog = available ? await fetchChangelogNotes(currentVersion, latestVersion) : undefined;
-
-  return {
-    available,
-    version: latestVersion,
-    currentVersion,
-    body: changelog,
-    releaseUrl: `${GITHUB_RELEASES_URL}/tag/v${latestVersion}`,
-    packageManager: pm,
-    updateCommand: 'openchamber update',
-  };
+  return { available: false, currentVersion: options.currentVersion || getCurrentVersion() };
 }
 
 export function executeUpdate(pm: string = detectPackageManager(), options: ExecuteUpdateOptions = {}) {
+  if (!APP_UPDATES_ENABLED) return { success: false, exitCode: 1, error: 'ling updates are not configured.' };
   const command = getUpdateCommand(pm, { targetVersion: options.targetVersion });
   if (!options?.silent) {
     console.log(`Updating ${PACKAGE_NAME} using ${pm}...`);

@@ -2,6 +2,8 @@ import { OPENCODE_TOOLS } from '@/lib/opencode/tools';
 import { useOpenWhenReady } from '@/hooks/useOpenWhenReady';
 import React from 'react';
 import { useChatColumnActions, useChatSessionSelection } from './chatColumnSession';
+import { useChatSurfaceMode } from './useChatSurfaceMode';
+import { HeaderContextUsage } from '@/components/layout/HeaderContextUsage';
 import { MobileModelButton } from './MobileModelButton';
 import { useAgentMissingFromCatalog, useModelMissingFromCatalog } from './agentAvailability';
 import { formatCost, formatDate, formatKnowledge, formatTokens } from './modelControlsFormat';
@@ -318,6 +320,7 @@ export const ModelControls: React.FC<ModelControlsProps> = ({
 }) => {
     const { t } = useI18n();
     const { focusInput: focusColumnInput } = useChatColumnActions();
+    const chatSurfaceMode = useChatSurfaceMode();
     const columnDirectory = useChatSessionSelection().directory;
     const catalogDirectory = selection ? columnDirectory ?? undefined : undefined;
     const { isReady, isLoaded: modelsLoaded, isUnavailable } = useOpenCodeReadiness('models', catalogDirectory);
@@ -2133,7 +2136,7 @@ export const ModelControls: React.FC<ModelControlsProps> = ({
                                             </span>
                                         </>
                                     ) : isAutoSelected ? (
-                                        <Icon name="openchamber" className={cn(controlIconSize, 'flex-shrink-0')} />
+                                        <Icon name="ling" className={cn(controlIconSize, 'flex-shrink-0')} />
                                     ) : modelUnavailable ? (
                                         <Icon name="error-warning" className={cn(controlIconSize, 'flex-shrink-0 text-[var(--status-warning)]')} />
                                     ) : currentProviderId ? (
@@ -2258,7 +2261,7 @@ export const ModelControls: React.FC<ModelControlsProps> = ({
                         ) : (
                             <>
                                 {isAutoSelected ? (
-                                    <Icon name="openchamber" className={cn(controlIconSize, 'flex-shrink-0')} />
+                                    <Icon name="ling" className={cn(controlIconSize, 'flex-shrink-0')} />
                                 ) : modelUnavailable ? (
                                     <Icon name="error-warning" className={cn(controlIconSize, 'flex-shrink-0 text-[var(--status-warning)]')} />
                                 ) : currentProviderId ? (
@@ -2735,6 +2738,12 @@ export const ModelControls: React.FC<ModelControlsProps> = ({
                     )}
                 >
                     <div className={cn('flex items-center min-w-0', isMobile ? 'gap-x-0.5' : sizeVariant === 'vscode' ? 'gap-x-2' : 'gap-x-1.5')}>
+                        {sizeVariant === 'default' && chatSurfaceMode !== 'peek' && currentSessionId ? (
+                            <HeaderContextUsage
+                                miniChat={chatSurfaceMode === 'mini-chat'}
+                                buttonClassName="inline-flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring @max-[9rem]/model-controls:hidden"
+                            />
+                        ) : null}
                         {renderModelSelector()}
                         {renderVariantSelector()}
                     </div>

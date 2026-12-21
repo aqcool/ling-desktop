@@ -1,6 +1,6 @@
 ---
 title: Host API
-description: 扩展可以调用的每个 connectHost 方法、OpenChamber 推送给它的内容、限制以及错误码。
+description: 扩展可以调用的每个 connectHost 方法、ling 推送给它的内容、限制以及错误码。
 ---
 
 # Host API
@@ -8,16 +8,16 @@ description: 扩展可以调用的每个 connectHost 方法、OpenChamber 推送
 当你需要准确了解 `connectHost` 的方法、限制和错误码时，使用本页。关于文件夹结构、清单和安装，请从[构建扩展](/zh-cn/sdk/)开始。
 
 ```ts
-import { connectHost, HostRequestError } from "@openchamber/sdk";
+import { connectHost, HostRequestError } from "@ling/sdk";
 
 const host = connectHost();
 ```
 
-没有 `window` 时，`connectHost` 抛出 `HOST_UNAVAILABLE`。在 OpenChamber 之外，它返回一个客户端，其每次调用都以 `HOST_UNAVAILABLE` 拒绝。卸载页面时调用 `dispose()`；仍在进行中的调用会以同一错误码拒绝。
+没有 `window` 时，`connectHost` 抛出 `HOST_UNAVAILABLE`。在 ling 之外，它返回一个客户端，其每次调用都以 `HOST_UNAVAILABLE` 拒绝。卸载页面时调用 `dispose()`；仍在进行中的调用会以同一错误码拒绝。
 
-## OpenChamber 推送给你的内容
+## ling 推送给你的内容
 
-`onReady` 在第一份快照到达时触发，之后每当 OpenChamber 刷新快照时再次触发。
+`onReady` 在第一份快照到达时触发，之后每当 ling 刷新快照时再次触发。
 
 它不是只执行一次的挂载回调。UI 挂载和订阅注册只做一次，之后用新的快照更新主题和上下文，不要替换输入框或草稿。参见 [UI kit](/zh-cn/sdk/ui/) 中的防重复挂载示例。`onConnection` 等字段监听器会重放当前值，并可能随刷新后的快照再次收到它。发起新请求前比较你的数据所依赖的字段，并忽略已被新请求替代的旧响应。
 
@@ -49,7 +49,7 @@ const host = connectHost();
 | 调用 | 作用 |
 | --- | --- |
 | `toast({ kind, message })` | 在应用中显示提示消息。`kind` 为 `info`、`success` 或 `error`。 |
-| `openUrl(url)` | 在聊天消息中同一链接会打开的地方打开 URL。打开项目且用户的「在 OpenChamber 中打开 Issue 和拉取请求」设置开启时，来自 GitHub、GitLab 或其他代码托管平台的 issue 或 pull request 链接会在聊天旁的「跟踪」中打开，在手机上则在「Issue 和 PR」看板中打开。在桌面应用中，本地地址会在聊天旁的浏览器面板中打开。 |
+| `openUrl(url)` | 在聊天消息中同一链接会打开的地方打开 URL。打开项目且用户的「在 ling 中打开 Issue 和拉取请求」设置开启时，来自 GitHub、GitLab 或其他代码托管平台的 issue 或 pull request 链接会在聊天旁的「跟踪」中打开，在手机上则在「Issue 和 PR」看板中打开。在桌面应用中，本地地址会在聊天旁的浏览器面板中打开。 |
 | `openSurface(surfaceId, options?)` | 打开内置面板或你自己的扩展面板，可选地打开到某个[目标](#面板目标) |
 | `writeClipboard(text)` | 复制文本。1 到 32000 个字符。 |
 | `compose({ text, mode? })` | 把文本放进聊天框但不发送。`mode` 为 `append`（默认）或 `replace`。去除首尾空白后 1 到 16000 个字符。 |
@@ -71,14 +71,14 @@ const host = connectHost();
 | `generate({ prompt, system?, maxOutputTokens? })` | 来自用户 Small Model 的一次性文本。返回 `{ text }`。需要 `model` 能力。 |
 | `onResolve(handler)` | 注册你的斜杠命令处理函数。它收到 `{ command, args }`，返回一个要附加的条目或 `null`。 |
 | `setBadge(count)` | 在你的侧栏图标上显示一个圆点，并在提示中显示数字（0 到 999），或传 `null` 清除 |
-| `openCommit(sha)` | 在当前项目的该提交上打开 Diff 视图。`sha` 为 7 到 64 个十六进制字符；OpenChamber 自己读取提交。 |
+| `openCommit(sha)` | 在当前项目的该提交上打开 Diff 视图。`sha` 为 7 到 64 个十六进制字符；ling 自己读取提交。 |
 | `openWalkthrough({ base })` | 在当前项目的「当前分支」上打开导读，与 `base` 比较：`main`、`origin/main` 或完整 ref。base 会成为该分支选定的基准；用户仍可修改，并自己点击「生成导读」。仓库中没有的 base 会以 `NOT_FOUND` 拒绝，不做任何改变。手机、Mini Chat 和 VS Code 上为 `UNSUPPORTED`。 |
-| `pickModel({ current })` | 显示 OpenChamber 自己的模型选择器，并以 `{ providerID, modelID }` 返回用户选中的模型；用户关闭选择器时返回 `null` |
-| `setHeight(px)` | 设置你在工作状态中的分区的高度。OpenChamber 会把它限制在 24 到 480 像素之间；更高的内容在你的页面内滚动。其他位置会忽略它。 |
+| `pickModel({ current })` | 显示 ling 自己的模型选择器，并以 `{ providerID, modelID }` 返回用户选中的模型；用户关闭选择器时返回 `null` |
+| `setHeight(px)` | 设置你在工作状态中的分区的高度。ling 会把它限制在 24 到 480 像素之间；更高的内容在你的页面内滚动。其他位置会忽略它。 |
 | `onFileOpen(listener)` | 文件编辑器：获取要编辑的文件，`{ path, name, readOnly }`，外加 `encoding: "text"` 与 `content`，或 `encoding: "binary"` 与 `bytes`。同时让你页面中的 Cmd/Ctrl+S 能够保存。 |
-| `onFileSnapshot(handler)` | 文件编辑器：返回 `{ content, version }`（二进制编辑器则返回 `{ bytes, version }`），即编辑后的完整文件。OpenChamber 在保存时以及切换到源码视图或全屏之前调用它。 |
+| `onFileSnapshot(handler)` | 文件编辑器：返回 `{ content, version }`（二进制编辑器则返回 `{ bytes, version }`），即编辑后的完整文件。ling 在保存时以及切换到源码视图或全屏之前调用它。 |
 | `onFileSaved(listener)` | 文件编辑器：带该 `version` 的快照已写入磁盘。用 `reportFileChange` 回应。 |
-| `reportFileChange({ dirty, edited })` | 文件编辑器：告诉 OpenChamber 是否有未保存的更改，以及文档是否刚刚发生变化 |
+| `reportFileChange({ dirty, edited })` | 文件编辑器：告诉 ling 是否有未保存的更改，以及文档是否刚刚发生变化 |
 | `requestFileSave()` | 文件编辑器：立即保存，与 Cmd/Ctrl+S 相同 |
 | `reportFileUnsupported()` | 文件编辑器：此文件无法在这里打开，改为显示其源码 |
 
@@ -97,7 +97,7 @@ await host.openSurface("plugin:tasks-demo", { item: { kind: "link", identifier: 
 
 上下文面板分离出去时，这两个选项在主窗口中同样有效。省略 `options` 会打开面板而不改变其选择或条目。无效的目标，或发给其他扩展的条目，会以 `HOST_REJECTED` 拒绝。在这里无法打开的面板（例如在 Mini Chat 中）会以 `UNSUPPORTED` 拒绝。
 
-目标功能随 2.8.2 之后的首个版本发布；2.8.2 及更早的宿主会忽略 `options`。如果你的扩展依赖 `{ tab }` 或 `{ item }`，请把清单中 `engines.openchamber` 的最低版本设为 `2.8.3`，这样 2.8.2 会拒绝该扩展。
+目标功能随 2.8.2 之后的首个版本发布；2.8.2 及更早的宿主会忽略 `options`。如果你的扩展依赖 `{ tab }` 或 `{ item }`，请把清单中 `engines.ling` 的最低版本设为 `2.8.3`，这样 2.8.2 会拒绝该扩展。
 
 ## attach、startSession 和 sessionLink
 
@@ -133,7 +133,7 @@ await host.startSession({
 });
 ```
 
-`providerId` 是你的面板 id；无论如何 OpenChamber 都会用你的 id 覆盖它。`id` 是你自己为条目定义的标识符。`kind` 为 `issue`（默认）或 `pull`。`text` 是给模型的可选上下文，去除首尾空白后 1 到 16000 个字符。`data` 是你自定义的可选 JSON（状态、评论，任何内容），序列化后最多 16000 个字符。OpenChamber 会把它和标签一起保存，并在用户点击标签时通过 `ctx.item` 原样交还；它永远不会到达模型。
+`providerId` 是你的面板 id；无论如何 ling 都会用你的 id 覆盖它。`id` 是你自己为条目定义的标识符。`kind` 为 `issue`（默认）或 `pull`。`text` 是给模型的可选上下文，去除首尾空白后 1 到 16000 个字符。`data` 是你自定义的可选 JSON（状态、评论，任何内容），序列化后最多 16000 个字符。ling 会把它和标签一起保存，并在用户点击标签时通过 `ctx.item` 原样交还；它永远不会到达模型。
 
 `startSession` 接受 `projectId`，无需切换当前项目。省略 `worktree` 表示使用目标目录，`true` 创建自动生成的工作树，`{ kind: "existing", directory }` 选择已知工作树，`{ kind: "new", name?, baseBranch? }` 创建指定名称的新工作树。名称同时用作分支名和工作树名。`navigation` 默认为 `"preserve"`；用 `"open"` 选中新聊天。首条消息的模型、agent 和变体在创建开始时确定。
 
@@ -141,9 +141,9 @@ await host.startSession({
 
 `sessionLink` 接受与 `attach` 相同的条目字段。两个链接调用都使用框架当前的会话，除非你传入 `sessionId`。显式指定的目标必须在框架所在的项目中。已归档的会话和该项目工作树中的会话都是有效目标。两个调用都不会打开目标会话。
 
-`sessionUnlink` 接受传给 `sessionLink` 或 `startSession` 的 URL。链接一个已经存在的 URL 不会让你的扩展获得它的所有权。你的扩展在较旧的 OpenChamber 上链接的条目，会被 `sessionLink` 刷新（标题和 `data` 会保存），但仍然没有所有者，因此 `sessionUnlink` 无法移除它。目标不存在或在项目之外，或者你的扩展不拥有匹配的链接时，调用以 `NOT_FOUND` 拒绝。调用进行期间会话被移到其他项目时同样返回 `NOT_FOUND`，并且不做任何改变。
+`sessionUnlink` 接受传给 `sessionLink` 或 `startSession` 的 URL。链接一个已经存在的 URL 不会让你的扩展获得它的所有权。你的扩展在较旧的 ling 上链接的条目，会被 `sessionLink` 刷新（标题和 `data` 会保存），但仍然没有所有者，因此 `sessionUnlink` 无法移除它。目标不存在或在项目之外，或者你的扩展不拥有匹配的链接时，调用以 `NOT_FOUND` 拒绝。调用进行期间会话被移到其他项目时同样返回 `NOT_FOUND`，并且不做任何改变。
 
-`ready.features.sessionLinks` 说明的是显示你的框架的应用支持什么，而不是它背后的 OpenChamber 服务器。没有这个标志时，`sessionUnlink` 和带 `sessionId` 的 `sessionLink` 会以 `UNSUPPORTED` 拒绝。应用比服务器新时，标志已设置，但服务器早于这些调用：不带 `sessionId` 的 `sessionLink` 仍然可用，而 `sessionUnlink` 和带 `sessionId` 的 `sessionLink` 会以 `HOST_REJECTED` 拒绝，不做任何改变。
+`ready.features.sessionLinks` 说明的是显示你的框架的应用支持什么，而不是它背后的 ling 服务器。没有这个标志时，`sessionUnlink` 和带 `sessionId` 的 `sessionLink` 会以 `UNSUPPORTED` 拒绝。应用比服务器新时，标志已设置，但服务器早于这些调用：不带 `sessionId` 的 `sessionLink` 仍然可用，而 `sessionUnlink` 和带 `sessionId` 的 `sessionLink` 会以 `HOST_REJECTED` 拒绝，不做任何改变。
 
 客户端在发送任何内容之前应用的限制：
 
@@ -199,7 +199,7 @@ if (projectId) {
 
 ## 后台 Shell
 
-有了 `shells` 能力，就可以查看在后台运行的 Shell 命令，范围可以是一个会话及其子智能体、一个已注册的项目，或所有会话。OpenChamber 从本地存储中回答，不发生网络读取。
+有了 `shells` 能力，就可以查看在后台运行的 Shell 命令，范围可以是一个会话及其子智能体、一个已注册的项目，或所有会话。ling 从本地存储中回答，不发生网络读取。
 
 | 调用 | 作用 |
 | --- | --- |
@@ -209,9 +209,9 @@ if (projectId) {
 
 快照是 `{ kind: "shells", scope, shells, ended }`，`scope` 回显订阅的范围。每个正在运行的 Shell 是 `{ id, sessionID, command, startedAt, background }`，最多 200 个，最早的在前。对于本轮不等待的作业，`background` 为 `true`。
 
-`ended` 列出 OpenChamber 看到结束的命令，按结束时间最早的在前，最多 200 个，保留最新的。每条额外带有 `status`、`endedAt`，命令以退出码结束时还有 `exit`。状态为 `exited`、`timeout`、被信号 `killed`、被用户 `stopped`，或在重新连接期间结束时为 `unknown`。OpenChamber 只把这个列表保存在内存中。应用重新加载后它为空，所以请把你的面板显示的内容保存在扩展存储中。
+`ended` 列出 ling 看到结束的命令，按结束时间最早的在前，最多 200 个，保留最新的。每条额外带有 `status`、`endedAt`，命令以退出码结束时还有 `exit`。状态为 `exited`、`timeout`、被信号 `killed`、被用户 `stopped`，或在重新连接期间结束时为 `unknown`。ling 只把这个列表保存在内存中。应用重新加载后它为空，所以请把你的面板显示的内容保存在扩展存储中。
 
-OpenCode 为每个目录保留最近 25 个已结束命令的输出。被停止的命令会立即丢失输出。读取 OpenChamber 从未见过的 Shell，或 OpenCode 已不再保留的输出，返回 `NOT_FOUND`。停止一个没有在运行的 Shell 同样如此。未批准的 `shells` 能力返回 `NOT_GRANTED`。
+OpenCode 为每个目录保留最近 25 个已结束命令的输出。被停止的命令会立即丢失输出。读取 ling 从未见过的 Shell，或 OpenCode 已不再保留的输出，返回 `NOT_FOUND`。停止一个没有在运行的 Shell 同样如此。未批准的 `shells` 能力返回 `NOT_GRANTED`。
 
 ## 工作流运行
 
@@ -248,7 +248,7 @@ OpenCode 为每个目录保留最近 25 个已结束命令的输出。被停止�
 
 ## 麦克风
 
-有了 `microphone` 能力，`openMicrophone()` 会把用户的麦克风以 `MediaStream` 的形式交给你的面板。你的框架无法自己调用 `getUserMedia`，因为浏览器会拒绝沙箱化框架的这类请求，所以由 OpenChamber 采集音频并把它传进来。
+有了 `microphone` 能力，`openMicrophone()` 会把用户的麦克风以 `MediaStream` 的形式交给你的面板。你的框架无法自己调用 `getUserMedia`，因为浏览器会拒绝沙箱化框架的这类请求，所以由 ling 采集音频并把它传进来。
 
 ```ts
 button.addEventListener("click", async () => {
@@ -261,7 +261,7 @@ button.addEventListener("click", async () => {
 
 请在框架内的点击中打开它：音频只能由用户的操作启动。先在 `onReady` 中检查 `features.microphone`；较旧的宿主和隐藏的后台框架会返回 `UNSUPPORTED`。每个框架同时只能打开一个麦克风，打开期间的第二次调用返回 `HOST_REJECTED`。被用户或系统拒绝时为 `DENIED`，没有输入设备时为 `NOT_FOUND`，能力未获批准时为 `NOT_GRANTED`。
 
-`close()` 停止采集并结束音轨。`onEnded` 告诉你 OpenChamber 何时自行停止了它：用户撤回能力或暂停扩展时为 `revoked`，设备消失时为 `device-lost`。重新加载或移除框架也会停止它。音频流为单声道，开启回声消除、降噪和自动增益。
+`close()` 停止采集并结束音轨。`onEnded` 告诉你 ling 何时自行停止了它：用户撤回能力或暂停扩展时为 `revoked`，设备消失时为 `device-lost`。重新加载或移除框架也会停止它。音频流为单声道，开启回声消除、降噪和自动增益。
 
 ## 模型选择器
 
@@ -272,7 +272,7 @@ const model = await host.pickModel({ current: saved });
 if (model) save(model.providerID, model.modelID);
 ```
 
-用户关闭选择器时，调用返回 `null`；调用最多等待用户 24 小时。`current` 把你已有的模型标记为已选。请在框架内的点击中调用它；没有点击时调用会得到 `HOST_REJECTED`。请先在 `onReady` 中检查 `features.modelPicker`；较旧的 OpenChamber 会返回 `UNSUPPORTED`。同一时间只能打开一个选择器，打开期间的第二次调用会得到 `HOST_REJECTED`。
+用户关闭选择器时，调用返回 `null`；调用最多等待用户 24 小时。`current` 把你已有的模型标记为已选。请在框架内的点击中调用它；没有点击时调用会得到 `HOST_REJECTED`。请先在 `onReady` 中检查 `features.modelPicker`；较旧的 ling 会返回 `UNSUPPORTED`。同一时间只能打开一个选择器，打开期间的第二次调用会得到 `HOST_REJECTED`。
 
 ## 扩展的持久数据
 
@@ -291,9 +291,9 @@ await host.storage.delete("board");
 const user = await host.request({ method: "GET", path: "/api/v2/user" });
 ```
 
-`path` 以 `/` 开头，不含协议和主机名；OpenChamber 会把它拼接到清单中的 `apiOrigin` 之后，并添加 `Authorization` 头。令牌集成会原样发送粘贴的令牌；当清单设置了 `token.scheme: "bearer"` 时，发送为 `Bearer <token>`；设置为 `"basic"` 时，发送为 `Basic base64(username:token)`。OAuth 和 Linear 集成始终发送 `Bearer`。结果是 `{ status, body }`。body 是文本，JSON 需要你自己解析。
+`path` 以 `/` 开头，不含协议和主机名；ling 会把它拼接到清单中的 `apiOrigin` 之后，并添加 `Authorization` 头。令牌集成会原样发送粘贴的令牌；当清单设置了 `token.scheme: "bearer"` 时，发送为 `Bearer <token>`；设置为 `"basic"` 时，发送为 `Basic base64(username:token)`。OAuth 和 Linear 集成始终发送 `Bearer`。结果是 `{ status, body }`。body 是文本，JSON 需要你自己解析。
 
-Linear 集成还可以 `GET /api/linear/issues/get`，OpenChamber 会用自己的 Linear 路由来响应。
+Linear 集成还可以 `GET /api/linear/issues/get`，ling 会用自己的 Linear 路由来响应。
 
 20 秒内没有响应是 `HOST_TIMEOUT`。
 
@@ -309,7 +309,7 @@ try {
 
 ## serviceRequest
 
-当清单声明了 `contributes.service` 时，OpenChamber 会启动该进程，你的页面通过同样类型的调用与它交互。页面永远不会自己打开 socket。
+当清单声明了 `contributes.service` 时，ling 会启动该进程，你的页面通过同样类型的调用与它交互。页面永远不会自己打开 socket。
 
 ```ts
 const status = await host.serviceStatus();
@@ -331,11 +331,11 @@ const { bytes } = await host.serviceRequest({ method: "GET", path: "/sessions/ex
 
 服务以原始请求体接收这些字节，`Content-Type` 为 `application/octet-stream`，它的回答原样返回。每个方向最多传输 64 MiB（`GUEST_SERVICE_BYTES_MAX`）：`bytes` 超出时为 `FILE_TOO_LARGE`，回答超出时为 `RESPONSE_TOO_LARGE`。带字节的调用最多等待 300 秒。`bytes` 不能与 `body` 或 `GET` 一起使用。
 
-先在 `onReady` 中检查 `features.serviceBytes`。没有它的 OpenChamber 只能传输文本，调用会以 `UNSUPPORTED` 拒绝。
+先在 `onReady` 中检查 `features.serviceBytes`。没有它的 ling 只能传输文本，调用会以 `UNSUPPORTED` 拒绝。
 
 ## 会话事件
 
-你的页面只在会话打开时知道它的存在。你的服务可以知道更多：在 `contributes.service` 旁边声明 `contributes.sessionEvents`，OpenChamber 就会把你列出的事件从每个项目发送给服务，无论是否打开了窗口。
+你的页面只在会话打开时知道它的存在。你的服务可以知道更多：在 `contributes.service` 旁边声明 `contributes.sessionEvents`，ling 就会把你列出的事件从每个项目发送给服务，无论是否打开了窗口。
 
 ```json
 "service": { "entry": "service/main.js", "runtime": "host" },
@@ -347,7 +347,7 @@ const { bytes } = await host.serviceRequest({ method: "GET", path: "/sessions/ex
 每个事件以一次带服务 bearer 令牌的 `POST /session-events` 到达。用 `readSessionEventRequest` 读取并回答 `{ "ok": true }`：
 
 ```ts
-import { SESSION_EVENTS_PATH, readSessionEventRequest } from "@openchamber/sdk";
+import { SESSION_EVENTS_PATH, readSessionEventRequest } from "@ling/sdk";
 
 // inside your service's request handler, after the bearer check
 if (url.pathname === SESSION_EVENTS_PATH) {
@@ -361,14 +361,14 @@ if (url.pathname === SESSION_EVENTS_PATH) {
 }
 ```
 
-每个项目的事件都会发送；把 `event.project.directory` 与你自己的设置比较，其余的回答 `{ "ok": true }` 即可。投递至多一次、按顺序进行，一次只发一个请求；回答失败会让你的事件被丢弃 30 秒，OpenChamber 或你的服务停机期间的事件不会重放。服务不需要面板来做这件事。示例 `session-events-log` 把每个事件记录到一个文件中。
+每个项目的事件都会发送；把 `event.project.directory` 与你自己的设置比较，其余的回答 `{ "ok": true }` 即可。投递至多一次、按顺序进行，一次只发一个请求；回答失败会让你的事件被丢弃 30 秒，ling 或你的服务停机期间的事件不会重放。服务不需要面板来做这件事。示例 `session-events-log` 把每个事件记录到一个文件中。
 
-## 从服务调用 OpenChamber
+## 从服务调用 ling
 
-服务可以在没有打开任何窗口时行动。`createServiceHost` 是它回到 OpenChamber 的途径：
+服务可以在没有打开任何窗口时行动。`createServiceHost` 是它回到 ling 的途径：
 
 ```ts
-import { createServiceHost } from '@openchamber/sdk';
+import { createServiceHost } from '@ling/sdk';
 
 const host = createServiceHost({ env: process.env });
 
@@ -388,7 +388,7 @@ await host.emit('deploy-finished', { id: 42 });
 
 ## 无人请求时运行
 
-服务在收到第一个请求时启动，承担角色的服务在空闲时停止。`service.keepRunning: true` 让它随 OpenChamber 启动，并在停止后恢复运行。`service.schedule` 按时间唤醒它：
+服务在收到第一个请求时启动，承担角色的服务在空闲时停止。`service.keepRunning: true` 让它随 ling 启动，并在停止后恢复运行。`service.schedule` 按时间唤醒它：
 
 ```json
 "service": {
@@ -399,7 +399,7 @@ await host.emit('deploy-finished', { id: 42 });
 }
 ```
 
-一次运行就是一次 `POST /schedule`。用 `readServiceScheduleRequest` 读取并回答 200。OpenChamber 停机期间错过的运行不会补上。需要外部事件的服务要自己保持连接或进行轮询。
+一次运行就是一次 `POST /schedule`。用 `readServiceScheduleRequest` 读取并回答 200。ling 停机期间错过的运行不会补上。需要外部事件的服务要自己保持连接或进行轮询。
 
 ## 侧边栏行上的标记
 
@@ -421,7 +421,7 @@ await host.setMark({ sessionId }, null);
 
 对同一目标再次设置会替换它的标记，`null` 会移除它。一行最多绘制两个标记，每个扩展一个，并在该行的提示中列出全部标记。在单行显示的行上，指针悬停时行上的按钮会盖住标记，因此只有在双行显示的行和触摸屏上才能点击标记。
 
-标记的存续时间与服务进程相同，所以请声明 `service.keepRunning`，并在服务启动时重新设置标记。一个服务最多持有 200 个标记，每分钟最多更改 60 次。标记需要比 2.7.0 更新的 OpenChamber 版本：更旧的版本会忽略这个键并拒绝调用。
+标记的存续时间与服务进程相同，所以请声明 `service.keepRunning`，并在服务启动时重新设置标记。一个服务最多持有 200 个标记，每分钟最多更改 60 次。标记需要比 2.7.0 更新的 ling 版本：更旧的版本会忽略这个键并拒绝调用。
 
 ## 提供商账户
 
@@ -458,7 +458,7 @@ host.onBlock(({ args, answered }) => draw(args.key, answered));
 button.onclick = () => host.answerBlock('Close this ticket');
 ```
 
-请在这样做的组件上设置 `"answers": true`。当组件描述相符时，智能体会被告知用它来提问，而不是用内置选项；等待回答的页面会省略自己的发送按钮。在这样的块下方，OpenChamber 会提供与自身表单相同的备注字段：智能体会连同你的回答一起读取备注，只写备注也算回答。
+请在这样做的组件上设置 `"answers": true`。当组件描述相符时，智能体会被告知用它来提问，而不是用内置选项；等待回答的页面会省略自己的发送按钮。在这样的块下方，ling 会提供与自身表单相同的备注字段：智能体会连同你的回答一起读取备注，只写备注也算回答。
 
 参数由模型写入，所以网页或工单中的文本可能左右它们。请把它们视为不可信内容，在用户点击之前不要执行任何有副作用的操作。
 
@@ -475,12 +475,12 @@ button.onclick = () => host.answerBlock('Close this ticket');
 }
 ```
 
-OpenChamber 根据这段描述在设置 → 集成中为该渠道绘制一张账户卡片，并保管账户：用户在那里连接账户，令牌保留在 OpenChamber 中，你的服务永远看不到它。账户连接后，OpenChamber 会发给手机的每条通知也会发给你的服务，遵循用户自己的通知开关，并且只在没有窗口可见时发送，除非用户选择了始终接收通知。暂停扩展即可停止。
+ling 根据这段描述在设置 → 集成中为该渠道绘制一张账户卡片，并保管账户：用户在那里连接账户，令牌保留在 ling 中，你的服务永远看不到它。账户连接后，ling 会发给手机的每条通知也会发给你的服务，遵循用户自己的通知开关，并且只在没有窗口可见时发送，除非用户选择了始终接收通知。暂停扩展即可停止。
 
-OpenChamber 把三种调用转发到 `POST /notifications`：`auth.probe`（这个服务器是否是你投递的目标）、`auth.verify`（这个令牌属于谁）和 `notify`（一条通知）。每种都用 `readNotificationsProviderRequest` 读取，并且只通过出站助手访问渠道的服务器。助手把你的请求连同调用的句柄一起发给 OpenChamber，OpenChamber 加上令牌，并把请求限制在该账户的服务器上。
+ling 把三种调用转发到 `POST /notifications`：`auth.probe`（这个服务器是否是你投递的目标）、`auth.verify`（这个令牌属于谁）和 `notify`（一条通知）。每种都用 `readNotificationsProviderRequest` 读取，并且只通过出站助手访问渠道的服务器。助手把你的请求连同调用的句柄一起发给 ling，ling 加上令牌，并把请求限制在该账户的服务器上。
 
 ```ts
-import { NOTIFICATIONS_PROVIDER_PATH, createNotificationsOutbound, readNotificationsProviderRequest } from "@openchamber/sdk";
+import { NOTIFICATIONS_PROVIDER_PATH, createNotificationsOutbound, readNotificationsProviderRequest } from "@ling/sdk";
 
 const outbound = createNotificationsOutbound({ env: process.env });
 
@@ -505,7 +505,7 @@ if (url.pathname === NOTIFICATIONS_PROVIDER_PATH) {
 
 ## 跟踪器
 
-服务可以成为 Linear 旁边的工作项跟踪器：声明 `provides: ["tracker"]`，并在 `contributes.tracker` 中描述这个跟踪器。OpenChamber 随后会在跟踪器出现的所有地方把它列在 Linear 旁边，仅凭清单即可，在服务运行之前就已生效。
+服务可以成为 Linear 旁边的工作项跟踪器：声明 `provides: ["tracker"]`，并在 `contributes.tracker` 中描述这个跟踪器。ling 随后会在跟踪器出现的所有地方把它列在 Linear 旁边，仅凭清单即可，在服务运行之前就已生效。
 
 ```json
 "service": { "entry": "service/main.js", "runtime": "host", "provides": ["tracker"] },
@@ -521,12 +521,12 @@ if (url.pathname === NOTIFICATIONS_PROVIDER_PATH) {
 }
 ```
 
-用户在「扩展账户」下该跟踪器的卡片上连接账户：令牌，或者在你声明了 `auth.oauth` 时在浏览器中登录（OpenChamber 用用户输入的 client id 完成登录并保管令牌）。你的服务永远看不到这些凭据。如果你的服务已经有自己的登录，例如用户交给你的面板的令牌或 CLI 登录，请声明 `auth.login: { kind: "service", hint }`：卡片会显示你的服务报告的账户，服务没有报告账户时显示 `hint`，OpenChamber 不为它保存任何东西。`urls.item` 是条目地址的模板，`{id}` 代表标识符（当它出现在查询参数中时也可以写成 `?name={id}`）；OpenChamber 会编译这些模板，让粘贴的链接变成关联条目。`identifier` 说明键的形式：`key-number`（`PROJ-42`）、`number` 或 `short-code`。
+用户在「扩展账户」下该跟踪器的卡片上连接账户：令牌，或者在你声明了 `auth.oauth` 时在浏览器中登录（ling 用用户输入的 client id 完成登录并保管令牌）。你的服务永远看不到这些凭据。如果你的服务已经有自己的登录，例如用户交给你的面板的令牌或 CLI 登录，请声明 `auth.login: { kind: "service", hint }`：卡片会显示你的服务报告的账户，服务没有报告账户时显示 `hint`，ling 不为它保存任何东西。`urls.item` 是条目地址的模板，`{id}` 代表标识符（当它出现在查询参数中时也可以写成 `?name={id}`）；ling 会编译这些模板，让粘贴的链接变成关联条目。`identifier` 说明键的形式：`key-number`（`PROJ-42`）、`number` 或 `short-code`。
 
-OpenChamber 把十种调用转发到 `POST /tracker`：`auth.probe`、`auth.verify` 和 `auth.status`（仅在声明 `auth.login` 时发送），读取调用 `items.list`、`items.get`、`items.liveSummaries`、`states.list` 和 `containers.list`，以及写入调用 `items.updateState` 和 `comments.create`。每种都用 `readTrackerProviderRequest` 读取，以中性的条目形式应答，并且只通过出站助手访问跟踪器的服务器。助手把你的请求连同调用的句柄一起发给 OpenChamber，OpenChamber 加上凭据，并把请求限制在该账户的服务器上。读取调用的句柄只能发送 `GET`。使用你的服务自己的登录发起的调用，得到的句柄会被出站助手拒绝：请用你自己的凭据访问服务器。
+ling 把十种调用转发到 `POST /tracker`：`auth.probe`、`auth.verify` 和 `auth.status`（仅在声明 `auth.login` 时发送），读取调用 `items.list`、`items.get`、`items.liveSummaries`、`states.list` 和 `containers.list`，以及写入调用 `items.updateState` 和 `comments.create`。每种都用 `readTrackerProviderRequest` 读取，以中性的条目形式应答，并且只通过出站助手访问跟踪器的服务器。助手把你的请求连同调用的句柄一起发给 ling，ling 加上凭据，并把请求限制在该账户的服务器上。读取调用的句柄只能发送 `GET`。使用你的服务自己的登录发起的调用，得到的句柄会被出站助手拒绝：请用你自己的凭据访问服务器。
 
 ```ts
-import { TRACKER_PROVIDER_PATH, createTrackerOutbound, readTrackerProviderRequest } from "@openchamber/sdk";
+import { TRACKER_PROVIDER_PATH, createTrackerOutbound, readTrackerProviderRequest } from "@ling/sdk";
 
 const outbound = createTrackerOutbound({ env: process.env });
 
@@ -543,23 +543,23 @@ if (url.pathname === TRACKER_PROVIDER_PATH) {
 }
 ```
 
-用户开启会话评论后，OpenChamber 会带着 "session started"、"completed" 或 "failed" 以及会话链接调用 `comments.create`，各一次；评论不携带其他任何内容。示例 `tracker-provider` 是一个完整的跟踪器，并带有一个可以用来试验的假服务器。
+用户开启会话评论后，ling 会带着 "session started"、"completed" 或 "failed" 以及会话链接调用 `comments.create`，各一次；评论不携带其他任何内容。示例 `tracker-provider` 是一个完整的跟踪器，并带有一个可以用来试验的假服务器。
 
 ## 用量提供商
 
-服务可以在内置提供商旁边报告用量：声明 `provides: ["quota"]`，并在 `contributes.quota.providers` 中列出它需要凭据的 OpenCode 提供商。OpenChamber 把这个提供商命名为 `ext-<panel.id>`，用扩展的名称和图标绘制它的卡片，并像询问内置提供商那样询问它。
+服务可以在内置提供商旁边报告用量：声明 `provides: ["quota"]`，并在 `contributes.quota.providers` 中列出它需要凭据的 OpenCode 提供商。ling 把这个提供商命名为 `ext-<panel.id>`，用扩展的名称和图标绘制它的卡片，并像询问内置提供商那样询问它。
 
 ```json
 "service": { "entry": "service/main.js", "runtime": "host", "provides": ["quota"] },
 "quota": { "providers": ["openrouter"] }
 ```
 
-批准对话框会列出这些提供商，更改列表的版本会再次询问。每次刷新时，OpenChamber 向 `POST /quota` 发送一次 `usage.read` 调用，`input.credentials` 中带有 OpenCode 为每个已列出且持有凭据的提供商保存的凭据（API 密钥，或浏览器登录的令牌），此外不带存储中的任何内容。OpenCode 未保存凭据的已列出提供商显示为未配置，服务不会被调用；允许空列表，用于密钥保存在扩展自身设置中的提供商。
+批准对话框会列出这些提供商，更改列表的版本会再次询问。每次刷新时，ling 向 `POST /quota` 发送一次 `usage.read` 调用，`input.credentials` 中带有 OpenCode 为每个已列出且持有凭据的提供商保存的凭据（API 密钥，或浏览器登录的令牌），此外不带存储中的任何内容。OpenCode 未保存凭据的已列出提供商显示为未配置，服务不会被调用；允许空列表，用于密钥保存在扩展自身设置中的提供商。
 
-用 `readQuotaProviderRequest` 读取请求体，并以 `{ ok: true, data }` 回答内置提供商计算出的结果：`ok`、`configured`、`error`、`planLabel`，以及按窗口名称键控的 `usage.windows`，每个窗口带有 `usedPercent`、`windowSeconds`、`resetAt`（纪元毫秒）和可选的 `valueLabel` 或 `value`，另有按模型划分窗口的 `usage.models`。剩余份额、重置倒计时和格式化字符串由 OpenChamber 推导，因此卡片与内置提供商的卡片一致。
+用 `readQuotaProviderRequest` 读取请求体，并以 `{ ok: true, data }` 回答内置提供商计算出的结果：`ok`、`configured`、`error`、`planLabel`，以及按窗口名称键控的 `usage.windows`，每个窗口带有 `usedPercent`、`windowSeconds`、`resetAt`（纪元毫秒）和可选的 `valueLabel` 或 `value`，另有按模型划分窗口的 `usage.models`。剩余份额、重置倒计时和格式化字符串由 ling 推导，因此卡片与内置提供商的卡片一致。
 
 ```ts
-import { QUOTA_PROVIDER_PATH, readQuotaProviderRequest } from "@openchamber/sdk";
+import { QUOTA_PROVIDER_PATH, readQuotaProviderRequest } from "@ling/sdk";
 
 // inside your service's request handler, after the bearer check
 if (url.pathname === QUOTA_PROVIDER_PATH) {
@@ -613,9 +613,9 @@ host.onLateGenerateResult((late) => {
 
 | 错误码 | 何时出现 |
 | --- | --- |
-| `HOST_UNAVAILABLE` | 没有 window、不在 OpenChamber 内，或已执行 `dispose()` |
+| `HOST_UNAVAILABLE` | 没有 window、不在 ling 内，或已执行 `dispose()` |
 | `HOST_TIMEOUT` | 20 秒内没有响应 |
-| `HOST_REJECTED` | OpenChamber 拒绝了请求，或返回了本 SDK 不认识的错误码 |
+| `HOST_REJECTED` | ling 拒绝了请求，或返回了本 SDK 不认识的错误码 |
 | `DISCONNECTED` | 你的集成没有令牌或 Linear 连接 |
 | `BAD_PATH` | `path` 格式错误，或试图离开允许的源 |
 | `NO_INTEGRATION` | 清单中没有 `integration` |
@@ -631,7 +631,7 @@ host.onLateGenerateResult((late) => {
 | `DENIED` | 操作系统拒绝了该文件操作 |
 | `NO_MODEL` | 没有可用的 Small Model 时调用 `generate` |
 | `MODEL_FAILED` | Small Model 返回了错误 |
-| `UNSUPPORTED` | 这个 OpenChamber 无法执行该调用，例如在没有 Diff 视图的地方调用 `openCommit`，或对无法在那里打开的界面调用 `openSurface` |
+| `UNSUPPORTED` | 这个 ling 无法执行该调用，例如在没有 Diff 视图的地方调用 `openCommit`，或对无法在那里打开的界面调用 `openSurface` |
 
 ## 相关页面
 

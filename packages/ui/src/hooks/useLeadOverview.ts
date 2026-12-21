@@ -3,7 +3,7 @@ import { create } from 'zustand';
 import { EMPTY_DIGEST_DRAFT, keepDigestItems, type DigestDraft } from '@/components/chat/column/leadDigestDraft';
 import { nodeIdOfLocation, spaceIdOfLocation } from '@/lib/locations/location';
 import type { getLeadDigest } from '@/lib/sessionLead';
-import { subscribeOpenchamberEvents } from '@/lib/openchamberEvents';
+import { subscribeLingEvents } from '@/lib/lingEvents';
 import { afterDelay } from '@/lib/timing/afterDelay';
 import { runNextTask } from '@/lib/timing/runNextTask';
 import { useSessionTurnActivity } from '@/sync/global-session-status';
@@ -112,7 +112,7 @@ export function useLeadReads(sessionId: string, directory: string, viewing: bool
     };
     schedule.current = () => { cancel ??= afterDelay(150, () => void read()); };
     cancel = runNextTask(() => void read());
-    const unsubscribe = subscribeOpenchamberEvents((event) => {
+    const unsubscribe = subscribeLingEvents((event) => {
       const shouldReload = event.type === 'event-stream-ready'
         || (event.type === type && event.sessionId === sessionId)
         || (event.type === 'node-queue-stream' && event.nodeId === nodeId)

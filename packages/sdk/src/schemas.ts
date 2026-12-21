@@ -2,7 +2,7 @@ export {
   actionsSchema,
   commandsSchema,
   guestLinksSchema,
-  openChamberManifestSchema,
+  lingManifestSchema,
   PACKAGE_VERSION_PATTERN,
   packageManifestSchema,
   parseManifest,

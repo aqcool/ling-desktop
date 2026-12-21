@@ -1,4 +1,4 @@
-import { OPENCHAMBER_SDK_API_VERSION, OPENCHAMBER_SDK_CHANNEL } from './api-version.ts';
+import { LING_SDK_API_VERSION, LING_SDK_CHANNEL } from './api-version.ts';
 import type { HostResultPayload } from './contract.ts';
 import { HostRequestError, requireIdentity } from './host-errors.ts';
 import { GUEST_KNOWLEDGE_ID_MAX, type GuestKnowledgeListOptions, type GuestKnowledgeMessage, type GuestKnowledgePlanContent, type GuestKnowledgeSnapshot, type HostKnowledgeMessage } from './knowledge.ts';
@@ -19,7 +19,7 @@ type KnowledgeTransport = {
   emit: (listeners: Iterable<Listener>, snapshot: GuestKnowledgeSnapshot) => void;
 };
 
-const envelope = { channel: OPENCHAMBER_SDK_CHANNEL, v: OPENCHAMBER_SDK_API_VERSION } as const;
+const envelope = { channel: LING_SDK_CHANNEL, v: LING_SDK_API_VERSION } as const;
 
 const isCount = (value: number): boolean => Number.isSafeInteger(value) && value >= 0;
 

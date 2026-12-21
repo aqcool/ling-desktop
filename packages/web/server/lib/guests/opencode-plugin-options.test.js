@@ -34,7 +34,7 @@ import { uninstallGuest } from './install.js';
 
 const roots = [];
 afterEach(async () => {
-  delete process.env.OPENCHAMBER_ENTERPRISE_MODE;
+  delete process.env.LING_ENTERPRISE_MODE;
   await Promise.all(roots.splice(0).map((root) => fs.rm(root, { recursive: true, force: true })));
 });
 
@@ -120,7 +120,7 @@ describe('OpenCode plugin options persistence, managed config hot-reload, and ro
     const persistPath = guestPluginOptionsPersistPath(dataDir);
     const guest = guestWith();
     const key = path.join(root, 'key');
-    const mount = (file) => createPluginSecretVault({ dataDir, env: { OPENCHAMBER_PLUGIN_KEY_FILE: file } });
+    const mount = (file) => createPluginSecretVault({ dataDir, env: { LING_PLUGIN_KEY_FILE: file } });
     const hex = randomBytes(32).toString('hex');
     await fs.writeFile(key, 'bad', { mode: 0o600 });
     await fs.writeFile(path.join(dataDir, 'key'), hex, { mode: 0o600 });
@@ -156,7 +156,7 @@ describe('OpenCode plugin options persistence, managed config hot-reload, and ro
     roots.push(root);
     const dataDir = path.join(root, 'data');
     const credential = path.join(root, 'credential');
-    const env = { OPENCHAMBER_PLUGIN_KEY_FILE: credential, OPENCHAMBER_PLUGIN_SECRETS_DIR: dataDir };
+    const env = { LING_PLUGIN_KEY_FILE: credential, LING_PLUGIN_SECRETS_DIR: dataDir };
     const original = randomBytes(32).toString('hex');
     await fs.mkdir(dataDir);
     const packageRoot = path.join(root, 'teapot');
@@ -166,7 +166,7 @@ describe('OpenCode plugin options persistence, managed config hot-reload, and ro
       const app = express();
       const pluginSecretVault = createPluginSecretVault({ dataDir, env });
       registerGuestRoutes(app, {
-        openchamberDataDir: dataDir, resolveGitBinaryForSpawn: () => 'git', pluginSecretVault,
+        lingDataDir: dataDir, resolveGitBinaryForSpawn: () => 'git', pluginSecretVault,
         opencodePlugins: { delivery: () => 'file', supportsSecrets: supported, readGlobalEntries: () => ({ path: '', targets: [] }) },
       });
       return request(app);
@@ -270,7 +270,7 @@ describe('OpenCode plugin options persistence, managed config hot-reload, and ro
     await expect(fs.readdir(path.join(root, 'guest-plugin-secrets'))).rejects.toMatchObject({ code: 'ENOENT' });
 
     const secretOptions = await readGuestPluginSecretOptions(guest, '/pkg/plugin', optionsPath, vault);
-    expect(secretOptions.markers).toEqual({ apiKey: { $openchamberPluginSecret: 1 } });
+    expect(secretOptions.markers).toEqual({ apiKey: { $lingPluginSecret: 1 } });
     expect(secretOptions.binding).toEqual({
       directory: '/pkg/plugin',
       guestId: 'teapot',
@@ -401,7 +401,7 @@ describe('OpenCode plugin options persistence, managed config hot-reload, and ro
     expect(stagedIntent.version).not.toBe(beforeVersion);
     expect(stagedValues.get(secretKey(stagedIntent))).toBe('after');
     const binding = (await readGuestPluginSecretOptions(guest, '/pkg/plugin', optionsPath, vault)).binding;
-    expect((await resolvePluginOptionMarkers('/pkg/plugin', { apiKey: { $openchamberPluginSecret: 1 } }, vault, [binding])).options)
+    expect((await resolvePluginOptionMarkers('/pkg/plugin', { apiKey: { $lingPluginSecret: 1 } }, vault, [binding])).options)
       .toEqual({ apiKey: 'before' });
 
     const flushVault = createFakeVault();
@@ -463,7 +463,7 @@ describe('OpenCode plugin options persistence, managed config hot-reload, and ro
     expect(bindingAfterResave.fields).toEqual({ apiKey: newVersion.version });
     expect((await resolvePluginOptionMarkers(
       '/pkg/plugin',
-      { apiKey: { $openchamberPluginSecret: 1 } },
+      { apiKey: { $lingPluginSecret: 1 } },
       failingDelete,
       [bindingAfterResave],
     )).options).toEqual({ apiKey: 'new-value' });
@@ -634,7 +634,7 @@ describe('OpenCode plugin options persistence, managed config hot-reload, and ro
     const changedEvents = [];
     const app = express();
     registerGuestRoutes(app, {
-      openchamberDataDir: root,
+      lingDataDir: root,
       resolveGitBinaryForSpawn: () => 'git',
       pluginSecretVault: vault,
       onPluginOptionsChanged: (guestId) => changedEvents.push(guestId),
@@ -673,12 +673,12 @@ describe('OpenCode plugin options persistence, managed config hot-reload, and ro
 
     await request(app).put('/api/guests/teapot/capabilities').send({ granted: ['opencodePlugin'] }).expect(200);
     const childEnv = await managedConfig.buildManagedChildEnv();
-    expect(childEnv.OPENCHAMBER_PLUGIN_SECRETS_DIR).toBe(root);
+    expect(childEnv.LING_PLUGIN_SECRETS_DIR).toBe(root);
     const initialConfig = JSON.parse(await managedConfigText());
     const pluginDir = await fs.realpath(path.join(packageRoot, 'plugin'));
     const installedGuest = (await request(app).get('/api/guests').expect(200)).body.guests.find((guest) => guest.id === 'teapot');
     expect(installedGuest.storageId).toBeTruthy();
-    const marker = { $openchamberPluginSecret: 1 };
+    const marker = { $lingPluginSecret: 1 };
     expect(initialConfig.plugins).toContainEqual({
       package: pluginDir,
       options: {
@@ -778,9 +778,9 @@ describe('OpenCode plugin options persistence, managed config hot-reload, and ro
     expect(getRes.options).not.toHaveProperty('apiKey');
     expect(getRes.secretsSet).toEqual(['apiKey']);
 
-    process.env.OPENCHAMBER_ENTERPRISE_MODE = '1';
+    process.env.LING_ENTERPRISE_MODE = '1';
     await request(app).put('/api/guests/teapot/opencode-plugin/options').send({ options: { maxRetries: 1 } }).expect(403);
-    delete process.env.OPENCHAMBER_ENTERPRISE_MODE;
+    delete process.env.LING_ENTERPRISE_MODE;
 
     delivery = 'file';
     await request(app).put('/api/guests/teapot/enabled').send({ enabled: false }).expect(200);
@@ -810,7 +810,7 @@ describe('OpenCode plugin options persistence, managed config hot-reload, and ro
     await writePluginPackage(packageRoot);
     const vault = createFakeVault();
     const app = express();
-    registerGuestRoutes(app, { openchamberDataDir: root, resolveGitBinaryForSpawn: () => 'git', pluginSecretVault: vault });
+    registerGuestRoutes(app, { lingDataDir: root, resolveGitBinaryForSpawn: () => 'git', pluginSecretVault: vault });
     await request(app).post('/api/guests').send({ path: packageRoot }).expect(201);
     await request(app).put('/api/guests/teapot/capabilities').send({ granted: ['opencodePlugin'] }).expect(200);
     const firstGuest = (await request(app).get('/api/guests').expect(200)).body.guests.find((guest) => guest.id === 'teapot');
@@ -866,7 +866,7 @@ describe('OpenCode plugin options persistence, managed config hot-reload, and ro
     await writePluginPackage(packageRoot);
     const vault = createFakeVault({ available: false });
     const app = express();
-    registerGuestRoutes(app, { openchamberDataDir: root, resolveGitBinaryForSpawn: () => 'git', pluginSecretVault: vault });
+    registerGuestRoutes(app, { lingDataDir: root, resolveGitBinaryForSpawn: () => 'git', pluginSecretVault: vault });
     await request(app).post('/api/guests').send({ path: packageRoot }).expect(201);
     await request(app).put('/api/guests/teapot/capabilities').send({ granted: ['opencodePlugin'] }).expect(200);
     const refused = await request(app)
@@ -888,7 +888,7 @@ describe('OpenCode plugin options persistence, managed config hot-reload, and ro
       set: async () => { throw new Error('storage refused the write'); },
     };
     const failingApp = express();
-    registerGuestRoutes(failingApp, { openchamberDataDir: root, resolveGitBinaryForSpawn: () => 'git', pluginSecretVault: failingSet });
+    registerGuestRoutes(failingApp, { lingDataDir: root, resolveGitBinaryForSpawn: () => 'git', pluginSecretVault: failingSet });
     const failed = await request(failingApp)
       .put('/api/guests/teapot/opencode-plugin/options')
       .send({ options: { apiKey: 'second-value' } })
@@ -902,7 +902,7 @@ describe('OpenCode plugin options persistence, managed config hot-reload, and ro
       delete: async () => { throw new Error('storage refused the delete'); },
     };
     const failingDeleteApp = express();
-    registerGuestRoutes(failingDeleteApp, { openchamberDataDir: root, resolveGitBinaryForSpawn: () => 'git', pluginSecretVault: failingDelete });
+    registerGuestRoutes(failingDeleteApp, { lingDataDir: root, resolveGitBinaryForSpawn: () => 'git', pluginSecretVault: failingDelete });
     const detached = await request(failingDeleteApp)
       .put('/api/guests/teapot/opencode-plugin/options')
       .send({ unset: ['apiKey'] })
@@ -932,7 +932,7 @@ describe('OpenCode plugin options persistence, managed config hot-reload, and ro
     const packageRoot = path.join(root, '{env:EXAMPLE_FOLDER}', 'teapot');
     await writePluginPackage(packageRoot);
     const app = express();
-    registerGuestRoutes(app, { openchamberDataDir: root, resolveGitBinaryForSpawn: () => 'git', pluginSecretVault: vault });
+    registerGuestRoutes(app, { lingDataDir: root, resolveGitBinaryForSpawn: () => 'git', pluginSecretVault: vault });
     await request(app).post('/api/guests').send({ path: packageRoot }).expect(201);
     await request(app).put('/api/guests/teapot/opencode-plugin/options').send({ options: { apiKey: 'secret-token' } }).expect(200);
     await request(app).put('/api/guests/teapot/capabilities').send({ granted: ['opencodePlugin'] }).expect(200);

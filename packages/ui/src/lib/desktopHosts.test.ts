@@ -27,7 +27,7 @@ const withDesktopBridge = async <T>(handler: (cmd: string, args: Record<string, 
   Object.defineProperty(globalThis, 'window', {
     configurable: true,
     value: {
-      __OPENCHAMBER_DESKTOP__: {
+      __LING_DESKTOP__: {
         invoke: handler,
       },
     },
@@ -80,7 +80,7 @@ describe('importDesktopHostPairing', () => {
     await expect(importDesktopHostPairing('not-a-connect-link', [])).rejects.toThrow('invalid-connect-link');
   });
 
-  const headerLink = (url: string, headers?: Record<string, string>) => `openchamber://connect?v=2&p=${Buffer.from(JSON.stringify({
+  const headerLink = (url: string, headers?: Record<string, string>) => `ling://connect?v=2&p=${Buffer.from(JSON.stringify({
     v: 2, pairingId: 'pair_1', secret: 'secret_1', label: 'Proxied', candidates: [{ type: 'lan', url }], headers,
   })).toString('base64url')}`;
   const installIdBridge = (cmd: string) => (cmd === 'desktop_install_id_get' ? 'install-1' : null);
@@ -329,11 +329,11 @@ describe('remote host update', () => {
     const calls: Array<{ cmd: string; args: unknown }> = [];
     const result = await withDesktopBridge(async (cmd, args) => {
       calls.push({ cmd, args });
-      return { status: 'failed', error: 'Run openchamber update on the server.' };
+      return { status: 'failed', error: 'Run ling update on the server.' };
     }, () => desktopHostUpdateServer('remote-1'));
 
     expect(calls).toEqual([{ cmd: 'desktop_host_update_server', args: { hostId: 'remote-1' } }]);
-    expect(result).toEqual({ status: 'failed', error: 'Run openchamber update on the server.' });
+    expect(result).toEqual({ status: 'failed', error: 'Run ling update on the server.' });
   });
 
   test('reads an unexpected or failed shell answer as a failure without a reason', async () => {

@@ -161,7 +161,7 @@ export const usePushVisibilityBeacon = (options?: { enabled?: boolean }) => {
       window.addEventListener('pageshow', reportWindowState);
       window.addEventListener('focus', reportWindowState);
       window.addEventListener('blur', reportWindowState);
-      window.addEventListener('openchamber:system-idle-state', handleSystemIdleState);
+      window.addEventListener('ling:system-idle-state', handleSystemIdleState);
 
       return () => {
         reportSeq += 1;
@@ -171,7 +171,7 @@ export const usePushVisibilityBeacon = (options?: { enabled?: boolean }) => {
         window.removeEventListener('pageshow', reportWindowState);
         window.removeEventListener('focus', reportWindowState);
         window.removeEventListener('blur', reportWindowState);
-        window.removeEventListener('openchamber:system-idle-state', handleSystemIdleState);
+        window.removeEventListener('ling:system-idle-state', handleSystemIdleState);
       };
     }
 

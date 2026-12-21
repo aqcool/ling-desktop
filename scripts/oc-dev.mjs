@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * OpenChamber local development helper.
+ * Ling local development helper.
  *
  * This script owns the interactive `bun run oc-dev` menu and the equivalent
  * non-interactive commands for common local workflows: web deploys, mobile
@@ -9,7 +9,7 @@
  * Personal or machine-specific options are intentionally kept out of git.
  * The only supported user config is:
  *
- *   ~/.config/openchamber/oc-dev.json
+ *   ~/.config/ling/oc-dev.json
  *
  * See `scripts/oc-dev.config.example.json` for the shape. The config can set
  * local device/app preferences such as `ios.deviceName`, `ios.useXcodeBeta`,
@@ -41,7 +41,7 @@ import { probeRunningService } from '../packages/electron/server-service/probe.m
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const repoRoot = path.resolve(__dirname, '..');
-const configPath = path.join(os.homedir(), '.config', 'openchamber', 'oc-dev.json');
+const configPath = path.join(os.homedir(), '.config', 'ling', 'oc-dev.json');
 
 const GLOBAL_PORT = '2606';
 const TESTING_PORT = '1202';
@@ -63,7 +63,7 @@ Actions:
   start-electron-app               Start Electron app in dev mode
   prepare-opencode-server          Bundle the OpenCode server for Electron
   build-electron-app               Build Electron app artifacts
-  install-electron-app             macOS: build the app and replace /Applications/OpenChamber.app
+  install-electron-app             macOS: build the app and replace /Applications/ling.app
                                    (asks first when the server restarts with sessions running;
                                    --now skips the question, without a terminal it waits for them)
   start-vscode-extension           Build + launch VS Code extension host
@@ -328,19 +328,19 @@ function stopInstalledInstance(directory, port) {
 
 function startInstalledInstance(directory, port) {
   const cliPath = installedWebCli(directory);
-  if (!cliPath) throw new Error(`OpenChamber CLI was not installed in ${directory}`);
+  if (!cliPath) throw new Error(`Ling CLI was not installed in ${directory}`);
   run('node', [cliPath, '--port', port], {
     cwd: directory,
     env: {
-      OPENCHAMBER_UI_PASSWORD: process.env.OPENCHAMBER_PASSWORD || '',
-      OPENCHAMBER_HOST: '0.0.0.0',
+      LING_UI_PASSWORD: process.env.LING_PASSWORD || '',
+      LING_HOST: '0.0.0.0',
     },
     label: `start instance on ${port}`,
   });
 }
 
 function packWorkspace(label, workspaceDir) {
-  // bun rewrites the workspace link to @openchamber/sdk; npm pack would ship `workspace:*`.
+  // bun rewrites the workspace link to @ling/sdk; npm pack would ship `workspace:*`.
   const packOutput = step(label, () => run('bun', ['pm', 'pack', '--destination', repoRoot], { cwd: path.join(repoRoot, workspaceDir), capture: true }));
   // bun prints the archive as an absolute path (npm printed a bare file name).
   const packageName = packOutput.split('\n').find((line) => line.trim().endsWith('.tgz'))?.trim();
@@ -349,7 +349,7 @@ function packWorkspace(label, workspaceDir) {
 }
 
 /**
- * The web package depends on @openchamber/sdk at the app's version. Until that
+ * The web package depends on @ling/sdk at the app's version. Until that
  * version is on npm (it ships with the release), an install has to take the
  * SDK from a tarball built here, so both archives travel together and the
  * target's package.json gets an override pointing at the SDK tarball.
@@ -417,18 +417,18 @@ async function deployWeb(options, config) {
     return;
   }
 
-  // The installed CLI, not `openchamber` from PATH: bun's global bin is often missing from PATH (Windows
+  // The installed CLI, not `ling` from PATH: bun's global bin is often missing from PATH (Windows
   // by default), and a stop that silently misses leaves the old server holding the port.
   step(`Stopping global instance on ${GLOBAL_PORT}`, () => stopInstalledInstance(globalBunDir(), GLOBAL_PORT));
   step('Removing old global package', () => {
-    run('bun', ['remove', '-g', '@openchamber/web'], { allowFail: true, label: 'remove @openchamber/web' });
-    run('bun', ['remove', '-g', 'openchamber'], { allowFail: true, label: 'remove openchamber' });
+    run('bun', ['remove', '-g', '@ling/web'], { allowFail: true, label: 'remove @ling/web' });
+    run('bun', ['remove', '-g', 'ling'], { allowFail: true, label: 'remove ling' });
   });
   step('Installing package globally', () => {
-    // Only for this install: `openchamber update` later runs `bun add -g` on the
+    // Only for this install: `ling update` later runs `bun add -g` on the
     // same manifest and must resolve the published SDK, not this checkout's tarball.
     // That update re-resolves the lockfile but keeps the SDK this deploy put on disk
-    // while the version number matches; `bun remove -g @openchamber/web` first clears it.
+    // while the version number matches; `bun remove -g @ling/web` first clears it.
     const restoreManifest = pointSdkAtArchive(globalBunDir(), sdkFile);
     try {
       run('bun', ['add', '-g', packageFile]);
@@ -438,8 +438,8 @@ async function deployWeb(options, config) {
   });
   step(`Starting global instance on ${GLOBAL_PORT}`, () => {
     const cliPath = installedGlobalWebCli();
-    if (!cliPath) throw new Error('Global OpenChamber CLI was not installed by bun add -g');
-    run('node', [cliPath, '--port', GLOBAL_PORT], { env: { OPENCHAMBER_UI_PASSWORD: process.env.OPENCHAMBER_PASSWORD || '', OPENCHAMBER_HOST: '0.0.0.0' } });
+    if (!cliPath) throw new Error('Global Ling CLI was not installed by bun add -g');
+    run('node', [cliPath, '--port', GLOBAL_PORT], { env: { LING_UI_PASSWORD: process.env.LING_PASSWORD || '', LING_HOST: '0.0.0.0' } });
   });
 }
 
@@ -454,7 +454,7 @@ async function startWebDev(options) {
     run('bun', ['run', 'dev'], { env: { VITE_ENABLE_REACT_SCAN: '1' } });
   } else if (mode === 'hmr-lan') {
     log.info('Starting web HMR LAN/mobile loop. Open the LAN URL printed after startup.');
-    run('bun', ['run', 'dev'], { env: { OPENCHAMBER_HMR_HOST: '0.0.0.0' } });
+    run('bun', ['run', 'dev'], { env: { LING_HMR_HOST: '0.0.0.0' } });
   } else {
     run('bun', ['run', 'dev']);
   }
@@ -517,7 +517,7 @@ async function mobileTools(options, config) {
 
 /**
  * Environment for a started dev app. `OPENCODE_CONFIG_DIR` reaches the
- * OpenChamber server and the managed OpenCode it spawns, so one machine can
+ * Ling server and the managed OpenCode it spawns, so one machine can
  * run a v2 checkout and a v1 install side by side: they share the sessions
  * database (separate tables) but not the config file, which v1 rejects once
  * v2 has written to it.
@@ -563,7 +563,7 @@ async function startElectronApp(options, config) {
 }
 
 function prepareOpenCodeServer() {
-  step('Preparing bundled OpenCode server', () => run('bun', ['--filter', '@openchamber/electron', 'prepare:opencode-server']));
+  step('Preparing bundled OpenCode server', () => run('bun', ['--filter', '@ling/electron', 'prepare:opencode-server']));
 }
 
 function buildElectronApp() {
@@ -575,19 +575,19 @@ function buildElectronApp() {
   if (artifact) run('open', [artifact]);
 }
 
-const INSTALLED_APP = '/Applications/OpenChamber.app';
+const INSTALLED_APP = '/Applications/ling.app';
 
 /**
  * Builds the app folder only (no installer), then a detached helper waits for
- * the running app to quit, swaps /Applications/OpenChamber.app and opens it.
- * The helper is detached because a project action runs inside OpenChamber's
+ * the running app to quit, swaps /Applications/ling.app and opens it.
+ * The helper is detached because a project action runs inside Ling's
  * own server: with "Keep working after you quit" off, quitting the app stops
  * that server and everything it started. The background server needs no
  * step here: the new app keeps it when the server code is unchanged (a UI-only
  * change) and replaces it when the code differs (`server-build.json`).
  */
-const INSTALLED_USER_DATA = path.join(os.homedir(), 'Library', 'Application Support', 'OpenChamber');
-const INSTALL_LOG = path.join(os.homedir(), 'Library', 'Logs', 'OpenChamber', 'rebuild-install.log');
+const INSTALLED_USER_DATA = path.join(os.homedir(), 'Library', 'Application Support', 'Ling');
+const INSTALL_LOG = path.join(os.homedir(), 'Library', 'Logs', 'Ling', 'rebuild-install.log');
 
 /**
  * A new build whose server code differs restarts the running server, which
@@ -606,7 +606,7 @@ async function confirmServerReplacement(options) {
     probe,
     newBuildId,
     wait: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
-    onStill: (count) => log.step(count === null ? 'Waiting: OpenChamber cannot tell right now whether sessions are running.' : `Waiting for ${count} running session${count === 1 ? '' : 's'} to finish.`),
+    onStill: (count) => log.step(count === null ? 'Waiting: ling cannot tell right now whether sessions are running.' : `Waiting for ${count} running session${count === 1 ? '' : 's'} to finish.`),
   });
   log.warn(rebuildServerWarning(verdict));
   if (!isTty) {
@@ -629,16 +629,16 @@ async function confirmServerReplacement(options) {
 }
 
 async function installElectronApp(options) {
-  if (!isMac) throw new Error('install-electron-app replaces /Applications/OpenChamber.app and runs on macOS only.');
+  if (!isMac) throw new Error('install-electron-app replaces /Applications/ling.app and runs on macOS only.');
   prepareOpenCodeServer();
   run('bun', ['run', 'electron:build', '--', '--dir'], { env: { CSC_IDENTITY_AUTO_DISCOVERY: 'false' } });
   const distDir = path.join(repoRoot, 'packages/electron/dist');
   const built = readdirSync(distDir)
     .filter((name) => name.startsWith('mac'))
-    .map((name) => path.join(distDir, name, 'OpenChamber.app'))
+    .map((name) => path.join(distDir, name, 'ling.app'))
     .filter((candidate) => existsSync(candidate))
     .sort((left, right) => statSync(right).mtimeMs - statSync(left).mtimeMs)[0];
-  if (!built) throw new Error(`No OpenChamber.app under ${distDir}`);
+  if (!built) throw new Error(`No ling.app under ${distDir}`);
   log.success(`Built ${built}`);
   if (!await confirmServerReplacement(options)) {
     log.info('Not installed. Run Rebuild desktop app again when the sessions are done.');
@@ -657,12 +657,12 @@ async function installElectronApp(options) {
   const helper = spawn('/bin/sh', ['-c', script], { detached: true, stdio: ['ignore', logFd, logFd] });
   closeSync(logFd);
   helper.unref();
-  log.info(`OpenChamber quits now, the new build replaces /Applications/OpenChamber.app and opens. The background server restarts only if its code changed. Log: ${INSTALL_LOG}`);
+  log.info(`ling quits now, the new build replaces /Applications/ling.app and opens. The background server restarts only if its code changed. Log: ${INSTALL_LOG}`);
 }
 
 function startVsCodeExtension() {
   const vscodeDir = path.join(repoRoot, 'packages/vscode');
-  removeFilesByPrefixSuffix(vscodeDir, 'openchamber-', '.vsix');
+  removeFilesByPrefixSuffix(vscodeDir, 'ling-', '.vsix');
   step('Building VS Code extension', () => run('bun', ['run', 'vscode:build']));
   runCode(['--extensionDevelopmentPath', vscodeDir]);
 }
@@ -680,17 +680,17 @@ async function installVsCodeExtensionLocal(options) {
 
   const vscodeDir = path.join(repoRoot, 'packages/vscode');
   step('Building VS Code extension', () => run('bun', ['run', '--cwd', 'packages/vscode', 'build']));
-  step('Removing found VSIX package(s) before install flow', () => removeFilesByPrefixSuffix(vscodeDir, 'openchamber-', '.vsix'));
+  step('Removing found VSIX package(s) before install flow', () => removeFilesByPrefixSuffix(vscodeDir, 'ling-', '.vsix'));
   step('Packaging VSIX', () => run('bun', ['x', 'vsce', 'package', '--no-dependencies'], { cwd: vscodeDir }));
   step('Installing VSIX locally', () => {
-    runCode(['--uninstall-extension', 'fedaykindev.openchamber'], { label: 'uninstall old extension', allowFail: true });
+    runCode(['--uninstall-extension', 'aqcool.ling'], { label: 'uninstall old extension', allowFail: true });
     // Found here rather than by a shell glob, which cmd.exe does not expand.
-    const vsix = readdirSync(vscodeDir).find((name) => name.startsWith('openchamber-') && name.endsWith('.vsix'));
-    if (!vsix) throw new Error('vsce package did not produce an openchamber-*.vsix');
+    const vsix = readdirSync(vscodeDir).find((name) => name.startsWith('ling-') && name.endsWith('.vsix'));
+    if (!vsix) throw new Error('vsce package did not produce an ling-*.vsix');
     runCode(['--install-extension', path.join(vscodeDir, vsix)], { label: 'install VSIX' });
   });
   if (cleanup === 'delete') {
-    step('Removing local VSIX package(s) after install', () => removeFilesByPrefixSuffix(vscodeDir, 'openchamber-', '.vsix'));
+    step('Removing local VSIX package(s) after install', () => removeFilesByPrefixSuffix(vscodeDir, 'ling-', '.vsix'));
   }
 }
 
@@ -724,7 +724,7 @@ async function chooseAction(config) {
     { value: 'mobile-tools', label: 'Mobile tools' },
     { value: 'start-electron-app', label: 'Start Electron app' },
     { value: 'prepare-opencode-server', label: 'Prepare bundled OpenCode server' },
-    ...(isMac ? [{ value: 'install-electron-app', label: 'Rebuild desktop app', hint: 'replaces /Applications/OpenChamber.app and reopens it' }] : []),
+    ...(isMac ? [{ value: 'install-electron-app', label: 'Rebuild desktop app', hint: 'replaces /Applications/ling.app and reopens it' }] : []),
     { value: 'build-electron-app', label: 'Build Electron app' },
     { value: 'start-vscode-extension', label: 'Start VS Code extension' },
     { value: 'install-vscode-extension-local', label: 'Install VS Code extension locally' },
@@ -736,7 +736,7 @@ async function chooseAction(config) {
   if (config.remoteDeployments.length > 0) {
     options.splice(1, 0, { value: 'remote-deploy-web', label: 'Deploy configured remote web' });
   }
-  const action = await chooseValue('', options, 'Select OpenChamber dev action');
+  const action = await chooseValue('', options, 'Select Ling dev action');
   return action;
 }
 
@@ -749,7 +749,7 @@ async function main() {
 
   const config = loadConfig();
   const interactive = !options.action;
-  if (interactive) intro('OpenChamber dev');
+  if (interactive) intro('Ling dev');
   let action = normalizeAction(options.action || await chooseAction(config));
 
   switch (action) {

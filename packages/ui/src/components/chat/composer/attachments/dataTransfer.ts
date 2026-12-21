@@ -1,7 +1,7 @@
 
 import { parseDroppedFileReferences, VS_CODE_DROP_DATA_TYPES } from './filePaths';
 
-export const INTERNAL_FILE_PATH_TYPE = 'application/x-openchamber-file-path';
+export const INTERNAL_FILE_PATH_TYPE = 'application/x-ling-file-path';
 
 const FILE_BEARING_TYPES = [
     'files',

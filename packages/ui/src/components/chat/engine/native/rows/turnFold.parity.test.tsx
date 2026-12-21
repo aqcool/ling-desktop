@@ -73,10 +73,10 @@ function read(messageID: string, index = 0): ToolPart {
 }
 function page(messageID: string): ToolPart {
     const id = `page-${messageID}`;
-    return { type: 'tool', tool: 'openchamber_render', id, callID: id, sessionID: sessionId, messageID, state: {
+    return { type: 'tool', tool: 'ling_render', id, callID: id, sessionID: sessionId, messageID, state: {
         status: 'completed',
         input: { action: 'render.page', parameters: { html: '<p>Preview</p>', title: `Page ${messageID}` } },
-        output: '{}', metadata: { openchamber: { ok: true } }, time: { start: created, end: completed },
+        output: '{}', metadata: { ling: { ok: true } }, time: { start: created, end: completed },
     } };
 }
 function assistant(id: string, parts: Part[], finish: AssistantMessage['finish'] = 'tool-calls', error?: AssistantMessage['error']): ChatMessageEntry {
@@ -254,7 +254,7 @@ for (const callCount of [1, 4]) test(`a script keeps its summary with ${callCoun
         const count = Math.min(step, callCount);
         const input = { code: '/* Code Mode script */' };
         const metadata = { toolCalls: actions.slice(0, count).map((action, index) => ({
-            tool: 'openchamber', status: done || index < count - 1 ? 'completed' : 'running',
+            tool: 'ling', status: done || index < count - 1 ? 'completed' : 'running',
             input: { action, parameters: { prompt: 'A nested call argument' } },
         })) };
         const part: ToolPart = {
@@ -398,7 +398,7 @@ test('an interrupted turn without a final answer folds its prose and keeps a wai
 
 test('accepted pages from earlier and final messages stay in order and only render once', async () => {
     const refused = page('early');
-    const rejected = { ...refused, id: 'refused', state: { ...refused.state, metadata: { openchamber: { ok: false } } } };
+    const rejected = { ...refused, id: 'refused', state: { ...refused.state, metadata: { ling: { ok: false } } } };
     const entry = entryOf([
         assistant('early', [read('early'), page('early'), rejected]),
         assistant('answer', [page('answer'), text('answer', 'Public answer')], 'stop'),
@@ -441,7 +441,7 @@ test('both pending workflow cards stay visible without duplication when Activity
     }));
     useWorkflowRunsStore.setState({ bySession: { [sessionId]: { status: 'ready', runs } } });
     const proposal = (id: string): ChatMessageEntry => assistant(id, [{
-        type: 'tool', tool: 'openchamber_workflow', id, callID: id, sessionID: sessionId, messageID: id,
+        type: 'tool', tool: 'ling_workflow', id, callID: id, sessionID: sessionId, messageID: id,
         state: { status: 'completed', input: { action: 'workflow.run' },
             output: JSON.stringify({ ok: true, action: 'workflow.run', data: { runId: id } }), time: { start: created, end: completed } },
     }]);

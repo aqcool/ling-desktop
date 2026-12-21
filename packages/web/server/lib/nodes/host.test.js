@@ -24,20 +24,20 @@ const startMachine = (serverId) => new Promise((resolve) => {
   const server = http.createServer(async (req, res) => {
     req.resume();
     if (req.url === '/api/config/machine-classification/token') machine.classifierHosts.push(req.headers.host);
-    if (req.url === '/api/openchamber/node/projects/files') machine.fileHosts.push(req.headers.host);
+    if (req.url === '/api/ling/node/projects/files') machine.fileHosts.push(req.headers.host);
     if (req.url !== '/health') authorizations.push(req.headers.authorization ?? null);
     if (req.url === '/api/client-auth/clients/hub-exchange') {
       await machine.onExchange?.();
       if (machine.exchangeRefused) return res.writeHead(403).end(JSON.stringify({ code: 'account_access_revoked' }));
       if (machine.exchangeToken) return res.writeHead(201).end(JSON.stringify({ client: { id: 'renewed-hub', clientKind: 'hub' }, token: machine.exchangeToken }));
     }
-    if (req.url === '/api/openchamber/node/status') await machine.onStatus?.(req.headers.authorization);
+    if (req.url === '/api/ling/node/status') await machine.onStatus?.(req.headers.authorization);
     if (machine.refuses && req.url !== '/health' && (!machine.exchangeToken || req.headers.authorization !== `Bearer ${machine.exchangeToken}`)) {
       return res.writeHead(401).end('{}');
     }
     const body = req.url === '/health' ? { serverId }
-      : req.url === '/api/openchamber/node/status' ? { v: 1, serverId, name: 'studio', version: '9.9.9', platform: 'linux', capabilities: [], slots: { total: 1, busy: 0, free: 1 } }
-        : req.url === '/api/openchamber/node/projects' ? { projects: machine.projects ?? [], sidebar: machine.sidebar } : { ok: true };
+      : req.url === '/api/ling/node/status' ? { v: 1, serverId, name: 'studio', version: '9.9.9', platform: 'linux', capabilities: [], slots: { total: 1, busy: 0, free: 1 } }
+        : req.url === '/api/ling/node/projects' ? { projects: machine.projects ?? [], sidebar: machine.sidebar } : { ok: true };
     res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(body));
   });
   server.listen(0, '127.0.0.1', () => {
@@ -50,7 +50,7 @@ const fakeRelay = { allows: () => false, connection: () => { throw new Error('no
 
 it('forwards through a verified route while the last-seen record is being saved', async () => {
   const machine = await startMachine('srv');
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-route-status-'));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-route-status-'));
   const registry = createNodeRegistry({ directory });
   const { node } = await registry.add({ name: 'studio', serverId: 'srv', source: 'pairing', routes: [{ kind: 'direct', url: machine.url }], clientId: 'hub', token: 'oc_client_fixture', last: null });
   const host = createNodesHost({ registry, hubIdentity: async () => ({ serverId: 'hub', label: 'hub', version: '1' }), controlDirectory: null, installSpec: () => '', relayClient: { appVersion: '1', platform: 'test' }, relay: fakeRelay, isBlocked: () => false });
@@ -92,7 +92,7 @@ it('reads the project report again when the machine says a worktree or its sideb
   const machine = await startMachine('srv');
   const project = (worktrees) => ({ directory: '/srv/app', name: 'app', identity: null, defaultBranch: 'main', worktrees });
   machine.projects = [project([])];
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-project-reread-'));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-project-reread-'));
   const registry = createNodeRegistry({ directory });
   const { node } = await registry.add({ name: 'studio', serverId: 'srv', source: 'pairing', routes: [{ kind: 'direct', url: machine.url }], clientId: 'hub', token: 'oc_client_fixture', last: null });
   const host = createNodesHost({ registry, hubIdentity: async () => ({ serverId: 'hub', label: 'hub', version: '1' }), controlDirectory: null, installSpec: () => '', relayClient: { appVersion: '1', platform: 'test' }, relay: fakeRelay, isBlocked: () => false });
@@ -129,14 +129,14 @@ it('reads the project report again when the machine says a worktree or its sideb
 it('reports the account link refusal when retrying a saved window with or without a previously linked hub', async () => {
   const studio = await startMachine('srv-studio');
   studio.exchangeRefused = true;
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-link-refusal-'));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-link-refusal-'));
   const registry = createNodeRegistry({ directory });
   const windows = createDesktopWindows({ directory });
   const host = createNodesHost({ registry, hubIdentity: async () => ({ serverId: 'hub', label: 'hub', version: '1' }), controlDirectory: null, installSpec: () => '', relayClient: { appVersion: '1', platform: 'test' }, relay: fakeRelay, isBlocked: () => false });
   const app = express();
   const renewAccountNode = vi.fn(async () => null);
   registerNodesRoutes(app, { express, getHost: () => host, renewAccountNode });
-  const retry = async (id) => (await request(app).post(`/api/openchamber/nodes/${id}/retry`).expect(200)).body.node;
+  const retry = async (id) => (await request(app).post(`/api/ling/nodes/${id}/retry`).expect(200)).body.node;
   try {
     await windows.writeHosts([{ id: 'studio', label: 'Studio', url: studio.url, clientToken: 'oc_client_window' }]);
     const [pending] = await registry.machines();
@@ -171,7 +171,7 @@ it('rechecks the new hub token when a probe with the old token started during ex
     exchangeStarted.resolve();
     return finishExchange.promise;
   };
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-link-probe-'));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-link-probe-'));
   const registry = createNodeRegistry({ directory });
   const windows = createDesktopWindows({ directory });
   const host = createNodesHost({ registry, hubIdentity: async () => ({ serverId: 'hub', label: 'hub', version: '1' }), controlDirectory: null, installSpec: () => '', relayClient: { appVersion: '1', platform: 'test' }, relay: fakeRelay, isBlocked: () => false });
@@ -181,7 +181,7 @@ it('rechecks the new hub token when a probe with the old token started during ex
     await windows.writeHosts([{ id: 'studio', label: 'Studio', url: studio.url, clientToken: 'oc_client_window' }]);
     const [pending] = await registry.machines();
     const { node } = await registry.add({ name: 'studio', serverId: 'srv-studio', source: 'desktop', routes: [{ kind: 'direct', url: studio.url }], clientId: 'hub', token: 'oc_client_old', last: null }, { recordId: pending.id });
-    const retry = request(app).post(`/api/openchamber/nodes/${node.id}/retry`).expect(200).then((response) => response.body.node);
+    const retry = request(app).post(`/api/ling/nodes/${node.id}/retry`).expect(200).then((response) => response.body.node);
     await exchangeStarted.promise;
 
     studio.onStatus = (authorization) => {
@@ -219,13 +219,13 @@ it('blocks file bytes on the verified HTTP network route and allows loopback eve
   const lookup = vi.spyOn(dns, 'lookup').mockImplementation((_hostname, _options, callback) => {
     callback(null, [{ family: 4, address: '127.0.0.1' }]);
   });
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-file-route-'));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-file-route-'));
   const registry = createNodeRegistry({ directory });
   const networkUrl = studio.url.replace('127.0.0.1', 'studio.example.invalid');
   const { node } = await registry.add({ name: 'studio', serverId: 'srv-studio', source: 'desktop', routes: [{ kind: 'direct', url: networkUrl }], clientId: 'hub', token: 'oc_client_hub', last: null });
   let clock = 1_000_000;
   const host = createNodesHost({ registry, hubIdentity: async () => ({ serverId: 'hub', label: 'hub', version: '1' }), controlDirectory: null, installSpec: () => '', relayClient: { appVersion: '1', platform: 'test' }, relay: fakeRelay, isBlocked: () => false, now: () => clock });
-  const files = { path: '/api/openchamber/node/projects/files', method: 'POST', body: Buffer.from('fixture files'), timeoutMs: 5_000 };
+  const files = { path: '/api/ling/node/projects/files', method: 'POST', body: Buffer.from('fixture files'), timeoutMs: 5_000 };
   try {
     await host.retry(node.id);
     expect(host.reachOf(node.id)).toBe('online');
@@ -258,7 +258,7 @@ it('blocks file bytes on the verified HTTP network route and allows loopback eve
 it('sends no token over an edited address until a probe has verified it', async () => {
   const studio = await startMachine('srv-studio');
   const stranger = await startMachine('srv-other');
-  const registry = createNodeRegistry({ directory: fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-host-')) });
+  const registry = createNodeRegistry({ directory: fs.mkdtempSync(path.join(os.tmpdir(), 'ling-host-')) });
   const { node } = await registry.add({ name: 'studio', serverId: 'srv-studio', source: 'desktop', routes: [{ kind: 'direct', url: studio.url }], clientId: 'hub', token: 'oc_client_hub', last: null });
   let clock = 1_000_000;
   const host = createNodesHost({ registry, hubIdentity: async () => ({ serverId: 'hub', label: 'hub', version: '1' }), controlDirectory: null, installSpec: () => '', relayClient: { appVersion: '1', platform: 'test' }, relay: fakeRelay, isBlocked: () => false, now: () => clock });
@@ -278,7 +278,7 @@ it('sends no token over an edited address until a probe has verified it', async 
 
 it('notices at once that a machine revoked the hub, without waiting for the next probe', async () => {
   const studio = await startMachine('srv-studio');
-  const registry = createNodeRegistry({ directory: fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-host-')) });
+  const registry = createNodeRegistry({ directory: fs.mkdtempSync(path.join(os.tmpdir(), 'ling-host-')) });
   const { node } = await registry.add({ name: 'studio', serverId: 'srv-studio', source: 'pairing', routes: [{ kind: 'direct', url: studio.url }], clientId: 'hub', token: 'oc_client_hub', last: null });
   const host = createNodesHost({ registry, hubIdentity: async () => ({ serverId: 'hub', label: 'hub', version: '1' }), controlDirectory: null, installSpec: () => '', relayClient: { appVersion: '1', platform: 'test' }, relay: fakeRelay, isBlocked: () => false });
   try {
@@ -295,7 +295,7 @@ it('notices at once that a machine revoked the hub, without waiting for the next
 });
 
 it('invalidates cached known machines immediately when setAgents, setAuto, or rename runs', async () => {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-known-cache-'));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-known-cache-'));
   const registry = createNodeRegistry({ directory });
   const { node } = await registry.add({ name: 'studio', serverId: 'srv-studio', source: 'pairing', routes: [{ kind: 'direct', url: 'http://127.0.0.1:9999' }], clientId: 'hub', token: 'oc_client_hub', last: null });
   const clock = 1_000_000;
@@ -319,7 +319,7 @@ it('invalidates cached known machines immediately when setAgents, setAuto, or re
 });
 
 it('names a renamed machine by its new name at once, while the list of known machines is cached', async () => {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-machine-name-'));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-machine-name-'));
   const registry = createNodeRegistry({ directory });
   const { node } = await registry.add({ name: 'studio', serverId: 'srv', source: 'pairing', routes: [{ kind: 'direct', url: 'http://127.0.0.1:9' }], clientId: 'hub', token: 'oc_client_fixture', last: null });
   // A clock that never moves keeps the host's list of known machines cached for the whole test.
@@ -337,7 +337,7 @@ it('names a renamed machine by its new name at once, while the list of known mac
 });
 
 it('names no machine while remote machines are blocked', async () => {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-machine-name-blocked-'));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-machine-name-blocked-'));
   const registry = createNodeRegistry({ directory });
   const { node } = await registry.add({ name: 'studio', serverId: 'srv', source: 'pairing', routes: [{ kind: 'direct', url: 'http://127.0.0.1:9' }], clientId: 'hub', token: 'oc_client_fixture', last: null });
   let blocked = false;

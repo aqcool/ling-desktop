@@ -434,20 +434,20 @@ describe('sanitizeSessionListItem', () => {
       id: 'ses_1',
       title: 'Old session',
       permissions: [{ permission: 'edit' }],
-      metadata: { other: { kept: true }, openchamber: { knowledge_context_delivered: 'mg:a:1|mg:b:2', work: { state: 'done' } } },
+      metadata: { other: { kept: true }, ling: { knowledge_context_delivered: 'mg:a:1|mg:b:2', work: { state: 'done' } } },
     };
     expect(sanitizeSessionListItem(session)).toEqual({
       id: 'ses_1',
       title: 'Old session',
-      metadata: { other: { kept: true }, openchamber: { work: { state: 'done' } } },
+      metadata: { other: { kept: true }, ling: { work: { state: 'done' } } },
     });
-    expect(session.metadata.openchamber.knowledge_context_delivered).toBe('mg:a:1|mg:b:2');
+    expect(session.metadata.ling.knowledge_context_delivered).toBe('mg:a:1|mg:b:2');
   });
 
   it('passes metadata without retired keys through by reference', () => {
-    const metadata = { openchamber: { work: { state: 'done' } } };
+    const metadata = { ling: { work: { state: 'done' } } };
     expect(sanitizeSessionListItem({ id: 'ses_2', metadata }).metadata).toBe(metadata);
-    expect(sanitizeSessionListItem({ id: 'ses_3', metadata: { openchamber: 'odd' } }).metadata).toEqual({ openchamber: 'odd' });
+    expect(sanitizeSessionListItem({ id: 'ses_3', metadata: { ling: 'odd' } }).metadata).toEqual({ ling: 'odd' });
   });
 });
 

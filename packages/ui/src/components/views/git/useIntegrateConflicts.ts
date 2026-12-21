@@ -1,7 +1,7 @@
 import React from 'react';
 import { isVSCodeRuntime } from '@/lib/desktop';
 import { listIntegrateConflicts, type IntegrateConflict } from '@/lib/git/integrateWorktreeCommits';
-import { subscribeOpenchamberEvents } from '@/lib/openchamberEvents';
+import { subscribeLingEvents } from '@/lib/lingEvents';
 import { captureRuntimeInstance, subscribeRuntimeEndpointChanged } from '@/lib/runtime-switch';
 import { traitsOf } from '@/lib/locations/traits';
 
@@ -23,7 +23,7 @@ export const useIntegrateConflicts = (directory: string | null | undefined, isGi
 
   React.useEffect(() => {
     void reload();
-    const stopEvents = subscribeOpenchamberEvents((event) => {
+    const stopEvents = subscribeLingEvents((event) => {
       if (event.type === 'worktree-changed' || event.type === 'event-stream-ready') void reload();
     });
     const stopRuntime = subscribeRuntimeEndpointChanged(() => {

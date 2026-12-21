@@ -766,8 +766,8 @@ export { readPersistedLocale } from './locale.js'; export const createSettingsRu
       return { settings, changed: false };
     }
 
-    const defaultLight = 'openchamber-light';
-    const defaultDark = 'openchamber-dark';
+    const defaultLight = 'ling-light';
+    const defaultDark = 'ling-dark';
 
     let nextLightThemeId = hasLight ? settings.lightThemeId : undefined;
     let nextDarkThemeId = hasDark ? settings.darkThemeId : undefined;

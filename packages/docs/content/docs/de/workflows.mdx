@@ -5,21 +5,21 @@ description: Skripte, die einen ganzen Ablauf über viele Agenten steuern, auf d
 
 # Workflows
 
-Ein Workflow ist ein Skript, das einen ganzen Ablauf über viele Agenten steuert. Es legt fest, welche Agenten starten, lässt sie parallel oder in Phasen laufen, gibt weiter, was ein Agent zurückgibt, führt einfache Codeschritte ohne Modell aus und kann anhalten, um dich etwas zu fragen: siehe [Schritte und Fragen im Skript](#schritte-und-fragen-im-skript). Ein gespeicherter Workflow ist eine Datei in deinem Projekt, in `.openchamber/workflows/`, und läuft wieder, wann immer du ihn brauchst. Für eine einmalige Aufgabe kann der Agent in deiner Sitzung auch direkt einen schreiben. Ein Lauf arbeitet im Hintergrund, sodass deine Sitzung frei bleibt, und ein aus einer Sitzung gestarteter Lauf meldet sich am Ende dort zurück.
+Ein Workflow ist ein Skript, das einen ganzen Ablauf über viele Agenten steuert. Es legt fest, welche Agenten starten, lässt sie parallel oder in Phasen laufen, gibt weiter, was ein Agent zurückgibt, führt einfache Codeschritte ohne Modell aus und kann anhalten, um dich etwas zu fragen: siehe [Schritte und Fragen im Skript](#schritte-und-fragen-im-skript). Ein gespeicherter Workflow ist eine Datei in deinem Projekt, in `.ling/workflows/`, und läuft wieder, wann immer du ihn brauchst. Für eine einmalige Aufgabe kann der Agent in deiner Sitzung auch direkt einen schreiben. Ein Lauf arbeitet im Hintergrund, sodass deine Sitzung frei bleibt, und ein aus einer Sitzung gestarteter Lauf meldet sich am Ende dort zurück.
 
-Ein Lauf kann tagelang auf deine Antwort warten, auch über einen Neustart von OpenChamber hinweg, und macht an derselben Stelle weiter, sobald du am Desktop oder auf dem Handy antwortest. Ein gespeicherter Workflow kann auch von selbst starten: nach Zeitplan, bei einem Ereignis, etwa wenn ein Pull Request gemergt wird oder seine Checks fehlschlagen, oder per Webhook. Über einen Webhook startet ein anderer Dienst wie GitHub, Sentry oder Linear den Workflow, wenn dort etwas passiert, und übergibt die Daten dieses Ereignisses. Siehe [Einen gespeicherten Workflow von selbst starten lassen](#einen-gespeicherten-workflow-von-selbst-starten-lassen) und [Per Webhook starten](#per-webhook-starten).
+Ein Lauf kann tagelang auf deine Antwort warten, auch über einen Neustart von ling hinweg, und macht an derselben Stelle weiter, sobald du am Desktop oder auf dem Handy antwortest. Ein gespeicherter Workflow kann auch von selbst starten: nach Zeitplan, bei einem Ereignis, etwa wenn ein Pull Request gemergt wird oder seine Checks fehlschlagen, oder per Webhook. Über einen Webhook startet ein anderer Dienst wie GitHub, Sentry oder Linear den Workflow, wenn dort etwas passiert, und übergibt die Daten dieses Ereignisses. Siehe [Einen gespeicherten Workflow von selbst starten lassen](#einen-gespeicherten-workflow-von-selbst-starten-lassen) und [Per Webhook starten](#per-webhook-starten).
 
 Workflows passen zu Arbeit mit vielen ähnlichen Teilen, etwa einem Review jeder geänderten Datei, zu Abläufen aus mehreren Schritten mit einer Entscheidung von dir in der Mitte und zu Aufgaben, die sich wiederholen. Ein einzelnes Feature oder ein paar Schritte gehen in einer Sitzung schneller.
 
 ## Einschalten
 
-Das Workflow-Werkzeug ist standardmäßig aus. Öffne das Panel **Workflows** in der rechten Leiste und wähle **Workflows einschalten**, oder öffne **Einstellungen → Allgemein → OpenChamber-Werkzeuge** und schalte **Workflow-Werkzeug** ein. Laufende Sitzungen erhalten es beim nächsten Zug. Schaltest du es wieder aus, verschwinden das Werkzeug und die Anweisungen dazu aus jeder Sitzung, und das Workflows-Panel bietet dann nur noch an, es wieder einzuschalten. Vorhandene Läufe sind wieder da, sobald du es einschaltest.
+Das Workflow-Werkzeug ist standardmäßig aus. Öffne das Panel **Workflows** in der rechten Leiste und wähle **Workflows einschalten**, oder öffne **Einstellungen → Allgemein → ling-Werkzeuge** und schalte **Workflow-Werkzeug** ein. Laufende Sitzungen erhalten es beim nächsten Zug. Schaltest du es wieder aus, verschwinden das Werkzeug und die Anweisungen dazu aus jeder Sitzung, und das Workflows-Panel bietet dann nur noch an, es wieder einzuschalten. Vorhandene Läufe sind wieder da, sobald du es einschaltest.
 
-Workflows funktionieren automatisch mit dem verwalteten OpenCode-Server von OpenChamber und auch auf einem lokalen externen oder gemeinsamen OpenCode-Server, sobald du das OpenChamber-Plugin unter **Einstellungen → Allgemein → OpenCode-Server** in deiner globalen OpenCode-Konfiguration registrierst (siehe [OpenCode-Server](/de/opencode-server/#wie-openchamber-einen-server-findet)). Auf einem entfernten OpenCode-Server oder in der VS-Code-Erweiterung sind sie nicht verfügbar.
+Workflows funktionieren automatisch mit dem verwalteten OpenCode-Server von ling und auch auf einem lokalen externen oder gemeinsamen OpenCode-Server, sobald du das ling-Plugin unter **Einstellungen → Allgemein → OpenCode-Server** in deiner globalen OpenCode-Konfiguration registrierst (siehe [OpenCode-Server](/de/opencode-server/#wie-ling-einen-server-findet)). Auf einem entfernten OpenCode-Server oder in der VS-Code-Erweiterung sind sie nicht verfügbar.
 
 ## Einen Workflow erstellen
 
-Wähle **Neu** im Workflows-Panel (oder **Neuer Workflow** in einem Projekt, das noch keinen hat). Beschreibe, was der Workflow tun soll, wähle, wann er läuft (wenn du ihn startest, nach Zeitplan oder bei einem Ereignis) und welcher Agent und welches Modell ihn schreiben, und wähle dann **Mit einem Agenten erstellen**. Eine neue Sitzung öffnet sich mit deinen Worten; der Agent schreibt den Workflow, prüft ihn, speichert ihn in `.openchamber/workflows/` und sagt dir, was er tut. Danach erscheint er im Panel unter **Gespeichert**. Die drei Beispiele in einem leeren Panel füllen das Formular für dich aus.
+Wähle **Neu** im Workflows-Panel (oder **Neuer Workflow** in einem Projekt, das noch keinen hat). Beschreibe, was der Workflow tun soll, wähle, wann er läuft (wenn du ihn startest, nach Zeitplan oder bei einem Ereignis) und welcher Agent und welches Modell ihn schreiben, und wähle dann **Mit einem Agenten erstellen**. Eine neue Sitzung öffnet sich mit deinen Worten; der Agent schreibt den Workflow, prüft ihn, speichert ihn in `.ling/workflows/` und sagt dir, was er tut. Danach erscheint er im Panel unter **Gespeichert**. Die drei Beispiele in einem leeren Panel füllen das Formular für dich aus.
 
 Um einen gespeicherten Workflow auf dieselbe Weise zu ändern, öffne ihn im Panel und wähle **Mit einem Agenten ändern**.
 
@@ -76,7 +76,7 @@ Wähle eine Antwort, schreib bei Bedarf eine Notiz dazu und wähle **Antwort sen
 
 Ein Lauf, der nur auf deine Antworten wartet, speichert, wo er stehen geblieben ist, und gibt seinen Speicher frei. Er geht weiter, sobald du antwortest, auch Tage später.
 
-Startet OpenChamber neu oder aktualisiert sich, während ein Lauf arbeitet, macht der Lauf an derselben Stelle weiter, sobald OpenChamber wieder da ist. Agenten, die schon geantwortet haben, behalten ihre Antworten, Agenten, die noch arbeiteten, werden wieder aufgenommen, und fertige Schritte laufen nicht erneut.
+Startet ling neu oder aktualisiert sich, während ein Lauf arbeitet, macht der Lauf an derselben Stelle weiter, sobald ling wieder da ist. Agenten, die schon geantwortet haben, behalten ihre Antworten, Agenten, die noch arbeiteten, werden wieder aufgenommen, und fertige Schritte laufen nicht erneut.
 
 ## Läufe ohne Freigabe starten
 
@@ -98,7 +98,7 @@ Höchstens 8 Agenten arbeiten gleichzeitig, und ein Lauf startet über alle sein
 
 ## Agenten auf anderen Rechnern starten
 
-[Füge den Rechner hinzu](/de/remote-instances/) und [richte das Projekt dort ein](/de/projects-on-machines/). Gib im Skript `agent(prompt, { target: { kind: 'node', node: 'studio' } })` mit dem Namen aus **Maschinen** an. Mit `target: { kind: 'auto' }` wählt OpenChamber den geeigneten Rechner mit den meisten freien Agentenplätzen. Auch dieser Computer kommt infrage. Das ist die **Automatische Maschinenwahl**.
+[Füge den Rechner hinzu](/de/remote-instances/) und [richte das Projekt dort ein](/de/projects-on-machines/). Gib im Skript `agent(prompt, { target: { kind: 'node', node: 'studio' } })` mit dem Namen aus **Maschinen** an. Mit `target: { kind: 'auto' }` wählt ling den geeigneten Rechner mit den meisten freien Agentenplätzen. Auch dieser Computer kommt infrage. Das ist die **Automatische Maschinenwahl**.
 
 ```js
 const readme = await agent('Summarize README.md.', {
@@ -113,7 +113,7 @@ Gib Pfade relativ zum Projekt an. Unter **Fortschritt** steht, wo der Agent lief
 
 ## Das Workflows-Panel
 
-Das Panel **Workflows** in der rechten Leiste zeigt jeden Workflow des Projekts. Seine Liste beginnt mit Läufen, die dich brauchen (eine Freigabe oder eine Frage), und Läufen, die gerade arbeiten, dann folgen deine gespeicherten Workflows und dann der Verlauf, gruppiert nach Workflow mit den neuesten fünf Läufen jedes Workflows und **weitere anzeigen** für den Rest. OpenChamber behält die neuesten 500 abgeschlossenen Läufe jedes Workflows und löscht ältere abgeschlossene Läufe dieses Workflows; Läufe, die noch arbeiten, auf dich warten oder deren Bericht ihre Sitzung noch nicht erreicht hat, werden nie gelöscht. Die Suche findet einen Lauf über seinen Namen, seine Sitzung, seine Agenten, seine Fragen, seine Protokollzeilen oder sein Ergebnis. In einem breiten Panel bleibt die Liste links, und die Listen-Schaltfläche blendet sie aus; in einem schmalen Panel ist die Liste ein eigener Bildschirm, und der Pfeil bringt dich zu ihr zurück.
+Das Panel **Workflows** in der rechten Leiste zeigt jeden Workflow des Projekts. Seine Liste beginnt mit Läufen, die dich brauchen (eine Freigabe oder eine Frage), und Läufen, die gerade arbeiten, dann folgen deine gespeicherten Workflows und dann der Verlauf, gruppiert nach Workflow mit den neuesten fünf Läufen jedes Workflows und **weitere anzeigen** für den Rest. ling behält die neuesten 500 abgeschlossenen Läufe jedes Workflows und löscht ältere abgeschlossene Läufe dieses Workflows; Läufe, die noch arbeiten, auf dich warten oder deren Bericht ihre Sitzung noch nicht erreicht hat, werden nie gelöscht. Die Suche findet einen Lauf über seinen Namen, seine Sitzung, seine Agenten, seine Fragen, seine Protokollzeilen oder sein Ergebnis. In einem breiten Panel bleibt die Liste links, und die Listen-Schaltfläche blendet sie aus; in einem schmalen Panel ist die Liste ein eigener Bildschirm, und der Pfeil bringt dich zu ihr zurück.
 
 Ein Lauf hat drei Ansichten:
 
@@ -127,7 +127,7 @@ Workflow-Agenten erscheinen nicht in der Sitzungs-Seitenleiste, da ein Lauf hund
 
 ## Gespeicherte Workflows
 
-Bitte den Agenten, einen Workflow zu speichern, den du erneut ausführen willst. Er wird als `.openchamber/workflows/<name>.js` im Projekt abgelegt, sodass du ihn mit dem Rest des Repositorys committen kannst.
+Bitte den Agenten, einen Workflow zu speichern, den du erneut ausführen willst. Er wird als `.ling/workflows/<name>.js` im Projekt abgelegt, sodass du ihn mit dem Rest des Repositorys committen kannst.
 
 Starte einen gespeicherten Workflow mit der Ausführen-Schaltfläche in seiner Zeile unter **Gespeichert**, oder öffne ihn und wähle **Ausführen**. Er startet in der geöffneten Sitzung oder in einer neuen, und sein Bericht kommt in diese Sitzung zurück. Du kannst den Agenten auch bitten, ihn über seinen Namen auszuführen. Die Seite eines gespeicherten Workflows zeigt, was er tut, wann er von selbst startet, alle seine Läufe (**Fehlgeschlagen** beschränkt sie auf die fehlgeschlagenen) und seine Datei.
 
@@ -164,7 +164,7 @@ export const meta = {
 
 Ein Workflow kann bis zu 10 Auslöser dieser Arten haben:
 
-- `{ cron, timezone }`: ein Zeitplan im Cron-Format, hier werktags um 9:00. Ohne `timezone` gilt die Zeitzone des Servers. Ein Zeitpunkt, der verstrichen ist, während OpenChamber aus war, wird nicht nachgeholt.
+- `{ cron, timezone }`: ein Zeitplan im Cron-Format, hier werktags um 9:00. Ohne `timezone` gilt die Zeitzone des Servers. Ein Zeitpunkt, der verstrichen ist, während ling aus war, wird nicht nachgeholt.
 - `{ event: 'pr', args: { url } }`: Änderungen an einem Pull Request: Checks schlagen fehl oder laufen durch, ein Merge-Konflikt entsteht, jemand kommentiert oder reviewt, oder er wird gemergt oder geschlossen.
 - ein Ereignis, auf das eine installierte [Erweiterung](/de/extensions/) warten kann. Der Agent weiß, welche deine Erweiterungen anbieten.
 
@@ -183,16 +183,16 @@ Die Seite zeigt dann jeden Auslöser mit dem nächsten geplanten Zeitpunkt und w
 - Ein ausgelöster Lauf gehört zu keiner Session. Du findest ihn im Verlauf des Panels unter seinem Workflow; seine Zeile sagt, wie er gestartet ist (nach Zeitplan, bei einem Ereignis, über einen Webhook). Sein Bericht geht in keinen Chat, und am Ende kommt keine Benachrichtigung; Ergebnis und Protokoll liest du im Panel.
 - Seine Agenten starten mit dem Standardmodell und -agenten des Projekts, sofern das Skript keine anderen nennt. Sie erscheinen nicht in der Sitzungs-Seitenleiste, du öffnest sie über den Lauf.
 - Seine Fragen warten beim Lauf im Workflows-Panel und unter **Braucht dich**.
-- Die Desktop-App unter macOS, Windows und in den Linux-Builds `.deb` und `.rpm` lässt ihren Server nach dem Beenden weiterlaufen (siehe [Installation](/de/install/#nach-dem-beenden)), sodass Zeitpläne und Ereignisse auch bei geschlossenem Fenster Läufe starten. Sonst feuern Auslöser nur, solange der OpenChamber-Server läuft.
+- Die Desktop-App unter macOS, Windows und in den Linux-Builds `.deb` und `.rpm` lässt ihren Server nach dem Beenden weiterlaufen (siehe [Installation](/de/install/#nach-dem-beenden)), sodass Zeitpläne und Ereignisse auch bei geschlossenem Fenster Läufe starten. Sonst feuern Auslöser nur, solange der ling-Server läuft.
 
 ## Per Webhook starten
 
-Ein Webhook ist ein weiterer Auslöser: Ein gespeicherter Workflow kann starten, wenn GitHub, GitLab, Linear, Sentry, Stripe oder ein anderer Dienst ihm ein Ereignis schickt. Bitte den Agenten, dem Workflow einen Webhook-Auslöser hinzuzufügen, und schalte den Workflow dann mit seinem Schalter auf seiner Seite im Panel ein, wie oben. Die Seite zeigt dann die Adresse des Workflows. Für GitHub und GitLab erzeugt OpenChamber außerdem ein Geheimnis: Füge Adresse und Geheimnis beim Dienst ein oder drücke **Auf GitHub registrieren** für ein GitHub-Repository. Linear, Sentry und Stripe erzeugen das Geheimnis selbst, sobald du dort die Adresse einträgst; füge es im Panel ein, denn bis dahin wird jedes Ereignis abgelehnt. Solange dein Rechner aus ist, warten Ereignisse bis zu 48 Stunden auf dem OpenChamber-Relay und starten den Workflow, wenn er wieder da ist. Das Relay speichert sie verschlüsselt für deinen Rechner.
+Ein Webhook ist ein weiterer Auslöser: Ein gespeicherter Workflow kann starten, wenn GitHub, GitLab, Linear, Sentry, Stripe oder ein anderer Dienst ihm ein Ereignis schickt. Bitte den Agenten, dem Workflow einen Webhook-Auslöser hinzuzufügen, und schalte den Workflow dann mit seinem Schalter auf seiner Seite im Panel ein, wie oben. Die Seite zeigt dann die Adresse des Workflows. Für GitHub und GitLab erzeugt ling außerdem ein Geheimnis: Füge Adresse und Geheimnis beim Dienst ein oder drücke **Auf GitHub registrieren** für ein GitHub-Repository. Linear, Sentry und Stripe erzeugen das Geheimnis selbst, sobald du dort die Adresse einträgst; füge es im Panel ein, denn bis dahin wird jedes Ereignis abgelehnt. Solange dein Rechner aus ist, warten Ereignisse bis zu 48 Stunden auf dem ling-Relay und starten den Workflow, wenn er wieder da ist. Das Relay speichert sie verschlüsselt für deinen Rechner.
 
 Wer diese Ereignisse im Dienst erzeugen kann, schreibt den Text, den die Agenten des Workflows lesen. Lass `readOnly: true` am Auslöser, sofern die Agenten keine Dateien ändern müssen: Dann können sie Dateien im Projekt nur lesen. **Letzte Zustellungen** im Panel zeigt jede Zustellung und was mit ihr geschah.
 
 ## Verwandt
 
-- [Agenten-Steuerungswerkzeug](/de/agent-control-tool/): die anderen OpenChamber-Werkzeuge, die Agenten erhalten
+- [Agenten-Steuerungswerkzeug](/de/agent-control-tool/): die anderen ling-Werkzeuge, die Agenten erhalten
 - [Projektnotizen, Todos & Pläne](/de/notes-todos-plans/): die Werkzeuge für Projektwissen und Gedächtnis
 - [Nutzung & Kontingente](/de/usage/): was deine Sitzungen kosten

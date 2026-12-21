@@ -75,7 +75,7 @@ export type ProjectSetupView = {
   personal: PersonalProjectSetup;
 };
 
-export const SHARED_CONFIG_RELATIVE_PATH = '.openchamber/project.json';
+export const SHARED_CONFIG_RELATIVE_PATH = '.ling/project.json';
 const SHARED_CONFIG_VERSION = 1;
 
 export const SHARED_SETUP_KEYS: readonly string[] = Object.freeze(['version', 'setupWorktree', 'setupWorktreeWait', 'teardownWorktree', 'projectActions', 'draftStarters', 'plansDir']);

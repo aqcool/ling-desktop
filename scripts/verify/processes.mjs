@@ -262,8 +262,8 @@ const legacyProcesses = (records, info, checkout) => {
           : execFileSync("ps", ["eww", "-p", String(record.pid), "-o", "command="], { encoding: "utf8" })
       } catch { continue }
       const normalized = pathOf(env)
-      if (normalized.includes(`OPENCHAMBER_DATA_DIR=${root}/oc-data`)
-        || normalized.includes(`OPENCHAMBER_VITE_CACHE_DIR=${web}/node_modules/.vite-dev-${info.uiPort}`)) selected.push(record)
+      if (normalized.includes(`LING_DATA_DIR=${root}/oc-data`)
+        || normalized.includes(`LING_VITE_CACHE_DIR=${web}/node_modules/.vite-dev-${info.uiPort}`)) selected.push(record)
     }
   }
   const byPid = new Map(records.map((record) => [record.pid, record]))
@@ -314,7 +314,7 @@ export const reapStaleStands = async ({ checkout, log, only }) => {
 const cleanFiles = (owner, checkout) => {
   if (Number.isInteger(owner.uiPort)) rmSync(join(checkout, `packages/web/node_modules/.vite-dev-${owner.uiPort}`), { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
   for (const profile of owner.profiles) {
-    if (temporaryDirectory(profile, /^openchamber-perf-verify-[a-zA-Z0-9]+$/)) rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
+    if (temporaryDirectory(profile, /^ling-perf-verify-[a-zA-Z0-9]+$/)) rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
   }
   rmSync(resolve(owner.root), { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
 }

@@ -17,7 +17,7 @@ export type SidebarLiveFacts = {
   failedIds: ReadonlySet<string>;
 };
 
-const scheduledRunSchema = z.object({ openchamber: z.object({ kind: z.literal('scheduled') }) });
+const scheduledRunSchema = z.object({ ling: z.object({ kind: z.literal('scheduled') }) });
 
 type SessionRecordFacts = {
   work: 'open' | 'done' | null;

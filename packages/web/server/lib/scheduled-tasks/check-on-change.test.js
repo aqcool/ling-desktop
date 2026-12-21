@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createMessageQueueRuntime } from '../message-queue/runtime.js';
-import { createOpenChamberControlService } from '../openchamber-control/service.js';
+import { createLingControlService } from '../ling-control/service.js';
 import { createProjectConfigRuntime } from '../projects/project-config.js';
 import { CHATS_SCOPE_PUBLIC_ID, createChatsScope } from './chats-scope.js';
 import { createScheduledTasksRuntime } from './runtime.js';
@@ -55,7 +55,7 @@ const startServer = async () => {
     scheduledTasksRuntime: scheduler,
     chatsScope,
   });
-  const control = createOpenChamberControlService({ scheduledTaskService: service });
+  const control = createLingControlService({ scheduledTaskService: service });
   const server = {
     /** The agent tool's call from the session that lives in a chat folder. */
     tool: (action, input) => control.execute(action, input, chatDirectory, { contextSessionId: SESSION }),
@@ -135,7 +135,7 @@ describe('a session scheduling itself', () => {
     await server.fire(task.id);
     expect(prompts()).toEqual([{
       text: 'Scheduled task "Disk watch":\n\nFree some space\n\nOutput of this task\'s check command:\n\n```\n95% full\n```',
-      metadata: { source: 'openchamber-schedule', schedule: { id: task.id, name: 'Disk watch' } },
+      metadata: { source: 'ling-schedule', schedule: { id: task.id, name: 'Disk watch' } },
     }]);
   });
 

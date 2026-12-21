@@ -1,5 +1,5 @@
 import React from 'react';
-import { GUEST_REQUEST_TIMEOUT_MS, OPENCHAMBER_SDK_API_VERSION, OPENCHAMBER_SDK_CHANNEL, type GuestItem, type HostMessage, type HostReadyContext } from '@openchamber/sdk';
+import { GUEST_REQUEST_TIMEOUT_MS, LING_SDK_API_VERSION, LING_SDK_CHANNEL, type GuestItem, type HostMessage, type HostReadyContext } from '@ling/sdk';
 
 import { useMobileAppActions } from '@/apps/mobileAppContext';
 import { useChatColumnIdentity } from '@/components/chat/chatColumnSession';
@@ -21,7 +21,7 @@ import { answerMachineGuest } from '@/lib/guests/machine-bridge';
 import { allowMachineGuestChat, MACHINE_FRAME_PRESS_CHECK, machineFrameMessageSchema, machineFramePressReplySchema, machineGuestChatRequest } from '@/lib/guests/machine-client';
 import { machineGuestOfMode } from '@/lib/guests/machine-store';
 import { machinePathOf, nodeDirectoryKey } from '@/lib/locations/location';
-import { subscribeOpenchamberEvents } from '@/lib/openchamberEvents';
+import { subscribeLingEvents } from '@/lib/lingEvents';
 import { getRuntimeKey, subscribeRuntimeEndpointWillChange } from '@/lib/runtime-switch';
 import { machinePluginMode, pluginIdFromMode } from '@/lib/surfaces/modes';
 
@@ -233,9 +233,9 @@ export const useMachineGuestFrame = ({ nodeId, guestId, invocation, page, isolat
       }).then((reply) => { if (reply) post(reply); });
     };
     window.addEventListener('message', onMessage);
-    const stopEvents = subscribeOpenchamberEvents((event) => {
+    const stopEvents = subscribeLingEvents((event) => {
       if (event.type !== 'node-guest-service-event' || event.nodeId !== nodeId || event.guestId !== guestId) return;
-      post({ channel: OPENCHAMBER_SDK_CHANNEL, v: OPENCHAMBER_SDK_API_VERSION, type: 'service-event', payload: { topic: event.topic, data: event.data } });
+      post({ channel: LING_SDK_CHANNEL, v: LING_SDK_API_VERSION, type: 'service-event', payload: { topic: event.topic, data: event.data } });
     });
     const stopRuntime = subscribeRuntimeEndpointWillChange(({ runtimeKey, previousRuntimeKey }) => {
       if (runtimeKey !== previousRuntimeKey) close();

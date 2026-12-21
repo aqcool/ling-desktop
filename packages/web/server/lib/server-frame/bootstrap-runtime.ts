@@ -19,11 +19,11 @@ import type { Application, ExpressFactory } from '../shared/http-contracts.js';
 import type { createAgentToolRuntime } from '../agent-tool/runtime.js';
 import type { createLimitFailoverRuntime } from '../limit-failover/runtime.js';
 import type { registerNotificationRoutes } from '../notifications/routes.js';
-import type { OpenChamberRouteDependencies, registerOpenChamberRoutes } from '../self-update/openchamber-routes.js';
+import type { LingRouteDependencies, registerLingRoutes } from '../self-update/ling-routes.js';
 import type { SayTtsCapability } from '../tts/capability-runtime.js';
 import type { createUiAuth } from '../ui-auth/ui-auth.js';
 import { registerAccountLoginRoutes } from '../ui-auth/account-login.js';
-import type { AccountLogin } from '../openchamber-account/server.js';
+import type { AccountLogin } from '../ling-account/server.js';
 
 type AgentTool = Pick<ReturnType<typeof createAgentToolRuntime>, 'authorizeRequest' | 'registerRoutes'>;
 type Notifications = Parameters<typeof registerNotificationRoutes>[1];
@@ -39,7 +39,7 @@ interface BootstrapDependencies {
   registerAuthAndAccessRoutes: typeof registerAuthAndAccessRoutes;
   registerTtsRoutes: (app: Application, dependencies: SayTtsDependencies) => void;
   registerNotificationRoutes: typeof registerNotificationRoutes;
-  registerOpenChamberRoutes: typeof registerOpenChamberRoutes;
+  registerLingRoutes: typeof registerLingRoutes;
   registerAgentToolRoutes?: (app: Application, dependencies: { express: ExpressFactory; agentToolRuntime: AgentTool }) => void;
   express: ExpressFactory;
 }
@@ -50,8 +50,8 @@ type BaseRoutesOptions =
   & Pick<AuthAndAccessDependencies, 'clientRevoker' | 'verifyAccountGrant'>
   & Required<Omit<CommonRequestDependencies, 'express' | 'authenticateBearerToken'>>
   & Required<Omit<Notifications, 'uiAuthController' | keyof SessionSnapshots>>
-  & Required<Omit<OpenChamberRouteDependencies, 'desktopUpdater'>>
-  & { desktopUpdater: OpenChamberRouteDependencies['desktopUpdater'] }
+  & Required<Omit<LingRouteDependencies, 'desktopUpdater'>>
+  & { desktopUpdater: LingRouteDependencies['desktopUpdater'] }
   & SayTtsDependencies
   & {
     uiPassword: string | null;
@@ -78,7 +78,7 @@ export const createBootstrapRuntime = (dependencies: BootstrapDependencies) => {
     registerAuthAndAccessRoutes,
     registerTtsRoutes,
     registerNotificationRoutes,
-    registerOpenChamberRoutes,
+    registerLingRoutes,
     registerAgentToolRoutes = () => {},
     express,
   } = dependencies;
@@ -86,7 +86,7 @@ export const createBootstrapRuntime = (dependencies: BootstrapDependencies) => {
   const setupBaseRoutes = (app: Application, options: BaseRoutesOptions) => {
     const {
       process,
-      openchamberVersion,
+      lingVersion,
       runtimeName,
       serverStartedAt,
       containerInstanceId,
@@ -139,7 +139,7 @@ export const createBootstrapRuntime = (dependencies: BootstrapDependencies) => {
       path,
       server,
       cliEntry,
-      openchamberDataDir,
+      lingDataDir,
       modelsDevApiUrl,
       modelsMetadataCacheTtl,
       fetchFreeZenModels,
@@ -173,7 +173,7 @@ export const createBootstrapRuntime = (dependencies: BootstrapDependencies) => {
 
     registerServerStatusRoutes(app, {
       process,
-      openchamberVersion,
+      lingVersion,
       runtimeName,
       serverStartedAt,
       containerInstanceId,
@@ -279,14 +279,14 @@ export const createBootstrapRuntime = (dependencies: BootstrapDependencies) => {
       isLocalOnlyPushRequest,
     });
 
-    registerOpenChamberRoutes(app, {
+    registerLingRoutes(app, {
       fs,
       os,
       path,
       process,
       server,
       cliEntry,
-      openchamberDataDir,
+      lingDataDir,
       modelsDevApiUrl,
       modelsMetadataCacheTtl,
       readSettingsFromDiskMigrated,

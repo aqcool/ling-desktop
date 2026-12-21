@@ -1,4 +1,4 @@
-/** Connection recovery text for OpenChamber and OpenCode outages. */
+/** Connection recovery text for Ling and OpenCode outages. */
 export const connectionUnavailableI18n = {
   en: {
     'connection.unavailable.keepWriting': 'You can keep reading and writing.',

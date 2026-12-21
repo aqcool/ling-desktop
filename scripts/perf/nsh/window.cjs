@@ -5,14 +5,14 @@ const { Socket } = require('node:net')
 const { createInterface } = require('node:readline')
 
 const channel = new Socket({ fd: 3, readable: true, writable: true })
-const profile = process.env.OPENCHAMBER_DESKTOP_USER_DATA_DIR
+const profile = process.env.LING_DESKTOP_USER_DATA_DIR
 app.setPath('userData', profile)
 app.setPath('sessionData', profile)
 app.setAppLogsPath(join(profile, 'logs'))
 app.setPath('crashDumps', join(profile, 'dumps'))
 app.commandLine.appendSwitch('disable-background-networking')
 app.commandLine.appendSwitch('host-resolver-rules', 'MAP * ~NOTFOUND, EXCLUDE 127.0.0.1')
-protocol.registerSchemesAsPrivileged([{ scheme: 'openchamber-ui', privileges: {
+protocol.registerSchemesAsPrivileged([{ scheme: 'ling-ui', privileges: {
   standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true,
 } }])
 const types = { js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', html: 'text/html', json: 'application/json',
@@ -25,20 +25,20 @@ let reads = 0
 let nodesRead = 0
 const allowed = (request, port) => {
   const url = new URL(request.url)
-  if (url.protocol === 'openchamber-ui:') return url.host === 'app'
+  if (url.protocol === 'ling-ui:') return url.host === 'app'
   if (url.host !== `127.0.0.1:${port}`) return false
   const path = url.pathname
-  if (url.protocol === 'ws:') return /^\/api\/(?:global\/event|openchamber\/events|ui)\/ws$/.test(path)
+  if (url.protocol === 'ws:') return /^\/api\/(?:global\/event|ling\/events|ui)\/ws$/.test(path)
   if (url.protocol !== 'http:') return false
   if (request.method === 'OPTIONS') return true
   if (request.method === 'GET' && path === '/auth/session') return true
-  if (request.method === 'GET' && ['/api/session-folders', '/api/fs/home', '/api/openchamber/session-index/children'].includes(path)) return true
-  if (request.method === 'GET') return /^\/(?:health|auth\/status|api\/(?:api\/)?(?:health|global|session|sessions|project|projects|config|settings|provider|agent|command|permission|question|event|vcs|path|bootstrap|worktree|location|openchamber\/(?:nodes|sessions|events|settings|bootstrap|session-folders|session-tabs|projects|status|session-drafts)|runtime|version|themes|workflows|pr-watch|extension-waits|auth))(?:\/|$)/.test(path)
+  if (request.method === 'GET' && ['/api/session-folders', '/api/fs/home', '/api/ling/session-index/children'].includes(path)) return true
+  if (request.method === 'GET') return /^\/(?:health|auth\/status|api\/(?:api\/)?(?:health|global|session|sessions|project|projects|config|settings|provider|agent|command|permission|question|event|vcs|path|bootstrap|worktree|location|ling\/(?:nodes|sessions|events|settings|bootstrap|session-folders|session-tabs|projects|status|session-drafts)|runtime|version|themes|workflows|pr-watch|extension-waits|auth))(?:\/|$)/.test(path)
   if (request.method !== 'POST') return false
   if (/^\/(?:auth\/(?:url-token|ws-token)|api\/(?:auth\/(?:url-token|ws-token)|global\/event\/ws-token|sessions\/[^/]+\/view))$/.test(path)) return true
-  if (path !== '/api/openchamber/control') return false
+  if (path !== '/api/ling/control') return false
   const action = JSON.parse(Buffer.concat(request.uploadData.map(part => part.bytes)).toString()).action
-  if (!['lead.overview', 'lead.poolDetails', 'lead.readBrief'].includes(action)) return false
+  if (!['lead.overview', 'lead.squadDetails', 'lead.readBrief'].includes(action)) return false
   reads++
   return true
 }
@@ -61,7 +61,7 @@ async function boot({ port, token, storage, dist, machines, bounds }) {
     if (cancel) blocked++
     answer({ cancel })
   })
-  protocol.handle('openchamber-ui', async request => {
+  protocol.handle('ling-ui', async request => {
     const path = new URL(request.url).pathname
     if (path === '/seed') return new Response('<!doctype html><title>NSH</title>', { headers: { 'Content-Type': 'text/html' } })
     const file = resolve(dist, `.${path === '/' ? '/index.html' : path}`)
@@ -70,39 +70,39 @@ async function boot({ port, token, storage, dist, machines, bounds }) {
       return new Response(await readFile(file), { headers: { 'Content-Type': types[file.split('.').at(-1)] || 'application/octet-stream' } })
     } catch { return new Response('', { status: 404 }) }
   })
-  ipcMain.on('openchamber:read-runtime-config', event => { event.returnValue = config })
-  ipcMain.on('openchamber:take-boot-session-status', event => { event.returnValue = null })
-  ipcMain.on('openchamber:take-safe-start', event => { event.returnValue = false })
-  ipcMain.handle('openchamber:invoke', () => null)
+  ipcMain.on('ling:read-runtime-config', event => { event.returnValue = config })
+  ipcMain.on('ling:take-boot-session-status', event => { event.returnValue = null })
+  ipcMain.on('ling:take-safe-start', event => { event.returnValue = false })
+  ipcMain.handle('ling:invoke', () => null)
   win = new BrowserWindow({ width: bounds?.width || 1280, height: bounds?.height || 820, show: false, focusable: false, webPreferences: {
     backgroundThrottling: false,
     preload: join(__dirname, 'preload.cjs'), contextIsolation: true, sandbox: true, nodeIntegration: false,
-    additionalArguments: [`--openchamber-local-origin=${origin}`, `--openchamber-api-base-url=${origin}`,
-      `--openchamber-home=${process.env.HOME}`, '--openchamber-tray-enabled=0'],
+    additionalArguments: [`--ling-local-origin=${origin}`, `--ling-api-base-url=${origin}`,
+      `--ling-home=${process.env.HOME}`, '--ling-tray-enabled=0'],
   } })
   win.setContentProtection(true)
   const wc = win.webContents
   wc.setWindowOpenHandler(() => ({ action: 'deny' }))
   wc.on('will-navigate', event => event.preventDefault())
   wc.on('will-attach-webview', event => event.preventDefault())
-  await win.loadURL('openchamber-ui://app/seed')
-  await wc.executeJavaScript(`for(const [k,v] of Object.entries(${JSON.stringify(storage)})) localStorage.setItem(k,v);localStorage.setItem('openchamber_sync_perf','1')`)
+  await win.loadURL('ling-ui://app/seed')
+  await wc.executeJavaScript(`for(const [k,v] of Object.entries(${JSON.stringify(storage)})) localStorage.setItem(k,v);localStorage.setItem('ling_sync_perf','1')`)
   wc.debugger.attach('1.3')
   const nodes = machines.map(({ id, name }) => ({ id, name, serverId: id, source: 'desktop', routes: [], auto: false,
     addedAt: new Date(0).toISOString(), lastSeenAt: null, last: null, reach: 'unreachable', route: null,
     error: null, slots: null, projects: null, checkedAt: null }))
   await wc.debugger.sendCommand('Page.enable')
   await wc.debugger.sendCommand('Page.addScriptToEvaluateOnNewDocument', { source: `{
-    window.__OPENCHAMBER_DESKTOP_BOOT_OUTCOME__ = ${JSON.stringify(config.bootOutcome)};
+    window.__LING_DESKTOP_BOOT_OUTCOME__ = ${JSON.stringify(config.bootOutcome)};
     const original = window.fetch;
     window.fetch = function(input, init) {
       const url = new URL(input.url ?? input, location.href);
-      if(url.origin === ${JSON.stringify(origin)} && url.pathname === '/api/openchamber/nodes' && (init?.method ?? input.method ?? 'GET') === 'GET'){
+      if(url.origin === ${JSON.stringify(origin)} && url.pathname === '/api/ling/nodes' && (init?.method ?? input.method ?? 'GET') === 'GET'){
         window.__nshNodesRead = true;
         return Promise.resolve(Response.json(${JSON.stringify({ nodes })}));
       }
       const response = original.call(this,input,init)
-      if (url.origin === ${JSON.stringify(origin)} && url.pathname === '/api/openchamber/session-index/children') {
+      if (url.origin === ${JSON.stringify(origin)} && url.pathname === '/api/ling/session-index/children') {
         response.then(r => r.ok ? r.clone().json() : null).then(body => {
           if (body?.children) window.__nshChildren = body.children
         }).catch(()=>{})
@@ -117,7 +117,7 @@ async function boot({ port, token, storage, dist, machines, bounds }) {
       }) }
     }
   }` })
-  await win.loadURL('openchamber-ui://app/')
+  await win.loadURL('ling-ui://app/')
   await command('focus')
   const display = screen.getDisplayMatching(win.getBounds())
   return { renderer: wc.getOSProcessId(), packaged: app.isPackaged, hz: display.displayFrequency, scale: display.scaleFactor, size: win.getContentSize() }

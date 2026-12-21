@@ -10,7 +10,7 @@ import {
   type NotificationsAccountData,
   type NotificationsProbeData,
   type NotificationsProviderResult,
-} from '@openchamber/sdk';
+} from '@ling/sdk';
 
 const port = Number(process.env.OPENCHAMBER_SERVICE_PORT);
 const serviceToken = process.env.OPENCHAMBER_SERVICE_TOKEN ?? '';
@@ -37,7 +37,7 @@ const readBody = (req: http.IncomingMessage): Promise<string> => new Promise((re
 type Failure = Extract<NotificationsProviderResult, { ok: false }>;
 
 const failure = (message: string, status?: number): Failure => {
-  // OpenChamber rejects an error message over this cap as "not a notifications
+  // Ling rejects an error message over this cap as "not a notifications
   // answer", which hides the real failure, so every message is bounded here, at
   // the one place a failure is built, including the relayed exception text.
   const error: Failure['error'] = { message: message.slice(0, NOTIFICATIONS_PROVIDER_ERROR_MESSAGE_MAX) || 'Unexpected failure' };
@@ -57,7 +57,7 @@ const relay = async (handle: string, request: Parameters<typeof outbound.request
   try {
     return await outbound.request(handle, request);
   } catch (error) {
-    if (error instanceof NotificationsOutboundError) throw new RelayFailure(`OpenChamber refused the request: ${error.message}`);
+    if (error instanceof NotificationsOutboundError) throw new RelayFailure(`Ling refused the request: ${error.message}`);
     throw new RelayFailure(error instanceof Error ? error.message : String(error));
   }
 };
@@ -121,7 +121,7 @@ const server = http.createServer((req, res) => {
           json(res, 200, await whoami(session.handle));
           return;
         }
-        // SAFETY: on `notify` OpenChamber puts the notification under `input.notification`
+        // SAFETY: on `notify` Ling puts the notification under `input.notification`
         // (`notificationsProviderSchemasV1.input.notify`); the service reads it under that shape.
         const { notification } = input as { notification?: GuestNotification };
         if (!notification) {

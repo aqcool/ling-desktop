@@ -11,11 +11,11 @@ import { installElectronScript } from './install-electron-script.mjs';
 const stand = (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'oc-install-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-  const built = path.join(dir, 'build', 'OpenChamber.app');
-  const installed = path.join(dir, 'Applications', 'OpenChamber.app');
+  const built = path.join(dir, 'build', 'Ling.app');
+  const installed = path.join(dir, 'Applications', 'Ling.app');
   for (const bundle of [built, installed]) {
     fs.mkdirSync(path.join(bundle, 'Contents', 'MacOS'), { recursive: true });
-    fs.writeFileSync(path.join(bundle, 'Contents', 'MacOS', 'OpenChamber'), '#!/bin/sh\n', { mode: 0o755 });
+    fs.writeFileSync(path.join(bundle, 'Contents', 'MacOS', 'Ling'), '#!/bin/sh\n', { mode: 0o755 });
   }
   fs.writeFileSync(path.join(built, 'version'), 'new');
   fs.writeFileSync(path.join(installed, 'version'), 'old');
@@ -71,7 +71,7 @@ test('an earlier install that left no app in place gets the previous app back be
   const paths = stand(t);
   fs.renameSync(paths.installed, `${paths.installed}.previous`);
   fs.mkdirSync(path.join(`${paths.installed}.new`, 'Contents'), { recursive: true });
-  const result = install({ ...paths, built: path.join(paths.dir, 'missing', 'OpenChamber.app') });
+  const result = install({ ...paths, built: path.join(paths.dir, 'missing', 'Ling.app') });
   assert.notEqual(result.status, 0);
   assert.equal(fs.readFileSync(path.join(paths.installed, 'version'), 'utf8'), 'old');
   assert.equal(fs.existsSync(`${paths.installed}.previous`), false);
@@ -80,7 +80,7 @@ test('an earlier install that left no app in place gets the previous app back be
 
 test('a build that cannot be copied leaves the installed app unchanged', { skip: process.platform !== 'darwin' }, (t) => {
   const paths = stand(t);
-  const result = install({ ...paths, built: path.join(paths.dir, 'missing', 'OpenChamber.app') });
+  const result = install({ ...paths, built: path.join(paths.dir, 'missing', 'Ling.app') });
   assert.notEqual(result.status, 0);
   assert.equal(fs.readFileSync(path.join(paths.installed, 'version'), 'utf8'), 'old');
   assert.equal(fs.existsSync(paths.opened), true);
@@ -110,7 +110,7 @@ const hasCompiler = process.platform === 'darwin' && spawnSync('cc', ['--version
 
 test('a running app from the installed path is asked to quit without installing an update, then replaced', { skip: !hasCompiler }, (t) => {
   const paths = stand(t);
-  const executable = path.join(paths.installed, 'Contents', 'MacOS', 'OpenChamber');
+  const executable = path.join(paths.installed, 'Contents', 'MacOS', 'Ling');
   fs.mkdirSync(path.dirname(executable), { recursive: true });
   const source = path.join(paths.dir, 'app.c');
   fs.writeFileSync(source, '#include <unistd.h>\nint main(void) { for (;;) pause(); }\n');
@@ -126,7 +126,7 @@ test('a running app from the installed path is asked to quit without installing 
 
 test('an app started from a terminal is found and stopped too', { skip: !hasCompiler, timeout: 60_000 }, async (t) => {
   const paths = stand(t);
-  const executable = path.join(paths.installed, 'Contents', 'MacOS', 'OpenChamber');
+  const executable = path.join(paths.installed, 'Contents', 'MacOS', 'Ling');
   fs.mkdirSync(path.dirname(executable), { recursive: true });
   const source = path.join(paths.dir, 'app.c');
   fs.writeFileSync(source, '#include <unistd.h>\nint main(void) { for (;;) pause(); }\n');
@@ -145,7 +145,7 @@ test('an install that stopped before the new app opened gives the previous app b
   fs.writeFileSync(path.join(paths.dir, 'install.state'), 'swapping\n');
   fs.cpSync(paths.installed, `${paths.installed}.previous`, { recursive: true });
   fs.writeFileSync(path.join(paths.installed, 'version'), 'unconfirmed');
-  const result = install({ ...paths, built: path.join(paths.dir, 'missing', 'OpenChamber.app') });
+  const result = install({ ...paths, built: path.join(paths.dir, 'missing', 'Ling.app') });
   assert.notEqual(result.status, 0);
   assert.equal(fs.readFileSync(path.join(paths.installed, 'version'), 'utf8'), 'old');
   assert.equal(fs.existsSync(`${paths.installed}.previous`), false);
@@ -192,7 +192,7 @@ test('a finished install whose cleanup failed is not undone by the next run', { 
   fs.writeFileSync(path.join(paths.installed, 'version'), 'installed');
   fs.writeFileSync(path.join(paths.dir, 'install.state'), 'done\n');
   fs.mkdirSync(path.join(`${paths.installed}.discard-123`, 'stuck'), { recursive: true });
-  const result = install({ ...paths, built: path.join(paths.dir, 'missing', 'OpenChamber.app') });
+  const result = install({ ...paths, built: path.join(paths.dir, 'missing', 'Ling.app') });
   assert.notEqual(result.status, 0);
   assert.equal(fs.readFileSync(path.join(paths.installed, 'version'), 'utf8'), 'installed');
   assert.equal(fs.existsSync(`${paths.installed}.previous`), false);
@@ -212,7 +212,7 @@ test('a missing state keeps the previous app instead of discarding it', { skip: 
   const paths = stand(t);
   fs.cpSync(paths.installed, `${paths.installed}.previous`, { recursive: true });
   fs.writeFileSync(path.join(paths.installed, 'version'), 'unconfirmed');
-  const result = install({ ...paths, built: path.join(paths.dir, 'missing', 'OpenChamber.app') });
+  const result = install({ ...paths, built: path.join(paths.dir, 'missing', 'Ling.app') });
   assert.notEqual(result.status, 0);
   assert.equal(fs.readFileSync(path.join(paths.installed, 'version'), 'utf8'), 'old');
 });

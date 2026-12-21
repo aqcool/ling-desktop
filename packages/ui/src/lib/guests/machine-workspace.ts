@@ -1,4 +1,4 @@
-import type { GuestSessionRecord, GuestWorkspaceQuery, GuestWorkspaceSnapshot, GuestWorktree } from '@openchamber/sdk';
+import type { GuestSessionRecord, GuestWorkspaceQuery, GuestWorkspaceSnapshot, GuestWorktree } from '@ling/sdk';
 
 import { machinePathOf, nodeIdOfLocation } from '@/lib/locations/location';
 import { isNodeUnreachable, machineProjectOfSession, useNodesStore } from '@/lib/locations/nodes-store';

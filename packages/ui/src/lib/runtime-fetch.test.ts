@@ -74,9 +74,9 @@ test('absolute runtime asset reads carry auth while external asset reads stay an
 
 for (const [status, body, message] of [
   [404, null, 'This OpenCode server cannot guarantee a conversation-only rewind'],
-  [409, { code: 'openchamber:staged-file-revert' }, 'A file rewind is already staged'],
+  [409, { code: 'ling:staged-file-revert' }, 'A file rewind is already staged'],
   [409, { code: 'other-conflict' }, 'Conversation rewind failed (409)'],
-  [500, { code: 'openchamber:staged-file-revert' }, 'Conversation rewind failed (500)'],
+  [500, { code: 'ling:staged-file-revert' }, 'Conversation rewind failed (500)'],
 ] as const) test(`conversation-only rewind handles ${status}: ${message}`, async () => {
   const previous = getRuntimeUrlResolver();
   const calls: { path: string; directory: string | undefined; body: string }[] = [];
@@ -169,10 +169,10 @@ describe('buildRuntimeFetchUrl', () => {
       configureRuntimeUrlResolver({ apiBaseUrl: 'https://api.example' });
       Object.defineProperty(globalThis, 'window', {
         configurable: true,
-        value: { location: { origin: 'openchamber-ui://app', href: 'openchamber-ui://app/index.html' } },
+        value: { location: { origin: 'ling-ui://app', href: 'ling-ui://app/index.html' } },
       });
 
-      expect(buildRuntimeFetchUrl('openchamber-ui://app/api/config/settings')).toBe('https://api.example/api/config/settings');
+      expect(buildRuntimeFetchUrl('ling-ui://app/api/config/settings')).toBe('https://api.example/api/config/settings');
       expect(buildRuntimeFetchUrl('https://external.example/api/config/settings')).toBe('https://external.example/api/config/settings');
     } finally {
       setRuntimeUrlResolver(previous);
@@ -187,7 +187,7 @@ describe('addRuntimeProxyHeaders', () => {
   test('bypasses the ngrok browser interstitial for official ngrok hosts', () => {
     const headers = addRuntimeProxyHeaders('https://demo.ngrok-free.app/health', new Headers());
 
-    expect(headers.get('ngrok-skip-browser-warning')).toBe('openchamber');
+    expect(headers.get('ngrok-skip-browser-warning')).toBe('ling');
   });
 
   test('does not add proxy headers to non-ngrok or lookalike hosts', () => {
@@ -209,7 +209,7 @@ describe('runtimeFetch transport contract', () => {
 
       await runtimeFetch('/health');
 
-      expect(capturedHeaders.get('ngrok-skip-browser-warning')).toBe('openchamber');
+      expect(capturedHeaders.get('ngrok-skip-browser-warning')).toBe('ling');
     } finally {
       setRuntimeUrlResolver(previous);
       globalThis.fetch = originalFetch;

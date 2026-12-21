@@ -35,7 +35,7 @@ export const createTrackerItemClicks = ({
     } else if (process.platform === 'darwin') {
       app.focus({ steal: true });
     }
-    if (isMainWindowReady()) emitToWindow(main, 'openchamber:tracker-item-waiting');
+    if (isMainWindowReady()) emitToWindow(main, 'ling:tracker-item-waiting');
   };
 
   return {

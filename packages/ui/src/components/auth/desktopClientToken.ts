@@ -6,7 +6,7 @@ import { getRuntimeApiBaseUrl, getRuntimeKey, switchRuntimeEndpoint } from '@/li
 import { desktopHostsGet, desktopHostsSet, getDesktopHostApiUrl, normalizeHostUrl } from '@/lib/desktopHosts';
 import { runtimeIdentityMatches, type RuntimeIdentity } from './sessionAuthGateState';
 
-const CLIENT_TOKEN_RENEWED_EVENT = 'openchamber:client-token-renewed';
+const CLIENT_TOKEN_RENEWED_EVENT = 'ling:client-token-renewed';
 
 const renewedClientTokenSchema = z.object({
   apiBaseUrl: z.string(),

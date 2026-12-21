@@ -1,9 +1,9 @@
 # Small Model
 
-Background LLM calls for OpenChamber's own features — session titles, goal
+Background LLM calls for ling's own features — session titles, goal
 distillation, session assist, the changes walkthrough, the dictation
 correction pass. Every call goes to the
-running OpenCode through `POST /api/experimental/generate/text`; OpenChamber never talks to a
+running OpenCode through `POST /api/experimental/generate/text`; ling never talks to a
 provider directly and never handles a provider credential.
 
 ## Security boundary
@@ -105,7 +105,7 @@ Five things are decided here, in order:
 1. An explicit `model` on the request (`provider/model`), with the thinking
    level the caller names beside it (`variant` for `generateSmallModelText`,
    `overrideVariant` for `describeSmallModel`) — `source: 'request'`.
-2. OpenChamber's settings override (Settings → Sessions → Small Model): when
+2. ling's settings override (Settings → Sessions → Small Model): when
    `smallModelUseDefault` is `false`, `smallModelOverride` wins and
    `smallModelVariant` names the thinking level beside it —
    `source: 'settings'`.
@@ -125,7 +125,7 @@ Five things are decided here, in order:
    on to another model then; one it does not list yet (a plugin model still
    loading) is kept. Like the settings override, it is a choice the
    user made on purpose, so it may leave the caller's provider.
-   While a session title model is picked in OpenChamber, that agent carries the
+   While a session title model is picked in ling, that agent carries the
    pick (*Session title model*), so this step reads the model from the user's
    own config documents (`GET /api/config`) instead.
 4. The small model of the caller's provider (`preferredProviderID`: the
@@ -193,7 +193,7 @@ rename follows *Model resolution*.
 ### Why the pick goes into the managed config and not the user's config
 
 The user's `opencode.json` is shared with their own OpenCode CLI and TUI, and an
-OpenChamber setting must not change those. An OpenCode without the managed
+ling setting must not change those. An OpenCode without the managed
 config (an external one, or one started with the user's own `OPENCODE_CONFIG`)
 keeps its own title model, and the Settings row says so. An agent transform in
 the title plugin would lose to a title model in the user's global config,
@@ -222,7 +222,7 @@ discovery gap is not evidence against the choice. When the catalog knows the
 model, the variant must be listed; a missing or malformed variant list counts as
 no levels. A variant the model does not list is dropped and the call runs at the
 model default, the same rule session defaults apply
-(`../openchamber-sessions/routes.js`, `resolveVariant`).
+(`../ling-sessions/routes.js`, `resolveVariant`).
 
 `smallModelVariant` is a sibling of `smallModelOverride`. A
 `provider/model#variant` string would look like part of the model id to a build

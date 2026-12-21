@@ -31,7 +31,7 @@ it('keeps all three services in one file and closes their connections independen
     pools.close();
     watch.close();
   }
-  expect(readdirSync(directory).filter(name => !name.startsWith('openchamber.sqlite-'))).toEqual(['openchamber.sqlite']);
+  expect(readdirSync(directory).filter(name => !name.startsWith('ling.sqlite-'))).toEqual(['ling.sqlite']);
 });
 
 it('rolls back failed imports, keeps the event cursor and never replays retained stores', () => {
@@ -50,7 +50,7 @@ it('rolls back failed imports, keeps the event cursor and never replays retained
   const path = join(directory, 'pools.sqlite');
   writeFileSync(path, 'invalid database');
   expect(() => openOrchestrator(directory)).toThrow();
-  const failed = open(join(directory, 'openchamber.sqlite'));
+  const failed = open(join(directory, 'ling.sqlite'));
   expect(failed.get('PRAGMA user_version').user_version).toBe(0);
   expect(failed.all('SELECT name FROM sqlite_master')).toEqual([]);
   failed.close();

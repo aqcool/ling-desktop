@@ -89,12 +89,12 @@ async function assertPageFits(client, url) {
 
 let chrome;
 try {
-  chrome = resolveChrome(process.env.OPENCHAMBER_TEST_CHROME);
+  chrome = resolveChrome(process.env.LING_TEST_CHROME);
 } catch (error) {
-  if (process.env.OPENCHAMBER_TEST_CHROME) throw error;
+  if (process.env.LING_TEST_CHROME) throw error;
 }
 test('bordered pictures and a bare embedded frame stay inside the frame; a wide page still scrolls', {
-  skip: !chrome && 'Set OPENCHAMBER_TEST_CHROME to run the browser regression', timeout: 120_000,
+  skip: !chrome && 'Set LING_TEST_CHROME to run the browser regression', timeout: 120_000,
 }, async () => {
   const fixture = await createPageFitFixture();
   let browser;

@@ -6,7 +6,7 @@ import type { Request, Response, NextFunction, RequestHandler } from '../shared/
 import { admitLoginAttempt, clearRateLimit, disposeLoginRateLimit, recordFailedAttempt, startRateLimitCleanup } from './login-rate-limit.js';
 import type { BearerRequest, ClientInput, CreatedClient, RemoteClient } from '../client-auth/contracts.js';
 import type { PasskeyAccount, PasskeyOptions } from './ui-passkeys.js';
-import type { AccountLogin } from '../openchamber-account/server.js';
+import type { AccountLogin } from '../ling-account/server.js';
 import { checkAccountClaims, lockedAccountLogin, endedSessionCookies, markBrowserRemoved, sessionClaimsOf, type AccountSessionVerdict, type SessionAccount } from './account-session.js';
 import { answerPendingAccountAccess, rememberRequestAccount, rememberRequestClient, requestAccountOf } from '../client-auth/client-connections.js';
 import { hasRelayProvenance } from '../relay/provenance.js';
@@ -89,9 +89,9 @@ export const readSessionTtlMs = (raw: string | undefined, unitMs: number, fallba
   return Number.isFinite(value) && value > 0 ? Math.round(value * unitMs) : fallbackMs;
 };
 
-const SESSION_TTL_MS = readSessionTtlMs(process.env.OPENCHAMBER_UI_SESSION_TTL_HOURS, HOUR_MS, 12 * HOUR_MS);
+const SESSION_TTL_MS = readSessionTtlMs(process.env.LING_UI_SESSION_TTL_HOURS, HOUR_MS, 12 * HOUR_MS);
 const TRUSTED_DEVICE_SESSION_TTL_MS = readSessionTtlMs(
-  process.env.OPENCHAMBER_UI_TRUSTED_SESSION_TTL_DAYS,
+  process.env.LING_UI_TRUSTED_SESSION_TTL_DAYS,
   24 * HOUR_MS,
   7 * 24 * HOUR_MS,
 );
@@ -194,10 +194,10 @@ const normalizePassword = (candidate: UiAuthOptions['password']) => {
 
 const isTrustedDeviceRequest = (value: AuthInput['trustDevice']) => value === true;
 
-const OPENCHAMBER_DATA_DIR = process.env.OPENCHAMBER_DATA_DIR
-  ? path.resolve(process.env.OPENCHAMBER_DATA_DIR)
-  : path.join(os.homedir(), '.config', 'openchamber');
-const JWT_SECRET_FILE = path.join(OPENCHAMBER_DATA_DIR, 'jwt-secret');
+const LING_DATA_DIR = process.env.LING_DATA_DIR
+  ? path.resolve(process.env.LING_DATA_DIR)
+  : path.join(os.homedir(), '.config', 'ling');
+const JWT_SECRET_FILE = path.join(LING_DATA_DIR, 'jwt-secret');
 
 function getOrCreateJwtSecret() {
   const envSecret = process.env.OPENCODE_JWT_SECRET;
@@ -215,7 +215,7 @@ function getOrCreateJwtSecret() {
 
   const secret = crypto.randomBytes(32).toString('hex');
   try {
-    fs.mkdirSync(OPENCHAMBER_DATA_DIR, { recursive: true });
+    fs.mkdirSync(LING_DATA_DIR, { recursive: true });
     fs.writeFileSync(JWT_SECRET_FILE, secret, { mode: 0o600 });
     console.log('[JWT] Generated and persisted new secret to', JWT_SECRET_FILE);
   } catch (e) {
@@ -232,7 +232,7 @@ function persistJwtSecret(secret: string) {
     throw error;
   }
 
-  fs.mkdirSync(OPENCHAMBER_DATA_DIR, { recursive: true });
+  fs.mkdirSync(LING_DATA_DIR, { recursive: true });
   fs.writeFileSync(JWT_SECRET_FILE, secret, { mode: 0o600 });
   return new TextEncoder().encode(secret);
 }

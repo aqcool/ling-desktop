@@ -93,7 +93,7 @@ functions.
   without reopening the prompt.
 - Hooks run unconditionally in the order shown in `FilesView`, including mode
   defaults before pending navigation.
-- State, refs, effect dependencies, editor keys and lazy preview lifetimes
+- State, refs, effect triggers, editor keys and lazy preview lifetimes
   survive the split unchanged.
 - The content area shows only the loaded file. A tab switch or close selects
   the next file one render before its load starts, so until the loaded path

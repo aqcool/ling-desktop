@@ -14,7 +14,7 @@ import { insecureHttpGate, requestedInstance } from './request-instance.js';
 import { MUTATION_ROUTES } from './mutation-routes.js';
 import { assertMutationContextObject } from './binding-input.js';
 import { withStatusTimeout } from './status-timeout.js';
-import type { SourceControlJson } from '@openchamber/sdk';
+import type { SourceControlJson } from '@ling/sdk';
 import type { Query, QueryValue, Request, RequestHandler, Response, Router } from '../shared/http-contracts.js';
 import type { AccountIdentity, ProviderDescriptor, ProviderMutationContext, ProviderReadContext, ReadContextRequest } from './provider-contract.js';
 import type { createMutationExecutor } from './mutation-executor.js';

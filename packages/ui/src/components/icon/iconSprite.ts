@@ -1,7 +1,8 @@
+import { installIconMotion } from "./iconMotion"
 import { iconSpriteData } from "./sprite"
 import type { IconName } from "./icons"
 
-const SPRITE_ID = "openchamber-icon-sprite"
+const SPRITE_ID = "ling-icon-sprite"
 
 let spriteInjected = false
 
@@ -20,11 +21,15 @@ function ensureSpriteOnce() {
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg")
   svg.id = SPRITE_ID
   svg.setAttribute("aria-hidden", "true")
-  svg.style.display = "none"
+  svg.setAttribute("width", "0")
+  svg.setAttribute("height", "0")
+  svg.style.position = "absolute"
+  svg.style.pointerEvents = "none"
   svg.innerHTML = Object.entries(iconSpriteData)
     .map(([name, content]) => `<symbol id="oc-${name}" viewBox="0 0 24 24">${content}</symbol>`)
     .join("")
   body.insertBefore(svg, body.firstChild)
+  installIconMotion()
   spriteInjected = true
 }
 

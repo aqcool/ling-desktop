@@ -33,11 +33,11 @@ describe('a refused account recipient', () => {
     reply = { status: 200, body: { ...group, recipients: [{ ...recipient, delivery: 'link', status: 'open', pin: '123456' }] } };
     const linked = await convertSharePageRecipientToLink('ses_1', 'call_1', 'r1');
     expect(linked.recipients[0]).toMatchObject({ delivery: 'link', status: 'open', pin: '123456' });
-    expect(requests[1]).toEqual({ path: '/api/openchamber/sessions/ses_1/share-pages/call_1/recipients/r1/contact', body: { action: 'use-link' } });
+    expect(requests[1]).toEqual({ path: '/api/ling/sessions/ses_1/share-pages/call_1/recipients/r1/contact', body: { action: 'use-link' } });
   });
 });
 
 test('a message draft goes out with the edited text', async () => {
   await sendSharePageMessage('ses_1', 'call_1', 'Sushi instead?');
-  expect(requests).toEqual([{ path: '/api/openchamber/sessions/ses_1/share-pages/call_1/send', body: { message: 'Sushi instead?' } }]);
+  expect(requests).toEqual([{ path: '/api/ling/sessions/ses_1/share-pages/call_1/send', body: { message: 'Sushi instead?' } }]);
 });

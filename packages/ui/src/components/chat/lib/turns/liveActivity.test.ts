@@ -48,20 +48,20 @@ function text(content: string): Part {
 test('an interrupted lead keeps pages and only drawn blocks between the original prompts', async () => {
     const check = await loadProgramCheck();
     const blocks = (value: string) => replyBlockFences(value, check);
-    const page = (id: string) => tool(id, 'openchamber_render', {
-        input: { parameters: { html: '<h1>Work in progress</h1>' } }, metadata: { openchamber: { ok: true } },
+    const page = (id: string) => tool(id, 'ling_render', {
+        input: { parameters: { html: '<h1>Work in progress</h1>' } }, metadata: { ling: { ok: true } },
     });
     const first = '```openui-lang\nroot = Stack([Text("one")])\n```';
     const second = '~~~openui-lang\nroot = Stack([Text("two")])\n~~~';
     const mixed = text(`private\n${first}\ninternal\n${second}\n\`\`\`\`md\n${first}\n\`\`\`\`\n> ${first.replaceAll('\n', '\n> ')}\n${first.slice(0, -3)}`);
     const step = assistant('shown', [page('a'), tool('other', 'shell'), mixed, page('b')], { finish: 'error', closedLocally: true });
     const wake: ChatMessageEntry = {
-        info: { role: 'synthetic', id: 'wake', sessionID: 'session', time: { created: 1 }, text: 'done', metadata: { source: 'openchamber-session' } },
+        info: { role: 'synthetic', id: 'wake', sessionID: 'session', time: { created: 1 }, text: 'done', metadata: { source: 'ling-session' } },
         parts: [],
     };
     const answer: ChatMessageEntry = {
         info: { role: 'synthetic', id: 'choice', sessionID: 'session', time: { created: 4 }, text: 'selected',
-            metadata: { openchamberUiBlockAnswer: { messageId: 'shown', block: 'key', answer: { picks: [], values: { tone: 'Green' }, skipped: [] } } } },
+            metadata: { lingUiBlockAnswer: { messageId: 'shown', block: 'key', answer: { picks: [], values: { tone: 'Green' }, skipped: [] } } } },
         parts: [],
     };
     const records = [user(), assistant('reply', [text('OK')], { finish: 'stop' }), wake, step, answer,
@@ -139,22 +139,22 @@ const diff = '@@ -1,1 +1,2 @@\n-before\n+after\n+added';
 describe('live turn boundaries', () => {
     test('single-action tools report failures even when the script omits action', () => {
         const calls = scriptCalls({ toolCalls: [
-            { tool: 'openchamber_image', status: 'completed', input: { parameters: { prompt: '' } },
-                metadata: { openchamber: { schemaVersion: 1, action: 'image.generate', ok: false } } },
-            { tool: 'openchamber_render', status: 'completed', input: { parameters: { html: '<p>OK</p>' } },
-                metadata: { openchamber: { schemaVersion: 1, action: 'render.page', ok: true } } },
+            { tool: 'ling_image', status: 'completed', input: { parameters: { prompt: '' } },
+                metadata: { ling: { schemaVersion: 1, action: 'image.generate', ok: false } } },
+            { tool: 'ling_render', status: 'completed', input: { parameters: { html: '<p>OK</p>' } },
+                metadata: { ling: { schemaVersion: 1, action: 'render.page', ok: true } } },
         ] });
         expect(calls.map((call) => call.outcome)).toEqual([false, true]);
     });
 
     test('parallel cards keep their child IDs and only completed results survive interruption', () => {
-        const form = { tool: 'openchamber_render', status: 'running', input: { parameters: { html: '<p>Choose</p>', awaitAnswer: true } } };
+        const form = { tool: 'ling_render', status: 'running', input: { parameters: { html: '<p>Choose</p>', awaitAnswer: true } } };
         const metadata: ToolStateCompleted['metadata'] = { toolCalls: [
-            { ...form, metadata: { openchamberCallID: 'first' } },
-            { ...form, metadata: { openchamberCallID: 'second' } },
+            { ...form, metadata: { lingCallID: 'first' } },
+            { ...form, metadata: { lingCallID: 'second' } },
             { ...form, metadata: {} },
-            { tool: 'openchamber_workflow', status: 'completed', metadata: { openchamberCallID: 'third', openchamber: { ok: true, action: 'workflow.run', runId: 'wf_1' } } },
-            { tool: 'openchamber_secret', status: 'running', input: { action: 'secret.request', parameters: { label: 'Key', reason: 'Demo' } }, metadata: { openchamberCallID: 'fourth' } },
+            { tool: 'ling_workflow', status: 'completed', metadata: { lingCallID: 'third', ling: { ok: true, action: 'workflow.run', runId: 'wf_1' } } },
+            { tool: 'ling_secret', status: 'running', input: { action: 'secret.request', parameters: { label: 'Key', reason: 'Demo' } }, metadata: { lingCallID: 'fourth' } },
         ] };
         const running = tool('script', 'execute', { status: 'running', metadata });
         const cards = scriptCards(running);
@@ -390,11 +390,11 @@ describe('getShownPages', () => {
     test('a form stays in view while it waits and folds with Activity once it settles; a page that only shows stays', () => {
         const form = { action: 'render.page', parameters: { ui: 'root = Stack([])', title: 'Scope', awaitAnswer: true } };
         const page = { action: 'render.page', parameters: { html: '<p>a</p>', title: 'Mockup' } };
-        const waiting = tool('waiting', 'openchamber_render', { status: 'running', input: form });
-        const answered = tool('answered', 'openchamber_render', { input: form, metadata: { openchamber: { ok: true, answer: { answered: true, summary: 'Minimal', data: {} } } } });
-        const inChat = tool('in-chat', 'openchamber_render', { input: form, metadata: { openchamber: { ok: true, answer: { answered: false } } } });
-        const stopped = tool('stopped', 'openchamber_render', { status: 'error', input: form, error: 'aborted' });
-        const shown = tool('shown', 'openchamber_render', { input: page, metadata: { openchamber: { ok: true } } });
+        const waiting = tool('waiting', 'ling_render', { status: 'running', input: form });
+        const answered = tool('answered', 'ling_render', { input: form, metadata: { ling: { ok: true, answer: { answered: true, summary: 'Minimal', data: {} } } } });
+        const inChat = tool('in-chat', 'ling_render', { input: form, metadata: { ling: { ok: true, answer: { answered: false } } } });
+        const stopped = tool('stopped', 'ling_render', { status: 'error', input: form, error: 'aborted' });
+        const shown = tool('shown', 'ling_render', { input: page, metadata: { ling: { ok: true } } });
         const step = assistant('step', [waiting, answered, inChat, stopped, shown], { finish: 'tool-calls' });
         expect(getShownPages([step]).map((part) => part.id)).toEqual(['waiting', 'shown']);
         const chat = leadConversation([user(), step]).messages;
@@ -404,15 +404,15 @@ describe('getShownPages', () => {
 
     test('a settled form after shown text stays between it and the reply; a secret card still folds', () => {
         const form = { action: 'render.page', parameters: { ui: 'root = Stack([])', title: 'Scope', awaitAnswer: true } };
-        const answer = { metadata: { openchamber: { ok: true, answer: { answered: true, summary: 'Minimal', data: {} } } } };
+        const answer = { metadata: { ling: { ok: true, answer: { answered: true, summary: 'Minimal', data: {} } } } };
         const lead = text('Overview:\n```openui-lang\nroot = Stack([])\n```\nThe one decision:');
-        const asked = tool('asked', 'openchamber_render', { input: form, ...answer });
-        const again = tool('again', 'openchamber_render', { input: form, ...answer });
+        const asked = tool('asked', 'ling_render', { input: form, ...answer });
+        const again = tool('again', 'ling_render', { input: form, ...answer });
         const reply = assistant('reply', [text('It stayed scoped.')], { finish: 'stop' });
         const step = assistant('step', [lead, asked, again], { finish: 'tool-calls' });
         expect(getShownPages([step, reply], reply)).toEqual([lead, asked, again]);
 
-        const secret = tool('secret', 'openchamber_secret', { input: { action: 'secret.request', parameters: { name: 'TOKEN' } } });
+        const secret = tool('secret', 'ling_secret', { input: { action: 'secret.request', parameters: { name: 'TOKEN' } } });
         expect(getShownPages([assistant('step', [lead, secret], { finish: 'tool-calls' })])).toEqual([lead]);
     });
 });

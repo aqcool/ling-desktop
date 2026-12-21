@@ -6,7 +6,7 @@ import {
   type GenerateRequest,
   type GenerateResult,
   type HostRequestErrorCode,
-} from '@openchamber/sdk';
+} from '@ling/sdk';
 
 import { runtimeFetch } from '@/lib/runtime-fetch';
 
@@ -54,8 +54,8 @@ export const guestGenerate = async (
     const headers = {
       'Content-Type': 'application/json',
       ...(directory ? { 'x-opencode-directory': directory } : undefined),
-      ...(composer.providerID ? { 'x-openchamber-provider': composer.providerID } : undefined),
-      ...(composer.providerID && composer.modelID ? { 'x-openchamber-model': composer.modelID } : undefined),
+      ...(composer.providerID ? { 'x-ling-provider': composer.providerID } : undefined),
+      ...(composer.providerID && composer.modelID ? { 'x-ling-model': composer.modelID } : undefined),
     };
     const response = await runtimeFetch(`/api/guests/${guestId}/generate`, {
       method: 'POST',

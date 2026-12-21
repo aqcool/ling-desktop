@@ -1,11 +1,11 @@
 import { getToolMetadata } from '@/lib/toolHelpers';
 import type { ToolInput, ToolPart as ToolPartType, ToolState as ToolStateUnion } from '@/lib/opencode/model';
 import { useI18n } from '@/lib/i18n';
-import { isShellTool, isTodoWriteTool, isOpenChamberTool, normalizeToolName, openChamberCallSummary, toolDescription, type ToolDescription } from '@/lib/opencode/tools';
+import { isShellTool, isTodoWriteTool, isLingTool, normalizeToolName, lingCallSummary, toolDescription, type ToolDescription } from '@/lib/opencode/tools';
 import { CANCEL_TOOL, cancelToolIds } from '@/lib/opencode/cancelTool';
 import { toolContentShellEnvelope } from '@/lib/opencode/toolContentShells';
 import { opencodeCallSucceeded, opencodeToolVerb } from '../opencodeToolResult';
-import { openChamberVerbKey, parseOpenChamberEnvelope, secretRowView } from '../openChamberToolEnvelope';
+import { lingVerbKey, parseLingEnvelope, secretRowView } from '../lingToolEnvelope';
 import type { ToolStateWithMetadata } from './types';
 import { getRelativePath } from './toolPaths';
 import { formatShellCommandPreview } from './shellCommandPreview';
@@ -38,8 +38,8 @@ const describeTool = (described: ToolDescription | null, currentDirectory: strin
             for (const { name, count, completed, actions } of described.calls) {
                 const opencode = opencodeToolVerb(name);
                 if (opencode) add(completed ? t(opencode.key) : opencode.tool, count);
-                else if (isOpenChamberTool(name) && namespace && actions.length > 0) actions.forEach(({ action, count: times }) => add(action, times));
-                else if (isOpenChamberTool(name)) add(getToolMetadata(name).displayName, count);
+                else if (isLingTool(name) && namespace && actions.length > 0) actions.forEach(({ action, count: times }) => add(action, times));
+                else if (isLingTool(name)) add(getToolMetadata(name).displayName, count);
                 else add(namespace && name.toLowerCase().startsWith(`${namespace}.`) ? name.slice(namespace.length + 1) : name, count);
             }
             const named = [...counts]
@@ -71,22 +71,22 @@ export const getToolDescription = (part: ToolPartType, state: ToolStateUnion, cu
     return describeTool(toolDescription(part.tool, stateWithData.input, stateWithData.metadata), currentDirectory, t, namespace);
 };
 
-export const describeOpenChamberRow = (
+export const describeLingRow = (
     part: ToolPartType,
     input: ToolInput | undefined,
     output: string | undefined,
     translate: ReturnType<typeof useI18n>['t'],
 ): string | null => {
     if (part.state.status !== 'completed') return null;
-    const summary = openChamberCallSummary(part.tool, input);
-    const envelope = parseOpenChamberEnvelope(output) ?? toolContentShellEnvelope(part);
+    const summary = lingCallSummary(part.tool, input);
+    const envelope = parseLingEnvelope(output) ?? toolContentShellEnvelope(part);
     const run = secretRowView(envelope);
     if (summary && run) {
         const verb = translate(run.key, run.code === undefined ? undefined : { code: String(run.code) });
-        if (run.notSaved) return `${verb} · ${translate('chat.toolPart.openchamber.secretRun.notSaved', { names: run.notSaved.join(', ') })}`;
+        if (run.notSaved) return `${verb} · ${translate('chat.toolPart.ling.secretRun.notSaved', { names: run.notSaved.join(', ') })}`;
         return summary.detail ? `${verb} · ${summary.detail.slice(0, 120)}` : verb;
     }
-    const key = openChamberVerbKey(envelope, input);
+    const key = lingVerbKey(envelope, input);
     if (!summary || !key || envelope?.ok !== true) return null;
     const verb = translate(key);
     return summary.detail ? `${verb} \u00b7 ${summary.detail.slice(0, 120)}` : verb;

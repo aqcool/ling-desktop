@@ -25,7 +25,7 @@ describe('resolveLaneStatus', () => {
   });
 
   test('a lane with an active goal is working between turns, and ends when the goal settles', () => {
-    const goal = (status: string) => ({ openchamber: { goal: { id: 'g', objective: 'ship it', status } } });
+    const goal = (status: string) => ({ ling: { goal: { id: 'g', objective: 'ship it', status } } });
     expect(resolveLaneStatus({ session: { outcome: 'succeeded', time: ended, metadata: goal('active') }, busy: false, blocking: null, reply: answered })).toBe('working');
     expect(resolveLaneStatus({ session: { outcome: 'succeeded', time: ended, metadata: goal('complete') }, busy: false, blocking: null, reply: answered })).toBe('finished');
   });

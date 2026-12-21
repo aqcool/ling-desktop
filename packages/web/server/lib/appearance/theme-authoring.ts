@@ -4,7 +4,7 @@ import type nodePath from 'node:path';
 
 export const THEME_AUTHORING_COMMAND = 'new-theme';
 
-const SKILL_NAME = 'openchamber-themes';
+const SKILL_NAME = 'ling-themes';
 const SKILL_SOURCE = fileURLToPath(new URL('./authoring/theme-skill.txt', import.meta.url));
 
 export const materializeThemeAuthoringSkill = async ({ fsPromises, path, instanceDir, themesDir }: {

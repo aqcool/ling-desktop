@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
 
-import { toBase64Url, type CommitItem } from '@openchamber/account-core';
+import { toBase64Url, type CommitItem } from '@ling/account-core';
 
 import type { ItemBody, SyncAdapter, SyncTransport } from './contracts.js';
 import type { ObjectCodec } from './object-codec.js';

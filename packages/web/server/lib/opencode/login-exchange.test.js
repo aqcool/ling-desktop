@@ -96,7 +96,7 @@ describe('renewProviderAccount', () => {
     });
   });
 
-  it('reports unsupported for providers OpenChamber cannot renew without calling the network', async () => {
+  it('reports unsupported for providers Ling cannot renew without calling the network', async () => {
     let called = false;
     const exchange = createLoginExchange({
       fetch: async () => {

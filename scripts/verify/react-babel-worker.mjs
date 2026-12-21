@@ -56,7 +56,7 @@ export function coldReactBabel() {
     name: "verify:cold-react-babel",
     enforce: "post",
     configResolved(config) {
-      const api = config.plugins.find(plugin => plugin.name === "openchamber:react-babel-cache")?.api
+      const api = config.plugins.find(plugin => plugin.name === "ling:react-babel-cache")?.api
       if (!api || config.command !== "serve" || config.plugins.some(plugin => plugin.api?.reactBabel)) return
       const { root, base, command, isProduction } = config
       const options = { root, base, command, isProduction, server: { hmr: config.server.hmr !== false },

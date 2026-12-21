@@ -4,7 +4,7 @@ import { browserTabRequestSchema, openBrowserTabFromLink } from '@/hooks/useBrow
 import { openBrowserTabForSession } from '@/lib/browser/controlClient';
 import { useUIStore } from '@/stores/useUIStore';
 
-const BROWSER_OPEN_TAB_EVENT = 'openchamber:browser-panel-open-tab';
+const BROWSER_OPEN_TAB_EVENT = 'ling:browser-panel-open-tab';
 
 export const useBrowserOpenTabRequests = (
   webviewElement: WebviewElement | null,

@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { createDispatchOutboxStore } from '../node-self/outbox.js';
 import { translateWireEvent } from '../event-stream/translate-v2.js';
-import { createSessionMetadataStore } from '../openchamber-sessions/session-metadata-store.js';
+import { createSessionMetadataStore } from '../ling-sessions/session-metadata-store.js';
 import { createDispatchResultsRuntime } from './runtime.js';
 
 const HUB = 'hub-server-id-0123456789';
@@ -20,7 +20,7 @@ afterEach(async () => {
 });
 
 const makeDataDir = async () => {
-  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-remote-owner-'));
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-remote-owner-'));
   temporaryDirectories.push(directory);
   return directory;
 };
@@ -30,8 +30,8 @@ const json = (body, status = 200) => new Response(JSON.stringify(body), { status
 const remoteChild = (extra = {}) => ({
   id: 'ses_child',
   title: 'Fix the toolbar',
-  metadata: { openchamber: { kind: 'operator-child', remoteOwner: { hub: HUB, hubLabel: 'Laptop', sessionId: 'ses_hubparent' }, report: { state: 'done', summary: 'Fixed', at: 5 } } },
-  permissions: [{ action: 'openchamber_report', resource: '*', effect: 'allow' }],
+  metadata: { ling: { kind: 'operator-child', remoteOwner: { hub: HUB, hubLabel: 'Laptop', sessionId: 'ses_hubparent' }, report: { state: 'done', summary: 'Fixed', at: 5 } } },
+  permissions: [{ action: 'ling_report', resource: '*', effect: 'allow' }],
   ...extra,
 });
 
@@ -109,7 +109,7 @@ describe('a session another machine runs', () => {
       prepareTakeover: (...args) => runtime.prepareTakeover?.(...args),
     });
     expect(runtime.pending()).toEqual([]);
-    await metadata.setSessionMetadata('ses_child', { openchamber: { kind: null, remoteOwner: null, report: null, workState: 'open' } });
+    await metadata.setSessionMetadata('ses_child', { ling: { kind: null, remoteOwner: null, report: null, workState: 'open' } });
 
     expect(await outbox.list(HUB)).toMatchObject([{
       sessionId: 'ses_child', recipient: { kind: 'session', sessionId: 'ses_hubparent' },
@@ -157,7 +157,7 @@ describe('a session another machine runs', () => {
     const [entry] = await outbox.list(HUB);
     expect(entry).toMatchObject({ hub: HUB, recipient: { kind: 'session', sessionId: 'ses_hubparent' }, sessionId: 'ses_child', wake: true, acked: false, metadata: { state: 'completed', status: 'done' } });
     expect(entry.text).toContain('Toolbar fixed');
-    expect(openCode.state.synthetic.filter((body) => body.metadata?.source === 'openchamber-session')).toEqual([]);
+    expect(openCode.state.synthetic.filter((body) => body.metadata?.source === 'ling-session')).toEqual([]);
     expect(await outbox.list('another-hub-server-id-00')).toEqual([]);
     await vi.waitFor(async () => expect(await storedEntry(dataDir)).toMatchObject({ afterIdleId: 'msg_i30' }));
   });
@@ -194,7 +194,7 @@ describe('a session another machine runs', () => {
     await runtime.flush();
     expect(runtime.pending()).toHaveLength(1);
     expect(await outbox.list(HUB)).toEqual([]);
-    openCode.state.session.metadata = { openchamber: { workState: 'open' } };
+    openCode.state.session.metadata = { ling: { workState: 'open' } };
     runtime.emit({ type: 'session.metadata.updated', data: { sessionID: 'ses_child', metadata: openCode.state.session.metadata } });
     await vi.waitFor(() => expect(runtime.pending()).toEqual([]));
     const entries = await outbox.list(HUB);

@@ -11,10 +11,10 @@ import {
   resolveShareRelayBase,
 } from './relay-client.js';
 
-const saved = { mode: process.env.OPENCHAMBER_ENTERPRISE_MODE, relay: process.env.OPENCHAMBER_RELAY_URL };
+const saved = { mode: process.env.LING_ENTERPRISE_MODE, relay: process.env.LING_RELAY_URL };
 afterEach(() => {
-  process.env.OPENCHAMBER_ENTERPRISE_MODE = saved.mode ?? '';
-  process.env.OPENCHAMBER_RELAY_URL = saved.relay ?? '';
+  process.env.LING_ENTERPRISE_MODE = saved.mode ?? '';
+  process.env.LING_RELAY_URL = saved.relay ?? '';
 });
 
 const memoryKeyStore = () => {
@@ -83,25 +83,25 @@ describe('where shares go', () => {
   });
 
   it('uses the pinned relay, else the setting, else ours', () => {
-    process.env.OPENCHAMBER_ENTERPRISE_MODE = '';
-    process.env.OPENCHAMBER_RELAY_URL = '';
+    process.env.LING_ENTERPRISE_MODE = '';
+    process.env.LING_RELAY_URL = '';
     expect(resolveShareRelayBase(null)).toBe('https://relay.openchamber.dev');
     expect(resolveShareRelayBase({ privateRelay: { relayUrl: 'wss://mine.test/ws' } })).toBe('https://mine.test');
-    process.env.OPENCHAMBER_RELAY_URL = 'ws://localhost:8788/ws';
+    process.env.LING_RELAY_URL = 'ws://localhost:8788/ws';
     expect(resolveShareRelayBase({ privateRelay: { relayUrl: 'wss://mine.test/ws' } })).toBe('http://localhost:8788');
   });
 
   it('in enterprise mode exists only with a pinned relay, and talks only to that one', () => {
-    process.env.OPENCHAMBER_ENTERPRISE_MODE = '';
-    process.env.OPENCHAMBER_RELAY_URL = '';
+    process.env.LING_ENTERPRISE_MODE = '';
+    process.env.LING_RELAY_URL = '';
     expect(isSharingAvailable()).toBe(true);
     expect(isRelayBaseAllowed('https://relay.openchamber.dev')).toBe(true);
 
-    process.env.OPENCHAMBER_ENTERPRISE_MODE = '1';
+    process.env.LING_ENTERPRISE_MODE = '1';
     expect(isSharingAvailable()).toBe(false);
     expect(isRelayBaseAllowed('https://relay.openchamber.dev')).toBe(false);
 
-    process.env.OPENCHAMBER_RELAY_URL = 'wss://relay.acme.test/ws';
+    process.env.LING_RELAY_URL = 'wss://relay.acme.test/ws';
     expect(isSharingAvailable()).toBe(true);
     expect(isRelayBaseAllowed('https://relay.acme.test')).toBe(true);
     expect(isRelayBaseAllowed('https://relay.openchamber.dev')).toBe(false);

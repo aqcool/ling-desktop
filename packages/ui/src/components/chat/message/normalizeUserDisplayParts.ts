@@ -106,7 +106,7 @@ const displayPartOf = (part: TextPart, payload: ContextPartPayload, descriptorOf
             return {
                 ...identity,
                 type: 'file',
-                mime: 'application/vnd.openchamber.guest-issue-link',
+                mime: 'application/vnd.ling.guest-issue-link',
                 filename: payload.title === payload.id ? payload.id : `${payload.id}: ${payload.title}`,
                 url: payload.url,
             };
@@ -114,7 +114,7 @@ const displayPartOf = (part: TextPart, payload: ContextPartPayload, descriptorOf
             return {
                 ...identity,
                 type: 'file',
-                mime: 'application/vnd.openchamber.guest-pr-link',
+                mime: 'application/vnd.ling.guest-pr-link',
                 filename: `PR ${payload.id}: ${payload.title}`,
                 url: payload.url,
             };

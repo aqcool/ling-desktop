@@ -8,7 +8,7 @@ description: Prepara un proxecto Git noutra máquina unha vez ou mantelo actuali
 Usa o menú do proxecto na barra lateral para preparalo nunha [máquina que engadiches](/gl/remote-instances/).
 
 1. Selecciona **Usar nun equipo…** e escolle a máquina.
-2. Usa unha copia de traballo que xa estea alí, ou deixa que OpenChamber clone o repositorio Git coas credenciais de Git da propia máquina.
+2. Usa unha copia de traballo que xa estea alí, ou deixa que ling clone o repositorio Git coas credenciais de Git da propia máquina.
 3. Deixa **Manter actualizado** desactivado para unha preparación puntual. Actívao para que a máquina descargue do remoto Git periodicamente e antes de cada sesión nova. As sesións novas dun proxecto mantido comezan no seu propio [worktree](/gl/worktrees/) baseado na rama predeterminada máis recente.
 4. En **Ficheiros que ignora git**, selecciona os ficheiros que necesite a máquina, como `.env` se Git o ignora. Selecciona **Usar en** seguido do nome da máquina.
 
@@ -16,7 +16,7 @@ Cando o diálogo diga **Listo en** e o nome da máquina, podes comezar unha sesi
 
 ## Que ficheiros poden ir con el
 
-A copia de traballo Git vén do repositorio. Os ficheiros extra que selecciones teñen que ser ficheiros sen seguimento que Git ignora. OpenChamber envía eses ficheiros por HTTPS, SSH ou o [Relé privado](/gl/private-relay/), nunca por HTTP sen cifrar a través da rede. Un ficheiro que xa existe no destino queda como está. **Manter actualizado** descarga as actualizacións de Git; non segue copiando os teus ficheiros locais ignorados.
+A copia de traballo Git vén do repositorio. Os ficheiros extra que selecciones teñen que ser ficheiros sen seguimento que Git ignora. ling envía eses ficheiros por HTTPS, SSH ou o [Relé privado](/gl/private-relay/), nunca por HTTP sen cifrar a través da rede. Un ficheiro que xa existe no destino queda como está. **Manter actualizado** descarga as actualizacións de Git; non segue copiando os teus ficheiros locais ignorados.
 
 ## Deixar de manter actualizado un proxecto
 

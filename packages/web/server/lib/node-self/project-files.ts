@@ -9,11 +9,11 @@ import type { runGitCommand } from '../git/service.js';
 export const MAX_PROJECT_FILES = 100;
 export const MAX_PROJECT_FILE_BYTES = 1024 * 1024;
 export const MAX_PROJECT_FILES_TOTAL_BYTES = 8 * 1024 * 1024;
-export const NON_REPLACING_PROJECT_FILES_ROUTE = '/api/openchamber/node/projects/files/copy';
+export const NON_REPLACING_PROJECT_FILES_ROUTE = '/api/ling/node/projects/files/copy';
 export const copiedProjectFilesSchema = z.object({ written: z.array(z.string()), kept: z.array(z.string()) });
 type CopiedProjectFiles = z.infer<typeof copiedProjectFilesSchema>;
 
-const CARRIED_LIST = 'openchamber-carried-files.json';
+const CARRIED_LIST = 'ling-carried-files.json';
 type Git = typeof runGitCommand;
 
 export class ProjectFilesError extends Error {

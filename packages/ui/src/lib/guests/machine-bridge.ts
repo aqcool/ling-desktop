@@ -1,4 +1,4 @@
-import { HostRequestError, OPENCHAMBER_SDK_API_VERSION, OPENCHAMBER_SDK_CHANNEL, type GuestMessage, type HostMessage, type ToastRequest } from '@openchamber/sdk';
+import { HostRequestError, LING_SDK_API_VERSION, LING_SDK_CHANNEL, type GuestMessage, type HostMessage, type ToastRequest } from '@ling/sdk';
 
 import type { copyTextToClipboard } from '@/lib/clipboard';
 import { formatMessage, useI18nStore } from '@/lib/i18n';
@@ -61,7 +61,7 @@ export const answerMachineGuest = async (message: GuestMessage, frame: MachineFr
         const { subscriptionId, query } = message.payload;
         subscriptions.subscribeTo(subscriptionId, () => observeMachineWorkspace(nodeId, guestId, query, (snapshot) => {
           if (frame.isOpen() && frame.maySeeSessions()) {
-            frame.post({ channel: OPENCHAMBER_SDK_CHANNEL, v: OPENCHAMBER_SDK_API_VERSION, type: 'workspace', payload: { subscriptionId, snapshot } });
+            frame.post({ channel: LING_SDK_CHANNEL, v: LING_SDK_API_VERSION, type: 'workspace', payload: { subscriptionId, snapshot } });
           }
         }));
         return okResult(message.id);

@@ -4,8 +4,8 @@ import { z } from "zod"
 import { findShellCompletion, type ShellCompletion } from "./background-shell"
 import type { Message, Metadata } from "./model"
 
-const NOTE_METADATA_KEY = "openchamberReplyCommand"
-const CONTINUATION_METADATA_KEY = "openchamberReplyCommandContinuation"
+const NOTE_METADATA_KEY = "lingReplyCommand"
+const CONTINUATION_METADATA_KEY = "lingReplyCommandContinuation"
 
 const RUNNABLE_LANGUAGES = new Set(["bash", "sh", "shell", "zsh"])
 

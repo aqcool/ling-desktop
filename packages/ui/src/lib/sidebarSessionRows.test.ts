@@ -6,7 +6,7 @@ const session: Session = {
   id: 'row', title: 'Row', directory: '/repo', projectID: 'project', cost: 0,
   tokens: { input: 0, output: 0, reasoning: 0, cache: { read: 0, write: 0 } },
   time: { created: 1, updated: 1 },
-  metadata: { openchamber: { work: { state: 'open' } } },
+  metadata: { ling: { work: { state: 'open' } } },
 };
 
 describe('sidebar row admission and section visibility', () => {

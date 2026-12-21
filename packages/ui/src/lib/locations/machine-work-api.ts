@@ -4,7 +4,7 @@ import type { Metadata } from '@/lib/opencode/model';
 import { runtimeFetch } from '@/lib/runtime-fetch';
 import { MachineRequestError } from './nodes-api';
 
-const nodesPath = '/api/openchamber/nodes';
+const nodesPath = '/api/ling/nodes';
 const serverError = z.object({ error: z.string(), code: z.string().optional() });
 
 async function request<T>(path: string, schema: z.ZodType<T>, init?: RequestInit): Promise<T> {
@@ -53,7 +53,7 @@ export const startMachineAccountJob = (id: string) => request(`${machinePath(id)
 export const confirmMachineAccountMatch = (id: string) => request(`${machinePath(id)}/account/match-seen`, jobAnswer, { method: 'POST' });
 export const cancelMachineAccountJob = (id: string) => request(`${machinePath(id)}/account`, jobAnswer, { method: 'DELETE' });
 
-const consentPath = '/api/openchamber/node/account-consent';
+const consentPath = '/api/ling/node/account-consent';
 const consentRequestSchema = z.object({ id: z.string(), hub: z.string(), email: z.string().nullable(), expiresAt: z.number() });
 
 export type AccountConsentRequest = z.infer<typeof consentRequestSchema>;
@@ -65,7 +65,7 @@ export const answerAccountConsent = (id: string, allow: boolean) => (
   request(`${consentPath}/${encodeURIComponent(id)}`, z.object({ ok: z.literal(true) }), { method: 'POST', body: JSON.stringify({ allow }) })
 );
 
-const machineAccessPath = '/api/openchamber/node/machine-access';
+const machineAccessPath = '/api/ling/node/machine-access';
 const machineAccessSchema = z.object({ allowAccountHubs: z.boolean() });
 
 export const readMachineAccess = async (signal?: AbortSignal) => (await request(machineAccessPath, machineAccessSchema, { signal })).allowAccountHubs;
@@ -125,11 +125,11 @@ const movedToSchema = z.object({
   nodeId: z.string(), machine: z.string(), sessionId: z.string(), directory: z.string(), key: z.string(), at: z.number(),
   sourceSessionId: z.string().optional(),
 });
-const movedToMetadataSchema = z.object({ openchamber: z.object({ movedTo: movedToSchema }) });
+const movedToMetadataSchema = z.object({ ling: z.object({ movedTo: movedToSchema }) });
 type SessionMovedTo = z.infer<typeof movedToSchema>;
 
 export const movedToOf = (metadata: Metadata | undefined, sessionId: string | null): SessionMovedTo | null => {
-  const movedTo = parseMetadata(movedToMetadataSchema, metadata).data?.openchamber.movedTo;
+  const movedTo = parseMetadata(movedToMetadataSchema, metadata).data?.ling.movedTo;
   return movedTo && (movedTo.sourceSessionId === undefined || movedTo.sourceSessionId === sessionId) ? movedTo : null;
 };
 

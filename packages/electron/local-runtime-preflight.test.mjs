@@ -90,10 +90,10 @@ test('the server import waits for the main window to report its first content, a
   });
   let started = false;
   const wait = preflight.afterStartupContent(new Promise(() => {}), { afterLoadMs: 10_000, capMs: 10_000 }).then(() => { started = true; });
-  listeners.get('openchamber:startup-content-ready')({ sender: {} });
+  listeners.get('ling:startup-content-ready')({ sender: {} });
   await new Promise((resolve) => setImmediate(resolve));
   assert.equal(started, false);
-  listeners.get('openchamber:startup-content-ready')({ sender: mainSender });
+  listeners.get('ling:startup-content-ready')({ sender: mainSender });
   await wait;
   assert.equal(started, true);
   assert.equal(await preflight.afterStartupContent(null, { afterLoadMs: 1, capMs: 1 }), undefined);

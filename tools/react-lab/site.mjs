@@ -26,7 +26,7 @@ export async function serve(scene, scratch) {
     cacheDir: join(root, '.vite'),
     css: { postcss: repo },
     resolve: {
-      alias: { '@scene': scene, '@': join(ui, 'src'), '@openchamber/ui': join(ui, 'src'), '@openchamber/sdk': join(repo, 'packages/sdk/src') },
+      alias: { '@scene': scene, '@': join(ui, 'src'), '@ling/ui': join(ui, 'src'), '@ling/sdk': join(repo, 'packages/sdk/src') },
       dedupe: ['react', 'react-dom'],
     },
     optimizeDeps: { entries: ['mount.jsx'] },

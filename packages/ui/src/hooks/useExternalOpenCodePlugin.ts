@@ -85,7 +85,7 @@ export const useExternalOpenCodePlugin = (refreshKey = 0) => {
     if (!status?.pluginPath) return;
     try {
       await navigator.clipboard.writeText(status.pluginPath);
-      toast.success(t('settings.openchamber.externalPlugin.copied'));
+      toast.success(t('settings.ling.externalPlugin.copied'));
     } catch {
       return;
     }
@@ -109,13 +109,13 @@ export const useExternalOpenCodePlugin = (refreshKey = 0) => {
       const readOnly = failure.success ? readOnlyPath(failure.data) : undefined;
       toast.error(
         readOnly
-          ? t('settings.openchamber.externalPlugin.toast.configReadOnly', { path: readOnly })
+          ? t('settings.ling.externalPlugin.toast.configReadOnly', { path: readOnly })
           : failure.success && failure.data.message
-            ? t('settings.openchamber.externalPlugin.toast.addFailedReason', { reason: failure.data.message })
-            : t('settings.openchamber.externalPlugin.toast.addFailed'),
+            ? t('settings.ling.externalPlugin.toast.addFailedReason', { reason: failure.data.message })
+            : t('settings.ling.externalPlugin.toast.addFailed'),
       );
     } catch {
-      toast.error(t('settings.openchamber.externalPlugin.toast.addFailed'));
+      toast.error(t('settings.ling.externalPlugin.toast.addFailed'));
     } finally {
       setBusy(false);
     }
@@ -133,9 +133,9 @@ export const useExternalOpenCodePlugin = (refreshKey = 0) => {
         const parsed = removeSuccessSchema.safeParse(body);
         if (parsed.success && parsed.data.removed) {
           setJustAddedPath(null);
-          toast.success(t('settings.openchamber.externalPlugin.toast.removed', { path: parsed.data.path }));
+          toast.success(t('settings.ling.externalPlugin.toast.removed', { path: parsed.data.path }));
         } else {
-          toast.error(t('settings.openchamber.externalPlugin.toast.removeFailed'));
+          toast.error(t('settings.ling.externalPlugin.toast.removeFailed'));
         }
         await loadStatus();
         return;
@@ -144,13 +144,13 @@ export const useExternalOpenCodePlugin = (refreshKey = 0) => {
       const readOnly = failure.success ? readOnlyPath(failure.data) : undefined;
       toast.error(
         readOnly
-          ? t('settings.openchamber.externalPlugin.toast.configReadOnly', { path: readOnly })
+          ? t('settings.ling.externalPlugin.toast.configReadOnly', { path: readOnly })
           : failure.success && failure.data.message
-            ? t('settings.openchamber.externalPlugin.toast.removeFailedReason', { reason: failure.data.message })
-            : t('settings.openchamber.externalPlugin.toast.removeFailed'),
+            ? t('settings.ling.externalPlugin.toast.removeFailedReason', { reason: failure.data.message })
+            : t('settings.ling.externalPlugin.toast.removeFailed'),
       );
     } catch {
-      toast.error(t('settings.openchamber.externalPlugin.toast.removeFailed'));
+      toast.error(t('settings.ling.externalPlugin.toast.removeFailed'));
     } finally {
       setBusy(false);
     }

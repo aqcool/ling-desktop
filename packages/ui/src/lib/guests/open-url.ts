@@ -1,4 +1,4 @@
-import { HostRequestError } from '@openchamber/sdk';
+import { HostRequestError } from '@ling/sdk';
 
 import { isDesktopShell } from '@/lib/desktop';
 import type { InstalledGuest } from '@/lib/guests/types';

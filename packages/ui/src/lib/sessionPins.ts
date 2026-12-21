@@ -38,7 +38,7 @@ export const isSessionPinned = (ids: ReadonlySet<string>, directory: string | nu
   return key ? ids.has(key) : false;
 };
 
-const pinnedSchema = z.object({ openchamber: z.object({ pinned: z.object({ at: z.number(), list: z.string().min(1).optional() }) }) });
+const pinnedSchema = z.object({ ling: z.object({ pinned: z.object({ at: z.number(), list: z.string().min(1).optional() }) }) });
 
 export const isSessionPinnedInMetadata = (session: Session | null | undefined): boolean => (
   parseMetadata(pinnedSchema, session?.metadata).success
@@ -49,23 +49,23 @@ export const isPinnedMetadata = (metadata: Metadata): boolean => pinnedSchema.sa
 export const getSessionPinList = (session: Session | null | undefined): string | null => {
   const parsed = parseMetadata(pinnedSchema, session?.metadata);
   if (!parsed.success) return null;
-  return parsed.data.openchamber.pinned.list ?? DEFAULT_PIN_LIST;
+  return parsed.data.ling.pinned.list ?? DEFAULT_PIN_LIST;
 };
 
-const openchamberSchema = z.object({ openchamber: z.record(z.string(), z.json()) });
+const lingSchema = z.object({ ling: z.record(z.string(), z.json()) });
 
 export function withSessionPinned(metadata: Metadata, pin: boolean, now: number, list: string | null = null): Metadata {
-  const namespace = openchamberSchema.safeParse(metadata).data?.openchamber ?? {};
-  const current = pinnedSchema.safeParse(metadata).data?.openchamber.pinned;
+  const namespace = lingSchema.safeParse(metadata).data?.ling ?? {};
+  const current = pinnedSchema.safeParse(metadata).data?.ling.pinned;
   if (!pin) {
     if (!current) return metadata;
     const rest = { ...namespace };
     delete rest.pinned;
-    return { ...metadata, openchamber: rest };
+    return { ...metadata, ling: rest };
   }
   const nextList = list && list !== DEFAULT_PIN_LIST ? list : undefined;
   if (current && current.list === nextList) return metadata;
   const at = current?.at ?? now;
-  if (!nextList) return { ...metadata, openchamber: { ...namespace, pinned: { at } } };
-  return { ...metadata, openchamber: { ...namespace, pinned: { at, list: nextList } } };
+  if (!nextList) return { ...metadata, ling: { ...namespace, pinned: { at } } };
+  return { ...metadata, ling: { ...namespace, pinned: { at, list: nextList } } };
 }

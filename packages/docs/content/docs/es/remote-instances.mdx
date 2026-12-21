@@ -1,11 +1,11 @@
 ---
 title: Máquinas
-description: Conecta ordenadores y teléfonos a OpenChamber y administra el acceso y la capacidad para agentes.
+description: Conecta ordenadores y teléfonos a ling y administra el acceso y la capacidad para agentes.
 ---
 
 # Máquinas
 
-Abre **Ajustes → Máquinas** para conectar otro equipo con OpenChamber. Cuando aparezca en la lista, puedes [abrir sus sesiones](/es/sidebar/#sesiones-de-otras-máquinas) en tu ventana actual o usar OpenChamber en esa máquina en una ventana propia.
+Abre **Ajustes → Máquinas** para conectar otro equipo con ling. Cuando aparezca en la lista, puedes [abrir sus sesiones](/es/sidebar/#sesiones-de-otras-máquinas) en tu ventana actual o usar ling en esa máquina en una ventana propia.
 
 ## Añadir con un enlace de vinculación
 
@@ -19,14 +19,14 @@ La máquina aparece en **Máquinas**. El enlace se usa una sola vez y caduca si 
 
 Abre **Ajustes → Máquinas → Usar otra máquina desde aquí** y elige una conexión:
 
-- **Dirección**. Introduce una dirección a la que pueda llegar tu servidor de OpenChamber. En la web, introduce la contraseña de la interfaz de la máquina si tiene una. El formulario de dirección de la app de escritorio acepta un token de conexión y cabeceras adicionales. Para un equipo al otro lado de internet, usa un enlace de vinculación.
-- **SSH**. En la web, introduce un destino SSH como `user@host` y el puerto de OpenChamber en esa máquina. El servidor usa sus claves o su agente SSH. Si OpenChamber aún no se ejecuta allí, marca **Instalar OpenChamber en esa máquina si hace falta**. En la app de escritorio, elige un host SSH guardado o escribe el comando SSH que usas normalmente. Consulta [Hosts SSH y proxy](/es/ssh-hosts-proxying/).
+- **Dirección**. Introduce una dirección a la que pueda llegar tu servidor de ling. En la web, introduce la contraseña de la interfaz de la máquina si tiene una. El formulario de dirección de la app de escritorio acepta un token de conexión y cabeceras adicionales. Para un equipo al otro lado de internet, usa un enlace de vinculación.
+- **SSH**. En la web, introduce un destino SSH como `user@host` y el puerto de ling en esa máquina. El servidor usa sus claves o su agente SSH. Si ling aún no se ejecuta allí, marca **Instalar ling en esa máquina si hace falta**. En la app de escritorio, elige un host SSH guardado o escribe el comando SSH que usas normalmente. Consulta [Hosts SSH y proxy](/es/ssh-hosts-proxying/).
 
 Si la máquina no se conecta, consulta [Solución de problemas del acceso remoto](/es/troubleshooting/remote-access/).
 
 ## Estado y acciones de una máquina
 
-La fila de una máquina muestra su nombre, el estado de la conexión, la ruta y la versión de OpenChamber. En las máquinas incluidas en la selección automática de máquina, la fila también muestra los huecos libres para agentes. Despliega la fila para ver sus proyectos y los [proyectos que mantiene al día](/es/projects-on-machines/).
+La fila de una máquina muestra su nombre, el estado de la conexión, la ruta y la versión de ling. En las máquinas incluidas en la selección automática de máquina, la fila también muestra los huecos libres para agentes. Despliega la fila para ver sus proyectos y los [proyectos que mantiene al día](/es/projects-on-machines/).
 
 Abre el menú de la fila para abrir o añadir un proyecto, cambiar el nombre de la máquina, activar **Los agentes pueden usar esta máquina** o **Enviar trabajo aquí cuando haya hueco**, cambiar **Agentes a la vez** cuando esa opción está activada o reintentar una conexión sin conexión. Las acciones disponibles dependen de la conexión:
 
@@ -47,4 +47,4 @@ Abre el menú de la fila para abrir o añadir un proyecto, cambiar el nombre de 
 
 **Quién puede usar este equipo** enumera las conexiones a las que este equipo ha dado acceso, cómo lo obtuvo cada una y cuándo. Usa **Revocar** en una entrada para quitarle el acceso. Para volver a conectar después de revocarlo, crea un enlace de vinculación nuevo en este equipo.
 
-Un equipo que usa este como máquina tiene además **Permitir herramientas de agentes y workflows de …**. Desactívalo para que las herramientas de agentes y los flujos de trabajo de OpenChamber en ese equipo no usen este. La persona que lo usa puede seguir abriendo y usando sesiones aquí. Las sesiones y tareas programadas que los agentes ya iniciaron siguen en marcha hasta que las detengas. Los programas de ese equipo aún pueden actuar como esa persona; para cortarlo todo, revoca su acceso.
+Un equipo que usa este como máquina tiene además **Permitir herramientas de agentes y workflows de …**. Desactívalo para que las herramientas de agentes y los flujos de trabajo de ling en ese equipo no usen este. La persona que lo usa puede seguir abriendo y usando sesiones aquí. Las sesiones y tareas programadas que los agentes ya iniciaron siguen en marcha hasta que las detengas. Los programas de ese equipo aún pueden actuar como esa persona; para cortarlo todo, revoca su acceso.

@@ -2,10 +2,10 @@
 
 ## Ownership
 
-The desktop app's OpenChamber server as its own long-lived process. Packaged
+The desktop app's ling server as its own long-lived process. Packaged
 builds start it instead of running the server in the Electron main process,
 except the AppImage, whose mount point goes away when the app quits.
-Development builds keep the server in main. `OPENCHAMBER_DESKTOP_SERVICE=1`
+Development builds keep the server in main. `LING_DESKTOP_SERVICE=1`
 turns the service on anywhere and `=0` off, for diagnostics; with `0` main
 first stops a service still running for the profile, so the two never open the
 same data. The AppImage does the same with a service a `.deb` or `.rpm` install
@@ -51,6 +51,8 @@ The server's HTTP API, its auth and everything behind it stay in
 is open, the updater and SSH stay in main.
 
 ## Invariants
+
+- Session notifications posted while the app is closed name `host=local` in the link. The window that receives the click may have restored a remote machine.
 
 - One service per Electron profile (`userData`). The control endpoint is the
   lock: whoever binds it is the service; a second starter that finds it
@@ -112,14 +114,14 @@ is open, the updater and SSH stay in main.
   Electron's descriptors (Local Storage and GPU cache files, sockets, the
   debugging port) open after main exits and hand them on to OpenCode. Right
   before the spawn main lists its descriptors without `O_CLOEXEC` in
-  `OPENCHAMBER_SERVICE_INHERITED_FDS`; the service closes exactly those numbers
+  `LING_SERVICE_INHERITED_FDS`; the service closes exactly those numbers
   and drops the variable. Matching by object instead is wrong: Electron opens
   `app.asar` without `O_CLOEXEC` in both processes, and closing the service's
   own copy kills its module loading. macOS and Windows children inherit
   nothing by default.
 - On Linux the service starts in a systemd scope of its own with
   `OOMPolicy=continue` (`oom-scope.mjs`). Chromium puts everything the app
-  starts into one scope, `app-openchamber-<pid>.scope`, and with the default
+  starts into one scope, `app-ling-<pid>.scope`, and with the default
   `OOMPolicy=stop` systemd stops a scope when the kernel kills any process in
   it. One runaway agent command then ends the window, the server and every
   session, with exit code 0 and no crash dump. In a scope of its own, only the
@@ -132,10 +134,10 @@ is open, the updater and SSH stay in main.
   systemd, no user bus, a systemd older than 253, a sandbox or a user manager
   that does not answer in time, the server starts directly as before, and the
   next start tries again. The AppImage, development
-  builds and `OPENCHAMBER_DESKTOP_SERVICE=0` keep the server in main, inside
+  builds and `LING_DESKTOP_SERVICE=0` keep the server in main, inside
   Electron's scope, and are not covered.
 - A service without an attached main stops after the grace period
-  (`OPENCHAMBER_SERVICE_LEASE_GRACE_MS`, 10 s), unless the background setting,
+  (`LING_SERVICE_LEASE_GRACE_MS`, 10 s), unless the background setting,
   the policy and the platform allow it to keep running; it checks them when the
   timer fires, so a change applies without a restart.
 - Quit detaches from the service only when it is to keep running. Quit and Stop
@@ -146,9 +148,9 @@ is open, the updater and SSH stay in main.
   fallback.
 - The window gets a complete running-session snapshot only from a service that
   already ran (`complete: true`), once, through
-  `openchamber:take-boot-session-status`, which only the main window's packaged
+  `ling:take-boot-session-status`, which only the main window's packaged
   frame may call while its API is the local server. The page never waits for
-  it: main sends `openchamber:boot-session-status-ready` once it holds the
+  it: main sends `ling:boot-session-status-ready` once it holds the
   snapshot, and the UI takes it then or on any change of a directory's session
   list, marks each running session busy as soon as some list knows it, for up
   to 15 seconds and only while the snapshot is at most ten seconds old, and
@@ -183,9 +185,9 @@ Bun cannot resolve modules inside `app.asar` without a physical copy.
 
 ### Why the server gets its own systemd scope on Linux
 
-Chromium creates `app-openchamber-<pid>.scope` before any app code runs, so the
+Chromium creates `app-ling-<pid>.scope` before any app code runs, so the
 app cannot give it a policy. A drop-in under
-`~/.config/systemd/user/app-openchamber-.scope.d/` can, but that is the user's
+`~/.config/systemd/user/app-ling-.scope.d/` can, but that is the user's
 systemd configuration and the app does not write there. Agent commands run
 under the server, so a scope of its own with `OOMPolicy=continue` covers what
 was seen: a build inside an agent session fills memory, the kernel kills it,
@@ -242,17 +244,17 @@ those before main reaches the service.
 
 ### Why every long-lived process gets its own name
 
-Five rows called OpenChamber in a task manager tell nobody which one holds the
-memory. Node's `--title` names the service `OpenChamber Server`, bundled OpenCode
-`OpenCode`, and the server's helpers `OpenChamber Git`, `OpenChamber Files` and
-`OpenChamber Extension <id>` (`packages/web/server/lib/process-title.ts`). On
+Five rows called ling in a task manager tell nobody which one holds the
+memory. Node's `--title` names the service `ling Server`, bundled OpenCode
+`OpenCode`, and the server's helpers `ling Git`, `ling Files` and
+`ling Extension <id>` (`packages/web/server/lib/process-title.ts`). On
 Linux that sets the process name (`comm`, cut at 15 bytes) and the command line
 `ps` shows; the command line then no longer names the script, and nothing in
-OpenChamber identifies its processes by command line. Under Bun the flag is left
+ling identifies its processes by command line. Under Bun the flag is left
 out. Windows and macOS name a process after its executable. On Windows the
-installer hard-links `OpenChamber Server.exe`, `OpenCode.exe`, `OpenChamber
-Git.exe`, `OpenChamber Files.exe` and `OpenChamber Extension.exe` to
-`OpenChamber.exe` (`resources/installer.nsh`; the same signed file, no extra
+installer hard-links `ling Server.exe`, `OpenCode.exe`, `ling
+Git.exe`, `ling Files.exe` and `ling Extension.exe` to
+`ling.exe` (`resources/installer.nsh`; the same signed file, no extra
 disk), and `titledExecutable` starts each process from its link when it exists.
 Extensions share one name there. The installer finds running processes by
 their path under the install folder, so it stops these before replacing files.
@@ -270,7 +272,7 @@ traps at start.
 `Contents/Library/LaunchAgents/<appId>.server.plist` through `SMAppService`
 (`setLoginItemSettings({ type: 'agentService' })`, `login-agent.mjs`).
 `after-pack.cjs` writes the plist; it runs the helper stub with
-`ELECTRON_RUN_AS_NODE`, `--title=OpenChamber Server` and a one-line bootstrap
+`ELECTRON_RUN_AS_NODE`, `--title=ling Server` and a one-line bootstrap
 that imports `dist-bundle/agent.mjs` from the bundle it runs in. The agent only
 starts the server at login, the way the app login item starts the app on the
 other systems: it spawns the server detached, as main does, and exits. There is
@@ -296,11 +298,11 @@ server. Main checks every server it attaches to, also the one it finds
 after starting its own, and replaces one from another build or launch.
 
 The agent cannot take its profile from the app name: every packaged build is
-named OpenChamber, so a test build's agent would start the real profile. Main
+named ling, so a test build's agent would start the real profile. Main
 writes the launch on every service start to
 `~/Library/Application Support/<bundle id>/server-agent.json`, with the
 profile, settings and logs paths and the data-location variables it runs with
-(`OPENCHAMBER_DATA_DIR`, `XDG_*`, `OPENCHAMBER_RELAY_HOST`), never secrets. The
+(`LING_DATA_DIR`, `XDG_*`, `LING_RELAY_HOST`), never secrets. The
 agent reads its bundle id from `Contents/Info.plist`, so it finds only its own
 app's launch, and rebases bundle paths to the bundle it runs from, so an updated
 or moved app starts its own files. It reads the login shell environment itself,

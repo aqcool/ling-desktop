@@ -41,7 +41,7 @@ describe('bridge proxy runtime', () => {
     };
     globalThis.fetch = async (url, init) => {
       requests.push({ path: new URL(url).pathname, method: init.method, body: JSON.parse(init.body.toString()) });
-      return Response.json({ code: 'openchamber:staged-file-revert' }, { status: 409 });
+      return Response.json({ code: 'ling:staged-file-revert' }, { status: 409 });
     };
     try {
       const path = '/api/session/ses_1/revert/conversation-only';
@@ -50,7 +50,7 @@ describe('bridge proxy runtime', () => {
         id: '1', type: 'api:proxy', payload: { method: 'POST', path, bodyBase64: Buffer.from(JSON.stringify(body)).toString('base64') },
       }, { manager }, createDeps());
       expect(response?.data).toMatchObject({ status: 409 });
-      expect(JSON.parse(response.data.bodyText)).toEqual({ code: 'openchamber:staged-file-revert' });
+      expect(JSON.parse(response.data.bodyText)).toEqual({ code: 'ling:staged-file-revert' });
       expect(requests).toEqual([{ path, method: 'POST', body }]);
     } finally {
       globalThis.fetch = originalFetch;
@@ -86,8 +86,8 @@ describe('bridge proxy runtime', () => {
       undefined,
       createDeps(),
     );
-    const previous = process.env.OPENCHAMBER_ENTERPRISE_MODE;
-    process.env.OPENCHAMBER_ENTERPRISE_MODE = '1';
+    const previous = process.env.LING_ENTERPRISE_MODE;
+    process.env.LING_ENTERPRISE_MODE = '1';
     try {
       for (const path of ['/api/integration/openai/connect/key', '/API//integration/openai/%63onnect/key', '/api/credential', '/http:api/integration/openai/connect/key', '/http:api/credential']) {
         const response = await proxy(path);
@@ -98,8 +98,8 @@ describe('bridge proxy runtime', () => {
       const signIn = await proxy('/api/integration/mcp_0123456789abcdef/connect/oauth');
       expect(signIn?.data).toMatchObject({ status: 503 });
     } finally {
-      if (previous === undefined) delete process.env.OPENCHAMBER_ENTERPRISE_MODE;
-      else process.env.OPENCHAMBER_ENTERPRISE_MODE = previous;
+      if (previous === undefined) delete process.env.LING_ENTERPRISE_MODE;
+      else process.env.LING_ENTERPRISE_MODE = previous;
     }
   });
 });

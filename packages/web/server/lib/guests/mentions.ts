@@ -8,8 +8,8 @@ import {
   MENTION_TEXT_MAX,
   isGuestApproved,
   requestedGuestCapabilities,
-} from '@openchamber/sdk';
-import { mentionItemSchema, mentionsResolveResultSchema } from '@openchamber/sdk/schemas';
+} from '@ling/sdk';
+import { mentionItemSchema, mentionsResolveResultSchema } from '@ling/sdk/schemas';
 
 import { proxyGuestServiceRequest } from './service.js';
 import type { GuestServiceRequest } from './service.js';

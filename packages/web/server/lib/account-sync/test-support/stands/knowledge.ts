@@ -11,15 +11,15 @@ import { check, eventually, startStand, type StandInstance } from '../stand.js';
 const remote = 'github.com/example/account-sync-knowledge';
 const scope = gitIdentityIdOf(remote, '');
 const initialPlan = '# Checklist\n\nFirst paragraph.\n\nLast paragraph.\n';
-const kindsPath = '/api/openchamber-account/sync/kinds';
-const conflictPath = '/api/openchamber-account/sync/plan-conflict';
+const kindsPath = '/api/ling-account/sync/kinds';
+const conflictPath = '/api/ling-account/sync/plan-conflict';
 
 const attach = async (instance: StandInstance) => {
   const projectPath = path.join(instance.home, 'checkout');
   await fs.mkdir(projectPath, { recursive: true });
   execFileSync('git', ['init', '-q', projectPath]);
   execFileSync('git', ['-C', projectPath, 'remote', 'add', 'origin', `https://${remote}.git`]);
-  const { settings: { activeProjectId } } = await instance.api<{ settings: { activeProjectId: string } }>('/api/openchamber/directory', { body: { path: projectPath } });
+  const { settings: { activeProjectId } } = await instance.api<{ settings: { activeProjectId: string } }>('/api/ling/directory', { body: { path: projectPath } });
   if (!activeProjectId) throw new Error('Project registration did not return an id');
   return { context: `/api/project-context/${activeProjectId}`, tasks: `/api/projects/${activeProjectId}/scheduled-tasks` };
 };
@@ -39,7 +39,7 @@ try {
   const second = await makeNote(a, left.context, 'Second note');
   await a.syncNow('notes');
   await b.syncNow('notes');
-  const readNotesStatus = () => b.api<{ status: { namespaces: { notes: { deferred: unknown[] } } } }>('/api/openchamber-account/sync/status');
+  const readNotesStatus = () => b.api<{ status: { namespaces: { notes: { deferred: unknown[] } } } }>('/api/ling-account/sync/status');
   check((await readNotesStatus()).status.namespaces.notes.deferred.length === 2, 'notes defer when the matching checkout is missing');
   const right = await attach(b);
   await eventually(async () => (await getContext(b, right.context)).notes.length === 2, 'registering a checkout with the same remote applies deferred notes');
@@ -126,7 +126,7 @@ try {
   check(blocks.length === 1 && blocks[0]?.local?.join('') === 'Choice B.\n' && blocks[0]?.remote?.join('') === 'Choice A.\n', 'the plan picker gets a single conflicting fragment');
   const chosen = merged.replace('First edit by A.', 'Choice B.');
   await putPlan(b, rightPlan, chosen);
-  await b.api('/api/openchamber-account/sync/resolve', { body: { namespace: 'plans', key: `${scope}/${plan.id}`, token: conflict.token } });
+  await b.api('/api/ling-account/sync/resolve', { body: { namespace: 'plans', key: `${scope}/${plan.id}`, token: conflict.token } });
   await eventually(async () => (await a.api<ReadPlan>(leftPlan)).raw === chosen, 'keeping the local fragment and resolving reaches both servers');
 
   const definition = { name: 'Report', schedule: { kind: 'daily', times: ['23:00'], timezone: 'UTC' }, execution: { prompt: 'Summarize changes', useDefaults: true } };
@@ -153,7 +153,7 @@ try {
   await eventually(async () => (await tasks(b, right.tasks)).some(({ execution }) => execution.prompt === 'Summarize the tests.'), 'an editor change to a loop reaches the other server', 35_000);
   await fs.writeFile(loopFile, Buffer.alloc(6_000_000, 'x'));
   await eventually(async () => {
-    const status = await a.api<{ status: { namespaces: { tasks: { skipped: { key: string }[] } } } }>('/api/openchamber-account/sync/status');
+    const status = await a.api<{ status: { namespaces: { tasks: { skipped: { key: string }[] } } } }>('/api/ling-account/sync/status');
     return status.status.namespaces.tasks.skipped.some(({ key }) => key === 'loops/report.md');
   }, 'a 6 MB loop is listed as skipped', 35_000);
   const editedPlan = chosen.replace('Last edit by B.', 'Edited outside the app.');
@@ -172,12 +172,12 @@ try {
   await stand.stop();
 }
 
-const managed = await startStand({ instances: 1, extraEnv: { OPENCHAMBER_ENTERPRISE_MODE: '1' } });
+const managed = await startStand({ instances: 1, extraEnv: { LING_ENTERPRISE_MODE: '1' } });
 try {
   const [instance] = managed.instances;
   if (!instance) throw new Error('Expected one managed machine');
   await instance.syncNow();
-  const result = await instance.api<{ status: { namespaces: Record<string, { state: string }> } }>('/api/openchamber-account/sync/status');
+  const result = await instance.api<{ status: { namespaces: Record<string, { state: string }> } }>('/api/ling-account/sync/status');
   check(['memory', 'notes', 'todos', 'plans', 'tasks'].every((name) => result.status.namespaces[name]?.state === 'blocked-by-policy'), 'enterprise policy blocks knowledge egress');
 } finally {
   await managed.stop();

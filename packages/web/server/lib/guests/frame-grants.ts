@@ -33,7 +33,7 @@ export const createGuestFrameGrants = ({ now = () => Date.now(), randomGrant = (
   return {
     mint,
     mintFrame: (guestId: string, acceptsInline: boolean) => {
-      if (acceptsInline && process.env.OPENCHAMBER_GUEST_FRAME_INLINE === '1') return { inline: true as const };
+      if (acceptsInline && process.env.LING_GUEST_FRAME_INLINE === '1') return { inline: true as const };
       return mint(guestId);
     },
     use: (grant: string) => {

@@ -68,7 +68,7 @@ With a WebView 140 or newer and `viewport-fit=cover` (`mobile.html`), `SystemBar
 ## Dev-server preview
 
 The workspace drawer's Browser tab (id `preview`) shows a dev server running on
-the OpenChamber host. It exists only in the native app: hosted mobile cannot
+the ling host. It exists only in the native app: hosted mobile cannot
 reach the host's `localhost`, so there the tab is not offered, not in the strip
 and not in Settings (`lib/mobileWorkspaceTabs.ts`).
 
@@ -125,22 +125,22 @@ holds every navigation, and the guard marks where the page's part of it starts.
 
 # Sealed push for account devices (v2)
 
-A push sealed to an OpenChamber account device arrives as `enc` = `v2.` + base64 of `ephemeralPublicKey (65, uncompressed P-256) || nonce (12) || ciphertext || tag (16)`. The AES-256-GCM key is HKDF-SHA256 over ECDH between the ephemeral key and the phone's static P-256 key (empty salt, info `openchamber-push-v2`, 32 bytes); the additional data is `instanceId.deviceId`, with `instanceId` from the push. The plaintext is `{ title, body, url?, sessionId? }` and is shown exactly as v1's; a sealed `sessionId` fills the push's `sessionId` only when the push has none. The server side is `sealPushContentV2` in `packages/web/server/lib/notifications/push-seal.ts`. v1 (`v1.`, a shared 32-byte key) is unchanged and keeps its own key.
+A push sealed to an ling account device arrives as `enc` = `v2.` + base64 of `ephemeralPublicKey (65, uncompressed P-256) || nonce (12) || ciphertext || tag (16)`. The AES-256-GCM key is HKDF-SHA256 over ECDH between the ephemeral key and the phone's static P-256 key (empty salt, info `openchamber-push-v2`, 32 bytes); the additional data is `instanceId.deviceId`, with `instanceId` from the push. The plaintext is `{ title, body, url?, sessionId? }` and is shown exactly as v1's; a sealed `sessionId` fills the push's `sessionId` only when the push has none. The server side is `sealPushContentV2` in `packages/web/server/lib/notifications/push-seal.ts`. v1 (`v1.`, a shared 32-byte key) is unchanged and keeps its own key.
 
 ## Ownership
 
-- iOS: `AppDelegate.swift` makes the key once (`pushSealPrivateKeyV2`) and keeps its `rawRepresentation` in the App Group defaults under `pushSealKeyV2`, next to v1's `pushSealKey`. The public JWK reaches the web layer as the document-start global `__OPENCHAMBER_PUSH_SEAL_JWK__` (JSON text, empty when the App Group is unavailable). `PushSealDevices.set` (`PushSealDevices.swift`) writes the account device ids as a JSON array under `pushSealDeviceIdsV2`. `NotificationService.openSealedV2` opens the push.
-- Android: `PushSealKeyV2.java` makes a `secp256r1` pair once and keeps it in the private preferences `openchamber_push` (private key PKCS#8 under `pushSealKeyV2`, public key X.509 under `pushSealPublicKeyV2`, because Java cannot derive the public point from the private key alone). `PushKey.sealPublicJwk` and `PushKey.setSealDeviceIds` (`PushKeyPlugin.java`) expose the JWK and store the device ids (`pushSealDeviceIdsV2`). `SealedPushMessagingService` opens `v2.` with it.
+- iOS: `AppDelegate.swift` makes the key once (`pushSealPrivateKeyV2`) and keeps its `rawRepresentation` in the App Group defaults under `pushSealKeyV2`, next to v1's `pushSealKey`. The public JWK reaches the web layer as the document-start global `__LING_PUSH_SEAL_JWK__` (JSON text, empty when the App Group is unavailable). `PushSealDevices.set` (`PushSealDevices.swift`) writes the account device ids as a JSON array under `pushSealDeviceIdsV2`. `NotificationService.openSealedV2` opens the push.
+- Android: `PushSealKeyV2.java` makes a `secp256r1` pair once and keeps it in the private preferences `ling_push` (private key PKCS#8 under `pushSealKeyV2`, public key X.509 under `pushSealPublicKeyV2`, because Java cannot derive the public point from the private key alone). `PushKey.sealPublicJwk` and `PushKey.setSealDeviceIds` (`PushKeyPlugin.java`) expose the JWK and store the device ids (`pushSealDeviceIdsV2`). `SealedPushMessagingService` opens `v2.` with it.
 - Web layer: `packages/ui/src/apps/mobilePushSealKey.ts` (`readPushSealPublicJwk`, `writePushSealDeviceIds`).
 
 ## Account enrolment push
 
-When another device asks to join the account, the account backend itself sends a `v2.` push to the account's enrolled phones: data `{ enc, kind: "enrolment", tag: "enrolment.<id>" }` with no `instanceId`, and a visible fallback alert ("OpenChamber" / "New activity"). Its additional data is `account.<deviceId>` instead of `<instanceId>.<deviceId>`, tried for each stored device id as for a host push; `kind: "enrolment"` is what selects the `account` scope, and only a `v2.` seal is accepted for it. The sealed content is `{ kind: "enrolment", enrolmentId, deviceName, deviceKind, title, body }`.
+When another device asks to join the account, the account backend itself sends a `v2.` push to the account's enrolled phones: data `{ enc, kind: "enrolment", tag: "enrolment.<id>" }` with no `instanceId`, and a visible fallback alert ("ling" / "New activity"). Its additional data is `account.<deviceId>` instead of `<instanceId>.<deviceId>`, tried for each stored device id as for a host push; `kind: "enrolment"` is what selects the `account` scope, and only a `v2.` seal is accepted for it. The sealed content is `{ kind: "enrolment", enrolmentId, deviceName, deviceKind, title, body }`.
 
 - The phone builds the text from `deviceName` and does not show the sealed English strings: "Add this new device?" / "Add <deviceName> to your account?". Android takes both from string resources (`enrolment_push_title`, `enrolment_push_body`), translated like the rest of its strings. The iOS notification service extension has no localization of its own, so it shows the English text.
-- A tap opens `openchamber://settings/account`: the phone puts it in the notification's `url` (userInfo on iOS, the tap intent's extras on Android), as a host push's sealed link, and `notificationTapIntent` routes it to the Account settings page.
+- A tap opens `ling://settings/account`: the phone puts it in the notification's `url` (userInfo on iOS, the tap intent's extras on Android), as a host push's sealed link, and `notificationTapIntent` routes it to the Account settings page.
 - A push that cannot be opened, whose sealed `kind` is not `enrolment`, or whose `deviceName` is empty keeps the fallback text and opens the app without a target.
-- On Android the push must arrive as a data message, as host pushes do: a message with a notification block is shown by the system and never reaches `SealedPushMessagingService`. Without a sealed text it shows the data's `title`, else "OpenChamber", with an empty body.
+- On Android the push must arrive as a data message, as host pushes do: a message with a notification block is shown by the system and never reaches `SealedPushMessagingService`. Without a sealed text it shows the data's `title`, else "ling", with an empty body.
 
 ## Invariants
 
@@ -158,14 +158,14 @@ It has the same protection as the v1 key next to it. On iOS the notification ser
 
 What the shells do with a push (sealed text, clearing handled notifications, see the server's `packages/web/server/lib/notifications/DOCUMENTATION.md`) can be checked locally, within limits:
 
-- **iOS Simulator.** `xcrun simctl push <udid> com.openchamber.app payload.json` delivers visible pushes, but it refuses a background push ("no user visible content") and does not run the notification service extension. Call the background handler through lldb instead: `[(id)[[UIApplication sharedApplication] delegate] application:... didReceiveRemoteNotification:@{...} fetchCompletionHandler:^(unsigned long r){}]`, and read `getDeliveredNotificationsWithCompletionHandler:` the same way. The notification permission prompt comes from `PushNotifications.requestPermissions()` evaluated in the WebView. The extension's path needs a device. What Notification Center holds can be read without lldb: the simulator keeps it in `data/Library/UserNotifications/<id>/DeliveredNotifications.plist` under the device folder (`plutil -p`). Attach lldb only while the app is in front: on a backgrounded app the attach hangs, and stopping that lldb kills the app.
+- **iOS Simulator.** `xcrun simctl push <udid> com.aqcool.ling.mobile payload.json` delivers visible pushes, but it refuses a background push ("no user visible content") and does not run the notification service extension. Call the background handler through lldb instead: `[(id)[[UIApplication sharedApplication] delegate] application:... didReceiveRemoteNotification:@{...} fetchCompletionHandler:^(unsigned long r){}]`, and read `getDeliveredNotificationsWithCompletionHandler:` the same way. The notification permission prompt comes from `PushNotifications.requestPermissions()` evaluated in the WebView. The extension's path needs a device. What Notification Center holds can be read without lldb: the simulator keeps it in `data/Library/UserNotifications/<id>/DeliveredNotifications.plist` under the device folder (`plutil -p`). Attach lldb only while the app is in front: on a backgrounded app the attach hangs, and stopping that lldb kills the app.
 - **Android emulator.** `am startservice` cannot hand a message to the messaging service: Firebase takes messages from its own queue, which only Google Play services fills. A temporary `Instrumentation` class (declared in the manifest, run with `am instrument -w`) can build a `RemoteMessage` from a `Bundle` and call `onMessageReceived` on the service in the app's process. `notify` and `cancel` reach the system asynchronously, so wait before reading `getActiveNotifications()`. A debug build cannot replace an installed release build; use a separate AVD.
 
 # Android home-screen widgets
 
 ## Ownership
 
-`WidgetRenderer` and the two `AppWidgetProvider`s under `android/app/src/main/java/com/openchamber/app/` draw the Sessions and Usage widgets with `RemoteViews`. They read only snapshots in app-private preferences. `packages/ui/src/apps/useNativeWidgetSync.ts` writes those snapshots through the `WidgetBridge` plugin. Sessions come from `buildMobileWidgetSnapshot` (`mobileWidgetSnapshot.ts`, the snapshot the iOS widgets read too); usage comes from `createWidgetUsageSnapshot` over the quota store.
+`WidgetRenderer` and the two `AppWidgetProvider`s under `android/app/src/main/java/com/aqcool/ling/mobile/` draw the Sessions and Usage widgets with `RemoteViews`. They read only snapshots in app-private preferences. `packages/ui/src/apps/useNativeWidgetSync.ts` writes those snapshots through the `WidgetBridge` plugin. Sessions come from `buildMobileWidgetSnapshot` (`mobileWidgetSnapshot.ts`, the snapshot the iOS widgets read too); usage comes from `createWidgetUsageSnapshot` over the quota store.
 
 ## Invariants
 
@@ -195,7 +195,7 @@ The app-local `RuntimeWebSocket` plugins own header-bearing direct WebSockets on
 ## Invariants
 
 - Only Capacitor connections with custom headers use the native adapter. Private relay selection happens first. The target must match the active runtime origin and base path before headers cross the bridge.
-- Native clients refuse redirects, use platform TLS verification and send their packaged-client Origin. Proxy headers never enter query parameters. OpenChamber authentication continues to use the resolver's short-lived URL token.
+- Native clients refuse redirects, use platform TLS verification and send their packaged-client Origin. Proxy headers never enter query parameters. ling authentication continues to use the resolver's short-lived URL token.
 - A listener is installed before opening. Text stays text; binary frames cross the JSON bridge as base64 and reach consumers as ArrayBuffer. Sends are ordered and queued payloads are bounded at 16 MiB. Close follows accepted sends; cancellation during open cannot leave an active socket behind.
 - Closing removes native socket ownership and the JS listener. Late native callbacks cannot reopen a closed socket. Native failures expose no URL or credential details.
 - iOS receives messages up to 4 MiB. Terminal snapshots can expand the server's 512 KiB history sixfold through JSON escaping, so the platform's default 1 MiB limit is insufficient. The task factory sets the bound before resume.
@@ -220,7 +220,7 @@ The existing fetch reader supports headers, streaming and cancellation. It also 
 
 ## Ownership
 
-`ios/App/OpenChamberShare` is the share extension: it reads what another app shares and writes it into the App Group inbox (`ShareInbox.swift`, compiled into the extension and the app). The app-local `SharedFiles` plugin (`ios/App/App/SharedFiles.swift`) hands inbox shares to the page with the same contract as Android's `SharedFilesPlugin`. What happens on the page (a draft of its own, the composer's attachment policy, the refusal toast) belongs to `packages/ui` (`lib/nativeSharedFiles.ts`, composer `DOCUMENTATION.md`).
+`ios/App/LingShare` is the share extension: it reads what another app shares and writes it into the App Group inbox (`ShareInbox.swift`, compiled into the extension and the app). The app-local `SharedFiles` plugin (`ios/App/App/SharedFiles.swift`) hands inbox shares to the page with the same contract as Android's `SharedFilesPlugin`. What happens on the page (a draft of its own, the composer's attachment policy, the refusal toast) belongs to `packages/ui` (`lib/nativeSharedFiles.ts`, composer `DOCUMENTATION.md`).
 
 ## Invariants
 
@@ -234,11 +234,11 @@ The existing fetch reader supports headers, streaming and cancellation. It also 
 
 ### Why a notification and not opening the app from the extension
 
-iOS gives share extensions no supported way to open their app: `NSExtensionContext.open` works only for Today and iMessage extensions, and reaching `UIApplication` through the responder chain is unsupported and a review risk (Guideline 2.5.1). The extension posts a local notification ("Tap to open the draft in OpenChamber"), whose tap opens the app on the share's draft. With notifications off it shows a one-button alert, and the share waits in the inbox for the next time the app becomes active, however it is opened.
+iOS gives share extensions no supported way to open their app: `NSExtensionContext.open` works only for Today and iMessage extensions, and reaching `UIApplication` through the responder chain is unsupported and a review risk (Guideline 2.5.1). The extension posts a local notification ("Tap to open the draft in ling"), whose tap opens the app on the share's draft. With notifications off it shows a one-button alert, and the share waits in the inbox for the next time the app becomes active, however it is opened.
 
 ### Why a confirmation card even when the notification is posted
 
-A Focus holds banners back without telling the extension: on a device in a Work Focus the notification was posted and SpringBoard dropped the banner ("do not disturb: 1"), so the sheet closed and nothing on screen said the share had landed. The extension shows "Saved to OpenChamber" for about a second before it closes, whatever the notification does; the notification stays in Notification Center until the page takes the share.
+A Focus holds banners back without telling the extension: on a device in a Work Focus the notification was posted and SpringBoard dropped the banner ("do not disturb: 1"), so the sheet closed and nothing on screen said the share had landed. The extension shows "Saved to ling" for about a second before it closes, whatever the notification does; the notification stays in Notification Center until the page takes the share.
 
 ### Why a queue of shares and not Android's single waiting slot
 
@@ -258,11 +258,11 @@ Run `node --test scripts/share-inbox.test.mjs` from `packages/mobile` on macOS f
 
 ## Ownership
 
-The app icon's long-press menu is declared natively on each shell: static `UIApplicationShortcutItem`s in `ios/App/App/Info.plist` and entries in `android/app/src/main/res/xml/shortcuts.xml`, mounted on the launcher activity. *New session* and *Waiting on me* are forwarded by `SceneDelegate` as a URL on iOS and are `ACTION_VIEW` intents on Android; they carry the same links on both shells, `openchamber://new` and `openchamber://sessions?filter=attention`, and the route it opens belongs to `packages/ui` (`apps/deepLinks.ts`), so a navigation action is a plist or XML entry and never a second list of destinations. *Dictate* is the exception: it starts the microphone, so it never travels as a link (see the decision below).
+The app icon's long-press menu is declared natively on each shell: static `UIApplicationShortcutItem`s in `ios/App/App/Info.plist` and entries in `android/app/src/main/res/xml/shortcuts.xml`, mounted on the launcher activity. *New session* and *Waiting on me* are forwarded by `SceneDelegate` as a URL on iOS and are `ACTION_VIEW` intents on Android; they carry the same links on both shells, `ling://new` and `ling://sessions?filter=attention`, and the route it opens belongs to `packages/ui` (`apps/deepLinks.ts`), so a navigation action is a plist or XML entry and never a second list of destinations. *Dictate* is the exception: it starts the microphone, so it never travels as a link (see the decision below).
 
 ## Invariants
 
-- No `openchamber://` link, notification tap or intent another app can send starts or confirms a recording. Only the Dictate quick action does, through the native `ShortcutRequests` channel. On Android the digital-assistant gesture reaches the same channel through the Dictate alias.
+- No `ling://` link, notification tap or intent another app can send starts or confirms a recording. Only the Dictate quick action does, through the native `ShortcutRequests` channel. On Android the digital-assistant gesture reaches the same channel through the Dictate alias.
 - The assistant gesture does nothing while the keyguard is up: the activity would open behind it and record to nobody.
 - A Dictate request is delivered once: a restored or Recents-relaunched Android activity, and Capacitor's replay of the launch intent into `onNewIntent`, do not deliver it again.
 
@@ -270,15 +270,15 @@ The app icon's long-press menu is declared natively on each shell: static `UIApp
 
 ### Why Dictate goes through the ShortcutRequests plugin and not a link
 
-Any app or web page can open an `openchamber://` link, and a link that starts the microphone would let it record the user, so Dictate carries no link. iOS delivers a quick action only from SpringBoard: `SceneDelegate` recognizes the Dictate item by its type and puts it in the `ShortcutRequests` inbox (`ShortcutRequests.swift`), the channel Siri and Shortcuts requests already use. On Android the shortcut targets the unexported `DictateShortcut` activity alias of `MainActivity`; another app cannot start an unexported component, while the launcher starts shortcuts as this app and may. `MainActivity` checks the intent's component (`DictateShortcut.java`) and hands the request to `ShortcutRequestsPlugin.java`. The page (`packages/ui/src/lib/nativeShortcutRequests.ts`) brings chat to the front and opens a new draft whose composer starts recording.
+Any app or web page can open an `ling://` link, and a link that starts the microphone would let it record the user, so Dictate carries no link. iOS delivers a quick action only from SpringBoard: `SceneDelegate` recognizes the Dictate item by its type and puts it in the `ShortcutRequests` inbox (`ShortcutRequests.swift`), the channel Siri and Shortcuts requests already use. On Android the shortcut targets the unexported `DictateShortcut` activity alias of `MainActivity`; another app cannot start an unexported component, while the launcher starts shortcuts as this app and may. `MainActivity` checks the intent's component (`DictateShortcut.java`) and hands the request to `ShortcutRequestsPlugin.java`. The page (`packages/ui/src/lib/nativeShortcutRequests.ts`) brings chat to the front and opens a new draft whose composer starts recording.
 
 ### Why the Android assistant gesture is a voice-interaction service and not an `ACTION_ASSIST` activity
 
-Pressing and holding the power button starts the digital assistant the user picked, and OpenChamber can be that assistant. An app becomes selectable either with an exported activity that handles `ACTION_ASSIST` or with a `VoiceInteractionService`. Any installed app can start an exported activity with any action, so an `ACTION_ASSIST` filter on `MainActivity` would let another app start the microphone. The service and its session service require `BIND_VOICE_INTERACTION`, which only the system holds, so only the gesture reaches `AssistantDictateSessionService`. The session shows no UI: it starts the unexported Dictate alias from inside the app and finishes, so the gesture and the quick action are one path. Android refuses voice-interaction metadata without a recognition service, so `AssistantRecognitionService` exists and refuses every request; transcription happens on the OpenChamber server. Its `selectableAsDefault="false"` keeps the system from falling back to it as the phone's speech recognizer.
+Pressing and holding the power button starts the digital assistant the user picked, and ling can be that assistant. An app becomes selectable either with an exported activity that handles `ACTION_ASSIST` or with a `VoiceInteractionService`. Any installed app can start an exported activity with any action, so an `ACTION_ASSIST` filter on `MainActivity` would let another app start the microphone. The service and its session service require `BIND_VOICE_INTERACTION`, which only the system holds, so only the gesture reaches `AssistantDictateSessionService`. The session shows no UI: it starts the unexported Dictate alias from inside the app and finishes, so the gesture and the quick action are one path. Android refuses voice-interaction metadata without a recognition service, so `AssistantRecognitionService` exists and refuses every request; transcription happens on the ling server. Its `selectableAsDefault="false"` keeps the system from falling back to it as the phone's speech recognizer.
 
 ### Why the assistant needs Android 12
 
-Up to Android 11, choosing an assistant also made its recognition service the phone's default speech recognizer, and every app that asks the platform for speech recognition would get OpenChamber's refusal. Android 12 stopped doing that, so the three assistant services are enabled from API 31 only (`values-v31/bools.xml`).
+Up to Android 11, choosing an assistant also made its recognition service the phone's default speech recognizer, and every app that asks the platform for speech recognition would get ling's refusal. Android 12 stopped doing that, so the three assistant services are enabled from API 31 only (`values-v31/bools.xml`).
 
 ### Why the service turns off assist context
 
@@ -296,11 +296,11 @@ SpringBoard builds the menu before the app runs, so only iOS can translate the t
 
 ### Ownership
 
-`AccountKey` (iOS `App/AccountKey.swift`, Android `AccountKeyPlugin.java` with `AccountKeyFormats.java`) keeps the phone's two account-storage key pairs and the key state the web layer writes (`packages/ui/src/lib/account/phoneKeys.ts`). The ceremonies and the runtime are `@openchamber/account-core`; the plugin only makes keys, agrees, signs and stores. An alias is `<accountId>.<deviceId>`, so a sign-out that gives the phone a new device id never meets old keys.
+`AccountKey` (iOS `App/AccountKey.swift`, Android `AccountKeyPlugin.java` with `AccountKeyFormats.java`) keeps the phone's two account-storage key pairs and the key state the web layer writes (`packages/ui/src/lib/account/phoneKeys.ts`). The ceremonies and the runtime are `@ling/account-core`; the plugin only makes keys, agrees, signs and stores. An alias is `<accountId>.<deviceId>`, so a sign-out that gives the phone a new device id never meets old keys.
 
 ### Invariants
 
-- iOS: keys in the Secure Enclave on a device and as Keychain keys on the simulator (it has no enclave), accessible after first unlock, this device only, labelled `openchamber.accountkey`; the state is a Keychain generic password in the service `com.openchamber.app.accountkey.state`. Keychain items outlive an uninstall, so the first launch of a fresh install (no `openchamber.accountkey.installed` marker in `UserDefaults`) deletes them.
+- iOS: keys in the Secure Enclave on a device and as Keychain keys on the simulator (it has no enclave), accessible after first unlock, this device only, labelled `ling.accountkey`; the state is a Keychain generic password in the service `com.aqcool.ling.mobile.accountkey.state`. Keychain items outlive an uninstall, so the first launch of a fresh install (no `ling.accountkey.installed` marker in `UserDefaults`) deletes them.
 - Android: the signing pair is always a Keystore key. Key agreement inside the Keystore needs API 31, so on API 24 to 30 the ECDH pair is a software key whose private part is sealed by a Keystore AES-GCM key; StrongBox is tried first and used only when its self-test passes. A stored key is used where it was made: a phone updated from API 30 to 31 keeps reading its software key, and only new keys go into the Keystore.
 - Android, API 31 and later: a Keystore ECDH key can still be software-backed. A phone whose TEE cannot do key agreement (seen on a Redmi M2007J20CG, API 31: securityLevel 0, `isInsideSecureHardware` false) keeps the ECDH key in the Keystore's software implementation: not extractable by the app, but without hardware protection. The signing key and the AES wrapping key were in the TEE on the same phone.
 - Public keys cross the bridge as raw 65-byte points in standard base64, signatures as 64-byte P1363, shared secrets as the raw X coordinate.
@@ -309,8 +309,8 @@ SpringBoard builds the menu before the app runs, so only iOS can translate the t
 
 The Keychain refuses an unsigned app with -34018, so `scripts/ios-sim-build.mjs` signs the simulator build ad-hoc (`CODE_SIGN_IDENTITY=-`, `CODE_SIGNING_ALLOWED=YES`, `CODE_SIGN_STYLE=Manual`, no team). Unsigned, a pairing is redeemed on the server but never saved, and the app stays on the welcome screen. A build made outside the script needs the same settings, and its own `-derivedDataPath`: a shared DerivedData lets another worktree's build replace the app. Target the simulator by UDID, never `booted`, when more than one is running. The scanner is stripped from simulator builds, so a QR code's link goes in by hand, and the way depends on the link:
 
-- A server's add-device dialog gives a pairing link. Type its copyable `openchamber://connect?v=2&p=…` form into Connect by address → Server URL on the welcome screen (commands in the `serve-sim` skill, *Pairing and Notifications*). The app's deep links have no `connect` route, so `simctl openurl` pairs nothing.
-- Account storage has links of its own, `openchamber://join-account` and `openchamber://add-device`, which do have a route: `xcrun simctl openurl <udid> '<link>'` opens Settings → Account with the link, the way the system camera does.
+- A server's add-device dialog gives a pairing link. Type its copyable `ling://connect?v=2&p=…` form into Connect by address → Server URL on the welcome screen (commands in the `serve-sim` skill, *Pairing and Notifications*). The app's deep links have no `connect` route, so `simctl openurl` pairs nothing.
+- Account storage has links of its own, `ling://join-account` and `ling://add-device`, which do have a route: `xcrun simctl openurl <udid> '<link>'` opens Settings → Account with the link, the way the system camera does.
 
 ### Why a Capacitor plugin is never the value a promise resolves to
 
@@ -338,8 +338,8 @@ The results are `saved`, `denied` (access refused), `denied-permanently` (Androi
 - The saved name is the last path segment of the page's name, without control characters (U+0000 to U+001F, U+007F to U+009F) and bidi controls (U+200E, U+200F, U+061C, U+202A to U+202E, U+2066 to U+2069), with `"*:<>?|` replaced by `_`, a trailing extension of 1 to 5 ASCII letters or digits and any leading dots removed, and at most 100 characters before the detected extension. An empty result is `image`.
 - One save at a time. A request while a save runs, Android's storage prompt included, gets `busy`.
 - `saved` comes only after the system confirms the write: the Photos change completes on iOS; on Android 10 and later the MediaStore row is published (`IS_PENDING` 0); on Android 7 to 9 the complete temporary file is renamed into place.
-- Nothing partial stays behind. Photos applies a change whole or not at all. On Android a failed write deletes its pending MediaStore row or its temporary file. A process killed mid-write leaves a pending row, which the Gallery never shows and MediaStore deletes after a week, or a hidden `.openchamber-save-*` file, which the next save on Android 7 to 9 deletes once it is ten minutes old.
-- Nothing is overwritten. Android saves into `Pictures/OpenChamber` and gives a taken name a number, `name (1).ext`, `name (2).ext` and so on, comparing names case-insensitively; from Android 10 MediaStore also refuses to overwrite.
+- Nothing partial stays behind. Photos applies a change whole or not at all. On Android a failed write deletes its pending MediaStore row or its temporary file. A process killed mid-write leaves a pending row, which the Gallery never shows and MediaStore deletes after a week, or a hidden `.ling-save-*` file, which the next save on Android 7 to 9 deletes once it is ten minutes old.
+- Nothing is overwritten. Android saves into `Pictures/ling` and gives a taken name a number, `name (1).ext`, `name (2).ext` and so on, comparing names case-insensitively; from Android 10 MediaStore also refuses to overwrite.
 - Nothing is logged: neither the bytes nor the name nor the message.
 
 ## Decisions
@@ -362,7 +362,7 @@ The check refuses what the platform cannot read: a header it cannot parse, image
 
 ## Testing
 
-Run `node --test scripts/picture-bytes.test.mjs` from `packages/mobile` on macOS for the iOS checks, and `./gradlew :app:testDebugUnitTest --tests com.openchamber.app.PictureBytesTest` from `packages/mobile/android` for Android's (Gradle needs a `cap sync` first). Photos access, MediaStore and the storage prompt need a simulator, emulator or device.
+Run `node --test scripts/picture-bytes.test.mjs` from `packages/mobile` on macOS for the iOS checks, and `./gradlew :app:testDebugUnitTest --tests com.aqcool.ling.mobile.PictureBytesTest` from `packages/mobile/android` for Android's (Gradle needs a `cap sync` first). Photos access, MediaStore and the storage prompt need a simulator, emulator or device.
 
 ### Smoke test after a Capacitor or WebView upgrade
 

@@ -168,8 +168,8 @@ jobs:
           APP_VERSION: ${{ inputs.app_version }}
         run: |
           npm pkg set version="$APP_VERSION" \
-            --workspace @openchamber/web \
-            --workspace @openchamber/ui \
+            --workspace @ling/web \
+            --workspace @ling/ui \
             --include-workspace-root
 
       - name: Restore shared web assets
@@ -189,17 +189,17 @@ jobs:
             echo "ANDROID_KEYSTORE_BASE64 secret is required."
             exit 1
           fi
-          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/openchamber-release.keystore"
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/ling-release.keystore"
 
       - name: Build signed Android release
         env:
           SHARED_WEB: ${{ inputs.shared_web || false }}
-          OPENCHAMBER_ANDROID_VERSION_CODE: ${{ needs.resolve-version.outputs.build_number }}
-          OPENCHAMBER_ANDROID_VERSION_NAME: ${{ needs.resolve-version.outputs.version_name }}
-          OPENCHAMBER_ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/openchamber-release.keystore
-          OPENCHAMBER_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          OPENCHAMBER_ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          OPENCHAMBER_ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          LING_ANDROID_VERSION_CODE: ${{ needs.resolve-version.outputs.build_number }}
+          LING_ANDROID_VERSION_NAME: ${{ needs.resolve-version.outputs.version_name }}
+          LING_ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/ling-release.keystore
+          LING_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          LING_ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          LING_ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           if [ "$SHARED_WEB" = true ]; then
             bun run --cwd packages/mobile sync:assets
@@ -211,7 +211,7 @@ jobs:
       - name: Upload Android artifacts
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: openchamber-android-${{ needs.resolve-version.outputs.version_name }}-${{ needs.resolve-version.outputs.build_number }}
+          name: ling-android-${{ needs.resolve-version.outputs.version_name }}-${{ needs.resolve-version.outputs.build_number }}
           path: |
             packages/mobile/android/app/build/outputs/bundle/release/*.aab
             packages/mobile/android/app/build/outputs/apk/release/*.apk
@@ -229,8 +229,8 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p release-assets
-          cp app/build/outputs/bundle/release/*.aab "release-assets/OpenChamber-${VERSION_NAME}-${BUILD_NUMBER}-android.aab"
-          cp app/build/outputs/apk/release/*.apk "release-assets/OpenChamber-${VERSION_NAME}-${BUILD_NUMBER}-android.apk"
+          cp app/build/outputs/bundle/release/*.aab "release-assets/ling-${VERSION_NAME}-${BUILD_NUMBER}-android.aab"
+          cp app/build/outputs/apk/release/*.apk "release-assets/ling-${VERSION_NAME}-${BUILD_NUMBER}-android.apk"
           files=(
             app/build/outputs/bundle/release/*.aab
             app/build/outputs/apk/release/*.apk
@@ -301,8 +301,8 @@ jobs:
           APP_VERSION: ${{ inputs.app_version }}
         run: |
           npm pkg set version="$APP_VERSION" \
-            --workspace @openchamber/web \
-            --workspace @openchamber/ui \
+            --workspace @ling/web \
+            --workspace @ling/ui \
             --include-workspace-root
 
       - name: Install Apple signing assets
@@ -346,10 +346,10 @@ jobs:
           security list-keychain -d user -s "$keychain_path"
           security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$RUNNER_TEMP" "$keychain_path" >/dev/null
 
-          app_profile="$RUNNER_TEMP/openchamber-app.mobileprovision"
-          widget_profile="$RUNNER_TEMP/openchamber-widget.mobileprovision"
-          nse_profile="$RUNNER_TEMP/openchamber-notification-service.mobileprovision"
-          share_profile="$RUNNER_TEMP/openchamber-share.mobileprovision"
+          app_profile="$RUNNER_TEMP/ling-app.mobileprovision"
+          widget_profile="$RUNNER_TEMP/ling-widget.mobileprovision"
+          nse_profile="$RUNNER_TEMP/ling-notification-service.mobileprovision"
+          share_profile="$RUNNER_TEMP/ling-share.mobileprovision"
           printf '%s' "$IOS_APP_PROFILE_BASE64" | base64 -D > "$app_profile"
           printf '%s' "$IOS_WIDGET_PROFILE_BASE64" | base64 -D > "$widget_profile"
           printf '%s' "$IOS_NSE_PROFILE_BASE64" | base64 -D > "$nse_profile"
@@ -404,22 +404,22 @@ jobs:
           const releaseBlockPattern = /\n\t\t[^\n]+ \/\* Release \*\/ = \{\n\t\t\tisa = XCBuildConfiguration;[\s\S]*?\n\t\t\tname = Release;\n\t\t\};/g;
           const replacements = [
             {
-              bundle: 'com.openchamber.app',
+              bundle: 'com.aqcool.ling.mobile',
               profile: process.env.IOS_APP_PROFILE_NAME,
               uuid: process.env.IOS_APP_PROFILE_UUID,
             },
             {
-              bundle: 'com.openchamber.app.OpenChamberWidget',
+              bundle: 'com.aqcool.ling.mobile.LingWidget',
               profile: process.env.IOS_WIDGET_PROFILE_NAME,
               uuid: process.env.IOS_WIDGET_PROFILE_UUID,
             },
             {
-              bundle: 'com.openchamber.app.OpenChamberNotificationService',
+              bundle: 'com.aqcool.ling.mobile.LingNotificationService',
               profile: process.env.IOS_NSE_PROFILE_NAME,
               uuid: process.env.IOS_NSE_PROFILE_UUID,
             },
             {
-              bundle: 'com.openchamber.app.OpenChamberShare',
+              bundle: 'com.aqcool.ling.mobile.LingShare',
               profile: process.env.IOS_SHARE_PROFILE_NAME,
               uuid: process.env.IOS_SHARE_PROFILE_UUID,
             },
@@ -462,7 +462,7 @@ jobs:
             -scheme App \
             -configuration Release \
             -destination 'generic/platform=iOS' \
-            -archivePath "$RUNNER_TEMP/OpenChamber.xcarchive" \
+            -archivePath "$RUNNER_TEMP/Ling.xcarchive" \
             "OTHER_CODE_SIGN_FLAGS=--keychain $RUNNER_TEMP/app-signing.keychain-db"
         working-directory: ${{ env.IOS_PROJECT_DIR }}
 
@@ -496,13 +496,13 @@ jobs:
             <string>manual</string>
             <key>provisioningProfiles</key>
             <dict>
-              <key>com.openchamber.app</key>
+              <key>com.aqcool.ling.mobile</key>
               <string>$IOS_APP_PROFILE_NAME</string>
-              <key>com.openchamber.app.OpenChamberWidget</key>
+              <key>com.aqcool.ling.mobile.LingWidget</key>
               <string>$IOS_WIDGET_PROFILE_NAME</string>
-              <key>com.openchamber.app.OpenChamberNotificationService</key>
+              <key>com.aqcool.ling.mobile.LingNotificationService</key>
               <string>$IOS_NSE_PROFILE_NAME</string>
-              <key>com.openchamber.app.OpenChamberShare</key>
+              <key>com.aqcool.ling.mobile.LingShare</key>
               <string>$IOS_SHARE_PROFILE_NAME</string>
             </dict>
             <key>uploadSymbols</key>
@@ -511,16 +511,16 @@ jobs:
           </plist>
           PLIST
           xcodebuild -exportArchive \
-            -archivePath "$RUNNER_TEMP/OpenChamber.xcarchive" \
-            -exportPath "$RUNNER_TEMP/OpenChamberExport" \
+            -archivePath "$RUNNER_TEMP/Ling.xcarchive" \
+            -exportPath "$RUNNER_TEMP/LingExport" \
             -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist"
         working-directory: ${{ env.IOS_PROJECT_DIR }}
 
       - name: Upload IPA artifact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: openchamber-ios-${{ needs.resolve-version.outputs.version_name }}-${{ needs.resolve-version.outputs.build_number }}
-          path: ${{ runner.temp }}/OpenChamberExport/*.ipa
+          name: ling-ios-${{ needs.resolve-version.outputs.version_name }}-${{ needs.resolve-version.outputs.build_number }}
+          path: ${{ runner.temp }}/LingExport/*.ipa
           if-no-files-found: error
           retention-days: ${{ inputs.retention_days }}
 
@@ -536,6 +536,6 @@ jobs:
           printf '%s' "$APP_STORE_CONNECT_PRIVATE_KEY_BASE64" | base64 -D > "$HOME/private_keys/AuthKey_${APP_STORE_CONNECT_KEY_ID}.p8"
           xcrun altool --upload-app \
             --type ios \
-            --file "$RUNNER_TEMP/OpenChamberExport/App.ipa" \
+            --file "$RUNNER_TEMP/LingExport/App.ipa" \
             --apiKey "$APP_STORE_CONNECT_KEY_ID" \
             --apiIssuer "$APP_STORE_CONNECT_ISSUER_ID"

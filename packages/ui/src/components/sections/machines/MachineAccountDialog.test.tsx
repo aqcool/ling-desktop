@@ -20,7 +20,7 @@ test('waits for an answer on the machine and says why the setup ended when it wa
     cancelAnimationFrame: browser.cancelAnimationFrame.bind(browser), localStorage: browser.localStorage, IS_REACT_ACT_ENVIRONMENT: true,
     fetch: async (input: string, init?: RequestInit) => {
       const url = new URL(input, browser.location.href);
-      if (url.pathname !== '/api/openchamber/nodes/0123456789ab/account') return Response.json({}, { status: 404 });
+      if (url.pathname !== '/api/ling/nodes/0123456789ab/account') return Response.json({}, { status: 404 });
       if (init?.method === 'DELETE') cancelled.push(url.pathname);
       return Response.json({ job: answer });
     },
@@ -43,7 +43,7 @@ test('waits for an answer on the machine and says why the setup ended when it wa
     await render('waiting');
     expect(text()).toContain('Confirm on Workshop: open ling there and choose Allow.');
     await act(async () => button('Cancel')?.click());
-    expect(cancelled).toEqual(['/api/openchamber/nodes/0123456789ab/account']);
+    expect(cancelled).toEqual(['/api/ling/nodes/0123456789ab/account']);
 
     answer = job({ state: 'failed', error: { code: 'consent_declined', message: 'The setup was declined on that computer.' } });
     await render('declined');

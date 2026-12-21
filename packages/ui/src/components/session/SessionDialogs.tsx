@@ -33,6 +33,8 @@ import { useProjectsStore } from '@/stores/useProjectsStore';
 import { useUIStore } from '@/stores/useUIStore';
 import { useDeviceInfo } from '@/lib/device';
 import { sessionEvents } from '@/lib/sessionEvents';
+import { subscribeRuntimeEndpointWillChange } from '@/lib/runtime-switch';
+import { useOnDemandComponent } from '@/hooks/useOnDemandComponent';
 import { useI18n } from '@/lib/i18n';
 import { useRuntimeAPIs } from '@/hooks/useRuntimeAPIs';
 import { ScrollableOverlay } from '@/components/ui/ScrollableOverlay';
@@ -58,11 +60,20 @@ type DeleteDialogState = {
     worktree?: WorktreeMetadata | null;
 };
 
+const loadImportDialog = () => import('./session-import/SessionImportDialog').then(module => module.SessionImportDialog);
+
 export const SessionDialogs: React.FC = () => {
     const { t } = useI18n();
     const { git, sourceControl } = useRuntimeAPIs();
     const { childStores } = useSyncRuntime();
     const [isDirectoryDialogOpen, setIsDirectoryDialogOpen] = React.useState(false);
+    const [importTarget, setImportTarget] = React.useState<{ projectId: string | null } | null>(null);
+    const ImportDialog = useOnDemandComponent(Boolean(importTarget), loadImportDialog, () => {
+        setImportTarget(null);
+        toast.error(t('sessionImport.failed'));
+    });
+    React.useEffect(() => sessionEvents.onImportRequest(projectId => setImportTarget({ projectId })), []);
+    React.useEffect(() => subscribeRuntimeEndpointWillChange(() => setImportTarget(null)), []);
     const [deleteDialog, setDeleteDialog] = React.useState<DeleteDialogState | null>(null);
     const [deleteDialogSummaries, setDeleteDialogSummaries] = React.useState<Array<{ session: Session; metadata: WorktreeMetadata }>>([]);
     const [deleteDialogShouldRemoveRemote, setDeleteDialogShouldRemoveRemote] = React.useState(false);
@@ -850,6 +861,7 @@ export const SessionDialogs: React.FC = () => {
 
     return (
         <>
+            {ImportDialog && importTarget && <ImportDialog projectId={importTarget.projectId} onClose={() => setImportTarget(null)} />}
             {useMobileOverlay ? (
                 <MobileOverlayPanel
                     open={Boolean(deleteDialog)}

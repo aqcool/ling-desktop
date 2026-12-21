@@ -120,7 +120,7 @@ describe('buildSessionSidebarRowModel', () => {
 
   test('Sessions retains a custom worktree pin when all its sessions belong to other pin lists', () => {
     const item = node('review');
-    item.session.metadata = { openchamber: { pinned: { at: 1, list: 'reviews' } } };
+    item.session.metadata = { ling: { pinned: { at: 1, list: 'reviews' } } };
     const wt = group([item], {
       id: 'wt', isMain: false, directory: '/wt',
       worktree: { path: '/wt', projectDirectory: '/repo', branch: 'topic', label: 'topic', pinnedAt: 10, pinList: 'waiting' },
@@ -152,7 +152,7 @@ describe('buildSessionSidebarRowModel', () => {
 
   test('Sessions retains a default worktree pin when its conversation belongs to a custom pin list', () => {
     const item = node('review');
-    item.session.metadata = { openchamber: { pinned: { at: 1, list: 'reviews' } } };
+    item.session.metadata = { ling: { pinned: { at: 1, list: 'reviews' } } };
     const wt = group([item], {
       id: 'wt', isMain: false, directory: '/wt',
       worktree: { path: '/wt', projectDirectory: '/repo', branch: 'topic', label: 'topic', pinnedAt: 10 },
@@ -239,7 +239,7 @@ describe('buildSessionSidebarRowModel', () => {
       worktree: { path: '/wt', projectDirectory: '/repo', branch: 'feature/wt', label: 'wt' },
     });
     for (const node of work.sessions) {
-      node.session = { ...node.session, metadata: { openchamber: { work: { state: 'open' } } } };
+      node.session = { ...node.session, metadata: { ling: { work: { state: 'open' } } } };
     }
     for (const layout of ['expanded', 'collapsed', 'time'] as const) {
       const input = args([project([group([]), work])]);
@@ -511,36 +511,36 @@ describe('buildSessionSidebarRowModel', () => {
 
   test('derives managed Chat folder ownership without a project owner record', () => {
     const chat = node('chat');
-    chat.session.directory = '/home/.config/openchamber/chats/2026-10-26/session-chat';
+    chat.session.directory = '/home/.config/ling/chats/2026-10-26/session-chat';
     const input = args([]);
     input.chatGroup = group([chat], {
       id: 'managed-chats',
-      directory: '/home/.config/openchamber/chats',
-      folderScopeKey: '/home/.config/openchamber/chats',
+      directory: '/home/.config/ling/chats',
+      folderScopeKey: '/home/.config/ling/chats',
     });
 
     const model = buildSessionSidebarRowModel(input);
 
-    expect(model.folderOwnerKeyBySessionId.get('chat')).toBe('/home/.config/openchamber/chats');
+    expect(model.folderOwnerKeyBySessionId.get('chat')).toBe('/home/.config/ling/chats');
   });
 
   test('does not give an outside child the managed Chat parent owner', () => {
     const child = node('outside-child');
     child.session.directory = '/outside-known-projects';
     const parent = node('chat-parent', [child]);
-    parent.session.directory = '/home/.config/openchamber/chats/2026-10-26/session-parent';
+    parent.session.directory = '/home/.config/ling/chats/2026-10-26/session-parent';
     const input = args([]);
     input.chatGroup = group([parent], {
       id: 'managed-chats',
-      directory: '/home/.config/openchamber/chats',
-      folderScopeKey: '/home/.config/openchamber/chats',
+      directory: '/home/.config/ling/chats',
+      folderScopeKey: '/home/.config/ling/chats',
     });
     input.expandedParents = new Set(['tree-chat:active:chat-parent']);
 
     const model = buildSessionSidebarRowModel(input);
     const childRow = model.rows.find((row) => row.kind === 'session' && row.node.session.id === 'outside-child');
 
-    expect(model.folderOwnerKeyBySessionId.get('chat-parent')).toBe('/home/.config/openchamber/chats');
+    expect(model.folderOwnerKeyBySessionId.get('chat-parent')).toBe('/home/.config/ling/chats');
     expect(model.folderOwnerKeyBySessionId.has('outside-child')).toBe(false);
     expect(childRow).toMatchObject({ ownerProjectId: null, ownerKey: null, selectionScopeKey: null });
   });
@@ -804,7 +804,7 @@ describe('buildSessionSidebarRowModel', () => {
 
   test('an expanded session lists its subagents but not its workflow agents or what they started', () => {
     const agent: SessionNode = {
-      session: { ...session('agent'), metadata: { openchamber: { kind: 'workflow-agent' } } },
+      session: { ...session('agent'), metadata: { ling: { kind: 'workflow-agent' } } },
       children: [node('agent-subagent')],
       worktree: null,
     };
@@ -1694,8 +1694,8 @@ describe('buildSessionSidebarRowModel', () => {
 const originalHomeInfo = opencodeClient.getFilesystemHomeInfo;
 opencodeClient.getFilesystemHomeInfo = async () => ({
   home: '/home',
-  canonicalChatsRoot: '/home/.config/openchamber/chats',
-  canonicalLegacyChatsRoot: '/home/.config/openchamber/chats',
+  canonicalChatsRoot: '/home/.config/ling/chats',
+  canonicalLegacyChatsRoot: '/home/.config/ling/chats',
 });
 await ensureChatsRootDirectory();
 opencodeClient.getFilesystemHomeInfo = originalHomeInfo;

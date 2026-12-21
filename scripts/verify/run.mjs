@@ -66,7 +66,7 @@ const parseArgs = (argv) => {
     else if (value === "--cold") options.cold = true
     else if (value === "--attach") options.attach = resolve(argv[++index])
     else if (value === "--headed") options.headed = true
-    else if (value === "--service") process.env.OPENCHAMBER_VERIFY_SERVICE = "1"
+    else if (value === "--service") process.env.LING_VERIFY_SERVICE = "1"
     else if (value === "--chrome") options.chrome = argv[++index]
     else if (value.startsWith("--")) throw new Error(`Unknown option: ${value}`)
     else options.selection.push(value)

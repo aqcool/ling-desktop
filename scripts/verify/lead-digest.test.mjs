@@ -4,7 +4,7 @@ import test from "node:test"
 import { runStep } from "./steps.mjs"
 
 const stand = { apiUrl: "http://localhost:3000" }
-const patch = { openchamber: { lead: { at: 1, digest: { updatedAt: 1, now: ["Sample work"] } } } }
+const patch = { ling: { lead: { at: 1, digest: { updatedAt: 1, now: ["Sample work"] } } } }
 const step = { do: "session.seedMetadata", session: "lead", patch }
 
 test("seedMetadata sends the patch for the scenario's session through the stand API", async (t) => {
@@ -13,7 +13,7 @@ test("seedMetadata sends the patch for the scenario's session through the stand 
 
   assert.equal(fetch.mock.callCount(), 1)
   const [url, options] = fetch.mock.calls[0].arguments
-  assert.equal(url, `${stand.apiUrl}/api/openchamber/sessions/ses_sample/metadata`)
+  assert.equal(url, `${stand.apiUrl}/api/ling/sessions/ses_sample/metadata`)
   assert.equal(options.method, "POST")
   assert.deepEqual(JSON.parse(options.body), { patch })
 })

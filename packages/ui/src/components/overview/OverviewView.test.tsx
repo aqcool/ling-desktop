@@ -13,7 +13,7 @@ const session = (id: string, title: string, time: Partial<Session['time']> = {},
   metadata,
 });
 
-const inWork = (extra: Record<string, Metadata[string]> = {}): Metadata => ({ openchamber: { work: { state: 'open', openedAt: 1 }, ...extra } });
+const inWork = (extra: Record<string, Metadata[string]> = {}): Metadata => ({ ling: { work: { state: 'open', openedAt: 1 }, ...extra } });
 
 let cleanup: (() => void) | null = null;
 afterEach(() => {

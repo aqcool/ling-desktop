@@ -84,9 +84,9 @@ const sessionReport = (id: string): ChatMessageEntry => entry({
     sessionID: SESSION,
     role: 'synthetic',
     time: { created: 1 },
-    text: '<openchamber-session sessionID="ses_child" state="completed" title="Fix the toolbar">\nDone\n</openchamber-session>',
+    text: '<ling-session sessionID="ses_child" state="completed" title="Fix the toolbar">\nDone\n</ling-session>',
     description: 'Fix the toolbar',
-    metadata: { source: 'openchamber-session', sessionID: 'ses_child', state: 'completed', title: 'Fix the toolbar' },
+    metadata: { source: 'ling-session', sessionID: 'ses_child', state: 'completed', title: 'Fix the toolbar' },
 });
 
 const step = (id: string, finish?: 'stop' | 'tool-calls'): ChatMessageEntry => {

@@ -9,7 +9,7 @@ describe('the managed OpenCode launch fingerprint', () => {
   it('still adopts a worker started before its process got a name', async () => {
     const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'oc-fingerprint-'));
     try {
-      const binary = path.join(dir, 'openchamber');
+      const binary = path.join(dir, 'ling');
       const entry = path.join(dir, 'serve.mjs');
       await fs.writeFile(binary, 'binary');
       await fs.writeFile(entry, 'entry');

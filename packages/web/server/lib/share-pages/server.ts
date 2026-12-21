@@ -1,7 +1,7 @@
-import { accountsEnabled } from '../openchamber-account/endpoint.js';
+import { accountsEnabled } from '../ling-account/endpoint.js';
 import { isEnterpriseMode } from '../enterprise-mode.js';
-import { resolveAccountRelayUrl } from '../openchamber-account/endpoint.js';
-import type { AccountStatus } from '../openchamber-account/runtime.js';
+import { resolveAccountRelayUrl } from '../ling-account/endpoint.js';
+import type { AccountStatus } from '../ling-account/runtime.js';
 import { fetchWithOutboundProxy } from '../outbound-proxy.js';
 import type { RelayKeyStore } from '../relay/key-store.js';
 import { createAccountPagesClient } from './account-client.js';

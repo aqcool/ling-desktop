@@ -239,8 +239,8 @@ describe('startBtwSession', () => {
       target: { runtimeKey: getRuntimeKey(), sessionId: 'fork-1', directory: '/project' },
     });
     expect(metadataPatches).toEqual([
-      { sessionId: 'fork-1', result: { openchamber: { kind: 'btw', originalSessionID: 'parent-1', btwBoundaryMessageID: 'msg-boundary' } } },
-      { sessionId: 'parent-1', result: { openchamber: { btwSessionID: 'fork-1' } } },
+      { sessionId: 'fork-1', result: { ling: { kind: 'btw', originalSessionID: 'parent-1', btwBoundaryMessageID: 'msg-boundary' } } },
+      { sessionId: 'parent-1', result: { ling: { btwSessionID: 'fork-1' } } },
     ]);
     // Transient creating flag is cleared once the flow settles.
     expect(useBtwStore.getState().byParent).toEqual({ 'parent-1': { creating: false } });
@@ -348,7 +348,7 @@ describe('startBtwSession', () => {
       text: 'Comment on `src/auth.ts` lines 4-4:\n```ts\nauth();\n```\n\ncheck this',
       synthetic: true,
       metadata: {
-        openchamberContext: {
+        lingContext: {
           kind: 'code-comment',
           source: 'file',
           fileLabel: 'src/auth.ts',
@@ -455,8 +455,8 @@ describe('promoteBtwSession', () => {
     };
     patchSessionMetadataImpl = (sessionId, _directory, updater) => {
       const base = sessionId === 'fork-1'
-        ? { openchamber: { kind: 'btw', originalSessionID: 'parent-1', btwBoundaryMessageID: 'msg-1' } }
-        : { openchamber: { btwSessionID: 'fork-1' } };
+        ? { ling: { kind: 'btw', originalSessionID: 'parent-1', btwBoundaryMessageID: 'msg-1' } }
+        : { ling: { btwSessionID: 'fork-1' } };
       const result = updater(base);
       metadataPatches.push({ sessionId, result });
       return Promise.resolve(makeSession(sessionId));
@@ -467,7 +467,7 @@ describe('promoteBtwSession', () => {
     expect(metadataPatches).toEqual([
       // The fork stops being a btw session but stays marked as promoted: its
       // transcript still carries the boundary instructions.
-      { sessionId: 'fork-1', result: { openchamber: { btwPromoted: true } } },
+      { sessionId: 'fork-1', result: { ling: { btwPromoted: true } } },
       { sessionId: 'parent-1', result: {} },
     ]);
     expect(currentSessionSwitches).toEqual(['fork-1']);
@@ -476,7 +476,7 @@ describe('promoteBtwSession', () => {
   });
 
   test('a failed unlink aborts the promote without navigating', async () => {
-    const originalMetadata = { openchamber: { kind: 'btw', originalSessionID: 'parent-1', btwBoundaryMessageID: 'msg-1' } };
+    const originalMetadata = { ling: { kind: 'btw', originalSessionID: 'parent-1', btwBoundaryMessageID: 'msg-1' } };
     patchSessionMetadataImpl = (sessionId, _directory, updater) => {
       if (sessionId === 'parent-1') return Promise.reject(new Error('unlink failed'));
       const result = updater(originalMetadata);
@@ -487,7 +487,7 @@ describe('promoteBtwSession', () => {
     await expect(promoteBtwSession(ref)).rejects.toThrow('unlink failed');
     expect(currentSessionSwitches).toEqual([]);
     expect(metadataPatches).toEqual([
-      { sessionId: 'fork-1', result: { openchamber: { btwPromoted: true } } },
+      { sessionId: 'fork-1', result: { ling: { btwPromoted: true } } },
       { sessionId: 'fork-1', result: originalMetadata },
     ]);
   });

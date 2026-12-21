@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 
 import { parseFileDownloadLink } from './fileDownloadLink';
 
-const PACKAGED_WINDOW = 'openchamber-ui://app/index.html';
+const PACKAGED_WINDOW = 'ling-ui://app/index.html';
 
 test('a download link on the window origin keeps its file and outside-workspace grant', () => {
   expect(parseFileDownloadLink('/api/fs/raw?path=%2Ftmp%2Freport.md&download=true&allowOutsideWorkspace=true&outsideFileGrant=g1', PACKAGED_WINDOW))

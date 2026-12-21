@@ -81,7 +81,7 @@ test('a target=_blank link or a noopener open becomes a panel tab and its throwa
   assert.equal(created, guest);
   assert.equal(windows.length, 0);
   assert.equal(sent.length, 1);
-  assert.equal(sent[0].payload.event, 'openchamber:browser-panel-open-tab');
+  assert.equal(sent[0].payload.event, 'ling:browser-panel-open-tab');
   assert.equal(sent[0].payload.detail.url, 'https://example.com/docs');
   assert.equal(sent[0].payload.detail.background, true);
   await new Promise((resolve) => setImmediate(resolve));

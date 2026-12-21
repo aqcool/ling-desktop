@@ -50,7 +50,7 @@ describe('push seal', () => {
     it('opens with the recipient key, HKDF-SHA256 and the instance.device AAD', () => {
       const { privateKey, jwk } = recipient();
       const sealed = sealPushContentV2({
-        content: { title: 'Done', body: 'Reply', url: 'openchamber://session/s1', sessionId: 's1' },
+        content: { title: 'Done', body: 'Reply', url: 'ling://session/s1', sessionId: 's1' },
         recipientPublicJwk: jwk,
         instanceId: 'inst-1',
         deviceId: 'dev-1',
@@ -59,7 +59,7 @@ describe('push seal', () => {
       expect(openV2(privateKey, sealed, 'inst-1.dev-1')).toEqual({
         title: 'Done',
         body: 'Reply',
-        url: 'openchamber://session/s1',
+        url: 'ling://session/s1',
         sessionId: 's1',
       });
     });

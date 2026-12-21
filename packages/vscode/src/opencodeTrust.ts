@@ -9,11 +9,11 @@ import {
   type OpenCodeTrustRefusal,
 } from '../../web/server/lib/opencode-trust/index.js';
 import type { ProjectStartCommandSource } from '../../web/server/lib/opencode/project-start-command.js';
-import { getOpenChamberDataDir } from './openchamberSessionState';
+import { getLingDataDir } from './lingSessionState';
 
 export const openCodeTrust = createOpenCodeTrust({
-  storePath: path.join(getOpenChamberDataDir(), 'opencode-trust.json'),
-  ownFolderRoots: [path.join(os.homedir(), '.config', 'openchamber', 'chats')],
+  storePath: path.join(getLingDataDir(), 'opencode-trust.json'),
+  ownFolderRoots: [path.join(os.homedir(), '.config', 'ling', 'chats')],
 });
 
 export type OpenCodeTrustGuard = Pick<OpenCodeTrust, 'refusalFor'>;

@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import http from 'node:http';
-import { readSourceControlProviderRequest } from '@openchamber/sdk';
-import type { SourceControlJson, SourceControlJsonObject } from '@openchamber/sdk';
+import { readSourceControlProviderRequest } from '@ling/sdk';
+import type { SourceControlJson, SourceControlJsonObject } from '@ling/sdk';
 
 const isJsonObject = (value: SourceControlJson): value is SourceControlJsonObject =>
   value !== null && typeof value === 'object' && !Array.isArray(value);

@@ -6,7 +6,7 @@ import type { OpenCodeConfigLayer, OpenCodeConfigLayers } from './config-files.j
 import { PLUGIN_SECTION, toPluginEntity } from './config-v2.js';
 import { pluginPolicyResource } from './plugin-switches.js';
 
-const RETIRED_PACKAGE = '@openchamber/opencode-claude';
+const RETIRED_PACKAGE = '@ling/opencode-claude';
 const REPLACEMENT_PROVIDER = 'claude-agent';
 const RETIRED_RESOURCE = pluginPolicyResource(RETIRED_PACKAGE);
 const ATTEMPTS = 90;

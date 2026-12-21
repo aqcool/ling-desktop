@@ -1,9 +1,9 @@
-import { accountsEnabled } from '../openchamber-account/endpoint.js';
+import { accountsEnabled } from '../ling-account/endpoint.js';
 import { createHash, hkdfSync } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-import { fromBase64Url, type ChannelMessage } from '@openchamber/account-core';
+import { fromBase64Url, type ChannelMessage } from '@ling/account-core';
 import express from 'express';
 import { z } from 'zod';
 
@@ -44,7 +44,7 @@ export type AccountKeysProvider = {
   syncCredential(): { accountId: string; apiUrl: string; token: string } | null;
 };
 
-export const SYNC_TEST_DIR_ENV = 'OPENCHAMBER_ACCOUNT_SYNC_TEST_DIR';
+export const SYNC_TEST_DIR_ENV = 'LING_ACCOUNT_SYNC_TEST_DIR';
 
 const testAdapters = async (env: NodeJS.ProcessEnv): Promise<AccountSyncAdapter[]> => {
   const dir = (env[SYNC_TEST_DIR_ENV] ?? '').trim();
@@ -168,7 +168,7 @@ export const createAccountSyncServer = (options: AccountSyncServerOptions) => {
       adapters,
       policy: options.readPolicy,
       kindEnabled,
-      onStatus: (status) => options.broadcast({ type: 'openchamber:account-sync-changed', properties: { status } }),
+      onStatus: (status) => options.broadcast({ type: 'ling:account-sync-changed', properties: { status } }),
     });
     engine = nextEngine;
     const nextScheduler = createSyncScheduler({ engine: nextEngine, adapters, isIdle: options.isIdle, schedule: unrefTimer });
@@ -254,7 +254,7 @@ export const createAccountSyncServer = (options: AccountSyncServerOptions) => {
 
   const registerRoutes = (app: Application) => {
     if (!accountsEnabled(options.env ?? process.env) && !readDevSyncConfig(options.env)) return;
-    app.post('/api/openchamber-account/sync/export', parseJson, async (req, res) => {
+    app.post('/api/ling-account/sync/export', parseJson, async (req, res) => {
       res.set('Cache-Control', 'no-store');
       const current = running;
       if (!current) return res.status(409).json({ code: 'sync_off', error: 'This machine does not hold the account key' });
@@ -266,16 +266,16 @@ export const createAccountSyncServer = (options: AccountSyncServerOptions) => {
       try {
         const { files, report } = await exportAccount({ keys: current.keys, transport: current.transport, compression: nodeCompression, includeSecrets });
         const stamp = new Date(report.exportedAt).toISOString().slice(0, 10);
-        const archive = exportArchive(files, report, `openchamber-export-${stamp}`);
+        const archive = exportArchive(files, report, `ling-export-${stamp}`);
         res.set('Content-Type', 'application/gzip');
-        res.set('Content-Disposition', `attachment; filename="openchamber-export-${stamp}.tar.gz"`);
+        res.set('Content-Disposition', `attachment; filename="ling-export-${stamp}.tar.gz"`);
         return res.end(Buffer.from(archive));
       } catch (error) {
         logger.warn(`[account-sync] export failed: ${error instanceof Error ? error.message : error}`);
         return res.status(502).json({ code: 'export_failed', error: 'The account data could not be read to the end; nothing was exported' });
       }
     });
-    app.get('/api/openchamber-account/sign-ins', async (_req, res) => {
+    app.get('/api/ling-account/sign-ins', async (_req, res) => {
       res.set('Cache-Control', 'no-store');
       if (!options.readPolicy().accountSync) return res.status(403).json({ code: 'enterprise_mode', error: 'Account sync is disabled by policy' });
       if (!engine || !kindEnabled('sign-ins')) return res.json({ logins: [] });
@@ -286,7 +286,7 @@ export const createAccountSyncServer = (options: AccountSyncServerOptions) => {
         return res.status(503).json({ error: 'Synced sign-ins are unavailable' });
       }
     });
-    app.get('/api/openchamber-account/sync/status', (_req, res) => {
+    app.get('/api/ling-account/sync/status', (_req, res) => {
       const policy = options.readPolicy();
       const status = engine?.status() ?? null;
       for (const adapter of adapters) {
@@ -310,7 +310,7 @@ export const createAccountSyncServer = (options: AccountSyncServerOptions) => {
         status,
       });
     });
-    app.put('/api/openchamber-account/sync/kinds', parseJson, async (req, res) => {
+    app.put('/api/ling-account/sync/kinds', parseJson, async (req, res) => {
       const parsed = kindsSchema.safeParse(req.body);
       if (!parsed.success) return res.status(400).json({ error: 'Expected { namespace: boolean }' });
       kinds = { ...kinds, ...parsed.data };
@@ -323,7 +323,7 @@ export const createAccountSyncServer = (options: AccountSyncServerOptions) => {
       }
       return res.json({ kinds });
     });
-    app.post('/api/openchamber-account/sync/first-sync', parseJson, async (req, res) => {
+    app.post('/api/ling-account/sync/first-sync', parseJson, async (req, res) => {
       const parsed = choiceSchema.safeParse(req.body);
       if (!parsed.success || !engine) return res.status(400).json({ error: engine ? 'Expected { choice: "account" | "local" }' : 'Account sync is off' });
       await engine.chooseFirstSync(parsed.data.choice);
@@ -331,14 +331,14 @@ export const createAccountSyncServer = (options: AccountSyncServerOptions) => {
       queueIdleUploads();
       return res.json({ ok: true });
     });
-    app.post('/api/openchamber-account/sync/resolve', parseJson, async (req, res) => {
+    app.post('/api/ling-account/sync/resolve', parseJson, async (req, res) => {
       const parsed = resolveSchema.safeParse(req.body);
       if (!parsed.success || !engine) return res.status(400).json({ error: engine ? 'Expected { namespace, key, token }' : 'Account sync is off' });
       if (!await engine.resolveConflict(parsed.data.namespace, parsed.data.key, parsed.data.token)) return res.status(409).json({ error: 'This conflict is no longer the one shown' });
       scheduler?.markDirty(parsed.data.namespace, { origin: 'user' });
       return res.json({ ok: true });
     });
-    app.post('/api/openchamber-account/sync/retire', parseJson, async (req, res) => {
+    app.post('/api/ling-account/sync/retire', parseJson, async (req, res) => {
       const parsed = retireSchema.safeParse(req.body);
       const current = engine;
       if (!parsed.success || !current || !adapters.some((adapter) => adapter.namespace === parsed.data.namespace)) {
@@ -360,14 +360,14 @@ export const createAccountSyncServer = (options: AccountSyncServerOptions) => {
       }
       return res.json({ ok: true });
     });
-    app.post('/api/openchamber-account/sync/confirm-deletes', parseJson, async (req, res) => {
+    app.post('/api/ling-account/sync/confirm-deletes', parseJson, async (req, res) => {
       const parsed = confirmSchema.safeParse(req.body);
       if (!parsed.success || !engine) return res.status(400).json({ error: engine ? 'Expected { namespace, token }' : 'Account sync is off' });
       await engine.confirmDeletes(parsed.data.namespace, parsed.data.token);
       scheduler?.markDirty(parsed.data.namespace, { origin: 'user' });
       return res.json({ ok: true });
     });
-    app.get('/api/openchamber-account/sync/conflict', async (req, res) => {
+    app.get('/api/ling-account/sync/conflict', async (req, res) => {
       const namespace = String(req.query.namespace ?? '');
       const key = String(req.query.key ?? '');
       const conflict = engine && !SECRET_NAMESPACES.has(namespace) ? await engine.readConflict(namespace, key) : null;
@@ -375,14 +375,14 @@ export const createAccountSyncServer = (options: AccountSyncServerOptions) => {
       const wire = (item: ItemBody | null) => item && { contentType: item.contentType, meta: item.meta, body: Buffer.from(item.body).toString('base64') };
       return res.json({ namespace, key, token: conflict.token, base: wire(conflict.base), local: wire(conflict.local), remote: wire(conflict.remote) });
     });
-    app.get('/api/openchamber-account/sync/plan-conflict', async (req, res) => {
+    app.get('/api/ling-account/sync/plan-conflict', async (req, res) => {
       const key = String(req.query.key ?? '');
       const conflict = options.readPolicy().accountSync && kindEnabled('plans') ? await engine?.readConflict('plans', key) : null;
       const diff = conflict ? planDiff(conflict) : null;
       if (!diff || diff.clean) return res.status(404).json({ error: 'No conflicting plan text for this item' });
       return res.json({ key, token: conflict?.token ?? '', local: conflict?.local ? textRevision(Buffer.from(conflict.local.body).toString('utf8')) : '', chunks: diff.chunks });
     });
-    app.post('/api/openchamber-account/sync/plan-resolve', parseJson, async (req, res) => {
+    app.post('/api/ling-account/sync/plan-resolve', parseJson, async (req, res) => {
       const parsed = planResolveSchema.safeParse(req.body);
       const current = engine;
       const plans = adapters.find((adapter) => adapter.namespace === 'plans');
@@ -398,7 +398,7 @@ export const createAccountSyncServer = (options: AccountSyncServerOptions) => {
       scheduler?.markDirty('plans', { origin: 'user' });
       return res.json({ ok: true });
     });
-    app.post('/api/openchamber-account/sync/now', parseJson, async (req, res) => {
+    app.post('/api/ling-account/sync/now', parseJson, async (req, res) => {
       const parsed = nowSchema.safeParse(req.body ?? {});
       if (!parsed.success || !engine) return res.status(400).json({ error: 'Account sync is off' });
       if (parsed.data.namespace) await engine.syncNamespace(parsed.data.namespace);

@@ -4,13 +4,13 @@ import React from 'react';
 import { toast } from '@/components/ui';
 import { useI18n } from '@/lib/i18n';
 import { getProviderModelDisplayName } from '@/lib/modelDisplay';
-import { subscribeOpenchamberEvents } from '@/lib/openchamberEvents';
+import { subscribeLingEvents } from '@/lib/lingEvents';
 import { useConfigStore } from '@/stores/useConfigStore';
 
 export const useLimitFailoverNotices = (): void => {
   const { t } = useI18n();
 
-  React.useEffect(() => subscribeOpenchamberEvents((event) => {
+  React.useEffect(() => subscribeLingEvents((event) => {
     if (event.type !== 'limit-failover') return;
     const { failover } = event;
     const providers = useConfigStore.getState().providers;

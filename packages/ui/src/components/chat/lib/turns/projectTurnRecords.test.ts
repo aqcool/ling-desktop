@@ -115,7 +115,7 @@ describe('projectTurnRecords', () => {
         const timer: ChatMessageEntry = {
             info: {
                 id: 't1', sessionID: 'ses_1', role: 'synthetic', time: { created: 3 }, text: 'Timer finished', description: 'Timer (10 min)',
-                metadata: { source: 'openchamber-wait', subject: 'Timer', outcome: 'fired', summary: '10 min passed', extension: null, type: 'timer', minutes: 10 },
+                metadata: { source: 'ling-wait', subject: 'Timer', outcome: 'fired', summary: '10 min passed', extension: null, type: 'timer', minutes: 10 },
             },
             parts: [],
         };

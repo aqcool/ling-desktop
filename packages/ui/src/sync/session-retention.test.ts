@@ -12,7 +12,7 @@ import { applySessionEventToGlobalSessions } from './session-event-router';
 import { buildSessionRetentionCandidates, currentRetentionAbsences, recordRetentionRun, resetRetentionClock, inWorkKeepsSessions, isSessionKeptByUser, runSessionRetentionCleanup, useSessionRetentionRunStore } from './session-retention';
 
 const now = Date.now();
-const CLOCK_KEY = 'openchamber.sessionRetention.clock';
+const CLOCK_KEY = 'ling.sessionRetention.clock';
 const storedClock = () => JSON.parse(getSafeStorage().getItem(CLOCK_KEY) ?? 'null');
 const day = 86_400_000;
 const session = (id: string, patch: Partial<Session> = {}): Session => ({
@@ -72,9 +72,9 @@ describe('retention eligibility', () => {
   });
 
   test('keeps pinned sessions, and In work sessions while the In work block keeps them', () => {
-    const pinned = session('pinned', { metadata: { openchamber: { pinned: { at: 1 } } } });
-    const inWork = session('in-work', { metadata: { openchamber: { work: { state: 'open', openedAt: 1, openedBy: 'auto' } } } });
-    const doneWork = session('done-work', { metadata: { openchamber: { work: { state: 'done', openedAt: 1, openedBy: 'user', doneAt: 2 } } } });
+    const pinned = session('pinned', { metadata: { ling: { pinned: { at: 1 } } } });
+    const inWork = session('in-work', { metadata: { ling: { work: { state: 'open', openedAt: 1, openedBy: 'auto' } } } });
+    const doneWork = session('done-work', { metadata: { ling: { work: { state: 'done', openedAt: 1, openedBy: 'user', doneAt: 2 } } } });
     const eligible = (workKeeps: boolean) => buildSessionRetentionCandidates({
       sessions: [...recent, session('old'), pinned, inWork, doneWork], cutoffDays: 30, currentSessionId: null,
       action: 'archive', activeSessionIds: new Set(), isKept: (item) => isSessionKeptByUser(item, new Set(), workKeeps), now,
@@ -101,7 +101,7 @@ describe('retention eligibility', () => {
   });
 
   test('retains parents with an attached side conversation for either action', () => {
-    const parent = session('parent', { metadata: { openchamber: { btwSessionID: 'side' } } });
+    const parent = session('parent', { metadata: { ling: { btwSessionID: 'side' } } });
     expect(candidates([parent])).toEqual([]);
     expect(candidates([parent], 'archive')).toEqual([]);
   });
@@ -221,7 +221,7 @@ describe('retention execution', () => {
   });
 
   test('takes In work sessions only while retention includes them, rechecked before each request', async () => {
-    const work = { metadata: { openchamber: { work: { state: 'open', openedAt: 1, openedBy: 'auto' } } } };
+    const work = { metadata: { ling: { work: { state: 'open', openedAt: 1, openedBy: 'auto' } } } };
     seed([session('first', work), session('second', work)]);
     expect((await runSessionRetentionCleanup({ force: true })).skippedReason).toBe('no-candidates');
 
@@ -301,7 +301,7 @@ describe('archived-only retention', () => {
   });
 
   test('deletes archived sessions whose metadata still carries open work, which no block lists', () => {
-    const staleWork = archived('stale-work', { metadata: { openchamber: { work: { state: 'open', openedAt: 1, openedBy: 'auto' } } } });
+    const staleWork = archived('stale-work', { metadata: { ling: { work: { state: 'open', openedAt: 1, openedBy: 'auto' } } } });
     expect(buildSessionRetentionCandidates({
       sessions: [...recentArchived, staleWork], cutoffDays: 30, currentSessionId: null,
       action: 'delete', onlyArchived: true, activeSessionIds: new Set(), isKept: (item) => isSessionKeptByUser(item, new Set(), true), now,

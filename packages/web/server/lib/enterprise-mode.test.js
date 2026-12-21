@@ -33,7 +33,7 @@ const machine = (files, { platform = 'linux', env = {} } = {}) => ({
   },
 });
 
-const LINUX_POLICY = '/etc/openchamber/policy.json';
+const LINUX_POLICY = '/etc/ling/policy.json';
 
 describe('enterprise policy', () => {
   afterEach(() => {
@@ -83,7 +83,7 @@ describe('enterprise policy', () => {
   });
 
   it('turns on from the environment variable alone', () => {
-    const options = machine({}, { env: { OPENCHAMBER_ENTERPRISE_MODE: 'true' } });
+    const options = machine({}, { env: { LING_ENTERPRISE_MODE: 'true' } });
     expect(isEnterpriseMode(options)).toBe(true);
     expect(readEnterprisePolicy(options).source).toBe('environment');
   });
@@ -126,8 +126,8 @@ describe('enterprise policy', () => {
       expect(readEnterprisePolicy(machine({})).accountSync).toBe(true);
       expect(readEnterprisePolicy(machine({ [LINUX_POLICY]: '{"enterpriseMode": true}' }))).toMatchObject({ accountSync: false, accountSyncSecrets: false });
       expect(readEnterprisePolicy(machine({ [LINUX_POLICY]: '{"enterpriseMode": true, "accountSync": true}' }))).toMatchObject({ accountSync: true, accountSyncSecrets: false });
-      expect(readEnterprisePolicy(machine({}, { env: { OPENCHAMBER_ENTERPRISE_MODE: '1', OPENCHAMBER_ALLOW_ACCOUNT_SYNC: '1' } }))).toMatchObject({ accountSync: true, accountSyncSecrets: false });
-      expect(readEnterprisePolicy(machine({ [LINUX_POLICY]: '{"enterpriseMode": true, "accountSync": true}' }, { env: { OPENCHAMBER_ALLOW_ACCOUNT_SYNC_SECRETS: '1' } }))).toMatchObject({ accountSync: true, accountSyncSecrets: false });
+      expect(readEnterprisePolicy(machine({}, { env: { LING_ENTERPRISE_MODE: '1', LING_ALLOW_ACCOUNT_SYNC: '1' } }))).toMatchObject({ accountSync: true, accountSyncSecrets: false });
+      expect(readEnterprisePolicy(machine({ [LINUX_POLICY]: '{"enterpriseMode": true, "accountSync": true}' }, { env: { LING_ALLOW_ACCOUNT_SYNC_SECRETS: '1' } }))).toMatchObject({ accountSync: true, accountSyncSecrets: false });
     });
 
     it('is off when the policy file is broken', () => {
@@ -143,7 +143,7 @@ describe('enterprise policy', () => {
     });
 
     it('is never taken from the environment, and a broken file turns it off', () => {
-      expect(readEnterprisePolicy(machine({}, { env: { OPENCHAMBER_DESKTOP_BACKGROUND_SERVER: '0' } })).desktopBackgroundServer).toBe(true);
+      expect(readEnterprisePolicy(machine({}, { env: { LING_DESKTOP_BACKGROUND_SERVER: '0' } })).desktopBackgroundServer).toBe(true);
       expect(readEnterprisePolicy(machine({ [LINUX_POLICY]: '{not json' })).desktopBackgroundServer).toBe(false);
     });
   });
@@ -157,7 +157,7 @@ describe('enterprise policy', () => {
     });
 
     it('is never taken from the environment', () => {
-      expect(readEnterprisePolicy(machine({}, { env: { OPENCHAMBER_ENTERPRISE_MODE: '1', OPENCHAMBER_HIDE_BUILTIN_SKILL_CATALOGS: '1' } })).hideBuiltinSkillCatalogs)
+      expect(readEnterprisePolicy(machine({}, { env: { LING_ENTERPRISE_MODE: '1', LING_HIDE_BUILTIN_SKILL_CATALOGS: '1' } })).hideBuiltinSkillCatalogs)
         .toBe(false);
     });
 
@@ -225,7 +225,7 @@ describe('enterprise policy', () => {
     });
 
     it('is never taken from the environment', () => {
-      expect(readEnterprisePolicy(machine({}, { env: { ...env, OPENCHAMBER_ENTERPRISE_MODE: '1' } })).opencodeBinary).toBeNull();
+      expect(readEnterprisePolicy(machine({}, { env: { ...env, LING_ENTERPRISE_MODE: '1' } })).opencodeBinary).toBeNull();
     });
 
     it('pins nothing when blank or when the file is broken', () => {
@@ -243,9 +243,9 @@ describe('enterprise policy', () => {
     const policy = readEnterprisePolicy(machine(
       { [LINUX_POLICY]: '{"enterpriseMode": true}' },
       { env: {
-        OPENCHAMBER_RELAY_URL: 'wss://my-relay.test/ws',
-        OPENCHAMBER_JEV_URL: 'https://my-endpoint.test',
-        OPENCHAMBER_ALLOW_NETWORK_ACCESS: '1',
+        LING_RELAY_URL: 'wss://my-relay.test/ws',
+        LING_JEV_URL: 'https://my-endpoint.test',
+        LING_ALLOW_NETWORK_ACCESS: '1',
       } },
     ));
     expect(policy.relayUrl).toBeNull();
@@ -255,20 +255,20 @@ describe('enterprise policy', () => {
 
   it('takes the pins and network allowance from the environment when the environment turns it on', () => {
     const policy = readEnterprisePolicy(machine({}, { env: {
-      OPENCHAMBER_ENTERPRISE_MODE: '1',
-      OPENCHAMBER_RELAY_URL: 'wss://relay.acme.test/ws',
-      OPENCHAMBER_ALLOW_NETWORK_ACCESS: 'true',
+      LING_ENTERPRISE_MODE: '1',
+      LING_RELAY_URL: 'wss://relay.acme.test/ws',
+      LING_ALLOW_NETWORK_ACCESS: 'true',
     } }));
     expect(policy.relayUrl).toBe('wss://relay.acme.test/ws');
     expect(policy.allowNetworkAccess).toBe(true);
   });
 
   it('takes allowed extension repositories from the file, or from the environment only when the file does not govern', () => {
-    const env = { OPENCHAMBER_ALLOWED_EXTENSIONS: 'https://github.com/me/ext, https://github.com/me/other' };
+    const env = { LING_ALLOWED_EXTENSIONS: 'https://github.com/me/ext, https://github.com/me/other' };
     expect(readEnterprisePolicy(machine({ [LINUX_POLICY]: '{"enterpriseMode": true}' }, { env })).allowedExtensions).toEqual([]);
     expect(readEnterprisePolicy(machine({ [LINUX_POLICY]: '{"enterpriseMode": true, "allowedExtensions": ["https://github.com/acme/ext"]}' }, { env })).allowedExtensions)
       .toEqual(['https://github.com/acme/ext']);
-    expect(readEnterprisePolicy(machine({}, { env: { ...env, OPENCHAMBER_ENTERPRISE_MODE: '1' } })).allowedExtensions)
+    expect(readEnterprisePolicy(machine({}, { env: { ...env, LING_ENTERPRISE_MODE: '1' } })).allowedExtensions)
       .toEqual(['https://github.com/me/ext', 'https://github.com/me/other']);
   });
 
@@ -278,9 +278,9 @@ describe('enterprise policy', () => {
       expect(areRemoteMachinesBlocked(machine({ [LINUX_POLICY]: '{"remoteMachines": false}' }))).toBe(true);
       expect(areRemoteMachinesBlocked(machine({ [LINUX_POLICY]: '{"enterpriseMode": true}' }))).toBe(true);
       expect(areRemoteMachinesBlocked(machine({ [LINUX_POLICY]: '{"enterpriseMode": true, "remoteMachines": true}' }))).toBe(false);
-      expect(areRemoteMachinesBlocked(machine({}, { env: { OPENCHAMBER_ENTERPRISE_MODE: '1' } }))).toBe(true);
-      expect(areRemoteMachinesBlocked(machine({}, { env: { OPENCHAMBER_ENTERPRISE_MODE: '1', OPENCHAMBER_ALLOW_REMOTE_MACHINES: '1' } }))).toBe(false);
-      expect(areRemoteMachinesBlocked(machine({ [LINUX_POLICY]: '{"enterpriseMode": true}' }, { env: { OPENCHAMBER_ALLOW_REMOTE_MACHINES: '1' } }))).toBe(true);
+      expect(areRemoteMachinesBlocked(machine({}, { env: { LING_ENTERPRISE_MODE: '1' } }))).toBe(true);
+      expect(areRemoteMachinesBlocked(machine({}, { env: { LING_ENTERPRISE_MODE: '1', LING_ALLOW_REMOTE_MACHINES: '1' } }))).toBe(false);
+      expect(areRemoteMachinesBlocked(machine({ [LINUX_POLICY]: '{"enterpriseMode": true}' }, { env: { LING_ALLOW_REMOTE_MACHINES: '1' } }))).toBe(true);
     });
 
     it('stay off when the policy file is broken', () => {
@@ -293,8 +293,8 @@ describe('enterprise policy', () => {
       expect(areRemoteMachineFilesBlocked(machine({ [LINUX_POLICY]: '{"remoteMachines": false, "remoteMachineFiles": true}' }))).toBe(true);
       expect(areRemoteMachineFilesBlocked(machine({ [LINUX_POLICY]: '{"enterpriseMode": true, "remoteMachines": true}' }))).toBe(true);
       expect(areRemoteMachineFilesBlocked(machine({ [LINUX_POLICY]: '{"enterpriseMode": true, "remoteMachines": true, "remoteMachineFiles": true}' }))).toBe(false);
-      expect(areRemoteMachineFilesBlocked(machine({}, { env: { OPENCHAMBER_ENTERPRISE_MODE: '1', OPENCHAMBER_ALLOW_REMOTE_MACHINES: '1' } }))).toBe(true);
-      expect(areRemoteMachineFilesBlocked(machine({}, { env: { OPENCHAMBER_ENTERPRISE_MODE: '1', OPENCHAMBER_ALLOW_REMOTE_MACHINES: '1', OPENCHAMBER_ALLOW_REMOTE_MACHINE_FILES: '1' } }))).toBe(false);
+      expect(areRemoteMachineFilesBlocked(machine({}, { env: { LING_ENTERPRISE_MODE: '1', LING_ALLOW_REMOTE_MACHINES: '1' } }))).toBe(true);
+      expect(areRemoteMachineFilesBlocked(machine({}, { env: { LING_ENTERPRISE_MODE: '1', LING_ALLOW_REMOTE_MACHINES: '1', LING_ALLOW_REMOTE_MACHINE_FILES: '1' } }))).toBe(false);
       expect(areRemoteMachineFilesBlocked(machine({ [LINUX_POLICY]: '{"remoteMachineFiles": true' }))).toBe(true);
     });
   });
@@ -306,9 +306,9 @@ describe('enterprise policy', () => {
       expect(areDevicesBlocked(machine({ [LINUX_POLICY]: '{"enterpriseMode": true, "allowNetworkAccess": true}' }))).toBe(false);
       expect(areDevicesBlocked(machine({ [LINUX_POLICY]: '{"enterpriseMode": true, "relayUrl": "wss://relay.acme.test/ws"}' }))).toBe(false);
       expect(areDevicesBlocked(machine({ [LINUX_POLICY]: '{"enterpriseMode": true, "relayUrl": "https://relay.acme.test"}' }))).toBe(true);
-      expect(areDevicesBlocked(machine({}, { env: { OPENCHAMBER_ENTERPRISE_MODE: '1' } }))).toBe(true);
-      expect(areDevicesBlocked(machine({}, { env: { OPENCHAMBER_ENTERPRISE_MODE: '1', OPENCHAMBER_RELAY_URL: 'wss://relay.acme.test/ws' } }))).toBe(false);
-      expect(areDevicesBlocked(machine({ [LINUX_POLICY]: '{"enterpriseMode": true}' }, { env: { OPENCHAMBER_ALLOW_NETWORK_ACCESS: '1' } }))).toBe(true);
+      expect(areDevicesBlocked(machine({}, { env: { LING_ENTERPRISE_MODE: '1' } }))).toBe(true);
+      expect(areDevicesBlocked(machine({}, { env: { LING_ENTERPRISE_MODE: '1', LING_RELAY_URL: 'wss://relay.acme.test/ws' } }))).toBe(false);
+      expect(areDevicesBlocked(machine({ [LINUX_POLICY]: '{"enterpriseMode": true}' }, { env: { LING_ALLOW_NETWORK_ACCESS: '1' } }))).toBe(true);
       expect(areDevicesBlocked(machine({ [LINUX_POLICY]: '{"enterpriseMode": true, "allowNetworkAccess": true' }))).toBe(true);
     });
   });
@@ -318,9 +318,9 @@ describe('enterprise policy', () => {
       expect(areWebhooksBlocked(machine({}))).toBe(false);
       expect(areWebhooksBlocked(machine({ [LINUX_POLICY]: '{"enterpriseMode": true}' }))).toBe(true);
       expect(areWebhooksBlocked(machine({ [LINUX_POLICY]: '{"enterpriseMode": true, "allowWebhooks": true}' }))).toBe(false);
-      expect(areWebhooksBlocked(machine({}, { env: { OPENCHAMBER_ENTERPRISE_MODE: '1' } }))).toBe(true);
-      expect(areWebhooksBlocked(machine({}, { env: { OPENCHAMBER_ENTERPRISE_MODE: '1', OPENCHAMBER_ALLOW_WEBHOOKS: '1' } }))).toBe(false);
-      expect(areWebhooksBlocked(machine({ [LINUX_POLICY]: '{"enterpriseMode": true}' }, { env: { OPENCHAMBER_ALLOW_WEBHOOKS: '1' } }))).toBe(true);
+      expect(areWebhooksBlocked(machine({}, { env: { LING_ENTERPRISE_MODE: '1' } }))).toBe(true);
+      expect(areWebhooksBlocked(machine({}, { env: { LING_ENTERPRISE_MODE: '1', LING_ALLOW_WEBHOOKS: '1' } }))).toBe(false);
+      expect(areWebhooksBlocked(machine({ [LINUX_POLICY]: '{"enterpriseMode": true}' }, { env: { LING_ALLOW_WEBHOOKS: '1' } }))).toBe(true);
     });
 
     it('stay blocked when the policy file is broken', () => {
@@ -332,8 +332,8 @@ describe('enterprise policy', () => {
     it('is blocked in enterprise mode unless allowed', () => {
       expect(isNetworkAccessBlocked(machine({ [LINUX_POLICY]: '{"enterpriseMode": true}' }))).toBe(true);
       expect(isNetworkAccessBlocked(machine({ [LINUX_POLICY]: '{"enterpriseMode": true, "allowNetworkAccess": true}' }))).toBe(false);
-      expect(isNetworkAccessBlocked(machine({}, { env: { OPENCHAMBER_ENTERPRISE_MODE: '1' } }))).toBe(true);
-      expect(isNetworkAccessBlocked(machine({}, { env: { OPENCHAMBER_ENTERPRISE_MODE: '1', OPENCHAMBER_ALLOW_NETWORK_ACCESS: '1' } }))).toBe(false);
+      expect(isNetworkAccessBlocked(machine({}, { env: { LING_ENTERPRISE_MODE: '1' } }))).toBe(true);
+      expect(isNetworkAccessBlocked(machine({}, { env: { LING_ENTERPRISE_MODE: '1', LING_ALLOW_NETWORK_ACCESS: '1' } }))).toBe(false);
     });
 
     it('is never blocked outside enterprise mode', () => {
@@ -348,7 +348,7 @@ describe('enterprise policy', () => {
   it('cannot be turned off by the environment once the file turns it on', () => {
     const options = machine(
       { [LINUX_POLICY]: '{"enterpriseMode": true}' },
-      { env: { OPENCHAMBER_ENTERPRISE_MODE: '0' } },
+      { env: { LING_ENTERPRISE_MODE: '0' } },
     );
     expect(isEnterpriseMode(options)).toBe(true);
   });
@@ -356,17 +356,17 @@ describe('enterprise policy', () => {
   it('lets the environment turn it on when the file leaves it off', () => {
     const options = machine(
       { [LINUX_POLICY]: '{"enterpriseMode": false}' },
-      { env: { OPENCHAMBER_ENTERPRISE_MODE: '1' } },
+      { env: { LING_ENTERPRISE_MODE: '1' } },
     );
     expect(readEnterprisePolicy(options).source).toBe('environment');
   });
 
   it('prefers values from the file over their environment variables, and fills the gaps from the environment', () => {
     const env = {
-      OPENCHAMBER_RELAY_URL: 'wss://env-relay.test/ws',
-      OPENCHAMBER_JEV_URL: 'https://env-jev.test',
-      OPENCHAMBER_JEV_MODEL: 'env-model',
-      OPENCHAMBER_JEV_FORMAT: 'decisions',
+      LING_RELAY_URL: 'wss://env-relay.test/ws',
+      LING_JEV_URL: 'https://env-jev.test',
+      LING_JEV_MODEL: 'env-model',
+      LING_JEV_FORMAT: 'decisions',
     };
     const fileRelayOnly = readEnterprisePolicy(machine({ [LINUX_POLICY]: '{"relayUrl": "wss://file-relay.test/ws"}' }, { env }));
     expect(fileRelayOnly.relayUrl).toBe('wss://file-relay.test/ws');
@@ -388,7 +388,7 @@ describe('enterprise policy', () => {
   ])('keeps enterprise mode on and pins nothing when the file is %s', (_label, content) => {
     const policy = readEnterprisePolicy(machine(
       { [LINUX_POLICY]: content },
-      { env: { OPENCHAMBER_RELAY_URL: 'wss://env-relay.test/ws', OPENCHAMBER_JEV_URL: 'https://env-jev.test' } },
+      { env: { LING_RELAY_URL: 'wss://env-relay.test/ws', LING_JEV_URL: 'https://env-jev.test' } },
     ));
     expect(policy.enterpriseMode).toBe(true);
     expect(policy.source).toBe('policy-file');
@@ -426,27 +426,27 @@ describe('enterprise policy', () => {
 
   describe('file location', () => {
     it('is fixed per platform', () => {
-      expect(policyFilePaths({ platform: 'darwin', env: {} })).toEqual(['/Library/Application Support/OpenChamber/policy.json']);
+      expect(policyFilePaths({ platform: 'darwin', env: {} })).toEqual(['/Library/Application Support/Ling/policy.json']);
       expect(policyFilePaths({ platform: 'linux', env: {} })).toEqual([LINUX_POLICY]);
-      expect(policyFilePaths({ platform: 'win32', env: {} })).toEqual(['C:\\ProgramData\\OpenChamber\\policy.json']);
+      expect(policyFilePaths({ platform: 'win32', env: {} })).toEqual(['C:\\ProgramData\\Ling\\policy.json']);
     });
 
     it('on Windows reads C:\\ProgramData first, so redirecting ProgramData cannot hide the policy', () => {
       const env = { ProgramData: 'D:\\Elsewhere' };
       expect(policyFilePaths({ platform: 'win32', env })).toEqual([
-        'C:\\ProgramData\\OpenChamber\\policy.json',
-        'D:\\Elsewhere\\OpenChamber\\policy.json',
+        'C:\\ProgramData\\Ling\\policy.json',
+        'D:\\Elsewhere\\Ling\\policy.json',
       ]);
       const options = machine({
-        'C:\\ProgramData\\OpenChamber\\policy.json': '{"enterpriseMode": true}',
-        'D:\\Elsewhere\\OpenChamber\\policy.json': '{"enterpriseMode": false}',
+        'C:\\ProgramData\\Ling\\policy.json': '{"enterpriseMode": true}',
+        'D:\\Elsewhere\\Ling\\policy.json': '{"enterpriseMode": false}',
       }, { platform: 'win32', env });
       expect(isEnterpriseMode(options)).toBe(true);
     });
 
     it('on Windows falls back to the ProgramData folder when the system drive is not C:', () => {
       const options = machine(
-        { 'D:\\ProgramData\\OpenChamber\\policy.json': '{"enterpriseMode": true}' },
+        { 'D:\\ProgramData\\Ling\\policy.json': '{"enterpriseMode": true}' },
         { platform: 'win32', env: { ProgramData: 'D:\\ProgramData' } },
       );
       expect(isEnterpriseMode(options)).toBe(true);

@@ -9,7 +9,7 @@ import { fromDirectoryKey } from './directories';
 import { getProjectDefaultsForConfigDirectory, isChatDraftOpen } from './projectDefaults';
 import { resolveVariantFromSelection } from './selectionResolution';
 
-interface OpenChamberDefaults {
+interface LingDefaults {
     defaultModel?: string;
     defaultVariant?: string;
     defaultAgent?: string;
@@ -34,47 +34,47 @@ interface OpenChamberDefaults {
     sttCorrectTranscript?: boolean;
 }
 
-const OPENCHAMBER_DEFAULTS_FRESH_MS = 15_000;
+const LING_DEFAULTS_FRESH_MS = 15_000;
 
-let openChamberDefaultsCache: {
+let lingDefaultsCache: {
     at: number;
     context: ConfigRuntimeContext;
-    request: Promise<OpenChamberDefaults | null>;
+    request: Promise<LingDefaults | null>;
 } | null = null;
-let openChamberDefaultsUserRevision = 0;
+let lingDefaultsUserRevision = 0;
 
-export const invalidateOpenChamberDefaultsCache = (): void => {
-    openChamberDefaultsCache = null;
+export const invalidateLingDefaultsCache = (): void => {
+    lingDefaultsCache = null;
 };
 
-const recordOpenChamberDefaultsChange = (): void => {
-    openChamberDefaultsUserRevision += 1;
-    invalidateOpenChamberDefaultsCache();
+const recordLingDefaultsChange = (): void => {
+    lingDefaultsUserRevision += 1;
+    invalidateLingDefaultsCache();
 };
 
-const fetchOpenChamberDefaults = (context: ConfigRuntimeContext): Promise<OpenChamberDefaults | null> => {
+const fetchLingDefaults = (context: ConfigRuntimeContext): Promise<LingDefaults | null> => {
     const now = Date.now();
     if (
-        openChamberDefaultsCache
-        && isSameConfigRuntimeContext(openChamberDefaultsCache.context, context)
-        && now - openChamberDefaultsCache.at < OPENCHAMBER_DEFAULTS_FRESH_MS
+        lingDefaultsCache
+        && isSameConfigRuntimeContext(lingDefaultsCache.context, context)
+        && now - lingDefaultsCache.at < LING_DEFAULTS_FRESH_MS
     ) {
-        return openChamberDefaultsCache.request;
+        return lingDefaultsCache.request;
     }
-    const request = requestOpenChamberDefaults(context);
+    const request = requestLingDefaults(context);
     const cacheEntry = { at: now, context, request };
-    openChamberDefaultsCache = cacheEntry;
+    lingDefaultsCache = cacheEntry;
     void request.then((result) => {
-        if (result === null && openChamberDefaultsCache === cacheEntry) {
-            openChamberDefaultsCache = null;
+        if (result === null && lingDefaultsCache === cacheEntry) {
+            lingDefaultsCache = null;
         }
     }).catch(() => {
-        if (openChamberDefaultsCache === cacheEntry) openChamberDefaultsCache = null;
+        if (lingDefaultsCache === cacheEntry) lingDefaultsCache = null;
     });
     return request;
 };
 
-const toOpenChamberDefaults = (data: DesktopSettings): OpenChamberDefaults => {
+const toLingDefaults = (data: DesktopSettings): LingDefaults => {
     const defaultModel = data.defaultModel?.trim() ?? '';
     const defaultVariant = data.defaultVariant?.trim() ?? '';
     const defaultAgent = data.defaultAgent?.trim() ?? '';
@@ -106,10 +106,10 @@ const toOpenChamberDefaults = (data: DesktopSettings): OpenChamberDefaults => {
     };
 };
 
-const requestOpenChamberDefaults = async (context: ConfigRuntimeContext): Promise<OpenChamberDefaults | null> => {
+const requestLingDefaults = async (context: ConfigRuntimeContext): Promise<LingDefaults | null> => {
     markStartupTrace('config.defaults:start');
     const started = typeof performance !== 'undefined' ? performance.now() : Date.now();
-    const finish = (source: string, result: OpenChamberDefaults | null) => {
+    const finish = (source: string, result: LingDefaults | null) => {
         const ended = typeof performance !== 'undefined' ? performance.now() : Date.now();
         markStartupTrace('config.defaults:end', {
             source,
@@ -128,7 +128,7 @@ const requestOpenChamberDefaults = async (context: ConfigRuntimeContext): Promis
             return finish('settings-unavailable', null);
         }
 
-        return finish('settings', toOpenChamberDefaults(data));
+        return finish('settings', toLingDefaults(data));
     } catch (error) {
         markStartupTrace('config.defaults:error', { error: error instanceof Error ? error.message : String(error) });
         return finish('error', null);
@@ -178,12 +178,12 @@ export const createSettingsDefaults: ConfigSlice<
 > = (set, get) => ({
     loadSessionDefaults: async () => {
         const runtimeContext = captureConfigRuntimeContext();
-        const revision = openChamberDefaultsUserRevision;
-        const defaults = await fetchOpenChamberDefaults(runtimeContext);
+        const revision = lingDefaultsUserRevision;
+        const defaults = await fetchLingDefaults(runtimeContext);
         if (!isConfigRuntimeContextCurrent(runtimeContext) || !defaults) return false;
 
         set((state) => {
-            const edited = revision !== openChamberDefaultsUserRevision;
+            const edited = revision !== lingDefaultsUserRevision;
             const next: Partial<ConfigStore> = {
                 configRuntimeKey: runtimeContext.runtimeKey,
                 settingsDefaultsLoaded: true,
@@ -227,37 +227,37 @@ export const createSettingsDefaults: ConfigSlice<
     },
 
      setSettingsDefaultModel: (model: string | undefined) => {
-         recordOpenChamberDefaultsChange();
+         recordLingDefaultsChange();
          set({ settingsDefaultModel: model });
          if (!useSessionUIStore.getState().currentSessionId) get().applyDefaultModelAgentSelection();
      },
 
      setSettingsDefaultVariant: (variant: string | undefined) => {
-         recordOpenChamberDefaultsChange();
+         recordLingDefaultsChange();
          set({ settingsDefaultVariant: variant });
          if (!useSessionUIStore.getState().currentSessionId) get().applyDefaultModelAgentSelection();
      },
  
      setSettingsDefaultAgent: (agent: string | undefined) => {
-         recordOpenChamberDefaultsChange();
+         recordLingDefaultsChange();
          set({ settingsDefaultAgent: agent });
          if (!useSessionUIStore.getState().currentSessionId) get().applyDefaultModelAgentSelection();
      },
 
     setChatsDefaultModel: (model: string | undefined) => {
-        recordOpenChamberDefaultsChange();
+        recordLingDefaultsChange();
         set({ chatsDefaultModel: model });
         applyChatsDefaultsToDraft(set, get);
     },
 
     setChatsDefaultVariant: (variant: string | undefined) => {
-        recordOpenChamberDefaultsChange();
+        recordLingDefaultsChange();
         set({ chatsDefaultVariant: variant });
         applyChatsDefaultsToDraft(set, get);
     },
 
     setChatsDefaultAgent: (agent: string | undefined) => {
-        recordOpenChamberDefaultsChange();
+        recordLingDefaultsChange();
         set({ chatsDefaultAgent: agent });
         applyChatsDefaultsToDraft(set, get);
     },

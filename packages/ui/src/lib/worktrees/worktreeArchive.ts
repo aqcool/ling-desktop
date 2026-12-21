@@ -255,7 +255,7 @@ export async function findWorktreeArchiveForSession(projectPath: string, session
   return archives.find((archive) => archive.sessionIds.includes(sessionId)) ?? null;
 }
 
-const RESTORED_STORAGE_KEY = 'openchamber.mergedWorktreeCleanup.restored';
+const RESTORED_STORAGE_KEY = 'ling.mergedWorktreeCleanup.restored';
 const RESTORED_LIMIT = 100;
 const restoredSchema = z.array(z.string()).catch([]);
 

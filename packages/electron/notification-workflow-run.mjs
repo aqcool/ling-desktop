@@ -24,7 +24,7 @@ export const createWorkflowRunClicks = ({
       if (main.isMinimized()) main.restore();
       showWindow(main);
       main.focus();
-      emitToWindow(main, 'openchamber:workflow-run-waiting');
+      emitToWindow(main, 'ling:workflow-run-waiting');
     },
     take: (browserWindow) => {
       const main = getMainWindow();

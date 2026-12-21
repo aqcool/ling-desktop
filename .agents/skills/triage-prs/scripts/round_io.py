@@ -12,7 +12,7 @@ import urllib.request
 
 ROOT = Path("/tmp/triage")
 HERE = Path(__file__).resolve().parent
-REPO = "openchamber/openchamber"
+REPO = "aqcool/ling-desktop"
 SHA = re.compile("[0-9a-f]{40}")
 
 
@@ -42,9 +42,9 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 
 def require_session():
     if not all(os.environ.get(key, "").strip() for key in (
-            "OPENCODE_SESSION_ID", "OPENCHAMBER_AGENT_TOOL_URL", "OPENCHAMBER_AGENT_TOOL_TOKEN")):
-        raise SystemExit("Run in the owning managed OpenChamber session with Workflows enabled. "
-                         "The shell needs OPENCODE_SESSION_ID, OPENCHAMBER_AGENT_TOOL_URL and OPENCHAMBER_AGENT_TOOL_TOKEN.")
+            "OPENCODE_SESSION_ID", "LING_AGENT_TOOL_URL", "LING_AGENT_TOOL_TOKEN")):
+        raise SystemExit("Run in the owning managed Ling session with Workflows enabled. "
+                         "The shell needs OPENCODE_SESSION_ID, LING_AGENT_TOOL_URL and LING_AGENT_TOOL_TOKEN.")
 
 
 class Refused(ValueError):
@@ -54,10 +54,10 @@ class Refused(ValueError):
 def workflow(action, **fields):
     require_session()
     # The same managed tool and calling session as an interactive proposal.
-    payload = {"tool": "openchamber_workflow", "sessionID": os.environ["OPENCODE_SESSION_ID"],
+    payload = {"tool": "ling_workflow", "sessionID": os.environ["OPENCODE_SESSION_ID"],
                "input": {"action": f"workflow.{action}", **fields}}
-    request = urllib.request.Request(os.environ["OPENCHAMBER_AGENT_TOOL_URL"], json.dumps(payload).encode(),
-                                     {"Authorization": "Bearer " + os.environ["OPENCHAMBER_AGENT_TOOL_TOKEN"],
+    request = urllib.request.Request(os.environ["LING_AGENT_TOOL_URL"], json.dumps(payload).encode(),
+                                     {"Authorization": "Bearer " + os.environ["LING_AGENT_TOOL_TOKEN"],
                                       "Content-Type": "application/json"})
     try:
         with urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect()).open(request, timeout=30) as response:
@@ -104,7 +104,7 @@ def inspect(row, expected, *, merging=False):
         for p in pages(endpoint):
             # A passing bot review is posted again on every new head. Its presence
             # is expected; a finding, an unknown bot or human feedback still blocks.
-            if (endpoint == f"issues/{n}/comments" and p["user"]["login"] == "openchamber-bot[bot]"
+            if (endpoint == f"issues/{n}/comments" and p["user"]["login"] == "ling-bot[bot]"
                     and re.search(r'<!-- oc-review-meta \{"head":"[a-f0-9]{40}","verdict":"pass"\} -->',
                                   p.get("body") or "")):
                 continue
@@ -142,7 +142,7 @@ def prepared(row):
     n = row["number"]
     wt, state = ROOT / f"wt-{n}", ROOT / f"st-{n}"
     owner, branch, allowed, lease = (state / "cur.txt").read_text().split()
-    require(lease == row["head"] and branch == row["branch"] and f"{owner}/openchamber" == row["repo"]
+    require(lease == row["head"] and branch == row["branch"] and f"{owner}/ling" == row["repo"]
             and allowed == "true", "Prepared source differs or cannot be modified")
     token, base, index, files = (state / "prepared.txt").read_text().split()
     require(token == row["preparation"] and SHA.fullmatch(base)
@@ -323,7 +323,7 @@ def checks(row, pr, *, details=False):
         return "red"
     if android is not None:
         artifacts = api(f"actions/runs/{android}/artifacts?per_page=100")
-        require(any(a["name"] == "openchamber-android-debug-apk" and not a["expired"]
+        require(any(a["name"] == "ling-android-debug-apk" and not a["expired"]
                     and a["workflow_run"]["head_sha"] == row["commit"] for a in artifacts["artifacts"]),
                 "No live Android artifact")
     return "green" if not pending_check and passed == required and rollup["state"] == "SUCCESS" else "pending"
@@ -335,7 +335,7 @@ def batch(rows):
         ... on CheckRun { name status conclusion checkSuite { app { slug } commit { oid }
           workflowRun { databaseId workflow { databaseId } } } } } } } } } }"""
     parts = [f'p{r["number"]}:pullRequest(number:{r["number"]}){{{fields}}}' for r in rows]
-    query = 'query {repository(owner:"openchamber",name:"openchamber"){' + " ".join(parts) + "}}"
+    query = 'query {repository(owner:"ling",name:"ling"){' + " ".join(parts) + "}}"
     result = json.loads(run("gh", "api", "graphql", "-f", f"query={query}"))
     require(not result.get("errors"), "Incomplete CI response")
     evidence = result["data"]["repository"]

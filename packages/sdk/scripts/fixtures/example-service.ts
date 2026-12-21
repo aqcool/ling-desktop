@@ -1,7 +1,7 @@
 import { spawn, type ChildProcess } from 'node:child_process';
 import net from 'node:net';
 
-// Starts an example's service bundle the way OpenChamber does: a loopback
+// Starts an example's service bundle the way Ling does: a loopback
 // port and a bearer in the environment, then `/health` until it answers.
 //
 // The port is picked by listening on 0 and closing, so another process can

@@ -29,7 +29,7 @@ const SETTINGS_PAGE_TITLE_KEYS = {
   notifications: 'settings.page.notifications.title',
   voice: 'settings.page.voice.title',
   tunnel: 'settings.page.tunnel.title',
-  'isolated-spaces': 'settings.openchamber.spaces.title',
+  'isolated-spaces': 'settings.ling.spaces.title',
   about: 'settings.page.about.title',
   account: 'settings.page.account.title',
 } satisfies Record<SettingsPageSlug, I18nKey>;

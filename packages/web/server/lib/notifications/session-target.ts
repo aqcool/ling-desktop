@@ -29,7 +29,7 @@ const messageTargetOf = (info: { id?: unknown } | null | undefined): string | un
 
 type TargetMetadata = StoredSessionMetadata | JsonValue | undefined;
 
-const btwSessionSchema = z.object({ openchamber: z.object({ kind: z.literal('btw'), originalSessionID: z.string().min(1) }) });
+const btwSessionSchema = z.object({ ling: z.object({ kind: z.literal('btw'), originalSessionID: z.string().min(1) }) });
 
 export const resolveReplyTarget = async (info: { id?: unknown } | null | undefined, readMetadata: () => Promise<TargetMetadata>): Promise<string | undefined> => {
   const messageId = messageTargetOf(info);

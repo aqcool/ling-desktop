@@ -1,5 +1,5 @@
 /**
- * Regression coverage for https://github.com/openchamber/openchamber/issues/6112
+ * Regression coverage for https://github.com/ling/ling/issues/6112
  *
  * Mobile web has no back button event, so Back left the app with a layer open.
  * These tests run the hook against a history that traverses for real: entries,
@@ -29,7 +29,7 @@ for (const [folder, names] of [
   ['integrations', ['IntegrationsPage']],
   ['routing', ['RoutingPage']],
   ['extensions', ['ExtensionsPage']],
-  ['openchamber', ['OpenChamberPage', 'AboutSettings']],
+  ['ling', ['LingPage', 'AboutSettings']],
 ] as const) {
   for (const name of names) {
     mock.module(`@/components/sections/${folder}/${name}`, () => ({ [name]: () => null }));
@@ -84,7 +84,7 @@ test('Android Back does not navigate a chat covered by the run overview', () => 
   expect(handleAndroidParentBack(false, null)).toBe(false);
 });
 
-type EntryState = { route?: AppRouteState; __openchamberBackGuard?: boolean } | null;
+type EntryState = { route?: AppRouteState; __lingBackGuard?: boolean } | null;
 type Entry = { state: EntryState; url: string };
 
 /** Browser session history: a push drops the forward entries, traversal is async. */
@@ -435,7 +435,7 @@ describe('useMobileWebBackButton', () => {
     const all = [
       session('a'),
       session('parent'),
-      session('fork', { openchamber: { kind: 'btw', originalSessionID: 'parent' } }),
+      session('fork', { ling: { kind: 'btw', originalSessionID: 'parent' } }),
     ];
     useProjectsStore.setState({ projects: [{ id: '/project', path: '/project' }] });
     const loadSessions = useGlobalSessionsStore.getState().loadSessions;
@@ -488,7 +488,7 @@ describe('useMobileWebBackButton', () => {
   });
 
   test('a reload on the guard takes the spent guard off the stack', async () => {
-    history.pushState({ __openchamberBackGuard: true }, '');
+    history.pushState({ __lingBackGuard: true }, '');
     await mountShell();
     expect(history.index).toBe(1);
     await press('back');

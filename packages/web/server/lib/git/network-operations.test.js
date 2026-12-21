@@ -43,7 +43,7 @@ const LFS_FILTER_CONFIG = 'filter.lfs.clean\ngit-lfs clean -- %f\0';
 const OWN_CONFIG_PATTERN = '^(core\\.(autocrlf|eol|safecrlf|attributesfile)|filter\\.lfs\\.clean|lfs\\.extension\\..*)$';
 
 const createLocalRepository = async () => {
-  const parent = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-local-integration-'));
+  const parent = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-local-integration-'));
   temporaryDirectories.push(parent);
   const directory = path.join(parent, 'repository');
   const env = { ...process.env, HOME: parent, GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null', GIT_LFS_SKIP_SMUDGE: '1' };
@@ -375,7 +375,7 @@ describe('Git network operations', () => {
   });
 
   it.each([false, true])('does not reuse anonymous parent authority for a submodule, exact grant=%s', async (granted) => {
-    const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-anonymous-submodule-'));
+    const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-anonymous-submodule-'));
     temporaryDirectories.push(directory);
     const operation = setup({ mode: 'anonymous', validateGitAuxiliaryContext: async ({ rawEndpoint }) => {
       if (!granted) throw Object.assign(new Error('Missing exact grant'), { code: 'GIT_AUXILIARY_AUTHORIZATION_REQUIRED' });
@@ -479,7 +479,7 @@ describe('Git network operations', () => {
     expect(result.state).toBe('succeeded');
     const publications = calls.filter((call) => call.args.includes('push'));
     expect(publications).toHaveLength(2);
-    expect(publications[0].args.slice(publications[0].args.indexOf('lfs'))).toEqual(['lfs', 'push', '--object-id', 'openchamber-lfs', oid]);
+    expect(publications[0].args.slice(publications[0].args.indexOf('lfs'))).toEqual(['lfs', 'push', '--object-id', 'ling-lfs', oid]);
     expect(publications[0].args).not.toContain('--all');
     expect(publications[0].args).toContain(`lfs.pushurl=${lfsEndpoint}`);
     expect(publications[1].args.slice(-4)).toEqual(['push', '--', parentEndpoint, `${pinned}:refs/heads/published`]);
@@ -488,7 +488,7 @@ describe('Git network operations', () => {
     }));
     expect(credentialResolver.resolve).toHaveBeenCalledWith(expect.objectContaining({ credentialId: 'lfs-only' }));
     expect(JSON.stringify(result)).not.toMatch(/lfs-secret|parent-secret|media\.example/);
-    expect(publications[0].options.env).not.toHaveProperty('OPENCHAMBER_GIT_SSH_KEY');
+    expect(publications[0].options.env).not.toHaveProperty('LING_GIT_SSH_KEY');
     expect(publications[0].options.env.HOME).toBe(publications[0].options.cwd);
     await expect(fs.stat(publications[0].options.cwd)).rejects.toMatchObject({ code: 'ENOENT' });
     expect(broker.revoke).toHaveBeenCalledWith(`${planned.operationId}:lfs-upload`);
@@ -653,7 +653,7 @@ describe('Git network operations', () => {
     const plan = await fixture.service.plan(fixture.pushRequest);
     expect((await fixture.service.execute(plan.operationId)).state).toBe('succeeded');
     const upload = fixture.calls.find((call) => call.args.includes('--object-id'));
-    expect(upload.args.slice(upload.args.indexOf('lfs'))).toEqual(['lfs', 'push', '--object-id', 'openchamber-lfs', fixture.oid]);
+    expect(upload.args.slice(upload.args.indexOf('lfs'))).toEqual(['lfs', 'push', '--object-id', 'ling-lfs', fixture.oid]);
     expect(upload.args).toContain(`lfs.pushurl=${fixture.lfsEndpoint}`);
     expect(upload.args).not.toContain(unrelated);
     expect(fixture.calls.some((call) => call.args.includes('ls-remote'))).toBe(false);
@@ -687,7 +687,7 @@ describe('Git network operations', () => {
     const listing = fixture.calls.find((call) => call.args.includes('ls-remote'));
     expect(listing.args.slice(listing.args.indexOf('ls-remote'))).toEqual(['ls-remote', '--heads', '--tags', '--', fixture.parentEndpoint]);
     const upload = fixture.calls.find((call) => call.args.includes('--object-id'));
-    expect(upload.args.slice(upload.args.indexOf('lfs'))).toEqual(['lfs', 'push', '--object-id', 'openchamber-lfs', fixture.added]);
+    expect(upload.args.slice(upload.args.indexOf('lfs'))).toEqual(['lfs', 'push', '--object-id', 'ling-lfs', fixture.added]);
     expect(fixture.calls.some((call) => call.args.includes('push') && !call.args.includes('lfs'))).toBe(true);
   });
 
@@ -959,7 +959,7 @@ describe('Git network operations', () => {
     expect(operation.calls.filter((call) => call.args.includes('push'))).toHaveLength(1);
     expect(auditStore.plan).toHaveBeenCalledOnce();
     expect(auditStore.plan).toHaveBeenCalledWith(expect.objectContaining({
-      id: 'git:git_operation_one', initiator: 'user', executorKind: 'openchamber-server-git',
+      id: 'git:git_operation_one', initiator: 'user', executorKind: 'ling-server-git',
       repositoryId: 'repo_one', providerAccountId: 'https://example.com#42',
       transportReference: { kind: 'managed', credentialId },
     }));
@@ -1214,7 +1214,7 @@ describe('Git network operations', () => {
   });
 
   it('executes a verified operation-owned hook snapshot and cleans it after a repository replacement', async () => {
-    const parent = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-hook-race-'));
+    const parent = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-hook-race-'));
     temporaryDirectories.push(parent);
     const mutableHook = path.join(parent, 'post-checkout');
     const approved = Buffer.from('#!/bin/sh\nexit 0\n');
@@ -1304,7 +1304,7 @@ describe('Git network operations', () => {
   });
 
   it('does not invoke ambient helpers or AskPass after a managed broker mismatch', async () => {
-    const parent = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-network-ambient-auth-'));
+    const parent = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-network-ambient-auth-'));
     temporaryDirectories.push(parent);
     const helperMarker = path.join(parent, 'helper-marker');
     const askPassMarker = path.join(parent, 'askpass-marker');
@@ -1362,7 +1362,7 @@ describe('Git network operations', () => {
   });
 
   it('sends only broker authentication to managed HTTPS endpoints', async () => {
-    const parent = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-network-http-auth-'));
+    const parent = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-network-http-auth-'));
     temporaryDirectories.push(parent);
     const keyPath = path.join(parent, 'server.key');
     const certificatePath = path.join(parent, 'server.crt');
@@ -1498,7 +1498,7 @@ describe('Git network operations', () => {
   });
 
   it('resets longer local include URL sections before managed HTTPS transfer', async () => {
-    const parent = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-network-http-config-'));
+    const parent = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-network-http-config-'));
     temporaryDirectories.push(parent);
     const repository = path.join(parent, 'repository');
     const includedConfig = path.join(parent, 'included.gitconfig');
@@ -1803,7 +1803,7 @@ process.exit(safe ? 0 : 1);
     expect(setupValue.calls[0].options.env).toMatchObject({
       GIT_ALLOW_PROTOCOL: 'ssh',
       GIT_TERMINAL_PROMPT: '0',
-      OPENCHAMBER_GIT_SSH_KEY: '/keys/selected key',
+      LING_GIT_SSH_KEY: '/keys/selected key',
       GIT_SSH_VARIANT: 'ssh',
     });
     expect(setupValue.calls[0].options.env.GIT_SSH_COMMAND).not.toContain('/keys/selected key');
@@ -1822,19 +1822,19 @@ process.exit(safe ? 0 : 1);
     }));
     await setupValue.service.execute(plan.operationId);
 
-    expect(setupValue.calls[0].options.env.OPENCHAMBER_GIT_SSH_KEY).toBe(keyPath);
+    expect(setupValue.calls[0].options.env.LING_GIT_SSH_KEY).toBe(keyPath);
     expect(setupValue.calls[0].options.env.GIT_SSH_COMMAND).not.toContain(keyPath);
     expect(setupValue.calls[0].options.shell).toBe(false);
   });
 
   it('forwards only the resolved SSH passphrase and redacts it from failed transfers', async () => {
     const passphrase = 'ssh-passphrase-canary';
-    const setupValue = setup({ transport: 'ssh', env: { OPENCHAMBER_GIT_SSH_PASSPHRASE: 'ambient-secret',
-      OPENCHAMBER_GIT_SSH_EXECUTABLE: '/ambient/ssh',
+    const setupValue = setup({ transport: 'ssh', env: { LING_GIT_SSH_PASSPHRASE: 'ambient-secret',
+      LING_GIT_SSH_EXECUTABLE: '/ambient/ssh',
       SSH_ASKPASS: '/ambient/helper' }, spawnResults: [{ code: 1, stderr: `Permission denied ${passphrase}` }] });
     const cleanup = vi.fn(async () => true);
     const askpassEnv = { SSH_ASKPASS: '/owned/helper', SSH_ASKPASS_REQUIRE: 'force', DISPLAY: ':0',
-      OPENCHAMBER_GIT_SSH_PASSPHRASE: passphrase };
+      LING_GIT_SSH_PASSPHRASE: passphrase };
     setupValue.credentialResolver.resolve.mockResolvedValue({ mode: 'managed', transport: 'ssh', key: {
       privateKeyPath: '/owned/key', sourcePath: '/original/key', fingerprint: `SHA256:${'a'.repeat(43)}`,
       askpassEnv, cleanup,
@@ -1843,7 +1843,7 @@ process.exit(safe ? 0 : 1);
       endpoint: { displayUrl: 'git@example.com:owner/repository.git', fingerprint: setupValue.authority.endpointFingerprint } } }));
     const result = await setupValue.service.execute(plan.operationId);
     expect(setupValue.calls[0].options.env).toMatchObject(askpassEnv);
-    expect(setupValue.calls[0].options.env).not.toHaveProperty('OPENCHAMBER_GIT_SSH_EXECUTABLE');
+    expect(setupValue.calls[0].options.env).not.toHaveProperty('LING_GIT_SSH_EXECUTABLE');
     expect(JSON.stringify(setupValue.calls[0].args)).not.toContain(passphrase);
     expect(result.state).toBe('failed');
     expect(JSON.stringify(result)).not.toContain(passphrase);
@@ -2118,7 +2118,7 @@ process.exit(safe ? 0 : 1);
   });
 
   it('hydrates submodules from the explicit parent authority and preserves an authorized sibling', async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-submodule-siblings-'));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-submodule-siblings-'));
     temporaryDirectories.push(root);
     const alphaEndpoint = 'https://example.com/owner/alpha.git';
     const betaEndpoint = 'https://objects.example.net/team/beta.git';
@@ -2203,7 +2203,7 @@ process.exit(safe ? 0 : 1);
   });
 
   it('fails a submodule whose checkout HEAD does not equal the gitlink', async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-submodule-mismatch-'));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-submodule-mismatch-'));
     temporaryDirectories.push(root);
     const manifest = 'submodule.alpha.path\nvendor/alpha\0submodule.alpha.url\n../alpha.git\0';
     const setupValue = setup({
@@ -2237,7 +2237,7 @@ process.exit(safe ? 0 : 1);
   });
 
   const gitlinkCloneFixture = async (cloneHasGitlink, { fetchRefused = false, audit, emptyChild = false } = {}) => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-submodule-gitlink-fetch-'));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-submodule-gitlink-fetch-'));
     temporaryDirectories.push(root);
     if (emptyChild) await fs.mkdir(path.join(root, 'vendor', 'alpha'), { recursive: true });
     const gitlink = 'b'.repeat(40);
@@ -2523,7 +2523,7 @@ process.exit(safe ? 0 : 1);
   });
 
   it('quarantines and removes an operation-created child after clone failure', async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-submodule-cleanup-'));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-submodule-cleanup-'));
     temporaryDirectories.push(root);
     await fs.mkdir(path.join(root, 'vendor'));
     const manifest = 'submodule.alpha.path\nvendor/alpha\0submodule.alpha.url\n../alpha.git\0';
@@ -2553,11 +2553,11 @@ process.exit(safe ? 0 : 1);
       status: 'failed', submodules: [{ path: 'vendor/alpha', status: 'failed', error: { code: 'TRANSPORT_FAILED' } }],
     });
     await expect(fs.lstat(path.join(root, 'vendor', 'alpha'))).rejects.toMatchObject({ code: 'ENOENT' });
-    expect((await fs.readdir(root)).some((name) => name.startsWith('.openchamber-quarantine-'))).toBe(false);
+    expect((await fs.readdir(root)).some((name) => name.startsWith('.ling-quarantine-'))).toBe(false);
   });
 
   it('does not report a hydrated child when its credential cleanup fails', async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-submodule-credential-cleanup-'));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-submodule-credential-cleanup-'));
     temporaryDirectories.push(root);
     const manifest = 'submodule.alpha.path\nvendor/alpha\0submodule.alpha.url\n../alpha.git\0';
     const setupValue = setup({
@@ -2593,7 +2593,7 @@ process.exit(safe ? 0 : 1);
   });
 
   it('clones into an empty uninitialized gitlink directory instead of reading the parent HEAD', async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-submodule-empty-'));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-submodule-empty-'));
     temporaryDirectories.push(root);
     const childDirectory = path.join(root, 'vendor', 'alpha');
     await fs.mkdir(childDirectory, { recursive: true });
@@ -2634,7 +2634,7 @@ process.exit(safe ? 0 : 1);
   });
 
   it('validates a nested submodule grant against the owning parent repository directory', async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-submodule-nested-authority-'));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-submodule-nested-authority-'));
     temporaryDirectories.push(root);
     const alpha = path.join(root, 'vendor', 'alpha');
     await fs.mkdir(path.join(alpha, '.git'), { recursive: true });
@@ -2693,7 +2693,7 @@ process.exit(safe ? 0 : 1);
     ['submodule', 'system', true, 'start'], ['lfs', 'system', true, 'start'],
     ['submodule', 'system', true, 'cancel-start'], ['lfs', 'system', true, 'cancel-start'],
   ])('audits a nested %s with %s transport, granted=%s, auditFailure=%s', async (kind, mode, granted, auditFailure) => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-submodule-fresh-nested-'));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-submodule-fresh-nested-'));
     temporaryDirectories.push(root);
     const alpha = path.join(root, 'vendor', 'alpha');
     const nested = path.join(alpha, 'nested');
@@ -2836,7 +2836,7 @@ process.exit(safe ? 0 : 1);
   });
 
   it.each(['tree', 'URL'])('does not report a freshly cloned submodule as hydrated when %s discovery inside it fails', async (failure) => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-submodule-recursive-'));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-submodule-recursive-'));
     temporaryDirectories.push(root);
     const manifest = 'submodule.alpha.path\nvendor/alpha\0submodule.alpha.url\n../alpha.git\0';
     const setupValue = setup({
@@ -2875,7 +2875,7 @@ process.exit(safe ? 0 : 1);
   });
 
   it('still hydrates the last of 256 submodules when a nested URL diagnostic was recorded first', async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-submodule-bound-'));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-submodule-bound-'));
     temporaryDirectories.push(root);
     const names = Array.from({ length: SUBMODULE_DISCOVERY_LIMITS.maxPublicRecords }, (_, index) => `m${String(index).padStart(3, '0')}`);
     const manifest = names.map((name) => `submodule.${name}.path\nvendor/${name}\0submodule.${name}.url\n../${name}.git\0`).join('');
@@ -3062,7 +3062,7 @@ process.exit(safe ? 0 : 1);
       ['asks the SSH server for credentials only after a cloned submodule\'s LFS audit has started', false, ['audit-plan', 'audit-start', 'ssh', 'lfs-fetch'], 'succeeded'],
       ['contacts neither the SSH server nor the LFS endpoint when a cloned submodule\'s LFS audit cannot be written', true, ['audit-plan'], 'failed'],
     ])('%s', async (_name, auditFails, expected, status) => {
-      const root = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-submodule-ssh-lfs-'));
+      const root = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-submodule-ssh-lfs-'));
       temporaryDirectories.push(root);
       const gitlink = 'b'.repeat(40);
       const events = [];
@@ -3352,9 +3352,9 @@ process.exit(safe ? 0 : 1);
   });
 
   it('rejects a symlinked submodule parent without starting auxiliary transport', async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-submodule-symlink-'));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-submodule-symlink-'));
     temporaryDirectories.push(root);
-    const outside = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-submodule-outside-'));
+    const outside = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-submodule-outside-'));
     temporaryDirectories.push(outside);
     await fs.symlink(outside, path.join(root, 'vendor'));
     const validateGitAuxiliaryContext = vi.fn(async () => {
@@ -3903,7 +3903,7 @@ process.exit(safe ? 0 : 1);
     { count: 257 }, { count: 1_025 }, { count: 10_000 },
     { count: 1_026, mixed: true }, { count: 1_026, mixed: true, latePointer: true },
   ])('clones a regular repository at scale $count, mixed=$mixed, pointer=$latePointer', async ({ count, mixed, latePointer }) => {
-    const parent = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-lfs-scale-'));
+    const parent = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-lfs-scale-'));
     temporaryDirectories.push(parent);
     const source = path.join(parent, 'source');
     const destination = path.join(parent, 'checkout');
@@ -3966,7 +3966,7 @@ process.exit(safe ? 0 : 1);
   }, 90_000);
 
   it.each(['CANCELLED', 'CANCELLED_ACTIVE', 'TIMEOUT', 'overflow'])('stops LFS discovery across batches on %s without publication', async (interruption) => {
-    const parent = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-lfs-interruption-'));
+    const parent = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-lfs-interruption-'));
     temporaryDirectories.push(parent);
     const destination = path.join(parent, 'checkout');
     // Enough files for three discovery batches, so the interruption lands between them.
@@ -4076,7 +4076,7 @@ process.exit(safe ? 0 : 1);
     }));
     const lfsFetch = setupValue.calls.find((call) => call.args.includes('lfs') && call.args.includes('fetch'));
     expect(lfsFetch.args).toEqual(expect.arrayContaining([`lfs.url=${lfsEndpoint}`, 'origin', 'HEAD']));
-    expect(lfsFetch.options.env.OPENCHAMBER_GIT_SSH_KEY).toBeUndefined();
+    expect(lfsFetch.options.env.LING_GIT_SSH_KEY).toBeUndefined();
   });
 
   it.each([
@@ -4270,7 +4270,7 @@ process.exit(safe ? 0 : 1);
         state: 'cancelled', error: { code: 'TIMEOUT' },
       });
       expect(setupValue.calls[1].args.slice(-3)).toEqual([
-        'update-ref', '-d', 'refs/openchamber/network/git_operation_one',
+        'update-ref', '-d', 'refs/ling/network/git_operation_one',
       ]);
     } finally {
       vi.useRealTimers();
@@ -4286,7 +4286,7 @@ process.exit(safe ? 0 : 1);
       completedSteps: ['validated', 'authenticated', 'transferred', 'updated-local-repository'],
     });
     expect(setupValue.calls[0].args.slice(-6)).toEqual([
-      'fetch', '--no-tags', '--no-recurse-submodules', '--', ENDPOINT, 'refs/heads/feature:refs/openchamber/network/git_operation_one',
+      'fetch', '--no-tags', '--no-recurse-submodules', '--', ENDPOINT, 'refs/heads/feature:refs/ling/network/git_operation_one',
     ]);
     // Only the commits made since the remote copy was last seen are replayed.
     expect(setupValue.calls.find((call) => call.args.includes('rebase')).args.slice(-7))
@@ -4295,7 +4295,7 @@ process.exit(safe ? 0 : 1);
     // must still move with the credential-free context.
     expect(setupValue.calls.map((call) => call.args.slice(-3)))
       .toContainEqual(['update-ref', 'refs/remotes/publish/feature', SHA]);
-    expect(setupValue.calls.at(-1).args.slice(-3)).toEqual(['update-ref', '-d', 'refs/openchamber/network/git_operation_one']);
+    expect(setupValue.calls.at(-1).args.slice(-3)).toEqual(['update-ref', '-d', 'refs/ling/network/git_operation_one']);
   });
 
   it('pushes after a pull that changed what HEAD says about transport, and still refuses a remote that moved', async () => {
@@ -4648,7 +4648,7 @@ process.exit(safe ? 0 : 1);
   });
 
   it('cleans only its clone temporary directory and never removes an existing destination', async () => {
-    const parent = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-network-clone-'));
+    const parent = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-network-clone-'));
     temporaryDirectories.push(parent);
     const destination = path.join(parent, 'repository');
     const failed = setup({ spawnResults: [{ code: 1, stderr: 'clone failed' }] });
@@ -4660,7 +4660,7 @@ process.exit(safe ? 0 : 1);
       state: 'failed', completedSteps: expect.arrayContaining(['cleaned-up']),
     });
     await expect(fs.stat(destination)).rejects.toMatchObject({ code: 'ENOENT' });
-    await expect(fs.stat(path.join(parent, '.repository.openchamber-git_operation_one.tmp'))).rejects.toMatchObject({ code: 'ENOENT' });
+    await expect(fs.stat(path.join(parent, '.repository.ling-git_operation_one.tmp'))).rejects.toMatchObject({ code: 'ENOENT' });
 
     await fs.mkdir(destination);
     await fs.writeFile(path.join(destination, 'user-data'), 'keep');
@@ -4673,10 +4673,10 @@ process.exit(safe ? 0 : 1);
   });
 
   it('applies optional commit identity before publishing a successful clone', async () => {
-    const parent = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-network-clone-success-'));
+    const parent = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-network-clone-success-'));
     temporaryDirectories.push(parent);
     const destination = path.join(parent, 'repository');
-    const temporary = path.join(parent, '.repository.openchamber-git_operation_one.tmp');
+    const temporary = path.join(parent, '.repository.ling-git_operation_one.tmp');
     const applyGitIdentity = vi.fn(async () => {});
     const setupValue = setup({
       spawnResults: [{ code: 0, onSpawn: () => fs.writeFile(path.join(temporary, 'cloned'), 'yes') }],
@@ -4697,7 +4697,7 @@ process.exit(safe ? 0 : 1);
     const fixture = await createLocalRepository();
     await fixture.git('remote', 'add', 'origin', ENDPOINT);
     const destination = path.join(fixture.parent, 'checkout');
-    const temporary = path.join(fixture.parent, '.checkout.openchamber-git_operation_one.tmp');
+    const temporary = path.join(fixture.parent, '.checkout.ling-git_operation_one.tmp');
     const filePath = path.join(fixture.parent, 'bindings.json');
     const binding = createBindingService({ store: createBindingStore({ filePath }), resolveRepository: resolveRepositoryIdentity });
     const operation = setup({
@@ -4741,7 +4741,7 @@ process.exit(safe ? 0 : 1);
     await fixture.git('remote', 'add', 'origin', outcome === 'fetch' ? 'git@example.com:other.git' : remoteUrl);
     if (outcome === 'push') await fixture.git('remote', 'set-url', '--push', 'origin', 'git@example.com:other.git');
     const destination = path.join(fixture.parent, 'checkout');
-    const temporary = path.join(fixture.parent, '.checkout.openchamber-git_operation_one.tmp');
+    const temporary = path.join(fixture.parent, '.checkout.ling-git_operation_one.tmp');
     const binding = createBindingService({ resolveRepository: resolveRepositoryIdentity,
       store: createBindingStore({ filePath: path.join(fixture.parent, 'ssh-bindings.json'), fsImpl: { ...fs,
         writeFile: async (...args) => {
@@ -4781,7 +4781,7 @@ process.exit(safe ? 0 : 1);
     await fixture.git('remote', 'add', 'origin', failure === 'fetch' ? 'https://example.com/other.git' : ENDPOINT);
     if (failure === 'push') await fixture.git('remote', 'set-url', '--push', 'origin', 'https://example.com/other.git');
     const destination = path.join(fixture.parent, 'checkout');
-    const temporary = path.join(fixture.parent, '.checkout.openchamber-git_operation_one.tmp');
+    const temporary = path.join(fixture.parent, '.checkout.ling-git_operation_one.tmp');
     const filePath = path.join(fixture.parent, 'bindings.json');
     const writeFile = vi.fn(async (...args) => {
       if (failure === 'write') throw new Error('private token and path must never escape');
@@ -4814,7 +4814,7 @@ process.exit(safe ? 0 : 1);
     const fixture = await createLocalRepository();
     await fixture.git('remote', 'add', 'origin', ENDPOINT);
     const destination = path.join(fixture.parent, 'checkout');
-    const temporary = path.join(fixture.parent, '.checkout.openchamber-git_operation_one.tmp');
+    const temporary = path.join(fixture.parent, '.checkout.ling-git_operation_one.tmp');
     let failWrite;
     const writePending = new Promise((_resolve, reject) => { failWrite = reject; });
     const writeFile = vi.fn(() => writePending);
@@ -4842,7 +4842,7 @@ process.exit(safe ? 0 : 1);
     const { parent, directory, git } = await createLocalRepository();
     await git('remote', 'add', 'origin', ENDPOINT);
     const destination = path.join(parent, 'checkout');
-    const temporary = path.join(parent, '.checkout.openchamber-git_operation_one.tmp');
+    const temporary = path.join(parent, '.checkout.ling-git_operation_one.tmp');
     const pointer = `version https://git-lfs.github.com/spec/v1\noid sha256:${'e'.repeat(64)}\nsize 8\n`;
     await fs.writeFile(path.join(directory, 'asset.bin'), pointer);
     const endpoints = [`${ENDPOINT}/info/lfs`, 'https://example.net/unrelated.git/info/lfs']
@@ -4889,10 +4889,10 @@ process.exit(safe ? 0 : 1);
   });
 
   it('stops before the next submodule when cancellation arrives between children', async () => {
-    const parent = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-network-clone-cancel-children-'));
+    const parent = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-network-clone-cancel-children-'));
     temporaryDirectories.push(parent);
     const destination = path.join(parent, 'repository');
-    const temporary = path.join(parent, '.repository.openchamber-git_operation_one.tmp');
+    const temporary = path.join(parent, '.repository.ling-git_operation_one.tmp');
     const alphaEndpoint = 'https://example.com/owner/alpha.git';
     const betaEndpoint = 'https://example.com/owner/beta.git';
     const manifest = [
@@ -4948,7 +4948,7 @@ process.exit(safe ? 0 : 1);
   });
 
   it('validates legacy clone identity before spawning and uses system transport', async () => {
-    const parent = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-network-legacy-clone-'));
+    const parent = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-network-legacy-clone-'));
     temporaryDirectories.push(parent);
     const destination = path.join(parent, 'repository');
     const validateGitIdentity = vi.fn(async () => {});
@@ -4968,7 +4968,7 @@ process.exit(safe ? 0 : 1);
     expect(result).toMatchObject({ state: 'succeeded', output: '' });
     expect(validateGitIdentity).toHaveBeenCalledWith('identity_one');
     expect(setupValue.calls[0].args).toEqual([
-      'clone', '--no-checkout', '--', ENDPOINT, path.join(parent, '.repository.openchamber-git_operation_one.tmp'),
+      'clone', '--no-checkout', '--', ENDPOINT, path.join(parent, '.repository.ling-git_operation_one.tmp'),
     ]);
     expect(setupValue.credentialBroker.start).not.toHaveBeenCalled();
   });
@@ -5015,10 +5015,10 @@ process.exit(safe ? 0 : 1);
   });
 
   it('removes only the temporary checkout when identity configuration fails', async () => {
-    const parent = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-network-clone-identity-'));
+    const parent = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-network-clone-identity-'));
     temporaryDirectories.push(parent);
     const destination = path.join(parent, 'repository');
-    const temporary = path.join(parent, '.repository.openchamber-git_operation_one.tmp');
+    const temporary = path.join(parent, '.repository.ling-git_operation_one.tmp');
     const setupValue = setup({
       spawnResults: [{ code: 0, onSpawn: () => fs.writeFile(path.join(temporary, 'cloned'), 'yes') }],
       applyGitIdentity: vi.fn(async () => { throw new Error('config failed'); }),
@@ -5036,10 +5036,10 @@ process.exit(safe ? 0 : 1);
   });
 
   it('does not publish a clone cancelled while identity configuration is pending', async () => {
-    const parent = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-network-clone-cancel-'));
+    const parent = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-network-clone-cancel-'));
     temporaryDirectories.push(parent);
     const destination = path.join(parent, 'repository');
-    const temporary = path.join(parent, '.repository.openchamber-git_operation_one.tmp');
+    const temporary = path.join(parent, '.repository.ling-git_operation_one.tmp');
     let releaseIdentity;
     const identityPending = new Promise((resolve) => { releaseIdentity = resolve; });
     const applyGitIdentity = vi.fn(() => identityPending);
@@ -5066,7 +5066,7 @@ process.exit(safe ? 0 : 1);
 
   it('waits for a late filesystem mutation before recording timeout and cleaning it up', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
-    const parent = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-network-clone-fs-timeout-'));
+    const parent = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-network-clone-fs-timeout-'));
     temporaryDirectories.push(parent);
     const destination = path.join(parent, 'repository');
     let releaseMkdir;
@@ -5104,10 +5104,10 @@ process.exit(safe ? 0 : 1);
   });
 
   it('waits for a late identity mutation before timing out and cleaning the temporary checkout', async () => {
-    const parent = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-network-clone-identity-timeout-'));
+    const parent = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-network-clone-identity-timeout-'));
     temporaryDirectories.push(parent);
     const destination = path.join(parent, 'repository');
-    const temporary = path.join(parent, '.repository.openchamber-git_operation_one.tmp');
+    const temporary = path.join(parent, '.repository.ling-git_operation_one.tmp');
     let releaseIdentity;
     const identityPending = new Promise((resolve) => { releaseIdentity = resolve; });
     const applyGitIdentity = vi.fn(() => identityPending);
@@ -5133,7 +5133,7 @@ process.exit(safe ? 0 : 1);
   });
 
   it('does not replace a destination created while clone is running', async () => {
-    const parent = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-network-clone-destination-race-'));
+    const parent = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-network-clone-destination-race-'));
     temporaryDirectories.push(parent);
     const destination = path.join(parent, 'repository');
     const setupValue = setup({
@@ -5157,10 +5157,10 @@ process.exit(safe ? 0 : 1);
   });
 
   it('never cleans up a replaced temporary directory', async () => {
-    const parent = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-network-clone-temp-race-'));
+    const parent = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-network-clone-temp-race-'));
     temporaryDirectories.push(parent);
     const destination = path.join(parent, 'repository');
-    const temporary = path.join(parent, '.repository.openchamber-git_operation_one.tmp');
+    const temporary = path.join(parent, '.repository.ling-git_operation_one.tmp');
     const setupValue = setup({
       spawnResults: [{
         code: 0,
@@ -5187,14 +5187,14 @@ process.exit(safe ? 0 : 1);
   });
 
   it('returns a safe failure when owned clone cleanup fails', async () => {
-    const parent = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-network-clone-cleanup-failure-'));
+    const parent = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-network-clone-cleanup-failure-'));
     temporaryDirectories.push(parent);
     const destination = path.join(parent, 'repository');
-    const temporary = path.join(parent, '.repository.openchamber-git_operation_one.tmp');
+    const temporary = path.join(parent, '.repository.ling-git_operation_one.tmp');
     const fsImpl = {
       ...fs,
       rm: vi.fn(async (target, options) => {
-        if (String(target).includes('.openchamber-quarantine-git_operation_one-')) throw new Error(`private cleanup ${target}`);
+        if (String(target).includes('.ling-quarantine-git_operation_one-')) throw new Error(`private cleanup ${target}`);
         return fs.rm(target, options);
       }),
     };
@@ -5210,7 +5210,7 @@ process.exit(safe ? 0 : 1);
   });
 
   it('never removes a destination pathname replaced during failed publication', async () => {
-    const parent = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-network-clone-publication-race-'));
+    const parent = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-network-clone-publication-race-'));
     temporaryDirectories.push(parent);
     const destination = path.join(parent, 'repository');
     let replaced = false;
@@ -5230,7 +5230,7 @@ process.exit(safe ? 0 : 1);
         return fs.copyFile(source, target, mode);
       }),
     };
-    const temporary = path.join(parent, '.repository.openchamber-git_operation_one.tmp');
+    const temporary = path.join(parent, '.repository.ling-git_operation_one.tmp');
     const setupValue = setup({
       fsImpl,
       spawnResults: [{ code: 0, onSpawn: () => fs.writeFile(path.join(temporary, 'cloned'), 'yes') }],
@@ -5245,10 +5245,10 @@ process.exit(safe ? 0 : 1);
   });
 
   it('preserves concurrently added and replaced entries after a failed checkout copy', async () => {
-    const parent = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-network-clone-entry-race-'));
+    const parent = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-network-clone-entry-race-'));
     temporaryDirectories.push(parent);
     const destination = path.join(parent, 'repository');
-    const temporary = path.join(parent, '.repository.openchamber-git_operation_one.tmp');
+    const temporary = path.join(parent, '.repository.ling-git_operation_one.tmp');
     const fsImpl = {
       ...fs,
       copyFile: vi.fn(async (source, target, mode) => {
@@ -5282,10 +5282,10 @@ process.exit(safe ? 0 : 1);
   });
 
   it('preserves a copied top-level entry modified during a failed checkout copy', async () => {
-    const parent = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-network-clone-entry-modified-'));
+    const parent = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-network-clone-entry-modified-'));
     temporaryDirectories.push(parent);
     const destination = path.join(parent, 'repository');
-    const temporary = path.join(parent, '.repository.openchamber-git_operation_one.tmp');
+    const temporary = path.join(parent, '.repository.ling-git_operation_one.tmp');
     const fsImpl = {
       ...fs,
       copyFile: vi.fn(async (source, target, mode) => {
@@ -5316,10 +5316,10 @@ process.exit(safe ? 0 : 1);
   });
 
   it('preserves a nested copied file modified during failed publication', async () => {
-    const parent = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-network-clone-nested-modified-'));
+    const parent = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-network-clone-nested-modified-'));
     temporaryDirectories.push(parent);
     const destination = path.join(parent, 'repository');
-    const temporary = path.join(parent, '.repository.openchamber-git_operation_one.tmp');
+    const temporary = path.join(parent, '.repository.ling-git_operation_one.tmp');
     const fsImpl = {
       ...fs,
       copyFile: vi.fn(async (source, target, mode) => {
@@ -5347,10 +5347,10 @@ process.exit(safe ? 0 : 1);
   });
 
   it('preserves a concurrently inserted nested file during failed publication', async () => {
-    const parent = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-network-clone-nested-inserted-'));
+    const parent = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-network-clone-nested-inserted-'));
     temporaryDirectories.push(parent);
     const destination = path.join(parent, 'repository');
-    const temporary = path.join(parent, '.repository.openchamber-git_operation_one.tmp');
+    const temporary = path.join(parent, '.repository.ling-git_operation_one.tmp');
     const fsImpl = {
       ...fs,
       copyFile: vi.fn(async (source, target, mode) => {
@@ -5379,10 +5379,10 @@ process.exit(safe ? 0 : 1);
   });
 
   it('preserves a replaced nested directory node during failed publication', async () => {
-    const parent = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-network-clone-nested-replaced-'));
+    const parent = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-network-clone-nested-replaced-'));
     temporaryDirectories.push(parent);
     const destination = path.join(parent, 'repository');
-    const temporary = path.join(parent, '.repository.openchamber-git_operation_one.tmp');
+    const temporary = path.join(parent, '.repository.ling-git_operation_one.tmp');
     const fsImpl = {
       ...fs,
       copyFile: vi.fn(async (source, target, mode) => {
@@ -5413,10 +5413,10 @@ process.exit(safe ? 0 : 1);
   });
 
   it('quarantines a destination replacement introduced immediately before cleanup', async () => {
-    const parent = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-network-clone-cleanup-rename-race-'));
+    const parent = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-network-clone-cleanup-rename-race-'));
     temporaryDirectories.push(parent);
     const destination = path.join(parent, 'repository');
-    const temporary = path.join(parent, '.repository.openchamber-git_operation_one.tmp');
+    const temporary = path.join(parent, '.repository.ling-git_operation_one.tmp');
     let replaced = false;
     const fsImpl = {
       ...fs,
@@ -5448,14 +5448,14 @@ process.exit(safe ? 0 : 1);
 
     await expect(setupValue.service.execute(plan.operationId)).resolves.toMatchObject({ state: 'failed' });
     await expect(fs.readFile(path.join(destination, 'user-replacement'), 'utf8')).resolves.toBe('keep');
-    expect((await fs.readdir(parent)).some((name) => name.includes('.openchamber-quarantine-'))).toBe(false);
+    expect((await fs.readdir(parent)).some((name) => name.includes('.ling-quarantine-'))).toBe(false);
   });
 
   it('leaves the complete changed destination in quarantine when atomic restore fails', async () => {
-    const parent = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-network-clone-cleanup-restore-conflict-'));
+    const parent = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-network-clone-cleanup-restore-conflict-'));
     temporaryDirectories.push(parent);
     const destination = path.join(parent, 'repository');
-    const temporary = path.join(parent, '.repository.openchamber-git_operation_one.tmp');
+    const temporary = path.join(parent, '.repository.ling-git_operation_one.tmp');
     let replaced = false;
     const fsImpl = {
       ...fs,
@@ -5493,7 +5493,7 @@ process.exit(safe ? 0 : 1);
       state: 'failed', error: { code: 'UNKNOWN', message: 'Clone cleanup failed' },
     });
     await expect(fs.stat(destination)).rejects.toMatchObject({ code: 'ENOENT' });
-    const quarantine = (await fs.readdir(parent)).find((name) => name.includes('.openchamber-quarantine-git_operation_one-'));
+    const quarantine = (await fs.readdir(parent)).find((name) => name.includes('.ling-quarantine-git_operation_one-'));
     expect(quarantine).toBeTruthy();
     await expect(fs.readFile(path.join(parent, quarantine, 'object', 'user-replacement'), 'utf8')).resolves.toBe('keep');
     expect(fsImpl.cp).not.toHaveBeenCalled();

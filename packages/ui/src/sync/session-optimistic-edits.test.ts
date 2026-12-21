@@ -20,8 +20,8 @@ const session = (id: string, patch: Partial<Session> = {}): Session => ({
 })
 
 const shown = (id: string): Session | undefined => useGlobalSessionsStore.getState().entityById.get(id)
-const tracked = { openchamber: { work: { state: "open" } } }
-const done = { openchamber: { work: { state: "done" } } }
+const tracked = { ling: { work: { state: "open" } } }
+const done = { ling: { work: { state: "done" } } }
 
 describe("row edits shown before the server answers", () => {
   beforeEach(() => {
@@ -75,7 +75,7 @@ describe("row edits shown before the server answers", () => {
 
   test("a change the server sent meanwhile stays when the write is refused", () => {
     const edit = showSessionMetadata(shown("a")!, tracked)
-    const fromServer = { openchamber: { work: { state: "done", by: "another device" } } }
+    const fromServer = { ling: { work: { state: "done", by: "another device" } } }
     useGlobalSessionsStore.getState().upsertSession({ ...shown("a")!, metadata: fromServer })
 
     edit.fail()
@@ -84,7 +84,7 @@ describe("row edits shown before the server answers", () => {
 
   test("a change the server sent between two refused writes is what the row goes back to", () => {
     const track = showSessionMetadata(shown("a")!, tracked)
-    const fromServer = { openchamber: { goal: "set by the agent" } }
+    const fromServer = { ling: { goal: "set by the agent" } }
     useGlobalSessionsStore.getState().upsertSession({ ...shown("a")!, metadata: fromServer })
     const markDone = showSessionMetadata(shown("a")!, done)
     track.fail()
@@ -96,7 +96,7 @@ describe("row edits shown before the server answers", () => {
     const track = showSessionMetadata(shown("a")!, tracked)
     const markDone = showSessionMetadata(shown("a")!, done)
     markDone.confirm(done)
-    const fromServer = { openchamber: { work: { state: "done" }, goal: "set by the agent" } }
+    const fromServer = { ling: { work: { state: "done" }, goal: "set by the agent" } }
     useGlobalSessionsStore.getState().upsertSession({ ...shown("a")!, metadata: fromServer })
     track.fail()
     expect(shown("a")?.metadata).toEqual(fromServer)

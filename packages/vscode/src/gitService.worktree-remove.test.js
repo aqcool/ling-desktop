@@ -9,8 +9,8 @@ mock.module('vscode', () => ({
   Uri: { file: (fsPath) => ({ fsPath }) },
 }));
 
-const noDataDir = path.join(os.tmpdir(), 'openchamber-vscode-no-data-dir');
-process.env.OPENCHAMBER_DATA_DIR = noDataDir;
+const noDataDir = path.join(os.tmpdir(), 'ling-vscode-no-data-dir');
+process.env.LING_DATA_DIR = noDataDir;
 
 const { createContributorProvenanceStore } = await import('../../web/server/lib/git/contributor-provenance-storage.js');
 const { createWorktree, getWorktreeBootstrapStatus, removeWorktree, teardownWorktree, waitForWorktreeRemoval } = await import('./gitService.ts?worktree-remove-test');
@@ -18,7 +18,7 @@ const { createWorktree, getWorktreeBootstrapStatus, removeWorktree, teardownWork
 const tempDirs = [];
 
 const createTempDir = () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-vscode-worktree-remove-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-vscode-worktree-remove-'));
   tempDirs.push(dir);
   return dir;
 };
@@ -66,11 +66,11 @@ const withIsolatedOpenCodeData = async (run) => {
 
 // The server's store in the data directory, written by the server's own code.
 const withContributorStore = async (run) => {
-  process.env.OPENCHAMBER_DATA_DIR = createTempDir();
+  process.env.LING_DATA_DIR = createTempDir();
   try {
-    await run({ filePath: path.join(process.env.OPENCHAMBER_DATA_DIR, 'git-contributor-provenance.json') });
+    await run({ filePath: path.join(process.env.LING_DATA_DIR, 'git-contributor-provenance.json') });
   } finally {
-    process.env.OPENCHAMBER_DATA_DIR = noDataDir;
+    process.env.LING_DATA_DIR = noDataDir;
   }
 };
 

@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { z } from 'zod';
 
-const PREFIX = 'OPENCHAMBER_SERVICE_';
+const PREFIX = 'LING_SERVICE_';
 const envSnapshotSchema = z.record(z.string(), z.string());
 const DEFAULT_LEASE_GRACE_MS = 10_000;
 
@@ -70,7 +70,7 @@ export const readServiceLaunch = (env) => {
     loginShellEnv: takeEnvSnapshot(read('LOGIN_SHELL_ENV')),
     keepRunning: read('KEEP_RUNNING') === '1',
     notifierPath: read('NOTIFIER'),
-    appId: read('APP_ID') || 'OpenChamber',
+    appId: read('APP_ID') || 'ling',
     leaseGraceMs: Number(read('LEASE_GRACE_MS')) || DEFAULT_LEASE_GRACE_MS,
   };
   if (!launch.userDataDir || !launch.settingsPath) throw new Error('The ling server was started without its launch settings');

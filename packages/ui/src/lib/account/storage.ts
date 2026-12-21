@@ -1,11 +1,11 @@
 import { z } from 'zod';
 
-import { subscribeOpenchamberEvents } from '@/lib/openchamberEvents';
+import { subscribeLingEvents } from '@/lib/lingEvents';
 import { isCapacitorApp } from '@/lib/platform';
 import { runtimeFetch } from '@/lib/runtime-fetch';
 
 
-const BASE = '/api/openchamber-account';
+const BASE = '/api/ling-account';
 
 const keyStateSchema = z.enum([
   'checking', 'offline', 'needs-setup', 'needs-enrolment', 'waiting-approval', 'ready', 'rotating',
@@ -149,7 +149,7 @@ const serverStorageApi = {
       throw new StorageRequestError(parsed.success ? parsed.data.code ?? 'failed' : 'failed', parsed.success ? parsed.data.error ?? '' : '');
     }
     const named = /filename="([^"]+)"/.exec(response.headers.get('content-disposition') ?? '');
-    return { blob: await response.blob(), filename: named?.[1] ?? 'openchamber-export.tar.gz' };
+    return { blob: await response.blob(), filename: named?.[1] ?? 'ling-export.tar.gz' };
   },
   syncNow: () => request('POST', '/sync/now', z.object({ status: syncSnapshotSchema }), {}),
   setRetired: (namespace: string, retired: boolean) => request('POST', '/sync/retire', z.object({ ok: z.boolean() }), { namespace, retired }),
@@ -167,7 +167,7 @@ export type AccountStorageBackend = { [Method in keyof typeof serverStorageApi]:
 const serverStorageBackend: AccountStorageBackend = {
   ...serverStorageApi,
   kind: 'server',
-  subscribe: (handlers) => subscribeOpenchamberEvents((event) => {
+  subscribe: (handlers) => subscribeLingEvents((event) => {
     if (event.type === 'account-keys-changed') handlers.keys(event.accounts);
     else if (event.type === 'account-sync-changed') handlers.sync?.(event.status);
     else if (event.type === 'event-stream-ready') handlers.stale?.();

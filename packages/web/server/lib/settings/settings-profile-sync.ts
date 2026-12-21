@@ -69,8 +69,8 @@ export const profileRevisionOf = (units: ProfileUnits): string =>
   createHash('sha256').update(sortedText(Object.fromEntries(Object.entries(units).sort(([left], [right]) => (left < right ? -1 : 1))))).digest('base64url');
 
 const startupProfileDefaults = {
-  lightThemeId: 'openchamber-light',
-  darkThemeId: 'openchamber-dark',
+  lightThemeId: 'ling-light',
+  darkThemeId: 'ling-dark',
   ...DEFAULT_NOTIFICATION_SWITCHES,
 } satisfies ProfileUnits;
 

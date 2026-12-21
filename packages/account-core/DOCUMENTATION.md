@@ -2,7 +2,7 @@
 
 ## Ownership
 
-`@openchamber/account-core` owns the byte formats of account storage and the crypto around them: the data envelope (E1), wraps (W1), heads and their chain rules, the keyring, enrolment codes and tags, the recovery kit and box, object ids and logical keys, cutover manifests, the three-way merges, and the zod contracts of `/v1/keys` and `/v1/sync`. It uses WebCrypto only, so the same code runs in the OpenChamber server, in Bun, in browsers and in the iOS and Android WebViews.
+`@ling/account-core` owns the byte formats of account storage and the crypto around them: the data envelope (E1), wraps (W1), heads and their chain rules, the keyring, enrolment codes and tags, the recovery kit and box, object ids and logical keys, cutover manifests, the three-way merges, and the zod contracts of `/v1/keys` and `/v1/sync`. It uses WebCrypto only, so the same code runs in the ling server, in Bun, in browsers and in the iOS and Android WebViews.
 
 It also owns the key ceremonies and the key runtime both the server and the phone run (`src/keys/`: `ceremonies.ts`, the `/v1/keys` client `keys-api.ts`, the `AccountKeyStore` contract, the runtime state machine in `runtime.ts`, and the QR links in `links.ts`). It does not own where keys live or what syncs: the server keeps its keys in `packages/web/server/lib/account-keys`, the phone in the native `AccountKey` plugin (`packages/ui/src/lib/account/phoneKeys.ts`), a browser that signs in to its own server in IndexedDB as non-extractable WebCrypto keys (`packages/ui/src/lib/account/browserKeys.ts`), and the sync engine is `packages/web/server/lib/account-sync`. The runtime gets its timers, fetch and channel from the host, so a server can keep them from holding the process open and a phone can use its native HTTP. Compression is injected (`Compression`): Node `zlib` on the server, `fflate` in the app.
 
@@ -48,7 +48,7 @@ A hand-written strict parser is more code to keep identical across runtimes. Par
 
 ### Why the object header rejects unknown fields
 
-A newer writer that adds a header field without a new format byte would otherwise be read by an older build that ignores the field and may overwrite the object. Rejecting the field makes the older build report the object and keep away from it, which is what the plan asks for ("update OpenChamber on this device").
+A newer writer that adds a header field without a new format byte would otherwise be read by an older build that ignores the field and may overwrite the object. Rejecting the field makes the older build report the object and keep away from it, which is what the plan asks for ("update ling on this device").
 
 ### Why the gzip limit is enforced while inflating
 

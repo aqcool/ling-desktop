@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from 'node:util';
 import path from 'node:path';
-import { requestedGuestCapabilities } from '@openchamber/sdk';
+import { requestedGuestCapabilities } from '@ling/sdk';
 import { z } from 'zod';
 
 import { inspectGuestPackage, isGuestPanelId } from './catalog.js';
@@ -24,7 +24,7 @@ export const extensionSyncItemSchema = z.object({
 type ExtensionSyncItem = z.infer<typeof extensionSyncItemSchema>;
 type Snapshot = { root: string; item: ExtensionSyncItem };
 type ImportResult = { result: 'applied' } | { result: 'changed' } | { result: 'deferred'; reason: string };
-type ImportOptions = { persistPath: string; openchamberVersion?: string | undefined; gitBinary?: string | undefined };
+type ImportOptions = { persistPath: string; lingVersion?: string | undefined; gitBinary?: string | undefined };
 
 export const portableApproval = (approval: ExtensionSyncItem['approval']) => {
   const paths = [...approval?.scope.filesystem ?? [], ...approval?.scope.service?.exec ?? []];
@@ -109,7 +109,7 @@ const syncState = async (store: ExtensionStore, item: ExtensionSyncItem, guest: 
 };
 
 export const importSyncedExtension = async (
-  { persistPath, openchamberVersion, gitBinary }: ImportOptions,
+  { persistPath, lingVersion, gitBinary }: ImportOptions,
   key: string, item: ExtensionSyncItem | null, matchesRevision: (current: ExtensionSyncItem | null) => boolean,
 ): Promise<ImportResult> => {
   let change: { guestId: string; guestName: string; active: boolean } | undefined;
@@ -138,7 +138,7 @@ export const importSyncedExtension = async (
         outcome = deferred('This source is installed with a different extension ID');
         return null;
       }
-      const inspected = await inspectGuestPackage(current.root, { openchamberVersion });
+      const inspected = await inspectGuestPackage(current.root, { lingVersion });
       if (!inspected.ok || inspected.guest.id !== item.id) {
         outcome = deferred('The installed extension is unavailable');
         return null;
@@ -172,8 +172,8 @@ export const importSyncedExtension = async (
     };
     const { source } = item;
     const installed = source.type === 'zip'
-      ? await installGuestFromZipBuffer(Buffer.from(source.archive, 'base64'), persistPath, { openchamberVersion, sync })
-      : await installGuestFromGitSource(source.url, persistPath, { openchamberVersion, gitBinary, ref: source.ref ?? undefined, commit: source.commit, sync });
+      ? await installGuestFromZipBuffer(Buffer.from(source.archive, 'base64'), persistPath, { lingVersion, sync })
+      : await installGuestFromGitSource(source.url, persistPath, { lingVersion, gitBinary, ref: source.ref ?? undefined, commit: source.commit, sync });
     if (installed.ok) return applied();
     if (installed.code === 'changed') return { result: 'changed' };
     if (installed.code === 'enterprise-mode') return deferred('Extension install blocked by enterprise policy');

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
-import { OPENCHAMBER_SDK_API_VERSION, OPENCHAMBER_SDK_CHANNEL } from './api-version.ts';
+import { LING_SDK_API_VERSION, LING_SDK_CHANNEL } from './api-version.ts';
 import { HostRequestError } from './host-errors.ts';
 import { GUEST_TRACKER_ID_MAX, GUEST_TRACKER_QUERY_MAX } from './contract.ts';
 import {
@@ -58,16 +58,16 @@ describe('guest tracker reads', () => {
   });
 
   test('rides the tracker message type through both protocol directions', () => {
-    const request = { channel: OPENCHAMBER_SDK_CHANNEL, v: OPENCHAMBER_SDK_API_VERSION, type: 'tracker', id: 't1', payload: { op: 'list', options: { state: 'open' } } };
+    const request = { channel: LING_SDK_CHANNEL, v: LING_SDK_API_VERSION, type: 'tracker', id: 't1', payload: { op: 'list', options: { state: 'open' } } };
     expect(guestMessageSchema.safeParse(request).success).toBe(true);
-    const result = { channel: OPENCHAMBER_SDK_CHANNEL, v: OPENCHAMBER_SDK_API_VERSION, type: 'result', id: 't1', ok: true, payload: listResult };
+    const result = { channel: LING_SDK_CHANNEL, v: LING_SDK_API_VERSION, type: 'result', id: 't1', ok: true, payload: listResult };
     expect(hostMessageSchema.safeParse(result).success).toBe(true);
   });
 
   test('client sends one tracker message per call and returns the matching result', async () => {
     const sent: GuestTrackerMessage[] = [];
     const client = createGuestTrackerReadClient({
-      envelope: { channel: OPENCHAMBER_SDK_CHANNEL, v: OPENCHAMBER_SDK_API_VERSION },
+      envelope: { channel: LING_SDK_CHANNEL, v: LING_SDK_API_VERSION },
       nextId: () => `t${sent.length + 1}`,
       send: async (message) => {
         sent.push(message);
@@ -87,7 +87,7 @@ describe('guest tracker reads', () => {
   test('client refuses a bad id or query before asking the host, and a result for another operation', async () => {
     let sends = 0;
     const client = createGuestTrackerReadClient({
-      envelope: { channel: OPENCHAMBER_SDK_CHANNEL, v: OPENCHAMBER_SDK_API_VERSION },
+      envelope: { channel: LING_SDK_CHANNEL, v: LING_SDK_API_VERSION },
       nextId: () => 't1',
       send: async () => {
         sends += 1;
@@ -110,7 +110,7 @@ describe('guest tracker reads', () => {
 
     const sent: GuestTrackerMessage[] = [];
     const client = createGuestTrackerReadClient({
-      envelope: { channel: OPENCHAMBER_SDK_CHANNEL, v: OPENCHAMBER_SDK_API_VERSION },
+      envelope: { channel: LING_SDK_CHANNEL, v: LING_SDK_API_VERSION },
       nextId: () => `t${sent.length + 1}`,
       send: async (message) => {
         sent.push(message);
@@ -126,7 +126,7 @@ describe('guest tracker reads', () => {
 
   test('client rejects a present but incomplete matching-op item', async () => {
     const client = createGuestTrackerReadClient({
-      envelope: { channel: OPENCHAMBER_SDK_CHANNEL, v: OPENCHAMBER_SDK_API_VERSION },
+      envelope: { channel: LING_SDK_CHANNEL, v: LING_SDK_API_VERSION },
       nextId: () => 't1',
       send: async () => ({ op: 'get', result: { connected: true, item: { ...item, url: 'not-a-url' } } }),
     });

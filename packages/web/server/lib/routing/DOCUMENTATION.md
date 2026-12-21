@@ -3,17 +3,17 @@
 ## Purpose
 
 Jev model routing, the permission safety net, and the classification provider
-that answers both. With the `openchamber/auto` model selected, the server asks
+that answers both. With the `ling/auto` model selected, the server asks
 [Jev](https://docs.typesafe.ai) (TypeSafe's System One decision model) which
 task category a message belongs to and sends it with that category's model,
 thinking variant and agent. In a session whose permission mode is `safety`
 (`../permission-auto-accept/DOCUMENTATION.md`), the same kind of call decides
 whether a permission is accepted or stays on screen for the user.
 
-Routing needs the OpenChamber server, so it is present wherever that server is
+Routing needs the ling server, so it is present wherever that server is
 and absent everywhere else: VS Code talks to OpenCode directly and never offers
 Auto. There is no env gate — the feature shipped dark behind
-`OPENCHAMBER_ROUTING_ENABLE` until Jev stopped needing a key of the user's own
+`LING_ROUTING_ENABLE` until Jev stopped needing a key of the user's own
 (see "Where a Jev request goes"), which was the reason to hide it.
 
 ## Files
@@ -33,7 +33,7 @@ Auto. There is no env gate — the feature shipped dark behind
   optional `format: 'decisions'`, mode 0600) and
   `classifier-gemini-key.json` (the Gemini key saved for Jev, mode 0600), and
   `classifier-gemini-model.json` (the optional model override) in the
-  OpenChamber data dir. An unreadable pick file reads as no pick, an
+  ling data dir. An unreadable pick file reads as no pick, an
   unreadable endpoint file as no endpoint. `resolveEffectiveConfig` merges built-ins with stored overrides;
   `toStoredConfig` is its inverse. A missing file is the defaults, a malformed
   one throws.
@@ -107,8 +107,8 @@ Auto. There is no env gate — the feature shipped dark behind
   or `null` when it names none, on every branch and before it changes its record
   of the agent to go back to, so a refused or cancelled send leaves that record
   as it was. Without a fallback model the
-  runtime throws 400 rather than forwarding. The OpenChamber session service
-  (`openchamber-sessions/routes.js`) talks to OpenCode through the SDK and can
+  runtime throws 400 rather than forwarding. The ling session service
+  (`ling-sessions/routes.js`) talks to OpenCode through the SDK and can
   pick Auto up from Session Defaults, so it calls `resolveAutoSelection` itself
   before switching the session. So do scheduled task runs
   (`scheduled-tasks/runtime.js`): a run on Auto creates its session without a
@@ -156,7 +156,7 @@ Auto. There is no env gate — the feature shipped dark behind
   measurements below has not been run.
 - The safety net accepts only on a verdict from Jev. With no usable
   classification provider it asks quietly (the session behaves like `ask`);
-  when Jev fails it asks, broadcasts `openchamber:routing.safety-skipped` with
+  when Jev fails it asks, broadcasts `ling:routing.safety-skipped` with
   the session and the error (the composer shows a toast), and does not
   remember the failure. It runs whether or not Auto routing is enabled: the
   routing config's `safetyNet.enabled` is no longer read except once, by
@@ -178,7 +178,7 @@ Auto. There is no env gate — the feature shipped dark behind
   classification provider or the routing config changes; a failure or a
   missing provider answers `ask` and is not kept. A hold's reason travels back
   in the answer's `message`, which OpenCode puts on the request; a check that
-  failed also broadcasts `openchamber:routing.safety-skipped`, which the composer
+  failed also broadcasts `ling:routing.safety-skipped`, which the composer
   shows as a toast.
 - A category without a model uses the fallback model *and* variant; a variant
   only travels with the model it was chosen for. A category agent replaces the
@@ -206,12 +206,12 @@ Auto. There is no env gate — the feature shipped dark behind
   and neither is a send routed to a user category, a fallback for low
   confidence or an error, or a hold that would change the agent (another
   agent is another system prompt, which misses the cache anyway). Warm means
-  within 5 minutes of the last answer finishing; for a session OpenChamber
+  within 5 minutes of the last answer finishing; for a session ling
   keeps warm itself (`../session-warming`, `isSessionWarm`), until its warm
   window ends plus 5 minutes; otherwise, when OpenCode's `warming` is on for the
   directory, within its `duration` (30 minutes for `true`) plus 5 minutes. The
   config is read only after the first 5 minutes, and not for a session
-  OpenChamber keeps warm; an unreadable one counts as warming off. The decision event names the category the send
+  ling keeps warm; an unreadable one counts as warming off. The decision event names the category the send
   ran as and carries `cacheHold.requested`, the one Jev chose.
 - Auto is offered (`autoReady`) with a usable classification provider
   (`jevAvailable`), `enabled`, a fallback model and at least two enabled
@@ -385,7 +385,7 @@ tools the request does not ask for, such as a planning agent on an edit.
 A key in OpenCode's Google provider also opens every Gemini chat model to
 OpenCode on that machine, and a Gemini API key cannot be limited to one model.
 A user who wants Google only for decisions needs somewhere else to put the key,
-so OpenChamber keeps one of its own for Jev, and it wins over OpenCode's key
+so ling keeps one of its own for Jev, and it wins over OpenCode's key
 and the variables. Without it, the Google key OpenCode already has is used, the
 way OpenRouter and Vercel borrow theirs.
 
@@ -475,7 +475,7 @@ Classification providers:
   use what it receives to improve its products (Gemini API terms, "Unpaid
   Services", checked 2026-11-14), which the option and the docs page say. It is
   Google's model, not Jev. The key is, in this order: the
-  one saved in OpenChamber (`classifier-gemini-key.json`, mode 0600, set with
+  one saved in ling (`classifier-gemini-key.json`, mode 0600, set with
   `setGeminiKey`, which also picks `gemini`; `describe` reports only
   `geminiKeyPresent`), the Google key saved in OpenCode (entry `google`, type
   `api`), or the first of `GOOGLE_API_KEY`, `GOOGLE_GENERATIVE_AI_API_KEY`,
@@ -497,7 +497,7 @@ Classification providers:
   same shape on both sides, so the parsers are shared.
   A key with anything but visible ASCII (a space, a line break, a control
   character) is refused on save with 400 and counts as absent when read from
-  OpenChamber, OpenCode or a variable: Node's `fetch` names a bad header value,
+  ling, OpenCode or a variable: Node's `fetch` names a bad header value,
   key included, in its error. For the same reason `jev.js` replaces any error
   `fetch` throws for this source with "Could not reach Google Gemini", so no
   key reaches the Test result, the `safety-skipped` broadcast or a log.
@@ -520,14 +520,14 @@ Classification providers:
   as the hosted sources. Saving picks it; a missing `key` keeps the saved one
   only for the same endpoint URL, null removes it without changing the pick.
   An administrator can pin the endpoint (`readPinnedCustomEndpoint`): `jev` in
-  the machine policy file, else `OPENCHAMBER_JEV_URL`, `OPENCHAMBER_JEV_MODEL`
-  defaulting to `jev-latest`, optional `OPENCHAMBER_JEV_API_KEY`, and optional
-  `OPENCHAMBER_JEV_FORMAT` (`decisions`; any invalid value counts as unset and
+  the machine policy file, else `LING_JEV_URL`, `LING_JEV_MODEL`
+  defaulting to `jev-latest`, optional `LING_JEV_API_KEY`, and optional
+  `LING_JEV_FORMAT` (`decisions`; any invalid value counts as unset and
   falls back to System One; source rules in `../enterprise-mode.ts`). The pin
   replaces the saved endpoint, `customEndpoint.pinned` tells the page to show
   it read-only, and `setCustomEndpoint` / `clearCustomEndpoint` answer 409.
 
-In enterprise mode (policy file or `OPENCHAMBER_ENTERPRISE_MODE`, `../enterprise-mode.js`)
+In enterprise mode (policy file or `LING_ENTERPRISE_MODE`, `../enterprise-mode.js`)
 `resolveAccess` treats the pick as `off` whatever is stored (the stored pick is
 kept for when the mode is lifted), `setClassifierSource` refuses anything but
 `off` and `setToken`, `setGeminiKey` and `setCustomEndpoint` refuse every write with 403, and `describe` reports
@@ -543,7 +543,7 @@ default was `zen-promo`, which sent every message of users who never opened
 this page to zen (#4109); an install without a stored pick now reads as `off`
 with no conversion. A pick that cannot be used falls back to the first usable
 key (`typesafe`, `custom`, `openrouter`, `vercel`, `zen-key`: what the user set
-up in OpenChamber for Jev before keys borrowed from OpenCode); none usable
+up in ling for Jev before keys borrowed from OpenCode); none usable
 means no Jev.
 `zen-promo` needs no credential, so it is never a fallback: only an explicit
 pick sends anything there, and `off` never falls back. `gemini` is never a
@@ -562,7 +562,7 @@ is spawned from it, so both see the same variable; an external OpenCode
 started elsewhere may not, and then the variable simply is not seen. Zen has
 no variable.
 
-Every zen call is tagged `x-opencode-client: openchamber`. Dax approved the
+Every zen call is tagged `x-opencode-client: ling`. Dax approved the
 free use in Slack on 2026-09-22 on terms the code and the copy keep together:
 zen can identify and throttle our calls through that header, and the
 Classification providers page tells the user in plain words that the free model
@@ -574,9 +574,9 @@ limited time", and the keys are what users fall back to when it ends.
 
 ## Events
 
-Broadcast on the OpenChamber control stream: `openchamber:routing.updated`
-(availability, including `jevAvailable`), `openchamber:routing.decision` (per
-send) and `openchamber:routing.safety-skipped`. The reason a request was held
+Broadcast on the ling control stream: `ling:routing.updated`
+(availability, including `jevAvailable`), `ling:routing.decision` (per
+send) and `ling:routing.safety-skipped`. The reason a request was held
 travels on the request itself (`message`), which the permission card reads.
 
 `/api/routing` keeps `jevSource` (`typesafe` or `zen-free`) for clients from

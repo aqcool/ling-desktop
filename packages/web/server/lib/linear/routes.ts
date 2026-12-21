@@ -79,8 +79,8 @@ function renderLinearOAuthCallbackPage({ title, message, desktopReturn }: Callba
 <main>
 <h1>${escapeHtml(title)}</h1>
 <p>${escapeHtml(message)}</p>
-${desktopReturn ? `<a class="return" href="openchamber://focus/linear-auth">Return to ling</a>
-<script>window.location.href = 'openchamber://focus/linear-auth';</script>` : ''}
+${desktopReturn ? `<a class="return" href="ling://focus/linear-auth">Return to ling</a>
+<script>window.location.href = 'ling://focus/linear-auth';</script>` : ''}
 </main>
 </body>
 </html>`;

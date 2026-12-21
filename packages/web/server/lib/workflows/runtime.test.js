@@ -97,7 +97,7 @@ const fakeAgentSessions = ({ answer = (prompt) => `done: ${prompt}`, hang = [], 
 
 const setup = async (agentSessions, options = {}) => {
   const { storeFs = fs, finishedPerWorkflow, ...runtimeOptions } = options;
-  const dataDir = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-workflows-'));
+  const dataDir = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-workflows-'));
   directories.push(dataDir);
   const store = createWorkflowRunStore({ fsPromises: storeFs, path, dataDir, finishedPerWorkflow });
   const events = [];
@@ -187,7 +187,7 @@ describe('workflow durability checkpoints', () => {
         if (delivered.has(body.id)) throw Object.assign(new Error('duplicate'), { status: 409 });
         delivered.add(body.id);
         agents.reports.push({ sessionId, body });
-        if (body.metadata.source === 'openchamber-round-decision') throw new Error('lost acknowledgement');
+        if (body.metadata.source === 'ling-round-decision') throw new Error('lost acknowledgement');
       },
     });
     const { runId } = await act('workflow.run', {
@@ -203,7 +203,7 @@ describe('workflow durability checkpoints', () => {
     expect((await advance({ needs })).notified).toBe(true);
     expect((await advance({ needs })).notified).toBe(true);
     expect(agents.reports).toHaveLength(1);
-    expect(agents.reports[0].body.metadata.source).toBe('openchamber-round-decision');
+    expect(agents.reports[0].body.metadata.source).toBe('ling-round-decision');
     await advance({ close: true });
     await finished(runId);
     await waitFor(() => agents.reports.length === 2);
@@ -692,9 +692,9 @@ describe('workflow runtime', () => {
     expect(status.agents.map((agent) => [agent.label, agent.phase, agent.state])).toEqual([['check a', 'Work', 'completed'], ['check b', 'Work', 'completed']]);
     const [report] = agents.reports;
     expect(report.sessionId).toBe('ses_parent');
-    expect(report.body).toMatchObject({ resume: true, delivery: 'steer', metadata: { source: 'openchamber-workflow', runId: proposed.runId, state: 'completed' } });
+    expect(report.body).toMatchObject({ resume: true, delivery: 'steer', metadata: { source: 'ling-workflow', runId: proposed.runId, state: 'completed' } });
     expect(report.body.text).toContain('done: check a');
-    expect(events.some((event) => event.type === 'openchamber:workflow-run' && event.properties.run.state === 'completed')).toBe(true);
+    expect(events.some((event) => event.type === 'ling:workflow-run' && event.properties.run.state === 'completed')).toBe(true);
     expect(await act('workflow.result', { runId: proposed.runId, agent: status.agents[1].sessionId })).toMatchObject({ agent: { result: 'done: check b' } });
     // The panel's numbers and its detail reads.
     expect(status.agents[0]).toMatchObject({ model: 'openai/gpt-6-luna', usage: { cost: 0.01, input: 100 } });
@@ -763,9 +763,9 @@ describe('workflow runtime', () => {
     const { runId } = await act('workflow.run', { script: script(`return agent('list files', { schema: ${schema} })`) });
     await runtime.approve({ runId });
     const status = await finished(runId);
-    expect(agents.started[0]).toContain('openchamber_workflow_answer');
-    expect(agents.allowed[0]).toEqual(['openchamber_workflow_answer']);
-    expect(agents.followUps).toEqual(['No accepted answer yet: the answer is not JSON. Hand it over with the openchamber_workflow_answer tool, or end your turn with only the JSON value.']);
+    expect(agents.started[0]).toContain('ling_workflow_answer');
+    expect(agents.allowed[0]).toEqual(['ling_workflow_answer']);
+    expect(agents.followUps).toEqual(['No accepted answer yet: the answer is not JSON. Hand it over with the ling_workflow_answer tool, or end your turn with only the JSON value.']);
     expect(await act('workflow.result', { runId })).toMatchObject({ result: { files: ['a.ts'] } });
     expect(status.state).toBe('completed');
   });
@@ -862,7 +862,7 @@ describe('workflow runtime', () => {
     await finished(runId);
     await expect(runtime.remove({ runId })).resolves.toEqual({ runId, removed: true });
     expect(await store.get(runId)).toBeNull();
-    expect(events.at(-1)).toEqual({ type: 'openchamber:workflow-run-removed', properties: { runId, parentSessionId: 'ses_parent' } });
+    expect(events.at(-1)).toEqual({ type: 'ling:workflow-run-removed', properties: { runId, parentSessionId: 'ses_parent' } });
     expect((await runtime.list({ sessionId: 'ses_parent' })).map((run) => run.id)).toEqual([waiting.runId]);
   });
 
@@ -876,8 +876,8 @@ describe('workflow runtime', () => {
 
     expect(await runtime.list({ sessionId: 'ses_parent' })).toEqual([]);
     expect((await runtime.list({ sessionId: 'ses_other' })).map(({ id }) => id)).toEqual([newer.runId]);
-    expect(events.filter((event) => event.type === 'openchamber:workflow-run-removed')).toEqual([
-      { type: 'openchamber:workflow-run-removed', properties: { runId: older.runId, parentSessionId: 'ses_parent' } },
+    expect(events.filter((event) => event.type === 'ling:workflow-run-removed')).toEqual([
+      { type: 'ling:workflow-run-removed', properties: { runId: older.runId, parentSessionId: 'ses_parent' } },
     ]);
   });
 
@@ -1032,7 +1032,7 @@ describe('workflow runtime', () => {
     const first = await start({ prs: [7931, 8008] });
     await waitFor(() => agents.reports.length === 1);
     expect(await store.get(first.runId)).toMatchObject({ savedName: 'test-flow', args: { prs: [7931, 8008], dryRun: false }, result: 'done: prs 7931,8008 dry false' });
-    expect((await runtime.detail({ runId: first.runId })).saved).toEqual({ name: 'test-flow', path: path.join('.openchamber', 'workflows', 'test-flow.js'), status: 'same' });
+    expect((await runtime.detail({ runId: first.runId })).saved).toEqual({ name: 'test-flow', path: path.join('.ling', 'workflows', 'test-flow.js'), status: 'same' });
 
     await act('workflow.save', { script: declared("return agent('v2 ' + args.prs.join(','))"), overwrite: true });
     expect((await runtime.detail({ runId: first.runId })).saved.status).toBe('changed');
@@ -1287,7 +1287,7 @@ describe('workflow runtime', () => {
     const agents = fakeAgentSessions();
     const { act, dataDir } = await setup(agents);
     const saved = await act('workflow.save', { script: script("return agent('x')") });
-    expect(saved.path).toBe(path.join(dataDir, '.openchamber', 'workflows', 'test-flow.js'));
+    expect(saved.path).toBe(path.join(dataDir, '.ling', 'workflows', 'test-flow.js'));
     await expect(act('workflow.save', { script: script("return agent('x')") })).rejects.toThrow(/exists/);
     expect(await act('workflow.list')).toMatchObject({ workflows: [{ name: 'test-flow', description: 'A test' }] });
     expect(await act('workflow.run', { name: 'test-flow' })).toMatchObject({ state: 'awaiting-approval', name: 'test-flow' });
@@ -1353,7 +1353,7 @@ describe('workflow runtime', () => {
     await waitFor(async () => (await first.act('workflow.status', { runId })).agents.length === 1);
     await first.store.flush();
 
-    // A second OpenChamber over the same data directory, while the first still runs it.
+    // A second Ling over the same data directory, while the first still runs it.
     const store = createWorkflowRunStore({ fsPromises: fs, path, dataDir: first.dataDir });
     expect((await store.get(runId)).ownerStartedAt).toEqual(expect.stringMatching(/^(linux|darwin|win32):.+/));
     const second = createWorkflowRuntime({ store, agentSessions: agents, postSynthetic: async () => {}, fsPromises: fs, path, sleep: async () => {}, pid: process.pid + 1 });

@@ -229,7 +229,7 @@ export const encodePairingConnectionPayload = (payload: PairingConnectionPayload
   const params = new URLSearchParams();
   params.set('v', '2');
   params.set('p', base64UrlEncode(JSON.stringify(normalized)));
-  return `openchamber://connect?${params.toString()}`;
+  return `ling://connect?${params.toString()}`;
 };
 
 export const encodeCompactPairingConnectionPayload = (payload: PairingConnectionPayload): string => {
@@ -256,7 +256,7 @@ export const encodeCompactPairingConnectionPayload = (payload: PairingConnection
       entries.push(['r', encodedRelay]);
     }
   }
-  return `openchamber://connect?${entries.map(([k, v]) => `${k}=${encodeCompactValue(v)}`).join('&')}`;
+  return `ling://connect?${entries.map(([k, v]) => `${k}=${encodeCompactValue(v)}`).join('&')}`;
 };
 
 const stripTransferNoise = (value: string): string => value.replace(/[\s\p{Cc}\p{Cf}]+/gu, '');
@@ -340,7 +340,7 @@ export const parsePairingConnectionPayload = (value: string): PairingConnectionP
   if (!trimmed || trimmed.length > MAX_PAIRING_PAYLOAD_LENGTH) return null;
   try {
     const url = new URL(trimmed);
-    if (url.protocol !== 'openchamber:' || url.hostname !== 'connect') return null;
+    if (url.protocol !== 'ling:' || url.hostname !== 'connect') return null;
     const version = stripTransferNoise(url.searchParams.get('v') || '');
     if (version === '3') return parseCompactEntries(url.searchParams.entries());
     if (version !== '2') return null;
@@ -366,7 +366,7 @@ export const parsePairingConnectionPayloadString = (value: string): PairingConne
   const trimmed = trimTransferNoise(value);
   if (!trimmed || trimmed.length > MAX_PAIRING_PAYLOAD_LENGTH) return null;
   const question = trimmed.indexOf('?');
-  if (question === -1 || !/^openchamber:\/\/connect\/?$/i.test(trimmed.slice(0, question))) return null;
+  if (question === -1 || !/^ling:\/\/connect\/?$/i.test(trimmed.slice(0, question))) return null;
   let version: string | null = null;
   let encoded: string | null = null;
   const rawEntries: Array<[string, string]> = [];
@@ -405,7 +405,7 @@ const linkHeaderPartsSchema = z.object({
 
 export const pairingLinkHeaderRefusal = (value: string): PairingHeaderRefusal | null => {
   const url = URL.parse(trimTransferNoise(value));
-  if (url?.protocol !== 'openchamber:' || url.hostname !== 'connect' || stripTransferNoise(url.searchParams.get('v') || '') !== '2') return null;
+  if (url?.protocol !== 'ling:' || url.hostname !== 'connect' || stripTransferNoise(url.searchParams.get('v') || '') !== '2') return null;
   const decoded = base64UrlDecode(stripTransferNoise(url.searchParams.get('p') || ''));
   try {
     const parts = linkHeaderPartsSchema.safeParse(JSON.parse(decoded || 'null'));

@@ -43,18 +43,18 @@ describe('attachSystemIdleMonitor', () => {
     attachSystemIdleMonitor({ powerMonitor, emitToAllWindows, onSuspend, onResume });
 
     powerMonitor.listeners.get('suspend')();
-    expect(emitToAllWindows).toHaveBeenCalledWith('openchamber:system-idle-state', { state: 'locked', active: false, reason: 'suspend' });
+    expect(emitToAllWindows).toHaveBeenCalledWith('ling:system-idle-state', { state: 'locked', active: false, reason: 'suspend' });
     expect(onSuspend).toHaveBeenCalledTimes(1);
 
     powerMonitor.setState('locked');
     powerMonitor.listeners.get('resume')();
-    expect(emitToAllWindows).toHaveBeenCalledWith('openchamber:system-resume', { timestamp: expect.any(Number) });
-    expect(emitToAllWindows).toHaveBeenCalledWith('openchamber:system-idle-state', { state: 'locked', active: false, reason: 'resume' });
+    expect(emitToAllWindows).toHaveBeenCalledWith('ling:system-resume', { timestamp: expect.any(Number) });
+    expect(emitToAllWindows).toHaveBeenCalledWith('ling:system-idle-state', { state: 'locked', active: false, reason: 'resume' });
     expect(onResume).toHaveBeenCalledTimes(1);
 
     powerMonitor.setState('active');
     powerMonitor.listeners.get('resume')();
-    expect(emitToAllWindows).toHaveBeenCalledWith('openchamber:system-idle-state', { state: 'active', active: true, reason: 'resume' });
+    expect(emitToAllWindows).toHaveBeenCalledWith('ling:system-idle-state', { state: 'active', active: true, reason: 'resume' });
   });
 
   test('announces screen lock and unlock', () => {
@@ -66,8 +66,8 @@ describe('attachSystemIdleMonitor', () => {
     powerMonitor.listeners.get('unlock-screen')();
 
     expect(emitToAllWindows.mock.calls).toEqual([
-      ['openchamber:system-idle-state', { state: 'locked', active: false, reason: 'lock-screen' }],
-      ['openchamber:system-idle-state', { state: 'active', active: true, reason: 'unlock-screen' }],
+      ['ling:system-idle-state', { state: 'locked', active: false, reason: 'lock-screen' }],
+      ['ling:system-idle-state', { state: 'active', active: true, reason: 'unlock-screen' }],
     ]);
   });
 

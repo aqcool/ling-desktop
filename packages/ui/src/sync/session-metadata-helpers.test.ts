@@ -5,8 +5,8 @@ import { readForkMessages, updateSessionMetadataFromCurrent } from "./session-me
 test("a machine metadata update compares raw ownership and keeps the projected parent in the sidebar record", async () => {
   const directory = "/nodes/a1b2c3d4e5f6/srv/project"
   const remoteOwner = { hub: "hub", hubLabel: "Laptop", sessionId: "ses_hint" }
-  const raw = { openchamber: { kind: "operator-child", remoteOwner } }
-  const view = { openchamber: { kind: "operator-child", parentID: "ses_hub" } }
+  const raw = { ling: { kind: "operator-child", remoteOwner } }
+  const view = { ling: { kind: "operator-child", parentID: "ses_hub" } }
   const originalFetch = globalThis.fetch
   globalThis.fetch = async (url, init) => {
     if (String(url).endsWith("/metadata")) return Response.json({ metadata: raw })

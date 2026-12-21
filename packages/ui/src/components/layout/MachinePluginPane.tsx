@@ -1,5 +1,5 @@
 import React from 'react';
-import { EMPTY_GUEST_CONNECTION, type GuestBlockCall, type HostReadyContext } from '@openchamber/sdk';
+import { EMPTY_GUEST_CONNECTION, type GuestBlockCall, type HostReadyContext } from '@ling/sdk';
 
 import { useChatSessionSelection, useChatTranscriptDirectory } from '@/components/chat/chatColumnSession';
 import { Button } from '@/components/ui/button';

@@ -213,6 +213,6 @@ test('mobile chat presence caches unchanged lists and invalidates when roots bec
   expect(renders).toBe(count);
   await act(async () => useGlobalSessionsStore.getState().upsertSession(archive('chat', { directory: '/real/chats/day/chat' })));
   expect(hasChats).toBe(false);
-  await act(async () => useGlobalSessionsStore.getState().upsertSession(session('legacy-chat', { directory: '/home/test/.config/openchamber/chats/day/chat' })));
+  await act(async () => useGlobalSessionsStore.getState().upsertSession(session('legacy-chat', { directory: '/home/test/.config/ling/chats/day/chat' })));
   expect(hasChats).toBe(true);
 });

@@ -1,6 +1,6 @@
 ---
 name: drag-to-reorder
-description: Use when implementing or modifying OpenChamber sortable or drag-to-reorder behavior, especially `@dnd-kit`, touch/mobile interactions, variable-width items, or wrapping layouts.
+description: Use when implementing or modifying ling sortable or drag-to-reorder behavior, especially `@dnd-kit`, touch/mobile interactions, variable-width items, or wrapping layouts.
 license: MIT
 compatibility: opencode
 ---
@@ -104,7 +104,7 @@ Reordering variable-width chips across wrapped rows is a documented rough edge i
 
 ## Testing a Drag
 
-The agent browser panel cannot drag. Drive a real one over CDP in headless Chrome (`scripts/perf/cdp.mjs`, `CdpClient`): `Input.dispatchMouseEvent` `mousePressed`, many `mouseMoved` steps 30–60 ms apart, then `mouseReleased`, with `Page.captureScreenshot` clips mid-drag. Run it against an isolated dev instance (`openchamber-change-discipline`, `references/live-dev-instance.md`).
+The agent browser panel cannot drag. Drive a real one over CDP in headless Chrome (`scripts/perf/cdp.mjs`, `CdpClient`): `Input.dispatchMouseEvent` `mousePressed`, many `mouseMoved` steps 30–60 ms apart, then `mouseReleased`, with `Page.captureScreenshot` clips mid-drag. Run it against an isolated dev instance (`ling-change-discipline`, `references/live-dev-instance.md`).
 
 In the session sidebar, rows carry `[data-sidebar-row-key]`, and the DragOverlay copy is `[inert][aria-hidden=true].cursor-grabbing`: compare its top with the pointer at each step. Session folders are created with `POST /api/session-folders`. A session-to-folder drop needs complete folder authority for its project (`folderAuthorityByOwner`); an isolated instance may never reach it, and the drop then stays disabled.
 

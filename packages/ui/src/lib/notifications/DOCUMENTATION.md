@@ -2,7 +2,7 @@
 
 ## Ownership
 
-This module owns extension notification-channel response parsing and connection requests, and the notification wire contract (`notificationShapes.ts`): the payload a delivered notification carries, the `OpenchamberNotification` the event stream delivers, and its schema. The server owns tokens and delivery.
+This module owns extension notification-channel response parsing and connection requests, and the notification wire contract (`notificationShapes.ts`): the payload a delivered notification carries, the `LingNotification` the event stream delivers, and its schema. The server owns tokens and delivery.
 
 ## Invariants
 

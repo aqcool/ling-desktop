@@ -6,7 +6,7 @@ import type { Metadata } from '@/lib/opencode/model';
 process.env.VITE_OPENCODE_URL = 'https://local.test/api';
 const environment = directoryEnvironment({ home: '/home/test' });
 
-// The server as the store reaches it: OpenCode's session record, and OpenChamber's metadata route, which merges a
+// The server as the store reaches it: OpenCode's session record, and Ling's metadata route, which merges a
 // patch into the stored metadata, or refuses when a test says so.
 const writes: Array<{ sessionId: string; patch: Metadata }> = [];
 let writeResult: { fail: true } | { release: Promise<void> } | null = null;
@@ -23,7 +23,7 @@ environment.respond(async (url, init) => {
       parentID: session.parentID, metadata: session.metadata ?? {},
     } });
   }
-  const metadataRoute = /^\/api\/openchamber\/sessions\/([^/]+)\/metadata$/.exec(url.pathname);
+  const metadataRoute = /^\/api\/ling\/sessions\/([^/]+)\/metadata$/.exec(url.pathname);
   if (metadataRoute) {
     const sessionId = decodeURIComponent(metadataRoute[1] ?? '');
     const { patch } = JSON.parse(String(init?.body)) as { patch: Metadata };
@@ -86,22 +86,22 @@ describe('a session permission mode kept in session metadata', () => {
       { id: 'own', directory: '/project', parentID: 'root', metadata: mode('ask') },
       { id: 'plain', directory: '/project', metadata: { permissions: { mode: 'always' } } },
       { id: 'lead', directory: '/project', metadata: mode('auto') },
-      { id: 'linked', directory: '/project', metadata: { openchamber: { parentID: 'lead' } } },
+      { id: 'linked', directory: '/project', metadata: { ling: { parentID: 'lead' } } },
     ]);
     const store = usePermissionStore.getState();
     expect(['root', 'child', 'grandchild', 'own', 'plain', 'unknown'].map(store.getSessionMode)).toEqual(['safety', 'safety', 'safety', 'ask', 'ask', 'ask']);
-    // A session OpenChamber linked to a lead without an OpenCode parent follows the lead, as the hook does.
+    // A session Ling linked to a lead without an OpenCode parent follows the lead, as the hook does.
     expect(store.getSessionMode('linked')).toBe('auto');
   });
 
   test('writes the mode into the session\'s metadata, keeping the rest, and a subagent follows at once', async () => {
     configureSessions([
-      { id: 'root', directory: '/project', metadata: { openchamber: { kind: 'x' } } },
+      { id: 'root', directory: '/project', metadata: { ling: { kind: 'x' } } },
       { id: 'child', directory: '/project', parentID: 'root' },
     ]);
     await usePermissionStore.getState().setSessionMode('root', 'auto');
     expect(writes).toEqual([{ sessionId: 'root', patch: { permissions: { mode: 'auto' } } }]);
-    expect(sessionsById.get('root')?.metadata).toEqual({ openchamber: { kind: 'x' }, permissions: { mode: 'auto' } });
+    expect(sessionsById.get('root')?.metadata).toEqual({ ling: { kind: 'x' }, permissions: { mode: 'auto' } });
     expect(usePermissionStore.getState().getSessionMode('child')).toBe('auto');
     expect(usePermissionStore.getState().pending).toEqual({});
   });

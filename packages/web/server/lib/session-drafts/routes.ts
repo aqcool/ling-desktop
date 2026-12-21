@@ -8,7 +8,7 @@ type FolderTargetResolver = (directory: string, projectDirectory: string, target
 export interface SessionDraftDependencies {
   fsPromises: Pick<typeof import('node:fs/promises'), 'readFile' | 'mkdir' | 'mkdtemp' | 'writeFile' | 'rename' | 'link' | 'unlink' | 'readdir' | 'rmdir' | 'stat'>;
   path: Pick<typeof import('node:path'), 'join' | 'resolve' | 'dirname'>;
-  openchamberDataDir: string;
+  lingDataDir: string;
   onChanged?: (updatedAt: number) => void;
   onOpen?: (draftId: string) => Promise<void> | undefined;
   readTargetResolver?: () => Promise<FolderTargetResolver>;
@@ -133,15 +133,15 @@ export const createSessionDraftsStore = (dependencies: SessionDraftDependencies)
   const {
     fsPromises,
     path,
-    openchamberDataDir,
+    lingDataDir,
     onChanged = () => {},
     onOpen = () => undefined,
     readTargetResolver,
     now = Date.now,
   } = dependencies;
 
-  const filePath = path.join(openchamberDataDir, FILE_NAME);
-  const attachmentRoot = path.join(openchamberDataDir, ATTACHMENT_DIRECTORY);
+  const filePath = path.join(lingDataDir, FILE_NAME);
+  const attachmentRoot = path.join(lingDataDir, ATTACHMENT_DIRECTORY);
   const draftFolder = (draftId: string) => {
     const folder = path.resolve(attachmentRoot, draftId);
     if (path.dirname(folder) !== path.resolve(attachmentRoot)) throw new Error('Invalid session draft id');
@@ -196,7 +196,7 @@ export const createSessionDraftsStore = (dependencies: SessionDraftDependencies)
     draftId: string, attachmentId: string, confirm: (staged: string) => Promise<boolean>, beforeDelete?: () => Promise<void>,
   ) => {
     const file = attachmentPath(draftId, attachmentId);
-    const recoveryRoot = path.join(openchamberDataDir, 'session-drafts-recovery');
+    const recoveryRoot = path.join(lingDataDir, 'session-drafts-recovery');
     await fsPromises.mkdir(recoveryRoot, { recursive: true, mode: 0o700 });
     const directory = await fsPromises.mkdtemp(path.join(recoveryRoot, `${draftId}-`));
     const staged = path.join(directory, attachmentId);
@@ -229,7 +229,7 @@ export const createSessionDraftsStore = (dependencies: SessionDraftDependencies)
   };
 
   const recoverStagedAttachments = async (store: DraftStore) => {
-    const recoveryRoot = path.join(openchamberDataDir, 'session-drafts-recovery');
+    const recoveryRoot = path.join(lingDataDir, 'session-drafts-recovery');
     const directories = await fsPromises.readdir(recoveryRoot).catch((error) => {
       if (isMissingFileError(error)) return [];
       throw error;

@@ -1,14 +1,12 @@
 import React from 'react';
 import { useReducedMotion } from 'motion/react';
-import { OpenChamberLogo } from '@/components/ui/OpenChamberLogo';
+import { LingLogo } from '@/components/ui/LingLogo';
 import { LevitatingLogo } from '@/components/ui/LevitatingLogo';
-import { useThemeSystem } from '@/contexts/useThemeSystem';
 
 const TAPS_TO_LEVITATE = 7;
 const TAP_GAP_MS = 700;
 
 export const AboutLogo: React.FC<{ size?: number }> = ({ size = 64 }) => {
-  const { currentTheme } = useThemeSystem();
   const reducedMotion = useReducedMotion();
   const [levitating, setLevitating] = React.useState(false);
   const tapsRef = React.useRef({ count: 0, at: 0 });
@@ -24,9 +22,9 @@ export const AboutLogo: React.FC<{ size?: number }> = ({ size = 64 }) => {
 
   return (
     <div className="relative select-none" onClick={handleTap}>
-      <OpenChamberLogo width={size} height={size} className={levitating ? 'invisible' : undefined} />
+      <LingLogo width={size} height={size} className={levitating ? 'invisible' : undefined} />
       {levitating ? (
-        <LevitatingLogo size={size} color={currentTheme.colors.surface.foreground} onDone={stopLevitating} />
+        <LevitatingLogo size={size} onDone={stopLevitating} />
       ) : null}
     </div>
   );

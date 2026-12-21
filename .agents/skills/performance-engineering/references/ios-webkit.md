@@ -22,7 +22,7 @@ Use the simulator for layout and flows (`serve-sim`), the phone for timing.
    node scripts/with-mobile-env.mjs "bun run build" && npx cap copy ios
    cd ios/App && xcodebuild -workspace App.xcworkspace -scheme App -configuration Debug -destination 'id=<udid>' -derivedDataPath /tmp/oc-device-dd -allowProvisioningUpdates build
    xcrun devicectl device install app --device <udid> /tmp/oc-device-dd/Build/Products/Debug-iphoneos/App.app
-   xcrun devicectl device process launch --device <udid> com.openchamber.app
+   xcrun devicectl device process launch --device <udid> com.aqcool.ling.mobile
    ```
 
 2. Start the inspector bridge and leave it running:

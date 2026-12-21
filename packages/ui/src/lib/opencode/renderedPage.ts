@@ -5,7 +5,7 @@ import { renderPageShareSchema, renderedShareIsAuthored, shareBesidePage, type R
 import type { ToolName } from "./tool-name"
 import { booleanish, optionalText } from "./toolInputSchemas"
 
-export const OPENCHAMBER_RENDER_TOOL = "openchamber_render"
+export const LING_RENDER_TOOL = "ling_render"
 
 const renderPageFields = z.object({
   html: z.string().optional().catch(undefined),
@@ -48,9 +48,9 @@ const pageAnswerSchema = z.union([
   z.object({ answered: z.literal(false), reason: z.string().optional().catch(undefined) }),
 ])
 
-const openChamberResultSchema = z
+const lingResultSchema = z
   .object({
-    openchamber: z.object({
+    ling: z.object({
       ok: z.boolean().optional().catch(undefined),
       answer: pageAnswerSchema.optional().catch(undefined),
     }).optional().catch(undefined),
@@ -58,10 +58,10 @@ const openChamberResultSchema = z
   .catch({})
 
 const acceptedCallSchema = z
-  .object({ openchamber_render: z.object({ accepted: z.boolean().optional().catch(undefined) }).optional().catch(undefined) })
+  .object({ ling_render: z.object({ accepted: z.boolean().optional().catch(undefined) }).optional().catch(undefined) })
   .catch({})
 
-const isRenderTool = (toolName: ToolName): boolean => toolName === OPENCHAMBER_RENDER_TOOL
+const isRenderTool = (toolName: ToolName): boolean => toolName === LING_RENDER_TOOL
 
 export type RenderedPageAsk =
   | { kind: "show" }
@@ -102,18 +102,18 @@ export function renderedPage(
   const title = (parsed.parameters?.title ?? parsed.title ?? spilled.title)?.trim() || pageTitleFromHtml(html)
   if (share) {
     if (state.status !== "completed") return null
-    const result = openChamberResultSchema.parse(state.metadata ?? {}).openchamber
+    const result = lingResultSchema.parse(state.metadata ?? {}).ling
     return result?.ok === true ? { ...page, title, ask: { kind: "show" }, share } : null
   }
   if ((parsed.parameters?.awaitAnswer ?? parsed.awaitAnswer ?? spilled.awaitAnswer) === true) {
     if (state.status === "running") return { ...page, title, ask: { kind: "waiting" } }
     if (state.status === "error") return { ...page, title, ask: { kind: "unanswered" } }
   }
-  if (state.status === "running" && acceptedCallSchema.parse(state.metadata ?? {}).openchamber_render?.accepted === true) {
+  if (state.status === "running" && acceptedCallSchema.parse(state.metadata ?? {}).ling_render?.accepted === true) {
     return { ...page, title, ask: { kind: "drawing" } }
   }
   if (state.status !== "completed") return null
-  const result = openChamberResultSchema.parse(state.metadata ?? {}).openchamber
+  const result = lingResultSchema.parse(state.metadata ?? {}).ling
   if (result?.ok !== true) return null
   const answer = result.answer
   if ((parsed.parameters?.answerLater ?? parsed.answerLater ?? spilled.answerLater) === true && !answer) return { ...page, title, ask: { kind: "later" } }

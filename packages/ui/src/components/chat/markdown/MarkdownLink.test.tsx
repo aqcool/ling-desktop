@@ -98,8 +98,8 @@ test('an address written without a protocol reads left to right inside right-to-
 test('desktop mail links open through the local bridge and never fall back to the browser', async () => {
   const opened: string[] = [];
   const browserOpened: string[] = [];
-  const previousElectron = Object.getOwnPropertyDescriptor(window, '__OPENCHAMBER_ELECTRON__');
-  const previousDesktop = Object.getOwnPropertyDescriptor(window, '__OPENCHAMBER_DESKTOP__');
+  const previousElectron = Object.getOwnPropertyDescriptor(window, '__LING_ELECTRON__');
+  const previousDesktop = Object.getOwnPropertyDescriptor(window, '__LING_DESKTOP__');
   const previousOpen = window.open;
   window.open = (url?: string | URL) => {
     browserOpened.push(String(url ?? ''));
@@ -116,8 +116,8 @@ test('desktop mail links open through the local bridge and never fall back to th
     return click.defaultPrevented;
   };
   try {
-    Object.defineProperty(window, '__OPENCHAMBER_ELECTRON__', { configurable: true, value: { runtime: 'electron' } });
-    Object.defineProperty(window, '__OPENCHAMBER_DESKTOP__', {
+    Object.defineProperty(window, '__LING_ELECTRON__', { configurable: true, value: { runtime: 'electron' } });
+    Object.defineProperty(window, '__LING_DESKTOP__', {
       configurable: true,
       value: { openExternal: async (url: string) => { opened.push(url); } },
     });
@@ -125,16 +125,16 @@ test('desktop mail links open through the local bridge and never fall back to th
     expect(opened).toEqual(['mailto:support@example.test?subject=Help']);
 
     // A remote page in the desktop shell has no openExternal bridge.
-    Object.defineProperty(window, '__OPENCHAMBER_DESKTOP__', { configurable: true, value: {} });
+    Object.defineProperty(window, '__LING_DESKTOP__', { configurable: true, value: {} });
     expect(await clickMail()).toBe(true);
     expect(opened).toEqual(['mailto:support@example.test?subject=Help']);
     expect(browserOpened).toEqual([]);
 
   } finally {
-    if (previousElectron) Object.defineProperty(window, '__OPENCHAMBER_ELECTRON__', previousElectron);
-    else Reflect.deleteProperty(window, '__OPENCHAMBER_ELECTRON__');
-    if (previousDesktop) Object.defineProperty(window, '__OPENCHAMBER_DESKTOP__', previousDesktop);
-    else Reflect.deleteProperty(window, '__OPENCHAMBER_DESKTOP__');
+    if (previousElectron) Object.defineProperty(window, '__LING_ELECTRON__', previousElectron);
+    else Reflect.deleteProperty(window, '__LING_ELECTRON__');
+    if (previousDesktop) Object.defineProperty(window, '__LING_DESKTOP__', previousDesktop);
+    else Reflect.deleteProperty(window, '__LING_DESKTOP__');
     window.open = previousOpen;
   }
 });
@@ -160,7 +160,7 @@ test('desktop file download links save through the runtime files API; the browse
       downloadFile: async (path, options) => { saved.push({ path, options }); },
     },
   };
-  const previousElectron = Object.getOwnPropertyDescriptor(window, '__OPENCHAMBER_ELECTRON__');
+  const previousElectron = Object.getOwnPropertyDescriptor(window, '__LING_ELECTRON__');
   const download = '/api/fs/raw?path=C%3A%5Ctmp%5Creport.md&download=true&allowOutsideWorkspace=true';
   const clickLink = async (href: string) => {
     await act(() => root.render(null));
@@ -185,14 +185,14 @@ test('desktop file download links save through the runtime files API; the browse
     expect(await clickLink(download)).toBe(false);
     expect(saved).toEqual([]);
 
-    Object.defineProperty(window, '__OPENCHAMBER_ELECTRON__', { configurable: true, value: { runtime: 'electron' } });
+    Object.defineProperty(window, '__LING_ELECTRON__', { configurable: true, value: { runtime: 'electron' } });
     expect(await clickLink(download)).toBe(true);
     expect(saved).toEqual([{ path: 'C:\\tmp\\report.md', options: { allowOutsideWorkspace: true, directory: '/repo' } }]);
 
     await clickLink('/api/fs/raw?path=%2Frepo%2Fdata.bin');
     expect(saved).toHaveLength(1);
   } finally {
-    if (previousElectron) Object.defineProperty(window, '__OPENCHAMBER_ELECTRON__', previousElectron);
-    else Reflect.deleteProperty(window, '__OPENCHAMBER_ELECTRON__');
+    if (previousElectron) Object.defineProperty(window, '__LING_ELECTRON__', previousElectron);
+    else Reflect.deleteProperty(window, '__LING_ELECTRON__');
   }
 });

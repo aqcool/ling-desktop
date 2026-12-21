@@ -3,7 +3,7 @@ import type {
   FileSearchQuery,
   FileSearchResult,
   FilesAPI,
-} from '@openchamber/ui/lib/api/types';
+} from '@ling/ui/lib/api/types';
 
 import { searchFilesRequest, sendBridgeMessage } from './bridge';
 

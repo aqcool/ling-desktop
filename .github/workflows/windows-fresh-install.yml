@@ -1,7 +1,7 @@
 name: Windows fresh install
 
 # Installs a small build of the real NSIS files on a machine without
-# OpenChamber, with page heap on.
+# Ling, with page heap on.
 
 on:
   pull_request:

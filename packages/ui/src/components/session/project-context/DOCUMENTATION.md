@@ -55,7 +55,7 @@ the whole panel jumped each time search opened. Escape or the close button close
 it and clears the query, so a list never stays filtered by text nobody can see.
 The bar hides while an entry is open and comes back with the list.
 
-The project has no title row. The search names it ("Search openchamber",
+The project has no title row. The search names it ("Search ling",
 "Search Chats") in the button's tooltip and the bar's placeholder, which is
 where the panel says whose knowledge it shows.
 
@@ -294,7 +294,7 @@ and it never lets the editor guess. `PlanView` receives the owner as
 `savedProjectPlan={{ projectRef, planId }}` — load and autosave both go to that
 exact project. An earlier version let the editor re-derive the project from the
 current directory, which silently opened an empty document for plans stored
-under the managed Chats owner (`openchamber:chats`), for plans opened from a
+under the managed Chats owner (`ling:chats`), for plans opened from a
 worktree the directory lookup missed, and for plan tabs restored after a
 reload. The context panel has no plan surface anymore: OpenCode 2.x dropped
 plan mode, and saved plans open here. Persisted `plan` tabs from older builds
@@ -372,7 +372,7 @@ cannot silently clear another's badges.
 The store is loaded by `useAgentMemorySync`, called from both app roots (`App.tsx`
 and `apps/MobileApp.tsx`; the phone once had no call, so it showed no memory and
 sent no memory index), and reloads on
-`openchamber:agent-memory-changed`, because the agent writes mid-turn through
+`ling:agent-memory-changed`, because the agent writes mid-turn through
 its own tool. It feeds this panel only — what a session is told about memory is
 decided server-side by `packages/web/server/lib/session-knowledge`, so it
 reaches sessions that have no UI at all and survives compaction.
@@ -436,7 +436,7 @@ deletes it from memory and leaves the edits uncommitted. The pass itself never
 writes to the repository; moving is the user's click, in a session they watch
 and a diff they review. The lines come with `/api/agent-memory/all`, so they are
 as fresh as the list, and a pass that ends announces itself with the same
-`openchamber:agent-memory-changed` event a tool write does.
+`ling:agent-memory-changed` event a tool write does.
 
 ## Data flow
 
@@ -450,7 +450,7 @@ useProjectContextStore  ->  ProjectNotesTodoPanel  ->  sections
 ```
 
 There is deliberately no cross-panel event. An earlier version broadcast
-`openchamber:project-notes-updated` / `openchamber:project-plan-saved` on the
+`ling:project-notes-updated` / `ling:project-plan-saved` on the
 window and every mounted panel re-read the whole config in response. Writers now
 mutate the store and readers re-render from it.
 

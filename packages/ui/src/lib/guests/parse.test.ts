@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import type { JsonValue } from '@openchamber/sdk';
+import type { JsonValue } from '@ling/sdk';
 
 import { browserProviderGuests } from './browser-providers.ts';
 import { compileLeadIconPacks } from './lead-icon-packs.ts';

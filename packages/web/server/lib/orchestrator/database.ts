@@ -1,17 +1,17 @@
 import { chmodSync, mkdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadSqliteOpener, type SqliteConnection, type SqliteOpener } from '../message-search/sqlite.js';
-import { OpenChamberControlError } from '../openchamber-control/error.js';
-import { importInlineKnowledge } from '../pools/knowledge.js';
+import { LingControlError } from '../ling-control/error.js';
+import { importInlineKnowledge } from '../squads/knowledge.js';
 import { directionSchema, schema } from './schema.js';
 
-const file = 'openchamber.sqlite';
+const file = 'ling.sqlite';
 const sources = {
   watch: { path: 'watch/watch.sqlite', prefix: 'watch_', tables: ['subscriptions', 'events', 'deliveries'] },
   lead: { path: 'leads/history.sqlite', prefix: 'lead_', tables: [
-    'decisions', 'pending_answers', 'facts', 'quota_cursors', 'clocks', 'strategy', 'reviews', 'pool_snapshots', 'summaries',
+    'decisions', 'pending_answers', 'facts', 'quota_cursors', 'clocks', 'strategy', 'reviews', 'squad_snapshots', 'summaries',
   ] },
-  pools: { path: 'pools.sqlite', prefix: '', tables: ['pools', 'pool_facts'] },
+  squads: { path: 'squads.sqlite', prefix: '', tables: ['squads', 'squad_facts'] },
 };
 const present = (path: string) => Boolean(statSync(path, { throwIfNoEntry: false }));
 export const hasOrchestrator = (directory: string, scope: keyof typeof sources) =>
@@ -46,12 +46,12 @@ function migrate(db: SqliteConnection, directory: string, open: SqliteOpener) {
       legacy.exec('PRAGMA query_only=ON; PRAGMA busy_timeout=3000');
       legacy.transaction(() => {
         const version = legacy.get('PRAGMA user_version')?.user_version;
-        if (version !== 0 && !(source === sources.pools && version === 1)) throw new Error(`Unsupported schema in ${source.path}`);
+        if (version !== 0 && !(source === sources.squads && version === 1)) throw new Error(`Unsupported schema in ${source.path}`);
         for (const table of source.tables) {
-          if (table === 'pool_facts' && version === 0 && !legacy.get("SELECT 1 FROM sqlite_master WHERE type='table' AND name='pool_facts'")) continue;
+          if (table === 'squad_facts' && version === 0 && !legacy.get("SELECT 1 FROM sqlite_master WHERE type='table' AND name='squad_facts'")) continue;
           copyTable(legacy, db, table, source.prefix + table);
         }
-        if (source === sources.pools) importInlineKnowledge(db);
+        if (source === sources.squads) importInlineKnowledge(db);
       });
     } finally {
       legacy.close();
@@ -62,7 +62,7 @@ function migrate(db: SqliteConnection, directory: string, open: SqliteOpener) {
 
 export function openOrchestrator(directory: string) {
   const open = loadSqliteOpener();
-  if (!open) throw new OpenChamberControlError('ling history requires SQLite', 503);
+  if (!open) throw new LingControlError('ling history requires SQLite', 503);
   mkdirSync(directory, { recursive: true, mode: 0o700 });
   const path = join(directory, file);
   const db = open(path, { immediate: true });
@@ -73,7 +73,7 @@ export function openOrchestrator(directory: string) {
     const initialized = () => {
       const version = db.get('PRAGMA user_version')?.user_version;
       if (Number.isInteger(version) && Number(version) >= 0 && Number(version) < 8) return false;
-      if (version !== 8) throw new Error('Unsupported openchamber.sqlite version');
+      if (version !== 8) throw new Error('Unsupported ling.sqlite version');
       return true;
     };
     if (!initialized()) db.transaction(() => {
@@ -82,11 +82,11 @@ export function openOrchestrator(directory: string) {
       db.exec(`CREATE INDEX lead_measurements ON lead_facts(owner,json_extract(body,'$.assignment.ended'),sequence)
         WHERE json_extract(body,'$.assignment') IS NOT NULL;
         CREATE INDEX lead_worker_member ON lead_workers(member);
-        CREATE TABLE pool_schedule(id TEXT PRIMARY KEY, revision INTEGER NOT NULL, plan TEXT NOT NULL, queue TEXT NOT NULL);
-        CREATE TABLE lead_pool_rows(owner TEXT NOT NULL,id TEXT NOT NULL,body TEXT NOT NULL,PRIMARY KEY(owner,id));
-        INSERT INTO lead_pool_rows SELECT owner,json_extract(j.value,'$.poolId'),j.value
-          FROM lead_pool_snapshots,json_each(lead_pool_snapshots.body) j ORDER BY j.key DESC;
-        DROP TABLE lead_pool_snapshots;
+        CREATE TABLE squad_schedule(id TEXT PRIMARY KEY, revision INTEGER NOT NULL, plan TEXT NOT NULL, queue TEXT NOT NULL);
+        CREATE TABLE lead_squad_rows(owner TEXT NOT NULL,id TEXT NOT NULL,body TEXT NOT NULL,PRIMARY KEY(owner,id));
+        INSERT INTO lead_squad_rows SELECT owner,json_extract(j.value,'$.squadId'),j.value
+          FROM lead_squad_snapshots,json_each(lead_squad_snapshots.body) j ORDER BY j.key DESC;
+        DROP TABLE lead_squad_snapshots;
         PRAGMA user_version=8`);
     });
     return db;

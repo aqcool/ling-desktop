@@ -3,10 +3,10 @@ import React from 'react';
 import { create } from 'zustand';
 
 import { isCapacitorApp } from '@/lib/platform';
-import { useOpenChamberAccountStore } from '@/stores/useOpenChamberAccountStore';
+import { useLingAccountStore } from '@/stores/useLingAccountStore';
 import { useUIStore } from '@/stores/useUIStore';
 
-const DECLINED_KEY = 'openchamber.phoneNotificationsAsk.declined';
+const DECLINED_KEY = 'ling.phoneNotificationsAsk.declined';
 
 type PhoneNotificationsState = 'on' | 'off' | 'blocked' | 'error';
 
@@ -86,7 +86,7 @@ export const usePhoneNotifications = (active: boolean) => {
   return { state, turnOn };
 };
 
-const signedInCount = (status: ReturnType<typeof useOpenChamberAccountStore.getState>['status']) =>
+const signedInCount = (status: ReturnType<typeof useLingAccountStore.getState>['status']) =>
   status?.available ? status.accounts.length : null;
 
 type AskState = { ask: { blocked: boolean } | null };
@@ -94,7 +94,7 @@ const useAskStore = create<AskState>(() => ({ ask: null }));
 
 export const setNotificationsAsk = (ask: AskState['ask']) => useAskStore.setState({ ask });
 
-useOpenChamberAccountStore.subscribe((state, previous) => {
+useLingAccountStore.subscribe((state, previous) => {
   const before = signedInCount(previous.status);
   const after = signedInCount(state.status);
   if (!isCapacitorApp() || before !== 0 || after === null || after === 0 || phoneNotificationsAskDeclined()) return;

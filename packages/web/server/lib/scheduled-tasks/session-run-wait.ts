@@ -1,7 +1,7 @@
 import { createSessionActivityProbe } from '../opencode/session-activity.js';
 import type { OpenCode } from '@opencode/client';
 import type { ScheduledWorktreeCleanup } from '../projects/contracts.js';
-import type { SessionMetadata } from '../openchamber-sessions/session-metadata-store.js';
+import type { SessionMetadata } from '../ling-sessions/session-metadata-store.js';
 
 const hasGoal = (value: unknown): value is { goal?: unknown } => value !== null && value !== undefined;
 const hasStatus = (value: unknown): value is { status?: unknown } => value !== null && value !== undefined;
@@ -32,8 +32,8 @@ export const createSessionRunWait = ({ readWorktreeIdentity, readSessionMetadata
         if (descendantsWorking === null) throw new Error('Cannot confirm subagent execution has settled');
         if (!descendantsWorking) {
           const metadata = await readSessionMetadata(sessionID, { signal });
-          const openchamber = metadata?.openchamber;
-          const goal = hasGoal(openchamber) ? openchamber.goal : undefined;
+          const ling = metadata?.ling;
+          const goal = hasGoal(ling) ? ling.goal : undefined;
           if (!hasStatus(goal) || goal.status !== 'active') {
             const shells = await activityProbe.fetchRunningShells(worktreeDirectory);
             if (!shells) throw new Error('Cannot confirm background commands have settled');

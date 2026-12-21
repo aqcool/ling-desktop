@@ -37,9 +37,9 @@
 !macroend
 
 # Task Manager names a process after its executable file. The app's long-lived
-# processes start from hard links to OpenChamber.exe that carry their names
+# processes start from hard links to ling.exe that carry their names
 # (PROCESS_TITLES in packages/web/server/lib/process-title.ts), so each shows
-# as itself instead of another OpenChamber. A hard link is the same signed
+# as itself instead of another ling. A hard link is the same signed
 # file, so it costs no disk space and keeps the signature. They are linked in
 # the unpacked new version, before it replaces the old one.
 !macro linkProcessName DIR NAME
@@ -47,11 +47,11 @@
 !macroend
 
 !macro linkProcessNames DIR
-  !insertmacro linkProcessName "${DIR}" "OpenChamber Server"
+  !insertmacro linkProcessName "${DIR}" "ling Server"
   !insertmacro linkProcessName "${DIR}" "OpenCode"
-  !insertmacro linkProcessName "${DIR}" "OpenChamber Git"
-  !insertmacro linkProcessName "${DIR}" "OpenChamber Files"
-  !insertmacro linkProcessName "${DIR}" "OpenChamber Extension"
+  !insertmacro linkProcessName "${DIR}" "ling Git"
+  !insertmacro linkProcessName "${DIR}" "ling Files"
+  !insertmacro linkProcessName "${DIR}" "ling Extension"
 !macroend
 
 !macro customInstall
@@ -67,9 +67,9 @@
 
 !macro customUnInstall
   DeleteRegValue HKCU "${RUN_ONCE_KEY}" "${RUN_ONCE_NAME}"
-  Delete "$INSTDIR\OpenChamber Server.exe"
+  Delete "$INSTDIR\ling Server.exe"
   Delete "$INSTDIR\OpenCode.exe"
-  Delete "$INSTDIR\OpenChamber Git.exe"
-  Delete "$INSTDIR\OpenChamber Files.exe"
-  Delete "$INSTDIR\OpenChamber Extension.exe"
+  Delete "$INSTDIR\ling Git.exe"
+  Delete "$INSTDIR\ling Files.exe"
+  Delete "$INSTDIR\ling Extension.exe"
 !macroend

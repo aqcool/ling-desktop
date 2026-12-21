@@ -54,9 +54,10 @@ import { memoryDreamingI18n } from './memory-dreaming.i18n';
 import { usageToolI18n } from './usage-tool.i18n';
 import { externalOpenCodePluginI18n } from './external-opencode-plugin.i18n';
 import { enterpriseAgentPolicyI18n } from './enterprise-agent-policy.i18n';
-import { openchamberToolsLayoutI18n } from './openchamber-tools-layout.i18n';
-import { openchamberToolOutputI18n } from './openchamber-tool-output.i18n';
+import { lingToolsLayoutI18n } from './ling-tools-layout.i18n';
+import { lingToolOutputI18n } from './ling-tool-output.i18n';
 import { opencodeToolOutputI18n } from './opencode-tool-output.i18n';
+import { activityVisualsI18n } from './activity-visuals.i18n';
 import { agentStatusI18n } from './agent-status.i18n';
 import { androidWidgetsI18n } from './android-widgets.i18n';
 import { selectionApprovalI18n } from './selection-approval.i18n';
@@ -71,6 +72,7 @@ import { sidebarSectionsI18n } from './sidebar-sections.i18n';
 import { worktreeArchiveI18n } from './worktree-archive.i18n';
 import { operatorChildrenI18n } from './operator-children.i18n';
 import { leadI18n } from './lead.i18n';
+import { sessionImportI18n } from './session-import.i18n';
 import { syncedItemsI18n } from './synced-items.i18n';
 import { omniSearchI18n } from './omni-search.i18n';
 import { overviewI18n } from './overview.i18n';
@@ -308,10 +310,11 @@ export const dict: LocaleDictionary = {
   ...usageToolI18n.gl,
   ...externalOpenCodePluginI18n.gl,
   ...enterpriseAgentPolicyI18n.gl,
-  ...openchamberToolsLayoutI18n.gl,
-  ...openchamberToolOutputI18n.gl,
+  ...lingToolsLayoutI18n.gl,
+  ...lingToolOutputI18n.gl,
   ...opencodeToolOutputI18n.gl,
   ...agentStatusI18n.gl,
+  ...activityVisualsI18n.gl,
   ...androidWidgetsI18n.gl,
   ...snippetsI18n.gl,
   ...sidebarWorkI18n.gl,
@@ -323,6 +326,7 @@ export const dict: LocaleDictionary = {
   ...worktreeArchiveI18n.gl,
   ...operatorChildrenI18n.gl,
   ...leadI18n.gl,
+  ...sessionImportI18n.gl,
   ...syncedItemsI18n.gl,
   ...omniSearchI18n.gl,
   ...overviewI18n.gl,
@@ -809,7 +813,7 @@ export const dict: LocaleDictionary = {
   "sessions.sidebar.header.search.clear": "Limpar a busca",
   "sessions.sidebar.footer.actions.settings": "Configuración",
   "sessions.sidebar.footer.actions.shortcuts": "Atallos",
-  "sessions.sidebar.footer.actions.aboutOpenChamber": "Acerca de ling",
+  "sessions.sidebar.footer.actions.aboutLing": "Acerca de ling",
   "sessions.sidebar.footer.actions.update": "Actualizar",
   "sessions.sidebar.footer.actions.updateApp": "Actualizar a app",
   "sessions.sidebar.empty.noSessions.title": "Aínda non hai sesións",
@@ -1288,6 +1292,7 @@ export const dict: LocaleDictionary = {
   "gitView.history.renderDiffAnyway": "Renderizar igualmente",
   "gitView.history.title": "Historial",
   "gitView.history.refresh": "Actualizar",
+  "gitView.list.title": "Lista",
   "gitView.graph.title": "Grafo",
   "gitView.integrate.checking": "Verificando…",
   "gitView.integrate.cherryPickAbortedToast": "Cherry-pick abortado",
@@ -1540,7 +1545,7 @@ export const dict: LocaleDictionary = {
   "gitView.toast.contributorPublishCancelledAfterUpdate": "Os cambios actualizáronse localmente, pero cancelouse a publicación.",
   "gitView.toast.unstageFileFailed": "Non se puideron quitar os cambios da área preparada",
   "gitView.worktree.availableInWorktreeMode": "Dispoñible só no modo worktree",
-  "contextPanel.mode.chat": "Chat",
+  'contextPanel.mode.chat': 'Conversa lateral',
   "contextPanel.mode.files": "Ficheiros",
   "contextPanel.mode.diff": "Cambios",
   "contextPanel.mode.stagedDiff": "Diff preparado",
@@ -1710,6 +1715,12 @@ export const dict: LocaleDictionary = {
   "contextPanel.browser.addressAria": "Enderezo do navegador",
   "contextPanel.browser.history.label": "Enderezos recentes",
   "contextPanel.browser.history.forget": "Quitar do historial",
+  'contextPanel.launcher.title': 'Nova lapela',
+  'contextPanel.launcher.search': 'Buscar ficheiros ou introducir un URL',
+  'contextPanel.launcher.open': 'Abrir',
+  'contextPanel.launcher.pin': 'Fixar {name}',
+  'contextPanel.launcher.unpin': 'Desfixar {name}',
+  'contextPanel.launcher.reset': 'Restablecer os valores predeterminados',
   "contextPanel.browser.newTab": "Nova lapela do navegador",
   "contextPanel.browser.empty": "Navegador web",
   "contextPanel.browser.emptyHint": "Introduce un enderezo arriba para comezar a navegar",
@@ -2440,14 +2451,15 @@ export const dict: LocaleDictionary = {
   "directoryTree.section.pinned": "Fixados",
   "directoryTree.section.browse": "Explorar",
   "aboutDialog.versionLabel": "Versión {version}",
-  "aboutDialog.openChamberVersionLabel": "Versión de ling {version}",
+  "aboutDialog.lingVersionLabel": "Versión de ling {version}",
   "aboutDialog.openCodeVersionLabel": "Versión de OpenCode {version}",
   "aboutDialog.appVersionLabel": "Versión da app {version}",
   "aboutDialog.actions.copyDiagnostics": "Copiar o diagnóstico",
   "aboutDialog.actions.preparingDiagnostics": "Preparando o diagnóstico...",
   "aboutDialog.actions.diagnosticsCopied": "Diagnóstico copiado",
   "aboutDialog.diagnosticsDescription": "Inclúe o estado de ling, o estado de OpenCode, directorios e proxectos.",
-  "aboutDialog.footerNote": "Feito con amor para a comunidade",
+  "aboutDialog.actions.repository": "Repositorio de GitHub",
+  "aboutDialog.actions.feedback": "Informar dun problema",
   "aboutDialog.toast.copyFailed": "Non se puido copiar",
   "aboutDialog.toast.diagnosticsNotReady": "O diagnóstico aínda non está listo. Agarda un segundo e téntao de novo.",
   "aboutDialog.toast.diagnosticsCopied": "Diagnóstico copiado",
@@ -2776,8 +2788,8 @@ export const dict: LocaleDictionary = {
   "chat.textSelection.actions.read": "Ler",
   "chat.textSelection.actions.stopReading": "Deter",
   "chat.textSelection.actions.comment": "Comentar",
-  "chat.textSelection.actions.askOpenChamber": "Por certo…",
-  "chat.textSelection.title.askOpenChamber": "Abrir un borrador BTW coa selección",
+  "chat.textSelection.actions.askLing": "Por certo…",
+  "chat.textSelection.title.askLing": "Abrir un borrador BTW coa selección",
   "chat.textSelection.title.commentOnSelection": "Comentar a selección",
   "chat.textSelection.comment.placeholder": "Engade un comentario opcional...",
   "chat.textSelection.comment.attach": "Anexar",
@@ -3616,7 +3628,7 @@ export const dict: LocaleDictionary = {
   "updateDialog.status.updating": "Actualizando...",
   "updateDialog.error.updateFailed": "Non se puido actualizar",
   "updateDialog.error.installFailed": "A actualización fallou. ling {version} segue en execución.",
-  "updateDialog.error.takingLonger": "A actualización está tardando máis do esperado. Agarda un pouco e actualiza a páxina, ou executa: openchamber update",
+  "updateDialog.error.takingLonger": "A actualización está tardando máis do esperado. Agarda un pouco e actualiza a páxina, ou executa: ling update",
   "updateDialog.error.signatureRejected": "A actualización descargada foi rexeitada: a súa sinatura de código non coincide con esta instalación. Normalmente significa que a copia en execución non se instalou dende unha versión oficial asinada. Instala ling dende unha versión oficial e volve actualizar.",
   "updateDialog.error.updaterDisabled": "O actualizador detívose despois dunha instalación fallida. Pecha ling, ábreo de novo e volve tentar a actualización.",
   "updateDialog.error.restartFailed": "Non se puido reiniciar para instalar a actualización.",
@@ -3698,7 +3710,7 @@ export const dict: LocaleDictionary = {
   "sidebar.resize.rightPanelAria": "Axustar o panel dereito",
   "mainLayout.mobile.closeDrawerAria": "Pechar o caixón",
   "sortableTabsStrip.aria.tabs": "Lapelas",
-  "openChamberLogo.aria.logo": "Logotipo de ling",
+  "lingLogo.aria.logo": "Logotipo de ling",
   "markdownRenderer.code.proposal": "Proposta",
   "markdownRenderer.code.actions.copyTitle": "Copiar o código",
   "markdownRenderer.code.actions.copiedTitle": "Copiado",
@@ -4267,10 +4279,10 @@ export const dict: LocaleDictionary = {
   "chat.messageBody.toast.imageSavedAndCopied": "Imaxe gardada e copiada",
   "chat.messageBody.toast.imageCopyFailed": "Non se puido copiar a imaxe ao portapapeis",
   "chat.messageBody.toast.imageSavedCopyFailed": "Imaxe gardada, pero a copia ao portapapeis fallou",
-  "settings.openchamber.visual.field.imageExportTarget": "Gardar unha imaxe",
-  "settings.openchamber.visual.field.imageExportTargetAria": "Que acontece ao gardar unha imaxe",
-  "settings.openchamber.visual.field.imageExportTargetInfo": "A acción de imaxe no menú dunha mensaxe escribe un ficheiro PNG, pon a imaxe no portapapeis ou fai as dúas cousas, e a súa etiqueta segue esta escolla.",
-  "settings.openchamber.visual.option.imageExportTarget.file.label": "Gardar nun ficheiro",
-  "settings.openchamber.visual.option.imageExportTarget.clipboard.label": "Copiar ao portapapeis",
-  "settings.openchamber.visual.option.imageExportTarget.both.label": "Facelo todo",
+  "settings.ling.visual.field.imageExportTarget": "Gardar unha imaxe",
+  "settings.ling.visual.field.imageExportTargetAria": "Que acontece ao gardar unha imaxe",
+  "settings.ling.visual.field.imageExportTargetInfo": "A acción de imaxe no menú dunha mensaxe escribe un ficheiro PNG, pon a imaxe no portapapeis ou fai as dúas cousas, e a súa etiqueta segue esta escolla.",
+  "settings.ling.visual.option.imageExportTarget.file.label": "Gardar nun ficheiro",
+  "settings.ling.visual.option.imageExportTarget.clipboard.label": "Copiar ao portapapeis",
+  "settings.ling.visual.option.imageExportTarget.both.label": "Facelo todo",
 };

@@ -155,7 +155,7 @@ export function createSpaceJourney<HostSecret, ArchivedChats>({
   const setup = createSpaceSetup({
     exec: manager.exec,
     records,
-    announce: (spaceId) => announce(spaceId, { type: 'openchamber:space-setup', properties: { spaceId, timestamp: now().getTime() } }),
+    announce: (spaceId) => announce(spaceId, { type: 'ling:space-setup', properties: { spaceId, timestamp: now().getTime() } }),
     logger,
     now,
   });
@@ -211,7 +211,7 @@ export function createSpaceJourney<HostSecret, ArchivedChats>({
     entry.step = step;
     entry.state = step === 'failed' ? 'failed' : step === 'ready' ? 'running' : 'preparing';
     entry.failure = failure;
-    announce(entry.id, { type: 'openchamber:space-progress', properties: { spaceId: entry.id, step, directory: entry.directory, failure, timestamp: now().getTime() } });
+    announce(entry.id, { type: 'ling:space-progress', properties: { spaceId: entry.id, step, directory: entry.directory, failure, timestamp: now().getTime() } });
   };
 
   const removeEverything = async (spaceId: string, repository: string | null) => {
@@ -667,7 +667,7 @@ export function createSpaceJourney<HostSecret, ArchivedChats>({
   const setTaskTitle = async <Title>(spaceId: string, title: Title) => {
     const space = await requireListed(spaceId);
     const result = records.setTaskTitle(spaceId, { title, by: 'user' });
-    announce(spaceId, { type: 'openchamber:space-task-title.updated', properties: { spaceId, taskTitle: result.taskTitle } });
+    announce(spaceId, { type: 'ling:space-task-title.updated', properties: { spaceId, taskTitle: result.taskTitle } });
     if (space.state === 'running') {
       const delivery = settingsTurn.then(() => deliverUserTaskTitle(spaceId));
       settingsTurn = delivery.catch(() => {});
@@ -865,7 +865,7 @@ export function createSpaceJourney<HostSecret, ArchivedChats>({
     onSpacesChanged();
     return { id: spaceId, ...outcome, chats };
   };
-  const removeUnlocked = (spaceId: string, options?: { allowUnsaved?: boolean }) => removeAndForget(spaceId, options).then((outcome) => { if (outcome.removed) announce(spaceId, { type: 'openchamber:space-progress', properties: { spaceId, step: 'removed', failure: null, timestamp: now().getTime() } }); return outcome; });
+  const removeUnlocked = (spaceId: string, options?: { allowUnsaved?: boolean }) => removeAndForget(spaceId, options).then((outcome) => { if (outcome.removed) announce(spaceId, { type: 'ling:space-progress', properties: { spaceId, step: 'removed', failure: null, timestamp: now().getTime() } }); return outcome; });
   const removeSpace = (spaceId: string, options?: { allowUnsaved?: boolean }) => exclusive(spaceId, () => removeUnlocked(spaceId, options));
 
   const stopAllSpaces = async () => {

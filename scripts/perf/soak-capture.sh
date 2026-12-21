@@ -6,7 +6,7 @@
 #
 # Writes into <output dir>, owned by the user who ran sudo:
 #   lo0.txt       packet headers and request lines (method, path, user agent)
-#                 on loopback to the OpenChamber server and to its OpenCode,
+#                 on loopback to the Ling server and to its OpenCode,
 #                 which is where server-to-OpenCode traffic becomes visible.
 #                 Every other header line, auth included, is dropped before it
 #                 reaches the disk, and token-like query values are redacted;
@@ -26,16 +26,16 @@ mkdir -p "$OUT"
 chown "$OWNER" "$OUT"
 umask 077
 
-APP_PID=$(ps -axo pid=,command= | awk '$2 ~ /\/Contents\/MacOS\/OpenChamber$/ {print $1; exit}')
+APP_PID=$(ps -axo pid=,command= | awk '$2 ~ /\/Contents\/MacOS\/Ling$/ {print $1; exit}')
 if [ -z "$APP_PID" ]; then
-  echo "OpenChamber is not running" >&2
+  echo "Ling is not running" >&2
   exit 1
 fi
 OPENCODE_PID=$(ps -axo pid=,ppid=,command= | awk -v app="$APP_PID" '$2 == app && /opencode serve/ {print $1; exit}')
 # The main process also listens on the debugging port; the server port is the
 # one the desktop settings name.
 OWNER_HOME=$(eval echo "~$OWNER")
-SERVER_PORT=$(sed -n 's/.*"desktopLocalPort": *\([0-9]*\).*/\1/p' "$OWNER_HOME/.config/openchamber/settings.json" 2>/dev/null | head -n 1)
+SERVER_PORT=$(sed -n 's/.*"desktopLocalPort": *\([0-9]*\).*/\1/p' "$OWNER_HOME/.config/ling/settings.json" 2>/dev/null | head -n 1)
 OPENCODE_PORT=$(lsof -nP -a -p "$OPENCODE_PID" -iTCP -sTCP:LISTEN 2>/dev/null | awk 'NR>1 {sub(/.*:/, "", $9); print $9; exit}')
 if [ -z "$SERVER_PORT" ] || [ -z "$OPENCODE_PORT" ]; then
   echo "Could not find the server port ($SERVER_PORT) or the OpenCode port ($OPENCODE_PORT)" >&2

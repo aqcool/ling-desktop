@@ -6,7 +6,7 @@ import {
   syncErrorSchema,
   syncOverviewSchema,
   type CommitRequest,
-} from '@openchamber/account-core';
+} from '@ling/account-core';
 import type { z } from 'zod';
 
 import { SyncTransportError, type SyncTransport, type SyncTransportErrorCode } from './contracts.js';

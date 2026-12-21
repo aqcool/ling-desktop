@@ -245,7 +245,7 @@ if (!port || !token) {
   console.error("OPENCHAMBER_SERVICE_PORT and OPENCHAMBER_SERVICE_TOKEN are required");
   process.exit(1);
 }
-var journalFile = process.env.SESSION_JOURNAL_FILE || path.join(os.homedir(), ".openchamber-session-events.log");
+var journalFile = process.env.SESSION_JOURNAL_FILE || path.join(os.homedir(), ".ling-session-events.log");
 var projects = (process.env.SESSION_JOURNAL_PROJECTS ?? "").split(",").map((entry) => entry.trim()).filter(Boolean);
 var journals = (directory) => projects.length === 0 || directory !== null && projects.includes(directory);
 var json = (res, status, body) => {

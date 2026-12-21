@@ -14,14 +14,14 @@ says plainly that plugin code runs inside OpenCode with your full access.
 
 1. In **Settings → Extensions**, add this folder and allow it.
 2. Open **Settings → Plugins**: within a couple of seconds `teapot-tools` is
-   listed as active. OpenChamber wrote the folder into the OpenCode config it
+   listed as active. ling wrote the folder into the OpenCode config it
    manages, and OpenCode reloaded its plugin list.
 3. In a chat, ask the agent what the teapot says. It calls `teapot_status`
    and reads the answer back.
 4. Disable the extension: the plugin leaves Settings → Plugins and the agent
    no longer has the tool. Enable it: it is back. Remove the extension: gone.
 
-Nothing is written into your own `opencode.json`. When OpenChamber did not
+Nothing is written into your own `opencode.json`. When ling did not
 start the OpenCode it talks to, or your environment sets `OPENCODE_CONFIG`,
 the managed config does not reach that OpenCode: the extension's detail
 screen says so and offers **Add to global config**, which writes this folder

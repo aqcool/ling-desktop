@@ -3,8 +3,8 @@ import { runtimeFetch } from "@/lib/runtime-fetch"
 import { directoryHeaders } from "./directory-headers"
 import type { Session } from "./model"
 
-const CONVERSATION_REVERT_MARKER = "openchamber:conversation-revert:v1"
-const stagedFileRefusal = z.object({ code: z.literal("openchamber:staged-file-revert") })
+const CONVERSATION_REVERT_MARKER = "ling:conversation-revert:v1"
+const stagedFileRefusal = z.object({ code: z.literal("ling:staged-file-revert") })
 
 export function isConversationRevert(revert: Session["revert"]): revert is NonNullable<Session["revert"]> & { partID: typeof CONVERSATION_REVERT_MARKER } {
   return revert?.partID === CONVERSATION_REVERT_MARKER

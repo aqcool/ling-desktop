@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import { OpenChamberControlError } from '../openchamber-control/error.js';
+import { LingControlError } from '../ling-control/error.js';
 import type { DispatchResultMessage } from '../dispatch-results/message.js';
-import type { ControlInput } from '../openchamber-control/contracts.js';
+import type { ControlInput } from '../ling-control/contracts.js';
 import type { Query } from '../shared/http-contracts.js';
 import { isRecord } from '../shared/guards.js';
 
@@ -37,7 +37,7 @@ export const page = selector.extend({
 });
 export type WatchQuery = Query | Pick<ControlInput, 'watchId' | 'cursor' | 'limit'>;
 export const parseInput = <T>(result: z.ZodSafeParseResult<T>) => {
-  if (!result.success) throw new OpenChamberControlError(result.error.message, 400);
+  if (!result.success) throw new LingControlError(result.error.message, 400);
   return result.data;
 };
 export type Config = z.infer<typeof config>;
@@ -57,7 +57,7 @@ export type WatchEvent = z.infer<typeof eventSchema>;
 export const batchSchema = z.object({
   sessionID: z.string(), id: z.string(), text: z.string(), description: z.string(), early: z.literal(true).optional(),
   metadata: z.object({
-    source: z.literal('openchamber-watch'), watchId, batchId: z.string(), count: z.number(),
+    source: z.literal('ling-watch'), watchId, batchId: z.string(), count: z.number(),
     kind: z.enum(['batch', 'overview', 'quota']),
   }),
 });

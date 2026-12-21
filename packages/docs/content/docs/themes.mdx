@@ -1,11 +1,11 @@
 ---
 title: Themes
-description: Customize OpenChamber with built-in and user-defined themes.
+description: Customize ling with built-in and user-defined themes.
 ---
 
 # Themes
 
-OpenChamber comes with built-in themes, imports VS Code themes, and loads themes you make yourself or get from someone else. Pick one in **Settings → Appearance**. The VS Code extension follows VS Code's own theme instead.
+ling comes with built-in themes, imports VS Code themes, and loads themes you make yourself or get from someone else. Pick one in **Settings → Appearance**. The VS Code extension follows VS Code's own theme instead.
 
 ## Install a theme file
 
@@ -16,7 +16,7 @@ A shared theme comes as one `.octheme` file that holds the theme with its pictur
 
 On a website, an install button opens the desktop app, which asks before installing. Install links work only for themes on `openchamber.dev`.
 
-OpenChamber switches to the theme once it is installed. If a theme with the same ID is already installed, it asks before replacing it.
+ling switches to the theme once it is installed. If a theme with the same ID is already installed, it asks before replacing it.
 
 ## Share your theme
 
@@ -28,9 +28,9 @@ The trash button beside it deletes the theme, together with the picture and font
 
 Open **Settings → Appearance → Browse themes** to search Open VSX. Results show the icon, name and author. Choose a package, compare its color previews, and import the variants you want. Batch import keeps your current theme active. Open VSX is a separate catalog; themes published only in Microsoft Marketplace may not appear.
 
-**Choose theme file** also takes a local VS Code `.json` or `.jsonc` file up to 512 KiB. Desktop opens the local `~/.vscode/extensions` folder when it exists. OpenChamber converts UI, general syntax and diff colors, then selects the file's theme and light or dark mode. Deleting a selected theme restores the default for that mode.
+**Choose theme file** also takes a local VS Code `.json` or `.jsonc` file up to 512 KiB. Desktop opens the local `~/.vscode/extensions` folder when it exists. ling converts UI, general syntax and diff colors, then selects the file's theme and light or dark mode. Deleting a selected theme restores the default for that mode.
 
-The theme is saved on the connected OpenChamber server, including when importing from desktop or mobile. Importing the same file again does not create a duplicate or overwrite a theme edited on the server.
+The theme is saved on the connected ling server, including when importing from desktop or mobile. Importing the same file again does not create a duplicate or overwrite a theme edited on the server.
 
 If the file uses `include` or references a separate token file, run **Developer: Generate Color Theme From Current Settings** in VS Code's command palette and import the generated JSON.
 
@@ -43,11 +43,11 @@ To write one by hand:
 1. Create the themes directory:
 
 ```bash
-mkdir -p ~/.config/openchamber/themes
+mkdir -p ~/.config/ling/themes
 ```
 
 2. Copy a [built-in theme JSON](https://github.com/openchamber/openchamber/tree/main/packages/ui/src/lib/theme/themes) or the [starter example](https://github.com/openchamber/openchamber/blob/main/docs/CUSTOM_THEMES.md#create-your-own-theme) into that directory as `my-theme.json`. Give it a unique `metadata.id` and your own `metadata.name`, then edit the colors.
-3. Open **Settings → Appearance**. OpenChamber picks up the new file within a couple of seconds.
+3. Open **Settings → Appearance**. ling picks up the new file within a couple of seconds.
 4. Pick your theme from the list. It applies right away.
 
 Saved edits show up the same way, in every open window. For a light/dark pair, create two files with different IDs and set `metadata.variant` to `light` or `dark`.
@@ -56,7 +56,7 @@ Start with the backgrounds, body text and accent. Keep borders and selected rows
 
 ## Background, corners and parts
 
-A theme file can do more than colors. Everything in it is a value that OpenChamber applies itself, on web, desktop and mobile; a theme holds no CSS and no code.
+A theme file can do more than colors. Everything in it is a value that ling applies itself, on web, desktop and mobile; a theme holds no CSS and no code.
 
 ### A background picture
 
@@ -80,7 +80,7 @@ The picture stays still behind the chat while panels open and close. `dim`, from
 
 `"windowTint": "#18406080"` tints the header, sidebar, icon rail and gaps between panels blue at 50% opacity. Omit it for automatic tinting.
 
-`"corners": 0` makes every corner square, `1` keeps OpenChamber's own corners, and `2` makes them twice as round.
+`"corners": 0` makes every corner square, `1` keeps ling's own corners, and `2` makes them twice as round.
 
 ### Parts
 
@@ -143,13 +143,13 @@ A theme can bring up to two font files (WOFF2, WOFF, TTF or OTF, up to 8 MB each
 
 They become the interface and code fonts, unless you picked a font in **Settings → Appearance**, which wins. Check that a font's license lets you share it before you send the theme to others.
 
-If an option seems to do nothing, check its name and value: OpenChamber skips a value it cannot use and applies the rest of the theme.
+If an option seems to do nothing, check its name and value: ling skips a value it cannot use and applies the rest of the theme.
 
 ## Theme location
 
-- macOS/Linux: `~/.config/openchamber/themes/`
+- macOS/Linux: `~/.config/ling/themes/`
 
-This folder belongs to the machine running your OpenChamber server. If you connect to a remote server, save the files there. A custom OpenChamber data directory uses its own `themes` folder.
+This folder belongs to the machine running your ling server. If you connect to a remote server, save the files there. A custom ling data directory uses its own `themes` folder.
 
 ## Full JSON format reference
 

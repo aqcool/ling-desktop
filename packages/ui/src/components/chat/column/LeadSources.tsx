@@ -47,7 +47,7 @@ export function LeadSources({ data, evidence, date, status, open, goal, updates 
           for (const direction of data.directions ?? []) {
             for (const agent of direction.sessions) if (!sessions.has(agent.sessionId)) sessions.set(agent.sessionId, agent);
           }
-          const goals = new Map(data.pools.map((pool) => [pool.poolId, pool.goal]));
+          const goals = new Map(data.squads.map((squad) => [squad.squadId, squad.goal]));
           return <>
         {updates.length ? <Disclosure title={t('chat.leadDigest.news')}>
           {updates.map((item) => <SimpleMarkdownRenderer key={item} content={item} className="typography-meta [&_p]:my-1" enableFileReferences={false} />)}
@@ -55,8 +55,8 @@ export function LeadSources({ data, evidence, date, status, open, goal, updates 
         {evidence.map((item) => {
           const { sessionId } = item;
           const session = sessionId ? sessions.get(sessionId) : undefined;
-          const source = t(item.source === 'session' ? 'lead.report' : item.source === 'quota' ? 'lead.quota' : 'lead.pool');
-          const title = item.title || session?.title || (item.poolId && goals.get(item.poolId));
+          const source = t(item.source === 'session' ? 'lead.report' : item.source === 'quota' ? 'lead.quota' : 'lead.squad');
+          const title = item.title || session?.title || (item.squadId && goals.get(item.squadId));
           return (
             <Disclosure key={item.id} title={<>{source}{title ? <> · <bdi>{title}</bdi></> : null}</>}
               detail={[item.machine, status(item.state), date(item.at)].filter(Boolean).join(' · ')}>

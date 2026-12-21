@@ -3,14 +3,14 @@ import { z } from 'zod';
 import { PERMISSION_MODES, isPermissionMode, toPermissionMode } from './modes.js';
 import { createLegacyPermissionClients } from './legacy-clients.js';
 import { withAgentPolicy } from '../enterprise-mode.js';
-import { isSessionNotFound } from '../openchamber-sessions/session-metadata-store.js';
-import { createOpenCodeClient } from '../openchamber-sessions/opencode-client.js';
+import { isSessionNotFound } from '../ling-sessions/session-metadata-store.js';
+import { createOpenCodeClient } from '../ling-sessions/opencode-client.js';
 import { sessionWalkParentId } from '../session-lineage.js';
 import { isString } from '../event-stream/guards.js';
 import type { JsonValue } from '../shared/json-values.js';
 import type { GlobalStreamEvent } from '../event-stream/global-hub.js';
 import type { Application } from '../shared/http-contracts.js';
-import type { SessionMetadata } from '../openchamber-sessions/session-metadata-store.js';
+import type { SessionMetadata } from '../ling-sessions/session-metadata-store.js';
 import type { PermissionMode } from './modes.js';
 import type { PermissionAutoAcceptOptions, PermissionDirectory } from './contracts.js';
 

@@ -27,7 +27,7 @@ describe('guestGenerate directory transport', () => {
     expect(calls).toHaveLength(1);
     expect(calls[0].headers.get('x-opencode-directory')).toBe(encodeURIComponent('/tmp/oc-project-中文'));
     expect(calls[0].headers.get('x-opencode-directory-encoding')).toBe('uri');
-    expect(calls[0].headers.get('x-openchamber-provider')).toBe('anthropic');
+    expect(calls[0].headers.get('x-ling-provider')).toBe('anthropic');
     expect(result.ok).toBe(true);
   });
 

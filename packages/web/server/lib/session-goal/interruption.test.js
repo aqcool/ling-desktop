@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { compareAndSetMetadata, createSessionMetadataStore } from '../openchamber-sessions/session-metadata-store.js';
+import { compareAndSetMetadata, createSessionMetadataStore } from '../ling-sessions/session-metadata-store.js';
 import { announcingGoalPatches } from './interruption.js';
 
 const dataDirs = [];
@@ -13,7 +13,7 @@ afterEach(() => {
 });
 
 const conditionalWrite = (current) => {
-  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-goal-announce-'));
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-goal-announce-'));
   dataDirs.push(dataDir);
   const sessions = new Map([['ses_a', current]]);
   const store = createSessionMetadataStore({
@@ -32,23 +32,23 @@ const conditionalWrite = (current) => {
 };
 
 describe('conditional metadata writes and the goal loop', () => {
-  const current = { openchamber: { goal: { id: 'goal-1', status: 'paused' }, context_obligatory_messages: [] } };
+  const current = { ling: { goal: { id: 'goal-1', status: 'paused' }, context_obligatory_messages: [] } };
 
   it('tells the goal loop about a goal edit that lands', async () => {
     const { notify, write } = conditionalWrite(current);
 
-    await write(current, { openchamber: { goal: { status: 'active', statusReason: 'resumed' } } });
+    await write(current, { ling: { goal: { status: 'active', statusReason: 'resumed' } } });
 
     expect(notify).toHaveBeenCalledTimes(1);
     expect(notify).toHaveBeenCalledWith('ses_a', '/repo', {
-      openchamber: { goal: { id: 'goal-1', status: 'active', statusReason: 'resumed' }, context_obligatory_messages: [] },
+      ling: { goal: { id: 'goal-1', status: 'active', statusReason: 'resumed' }, context_obligatory_messages: [] },
     });
   });
 
   it('leaves the goal loop alone for a pin edit', async () => {
     const { notify, write } = conditionalWrite(current);
 
-    await write(current, { openchamber: { context_obligatory_messages: [{ id: 'msg_1' }] } });
+    await write(current, { ling: { context_obligatory_messages: [{ id: 'msg_1' }] } });
 
     expect(notify).not.toHaveBeenCalled();
   });

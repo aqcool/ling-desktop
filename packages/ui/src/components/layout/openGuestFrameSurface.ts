@@ -1,4 +1,4 @@
-import type { OpenSurfaceOptions } from '@openchamber/sdk';
+import type { OpenSurfaceOptions } from '@ling/sdk';
 import { resolveEffectiveDirectory, useVisibleDirectory } from '@/hooks/useEffectiveDirectory';
 import { openGuestSurfaceInContextWindow } from '@/lib/contextWindow/owner';
 import { useContextWindowStore } from '@/lib/contextWindow/store';

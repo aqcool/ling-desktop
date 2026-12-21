@@ -1,5 +1,5 @@
-import { guestFramePolicy, HostRequestError, isStartSessionResult, resolveHostRequestErrorCode, type GuestMessage, type GuestServiceRequest, type GuestStorageRequest, type GuestStorageResult, type HostRequestErrorCode, type ServiceStatus } from '@openchamber/sdk';
-import { guestMessageSchema, guestStorageResultSchema, parseHostMessage } from '@openchamber/sdk/schemas';
+import { guestFramePolicy, HostRequestError, isStartSessionResult, resolveHostRequestErrorCode, type GuestMessage, type GuestServiceRequest, type GuestStorageRequest, type GuestStorageResult, type HostRequestErrorCode, type ServiceStatus } from '@ling/sdk';
+import { guestMessageSchema, guestStorageResultSchema, parseHostMessage } from '@ling/sdk/schemas';
 import { z } from 'zod';
 
 import { useI18nStore } from '@/lib/i18n';
@@ -90,7 +90,7 @@ export const machineFrameDocument = (page: string): string => `<!doctype html><h
 export const machineFrameMessageSchema = z.object({ message: guestMessageSchema, clicked: z.boolean() });
 export const machineFramePressReplySchema = z.strictObject({ requestId: z.number().int(), pressed: z.boolean() });
 
-const route = (nodeId: string): string => `/api/openchamber/nodes/${nodeId}/guests`;
+const route = (nodeId: string): string => `/api/ling/nodes/${nodeId}/guests`;
 
 export const machineGuestChatPermissions = async (nodeId: string) => {
   const response = await runtimeFetch(`${route(nodeId)}/chat-permissions`);
@@ -140,7 +140,7 @@ export const fetchMachineGuests = async (nodeId: string): Promise<InstalledGuest
 const loadFile = async (nodeId: string, guestId: string, file: MachineFile, signal?: AbortSignal): Promise<Response> => {
   const response = await postJson(`${route(nodeId)}/${guestId}/file`, file, signal);
   if (!response.ok) return response;
-  return new Response(response.body, { headers: { 'content-type': response.headers.get('x-openchamber-file-type') ?? 'application/octet-stream' } });
+  return new Response(response.body, { headers: { 'content-type': response.headers.get('x-ling-file-type') ?? 'application/octet-stream' } });
 };
 
 const loadDocument = async (nodeId: string, guestId: string, entry: string, signal: AbortSignal): Promise<string> => {

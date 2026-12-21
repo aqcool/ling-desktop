@@ -178,7 +178,7 @@ const collectRecentCommitSubjects = async (directory: string): Promise<string> =
       .map((entry) => (typeof entry?.message === 'string' ? entry.message : ''));
     return formatRecentCommitSubjects(messages);
   } catch {
-    return '(recent commits unavailable)';
+    return '（无法获取近期提交）';
   }
 };
 
@@ -195,7 +195,7 @@ const collectSelectedFileDiffs = async (
       if (commitPathUsesStagedDiff(statusByPath.get(filePath))) {
         const staged = await gitService.getGitDiff(directory, filePath, true).catch(() => null);
         if (staged?.kind === 'diff' && staged.diff.trim()) return staged.diff;
-        return `--- ${filePath} (no textual diff available)`;
+        return `--- ${filePath} （无文本差异）`;
       }
 
       const unstaged = await gitService.getGitDiff(directory, filePath, false).catch(() => null);
@@ -206,22 +206,22 @@ const collectSelectedFileDiffs = async (
         directory,
       );
       if (noIndex.stdout.trim()) return noIndex.stdout;
-      return `--- ${filePath} (no textual diff available)`;
+      return `--- ${filePath} （无文本差异）`;
     } catch {
-      return `--- ${filePath} (diff unavailable)`;
+      return `--- ${filePath} （无法获取差异）`;
     }
   }));
 
   let total = '';
   for (const chunk of chunks) {
     if (total.length + chunk.length > COMMIT_DIFF_TOTAL_CHAR_LIMIT) {
-      total += '\n[remaining diffs truncated]';
+      total += '\n[其余差异已截断]';
       break;
     }
     total += (total ? '\n\n' : '') + chunk;
   }
   if (files.length > limited.length) {
-    total += `\n[${files.length - limited.length} more selected files omitted]`;
+    total += `\n[另有 ${files.length - limited.length} 个所选文件已省略]`;
   }
   return total;
 };

@@ -2,14 +2,14 @@ import { z } from 'zod';
 
 import { createSessionActivityProbe, type SessionActivityOptions } from '../opencode/session-activity.js';
 import type { ManagedOpenCodeLaunch } from '../opencode/launch-contract.js';
-import type { SessionMetadata } from '../openchamber-sessions/session-metadata-store.js';
+import type { SessionMetadata } from '../ling-sessions/session-metadata-store.js';
 import type { JsonValue } from '../shared/json-values.js';
 import { IntakeError } from './intake.js';
 import { checkpointMoveImport, managedMoveDatabase } from './move-durability.js';
 import type { MoveSessionAccess } from './move-participant.js';
 
 const inboxSchema = z.object({ data: z.array(z.unknown()) });
-const metadataSchema = z.object({ openchamber: z.object({ goal: z.object({ status: z.string() }) }) });
+const metadataSchema = z.object({ ling: z.object({ goal: z.object({ status: z.string() }) }) });
 
 export function createOpenCodeMoveAccess(options: SessionActivityOptions & {
   queue: {
@@ -73,7 +73,7 @@ export function createOpenCodeMoveAccess(options: SessionActivityOptions & {
       const state = queue.sessionSnapshot(id);
       if (!active || !jobs || !queued || inbox.status !== 200) throw new IntakeError('session_busy', 'The session must be idle before it can move');
       if (Object.hasOwn(active, id) || jobs.length > 0 || queued.length > 0 || state.items.length > 0 || state.sendingId !== null || hasPendingRequests(id)
-        || metadataSchema.safeParse(metadata).data?.openchamber.goal.status === 'active') {
+        || metadataSchema.safeParse(metadata).data?.ling.goal.status === 'active') {
         throw new IntakeError('session_busy', 'Finish the session’s current turn, queue or goal before moving it');
       }
     },

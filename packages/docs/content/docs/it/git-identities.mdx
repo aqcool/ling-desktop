@@ -14,7 +14,7 @@ Un'identità git è il nome e l'email che i tuoi commit riportano, e il modo in 
 3. Scegli un **Metodo di autenticazione**, cioè come fa push e pull:
    - **Questa macchina**: quello che Git usa già su questa macchina, come chiavi SSH, un gestore di credenziali o la CLI `gh`
    - **Account**: l'**Account di controllo del codice sorgente** che scegli, uno qualsiasi degli account collegati su una scheda host in [Integrazioni](/it/integrations/), come GitHub, GitLab, Gitea, Forgejo o Gerrit; i push passano via HTTPS con il token di quell'account
-   - **SSH**: una chiave che OpenChamber conserva per questa identità
+   - **SSH**: una chiave che ling conserva per questa identità
    - **Anonimo**: legge i repository pubblici via HTTPS senza accedere e non può fare push
 4. Facoltativamente, assegnale un colore e un'icona per riconoscerla subito.
 
@@ -26,11 +26,11 @@ Su Gerrit, un'identità di tipo account accede a Git con il tuo nome utente Gerr
 
 Scegli il pulsante dell'identità in cima al [pannello Git](/it/git/) e selezionane una. Le schermate di aggiunta e di clone offrono la stessa scelta. Un'identità che non può raggiungere il repository resta nell'elenco, disattivata, con il motivo: un account su un altro host, un account o **Anonimo** su un remote SSH, oppure una chiave SSH su un remote HTTPS.
 
-Applicare un'identità la scrive nella configurazione git **locale** di quel repository, quindi riguarda solo quel repository e la tua impostazione globale resta com'è. La usano anche Git nel terminale e la shell dell'agente. **Identità di sistema** rimuove ciò che OpenChamber ha scritto, così torna a valere la tua configurazione Git.
+Applicare un'identità la scrive nella configurazione git **locale** di quel repository, quindi riguarda solo quel repository e la tua impostazione globale resta com'è. La usano anche Git nel terminale e la shell dell'agente. **Identità di sistema** rimuove ciò che ling ha scritto, così torna a valere la tua configurazione Git.
 
 ## Passphrase delle chiavi SSH
 
-Per una chiave SSH cifrata, inserisci la sua passphrase facoltativa prima di **Cerca chiavi in ~/.ssh**, poi conferma l'impronta e aggiungi la chiave. OpenChamber conserva la chiave cifrata e salva la passphrase nell'archivio credenziali di OpenCode. Le passphrase salvate funzionano solo per le azioni Git nell'app. I comandi Git del terminale e quelli eseguiti dall'agente non le recuperano, quindi una chiave gestita cifrata non può autenticarsi per quella via.
+Per una chiave SSH cifrata, inserisci la sua passphrase facoltativa prima di **Cerca chiavi in ~/.ssh**, poi conferma l'impronta e aggiungi la chiave. ling conserva la chiave cifrata e salva la passphrase nell'archivio credenziali di OpenCode. Le passphrase salvate funzionano solo per le azioni Git nell'app. I comandi Git del terminale e quelli eseguiti dall'agente non le recuperano, quindi una chiave gestita cifrata non può autenticarsi per quella via.
 
 ## Correlati
 

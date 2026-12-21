@@ -13,13 +13,13 @@ export type WorkflowReport = {
 };
 
 const metadataSchema = z.object({
-  source: z.literal('openchamber-workflow'),
+  source: z.literal('ling-workflow'),
   runId: z.string().min(1),
   name: z.string(),
   state: z.enum(['completed', 'failed', 'stopped', 'declined']),
 });
 
-const ENVELOPE = /^\s*<openchamber-workflow\b[^>]*>\n?([\s\S]*?)\n?<\/openchamber-workflow>\s*$/;
+const ENVELOPE = /^\s*<ling-workflow\b[^>]*>\n?([\s\S]*?)\n?<\/ling-workflow>\s*$/;
 
 export function readWorkflowReport(message: Message): WorkflowReport | undefined {
   if (message.role !== 'synthetic') return undefined;

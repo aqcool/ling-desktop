@@ -15,10 +15,10 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 export const getContextObligatoryMessages = (
   session: Session | null | undefined,
 ): ContextObligatoryMessage[] => {
-  const openchamber = getSessionMetadata(session).openchamber;
-  if (!isRecord(openchamber) || !Array.isArray(openchamber.context_obligatory_messages)) return [];
+  const ling = getSessionMetadata(session).ling;
+  if (!isRecord(ling) || !Array.isArray(ling.context_obligatory_messages)) return [];
 
-  return openchamber.context_obligatory_messages
+  return ling.context_obligatory_messages
     .filter((value): value is ContextObligatoryMessage => {
       if (!isRecord(value)
         || typeof value.id !== 'string'
@@ -41,9 +41,9 @@ export const withContextObligatoryMessage = (
   sessionID = message.sessionID,
 ): SessionMetadataRecord => {
   if (pinned && !sessionID) throw new Error('sessionID is required to pin a message');
-  const openchamber = isRecord(metadata.openchamber) ? metadata.openchamber : {};
-  const current = Array.isArray(openchamber.context_obligatory_messages)
-    ? openchamber.context_obligatory_messages.filter((value): value is ContextObligatoryMessage =>
+  const ling = isRecord(metadata.ling) ? metadata.ling : {};
+  const current = Array.isArray(ling.context_obligatory_messages)
+    ? ling.context_obligatory_messages.filter((value): value is ContextObligatoryMessage =>
       isRecord(value) && typeof value.id === 'string')
     : [];
   const withoutMessage = current.filter((value) => value.id !== message.id);
@@ -51,8 +51,8 @@ export const withContextObligatoryMessage = (
 
   return {
     ...metadata,
-    openchamber: {
-      ...openchamber,
+    ling: {
+      ...ling,
       context_obligatory_messages: nextMessages,
     },
   };

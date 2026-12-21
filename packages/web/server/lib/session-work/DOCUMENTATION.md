@@ -22,7 +22,7 @@ without fenced code, and no prompt, attachment or conversation history.
 
 - `questions.ts` — the turn-end Jev questions (measured wording, see
   "Measurement"), the thresholds, and the decisions taken from the answers.
-- `state.ts` — `metadata.openchamber.work` and the merge patches that change
+- `state.ts` — `metadata.ling.work` and the merge patches that change
   it. Every patch is decided against the record at write time.
 - `settings.ts` — the two In work settings, read the same way by this runtime
   and the agent tool.
@@ -33,7 +33,7 @@ without fenced code, and no prompt, attachment or conversation history.
 
 ## State
 
-`metadata.openchamber.work`:
+`metadata.ling.work`:
 
 - `state`: `open` | `done`
 - `openedAt`, `openedBy` (`auto` for a sent message, `user` for Track; `jev`
@@ -41,19 +41,19 @@ without fenced code, and no prompt, attachment or conversation history.
 - `doneAt` once the user closed it
 - `suggestDoneAt` while Jev thinks the last turn closed the work out
 
-`metadata.openchamber.reviewOffer`: `{ at }` while Jev thinks the last turn
+`metadata.ling.reviewOffer`: `{ at }` while Jev thinks the last turn
 handed over changes the user could look over. It lives outside `work` so it
 needs neither the In work block nor a session in work.
 
-`metadata.openchamber.pinned` is the UI's pin record
+`metadata.ling.pinned` is the UI's pin record
 (`packages/ui/src/lib/sessionPins.ts`); this module only parses it.
 
 The UI parser is `packages/ui/src/lib/sessionWorkMetadata.ts`; the user's own
 Track / Done go through the generic metadata route
 (`setSessionWorkState` in `packages/ui/src/sync/session-actions.ts`), which
 also exists in VS Code. An agent does the same on the user's word with the
-`openchamber` tool's `session.markDone` / `session.track`, which write
-`userStatePatch` (`../openchamber-control/DOCUMENTATION.md`).
+`ling` tool's `session.markDone` / `session.track`, which write
+`userStatePatch` (`../ling-control/DOCUMENTATION.md`).
 
 `membership.ts` holds which sessions this feature serves (`canBeInWork`) and
 which ones the sidebar block shows (`isInWork`, `isDoneSuggested`), for this
@@ -135,8 +135,8 @@ used for warning text.
   those sessions in memory (`suggested`), so retiring a hint costs no metadata
   reads.
 - Unless `sessionWorkIncludesPinned` is on, a pinned session is never in work, whether the session is pinned
-  (`openchamber.pinned`, checked by `openPatch` against the record at write
-  time) or its worktree is (`branch.<name>.openchamberPinned`,
+  (`ling.pinned`, checked by `openPatch` against the record at write
+  time) or its worktree is (`branch.<name>.lingPinned`,
   `isWorktreeDirectoryPinned` in `../git/service.js`, read before the write).
   A sent message opens neither and the agent tool's `session.track` refuses
   both; `isInWork` leaves out a session pinned itself (a worktree's pin needs
@@ -146,7 +146,7 @@ used for warning text.
   pin changes nothing here: messages and Track open pinned sessions, and
   nothing closes them but the user.
 - Only top-level, unarchived project sessions that are not review sessions,
-  `/btw` side questions or scheduled task runs (`openchamber.kind` `review` /
+  `/btw` side questions or scheduled task runs (`ling.kind` `review` /
   `btw` / `scheduled`) open or are asked about for a hint. A run's marker is set when
   the scheduled-tasks runtime creates the session; a user fork drops it
   (`fork-inheritance.js`, `sessionForkInheritance.ts`), so the fork counts. Managed Chats (under the
@@ -182,7 +182,7 @@ it can never be in work, OpenCode no longer has it, or In work is off. A failed
 metadata read, session read or write is tried again after 2s, 10s and 60s,
 then given up with a warning. A session archived when the message arrived
 waits for OpenCode's `session.unarchived` and is tried again then; a prompt,
-command or skill the user sends to an archived session makes OpenChamber
+command or skill the user sends to an archived session makes ling
 restore it right after the send, so this is the usual order there. A shell
 command does not restore it (OpenCode stopped unarchiving on input in 2.4.4),
 so its open waits until the user restores the session. A restore that lands while a try already read the session as
@@ -311,7 +311,7 @@ group and folders: In work is an extra view of it, not a move.
 
 - Web, desktop, hosted mobile, Capacitor: all of it; the server opens
   sessions and owns Jev.
-- VS Code: no OpenChamber server, so sessions do not open on their own and
+- VS Code: no ling server, so sessions do not open on their own and
   there is no done hint and no review offer. The block and Track / Done work
   through the extension's metadata bridge, the deleted-folder answer included.
 
@@ -325,4 +325,4 @@ call, the review offer with and without In work and looks done winning over
 it, a late answer after the next turn started, never closing, failure as
 unknown), plus the gate cases in
 `../session-assist/runtime.test.js`, and `updateSessionMetadata` in
-`../openchamber-sessions/session-metadata-store.test.js`.
+`../ling-sessions/session-metadata-store.test.js`.

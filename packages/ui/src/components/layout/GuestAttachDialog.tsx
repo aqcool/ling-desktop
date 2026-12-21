@@ -1,5 +1,5 @@
 import React from 'react';
-import { isGuestAttachItem, isGuestLinkItem, isGuestToolItem, type AttachIssueRequest, type GuestItem } from '@openchamber/sdk';
+import { isGuestAttachItem, isGuestLinkItem, isGuestToolItem, type AttachIssueRequest, type GuestItem } from '@ling/sdk';
 import {
   Dialog,
   DialogContent,

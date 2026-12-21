@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { subscribeOpenchamberEvents } from '@/lib/openchamberEvents';
+import { subscribeLingEvents } from '@/lib/lingEvents';
 import { invalidateSettingsCache, syncDesktopSettings } from '@/lib/persistence';
 import { settingsClientId } from '@/lib/settings/surface';
 
@@ -22,7 +22,7 @@ export const useSettingsFileSync = (): void => {
         running = false;
       }
     };
-    const unsubscribe = subscribeOpenchamberEvents((event) => {
+    const unsubscribe = subscribeLingEvents((event) => {
       if (event.type === 'settings-changed' && event.client === settingsClientId) return;
       if (event.type === 'settings-changed' || event.type === 'event-stream-ready') void refresh();
     });

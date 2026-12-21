@@ -23,15 +23,15 @@ const reply = (id: string, text: string, options: { ended?: boolean } = {}): Ite
 };
 
 const pageCall = (messageId: string, callID: string, input: ToolInput): Part => ({
-  id: callID, sessionID: SESSION, messageID: messageId, type: 'tool', callID, tool: 'openchamber_render',
-  state: { status: 'completed', input, output: '', metadata: { openchamber: { ok: true } }, time: { start: 1, end: 2 } },
+  id: callID, sessionID: SESSION, messageID: messageId, type: 'tool', callID, tool: 'ling_render',
+  state: { status: 'completed', input, output: '', metadata: { ling: { ok: true } }, time: { start: 1, end: 2 } },
 });
 
 const scriptCall = (messageId: string, callID: string, input: ToolInput): Part => ({
   id: `${messageId}:script`, sessionID: SESSION, messageID: messageId, type: 'tool', callID: `${messageId}:script`, tool: 'execute',
   state: {
-    status: 'completed', input: { code: 'tools.openchamber_render()' }, output: '', time: { start: 1, end: 2 },
-    metadata: { toolCalls: [{ tool: 'openchamber_render', status: 'completed', input, metadata: { openchamber: { ok: true }, openchamberCallID: callID } }] },
+    status: 'completed', input: { code: 'tools.ling_render()' }, output: '', time: { start: 1, end: 2 },
+    metadata: { toolCalls: [{ tool: 'ling_render', status: 'completed', input, metadata: { ling: { ok: true }, lingCallID: callID } }] },
   },
 });
 
@@ -43,7 +43,7 @@ const synthetic = (id: string, metadata: Extract<Message, { role: 'synthetic' }>
 });
 
 const answer = (id: string, messageId: string, program: string): Synthetic => synthetic(id, {
-  openchamberUiBlockAnswer: { messageId, block: keyOf(program), answer: { picks: [{ button: 'Yes' }], values: {}, skipped: [] } },
+  lingUiBlockAnswer: { messageId, block: keyOf(program), answer: { picks: [{ button: 'Yes' }], values: {}, skipped: [] } },
 });
 
 const user = (id: string): Item => ({ info: { id, sessionID: SESSION, role: 'user', time: { created: 1 } }, parts: [] });
@@ -75,6 +75,7 @@ function fakeSession(items: Item[], { firstLimit = 200, pageSize = 2 }: { firstL
     anchorFailure: null,
   };
   const deps: ScanDeps = {
+    initialPages: 5,
     ready: async () => undefined,
     readPage: async (cursor) => {
       state.pageReads.push(cursor);
@@ -151,10 +152,12 @@ const refreshed = async (scan: DecisionScan, count = 1) => {
 const readFirst = (server: FakeSession) => server.state.pageReads.filter((cursor) => cursor === undefined).length;
 
 describe('the scan', () => {
-  test('candidate-free pages, then Check older reaches the start and finds the block', async () => {
-    const items = [reply('m01', fence(A)), ...Array.from({ length: 11 }, (_, index) => user(`m${String(index + 2).padStart(2, '0')}`))];
+  test('opening reads only the newest page, then Check older reaches the start and finds the block', async () => {
+    const items = [reply('m01', fence(A)), ...Array.from({ length: 9 }, (_, index) => user(`m${String(index + 2).padStart(2, '0')}`))];
     const server = fakeSession(items, { firstLimit: 2, pageSize: 2 });
+    server.deps.initialPages = 1;
     const scan = await started(server);
+    expect(server.state.pageReads).toEqual([undefined]);
     expect(scan.getSnapshot().status).toBe('incomplete');
     expect(rowsOf(scan).rows).toEqual([]);
     expect(rowsOf(scan).none).toBe(false);
@@ -694,7 +697,7 @@ describe('answers', () => {
 
   test('a valid answer closes the block; an invalid or non-synthetic one does not', async () => {
     expect(ids(await closed([answer('m2', 'm1', A)]))).toEqual([]);
-    const invalid = synthetic('m2', { openchamberUiBlockAnswer: { messageId: 'm1', block: keyOf(A) } });
+    const invalid = synthetic('m2', { lingUiBlockAnswer: { messageId: 'm1', block: keyOf(A) } });
     expect(ids(await closed([invalid]))).toEqual(['block:m1:0']);
     const plain: Item = {
       info: { id: 'm3', sessionID: SESSION, role: 'user', time: { created: 3 }, metadata: answer('m3', 'm1', A).info.metadata },

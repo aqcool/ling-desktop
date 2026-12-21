@@ -37,8 +37,8 @@ export function checkpointMoveImport(file: string, sessionId: string, operation:
     const witness = db.all(`
       SELECT id FROM session_v2
       WHERE id = ?
-        AND json_extract(metadata, '$.openchamber.movedFrom.operation') = ?
-        AND json_extract(metadata, '$.openchamber.movedFrom.digest') = ?
+        AND json_extract(metadata, '$.ling.movedFrom.operation') = ?
+        AND json_extract(metadata, '$.ling.movedFrom.digest') = ?
     `, [sessionId, operation, digest]);
     if (witness.length !== 1) throw new Error('The move import is missing from the OpenCode database');
     const result = checkpointResult.safeParse(db.all('PRAGMA wal_checkpoint(FULL)')[0]);

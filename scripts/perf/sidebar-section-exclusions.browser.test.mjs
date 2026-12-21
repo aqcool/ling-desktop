@@ -9,13 +9,13 @@ import { createFixtureDir, serveFixture } from './fixture-page.mjs';
 
 let chrome;
 try {
-  chrome = resolveChrome(process.env.OPENCHAMBER_TEST_CHROME);
+  chrome = resolveChrome(process.env.LING_TEST_CHROME);
 } catch (error) {
-  if (process.env.OPENCHAMBER_TEST_CHROME) throw error;
+  if (process.env.LING_TEST_CHROME) throw error;
 }
 
 test('section editor preserves independent activity bounds and work state', {
-  skip: !chrome && 'Set OPENCHAMBER_TEST_CHROME to run the browser regression', timeout: 120_000,
+  skip: !chrome && 'Set LING_TEST_CHROME to run the browser regression', timeout: 120_000,
 }, async () => {
   const fixture = createFixtureDir('sidebar-section-exclusions');
   let server;

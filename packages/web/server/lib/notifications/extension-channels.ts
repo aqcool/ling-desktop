@@ -12,13 +12,13 @@ import {
   requestedGuestCapabilities,
   serviceProvides,
   toPublicNotifications,
-} from '@openchamber/sdk';
-import { notificationsProviderSchemasV1 as schemas } from '@openchamber/sdk/schemas';
+} from '@ling/sdk';
+import { notificationsProviderSchemasV1 as schemas } from '@ling/sdk/schemas';
 
 import { isProviderUsername } from '../source-control/provider-id.js';
 import { isEnterpriseMode } from '../enterprise-mode.js';
 import { genericNotificationTitle } from './message.js';
-import type { GuestNotification, NotificationsContribution, NotificationsProviderAccount, NotificationsProviderMethod, NotificationsProviderInputs, ServiceContribution } from '@openchamber/sdk';
+import type { GuestNotification, NotificationsContribution, NotificationsProviderAccount, NotificationsProviderMethod, NotificationsProviderInputs, ServiceContribution } from '@ling/sdk';
 import type { z } from 'zod';
 import type { GuestRecord } from '../guests/contracts.js';
 import type { proxyGuestServiceRequest } from '../guests/service.js';

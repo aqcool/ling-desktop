@@ -54,9 +54,10 @@ import { memoryDreamingI18n } from './memory-dreaming.i18n';
 import { usageToolI18n } from './usage-tool.i18n';
 import { externalOpenCodePluginI18n } from './external-opencode-plugin.i18n';
 import { enterpriseAgentPolicyI18n } from './enterprise-agent-policy.i18n';
-import { openchamberToolsLayoutI18n } from './openchamber-tools-layout.i18n';
-import { openchamberToolOutputI18n } from './openchamber-tool-output.i18n';
+import { lingToolsLayoutI18n } from './ling-tools-layout.i18n';
+import { lingToolOutputI18n } from './ling-tool-output.i18n';
 import { opencodeToolOutputI18n } from './opencode-tool-output.i18n';
+import { activityVisualsI18n } from './activity-visuals.i18n';
 import { agentStatusI18n } from './agent-status.i18n';
 import { androidWidgetsI18n } from './android-widgets.i18n';
 import { selectionApprovalI18n } from './selection-approval.i18n';
@@ -71,6 +72,7 @@ import { sidebarSectionsI18n } from './sidebar-sections.i18n';
 import { worktreeArchiveI18n } from './worktree-archive.i18n';
 import { operatorChildrenI18n } from './operator-children.i18n';
 import { leadI18n } from './lead.i18n';
+import { sessionImportI18n } from './session-import.i18n';
 import { syncedItemsI18n } from './synced-items.i18n';
 import { omniSearchI18n } from './omni-search.i18n';
 import { overviewI18n } from './overview.i18n';
@@ -296,10 +298,11 @@ export const dict: LocaleDictionary = {
   ...usageToolI18n.fr,
   ...externalOpenCodePluginI18n.fr,
   ...enterpriseAgentPolicyI18n.fr,
-  ...openchamberToolsLayoutI18n.fr,
-  ...openchamberToolOutputI18n.fr,
+  ...lingToolsLayoutI18n.fr,
+  ...lingToolOutputI18n.fr,
   ...opencodeToolOutputI18n.fr,
   ...agentStatusI18n.fr,
+  ...activityVisualsI18n.fr,
   ...androidWidgetsI18n.fr,
   ...snippetsI18n.fr,
   ...sidebarWorkI18n.fr,
@@ -311,6 +314,7 @@ export const dict: LocaleDictionary = {
   ...worktreeArchiveI18n.fr,
   ...operatorChildrenI18n.fr,
   ...leadI18n.fr,
+  ...sessionImportI18n.fr,
   ...syncedItemsI18n.fr,
   ...omniSearchI18n.fr,
   ...overviewI18n.fr,
@@ -635,7 +639,7 @@ export const dict: LocaleDictionary = {
   'sessions.sidebar.header.search.clear': 'Effacer la recherche',
   'sessions.sidebar.footer.actions.settings': 'Paramètres',
   'sessions.sidebar.footer.actions.shortcuts': 'Raccourcis',
-  'sessions.sidebar.footer.actions.aboutOpenChamber': 'À propos de ling',
+  'sessions.sidebar.footer.actions.aboutLing': 'À propos de ling',
   'sessions.sidebar.footer.actions.update': 'Mise à jour',
   'sessions.sidebar.footer.actions.updateApp': 'Mettre à jour l’app',
   'sessions.sidebar.empty.noSessions.title': 'Aucune session pour l\'instant',
@@ -1122,6 +1126,7 @@ export const dict: LocaleDictionary = {
   'gitView.history.renderDiffAnyway': 'Rendre quand même',
   'gitView.history.title': 'Historique',
   'gitView.history.refresh': 'Actualiser',
+  'gitView.list.title': 'Liste',
   'gitView.graph.title': 'Graphique',
   'gitView.integrate.checking': 'Vérification…',
   'gitView.integrate.cherryPickAbortedToast': 'Cherry-pick annulé',
@@ -1367,7 +1372,7 @@ export const dict: LocaleDictionary = {
   'gitView.toast.contributorPublishCancelledAfterUpdate': 'Les modifications ont été mises à jour localement, mais la publication a été annulée.',
   'gitView.toast.unstageFileFailed': 'Échec de l\'annulation du transfert des modifications',
   'gitView.worktree.availableInWorktreeMode': 'Disponible uniquement en mode worktree',
-  'contextPanel.mode.chat': 'Chat',
+  'contextPanel.mode.chat': 'Discussion latérale',
   'contextPanel.mode.files': 'Fichiers',
   "contextPanel.mode.diff": "Changements",
   'contextPanel.mode.stagedDiff': 'Diff indexé',
@@ -1537,6 +1542,12 @@ export const dict: LocaleDictionary = {
   'contextPanel.browser.addressAria': 'Adresse du navigateur',
   'contextPanel.browser.history.label': 'Adresses récentes',
   'contextPanel.browser.history.forget': 'Retirer de l’historique',
+  'contextPanel.launcher.title': 'Nouvel onglet',
+  'contextPanel.launcher.search': 'Rechercher des fichiers ou saisir une URL',
+  'contextPanel.launcher.open': 'Ouvrir',
+  'contextPanel.launcher.pin': 'Épingler {name}',
+  'contextPanel.launcher.unpin': 'Détacher {name}',
+  'contextPanel.launcher.reset': 'Rétablir les valeurs par défaut',
   'contextPanel.browser.newTab': 'Nouvel onglet du navigateur',
   'contextPanel.browser.empty': 'Navigateur Internet',
   'contextPanel.browser.emptyHint': 'Entrez une adresse ci-dessus pour commencer à naviguer sur le Web',
@@ -2205,14 +2216,15 @@ export const dict: LocaleDictionary = {
   'directoryTree.section.pinned': 'Épinglé',
   'directoryTree.section.browse': 'Parcourir',
   'aboutDialog.versionLabel': 'Version {version}',
-  'aboutDialog.openChamberVersionLabel': 'Version ling {version}',
+  'aboutDialog.lingVersionLabel': 'Version ling {version}',
   'aboutDialog.openCodeVersionLabel': 'Version OpenCode {version}',
   'aboutDialog.appVersionLabel': 'Version de l\'app {version}',
   'aboutDialog.actions.copyDiagnostics': 'Copier les diagnostics',
   'aboutDialog.actions.preparingDiagnostics': 'Préparation du diagnostic...',
   'aboutDialog.actions.diagnosticsCopied': 'Diagnostic copié',
   'aboutDialog.diagnosticsDescription': 'Comprend l’état ling, l’état de santé OpenCode, les répertoires et les projets.',
-  'aboutDialog.footerNote': 'Fabriqué avec amour pour la communauté',
+  'aboutDialog.actions.repository': 'Dépôt GitHub',
+  'aboutDialog.actions.feedback': 'Signaler un problème',
   'aboutDialog.toast.copyFailed': 'Échec de la copie',
   'aboutDialog.toast.diagnosticsNotReady': 'Les diagnostics ne sont pas encore prêts. Attendez une seconde et réessayez.',
   'aboutDialog.toast.diagnosticsCopied': 'Diagnostic copié',
@@ -2504,8 +2516,8 @@ export const dict: LocaleDictionary = {
   'chat.textSelection.actions.read': 'Lire',
   'chat.textSelection.actions.stopReading': 'Arrêter',
   'chat.textSelection.actions.comment': 'Commenter',
-  'chat.textSelection.actions.askOpenChamber': 'Au fait…',
-  'chat.textSelection.title.askOpenChamber': 'Ouvrir un brouillon BTW avec la sélection',
+  'chat.textSelection.actions.askLing': 'Au fait…',
+  'chat.textSelection.title.askLing': 'Ouvrir un brouillon BTW avec la sélection',
   'chat.textSelection.title.commentOnSelection': 'Commenter la sélection',
   'chat.textSelection.comment.placeholder': 'Ajouter un commentaire facultatif...',
   'chat.textSelection.comment.attach': 'Joindre',
@@ -3333,7 +3345,7 @@ export const dict: LocaleDictionary = {
   'updateDialog.status.updating': 'Mise à jour...',
   'updateDialog.error.updateFailed': 'La mise à jour a échoué',
   'updateDialog.error.installFailed': 'La mise à jour a échoué. ling {version} fonctionne toujours.',
-  'updateDialog.error.takingLonger': 'La mise à jour prend plus de temps que prévu. Attendez un peu et actualisez, ou exécutez : openchamber update',
+  'updateDialog.error.takingLonger': 'La mise à jour prend plus de temps que prévu. Attendez un peu et actualisez, ou exécutez : ling update',
   'updateDialog.error.signatureRejected': 'La mise à jour téléchargée a été rejetée : sa signature de code ne correspond pas à cette installation. Cela signifie généralement que la copie en cours n’a pas été installée depuis une version officielle signée. Installez ling depuis une version officielle, puis relancez la mise à jour.',
   'updateDialog.error.updaterDisabled': 'Le programme de mise à jour s’est arrêté après une installation échouée. Quittez ling, rouvrez-le, puis réessayez la mise à jour.',
   'updateDialog.error.restartFailed': 'Impossible de redémarrer pour installer la mise à jour.',
@@ -3415,7 +3427,7 @@ export const dict: LocaleDictionary = {
   'sidebar.resize.rightPanelAria': 'Redimensionner le panneau de droite',
   'mainLayout.mobile.closeDrawerAria': 'Fermer le tiroir',
   'sortableTabsStrip.aria.tabs': 'Onglets',
-  'openChamberLogo.aria.logo': 'Logo ling',
+  'lingLogo.aria.logo': 'Logo ling',
   'markdownRenderer.code.proposal': 'Proposition',
   'markdownRenderer.code.actions.copyTitle': 'Copier le code',
   'markdownRenderer.code.actions.copiedTitle': 'Copié',

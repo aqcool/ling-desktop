@@ -19,10 +19,10 @@ const model = z.object({
 export function registerMachineCatalogView(app: Application, read: (req: Request, method: string, path: string) => Promise<Response>) {
   const location = z.object({ directory: text });
   app.get(['/api/provider', '/api/provider/:id', '/api/model', '/api/model/default'], (req, res, next) => isHubRequest(req) ? res.sendStatus(403) : next());
-  app.get(['/api/openchamber/settings/catalog/provider', '/api/openchamber/settings/catalog/provider/:id',
-    '/api/openchamber/settings/catalog/model', '/api/openchamber/settings/catalog/model/default'], async (req, res) => {
+  app.get(['/api/ling/settings/catalog/provider', '/api/ling/settings/catalog/provider/:id',
+    '/api/ling/settings/catalog/model', '/api/ling/settings/catalog/model/default'], async (req, res) => {
     const url = new URL(req.originalUrl, 'http://localhost');
-    const resource = url.pathname.slice('/api/openchamber/settings/catalog/'.length).replace(/\/$/, '');
+    const resource = url.pathname.slice('/api/ling/settings/catalog/'.length).replace(/\/$/, '');
     try {
       const upstream = await read(req, 'GET', `/api/${resource}${url.search}`);
       if (!upstream.ok) return res.sendStatus(upstream.status);

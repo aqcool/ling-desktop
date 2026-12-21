@@ -2,7 +2,7 @@ import React from 'react';
 
 import { isVSCodeRuntime } from '@/lib/desktop';
 import { isPhonePageId } from '@/lib/received-pages/phoneIds';
-import { subscribeOpenchamberEvents } from '@/lib/openchamberEvents';
+import { subscribeLingEvents } from '@/lib/lingEvents';
 import { getRuntimeKey } from '@/lib/runtime-switch';
 import { fetchReceivedPage, fetchReceivedPagesConfig, type ReceivedPage } from '@/lib/received-pages/api';
 import { isSharingTurnedOff, SharePageRequestError } from '@/lib/share-pages/api';
@@ -56,7 +56,7 @@ export function useReceivedPage(receivedId: string | null) {
     void reload();
     if (isPhonePageId(receivedId)) return subscribePhonePages(() => { void reload(); });
     let connected = false;
-    return subscribeOpenchamberEvents((event) => {
+    return subscribeLingEvents((event) => {
       if (event.type === 'event-stream-ready') {
         if (connected) void reload();
         connected = true;

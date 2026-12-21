@@ -181,7 +181,7 @@ const TextSelectionMenuImpl: React.FC<TextSelectionMenuProps> = ({ containerRef,
     setSelectedAnchor(null);
     resetComment();
     isMenuVisibleRef.current = false;
-  }, [closeDictation, resetComment]);
+  }, [closeDictation, resetComment, setCommentRects]);
 
   React.useEffect(() => hideMenu, [currentSessionId, newSessionDraftOpen, hideMenu]);
 
@@ -478,7 +478,7 @@ const TextSelectionMenuImpl: React.FC<TextSelectionMenuProps> = ({ containerRef,
     });
   }, [commentModeRef, containerRef, frameSelections, hideMenu, isCommentProtected, readingKey, showMenu]);
 
-  const handleAskOpenChamber = React.useCallback(() => {
+  const handleAskLing = React.useCallback(() => {
     if (!currentSessionId || !selectedTextMarkdown) return;
     requestBtwComposer({
       parentSessionId: currentSessionId,
@@ -776,7 +776,7 @@ const TextSelectionMenuImpl: React.FC<TextSelectionMenuProps> = ({ containerRef,
           <div className="flex flex-wrap gap-2 [&>button]:flex-[1_1_40%]">
             {currentSessionId ? (
               <button
-                onClick={handleAskOpenChamber}
+                onClick={handleAskLing}
                 className={cn(
                   'flex min-w-0 items-center gap-2 rounded-xl px-3 py-2.5 text-start',
                   'text-sm font-medium leading-tight',
@@ -784,11 +784,11 @@ const TextSelectionMenuImpl: React.FC<TextSelectionMenuProps> = ({ containerRef,
                   'active:opacity-80',
                   'transition-opacity duration-150'
                 )}
-                title={t('chat.textSelection.title.askOpenChamber')}
+                title={t('chat.textSelection.title.askLing')}
                 type="button"
               >
                 <Icon name="chat-ai-3" className="h-5 w-5 flex-shrink-0" />
-                <span className="min-w-0 whitespace-normal">{t('chat.textSelection.actions.askOpenChamber')}</span>
+                <span className="min-w-0 whitespace-normal">{t('chat.textSelection.actions.askLing')}</span>
               </button>
             ) : null}
 
@@ -879,9 +879,9 @@ const TextSelectionMenuImpl: React.FC<TextSelectionMenuProps> = ({ containerRef,
           {currentSessionId ? (
             <>
               <div className="mx-0.5 h-5 w-px shrink-0 bg-[var(--interactive-border)]" />
-              <HoverTooltip label={t('chat.textSelection.title.askOpenChamber')}>
+              <HoverTooltip label={t('chat.textSelection.title.askLing')}>
                 <button
-                  onClick={handleAskOpenChamber}
+                  onClick={handleAskLing}
                   className={cn(
                     'px-3.5 py-1.5 rounded-full',
                     'text-sm font-medium',
@@ -891,7 +891,7 @@ const TextSelectionMenuImpl: React.FC<TextSelectionMenuProps> = ({ containerRef,
                   )}
                   type="button"
                 >
-                  {t('chat.textSelection.actions.askOpenChamber')}
+                  {t('chat.textSelection.actions.askLing')}
                 </button>
               </HoverTooltip>
             </>

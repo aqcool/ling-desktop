@@ -1,6 +1,6 @@
 // The OpenCode server the desktop app bundles, staged from this checkout, for dev tooling that needs the
 // pinned OpenCode rather than whatever `opencode` is on PATH. The web server runs it when
-// OPENCHAMBER_BUNDLED_OPENCODE_SERVER_DIR names the folder (packages/electron/opencode-server).
+// LING_BUNDLED_OPENCODE_SERVER_DIR names the folder (packages/electron/opencode-server).
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -40,9 +40,9 @@ export const ensureBundledOpenCodeServer = (repoRoot) => {
   const version = readJson(path.join(electronDir, 'package.json')).devDependencies['@opencode/server'];
   if (isBundledOpenCodeServerCurrent(repoRoot)) return dir;
   const env = { ...process.env };
-  delete env.OPENCHAMBER_TARGET_ARCH;
+  delete env.LING_TARGET_ARCH;
   delete env.ELECTRON_BUILDER_ARCH;
-  delete env.OPENCHAMBER_OPENCODE_SERVER_PLATFORM;
+  delete env.LING_OPENCODE_SERVER_PLATFORM;
   const result = spawnSync(resolveBunExecutable(), ['./scripts/prepare-opencode-server.mjs'], {
     cwd: electronDir,
     env,
@@ -61,7 +61,7 @@ export const ensureBundledOpenCodeServer = (repoRoot) => {
 };
 
 export const bundledOpenCodeServerEnv = (repoRoot) => ({
-  OPENCHAMBER_BUNDLED_OPENCODE_SERVER_DIR: ensureBundledOpenCodeServer(repoRoot),
+  LING_BUNDLED_OPENCODE_SERVER_DIR: ensureBundledOpenCodeServer(repoRoot),
 });
 
 // What a dev instance runs as OpenCode: a CLI the caller names in OPENCODE_BINARY first, else the

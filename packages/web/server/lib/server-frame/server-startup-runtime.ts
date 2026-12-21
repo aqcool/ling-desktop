@@ -29,7 +29,7 @@ export interface ListenOptions {
 }
 
 export interface ServerReadyMessage {
-  type: 'openchamber:ready';
+  type: 'ling:ready';
   port: number;
   unauthenticatedLan: boolean;
 }
@@ -93,7 +93,7 @@ export const createServerStartupRuntime = (dependencies: ServerStartupDependenci
 
             await new Promise<void>((resolveReadyNotification, rejectReadyNotification) => {
               try {
-                const ready: ServerReadyMessage = { type: 'openchamber:ready', port: activePort, unauthenticatedLan };
+                const ready: ServerReadyMessage = { type: 'ling:ready', port: activePort, unauthenticatedLan };
                 send.call(process, ready, (error: Error | null) => {
                   if (error) {
                     rejectReadyNotification(error);
@@ -110,10 +110,10 @@ export const createServerStartupRuntime = (dependencies: ServerStartupDependenci
           const displayHost = (bindHost === '0.0.0.0' || bindHost === '::' || bindHost === '[::]')
             ? 'localhost'
             : (bindHost.includes(':') ? `[${bindHost}]` : bindHost);
-          console.log(`OpenChamber server listening on ${bindHost}:${activePort}`);
+          console.log(`ling server listening on ${bindHost}:${activePort}`);
           if (unauthenticatedLan) {
             console.warn(
-              `OpenChamber is listening on ${bindHost} without UI authentication (OPENCHAMBER_ALLOW_UNAUTHENTICATED_LAN=true). `
+              `ling is listening on ${bindHost} without UI authentication (LING_ALLOW_UNAUTHENTICATED_LAN=true). `
               + 'Anyone who can reach the server can access ling without a UI password.',
             );
           }

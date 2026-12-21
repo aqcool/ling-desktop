@@ -167,7 +167,7 @@ export const useKeyboardShortcuts = () => {
         return;
       }
       if (state.isSidebarOpen) {
-        window.dispatchEvent(new CustomEvent('openchamber:sidebar-session-search'));
+        window.dispatchEvent(new CustomEvent('ling:sidebar-session-search'));
         return;
       }
       state.setSessionDropdownOpen(true);
@@ -311,7 +311,7 @@ export const useKeyboardShortcuts = () => {
     toggle_dictation: () => {
       if (hasActiveBtwComposer()) return false;
       if (hasOverlayOpen()) return false;
-      window.dispatchEvent(new CustomEvent('openchamber:dictation-toggle'));
+      window.dispatchEvent(new CustomEvent('ling:dictation-toggle'));
     },
     abort_run: () => {
       if (sessionPhase === 'idle' || !currentSessionId) return false;
@@ -413,7 +413,7 @@ export const useKeyboardShortcuts = () => {
           event.preventDefault();
           event.stopPropagation();
           terminalZoomKeyCodes.add(event.code);
-          window.dispatchEvent(new CustomEvent('openchamber:zoom', { detail: zoom }));
+          window.dispatchEvent(new CustomEvent('ling:zoom', { detail: zoom }));
           return;
         }
       }
@@ -446,7 +446,9 @@ export const useKeyboardShortcuts = () => {
         event.stopImmediatePropagation();
       }
     };
+    let closeSettingsOnEscape = false;
     const handleEscapeKeyDownCapture = (event: KeyboardEvent) => {
+      closeSettingsOnEscape = false;
       if (event.key !== 'Escape' || (event.defaultPrevented && isTerminalEventTarget(event.target))) return;
       if (dispatcher.handleEscape()) {
         event.preventDefault();
@@ -463,7 +465,7 @@ export const useKeyboardShortcuts = () => {
         return;
       }
       if (
-        target?.closest('[role="dialog"]')
+        target?.closest('[role="dialog"], [role="alertdialog"]')
         || target?.closest('[data-btw-composer="true"]')
         || isTerminalEventTarget(target)
         || isVimEditorEventTarget(target)
@@ -472,14 +474,14 @@ export const useKeyboardShortcuts = () => {
       ) {
         return;
       }
+      if (state.isSettingsDialogOpen) {
+        // Let settings fields consume Escape before leaving the page.
+        closeSettingsOnEscape = !isIMECompositionEvent(event) && !shortcutRegistry.isSuspended();
+        return;
+      }
       if (state.isPromptNavigatorPanelOpen) {
         event.preventDefault();
         state.setPromptNavigatorPanelOpen(false);
-        return;
-      }
-      if (state.isSettingsDialogOpen) {
-        event.preventDefault();
-        state.setSettingsDialogOpen(false);
       }
     };
     const handlePrefixPress = (event: PointerEvent) => {
@@ -504,7 +506,14 @@ export const useKeyboardShortcuts = () => {
     };
     const handleKeyDown = (event: KeyboardEvent) => {
       if (dispatcher.consumeCapturedPrefixEvent(event)) return;
-      if (event.key === 'Escape' || isTerminalEventTarget(event.target)) return;
+      if (event.key === 'Escape') {
+        if (closeSettingsOnEscape && !event.defaultPrevented) {
+          event.preventDefault();
+          useUIStore.getState().setSettingsDialogOpen(false);
+        }
+        return;
+      }
+      if (isTerminalEventTarget(event.target)) return;
       if (shortcutRegistry.isSuspended() || hasActiveSelectionToolbar()) return;
       const combo = getEffectiveShortcutCombo('cycle_agent', useUIStore.getState().shortcutOverrides);
       const backward = combo && !combo.includes('shift') ? normalizeCombo(`shift+${combo}`) : '';

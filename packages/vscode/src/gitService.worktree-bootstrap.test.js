@@ -26,7 +26,7 @@ describe('VS Code worktree bootstrap phases', () => {
   });
 
   it('runs the project start command in a canonical new worktree', async () => {
-    const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-vscode-start-'));
+    const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-vscode-start-'));
     const previousXdgDataHome = process.env.XDG_DATA_HOME;
     const previousOpenCodeConfig = process.env.OPENCODE_CONFIG;
     const realData = path.join(scratch, 'real-data');
@@ -93,7 +93,7 @@ describe('VS Code worktree bootstrap phases', () => {
   }, 30_000);
 
   it('records a branch name nested under an existing branch as BRANCH_NAME_CONFLICT with the server sentence', async () => {
-    const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-vscode-conflict-'));
+    const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-vscode-conflict-'));
     const previousXdgDataHome = process.env.XDG_DATA_HOME;
     process.env.XDG_DATA_HOME = path.join(scratch, 'data');
     try {
@@ -133,7 +133,7 @@ describe('VS Code worktree bootstrap phases', () => {
 
   it('creates through the project create command, adopts the checkout behind a symlink, and removes it while locked', async () => {
     if (process.platform === 'win32') return;
-    const scratch = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-vscode-create-command-')));
+    const scratch = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ling-vscode-create-command-')));
     const previousXdgDataHome = process.env.XDG_DATA_HOME;
     process.env.XDG_DATA_HOME = path.join(scratch, 'data');
     try {
@@ -180,7 +180,7 @@ describe('VS Code worktree bootstrap phases', () => {
   }, 30_000);
 
   it('drops the branch it made when the create command fails', async () => {
-    const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-vscode-create-command-fail-'));
+    const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-vscode-create-command-fail-'));
     const previousXdgDataHome = process.env.XDG_DATA_HOME;
     process.env.XDG_DATA_HOME = path.join(scratch, 'data');
     try {

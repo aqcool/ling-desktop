@@ -12,13 +12,13 @@ const workSchema = z.object({
 
 export type SessionWork = z.infer<typeof workSchema>;
 
-const namespaceSchema = z.object({ openchamber: z.object({ work: workSchema }) });
+const namespaceSchema = z.object({ ling: z.object({ work: workSchema }) });
 
 export function getSessionWork(session: Session | null | undefined): SessionWork | null {
-  return parseMetadata(namespaceSchema, session?.metadata).data?.openchamber.work ?? null;
+  return parseMetadata(namespaceSchema, session?.metadata).data?.ling.work ?? null;
 }
 
-const inWorkSchema = z.object({ openchamber: z.object({ work: z.object({ state: z.literal('open') }) }) });
+const inWorkSchema = z.object({ ling: z.object({ work: z.object({ state: z.literal('open') }) }) });
 
 export function isSessionInWork(session: Session | null | undefined): boolean {
   return parseMetadata(inWorkSchema, session?.metadata).success;
@@ -29,10 +29,10 @@ export function isDoneSuggested(session: Session | null | undefined): boolean {
   return work?.state === 'open' && isHintCurrent(session, work.suggestDoneAt);
 }
 
-const reviewOfferSchema = z.object({ openchamber: z.object({ reviewOffer: z.object({ at: z.number() }) }) });
+const reviewOfferSchema = z.object({ ling: z.object({ reviewOffer: z.object({ at: z.number() }) }) });
 
 export function isReviewSuggested(session: Session | null | undefined, doneHintEnabled = true): boolean {
-  const offeredAt = parseMetadata(reviewOfferSchema, session?.metadata).data?.openchamber.reviewOffer.at;
+  const offeredAt = parseMetadata(reviewOfferSchema, session?.metadata).data?.ling.reviewOffer.at;
   return isHintCurrent(session, offeredAt) && !(doneHintEnabled && isDoneSuggested(session));
 }
 
@@ -41,21 +41,21 @@ function isHintCurrent(session: Session | null | undefined, writtenAt: number | 
   return writtenAt >= (session.time?.idle ?? 0);
 }
 
-const openchamberSchema = z.object({ openchamber: z.record(z.string(), z.json()) });
+const lingSchema = z.object({ ling: z.record(z.string(), z.json()) });
 
 export function withSessionWorkClosed(metadata: Metadata, now: number): Metadata {
   return inWorkSchema.safeParse(metadata).success ? withSessionWorkState(metadata, 'done', now) : metadata;
 }
 
 export function withSessionWorkState(metadata: Metadata, state: SessionWork['state'], now: number): Metadata {
-  const namespace = openchamberSchema.safeParse(metadata).data?.openchamber ?? {};
-  const current = namespaceSchema.safeParse(metadata).data?.openchamber.work ?? null;
+  const namespace = lingSchema.safeParse(metadata).data?.ling ?? {};
+  const current = namespaceSchema.safeParse(metadata).data?.ling.work ?? null;
   if (current?.state === state) return metadata;
   if (state === 'open') {
-    return { ...metadata, openchamber: { ...namespace, work: { state: 'open', openedAt: now, openedBy: 'user' } } };
+    return { ...metadata, ling: { ...namespace, work: { state: 'open', openedAt: now, openedBy: 'user' } } };
   }
   const work: Metadata = { state: 'done', doneAt: now };
   if (current?.openedAt !== undefined) work.openedAt = current.openedAt;
   if (current?.openedBy !== undefined) work.openedBy = current.openedBy;
-  return { ...metadata, openchamber: { ...namespace, work } };
+  return { ...metadata, ling: { ...namespace, work } };
 }

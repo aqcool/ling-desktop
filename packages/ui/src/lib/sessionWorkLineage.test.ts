@@ -15,15 +15,15 @@ const resolve = (target: Session, all: Session[]) => {
 // SAFETY: the fork boundary is not read by lineage.
 const forkOf = (sessionID: string) => ({ sessionID } as Session['fork']);
 // A promoted `/btw` keeps only its fork link and the promoted flag.
-const promotedBtwOf = (id: string, sessionID: string) => session(id, { fork: forkOf(sessionID), metadata: { openchamber: { btwPromoted: true } } });
+const promotedBtwOf = (id: string, sessionID: string) => session(id, { fork: forkOf(sessionID), metadata: { ling: { btwPromoted: true } } });
 
 describe('resolveSessionNestingParentId', () => {
   const root = session('root');
 
   test('a subagent nests under its run, a review and a btw under their origin, a plain fork stays a root', () => {
     const subagent = session('sub', { parentID: 'root' });
-    const review = session('review', { metadata: { openchamber: { kind: 'review', originalSessionID: 'root' } } });
-    const btw = session('btw', { fork: forkOf('root'), metadata: { openchamber: { kind: 'btw', originalSessionID: 'root' } } });
+    const review = session('review', { metadata: { ling: { kind: 'review', originalSessionID: 'root' } } });
+    const btw = session('btw', { fork: forkOf('root'), metadata: { ling: { kind: 'btw', originalSessionID: 'root' } } });
     const promoted = promotedBtwOf('promoted', 'root');
     const fork = session('fork', { fork: forkOf('root') });
     const all = [root, subagent, review, btw, promoted, fork];
@@ -32,7 +32,7 @@ describe('resolveSessionNestingParentId', () => {
 
   test('a session another session\'s agent started stays a root', () => {
     // Recorded by builds that nested these sessions; it no longer counts.
-    const dispatched = session('dispatched', { metadata: { openchamber: { originSessionID: 'root' } } });
+    const dispatched = session('dispatched', { metadata: { ling: { originSessionID: 'root' } } });
     expect(resolve(dispatched, [root, dispatched])).toBeNull();
   });
 
@@ -46,7 +46,7 @@ describe('resolveSessionNestingParentId', () => {
   });
 
   test('a multi-run lane stays a root, and a recorded loop does not nest', () => {
-    const lane = session('lane', { fork: forkOf('root'), metadata: { openchamber: { btwPromoted: true, multirun: { version: 1 } } } });
+    const lane = session('lane', { fork: forkOf('root'), metadata: { ling: { btwPromoted: true, multirun: { version: 1 } } } });
     const a = promotedBtwOf('a', 'b');
     const b = promotedBtwOf('b', 'a');
     const all = [root, lane, a, b];

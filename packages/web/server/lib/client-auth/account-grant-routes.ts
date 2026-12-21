@@ -1,5 +1,5 @@
-import { accountsEnabled } from '../openchamber-account/endpoint.js';
-import { answerAccountsOff } from '../openchamber-account/off-switch.js';
+import { accountsEnabled } from '../ling-account/endpoint.js';
+import { answerAccountsOff } from '../ling-account/off-switch.js';
 import { createAccountGrantRedeemer } from './account-grant.js';
 import { REDEEM_RATE_LIMIT_MAX_ATTEMPTS } from './redeem-rate-limit.js';
 import type { AccountGrantRedemptionInput, VerifyAccountGrant } from './account-grant.js';

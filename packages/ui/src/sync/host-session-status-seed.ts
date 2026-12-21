@@ -74,14 +74,14 @@ export const reseedHostStatuses = (scope: HostBlockingSnapshotScope): Promise<vo
 const readHostSnapshot = (machines?: ReadonlySet<string>) => opencodeClient.getHostSessionStatusSnapshot(machines);
 
 const takeBootSnapshot = (): HostSessionStatusSnapshot | null => {
-  const boot = globalThis.window?.__OPENCHAMBER_TAKE_BOOT_SESSION_STATUS__?.();
+  const boot = globalThis.window?.__LING_TAKE_BOOT_SESSION_STATUS__?.();
   if (!boot) return null;
   const parsed = hostSessionStatusSnapshotSchema.safeParse(boot);
   return parsed.success && parsed.data.complete === true ? parsed.data : null;
 };
 
 export const BOOT_STATUS_MAX_AGE_MS = 10_000;
-export const BOOT_SESSION_STATUS_READY_EVENT = 'openchamber:boot-session-status-ready';
+export const BOOT_SESSION_STATUS_READY_EVENT = 'ling:boot-session-status-ready';
 export const BOOT_STATUS_ASK_MS = 15_000;
 
 const resolveSeedDirectory = (sessionId: string): string | null => {

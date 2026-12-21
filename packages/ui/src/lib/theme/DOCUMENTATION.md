@@ -38,7 +38,7 @@ A `.octheme` file is a stored or deflated zip with one top-level theme JSON and 
 
 Writing is serialized with deletes and exports, and the theme JSON is the commit point; the install returns the theme as committed, read inside the same turn. Pictures and fonts get content-hashed names owned by the theme id (`<id>-background|ui|code-<hash8>.<ext>`), so a new generation never overwrites the files the current JSON points at. A file already under that name is reused only when it holds exactly the expected bytes, otherwise it is rewritten. They are written first, then the JSON through a temporary file and a rename. A failure before the JSON lands removes only the files this attempt created, and the installed theme stays whole. After the commit, owned files the new JSON does not name are removed, never a file another theme names; names compare without case, as the default macOS and Windows file systems resolve them. A theme whose id lives in a file of another name, or whose `<id>.json` holds another theme, cannot be replaced from the UI (`locked`): writing there would list an id twice or overwrite an unrelated theme.
 
-Installs by link (`openchamber://themes/install?url=`, desktop) are downloaded by the server, only from `openchamber.dev` and its subdomains over https with each redirect checked again: the link comes from any web page, and an open host list would let a page make the server fetch addresses on the user's network. Links that arrive before the UI is up are queued and each gets its own prompt. Nothing in a package reaches the network on use: a theme is values, never code or CSS.
+Installs by link (`ling://themes/install?url=`, desktop) are downloaded by the server, only from `openchamber.dev` and its subdomains over https with each redirect checked again: the link comes from any web page, and an open host list would let a page make the server fetch addresses on the user's network. Links that arrive before the UI is up are queued and each gets its own prompt. Nothing in a package reaches the network on use: a theme is values, never code or CSS.
 
 ### Why theme fonts are files and not `@font-face`
 
@@ -59,7 +59,7 @@ Pass the render name wherever a theme name reaches Pierre or the workers.
 CodeMirror, Shiki/Pierre and chat/tool output use the authored
 `syntax.base.background` directly, exposed as `--syntax-background` in CSS.
 There is no global opacity or canvas-mixing adjustment. Built-in palettes keep
-that background close to the canvas, using OpenChamber Light's quiet separation
+that background close to the canvas, using ling Light's quiet separation
 as a reference. Their background-to-background contrast stays at or below 1.10;
 this is a surface distinction budget, not a text contrast target. Custom themes
 retain their exact authored background. Bodies and gutters use the same fill.
@@ -231,12 +231,12 @@ watercolours on openchamber.dev: an emerald accent (`#063e2a` in light), poppy s
 and parameters, and per-role code colours named after the pictures. Its body
 text follows the shared target. Its surfaces carry faint tints (slate frame,
 emerald glass on elevated surfaces in light, a sky tint on light code blocks)
-at the lightness of the OpenChamber pair. Do not move these tints back toward
+at the lightness of the ling pair. Do not move these tints back toward
 the shared surfaces.
 
-OpenChamber Low Contrast is the default pair softened for people who get
+ling Low Contrast is the default pair softened for people who get
 migraines or eye strain from a bright text-on-black screen. It is derived from
-the OpenChamber files: every colour's OKLab lightness is mapped linearly so the
+the ling files: every colour's OKLab lightness is mapped linearly so the
 canvas moves toward mid grey (dark canvas about L 0.25, light about L 0.945) and
 body text lands near 8:1, the level of a community reference theme, and
 chromatic colours keep 75% of their chroma. That compression would push
@@ -255,7 +255,7 @@ whose authored values this module never rewrites, and the 4.5:1 floor would
 need its own repair pass at runtime. A pair of built-in files is checked by
 the same palette tests as every other built-in and needs no new code path.
 
-Built-in border strength uses OpenChamber's matching light/dark palette as the
+Built-in border strength uses ling's matching light/dark palette as the
 reference. Compare alpha-composited contrast on canvas, sidebar and elevated
 surfaces separately for ordinary borders, hover borders, tool outlines and
 dividers. Only soften roles exceeding the reference's strongest contrast across
@@ -265,7 +265,7 @@ own emphasis.
 
 The VS Code adapter maps the main canvas from chat/editor, secondary layout from
 sidebar/panel, and the shared elevated role from an editor-widget, dropdown or
-input pair in that order. OpenChamber currently has one elevated role for fields
+input pair in that order. ling currently has one elevated role for fields
 and floating UI, so it cannot retain different VS Code input and popup fills at
 the same time. Always keep the foreground paired with the chosen source.
 Selection prefers the authored list pair, then menu and editor pairs, but skips
@@ -300,7 +300,7 @@ source lightness but take the canvas hue, so a neutral code fill does not sit as
 cold slab inside a warm theme, and stay within 1.10 of the canvas; syntax token and
 diff colors retain their source values.
 
-Borders use the matching OpenChamber role's contrast on each corresponding
+Borders use the matching ling role's contrast on each corresponding
 surface as a baseline, including explicit tool and quote borders. Each cap allows
 20% of the gap toward the role's strongest reference contrast to retain a little
 more definition. The sidebar's
@@ -323,7 +323,7 @@ It accepts bounded JSON/JSONC with literal VS Code colors. Missing neutral roles
 derive from the imported canvas, while the adapter owns UI role precedence.
 General semantic selectors override general TextMate rules unless semantic
 highlighting is disabled. Language-specific selectors do not become global colors.
-Missing code categories inherit code text, not the default OpenChamber syntax.
+Missing code categories inherit code text, not the default ling syntax.
 `include` and external token files fail explicitly instead of guessing missing data.
 
 The provider persists imports through `POST /api/config/themes` before adding them

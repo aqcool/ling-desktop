@@ -21,12 +21,12 @@ const statsSchema = z.object({
 });
 export type LeadStats = z.infer<typeof statsSchema>;
 const records = z.object({
-  pools: z.array(z.object({
-    poolId: z.string(), revision: z.number(), goal: z.string(), state: z.string(), total: z.number(), done: z.number(), running: z.number(), blocked: z.number(),
+  squads: z.array(z.object({
+    squadId: z.string(), revision: z.number(), goal: z.string(), state: z.string(), total: z.number(), done: z.number(), running: z.number(), blocked: z.number(),
   })),
   evidence: z.array(z.object({
-    id: z.string(), source: z.enum(['session', 'quota', 'pool']), at: z.number(), text: z.string(), state: z.string(),
-    title: z.string().optional(), sessionId: z.string().optional(), machine: z.string().optional(), machineId: z.string().optional(), poolId: z.string().optional(),
+    id: z.string(), source: z.enum(['session', 'quota', 'squad']), at: z.number(), text: z.string(), state: z.string(),
+    title: z.string().optional(), sessionId: z.string().optional(), machine: z.string().optional(), machineId: z.string().optional(), squadId: z.string().optional(),
   })),
   decisions: z.array(z.object({
     id: z.string(), at: z.number(), topic: z.string(), decision: z.string(), reason: z.string().nullable(),
@@ -47,7 +47,7 @@ const directionSchema = records.extend({
   })),
 });
 export type LeadDirection = z.infer<typeof directionSchema>;
-const compactDirection = directionSchema.omit({ evidence: true, decisions: true, pools: true, sessions: true }).extend({
+const compactDirection = directionSchema.omit({ evidence: true, decisions: true, squads: true, sessions: true }).extend({
   sessions: z.array(agentLink),
 });
 export type DirectionPreview = z.infer<typeof compactDirection>;
@@ -61,7 +61,7 @@ const overviewSchema = records.extend({
 type Overview = z.infer<typeof overviewSchema>;
 
 async function read<T>(schema: z.ZodType<T>, sessionId: string, directory: string, action: 'lead.overview' | 'lead.refreshOverview' | 'lead.strategy', signal: AbortSignal, input?: { before: number } | { directionId: string } | { locale: Locale; enabled?: boolean }) {
-  const response = await runtimeFetch('/api/openchamber/control', {
+  const response = await runtimeFetch('/api/ling/control', {
     method: 'POST', signal, directory, headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ action, input: { sessionId, compact: true, ...input } }),
   });

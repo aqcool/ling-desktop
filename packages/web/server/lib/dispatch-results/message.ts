@@ -2,7 +2,7 @@ import { outcomeBody } from './result-text.js';
 import type { SessionReport, WaitNote } from './report.js';
 import type { measureAssignment } from './assignment.js';
 
-export const DISPATCH_RESULT_SOURCE = 'openchamber-session';
+export const DISPATCH_RESULT_SOURCE = 'ling-session';
 
 const ID_CHARS = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
 
@@ -48,7 +48,7 @@ export const escapeAttribute = (value: string) => value
   .replace(/</g, '&lt;')
   .replace(/>/g, '&gt;');
 
-const ENVELOPE = /^<openchamber-session\b[^>]*>\n([\s\S]*)\n<\/openchamber-session>$/;
+const ENVELOPE = /^<ling-session\b[^>]*>\n([\s\S]*)\n<\/ling-session>$/;
 
 export const dispatchResultBody = (text: string) => ENVELOPE.exec(text)?.[1] ?? text;
 
@@ -72,7 +72,7 @@ export const buildDispatchResultMessage = ({ sessionId, title, outcome, body = o
   if (chosenByAuto) metadata.chosenByAuto = true;
   if (wakesLead) metadata.wakesLead = true;
   return {
-    text: `<openchamber-session ${attributes}>\n${body}\n</openchamber-session>`,
+    text: `<ling-session ${attributes}>\n${body}\n</ling-session>`,
     description: label,
     metadata,
   };

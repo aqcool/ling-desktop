@@ -65,8 +65,8 @@ const machineUpdateFetch = (machineId: string): typeof runtimeFetch => (input, i
   const query = new URLSearchParams(url.search);
   query.set('directory', `/nodes/${machineId}`);
   const pathname = url.pathname === '/health'
-    ? '/api/openchamber/node/version'
-    : url.pathname.replace(/^\/api\/openchamber\/update-/, '/api/openchamber/node/update-');
+    ? '/api/ling/node/version'
+    : url.pathname.replace(/^\/api\/ling\/update-/, '/api/ling/node/update-');
   return runtimeFetch(pathname, { ...init, query });
 };
 
@@ -104,7 +104,7 @@ const checkAnswer = z.object({
 });
 
 const readCheck = async (machineId: string): Promise<MachineUpdateCheck> => {
-  const response = await machineUpdateFetch(machineId)('/api/openchamber/update-check?appType=web&reportUsage=false', {
+  const response = await machineUpdateFetch(machineId)('/api/ling/update-check?appType=web&reportUsage=false', {
     headers: { Accept: 'application/json' },
     cache: 'no-store',
   }).catch(() => null);

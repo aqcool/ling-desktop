@@ -6,15 +6,15 @@ import { NODE_SECRET_ANSWER_CAPABILITY } from '../node-self/status.js';
 import { MachineFileSealError, type PrepareMachineFileSeal } from '../nodes/file-sealing.js';
 import { NODES_ROUTE } from '../nodes/http.js';
 import { NODE_ID } from '../nodes/registry.js';
-import { asControlError } from '../openchamber-control/error.js';
-import type { createOpenChamberControlService } from '../openchamber-control/service.js';
+import { asControlError } from '../ling-control/error.js';
+import type { createLingControlService } from '../ling-control/service.js';
 import { isSecureOrLocalConnection } from '../security/client-address.js';
 import type { Application, ExpressFactory, Request, Response } from '../shared/http-contracts.js';
 import type { JsonValue } from '../shared/json-values.js';
 import { answerError, callNodeJson, type NodeJsonAnswer, type RequestNode } from './node-call.js';
 import { IntakeError } from './intake.js';
 
-export const MACHINE_SECRET_ROUTE = '/api/openchamber/node/secret';
+export const MACHINE_SECRET_ROUTE = '/api/ling/node/secret';
 
 export const SECRETS_BLOCKED_ERROR = 'The administrator keeps secrets on the computer they are typed on. Answer this card in the ling window on the machine running this session.';
 export const INSECURE_CONNECTION_ERROR = 'This window reaches the hub over plain HTTP from another computer. Open the hub over HTTPS or on the hub computer itself, or answer this card on the machine running this session.';
@@ -29,7 +29,7 @@ const openedAnswerSchema = z.record(z.string(), z.json());
 
 const RELAYED_STATUSES = new Set([400, 403, 404, 409, 413]);
 
-type SecretService = Pick<ReturnType<typeof createOpenChamberControlService>, 'secretFields' | 'isSecretWaiting' | 'answerSecret' | 'forgetSavedSecret'>;
+type SecretService = Pick<ReturnType<typeof createLingControlService>, 'secretFields' | 'isSecretWaiting' | 'answerSecret' | 'forgetSavedSecret'>;
 
 const relay = (res: Response, answer: NodeJsonAnswer) => {
   if (answer.status >= 200 && answer.status < 300) return res.json(answer.body);

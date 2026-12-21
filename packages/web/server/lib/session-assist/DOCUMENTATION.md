@@ -1,7 +1,7 @@
 # Session assist
 
 The server generates a short reminder of recent work and an optional next user
-message with Small Model. Results live in `metadata.openchamber.assist` with
+message with Small Model. Results live in `metadata.ling.assist` with
 `recap`, `suggestion`, `forMessageID`, and `generatedAt`. The payload shape is
 unchanged; an empty suggestion is a successful outcome.
 
@@ -175,7 +175,7 @@ model context is small. Page/count bounds are not a network-byte quota.
 `onPendingChange` reports when a session starts waiting for its assist (the
 turn end, unless the recap and the suggestion are both off) and when the wait
 ends: written, ruled out by the turn-end check, failed, or dropped by a new
-turn. `index.js` broadcasts it as `openchamber:session-assist` with the
+turn. `index.js` broadcasts it as `ling:session-assist` with the
 session's directory, and clients keep a chat's OpenCode location until the
 wait ends, because these reads would start a stopped directory again.
 
@@ -218,7 +218,7 @@ reported as this turn's work. Files come from the turn's own calls.
 
 ### Why malformed attachment text still fails the context read
 
-`attachedText` reads `metadata.openchamberContext` and `metadata.opencodeComment`
+`attachedText` reads `metadata.lingContext` and `metadata.opencodeComment`
 from SDK message records. Their values stay JSON until read. Nullish optional
 fields default to empty text; a non-string field where trimming is required
 throws `TypeError`, preserving the failed read rather than building a recap
@@ -252,14 +252,14 @@ OpenCode scopes sessions by `x-opencode-directory` and rejects non-ASCII headers
 ### Why the metadata write is an injected seam and not an OpenCode route
 
 OpenCode 2.x accepts session metadata only when a session is created, so no
-route stores `metadata.openchamber.assist` afterwards. `persistSessionAssist`
-write the recap and suggestion into OpenChamber's own session metadata store.
+route stores `metadata.ling.assist` afterwards. `persistSessionAssist`
+write the recap and suggestion into ling's own session metadata store.
 Without that function the runtime arms nothing and generates nothing; it never
 spends a model call on text it cannot save.
 
 ### Why archive state is asked for instead of read from the record
 
-In v2 archive state is OpenChamber's own and no OpenCode route sets it, so the
+In v2 archive state is ling's own and no OpenCode route sets it, so the
 runtime calls `isSessionArchived` rather than reading `time.archived` off the
 session record. That check is an awaited wait of its own, so the run checks
 again for a cancel after it and before the write.

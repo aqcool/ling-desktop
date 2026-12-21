@@ -243,7 +243,7 @@ export const withWindowRoute = (windowUrl, route) => {
 };
 
 export const windowRouteEvent = (route) => {
-  if (route.workflowRun) return ['openchamber:open-workflow-run', route.workflowRun];
-  if (route.extension) return ['openchamber:open-extension', route.extension];
-  return route.trackerItem ? ['openchamber:open-tracker-item', route.trackerItem] : ['openchamber:open-session', route];
+  if (route.workflowRun) return ['ling:open-workflow-run', route.workflowRun];
+  if (route.extension) return ['ling:open-extension', route.extension];
+  return route.trackerItem ? ['ling:open-tracker-item', route.trackerItem] : ['ling:open-session', route];
 };

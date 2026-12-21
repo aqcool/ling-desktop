@@ -25,11 +25,11 @@ import { fetchThroughRelayOnce, fetchThroughRelayWithRetry } from './mobileRelay
 import { mobileHeadersForUrl, mobileRequestHeadersSchema, type MobileRequestHeaders } from './mobileRequestHeaders';
 import { isAutoConnectSuppressed, resumeAutoConnect, suppressAutoConnect } from './mobileAutoConnectGate';
 
-const MOBILE_CONNECTIONS_STORAGE_KEY = 'openchamber.mobile.connections.v1';
-export const MOBILE_CONNECTIONS_CHANGED_EVENT = 'openchamber:mobile-connections-changed';
+const MOBILE_CONNECTIONS_STORAGE_KEY = 'ling.mobile.connections.v1';
+export const MOBILE_CONNECTIONS_CHANGED_EVENT = 'ling:mobile-connections-changed';
 
 const notifyConnectionsChanged = (): void => void window.dispatchEvent(new Event(MOBILE_CONNECTIONS_CHANGED_EVENT));
-const MOBILE_DEVICE_ID_STORAGE_KEY = 'openchamber.mobile.deviceId';
+const MOBILE_DEVICE_ID_STORAGE_KEY = 'ling.mobile.deviceId';
 const mobileHeadersKeySchema = z.string().startsWith(`${MOBILE_SECURE_STORAGE_PREFIX}headers.`);
 
 const savedIdSchema = z.string().trim().min(1);

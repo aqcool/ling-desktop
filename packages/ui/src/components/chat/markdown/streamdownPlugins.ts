@@ -69,7 +69,7 @@ function remarkSessionLinks() {
         const child = children[i];
         if (child.type !== 'text') { walk(child); continue; }
         const matches = [
-          ...Array.from(child.value.matchAll(/\bopenchamber:\/\/session\/[A-Za-z0-9_-]{1,128}(?:\?message=[A-Za-z0-9_-]{1,128})?/g), (match) => ({ start: match.index, text: match[0], url: match[0] })),
+          ...Array.from(child.value.matchAll(/\bling:\/\/session\/[A-Za-z0-9_-]{1,128}(?:\?message=[A-Za-z0-9_-]{1,128})?/g), (match) => ({ start: match.index, text: match[0], url: match[0] })),
           ...findBareSessionIds(child.value).map(({ start, sessionId }) => ({ start, text: sessionId, url: buildSessionLink(sessionId) })),
         ].sort((a, b) => a.start - b.start);
         if (matches.length === 0) continue;

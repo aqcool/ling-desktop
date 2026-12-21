@@ -5,7 +5,7 @@ const path = require('node:path');
 const { test } = require('node:test');
 const { readAsarFiles, findPackagedAppContentProblems, notifierPath } = require('./packaged-app-contents.cjs');
 
-const web = 'node_modules/@openchamber/web';
+const web = 'node_modules/@ling/web';
 const helpers = [
   `${web}/build/server/lib/git/credential-helper.js`,
   `${web}/build/server/lib/git/credential-helper-runtime.js`,
@@ -18,7 +18,7 @@ const helpers = [
 ];
 
 const completeApp = (target = { platform: process.platform, arch: process.arch }) => [
-  ...['dist-bundle/entry.mjs', 'dist-bundle/main.mjs', 'dist-bundle/early-startup.mjs', 'dist-bundle/service.mjs', 'dist-bundle/agent.mjs', 'dist-bundle/server-build.json', 'preload.cjs', 'browser-panel-preload.cjs', 'package.json'],
+  ...['dist-bundle/entry.mjs', 'dist-bundle/main.mjs', 'dist-bundle/early-startup.mjs', 'dist-bundle/service.mjs', 'dist-bundle/agent.mjs', 'dist-bundle/server-build.json', 'preload.cjs', 'computer-preview.html', 'computer-preview.cjs', 'computer-permission.html', 'computer-permission.cjs', 'browser-panel-preload.cjs', 'package.json'],
   `${web}/package.json`,
   `${web}/build/server/index.js`,
   `${web}/build/server/index.js.map`,
@@ -47,6 +47,10 @@ const writeAsar = (directory, header) => {
 
 test('a complete app has no problems', () => {
   assert.deepEqual(findPackagedAppContentProblems(completeApp()), []);
+  for (const file of ['computer-permission.html', 'computer-permission.cjs']) {
+    const incomplete = completeApp().filter((entry) => entry.path !== file);
+    assert.deepEqual(findPackagedAppContentProblems(incomplete), [`${file} is missing`]);
+  }
 });
 
 test('Windows packages require an unpacked decoder for the target architecture', () => {
@@ -109,7 +113,7 @@ test('packaging keeps only the target Windows decoder and no decoders on macOS o
         [`${web}/server/index.js`, false],
         [`${web}/bin/cli.js`, false],
         ['node_modules/luxon/build/node/luxon.js.map', false],
-        ['node_modules/@openchamber/sdk/dist/index.js.map', false],
+        ['node_modules/@ling/sdk/dist/index.js.map', false],
       ]) {
         assert.equal(filter(path.join(appDir, file), { isDirectory: () => false }), included, file);
       }
@@ -164,7 +168,7 @@ test('reads nested files and the unpacked flag from an asar header', () => {
 });
 
 test('the notifier is required where each platform packages it', () => {
-  assert.equal(notifierPath('/A.app/Contents/Resources', { platform: 'darwin' }), path.join('/A.app/Contents/Helpers/OpenChamber Notifications.app/Contents/MacOS/OpenChamber Notifications'));
-  assert.equal(notifierPath('/app/resources', { platform: 'win32' }), path.join('/app/resources/notifier/openchamber-notifier.exe'));
-  assert.equal(notifierPath('/app/resources', { platform: 'linux' }), path.join('/app/resources/notifier/openchamber-notifier'));
+  assert.equal(notifierPath('/A.app/Contents/Resources', { platform: 'darwin' }), path.join('/A.app/Contents/Helpers/ling Notifications.app/Contents/MacOS/ling Notifications'));
+  assert.equal(notifierPath('/app/resources', { platform: 'win32' }), path.join('/app/resources/notifier/ling-notifier.exe'));
+  assert.equal(notifierPath('/app/resources', { platform: 'linux' }), path.join('/app/resources/notifier/ling-notifier'));
 });

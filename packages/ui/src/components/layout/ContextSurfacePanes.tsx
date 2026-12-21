@@ -25,7 +25,7 @@ import { resolveProjectContextId } from '@/lib/projectContextApi';
 import { cn } from '@/lib/utils';
 import { registerBrowserCloser, registerBrowserOpener, registerBrowserTabActivity, registerSleepingBrowserTab, setShownBrowserTab } from '@/lib/browser/controlClient';
 import { AGENT_TAB_IDLE_MS, dropIdleAgentTabs, pickLiveBrowserTabs, touchRecentBrowserTab } from '@/lib/browser/liveTabs';
-import { subscribeOpenchamberEvents } from '@/lib/openchamberEvents';
+import { subscribeLingEvents } from '@/lib/lingEvents';
 import { useGuestsStore } from '@/lib/guests/store';
 import { guestHasSharedSurface, guestSurfaceDocking, type GuestSurfaceDocking } from '@/lib/guests/surfaces';
 import { isPluginContextPanelMode, pluginIdFromMode } from '@/lib/surfaces/modes';
@@ -46,7 +46,7 @@ import { EditorTreeColumn } from './EditorTreeColumn';
 import { SidebarFilesTree } from './SidebarFilesTree';
 import { startZoneDragGesture } from './zoneDrag';
 import { ZoneSurfaceDragContext } from './zoneSurfaceDragContext';
-import { useZoneHostsStore } from './zoneHosts';
+import { setFileTabsHost, setTreeActionsHost, useZoneHostsStore } from './zoneHosts';
 import { useRightSlotStore } from './rightSlot';
 import { useOpenUntilSettled, useOpenWhenSettled } from '@/hooks/useOpenUntilSettled';
 import { useClosingZoneTab } from './useClosingZoneTab';
@@ -185,13 +185,13 @@ export const ContextSurfacePanes: React.FC = () => {
     closeContextPanelTab(directory, tabId);
     return true;
   }), [closeContextPanelTab]);
-  React.useEffect(() => subscribeOpenchamberEvents((event) => {
+  React.useEffect(() => subscribeLingEvents((event) => {
     if (event.type !== 'file-open-request') return;
     const directory = event.directory ?? effectiveDirectory;
     if (!directory) return;
     openContextFile(directory, event.path);
   }), [effectiveDirectory, openContextFile]);
-  React.useEffect(() => subscribeOpenchamberEvents((event) => {
+  React.useEffect(() => subscribeLingEvents((event) => {
     if (event.type !== 'plan-open-request') return;
     if (event.nodePlan && event.sessionId && event.directory) {
       useViewedNodePlan.setState({ plan: { ...event.nodePlan, directory: event.directory, sessionId: event.sessionId, title: event.title } });
@@ -364,7 +364,7 @@ export const ContextSurfacePanes: React.FC = () => {
     return { loadedBrowserTabs: loaded, sleepingBrowserTabs: sleeping };
   }, [contextPanelByDirectory, directoryKey, liveBrowserTabLimit, recentBrowserTabs, recordingPanels, visibleBrowserTabId]);
   React.useEffect(() => {
-    if (!window.__OPENCHAMBER_ELECTRON__) return;
+    if (!window.__LING_ELECTRON__) return;
     const unregister = sleepingBrowserTabs.map((tab) => registerSleepingBrowserTab({
       tabId: tab.id,
       directory: tab.directory,
@@ -430,14 +430,29 @@ export const ContextSurfacePanes: React.FC = () => {
           interactive={interactive[fileZone.zone]}
           isOpen={fileZone.isOpen}
           hidden={contentHidden(fileZone.zone)}
-          className={cn('absolute inset-0 flex', fileTreeSide === 'left' && 'flex-row-reverse', isFileTabActive ? 'flex' : 'hidden')}
+          className={cn(
+            'absolute inset-0',
+            !contextEditorTreeVisible && !showsEditor ? 'flex-col-reverse' : fileTreeSide === 'left' && 'flex-row-reverse',
+            isFileTabActive ? 'flex' : 'hidden',
+          )}
         >
           {spacePreparing || folderGonePane ? (
             <div className="h-full min-w-0 flex-1">{folderGonePane ?? <SpacePreparing />}</div>
           ) : hasOpenEditorFile || !contextEditorTreeVisible ? (
-            <div className={cn('h-full min-w-0 flex-1', hasOpenEditorFile && !showsEditor && 'hidden')}>
+            <div className={cn('min-h-0 min-w-0 flex-1', hasOpenEditorFile && !showsEditor && 'hidden')}>
               {hasOpenEditorFile ? (
-                paneReady('file') ? <React.Suspense fallback={null}><FilesView visible={!contentHidden(fileZone.zone) && isFileTabActive && showsEditor} onCloseFile={handleCloseEditorFile} /></React.Suspense> : null
+                paneReady('file') ? (
+                  <React.Suspense fallback={null}>
+                    <FilesView
+                      visible={!contentHidden(fileZone.zone) && isFileTabActive && showsEditor}
+                      onCloseFile={handleCloseEditorFile}
+                      fileTabs={<div ref={setFileTabsHost} className="flex h-9 min-w-0 flex-1" />}
+                      treeActions={!contextEditorTreeVisible && (
+                        <div ref={setTreeActionsHost} className={cn('flex shrink-0', fileTreeSide === 'left' ? 'order-first me-2' : 'ms-2')} />
+                      )}
+                    />
+                  </React.Suspense>
+                ) : null
               ) : (
                 <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
                   <Icon name="file-code" className="h-12 w-12 text-muted-foreground/50" />
@@ -448,7 +463,7 @@ export const ContextSurfacePanes: React.FC = () => {
             </div>
           ) : null}
           {spacePreparing || folderGonePane ? null : (
-            <EditorTreeColumn visible={contextEditorTreeVisible} fill={!showsEditor} stretch={fileZone.zone === 'bottom'} side={fileTreeSide}>
+            <EditorTreeColumn visible={contextEditorTreeVisible} fill={!showsEditor} stretch={!showsEditor || fileZone.zone === 'bottom'} side={fileTreeSide}>
               {paneReady('file') ? <SidebarFilesTree visible={contextEditorTreeVisible && fileZone.isOpen && isFileTabActive} /> : null}
             </EditorTreeColumn>
           )}

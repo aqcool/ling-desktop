@@ -5,7 +5,7 @@ description: Połącz dostawców AI, wybierz modele i skonfiguruj agentów.
 
 # Dostawcy, modele i agenci
 
-Zanim OpenChamber cokolwiek zrobi, potrzebuje co najmniej jednego połączonego dostawcy AI. Ta strona opisuje łączenie dostawcy, wybór modelu i dostosowywanie agentów.
+Zanim ling cokolwiek zrobi, potrzebuje co najmniej jednego połączonego dostawcy AI. Ta strona opisuje łączenie dostawcy, wybór modelu i dostosowywanie agentów.
 
 ## Połącz dostawcę
 
@@ -13,7 +13,7 @@ Zanim OpenChamber cokolwiek zrobi, potrzebuje co najmniej jednego połączonego 
 2. Otwórz **Połącz dostawcę** i wybierz dostawcę, który nie jest jeszcze połączony, albo wybierz **Niestandardowy dostawca** dla endpointu zgodnego z OpenAI.
 3. Zaloguj się na jeden z dwóch sposobów, zależnie od dostawcy:
    - **Klucz API** — wklej swój klucz i zapisz.
-   - **Logowanie (device flow)** — OpenChamber pokazuje link i krótki kod. Otwórz link, wpisz kod i zatwierdź. OpenChamber sam dokończy łączenie.
+   - **Logowanie (device flow)** — ling pokazuje link i krótki kod. Otwórz link, wpisz kod i zatwierdź. ling sam dokończy łączenie.
 
 ### Dostawcy niestandardowi
 
@@ -23,7 +23,7 @@ Dla bramek, uczelnianych LLM-ów, Ollamy, LiteLLM i podobnych API zgodnych z Ope
 2. Wpisz identyfikator dostawcy, nazwę wyświetlaną, bazowy URL (`http://` lub `https://`), klucz API (albo `{env:VAR_NAME}`) i co najmniej jeden identyfikator lub nazwę modelu.
 3. Opcjonalnie podaj poziomy rozumowania modelu (na przykład `low, medium, high`). Każdy poziom pojawia się w wyborze wariantu modelu w czacie, tak samo jak dla wbudowanych dostawców.
 4. Opcjonalnie dodaj nagłówki żądań. Dla bramki, która wymaga wzajemnego TLS, dodaj w sekcji **Certyfikat klienta** ścieżki jej certyfikatu klienta i klucza prywatnego (OpenCode 2.3.0 lub nowszy); zaszyfrowany klucz potrzebuje też hasła, najlepiej jako `{env:VAR_NAME}`.
-5. Zapisz — OpenChamber zapisuje blok dostawcy w konfiguracji OpenCode i przechowuje klucz w danych logowania OpenCode (klucze wpisane wprost) albo zapisuje odwołanie `{env:VAR}`.
+5. Zapisz — ling zapisuje blok dostawcy w konfiguracji OpenCode i przechowuje klucz w danych logowania OpenCode (klucze wpisane wprost) albo zapisuje odwołanie `{env:VAR}`.
 6. Aby zmienić istniejącego dostawcę niestandardowego, otwórz go i wybierz **Edytuj**.
 
 Dostawcy niestandardowi potrzebują klucza API albo `{env:VAR_NAME}`, zanim pokażą się jako w pełni połączeni. Bez danych logowania modele mogą się pojawić, ale wywołania w czacie się nie powiodą.
@@ -54,7 +54,7 @@ Agent to nazwana konfiguracja — model, osobowość i to, co wolno mu robić.
 
 ## Gdzie są przechowywane Twoje logowania
 
-Logowania dostawców są przechowywane przez OpenCode, a nie OpenChamber, więc są współdzielone z OpenCode CLI. Jeśli ustawisz tego samego dostawcę w więcej niż jednym miejscu, wygrywa ustawienie najbardziej szczegółowe: ustawienie dla projektu nadpisuje Twoje osobiste.
+Logowania dostawców są przechowywane przez OpenCode, a nie ling, więc są współdzielone z OpenCode CLI. Jeśli ustawisz tego samego dostawcę w więcej niż jednym miejscu, wygrywa ustawienie najbardziej szczegółowe: ustawienie dla projektu nadpisuje Twoje osobiste.
 
 ## Powiązane
 

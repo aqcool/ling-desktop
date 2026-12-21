@@ -2,7 +2,7 @@ import { createVSCodeAPIs } from './api';
 import { createRemovalTombstones } from './inlineCommentRemovals';
 import { needsComposerDraft, resolveCommentTarget, type InlineCommentRecord } from './inlineCommentTarget';
 import { findNotificationReply, observeTurnReply, prepareNotificationLastMessage, resolveReplyTarget, resolvesNotificationReply, terminalNotificationOf } from './notificationMessage';
-import { findMessagePageItem } from '@openchamber/ui/lib/opencode/messagePaging';
+import { findMessagePageItem } from '@ling/ui/lib/opencode/messagePaging';
 import { BridgeRequestError, bridgeRequestErrorResponse, onCommand, onHostMessage, onThemeChange, postBridgeNotification, proxyApiRequest, proxySessionMessageRequest, sendBridgeMessage, sendBridgeMessageWithOptions, startSseProxy, stopSseProxy } from './api/bridge';
 import { vscodeStreamPerfCount, vscodeStreamPerfMeasure, vscodeStreamPerfObserve } from './api/streamPerf';
 import { quotaGiftResetBridgePayload } from './quotaGiftResetRequest';
@@ -10,22 +10,22 @@ import { sessionBridgeRoute } from './sessionBridgeRoute';
 import { extractBodyBase64, extractBodyText, extractJsonBody, hasInitBody } from './requestBodyTransport';
 import { skillRequest } from './skillRequest';
 import { emitVSCodeTheme, startVSCodeThemeBootstrap } from './vscodeThemeBootstrap';
-import type { RuntimeAPIs } from '@openchamber/ui/lib/api/types';
-import { opencodeClient } from '@openchamber/ui/lib/opencode/client';
-import { sanitizeHeadersForBrowser } from '@openchamber/ui/lib/runtime-fetch';
-import type { VSCodeThemeKind, VSCodeThemePayload } from '@openchamber/ui/lib/theme/vscode/adapter';
-import { formatMessage, getBootstrapMessages, readStoredLocaleForBootstrap, useI18nStore, type I18nKey } from '@openchamber/ui/lib/i18n';
+import type { RuntimeAPIs } from '@ling/ui/lib/api/types';
+import { opencodeClient } from '@ling/ui/lib/opencode/client';
+import { sanitizeHeadersForBrowser } from '@ling/ui/lib/runtime-fetch';
+import type { VSCodeThemeKind, VSCodeThemePayload } from '@ling/ui/lib/theme/vscode/adapter';
+import { formatMessage, getBootstrapMessages, readStoredLocaleForBootstrap, useI18nStore, type I18nKey } from '@ling/ui/lib/i18n';
 import type { VSCodeActiveEditorFile } from '@/sync/input-store';
-import { usePermissionStore } from '@openchamber/ui/stores/permissionStore';
-import { permissionPolicyWireSchema, policySnapshotFromWire } from '@openchamber/ui/stores/utils/permissionAutoAccept';
-import { processVSCodePermissionAutoAccept } from '@openchamber/ui/sync/vscode-permission-auto-accept';
-import type { AssistantMessage } from '@openchamber/ui/lib/opencode/model';
-import { syncEventSessionID, type SyncEvent } from '@openchamber/ui/lib/opencode/events';
-import { focusChatInput } from '@openchamber/ui/components/chat/composer/editor/dom';
-import { vscodeSettingsNavigationSchema } from '@openchamber/ui/lib/settings/vscodeNavigation';
-import { applyVSCodeSettingsNavigation } from '@openchamber/ui/apps/vscodeSettingsNavigation';
-import type { VSCodeSessionDraft } from '@openchamber/ui/lib/vscodeSessionEditorState';
-import { workDraftComposerKey } from '@openchamber/ui/lib/chatDraftPersistence';
+import { usePermissionStore } from '@ling/ui/stores/permissionStore';
+import { permissionPolicyWireSchema, policySnapshotFromWire } from '@ling/ui/stores/utils/permissionAutoAccept';
+import { processVSCodePermissionAutoAccept } from '@ling/ui/sync/vscode-permission-auto-accept';
+import type { AssistantMessage } from '@ling/ui/lib/opencode/model';
+import { syncEventSessionID, type SyncEvent } from '@ling/ui/lib/opencode/events';
+import { focusChatInput } from '@ling/ui/components/chat/composer/editor/dom';
+import { vscodeSettingsNavigationSchema } from '@ling/ui/lib/settings/vscodeNavigation';
+import { applyVSCodeSettingsNavigation } from '@ling/ui/apps/vscodeSettingsNavigation';
+import type { VSCodeSessionDraft } from '@ling/ui/lib/vscodeSessionEditorState';
+import { workDraftComposerKey } from '@ling/ui/lib/chatDraftPersistence';
 import { registerSessionNavigation } from './sessionNavigationBridge';
 import { BRIDGE_JSON_PUT_ROUTES } from './bridgeJsonPutRoutes';
 import { handleProviderBridgeRequest } from './providerBridgeRoutes';
@@ -37,11 +37,11 @@ import { parsePluginRegistrySpecs } from './pluginRegistrySpecs';
 
 type ConnectionStatus = 'connecting' | 'connected' | 'error' | 'disconnected';
 
-declare const __OPENCHAMBER_WEBVIEW_BUILD_TIME__: string;
+declare const __LING_WEBVIEW_BUILD_TIME__: string;
 
 declare global {
   interface Window {
-    __OPENCHAMBER_RUNTIME_APIS__?: RuntimeAPIs;
+    __LING_RUNTIME_APIS__?: RuntimeAPIs;
     __VSCODE_CONFIG__?: {
       apiUrl?: string;
       workspaceFolder: string;
@@ -59,25 +59,25 @@ declare global {
       initialDraft?: VSCodeSessionDraft;
       editorDraftId?: string;
     };
-    __OPENCHAMBER_VSCODE_THEME__?: VSCodeThemePayload['theme'];
-    __OPENCHAMBER_VSCODE_SHIKI_THEMES__?: { light?: Record<string, unknown>; dark?: Record<string, unknown> } | null;
-    __OPENCHAMBER_CONNECTION__?: { status: ConnectionStatus; error?: string; cliAvailable?: boolean };
-    __OPENCHAMBER_HOME__?: string;
+    __LING_VSCODE_THEME__?: VSCodeThemePayload['theme'];
+    __LING_VSCODE_SHIKI_THEMES__?: { light?: Record<string, unknown>; dark?: Record<string, unknown> } | null;
+    __LING_CONNECTION__?: { status: ConnectionStatus; error?: string; cliAvailable?: boolean };
+    __LING_HOME__?: string;
   }
 }
 
-console.log('[OpenChamber] VS Code webview starting...');
-console.log('[OpenChamber] VS Code webview build:', __OPENCHAMBER_WEBVIEW_BUILD_TIME__);
-console.log('[OpenChamber] Config:', window.__VSCODE_CONFIG__);
+console.log('[Ling] VS Code webview starting...');
+console.log('[Ling] VS Code webview build:', __LING_WEBVIEW_BUILD_TIME__);
+console.log('[Ling] Config:', window.__VSCODE_CONFIG__);
 try {
-  if (window.localStorage.getItem('openchamber_stream_debug') === '1') {
-    console.log('[OpenChamber] Debug: openchamber_stream_debug=1');
+  if (window.localStorage.getItem('ling_stream_debug') === '1') {
+    console.log('[Ling] Debug: ling_stream_debug=1');
   }
 } catch {
   // ignore
 }
 
-window.__OPENCHAMBER_RUNTIME_APIS__ = createVSCodeAPIs();
+window.__LING_RUNTIME_APIS__ = createVSCodeAPIs();
 
 const reportSettingsShortcutFocus = () => {
   postBridgeNotification('webview:settings-focus', { focused: document.hasFocus() });
@@ -93,7 +93,7 @@ const bootstrapMessages = getBootstrapMessages(bootstrapLocale);
 const bootstrapConnectionStatus = () => {
   const initialStatus = (window.__VSCODE_CONFIG__?.connectionStatus as ConnectionStatus | undefined) || 'connecting';
   const cliAvailable = window.__VSCODE_CONFIG__?.cliAvailable ?? true;
-  window.__OPENCHAMBER_CONNECTION__ = { status: initialStatus, cliAvailable };
+  window.__LING_CONNECTION__ = { status: initialStatus, cliAvailable };
 };
 
 bootstrapConnectionStatus();
@@ -103,15 +103,15 @@ const handleConnectionMessage = (event: MessageEvent) => {
   if (msg?.type === 'connectionStatus') {
     const payload: ConnectionStatus = msg.status;
     const error: string | undefined = msg.error;
-    const previous = window.__OPENCHAMBER_CONNECTION__;
+    const previous = window.__LING_CONNECTION__;
     if (previous?.status === payload && previous.error === error) return;
-    window.__OPENCHAMBER_CONNECTION__ = { status: payload, error, cliAvailable: previous?.cliAvailable ?? true };
-    window.dispatchEvent(new CustomEvent('openchamber:connection-status', { detail: { status: payload, error } }));
+    window.__LING_CONNECTION__ = { status: payload, error, cliAvailable: previous?.cliAvailable ?? true };
+    window.dispatchEvent(new CustomEvent('ling:connection-status', { detail: { status: payload, error } }));
   }
 };
 
 onHostMessage(handleConnectionMessage);
-window.addEventListener('openchamber:connection-status', () => {
+window.addEventListener('ling:connection-status', () => {
   maybeHideLoadingOverlay();
 });
 
@@ -168,7 +168,7 @@ const waitForUiMount = (timeoutMs = 8000): Promise<boolean> => {
 let uiMounted = false;
 
 const maybeHideLoadingOverlay = () => {
-  const connectionStatus = window.__OPENCHAMBER_CONNECTION__?.status ?? 'connecting';
+  const connectionStatus = window.__LING_CONNECTION__?.status ?? 'connecting';
 
   if (!uiMounted) {
     return;
@@ -180,7 +180,7 @@ const maybeHideLoadingOverlay = () => {
   }
 
   if (connectionStatus === 'error') {
-    const error = window.__OPENCHAMBER_CONNECTION__?.error;
+    const error = window.__LING_CONNECTION__?.error;
     setLoadingStatusText(error || bootstrapMessages.connectionError, 'error');
     fadeOutLoadingScreen();
     return;
@@ -218,9 +218,9 @@ onThemeChange((payload) => {
   }
 
   if (typeof payload === 'object' && payload?.shikiThemes !== undefined) {
-    window.__OPENCHAMBER_VSCODE_SHIKI_THEMES__ = payload.shikiThemes;
+    window.__LING_VSCODE_SHIKI_THEMES__ = payload.shikiThemes;
     window.dispatchEvent(
-      new CustomEvent('openchamber:vscode-shiki-themes', {
+      new CustomEvent('ling:vscode-shiki-themes', {
         detail: { shikiThemes: payload.shikiThemes },
       }),
     );
@@ -243,7 +243,7 @@ if (workspaceFolder) {
   };
 
   const normalizedWorkspaceFolder = normalizeWorkspacePath(workspaceFolder);
-  window.__OPENCHAMBER_HOME__ = normalizedWorkspaceFolder;
+  window.__LING_HOME__ = normalizedWorkspaceFolder;
   try {
     window.localStorage.setItem('lastDirectory', normalizedWorkspaceFolder);
     window.localStorage.setItem('homeDirectory', normalizedWorkspaceFolder);
@@ -390,7 +390,7 @@ const handleLocalApiRequest = async (input: RequestInfo | URL, url: URL, init: R
     return unsupportedWebRouteResponse('Theme import and management');
   }
 
-  if (normalizedPathname.startsWith('/api/openchamber/tunnel/')) {
+  if (normalizedPathname.startsWith('/api/ling/tunnel/')) {
     return unsupportedWebRouteResponse('Remote tunnel settings');
   }
 
@@ -580,9 +580,9 @@ const handleLocalApiRequest = async (input: RequestInfo | URL, url: URL, init: R
   }
 
   if (pathname === '/health') {
-    const connectionStatus = window.__OPENCHAMBER_CONNECTION__?.status;
+    const connectionStatus = window.__LING_CONNECTION__?.status;
     const isReady = connectionStatus === 'connected';
-    const cliAvailable = window.__OPENCHAMBER_CONNECTION__?.cliAvailable ?? true;
+    const cliAvailable = window.__LING_CONNECTION__?.cliAvailable ?? true;
     return new Response(JSON.stringify({ 
       status: isReady ? 'ok' : 'connecting', 
       isOpenCodeReady: isReady,
@@ -1050,12 +1050,12 @@ const handleLocalApiRequest = async (input: RequestInfo | URL, url: URL, init: R
     }
   }
 
-  if (pathname.startsWith('/api/openchamber/models-metadata')) {
+  if (pathname.startsWith('/api/ling/models-metadata')) {
     try {
       const data = await sendBridgeMessage('api:models/metadata');
       return new Response(JSON.stringify(data), { status: 200, headers: { 'Content-Type': 'application/json' } });
     } catch (error) {
-      console.warn('[OpenChamber] Failed to fetch models metadata via bridge, returning empty set:', error);
+      console.warn('[Ling] Failed to fetch models metadata via bridge, returning empty set:', error);
       return new Response(JSON.stringify({}), { status: 200, headers: { 'Content-Type': 'application/json' } });
     }
   }
@@ -1104,9 +1104,9 @@ const handleLocalApiRequest = async (input: RequestInfo | URL, url: URL, init: R
     }
   }
 
-  if (pathname === '/api/openchamber/enterprise-policy' && method === 'GET') {
+  if (pathname === '/api/ling/enterprise-policy' && method === 'GET') {
     try {
-      const data = await sendBridgeMessage('api:openchamber:enterprise-policy');
+      const data = await sendBridgeMessage('api:ling:enterprise-policy');
       return new Response(JSON.stringify(data), { status: 200, headers: { 'Content-Type': 'application/json' } });
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
@@ -1123,9 +1123,9 @@ const handleLocalApiRequest = async (input: RequestInfo | URL, url: URL, init: R
     return new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } });
   }
 
-  if (pathname === '/api/openchamber/directory') {
+  if (pathname === '/api/ling/directory') {
     const body = await extractJsonBody(input, init, method);
-    const result = await sendBridgeMessage('api:openchamber/directory', { path: body.path });
+    const result = await sendBridgeMessage('api:ling/directory', { path: body.path });
     return new Response(JSON.stringify(result), { status: 200, headers: { 'Content-Type': 'application/json' } });
   }
 
@@ -1193,9 +1193,9 @@ window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
   const pathname = targetUrl?.pathname || '';
   const normalizedPathname = pathname.replace(/\/{2,}/g, '/');
   if (targetUrl && normalizedPathname === '/health') {
-    const connectionStatus = window.__OPENCHAMBER_CONNECTION__?.status;
+    const connectionStatus = window.__LING_CONNECTION__?.status;
     const isReady = connectionStatus === 'connected';
-    const cliAvailable = window.__OPENCHAMBER_CONNECTION__?.cliAvailable ?? true;
+    const cliAvailable = window.__LING_CONNECTION__?.cliAvailable ?? true;
     return new Response(JSON.stringify({ 
       status: isReady ? 'ok' : 'connecting', 
       isOpenCodeReady: isReady,
@@ -1319,7 +1319,7 @@ window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
       const data = await sendBridgeMessage('api:models/metadata');
       return new Response(JSON.stringify(data), { status: 200, headers: { 'Content-Type': 'application/json' } });
     } catch (error) {
-      console.warn('[OpenChamber] models.dev request failed via bridge, returning empty metadata:', error);
+      console.warn('[Ling] models.dev request failed via bridge, returning empty metadata:', error);
       return new Response(JSON.stringify({}), { status: 200, headers: { 'Content-Type': 'application/json' } });
     }
   }
@@ -1370,7 +1370,7 @@ onCommand('addLineComment', (payload) => {
   const comment = typeof record.comment === 'string' ? record.comment.trim() : '';
 
   if (!relativePath) {
-    console.warn('[openchamber] inline comment arrived without a path; dropping', record);
+    console.warn('[ling] inline comment arrived without a path; dropping', record);
     return;
   }
 
@@ -1397,7 +1397,7 @@ onCommand('addLineComment', (payload) => {
 
     if (!window.__VSCODE_CONFIG__?.editorDraftId && needsComposerDraft(targetSnapshot(), record.openInComposer === true, targetSessionId)) {
       useSessionUIStore.getState().openNewSessionDraft();
-      window.dispatchEvent(new CustomEvent('openchamber:navigate', { detail: { view: 'chat' } }));
+      window.dispatchEvent(new CustomEvent('ling:navigate', { detail: { view: 'chat' } }));
     }
 
     let target = resolveTarget();
@@ -1406,7 +1406,7 @@ onCommand('addLineComment', (payload) => {
       target = resolveTarget();
     }
     if (!target) {
-      console.warn('[openchamber] chat surface never showed the session; dropping inline comment', { relativePath, startLine, targetSessionId });
+      console.warn('[ling] chat surface never showed the session; dropping inline comment', { relativePath, startLine, targetSessionId });
       return;
     }
 
@@ -1557,7 +1557,7 @@ onCommand('createSessionWithPrompt', (payload) => {
         undefined,
         undefined
       ).catch((error: unknown) => {
-        console.error('[OpenChamber] Failed to send prompt:', error);
+        console.error('[Ling] Failed to send prompt:', error);
       });
     } else {
       useInputStore.getState().setPendingInputText(prompt);
@@ -1613,7 +1613,7 @@ onCommand('newSession', (payload) => {
     );
   });
 
-  window.dispatchEvent(new CustomEvent('openchamber:navigate', { detail: { view: 'chat' } }));
+  window.dispatchEvent(new CustomEvent('ling:navigate', { detail: { view: 'chat' } }));
 });
 
 onCommand('showSettings', (payload) => {
@@ -1622,12 +1622,12 @@ onCommand('showSettings', (payload) => {
 });
 
 onCommand('reloadOpenCode', () => {
-  void import('@openchamber/ui/stores/useAgentsStore').then(({ reloadOpenCodeConfiguration }) => {
+  void import('@ling/ui/stores/useAgentsStore').then(({ reloadOpenCodeConfiguration }) => {
     void reloadOpenCodeConfiguration().catch(() => undefined);
   });
 });
 
-const showOpenChamberNotification = (payload: { title: string; body: string; sessionId: string; requireHidden: boolean }, messageId?: string) => {
+const showLingNotification = (payload: { title: string; body: string; sessionId: string; requireHidden: boolean }, messageId?: string) => {
   void sendBridgeMessage('api:notifications:show', { ...payload, messageId }).catch(() => undefined);
 };
 
@@ -1644,7 +1644,7 @@ const ensureNotificationSettingsSynced = async () => {
       .then(({ syncDesktopSettings }) => syncDesktopSettings())
       .catch((error) => {
         notificationSettingsSyncPromise = null;
-        console.warn('[OpenChamber] Failed to sync notification settings:', error);
+        console.warn('[Ling] Failed to sync notification settings:', error);
       });
   }
   await notificationSettingsSyncPromise;
@@ -1737,7 +1737,7 @@ const buildNotificationVariables = (
   };
 };
 
-window.addEventListener('openchamber:vscode-notification-event', (event) => {
+window.addEventListener('ling:vscode-notification-event', (event) => {
   const detail = (event as CustomEvent<{ directory?: string; payload?: SyncEvent }>).detail;
   const syncEvent = detail?.payload;
   if (!syncEvent || typeof syncEvent !== 'object' || typeof syncEvent.type !== 'string') {
@@ -1784,7 +1784,7 @@ window.addEventListener('openchamber:vscode-notification-event', (event) => {
       const template = getNotificationTemplate(settings, templateKey);
       const title = resolveTemplate(template.title, variables) || resolveTemplate(defaults.title, variables);
       const body = resolveTemplate(template.message, variables);
-      showOpenChamberNotification({
+      showLingNotification({
         title,
         body: shouldApplyTemplateMessage(template.message, body, variables) ? body : resolveTemplate(defaults.message, variables),
         sessionId,
@@ -1805,7 +1805,7 @@ window.addEventListener('openchamber:vscode-notification-event', (event) => {
       const template = getNotificationTemplate(settings, 'error');
       const title = resolveTemplate(template.title, variables) || resolveTemplate(defaults.title, variables);
       const body = resolveTemplate(template.message, variables);
-      showOpenChamberNotification({
+      showLingNotification({
         title,
         body: shouldApplyTemplateMessage(template.message, body, variables) ? body : notificationText('notifications.error.bodyFallback'),
         sessionId,
@@ -1822,7 +1822,7 @@ window.addEventListener('openchamber:vscode-notification-event', (event) => {
       const template = getNotificationTemplate(settings, 'question');
       const title = resolveTemplate(template.title, questionVariables) || header || resolveTemplate(defaults.title, questionVariables);
       const body = resolveTemplate(template.message, questionVariables);
-      showOpenChamberNotification({
+      showLingNotification({
         title,
         body: shouldApplyTemplateMessage(template.message, body, questionVariables) ? body : notificationText('notifications.question.bodyFallback'),
         sessionId,
@@ -1845,7 +1845,7 @@ window.addEventListener('openchamber:vscode-notification-event', (event) => {
       const template = getNotificationTemplate(settings, 'question', defaults);
       const title = resolveTemplate(template.title, permissionVariables) || resolveTemplate(defaults.title, permissionVariables);
       const body = resolveTemplate(template.message, permissionVariables);
-      showOpenChamberNotification({
+      showLingNotification({
         title,
         body: shouldApplyTemplateMessage(template.message, body, permissionVariables) ? body : fallbackMessage,
         sessionId,
@@ -1856,7 +1856,7 @@ window.addEventListener('openchamber:vscode-notification-event', (event) => {
 });
 
 onCommand('settingsSynced', () => {
-  import('@openchamber/ui/lib/persistence').then(({ invalidateSettingsCache, syncDesktopSettings }) => {
+  import('@ling/ui/lib/persistence').then(({ invalidateSettingsCache, syncDesktopSettings }) => {
     invalidateSettingsCache();
     void syncDesktopSettings({ adoptTheme: false });
   });
@@ -1874,15 +1874,15 @@ onCommand('activeEditorFile', (payload) => {
   });
 });
 
-import('@openchamber/ui/apps/renderVSCodeApp')
+import('@ling/ui/apps/renderVSCodeApp')
   .then(async ({ renderVSCodeApp }) => {
-    renderVSCodeApp(window.__OPENCHAMBER_RUNTIME_APIS__ ?? createVSCodeAPIs());
+    renderVSCodeApp(window.__LING_RUNTIME_APIS__ ?? createVSCodeAPIs());
     await waitForUiMount();
     uiMounted = true;
     maybeHideLoadingOverlay();
   })
   .catch((error) => {
-    console.error('[OpenChamber] Failed to bootstrap UI:', error);
+    console.error('[Ling] Failed to bootstrap UI:', error);
     uiMounted = true;
     fadeOutLoadingScreen();
   });

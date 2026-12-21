@@ -4,7 +4,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { Window } from 'happy-dom';
 
 import { I18nProvider } from '@/lib/i18n';
-import { dispatchToolViewEvent } from '@/lib/openchamberEvents';
+import { dispatchToolViewEvent } from '@/lib/lingEvents';
 
 import { useMachineGuestFrame } from './useMachineGuestFrame';
 
@@ -60,12 +60,12 @@ afterEach(async () => {
 const emit = (type: string, properties: { nodeId?: string; guestId: string }) => dispatchToolViewEvent({ type, properties: { topic: 'saved', data: { id: 7 }, ...properties } });
 
 test('a service event reaches only the panel of its machine and extension', () => {
-  emit('openchamber:guest-service-event', { guestId: 'tasks' });
-  emit('openchamber:node-guest-service-event', { guestId: 'tasks' });
-  emit('openchamber:node-guest-service-event', { nodeId: 'ffffffffffff', guestId: 'tasks' });
-  emit('openchamber:node-guest-service-event', { nodeId: NODE, guestId: 'board' });
+  emit('ling:guest-service-event', { guestId: 'tasks' });
+  emit('ling:node-guest-service-event', { guestId: 'tasks' });
+  emit('ling:node-guest-service-event', { nodeId: 'ffffffffffff', guestId: 'tasks' });
+  emit('ling:node-guest-service-event', { nodeId: NODE, guestId: 'board' });
   expect(posted).toEqual([]);
-  emit('openchamber:node-guest-service-event', { nodeId: NODE, guestId: 'tasks' });
+  emit('ling:node-guest-service-event', { nodeId: NODE, guestId: 'tasks' });
   expect(posted).toEqual([{ ...ENVELOPE, type: 'service-event', payload: { topic: 'saved', data: { id: 7 } } }]);
 });
 

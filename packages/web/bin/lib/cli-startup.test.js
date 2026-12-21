@@ -25,8 +25,8 @@ const join = (...parts) => path.join(...parts);
 
 describe('stablePnpmEntrypoint', () => {
   const globalModules = join('/home/me', '.local', 'share', 'pnpm', 'global', '5', 'node_modules');
-  const storeEntry = join(globalModules, '.pnpm', '@openchamber+web@2.1.0', 'node_modules', '@openchamber', 'web', 'bin', 'cli.js');
-  const stableEntry = join(globalModules, '@openchamber', 'web', 'bin', 'cli.js');
+  const storeEntry = join(globalModules, '.pnpm', '@ling+web@2.1.0', 'node_modules', '@ling', 'web', 'bin', 'cli.js');
+  const stableEntry = join(globalModules, '@ling', 'web', 'bin', 'cli.js');
 
   it('maps a pnpm store path to the version-independent link', () => {
     expect(stablePnpmEntrypoint(storeEntry, (candidate) => candidate === stableEntry)).toBe(stableEntry);
@@ -37,7 +37,7 @@ describe('stablePnpmEntrypoint', () => {
   });
 
   it('leaves npm installs alone', () => {
-    const npmEntry = join('/usr/local/lib', 'node_modules', '@openchamber', 'web', 'bin', 'cli.js');
+    const npmEntry = join('/usr/local/lib', 'node_modules', '@ling', 'web', 'bin', 'cli.js');
     expect(stablePnpmEntrypoint(npmEntry, () => true)).toBeNull();
   });
 });
@@ -65,9 +65,9 @@ describe('buildSystemdUserService', () => {
   });
 
   it('starts a pnpm 11+ global install through the link that survives updates', () => {
-    const pnpmHome = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-pnpm-'));
+    const pnpmHome = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-pnpm-'));
     const globalDir = join(pnpmHome, 'global', 'v11');
-    const packageEntry = join('node_modules', '@openchamber', 'web', 'bin', 'cli.js');
+    const packageEntry = join('node_modules', '@ling', 'web', 'bin', 'cli.js');
     const previousEntry = process.argv[1];
     try {
       fs.mkdirSync(path.dirname(join(globalDir, '3e0-install', packageEntry)), { recursive: true });
@@ -104,7 +104,7 @@ describe('parseLaunchdJobPid', () => {
     const output = [
       '{',
       '\t"LimitLoadToSessionType" = "Aqua";',
-      '\t"Label" = "dev.openchamber.web";',
+      '\t"Label" = "com.aqcool.ling.web";',
       '\t"PID" = 4242;',
       '}',
     ].join('\n');
@@ -114,7 +114,7 @@ describe('parseLaunchdJobPid', () => {
   it('reports no pid while launchd is not running the job', () => {
     const output = [
       '{',
-      '\t"Label" = "dev.openchamber.web";',
+      '\t"Label" = "com.aqcool.ling.web";',
       '\t"LastExitStatus" = 0;',
       '}',
     ].join('\n');
@@ -187,7 +187,7 @@ describe('findStartupServiceInstance', () => {
     it('fails when the task cannot be read', () => {
       expect(() => find([foreground], () => {
         throw new Error('Access is denied');
-      })).toThrow(/Access is denied.*openchamber startup disable/);
+      })).toThrow(/Access is denied.*ling startup disable/);
     });
 
     it.each([
@@ -363,7 +363,7 @@ describe('startup.env snapshot', () => {
   const linuxConfig = {
     OPENAI_API_KEY: 'test-provider-value',
     OPENCODE_HOST: 'http://localhost:4095',
-    OPENCHAMBER_LAN_URL: 'http://localhost:3002',
+    LING_LAN_URL: 'http://localhost:3002',
     SSH_AUTH_SOCK: '/run/user/1000/ssh-agent.sock',
     LANG: 'C.UTF-8',
     LC_CTYPE: 'C',
@@ -378,13 +378,13 @@ describe('startup.env snapshot', () => {
     { platform: 'linux', drop: linuxSession, keep: linuxConfig },
     { platform: 'win32', drop: {}, keep: { DISPLAY: linuxSession.DISPLAY } },
   ])('saves the service environment for $platform', ({ platform, drop, keep }) => {
-    const home = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-startup-'));
+    const home = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-startup-'));
     const dataDir = path.join(home, 'data');
     const originalPlatform = Object.getOwnPropertyDescriptor(process, 'platform');
     const inheritedEnv = process.env;
     try {
       Object.defineProperty(process, 'platform', { configurable: true, value: platform });
-      process.env = { PATH: home, OPENCHAMBER_DATA_DIR: dataDir, OPENCODE_BINARY: process.execPath, ...drop, ...keep };
+      process.env = { PATH: home, LING_DATA_DIR: dataDir, OPENCODE_BINARY: process.execPath, ...drop, ...keep };
       vi.spyOn(os, 'homedir').mockReturnValue(home);
       const manager = vi.spyOn(childProcess, 'spawnSync').mockReturnValue({ status: 0, stdout: '', stderr: '' });
       syncBuiltinESMExports();
@@ -406,16 +406,16 @@ describe('startup.env snapshot', () => {
 
 describe('macOS startup service', () => {
   it('leaves the enabling shell\'s PATH out of the service environment', () => {
-    const home = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-startup-'));
+    const home = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-startup-'));
     const platform = Object.getOwnPropertyDescriptor(process, 'platform');
-    const previous = { PATH: process.env.PATH, OPENCHAMBER_DATA_DIR: process.env.OPENCHAMBER_DATA_DIR };
-    const plistPath = path.join(home, 'Library', 'LaunchAgents', 'dev.openchamber.web.plist');
+    const previous = { PATH: process.env.PATH, LING_DATA_DIR: process.env.LING_DATA_DIR };
+    const plistPath = path.join(home, 'Library', 'LaunchAgents', 'com.aqcool.ling.web.plist');
     const writeFileSync = fs.writeFileSync;
     const stopBeforeLaunchctl = new Error('Stop before activating launchd');
 
     try {
       Object.defineProperty(process, 'platform', { configurable: true, value: 'darwin' });
-      process.env.OPENCHAMBER_DATA_DIR = path.join(home, '.config', 'openchamber');
+      process.env.LING_DATA_DIR = path.join(home, '.config', 'ling');
       process.env.PATH = `/old/toolchain/bin${path.delimiter}${previous.PATH ?? ''}`;
       vi.spyOn(os, 'homedir').mockReturnValue(home);
       vi.spyOn(fs, 'writeFileSync').mockImplementation((file, ...args) => {
@@ -425,7 +425,7 @@ describe('macOS startup service', () => {
 
       expect(() => enableStartupService({})).toThrow(stopBeforeLaunchctl);
       const plist = fs.readFileSync(plistPath, 'utf8');
-      expect(plist).toContain('<key>OPENCHAMBER_DATA_DIR</key>');
+      expect(plist).toContain('<key>LING_DATA_DIR</key>');
       expect(plist).not.toContain('<key>PATH</key>');
       expect(plist).not.toContain('/old/toolchain/bin');
     } finally {
@@ -440,16 +440,16 @@ describe('macOS startup service', () => {
   });
 
   it('writes a launch agent without background process throttling', () => {
-    const home = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-startup-'));
+    const home = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-startup-'));
     const platform = Object.getOwnPropertyDescriptor(process, 'platform');
-    const previousDataDir = process.env.OPENCHAMBER_DATA_DIR;
-    const plistPath = path.join(home, 'Library', 'LaunchAgents', 'dev.openchamber.web.plist');
+    const previousDataDir = process.env.LING_DATA_DIR;
+    const plistPath = path.join(home, 'Library', 'LaunchAgents', 'com.aqcool.ling.web.plist');
     const writeFileSync = fs.writeFileSync;
     const stopBeforeLaunchctl = new Error('Stop before activating launchd');
 
     try {
       Object.defineProperty(process, 'platform', { configurable: true, value: 'darwin' });
-      process.env.OPENCHAMBER_DATA_DIR = path.join(home, '.config', 'openchamber');
+      process.env.LING_DATA_DIR = path.join(home, '.config', 'ling');
       vi.spyOn(os, 'homedir').mockReturnValue(home);
       vi.spyOn(fs, 'writeFileSync').mockImplementation((file, ...args) => {
         writeFileSync(file, ...args);
@@ -464,31 +464,31 @@ describe('macOS startup service', () => {
     } finally {
       vi.restoreAllMocks();
       Object.defineProperty(process, 'platform', platform);
-      if (previousDataDir === undefined) delete process.env.OPENCHAMBER_DATA_DIR;
-      else process.env.OPENCHAMBER_DATA_DIR = previousDataDir;
+      if (previousDataDir === undefined) delete process.env.LING_DATA_DIR;
+      else process.env.LING_DATA_DIR = previousDataDir;
       fs.rmSync(home, { recursive: true, force: true });
     }
   });
 
-  it('leaves what OpenChamber put into the enabling shell out of the service environment', () => {
-    const home = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-startup-'));
+  it('leaves what Ling put into the enabling shell out of the service environment', () => {
+    const home = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-startup-'));
     const platform = Object.getOwnPropertyDescriptor(process, 'platform');
-    const plistPath = path.join(home, 'Library', 'LaunchAgents', 'dev.openchamber.web.plist');
+    const plistPath = path.join(home, 'Library', 'LaunchAgents', 'com.aqcool.ling.web.plist');
     const writeFileSync = fs.writeFileSync;
     const stopBeforeLaunchctl = new Error('Stop before activating launchd');
     // The shell of a desktop app's terminal, or an agent's: the user's own
     // exports next to what the app and the managed OpenCode set.
     const ours = {
-      OPENCHAMBER_RUNTIME: 'desktop',
-      OPENCHAMBER_SKIP_API_COMPRESSION: 'true',
-      OPENCHAMBER_UI_PASSWORD: 'desktop-password',
+      LING_RUNTIME: 'desktop',
+      LING_SKIP_API_COMPRESSION: 'true',
+      LING_UI_PASSWORD: 'desktop-password',
       OPENCODE_SERVER_PASSWORD: 'managed-password',
     };
     const theirs = {
       DISPLAY: ':7',
       OPENCODE_HOST: 'http://opencode.lan:4096',
       MY_PROVIDER_TOKEN: 'token',
-      OPENCHAMBER_DATA_DIR: path.join(home, '.config', 'openchamber'),
+      LING_DATA_DIR: path.join(home, '.config', 'ling'),
     };
     const touched = [...Object.keys(ours), ...Object.keys(theirs), INJECTED_ENV_KEY];
     const previous = Object.fromEntries(touched.map((key) => [key, process.env[key]]));
@@ -506,7 +506,7 @@ describe('macOS startup service', () => {
 
       expect(() => enableStartupService({ port: 3000, host: '0.0.0.0', uiPassword: 'service-password' })).toThrow(stopBeforeLaunchctl);
       const plist = fs.readFileSync(plistPath, 'utf8');
-      for (const key of ['OPENCHAMBER_RUNTIME', 'OPENCHAMBER_SKIP_API_COMPRESSION', 'OPENCODE_SERVER_PASSWORD', INJECTED_ENV_KEY]) {
+      for (const key of ['LING_RUNTIME', 'LING_SKIP_API_COMPRESSION', 'OPENCODE_SERVER_PASSWORD', INJECTED_ENV_KEY]) {
         expect(plist).not.toContain(`<key>${key}</key>`);
       }
       for (const key of Object.keys(theirs)) {

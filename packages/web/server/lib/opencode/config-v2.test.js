@@ -554,7 +554,7 @@ describe('skill switches', () => {
     expect(kept).toEqual({ experimental: { other: true } });
   });
 
-  it('reads the legacy integration.use deny an older OpenChamber wrote as the same switch', () => {
+  it('reads the legacy integration.use deny an older Ling wrote as the same switch', () => {
     const other = legacyDeny('review');
     const config = { policies: [legacyDeny('deploy'), other] };
     expect(writeSkillDisabled(config, 'deploy', true)).toBe(false);

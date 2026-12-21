@@ -1,4 +1,4 @@
-import { guestFramePolicy } from '@openchamber/sdk';
+import { guestFramePolicy } from '@ling/sdk';
 
 import { inlineRelayHtmlDocument, toDataUrl, type LoadInlineAsset } from '@/lib/relay/inline-document';
 

@@ -30,7 +30,7 @@ import { GitPanelSyncActions } from '@/components/views/git/GitPanelSyncActions'
 import { gitRequestErrorMessage } from '@/components/views/git/gitRequestErrorMessage';
 import { ContributorDestinationDialog } from '@/components/views/git/ContributorDestinationDialog';
 import { useContributorDestinationChooser } from '@/components/views/git/contributorDestination';
-import { RepositoryConfigurationDialog } from '@/components/sections/openchamber/SourceControlBindingSettings';
+import { RepositoryConfigurationDialog } from '@/components/sections/ling/SourceControlBindingSettings';
 import { IdentityDropdown } from '@/components/views/git/GitHeader';
 import { useGitIdentitiesStore } from '@/stores/useGitIdentitiesStore';
 import { applyIdentityToRepository, identityApplicability } from '@/lib/source-control/applyIdentity';
@@ -247,7 +247,7 @@ export const MobileChangesPane: React.FC<MobileChangesPaneProps> = ({ rootDirect
     takenCommitRequests.add(initialCommit);
     setTurnFileRequest(null);
     setNavigation({ ownerKey, mode: 'commit', route: LIST_ROUTE });
-  }, [currentDirectory, initialCommit]);
+  }, [currentDirectory, initialCommit, ownerKey, setNavigation, setTurnFileRequest]);
   const [syncActionIn, setSyncActionIn] = usePerRepository<Exclude<SyncAction, null>>();
   const syncAction = syncActionIn(currentDirectory);
   const commitCelebration = useCommitCelebration();
@@ -336,7 +336,7 @@ export const MobileChangesPane: React.FC<MobileChangesPaneProps> = ({ rootDirect
   React.useEffect(() => {
     if (!requestedPr) return;
     setNavigation({ ownerKey, mode: 'pr', route: LIST_ROUTE });
-  }, [ownerKey, requestedPr]);
+  }, [ownerKey, requestedPr, setNavigation]);
   const prComparison = usePullRequestComparison(currentDirectory || null, currentBranch, binding.contexts[0] ?? null, visible && mode === 'pr' && isGitRepo === true, requestedPr);
   const prChangeRequestTerm = useChangeRequestTerm(prComparison.provider);
   const selectedPr = prComparison.selectedSource;
@@ -457,7 +457,7 @@ export const MobileChangesPane: React.FC<MobileChangesPaneProps> = ({ rootDirect
     setNavigation((current) => current.ownerKey === ownerKey && current.route.type === 'comparison' && current.route.sourceKey !== comparison.key
       ? { ...current, route: LIST_ROUTE }
       : current);
-  }, [comparison.key, ownerKey]);
+  }, [comparison.key, ownerKey, setNavigation]);
 
   const { files: turnFiles, data: turnDiffData } = useMobileTurnFiles(lastTurnDiffs);
 
@@ -527,7 +527,12 @@ export const MobileChangesPane: React.FC<MobileChangesPaneProps> = ({ rootDirect
       showWorkingList();
       if (entry) setNavigation({ ownerKey, mode: 'working', route: { type: 'diff', repository: currentDirectory, path: entry.path, staged: isStagedStatusFile(entry) && !isUnstagedStatusFile(entry) } });
     } else setTurnFileRequest({ ...turnFileRequest, step: 'open' });
-  }, [changeEntries, currentDirectory, currentSessionId, turnDirectory, turnSessionId, git, initialDiff, lastTurnDiffs, mode, nestedRepos, ownerKey, repository.repositoriesKnown, repositoryOptions, rootDirectory, rootIsGitRepo, route.type, selectNestedRepo, showWorkingList, turnDiffSettled, turnFileRequest, visible]);
+  }, [
+    changeEntries, currentDirectory, currentSessionId, turnDirectory, turnSessionId, git, initialDiff,
+    lastTurnDiffs, mode, nestedRepos, ownerKey, repository.repositoriesKnown, repositoryOptions, rootDirectory,
+    rootIsGitRepo, route.type, selectNestedRepo, showWorkingList, turnDiffSettled, turnFileRequest, visible,
+    repositoryDirectories, setNavigation, setTurnFileRequest, turnFileStatusReadRef,
+  ]);
 
   const walkthroughTarget = React.useMemo<WalkthroughTarget | null>(() => {
     if (mode === 'working') return changeEntries.length > 0 ? { source: { kind: 'working-tree', scope: 'all' } } : null;

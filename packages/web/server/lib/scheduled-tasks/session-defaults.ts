@@ -1,8 +1,8 @@
-import { mayBeReloading } from '../openchamber-sessions/catalog-reload.js';
+import { mayBeReloading } from '../ling-sessions/catalog-reload.js';
 import type { ModelInfo, OpenCodeClient } from '@opencode/client';
 import { isAutoModel } from '../routing/defaults.js';
 import { readChatsDefaults } from './chats-scope.js';
-import { OpenChamberControlError, controlErrorFields } from '../openchamber-control/error.js';
+import { LingControlError, controlErrorFields } from '../ling-control/error.js';
 import type { ScheduledTask } from '../projects/contracts.js';
 import { isRecord } from '../shared/object-guards.js';
 import { waitForLocationPlugins } from '../opencode/location-plugins.js';
@@ -53,7 +53,7 @@ export const assertAgentAvailable = async (client: Pick<OpenCodeClient, 'agent' 
   if (!(await waitForLocationPlugins(client))) return;
   const agents = await readAgentList(client);
   if (!agents?.length || listed(agents)) return;
-  throw new OpenChamberControlError(`Agent '${agent}' is not available in this task's project`, 422);
+  throw new LingControlError(`Agent '${agent}' is not available in this task's project`, 422);
 };
 
 export const resolveRunSelection = async (

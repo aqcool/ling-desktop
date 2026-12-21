@@ -2,7 +2,7 @@
 
 ## Ownership
 
-This module owns OpenChamber's own update routes: the update check, release notes, installation and restart, and the models metadata and Zen model list routes registered beside them. Package-manager detection lives in `../package-manager.js`; the release notes source lives in `../changelog`.
+This module owns ling's own update routes: the update check, release notes, installation and restart, and the models metadata and Zen model list routes registered beside them. Package-manager detection lives in `../package-manager.js`; the release notes source lives in `../changelog`.
 
 ## Invariants
 
@@ -15,7 +15,7 @@ This module owns OpenChamber's own update routes: the update check, release note
   `cmd.exe /c` argument so the quoted mark path would break. Starting an install deletes the file, and while it exists
   completion polls (`updateStatus=true`) get 503 `UPDATE_INSTALL_FAILED` with
   the running `currentVersion`, so the update dialog says the update failed
-  and which version still runs. `openchamber update` likewise starts the
+  and which version still runs. `ling update` likewise starts the
   instances it stopped again before it reports the failure.
 - Before the script starts, the server closes through `gracefulShutdown`
   (capped at 15 seconds), which stops the managed OpenCode. A bare
@@ -27,13 +27,13 @@ This module owns OpenChamber's own update routes: the update check, release note
   in enterprise mode both answer it 403 `enterprise_mode` while this
   computer's own window still checks and updates. The hub reaches these routes
   through its `node/update-*` aliases (`../nodes/DOCUMENTATION.md`, *Policy*).
-- Restarted OpenChamber servers receive the existing UI password through the update child's environment because flags appear in process lists and logs. Batch log text escapes command syntax and percent expansion, and restart commands double literal percent characters so cmd preserves them.
+- Restarted ling servers receive the existing UI password through the update child's environment because flags appear in process lists and logs. Batch log text escapes command syntax and percent expansion, and restart commands double literal percent characters so cmd preserves them.
 
 ## Modules
 
-- `packages/web/server/lib/self-update/openchamber-routes.ts`: OpenChamber update and models metadata route registration.
+- `packages/web/server/lib/self-update/ling-routes.ts`: ling update and models metadata route registration.
 
-## Public exports (openchamber-routes.ts)
+## Public exports (ling-routes.ts)
 Browser completion checks use `appType=web&updateStatus=true` to stay on the
 Desktop Host's native updater. A rejected native restart is retained in the
 server process and returned to these polls as `DESKTOP_UPDATE_RESTART_FAILED`;
@@ -47,8 +47,8 @@ its previous version ends the wait as a failed update, so the dialog says which
 version still runs instead of waiting out the deadline; a timed-out check is no
 proof of a restart and does not count.
 
-- `registerOpenChamberRoutes(app, dependencies)`: registers OpenChamber endpoints:
-  - `GET /api/openchamber/update-check`
+- `registerLingRoutes(app, dependencies)`: registers ling endpoints:
+  - `GET /api/ling/update-check`
     - A server installed from npm follows the update channel picked in
       Settings → About (`serverUpdateChannel` in `settings.json`; without a
       pick, Canary for a Canary build and Stable otherwise). On Canary the
@@ -56,12 +56,12 @@ proof of a restart and does not count.
       `.github/workflows/canary.yml`; Stable from a Canary build offers the
       `latest` dist-tag even though it is older, which is the way back. Both
       read npm, since the website API serves only the release; it still gets
-      the check-in. The install route and `openchamber update` read the same
+      the check-in. The install route and `ling update` read the same
       channel through `checkForUpdates`. The desktop app keeps its own
       `desktopUpdateChannel`. The Android app ships only as Canary until it
       has a store release: every Android build, an APK from an earlier release
       included, is offered the newest APK of the `canary` GitHub pre-release, downloaded from the R2 mirror (`downloads.openchamber.dev/desktop/canary/`) once canary.yml put it there. Other app types stay on releases.
-  - `GET /api/openchamber/release-notes?version=&since=`
+  - `GET /api/ling/release-notes?version=&since=`
     - Settings → About shows these. The answer is the releases of `version` as data, `{ releases: [{ version, date, title, intro, groups: [{ key, bullets }] }] }`,
       read from the website API's `/v1/changelog/full`, which keeps the last
       good copy through a GitHub outage, else from `changelog/index.json` on
@@ -70,7 +70,7 @@ proof of a restart and does not count.
       it lists what an update brings, `(since, version]`; otherwise `version`
       alone. An empty list means the changelog has no notes for it; 502 means
       no source could be read, so the page never shows an outage as "no notes".
-  - `POST /api/openchamber/update-install`
+  - `POST /api/ling/update-install`
     - A Linux npm update with a confirmed permission denial answers 409
       `UPDATE_NPM_PERMISSION_DENIED` before clearing the previous status,
       starting an install, or stopping the server. The response carries the
@@ -106,7 +106,7 @@ proof of a restart and does not count.
       channel and dist-tags never decide for a desktop host.
     - Foreground servers running under a systemd unit queue installation in
       a separate transient unit and restart the configured service afterwards.
-      `OPENCHAMBER_SYSTEMD_UNIT` overrides the default `openchamber.service`.
+      `LING_SYSTEMD_UNIT` overrides the default `ling.service`.
       The job goes to the manager that started the server: the user manager when
       systemd set `MANAGERPID` (it does so only for user units), else the system
       manager, which has no user bus to reach (#7429). Only a system unit whose
@@ -118,12 +118,12 @@ proof of a restart and does not count.
       manager's environment, so the route forwards `HOME` and the global-prefix
       variables (`NPM_CONFIG_PREFIX`, `BUN_INSTALL`, `PNPM_HOME`) that pick where
       the server's copy is installed. A system manager that refuses
-      the job for a root unit answers 409 with its error. `openchamber update`
+      the job for a root unit answers 409 with its error. `ling update`
       from a shell still restarts only the user unit (#7429 stays open for it).
     - Foreground servers running under a macOS launchd User LaunchAgent update the
       package and trigger a `launchctl kickstart` (with a `launchctl bootstrap`
-      fallback, as `openchamber startup enable` uses) against
-      `~/Library/LaunchAgents/dev.openchamber.web.plist`. The server counts as the
+      fallback, as `ling startup enable` uses) against
+      `~/Library/LaunchAgents/com.aqcool.ling.web.plist`. The server counts as the
       LaunchAgent only when the plist exists and launchd set `XPC_SERVICE_NAME` to
       its label, so a manual `serve --foreground` keeps the 409.
     - On Windows the install-and-restart script is written to
@@ -140,7 +140,7 @@ proof of a restart and does not count.
       detached child inherits the listening socket and would hold the port
       for the whole batch, so the restart inside it failed with "port already
       in use" and the update ended with no server.
-  - `GET /api/openchamber/models-metadata`
+  - `GET /api/ling/models-metadata`
   - `GET /api/zen/models`
 
 ### Why launch options retain decoded JSON types

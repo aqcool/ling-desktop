@@ -399,9 +399,11 @@ export const OfficeArtifact: React.FC<{
         if (!signal.aborted) setState({ status: 'unreadable' });
       }
     })();
+    // Include edits queued after the workbook opened.
+    const closeAfterEdits = () => work.current.finally(() => book?.close());
     return () => {
       controller.abort();
-      void work.current.finally(() => book?.close());
+      void closeAfterEdits();
     };
   }, [name, path, loadBytes, readPreview, attempt]);
 

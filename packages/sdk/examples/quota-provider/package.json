@@ -1,5 +1,5 @@
 {
-  "name": "@openchamber/example-quota-provider",
+  "name": "@ling/example-quota-provider",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -29,6 +29,6 @@
     }
   },
   "dependencies": {
-    "@openchamber/sdk": "workspace:*"
+    "@ling/sdk": "workspace:*"
   }
 }

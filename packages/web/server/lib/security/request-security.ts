@@ -42,12 +42,12 @@ export const isOpaqueOriginRequest = (req: Pick<SecurityRequest, 'headers'> | nu
   return String(value ?? '').trim() === 'null';
 };
 
-export const allowsLocalDevOrigins = (env: NodeJS.ProcessEnv) => env.OPENCHAMBER_ELECTRON_DEV === '1' || env.OPENCHAMBER_ALLOW_DEV_ORIGINS === '1';
+export const allowsLocalDevOrigins = (env: NodeJS.ProcessEnv) => env.LING_ELECTRON_DEV === '1' || env.LING_ALLOW_DEV_ORIGINS === '1';
 const LOCAL_DEV_ORIGIN_HOSTS = ['localhost', '127.0.0.1', PREVIEW_HOSTNAME].map((host) => host.replace(/\./g, '\\.'));
 const LOCAL_DEV_ORIGIN = new RegExp(`^https?://(${LOCAL_DEV_ORIGIN_HOSTS.join('|')}):\\d+$`);
 export const isLocalDevClientOrigin = (origin: string) => LOCAL_DEV_ORIGIN.test(origin);
 
-const PACKAGED_FRAME_ANCESTORS = ['openchamber-ui://app', 'capacitor://localhost', 'https://localhost'];
+const PACKAGED_FRAME_ANCESTORS = ['ling-ui://app', 'capacitor://localhost', 'https://localhost'];
 const FRAME_ANCESTOR_SOURCE = /^(?:\*|https?:\/\/[a-z0-9.-]+(?::(?:\d{1,5}|\*))?)$/i;
 
 export const buildFrameAncestorsPolicy = ({ allowLocalDevOrigins = false, extra = '' }: FrameAncestorsOptions = {}) => {
@@ -59,9 +59,9 @@ export const buildFrameAncestorsPolicy = ({ allowLocalDevOrigins = false, extra 
   return `frame-ancestors ${sources.join(' ')}`;
 };
 
-const CLIENT_CORS_ORIGINS = ['openchamber-ui://app', 'capacitor://localhost', 'http://localhost', 'https://localhost'];
-const HEADER_REFLECTING_ORIGINS = new Set(['openchamber-ui://app']);
-const CLIENT_CORS_ALLOW_HEADERS = 'Content-Type,Authorization,Accept,X-Requested-With,Cache-Control,X-OpenCode-Directory,X-OpenCode-Directory-Encoding,Ngrok-Skip-Browser-Warning,CF-Access-Client-Id,CF-Access-Client-Secret,X-OpenChamber-Surface,X-OpenChamber-Provider,X-OpenChamber-Model,X-OpenChamber-Part-Shells,X-OpenChamber-Roots-Only,X-OpenChamber-Machine-Head,X-OpenChamber-Settings-Global';
+const CLIENT_CORS_ORIGINS = ['ling-ui://app', 'capacitor://localhost', 'http://localhost', 'https://localhost'];
+const HEADER_REFLECTING_ORIGINS = new Set(['ling-ui://app']);
+const CLIENT_CORS_ALLOW_HEADERS = 'Content-Type,Authorization,Accept,X-Requested-With,Cache-Control,X-OpenCode-Directory,X-OpenCode-Directory-Encoding,Ngrok-Skip-Browser-Warning,CF-Access-Client-Id,CF-Access-Client-Secret,X-Ling-Surface,X-Ling-Provider,X-Ling-Model,X-Ling-Part-Shells,X-Ling-Roots-Only,X-Ling-Machine-Head,X-Ling-Settings-Global';
 // external: https://www.rfc-editor.org/rfc/rfc9110#section-5.6.2 field names are tokens; list separators allow only space or tab around the comma.
 const HTTP_TOKEN = /^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/;
 
@@ -88,7 +88,7 @@ export const resolveClientCorsHeaders = (
     'Access-Control-Allow-Credentials': 'true',
     'Access-Control-Allow-Methods': 'GET,POST,PUT,PATCH,DELETE,OPTIONS',
     'Access-Control-Allow-Headers': reflected ?? CLIENT_CORS_ALLOW_HEADERS,
-    'Access-Control-Expose-Headers': 'content-length,content-encoding,x-next-cursor,x-openchamber-error,x-file-encoding,x-openchamber-file-type',
+    'Access-Control-Expose-Headers': 'content-length,content-encoding,x-next-cursor,x-ling-error,x-file-encoding,x-ling-file-type',
     // external: https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Access-Control-Max-Age Chromium caps the preflight cache lifetime at 2 hours.
     'Access-Control-Max-Age': '7200',
     Vary: 'Origin, Access-Control-Request-Headers',
@@ -107,7 +107,7 @@ export const isPasswordlessSocketOriginAllowed = async (req: SecurityRequest, is
 export const createRequestSecurityRuntime = (deps: RequestSecurityDependencies) => {
   const { readSettingsFromDiskMigrated, allowLocalDevOrigins = false } = deps;
   const packagedClientOrigins = new Set([
-    'openchamber-ui://app',
+    'ling-ui://app',
     'capacitor://localhost',
     'https://localhost',
   ]);

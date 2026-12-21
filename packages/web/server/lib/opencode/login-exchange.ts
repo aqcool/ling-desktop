@@ -95,7 +95,7 @@ export function exchangedLoginOf(login: LoginExchangeInput, answer: z.infer<type
   return { ...value, metadata: accountID ? { ...login.metadata, accountID } : login.metadata };
 }
 
-export function createLoginExchange({ fetch = globalThis.fetch, now = Date.now, userAgent = 'OpenChamber' }: LoginExchangeOptions = {}): LoginExchange {
+export function createLoginExchange({ fetch = globalThis.fetch, now = Date.now, userAgent = 'Ling' }: LoginExchangeOptions = {}): LoginExchange {
   return async (login: LoginExchangeInput) => {
     const request = exchangeRequestOf(login);
     if (!request) throw new Error(`The ${login.methodID} login cannot be renewed by ling`);

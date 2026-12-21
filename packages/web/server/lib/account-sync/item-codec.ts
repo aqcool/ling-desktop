@@ -1,6 +1,6 @@
 import { createHmac } from 'node:crypto';
 
-import { jsonObjectSchema } from '@openchamber/account-core';
+import { jsonObjectSchema } from '@ling/account-core';
 import { z } from 'zod';
 
 import type { ItemBody } from './contracts.js';

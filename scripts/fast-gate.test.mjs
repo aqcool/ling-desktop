@@ -30,7 +30,7 @@ test('the local fast gate rechecks consumers, changed lint inputs and warnings a
     'check:changed': 'node scripts/check-changed.mjs', lint: "bun run --filter '*' lint",
     'type-check': 'node packages/web/scripts/check-server-types.mjs',
   } }));
-  put('packages/ui/package.json', JSON.stringify({ name: '@openchamber/ui', scripts: {
+  put('packages/ui/package.json', JSON.stringify({ name: '@ling/ui', scripts: {
     lint: 'oxlint -c ../../oxlint.config.ts --report-unused-disable-directives src',
   } }));
   put('packages/web/package.json', '{"name":"web","type":"module","scripts":{"lint":"node scripts/check-server-types.mjs --lint"}}');

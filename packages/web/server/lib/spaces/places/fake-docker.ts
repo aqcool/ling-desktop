@@ -193,7 +193,7 @@ const CONTROL_ANSWERS = {
   '/grants': jsonAnswer('{"ok":true}'),
 };
 
-const roleOf = (args: string[]) => readPairs(args, '--label')['openchamber.space.role'];
+const roleOf = (args: string[]) => readPairs(args, '--label')['ling.space.role'];
 
 const readMounts = (args: string[]) => args
   .filter((arg, index) => args[index - 1] === '--mount')
@@ -286,7 +286,7 @@ export function createFakeDocker({
     const argv = args.slice(args.indexOf('--user') + 3);
     const resource = state.get(`container:${container}`);
     if (!resource || !containerEntry(resource).State.Running) return failed(`Error response from daemon: container ${container} is not running`);
-    if (containerEntry(resource).Config.Labels?.['openchamber.space.role'] === 'gatekeeper') {
+    if (containerEntry(resource).Config.Labels?.['ling.space.role'] === 'gatekeeper') {
       if (argv[0] === IMAGE_SH && required(argv[2]).includes(`${GATEKEEPER_PROGRAM_PATH}.new`)) {
         programs.set(container, String(stdin));
         return ok();
@@ -319,7 +319,7 @@ export function createFakeDocker({
     if (result.code !== 0) return result;
     if (!stuck) state.delete(`container:${readFlag(args, '--name')}`);
     if (fails) return failed('Error response from daemon: simulated failure');
-    if (role === 'tools-fill' && !stuck) filled.set(required(toolsMount).volume, required(readPairs(args, '--label')['openchamber.space.tools.key']));
+    if (role === 'tools-fill' && !stuck) filled.set(required(toolsMount).volume, required(readPairs(args, '--label')['ling.space.tools.key']));
     return result;
   };
 

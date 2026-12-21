@@ -7,7 +7,7 @@ import { fetchExeDevUsage } from './exeDevQuota';
 export type ManagedProvider = 'exe-dev' | 'cursor' | 'zenmux';
 type ManagedCredential = Record<string, string>;
 const providers = new Set<ManagedProvider>(['exe-dev', 'cursor', 'zenmux']);
-const directory = () => path.join(process.env.OPENCHAMBER_DATA_DIR ? path.resolve(process.env.OPENCHAMBER_DATA_DIR) : path.join(os.homedir(), '.config', 'openchamber'), 'quota');
+const directory = () => path.join(process.env.LING_DATA_DIR ? path.resolve(process.env.LING_DATA_DIR) : path.join(os.homedir(), '.config', 'ling'), 'quota');
 const target = (provider: ManagedProvider) => {
   if (!providers.has(provider)) throw new Error('Unsupported credential provider');
   return path.join(directory(), `${provider}.json`);

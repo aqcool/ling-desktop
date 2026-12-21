@@ -1,17 +1,17 @@
 ---
 title: Modalità vocale
-description: Parla con OpenChamber e ascolta le risposte lette ad alta voce.
+description: Parla con ling e ascolta le risposte lette ad alta voce.
 ---
 
 # Modalità vocale
 
-La modalità vocale ti permette di dettare i messaggi e farti leggere le risposte. Attivala in **Impostazioni → OpenChamber → Voce**.
+La modalità vocale ti permette di dettare i messaggi e farti leggere le risposte. Attivala in **Impostazioni → ling → Voce**.
 
 ## Leggere le risposte ad alta voce (sintesi vocale)
 
 Scegli come vengono pronunciate le risposte:
 
-- **Browser** usa le voci disponibili nel tuo browser. Sul desktop Linux, installa `speech-dispatcher`, la sua libreria client `libspeechd` e un motore vocale come `espeak-ng`. Abilita il servizio speech-dispatcher se la tua distribuzione non lo avvia da sola, poi riavvia OpenChamber.
+- **Browser** usa le voci disponibili nel tuo browser. Sul desktop Linux, installa `speech-dispatcher`, la sua libreria client `libspeechd` e un motore vocale come `espeak-ng`. Abilita il servizio speech-dispatcher se la tua distribuzione non lo avvia da sola, poi riavvia ling.
 - **OpenAI**: le voci di OpenAI; incolla la tua chiave API e scegli una voce
 - **Personalizzato**: qualsiasi servizio compatibile con OpenAI; inserisci il suo URL e, se serve, una chiave API. Se il servizio chiama diversamente il suo endpoint vocale, metti quel percorso in **Percorso dell'endpoint**; lasciandolo vuoto resta `/audio/speech`. Se il servizio elenca le sue voci, **Voce** è un menu a tendina che termina con **Personalizzata…** per qualsiasi altro nome di voce; altrimenti scrivi il nome
 - **Say**: il comando integrato `say` di macOS, sui Mac che lo hanno
@@ -22,8 +22,8 @@ Una volta attiva, sui messaggi compare un pulsante play per ascoltarli letti ad 
 
 Scegli come viene trascritta la tua voce:
 
-- **Locale** esegue un modello vocale sul computer dove gira OpenChamber. Il modello viene scaricato la prima volta che detti, e il tuo audio resta su quel computer.
-- **Server** invia il tuo audio a un servizio di trascrizione compatibile con OpenAI. Inserisci il suo URL e, se serve, una chiave API. Se il suo endpoint di trascrizione non è `/audio/transcriptions`, imposta **Percorso dell'endpoint**. Lasciandolo vuoto resta quello predefinito di OpenAI. Per aiutare il modello con nomi, termini o più lingue parlate, descrivili in **Prompt di trascrizione**, per esempio "Italiano e inglese. Termini: OpenChamber". Viene inviato con ogni richiesta; lo usano solo i modelli che accettano un prompt, e alcuni servizi invece rifiutano la richiesta.
+- **Locale** esegue un modello vocale sul computer dove gira ling. Il modello viene scaricato la prima volta che detti, e il tuo audio resta su quel computer.
+- **Server** invia il tuo audio a un servizio di trascrizione compatibile con OpenAI. Inserisci il suo URL e, se serve, una chiave API. Se il suo endpoint di trascrizione non è `/audio/transcriptions`, imposta **Percorso dell'endpoint**. Lasciandolo vuoto resta quello predefinito di OpenAI. Per aiutare il modello con nomi, termini o più lingue parlate, descrivili in **Prompt di trascrizione**, per esempio "Italiano e inglese. Termini: ling". Viene inviato con ogni richiesta; lo usano solo i modelli che accettano un prompt, e alcuni servizi invece rifiutano la richiesta.
 
 Modelli locali:
 
@@ -38,9 +38,9 @@ I modelli Whisper e Qwen3-ASR riconoscono la lingua da soli e, su una frase brev
 
 Attiva **Correggi le parole fraintese** perché il tuo modello piccolo (Impostazioni → Sessioni → Modello piccolo) ripassi il testo dopo che ti fermi. Sostituisce le parole che il modello vocale ha capito male ed elimina i suoni di riempimento come "ehm". Il testo va poi al provider del modello piccolo e compare uno o due secondi dopo. Senza un modello piccolo il testo viene inserito così come è stato sentito.
 
-Le chiavi API che inserisci per questi servizi sono conservate dal server di OpenChamber, non nel tuo browser. Scrivi una chiave e premi Invio per salvarla; il campo mostra poi che una chiave è salvata, e la croce la rimuove.
+Le chiavi API che inserisci per questi servizi sono conservate dal server di ling, non nel tuo browser. Scrivi una chiave e premi Invio per salvarla; il campo mostra poi che una chiave è salvata, e la croce la rimuove.
 
-**Chiave del provider OpenCode** si trova sotto il campo della chiave API. Permette al servizio di usare la chiave di un provider che hai già configurato in OpenCode, così non devi riscriverla. OpenChamber seleziona un provider al posto tuo solo quando esattamente un provider con una chiave ha lo stesso indirizzo (schema, host e porta) del servizio; se ce ne sono due, o nessuno, non viene selezionato nulla. Selezionare un provider non invia ancora nessuna chiave. Scegli un provider, oppure **Nessuna**, per decidere tu. Una chiave scritta nel campo della chiave API ha la precedenza. Il server di OpenChamber legge la chiave del provider quando gli serve e non la invia mai al browser. Invia la chiave a un server solo dopo che hai toccato **Invia chiave** per quel provider e quell'indirizzo, anche quando è l'indirizzo che OpenCode usa per quel provider. Un'approvazione copre la chiave che il provider ha in quel momento: se passi a un altro account, o la chiave cambia, anche con lo stesso nome, devi toccare di nuovo **Invia chiave**.
+**Chiave del provider OpenCode** si trova sotto il campo della chiave API. Permette al servizio di usare la chiave di un provider che hai già configurato in OpenCode, così non devi riscriverla. ling seleziona un provider al posto tuo solo quando esattamente un provider con una chiave ha lo stesso indirizzo (schema, host e porta) del servizio; se ce ne sono due, o nessuno, non viene selezionato nulla. Selezionare un provider non invia ancora nessuna chiave. Scegli un provider, oppure **Nessuna**, per decidere tu. Una chiave scritta nel campo della chiave API ha la precedenza. Il server di ling legge la chiave del provider quando gli serve e non la invia mai al browser. Invia la chiave a un server solo dopo che hai toccato **Invia chiave** per quel provider e quell'indirizzo, anche quando è l'indirizzo che OpenCode usa per quel provider. Un'approvazione copre la chiave che il provider ha in quel momento: se passi a un altro account, o la chiave cambia, anche con lo stesso nome, devi toccare di nuovo **Invia chiave**.
 
 Il provider OpenCode integrato compare solo se ha una chiave diversa dal segnaposto `public`.
 

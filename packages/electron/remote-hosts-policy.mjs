@@ -1,4 +1,4 @@
-import { areRemoteMachinesBlocked, watchEnterprisePolicy } from '@openchamber/web/server/lib/enterprise-mode.js';
+import { areRemoteMachinesBlocked, watchEnterprisePolicy } from '@ling/web/server/lib/enterprise-mode.js';
 
 const REMOTE_HOSTS_POLICY_MESSAGE = 'Your organization\'s policy turns off other machines on this computer. An administrator can allow them with "remoteMachines": true in the policy file.';
 
@@ -119,8 +119,8 @@ export function createRemoteHostsPolicy({
       if (!url || !isBlocked() || isLocalUrl(url)) return url;
       if (!serverUrlRefused) {
         serverUrlRefused = true;
-        log.warn('[remote-hosts] OPENCHAMBER_SERVER_URL points at another machine; the policy keeps OpenChamber on this computer', { url });
-        const notice = askUser({ type: 'info', title: 'Other machines are turned off', message: REMOTE_HOSTS_POLICY_MESSAGE, detail: `OPENCHAMBER_SERVER_URL points at ${url}.`, buttons: ['OK'] });
+        log.warn('[remote-hosts] LING_SERVER_URL points at another machine; the policy keeps ling on this computer', { url });
+        const notice = askUser({ type: 'info', title: 'Other machines are turned off', message: REMOTE_HOSTS_POLICY_MESSAGE, detail: `LING_SERVER_URL points at ${url}.`, buttons: ['OK'] });
         if (!hasLocalServer()) {
           await notice;
           exitApp();

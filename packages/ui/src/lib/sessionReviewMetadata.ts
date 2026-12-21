@@ -2,7 +2,7 @@ import type { Metadata, Session } from '@/lib/opencode/model';
 
 export type SessionMetadataRecord = Metadata;
 
-type OpenChamberMetadata = {
+type LingMetadata = {
   kind?: 'review';
   originalSessionID?: string;
   reviewSessionID?: string;
@@ -15,32 +15,32 @@ export const getSessionMetadata = (session: Pick<Session, 'metadata'> | null | u
   session?.metadata ?? {}
 );
 
-const getOpenChamberMetadata = (metadata: SessionMetadataRecord): OpenChamberMetadata => {
-  const value = metadata.openchamber;
-  return isRecord(value) ? value as OpenChamberMetadata : {};
+const getLingMetadata = (metadata: SessionMetadataRecord): LingMetadata => {
+  const value = metadata.ling;
+  return isRecord(value) ? value as LingMetadata : {};
 };
 
 export const getReviewSessionID = (session: Session | null | undefined): string | null => {
-  const value = getOpenChamberMetadata(getSessionMetadata(session)).reviewSessionID;
+  const value = getLingMetadata(getSessionMetadata(session)).reviewSessionID;
   return typeof value === 'string' && value.trim().length > 0 ? value : null;
 };
 
 export const getOriginalSessionID = (session: Pick<Session, 'metadata'> | null | undefined): string | null => {
-  const value = getOpenChamberMetadata(getSessionMetadata(session)).originalSessionID;
+  const value = getLingMetadata(getSessionMetadata(session)).originalSessionID;
   return typeof value === 'string' && value.trim().length > 0 ? value : null;
 };
 
 export const isReviewSession = (session: Pick<Session, 'metadata'> | null | undefined): boolean =>
-  getOpenChamberMetadata(getSessionMetadata(session)).kind === 'review' && Boolean(getOriginalSessionID(session));
+  getLingMetadata(getSessionMetadata(session)).kind === 'review' && Boolean(getOriginalSessionID(session));
 
 export const withReviewSessionLink = (
   metadata: SessionMetadataRecord,
   reviewSessionID: string,
 ): SessionMetadataRecord => {
-  const current = getOpenChamberMetadata(metadata);
+  const current = getLingMetadata(metadata);
   return {
     ...metadata,
-    openchamber: {
+    ling: {
       ...current,
       reviewSessionID,
     },
@@ -51,10 +51,10 @@ export const withReviewSessionMarker = (
   metadata: SessionMetadataRecord,
   originalSessionID: string,
 ): SessionMetadataRecord => {
-  const current = getOpenChamberMetadata(metadata);
+  const current = getLingMetadata(metadata);
   return {
     ...metadata,
-    openchamber: {
+    ling: {
       ...current,
       kind: 'review' as const,
       originalSessionID,
@@ -66,16 +66,16 @@ export const withoutReviewSessionLink = (
   metadata: SessionMetadataRecord,
   reviewSessionID: string,
 ): SessionMetadataRecord => {
-  const current = getOpenChamberMetadata(metadata);
+  const current = getLingMetadata(metadata);
   if (current.reviewSessionID !== reviewSessionID) return metadata;
 
-  const restOpenChamber = { ...current };
-  delete restOpenChamber.reviewSessionID;
+  const restLing = { ...current };
+  delete restLing.reviewSessionID;
   const next: SessionMetadataRecord = { ...metadata };
-  if (Object.keys(restOpenChamber).length > 0) {
-    next.openchamber = restOpenChamber;
+  if (Object.keys(restLing).length > 0) {
+    next.ling = restLing;
   } else {
-    delete next.openchamber;
+    delete next.ling;
   }
   return next;
 };

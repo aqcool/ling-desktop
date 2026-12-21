@@ -20,7 +20,7 @@ Portable data, stored under the identity:
 Data that stays with one checkout, under the path id: the notes-in-repository
 switch, scheduled tasks, scheduled worktree cleanups and loop approvals (`<projectsDir>/<path stem>.json`), the
 project's label, icon and color in settings, and the team file
-`<repo>/.openchamber/project.json`.
+`<repo>/.ling/project.json`.
 
 Each store owns its format: this module calls their `adopt*` functions and
 never reads or writes their files itself, except to set a moved folder aside.
@@ -80,7 +80,7 @@ project data when a checkout is registered.
   reconcile, which is one failing `git rev-parse`.
 - Reconcile runs once at startup before any route serves project data, and
   again whenever `projects` in settings changes, awaited inside the settings
-  write, so a project added through the UI or `POST /api/openchamber/directory`
+  write, so a project added through the UI or `POST /api/ling/directory`
   has its identity before the response returns.
 - When a project's identity changes from A to B, its data moves from A to B
   only when no other listed project stores under A once this reconcile is

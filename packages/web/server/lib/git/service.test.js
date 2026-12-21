@@ -116,7 +116,7 @@ const tempDirs = [];
 
 /** Create a temp dir and register it for afterEach cleanup. */
 const createTempDir = () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-git-service-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-git-service-'));
   tempDirs.push(dir);
   return dir;
 };
@@ -163,7 +163,7 @@ const createRepositoryWithRemote = ({ remoteName = 'origin', defaultBranch = 're
 };
 
 const canRunGit = () => {
-  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-git-check-'));
+  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-git-check-'));
   try {
     execFileSync('git', ['--version'], { cwd, stdio: 'ignore' });
     return true;
@@ -189,7 +189,7 @@ afterEach(() => {
 // Registered outside tempDirs on purpose: afterEach would delete a registered
 // dir after the first test.
 const emptyGlobalGitConfig = path.join(
-  fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-git-service-config-')),
+  fs.mkdtempSync(path.join(os.tmpdir(), 'ling-git-service-config-')),
   'git-config',
 );
 fs.writeFileSync(emptyGlobalGitConfig, '');
@@ -693,7 +693,7 @@ describe.runIf(canRunGit())('file actions on a name that reads as a pattern', ()
     expect(runGit(repo, ['ls-files', '--', ':(literal):name'])).toBe(':name\n');
   });
 
-  describe('when OpenChamber inherits a Git pathspec mode', () => {
+  describe('when Ling inherits a Git pathspec mode', () => {
     const PATHSPEC_MODES = ['GIT_LITERAL_PATHSPECS', 'GIT_GLOB_PATHSPECS', 'GIT_NOGLOB_PATHSPECS', 'GIT_ICASE_PATHSPECS'];
     afterEach(() => vi.unstubAllEnvs());
 
@@ -823,7 +823,7 @@ describe.runIf(canRunGit())('reverting a Changes row with scope unstaged', () =>
 });
 
 describe.runIf(canRunGit())('configureRepositoryTransport', () => {
-  const helper = "!'/data/bin/git-credential-openchamber'";
+  const helper = "!'/data/bin/git-credential-ling'";
   const helpers = (repo) => {
     try { return execFileSync('git', ['config', '--local', '--get-all', 'credential.helper'], { cwd: repo, encoding: 'utf8' }).replace(/\n$/, '').split('\n'); }
     catch { return []; }
@@ -871,7 +871,7 @@ describe.runIf(canRunGit())('configureRepositoryTransport', () => {
   it('writes and removes the managed SSH command without touching one the person wrote', async () => {
     const repo = createTempDir();
     runGit(repo, ['init', '-b', 'main']);
-    const managed = "OPENCHAMBER_GIT_SSH_KEY='/data/keys/one' '/usr/bin/bun' '/srv/ssh-wrapper.js'";
+    const managed = "LING_GIT_SSH_KEY='/data/keys/one' '/usr/bin/bun' '/srv/ssh-wrapper.js'";
     await configureRepositoryTransport(repo, { sshCommand: managed });
     expect(sshCommand(repo)).toBe(managed);
     await configureRepositoryTransport(repo, { sshCommand: null });
@@ -1872,7 +1872,7 @@ describe('getStatus', () => {
     await expect(getStatus(repo)).resolves.toMatchObject({ current: 'main' });
   });
 
-  it.each(['OPENCHAMBER_GIT_BINARY', 'GIT_BINARY'])('runs Git through %s outside Windows', async (name) => {
+  it.each(['LING_GIT_BINARY', 'GIT_BINARY'])('runs Git through %s outside Windows', async (name) => {
     if (process.platform === 'win32' || !canRunGit()) return;
 
     const repo = createTempDir();
@@ -2944,7 +2944,7 @@ exit 128
       const created = await createWorktree(repo, {
         mode: 'new',
         worktreeName: 'published',
-        branchName: 'openchamber/published',
+        branchName: 'ling/published',
       });
       expect(events).toHaveLength(1);
       expect(events[0].directories).toContain(repo);
@@ -3665,7 +3665,7 @@ describe('createWorktree', () => {
       const created = await createWorktree(repo, {
         mode: 'new',
         worktreeName: 'hook-test',
-        branchName: 'openchamber/hook-test',
+        branchName: 'ling/hook-test',
         returnAfterDirectoryCreated: true,
       });
 
@@ -3709,7 +3709,7 @@ describe('createWorktree', () => {
       const created = await createWorktree(repo, {
         mode: 'new',
         worktreeName: 'hook-skip-test',
-        branchName: 'openchamber/hook-skip-test',
+        branchName: 'ling/hook-skip-test',
         returnAfterDirectoryCreated: true,
       });
 
@@ -3752,7 +3752,7 @@ describe('createWorktree', () => {
       const created = await createWorktree(repo, {
         mode: 'new',
         worktreeName: 'hook-fail-test',
-        branchName: 'openchamber/hook-fail-test',
+        branchName: 'ling/hook-fail-test',
         returnAfterDirectoryCreated: true,
       });
 
@@ -4062,7 +4062,7 @@ describe('createWorktree', () => {
     if (process.platform === 'win32' || !canRunGit()) return;
 
     const previousXdgDataHome = process.env.XDG_DATA_HOME;
-    const previousGitBinary = process.env.OPENCHAMBER_GIT_BINARY;
+    const previousGitBinary = process.env.LING_GIT_BINARY;
     process.env.XDG_DATA_HOME = createTempDir();
     const germanDiagnostic = 'fatal: Konnte Referenz nicht sperren: /geheim/pfad';
     const wrapper = path.join(createTempDir(), 'git-de');
@@ -4085,7 +4085,7 @@ describe('createWorktree', () => {
       runGit(repo, ['branch', 'team/stable']);
       // A sibling under the same folder is no conflict.
       runGit(repo, ['branch', 'standalone/other']);
-      process.env.OPENCHAMBER_GIT_BINARY = wrapper;
+      process.env.LING_GIT_BINARY = wrapper;
 
       const bootstrapStore = createWorktreeBootstrapStore({
         filePath: path.join(createTempDir(), 'bootstrap.json'),
@@ -4108,8 +4108,8 @@ describe('createWorktree', () => {
       expect(record).toMatchObject({ status: 'failed', errorCode });
       expect(JSON.stringify(record)).not.toContain('geheim');
     } finally {
-      if (previousGitBinary === undefined) delete process.env.OPENCHAMBER_GIT_BINARY;
-      else process.env.OPENCHAMBER_GIT_BINARY = previousGitBinary;
+      if (previousGitBinary === undefined) delete process.env.LING_GIT_BINARY;
+      else process.env.LING_GIT_BINARY = previousGitBinary;
       if (previousXdgDataHome === undefined) delete process.env.XDG_DATA_HOME;
       else process.env.XDG_DATA_HOME = previousXdgDataHome;
     }
@@ -4121,7 +4121,7 @@ describe('createWorktree', () => {
     if (process.platform === 'win32' || !canRunGit()) return;
 
     const previousXdgDataHome = process.env.XDG_DATA_HOME;
-    const previousGitBinary = process.env.OPENCHAMBER_GIT_BINARY;
+    const previousGitBinary = process.env.LING_GIT_BINARY;
     process.env.XDG_DATA_HOME = createTempDir();
     const wrapper = path.join(createTempDir(), 'git-occupy');
     fs.writeFileSync(wrapper, [
@@ -4146,7 +4146,7 @@ describe('createWorktree', () => {
       fs.writeFileSync(path.join(repo, 'README.md'), '# Test\n');
       runGit(repo, ['add', 'README.md']);
       runGit(repo, ['commit', '-m', 'Initial commit']);
-      process.env.OPENCHAMBER_GIT_BINARY = wrapper;
+      process.env.LING_GIT_BINARY = wrapper;
 
       const bootstrapStore = createWorktreeBootstrapStore({
         filePath: path.join(createTempDir(), 'bootstrap.json'),
@@ -4168,8 +4168,8 @@ describe('createWorktree', () => {
         errorCode: 'UNKNOWN', error: 'Worktree setup failed. Git\'s message is in the server log.',
       });
     } finally {
-      if (previousGitBinary === undefined) delete process.env.OPENCHAMBER_GIT_BINARY;
-      else process.env.OPENCHAMBER_GIT_BINARY = previousGitBinary;
+      if (previousGitBinary === undefined) delete process.env.LING_GIT_BINARY;
+      else process.env.LING_GIT_BINARY = previousGitBinary;
       if (previousXdgDataHome === undefined) delete process.env.XDG_DATA_HOME;
       else process.env.XDG_DATA_HOME = previousXdgDataHome;
     }
@@ -4187,25 +4187,25 @@ describe('createWorktree', () => {
 
       const created = await createWorktree(repository, {
         mode: 'new',
-        branchName: 'openchamber/feature',
+        branchName: 'ling/feature',
         worktreeName: 'feature-wt',
         startRef: 'remotes/origin/main',
         setUpstream: true,
         upstreamRemote: 'origin',
-        upstreamBranch: 'openchamber/feature',
+        upstreamBranch: 'ling/feature',
       });
 
-      expect(created.branch).toBe('openchamber/feature');
+      expect(created.branch).toBe('ling/feature');
 
       await expect.poll(
         () => getWorktreeBootstrapStatus(created.path).then((status) => status.status === 'ready' || status.status === 'failed'),
         { timeout: 5_000 }
       ).toBe(true);
 
-      expect(readBranchConfig(created.path, 'openchamber/feature', 'remote')).toBe('');
-      expect(readBranchConfig(created.path, 'openchamber/feature', 'merge')).toBe('');
+      expect(readBranchConfig(created.path, 'ling/feature', 'remote')).toBe('');
+      expect(readBranchConfig(created.path, 'ling/feature', 'merge')).toBe('');
       // A remote start names its branch as the parent.
-      expect(readBranchConfig(created.path, 'openchamber/feature', 'gh-merge-base')).toBe('main');
+      expect(readBranchConfig(created.path, 'ling/feature', 'gh-merge-base')).toBe('main');
     } finally {
       if (previousXdgDataHome === undefined) {
         delete process.env.XDG_DATA_HOME;
@@ -4227,17 +4227,17 @@ describe('createWorktree', () => {
 
       const created = await createWorktree(repository, {
         mode: 'new',
-        branchName: 'openchamber/fallback-wt',
+        branchName: 'ling/fallback-wt',
         worktreeName: 'fallback-wt',
         startRef: 'remotes/origin/main',
         setUpstream: true,
       });
 
       await expect.poll(
-        () => readBranchConfig(created.path, 'openchamber/fallback-wt', 'merge'),
+        () => readBranchConfig(created.path, 'ling/fallback-wt', 'merge'),
         { timeout: 5_000 }
       ).toBe('refs/heads/main');
-      expect(readBranchConfig(created.path, 'openchamber/fallback-wt', 'remote')).toBe('origin');
+      expect(readBranchConfig(created.path, 'ling/fallback-wt', 'remote')).toBe('origin');
     } finally {
       if (previousXdgDataHome === undefined) {
         delete process.env.XDG_DATA_HOME;
@@ -4257,16 +4257,16 @@ describe('createWorktree', () => {
     try {
       const { repository } = createRepositoryWithRemote({ defaultBranch: 'main' });
       runGit(repository, ['branch', '--set-upstream-to=origin/main', 'next']);
-      runGit(repository, ['remote', 'set-url', 'origin', '/nonexistent/openchamber-unreachable.git']);
+      runGit(repository, ['remote', 'set-url', 'origin', '/nonexistent/ling-unreachable.git']);
 
       const created = await createWorktree(repository, {
         mode: 'new',
-        branchName: 'openchamber/stale-ref-wt',
+        branchName: 'ling/stale-ref-wt',
         worktreeName: 'stale-ref-wt',
         startRef: 'remotes/origin/main',
       });
 
-      expect(created.branch).toBe('openchamber/stale-ref-wt');
+      expect(created.branch).toBe('ling/stale-ref-wt');
       expect(created.sourceFetchFailed).toBe(true);
       const expectedHead = runGit(repository, ['rev-parse', 'next']).trim();
       expect(runGit(created.path, ['rev-parse', 'HEAD']).trim()).toBe(expectedHead);
@@ -4319,7 +4319,7 @@ describe('createWorktree', () => {
 
         const created = await createWorktree(repository, {
           mode: 'new',
-          branchName: 'openchamber/fresh-base',
+          branchName: 'ling/fresh-base',
           worktreeName: 'fresh-base',
           startRef: 'main',
         });
@@ -4343,7 +4343,7 @@ describe('createWorktree', () => {
 
         const created = await createWorktree(repository, {
           mode: 'new',
-          branchName: 'openchamber/local-base',
+          branchName: 'ling/local-base',
           worktreeName: 'local-base',
           startRef: 'main',
         });
@@ -4356,12 +4356,12 @@ describe('createWorktree', () => {
       if (!canRunGit()) return;
       await withDataHome(async () => {
         const { repository } = createRepositoryBehindItsRemote();
-        runGit(repository, ['remote', 'set-url', 'origin', '/nonexistent/openchamber-unreachable.git']);
+        runGit(repository, ['remote', 'set-url', 'origin', '/nonexistent/ling-unreachable.git']);
         const localMain = runGit(repository, ['rev-parse', 'main']).trim();
 
         const created = await createWorktree(repository, {
           mode: 'new',
-          branchName: 'openchamber/offline-base',
+          branchName: 'ling/offline-base',
           worktreeName: 'offline-base',
           startRef: 'main',
         });
@@ -4410,7 +4410,7 @@ describe('createWorktree', () => {
       const collabHead = pushCollaboratorBranch(remote);
       const input = {
         mode: 'new',
-        branchName: 'openchamber/from-collab',
+        branchName: 'ling/from-collab',
         worktreeName: 'from-collab',
         startRef: 'remotes/origin/collab',
       };
@@ -4447,11 +4447,11 @@ describe('createWorktree', () => {
     try {
       const { repository } = createRepositoryWithRemote({ defaultBranch: 'main' });
       runGit(repository, ['update-ref', '-d', 'refs/remotes/origin/main']);
-      runGit(repository, ['remote', 'set-url', 'origin', '/nonexistent/openchamber-unreachable.git']);
+      runGit(repository, ['remote', 'set-url', 'origin', '/nonexistent/ling-unreachable.git']);
 
       await expect(createWorktree(repository, {
         mode: 'new',
-        branchName: 'openchamber/never-fetched-wt',
+        branchName: 'ling/never-fetched-wt',
         worktreeName: 'never-fetched-wt',
         startRef: 'remotes/origin/main',
       })).rejects.toThrow(/does not appear to be a git repository|Could not read from remote repository/i);
@@ -4512,7 +4512,7 @@ describe('createWorktree with OpenCode worktree.directory', () => {
     vi.stubEnv('XDG_DATA_HOME', undefined);
     try {
       const input = {
-        mode: 'new', worktreeName: 'canonical-tree', branchName: 'openchamber/canonical-tree',
+        mode: 'new', worktreeName: 'canonical-tree', branchName: 'ling/canonical-tree',
         returnAfterDirectoryCreated: true,
       };
       const preview = await previewWorktreeCreate(repo, input);
@@ -4542,7 +4542,7 @@ describe('createWorktree with OpenCode worktree.directory', () => {
 
     const created = await createWorktree(repo, {
       mode: 'new',
-      branchName: 'openchamber/configured-tree',
+      branchName: 'ling/configured-tree',
       worktreeName: 'configured-tree',
     });
     expect(fs.realpathSync(created.path)).toBe(fs.realpathSync(path.join(repo, '.worktrees', 'configured-tree')));
@@ -4601,7 +4601,7 @@ describe('createWorktree with OpenCode worktree.directory', () => {
 
     const created = await createWorktree(repo, {
       mode: 'new',
-      branchName: 'openchamber/absolute-tree',
+      branchName: 'ling/absolute-tree',
       worktreeName: 'absolute-tree',
     });
     expect(fs.realpathSync(created.path)).toBe(fs.realpathSync(path.join(target, 'absolute-tree')));
@@ -4622,7 +4622,7 @@ describe('createWorktree with OpenCode worktree.directory', () => {
     try {
       const created = await createWorktree(repo, {
         mode: 'new',
-        branchName: 'openchamber/fallback-tree',
+        branchName: 'ling/fallback-tree',
         worktreeName: 'fallback-tree',
       });
 
@@ -5213,13 +5213,13 @@ describe('git remote arguments with option-like names', () => {
 
       const created = await createWorktree(repository, {
         mode: 'new',
-        branchName: 'openchamber/option-like-remote',
+        branchName: 'ling/option-like-remote',
         worktreeName: 'option-like-remote',
         ensureRemoteName: OPTION_LIKE_REMOTE,
         ensureRemoteUrl: remote,
       });
 
-      expect(created.branch).toBe('openchamber/option-like-remote');
+      expect(created.branch).toBe('ling/option-like-remote');
       expect(runGit(repository, ['remote', 'get-url', '--', OPTION_LIKE_REMOTE]).trim()).toBe(remote);
     });
   }, 30_000);
@@ -5275,12 +5275,12 @@ describe('git remote arguments with option-like names', () => {
 
       const created = await createWorktree(repository, {
         mode: 'new',
-        branchName: 'openchamber/option-like-start-ref',
+        branchName: 'ling/option-like-start-ref',
         worktreeName: 'option-like-start-ref',
         startRef: `remotes/${OPTION_LIKE_REMOTE}/feature/option-like`,
       });
 
-      expect(created.branch).toBe('openchamber/option-like-start-ref');
+      expect(created.branch).toBe('ling/option-like-start-ref');
       expect(runGit(created.path, ['rev-parse', 'HEAD']).trim()).toBe(sha);
       await expect.poll(
         () => getWorktreeBootstrapStatus(created.path).then((status) => status.status === 'ready' || status.status === 'failed'),
@@ -5481,8 +5481,8 @@ describe('removeWorktree', () => {
     const rename = fs.promises.rename.bind(fs.promises);
     let injected = false;
     const renameSpy = vi.spyOn(fs.promises, 'rename').mockImplementation(async (source, destination) => {
-      const changesGitEntry = (source === fixture.gitEntry && destination.startsWith(`${fixture.gitEntry}.openchamber-`))
-        || (destination === fixture.gitEntry && source.startsWith(`${fixture.gitEntry}.openchamber-`));
+      const changesGitEntry = (source === fixture.gitEntry && destination.startsWith(`${fixture.gitEntry}.ling-`))
+        || (destination === fixture.gitEntry && source.startsWith(`${fixture.gitEntry}.ling-`));
       if (!injected && changesGitEntry && fs.lstatSync(fixture.gitEntry).isSymbolicLink()) {
         injected = true;
         execFileSync(process.execPath, ['-e', `
@@ -5544,7 +5544,7 @@ describe('removeWorktree', () => {
       expect(injected).toBe(true);
       if (kind === 'file') expect(fs.readFileSync(fixture.gitEntry, 'utf8')).toBe(concurrentContents);
       else expect(fs.readlinkSync(fixture.gitEntry)).toBe(concurrentContents);
-      const claims = fs.readdirSync(fixture.worktree).filter(name => name.startsWith('.git.openchamber-'));
+      const claims = fs.readdirSync(fixture.worktree).filter(name => name.startsWith('.git.ling-'));
       expect(claims).toHaveLength(1);
       const claim = path.join(fixture.worktree, claims[0]);
       expect(fs.readlinkSync(claim)).toBe(originalTarget);
@@ -5595,7 +5595,7 @@ describe('removeWorktree', () => {
         deleteLocalBranch: true,
       })).rejects.toBe(installationError);
       expect(fs.lstatSync(fixture.gitEntry, { throwIfNoEntry: false })).toBeUndefined();
-      const claims = fs.readdirSync(fixture.worktree).filter(name => name.startsWith('.git.openchamber-'));
+      const claims = fs.readdirSync(fixture.worktree).filter(name => name.startsWith('.git.ling-'));
       expect(claims).toHaveLength(1);
       const claim = path.join(fixture.worktree, claims[0]);
       expect(fs.readlinkSync(claim)).toBe(originalTarget);
@@ -6869,7 +6869,7 @@ describe('snapshotWorktree', () => {
     fs.writeFileSync(path.join(repo, 'secret.env'), 'TOKEN=1\n');
     const statusBefore = runGit(repo, ['status', '--porcelain']);
 
-    const ref = 'refs/openchamber/runs/group-1/ses_abc';
+    const ref = 'refs/ling/runs/group-1/ses_abc';
     const result = await snapshotWorktree(repo, { ref });
 
     expect(result).toMatchObject({ ref, head });
@@ -6888,7 +6888,7 @@ describe('snapshotWorktree', () => {
     if (!canRunGit()) return;
     const repo = createSnapshotRepo();
     await expect(snapshotWorktree(repo, { ref: 'refs/heads/main' })).rejects.toThrow('Invalid snapshot ref');
-    await expect(snapshotWorktree(repo, { ref: 'refs/openchamber/runs/../heads' })).rejects.toThrow('Invalid snapshot ref');
+    await expect(snapshotWorktree(repo, { ref: 'refs/ling/runs/../heads' })).rejects.toThrow('Invalid snapshot ref');
   });
 
 });
@@ -7109,7 +7109,7 @@ describe('worktree archives', () => {
       }
       expect(runGit(linked, ['status', '--porcelain']).split('\n').filter(Boolean).sort()).toEqual(status);
       await archiveWorktree(repo, { directory: linked, id });
-      const ref = `refs/openchamber/archive/${id}`;
+      const ref = `refs/ling/archive/${id}`;
       expect(runGit(repo, ['rev-parse', `${ref}^{tree}`]) === runGit(repo, ['rev-parse', `${ref}^1^{tree}`])).toBe(treeIsHead);
 
       runGit(repo, ['worktree', 'add', linked, 'feature/task']);
@@ -7159,7 +7159,7 @@ describe('worktree archives', () => {
       runGit(linked, ['add', 'notes.txt']);
       fs.writeFileSync(path.join(linked, 'notes.txt'), notes(onDisk));
       await archiveWorktree(repo, { directory: linked, id });
-      const ref = `refs/openchamber/archive/${id}`;
+      const ref = `refs/ling/archive/${id}`;
 
       runGit(repo, ['worktree', 'add', linked, 'feature/task']);
       fs.writeFileSync(path.join(linked, 'README.md'), '# Other\n');
@@ -7309,7 +7309,7 @@ describe('worktree archives', () => {
 
   describe('with a submodule', () => {
     const gitFile = (cwd, args) => runGit(cwd, ['-c', 'protocol.file.allow=always', ...args]);
-    const archiveStore = (repo, id) => path.join(repo, '.git', 'openchamber', 'archive', id);
+    const archiveStore = (repo, id) => path.join(repo, '.git', 'ling', 'archive', id);
     const identify = (cwd) => {
       runGit(cwd, ['config', 'user.email', 'test@example.com']);
       runGit(cwd, ['config', 'user.name', 'Test User']);
@@ -7474,7 +7474,7 @@ describe('worktree archives', () => {
         message: expect.stringMatching(/vendor\/lib: refs\/notes\/commits /),
       });
       expect(fs.readFileSync(path.join(sub, 'quotes.test.js'), 'utf8')).toBe('test quotes\n');
-      expect(runGit(sub, ['for-each-ref', 'refs/openchamber/']).trim()).toBe('');
+      expect(runGit(sub, ['for-each-ref', 'refs/ling/']).trim()).toBe('');
       expect(await listWorktreeArchives(repo)).toEqual([]);
       expect(fs.existsSync(archiveStore(repo, 's3'))).toBe(false);
     });
@@ -9500,7 +9500,7 @@ describe('git environment through simple-git', () => {
     return { repo, readHookLog: () => fs.readFileSync(hookLog, 'utf8') };
   };
 
-  it('runs git with the environment OpenChamber builds, not the raw process env', async () => {
+  it('runs git with the environment Ling builds, not the raw process env', async () => {
     if (!canRunGit() || process.platform === 'win32') return;
     await withProcessEnv({
       GIT_TERMINAL_PROMPT: undefined,
@@ -9573,7 +9573,7 @@ describe('git environment through simple-git', () => {
       GIT_EDITOR: 'vim',
       PAGER: 'less',
       GIT_PAGER: 'less',
-      GIT_SSH_COMMAND: 'ssh -i /tmp/openchamber-test-key -o IdentitiesOnly=yes',
+      GIT_SSH_COMMAND: 'ssh -i /tmp/ling-test-key -o IdentitiesOnly=yes',
       GIT_ASKPASS: '/usr/bin/true',
       SSH_ASKPASS: '/usr/bin/true',
       GIT_SSH: '/usr/bin/ssh',
@@ -9586,9 +9586,9 @@ describe('git environment through simple-git', () => {
       GIT_CONFIG_GLOBAL: os.devNull,
       GIT_CONFIG_SYSTEM: os.devNull,
       GIT_CONFIG_COUNT: '1',
-      GIT_CONFIG_KEY_0: 'openchamber.test',
+      GIT_CONFIG_KEY_0: 'ling.test',
       GIT_CONFIG_VALUE_0: 'from-server',
-      GIT_CONFIG_PARAMETERS: "'openchamber.parameter'='from-server'",
+      GIT_CONFIG_PARAMETERS: "'ling.parameter'='from-server'",
       GIT_INHERITED_FLAG: 'from-server',
     };
     // Git itself hands hooks GIT_EDITOR=: when a commit message needs no editor.
@@ -9809,7 +9809,7 @@ describe('worktree task titles', () => {
     fs.mkdirSync(path.join(linked, 'sub'), { recursive: true });
     expect(await isWorktreeDirectoryPinned(path.join(linked, 'sub'))).toBe(true);
     const rootBranch = String(runGit(repo, ['symbolic-ref', '--short', 'HEAD'])).trim();
-    runGit(repo, ['config', `branch.${rootBranch}.openchamberPinned`, '99']);
+    runGit(repo, ['config', `branch.${rootBranch}.lingPinned`, '99']);
     expect(await isWorktreeDirectoryPinned(repo)).toBe(false);
     expect(await isWorktreeDirectoryPinned(path.join(repo, 'missing'))).toBe(false);
   });
@@ -9851,30 +9851,30 @@ describe('worktree task titles', () => {
     if (process.platform === 'win32') return;
     const { repo, linked } = createLinkedWorktree();
     await setWorktreePinned(linked, true, 'release', 1234);
-    const previousGitBinary = process.env.OPENCHAMBER_GIT_BINARY;
+    const previousGitBinary = process.env.LING_GIT_BINARY;
     const wrapper = path.join(createTempDir(), 'git-config-fails');
     fs.writeFileSync(wrapper, [
       '#!/bin/sh',
-      'case "$*" in *openchamberpinned*) echo "fatal: unable to read config" >&2; exit 128;; esac',
+      'case "$*" in *lingpinned*) echo "fatal: unable to read config" >&2; exit 128;; esac',
       'exec git "$@"',
       '',
     ].join('\n'), { mode: 0o755 });
     try {
-      process.env.OPENCHAMBER_GIT_BINARY = wrapper;
+      process.env.LING_GIT_BINARY = wrapper;
       await expect(getWorktrees(repo)).rejects.toThrow('unable to read config');
     } finally {
-      if (previousGitBinary === undefined) delete process.env.OPENCHAMBER_GIT_BINARY;
-      else process.env.OPENCHAMBER_GIT_BINARY = previousGitBinary;
+      if (previousGitBinary === undefined) delete process.env.LING_GIT_BINARY;
+      else process.env.LING_GIT_BINARY = previousGitBinary;
     }
     // No pin set at all is an empty answer, not a failure.
-    runGit(repo, ['config', '--unset', 'branch.feature/task.openchamberPinned']);
+    runGit(repo, ['config', '--unset', 'branch.feature/task.lingPinned']);
     expect((await getWorktrees(repo)).every((worktree) => worktree.pinnedAt === undefined)).toBe(true);
   });
 });
 
 describe.runIf(canRunGit())('getRangeFileVersions', () => {
   it('reads a binary file at the merge base and at the head, untouched', async () => {
-    const repository = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-range-versions-'));
+    const repository = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-range-versions-'));
     const run = (...args) => execFileSync('git', args, { cwd: repository });
     run('init', '-q', '-b', 'main');
     run('config', 'user.email', 't@t');
@@ -9902,8 +9902,8 @@ describe.runIf(canRunGit())('getRangeFileVersions', () => {
     const read = (filePath) => getRangeFileVersions(repository, { base: 'main', head: 'feature', path: filePath, includeWorkingTree: true });
 
     beforeEach(() => {
-      repository = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-range-working-'));
-      outside = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-range-outside-'));
+      repository = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-range-working-'));
+      outside = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-range-outside-'));
       const run = (...args) => execFileSync('git', args, { cwd: repository });
       run('init', '-q', '-b', 'main');
       run('config', 'user.email', 't@t');
@@ -9951,7 +9951,7 @@ describe.runIf(canRunGit())('getRangeFileVersions', () => {
   });
 
   it('reads a changed image at a commit as two pictures', async () => {
-    const repository = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-commit-image-'));
+    const repository = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-commit-image-'));
     const run = (...args) => execFileSync('git', args, { cwd: repository });
     run('init', '-q', '-b', 'main');
     run('config', 'user.email', 't@t');
@@ -9974,7 +9974,7 @@ describe.runIf(canRunGit())('getRangeFileVersions', () => {
   });
 
   it('finds a renamed file under its old name on the base side', async () => {
-    const repository = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-range-rename-'));
+    const repository = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-range-rename-'));
     const run = (...args) => execFileSync('git', args, { cwd: repository });
     run('init', '-q', '-b', 'main');
     run('config', 'user.email', 't@t');
@@ -10000,7 +10000,7 @@ describe.runIf(canRunGit())('getRangeFileVersions', () => {
   });
 
   it('reads a rename inside a subfolder, past a file of the old name at the root', async () => {
-    const repository = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-range-subfolder-')));
+    const repository = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ling-range-subfolder-')));
     const run = (...args) => execFileSync('git', args, { cwd: repository });
     run('init', '-q', '-b', 'main');
     run('config', 'user.email', 't@t');

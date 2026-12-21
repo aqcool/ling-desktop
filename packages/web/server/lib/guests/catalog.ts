@@ -2,8 +2,8 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 
 import { GUEST_PROVIDER_LOGO_BYTES_MAX, hasGuestPage, requestedGuestCapabilities, resolveAttachEntry, resolveAttachMode, resolveOpenCodePluginEntry, resolveOpenCodePluginOptionFields, resolvePageEntry, resolvePageMobile, resolveStatusSectionEntry, resolveStatusSectionSource, toPublicNotifications,
-  isGuestApproved, toPublicQuota, toPublicTracker, toPublicService, toPublicSessionEvents, toPublicSourceControl, toPublicIntegration, toPublicWaits } from '@openchamber/sdk';
-import { parseManifestJson } from '@openchamber/sdk/schemas';
+  isGuestApproved, toPublicQuota, toPublicTracker, toPublicService, toPublicSessionEvents, toPublicSourceControl, toPublicIntegration, toPublicWaits } from '@ling/sdk';
+import { parseManifestJson } from '@ling/sdk/schemas';
 
 import { listRelativeGuestScriptHrefs, resolveGuestHtmlRelativePath } from './html-tokens.js';
 import { effectiveGrants, guestGrantScope } from './grant-scope.js';
@@ -16,7 +16,7 @@ import { buildPublicSocketBindings } from './sockets.js';
 import { isReservedBuiltInId, readBuiltInRegistry } from './builtins.js';
 import { resolveOpenCodePluginFolder } from './opencode-plugin.js';
 import { toPublicLinks } from './links.js';
-import type { GuestCapability, OpenCodePluginOptionField } from '@openchamber/sdk';
+import type { GuestCapability, OpenCodePluginOptionField } from '@ling/sdk';
 import type { GuestPackage, GuestRecord } from './contracts.js';
 import { hasErrorCode, hasErrorMessage } from './input-guards.js';
 import { inspectGuestIconPacks, resolveGuestAssetPath } from './package-assets.js';
@@ -95,17 +95,17 @@ const isDrawableProviderLogo = async (packageRoot: string, relativePath: string)
   return size > 0 && size <= GUEST_PROVIDER_LOGO_BYTES_MAX;
 };
 
-type InspectionOptions = { openchamberVersion?: string | undefined; skipEngineCheck?: boolean };
+type InspectionOptions = { lingVersion?: string | undefined; skipEngineCheck?: boolean };
 type InspectionResult = { ok: true; guest: GuestPackage } | { ok: false; code: string; reason?: string; required?: string };
 
-export const inspectGuestPackage = async (packageRoot: string, { openchamberVersion, skipEngineCheck }: InspectionOptions = {}): Promise<InspectionResult> => {
+export const inspectGuestPackage = async (packageRoot: string, { lingVersion, skipEngineCheck }: InspectionOptions = {}): Promise<InspectionResult> => {
   let raw;
   try {
     raw = await fs.readFile(path.join(packageRoot, 'package.json'), 'utf8');
   } catch {
     return { ok: false, code: 'invalid-manifest' };
   }
-  const parsed = skipEngineCheck ? parseManifestJson(raw) : parseManifestJson(raw, { hostVersion: openchamberVersion ?? '' });
+  const parsed = skipEngineCheck ? parseManifestJson(raw) : parseManifestJson(raw, { hostVersion: lingVersion ?? '' });
   if (!parsed.ok) {
     if (parsed.code === 'host-too-old') return parsed;
     return { ok: false, code: 'invalid-manifest', reason: parsed.message };

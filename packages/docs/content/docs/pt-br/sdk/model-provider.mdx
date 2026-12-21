@@ -5,9 +5,9 @@ description: Inclua na sua extensão um plugin do OpenCode que registra um prove
 
 # Adicione um provedor de modelos
 
-Uma extensão pode adicionar um provedor de modelos que o OpenChamber não traz. O plugin do OpenCode dela registra o provedor e os modelos dele, uma integração com um método de login e uma conexão assim que uma conta faz login. Configurações → Provedores passa então a mostrar o status e os modelos do provedor, e os modelos ficam no seletor de modelo.
+Uma extensão pode adicionar um provedor de modelos que o ling não traz. O plugin do OpenCode dela registra o provedor e os modelos dele, uma integração com um método de login e uma conexão assim que uma conta faz login. Configurações → Provedores passa então a mostrar o status e os modelos do provedor, e os modelos ficam no seletor de modelo.
 
-O exemplo foi executado no OpenChamber 2.8.2 com o OpenCode 2.4.3.
+O exemplo foi executado no ling 2.8.2 com o OpenCode 2.4.3.
 
 ## Antes de começar
 
@@ -23,9 +23,9 @@ O exemplo foi executado no OpenChamber 2.8.2 com o OpenCode 2.4.3.
   "name": "@acme/acme-cloud",
   "version": "1.0.0",
   "type": "module",
-  "openchamber": {
+  "ling": {
     "apiVersion": 1,
-    "engines": { "openchamber": ">=2.8.2" },
+    "engines": { "ling": ">=2.8.2" },
     "contributes": {
       "panel": { "id": "acme-cloud", "name": "Acme Cloud", "icon": "cloud" },
       "opencodePlugin": "plugin",
@@ -174,7 +174,7 @@ Uma tela de provedor que já está aberta mostra os novos modelos na hora.
 
 ## A integração e o método de login dela
 
-`ctx.integration.transform` cria a integração, que é o login do provedor. O OpenChamber associa os dois pelo ID, então a integração usa o ID do provedor. A primeira conta recebe o nome da integração como rótulo, e as seguintes recebem outro rótulo padrão.
+`ctx.integration.transform` cria a integração, que é o login do provedor. O ling associa os dois pelo ID, então a integração usa o ID do provedor. A primeira conta recebe o nome da integração como rótulo, e as seguintes recebem outro rótulo padrão.
 
 O tipo de um método é `key`, `oauth`, `command`, `env` ou `external`. Use `external` quando as credenciais ficam fora do OpenCode, como o login próprio de uma CLI. O OpenCode guarda `{ type: "external", methodID }` para ele, mais as respostas como metadados se o método tiver um `form`, então não peça segredos nesse formulário.
 
@@ -214,7 +214,7 @@ if (connection) {
 }
 ```
 
-O OpenCode descarta o aviso quando reinicia e mantém a conexão, então envie-o de novo quando o seu plugin descobrir que a conta continua sem login. No OpenChamber 2.8.2, uma tela de Provedores que já está aberta mantém o status antigo, definido ou limpo, até o usuário abrir Provedores de novo.
+O OpenCode descarta o aviso quando reinicia e mantém a conexão, então envie-o de novo quando o seu plugin descobrir que a conta continua sem login. No ling 2.8.2, uma tela de Provedores que já está aberta mantém o status antigo, definido ou limpo, até o usuário abrir Provedores de novo.
 
 ## O que o card mostra
 

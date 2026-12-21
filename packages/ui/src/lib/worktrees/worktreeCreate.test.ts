@@ -61,10 +61,10 @@ const {
 } = await import('./worktreeCreate');
 
 const baseArgs = (overrides: CreateWorktreeArgs = {}): CreateWorktreeArgs => ({
-  preferredName: 'openchamber/feature',
+  preferredName: 'ling/feature',
   mode: 'new',
-  branchName: 'openchamber/feature',
-  worktreeName: 'openchamber/feature',
+  branchName: 'ling/feature',
+  worktreeName: 'ling/feature',
   ...overrides,
 });
 
@@ -185,7 +185,7 @@ describe('createWorktreeWithDefaults remote source integration', () => {
     expect(createdPayloads[0].startRef).toBe('remotes/origin/main');
     expect(createdPayloads[0].setUpstream).toBe(true);
     expect(createdPayloads[0].upstreamRemote).toBe('origin');
-    expect(createdPayloads[0].upstreamBranch).toBe('openchamber/feature');
+    expect(createdPayloads[0].upstreamBranch).toBe('ling/feature');
   });
 
   test('keeps upstream defaults when the start ref is untouched', async () => {
@@ -197,7 +197,7 @@ describe('createWorktreeWithDefaults remote source integration', () => {
     expect(createdPayloads[0].startRef).toBe(undefined);
     expect(createdPayloads[0].setUpstream).toBe(true);
     expect(createdPayloads[0].upstreamRemote).toBe('origin');
-    expect(createdPayloads[0].upstreamBranch).toBe('openchamber/feature');
+    expect(createdPayloads[0].upstreamBranch).toBe('ling/feature');
   });
 
   test('passes an explicit remote start ref through with upstream defaults as before', async () => {
@@ -207,6 +207,6 @@ describe('createWorktreeWithDefaults remote source integration', () => {
     expect(createdPayloads[0].startRef).toBe('remotes/origin/main');
     expect(createdPayloads[0].setUpstream).toBe(true);
     expect(createdPayloads[0].upstreamRemote).toBe('origin');
-    expect(createdPayloads[0].upstreamBranch).toBe('openchamber/feature');
+    expect(createdPayloads[0].upstreamBranch).toBe('ling/feature');
   });
 });

@@ -21,7 +21,7 @@ afterEach(() => {
 });
 
 const createForkClone = () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-vscode-branch-listing-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-vscode-branch-listing-'));
   tempDirs.push(dir);
   git(dir, ['init', '-b', 'feature']);
   git(dir, ['config', 'user.email', 'test@example.com']);

@@ -289,13 +289,13 @@ export function createGlobalMessageStreamHub({
         if (!scopedGaps) return null;
         const [kind, id] = owner.split(':');
         const payload = kind === 'node'
-          ? { type: 'openchamber:node-stream', properties: { nodeId: id, state: 'gap', wasReady: true } }
-          : { type: 'openchamber:space-stream', properties: { spaceId: id, status: 'gap', wasReady: true } };
+          ? { type: 'ling:node-stream', properties: { nodeId: id, state: 'gap', wasReady: true } }
+          : { type: 'ling:space-stream', properties: { spaceId: id, status: 'gap', wasReady: true } };
         const serializedFrame = serializeMessageStreamWsEvent(payload, { directory: 'global' });
         tail.unshift({ eventId: '', serializedFrame, bytes: Buffer.byteLength(serializedFrame), sequence: lostThrough });
       }
       if (latestEventId && tail.length && tail.at(-1)?.eventId !== latestEventId) {
-        const serializedFrame = serializeMessageStreamWsEvent({ type: 'openchamber:replay-cursor' }, { eventId: latestEventId });
+        const serializedFrame = serializeMessageStreamWsEvent({ type: 'ling:replay-cursor' }, { eventId: latestEventId });
         tail.push({ eventId: latestEventId, serializedFrame, bytes: Buffer.byteLength(serializedFrame), sequence: replaySequence });
       }
       return tail;

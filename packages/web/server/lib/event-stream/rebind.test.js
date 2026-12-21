@@ -267,12 +267,12 @@ describe('rebindUpstream (#2638)', () => {
       // The old reader's loop ends only now, after the new reader is connected and the client ready.
       releaseOld();
       const sentBefore = socket.sent.length;
-      const isIdleFrame = frame => frame.type === 'upstream-unavailable' || frame.payload?.type === 'openchamber:heartbeat';
+      const isIdleFrame = frame => frame.type === 'upstream-unavailable' || frame.payload?.type === 'ling:heartbeat';
       await socket.waitForFrame(frame => isIdleFrame(frame) && socket.sent.indexOf(frame) >= sentBefore);
 
       expect(globalHub.isConnected()).toBe(true);
       expect(socket.sent.filter(frame => frame.type === 'upstream-unavailable')).toEqual([]);
-      expect(socket.sent.some(frame => frame.payload?.type === 'openchamber:heartbeat')).toBe(true);
+      expect(socket.sent.some(frame => frame.payload?.type === 'ling:heartbeat')).toBe(true);
     } finally {
       socket.close();
       await runtime.close();

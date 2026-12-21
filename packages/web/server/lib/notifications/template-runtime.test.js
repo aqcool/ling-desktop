@@ -229,7 +229,7 @@ describe('notification template project of the session', () => {
   });
 
   it.skipIf(process.platform === 'win32')('reads {branch} through a Git override whose path has a space', async () => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-template-git-'));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-template-git-'));
     try {
       const repository = path.join(root, 'repo');
       fs.mkdirSync(repository);

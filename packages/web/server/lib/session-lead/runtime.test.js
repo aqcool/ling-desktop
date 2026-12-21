@@ -9,15 +9,15 @@ import { createLeadHandover } from './handover.js';
 import { LEAD_BOT_KEYS, LEAD_COLOR_KEYS, LEAD_HEX_COLOR, LEAD_NO_COLOR, parseDigestInput, readLead } from './metadata.js';
 import { LEAD_BOT_KEYS as UI_LEAD_BOT_KEYS, LEAD_COLOR_KEYS as UI_LEAD_COLOR_KEYS, LEAD_NO_COLOR as UI_LEAD_NO_COLOR } from '../../../../ui/src/lib/leadAvatar.ts';
 import { isHexColor } from '../../../../ui/src/lib/colorPresets.ts';
-import { mergeMetadataPatch } from '../openchamber-sessions/session-metadata-store.js';
+import { mergeMetadataPatch } from '../ling-sessions/session-metadata-store.js';
 import { createSessionLeadRuntime, SLEEP_COMPACTION_MIN_TOKENS } from './runtime.js';
-import { createArchiveStore } from '../openchamber-sessions/archive-store.js';
-import { createSessionArchive } from '../openchamber-sessions/session-archive.js';
+import { createArchiveStore } from '../ling-sessions/archive-store.js';
+import { createSessionArchive } from '../ling-sessions/session-archive.js';
 import { guardOpenCodeFetch } from '../opencode-trust/fetch-guard.js';
 import { createQuietCompaction } from '../event-stream/quiet-compaction.js';
 
 const createError = (message, status) => Object.assign(new Error(message), { status });
-const LEAD = { openchamber: { lead: { at: 1 } } };
+const LEAD = { ling: { lead: { at: 1 } } };
 
 const temporaryDirectories = [];
 const dataDir = async () => {
@@ -80,7 +80,7 @@ describe('lead digest input', () => {
 
   it('reads a digest stored as lines as questions, tracks and dated news', () => {
     const stored = { needsYou: ['Keep it? Yes', { question: 'Drop v1?', options: ['Yes', 'No'], recommended: 'No' }], now: ['git: green', 'relay: review'], news: ['relay landed'], suggestions: ['Speed up CI'], updatedAt: 7 };
-    const { digest } = readLead({ openchamber: { lead: { at: 1, digest: stored } } });
+    const { digest } = readLead({ ling: { lead: { at: 1, digest: stored } } });
     expect(digest).toEqual({
       questions: [
         { id: expect.stringMatching(/^q-[a-z0-9]+$/), title: 'Keep it? Yes', about: '', question: '', options: [], at: 7 },
@@ -91,7 +91,7 @@ describe('lead digest input', () => {
       suggestions: ['Speed up CI'],
       updatedAt: 7,
     });
-    expect(readLead({ openchamber: { lead: { at: 1, digest: stored } } }).digest.questions[0].id).toBe(digest.questions[0].id);
+    expect(readLead({ ling: { lead: { at: 1, digest: stored } } }).digest.questions[0].id).toBe(digest.questions[0].id);
     expect(digest.questions[0].id).not.toBe(digest.questions[1].id);
   });
 });
@@ -351,9 +351,9 @@ describe('lead actions', () => {
 
   it('drops the revision of a question the user answered, and an answer to an older revision hides nothing', async () => {
     const stored = { questions: ['relay', 'models', 'ci', 'docs'].map((id) => ({ ...question(id), at: 1 })), tracks: [], news: [], suggestions: [], updatedAt: 1 };
-    const { actions, briefs, state } = await setup({ openchamber: { lead: { at: 1, digest: stored } } });
+    const { actions, briefs, state } = await setup({ ling: { lead: { at: 1, digest: stored } } });
     await briefs.write('ses_lead', '# Goal\n');
-    state.stored = mergeMetadataPatch(state.stored, { openchamber: { lead: { answered: ['relay@1', 'models@1', 'ci@0', 'gone@1'] } } });
+    state.stored = mergeMetadataPatch(state.stored, { ling: { lead: { answered: ['relay@1', 'models@1', 'ci@0', 'gone@1'] } } });
     expect((await actions.execute('lead.digest', {}, 'ses_lead')).digest.questions.map(({ id }) => id)).toEqual(['ci', 'docs']);
 
     // models was answered and is asked again; docs changes before the answer to its old card lands.
@@ -365,7 +365,7 @@ describe('lead actions', () => {
     expect(readLead(state.stored).answered).toEqual([]);
     expect(digestOf(state).questions.map(({ id, at }) => [id, at])).toEqual([['models', 42], ['ci', 1], ['docs', 42]]);
 
-    state.stored = mergeMetadataPatch(state.stored, { openchamber: { lead: { answered: ['docs@1'] } } });
+    state.stored = mergeMetadataPatch(state.stored, { ling: { lead: { answered: ['docs@1'] } } });
     expect((await actions.execute('lead.digest', {}, 'ses_lead')).digest.questions.map(({ id }) => id)).toEqual(['models', 'ci', 'docs']);
     const later = await actions.execute('lead.digest', { questions: [{ id: 'models', close: true }] }, 'ses_lead');
     expect(later).not.toHaveProperty('answeredRemoved');
@@ -375,7 +375,7 @@ describe('lead actions', () => {
 
   it('records answers for the user only, merges them with what is stored, and an unchanged card asked again after an answer shows again', async () => {
     const stored = { questions: ['relay', 'models', 'ci'].map((id) => ({ ...question(id), at: 1 })), tracks: [], news: [], suggestions: [], updatedAt: 1 };
-    const { actions, briefs, state } = await setup({ openchamber: { lead: { at: 1, digest: stored } } });
+    const { actions, briefs, state } = await setup({ ling: { lead: { at: 1, digest: stored } } });
     await briefs.write('ses_lead', '# Goal\n');
     await expect(actions.execute('lead.answer', { sessionId: 'ses_lead', add: ['relay@1'] }, 'ses_lead')).rejects.toMatchObject({ status: 403 });
 
@@ -391,7 +391,7 @@ describe('lead actions', () => {
   });
 
   it('writes the face the user picked whole, for the mark they saw, and keeps no color across a merge', async () => {
-    const { actions, state, updateMetadata } = await setup({ openchamber: { lead: { at: 1, answered: ['relay@1'] } } });
+    const { actions, state, updateMetadata } = await setup({ ling: { lead: { at: 1, answered: ['relay@1'] } } });
     await expect(actions.execute('lead.avatar', { sessionId: 'ses_lead', at: 1, icon: 'cat', color: 'string' }, 'ses_lead')).rejects.toMatchObject({ status: 403 });
     for (const input of [{ icon: 'dragon', color: null }, { icon: 'cat', color: 'variable' }, { icon: 'cat', color: '#e548' }, { icon: 'cat' }]) {
       await expect(actions.execute('lead.avatar', { sessionId: 'ses_lead', at: 1, ...input }, null)).rejects.toMatchObject({ status: 400 });
@@ -400,13 +400,13 @@ describe('lead actions', () => {
 
     await actions.execute('lead.avatar', { sessionId: 'ses_lead', at: 1, icon: 'cat', color: 'string' }, null);
     await actions.execute('lead.avatar', { sessionId: 'ses_lead', at: 1, icon: 'cat', color: '#E5484D' }, null);
-    expect(state.stored.openchamber.lead.avatar).toEqual({ icon: 'cat', color: '#e5484d' });
+    expect(state.stored.ling.lead.avatar).toEqual({ icon: 'cat', color: '#e5484d' });
     await actions.execute('lead.avatar', { sessionId: 'ses_lead', at: 1, icon: 'bear', color: null }, null);
-    expect(state.stored.openchamber.lead).toEqual({ at: 1, answered: ['relay@1'], avatar: { icon: 'bear', color: 'none' } });
+    expect(state.stored.ling.lead).toEqual({ at: 1, answered: ['relay@1'], avatar: { icon: 'bear', color: 'none' } });
     expect(readLead(state.stored).avatar).toEqual({ icon: 'bear', color: 'none' });
 
     await expect(actions.execute('lead.avatar', { sessionId: 'ses_lead', at: 2, icon: 'cat', color: 'type' }, null)).rejects.toMatchObject({ status: 409 });
-    expect(state.stored.openchamber.lead.avatar).toEqual({ icon: 'bear', color: 'none' });
+    expect(state.stored.ling.lead.avatar).toEqual({ icon: 'bear', color: 'none' });
   });
 
   it('refuses a face for a session that is no lead and writes nothing', async () => {
@@ -437,7 +437,7 @@ describe('lead actions', () => {
 
   it('keeps the saved avatar if the extension catalog cannot be read', async () => {
     const avatar = { icon: 'pokechamber:color:Pikachu', color: 'none' };
-    const marked = { openchamber: { lead: { at: 1, avatar } } };
+    const marked = { ling: { lead: { at: 1, avatar } } };
     const { actions, state, writes } = await setup(marked, marked, async () => { throw new Error('unreadable catalog'); });
     const pick = (icon) => actions.execute('lead.avatar', { sessionId: 'ses_lead', at: 1, icon, color: null }, null);
 
@@ -455,21 +455,21 @@ describe('lead actions', () => {
   });
 
   it('writes a digest stored as lines in the new shape on the next change', async () => {
-    const legacy = { openchamber: { lead: { at: 1, digest: { needsYou: ['Keep it? Yes'], now: ['git: green'], news: ['relay landed'], suggestions: [], updatedAt: 7 } } } };
+    const legacy = { ling: { lead: { at: 1, digest: { needsYou: ['Keep it? Yes'], now: ['git: green'], news: ['relay landed'], suggestions: [], updatedAt: 7 } } } };
     const { actions, briefs, state } = await setup(legacy);
     await briefs.write('ses_lead', '# Goal\n');
     const result = await actions.execute('lead.digest', { tracks: [{ id: 's-1', close: true }, { id: 'git', title: 'Git panel', line: 'Green' }] }, 'ses_lead');
     expect(result).toMatchObject({ questions: [expect.stringMatching(/^q-/)], tracks: ['git'], news: 1 });
-    expect(state.stored.openchamber.lead.digest).not.toHaveProperty('needsYou');
-    expect(state.stored.openchamber.lead.digest).not.toHaveProperty('now');
+    expect(state.stored.ling.lead.digest).not.toHaveProperty('needsYou');
+    expect(state.stored.ling.lead.digest).not.toHaveProperty('now');
     expect(digestOf(state)).toMatchObject({ questions: [{ title: 'Keep it? Yes', at: 7 }], tracks: [{ id: 'git' }], news: [{ text: 'relay landed', at: 7 }] });
   });
 
   it('filters what the user dismissed by the time the digest is written, not when the call began', async () => {
-    const { actions, briefs, writes } = await setup(LEAD, { openchamber: { lead: { at: 1, dismissed: ['Speed up CI'] } } });
+    const { actions, briefs, writes } = await setup(LEAD, { ling: { lead: { at: 1, dismissed: ['Speed up CI'] } } });
     await briefs.write('ses_lead', '# Goal\n');
     const result = await actions.execute('lead.digest', { suggestions: ['Speed up CI', 'Drop v1'] }, 'ses_lead');
-    expect(writes[0].openchamber.lead.digest.suggestions).toEqual(['Drop v1']);
+    expect(writes[0].ling.lead.digest.suggestions).toEqual(['Drop v1']);
     expect(result.note).toContain('dismissed');
     expect(result.droppedFromSuggestions).toEqual(['Speed up CI']);
   });
@@ -485,7 +485,7 @@ describe('lead actions', () => {
   });
 
   it('writes no digest once the user turned the lead back, or marked it again since', async () => {
-    for (const stored of [{}, { openchamber: { lead: { at: 2 } } }]) {
+    for (const stored of [{}, { ling: { lead: { at: 2 } } }]) {
       const { actions, briefs, writes } = await setup(LEAD, stored);
       await briefs.write('ses_lead', '# Goal\n');
       await expect(actions.execute('lead.digest', { news: ['x'] }, 'ses_lead')).rejects.toMatchObject({ status: 409 });
@@ -526,7 +526,7 @@ describe('sleep compaction', () => {
     let reads = 0;
     const runtime = createSessionLeadRuntime({
       briefs,
-      readSessionMetadata: async () => (reads += 1, failing.metadata ? Promise.reject(new Error('503')) : { openchamber: { ...metadata.openchamber, lead: metadata.openchamber?.lead && { ...metadata.openchamber.lead, digest: { needsYou: ['Keep it? Yes'], now: ['git: green'], news: [], updatedAt: 1 } } } }),
+      readSessionMetadata: async () => (reads += 1, failing.metadata ? Promise.reject(new Error('503')) : { ling: { ...metadata.ling, lead: metadata.ling?.lead && { ...metadata.ling.lead, digest: { needsYou: ['Keep it? Yes'], now: ['git: green'], news: [], updatedAt: 1 } } } }),
       buildOpenCodeUrl: (route) => `http://opencode${route}`,
       getOpenCodeAuthHeaders: () => ({}),
       readModel: async () => (typeof model === 'function' ? model() : model),
@@ -734,9 +734,9 @@ describe('sleep compaction', () => {
   it('asks to clear what a new child copied from its parent, and leaves a session without a parent or linked by metadata alone', async () => {
     const { runtime, clearInherited } = setup();
     const created = (info) => runtime.processPayload({ type: 'session.created', properties: { sessionID: 'ses_new', info } }, '/repo');
-    created({ id: 'ses_new', metadata: { openchamber: { lead: { at: 1 } } } });
+    created({ id: 'ses_new', metadata: { ling: { lead: { at: 1 } } } });
     expect(clearInherited).not.toHaveBeenCalled();
-    created({ id: 'ses_new', parentID: 'ses_operator', metadata: { openchamber: { kind: 'operator-child', parentID: 'ses_operator' } } });
+    created({ id: 'ses_new', parentID: 'ses_operator', metadata: { ling: { kind: 'operator-child', parentID: 'ses_operator' } } });
     expect(clearInherited).not.toHaveBeenCalled();
     created({ id: 'ses_new', parentID: 'ses_lead' });
     expect(clearInherited).toHaveBeenCalledWith('ses_new', 'ses_lead', '/repo');
@@ -1239,8 +1239,8 @@ describe('handing a session to a lead', () => {
   it('makes the session one of the lead\'s own and wakes the lead with it', async () => {
     const { handover, calls, metadata } = setup({ busy: true });
     await handover.handOver('ses_old', 'ses_lead');
-    expect(metadata.ses_old).toEqual({ openchamber: { kind: 'operator-child', parentID: 'ses_lead' } });
-    expect(calls[0]).toEqual(['update', 'ses_old', ['edit', 'question', 'openchamber_secret', 'openchamber_report']]);
+    expect(metadata.ses_old).toEqual({ ling: { kind: 'operator-child', parentID: 'ses_lead' } });
+    expect(calls[0]).toEqual(['update', 'ses_old', ['edit', 'question', 'ling_secret', 'ling_report']]);
     expect(calls).toContainEqual(['register', 'ses_lead', 'ses_old', 'msg_idle']);
     const wake = calls.find(([kind, id]) => kind === 'synthetic' && id === 'ses_lead');
     expect(wake[2]).toBe(true);
@@ -1255,7 +1255,7 @@ describe('handing a session to a lead', () => {
   });
 
   it('refuses a lead, a session another one runs and the lead itself, and undoes the permissions when the link fails', async () => {
-    const refused = setup({ sessions: { ses_other_lead: LEAD, ses_theirs: { openchamber: { kind: 'operator-child', parentID: 'ses_x' } }, ses_hubs: { openchamber: { kind: 'operator-child', remoteOwner: { hub: 'hub-server-id-0123456789', hubLabel: 'Laptop', sessionId: 'ses_hubparent' } } } } });
+    const refused = setup({ sessions: { ses_other_lead: LEAD, ses_theirs: { ling: { kind: 'operator-child', parentID: 'ses_x' } }, ses_hubs: { ling: { kind: 'operator-child', remoteOwner: { hub: 'hub-server-id-0123456789', hubLabel: 'Laptop', sessionId: 'ses_hubparent' } } } } });
     for (const sessionId of ['ses_other_lead', 'ses_theirs', 'ses_hubs', 'ses_lead']) {
       await expect(refused.handover.handOver(sessionId, 'ses_lead')).rejects.toHaveProperty('status');
     }
@@ -1271,7 +1271,7 @@ describe('handing a session to a lead', () => {
   it('gives the session back when the lead cannot be woken, and refuses a lead with an undo waiting', async () => {
     const unreachable = setup({ failWake: true, busy: true });
     await expect(unreachable.handover.handOver('ses_old', 'ses_lead')).rejects.toThrow('lead unreachable');
-    expect(unreachable.metadata.ses_old).toEqual({ openchamber: { kind: null, parentID: null, report: null } });
+    expect(unreachable.metadata.ses_old).toEqual({ ling: { kind: null, parentID: null, report: null } });
     expect(unreachable.calls.at(-1)).toEqual(['update', 'ses_old', ['edit']]);
     expect(unreachable.calls.some(([kind]) => kind === 'register')).toBe(false);
 
@@ -1284,7 +1284,7 @@ describe('handing a session to a lead', () => {
     const { handover, calls, metadata } = setup({ sessions: { ses_lead2: LEAD } });
     const results = await Promise.allSettled([handover.handOver('ses_old', 'ses_lead'), handover.handOver('ses_old', 'ses_lead2')]);
     expect(results.map((result) => result.status)).toEqual(['fulfilled', 'rejected']);
-    expect(metadata.ses_old.openchamber.parentID).toBe('ses_lead');
-    expect(calls.filter(([kind]) => kind === 'update')).toEqual([['update', 'ses_old', ['edit', 'question', 'openchamber_secret', 'openchamber_report']]]);
+    expect(metadata.ses_old.ling.parentID).toBe('ses_lead');
+    expect(calls.filter(([kind]) => kind === 'update')).toEqual([['update', 'ses_old', ['edit', 'question', 'ling_secret', 'ling_report']]]);
   });
 });

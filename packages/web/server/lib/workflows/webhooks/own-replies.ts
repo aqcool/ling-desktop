@@ -3,7 +3,7 @@ import { z } from 'zod';
 import type { PostWebhookReply } from './reply.js';
 import type { JsonRecord, WebhookProvider } from './providers.js';
 
-export const GITHUB_REPLY_MARKER = '<!-- openchamber-workflow-reply -->';
+export const GITHUB_REPLY_MARKER = '<!-- ling-workflow-reply -->';
 const REMEMBER_MS = 60 * 60_000;
 
 const githubCommentSchema = z.object({ comment: z.object({ body: z.string().optional(), html_url: z.string().optional() }) });

@@ -70,7 +70,7 @@ function renderComposer(initialText = '') {
 }
 
 beforeEach(() => {
-    getDeferredSafeStorage().removeItem('openchamber.chatDrafts.v2');
+    getDeferredSafeStorage().removeItem('ling.chatDrafts.v2');
     useInputStore.setState({ pendingComposerRestore: null, attachmentDraftKey: null, attachmentDrafts: new Map() });
 });
 
@@ -94,7 +94,7 @@ describe('dictation origin', () => {
         const composer = renderComposer();
         const inProject: ChatDraftIdentity = { runtimeKey: 'runtime-a', directory: '/repo/a', sessionId: 'draft:work-7' };
         const movedProject: ChatDraftIdentity = { ...inProject, directory: '/repo/b' };
-        const movedToChat: ChatDraftIdentity = { runtimeKey: 'runtime-a', directory: 'openchamber:chats', sessionId: null };
+        const movedToChat: ChatDraftIdentity = { runtimeKey: 'runtime-a', directory: 'ling:chats', sessionId: null };
         try {
             for (const moved of [movedProject, movedToChat]) {
                 composer.render(inProject, 7);
@@ -157,7 +157,7 @@ describe('dictation origin', () => {
 
     test('a new chat draft that shares the origin draft slot leaves the transcript to the composer', () => {
         const composer = renderComposer();
-        const chatDraft: ChatDraftIdentity = { runtimeKey: 'runtime-a', directory: 'openchamber:chats', sessionId: null };
+        const chatDraft: ChatDraftIdentity = { runtimeKey: 'runtime-a', directory: 'ling:chats', sessionId: null };
         try {
             composer.render(chatDraft, 7);
             composer.result.dictation?.markDictationStart();

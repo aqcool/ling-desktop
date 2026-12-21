@@ -95,7 +95,7 @@ describe('shared-service', () => {
     expect(ensureService).not.toHaveBeenCalled();
   });
 
-  it('declines a running service whose OpenCode version OpenChamber does not support, without replacing it', async () => {
+  it('declines a running service whose OpenCode version Ling does not support, without replacing it', async () => {
     const running = { url: 'http://127.0.0.1:49374', auth: { type: 'basic', username: 'opencode', password: 'other-app' } };
     const fetchInfo = vi.fn(async () => Response.json({ version: '0.0.0-dev-1383' }));
     vi.stubGlobal('fetch', fetchInfo);
@@ -164,7 +164,7 @@ describe('shared-service', () => {
         OPENCODE_PASSWORD: 'leak',
         OPENCODE_SERVER_PASSWORD: 'leak',
         OPENCODE_CONFIG: '/tmp/managed.json',
-        OPENCHAMBER_AGENT_TOOL_URL: 'http://127.0.0.1:1/tool',
+        LING_AGENT_TOOL_URL: 'http://127.0.0.1:1/tool',
       },
       discoverService,
       ensureService,
@@ -186,8 +186,8 @@ describe('shared-service', () => {
         '-u', 'OPENCODE_SERVER_PASSWORD',
         '-u', 'OPENCODE_CONFIG',
         '-u', 'OPENCODE_CONFIG_CONTENT',
-        '-u', 'OPENCHAMBER_AGENT_TOOL_URL',
-        '-u', 'OPENCHAMBER_AGENT_TOOL_TOKEN',
+        '-u', 'LING_AGENT_TOOL_URL',
+        '-u', 'LING_AGENT_TOOL_TOKEN',
         '/usr/local/bin/opencode',
         'serve',
         '--service',
@@ -198,7 +198,7 @@ describe('shared-service', () => {
 
   it('refuses to spawn serve --service using a bundled .mjs server launcher when no CLI is on PATH', async () => {
     await expect(connectSharedOpenCodeService({
-      binary: '/Applications/OpenChamber.app/Contents/Resources/opencode-server/server.mjs',
+      binary: '/Applications/Ling.app/Contents/Resources/opencode-server/server.mjs',
       env: { PATH: '' },
       enterpriseMode: false,
       discoverService: async () => undefined,

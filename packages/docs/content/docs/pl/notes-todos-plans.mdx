@@ -45,7 +45,7 @@ Pamięć to to, co agenci zachowują dla siebie między sesjami: twoje poprawki 
 
 Wpis możesz edytować tam, gdzie go czytasz, albo zapomnieć go z jego menu. **Uporządkuj** rozpoczyna sesję, w której agent sprawdza każdy wpis z projektem, łączy duplikaty, przepisuje to, co się zdezaktualizowało, i raportuje, co zmienił. Wpis, który wygląda jak polecenie dla agenta, jest zapisywany, ale nie trafia do tego, co dostają sesje, a karta pokazuje go z ostrzeżeniem.
 
-Pamięć jest domyślnie wyłączona. Włącz ją w **Ustawienia → Ogólne → Narzędzia OpenChamber** opcją **Narzędzie pamięci agenta**; ponowne wyłączenie ukrywa kartę i sesje przestają dostawać listę. Tak jak narzędzie wiedzy o projekcie, wymaga własnego serwera OpenCode uruchomionego przez OpenChamber.
+Pamięć jest domyślnie wyłączona. Włącz ją w **Ustawienia → Ogólne → Narzędzia ling** opcją **Narzędzie pamięci agenta**; ponowne wyłączenie ukrywa kartę i sesje przestają dostawać listę. Tak jak narzędzie wiedzy o projekcie, wymaga własnego serwera OpenCode uruchomionego przez ling.
 
 ## Usuwanie i cofanie
 
@@ -59,11 +59,11 @@ Agent może powiązać notatkę lub zadanie z planem i uzależnić zadanie od in
 
 Agent pracuje na projekcie, do którego należy jego sesja, łącznie z worktree. Jeśli agent zmieni notatkę lub plan, gdy w nim piszesz, to, co wpisujesz, zostaje zapisane na zmianie agenta. Agenci są proszeni, żeby razem z notatką lub planem, który zastępują w całości, wysyłali tekst, który przeczytali; jeśli w międzyczasie się zmienił, zapis jest odrzucany, a agent czyta go ponownie.
 
-Narzędzie jest domyślnie włączone. Wyłącz je w **Ustawienia → Ogólne → Narzędzia OpenChamber** opcją **Narzędzie wiedzy o projekcie**. Tak jak inne narzędzia OpenChamber, jest dostępne tylko wtedy, gdy OpenChamber uruchamia własny serwer OpenCode, więc nie z serwerem zewnętrznym ani w rozszerzeniu VS Code.
+Narzędzie jest domyślnie włączone. Wyłącz je w **Ustawienia → Ogólne → Narzędzia ling** opcją **Narzędzie wiedzy o projekcie**. Tak jak inne narzędzia ling, jest dostępne tylko wtedy, gdy ling uruchamia własny serwer OpenCode, więc nie z serwerem zewnętrznym ani w rozszerzeniu VS Code.
 
 ## Notatki i zadania w repozytorium
 
-Notatki i zadania są zapisywane we własnych danych OpenChamber na tym komputerze. Aby synchronizować je przez Git, otwórz **Ustawienia → Projekty**, wybierz projekt i na karcie **Ogólne** włącz **Przechowuj notatki i zadania w repozytorium**. Od tej pory trafiają do `.openchamber/notes-todos.json`; zatwierdź ten plik jak każdy inny. Opcja dotyczy tylko tego komputera, więc włącz ją na każdym komputerze, który ma korzystać z pliku.
+Notatki i zadania są zapisywane we własnych danych ling na tym komputerze. Aby synchronizować je przez Git, otwórz **Ustawienia → Projekty**, wybierz projekt i na karcie **Ogólne** włącz **Przechowuj notatki i zadania w repozytorium**. Od tej pory trafiają do `.ling/notes-todos.json`; zatwierdź ten plik jak każdy inny. Opcja dotyczy tylko tego komputera, więc włącz ją na każdym komputerze, który ma korzystać z pliku.
 
 Włączenie opcji przenosi twoje notatki i zadania do pliku, za wpisy, które już w nim są. Wyłączenie kopiuje wpisy z pliku z powrotem na ten komputer, a plik zostaje w repozytorium. Plany nie są częścią pliku; aby udostępnić plan, przenieś go do folderu planów w repozytorium. Jeśli plik ma konflikt Git, panel nie wczyta ani nie zapisze notatek i zadań, dopóki nie naprawisz pliku.
 
@@ -71,4 +71,4 @@ Włączenie opcji przenosi twoje notatki i zadania do pliku, za wpisy, które ju
 
 - [Sesje worktree](/pl/worktrees/) — uruchom zadanie w jego własnej gałęzi
 - [Projekty](/pl/projects/) — należą one do aktywnego projektu
-- [Narzędzie sterowania dla agentów](/pl/agent-control-tool/) — pozostałe narzędzia OpenChamber, które dostają agenci
+- [Narzędzie sterowania dla agentów](/pl/agent-control-tool/) — pozostałe narzędzia ling, które dostają agenci

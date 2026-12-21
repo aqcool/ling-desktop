@@ -8,11 +8,12 @@ import { pagesIn, type ShownPage } from './pages';
 
 const SCAN_PASS_PAGES = 5;
 const HEAD_COALESCE_MS = 200;
-export const SCAN_FIRST_PAGE = 200;
+export const SCAN_FIRST_PAGE = 50;
 
 type Item = { info: Message; parts: readonly Part[] };
 
 export type ScanDeps = {
+  initialPages: number;
   readPage: (cursor: string | undefined, signal: AbortSignal) => Promise<MessagePage>;
   readMessage: (messageId: string, signal: AbortSignal) => Promise<Item>;
   readInbox: (signal: AbortSignal) => Promise<readonly PendingInboxMessage[]>;
@@ -248,7 +249,8 @@ export class DecisionScan {
     try {
       await this.deps.ready();
       if (this.stale(generation)) return;
-      for (let pages = 0; pages < SCAN_PASS_PAGES; pages += 1) {
+      const limit = this.started ? SCAN_PASS_PAGES : this.deps.initialPages;
+      for (let pages = 0; pages < limit; pages += 1) {
         const first = !this.started;
         let inbox: InboxRead | null = null;
         if (first) {

@@ -54,7 +54,7 @@ echo "$@" > npm-args.txt
 mkdir -p .npm-cache && echo cached > .npm-cache/entry
 [ -f fail-npm ] && exit 3
 mkdir -p node_modules/.bin node_modules/@opencode/plugin node_modules/@opencode/cli node_modules/bun
-touch node_modules/.bin/openchamber node_modules/.bin/opencode
+touch node_modules/.bin/ling node_modules/.bin/opencode
 [ -f skip-plugin ] || echo '{}' > node_modules/@opencode/plugin/package.json
 echo "import fs from 'node:fs'; fs.writeFileSync('postinstall-ran', 'yes');" > node_modules/@opencode/cli/postinstall.mjs
 echo "require('node:fs').writeFileSync('install-ran', 'yes');" > node_modules/bun/install.js
@@ -81,7 +81,7 @@ chmod +x node_modules/.bin/bun node_modules/.bin/pnpm
   });
 
   beforeEach(() => {
-    root = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-filler-test-'));
+    root = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-filler-test-'));
     tools = path.join(root, 'tools');
     staging = path.join(root, 'staging');
     fs.mkdirSync(tools);
@@ -108,12 +108,12 @@ chmod +x node_modules/.bin/bun node_modules/.bin/pnpm
 
   it('writes package.json to the tools directory, tarballs to staging, installs, and writes the marker last', async () => {
     const bytes = Buffer.from([31, 139, 0, 10, 255, 0]);
-    const result = await fill(buildFillInput({ key: KEY, packageJson: '{"name":"x"}', files: [{ name: 'openchamber-web.tgz', bytes }] }));
+    const result = await fill(buildFillInput({ key: KEY, packageJson: '{"name":"x"}', files: [{ name: 'ling-web.tgz', bytes }] }));
 
     expect(result).toMatchObject({ code: 0 });
     expect(fs.readFileSync(path.join(tools, 'package.json'), 'utf8')).toBe('{"name":"x"}');
-    expect(fs.readFileSync(path.join(staging, 'openchamber-web.tgz'))).toEqual(bytes);
-    expect(fs.existsSync(path.join(tools, 'openchamber-web.tgz'))).toBe(false);
+    expect(fs.readFileSync(path.join(staging, 'ling-web.tgz'))).toEqual(bytes);
+    expect(fs.existsSync(path.join(tools, 'ling-web.tgz'))).toBe(false);
     expect(fs.readFileSync(path.join(tools, 'npm-args.txt'), 'utf8').trim()).toBe(`install --ignore-scripts --no-audit --no-fund --cache ${path.join(tools, '.npm-cache')}`);
     expect(fs.existsSync(path.join(tools, '.npm-cache'))).toBe(false);
     // The one install script that runs: the OpenCode launcher needs its binary linked.

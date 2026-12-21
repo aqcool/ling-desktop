@@ -14,7 +14,7 @@ import { backgroundServerBlockedReason } from './background.mjs';
 import { checkDetachedDesktopUpdate } from './detached-update.mjs';
 import { createNativeNotifier } from './notifier.mjs';
 import { closeInheritedDescriptors } from './inherited-descriptors.mjs';
-import { parseJsonFileText } from '@openchamber/web/server/lib/shared/json-values.js';
+import { parseJsonFileText } from '@ling/web/server/lib/shared/json-values.js';
 
 closeInheritedDescriptors();
 v8.setFlagsFromString('--no-sparkplug');
@@ -30,9 +30,9 @@ const log = {
 if (!process.resourcesPath && launch.resourcesPath) process.resourcesPath = launch.resourcesPath;
 enableMainProcessCompileCache({ packaged: launch.packaged, userDataDir: launch.userDataDir });
 
-const { widenThreadPool } = await import('@openchamber/web/server/lib/directory-reachability/thread-pool.js');
+const { widenThreadPool } = await import('@ling/web/server/lib/directory-reachability/thread-pool.js');
 widenThreadPool();
-const { provideLoginShellEnvSnapshot } = await import('@openchamber/web/server/lib/opencode/login-shell-env.js');
+const { provideLoginShellEnvSnapshot } = await import('@ling/web/server/lib/opencode/login-shell-env.js');
 provideLoginShellEnvSnapshot(launch.loginShellEnv);
 
 const readSettings = () => {
@@ -44,7 +44,7 @@ const readSettings = () => {
   }
 };
 
-const { isNetworkAccessBlocked } = await import('@openchamber/web/server/lib/enterprise-mode.js');
+const { isNetworkAccessBlocked } = await import('@ling/web/server/lib/enterprise-mode.js');
 const config = resolveLocalServerConfig(readSettings(), { isNetworkAccessBlocked });
 
 const generation = `${process.pid}-${Date.now().toString(36)}`;
@@ -112,7 +112,7 @@ const stop = (reason) => {
 
 const handlers = {
   trustClientToken: async ({ token }) => {
-    const { trustDesktopLocalClientToken } = await import('@openchamber/web/server/lib/client-auth/desktop-local-token.js');
+    const { trustDesktopLocalClientToken } = await import('@ling/web/server/lib/client-auth/desktop-local-token.js');
     trustDesktopLocalClientToken(token);
     return true;
   },
@@ -149,7 +149,7 @@ const handlers = {
 
 const keepsRunningWithoutWindow = async () => {
   if (launch.keepRunning) return true;
-  const { readEnterprisePolicy } = await import('@openchamber/web/server/lib/enterprise-mode.js');
+  const { readEnterprisePolicy } = await import('@ling/web/server/lib/enterprise-mode.js');
   return backgroundServerBlockedReason({ serviceEnabled: true, policy: readEnterprisePolicy }) === null
     && readSettings().desktopKeepServerRunning !== false;
 };
@@ -204,7 +204,7 @@ try {
     opencodeCwd: launch.opencodeCwd || os.homedir(),
   });
   const chosenPort = await chooseLocalServerPort(config.storedPort, config.bindHost);
-  const { startWebUiServer } = await import('@openchamber/web/server/index.js');
+  const { startWebUiServer } = await import('@ling/web/server/index.js');
   handle = await startWebUiServer({
     port: chosenPort,
     host: config.bindHost,
@@ -221,6 +221,9 @@ try {
       install: () => askMain('updater.install', checkWithoutMain),
       restart: () => askMain('updater.restart', async () => {}),
     },
+    desktopComputer: (request) => control.hasMain()
+      ? control.requestMain('computer.request', request, { timeoutMs: 180_000 })
+      : Promise.resolve(null),
     desktopSshForward: (hostId) => (control.hasMain() ? control.requestMain('sshForward.open', { hostId }, { timeoutMs: 60_000 }) : Promise.resolve(null)),
   });
   port = handle.getPort();

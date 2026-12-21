@@ -8,7 +8,7 @@ import { Capacitor } from '@capacitor/core';
 
 import { isCapacitorApp } from '@/lib/platform';
 import { withDeadline } from '@/lib/timing/withDeadline';
-import { accountActions, accountsAvailableIn, useOpenChamberAccountStore } from '@/stores/useOpenChamberAccountStore';
+import { accountActions, accountsAvailableIn, useLingAccountStore } from '@/stores/useLingAccountStore';
 import { subscribeToNativeShortcutRequests } from '@/lib/nativeShortcutRequests';
 import {
   reportSkippedSharedFiles,
@@ -324,22 +324,22 @@ const isAccountIntent = (intent: NavigationIntent): boolean => intent.type === '
 
 const whenAccountsAvailable = (open: () => void): void => {
   if (isCapacitorApp() && !phoneAccountApiUrl()) return;
-  const known = useOpenChamberAccountStore.getState().status;
+  const known = useLingAccountStore.getState().status;
   if (known) {
     if (accountsAvailableIn(known)) open();
     return;
   }
   let settled = false;
-  const settle = (status: ReturnType<typeof useOpenChamberAccountStore.getState>['status']) => {
+  const settle = (status: ReturnType<typeof useLingAccountStore.getState>['status']) => {
     if (settled || status === null) return;
     settled = true;
     stop();
     cancelWait();
     if (accountsAvailableIn(status)) open();
   };
-  const stop = useOpenChamberAccountStore.subscribe((state) => settle(state.status));
+  const stop = useLingAccountStore.subscribe((state) => settle(state.status));
   const cancelWait = afterDelay(ACCOUNT_LINK_WAIT_MS, () => { settled = true; stop(); });
-  void accountActions.load().then(() => settle(useOpenChamberAccountStore.getState().status));
+  void accountActions.load().then(() => settle(useLingAccountStore.getState().status));
 };
 
 const routeDeepLinkIntent = (intent: NavigationIntent): void => {

@@ -4,7 +4,7 @@ import {
   type VSCodeThemeKind,
   type VSCodeThemePalette,
   type VSCodeThemePayload,
-} from '@openchamber/ui/lib/theme/vscode/adapter';
+} from '@ling/ui/lib/theme/vscode/adapter';
 
 const MAX_BOOTSTRAP_FRAMES = 180;
 
@@ -30,9 +30,9 @@ const applyInitialTheme = (theme: { metadata?: { variant?: string }; colors?: { 
 
 const publishVSCodeTheme = (palette: VSCodeThemePalette) => {
   const theme = buildVSCodeThemeFromPalette(palette);
-  window.__OPENCHAMBER_VSCODE_THEME__ = theme;
+  window.__LING_VSCODE_THEME__ = theme;
   applyInitialTheme(theme);
-  window.dispatchEvent(new CustomEvent<VSCodeThemePayload>('openchamber:vscode-theme', {
+  window.dispatchEvent(new CustomEvent<VSCodeThemePayload>('ling:vscode-theme', {
     detail: { theme, palette },
   }));
 };

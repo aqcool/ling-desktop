@@ -16,9 +16,9 @@ const SKIP_DIRS = new Set(["node_modules", "dist", "build", ".git"])
 
 /** Where the app's import aliases point (packages/web/vite.config.ts, the tsconfigs), longest prefix first. */
 const ALIASES = [
-  ["@openchamber/sdk/schemas", ["packages/sdk/src/schemas.ts"]],
-  ["@openchamber/sdk", ["packages/sdk/src/index.ts"]],
-  ["@openchamber/ui/", ["packages/ui/src/"]],
+  ["@ling/sdk/schemas", ["packages/sdk/src/schemas.ts"]],
+  ["@ling/sdk", ["packages/sdk/src/index.ts"]],
+  ["@ling/ui/", ["packages/ui/src/"]],
   ["@web/", ["packages/web/src/"]],
   ["@/", ["packages/ui/src/", "packages/web/src/"]],
 ]

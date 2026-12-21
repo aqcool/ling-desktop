@@ -8,7 +8,7 @@ import type {
   GuestStatusRow,
   GuestStatusTone,
   GuestStatusView,
-} from '@openchamber/sdk';
+} from '@ling/sdk';
 
 import { Icon } from '@/components/icon/Icon';
 import { BusyDots } from '@/components/ui/busy-dots';
@@ -495,7 +495,12 @@ export const GuestStatusViewBody: React.FC<{
       <div className={cn('flex flex-col', failure && 'opacity-60')}>
         {view.rows.length === 0
           ? <Note text={t('chat.workStatus.guestView.empty')} />
-          : view.rows.map((row) => <Row key={row.id} row={row} />)}
+          : view.rows.map((row) => {
+            const displayRow = guestId === 'resource-monitor' && row.kind !== 'note' && row.label === 'OpenChamber'
+              ? { ...row, label: 'ling' }
+              : row;
+            return <Row key={row.id} row={displayRow} />;
+          })}
       </div>
     </ActionContext.Provider>
   );

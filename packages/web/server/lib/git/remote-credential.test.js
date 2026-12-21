@@ -17,7 +17,7 @@ const ACCOUNT = { provider: 'github', instance: 'github.com', accountId: 'creden
 const REMOTE = 'https://github.com/fixtures/repo.git';
 
 async function repositoryWithIdentity(config) {
-  const folder = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-remote-credential-')));
+  const folder = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'ling-remote-credential-')));
   directories.push(folder);
   const repository = path.join(folder, 'repo');
   const dataDir = path.join(folder, 'data');
@@ -26,7 +26,7 @@ async function repositoryWithIdentity(config) {
     { id: 'work', name: 'Work', userName: 'Work', userEmail: 'work@example.invalid', account: ACCOUNT, transport: 'account' },
     { id: 'deploy', name: 'Deploy', userName: 'Deploy', userEmail: 'deploy@example.invalid', account: null, transport: 'ssh', sshCredentialId: 'key-1' },
   ] }), { mode: 0o600 });
-  vi.stubEnv('OPENCHAMBER_DATA_DIR', dataDir);
+  vi.stubEnv('LING_DATA_DIR', dataDir);
   expect((await runGitCommand(folder, ['init', '-q', repository])).success).toBe(true);
   for (const [key, value] of config) expect((await runGitCommand(repository, ['config', key, value])).success).toBe(true);
   const resolve = vi.fn(async ({ endpoint }) => (endpoint.protocol === 'ssh'

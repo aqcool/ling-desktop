@@ -97,7 +97,7 @@ findings by measured share of the budget, and keep "clearly wasteful" apart
 from "intentional but expensive", which is the owner's call (Know When To
 Stop).
 
-Treat every proposed optimization as a hypothesis. Memoization, caches, indexes, workers, and scheduling must address an observed cost or failure in the measured path. Keep the smallest mechanism that meets the contract (`openchamber-change-discipline`, *Structural Discipline*).
+Treat every proposed optimization as a hypothesis. Memoization, caches, indexes, workers, and scheduling must address an observed cost or failure in the measured path. Keep the smallest mechanism that meets the contract (`ling-change-discipline`, *Structural Discipline*).
 
 **Never accept an "after" without a "before" on the identical scenario and
 build.** Measuring a fixed build against a remembered number, a different

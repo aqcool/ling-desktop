@@ -1,11 +1,11 @@
 ---
 title: Temalar
-description: OpenChamber'ı yerleşik temalarla ve kendi temalarınızla özelleştirin.
+description: ling'ı yerleşik temalarla ve kendi temalarınızla özelleştirin.
 ---
 
 # Temalar
 
-OpenChamber yerleşik temalarla gelir, VS Code temalarını içe aktarır ve kendi yaptığınız ya da başkasından aldığınız temaları yükler. Bir tema seçmek için **Ayarlar → Görünüm** sayfasını kullanın. VS Code eklentisi ise VS Code'un kendi temasını izler.
+ling yerleşik temalarla gelir, VS Code temalarını içe aktarır ve kendi yaptığınız ya da başkasından aldığınız temaları yükler. Bir tema seçmek için **Ayarlar → Görünüm** sayfasını kullanın. VS Code eklentisi ise VS Code'un kendi temasını izler.
 
 ## Tema dosyası yükleme
 
@@ -16,7 +16,7 @@ Paylaşılan bir tema, temayı resmi ve yazı tipleriyle birlikte içeren tek bi
 
 Bir web sitesindeki yükleme düğmesi masaüstü uygulamasını açar, uygulama da yüklemeden önce onay ister. Yükleme bağlantıları yalnızca `openchamber.dev` üzerindeki temalar için çalışır.
 
-Tema yüklendikten sonra OpenChamber ona geçer. Aynı kimliğe sahip bir tema zaten yüklüyse, onu değiştirmeden önce sorar.
+Tema yüklendikten sonra ling ona geçer. Aynı kimliğe sahip bir tema zaten yüklüyse, onu değiştirmeden önce sorar.
 
 ## Temanızı paylaşma
 
@@ -28,9 +28,9 @@ Yanındaki çöp kutusu düğmesi temayı, dosyasıyla gelen resim ve yazı tipl
 
 Open VSX üzerinde arama yapmak için **Ayarlar → Görünüm → Temalara göz at** yolunu açın. Sonuçlar simge, ad ve yazarı gösterir. Bir paket seçin, renk önizlemelerini karşılaştırın ve istediğiniz varyantları içe aktarın. Toplu içe aktarma mevcut temayı korur. Open VSX ayrı bir katalogdur; yalnızca Microsoft Marketplace üzerinde yayımlanan temalar görünmeyebilir.
 
-**Tema dosyası seç** ayrıca 512 KiB'a kadar yerel bir VS Code `.json` veya `.jsonc` dosyasını da kabul eder. Masaüstünde, varsa yerel `~/.vscode/extensions` klasörü açılır. OpenChamber arayüz, genel sözdizimi ve diff renklerini dönüştürür, ardından dosyadaki temayı ve açık ya da koyu modunu seçer. Seçili bir temayı silmek o modun varsayılan temasını geri getirir.
+**Tema dosyası seç** ayrıca 512 KiB'a kadar yerel bir VS Code `.json` veya `.jsonc` dosyasını da kabul eder. Masaüstünde, varsa yerel `~/.vscode/extensions` klasörü açılır. ling arayüz, genel sözdizimi ve diff renklerini dönüştürür, ardından dosyadaki temayı ve açık ya da koyu modunu seçer. Seçili bir temayı silmek o modun varsayılan temasını geri getirir.
 
-Tema, masaüstü veya mobilden içe aktarırken de bağlı OpenChamber sunucusuna kaydedilir. Aynı dosyayı yeniden içe aktarmak kopya oluşturmaz ve sunucuda düzenlenmiş bir temanın üzerine yazmaz.
+Tema, masaüstü veya mobilden içe aktarırken de bağlı ling sunucusuna kaydedilir. Aynı dosyayı yeniden içe aktarmak kopya oluşturmaz ve sunucuda düzenlenmiş bir temanın üzerine yazmaz.
 
 Dosya `include` kullanıyorsa veya ayrı bir token dosyasına başvuruyorsa, VS Code komut paletinde **Developer: Generate Color Theme From Current Settings** komutunu çalıştırın ve oluşturulan JSON dosyasını içe aktarın.
 
@@ -43,11 +43,11 @@ Elle yazmak için:
 1. Tema dizinini oluşturun:
 
 ```bash
-mkdir -p ~/.config/openchamber/themes
+mkdir -p ~/.config/ling/themes
 ```
 
 2. Bir [yerleşik tema JSON dosyasını](https://github.com/openchamber/openchamber/tree/main/packages/ui/src/lib/theme/themes) ya da [başlangıç örneğini](https://github.com/openchamber/openchamber/blob/main/docs/CUSTOM_THEMES.md#create-your-own-theme) bu dizine `my-theme.json` olarak kopyalayın. Benzersiz bir `metadata.id` ve kendi `metadata.name` değerinizi verin, ardından renkleri düzenleyin.
-3. **Ayarlar → Görünüm** sayfasını açın. OpenChamber yeni dosyayı birkaç saniye içinde algılar.
+3. **Ayarlar → Görünüm** sayfasını açın. ling yeni dosyayı birkaç saniye içinde algılar.
 4. Listeden temanızı seçin. Hemen uygulanır.
 
 Kaydedilen düzenlemeler de aynı şekilde, açık olan her pencerede görünür. Açık/koyu bir çift için farklı kimliklere sahip iki dosya oluşturun ve `metadata.variant` değerini `light` veya `dark` yapın.
@@ -56,7 +56,7 @@ Arka planlar, gövde metni ve vurgu rengiyle başlayın. Kenarlıkları ve seçi
 
 ## Arka plan, köşeler ve bölümler
 
-Bir tema dosyası renklerden fazlasını yapabilir. İçindeki her şey OpenChamber'ın web, masaüstü ve mobilde kendisinin uyguladığı bir değerdir; tema CSS ya da kod içermez.
+Bir tema dosyası renklerden fazlasını yapabilir. İçindeki her şey ling'ın web, masaüstü ve mobilde kendisinin uyguladığı bir değerdir; tema CSS ya da kod içermez.
 
 ### Arka plan resmi
 
@@ -78,9 +78,9 @@ Paneller açılıp kapanırken resim sohbetin arkasında yerinde durur. 0 ile 1 
 
 ### Köşeler
 
-`"windowTint": "#18406080"` üst çubuğa, kenar çubuğuna, simge çubuğuna ve paneller arasındaki boşluklara %50 opaklıkta mavi bir ton verir. Bu alanı atlarsanız OpenChamber tonu otomatik seçer.
+`"windowTint": "#18406080"` üst çubuğa, kenar çubuğuna, simge çubuğuna ve paneller arasındaki boşluklara %50 opaklıkta mavi bir ton verir. Bu alanı atlarsanız ling tonu otomatik seçer.
 
-`"corners": 0` tüm köşeleri keskin yapar, `1` OpenChamber'ın kendi köşelerini korur, `2` ise onları iki kat yuvarlak yapar.
+`"corners": 0` tüm köşeleri keskin yapar, `1` ling'ın kendi köşelerini korur, `2` ise onları iki kat yuvarlak yapar.
 
 ### Bölümler
 
@@ -143,13 +143,13 @@ Bir tema en fazla iki yazı tipi dosyası getirebilir (WOFF2, WOFF, TTF veya OTF
 
 Bunlar arayüz ve kod yazı tipleri olur; ancak **Ayarlar → Görünüm** içinde bir yazı tipi seçtiyseniz o önceliklidir. Temayı başkalarına göndermeden önce yazı tipinin lisansının paylaşmaya izin verdiğini kontrol edin.
 
-Bir seçenek hiçbir şey yapmıyor gibi görünüyorsa adını ve değerini kontrol edin: OpenChamber kullanamadığı bir değeri atlar ve temanın geri kalanını uygular.
+Bir seçenek hiçbir şey yapmıyor gibi görünüyorsa adını ve değerini kontrol edin: ling kullanamadığı bir değeri atlar ve temanın geri kalanını uygular.
 
 ## Tema konumu
 
-- macOS/Linux: `~/.config/openchamber/themes/`
+- macOS/Linux: `~/.config/ling/themes/`
 
-Bu klasör, OpenChamber sunucunuzun çalıştığı makinededir. Uzak bir sunucuya bağlanıyorsanız dosyaları oraya kaydedin. Özel bir OpenChamber veri dizini kendi `themes` klasörünü kullanır.
+Bu klasör, ling sunucunuzun çalıştığı makinededir. Uzak bir sunucuya bağlanıyorsanız dosyaları oraya kaydedin. Özel bir ling veri dizini kendi `themes` klasörünü kullanır.
 
 ## Tam JSON biçimi başvurusu
 

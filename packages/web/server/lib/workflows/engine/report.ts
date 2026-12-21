@@ -132,5 +132,5 @@ export const reportText = (run: WorkflowRun) => {
     lines.push('', 'The user declined to run this workflow. Continue from what they say next.');
   }
   lines.push('', `Each agent's full answer: workflow.result with runId ${run.id} and agent set to its key or session id.`);
-  return `<openchamber-workflow ${attributes}>\n${lines.join('\n')}\n</openchamber-workflow>`;
+  return `<ling-workflow ${attributes}>\n${lines.join('\n')}\n</ling-workflow>`;
 };

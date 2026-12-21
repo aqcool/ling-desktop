@@ -12,8 +12,8 @@ const isEmbedded = (value: string): boolean => /^\s*(?:#|data:image\/)/i.test(va
 
 export const isOpenableLink = (value: string): boolean => /^(?:https?:\/\/|mailto:)/i.test(value.trim());
 
-export const OFFICE_LINK_MESSAGE = 'openchamber-office-link';
-export const OFFICE_SELECTION_MESSAGE = 'openchamber-office-selection';
+export const OFFICE_LINK_MESSAGE = 'ling-office-link';
+export const OFFICE_SELECTION_MESSAGE = 'ling-office-selection';
 
 export const cleanDocumentHtml = (html: string): string => {
   const page = new DOMParser().parseFromString(html, 'text/html');

@@ -1,7 +1,7 @@
 import { isPlainObject, isString } from './validation.js';
 import { dismissReview, reconcileReviewDismiss } from './review-dismiss.js';
 import type { JsonObject, JsonValue } from '../shared/json-values.js';
-import type { SourceControlProjectRef, SourceControlReviewSummary } from '@openchamber/sdk';
+import type { SourceControlProjectRef, SourceControlReviewSummary } from '@ling/sdk';
 import type { createGitLabClient } from './client.js';
 
 type Client = ReturnType<typeof createGitLabClient>;

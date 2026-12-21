@@ -21,7 +21,7 @@ for (const [folder, names] of [
   ['integrations', ['IntegrationsPage']],
   ['routing', ['RoutingPage']],
   ['extensions', ['ExtensionsPage']],
-  ['openchamber', ['OpenChamberPage', 'AboutSettings']],
+  ['ling', ['LingPage', 'AboutSettings']],
 ] as const) {
   for (const name of names) {
     mock.module(`@/components/sections/${folder}/${name}`, () => ({ [name]: () => null }));
@@ -84,7 +84,7 @@ describe('SettingsView voice search availability', () => {
   for (const runtime of ['web', 'desktop']) {
     test(`updates endpoint results on ${runtime} without changing the query`, async () => {
       if (runtime === 'desktop') {
-        Object.assign(windowInstance, { __OPENCHAMBER_ELECTRON__: { runtime: 'electron' } });
+        Object.assign(windowInstance, { __LING_ELECTRON__: { runtime: 'electron' } });
       }
       useConfigStore.setState({
         voiceProvider: 'openai-compatible', sttProvider: 'openai-compatible',
@@ -163,7 +163,7 @@ describe('SettingsView voice search availability', () => {
       expect(useMcpConfigStore.getState().mcpDraft).toBeNull();
       expect(useMcpConfigStore.getState().selectedMcpName).toBeNull();
       const row = host.querySelector('[data-settings-item="mcp.switchRuntimeOnly"]');
-      expect(row?.textContent).toContain('everywhere in this OpenChamber');
+      expect(row?.textContent).toContain('everywhere in this Ling');
     } finally {
       useMcpConfigStore.setState(previous);
     }

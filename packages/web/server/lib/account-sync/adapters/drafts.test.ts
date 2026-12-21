@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { randomBytes } from 'node:crypto';
-import { logicalKey } from '@openchamber/account-core';
+import { logicalKey } from '@ling/account-core';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { createSessionDraftsStore, type SessionDraftDependencies, type StoredDraft } from '../../session-drafts/routes.js';
 import { createAdapterPair, projectScope } from '../test-support/adapter-pair.js';
@@ -19,7 +19,7 @@ const setup = async (name: string, present = true, fsPromises: SessionDraftDepen
   const machine = await pair.machine(name, present);
   const { directory, projectId, dataDir, deviceId } = machine;
   const store = createSessionDraftsStore({
-    fsPromises, path, openchamberDataDir: dataDir,
+    fsPromises, path, lingDataDir: dataDir,
     onOpen: (): Promise<void> => host.engine.syncNamespace('drafts', 'pull-only'),
   });
   const adapter = createDraftsAdapter({ ...machine, sessionDraftsStore: store });

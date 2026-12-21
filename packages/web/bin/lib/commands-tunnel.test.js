@@ -12,20 +12,20 @@ function tunnelStart(serveCommand) {
 }
 
 it.each([undefined, 'example-password'])('refuses to auto-start with a password file and fallback %j', async (fallback) => {
-  vi.stubEnv('OPENCHAMBER_UI_PASSWORD_FILE', '/run/secrets/openchamber_ui_password');
-  vi.stubEnv('OPENCHAMBER_UI_PASSWORD', fallback);
+  vi.stubEnv('LING_UI_PASSWORD_FILE', '/run/secrets/ling_ui_password');
+  vi.stubEnv('LING_UI_PASSWORD', fallback);
   const serveCommand = vi.fn();
 
   await expect(tunnelStart(serveCommand)).rejects.toMatchObject({
     exitCode: EXIT_CODE.AUTH_CONFIG_ERROR,
-    message: expect.stringMatching(/OPENCHAMBER_UI_PASSWORD_FILE.*sign in.*start the tunnel from the UI/),
+    message: expect.stringMatching(/LING_UI_PASSWORD_FILE.*sign in.*start the tunnel from the UI/),
   });
   expect(serveCommand).not.toHaveBeenCalled();
 });
 
 it('still auto-starts with a generated password when no password is configured', async () => {
-  vi.stubEnv('OPENCHAMBER_UI_PASSWORD_FILE', undefined);
-  vi.stubEnv('OPENCHAMBER_UI_PASSWORD', undefined);
+  vi.stubEnv('LING_UI_PASSWORD_FILE', undefined);
+  vi.stubEnv('LING_UI_PASSWORD', undefined);
   const startupError = new Error('Test server did not start');
   const serveCommand = vi.fn().mockRejectedValue(startupError);
 

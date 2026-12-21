@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-import { mergeFields, type JsonObject } from '@openchamber/account-core';
+import { mergeFields, type JsonObject } from '@ling/account-core';
 import { patchConfig } from '../../opencode/config-files.js';
 import type { ApplyResult, ItemBody, SyncAdapter } from '../contracts.js';
 import { configDocument, type ConfigSyncStore } from './config-values.js';

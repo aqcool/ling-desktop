@@ -6,8 +6,8 @@ import type {
   RemoteClientRecord,
   RelayHostStatus,
   RemoteClientRevokeResult,
-} from '@openchamber/ui/lib/api/types';
-import { runtimeFetch } from '@openchamber/ui/lib/runtime-fetch';
+} from '@ling/ui/lib/api/types';
+import { runtimeFetch } from '@ling/ui/lib/runtime-fetch';
 import { z } from 'zod';
 
 const jsonOrNull = async <T>(response: Response): Promise<T | null> => {
@@ -131,8 +131,8 @@ export const createWebClientAuthAPI = (): ClientAuthAPI => ({
     throw new Error(payload?.error || response.statusText || 'Failed to change what this computer may do');
   },
 
-  getRelayHostStatus: () => requestRelayHostStatus('/api/openchamber/relay/status', 'GET'),
+  getRelayHostStatus: () => requestRelayHostStatus('/api/ling/relay/status', 'GET'),
 
-  resetRelayIdentity: () => requestRelayHostStatus('/api/openchamber/relay/reset-identity', 'POST'),
+  resetRelayIdentity: () => requestRelayHostStatus('/api/ling/relay/reset-identity', 'POST'),
 
 });

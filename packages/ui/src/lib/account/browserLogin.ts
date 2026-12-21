@@ -13,7 +13,7 @@ import {
   newEnrolmentId,
   randomBytes,
   toBase64Url,
-} from '@openchamber/account-core';
+} from '@ling/account-core';
 import { z } from 'zod';
 
 import { runtimeFetch } from '@/lib/runtime-fetch';
@@ -21,7 +21,7 @@ import { runtimeFetch } from '@/lib/runtime-fetch';
 import { BrowserKeyStorageError, browserKeyIds, forgetBrowserKeys, loadBrowserKeys } from './browserKeys';
 
 const BASE = '/auth/account/browser';
-const ENROLMENT_STORAGE = 'openchamber.accountBrowserEnrolment';
+const ENROLMENT_STORAGE = 'ling.accountBrowserEnrolment';
 export const BROWSER_STEP_PARAM = 'account_login';
 
 const accountId = z.string().optional();

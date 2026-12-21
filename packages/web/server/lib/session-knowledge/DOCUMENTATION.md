@@ -14,7 +14,7 @@ their prompts on the server and never touch the browser. So every sender calls
 
 ## The contract
 
-`session.metadata.openchamber.project_context_pins` owns the note and plan ids
+`session.metadata.ling.project_context_pins` owns the note and plan ids
 attached to that session. Pins never come from project-wide note or plan state.
 A new-session draft passes its pins into this metadata when its first message
 creates the session. `setPin` writes a merge patch of that one list, so the
@@ -26,7 +26,7 @@ machine session. The copy belongs to session metadata, not the machine project:
 it remains available when the hub is offline. Unpinning removes it; pinning again
 captures the latest saved text.
 
-Directories beneath the managed `~/.config/openchamber/chats` root resolve to that root before project context and project memory are read. Every ordinary chat therefore shares one Chats knowledge owner instead of creating an unreachable context store for each dated session directory.
+Directories beneath the managed `~/.config/ling/chats` root resolve to that root before project context and project memory are read. Every ordinary chat therefore shares one Chats knowledge owner instead of creating an unreachable context store for each dated session directory.
 
 ## Why the JSON parser sits on each route
 
@@ -42,22 +42,22 @@ source:
 
 | Key | Holds |
 |---|---|
-| `openchamber.pinned` | pinned notes and plan bodies |
-| `openchamber.memory` | memory titles and the omission count |
-| `openchamber.memory-rules` | when to read and save memory |
-| `openchamber.guidance` | control actions: linking, waiting, dispatch and wake replies |
-| `openchamber.naming` | naming in a worktree or space |
-| `openchamber.machines` | available remote dispatch options |
-| `openchamber.actions` | starting the app from saved project actions |
-| `openchamber.render` | UI blocks, pages and runnable commands |
-| `openchamber.secrets` | private secret requests |
-| `openchamber.workflow` | when to offer a workflow and agree on models |
-| `openchamber.cards` | how to call the available card tools |
-| `openchamber.checkout` | the directory and branch the session works on |
-| `openchamber.response-style` | the user's current response style |
-| `openchamber.extensions` | what active extensions add: their UI block components and their instructions (`../guests/agent-context.js`) |
-| `openchamber.lead` | for a lead only: how a lead works (`../session-lead/`) |
-| `openchamber.lead-brief` | for a lead only: its brief, also written right after `lead.brief` saves it |
+| `ling.pinned` | pinned notes and plan bodies |
+| `ling.memory` | memory titles and the omission count |
+| `ling.memory-rules` | when to read and save memory |
+| `ling.guidance` | control actions: linking, waiting, dispatch and wake replies |
+| `ling.naming` | naming in a worktree or space |
+| `ling.machines` | available remote dispatch options |
+| `ling.actions` | starting the app from saved project actions |
+| `ling.render` | UI blocks, pages and runnable commands |
+| `ling.secrets` | private secret requests |
+| `ling.workflow` | when to offer a workflow and agree on models |
+| `ling.cards` | how to call the available card tools |
+| `ling.checkout` | the directory and branch the session works on |
+| `ling.response-style` | the user's current response style |
+| `ling.extensions` | what active extensions add: their UI block components and their instructions (`../guests/agent-context.js`) |
+| `ling.lead` | for a lead only: how a lead works (`../session-lead/`) |
+| `ling.lead-brief` | for a lead only: its brief, also written right after `lead.brief` saves it |
 
 `sync` compares against OpenCode's current entry list and writes only changes.
 If the list fails, it sends every intended put and removal. Keys owned by other
@@ -87,7 +87,7 @@ so the session keeps the one it holds.
 OpenCode does the rest. The first values go into the session's system prompt;
 a value that changed or went away is announced to the agent at its next step as
 a system message, and an unchanged write tells it nothing. Compaction keeps the
-current values, revert does not cut them, and a fork copies them. So OpenChamber
+current values, revert does not cut them, and a fork copies them. So ling
 keeps no record of what a session was told, and the knowledge is never a
 message in the transcript.
 
@@ -171,22 +171,22 @@ type tag for the same reason: it cost a sixth of the index and decided nothing.
 The response style keeps the full custom text allowed by settings, up to 50,000
 characters. It has no knowledge-entry truncation budget.
 
-VS Code has no OpenChamber session-knowledge route. Its shared UI writes or
-removes only `openchamber.response-style` through the directory-scoped OpenCode
+VS Code has no ling session-knowledge route. Its shared UI writes or
+removes only `ling.response-style` through the directory-scoped OpenCode
 SDK before sending. An omitted style still preserves the entry. Web, desktop,
 hosted mobile and Capacitor use the server sync above.
 
 ## Whether the agent has the tools
 
 Every entry in `TOOL_ENTRY_KEYS` is written only while the session's agent has
-OpenChamber's tools, read once per sync through `isToolHost(directory)`. An
-OpenCode that OpenChamber launched has them by construction. An external one
+ling's tools, read once per sync through `isToolHost(directory)`. An
+OpenCode that ling launched has them by construction. An external one
 (`OPENCODE_HOST`, skip-start or the shared service) has them in a folder where
 it loaded the bridge plugin (`../opencode/external-plugin-bridge.ts`), and the
 sync asks that folder: it waits for the location's plugins to activate
-(`waitForLocationPlugins`), then calls the plugin's `openchamber.prove` RPC
+(`waitForLocationPlugins`), then calls the plugin's `ling.prove` RPC
 with a fresh nonce, and the plugin answers its HMAC under the token in the
-bridge file. A missing RPC with no `openchamber` plugin listed, a plugin with
+bridge file. A missing RPC with no `ling` plugin listed, a plugin with
 no live bridge, or a proof under another token is "no", and the entries are
 removed. A check that could not answer (OpenCode unreachable, activation past
 the wait, a timeout, or a missing RPC while the plugin is still listed, which
@@ -199,9 +199,9 @@ each line of guidance is written only when that agent may use the tool it is
 about (`readAgentRules`, judged by `isActionDenied` in
 `../opencode/permission-rules.ts`, which follows OpenCode's own check). The
 rules are the agent's, then the session's, and the last match wins. An agent
-that denies `openchamber_render` hears nothing of pages, UI blocks or the Run
-button; one that denies `openchamber` gets no linking, naming, dispatch, lead
-or checkout text; `openchamber_memory` takes the memory entry with it. Before
+that denies `ling_render` hears nothing of pages, UI blocks or the Run
+button; one that denies `ling` gets no linking, naming, dispatch, lead
+or checkout text; `ling_memory` takes the memory entry with it. Before
 this, an agent with a tool denied was still told to call it (#8440).
 
 The agent is the one the session runs on, and OpenCode's default (the first it
@@ -244,27 +244,27 @@ tools its agent has.
 The global config says what should load, not what did: a project config can
 turn the plugin off, and a folder added before the plugin's directory existed
 loads nothing until OpenCode restarts. The plugin list says what loaded, but
-not whose plugin it is: an `openchamber` plugin from another OpenChamber's
+not whose plugin it is: an `ling` plugin from another ling's
 data dir lists the same way and would hand this server's guidance to a session
 whose tools call someone else. The RPC answers from the plugin instance in
-that exact location of the server OpenChamber talks to, and the HMAC ties it
-to this OpenChamber's token without sending the token over OpenCode's API. It
+that exact location of the server ling talks to, and the HMAC ties it
+to this ling's token without sending the token over OpenCode's API. It
 needs no state to expire: a plugin removed or disabled stops answering on the
 next send.
 
 ## When to link
 
-A session whose agent has the `openchamber` tool (the setting is on and the
-agent has OpenChamber's tools) is also told when to link an issue or change to
+A session whose agent has the `ling` tool (the setting is on and the
+agent has ling's tools) is also told when to link an issue or change to
 it with `session.link` (`SESSION_LINK_GUIDANCE`), and only here: the tool's
 description does not repeat it. Stated only in the action's description it went unread: an
 agent handed an issue to investigate saw no reason to open a session-control
-tool, so it never linked anything. It goes into `openchamber.guidance`.
+tool, so it never linked anything. It goes into `ling.guidance`.
 
 The same sessions are told how to hand work to another session
-(`DISPATCH_GUIDANCE`). The shared control rule names `tools.openchamber` inside `execute`, and the direct
-`openchamber` tool when `execute` is unavailable. Told only "the openchamber tool", an agent looked for a direct tool
-of that name, found `openchamber_secret` and `openchamber_render`, and called
+(`DISPATCH_GUIDANCE`). The shared control rule names `tools.ling` inside `execute`, and the direct
+`ling` tool when `execute` is unavailable. Told only "the ling tool", an agent looked for a direct tool
+of that name, found `ling_secret` and `ling_render`, and called
 those again and again (#6608). The guidance also sends part of the
 agent's own task to its subagent tool, so a dispatch stays something the user
 asked for.
@@ -285,7 +285,7 @@ plain folders keep their session titles without an agent naming instruction.
 Eligibility is read for the current directory on every send; a failed read
 withholds the naming guidance.
 
-While the agent has the managed `openchamber` tool, `openchamber.checkout`
+While the agent has the managed `ling` tool, `ling.checkout`
 names the session's directory and the branch checked out there
 (`readCheckoutBranch`, read on every send). An agent once went on editing on a
 branch another session had switched the shared checkout to while it was
@@ -299,7 +299,7 @@ session's own `location.directory` through `client.session.get` before syncing;
 an unavailable location skips sync and preserves its entries. Without the tool
 the checkout entry is removed.
 
-While that branch still has the placeholder name OpenChamber generated (Quick
+While that branch still has the placeholder name ling generated (Quick
 worktree's `agile-chipmunk`) and was never pushed (`readPlaceholderBranch`,
 which is `readRenameableGeneratedBranch` in `../git`), the entry adds an
 instruction: name the task with `work.name` and pass `branch`, the branch
@@ -312,7 +312,7 @@ fight it.
 Said only in the `work.name` answer, the first agent to hear it read it and
 went on; told to run `git branch -m` beside `work.name`, weaker models named
 the task and dropped the rename, so `work.name` now refuses a placeholder
-worktree without `branch` (`../openchamber-sessions/work-naming.js`). A
+worktree without `branch` (`../ling-sessions/work-naming.js`). A
 rename changes the entry, so OpenCode tells the agent about the new branch
 and the instruction leaves with it. A failed placeholder check tells only the
 branch. The agent picks the name, since it fits the repository where a slug
@@ -329,8 +329,8 @@ depends on how the user works.
 
 `ui-blocks-guidance.ts` is generated from `packages/ui/src/components/chat/uiBlocks/guidance.ts` by `bun run --cwd packages/ui ui-blocks:generate`. Changes to the guidance originate in that source so regeneration preserves them.
 
-A session whose agent has the `openchamber_render` tool (the setting is
-on and the agent has OpenChamber's tools, read through `isPageRenderingAvailable`)
+A session whose agent has the `ling_render` tool (the setting is
+on and the agent has ling's tools, read through `isPageRenderingAvailable`)
 is told how to draw UI blocks inside its reply (`UI_BLOCKS_GUIDANCE`, generated
 from the UI's block catalog into `ui-blocks-guidance.ts`, see
 `packages/ui/src/components/chat/uiBlocks/DOCUMENTATION.md`) and when a page
@@ -347,12 +347,12 @@ asking with a page (`awaitAnswer`) when the user has to choose between visual
 options, and `answerLater` when the rest of the task does not wait on the
 choice; the tool description repeats none of it. Data and structure go to
 blocks because they look the same whatever model writes them, while a page's
-look depends on the model writing good HTML. It goes into `openchamber.render`, so a
+look depends on the model writing good HTML. It goes into `ling.render`, so a
 change to the text reaches running sessions on their next message.
 
 ## Commands the user runs
 
-A session with `openchamber_render` is told to give a command the user should
+A session with `ling_render` is told to give a command the user should
 run themselves in a `bash` fence and end the turn (`REPLY_COMMAND_GUIDANCE`):
 that fence gets a Run button,
 and the agent continues from the output by itself
@@ -363,8 +363,8 @@ rules out prompts because OpenCode runs the command with stdin closed.
 
 ## When to ask for a secret
 
-A session whose agent has the `openchamber_secret` tool (the setting is on and
-the agent has OpenChamber's tools, read through `isSecretRequestAvailable`) is told
+A session whose agent has the `ling_secret` tool (the setting is on and
+the agent has ling's tools, read through `isSecretRequestAvailable`) is told
 to ask for any secret on the tool's card and never in the chat
 (`SECRET_REQUEST_GUIDANCE`). An agent needs the rule before it thinks of the
 tool, and a token pasted in the chat stays in the transcript. The tool
@@ -372,8 +372,8 @@ description says only what the card does.
 
 ## When to offer a workflow
 
-A session whose agent has the `openchamber_workflow` tool (a build with
-workflows, the setting on, and the agent has OpenChamber's tools, read through
+A session whose agent has the `ling_workflow` tool (a build with
+workflows, the setting on, and the agent has ling's tools, read through
 `isWorkflowAvailable`) is told when a task is big enough for one
 (`WORKFLOW_GUIDANCE`). A run costs many agents, so the agent starts one only
 when the user asks; when it sees a task with many similar independent pieces
@@ -403,8 +403,8 @@ every message goes out; nothing pushes it into an idle session.
 
 ## When to run a project action
 
-A session whose agent has the `openchamber_actions` tool (the setting on and
-the agent has OpenChamber's tools) and whose project has actions for this platform
+A session whose agent has the `ling_actions` tool (the setting on and
+the agent has ling's tools) and whose project has actions for this platform
 is told to run the app through them (`PROJECT_ACTIONS_GUIDANCE`, read through
 `hasProjectActions`): people kept a skill that told the agent how to start their
 dev server, while the action already held the command. A project without
@@ -451,7 +451,7 @@ panel has no tab. It defaults to off, so nobody gets a store written about them
 without turning it on.
 
 Sessions get the index only while their agent has the tool
-(`isMemoryToolAvailable`): the switch is on and the agent has OpenChamber's
+(`isMemoryToolAvailable`): the switch is on and the agent has ling's
 tools. An external OpenCode without the bridge plugin in the session's folder
 has no memory tool, so its sessions are told nothing about memory. The panel and the routes still
 follow the switch alone, since the store is there either way.

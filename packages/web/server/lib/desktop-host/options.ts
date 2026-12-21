@@ -3,7 +3,7 @@ import { mintOutsideFileGrant } from '../fs/routes.js';
 import type { createNotificationEmitterRuntime } from '../notifications/emitter-runtime.js';
 import type { createNotificationTriggerRuntime } from '../notifications/runtime.js';
 import type { attachRealtimeProxy } from '../realtime-proxy.js';
-import type { DesktopUpdater } from '../../index.js';
+import type { DesktopUpdater, DesktopComputer } from '../../index.js';
 import type { DesktopUpdateIdle } from '../desktop-update-idle.js';
 import { isString } from '../shared/object-guards.js';
 
@@ -16,6 +16,7 @@ export interface DesktopHostOptions {
   getIsWindowFocused?: Parameters<NotificationTrigger['setGetIsWindowFocused']>[0] | undefined;
   getDesktopRuntimeConfig?: Parameters<typeof attachRealtimeProxy>[0]['getDesktopRuntimeConfig'] | undefined;
   desktopUpdater?: DesktopUpdater | undefined;
+  desktopComputer?: DesktopComputer | undefined;
   desktopSshForward?: ((hostId: string) => Promise<number | null>) | undefined;
 }
 

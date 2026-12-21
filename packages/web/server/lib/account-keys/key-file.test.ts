@@ -5,7 +5,7 @@ import path from 'node:path';
 import {
   toBase64Url,
   KeysUnreadableError,
-} from '@openchamber/account-core';
+} from '@ling/account-core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { createKeyFile } from './key-file.js';

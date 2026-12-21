@@ -10,7 +10,7 @@ import { listStashesWithActions, stashDrop, stashPop } from './service.js';
 
 const tempDirs = [];
 const createTempDir = () => {
-  const directory = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-stash-')));
+  const directory = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ling-stash-')));
   tempDirs.push(directory);
   return directory;
 };

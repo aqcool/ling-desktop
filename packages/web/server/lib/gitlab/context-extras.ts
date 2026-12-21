@@ -2,7 +2,7 @@ import { mapGitLabUser, type GitLabIdentity, type GitLabMappedUser, type GitLabP
 import { isPlainObject, isString } from './validation.js';
 import type { createGitLabClient } from './client.js';
 import type { JsonObject, JsonValue } from '../shared/json-values.js';
-import type { SourceControlProjectRef } from '@openchamber/sdk';
+import type { SourceControlProjectRef } from '@ling/sdk';
 
 type Client = ReturnType<typeof createGitLabClient>;
 

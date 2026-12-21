@@ -85,7 +85,7 @@ export interface DreamSessionRequest {
   agent?: string;
   title: string;
   location: { directory: string };
-  metadata: { hidden: boolean; openchamber: { kind: string; expires?: number } };
+  metadata: { hidden: boolean; ling: { kind: string; expires?: number } };
   permissions: typeof DREAM_PERMISSIONS;
   model?: DreamModel;
 }
@@ -142,7 +142,7 @@ const DREAM_PERMISSIONS = [
   { action: 'grep', resource: '*', effect: 'allow' },
   { action: 'skill', resource: '*', effect: 'allow' },
   { action: 'execute', resource: '*', effect: 'allow' },
-  { action: 'openchamber_*', resource: '*', effect: 'allow' },
+  { action: 'ling_*', resource: '*', effect: 'allow' },
   { action: 'shell', resource: 'git log*', effect: 'allow' },
   { action: 'shell', resource: 'git show*', effect: 'allow' },
 ]
@@ -176,7 +176,7 @@ export const buildDreamPrompt = ({ directory, global, project, index }: {
     ? `Sessions get every title in ${index.budget} characters, and ${index.omitted} titles do not fit now. Merge related entries into topical ones until every title fits: the one that stays gets a title naming the topic and a body keeping every detail that is still true. Never delete what is still true just to fit.`
     : `Sessions get every title in ${index.budget} characters, and all of them fit now. Keep entries that only touch the same topic apart: each title naming one thing is what tells a session which entry to read.`;
   return [
-    'Tidy the agent memory below. This runs in the background: nobody reads this session, so never ask anything, and act only through the openchamber_memory tool. Do not save new entries: memory.save with a memoryId rewrites an entry, memory.delete removes one.',
+    'Tidy the agent memory below. This runs in the background: nobody reads this session, so never ask anything, and act only through the ling_memory tool. Do not save new entries: memory.save with a memoryId rewrites an entry, memory.delete removes one.',
     '',
     'Decide by evidence, whoever wrote an entry:',
     '- Project entries: check the files, commands, flags and decisions they name against the project (code, AGENTS.md, skills, module docs, git log). Delete an entry the project\'s code or agent docs already state, one about work that is finished, a one-off task state, or one a newer entry or the project contradicts. A thing gone from the code is a hint, not proof: a decision can outlive renamed code.',
@@ -314,8 +314,8 @@ export const createMemoryDreaming = (deps: DreamDependencies) => {
       const answer = await request('GET', `/api/session?limit=200${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''}`);
       const sessions: unknown[] = isRecord(answer) && Array.isArray(answer.data) ? answer.data : Array.isArray(answer) ? answer : [];
       for (const session of sessions) {
-        if (!isRecord(session) || !isRecord(session.metadata) || !isRecord(session.metadata.openchamber)
-          || session.metadata.openchamber.kind !== DREAM_SESSION_KIND || hiddenSessions.has(session.id)) continue;
+        if (!isRecord(session) || !isRecord(session.metadata) || !isRecord(session.metadata.ling)
+          || session.metadata.ling.kind !== DREAM_SESSION_KIND || hiddenSessions.has(session.id)) continue;
       hiddenSessions.add(session.id);
         await agentMemoryRuntime.endDreamPass(String(session.id));
         await request('DELETE', `/api/session/${encodeURIComponent(String(session.id))}`).catch(() => { complete = false; });
@@ -428,7 +428,7 @@ export const createMemoryDreaming = (deps: DreamDependencies) => {
       const session: DreamSessionRequest = {
         title: 'Memory dreaming',
         location: { directory },
-        metadata: { hidden: true, openchamber: { kind: DREAM_SESSION_KIND } },
+        metadata: { hidden: true, ling: { kind: DREAM_SESSION_KIND } },
         permissions: DREAM_PERMISSIONS,
       };
       if (model) session.model = model;

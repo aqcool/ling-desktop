@@ -76,7 +76,7 @@ import { RuntimeAPIContext } from '@/contexts/runtimeAPIContext';
 import { sidebarOpensVSCodeSessionTabs } from '@/lib/vscodeBootstrap';
 
 
-const PROJECT_ACTIVE_SESSION_STORAGE_KEY = 'oc.sessions.activeSessionByProject';
+const PROJECT_ACTIVE_SESSION_STORAGE_KEY = 'ling.sessions.activeSessionByProject';
 const activeSessionByProjectSchema = z.record(z.string(), z.string().min(1).catch(''));
 
 interface SessionSidebarProps {
@@ -186,7 +186,7 @@ const SessionSidebarComponent: React.FC<SessionSidebarProps> = ({
   );
   const openNewSessionDraftFromTree = React.useCallback<typeof openNewSessionDraft>((options) => {
     if (vscodeApi && sidebarOpensVSCodeSessionTabs()) {
-      void vscodeApi.executeCommand('openchamber.newSessionTab', {
+      void vscodeApi.executeCommand('ling.newSessionTab', {
         directory: options?.directoryOverride ?? undefined,
         targetFolderId: options?.targetFolderId,
         lead: options?.lead,
@@ -197,7 +197,7 @@ const SessionSidebarComponent: React.FC<SessionSidebarProps> = ({
       useUIStore.getState().closeMainSurfaces();
       openNewSessionDraft(options);
       if (isVSCode) {
-        window.dispatchEvent(new CustomEvent('openchamber:navigate', { detail: { view: 'chat' } }));
+        window.dispatchEvent(new CustomEvent('ling:navigate', { detail: { view: 'chat' } }));
       }
     });
   }, [isVSCode, openNewSessionDraft, vscodeApi]);
@@ -241,16 +241,17 @@ const SessionSidebarComponent: React.FC<SessionSidebarProps> = ({
   React.useEffect(() => {
     let cancelled = false;
 
+    const discovery = worktreeDiscoveryForceRef.current;
     const discoverWorktrees = async () => {
       const isCurrent = captureRuntimeInstance();
-      const discoveryRun = worktreeDiscoveryForceRef.current.begin();
+      const discoveryRun = discovery.begin();
       const connectedAtStart = useConfigStore.getState().isConnected;
       const projectEntries = useProjectsStore.getState().projects;
       if (!discoveryRun.forceAll) {
         useSessionUIStore.setState({ worktreeDiscoveryByProject: new Map(projectEntries.map((project) => [normalizePath(project.path) ?? project.path, 'loading'])) });
       }
       if (projectEntries.length === 0 || isVSCode) {
-        worktreeDiscoveryForceRef.current.settle([]);
+        discovery.settle([]);
         if (!cancelled) {
           rawWorktreesByProjectRef.current = {
             runtimeKey: null,
@@ -310,10 +311,10 @@ const SessionSidebarComponent: React.FC<SessionSidebarProps> = ({
         now: () => Date.now(),
       });
       if (!committed) {
-        worktreeDiscoveryForceRef.current.cancel();
+        discovery.cancel();
         return;
       }
-      worktreeDiscoveryForceRef.current.settle(unresolvedProjectPaths);
+      discovery.settle(unresolvedProjectPaths);
       setUnresolvedWorktreeProjectPaths(unresolvedProjectPaths);
       useSessionUIStore.setState({ worktreeDiscoveryByProject: new Map(projectEntries.map((project) => {
         const path = normalizePath(project.path) ?? project.path;
@@ -329,7 +330,7 @@ const SessionSidebarComponent: React.FC<SessionSidebarProps> = ({
 
     return () => {
       cancelled = true;
-      worktreeDiscoveryForceRef.current.cancel();
+      discovery.cancel();
     };
   }, [isVSCode, projectWorktreeDiscoveryKey, requestWorktreeDiscovery, runtimeKey, worktreeDiscoveryRevision]);
 

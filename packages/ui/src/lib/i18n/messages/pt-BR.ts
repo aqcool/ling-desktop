@@ -54,9 +54,10 @@ import { memoryDreamingI18n } from './memory-dreaming.i18n';
 import { usageToolI18n } from './usage-tool.i18n';
 import { externalOpenCodePluginI18n } from './external-opencode-plugin.i18n';
 import { enterpriseAgentPolicyI18n } from './enterprise-agent-policy.i18n';
-import { openchamberToolsLayoutI18n } from './openchamber-tools-layout.i18n';
-import { openchamberToolOutputI18n } from './openchamber-tool-output.i18n';
+import { lingToolsLayoutI18n } from './ling-tools-layout.i18n';
+import { lingToolOutputI18n } from './ling-tool-output.i18n';
 import { opencodeToolOutputI18n } from './opencode-tool-output.i18n';
+import { activityVisualsI18n } from './activity-visuals.i18n';
 import { agentStatusI18n } from './agent-status.i18n';
 import { androidWidgetsI18n } from './android-widgets.i18n';
 import { selectionApprovalI18n } from './selection-approval.i18n';
@@ -71,6 +72,7 @@ import { sidebarSectionsI18n } from './sidebar-sections.i18n';
 import { worktreeArchiveI18n } from './worktree-archive.i18n';
 import { operatorChildrenI18n } from './operator-children.i18n';
 import { leadI18n } from './lead.i18n';
+import { sessionImportI18n } from './session-import.i18n';
 import { syncedItemsI18n } from './synced-items.i18n';
 import { omniSearchI18n } from './omni-search.i18n';
 import { overviewI18n } from './overview.i18n';
@@ -306,10 +308,11 @@ export const dict: Record<I18nKey, string> = {
   ...usageToolI18n['pt-BR'],
   ...externalOpenCodePluginI18n['pt-BR'],
   ...enterpriseAgentPolicyI18n['pt-BR'],
-  ...openchamberToolsLayoutI18n['pt-BR'],
-  ...openchamberToolOutputI18n['pt-BR'],
+  ...lingToolsLayoutI18n['pt-BR'],
+  ...lingToolOutputI18n['pt-BR'],
   ...opencodeToolOutputI18n['pt-BR'],
   ...agentStatusI18n['pt-BR'],
+  ...activityVisualsI18n['pt-BR'],
   ...androidWidgetsI18n['pt-BR'],
   ...snippetsI18n['pt-BR'],
   ...sidebarWorkI18n['pt-BR'],
@@ -321,6 +324,7 @@ export const dict: Record<I18nKey, string> = {
   ...worktreeArchiveI18n['pt-BR'],
   ...operatorChildrenI18n['pt-BR'],
   ...leadI18n['pt-BR'],
+  ...sessionImportI18n['pt-BR'],
   ...syncedItemsI18n['pt-BR'],
   ...omniSearchI18n['pt-BR'],
   ...overviewI18n['pt-BR'],
@@ -807,7 +811,7 @@ export const dict: Record<I18nKey, string> = {
   "sessions.sidebar.header.search.clear": "Limpar pesquisa",
   "sessions.sidebar.footer.actions.settings": "Configurações",
   "sessions.sidebar.footer.actions.shortcuts": "Atalhos",
-  "sessions.sidebar.footer.actions.aboutOpenChamber": "Sobre o ling",
+  "sessions.sidebar.footer.actions.aboutLing": "Sobre o ling",
   "sessions.sidebar.footer.actions.update": "Atualizar",
   "sessions.sidebar.footer.actions.updateApp": "Atualizar app",
   "sessions.sidebar.empty.noSessions.title": "Não há sessões ainda",
@@ -1287,6 +1291,7 @@ export const dict: Record<I18nKey, string> = {
   "gitView.history.renderDiffAnyway": "Renderizar mesmo assim",
   "gitView.history.title": "Histórico",
   "gitView.history.refresh": "Atualizar",
+  "gitView.list.title": "Lista",
   "gitView.graph.title": "Grafo",
   "gitView.integrate.checking": "Verificando…",
   "gitView.integrate.cherryPickAbortedToast": "Cherry-pick abortado",
@@ -1539,7 +1544,7 @@ export const dict: Record<I18nKey, string> = {
   'gitView.toast.contributorPublishCancelledAfterUpdate': 'As alterações foram atualizadas localmente, mas a publicação foi cancelada.',
   "gitView.toast.unstageFileFailed": "Não foi possível remover as alterações do stage",
   "gitView.worktree.availableInWorktreeMode": "Disponível apenas em modo worktree",
-  "contextPanel.mode.chat": "Chat",
+  'contextPanel.mode.chat': 'Chat lateral',
   "contextPanel.mode.files": "Arquivos",
   "contextPanel.mode.diff": "Alterações",
   "contextPanel.mode.stagedDiff": "Staged Diff",
@@ -1709,6 +1714,12 @@ export const dict: Record<I18nKey, string> = {
   "contextPanel.browser.addressAria": "Endereço do navegador",
   "contextPanel.browser.history.label": "Endereços recentes",
   "contextPanel.browser.history.forget": "Remover do histórico",
+  'contextPanel.launcher.title': 'Nova aba',
+  'contextPanel.launcher.search': 'Pesquisar arquivos ou inserir uma URL',
+  'contextPanel.launcher.open': 'Abrir',
+  'contextPanel.launcher.pin': 'Fixar {name}',
+  'contextPanel.launcher.unpin': 'Desafixar {name}',
+  'contextPanel.launcher.reset': 'Restaurar padrões',
   "contextPanel.browser.newTab": "Nova aba do navegador",
   "contextPanel.browser.empty": "Navegador web",
   "contextPanel.browser.emptyHint": "Digite um endereço acima para começar a navegar",
@@ -2440,14 +2451,15 @@ export const dict: Record<I18nKey, string> = {
   "directoryTree.section.pinned": "Fixados",
   "directoryTree.section.browse": "Explorar",
   "aboutDialog.versionLabel": "Versão {version}",
-  "aboutDialog.openChamberVersionLabel": "Versão do ling {version}",
+  "aboutDialog.lingVersionLabel": "Versão do ling {version}",
   "aboutDialog.openCodeVersionLabel": "Versão do OpenCode {version}",
   "aboutDialog.appVersionLabel": "Versão do app {version}",
   "aboutDialog.actions.copyDiagnostics": "Copiar diagnósticos",
   "aboutDialog.actions.preparingDiagnostics": "Preparando diagnósticos...",
   "aboutDialog.actions.diagnosticsCopied": "Diagnósticos copiados",
   "aboutDialog.diagnosticsDescription": "Inclui o estado do ling, a integridade do OpenCode, diretórios e projetos.",
-  "aboutDialog.footerNote": "Feito com carinho para a comunidade",
+  "aboutDialog.actions.repository": "Repositório do GitHub",
+  "aboutDialog.actions.feedback": "Relatar um problema",
   "aboutDialog.toast.copyFailed": "Não foi possível copiar",
   "aboutDialog.toast.diagnosticsNotReady": "Os diagnósticos ainda não estão prontos. Aguarde um segundo e tente novamente.",
   "aboutDialog.toast.diagnosticsCopied": "Diagnósticos copiados",
@@ -2729,8 +2741,8 @@ export const dict: Record<I18nKey, string> = {
   'chat.btw.expandAria': 'Expandir o painel btw',
   'chat.btw.promoteAria': 'Manter como sessão separada',
   'chat.btw.toast.promoteFailed': 'Falha ao manter a sessão btw',
-  'chat.textSelection.actions.askOpenChamber': 'A propósito…',
-  'chat.textSelection.title.askOpenChamber': 'Abrir um rascunho BTW com a seleção',
+  'chat.textSelection.actions.askLing': 'A propósito…',
+  'chat.textSelection.title.askLing': 'Abrir um rascunho BTW com a seleção',
   "chat.container.readOnlySubagentPromptBanner": "Sessões de subagente não podem receber prompts.",
   "chat.container.sessionLoadError.title": "Não foi possível carregar a sessão",
   "chat.container.sessionLoadError.description": "Não foi possível buscar a conversa — o servidor pode estar desligado ou inacessível. Nada foi perdido; tente novamente quando ele voltar.",
@@ -3624,7 +3636,7 @@ export const dict: Record<I18nKey, string> = {
   "updateDialog.status.updating": "Atualizando...",
   "updateDialog.error.updateFailed": "Não foi possível atualizar",
   "updateDialog.error.installFailed": "A atualização falhou. O ling {version} continua em execução.",
-  "updateDialog.error.takingLonger": "A atualização está demorando mais do que o esperado. Aguarde um pouco e atualize, ou execute: openchamber update",
+  "updateDialog.error.takingLonger": "A atualização está demorando mais do que o esperado. Aguarde um pouco e atualize, ou execute: ling update",
   "updateDialog.error.signatureRejected": "A atualização baixada foi rejeitada: a assinatura de código não corresponde a esta instalação. Isso costuma significar que a cópia em execução não foi instalada a partir de uma versão oficial assinada. Instale o ling a partir de uma versão oficial e atualize novamente.",
   "updateDialog.error.updaterDisabled": "O atualizador parou após uma instalação com falha. Feche o ling, abra-o de novo e tente atualizar outra vez.",
   "updateDialog.error.restartFailed": "Não foi possível reiniciar para instalar a atualização.",
@@ -3706,7 +3718,7 @@ export const dict: Record<I18nKey, string> = {
   "sidebar.resize.rightPanelAria": "Ajustar painel direito",
   "mainLayout.mobile.closeDrawerAria": "Fechar gaveta",
   "sortableTabsStrip.aria.tabs": "Abas",
-  "openChamberLogo.aria.logo": "Logo do ling",
+  "lingLogo.aria.logo": "Logo do ling",
   "markdownRenderer.code.proposal": "Proposta",
   "markdownRenderer.code.actions.copyTitle": "Copiar código",
   "markdownRenderer.code.actions.copiedTitle": "Copiado",

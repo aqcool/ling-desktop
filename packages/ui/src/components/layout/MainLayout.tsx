@@ -7,6 +7,10 @@ import { useSidebarPeek } from './useSidebarPeek';
 import { useLayoutAnimationMs } from '@/hooks/useLayoutAnimationMs';
 import { usePinWidthThroughLayoutAnimation } from '@/hooks/usePinWidthThroughLayoutAnimation';
 import { TitlebarLeftControls } from './TitlebarLeftControls';
+import { ResourcePanelToggle } from './ResourcePanelToggle';
+import { WindowsWindowControls } from '@/components/desktop/WindowsWindowControls';
+import { useDesktopWindowControlsLayout } from '@/hooks/useDesktopWindowControlsLayout';
+import { getInlineStartSide, useI18n } from '@/lib/i18n';
 import { ContextPanel } from './ContextPanel';
 import { ContextSurfacePanes } from './ContextSurfacePanes';
 import { ZoneDropOverlay } from './ZoneDropOverlay';
@@ -14,8 +18,6 @@ import { ZoneFitArbiter } from './ZoneFitArbiter';
 import { followZonePlacementOfOtherWindows } from './zoneSync';
 import { useContextWindowOwner } from '@/hooks/useContextWindowOwner';
 import { useContextWindowStore } from '@/lib/contextWindow/store';
-import { ContextPanelRail } from './ContextPanelRail';
-import { DetachedPanelRail } from './DetachedPanelRail';
 import { GuestHosts } from './GuestHosts';
 import { PluginPane } from './PluginPane';
 import { useOpenGuestPage } from '@/hooks/useGuestSurfaces';
@@ -31,7 +33,6 @@ import { ProjectActionsProvider } from './ProjectActionsProvider';
 import { RunAutoFusion } from '@/lib/multirun/autoFusion';
 
 import { useUIStore } from '@/stores/useUIStore';
-import { railDockOf } from '@/lib/workspace/zones';
 import { useSessionUIStore } from '@/sync/session-ui-store';
 import { useSpacesStore } from '@/lib/spaces/spaces-store';
 import { useUpdatePolling } from '@/hooks/useUpdatePolling';
@@ -138,7 +139,10 @@ export const MainLayout: React.FC = () => {
     React.useEffect(() => followZonePlacementOfOtherWindows(), []);
     useContextWindowOwner();
     const contextPanelDetached = useContextWindowStore((state) => state.detached);
-    const railAtBottom = useUIStore((state) => railDockOf(state.contextSurfaceZones) === 'bottom');
+    const { direction } = useI18n();
+    const { usesFramelessChrome, side } = useDesktopWindowControlsLayout();
+    const settingsVisible = Boolean(isSettingsDialogOpen && SettingsWindow);
+    const controlsAtEnd = usesFramelessChrome && side !== getInlineStartSide(direction);
     const isSurfacePageOpen = isScheduledTasksPageOpen || isArchivePageOpen || isIntegrationsCatalogOpen || isUsageStatsPageOpen || isSourceBoardOpen || isOverviewOpen || Boolean(worktreesPageProjectId) || isSpacesPageOpen || isRunOverviewOpen || Boolean(guestPage);
     const mainRef = React.useRef<HTMLElement | null>(null);
     const pinChatWidth = usePinWidthThroughLayoutAnimation();
@@ -197,48 +201,59 @@ export const MainLayout: React.FC = () => {
                     </>
                 ) : null}
 
-                <TitlebarLeftControls />
-                <div className="oc-workspace flex flex-1 overflow-hidden" data-page-scroll-lock="true">
+                <div
+                    className={cn('oc-workspace flex flex-1 overflow-hidden', settingsVisible && 'invisible absolute inset-0')}
+                    inert={settingsVisible}
+                    data-page-scroll-lock="true"
+                >
+                    <TitlebarLeftControls />
                     <LeftSidebar isMobile={isMobile} />
-                    <div className="relative flex flex-1 min-w-0 flex-col overflow-y-clip" data-page-scroll-lock="true">
-                        <Header />
-                        <div className={cn('relative flex flex-1 min-h-0 overflow-y-clip', railAtBottom && 'flex-col')} data-page-scroll-lock="true">
+                    <div className="oc-workspace-panel relative m-[3px] flex min-w-0 flex-1 flex-col overflow-clip bg-background shadow-md" data-page-scroll-lock="true"
+                        data-end-controls={controlsAtEnd || undefined} data-resource-shell="" data-detached={contextPanelDetached || undefined}>
+                        <div className="absolute inset-e-0 top-0 z-30 flex h-[var(--oc-header-height)] items-center">
+                            <div className={cn('flex justify-center gap-1 pe-1', contextPanelDetached ? 'w-18' : 'w-10')}><ResourcePanelToggle /></div>
+                            <WindowsWindowControls visible={controlsAtEnd} position={side} />
+                        </div>
+                        <div className="relative flex flex-1 min-h-0 overflow-y-clip" data-page-scroll-lock="true">
                             <div className="relative flex flex-1 min-h-0 min-w-0 flex-col overflow-y-clip" data-page-scroll-lock="true">
                                 <div className="relative flex flex-1 min-h-0 overflow-y-clip" data-page-scroll-lock="true" data-workspace-row="true">
                                     {contextPanelDetached ? null : <ContextPanel zone="left" />}
                                     <div className="relative flex flex-1 min-h-0 min-w-0 overflow-y-clip" data-page-scroll-lock="true" data-chat-area="true">
                                         <div className="relative flex min-h-0 min-w-0 flex-1 flex-col" data-workspace-chat="true">
-                                        <div className={cn('oc-chat-frame oc-workspace-panel relative flex min-h-0 flex-1 overflow-hidden', contextPanelDetached && 'mb-2')}>
-                                        {!isSurfacePageOpen && <ThemeBackdrop />}
-                                        <main ref={mainRef} className="min-h-0 min-w-0 flex-1 overflow-hidden relative" data-page-scroll-lock="true">
-                                            <div ref={pinChatWidth} className={cn('absolute inset-0', isSurfacePageOpen && 'invisible')}>
-                                                <ErrorBoundary><ChatView active={!isSettingsDialogOpen && !isSurfacePageOpen} /></ErrorBoundary>
-                                            </div>
-                                            <ErrorBoundary><OnDemand needed={isRunOverviewOpen} load={loadRunOverview} onFailure={closeMainSurfaces} /></ErrorBoundary>
-                                            <ErrorBoundary><OnDemand needed={isScheduledTasksPageOpen} load={loadScheduledTasksDialog} onFailure={closeMainSurfaces} /></ErrorBoundary>
-                                            <ErrorBoundary><OnDemand needed={isArchivePageOpen} load={loadArchiveView} onFailure={closeMainSurfaces} /></ErrorBoundary>
-                                            <ErrorBoundary><OnDemand needed={isIntegrationsCatalogOpen} load={loadIntegrationsCatalogView} onFailure={closeMainSurfaces} /></ErrorBoundary>
-                                            {isUsageStatsPageOpen && (
-                                                <div className="absolute inset-0 z-10 bg-background">
-                                                    <ErrorBoundary><OnDemand needed load={loadUsageStatsView} onFailure={closeMainSurfaces} /></ErrorBoundary>
+                                            <div className="oc-chat-frame relative isolate flex min-h-0 flex-1 overflow-hidden">
+                                                <div className={cn('relative flex min-h-0 min-w-0 flex-1 flex-col', !contextPanelDetached && 'mb-2')}>
+                                                    <Header />
+                                                    {!isSurfacePageOpen && <ThemeBackdrop />}
+                                                    <main ref={mainRef} className="min-h-0 min-w-0 flex-1 overflow-hidden relative" data-page-scroll-lock="true">
+                                                        <div ref={pinChatWidth} className={cn('absolute inset-0', isSurfacePageOpen && 'invisible')}>
+                                                            <ErrorBoundary><ChatView active={!isSettingsDialogOpen && !isSurfacePageOpen} /></ErrorBoundary>
+                                                        </div>
+                                                        <ErrorBoundary><OnDemand needed={isRunOverviewOpen} load={loadRunOverview} onFailure={closeMainSurfaces} /></ErrorBoundary>
+                                                        <ErrorBoundary><OnDemand needed={isScheduledTasksPageOpen} load={loadScheduledTasksDialog} onFailure={closeMainSurfaces} /></ErrorBoundary>
+                                                        <ErrorBoundary><OnDemand needed={isArchivePageOpen} load={loadArchiveView} onFailure={closeMainSurfaces} /></ErrorBoundary>
+                                                        <ErrorBoundary><OnDemand needed={isIntegrationsCatalogOpen} load={loadIntegrationsCatalogView} onFailure={closeMainSurfaces} /></ErrorBoundary>
+                                                        {isUsageStatsPageOpen && (
+                                                            <div className="absolute inset-0 z-10 bg-background">
+                                                                <ErrorBoundary><OnDemand needed load={loadUsageStatsView} onFailure={closeMainSurfaces} /></ErrorBoundary>
+                                                            </div>
+                                                        )}
+                                                        <OnDemand needed={isSourceBoardOpen} load={loadSourceBoardView} onFailure={closeMainSurfaces} />
+                                                        <ErrorBoundary><OnDemand needed={isOverviewOpen} load={loadOverviewView} onFailure={closeMainSurfaces} /></ErrorBoundary>
+                                                        <ErrorBoundary><OnDemand needed={Boolean(worktreesPageProjectId)} load={loadWorktreesView} onFailure={closeMainSurfaces} /></ErrorBoundary>
+                                                        {isSpacesPageOpen ? <ErrorBoundary><OnDemand needed load={loadSpacesView} onFailure={closeMainSurfaces} /></ErrorBoundary> : null}
+                                                        {guestPage && <div className="absolute inset-0 z-10 bg-background">
+                                                            <ErrorBoundary><PluginPane mode={`plugin:${guestPage.id}`} surface="page" item={null}
+                                                                onDismiss={() => {
+                                                                    if (useUIStore.getState().openGuestPageId === guestPage.id) {
+                                                                        useUIStore.getState().setOpenGuestPage(null);
+                                                                    }
+                                                                }} /></ErrorBoundary>
+                                                        </div>}
+                                                    </main>
                                                 </div>
-                                            )}
-                                            <OnDemand needed={isSourceBoardOpen} load={loadSourceBoardView} onFailure={closeMainSurfaces} />
-                                            <ErrorBoundary><OnDemand needed={isOverviewOpen} load={loadOverviewView} onFailure={closeMainSurfaces} /></ErrorBoundary>
-                                            <ErrorBoundary><OnDemand needed={Boolean(worktreesPageProjectId)} load={loadWorktreesView} onFailure={closeMainSurfaces} /></ErrorBoundary>
-                                            {isSpacesPageOpen ? <ErrorBoundary><OnDemand needed load={loadSpacesView} onFailure={closeMainSurfaces} /></ErrorBoundary> : null}
-                                            {guestPage && <div className="absolute inset-0 z-10 bg-background">
-                                                <ErrorBoundary><PluginPane mode={`plugin:${guestPage.id}`} surface="page" item={null}
-                                                    onDismiss={() => {
-                                                        if (useUIStore.getState().openGuestPageId === guestPage.id) {
-                                                            useUIStore.getState().setOpenGuestPage(null);
-                                                        }
-                                                    }} /></ErrorBoundary>
-                                            </div>}
-                                        </main>
-                                        <div ref={setWorkStatusHost} className={isSurfacePageOpen ? 'hidden' : 'oc-status-host contents'} />
-                                        </div>
-                                        {contextPanelDetached ? null : <ContextPanel zone="bottom" />}
+                                                <div ref={setWorkStatusHost} className={isSurfacePageOpen ? 'hidden' : 'oc-status-host contents'} />
+                                            </div>
+                                            {contextPanelDetached ? null : <ContextPanel zone="bottom" />}
                                         </div>
                                         <ContextPanel zone="right" />
                                         {contextPanelDetached ? null : (
@@ -251,9 +266,7 @@ export const MainLayout: React.FC = () => {
                                     </div>
                                 </div>
                             </div>
-                            <div data-page-scroll-lock="true">
-                                <ErrorBoundary>{contextPanelDetached ? <DetachedPanelRail horizontal={railAtBottom} /> : <ContextPanelRail />}</ErrorBoundary>
-                            </div>
+
                             <ErrorBoundary><GuestHosts /></ErrorBoundary>
                         </div>
                     </div>

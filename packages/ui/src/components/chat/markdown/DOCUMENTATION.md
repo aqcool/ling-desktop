@@ -14,7 +14,7 @@ This module owns shared Markdown parsing, sanitization, presentation, code highl
 - Scheme parsing avoids constructing a URL for ordinary highlighted identifiers and paths. Malformed href escapes retain their literal spelling.
 - Unsafe or unsupported links remain inert after policy filtering. VS Code does not resolve web-session links against its separate session backend.
 - An address written without a protocol becomes a link (`remarkBareLinks`) only in prose: a lowercase host under `com`, `org`, `net`, `io`, `dev`, `ai` or `ua` opens over https, and `localhost` or `127.0.0.1` with a port over http. A path, query or fragment in any script links whole; an address that runs into a character no address carries (`|`, `^`, `{`, `\`, a symbol) stays text, because a link to its prefix would go elsewhere. Such a link asks no third party for a favicon, since the agent never named it as a link. Code, math, existing links, raw `<a>` and `<code>` content, emails and paths stay text, as does a host with a capital letter. A copy returns the address as it was written, and an authored link whose label only resembles its address still copies as a link. Such a link is drawn left to right, so its slashes and port keep their order inside right-to-left text.
-- A session link (`openchamber://session/…`) or a bare session id in prose becomes a link to that session (`remarkSessionLinks`). A bare id counts only as `ses_` plus at least 20 letters or digits, standing alone: one that runs into a word, follows a `/`, `=` or `.`, or carries a file extension stays text, as do ids in code and existing links.
+- A session link (`ling://session/…`) or a bare session id in prose becomes a link to that session (`remarkSessionLinks`). A bare id counts only as `ses_` plus at least 20 letters or digits, standing alone: one that runs into a word, follows a `/`, `=` or `.`, or carries a file extension stays text, as do ids in code and existing links.
 - App-owned tracker, repository and commit routes take priority over extension claims. Click-time registry reads preserve that priority without subscribing every rendered link to registry changes.
 - Extension identifiers have no browser destination and copy as plain text. If the extension disappears they become text again; an unavailable phone panel or project leaves an ordinary URL usable and gives an identifier an explanatory toast. Installing a linked extension folder still requires capability approval. Reference parsing leaves authored inline anchors and code alone because inserting links there can nest anchors.
 - Author-provided HTML cannot supply application navigation metadata or arbitrary utility classes. Only approved language classes survive on code; surviving inputs are disabled checkboxes. Validated generated links can restore their application URL after hardening changes custom schemes.
@@ -60,7 +60,7 @@ This module owns shared Markdown parsing, sanitization, presentation, code highl
 
 ### Why bare links cover 7 domain endings and lowercase hosts only
 
-Linking every registered ending turns file names into links to strangers' sites: `README.md`, `main.rs`, `deploy.sh`, `app.py`, `backup.zip` and `demo.mov` are all valid domains, and so are `user.name`, `user.email` and `test.run`. The list holds the endings agents wrote real sites under in 5,663 messages of recorded sessions (`com` 22 times, `dev` 7, `ai`, `io` and `net` once each) plus `org`, and `ua` at the maintainer's request; `app` stays out because of `OpenChamber.app`. A host with a capital letter is a name in a sentence: 116 of the 151 host-shaped words under the first 6 endings were "GitHub.com" or "GitLab.com", some as "GitLab.com/self-hosted". With both rules and those 6 endings the same messages give 41 links for 3% more parse time, 38 of them real addresses and 3 the phrase "non-github.com hosts", which links because a hyphenated host is a valid one. A loopback host needs its port, since "localhost" alone is a word.
+Linking every registered ending turns file names into links to strangers' sites: `README.md`, `main.rs`, `deploy.sh`, `app.py`, `backup.zip` and `demo.mov` are all valid domains, and so are `user.name`, `user.email` and `test.run`. The list holds the endings agents wrote real sites under in 5,663 messages of recorded sessions (`com` 22 times, `dev` 7, `ai`, `io` and `net` once each) plus `org`, and `ua` at the maintainer's request; `app` stays out because of `ling.app`. A host with a capital letter is a name in a sentence: 116 of the 151 host-shaped words under the first 6 endings were "GitHub.com" or "GitLab.com", some as "GitLab.com/self-hosted". With both rules and those 6 endings the same messages give 41 links for 3% more parse time, 38 of them real addresses and 3 the phrase "non-github.com hosts", which links because a hyphenated host is a valid one. A loopback host needs its port, since "localhost" alone is a word.
 
 ### Why media cancellation links signals itself
 
@@ -182,7 +182,7 @@ Text references are trimmed as prose, but an href's encoded edge spaces identify
 
 ### Why the desktop saves a download link in the renderer and not in Electron main
 
-A desktop window sends a `target="_blank"` link to main's popup handler, which used to refuse it, and in packaged builds the relative link points at `openchamber-ui://app`, where no API answers. Main could download it, but main only knows the address and token the window was created with: a host switch inside the window does not tell it, so the file would come from the previous server, and a relay window has no address at all. Main also cannot tell the app's own click from a sandboxed HTML preview that opens the same URL. The renderer's `downloadFile` follows the active runtime, attaches its credentials, works over relay, and a preview frame cannot call it.
+A desktop window sends a `target="_blank"` link to main's popup handler, which used to refuse it, and in packaged builds the relative link points at `ling-ui://app`, where no API answers. Main could download it, but main only knows the address and token the window was created with: a host switch inside the window does not tell it, so the file would come from the previous server, and a relay window has no address at all. Main also cannot tell the app's own click from a sandboxed HTML preview that opens the same URL. The renderer's `downloadFile` follows the active runtime, attaches its credentials, works over relay, and a preview frame cannot call it.
 
 ### Why a code file reference drops its tab stop while the pointer is down
 
@@ -204,7 +204,7 @@ A `bash`, `sh`, `shell` or `zsh` fence in a finished assistant reply has a run b
 
 ## Invariants
 
-- A run takes three synthetic messages around OpenCode's shell message, all hidden from the timeline: the note (`openchamberReplyCommand`), OpenCode's completion, and the continuation with `resume: true`. The note carries the reply, the command and both client-minted ids.
+- A run takes three synthetic messages around OpenCode's shell message, all hidden from the timeline: the note (`lingReplyCommand`), OpenCode's completion, and the continuation with `resume: true`. The note carries the reply, the command and both client-minted ids.
 - The note is the only link from a block to its run. A block finds its run in the transcript, so its output and status survive a reload and show in every client.
 - The agent is continued once per run. The continuation id is fixed at the click, so a second client is refused as a repeat.
 - A continuation goes out only after OpenCode's completion message, so the output is in context first. A command the user stopped gets none.
@@ -224,7 +224,7 @@ The session is created before its tab is published, so the terminal view cannot 
 
 ### Why the client continues the agent and not the server
 
-The VS Code extension has no OpenChamber server, and a server runtime would need its own persistence and delivery loop (`dispatch-results`) for what the event stream and the block already cover. Nothing continues the agent while no client is open; the block does it when the session is next opened.
+The VS Code extension has no ling server, and a server runtime would need its own persistence and delivery loop (`dispatch-results`) for what the event stream and the block already cover. Nothing continues the agent while no client is open; the block does it when the session is next opened.
 
 ### Why the output is drawn like a shell tool row
 

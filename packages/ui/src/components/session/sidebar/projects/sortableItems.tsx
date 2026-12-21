@@ -16,6 +16,8 @@ import { Icon } from '@/components/icon/Icon';
 import { cn, getRevealLabelKey } from '@/lib/utils';
 import type { FileManager } from '@/lib/api/files-api';
 import { copyTextToClipboard } from '@/lib/clipboard';
+import { isDesktopLocalOriginActive } from '@/lib/desktop';
+import { sessionEvents } from '@/lib/sessionEvents';
 import { toast } from '@/components/ui';
 import { PROJECT_ICON_MAP, resolveProjectColor, ProjectIconImage } from '@/lib/projectMeta';
 import { useThemeSystem } from '@/contexts/useThemeSystem';
@@ -265,6 +267,12 @@ export const SortableProjectItem: React.FC<SortableProjectItemProps> = ({
         <Item onClick={onNewLead}>
           <Icon name="lead" className="me-1.5 h-4 w-4" />
           {t('sessions.sidebar.project.actions.newLead')}
+        </Item>
+      )}
+      {!hideDirectoryControls && projectDirectory && !traitsOf(projectDirectory).foreignDisk && isDesktopLocalOriginActive() && (
+        <Item onClick={() => sessionEvents.requestImport(id)}>
+          <Icon name="download" className="me-1.5 h-4 w-4" />
+          {t('sessionImport.title')}
         </Item>
       )}
       {isRepo && !hideDirectoryControls && onManageWorktrees && (

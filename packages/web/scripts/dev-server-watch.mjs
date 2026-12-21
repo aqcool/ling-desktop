@@ -15,22 +15,23 @@ export function createDevServerWatchCommand(options = {}) {
   const platform = options.platform ?? process.platform;
   const env = options.env ?? process.env;
   const bunExecutable = options.bunExecutable ?? resolveBunExecutable({ env, platform });
-  const configuredPort = env.OPENCHAMBER_PORT?.trim();
+  const configuredPort = env.LING_PORT?.trim();
   const port = configuredPort || '3001';
+  const entry = env.LING_ELECTRON_DEV === '1' && env.LING_HMR_COMPUTER_KEY ? '../electron/scripts/hmr-api.mjs' : 'server/index.js';
   const childEnv = withoutInjectedEnv(env);
-  if (env.OPENCHAMBER_ELECTRON_DEV === '1' && env.OPENCHAMBER_ELECTRON_DEV_DATA_DIR && injectedEnvKeys(env).has('OPENCHAMBER_DATA_DIR')) {
-    assignInjectedEnv(childEnv, { OPENCHAMBER_DATA_DIR: env.OPENCHAMBER_ELECTRON_DEV_DATA_DIR });
+  if (env.LING_ELECTRON_DEV === '1' && env.LING_ELECTRON_DEV_DATA_DIR && injectedEnvKeys(env).has('LING_DATA_DIR')) {
+    assignInjectedEnv(childEnv, { LING_DATA_DIR: env.LING_ELECTRON_DEV_DATA_DIR });
   }
-  delete childEnv.OPENCHAMBER_ELECTRON_DEV_DATA_DIR;
+  delete childEnv.LING_ELECTRON_DEV_DATA_DIR;
 
   if (!/^\d+$/.test(port) || Number(port) < 1 || Number(port) > 65535) {
-    throw new Error(`Invalid OPENCHAMBER_PORT: ${port}`);
+    throw new Error(`Invalid LING_PORT: ${port}`);
   }
 
   return {
     command: bunExecutable,
     args: platform === 'win32'
-      ? ['--watch', 'server/index.js', '--port', port]
+      ? ['--watch', entry, '--port', port]
       : [
           'x',
           'nodemon',
@@ -39,15 +40,15 @@ export function createDevServerWatchCommand(options = {}) {
           '--ext',
           'js,ts',
           '--exec',
-          `bun server/index.js --port ${port}`,
+          `bun ${entry} --port ${port}`,
         ],
     spawnOptions: {
       cwd: webRoot,
       stdio: 'inherit',
       env: {
         ...childEnv,
-        OPENCHAMBER_RELAY_HOST: env.OPENCHAMBER_RELAY_HOST || 'off',
-        OPENCHAMBER_ALLOW_DEV_ORIGINS: '1',
+        LING_RELAY_HOST: env.LING_RELAY_HOST || 'off',
+        LING_ALLOW_DEV_ORIGINS: '1',
       },
       windowsHide: true,
     },

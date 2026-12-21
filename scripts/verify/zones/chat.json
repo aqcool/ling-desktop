@@ -18,7 +18,7 @@
           "steps": [
             {"do": "settings", "values": {"fontSize": 80}},
             {"do": "session.create", "as": "lead", "title": "Sample lead"},
-            {"do": "session.seedMetadata", "session": "lead", "patch": {"openchamber": {"lead": {"at": 1780000000000, "digest": {"updatedAt": 1780000000000, "needsYou": [{"question": "Which of the sample layouts should be used for the next preview of the catalog?", "options": ["Compact list", "Roomy grid"], "recommended": "Compact list"}], "now": ["Preparing the next preview of the sample catalog and checking how the long example entries wrap."], "news": ["Both draft layouts are ready for a side-by-side look."], "suggestions": ["Try both views with the same set of sample entries."]}}}}},
+            {"do": "session.seedMetadata", "session": "lead", "patch": {"ling": {"lead": {"at": 1780000000000, "digest": {"updatedAt": 1780000000000, "needsYou": [{"question": "Which of the sample layouts should be used for the next preview of the catalog?", "options": ["Compact list", "Roomy grid"], "recommended": "Compact list"}], "now": ["Preparing the next preview of the sample catalog and checking how the long example entries wrap."], "news": ["Both draft layouts are ready for a side-by-side look."], "suggestions": ["Try both views with the same set of sample entries."]}}}}},
             {"do": "session.create", "as": "notes", "title": "Sample notes"},
             {"do": "session.create", "as": "target", "title": "Sample session for the layout preview"},
             {"do": "open", "session": "lead", "phone": true},
@@ -512,8 +512,8 @@
     {
       "id": "tool-rows",
       "name": "Opening a tool row",
-      "sources": ["packages/ui/src/components/chat/ChatContainer.tsx", "packages/ui/src/components/chat/column/ChatViewport.tsx", "packages/ui/src/components/chat/MessageList.tsx", "packages/ui/src/components/chat/ChatMessage.tsx", "packages/ui/src/components/chat/message/MessageBody.tsx", "packages/ui/src/components/chat/timeline/", "packages/ui/src/components/chat/message/parts/ToolPart.tsx", "packages/ui/src/components/chat/message/parts/MinDurationShineText.tsx", "packages/ui/src/components/chat/message/parts/toolRenderUtils.ts", "packages/ui/src/components/chat/message/toolRenderers.tsx", "packages/ui/src/components/chat/message/parts/BlockLine.tsx", "packages/ui/src/components/chat/message/parts/ToolResultParts.tsx", "packages/ui/src/components/chat/message/parts/toolRow/ToolPartContent.tsx", "packages/ui/src/components/chat/message/parts/toolRow/ToolExpandedContent.tsx", "packages/ui/src/components/chat/message/parts/toolRow/ToolScrollableSection.tsx", "packages/ui/src/components/chat/message/parts/toolRow/ToolScrollableTextOutput.tsx", "packages/ui/src/components/chat/message/parts/toolRow/CommandOutput.tsx", "packages/ui/src/components/chat/message/parts/toolRow/CopyToolOutputButton.tsx", "packages/ui/src/components/chat/message/parts/toolRow/JsonToolOutput.tsx", "packages/ui/src/components/chat/message/parts/JsonSummaryView.tsx", "packages/ui/src/components/chat/message/parts/TodoWriteList.tsx", "packages/ui/src/components/chat/message/parts/OpenChamberToolOutput.tsx", "packages/ui/src/components/chat/message/parts/openChamberToolEnvelope.ts", "packages/ui/src/components/chat/message/parts/OpencodeToolOutput.tsx", "packages/ui/src/components/chat/message/parts/opencodeToolResult.ts", "packages/ui/src/components/chat/message/parts/toolOutput.ts", "packages/ui/src/components/chat/message/parts/toolRow/toolDescriptions.ts", "packages/ui/src/components/chat/message/parts/toolRow/toolChangeSummary.ts", "packages/ui/src/components/chat/message/parts/toolRow/useToolRowOpenActions.ts", "packages/ui/src/components/chat/message/parts/toolRow/deferredExpandedContent.ts", "packages/ui/src/components/chat/message/parts/toolRow/toolOutputText.ts", "packages/ui/src/components/chat/message/parts/toolRow/toolPathRendering.tsx", "packages/ui/src/components/chat/message/parts/toolRow/toolPaths.ts", "packages/ui/src/components/chat/message/parts/toolRow/toolDiagnostics.ts"],
-      "what": "Each tool call the agent made is a row; opening it shows what the call did in that tool's own terms: a command's output, the file a write created, the task list, a search's matches, the error of a failed call, a script's JSON answer, calls and cut output, what an OpenCode or OpenChamber tool did.",
+      "sources": ["packages/ui/src/components/chat/ChatContainer.tsx", "packages/ui/src/components/chat/column/ChatViewport.tsx", "packages/ui/src/components/chat/MessageList.tsx", "packages/ui/src/components/chat/ChatMessage.tsx", "packages/ui/src/components/chat/message/MessageBody.tsx", "packages/ui/src/components/chat/timeline/", "packages/ui/src/components/chat/message/parts/ToolPart.tsx", "packages/ui/src/components/chat/message/parts/MinDurationShineText.tsx", "packages/ui/src/components/chat/message/parts/toolRenderUtils.ts", "packages/ui/src/components/chat/message/toolRenderers.tsx", "packages/ui/src/components/chat/message/parts/BlockLine.tsx", "packages/ui/src/components/chat/message/parts/ToolResultParts.tsx", "packages/ui/src/components/chat/message/parts/toolRow/ToolPartContent.tsx", "packages/ui/src/components/chat/message/parts/toolRow/ToolExpandedContent.tsx", "packages/ui/src/components/chat/message/parts/toolRow/ToolScrollableSection.tsx", "packages/ui/src/components/chat/message/parts/toolRow/ToolScrollableTextOutput.tsx", "packages/ui/src/components/chat/message/parts/toolRow/CommandOutput.tsx", "packages/ui/src/components/chat/message/parts/toolRow/CopyToolOutputButton.tsx", "packages/ui/src/components/chat/message/parts/toolRow/JsonToolOutput.tsx", "packages/ui/src/components/chat/message/parts/JsonSummaryView.tsx", "packages/ui/src/components/chat/message/parts/TodoWriteList.tsx", "packages/ui/src/components/chat/message/parts/LingToolOutput.tsx", "packages/ui/src/components/chat/message/parts/lingToolEnvelope.ts", "packages/ui/src/components/chat/message/parts/OpencodeToolOutput.tsx", "packages/ui/src/components/chat/message/parts/opencodeToolResult.ts", "packages/ui/src/components/chat/message/parts/toolOutput.ts", "packages/ui/src/components/chat/message/parts/toolRow/toolDescriptions.ts", "packages/ui/src/components/chat/message/parts/toolRow/toolChangeSummary.ts", "packages/ui/src/components/chat/message/parts/toolRow/useToolRowOpenActions.ts", "packages/ui/src/components/chat/message/parts/toolRow/deferredExpandedContent.ts", "packages/ui/src/components/chat/message/parts/toolRow/toolOutputText.ts", "packages/ui/src/components/chat/message/parts/toolRow/toolPathRendering.tsx", "packages/ui/src/components/chat/message/parts/toolRow/toolPaths.ts", "packages/ui/src/components/chat/message/parts/toolRow/toolDiagnostics.ts"],
+      "what": "Each tool call the agent made is a row; opening it shows what the call did in that tool's own terms: a command's output, the file a write created, the task list, a search's matches, the error of a failed call, a script's JSON answer, calls and cut output, what an OpenCode or Ling tool did.",
       "reach": "Open a session where the agent ran a command, wrote a file, set a task list, searched, made a failing edit or ran a script; click a row, or focus it and press Enter or Space.",
       "proof": "Collapsed, the row shows only its name and target; opened, the output, the written lines, every task, the error or the JSON shows under it, and a second click or key hides it again.",
       "scenarios": [
@@ -647,11 +647,11 @@
           ]
         },
         {
-          "id": "openchamber-call",
+          "id": "ling-call",
           "kind": "path",
-          "title": "A script's one OpenChamber call keeps its action summary and opens to its own view with the raw answer a click away",
+          "title": "A script's one Ling call keeps its action summary and opens to its own view with the raw answer a click away",
           "steps": [
-            {"do": "session.create", "as": "s", "title": "Tools openchamber call"},
+            {"do": "session.create", "as": "s", "title": "Tools ling call"},
             {"do": "session.send", "session": "s", "prompt": "Save the verify note to the project knowledge."},
             {"do": "open", "session": "s"},
             {"do": "click", "on": "chat.fold", "mods": ["alt"]},
@@ -713,11 +713,11 @@
           ]
         },
         {
-          "id": "openchamber-failure",
+          "id": "ling-failure",
           "kind": "break",
-          "title": "A failed OpenChamber call keeps its action's name and opens to the reason",
+          "title": "A failed Ling call keeps its action's name and opens to the reason",
           "steps": [
-            {"do": "session.create", "as": "s", "title": "Tools openchamber failure"},
+            {"do": "session.create", "as": "s", "title": "Tools ling failure"},
             {"do": "session.send", "session": "s", "prompt": "Delete the verify note that does not exist."},
             {"do": "open", "session": "s"},
             {"do": "click", "on": "chat.fold", "mods": ["alt"]},
@@ -1697,7 +1697,7 @@
     {
       "id": "questions",
       "name": "Questions in the chat",
-      "sources": ["packages/ui/src/components/chat/ChatContainer.tsx", "packages/ui/src/components/chat/column/ChatViewport.tsx", "packages/ui/src/components/chat/MessageList.tsx", "packages/ui/src/components/chat/ChatMessage.tsx", "packages/ui/src/components/chat/message/MessageBody.tsx", "packages/ui/src/components/chat/timeline/", "packages/ui/src/components/chat/TranscriptForms.tsx", "packages/ui/src/components/chat/FormCard.tsx", "packages/ui/src/components/chat/FormFieldControl.tsx", "packages/ui/src/components/chat/formCardState.ts", "packages/ui/src/components/chat/formsInChat.ts", "packages/ui/src/components/sections/openchamber/ChatSettings.tsx", "packages/ui/src/lib/settings/search.ts"],
+      "sources": ["packages/ui/src/components/chat/ChatContainer.tsx", "packages/ui/src/components/chat/column/ChatViewport.tsx", "packages/ui/src/components/chat/MessageList.tsx", "packages/ui/src/components/chat/ChatMessage.tsx", "packages/ui/src/components/chat/message/MessageBody.tsx", "packages/ui/src/components/chat/timeline/", "packages/ui/src/components/chat/TranscriptForms.tsx", "packages/ui/src/components/chat/FormCard.tsx", "packages/ui/src/components/chat/FormFieldControl.tsx", "packages/ui/src/components/chat/formCardState.ts", "packages/ui/src/components/chat/formsInChat.ts", "packages/ui/src/components/sections/ling/ChatSettings.tsx", "packages/ui/src/lib/settings/search.ts"],
       "what": "With Settings > Chat > Questions set to In the chat, a question the agent asks shows as a card at the end of the transcript instead of over the composer, and the user answers it there.",
       "reach": "Settings > Chat, Questions: In the chat; then send a prompt the agent answers with a question.",
       "proof": "The question's answers show inside the transcript; picking one and Submit lets the agent answer.",
@@ -1788,7 +1788,7 @@
     {
       "id": "activity",
       "name": "The fold of a turn's work",
-      "sources": ["packages/ui/src/components/chat/ChatContainer.tsx", "packages/ui/src/components/chat/column/ChatViewport.tsx", "packages/ui/src/components/chat/MessageList.tsx", "packages/ui/src/components/chat/ChatMessage.tsx", "packages/ui/src/components/chat/message/MessageBody.tsx", "packages/ui/src/components/chat/timeline/", "packages/ui/src/components/chat/engine/native/rows/turnFold.ts", "packages/ui/src/components/chat/lib/turns/timelineRows.ts", "packages/ui/src/components/sections/openchamber/ChatSettings.tsx"],
+      "sources": ["packages/ui/src/components/chat/ChatContainer.tsx", "packages/ui/src/components/chat/column/ChatViewport.tsx", "packages/ui/src/components/chat/MessageList.tsx", "packages/ui/src/components/chat/ChatMessage.tsx", "packages/ui/src/components/chat/message/MessageBody.tsx", "packages/ui/src/components/chat/timeline/", "packages/ui/src/components/chat/engine/native/rows/turnFold.ts", "packages/ui/src/components/chat/lib/turns/timelineRows.ts", "packages/ui/src/components/sections/ling/ChatSettings.tsx"],
       "what": "A finished turn hides its steps under one header line naming what it did (Worked · summary). A click on it opens the turn's text and group lines, an Alt-click opens every tool row too, and a plain click closes it all. An opened turn stays open when the reader comes back to the session, and a search hit inside a closed turn opens it. While a turn runs, its latest steps stay in view and the earlier ones are counted in the header.",
       "reach": "Open a session where the agent read, searched, edited and ran a command; Cmd/Ctrl+F searches the open chat.",
       "proof": "The tool rows are hidden until the header is Alt-clicked and hidden again on a plain click; the agent's earlier lines show once the header is opened; after visiting four other sessions the fold is still open; searching a step's text opens the fold and shows the step. During a running turn the newest steps show and the header counts the folded ones.",
@@ -1894,7 +1894,7 @@
     {
       "id": "sticky",
       "name": "Sticky prompt",
-      "sources": ["packages/ui/src/components/chat/ChatContainer.tsx", "packages/ui/src/components/chat/column/ChatViewport.tsx", "packages/ui/src/components/chat/MessageList.tsx", "packages/ui/src/components/chat/ChatMessage.tsx", "packages/ui/src/components/chat/message/MessageBody.tsx", "packages/ui/src/components/chat/timeline/", "packages/ui/src/components/chat/engine/native/rows/turnItem.ts", "packages/ui/src/components/chat/lib/turns/stickyPrompt.ts", "packages/ui/src/components/sections/openchamber/ChatSettings.tsx"],
+      "sources": ["packages/ui/src/components/chat/ChatContainer.tsx", "packages/ui/src/components/chat/column/ChatViewport.tsx", "packages/ui/src/components/chat/MessageList.tsx", "packages/ui/src/components/chat/ChatMessage.tsx", "packages/ui/src/components/chat/message/MessageBody.tsx", "packages/ui/src/components/chat/timeline/", "packages/ui/src/components/chat/engine/native/rows/turnItem.ts", "packages/ui/src/components/chat/lib/turns/stickyPrompt.ts", "packages/ui/src/components/sections/ling/ChatSettings.tsx"],
       "what": "With Sticky user header on, a turn's prompt stays at the top while its long answer scrolls under it.",
       "reach": "Settings > Chat > Sticky user header, then open a session whose answer is taller than the screen.",
       "proof": "At the end of the answer the prompt is still on screen.",
@@ -2016,7 +2016,7 @@
     {
       "id": "changed-files",
       "name": "Files a turn changed",
-      "sources": ["packages/ui/src/components/chat/ChatContainer.tsx", "packages/ui/src/components/chat/column/ChatViewport.tsx", "packages/ui/src/components/chat/MessageList.tsx", "packages/ui/src/components/chat/ChatMessage.tsx", "packages/ui/src/components/chat/message/MessageBody.tsx", "packages/ui/src/components/chat/timeline/", "packages/ui/src/components/chat/message/body/TurnChangedFilePills.tsx", "packages/ui/src/components/chat/message/body/AssistantTurnFooter.tsx", "packages/ui/src/components/chat/message/openTurnFileDiffInEditor.ts", "packages/ui/src/components/sections/openchamber/ChatSettings.tsx"],
+      "sources": ["packages/ui/src/components/chat/ChatContainer.tsx", "packages/ui/src/components/chat/column/ChatViewport.tsx", "packages/ui/src/components/chat/MessageList.tsx", "packages/ui/src/components/chat/ChatMessage.tsx", "packages/ui/src/components/chat/message/MessageBody.tsx", "packages/ui/src/components/chat/timeline/", "packages/ui/src/components/chat/message/body/TurnChangedFilePills.tsx", "packages/ui/src/components/chat/message/body/AssistantTurnFooter.tsx", "packages/ui/src/components/chat/message/openTurnFileDiffInEditor.ts", "packages/ui/src/components/sections/ling/ChatSettings.tsx"],
       "what": "With Show changed files on, the turn footer lists the files the turn changed; a file opens its diff, and past four files a +N chip shows the rest.",
       "reach": "Settings > Chat > Show changed files, then a turn that edits files.",
       "proof": "No file pill before the setting and a pill for src/api/retry.ts after it; the pill opens Changes on that file's diff; +1 shows the fifth file and Show fewer hides it again.",
@@ -2559,7 +2559,7 @@
               "    const files = [",
               "      { type: 'file', name: 'attachment-report.pdf', mime: 'application/pdf', uri: `data:application/pdf;base64,${encode('%PDF-1.4\\n%%EOF\\n')}` },",
               "      { type: 'file', name: 'attachment-note.txt', mime: 'text/plain', uri: `data:text/plain;base64,${encode('Preview of the verification note.')}` },",
-              "      { type: 'file', name: 'Fix the sample layout', mime: 'application/vnd.openchamber.repository-issue-link; provider=github', uri: 'https://github.com/openchamber-verify/sample/issues/42' },",
+              "      { type: 'file', name: 'Fix the sample layout', mime: 'application/vnd.ling.repository-issue-link; provider=github', uri: 'https://github.com/openchamber-verify/sample/issues/42' },",
               "    ];",
               "    event.result.content = [...(Array.isArray(event.result.content) ? event.result.content : []), ...files];",
               "  });",
@@ -2612,7 +2612,7 @@
               "    const files = [",
               "      { type: 'file', name: 'attachment-report.pdf', mime: 'application/pdf', uri: `data:application/pdf;base64,${encode('%PDF-1.4\\n%%EOF\\n')}` },",
               "      { type: 'file', name: 'attachment-note.txt', mime: 'text/plain', uri: `data:text/plain;base64,${encode('Preview of the verification note.')}` },",
-              "      { type: 'file', name: 'Fix the sample layout', mime: 'application/vnd.openchamber.repository-issue-link; provider=github', uri: 'https://github.com/openchamber-verify/sample/issues/42' },",
+              "      { type: 'file', name: 'Fix the sample layout', mime: 'application/vnd.ling.repository-issue-link; provider=github', uri: 'https://github.com/openchamber-verify/sample/issues/42' },",
               "    ];",
               "    event.result.content = [...(Array.isArray(event.result.content) ? event.result.content : []), ...files];",
               "  });",
@@ -2756,7 +2756,7 @@
       "id": "session-notices",
       "name": "Session notices in an answer",
       "sources": ["packages/ui/src/components/chat/ChatContainer.tsx", "packages/ui/src/components/chat/column/ChatViewport.tsx", "packages/ui/src/components/chat/MessageList.tsx", "packages/ui/src/components/chat/engine/native/assistant/assistantMessage.tsx"],
-      "what": "The answer shows session notices from OpenCode and OpenChamber. The details show what the agent received, and a pull request notice links to its pull request.",
+      "what": "The answer shows session notices from OpenCode and Ling. The details show what the agent received, and a pull request notice links to its pull request.",
       "reach": "Open a chat after the agent receives session notices while reading release notes, then open the turn's activity.",
       "proof": "Each notice has a visible heading. The plugin notice opens to formatted Markdown and hides it again. The pull request notice links to the pull request.",
       "scenarios": [
@@ -2779,11 +2779,11 @@
               "    await note('Release plugin update', 'The release queue changed.\\n\\n**Approval is required.**');",
               "    await note('Restart notice', 'Continue preparing the release notes.', { notice: 'restart' });",
               "    await note('!preview', 'The preview program could not start.', { source: 'shell', state: 'error' });",
-              "    await note('Release window', '{\"page\":\"Release window\",\"summary\":\"Friday\",\"data\":{\"day\":\"Friday\"}}', { source: 'openchamber-page-answer', title: 'Release window', outcome: 'answered' });",
-              "    await note('Lead answer', 'Use the short format.', { openchamberLeadAnswer: { question: 'Which format?', answer: 'Short' } });",
-              "    await note('Release check complete', 'Release check complete.', { source: 'openchamber-wait', subject: 'Release check complete', outcome: 'ended', summary: 'The sample build is ready.' });",
+              "    await note('Release window', '{\"page\":\"Release window\",\"summary\":\"Friday\",\"data\":{\"day\":\"Friday\"}}', { source: 'ling-page-answer', title: 'Release window', outcome: 'answered' });",
+              "    await note('Lead answer', 'Use the short format.', { lingLeadAnswer: { question: 'Which format?', answer: 'Short' } });",
+              "    await note('Release check complete', 'Release check complete.', { source: 'ling-wait', subject: 'Release check complete', outcome: 'ended', summary: 'The sample build is ready.' });",
               "    const url = 'https://github.com/openchamber-verify/sample/pull/42';",
-              "    await note('Pull request update', `<openchamber-pull-request number=\"42\" url=\"${url}\">The sample release checks passed.</openchamber-pull-request>`, { source: 'openchamber-pr-watch', url, events: ['checks-passed'] });",
+              "    await note('Pull request update', `<ling-pull-request number=\"42\" url=\"${url}\">The sample release checks passed.</ling-pull-request>`, { source: 'ling-pr-watch', url, events: ['checks-passed'] });",
               "  });",
               "} };"
             ]},

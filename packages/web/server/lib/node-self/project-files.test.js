@@ -13,7 +13,7 @@ afterEach(async () => {
 });
 
 const tempDir = async () => {
-  const directory = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-project-files-')));
+  const directory = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'ling-project-files-')));
   directories.push(directory);
   return directory;
 };
@@ -106,9 +106,9 @@ describe('project files a hub sends', () => {
     const { project, worktree } = await repository();
     await writeProjectFiles({ directory: worktree, files: [{ path: 'apps/.env', content: base64('linked') }] }, ignoredAll);
     const linkedAdmin = await git(worktree, 'rev-parse', '--absolute-git-dir');
-    const list = path.join(linkedAdmin, 'openchamber-carried-files.json');
+    const list = path.join(linkedAdmin, 'ling-carried-files.json');
     expect(JSON.parse(await fs.readFile(list, 'utf8'))).toEqual(['apps/.env']);
-    await expect(fs.access(path.join(project, '.git/openchamber-carried-files.json'))).rejects.toThrow();
+    await expect(fs.access(path.join(project, '.git/ling-carried-files.json'))).rejects.toThrow();
     await fs.unlink(list);
     await fs.mkdir(list);
     await expect(writeProjectFiles({ directory: worktree, files: [{ path: 'apps/.env.new', content: base64('never') }] }, ignoredAll)).rejects.toMatchObject({ code: 'path_outside_project' });

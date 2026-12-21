@@ -3,8 +3,8 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
-import { parseManifestJson } from '@openchamber/sdk/schemas';
-import { requestedGuestCapabilities } from '@openchamber/sdk';
+import { parseManifestJson } from '@ling/sdk/schemas';
+import { requestedGuestCapabilities } from '@ling/sdk';
 
 import { inspectGuestPackage, invalidateGuestCatalog, listInstalledGuests } from './catalog.js';
 import { enterpriseBlockedCapabilities } from './enterprise.js';
@@ -23,8 +23,8 @@ const CHECK_TIMEOUT_MS = 20_000;
 const STALE_GIT_TEMP_MS = 60 * 60 * 1000;
 const STALE_GIT_TEMP_AGE = '1.hour.ago';
 const GC_TIMEOUT_MS = 3_000;
-const SCRATCH_PREFIX = 'openchamber-update-check-';
-const SCRATCH_NAME = /^openchamber-update-check-([1-9]\d*)-[A-Za-z0-9]{6}$/;
+const SCRATCH_PREFIX = 'ling-update-check-';
+const SCRATCH_NAME = /^ling-update-check-([1-9]\d*)-[A-Za-z0-9]{6}$/;
 const scratchToRetry = new Set<string>();
 
 const SEMVER = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?$/;
@@ -354,7 +354,7 @@ type UpdateResult =
   | { ok: true; id: string }
   | { ok: false; code: string; required?: string };
 
-export const updateGuest = async ({ guest, origin, persistPath, openchamberVersion, gitBinary, gitAccounts }: { guest: GuestRecord; origin: GitOrigin | undefined; persistPath: string; openchamberVersion?: string | undefined; gitBinary?: string; gitAccounts?: GuestGitAccounts | undefined }): Promise<UpdateResult> => {
+export const updateGuest = async ({ guest, origin, persistPath, lingVersion, gitBinary, gitAccounts }: { guest: GuestRecord; origin: GitOrigin | undefined; persistPath: string; lingVersion?: string | undefined; gitBinary?: string; gitAccounts?: GuestGitAccounts | undefined }): Promise<UpdateResult> => {
   if (guest.source !== 'git' || !origin?.url || !isCopiedGuestRoot(guest.packageRoot, persistPath)) {
     return { ok: false, code: 'not-git' };
   }
@@ -369,7 +369,7 @@ export const updateGuest = async ({ guest, origin, persistPath, openchamberVersi
       return cloned;
     }
     packageRoot = await unwrapGuestRoot(staging);
-    const inspected = await inspectGuestPackage(packageRoot, { openchamberVersion });
+    const inspected = await inspectGuestPackage(packageRoot, { lingVersion });
     if (!inspected.ok) {
       await removeDir(staging);
       return inspected;

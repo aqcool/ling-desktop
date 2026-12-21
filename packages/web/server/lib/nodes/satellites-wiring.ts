@@ -13,7 +13,7 @@ import { readIgnoredProjectFile } from '../node-self/project-files.js';
 import type { HubCaller } from '../node-self/routes.js';
 import { registerSatelliteRoutes } from '../node-self/satellite-routes.js';
 import { createSatellites, satelliteSessionDirectory, setActiveSatellites } from '../node-self/satellite.js';
-import { createStartDirectoryResolver } from '../openchamber-sessions/worktree-start-directory.js';
+import { createStartDirectoryResolver } from '../ling-sessions/worktree-start-directory.js';
 import { createProjectIdFromPath } from '../projects/project-id.js';
 import type { Application, ExpressFactory, Request } from '../shared/http-contracts.js';
 import type { RelayIdentity } from '../relay/identity.js';

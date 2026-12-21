@@ -70,7 +70,7 @@ export function useFileTreeRendering({ externalActions, fileDirectory, fileOpeni
     if (!loadedDirsRef.current.has(normalized)) {
       await loadDirectory(normalized);
     }
-  }, [loadDirectory, root, toggleExpandedPath, toggleWithMotion]);
+  }, [loadDirectory, root, toggleExpandedPath, toggleWithMotion, loadedDirsRef]);
 
   const fileRowPermissions = React.useMemo(
     () => ({ canRename, canCreateFile, canCreateFolder, canDelete, canReveal }),

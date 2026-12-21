@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 
 import { isVSCodeRuntime } from '@/lib/desktop';
-import { subscribeOpenchamberEvents } from '@/lib/openchamberEvents';
+import { subscribeLingEvents } from '@/lib/lingEvents';
 import { fetchWaitingAnswers, isSharingTurnedOff, type WaitingPage } from '@/lib/share-pages/api';
 import { getRuntimeKey, subscribeRuntimeEndpointWillChange } from '@/lib/runtime-switch';
 
@@ -41,7 +41,7 @@ export const ensureWaitingAnswersFeed = (enterpriseMode: boolean) => {
   useWaitingAnswersStore.setState({ pages: null, error: null, turnedOff: false });
   void reload();
   let connected = false;
-  const stopEvents = subscribeOpenchamberEvents((event) => {
+  const stopEvents = subscribeLingEvents((event) => {
     if (event.type === 'event-stream-ready') {
       if (connected || useWaitingAnswersStore.getState().pages === null) void reload();
       connected = true;

@@ -1,18 +1,18 @@
 ---
 title: Kit de interface
-description: Botóns, campos, despregables, lapelas, listas e outras pezas de @openchamber/sdk/ui que fan que unha extensión se vexa coma o resto de OpenChamber.
+description: Botóns, campos, despregables, lapelas, listas e outras pezas de @ling/sdk/ui que fan que unha extensión se vexa coma o resto de ling.
 ---
 
 # Kit de interface
 
-`@openchamber/sdk/ui` é un conxunto de controis xa feitos que usan as cores, as fontes e os espazados da app, para que a túa extensión se vexa coma o resto de OpenChamber sen copiar os seus estilos. Cada control é unha función: dáslle un elemento que é teu e os seus axustes, debúxase alí e devolve `{ update, dispose }`. Ti xuntas os controis nunha pantalla e gardas os datos. O kit nunca chama ao teu provedor nin a OpenChamber; `host.request`, `host.attach` e o resto segues chamándoos ti. Podes escribir o teu propio HTML e CSS para o que lle falte ao kit, pero bota man del primeiro: os seus controis seguen automaticamente o tema, os espazados e os hábitos de teclado do usuario, así que un panel feito con eles parece parte de OpenChamber e non un sitio web metido dentro.
+`@ling/sdk/ui` é un conxunto de controis xa feitos que usan as cores, as fontes e os espazados da app, para que a túa extensión se vexa coma o resto de ling sen copiar os seus estilos. Cada control é unha función: dáslle un elemento que é teu e os seus axustes, debúxase alí e devolve `{ update, dispose }`. Ti xuntas os controis nunha pantalla e gardas os datos. O kit nunca chama ao teu provedor nin a ling; `host.request`, `host.attach` e o resto segues chamándoos ti. Podes escribir o teu propio HTML e CSS para o que lle falte ao kit, pero bota man del primeiro: os seus controis seguen automaticamente o tema, os espazados e os hábitos de teclado do usuario, así que un panel feito con eles parece parte de ling e non un sitio web metido dentro.
 
 ## Chama primeiro a `applyHostReady`
 
 Os controis len as súas cores de variables CSS que `applyHostReady` escribe na páxina. Tamén pon a fonte e a cor de texto da app na raíz da páxina, para que o HTML simple que engadas ti tamén se vexa ben. Chámaa dentro de `host.onReady` antes da primeira montaxe, e as cores seguirán o tema da app cando o usuario o cambie.
 
 ```ts
-import { applyHostReady } from "@openchamber/sdk/ui";
+import { applyHostReady } from "@ling/sdk/ui";
 
 let mounted = false;
 host.onReady((ctx) => {
@@ -29,9 +29,9 @@ Para CSS propio, `applyHostReady` ofrece `--primary-text`, `--success-text`, `--
 
 `onReady` pode executarse moitas veces mentres o panel está aberto, tamén cando cambia o contexto da sesión. Aplica o tema en cada chamada, pero monta os controis e rexistra os listeners unha soa vez. Garda os valores de borrador fóra das funcións de renderizado. Ao cambiar de lapela, oculta os paneis existentes ou restaura os seus valores desde o teu estado en vez de baleiralos.
 
-## Que cambia cando se actualiza OpenChamber
+## Que cambia cando se actualiza ling
 
-As cores, os bordos, os radios das esquinas e os estados de hover, selección e foco dos controis do kit veñen da versión de OpenChamber que executa a túa extensión, así que seguen a app despois dunha actualización sen recompilar. Os tamaños e os espazados son os do momento en que se construíu o teu bundle, para que o deseño non se mova; cambian cando recompilas cun SDK máis novo. OpenChamber engade os seus estilos despois do teu documento, así que para cambiar o estilo dun control do kit usa un selector máis específico ca o do kit, como `#root .oc-sdk-btn`.
+As cores, os bordos, os radios das esquinas e os estados de hover, selección e foco dos controis do kit veñen da versión de ling que executa a túa extensión, así que seguen a app despois dunha actualización sen recompilar. Os tamaños e os espazados son os do momento en que se construíu o teu bundle, para que o deseño non se mova; cambian cando recompilas cun SDK máis novo. ling engade os seus estilos despois do teu documento, así que para cambiar o estilo dun control do kit usa un selector máis específico ca o do kit, como `#root .oc-sdk-btn`.
 
 ## Mantén sincronizados a selección e o estado das entradas
 
@@ -40,7 +40,7 @@ As cores, os bordos, os radios das esquinas e os estados de hover, selección e 
 Monta estes controis unha vez no `root` existente do teu panel:
 
 ```ts
-import { mountSelect, mountTabs } from "@openchamber/sdk/ui";
+import { mountSelect, mountTabs } from "@ling/sdk/ui";
 
 let activeId = "convert";
 const tabs = mountTabs(root, {
@@ -91,7 +91,7 @@ Xunto aos controis veñen tres funcións auxiliares simples. `filterSelectOption
 ## Unha lista con busca
 
 ```ts
-import { applyHostReady, mountEmpty, mountList, mountSearchField } from "@openchamber/sdk/ui";
+import { applyHostReady, mountEmpty, mountList, mountSearchField } from "@ling/sdk/ui";
 
 let mounted = false;
 host.onReady((ctx) => {
@@ -142,10 +142,10 @@ host.onReady((ctx) => {
 
 ## Ligazóns no texto do provedor
 
-A túa páxina execútase nun sandbox e non pode abrir unha lapela nova pola súa conta. Cando uses `mountText`, pasa `onOpenUrl` e entrégalle a ligazón a OpenChamber:
+A túa páxina execútase nun sandbox e non pode abrir unha lapela nova pola súa conta. Cando uses `mountText`, pasa `onOpenUrl` e entrégalle a ligazón a ling:
 
 ```ts
-import { mountText } from "@openchamber/sdk/ui";
+import { mountText } from "@ling/sdk/ui";
 
 mountText(root, {
   text: comment.body,

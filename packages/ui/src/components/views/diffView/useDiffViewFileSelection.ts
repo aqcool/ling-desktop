@@ -71,7 +71,10 @@ export function useDiffViewFileSelection({
         expandStackedFile(value);
         setScrollRequestNonce((nonce) => nonce + 1);
         scrollToFile(value);
-    }, [cancelPendingScrollAlignment, expandStackedFile, isTreeMode, scrollToFile]);
+    }, [
+      cancelPendingScrollAlignment, expandStackedFile, isTreeMode, scrollToFile, diffScrollRef,
+      pendingScrollTargetRef, setDisplayFile, setDisplayFileStaged, setScrollRequestNonce, shouldPinAfterAlignRef,
+    ]);
 
     const currentPath = isTreeMode ? treeSelectedFile?.path : displayFile;
     const handleSelectFile = React.useCallback((path: string) => {

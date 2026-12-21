@@ -9,8 +9,8 @@ import { scriptCards } from './opencode/script-cards';
 import { UI_BLOCK_ANSWER_METADATA_KEY, uiBlockAnswerRecord } from './uiBlockReply';
 
 const wakes = new Set([
-  'openchamber-session', 'openchamber-workflow', 'openchamber-wait', 'openchamber-pr-watch',
-  'openchamber-watch', 'openchamber-pool', 'openchamber-strategy', 'openchamber-share-answer', 'openchamber-lead-handover',
+  'ling-session', 'ling-workflow', 'ling-wait', 'ling-pr-watch',
+  'ling-watch', 'ling-squad', 'ling-strategy', 'ling-share-answer', 'ling-lead-handover',
   'shell', 'subagent', 'codemode',
 ]);
 
@@ -27,7 +27,7 @@ export function leadInput(message: Message): 'human' | 'background' | undefined 
   if (typeof source === 'string' && wakes.has(source)) return 'background';
   const answer = message.metadata?.[UI_BLOCK_ANSWER_METADATA_KEY];
   if (answer && parseMetadata(uiBlockAnswerRecord, answer).success) return 'human';
-  if (message.metadata?.openchamberLeadAnswer || source === 'openchamber-page-answer') {
+  if (message.metadata?.lingLeadAnswer || source === 'ling-page-answer') {
     const notice = readSessionNotice(message);
     if (notice?.kind === 'lead-answer' || (notice?.kind === 'page-answer' && notice.outcome !== 'ui-not-drawn')) return 'human';
   }
@@ -54,9 +54,9 @@ export function createLeadRun() {
   };
 }
 
-const publicationSchema = z.object({ openchamber: z.object({ leadPublished: z.record(z.string(), z.unknown()) }) });
+const publicationSchema = z.object({ ling: z.object({ leadPublished: z.record(z.string(), z.unknown()) }) });
 export const leadPublications = (metadata?: Metadata) =>
-  parseMetadata(publicationSchema, metadata).data?.openchamber.leadPublished;
+  parseMetadata(publicationSchema, metadata).data?.ling.leadPublished;
 
 type Entry = { info: Message; parts: Part[] };
 const boundaries = new WeakSet<Message>();
@@ -73,7 +73,7 @@ function directEntry(record: Entry): Entry {
   const cached = directPages.get(record);
   if (cached) return cached;
   const hasPage = record.parts.some((part) => part.type === 'tool' &&
-    (renderedPage(part.tool, part.state) || scriptCards(part).some((card) => card.tool === 'openchamber_render')));
+    (renderedPage(part.tool, part.state) || scriptCards(part).some((card) => card.tool === 'ling_render')));
   const entry = hasPage ? { ...record, info: { ...record.info } } : record;
   if (hasPage) pageOwners.add(entry.info);
   directPages.set(record, entry);
@@ -99,7 +99,7 @@ function publication(record: Entry, full: boolean, blocks?: Blocks): Entry[] {
   for (const part of record.parts) {
     if (part.type === 'tool' && renderedPage(part.tool, part.state)) parts.push(part);
     if (part.type === 'tool' && part.tool === 'execute') {
-      parts.push(...scriptCards(part).filter((card) => card.tool === 'openchamber_render'));
+      parts.push(...scriptCards(part).filter((card) => card.tool === 'ling_render'));
     }
     if (part.type !== 'text') continue;
     if (full) parts.push(part);

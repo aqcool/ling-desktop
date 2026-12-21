@@ -56,7 +56,7 @@ async function probeSharedService(signal: AbortSignal): Promise<SharedOpenCodeCo
   }
   const url = new URL(registration.data.url);
   if (!isServiceLoopbackHost(url.hostname) || (url.protocol !== 'http:' && url.protocol !== 'https:')) {
-    throw new Error('The registered OpenCode service is not on loopback. Set openchamber.apiUrl to use an external server.');
+    throw new Error('The registered OpenCode service is not on loopback. Set ling.apiUrl to use an external server.');
   }
   const authorization = password && headers({ url: url.origin, auth: { type: 'basic', username: 'opencode', password } })?.authorization;
   const authHeaders: Record<string, string> = authorization ? { Authorization: authorization } : {};
@@ -119,7 +119,7 @@ export async function connectSharedOpenCodeService(
     if (child?.exitCode === 0) child = undefined;
     if (endpoint === null && !child && launches < 2) {
       const launch = resolveLaunch();
-      if (!launch) throw new Error('Install the standalone OpenCode CLI or set openchamber.opencodeBinary to start the shared service.');
+      if (!launch) throw new Error('Install the standalone OpenCode CLI or set ling.opencodeBinary to start the shared service.');
       const env = sharedOpenCodeServiceEnvironment({ ...process.env, ...launch.env });
       const cwd = homedir();
       await requireOpenCodeV2(launch, { cwd, env, signal });
@@ -129,7 +129,7 @@ export async function connectSharedOpenCodeService(
       const hostname = stdout.trim() || '127.0.0.1';
       const bracketed = hostname.includes(':') && !hostname.startsWith('[') ? `[${hostname}]` : hostname;
       if (!isServiceLoopbackHost(bracketed)) {
-        throw new Error('The shared OpenCode service is configured to listen outside loopback. Use a loopback hostname or set openchamber.apiUrl.');
+        throw new Error('The shared OpenCode service is configured to listen outside loopback. Use a loopback hostname or set ling.apiUrl.');
       }
       const latest = await probe();
       if (latest && latest !== 'unready') return latest;

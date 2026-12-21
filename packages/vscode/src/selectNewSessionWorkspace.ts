@@ -17,7 +17,7 @@ export async function selectNewSessionWorkspace(manager: OpenCodeManager | undef
   if (manager) {
     const result = await manager.setWorkingDirectory(folderPath);
     if (!result.success) {
-      void vscode.window.showErrorMessage(`OpenChamber: ${result.error}`);
+      void vscode.window.showErrorMessage(`ling: ${result.error}`);
       return undefined;
     }
   }

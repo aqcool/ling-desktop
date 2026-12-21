@@ -17,7 +17,7 @@ export const createLocalRuntimePreflight = ({ getWebRequest, issueToken, isPortF
   const contentShown = new Promise((resolve) => {
     contentReady = resolve;
   });
-  ipcMain?.on('openchamber:startup-content-ready', (event) => {
+  ipcMain?.on('ling:startup-content-ready', (event) => {
     if (isMainWindowSender(event.sender)) contentReady();
   });
 

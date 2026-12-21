@@ -18,11 +18,12 @@ export function useLocalSttModels(savedModelId: string) {
     const [recognition, setRecognition] = useState<DictationModelState[]>([]);
     const [activeModel, setActiveModel] = useState<string | null>(null);
     const version = useRef(0);
+    const nextVersion = useCallback(() => ++version.current, []);
     const [models, setModels] = useState<DictationModelState[]>([]);
     const [requestingId, setRequestingId] = useState<string | null>(null);
 
     const refresh = useCallback(async () => {
-        const current = ++version.current;
+        const current = nextVersion();
         try {
             const response = await runtimeFetch('/api/dictation/status', { query: { provider: 'local', localModel: savedModelId } });
             if (!response.ok) return;
@@ -34,12 +35,12 @@ export function useLocalSttModels(savedModelId: string) {
         } catch {
             return;
         }
-    }, [savedModelId]);
+    }, [savedModelId, nextVersion]);
 
     useEffect(() => {
         void refresh();
-        return () => { version.current++; };
-    }, [refresh]);
+        return () => { nextVersion(); };
+    }, [refresh, nextVersion]);
 
     const anyDownloading = [...models, ...recognition].some(model => model.downloading);
     useEffect(() => {

@@ -36,7 +36,7 @@ interface SkillAutocompleteProps {
 }
 
 const skillRowScope = (skill: SkillInfo): AutocompleteScope => {
-  if (skill.name === 'openchamber-extensions') return 'openchamber';
+  if (skill.name === 'ling-extensions') return 'ling';
   if (mcpSkillServer(skill)) return 'opencode';
   return skill.scope === 'project' ? 'project' : 'user';
 };

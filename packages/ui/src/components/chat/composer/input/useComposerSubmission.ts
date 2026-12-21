@@ -45,7 +45,7 @@ import { useBtwStore } from '@/stores/useBtwStore';
 import { buildBtwSyntheticTexts, btwPendingComposerKey, preparePendingBtwSend, startBtwSession } from '@/lib/btw';
 import { parseAgentMentions } from '@/lib/messages/agentMentions';
 import { toast } from '@/components/ui';
-import { isVSCodeRuntime } from '@/lib/desktop';
+import { getDesktopBridge, invokeDesktop, isDesktopLocalOriginActive, isVSCodeRuntime } from '@/lib/desktop';
 import { collectRunningActions, planRunningActionsNote } from '../../lib/runningActionsNote';
 import { composerReferenceKey, guestComposerReference, toContextReference, withComposerReferences } from '../../composer/composerReferences';
 import { connectedComposerReferences } from '../../composer/linkedReferenceDrafts';
@@ -230,7 +230,7 @@ export function useComposerSubmission({
         const providerIdToSend = capturedSendConfig?.providerID ?? (isBtwActive ? effectiveBtwSelection.model?.providerId : currentProviderId);
         const modelIdToSend = capturedSendConfig?.modelID ?? (isBtwActive ? effectiveBtwSelection.model?.modelId : currentModelId);
         const agentNameToSend = capturedSendConfig?.agent ?? (isBtwActive ? effectiveBtwSelection.agent : currentAgentName);
-        const variantToSend = capturedSendConfig?.variant ?? (isBtwActive ? effectiveBtwSelection.variant : currentVariant);
+        const variantToSend = capturedSendConfig ? capturedSendConfig.variant : (isBtwActive ? effectiveBtwSelection.variant : currentVariant);
         const sendSessionId = isBtwActive ? btwSessionId : currentSessionId;
         const agentPick = sendSessionId ? useSelectionStore.getState().getSessionAgentPick(sendSessionId) : null;
         const keepSessionModel = capturedSendConfig
@@ -426,6 +426,9 @@ export function useComposerSubmission({
             ...sendMessageOptions,
             isCurrentRuntime: isSubmitRuntime,
             userInitiated: true,
+            beforePrompt: !isBtwActive && isDesktopLocalOriginActive() && getDesktopBridge()?.computerEnabled?.() ? async (sessionID, messageID) => {
+                if (isSubmitRuntime()) await invokeDesktop('computer_use', { action: 'arm', sessionID, messageID }).catch(() => null);
+            } : undefined,
             recordEffort: !isBtwActive && !queuedOnly,
             effortRevision,
             keepSessionModel,

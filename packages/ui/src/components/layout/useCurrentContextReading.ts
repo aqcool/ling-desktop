@@ -23,7 +23,7 @@ export const useCurrentContextReading = () => {
   const sessionId = useSessionUIStore((state) => state.currentSessionId);
   const directory = useSessionUIStore((state) => state.currentSessionDirectory) ?? undefined;
   const fill = useSessionMessagesSelector(sessionId ?? '', directory, selectContextFill, isSameContextFill);
-  const { context } = useContextWindowLimits(sessionId, directory);
+  const { context, output } = useContextWindowLimits(sessionId, directory);
   const limit = context > 0 ? context : DEFAULT_CONTEXT_LIMIT;
-  return { sessionId, fill, limit };
+  return { sessionId, fill, limit, output };
 };

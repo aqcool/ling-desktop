@@ -2,7 +2,7 @@ import { createHmac } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { logicalKey, logicalKeyComponents, type JsonObject, type JsonValue } from '@openchamber/account-core';
+import { logicalKey, logicalKeyComponents, type JsonObject, type JsonValue } from '@ling/account-core';
 import { z } from 'zod';
 
 import { patchConfig, readConfigFile, subscribeConfigChanges } from '../../opencode/config-files.js';

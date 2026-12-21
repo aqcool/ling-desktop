@@ -1,4 +1,4 @@
-import type { SourceControlIdentity } from '@openchamber/ui/lib/api/types';
+import type { SourceControlIdentity } from '@ling/ui/lib/api/types';
 import { isLoopbackOriginHost, isPrivateNetworkHost } from '../../server/lib/source-control/private-network-host.js';
 
 export const normalizeOriginIdentity = (identity: SourceControlIdentity, label: string): SourceControlIdentity => {

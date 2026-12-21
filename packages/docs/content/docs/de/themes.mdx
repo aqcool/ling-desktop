@@ -1,11 +1,11 @@
 ---
 title: Themes
-description: Passe OpenChamber mit eingebauten und eigenen Themes an.
+description: Passe ling mit eingebauten und eigenen Themes an.
 ---
 
 # Themes
 
-OpenChamber bringt eingebaute Themes mit, importiert VS-Code-Themes und lädt Themes, die du selbst erstellst oder von jemand anderem bekommst. Wähle eines unter **Einstellungen → Erscheinungsbild**. Die VS-Code-Erweiterung folgt stattdessen dem Theme von VS Code.
+ling bringt eingebaute Themes mit, importiert VS-Code-Themes und lädt Themes, die du selbst erstellst oder von jemand anderem bekommst. Wähle eines unter **Einstellungen → Erscheinungsbild**. Die VS-Code-Erweiterung folgt stattdessen dem Theme von VS Code.
 
 ## Eine Theme-Datei installieren
 
@@ -16,7 +16,7 @@ Ein geteiltes Theme kommt als eine `.octheme`-Datei, die das Theme samt Bild und
 
 Auf einer Website öffnet ein Installieren-Button die Desktop-App, die vor der Installation nachfragt. Installationslinks funktionieren nur für Themes auf `openchamber.dev`.
 
-Nach der Installation wechselt OpenChamber zum neuen Theme. Ist schon ein Theme mit derselben ID installiert, fragt OpenChamber, bevor es ersetzt wird.
+Nach der Installation wechselt ling zum neuen Theme. Ist schon ein Theme mit derselben ID installiert, fragt ling, bevor es ersetzt wird.
 
 ## Dein Theme teilen
 
@@ -28,9 +28,9 @@ Der Papierkorb-Button daneben löscht das Theme, zusammen mit dem Bild und den S
 
 Öffne **Einstellungen → Erscheinungsbild → Designs durchsuchen**, um Open VSX zu durchsuchen. Ergebnisse zeigen Symbol, Name und Autor. Wähle ein Paket, vergleiche die Farbvorschauen und importiere die gewünschten Varianten. Dein aktuelles Theme bleibt beim Sammelimport aktiv. Open VSX ist ein eigener Katalog; Themes, die nur im Microsoft Marketplace veröffentlicht wurden, erscheinen dort möglicherweise nicht.
 
-**Theme-Datei auswählen** nimmt auch eine lokale VS-Code-Datei im Format `.json` oder `.jsonc` bis 512 KiB an. Desktop öffnet den lokalen Ordner `~/.vscode/extensions`, wenn er vorhanden ist. OpenChamber übernimmt UI-, allgemeine Syntax- und Diff-Farben und wählt dann das Theme der Datei samt hellem oder dunklem Modus aus. Beim Löschen eines ausgewählten Themes wird das Standardtheme für diesen Modus aktiviert.
+**Theme-Datei auswählen** nimmt auch eine lokale VS-Code-Datei im Format `.json` oder `.jsonc` bis 512 KiB an. Desktop öffnet den lokalen Ordner `~/.vscode/extensions`, wenn er vorhanden ist. ling übernimmt UI-, allgemeine Syntax- und Diff-Farben und wählt dann das Theme der Datei samt hellem oder dunklem Modus aus. Beim Löschen eines ausgewählten Themes wird das Standardtheme für diesen Modus aktiviert.
 
-Das Theme wird auf dem verbundenen OpenChamber-Server gespeichert, auch beim Import vom Desktop oder Mobilgerät. Ein erneuter Import derselben Datei erzeugt kein Duplikat und überschreibt kein auf dem Server bearbeitetes Theme.
+Das Theme wird auf dem verbundenen ling-Server gespeichert, auch beim Import vom Desktop oder Mobilgerät. Ein erneuter Import derselben Datei erzeugt kein Duplikat und überschreibt kein auf dem Server bearbeitetes Theme.
 
 Verwendet die Datei `include` oder verweist sie auf eine separate Token-Datei, führe **Developer: Generate Color Theme From Current Settings** in der Befehlspalette von VS Code aus und importiere die erzeugte JSON-Datei.
 
@@ -43,11 +43,11 @@ So schreibst du eines von Hand:
 1. Erstelle das Themes-Verzeichnis:
 
 ```bash
-mkdir -p ~/.config/openchamber/themes
+mkdir -p ~/.config/ling/themes
 ```
 
 2. Kopiere ein [integriertes Theme-JSON](https://github.com/openchamber/openchamber/tree/main/packages/ui/src/lib/theme/themes) oder das [Startbeispiel](https://github.com/openchamber/openchamber/blob/main/docs/CUSTOM_THEMES.md#create-your-own-theme) als `my-theme.json` in dieses Verzeichnis. Gib ihm eine eindeutige `metadata.id` und einen eigenen `metadata.name` und passe dann die Farben an.
-3. Öffne **Einstellungen → Erscheinungsbild**. OpenChamber erkennt die neue Datei innerhalb weniger Sekunden.
+3. Öffne **Einstellungen → Erscheinungsbild**. ling erkennt die neue Datei innerhalb weniger Sekunden.
 4. Wähle dein Theme in der Liste aus. Es wird sofort angewendet.
 
 Gespeicherte Änderungen erscheinen genauso, in jedem offenen Fenster. Für ein Hell/Dunkel-Paar legst du zwei Dateien mit unterschiedlichen IDs an und setzt `metadata.variant` auf `light` oder `dark`.
@@ -56,7 +56,7 @@ Fang mit den Hintergründen, dem Fließtext und der Akzentfarbe an. Halte Rahmen
 
 ## Hintergrund, Ecken und Teile
 
-Eine Theme-Datei kann mehr als Farben. Alles darin ist ein Wert, den OpenChamber selbst anwendet, im Web, auf dem Desktop und auf dem Handy; ein Theme enthält kein CSS und keinen Code.
+Eine Theme-Datei kann mehr als Farben. Alles darin ist ein Wert, den ling selbst anwendet, im Web, auf dem Desktop und auf dem Handy; ein Theme enthält kein CSS und keinen Code.
 
 ### Ein Hintergrundbild
 
@@ -78,9 +78,9 @@ Das Bild bleibt hinter dem Chat stehen, während Panels auf- und zugehen. `dim` 
 
 ### Ecken
 
-`"windowTint": "#18406080"` färbt die Kopfzeile, die Seitenleiste, die Symbolleiste und die Zwischenräume zwischen den Bereichen mit 50 % Deckkraft blau. Ohne diese Angabe wählt OpenChamber den Farbton automatisch.
+`"windowTint": "#18406080"` färbt die Kopfzeile, die Seitenleiste, die Symbolleiste und die Zwischenräume zwischen den Bereichen mit 50 % Deckkraft blau. Ohne diese Angabe wählt ling den Farbton automatisch.
 
-`"corners": 0` macht alle Ecken eckig, `1` behält die Ecken von OpenChamber, und `2` macht sie doppelt so rund.
+`"corners": 0` macht alle Ecken eckig, `1` behält die Ecken von ling, und `2` macht sie doppelt so rund.
 
 ### Teile
 
@@ -143,13 +143,13 @@ Ein Theme kann bis zu zwei Schriftdateien mitbringen (WOFF2, WOFF, TTF oder OTF,
 
 Sie werden zu den Schriften für Oberfläche und Code, außer du hast unter **Einstellungen → Erscheinungsbild** eine Schrift gewählt; die hat dann Vorrang. Prüfe, ob die Lizenz einer Schrift das Weitergeben erlaubt, bevor du das Theme an andere schickst.
 
-Wenn eine Option scheinbar nichts bewirkt, prüf ihren Namen und Wert: OpenChamber überspringt einen Wert, den es nicht verwenden kann, und wendet den Rest des Themes an.
+Wenn eine Option scheinbar nichts bewirkt, prüf ihren Namen und Wert: ling überspringt einen Wert, den es nicht verwenden kann, und wendet den Rest des Themes an.
 
 ## Speicherort der Themes
 
-- macOS/Linux: `~/.config/openchamber/themes/`
+- macOS/Linux: `~/.config/ling/themes/`
 
-Dieser Ordner liegt auf dem Rechner, auf dem dein OpenChamber-Server läuft. Wenn du dich mit einem entfernten Server verbindest, speichere die Dateien dort. Ein eigenes OpenChamber-Datenverzeichnis nutzt seinen eigenen `themes`-Ordner.
+Dieser Ordner liegt auf dem Rechner, auf dem dein ling-Server läuft. Wenn du dich mit einem entfernten Server verbindest, speichere die Dateien dort. Ein eigenes ling-Datenverzeichnis nutzt seinen eigenen `themes`-Ordner.
 
 ## Vollständige Referenz des JSON-Formats
 

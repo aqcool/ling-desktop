@@ -1,4 +1,4 @@
-import { HostRequestError, OPENCHAMBER_SDK_API_VERSION, OPENCHAMBER_SDK_CHANNEL, type HostKnowledgeMessage } from '@openchamber/sdk';
+import { HostRequestError, LING_SDK_API_VERSION, LING_SDK_CHANNEL, type HostKnowledgeMessage } from '@ling/sdk';
 
 import { guestMay, NOT_GRANTED_MESSAGE } from './capabilities';
 import type { createGuestFrameSubscriptions } from './frame-subscriptions';
@@ -38,7 +38,7 @@ export const guestKnowledgeEffects = (frame: KnowledgeFrame): KnowledgeEffects =
       frame.subscribeTo(subscriptionId, () => observeGuestKnowledge(projectId, (snapshot) => {
         if (frame.ownsFrame() && guestMay(frame.currentGuest(), 'knowledge')) {
           frame.postToGuest({
-            channel: OPENCHAMBER_SDK_CHANNEL, v: OPENCHAMBER_SDK_API_VERSION,
+            channel: LING_SDK_CHANNEL, v: LING_SDK_API_VERSION,
             type: 'knowledge', payload: { subscriptionId, snapshot },
           });
         }

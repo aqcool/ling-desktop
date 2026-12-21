@@ -6,7 +6,7 @@ import { createJevClient, decidePermission, decideRouting } from './jev.js';
 import { SAFETY_RISKY_CATEGORIES } from './defaults.js';
 import { classifierEndpoint, parseCustomEndpointUrl, readPinnedCustomEndpoint, resolveClassifier } from './classifier.js';
 
-const AUTO = { providerID: 'openchamber', id: 'auto' };
+const AUTO = { providerID: 'ling', id: 'auto' };
 const FALLBACK = { model: { providerID: 'anthropic', modelID: 'claude-sonnet-5' }, variant: 'medium' };
 
 const readyConfig = () => {
@@ -202,7 +202,7 @@ describe('resolveAutoSelection', () => {
     expect(resolved.model).toEqual({ providerID: 'openai', id: 'gpt-6-astra', variant: 'high' });
     expect(resolved.agent).toBe('plan');
     expect(resolved.decision).toMatchObject({ category: 'hard', reason: 'routed', confidence: 0.97 });
-    expect(events.at(-1)).toMatchObject({ type: 'openchamber:routing.decision', properties: { sessionId: 's1', category: 'hard' } });
+    expect(events.at(-1)).toMatchObject({ type: 'ling:routing.decision', properties: { sessionId: 's1', category: 'hard' } });
   });
 
   it('asks with the instructions as one string, the form the Test probe uses and Kev accepts (#4175)', async () => {
@@ -438,7 +438,7 @@ describe('preserving the prompt cache', () => {
     expect((await route({ choice: 'trivial', lastAnswer: answeredBy(HARD, 20), configEntries: turnedOff })).resolved.decision.category).toBe('trivial');
   });
 
-  it('holds a session OpenChamber keeps warm without reading the OpenCode config', async () => {
+  it('holds a session Ling keeps warm without reading the OpenCode config', async () => {
     const { resolved, readConfigEntries } = await route({ choice: 'trivial', lastAnswer: answeredBy(HARD, 50), warmSessions: ['s1'] });
     expect(resolved.decision.category).toBe('hard');
     expect(readConfigEntries).not.toHaveBeenCalled();
@@ -487,14 +487,14 @@ describe('jev endpoint', () => {
     const zen = await capture('zen-key', { zenKey: 'zen-secret' });
     expect(zen.url).toBe('https://opencode.ai/zen/v1/systemone');
     expect(zen.headers.authorization).toBe('Bearer zen-secret');
-    expect(zen.headers['x-opencode-client']).toBe('openchamber');
+    expect(zen.headers['x-opencode-client']).toBe('ling');
     expect(zen.body.model).toBe('jev-1.13');
 
     const free = await capture('zen-promo');
     expect(free.url).toBe('https://opencode.ai/zen/v1/systemone');
     expect(free.headers.authorization).toBeUndefined();
     // Zen counts our calls by this header, and does not know the `jev-latest` alias.
-    expect(free.headers['x-opencode-client']).toBe('openchamber');
+    expect(free.headers['x-opencode-client']).toBe('ling');
     expect(free.body.model).toBe('jev-1.13-free');
   });
 
@@ -733,7 +733,7 @@ describe('evaluateHookPermission', () => {
   it('keeps the action waiting and says the check failed when the answer names no category', async () => {
     const { runtime, jev, events } = makeRuntime({ answers: { kind: { choice: 'something_else', confidence: 0.99 } }, toolCalls: calls });
     expect(await runtime.evaluateHookPermission(shellEvent())).toMatchObject({ effect: 'ask', reason: 'error', kind: null });
-    expect(events.map((event) => event.type)).toEqual(['openchamber:routing.safety-skipped']);
+    expect(events.map((event) => event.type)).toEqual(['ling:routing.safety-skipped']);
     await runtime.evaluateHookPermission(shellEvent());
     expect(jev.ask).toHaveBeenCalledTimes(2);
   });
@@ -775,7 +775,7 @@ describe('evaluateHookPermission', () => {
     expect(await runtime.evaluateHookPermission(shellEvent({ resources: ['git fetch', 'gh pr merge 42 --squash'] }))).toEqual({
       effect: 'ask', reason: 'merge', kind: 'external_side_effect', message: 'Held by safety net · external_side_effect',
     });
-    const tool = { name: 'github_merge_pull_request', input: { repo: 'openchamber', number: 3650 } };
+    const tool = { name: 'github_merge_pull_request', input: { repo: 'ling', number: 3650 } };
     const { runtime: other } = makeRuntime({ answers: routine, toolCalls: { call_2: tool } });
     expect(await other.evaluateHookPermission({ sessionID: 's1', action: 'github_merge_pull_request', resources: ['*'], metadata: { input: tool.input }, source: { messageID: 'm1', id: 'call_2' }, effect: 'ask' }))
       .toMatchObject({ effect: 'ask', reason: 'merge' });
@@ -891,9 +891,9 @@ describe('classifier pick', () => {
       const fromEnv = readPinnedCustomEndpoint({
         platform: 'linux',
         env: {
-          OPENCHAMBER_JEV_URL: 'https://gateway.company.test/v1/decisions',
-          OPENCHAMBER_JEV_MODEL: 'openai/gpt-5-mini',
-          OPENCHAMBER_JEV_FORMAT: 'decisions',
+          LING_JEV_URL: 'https://gateway.company.test/v1/decisions',
+          LING_JEV_MODEL: 'openai/gpt-5-mini',
+          LING_JEV_FORMAT: 'decisions',
         },
         readFile: () => { throw Object.assign(new Error('missing'), { code: 'ENOENT' }); },
       });
@@ -902,8 +902,8 @@ describe('classifier pick', () => {
       const invalidFormat = readPinnedCustomEndpoint({
         platform: 'linux',
         env: {
-          OPENCHAMBER_JEV_URL: 'https://gateway.company.test/v1/systemone',
-          OPENCHAMBER_JEV_FORMAT: 'bogus',
+          LING_JEV_URL: 'https://gateway.company.test/v1/systemone',
+          LING_JEV_FORMAT: 'bogus',
         },
         readFile: () => { throw Object.assign(new Error('missing'), { code: 'ENOENT' }); },
       });
@@ -911,7 +911,7 @@ describe('classifier pick', () => {
     });
   });
 
-  it('uses a Gemini key saved in OpenChamber before the Google key from OpenCode, and never shows it', async () => {
+  it('uses a Gemini key saved in Ling before the Google key from OpenCode, and never shows it', async () => {
     const own = makeRuntime({ classifierSource: 'gemini', geminiKey: 'own-g', providerKeys: { geminiKey: 'opencode-g' }, answers: {} });
     expect(await own.runtime.classifierEndpoint()).toMatchObject({ headers: { 'x-goog-api-key': 'own-g' }, format: 'gemini' });
     const state = await own.runtime.describe();

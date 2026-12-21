@@ -141,11 +141,11 @@ function MarkdownCodeBlock({ children, className, node, command, ...props }: Cod
 
   const handleFileClick = (event: React.MouseEvent | React.KeyboardEvent) => {
     if (!presentation.fileNavigation || !(event.target instanceof Element)) return;
-    const target = event.target.closest<HTMLElement>('[data-openchamber-file-link="true"]');
-    const raw = target?.getAttribute('data-openchamber-file-ref');
+    const target = event.target.closest<HTMLElement>('[data-ling-file-link="true"]');
+    const raw = target?.getAttribute('data-ling-file-ref');
     if (!raw) return;
     activateMarkdownFile(event, (external) => {
-      void openFile(raw, target?.getAttribute('data-openchamber-file-path') ?? undefined, external);
+      void openFile(raw, target?.getAttribute('data-ling-file-path') ?? undefined, external);
     });
   };
   return (

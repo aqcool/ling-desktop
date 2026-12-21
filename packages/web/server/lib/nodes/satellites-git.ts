@@ -46,7 +46,7 @@ const noninteractiveGitEnv = async (cwd: string) => {
 
 const configValues = (result: { success: boolean; stdout: string }) => (result.success ? result.stdout.split(/\r?\n/).filter(Boolean) : []);
 
-const baseRef = (identity: string) => `refs/openchamber/satellite-start/${createHash('sha256').update(identity).digest('hex')}`;
+const baseRef = (identity: string) => `refs/ling/satellite-start/${createHash('sha256').update(identity).digest('hex')}`;
 
 const localCommit = async (directory: string, ref: string) => {
   const result = await runGitCommand(directory, ['rev-parse', '--verify', '--quiet', '--end-of-options', `${ref}^{commit}`], { timeoutMs: 2_000 });
@@ -71,7 +71,7 @@ export const satelliteGit: SatelliteGit = {
   clone: async (cloneUrl, directory, signal) => {
     if (!parseSatelliteUrl(cloneUrl)) return { ok: false, message: 'Invalid satellite clone address' };
     const parent = path.dirname(directory);
-    const staging = await fs.mkdtemp(path.join(parent, '.openchamber-clone-'));
+    const staging = await fs.mkdtemp(path.join(parent, '.ling-clone-'));
     try {
       const result = await runSatelliteGit(parent, ['clone', '--no-checkout', '--origin', 'origin', '--', cloneUrl, staging], signal, cloneUrl);
       if (result.code !== 0) return { ok: false, message: redactGitText(result.stderr).trim() || 'Git clone failed' };

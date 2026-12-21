@@ -53,9 +53,10 @@ import { memoryDreamingI18n } from './memory-dreaming.i18n';
 import { usageToolI18n } from './usage-tool.i18n';
 import { externalOpenCodePluginI18n } from './external-opencode-plugin.i18n';
 import { enterpriseAgentPolicyI18n } from './enterprise-agent-policy.i18n';
-import { openchamberToolsLayoutI18n } from './openchamber-tools-layout.i18n';
-import { openchamberToolOutputI18n } from './openchamber-tool-output.i18n';
+import { lingToolsLayoutI18n } from './ling-tools-layout.i18n';
+import { lingToolOutputI18n } from './ling-tool-output.i18n';
 import { opencodeToolOutputI18n } from './opencode-tool-output.i18n';
+import { activityVisualsI18n } from './activity-visuals.i18n';
 import { agentStatusI18n } from './agent-status.i18n';
 import { androidWidgetsI18n } from './android-widgets.i18n';
 import { selectionApprovalI18n } from './selection-approval.i18n';
@@ -70,6 +71,7 @@ import { sidebarSectionsI18n } from './sidebar-sections.i18n';
 import { worktreeArchiveI18n } from './worktree-archive.i18n';
 import { operatorChildrenI18n } from './operator-children.i18n';
 import { leadI18n } from './lead.i18n';
+import { sessionImportI18n } from './session-import.i18n';
 import { syncedItemsI18n } from './synced-items.i18n';
 import { omniSearchI18n } from './omni-search.i18n';
 import { overviewI18n } from './overview.i18n';
@@ -295,10 +297,11 @@ export const dict = {
   ...usageToolI18n.de,
   ...externalOpenCodePluginI18n.de,
   ...enterpriseAgentPolicyI18n.de,
-  ...openchamberToolsLayoutI18n.de,
-  ...openchamberToolOutputI18n.de,
+  ...lingToolsLayoutI18n.de,
+  ...lingToolOutputI18n.de,
   ...opencodeToolOutputI18n.de,
   ...agentStatusI18n.de,
+  ...activityVisualsI18n.de,
   ...androidWidgetsI18n.de,
   ...snippetsI18n.de,
   ...sidebarWorkI18n.de,
@@ -310,6 +313,7 @@ export const dict = {
   ...worktreeArchiveI18n.de,
   ...operatorChildrenI18n.de,
   ...leadI18n.de,
+  ...sessionImportI18n.de,
   ...syncedItemsI18n.de,
   ...omniSearchI18n.de,
   ...overviewI18n.de,
@@ -745,7 +749,7 @@ export const dict = {
   'sessions.sidebar.header.search.clear': 'Suche löschen',
   'sessions.sidebar.footer.actions.settings': 'Einstellungen',
   'sessions.sidebar.footer.actions.shortcuts': 'Tastenkürzel',
-  'sessions.sidebar.footer.actions.aboutOpenChamber': 'Über ling',
+  'sessions.sidebar.footer.actions.aboutLing': 'Über ling',
   'sessions.sidebar.footer.actions.update': 'Aktualisieren',
   'sessions.sidebar.footer.actions.updateApp': 'App aktualisieren',
   'sessions.sidebar.empty.noSessions.title': 'Noch keine Sitzungen',
@@ -1192,6 +1196,7 @@ export const dict = {
   'gitView.history.renamedNoDiff': 'Umbenannte Datei — Diff nicht unterstützt',
   'gitView.history.renderDiffAnyway': 'Dennoch rendern',
   'gitView.history.title': 'Verlauf',
+  'gitView.list.title': 'Liste',
   'gitView.graph.title': 'Graph',
   'gitView.integrate.checking': 'Überprüfe…',
   'gitView.integrate.cherryPickAbortedToast': 'Cherry-pick abgebrochen',
@@ -1443,7 +1448,7 @@ export const dict = {
   'gitView.toast.contributorPublishCancelledAfterUpdate': 'Die Änderungen wurden lokal aktualisiert, aber die Veröffentlichung wurde abgebrochen.',
   'gitView.toast.unstageFileFailed': 'Fehler beim Aufheben des Stages der Änderungen',
   'gitView.worktree.availableInWorktreeMode': 'Nur im Worktree-Modus verfügbar',
-  'contextPanel.mode.chat': 'Chat',
+  'contextPanel.mode.chat': 'Seitenchat',
   'contextPanel.mode.files': 'Dateien',
   'contextPanel.mode.diff': 'Änderungen',
   'contextPanel.mode.stagedDiff': 'Staged Diff',
@@ -1455,6 +1460,12 @@ export const dict = {
   'contextPanel.browser.addressAria': 'Browser-Adresse',
   'contextPanel.browser.history.label': 'Zuletzt besuchte Adressen',
   'contextPanel.browser.history.forget': 'Aus dem Verlauf entfernen',
+  'contextPanel.launcher.title': 'Neuer Tab',
+  'contextPanel.launcher.search': 'Dateien suchen oder URL eingeben',
+  'contextPanel.launcher.open': 'Öffnen',
+  'contextPanel.launcher.pin': '{name} anheften',
+  'contextPanel.launcher.unpin': '{name} lösen',
+  'contextPanel.launcher.reset': 'Auf Standard zurücksetzen',
   'contextPanel.browser.newTab': 'Neuer Browser-Tab',
   'contextPanel.browser.empty': 'Webbrowser',
   'contextPanel.browser.emptyHint': 'Geben Sie oben eine Adresse ein, um mit dem Surfen im Web zu beginnen',
@@ -2188,14 +2199,15 @@ export const dict = {
   'directoryTree.section.pinned': 'Angeheftet',
   'directoryTree.section.browse': 'Durchsuchen',
   'aboutDialog.versionLabel': 'Version {version}',
-  'aboutDialog.openChamberVersionLabel': 'ling Version {version}',
+  'aboutDialog.lingVersionLabel': 'ling Version {version}',
   'aboutDialog.openCodeVersionLabel': 'OpenCode Version {version}',
   'aboutDialog.appVersionLabel': 'App-Version {version}',
   'aboutDialog.actions.copyDiagnostics': 'Diagnose kopieren',
   'aboutDialog.actions.preparingDiagnostics': 'Diagnose wird vorbereitet...',
   'aboutDialog.actions.diagnosticsCopied': 'Diagnose kopiert',
   'aboutDialog.diagnosticsDescription': 'Enthält den ling-Zustand, die OpenCode-Integrität, Verzeichnisse und Projekte.',
-  'aboutDialog.footerNote': 'Mit Liebe für die Community gemacht',
+  'aboutDialog.actions.repository': 'GitHub-Repository',
+  'aboutDialog.actions.feedback': 'Problem melden',
   'aboutDialog.toast.copyFailed': 'Kopieren fehlgeschlagen',
   'aboutDialog.toast.diagnosticsNotReady': 'Diagnose noch nicht bereit. Warten Sie eine Sekunde und versuchen Sie es erneut.',
   'aboutDialog.toast.diagnosticsCopied': 'Diagnose kopiert',
@@ -2508,8 +2520,8 @@ export const dict = {
   'chat.textSelection.actions.read': 'Vorlesen',
   'chat.textSelection.actions.stopReading': 'Stopp',
   'chat.textSelection.actions.comment': 'Kommentieren',
-  'chat.textSelection.actions.askOpenChamber': 'Übrigens…',
-  'chat.textSelection.title.askOpenChamber': 'BTW-Entwurf mit der Auswahl öffnen',
+  'chat.textSelection.actions.askLing': 'Übrigens…',
+  'chat.textSelection.title.askLing': 'BTW-Entwurf mit der Auswahl öffnen',
   'chat.textSelection.title.commentOnSelection': 'Auswahl kommentieren',
   'chat.textSelection.comment.placeholder': 'Optionalen Kommentar hinzufügen...',
   'chat.textSelection.comment.attach': 'Anhängen',
@@ -3369,7 +3381,7 @@ export const dict = {
   'updateDialog.status.updating': 'Aktualisierung läuft...',
   'updateDialog.error.updateFailed': 'Aktualisierung fehlgeschlagen',
   'updateDialog.error.installFailed': 'Die Aktualisierung ist fehlgeschlagen. ling {version} läuft weiterhin.',
-  'updateDialog.error.takingLonger': 'Die Aktualisierung dauert länger als erwartet. Warten Sie einen Moment und aktualisieren Sie die Seite oder führen Sie folgenden Befehl aus: openchamber update',
+  'updateDialog.error.takingLonger': 'Die Aktualisierung dauert länger als erwartet. Warten Sie einen Moment und aktualisieren Sie die Seite oder führen Sie folgenden Befehl aus: ling update',
   'updateDialog.error.signatureRejected': 'Das heruntergeladene Update wurde abgelehnt: Seine Codesignatur passt nicht zu dieser Installation. Meist bedeutet das, dass die laufende Kopie nicht aus einer offiziellen signierten Version stammt. Installieren Sie ling aus einer offiziellen Version und aktualisieren Sie erneut.',
   'updateDialog.error.updaterDisabled': 'Der Updater wurde nach einer fehlgeschlagenen Installation gestoppt. Beenden Sie ling, öffnen Sie es erneut und versuchen Sie das Update noch einmal.',
   'updateDialog.error.restartFailed': 'Neustart zum Installieren des Updates fehlgeschlagen.',
@@ -3451,7 +3463,7 @@ export const dict = {
   'sidebar.resize.rightPanelAria': 'Größe des rechten Panels ändern',
   'mainLayout.mobile.closeDrawerAria': 'Drawer schließen',
   'sortableTabsStrip.aria.tabs': 'Tabs',
-  'openChamberLogo.aria.logo': 'ling-Logo',
+  'lingLogo.aria.logo': 'ling-Logo',
   'markdownRenderer.code.proposal': 'Vorschlag',
   'markdownRenderer.code.actions.copyTitle': 'Code kopieren',
   'markdownRenderer.code.actions.copiedTitle': 'Kopiert',

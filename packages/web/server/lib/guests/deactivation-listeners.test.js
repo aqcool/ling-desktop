@@ -25,7 +25,7 @@ const installed = async (listeners) => {
   await fs.writeFile(path.join(packageRoot, 'index.html'), '<script src="main.js"></script>');
   await fs.writeFile(path.join(packageRoot, 'main.js'), 'void 0;');
   const app = express();
-  registerGuestRoutes(app, { openchamberDataDir: root, resolveGitBinaryForSpawn: () => 'git', ...listeners });
+  registerGuestRoutes(app, { lingDataDir: root, resolveGitBinaryForSpawn: () => 'git', ...listeners });
   await request(app).post('/api/guests').send({ path: packageRoot }).expect(201);
   return app;
 };

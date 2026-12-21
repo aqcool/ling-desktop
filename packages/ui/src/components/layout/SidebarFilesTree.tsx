@@ -228,7 +228,7 @@ const SidebarFilesTreeContent: React.FC<{ visible: boolean; currentDirectory: st
 
   return (
     <section className="flex h-full min-h-0 flex-col overflow-hidden">
-      <div className="flex h-9 shrink-0 items-center gap-1 px-2">
+      <div className="flex h-9 shrink-0 items-center gap-1 border-b border-border px-2">
         <FileTreeSearchField
           canSearchContents={canSearchContents}
           contentSearchActive={contentSearchActive}
@@ -237,10 +237,15 @@ const SidebarFilesTreeContent: React.FC<{ visible: boolean; currentDirectory: st
           regexSearch={regexSearch}
           onToggleRegex={() => setRegexSearch((value) => !value)}
           searchQuery={searchQuery}
-          onSearchQueryChange={setSearchQuery}
+          onSearchQueryChange={(query) => {
+            setSearchQuery(query);
+            const state = useUIStore.getState();
+            if (query.trim() && !state.contextEditorTreeVisible) state.toggleContextEditorTree();
+          }}
           inputRef={searchInputRef}
         />
         <FileTreeToolbar
+          hasOpenFile={openContextFilePaths.size > 0}
           root={root}
           currentDirectory={currentDirectory}
           canCreateFile={canCreateFile}
@@ -257,7 +262,7 @@ const SidebarFilesTreeContent: React.FC<{ visible: boolean; currentDirectory: st
         />
       </div>
 
-      <div className="relative flex-1 min-h-0">
+      <div hidden={!visible} className="relative flex-1 min-h-0">
         <ScrollableOverlay
           ref={setTreeScrollElement}
           outerClassName="h-full min-h-0"

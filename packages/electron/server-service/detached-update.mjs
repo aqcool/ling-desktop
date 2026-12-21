@@ -1,6 +1,6 @@
-import { fetchUpdateNotes } from '@openchamber/web/server/lib/changelog/update-notes.js';
-import { fetchWithOutboundProxy } from '@openchamber/web/server/lib/outbound-proxy.js';
-import { compareVersions } from '@openchamber/web/server/lib/version-order.js';
+import { fetchUpdateNotes } from '@ling/web/server/lib/changelog/update-notes.js';
+import { fetchWithOutboundProxy } from '@ling/web/server/lib/outbound-proxy.js';
+import { compareVersions } from '@ling/web/server/lib/version-order.js';
 import { resolveUpdaterChannel } from '../updater-channel.mjs';
 import { isCanaryVersion, normalizeUpdateChannel, resolveUpdaterFeed } from '../updater-feed.mjs';
 
@@ -34,6 +34,7 @@ export const checkDetachedDesktopUpdate = async ({
   platform = process.platform,
   architecture = process.arch,
 }) => {
+  if (!resolveUpdaterFeed()) return { available: false, currentVersion, version: null };
   const channel = normalizeUpdateChannel(savedChannel, currentVersion);
   const manifest = manifestName(platform, architecture);
   const readFrom = (source) => readRelease(new URL(manifest, feedUrl(resolveUpdaterFeed({ channel, source }))).href);

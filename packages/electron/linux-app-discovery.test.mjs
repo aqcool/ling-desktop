@@ -19,7 +19,7 @@ Name=抖音
 Exec=/usr/bin/example --app-url=https://www.douyin.com/
 Icon=example`;
 
-const TEST_ENV = { PATH: '/nonexistent-openchamber-test-bin' };
+const TEST_ENV = { PATH: '/nonexistent-ling-test-bin' };
 
 const parseEntryAt = (content, id) => parseDesktopEntry(content, `/usr/share/applications/${id}.desktop`);
 
@@ -100,7 +100,7 @@ test('Open In discovers and launches Antigravity and Antigravity IDE independent
 });
 
 test('a desktop entry that only shares the Antigravity name never replaces the real one', async () => {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-antigravity-'));
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-antigravity-'));
   const iconDir = path.join(root, '.local', 'share', 'icons', 'hicolor', '48x48', 'apps');
   try {
     await fs.mkdir(iconDir, { recursive: true });
@@ -127,7 +127,7 @@ test('a desktop entry that only shares the Antigravity name never replaces the r
 });
 
 const withUserAndSystemDirs = async (files, run) => {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-desktop-shadow-'));
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-desktop-shadow-'));
   try {
     const dirs = [];
     for (const [dir, name, content] of files) {
@@ -197,7 +197,7 @@ test('a malformed user-level entry does not shadow a valid system entry', async 
 // A binary value is its exit code or a shell script body. `runs` lists every
 // fixture run, so a test can assert what was and was not executed.
 const withTempBin = async (binaries, run) => {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-linux-bin-'));
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-linux-bin-'));
   const log = path.join(root, 'runs.log');
   try {
     for (const [binary, body] of Object.entries(binaries)) {

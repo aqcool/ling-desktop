@@ -34,7 +34,7 @@ const isSameActiveEditorFilePayload = (a: ActiveEditorFilePayload | null, b: Act
 };
 
 export class ChatViewProvider implements vscode.WebviewViewProvider {
-  public static readonly viewType = 'openchamber.chatView';
+  public static readonly viewType = 'ling.chatView';
 
   private _view?: vscode.WebviewView;
 
@@ -177,7 +177,7 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
       }
 
       if (message.type === 'inlineComments:sync') {
-        void vscode.commands.executeCommand('openchamber.internal.inlineCommentsSync', {
+        void vscode.commands.executeCommand('ling.internal.inlineCommentsSync', {
           snapshot: message.payload,
           surfaceId: SIDEBAR_SURFACE_ID,
         });
@@ -212,7 +212,7 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
       void this._sendMessageWithRetry(response);
 
       if (message.type === 'api:config/settings:save' && response.success) {
-        void vscode.commands.executeCommand('openchamber.internal.settingsSynced', response.data);
+        void vscode.commands.executeCommand('ling.internal.settingsSynced', response.data);
       }
     });
   }

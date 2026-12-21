@@ -1,6 +1,6 @@
 export const INSTALL_LINK_TYPES = new Set(['extensions', 'themes']);
 
-export const installLinkEvent = (type) => (type === 'themes' ? 'openchamber:install-theme' : 'openchamber:install-extension');
+export const installLinkEvent = (type) => (type === 'themes' ? 'ling:install-theme' : 'ling:install-extension');
 
 export const installLinkUrl = (link) => {
   if (link.value !== 'install') return null;

@@ -9,8 +9,8 @@ import {
   isGuestApproved,
   requestedGuestCapabilities,
   serviceProvides,
-} from '@openchamber/sdk';
-import { quotaProviderSchemasV1 as schemas } from '@openchamber/sdk/schemas';
+} from '@ling/sdk';
+import { quotaProviderSchemasV1 as schemas } from '@ling/sdk/schemas';
 
 import { proxyGuestServiceRequest } from '../guests/service.js';
 import { readOpenCodeCredentials } from '../opencode/auth.js';

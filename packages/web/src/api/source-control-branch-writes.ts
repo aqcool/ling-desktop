@@ -1,12 +1,12 @@
 import { mutationBody, normalizeIdentity, parseMutationReceipt, post, type MutationReceiptDTO } from './source-control';
 import { parseEmptyMutationResult } from './source-control-mutation-result';
-import type { RebaseChangeRequestInput, SetChangeRequestBaseInput, UpdateChangeRequestBranchInput } from '@openchamber/ui/lib/source-control/branch-writes';
+import type { RebaseChangeRequestInput, SetChangeRequestBaseInput, UpdateChangeRequestBranchInput } from '@ling/ui/lib/source-control/branch-writes';
 import type {
   SourceControlEmptyMutationResult,
   SourceControlExistingMutationTarget,
   SourceControlMutationContext,
   SourceControlMutationReceipt,
-} from '@openchamber/ui/lib/source-control/types';
+} from '@ling/ui/lib/source-control/types';
 
 type Write = (
   fetch: Parameters<typeof post>[0],

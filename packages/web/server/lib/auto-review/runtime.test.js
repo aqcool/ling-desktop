@@ -34,7 +34,7 @@ afterEach(async () => {
 });
 
 const makeDataDir = async () => {
-  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-auto-review-'));
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-auto-review-'));
   temporaryDirectories.push(directory);
   return directory;
 };
@@ -575,7 +575,7 @@ describe('createAutoReviewRuntime', () => {
     expect(runtime.snapshot().runs).toEqual([]);
     expect(await until(() => settled.length === 1)).toBe(true);
     expect(broadcasts.at(-1)).toMatchObject({
-      type: 'openchamber:auto-review.updated',
+      type: 'ling:auto-review.updated',
       properties: { originalSessionID: ORIGINAL, directory: DIRECTORY, run: null },
     });
   });

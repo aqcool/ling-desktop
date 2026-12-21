@@ -126,7 +126,7 @@ test('a linked marker proves nothing and its target is never written', () => wit
   await writeFile(target, 'target');
   await mkdir(join(state, 'home'), { recursive: true });
   await writeFile(join(state, 'home', 'precious.txt'), 'precious');
-  await symlink(target, join(state, '.openchamber-isolated-state'));
+  await symlink(target, join(state, '.ling-isolated-state'));
 
   assert.throws(() => restoreState(state, undefined), /Remove it yourself/);
   assert.equal(await readFile(join(state, 'home', 'precious.txt'), 'utf8'), 'precious');

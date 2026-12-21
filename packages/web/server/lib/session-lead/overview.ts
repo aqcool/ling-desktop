@@ -12,17 +12,17 @@ import { DEFAULT_LANGUAGE, languageName, type Language } from '../walkthrough/la
 
 const COOLDOWN = 15 * 60_000;
 const count = z.number().int().nonnegative();
-const poolSchema = z.object({
-  poolId: z.string(), goal: z.string(), state: z.string(), revision: count,
+const squadSchema = z.object({
+  squadId: z.string(), goal: z.string(), state: z.string(), revision: count,
   total: count, done: count, running: count, blocked: count,
 });
-export type LeadPool = z.infer<typeof poolSchema>;
+export type LeadSquad = z.infer<typeof squadSchema>;
 export const evidenceSchema = z.object({
   assignment: assignmentSchema.optional(),
   wait: waitNoteSchema.optional(),
-  id: z.string(), at: count, source: z.enum(['session', 'quota', 'pool']), state: z.string(), text: z.string(),
+  id: z.string(), at: count, source: z.enum(['session', 'quota', 'squad']), state: z.string(), text: z.string(),
   sessionId: z.string().optional(), title: z.string().optional(), machine: z.string().optional(), machineId: z.string().optional(),
-  poolId: z.string().optional(), watchId: z.string().optional(), batchId: z.string().optional(),
+  squadId: z.string().optional(), watchId: z.string().optional(), batchId: z.string().optional(),
   queue: z.object({ done: count, total: count, running: count, blocked: count }).optional(),
 }).transform((item) => {
   const header = `Status: ${item.state}\n`;
@@ -41,7 +41,7 @@ type Summary = z.infer<typeof summarySchema>;
 export type OverviewLocale = string;
 
 export interface OverviewSources {
-  listPools: (owner: string) => readonly LeadPool[];
+  listSquads: (owner: string) => readonly LeadSquad[];
   readWatch: (owner: string, afterSeq: number) => readonly { seq: number; id: string; at: number; state: string; text: string; watchId: string }[];
 }
 interface Options extends OverviewSources {
@@ -54,7 +54,7 @@ interface Options extends OverviewSources {
   generate?: typeof generateSmallModelText;
 }
 
-export function createLeadOverview({ journal, listPools, readWatch, clock, eligible, identity, readDirections, now = Date.now, generate = generateSmallModelText }: Options) {
+export function createLeadOverview({ journal, listSquads, readWatch, clock, eligible, identity, readDirections, now = Date.now, generate = generateSmallModelText }: Options) {
   const flights = new Map<string, { controller: AbortController; done: Promise<void> }>();
   const db = journal.database;
   const fact = (owner: string, value: Evidence) => {
@@ -70,47 +70,47 @@ export function createLeadOverview({ journal, listPools, readWatch, clock, eligi
     });
     return db().get('SELECT changes() AS inserted')?.inserted === 1;
   };
-  const syncPools = (owner: string, update?: LeadPool) => {
-    const pools = update ? [poolSchema.parse(update)] : poolSchema.array().parse(listPools(owner));
+  const syncSquads = (owner: string, update?: LeadSquad) => {
+    const squads = update ? [squadSchema.parse(update)] : squadSchema.array().parse(listSquads(owner));
     const rows = update
-      ? db().all('SELECT id,body FROM lead_pool_rows WHERE owner=? AND id=?', [owner, update.poolId])
-      : db().all('SELECT id,body FROM lead_pool_rows WHERE owner=?', [owner]);
+      ? db().all('SELECT id,body FROM lead_squad_rows WHERE owner=? AND id=?', [owner, update.squadId])
+      : db().all('SELECT id,body FROM lead_squad_rows WHERE owner=?', [owner]);
     const stored = new Map(rows.map(row => [String(row.id), row.body]));
-    const changes = pools.filter(pool => {
-      const previous = stored.get(pool.poolId);
-      stored.delete(pool.poolId);
-      return previous !== JSON.stringify(pool);
+    const changes = squads.filter(squad => {
+      const previous = stored.get(squad.squadId);
+      stored.delete(squad.squadId);
+      return previous !== JSON.stringify(squad);
     });
-    if (!changes.length && !stored.size) return { pools, changed: false };
+    if (!changes.length && !stored.size) return { squads, changed: false };
     db().transaction(() => {
-      for (const id of stored.keys()) db().run('DELETE FROM lead_pool_rows WHERE owner=? AND id=?', [owner, id]);
-      for (const pool of changes) {
+      for (const id of stored.keys()) db().run('DELETE FROM lead_squad_rows WHERE owner=? AND id=?', [owner, id]);
+      for (const squad of changes) {
         fact(owner, {
-          id: `pool:${pool.poolId}:${pool.revision}`, at: now(), source: 'pool',
-          poolId: pool.poolId, state: pool.state, title: pool.goal,
-          queue: { done: pool.done, total: pool.total, running: pool.running, blocked: pool.blocked },
-          text: `${pool.done}/${pool.total} done, ${pool.running} running, ${pool.blocked} blocked`,
+          id: `squad:${squad.squadId}:${squad.revision}`, at: now(), source: 'squad',
+          squadId: squad.squadId, state: squad.state, title: squad.goal,
+          queue: { done: squad.done, total: squad.total, running: squad.running, blocked: squad.blocked },
+          text: `${squad.done}/${squad.total} done, ${squad.running} running, ${squad.blocked} blocked`,
         });
       }
-      for (const pool of changes.reverse()) db().run(`INSERT INTO lead_pool_rows(owner,id,body) VALUES(?,?,?)
-        ON CONFLICT(owner,id) DO UPDATE SET body=excluded.body`, [owner, pool.poolId, JSON.stringify(pool)]);
+      for (const squad of changes.reverse()) db().run(`INSERT INTO lead_squad_rows(owner,id,body) VALUES(?,?,?)
+        ON CONFLICT(owner,id) DO UPDATE SET body=excluded.body`, [owner, squad.squadId, JSON.stringify(squad)]);
     });
-    return { pools, changed: true };
+    return { squads, changed: true };
   };
-  const poolInput = (owner: string) => {
+  const squadInput = (owner: string) => {
     try {
-      return { pools: syncPools(owner).pools, stale: false };
+      return { squads: syncSquads(owner).squads, stale: false };
     } catch {
-      const pools = db().all('SELECT body FROM lead_pool_rows WHERE owner=? ORDER BY rowid DESC', [owner])
-        .map(row => poolSchema.parse(JSON.parse(z.string().parse(row.body))));
-      return { pools, stale: true };
+      const squads = db().all('SELECT body FROM lead_squad_rows WHERE owner=? ORDER BY rowid DESC', [owner])
+        .map(row => squadSchema.parse(JSON.parse(z.string().parse(row.body))));
+      return { squads, stale: true };
     }
   };
   const recent = new Map<string, { through: number; evidence: Evidence[] }>();
   const inputs = (owner: string) => {
-    const pool = poolInput(owner);
-    const pools = pool.pools;
-    let stale = pool.stale;
+    const squad = squadInput(owner);
+    const squads = squad.squads;
+    let stale = squad.stale;
     try {
       let cursor = count.parse(db().get('SELECT cursor FROM lead_quota_cursors WHERE owner=?', [owner])?.cursor ?? 0);
       for (;;) {
@@ -142,7 +142,7 @@ export function createLeadOverview({ journal, listPools, readWatch, clock, eligi
     const evidence = page.evidence;
     const row = db().get('SELECT * FROM lead_summaries WHERE owner=?', [owner]);
     const saved = row ? summarySchema.parse(row) : null;
-    return { stale, pools, evidence, through, saved };
+    return { stale, squads, evidence, through, saved };
   };
   const bases = new WeakMap<ReturnType<typeof readDirections>, { sequence: number; language: Language; basis: string }>();
   const fingerprint = (directions: ReturnType<typeof readDirections>, sequence: number, language: Language) => {
@@ -169,11 +169,11 @@ export function createLeadOverview({ journal, listPools, readWatch, clock, eligi
   };
   const overview = (owner: string, before?: number, digest?: LeadDigest, language: Language = DEFAULT_LANGUAGE) => {
     const snapshot = inputs(owner);
-    const { evidence, pools, stale, saved } = snapshot;
+    const { evidence, squads, stale, saved } = snapshot;
     const { changed, needed } = summaryInput(owner, snapshot, digest, language);
     const history = journal.page(owner, before);
     return {
-      sessionId: owner, ...clock(owner), ...history, stale, pools, evidence,
+      sessionId: owner, ...clock(owner), ...history, stale, squads, evidence,
       updatedAt: Math.max(saved?.generated ?? 0, ...evidence.map((item) => item.at), history.decisions[0]?.at ?? 0),
       summary: saved?.summary ?? '', summaryAt: saved?.generated ?? null,
       summaryOutdated: Boolean(saved?.summary && (stale || changed)),
@@ -243,5 +243,5 @@ Domain meaning: a lead wake requests a model call. If several completion reports
     flights.get(owner)?.controller.abort();
     flights.delete(owner);
   };
-  return { overview, ensureSummary, refreshOverview, recordReport, syncPools, poolInput, inputs, cancel, stop: () => { recent.clear(); for (const owner of flights.keys()) cancel(owner); } };
+  return { overview, ensureSummary, refreshOverview, recordReport, syncSquads, squadInput, inputs, cancel, stop: () => { recent.clear(); for (const owner of flights.keys()) cancel(owner); } };
 }

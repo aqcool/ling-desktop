@@ -33,10 +33,10 @@ function isTunnelCliState(value: unknown): value is TunnelCliState {
 }
 
 function getDataDir() {
-  if (isPathText(process.env.OPENCHAMBER_DATA_DIR) && process.env.OPENCHAMBER_DATA_DIR.trim().length > 0) {
-    return path.resolve(process.env.OPENCHAMBER_DATA_DIR.trim());
+  if (isPathText(process.env.LING_DATA_DIR) && process.env.LING_DATA_DIR.trim().length > 0) {
+    return path.resolve(process.env.LING_DATA_DIR.trim());
   }
-  return path.join(os.homedir(), '.config', 'openchamber');
+  return path.join(os.homedir(), '.config', 'ling');
 }
 
 function getLogsDir() {
@@ -77,7 +77,7 @@ function ensureLogsDir() {
 }
 
 function getLogFilePath(port: number | string) {
-  return path.join(getLogsDir(), `openchamber-${port}.log`);
+  return path.join(getLogsDir(), `ling-${port}.log`);
 }
 
 function getTunnelProfilesFilePath() {

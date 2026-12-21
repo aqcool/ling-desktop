@@ -28,7 +28,7 @@ function cardinal(n: number): string {
 const months = 'जनवरी फ़रवरी मार्च अप्रैल मई जून जुलाई अगस्त सितंबर अक्टूबर नवंबर दिसंबर'.split(' ');
 const letters = 'ए बी सी डी ई एफ़ जी एच आई जे के एल एम एन ओ पी क्यू आर एस टी यू वी डब्ल्यू एक्स वाई ज़ेड'.split(' ');
 const terms = new Map([
-    ['Speaker', 'स्पीकर'], ['HolosTTS', 'होलोस टी टी एस'], ['OpenChamber', 'ओपन चैंबर'],
+    ['Speaker', 'स्पीकर'], ['HolosTTS', 'होलोस टी टी एस'], ['Ling', 'ओपन चैंबर'],
     ['OpenCode', 'ओपन कोड'], ['OpenAI', 'ओपन ए आई'], ['ONNX', 'ऑनिक्स'], ['Piper', 'पाइपर'],
     ['Parakeet', 'पैराकीट'], ['GitHub', 'गिटहब'], ['iOS', 'आई ओ एस'], ['Android', 'एंड्रॉइड'],
     ['macOS', 'मैक ओ एस'], ['RAM', 'रैम'], ['JSON', 'जेसन'],

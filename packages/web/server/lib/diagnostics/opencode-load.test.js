@@ -6,7 +6,7 @@ import { parseProcessTable, readOpenCodeLoad, summarizeOpenCodeTree } from './op
 
 const PS = [
   '    1     0   1024 /sbin/launchd',
-  '  500     1 204800 /Applications/OpenChamber.app/Contents/Resources/opencode-cli/opencode',
+  '  500     1 204800 /Applications/Ling.app/Contents/Resources/opencode-cli/opencode',
   '  510   500  10240 /bin/bash',
   '  511   510 102400 /usr/bin/python3',
   '  520   500  51200 node',
@@ -21,9 +21,9 @@ describe('summarizeOpenCodeTree', () => {
 
   it('counts the bundled server, which runs as the app executable under this server', () => {
     const table = parseProcessTable([
-      '  400     1 307200 /Applications/OpenChamber.app/Contents/MacOS/OpenChamber',
-      '  700   400 409600 /Applications/OpenChamber.app/Contents/MacOS/OpenChamber',
-      '  710   700   2048 /Applications/OpenChamber.app/Contents/Resources/opencode-server/assets/@opencode/pty-darwin-arm64/bin/opencode-pty',
+      '  400     1 307200 /Applications/Ling.app/Contents/MacOS/Ling',
+      '  700   400 409600 /Applications/Ling.app/Contents/MacOS/Ling',
+      '  710   700   2048 /Applications/Ling.app/Contents/Resources/opencode-server/assets/@opencode/pty-darwin-arm64/bin/opencode-pty',
     ].join('\n'));
     expect(summarizeOpenCodeTree(table, 700, 400)).toEqual({ openCodeMb: 400, childProcesses: 1, childMb: 2 });
     expect(summarizeOpenCodeTree(table, 400, 400)).toBeNull();

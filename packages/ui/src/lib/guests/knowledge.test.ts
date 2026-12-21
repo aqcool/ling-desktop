@@ -1,6 +1,6 @@
 import { beforeEach, afterEach, expect, spyOn, test } from 'bun:test';
 
-import { HostRequestError, type GuestKnowledgeSnapshot } from '@openchamber/sdk';
+import { HostRequestError, type GuestKnowledgeSnapshot } from '@ling/sdk';
 import { Window } from 'happy-dom';
 import { setContextActionForwarder } from '@/lib/contextWindow/routing';
 import * as miniChatWindow from '@/lib/miniChatWindow';
@@ -247,7 +247,7 @@ test('a subscription survives a transport switch to the same server and ends on 
   let ready: (() => void) | undefined;
   const nextReady = () => new Promise<void>((resolve) => { ready = resolve; });
   const switchEndpoint = (runtimeKey: string, previousRuntimeKey: string) => dom.dispatchEvent(
-    new dom.CustomEvent('openchamber:runtime-endpoint-changed', {
+    new dom.CustomEvent('ling:runtime-endpoint-changed', {
       detail: { apiBaseUrl: 'https://relay.test', previousApiBaseUrl: 'http://direct.test', runtimeKey, previousRuntimeKey, privateRelay: true },
     }));
   const initial = nextReady();

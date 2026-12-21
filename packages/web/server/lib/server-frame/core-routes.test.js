@@ -147,7 +147,7 @@ describe('core-routes', () => {
       }
       registerServerStatusRoutes(app, {
         process,
-        openchamberVersion: '1.2.3',
+        lingVersion: '1.2.3',
         runtimeName: 'web',
         getHealthSnapshot: () => ({ openCodeRunning: true, isOpenCodeReady: true, opencodeBinaryResolved: '/usr/bin/opencode' }),
         getServerId: async () => 'srv-1',
@@ -184,7 +184,7 @@ describe('core-routes', () => {
     const app = express();
     registerServerStatusRoutes(app, {
       process,
-      openchamberVersion: '1.2.3',
+      lingVersion: '1.2.3',
       runtimeName: 'web',
       getHealthSnapshot: () => snapshot,
       readConversationRewindSupport: async () => upstreamSupport,
@@ -225,7 +225,7 @@ describe('core-routes', () => {
         shutdownOpts = opts;
       }),
       getHealthSnapshot: () => ({ status: 'ok' }),
-      openchamberVersion: '1.0.0',
+      lingVersion: '1.0.0',
       runtimeName: 'test',
     };
 
@@ -352,7 +352,7 @@ describe('core-routes', () => {
     const dependencies = {
       gracefulShutdown: vi.fn(async () => {}),
       getHealthSnapshot: () => ({ status: 'ok' }),
-      openchamberVersion: '1.0.0',
+      lingVersion: '1.0.0',
       runtimeName: 'test',
       tunnelAuthController: {
         classifyRequestScope: () => 'local',
@@ -378,7 +378,7 @@ describe('core-routes', () => {
     const dependencies = {
       gracefulShutdown: vi.fn(async () => {}),
       getHealthSnapshot: () => ({ status: 'ok' }),
-      openchamberVersion: '1.0.0',
+      lingVersion: '1.0.0',
       runtimeName: 'test',
       tunnelAuthController: {
         classifyRequestScope: () => 'local',
@@ -404,7 +404,7 @@ describe('core-routes', () => {
     const dependencies = {
       gracefulShutdown: vi.fn(async () => {}),
       getHealthSnapshot: () => ({ status: 'ok' }),
-      openchamberVersion: '1.0.0',
+      lingVersion: '1.0.0',
       runtimeName: 'test',
       tunnelAuthController: {
         classifyRequestScope: () => 'tunnel',
@@ -447,7 +447,7 @@ describe('core-routes', () => {
     app.use((_req, res) => res.sendStatus(204));
     await request(app).post('/api/fs/exec').expect(204);
     await request(app).post('/auth/session').set('Host', 'localhost:3000').set('Origin', 'http://localhost:3000').expect(204);
-    for (const origin of ['openchamber-ui://app', 'capacitor://localhost', 'http://localhost', 'https://localhost']) {
+    for (const origin of ['ling-ui://app', 'capacitor://localhost', 'http://localhost', 'https://localhost']) {
       await request(app).post('/auth/session').set('Origin', origin).set('Sec-Fetch-Site', 'cross-site').expect(204);
     }
     const hook = `/api/hooks/${'a'.repeat(22)}`;
@@ -457,17 +457,17 @@ describe('core-routes', () => {
 
   it('accepts writes from the built-in browser preview only on a development server', async () => {
     const post = (origin, devFlags) => {
-      vi.stubEnv('OPENCHAMBER_ALLOW_DEV_ORIGINS', '');
-      vi.stubEnv('OPENCHAMBER_ELECTRON_DEV', '');
+      vi.stubEnv('LING_ALLOW_DEV_ORIGINS', '');
+      vi.stubEnv('LING_ELECTRON_DEV', '');
       for (const flag of devFlags) vi.stubEnv(flag, '1');
       const app = express();
       registerCommonRequestMiddleware(app, { express });
       app.use((_req, res) => res.sendStatus(204));
       return request(app).post('/api/terminal/create').set('Host', 'localhost:3000').set('Origin', origin);
     };
-    const preview = 'http://openchamber-preview.localhost:42889';
+    const preview = 'http://ling-preview.localhost:42889';
     try {
-      for (const flag of ['OPENCHAMBER_ALLOW_DEV_ORIGINS', 'OPENCHAMBER_ELECTRON_DEV']) {
+      for (const flag of ['LING_ALLOW_DEV_ORIGINS', 'LING_ELECTRON_DEV']) {
         await post(preview, [flag]).expect(204);
         await post('http://app.localhost:42889', [flag]).expect(403);
       }
@@ -996,7 +996,7 @@ describe('core-routes', () => {
     expect(response.headers['cache-control']).toBe('no-store');
     expect(response.body).toMatchObject({
       ok: true,
-      server: { label: 'OpenChamber', url: 'http://runtime.example', fingerprint: 'ABCD-1234' },
+      server: { label: 'Ling', url: 'http://runtime.example', fingerprint: 'ABCD-1234' },
       client: { id: 'client-1', authMethod: 'pairing' },
       clientToken: 'oc_client_token',
     });
@@ -1076,7 +1076,7 @@ describe('core-routes', () => {
     };
 
     const createGrantApp = async (verifyAccountGrant) => {
-      const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-account-grant-test-'));
+      const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-account-grant-test-'));
       const remoteClientAuthRuntime = createRemoteClientAuthRuntime({
         fsPromises: fs,
         path,
@@ -1103,7 +1103,7 @@ describe('core-routes', () => {
         expect(response.headers['cache-control']).toBe('no-store');
         expect(response.body).toMatchObject({
           ok: true,
-          server: { label: 'OpenChamber', url: 'http://runtime.example', fingerprint: null },
+          server: { label: 'Ling', url: 'http://runtime.example', fingerprint: null },
           client: { label: 'Owner iPhone', authMethod: 'account-grant', accountId: 'acc_1', accountDeviceId: 'dev_1', proofDeviceId: 'dev_1', devicePlatform: 'ios' },
         });
         const authenticated = await remoteClientAuthRuntime.authenticateBearerToken(response.body.clientToken);
@@ -1479,7 +1479,7 @@ describe('client auth routes', () => {
 
     const current = await request(app)
       .post('/api/client-auth/clients')
-      .send({ label: 'OpenChamber Desktop', clientKind: 'desktop-local' });
+      .send({ label: 'Ling Desktop', clientKind: 'desktop-local' });
     const other = await request(app)
       .post('/api/client-auth/clients')
       .send({ label: 'Other device' });
@@ -1535,7 +1535,7 @@ describe('client auth routes', () => {
 
     const desktop = await request(app)
       .post('/api/client-auth/clients')
-      .send({ label: 'OpenChamber Desktop', clientKind: 'desktop-local' });
+      .send({ label: 'Ling Desktop', clientKind: 'desktop-local' });
     const other = await request(app)
       .post('/api/client-auth/clients')
       .send({ label: 'Other device' });
@@ -1568,7 +1568,7 @@ describe('client auth routes', () => {
 
     const desktop = await request(app)
       .post('/api/client-auth/clients')
-      .send({ label: 'OpenChamber Desktop', clientKind: 'desktop-local' });
+      .send({ label: 'Ling Desktop', clientKind: 'desktop-local' });
     const remote = await request(app)
       .post('/api/client-auth/clients')
       .send({ label: 'Phone' });
@@ -1618,7 +1618,7 @@ describe('client auth routes', () => {
     const hubServerId = 'hub-server-id-0123456789';
     const exchange = (body = { hubServerId, label: 'Laptop' }) => request(app).post('/api/client-auth/clients/hub-exchange').send(body);
 
-    const desktop = await request(app).post('/api/client-auth/clients').send({ label: 'OpenChamber Desktop', clientKind: 'desktop' });
+    const desktop = await request(app).post('/api/client-auth/clients').send({ label: 'Ling Desktop', clientKind: 'desktop' });
     const hub = await request(app).post('/api/client-auth/clients').send({ label: 'Hub', clientKind: 'hub', hubServerId });
     createClient.mockClear();
 
@@ -1804,14 +1804,14 @@ describe('client auth routes', () => {
       serverStartedAt: '2026-01-01T00:00:00.000Z',
       gracefulShutdown: vi.fn(async () => {}),
       getHealthSnapshot: () => ({ status: 'ok' }),
-      openchamberVersion: '1.0.0',
+      lingVersion: '1.0.0',
       runtimeName: 'test',
       uiAuthController: signedIn,
     });
 
     const response = await request(app).get('/api/system/info');
     expect(response.status).toBe(200);
-    expect(response.body.openchamberVersion).toBe('1.0.0');
+    expect(response.body.lingVersion).toBe('1.0.0');
     expect(response.body.runtime).toBe('test');
     expect(response.body.pid).toBeTypeOf('number');
     expect(response.body.startedAt).toBeTypeOf('string');
@@ -1826,7 +1826,7 @@ describe('client auth routes', () => {
       serverStartedAt: '2026-01-01T00:00:00.000Z',
       gracefulShutdown: vi.fn(async () => {}),
       getHealthSnapshot: () => ({ status: 'ok' }),
-      openchamberVersion: '1.0.0',
+      lingVersion: '1.0.0',
       runtimeName: 'test',
       getServerPort: () => 9988,
       getTunnelUrl: () => 'https://worktree-a.example.trycloudflare.com',
@@ -1846,7 +1846,7 @@ describe('client auth routes', () => {
       serverStartedAt: '2026-01-01T00:00:00.000Z',
       gracefulShutdown: vi.fn(async () => {}),
       getHealthSnapshot: () => ({ status: 'ok' }),
-      openchamberVersion: '1.0.0',
+      lingVersion: '1.0.0',
       runtimeName: 'test',
       getServerPort: () => 9988,
       getTunnelUrl: () => 'https://worktree-a.example.trycloudflare.com',
@@ -1874,7 +1874,7 @@ describe('client auth routes', () => {
         serverStartedAt: '2026-01-01T00:00:00.000Z',
         gracefulShutdown: vi.fn(async () => {}),
         getHealthSnapshot: () => ({ status: 'ok' }),
-        openchamberVersion: '1.0.0',
+        lingVersion: '1.0.0',
         runtimeName: 'web',
         containerInstanceId,
         uiAuthController: { resolveAuthContext: async () => null },

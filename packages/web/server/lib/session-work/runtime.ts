@@ -18,7 +18,7 @@ import type { ClassifierEndpoint } from '../routing/classifier.js';
 import type { createJevClient } from '../routing/jev.js';
 import type { AssistTargets } from '../session-assist/contracts.js';
 import type { WorkMetadataPatch } from './state.js';
-import type { SessionMetadata } from '../openchamber-sessions/session-metadata-store.js';
+import type { SessionMetadata } from '../ling-sessions/session-metadata-store.js';
 
 type Client = ReturnType<typeof OpenCode.make>;
 type Session = Awaited<ReturnType<Client['session']['get']>> & { directory?: string };
@@ -93,15 +93,15 @@ const isSessionNotFound = (error: unknown): error is { _tag: 'SessionNotFoundErr
   error != null && (typeof error === 'object' || typeof error === 'function')
   && '_tag' in error && error._tag === 'SessionNotFoundError';
 
-const OPENCHAMBER_SETTINGS_FILE = path.join(
-  process.env.OPENCHAMBER_DATA_DIR
-    ? path.resolve(process.env.OPENCHAMBER_DATA_DIR)
-    : path.join(os.homedir(), '.config', 'openchamber'),
+const LING_SETTINGS_FILE = path.join(
+  process.env.LING_DATA_DIR
+    ? path.resolve(process.env.LING_DATA_DIR)
+    : path.join(os.homedir(), '.config', 'ling'),
   'settings.json',
 );
 
 const readSessionWorkSettings = () => {
-  const settings = readMergedSettingsSync({ fs, path, settingsFilePath: OPENCHAMBER_SETTINGS_FILE });
+  const settings = readMergedSettingsSync({ fs, path, settingsFilePath: LING_SETTINGS_FILE });
   return {
     ...readWorkSettings(settings),
     reviewOffer: settings.sessionReviewOfferEnabled === true,

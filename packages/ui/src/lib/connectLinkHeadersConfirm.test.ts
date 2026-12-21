@@ -35,9 +35,9 @@ describe('confirmConnectLinkHeaders', () => {
 });
 
 test('a link refused for its headers names the rule it broke', () => {
-  const link = `openchamber://connect?v=2&p=${Buffer.from(JSON.stringify({ v: 2, pairingId: 'p', secret: 's', candidates: [{ type: 'tunnel', url: 'http://chamber.example.com' }], headers: { 'X-Token': 'v' } })).toString('base64url')}`;
+  const link = `ling://connect?v=2&p=${Buffer.from(JSON.stringify({ v: 2, pairingId: 'p', secret: 's', candidates: [{ type: 'tunnel', url: 'http://chamber.example.com' }], headers: { 'X-Token': 'v' } })).toString('base64url')}`;
   expect(invalidConnectLinkKey(link)).toBe('connectLink.headers.error.insecure-origin');
-  expect(invalidConnectLinkKey('openchamber://connect?v=2&p=garbage')).toBe('settings.remoteInstances.direct.error.invalidConnectLink');
+  expect(invalidConnectLinkKey('ling://connect?v=2&p=garbage')).toBe('settings.remoteInstances.direct.error.invalidConnectLink');
 });
 
 test('the phone refuses a link with request headers instead of connecting without them', () => {

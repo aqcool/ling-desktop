@@ -21,7 +21,7 @@ import {
   type TrackerProviderResult,
   type TrackerProviderStateCategory,
   type TrackerProviderWorkflowState,
-} from '@openchamber/sdk';
+} from '@ling/sdk';
 
 const port = Number(process.env.OPENCHAMBER_SERVICE_PORT);
 const serviceToken = process.env.OPENCHAMBER_SERVICE_TOKEN ?? '';
@@ -143,7 +143,7 @@ const toLiveSummary = (raw: TeaboardSummary): TrackerProviderLiveSummary => ({
   state: { name: raw.state.name, category: CATEGORY[raw.state.kind] ?? 'todo' },
 });
 
-// Teaboard signs in with a token on the card and declares no `auth.login`, so OpenChamber never asks it for `auth.status`.
+// Teaboard signs in with a token on the card and declares no `auth.login`, so Ling never asks it for `auth.status`.
 type Method = Exclude<TrackerProviderMethod, 'auth.status'>;
 
 type Handlers = {
@@ -228,7 +228,7 @@ const failureOf = (error: Error): TrackerProviderError => {
 
 const answer = async <M extends Method>(method: M, call: Call, input: SourceControlJsonObject): Promise<TrackerProviderResult> => {
   try {
-    // SAFETY: OpenChamber built and checked `input` for `method`; its shape is `TrackerProviderInputs[M]`.
+    // SAFETY: Ling built and checked `input` for `method`; its shape is `TrackerProviderInputs[M]`.
     const data = await handlers[method](call, input as TrackerProviderInputs[M]);
     return { ok: true, data };
   } catch (error) {

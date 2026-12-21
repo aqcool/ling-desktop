@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url';
 import express from 'express';
 import { afterEach, expect, it, vi } from 'vitest';
 
-import { createOpenChamberControlService } from '../openchamber-control/service.js';
+import { createLingControlService } from '../ling-control/service.js';
 import { createAgentToolRuntime } from './runtime.js';
 
 const cleanups = [];
@@ -16,9 +16,9 @@ afterEach(async () => {
 });
 
 const startRenderTool = async () => {
-  const dataDir = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-render-accepted-'));
+  const dataDir = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-render-accepted-'));
   cleanups.push(() => fs.rm(dataDir, { recursive: true, force: true }));
-  const service = createOpenChamberControlService({ sessionService: { resolveDirectory: async () => '/repo' } });
+  const service = createLingControlService({ sessionService: { resolveDirectory: async () => '/repo' } });
   const runtime = createAgentToolRuntime({
     crypto,
     fsPromises: fs,
@@ -35,8 +35,8 @@ const startRenderTool = async () => {
     const listener = app.listen(0, '127.0.0.1', () => resolve(listener));
   });
   cleanups.push(() => new Promise((resolve) => server.close(resolve)));
-  vi.stubEnv('OPENCHAMBER_AGENT_TOOL_URL', `http://127.0.0.1:${server.address().port}/api/openchamber/agent-tool`);
-  vi.stubEnv('OPENCHAMBER_AGENT_TOOL_TOKEN', runtime.createChildEnv().OPENCHAMBER_AGENT_TOOL_TOKEN);
+  vi.stubEnv('LING_AGENT_TOOL_URL', `http://127.0.0.1:${server.address().port}/api/ling/agent-tool`);
+  vi.stubEnv('LING_AGENT_TOOL_TOKEN', runtime.createChildEnv().LING_AGENT_TOOL_TOKEN);
   const plugin = await import(pathToFileURL(path.join(directory, 'index.js')).href);
   let tool;
   await plugin.default.setup({
@@ -49,7 +49,7 @@ const startRenderTool = async () => {
       sessionID: 'ses_1',
       id: 'call_1',
       signal: new AbortController().signal,
-      progress: async ({ openchamber_render: update }) => {
+      progress: async ({ ling_render: update }) => {
         progress.push(update);
         onProgress(update);
       },

@@ -3,11 +3,11 @@ import type {
   GuestSessionEventContent,
   GuestSessionEventRequest,
   GuestQuestionAskedContent,
-} from '@openchamber/sdk';
+} from '@ling/sdk';
 import type { GuestRecord } from './contracts.js';
 import type { GuestServiceRequest } from './service.js';
 import type { JsonValue, JsonObject } from '../shared/json-values.js';
-import type { SessionMetadata } from '../openchamber-sessions/session-metadata-store.js';
+import type { SessionMetadata } from '../ling-sessions/session-metadata-store.js';
 
 export type StoredMetadata = SessionMetadata | JsonValue | undefined;
 

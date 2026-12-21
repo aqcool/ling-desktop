@@ -12,7 +12,7 @@ import { getServiceStatus, stopAllGuestServices } from './service.js';
 
 const roots = [];
 const releases = [];
-const id = 'openchamber-builtin-fixture';
+const id = 'ling-builtin-fixture';
 afterEach(async () => {
   await stopAllGuestServices();
   for (const release of releases.splice(0)) release();
@@ -47,7 +47,7 @@ const fixture = async () => {
   await fs.writeFile(path.join(bundle, 'registry.json'), JSON.stringify({ version: 1, extensions: [{ id, directory: 'fixture' }] }));
   releases.push(await registerBuiltInGuests({ persistPath, root: bundle }));
   const app = express();
-  registerGuestRoutes(app, { openchamberDataDir: data, openchamberVersion: '1.23.2', resolveGitBinaryForSpawn: () => 'git', resolveOptionalProjectDirectory: () => ({ directory: project }) });
+  registerGuestRoutes(app, { lingDataDir: data, lingVersion: '1.23.2', resolveGitBinaryForSpawn: () => 'git', resolveOptionalProjectDirectory: () => ({ directory: project }) });
   return { root, bundle, packageRoot, persistPath, api: request(app) };
 };
 
@@ -154,7 +154,7 @@ describe('app-owned extensions', () => {
     await fs.symlink(outside, broken, 'dir');
     await fs.writeFile(path.join(bundle, 'registry.json'), JSON.stringify({ version: 1, extensions: [{ id, directory: '../outside' }] }));
     await expect(registerBuiltInGuests({ persistPath, root: bundle })).rejects.toThrow();
-    const otherId = 'openchamber-builtin-linked';
+    const otherId = 'ling-builtin-linked';
     await fs.writeFile(path.join(bundle, 'registry.json'), JSON.stringify({ version: 1, extensions: [{ id, directory: 'fixture' }, { id: otherId, directory: 'linked' }] }));
     releases.push(await registerBuiltInGuests({ persistPath, root: bundle }));
     const guests = await listInstalledGuests({ persistPath });

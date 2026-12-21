@@ -15,7 +15,7 @@ import { createRemoteClientAuthRuntime } from '../client-auth/remote-clients.js'
 import { registerNodeSelfRoutes } from '../node-self/routes.js';
 import { createNodesHost } from '../nodes/host.js';
 import { createNodeRegistry } from '../nodes/registry.js';
-import { registerOpenChamberAccountRoutes } from '../openchamber-account/routes.js';
+import { registerLingAccountRoutes } from '../ling-account/routes.js';
 import { ACCOUNT_CONSENT_MS, createAccountConsent } from './account-consent.js';
 import { callNodeJson } from './node-call.js';
 import { provisionWithAccount } from './provision.js';
@@ -44,7 +44,7 @@ const makeMachine = async () => {
   const app = express();
   app.use(consent.guard);
   consent.registerRoutes(app, express);
-  registerOpenChamberAccountRoutes(app, { status: () => ({ available: false, reason: 'not_launched' }) }, {}, () => false);
+  registerLingAccountRoutes(app, { status: () => ({ available: false, reason: 'not_launched' }) }, {}, () => false);
   const hubWith = async (authMethod) => (await clients.createClient({ label: 'Studio laptop', clientKind: 'hub', dedupeKey: `hub:${HUB}`, authMethod })).token;
   const paired = async () => {
     const session = await pairing.createPairingSession({ allowedClientKinds: ['hub'] });
@@ -87,7 +87,7 @@ const withHub = async (machine, method, run) => {
     const url = `http://127.0.0.1:${server.address().port}`;
     const pairingLink = async () => {
       const { pairing: session } = await pairing.createPairingSession({ allowedClientKinds: ['hub'] });
-      return `openchamber://connect?${new URLSearchParams({ v: '3', i: session.id, s: session.secret, l: url })}`;
+      return `ling://connect?${new URLSearchParams({ v: '3', i: session.id, s: session.secret, l: url })}`;
     };
     const { node } = await host.add(method === 'pairing' ? { method, link: await pairingLink() } : { method, url, password: null });
     await run((verb, route, body) => callNodeJson(host.request, node.id, verb, route, body));
@@ -97,15 +97,15 @@ const withHub = async (machine, method, run) => {
   }
 };
 
-const askRoute = '/api/openchamber/node/account-consent/request';
-const listRoute = '/api/openchamber/node/account-consent';
+const askRoute = '/api/ling/node/account-consent/request';
+const listRoute = '/api/ling/node/account-consent';
 
 describe('account consent on the receiving machine', () => {
   it('lets a hub let in by a pairing link made here or by the UI password reach the account routes with nothing asked', async () => {
     const machine = await makeMachine();
     for (const admit of [machine.paired, () => machine.hubWith('password'), () => machine.hubWith('desktop')]) {
       const hub = machine.as(await admit());
-      expect((await hub('get', '/api/openchamber-account/status')).status).toBe(200);
+      expect((await hub('get', '/api/ling-account/status')).status).toBe(200);
       expect((await hub('post', askRoute).send({ email: 'me@example.com' })).body.consent).toEqual({ state: 'not-needed', expiresAt: null });
     }
     expect(machine.broadcast).not.toHaveBeenCalled();
@@ -116,26 +116,26 @@ describe('account consent on the receiving machine', () => {
     const machine = await makeMachine();
     for (const authMethod of ['open', null]) {
       const hub = machine.as(await machine.hubWith(authMethod));
-      const refused = await hub('get', '/api/openchamber-account/status');
+      const refused = await hub('get', '/api/ling-account/status');
       expect({ status: refused.status, code: refused.body.code }).toEqual({ status: 403, code: 'consent_required' });
-      expect((await hub('get', '/API/OpenChamber-Account/status')).status).toBe(403);
-      for (const variant of ['/api/openchamber-account/status/', '//api/openchamber-account/status', '/api//openchamber-account/status', '/api/openchamber%2Daccount/status', '/API/OpenChamber-Account/Status?x=1']) {
+      expect((await hub('get', '/API/Ling-Account/status')).status).toBe(403);
+      for (const variant of ['/api/ling-account/status/', '//api/ling-account/status', '/api//ling-account/status', '/api/ling%2Daccount/status', '/API/Ling-Account/Status?x=1']) {
         expect((await hub('get', variant)).status, variant).not.toBe(200);
       }
     }
     const hub = machine.as(await machine.hubWith('open'));
     expect((await hub('post', askRoute).send({ email: 'me@example.com' })).body.consent.state).toBe('pending');
-    expect(machine.broadcast).toHaveBeenCalledWith({ type: 'openchamber:account-consent.changed', properties: {} });
+    expect(machine.broadcast).toHaveBeenCalledWith({ type: 'ling:account-consent.changed', properties: {} });
     const [asked] = (await machine.person('get', listRoute)).body.requests;
     expect(asked).toMatchObject({ hub: 'Studio laptop', email: 'me@example.com' });
 
     expect((await hub('get', listRoute)).status).toBe(403);
     expect((await hub('post', `${listRoute}/${asked.id}`).send({ allow: true })).status).toBe(403);
-    expect((await hub('get', '/api/openchamber-account/status')).status).toBe(403);
+    expect((await hub('get', '/api/ling-account/status')).status).toBe(403);
 
     expect((await machine.person('post', `${listRoute}/${asked.id}`).send({ allow: true })).body).toEqual({ ok: true });
     expect((await hub('get', askRoute)).body.consent.state).toBe('allowed');
-    expect((await hub('get', '/api/openchamber-account/status')).status).toBe(200);
+    expect((await hub('get', '/api/ling-account/status')).status).toBe(200);
     expect((await machine.person('get', listRoute)).body.requests).toEqual([]);
   });
 
@@ -146,7 +146,7 @@ describe('account consent on the receiving machine', () => {
     const [asked] = (await machine.person('get', listRoute)).body.requests;
     await machine.person('post', `${listRoute}/${asked.id}`).send({ allow: false });
     expect((await hub('get', askRoute)).body.consent.state).toBe('declined');
-    expect((await hub('get', '/api/openchamber-account/status')).status).toBe(403);
+    expect((await hub('get', '/api/ling-account/status')).status).toBe(403);
     expect((await hub('post', askRoute).send({})).body.consent.state).toBe('pending');
     expect((await machine.person('get', listRoute)).body.requests).toHaveLength(1);
   });
@@ -160,7 +160,7 @@ describe('account consent on the receiving machine', () => {
     expect((await hub('get', askRoute)).body.consent.state).toBe('expired');
     expect((await machine.person('get', listRoute)).body.requests).toEqual([]);
     expect((await machine.person('post', `${listRoute}/${asked.id}`).send({ allow: true })).status).toBe(404);
-    expect((await hub('get', '/api/openchamber-account/status')).status).toBe(403);
+    expect((await hub('get', '/api/ling-account/status')).status).toBe(403);
   });
 
   it('takes the request back when the hub cancels', async () => {
@@ -201,7 +201,7 @@ describe('the hub waits for the machine to answer before setting it up', () => {
       const { run, steps } = provision(call, async () => {
         const [asked] = (await machine.person('get', listRoute)).body.requests;
         expect(asked).toMatchObject({ hub: 'Studio laptop', email: 'me@example.com' });
-        expect(await call('GET', '/api/openchamber-account/status')).toMatchObject({ status: 403, body: { code: 'consent_required' } });
+        expect(await call('GET', '/api/ling-account/status')).toMatchObject({ status: 403, body: { code: 'consent_required' } });
         await machine.person('post', `${listRoute}/${asked.id}`).send({ allow: true }).expect(200);
       });
       await expect(run).rejects.toMatchObject({ code: 'accounts_unavailable' });

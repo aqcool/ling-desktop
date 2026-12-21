@@ -130,7 +130,7 @@ describe('limit failover decisions', () => {
 
     expect(runtime.settle(answer.ticket, true)).toBe(true);
     expect(broadcastUiEvent).toHaveBeenCalledWith({
-      type: 'openchamber:limit-failover',
+      type: 'ling:limit-failover',
       properties: { kind: 'account', sessionId: 'ses_1', providerId: 'anthropic', fromAccount: 'Work', toAccount: 'Personal', borrowed: false },
     });
     // A ticket settles once.
@@ -199,7 +199,7 @@ describe('limit failover decisions', () => {
     expect(answer).toMatchObject({ action: 'switch-model', model: { providerID: 'openai', id: 'gpt-5.6' } });
     runtime.settle(answer.ticket, true);
     expect(broadcastUiEvent).toHaveBeenLastCalledWith({
-      type: 'openchamber:limit-failover',
+      type: 'ling:limit-failover',
       properties: { kind: 'model', sessionId: 'ses_1', providerId: 'anthropic', modelId: 'claude-opus', toProviderId: 'openai', toModelId: 'gpt-5.6' },
     });
   });
@@ -353,12 +353,12 @@ describe('limit failover route', () => {
   };
 
   it('refuses a caller without the managed child token', async () => {
-    await request(createApp()).post('/api/openchamber/limit-failover').send(quotaReport()).expect(401);
+    await request(createApp()).post('/api/ling/limit-failover').send(quotaReport()).expect(401);
   });
 
   it('refuses a malformed report', async () => {
     await request(createApp())
-      .post('/api/openchamber/limit-failover')
+      .post('/api/ling/limit-failover')
       .set('authorization', 'Bearer token')
       .send({ sessionID: 'ses_1' })
       .expect(400);
@@ -386,7 +386,7 @@ describe('limit failover route', () => {
     const controller = new AbortController();
     try {
       await new Promise((resolve) => server.once('listening', resolve));
-      const left = fetch(`http://localhost:${server.address().port}/api/openchamber/limit-failover`, {
+      const left = fetch(`http://localhost:${server.address().port}/api/ling/limit-failover`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify(quotaReport()),
@@ -407,7 +407,7 @@ describe('limit failover route', () => {
 
   it('answers a valid report', async () => {
     const response = await request(createApp())
-      .post('/api/openchamber/limit-failover')
+      .post('/api/ling/limit-failover')
       .set('authorization', 'Bearer token')
       .send(quotaReport())
       .expect(200);
@@ -417,14 +417,14 @@ describe('limit failover route', () => {
   it('settles a ticket only for the managed child, once', async () => {
     const app = createApp();
     const decided = await request(app)
-      .post('/api/openchamber/limit-failover')
+      .post('/api/ling/limit-failover')
       .set('authorization', 'Bearer token')
       .send(quotaReport())
       .expect(200);
-    await request(app).post('/api/openchamber/limit-failover/settle').send({ ticket: decided.body.ticket, applied: true }).expect(401);
-    await request(app).post('/api/openchamber/limit-failover/settle').set('authorization', 'Bearer token').send({ ticket: 1 }).expect(400);
+    await request(app).post('/api/ling/limit-failover/settle').send({ ticket: decided.body.ticket, applied: true }).expect(401);
+    await request(app).post('/api/ling/limit-failover/settle').set('authorization', 'Bearer token').send({ ticket: 1 }).expect(400);
     const settled = await request(app)
-      .post('/api/openchamber/limit-failover/settle')
+      .post('/api/ling/limit-failover/settle')
       .set('authorization', 'Bearer token')
       .send({ ticket: decided.body.ticket, applied: true })
       .expect(200);
@@ -434,7 +434,7 @@ describe('limit failover route', () => {
 
 describe('limit failover plugin', () => {
   const loadPlugin = async () => {
-    const instanceDir = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-limit-failover-'));
+    const instanceDir = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-limit-failover-'));
     temporaryDirectories.push(instanceDir);
     const runtime = createLimitFailoverRuntime({ fsPromises: fs, path, instanceDir, readSettings: async () => ({}), authorizeRequest: () => true });
     const directory = await runtime.materializePlugin();
@@ -487,7 +487,7 @@ describe('limit failover plugin', () => {
     model: { providerID: 'opencode-go', id: 'glm' },
     request: new Request('https://gateway.example.test/v1/messages', {
       method: 'POST',
-      headers: { authorization: 'Bearer secret-a', 'x-api-key': 'secret-a', 'x-client': 'openchamber' },
+      headers: { authorization: 'Bearer secret-a', 'x-api-key': 'secret-a', 'x-client': 'ling' },
     }),
   });
 
@@ -507,13 +507,13 @@ describe('limit failover plugin', () => {
   });
 
   const withCallbackEnv = async (run) => {
-    const saved = { url: process.env.OPENCHAMBER_AGENT_TOOL_URL, token: process.env.OPENCHAMBER_AGENT_TOOL_TOKEN };
-    process.env.OPENCHAMBER_AGENT_TOOL_URL = 'http://127.0.0.1:4100/api/openchamber/agent-tool';
-    process.env.OPENCHAMBER_AGENT_TOOL_TOKEN = 'token';
+    const saved = { url: process.env.LING_AGENT_TOOL_URL, token: process.env.LING_AGENT_TOOL_TOKEN };
+    process.env.LING_AGENT_TOOL_URL = 'http://127.0.0.1:4100/api/ling/agent-tool';
+    process.env.LING_AGENT_TOOL_TOKEN = 'token';
     try {
       await run();
     } finally {
-      for (const [key, value] of [['OPENCHAMBER_AGENT_TOOL_URL', saved.url], ['OPENCHAMBER_AGENT_TOOL_TOKEN', saved.token]]) {
+      for (const [key, value] of [['LING_AGENT_TOOL_URL', saved.url], ['LING_AGENT_TOOL_TOKEN', saved.token]]) {
         if (value === undefined) delete process.env[key];
         else process.env[key] = value;
       }
@@ -532,7 +532,7 @@ describe('limit failover plugin', () => {
       await hooks.retry(event);
 
       const [url, init] = fetchMock.mock.calls[0];
-      expect(url).toBe('http://127.0.0.1:4100/api/openchamber/limit-failover');
+      expect(url).toBe('http://127.0.0.1:4100/api/ling/limit-failover');
       expect(init.headers.authorization).toBe('Bearer token');
       expect(JSON.parse(init.body)).toMatchObject({
         sessionID: 'ses_1',
@@ -546,7 +546,7 @@ describe('limit failover plugin', () => {
       expect(ctx.credential.activate).toHaveBeenCalledWith({ credentialID: ACCOUNT_B.id });
       expect(event.decision).toEqual({ retry: true, delay: 0 });
       const [settleUrl, settleInit] = fetchMock.mock.calls[1];
-      expect(settleUrl).toBe('http://127.0.0.1:4100/api/openchamber/limit-failover/settle');
+      expect(settleUrl).toBe('http://127.0.0.1:4100/api/ling/limit-failover/settle');
       expect(JSON.parse(settleInit.body)).toEqual({ ticket: 't1', applied: true, borrowed: false });
     });
   });
@@ -617,7 +617,7 @@ describe('limit failover plugin', () => {
       await hooks.retry(event);
 
       const [url, init] = fetchMock.mock.calls[0];
-      expect(url).toBe('http://127.0.0.1:4100/api/openchamber/limit-failover');
+      expect(url).toBe('http://127.0.0.1:4100/api/ling/limit-failover');
       expect(init.headers.authorization).toBe('Bearer token');
       expect(JSON.parse(init.body)).toMatchObject({
         providerID: 'opencode-go',
@@ -627,7 +627,7 @@ describe('limit failover plugin', () => {
       expect(ctx.credential.activate).not.toHaveBeenCalled();
       expect(event.decision).toEqual({ retry: true, delay: 0 });
       const [settleUrl, settleInit] = fetchMock.mock.calls[1];
-      expect(settleUrl).toBe('http://127.0.0.1:4100/api/openchamber/limit-failover/settle');
+      expect(settleUrl).toBe('http://127.0.0.1:4100/api/ling/limit-failover/settle');
       expect(JSON.parse(settleInit.body)).toEqual({ ticket: 'b1', applied: true, borrowed: true });
 
       // The active account stays A; the request carries B's secret wherever A's stood.
@@ -636,7 +636,7 @@ describe('limit failover plugin', () => {
       await hooks['http.request'](sent);
       expect(sent.request.headers.get('authorization')).toBe('Bearer secret-b');
       expect(sent.request.headers.get('x-api-key')).toBe('secret-b');
-      expect(sent.request.headers.get('x-client')).toBe('openchamber');
+      expect(sent.request.headers.get('x-client')).toBe('ling');
 
       // A failure of that request is B's, and one hook serves every later borrow.
       await hooks.retry(goLimit());
@@ -803,7 +803,7 @@ describe('limit failover plugin', () => {
         await hooks['http.request'](sent);
         expect(sent.request.headers.get('authorization')).toBe('Bearer secret-b');
         expect(sent.request.headers.get('x-opencode-org-id')).toBe(expected);
-        expect(sent.request.headers.get('x-client')).toBe('openchamber');
+        expect(sent.request.headers.get('x-client')).toBe('ling');
       });
     }
   });
@@ -847,14 +847,14 @@ describe('limit failover plugin', () => {
     });
   });
 
-  it('keeps OpenCode\'s decision and writes nothing when OpenChamber is not running', async () => {
+  it('keeps OpenCode\'s decision and writes nothing when Ling is not running', async () => {
     const plugin = await loadPlugin();
     const { ctx, hooks } = createContext();
     await plugin.setup(ctx);
     const fetchMock = vi.fn(async () => { throw new TypeError('fetch failed'); });
     vi.stubGlobal('fetch', fetchMock);
-    vi.stubEnv('OPENCHAMBER_AGENT_TOOL_URL', undefined);
-    vi.stubEnv('OPENCHAMBER_AGENT_TOOL_TOKEN', undefined);
+    vi.stubEnv('LING_AGENT_TOOL_URL', undefined);
+    vi.stubEnv('LING_AGENT_TOOL_TOKEN', undefined);
     try {
       // OpenCode run on its own (CLI, TUI) has no callback address.
       const alone = retryEvent();
@@ -889,10 +889,10 @@ describe('limit failover plugin', () => {
     });
   });
 
-  it.each([{ poolId: 'pool_1' }, { roundId: 'wf_1' }])('keeps a worker on the explicitly approved model: %j', async (openchamber) => {
+  it.each([{ poolId: 'pool_1' }, { roundId: 'wf_1' }])('keeps a worker on the explicitly approved model: %j', async (ling) => {
     const plugin = await loadPlugin();
     const { ctx, hooks } = createContext();
-    ctx.session.get.mockResolvedValue({ metadata: { openchamber } });
+    ctx.session.get.mockResolvedValue({ metadata: { ling } });
     await plugin.setup(ctx);
     await withCallbackEnv(async () => {
       vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ action: 'switch-model', model: { providerID: 'other', id: 'fallback' } }))));

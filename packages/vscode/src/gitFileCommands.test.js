@@ -17,7 +17,7 @@ const read = (repo, name) => (fs.existsSync(path.join(repo, name)) ? fs.readFile
 const staged = (repo) => runGit(repo, ['diff', '--cached', '--name-only', '-z']).split('\0').filter(Boolean);
 
 const repoWith = (committedFiles) => {
-  const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-vscode-literal-'));
+  const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-vscode-literal-'));
   tempDirs.push(repo);
   runGit(repo, ['init', '-b', 'main']);
   runGit(repo, ['config', 'user.email', 'test@example.com']);

@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { hostMessage, location } from './hostMessage.fixture';
 import { beforeEach, describe, mock, test } from 'node:test';
-import { GitNetworkOperationRequestError } from '@openchamber/ui/lib/api/types';
-import type { GitNetworkOperationRequest } from '@openchamber/ui/lib/api/types';
+import { GitNetworkOperationRequestError } from '@ling/ui/lib/api/types';
+import type { GitNetworkOperationRequest } from '@ling/ui/lib/api/types';
 
 const listeners = new EventTarget();
 const messages: Array<{ id: string; type: string; payload?: unknown }> = [];
@@ -249,7 +249,7 @@ describe('createVSCodeGitAPI author profiles and remotes', () => {
 describe('createVSCodeGitAPI repository check', () => {
   test("turns the extension's GIT_REPOSITORY_UNREADABLE into the shared error with Git's message", async () => {
     messages.length = 0;
-    const { GitRepositoryUnreadableError } = await import('@openchamber/ui/lib/gitRepositoryUnreadable');
+    const { GitRepositoryUnreadableError } = await import('@ling/ui/lib/gitRepositoryUnreadable');
     const git = createVSCodeGitAPI();
     const checking = git.checkIsGitRepository('/repo');
     const request = await nextMessage();

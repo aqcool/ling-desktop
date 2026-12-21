@@ -118,7 +118,7 @@ const pickSetupKeys = (document: StoredDocument, keep: boolean) => (
 );
 
 export const createProjectSetupStore = (
-  projectsDir: string = path.join(os.homedir(), '.config', 'openchamber', 'projects'),
+  projectsDir: string = path.join(os.homedir(), '.config', 'ling', 'projects'),
 ): ProjectSetupStore => {
   const filePathFor = (projectId: string): string => path.join(projectsDir, `${projectConfigFileStemOf(sanitizeProjectId(projectId))}.json`);
   const storageIdOf = async (projectId: string): Promise<string> => {

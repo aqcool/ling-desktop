@@ -60,7 +60,7 @@ and gets the default; an explicit `false` is a choice and stays. The settings
 response always carries the resolved value, because the client keeps its own
 copy of the switch and has to follow the server's: without that a client that
 remembered the old default would show the switch off while the server indexed.
-The client's own default stays off, so a runtime with no OpenChamber server
+The client's own default stays off, so a runtime with no ling server
 (VS Code) offers no message search. Off means no index file is opened, no
 event is looked at, no backfill runs, the route answers 503, and the UI shows
 no message search (no Cmd+P group, Cmd+F left alone).
@@ -113,8 +113,8 @@ overlays before the file closes under them.
 - `runtime.ts` follows the setting, wires the indexer to the global event hub
   while on, answers queries, reports status (state, file size, progress) and
   deletes the file (while on, a fresh index starts at once: "rebuild").
-- `routes.ts` serves `GET /api/openchamber/message-search`,
-  `GET /api/openchamber/message-search/sessions`,
+- `routes.ts` serves `GET /api/ling/message-search`,
+  `GET /api/ling/message-search/sessions`,
   `GET .../message-search/status` and `DELETE .../message-search/index`.
 
 ### Why prepared statements are cached per SQL string
@@ -263,7 +263,7 @@ is then extended to whole words at both edges.
 
 ## HTTP
 
-`GET /api/openchamber/message-search` takes `q` (every word must occur, each
+`GET /api/ling/message-search` takes `q` (every word must occur, each
 three characters or more), `session` (only this session), repeatable
 `directory`, `role` (`user`, `assistant` or `reasoning`), `lifecycle`
 (`active`, `archived` or `all`), `reasoning=0` (leave reasoning hits out while

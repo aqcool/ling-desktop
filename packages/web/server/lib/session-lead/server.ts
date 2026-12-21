@@ -6,8 +6,8 @@ import { createPublications } from './publication.js';
 import { createLeadBriefEntry } from './brief-entry.js';
 import { createLeadBriefStore } from './brief-store.js';
 import { createLeadHandover } from './handover.js';
-import { createOpenCodeClient } from '../openchamber-sessions/opencode-client.js';
-import { dropInheritedReportRule, inheritedFromParentPatch } from '../openchamber-sessions/fork-inheritance.js';
+import { createOpenCodeClient } from '../ling-sessions/opencode-client.js';
+import { dropInheritedReportRule, inheritedFromParentPatch } from '../ling-sessions/fork-inheritance.js';
 import { readLead, type LeadDigest } from './metadata.js';
 import { createDirections } from './directions.js';
 import { createRoster } from './roster.js';
@@ -26,11 +26,11 @@ import type { TranslatedEvent } from '../event-stream/translate-v2.js';
 import type { DispatchResultMessage } from '../dispatch-results/message.js';
 import type { GlobalStreamStatus } from '../event-stream/global-hub.js';
 import type { Application, ExpressFactory, Request } from '../shared/http-contracts.js';
-import { isSessionNotFound, type SessionMetadata } from '../openchamber-sessions/session-metadata-store.js';
+import { isSessionNotFound, type SessionMetadata } from '../ling-sessions/session-metadata-store.js';
 import type { LeadActionDependencies } from './actions.js';
 import type { createLeadHandover as LeadHandoverFactory } from './handover.js';
 import type { SessionLeadRuntimeOptions } from './runtime.js';
-import type { createOpenChamberControlService } from '../openchamber-control/service.js';
+import type { createLingControlService } from '../ling-control/service.js';
 
 const childrenSchema = z.object({
   sessions: z.array(z.object({ id: z.string(), title: z.string().optional(), status: z.object({ type: z.string() }).optional() })),
@@ -46,15 +46,15 @@ interface SessionLeadServerOptions extends OverviewSources, TeamSources, TeamSta
   hide: (id: string) => void;
   complete: () => boolean;
   syncKnowledge: (id: string, directory: string) => Promise<boolean>;
-  broadcast?: (event: { type: 'openchamber:lead-overview-changed' | 'openchamber:lead-brief-changed'; properties: { sessionId: string } }) => void;
+  broadcast?: (event: { type: 'ling:lead-overview-changed' | 'ling:lead-brief-changed'; properties: { sessionId: string } }) => void;
   dataDir: string;
   readSessionMetadata: (sessionId: string, options: { directory: string }) => Promise<SessionMetadata | null | undefined>;
   updateMetadata: LeadActionDependencies['updateMetadata'];
   hasAvailableIcon: LeadActionDependencies['hasAvailableIcon'];
-  readPool: LeadActionDependencies['readPool'];
+  readSquad: LeadActionDependencies['readSquad'];
   resolveSessionDirectory: (sessionId: string) => Promise<string | null>;
   syncBriefEntry: (sessionId: string, directory: string, brief: string) => Promise<boolean>;
-  executeControl: ReturnType<typeof createOpenChamberControlService>['execute'];
+  executeControl: ReturnType<typeof createLingControlService>['execute'];
   readWorkflowSettings: () => Promise<WorkflowApprovalSettings | null>;
   readInstanceSettings: () => Promise<{ leadsAutoCompact?: unknown }>;
   readOverviewLocale?: () => Promise<OverviewLocale | undefined>;
@@ -64,8 +64,8 @@ interface SessionLeadServerOptions extends OverviewSources, TeamSources, TeamSta
 }
 
 export const createSessionLeadServer = ({
-  hide, readPool, readWaits, readPoolStatus, hasLeads = () => true,
-  indexed, ready, isQuiet, listPools, readWatch, syncKnowledge, pendingRequests, broadcast, entries, complete, executing,
+  hide, readSquad, readWaits, readSquadStatus, hasLeads = () => true,
+  indexed, ready, isQuiet, listSquads, readWatch, syncKnowledge, pendingRequests, broadcast, entries, complete, executing,
   dataDir,
   readSessionMetadata,
   updateMetadata,
@@ -93,8 +93,8 @@ export const createSessionLeadServer = ({
   const journal = createLeadJournal(dataDir, createError);
   const publications = createPublications(journal, openCode, resolveSessionDirectory, updateMetadata);
   const reviews = createReviewSessions({ buildOpenCodeUrl, getOpenCodeAuthHeaders, hide });
-  const overviewChanged = (sessionId: string) => broadcast?.({ type: 'openchamber:lead-overview-changed', properties: { sessionId } });
-  const directions = createDirections({ journal, entries, complete, listPools, createError });
+  const overviewChanged = (sessionId: string) => broadcast?.({ type: 'ling:lead-overview-changed', properties: { sessionId } });
+  const directions = createDirections({ journal, entries, complete, listSquads, createError });
   const roster = createRoster(journal, overviewChanged, { member: directions.member, activity: directions.activity, reset: directions.reset });
   const eligible = (id: string) => indexed(id)?.leadDirectory != null;
   const isLead = async (id: string) => {
@@ -124,7 +124,7 @@ export const createSessionLeadServer = ({
     return resolved.language;
   };
   const overviewOptions: Parameters<typeof createLeadOverview>[0] = {
-    journal, listPools, readWatch, eligible, readDirections: directions.read,
+    journal, listSquads, readWatch, eligible, readDirections: directions.read,
     identity: (id) => {
       const entry = indexed(id);
       return entry ? JSON.stringify([entry.created, entry.leadDirectory]) : undefined;
@@ -148,7 +148,7 @@ export const createSessionLeadServer = ({
     notify: async (sessionID, directory, reviewId, signal) => {
       await openCode(directory).session.synthetic({
       sessionID, id: reviewId, delivery: 'steer', resume: true,
-      metadata: { source: 'openchamber-strategy', reviewId },
+      metadata: { source: 'ling-strategy', reviewId },
       text: 'Your private context has a suggestion about the approach. Use it only if it helps the original goal. No report or reply is expected.',
       }, { signal: AbortSignal.any([signal, AbortSignal.timeout(15_000)]) });
     },
@@ -210,7 +210,7 @@ export const createSessionLeadServer = ({
     createError,
   });
 
-  const answerMetadata = z.object({ openchamberLeadAnswer: replySchema });
+  const answerMetadata = z.object({ lingLeadAnswer: replySchema });
   const queued = z.object({ type: z.literal('synthetic'), payload: z.object({ metadata: answerMetadata }) });
   const delivered = z.object({ type: z.literal('synthetic'), id: z.string(), metadata: answerMetadata });
   const answerAdmitted = async (sessionID: string, directory: string, messageID: string, stop?: AbortSignal) => {
@@ -221,13 +221,13 @@ export const createSessionLeadServer = ({
     signal.throwIfAborted();
     const item = inbox.find((entry) => entry.id === messageID);
     if (item) {
-      const reply = queued.safeParse(item).data?.payload.metadata.openchamberLeadAnswer;
+      const reply = queued.safeParse(item).data?.payload.metadata.lingLeadAnswer;
       return !!reply && journal.matches(sessionID, messageID, reply);
     }
     try {
       const message = delivered.safeParse(await client.session.message.get({ sessionID, messageID }, { signal })).data;
       signal.throwIfAborted();
-      return message?.id === messageID && journal.matches(sessionID, messageID, message.metadata.openchamberLeadAnswer);
+      return message?.id === messageID && journal.matches(sessionID, messageID, message.metadata.lingLeadAnswer);
     } catch (error) {
       if (z.object({ _tag: z.literal('MessageNotFoundError') }).safeParse(error).success) return false;
       throw error;
@@ -285,22 +285,22 @@ export const createSessionLeadServer = ({
   const projection = (id: string, digest?: LeadDigest, before?: number, compact = false, directionId?: string, language: Language = DEFAULT_LANGUAGE) => {
     if (!complete() || !roster.hasSnapshot()) waitingForIndex.add(id);
     if (directionId) {
-      const pools = overview.poolInput(id).pools;
-      const detail = directions.project(id, digest, pools, 0, roster.live(id), roster.known, team.continuing, team.background, { compact: false, directionId });
+      const squads = overview.squadInput(id).squads;
+      const detail = directions.project(id, digest, squads, 0, roster.live(id), roster.known, team.continuing, team.background, { compact: false, directionId });
       return { direction: detail.directions[0] ?? null };
     }
     const snapshot = overview.overview(id, before, digest, language);
     return {
       ...snapshot, strategy: strategy.state(id),
-      ...directions.project(id, digest, snapshot.pools, snapshot.activeMs, roster.live(id), roster.known, team.continuing, team.background, { compact }),
+      ...directions.project(id, digest, snapshot.squads, snapshot.activeMs, roster.live(id), roster.known, team.continuing, team.background, { compact }),
     };
   };
   const actions = createLeadActions({
     directions, changedOverview: overviewChanged,
-    changedBrief: sessionId => broadcast?.({ type: 'openchamber:lead-brief-changed', properties: { sessionId } }),
+    changedBrief: sessionId => broadcast?.({ type: 'ling:lead-brief-changed', properties: { sessionId } }),
     answerAdmitted,
-    journal, readPool,
-    readTeam: createTeamStatus({ journal, directions, roster, steps, isHeld: team.isHeld, complete, readWaits, readPoolStatus }),
+    journal, readSquad,
+    readTeam: createTeamStatus({ journal, directions, roster, steps, isHeld: team.isHeld, complete, readWaits, readSquadStatus }),
     overview: async (id, digest, before, compact, directionId, locale) => projection(id, digest, before, compact, directionId,
       directionId ? DEFAULT_LANGUAGE : await overviewLanguage(locale)),
     refreshOverview: async (id, directory, digest, compact, locale) => {
@@ -339,13 +339,13 @@ export const createSessionLeadServer = ({
   };
 
   const registerRoutes = (app: Application, express: Pick<ExpressFactory, 'json'>, authorize: (req: Pick<Request, 'socket' | 'headers'>) => boolean) => {
-    app.post('/api/openchamber/agent-tool/lead-review', express.json({ limit: '32kb' }), (req, res) => {
+    app.post('/api/ling/agent-tool/lead-review', express.json({ limit: '32kb' }), (req, res) => {
       if (!authorize(req)) return res.sendStatus(401);
       const args = reviewCallback.safeParse(req.body).data;
       const answer = args && reviews.handle(args);
       return answer ? res.json(answer) : res.sendStatus(403);
     });
-    app.post<{ sessionID?: unknown }>('/api/openchamber/agent-tool/lead-compaction', express.json({ limit: '16kb' }), async (req, res) => {
+    app.post<{ sessionID?: unknown }>('/api/ling/agent-tool/lead-compaction', express.json({ limit: '16kb' }), async (req, res) => {
       if (!authorize(req)) return res.status(401).json({ error: 'Unauthorized' });
       const sessionID = asNonEmptyString(req.body?.sessionID);
       if (!sessionID) return res.json({ summary: null });
@@ -378,8 +378,8 @@ export const createSessionLeadServer = ({
       if (owner) roster.workflow(owner, run, identity);
     }),
     readBriefForEntry: async (id: string) => strategy.withAdvice(id, await briefEntry.forEntry(id)),
-    poolChanged: (owner: string, pool?: Parameters<typeof team.poolChanged>[1]) => safely(() => {
-      const lead = team.poolChanged(owner, pool);
+    squadChanged: (owner: string, squad?: Parameters<typeof team.squadChanged>[1]) => safely(() => {
+      const lead = team.squadChanged(owner, squad);
       if (lead) overviewChanged(lead);
     }),
     recordReport: (owner: string, id: string, message: DispatchResultMessage) => safely(() => {

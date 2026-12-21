@@ -5,8 +5,8 @@ import type { EnterprisePolicy } from '../enterprise-mode.js';
 import { jsonObjectSchema } from '../routing/safety-action.js';
 import type { Application, ExpressFactory, Request } from '../shared/http-contracts.js';
 
-const PLUGIN_ID = 'openchamber-permission-hook';
-const ROUTE = '/api/openchamber/permission-evaluate';
+const PLUGIN_ID = 'ling-permission-hook';
+const ROUTE = '/api/ling/permission-evaluate';
 const HOOK_TIMEOUT_MS = 6000;
 
 const PLUGIN_PACKAGE_JSON = `${JSON.stringify({
@@ -72,7 +72,7 @@ const permissionModeOf = async (ctx, sessionID) => {
     const info = response?.data ?? response
     const mode = info?.metadata?.permissions?.mode
     if (PERMISSION_MODES.has(mode)) return mode
-    const linked = info?.metadata?.openchamber?.parentID
+    const linked = info?.metadata?.ling?.parentID
     current = typeof info?.parentID === "string" ? info.parentID : typeof linked === "string" ? linked : null
   }
   return null
@@ -123,8 +123,8 @@ export const createPermissionHookSetupCode = ({ callbackExpr, isActiveExpr = 'tr
 
 const pluginSource = (limitFiles: readonly string[]) => `${createPermissionHookPluginHelpers(limitFiles)}
 const permissionCallback = () => {
-  const base = process.env.OPENCHAMBER_AGENT_TOOL_URL
-  const token = process.env.OPENCHAMBER_AGENT_TOOL_TOKEN
+  const base = process.env.LING_AGENT_TOOL_URL
+  const token = process.env.LING_AGENT_TOOL_TOKEN
   if (!base || !token || !URL.canParse(base)) return null
   return { url: new URL(PERMISSION_EVALUATE_ROUTE, base).href, token }
 }

@@ -87,7 +87,7 @@ export function ConnectComputerDialog({ clientAuth, options, startWithPhone, onC
   const lanHint = (() => {
     if (!options || options.lanUrl || (isDesktopShell() && !isDesktopLocalOriginActive())) return t('settings.remoteInstances.clientAuth.addDevice.transport.lanHint');
     if (!isDesktopShell()) return t('settings.remoteInstances.clientAuth.addDevice.transport.lanUnavailableServerHint');
-    if (lanBlocked) return t('settings.openchamber.desktopNetwork.field.enterpriseBlocked');
+    if (lanBlocked) return t('settings.ling.desktopNetwork.field.enterpriseBlocked');
     return (
       <>
         {t('settings.remoteInstances.clientAuth.addDevice.transport.lanNeedsDesktopAccess')}{' '}

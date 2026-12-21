@@ -5,7 +5,7 @@ import { accountFailureMessage } from '@/components/sections/account/accountFail
 import { machineConnectProblemText } from '@/components/sections/account/machineConnectProblem';
 import { AccountPage } from '@/components/sections/account/AccountPage';
 import { PhoneDeviceRequests } from '@/components/sections/account/storage/PhoneDeviceRequests';
-import { DeviceFlowCode } from '@/components/sections/openchamber/DeviceFlowCode';
+import { DeviceFlowCode } from '@/components/sections/ling/DeviceFlowCode';
 import { MobileSheetRow, MobileSheetSection } from '@/components/ui/MobileSheetList';
 import { useAccountMachineConnect, type MachineConnectState } from '@/hooks/useAccountMachineConnect';
 import { useAccountMachineLists } from '@/hooks/useAccountMachines';
@@ -17,7 +17,7 @@ import type { AccountSummary } from '@/lib/account/status';
 import { MobileFullscreenSurface } from './MobileFullscreenSurface';
 import { useI18n } from '@/lib/i18n';
 import { openExternalUrl } from '@/lib/url';
-import { accountActions, useOpenChamberAccountStore } from '@/stores/useOpenChamberAccountStore';
+import { accountActions, useLingAccountStore } from '@/stores/useLingAccountStore';
 import { isListedAccountMachine, phoneMachineRows, type PhoneConnectTarget, type PhoneMachineRow } from './mobileHubMachine';
 
 type T = ReturnType<typeof useI18n>['t'];
@@ -40,7 +40,7 @@ const rowHint = (t: T, row: PhoneMachineRow, own: MachineConnectState) => {
 
 const MobileAccountSignIn: React.FC = () => {
   const { t } = useI18n();
-  const status = useOpenChamberAccountStore((state) => state.status);
+  const status = useLingAccountStore((state) => state.status);
   const [busy, setBusy] = React.useState(false);
   const [failure, setFailure] = React.useState<string | null>(null);
   const waiting = status?.available && status.signIn?.state === 'waiting' ? status.signIn : null;
@@ -93,7 +93,7 @@ export const MobileMachines: React.FC<{
   useAccountStatusOnMount();
   const sectionRef = React.useRef<HTMLDivElement | null>(null);
   useWelcomeAccountLinks(welcome, sectionRef);
-  const status = useOpenChamberAccountStore((state) => state.status);
+  const status = useLingAccountStore((state) => state.status);
   const accounts = status?.available ? status.accounts : NO_ACCOUNTS;
   const accountIds = React.useMemo(() => accounts.map((account) => account.id), [accounts]);
   const { lists, reload } = useAccountMachineLists(accountIds);

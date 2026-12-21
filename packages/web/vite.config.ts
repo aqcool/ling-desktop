@@ -10,11 +10,11 @@ import { SHARE_DOCUMENT_FILE, shareDocumentPlugin } from './vite-share-document'
 import { localeSlicesPlugins } from './vite-locale-slices';
 import { oneByteChunksPlugin } from './vite-one-byte-chunks';
 import { preloadAppGraph } from './vite-preload-app-graph';
-import { PRODUCTION_ACCOUNT_API_URL, resolveAccountApiUrl, resolveAccountRelayUrl } from './server/lib/openchamber-account/endpoint';
+import { PRODUCTION_ACCOUNT_API_URL, resolveAccountApiUrl, resolveAccountRelayUrl } from './server/lib/ling-account/endpoint';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const packageJson = JSON.parse(readFileSync(path.resolve(__dirname, 'package.json'), 'utf-8'));
-const pwaDevEnabled = process.env.OPENCHAMBER_DISABLE_PWA_DEV !== '1';
+const pwaDevEnabled = process.env.LING_DISABLE_PWA_DEV !== '1';
 const reactScanToggle = (process.env.VITE_ENABLE_REACT_SCAN ?? '').toLowerCase();
 const enableReactScan = reactScanToggle === '1' || reactScanToggle === 'true' || reactScanToggle === 'on' || reactScanToggle === 'yes';
 const themeDirectory = path.resolve(__dirname, '../ui/src/lib/theme/themes');
@@ -24,15 +24,15 @@ const accountRelayUrl = accountApiUrl && resolveAccountRelayUrl(accountApiUrl, p
 const reactBabel = { plugins: ['babel-plugin-react-compiler'] };
 
 const aliases = [
-  { find: '@openchamber/sdk/schemas', replacement: path.resolve(__dirname, '../sdk/src/schemas.ts') },
-  { find: '@openchamber/sdk', replacement: path.resolve(__dirname, '../sdk/src/index.ts') },
-  { find: '@openchamber/ui', replacement: path.resolve(__dirname, '../ui/src') },
+  { find: '@ling/sdk/schemas', replacement: path.resolve(__dirname, '../sdk/src/schemas.ts') },
+  { find: '@ling/sdk', replacement: path.resolve(__dirname, '../sdk/src/index.ts') },
+  { find: '@ling/ui', replacement: path.resolve(__dirname, '../ui/src') },
   { find: '@web', replacement: path.resolve(__dirname, './src') },
   { find: '@', replacement: path.resolve(__dirname, '../ui/src') },
 ];
 
 const themeJsonHmrPlugin = () => ({
-  name: 'openchamber-theme-json-hmr',
+  name: 'ling-theme-json-hmr',
   handleHotUpdate({ file, server }: { file: string; server: { ws: { send: (payload: unknown) => void } } }) {
     if (!file.startsWith(`${themeDirectory}${path.sep}`) || path.extname(file) !== '.json') {
       return;
@@ -41,7 +41,7 @@ const themeJsonHmrPlugin = () => ({
     try {
       server.ws.send({
         type: 'custom',
-        event: 'openchamber:theme-updated',
+        event: 'ling:theme-updated',
         data: JSON.parse(readFileSync(file, 'utf-8')),
       });
       return [];
@@ -53,10 +53,10 @@ const themeJsonHmrPlugin = () => ({
 
 export default defineConfig({
   root: path.resolve(__dirname, '.'),
-  cacheDir: process.env.OPENCHAMBER_VITE_CACHE_DIR || undefined,
+  cacheDir: process.env.LING_VITE_CACHE_DIR || undefined,
   plugins: [
     ...cacheReactBabel(react({ babel: reactBabel }), {
-      directory: path.join(os.homedir(), '.cache', 'openchamber', 'react-babel'),
+      directory: path.join(os.homedir(), '.cache', 'ling', 'react-babel'),
       root: realpathSync(path.resolve(__dirname, '../..')),
       setup: reactBabel,
     }),
@@ -87,7 +87,7 @@ export default defineConfig({
         path.resolve(__dirname, '../ui/src/components/chat/MarkdownRendererImpl.tsx'),
       ],
       document: 'index.html',
-      protocols: ['openchamber-ui:'],
+      protocols: ['ling-ui:'],
     }),
     shareDocumentPlugin({
       uiSource: path.resolve(__dirname, '../ui/src'),
@@ -123,9 +123,9 @@ export default defineConfig({
     'process.env': {},
     global: 'globalThis',
     __APP_VERSION__: JSON.stringify(packageJson.version),
-    'import.meta.env.OPENCHAMBER_ACCOUNT_API_URL': JSON.stringify(accountApiUrl ?? ''),
-    'import.meta.env.OPENCHAMBER_ACCOUNT_RELAY_URL': JSON.stringify(accountRelayUrl ?? ''),
-    'import.meta.env.OPENCHAMBER_ACCOUNT_PRODUCTION_API_URL': JSON.stringify(PRODUCTION_ACCOUNT_API_URL),
+    'import.meta.env.LING_ACCOUNT_API_URL': JSON.stringify(accountApiUrl ?? ''),
+    'import.meta.env.LING_ACCOUNT_RELAY_URL': JSON.stringify(accountRelayUrl ?? ''),
+    'import.meta.env.LING_ACCOUNT_PRODUCTION_API_URL': JSON.stringify(PRODUCTION_ACCOUNT_API_URL),
   },
   optimizeDeps: {
     include: ['@opencode/client'],
@@ -134,19 +134,19 @@ export default defineConfig({
     port: 5173,
     proxy: {
       '/auth': {
-        target: `http://127.0.0.1:${process.env.OPENCHAMBER_PORT || 3001}`,
+        target: `http://127.0.0.1:${process.env.LING_PORT || 3001}`,
         changeOrigin: true,
       },
       '/health': {
-        target: `http://127.0.0.1:${process.env.OPENCHAMBER_PORT || 3001}`,
+        target: `http://127.0.0.1:${process.env.LING_PORT || 3001}`,
         changeOrigin: true,
       },
       '/linear': {
-        target: `http://127.0.0.1:${process.env.OPENCHAMBER_PORT || 3001}`,
+        target: `http://127.0.0.1:${process.env.LING_PORT || 3001}`,
         changeOrigin: true,
       },
       '/api': {
-        target: `http://127.0.0.1:${process.env.OPENCHAMBER_PORT || 3001}`,
+        target: `http://127.0.0.1:${process.env.LING_PORT || 3001}`,
         changeOrigin: true,
         ws: true,
       },

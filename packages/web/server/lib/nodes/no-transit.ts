@@ -10,10 +10,10 @@ import type { HubCandidate } from '../upstreams/own-origin.js';
 import { isSpaceKey, isUnderNodesRoot, SESSION_ID_ROUTE } from './paths.js';
 
 const CLIENT_BEARER = /^Bearer\s+(oc_client_\S+)$/i;
-const OWN_STATE_ROUTES = new Set(['/api/session', '/api/event', '/api/global/event', '/api/openchamber/events', '/api/sessions/status']);
+const OWN_STATE_ROUTES = new Set(['/api/session', '/api/event', '/api/global/event', '/api/ling/events', '/api/sessions/status']);
 const SPACE_PREFIX = '/api/spaces/';
 const HUB_MEMORY = 256;
-const PENDING_UPGRADE_PATH = '/api/openchamber/nodes/socket-pending';
+const PENDING_UPGRADE_PATH = '/api/ling/nodes/socket-pending';
 
 export const NO_TRANSIT = { status: 400, code: 'no_transit', message: 'A hub may reach this machine\'s own sessions only, not another machine or a space through it.' };
 

@@ -166,15 +166,15 @@ test('tries a new contender after a clean exit leaves no registered process', as
 });
 
 test('enterprise policy refuses shared service startup before resolving the CLI', async () => {
-  const previous = process.env.OPENCHAMBER_ENTERPRISE_MODE;
-  process.env.OPENCHAMBER_ENTERPRISE_MODE = '1';
+  const previous = process.env.LING_ENTERPRISE_MODE;
+  process.env.LING_ENTERPRISE_MODE = '1';
   try {
     await assert.rejects(connectSharedOpenCodeService(
       new AbortController().signal,
       () => assert.fail('Enterprise mode must not launch a daemon'),
     ), /Enterprise mode can only connect/);
   } finally {
-    if (previous === undefined) delete process.env.OPENCHAMBER_ENTERPRISE_MODE;
-    else process.env.OPENCHAMBER_ENTERPRISE_MODE = previous;
+    if (previous === undefined) delete process.env.LING_ENTERPRISE_MODE;
+    else process.env.LING_ENTERPRISE_MODE = previous;
   }
 });

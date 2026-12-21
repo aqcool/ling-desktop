@@ -24,8 +24,8 @@ const EMPTY: Loads = { items: null, blobs: new Map(), failed: new Set(), tooLarg
 
 export function useGalleryImageLoads(items: readonly Loadable[] | null, current: number, open: boolean, neighbours: boolean): GalleryImageLoads {
     const [stored, setStored] = React.useState<Loads>(EMPTY);
-    const loads = stored.items === items ? stored : { ...EMPTY, items };
-    if (stored.items !== items) setStored(loads);
+    const loads = stored.items === items ? stored : EMPTY;
+    if (stored.items !== items) setStored({ ...EMPTY, items });
     const inFlightRef = React.useRef(new Map<number, AbortController>());
     const itemsRef = React.useRef(items);
     itemsRef.current = items;

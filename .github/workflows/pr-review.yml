@@ -25,8 +25,8 @@ jobs:
   gate:
     if: |
       github.event_name == 'pull_request_target' ||
-      (github.event_name == 'issue_comment' && github.event.issue.pull_request && github.event.comment.user.login != 'openchamber-bot[bot]' && (github.event.comment.body == '/oc-review' || startsWith(github.event.comment.body, '/oc-review ') || github.event.comment.body == '@openchamber-bot review' || startsWith(github.event.comment.body, '@openchamber-bot review '))) ||
-      (github.event_name == 'pull_request_review_comment' && github.event.comment.user.login != 'openchamber-bot[bot]' && (github.event.comment.body == '/oc-review' || startsWith(github.event.comment.body, '/oc-review ') || github.event.comment.body == '@openchamber-bot review' || startsWith(github.event.comment.body, '@openchamber-bot review ')))
+      (github.event_name == 'issue_comment' && github.event.issue.pull_request && github.event.comment.user.login != 'ling-bot[bot]' && (github.event.comment.body == '/oc-review' || startsWith(github.event.comment.body, '/oc-review ') || github.event.comment.body == '@ling-bot review' || startsWith(github.event.comment.body, '@ling-bot review '))) ||
+      (github.event_name == 'pull_request_review_comment' && github.event.comment.user.login != 'ling-bot[bot]' && (github.event.comment.body == '/oc-review' || startsWith(github.event.comment.body, '/oc-review ') || github.event.comment.body == '@ling-bot review' || startsWith(github.event.comment.body, '@ling-bot review ')))
     runs-on: ubuntu-latest
     # Read access for the in-house issue check.
     permissions:
@@ -98,7 +98,7 @@ jobs:
               const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number: pr.number, per_page: 100 });
               const metaOf = (item) => {
                 const match = /<!-- oc-review-meta (\{[^\n]+\}) -->/.exec(item.body ?? "");
-                if (item.user?.login !== "openchamber-bot[bot]" || !match) return null;
+                if (item.user?.login !== "ling-bot[bot]" || !match) return null;
                 try {
                   return JSON.parse(match[1]);
                 } catch {
@@ -262,7 +262,7 @@ jobs:
           fi
 
           last_review_at="$(gh api "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments" --paginate \
-            | jq -r '[.[] | select(.user.login == "openchamber-bot[bot]" and (.body | contains("<!-- oc-review-meta "))) | .created_at] | last // empty')"
+            | jq -r '[.[] | select(.user.login == "ling-bot[bot]" and (.body | contains("<!-- oc-review-meta "))) | .created_at] | last // empty')"
 
           if [ -z "$last_review_at" ]; then
             echo "skip=false" >> "$GITHUB_OUTPUT"
@@ -304,8 +304,8 @@ jobs:
             /oc-review|/oc-review\ *)
               focus="${first_line#/oc-review}"
               ;;
-            "@openchamber-bot review"|"@openchamber-bot review "*)
-              focus="${first_line#@openchamber-bot review}"
+            "@ling-bot review"|"@ling-bot review "*)
+              focus="${first_line#@ling-bot review}"
               ;;
             *)
               echo "Unsupported manual review command: $first_line" >&2
@@ -511,7 +511,7 @@ jobs:
           output="$RUNNER_TEMP/review.jsonl"
 
           set +e
-          timeout --signal=TERM --kill-after=30s "$REVIEW_TIMEOUT" opencode run --standalone --format json --agent pr-review-bot -m "$review_model" "A pull request in the OpenChamber repository needs one unified correctness, repository-guidance, contribution-quality, and evidence review. Its data is in .oc-context/.
+          timeout --signal=TERM --kill-after=30s "$REVIEW_TIMEOUT" opencode run --standalone --format json --agent pr-review-bot -m "$review_model" "A pull request in the Ling repository needs one unified correctness, repository-guidance, contribution-quality, and evidence review. Its data is in .oc-context/.
 
           This may be a repeated review request. Before writing a new review, inspect prior PR comments, bot comments, reviews, inline comments, and the commit timeline. Compare prior findings against commits pushed after those comments, then only repeat findings that still exist in the current diff/current file state.
 
@@ -626,10 +626,10 @@ jobs:
           review_json="$(gh api \
             "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments" \
             --paginate \
-            | jq -s --arg started_at "$REVIEW_STARTED_AT" '[.[][] | select(.created_at >= $started_at and .user.login == "openchamber-bot[bot]" and (.body | contains("<h3>Code Review Summary</h3>")) and (.body | contains("<!-- oc-review-meta ")))] | last // empty')"
+            | jq -s --arg started_at "$REVIEW_STARTED_AT" '[.[][] | select(.created_at >= $started_at and .user.login == "ling-bot[bot]" and (.body | contains("<h3>Code Review Summary</h3>")) and (.body | contains("<!-- oc-review-meta ")))] | last // empty')"
 
           if [ -z "$review_json" ]; then
-            fail_automation "Review completed without creating a new structured OpenChamber Bot PR comment."
+            fail_automation "Review completed without creating a new structured Ling Bot PR comment."
           fi
 
           if ! metadata="$(printf '%s' "$review_json" | jq -er '.body | capture("<!-- oc-review-meta (?<json>\\{[^\\n]+\\}) -->").json | fromjson')"; then
@@ -695,7 +695,7 @@ jobs:
           fi
 
           {
-            echo "### OpenChamber review verdict"
+            echo "### Ling review verdict"
             echo
             echo "- HEAD: \`$REVIEW_HEAD_SHA\`"
             echo "- Verdict: \`$verdict\`"

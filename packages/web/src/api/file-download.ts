@@ -4,25 +4,25 @@ import type {
   FileDownloadTransfer,
   FileReadOptions,
   FilesAPI,
-} from '@openchamber/ui/lib/api/types';
+} from '@ling/ui/lib/api/types';
 import {
   FilesystemError,
   type FilesystemErrorReason,
-} from '@openchamber/ui/lib/api/files-errors';
+} from '@ling/ui/lib/api/files-errors';
 import {
   getDesktopFileDownloadBridge,
   type DesktopFileDownloadErrorCode,
-} from '@openchamber/ui/lib/desktopFileDownload';
-import { locationOf } from '@openchamber/ui/lib/locations/location';
-import { isRelayModeActive } from '@openchamber/ui/lib/relay/runtime-tunnel';
+} from '@ling/ui/lib/desktopFileDownload';
+import { locationOf } from '@ling/ui/lib/locations/location';
+import { isRelayModeActive } from '@ling/ui/lib/relay/runtime-tunnel';
 import {
   getRuntimeBearerTokenSync,
   getRuntimeExtraHeadersSync,
   refreshRuntimeUrlAuthToken,
-} from '@openchamber/ui/lib/runtime-auth';
-import { runtimeFetch } from '@openchamber/ui/lib/runtime-fetch';
-import { captureRuntimeInstance, getRuntimeApiBaseUrl } from '@openchamber/ui/lib/runtime-switch';
-import type { RuntimeUrlResolver } from '@openchamber/ui/lib/runtime-url';
+} from '@ling/ui/lib/runtime-auth';
+import { runtimeFetch } from '@ling/ui/lib/runtime-fetch';
+import { captureRuntimeInstance, getRuntimeApiBaseUrl } from '@ling/ui/lib/runtime-switch';
+import type { RuntimeUrlResolver } from '@ling/ui/lib/runtime-url';
 
 const DOWNLOAD_WRITE_CHUNK_BYTES = 512 * 1024;
 const MAX_WRITE_BATCH_BYTES = 2 * 1024 * 1024;

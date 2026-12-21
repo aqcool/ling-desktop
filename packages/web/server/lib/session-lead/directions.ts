@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { assignmentHistory } from './assignments.js';
 import type { trackBackground } from './background.js';
 import { trackSchema, type LeadDigest, type TrackChange, type DigestChanges } from './metadata.js';
-import { evidenceSchema, type LeadPool } from './overview.js';
+import { evidenceSchema, type LeadSquad } from './overview.js';
 import type { AgentStanding } from '../dispatch-results/team-standing.js';
 import { OPERATOR_CHILD_KIND } from '../session-lineage.js';
 import { directionEvidence } from './direction-evidence.js';
@@ -13,7 +13,7 @@ import type { Delegations } from '../nodes/delegations.js';
 
 const direction = trackSchema.extend({
   closedAt: z.number().nullable(), updatedAt: z.number(), results: z.array(z.string()),
-  sessionIds: z.array(z.string()), poolIds: z.array(z.string()),
+  sessionIds: z.array(z.string()), squadIds: z.array(z.string()),
 });
 type Direction = z.infer<typeof direction>;
 interface Stats {
@@ -33,7 +33,7 @@ interface CompactRow {
 type Worker = {
   born?: number | null | undefined; idle?: number | undefined;
   sessionId: string; title: string | null; machine: string | null; parent: string;
-  pool: string | null; tokens?: number | undefined; cost?: number | undefined;
+  squad: string | null; tokens?: number | undefined; cost?: number | undefined;
   cacheReadTokens?: number | undefined;
   model?: string | undefined;
   settled?: boolean;
@@ -41,7 +41,7 @@ type Worker = {
 const worker = z.object({
   born: z.number().nullable(),
   member: z.string(), sessionId: z.string(), title: z.string().nullable(), machine: z.string().nullable(),
-  parent: z.string(), pool: z.string().nullable(),
+  parent: z.string(), squad: z.string().nullable(),
   settled: z.number().transform(Boolean), tokens: z.number().nullable().transform((n) => n ?? undefined),
   cost: z.number().nullable().transform((n) => n ?? undefined),
 });
@@ -57,16 +57,16 @@ const merge = (old: Direction | undefined, track: TrackChange, at: number): Dire
   assignmentIds: unique([...(old?.assignmentIds ?? []), ...track.assignmentIds ?? []]),
   reportIds: unique([...(old?.reportIds ?? []), ...track.reportIds ?? []]),
   sessionIds: unique([...(old?.sessionIds ?? []), ...links(track)]),
-  poolIds: unique([...(old?.poolIds ?? []), ...track.poolIds ?? []]),
+  squadIds: unique([...(old?.squadIds ?? []), ...track.squadIds ?? []]),
 });
 interface Options {
   journal: LeadJournal;
   entries: (owner: string) => Iterable<IndexedSession>;
   complete: () => boolean;
-  listPools: (owner: string) => readonly LeadPool[];
+  listSquads: (owner: string) => readonly LeadSquad[];
   createError: (message: string, status: number) => Error;
 }
-export function createDirections({ journal, entries, complete, listPools, createError }: Options) {
+export function createDirections({ journal, entries, complete, listSquads, createError }: Options) {
   const db = journal.database;
   const empty: ReturnType<Delegations['team']> = [];
   let delegated: Delegations['team'] = () => empty;
@@ -135,10 +135,10 @@ export function createDirections({ journal, entries, complete, listPools, create
       if (entry.parentID) attach(entry.id, {
         born: entry.created, idle: entry.idle,
         sessionId: entry.id, title: entry.title || null, machine: null, parent: entry.parentID,
-        pool: entry.poolId ?? null, tokens: entry.tokens, cacheReadTokens: entry.cacheReadTokens, cost: entry.cost, model: entry.model, settled: Boolean(entry.archived),
+        squad: entry.squadId ?? null, tokens: entry.tokens, cacheReadTokens: entry.cacheReadTokens, cost: entry.cost, model: entry.model, settled: Boolean(entry.archived),
       });
     }
-    for (const row of db().all('SELECT member,session AS sessionId,parent,machine,title,pool,settled,tokens,cost,born FROM lead_workers WHERE owner=?', [owner])) {
+    for (const row of db().all('SELECT member,session AS sessionId,parent,machine,title,squad,settled,tokens,cost,born FROM lead_workers WHERE owner=?', [owner])) {
       const member = worker.parse(row);
       attach(member.member, member);
     }
@@ -149,7 +149,7 @@ export function createDirections({ journal, entries, complete, listPools, create
       if (entry.closedAt) closedDelegations.add(key);
       else if (entry.parentSessionId === owner) members.set(key, entry.title ?? null);
       if (previous && entry.closedAt) previous.settled = true;
-      attach(key, { sessionId: entry.sessionId, parent: entry.parentSessionId, pool: null, title: entry.title ?? null,
+      attach(key, { sessionId: entry.sessionId, parent: entry.parentSessionId, squad: null, title: entry.title ?? null,
         machine: entry.nodeId, settled: entry.closedAt !== null });
     }
     const descend = (roots: Iterable<string>) => {
@@ -183,10 +183,10 @@ export function createDirections({ journal, entries, complete, listPools, create
       const owned = new Set([...inventory(owner).workers.values()].map((entry) => entry.sessionId));
       if (sessions.some((id) => !owned.has(id))) throw createError('Link only descendants of this lead. Check session.list and retry.', 409);
     }
-    const pools = changes.tracks.flatMap((track) => track.poolIds ?? []);
-    if (pools.length) {
-      const owned = new Set(listPools(owner).map((pool) => pool.poolId));
-      if (pools.some((id) => !owned.has(id))) throw createError('Link only pools owned by this lead', 409);
+    const squads = changes.tracks.flatMap((track) => track.squadIds ?? []);
+    if (squads.length) {
+      const owned = new Set(listSquads(owner).map((squad) => squad.squadId));
+      if (squads.some((id) => !owned.has(id))) throw createError('Link only squads owned by this lead', 409);
     }
   };
   const prepare = (owner: string, digest: LeadDigest | undefined) => {
@@ -208,19 +208,19 @@ export function createDirections({ journal, entries, complete, listPools, create
       const members = sessions.get(entry.sessionId) ?? [];
       members.push(key);
       sessions.set(entry.sessionId, members);
-      if (!entry.pool) continue;
-      const pool = roots.get(entry.pool) ?? [];
-      pool.push(key);
-      roots.set(entry.pool, pool);
+      if (!entry.squad) continue;
+      const squad = roots.get(entry.squad) ?? [];
+      squad.push(key);
+      roots.set(entry.squad, squad);
     }
     const membership = new Map(ordered.map(item => {
       const order = (a: string, b: string) => (positions.get(a) ?? 0) - (positions.get(b) ?? 0);
-      const pools = descend(item.poolIds.flatMap(id => roots.get(id) ?? []).sort(order));
+      const squads = descend(item.squadIds.flatMap(id => roots.get(id) ?? []).sort(order));
       const direct = item.sessionIds.flatMap(id => sessions.get(id) ?? []).sort(order);
-      dependencies.track(item.id, [...pools, ...direct]);
+      dependencies.track(item.id, [...squads, ...direct]);
       promptLinks.track(item.id, item.assignmentIds ?? []);
-      activityLinks.track(item.id, [...pools, ...item.poolIds.map(id => `pool:${id}`)]);
-      return [item.id, { pools, direct }];
+      activityLinks.track(item.id, [...squads, ...item.squadIds.map(id => `squad:${id}`)]);
+      return [item.id, { squads, direct }];
     }));
     const offsets = new Map(ordered.map((item, index) => [item.id, index]));
     return { workers, lead, ordered, records, membership, intervals, history, dependencies, activityLinks, dirty, changed, offsets, closedDelegations,
@@ -250,7 +250,7 @@ export function createDirections({ journal, entries, complete, listPools, create
     return { ...previous, activeAgents: active.size, activeMs: elapsed, gaps, coverage };
   };
   type Mode = { compact: boolean; directionId?: string | undefined };
-  const renderPage = (owner: string, state: Prepared, pools: LeadPool[], elapsed: number, live: ReadonlyMap<string, number>, known: (key: string) => boolean,
+  const renderPage = (owner: string, state: Prepared, squads: LeadSquad[], elapsed: number, live: ReadonlyMap<string, number>, known: (key: string) => boolean,
     continuing: ReadonlyMap<string, string> | undefined, background: ReturnType<typeof trackBackground> | undefined, mode: Mode,
     previous?: { rows: CompactRow[]; aggregate: Stats }) => {
     const { workers, lead, membership, history, dependencies, dirty, changed } = state;
@@ -281,9 +281,9 @@ export function createDirections({ journal, entries, complete, listPools, create
       const times = work?.times ?? [];
       const observed = work ? new Set(times.map(({ member }) => member.replace(/^job:/, ''))) : timed;
       const members = [...keys].flatMap((key) => workers.get(key) ?? []);
-      const linked = item ? pools.filter((pool) => item.poolIds.includes(pool.poolId)) : pools;
+      const linked = item ? squads.filter((squad) => item.squadIds.includes(squad.squadId)) : squads;
       const indexIncomplete = !complete();
-      const missingLinks = item ? item.poolIds.length - linked.length
+      const missingLinks = item ? item.squadIds.length - linked.length
         + item.sessionIds.filter((id) => !members.some((entry) => entry.sessionId === id)).length : 0;
       const incomplete = indexIncomplete || !lead || missingLinks > 0 || Boolean(item && !keys.size && !linked.length);
       const active = new Set<string>();
@@ -309,7 +309,7 @@ export function createDirections({ journal, entries, complete, listPools, create
       let activeMs = item ? 0 : elapsed;
       let end = 0;
       if (item) for (const interval of times) {
-        if (!keys.has(interval.member.replace(/^job:/, '')) && !item.poolIds.some((id) => interval.member === `pool:${id}`)) continue;
+        if (!keys.has(interval.member.replace(/^job:/, '')) && !item.squadIds.some((id) => interval.member === `squad:${id}`)) continue;
         const until = Math.min(interval.ended, item.closedAt ?? now);
         activeMs += Math.max(0, until - Math.max(interval.started, end));
         end = Math.max(end, until);
@@ -350,25 +350,25 @@ export function createDirections({ journal, entries, complete, listPools, create
         return [{ sessionId, title, machine, machineId, active: active.has(key), remoteWait,
           wait: wait && !machineId ? { since: wait.since, children: wait.children.filter((child) => !child.includes(':')) } : undefined }];
       });
-      return { stats, pools: linked, sessions };
+      return { stats, squads: linked, sessions };
     };
     const render = (item: Direction) => {
-      const poolKeys = membership.get(item.id)?.pools ?? new Set<string>();
-      const work = history(item, poolKeys, intervalsOf, live, now, continuing);
+      const squadKeys = membership.get(item.id)?.squads ?? new Set<string>();
+      const work = history(item, squadKeys, intervalsOf, live, now, continuing);
       dependencies.track(item.id, work.scoped.keys());
       state.promptLinks.track(item.id, work.reports.map(report => report.slice(report.lastIndexOf('/') + 1)));
       state.activityLinks.track(item.id, work.sensitive);
-      const details = scope(new Set([...poolKeys, ...work.scoped.keys()]), item, work);
+      const details = scope(new Set([...squadKeys, ...work.scoped.keys()]), item, work);
       const row = {
         id: item.id, title: item.title, goal: item.goal ?? null, line: item.line,
         state: item.closedAt === null ? 'active' : 'closed', closedAt: item.closedAt, updatedAt: item.updatedAt,
         results: item.results, ...details,
       };
       const remoteWait = [...work.waits.keys()].some(key => key.includes(':'));
-      return { row, advances: work.advances, expires: work.expires, remoteWait, selection: { id: item.id, citations: item.reportIds ?? [], reports: work.reports, members: poolKeys, pools: item.poolIds } };
+      return { row, advances: work.advances, expires: work.expires, remoteWait, selection: { id: item.id, citations: item.reportIds ?? [], reports: work.reports, members: squadKeys, squads: item.squadIds } };
     };
     const compactRow = (item: Direction) => {
-      const { row: { pools: _pools, sessions, ...row }, advances, expires } = render(item);
+      const { row: { squads: _squads, sessions, ...row }, advances, expires } = render(item);
       if (advances || expires < Infinity) state.ticking.set(item.id, { at: now, advances, expires });
       else state.ticking.delete(item.id);
       return { ...row, sessions: sessions.map(({ sessionId, title, machineId }) => ({ sessionId, title, machineId })) };
@@ -408,7 +408,7 @@ export function createDirections({ journal, entries, complete, listPools, create
     return { directions, stats: aggregate, memo: previous ? { ...previous, aggregate } : undefined, detail };
   };
   const cache = new Map<string, {
-    state: Prepared; revision: string; pools: string; lastRead: number; delegated: ReturnType<Delegations['team']>;
+    state: Prepared; revision: string; squads: string; lastRead: number; delegated: ReturnType<Delegations['team']>;
     memo: ReturnType<typeof renderPage>['memo'];
     detail?: NonNullable<ReturnType<typeof renderPage>['detail']> & { version: string };
   }>();
@@ -446,14 +446,14 @@ export function createDirections({ journal, entries, complete, listPools, create
   };
   const updateRemote = (owner: string, state: Prepared) => {
     if (!state.remote.size) return true;
-    const rows = db().all(`SELECT member,session AS sessionId,parent,machine,title,pool,settled,tokens,cost,born
+    const rows = db().all(`SELECT member,session AS sessionId,parent,machine,title,squad,settled,tokens,cost,born
       FROM lead_workers WHERE owner=? AND member IN (SELECT value FROM json_each(?))`, [owner, JSON.stringify([...state.remote])]);
     if (rows.length !== state.remote.size) return false;
     for (const row of rows) {
       const next = worker.parse(row);
       if (state.closedDelegations.has(next.member)) next.settled = true;
       const old = state.workers.get(next.member);
-      if (!old || old.parent !== next.parent || old.pool !== next.pool || old.born !== next.born) return false;
+      if (!old || old.parent !== next.parent || old.squad !== next.squad || old.born !== next.born) return false;
       state.workers.set(next.member, next);
       state.dependencies.invalidate(state.dirty, next.member);
     }
@@ -466,7 +466,7 @@ export function createDirections({ journal, entries, complete, listPools, create
       const worker = state.workers.get(entry.id);
       if (owner === entry.id) { state.lead = entry; state.usageDirty = true; }
       else if (!worker) continue;
-      else if (worker.born !== entry.created || worker.pool !== (entry.poolId ?? null)) { reset(owner); continue; }
+      else if (worker.born !== entry.created || worker.squad !== (entry.squadId ?? null)) { reset(owner); continue; }
       else {
         if (worker.tokens !== entry.tokens || worker.cacheReadTokens !== entry.cacheReadTokens || worker.cost !== entry.cost) state.usageDirty = true;
         worker.tokens = entry.tokens;
@@ -489,22 +489,22 @@ export function createDirections({ journal, entries, complete, listPools, create
       if ([before?.id, after?.id, before?.parentID, after?.parentID].some(key => key && (owner === key || state.workers.has(key)))) reset(owner);
     }
   };
-  const project = (owner: string, digest: LeadDigest | undefined, pools: LeadPool[], elapsed: number, live: ReadonlyMap<string, number>, known: (key: string) => boolean,
+  const project = (owner: string, digest: LeadDigest | undefined, squads: LeadSquad[], elapsed: number, live: ReadonlyMap<string, number>, known: (key: string) => boolean,
     continuing?: ReadonlyMap<string, string>, background?: ReturnType<typeof trackBackground>, mode: Mode = { compact: false }) => {
     if (!mode.compact && !mode.directionId) {
-      const { directions, stats } = renderPage(owner, prepare(owner, digest), pools, elapsed, live, known, continuing, background, mode);
+      const { directions, stats } = renderPage(owner, prepare(owner, digest), squads, elapsed, live, known, continuing, background, mode);
       return { directions, stats };
     }
     const key = revision(digest);
-    const poolKey = JSON.stringify(pools);
+    const squadKey = JSON.stringify(squads);
     const now = Date.now();
     let entry = cache.get(owner);
     const links = delegated();
     if (!entry || entry.revision !== key || entry.delegated !== links || now - entry.lastRead > 300_000 || !updateRemote(owner, entry.state)) {
-      entry = { revision: key, pools: poolKey, delegated: links, state: prepare(owner, digest), memo: undefined, lastRead: now };
-    } else if (entry.pools !== poolKey) {
-      for (const item of entry.state.ordered) if (item.poolIds.length) entry.state.dirty.add(item.id);
-      entry.pools = poolKey;
+      entry = { revision: key, squads: squadKey, delegated: links, state: prepare(owner, digest), memo: undefined, lastRead: now };
+    } else if (entry.squads !== squadKey) {
+      for (const item of entry.state.ordered) if (item.squadIds.length) entry.state.dirty.add(item.id);
+      entry.squads = squadKey;
       delete entry.detail;
     }
     cache.delete(owner);
@@ -521,7 +521,7 @@ export function createDirections({ journal, entries, complete, listPools, create
       const stats = { ...direction.stats, activeMs: direction.stats.activeMs + (advances ? now - at : 0) };
       return { directions: [{ ...direction, stats }], stats: { ...entry.memo.aggregate, activeMs: elapsed } };
     }
-    const { directions, stats, memo, detail } = renderPage(owner, state, pools, elapsed, live, known, continuing, background, mode, entry.memo);
+    const { directions, stats, memo, detail } = renderPage(owner, state, squads, elapsed, live, known, continuing, background, mode, entry.memo);
     if (detail && JSON.stringify(detail.direction).length <= 500_000) entry.detail = { ...detail, version };
     entry.memo = memo;
     entry.lastRead = now;

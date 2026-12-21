@@ -55,7 +55,7 @@ const readLinuxManagedEnvironment = async (pid: number, port: number, cwd: strin
 };
 
 const withLinuxRegistryLock = async <T>(directory: string, run: () => Promise<T>) => {
-  const address = `\0openchamber-managed-${createHash('sha256').update(directory).digest('hex')}`;
+  const address = `\0ling-managed-${createHash('sha256').update(directory).digest('hex')}`;
   const deadline = Date.now() + 60_000;
   const server = createServer(socket => socket.destroy());
   for (;;) {

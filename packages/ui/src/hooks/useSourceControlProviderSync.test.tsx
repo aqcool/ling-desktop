@@ -84,7 +84,7 @@ test('re-reads the provider list and its connected instances when the server ann
       auth: { methods: ['cli'], cliTransport: false, login: { kind: 'service', hint: 'Run acme login' } },
     })];
     instances = [...instances, { provider: 'ext-acme', instance: 'https://git.acme.test' }];
-    await act(async () => source.emit('openchamber:source-control-providers-changed'));
+    await act(async () => source.emit('ling:source-control-providers-changed'));
     expect(reads).toBe(2);
     expect(ids()).toEqual(['github', 'ext-acme']);
     expect(instanceReads).toBe(1);
@@ -107,18 +107,18 @@ test('re-reads the provider list and its connected instances when the server ann
     // A change made while the stream was down was never announced to this client.
     served = [githubLikeDescriptor()];
     instances = [{ provider: 'github', instance: 'https://github.com' }];
-    await act(async () => source.emit('openchamber:event-stream-ready', { connectionId: 'c-2' }));
+    await act(async () => source.emit('ling:event-stream-ready', { connectionId: 'c-2' }));
     expect(reads).toBe(3);
     expect(ids()).toEqual(['github']);
     expect(instanceReads).toBe(2);
     expect(instanceProviders()).toEqual(['github']);
 
-    await act(async () => source.emit('openchamber:browser-provider-reset', { guestId: 'g', guestName: 'G' }));
+    await act(async () => source.emit('ling:browser-provider-reset', { guestId: 'g', guestName: 'G' }));
     expect(reads).toBe(3);
     expect(instanceReads).toBe(2);
 
     await act(async () => root.unmount());
-    await act(async () => source.emit('openchamber:source-control-providers-changed'));
+    await act(async () => source.emit('ling:source-control-providers-changed'));
     expect(reads).toBe(3);
     expect(instanceReads).toBe(2);
   } finally {

@@ -2,7 +2,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 
-import { commitRequestSchema, fromBase64Url, readEnvelopeInfo, toBase64Url, type SyncItem } from '@openchamber/account-core';
+import { commitRequestSchema, fromBase64Url, readEnvelopeInfo, toBase64Url, type SyncItem } from '@ling/account-core';
 import { WebSocketServer, type WebSocket } from 'ws';
 
 export type FakeRow = {

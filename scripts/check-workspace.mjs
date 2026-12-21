@@ -8,7 +8,7 @@ import { resolveBunExecutable } from './lib/bun-executable.mjs';
 
 export function workspaceCheckArgs({ env, parallelism, args }) {
   const overridden = args.some((arg) => arg === '--threads' || arg.startsWith('--threads='));
-  const limit = env.OPENCHAMBER_FAST_GATE === '1' && parallelism > 6 && !overridden ? ['--threads', '6'] : [];
+  const limit = env.LING_FAST_GATE === '1' && parallelism > 6 && !overridden ? ['--threads', '6'] : [];
   return ['check', '-b', ...args, ...limit];
 }
 
@@ -90,7 +90,7 @@ if (import.meta.main) {
     env: process.env, parallelism: availableParallelism(), args: process.argv.slice(2),
   });
   const root = path.resolve('tsconfig.json');
-  const split = process.env.OPENCHAMBER_FAST_GATE === '1' && process.argv.length === 2;
+  const split = process.env.LING_FAST_GATE === '1' && process.argv.length === 2;
   const [code, signal] = await runWorkspace(resolveBunExecutable(), args, split ? workspaceGroups(root) : null, root);
   if (signal) process.kill(process.pid, signal);
   else process.exitCode = code;

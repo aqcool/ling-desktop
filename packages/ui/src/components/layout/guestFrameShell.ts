@@ -1,5 +1,5 @@
 import * as React from 'react';
-import type { GuestMessage, HostMessage } from '@openchamber/sdk';
+import type { GuestMessage, HostMessage } from '@ling/sdk';
 
 const attribute = (text: string) => text.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
 

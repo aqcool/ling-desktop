@@ -2,7 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
-export const SKILL_INSTALLATION_MARKER = '.openchamber-installed';
+export const SKILL_INSTALLATION_MARKER = '.ling-installed';
 const STAGED_DELETE = /^\.skill-deleted-[a-f0-9-]{36}-(.+)$/;
 
 export const readSkillInstallationId = (directory: string) => {

@@ -15,6 +15,8 @@ import {
 import type { GuestAttachItem } from '@/hooks/useGuestSurfaces';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useI18n } from '@/lib/i18n';
+import { isDesktopLocalOriginActive } from '@/lib/desktop';
+import { useUIStore } from '@/stores/useUIStore';
 import { cn } from '@/lib/utils';
 
 export type ComposerTrackerPicker = { provider: string; icon: IconName; label: string; open: () => void };
@@ -120,6 +122,12 @@ export const ComposerAttachmentControls = React.memo(function ComposerAttachment
                                 <ProviderIcon descriptor={repositoryDescriptor}/>
                                 {t(`chat.chatInput.actions.linkRepositoryItem.${repositoryDescriptor.terminology.changeRequest}`, { provider: repositoryDescriptor.label })}
                             </DropdownMenuItem>
+                            {isDesktopLocalOriginActive() && (
+                                <DropdownMenuItem onSelect={() => useUIStore.getState().openSettingsAt('general', 'general.computer')}>
+                                    <Icon name="computer" />
+                                    {t('settings.computer.title')}
+                                </DropdownMenuItem>
+                            )}
                             {trackerPickers?.map((picker) => (
                                 <DropdownMenuItem
                                     key={picker.provider}

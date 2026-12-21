@@ -15,7 +15,7 @@ function cardinal(value: number): string {
 
 const letters = 'エー ビー シー ディー イー エフ ジー エイチ アイ ジェー ケー エル エム エヌ オー ピー キュー アール エス ティー ユー ブイ ダブリュー エックス ワイ ゼット'.split(' ');
 const names = new Map([
-    ['Speaker', 'スピーカー'], ['HolosTTS', 'ホロスティーティーエス'], ['OpenChamber', 'オープンチェンバー'],
+    ['Speaker', 'スピーカー'], ['HolosTTS', 'ホロスティーティーエス'], ['Ling', 'オープンチェンバー'],
     ['OpenCode', 'オープンコード'], ['OpenAI', 'オープンエーアイ'], ['ONNX', 'オニキス'],
     ['Piper', 'パイパー'], ['Parakeet', 'パラキート'], ['GitHub', 'ギットハブ'],
     ['iOS', 'アイオーエス'], ['Android', 'アンドロイド'], ['macOS', 'マックオーエス'],

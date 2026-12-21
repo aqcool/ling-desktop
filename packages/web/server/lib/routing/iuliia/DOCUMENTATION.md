@@ -42,7 +42,7 @@ The model answers eight numbers: the first is the logit of "ask the user", the o
 
 ### Why the runtime comes with the model and not with the app
 
-`onnxruntime-node` is downloaded into the model folder together with the model, when a person turns the model on. Packaged with the desktop app it added 86 MB to the macOS installer for every user, most of whom never turn the model on. As a dependency of `@openchamber/web` it unpacks binaries for every platform (295 MB) into every npm and Docker install, and on Linux x64 its install script downloads GPU libraries from NuGet, so a failed download fails the whole install. Taken from the model folder it costs nothing to anyone who does not use the model, and the model can be offered in every install, not only the desktop app.
+`onnxruntime-node` is downloaded into the model folder together with the model, when a person turns the model on. Packaged with the desktop app it added 86 MB to the macOS installer for every user, most of whom never turn the model on. As a dependency of `@ling/web` it unpacks binaries for every platform (295 MB) into every npm and Docker install, and on Linux x64 its install script downloads GPU libraries from NuGet, so a failed download fails the whole install. Taken from the model folder it costs nothing to anyone who does not use the model, and the model can be offered in every install, not only the desktop app.
 
 The signed macOS app loads it from outside the app bundle: the app's hardened runtime has the `disable-library-validation` entitlement. Here `onnxruntime-common` is a development dependency, for its types only.
 
@@ -68,7 +68,7 @@ The runtime is loaded by path from a folder the app downloaded, so nothing types
 
 ## Checking it
 
-`parity.test.js` is the comparison with the lab. `parity.fixture.json` holds permission events recorded live from OpenCode's `permission.evaluate` hook together with the tool calls they came from, and for each the text, the token ids, the score and the kind the lab's own Python code and its unsplit export give for that tool call. The test takes each event through `safetyActionFor`, the text, the tokenizer and the split model, in this process and through the helper, and expects the same text and ids and a score within 0.0001. It needs the model files, so it runs only with `OPENCHAMBER_IULIIA_MODEL_DIR` set to a model folder and is skipped otherwise. The other tests need no model.
+`parity.test.js` is the comparison with the lab. `parity.fixture.json` holds permission events recorded live from OpenCode's `permission.evaluate` hook together with the tool calls they came from, and for each the text, the token ids, the score and the kind the lab's own Python code and its unsplit export give for that tool call. The test takes each event through `safetyActionFor`, the text, the tokenizer and the split model, in this process and through the helper, and expects the same text and ids and a score within 0.0001. It needs the model files, so it runs only with `LING_IULIIA_MODEL_DIR` set to a model folder and is skipped otherwise. The other tests need no model.
 
 The lab's scores were computed on an arm64 Mac, and the test compares scores only on arm64. Text and token ids are compared everywhere, and so is the helper's answer against the same model run in the test's own process.
 

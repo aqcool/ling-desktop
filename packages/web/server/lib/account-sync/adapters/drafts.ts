@@ -1,6 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { logicalKey, logicalKeyComponents, type JsonObject } from '@openchamber/account-core';
+import { logicalKey, logicalKeyComponents, type JsonObject } from '@ling/account-core';
 import { z } from 'zod';
 import {
   draftAttachmentNoteSchema, draftDataAttachmentSchema, draftStorageIdSchema, findDraftAttachment, storedDraftSchema, type StoredDraft,

@@ -32,7 +32,7 @@ export const RecoveryKitPanel: React.FC<{
     const text = t('settings.account.storage.kit.fileText', { email, date: new Date().toLocaleDateString(locale), kit });
     const link = document.createElement('a');
     link.href = `data:text/plain;charset=utf-8,${encodeURIComponent(text)}`;
-    link.download = 'openchamber-recovery-kit.txt';
+    link.download = 'ling-recovery-kit.txt';
     link.click();
   };
 

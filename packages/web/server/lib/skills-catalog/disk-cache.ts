@@ -14,9 +14,9 @@ export const isPersistedCacheEntry = (value: unknown): value is PersistedCacheEn
     && 'expiresAt' in value && typeof value.expiresAt === 'number'
     && 'value' in value && value.value !== null && typeof value.value === 'object';
 
-const resolveDataDir = () => (process.env.OPENCHAMBER_DATA_DIR
-  ? path.resolve(process.env.OPENCHAMBER_DATA_DIR)
-  : path.join(os.homedir(), '.config', 'openchamber'));
+const resolveDataDir = () => (process.env.LING_DATA_DIR
+  ? path.resolve(process.env.LING_DATA_DIR)
+  : path.join(os.homedir(), '.config', 'ling'));
 
 const isDiskCache = (value: JsonValue): value is Record<string, JsonValue> =>
   Boolean(value && typeof value === 'object' && !Array.isArray(value));

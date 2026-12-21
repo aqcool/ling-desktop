@@ -1,5 +1,5 @@
 import { phoneAccountApiUrl } from './phoneAccountSwitch';
-import { checkRoutes, connectReadiness, type DeviceKeyAccess } from '@openchamber/account-core';
+import { checkRoutes, connectReadiness, type DeviceKeyAccess } from '@ling/account-core';
 import { z } from 'zod';
 
 import { KEYCHAIN_ACCESS_WHEN_UNLOCKED, MOBILE_SECURE_STORAGE_PREFIX, nativeSecure } from '@/apps/mobileSecureStorage';
@@ -17,13 +17,13 @@ import { createPhonePush } from './phonePush';
 import { loadStoredPushToken } from '@/apps/mobilePushTokens';
 import { MOBILE_CONNECTIONS_CHANGED_EVENT } from '@/apps/mobileConnections';
 
-const builtProductionUrl = z.string().url().safeParse(import.meta.env.OPENCHAMBER_ACCOUNT_PRODUCTION_API_URL);
+const builtProductionUrl = z.string().url().safeParse(import.meta.env.LING_ACCOUNT_PRODUCTION_API_URL);
 const buildConfig = {
   get url() { return phoneAccountApiUrl(); },
   productionUrl: builtProductionUrl.success ? builtProductionUrl.data : '',
 };
 
-const STORAGE_KEY = `${MOBILE_SECURE_STORAGE_PREFIX}openchamber-account`;
+const STORAGE_KEY = `${MOBILE_SECURE_STORAGE_PREFIX}ling-account`;
 const STORAGE_TIMEOUT_MS = 3000;
 const REQUEST_TIMEOUT_MS = 15_000;
 const REVALIDATE_INTERVAL_MS = 5 * 60_000;
@@ -63,7 +63,7 @@ type PhoneFile = z.infer<typeof fileSchema>;
 
 const EMPTY: PhoneFile = { version: 1, accounts: [], pendingRevocations: [] };
 
-const INSTALL_MARKER_KEY = 'openchamber.account.installed';
+const INSTALL_MARKER_KEY = 'ling.account.installed';
 
 const installMarker = {
   present: (): boolean => {
@@ -181,7 +181,7 @@ const announceSignedOut = async (entries: StoredAccount[]) => {
   }
 };
 
-const PUSH_REMOVAL_KEY = 'openchamber.accountPushRemoval';
+const PUSH_REMOVAL_KEY = 'ling.accountPushRemoval';
 
 export const removeAccountPushFor = (apiUrl: string): Promise<boolean> => createPhonePush({
   notificationsEnabled: () => false,

@@ -89,7 +89,7 @@ describe('sidebar works', () => {
   });
 
   describe('in work outside every added project', () => {
-    const inWork = { metadata: { openchamber: { work: { state: 'open' } } } } as Partial<Session>;
+    const inWork = { metadata: { ling: { work: { state: 'open' } } } } as Partial<Session>;
     const outside = { directory: '/not-a-project' };
     // `promoted` has no parentID but nests under `outside-root` by lineage (a
     // promoted /btw or a review), so its work is its root's.
@@ -124,7 +124,7 @@ describe('sidebar works', () => {
     test('a session moved to another machine leaves In work here, even if it was in work when it left', () => {
       const index = buildSidebarWorkIndex([section]);
       const movedTo = { nodeId: 'f0f00f5875a1', machine: 'island', sessionId: 'copy', directory: '/home/me/repo', key: '/nodes/f0f00f5875a1/home/me/repo', at: 1 };
-      const order = [session('root', { metadata: { openchamber: { work: { state: 'open' }, movedTo } } }), session('lonely', inWork)];
+      const order = [session('root', { metadata: { ling: { work: { state: 'open' }, movedTo } } }), session('lonely', inWork)];
       const rootIndex = buildSessionRootIndex(order, new Map());
       expect(orderInWorkWorks(order, index, rootIndex, notChat).map((ref) => ref.key)).toEqual(['session:lonely']);
     });
@@ -246,7 +246,7 @@ describe('sidebar works', () => {
   });
 
   test('the latest session is the newest that is not a review or fork, else the newest, else nothing', () => {
-    const review = node('review', [], { metadata: { openchamber: { kind: 'review', originalSessionID: 'x' } } });
+    const review = node('review', [], { metadata: { ling: { kind: 'review', originalSessionID: 'x' } } });
     // SAFETY: only the fork's source id is read.
     const fork = node('fork', [], { fork: { sessionID: 'x' } as Session['fork'] });
     expect(pickLatestWorkSession([review, fork, node('work')])?.id).toBe('work');
@@ -255,7 +255,7 @@ describe('sidebar works', () => {
   });
 
   test('a work lead is found at the top or nested under the session it came from', () => {
-    const lead = (id: string) => node(id, [], { metadata: { openchamber: { lead: { at: 1 } } } });
+    const lead = (id: string) => node(id, [], { metadata: { ling: { lead: { at: 1 } } } });
     expect(findWorkLead([node('work'), lead('top')])?.id).toBe('top');
     expect(findWorkLead([node('origin', [lead('btw')])])?.id).toBe('btw');
     expect(findWorkLead([node('work')])).toBeNull();

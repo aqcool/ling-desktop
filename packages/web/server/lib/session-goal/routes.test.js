@@ -10,14 +10,14 @@ let handlers;
 let storedGoal;
 
 beforeEach(async () => {
-  dataDir = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-goal-routes-'));
-  vi.stubEnv('OPENCHAMBER_DATA_DIR', dataDir);
+  dataDir = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-goal-routes-'));
+  vi.stubEnv('LING_DATA_DIR', dataDir);
   handlers = {};
   storedGoal = undefined;
   registerSessionGoalRoutes(Object.fromEntries(['put', 'get', 'delete'].map((method) => [
     method,
     (route, handler) => { handlers[method] = handler; },
-  ])), { getMetadata: async () => ({ metadata: { openchamber: { goal: storedGoal } } }) });
+  ])), { getMetadata: async () => ({ metadata: { ling: { goal: storedGoal } } }) });
 });
 
 afterEach(async () => {

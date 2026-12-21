@@ -1,11 +1,11 @@
 ---
 title: Machines
-description: Connectez des ordinateurs et des téléphones à OpenChamber, et gérez leurs accès et leur capacité pour les agents.
+description: Connectez des ordinateurs et des téléphones à ling, et gérez leurs accès et leur capacité pour les agents.
 ---
 
 # Machines
 
-Ouvrez **Paramètres → Machines** pour connecter un autre ordinateur qui exécute OpenChamber. Une fois qu'il apparaît dans la liste, vous pouvez [ouvrir ses sessions](/fr/sidebar/#sessions-sur-dautres-machines) dans votre fenêtre actuelle ou utiliser OpenChamber sur cette machine dans une fenêtre à part.
+Ouvrez **Paramètres → Machines** pour connecter un autre ordinateur qui exécute ling. Une fois qu'il apparaît dans la liste, vous pouvez [ouvrir ses sessions](/fr/sidebar/#sessions-sur-dautres-machines) dans votre fenêtre actuelle ou utiliser ling sur cette machine dans une fenêtre à part.
 
 ## Ajouter par lien d'association
 
@@ -19,14 +19,14 @@ La machine apparaît dans **Machines**. Le lien ne fonctionne qu'une fois et exp
 
 Ouvrez **Paramètres → Machines → Utiliser une autre machine depuis ici** et choisissez un mode de connexion :
 
-- **Adresse**. Saisissez une adresse que votre serveur OpenChamber peut joindre. Sur le web, saisissez le mot de passe de l'interface de la machine si elle en a un. Le formulaire d'adresse de l'application de bureau accepte un jeton de connexion et des en-têtes de requête supplémentaires. Pour un ordinateur accessible par Internet, utilisez un lien d'association.
-- **SSH**. Sur le web, saisissez une destination SSH comme `user@host` et le port d'OpenChamber sur cette machine. Le serveur utilise ses clés ou son agent SSH. Si OpenChamber n'y tourne pas encore, cochez **Installer OpenChamber sur cette machine si nécessaire**. Dans l'application de bureau, choisissez un hôte SSH enregistré ou saisissez la commande SSH que vous utilisez d'habitude. Voir [Hosts SSH et proxy](/fr/ssh-hosts-proxying/).
+- **Adresse**. Saisissez une adresse que votre serveur ling peut joindre. Sur le web, saisissez le mot de passe de l'interface de la machine si elle en a un. Le formulaire d'adresse de l'application de bureau accepte un jeton de connexion et des en-têtes de requête supplémentaires. Pour un ordinateur accessible par Internet, utilisez un lien d'association.
+- **SSH**. Sur le web, saisissez une destination SSH comme `user@host` et le port d'ling sur cette machine. Le serveur utilise ses clés ou son agent SSH. Si ling n'y tourne pas encore, cochez **Installer ling sur cette machine si nécessaire**. Dans l'application de bureau, choisissez un hôte SSH enregistré ou saisissez la commande SSH que vous utilisez d'habitude. Voir [Hosts SSH et proxy](/fr/ssh-hosts-proxying/).
 
 Si la machine ne se connecte pas, consultez [Dépannage de l'accès distant](/fr/troubleshooting/remote-access/).
 
 ## État et actions d'une machine
 
-La ligne d'une machine affiche son nom, l'état de la connexion, l'itinéraire et la version d'OpenChamber. Pour les machines incluses dans la sélection automatique de machine, la ligne affiche aussi les places libres pour les agents. Développez la ligne pour voir ses projets et les [projets qu'elle tient à jour](/fr/projects-on-machines/).
+La ligne d'une machine affiche son nom, l'état de la connexion, l'itinéraire et la version d'ling. Pour les machines incluses dans la sélection automatique de machine, la ligne affiche aussi les places libres pour les agents. Développez la ligne pour voir ses projets et les [projets qu'elle tient à jour](/fr/projects-on-machines/).
 
 Le menu de la ligne permet d'ouvrir ou d'ajouter un projet, de renommer la machine, d'activer **Les agents peuvent utiliser cette machine** ou **Envoyer du travail ici quand il y a de la place**, de modifier **Agents en même temps** lorsque cette option est activée, ou de réessayer une connexion hors ligne. Les actions disponibles dépendent de la connexion :
 
@@ -47,4 +47,4 @@ Le menu de la ligne permet d'ouvrir ou d'ajouter un projet, de renommer la machi
 
 **Qui peut utiliser cet ordinateur** liste les connexions auxquelles cet ordinateur a donné accès, comment chacune l'a obtenu et quand. Choisissez **Révoquer** sur une entrée pour mettre fin à son accès. Pour vous reconnecter après une révocation, créez un nouveau lien d'association sur cet ordinateur.
 
-Un ordinateur qui utilise celui-ci comme machine a aussi **Autoriser les outils d’agents et les workflows de …**. Désactivez cette option pour que les outils d’agents et les workflows d’OpenChamber sur cet autre ordinateur n’utilisent plus celui-ci. La personne qui s’en sert peut toujours ouvrir et utiliser des sessions ici. Les sessions et tâches planifiées que les agents ont déjà lancées continuent jusqu’à ce que vous les arrêtiez. Les programmes de cet ordinateur peuvent encore agir au nom de cette personne ; pour tout couper, révoquez son accès.
+Un ordinateur qui utilise celui-ci comme machine a aussi **Autoriser les outils d’agents et les workflows de …**. Désactivez cette option pour que les outils d’agents et les workflows d’ling sur cet autre ordinateur n’utilisent plus celui-ci. La personne qui s’en sert peut toujours ouvrir et utiliser des sessions ici. Les sessions et tâches planifiées que les agents ont déjà lancées continuent jusqu’à ce que vous les arrêtiez. Les programmes de cet ordinateur peuvent encore agir au nom de cette personne ; pour tout couper, révoquez son accès.

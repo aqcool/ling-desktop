@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-import { diff3, logicalKey, logicalKeyComponents } from '@openchamber/account-core';
+import { diff3, logicalKey, logicalKeyComponents } from '@ling/account-core';
 
 import type { ApplyOp, ApplyResult, ItemBody, Listing, MergeInput, MergeResult, SyncAdapter } from '../contracts.js';
 import { writeFileDurable } from '../state-store.js';

@@ -71,8 +71,8 @@ const isSafeUploadPath = (path: string): boolean => {
     const match = UPLOAD_PREFIX_RE.exec(path);
     if (!match) return false;
     try {
-        const parsed = new URL(path, 'http://openchamber.local');
-        if (parsed.origin !== 'http://openchamber.local') return false;
+        const parsed = new URL(path, 'http://ling.local');
+        if (parsed.origin !== 'http://ling.local') return false;
         const prefix = `/uploads/${match[1]}/`;
         return parsed.pathname.startsWith(prefix) && parsed.pathname.length > prefix.length;
     } catch {
@@ -130,7 +130,7 @@ export const uploadUrls = (
         media: (path) => {
             if (isRelayModeActive()) {
                 if (isVideoSource(path)) return link(path);
-                const asset = new URL(route(path), 'http://openchamber.local');
+                const asset = new URL(route(path), 'http://ling.local');
                 for (const [key, value] of Object.entries(query)) asset.searchParams.set(key, String(value));
                 return `${asset.pathname}${asset.search}`;
             }

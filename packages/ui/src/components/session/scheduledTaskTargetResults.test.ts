@@ -10,7 +10,7 @@ const session = (id: string, title: string, updated: number, extra: Partial<Sess
 
 const worker = (id: string, title: string, parentID: string): Session => session(id, title, 50, {
   parentID,
-  metadata: { openchamber: { kind: 'operator-child', parentID } },
+  metadata: { ling: { kind: 'operator-child', parentID } },
 });
 
 const newestFirst = (left: Session, right: Session) => right.time.updated - left.time.updated;
@@ -22,7 +22,7 @@ const sessions = [
   session('ses_c1', 'Explore retry logic', 7, { parentID: 'ses_r1' }),
   session('ses_c2', 'Audit lockfile', 3, { parentID: 'ses_gone' }),
   worker('ses_w1', 'Worker: retry logic', 'ses_r2'),
-  session('ses_review', 'Review of retry logic', 8, { parentID: 'ses_r3', metadata: { openchamber: { kind: 'review', originalSessionID: 'ses_r3' } } }),
+  session('ses_review', 'Review of retry logic', 8, { parentID: 'ses_r3', metadata: { ling: { kind: 'review', originalSessionID: 'ses_r3' } } }),
 ];
 
 const results = (query: string, selectedId = '', eligible: readonly Session[] = sessions) => scheduledTaskTargetResults({

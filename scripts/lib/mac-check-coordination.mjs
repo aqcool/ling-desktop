@@ -121,7 +121,7 @@ export function macJob(command, state = 'R') {
     return;
   }
   // A sleeping watcher can live for days. Builds, running suites, dedicated
-  // OpenChamber stands and captures remain blockers between their CPU bursts.
+  // Ling stands and captures remain blockers between their CPU bursts.
   const watcher = /^dev(?:$|:)/.test(entry) || rest.includes('--watch') || rest.includes('-w')
     || (/(?:^|\/)vite(?:\.js)?$/.test(entry) && rest[0] !== 'build')
     || (/(?:^|\/)vitest(?:\.m?js)?$/.test(entry) && !rest.includes('run') && !rest.includes('--run'));

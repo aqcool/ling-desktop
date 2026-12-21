@@ -11,14 +11,14 @@ export async function sessionBridgeRoute(
   method: string,
   readBody: () => ReturnType<typeof extractJsonBody>,
 ): Promise<SessionBridgeRoute | null> {
-  if (method === 'POST' && pathname === '/api/openchamber/sessions/archive') return { type: 'api:sessions/archive', payload: await readBody() };
-  if (method === 'POST' && pathname === '/api/openchamber/sessions/unarchive') return { type: 'api:sessions/unarchive', payload: await readBody() };
-  const archivedDelete = pathname.match(/^\/api\/openchamber\/sessions\/([^/]+)\/delete-if-archived$/);
+  if (method === 'POST' && pathname === '/api/ling/sessions/archive') return { type: 'api:sessions/archive', payload: await readBody() };
+  if (method === 'POST' && pathname === '/api/ling/sessions/unarchive') return { type: 'api:sessions/unarchive', payload: await readBody() };
+  const archivedDelete = pathname.match(/^\/api\/ling\/sessions\/([^/]+)\/delete-if-archived$/);
   if (method === 'POST' && archivedDelete) {
     const { archivedBefore, directory } = archivedDeleteBody.parse(await readBody());
     return { type: 'api:sessions/delete-if-archived', payload: { sessionId: decodeURIComponent(archivedDelete[1]), archivedBefore, directory } };
   }
-  const metadata = pathname.match(/^\/api\/openchamber\/sessions\/([^/]+)\/metadata(\/compare-and-set)?$/);
+  const metadata = pathname.match(/^\/api\/ling\/sessions\/([^/]+)\/metadata(\/compare-and-set)?$/);
   if (!metadata || (method !== 'GET' && method !== 'POST')) return null;
   const sessionId = decodeURIComponent(metadata[1]);
   if (method === 'GET') return { type: 'api:sessions/metadata:get', payload: { sessionId } };

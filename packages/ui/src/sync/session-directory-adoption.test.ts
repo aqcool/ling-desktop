@@ -101,7 +101,7 @@ describe("adoptAuthoritativeSessionDirectory", () => {
     useSessionUIStore.getState().setCurrentSession(SESSION_ID)
     resolveDetail({
       ...record(WORKTREE),
-      metadata: { openchamber: { pinned: { at: 1 } } },
+      metadata: { ling: { pinned: { at: 1 } } },
       revert: { messageID: "msg_revert", snapshot: "gitsha", files: [] },
     })
     await settle()

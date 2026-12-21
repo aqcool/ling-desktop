@@ -1,6 +1,6 @@
 
 import { z } from 'zod';
-import { readToolEnvelope } from '../openchamber-control/tool-envelope.js';
+import { readToolEnvelope } from '../ling-control/tool-envelope.js';
 import { isRecord, isString } from '../shared/object-guards.js';
 
 interface ShellToolInput {
@@ -9,7 +9,7 @@ interface ShellToolInput {
   name?: unknown;
 }
 
-export const PART_SHELLS_HEADER = 'x-openchamber-part-shells';
+export const PART_SHELLS_HEADER = 'x-ling-part-shells';
 const COLD_WINDOW_OPTION = 'cold-window';
 const COLD_HISTORY_PAGE_SIZE = 100;
 type MessagePageQuery = { cursor?: unknown; type?: unknown; order?: unknown; limit?: unknown };
@@ -43,10 +43,10 @@ const trimColdMessagePage = <Payload>(payload: Payload) => {
   if (keep === payload.data.length || !isRecord(last) || !isString(last.id)) return payload;
   const next = Buffer.from(JSON.stringify({ id: last.id, order: 'desc', direction: 'next' })).toString('base64url');
   const cursor = isRecord(payload.cursor) ? { ...payload.cursor, next } : { next };
-  return { ...payload, data: payload.data.slice(0, keep), cursor, openchamberColdWindow: true };
+  return { ...payload, data: payload.data.slice(0, keep), cursor, lingColdWindow: true };
 };
 
-export const CONTENT_SHELL_METADATA_KEY = 'openchamberContentShell';
+export const CONTENT_SHELL_METADATA_KEY = 'lingContentShell';
 
 const ALWAYS_WHOLE_TOOLS = new Set(['subagent', 'task', 'edit', 'write', 'patch']);
 
@@ -65,7 +65,7 @@ const textLength = (content: unknown[]) => {
   return chars;
 };
 
-const isEnvelopeTool = <Name>(name: Name) => name === 'execute' || String(name).startsWith('openchamber');
+const isEnvelopeTool = <Name>(name: Name) => name === 'execute' || String(name).startsWith('ling');
 const MAX_ENVELOPE_CHARS = 256 * 1024;
 const ACTIONS_THE_CHAT_DRAWS_FROM_THEIR_RESULT = new Set(['workflow.run', 'image.generate']);
 

@@ -1,5 +1,5 @@
-// Opt in with OPENCHAMBER_TEST_CHROME=/path/to/chrome node --test packages/ui/tests/message-image-export.browser.test.mjs
-// Builds and serves an isolated fixture, never the OpenChamber application server.
+// Opt in with LING_TEST_CHROME=/path/to/chrome node --test packages/ui/tests/message-image-export.browser.test.mjs
+// Builds and serves an isolated fixture, never the Ling application server.
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { rmSync, writeFileSync } from 'node:fs';
@@ -10,7 +10,7 @@ import { createFixtureDir, serveFixture } from '../../../scripts/perf/fixture-pa
 
 
 test('message image export contains wide tables and formulas without reflowing prose in LTR and RTL', {
-    skip: !process.env.OPENCHAMBER_TEST_CHROME && 'Set OPENCHAMBER_TEST_CHROME to run the browser regression',
+    skip: !process.env.LING_TEST_CHROME && 'Set LING_TEST_CHROME to run the browser regression',
     timeout: 120_000,
 }, async (t) => {
     // Resolve fixture dependencies from their owning workspace, including Bun's isolated installs.
@@ -77,7 +77,7 @@ test('message image export contains wide tables and formulas without reflowing p
         `);
         server = await serveFixture({ root: fixture });
         const port = await reservePort();
-        browser = launchChrome({ chrome: resolveChrome(process.env.OPENCHAMBER_TEST_CHROME), port, profileDir: path.join(fixture, 'profile'), headless: true });
+        browser = launchChrome({ chrome: resolveChrome(process.env.LING_TEST_CHROME), port, profileDir: path.join(fixture, 'profile'), headless: true });
         const target = await createPageTarget(port);
         client = new CdpClient(target.webSocketDebuggerUrl);
         await client.connect();

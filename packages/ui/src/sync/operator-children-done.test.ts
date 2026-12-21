@@ -14,7 +14,7 @@ const session = (id: string, parentID?: string, operator = true): Session => {
     time: { created: 1, updated: 1 },
   };
   if (parentID) record.parentID = parentID;
-  if (parentID && operator) record.metadata = { openchamber: { kind: 'operator-child', parentID } };
+  if (parentID && operator) record.metadata = { ling: { kind: 'operator-child', parentID } };
   return record;
 };
 

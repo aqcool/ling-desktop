@@ -166,13 +166,13 @@ export const createSessionFoldersStore = (dependencies: SessionFoldersDependenci
   const {
     fsPromises,
     path,
-    openchamberDataDir,
+    lingDataDir,
     onChanged = () => {},
     onRedirectsChanged,
     now = Date.now,
   } = dependencies;
 
-  const filePath = path.join(openchamberDataDir, 'sessions-directories.json');
+  const filePath = path.join(lingDataDir, 'sessions-directories.json');
   let saveQueue = Promise.resolve();
   let cache: { account: string; reports: MachineSessionsMap } | null = null;
   let cacheRevision = 0;

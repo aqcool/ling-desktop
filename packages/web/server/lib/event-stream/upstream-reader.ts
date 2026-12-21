@@ -60,7 +60,7 @@ type DelimiterScanResult =
   | { found: true; blockEnd: number; nextOffset: number; trimPending: number }
   | { found: false; state: TrailingBreakState; delimLen: number };
 
-const GREETING_EVENT_TYPES = new Set(['server.connected', 'openchamber:event-stream-ready']);
+const GREETING_EVENT_TYPES = new Set(['server.connected', 'ling:event-stream-ready']);
 
 class SseFramingError extends Error {
   readonly code: string;

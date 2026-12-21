@@ -26,7 +26,7 @@ const createApp = () => {
 
 describe('PUT /api/config/settings outbound proxy guard', () => {
   afterEach(() => {
-    delete process.env.OPENCHAMBER_ENTERPRISE_MODE;
+    delete process.env.LING_ENTERPRISE_MODE;
     if (bunVersion) Object.defineProperty(process.versions, 'bun', bunVersion);
     else Reflect.deleteProperty(process.versions, 'bun');
     if (proxyApi) Object.defineProperty(http, 'setGlobalProxyFromEnv', proxyApi);
@@ -34,7 +34,7 @@ describe('PUT /api/config/settings outbound proxy guard', () => {
   });
 
   it('refuses the proxy while enterprise mode is on', async () => {
-    process.env.OPENCHAMBER_ENTERPRISE_MODE = '1';
+    process.env.LING_ENTERPRISE_MODE = '1';
     const { app, persistSettings } = createApp();
 
     const response = await request(app)

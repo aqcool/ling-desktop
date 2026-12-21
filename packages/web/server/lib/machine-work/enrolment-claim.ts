@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 
-import { KeysActionError, type AccountKeysRuntime } from '@openchamber/account-core';
+import { KeysActionError, type AccountKeysRuntime } from '@ling/account-core';
 import { z } from 'zod';
 
 import type { NodeRecord } from '../nodes/registry.js';
@@ -10,7 +10,7 @@ import { callNodeJson, type RequestNode } from './node-call.js';
 import { openEnvelope, signEnvelope } from './signed-envelope.js';
 
 
-export const ENROLMENT_CLAIM_ROUTE = '/api/openchamber/node/account-enrolment-claim';
+export const ENROLMENT_CLAIM_ROUTE = '/api/ling/node/account-enrolment-claim';
 const DOMAIN = 'openchamber-enrolment-claim-v1';
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
 const KEY = /^[A-Za-z0-9_-]{80,100}$/;

@@ -114,7 +114,7 @@ validated the full place protocol.
 ### Why Docker CLI output is typed and not validated
 
 The operator decided that the output of the docker CLI is a documented format
-of a program OpenChamber runs itself. `docker-wire.ts` declares it once as
+of a program ling runs itself. `docker-wire.ts` declares it once as
 named wire interfaces, and the engine and the disk reader apply them where the
 JSON is parsed: `parseInspectOutput` for `inspect` and `parseDockerJson` for
 the other documents. Each interface holds what Docker documents, restricted to
@@ -199,7 +199,7 @@ an owner id and a tools volume of its own, so parallel runs and real spaces stay
 apart, and `dispose` removes helpers first, because a network with a container
 on it cannot go, and then asserts that Docker holds nothing with the owner
 label. Helper containers carry the marker and the owner, so the leftover check
-sees them. `OPENCHAMBER_TEST_DOCKER_HOST=ssh://<machine>` runs every live suite
+sees them. `LING_TEST_DOCKER_HOST=ssh://<machine>` runs every live suite
 against that machine's daemon through the Docker over SSH place.
 
 Choices a later reader could undo by mistake:

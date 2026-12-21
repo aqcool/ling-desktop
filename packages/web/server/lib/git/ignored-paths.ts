@@ -142,7 +142,7 @@ const ignoredByIndexCopy = async (readGit: ReadGit, readWithIndex: ReadGitWithIn
     }) === null) return;
   }
   if (Date.now() >= waitEnds) return;
-  const made = fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-index-'));
+  const made = fs.mkdtemp(path.join(os.tmpdir(), 'ling-index-'));
   const helper = made.then((folder) => inTime(async () => copyOutsideTheServer(path.resolve(top, prefix, index), folder)));
   copying.add(repository);
   void helper.then((copier) => copier?.exited, () => {}).finally(() => { copying.delete(repository); copyEnded.emit('ended'); });

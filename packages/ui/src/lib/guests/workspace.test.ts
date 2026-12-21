@@ -189,9 +189,9 @@ describe('extension workspace projection', () => {
     expect(snapshots.length).toBe(baseline + 1);
   });
   test('links show every thread on the session, whoever linked it, without another extension data', () => {
-    useGlobalSessionsStore.getState().applySnapshot([{ ...session('b-session', '/b-tree'), metadata: { openchamber: { linked_issues: [
+    useGlobalSessionsStore.getState().applySnapshot([{ ...session('b-session', '/b-tree'), metadata: { ling: { linked_issues: [
       { id: 'link:https://gitlab.com/g/r/-/merge_requests/4', kind: 'external', thread: 'change', identifier: '!4', title: 'Agent MR', url: 'https://gitlab.com/g/r/-/merge_requests/4', linkedAt: 2 },
-      { id: 'openchamber/openchamber#7', number: 7, kind: 'issue', title: 'User issue', url: 'https://github.com/openchamber/openchamber/issues/7', linkedAt: 3 },
+      { id: 'ling/ling#7', number: 7, kind: 'issue', title: 'User issue', url: 'https://github.com/ling/ling/issues/7', linkedAt: 3 },
       { id: 'guest:other:X-1', kind: 'guest', providerId: 'other', identifier: 'X-1', title: 'Other card', url: 'https://other.example/X-1', data: { secret: true }, linkedAt: 4 },
       { id: 'guest:board:B-2', kind: 'guest', providerId: 'board', identifier: 'B-2', title: 'Own card', url: 'https://board.example/B-2', data: { column: 'todo' }, linkedAt: 5 },
     ] } } }], [], 'ready');
@@ -200,7 +200,7 @@ describe('extension workspace projection', () => {
     expect(record.items).toEqual([{ id: 'B-2', data: { column: 'todo' } }]);
     expect(record.links).toEqual([
       { title: 'Agent MR', url: 'https://gitlab.com/g/r/-/merge_requests/4', kind: 'change', linkedAt: 2 },
-      { title: 'User issue', url: 'https://github.com/openchamber/openchamber/issues/7', kind: 'issue', linkedAt: 3 },
+      { title: 'User issue', url: 'https://github.com/ling/ling/issues/7', kind: 'issue', linkedAt: 3 },
       { title: 'Other card', url: 'https://other.example/X-1', kind: 'issue', linkedAt: 4 },
       { title: 'Own card', url: 'https://board.example/B-2', kind: 'issue', linkedAt: 5 },
     ]);
@@ -208,11 +208,11 @@ describe('extension workspace projection', () => {
   test('in work follows the session metadata and the In work setting, and publishes the toggle', async () => {
     useUIStore.setState({ sessionWorkEnabled: true });
     useGlobalSessionsStore.getState().applySnapshot([
-      { ...session('b-session', '/b-tree'), metadata: { openchamber: { work: { state: 'open', openedAt: 1 } } } },
-      { ...session('b-done', '/b-tree'), metadata: { openchamber: { work: { state: 'done', doneAt: 2 } } } },
+      { ...session('b-session', '/b-tree'), metadata: { ling: { work: { state: 'open', openedAt: 1 } } } },
+      { ...session('b-done', '/b-tree'), metadata: { ling: { work: { state: 'done', doneAt: 2 } } } },
       session('b-plain', '/b-tree'),
-      { ...session('b-sub', '/b-tree'), parentID: 'b-session', metadata: { openchamber: { work: { state: 'open', openedAt: 1 } } } },
-    ], [{ ...session('b-archived', '/b-tree'), time: { created: 1, updated: 1, archived: 3 }, metadata: { openchamber: { work: { state: 'open', openedAt: 1 } } } }], 'ready');
+      { ...session('b-sub', '/b-tree'), parentID: 'b-session', metadata: { ling: { work: { state: 'open', openedAt: 1 } } } },
+    ], [{ ...session('b-archived', '/b-tree'), time: { created: 1, updated: 1, archived: 3 }, metadata: { ling: { work: { state: 'open', openedAt: 1 } } } }], 'ready');
     const inWork = () => Object.fromEntries(readB().sessions.map((entry) => [entry.id, entry.inWork]));
     expect(inWork()).toEqual({ 'b-session': true, 'b-done': false, 'b-plain': false, 'b-sub': false, 'b-archived': false });
     const seen: boolean[] = [];
@@ -328,9 +328,9 @@ describe('extension workspace projection', () => {
       if (next.kind === 'sessions') seen.push(next.sessions[0].activity);
     });
     try {
-      applyWaitingPageEvent({ type: 'openchamber.page-waiting', properties: { sessionID: 'b-session', directory: '/b-tree', page: { id: 'call_1', title: 'Pick a layout' } } }, () => null);
+      applyWaitingPageEvent({ type: 'ling.page-waiting', properties: { sessionID: 'b-session', directory: '/b-tree', page: { id: 'call_1', title: 'Pick a layout' } } }, () => null);
       await Promise.resolve();
-      applyWaitingPageEvent({ type: 'openchamber.page-settled', properties: { sessionID: 'b-session', pageID: 'call_1' } }, () => null);
+      applyWaitingPageEvent({ type: 'ling.page-settled', properties: { sessionID: 'b-session', pageID: 'call_1' } }, () => null);
       await Promise.resolve();
       expect(seen).toEqual(['running', 'waiting-question', 'running']);
     } finally { stop(); }
@@ -417,7 +417,7 @@ describe('extension workspace projection', () => {
     const panel = `node:${nodeId}:desk`;
     const linked = (providerId: string) => ({
       ...session('linked', '/repo'),
-      metadata: { openchamber: { linked_issues: [
+      metadata: { ling: { linked_issues: [
         { id: `guest:${providerId}:T1`, kind: 'guest', providerId, identifier: 'T1', title: 'Ticket', url: 'https://example.org/T1', linkedAt: 1 },
       ] } },
     });

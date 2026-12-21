@@ -5,7 +5,7 @@ import { readAuditTimeoutMs } from './audit-timeout.js';
 
 /**
  * The goal record — status, turns, token accounting — lives in
- * OpenChamber's own session metadata store, because OpenCode 2.x accepts
+ * Ling's own session metadata store, because OpenCode 2.x accepts
  * session metadata only when a session is created. `readSessionMetadata` and
  * `persistSessionGoal` are the seams.
  *
@@ -149,7 +149,7 @@ const quiet = () => {
 };
 
 const runTick = async (runtime) => {
-  await runtime.notifyGoalChanged(SESSION_ID, '/repo', { openchamber: { goal: activeGoal() } });
+  await runtime.notifyGoalChanged(SESSION_ID, '/repo', { ling: { goal: activeGoal() } });
   // idleQuietMs / kickoffQuietMs are 1 ms; the tick itself is async.
   for (let i = 0; i < 20; i += 1) await new Promise((resolve) => setTimeout(resolve, 5));
 };
@@ -164,12 +164,12 @@ describe('session goal session-read recovery', () => {
 
   const setup = (sessionRead = vi.fn(async () => { throw new Error('fetch failed'); }), serverOptions = {}) => {
     const server = v2OpenCode({ messages: [assistantRecord()], sessionRead, ...serverOptions });
-    const metadata = { openchamber: { goal: activeGoal() } };
+    const metadata = { ling: { goal: activeGoal() } };
     const seam = wired(metadata);
     seam.persistSessionGoal.mockImplementation(async (_sessionId, _directory, goal) => {
       const next = goal.update ? goal.update(metadata) : goal;
       if (!next) return false;
-      metadata.openchamber.goal = next;
+      metadata.ling.goal = next;
       return true;
     });
     const generate = vi.fn(async () => ({ text: smallModelSays({ remaining: true }) }));
@@ -202,7 +202,7 @@ describe('session goal session-read recovery', () => {
     expect(sessionRead).toHaveBeenCalledTimes(2);
     expect(test.generate).toHaveBeenCalledTimes(1);
     expect(test.calls.filter((call) => call.method === 'POST')).toHaveLength(1);
-    expect(test.metadata.openchamber.goal).toMatchObject({ status: 'active', turnsUsed: 1 });
+    expect(test.metadata.ling.goal).toMatchObject({ status: 'active', turnsUsed: 1 });
     expect(test.emitGoalNotification).not.toHaveBeenCalled();
   });
 
@@ -217,7 +217,7 @@ describe('session goal session-read recovery', () => {
     }
 
     expect(test.persistSessionGoal).toHaveBeenCalledTimes(1);
-    expect(test.metadata.openchamber.goal).toMatchObject({
+    expect(test.metadata.ling.goal).toMatchObject({
       status: 'blocked',
       statusReason: 'Session could not be read after repeated attempts. Resume to try again.',
       turnsUsed: 0,
@@ -246,7 +246,7 @@ describe('session goal session-read recovery', () => {
     const test = setup(vi.fn(async () => {}), options);
     await test.start();
     await vi.advanceTimersByTimeAsync(105_000);
-    expect(test.metadata.openchamber.goal).toMatchObject({
+    expect(test.metadata.ling.goal).toMatchObject({
       status: 'blocked',
       statusReason: 'Session activity could not be read after repeated attempts. Resume to try again.',
       turnsUsed: 0,
@@ -266,7 +266,7 @@ describe('session goal session-read recovery', () => {
     delete active.ses_missing;
     await vi.advanceTimersByTimeAsync(15_000);
     expect(test.generate).toHaveBeenCalledTimes(1);
-    expect(test.metadata.openchamber.goal).toMatchObject({ status: 'active', turnsUsed: 1 });
+    expect(test.metadata.ling.goal).toMatchObject({ status: 'active', turnsUsed: 1 });
   });
 
   it('preserves a paused goal while the final activity read is pending', async () => {
@@ -277,11 +277,11 @@ describe('session goal session-read recovery', () => {
     await vi.advanceTimersByTimeAsync(45_000);
     active.mockImplementationOnce(() => gate.promise);
     await vi.advanceTimersByTimeAsync(60_000);
-    test.metadata.openchamber.goal.status = 'paused';
+    test.metadata.ling.goal.status = 'paused';
     await test.runtime.notifyGoalChanged(SESSION_ID, '/repo', test.metadata);
     gate.resolve(null);
     await vi.advanceTimersByTimeAsync(120_000);
-    expect(test.metadata.openchamber.goal.status).toBe('paused');
+    expect(test.metadata.ling.goal.status).toBe('paused');
     expect(test.persistSessionGoal).not.toHaveBeenCalled();
     expect(test.emitGoalNotification).not.toHaveBeenCalled();
   });
@@ -314,7 +314,7 @@ describe('session goal session-read recovery', () => {
       await test.start();
       await vi.advanceTimersByTimeAsync(105_000);
       expect(sessionRead).toHaveBeenCalledTimes(4);
-      test.metadata.openchamber.goal = status ? activeGoal({ status }) : null;
+      test.metadata.ling.goal = status ? activeGoal({ status }) : null;
       gate.reject(new Error('fetch failed'));
       await vi.advanceTimersByTimeAsync(0);
 
@@ -332,7 +332,7 @@ describe('session goal session-read recovery', () => {
     await test.start();
     expect(sessionRead).toHaveBeenCalledTimes(1);
     // The user edits the objective while the tick waits on the session read.
-    await test.runtime.notifyGoalChanged(SESSION_ID, '/repo', { openchamber: { goal: activeGoal({ turnsUsed: 1 }) } });
+    await test.runtime.notifyGoalChanged(SESSION_ID, '/repo', { ling: { goal: activeGoal({ turnsUsed: 1 }) } });
     gate.resolve();
     await vi.advanceTimersByTimeAsync(0);
 
@@ -357,7 +357,7 @@ describe('session goal session-read recovery', () => {
     gate.resolve();
     await vi.advanceTimersByTimeAsync(0);
 
-    expect(test.metadata.openchamber.goal).toMatchObject({ status: 'paused' });
+    expect(test.metadata.ling.goal).toMatchObject({ status: 'paused' });
     expect(test.calls.some((call) => call.method === 'POST')).toBe(false);
   });
 
@@ -370,9 +370,9 @@ describe('session goal session-read recovery', () => {
       messages: [assistantRecord({ finish: undefined, error: { type: 'aborted', message: 'Step interrupted' } })],
     });
     test.runtime.processPayload({ type: 'session.status', properties: { sessionID: SESSION_ID, status: { type: 'busy' } } });
-    test.metadata.openchamber.goal = activeGoal({ status: 'paused', statusReason: '' });
+    test.metadata.ling.goal = activeGoal({ status: 'paused', statusReason: '' });
     await test.runtime.notifyGoalChanged(SESSION_ID, '/repo', test.metadata);
-    test.metadata.openchamber.goal = activeGoal({ statusReason: 'resumed' });
+    test.metadata.ling.goal = activeGoal({ statusReason: 'resumed' });
     await test.runtime.notifyGoalChanged(SESSION_ID, '/repo', test.metadata);
     await vi.advanceTimersByTimeAsync(250);
     expect(test.sessionRead).toHaveBeenCalledTimes(1);
@@ -387,7 +387,7 @@ describe('session goal session-read recovery', () => {
     gate.resolve();
     await vi.advanceTimersByTimeAsync(15_000);
 
-    expect(test.metadata.openchamber.goal.status).toBe(status);
+    expect(test.metadata.ling.goal.status).toBe(status);
     expect(test.calls.filter((call) => call.method === 'POST')).toHaveLength(posts);
   });
 
@@ -397,7 +397,7 @@ describe('session goal session-read recovery', () => {
     test.runtime.processPayload({ type: 'session.archived', properties: { sessionID: SESSION_ID, directory: '/repo' } });
     await vi.advanceTimersByTimeAsync(60_000);
 
-    expect(test.metadata.openchamber.goal).toMatchObject({ status: 'paused', statusReason: 'paused after archive' });
+    expect(test.metadata.ling.goal).toMatchObject({ status: 'paused', statusReason: 'paused after archive' });
     expect(test.generate).not.toHaveBeenCalled();
     expect(test.calls.some((call) => call.method === 'POST')).toBe(false);
   });
@@ -407,18 +407,18 @@ describe('session goal session-read recovery', () => {
     await test.start();
     await vi.advanceTimersByTimeAsync(60_000);
 
-    expect(test.metadata.openchamber.goal).toMatchObject({ status: 'paused', statusReason: 'paused after archive' });
+    expect(test.metadata.ling.goal).toMatchObject({ status: 'paused', statusReason: 'paused after archive' });
     expect(test.generate).not.toHaveBeenCalled();
     expect(test.calls.some((call) => call.method === 'POST')).toBe(false);
   });
 
   it('continues a goal the user resumes on an archived session', async () => {
     const test = setup(vi.fn(async () => {}), { sessionRecord: { time: { created: 1, archived: 2 } } });
-    test.metadata.openchamber.goal = activeGoal({ statusReason: 'resumed' });
+    test.metadata.ling.goal = activeGoal({ statusReason: 'resumed' });
     await test.start();
     await vi.advanceTimersByTimeAsync(1_000);
 
-    expect(test.metadata.openchamber.goal.status).toBe('active');
+    expect(test.metadata.ling.goal.status).toBe('active');
     expect(test.calls.filter((call) => call.method === 'POST')).toHaveLength(1);
   });
 
@@ -427,7 +427,7 @@ describe('session goal session-read recovery', () => {
     const test = setup(vi.fn().mockImplementationOnce(() => gate.promise).mockResolvedValue(undefined), {
       messages: [assistantRecord({ finish: undefined, error: { type: 'aborted', message: 'Step interrupted' } })],
     });
-    test.metadata.openchamber.goal = activeGoal({ statusReason: 'resumed' });
+    test.metadata.ling.goal = activeGoal({ statusReason: 'resumed' });
     await test.start();
     await vi.advanceTimersByTimeAsync(250);
     test.runtime.processPayload({
@@ -437,7 +437,7 @@ describe('session goal session-read recovery', () => {
     gate.resolve();
     await vi.advanceTimersByTimeAsync(0);
 
-    expect(test.metadata.openchamber.goal.status).toBe('paused');
+    expect(test.metadata.ling.goal.status).toBe('paused');
     expect(test.calls.some((call) => call.method === 'POST')).toBe(false);
   });
 
@@ -450,7 +450,7 @@ describe('session goal session-read recovery', () => {
       await pauseGate.promise;
       const goal = update(test.metadata);
       if (!goal) return false;
-      test.metadata.openchamber.goal = goal;
+      test.metadata.ling.goal = goal;
       return true;
     });
     test.runtime.processPayload({
@@ -464,7 +464,7 @@ describe('session goal session-read recovery', () => {
     expect(test.sessionRead).toHaveBeenCalledTimes(1);
     pauseGate.resolve();
     await vi.advanceTimersByTimeAsync(15_000);
-    expect(test.metadata.openchamber.goal.status).toBe('paused');
+    expect(test.metadata.ling.goal.status).toBe('paused');
     expect(test.calls.some((call) => call.method === 'POST')).toBe(false);
   });
 
@@ -476,7 +476,7 @@ describe('session goal session-read recovery', () => {
       properties: { sessionID: SESSION_ID, aborted: true, reason: 'user' },
     });
     await vi.advanceTimersByTimeAsync(15_000);
-    expect(test.metadata.openchamber.goal.status).toBe('paused');
+    expect(test.metadata.ling.goal.status).toBe('paused');
     expect(test.calls.some((call) => call.method === 'POST')).toBe(false);
   });
 
@@ -499,10 +499,10 @@ describe('session goal session-read recovery', () => {
       properties: { sessionID: SESSION_ID, aborted: true, reason: 'user' },
     });
     await vi.advanceTimersByTimeAsync(0);
-    test.metadata.openchamber.goal = activeGoal({ statusReason: 'resumed' });
+    test.metadata.ling.goal = activeGoal({ statusReason: 'resumed' });
     await test.runtime.notifyGoalChanged(SESSION_ID, '/repo', test.metadata);
     await vi.advanceTimersByTimeAsync(15_000);
-    expect(test.metadata.openchamber.goal.status).toBe('active');
+    expect(test.metadata.ling.goal.status).toBe('active');
     expect(test.calls.filter((call) => call.method === 'POST')).toHaveLength(1);
   });
 
@@ -514,11 +514,11 @@ describe('session goal session-read recovery', () => {
     expect(messageRead).toHaveBeenCalledTimes(2);
     // The goal row's Pause on an idle session: OpenCode has nothing to
     // interrupt, so only the paused goal reaches the runtime.
-    test.metadata.openchamber.goal = { ...test.metadata.openchamber.goal, status: 'paused', statusReason: '' };
+    test.metadata.ling.goal = { ...test.metadata.ling.goal, status: 'paused', statusReason: '' };
     await test.runtime.notifyGoalChanged(SESSION_ID, '/repo', test.metadata);
     gate.resolve();
     await vi.advanceTimersByTimeAsync(0);
-    expect(test.metadata.openchamber.goal).toMatchObject({ status: 'paused', turnsUsed: 0 });
+    expect(test.metadata.ling.goal).toMatchObject({ status: 'paused', turnsUsed: 0 });
     expect(test.calls.some((call) => call.method === 'POST')).toBe(false);
   });
 
@@ -527,7 +527,7 @@ describe('session goal session-read recovery', () => {
     const test = setup(vi.fn(async () => {}));
     test.persistSessionGoal.mockImplementationOnce(async (_sessionId, _directory, goal, canWrite) => {
       expect(canWrite(test.metadata)).toBe(true);
-      test.metadata.openchamber.goal = goal;
+      test.metadata.ling.goal = goal;
       await gate.promise;
       return true;
     });
@@ -539,7 +539,7 @@ describe('session goal session-read recovery', () => {
     await vi.advanceTimersByTimeAsync(0);
     gate.resolve();
     await vi.advanceTimersByTimeAsync(0);
-    expect(test.metadata.openchamber.goal).toMatchObject({ status: 'paused', turnsUsed: 0 });
+    expect(test.metadata.ling.goal).toMatchObject({ status: 'paused', turnsUsed: 0 });
     expect(test.calls.some((call) => call.method === 'POST')).toBe(false);
   });
 
@@ -570,7 +570,7 @@ describe('session goal session-read recovery', () => {
     messages.push({ id: 'msg_new', type: 'user', content: [] });
     gate.resolve();
     await vi.advanceTimersByTimeAsync(0);
-    expect(test.metadata.openchamber.goal.turnsUsed).toBe(1);
+    expect(test.metadata.ling.goal.turnsUsed).toBe(1);
     expect(test.persistSessionGoal).toHaveBeenCalledTimes(1);
     expect(test.calls.some((call) => call.method === 'POST')).toBe(false);
   });
@@ -589,7 +589,7 @@ describe('session goal session-read recovery', () => {
     gate.resolve();
     await vi.advanceTimersByTimeAsync(0);
     await vi.advanceTimersByTimeAsync(15_000);
-    expect(test.metadata.openchamber.goal).toMatchObject({ status: 'paused', turnsUsed: 0 });
+    expect(test.metadata.ling.goal).toMatchObject({ status: 'paused', turnsUsed: 0 });
     expect(test.calls.some((call) => call.method === 'POST')).toBe(false);
   });
 
@@ -606,10 +606,10 @@ describe('session goal session-read recovery', () => {
     test.persistSessionGoal.mockRejectedValueOnce(new Error('metadata unavailable'));
     gate.resolve();
     await vi.advanceTimersByTimeAsync(0);
-    test.metadata.openchamber.goal = { ...test.metadata.openchamber.goal, status: 'active', statusReason: 'resumed' };
+    test.metadata.ling.goal = { ...test.metadata.ling.goal, status: 'active', statusReason: 'resumed' };
     await test.runtime.notifyGoalChanged(SESSION_ID, '/project', test.metadata);
     await vi.advanceTimersByTimeAsync(0);
-    expect(test.metadata.openchamber.goal.turnsUsed).toBe(0);
+    expect(test.metadata.ling.goal.turnsUsed).toBe(0);
   });
 
   it('discards a queued rollback when Resume resets the turn count', async () => {
@@ -626,13 +626,13 @@ describe('session goal session-read recovery', () => {
     gate.resolve();
     await vi.advanceTimersByTimeAsync(0);
     const writesBeforeResume = test.persistSessionGoal.mock.calls.length;
-    test.metadata.openchamber.goal = { ...test.metadata.openchamber.goal, status: 'active', statusReason: 'resumed', turnsUsed: 0 };
+    test.metadata.ling.goal = { ...test.metadata.ling.goal, status: 'active', statusReason: 'resumed', turnsUsed: 0 };
     await test.runtime.notifyGoalChanged(SESSION_ID, '/project', test.metadata);
     await vi.advanceTimersByTimeAsync(15_000);
     const laterWrites = test.persistSessionGoal.mock.calls.slice(writesBeforeResume);
     expect(laterWrites.some((call) => 'update' in call[2])).toBe(false);
     expect(test.calls.filter((call) => call.method === 'POST')).toHaveLength(1);
-    expect(test.metadata.openchamber.goal).toMatchObject({ status: 'active', turnsUsed: 1 });
+    expect(test.metadata.ling.goal).toMatchObject({ status: 'active', turnsUsed: 1 });
   });
 
   it('does not lock a replacement goal behind an old continuation rollback', async () => {
@@ -640,13 +640,13 @@ describe('session goal session-read recovery', () => {
     const messageRead = vi.fn().mockResolvedValueOnce(undefined).mockImplementationOnce(() => gate.promise);
     const test = setup(vi.fn(async () => {}), { messageRead });
     await test.start();
-    test.metadata.openchamber.goal = activeGoal({ id: 'replacement' });
+    test.metadata.ling.goal = activeGoal({ id: 'replacement' });
     await test.runtime.notifyGoalChanged(SESSION_ID, '/project', test.metadata);
     test.persistSessionGoal.mockRejectedValueOnce(new Error('metadata unavailable'));
     gate.resolve();
     await vi.advanceTimersByTimeAsync(0);
     expect(test.persistSessionGoal).toHaveBeenCalledTimes(1);
-    expect(test.metadata.openchamber.goal.id).toBe('replacement');
+    expect(test.metadata.ling.goal.id).toBe('replacement');
   });
 
   it('does not lock a reset resume behind an old continuation rollback', async () => {
@@ -654,7 +654,7 @@ describe('session goal session-read recovery', () => {
     const messageRead = vi.fn().mockResolvedValueOnce(undefined).mockImplementationOnce(() => gate.promise);
     const test = setup(vi.fn(async () => {}), { messageRead });
     await test.start();
-    test.metadata.openchamber.goal = activeGoal({ statusReason: 'resumed' });
+    test.metadata.ling.goal = activeGoal({ statusReason: 'resumed' });
     await test.runtime.notifyGoalChanged(SESSION_ID, '/project', test.metadata);
     test.persistSessionGoal.mockRejectedValueOnce(new Error('metadata unavailable'));
     gate.resolve();
@@ -666,7 +666,7 @@ describe('session goal session-read recovery', () => {
     const messageRead = vi.fn().mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error('unavailable'));
     const test = setup(vi.fn(async () => {}), { messageRead });
     await test.start();
-    expect(test.metadata.openchamber.goal).toMatchObject({ status: 'active', turnsUsed: 1 });
+    expect(test.metadata.ling.goal).toMatchObject({ status: 'active', turnsUsed: 1 });
     expect(test.persistSessionGoal).toHaveBeenCalledTimes(1);
     expect(test.calls.some((call) => call.method === 'POST')).toBe(false);
   });
@@ -688,7 +688,7 @@ describe('session goal session-read recovery', () => {
     // The goal changes between the exhaustion check and settlement write read.
     test.readSessionMetadata
       .mockResolvedValueOnce(test.metadata)
-      .mockResolvedValueOnce({ openchamber: { goal: activeGoal({ status: 'complete' }) } });
+      .mockResolvedValueOnce({ ling: { goal: activeGoal({ status: 'complete' }) } });
     await vi.advanceTimersByTimeAsync(60_000);
     expect(test.sessionRead).toHaveBeenCalledTimes(4);
     expect(test.persistSessionGoal).not.toHaveBeenCalled();
@@ -702,7 +702,7 @@ describe('session goal session-read recovery', () => {
       await test.start();
       await vi.advanceTimersByTimeAsync(225_000);
       expect(test.sessionRead).toHaveBeenCalledTimes(4);
-      expect(test.metadata.openchamber.goal.status).toBe('active');
+      expect(test.metadata.ling.goal.status).toBe('active');
       expect(test.emitGoalNotification).not.toHaveBeenCalled();
       expect(test.calls.some((call) => call.method === 'POST')).toBe(false);
       expect(console.warn).toHaveBeenCalledWith('[session-goal] tick failed:', 'metadata unavailable');
@@ -713,13 +713,13 @@ describe('session goal session-read recovery', () => {
     it(`rejects settlement if the metadata write queue sees ${goal?.status ?? 'no goal'} ${goal?.id ?? ''}`, async () => {
       const test = setup();
       test.persistSessionGoal.mockImplementationOnce(async (_sessionId, _directory, _next, canWrite) => {
-        test.metadata.openchamber.goal = goal;
+        test.metadata.ling.goal = goal;
         return canWrite(test.metadata);
       });
       await test.start();
       await vi.advanceTimersByTimeAsync(105_000);
       expect(test.persistSessionGoal).toHaveBeenCalledTimes(1);
-      expect(test.metadata.openchamber.goal).toEqual(goal);
+      expect(test.metadata.ling.goal).toEqual(goal);
       expect(test.emitGoalNotification).not.toHaveBeenCalled();
     });
   }
@@ -749,9 +749,9 @@ describe('session goal session-read recovery', () => {
     sessionRead.mockImplementationOnce(() => gate.promise);
     await vi.advanceTimersByTimeAsync(60_000);
 
-    test.metadata.openchamber.goal = activeGoal({ status: 'paused' });
+    test.metadata.ling.goal = activeGoal({ status: 'paused' });
     await test.runtime.notifyGoalChanged(SESSION_ID, '/repo', test.metadata);
-    test.metadata.openchamber.goal = activeGoal({ statusReason: 'resumed' });
+    test.metadata.ling.goal = activeGoal({ statusReason: 'resumed' });
     await test.runtime.notifyGoalChanged(SESSION_ID, '/repo', test.metadata);
     await vi.advanceTimersByTimeAsync(250);
     expect(sessionRead).toHaveBeenCalledTimes(4);
@@ -771,7 +771,7 @@ describe('session goal session-read recovery', () => {
       await test.start();
       if (event === 'stop') test.runtime.stop();
       if (event === 'pause') {
-        test.metadata.openchamber.goal = activeGoal({ status: 'paused' });
+        test.metadata.ling.goal = activeGoal({ status: 'paused' });
         await test.runtime.notifyGoalChanged(SESSION_ID, '/repo', test.metadata);
       }
       if (event === 'busy') {
@@ -793,7 +793,7 @@ describe('session goal tick on v2 messages', () => {
     const { calls } = v2OpenCode({
       messages: [assistantRecord({ finish: 'error', error: { type: 'unknown', message: 'Provider failed' } })],
     });
-    const seam = wired({ openchamber: { goal: activeGoal() } });
+    const seam = wired({ ling: { goal: activeGoal() } });
     const { runtime } = makeRuntime(seam);
 
     await runTick(runtime);
@@ -811,11 +811,11 @@ describe('session goal tick on v2 messages', () => {
       ],
     });
     const goal = activeGoal({ statusReason: 'resumed' });
-    const seam = wired({ openchamber: { goal } });
+    const seam = wired({ ling: { goal } });
     const generate = vi.fn(async () => ({ text: smallModelSays({ remaining: true }) }));
     const { runtime } = makeRuntime({ ...seam, getSmallModelService: async () => ({ generateSmallModelText: generate }) });
 
-    await runtime.notifyGoalChanged(SESSION_ID, '/repo', { openchamber: { goal } });
+    await runtime.notifyGoalChanged(SESSION_ID, '/repo', { ling: { goal } });
     await vi.waitFor(() => expect(calls.some((call) => call.method === 'POST' && call.path.endsWith('/prompt'))).toBe(true));
     expect(seam.persistSessionGoal.mock.calls.some((call) => call[2].status === 'blocked')).toBe(false);
   });
@@ -828,7 +828,7 @@ describe('session goal tick on v2 messages', () => {
         assistantRecord(),
       ],
     });
-    const seam = wired({ openchamber: { goal: activeGoal() } });
+    const seam = wired({ ling: { goal: activeGoal() } });
     const generate = vi.fn(async () => ({ text: smallModelSays({ remaining: true }), providerID: 'anthropic', modelID: 'claude-haiku-5' }));
     const { runtime } = makeRuntime({
       ...seam,
@@ -863,9 +863,9 @@ describe('session goal tick on v2 messages', () => {
         { id: 'msg_u1', sessionID: SESSION_ID, type: 'user', text: 'Finish the task', time: { created: 1 } },
         assistantRecord(),
       ],
-      sessionRecord: { metadata: { openchamber: link } },
+      sessionRecord: { metadata: { ling: link } },
     });
-    const seam = wired({ openchamber: { goal: activeGoal() } });
+    const seam = wired({ ling: { goal: activeGoal() } });
     const generate = vi.fn(async () => ({ text: smallModelSays({ remaining: true }), providerID: 'anthropic', modelID: 'claude-haiku-5' }));
     const { runtime } = makeRuntime({ ...seam, getSmallModelService: async () => ({ generateSmallModelText: generate }) });
 
@@ -883,7 +883,7 @@ describe('session goal tick on v2 messages', () => {
         assistantRecord(),
       ],
     });
-    const seam = wired({ openchamber: { goal: activeGoal() } });
+    const seam = wired({ ling: { goal: activeGoal() } });
     const generate = vi.fn(async () => ({ text: smallModelSays({ remaining: true }) }));
     const { runtime } = makeRuntime({
       ...seam,
@@ -902,7 +902,7 @@ describe('session goal tick on v2 messages', () => {
   it('blocks the goal once it has used the turns Settings allows', async () => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
     const { calls } = v2OpenCode({ messages: [assistantRecord()] });
-    const seam = wired({ openchamber: { goal: activeGoal({ turnsUsed: 3 }) } });
+    const seam = wired({ ling: { goal: activeGoal({ turnsUsed: 3 }) } });
     const generate = vi.fn(async () => ({ text: smallModelSays({ remaining: true }) }));
     const { runtime } = makeRuntime({
       ...seam,
@@ -925,7 +925,7 @@ describe('session goal tick on v2 messages', () => {
   it('settles the goal as complete when the report says all is done, without a continuation', async () => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
     const { calls } = v2OpenCode({ messages: [assistantRecord()] });
-    const seam = wired({ openchamber: { goal: activeGoal() } });
+    const seam = wired({ ling: { goal: activeGoal() } });
     const { runtime, emitGoalNotification } = makeRuntime({
       ...seam,
       getSmallModelService: async () => ({
@@ -949,7 +949,7 @@ describe('session goal tick on v2 messages', () => {
         { id: 'msg_c1', sessionID: SESSION_ID, type: 'compaction', status: 'completed', summary: 'Summary so far', time: { created: 30 } },
       ],
     });
-    const seam = wired({ openchamber: { goal: activeGoal() } });
+    const seam = wired({ ling: { goal: activeGoal() } });
     const generate = vi.fn();
     const { runtime } = makeRuntime({ ...seam, getSmallModelService: async () => ({ generateSmallModelText: generate }) });
 
@@ -970,7 +970,7 @@ describe('session goal tick on v2 messages', () => {
         assistantRecord({ id: 'msg_d1', tokens: { input: 30, output: 20, reasoning: 0, cache: { read: 0, write: 0 } }, time: { created: 40, completed: 50 } }),
       ],
     });
-    const seam = wired({ openchamber: { goal: activeGoal() } });
+    const seam = wired({ ling: { goal: activeGoal() } });
     const { runtime } = makeRuntime(seam);
 
     await runTick(runtime);
@@ -984,7 +984,7 @@ describe('session goal tick on v2 messages', () => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
     const generate = vi.fn();
     const busy = v2OpenCode({ messages: [assistantRecord()], active: { [SESSION_ID]: { status: 'running' } } });
-    const seam = wired({ openchamber: { goal: activeGoal() } });
+    const seam = wired({ ling: { goal: activeGoal() } });
     const { runtime } = makeRuntime({ ...seam, getSmallModelService: async () => ({ generateSmallModelText: generate }) });
     await runTick(runtime);
     expect(busy.calls.some((call) => call.method === 'POST')).toBe(false);
@@ -993,7 +993,7 @@ describe('session goal tick on v2 messages', () => {
     const trailing = v2OpenCode({
       messages: [assistantRecord(), { id: 'msg_u2', sessionID: SESSION_ID, type: 'user', text: 'wait', time: { created: 50 } }],
     });
-    const { runtime: second } = makeRuntime({ ...wired({ openchamber: { goal: activeGoal() } }), getSmallModelService: async () => ({ generateSmallModelText: generate }) });
+    const { runtime: second } = makeRuntime({ ...wired({ ling: { goal: activeGoal() } }), getSmallModelService: async () => ({ generateSmallModelText: generate }) });
     await runTick(second);
     expect(trailing.calls.some((call) => call.method === 'POST')).toBe(false);
     expect(generate).not.toHaveBeenCalled();
@@ -1012,9 +1012,9 @@ describe('session goal tick and subagents', () => {
         Array.from({ length: 50 }, (_, index) => child(`ses_old_${page}_${index}`)));
       const server = v2OpenCode({ messages: [assistantRecord()], childPages });
       const generate = vi.fn(async () => ({ text: smallModelSays({ all_done: true }) }));
-      const seam = wired({ openchamber: { goal: activeGoal() } });
+      const seam = wired({ ling: { goal: activeGoal() } });
       const { runtime } = makeRuntime({ ...seam, getSmallModelService: async () => ({ generateSmallModelText: generate }) });
-      await runtime.notifyGoalChanged(SESSION_ID, '/repo', { openchamber: { goal: activeGoal() } });
+      await runtime.notifyGoalChanged(SESSION_ID, '/repo', { ling: { goal: activeGoal() } });
       await vi.advanceTimersByTimeAsync(1);
       expect(generate).toHaveBeenCalledTimes(1);
       expect(seam.persistSessionGoal.mock.calls.at(-1)?.[2]).toMatchObject({ status: 'complete' });
@@ -1034,7 +1034,7 @@ describe('session goal tick and subagents', () => {
         Array.from({ length: 50 }, (_, index) => child(`ses_old_${page}_${index}`))),
     });
     const { runtime } = makeRuntime({
-      ...wired({ openchamber: { goal: activeGoal() } }),
+      ...wired({ ling: { goal: activeGoal() } }),
       getSmallModelService: async () => ({ generateSmallModelText: generate }),
       recheckMs: 1_000,
     });
@@ -1053,7 +1053,7 @@ describe('session goal tick and subagents', () => {
       active,
       childPages: [[child('ses_child_1')]],
     });
-    const seam = wired({ openchamber: { goal: activeGoal() } });
+    const seam = wired({ ling: { goal: activeGoal() } });
     const generate = vi.fn(async () => ({ text: smallModelSays({ all_done: true }) }));
     const { runtime } = makeRuntime({
       ...seam,
@@ -1061,7 +1061,7 @@ describe('session goal tick and subagents', () => {
       recheckMs: 5,
     });
 
-    await runtime.notifyGoalChanged(SESSION_ID, '/repo', { openchamber: { goal: activeGoal() } });
+    await runtime.notifyGoalChanged(SESSION_ID, '/repo', { ling: { goal: activeGoal() } });
     await vi.waitFor(() => {
       expect(server.calls.some((call) => call.path === '/api/session/ses_child_1')).toBe(true);
     });
@@ -1079,7 +1079,7 @@ describe('session goal tick and subagents', () => {
     quiet();
     const generate = vi.fn();
     const server = v2OpenCode({ messages: [assistantRecord()], active: { ses_child: { status: 'running' } }, childPages: [[child('ses_child')]], childrenStatus: 500 });
-    const seam = wired({ openchamber: { goal: activeGoal() } });
+    const seam = wired({ ling: { goal: activeGoal() } });
     const { runtime } = makeRuntime({
       ...seam,
       getSmallModelService: async () => ({ generateSmallModelText: generate }),
@@ -1106,11 +1106,11 @@ describe('session goal and background commands', () => {
     const shells = [shell(7)];
     const server = v2OpenCode({ messages: [userRecord, assistantRecord()], shells });
     vi.spyOn(Date, 'now').mockReturnValue(1_000);
-    const seam = wired({ openchamber: { goal: activeGoal() } });
+    const seam = wired({ ling: { goal: activeGoal() } });
     const generate = vi.fn(async () => ({ text: smallModelSays({ all_done: true }) }));
     const { runtime } = makeRuntime({ ...seam, getSmallModelService: async () => ({ generateSmallModelText: generate }), recheckMs: 5 });
 
-    await runtime.notifyGoalChanged(SESSION_ID, '/repo', { openchamber: { goal: activeGoal() } });
+    await runtime.notifyGoalChanged(SESSION_ID, '/repo', { ling: { goal: activeGoal() } });
     await vi.waitFor(() => expect(server.calls.filter((call) => call.path === '/api/shell').length).toBeGreaterThan(1));
     expect(generate).not.toHaveBeenCalled();
 
@@ -1124,11 +1124,11 @@ describe('session goal and background commands', () => {
     try {
       quiet();
       v2OpenCode({ messages: [userRecord, assistantRecord()], shells: [shell(2, 'bun run dev'), { ...shell(8), metadata: { sessionID: 'ses_other' } }] });
-      const seam = wired({ openchamber: { goal: activeGoal() } });
+      const seam = wired({ ling: { goal: activeGoal() } });
       const generate = vi.fn(async () => ({ text: smallModelSays({ all_done: true }) }));
       const { runtime } = makeRuntime({ ...seam, getSmallModelService: async () => ({ generateSmallModelText: generate }) });
 
-      await runtime.notifyGoalChanged(SESSION_ID, '/repo', { openchamber: { goal: activeGoal() } });
+      await runtime.notifyGoalChanged(SESSION_ID, '/repo', { ling: { goal: activeGoal() } });
       await vi.advanceTimersByTimeAsync(1);
       expect(generate).toHaveBeenCalledTimes(1);
     } finally {
@@ -1139,7 +1139,7 @@ describe('session goal and background commands', () => {
   it('audits the turn as it stands once the command has run for 30 minutes', async () => {
     quiet();
     v2OpenCode({ messages: [userRecord, assistantRecord()], shells: [shell(7, 'bun run dev')] });
-    const seam = wired({ openchamber: { goal: activeGoal() } });
+    const seam = wired({ ling: { goal: activeGoal() } });
     const generate = vi.fn(async () => ({ text: smallModelSays({ all_done: true }) }));
     vi.spyOn(Date, 'now').mockReturnValue(7 + 30 * 60 * 1000);
     const { runtime } = makeRuntime({ ...seam, getSmallModelService: async () => ({ generateSmallModelText: generate }) });
@@ -1156,11 +1156,11 @@ describe('session goal and background commands', () => {
       quiet();
       v2OpenCode({ messages: [userRecord, assistantRecord()], shells: [shell(7)] });
       const goal = activeGoal({ turnsUsed: 1, statusReason: 'resumed' });
-      const seam = wired({ openchamber: { goal } });
+      const seam = wired({ ling: { goal } });
       const generate = vi.fn(async () => ({ text: smallModelSays({ remaining: true }) }));
       const { runtime } = makeRuntime({ ...seam, getSmallModelService: async () => ({ generateSmallModelText: generate }) });
 
-      await runtime.notifyGoalChanged(SESSION_ID, '/repo', { openchamber: { goal } });
+      await runtime.notifyGoalChanged(SESSION_ID, '/repo', { ling: { goal } });
       await vi.advanceTimersByTimeAsync(250);
       expect(generate).toHaveBeenCalledTimes(1);
     } finally {
@@ -1171,7 +1171,7 @@ describe('session goal and background commands', () => {
   it('does not treat an unreadable command list as "nothing running"', async () => {
     quiet();
     v2OpenCode({ messages: [userRecord, assistantRecord()], shellStatus: 500 });
-    const seam = wired({ openchamber: { goal: activeGoal() } });
+    const seam = wired({ ling: { goal: activeGoal() } });
     const generate = vi.fn();
     const { runtime } = makeRuntime({ ...seam, getSmallModelService: async () => ({ generateSmallModelText: generate }), recheckMs: 1_000 });
 
@@ -1198,11 +1198,11 @@ describe('session goal and the job list of OpenCode 2.2.6+', () => {
     let jobs = [job('shell', 7, 'ses_child')];
     const server = v2OpenCode({ messages: [userRecord, assistantRecord()], jobs: () => jobs });
     vi.spyOn(Date, 'now').mockReturnValue(1_000);
-    const seam = wired({ openchamber: { goal: activeGoal() } });
+    const seam = wired({ ling: { goal: activeGoal() } });
     const generate = vi.fn(async () => ({ text: smallModelSays({ all_done: true }) }));
     const { runtime } = makeRuntime({ ...seam, getSmallModelService: async () => ({ generateSmallModelText: generate }), recheckMs: 5 });
 
-    await runtime.notifyGoalChanged(SESSION_ID, '/repo', { openchamber: { goal: activeGoal() } });
+    await runtime.notifyGoalChanged(SESSION_ID, '/repo', { ling: { goal: activeGoal() } });
     await vi.waitFor(() => expect(server.calls.filter((call) => call.path === '/api/experimental/job').length).toBeGreaterThan(1));
     expect(generate).not.toHaveBeenCalled();
     expect(server.calls.find((call) => call.path === '/api/experimental/job')?.query).toEqual({
@@ -1221,7 +1221,7 @@ describe('session goal and the job list of OpenCode 2.2.6+', () => {
     const jobs = () => (reads++ === 0 ? [] : [job(kind, 7)]);
     v2OpenCode({ messages: [userRecord, assistantRecord()], jobs, ...liveSubagent });
     vi.spyOn(Date, 'now').mockReturnValue(1_000);
-    const seam = wired({ openchamber: { goal: activeGoal() } });
+    const seam = wired({ ling: { goal: activeGoal() } });
     const generate = vi.fn();
     const { runtime } = makeRuntime({ ...seam, getSmallModelService: async () => ({ generateSmallModelText: generate }), recheckMs: 1_000 });
 
@@ -1237,7 +1237,7 @@ describe('session goal and the job list of OpenCode 2.2.6+', () => {
       active: { ses_workflow: { type: 'running' } },
       childPages: [[{ id: 'ses_workflow', parentID: SESSION_ID }]],
     });
-    const seam = wired({ openchamber: { goal: activeGoal() } });
+    const seam = wired({ ling: { goal: activeGoal() } });
     const generate = vi.fn();
     const { runtime } = makeRuntime({ ...seam, getSmallModelService: async () => ({ generateSmallModelText: generate }), recheckMs: 1_000 });
 
@@ -1248,7 +1248,7 @@ describe('session goal and the job list of OpenCode 2.2.6+', () => {
   it.each(['subagent', 'image'])('waits while a background %s runs', async (kind) => {
     quiet();
     v2OpenCode({ messages: [userRecord, assistantRecord()], jobs: [job(kind, Date.now())], ...liveSubagent });
-    const seam = wired({ openchamber: { goal: activeGoal() } });
+    const seam = wired({ ling: { goal: activeGoal() } });
     const generate = vi.fn();
     const { runtime } = makeRuntime({ ...seam, getSmallModelService: async () => ({ generateSmallModelText: generate }), recheckMs: 1_000 });
 
@@ -1259,7 +1259,7 @@ describe('session goal and the job list of OpenCode 2.2.6+', () => {
   it('does not wait for a subagent OpenCode still lists as running after its session stopped', async () => {
     quiet();
     v2OpenCode({ messages: [userRecord, assistantRecord()], jobs: [job('subagent', 7)] });
-    const seam = wired({ openchamber: { goal: activeGoal() } });
+    const seam = wired({ ling: { goal: activeGoal() } });
     const generate = vi.fn(async () => ({ text: smallModelSays({ all_done: true }) }));
     const { runtime } = makeRuntime({ ...seam, getSmallModelService: async () => ({ generateSmallModelText: generate }), recheckMs: 1_000 });
 
@@ -1273,11 +1273,11 @@ describe('session goal and the job list of OpenCode 2.2.6+', () => {
     try {
       quiet();
       v2OpenCode({ messages: [userRecord, assistantRecord()], jobs: [job('shell', 2)] });
-      const seam = wired({ openchamber: { goal: activeGoal() } });
+      const seam = wired({ ling: { goal: activeGoal() } });
       const generate = vi.fn(async () => ({ text: smallModelSays({ all_done: true }) }));
       const { runtime } = makeRuntime({ ...seam, getSmallModelService: async () => ({ generateSmallModelText: generate }) });
 
-      await runtime.notifyGoalChanged(SESSION_ID, '/repo', { openchamber: { goal: activeGoal() } });
+      await runtime.notifyGoalChanged(SESSION_ID, '/repo', { ling: { goal: activeGoal() } });
       await vi.advanceTimersByTimeAsync(1);
       expect(generate).toHaveBeenCalledTimes(1);
     } finally {
@@ -1292,8 +1292,8 @@ describe('session goal recovery after connecting', () => {
     const server = v2OpenCode({ messages: [assistantRecord()] });
     const fetchMock = globalThis.fetch;
     const listed = [
-      { id: SESSION_ID, location: { directory: '/repo' }, metadata: { openchamber: { goal: activeGoal({ turnsUsed: 3 }) } } },
-      { id: 'ses_paused', location: { directory: '/repo' }, metadata: { openchamber: { goal: activeGoal({ status: 'paused' }) } } },
+      { id: SESSION_ID, location: { directory: '/repo' }, metadata: { ling: { goal: activeGoal({ turnsUsed: 3 }) } } },
+      { id: 'ses_paused', location: { directory: '/repo' }, metadata: { ling: { goal: activeGoal({ status: 'paused' }) } } },
       { id: 'ses_plain', location: { directory: '/repo' } },
     ];
     vi.stubGlobal('fetch', vi.fn(async (input, init) => {
@@ -1304,7 +1304,7 @@ describe('session goal recovery after connecting', () => {
       }
       return fetchMock(input, init);
     }));
-    const seam = wired({ openchamber: { goal: activeGoal({ turnsUsed: 3 }) } });
+    const seam = wired({ ling: { goal: activeGoal({ turnsUsed: 3 }) } });
     const generate = vi.fn(async () => ({ text: smallModelSays({ all_done: true }) }));
     const { runtime } = makeRuntime({ ...seam, getSmallModelService: async () => ({ generateSmallModelText: generate }) });
 
@@ -1329,7 +1329,7 @@ describe('session goal progress check', () => {
   it('asks Jev when it is the checker and a provider answers, and settles on its word', async () => {
     quiet();
     const { calls } = v2OpenCode({ messages: [assistantRecord()] });
-    const seam = wired({ openchamber: { goal: activeGoal({ evaluationProviderID: 'anthropic', evaluationModelID: 'claude-haiku-5' }) } });
+    const seam = wired({ ling: { goal: activeGoal({ evaluationProviderID: 'anthropic', evaluationModelID: 'claude-haiku-5' }) } });
     const jev = { ask: vi.fn(async () => jevSays({ all_done: 0.9 })) };
     const { runtime, getSmallModelService } = makeRuntime({ ...seam, jev, classifierEndpoint: async () => JEV_ENDPOINT });
 
@@ -1349,7 +1349,7 @@ describe('session goal progress check', () => {
   it('keeps going while the report names work the agent still has to do', async () => {
     quiet();
     const { calls } = v2OpenCode({ messages: [assistantRecord()] });
-    const seam = wired({ openchamber: { goal: activeGoal() } });
+    const seam = wired({ ling: { goal: activeGoal() } });
     const jev = { ask: vi.fn(async () => jevSays({ all_done: 0.9, remaining: 0.8 })) };
     const { runtime } = makeRuntime({ ...seam, jev, classifierEndpoint: async () => JEV_ENDPOINT });
 
@@ -1362,7 +1362,7 @@ describe('session goal progress check', () => {
   it('settles as blocked on the first turn that waits for the user, without a continuation', async () => {
     quiet();
     const { calls } = v2OpenCode({ messages: [assistantRecord()] });
-    const seam = wired({ openchamber: { goal: activeGoal() } });
+    const seam = wired({ ling: { goal: activeGoal() } });
     const jev = { ask: vi.fn(async () => jevSays({ all_done: 0.9, needs_user: 0.9 })) };
     const { runtime, emitGoalNotification } = makeRuntime({ ...seam, jev, classifierEndpoint: async () => JEV_ENDPOINT });
 
@@ -1376,7 +1376,7 @@ describe('session goal progress check', () => {
   it('checks with the small model when Jev fails this time', async () => {
     quiet();
     v2OpenCode({ messages: [assistantRecord()] });
-    const seam = wired({ openchamber: { goal: activeGoal() } });
+    const seam = wired({ ling: { goal: activeGoal() } });
     const jev = { ask: vi.fn(async () => { throw new Error('Jev responded 503'); }) };
     const generate = vi.fn(async () => ({ text: smallModelSays({ all_done: true }), providerID: 'anthropic', modelID: 'claude-haiku-5' }));
     const { runtime } = makeRuntime({
@@ -1396,7 +1396,7 @@ describe('session goal progress check', () => {
   it('never asks Jev when the user picked the small model', async () => {
     quiet();
     v2OpenCode({ messages: [assistantRecord()] });
-    const seam = wired({ openchamber: { goal: activeGoal() } });
+    const seam = wired({ ling: { goal: activeGoal() } });
     const jev = { ask: vi.fn() };
     const generate = vi.fn(async () => ({ text: smallModelSays({ remaining: true }), providerID: 'anthropic', modelID: 'claude-haiku-5' }));
     const { runtime } = makeRuntime({
@@ -1416,7 +1416,7 @@ describe('session goal progress check', () => {
   it('counts a small-model reply that is not the asked-for JSON as no check', async () => {
     quiet();
     const { calls } = v2OpenCode({ messages: [assistantRecord()] });
-    const seam = wired({ openchamber: { goal: activeGoal() } });
+    const seam = wired({ ling: { goal: activeGoal() } });
     const generate = vi.fn(async () => ({ text: '{"verdict":"complete"}' }));
     const { runtime } = makeRuntime({ ...seam, getSmallModelService: async () => ({ generateSmallModelText: generate }) });
 
@@ -1445,7 +1445,7 @@ describe('session goal progress check', () => {
 
       let stored = activeGoal();
       const seam = {
-        readSessionMetadata: vi.fn(async () => ({ openchamber: { goal: stored } })),
+        readSessionMetadata: vi.fn(async () => ({ ling: { goal: stored } })),
         persistSessionGoal: vi.fn(async (_sessionId, _directory, goal) => { stored = goal; }),
       };
       const generate = vi.fn(async () => ({ text: '{"verdict":"complete"}' }));
@@ -1454,7 +1454,7 @@ describe('session goal progress check', () => {
         getSmallModelService: async () => ({ generateSmallModelText: generate }),
       });
 
-      await runtime.notifyGoalChanged(SESSION_ID, '/repo', { openchamber: { goal: stored } });
+      await runtime.notifyGoalChanged(SESSION_ID, '/repo', { ling: { goal: stored } });
       await vi.advanceTimersByTimeAsync(1);
       await vi.advanceTimersByTimeAsync(1);
 
@@ -1500,10 +1500,10 @@ describe('session goal recovery after an unchecked continuation', () => {
     }));
     const store = { goal };
     const seam = {
-      readSessionMetadata: vi.fn(async () => ({ openchamber: { goal: store.goal } })),
+      readSessionMetadata: vi.fn(async () => ({ ling: { goal: store.goal } })),
       persistSessionGoal: vi.fn(async (_sessionId, _directory, next) => {
         if (next.update) {
-          const updated = next.update({ openchamber: { goal: store.goal } });
+          const updated = next.update({ ling: { goal: store.goal } });
           if (updated) store.goal = updated;
         } else {
           store.goal = next;
@@ -1523,7 +1523,7 @@ describe('session goal recovery after an unchecked continuation', () => {
 
   it.each([undefined, 90_000])('hands the configured audit deadline %s to the evaluator request', async (auditTimeoutMs) => {
     const test = setup({ messages: [assistantRecord()], auditTimeoutMs });
-    await test.runtime.notifyGoalChanged(SESSION_ID, '/repo', { openchamber: { goal: test.store.goal } });
+    await test.runtime.notifyGoalChanged(SESSION_ID, '/repo', { ling: { goal: test.store.goal } });
     await vi.advanceTimersByTimeAsync(1);
     expect(test.generate).toHaveBeenCalledTimes(1);
     const [options] = test.generate.mock.calls[0];
@@ -1537,7 +1537,7 @@ describe('session goal recovery after an unchecked continuation', () => {
     const test = setup({ messages: [assistantRecord()], auditTimeoutMs: 360_000, ask });
     test.generate.mockImplementation(() => reply.promise);
 
-    await test.runtime.notifyGoalChanged(SESSION_ID, '/repo', { openchamber: { goal: test.store.goal } });
+    await test.runtime.notifyGoalChanged(SESSION_ID, '/repo', { ling: { goal: test.store.goal } });
     await vi.advanceTimersByTimeAsync(330_001);
     reply.resolve(ask ? jevSays({ all_done: 0.99 }) : { text: smallModelSays({ all_done: true }) });
     await vi.advanceTimersByTimeAsync(0);
@@ -1555,7 +1555,7 @@ describe('session goal recovery after an unchecked continuation', () => {
     test.generate.mockImplementation(({ signal }) => new Promise((_resolve, reject) => {
       signal.addEventListener('abort', () => reject(signal.reason), { once: true });
     }));
-    await test.runtime.notifyGoalChanged(SESSION_ID, '/repo', { openchamber: { goal: test.store.goal } });
+    await test.runtime.notifyGoalChanged(SESSION_ID, '/repo', { ling: { goal: test.store.goal } });
     await vi.advanceTimersByTimeAsync(330_001);
     classifier.reject(new Error('upstream closed'));
     await vi.advanceTimersByTimeAsync(0);
@@ -1574,7 +1574,7 @@ describe('session goal recovery after an unchecked continuation', () => {
       signal.addEventListener('abort', () => reject(signal.reason), { once: true });
     }));
     const test = setup({ messages: [assistantRecord()], auditTimeoutMs: 360_000, ask });
-    await test.runtime.notifyGoalChanged(SESSION_ID, '/repo', { openchamber: { goal: test.store.goal } });
+    await test.runtime.notifyGoalChanged(SESSION_ID, '/repo', { ling: { goal: test.store.goal } });
     await vi.advanceTimersByTimeAsync(360_001);
     expect(ask).toHaveBeenCalledTimes(1);
     expect(test.generate).not.toHaveBeenCalled();
@@ -1607,7 +1607,7 @@ describe('session goal recovery after an unchecked continuation', () => {
     expect(classifierEndpoint).toHaveBeenCalledTimes(1);
 
     test.store.goal = { ...test.store.goal, objective: 'Revised objective', statusReason: 'resumed' };
-    await test.runtime.notifyGoalChanged(SESSION_ID, '/repo', { openchamber: { goal: test.store.goal } });
+    await test.runtime.notifyGoalChanged(SESSION_ID, '/repo', { ling: { goal: test.store.goal } });
     await vi.advanceTimersByTimeAsync(250);
     expect(test.store.goal).toMatchObject({ status: 'complete', auditFailStreak: 0 });
     expect(ask.mock.calls[0][0].state.objective).toBe('Revised objective');
@@ -1635,7 +1635,7 @@ describe('session goal recovery after an unchecked continuation', () => {
         ...test.store.goal,
         ...(action === 'pause' ? { status: 'paused' } : { objective: 'Revised objective', statusReason: 'resumed' }),
       };
-      await test.runtime.notifyGoalChanged(SESSION_ID, '/repo', { openchamber: { goal: test.store.goal } });
+      await test.runtime.notifyGoalChanged(SESSION_ID, '/repo', { ling: { goal: test.store.goal } });
     }
     expect(signal.aborted).toBe(true);
     // Even an upstream that returns a late result after cancellation cannot
@@ -1656,7 +1656,7 @@ describe('session goal recovery after an unchecked continuation', () => {
     test.generate.mockImplementation(({ signal }) => new Promise((_resolve, reject) => {
       signal.addEventListener('abort', () => reject(signal.reason), { once: true });
     }));
-    await test.runtime.notifyGoalChanged(SESSION_ID, '/repo', { openchamber: { goal: test.store.goal } });
+    await test.runtime.notifyGoalChanged(SESSION_ID, '/repo', { ling: { goal: test.store.goal } });
     await vi.advanceTimersByTimeAsync(1);
     const [{ signal }] = test.generate.mock.calls[0];
     test.runtime.stop();
@@ -1673,7 +1673,7 @@ describe('session goal recovery after an unchecked continuation', () => {
       onPrompt: () => new Response('upstream down', { status: 502 }),
     });
 
-    await test.runtime.notifyGoalChanged(SESSION_ID, '/repo', { openchamber: { goal: test.store.goal } });
+    await test.runtime.notifyGoalChanged(SESSION_ID, '/repo', { ling: { goal: test.store.goal } });
     await vi.advanceTimersByTimeAsync(50);
 
     expect(test.generate).toHaveBeenCalledTimes(2);
@@ -1694,7 +1694,7 @@ describe('session goal recovery after an unchecked continuation', () => {
       },
     });
 
-    await test.runtime.notifyGoalChanged(SESSION_ID, '/repo', { openchamber: { goal: test.store.goal } });
+    await test.runtime.notifyGoalChanged(SESSION_ID, '/repo', { ling: { goal: test.store.goal } });
     await vi.advanceTimersByTimeAsync(1);
     expect(test.prompts).toHaveLength(1);
     test.runtime.processPayload({ type: 'session.status', properties: { sessionID: SESSION_ID, status: { type: 'busy' } } });
@@ -1720,7 +1720,7 @@ describe('session goal recovery after an unchecked continuation', () => {
     const test = setup({
       messages,
       goal,
-      listed: () => [{ id: SESSION_ID, location: { directory: '/repo' }, metadata: { openchamber: { goal } } }],
+      listed: () => [{ id: SESSION_ID, location: { directory: '/repo' }, metadata: { ling: { goal } } }],
     });
 
     await test.runtime.recoverActiveGoals();
@@ -1739,7 +1739,7 @@ describe('session goal recovery after an unchecked continuation', () => {
 
     // Resume with the same stuck tail checks again instead of sitting on Evaluating.
     test.store.goal = { ...test.store.goal, status: 'active', statusReason: 'resumed' };
-    await test.runtime.notifyGoalChanged(SESSION_ID, '/repo', { openchamber: { goal: test.store.goal } });
+    await test.runtime.notifyGoalChanged(SESSION_ID, '/repo', { ling: { goal: test.store.goal } });
     await vi.advanceTimersByTimeAsync(400);
 
     expect(test.prompts).toHaveLength(0);
@@ -1757,7 +1757,7 @@ describe('session goal recovery after an unchecked continuation', () => {
     const test = setup({
       messages: [assistantRecord(), tail],
       goal,
-      listed: () => [{ id: SESSION_ID, location: { directory: '/repo' }, metadata: { openchamber: { goal } } }],
+      listed: () => [{ id: SESSION_ID, location: { directory: '/repo' }, metadata: { ling: { goal } } }],
     });
 
     await test.runtime.recoverActiveGoals();
@@ -1779,7 +1779,7 @@ describe('session goal recovery after an unchecked continuation', () => {
     const test = setup({
       messages: [assistantRecord(), { id: 'msg_s2', sessionID: SESSION_ID, type: 'synthetic', text: 'The child waits on its timer.', time: { created: 30 } }],
       goal,
-      listed: () => [{ id: SESSION_ID, location: { directory: '/repo' }, metadata: { openchamber: { goal } } }],
+      listed: () => [{ id: SESSION_ID, location: { directory: '/repo' }, metadata: { ling: { goal } } }],
     });
 
     await test.runtime.recoverActiveGoals();
@@ -1800,7 +1800,7 @@ describe('session goal recovery after an unchecked continuation', () => {
       },
     });
 
-    await test.runtime.notifyGoalChanged(SESSION_ID, '/repo', { openchamber: { goal: test.store.goal } });
+    await test.runtime.notifyGoalChanged(SESSION_ID, '/repo', { ling: { goal: test.store.goal } });
     await vi.advanceTimersByTimeAsync(50);
 
     expect(test.generate).toHaveBeenCalledTimes(2);
@@ -1819,7 +1819,7 @@ describe('session goal recovery after an unchecked continuation', () => {
     const test = setup({
       messages,
       goal,
-      listed: () => [{ id: SESSION_ID, location: { directory: '/repo' }, metadata: { openchamber: { goal } } }],
+      listed: () => [{ id: SESSION_ID, location: { directory: '/repo' }, metadata: { ling: { goal } } }],
       sessionRead: () => (gated ? new Promise((resolve) => { release = resolve; }) : Promise.resolve()),
     });
 
@@ -1848,7 +1848,7 @@ describe('session goal runtime', () => {
     vi.stubGlobal('fetch', fetchMock);
     const { runtime } = makeRuntime(seam);
 
-    await runtime.notifyGoalChanged('ses_1', '', { openchamber: { goal: activeGoal() } });
+    await runtime.notifyGoalChanged('ses_1', '', { ling: { goal: activeGoal() } });
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(String(fetchMock.mock.calls[0][0])).toContain('/api/session/ses_1');
@@ -1861,8 +1861,8 @@ describe('session goal runtime', () => {
     vi.stubGlobal('fetch', fetchMock);
     const { runtime } = makeRuntime(seam);
 
-    await runtime.notifyGoalChanged('ses_1', '', { openchamber: { goal: activeGoal({ status: 'paused' }) } });
-    await runtime.notifyGoalChanged('ses_1', '', { openchamber: { goal: activeGoal({ turnsUsed: 3 }) } });
+    await runtime.notifyGoalChanged('ses_1', '', { ling: { goal: activeGoal({ status: 'paused' }) } });
+    await runtime.notifyGoalChanged('ses_1', '', { ling: { goal: activeGoal({ turnsUsed: 3 }) } });
     await runtime.notifyGoalChanged('ses_1', '', {});
 
     expect(fetchMock).not.toHaveBeenCalled();
@@ -1909,12 +1909,12 @@ describe('session goal runtime', () => {
     const upstream = globalThis.fetch;
     const fetchMock = vi.fn(async (input, init) => {
       if (new URL(input).pathname.endsWith('/prompt')) {
-        return new Response('<!doctype html><title>OpenChamber</title>', { status: 200, headers: { 'content-type': 'text/html' } });
+        return new Response('<!doctype html><title>Ling</title>', { status: 200, headers: { 'content-type': 'text/html' } });
       }
       return upstream(input, init);
     });
     vi.stubGlobal('fetch', fetchMock);
-    const { runtime } = makeRuntime(wired({ openchamber: { goal: activeGoal() } }));
+    const { runtime } = makeRuntime(wired({ ling: { goal: activeGoal() } }));
     await runTick(runtime);
     expect(fetchMock.mock.calls.some(([url]) => new URL(url).pathname.endsWith('/prompt'))).toBe(true);
     expect(warning).toHaveBeenCalledWith(
@@ -1930,7 +1930,7 @@ describe('session goal runtime', () => {
       vi.useFakeTimers();
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
       const goal = activeGoal();
-      const seam = wired({ openchamber: { goal } });
+      const seam = wired({ ling: { goal } });
       let listAttempts = 0;
       const fetchMock = vi.fn(async (input) => {
         const url = new URL(input);
@@ -1939,7 +1939,7 @@ describe('session goal runtime', () => {
           if (listAttempts === 1) return new Response('booting', { status: 503 });
           if (listAttempts === 2) return Response.json({ unexpected: true });
           return Response.json({
-            data: [{ id: 'ses_1', location: { directory: '/repo' }, metadata: { openchamber: { goal } } }],
+            data: [{ id: 'ses_1', location: { directory: '/repo' }, metadata: { ling: { goal } } }],
             cursor: {},
           });
         }
@@ -2021,7 +2021,7 @@ describe('session goal runtime', () => {
       expect(calls).toBe(2);
       expect(signals[0].aborted).toBe(true);
       firstResponse.resolve(Response.json({
-        data: [{ id: 'ses_1', location: { directory: '/repo' }, metadata: { openchamber: { goal: activeGoal() } } }],
+        data: [{ id: 'ses_1', location: { directory: '/repo' }, metadata: { ling: { goal: activeGoal() } } }],
       }));
       await firstRecovery;
       expect(runtime.hasLiveWork()).toBe(false);

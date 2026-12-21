@@ -1,11 +1,11 @@
 ---
 title: Thema's
-description: Pas OpenChamber aan met ingebouwde en eigen thema's.
+description: Pas ling aan met ingebouwde en eigen thema's.
 ---
 
 # Thema's
 
-OpenChamber heeft ingebouwde thema's, importeert VS Code-thema's en laadt thema's die u zelf maakt of van iemand anders krijgt. Kies er een in **Instellingen → Weergave**. De VS Code-extensie volgt in plaats daarvan het thema van VS Code zelf.
+ling heeft ingebouwde thema's, importeert VS Code-thema's en laadt thema's die u zelf maakt of van iemand anders krijgt. Kies er een in **Instellingen → Weergave**. De VS Code-extensie volgt in plaats daarvan het thema van VS Code zelf.
 
 ## Een themabestand installeren
 
@@ -16,7 +16,7 @@ Een gedeeld thema komt als één `.octheme`-bestand met het thema, de afbeelding
 
 Op een website opent een installatieknop de desktop-app, die eerst om bevestiging vraagt. Installatielinks werken alleen voor thema's op `openchamber.dev`.
 
-Zodra het thema is geïnstalleerd, schakelt OpenChamber ernaar over. Is er al een thema met dezelfde ID geïnstalleerd, dan vraagt OpenChamber eerst of het vervangen mag worden.
+Zodra het thema is geïnstalleerd, schakelt ling ernaar over. Is er al een thema met dezelfde ID geïnstalleerd, dan vraagt ling eerst of het vervangen mag worden.
 
 ## Uw thema delen
 
@@ -28,9 +28,9 @@ De prullenbakknop ernaast verwijdert het thema, samen met de afbeelding en lette
 
 Open **Instellingen → Weergave → Thema's verkennen** om in Open VSX te zoeken. Resultaten tonen het pictogram, de naam en de maker. Kies een pakket, vergelijk de kleurvoorbeelden en importeer de gewenste varianten. Bij een batchimport blijft uw huidige thema actief. Open VSX is een aparte catalogus. Thema's die alleen op Microsoft Marketplace staan, verschijnen mogelijk niet.
 
-**Themabestand kiezen** accepteert ook een lokaal VS Code-bestand `.json` of `.jsonc` tot 512 KiB. Op desktop opent het dialoogvenster de lokale map `~/.vscode/extensions` als die bestaat. OpenChamber zet de kleuren voor de interface, algemene syntaxis en diffs om en selecteert daarna het thema uit het bestand met de lichte of donkere modus. Als u een geselecteerd thema verwijdert, keert de standaardinstelling voor die modus terug.
+**Themabestand kiezen** accepteert ook een lokaal VS Code-bestand `.json` of `.jsonc` tot 512 KiB. Op desktop opent het dialoogvenster de lokale map `~/.vscode/extensions` als die bestaat. ling zet de kleuren voor de interface, algemene syntaxis en diffs om en selecteert daarna het thema uit het bestand met de lichte of donkere modus. Als u een geselecteerd thema verwijdert, keert de standaardinstelling voor die modus terug.
 
-Het thema wordt opgeslagen op de verbonden OpenChamber-server, ook bij importeren vanaf desktop of mobiel. Hetzelfde bestand opnieuw importeren maakt geen duplicaat en overschrijft geen thema dat op de server is bewerkt.
+Het thema wordt opgeslagen op de verbonden ling-server, ook bij importeren vanaf desktop of mobiel. Hetzelfde bestand opnieuw importeren maakt geen duplicaat en overschrijft geen thema dat op de server is bewerkt.
 
 Als het bestand `include` gebruikt of naar een apart tokenbestand verwijst, voer dan **Developer: Generate Color Theme From Current Settings** uit in het opdrachtenpalet van VS Code en importeer de gegenereerde JSON.
 
@@ -43,11 +43,11 @@ Zo schrijft u er zelf een:
 1. Maak de themamap aan:
 
 ```bash
-mkdir -p ~/.config/openchamber/themes
+mkdir -p ~/.config/ling/themes
 ```
 
 2. Kopieer een [ingebouwd thema-JSON](https://github.com/openchamber/openchamber/tree/main/packages/ui/src/lib/theme/themes) of het [startvoorbeeld](https://github.com/openchamber/openchamber/blob/main/docs/CUSTOM_THEMES.md#create-your-own-theme) naar die map als `my-theme.json`. Geef het een unieke `metadata.id` en een eigen `metadata.name`, en pas daarna de kleuren aan.
-3. Open **Instellingen → Weergave**. OpenChamber pikt het nieuwe bestand binnen een paar seconden op.
+3. Open **Instellingen → Weergave**. ling pikt het nieuwe bestand binnen een paar seconden op.
 4. Kies uw thema in de lijst. Het wordt meteen toegepast.
 
 Opgeslagen wijzigingen verschijnen op dezelfde manier, in elk open venster. Voor een licht/donker-paar maakt u twee bestanden met verschillende ID's en zet u `metadata.variant` op `light` of `dark`.
@@ -56,7 +56,7 @@ Begin met de achtergronden, de hoofdtekst en de accentkleur. Houd randen en gese
 
 ## Achtergrond, hoeken en onderdelen
 
-Een themabestand kan meer dan kleuren. Alles erin is een waarde die OpenChamber zelf toepast, op web, desktop en mobiel; een thema bevat geen CSS en geen code.
+Een themabestand kan meer dan kleuren. Alles erin is een waarde die ling zelf toepast, op web, desktop en mobiel; een thema bevat geen CSS en geen code.
 
 ### Een achtergrondafbeelding
 
@@ -78,9 +78,9 @@ De afbeelding blijft stil achter de chat staan terwijl panelen open- en dichtgaa
 
 ### Hoeken
 
-`"windowTint": "#18406080"` geeft de kopbalk, de zijbalk, de pictogrambalk en de ruimte tussen panelen een blauwe tint met 50% dekking. Laat dit veld weg om OpenChamber automatisch de tint te laten kiezen.
+`"windowTint": "#18406080"` geeft de kopbalk, de zijbalk, de pictogrambalk en de ruimte tussen panelen een blauwe tint met 50% dekking. Laat dit veld weg om ling automatisch de tint te laten kiezen.
 
-`"corners": 0` maakt alle hoeken recht, `1` houdt de eigen hoeken van OpenChamber, en `2` maakt ze twee keer zo rond.
+`"corners": 0` maakt alle hoeken recht, `1` houdt de eigen hoeken van ling, en `2` maakt ze twee keer zo rond.
 
 ### Onderdelen
 
@@ -143,13 +143,13 @@ Een thema kan maximaal twee lettertypebestanden meebrengen (WOFF2, WOFF, TTF of 
 
 Ze worden de lettertypen voor de interface en code, tenzij u een lettertype hebt gekozen in **Instellingen → Weergave**; dat gaat dan voor. Controleer of de licentie van een lettertype delen toestaat voordat u het thema naar anderen stuurt.
 
-Als een optie niets lijkt te doen, controleer dan haar naam en waarde: OpenChamber slaat een waarde over die het niet kan gebruiken en past de rest van het thema toe.
+Als een optie niets lijkt te doen, controleer dan haar naam en waarde: ling slaat een waarde over die het niet kan gebruiken en past de rest van het thema toe.
 
 ## Themalocatie
 
-- macOS/Linux: `~/.config/openchamber/themes/`
+- macOS/Linux: `~/.config/ling/themes/`
 
-Deze map hoort bij de machine waarop uw OpenChamber-server draait. Als u verbinding maakt met een externe server, sla de bestanden daar op. Een aangepaste OpenChamber-gegevensmap gebruikt een eigen map `themes`.
+Deze map hoort bij de machine waarop uw ling-server draait. Als u verbinding maakt met een externe server, sla de bestanden daar op. Een aangepaste ling-gegevensmap gebruikt een eigen map `themes`.
 
 ## Volledige beschrijving van het JSON-formaat
 

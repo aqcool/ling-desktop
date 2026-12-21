@@ -161,8 +161,8 @@ const LOGIN_METHODS = new Map<string, LoginMethod>([
 ]);
 const loginMethodOf = (provider: string, methodID: string) => LOGIN_METHODS.get(`${provider}/${methodID}`) ?? null;
 export const LOGIN_PROVIDERS = Array.from(new Set(Array.from(LOGIN_METHODS.keys(), (key) => transferValue(key.split('/')[0]))));
-export const spaceLoginCredentialId = (provider: string | undefined) => `cred_openchamber_space_${provider}`;
-const LEGACY_LOGIN_CREDENTIAL_ID = 'cred_openchamber_space';
+export const spaceLoginCredentialId = (provider: string | undefined) => `cred_ling_space_${provider}`;
+const LEGACY_LOGIN_CREDENTIAL_ID = 'cred_ling_space';
 const NEVER_EXPIRES = Date.UTC(2100, 0, 1);
 
 export function loginGrantOf(provider: string, login: StoredLogin) {

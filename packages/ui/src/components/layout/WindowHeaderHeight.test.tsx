@@ -46,10 +46,10 @@ for (const [key, value] of Object.entries({
   Object.defineProperty(globalThis, key, { value, configurable: true, writable: true });
 }
 Object.assign(browser, {
-  __OPENCHAMBER_ELECTRON__: { runtime: 'electron' },
-  __OPENCHAMBER_PLATFORM__: 'darwin',
-  __OPENCHAMBER_MACOS_MAJOR__: 26,
-  __OPENCHAMBER_DESKTOP__: {
+  __LING_ELECTRON__: { runtime: 'electron' },
+  __LING_PLATFORM__: 'darwin',
+  __LING_MACOS_MAJOR__: 26,
+  __LING_DESKTOP__: {
     invoke: async (command: string, args: { height?: number }) => {
       if (command === 'desktop_set_traffic_light_header_height') reported.push(args.height);
       return null;

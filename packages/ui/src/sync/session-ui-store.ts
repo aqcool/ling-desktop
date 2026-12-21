@@ -47,7 +47,7 @@ import { composeForkSessionMessage } from "@/lib/messages/executionMeta"
 import { findLatestUserModelChoice } from "@/lib/messages/userModelChoice"
 import { noteDraftSendWaiting, waitForPendingDraftWorktreeRequest } from "@/lib/worktrees/pendingDraftWorktree"
 import { waitForWorktreeBootstrap } from "@/lib/worktrees/worktreeBootstrap"
-import { getWorktreeSetupWaitEnabled } from "@/lib/openchamberConfig"
+import { getWorktreeSetupWaitEnabled } from "@/lib/lingConfig"
 import { resolveCreatedWorktreeStartDirectory, resolveStartDirectory, resolveWorktreeStartDirectory } from "@/lib/worktrees/worktreeStartDirectory"
 import { resolveProjectForSessionDirectory } from "@/lib/projectResolution"
 import { resolveDraftProjectForDirectory } from "./draft-project"
@@ -126,7 +126,7 @@ import {
   useInputHistoryStore,
 } from '@/stores/useInputHistoryStore'
 
-export async function routeMessage(params: Pick<SendMessageOptions, "isCurrentRuntime" | "keepSessionModel" | "keepSessionAgent" | "shownModelFallback" | "messageIds" | "slashRoute" | "delivery" | "skills" | "metadata"> & {
+export async function routeMessage(params: Pick<SendMessageOptions, "beforePrompt" | "isCurrentRuntime" | "keepSessionModel" | "keepSessionAgent" | "shownModelFallback" | "messageIds" | "slashRoute" | "delivery" | "skills" | "metadata"> & {
   runtimeKey?: string
   sessionId: string
   directory?: string | null
@@ -243,7 +243,12 @@ export async function routeMessage(params: Pick<SendMessageOptions, "isCurrentRu
         directory: sendDirectory(),
         skills: skills && { ...skills, instructionId: params.messageIds?.skillInstruction },
         assertPending: assertRuntimeCurrent,
-        beforeSend: params.beforeSend,
+        beforeSend: params.beforePrompt ? async () => {
+          await params.beforeSend?.()
+          assertRuntimeCurrent()
+          await params.beforePrompt?.(params.sessionId, messageID)
+          assertRuntimeCurrent()
+        } : params.beforeSend,
         commitRevert,
       }).then(() => {})
     },
@@ -348,9 +353,9 @@ export type SessionUIState = {
   clearAbortPrompt: () => void
   armAbortPrompt: (durationMs?: number, sessionId?: string) => number | null
   clearError: () => void
-  markSessionAsOpenChamberCreated: (sessionId: string) => void
-  isOpenChamberCreatedSession: (sessionId: string) => boolean
-  initializeNewOpenChamberSession: (sessionId: string, agents: unknown[]) => void
+  markSessionAsLingCreated: (sessionId: string) => void
+  isLingCreatedSession: (sessionId: string) => boolean
+  initializeNewLingSession: (sessionId: string, agents: unknown[]) => void
   setWorktreeMetadata: (sessionId: string, metadata: WorktreeMetadata | null, cwd?: string) => void
   overrideNewSessionDraftTarget: (options: Record<string, unknown>) => void
   resolvePendingDraftWorktreeTarget: (requestId: string, directory: string | null, options?: Record<string, unknown>) => void
@@ -413,7 +418,7 @@ const resolveDirectoryKey = (session: Session): string | null => {
 }
 
 const safeStorage = getDeferredSafeStorage()
-const DRAFT_TARGET_STORAGE_KEY = "oc.chatInput.lastDraftTarget"
+const DRAFT_TARGET_STORAGE_KEY = "ling.chatInput.lastDraftTarget"
 
 type PersistedDraftTarget = {
   projectId: string | null
@@ -975,7 +980,7 @@ const saveDraftSessionSelection = (sessionId: string, selection: DraftSessionSel
     useSelectionStore.getState().saveAgentModelVariantForSession(sessionId, effectiveDraftAgent, selection.providerID, selection.modelID, variantOverride)
   }
 
-  useSessionUIStore.getState().initializeNewOpenChamberSession(sessionId, configState.agents ?? [])
+  useSessionUIStore.getState().initializeNewLingSession(sessionId, configState.agents ?? [])
   return effectiveDraftAgent
 }
 
@@ -1611,16 +1616,16 @@ export const useSessionUIStore = create<SessionUIState>()((set, get) => ({
 
   clearError: () => set({ error: null }),
 
-  markSessionAsOpenChamberCreated: (sessionId) =>
+  markSessionAsLingCreated: (sessionId) =>
     set((s) => {
       const next = new Set(s.webUICreatedSessions)
       next.add(sessionId)
       return { webUICreatedSessions: next }
     }),
 
-  isOpenChamberCreatedSession: (sessionId) => get().webUICreatedSessions.has(sessionId),
+  isLingCreatedSession: (sessionId) => get().webUICreatedSessions.has(sessionId),
 
-  initializeNewOpenChamberSession: () => {
+  initializeNewLingSession: () => {
     // Stub — was a no-op in old store
   },
 
@@ -1855,6 +1860,7 @@ export const useSessionUIStore = create<SessionUIState>()((set, get) => ({
             delivery: options?.delivery,
             skills: options?.skills,
             ready: creation,
+            beforePrompt: options?.beforePrompt,
             beforeSend: () => { releaseGate(); return options?.progress?.requestLeaving?.() },
             onMessageMinted: options?.progress?.messageMinted,
             markBusy: false,
@@ -1995,6 +2001,7 @@ export const useSessionUIStore = create<SessionUIState>()((set, get) => ({
         skills: options?.skills,
         metadata: options?.metadata,
         ready: knowledgeSync,
+        beforePrompt: options?.beforePrompt,
         beforeSend: options?.progress?.requestLeaving,
         onMessageMinted: options?.progress?.messageMinted,
         additionalParts: promptParts(
@@ -2175,7 +2182,7 @@ export const useSessionUIStore = create<SessionUIState>()((set, get) => ({
 
       const [branchNameModule, configModule, trustModule, createModule] = await Promise.all([
         import("@/lib/git/branchNameGenerator"),
-        import("@/lib/openchamberConfig"),
+        import("@/lib/lingConfig"),
         import("@/lib/sharedTrustConfirmation"),
         import("@/lib/worktrees/worktreeCreate"),
       ])

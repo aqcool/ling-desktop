@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import { OpenChamberControlError } from '../openchamber-control/error.js';
+import { LingControlError } from '../ling-control/error.js';
 import type { QuotaConfig } from './contracts.js';
-import type { createUsageReadAction } from '../openchamber-control/usage-read.js';
+import type { createUsageReadAction } from '../ling-control/usage-read.js';
 
 export type ProviderReading = Awaited<ReturnType<ReturnType<typeof createUsageReadAction>>>['providers'][number] | undefined;
 
@@ -22,14 +22,14 @@ const providerSchema = z.object({
 
 export const readSample = (config: QuotaConfig, raw: ProviderReading): Sample => {
   const result = providerSchema.safeParse(raw);
-  if (!result.success) throw new OpenChamberControlError('Usage is unavailable for this provider', 503);
+  if (!result.success) throw new LingControlError('Usage is unavailable for this provider', 503);
   const { fetchedAt: at, usage } = result.data;
   const window = Object.hasOwn(usage.windows, config.window) ? usage.windows[config.window] : undefined;
-  if (!window) throw new OpenChamberControlError(`Choose a usage window: ${Object.keys(usage.windows).join(', ')}`, 400);
+  if (!window) throw new LingControlError(`Choose a usage window: ${Object.keys(usage.windows).join(', ')}`, 400);
   const stamp = window.resetAt ?? NaN;
   const resetAt = Number.isFinite(stamp) ? stamp : window.resetAfterSeconds == null ? null : at + window.resetAfterSeconds * 1000;
   if ((config.reset && resetAt === null) || (config.remainingPercent !== undefined && window.remainingPercent === null)) {
-    throw new OpenChamberControlError('This usage window does not report the requested limit or reset', 400);
+    throw new LingControlError('This usage window does not report the requested limit or reset', 400);
   }
   return { at, resetAt, remaining: window.remainingPercent };
 };

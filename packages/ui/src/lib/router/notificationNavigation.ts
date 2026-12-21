@@ -5,7 +5,7 @@ import { afterDelay } from '@/lib/timing/afterDelay';
 import { ROUTE_PARAMS } from './types';
 
 const navigationRequest = z.object({
-  type: z.literal('openchamber:notification-navigation'),
+  type: z.literal('ling:notification-navigation'),
   url: z.string().url(),
   expiresAt: z.number().finite(),
   canOpenWindow: z.boolean().optional(),

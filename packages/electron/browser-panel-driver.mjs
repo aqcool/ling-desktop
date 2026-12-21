@@ -3,11 +3,11 @@ import { z } from 'zod';
 
 import { browserPanelEmulationOverride } from './browser-panel-security.mjs';
 
-const ISOLATED_WORLD = 'openchamber-agent';
+const ISOLATED_WORLD = 'ling-agent';
 
-const ANNOTATION_WORLD = 'openchamber-annotation';
-const ANNOTATION_BINDING = '__openchamberAnnotationSend';
-const ANNOTATION_RECEIVER = '__openchamberAnnotationReceive';
+const ANNOTATION_WORLD = 'ling-annotation';
+const ANNOTATION_BINDING = '__lingAnnotationSend';
+const ANNOTATION_RECEIVER = '__lingAnnotationReceive';
 const MAX_ANNOTATION_MESSAGES = 20;
 const MAX_ANNOTATION_WAIT_MS = 25_000;
 const MAX_KEYED_TEXT_LENGTH = 512;

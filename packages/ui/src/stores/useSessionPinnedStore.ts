@@ -9,8 +9,8 @@ import { getDeferredSafeStorage } from './utils/safeStorage';
 
 type SessionPinnedStore = { ids: Set<string> };
 
-const STORAGE_KEY = 'oc.sessions.pinned.v2';
-const LEGACY_STORAGE_KEY = 'oc.sessions.pinned';
+const STORAGE_KEY = 'ling.sessions.pinned.v2';
+const LEGACY_STORAGE_KEY = 'ling.sessions.pinned';
 
 type LegacyPin = { key: string; runtimeKey: string; directory: string; sessionId: string };
 

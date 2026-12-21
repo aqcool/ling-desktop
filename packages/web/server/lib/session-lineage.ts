@@ -14,21 +14,21 @@ interface SessionEvent {
 }
 
 interface SessionMetadata {
-  openchamber?: unknown;
+  ling?: unknown;
 }
 
 export const OPERATOR_CHILD_KIND = 'operator-child';
 
 const linkedSessionSchema = z.object({
-  metadata: z.object({ openchamber: z.object({ kind: z.enum(['workflow-agent', OPERATOR_CHILD_KIND]), parentID: z.string().min(1) }) }),
+  metadata: z.object({ ling: z.object({ kind: z.enum(['workflow-agent', OPERATOR_CHILD_KIND]), parentID: z.string().min(1) }) }),
 });
 
 const hasParentId = (record: unknown): record is { parentID: string } =>
   record != null && typeof record === 'object' && 'parentID' in record && typeof record.parentID === 'string';
 
 const linkKind = (record: SessionRecord | readonly unknown[] | null | undefined) => {
-  if (!hasProperties(record) || !hasProperties(record.metadata) || !hasProperties(record.metadata.openchamber)) return undefined;
-  return record.metadata.openchamber.kind;
+  if (!hasProperties(record) || !hasProperties(record.metadata) || !hasProperties(record.metadata.ling)) return undefined;
+  return record.metadata.ling.kind;
 };
 
 export const remoteOwnerSchema = z.object({ hub: z.string().min(1), hubLabel: z.string(), sessionId: z.string().min(1), chosenByAuto: z.literal(true).optional() });
@@ -36,12 +36,12 @@ export type RemoteOwner = z.infer<typeof remoteOwnerSchema>;
 export type ChildOwner = { kind: 'local'; sessionId: string } | ({ kind: 'remote' } & RemoteOwner);
 
 const operatorChildSchema = z.object({
-  metadata: z.object({ openchamber: z.object({ kind: z.literal(OPERATOR_CHILD_KIND), parentID: z.string().min(1).optional().catch(undefined), remoteOwner: remoteOwnerSchema.optional().catch(undefined) }) }),
+  metadata: z.object({ ling: z.object({ kind: z.literal(OPERATOR_CHILD_KIND), parentID: z.string().min(1).optional().catch(undefined), remoteOwner: remoteOwnerSchema.optional().catch(undefined) }) }),
 });
 
 export const childOwnerOf = (record: SessionRecord | readonly unknown[] | null | undefined): ChildOwner | null => {
   if (linkKind(record) !== OPERATOR_CHILD_KIND) return null;
-  const link = operatorChildSchema.safeParse(record).data?.metadata.openchamber;
+  const link = operatorChildSchema.safeParse(record).data?.metadata.ling;
   if (link?.remoteOwner) return { kind: 'remote', ...link.remoteOwner };
   return link?.parentID ? { kind: 'local', sessionId: link.parentID } : null;
 };
@@ -52,10 +52,10 @@ export const sessionParentId = (record: SessionRecord | readonly unknown[] | nul
   if (kind !== 'workflow-agent' && kind !== OPERATOR_CHILD_KIND) return null;
   if (childOwnerOf(record)?.kind === 'remote') return null;
   const link = linkedSessionSchema.safeParse(record);
-  return link.success ? link.data.metadata.openchamber.parentID : null;
+  return link.success ? link.data.metadata.ling.parentID : null;
 };
 
-const runLinkSchema = z.object({ metadata: z.object({ openchamber: z.object({ kind: z.literal('workflow-agent'), parentKind: z.literal('run') }) }) });
+const runLinkSchema = z.object({ metadata: z.object({ ling: z.object({ kind: z.literal('workflow-agent'), parentKind: z.literal('run') }) }) });
 
 export const sessionWalkParentId = (record: SessionRecord | readonly unknown[] | null | undefined) => (
   runLinkSchema.safeParse(record).success ? null : sessionParentId(record)

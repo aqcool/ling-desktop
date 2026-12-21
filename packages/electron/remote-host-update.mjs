@@ -10,7 +10,7 @@ const buildUpdateUrl = (url) => {
   try {
     const parsed = new URL(url);
     if (!['http:', 'https:'].includes(parsed.protocol)) return null;
-    parsed.pathname = `${parsed.pathname.replace(/\/$/, '')}/api/openchamber/update-install`;
+    parsed.pathname = `${parsed.pathname.replace(/\/$/, '')}/api/ling/update-install`;
     parsed.search = '';
     parsed.hash = '';
     return parsed.toString();

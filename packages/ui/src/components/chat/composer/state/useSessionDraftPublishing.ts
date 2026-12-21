@@ -119,11 +119,11 @@ export function useSessionDraftPublishing(options: {
         event.detail.waitUntil(Promise.allSettled([...pendingWrites.current]));
       }
     };
-    window.addEventListener('openchamber:flush-persisted-state', onFlush);
+    window.addEventListener('ling:flush-persisted-state', onFlush);
     return () => {
       document.removeEventListener('visibilitychange', onHide);
       window.removeEventListener('pagehide', flush);
-      window.removeEventListener('openchamber:flush-persisted-state', onFlush);
+      window.removeEventListener('ling:flush-persisted-state', onFlush);
     };
   }, [flush]);
 }

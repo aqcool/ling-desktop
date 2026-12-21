@@ -243,7 +243,7 @@ describe('stale client project registry writes', () => {
         useProjectsStore.getState().synchronizeFromSettings(detail.settings, { adoptActiveProject: detail.bootstrap });
       }
     };
-    window.addEventListener('openchamber:settings-synced', onSynced);
+    window.addEventListener('ling:settings-synced', onSynced);
     globalThis.fetch = async (input, init) => {
       const url = new URL(input instanceof Request ? input.url : String(input));
       if (url.pathname === '/api/config/settings' && init?.method === 'PUT') {
@@ -333,7 +333,7 @@ describe('stale client project registry writes', () => {
       expect(diskAfterLegacyRemove).not.toHaveProperty('removedProjectIds');
       expect(useProjectsStore.getState().projects.map((entry) => entry.id)).toEqual([second.id, third.id]);
     } finally {
-      window.removeEventListener('openchamber:settings-synced', onSynced);
+      window.removeEventListener('ling:settings-synced', onSynced);
     }
   });
 });

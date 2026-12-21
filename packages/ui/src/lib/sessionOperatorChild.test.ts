@@ -16,28 +16,28 @@ const child = (metadata: Session['metadata']): Session => ({
 
 describe('operator child sessions', () => {
   test('reads the link the server writes and nothing else', () => {
-    expect(operatorChildParentId({ openchamber: { kind: 'operator-child', parentID: 'ses_operator' } })).toBe('ses_operator');
-    expect(isOperatorChildSession(child({ openchamber: { kind: 'operator-child', parentID: 'ses_operator' } }))).toBe(true);
-    expect(isOperatorChildSession(child({ openchamber: { kind: 'workflow-agent', parentID: 'ses_run' } }))).toBe(false);
+    expect(operatorChildParentId({ ling: { kind: 'operator-child', parentID: 'ses_operator' } })).toBe('ses_operator');
+    expect(isOperatorChildSession(child({ ling: { kind: 'operator-child', parentID: 'ses_operator' } }))).toBe(true);
+    expect(isOperatorChildSession(child({ ling: { kind: 'workflow-agent', parentID: 'ses_run' } }))).toBe(false);
     expect(isOperatorChildSession(child(undefined))).toBe(false);
   });
 
   test('taking a session over drops the link and the status it reported, keeps the rest and puts it in work', () => {
-    const metadata = { openchamber: { kind: 'operator-child', parentID: 'ses_operator', report: { state: 'waiting', summary: 'Verify is running', at: 1 }, workTitle: { title: 'Parser', by: 'user' } }, other: { kept: true } };
+    const metadata = { ling: { kind: 'operator-child', parentID: 'ses_operator', report: { state: 'waiting', summary: 'Verify is running', at: 1 }, workTitle: { title: 'Parser', by: 'user' } }, other: { kept: true } };
     expect(metadataAfterTakeOver(metadata, 42)).toEqual({
-      openchamber: { workTitle: { title: 'Parser', by: 'user' }, work: { state: 'open', openedAt: 42, openedBy: 'user' } },
+      ling: { workTitle: { title: 'Parser', by: 'user' }, work: { state: 'open', openedAt: 42, openedBy: 'user' } },
       other: { kept: true },
     });
   });
 
   test('a session a hub on another computer runs is an operator child with no parent here, and taking it over drops that owner', () => {
     const remoteOwner = { hub: 'hub-server-id-0123456789', hubLabel: 'Laptop', sessionId: 'ses_hubparent' };
-    const metadata = { openchamber: { kind: 'operator-child', remoteOwner, report: { state: 'done', summary: 'Done', at: 1 } } };
+    const metadata = { ling: { kind: 'operator-child', remoteOwner, report: { state: 'done', summary: 'Done', at: 1 } } };
     expect(isOperatorChildSession(child(metadata))).toBe(true);
     expect(operatorChildParentId(metadata)).toBeUndefined();
     expect(operatorChildRemoteOwner(metadata)).toEqual(remoteOwner);
-    expect(operatorChildParentId({ openchamber: { kind: 'operator-child', remoteOwner, parentID: 'ses_hubparent' } })).toBeUndefined();
-    expect(metadataAfterTakeOver(metadata, 42)).toEqual({ openchamber: { work: { state: 'open', openedAt: 42, openedBy: 'user' } } });
+    expect(operatorChildParentId({ ling: { kind: 'operator-child', remoteOwner, parentID: 'ses_hubparent' } })).toBeUndefined();
+    expect(metadataAfterTakeOver(metadata, 42)).toEqual({ ling: { work: { state: 'open', openedAt: 42, openedBy: 'user' } } });
   });
 
   test('taking a session over gives the question and secret tools back, takes the report tool away and keeps every other rule', () => {
@@ -45,8 +45,8 @@ describe('operator child sessions', () => {
       { action: 'bash', resource: '*', effect: 'ask' as const },
       { action: 'question', resource: '*', effect: 'deny' as const },
       { action: 'question', resource: 'x', effect: 'deny' as const },
-      { action: 'openchamber_secret', resource: '*', effect: 'deny' as const },
-      { action: 'openchamber_report', resource: '*', effect: 'allow' as const },
+      { action: 'ling_secret', resource: '*', effect: 'deny' as const },
+      { action: 'ling_report', resource: '*', effect: 'allow' as const },
     ];
     expect(permissionsAfterTakeOver(rules)).toEqual([rules[0], rules[2]]);
     expect(permissionsAfterTakeOver(undefined)).toEqual([]);

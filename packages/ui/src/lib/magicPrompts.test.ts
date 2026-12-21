@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, spyOn, test } from 'bun:test';
 import type { Spy } from 'bun:test';
-import type { JsonValue } from '@openchamber/sdk';
+import type { JsonValue } from '@ling/sdk';
 
 import { getDefaultMagicPromptTemplate, loadMagicPrompts, resolveMagicPromptTemplate } from './magicPrompts';
 import { switchRuntimeEndpoint } from './runtime-switch';
@@ -61,7 +61,7 @@ describe('loadMagicPrompts', () => {
   });
 
   test('a failed or malformed read rejects instead of giving built-in text', async () => {
-    respond = () => json({ error: 'Magic prompts in /work/repo/.openchamber/project.json cannot be read', code: 'project_prompts_invalid' }, 409);
+    respond = () => json({ error: 'Magic prompts in /work/repo/.ling/project.json cannot be read', code: 'project_prompts_invalid' }, 409);
     await expect(loadMagicPrompts('/work/repo')).rejects.toThrow('cannot be read');
 
     respond = () => json({ version: 1, overrides: { 'plan.todo.visible': 5 } });

@@ -1,8 +1,8 @@
 import os from 'node:os';
 
 import express from 'express';
-import { isGuestApproved, requestedGuestCapabilities } from '@openchamber/sdk';
-import { guestNotifyRequestSchema } from '@openchamber/sdk/schemas';
+import { isGuestApproved, requestedGuestCapabilities } from '@ling/sdk';
+import { guestNotifyRequestSchema } from '@ling/sdk/schemas';
 import { z } from 'zod';
 
 import type { Application, QueryValue, Response } from '../shared/http-contracts.js';

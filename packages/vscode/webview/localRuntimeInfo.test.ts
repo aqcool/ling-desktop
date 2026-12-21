@@ -24,6 +24,6 @@ test('VS Code reports its local runtime identity', async () => {
     extensionVersion: '1.2.3', platform: 'test', arch: 'fixture',
   }, noCapabilities);
   expect(await response?.json()).toEqual({
-    openchamberVersion: '1.2.3', runtime: 'vscode', platform: 'test', arch: 'fixture',
+    lingVersion: '1.2.3', runtime: 'vscode', platform: 'test', arch: 'fixture',
   });
 });

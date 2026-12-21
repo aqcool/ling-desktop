@@ -66,7 +66,7 @@ environment.respond(async (url, init) => {
     onCreate();
     return Response.json({ data: session });
   }
-  const metadataRoute = url.pathname.match(/^\/api\/openchamber\/sessions\/([^/]+)\/metadata$/);
+  const metadataRoute = url.pathname.match(/^\/api\/ling\/sessions\/([^/]+)\/metadata$/);
   if (metadataRoute) {
     const sessionId = metadataRoute[1];
     membershipDirectories.push(new Headers(init?.headers).get('x-opencode-directory'));
@@ -77,7 +77,7 @@ environment.respond(async (url, init) => {
     const session = sessions.get(sessionId);
     if (!session) throw new Error(`Unknown session: ${sessionId}`);
     const patch = recordSchema.parse(body.patch);
-    const namespace = recordSchema.safeParse(patch.openchamber);
+    const namespace = recordSchema.safeParse(patch.ling);
     const goal = namespace.success ? namespace.data.goal : undefined;
     if (goal === null) clearedGoals.push(sessionId);
     if (goal && typeof goal === 'object') {
@@ -140,7 +140,7 @@ environment.respond(async (url, init) => {
   if (/^\/api\/projects\/[^/]+\/config$/.test(url.pathname)) return Response.json({
     trust: { hash: null, trusted: true }, setupWorktree: [], setupWorktreeWait: waitForWorktreeSetup,
     projectActions: [], projectActionsPrimaryId: null, draftStarters: [],
-    shared: { status: 'missing', path: '.openchamber/project.json', setupWorktree: [], setupWorktreeWait: null, projectActions: [], draftStarters: [], plansDir: null },
+    shared: { status: 'missing', path: '.ling/project.json', setupWorktree: [], setupWorktreeWait: null, projectActions: [], draftStarters: [], plansDir: null },
     personal: { setupWorktree: [], setupWorktreeWait: null, setupWorktreeMode: 'append', projectActions: [], projectActionsPrimaryId: null, draftStarters: [], hiddenSharedActionIds: [], sharedTrust: null },
   });
   if (url.pathname === '/api/session-knowledge/sync') return Response.json({});

@@ -27,7 +27,7 @@ import { TOOL_ROW_TITLE_CLASS, TOOL_ROW_DESCRIPTION_CLASS, TOOL_ERROR_ICON_STYLE
 import { LiveDuration } from './LiveDuration';
 import { useDeferredExpandedContent } from '@/hooks/useDeferredExpandedContent';
 import { parseDiffStats, parseWriteLineCount } from './toolChangeSummary';
-import { getToolDescriptionPath, toolDisplayName, getToolDescription, describeOpenChamberRow, describeOpencodeRow } from './toolDescriptions';
+import { getToolDescriptionPath, toolDisplayName, getToolDescription, describeLingRow, describeOpencodeRow } from './toolDescriptions';
 import { SHELL_TOKEN_CLASS, tokenizeShellCommand } from './shellCommandPreview';
 import { ShellCallLabel } from './ShellCallLabel';
 import { SHELL_DESCRIBED_NAME_CLASS } from './shellCallLabelClasses';
@@ -107,7 +107,7 @@ export const ToolPartContent: React.FC<ToolPartProps & { header?: ToolRowHeader;
     const descriptionPath = script ? null : getToolDescriptionPath(normalizedPart, state, currentDirectory);
     const stateOutput = stateWithData.output;
     const plainDescription = script?.detail ?? getToolDescription(normalizedPart, state, currentDirectory, t);
-    const builtInDescription = describeOpenChamberRow(normalizedPart, input, stateOutput, t)
+    const builtInDescription = describeLingRow(normalizedPart, input, stateOutput, t)
         ?? describeOpencodeRow(part, plainDescription, t)
         ?? plainDescription;
     const guestHeader = React.useMemo(
@@ -164,7 +164,7 @@ export const ToolPartContent: React.FC<ToolPartProps & { header?: ToolRowHeader;
         shouldRenderExpandedContent || (presentation !== null && guestToolHeaderReadsOutput(presentation)),
         storeDirectory ?? undefined,
     );
-    const showsDuration = script || isShellTool(normalizedPartTool) || isTaskTool || part.tool === 'openchamber_image';
+    const showsDuration = script || isShellTool(normalizedPartTool) || isTaskTool || part.tool === 'ling_image';
 
     if (!shouldTreatAsFinalized && !isActive && !isTaskTool) {
         return null;

@@ -60,7 +60,7 @@ describe('a new session draft the server did not get', () => {
     expect(hasUnsyncedSessionDraft('d1')).toBe(true);
     expect(useSessionDraftsStore.getState().drafts).toMatchObject([{ id: 'd1', text: 'Fix the login page', attachments: [{ kind: 'data' }] }]);
     expect(useSessionDraftsStore.getState().runtimeKey).toBe(getRuntimeKey());
-    const kept = JSON.parse(getDeferredSafeStorage().getItem('openchamber.sessionDrafts.unsynced.v1') ?? '[]');
+    const kept = JSON.parse(getDeferredSafeStorage().getItem('ling.sessionDrafts.unsynced.v1') ?? '[]');
     // The stored copy names the image without its bytes, so a send that did reach the server keeps it there.
     expect(kept).toMatchObject([{ draft: { id: 'd1', text: 'Fix the login page' }, body: { attachments: [{ id: 'aimg' }] } }]);
     expect(kept[0].body.attachments[0].dataUrl).toBeUndefined();
@@ -81,7 +81,7 @@ describe('a new session draft the server did not get', () => {
     const puts = requests.filter((request) => request.method === 'PUT');
     expect(puts[0]?.body).toMatchObject({ text: 'Fix the login page', attachments: [{ id: 'aimg', dataUrl: PNG }] });
     expect(hasUnsyncedSessionDraft('d1')).toBe(false);
-    expect(getDeferredSafeStorage().getItem('openchamber.sessionDrafts.unsynced.v1')).toBeNull();
+    expect(getDeferredSafeStorage().getItem('ling.sessionDrafts.unsynced.v1')).toBeNull();
     expect(useSessionDraftsStore.getState().drafts).toMatchObject([{ id: 'd1', updatedAt: 2 }]);
   });
 

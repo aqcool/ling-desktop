@@ -7,8 +7,8 @@ import { parseJsonFileText } from '../../web/server/lib/shared/json-values.js';
 import { readMachineSetting } from './machine-settings';
 import { isExecutable, isKnownOpenCodeDesktopAppPath, resolveDetectedOpencodeCliPath } from './opencodeCliDiscovery';
 
-export function readOpenChamberSettings(): Record<string, unknown> {
-  const settingsPath = path.join(os.homedir(), '.config', 'openchamber', 'settings.json');
+export function readLingSettings(): Record<string, unknown> {
+  const settingsPath = path.join(os.homedir(), '.config', 'ling', 'settings.json');
   try {
     const parsed = parseJsonFileText(fs.readFileSync(settingsPath, 'utf8'));
     return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
@@ -47,7 +47,7 @@ function normalizeConfiguredOpencodeBinary(raw: unknown): string | null {
 }
 
 function createConfiguredOpencodeBinaryError(raw: string, normalized: string): Error {
-  const messageSuffix = 'OpenChamber needs the standalone opencode CLI. Install it and set openchamber.opencodeBinary to the CLI path, for example ~/.opencode/bin/opencode, or leave the setting empty to use PATH lookup.';
+  const messageSuffix = 'ling needs the standalone opencode CLI. Install it and set ling.opencodeBinary to the CLI path, for example ~/.opencode/bin/opencode, or leave the setting empty to use PATH lookup.';
   if (isKnownOpenCodeDesktopAppPath(raw) || isKnownOpenCodeDesktopAppPath(normalized)) {
     const platformName = process.platform === 'win32' ? 'Windows desktop app install' : 'macOS desktop app bundle';
     return new Error(`Configured OpenCode binary points at the ${platformName}, not the CLI: ${normalized}. ${messageSuffix}`);
@@ -90,7 +90,7 @@ export function validateConfiguredOpencodeBinaryForManagedStart(): string | null
       return pinned.binary;
     }
     throw new Error(
-      `The OpenCode CLI pinned by your administrator (opencodeBinary in the OpenChamber policy file) is missing or not executable: ${pinned.raw}. `
+      `The OpenCode CLI pinned by your administrator (opencodeBinary in the ling policy file) is missing or not executable: ${pinned.raw}. `
       + 'Ask your administrator to install the standalone opencode CLI at that path or update the policy.'
     );
   }
@@ -106,7 +106,7 @@ export function validateConfiguredOpencodeBinaryForManagedStart(): string | null
   }
 
   try {
-    const settings = readOpenChamberSettings();
+    const settings = readLingSettings();
     const raw = typeof settings.opencodeBinary === 'string' ? settings.opencodeBinary.trim() : '';
     if (raw && !isRetiredBundledCliSetting(raw)) candidates.push(raw);
   } catch {
@@ -148,9 +148,9 @@ export function resolveOpencodeCliPath(): string | null {
     return configured;
   }
 
-  const sharedFromOpenChamber = (() => {
+  const sharedFromLing = (() => {
     try {
-      const settings = readOpenChamberSettings();
+      const settings = readLingSettings();
       const candidate = settings.opencodeBinary;
       if (typeof candidate !== 'string') {
         return null;
@@ -161,15 +161,15 @@ export function resolveOpencodeCliPath(): string | null {
     }
   })();
 
-  if (sharedFromOpenChamber && isExecutable(sharedFromOpenChamber) && !isKnownOpenCodeDesktopAppPath(sharedFromOpenChamber)) {
-    return sharedFromOpenChamber;
+  if (sharedFromLing && isExecutable(sharedFromLing) && !isKnownOpenCodeDesktopAppPath(sharedFromLing)) {
+    return sharedFromLing;
   }
 
   const explicit = [
     process.env.OPENCODE_BINARY,
     process.env.OPENCODE_PATH,
-    process.env.OPENCHAMBER_OPENCODE_PATH,
-    process.env.OPENCHAMBER_OPENCODE_BIN,
+    process.env.LING_OPENCODE_PATH,
+    process.env.LING_OPENCODE_BIN,
   ]
     .map((v) => (typeof v === 'string' ? stripWrappingQuotes(v) : ''))
     .filter(Boolean);

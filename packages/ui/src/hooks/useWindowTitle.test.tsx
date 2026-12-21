@@ -18,9 +18,9 @@ test('desktop titles follow saved instance names across transport changes and re
   const hosts = [{ id: 'remote', label: 'Build server', url: 'https://server.example' }];
   let failHostRead = false;
   Object.assign(dom, {
-    __OPENCHAMBER_ELECTRON__: { runtime: 'electron' },
-    __OPENCHAMBER_LOCAL_ORIGIN__: 'http://localhost:4100',
-    __OPENCHAMBER_DESKTOP__: {
+    __LING_ELECTRON__: { runtime: 'electron' },
+    __LING_LOCAL_ORIGIN__: 'http://localhost:4100',
+    __LING_DESKTOP__: {
       invoke: async (command: string) => {
         if (command !== 'desktop_hosts_get') return null;
         if (failHostRead) throw new Error('Host storage unavailable');
@@ -96,14 +96,14 @@ test('desktop titles follow saved instance names across transport changes and re
     expect(document.title).toBe('Local | ling');
 
     await act(async () => { root.unmount(); });
-    Object.assign(dom, { __OPENCHAMBER_ELECTRON__: undefined });
+    Object.assign(dom, { __LING_ELECTRON__: undefined });
     const webRoot = createRoot(document.createElement('div'));
     await act(async () => { webRoot.render(<I18nProvider><Harness /></I18nProvider>); });
     expect(document.title).toBe('ling');
     await act(async () => { webRoot.unmount(); });
 
     // A Mini Chat on the same project and host stays apart from the main window in the Window menu.
-    Object.assign(dom, { __OPENCHAMBER_ELECTRON__: { runtime: 'electron' } });
+    Object.assign(dom, { __LING_ELECTRON__: { runtime: 'electron' } });
     markMiniChatWindow();
     useProjectsStore.setState({ projects: [{ id: 'p', path: '/work/demo' }], activeProjectId: 'p' });
     const miniChatRoot = createRoot(document.createElement('div'));

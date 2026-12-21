@@ -92,7 +92,7 @@ describe('startup pipeline runtime', () => {
       readSettings: () => ({}),
       ensureCredentials: () => {
         const address = server.address();
-        return address ? { url: `http://127.0.0.1:${address.port}/api/openchamber/agent-tool`, token: 'live' } : null;
+        return address ? { url: `http://127.0.0.1:${address.port}/api/ling/agent-tool`, token: 'live' } : null;
       },
       isExternalLocal: () => openCodePluginDelivery({ external, origin, ownsConfigFile: true }) === 'none',
       collectSkillsAndCommands: () => collection.promise,

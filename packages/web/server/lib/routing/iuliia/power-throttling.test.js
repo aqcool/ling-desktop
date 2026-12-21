@@ -19,7 +19,7 @@ describe('Windows power throttling of the model process', () => {
     expect(args.slice(0, 5)).toEqual(['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-EncodedCommand']);
     const script = Buffer.from(args[5], 'base64').toString('utf16le');
     expect(script).toContain('SetProcessInformation(process, 4, ref state, 12)');
-    expect(script).toContain('exit [OpenChamberPower]::Off(4242)');
+    expect(script).toContain('exit [LingPower]::Off(4242)');
     expect(options).toEqual({ stdio: 'ignore', windowsHide: true });
     expect(() => child.emit('error', new Error('no powershell'))).not.toThrow();
   });

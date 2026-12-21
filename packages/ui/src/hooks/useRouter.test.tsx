@@ -33,7 +33,7 @@ const session = (id: string): Session => ({
 const parent = session('parent');
 const fork: Session = {
   ...session('fork'), parentID: parent.id,
-  metadata: { openchamber: { kind: 'btw', originalSessionID: parent.id } },
+  metadata: { ling: { kind: 'btw', originalSessionID: parent.id } },
 };
 let dom: Window;
 let root: Root;
@@ -242,7 +242,7 @@ test('Back from Settings to a chat link closes Settings', async () => {
 
 test('the VS Code notification command selects the parent, expands its panel and opens chat', async () => {
   let view: unknown;
-  window.addEventListener('openchamber:navigate', (event) => { view = (event as CustomEvent).detail; });
+  window.addEventListener('ling:navigate', (event) => { view = (event as CustomEvent).detail; });
   useBtwStore.getState().setPanelState('parent', { collapsed: true });
   applyVSCodeSessionNavigation(vscodeSessionNavigationSchema.parse({ sessionId: ' fork ' }));
   await Promise.resolve();

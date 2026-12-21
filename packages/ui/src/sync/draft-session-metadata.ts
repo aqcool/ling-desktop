@@ -6,5 +6,5 @@ export const draftSessionMetadata = (draft: Pick<NewSessionDraftState, "projectC
   const draftPins = draft.projectContextPins ?? { notes: [], plans: [] }
   const pins = draftPins.notes.length > 0 || draftPins.plans.length > 0 ? { project_context_pins: draftPins } : null
   const lead = draft.lead ? { lead: newLeadMarker(Date.now()) } : null
-  return pins || lead ? { openchamber: { ...pins, ...lead } } : undefined
+  return pins || lead ? { ling: { ...pins, ...lead } } : undefined
 }

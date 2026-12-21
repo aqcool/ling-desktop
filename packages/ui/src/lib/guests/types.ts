@@ -20,7 +20,7 @@ import type {
   PublicSessionEvents,
   PublicSourceControl,
   PublicWait,
-} from '@openchamber/sdk';
+} from '@ling/sdk';
 
 export type GuestSource = 'bundled' | 'path' | 'zip' | 'git';
 

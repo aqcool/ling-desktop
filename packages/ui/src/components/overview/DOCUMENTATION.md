@@ -30,7 +30,7 @@ sidebar's one repository-thread path (`getLinkedSidebarChanges`,
 ## Invariants
 
 - The page exists only while the server reports `overviewFeatureAvailable`
-  (`OPENCHAMBER_OVERVIEW_ENABLED`, `packages/web/server/lib/overview/feature-flag.js`).
+  (`LING_OVERVIEW_ENABLED`, `packages/web/server/lib/overview/feature-flag.js`).
   Without it there is no entry anywhere and `setOverviewOpen` does not open it.
 
 - Session rows are top-level. A subagent's running and its requests roll up
@@ -82,7 +82,7 @@ sidebar's one repository-thread path (`getLinkedSidebarChanges`,
   space list identifies it. A session on another machine belongs to the
   project its checkout there is linked to (`hubProjectDirectory` of the
   machine's project), and its row names the machine at its end.
-- A session moved to another machine (`openchamber.movedTo`) has no row: it is
+- A session moved to another machine (`ling.movedTo`) has no row: it is
   a read-only pointer here, and its copy on the machine carries the work.
 - Clean up offers only linked worktrees of registered projects, never the
   primary checkout, never one in use (a

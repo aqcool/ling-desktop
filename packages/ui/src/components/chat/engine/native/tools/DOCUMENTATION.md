@@ -14,7 +14,7 @@ expanded body uses the same React component as the React transcript.
   ownership of the children they mount.
 - A live duration subscribes to the shared clock only while it displays time
   that changes, and a tick updates only its text node.
-- A running tool's title shimmers on the shared clock while the animated
+- A running tool's title uses the shared shimmer mask while the animated
   indicators setting is on. `busyTitle` owns the slot, so static and
   expandable rows share it, and the slot is released when the row stops
   running or errors, when the row is disposed, and while the transcript is
@@ -22,7 +22,7 @@ expanded body uses the same React component as the React transcript.
   its title still (`toolRows.callsAwaitingPermission`); a row that groups calls
   shimmers while any of them runs without waiting.
 - The message expansion cache lives outside either renderer. A row announces
-  `openchamber:row-expand` before changing its expanded state.
+  `ling:row-expand` before changing its expanded state.
 - An expanded body restored from cache mounts immediately. A newly opened body
   joins the same deferred queue as the React rows; closing or disposing the
   row cancels the pending mount.

@@ -1,24 +1,24 @@
 ---
 title: Agent Control Tool
-description: Let an agent manage OpenChamber sessions, worktrees, and scheduled tasks from chat.
+description: Let an agent manage ling sessions, worktrees, and scheduled tasks from chat.
 ---
 
 # Agent Control Tool
 
-Use the `openchamber` agent tool to manage work in the app directly from chat, and `openchamber_schedule` for scheduled tasks. Both are enabled by default when OpenChamber runs its own local OpenCode server; there is nothing to install or shell command to run.
+Use the `ling` agent tool to manage work in the app directly from chat, and `ling_schedule` for scheduled tasks. Both are enabled by default when ling runs its own local OpenCode server; there is nothing to install or shell command to run.
 
 ## What you can ask
 
 Ask the agent in plain language. For example:
 
-- "Create a new OpenChamber session in this project, use the `openai/gpt-5.6-sol` model, and send it this prompt: review the authentication flow."
-- "Create a new OpenChamber session for this task in a separate worktree, and ask it to add tests for the login flow."
-- "Use OpenChamber to list my 10 most recent sessions and include their current status."
-- "Create an OpenChamber scheduled task named Weekday review that sends this prompt at 09:00 every weekday: review changes since the last run."
-- "Run the OpenChamber scheduled task named Weekday review now."
-- "Check the OpenChamber session named Authentication review and show me its latest assistant response."
+- "Create a new ling session in this project, use the `openai/gpt-5.6-sol` model, and send it this prompt: review the authentication flow."
+- "Create a new ling session for this task in a separate worktree, and ask it to add tests for the login flow."
+- "Use ling to list my 10 most recent sessions and include their current status."
+- "Create an ling scheduled task named Weekday review that sends this prompt at 09:00 every weekday: review changes since the last run."
+- "Run the ling scheduled task named Weekday review now."
+- "Check the ling session named Authentication review and show me its latest assistant response."
 
-The control tool can list projects and model preferences, search the model catalog, create and follow up on sessions, fork a session, and create isolated worktree sessions. The schedule tool creates, changes, runs, pauses and deletes scheduled tasks. Sessions started this way appear in OpenChamber like any other session, so you can open them and continue the work yourself.
+The control tool can list projects and model preferences, search the model catalog, create and follow up on sessions, fork a session, and create isolated worktree sessions. The schedule tool creates, changes, runs, pauses and deletes scheduled tasks. Sessions started this way appear in ling like any other session, so you can open them and continue the work yourself.
 
 ## Keep in mind
 
@@ -37,9 +37,9 @@ The control tool uses `session.create` with `target: { kind: 'node', node: 'stud
 
 ## Turn the tools on or off
 
-Open **Settings → General → OpenChamber Tools** and change **Agent control tool** or **Agent schedule tool**; each switches on its own. If you had turned the control tool off before scheduling became its own tool, the schedule tool starts off too. The change reaches running sessions on their next turn, without a restart.
+Open **Settings → General → ling Tools** and change **Agent control tool** or **Agent schedule tool**; each switches on its own. If you had turned the control tool off before scheduling became its own tool, the schedule tool starts off too. The change reaches running sessions on their next turn, without a restart.
 
-Desktop and web installations that use OpenChamber's managed OpenCode server support these tools automatically. When connected to a local external or shared OpenCode server, register the OpenChamber plugin in your global OpenCode config from **Settings → General → OpenCode Server** (see [OpenCode Server](/opencode-server/#enable-openchamber-tools-on-an-external-local-server)). The tools are not available on a remote OpenCode server or inside the VS Code extension.
+Desktop and web installations that use ling's managed OpenCode server support these tools automatically. When connected to a local external or shared OpenCode server, register the ling plugin in your global OpenCode config from **Settings → General → OpenCode Server** (see [OpenCode Server](/opencode-server/#enable-ling-tools-on-an-external-local-server)). The tools are not available on a remote OpenCode server or inside the VS Code extension.
 
 ## Related
 
@@ -48,5 +48,5 @@ Desktop and web installations that use OpenChamber's managed OpenCode server sup
 - [Session Goals](/session-goals/)
 - [Agent Pages](/agent-pages/): charts, mockups and questions on a page, also for teammates
 - [Workflows](/workflows/): the workflow tool, for fanning a large task out to many agents
-- [Browser Panel](/desktop-browser/) — the OpenChamber Web tool, for looking at and driving a page
+- [Browser Panel](/desktop-browser/) — the ling Web tool, for looking at and driving a page
 - [Project Notes, Todos & Plans](/notes-todos-plans/) — the project knowledge tool, for the notes, todos and plans in the Context tab

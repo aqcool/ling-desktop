@@ -1,4 +1,4 @@
-import { OPENCHAMBER_SDK_API_VERSION, OPENCHAMBER_SDK_CHANNEL } from './api-version.ts';
+import { LING_SDK_API_VERSION, LING_SDK_CHANNEL } from './api-version.ts';
 import { isGuestRequestPath } from './contract.ts';
 import type {
   GuestRequestMethod,
@@ -58,7 +58,7 @@ export const guestServiceRequestCall = (
     const wantsBytes = payload.responseType === 'bytes';
     const binary = payload.bytes !== undefined || wantsBytes;
     if (binary && !hostMovesBytes()) {
-      return refuse('UNSUPPORTED', 'This OpenChamber cannot move bytes between a panel and its service.');
+      return refuse('UNSUPPORTED', 'This version of ling cannot move bytes between a panel and its service.');
     }
     if (payload.bytes !== undefined) {
       if (!(payload.bytes instanceof Uint8Array) || payload.body !== undefined || payload.method === 'GET') {
@@ -69,8 +69,8 @@ export const guestServiceRequestCall = (
       }
     }
     const message: GuestServiceRequestMessage = {
-      channel: OPENCHAMBER_SDK_CHANNEL,
-      v: OPENCHAMBER_SDK_API_VERSION,
+      channel: LING_SDK_CHANNEL,
+      v: LING_SDK_API_VERSION,
       type: 'service-request',
       id: nextId(),
       payload,

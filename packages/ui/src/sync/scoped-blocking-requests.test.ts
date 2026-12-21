@@ -58,9 +58,9 @@ describe("scoped blocking requests", () => {
       session("ses_root"),
       session("ses_subagent", "ses_root"),
       session("ses_subagent_child", "ses_subagent"),
-      session("ses_worker", "ses_root", { openchamber: { kind: "operator-child", parentID: "ses_root" } }),
+      session("ses_worker", "ses_root", { ling: { kind: "operator-child", parentID: "ses_root" } }),
       session("ses_worker_subagent", "ses_worker"),
-      session("ses_workflow", "ses_root", { openchamber: { kind: "workflow-agent", parentID: "ses_root" } }),
+      session("ses_workflow", "ses_root", { ling: { kind: "workflow-agent", parentID: "ses_root" } }),
       session("ses_workflow_subagent", "ses_workflow"),
     ]
 

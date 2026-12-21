@@ -250,7 +250,7 @@ describe('the screen of a phone browser', () => {
         held.clear();
         requests = 0;
         visibility = 'visible';
-        Object.assign(dom, { __OPENCHAMBER_SURFACE__: surface, Capacitor: capacitor });
+        Object.assign(dom, { __LING_SURFACE__: surface, Capacitor: capacitor });
         Object.defineProperty(dom.document, 'visibilityState', { configurable: true, get: () => visibility });
         Object.defineProperty(globalThis.navigator, 'wakeLock', {
             configurable: true,

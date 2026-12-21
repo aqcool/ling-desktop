@@ -3,9 +3,9 @@ import { execFileSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { runInNewContext } from 'node:vm';
 import { Window } from 'happy-dom';
-import { guestMessageSchema } from '@openchamber/sdk/schemas';
-import * as sdk from '@openchamber/sdk';
-import type { GuestMessage, HostMessage, HostReadyContext, HostResultPayload, GuestWorkspaceSnapshot } from '@openchamber/sdk';
+import { guestMessageSchema } from '@ling/sdk/schemas';
+import * as sdk from '@ling/sdk';
+import type { GuestMessage, HostMessage, HostReadyContext, HostResultPayload, GuestWorkspaceSnapshot } from '@ling/sdk';
 
 import { resolveGuestIconName } from './icon.ts';
 
@@ -348,13 +348,13 @@ describe('checked-in SDK examples', () => {
       },
     };
     const source = execFileSync(process.execPath, ['build', new URL('agent-desk/service/main.ts', examples).pathname,
-      '--target=node', '--format=cjs', '--external=node:http', '--external=@openchamber/sdk'], { encoding: 'utf8' });
+      '--target=node', '--format=cjs', '--external=node:http', '--external=@ling/sdk'], { encoding: 'utf8' });
     runInNewContext(source, {
       process: { env: { OPENCHAMBER_SERVICE_PORT: '12345', OPENCHAMBER_SERVICE_TOKEN: 'fixture-token' } },
       console,
       require(name: string) {
         if (name === 'node:http') return serviceHttp;
-        if (name === '@openchamber/sdk') return { ...sdk, createServiceHost: () => serviceHost };
+        if (name === '@ling/sdk') return { ...sdk, createServiceHost: () => serviceHost };
         throw new Error(`Unexpected service dependency: ${name}`);
       },
       URL,

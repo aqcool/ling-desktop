@@ -1,4 +1,4 @@
-import { OPENCHAMBER_SDK_API_VERSION, OPENCHAMBER_SDK_CHANNEL } from './api-version.ts';
+import { LING_SDK_API_VERSION, LING_SDK_CHANNEL } from './api-version.ts';
 import type { GuestCall, HostRequestErrorCode } from './contract.ts';
 
 export const GUEST_STATUS_SUMMARY_MAX = 60;
@@ -58,8 +58,8 @@ export const guestStatusSummaryCalls = (
       return refuse('HOST_REJECTED', normalized.message);
     }
     return request({
-      channel: OPENCHAMBER_SDK_CHANNEL,
-      v: OPENCHAMBER_SDK_API_VERSION,
+      channel: LING_SDK_CHANNEL,
+      v: LING_SDK_API_VERSION,
       type: 'status-summary',
       id: nextId(),
       payload: { summary: normalized.summary, scope },

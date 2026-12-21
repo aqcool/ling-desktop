@@ -11,7 +11,7 @@ import { createInterface } from 'node:readline';
 import { darwinProcessLeaseCommand, spawnDarwinLeasedProcess } from './darwin-process-lease.js';
 import { linuxManagedProcessRecovery } from './linux-managed-process.js';
 
-beforeEach(() => { vi.stubEnv('OPENCHAMBER_RUNTIME', undefined); });
+beforeEach(() => { vi.stubEnv('LING_RUNTIME', undefined); });
 afterEach(() => { vi.unstubAllEnvs(); });
 
 const alive = (pid) => {
@@ -331,7 +331,7 @@ describe.skipIf(process.platform !== 'linux')('surviving managed OpenCode server
       let original;
       try {
         const desktopRegistryId = scenario === 'different listener' ? undefined : 'd'.repeat(64);
-        const desktopEnv = { OPENCHAMBER_RUNTIME: 'desktop', OPENCHAMBER_DESKTOP_REGISTRY_ID: desktopRegistryId };
+        const desktopEnv = { LING_RUNTIME: 'desktop', LING_DESKTOP_REGISTRY_ID: desktopRegistryId };
         let redactEnvironment = scenario === 'redacted environment';
         let omitListener = scenario === 'unverified listener';
         let unreadableBirth = false;
@@ -408,7 +408,7 @@ describe.skipIf(process.platform !== 'linux')('surviving managed OpenCode server
           const endpoint = () => state.openCodeBaseUrl ?? `http://${authority}:${state.openCodePort}`;
           const auth = () => ({ Authorization: `Basic ${Buffer.from(`opencode:${password}`).toString('base64')}` });
           const version = beforeCrash && scenario === 'old OpenCode version' ? '2.4.2' : '2.4.3';
-          const callbackUrl = `http://127.0.0.1:${listener}/api/openchamber/agent-tool`;
+          const callbackUrl = `http://127.0.0.1:${listener}/api/ling/agent-tool`;
           const runtime = createRuntime(async () => true, state, {
             managedProcessRegistry: createRegistry(),
             env: { ENV_CONFIGURED_OPENCODE_PORT: fixedPort, ENV_CONFIGURED_OPENCODE_HOSTNAME: scenario === 'IPv6 localhost' ? 'localhost' : '127.0.0.1' },
@@ -417,7 +417,7 @@ describe.skipIf(process.platform !== 'linux')('surviving managed OpenCode server
               args: [worker],
             }),
             checkOpenCodeBinary: async () => version,
-            getManagedOpenCodeEnv: async () => ({ OPENCHAMBER_AGENT_TOOL_URL: callbackUrl, OPENCHAMBER_AGENT_TOOL_TOKEN: 'a'.repeat(43) }),
+            getManagedOpenCodeEnv: async () => ({ LING_AGENT_TOOL_URL: callbackUrl, LING_AGENT_TOOL_TOKEN: 'a'.repeat(43) }),
             getUserEnvironment: () => ({
               ...(beforeCrash && scenario === 'removed variable' && { FIXTURE_PROVIDER_ENDPOINT: 'removed' }),
               ...(platform === 'darwin' && { FIXTURE_ENV_VALUE: 'a value with spaces\nX=Y' }),
@@ -460,7 +460,7 @@ describe.skipIf(process.platform !== 'linux')('surviving managed OpenCode server
         if (scenario === 'old OpenCode version') await fs.writeFile(probeControl, `${original.pid}:old`);
         if (scenario === 'reused PID') {
           const recovery = await createRegistry().recoverOrphanedProcess(async () => null, {
-            requestedPort: port, callbackUrl: 'http://127.0.0.1:3001/api/openchamber/agent-tool',
+            requestedPort: port, callbackUrl: 'http://127.0.0.1:3001/api/ling/agent-tool',
           });
           expect(recovery.portOwnedByAnotherListener).toBe(false);
           expect(alive(original.pid)).toBe(true);

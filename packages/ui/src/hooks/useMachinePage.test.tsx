@@ -31,7 +31,7 @@ test('a block page is read once for many blocks, and again after the machine may
     if (pathname.endsWith('/guests')) return Response.json({ guests: [{ id: 'desk', name: 'Desk', icon: 'apps', version: '1.0.0', capabilities: { requested: [], granted: [] } }] }, { status });
     if (!pathname.endsWith('/file')) return new Promise<Response>(() => undefined);
     pageReads += 1;
-    const page = new Response(`<html><head></head><body>${build}</body></html>`, { headers: { 'x-openchamber-file-type': 'text/html' } });
+    const page = new Response(`<html><head></head><body>${build}</body></html>`, { headers: { 'x-ling-file-type': 'text/html' } });
     pageRead = page.clone().text();
     return page;
   });
@@ -54,7 +54,7 @@ test('a block page is read once for many blocks, and again after the machine may
     await act(async () => root.render(<Chat><Block key={key} /></Chat>));
     if (!shown) await act(async () => pageRead);
   };
-  const changed = () => act(async () => EventSourceFixture.last?.onmessage?.({ data: JSON.stringify({ type: 'openchamber:node-guests-changed', properties: { nodeId: NODE } }) }));
+  const changed = () => act(async () => EventSourceFixture.last?.onmessage?.({ data: JSON.stringify({ type: 'ling:node-guests-changed', properties: { nodeId: NODE } }) }));
   applyNodeMarks(parseNodeMarks([{ id: NODE, name: 'Shop', state: 'complete', conflicts: 0, reach: 'online', projects: [] }]));
   await act(async () => root.render(<Chat />));
   await draw('one');

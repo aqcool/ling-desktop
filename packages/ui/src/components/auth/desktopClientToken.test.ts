@@ -12,7 +12,7 @@ const { getActiveRelayTunnel, deactivateRelayTunnel } = await import('@/lib/rela
 const { applyDesktopClientToken, captureRuntimeIdentity, installRenewedClientTokenAdoption } = await import('./desktopClientToken');
 
 const renew = (apiBaseUrl: string, clientToken: string) => {
-  window.dispatchEvent(new CustomEvent('openchamber:client-token-renewed', { detail: { apiBaseUrl, clientToken } }));
+  window.dispatchEvent(new CustomEvent('ling:client-token-renewed', { detail: { apiBaseUrl, clientToken } }));
 };
 
 describe('a token another window of this app renewed', () => {
@@ -43,8 +43,8 @@ describe('a token issued by signing in on a machine reached through the relay', 
     const saved: Array<{ id: string; clientToken?: string }> = [];
     let savedAsLocal = false;
     Object.assign(window, {
-      __OPENCHAMBER_ELECTRON__: { runtime: 'electron' },
-      __OPENCHAMBER_DESKTOP__: {
+      __LING_ELECTRON__: { runtime: 'electron' },
+      __LING_DESKTOP__: {
         invoke: async (command: string, args?: { input?: { hosts?: Array<{ id: string; clientToken?: string }> } }) => {
           if (command === 'desktop_hosts_get') {
             return { hosts: [host], defaultHostId: host.id, initialHostChoiceCompleted: true, localOrigin: window.location.origin };
@@ -78,8 +78,8 @@ describe('a token issued by signing in on a machine reached through the relay', 
       expect(savedAsLocal).toBe(false);
     } finally {
       deactivateRelayTunnel();
-      Reflect.deleteProperty(window, '__OPENCHAMBER_ELECTRON__');
-      Reflect.deleteProperty(window, '__OPENCHAMBER_DESKTOP__');
+      Reflect.deleteProperty(window, '__LING_ELECTRON__');
+      Reflect.deleteProperty(window, '__LING_DESKTOP__');
     }
   });
 });

@@ -193,15 +193,15 @@ describe('useSessionFoldersStore folder assignments', () => {
   const names = (scopeKey = '/repo') => useSessionFoldersStore.getState().getFoldersForScope(scopeKey).map((entry) => entry.name);
   /** Start on a fresh server connection with this device's copy already in storage. */
   const connect = async (local: TestFoldersMap | null, shared: boolean) => {
-    if (local) storage.set('oc.sessions.folders.v2:runtime-a', JSON.stringify(local));
-    if (shared) storage.set('oc.sessions.foldersShared.v2:runtime-a', '1');
+    if (local) storage.set('ling.sessions.folders.v2:runtime-a', JSON.stringify(local));
+    if (shared) storage.set('ling.sessions.foldersShared.v2:runtime-a', '1');
     useSessionFoldersStore.getState().resetForRuntimeSwitch(runtimeKey);
     await settle();
     await settle();
   };
 
   test('hands this device\'s own folders to the server once, then shows the server\'s', withWindow(async () => {
-    storage.set('oc.sessions.folderDeletions.v2:runtime-a', JSON.stringify({ gone: 5 }));
+    storage.set('ling.sessions.folderDeletions.v2:runtime-a', JSON.stringify({ gone: 5 }));
     respond = (request) => (request.method === 'PATCH'
       ? json({ exists: true, foldersMap: { '/repo': [folder('s', 'Server'), folder('l', 'Local', ['ses_1'])] }, updatedAt: 10 })
       : json({ exists: true, foldersMap: { '/repo': [folder('s', 'Server'), folder('l', 'Local', ['ses_1'])] }, updatedAt: 10 }));
@@ -210,8 +210,8 @@ describe('useSessionFoldersStore folder assignments', () => {
 
     expect(requests[0]).toEqual({ method: 'PATCH', body: { changes: [{ type: 'import', foldersMap: { '/repo': [folder('l', 'Local', ['ses_1'])] }, deletedFolderIds: { gone: 5 } }] } });
     expect(names()).toEqual(['Server', 'Local']);
-    expect(storage.get('oc.sessions.foldersShared.v2:runtime-a')).toBe('1');
-    expect(storage.has('oc.sessions.folderDeletions.v2:runtime-a')).toBe(false);
+    expect(storage.get('ling.sessions.foldersShared.v2:runtime-a')).toBe('1');
+    expect(storage.has('ling.sessions.folderDeletions.v2:runtime-a')).toBe(false);
 
     requests.length = 0;
     await connect(null, false);
@@ -233,11 +233,11 @@ describe('useSessionFoldersStore folder assignments', () => {
     expect(patches).toHaveLength(1);
     expect(patches[0]?.body).toMatchObject({ changes: [{ type: 'import' }] });
     expect(names()).toEqual(['Bugs']);
-    expect(storage.has('oc.sessions.folderChanges.v2:runtime-a')).toBe(false);
+    expect(storage.has('ling.sessions.folderChanges.v2:runtime-a')).toBe(false);
   }));
 
   test('a removal queued before the hand-over still applies after its folder joined a server folder', withWindow(async () => {
-    storage.set('oc.sessions.folderChanges.v2:runtime-a', JSON.stringify([
+    storage.set('ling.sessions.folderChanges.v2:runtime-a', JSON.stringify([
       { type: 'unassign', scopeKey: '/repo', sessionIds: ['ses_1'], from: { ses_1: 'l' } },
     ]));
     respond = () => json({ exists: true, foldersMap: { '/repo': [folder('s', 'Work', ['ses_1'])] }, updatedAt: 10 });
@@ -290,7 +290,7 @@ describe('useSessionFoldersStore folder assignments', () => {
 
     expect(requests.map((request) => request.method)).toEqual(['PATCH']);
     expect(names()).toEqual(['Local']);
-    expect(storage.has('oc.sessions.foldersShared.v2:runtime-a')).toBe(false);
+    expect(storage.has('ling.sessions.foldersShared.v2:runtime-a')).toBe(false);
   }));
 
   test('sends each change to the server and keeps it until the server stored it', withWindow(async () => {
@@ -307,7 +307,7 @@ describe('useSessionFoldersStore folder assignments', () => {
 
     const patch = requests.find((request) => request.method === 'PATCH');
     expect(patch?.body).toMatchObject({ changes: [{ type: 'create', scopeKey: '/repo', folder: { id: 'f', name: 'Work', parentId: null } }] });
-    expect(storage.get('oc.sessions.folderChanges.v2:runtime-a')).toContain('"create"');
+    expect(storage.get('ling.sessions.folderChanges.v2:runtime-a')).toContain('"create"');
 
     // A reload before the server took it still sends it.
     fail = false;
@@ -315,7 +315,7 @@ describe('useSessionFoldersStore folder assignments', () => {
     await connect(null, true);
     await settle(200);
     expect(requests.filter((request) => request.method === 'PATCH')).toHaveLength(1);
-    expect(storage.has('oc.sessions.folderChanges.v2:runtime-a')).toBe(false);
+    expect(storage.has('ling.sessions.folderChanges.v2:runtime-a')).toBe(false);
   }));
 
   test('shows another client\'s change and lays its own pending changes over it', withWindow(async () => {
@@ -475,11 +475,11 @@ describe('useSessionFoldersStore folder assignments', () => {
     expect(requests.filter((request) => request.method === 'PATCH').at(-1)?.body).toMatchObject({
       changes: [{ type: 'assign', folderId: 'x', sessionIds: ['ses_1'], from: { ses_1: 'p' } }],
     });
-    expect(storage.has('oc.sessions.folderChanges.v2:runtime-a')).toBe(false);
+    expect(storage.has('ling.sessions.folderChanges.v2:runtime-a')).toBe(false);
   })));
 
   test('a move still queued after a reload does not cover a newer move from another client', withWindow(async () => {
-    storage.set('oc.sessions.folderChanges.v2:runtime-a', JSON.stringify([
+    storage.set('ling.sessions.folderChanges.v2:runtime-a', JSON.stringify([
       { type: 'assign', scopeKey: '/repo', folderId: 'x', sessionIds: ['ses_1'], from: { ses_1: 'p' } },
     ]));
     respond = () => json({ exists: true, foldersMap: { '/repo': [folder('p', 'P'), folder('x', 'X'), folder('y', 'Y', ['ses_1'])] }, updatedAt: 11 });
@@ -490,7 +490,7 @@ describe('useSessionFoldersStore folder assignments', () => {
   }));
 
   test('a move still queued after a reload shows and goes out when nobody moved the chat', withWindow(async () => {
-    storage.set('oc.sessions.folderChanges.v2:runtime-a', JSON.stringify([
+    storage.set('ling.sessions.folderChanges.v2:runtime-a', JSON.stringify([
       { type: 'assign', scopeKey: '/repo', folderId: 'x', sessionIds: ['ses_1'], from: { ses_1: 'p' } },
     ]));
     respond = () => json({ exists: true, foldersMap: { '/repo': [folder('p', 'P', ['ses_1']), folder('x', 'X')] }, updatedAt: 10 });
@@ -516,7 +516,7 @@ describe('useSessionFoldersStore folder assignments', () => {
     const post = requests.find((request) => request.method === 'POST');
     expect(post?.body).toMatchObject({ version: 1, foldersMap: { '/repo': [] } });
     expect(post?.body).toHaveProperty('deletedFolderIds.a');
-    expect(storage.has('oc.sessions.folderChanges.v2:runtime-a')).toBe(false);
+    expect(storage.has('ling.sessions.folderChanges.v2:runtime-a')).toBe(false);
   }));
 
   test('a deleted chat leaves its folders on the server too, and collapsing stays on this device', withWindow(async () => {

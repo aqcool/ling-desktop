@@ -16,6 +16,7 @@ interface ParsedRelease extends Omit<ReleaseNotes, 'groups'> {
 }
 
 export interface FetchNotesOptions {
+  url?: string;
   fetch?: (url: string, options: { signal: AbortSignal }) => Promise<{
     ok: boolean;
     json: () => Promise<FeedValue>;
@@ -25,12 +26,6 @@ export interface FetchNotesOptions {
 
 const isFeedObject = (value: FeedValue): value is { [key: string]: FeedValue } => value !== null
   && typeof value === 'object' && !Array.isArray(value);
-
-const CHANGELOG_API_URL = 'https://api.openchamber.dev/v1/changelog/full';
-const CHANGELOG_INDEX_URL = 'https://raw.githubusercontent.com/openchamber/openchamber/main/changelog/index.json';
-const CANARY_NOTES_MIRROR_URL = 'https://downloads.openchamber.dev/desktop/canary/canary-notes.json';
-const CANARY_NOTES_URL = 'https://github.com/openchamber/openchamber/releases/download/canary/canary-notes.json';
-const PULL_URL = 'https://github.com/openchamber/openchamber/pull/';
 
 const GROUPS: [GroupKey, string][] = [
   ['new', 'New'],
@@ -86,7 +81,7 @@ const canaryBullet = (change: FeedValue) => {
   if (!body) return null;
   const area = text(change.area);
   const label = area ? `**${areaName(area)}:** ` : '';
-  const pr = /^\d+$/.test(String(change.pr ?? '')) ? ` [#${change.pr}](${PULL_URL}${change.pr})` : '';
+  const pr = /^\d+$/.test(String(change.pr ?? '')) ? ` #${change.pr}` : '';
   return `${label}${area ? body : `${body.charAt(0).toUpperCase()}${body.slice(1)}`}${pr}`;
 };
 
@@ -131,44 +126,27 @@ export function renderCanaryNotes<Version>(nights: FeedValue, fromVersion: Versi
   return renderBetween(nights, parseCanaryNight, fromVersion, toVersion, compareVersions);
 }
 
-const fetchJson = async (url: string, options: FetchNotesOptions) => {
-  const fetchImpl = options.fetch ?? fetch;
+const fetchEntries = async (options: FetchNotesOptions) => {
+  if (!options.url) return null;
   try {
-    const response = await fetchImpl(url, { signal: AbortSignal.timeout(options.timeoutMs ?? 10_000) });
+    const response = await (options.fetch ?? fetch)(options.url, { signal: AbortSignal.timeout(options.timeoutMs ?? 10_000) });
     const value: FeedValue = response.ok ? await response.json() : null;
-    return value;
+    return Array.isArray(value) ? value : null;
   } catch {
     return null;
   }
 };
 
-const indexFromApiFeed = (feed: FeedValue) => {
-  if (!isFeedObject(feed) || !Array.isArray(feed.entries)) return null;
-  const releases = feed.entries
-    .filter(isFeedObject)
-    .filter((entry) => entry.groups)
-    .map(({ version, date, title, intro, groups }) => ({ version, date, title, intro, app: groups }));
-  return releases.length > 0 ? releases : null;
-};
-
-const asArray = (value: FeedValue) => (Array.isArray(value) ? value : null);
-
-const fetchEntries = async (canary: boolean, options: FetchNotesOptions) => {
-  const first = { ...options, timeoutMs: options.timeoutMs ?? 5_000 };
-  if (canary) return asArray(await fetchJson(CANARY_NOTES_MIRROR_URL, first)) ?? asArray(await fetchJson(CANARY_NOTES_URL, options));
-  return indexFromApiFeed(await fetchJson(CHANGELOG_API_URL, first)) ?? asArray(await fetchJson(CHANGELOG_INDEX_URL, options));
-};
-
 export async function fetchUpdateNotes<Version>(fromVersion: Version, toVersion: Version, compareVersions: CompareVersions<string | Version>, options: FetchNotesOptions = {}) {
   const canary = CANARY_VERSION_PATTERN.test(String(toVersion ?? ''));
-  const entries = await fetchEntries(canary, options);
+  const entries = await fetchEntries(options);
   if (!entries) return null;
   return (canary ? renderCanaryNotes : renderUpdateNotes)(entries, fromVersion, toVersion, compareVersions);
 }
 
 export async function fetchReleaseNotes(version: string, since: string | undefined, compareVersions: CompareVersions, options: FetchNotesOptions = {}): Promise<ReleaseNotes[] | null> {
   const canary = CANARY_VERSION_PATTERN.test(version);
-  const entries = await fetchEntries(canary, options);
+  const entries = await fetchEntries(options);
   if (!entries) return null;
   const parse = canary ? parseCanaryNight : parseRelease;
   const releases = since && compareVersions(version, since) > 0

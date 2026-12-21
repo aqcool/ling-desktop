@@ -1,4 +1,4 @@
-import type { SourceControlJson, SourceControlJsonObject, SourceControlMutationTarget } from '@openchamber/sdk';
+import type { SourceControlJson, SourceControlJsonObject, SourceControlMutationTarget } from '@ling/sdk';
 import type { MutationCompletion } from '../source-control/mutation-storage.js';
 import type { Octokit, MutationPull } from './contracts.js';
 import type { GitHubMutationInput, GitHubMutationTarget } from './mutations.js';

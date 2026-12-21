@@ -1,5 +1,5 @@
 import { createMessageId } from '../dispatch-results/runtime.js';
-import { OpenChamberControlError, controlErrorFields } from '../openchamber-control/error.js';
+import { LingControlError, controlErrorFields } from '../ling-control/error.js';
 import type { Request } from '../shared/http-contracts.js';
 import type { SyntheticMessage } from '../workflows/contracts.js';
 import type { JsonValue } from './contracts.js';
@@ -29,7 +29,7 @@ import {
 import { shareDeadline } from './expiry.js';
 import { shareGroupId } from './store.js';
 
-const SHARE_ANSWER_SOURCE = 'openchamber-share-answer';
+const SHARE_ANSWER_SOURCE = 'ling-share-answer';
 
 const MAX_SEALED_BYTES = 32 * 1024 * 1024;
 const MIN_REMAINING_MS = 5 * 60_000;
@@ -41,7 +41,7 @@ const DELIVERY_BASE_DELAY_MS = 2_000;
 const RELAY_FORGETS_AFTER_MS = 8 * 24 * 60 * 60_000;
 
 const ENTERPRISE_ERROR = 'Sharing pages is not available in enterprise mode without a relay the policy allows.';
-export class SharingOffError extends OpenChamberControlError {
+export class SharingOffError extends LingControlError {
   readonly sent: boolean;
 
   constructor(sent: boolean) {
@@ -76,7 +76,7 @@ export interface SharePagesOptions {
   relay: ReturnType<typeof createShareRelayClient>;
   postSynthetic: (sessionId: string, message: SyntheticMessage) => Promise<void>;
   onAnswerDelivered?: (answer: { sessionId: string; label: string; title: string; summary: string }) => void;
-  broadcast?: (event: { type: 'openchamber:share-page'; properties: { sessionId: string; callId: string } }) => void;
+  broadcast?: (event: { type: 'ling:share-page'; properties: { sessionId: string; callId: string } }) => void;
   isAvailable: () => boolean;
   isRelayBaseAllowed: (base: string) => boolean;
   resolveRelayBase: () => Promise<string>;
@@ -147,7 +147,7 @@ export const createSharePagesRuntime = ({
 
   const announce = (group: ShareGroup) => {
     try {
-      broadcast({ type: 'openchamber:share-page', properties: { sessionId: group.sessionId, callId: group.callId } });
+      broadcast({ type: 'ling:share-page', properties: { sessionId: group.sessionId, callId: group.callId } });
     } catch (error) {
       logger.warn('[share-pages] broadcast failed:', controlErrorFields(error)?.message ?? error);
     }
@@ -232,12 +232,12 @@ export const createSharePagesRuntime = ({
 
   const findGroup = async (sessionId: Request['params'][string] | undefined, callId: Request['params'][string] | undefined) => {
     if (!isString(sessionId) || !isString(callId) || !sessionId || !callId) {
-      throw new OpenChamberControlError('sessionId and callId are required', 400);
+      throw new LingControlError('sessionId and callId are required', 400);
     }
     const group = await store.get(shareGroupId(crypto, sessionId, callId));
     const found = group && group.sessionId === sessionId && group.callId === callId ? group : null;
     if (!isAvailable()) throw new SharingOffError(found ? groupWasSent(found) : false);
-    if (!found) throw new OpenChamberControlError('No shared page for this call', 404);
+    if (!found) throw new LingControlError('No shared page for this call', 404);
     if (!isRelayBaseAllowed(found.relayBase)) throw new SharingOffError(groupWasSent(found));
     return found;
   };
@@ -245,7 +245,7 @@ export const createSharePagesRuntime = ({
   const createGroup = async ({ sessionId, callId, title, share }: CreateShareGroupInput) => {
     if (!isAvailable()) throw enterpriseRefusal();
     if (!sessionId || !callId) {
-      throw new OpenChamberControlError('This connection cannot share pages; show the page without share', 400);
+      throw new LingControlError('This connection cannot share pages; show the page without share', 400);
     }
     const id = shareGroupId(crypto, sessionId, callId);
     const existing = await store.get(id);
@@ -304,7 +304,7 @@ export const createSharePagesRuntime = ({
       await persist(group);
     } catch (error) {
       logger.warn(`[share-pages] could not save group ${id}:`, controlErrorFields(error)?.message ?? error);
-      throw new OpenChamberControlError('Could not save the shared page', 500);
+      throw new LingControlError('Could not save the shared page', 500);
     }
     return shareToolSnapshot(group);
   };
@@ -314,7 +314,7 @@ export const createSharePagesRuntime = ({
   const preview = async (sessionId: string | undefined, callId: string | undefined) => {
     const group = await findGroup(sessionId, callId);
     const html = await store.readDocument(group.id);
-    if (html === null) throw new OpenChamberControlError('The page has not been prepared yet', 404);
+    if (html === null) throw new LingControlError('The page has not been prepared yet', 404);
     return { html };
   };
 
@@ -349,27 +349,27 @@ export const createSharePagesRuntime = ({
   const uploadPending = async (group: ShareGroup, input: ShareDocumentInput, statuses: ShareRecipient['status'][]) => {
     const waiting = group.recipients.filter((recipient) => !recipient.shareId && statuses.includes(recipient.status));
     if (waiting.length === 0 && group.recipients.some((recipient) => recipient.status === 'draft')) {
-      throw new OpenChamberControlError('The message is still a draft; it goes out when the user sends it from the card', 409);
+      throw new LingControlError('The message is still a draft; it goes out when the user sends it from the card', 409);
     }
-    if (waiting.length === 0) throw new OpenChamberControlError('Every recipient already has this page', 409);
+    if (waiting.length === 0) throw new LingControlError('Every recipient already has this page', 409);
     const late = waiting.filter((recipient) => now() > deadlineOf(group, recipient) - MIN_REMAINING_MS);
     const pending = waiting.filter((recipient) => !late.includes(recipient));
     if (late.length > 0) {
       for (const recipient of late) Object.assign(recipient, { status: 'expired', error: null });
       await persist(group);
     }
-    if (pending.length === 0) throw new OpenChamberControlError('The share expired before its page was uploaded', 409);
+    if (pending.length === 0) throw new LingControlError('The share expired before its page was uploaded', 409);
     let html = group.documentState === 'ready' ? await store.readDocument(group.id) : null;
     const firstDocument = html === null;
     if (html === null) {
       html = isString(input.html) ? input.html : '';
-      if (!html.trim()) throw new OpenChamberControlError('html is required', 400);
+      if (!html.trim()) throw new LingControlError('html is required', 400);
     }
     const title = (firstDocument && isString(input.title) && input.title.trim()) || group.title;
     if (firstDocument) group.documentSource = authoredSource(group, title) ?? readDocumentSource(input.source);
     const document = documentOf(group, title, html);
     if (Buffer.byteLength(JSON.stringify(document)) + SEAL_OVERHEAD_BYTES > MAX_SEALED_BYTES) {
-      throw new OpenChamberControlError('The page is larger than the 32 MB a shared page can be', 413);
+      throw new LingControlError('The page is larger than the 32 MB a shared page can be', 413);
     }
     if (firstDocument) {
       await store.saveDocument(group.id, html);
@@ -630,7 +630,7 @@ export const createSharePagesRuntime = ({
   const findRecipient = async (sessionId: string | undefined, callId: string | undefined, recipientId: string | undefined) => {
     const group = await findGroup(sessionId, callId);
     const recipient = group.recipients.find((entry) => entry.recipientId === recipientId);
-    if (!recipient) throw new OpenChamberControlError('No such recipient', 404);
+    if (!recipient) throw new LingControlError('No such recipient', 404);
     return { group, recipient };
   };
 
@@ -642,22 +642,22 @@ export const createSharePagesRuntime = ({
     if (!recipient.shareId || recipient.relayClosed) return;
     if (!isRelayBaseAllowed(group.relayBase)) throw enterpriseRefusal();
     const [state] = await relay.states(group.relayBase, [recipient.shareId]).catch((error) => {
-      throw new OpenChamberControlError(`Could not reach the relay: ${controlErrorFields(error)?.message ?? 'unknown error'}`, 502);
+      throw new LingControlError(`Could not reach the relay: ${controlErrorFields(error)?.message ?? 'unknown error'}`, 502);
     });
     if (state?.status === 'answered') {
       await applyState(group, recipient, state);
-      throw new OpenChamberControlError('They answered before the link was withdrawn', 409);
+      throw new LingControlError('They answered before the link was withdrawn', 409);
     }
     const closed = await relay.close(group.relayBase, recipient.shareId).catch((error) => {
       if (controlErrorFields(error)?.status === 404) return null;
-      throw new OpenChamberControlError(`Could not reach the relay: ${controlErrorFields(error)?.message ?? 'unknown error'}`, 502);
+      throw new LingControlError(`Could not reach the relay: ${controlErrorFields(error)?.message ?? 'unknown error'}`, 502);
     });
     if (closed?.status === 'answered') {
       await commit(group, recipient, async () => {
         await keepClosedAnswer(recipient, closed);
         if (!closed.answer) Object.assign(recipient, { status: 'answered', answeredAt: closed.answeredAt ?? now(), error: 'The relay no longer holds the answer' });
       });
-      throw new OpenChamberControlError('They answered before the link was withdrawn', 409);
+      throw new LingControlError('They answered before the link was withdrawn', 409);
     }
   };
 
@@ -665,8 +665,8 @@ export const createSharePagesRuntime = ({
     const { group, recipient } = await findRecipient(sessionId, callId, recipientId);
     return withLock(group.id, async () => {
       if (recipient.status === 'cancelled') return viewOf(group);
-      if (recipient.status === 'answered') throw new OpenChamberControlError('They already answered', 409);
-      if (recipient.status === 'expired') throw new OpenChamberControlError('The link already expired', 409);
+      if (recipient.status === 'answered') throw new LingControlError('They already answered', 409);
+      if (recipient.status === 'expired') throw new LingControlError('The link already expired', 409);
       await withdraw(group, recipient);
       await accounts?.discard(group, recipient);
       Object.assign(recipient, { status: 'cancelled', relayClosed: true, error: null });
@@ -679,7 +679,7 @@ export const createSharePagesRuntime = ({
   const dismissRecipient = async (sessionId: string | undefined, callId: string | undefined, recipientId: string | undefined) => {
     const { group, recipient } = await findRecipient(sessionId, callId, recipientId);
     return withLock(group.id, async () => {
-      if (recipient.status !== 'expired') throw new OpenChamberControlError('Only an expired link can leave the waiting list', 409);
+      if (recipient.status !== 'expired') throw new LingControlError('Only an expired link can leave the waiting list', 409);
       recipient.dismissed = true;
       await persist(group);
       return viewOf(group);
@@ -689,10 +689,10 @@ export const createSharePagesRuntime = ({
   const resendRecipient = async (sessionId: string | undefined, callId: string | undefined, recipientId: string | undefined) => {
     const { group, recipient } = await findRecipient(sessionId, callId, recipientId);
     return withLock(group.id, async () => {
-      if (recipient.status === 'answered') throw new OpenChamberControlError('They already answered', 409);
-      if (recipient.status === 'cancelled') throw new OpenChamberControlError('The link was cancelled', 409);
-      if (recipient.status === 'draft') throw new OpenChamberControlError('The message is still a draft', 409);
-      if (group.documentState !== 'ready') throw new OpenChamberControlError('The page is still being prepared', 409);
+      if (recipient.status === 'answered') throw new LingControlError('They already answered', 409);
+      if (recipient.status === 'cancelled') throw new LingControlError('The link was cancelled', 409);
+      if (recipient.status === 'draft') throw new LingControlError('The message is still a draft', 409);
+      if (group.documentState !== 'ready') throw new LingControlError('The page is still being prepared', 409);
       if (LIVE_STATUSES.has(recipient.status) || isAccountRecipient(recipient)) {
         await withdraw(group, recipient);
       } else if (recipient.shareId && !recipient.relayClosed && isRelayBaseAllowed(group.relayBase)) {
@@ -728,12 +728,12 @@ export const createSharePagesRuntime = ({
   };
 
   const chooseContact = async (sessionId: string | undefined, callId: string | undefined, recipientId: string | undefined, { action }: ContactChoiceInput = {}) => {
-    if (action !== 'use-link') throw new OpenChamberControlError('action must be use-link', 400);
+    if (action !== 'use-link') throw new LingControlError('action must be use-link', 400);
     const { group, recipient } = await findRecipient(sessionId, callId, recipientId);
     return withLock(group.id, async () => {
-      if (!isAccountRecipient(recipient)) throw new OpenChamberControlError('This person gets a link, not a page in their account', 409);
+      if (!isAccountRecipient(recipient)) throw new LingControlError('This person gets a link, not a page in their account', 409);
       if (!['draft', 'preparing', 'confirm', 'no-account', 'failed'].includes(recipient.status)) {
-        throw new OpenChamberControlError('The page is already in their account; withdraw it first', 409);
+        throw new LingControlError('The page is already in their account; withdraw it first', 409);
       }
       await withdraw(group, recipient);
       await accounts?.discard(group, recipient);
@@ -750,11 +750,11 @@ export const createSharePagesRuntime = ({
     const group = await findGroup(sessionId, callId);
     return withLock(group.id, async () => {
       const drafts = group.recipients.filter((recipient) => recipient.status === 'draft');
-      if (group.kind !== 'message' || drafts.length === 0) throw new OpenChamberControlError('No draft waits to be sent', 409);
+      if (group.kind !== 'message' || drafts.length === 0) throw new LingControlError('No draft waits to be sent', 409);
       if (message !== undefined) {
         const text = isString(message) ? message.trim() : '';
-        if (!text) throw new OpenChamberControlError('message must be non-empty text', 400);
-        if (text.length > SHARE_MAX_MESSAGE_LENGTH) throw new OpenChamberControlError(`message is ${text.length} characters; the limit is ${SHARE_MAX_MESSAGE_LENGTH}`, 400);
+        if (!text) throw new LingControlError('message must be non-empty text', 400);
+        if (text.length > SHARE_MAX_MESSAGE_LENGTH) throw new LingControlError(`message is ${text.length} characters; the limit is ${SHARE_MAX_MESSAGE_LENGTH}`, 400);
         group.message = text;
       }
       const sentAt = now();

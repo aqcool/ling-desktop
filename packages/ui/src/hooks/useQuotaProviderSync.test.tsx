@@ -67,21 +67,21 @@ test('a reconnect or home change reconciles only Claude, by its selection revisi
 
     // Same home, failed refresh: the numbers stay as a transient failure.
     claudeResponse = { ...claudeA, ok: false, error: 'socket hang up' };
-    await send('openchamber:event-stream-ready');
+    await send('ling:event-stream-ready');
     expect(requested).toEqual(['claude']);
     expect(claude()).toEqual(claudeA);
 
     // Another client changed the home during a gap; only readiness arrives here.
     const unavailable = { ...claudeA, ok: false, error: 'Selected Claude home is unavailable', selection: 'home-b' };
     claudeResponse = unavailable;
-    await send('openchamber:event-stream-ready');
+    await send('ling:event-stream-ready');
     expect(claude()).toEqual(unavailable);
     expect(scope().results.find((entry) => entry.providerId === 'codex')).toEqual(codex);
 
     // An announced home change drops Claude at once and reads the new home; other providers stay.
     seedScope({ results: [claudeA, codex] });
     requested.length = 0;
-    await send('openchamber:quota-credentials-changed');
+    await send('ling:quota-credentials-changed');
     expect(requested).toEqual(['claude']);
     expect(claude()).toEqual(unavailable);
     expect(scope().results.find((entry) => entry.providerId === 'codex')).toEqual(codex);
@@ -93,7 +93,7 @@ test('a reconnect or home change reconciles only Claude, by its selection revisi
     heldProviders = new Promise((resolve) => { releaseProviders = resolve; });
     const staleList = useQuotaStore.getState().fetchQuotas(['claude', 'codex']);
     await flush();
-    await send('openchamber:quota-credentials-changed');
+    await send('ling:quota-credentials-changed');
     expect(claude()).toEqual(claudeB);
     await act(async () => { releaseProviders(['codex']); await staleList; await flush(); });
     heldProviders = null;
@@ -103,7 +103,7 @@ test('a reconnect or home change reconciles only Claude, by its selection revisi
     await act(async () => { root.render(<ReadoutSync readout={false} />); await flush(); });
     seedScope({ results: [claudeA, codex], loadedRuntimeKey: 'local' });
     requested.length = 0;
-    await send('openchamber:quota-credentials-changed');
+    await send('ling:quota-credentials-changed');
     expect(requested).toEqual([]);
     expect(claude()).toBeUndefined();
     expect(scope().results.find((entry) => entry.providerId === 'codex')).toEqual(codex);

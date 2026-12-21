@@ -24,7 +24,7 @@ function cardinal(n: number): string {
 
 const letters = 'a be ze de e ef ge ha i jot ka el em en o pe ku er es te u fau we iks Ypsilon zett'.split(' ');
 const names = new Map(Object.entries({
-    Speaker: 'Speaker', HolosTTS: 'Holos te te es', OpenChamber: 'Open Chamber', OpenCode: 'Open Code',
+    Speaker: 'Speaker', HolosTTS: 'Holos te te es', Ling: 'Open Chamber', OpenCode: 'Open Code',
     OpenAI: 'Open Ei Ai', ONNX: 'Onyx', Piper: 'Paiper', Parakeet: 'Parakiet', GitHub: 'Git Hab',
     iOS: 'Ai O Es', Android: 'Android', macOS: 'Mäck O Es', RAM: 'Räm', JSON: 'Dschäison',
 }));

@@ -1,4 +1,4 @@
-declare var __openchamberHmrState: import('./lib/opencode/hmr-state-runtime.js').HmrState | undefined;
+declare var __lingHmrState: import('./lib/opencode/hmr-state-runtime.js').HmrState | undefined;
 
 declare module 'compression' {
   type Request = import('./lib/shared/http-contracts.js').Request;

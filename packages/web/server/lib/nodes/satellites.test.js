@@ -66,7 +66,7 @@ describe('satellite bindings on the hub', () => {
     const views = await bindings.bind(NODE.id, { directory: '/Users/me/app', files: ['.env', './.env'] });
     expect(node.satellite).toEqual([{ identity: IDENTITY, cloneUrl: 'https://github.com/Acme/App.git', sourceDirectory: '/Users/me/app', sourcePrefix: '', files: ['.env'] }]);
     expect(views[0]).toMatchObject({ identity: IDENTITY, state: 'ready', directory: '/home/me/projects/app' });
-    expect(calls[0]).toMatchObject({ method: 'PUT', path: '/api/openchamber/node/satellite/projects', body: { projects: [{ identity: IDENTITY, cloneUrl: 'https://github.com/Acme/App.git' }] } });
+    expect(calls[0]).toMatchObject({ method: 'PUT', path: '/api/ling/node/satellite/projects', body: { projects: [{ identity: IDENTITY, cloneUrl: 'https://github.com/Acme/App.git' }] } });
 
     await vi.waitFor(() => expect(calls).toHaveLength(2));
     expect(calls[1]).toMatchObject({ method: 'POST', path: SEALED_PROJECT_FILES_ROUTE });

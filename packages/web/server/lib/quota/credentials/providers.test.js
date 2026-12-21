@@ -4,9 +4,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { deleteManagedCredential, getManagedCredentialStatus, normalizers, readManagedCredential, writeManagedCredential } from './providers.js';
 
-const previousDataDir = process.env.OPENCHAMBER_DATA_DIR;
-const temporaryDirectory = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-quota-providers-'));
-process.env.OPENCHAMBER_DATA_DIR = temporaryDirectory;
+const previousDataDir = process.env.LING_DATA_DIR;
+const temporaryDirectory = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-quota-providers-'));
+process.env.LING_DATA_DIR = temporaryDirectory;
 
 describe('managed quota credentials', () => {
   it('rejects missing and malformed JSON credentials', () => {
@@ -59,7 +59,7 @@ describe('managed quota credentials', () => {
 });
 
 afterAll(() => {
-  if (previousDataDir === undefined) delete process.env.OPENCHAMBER_DATA_DIR;
-  else process.env.OPENCHAMBER_DATA_DIR = previousDataDir;
+  if (previousDataDir === undefined) delete process.env.LING_DATA_DIR;
+  else process.env.LING_DATA_DIR = previousDataDir;
   fs.rmSync(temporaryDirectory, { recursive: true, force: true });
 });

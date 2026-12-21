@@ -7,7 +7,7 @@ import { phoneAccountRelayUrl, phoneAccountsOn } from './phoneAccountSwitch';
 import { nativeFetch, phoneKeysRuntime, phoneSecureState, refreshPhoneCredentials, subscribePhoneKeys } from './phoneKeys';
 import { createPhonePages, type PhoneDocumentStore, type PhonePages } from './phonePages';
 
-const DATABASE = 'openchamber-account-pages';
+const DATABASE = 'ling-account-pages';
 const STORE = 'documents';
 
 const openDatabase = () => new Promise<IDBDatabase>((resolve, reject) => {

@@ -1,4 +1,4 @@
-import type { GuestSessionContext } from '@openchamber/sdk';
+import type { GuestSessionContext } from '@ling/sdk';
 import type { Session } from '@/lib/opencode/model';
 import { findLatestContextFill, type ContextFillMessage } from '@/stores/utils/tokenUtils';
 import { computeSessionTokenTotals } from '@/components/chat/work-status/contextUsage';

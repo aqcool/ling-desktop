@@ -1,5 +1,5 @@
 import { parseNodeKey } from '../../nodes/paths.js';
-import { WORKFLOW_ANSWER_TOOL } from '../../openchamber-control/actions.js';
+import { WORKFLOW_ANSWER_TOOL } from '../../ling-control/actions.js';
 import { agentCallKey, agentDirectory, agentTurnRequestId, publishCallName, readAgentOptions, resolveForkSource } from '../agent-call.js';
 import { WorkflowAgentStopped } from '../agent-session.js';
 import type { AgentOptions, AnswerSlot, Execution, WorkflowCallWork, WorkflowRuntimeOptions, WorkflowSchema, WorkflowTurnOutcome } from '../contracts.js';

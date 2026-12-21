@@ -492,7 +492,7 @@ export const SortableTabsStrip: React.FC<SortableTabsStripProps> = ({
         {usesActivePillIndicator && pillRect ? (
           <div
             className={cn(
-              // oxlint-disable-next-line openchamber/no-physical-sides -- positioned from offsetLeft, which is physical in either direction
+              // oxlint-disable-next-line ling/no-physical-sides -- positioned from offsetLeft, which is physical in either direction
               'oc-raised pointer-events-none absolute left-0 top-0 z-0 rounded-md bg-[var(--surface-background)] dark:bg-[var(--surface-elevated)]',
               shouldAnimateActivePill && pillTransitionEnabled
                 && (nonCompositedIndicator ? 'pill-tabs__indicator--is-animated-layout' : 'pill-tabs__indicator--is-animated')
@@ -514,7 +514,7 @@ export const SortableTabsStrip: React.FC<SortableTabsStripProps> = ({
         {useUnderlineIndicator && pillRect ? (
           <div
             className={cn(
-              // oxlint-disable-next-line openchamber/no-physical-sides -- positioned from offsetLeft, which is physical in either direction
+              // oxlint-disable-next-line ling/no-physical-sides -- positioned from offsetLeft, which is physical in either direction
               'pointer-events-none absolute left-0 -bottom-px z-10 h-[3px] rounded-t-[2px] bg-foreground',
               pillTransitionEnabled && 'underline-tabs__indicator--is-animated'
             )}
@@ -532,7 +532,7 @@ export const SortableTabsStrip: React.FC<SortableTabsStripProps> = ({
           const shouldShowIcon = Boolean(item.icon);
           const useIntrinsicActiveTab = inactiveTabsIconOnly && usesActivePillIndicator && isActive && !isScrollable && !useIntrinsicPillSizing;
           const closable = item.closable !== false && Boolean(onClose);
-          const closeReplacesIcon = closable && Boolean(item.icon);
+          const closeReplacesIcon = usesActivePillIndicator && closable && shouldShowIcon;
           const closeLabel = item.closeLabel ?? t('contextPanel.tab.closeTabAria', { label: item.label });
           const withCloseTooltip = (control: React.ReactElement) => (
             <Tooltip>
@@ -677,8 +677,7 @@ export const SortableTabsStrip: React.FC<SortableTabsStripProps> = ({
                             isActive ? 'text-foreground' : 'text-muted-foreground'
                           )}
                         >
-                          <span className={cn('flex items-center justify-center transition-opacity', closeReplacesIcon && (alwaysShowCloseControls ? 'opacity-0' : 'group-hover:opacity-0'))}>{item.icon}</span>
-                          {closeReplacesIcon ? closeInsideTab : null}
+                          {item.icon}
                         </span>
                       ) : null}
                       <span className={cn('oc-truncate leading-[1.2]', item.preview && 'italic')}><TabLabelText item={item} /></span>
@@ -705,11 +704,12 @@ export const SortableTabsStrip: React.FC<SortableTabsStripProps> = ({
                         ? (isActive
                           ? 'text-muted-foreground hover:bg-transparent hover:text-foreground'
                           : 'text-muted-foreground opacity-0 hover:bg-transparent hover:text-foreground group-hover:opacity-100')
-                        : (isActive
+                        : (isActive || alwaysShowCloseControls
                           ? 'text-muted-foreground hover:bg-interactive-hover/60 hover:text-foreground'
-                          : 'text-muted-foreground opacity-0 hover:bg-interactive-hover/80 hover:text-foreground group-hover:opacity-100')
+                          : 'text-muted-foreground opacity-0 hover:bg-interactive-hover/80 hover:text-foreground group-hover:opacity-100 focus-visible:opacity-100')
                     )}
                     aria-label={closeLabel}
+                    title=""
                   >
                     <Icon name="close" className="h-3 w-3" />
                   </button>

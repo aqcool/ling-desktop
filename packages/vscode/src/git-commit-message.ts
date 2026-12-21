@@ -24,26 +24,26 @@ type CommitGenerationPrompt = {
 };
 
 const DEFAULT_VISIBLE_PROMPT =
-  'You are generating a Conventional Commits subject line from the diffs of the selected files.';
+  '请根据所选文件的差异，生成一行符合 Conventional Commits 规范的提交标题。';
 
-const DEFAULT_INSTRUCTIONS_PROMPT = `Return exactly one JSON object and nothing else. Do not include prose, markdown, explanations, or code fences.
+const DEFAULT_INSTRUCTIONS_PROMPT = `只返回一个 JSON 对象，不要添加说明、Markdown、解释或代码围栏。
 
-The JSON object must have exactly this shape:
+JSON 对象必须严格符合以下结构。
 {"subject": string, "highlights": string[]}
 
-Rules:
-- match the style of the recent commits below: their language, capitalization, use or absence of a type prefix or scope, and typical length
-- if the recent commits are written in a language other than English, write the subject and highlights in that language
-- when the recent commits show no consistent style, use the format <type>: <summary> with one of: feat, fix, refactor, perf, docs, test, build, ci, chore, style, revert, and no scope
-- keep subject concise and user-facing
-- highlights: 0-3 concise user-facing points
-- use double quotes for all JSON strings
-- do not include trailing commas or comments
+规则
+- 沿用下方近期提交的风格，包括语言、大小写、是否使用类型前缀或作用域，以及通常的标题长度。
+- 如果近期提交使用英语以外的语言，请用相同的语言撰写标题和要点。
+- 如果近期提交没有一致的风格，使用 <type>: <summary> 格式，不加作用域。类型从 feat、fix、refactor、perf、docs、test、build、ci、chore、style、revert 中选择。
+- subject 应简洁，从用户角度描述变化。
+- highlights 包含 0 至 3 条面向用户的简短要点。
+- 所有 JSON 字符串都使用双引号。
+- 不要添加尾随逗号或注释。
 
-Recent commits on this branch (newest first):
+当前分支的近期提交（从新到旧）
 {{recent_commits}}
 
-Selected files:
+所选文件
 {{selected_files}}`;
 
 const isMeaningfulStatus = (value: string): boolean => {
@@ -87,7 +87,7 @@ export const formatRecentCommitSubjects = (messages: string[]): string => {
     .map((message) => message.trim().split('\n')[0]?.trim() ?? '')
     .filter(Boolean)
     .map((subject) => subject.slice(0, COMMIT_STYLE_SUBJECT_CHAR_LIMIT));
-  if (subjects.length === 0) return '(no commits yet)';
+  if (subjects.length === 0) return '（暂无提交）';
   return subjects.map((subject) => `- ${subject}`).join('\n');
 };
 
@@ -113,7 +113,7 @@ export const buildCommitGenerationPrompt = (
   );
   return {
     system,
-    prompt: `${hiddenPrompt}\n\nDiffs of the selected files:\n${diffs}`,
+    prompt: `${hiddenPrompt}\n\n所选文件的差异\n${diffs}`,
   };
 };
 

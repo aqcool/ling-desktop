@@ -87,7 +87,7 @@ function DesktopInstanceMenuContent({ className }: Props): React.ReactNode {
     setRemoteUpdateError(null);
     try {
       const params = new URLSearchParams({ appType: 'web', reportUsage: 'false' });
-      const response = await runtimeFetch(`/api/openchamber/update-check?${params.toString()}`, {
+      const response = await runtimeFetch(`/api/ling/update-check?${params.toString()}`, {
         method: 'GET',
         headers: { Accept: 'application/json' },
       });

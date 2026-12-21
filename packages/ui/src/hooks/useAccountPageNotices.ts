@@ -13,7 +13,7 @@ import { useSharedPagesFeeds } from './useSharedPagesFeeds';
 
 const openPage = (page: ReceivedPageItem, title: string) => {
   if (isMobileSurfaceRuntime()) {
-    openDeepLinkUrl('openchamber://pages');
+    openDeepLinkUrl('ling://pages');
     return;
   }
   const directory = resolveEffectiveDirectory();

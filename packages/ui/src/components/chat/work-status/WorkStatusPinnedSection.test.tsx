@@ -24,7 +24,7 @@ const sessionWith = (id: string, created: number | undefined, pins: Array<{ id: 
   tokens: { input: 0, output: 0, reasoning: 0, cache: { read: 0, write: 0 } },
   time: { created, updated: created } as Session['time'],
   metadata: {
-    openchamber: {
+    ling: {
       context_obligatory_messages: pins.map((entry) => ({ ...entry, role: 'user' as const })),
     },
   },

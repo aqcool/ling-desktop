@@ -127,9 +127,9 @@ const startMachine = async (serverId) => {
     }
     if (req.url === '/api/client-auth/clients') return res.writeHead(201).end(JSON.stringify({ client: { id: 'c1', clientKind: 'hub' }, token: 'oc_client_fixture' }));
     if (machine.hang) return;
-    if (req.url === '/api/openchamber/control' && machine.control) return machine.control(res);
+    if (req.url === '/api/ling/control' && machine.control) return machine.control(res);
     if (req.url === '/health') res.end(JSON.stringify({ serverId: machine.serverId }));
-    else if (req.url === '/api/openchamber/node/status') res.end(JSON.stringify(statusOf(machine.serverId)));
+    else if (req.url === '/api/ling/node/status') res.end(JSON.stringify(statusOf(machine.serverId)));
     else res.end(JSON.stringify({ projects: [] }));
   });
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
@@ -153,8 +153,8 @@ const fakeRelay = (answerAs) => {
         requests.push(requestPath);
         if (answerAs.serverId === null) throw new NodeError('node_unreachable', 'relay down');
         if (requestPath === '/health') return answer({ serverId: answerAs.serverId ?? route.serverId });
-        if (requestPath === '/api/openchamber/node/status') return answer({ ...statusOf('machine-1'), models: ['a/b'] }, answerAs.status ?? 200);
-        if (requestPath === '/api/openchamber/control') return answer({ sessionId: 'ses_remote', directory: '/srv/app', promptDispatched: true });
+        if (requestPath === '/api/ling/node/status') return answer({ ...statusOf('machine-1'), models: ['a/b'] }, answerAs.status ?? 200);
+        if (requestPath === '/api/ling/control') return answer({ sessionId: 'ses_remote', directory: '/srv/app', promptDispatched: true });
         await answerAs.projectsReady;
         return answer({ projects: answerAs.projects ?? [] });
       },
@@ -172,13 +172,13 @@ afterEach(async () => {
 });
 
 const hostWith = async (routes, relayAnswer, headstart = () => new Promise(() => undefined), tunnels = fakeRelay(relayAnswer)) => {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-nodes-'));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-nodes-'));
   const registry = createNodeRegistry({ directory });
   const host = createNodesHost({
     registry,
     hubIdentity: async () => ({ serverId: 'hub', label: 'hub', version: '9.9.9' }),
     controlDirectory: null,
-    installSpec: () => '@openchamber/web',
+    installSpec: () => '@ling/web',
     relayClient: { appVersion: '9.9.9', platform: 'test' },
     relay: tunnels,
     headstart,
@@ -208,9 +208,9 @@ describe('machine probing across routes', () => {
     try {
       const { node } = await host.add({ method: 'password', url: machine.url, password: null });
       expect(node).toMatchObject({ route: 'direct', reach: 'online' });
-      expect(machine.requests.filter((path) => path === '/health' || path.endsWith('/node/status'))).toEqual(['/health', '/api/openchamber/node/status']);
+      expect(machine.requests.filter((path) => path === '/health' || path.endsWith('/node/status'))).toEqual(['/health', '/api/ling/node/status']);
       candidates.resolve([{ ...relay, type: 'relay', serverId: 'machine-1' }]);
-      await vi.waitFor(() => expect(relayFake.requests).toEqual(['/health', '/api/openchamber/node/status']));
+      await vi.waitFor(() => expect(relayFake.requests).toEqual(['/health', '/api/ling/node/status']));
       expect((await host.list())[0].routes.map(({ kind }) => kind)).toEqual(['direct', 'relay']);
     } finally {
       candidates.resolve([]);
@@ -225,7 +225,7 @@ describe('machine probing across routes', () => {
       if (req.url === '/health') return res.end(JSON.stringify({ serverId: 'fixture' }));
       if (req.url === '/api/client-auth/pairing/redeem') return res.end(JSON.stringify({ client: { id: 'c1', clientKind: 'hub' }, clientToken: 'oc_client_fixture' }));
       if (req.headers.authorization !== 'Bearer oc_client_fixture') return res.writeHead(401).end();
-      if (req.url === '/api/openchamber/node/status') return res.end(JSON.stringify(statusOf('fixture')));
+      if (req.url === '/api/ling/node/status') return res.end(JSON.stringify(statusOf('fixture')));
       projectRequest.resolve();
       await projects.promise;
       res.end(JSON.stringify({ projects: [] }));
@@ -240,11 +240,11 @@ describe('machine probing across routes', () => {
     const app = express();
     registerNodesRoutes(app, { express, getHost: () => host });
     try {
-      const { body: { node } } = await request(app).post('/api/openchamber/nodes').send({ method: 'pairing', link: `openchamber://connect?v=2&p=${payload}` }).expect(201);
+      const { body: { node } } = await request(app).post('/api/ling/nodes').send({ method: 'pairing', link: `ling://connect?v=2&p=${payload}` }).expect(201);
       expect(node).toMatchObject({ route: 'relay', reach: 'online', projects: null });
       expect(notified).toContainEqual([node.id, true, 'online']);
       await projectRequest.promise;
-      expect(requests).toEqual(['/health', '/api/client-auth/pairing/redeem', '/api/openchamber/node/status', '/api/openchamber/node/projects']);
+      expect(requests).toEqual(['/health', '/api/client-auth/pairing/redeem', '/api/ling/node/status', '/api/ling/node/projects']);
       expect(fixture.clientUrls).toHaveLength(1);
     } finally {
       projects.resolve();
@@ -298,7 +298,7 @@ describe('machine probing across routes', () => {
     opened.push(machine.stop);
     const { host, node, relayFake } = await hostWith([{ kind: 'direct', url: machine.url }, { ...relay, serverId: 'machine-1' }], {});
     expect(await host.retry(node.id)).toMatchObject({ reach: 'online', route: 'relay', error: null });
-    expect(relayFake.requests.slice(0, 2)).toEqual(['/health', '/api/openchamber/node/status']);
+    expect(relayFake.requests.slice(0, 2)).toEqual(['/health', '/api/ling/node/status']);
     machine.serverId = 'machine-1';
     const relayRequests = relayFake.requests.length;
     expect(await host.retry(node.id)).toMatchObject({ reach: 'online', route: 'direct' });
@@ -332,7 +332,7 @@ describe('machine probing across routes', () => {
       local: async () => ({ included: false, free: 0, total: 1, models: [] }),
     }, { identity, model: 'a/b', localName: 'laptop', caller: 'person' });
     expect(candidates).toEqual([{ kind: 'node', node, route: 'relay', free: 2 }]);
-    expect(relayFake.requests).toEqual(['/health', '/api/openchamber/node/status', '/api/openchamber/node/projects']);
+    expect(relayFake.requests).toEqual(['/health', '/api/ling/node/status', '/api/ling/node/projects']);
   });
 
   it('waits for the cold relay before sending the first explicit delegation', async () => {
@@ -345,7 +345,7 @@ describe('machine probing across routes', () => {
         node, chosenBy: 'caller', parentSessionId: null, input: { directory: `/nodes/${node.id}/srv/app`, prompt: 'Look around' },
         contextDirectory: null, owned: false, requireSlot: false,
       })).resolves.toMatchObject({ sessionId: 'ses_remote' });
-      expect(relayFake.requests.at(-1)).toBe('/api/openchamber/control');
+      expect(relayFake.requests.at(-1)).toBe('/api/ling/control');
     } finally {
       projects.resolve();
       await host.demandStatus(node.id, 1_000);
@@ -367,7 +367,7 @@ describe('machine probing across routes', () => {
     const deadline = new AbortController();
     const timeout = vi.spyOn(AbortSignal, 'timeout').mockReturnValue(deadline.signal);
     try {
-      const answer = await host.request(node.id, { path: '/api/openchamber/control', timeoutMs: 170 });
+      const answer = await host.request(node.id, { path: '/api/ling/control', timeoutMs: 170 });
       const response = await responding.promise;
       const chunks = answer.body[Symbol.asyncIterator]();
       expect((await chunks.next()).done).toBe(false);

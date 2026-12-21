@@ -10,7 +10,7 @@ import { contextMenuItems, createCopyLinkMenuHook } from '../context-menu-clipbo
 import { createContextMenuLabels } from '../menu-locales.mjs';
 import { cancelInterruptedDownloads } from '../download-interrupt.mjs';
 
-const profile = mkdtempSync(path.join(os.tmpdir(), 'openchamber-copy-link-'));
+const profile = mkdtempSync(path.join(os.tmpdir(), 'ling-copy-link-'));
 app.setPath('userData', profile);
 const timeout = setTimeout(() => {
   console.error('Native context menu check timed out');

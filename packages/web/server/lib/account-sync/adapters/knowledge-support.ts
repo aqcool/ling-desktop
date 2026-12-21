@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-import { logicalKey, logicalKeyComponents, mergeFields, type JsonObject } from '@openchamber/account-core';
+import { logicalKey, logicalKeyComponents, mergeFields, type JsonObject } from '@ling/account-core';
 import { z } from 'zod';
 
 import { isGitIdentityId } from '../../project-identity/identity.js';

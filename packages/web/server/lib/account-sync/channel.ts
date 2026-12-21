@@ -1,4 +1,4 @@
-import { channelMessageSchema, type ChannelMessage } from '@openchamber/account-core';
+import { channelMessageSchema, type ChannelMessage } from '@ling/account-core';
 import WebSocket from 'ws';
 
 export type SyncChannelOptions = {

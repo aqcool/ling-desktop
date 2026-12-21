@@ -14,7 +14,7 @@ const formatProjectLine = (project: ProjectLineInput) => `- \`${project.label}\`
 
 async function projectsCommand(options: Partial<CliOptions> = {}, action = 'list') {
   if (action === 'help') {
-    process.stdout.write(`OpenChamber Projects Commands\n\nUSAGE:\n  openchamber projects [OPTIONS]\n\nOUTPUT OPTIONS:\n  -p, --port <port>       OpenChamber server port\n  --json                  Output machine-readable JSON\n`);
+    process.stdout.write(`ling Projects Commands\n\nUSAGE:\n  ling projects [OPTIONS]\n\nOUTPUT OPTIONS:\n  -p, --port <port>       ling server port\n  --json                  Output machine-readable JSON\n`);
     return;
   }
   if (action !== 'list') {

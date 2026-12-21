@@ -1,9 +1,9 @@
 import { isString } from '../shared/guards.js';
 import { extensionProviderId } from '../source-control/provider-id.js';
 
-import { TRACKER_IDENTIFIER_KINDS, type TrackerContribution } from '@openchamber/sdk';
+import { TRACKER_IDENTIFIER_KINDS, type TrackerContribution } from '@ling/sdk';
 import type { TrackerAuthMethod, TrackerDescriptor } from './tracker-contract.js';
-export type { TrackerContribution } from '@openchamber/sdk';
+export type { TrackerContribution } from '@ling/sdk';
 
 const IDENTIFIER_GROUPS = Object.freeze({
   'key-number': '[A-Za-z][A-Za-z0-9_]{0,31}-\\d{1,16}',

@@ -65,7 +65,7 @@ export function getNpmGlobalInstallPrefix(
   }
 
   const prefix = path.resolve(packagePath, '../../../..');
-  if (path.join(getNpmGlobalNodeModulesRoot(prefix), '@openchamber', 'web') !== path.resolve(packagePath)) return null;
+  if (path.join(getNpmGlobalNodeModulesRoot(prefix), '@ling', 'web') !== path.resolve(packagePath)) return null;
   return existsSync(path.join(prefix, 'lib', 'package.json')) ? null : prefix;
 }
 

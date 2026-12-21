@@ -45,7 +45,7 @@ Das Gedächtnis ist das, was Agenten zwischen Sitzungen für sich behalten: dein
 
 Du kannst einen Eintrag dort bearbeiten, wo du ihn liest, oder ihn über sein Menü vergessen lassen. **Aufräumen** startet eine Sitzung, in der ein Agent jeden Eintrag mit dem Projekt abgleicht, Duplikate zusammenführt, Veraltetes neu schreibt und berichtet, was er geändert hat. Ein Eintrag, der wie eine Anweisung an den Agenten klingt, wird gespeichert, aber aus dem herausgehalten, was Sitzungen mitgeteilt wird; der Tab zeigt ihn mit einer Warnung.
 
-Das Gedächtnis ist standardmäßig aus. Schalte es unter **Einstellungen → Allgemein → OpenChamber-Werkzeuge** mit **Agenten-Gedächtniswerkzeug** ein; schaltest du es wieder aus, verschwindet der Tab und Sitzungen bekommen die Liste nicht mehr. Wie das Projektwissen-Werkzeug braucht es OpenChambers eigenen OpenCode-Server.
+Das Gedächtnis ist standardmäßig aus. Schalte es unter **Einstellungen → Allgemein → ling-Werkzeuge** mit **Agenten-Gedächtniswerkzeug** ein; schaltest du es wieder aus, verschwindet der Tab und Sitzungen bekommen die Liste nicht mehr. Wie das Projektwissen-Werkzeug braucht es Lings eigenen OpenCode-Server.
 
 ## Löschen und Rückgängig
 
@@ -59,11 +59,11 @@ Ein Agent kann eine Notiz oder ein Todo mit einem Plan verknüpfen und ein Todo 
 
 Ein Agent arbeitet an dem Projekt, zu dem seine Sitzung gehört, Worktrees eingeschlossen. Ändert ein Agent eine Notiz oder einen Plan, während du darin tippst, wird das, was du tippst, über die Änderung des Agenten gespeichert. Agenten sind angewiesen, beim vollständigen Ersetzen einer Notiz oder eines Plans den Text mitzuschicken, den sie gelesen haben; hat er sich seitdem geändert, wird das Schreiben abgelehnt und der Agent liest erneut.
 
-Das Werkzeug ist standardmäßig an. Schalte es unter **Einstellungen → Allgemein → OpenChamber-Werkzeuge** mit **Projektwissen-Werkzeug** aus. Wie die anderen OpenChamber-Werkzeuge gibt es dieses nur, wenn OpenChamber seinen eigenen OpenCode-Server betreibt, also nicht mit einem externen Server und nicht in der VS-Code-Erweiterung.
+Das Werkzeug ist standardmäßig an. Schalte es unter **Einstellungen → Allgemein → ling-Werkzeuge** mit **Projektwissen-Werkzeug** aus. Wie die anderen ling-Werkzeuge gibt es dieses nur, wenn ling seinen eigenen OpenCode-Server betreibt, also nicht mit einem externen Server und nicht in der VS-Code-Erweiterung.
 
 ## Notizen und Todos im Repository
 
-Notizen und Todos werden in den eigenen Daten von OpenChamber auf diesem Rechner gespeichert. Um sie über Git zu synchronisieren, öffne **Einstellungen → Projekte**, wähle das Projekt und schalte im Tab **Allgemein** **Notizen und Aufgaben im Repository speichern** ein. Danach landen sie in `.openchamber/notes-todos.json`; committe die Datei wie jede andere. Die Option gilt nur für diesen Rechner, schalte sie also auf jedem Rechner ein, der die Datei nutzen soll.
+Notizen und Todos werden in den eigenen Daten von ling auf diesem Rechner gespeichert. Um sie über Git zu synchronisieren, öffne **Einstellungen → Projekte**, wähle das Projekt und schalte im Tab **Allgemein** **Notizen und Aufgaben im Repository speichern** ein. Danach landen sie in `.ling/notes-todos.json`; committe die Datei wie jede andere. Die Option gilt nur für diesen Rechner, schalte sie also auf jedem Rechner ein, der die Datei nutzen soll.
 
 Beim Einschalten werden deine Notizen und Todos in die Datei verschoben, hinter die Einträge, die schon darin stehen. Beim Ausschalten werden die Einträge der Datei zurück auf diesen Rechner kopiert, und die Datei bleibt im Repository. Pläne gehören nicht in die Datei; um einen Plan zu teilen, verschiebe ihn in den Plan-Ordner des Repositorys. Hat die Datei einen Git-Konflikt, kann das Panel Notizen und Todos erst wieder laden oder speichern, wenn du die Datei reparierst.
 
@@ -71,4 +71,4 @@ Beim Einschalten werden deine Notizen und Todos in die Datei verschoben, hinter 
 
 - [Worktree-Sitzungen](/de/worktrees/) — ein Todo in einem eigenen Branch ausführen
 - [Projekte](/de/projects/) — diese gehören zum aktiven Projekt
-- [Agenten-Steuerungswerkzeug](/de/agent-control-tool/) — die anderen OpenChamber-Werkzeuge, die Agenten bekommen
+- [Agenten-Steuerungswerkzeug](/de/agent-control-tool/) — die anderen ling-Werkzeuge, die Agenten bekommen

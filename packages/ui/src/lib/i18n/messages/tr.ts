@@ -53,9 +53,10 @@ import { memoryDreamingI18n } from './memory-dreaming.i18n';
 import { usageToolI18n } from './usage-tool.i18n';
 import { externalOpenCodePluginI18n } from './external-opencode-plugin.i18n';
 import { enterpriseAgentPolicyI18n } from './enterprise-agent-policy.i18n';
-import { openchamberToolsLayoutI18n } from './openchamber-tools-layout.i18n';
-import { openchamberToolOutputI18n } from './openchamber-tool-output.i18n';
+import { lingToolsLayoutI18n } from './ling-tools-layout.i18n';
+import { lingToolOutputI18n } from './ling-tool-output.i18n';
 import { opencodeToolOutputI18n } from './opencode-tool-output.i18n';
+import { activityVisualsI18n } from './activity-visuals.i18n';
 import { agentStatusI18n } from './agent-status.i18n';
 import { androidWidgetsI18n } from './android-widgets.i18n';
 import { selectionApprovalI18n } from './selection-approval.i18n';
@@ -70,6 +71,7 @@ import { sidebarSectionsI18n } from './sidebar-sections.i18n';
 import { worktreeArchiveI18n } from './worktree-archive.i18n';
 import { operatorChildrenI18n } from './operator-children.i18n';
 import { leadI18n } from './lead.i18n';
+import { sessionImportI18n } from './session-import.i18n';
 import { syncedItemsI18n } from './synced-items.i18n';
 import { omniSearchI18n } from './omni-search.i18n';
 import { overviewI18n } from './overview.i18n';
@@ -234,10 +236,11 @@ export const dict = {
   ...usageToolI18n.tr,
   ...externalOpenCodePluginI18n.tr,
   ...enterpriseAgentPolicyI18n.tr,
-  ...openchamberToolsLayoutI18n.tr,
-  ...openchamberToolOutputI18n.tr,
+  ...lingToolsLayoutI18n.tr,
+  ...lingToolOutputI18n.tr,
   ...opencodeToolOutputI18n.tr,
   ...agentStatusI18n.tr,
+  ...activityVisualsI18n.tr,
   ...androidWidgetsI18n.tr,
   ...snippetsI18n.tr,
   ...sidebarWorkI18n.tr,
@@ -249,6 +252,7 @@ export const dict = {
   ...worktreeArchiveI18n.tr,
   ...operatorChildrenI18n.tr,
   ...leadI18n.tr,
+  ...sessionImportI18n.tr,
   ...syncedItemsI18n.tr,
   ...omniSearchI18n.tr,
   ...overviewI18n.tr,
@@ -720,7 +724,7 @@ export const dict = {
   'sessions.sidebar.header.search.clear': 'Aramayı temizle',
   'sessions.sidebar.footer.actions.settings': 'Ayarlar',
   'sessions.sidebar.footer.actions.shortcuts': 'Kısayollar',
-  'sessions.sidebar.footer.actions.aboutOpenChamber': 'ling hakkında',
+  'sessions.sidebar.footer.actions.aboutLing': 'ling hakkında',
   'sessions.sidebar.footer.actions.update': 'Güncelle',
   'sessions.sidebar.footer.actions.updateApp': 'Uygulamayı güncelle',
   'sessions.sidebar.empty.noSessions.title': 'Henüz session yok',
@@ -1196,6 +1200,7 @@ export const dict = {
   'gitView.history.renderDiffAnyway': 'Yine de render et',
   'gitView.history.title': 'Geçmiş',
   'gitView.history.refresh': 'Yenile',
+  'gitView.list.title': 'Liste',
   'gitView.graph.title': 'Graf',
   'gitView.integrate.checking': 'Kontrol ediliyor…',
   'gitView.integrate.cherryPickAbortedToast': 'Cherry-pick iptal edildi',
@@ -1430,7 +1435,7 @@ export const dict = {
   'gitView.toast.syncActionFailed': '{action} başarısız oldu',
   'gitView.toast.unstageFileFailed': 'Değişiklikler unstage edilemedi',
   'gitView.worktree.availableInWorktreeMode': 'Yalnızca worktree modunda kullanılabilir',
-  'contextPanel.mode.chat': 'Sohbet',
+  'contextPanel.mode.chat': 'Yan sohbet',
   'contextPanel.mode.files': 'Dosyalar',
   'contextPanel.mode.diff': 'Değişiklikler',
   'contextPanel.mode.stagedDiff': 'Stage\'lenmiş diff',
@@ -1591,6 +1596,12 @@ export const dict = {
   'contextPanel.browser.addressAria': 'Tarayıcı adresi',
   'contextPanel.browser.history.label': 'Son adresler',
   'contextPanel.browser.history.forget': 'Geçmişten kaldır',
+  'contextPanel.launcher.title': 'Yeni sekme',
+  'contextPanel.launcher.search': 'Dosya ara veya URL gir',
+  'contextPanel.launcher.open': 'Aç',
+  'contextPanel.launcher.pin': '{name} öğesini sabitle',
+  'contextPanel.launcher.unpin': '{name} öğesini kaldır',
+  'contextPanel.launcher.reset': 'Varsayılanlara dön',
   'contextPanel.browser.newTab': 'Yeni tarayıcı sekmesi',
   'contextPanel.browser.empty': 'Web tarayıcısı',
   'contextPanel.browser.emptyHint': 'Web\'de gezinmeye başlamak için yukarıya bir adres gir',
@@ -2320,14 +2331,15 @@ export const dict = {
   'directoryTree.section.pinned': 'Sabitlenenler',
   'directoryTree.section.browse': 'Göz at',
   'aboutDialog.versionLabel': 'Sürüm {version}',
-  'aboutDialog.openChamberVersionLabel': 'ling sürümü {version}',
+  'aboutDialog.lingVersionLabel': 'ling sürümü {version}',
   'aboutDialog.openCodeVersionLabel': 'OpenCode sürümü {version}',
   'aboutDialog.appVersionLabel': 'Uygulama sürümü {version}',
   'aboutDialog.actions.copyDiagnostics': 'Tanılamaları kopyala',
   'aboutDialog.actions.preparingDiagnostics': 'Tanılamalar hazırlanıyor...',
   'aboutDialog.actions.diagnosticsCopied': 'Tanılamalar kopyalandı',
   'aboutDialog.diagnosticsDescription': 'ling durumu, OpenCode sağlık durumu, dizinler ve projeleri içerir.',
-  'aboutDialog.footerNote': 'Topluluk için sevgiyle yapıldı',
+  'aboutDialog.actions.repository': 'GitHub deposu',
+  'aboutDialog.actions.feedback': 'Sorun bildir',
   'aboutDialog.toast.copyFailed': 'Kopyalama başarısız',
   'aboutDialog.toast.diagnosticsNotReady': 'Tanılamalar henüz hazır değil. Bir saniye bekleyip yeniden deneyin.',
   'aboutDialog.toast.diagnosticsCopied': 'Tanılamalar kopyalandı',
@@ -3480,7 +3492,7 @@ export const dict = {
   'updateDialog.status.updating': 'Güncelleniyor...',
   'updateDialog.error.updateFailed': 'Güncelleme başarısız oldu',
   'updateDialog.error.installFailed': 'Güncelleme başarısız oldu. ling {version} çalışmaya devam ediyor.',
-  'updateDialog.error.takingLonger': 'Güncelleme beklenenden uzun sürüyor. Biraz bekleyip sayfayı yenileyin ya da şunu çalıştırın: openchamber update',
+  'updateDialog.error.takingLonger': 'Güncelleme beklenenden uzun sürüyor. Biraz bekleyip sayfayı yenileyin ya da şunu çalıştırın: ling update',
   'updateDialog.error.signatureRejected': 'İndirilen güncelleme reddedildi: kod imzası bu kurulumla eşleşmiyor. Bu genellikle çalışan kopyanın resmi imzalı bir sürümden kurulmadığı anlamına gelir. ling’ı resmi bir sürümden kurun ve yeniden güncelleyin.',
   'updateDialog.error.updaterDisabled': 'Başarısız bir kurulumdan sonra güncelleyici durdu. ling’dan çıkın, yeniden açın ve güncellemeyi tekrar deneyin.',
   'updateDialog.error.restartFailed': 'Güncellemeyi kurmak için yeniden başlatılamadı.',
@@ -3551,7 +3563,7 @@ export const dict = {
   'sidebar.resize.rightPanelAria': 'Sağ paneli yeniden boyutlandır',
   'mainLayout.mobile.closeDrawerAria': 'Çekmeceyi kapat',
   'sortableTabsStrip.aria.tabs': 'Sekmeler',
-  'openChamberLogo.aria.logo': 'ling logosu',
+  'lingLogo.aria.logo': 'ling logosu',
   'markdownRenderer.code.proposal': 'Öneri',
   'markdownRenderer.code.actions.copyTitle': 'Kodu kopyala',
   'markdownRenderer.code.actions.copiedTitle': 'Kopyalandı',
@@ -3865,8 +3877,8 @@ export const dict = {
   'chat.textSelection.actions.read': 'Oku',
   'chat.textSelection.actions.stopReading': 'Durdur',
   'chat.textSelection.actions.comment': 'Yorum yap',
-  'chat.textSelection.actions.askOpenChamber': 'Bu arada…',
-  'chat.textSelection.title.askOpenChamber': 'Seçili metinle BTW taslağı aç',
+  'chat.textSelection.actions.askLing': 'Bu arada…',
+  'chat.textSelection.title.askLing': 'Seçili metinle BTW taslağı aç',
   'chat.textSelection.title.commentOnSelection': 'Seçime yorum yap',
   'chat.textSelection.comment.placeholder': 'İsteğe bağlı bir yorum ekleyin...',
   'chat.textSelection.comment.attach': 'Ekle',

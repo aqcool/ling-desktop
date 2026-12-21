@@ -53,7 +53,7 @@ const candidatePreview = (candidate) => {
  * `target` is the first direct address by priority, else the relay display
  * address (`relay://<serverId>`, the form stored for relay-only hosts).
  */
-export const parsePairingDeepLink = (raw, { protocol = 'openchamber', now = Date.now() } = {}) => {
+export const parsePairingDeepLink = (raw, { protocol = 'ling', now = Date.now() } = {}) => {
   let url;
   try {
     url = new URL(readText(raw));

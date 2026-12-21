@@ -1,4 +1,4 @@
-import { GUEST_REQUEST_TIMEOUT_MS, type GuestItem } from '@openchamber/sdk';
+import { GUEST_REQUEST_TIMEOUT_MS, type GuestItem } from '@ling/sdk';
 import { create } from 'zustand';
 
 import { getRuntimeKey } from '@/lib/runtime-switch';

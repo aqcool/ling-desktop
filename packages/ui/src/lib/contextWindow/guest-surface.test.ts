@@ -16,8 +16,8 @@ test('the owner receives a failure reply when the detached tab cannot open', asy
   Object.defineProperty(globalThis, 'window', { configurable: true, value: dom });
   const storage = getSafeSessionStorage();
   const ownerId = 'test-owner';
-  storage.setItem('openchamber.window-id', ownerId);
-  storage.setItem('openchamber.context-window.detached', '1');
+  storage.setItem('ling.window-id', ownerId);
+  storage.setItem('ling.context-window.detached', '1');
   const context = useContextWindowStore.getState();
   const projects = useProjectsStore.getState();
   const ui = useUIStore.getState();
@@ -43,8 +43,8 @@ test('the owner receives a failure reply when the detached tab cannot open', asy
     useContextWindowStore.setState(context);
     useProjectsStore.setState(projects);
     useUIStore.setState(ui);
-    storage.removeItem('openchamber.window-id');
-    storage.removeItem('openchamber.context-window.detached');
+    storage.removeItem('ling.window-id');
+    storage.removeItem('ling.context-window.detached');
     if (original) Object.defineProperty(globalThis, 'window', original);
     else Reflect.deleteProperty(globalThis, 'window');
     await dom.happyDOM.close();

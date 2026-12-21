@@ -1,5 +1,5 @@
 
-import { OPENCHAMBER_SDK_API_VERSION, OPENCHAMBER_SDK_CHANNEL } from './api-version.ts';
+import { LING_SDK_API_VERSION, LING_SDK_CHANNEL } from './api-version.ts';
 import type { FileEditorChange, FileEditorDocument, FileSnapshotRequest, FileSnapshotResultPayload } from './file-editor.ts';
 import type { GuestMicrophoneEndReason, MicrophoneOpenRequest, MicrophoneOpenResult } from './microphone.ts';
 import type { GuestModelPickerFeatures, GuestPickModelMessage, PickModelResult } from './model-picker.ts';
@@ -702,8 +702,8 @@ const readResultMessage = (wire: WireRecord): HostResultMessage | null => {
   if (!isNonEmptyString(wire.id)) return null;
   if (wire.ok === true) {
     const message: HostResultMessage = {
-      channel: OPENCHAMBER_SDK_CHANNEL,
-      v: OPENCHAMBER_SDK_API_VERSION,
+      channel: LING_SDK_CHANNEL,
+      v: LING_SDK_API_VERSION,
       type: 'result',
       id: wire.id,
       ok: true,
@@ -718,8 +718,8 @@ const readResultMessage = (wire: WireRecord): HostResultMessage | null => {
   }
   if (wire.ok === false && isNonEmptyString(wire.error)) {
     return {
-      channel: OPENCHAMBER_SDK_CHANNEL,
-      v: OPENCHAMBER_SDK_API_VERSION,
+      channel: LING_SDK_CHANNEL,
+      v: LING_SDK_API_VERSION,
       type: 'result',
       id: wire.id,
       ok: false,
@@ -732,7 +732,7 @@ const readResultMessage = (wire: WireRecord): HostResultMessage | null => {
 
 export const readHostMessage = (data: MessageEvent['data']): HostMessage | null => {
   const wire = asWireRecord(data);
-  if (!wire || wire.channel !== OPENCHAMBER_SDK_CHANNEL || wire.v !== OPENCHAMBER_SDK_API_VERSION) return null;
+  if (!wire || wire.channel !== LING_SDK_CHANNEL || wire.v !== LING_SDK_API_VERSION) return null;
   if (wire.type === 'result') return readResultMessage(wire);
   if (!HOST_PUSH_TYPES.has(String(wire.type)) || Object(wire.payload) !== wire.payload) return null;
   // SAFETY: envelope and discriminant verified above and the sender is the

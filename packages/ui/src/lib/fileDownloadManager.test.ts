@@ -310,7 +310,7 @@ describe('fileDownloadManager', () => {
     expect(errorCalls[1]?.data?.action).toBeDefined();
 
     const ipcFailure = async (): Promise<FileDownloadResult> => {
-      throw new Error("Error invoking remote method 'openchamber:invoke': EIO");
+      throw new Error("Error invoking remote method 'ling:invoke': EIO");
     };
     await startFileDownload(ipcFailure, '/remote/ipc.bin', undefined, translate);
     expect(errorCalls.length).toBe(3);

@@ -25,7 +25,7 @@ describe('lead conversation projection', () => {
     } satisfies CompactionMessage);
     const background = entry({
       id: 'background', sessionID: 'synthetic-session', role: 'synthetic', time: { created: 5 },
-      text: 'Synthetic background report', metadata: { source: 'openchamber-session' },
+      text: 'Synthetic background report', metadata: { source: 'ling-session' },
     });
     const unpublished = assistant('unpublished', 6, [text('unpublished', 'Private background reply')]);
     const completed: Entry = entry({

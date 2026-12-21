@@ -7,7 +7,7 @@ import { assignmentSchema } from '../dispatch-results/assignment.js';
 import { waitNoteSchema } from '../dispatch-results/report.js';
 
 const OUTBOX_FILE_NAME = 'dispatch-outbox.json';
-export const DISPATCH_OUTBOX_HINT = 'openchamber:dispatch.outbox';
+export const DISPATCH_OUTBOX_HINT = 'ling:dispatch.outbox';
 
 const DAY_MS = 24 * 60 * 60_000;
 const ACKED_KEEP_MS = DAY_MS;
@@ -23,7 +23,7 @@ const recipientSchema = z.discriminatedUnion('kind', [
 const originSchema = z.object({ kind: z.string().min(1), id: z.string().min(1), name: z.string() });
 
 const outboxMetadataSchema = z.object({
-  source: z.literal('openchamber-session'),
+  source: z.literal('ling-session'),
   sessionID: z.string().min(1),
   assignment: assignmentSchema.optional(),
   state: z.enum(['completed', 'error', 'cancelled']),

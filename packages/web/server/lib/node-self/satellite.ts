@@ -7,7 +7,7 @@ import { z } from 'zod';
 
 import { REMOTE_MACHINES_BLOCKED_ERROR } from '../enterprise-mode.js';
 import { RESOLVED_WORKTREE_START_COMMIT } from '../git/service-contracts.js';
-import { OpenChamberControlError } from '../openchamber-control/error.js';
+import { LingControlError } from '../ling-control/error.js';
 import { relativeProjectPath } from './project-files.js';
 import { parseSatelliteUrl } from './satellite-url.js';
 
@@ -268,7 +268,7 @@ export function createSatellites({ storeFile, projectsRoot, knownProjects, regis
 
   const apply = async (hub: string, projects: SatelliteProject[]) => {
     await persist((current) => {
-      if (closed || isBlocked()) throw new OpenChamberControlError(REMOTE_MACHINES_BLOCKED_ERROR, 403, { code: 'enterprise_mode' });
+      if (closed || isBlocked()) throw new LingControlError(REMOTE_MACHINES_BLOCKED_ERROR, 403, { code: 'enterprise_mode' });
       const unique = [...new Map(projects.map((project) => [project.identity, project])).values()];
       const hubs = { ...current.hubs, [hub]: unique };
       if (unique.length === 0) delete hubs[hub];
@@ -331,8 +331,8 @@ export const satelliteWorktreeInput = async <Input extends SatelliteWorktreeInpu
   const checkout = await satellites?.startSessionIn(directory, input?.startRef, input?.mode === 'existing');
   if (!checkout || input?.mode === 'existing') return input;
   if (!checkout.source) {
-    if (input?.startRef) throw new OpenChamberControlError(`Start ref is not available locally: ${input.startRef}`, 409);
-    if (input?.branchName) throw new OpenChamberControlError(`${os.hostname()} hasn't fetched this project yet. Try again in a moment or start without choosing a branch.`, 409);
+    if (input?.startRef) throw new LingControlError(`Start ref is not available locally: ${input.startRef}`, 409);
+    if (input?.branchName) throw new LingControlError(`${os.hostname()} hasn't fetched this project yet. Try again in a moment or start without choosing a branch.`, 409);
     return null;
   }
   return { ...(input ?? { mode: 'new', name: generatedName(now()) }), ...worktreeStart(checkout.source) };
@@ -354,7 +354,7 @@ export const satelliteSessionDirectory = async (directory: string, { satellites 
 }) => {
   const checkout = await satellites?.startSessionIn(directory);
   if (!checkout?.source) return null;
-  if (!create) throw new OpenChamberControlError('This machine cannot make worktrees yet; try again in a moment', 503);
+  if (!create) throw new LingControlError('This machine cannot make worktrees yet; try again in a moment', 503);
   const worktree = await create(checkout.root, { mode: 'new', ...worktreeStart(checkout.source) });
   await waitReady(worktree.path);
   return startIn(directory, worktree.path);

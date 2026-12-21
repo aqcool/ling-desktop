@@ -29,11 +29,11 @@ describe("worktree topology persistence", () => {
   })
 
   test("claims the legacy topology for only the first runtime", () => {
-    storage.setItem("oc.worktreeMap", JSON.stringify([["/repo", [worktree("/repo/legacy")]]]))
+    storage.setItem("ling.worktreeMap", JSON.stringify([["/repo", [worktree("/repo/legacy")]]]))
 
     expect(readPersistedWorktreeTopology("runtime-a", storage).get("/repo")?.[0]?.path).toBe("/repo/legacy")
     expect(readPersistedWorktreeTopology("runtime-b", storage).size).toBe(0)
-    expect(storage.getItem("oc.worktreeMap")).toBeNull()
+    expect(storage.getItem("ling.worktreeMap")).toBeNull()
   })
 
   test("bounds retained runtime namespaces", () => {
@@ -41,7 +41,7 @@ describe("worktree topology persistence", () => {
       persistWorktreeTopology(`runtime-${index}`, new Map([[`/repo-${index}`, [worktree(`/repo-${index}/wt`)]]]), storage)
     }
 
-    const envelope = JSON.parse(storage.getItem("oc.worktreeMap.v2") ?? "{}") as { runtimes?: Record<string, unknown> }
+    const envelope = JSON.parse(storage.getItem("ling.worktreeMap.v2") ?? "{}") as { runtimes?: Record<string, unknown> }
     expect(Object.keys(envelope.runtimes ?? {})).toHaveLength(8)
   })
 })

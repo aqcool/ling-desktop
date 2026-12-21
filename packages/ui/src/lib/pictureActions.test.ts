@@ -4,7 +4,7 @@ import { Window } from 'happy-dom';
 import { registerRuntimeAPIs } from '@/contexts/runtimeAPIRegistry';
 import type { RuntimeAPIs } from '@/lib/api/types';
 
-const page = new Window({ url: 'https://openchamber.test/' });
+const page = new Window({ url: 'https://ling.test/' });
 const saved = { window: globalThis.window, navigator: globalThis.navigator, File: globalThis.File };
 Object.assign(globalThis, { window: page, navigator: page.navigator, File: page.File });
 

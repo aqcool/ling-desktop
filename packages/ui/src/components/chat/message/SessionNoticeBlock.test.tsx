@@ -22,7 +22,7 @@ const notice: PullRequestNotice = {
   events: ['checks-failed', 'activity'],
   failedChecks: ['lint', 'unit'],
   authors: ['bob'],
-  text: `<openchamber-pull-request url="${url}" number="7">\nPull request #7: a check failed.\n</openchamber-pull-request>`,
+  text: `<ling-pull-request url="${url}" number="7">\nPull request #7: a check failed.\n</ling-pull-request>`,
 };
 
 describe('SessionNoticeBlock: a pull request wake', () => {
@@ -86,7 +86,7 @@ describe('SessionNoticeBlock: a pull request wake', () => {
     expect(text).toContain('Pull request #7');
     expect(text).toContain('Checks failed: lint, unit');
     expect(text).toContain('New comment or review from bob');
-    expect(text).not.toContain('openchamber-pull-request');
+    expect(text).not.toContain('ling-pull-request');
     expect(host.querySelector('[aria-expanded]')).toBeNull();
   });
 
@@ -144,13 +144,13 @@ describe('SessionNoticeBlock: the answer to a page shown with answerLater', () =
     }
   });
 
-  const envelope = '<openchamber-page-answer call="call_1" outcome="answered">\n...\n</openchamber-page-answer>';
+  const envelope = '<ling-page-answer call="call_1" outcome="answered">\n...\n</ling-page-answer>';
 
   test('an answer reads as the page and the choice, folded, without the envelope', async () => {
     await render({ kind: 'page-answer', title: 'Schema', outcome: 'answered', summary: 'B', details: '```json\n"b"\n```', text: envelope });
     const text = host.textContent ?? '';
     expect(text).toContain('Answer to Schema: B');
-    expect(text).not.toContain('openchamber-page-answer');
+    expect(text).not.toContain('ling-page-answer');
     expect(host.querySelector('[aria-expanded]')).not.toBeNull();
   });
 

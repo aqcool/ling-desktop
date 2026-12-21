@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 
-import { AccountCoreError, fromBase64Url, isReservedKey, RESERVED_KEYS, toBase64Url, type CommitItem } from '@openchamber/account-core';
+import { AccountCoreError, fromBase64Url, isReservedKey, RESERVED_KEYS, toBase64Url, type CommitItem } from '@ling/account-core';
 
 import type { SyncAdapter, SyncTransport } from './contracts.js';
 import type { ObjectCodec } from './object-codec.js';

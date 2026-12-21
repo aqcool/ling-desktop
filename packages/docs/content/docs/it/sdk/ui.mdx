@@ -1,18 +1,18 @@
 ---
 title: Kit UI
-description: Pulsanti, campi, menu a discesa, schede, elenchi e altri elementi di base di @openchamber/sdk/ui che danno a un'estensione lo stesso aspetto del resto di OpenChamber.
+description: Pulsanti, campi, menu a discesa, schede, elenchi e altri elementi di base di @ling/sdk/ui che danno a un'estensione lo stesso aspetto del resto di ling.
 ---
 
 # Kit UI
 
-`@openchamber/sdk/ui` è un insieme di controlli già pronti che usano i colori, i font e le spaziature dell'app, così la tua estensione ha lo stesso aspetto del resto di OpenChamber senza copiarne gli stili. Ogni controllo è una funzione: le passi un elemento che possiedi e le sue impostazioni, il controllo si disegna lì e restituisce `{ update, dispose }`. Tu componi i controlli in una schermata e gestisci i dati. Il kit non chiama mai il tuo provider né OpenChamber; `host.request`, `host.attach` e il resto continui a chiamarli tu. Per tutto ciò che manca al kit puoi scrivere HTML e CSS tuoi, ma parti sempre dal kit: i suoi controlli seguono automaticamente il tema, le spaziature e le abitudini di tastiera dell'utente, così un pannello costruito con essi sembra parte di OpenChamber e non un sito web al suo interno.
+`@ling/sdk/ui` è un insieme di controlli già pronti che usano i colori, i font e le spaziature dell'app, così la tua estensione ha lo stesso aspetto del resto di ling senza copiarne gli stili. Ogni controllo è una funzione: le passi un elemento che possiedi e le sue impostazioni, il controllo si disegna lì e restituisce `{ update, dispose }`. Tu componi i controlli in una schermata e gestisci i dati. Il kit non chiama mai il tuo provider né ling; `host.request`, `host.attach` e il resto continui a chiamarli tu. Per tutto ciò che manca al kit puoi scrivere HTML e CSS tuoi, ma parti sempre dal kit: i suoi controlli seguono automaticamente il tema, le spaziature e le abitudini di tastiera dell'utente, così un pannello costruito con essi sembra parte di ling e non un sito web al suo interno.
 
 ## Chiama prima `applyHostReady`
 
 I controlli leggono i colori da variabili CSS che `applyHostReady` scrive nella pagina. Imposta anche il font e il colore del testo dell'app sulla radice della pagina, così anche l'HTML semplice che aggiungi tu ha l'aspetto giusto. Chiamalo dentro `host.onReady` prima del primo mount, e i colori seguono il tema dell'app quando l'utente lo cambia.
 
 ```ts
-import { applyHostReady } from "@openchamber/sdk/ui";
+import { applyHostReady } from "@ling/sdk/ui";
 
 let mounted = false;
 host.onReady((ctx) => {
@@ -29,9 +29,9 @@ Per il CSS personalizzato, `applyHostReady` fornisce `--primary-text`, `--succes
 
 `onReady` può essere eseguito molte volte mentre il pannello è aperto, anche quando cambia il contesto della sessione. Applica il tema a ogni chiamata, ma monta i controlli e registra i listener una sola volta. Tieni i valori in bozza fuori dalle funzioni di rendering. Quando cambi scheda, nascondi i pannelli esistenti o ripristinane i valori dal tuo stato invece di svuotarli.
 
-## Cosa cambia quando OpenChamber si aggiorna
+## Cosa cambia quando ling si aggiorna
 
-Colori, bordi, raggi degli angoli e gli stati hover, selezionato e focus dei controlli del kit vengono dalla versione di OpenChamber che esegue la tua estensione, quindi seguono l'app dopo un aggiornamento senza ricompilare. Dimensioni e spaziature restano quelle con cui è stato compilato il tuo bundle, così il layout non si sposta; cambiano quando ricompili con un SDK più recente. OpenChamber aggiunge i suoi stili dopo il tuo documento, quindi per ridefinire lo stile di un controllo del kit usa un selettore più specifico di quello del kit, come `#root .oc-sdk-btn`.
+Colori, bordi, raggi degli angoli e gli stati hover, selezionato e focus dei controlli del kit vengono dalla versione di ling che esegue la tua estensione, quindi seguono l'app dopo un aggiornamento senza ricompilare. Dimensioni e spaziature restano quelle con cui è stato compilato il tuo bundle, così il layout non si sposta; cambiano quando ricompili con un SDK più recente. ling aggiunge i suoi stili dopo il tuo documento, quindi per ridefinire lo stile di un controllo del kit usa un selettore più specifico di quello del kit, come `#root .oc-sdk-btn`.
 
 ## Mantenere sincronizzati selezione e input
 
@@ -40,7 +40,7 @@ Colori, bordi, raggi degli angoli e gli stati hover, selezionato e focus dei con
 Monta questi controlli una sola volta nel `root` esistente del pannello:
 
 ```ts
-import { mountSelect, mountTabs } from "@openchamber/sdk/ui";
+import { mountSelect, mountTabs } from "@ling/sdk/ui";
 
 let activeId = "convert";
 const tabs = mountTabs(root, {
@@ -91,7 +91,7 @@ Accanto ai controlli ci sono tre semplici funzioni di supporto. `filterSelectOpt
 ## Un elenco con ricerca
 
 ```ts
-import { applyHostReady, mountEmpty, mountList, mountSearchField } from "@openchamber/sdk/ui";
+import { applyHostReady, mountEmpty, mountList, mountSearchField } from "@ling/sdk/ui";
 
 let mounted = false;
 host.onReady((ctx) => {
@@ -142,10 +142,10 @@ host.onReady((ctx) => {
 
 ## Link nel testo del provider
 
-La tua pagina gira in una sandbox e non può aprire una nuova scheda da sola. Quando usi `mountText`, passa `onOpenUrl` e affida il link a OpenChamber:
+La tua pagina gira in una sandbox e non può aprire una nuova scheda da sola. Quando usi `mountText`, passa `onOpenUrl` e affida il link a ling:
 
 ```ts
-import { mountText } from "@openchamber/sdk/ui";
+import { mountText } from "@ling/sdk/ui";
 
 mountText(root, {
   text: comment.body,

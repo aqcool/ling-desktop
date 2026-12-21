@@ -21,12 +21,12 @@ class ControlStream extends EventTarget {
   }
   connected(nodeId: string) {
     this.onmessage?.({
-      data: JSON.stringify({ type: "openchamber:node-queue-stream", properties: { nodeId, status: "connected" } }),
+      data: JSON.stringify({ type: "ling:node-queue-stream", properties: { nodeId, status: "connected" } }),
     })
   }
   spaceConnected(spaceId: string) {
     this.onmessage?.({
-      data: JSON.stringify({ type: "openchamber:space-queue-stream", properties: { spaceId, status: "connected" } }),
+      data: JSON.stringify({ type: "ling:space-queue-stream", properties: { spaceId, status: "connected" } }),
     })
   }
 }
@@ -62,7 +62,7 @@ async function reconcilesAfterReconnect(
   let connected = false
   const fetchMock = spyOn(globalThis, "fetch").mockImplementation(async (resource, init) => {
     const url = new URL(String(resource), page.location)
-    expect(url.pathname).toBe("/api/openchamber/control")
+    expect(url.pathname).toBe("/api/ling/control")
     expect(new Headers(init?.headers).get("x-opencode-directory")).toBe(encodeURIComponent(directory))
     calls.push(JSON.parse(String(init?.body)))
     if (!connected) throw new TypeError("Connection lost")
@@ -90,7 +90,7 @@ async function reconcilesAfterReconnect(
     expect(calls[2]).toEqual(rollback)
     expect(stream.readyState).toBe(ControlStream.CLOSED)
   } finally {
-    page.dispatchEvent(new CustomEvent("openchamber:runtime-endpoint-will-change", { detail: { runtimeKey: "next", previousRuntimeKey: "previous" } }))
+    page.dispatchEvent(new CustomEvent("ling:runtime-endpoint-will-change", { detail: { runtimeKey: "next", previousRuntimeKey: "previous" } }))
     fetchMock.mockRestore()
     for (const [key, descriptor] of originals) {
       if (descriptor) Object.defineProperty(globalThis, key, descriptor)

@@ -52,13 +52,13 @@ export const normalizeCustomOpenAIBaseURL = (value: Parameters<typeof isString>[
     return { error: 'In enterprise mode a custom speech server has to run on this machine.', code: 'enterprise_mode' };
   }
 
-  const isDesktop = (process.env.OPENCHAMBER_RUNTIME || '').trim().toLowerCase() === 'desktop';
-  const envFlagRaw = process.env.OPENCHAMBER_ALLOW_REMOTE_OPENAI_COMPAT_URLS;
+  const isDesktop = (process.env.LING_RUNTIME || '').trim().toLowerCase() === 'desktop';
+  const envFlagRaw = process.env.LING_ALLOW_REMOTE_OPENAI_COMPAT_URLS;
   const hasExplicitFlag = envFlagRaw !== undefined && envFlagRaw.trim().length > 0;
   const allowRemote = hasExplicitFlag ? isEnvFlagEnabled(envFlagRaw) : isDesktop;
   if (!allowRemote && !isAllowedLocalHost(parsed.hostname)) {
     return {
-      error: 'Remote custom server URLs are disabled. Set OPENCHAMBER_ALLOW_REMOTE_OPENAI_COMPAT_URLS=true to allow this host.',
+      error: 'Remote custom server URLs are disabled. Set LING_ALLOW_REMOTE_OPENAI_COMPAT_URLS=true to allow this host.',
       code: 'remote_disabled',
     };
   }

@@ -3,7 +3,7 @@
 ## Purpose
 
 This module carries raw TCP bytes between a desktop or native mobile client and a dev server
-running on the OpenChamber host, so a remote dev server can be opened in the
+running on the ling host, so a remote dev server can be opened in the
 browser panel without anything being rewritten.
 
 The page is served from a real origin at the root of its own host. That is the
@@ -81,7 +81,7 @@ and what made it fragile per framework.
   tunnel WebSocket. The iframe keeps its own origin and can use HMR WebSockets.
   Switching runtimes stops the phone listeners and their streams; hosted web
   stays blocked from remote loopback addresses.
-- Desktop forwards previews through `openchamber-preview.localhost`, bypassing
+- Desktop forwards previews through `ling-preview.localhost`, bypassing
   proxies for that exact hostname. Listeners still bind `127.0.0.1`, and only
   that API host keeps the bundled connection-limit exemption. Address bars and
   saved tabs retain the original URL; cookies and storage use the new origin.

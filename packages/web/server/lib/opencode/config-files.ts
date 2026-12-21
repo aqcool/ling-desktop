@@ -594,7 +594,7 @@ function writeConfig(config: OpenCodeConfigLayer, filePath = CONFIG_FILE, backup
 
       refuseReadOnlyConfig(filePath);
       if (backup && (!existingParse || !hasConfigSecrets(existingParse.config))) {
-        const backupFile = `${filePath}.openchamber.backup`;
+        const backupFile = `${filePath}.ling.backup`;
         fs.rmSync(backupFile, { force: true });
         fs.copyFileSync(filePath, backupFile);
         console.log(`Created config backup: ${backupFile}`);

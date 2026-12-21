@@ -1,4 +1,4 @@
-import { jsonEqual, mergeFields } from '@openchamber/account-core';
+import { jsonEqual, mergeFields } from '@ling/account-core';
 import { parseDocument } from 'yaml';
 import { z } from 'zod';
 

@@ -33,7 +33,7 @@ const writeStored = (storage: InputIdStorage | undefined, key: string, value: st
 };
 
 export function stableReplyInputId(key: string, storage: InputIdStorage | undefined, memory: Map<string, string>, create: () => string): string {
-  const storageKey = `oc.ui-block.reply-input.v1:${key}`;
+  const storageKey = `ling.ui-block.reply-input.v1:${key}`;
   const known = memory.get(key) ?? readStored(storage, storageKey);
   const id = known ?? create();
   if (!known) writeStored(storage, storageKey, id);

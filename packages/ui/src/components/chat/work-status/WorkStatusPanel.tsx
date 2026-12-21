@@ -153,7 +153,7 @@ export const WorkStatusPanel: React.FC<Props> = ({ sessionId, directory, visible
     >
       <DockedPanelSurfaceContext.Provider value={!overlay}>
       <div
-        className={cn('relative flex min-h-0 flex-1 flex-col', overlay ? 'oc-glass-panel rounded-[inherit]' : 'border-s border-edge-muted')}
+        className={cn('relative flex min-h-0 flex-1 flex-col', overlay ? 'oc-glass-panel rounded-[inherit]' : 'oc-status-divider border-s border-edge-muted')}
         style={overlay ? {
           opacity: interactive ? 1 : 0,
           transitionProperty: 'opacity',

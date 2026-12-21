@@ -8,11 +8,11 @@ import {
   isGuestRequestPath,
   resolveIntegrationApi,
   resolveIntegrationAuth,
-} from '@openchamber/sdk';
+} from '@ling/sdk';
 
 import { dropGuestTokens, getGuestAuth, patchGuestAuth } from './auth-store.js';
 import type { GuestAuthEntry } from './auth-store.js';
-import type { IntegrationContribution } from '@openchamber/sdk';
+import type { IntegrationContribution } from '@ling/sdk';
 import type { GuestRecord, JsonValue } from './contracts.js';
 import { isString, isJsonObject as isPlainObject } from './input-guards.js';
 

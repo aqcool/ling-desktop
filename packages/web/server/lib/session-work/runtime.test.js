@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { mergeMetadataPatch } from '../openchamber-sessions/session-metadata-store.js';
+import { mergeMetadataPatch } from '../ling-sessions/session-metadata-store.js';
 import { decideAssist, decideWrapUp } from './questions.js';
 import { createSessionWorkRuntime } from './runtime.js';
 import { createSessionLineage } from '../session-lineage.js';
@@ -72,7 +72,7 @@ const makeRuntime = ({
     updateMetadata,
     isSessionArchived,
     isWorktreePinned,
-    chatRoots: ['/home/me/.config/openchamber/chats'],
+    chatRoots: ['/home/me/.config/ling/chats'],
     lineage,
     now: () => time++,
     openRetryDelaysMs: OPEN_RETRY_DELAYS_MS,
@@ -84,7 +84,7 @@ const makeRuntime = ({
 
 const restored = { type: 'session.unarchived', properties: { sessionID: 'ses_1' } };
 const busy = { type: 'session.status', properties: { sessionID: 'ses_1', status: { type: 'busy' } } };
-const workState = (records) => records.get('ses_1').openchamber?.work?.state;
+const workState = (records) => records.get('ses_1').ling?.work?.state;
 
 const sent = (id = 'msg_new', text = 'Now fix the header') => ({
   type: 'message.updated',
@@ -127,15 +127,15 @@ describe('session work runtime: a message was sent', () => {
     await written;
 
     expect(jev.ask).not.toHaveBeenCalled();
-    expect(records.get('ses_1')).toMatchObject({ openchamber: { work: { state: 'open', openedBy: 'auto' } } });
+    expect(records.get('ses_1')).toMatchObject({ ling: { work: { state: 'open', openedBy: 'auto' } } });
   });
 
   it('opens nothing in a pinned session or in a session of a pinned worktree', async () => {
     stubOpenCode({ session: { location: { directory: '/repo-wt' } } });
-    const pinnedSession = makeRuntime({ metadata: { openchamber: { pinned: { at: 1 } } } });
+    const pinnedSession = makeRuntime({ metadata: { ling: { pinned: { at: 1 } } } });
     pinnedSession.runtime.processPayload(sent());
     await settle(() => pinnedSession.updateMetadata.mock.calls.length > 0);
-    expect(pinnedSession.records.get('ses_1')).toEqual({ openchamber: { pinned: { at: 1 } } });
+    expect(pinnedSession.records.get('ses_1')).toEqual({ ling: { pinned: { at: 1 } } });
 
     const isWorktreePinned = vi.fn(async () => true);
     const inPinnedWorktree = makeRuntime({ isWorktreePinned });
@@ -149,11 +149,11 @@ describe('session work runtime: a message was sent', () => {
   it('opens a pinned session in a pinned worktree while pinned ones may be in work', async () => {
     stubOpenCode({ session: { location: { directory: '/repo-wt' } } });
     const { runtime, records, written } = makeRuntime({
-      metadata: { openchamber: { pinned: { at: 1 } } }, settings: { pinnedInWork: true }, isWorktreePinned: async () => true,
+      metadata: { ling: { pinned: { at: 1 } } }, settings: { pinnedInWork: true }, isWorktreePinned: async () => true,
     });
     runtime.processPayload(sent());
     await written;
-    expect(records.get('ses_1')).toMatchObject({ openchamber: { pinned: { at: 1 }, work: { state: 'open', openedBy: 'auto' } } });
+    expect(records.get('ses_1')).toMatchObject({ ling: { pinned: { at: 1 }, work: { state: 'open', openedBy: 'auto' } } });
   });
 
   it('opens the session on a message with only an attachment or attached context', async () => {
@@ -163,7 +163,7 @@ describe('session work runtime: a message was sent', () => {
     runtime.processPayload(sent('msg_files', ''));
     await written;
 
-    expect(records.get('ses_1')).toMatchObject({ openchamber: { work: { state: 'open', openedBy: 'auto' } } });
+    expect(records.get('ses_1')).toMatchObject({ ling: { work: { state: 'open', openedBy: 'auto' } } });
   });
 
   it('opens the session on a shell command the user ran', async () => {
@@ -173,26 +173,26 @@ describe('session work runtime: a message was sent', () => {
     runtime.processPayload({ type: 'session.shell.started', id: 'evt_shell', created: 50, properties: { sessionID: 'ses_1' } });
     await written;
 
-    expect(records.get('ses_1')).toMatchObject({ openchamber: { work: { state: 'open', openedBy: 'auto' } } });
+    expect(records.get('ses_1')).toMatchObject({ ling: { work: { state: 'open', openedBy: 'auto' } } });
   });
 
   it('reopens a session closed before the message was sent, and keeps one closed after it', async () => {
     stubOpenCode();
     // `sent()` is created at 50.
-    const reopened = makeRuntime({ metadata: { openchamber: { work: { state: 'done', doneAt: 40 } } } });
+    const reopened = makeRuntime({ metadata: { ling: { work: { state: 'done', doneAt: 40 } } } });
     reopened.runtime.processPayload(sent());
     await reopened.written;
-    expect(reopened.records.get('ses_1').openchamber.work.state).toBe('open');
+    expect(reopened.records.get('ses_1').ling.work.state).toBe('open');
 
-    const kept = makeRuntime({ metadata: { openchamber: { work: { state: 'done', doneAt: 60 } } } });
+    const kept = makeRuntime({ metadata: { ling: { work: { state: 'done', doneAt: 60 } } } });
     kept.runtime.processPayload(sent());
     await kept.written;
-    expect(kept.records.get('ses_1').openchamber.work.state).toBe('done');
+    expect(kept.records.get('ses_1').ling.work.state).toBe('done');
   });
 
   it('reads nothing for a session already in work, and handles a message once', async () => {
     const fetchMock = stubOpenCode();
-    const open = makeRuntime({ metadata: { openchamber: { work: { state: 'open' } } } });
+    const open = makeRuntime({ metadata: { ling: { work: { state: 'open' } } } });
     open.runtime.processPayload(sent());
     await new Promise((resolve) => setTimeout(resolve, 30));
     expect(fetchMock).not.toHaveBeenCalled();
@@ -229,10 +229,10 @@ describe('session work runtime: a message was sent', () => {
     for (const setup of [
       { runtime: { settings: { enabled: false } } },
       { session: { parentID: 'ses_parent' } },
-      { session: { metadata: { openchamber: { kind: 'review', originalSessionID: 'ses_0' } } } },
-      { session: { metadata: { openchamber: { kind: 'btw', originalSessionID: 'ses_0' } } } },
-      { session: { metadata: { openchamber: { kind: 'scheduled' } } } },
-      { session: { location: { directory: '/home/me/.config/openchamber/chats/2026-09-27/hello' } } },
+      { session: { metadata: { ling: { kind: 'review', originalSessionID: 'ses_0' } } } },
+      { session: { metadata: { ling: { kind: 'btw', originalSessionID: 'ses_0' } } } },
+      { session: { metadata: { ling: { kind: 'scheduled' } } } },
+      { session: { location: { directory: '/home/me/.config/ling/chats/2026-09-27/hello' } } },
     ]) {
       stubOpenCode({ session: setup.session });
       const { runtime, updateMetadata } = makeRuntime(setup.runtime);
@@ -320,7 +320,7 @@ describe('session work runtime: recovering an open that failed', () => {
     runtime.processPayload(sent('msg_archived'));
     await new Promise((resolve) => setTimeout(resolve, 20));
     // The user marks it done after the message was sent (`sent()` is created at 50).
-    records.set('ses_1', { openchamber: { work: { state: 'done', doneAt: 60 } } });
+    records.set('ses_1', { ling: { work: { state: 'done', doneAt: 60 } } });
     archived = false;
     runtime.processPayload(restored);
     await new Promise((resolve) => setTimeout(resolve, 30));
@@ -375,7 +375,7 @@ describe('session work runtime: recovering an open that failed', () => {
 
     answer({ answers: { review_ready: { noul: 0.9 } }, ms: 5 });
     await pending;
-    expect(records.get('ses_1').openchamber.reviewOffer.at).toBeTypeOf('number');
+    expect(records.get('ses_1').ling.reviewOffer.at).toBeTypeOf('number');
   });
 });
 
@@ -399,7 +399,7 @@ describe('session work runtime: a turn ended', () => {
     vi.useFakeTimers();
     stubOpenCode();
     const { runtime, jev, records, updateMetadata } = makeRuntime({
-      metadata: { openchamber: { work: { state: 'open', openedAt: 1 } } },
+      metadata: { ling: { work: { state: 'open', openedAt: 1 } } },
       answers: looksDone,
     });
 
@@ -408,26 +408,26 @@ describe('session work runtime: a turn ended', () => {
     expect(Object.keys(jev.ask.mock.calls[0][0].questions)).toEqual(['report', 'agent_continues', 'waits_reader', 'offers_agent', 'review_ready']);
     expect(gate).toBeNull();
     await vi.advanceTimersByTimeAsync(DONE_HINT_DELAY_MS);
-    expect(records.get('ses_1').openchamber.work.suggestDoneAt).toBeTypeOf('number');
+    expect(records.get('ses_1').ling.work.suggestDoneAt).toBeTypeOf('number');
 
     const busy = { type: 'session.status', properties: { sessionID: 'ses_1', status: { type: 'busy' } } };
     runtime.processPayload(busy);
     runtime.processPayload(busy);
     await updateMetadata.mock.results.at(-1).value;
-    expect(records.get('ses_1').openchamber.work).not.toHaveProperty('suggestDoneAt');
+    expect(records.get('ses_1').ling.work).not.toHaveProperty('suggestDoneAt');
     // One write for the hint, one to retire it: the second busy found nothing to retire.
     expect(updateMetadata).toHaveBeenCalledTimes(2);
   });
 
   it('classifies an opted-in notification with all composer hints off, and expires the verdict at the next turn', async () => {
-    stubOpenCode({ session: { location: { directory: '/home/me/.config/openchamber/chats/my-chat' } } });
+    stubOpenCode({ session: { location: { directory: '/home/me/.config/ling/chats/my-chat' } } });
     const { runtime, jev, records } = makeRuntime({
       settings: { enabled: false, reviewOffer: false },
       answers: { ...looksDone, waits_reader: { noul: 0.95 } },
     });
     const onVerdict = vi.fn();
     await runtime.evaluateTurnEnd({
-      sessionId: 'ses_1', directory: '/home/me/.config/openchamber/chats/my-chat',
+      sessionId: 'ses_1', directory: '/home/me/.config/ling/chats/my-chat',
       assist: { recap: false, suggestion: false },
       notifications: { workDone: true, waitingOnYou: true },
       notificationReplyId: 'msg_a2',
@@ -460,7 +460,7 @@ describe('session work runtime: a turn ended', () => {
     vi.useFakeTimers();
     stubOpenCode();
     const { runtime, jev, records } = makeRuntime({
-      metadata: { openchamber: { work: { state: 'open', openedAt: 1 } } },
+      metadata: { ling: { work: { state: 'open', openedAt: 1 } } },
       answers: { ...looksDone, review_ready: { noul: 0.9 } },
       settings: { doneHint: false },
     });
@@ -468,9 +468,9 @@ describe('session work runtime: a turn ended', () => {
     await runtime.evaluateTurnEnd({ sessionId: 'ses_1', directory: '/repo', assist: { recap: false, suggestion: false } });
 
     expect(Object.keys(jev.ask.mock.calls[0][0].questions)).toEqual(['review_ready']);
-    expect(records.get('ses_1').openchamber.reviewOffer.at).toBeTypeOf('number');
+    expect(records.get('ses_1').ling.reviewOffer.at).toBeTypeOf('number');
     await vi.advanceTimersByTimeAsync(DONE_HINT_DELAY_MS);
-    expect(records.get('ses_1').openchamber.work).not.toHaveProperty('suggestDoneAt');
+    expect(records.get('ses_1').ling.work).not.toHaveProperty('suggestDoneAt');
   });
 
   it('drops a pending done hint when the setting turns off before the pause ends', async () => {
@@ -478,7 +478,7 @@ describe('session work runtime: a turn ended', () => {
     stubOpenCode();
     const settings = { doneHint: true, reviewOffer: false };
     const { runtime, records } = makeRuntime({
-      metadata: { openchamber: { work: { state: 'open', openedAt: 1 } } },
+      metadata: { ling: { work: { state: 'open', openedAt: 1 } } },
       answers: looksDone,
       settings,
       doneHintDelayMs: 20,
@@ -488,38 +488,38 @@ describe('session work runtime: a turn ended', () => {
     settings.doneHint = false;
     await vi.advanceTimersByTimeAsync(20);
 
-    expect(records.get('ses_1').openchamber.work).not.toHaveProperty('suggestDoneAt');
+    expect(records.get('ses_1').ling.work).not.toHaveProperty('suggestDoneAt');
   });
 
   it('offers a review at once, and looks done replaces it after the quiet pause', async () => {
     vi.useFakeTimers();
     stubOpenCode();
-    const open = { openchamber: { work: { state: 'open', openedAt: 1 } } };
+    const open = { ling: { work: { state: 'open', openedAt: 1 } } };
     const review = makeRuntime({ metadata: open, answers: { ...notDone, review_ready: { noul: 0.75 } } });
     await review.runtime.evaluateTurnEnd({ sessionId: 'ses_1', directory: '/repo', assist: { recap: false, suggestion: false } });
-    expect(review.records.get('ses_1').openchamber.reviewOffer.at).toBeTypeOf('number');
-    expect(review.records.get('ses_1').openchamber.work).not.toHaveProperty('suggestDoneAt');
+    expect(review.records.get('ses_1').ling.reviewOffer.at).toBeTypeOf('number');
+    expect(review.records.get('ses_1').ling.work).not.toHaveProperty('suggestDoneAt');
 
     const both = makeRuntime({ metadata: open, answers: { ...looksDone, review_ready: { noul: 0.9 } }, doneHintDelayMs: 20 });
     await both.runtime.evaluateTurnEnd({ sessionId: 'ses_1', directory: '/repo', assist: { recap: false, suggestion: false } });
-    expect(both.records.get('ses_1').openchamber.reviewOffer.at).toBeTypeOf('number');
+    expect(both.records.get('ses_1').ling.reviewOffer.at).toBeTypeOf('number');
     await vi.advanceTimersByTimeAsync(19);
-    expect(both.records.get('ses_1').openchamber.work).not.toHaveProperty('suggestDoneAt');
+    expect(both.records.get('ses_1').ling.work).not.toHaveProperty('suggestDoneAt');
     await vi.advanceTimersByTimeAsync(1);
-    expect(both.records.get('ses_1').openchamber.work.suggestDoneAt).toBeTypeOf('number');
-    expect(both.records.get('ses_1').openchamber).not.toHaveProperty('reviewOffer');
+    expect(both.records.get('ses_1').ling.work.suggestDoneAt).toBeTypeOf('number');
+    expect(both.records.get('ses_1').ling).not.toHaveProperty('reviewOffer');
   });
 
   it('shows no done hint when the user writes again within the pause, or the runtime stops', async () => {
     vi.useFakeTimers();
     const doneHintDelayMs = 30;
     stubOpenCode();
-    const open = { openchamber: { work: { state: 'open', openedAt: 1 } } };
+    const open = { ling: { work: { state: 'open', openedAt: 1 } } };
     const replied = makeRuntime({ metadata: open, answers: looksDone, doneHintDelayMs });
     await replied.runtime.evaluateTurnEnd({ sessionId: 'ses_1', directory: '/repo', assist: { recap: false, suggestion: false } });
     replied.runtime.processPayload(sent('msg_next'));
     await vi.advanceTimersByTimeAsync(doneHintDelayMs);
-    expect(replied.records.get('ses_1').openchamber.work).not.toHaveProperty('suggestDoneAt');
+    expect(replied.records.get('ses_1').ling.work).not.toHaveProperty('suggestDoneAt');
 
     // A late answer about an older turn leaves the newer turn's pending hint alone.
     const late = makeRuntime({ metadata: open, doneHintDelayMs });
@@ -539,7 +539,7 @@ describe('session work runtime: a turn ended', () => {
     answers[0]({ answers: looksDone, ms: 5 });
     await older;
     await vi.advanceTimersByTimeAsync(doneHintDelayMs);
-    expect(late.records.get('ses_1').openchamber.work.suggestDoneAt).toBeTypeOf('number');
+    expect(late.records.get('ses_1').ling.work.suggestDoneAt).toBeTypeOf('number');
 
     const stopped = makeRuntime({ metadata: open, answers: looksDone, doneHintDelayMs });
     await stopped.runtime.evaluateTurnEnd({ sessionId: 'ses_1', directory: '/repo', assist: { recap: false, suggestion: false } });
@@ -553,10 +553,10 @@ describe('session work runtime: a turn ended', () => {
     const solo = makeRuntime({ settings: { enabled: false }, answers: { review_ready: { noul: 0.8 } } });
     await solo.runtime.evaluateTurnEnd({ sessionId: 'ses_1', directory: '/repo', assist: { recap: false, suggestion: false } });
     expect(Object.keys(solo.jev.ask.mock.calls[0][0].questions)).toEqual(['review_ready']);
-    expect(solo.records.get('ses_1')).toEqual({ openchamber: { reviewOffer: { at: expect.any(Number) } } });
+    expect(solo.records.get('ses_1')).toEqual({ ling: { reviewOffer: { at: expect.any(Number) } } });
     solo.runtime.processPayload({ type: 'session.status', properties: { sessionID: 'ses_1', status: { type: 'busy' } } });
     await solo.updateMetadata.mock.results.at(-1).value;
-    expect(solo.records.get('ses_1').openchamber).not.toHaveProperty('reviewOffer');
+    expect(solo.records.get('ses_1').ling).not.toHaveProperty('reviewOffer');
 
     const off = makeRuntime({ settings: { reviewOffer: false }, answers: { recap: { noul: 0.1 } } });
     await off.runtime.evaluateTurnEnd({ sessionId: 'ses_1', directory: '/repo', assist: { recap: true, suggestion: false } });
@@ -567,7 +567,7 @@ describe('session work runtime: a turn ended', () => {
     vi.useFakeTimers();
     stubOpenCode();
     const { runtime, jev, records } = makeRuntime({
-      metadata: { openchamber: { work: { state: 'open', openedAt: 1 } } },
+      metadata: { ling: { work: { state: 'open', openedAt: 1 } } },
     });
     let answer;
     jev.ask.mockImplementation(() => new Promise((resolve) => { answer = resolve; }));
@@ -584,7 +584,7 @@ describe('session work runtime: a turn ended', () => {
       answer({ answers: looksDone, ms: 5 });
       await pending;
       await vi.advanceTimersByTimeAsync(5);
-      expect(records.get('ses_1').openchamber.work).not.toHaveProperty('suggestDoneAt');
+      expect(records.get('ses_1').ling.work).not.toHaveProperty('suggestDoneAt');
     }
 
     // A check nobody overtook still writes its hint.
@@ -594,13 +594,13 @@ describe('session work runtime: a turn ended', () => {
     answer({ answers: looksDone, ms: 5 });
     await current;
     await vi.advanceTimersByTimeAsync(5);
-    expect(records.get('ses_1').openchamber.work.suggestDoneAt).toBeTypeOf('number');
+    expect(records.get('ses_1').ling.work.suggestDoneAt).toBeTypeOf('number');
   });
 
   it('neither hints done nor suggests a next step while the agent waits on its own background work', async () => {
     vi.useFakeTimers();
     stubOpenCode();
-    const open = { openchamber: { work: { state: 'open', openedAt: 1 } } };
+    const open = { ling: { work: { state: 'open', openedAt: 1 } } };
     const probe = (jobs, children = false) => ({
       fetchRunningBackgroundJobs: vi.fn(async () => jobs),
       fetchActiveSessionStatuses: vi.fn(async () => ({})),
@@ -620,7 +620,7 @@ describe('session work runtime: a turn ended', () => {
       const next = makeRuntime({ answers: continues, activityProbe: probe(jobs, index === 2) });
       expect(await next.runtime.evaluateTurnEnd({ sessionId: 'ses_1', directory: '/repo', assist })).toMatchObject({ suggestion: false });
       await vi.advanceTimersByTimeAsync(DONE_HINT_DELAY_MS);
-      expect(done.records.get('ses_1').openchamber.work).not.toHaveProperty('suggestDoneAt');
+      expect(done.records.get('ses_1').ling.work).not.toHaveProperty('suggestDoneAt');
     }
 
     // Known background work still rules out a next step when Jev fails.
@@ -635,7 +635,7 @@ describe('session work runtime: a turn ended', () => {
     const finished = makeRuntime({ metadata: open, answers: looksDone, activityProbe: probe(server) });
     await finished.runtime.evaluateTurnEnd({ sessionId: 'ses_1', directory: '/repo', assist });
     await vi.advanceTimersByTimeAsync(DONE_HINT_DELAY_MS);
-    expect(finished.records.get('ses_1').openchamber.work.suggestDoneAt).toBeTypeOf('number');
+    expect(finished.records.get('ses_1').ling.work.suggestDoneAt).toBeTypeOf('number');
   });
 
   it('asks about a review only when the turn changed files on disk, or when OpenCode took no snapshot', async () => {

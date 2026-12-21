@@ -64,7 +64,7 @@ const withLead = async (extra: React.ReactNode, run: (lead: Lead) => Promise<voi
                 id: sessionID, directory, projectID: 'repo', title: 'Lead', time: { created: 1, updated: 1 },
                 cost: 0, tokens: { input: 0, output: 0, reasoning: 0, cache: { read: 0, write: 0 } },
                 metadata: withSessionLead({
-                    openchamber: { context_obligatory_messages: [{ id: 'msg_3', createdAt: 4, role: 'user' }] },
+                    ling: { context_obligatory_messages: [{ id: 'msg_3', createdAt: 4, role: 'user' }] },
                 }, true, 1),
             }],
             message: { [sessionID]: messages },

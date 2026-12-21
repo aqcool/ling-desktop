@@ -1,15 +1,10 @@
 {
-  "name": "openchamber",
-  "displayName": "OpenChamber",
+  "name": "ling",
+  "displayName": "ling",
   "description": "%extension.description%",
   "version": "2.11.0",
-  "publisher": "fedaykindev",
+  "publisher": "aqcool",
   "private": true,
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/openchamber/openchamber.git"
-  },
-  "qna": "https://discord.gg/ZYRSdnwwKA",
   "license": "MIT",
   "engines": {
     "vscode": "^1.85.0"
@@ -29,26 +24,26 @@
     "groq",
     "assistant",
     "opencode",
-    "openchamber"
+    "ling"
   ],
   "icon": "assets/app-icon.png",
   "main": "./dist/extension.js",
   "l10n": "./l10n",
   "activationEvents": [
-    "onCommand:openchamber.openSidebar",
-    "onCommand:openchamber.attachExplorerToChat",
-    "onCommand:openchamber.generateCommitMessage",
-    "onView:openchamber.chatView",
-    "onCustomEditor:openchamber.sessionTab"
+    "onCommand:ling.openSidebar",
+    "onCommand:ling.attachExplorerToChat",
+    "onCommand:ling.generateCommitMessage",
+    "onView:ling.chatView",
+    "onCustomEditor:ling.sessionTab"
   ],
   "contributes": {
     "customEditors": [
       {
-        "viewType": "openchamber.sessionTab",
+        "viewType": "ling.sessionTab",
         "displayName": "%views.chat.name%",
         "selector": [
           {
-            "filenamePattern": "**/openchamber-session-editor/*"
+            "filenamePattern": "**/ling-session-editor/*"
           }
         ],
         "priority": "option"
@@ -57,25 +52,25 @@
     "viewsContainers": {
       "activitybar": [
         {
-          "id": "openchamber",
-          "title": "OpenChamber",
+          "id": "ling",
+          "title": "ling",
           "icon": "assets/icon.svg"
         }
       ]
     },
     "views": {
-      "openchamber": [
+      "ling": [
         {
           "type": "webview",
-          "id": "openchamber.chatView",
+          "id": "ling.chatView",
           "name": "%views.chat.name%"
         }
       ]
     },
     "commands": [
       {
-        "command": "openchamber.openSidebar",
-        "category": "OpenChamber",
+        "command": "ling.openSidebar",
+        "category": "ling",
         "title": "%command.openSidebar.title%",
         "icon": {
           "light": "assets/icon.svg",
@@ -83,35 +78,35 @@
         }
       },
       {
-        "command": "openchamber.focusChat",
-        "category": "OpenChamber",
+        "command": "ling.focusChat",
+        "category": "ling",
         "title": "%command.focusChat.title%"
       },
       {
-        "command": "openchamber.restartApi",
-        "category": "OpenChamber",
+        "command": "ling.restartApi",
+        "category": "ling",
         "title": "%command.restartApi.title%"
       },
       {
-        "command": "openchamber.showOpenCodeStatus",
-        "category": "OpenChamber",
+        "command": "ling.showOpenCodeStatus",
+        "category": "ling",
         "title": "%command.showOpenCodeStatus.title%"
       },
       {
-        "command": "openchamber.openAgentManager",
-        "category": "OpenChamber",
+        "command": "ling.openAgentManager",
+        "category": "ling",
         "title": "%command.openAgentManager.title%",
         "icon": "$(repo-forked)"
       },
       {
-        "command": "openchamber.openActiveSessionInEditor",
-        "category": "OpenChamber",
+        "command": "ling.openActiveSessionInEditor",
+        "category": "ling",
         "title": "%command.openActiveSessionInEditor.title%",
         "icon": "$(link-external)"
       },
       {
-        "command": "openchamber.openNewSessionInEditor",
-        "category": "OpenChamber",
+        "command": "ling.openNewSessionInEditor",
+        "category": "ling",
         "title": "%command.openNewSessionInEditor.title%",
         "icon": {
           "light": "assets/icon.svg",
@@ -119,62 +114,62 @@
         }
       },
       {
-        "command": "openchamber.openCurrentOrNewSessionInEditor",
-        "category": "OpenChamber",
+        "command": "ling.openCurrentOrNewSessionInEditor",
+        "category": "ling",
         "title": "%command.openCurrentOrNewSessionInEditor.title%",
         "icon": "$(link-external)"
       },
       {
-        "command": "openchamber.addToContext",
-        "category": "OpenChamber",
+        "command": "ling.addToContext",
+        "category": "ling",
         "title": "%command.addToContext.title%"
       },
       {
-        "command": "openchamber.addLineComment",
-        "category": "OpenChamber",
+        "command": "ling.addLineComment",
+        "category": "ling",
         "title": "%command.addLineComment.title%"
       },
       {
-        "command": "openchamber.submitLineComment",
-        "category": "OpenChamber",
+        "command": "ling.submitLineComment",
+        "category": "ling",
         "title": "%command.submitLineComment.title%"
       },
       {
-        "command": "openchamber.removeLineComment",
-        "category": "OpenChamber",
+        "command": "ling.removeLineComment",
+        "category": "ling",
         "title": "%command.removeLineComment.title%",
         "icon": "$(close)"
       },
       {
-        "command": "openchamber.explain",
-        "category": "OpenChamber",
+        "command": "ling.explain",
+        "category": "ling",
         "title": "%command.explain.title%"
       },
       {
-        "command": "openchamber.improveCode",
-        "category": "OpenChamber",
+        "command": "ling.improveCode",
+        "category": "ling",
         "title": "%command.improveCode.title%"
       },
       {
-        "command": "openchamber.newSession",
-        "category": "OpenChamber",
+        "command": "ling.newSession",
+        "category": "ling",
         "title": "%command.newSession.title%",
         "icon": "$(add)"
       },
       {
-        "command": "openchamber.showSettings",
-        "category": "OpenChamber",
+        "command": "ling.showSettings",
+        "category": "ling",
         "title": "%command.showSettings.title%",
         "icon": "$(settings-gear)"
       },
       {
-        "command": "openchamber.attachExplorerToChat",
-        "category": "OpenChamber",
+        "command": "ling.attachExplorerToChat",
+        "category": "ling",
         "title": "%command.attachExplorerToChat.title%"
       },
       {
-        "command": "openchamber.generateCommitMessage",
-        "category": "OpenChamber",
+        "command": "ling.generateCommitMessage",
+        "category": "ling",
         "title": "%command.generateCommitMessage.title%",
         "icon": {
           "light": "assets/icon.svg",
@@ -184,25 +179,25 @@
     ],
     "submenus": [
       {
-        "id": "openchamber.submenu",
-        "label": "OpenChamber"
+        "id": "ling.submenu",
+        "label": "ling"
       }
     ],
     "keybindings": [
       {
-        "command": "openchamber.showSettings",
+        "command": "ling.showSettings",
         "key": "ctrl+,",
         "mac": "cmd+,",
-        "when": "openchamber.settingsShortcutTarget == chat && !inQuickOpen"
+        "when": "ling.settingsShortcutTarget == chat && !inQuickOpen"
       },
       {
-        "command": "openchamber.closeSettings",
+        "command": "ling.closeSettings",
         "key": "ctrl+,",
         "mac": "cmd+,",
-        "when": "openchamber.settingsShortcutTarget == settings && !inQuickOpen"
+        "when": "ling.settingsShortcutTarget == settings && !inQuickOpen"
       },
       {
-        "command": "openchamber.addLineComment",
+        "command": "ling.addLineComment",
         "key": "ctrl+alt+m",
         "mac": "cmd+alt+m",
         "when": "editorTextFocus"
@@ -211,125 +206,125 @@
     "menus": {
       "scm/title": [
         {
-          "command": "openchamber.generateCommitMessage",
+          "command": "ling.generateCommitMessage",
           "when": "scmProvider == git",
           "group": "navigation@0"
         }
       ],
       "comments/commentThread/context": [
         {
-          "command": "openchamber.submitLineComment",
+          "command": "ling.submitLineComment",
           "group": "inline",
-          "when": "commentController == openchamber.inlineComments"
+          "when": "commentController == ling.inlineComments"
         }
       ],
       "comments/commentThread/title": [
         {
-          "command": "openchamber.removeLineComment",
+          "command": "ling.removeLineComment",
           "group": "navigation",
-          "when": "commentController == openchamber.inlineComments && commentThread == openchamberAttached"
+          "when": "commentController == ling.inlineComments && commentThread == lingAttached"
         }
       ],
       "commandPalette": [
         {
-          "command": "openchamber.submitLineComment",
+          "command": "ling.submitLineComment",
           "when": "false"
         },
         {
-          "command": "openchamber.removeLineComment",
+          "command": "ling.removeLineComment",
           "when": "false"
         }
       ],
       "editor/context": [
         {
-          "submenu": "openchamber.submenu",
+          "submenu": "ling.submenu",
           "group": "navigation"
         }
       ],
       "editor/lineNumber/context": [
         {
-          "command": "openchamber.addLineComment",
+          "command": "ling.addLineComment",
           "group": "navigation"
         }
       ],
       "explorer/context": [
         {
-          "command": "openchamber.attachExplorerToChat",
+          "command": "ling.attachExplorerToChat",
           "when": "resourceScheme == file && explorerResourceIsFolder == false",
           "group": "navigation@50"
         }
       ],
       "editor/title": [
         {
-          "command": "openchamber.openNewSessionInEditor",
+          "command": "ling.openNewSessionInEditor",
           "group": "navigation@1"
         }
       ],
       "view/title": [
         {
-          "command": "openchamber.newSession",
-          "when": "view == openchamber.chatView",
+          "command": "ling.newSession",
+          "when": "view == ling.chatView",
           "group": "navigation@1"
         },
         {
-          "command": "openchamber.openCurrentOrNewSessionInEditor",
-          "when": "view == openchamber.chatView",
+          "command": "ling.openCurrentOrNewSessionInEditor",
+          "when": "view == ling.chatView",
           "group": "navigation@2"
         },
         {
-          "command": "openchamber.openAgentManager",
-          "when": "view == openchamber.chatView",
+          "command": "ling.openAgentManager",
+          "when": "view == ling.chatView",
           "group": "navigation@3"
         },
         {
-          "command": "openchamber.showSettings",
-          "when": "view == openchamber.chatView",
+          "command": "ling.showSettings",
+          "when": "view == ling.chatView",
           "group": "navigation@4"
         }
       ],
-      "openchamber.submenu": [
+      "ling.submenu": [
         {
-          "command": "openchamber.explain"
+          "command": "ling.explain"
         },
         {
-          "command": "openchamber.improveCode"
+          "command": "ling.improveCode"
         },
         {
-          "command": "openchamber.addToContext"
+          "command": "ling.addToContext"
         },
         {
-          "command": "openchamber.addLineComment"
+          "command": "ling.addLineComment"
         }
       ]
     },
     "configuration": {
-      "title": "OpenChamber",
+      "title": "ling",
       "properties": {
-        "openchamber.apiUrl": {
+        "ling.apiUrl": {
           "type": "string",
           "default": "",
           "scope": "machine-overridable",
           "description": "%configuration.apiUrl.description%"
         },
-        "openchamber.opencodeBinary": {
+        "ling.opencodeBinary": {
           "type": "string",
           "default": "",
           "scope": "machine-overridable",
           "description": "%configuration.opencodeBinary.description%"
         },
-        "openchamber.useSharedOpenCodeService": {
+        "ling.useSharedOpenCodeService": {
           "type": "boolean",
           "default": false,
           "scope": "machine",
           "markdownDescription": "%configuration.useSharedOpenCodeService.description%"
         },
-        "openchamber.openSessionsInEditorTabs": {
+        "ling.openSessionsInEditorTabs": {
           "type": "boolean",
           "default": false,
           "scope": "window",
           "description": "%configuration.openSessionsInEditorTabs.description%"
         },
-        "openchamber.lineCommentPlacement": {
+        "ling.lineCommentPlacement": {
           "type": "string",
           "enum": [
             "editor",
@@ -370,8 +365,8 @@
     "vite": "^7.3.2"
   },
   "dependencies": {
-    "@openchamber/ui": "workspace:*",
-    "@opencode/client": "2.6.4",
+    "@ling/ui": "workspace:*",
+    "@opencode/client": "2.6.6",
     "adm-zip": "^0.6.0",
     "jsonc-parser": "^3.3.1",
     "react": "^19.1.1",

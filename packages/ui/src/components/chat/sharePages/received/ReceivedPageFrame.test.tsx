@@ -78,7 +78,7 @@ describe('a received page in the app', () => {
     });
   };
 
-  const submit = { source: 'openchamber-share-document', type: 'submit', data: { pick: 'b' }, summary: 'Pick B' };
+  const submit = { source: 'ling-share-document', type: 'submit', data: { pick: 'b' }, summary: 'Pick B' };
 
   test('asks before sending an answer the shell could not tie to a click, and sends nothing on Cancel', async () => {
     await load(await render(null));
@@ -148,7 +148,7 @@ describe('a received page in the app', () => {
     const program = 'root = Stack([c])\nc = Card("Pick", [q])\nq = Choice("color", ["Blue", "Green"], "Which color?")';
     await load(await render(null, true, { format: 'ui', text: program, summary: null }));
     const data = { button: 'Send', values: { color: 'Blue' } };
-    await fromShell({ source: 'openchamber-share-document', type: 'submit', data, summary: 'Which color? Blue', verified: true });
+    await fromShell({ source: 'ling-share-document', type: 'submit', data, summary: 'Which color? Blue', verified: true });
     for (let tick = 0; tick < 50 && !document.querySelector('details'); tick += 1) {
       await act(async () => { await new Promise((resolve) => setTimeout(resolve, 10)); });
     }
@@ -165,7 +165,7 @@ describe('a received page in the app', () => {
 
   test('an account message signs the reply shown under the page, whatever summary the page claimed', async () => {
     await load(await render(null, true, { format: 'message', text: 'Lunch?', summary: null }));
-    await fromShell({ source: 'openchamber-share-document', type: 'submit', data: { reply: 'Sushi, and book for six', note: 'x' }, summary: 'Pizza', verified: true });
+    await fromShell({ source: 'ling-share-document', type: 'submit', data: { reply: 'Sushi, and book for six', note: 'x' }, summary: 'Pizza', verified: true });
     expect(document.body.textContent).toContain('Sushi, and book for six');
     expect(document.body.textContent).not.toContain('Pizza');
     await press('chat.sharedPage.draft.send');

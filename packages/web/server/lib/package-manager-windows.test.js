@@ -53,15 +53,15 @@ describe('findWindowsPackageManagerShim', () => {
 
 describe.skipIf(process.platform !== 'win32')('Windows package manager shims', () => {
   it.each(['npm', 'pnpm', 'yarn'])('detects and verifies updates with %s.cmd', (manager) => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber pm '));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ling pm '));
     try {
       fs.writeFileSync(path.join(dir, `${manager}.cmd`), [
         '@echo off',
         'if "%1"=="--version" (echo 10.4.0 & exit /b 0)',
         'if "%1"=="root" (echo %PM_ROOT% & exit /b 0)',
         'if "%1"=="prefix" (echo %PM_ROOT% & exit /b 0)',
-        'if "%1"=="list" (echo @openchamber/web@%PM_VERSION% & exit /b 0)',
-        'if "%1"=="global" if "%2"=="list" (echo @openchamber/web@%PM_VERSION% & exit /b 0)',
+        'if "%1"=="list" (echo @ling/web@%PM_VERSION% & exit /b 0)',
+        'if "%1"=="global" if "%2"=="list" (echo @ling/web@%PM_VERSION% & exit /b 0)',
         'exit /b 0',
       ].join('\r\n'));
       const moduleUrl = pathToFileURL(fileURLToPath(new URL('./package-manager.js', import.meta.url))).href;
@@ -74,7 +74,7 @@ describe.skipIf(process.platform !== 'win32')('Windows package manager shims', (
       const run = (version, forced = true) => {
         const child = spawnSync(process.execPath, ['--import', new URL('../../scripts/register-server-sources.mjs', import.meta.url).href, '--input-type=module', '-e', script], {
           encoding: 'utf8',
-          env: { ...env, OPENCHAMBER_RUNTIME: '', OPENCHAMBER_PACKAGE_MANAGER: forced ? manager : '',
+          env: { ...env, LING_RUNTIME: '', LING_PACKAGE_MANAGER: forced ? manager : '',
             npm_config_user_agent: manager, npm_execpath: '',
             PATH: `${dir};${process.env.PATH}`, PM_ROOT: dir, PM_VERSION: version },
         });
@@ -95,8 +95,8 @@ describe.skipIf(process.platform !== 'win32')('Windows package manager shims', (
   }, 60000);
 
   it('never runs a pnpm shim from the working directory', () => {
-    const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber cwd '));
-    const pathDir = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber path '));
+    const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'ling cwd '));
+    const pathDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ling path '));
     const marker = path.join(cwd, 'cwd-shim-ran.txt');
     const writeShim = (dir, version, extra = []) => fs.writeFileSync(path.join(dir, 'pnpm.cmd'),
       ['@echo off', ...extra, `echo ${version}`, 'exit /b 0'].join('\r\n'));
@@ -118,12 +118,12 @@ describe.skipIf(process.platform !== 'win32')('Windows package manager shims', (
       };
 
       // Only the working directory has pnpm: it is not run.
-      expect(run()).toBe('pnpm add -g @openchamber/web@1.24.1');
+      expect(run()).toBe('pnpm add -g @ling/web@1.24.1');
       expect(fs.existsSync(marker)).toBe(false);
 
       // The installed pnpm on PATH answers, not the working-directory shim.
       writeShim(pathDir, '9.15.9');
-      expect(run()).toBe('pnpm add -g @openchamber/web@1.24.1');
+      expect(run()).toBe('pnpm add -g @ling/web@1.24.1');
       expect(fs.existsSync(marker)).toBe(false);
     } finally {
       fs.rmSync(cwd, { recursive: true, force: true });

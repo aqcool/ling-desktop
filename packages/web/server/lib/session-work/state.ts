@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { SessionMetadata } from '../openchamber-sessions/session-metadata-store.js';
+import type { SessionMetadata } from '../ling-sessions/session-metadata-store.js';
 
 const workSchema = z.object({
   state: z.enum(['open', 'done']),
@@ -20,7 +20,7 @@ export interface WorkPatch {
 }
 
 export type WorkMetadataPatch = {
-  openchamber: {
+  ling: {
     work?: WorkPatch;
     reviewOffer?: { at: number } | null;
   };
@@ -34,15 +34,15 @@ interface OpenRule {
   pinnedInWork: boolean;
 }
 
-const metadataSchema = z.object({ openchamber: z.object({ work: workSchema }) });
-const pinnedSchema = z.object({ openchamber: z.object({ pinned: z.object({ at: z.number() }) }) });
+const metadataSchema = z.object({ ling: z.object({ work: workSchema }) });
+const pinnedSchema = z.object({ ling: z.object({ pinned: z.object({ at: z.number() }) }) });
 
 export const isPinnedMetadata = (metadata: SessionMetadata | null | undefined) => pinnedSchema.safeParse(metadata).success;
-const reviewOfferSchema = z.object({ openchamber: z.object({ reviewOffer: z.object({ at: z.number() }) }) });
+const reviewOfferSchema = z.object({ ling: z.object({ reviewOffer: z.object({ at: z.number() }) }) });
 
-export const readWork = (metadata: SessionMetadata | null | undefined) => metadataSchema.safeParse(metadata).data?.openchamber.work ?? null;
+export const readWork = (metadata: SessionMetadata | null | undefined) => metadataSchema.safeParse(metadata).data?.ling.work ?? null;
 
-const patchOf = (work: WorkPatch): WorkMetadataPatch => ({ openchamber: { work } });
+const patchOf = (work: WorkPatch): WorkMetadataPatch => ({ ling: { work } });
 
 export const openPatch = (metadata: SessionMetadata | null | undefined, { requestAt, now, pinnedInWork }: PatchTime & OpenRule & { requestAt: number }) => {
   if (!pinnedInWork && isPinnedMetadata(metadata)) return null;
@@ -63,15 +63,15 @@ export const userStatePatch = (metadata: SessionMetadata | null | undefined, { s
 export const suggestDonePatch = (metadata: SessionMetadata | null | undefined, { now }: PatchTime) => {
   if (readWork(metadata)?.state !== 'open') return null;
   const patch = patchOf({ suggestDoneAt: now });
-  if (reviewOfferSchema.safeParse(metadata).success) patch.openchamber.reviewOffer = null;
+  if (reviewOfferSchema.safeParse(metadata).success) patch.ling.reviewOffer = null;
   return patch;
 };
 
-export const offerReviewPatch = (_metadata: SessionMetadata | null | undefined, { now }: PatchTime): WorkMetadataPatch => ({ openchamber: { reviewOffer: { at: now } } });
+export const offerReviewPatch = (_metadata: SessionMetadata | null | undefined, { now }: PatchTime): WorkMetadataPatch => ({ ling: { reviewOffer: { at: now } } });
 
 export const clearSuggestionPatch = (metadata: SessionMetadata | null | undefined): WorkMetadataPatch | null => {
-  const patch: WorkMetadataPatch['openchamber'] = {};
+  const patch: WorkMetadataPatch['ling'] = {};
   if (readWork(metadata)?.suggestDoneAt !== undefined) patch.work = { suggestDoneAt: null };
   if (reviewOfferSchema.safeParse(metadata).success) patch.reviewOffer = null;
-  return Object.keys(patch).length > 0 ? { openchamber: patch } : null;
+  return Object.keys(patch).length > 0 ? { ling: patch } : null;
 };

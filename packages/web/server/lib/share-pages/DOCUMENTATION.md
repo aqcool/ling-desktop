@@ -2,13 +2,13 @@
 
 ## Ownership
 
-An agent's `openchamber_render` call with `share` sends its page to other
+An agent's `ling_render` call with `share` sends its page to other
 people (a colleague, a manager) by link and PIN through the relay, and each
 person's answer comes back into the session that shared it as a message. This
 module owns everything on the server after the call: the group on disk, the
 crypto, the signed relay calls, polling, delivery and the card's routes.
 
-- `render-page.js` (`../openchamber-control/`) validates the page as for any
+- `render-page.js` (`../ling-control/`) validates the page as for any
   render call, refuses `share` with `awaitAnswer` or `answerLater`, and asks
   `createGroup` for the group. The tool result carries `{ title, shared: {
   recipients, expiresAt }, note }`. Each recipient carries its label and
@@ -35,13 +35,13 @@ crypto, the signed relay calls, polling, delivery and the card's routes.
   people shared, opened in this app (*Receiving side*, below).
 - `share-input.ts`: the tool's `share` field: parsing and its JSON schema.
 - `tool-result.ts`: the agent's snapshot of each recipient's send state.
-- `answer-message.ts`: the `<openchamber-share-answer>` message per kind.
+- `answer-message.ts`: the `<ling-share-answer>` message per kind.
 - `account-client.ts`, `contacts.ts`, `account-send.ts`, `account-inbox.ts`,
   `server.ts`: pages to a person's account (*Pages to a person's account*,
   below).
 - `test-support/live-pages.ts`: the live test of account pages against
-  staging, run by hand (macOS). Set `OPENCHAMBER_ACCOUNT_API_URL`,
-  `OPENCHAMBER_ACCOUNT_RELAY_URL` and `OPENCHAMBER_ACCOUNT_SITE_URL`, then run
+  staging, run by hand (macOS). Set `LING_ACCOUNT_API_URL`,
+  `LING_ACCOUNT_RELAY_URL` and `LING_ACCOUNT_SITE_URL`, then run
   `bun server/lib/share-pages/test-support/live-pages.ts --backend
   <openchamber-website>/apps/api` from `packages/web`. It provisions two
   throwaway accounts through wrangler D1 and checks the account delivery
@@ -50,7 +50,7 @@ crypto, the signed relay calls, polling, delivery and the card's routes.
 
 ## Contract with the UI
 
-Routes under UI auth, `/api/openchamber/sessions/:sessionId/share-pages/:callId`:
+Routes under UI auth, `/api/ling/sessions/:sessionId/share-pages/:callId`:
 
 - `GET` -> `{ title, kind: page|questionnaire|message|plan, expectAnswer,
   summary, expiresAt, documentState: preparing|ready, message, plan,
@@ -88,7 +88,7 @@ Routes under UI auth, `/api/openchamber/sessions/:sessionId/share-pages/:callId`
   answers the group. A live old link is withdrawn first, the way cancel does
   it, so an answer that got there first wins (409). 409 too after an answer, a
   cancel, or while the document is still preparing.
-- `GET /api/openchamber/share-pages/waiting` -> `{ pages: [{ sessionId, callId,
+- `GET /api/ling/share-pages/waiting` -> `{ pages: [{ sessionId, callId,
   title, documentReady, recipients: [{ recipientId, label, delivery, email,
   status, link, pin, sentAt, expiresAt, opens, error }] }]
   }`: every recipient of every group that takes an answer, across sessions,
@@ -107,8 +107,8 @@ Routes under UI auth, `/api/openchamber/sessions/:sessionId/share-pages/:callId`
   and the chat then posts the document built from the text.
 - `GET .../preview` -> `{ html }`, the local copy for the author's Open.
 
-Every change to a group is broadcast on the OpenChamber control stream as
-`openchamber:share-page` `{ sessionId, callId }`; the card reads the group again.
+Every change to a group is broadcast on the ling control stream as
+`ling:share-page` `{ sessionId, callId }`; the card reads the group again.
 
 ## Invariants
 
@@ -189,7 +189,7 @@ Every change to a group is broadcast on the OpenChamber control stream as
   result applies only while the recipient still holds that share id, so one
   read before a resend never marks the new link.
 - JSON embedded in the answer message escapes `<` so recipient data cannot
-  close the `openchamber-share-answer` envelope early.
+  close the `ling-share-answer` envelope early.
 - A plan answer with no comment on any step tells the agent the plan was
   approved without changes; with comments it lists them by step.
 - Both stores serialize atomic writes and capture each save's snapshot before
@@ -222,8 +222,8 @@ Every change to a group is broadcast on the OpenChamber control stream as
 
 The default delivery method is a link with a PIN. With account delivery
 available, an explicitly addressed email (`yulia@example.com` or `Yulia
-<yulia@example.com>`) can reach an OpenChamber account. The crypto lives in
-`@openchamber/account-core`. `message` (markdown, free-form reply `{ reply }`)
+<yulia@example.com>`) can reach an ling account. The crypto lives in
+`@ling/account-core`. `message` (markdown, free-form reply `{ reply }`)
 and `plan` (steps, answer `{ comments: [{ stepId, text }] }`) replace `ui`
 and `html`. The chat builds and posts the document, with `source: { format:
 message|plan, text, steps? }` built from the group.
@@ -255,14 +255,14 @@ means that the sender must share a PIN link.
   `POST /a/:id/close` with or without `{ ifUnanswered: true }`); the
   recipient's (`GET /v1/people/:id/heads?after=0`, `GET /a/inbox`,
   `GET /a/:id`, `POST /a/:id/answer`) and the opening and answering of a
-  received page live in `@openchamber/account-core` (`src/pages/`), so the
+  received page live in `@ling/account-core` (`src/pages/`), so the
   phone runs the same code with its own fetch and device keys. It authenticates with the account device token,
   never follows a redirect, parses every reply at the boundary, and refuses
   in enterprise mode before each request. `409 share_exists` on `POST /a` is
   success (the same sealed share is already there); `404` and `410` on
   `GET /a/:id` mean the share is gone.
-- Set `OPENCHAMBER_ACCOUNT_RELAY_URL` to the HTTPS origin that serves account
-  pages for the API selected by `OPENCHAMBER_ACCOUNT_API_URL`. The only default
+- Set `LING_ACCOUNT_RELAY_URL` to the HTTPS origin that serves account
+  pages for the API selected by `LING_ACCOUNT_API_URL`. The only default
   is `api.openchamber.dev` with `relay.openchamber.dev`. The staging API and
   other custom APIs need an explicit relay URL. Account pages without a usable
   relay fail with `no_account_relay`. Link sharing has separate relay settings
@@ -351,13 +351,13 @@ Invariants:
 
 ## Receiving side
 
-A person who got a link and PIN and has OpenChamber opens the page in the app,
+A person who got a link and PIN and has ling opens the page in the app,
 so their own agent can explain it before they answer: the composer turns a pasted link into a chip with a PIN
 field, the agent reads the page with the message, and the page opens as a tab
 of the context panel, where its Send answers it. The UI is in
 `packages/ui/src/components/chat/sharePages/received/`.
 
-Routes under UI auth, `/api/openchamber/received-pages`:
+Routes under UI auth, `/api/ling/received-pages`:
 
 - `GET /config` -> `{ available, bases }`: the relay HTTP bases whose links
   this server opens. Never refused; `available: false` with no bases in
@@ -382,7 +382,7 @@ Routes under UI auth, `/api/openchamber/received-pages`:
 A page is `{ receivedId, host, status: open|locked|answered|expired|
 cancelled|missing, kind, wantsAnswer, expiresAt, attemptsLeft, opened, title,
 source, answer, via: link|account, sender: { label, contact }|null }`;
-changes are broadcast as `openchamber:received-page` `{ receivedId }`. An
+changes are broadcast as `ling:received-page` `{ receivedId }`. An
 account page is open from the moment it arrives; its answer goes through the
 same route.
 
@@ -614,7 +614,7 @@ one request per relay, and the relay's own state is authoritative either way.
 - Hosted and Capacitor mobile: the card and its routes work through the server
   they are connected to, relayed or direct; nothing runs in the client.
 - Receiving: web, desktop and both mobile shells through their server; the
-  phone opens a page full screen. VS Code has no OpenChamber server, so a
+  phone opens a page full screen. VS Code has no ling server, so a
   link stays plain text there.
 - Account pages: the server sends or receives with the account's device keys
   when delivery is available. Capacitor also receives for its own signed-in

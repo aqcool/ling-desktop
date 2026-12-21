@@ -1,10 +1,10 @@
 import { z } from 'zod';
 
-import { OpenChamberControlError, asControlError, controlErrorFields } from '../openchamber-control/error.js';
-import { checkDispatchFlags } from '../openchamber-control/dispatch-flags.js';
-import { positiveInteger } from '../openchamber-control/session-listing.js';
-import type { ControlInput } from '../openchamber-control/contracts.js';
-import type { MachineAnswer } from '../openchamber-control/remote-children.js';
+import { LingControlError, asControlError, controlErrorFields } from '../ling-control/error.js';
+import { checkDispatchFlags } from '../ling-control/dispatch-flags.js';
+import { positiveInteger } from '../ling-control/session-listing.js';
+import type { ControlInput } from '../ling-control/contracts.js';
+import type { MachineAnswer } from '../ling-control/remote-children.js';
 import type { JsonObject } from '../event-stream/contracts.js';
 import type { SlotReservation } from '../node-self/slots.js';
 import { autoCandidates, passedOverText, refusesAgentsOf } from './auto.js';
@@ -97,20 +97,20 @@ export function createMachineWork(dependencies: MachineWorkDependencies) {
   const { host, delegation, delegations, holderOf } = dependencies;
 
   const refuseWhenBlocked = () => {
-    if (host.isBlocked()) throw new OpenChamberControlError(dependencies.blockedMessage, 403, { code: 'enterprise_mode' });
+    if (host.isBlocked()) throw new LingControlError(dependencies.blockedMessage, 403, { code: 'enterprise_mode' });
   };
 
   const requireAgentTools = (node: NodeRecord, action: string) => {
     const capabilities = host.liveOf(node.id).status?.capabilities ?? node.last?.capabilities;
     if (!capabilities?.includes(NODE_AGENT_TOOLS_CAPABILITY) || (action === 'usage.read' && !capabilities.includes(NODE_QUOTA_CAPABILITY))) {
-      throw new OpenChamberControlError(`Update ling on ${node.name} to use ${action} there`, 409, { code: 'needs_update' });
+      throw new LingControlError(`Update ling on ${node.name} to use ${action} there`, 409, { code: 'needs_update' });
     }
   };
 
   const requireScheduleApproval = async (node: NodeRecord) => {
-    const status = machineStatusSchema.safeParse(await delegation.callJson(node.id, { method: 'GET', path: '/api/openchamber/node/status', timeoutMs: NODE_SESSION_READ_TIMEOUT_MS })).data;
+    const status = machineStatusSchema.safeParse(await delegation.callJson(node.id, { method: 'GET', path: '/api/ling/node/status', timeoutMs: NODE_SESSION_READ_TIMEOUT_MS })).data;
     if (status?.serverId === node.serverId && status.capabilities.includes(NODE_SCHEDULE_APPROVAL_CAPABILITY)) return;
-    throw new OpenChamberControlError(`Update ling on ${node.name} to turn its scheduled tasks on from here, or turn this task on in Scheduled tasks on ${node.name}`, 409, { code: 'needs_update' });
+    throw new LingControlError(`Update ling on ${node.name} to turn its scheduled tasks on from here, or turn this task on in Scheduled tasks on ${node.name}`, 409, { code: 'needs_update' });
   };
 
   const machinesList = async ({ contextDirectory }: MachineWorkContext) => {
@@ -140,9 +140,9 @@ export function createMachineWork(dependencies: MachineWorkDependencies) {
   };
 
   const createOn = (node: NodeRecord, chosenBy: 'caller' | 'auto', input: ControlInput, context: MachineWorkContext, requireSlot: boolean) => {
-    if (checkDispatchFlags('session.create', input)) throw new OpenChamberControlError('A lead runs on this computer; create it without target', 400);
-    if (input.folder !== undefined) throw new OpenChamberControlError('Sidebar folders are kept on this computer; create a session on another machine without folder', 400);
-    if (input.wait === true) throw new OpenChamberControlError('wait is not available for a session on another machine', 400);
+    if (checkDispatchFlags('session.create', input)) throw new LingControlError('A lead runs on this computer; create it without target', 400);
+    if (input.folder !== undefined) throw new LingControlError('Sidebar folders are kept on this computer; create a session on another machine without folder', 400);
+    if (input.wait === true) throw new LingControlError('wait is not available for a session on another machine', 400);
     const owned = input.ownWork === true;
     return delegation.start({ node, chosenBy, parentSessionId: context.contextSessionId, input, contextDirectory: context.contextDirectory, owned, requireSlot })
       .then((answer) => {
@@ -191,7 +191,7 @@ export function createMachineWork(dependencies: MachineWorkDependencies) {
         passed.push({ name: candidate.node.name, reason: 'its last slot was taken meanwhile' });
       }
     }
-    throw new OpenChamberControlError(`No machine can take this session now. ${passedOverText(passed) || 'No machine is registered and this computer is left out of auto machine selection'}`, 503, { code: 'no_machine_free' });
+    throw new LingControlError(`No machine can take this session now. ${passedOverText(passed) || 'No machine is registered and this computer is left out of auto machine selection'}`, 503, { code: 'no_machine_free' });
   };
 
   const sessionCreate = async <Answer,>(input: ControlInput, context: MachineWorkContext, here: Here<Answer>) => {
@@ -205,13 +205,13 @@ export function createMachineWork(dependencies: MachineWorkDependencies) {
   const modelsSearch = async <Answer,>(input: ControlInput, here: Here<Answer>) => {
     const target = parseWorkTarget(input.target);
     if (target === null || target.kind === 'local') return target === null ? here() : here(withoutFields(input, ['target']));
-    if (target.kind === 'auto') throw new OpenChamberControlError('models.search reads one catalog: target this computer or a machine, not auto', 400);
+    if (target.kind === 'auto') throw new LingControlError('models.search reads one catalog: target this computer or a machine, not auto', 400);
     refuseWhenBlocked();
     const node = await delegation.resolveNodeForAgents(target.node);
     const forwarded = withoutFields(input, ['target', 'directory', 'projectId']);
     const named = textOf(input.directory);
     const key = named ? parseNodeKey(named) : null;
-    if (key && key.nodeId !== node.id) throw new OpenChamberControlError(`${named} is a folder of another machine`, 400);
+    if (key && key.nodeId !== node.id) throw new LingControlError(`${named} is a folder of another machine`, 400);
     if (key) forwarded.directory = key.path;
     return delegation.control(node.id, 'models.search', forwarded);
   };
@@ -225,25 +225,26 @@ export function createMachineWork(dependencies: MachineWorkDependencies) {
     const sessionId = String(input.sessionId);
     const owned = ownedDelegation(nodeId, sessionId, context);
     if (action === 'session.archive') {
-      if (!owned) throw new OpenChamberControlError(`${sessionId} is not a session you created with ownWork; only those can be archived here`, 403);
+      if (!owned) throw new LingControlError(`${sessionId} is not a session you created with ownWork; only those can be archived here`, 403);
       const answer = await delegation.control(nodeId, 'session.archive', { sessionId });
       await delegations.close(nodeId, sessionId);
       return answer;
     }
-    if (input.returnResult === true && action !== 'session.send') throw new OpenChamberControlError('returnResult on another machine works with session.send to a session you created there with ownWork', 400);
-    if (input.returnResult === true && !owned) throw new OpenChamberControlError(`${sessionId} runs on another machine and was not created by you with ownWork, so its answer cannot come back here`, 400);
+    if (input.returnResult === true && action !== 'session.send') throw new LingControlError('returnResult on another machine works with session.send to a session you created there with ownWork', 400);
+    if (input.returnResult === true && !owned) throw new LingControlError(`${sessionId} runs on another machine and was not created by you with ownWork, so its answer cannot come back here`, 400);
     const forwarded = withoutFields(input, ['returnResult', 'ownWork', 'target', 'directory', 'projectId']);
-    const startDelivery = input.returnResult === true && owned?.returnResult === false ? owned : null;
-    if (startDelivery) forwarded.remoteOwner = { sessionId: startDelivery.parentSessionId };
+    const startDelivery = input.returnResult === true && owned?.returnResult === false;
+    if (input.returnResult === true && owned) forwarded.remoteOwner = { sessionId: owned.parentSessionId };
+    else if (action === 'session.send' && owned && owned.returnResult !== false) forwarded.remoteOwner = { sessionId: owned.parentSessionId, returnResult: false };
     try {
       const answer = asKeyed(nodeId, await delegation.control(nodeId, action, forwarded, action === 'session.status' ? STATUS_TIMEOUT_MS : undefined));
       if (action === 'session.status') {
         const { session: _, ...status } = answer;
         return status;
       }
-      if (input.returnResult !== true) return answer;
-      const { remoteResultScheduled, baselineIdleRecordId: _idle, baselineAssistantMessageId: _assistant, ...sent } = answer;
-      const scheduled = sent.promptDispatched === true && (!startDelivery || remoteResultScheduled === true);
+      const { remoteResultScheduled, baselineIdleRecordId: _idle, baselineAssistantMessageId: _assistant, commandPosition: _position, ...sent } = answer;
+      if (input.returnResult !== true) return sent;
+      const scheduled = sent.promptDispatched === true && remoteResultScheduled === true;
       if (scheduled && startDelivery) await delegations.enableDelivery(nodeId, sessionId);
       if (!scheduled && sent.promptDispatched === true) return {
         ...sent, resultDelivery: { status: 'not-scheduled', note: 'The prompt was dispatched, but its result could not be scheduled.' },
@@ -306,21 +307,21 @@ export function createMachineWork(dependencies: MachineWorkDependencies) {
     if (!target) return action === 'session.list' ? listMine(input, context, here) : here();
     const forwarded = withoutFields(input, ['target']);
     if (target.kind === 'local') return here(forwarded);
-    if (target.kind === 'auto') throw new OpenChamberControlError(`${action} needs one machine; target local or node`, 400);
+    if (target.kind === 'auto') throw new LingControlError(`${action} needs one machine; target local or node`, 400);
     refuseWhenBlocked();
     const node = await delegation.resolveNodeForAgents(target.node);
     requireAgentTools(node, action);
     if (input.directory != null || (SCHEDULER_ACTIONS.has(action) && input.projectId == null)) {
-      if (input.projectId != null) throw new OpenChamberControlError('Provide only one of projectId or directory', 400);
+      if (input.projectId != null) throw new LingControlError('Provide only one of projectId or directory', 400);
       forwarded.directory = await delegation.folderOn(node, input, context.contextDirectory);
     }
     if ((action === 'schedule.toggle' || action === 'schedule.update') && input.disabled === false) await requireScheduleApproval(node);
     if (action === 'session.list' && input.mine === true) {
-      if (!context.contextSessionId) throw new OpenChamberControlError('mine needs a calling session', 400);
+      if (!context.contextSessionId) throw new LingControlError('mine needs a calling session', 400);
       if (input.projectId != null) {
         const projects = await delegation.control(node.id, 'projects.list', {});
         const project = z.array(z.object({ id: z.string(), path: z.string() })).parse(projects.projects).find((entry) => entry.id === input.projectId);
-        if (!project) throw new OpenChamberControlError('Project not found on the selected machine', 404);
+        if (!project) throw new LingControlError('Project not found on the selected machine', 404);
         forwarded.directory = project.path;
       }
       const directory = textOf(forwarded.directory);
@@ -341,7 +342,7 @@ export function createMachineWork(dependencies: MachineWorkDependencies) {
 
   const route = async <Answer,>(action: string, input: ControlInput, context: MachineWorkContext, here: Here<Answer>): Promise<Answer | MachineAnswer> => {
     try {
-      if (input.target != null && !TARGETED_ACTIONS.has(action)) throw new OpenChamberControlError(`${action} does not take target`, 400);
+      if (input.target != null && !TARGETED_ACTIONS.has(action)) throw new LingControlError(`${action} does not take target`, 400);
       if (action === 'machines.list') return await machinesList(context);
       if (action === 'session.create') return await sessionCreate(input, context, here);
       if (action === 'models.search') return await modelsSearch(input, here);

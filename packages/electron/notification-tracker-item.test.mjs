@@ -38,7 +38,7 @@ test('a click tells the main window that a pull request waits, and the window ta
   assert.equal(clicks.openFromNotification(pull, () => { released = true; }), true);
   await new Promise(setImmediate);
   assert.equal(released, true);
-  assert.deepEqual(emitted, [{ window: 1, event: 'openchamber:tracker-item-waiting', detail: undefined }]);
+  assert.deepEqual(emitted, [{ window: 1, event: 'ling:tracker-item-waiting', detail: undefined }]);
   assert.deepEqual(clicks.take(state.main), { url: pull.itemUrl, directory: '/work/app', runtimeKey: 'local' });
   assert.equal(clicks.take(state.main), null);
 });

@@ -1,4 +1,4 @@
-const COPY_MARKER_ATTRIBUTE = 'data-openchamber-copy';
+const COPY_MARKER_ATTRIBUTE = 'data-ling-copy';
 
 const BLOCK_SELECTOR = [
   'address', 'article', 'aside', 'blockquote', 'details', 'div', 'dl', 'figure', 'footer', 'h1', 'h2',

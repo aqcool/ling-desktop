@@ -1,6 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { jsonEqual, mergeFields } from '@openchamber/account-core';
+import { jsonEqual, mergeFields } from '@ling/account-core';
 import { z } from 'zod';
 
 import { createFolderChangeWatch } from '../../fs/folder-change-watch.js';
@@ -31,9 +31,9 @@ const encode = (value: ReturnType<typeof parse>) => {
   return { item, revision: revisionOf(item.body) };
 };
 
-export const createExtensionsAdapter = ({ dataDir, openchamberVersion, gitBinary }: {
+export const createExtensionsAdapter = ({ dataDir, lingVersion, gitBinary }: {
   dataDir: string;
-  openchamberVersion?: string | undefined;
+  lingVersion?: string | undefined;
   gitBinary?: (() => string) | undefined;
 }): SyncAdapter => {
   const persistPath = extensionsPersistPath(dataDir);
@@ -67,7 +67,7 @@ export const createExtensionsAdapter = ({ dataDir, openchamberVersion, gitBinary
           continue;
         }
         const revision = value ? encode(value).revision : null;
-        const result = await importSyncedExtension({ persistPath, openchamberVersion, gitBinary: gitBinary?.() }, op.key, value,
+        const result = await importSyncedExtension({ persistPath, lingVersion, gitBinary: gitBinary?.() }, op.key, value,
           (current) => (current ? encode(current).revision : null) === op.expectedRevision);
         results.push(result.result === 'applied' ? { key: op.key, result: 'applied', revision } : { key: op.key, ...result });
       }

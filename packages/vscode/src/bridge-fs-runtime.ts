@@ -43,7 +43,7 @@ type DirectoryEntry = {
 };
 
 const createGitCheckIgnoreTimeoutMs = () => {
-  const raw = Number(process.env.OPENCHAMBER_GIT_CHECK_IGNORE_TIMEOUT_MS);
+  const raw = Number(process.env.LING_GIT_CHECK_IGNORE_TIMEOUT_MS);
   if (Number.isFinite(raw) && raw >= 0) return raw;
   return 2500;
 };
@@ -137,7 +137,7 @@ export async function handleFsBridgeMessage(
 
     case 'config:get': {
       const { key } = payload as { key: string };
-      const config = vscode.workspace.getConfiguration('openchamber');
+      const config = vscode.workspace.getConfiguration('ling');
       const value = config.get(key);
       return { id, type, success: true, data: { value } };
     }
@@ -198,7 +198,7 @@ export async function handleFsBridgeMessage(
 
     case 'api:fs/home': {
       const home = os.homedir();
-      const chatsRoot = path.join(home, '.config', 'openchamber', 'chats');
+      const chatsRoot = path.join(home, '.config', 'ling', 'chats');
       const canonicalChatsRoot = await fs.promises.realpath(chatsRoot).catch(() => undefined);
       return { id, type, success: true, data: {
         home: deps.normalizeFsPath(home),

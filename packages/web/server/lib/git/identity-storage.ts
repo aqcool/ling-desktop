@@ -48,7 +48,7 @@ export type GitIdentityStoreOptions = {
 };
 
 const FILE_NAME = 'git-identities.json';
-const legacyDataDir = () => path.join(os.homedir(), '.config', 'openchamber');
+const legacyDataDir = () => path.join(os.homedir(), '.config', 'ling');
 const invalidStore = <Cause>(cause?: Cause) => Object.assign(new Error('Git identity profile store is invalid', { cause }), {
   code: 'GIT_IDENTITY_STORE_INVALID',
 });
@@ -332,8 +332,8 @@ export function createGitIdentityStore({
 const stores = new Map<string, ReturnType<typeof createGitIdentityStore>>();
 export const getGitIdentityStore = () => {
   const oldFilePath = path.join(legacyDataDir(), FILE_NAME);
-  const dataDir = process.env.OPENCHAMBER_DATA_DIR
-    ? path.resolve(process.env.OPENCHAMBER_DATA_DIR)
+  const dataDir = process.env.LING_DATA_DIR
+    ? path.resolve(process.env.LING_DATA_DIR)
     : legacyDataDir();
   const filePath = path.join(dataDir, FILE_NAME);
   let store = stores.get(filePath);

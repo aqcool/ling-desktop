@@ -82,8 +82,8 @@ it('recovers the first lead and moves only the busy and background descendants o
 
 it('finds expired private reviews on later index pages and retries failed deletion without another scan', async () => {
   vi.useFakeTimers();
-  const expired = { id: 'old', agent: 'openchamber-private-review', metadata: {
-    hidden: true, openchamber: { kind: 'lead-review', expires: 1 },
+  const expired = { id: 'old', agent: 'ling-private-review', metadata: {
+    hidden: true, ling: { kind: 'lead-review', expires: 1 },
   } };
   const controller = new AbortController();
   const pages = [];

@@ -45,7 +45,7 @@ const integrateIntoConflict = async (targetBranch = 'main') => {
 };
 
 beforeEach(() => {
-  root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-integrate-')));
+  root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ling-integrate-')));
   vi.stubEnv('HOME', root);
   vi.stubEnv('USERPROFILE', root);
   vi.stubEnv('GIT_CONFIG_GLOBAL', path.join(root, 'gitconfig'));
@@ -384,7 +384,7 @@ describe('listing worktrees while a conflict is open', () => {
   const integrateRows = async () => (await getWorktrees(repo)).filter((entry) => entry.integrateCheckout).map((entry) => fs.realpathSync(entry.path));
 
   it('marks the temporary checkout until it is aborted, and no worktree the user made', async () => {
-    const lookalike = path.join(root, '.config', 'openchamber', 'tmp', 'oc-integrate-mine');
+    const lookalike = path.join(root, '.config', 'ling', 'tmp', 'oc-integrate-mine');
     git(repo, 'worktree', 'add', '-q', '--detach', lookalike);
     commitFile(source, 'shared.txt', 'task\n');
     commitFile(repo, 'shared.txt', 'main\n');
@@ -454,7 +454,7 @@ describe('restoring a conflict from the record beside the checkout', () => {
     write(state.tempWorktreePath, 'shared.txt', 'resolved\n');
     git(state.tempWorktreePath, 'add', 'shared.txt');
   };
-  const recordOf = (state) => path.join(git(state.tempWorktreePath, 'rev-parse', '--absolute-git-dir'), 'openchamber-integrate');
+  const recordOf = (state) => path.join(git(state.tempWorktreePath, 'rev-parse', '--absolute-git-dir'), 'ling-integrate');
 
   it('lists it from any checkout of the repository after a restart, and finishes it', async () => {
     const state = await startConflict();
@@ -579,7 +579,7 @@ describe('restoring a conflict from the record beside the checkout', () => {
     const other = path.join(root, 'other');
     git(repo, 'worktree', 'add', '-q', '-b', 'other', other);
     const started = await startConflict();
-    const marker = path.join(git(started.tempWorktreePath, 'rev-parse', '--absolute-git-dir'), 'openchamber-integrate');
+    const marker = path.join(git(started.tempWorktreePath, 'rev-parse', '--absolute-git-dir'), 'ling-integrate');
     const record = JSON.parse(fs.readFileSync(marker, 'utf8'));
     fs.writeFileSync(marker, JSON.stringify({ ...record, repoRoot: other }));
     const original = directoryReachability.assertReachable;
@@ -651,7 +651,7 @@ describe('restoring a conflict from the record beside the checkout', () => {
 
   it('says another window is busy while the lock is held', async () => {
     const state = await startConflict();
-    write(path.join(repo, '.git'), 'openchamber-integrate.lock', JSON.stringify({ pid: process.pid, host: os.hostname(), at: Date.now() }));
+    write(path.join(repo, '.git'), 'ling-integrate.lock', JSON.stringify({ pid: process.pid, host: os.hostname(), at: Date.now() }));
     await expect(abortIntegrate(state)).resolves.toEqual({ kind: 'busy' });
     expect(fs.existsSync(state.tempWorktreePath)).toBe(true);
   });
@@ -786,7 +786,7 @@ describe('sessions in the temporary checkout', () => {
       git(repo, 'merge', '-q', '--ff-only', result);
       commitFile(repo, 'later.txt', 'main\n');
     }
-    const file = path.join(git(state.tempWorktreePath, 'rev-parse', '--absolute-git-dir'), 'openchamber-integrate');
+    const file = path.join(git(state.tempWorktreePath, 'rev-parse', '--absolute-git-dir'), 'ling-integrate');
     fs.writeFileSync(file, JSON.stringify({ ...JSON.parse(fs.readFileSync(file, 'utf8')), finish: { outcome: 'publishing', moved: 1, result } }));
     const sessions = [{ id: 'resolver', directory: state.tempWorktreePath }];
     vi.resetModules();
@@ -941,7 +941,7 @@ describe('sessions in the temporary checkout', () => {
     git(state.tempWorktreePath, '-c', 'core.editor=true', 'cherry-pick', '--continue');
     const result = git(state.tempWorktreePath, 'rev-parse', 'HEAD');
     git(repo, 'merge', '-q', '--ff-only', result);
-    const file = path.join(git(state.tempWorktreePath, 'rev-parse', '--absolute-git-dir'), 'openchamber-integrate');
+    const file = path.join(git(state.tempWorktreePath, 'rev-parse', '--absolute-git-dir'), 'ling-integrate');
     const record = { ...JSON.parse(fs.readFileSync(file, 'utf8')), finish: { outcome: 'publishing', moved: 1, result } };
     fs.writeFileSync(file, JSON.stringify(record));
     const sessions = [{ id: 'idle', directory: state.tempWorktreePath }];

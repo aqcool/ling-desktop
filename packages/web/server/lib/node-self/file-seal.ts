@@ -9,9 +9,9 @@ import { openHostSeal, sealToHost } from '../relay/sealed-box.js';
 import { canonicalPublicJwkString, deriveServerId } from '../relay/signing-key.js';
 import type { JsonValue } from '../shared/json-values.js';
 
-export const MACHINE_FILE_KEY_ROUTE = '/api/openchamber/node/projects/files/key';
+export const MACHINE_FILE_KEY_ROUTE = '/api/ling/node/projects/files/key';
 export const SEALED_PROJECT_FILES_CAPABILITY = 'node.project-files.sealed.v1';
-export const SEALED_PROJECT_FILES_ROUTE = '/api/openchamber/node/projects/files/sealed-copy';
+export const SEALED_PROJECT_FILES_ROUTE = '/api/ling/node/projects/files/sealed-copy';
 export const PROJECT_FILES_SEAL_PURPOSE = 'project-files';
 
 export const machineFileKeySchema = z.object({

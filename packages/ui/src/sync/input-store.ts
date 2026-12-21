@@ -1,6 +1,6 @@
 
 import { create } from "zustand"
-import type { AttachIssueRequest } from '@openchamber/sdk'
+import type { AttachIssueRequest } from '@ling/sdk'
 import type { AttachedFile } from "@/stores/types/sessionTypes"
 import type { SyntheticContextPart } from "./synthetic-context-part"
 import { isSameComposerAddress, type ComposerAddress } from "./composer-address"
@@ -770,7 +770,7 @@ if ("window" in globalThis) {
       recordAttachmentChanges(key, previous.attachmentDrafts.get(key) ?? NO_ATTACHMENTS, state.attachmentDrafts.get(key) ?? NO_ATTACHMENTS)
     }
   })
-  window.addEventListener("openchamber:flush-persisted-state", (event) => {
+  window.addEventListener("ling:flush-persisted-state", (event) => {
     if (!isElectronShell() || !(event instanceof CustomEvent) || !(event.detail?.waitUntil instanceof Function)) return
     const edits = new Map(windowAttachmentEdits)
     event.detail.waitUntil(saveWindowAttachmentDrafts(edits).then(() => {

@@ -8,13 +8,13 @@ import {
   isGuestApproved,
   requestedGuestCapabilities,
   serviceProvides,
-} from '@openchamber/sdk';
-import { browserProviderResultSchema } from '@openchamber/sdk/schemas';
+} from '@ling/sdk';
+import { browserProviderResultSchema } from '@ling/sdk/schemas';
 import type { z } from 'zod';
 
 import { GuestServiceError, proxyGuestServiceRequest } from '../guests/service.js';
 import { BrowserControlError } from './broker.js';
-import type { GuestCapability, ServiceContribution } from '@openchamber/sdk';
+import type { GuestCapability, ServiceContribution } from '@ling/sdk';
 import type { BrowserControlOptions, BrowserControlParameters, createBrowserControlBroker } from './broker.js';
 
 export type BrowserProviderGuest = Parameters<typeof requestedGuestCapabilities>[0] & {

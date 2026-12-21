@@ -3,7 +3,7 @@ import { SettingsSection, SETTINGS_HELPER_CLASS } from '@/components/sections/sh
 import { createProjectIdFromPath } from '@/lib/projectId';
 import { useProjectsStore } from '@/stores/useProjectsStore';
 import { useI18n } from '@/lib/i18n';
-import type { ProjectRef } from '@/lib/openchamberConfig';
+import type { ProjectRef } from '@/lib/lingConfig';
 import { useProjectIdentity } from '@/hooks/useProjectIdentity';
 
 export const ProjectRepositorySection: React.FC<{ projectRef: ProjectRef }> = ({ projectRef }) => {

@@ -26,13 +26,13 @@ const createTempDir = async (prefix) => {
 };
 
 beforeEach(() => {
-  savedAgentToolUrl = process.env.OPENCHAMBER_AGENT_TOOL_URL;
-  delete process.env.OPENCHAMBER_AGENT_TOOL_URL;
+  savedAgentToolUrl = process.env.LING_AGENT_TOOL_URL;
+  delete process.env.LING_AGENT_TOOL_URL;
 });
 
 afterEach(async () => {
-  if (savedAgentToolUrl === undefined) delete process.env.OPENCHAMBER_AGENT_TOOL_URL;
-  else process.env.OPENCHAMBER_AGENT_TOOL_URL = savedAgentToolUrl;
+  if (savedAgentToolUrl === undefined) delete process.env.LING_AGENT_TOOL_URL;
+  else process.env.LING_AGENT_TOOL_URL = savedAgentToolUrl;
   while (tempDirs.length > 0) {
     const dir = tempDirs.pop();
     await fs.rm(dir, { recursive: true, force: true }).catch(() => {});
@@ -175,7 +175,7 @@ describe('external-plugin-bridge', () => {
       path,
       dataDir,
       readSettings: () => settings,
-      ensureCredentials: () => ({ url: 'http://127.0.0.1:41234/api/openchamber/agent-tool', token: 'bridge-secret-token' }),
+      ensureCredentials: () => ({ url: 'http://127.0.0.1:41234/api/ling/agent-tool', token: 'bridge-secret-token' }),
       isExternalLocal: () => externalLocal,
     });
 
@@ -200,7 +200,7 @@ describe('external-plugin-bridge', () => {
       expect(before.removed).toEqual([]);
       expect(mock.runAgentTransform('Native title')).toBe('Native title');
 
-      // 2. OpenChamber writes bridge file -> tools appear, builtins hidden, title prompt active.
+      // 2. Ling writes bridge file -> tools appear, builtins hidden, title prompt active.
       const syncResult = await runtime.syncBridge();
       expect(syncResult).toEqual({ active: true });
       expect(runtime.isActive()).toBe(true);
@@ -211,13 +211,13 @@ describe('external-plugin-bridge', () => {
       });
 
       const active = mock.runToolTransform();
-      expect(active.added).toHaveProperty('openchamber');
-      expect(active.added).toHaveProperty('openchamber_schedule');
-      expect(active.added).toHaveProperty('openchamber_web');
-      expect(active.added).toHaveProperty('openchamber_render');
-      expect(active.added).toHaveProperty('openchamber_secret');
-      expect(active.added).toHaveProperty('openchamber_image');
-      expect(active.added).not.toHaveProperty('openchamber_knowledge');
+      expect(active.added).toHaveProperty('ling');
+      expect(active.added).toHaveProperty('ling_schedule');
+      expect(active.added).toHaveProperty('ling_web');
+      expect(active.added).toHaveProperty('ling_render');
+      expect(active.added).toHaveProperty('ling_secret');
+      expect(active.added).toHaveProperty('ling_image');
+      expect(active.added).not.toHaveProperty('ling_knowledge');
       expect(active.removed).toContain('browser_open');
       expect(active.removed).toContain('browser_tab_click');
       expect(active.removed).toContain('opencode_worktree_create');
@@ -240,23 +240,23 @@ describe('external-plugin-bridge', () => {
         expect(mock.getReloadCounts().toolReloads).toBeGreaterThan(reloadsBeforeToggle);
       });
       const afterToggle = mock.runToolTransform();
-      expect(afterToggle.added).toHaveProperty('openchamber');
-      expect(afterToggle.added).not.toHaveProperty('openchamber_image');
+      expect(afterToggle.added).toHaveProperty('ling');
+      expect(afterToggle.added).not.toHaveProperty('ling_image');
       expect(afterToggle.removed).not.toContain('experimental_image_generate');
 
       // 4. Managed OpenCode child env suppresses external plugin even while bridge file exists.
-      const savedUrl = process.env.OPENCHAMBER_AGENT_TOOL_URL;
-      process.env.OPENCHAMBER_AGENT_TOOL_URL = 'http://127.0.0.1:9999/api/openchamber/agent-tool';
+      const savedUrl = process.env.LING_AGENT_TOOL_URL;
+      process.env.LING_AGENT_TOOL_URL = 'http://127.0.0.1:9999/api/ling/agent-tool';
       try {
         const suppressed = mock.runToolTransform();
         expect(Object.keys(suppressed.added)).toEqual([]);
         expect(suppressed.removed).toEqual([]);
       } finally {
-        if (savedUrl === undefined) delete process.env.OPENCHAMBER_AGENT_TOOL_URL;
-        else process.env.OPENCHAMBER_AGENT_TOOL_URL = savedUrl;
+        if (savedUrl === undefined) delete process.env.LING_AGENT_TOOL_URL;
+        else process.env.LING_AGENT_TOOL_URL = savedUrl;
       }
 
-      // 5. OpenChamber closes -> cleanup removes bridge file, watcher reloads, builtins return.
+      // 5. Ling closes -> cleanup removes bridge file, watcher reloads, builtins return.
       const reloadsBeforeClose = mock.getReloadCounts();
       await runtime.cleanupBridge();
       await vi.waitFor(() => {
@@ -282,7 +282,7 @@ describe('external-plugin-bridge', () => {
       path,
       dataDir,
       readSettings: () => ({}),
-      ensureCredentials: () => ({ url: 'http://127.0.0.1:41234/api/openchamber/agent-tool', token: 'bridge-secret-token' }),
+      ensureCredentials: () => ({ url: 'http://127.0.0.1:41234/api/ling/agent-tool', token: 'bridge-secret-token' }),
       isExternalLocal: () => true,
     });
     const pluginDir = await runtime.materializePlugin();
@@ -318,7 +318,7 @@ describe('external-plugin-bridge', () => {
       dataDir,
       pid: 99999999,
       readSettings: () => ({ agentControlToolEnabled: true }),
-      ensureCredentials: () => ({ url: 'http://127.0.0.1:41234/api/openchamber/agent-tool', token: 'tok' }),
+      ensureCredentials: () => ({ url: 'http://127.0.0.1:41234/api/ling/agent-tool', token: 'tok' }),
       isExternalLocal: () => true,
     });
     const pluginDir = await runtime.materializePlugin();
@@ -355,7 +355,7 @@ describe('external-plugin-bridge', () => {
       path,
       dataDir,
       readSettings: () => ({ agentControlToolEnabled: true }),
-      ensureCredentials: () => ({ url: 'http://127.0.0.1:41234/api/openchamber/agent-tool', token: 'live-token' }),
+      ensureCredentials: () => ({ url: 'http://127.0.0.1:41234/api/ling/agent-tool', token: 'live-token' }),
       isExternalLocal: () => true,
       collectSkillsAndCommands: () => collection.promise,
     });
@@ -368,7 +368,7 @@ describe('external-plugin-bridge', () => {
       expect(mock.runToolTransform().added).toEqual({});
 
       const first = runtime.syncBridge();
-      await vi.waitFor(() => expect(mock.runToolTransform().added).toHaveProperty('openchamber'));
+      await vi.waitFor(() => expect(mock.runToolTransform().added).toHaveProperty('ling'));
       await vi.waitFor(() => expect(runtime.readActiveToken()).toBe('live-token'));
       expect(runtime.isActive()).toBe(true);
       expect(await readBridgeFile()).toMatchObject({ token: 'live-token', skills: [], commands: [] });
@@ -405,7 +405,7 @@ describe('external-plugin-bridge', () => {
       path,
       dataDir,
       readSettings: () => ({}),
-      ensureCredentials: () => ({ url: 'http://127.0.0.1:41234/api/openchamber/agent-tool', token: 'live-token' }),
+      ensureCredentials: () => ({ url: 'http://127.0.0.1:41234/api/ling/agent-tool', token: 'live-token' }),
       isExternalLocal: () => true,
       collectSkillsAndCommands: async () => ({ skills: [{ id: 's', name: 's', path: '/s.md', content: 's' }], commands: [] }),
     });
@@ -424,7 +424,7 @@ describe('external-plugin-bridge', () => {
       dataDir,
       pid: 99999999,
       readSettings: () => ({ agentControlToolEnabled: true }),
-      ensureCredentials: () => ({ url: 'http://127.0.0.1:41234/api/openchamber/agent-tool', token: 'tok' }),
+      ensureCredentials: () => ({ url: 'http://127.0.0.1:41234/api/ling/agent-tool', token: 'tok' }),
       isExternalLocal: () => true,
     });
     const pluginDir = await runtime.materializePlugin();
@@ -441,7 +441,7 @@ describe('external-plugin-bridge', () => {
         await cleanup?.();
       }
       warn.mockClear();
-      process.env.OPENCHAMBER_AGENT_TOOL_URL = 'http://127.0.0.1:1/agent-tool';
+      process.env.LING_AGENT_TOOL_URL = 'http://127.0.0.1:1/agent-tool';
       const deliberate = await import(`${path.join(pluginDir, 'index.js')}?t=${Date.now() + 1}`);
       const deliberateMock = createMockPluginContext([]);
       const deliberateCleanup = await deliberate.default.setup(deliberateMock.ctx);
@@ -452,18 +452,18 @@ describe('external-plugin-bridge', () => {
       }
     } finally {
       warn.mockRestore();
-      delete process.env.OPENCHAMBER_AGENT_TOOL_URL;
+      delete process.env.LING_AGENT_TOOL_URL;
     }
   });
 
-  it('proves to the OpenChamber holding its token, and only to it, that it is loaded in a location', async () => {
+  it('proves to the Ling holding its token, and only to it, that it is loaded in a location', async () => {
     const dataDir = await createTempDir('oc-ext-proof-');
     const runtime = createExternalPluginBridgeRuntime({
       fsPromises: fs,
       path,
       dataDir,
       readSettings: () => ({ agentControlToolEnabled: true }),
-      ensureCredentials: () => ({ url: 'http://127.0.0.1:41234/api/openchamber/agent-tool', token: 'bridge-secret-token' }),
+      ensureCredentials: () => ({ url: 'http://127.0.0.1:41234/api/ling/agent-tool', token: 'bridge-secret-token' }),
       isExternalLocal: () => true,
     });
     const pluginDir = await runtime.materializePlugin();
@@ -491,11 +491,11 @@ describe('external-plugin-bridge', () => {
       await runtime.syncBridge();
       expect(runtime.readActiveToken()).toBe('bridge-secret-token');
       expect(await isBridgePluginLoaded(location(registered), 'bridge-secret-token')).toBe(true);
-      expect(await isBridgePluginLoaded(location(registered), 'another-openchamber-token')).toBe(false);
+      expect(await isBridgePluginLoaded(location(registered), 'another-ling-token')).toBe(false);
       expect(await isBridgePluginLoaded(location(new Map()), 'bridge-secret-token')).toBe(false);
 
       // Mid-reload: OpenCode lists the plugin before its setup registered the RPC again.
-      const reloading = { ...location(new Map()), plugin: { list: async () => ({ data: [{ id: 'opencode.agent' }, { id: 'openchamber' }] }) } };
+      const reloading = { ...location(new Map()), plugin: { list: async () => ({ data: [{ id: 'opencode.agent' }, { id: 'ling' }] }) } };
       expect(await isBridgePluginLoaded(reloading, 'bridge-secret-token')).toBe(null);
 
       const unreachable = { ...location(registered), rpc: { call: async () => { throw new TypeError('fetch failed'); } } };
@@ -513,7 +513,7 @@ describe('external-plugin-bridge', () => {
       path,
       dataDir,
       readSettings: () => ({ agentControlToolEnabled: true }),
-      ensureCredentials: () => ({ url: 'http://127.0.0.1:41234/api/openchamber/agent-tool', token: 'tok' }),
+      ensureCredentials: () => ({ url: 'http://127.0.0.1:41234/api/ling/agent-tool', token: 'tok' }),
       isExternalLocal: () => true,
     });
 
@@ -574,7 +574,7 @@ describe('external-plugin-bridge', () => {
       path,
       dataDir,
       readSettings: () => ({ agentControlToolEnabled: true }),
-      ensureCredentials: () => ({ url: 'http://127.0.0.1:41234/api/openchamber/agent-tool', token: 'tok' }),
+      ensureCredentials: () => ({ url: 'http://127.0.0.1:41234/api/ling/agent-tool', token: 'tok' }),
       isExternalLocal: () => true,
     });
     await runtime.syncBridge();
@@ -612,7 +612,7 @@ describe('external-plugin-bridge', () => {
       path,
       dataDir,
       readSettings: () => settingsPromise,
-      ensureCredentials: () => ({ url: 'http://127.0.0.1:41234/api/openchamber/agent-tool', token: 'tok' }),
+      ensureCredentials: () => ({ url: 'http://127.0.0.1:41234/api/ling/agent-tool', token: 'tok' }),
       isExternalLocal: () => true,
     });
 
@@ -626,7 +626,7 @@ describe('external-plugin-bridge', () => {
     await expect(fs.stat(path.join(dataDir, EXTERNAL_BRIDGE_FILE_NAME))).rejects.toThrow();
   });
 
-  it('refuses to overwrite a bridge owned by another live OpenChamber process', async () => {
+  it('refuses to overwrite a bridge owned by another live Ling process', async () => {
     const dataDir = await createTempDir('oc-ext-two-instances-');
     const first = createExternalPluginBridgeRuntime({
       fsPromises: fs,
@@ -634,7 +634,7 @@ describe('external-plugin-bridge', () => {
       dataDir,
       pid: process.pid,
       readSettings: () => ({ agentControlToolEnabled: true }),
-      ensureCredentials: () => ({ url: 'http://127.0.0.1:41001/api/openchamber/agent-tool', token: 'first-token' }),
+      ensureCredentials: () => ({ url: 'http://127.0.0.1:41001/api/ling/agent-tool', token: 'first-token' }),
       isExternalLocal: () => true,
     });
     const second = createExternalPluginBridgeRuntime({
@@ -643,7 +643,7 @@ describe('external-plugin-bridge', () => {
       dataDir,
       pid: process.ppid,
       readSettings: () => ({ agentControlToolEnabled: true }),
-      ensureCredentials: () => ({ url: 'http://127.0.0.1:41002/api/openchamber/agent-tool', token: 'second-token' }),
+      ensureCredentials: () => ({ url: 'http://127.0.0.1:41002/api/ling/agent-tool', token: 'second-token' }),
       isExternalLocal: () => true,
     });
 
@@ -658,14 +658,14 @@ describe('external-plugin-bridge', () => {
     const dataDir = await createTempDir('oc-ext-unknown-identity-');
     const bridgeFile = path.join(dataDir, EXTERNAL_BRIDGE_FILE_NAME);
     await fs.writeFile(bridgeFile, JSON.stringify({
-      version: 1, pid: process.ppid, instance: null, url: 'http://127.0.0.1:41001/api/openchamber/agent-tool', token: 'first-token', tools: { control: true },
+      version: 1, pid: process.ppid, instance: null, url: 'http://127.0.0.1:41001/api/ling/agent-tool', token: 'first-token', tools: { control: true },
     }));
     const second = createExternalPluginBridgeRuntime({
       fsPromises: fs,
       path,
       dataDir,
       readSettings: () => ({ agentControlToolEnabled: true }),
-      ensureCredentials: () => ({ url: 'http://127.0.0.1:41002/api/openchamber/agent-tool', token: 'second-token' }),
+      ensureCredentials: () => ({ url: 'http://127.0.0.1:41002/api/ling/agent-tool', token: 'second-token' }),
       isExternalLocal: () => true,
     });
 
@@ -675,7 +675,7 @@ describe('external-plugin-bridge', () => {
 
   // After a crash or a reboot the file names a pid the OS has since given to
   // some other process. The test's parent stands in for that process: it is
-  // alive and it is not the OpenChamber that wrote the file.
+  // alive and it is not the Ling that wrote the file.
   it.each([
     ['whose pid now belongs to another process', { instance: 'linux:00000000-0000-0000-0000-000000000000:1' }],
     ['written by a build that recorded no start identity', {}],
@@ -683,14 +683,14 @@ describe('external-plugin-bridge', () => {
     const dataDir = await createTempDir('oc-ext-reused-pid-');
     const bridgeFile = path.join(dataDir, EXTERNAL_BRIDGE_FILE_NAME);
     await fs.writeFile(bridgeFile, JSON.stringify({
-      version: 1, pid: process.ppid, ...owner, url: 'http://127.0.0.1:41001/api/openchamber/agent-tool', token: 'dead-token', tools: { control: true },
+      version: 1, pid: process.ppid, ...owner, url: 'http://127.0.0.1:41001/api/ling/agent-tool', token: 'dead-token', tools: { control: true },
     }));
     const runtime = createExternalPluginBridgeRuntime({
       fsPromises: fs,
       path,
       dataDir,
       readSettings: () => ({ agentControlToolEnabled: true }),
-      ensureCredentials: () => ({ url: 'http://127.0.0.1:41002/api/openchamber/agent-tool', token: 'live-token' }),
+      ensureCredentials: () => ({ url: 'http://127.0.0.1:41002/api/ling/agent-tool', token: 'live-token' }),
       isExternalLocal: () => true,
     });
 
@@ -699,20 +699,20 @@ describe('external-plugin-bridge', () => {
     expect(stored).toMatchObject({ pid: process.pid, token: 'live-token', instance: await readProcessInstance(process.pid) });
   });
 
-  it('keeps the plugin dormant for a bridge whose pid now belongs to another process, until OpenChamber writes its own', async () => {
+  it('keeps the plugin dormant for a bridge whose pid now belongs to another process, until Ling writes its own', async () => {
     const dataDir = await createTempDir('oc-ext-reused-pid-plugin-');
     const runtime = createExternalPluginBridgeRuntime({
       fsPromises: fs,
       path,
       dataDir,
       readSettings: () => ({ agentControlToolEnabled: true }),
-      ensureCredentials: () => ({ url: 'http://127.0.0.1:41234/api/openchamber/agent-tool', token: 'tok' }),
+      ensureCredentials: () => ({ url: 'http://127.0.0.1:41234/api/ling/agent-tool', token: 'tok' }),
       isExternalLocal: () => true,
     });
     const pluginDir = await runtime.materializePlugin();
     await fs.writeFile(path.join(dataDir, EXTERNAL_BRIDGE_FILE_NAME), JSON.stringify({
       version: 1, pid: process.ppid, instance: 'linux:00000000-0000-0000-0000-000000000000:1',
-      url: 'http://127.0.0.1:41001/api/openchamber/agent-tool', token: 'dead-token', tools: { control: true },
+      url: 'http://127.0.0.1:41001/api/ling/agent-tool', token: 'dead-token', tools: { control: true },
     }));
 
     const mod = await import(`${path.join(pluginDir, 'index.js')}?t=${Date.now()}`);
@@ -723,7 +723,7 @@ describe('external-plugin-bridge', () => {
 
       await runtime.syncBridge();
       await vi.waitFor(() => {
-        expect(Object.keys(mock.runToolTransform().added)).toContain('openchamber');
+        expect(Object.keys(mock.runToolTransform().added)).toContain('ling');
       });
     } finally {
       await cleanup?.();
@@ -737,13 +737,13 @@ describe('external-plugin-bridge', () => {
       path,
       dataDir,
       readSettings: () => ({ agentControlToolEnabled: true }),
-      ensureCredentials: () => ({ url: 'http://127.0.0.1:41234/api/openchamber/agent-tool', token: 'tok' }),
+      ensureCredentials: () => ({ url: 'http://127.0.0.1:41234/api/ling/agent-tool', token: 'tok' }),
       isExternalLocal: () => true,
     });
     const pluginDir = await runtime.materializePlugin();
     await fs.writeFile(path.join(dataDir, EXTERNAL_BRIDGE_FILE_NAME), JSON.stringify({
       version: 1, pid: process.ppid, instance: 'linux:00000000-0000-0000-0000-000000000000:1',
-      url: 'http://127.0.0.1:41001/api/openchamber/agent-tool', token: 'tok', tools: { control: true },
+      url: 'http://127.0.0.1:41001/api/ling/agent-tool', token: 'tok', tools: { control: true },
     }));
 
     // The system refuses to say when the process started, as /proc does under hidepid.
@@ -762,14 +762,14 @@ describe('external-plugin-bridge', () => {
       const mod = await import(`${path.join(pluginDir, 'index.js')}?t=${Date.now()}`);
       const mock = createMockPluginContext();
       cleanup = await mod.default.setup(mock.ctx);
-      expect(Object.keys(mock.runToolTransform().added)).toContain('openchamber');
+      expect(Object.keys(mock.runToolTransform().added)).toContain('ling');
       expect(asked).toBe(1);
 
       await vi.advanceTimersByTimeAsync(30_000);
       expect(asked).toBe(1);
       await vi.advanceTimersByTimeAsync(35_000);
       expect(asked).toBe(2);
-      expect(Object.keys(mock.runToolTransform().added)).toContain('openchamber');
+      expect(Object.keys(mock.runToolTransform().added)).toContain('ling');
     } finally {
       await cleanup?.();
       vi.useRealTimers();
@@ -789,7 +789,7 @@ describe('external-plugin-bridge', () => {
       path,
       dataDir,
       readSettings: () => ({ agentKnowledgeToolEnabled: enabled }),
-      ensureCredentials: () => ({ url: 'http://127.0.0.1:41234/api/openchamber/agent-tool', token: 'tok' }),
+      ensureCredentials: () => ({ url: 'http://127.0.0.1:41234/api/ling/agent-tool', token: 'tok' }),
       isExternalLocal: () => true,
     });
     const pluginDir = await runtime.materializePlugin();
@@ -811,14 +811,14 @@ describe('external-plugin-bridge', () => {
     }
   });
 
-  it('applies the session permission mode, asking the safety net through the bridge and asking the user while OpenChamber is away', async () => {
+  it('applies the session permission mode, asking the safety net through the bridge and asking the user while Ling is away', async () => {
     const dataDir = await createTempDir('oc-ext-permission-hook-');
     const runtime = createExternalPluginBridgeRuntime({
       fsPromises: fs,
       path,
       dataDir,
       readSettings: () => ({}),
-      ensureCredentials: () => ({ url: 'http://127.0.0.1:41234/api/openchamber/agent-tool', token: 'tok' }),
+      ensureCredentials: () => ({ url: 'http://127.0.0.1:41234/api/ling/agent-tool', token: 'tok' }),
       isExternalLocal: () => true,
     });
     const pluginDir = await runtime.materializePlugin();
@@ -853,11 +853,11 @@ describe('external-plugin-bridge', () => {
       const safety = event('ask');
       await evaluate(safety);
       expect(safety).toMatchObject({ effect: 'ask', message: 'Held by safety net' });
-      expect(fetchMock.mock.calls[0][0]).toBe('http://127.0.0.1:41234/api/openchamber/permission-evaluate');
+      expect(fetchMock.mock.calls[0][0]).toBe('http://127.0.0.1:41234/api/ling/permission-evaluate');
       expect(fetchMock.mock.calls[0][1].headers.authorization).toBe('Bearer tok');
 
-      // In an OpenCode OpenChamber started, the managed plugin applies the mode and this one stays out.
-      process.env.OPENCHAMBER_AGENT_TOOL_URL = 'http://127.0.0.1:1/api/openchamber/agent-tool';
+      // In an OpenCode Ling started, the managed plugin applies the mode and this one stays out.
+      process.env.LING_AGENT_TOOL_URL = 'http://127.0.0.1:1/api/ling/agent-tool';
       mock.setSessionMetadata({ permissions: { mode: 'auto' } });
       const managed = event('ask');
       await evaluate(managed);
@@ -869,14 +869,14 @@ describe('external-plugin-bridge', () => {
     }
   });
 
-  it('hides openchamber_workflow_answer from ordinary requests and compactions while allowing workflow schema sessions', async () => {
+  it('hides ling_workflow_answer from ordinary requests and compactions while allowing workflow schema sessions', async () => {
     const dataDir = await createTempDir('oc-ext-workflow-answer-');
     const runtime = createExternalPluginBridgeRuntime({
       fsPromises: fs,
       path,
       dataDir,
       readSettings: () => ({ agentWorkflowToolEnabled: true }),
-      ensureCredentials: () => ({ url: 'http://127.0.0.1:41234/api/openchamber/agent-tool', token: 'tok' }),
+      ensureCredentials: () => ({ url: 'http://127.0.0.1:41234/api/ling/agent-tool', token: 'tok' }),
       isExternalLocal: () => true,
     });
     const pluginDir = await runtime.materializePlugin();
@@ -890,28 +890,28 @@ describe('external-plugin-bridge', () => {
         mock.setSessionPermissions([]);
         mock.setSessionParentID(undefined);
         const hook = mock.getRequestHook(hookName);
-        const ordinaryDraft = { sessionID: 'ses_ordinary', messages: [], tools: { openchamber_workflow_answer: { description: 'x' }, openchamber_workflow: { description: 'y' } } };
+        const ordinaryDraft = { sessionID: 'ses_ordinary', messages: [], tools: { ling_workflow_answer: { description: 'x' }, ling_workflow: { description: 'y' } } };
         await hook(ordinaryDraft);
-        expect(ordinaryDraft.tools).not.toHaveProperty('openchamber_workflow_answer');
-        expect(ordinaryDraft.tools).toHaveProperty('openchamber_workflow');
+        expect(ordinaryDraft.tools).not.toHaveProperty('ling_workflow_answer');
+        expect(ordinaryDraft.tools).toHaveProperty('ling_workflow');
 
-        mock.setSessionPermissions([{ action: 'openchamber_workflow_answer', resource: '*', effect: 'allow' }]);
-        const workflowDraft = { sessionID: 'ses_workflow', messages: [], tools: { openchamber_workflow_answer: { description: 'x' }, openchamber_report: { description: 'z' } } };
+        mock.setSessionPermissions([{ action: 'ling_workflow_answer', resource: '*', effect: 'allow' }]);
+        const workflowDraft = { sessionID: 'ses_workflow', messages: [], tools: { ling_workflow_answer: { description: 'x' }, ling_report: { description: 'z' } } };
         await hook(workflowDraft);
-        expect(workflowDraft.tools).toHaveProperty('openchamber_workflow_answer');
-        expect(workflowDraft.tools).not.toHaveProperty('openchamber_report');
+        expect(workflowDraft.tools).toHaveProperty('ling_workflow_answer');
+        expect(workflowDraft.tools).not.toHaveProperty('ling_report');
 
         // The report tool shows only in a session another agent runs.
-        mock.setSessionPermissions([{ action: 'openchamber_report', resource: '*', effect: 'allow' }]);
-        const childDraft = { sessionID: 'ses_child', messages: [], tools: { openchamber_report: { description: 'z' }, openchamber_workflow_answer: { description: 'x' } } };
+        mock.setSessionPermissions([{ action: 'ling_report', resource: '*', effect: 'allow' }]);
+        const childDraft = { sessionID: 'ses_child', messages: [], tools: { ling_report: { description: 'z' }, ling_workflow_answer: { description: 'x' } } };
         await hook(childDraft);
-        expect(Object.keys(childDraft.tools)).toEqual(['openchamber_report']);
+        expect(Object.keys(childDraft.tools)).toEqual(['ling_report']);
 
         // A subagent of that session inherits its allow rule but reports to it, not here.
         mock.setSessionParentID('ses_child');
-        const subagentDraft = { sessionID: 'ses_sub', messages: [], tools: { openchamber_report: { description: 'z' } } };
+        const subagentDraft = { sessionID: 'ses_sub', messages: [], tools: { ling_report: { description: 'z' } } };
         await hook(subagentDraft);
-        expect(subagentDraft.tools).not.toHaveProperty('openchamber_report');
+        expect(subagentDraft.tools).not.toHaveProperty('ling_report');
 
         const reviewDraft = { sessionID: 'ses_child', agent: 'build', messages: [], tools: { shell: { description: 's' }, review_read: { description: 'r' }, review_submit: { description: 'w' } } };
         await hook(reviewDraft);
@@ -922,14 +922,14 @@ describe('external-plugin-bridge', () => {
     }
   });
 
-  it('sends openchamber_report to the OpenChamber server from a shared OpenCode service', async () => {
+  it('sends ling_report to the Ling server from a shared OpenCode service', async () => {
     const dataDir = await createTempDir('oc-ext-report-');
     const runtime = createExternalPluginBridgeRuntime({
       fsPromises: fs,
       path,
       dataDir,
       readSettings: () => ({ agentControlToolEnabled: true }),
-      ensureCredentials: () => ({ url: 'http://127.0.0.1:41234/api/openchamber/agent-tool', token: 'tok' }),
+      ensureCredentials: () => ({ url: 'http://127.0.0.1:41234/api/ling/agent-tool', token: 'tok' }),
       isExternalLocal: () => true,
     });
     const requests = [];
@@ -945,14 +945,14 @@ describe('external-plugin-bridge', () => {
       const mock = createMockPluginContext();
       cleanup = await mod.default.setup(mock.ctx);
       const { added } = mock.runToolTransform();
-      const result = await added.openchamber_report.execute(
+      const result = await added.ling_report.execute(
         { action: 'report.send', parameters: { state: 'done', summary: 'finished' } },
         { sessionID: 'ses_child', id: 'call_1', progress: () => {}, signal: new AbortController().signal },
       );
       expect(requests).toHaveLength(1);
-      expect(requests[0].url).toBe('http://127.0.0.1:41234/api/openchamber/agent-tool');
+      expect(requests[0].url).toBe('http://127.0.0.1:41234/api/ling/agent-tool');
       expect(requests[0].authorization).toBe('Bearer tok');
-      expect(requests[0].body).toMatchObject({ tool: 'openchamber_report', sessionID: 'ses_child', input: { action: 'report.send', state: 'done', summary: 'finished' } });
+      expect(requests[0].body).toMatchObject({ tool: 'ling_report', sessionID: 'ses_child', input: { action: 'report.send', state: 'done', summary: 'finished' } });
       expect(JSON.parse(result.content)).toMatchObject({ ok: true, action: 'report.send' });
     } finally {
       vi.unstubAllGlobals();
@@ -987,11 +987,11 @@ describe('external-plugin-bridge', () => {
       path,
       dataDir,
       readSettings: () => ({ agentControlToolEnabled: true }),
-      ensureCredentials: () => ({ url: 'http://127.0.0.1:41234/api/openchamber/agent-tool', token: 'tok' }),
+      ensureCredentials: () => ({ url: 'http://127.0.0.1:41234/api/ling/agent-tool', token: 'tok' }),
       isExternalLocal: () => true,
       collectSkillsAndCommands: async () => ({
         skills: collected,
-        commands: [{ name: 'new-extension', description: 'Build an OpenChamber extension', template: 'Build: $ARGUMENTS' }],
+        commands: [{ name: 'new-extension', description: 'Build an Ling extension', template: 'Build: $ARGUMENTS' }],
       }),
     });
 

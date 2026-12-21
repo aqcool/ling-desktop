@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { getRuntimeKey } from '@/lib/runtime-switch';
 import { getSafeStorage } from '@/stores/utils/safeStorage';
 
-const STORAGE_KEY = 'oc.projectActions.selectedAction.v1';
+const STORAGE_KEY = 'ling.projectActions.selectedAction.v1';
 const storedSchema = z.record(z.string(), z.record(z.string(), z.string()));
 type StoredSelections = z.infer<typeof storedSchema>;
 

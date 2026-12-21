@@ -61,10 +61,10 @@ export const createCommands = ({ t, run, startSession }: { t: ReturnType<typeof 
   {
     id: 'toggle-session-goal',
     secondary: true,
-    title: t('settings.openchamber.keyboardShortcuts.action.toggle_session_goal.label'),
+    title: t('settings.ling.keyboardShortcuts.action.toggle_session_goal.label'),
     icon: <Icon name="target" className="me-2 h-4 w-4" />,
     shortcutId: 'toggle_session_goal',
-    searchText: t('settings.openchamber.keyboardShortcuts.action.toggle_session_goal.label'),
+    searchText: t('settings.ling.keyboardShortcuts.action.toggle_session_goal.label'),
     onSelect: run(toggleSessionGoal),
   },
 ];

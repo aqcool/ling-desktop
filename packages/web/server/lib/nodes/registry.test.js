@@ -22,7 +22,7 @@ const enrollment = (overrides = {}) => ({
 
 describe('machines registry', () => {
   it('serves repeated tokens without rereading JSON and sees another writer rotate or remove them', async () => {
-    const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-registry-version-'));
+    const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-registry-version-'));
     const reader = createNodeRegistry({ directory });
     const writer = createNodeRegistry({ directory });
     const { node } = await writer.add(enrollment());
@@ -41,7 +41,7 @@ describe('machines registry', () => {
     }
   });
   it('keeps one row per server: adding it again updates the token and keeps the name the user gave', async () => {
-    const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-nodes-'));
+    const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-nodes-'));
     const registry = createNodeRegistry({ directory });
     const { node } = await registry.add(enrollment());
     await registry.update(node.id, (entry) => ({ ...entry, name: 'Build box' }));
@@ -57,7 +57,7 @@ describe('machines registry', () => {
   });
 
   it('leaves machines of a hidden source out of the list and keeps them on disk', async () => {
-    const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-nodes-'));
+    const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-nodes-'));
     let hidden = new Set(['account']);
     const registry = createNodeRegistry({ directory, hiddenSources: () => hidden });
     await registry.add(enrollment());
@@ -70,7 +70,7 @@ describe('machines registry', () => {
   });
 
   it('starts a new machine with agents off, keeps the choice when it is added again, and reads a machine saved before the switch as on', async () => {
-    const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-nodes-'));
+    const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-nodes-'));
     try {
       const registry = createNodeRegistry({ directory });
       const { node } = await registry.add(enrollment());
@@ -92,7 +92,7 @@ describe('machines registry', () => {
   });
 
   it('forgets the token with the machine', async () => {
-    const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-nodes-'));
+    const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-nodes-'));
     const registry = createNodeRegistry({ directory });
     const { node } = await registry.add(enrollment());
     expect(await registry.remove(node.id)).toBe(true);
@@ -107,7 +107,7 @@ describe('machines registry', () => {
   };
 
   it('keeps a saved machine whose relay address cannot be used, without that route', async () => {
-    const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-nodes-'));
+    const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-nodes-'));
     const warnings = [];
     const registry = createNodeRegistry({ directory, logger: { warn: (line) => warnings.push(line) } });
     const { node } = await registry.add(enrollment({ routes: [{ kind: 'direct', url: 'http://192.168.1.20:3002' }] }));
@@ -135,7 +135,7 @@ describe('machines registry', () => {
   });
 
   it('refuses to save a relay address with a fragment, on add and on update', async () => {
-    const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-nodes-'));
+    const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-nodes-'));
     const registry = createNodeRegistry({ directory });
     const badRelay = { kind: 'relay', relayUrl: 'wss://relay.example/ws#x', serverId: 'srv', hostEncPubJwk: relayKey() };
     await expect(registry.add(enrollment({ routes: [badRelay] }))).rejects.toThrow('not valid');
@@ -152,12 +152,12 @@ describe('pairing links', () => {
       { type: 'relay', relayUrl: 'wss://relay.example/ws', serverId: 'srv', hostEncPubJwk: { kty: 'EC' }, priority: 30 },
       { type: 'lan', url: 'http://192.168.1.20:3002/', priority: 10 },
     ] };
-    const v2 = parsePairingLink(`openchamber://connect?v=2&p=${Buffer.from(JSON.stringify(payload)).toString('base64url')}`);
+    const v2 = parsePairingLink(`ling://connect?v=2&p=${Buffer.from(JSON.stringify(payload)).toString('base64url')}`);
     expect(v2).toEqual({ pairingId: 'pair_1', secret: 's3cret', label: 'island', directUrls: ['http://192.168.1.20:3002'], relayServerIds: ['srv'], relays: [] });
-    const v3 = parsePairingLink('openchamber://connect?v=3&i=pair_1&s=s3cret&n=island&l=10!http://192.168.1.20:3002&r=srv~AAAA~30');
+    const v3 = parsePairingLink('ling://connect?v=3&i=pair_1&s=s3cret&n=island&l=10!http://192.168.1.20:3002&r=srv~AAAA~30');
     expect(v3).toEqual(v2);
     expect(parsePairingLink('https://example.com')).toBeNull();
-    expect(parsePairingLink(`openchamber://connect?v=3&i=pair_1&s=x&e=${(Date.now() - 1000).toString(36)}&l=http://a:1`)).toBeNull();
+    expect(parsePairingLink(`ling://connect?v=3&i=pair_1&s=x&e=${(Date.now() - 1000).toString(36)}&l=http://a:1`)).toBeNull();
   });
 
   it('reads the relay of a v2 link and of a v3 link with a compressed key, and the relay route keeps only a valid P-256 key', () => {
@@ -174,11 +174,11 @@ describe('pairing links', () => {
       { type: 'relay', relayUrl: 'wss://relay.example/ws', serverId: 'srv', hostEncPubJwk: { ...key, ext: true }, priority: 30 },
     ] };
     const relay = { relayUrl: 'wss://relay.example/ws', serverId: 'srv', hostEncPubJwk: key };
-    const v2 = parsePairingLink(`openchamber://connect?v=2&p=${Buffer.from(JSON.stringify(payload)).toString('base64url')}`);
+    const v2 = parsePairingLink(`ling://connect?v=2&p=${Buffer.from(JSON.stringify(payload)).toString('base64url')}`);
     expect(v2).toMatchObject({ directUrls: [], relayServerIds: ['srv'], relays: [relay] });
-    const v3 = parsePairingLink(`openchamber://connect?v=3&i=pair_1&s=s3cret&r=srv~${compressed}~30~~wss://relay.example/ws`);
+    const v3 = parsePairingLink(`ling://connect?v=3&i=pair_1&s=s3cret&r=srv~${compressed}~30~~wss://relay.example/ws`);
     expect(v3).toMatchObject({ directUrls: [], relays: [relay] });
-    const v3Default = parsePairingLink(`openchamber://connect?v=3&i=pair_1&s=s3cret&r=srv~${compressed}`);
+    const v3Default = parsePairingLink(`ling://connect?v=3&i=pair_1&s=s3cret&r=srv~${compressed}`);
     expect(v3Default.relays[0].relayUrl).toBe('wss://relay.openchamber.dev/ws');
 
     expect(parseRelayRoute({ type: 'relay', priority: 30, ...relay })).toEqual({ kind: 'relay', ...relay });

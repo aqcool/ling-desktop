@@ -103,7 +103,7 @@ describe('marks.set', () => {
       'javascript:alert(1)',
       'data:text/html,<script>alert(1)</script>',
       'file:///etc/passwd',
-      'openchamber://open',
+      'ling://open',
       '//ci.example/runs/7',
       '/runs/7',
       'ci.example/runs/7',

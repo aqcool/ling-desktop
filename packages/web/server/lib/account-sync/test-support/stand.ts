@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import type { JsonObject } from '@openchamber/account-core';
+import type { JsonObject } from '@ling/account-core';
 import { z } from 'zod';
 
 import type { SyncPolicy } from '../contracts.js';
@@ -46,7 +46,7 @@ const freePort = () => new Promise<number>((resolve, reject) => {
 });
 
 const cleanEnv = (): NodeJS.ProcessEnv => Object.fromEntries(Object.entries(process.env)
-  .filter(([key]) => !/^(OPENCODE_|OPENCHAMBER_|GIT_|XDG_)/.test(key)));
+  .filter(([key]) => !/^(OPENCODE_|LING_|GIT_|XDG_)/.test(key)));
 
 const settle = (ms: number) => new Promise<void>((resolve) => { setTimeout(resolve, ms); });
 
@@ -65,7 +65,7 @@ export const startStand = async ({ instances = 2, extraEnv = {}, deviceEnv = {},
     const name = String.fromCharCode(97 + index);
     const base = path.join(root, name);
     const home = path.join(base, 'home');
-    const dataDir = path.join(base, 'openchamber');
+    const dataDir = path.join(base, 'ling');
     const xdgConfig = path.join(base, 'xdg-config');
     const openCodeConfigDir = path.join(xdgConfig, 'opencode');
     await Promise.all([home, dataDir, openCodeConfigDir, path.join(base, 'xdg-data')].map((dir) => fs.mkdir(dir, { recursive: true })));
@@ -78,13 +78,13 @@ export const startStand = async ({ instances = 2, extraEnv = {}, deviceEnv = {},
     const start = async () => {
       port = await freePort();
       const launchEnv = cleanEnv();
-      if (!startOpenCode) launchEnv.OPENCHAMBER_SKIP_OPENCODE_START = 'true';
+      if (!startOpenCode) launchEnv.LING_SKIP_OPENCODE_START = 'true';
       child = spawn(process.execPath, [serverEntry, '--port', String(port)], {
         env: {
           ...launchEnv, HOME: home, XDG_CONFIG_HOME: xdgConfig, XDG_DATA_HOME: path.join(base, 'xdg-data'),
           XDG_CACHE_HOME: path.join(base, 'xdg-cache'), XDG_STATE_HOME: path.join(base, 'xdg-state'),
-          OPENCHAMBER_DATA_DIR: dataDir, OPENCHAMBER_RELAY_HOST: 'off', OPENCHAMBER_ACCOUNT_SYNC_DEV_CONFIG: configFile,
-          OPENCHAMBER_BUNDLED_OPENCODE_SERVER_DIR: bundledOpenCode, ...extraEnv, ...deviceEnv[name],
+          LING_DATA_DIR: dataDir, LING_RELAY_HOST: 'off', LING_ACCOUNT_SYNC_DEV_CONFIG: configFile,
+          LING_BUNDLED_OPENCODE_SERVER_DIR: bundledOpenCode, ...extraEnv, ...deviceEnv[name],
         },
         stdio: ['ignore', 'pipe', 'pipe'],
         detached: true,
@@ -93,7 +93,7 @@ export const startStand = async ({ instances = 2, extraEnv = {}, deviceEnv = {},
       child.stdout?.on('data', (chunk: Buffer) => { output += chunk.toString(); });
       child.stderr?.on('data', (chunk: Buffer) => { output += chunk.toString(); });
       for (let attempt = 0; attempt < 240; attempt++) {
-        const ready = await fetch(`http://localhost:${port}/api/openchamber-account/sync/status`).then((response) => response.ok ? response.json() : null).catch(() => null);
+        const ready = await fetch(`http://localhost:${port}/api/ling-account/sync/status`).then((response) => response.ok ? response.json() : null).catch(() => null);
         if (ready && ready.configured) return;
         if (child.exitCode !== null) break;
         await settle(250);
@@ -117,9 +117,9 @@ export const startStand = async ({ instances = 2, extraEnv = {}, deviceEnv = {},
         return text ? JSON.parse(text) : {};
       },
       async syncNow(namespace) {
-        await instance.api('/api/openchamber-account/sync/now', { body: namespace ? { namespace } : {} });
+        await instance.api('/api/ling-account/sync/now', { body: namespace ? { namespace } : {} });
       },
-      syncStatus: () => instance.api<{ configured: boolean; policy: SyncPolicy; status: SyncStatusSnapshot | null }>('/api/openchamber-account/sync/status'),
+      syncStatus: () => instance.api<{ configured: boolean; policy: SyncPolicy; status: SyncStatusSnapshot | null }>('/api/ling-account/sync/status'),
       async restart() {
         const current = child;
         if (current?.pid) process.kill(-current.pid, 'SIGTERM');

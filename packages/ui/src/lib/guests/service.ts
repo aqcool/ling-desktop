@@ -9,13 +9,13 @@ import {
   type GuestServiceBytesResult,
   type GuestServiceRequest,
   type HostRequestErrorCode,
-} from '@openchamber/sdk';
+} from '@ling/sdk';
 import {
   decodeServiceTransfer,
   encodeServiceTransfer,
   serviceTransferResponseHeadSchema,
   type ServiceTransferRequestHead,
-} from '@openchamber/sdk/schemas';
+} from '@ling/sdk/schemas';
 
 import { useI18nStore } from '@/lib/i18n';
 import { runtimeFetch } from '@/lib/runtime-fetch';

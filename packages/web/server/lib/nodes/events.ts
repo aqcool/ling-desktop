@@ -1,4 +1,4 @@
-import { SERVICE_EVENT_DATA_MAX, SERVICE_EVENT_RATE_MAX, SERVICE_EVENT_TOPIC_MAX } from '@openchamber/sdk';
+import { SERVICE_EVENT_DATA_MAX, SERVICE_EVENT_RATE_MAX, SERVICE_EVENT_TOPIC_MAX } from '@ling/sdk';
 import { z } from 'zod';
 
 import type { JsonValue, TimeoutMs } from '../event-stream/contracts.js';
@@ -23,21 +23,21 @@ import { upstreamKeyOfNode } from './sessions.js';
 import type { StreamAnswer, StreamRequest } from './transport.js';
 
 export const NODE_EVENT_PATH = '/api/event?origin=own';
-export const NODE_CONTROL_PATH = '/api/openchamber/events?origin=own';
+export const NODE_CONTROL_PATH = '/api/ling/events?origin=own';
 const STATUS_PATH = '/api/sessions/status?origin=own';
 
-export const NODE_STATUS_EVENT = 'openchamber:node.status';
-export const DISPATCH_OUTBOX_EVENT = 'openchamber:dispatch.outbox';
-const QUEUE_UPDATED = 'openchamber:message-queue.updated';
-const AUTO_REVIEW_UPDATED = 'openchamber:auto-review.updated';
-const WORKTREE_CHANGED = 'openchamber:worktree-changed';
-const GUESTS_CHANGED = 'openchamber:guests-changed';
-const SETTINGS_CHANGED = 'openchamber:settings-changed';
-const PROJECT_CONTEXT_CHANGED = 'openchamber:project-context-changed';
-const GUEST_SERVICE_EVENT = 'openchamber:guest-service-event';
-const TERMINAL_SESSIONS_CHANGED = 'openchamber:terminal-sessions-changed';
-const LEAD_OVERVIEW_CHANGED = 'openchamber:lead-overview-changed';
-const LEAD_BRIEF_CHANGED = 'openchamber:lead-brief-changed';
+export const NODE_STATUS_EVENT = 'ling:node.status';
+export const DISPATCH_OUTBOX_EVENT = 'ling:dispatch.outbox';
+const QUEUE_UPDATED = 'ling:message-queue.updated';
+const AUTO_REVIEW_UPDATED = 'ling:auto-review.updated';
+const WORKTREE_CHANGED = 'ling:worktree-changed';
+const GUESTS_CHANGED = 'ling:guests-changed';
+const SETTINGS_CHANGED = 'ling:settings-changed';
+const PROJECT_CONTEXT_CHANGED = 'ling:project-context-changed';
+const GUEST_SERVICE_EVENT = 'ling:guest-service-event';
+const TERMINAL_SESSIONS_CHANGED = 'ling:terminal-sessions-changed';
+const LEAD_OVERVIEW_CHANGED = 'ling:lead-overview-changed';
+const LEAD_BRIEF_CHANGED = 'ling:lead-brief-changed';
 
 const SYNC_INTERVAL_MS = 15_000;
 
@@ -111,7 +111,7 @@ export function createNodeEventSources({ host, sessions, hub, broadcastUiEvent, 
   const terminalNotices = createNoticePacer((nodeId) => broadcastUiEvent({ type: TERMINAL_SESSIONS_CHANGED, properties: { nodeId } }));
 
   const announce = (nodeId: string, state: 'connected' | 'disconnected', wasReady: boolean) => {
-    inject(nodeId, { type: 'openchamber:node-stream', properties: { nodeId, state, wasReady, timestamp: now() } }, 'global');
+    inject(nodeId, { type: 'ling:node-stream', properties: { nodeId, state, wasReady, timestamp: now() } }, 'global');
   };
 
   const directoryKeyOf = (nodeId: string, machinePath: string) => {
@@ -172,7 +172,7 @@ export function createNodeEventSources({ host, sessions, hub, broadcastUiEvent, 
     if (!isShallow(data)) return;
     const chars = JSON.stringify(data).length;
     if (chars > SERVICE_EVENT_DATA_MAX || !underGuestEventChars(nodeId, chars)) return;
-    broadcastUiEvent({ type: 'openchamber:node-guest-service-event', properties: { nodeId, guestId, topic, data } });
+    broadcastUiEvent({ type: 'ling:node-guest-service-event', properties: { nodeId, guestId, topic, data } });
   };
 
   const connectedBefore = new Set<string>();
@@ -209,13 +209,13 @@ export function createNodeEventSources({ host, sessions, hub, broadcastUiEvent, 
     },
     onPending(nodeId, pending, readStartedAt) {
       const changed = seedPending(nodeId, Object.fromEntries(Object.entries(pending).filter(([sessionId]) => index.sessionDropCode(keyOf(nodeId), sessionId) === null)), readStartedAt);
-      if (changed !== false) broadcastUiEvent({ type: 'openchamber:session-statuses-ready', properties: { nodeId } });
+      if (changed !== false) broadcastUiEvent({ type: 'ling:session-statuses-ready', properties: { nodeId } });
     },
     control: {
       path: NODE_CONTROL_PATH,
       onConnect(nodeId) {
         host.setControlConnected(nodeId, true);
-        broadcastUiEvent({ type: 'openchamber:node-queue-stream', properties: { nodeId, status: 'connected' } });
+        broadcastUiEvent({ type: 'ling:node-queue-stream', properties: { nodeId, status: 'connected' } });
         terminalNotices.note(nodeId);
         onOutbox(nodeId);
       },
@@ -232,7 +232,7 @@ export function createNodeEventSources({ host, sessions, hub, broadcastUiEvent, 
           if (parsed.success) host.acceptStatus(nodeId, parsed.data.properties);
         } else if (type === DISPATCH_OUTBOX_EVENT) onOutbox(nodeId);
         else if (type === WORKTREE_CHANGED) host.rereadProjects(nodeId);
-        else if (type === GUESTS_CHANGED) broadcastUiEvent({ type: 'openchamber:node-guests-changed', properties: { nodeId } });
+        else if (type === GUESTS_CHANGED) broadcastUiEvent({ type: 'ling:node-guests-changed', properties: { nodeId } });
         else if (type === GUEST_SERVICE_EVENT) forwardGuestServiceEvent(nodeId, payload);
         else if (type === PROJECT_CONTEXT_CHANGED) {
           const parsed = projectContextEventSchema.safeParse(payload);
@@ -304,7 +304,7 @@ export function createNodeEventSources({ host, sessions, hub, broadcastUiEvent, 
   };
 
   const unsubscribeHost = host.onChange((nodeId, reread) => {
-    if (reread) inject(nodeId, { type: 'openchamber:node-stream', properties: { nodeId, state: 'list' } }, 'global');
+    if (reread) inject(nodeId, { type: 'ling:node-stream', properties: { nodeId, state: 'list' } }, 'global');
     void follow();
   });
   const unsubscribeHostEvents = hub.subscribeEvent((event) => { index.observeHostEvent(event.payload); });
@@ -314,7 +314,7 @@ export function createNodeEventSources({ host, sessions, hub, broadcastUiEvent, 
   return {
     follow,
     has: (nodeId: string) => sources.has(nodeId),
-    reread: (nodeId: string) => inject(nodeId, { type: 'openchamber:node-stream', properties: { nodeId, state: 'list' } }, 'global'),
+    reread: (nodeId: string) => inject(nodeId, { type: 'ling:node-stream', properties: { nodeId, state: 'list' } }, 'global'),
     close() {
       closed = true;
       clearTimer(timer);

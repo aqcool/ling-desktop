@@ -1,3 +1,4 @@
+import { ComposerBeam } from '@/components/activity/ComposerBeam';
 import type { useI18n } from '@/lib/i18n';
 import type { useComposerSessionScope } from './useComposerSessionScope';
 import type { useComposerSessionLifecycle } from './useComposerSessionLifecycle';
@@ -73,8 +74,8 @@ type Dependencies = {
     editorState: Pick<ReturnType<typeof useComposerEditorState>, 'composerRef' | 'composerViewStore'>;
     draftText: Pick<ReturnType<typeof useComposerDraftText>, 'composerText' | 'editorValueRevision' | 'editorHistoryRevision'>;
     mobilePanels: Pick<ReturnType<typeof useComposerMobilePanels>, 'mobileControlsPanel' | 'setMobileControlsPanel'>;
-    sessionScope: Pick<ReturnType<typeof useComposerSessionScope>, 'isBtwActive' | 'claimAttachmentSlot' | 'messageSelectionActive' | 'currentSessionId' | 'currentSessionDirectoryForSync' | 'currentDirectory' | 'newSessionDraftOpen' | 'inputMode' | 'btwComposerSessionId' | 'isBtwPanelVisible' | 'hasPendingPermission' | 'btwPanel' | 'snippetDirectory'>;
-    sessionLifecycle: Pick<ReturnType<typeof useComposerSessionLifecycle>, 'handleExitBtw' | 'currentSessionPhase' | 'autoReviewRunning'>;
+    sessionScope: Pick<ReturnType<typeof useComposerSessionScope>, 'isBtwActive' | 'claimAttachmentSlot' | 'messageSelectionActive' | 'currentSessionId' | 'currentSessionDirectoryForSync' | 'currentDirectory' | 'newSessionDraftOpen' | 'inputMode' | 'btwComposerSessionId' | 'isBtwPanelVisible' | 'hasPendingPermission' | 'hasPendingForm' | 'btwPanel' | 'snippetDirectory'>;
+    sessionLifecycle: Pick<ReturnType<typeof useComposerSessionLifecycle>, 'handleExitBtw' | 'currentSessionPhase' | 'sessionPhase' | 'autoReviewRunning'>;
     draftHistory: Pick<ReturnType<typeof useComposerDraftHistory>, 'isPromptHistorySearchOpen' | 'historyValues'>;
     mobileActions: Pick<ReturnType<typeof useComposerMobileActions>, 'mobileCommentActive' | 'mobileComment' | 'pickPromptHistoryCandidate' | 'closePromptHistorySearch' | 'handleDictationSendStart' | 'handleDictationActiveChange'>;
     inlineContext: Pick<ReturnType<typeof useComposerInlineContext>, 'attachMobileCommentRef'>;
@@ -187,6 +188,7 @@ export function renderComposerForm({
     const { handlePaste } = paste;
     const { handleDictationInsert, handleDictationInsertAndSend, markDictationStart, recordingActive } = dictation;
     const selectionSessionId = messageSelectionActive ? currentSessionId : null;
+    const framed = !isMobile && !isVSCode && !selectionSessionId;
     const {
         effectiveBtwSelection, btwModelSelectorOpen, setBtwModelSelectorOpen, pinnedComposerSelection,
     } = selection;
@@ -232,39 +234,40 @@ export function renderComposerForm({
                 </div>
             ) : null}
             <div className={cn('chat-input-column relative overflow-visible', isComposerExpanded && 'flex flex-1 min-h-0 flex-col')}>
-                {!mobileCommentActive ? (<>
-                <ComposerDraftTargets
-                            isVSCode={isVSCode}
-                            isMobile={isMobile}
-                            showSelectors={showDraftTargetSelectors}
-                            exiting={draftPresentationExiting ?? false}
-                            presentationClassName={draftPresentationClassName}
-                            onOpenPicker={handleMobileDraftPickerChange}
-                            projects={draftProjects}
-                            selectedMachineId={selectedMachineId}
-                            machineOptions={machineOptions}
-                            onMachineChange={handleDraftMachineChange}
-                            selectedProject={selectedDraftProject}
-                            selectedDirectory={selectedDraftDirectory}
-                            selectedBranchLabel={selectedDraftBranchLabel}
-                            selectedBranchIsKnown={selectedDraftBranchIsKnown}
-                            hasUncommittedChanges={selectedDraftDirectoryHasUncommittedChanges}
-                            projectRootBranchOption={projectRootBranchOption}
-                            worktreeBranchOptions={worktreeBranchOptions}
-                            spaceBranchOptions={spaceBranchOptions}
-                            machineBranchOptions={machineBranchOptions}
-                            machineWorktreeOptions={machineWorktreeOptions}
-                            onCreateMachineWorktree={handleCreateMachineWorktree}
-                            branchItems={draftBranchItems}
-                            showBranchSelector={shouldShowDraftBranchSelector}
-                            onProjectChange={handleDraftProjectChange}
-                            onDirectoryChange={handleDraftDirectoryChange}
-                            onRefreshTarget={refreshDraftTarget}
-                            onCreateSpace={handleCreateSpace}
-                            onCreateCustomWorktree={handleCreateCustomWorktree}
-                            theme={currentTheme}
-                />
-                </>) : null}
+                <div className={framed ? cn('oc-composer-frame', isDesktopExpanded && 'flex min-h-0 flex-1 flex-col') : 'contents'}>
+                {!mobileCommentActive ? (
+                    <ComposerDraftTargets
+                        isVSCode={isVSCode}
+                        isMobile={isMobile}
+                        showSelectors={showDraftTargetSelectors}
+                        exiting={draftPresentationExiting ?? false}
+                        presentationClassName={draftPresentationClassName}
+                        onOpenPicker={handleMobileDraftPickerChange}
+                        projects={draftProjects}
+                        selectedMachineId={selectedMachineId}
+                        machineOptions={machineOptions}
+                        onMachineChange={handleDraftMachineChange}
+                        selectedProject={selectedDraftProject}
+                        selectedDirectory={selectedDraftDirectory}
+                        selectedBranchLabel={selectedDraftBranchLabel}
+                        selectedBranchIsKnown={selectedDraftBranchIsKnown}
+                        hasUncommittedChanges={selectedDraftDirectoryHasUncommittedChanges}
+                        projectRootBranchOption={projectRootBranchOption}
+                        worktreeBranchOptions={worktreeBranchOptions}
+                        spaceBranchOptions={spaceBranchOptions}
+                        machineBranchOptions={machineBranchOptions}
+                        machineWorktreeOptions={machineWorktreeOptions}
+                        onCreateMachineWorktree={handleCreateMachineWorktree}
+                        branchItems={draftBranchItems}
+                        showBranchSelector={shouldShowDraftBranchSelector}
+                        onProjectChange={handleDraftProjectChange}
+                        onDirectoryChange={handleDraftDirectoryChange}
+                        onRefreshTarget={refreshDraftTarget}
+                        onCreateSpace={handleCreateSpace}
+                        onCreateCustomWorktree={handleCreateCustomWorktree}
+                        theme={currentTheme}
+                    />
+                ) : null}
                 {selectionSessionId ? (
                     <MessageSelectionBar
                         sessionId={selectionSessionId}
@@ -397,8 +400,11 @@ export function renderComposerForm({
                     onDrop={handleDrop}
                     onDragEnd={handleDragEnd}
                 >
+                    {framed && !newSessionDraftOpen && currentSessionId && !isDragging && (
+                        <ComposerBeam active={sessionLifecycle.sessionPhase !== 'idle'} waiting={!isBtwActive && sessionScope.hasPendingForm} />
+                    )}
                     {isDragging && (
-                        <div className="absolute inset-0 z-50 flex items-center justify-center bg-background/90 rounded-xl">
+                        <div className="absolute inset-0 z-50 flex items-center justify-center bg-background/90 rounded-[inherit]">
                             <div className="text-center">
                                 <div className="inline-flex justify-center">
                                     <button
@@ -483,7 +489,7 @@ export function renderComposerForm({
                                 boundSelector={isMobile ? '[data-composer-bound]' : undefined}
                                 boundGapPx={MOBILE_COMPOSER_BOUND_GAP_PX}
                                 className={cn(
-                                    // oxlint-disable-next-line openchamber/no-physical-sides -- OverlayScrollbar anchors to physical right; .cm-content reserves the 12px right gutter inside the scroller
+                                    // oxlint-disable-next-line ling/no-physical-sides -- OverlayScrollbar anchors to physical right; .cm-content reserves the 12px right gutter inside the scroller
                                     'min-h-[52px] pl-3 pr-0 relative z-10',
                                     isComposerExpanded
                                         ? cn('h-full min-h-0', isMobile ? 'py-2.5' : 'py-4')
@@ -573,6 +579,7 @@ export function renderComposerForm({
                 ) : null}
                 </div>
                 </ComposerUnderMessageSelectionContext.Provider>
+                </div>
                 {isMobile && !isBtwActive ? (
                     <MemoModelControls
                         className="hidden"

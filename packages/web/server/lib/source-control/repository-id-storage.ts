@@ -32,9 +32,9 @@ const isFilesystemRecord = (record: unknown): record is RepositoryFilesystemReco
 
 export async function resolveRepositoryFilesystemId(commonDirectory: string, { fsImpl = fs } = {}) {
   const stats = await fsImpl.stat(commonDirectory);
-  const dataDir = process.env.OPENCHAMBER_DATA_DIR
-    ? path.resolve(process.env.OPENCHAMBER_DATA_DIR)
-    : path.join(os.homedir(), '.config', 'openchamber');
+  const dataDir = process.env.LING_DATA_DIR
+    ? path.resolve(process.env.LING_DATA_DIR)
+    : path.join(os.homedir(), '.config', 'ling');
   const filePath = path.join(dataDir, 'repository-identities', `${digest(commonDirectory)}.json`);
   const read = async () => {
     let encoded;

@@ -6,11 +6,11 @@ import crypto from 'node:crypto';
 import { createRemoteClientAuthRuntime } from './remote-clients.js';
 import { createClientConnections, rememberRequestAccount, rememberRequestClient, trackRequestClientConnection } from './client-connections.js';
 import { createClientRevoker } from './client-revoker.js';
-import { createLiveMembers } from '../openchamber-account/live-members.js';
-import { endRemovedMembers } from '../openchamber-account/server.js';
+import { createLiveMembers } from '../ling-account/live-members.js';
+import { endRemovedMembers } from '../ling-account/server.js';
 
 const setup = async () => {
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-client-revoker-test-'));
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-client-revoker-test-'));
   const remoteClients = createRemoteClientAuthRuntime({
     fsPromises: fs,
     path,

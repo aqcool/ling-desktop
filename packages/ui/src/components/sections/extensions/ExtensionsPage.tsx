@@ -21,6 +21,7 @@ import { ExtensionFoldersSection, ExtensionInstallFolders } from './ExtensionFol
 import { ExtensionSettings } from './ExtensionSettings';
 import { ExtensionPluginOptionsSection } from './ExtensionPluginOptionsSection';
 import { ExtensionProviderPermissions } from './ExtensionProviderPermissions';
+import { useStableCallback } from '@/hooks/useStableCallback';
 import { useInstallFolders } from './useInstallFolders';
 import { GuestApprovalDialog } from './GuestApprovalDialog';
 import { OpenCodePluginBanner } from './OpenCodePluginBanner';
@@ -52,7 +53,7 @@ import { cn } from '@/lib/utils';
 import { isMobileSurfaceRuntime } from '@/lib/runtimeSurface';
 import { openExternalUrl } from '@/lib/url';
 import { canRequestNativeDirectoryAccess, pathForDroppedFile, requestDirectoryAccess, requestFileAccess } from '@/lib/desktop';
-import type { PublicSocketBinding } from '@openchamber/sdk';
+import type { PublicSocketBinding } from '@ling/sdk';
 
 
 type InstallSource =
@@ -591,6 +592,7 @@ export const ExtensionsPage: React.FC = () => {
   const [dropActive, setDropActive] = React.useState(false);
   const [addOpen, setAddOpen] = React.useState(false);
   const installFolders = useInstallFolders();
+  const resetInstallFolders = useStableCallback(installFolders.reset);
   const [selectedId, setSelectedId] = React.useState<string | null>(null);
   const dragDepth = React.useRef(0);
   const zipInputRef = React.useRef<HTMLInputElement | null>(null);
@@ -790,9 +792,9 @@ export const ExtensionsPage: React.FC = () => {
       return;
     }
     setInstallValue(request.source);
-    installFolders.reset();
+    resetInstallFolders();
     setAddOpen(true);
-  }, [busy, installRequest, status]);
+  }, [busy, installRequest, resetInstallFolders, status]);
 
   const add = async () => {
     const trimmed = installValue.trim();
@@ -1187,7 +1189,7 @@ export const ExtensionsPage: React.FC = () => {
               <SettingsAddCard
                 label={t('settings.extensions.grid.addTitle')}
                 hint={t('settings.extensions.grid.addHint')}
-                onClick={() => { installFolders.reset(); setAddOpen(true); }}
+                onClick={() => { resetInstallFolders(); setAddOpen(true); }}
                 settingsItem="extensions.add"
               />
               {guests.map((guest) => (

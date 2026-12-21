@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, test } from 'bun:test';
-import { ecdsaVerify, utf8 } from '@openchamber/account-core';
+import { ecdsaVerify, utf8 } from '@ling/account-core';
 
 const cryptoKeyGlobal = Object.getOwnPropertyDescriptor(globalThis, 'CryptoKey');
 Reflect.deleteProperty(globalThis, 'CryptoKey');

@@ -240,7 +240,7 @@ describe('session routes bound their upstream read', () => {
         // The shelled message route only handles the request when the client
         // asks for shelled parts; without the header it falls through to the
         // generic proxy.
-        createRequestDouble('/api/session/ses_1/message', { 'x-openchamber-part-shells': 'v1' }),
+        createRequestDouble('/api/session/ses_1/message', { 'x-ling-part-shells': 'v1' }),
         res,
         () => {},
       );
@@ -336,7 +336,7 @@ describe('session list metadata', () => {
     const upstream = http.createServer((_req, res) => {
       res.setHeader('content-type', 'application/json');
       res.end(JSON.stringify({ data: [
-        { id: 'ses_upstream', metadata: { openchamber: { knowledge_context_delivered: 'mg:a:1', work: { state: 'done' } } } },
+        { id: 'ses_upstream', metadata: { ling: { knowledge_context_delivered: 'mg:a:1', work: { state: 'done' } } } },
         { id: 'ses_legacy', metadata: {} },
       ] }));
     });
@@ -345,13 +345,13 @@ describe('session list metadata', () => {
       const app = createRecordingApp();
       registerOpenCodeProxy(app, createStubDeps(`http://127.0.0.1:${upstream.address().port}`, {
         getArchivedSessions: async () => null,
-        getStoredSessionState: async () => ({ metadata: { ses_legacy: { openchamber: { knowledge_context_delivered: 'mg:b:2', pinned: true } } }, modes: new Map() }),
+        getStoredSessionState: async () => ({ metadata: { ses_legacy: { ling: { knowledge_context_delivered: 'mg:b:2', pinned: true } } }, modes: new Map() }),
       }));
       const res = createResponseDouble();
       await app.routes.get('/api/session')(createRequestDouble('/api/session'), res, () => {});
       expect(res.body.data.map((session) => session.metadata)).toEqual([
-        { openchamber: { work: { state: 'done' } } },
-        { openchamber: { pinned: true } },
+        { ling: { work: { state: 'done' } } },
+        { ling: { pinned: true } },
       ]);
     } finally {
       await new Promise((resolve) => upstream.close(resolve));
@@ -381,7 +381,7 @@ describe('generic proxy failures on a prompt', () => {
         method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: 'msg_1', text: 'hi' }),
       });
       expect(response.status).toBe(503);
-      expect(response.headers.get('x-openchamber-error')).toBe('opencode-unreachable');
+      expect(response.headers.get('x-ling-error')).toBe('opencode-unreachable');
     });
   }, 30_000);
 
@@ -391,7 +391,7 @@ describe('generic proxy failures on a prompt', () => {
         method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: 'msg_1', text: 'hi' }),
       });
       expect(response.status).toBe(503);
-      expect(response.headers.get('x-openchamber-error')).toBe('opencode-unreachable');
+      expect(response.headers.get('x-ling-error')).toBe('opencode-unreachable');
     }, { openCodePort: null, isOpenCodeReady: false });
   }, 30_000);
 
@@ -399,7 +399,7 @@ describe('generic proxy failures on a prompt', () => {
     await withProxyToClosedPort(async (origin) => {
       const response = await fetch(`${origin}/api/session/ses_1/abort`, { method: 'POST' });
       expect(response.status).toBe(503);
-      expect(response.headers.get('x-openchamber-error')).toBeNull();
+      expect(response.headers.get('x-ling-error')).toBeNull();
     });
   }, 30_000);
 });

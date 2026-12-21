@@ -1,4 +1,4 @@
-/** Projects another OpenChamber keeps ready on a machine: their state, the files sent with them, and the folder they are cloned into. */
+/** Projects another Ling keeps ready on a machine: their state, the files sent with them, and the folder they are cloned into. */
 export const machineSatellitesI18n = {
   en: {
     "settings.machines.satellite.state.sending_files": "Waiting for files",

@@ -6,6 +6,7 @@ dist/
 dist-bundle/
 
 # Generated packaging resources
+resources/computer-use/
 resources/web-dist/
 resources/web-dist-staging-*/
 resources/sidecar/

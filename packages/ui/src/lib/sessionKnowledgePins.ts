@@ -17,14 +17,14 @@ const ids = z.array(z.string().catch('')).catch([]).transform((values) => [
 const copies = z.array(z.object({ kind: z.enum(['note', 'plan']), id: z.string() })).catch([]);
 
 const pinsSchema = z.object({
-  openchamber: z.object({
+  ling: z.object({
     project_context_pins: z.object({
       notes: ids.optional(),
       plans: ids.optional(),
       copies: copies.optional(),
     }),
   }),
-}).transform(({ openchamber: { project_context_pins: pins } }): SessionKnowledgePins => ({
+}).transform(({ ling: { project_context_pins: pins } }): SessionKnowledgePins => ({
   notes: pins.notes ?? [],
   plans: pins.plans ?? [],
   copies: {

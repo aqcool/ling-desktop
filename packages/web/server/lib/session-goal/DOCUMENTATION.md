@@ -1,21 +1,21 @@
 # Session Goal
 
 Server-side control loop that keeps a session working toward a user-defined
-objective stored under `metadata.openchamber.goal`, with Jev (the
-classification model) or the small model as an independent progress check. Built on OpenChamber's backend-driven
+objective stored under `metadata.ling.goal`, with Jev (the
+classification model) or the small model as an independent progress check. Built on ling's backend-driven
 architecture (session-assist is the structural template): the loop lives in
 the web server and survives UI disconnects.
 
 ## Ownership
 
 This module owns objective storage, goal creation, objective routes and the
-server-side progress loop. OpenChamber's session metadata store owns persistence
+server-side progress loop. ling's session metadata store owns persistence
 and calls `notifyGoalChanged` after saving a goal. OpenCode owns session execution;
 the UI owns arming goals and presenting their state.
 
 ## Invariants
 
-- Goal writes re-read OpenChamber's metadata and check the logical goal id so a
+- Goal writes re-read ling's metadata and check the logical goal id so a
   replacement or clear during a tick drops the stale write. Metadata updates
   preserve neighbouring feature payloads.
 - Objective storage validates session ids before filesystem access. Metadata
@@ -52,7 +52,7 @@ the UI owns arming goals and presenting their state.
   the late interruption of an execution paused before Resume with no execution
   started since.
 
-## Goal payload (`metadata.openchamber.goal`)
+## Goal payload (`metadata.ling.goal`)
 
 ```
 {
@@ -93,7 +93,7 @@ session and drops the write when the stored goal id no longer matches.
 ## File-backed objectives
 
 The objective TEXT lives in `<data-dir>/goals/<sessionId>.md` (data dir =
-`OPENCHAMBER_DATA_DIR` or `~/.config/openchamber`), keyed by the SESSION ID:
+`LING_DATA_DIR` or `~/.config/ling`), keyed by the SESSION ID:
 sessions are globally unique and carry one goal at a time, so the mapping is
 deterministic and a new goal simply overwrites the file. Metadata carries
 only `objectiveFile: true` — never a path — so user-writable metadata cannot
@@ -103,7 +103,7 @@ before touching the filesystem). Rationale: metadata rides every
 
 - `objectives.js` — write/read/delete, 5000-char clamp.
 - `routes.js` — `PUT/GET/DELETE /api/goals/objective/:sessionId`
-  (OpenChamber-owned, registered before the generic proxy; JSON parsing via
+  (ling-owned, registered before the generic proxy; JSON parsing via
   the `/api/goals` family in core-routes). The UI writes the file BEFORE
   patching the goal metadata, because the loop reads the file as soon as the
   metadata lets it run, and falls back to an inline objective when the
@@ -127,9 +127,9 @@ before touching the filesystem). Rationale: metadata rides every
   the objective file to the fork's id, or inline the text when that write
   fails (`packages/ui/src/lib/sessionForkInheritance.ts`). The copy re-reads
   the fork's goal id first and is skipped when the user armed a new goal on
-  the fork meanwhile. Forks made through `POST /api/openchamber/sessions/:id/fork`
+  the fork meanwhile. Forks made through `POST /api/ling/sessions/:id/fork`
   (CLI, scheduled tasks) get the same repair server-side before the prompt is
-  dispatched (`openchamber-sessions/fork-inheritance.js`); UI forks call
+  dispatched (`ling-sessions/fork-inheritance.js`); UI forks call
   OpenCode directly, so both implementations exist. `/btw` forks drop the goal
   with the rest of the inherited namespace.
 
@@ -164,7 +164,7 @@ before touching the filesystem). Rationale: metadata rides every
      `/api/session/active`, bail if the parent resumed; then read OpenCode's
       job list (2.2.6+) for the whole subagent tree and bail while a
        background subagent or image runs; then read active sessions' parent
-       links and bail while a direct child is active, since child sessions OpenChamber starts
+       links and bail while a direct child is active, since child sessions ling starts
       itself (workflow agents) are no OpenCode jobs and an older OpenCode has
       no job list. The loop rechecks after
       another quiet window so a missed parent idle event cannot strand the
@@ -397,7 +397,7 @@ runtime stop aborts the current read and clears the retry timer.
   subagents…" while a session under it runs, read from the live status index
   (`hasActiveSubagent` in `sync/global-session-status.ts`).
 - Sidebar glyph next to the date in `SessionNodeItem`.
-- `components/sections/openchamber/SessionGoalCheckerField.tsx` — Settings →
+- `components/sections/ling/SessionGoalCheckerField.tsx` — Settings →
   Chat → Goal: Jev or the small model checks progress
   (`sessionGoalChecker`). Without a classification provider the Jev chip is
   disabled and the small model shows as chosen, matching the server.
@@ -408,7 +408,7 @@ runtime stop aborts the current read and clears the retry timer.
 
 Scheduled tasks can run as goals: `execution.goalEnabled` (+ optional
 `execution.goalTokenBudget`) on a task makes the scheduled-tasks runtime
-write the goal into OpenChamber's session metadata store through the
+write the goal into ling's session metadata store through the
 `persistSessionGoal` seam `server/index.js` hands it (objective = the expanded
 task prompt; v2 `CommandInfo` carries no template, so a slash command's
 objective is its raw invocation) and attach the goal-mode intro part to normal
@@ -416,8 +416,8 @@ prompts. The store write is what arms the loop (`notifyGoalChanged`).
 
 ## CLI-created goals
 
-`openchamber session create --prompt <text> --goal` uses the explicit
-`POST /api/openchamber/sessions` orchestration route. The server creates the
+`ling session create --prompt <text> --goal` uses the explicit
+`POST /api/ling/sessions` orchestration route. The server creates the
 session, fits and stores the expanded prompt as its objective, patches active
 goal metadata, appends the synthetic goal reminder, and only then dispatches
 the prompt. `--goal-token-budget` applies the same optional budget contract as
@@ -427,7 +427,7 @@ expansion becomes the audit objective; goal metadata
 is still installed before the command runs. A missing command template falls
 back to the raw invocation.
 
-`openchamber session send --goal` and `openchamber session fork --goal` use
+`ling session send --goal` and `ling session fork --goal` use
 the same server-owned prompt orchestration. Send installs a fresh goal on the
 target session; fork first uses the official OpenCode fork operation (at the
 optional message boundary), then installs the goal on the new session. Both
@@ -558,7 +558,7 @@ goal and its counters, shows as paused after a restore, and Resume continues it.
 ### Why a subagent job needs a running child session and not only its job record
 
 OpenCode stores a background job's row when it starts and clears it when the
-job settles. The OpenCode that OpenChamber manages runs no restart sweep
+job settles. The OpenCode that ling manages runs no restart sweep
 (`../opencode/DOCUMENTATION.md`, *Why restart recovery has one continuation
 per user turn*), so a subagent job whose OpenCode stopped mid-run stays listed
 as `running` for good, and the goal waited on it through every restart until

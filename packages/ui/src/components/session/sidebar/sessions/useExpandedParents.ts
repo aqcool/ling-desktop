@@ -2,7 +2,7 @@ import React from 'react';
 import { z } from 'zod';
 import { toggleExpandedParentKey } from '../utils';
 
-export const SESSION_EXPANDED_STORAGE_KEY = 'oc.sessions.expandedParents.v3';
+export const SESSION_EXPANDED_STORAGE_KEY = 'ling.sessions.expandedParents.v3';
 
 const expandedParentsSchema = z.array(z.string());
 

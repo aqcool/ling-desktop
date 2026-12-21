@@ -24,7 +24,7 @@ import { SESSION_TITLE_PLUGIN_HELPERS, createSessionTitleSetupCode } from './ses
 import { reviewSetup } from './review-plugin.js';
 import type { ManagedConfigSettings } from './managed-config-file.js';
 
-export const EXTERNAL_PLUGIN_ID = 'openchamber';
+export const EXTERNAL_PLUGIN_ID = 'ling';
 export const EXTERNAL_BRIDGE_FILE_NAME = 'runtime-bridge.json';
 export const EXTERNAL_PLUGIN_RPC = { rpcID: EXTERNAL_PLUGIN_ID, method: 'prove' } as const;
 const PROOF_TIMEOUT_MS = 2_000;
@@ -378,7 +378,7 @@ ${agentTool.transformBody}
     }
 ${agentTool.hooksSetup}
 ${createLimitFailoverSetupCode({ callbackExpr: 'failoverCallback()' })}
-${createPermissionHookSetupCode({ callbackExpr: 'permissionCallback()', isActiveExpr: '!process.env.OPENCHAMBER_AGENT_TOOL_URL' })}
+${createPermissionHookSetupCode({ callbackExpr: 'permissionCallback()', isActiveExpr: '!process.env.LING_AGENT_TOOL_URL' })}
 ${createSessionTitleSetupCode({ isActiveExpr: 'Boolean(resolveConnection())' })}
 ${reviewSetup('resolveConnection()', 'Boolean(resolveConnection())')}
 ${createAgentShellSetupCode({ callbackExpr: 'agentShellCallback()' })}
@@ -412,7 +412,7 @@ ${createShellDescriptionHookCode()}
       if (typeof watcher.unref === "function") watcher.unref()
     } catch {}
 
-    // Catch hard-killed OpenChamber processes that could not unlink the bridge file.
+    // Catch hard-killed Ling processes that could not unlink the bridge file.
     const livenessTimer = setInterval(() => {
       if (lastActive) void syncState()
     }, 5000)
@@ -742,7 +742,7 @@ export const registerExternalPluginBridgeRoutes = (
         pluginPath: bridge.pluginDirectory,
       });
     } catch (error) {
-      console.error('Failed to add OpenChamber plugin to global OpenCode config:', error);
+      console.error('Failed to add ling plugin to global OpenCode config:', error);
       return res.status(500).json({
         error: 'write-failed',
         message: (isRecord(error) && isString(error.message) ? error.message : undefined) ?? 'Failed to write the OpenCode config.',
@@ -769,7 +769,7 @@ export const registerExternalPluginBridgeRoutes = (
         removed: result.removed,
       });
     } catch (error) {
-      console.error('Failed to remove OpenChamber plugin from global OpenCode config:', error);
+      console.error('Failed to remove ling plugin from global OpenCode config:', error);
       return res.status(500).json({
         error: 'write-failed',
         message: (isRecord(error) && isString(error.message) ? error.message : undefined) ?? 'Failed to write the OpenCode config.',

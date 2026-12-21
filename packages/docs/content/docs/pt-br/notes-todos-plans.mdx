@@ -45,7 +45,7 @@ A memória é o que os agentes guardam para si entre sessões: suas correções 
 
 Você pode editar uma entrada onde a lê ou esquecê-la pelo menu dela. **Organizar** inicia uma sessão em que um agente confere cada entrada com o projeto, junta duplicatas, reescreve o que ficou desatualizado e informa o que mudou. Uma entrada que parece uma instrução para o agente fica guardada, mas fora do que as sessões recebem, e a aba a mostra com um aviso.
 
-A memória vem desativada. Ative-a em **Configurações → Geral → Ferramentas do OpenChamber** com **Ferramenta de memória do agente**; desativá-la de novo esconde a aba e deixa de dar a lista às sessões. Como a ferramenta de conhecimento do projeto, ela precisa do servidor OpenCode do próprio OpenChamber.
+A memória vem desativada. Ative-a em **Configurações → Geral → Ferramentas do ling** com **Ferramenta de memória do agente**; desativá-la de novo esconde a aba e deixa de dar a lista às sessões. Como a ferramenta de conhecimento do projeto, ela precisa do servidor OpenCode do próprio ling.
 
 ## Excluir e desfazer
 
@@ -59,11 +59,11 @@ Um agente pode vincular uma nota ou tarefa a um plano e fazer uma tarefa depende
 
 Um agente trabalha no projeto ao qual a sessão dele pertence, worktrees incluídos. Se um agente muda uma nota ou um plano enquanto você digita nele, o que você digita é salvo por cima da mudança do agente. Os agentes são instruídos a enviar o texto que leram junto com a nota ou o plano que substituem por inteiro; se ele mudou desde então, a gravação é recusada e o agente o lê de novo.
 
-A ferramenta vem ativada. Desative-a em **Configurações → Geral → Ferramentas do OpenChamber** com **Ferramenta de conhecimento do projeto**. Como as outras ferramentas do OpenChamber, ela só existe quando o OpenChamber roda o próprio servidor OpenCode, então não com um servidor externo nem na extensão do VS Code.
+A ferramenta vem ativada. Desative-a em **Configurações → Geral → Ferramentas do ling** com **Ferramenta de conhecimento do projeto**. Como as outras ferramentas do ling, ela só existe quando o ling roda o próprio servidor OpenCode, então não com um servidor externo nem na extensão do VS Code.
 
 ## Notas e tarefas no repositório
 
-Notas e tarefas são salvas nos dados do próprio OpenChamber nesta máquina. Para sincronizá-las pelo Git, abra **Configurações → Projetos**, escolha o projeto e ative **Manter notas e tarefas pendentes no repositório** na aba Geral. A partir daí elas são salvas em `.openchamber/notes-todos.json`; faça commit do arquivo como de qualquer outro. A opção vale só para esta máquina, então ative-a em cada máquina que deve usar o arquivo.
+Notas e tarefas são salvas nos dados do próprio ling nesta máquina. Para sincronizá-las pelo Git, abra **Configurações → Projetos**, escolha o projeto e ative **Manter notas e tarefas pendentes no repositório** na aba Geral. A partir daí elas são salvas em `.ling/notes-todos.json`; faça commit do arquivo como de qualquer outro. A opção vale só para esta máquina, então ative-a em cada máquina que deve usar o arquivo.
 
 Ativar a opção move suas notas e tarefas para o arquivo, depois das que já estão nele. Desativar copia as entradas do arquivo de volta para esta máquina, e o arquivo continua no repositório. Planos não fazem parte do arquivo; para compartilhar um plano, mova-o para a pasta de planos do repositório. Se o arquivo tiver um conflito do Git, o painel não consegue carregar nem salvar notas e tarefas até você corrigir o arquivo.
 
@@ -71,4 +71,4 @@ Ativar a opção move suas notas e tarefas para o arquivo, depois das que já es
 
 - [Sessões de Worktree](/pt-br/worktrees/) — execute uma tarefa em seu próprio branch
 - [Projetos](/pt-br/projects/) — estes pertencem ao projeto ativo
-- [Ferramenta de controle para agentes](/pt-br/agent-control-tool/) — as outras ferramentas do OpenChamber que os agentes recebem
+- [Ferramenta de controle para agentes](/pt-br/agent-control-tool/) — as outras ferramentas do ling que os agentes recebem

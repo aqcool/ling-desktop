@@ -8,9 +8,9 @@ import type { CredentialEntry } from '@opencode/client';
 import { configureClaudeLoginMachine } from './claudeLogin';
 import { configureOpenCodeCredentials } from './opencodeAuth';
 
-const previousQuotaDataDirectory = process.env.OPENCHAMBER_DATA_DIR;
-const temporaryQuotaDataDirectory = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-vscode-quota-'));
-process.env.OPENCHAMBER_DATA_DIR = temporaryQuotaDataDirectory;
+const previousQuotaDataDirectory = process.env.LING_DATA_DIR;
+const temporaryQuotaDataDirectory = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-vscode-quota-'));
+process.env.LING_DATA_DIR = temporaryQuotaDataDirectory;
 // The Claude reader looks at Claude Code's own login (the Keychain, ~/.claude) before OpenCode's; a home of
 // the test's own keeps the developer's login out of these results.
 const previousClaudeEnvironment = { HOME: process.env.HOME, CLAUDE_CONFIG_DIR: process.env.CLAUDE_CONFIG_DIR, CLAUDE_CODE_OAUTH_TOKEN: process.env.CLAUDE_CODE_OAUTH_TOKEN };
@@ -74,8 +74,8 @@ import { fetchQuotaLimitResets } from './usageLimitResets';
 type MockResponseInit = { ok?: boolean; status?: number };
 
 after(() => {
-  if (previousQuotaDataDirectory === undefined) delete process.env.OPENCHAMBER_DATA_DIR;
-  else process.env.OPENCHAMBER_DATA_DIR = previousQuotaDataDirectory;
+  if (previousQuotaDataDirectory === undefined) delete process.env.LING_DATA_DIR;
+  else process.env.LING_DATA_DIR = previousQuotaDataDirectory;
   os.homedir = realHomedir;
   Object.defineProperty(process, 'platform', { value: realPlatform });
   for (const [name, value] of Object.entries(previousClaudeEnvironment)) {
@@ -178,7 +178,7 @@ describe('OpenCode Go quota provider (VS Code parity)', () => {
 
     assert.equal(result.ok, true);
     assert.equal((request?.headers as Record<string, string> | undefined)?.Authorization, 'Bearer test-token');
-    assert.equal((request?.headers as Record<string, string> | undefined)?.['x-opencode-session'], 'openchamber-usage');
+    assert.equal((request?.headers as Record<string, string> | undefined)?.['x-opencode-session'], 'ling-usage');
     assert.equal(result.usage!.windows['5h']!.usedPercent, 25);
     assert.throws(() => fs.statSync(legacyPath));
   });

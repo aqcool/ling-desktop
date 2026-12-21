@@ -78,7 +78,7 @@ describe('app link confirmation inside VS Code', () => {
     const opened: string[] = [];
     Object.defineProperty(globalThis, 'window', { configurable: true, value: {
       __VSCODE_CONFIG__: { uriScheme: 'vscode' },
-      __OPENCHAMBER_RUNTIME_APIS__: {
+      __LING_RUNTIME_APIS__: {
         runtime: { isVSCode: true },
         vscode: { openExternalUrl: async (url: string) => { opened.push(url); } },
       },

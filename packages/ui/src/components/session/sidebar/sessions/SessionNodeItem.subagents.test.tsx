@@ -134,7 +134,7 @@ const expander = () => host.querySelector('[role="button"][aria-expanded]');
 const agentWithWorkerNode = (): SessionNode => {
   const node = subagentParentNode();
   const worker = node.children[0];
-  return { ...node, children: [{ ...worker, session: { ...worker.session, metadata: { openchamber: { kind: 'operator-child', parentID: 'ses_parent' } } } }] };
+  return { ...node, children: [{ ...worker, session: { ...worker.session, metadata: { ling: { kind: 'operator-child', parentID: 'ses_parent' } } } }] };
 };
 
 // What the eye gets with the pointer elsewhere: happy-dom matches no :hover, so only resting styles apply.
@@ -237,7 +237,7 @@ test('a one-line row keeps its badge out of what hides under the hover actions, 
 test('the badge of a detailed row opens the waiting page of the hidden subagent and asks the chat to show it', async () => {
   useSessionDisplayStore.setState({ showSubagentSessions: false });
   await act(async () => applyWaitingPageEvent(
-    { type: 'openchamber.page-waiting', properties: { sessionID: 'ses_subagent', directory: '/project-a', page: { id: 'call-1', title: 'Pick a layout' } } },
+    { type: 'ling.page-waiting', properties: { sessionID: 'ses_subagent', directory: '/project-a', page: { id: 'call-1', title: 'Pick a layout' } } },
     () => '/project-a',
   ));
   const { selected, handleSessionSelect } = recordSelections();

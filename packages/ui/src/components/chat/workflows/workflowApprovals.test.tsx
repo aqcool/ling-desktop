@@ -33,7 +33,7 @@ const runOf = (id: string): WorkflowRun => ({
     state: 'awaiting-approval', attempt: 0, createdAt: 1, currentPhase: null, phases: [], agents: [], steps: [], questions: [], logs: [],
 });
 const proposal = (id: string, messageID: string) => ({
-    type: 'tool', tool: 'openchamber_workflow', id, callID: id, sessionID: sessionId, messageID,
+    type: 'tool', tool: 'ling_workflow', id, callID: id, sessionID: sessionId, messageID,
     state: { status: 'completed', input: { action: 'workflow.run' },
         output: JSON.stringify({ ok: true, action: 'workflow.run', data: { runId: id } }), time: { start: 1, end: 2 } },
 } as const);
@@ -304,7 +304,7 @@ test('opening a workflow agent from its status row passes the agent directory', 
 const operator = (id: string, parentID: string) => ({
     id, parentID, title: id, directory, projectID: 'project', time: { created: 1, updated: 2 },
     cost: 0, tokens: { input: 0, output: 0, reasoning: 0, cache: { read: 0, write: 0 } },
-    metadata: { openchamber: { kind: 'operator-child', parentID } },
+    metadata: { ling: { kind: 'operator-child', parentID } },
 });
 
 test('approval discovery stays linear even with hundreds of operator children', async () => {
@@ -434,7 +434,7 @@ test('the panel uses the decline endpoint and disables both buttons until it res
         const decline = host.querySelector<HTMLButtonElement>(`button[aria-label="Don't run"]`);
         if (!approve || !decline) throw new Error('Expected both workflow actions');
         await act(async () => decline.click());
-        expect(requests).toEqual([{ url: '/api/openchamber/workflows/pending/decline', method: 'POST' }]);
+        expect(requests).toEqual([{ url: '/api/ling/workflows/pending/decline', method: 'POST' }]);
         expect([approve.disabled, decline.disabled]).toEqual([true, true]);
         await act(async () => finish());
         expect([approve.disabled, decline.disabled]).toEqual([false, false]);

@@ -53,9 +53,10 @@ import { memoryDreamingI18n } from './memory-dreaming.i18n';
 import { usageToolI18n } from './usage-tool.i18n';
 import { externalOpenCodePluginI18n } from './external-opencode-plugin.i18n';
 import { enterpriseAgentPolicyI18n } from './enterprise-agent-policy.i18n';
-import { openchamberToolsLayoutI18n } from './openchamber-tools-layout.i18n';
-import { openchamberToolOutputI18n } from './openchamber-tool-output.i18n';
+import { lingToolsLayoutI18n } from './ling-tools-layout.i18n';
+import { lingToolOutputI18n } from './ling-tool-output.i18n';
 import { opencodeToolOutputI18n } from './opencode-tool-output.i18n';
+import { activityVisualsI18n } from './activity-visuals.i18n';
 import { agentStatusI18n } from './agent-status.i18n';
 import { androidWidgetsI18n } from './android-widgets.i18n';
 import { selectionApprovalI18n } from './selection-approval.i18n';
@@ -70,6 +71,7 @@ import { sidebarSectionsI18n } from './sidebar-sections.i18n';
 import { worktreeArchiveI18n } from './worktree-archive.i18n';
 import { operatorChildrenI18n } from './operator-children.i18n';
 import { leadI18n } from './lead.i18n';
+import { sessionImportI18n } from './session-import.i18n';
 import { syncedItemsI18n } from './synced-items.i18n';
 import { omniSearchI18n } from './omni-search.i18n';
 import { overviewI18n } from './overview.i18n';
@@ -295,10 +297,11 @@ export const dict = {
   ...usageToolI18n.en,
   ...externalOpenCodePluginI18n.en,
   ...enterpriseAgentPolicyI18n.en,
-  ...openchamberToolsLayoutI18n.en,
-  ...openchamberToolOutputI18n.en,
+  ...lingToolsLayoutI18n.en,
+  ...lingToolOutputI18n.en,
   ...opencodeToolOutputI18n.en,
   ...agentStatusI18n.en,
+  ...activityVisualsI18n.en,
   ...androidWidgetsI18n.en,
   ...snippetsI18n.en,
   ...sidebarWorkI18n.en,
@@ -310,6 +313,7 @@ export const dict = {
   ...worktreeArchiveI18n.en,
   ...operatorChildrenI18n.en,
   ...leadI18n.en,
+  ...sessionImportI18n.en,
   ...syncedItemsI18n.en,
   ...omniSearchI18n.en,
   ...overviewI18n.en,
@@ -797,7 +801,7 @@ export const dict = {
   'sessions.sidebar.header.search.clear': 'Clear search',
   'sessions.sidebar.footer.actions.settings': 'Settings',
   'sessions.sidebar.footer.actions.shortcuts': 'Shortcuts',
-  'sessions.sidebar.footer.actions.aboutOpenChamber': 'About ling',
+  'sessions.sidebar.footer.actions.aboutLing': 'About ling',
   'sessions.sidebar.footer.actions.update': 'Update',
   'sessions.sidebar.footer.actions.updateApp': 'Update app',
   'sessions.sidebar.empty.noSessions.title': 'No sessions yet',
@@ -1292,6 +1296,7 @@ export const dict = {
   'gitView.history.renderDiffAnyway': 'Render anyway',
   'gitView.history.title': 'History',
   'gitView.history.refresh': 'Refresh',
+  'gitView.list.title': 'List',
   'gitView.graph.title': 'Graph',
   'gitView.integrate.checking': 'Checking…',
   'gitView.integrate.cherryPickAbortedToast': 'Cherry-pick aborted',
@@ -1548,7 +1553,7 @@ export const dict = {
   'gitView.toast.contributorPublishCancelledAfterUpdate': 'Changes were updated locally, but publishing was cancelled.',
   'gitView.toast.unstageFileFailed': 'Failed to unstage changes',
   'gitView.worktree.availableInWorktreeMode': 'Available only in worktree mode',
-  'contextPanel.mode.chat': 'Chat',
+  'contextPanel.mode.chat': 'Side chat',
   'contextPanel.mode.files': 'Files',
   'contextPanel.mode.diff': 'Changes',
   'contextPanel.mode.stagedDiff': 'Staged Diff',
@@ -1718,6 +1723,12 @@ export const dict = {
   'contextPanel.browser.addressAria': 'Browser address',
   'contextPanel.browser.history.label': 'Recent addresses',
   'contextPanel.browser.history.forget': 'Remove from history',
+  'contextPanel.launcher.title': 'New tab',
+  'contextPanel.launcher.search': 'Search files or enter a URL',
+  'contextPanel.launcher.open': 'Open',
+  'contextPanel.launcher.pin': 'Pin {name}',
+  'contextPanel.launcher.unpin': 'Unpin {name}',
+  'contextPanel.launcher.reset': 'Reset to defaults',
   'contextPanel.browser.newTab': 'New browser tab',
   'contextPanel.browser.empty': 'Web browser',
   'contextPanel.browser.emptyHint': 'Enter an address above to start browsing the web',
@@ -2459,14 +2470,15 @@ export const dict = {
   'directoryTree.section.pinned': 'Pinned',
   'directoryTree.section.browse': 'Browse',
   'aboutDialog.versionLabel': 'Version {version}',
-  'aboutDialog.openChamberVersionLabel': 'ling version {version}',
+  'aboutDialog.lingVersionLabel': 'ling version {version}',
   'aboutDialog.openCodeVersionLabel': 'OpenCode version {version}',
   'aboutDialog.appVersionLabel': 'App version {version}',
   'aboutDialog.actions.copyDiagnostics': 'Copy diagnostics',
   'aboutDialog.actions.preparingDiagnostics': 'Preparing diagnostics...',
   'aboutDialog.actions.diagnosticsCopied': 'Diagnostics copied',
   'aboutDialog.diagnosticsDescription': 'Includes ling state, OpenCode health, directories, and projects.',
-  'aboutDialog.footerNote': 'Made with love for the community',
+  'aboutDialog.actions.repository': 'GitHub repository',
+  'aboutDialog.actions.feedback': 'Report an issue',
   'aboutDialog.toast.copyFailed': 'Copy failed',
   'aboutDialog.toast.diagnosticsNotReady': 'Diagnostics not ready yet. Wait a second and retry.',
   'aboutDialog.toast.diagnosticsCopied': 'Diagnostics copied',
@@ -2795,8 +2807,8 @@ export const dict = {
   'chat.textSelection.actions.read': 'Read',
   'chat.textSelection.actions.stopReading': 'Stop',
   'chat.textSelection.actions.comment': 'Comment',
-  'chat.textSelection.actions.askOpenChamber': 'By the way…',
-  'chat.textSelection.title.askOpenChamber': 'Open a BTW draft with the selection',
+  'chat.textSelection.actions.askLing': 'By the way…',
+  'chat.textSelection.title.askLing': 'Open a BTW draft with the selection',
   'chat.textSelection.title.commentOnSelection': 'Comment on selection',
   'chat.textSelection.comment.placeholder': 'Add an optional comment...',
   'chat.textSelection.comment.attach': 'Attach',
@@ -3668,7 +3680,7 @@ export const dict = {
   'updateDialog.status.updating': 'Updating...',
   'updateDialog.error.updateFailed': 'Update failed',
   'updateDialog.error.installFailed': 'Update failed. ling {version} is still running.',
-  'updateDialog.error.takingLonger': 'Update is taking longer than expected. Wait a bit and refresh, or run: openchamber update',
+  'updateDialog.error.takingLonger': 'Update is taking longer than expected. Wait a bit and refresh, or run: ling update',
   'updateDialog.error.signatureRejected': 'The downloaded update was rejected: its code signature does not match this installation. This usually means the running copy was not installed from an official signed release. Install ling from an official release, then update again.',
   'updateDialog.error.updaterDisabled': 'The updater stopped after a failed install. Quit ling, open it again, and retry the update.',
   'updateDialog.error.restartFailed': 'Could not restart to install the update.',
@@ -3750,7 +3762,7 @@ export const dict = {
   'sidebar.resize.rightPanelAria': 'Resize right panel',
   'mainLayout.mobile.closeDrawerAria': 'Close drawer',
   'sortableTabsStrip.aria.tabs': 'Tabs',
-  'openChamberLogo.aria.logo': 'ling logo',
+  'lingLogo.aria.logo': 'ling logo',
   'markdownRenderer.code.proposal': 'Proposal',
   'markdownRenderer.code.actions.copyTitle': 'Copy code',
   'markdownRenderer.code.actions.copiedTitle': 'Copied',

@@ -13,7 +13,7 @@ import { isRecord, isString } from '../shared/object-guards.js';
 import type { JsonObject, JsonValue } from '../shared/json-values.js';
 import type { SessionActivityOptions } from '../opencode/session-activity.js';
 import type { GeneratedTextResult } from '../small-model/index.js';
-import type { SessionMetadata } from '../openchamber-sessions/session-metadata-store.js';
+import type { SessionMetadata } from '../ling-sessions/session-metadata-store.js';
 
 type GoalStatus = typeof GOAL_STATUSES[number];
 type SettledGoalStatus = 'blocked' | 'budgetLimited' | 'complete';
@@ -139,7 +139,7 @@ const isGoalStatus = (value: unknown): value is GoalStatus => GOAL_STATUSES.some
 export const parseGoalMetadata = (session: { metadata?: unknown } | undefined) => {
   const metadata = session?.metadata;
   if (!isRecord(metadata)) return null;
-  const namespace = metadata.openchamber;
+  const namespace = metadata.ling;
   if (!isRecord(namespace)) return null;
   const goal = namespace.goal;
   if (!isRecord(goal)) return null;

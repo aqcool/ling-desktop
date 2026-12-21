@@ -14,7 +14,7 @@ import {
   useSessionActivityTimingStore,
 } from './session-activity-timing';
 
-const STORAGE_KEY = 'oc.session-activity.v1';
+const STORAGE_KEY = 'ling.session-activity.v1';
 
 const startedAt = (sessionId: string): number | undefined =>
   useSessionActivityTimingStore.getState().startedAt.get(sessionId);

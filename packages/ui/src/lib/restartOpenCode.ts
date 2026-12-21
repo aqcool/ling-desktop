@@ -12,25 +12,25 @@ export async function restartOpenCodeWithFeedback(t: TranslateFn): Promise<boole
     const shared = await isConnectedToSharedOpenCodeService();
     if (!isCurrent()) return false;
     if (shared) {
-      toast.warning(t('settings.openchamber.opencodeCli.restart.sharedServiceCommand'), {
+      toast.warning(t('settings.ling.opencodeCli.restart.sharedServiceCommand'), {
         description: SHARED_SERVICE_RESTART_COMMAND,
       });
       return false;
     }
     await reloadOpenCodeConfiguration({
-      message: t('settings.openchamber.opencodeCli.actions.restartingOpenCode'),
+      message: t('settings.ling.opencodeCli.actions.restartingOpenCode'),
       scopes: ['all'],
     });
     return true;
   } catch (error) {
     if (!isCurrent()) return false;
     // SAFETY: reloadOpenCodeConfiguration tags the Error it raises with
-    // `requiresManualRestart` when OpenCode runs outside OpenChamber.
+    // `requiresManualRestart` when OpenCode runs outside Ling.
     if ((error as Error & { requiresManualRestart?: boolean })?.requiresManualRestart) {
-      toast.warning(t('settings.openchamber.opencodeCli.restart.external'));
+      toast.warning(t('settings.ling.opencodeCli.restart.external'));
       return false;
     }
-    toast.error(t('settings.openchamber.opencodeCli.restart.restartFailed'));
+    toast.error(t('settings.ling.opencodeCli.restart.restartFailed'));
     return false;
   }
 }

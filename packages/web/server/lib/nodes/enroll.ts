@@ -8,9 +8,9 @@ import { NodeError, failureCode, failureMessage, shortText } from './errors.js';
 import { parsePairingLink } from './pairing-link.js';
 import { verifyFileKeyAnswer } from './file-sealing.js';
 import { MACHINE_FILE_KEY_ROUTE, SEALED_PROJECT_FILES_CAPABILITY } from '../node-self/file-seal.js';
-import { installRemoteOpenChamber, listRemoteOpenChambers, shellQuote, startRemoteOpenChamber } from '../ssh/remote-openchamber.js';
-import type { RemoteOpenChamber, RunRemote } from '../ssh/remote-openchamber.js';
-import { ACCOUNT_API_URL_ENV, resolveAccountApiUrl } from '../openchamber-account/endpoint.js';
+import { installRemoteLing, listRemoteLings, shellQuote, startRemoteLing } from '../ssh/remote-ling.js';
+import type { RemoteLing, RunRemote } from '../ssh/remote-ling.js';
+import { ACCOUNT_API_URL_ENV, resolveAccountApiUrl } from '../ling-account/endpoint.js';
 import { parseRelayRoute } from './registry.js';
 import type { MachineWindow, NodeEnrollment, NodeRecord, NodeRoute, RelayRoute, WindowSecrets } from './registry.js';
 import { chooseRoute } from './route-choice.js';
@@ -26,7 +26,7 @@ const STDERR_CHARACTERS = 400;
 
 const accountApiOverride = () => (process.env[ACCOUNT_API_URL_ENV]?.trim() ? resolveAccountApiUrl(process.env) : null);
 
-const healthSchema = z.object({ serverId: z.string().min(1).optional(), openchamberVersion: z.string().optional() });
+const healthSchema = z.object({ serverId: z.string().min(1).optional(), lingVersion: z.string().optional() });
 const createdClientSchema = z.object({ client: z.object({ id: z.string(), clientKind: z.string().nullable() }), token: z.string().startsWith('oc_client_') });
 const redeemedSchema = z.object({ client: z.object({ id: z.string(), clientKind: z.string().nullable() }), clientToken: z.string().startsWith('oc_client_') });
 const statusSchema = z.object({
@@ -42,7 +42,7 @@ const connectUrlSchema = z.object({ connectUrl: z.string().min(1) });
 const candidatesSchema = z.object({
   candidates: z.array(z.object({ type: z.string() }).passthrough()),
 });
-const SKIPPED_CANDIDATE_CODES = new Set(['node_unreachable', 'not_openchamber', 'https_required', 'server_mismatch', 'ssh_not_connected']);
+const SKIPPED_CANDIDATE_CODES = new Set(['node_unreachable', 'not_ling', 'https_required', 'server_mismatch', 'ssh_not_connected']);
 
 export interface HubIdentity {
   serverId: string;
@@ -97,13 +97,13 @@ const normalizeBaseUrl = (value: string) => {
 const readHealth = async (connection: RouteConnection) => {
   const answer = await sendToNode(connection, { path: '/health', timeoutMs: ENROLL_TIMEOUT_MS });
   const health = answer.status === 200 ? parseJsonAnswer(answer, healthSchema) : null;
-  if (!health || (!health.serverId && !health.openchamberVersion)) throw new NodeError('not_openchamber', 'No ling answered at this address');
+  if (!health || (!health.serverId && !health.lingVersion)) throw new NodeError('not_ling', 'No ling answered at this address');
   if (!health.serverId) throw new NodeError('needs_update', 'This ling is too old to be added as a machine; update it first');
-  return { serverId: health.serverId, version: health.openchamberVersion ?? null };
+  return { serverId: health.serverId, version: health.lingVersion ?? null };
 };
 
 const readStatus = async (connection: RouteConnection, token: string) => {
-  const answer = await sendToNode(connection, { path: '/api/openchamber/node/status', headers: { authorization: `Bearer ${token}` }, timeoutMs: ENROLL_TIMEOUT_MS });
+  const answer = await sendToNode(connection, { path: '/api/ling/node/status', headers: { authorization: `Bearer ${token}` }, timeoutMs: ENROLL_TIMEOUT_MS });
   if (answer.status === 404) return null;
   const status = answer.status === 200 ? parseJsonAnswer(answer, statusSchema) : null;
   if (!status) throw new NodeError('node_refused', `The machine refused the hub's token (status ${answer.status})`);
@@ -190,7 +190,7 @@ const runSsh = (args: string[], timeoutMs = SSH_COMMAND_TIMEOUT_MS) => new Promi
       return;
     }
     if (/not found|no such file/i.test(detail)) {
-      reject(new NodeError('openchamber_missing', `ling was not found on that machine: ${detail}`));
+      reject(new NodeError('ling_missing', `ling was not found on that machine: ${detail}`));
       return;
     }
     reject(new NodeError('ssh_failed', detail || failureMessage(error)));
@@ -342,22 +342,22 @@ export function createNodeEnrollment({ hubIdentity, context, installSpec }: { hu
 
   const ensureInstalled = async (destination: string, port: number, hub: HubIdentity) => {
     const run: RunRemote = (script) => runSsh(sshArgs(destination, controlDirectory, [], `sh -lc ${shellQuote(script)}`), SSH_INSTALL_TIMEOUT_MS);
-    const pick = (found: RemoteOpenChamber[]) => found.find((candidate) => candidate.version === hub.version) ?? null;
-    let binary = pick(await listRemoteOpenChambers(run));
+    const pick = (found: RemoteLing[]) => found.find((candidate) => candidate.version === hub.version) ?? null;
+    let binary = pick(await listRemoteLings(run));
     if (!binary) {
-      await installRemoteOpenChamber(run, installSpec());
-      const found = await listRemoteOpenChambers(run);
+      await installRemoteLing(run, installSpec());
+      const found = await listRemoteLings(run);
       binary = pick(found) ?? found[0] ?? null;
     }
-    if (!binary) throw new NodeError('openchamber_missing', 'ling was installed on that machine but its command could not be found');
+    if (!binary) throw new NodeError('ling_missing', 'ling was installed on that machine but its command could not be found');
     const running = await run(`curl -sf -o /dev/null --max-time 3 http://127.0.0.1:${port}/health && echo up || echo down`).catch(() => 'down');
-    if (running.trim() !== 'up') await startRemoteOpenChamber(run, { binPath: binary.binPath, port, bindHost: '127.0.0.1', password: null, accountApiUrl: accountApiOverride() });
+    if (running.trim() !== 'up') await startRemoteLing(run, { binPath: binary.binPath, port, bindHost: '127.0.0.1', password: null, accountApiUrl: accountApiOverride() });
     return binary.binPath;
   };
 
   const bySsh = async (destination: string, port: number, command: string | null, install: boolean, hub: HubIdentity) => {
     const installed = install ? await ensureInstalled(destination, port, hub) : null;
-    const remoteCommand = (installed ?? command ?? 'openchamber').trim();
+    const remoteCommand = (installed ?? command ?? 'ling').trim();
     if (!SAFE_REMOTE_COMMAND.test(remoteCommand)) throw new NodeError('invalid_command', 'The command may hold letters, digits, spaces and . / ~ @ : + = - _ only');
     const args = sshArgs(destination, controlDirectory, [], `${remoteCommand} connect-url --json --kind hub --port ${port}`);
     const output = await runSsh(args);

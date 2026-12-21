@@ -4,8 +4,8 @@ import path from 'node:path';
 
 import type { TestProject } from 'vitest/node';
 
-const prefix = 'openchamber-web-tests-';
-const ownedName = /^openchamber-web-tests-([1-9]\d*)-[A-Za-z0-9]{6}$/;
+const prefix = 'ling-web-tests-';
+const ownedName = /^ling-web-tests-([1-9]\d*)-[A-Za-z0-9]{6}$/;
 const suiteName = /^suite-([1-9]\d*)-[A-Za-z0-9]{6}$/;
 
 function ownerExited(pid: number) {

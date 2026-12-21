@@ -1,5 +1,5 @@
 import { isVSCodeRuntime } from '@/lib/desktop';
-import { subscribeOpenchamberEvents } from '@/lib/openchamberEvents';
+import { subscribeLingEvents } from '@/lib/lingEvents';
 import { runtimeFetch } from '@/lib/runtime-fetch';
 import { getRuntimeKey } from '@/lib/runtime-switch';
 import { seedGlobalSessionStatusFromHost } from './host-session-status-seed';
@@ -28,10 +28,10 @@ const hydrateExtensionWaits = async (): Promise<void> => {
 export const subscribeExtensionWaitsSync = (runtimeKey: string): (() => void) => {
   if (!isExtensionWaitsAvailable()) return () => undefined;
   void hydrateExtensionWaits().catch(() => undefined);
-  return subscribeOpenchamberEvents((event) => {
+  return subscribeLingEvents((event) => {
     if (runtimeKey !== getRuntimeKey()) return;
     if (event.type === 'event-stream-ready') void hydrateExtensionWaits().catch(() => undefined);
-    else if (event.type === 'openchamber:extension-waits.updated') {
+    else if (event.type === 'ling:extension-waits.updated') {
       applyExtensionWaits(event.properties.revision, event.properties.sessionID, event.properties.waits);
     }
   });

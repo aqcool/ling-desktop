@@ -185,7 +185,7 @@ export function createSpacesHost({
   loginWindowOf = undefined,
   hostProviders = null,
   readHostCatalog = readOpenCodeCatalog,
-  userAgent = 'OpenChamber',
+  userAgent = 'Ling',
   runCommand = runCommandProcess,
   openCommandStream = openCommandStreamProcess,
   place = null,
@@ -445,7 +445,7 @@ export function createSpacesHost({
         onTaskTitle: (spaceId, title) => {
           try {
             const result = records.setTaskTitle(spaceId, { title, by: 'agent' });
-            if (result.applied) globalEventHub.injectEvent({ payload: { type: 'openchamber:space-task-title.updated', properties: { spaceId, taskTitle: result.taskTitle } }, directory: 'global', spaceId });
+            if (result.applied) globalEventHub.injectEvent({ payload: { type: 'ling:space-task-title.updated', properties: { spaceId, taskTitle: result.taskTitle } }, directory: 'global', spaceId });
           } catch (error) {
             logger.warn?.(`[spaces] could not save the task title of space ${spaceId}: ${errorSummary(error)}`);
           }

@@ -5,9 +5,9 @@ description: Uzantınızda bir model sağlayıcısını, modellerini ve bir otur
 
 # Model sağlayıcısı ekleme
 
-Bir uzantı, OpenChamber'ın kendisiyle gelmeyen bir model sağlayıcısı ekleyebilir. Uzantının OpenCode eklentisi sağlayıcıyı ve modellerini, oturum açma yöntemi olan bir entegrasyonu ve bir hesapta oturum açıldığında bir bağlantıyı kaydeder. Ayarlar → Provider'lar o zaman sağlayıcının durumunu ve modellerini gösterir, modeller de model seçicide yer alır.
+Bir uzantı, ling'ın kendisiyle gelmeyen bir model sağlayıcısı ekleyebilir. Uzantının OpenCode eklentisi sağlayıcıyı ve modellerini, oturum açma yöntemi olan bir entegrasyonu ve bir hesapta oturum açıldığında bir bağlantıyı kaydeder. Ayarlar → Provider'lar o zaman sağlayıcının durumunu ve modellerini gösterir, modeller de model seçicide yer alır.
 
-Örnek, OpenChamber 2.8.2 ve OpenCode 2.4.3 ile çalıştırıldı.
+Örnek, ling 2.8.2 ve OpenCode 2.4.3 ile çalıştırıldı.
 
 ## Başlamadan önce
 
@@ -23,9 +23,9 @@ Bir uzantı, OpenChamber'ın kendisiyle gelmeyen bir model sağlayıcısı ekley
   "name": "@acme/acme-cloud",
   "version": "1.0.0",
   "type": "module",
-  "openchamber": {
+  "ling": {
     "apiVersion": 1,
-    "engines": { "openchamber": ">=2.8.2" },
+    "engines": { "ling": ">=2.8.2" },
     "contributes": {
       "panel": { "id": "acme-cloud", "name": "Acme Cloud", "icon": "cloud" },
       "opencodePlugin": "plugin",
@@ -174,7 +174,7 @@ Zaten açık olan bir sağlayıcı ekranı yeni modelleri hemen gösterir.
 
 ## Entegrasyon ve oturum açma yöntemi
 
-`ctx.integration.transform`, sağlayıcının oturum açma kısmı olan entegrasyonu oluşturur. OpenChamber ikisini kimliğe göre eşleştirir, bu yüzden entegrasyon sağlayıcının kimliğini alır. İlk hesap entegrasyonun adıyla etiketlenir, sonrakiler farklı bir varsayılan etiket alır.
+`ctx.integration.transform`, sağlayıcının oturum açma kısmı olan entegrasyonu oluşturur. ling ikisini kimliğe göre eşleştirir, bu yüzden entegrasyon sağlayıcının kimliğini alır. İlk hesap entegrasyonun adıyla etiketlenir, sonrakiler farklı bir varsayılan etiket alır.
 
 Bir yöntemin türü `key`, `oauth`, `command`, `env` veya `external` olur. Kimlik bilgileri OpenCode'un dışında duruyorsa, örneğin bir CLI'nin kendi oturumunda, `external` kullanın. OpenCode bunun için `{ type: "external", methodID }` değerini, yöntemin bir `form` alanı varsa yanıtları da meta veri olarak saklar; bu yüzden formda gizli bilgi istemeyin.
 
@@ -214,7 +214,7 @@ if (connection) {
 }
 ```
 
-OpenCode yeniden başladığında raporu bırakır ve bağlantıyı korur; bu yüzden eklentiniz hesabın oturumunun hâlâ kapalı olduğunu bulduğunda sorunu yeniden bildirin. OpenChamber 2.8.2'de zaten açık olan bir Provider'lar ekranı, kullanıcı Provider'lar sayfasını yeniden açana kadar ayarlanmış ya da temizlenmiş eski durumu korur.
+OpenCode yeniden başladığında raporu bırakır ve bağlantıyı korur; bu yüzden eklentiniz hesabın oturumunun hâlâ kapalı olduğunu bulduğunda sorunu yeniden bildirin. ling 2.8.2'de zaten açık olan bir Provider'lar ekranı, kullanıcı Provider'lar sayfasını yeniden açana kadar ayarlanmış ya da temizlenmiş eski durumu korur.
 
 ## Kartın gösterdikleri
 

@@ -1,5 +1,5 @@
-import type { AccountLink } from '@openchamber/account-core';
-import { parseAccountLink } from '@openchamber/account-core';
+import type { AccountLink } from '@ling/account-core';
+import { parseAccountLink } from '@ling/account-core';
 import React from 'react';
 
 import { isQrScanSupported, scanQrText } from '@/apps/mobileQrScan';

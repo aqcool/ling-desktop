@@ -2,11 +2,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 export const PROCESS_TITLES = {
-  server: 'OpenChamber Server',
+  server: 'ling Server',
   openCode: 'OpenCode',
-  git: 'OpenChamber Git',
-  files: 'OpenChamber Files',
-  extension: 'OpenChamber Extension',
+  git: 'ling Git',
+  files: 'ling Files',
+  extension: 'ling Extension',
 } as const;
 
 export const titleArg = (title: string) => `--title=${title}`;

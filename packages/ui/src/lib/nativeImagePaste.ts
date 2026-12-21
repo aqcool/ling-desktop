@@ -4,7 +4,7 @@ import { z } from 'zod';
 
 import { getClientPlatform } from '@/lib/platform';
 
-const IMAGE_PASTE_EVENT = 'openchamber-native-image-paste';
+const IMAGE_PASTE_EVENT = 'ling-native-image-paste';
 
 const IMAGE_FILE_NAME = 'image';
 

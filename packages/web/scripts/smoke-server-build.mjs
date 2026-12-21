@@ -15,16 +15,16 @@ const listener = net.createServer();
 await new Promise((resolve, reject) => listener.once('error', reject).listen(0, 'localhost', resolve));
 const port = listener.address().port;
 await new Promise((resolve) => listener.close(resolve));
-const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^(OPENCHAMBER_|OPENCODE_|XDG_|GIT_|NODE_OPTIONS$)/.test(name)));
-for (const folder of ['home', 'config', 'data', 'cache', 'state', 'openchamber']) fs.mkdirSync(path.join(root, folder));
+const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^(LING_|OPENCODE_|XDG_|GIT_|NODE_OPTIONS$)/.test(name)));
+for (const folder of ['home', 'config', 'data', 'cache', 'state', 'ling']) fs.mkdirSync(path.join(root, folder));
 Object.assign(env, {
   HOME: path.join(root, 'home'),
   XDG_CONFIG_HOME: path.join(root, 'config'),
   XDG_DATA_HOME: path.join(root, 'data'),
   XDG_CACHE_HOME: path.join(root, 'cache'),
   XDG_STATE_HOME: path.join(root, 'state'),
-  OPENCHAMBER_DATA_DIR: path.join(root, 'openchamber'),
-  OPENCHAMBER_RELAY_HOST: 'off',
+  LING_DATA_DIR: path.join(root, 'ling'),
+  LING_RELAY_HOST: 'off',
   OPENCODE_HOST: 'http://localhost:9',
   OPENCODE_SKIP_START: 'true',
 });

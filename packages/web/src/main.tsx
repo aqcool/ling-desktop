@@ -1,17 +1,17 @@
 import { createConfiguredWebAPIs, getDesktopRelayRestoreReady } from './runtimeConfig';
 import { registerSW } from 'virtual:pwa-register';
 
-import type { RuntimeAPIs } from '@openchamber/ui/lib/api/types';
-import { resolveHostedSurface, watchHostedSurfaceViewport, type HostedSurface } from '@openchamber/ui/lib/runtimeSurface';
-import { importAtStartup, startApp } from '@openchamber/ui/lib/chunkLoadRecovery';
-import '@openchamber/ui/index.css';
-import '@openchamber/ui/styles/fonts';
-import '@openchamber/ui/styles/katex-css';
+import type { RuntimeAPIs } from '@ling/ui/lib/api/types';
+import { resolveHostedSurface, watchHostedSurfaceViewport, type HostedSurface } from '@ling/ui/lib/runtimeSurface';
+import { importAtStartup, startApp } from '@ling/ui/lib/chunkLoadRecovery';
+import '@ling/ui/index.css';
+import '@ling/ui/styles/fonts';
+import '@ling/ui/styles/katex-css';
 
 declare global {
   interface Window {
-    __OPENCHAMBER_RUNTIME_APIS__?: RuntimeAPIs;
-    __OPENCHAMBER_SURFACE__?: HostedSurface;
+    __LING_RUNTIME_APIS__?: RuntimeAPIs;
+    __LING_SURFACE__?: HostedSurface;
   }
 }
 
@@ -83,15 +83,15 @@ const unregisterDevelopmentServiceWorkers = (): void => {
 };
 
 const start = async (): Promise<void> => {
-  window.__OPENCHAMBER_RUNTIME_APIS__ = createConfiguredWebAPIs();
+  window.__LING_RUNTIME_APIS__ = createConfiguredWebAPIs();
 
 
 
   watchHostedSurfaceViewport();
 
   if (hostedSurface === 'mobile') {
-    const { renderMobileApp } = await importAtStartup(() => import('@openchamber/ui/apps/renderMobileApp'));
-    renderMobileApp(window.__OPENCHAMBER_RUNTIME_APIS__);
+    const { renderMobileApp } = await importAtStartup(() => import('@ling/ui/apps/renderMobileApp'));
+    renderMobileApp(window.__LING_RUNTIME_APIS__);
     return;
   }
 
@@ -100,14 +100,14 @@ const start = async (): Promise<void> => {
 
 
 
-  await importAtStartup(() => import('@openchamber/ui/main'));
+  await importAtStartup(() => import('@ling/ui/main'));
 };
 
 startApp(start);
 
 if (import.meta.hot) {
-  import.meta.hot.on('openchamber:theme-updated', (theme: unknown) => {
-    window.dispatchEvent(new CustomEvent('openchamber:theme-hmr', { detail: theme }));
+  import.meta.hot.on('ling:theme-updated', (theme: unknown) => {
+    window.dispatchEvent(new CustomEvent('ling:theme-hmr', { detail: theme }));
   });
 }
 

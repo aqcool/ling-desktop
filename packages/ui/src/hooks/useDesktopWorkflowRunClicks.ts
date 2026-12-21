@@ -38,12 +38,12 @@ export const useDesktopWorkflowRunClicks = (): void => {
         console.warn('[desktop] failed to read the pending workflow run', error);
       });
     };
-    window.addEventListener('openchamber:open-workflow-run', handler);
-    window.addEventListener('openchamber:workflow-run-waiting', takeWaiting);
+    window.addEventListener('ling:open-workflow-run', handler);
+    window.addEventListener('ling:workflow-run-waiting', takeWaiting);
     takeWaiting();
     return () => {
-      window.removeEventListener('openchamber:open-workflow-run', handler);
-      window.removeEventListener('openchamber:workflow-run-waiting', takeWaiting);
+      window.removeEventListener('ling:open-workflow-run', handler);
+      window.removeEventListener('ling:workflow-run-waiting', takeWaiting);
     };
   }, []);
 };

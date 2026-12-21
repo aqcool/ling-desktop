@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createContextObligatoryRuntime } from './runtime.js';
 
 /**
- * Pinned messages and the compaction cursor live in OpenChamber's own session
+ * Pinned messages and the compaction cursor live in Ling's own session
  * metadata store. `readSessionMetadata` and `persistContextCursor` are the
  * seams; without both the runtime stays inert and says so once.
  *
@@ -59,7 +59,7 @@ const fakeOpenCode = (sessionCreated = 1, parentID = undefined) => {
 };
 
 const pinnedMetadata = (extra = {}) => ({
-  openchamber: {
+  ling: {
     context_obligatory_messages: [
       { id: 'msg_a', createdAt: 2, role: 'assistant' },
       { id: 'msg_u', createdAt: 1, role: 'user' },
@@ -89,7 +89,7 @@ describe('context obligatory runtime', () => {
     expect(text.indexOf('Keep this rule')).toBeLessThan(text.indexOf('Old answer'));
     expect(text).not.toContain('\nx\n');
     expect(persistContextCursor).toHaveBeenCalledWith('ses_1', '/repo', {
-      openchamber: { context_obligatory_last_compaction_message_id: 'msg_compact' },
+      ling: { context_obligatory_last_compaction_message_id: 'msg_compact' },
     });
   });
 
@@ -141,7 +141,7 @@ describe('context obligatory runtime', () => {
     const upstream = fetchMock.getMockImplementation();
     fetchMock.mockImplementation(async (input, init) => {
       if (new URL(input).pathname.endsWith('/synthetic')) {
-        return new Response('<!doctype html><title>OpenChamber</title>', { status: 200, headers: { 'content-type': 'text/html' } });
+        return new Response('<!doctype html><title>Ling</title>', { status: 200, headers: { 'content-type': 'text/html' } });
       }
       return upstream(input, init);
     });
@@ -155,7 +155,7 @@ describe('context obligatory runtime', () => {
   it('keeps restoring inherited explicitly owned pins in a root fork', async () => {
     const { synthetic } = fakeOpenCode(100);
     const metadata = pinnedMetadata();
-    metadata.openchamber.context_obligatory_messages[0].sessionID = 'ses_parent';
+    metadata.ling.context_obligatory_messages[0].sessionID = 'ses_parent';
     const { runtime } = makeRuntime({ readSessionMetadata: async () => metadata, persistContextCursor: vi.fn(async () => undefined) });
 
     await runtime.processPayload(compactionEvent(), '/repo');
@@ -190,7 +190,7 @@ describe('context obligatory runtime', () => {
   it('keeps restoring root pins when the session has no creation time', async () => {
     const { synthetic } = fakeOpenCode(null);
     const metadata = pinnedMetadata();
-    metadata.openchamber.context_obligatory_messages[1].sessionID = 'ses_1';
+    metadata.ling.context_obligatory_messages[1].sessionID = 'ses_1';
     const { runtime } = makeRuntime({ readSessionMetadata: async () => metadata, persistContextCursor: vi.fn(async () => undefined) });
 
     await runtime.processPayload(compactionEvent(), '/repo');
@@ -210,7 +210,7 @@ describe('context obligatory runtime', () => {
       return upstream(input, init);
     });
     const metadata = pinnedMetadata();
-    metadata.openchamber.context_obligatory_messages.push(
+    metadata.ling.context_obligatory_messages.push(
       null, {}, { id: 1, createdAt: 3, role: 'user' },
       { id: 'bad_time', createdAt: '3', role: 'user' },
       { id: 'bad_role', createdAt: 3, role: 'system' },
@@ -241,7 +241,7 @@ describe('context obligatory runtime', () => {
 
     expect(synthetic).toHaveLength(1);
     expect(persistContextCursor).toHaveBeenCalledWith('ses_1', '/repo', {
-      openchamber: { context_obligatory_last_compaction_message_id: 42 },
+      ling: { context_obligatory_last_compaction_message_id: 42 },
     });
   });
 });

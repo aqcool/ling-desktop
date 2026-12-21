@@ -41,7 +41,7 @@ describe('restartOpenCodeWithFeedback', () => {
 
     expect(paths).toEqual(['/health']);
     expect(warnings).toEqual([[
-      'settings.openchamber.opencodeCli.restart.sharedServiceCommand',
+      'settings.ling.opencodeCli.restart.sharedServiceCommand',
       { description: 'opencode service restart' },
     ]]);
   });
@@ -67,12 +67,12 @@ describe('restartOpenCodeWithFeedback', () => {
     }
   });
 
-  test('keeps the external feedback for a server started outside OpenChamber', async () => {
+  test('keeps the external feedback for a server started outside Ling', async () => {
     serve('external');
 
     expect(await restartOpenCodeWithFeedback((key) => key)).toBe(false);
 
     expect(paths).toEqual(['/health', '/api/config/reload']);
-    expect(warnings).toEqual([['settings.openchamber.opencodeCli.restart.external']]);
+    expect(warnings).toEqual([['settings.ling.opencodeCli.restart.external']]);
   });
 });

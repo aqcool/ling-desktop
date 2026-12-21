@@ -1,13 +1,13 @@
 export const directionSchema = `
 CREATE TABLE lead_directions(owner TEXT NOT NULL,id TEXT NOT NULL,body TEXT NOT NULL,PRIMARY KEY(owner,id));
 CREATE TABLE lead_workers(owner TEXT NOT NULL,member TEXT NOT NULL,parent TEXT NOT NULL,session TEXT NOT NULL,
-  machine TEXT,title TEXT,pool TEXT,settled INTEGER NOT NULL,tokens INTEGER,cost REAL,PRIMARY KEY(owner,member));
+  machine TEXT,title TEXT,squad TEXT,settled INTEGER NOT NULL,tokens INTEGER,cost REAL,PRIMARY KEY(owner,member));
 CREATE TABLE lead_intervals(owner TEXT NOT NULL,member TEXT NOT NULL,started INTEGER NOT NULL,ended INTEGER NOT NULL,
   PRIMARY KEY(owner,member,started));
 CREATE INDEX lead_intervals_order ON lead_intervals(owner,started);
 CREATE INDEX lead_direction_decisions ON lead_decisions(owner,json_extract(body,'$.directionId'),sequence);
 CREATE INDEX lead_session_facts ON lead_facts(owner,json_extract(body,'$.sessionId'),sequence);
-CREATE INDEX lead_pool_facts ON lead_facts(owner,json_extract(body,'$.poolId'),sequence);
+CREATE INDEX lead_squad_facts ON lead_facts(owner,json_extract(body,'$.squadId'),sequence);
 `;
 
 export const schema = `
@@ -49,16 +49,16 @@ CREATE TABLE lead_reviews (
   owner TEXT NOT NULL, id TEXT PRIMARY KEY, at INTEGER NOT NULL, model TEXT NOT NULL,
   variant TEXT, evidence TEXT NOT NULL, body TEXT NOT NULL
 );
-CREATE TABLE lead_pool_snapshots (owner TEXT PRIMARY KEY, body TEXT NOT NULL);
+CREATE TABLE lead_squad_snapshots (owner TEXT PRIMARY KEY, body TEXT NOT NULL);
 CREATE TABLE lead_summaries (
   owner TEXT PRIMARY KEY, attempted INTEGER NOT NULL, summary TEXT NOT NULL DEFAULT '',
   through INTEGER NOT NULL DEFAULT 0, generated INTEGER, error TEXT
 );
 
-CREATE TABLE pools(id TEXT PRIMARY KEY, owner TEXT NOT NULL, active INTEGER NOT NULL, body TEXT NOT NULL, summary TEXT NOT NULL);
-CREATE INDEX pool_by_owner ON pools(owner);
-CREATE INDEX pool_by_activity ON pools(active);
-CREATE TABLE pool_facts(
-  pool TEXT NOT NULL, seq INTEGER NOT NULL, body TEXT NOT NULL, author TEXT NOT NULL, search TEXT NOT NULL,
-  PRIMARY KEY(pool,seq), UNIQUE(pool,body));
+CREATE TABLE squads(id TEXT PRIMARY KEY, owner TEXT NOT NULL, active INTEGER NOT NULL, body TEXT NOT NULL, summary TEXT NOT NULL);
+CREATE INDEX squad_by_owner ON squads(owner);
+CREATE INDEX squad_by_activity ON squads(active);
+CREATE TABLE squad_facts(
+  squad TEXT NOT NULL, seq INTEGER NOT NULL, body TEXT NOT NULL, author TEXT NOT NULL, search TEXT NOT NULL,
+  PRIMARY KEY(squad,seq), UNIQUE(squad,body));
 `;

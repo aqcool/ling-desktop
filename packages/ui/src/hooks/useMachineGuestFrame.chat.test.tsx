@@ -1,6 +1,6 @@
 import React, { act } from 'react';
 import { afterAll, afterEach, beforeEach, expect, spyOn, test } from 'bun:test';
-import { GUEST_REQUEST_TIMEOUT_MS, OPENCHAMBER_SDK_API_VERSION, OPENCHAMBER_SDK_CHANNEL, type GuestMessage, type HostMessage, type HostReadyContext } from '@openchamber/sdk';
+import { GUEST_REQUEST_TIMEOUT_MS, LING_SDK_API_VERSION, LING_SDK_CHANNEL, type GuestMessage, type HostMessage, type HostReadyContext } from '@ling/sdk';
 import { Window } from 'happy-dom';
 
 const NODE = 'a1b2c3d4e5f6';
@@ -77,7 +77,7 @@ const { useMachineGuestFrame } = await import('./useMachineGuestFrame');
 
 type Invocation = NonNullable<Parameters<typeof useMachineGuestFrame>[0]['invocation']>;
 
-const envelope = { channel: OPENCHAMBER_SDK_CHANNEL, v: OPENCHAMBER_SDK_API_VERSION } as const;
+const envelope = { channel: LING_SDK_CHANNEL, v: LING_SDK_API_VERSION } as const;
 const session = (id: string) => ({
   id, projectID: 'proj_1', directory: DIRECTORY, title: id, cost: 0,
   tokens: { input: 0, output: 0, reasoning: 0, cache: { read: 0, write: 0 } },
@@ -151,7 +151,7 @@ const invoke = () => {
   return { reply, invocation };
 };
 const listGuests = async () => {
-  await act(async () => EventSourceFixture.last?.onmessage?.({ data: JSON.stringify({ type: 'openchamber:node-guests-changed', properties: { nodeId: NODE } }) }));
+  await act(async () => EventSourceFixture.last?.onmessage?.({ data: JSON.stringify({ type: 'ling:node-guests-changed', properties: { nodeId: NODE } }) }));
   await flush();
 };
 

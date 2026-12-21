@@ -47,7 +47,7 @@ function sessionInfo(r, mapPath, end, lastTime) {
     fork: r.fork_session_id ? { sessionID: r.fork_session_id, boundary: parse(r.fork_boundary) } : undefined,
     location: { directory: mapPath(r.directory), workspaceID: r.workspace_id ?? undefined }, subpath: r.path || undefined,
     title: r.title ?? undefined, agent: r.agent ?? undefined, model: parse(r.model),
-    time, metadata: { openchamber: safe }, outcome: time.idle ? r.idle_outcome ?? undefined : undefined,
+    time, metadata: { ling: safe }, outcome: time.idle ? r.idle_outcome ?? undefined : undefined,
     cost: future ? 0 : r.cost,
     tokens: future ? { input: 0, output: 0, reasoning: 0, cache: { read: 0, write: 0 } } : {
       input: r.tokens_input, output: r.tokens_output, reasoning: r.tokens_reasoning,
@@ -97,7 +97,7 @@ function catalog(db, cutoffMs, mapPath) {
   const rows = db.prepare(`SELECT id,project_id,parent_id,fork_session_id,fork_boundary,title,directory,path,workspace_id,
     agent,model,cost,tokens_input,tokens_output,tokens_reasoning,tokens_cache_read,tokens_cache_write,
     time_created,time_updated,time_busy,time_idle,time_viewed,time_archived,idle_outcome,
-    json_extract(metadata,'$.openchamber') AS meta FROM session_v2 ORDER BY id`).all()
+    json_extract(metadata,'$.ling') AS meta FROM session_v2 ORDER BY id`).all()
   for (const r of rows) r.oc = parse(r.meta)
   const nshIds = tree(rows)
   const historical = asOf(db, mapPath)
@@ -129,9 +129,9 @@ function catalog(db, cutoffMs, mapPath) {
   const expected = {
     sourceSessions: rows.length, sourceMessages, catalogProjects: projects.length, sessions: sessions.length,
     messages, otherSessions, otherMessages, nshSessions: sessions.length - otherSessions, nshMessages: messages - otherMessages,
-    sourceNshSessions: nshIds.size, nested: sessions.filter(s => s.parentID || s.metadata.openchamber.parentID).length,
+    sourceNshSessions: nshIds.size, nested: sessions.filter(s => s.parentID || s.metadata.ling.parentID).length,
     archived: sessions.filter(s => s.time.archived).length,
-    roots: sessions.filter(s => !s.parentID && !s.metadata.openchamber.parentID).length,
+    roots: sessions.filter(s => !s.parentID && !s.metadata.ling.parentID).length,
     indexHash: hash.digest("hex"),
   }
   const target = info => {
@@ -143,7 +143,7 @@ function catalog(db, cutoffMs, mapPath) {
   const root = index.get(nshIds.values().next().value)?.info
   const targets = {
     lead: target(root), nsh: target(pick(s => nshIds.has(s.id) && s !== root)),
-    other: target(pick(s => !nshIds.has(s.id) && !s.parentID && !s.metadata.openchamber.parentID)),
+    other: target(pick(s => !nshIds.has(s.id) && !s.parentID && !s.metadata.ling.parentID)),
   }
   return {
     sessions, projects, timelineSessions, nshIds, targets, expected, cutoffMs,
@@ -155,7 +155,7 @@ function catalog(db, cutoffMs, mapPath) {
 export function openDataset({ cutoffMs, root = "/nsh-replay" }) {
   if (!Number.isSafeInteger(cutoffMs)) throw new Error("Missing NSH replay boundary")
   const directory = join(root, "home", "projects")
-  const chats = join(homedir(), ".config/openchamber/chats")
+  const chats = join(homedir(), ".config/ling/chats")
   const mapPath = original => {
     if (original === chats) return join(root, "data/chats")
     if (original.startsWith(`${chats}/`)) return join(root, "data/chats", digest(original).slice(0, 24))
@@ -188,9 +188,9 @@ export async function prepareData({ root, cutoffMs }) {
   }
   const { bavail, bsize } = statfsSync(root)
   if (bavail * bsize < 2 ** 30) throw new Error("Insufficient free space for the isolated profile")
-  const env = { HOME: join(root, "home"), OPENCHAMBER_DATA_DIR: join(root, "data") }
+  const env = { HOME: join(root, "home"), LING_DATA_DIR: join(root, "data") }
   mkdirSync(env.HOME, { mode: 0o700 })
-  mkdirSync(env.OPENCHAMBER_DATA_DIR, { mode: 0o700 })
+  mkdirSync(env.LING_DATA_DIR, { mode: 0o700 })
   const dataset = openDataset({ cutoffMs, root })
   try {
     const { preferences } = await import("./preferences.mjs")
@@ -201,8 +201,8 @@ export async function prepareData({ root, cutoffMs }) {
     for (const dir of new Set([...settings.projects.map(p => p.path), ...dataset.sessions.map(s => s.location.directory)])) {
       mkdirSync(dir, { mode: 0o700, recursive: true })
     }
-    writeFileSync(join(env.OPENCHAMBER_DATA_DIR, "settings.json"), JSON.stringify(settings), { mode: 0o600, flag: "wx" })
-    writeFileSync(join(env.OPENCHAMBER_DATA_DIR, "sessions-directories.json"), JSON.stringify(folders), { mode: 0o600, flag: "wx" })
+    writeFileSync(join(env.LING_DATA_DIR, "settings.json"), JSON.stringify(settings), { mode: 0o600, flag: "wx" })
+    writeFileSync(join(env.LING_DATA_DIR, "sessions-directories.json"), JSON.stringify(folders), { mode: 0o600, flag: "wx" })
     return { env, expected: dataset.expected, targets: dataset.targets, dataset, storage }
   } catch (error) {
     dataset.close()

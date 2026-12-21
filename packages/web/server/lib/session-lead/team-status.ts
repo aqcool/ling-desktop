@@ -1,7 +1,7 @@
 import { describeItem } from '../dispatch-results/bound-wait.js';
 import type { DispatchEntry } from '../dispatch-results/runtime.js';
 import { currentWait, firstEstimate, isOverEstimate } from '../dispatch-results/status-delivery.js';
-import type { poolStatus } from '../pools/status.js';
+import type { squadStatus } from '../squads/status.js';
 import { isString } from '../shared/guards.js';
 import type { createDirections } from './directions.js';
 import type { LeadJournal } from './journal.js';
@@ -13,7 +13,7 @@ const TEXT_SHOWN = 240;
 const WAITING_TASKS_SHOWN = 20;
 const MINUTE_MS = 60_000;
 
-type PoolStatus = ReturnType<typeof poolStatus>;
+type SquadStatus = ReturnType<typeof squadStatus>;
 type Waiting = NonNullable<DispatchEntry['waiting']>;
 type Usage = { tokens?: number | undefined; cost?: number | undefined };
 type MemberState = 'blocked' | 'working' | 'waiting' | 'done' | 'failed' | 'needs-decision' | 'unknown' | 'idle';
@@ -21,7 +21,7 @@ interface Placement { state: MemberState; stateSince: number | null }
 
 export interface TeamStatusSources {
   readWaits: () => Promise<readonly DispatchEntry[]>;
-  readPoolStatus: (owner: string) => readonly PoolStatus[];
+  readSquadStatus: (owner: string) => readonly SquadStatus[];
 }
 interface Options extends TeamStatusSources {
   journal: LeadJournal;
@@ -59,18 +59,18 @@ const waitWithoutEstimate = (since: number | null, now: number) => ({
   firstEstimate: null, estimate: null, reports: null, running: [],
 });
 
-const poolRow = (pool: PoolStatus) => {
-  const waiting = pool.tasks.flatMap(({ key, waitingFor }) => (waitingFor?.length ? [{ key, reasons: waitingFor }] : []));
+const squadRow = (squad: SquadStatus) => {
+  const waiting = squad.tasks.flatMap(({ key, waitingFor }) => (waitingFor?.length ? [{ key, reasons: waitingFor }] : []));
   return {
-    poolId: pool.poolId, goal: shorten(pool.goal), state: pool.state, total: pool.total, done: pool.done,
-    running: pool.running, blocked: pool.blocked, queued: pool.queued, limit: pool.limit, free: pool.free,
-    claimable: pool.claimable, oldestQueuedAt: pool.oldestQueuedAt ?? null,
-    tokens: pool.tokens, cost: pool.cost, spendMissing: pool.spendMissing,
+    squadId: squad.squadId, goal: shorten(squad.goal), state: squad.state, total: squad.total, done: squad.done,
+    running: squad.running, blocked: squad.blocked, queued: squad.queued, limit: squad.limit, free: squad.free,
+    claimable: squad.claimable, oldestQueuedAt: squad.oldestQueuedAt ?? null,
+    tokens: squad.tokens, cost: squad.cost, spendMissing: squad.spendMissing,
     waiting: waiting.slice(0, WAITING_TASKS_SHOWN), waitingOmitted: Math.max(0, waiting.length - WAITING_TASKS_SHOWN),
   };
 };
 
-export const createTeamStatus = ({ journal, directions, roster, steps, isHeld, complete, readWaits, readPoolStatus }: Options) => {
+export const createTeamStatus = ({ journal, directions, roster, steps, isHeld, complete, readWaits, readSquadStatus }: Options) => {
   const latestReports = (owner: string, sessions: string[]) => {
     const rows = journal.database().all(`SELECT MAX(sequence),body FROM lead_facts
       WHERE owner=? AND json_extract(body,'$.source')='session' AND json_extract(body,'$.sessionId') IN (SELECT value FROM json_each(?))
@@ -151,7 +151,7 @@ export const createTeamStatus = ({ journal, directions, roster, steps, isHeld, c
         missingTokens: missing(everyone, 'tokens'), missingCost: missing(everyone, 'cost'),
         lead: { tokens: lead?.tokens ?? null, cost: lead?.cost ?? null },
       },
-      members, pools: readPoolStatus(owner).map(poolRow),
+      members, squads: readSquadStatus(owner).map(squadRow),
     };
   };
 };

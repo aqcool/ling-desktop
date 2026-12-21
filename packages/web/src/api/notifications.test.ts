@@ -103,7 +103,7 @@ describe('web notifications API', () => {
     installEmptyNavigator();
     const captured: CapturedNotification[] = [];
     installNotificationMock(() => undefined, captured);
-    const { listenForNotificationNavigation } = await import('@openchamber/ui/lib/router/notificationNavigation');
+    const { listenForNotificationNavigation } = await import('@ling/ui/lib/router/notificationNavigation');
     const accept = vi.fn(() => true);
     const cleanup = listenForNotificationNavigation(accept);
     try {
@@ -127,7 +127,7 @@ describe('web notifications API', () => {
     installEmptyNavigator();
     const captured: CapturedNotification[] = [];
     installNotificationMock(() => undefined, captured);
-    const { listenForNotificationNavigation } = await import('@openchamber/ui/lib/router/notificationNavigation');
+    const { listenForNotificationNavigation } = await import('@ling/ui/lib/router/notificationNavigation');
     const accept = vi.fn((_url: URL) => true);
     const cleanup = listenForNotificationNavigation(accept);
     try {
@@ -153,7 +153,7 @@ describe('web notifications API', () => {
     installEmptyNavigator();
     const captured: CapturedNotification[] = [];
     installNotificationMock(() => undefined, captured);
-    const { listenForNotificationNavigation } = await import('@openchamber/ui/lib/router/notificationNavigation');
+    const { listenForNotificationNavigation } = await import('@ling/ui/lib/router/notificationNavigation');
     const accept = vi.fn((_url: URL) => true);
     const cleanup = listenForNotificationNavigation(accept);
     try {
@@ -177,7 +177,7 @@ describe('web notifications API', () => {
     installEmptyNavigator();
     const captured: CapturedNotification[] = [];
     installNotificationMock(() => undefined, captured);
-    const { listenForNotificationNavigation } = await import('@openchamber/ui/lib/router/notificationNavigation');
+    const { listenForNotificationNavigation } = await import('@ling/ui/lib/router/notificationNavigation');
     const accept = vi.fn((_url: URL) => true);
     const cleanup = listenForNotificationNavigation(accept);
     try {
@@ -478,7 +478,7 @@ describe('web notifications API', () => {
     // SAFETY: `installWindowMock` installed `globalThis.window` for this test,
     // so the asserted shape describes this own mock; the bridge reads only its
     // `invoke`.
-    (globalThis.window as { __OPENCHAMBER_DESKTOP__?: unknown }).__OPENCHAMBER_DESKTOP__ = { invoke };
+    (globalThis.window as { __LING_DESKTOP__?: unknown }).__LING_DESKTOP__ = { invoke };
 
     const { createWebNotificationsAPI } = await import('./notifications');
     const api = createWebNotificationsAPI();

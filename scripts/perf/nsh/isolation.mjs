@@ -33,9 +33,9 @@ export function packageWindow(root) {
   writeFileSync(join(app, 'package.json'), JSON.stringify({ name: 'nsh-bench', version: '1.0.0', main: 'window.cjs' }))
   copyFileSync(join(here, 'window.cjs'), join(app, 'window.cjs'))
   const preload = readFileSync(join(repo, 'packages/electron/preload.cjs'), 'utf8')
-  const token = "readArgValue('--openchamber-client-token')"
+  const token = "readArgValue('--ling-client-token')"
   if (!preload.includes(token)) throw new Error('preload')
-  writeFileSync(join(app, 'preload.cjs'), preload.replace(token, "ipcRenderer.sendSync('openchamber:read-runtime-config').clientToken"))
+  writeFileSync(join(app, 'preload.cjs'), preload.replace(token, "ipcRenderer.sendSync('ling:read-runtime-config').clientToken"))
   const binary = join(bundle, 'Contents/MacOS/Bench')
   execFileSync('/bin/mv', [join(bundle, 'Contents/MacOS/Electron'), binary])
   execFileSync('/usr/bin/plutil', ['-replace', 'CFBundleExecutable', '-string', 'Bench', join(bundle, 'Contents/Info.plist')])
@@ -160,16 +160,16 @@ export async function desktop({ root, executable, stream, storage, machines, dis
     HOME: home, TMPDIR: root, USERPROFILE: home, PATH: '/usr/bin:/bin', SHELL: '/usr/bin/false',
     LANG: 'en_US.UTF-8', XDG_CONFIG_HOME: join(home, '.config'), XDG_DATA_HOME: join(home, '.local/share'),
     XDG_CACHE_HOME: join(home, '.cache'), XDG_STATE_HOME: join(home, '.local/state'),
-    OPENCHAMBER_DATA_DIR: join(root, 'data'), OPENCHAMBER_RUNTIME: 'desktop',
-    OPENCHAMBER_DESKTOP_USER_DATA_DIR: join(root, 'userData'),
+    LING_DATA_DIR: join(root, 'data'), LING_RUNTIME: 'desktop',
+    LING_DESKTOP_USER_DATA_DIR: join(root, 'userData'),
   }
-  mkdirSync(env.OPENCHAMBER_DESKTOP_USER_DATA_DIR, { recursive: true })
+  mkdirSync(env.LING_DESKTOP_USER_DATA_DIR, { recursive: true })
   const settings = JSON.parse(readFileSync(join(root, 'data/settings.json'), 'utf8'))
   if (!Array.isArray(settings.projects)) throw new Error('settings')
   stage('server')
-  const server = launch(root, realpathSync(process.execPath), ['--conditions=openchamber-source', join(here, 'server.mjs')], {
+  const server = launch(root, realpathSync(process.execPath), ['--conditions=ling-source', join(here, 'server.mjs')], {
     ...env, OPENCODE_HOST: origin.origin, OPENCODE_PORT: origin.port, OPENCODE_SKIP_START: 'true',
-    OPENCHAMBER_SKIP_OPENCODE_START: 'true', OPENCODE_SERVER_PASSWORD: stream.password,
+    LING_SKIP_OPENCODE_START: 'true', OPENCODE_SERVER_PASSWORD: stream.password,
   }, origin.port, port)
   owned.push(server)
   const token = await server.call('boot', { port }, 60000)
@@ -177,7 +177,7 @@ export async function desktop({ root, executable, stream, storage, machines, dis
   // Seatbelt cannot be initialized twice. Helpers inherit the enclosing
   // sandbox-exec profile, including its port, write and exec restrictions.
   const window = launch(root, executable, ['--no-sandbox', '--disable-background-networking', '--disable-component-update',
-    '--disable-sync', '--no-first-run', `--user-data-dir=${env.OPENCHAMBER_DESKTOP_USER_DATA_DIR}`], env, port)
+    '--disable-sync', '--no-first-run', `--user-data-dir=${env.LING_DESKTOP_USER_DATA_DIR}`], env, port)
   owned.push(window)
   const info = await window.call('boot', { port, token, storage, machines, dist, bounds: settings.desktopWindowState })
   if (!info.packaged || !info.renderer) throw new Error('window')

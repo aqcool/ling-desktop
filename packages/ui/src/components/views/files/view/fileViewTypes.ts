@@ -13,6 +13,8 @@ export type SelectedLineRange = {
 };
 
 export interface FilesViewProps {
+  fileTabs?: React.ReactNode;
+  treeActions?: React.ReactNode;
   visible?: boolean;
   onCloseFile?: (path: string) => void;
 }

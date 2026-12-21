@@ -1,10 +1,10 @@
 
-import { parseAccountLink, type AccountLink } from '@openchamber/account-core';
+import { parseAccountLink, type AccountLink } from '@ling/account-core';
 
 import { isLinkIdentifier } from '@/lib/router/messageFocus';
 import { isGuestExtensionId } from '@/lib/guests/extension-id';
 
-const DEEP_LINK_SCHEME = 'openchamber';
+const DEEP_LINK_SCHEME = 'ling';
 
 export type SessionsFilter = 'all' | 'attention' | 'recent';
 export type ViewTarget = 'files' | 'mcp' | 'instances' | 'update';

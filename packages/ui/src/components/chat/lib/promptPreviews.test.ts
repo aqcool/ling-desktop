@@ -109,7 +109,7 @@ describe('promptPreviews', () => {
         const fromSession = (id: string, text: string): ChatMessageEntry => {
             const message = userMessage(id, text);
             // SAFETY: the user message keeps its shape; metadata is what the server adds to a session.send delivery and UserMessage does not declare it.
-            return { ...message, info: { ...message.info, metadata: { openchamber: { promptedBy: { sessionID: 'ses_other', title: 'Linux patch' } } } } as UserMessage };
+            return { ...message, info: { ...message.info, metadata: { ling: { promptedBy: { sessionID: 'ses_other', title: 'Linux patch' } } } } as UserMessage };
         };
         const messages = [
             fromSession('msg_0', 'Fix the modal engine'),

@@ -175,8 +175,8 @@ export const fetchOpenCodeGoUsage = async (apiKey: string, fetchImpl = fetch, { 
     headers: {
       Accept: 'application/json',
       Authorization: `Bearer ${apiKey}`,
-      'x-opencode-session': 'openchamber-usage',
-      'User-Agent': 'OpenChamber quota provider',
+      'x-opencode-session': 'ling-usage',
+      'User-Agent': 'Ling quota provider',
     },
     signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
@@ -197,7 +197,7 @@ const fetchConsoleGoUsageWithKey = async (apiKey: string, fetchImpl = fetch) => 
       headers: {
         Accept: 'application/json',
         Authorization: `Bearer ${apiKey}`,
-        'User-Agent': 'OpenChamber quota provider',
+        'User-Agent': 'Ling quota provider',
       },
       redirect: 'error',
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
@@ -224,7 +224,7 @@ export const fetchConsoleGoUsage = async ({ access, orgID, expires }: ConsoleGoC
       Accept: 'application/json',
       Authorization: `Bearer ${access}`,
       'x-org-id': orgID,
-      'User-Agent': 'OpenChamber quota provider',
+      'User-Agent': 'Ling quota provider',
     },
     redirect: 'error',
     signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
@@ -252,7 +252,7 @@ export const fetchConsoleBillingBalance = async ({ access, orgID }: Pick<Console
         Accept: 'application/json',
         Authorization: `Bearer ${access}`,
         'x-org-id': orgID,
-        'User-Agent': 'OpenChamber quota provider',
+        'User-Agent': 'Ling quota provider',
       },
       redirect: 'error',
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),

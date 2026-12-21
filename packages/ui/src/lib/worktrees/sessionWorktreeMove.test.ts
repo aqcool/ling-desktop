@@ -179,7 +179,7 @@ mock.module('@/lib/opencode/client', () => ({
   },
 }));
 
-mock.module('@/lib/openchamberConfig', () => ({
+mock.module('@/lib/lingConfig', () => ({
   getWorktreeCreateCommand: async () => '',
   substituteCommandVariables: (command: string) => command,
 }));
@@ -961,7 +961,7 @@ describe('moveSessionTreeToExistingWorktree', () => {
 
   test('a new worktree carries the current session title and explicit user ownership', async () => {
     setStatuses('/source', { named: 'idle', plain: 'idle' });
-    const named = { ...makeSession('named'), title: 'Login fix', metadata: { openchamber: { workTitle: { title: 'Login fix', by: 'agent' } } } };
+    const named = { ...makeSession('named'), title: 'Login fix', metadata: { ling: { workTitle: { title: 'Login fix', by: 'agent' } } } };
 
     requestSessionTreeMove({ ...makeQuickIntent(), root: named });
     await waitFor(() => toastSuccesses.length === 1);
@@ -969,7 +969,7 @@ describe('moveSessionTreeToExistingWorktree', () => {
     await waitFor(() => toastSuccesses.length === 2);
 
     setStatuses('/source', { user: 'idle' });
-    requestSessionTreeMove({ ...makeQuickIntent(), root: { ...makeSession('user'), title: 'My task', metadata: { openchamber: { workTitle: { title: 'My task', by: 'user' } } } } });
+    requestSessionTreeMove({ ...makeQuickIntent(), root: { ...makeSession('user'), title: 'My task', metadata: { ling: { workTitle: { title: 'My task', by: 'user' } } } } });
     await waitFor(() => toastSuccesses.length === 3);
     expect(titleWrites).toEqual([
       { directory: '/created-worktree', title: 'Login fix', by: 'agent', session: 'named' },

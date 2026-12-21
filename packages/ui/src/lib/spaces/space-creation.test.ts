@@ -44,7 +44,7 @@ const host = (grantAnswer: { status: number; body: { grant?: unknown; code?: str
   let listReads = 0;
   globalThis.fetch = Object.assign(async (input: RequestInfo | URL, init?: RequestInit) => {
     if ((init?.method ?? 'GET') === 'GET') {
-      if (new URL(String(input), 'http://host').pathname === '/api/openchamber/spaces' && (listReads += 1) <= failedLists) {
+      if (new URL(String(input), 'http://host').pathname === '/api/ling/spaces' && (listReads += 1) <= failedLists) {
         return new Response(JSON.stringify({ code: 'space_journey_failed', message: 'down' }), { status: 503 });
       }
       const given = carried && grantAnswer.status === 200 && grantAnswer.body.grant ? [grantAnswer.body.grant] : [];

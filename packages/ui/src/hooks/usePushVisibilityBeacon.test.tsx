@@ -30,12 +30,12 @@ const fire = async (type: string) => {
 };
 const fireSystemIdle = async (active: boolean) => {
   await act(async () => {
-    window.dispatchEvent(new CustomEvent('openchamber:system-idle-state', { detail: { active } }));
+    window.dispatchEvent(new CustomEvent('ling:system-idle-state', { detail: { active } }));
   });
 };
 const fireSystemIdleState = async (detail: { state: DesktopIdleState['state']; active: boolean; reason: string }) => {
   await act(async () => {
-    window.dispatchEvent(new CustomEvent('openchamber:system-idle-state', { detail }));
+    window.dispatchEvent(new CustomEvent('ling:system-idle-state', { detail }));
   });
 };
 const flush = async () => {
@@ -45,8 +45,8 @@ const flush = async () => {
 };
 const useElectronDesktop = (read: () => Promise<DesktopIdleState>, suppress = true) => {
   useUIStore.getState().setSuppressMobilePushWhileDesktopActive(suppress);
-  Reflect.set(window, '__OPENCHAMBER_ELECTRON__', { runtime: 'electron' });
-  Reflect.set(window, '__OPENCHAMBER_DESKTOP__', { invoke: () => read() });
+  Reflect.set(window, '__LING_ELECTRON__', { runtime: 'electron' });
+  Reflect.set(window, '__LING_DESKTOP__', { invoke: () => read() });
 };
 const captureHeartbeat = () => {
   const interval = spyOn(window, 'setInterval');
@@ -74,16 +74,16 @@ beforeEach(() => {
     visibilityCalls.push(payload);
     return { ok: true as const };
   };
-  Reflect.set(window, '__OPENCHAMBER_RUNTIME_APIS__', { push: { setVisibility } });
+  Reflect.set(window, '__LING_RUNTIME_APIS__', { push: { setVisibility } });
   root = createRoot(dom.container);
 });
 
 afterEach(async () => {
   await act(async () => root.unmount());
   useUIStore.getState().setSuppressMobilePushWhileDesktopActive(false);
-  Reflect.deleteProperty(window, '__OPENCHAMBER_RUNTIME_APIS__');
-  Reflect.deleteProperty(window, '__OPENCHAMBER_ELECTRON__');
-  Reflect.deleteProperty(window, '__OPENCHAMBER_DESKTOP__');
+  Reflect.deleteProperty(window, '__LING_RUNTIME_APIS__');
+  Reflect.deleteProperty(window, '__LING_ELECTRON__');
+  Reflect.deleteProperty(window, '__LING_DESKTOP__');
   Reflect.deleteProperty(document, 'visibilityState');
   Reflect.deleteProperty(document, 'hasFocus');
   if (location) Object.defineProperty(window, 'location', location);

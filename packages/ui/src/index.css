@@ -341,8 +341,8 @@ button,
   [data-streamdown="code-block"],
   [data-streamdown="mermaid-block"],
   .katex,
-  [data-openchamber-file-link="true"],
-  [data-openchamber-agent-mention="true"],
+  [data-ling-file-link="true"],
+  [data-ling-agent-mention="true"],
   [data-skill-name]
 ) {
   direction: ltr;
@@ -859,10 +859,15 @@ div[data-chat-input-footer="true"] {
   will-change: transform;
 }
 
+svg > use:has(+ [data-kubai-motion]) {
+  display: none;
+}
+
+svg > [data-kubai-motion] {
+  pointer-events: none;
+}
+
 /* Safari/WebKit fixes for buttons and SVG icons */
-/* Remixicon puts fill="currentColor" on root SVG which WebKit renders as background */
-button svg.remixicon,
-[role="button"] svg.remixicon,
 button svg,
 [role="button"] svg {
   background: none !important;
@@ -890,21 +895,12 @@ button svg,
   }
 }
 
-/* Fix SVG elements inside buttons - remove any rect/circle backgrounds */
-button svg rect,
-button svg circle,
-[role="button"] svg rect,
-[role="button"] svg circle {
+/* Preserve Kubai's individual layer fills and black/white SVG masks. */
+:is(button, [role="button"]) svg :is(rect, circle):not([data-kubai-motion] *) {
   fill: none !important;
 }
 
-/* Ensure SVG paths/shapes inherit color properly */
-button svg.remixicon path,
-button svg.remixicon circle[fill],
-[role="button"] svg.remixicon path,
-[role="button"] svg.remixicon circle[fill],
-button svg path,
-[role="button"] svg path {
+:is(button, [role="button"]) svg path:not([data-kubai-motion] *) {
   fill: currentColor !important;
 }
 
@@ -916,7 +912,7 @@ button svg path,
  * keys) unmirrored. The flip applies before the <svg>'s own rotation, so a
  * chevron that turns a quarter turn to open needs `rtl:` to turn the other way.
  */
-svg.remixicon[data-directional]:dir(rtl) > use {
+svg.remixicon[data-directional]:dir(rtl) > :is(use, [data-kubai-motion]) {
   transform: matrix(-1, 0, 0, 1, 24, 0);
 }
 
@@ -2095,12 +2091,12 @@ diffs-container {
 }
 
 .markdown-content.markdown-reasoning a,
-.markdown-content.markdown-reasoning [data-openchamber-file-link="true"] {
+.markdown-content.markdown-reasoning [data-ling-file-link="true"] {
   color: var(--surface-muted-foreground) !important;
 }
 
 .markdown-content.markdown-reasoning a:hover,
-.markdown-content.markdown-reasoning [data-openchamber-file-link="true"]:hover {
+.markdown-content.markdown-reasoning [data-ling-file-link="true"]:hover {
   color: var(--surface-foreground) !important;
 }
 
@@ -2243,7 +2239,7 @@ diffs-container {
 /* A file reference is a link: its underline and the mono font say so. The
    chip fill on top was a second emphasis plain identifiers do not have, so
    the chip stays for identifiers only. */
-.markdown-content code[data-streamdown="inline-code"][data-openchamber-file-link="true"] {
+.markdown-content code[data-streamdown="inline-code"][data-ling-file-link="true"] {
   background-color: transparent !important;
   background-image: none;
   /* Without a fill the padding only gave the reference an edge that starts
@@ -2260,7 +2256,7 @@ diffs-container {
   color: var(--markdown-link-hover, var(--primary));
 }
 
-.markdown-content [data-openchamber-file-link="true"] {
+.markdown-content [data-ling-file-link="true"] {
   color: var(--markdown-link, var(--primary));
   cursor: pointer;
   text-decoration: underline;
@@ -2276,17 +2272,17 @@ diffs-container {
   -webkit-user-select: text !important;
 }
 
-.markdown-content [data-openchamber-file-link="true"]:hover {
+.markdown-content [data-ling-file-link="true"]:hover {
   color: var(--markdown-link-hover, var(--primary));
 }
 
 /* Agent/skill mentions use the primary accent, not the markdown link color */
-.markdown-content a[data-openchamber-agent-mention="true"],
+.markdown-content a[data-ling-agent-mention="true"],
 .markdown-content a[data-skill-name] {
   color: var(--primary);
 }
 
-.markdown-content a[data-openchamber-agent-mention="true"]:hover,
+.markdown-content a[data-ling-agent-mention="true"]:hover,
 .markdown-content a[data-skill-name]:hover {
   color: var(--primary);
 }
@@ -2703,24 +2699,97 @@ diffs-container {
   }
 }
 
-/* A label that shimmers while its session works. The highlight is a static
-   gradient three label widths wide; components/ui/shimmer.ts slides it with
-   background-position-x on the shared clock, so this rule has no animation.
-   The clock plays regardless of reduced motion, as the running spinner does. */
+/* A live label: the text takes the title color under an animated sweep mask
+   that the browser plays itself (scripts/activity-masks.mjs draws it). */
 [data-oc-shimmer] {
-  background-image: linear-gradient(100deg, var(--tools-description) 37%, var(--tools-title) 50%, var(--tools-description) 63%);
-  background-repeat: no-repeat;
-  background-size: 300% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  -webkit-text-fill-color: var(--tools-title);
+  mask: url('./assets/sweep.png?inline') center / 100% 100% no-repeat;
+}
+
+[data-oc-shimmer]:where(:dir(rtl)) {
+  mask-image: url('./assets/sweep-rtl.png?inline');
 }
 
 @media (forced-colors: active) {
   [data-oc-shimmer] {
-    background: none;
+    mask: none;
     -webkit-text-fill-color: currentColor;
   }
+}
+
+/* Activity glyphs (components/ui/progress-glyph.tsx). Each moving part animates
+   transform, opacity or fill opacity, so the compositor draws the motion and the page
+   does no work per frame. Transforms are in the 24-unit icon space. Every
+   segment eases in and out like a sine. */
+[data-progress-glyph] * {
+  animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1);
+  animation-iteration-count: infinite;
+}
+
+[data-progress-glyph][data-paused] * {
+  animation-play-state: paused;
+}
+
+@keyframes oc-glyph-pulse {
+  0%, 100% { transform: scale(0.56); opacity: 0.54; }
+  48%, 55% { transform: scale(1); opacity: 1; }
+}
+[data-progress-glyph="running"] [data-l="dot"] { transform-origin: 12px 12px; animation-name: oc-glyph-pulse; animation-duration: 1.65s; }
+
+@keyframes oc-glyph-node {
+  0%, 48%, 100% { opacity: 0.36; }
+  24% { opacity: 1; }
+}
+[data-progress-glyph="workflow"] [data-vc] { animation-name: oc-glyph-node; animation-duration: 2.4s; }
+[data-progress-glyph="workflow"] [data-l="link"] { animation-delay: -1.6s; }
+[data-progress-glyph="workflow"] [data-l="b"] { animation-delay: -0.8s; }
+
+@keyframes oc-glyph-eyes {
+  0%, 12%, 80%, 86%, 100% { transform: translate(0, 0) scale(1, 1); }
+  20%, 42% { transform: translate(1.55px, 0) scale(1, 1); }
+  52%, 74% { transform: translate(-1.55px, 0) scale(1, 1); }
+  83% { transform: translate(0, 0) scale(1, 0.14); }
+}
+[data-progress-glyph="subagent"] [data-l="eyes"] { transform-origin: 12px 14px; animation-name: oc-glyph-eyes; animation-duration: 3.8s; }
+
+@keyframes oc-glyph-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.23; }
+}
+[data-progress-glyph="shell"] [data-l="cursor"],
+[data-progress-glyph="image"] [data-l="sun"],
+[data-progress-glyph="pullRequest"] [data-l="n3"] { animation-name: oc-glyph-blink; animation-duration: 2s; }
+[data-progress-glyph="shell"] [data-l="cursor"] { animation-duration: 1.25s; }
+
+@keyframes oc-glyph-hand {
+  to { transform: rotate(360deg); }
+}
+[data-progress-glyph="extensionWait"] [data-l="hand"] { transform-origin: 12px 12px; animation-name: oc-glyph-hand; animation-duration: 4s; animation-timing-function: linear; }
+
+@keyframes oc-glyph-beat {
+  0%, 18%, 55%, 100% { transform: scale(1, 0.66); opacity: 0.72; }
+  27% { transform: scale(1, 1.1); opacity: 1; }
+  35% { transform: scale(1, 0.82); opacity: 0.82; }
+  43% { transform: scale(1, 1); opacity: 0.94; }
+}
+[data-progress-glyph="projectAction"] [data-l="pulse"] { transform-origin: 12px 12px; animation-name: oc-glyph-beat; animation-duration: 2s; }
+
+@keyframes oc-glyph-sway {
+  0%, 54%, 100% { transform: rotate(0); }
+  12% { transform: rotate(-16deg); }
+  28% { transform: rotate(14deg); }
+  42% { transform: rotate(-7deg); }
+}
+[data-progress-glyph="question"] [data-l="all"] { transform-origin: 12px 12px; animation-name: oc-glyph-sway; animation-duration: 2.4s; }
+
+@keyframes oc-glyph-fill {
+  0%, 100% { fill-opacity: 0; }
+  50% { fill-opacity: 0.58; }
+}
+[data-progress-glyph="permission"] [data-l="shield"] path {
+  fill: currentColor;
+  animation-name: oc-glyph-fill;
+  animation-duration: 2.4s;
 }
 
 .oc-sh-cmd { color: color-mix(in oklab, var(--syntax-function) 40%, var(--tools-title)); }
@@ -3078,7 +3147,7 @@ html.desktop-runtime
 html.desktop-runtime [class*="cursor-pointer"] {
   cursor: default !important;
 }
-html.desktop-runtime .markdown-content [data-openchamber-file-link="true"] {
+html.desktop-runtime .markdown-content [data-ling-file-link="true"] {
   cursor: default;
 }
 

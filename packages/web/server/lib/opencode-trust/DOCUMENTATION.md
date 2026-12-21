@@ -10,7 +10,7 @@ folder, before a prompt or a tool call. It also fills `{env:…}` and
 server or a provider the repository names receives those values on open, and
 it applies the permissions the configuration and its agent files allow over
 the user's own. A cloned repository or a pull request checked out for review
-would do all of that the moment OpenChamber shows it. This module refuses
+would do all of that the moment ling shows it. This module refuses
 such a folder until the user trusts exactly the configuration it has, and
 asks again when that configuration changes.
 
@@ -61,7 +61,7 @@ Where the check runs:
 | Same server | server features with their own clients | `guardOpenCodeFetch`, installed over `globalThis.fetch` in `server/index.js` |
 | VS Code | webview through the extension bridge | `vscode/src/bridge-proxy-runtime.ts`, same answers file |
 | VS Code | extension-host features with their own clients | per-caller checks in `vscode/src/opencodeTrust.ts` (`assertOpenCodeDirectoryTrusted`, `checkOpenCodeDirectoryTrust`, `guardProjectStartCommandSource`) used by `bridge-small-model-runtime.ts`, `bridge-git-special-runtime.ts`, `scmCommitMessage.ts`, `bridge-settings-runtime.ts`, `opencodeAuth.ts`, `opencodeStatusProbes.ts`, and `extension.ts` |
-| An OpenCode the user runs on their own | not through OpenChamber | none; OpenCode itself has no trust prompt |
+| An OpenCode the user runs on their own | not through ling | none; OpenCode itself has no trust prompt |
 
 ## Invariants
 
@@ -242,7 +242,7 @@ binds it to its target and source files, and documents the scan cannot fully
 assess still require review. Repository lookup and cache invalidation use the
 resolved directory.
 
-### Why a gate in OpenChamber and not a setting in OpenCode
+### Why a gate in ling and not a setting in OpenCode
 
 OpenCode 2.1 has no per-folder trust: the only switch,
 `OPENCODE_DISABLE_PROJECT_CONFIG`, turns off project configuration for every
@@ -393,7 +393,7 @@ user's own plugins in every project.
 ### Why chat folders open without a prompt
 
 The prompt guards against code a cloned repository or a pull request brings
-along. OpenChamber creates every chat folder itself, empty, under the user's
+along. ling creates every chat folder itself, empty, under the user's
 own data folder, so nothing in it or above it came from someone else, and
 anything written into it later came from an agent in the user's own session,
 which can run commands anyway. Asking there protected nothing and broke
@@ -404,7 +404,7 @@ answer, and an answer keyed by folder never carried to the next run.
 
 Server features call OpenCode with folders the UI hands them, each through a
 client of its own (session titles, routing, dispatched sessions, scheduled
-runs, the agent's OpenChamber tool). A check per feature missed the session
+runs, the agent's ling tool). A check per feature missed the session
 title lookup in testing and would miss the next feature too. One guard on the
 process's `fetch` covers all of them; requests to any other origin pass
 untouched. The proxy forwards through `http-proxy-middleware`, not `fetch`, so
@@ -413,13 +413,13 @@ it keeps its own middleware.
 ### Known limits
 
 - The agent's own `session_move` tool runs inside OpenCode and reaches no
-  OpenChamber runtime, so the gate does not see it. OpenCode opens the
+  ling runtime, so the gate does not see it. OpenCode opens the
   destination from there as it would for the CLI.
 - A folder OpenCode already runs reloads its plugins when they change on disk.
   The gate decides when a location starts; switching a running folder to a
   branch with different plugins loads them as the OpenCode CLI would.
   The same goes for an MCP command added or enabled in the configuration of an
-  open folder outside OpenChamber: OpenCode watches the file and starts the command itself, with no
+  open folder outside ling: OpenCode watches the file and starts the command itself, with no
   request for the gate to hold. The next opening asks.
 - A plugin's imports are followed when they name a file by a literal relative
   or absolute path. Package imports, `tsconfig` path aliases, computed import

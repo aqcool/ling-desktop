@@ -1,5 +1,5 @@
 import { describe, expect, spyOn, test } from 'bun:test';
-import type { GuestRequest, GuestStatusView } from '@openchamber/sdk';
+import type { GuestRequest, GuestStatusView } from '@ling/sdk';
 
 import type { GuestRequestProxyResult } from './oauth';
 import {
@@ -12,7 +12,7 @@ import {
 
 const view = (cpu: string): GuestStatusView => ({
   rows: [
-    { kind: 'line', id: 'app', label: 'OpenChamber', value: '1.6 GB' },
+    { kind: 'line', id: 'app', label: 'Ling', value: '1.6 GB' },
     { kind: 'line', id: 'cpu', label: 'CPU', value: cpu },
   ],
 });

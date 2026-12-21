@@ -1,6 +1,6 @@
 ---
 title: Host API
-description: 拡張機能が呼べる connectHost の全メソッド、OpenChamber から届くもの、上限、エラーコード。
+description: 拡張機能が呼べる connectHost の全メソッド、ling から届くもの、上限、エラーコード。
 ---
 
 # Host API
@@ -8,16 +8,16 @@ description: 拡張機能が呼べる connectHost の全メソッド、OpenChamb
 `connectHost` のメソッド、上限、エラーコードを正確に知りたいときにこのページを使ってください。フォルダ構成、マニフェスト、インストールについては [拡張機能を作る](/ja/sdk/) から始めてください。
 
 ```ts
-import { connectHost, HostRequestError } from "@openchamber/sdk";
+import { connectHost, HostRequestError } from "@ling/sdk";
 
 const host = connectHost();
 ```
 
-`connectHost` は `window` がないと `HOST_UNAVAILABLE` を throw します。OpenChamber の外では、すべての呼び出しが `HOST_UNAVAILABLE` で reject されるクライアントを返します。ページを破棄するときは `dispose()` を呼んでください。進行中の呼び出しは同じコードで reject されます。
+`connectHost` は `window` がないと `HOST_UNAVAILABLE` を throw します。ling の外では、すべての呼び出しが `HOST_UNAVAILABLE` で reject されるクライアントを返します。ページを破棄するときは `dispose()` を呼んでください。進行中の呼び出しは同じコードで reject されます。
 
-## OpenChamber から届くもの
+## ling から届くもの
 
-`onReady` は最初のスナップショットで発火し、OpenChamber がそれを更新するたびに再び発火します。
+`onReady` は最初のスナップショットで発火し、ling がそれを更新するたびに再び発火します。
 
 一度だけ実行されるマウント用コールバックではありません。UI のマウントと購読登録は一度だけ行い、以降は入力欄や下書きを置き換えずにテーマとコンテキストを更新します。[UI kit](/ja/sdk/ui/) のガード付き例を参照してください。`onConnection` などは現在値を即座に通知し、新しいスナップショットで同じ値を再通知する場合があります。次のリクエストを始める前に必要なフィールドを比較し、古いリクエストの応答は無視してください。
 
@@ -49,7 +49,7 @@ const host = connectHost();
 | 呼び出し | 動作 |
 | --- | --- |
 | `toast({ kind, message })` | アプリにトーストを表示します。`kind` は `info`、`success`、`error` のいずれかです。 |
-| `openUrl(url)` | チャットメッセージ内の同じリンクが開く場所で URL を開きます。プロジェクトが開いていて、ユーザーの「Issue とプルリクエストを OpenChamber で開く」設定がオンの間は、GitHub、GitLab などのフォージの Issue やプルリクエストのリンクはチャットの横のトラッカーで開き、スマートフォンでは「Issue と PR」ボードで開きます。デスクトップアプリでは、ローカルアドレスはチャットの横のブラウザーパネルで開きます。 |
+| `openUrl(url)` | チャットメッセージ内の同じリンクが開く場所で URL を開きます。プロジェクトが開いていて、ユーザーの「Issue とプルリクエストを ling で開く」設定がオンの間は、GitHub、GitLab などのフォージの Issue やプルリクエストのリンクはチャットの横のトラッカーで開き、スマートフォンでは「Issue と PR」ボードで開きます。デスクトップアプリでは、ローカルアドレスはチャットの横のブラウザーパネルで開きます。 |
 | `openSurface(surfaceId, options?)` | 組み込みのパネルまたは自分の拡張機能のパネルを開きます。必要なら[宛先](#パネルの宛先)も指定できます |
 | `writeClipboard(text)` | テキストをコピーします。1 から 32000 文字。 |
 | `compose({ text, mode? })` | 送信せずにチャット欄にテキストを入れます。`mode` は `append`(デフォルト)または `replace`。トリム後 1 から 16000 文字。 |
@@ -71,14 +71,14 @@ const host = connectHost();
 | `generate({ prompt, system?, maxOutputTokens? })` | ユーザーの Small Model による一回限りのテキスト。`{ text }` を返す。`model` 権限が必要。 |
 | `onResolve(handler)` | スラッシュコマンドのハンドラーを登録する。`{ command, args }` を受け取り、添付する項目または `null` を返す。 |
 | `setBadge(count)` | レールのアイコンにドットを付け、数字(0 から 999)をツールチップに表示する。`null` で消す |
-| `openCommit(sha)` | 現在のプロジェクトのそのコミットで Diff ビューを開く。`sha` は 7〜64 文字の 16 進数で、コミットは OpenChamber 自身が読み込みます。 |
+| `openCommit(sha)` | 現在のプロジェクトのそのコミットで Diff ビューを開く。`sha` は 7〜64 文字の 16 進数で、コミットは ling 自身が読み込みます。 |
 | `openWalkthrough({ base })` | 現在のプロジェクトの「このブランチ」でウォークスルーを開き、`base`（`main`、`origin/main`、または完全な ref）と比較する。base はそのブランチで選んだベースになり、ユーザーは引き続き変更でき、「ウォークスルーを生成」は自分で押します。リポジトリにない base は `NOT_FOUND` で拒否され、何も変わりません。スマートフォン、Mini Chat、VS Code では `UNSUPPORTED` です。 |
-| `pickModel({ current })` | OpenChamber のモデルピッカーを表示し、ユーザーが選んだモデルを `{ providerID, modelID }` で受け取る。閉じられた場合は `null` |
-| `setHeight(px)` | Work Status セクションの高さを設定する。OpenChamber は 24〜480 ピクセルに収め、それより高い内容はページ内でスクロールします。他の場所では無視されます。 |
+| `pickModel({ current })` | ling のモデルピッカーを表示し、ユーザーが選んだモデルを `{ providerID, modelID }` で受け取る。閉じられた場合は `null` |
+| `setHeight(px)` | Work Status セクションの高さを設定する。ling は 24〜480 ピクセルに収め、それより高い内容はページ内でスクロールします。他の場所では無視されます。 |
 | `onFileOpen(listener)` | ファイルエディター: 編集するファイルを受け取る。`{ path, name, readOnly }` に加えて、`encoding: "text"` なら `content`、`encoding: "binary"` なら `bytes` が入ります。ページ内の Cmd/Ctrl+S でも保存されるようになります。 |
-| `onFileSnapshot(handler)` | ファイルエディター: 編集済みのファイル全体を `{ content, version }`(バイナリエディターなら `{ bytes, version }`)で返す。OpenChamber は保存時と、ソース表示や全画面に切り替える前に呼び出します。 |
+| `onFileSnapshot(handler)` | ファイルエディター: 編集済みのファイル全体を `{ content, version }`(バイナリエディターなら `{ bytes, version }`)で返す。ling は保存時と、ソース表示や全画面に切り替える前に呼び出します。 |
 | `onFileSaved(listener)` | ファイルエディター: その `version` のスナップショットがディスクに書き込まれた。`reportFileChange` で応答してください。 |
-| `reportFileChange({ dirty, edited })` | ファイルエディター: 未保存の変更があるか、ドキュメントが今変わったかを OpenChamber に伝える |
+| `reportFileChange({ dirty, edited })` | ファイルエディター: 未保存の変更があるか、ドキュメントが今変わったかを ling に伝える |
 | `requestFileSave()` | ファイルエディター: Cmd/Ctrl+S と同じように今すぐ保存する |
 | `reportFileUnsupported()` | ファイルエディター: このファイルはここでは開けないので、代わりにソースを表示する |
 
@@ -97,7 +97,7 @@ await host.openSurface("plugin:tasks-demo", { item: { kind: "link", identifier: 
 
 どちらのオプションも、コンテキストパネルが切り離されているときにメインウィンドウから使えます。`options` を省くと、選択や項目を変えずにパネルを開きます。不正な宛先や、別の拡張機能宛ての項目は `HOST_REJECTED` で拒否されます。Mini Chat のようにここでは開けないパネルは `UNSUPPORTED` で拒否されます。
 
-宛先は 2.8.2 の次のリリースから使えます。2.8.2 以前のホストは `options` を無視します。拡張機能が `{ tab }` や `{ item }` に依存する場合は、マニフェストの `engines.openchamber` の最低バージョンを `2.8.3` に設定してください。これで 2.8.2 はその拡張機能を拒否します。
+宛先は 2.8.2 の次のリリースから使えます。2.8.2 以前のホストは `options` を無視します。拡張機能が `{ tab }` や `{ item }` に依存する場合は、マニフェストの `engines.ling` の最低バージョンを `2.8.3` に設定してください。これで 2.8.2 はその拡張機能を拒否します。
 
 ## attach、startSession、sessionLink
 
@@ -133,7 +133,7 @@ await host.startSession({
 });
 ```
 
-`providerId` はパネル ID です。いずれにせよ OpenChamber があなたの ID で上書きします。`id` は項目に対するあなた自身の識別子です。`kind` は `issue`(デフォルト)または `pull` です。`text` はモデルに渡す任意のコンテキストで、トリム後 1 から 16000 文字です。`data` は任意の JSON で、内容は自由です(ステータス、コメントなど)。シリアライズ後 16000 文字までです。OpenChamber はこれをチップと一緒に保存し、ユーザーがチップをクリックしたときに `ctx.item` でそのまま返します。モデルには決して渡りません。
+`providerId` はパネル ID です。いずれにせよ ling があなたの ID で上書きします。`id` は項目に対するあなた自身の識別子です。`kind` は `issue`(デフォルト)または `pull` です。`text` はモデルに渡す任意のコンテキストで、トリム後 1 から 16000 文字です。`data` は任意の JSON で、内容は自由です(ステータス、コメントなど)。シリアライズ後 16000 文字までです。ling はこれをチップと一緒に保存し、ユーザーがチップをクリックしたときに `ctx.item` でそのまま返します。モデルには決して渡りません。
 
 `startSession` は `projectId` を指定して、表示中のプロジェクトを切り替えずに作成できます。`worktree` 省略時は対象ディレクトリ、`true` は名前を生成する新規 worktree、`{ kind: "existing", directory }` は既存、`{ kind: "new", name?, baseBranch? }` は名前と基点を指定する新規 worktree です。名前はブランチにも使います。`navigation` は既定で `"preserve"`、`"open"` なら新しいチャットを開きます。最初のメッセージのモデル、エージェント、バリアントは開始時に確定します。
 
@@ -141,9 +141,9 @@ await host.startSession({
 
 `sessionLink` は `attach` と同じ項目フィールドを受け取ります。どちらのリンク呼び出しも、`sessionId` を渡さなければフレームの現在のセッションを使います。明示したターゲットはフレームのプロジェクト内にある必要があります。アーカイブ済みのセッションや、そのプロジェクトの worktree にあるセッションも有効なターゲットです。どちらの呼び出しもターゲットのセッションを開きません。
 
-`sessionUnlink` には、`sessionLink` または `startSession` に渡した URL を指定します。すでにある URL をリンクしても、その所有権は拡張機能に移りません。古い OpenChamber で拡張機能がリンクした項目は `sessionLink` で更新されます(タイトルと `data` が保存されます)が、所有者がないままなので `sessionUnlink` では削除できません。ターゲットが見つからないかプロジェクトの外にある場合、または拡張機能が一致するリンクを所有していない場合は `NOT_FOUND` で拒否されます。呼び出しの途中で別のプロジェクトへ移されたセッションも `NOT_FOUND` になり、何も変わりません。
+`sessionUnlink` には、`sessionLink` または `startSession` に渡した URL を指定します。すでにある URL をリンクしても、その所有権は拡張機能に移りません。古い ling で拡張機能がリンクした項目は `sessionLink` で更新されます(タイトルと `data` が保存されます)が、所有者がないままなので `sessionUnlink` では削除できません。ターゲットが見つからないかプロジェクトの外にある場合、または拡張機能が一致するリンクを所有していない場合は `NOT_FOUND` で拒否されます。呼び出しの途中で別のプロジェクトへ移されたセッションも `NOT_FOUND` になり、何も変わりません。
 
-`ready.features.sessionLinks` が示すのは、フレームを表示しているアプリが対応している内容で、その背後の OpenChamber サーバーではありません。このフラグがなければ、`sessionUnlink` と `sessionId` 付きの `sessionLink` は `UNSUPPORTED` で拒否されます。アプリがサーバーより新しい場合は、フラグが立っていてもサーバーがこれらの呼び出しより古いことがあります。そのとき `sessionId` なしの `sessionLink` は動作しますが、`sessionUnlink` と `sessionId` 付きの `sessionLink` は `HOST_REJECTED` で拒否され、何も変わりません。
+`ready.features.sessionLinks` が示すのは、フレームを表示しているアプリが対応している内容で、その背後の ling サーバーではありません。このフラグがなければ、`sessionUnlink` と `sessionId` 付きの `sessionLink` は `UNSUPPORTED` で拒否されます。アプリがサーバーより新しい場合は、フラグが立っていてもサーバーがこれらの呼び出しより古いことがあります。そのとき `sessionId` なしの `sessionLink` は動作しますが、`sessionUnlink` と `sessionId` 付きの `sessionLink` は `HOST_REJECTED` で拒否され、何も変わりません。
 
 送信前にクライアント側で適用される上限:
 
@@ -199,7 +199,7 @@ if (projectId) {
 
 ## バックグラウンドのシェル
 
-`shells` 権限があれば、バックグラウンドで実行中のシェルコマンドを監視できます。範囲は、セッションとそのサブエージェント、登録済みのプロジェクト、またはすべてのセッションです。OpenChamber はローカルのストアから応答し、ネットワークからの読み取りは発生しません。
+`shells` 権限があれば、バックグラウンドで実行中のシェルコマンドを監視できます。範囲は、セッションとそのサブエージェント、登録済みのプロジェクト、またはすべてのセッションです。ling はローカルのストアから応答し、ネットワークからの読み取りは発生しません。
 
 | 呼び出し | 動作 |
 | --- | --- |
@@ -209,9 +209,9 @@ if (projectId) {
 
 スナップショットは `{ kind: "shells", scope, shells, ended }` で、`scope` には購読時の範囲がそのまま入ります。実行中の各シェルは `{ id, sessionID, command, startedAt, background }` で、最大 200 件、古い順です。`background` は、ターンが終わりを待たないジョブのとき `true` です。
 
-`ended` には OpenChamber が終了を確認したコマンドが、終了が古い順に並びます。最大 200 件で、新しいものが残ります。それぞれに `status`、`endedAt`、そしてコードで終了した場合は `exit` が加わります。status は `exited`、`timeout`、シグナルによる `killed`、ユーザーによる `stopped`、再接続中に終了した場合の `unknown` のいずれかです。OpenChamber はこの一覧をメモリにだけ保持します。アプリを再読み込みすると空になるので、パネルに表示する内容は拡張機能のストレージに保存してください。
+`ended` には ling が終了を確認したコマンドが、終了が古い順に並びます。最大 200 件で、新しいものが残ります。それぞれに `status`、`endedAt`、そしてコードで終了した場合は `exit` が加わります。status は `exited`、`timeout`、シグナルによる `killed`、ユーザーによる `stopped`、再接続中に終了した場合の `unknown` のいずれかです。ling はこの一覧をメモリにだけ保持します。アプリを再読み込みすると空になるので、パネルに表示する内容は拡張機能のストレージに保存してください。
 
-OpenCode は、ディレクトリごとに直近 25 件の終了したコマンドの出力を保持します。停止したコマンドの出力はすぐに失われます。OpenChamber が一度も見ていないシェルや、OpenCode がもう持っていない出力を読むと `NOT_FOUND` です。実行中でないシェルを停止しようとした場合も同じです。`shells` 権限が承認されていなければ `NOT_GRANTED` です。
+OpenCode は、ディレクトリごとに直近 25 件の終了したコマンドの出力を保持します。停止したコマンドの出力はすぐに失われます。ling が一度も見ていないシェルや、OpenCode がもう持っていない出力を読むと `NOT_FOUND` です。実行中でないシェルを停止しようとした場合も同じです。`shells` 権限が承認されていなければ `NOT_GRANTED` です。
 
 ## ワークフローの実行
 
@@ -248,7 +248,7 @@ OpenCode は、ディレクトリごとに直近 25 件の終了したコマン�
 
 ## マイク
 
-`microphone` 権限があれば、`openMicrophone()` でユーザーのマイクを `MediaStream` としてパネルに渡せます。ブラウザーはサンドボックス化されたフレームに `getUserMedia` を許さないため、フレーム自身はそれを呼べません。そこで OpenChamber が音声を取り込み、フレームに流します。
+`microphone` 権限があれば、`openMicrophone()` でユーザーのマイクを `MediaStream` としてパネルに渡せます。ブラウザーはサンドボックス化されたフレームに `getUserMedia` を許さないため、フレーム自身はそれを呼べません。そこで ling が音声を取り込み、フレームに流します。
 
 ```ts
 button.addEventListener("click", async () => {
@@ -261,7 +261,7 @@ button.addEventListener("click", async () => {
 
 フレーム内のクリックから開いてください。音声はユーザーの操作からしか始まりません。先に `onReady` で `features.microphone` を確認してください。古いホストや、非表示のバックグラウンドのフレームは `UNSUPPORTED` を返します。開けるマイクは 1 フレームにつき 1 つで、開いている間の 2 回目の呼び出しは `HOST_REJECTED` です。ユーザーまたはシステムが拒否した場合は `DENIED`、入力デバイスがなければ `NOT_FOUND`、権限が承認されていなければ `NOT_GRANTED` です。
 
-`close()` は取り込みを止めてトラックを終了します。`onEnded` は、OpenChamber が自ら止めたときに知らせます。ユーザーが権限を取り消したか拡張機能を一時停止した場合は `revoked`、デバイスがなくなった場合は `device-lost` です。フレームの再読み込みや削除でも止まります。ストリームはモノラルで、エコーキャンセル、ノイズ抑制、自動ゲインがオンです。
+`close()` は取り込みを止めてトラックを終了します。`onEnded` は、ling が自ら止めたときに知らせます。ユーザーが権限を取り消したか拡張機能を一時停止した場合は `revoked`、デバイスがなくなった場合は `device-lost` です。フレームの再読み込みや削除でも止まります。ストリームはモノラルで、エコーキャンセル、ノイズ抑制、自動ゲインがオンです。
 
 ## モデルピッカー
 
@@ -272,7 +272,7 @@ const model = await host.pickModel({ current: saved });
 if (model) save(model.providerID, model.modelID);
 ```
 
-ユーザーがピッカーを閉じると `null` が返ります。呼び出しはユーザーの操作を最大 24 時間待ちます。`current` は、すでに持っているモデルを選択済みとして示します。フレーム内のクリックから呼び出してください。クリックなしの呼び出しは `HOST_REJECTED` になります。先に `onReady` で `features.modelPicker` を確認してください。古い OpenChamber は `UNSUPPORTED` を返します。開けるピッカーは一度に 1 つで、開いている間の 2 回目の呼び出しは `HOST_REJECTED` になります。
+ユーザーがピッカーを閉じると `null` が返ります。呼び出しはユーザーの操作を最大 24 時間待ちます。`current` は、すでに持っているモデルを選択済みとして示します。フレーム内のクリックから呼び出してください。クリックなしの呼び出しは `HOST_REJECTED` になります。先に `onReady` で `features.modelPicker` を確認してください。古い ling は `UNSUPPORTED` を返します。開けるピッカーは一度に 1 つで、開いている間の 2 回目の呼び出しは `HOST_REJECTED` になります。
 
 ## 拡張機能の永続データ
 
@@ -291,9 +291,9 @@ await host.storage.delete("board");
 const user = await host.request({ method: "GET", path: "/api/v2/user" });
 ```
 
-`path` は `/` で始まり、スキームやホストを含みません。OpenChamber がマニフェストの `apiOrigin` と結合し、`Authorization` ヘッダーを付けます。トークン連携は貼り付けられたトークンをそのまま送るか、マニフェストで `token.scheme: "bearer"` を設定していれば `Bearer <token>` として、`"basic"` を設定していれば `Basic base64(username:token)` として送ります。OAuth と Linear の連携は常に `Bearer` を送ります。結果は `{ status, body }` です。body はテキストなので、JSON は自分でパースしてください。
+`path` は `/` で始まり、スキームやホストを含みません。ling がマニフェストの `apiOrigin` と結合し、`Authorization` ヘッダーを付けます。トークン連携は貼り付けられたトークンをそのまま送るか、マニフェストで `token.scheme: "bearer"` を設定していれば `Bearer <token>` として、`"basic"` を設定していれば `Basic base64(username:token)` として送ります。OAuth と Linear の連携は常に `Bearer` を送ります。結果は `{ status, body }` です。body はテキストなので、JSON は自分でパースしてください。
 
-Linear 連携では `GET /api/linear/issues/get` も呼べます。これには OpenChamber が自身の Linear ルートから応答します。
+Linear 連携では `GET /api/linear/issues/get` も呼べます。これには ling が自身の Linear ルートから応答します。
 
 20 秒以内に応答がなければ `HOST_TIMEOUT` です。
 
@@ -309,7 +309,7 @@ try {
 
 ## serviceRequest
 
-マニフェストで `contributes.service` を宣言すると、OpenChamber がそのプロセスを起動し、ページは同じ種類の呼び出しでそれと話します。ページ自身がソケットを開くことはありません。
+マニフェストで `contributes.service` を宣言すると、ling がそのプロセスを起動し、ページは同じ種類の呼び出しでそれと話します。ページ自身がソケットを開くことはありません。
 
 ```ts
 const status = await host.serviceStatus();
@@ -331,11 +331,11 @@ const { bytes } = await host.serviceRequest({ method: "GET", path: "/sessions/ex
 
 サービスはバイト列を `Content-Type: application/octet-stream` の生のリクエストボディとして受け取り、その応答はそのまま返ります。それぞれの方向で最大 64 MiB(`GUEST_SERVICE_BYTES_MAX`)を運べます。`bytes` がそれを超えると `FILE_TOO_LARGE`、応答がそれを超えると `RESPONSE_TOO_LARGE` です。バイト列を伴う呼び出しは最大 300 秒待ちます。`bytes` は `body` とも `GET` とも併用できません。
 
-先に `onReady` で `features.serviceBytes` を確認してください。これがない OpenChamber はテキストしか運べず、呼び出しは `UNSUPPORTED` で拒否されます。
+先に `onReady` で `features.serviceBytes` を確認してください。これがない ling はテキストしか運べず、呼び出しは `UNSUPPORTED` で拒否されます。
 
 ## セッションイベント
 
-ページがセッションについて知れるのは、そのセッションが開いている間だけです。サービスはそれ以上を知ることができます。`contributes.service` の隣に `contributes.sessionEvents` を宣言すると、OpenChamber は列挙したイベントを、すべてのプロジェクトから、ウィンドウが開いているかどうかに関係なくサービスに送ります。
+ページがセッションについて知れるのは、そのセッションが開いている間だけです。サービスはそれ以上を知ることができます。`contributes.service` の隣に `contributes.sessionEvents` を宣言すると、ling は列挙したイベントを、すべてのプロジェクトから、ウィンドウが開いているかどうかに関係なくサービスに送ります。
 
 ```json
 "service": { "entry": "service/main.js", "runtime": "host" },
@@ -347,7 +347,7 @@ const { bytes } = await host.serviceRequest({ method: "GET", path: "/sessions/ex
 各イベントは、サービスの bearer トークンを付けた 1 回の `POST /session-events` として届きます。`readSessionEventRequest` で読み取り、`{ "ok": true }` を返します。
 
 ```ts
-import { SESSION_EVENTS_PATH, readSessionEventRequest } from "@openchamber/sdk";
+import { SESSION_EVENTS_PATH, readSessionEventRequest } from "@ling/sdk";
 
 // inside your service's request handler, after the bearer check
 if (url.pathname === SESSION_EVENTS_PATH) {
@@ -361,14 +361,14 @@ if (url.pathname === SESSION_EVENTS_PATH) {
 }
 ```
 
-すべてのプロジェクトのイベントが送られます。`event.project.directory` を自分の設定と比較し、それ以外には `{ "ok": true }` を返してください。配信は最大 1 回で順序どおり、同時に 1 リクエストずつです。応答に失敗すると 30 秒間イベントが破棄され、OpenChamber またはサービスが停止していた間のイベントは再送されません。この用途にサービスのパネルは不要です。`session-events-log` の例は、すべてのイベントをファイルに記録します。
+すべてのプロジェクトのイベントが送られます。`event.project.directory` を自分の設定と比較し、それ以外には `{ "ok": true }` を返してください。配信は最大 1 回で順序どおり、同時に 1 リクエストずつです。応答に失敗すると 30 秒間イベントが破棄され、ling またはサービスが停止していた間のイベントは再送されません。この用途にサービスのパネルは不要です。`session-events-log` の例は、すべてのイベントをファイルに記録します。
 
-## サービスから OpenChamber を呼び出す
+## サービスから ling を呼び出す
 
-サービスはウィンドウが開いていなくても動作できます。`createServiceHost` は、サービスから OpenChamber へ戻る経路です。
+サービスはウィンドウが開いていなくても動作できます。`createServiceHost` は、サービスから ling へ戻る経路です。
 
 ```ts
-import { createServiceHost } from '@openchamber/sdk';
+import { createServiceHost } from '@ling/sdk';
 
 const host = createServiceHost({ env: process.env });
 
@@ -388,7 +388,7 @@ await host.emit('deploy-finished', { id: 42 });
 
 ## 誰からも呼ばれなくても動かす
 
-サービスは最初のリクエストで起動し、ロールを持つサービスはアイドル状態になると停止します。`service.keepRunning: true` にすると OpenChamber と一緒に起動し、停止しても再起動します。`service.schedule` は時刻に合わせてサービスを起こします。
+サービスは最初のリクエストで起動し、ロールを持つサービスはアイドル状態になると停止します。`service.keepRunning: true` にすると ling と一緒に起動し、停止しても再起動します。`service.schedule` は時刻に合わせてサービスを起こします。
 
 ```json
 "service": {
@@ -399,7 +399,7 @@ await host.emit('deploy-finished', { id: 42 });
 }
 ```
 
-1 回の実行は 1 回の `POST /schedule` です。`readServiceScheduleRequest` で読み取り、200 を返します。OpenChamber が停止している間に逃した実行は失われます。外部のイベントが必要なサービスは、自分で接続を保持するかポーリングします。
+1 回の実行は 1 回の `POST /schedule` です。`readServiceScheduleRequest` で読み取り、200 を返します。ling が停止している間に逃した実行は失われます。外部のイベントが必要なサービスは、自分で接続を保持するかポーリングします。
 
 ## サイドバーの行のマーク
 
@@ -421,7 +421,7 @@ await host.setMark({ sessionId }, null);
 
 同じターゲットにもう一度設定するとマークが置き換わり、`null` で削除されます。1 つの行に描かれるマークは最大 2 つ、拡張機能ごとに 1 つで、行のツールチップにはすべてのマークが並びます。1 行表示の行では、ポインターが乗っている間は行のボタンがマークを覆うため、マークをクリックできるのは 2 行表示の行とタッチ画面です。
 
-マークはサービスのプロセスが動いている間だけ残ります。そのため `service.keepRunning` を宣言し、サービスの起動時にマークを設定し直してください。サービスは最大 200 個のマークを保持でき、1 分間に 60 回まで変更できます。マークには 2.7.0 より新しい OpenChamber が必要です。それより古いバージョンはこのキーを無視し、呼び出しを拒否します。
+マークはサービスのプロセスが動いている間だけ残ります。そのため `service.keepRunning` を宣言し、サービスの起動時にマークを設定し直してください。サービスは最大 200 個のマークを保持でき、1 分間に 60 回まで変更できます。マークには 2.7.0 より新しい ling が必要です。それより古いバージョンはこのキーを無視し、呼び出しを拒否します。
 
 ## プロバイダーのアカウント
 
@@ -458,7 +458,7 @@ host.onBlock(({ args, answered }) => draw(args.key, answered));
 button.onclick = () => host.answerBlock('Close this ticket');
 ```
 
-このように動作するコンポーネントには `"answers": true` を設定します。説明が合うとき、エージェントは組み込みの選択肢の代わりにこのコンポーネントで質問するよう指示され、回答を待つページでは送信ボタンが省かれます。このようなブロックの下には、OpenChamber 自身のフォームと同じメモ欄が表示されます。エージェントはメモを回答と一緒に読み、メモだけでも回答になります。
+このように動作するコンポーネントには `"answers": true` を設定します。説明が合うとき、エージェントは組み込みの選択肢の代わりにこのコンポーネントで質問するよう指示され、回答を待つページでは送信ボタンが省かれます。このようなブロックの下には、ling 自身のフォームと同じメモ欄が表示されます。エージェントはメモを回答と一緒に読み、メモだけでも回答になります。
 
 引数はモデルが書くので、ウェブページやチケットのテキストに左右されることがあります。信頼できない入力として扱い、副作用のある処理はユーザーがクリックするまで行わないでください。
 
@@ -475,12 +475,12 @@ button.onclick = () => host.answerBlock('Close this ticket');
 }
 ```
 
-OpenChamber はその記述から、設定 → 連携 にチャネルのアカウントカードを描き、アカウントを管理します。ユーザーはそこでアカウントを接続し、トークンは OpenChamber に保持され、サービスがそれを見ることはありません。アカウントが接続されると、OpenChamber がスマートフォンに送るすべての通知がサービスにも届きます。ユーザー自身の通知の設定に従い、ウィンドウが表示されていない間だけ届きますが、ユーザーが常に通知を受け取る設定を選んでいればそのときも届きます。拡張機能を一時停止すると止まります。
+ling はその記述から、設定 → 連携 にチャネルのアカウントカードを描き、アカウントを管理します。ユーザーはそこでアカウントを接続し、トークンは ling に保持され、サービスがそれを見ることはありません。アカウントが接続されると、ling がスマートフォンに送るすべての通知がサービスにも届きます。ユーザー自身の通知の設定に従い、ウィンドウが表示されていない間だけ届きますが、ユーザーが常に通知を受け取る設定を選んでいればそのときも届きます。拡張機能を一時停止すると止まります。
 
-OpenChamber は 3 種類の呼び出しを `POST /notifications` に転送します。`auth.probe` はこのサーバーが配信先かどうか、`auth.verify` はこのトークンが誰のものか、`notify` は 1 件の通知です。それぞれ `readNotificationsProviderRequest` で読み取り、チャネルのサーバーには送信ヘルパー経由でのみアクセスします。ヘルパーは呼び出しのハンドルを付けてリクエストを OpenChamber に送り、OpenChamber がトークンを加え、リクエストをアカウントのサーバーに限定します。
+ling は 3 種類の呼び出しを `POST /notifications` に転送します。`auth.probe` はこのサーバーが配信先かどうか、`auth.verify` はこのトークンが誰のものか、`notify` は 1 件の通知です。それぞれ `readNotificationsProviderRequest` で読み取り、チャネルのサーバーには送信ヘルパー経由でのみアクセスします。ヘルパーは呼び出しのハンドルを付けてリクエストを ling に送り、ling がトークンを加え、リクエストをアカウントのサーバーに限定します。
 
 ```ts
-import { NOTIFICATIONS_PROVIDER_PATH, createNotificationsOutbound, readNotificationsProviderRequest } from "@openchamber/sdk";
+import { NOTIFICATIONS_PROVIDER_PATH, createNotificationsOutbound, readNotificationsProviderRequest } from "@ling/sdk";
 
 const outbound = createNotificationsOutbound({ env: process.env });
 
@@ -505,7 +505,7 @@ if (url.pathname === NOTIFICATIONS_PROVIDER_PATH) {
 
 ## トラッカー
 
-サービスは、Linear の隣に並ぶ作業アイテムのトラッカーになれます。`provides: ["tracker"]` を宣言し、`contributes.tracker` でトラッカーを記述します。OpenChamber は、サービスが一度も動く前に、マニフェストだけを基にトラッカーが現れるすべての場所で Linear の隣にそれを並べます。
+サービスは、Linear の隣に並ぶ作業アイテムのトラッカーになれます。`provides: ["tracker"]` を宣言し、`contributes.tracker` でトラッカーを記述します。ling は、サービスが一度も動く前に、マニフェストだけを基にトラッカーが現れるすべての場所で Linear の隣にそれを並べます。
 
 ```json
 "service": { "entry": "service/main.js", "runtime": "host", "provides": ["tracker"] },
@@ -521,12 +521,12 @@ if (url.pathname === NOTIFICATIONS_PROVIDER_PATH) {
 }
 ```
 
-ユーザーは、拡張機能のアカウント にあるトラッカーのカードでアカウントを接続します。トークンか、`auth.oauth` を宣言した場合はブラウザーでのサインインです（OpenChamber はユーザーが入力した client id でサインインを実行し、トークンを保持します）。サービスがそれらの認証情報を見ることはありません。ユーザーがパネルに渡したトークンや CLI のログインのように、サービスがすでに独自のサインインを持っている場合は、`auth.login: { kind: "service", hint }` を宣言します。カードにはサービスが報告するアカウントが表示され、何も報告されていない間は `hint` が表示されます。OpenChamber はこれについて何も保存しません。`urls.item` はアイテムのアドレスのテンプレートで、`{id}` が識別子を表します（クエリで渡される場合は `?name={id}` の形も使えます）。OpenChamber がこれをコンパイルするので、貼り付けたリンクはリンクされたアイテムになります。`identifier` はキーの形を示します。`key-number`（`PROJ-42`）、`number`、`short-code` のいずれかです。
+ユーザーは、拡張機能のアカウント にあるトラッカーのカードでアカウントを接続します。トークンか、`auth.oauth` を宣言した場合はブラウザーでのサインインです（ling はユーザーが入力した client id でサインインを実行し、トークンを保持します）。サービスがそれらの認証情報を見ることはありません。ユーザーがパネルに渡したトークンや CLI のログインのように、サービスがすでに独自のサインインを持っている場合は、`auth.login: { kind: "service", hint }` を宣言します。カードにはサービスが報告するアカウントが表示され、何も報告されていない間は `hint` が表示されます。ling はこれについて何も保存しません。`urls.item` はアイテムのアドレスのテンプレートで、`{id}` が識別子を表します（クエリで渡される場合は `?name={id}` の形も使えます）。ling がこれをコンパイルするので、貼り付けたリンクはリンクされたアイテムになります。`identifier` はキーの形を示します。`key-number`（`PROJ-42`）、`number`、`short-code` のいずれかです。
 
-OpenChamber は 10 種類の呼び出しを `POST /tracker` に転送します。`auth.probe`、`auth.verify`、`auth.status`(`auth.login` があるときだけ送られます)、読み取りの `items.list`、`items.get`、`items.liveSummaries`、`states.list`、`containers.list`、書き込みの `items.updateState` と `comments.create` です。それぞれ `readTrackerProviderRequest` で読み取り、中立的なアイテムの形で応答し、トラッカーのサーバーには送信ヘルパー経由でのみアクセスします。ヘルパーは呼び出しのハンドルを付けてリクエストを OpenChamber に送り、OpenChamber が認証情報を加え、リクエストをアカウントのサーバーに限定します。読み取りのハンドルは `GET` しか送れません。サービス独自のサインインで行われた呼び出しには、送信ヘルパーが拒否するハンドルが渡されます。その場合は自分の認証情報でサーバーにアクセスしてください。
+ling は 10 種類の呼び出しを `POST /tracker` に転送します。`auth.probe`、`auth.verify`、`auth.status`(`auth.login` があるときだけ送られます)、読み取りの `items.list`、`items.get`、`items.liveSummaries`、`states.list`、`containers.list`、書き込みの `items.updateState` と `comments.create` です。それぞれ `readTrackerProviderRequest` で読み取り、中立的なアイテムの形で応答し、トラッカーのサーバーには送信ヘルパー経由でのみアクセスします。ヘルパーは呼び出しのハンドルを付けてリクエストを ling に送り、ling が認証情報を加え、リクエストをアカウントのサーバーに限定します。読み取りのハンドルは `GET` しか送れません。サービス独自のサインインで行われた呼び出しには、送信ヘルパーが拒否するハンドルが渡されます。その場合は自分の認証情報でサーバーにアクセスしてください。
 
 ```ts
-import { TRACKER_PROVIDER_PATH, createTrackerOutbound, readTrackerProviderRequest } from "@openchamber/sdk";
+import { TRACKER_PROVIDER_PATH, createTrackerOutbound, readTrackerProviderRequest } from "@ling/sdk";
 
 const outbound = createTrackerOutbound({ env: process.env });
 
@@ -543,23 +543,23 @@ if (url.pathname === TRACKER_PROVIDER_PATH) {
 }
 ```
 
-ユーザーがセッションコメントをオンにすると、OpenChamber は "session started"、"completed"、"failed" とセッションへのリンクを付けて `comments.create` をそれぞれ 1 回呼び出します。コメントにはそれ以外何も含まれません。`tracker-provider` の例は完成したトラッカーで、試すための偽のサーバーも付いています。
+ユーザーがセッションコメントをオンにすると、ling は "session started"、"completed"、"failed" とセッションへのリンクを付けて `comments.create` をそれぞれ 1 回呼び出します。コメントにはそれ以外何も含まれません。`tracker-provider` の例は完成したトラッカーで、試すための偽のサーバーも付いています。
 
 ## 使用量プロバイダー
 
-サービスは、組み込みのプロバイダーの隣で使用量を報告できます。`provides: ["quota"]` を宣言し、`contributes.quota.providers` に必要な認証情報を持つ OpenCode プロバイダーを列挙します。OpenChamber はそのプロバイダーを `ext-<panel.id>` と名付け、拡張機能の名前とアイコンでカードを描き、組み込みのプロバイダーと同じように問い合わせます。
+サービスは、組み込みのプロバイダーの隣で使用量を報告できます。`provides: ["quota"]` を宣言し、`contributes.quota.providers` に必要な認証情報を持つ OpenCode プロバイダーを列挙します。ling はそのプロバイダーを `ext-<panel.id>` と名付け、拡張機能の名前とアイコンでカードを描き、組み込みのプロバイダーと同じように問い合わせます。
 
 ```json
 "service": { "entry": "service/main.js", "runtime": "host", "provides": ["quota"] },
 "quota": { "providers": ["openrouter"] }
 ```
 
-承認ダイアログにはそれらのプロバイダーが列挙され、リストを変えたバージョンは改めて承認を求めます。更新のたびに OpenChamber は `POST /quota` に `usage.read` を 1 回送ります。`input.credentials` には、列挙されたプロバイダーのうち OpenCode が認証情報を持つものについて、その認証情報（API キー、またはブラウザーログインのトークン）だけが入り、ストアのそれ以外は入りません。OpenCode が認証情報を持たない列挙済みプロバイダーは未設定として表示され、サービスは呼ばれません。空のリストも許されます。拡張機能自身の設定にキーを持つプロバイダー向けです。
+承認ダイアログにはそれらのプロバイダーが列挙され、リストを変えたバージョンは改めて承認を求めます。更新のたびに ling は `POST /quota` に `usage.read` を 1 回送ります。`input.credentials` には、列挙されたプロバイダーのうち OpenCode が認証情報を持つものについて、その認証情報（API キー、またはブラウザーログインのトークン）だけが入り、ストアのそれ以外は入りません。OpenCode が認証情報を持たない列挙済みプロバイダーは未設定として表示され、サービスは呼ばれません。空のリストも許されます。拡張機能自身の設定にキーを持つプロバイダー向けです。
 
-ボディは `readQuotaProviderRequest` で読み、組み込みのプロバイダーが算出する結果を `{ ok: true, data }` で答えます。`ok`、`configured`、`error`、`planLabel`、そしてウィンドウ名をキーにした `usage.windows`（それぞれ `usedPercent`、`windowSeconds`、`resetAt`（エポックミリ秒）、任意の `valueLabel` または `value`）、加えてモデル別ウィンドウの `usage.models` です。残りの割合、リセットまでのカウントダウン、整形済み文字列は OpenChamber が導出するため、カードは組み込みのプロバイダーと一致します。
+ボディは `readQuotaProviderRequest` で読み、組み込みのプロバイダーが算出する結果を `{ ok: true, data }` で答えます。`ok`、`configured`、`error`、`planLabel`、そしてウィンドウ名をキーにした `usage.windows`（それぞれ `usedPercent`、`windowSeconds`、`resetAt`（エポックミリ秒）、任意の `valueLabel` または `value`）、加えてモデル別ウィンドウの `usage.models` です。残りの割合、リセットまでのカウントダウン、整形済み文字列は ling が導出するため、カードは組み込みのプロバイダーと一致します。
 
 ```ts
-import { QUOTA_PROVIDER_PATH, readQuotaProviderRequest } from "@openchamber/sdk";
+import { QUOTA_PROVIDER_PATH, readQuotaProviderRequest } from "@ling/sdk";
 
 // inside your service's request handler, after the bearer check
 if (url.pathname === QUOTA_PROVIDER_PATH) {
@@ -613,9 +613,9 @@ host.onLateGenerateResult((late) => {
 
 | コード | 発生条件 |
 | --- | --- |
-| `HOST_UNAVAILABLE` | window がない、OpenChamber の中ではない、または `dispose()` が実行された |
+| `HOST_UNAVAILABLE` | window がない、ling の中ではない、または `dispose()` が実行された |
 | `HOST_TIMEOUT` | 20 秒間応答がない |
-| `HOST_REJECTED` | OpenChamber が拒否した、またはこの SDK が知らないコードで応答した |
+| `HOST_REJECTED` | ling が拒否した、またはこの SDK が知らないコードで応答した |
 | `DISCONNECTED` | 連携用のトークンや Linear 接続がない |
 | `BAD_PATH` | `path` の形式が不正、または許可されたオリジンの外に出ようとした |
 | `NO_INTEGRATION` | マニフェストに `integration` がない |
@@ -631,7 +631,7 @@ host.onLateGenerateResult((late) => {
 | `DENIED` | オペレーティングシステムがファイル操作を拒否した |
 | `NO_MODEL` | 利用できる Small Model がない状態での `generate` |
 | `MODEL_FAILED` | Small Model がエラーを返した |
-| `UNSUPPORTED` | この OpenChamber では実行できない呼び出し。例: Diff ビューがない場所での `openCommit`、そこでは開けない画面への `openSurface` |
+| `UNSUPPORTED` | この ling では実行できない呼び出し。例: Diff ビューがない場所での `openCommit`、そこでは開けない画面への `openSurface` |
 
 ## 関連
 

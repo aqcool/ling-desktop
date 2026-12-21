@@ -4,6 +4,8 @@ import contextMenu from 'electron-context-menu';
 import log from 'electron-log/main.js';
 import dgram from 'node:dgram';
 import fs from 'node:fs';
+import { listenForDevServer } from './scripts/computer-hmr.mjs';
+import { createComputerUse } from './computer-use.mjs';
 import fsp from 'node:fs/promises';
 import net from 'node:net';
 import os from 'node:os';
@@ -20,7 +22,7 @@ import { makeAppImageInstallAtomic } from './appimage-install.mjs';
 import { z } from 'zod';
 import { ElectronSshManager } from './ssh-manager.mjs';
 import { createDesktopMachines } from './desktop-machines.mjs';
-import { collectLocalFileDiagnostics, collectSshBufferDiagnostics } from '@openchamber/web/server/lib/diagnostics/local-files.js';
+import { collectLocalFileDiagnostics, collectSshBufferDiagnostics } from '@ling/web/server/lib/diagnostics/local-files.js';
 import { mutateDesktopSettings } from './settings-writer.mjs';
 import { captureQuakeRestoreState, clearQuakeState, persistMainWindowState, quakeCloseSnapshot } from './window-state.mjs';
 import { createContextWindowController } from './context-window-controller.mjs';
@@ -70,6 +72,7 @@ import {
   getWindowIconPath,
   installPackagedUiRequestHandler,
   installStartupMarkSink,
+  hmrDesktopClientToken,
   isDev,
   isMacMenuBarEnabled,
   readLoginItemSettings,
@@ -103,7 +106,7 @@ import { createBrowserPanelWindowOpen } from './browser-panel-window-open.mjs';
 import { createBrowserPanelChallenges } from './browser-panel-challenges.mjs';
 import { COMMANDS_SAFE_FOR_REMOTE, isSplashColor, parseTrayLocale, redactHostsConfigForRemote } from './remote-page-policy.mjs';
 import { connectDefaultSshInstanceAtStartup, resolveDefaultSshInstanceId } from './startup-ssh.mjs';
-import { findReusableHostWindowIndex, hostReuseCandidate, normalizeNotificationInput, notificationOpenSessionPayload, notificationTargetDeepLink, readDeepLinkQueryParam, readTrimmedString, sessionDeepLinkTarget, trackerItemClickArguments, resolveHostEntryForRuntimeKey, resolveWindowHostId, stampForwardedNotification, windowRouteEvent, withWindowRoute, deepLinkHostForRuntimeKey } from './notification-host-routing.mjs';
+import { findReusableHostWindowIndex, hostReuseCandidate, normalizeNotificationInput, notificationOpenSessionPayload, notificationTargetDeepLink, readDeepLinkQueryParam, readTrimmedString, runtimeKeyForDeepLinkHost, sessionDeepLinkTarget, trackerItemClickArguments, resolveHostEntryForRuntimeKey, resolveWindowHostId, stampForwardedNotification, windowRouteEvent, withWindowRoute, deepLinkHostForRuntimeKey } from './notification-host-routing.mjs';
 import { createTrackerItemClicks } from './notification-tracker-item.mjs';
 import { createDesktopTargetClicks } from './notification-extension.mjs';
 import { isPackagedUiRuntimeRequest } from './packaged-ui-routing.mjs';
@@ -118,7 +121,7 @@ import { relaunchInstalledApp, runsFromAppImage } from './linux-relaunch.mjs';
 import { installLinuxPackage } from './linux-package-install.mjs';
 import { checkForDesktopUpdate, markDesktopUpdateDownloaded } from './updater-check.mjs';
 import { createSystemShutdownTracker, downloadDesktopUpdateWithProgress, handleDesktopUpdatePreferenceCommand, isAutoUpdateSupported, readAutoUpdateEnabled, startBackgroundDesktopUpdateDownload, tryInstallUpdateOnQuit } from './auto-update.mjs';
-import { resolveUpdaterChannel } from './updater-channel.mjs';
+
 import { convertShortcutComboToAccelerator, MINI_CHAT_GLOBAL_SHORTCUT_SETTING_KEY, normalizeStoredShortcutCombo, selectMiniChatGlobalShortcutAction } from './mini-chat-global-shortcut.mjs';
 import {
   computeQuakeBounds,
@@ -139,10 +142,6 @@ import { createCopyMenuAction } from './menu-copy-action.mjs';
 import { createFileDownloadSink } from './file-download-sink.mjs';
 import { replaceFileWithRetry } from './windows-file-replace.mjs';
 import {
-  CANARY_MIRROR_UPDATER_FEED,
-  CANARY_UPDATER_FEED,
-  PRODUCTION_UPDATER_FEED,
-  STABLE_MIRROR_UPDATER_FEED,
   isCanaryVersion,
   isUpdateChannel,
   normalizeUpdateChannel,
@@ -178,13 +177,13 @@ import { connectDeepLinkPrompt, parsePairingDeepLink } from './pairing-deep-link
 import { INSTALL_LINK_TYPES, installLinkEvent, installLinkUrl, takePendingInstalls } from './install-links.mjs';
 import { attachRendererRecovery, takeSafeStart } from './renderer-recovery.mjs';
 import { initializeMainProcessLog } from './main-process-log.mjs';
-import { openWindowsFolder } from '@openchamber/web/server/lib/fs/windows-shell-open.js';
-import { fetchUpdateNotes } from '@openchamber/web/server/lib/changelog/update-notes.js';
-import { compareVersions } from '@openchamber/web/server/lib/version-order.js';
-import { applyConnectAttemptTimeout } from '@openchamber/web/server/lib/network-defaults.js';
-import { isNetworkAccessBlocked } from '@openchamber/web/server/lib/enterprise-mode.js';
+import { openWindowsFolder } from '@ling/web/server/lib/fs/windows-shell-open.js';
+import { fetchUpdateNotes } from '@ling/web/server/lib/changelog/update-notes.js';
+import { compareVersions } from '@ling/web/server/lib/version-order.js';
+import { applyConnectAttemptTimeout } from '@ling/web/server/lib/network-defaults.js';
+import { isNetworkAccessBlocked } from '@ling/web/server/lib/enterprise-mode.js';
 import { createRemoteHostsPolicy } from './remote-hosts-policy.mjs';
-import { createDesktopLocalClientToken } from '@openchamber/web/server/lib/client-auth/desktop-local-token.js';
+import { createDesktopLocalClientToken } from '@ling/web/server/lib/client-auth/desktop-local-token.js';
 import { createLocalRuntimePreflight, desktopManagedProcessRegistryId } from './local-runtime-preflight.mjs';
 
 const execFileAsync = promisify(execFile);
@@ -217,7 +216,7 @@ const ELECTRON_STARTUP_PERF_PHASES = new Set([
 ]);
 const ELECTRON_STARTUP_DOCUMENT_CLASSES = new Set(['splash', 'application']);
 const logElectronStartupEvent = ({ phase, at, totalDurationMs, durationMs, documentClass }) => {
-  const enabled = STARTUP_PERF_ENABLED_VALUES.has(String(process.env.OPENCHAMBER_STARTUP_PERF ?? '').toLowerCase());
+  const enabled = STARTUP_PERF_ENABLED_VALUES.has(String(process.env.LING_STARTUP_PERF ?? '').toLowerCase());
   if (!enabled || !ELECTRON_STARTUP_PERF_PHASES.has(phase)) return;
   const event = { phase, at, totalDurationMs };
   if (Number.isFinite(durationMs) && durationMs >= 0) event.durationMs = durationMs;
@@ -273,13 +272,13 @@ const readAppMetadata = () => {
     try {
       const raw = fs.readFileSync(candidate, 'utf8');
       const parsed = JSON.parse(raw);
-      if (parsed?.name === '@openchamber/electron' && typeof parsed.version === 'string') {
+      if (parsed?.name === '@ling/electron' && typeof parsed.version === 'string') {
         return { name: parsed.name, version: parsed.version };
       }
     } catch {
     }
   }
-  return { name: '@openchamber/electron', version: app.getVersion() };
+  return { name: '@ling/electron', version: app.getVersion() };
 };
 
 const APP_METADATA = readAppMetadata();
@@ -294,9 +293,6 @@ const LOCAL_DESKTOP_CLIENT_KIND = 'desktop-local';
 const LOCAL_DESKTOP_CLIENT_DEDUPE_KEY = 'desktop-local';
 const REMOTE_DESKTOP_CLIENT_KIND = 'desktop';
 const ENV_OVERRIDE_HOST_ID = '__env';
-const GITHUB_BUG_REPORT_URL = 'https://github.com/openchamber/openchamber/issues/new?template=bug_report.yml';
-const GITHUB_FEATURE_REQUEST_URL = 'https://github.com/openchamber/openchamber/issues/new?template=feature_request.yml';
-const DISCORD_INVITE_URL = 'https://discord.gg/ZYRSdnwwKA';
 const INSTALLED_APPS_CACHE_TTL_SECS = 60 * 60 * 24;
 const INSTALLED_APPS_CACHE_FILE = 'discovered-apps.json';
 const INSTALLED_APPS_CACHE_VERSION = 4;
@@ -443,6 +439,7 @@ const flushRendererStorage = async () => {
 };
 
 const prepareForQuit = () => {
+  computer.close();
   void idleUpdateController.stop();
   state.quitRequested = true;
   state.quitConfirmed = true;
@@ -485,7 +482,7 @@ const isLinuxPackageInstall = () => process.platform === 'linux'
   && app.isPackaged
   && ['deb', 'rpm'].includes(readLinuxPackageType());
 
-const devRelaunchExitCode = Number(process.env.OPENCHAMBER_ELECTRON_DEV_RELAUNCH_EXIT_CODE) || null;
+const devRelaunchExitCode = Number(process.env.LING_ELECTRON_DEV_RELAUNCH_EXIT_CODE) || null;
 
 const relaunchApp = () => devRelaunchExitCode || relaunchInstalledApp({ app, isLinuxPackageInstall });
 
@@ -548,7 +545,7 @@ const askLocalMachines = (method, pathname) => {
   if (!localUrl) return;
   void fetch(new URL(pathname, localUrl), { method, headers: { authorization: `Bearer ${readDesktopLocalClientToken()}`, 'content-type': 'application/json' }, body: method === 'POST' ? '{}' : undefined }).catch(() => undefined);
 };
-const desktopMachines = createDesktopMachines({ settingsFilePath: settingsFilePath(), sanitizeSshInstance: (instance) => sshManager.sanitizeInstance(instance), onWindowsChanged: () => askLocalMachines('POST', '/api/openchamber/nodes/link'), onMachinesRemoved: (ids) => ids.forEach((id) => askLocalMachines('DELETE', `/api/openchamber/nodes/${id}?pending=1`)), log });
+const desktopMachines = createDesktopMachines({ settingsFilePath: settingsFilePath(), sanitizeSshInstance: (instance) => sshManager.sanitizeInstance(instance), onWindowsChanged: () => askLocalMachines('POST', '/api/ling/nodes/link'), onMachinesRemoved: (ids) => ids.forEach((id) => askLocalMachines('DELETE', `/api/ling/nodes/${id}?pending=1`)), log });
 const remoteHosts = createRemoteHostsPolicy({
   localHostId: LOCAL_HOST_ID, BrowserWindow, dialog, log, showWindow: (window) => showWindow(window),
   hasLocalServer: () => Boolean(state.sidecarUrl), exitApp: () => app.quit(),
@@ -561,7 +558,7 @@ const remoteHosts = createRemoteHostsPolicy({
   isConfiguredHostUrl: (url) => Boolean(findConfiguredHostForUrl(url)), openExternal: (url) => shell.openExternal(url),
   connectPrompt: (pairing) => connectDeepLinkPrompt(appMenuLocale, pairing),
 });
-const sshManager = remoteHosts.guardSshManager(new ElectronSshManager({ settingsFilePath: settingsFilePath(), appVersion: APP_VERSION, emit: (event, detail) => emitToAllWindows(event, detail), store: desktopMachines.sshStore, onForwardReady: () => askLocalMachines('POST', '/api/openchamber/nodes/link') }));
+const sshManager = remoteHosts.guardSshManager(new ElectronSshManager({ settingsFilePath: settingsFilePath(), appVersion: APP_VERSION, emit: (event, detail) => emitToAllWindows(event, detail), store: desktopMachines.sshStore, onForwardReady: () => askLocalMachines('POST', '/api/ling/nodes/link') }));
 const openSshForwardForHub = (hostId) => sshManager.readyForwardPort(hostId);
 
 let settingsMutationChain = Promise.resolve();
@@ -798,6 +795,24 @@ const buildLocalUrl = (port) => `http://127.0.0.1:${port}`;
 const localPreflight = createLocalRuntimePreflight({ getWebRequest: () => session.defaultSession.webRequest, issueToken: createDesktopLocalClientToken, isPortFree, pickUnusedPort, defaultPort: DEFAULT_DESKTOP_PORT, ipcMain, isMainWindowSender: (sender) => state.mainWindow?.webContents === sender });
 
 const resourceRoot = () => isDev ? path.join(__dirname, 'resources') : process.resourcesPath;
+const localComputerWindow = () => Boolean(state.mainWindow && !state.mainWindow.isDestroyed()
+  && isLocalSender(state.mainWindow.webContents) && isLocalRuntimeUrl(state.apiBaseUrl || state.sidecarUrl));
+const refreshComputerTools = async () => {
+  if (!state.sidecarUrl) return;
+  const response = await fetch(new URL('/api/desktop/computer/refresh', state.sidecarUrl), {
+    method: 'POST', headers: { authorization: `Bearer ${readDesktopLocalClientToken()}` },
+    signal: AbortSignal.timeout(10000), redirect: 'error',
+  });
+  if (!response.ok) throw new Error('Could not refresh computer control');
+};
+const computer = createComputerUse({
+  mainWindow: () => state.mainWindow, local: localComputerWindow, locale: () => appMenuLocale, resources: resourceRoot(), refreshTools: refreshComputerTools,
+});
+if (isDev && process.env.LING_HMR_COMPUTER_KEY) {
+  const devServer = listenForDevServer(process.env.LING_HMR_COMPUTER_ID, process.env.LING_HMR_COMPUTER_KEY, computer.request);
+  delete process.env.LING_HMR_COMPUTER_KEY;
+  app.once('will-quit', () => devServer.close());
+}
 const resolveWebDistDir = () => path.join(resourceRoot(), 'web-dist');
 const packagedUiOrigin = () => `${UI_PROTOCOL}://app`;
 const buildPackagedUiUrl = (pathname = '/index.html') => new URL(pathname, `${packagedUiOrigin()}/`).toString();
@@ -808,8 +823,8 @@ const initialStartup = Promise.withResolvers();
 
 const injectRuntimeConfigIntoHtml = (html) => injectRuntimeConfig(html, { pending: runtimeConfigGate.isHeld() });
 
-const BROWSER_PANEL_PARTITION = 'persist:openchamber-browser';
-const BROWSER_AGENT_PARTITION = 'persist:openchamber-browser-agent';
+const BROWSER_PANEL_PARTITION = 'persist:ling-browser';
+const BROWSER_AGENT_PARTITION = 'persist:ling-browser-agent';
 const BROWSING_PARTITIONS = [BROWSER_PANEL_PARTITION, BROWSER_AGENT_PARTITION];
 const isBrowsingSession = (candidate) => BROWSING_PARTITIONS.some((partition) => candidate === session.fromPartition(partition));
 
@@ -835,7 +850,7 @@ const browserPanelWindowOpen = createBrowserPanelWindowOpen({ BrowserWindow, log
 const isBrowserPanelPopup = browserPanelWindowOpen.isBrowserPanelPopup;
 const browserAgentActionSchema = z.object({ active: z.boolean(), sessionId: z.string().min(1).max(256).nullable().optional() });
 
-const BROWSER_UPLOAD_ROOT = path.join(app.getPath('temp'), 'openchamber-browser-uploads');
+const BROWSER_UPLOAD_ROOT = path.join(app.getPath('temp'), 'ling-browser-uploads');
 const BROWSER_UPLOAD_MAX_BYTES = 25 * 1024 * 1024;
 const BROWSER_UPLOAD_KEEP_MS = 24 * 60 * 60 * 1000;
 let browserUploadsPruned = false;
@@ -1019,7 +1034,7 @@ const registerPackagedUiProtocol = () => {
     if (isPackagedUiRuntimeRequest(request.url)) {
       return Response.json(
         { error: { code: 'runtime_unavailable' } },
-        { status: 503, headers: { 'x-openchamber-error': 'runtime-unavailable' } },
+        { status: 503, headers: { 'x-ling-error': 'runtime-unavailable' } },
       );
     }
 
@@ -1171,7 +1186,7 @@ const maybeShowNativeNotification = (rawInput) => {
     const targetLink = notificationTargetDeepLink(payload, DEEP_LINK_PROTOCOL, deepLinkHostForRuntimeKey(runtimeKey));
     if (targetLink) handleOpenUrl(targetLink);
     const sessionTarget = notificationOpenSessionPayload(payload);
-    if (sessionTarget && isMainWindowReadyForDeepLink() && mainWindowSessionLinkGate.isListening()) emitToWindow(state.mainWindow, 'openchamber:open-session', sessionTarget);
+    if (sessionTarget && isMainWindowReadyForDeepLink() && mainWindowSessionLinkGate.isListening()) emitToWindow(state.mainWindow, 'ling:open-session', sessionTarget);
     else if (sessionTarget && !targetLink) handleOpenUrl(notificationClicks.link(notificationId, onClick, { sessionId, hostId: deepLinkHostForRuntimeKey(runtimeKey), messageId: readTrimmedString(payload.messageId) }));
     else if (!targetLink && !state.mainWindow) void revealMainWindow();
     release();
@@ -1212,7 +1227,7 @@ const mapUpdaterProgressEvent = (payload) => ({
 });
 
 import { applyLoginShellEnvironment } from './login-shell-environment.mjs';
-import { provideLoginShellEnvSnapshot } from '@openchamber/web/server/lib/opencode/login-shell-env.js';
+import { provideLoginShellEnvSnapshot } from '@ling/web/server/lib/opencode/login-shell-env.js';
 
 const inheritUserShellEnv = async () => {
   const shellEnv = await startShellEnvironmentProbe();
@@ -1222,7 +1237,7 @@ const inheritUserShellEnv = async () => {
 
 const shouldSkipLocalServer = async () => {
   await inheritUserShellEnv();
-  return process.env.OPENCHAMBER_SKIP_LOCAL_SERVER === '1';
+  return process.env.LING_SKIP_LOCAL_SERVER === '1';
 };
 
 const localDesktopUpdater = {
@@ -1246,7 +1261,7 @@ const localServerPaths = () => ({
   registryId: desktopManagedProcessRegistryId(app),
   opencodeCwd: resolveManagedOpenCodeCwd({ env: process.env, homedir: () => os.homedir() }),
   builtInExtensionsDir: app.isPackaged
-    ? path.join(app.getAppPath().endsWith('.asar') ? `${app.getAppPath()}.unpacked` : app.getAppPath(), 'node_modules/@openchamber/web/build/server/built-in-extensions')
+    ? path.join(app.getAppPath().endsWith('.asar') ? `${app.getAppPath()}.unpacked` : app.getAppPath(), 'node_modules/@ling/web/build/server/built-in-extensions')
     : undefined,
 });
 
@@ -1254,7 +1269,7 @@ const startEmbeddedServer = async (config) => {
   const paths = localServerPaths();
   const chosenPort = await localPreflight.choosePort(config.storedPort, config.bindHost);
   applyLocalServerEnv(process.env, config, paths);
-  const { startWebUiServer } = await import('@openchamber/web/server/index.js');
+  const { startWebUiServer } = await import('@ling/web/server/index.js');
   const handle = await startWebUiServer({
     port: chosenPort,
     host: config.bindHost,
@@ -1269,6 +1284,7 @@ const startEmbeddedServer = async (config) => {
     getDesktopRuntimeConfig: localRuntimeConfig,
     desktopUpdater: localDesktopUpdater,
     desktopSshForward: openSshForwardForHub,
+    desktopComputer: computer.request,
   });
   await mutateSettingsRoot((root) => {
     root.desktopLocalPort = handle.getPort();
@@ -1295,7 +1311,7 @@ const startServerService = async (serverConfig) => {
       keepRunning: false,
       serverConfig,
       notifierPath: resolveNotifierPath({ packaged: app.isPackaged, resourcesPath: process.resourcesPath, mainDirectory: __dirname }),
-      appId: process.platform === 'win32' ? APP_USER_MODEL_ID : 'OpenChamber',
+      appId: process.platform === 'win32' ? APP_USER_MODEL_ID : 'ling',
     },
     logsDir: app.getPath('logs'),
     clientToken: localPreflight.ownToken(),
@@ -1304,9 +1320,10 @@ const startServerService = async (serverConfig) => {
     onSessionsNotifiedWithoutMain: helperNotifications.trackSessions,
     updater: localDesktopUpdater,
     openSshForward: openSshForwardForHub,
+    desktopComputer: computer.request,
     onPortChanged: () => void handleInvoke(null, 'desktop_restart'),
     onInstallChanged: () => void performConfirmedQuit({ relaunch: true, installOnQuit: false }),
-    onGaveUp: () => log.warn('[service] the OpenChamber server could not be restarted'),
+    onGaveUp: () => log.warn('[service] the ling server could not be restarted'),
     log,
   });
   state.startingServer = service.handle;
@@ -1349,7 +1366,7 @@ const spawnLocalServer = async () => {
   state.serverHandle = handle;
   resolveServerHandle(handle);
   state.sidecarUrl = url;
-  if (state.bootStatusSnapshot) emitToWindow(state.mainWindow, 'openchamber:boot-session-status-ready');
+  if (state.bootStatusSnapshot) emitToWindow(state.mainWindow, 'ling:boot-session-status-ready');
   recordElectronStartupPerformance('electron.server.ready', {
     durationMs: performance.now() - serverStartedAt,
   });
@@ -1366,7 +1383,7 @@ const killSidecar = async () => {
   state.sidecarUrl = null;
   const starting = state.startingServer;
   const stopAsked = state.stopServerOnQuit || state.updateInstallPending;
-  if (!handle && serverServiceEnabled() && (stopAsked || (!keepsServerAfterQuit() && process.env.OPENCHAMBER_SKIP_LOCAL_SERVER !== '1'))) {
+  if (!handle && serverServiceEnabled() && (stopAsked || (!keepsServerAfterQuit() && process.env.LING_SKIP_LOCAL_SERVER !== '1'))) {
     const stopping = starting ? starting.stop() : stopRunningService({ userDataDir: app.getPath('userData'), log });
     await Promise.race([stopping, new Promise((resolve) => setTimeout(resolve, STARTING_SERVER_STOP_LIMIT_MS))])
       .catch((error) => log.warn('[service] could not stop the starting server:', error?.message || error));
@@ -1397,7 +1414,7 @@ const buildInitScript = (localOrigin, bootOutcome, apiBaseUrl = '', clientToken 
   const sshForwardedApiUrl = JSON.stringify(sshManager.isForwardedApiUrl(apiBaseUrl) ? apiBaseUrl : '');
   return [
     '(function(){',
-    `try{var __oc_local=${local};var __oc_api=${apiBase};var __oc_headers=${headers};var __oc_packaged=${packagedOrigin};var __oc_origin=window.location&&window.location.origin||'';var __oc_is_packaged=__oc_origin===__oc_packaged;var __oc_is_local=__oc_local&&__oc_origin===new URL(__oc_local).origin;window.__OPENCHAMBER_MACOS_MAJOR__=${macVersion};window.__OPENCHAMBER_LOCAL_ORIGIN__=__oc_local;window.__OPENCHAMBER_API_BASE_URL__=__oc_api;window.__OPENCHAMBER_SSH_FORWARD_API_URL__=${sshForwardedApiUrl};if(__oc_is_local||__oc_is_packaged){window.__OPENCHAMBER_HOME__=${home};window.__OPENCHAMBER_RUNTIME_HEADERS__=__oc_headers;}if((__oc_is_local||__oc_is_packaged)&&${token}){window.__OPENCHAMBER_CLIENT_TOKEN__=${token};}var __oc_bo=${outcome};if(__oc_bo){window.__OPENCHAMBER_DESKTOP_BOOT_OUTCOME__=__oc_bo;}}catch(_e){}`,
+    `try{var __oc_local=${local};var __oc_api=${apiBase};var __oc_headers=${headers};var __oc_packaged=${packagedOrigin};var __oc_origin=window.location&&window.location.origin||'';var __oc_is_packaged=__oc_origin===__oc_packaged;var __oc_is_local=__oc_local&&__oc_origin===new URL(__oc_local).origin;window.__LING_MACOS_MAJOR__=${macVersion};window.__LING_LOCAL_ORIGIN__=__oc_local;window.__LING_API_BASE_URL__=__oc_api;window.__LING_SSH_FORWARD_API_URL__=${sshForwardedApiUrl};if(__oc_is_local||__oc_is_packaged){window.__LING_HOME__=${home};window.__LING_RUNTIME_HEADERS__=__oc_headers;}if((__oc_is_local||__oc_is_packaged)&&${token}){window.__LING_CLIENT_TOKEN__=${token};}var __oc_bo=${outcome};if(__oc_bo){window.__LING_DESKTOP_BOOT_OUTCOME__=__oc_bo;}}catch(_e){}`,
     '}())',
   ].join('');
 };
@@ -1569,7 +1586,7 @@ const loginRemoteAndIssueClientToken = async ({ url, password, trustDevice, requ
 
 const emitToWindow = (browserWindow, event, detail) => {
   if (!browserWindow || browserWindow.isDestroyed()) return;
-  browserWindow.webContents.send('openchamber:emit', { event, detail });
+  browserWindow.webContents.send('ling:emit', { event, detail });
 };
 
 const emitToAllWindows = (event, detail) => {
@@ -1662,7 +1679,7 @@ const pendingHostActions = [];
 
 const queueHostAction = (action) => {
   pendingHostActions.push(action);
-  emitToWindow(state.mainWindow, 'openchamber:host-actions-ready');
+  emitToWindow(state.mainWindow, 'ling:host-actions-ready');
 };
 
 const switchToHostById = async (rawId) => {
@@ -1732,13 +1749,13 @@ const dispatchDeepLink = (link) => {
       showWindow(target);
       target.focus();
     }
-    emitToAllWindows('openchamber:deep-link-focus', { reason: link.value || null });
+    emitToAllWindows('ling:deep-link-focus', { reason: link.value || null });
     return;
   }
 
   if (link.type === 'session' && link.value) {
     focusForegroundWindow();
-    emitToPrimaryWindow('openchamber:open-session', sessionDeepLinkTarget(link));
+    emitToPrimaryWindow('ling:open-session', sessionDeepLinkTarget(link));
     return;
   }
   if (link.type === NOTIFICATION_LINK_TYPE) {
@@ -1824,7 +1841,7 @@ const closeTabOrWindow = () => {
   const target = BrowserWindow.getFocusedWindow();
   if (!target || target.isDestroyed()) return;
   if (closeTabTargets.has(target.webContents)) {
-    dispatchDomEventToWindow(target, 'openchamber:close-tab');
+    dispatchDomEventToWindow(target, 'ling:close-tab');
     return;
   }
   target.close();
@@ -1849,10 +1866,10 @@ const getMenuTargetWindow = () => {
 const dispatchMenuAction = (action) => {
   const target = getMenuTargetWindow();
   if (action === 'zoom-in' || action === 'zoom-out' || action === 'zoom-reset') {
-    dispatchDomEventToWindow(target, 'openchamber:zoom', action);
+    dispatchDomEventToWindow(target, 'ling:zoom', action);
     return;
   }
-  dispatchDomEventToWindow(target, 'openchamber:menu-action', action);
+  dispatchDomEventToWindow(target, 'ling:menu-action', action);
 };
 
 const dispatchAddSelectionToChat = () => dispatchMenuAction('add-selection-to-chat');
@@ -1862,12 +1879,12 @@ const handleCopyAction = createCopyMenuAction({
   getAppWindows: () => BrowserWindow.getAllWindows().filter(
     (window) => !window.isDestroyed() && !isBrowserPanelPopup(window),
   ),
-  dispatchAppCopy: (window) => dispatchDomEventToWindow(window, 'openchamber:menu-action', 'copy'),
+  dispatchAppCopy: (window) => dispatchDomEventToWindow(window, 'ling:menu-action', 'copy'),
 });
 
 const dispatchOpenMiniChat = (browserWindow) => {
   const target = browserWindow && !browserWindow.isDestroyed() ? browserWindow : getMenuTargetWindow();
-  if (target) emitToWindow(target, 'openchamber:open-mini-chat');
+  if (target) emitToWindow(target, 'ling:open-mini-chat');
 };
 
 let registeredMiniChatGlobalShortcutAccelerator = null;
@@ -2091,7 +2108,7 @@ const applyDesktopQuakeModeShortcut = () => {
 };
 
 const dispatchCheckForUpdates = () => {
-  emitToAllWindows('openchamber:check-for-updates');
+  emitToAllWindows('ling:check-for-updates');
 };
 
 const reloadMenuTargetWindow = () => {
@@ -2197,11 +2214,11 @@ const createAllowedBrowserWindow = ({ label, restoreGeometry, url, runtimeConfig
     debounceWindowStatePersist(browserWindow, false);
   });
   browserWindow.on('maximize', () => {
-    emitToWindow(browserWindow, 'openchamber:window-maximized-changed', { maximized: true });
+    emitToWindow(browserWindow, 'ling:window-maximized-changed', { maximized: true });
     debounceWindowStatePersist(browserWindow, false);
   });
   browserWindow.on('unmaximize', () => {
-    emitToWindow(browserWindow, 'openchamber:window-maximized-changed', { maximized: false });
+    emitToWindow(browserWindow, 'ling:window-maximized-changed', { maximized: false });
     debounceWindowStatePersist(browserWindow, false);
   });
   browserWindow.on('move', () => {
@@ -2231,6 +2248,7 @@ const createAllowedBrowserWindow = ({ label, restoreGeometry, url, runtimeConfig
     if (state.mainWindow && browserWindow.id === state.mainWindow.id) {
       mainWindowTrayActionsReady = false;
       mainWindowSessionLinkGate.documentReplaced();
+      computer.close();
       state.mainWindow = null;
       clearQuakeState(state);
     }
@@ -2255,7 +2273,7 @@ const createAllowedBrowserWindow = ({ label, restoreGeometry, url, runtimeConfig
     findConfiguredHostForUrl,
     sessionRouteFromUrl,
     openHostWindow,
-    onOpenSession: (route) => emitToWindow(browserWindow, 'openchamber:open-session', route),
+    onOpenSession: (route) => emitToWindow(browserWindow, 'ling:open-session', route),
     openExternal: (target) => shell.openExternal(target),
     log,
   });
@@ -2361,6 +2379,7 @@ const showMainWindowWithSplash = () => {
 };
 
 const applyMainRuntimeConfig = (url, localOrigin, bootOutcome, runtimeConfig) => {
+  if (state.apiBaseUrl !== runtimeConfig.apiBaseUrl) computer.close();
   state.localOrigin = localOrigin;
   state.apiBaseUrl = typeof runtimeConfig.apiBaseUrl === 'string' ? runtimeConfig.apiBaseUrl : state.apiBaseUrl;
   state.clientToken = typeof runtimeConfig.clientToken === 'string' ? runtimeConfig.clientToken : '';
@@ -2528,7 +2547,7 @@ const openHostWindow = async (host, route = null, { reuseOpenWindow = false } = 
       requestHeaders: sanitizeRuntimeRequestHeaders(host.requestHeaders || {}),
     };
   }
-  const browserWindow = await createAdditionalWindow(withWindowRoute(windowUrl, route), { ...runtimeConfig, explicitRuntime: true, runtimeKey: `host:${host.id}` });
+  const browserWindow = await createAdditionalWindow(withWindowRoute(windowUrl, route), { ...runtimeConfig, explicitRuntime: true, runtimeKey: runtimeKeyForDeepLinkHost(host.id) });
   if (browserWindow) {
     browserWindow.__ocHostWindowId = host.id;
     browserWindow.__ocHostWindowBaseUrl = windowUrl;
@@ -2772,24 +2791,24 @@ const showSplashConnecting = (hostLabel) => {
 };
 
 const isPlainLocalBoot = () => {
-  if (normalizeHostUrl(process.env.OPENCHAMBER_SERVER_URL || '')) return false;
+  if (normalizeHostUrl(process.env.LING_SERVER_URL || '')) return false;
   const { defaultHostId } = remoteHosts.effectiveHostsConfig(readDesktopHostsConfig());
   return !defaultHostId || defaultHostId === LOCAL_HOST_ID;
 };
 
 const resolveInitialUrl = async ({ onPlainLocalBoot = null } = {}) => {
-  const hmrApiPort = process.env.OPENCHAMBER_HMR_API_PORT || '3901';
-  const hmrUiPort = process.env.OPENCHAMBER_HMR_UI_PORT || '5173';
+  const hmrApiPort = process.env.LING_HMR_API_PORT || '3901';
+  const hmrUiPort = process.env.LING_HMR_UI_PORT || '5173';
   const hmrApiUrl = `http://127.0.0.1:${hmrApiPort}`;
   const hmrUiUrl = `http://127.0.0.1:${hmrUiPort}`;
   const usePackagedUi = shouldUsePackagedUi();
-  if (onPlainLocalBoot && usePackagedUi && process.env.OPENCHAMBER_SKIP_LOCAL_SERVER !== '1' && isPlainLocalBoot()) {
+  if (onPlainLocalBoot && usePackagedUi && process.env.LING_SKIP_LOCAL_SERVER !== '1' && isPlainLocalBoot()) {
     onPlainLocalBoot(buildPackagedUiUrl('/index.html'));
   }
   const skipLocalServer = await shouldSkipLocalServer();
   for (const line of describeStartupEnvironmentOverrides({
     skipLocalServer,
-    serverUrl: process.env.OPENCHAMBER_SERVER_URL,
+    serverUrl: process.env.LING_SERVER_URL,
   })) {
     log.warn(`[startup] ${line}`);
   }
@@ -2810,11 +2829,27 @@ const resolveInitialUrl = async ({ onPlainLocalBoot = null } = {}) => {
     ? hmrUiUrl
     : localUrl;
 
-  if (localUiUrl === hmrUiUrl) {
-    await session.defaultSession.clearCache();
+  if (localUiUrl === hmrUiUrl) await session.defaultSession.clearCache();
+  if (hmrDesktopClientToken && localUrl === hmrApiUrl) {
+    // HMR windows load either Vite or the API directly. Keep the token out of both pages.
+    const origins = [hmrUiUrl, hmrApiUrl];
+    const urls = origins.map(origin => `${origin}/api/session-import/*`);
+    session.defaultSession.webRequest.onBeforeSendHeaders({ urls }, (details, callback) => {
+      const { frame, initiatorOrigin, requestHeaders, url, webContents } = details;
+      if (frame && webContents && !webContents.isDestroyed() && frame === webContents.mainFrame
+        && isRuntimeConfigFrame(frame, origins) && initiatorOrigin === frame.origin && origins.includes(initiatorOrigin)
+        && origins.includes(new URL(url).origin) && BrowserWindow.fromWebContents(webContents)?.__ocRuntimeConfig) {
+        for (const name of Object.keys(requestHeaders)) {
+          if (name.toLowerCase() === 'authorization') delete requestHeaders[name];
+        }
+        requestHeaders.Authorization = `Bearer ${hmrDesktopClientToken}`;
+      }
+      callback({ requestHeaders });
+    });
   }
 
   state.sidecarUrl = localUrl;
+  void computer.syncTools();
   keepAwake.start(readSettingsRoot());
   state.localUiUrl = localUiUrl;
   await desktopMachines.importFromSettings(readSettingsRoot()).catch((error) => log.warn('[machines] saved remote instances were not brought over:', error));
@@ -2827,7 +2862,7 @@ const resolveInitialUrl = async ({ onPlainLocalBoot = null } = {}) => {
   let requestHeaders = {};
   let remoteProbe = null;
 
-  const envTarget = await remoteHosts.serverUrlOverride(normalizeHostUrl(process.env.OPENCHAMBER_SERVER_URL || ''));
+  const envTarget = await remoteHosts.serverUrlOverride(normalizeHostUrl(process.env.LING_SERVER_URL || ''));
   let config = remoteHosts.effectiveHostsConfig(readDesktopHostsConfig());
   let sshStartupFallbackHostId = null;
   const defaultSshInstanceId = envTarget
@@ -2899,7 +2934,7 @@ const resolveInitialUrl = async ({ onPlainLocalBoot = null } = {}) => {
   }
   if (!initialUrl) {
     throw new Error(
-      'OPENCHAMBER_SKIP_LOCAL_SERVER=1 requires bundled UI, a running desktop HMR UI, or a reachable remote instance.',
+      'LING_SKIP_LOCAL_SERVER=1 requires bundled UI, a running desktop HMR UI, or a reachable remote instance.',
     );
   }
 
@@ -2915,11 +2950,12 @@ const resolveInitialUrl = async ({ onPlainLocalBoot = null } = {}) => {
   return { initialUrl, localOrigin, localUiUrl, bootOutcome, apiBaseUrl, clientToken, requestHeaders };
 };
 
-const UPDATER_E2E_BUILD = typeof __OPENCHAMBER_UPDATER_E2E_BUILD__ !== 'undefined'
-  && __OPENCHAMBER_UPDATER_E2E_BUILD__ === true;
+const UPDATER_E2E_BUILD = typeof __LING_UPDATER_E2E_BUILD__ !== 'undefined'
+  && __LING_UPDATER_E2E_BUILD__ === true;
 
+const desktopFeed = resolveUpdaterFeed({ testBuild: UPDATER_E2E_BUILD });
 const readUpdateChannel = () => normalizeUpdateChannel(readSettingsRoot().desktopUpdateChannel, APP_VERSION);
-const isDesktopAutoUpdateEnabled = () => readAutoUpdateEnabled(readSettingsRoot);
+const isDesktopAutoUpdateEnabled = () => Boolean(desktopFeed) && readAutoUpdateEnabled(readSettingsRoot);
 const maybeDownloadUpdateInBackground = () => {
   void startBackgroundDesktopUpdateDownload({
     app, autoUpdater, state, log, readAutoUpdateEnabled: isDesktopAutoUpdateEnabled, isLinuxPackageInstall,
@@ -2932,29 +2968,22 @@ const applyUpdaterChannel = (channel, source = pickUpdaterSource({ mirrorFailedA
     state.pendingUpdate = null;
     void idleUpdateController.noteRelease(null);
   }
-  const feed = resolveUpdaterFeed({ testBuild: UPDATER_E2E_BUILD, channel, source });
-  const updaterChannel = [PRODUCTION_UPDATER_FEED, CANARY_UPDATER_FEED, STABLE_MIRROR_UPDATER_FEED, CANARY_MIRROR_UPDATER_FEED].includes(feed)
-    ? resolveUpdaterChannel({ platform: process.platform, architecture: process.arch })
-    : null;
-  if (updaterChannel) {
-    autoUpdater.channel = updaterChannel;
-  }
-  autoUpdater.setFeedURL(feed);
+  if (!desktopFeed) throw new Error('ling updates are not configured.');
+  autoUpdater.setFeedURL(desktopFeed);
   autoUpdater.allowDowngrade = channel === 'stable' && isCanaryVersion(APP_VERSION);
   state.updaterChannel = channel;
   state.updaterSource = source;
   log.info('[electron] updater feed configured', {
     channel,
     source,
-    provider: feed.provider,
-    target: feed.provider === 'github' ? `${feed.owner}/${feed.repo}` : feed.url,
-    manifest: updaterChannel || 'latest',
+    provider: desktopFeed.provider,
+    target: desktopFeed.url,
     allowDowngrade: autoUpdater.allowDowngrade,
   });
 };
 
 const setupAutoUpdater = () => {
-  if (!app.isPackaged) return;
+  if (!desktopFeed || !app.isPackaged) return;
   enableMacosDirectContentsUpdates({ app, systemPreferences });
   // Keep the updater's rollout identifier local, including on redirected requests.
   autoUpdater.netSession.webRequest.onBeforeSendHeaders(({ requestHeaders }, callback) => {
@@ -2976,7 +3005,7 @@ const setupAutoUpdater = () => {
     const total = Number(progress.total || 0);
     const transferred = Number(progress.transferred || 0);
     setTaskbarProgress(total > 0 ? Math.max(0, Math.min(1, transferred / total)) : 0.01);
-    emitToAllWindows('openchamber:update-progress', mapUpdaterProgressEvent({
+    emitToAllWindows('ling:update-progress', mapUpdaterProgressEvent({
       event: 'Progress',
       data: {
         chunkLength: Math.max(0, Math.round(progress.bytesPerSecond || 0)),
@@ -2993,7 +3022,7 @@ const setupAutoUpdater = () => {
     if (state.pendingUpdate?.downloaded && state.pendingUpdate.version === info?.version) {
       const release = { version: state.pendingUpdate.version, channel: state.updaterChannel };
       void idleUpdateController.noteRelease(release);
-      emitToAllWindows('openchamber:update-downloaded', release);
+      emitToAllWindows('ling:update-downloaded', release);
     }
   });
 
@@ -3082,7 +3111,7 @@ const isAppBundleInstalled = async (appName) => Boolean(await resolveAppBundlePa
 const iconToDataUrl = async (iconPath, appName) => {
   if (!iconPath || !(await pathExists(iconPath))) return null;
   const safeName = String(appName || 'app').replace(/[^a-z0-9]/gi, '_');
-  const tempPath = path.join(os.tmpdir(), `openchamber-icon-${safeName}-${Date.now()}.png`);
+  const tempPath = path.join(os.tmpdir(), `ling-icon-${safeName}-${Date.now()}.png`);
   try {
     await execFileAsync('sips', ['-s', 'format', 'png', '-Z', '32', iconPath, '--out', tempPath], { stdio: 'ignore' });
   } catch {
@@ -3339,7 +3368,7 @@ const relayDevTunnelBridge = createRelayDevTunnelBridge({
 });
 const getDevTunnelClient = async () => {
   if (!devTunnelClientPromise) {
-    devTunnelClientPromise = import('@openchamber/web/server/lib/dev-tunnel/client.js')
+    devTunnelClientPromise = import('@ling/web/server/lib/dev-tunnel/client.js')
       .then(({ createDevTunnelClient }) => createDevTunnelClient({ logger: log }))
       .catch((error) => {
         devTunnelClientPromise = null;
@@ -3590,7 +3619,7 @@ const handleInvoke = async (browserWindow, command, args = {}, senderWebContents
       const client = await getDevTunnelClient();
       const result = await client.open({ baseUrl, port, headers, upstream });
       if (spaceId) await openSpacePreviewPort(spaceId, result.localPort);
-      return { localPort: result.localPort, reused: result.reused, url: `http://openchamber-preview.localhost:${result.localPort}/` };
+      return { localPort: result.localPort, reused: result.reused, url: `http://ling-preview.localhost:${result.localPort}/` };
     }
 
     case 'desktop_dev_tunnel_close': {
@@ -4006,7 +4035,7 @@ const handleInvoke = async (browserWindow, command, args = {}, senderWebContents
         const apps = await buildPlatformInstalledApps(Array.isArray(args.apps) ? args.apps : []);
         await fsp.mkdir(path.dirname(cachePath), { recursive: true });
         await fsp.writeFile(cachePath, JSON.stringify({ version: INSTALLED_APPS_CACHE_VERSION, updatedAt: now, apps }, null, 2));
-        emitToAllWindows('openchamber:installed-apps-updated', apps);
+        emitToAllWindows('ling:installed-apps-updated', apps);
       };
       if (process.platform !== 'darwin' && process.platform !== 'win32' && process.platform !== 'linux') {
         return { apps: [], hasCache: false, isCacheStale: false, supported: false };
@@ -4032,7 +4061,7 @@ const handleInvoke = async (browserWindow, command, args = {}, senderWebContents
 
     case 'desktop_hosts_set': {
       const { input: nextConfigInput, config: updatedConfig } = await clientTokenSharing.writeHostsConfig(args, browserWindow);
-      const envTarget = await remoteHosts.serverUrlOverride(normalizeHostUrl(process.env.OPENCHAMBER_SERVER_URL || ''));
+      const envTarget = await remoteHosts.serverUrlOverride(normalizeHostUrl(process.env.LING_SERVER_URL || ''));
       if (Object.prototype.hasOwnProperty.call(nextConfigInput, 'localClientToken') && isLocalRuntimeUrl(state.apiBaseUrl || state.sidecarUrl || state.localOrigin || '')) {
         state.clientToken = readDesktopLocalClientToken();
       }
@@ -4130,11 +4159,12 @@ const handleInvoke = async (browserWindow, command, args = {}, senderWebContents
     case 'desktop_set_auto_update':
       return handleDesktopUpdatePreferenceCommand({
         command, args, readUpdateChannel, isUpdateChannel, readAutoUpdateEnabled: isDesktopAutoUpdateEnabled,
-        isSupported: () => isAutoUpdateSupported({ app, isLinuxPackageInstall }),
+        isSupported: () => Boolean(desktopFeed) && isAutoUpdateSupported({ app, isLinuxPackageInstall }),
         mutateSettingsRoot, onAutoUpdateEnabled: maybeDownloadUpdateInBackground,
       });
 
     case 'desktop_check_for_updates': {
+      if (!desktopFeed) return { available: false, currentVersion: APP_VERSION, version: null };
       assertUpdaterCapability({ packaged: app.isPackaged });
       if (state.updateCheck && readUpdateChannel() !== state.updaterChannel) {
         await state.updateCheck.catch(() => null);
@@ -4190,6 +4220,7 @@ const handleInvoke = async (browserWindow, command, args = {}, senderWebContents
     }
 
     case 'desktop_download_and_install_update':
+      if (!desktopFeed) throw new Error('ling updates are not configured.');
       return downloadDesktopUpdateWithProgress({
         app, autoUpdater, state, assertUpdaterCapability, setTaskbarProgress, emitToAllWindows, mapUpdaterProgressEvent,
       });
@@ -4467,6 +4498,7 @@ const buildMacMenu = (locale = 'en') => {
         { label: t('about'), click: () => dispatchAction('about') },
         {
           label: t('checkForUpdates'),
+          visible: Boolean(desktopFeed),
           click: () => dispatchCheckForUpdates(),
         },
         { type: 'separator' },
@@ -4552,11 +4584,6 @@ const buildMacMenu = (locale = 'en') => {
         { label: t('toggleDeveloperTools'), accelerator: menuKey('toggle_developer_tools', 'Cmd+Alt+I'), click: () => openDevToolsForMenuTarget() },
         { type: 'separator' },
         { label: t('clearCache'), click: () => void handleInvoke(null, 'desktop_clear_cache') },
-        { type: 'separator' },
-        { label: t('reportABug'), click: () => shell.openExternal(GITHUB_BUG_REPORT_URL) },
-        { label: t('suggestFeature'), click: () => shell.openExternal(GITHUB_FEATURE_REQUEST_URL) },
-        { type: 'separator' },
-        { label: t('joinDiscord'), click: () => shell.openExternal(DISCORD_INVITE_URL) },
       ],
     },
   ]);
@@ -4574,6 +4601,7 @@ const buildAutoHiddenMenu = (locale = 'en') => {
         { label: t('about'), click: () => dispatchAction('about') },
         {
           label: t('checkForUpdates'),
+          visible: Boolean(desktopFeed),
           click: () => dispatchCheckForUpdates(),
         },
         { type: 'separator' },
@@ -4669,11 +4697,6 @@ const buildAutoHiddenMenu = (locale = 'en') => {
         { label: t('showDiagnostics'), accelerator: menuKey('show_diagnostics', 'Ctrl+Shift+L'), click: () => dispatchAction('download-logs') },
         { type: 'separator' },
         { label: t('clearCache'), click: () => void handleInvoke(null, 'desktop_clear_cache') },
-        { type: 'separator' },
-        { label: t('reportABug'), click: () => shell.openExternal(GITHUB_BUG_REPORT_URL) },
-        { label: t('suggestFeature'), click: () => shell.openExternal(GITHUB_FEATURE_REQUEST_URL) },
-        { type: 'separator' },
-        { label: t('joinDiscord'), click: () => shell.openExternal(DISCORD_INVITE_URL) },
       ],
     },
   ]);
@@ -4726,7 +4749,7 @@ const isLocalSender = (webContents) => {
     if (!raw) return false;
     const url = new URL(raw);
     if (url.protocol === `${UI_PROTOCOL}:` && url.hostname === 'app') return true;
-    if (isDev && url.origin === `http://127.0.0.1:${process.env.OPENCHAMBER_HMR_UI_PORT || '5173'}`) return true;
+    if (isDev && url.origin === `http://127.0.0.1:${process.env.LING_HMR_UI_PORT || '5173'}`) return true;
     if (url.protocol !== 'http:' && url.protocol !== 'https:') return false;
     if (state.localOrigin) {
       try {
@@ -4763,7 +4786,8 @@ const attachApplicationIcon = createApplicationIcon({
   directory: applicationIconDir,
 });
 
-ipcMain.handle('openchamber:invoke', async (event, command, args) => {
+ipcMain.handle('ling:invoke', async (event, command, args) => {
+  if (command === 'computer_use' && args?.action === 'enabled') await runtimeConfigGate.whenReleased();
   if (command === 'desktop_set_traffic_light_header_height') {
     const ownWindow = BrowserWindow.fromWebContents(event.sender);
     return setMacTrafficLightHeaderHeight(ownWindow, event.senderFrame, args?.height, () => appDocumentUrls(ownWindow));
@@ -4774,26 +4798,30 @@ ipcMain.handle('openchamber:invoke', async (event, command, args) => {
   }
   const local = isLocalSender(event.sender);
   const browserWindow = BrowserWindow.fromWebContents(event.sender);
+  if (command === 'computer_use') {
+    if (!local || browserWindow !== state.mainWindow || event.senderFrame !== event.sender.mainFrame) throw new Error('Local main window only');
+    return computer.command(args?.action, args);
+  }
   const result = await handleInvoke(browserWindow, command, args, event.sender);
   return !local && command === 'desktop_hosts_get' ? redactHostsConfigForRemote(result) : result;
 });
 
-ipcMain.on('openchamber:take-safe-start', (event) => {
+ipcMain.on('ling:take-safe-start', (event) => {
   event.returnValue = takeSafeStart(event.sender);
 });
 
-ipcMain.on('openchamber:take-boot-session-status', (event) => {
+ipcMain.on('ling:take-boot-session-status', (event) => {
   const senderWindow = BrowserWindow.fromWebContents(event.sender);
   const ownWindow = isRuntimeConfigFrame(event.senderFrame) && senderWindow === state.mainWindow;
   event.returnValue = ownWindow && sameOrigin(bootAddressForWindow(senderWindow, hostRoutingContext(), state), state.sidecarUrl) ? takeBootStatusSnapshot() : null;
 });
 
-ipcMain.on('openchamber:read-runtime-config', (event) => {
+ipcMain.on('ling:read-runtime-config', (event) => {
   const senderWindow = BrowserWindow.fromWebContents(event.sender);
   event.returnValue = readPackagedWindowRuntimeConfig(event.senderFrame, senderWindow, state, serverServiceEnabled, bootRuntimeForWindow(senderWindow, hostRoutingContext()));
 });
 
-ipcMain.handle('openchamber:dialog:open', async (event, options) => {
+ipcMain.handle('ling:dialog:open', async (event, options) => {
   if (!isLocalSender(event.sender)) {
     log.warn(`[ipc] rejected dialog:open from non-local origin: ${event.sender?.getURL?.() || '(unknown)'}`);
     throw new Error('IPC not available for this origin');
@@ -4841,7 +4869,7 @@ ipcMain.handle('openchamber:dialog:open', async (event, options) => {
   return result.filePaths[0] || null;
 });
 
-ipcMain.handle('openchamber:file:grant-existing', async (event, filePath) => {
+ipcMain.handle('ling:file:grant-existing', async (event, filePath) => {
   if (!isLocalSender(event.sender)) {
     log.warn(`[ipc] rejected file:grant-existing from non-local origin: ${event.sender?.getURL?.() || '(unknown)'}`);
     throw new Error('IPC not available for this origin');
@@ -4859,7 +4887,6 @@ ipcMain.handle('openchamber:file:grant-existing', async (event, filePath) => {
     expiresAt: grant.expiresAt,
   };
 });
-
 
 const TRAY_BREATH_FRAMES = [0, 3, 6, 9, 12, 15];
 const resolveTraySurface = () => {
@@ -4957,7 +4984,7 @@ const flushMainWindowHandoffs = () => {
 };
 
 const focusMainWindowWithSession = (sessionId, directory, mode, projectId) => {
-  const event = sessionId ? 'openchamber:open-session' : mode === 'draft' ? 'openchamber:open-draft-session' : null;
+  const event = sessionId ? 'ling:open-session' : mode === 'draft' ? 'ling:open-draft-session' : null;
   if (event) {
     const payload = sessionId ? { sessionId, directory } : { directory, projectId };
     if (mainWindowTrayActionsReady && !backgroundWindowClose.isClosing(state.mainWindow)) {
@@ -4980,7 +5007,7 @@ const dispatchTrayAction = async (action) => {
 
   if (action.type === 'menu-opened') {
     const target = state.mainWindow;
-    if (target && !target.isDestroyed()) emitToWindow(target, 'openchamber:tray-action', action);
+    if (target && !target.isDestroyed()) emitToWindow(target, 'ling:tray-action', action);
     return;
   }
 
@@ -5019,7 +5046,7 @@ const dispatchTrayAction = async (action) => {
     const target = (state.mainWindow && !state.mainWindow.isDestroyed())
       ? state.mainWindow
       : await revealMainWindow();
-    emitToWindow(target, 'openchamber:tray-action', action);
+    emitToWindow(target, 'ling:tray-action', action);
     return;
   }
 
@@ -5036,7 +5063,7 @@ const dispatchTrayAction = async (action) => {
       if (surface.isMinimized()) surface.restore();
       showWindow(surface);
       surface.focus();
-      emitToWindow(surface, 'openchamber:open-session', {
+      emitToWindow(surface, 'ling:open-session', {
         sessionId: action.sessionId,
         directory: action.directory || '',
       });
@@ -5050,7 +5077,7 @@ const dispatchTrayAction = async (action) => {
   if (!target || target.isDestroyed()) return;
 
   if (action.type === 'new-session') {
-    emitToWindow(target, 'openchamber:open-draft-session', { directory: '', projectId: '' });
+    emitToWindow(target, 'ling:open-draft-session', { directory: '', projectId: '' });
   }
 };
 
@@ -5220,6 +5247,8 @@ app.whenReady().then(async () => {
       .catch((error) => log.warn('[electron] failed to reconcile AppImage launcher entry', error));
   }
 
+  powerMonitor.on('lock-screen', computer.close);
+  powerMonitor.on('suspend', computer.close);
   attachSystemIdleMonitor({ powerMonitor, emitToAllWindows, onSuspend: () => void idleUpdateController.noteSuspend(), onResume: () => void idleUpdateController.noteResume() });
   systemShutdown.attachApp({ app, BrowserWindow, powerMonitor });
 

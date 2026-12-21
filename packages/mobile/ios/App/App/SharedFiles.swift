@@ -3,7 +3,7 @@ import Foundation
 import UIKit
 import UserNotifications
 
-/// Hands content shared from other apps (the OpenChamberShare extension, through
+/// Hands content shared from other apps (the LingShare extension, through
 /// ShareInbox) to the page, the same contract as Android's SharedFilesPlugin:
 /// `takePending` returns one share and keeps returning it until the page calls `accept`, so
 /// a page reloaded before its draft holds the share takes it again. Shares wait in the App
@@ -21,7 +21,7 @@ public class SharedFilesPlugin: CAPPlugin, CAPBridgedPlugin, NotificationHandler
     ]
 
     /// Every inbox read and all state below run here.
-    private let queue = DispatchQueue(label: "com.openchamber.app.shared-files")
+    private let queue = DispatchQueue(label: "com.aqcool.ling.mobile.shared-files")
     private let inbox = ShareInbox.shared()
     /// Shares the page has been told about, so returning to the app does not announce them again.
     private var announced = Set<String>()

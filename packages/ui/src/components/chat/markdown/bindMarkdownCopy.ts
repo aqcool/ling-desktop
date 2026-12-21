@@ -61,9 +61,9 @@ export function bindMarkdownCopy(element: HTMLElement): () => void {
   };
 
   element.ownerDocument.addEventListener('copy', copy, true);
-  element.ownerDocument.defaultView?.addEventListener('openchamber:copy', menuCopy);
+  element.ownerDocument.defaultView?.addEventListener('ling:copy', menuCopy);
   return () => {
     element.ownerDocument.removeEventListener('copy', copy, true);
-    element.ownerDocument.defaultView?.removeEventListener('openchamber:copy', menuCopy);
+    element.ownerDocument.defaultView?.removeEventListener('ling:copy', menuCopy);
   };
 }

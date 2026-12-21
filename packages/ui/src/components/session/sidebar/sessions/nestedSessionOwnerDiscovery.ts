@@ -1,6 +1,6 @@
 import { runBackgroundNetworkTask } from '@/lib/background-network';
 import { git } from '@/lib/gitApi';
-import { subscribeOpenchamberEvents } from '@/lib/openchamberEvents';
+import { subscribeLingEvents } from '@/lib/lingEvents';
 import { isOpenCodeTrustPaused, subscribeOpenCodeTrust } from '@/lib/opencodeTrust';
 import { normalizePath } from '@/lib/pathNormalization';
 import { captureRuntimeInstance, subscribeRuntimeEndpointChanged, subscribeRuntimeEndpointWillChange } from '@/lib/runtime-switch';
@@ -73,7 +73,7 @@ export function startNestedSessionOwnerDiscovery() {
   const stopTopology = useSessionUIStore.subscribe((state, previous) => {
     if (state.availableWorktreesByProject !== previous.availableWorktreesByProject) reconcile();
   });
-  const stopEvents = subscribeOpenchamberEvents((event) => {
+  const stopEvents = subscribeLingEvents((event) => {
     if (event.type === 'event-stream-ready') {
       const current = candidates();
       discovery.invalidate(new Set(current.map((candidate) => candidate.repository)), current);

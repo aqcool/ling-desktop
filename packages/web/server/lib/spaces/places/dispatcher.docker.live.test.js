@@ -1,5 +1,5 @@
 // The dispatcher in front of a real space on a real Docker daemon. Runs only with
-// OPENCHAMBER_TEST_DOCKER=1. Two parts: the dispatcher over the Docker place, mounted in an
+// LING_TEST_DOCKER=1. Two parts: the dispatcher over the Docker place, mounted in an
 // Express app the way `server/index.js` mounts it; and the real server started headless, once
 // with the switch off and once with it on, in front of a stand-in Docker daemon that records
 // whether anything ever spoke to it.
@@ -55,7 +55,7 @@ describe.skipIf(!LIVE_DOCKER_ENABLED)('dispatcher over a real space: docker (liv
     ({ place, dispose } = createLiveDockerPlace());
     await place.create(spec);
     await shell(`mkdir -p ${repo} && cd ${repo} && git init -q . && git -c user.email=space@example.invalid -c user.name=Space commit -q --allow-empty -m init`);
-    dataDir = temporary('openchamber-dispatcher-live-');
+    dataDir = temporary('ling-dispatcher-live-');
     host = createSpacesHost({ dataDir, place, logger: { warn: () => {} } });
     const app = express();
     // The host's auth gate stands in front of the dispatcher in the real server; here the request
@@ -209,13 +209,13 @@ const freePort = () => new Promise((resolve) => {
   });
 });
 
-// A run inside OpenChamber's own terminal inherits that app's settings, its UI password and its
+// A run inside Ling's own terminal inherits that app's settings, its UI password and its
 // bind host among them; the server under test then answers 401 to everything and proves nothing.
-const ownEnvironment = () => Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^(?:OPENCHAMBER|OPENCODE)(?:_|$)/i.test(name)));
+const ownEnvironment = () => Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^(?:LING|OPENCODE)(?:_|$)/i.test(name)));
 
 const startServer = async ({ dataDir, dockerHost, port }) => {
   const child = spawn(process.execPath, [SERVER_ENTRY, '--port', String(port), '--api-only'], {
-    env: { ...ownEnvironment(), OPENCHAMBER_DATA_DIR: dataDir, DOCKER_HOST: dockerHost, OPENCHAMBER_RELAY_HOST: 'off' },
+    env: { ...ownEnvironment(), LING_DATA_DIR: dataDir, DOCKER_HOST: dockerHost, LING_RELAY_HOST: 'off' },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   let output = '';
@@ -260,7 +260,7 @@ describe.skipIf(!LIVE_DOCKER_ENABLED)('the switch, on the real server (live)', (
   });
 
   const startWith = async (enabled) => {
-    const folder = temporary('openchamber-switch-live-');
+    const folder = temporary('ling-switch-live-');
     folders.push(folder);
     const dataDir = path.join(folder, 'data');
     fs.mkdirSync(dataDir, { recursive: true });

@@ -182,10 +182,10 @@ describe('filesystem search', () => {
 
   it('gives one Git ignore lookup one time limit, however many names need a second check, also when its timers fire before the clock reaches the limit', async () => {
     const root = await fs.mkdtemp(path.join(os.tmpdir(), 'oc-fs-search-'));
-    const previousTimeout = process.env.OPENCHAMBER_GIT_CHECK_IGNORE_TIMEOUT_MS;
+    const previousTimeout = process.env.LING_GIT_CHECK_IGNORE_TIMEOUT_MS;
     try {
       for (const name of ['a[1].log', 'b[1].log', 'c[1].log']) await fs.writeFile(path.join(root, name), '');
-      process.env.OPENCHAMBER_GIT_CHECK_IGNORE_TIMEOUT_MS = '100';
+      process.env.LING_GIT_CHECK_IGNORE_TIMEOUT_MS = '100';
       const reads = [];
       const stalled = (_binary, args) => {
         const command = args.slice(2).filter((arg) => arg !== '--' && !arg.startsWith(':(')).join(' ');
@@ -206,8 +206,8 @@ describe('filesystem search', () => {
       expect(files.map((file) => file.name).sort()).toEqual(['a[1].log', 'b[1].log', 'c[1].log']);
       expect(reads).toEqual(['check-ignore --stdin -z', 'ls-files -z --others --ignored --exclude-standard --directory']);
     } finally {
-      if (previousTimeout === undefined) delete process.env.OPENCHAMBER_GIT_CHECK_IGNORE_TIMEOUT_MS;
-      else process.env.OPENCHAMBER_GIT_CHECK_IGNORE_TIMEOUT_MS = previousTimeout;
+      if (previousTimeout === undefined) delete process.env.LING_GIT_CHECK_IGNORE_TIMEOUT_MS;
+      else process.env.LING_GIT_CHECK_IGNORE_TIMEOUT_MS = previousTimeout;
       await fs.rm(root, { recursive: true, force: true });
     }
   });
@@ -260,11 +260,11 @@ describe('filesystem search', () => {
 
   it.each([false, true])('kills a stuck Git ignore read without hanging, workspaceSearch=%s', async (workspaceSearch) => {
     const root = await fs.mkdtemp(path.join(os.tmpdir(), 'oc-fs-search-'));
-    const previousTimeout = process.env.OPENCHAMBER_GIT_CHECK_IGNORE_TIMEOUT_MS;
+    const previousTimeout = process.env.LING_GIT_CHECK_IGNORE_TIMEOUT_MS;
     let guard;
     try {
       await fs.writeFile(path.join(root, 'visible.txt'), '');
-      process.env.OPENCHAMBER_GIT_CHECK_IGNORE_TIMEOUT_MS = '50';
+      process.env.LING_GIT_CHECK_IGNORE_TIMEOUT_MS = '50';
 
       const kills = [];
       const started = Promise.withResolvers();
@@ -286,7 +286,7 @@ describe('filesystem search', () => {
 
       // A caller that moved on kills the Git read at once and gets no answer,
       // with the 50 ms timeout pushed out of the way.
-      process.env.OPENCHAMBER_GIT_CHECK_IGNORE_TIMEOUT_MS = '0';
+      process.env.LING_GIT_CHECK_IGNORE_TIMEOUT_MS = '0';
       const stoppable = createFsSearchRuntime({ fsPromises: fs, path, spawn: neverCloses, resolveGitBinaryForSpawn: () => 'git', workspaceSearch });
       const abort = new AbortController();
       const stopped = stoppable.searchFilesystemFiles(root, { query: '', limit: 10, respectGitignore: true, signal: abort.signal });
@@ -310,9 +310,9 @@ describe('filesystem search', () => {
     } finally {
       clearTimeout(guard);
       if (previousTimeout === undefined) {
-        delete process.env.OPENCHAMBER_GIT_CHECK_IGNORE_TIMEOUT_MS;
+        delete process.env.LING_GIT_CHECK_IGNORE_TIMEOUT_MS;
       } else {
-        process.env.OPENCHAMBER_GIT_CHECK_IGNORE_TIMEOUT_MS = previousTimeout;
+        process.env.LING_GIT_CHECK_IGNORE_TIMEOUT_MS = previousTimeout;
       }
       await fs.rm(root, { recursive: true, force: true });
     }

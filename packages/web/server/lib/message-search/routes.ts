@@ -65,7 +65,7 @@ const directoriesFrom = (directory: string | string[] | undefined) => (Array.isA
   .filter(Boolean);
 
 export const registerMessageSearchRoutes = (app: MessageSearchApp, { messageSearchRuntime }: { messageSearchRuntime: MessageSearchRouteRuntime }) => {
-  app.get('/api/openchamber/message-search/status', async (_req, res) => {
+  app.get('/api/ling/message-search/status', async (_req, res) => {
     try {
       return res.json(await messageSearchRuntime.status());
     } catch (error) {
@@ -73,7 +73,7 @@ export const registerMessageSearchRoutes = (app: MessageSearchApp, { messageSear
     }
   });
 
-  app.delete('/api/openchamber/message-search/index', async (_req, res) => {
+  app.delete('/api/ling/message-search/index', async (_req, res) => {
     try {
       await messageSearchRuntime.deleteIndex();
       return res.json(await messageSearchRuntime.status());
@@ -82,7 +82,7 @@ export const registerMessageSearchRoutes = (app: MessageSearchApp, { messageSear
     }
   });
 
-  app.get('/api/openchamber/message-search', async (req, res) => {
+  app.get('/api/ling/message-search', async (req, res) => {
     const query = querySchema.parse({ role: null, ...req.query });
     const directories = directoriesFrom(query.directory);
     try {
@@ -106,7 +106,7 @@ export const registerMessageSearchRoutes = (app: MessageSearchApp, { messageSear
     }
   });
 
-  app.get('/api/openchamber/message-search/sessions', async (req, res) => {
+  app.get('/api/ling/message-search/sessions', async (req, res) => {
     const parsed = groupedQuerySchema.safeParse(req.query);
     if (!parsed.success || !Object.prototype.hasOwnProperty.call(req.query, 'q')) {
       return res.status(400).json({ error: 'Invalid message search parameters' });

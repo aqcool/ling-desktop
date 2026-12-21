@@ -4,13 +4,13 @@ import { getRuntimeKey } from '@/lib/runtime-switch';
 import { routingI18n } from '@/lib/i18n/messages/routing.i18n';
 
 describe('whether OpenCode applies the permission modes', () => {
-  test('an OpenCode OpenChamber starts always has the hook', () => {
+  test('an OpenCode Ling starts always has the hook', () => {
     for (const delivery of ['file', 'restart'] as const) {
       expect(permissionModesLockOf({ delivery, inGlobalConfig: false, bridgeActive: false })).toBeNull();
     }
   });
 
-  test('an OpenCode the user started on this computer has it only with the OpenChamber plugin loaded', () => {
+  test('an OpenCode the user started on this computer has it only with the Ling plugin loaded', () => {
     expect(permissionModesLockOf({ delivery: 'none', inGlobalConfig: false, bridgeActive: true })).toBe('pluginMissing');
     expect(permissionModesLockOf({ delivery: 'none', inGlobalConfig: false, bridgeActive: false, loadedInDirectory: null })).toBe('pluginMissing');
     expect(permissionModesLockOf({ delivery: 'none', inGlobalConfig: true, bridgeActive: true, loadedInDirectory: false })).toBe('pluginMissing');

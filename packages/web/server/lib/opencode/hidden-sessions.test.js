@@ -23,7 +23,7 @@ describe('hidden sessions', () => {
 
   test('hides a session marked hidden in a list, and its later events', () => {
     const hidden = createHiddenSessionRegistry();
-    const sessions = [{ id: 'ses_plugin', metadata: { hidden: true } }, { id: 'ses_user', metadata: { openchamber: { kind: 'x' } } }];
+    const sessions = [{ id: 'ses_plugin', metadata: { hidden: true } }, { id: 'ses_user', metadata: { ling: { kind: 'x' } } }];
     expect(hidden.filterSessionList({ data: sessions })).toEqual({ data: [sessions[1]] });
     expect(hidden.isHiddenPayload({ type: 'message.part.delta', data: { sessionID: 'ses_plugin' } })).toBe(true);
   });

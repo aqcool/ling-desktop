@@ -13,7 +13,7 @@ export const exportedSchema = z.object({
 });
 export const exportAnswerSchema = z.object({ data: exportedSchema });
 const fileUriSourceSchema = z.object({ source: z.object({ type: z.literal('uri'), uri: z.string() }) });
-const ownMetadataSchema = z.object({ openchamber: z.record(z.string(), z.json()) }).catchall(z.json());
+const ownMetadataSchema = z.object({ ling: z.record(z.string(), z.json()) }).catchall(z.json());
 
 const ID_CHARS = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
 let lastTimestamp = 0;
@@ -119,12 +119,12 @@ export const readCheckoutState = async (directory: string): Promise<z.infer<type
 
 export function rewriteExport(exported: z.infer<typeof exportedSchema>, moves: readonly [string, string][], movedId: string, movedFrom: Json) {
   const { metadata: storedMetadata = {}, ...rest } = exported.info;
-  const { movedTo: _earlier, ...openchamber } = ownMetadataSchema.safeParse(storedMetadata).data?.openchamber ?? {};
-  const info = rewriteSessionPaths(z.json().parse({ ...rest, id: movedId, metadata: { ...storedMetadata, openchamber } }), moves);
+  const { movedTo: _earlier, ...ling } = ownMetadataSchema.safeParse(storedMetadata).data?.ling ?? {};
+  const info = rewriteSessionPaths(z.json().parse({ ...rest, id: movedId, metadata: { ...storedMetadata, ling } }), moves);
   if (!isJsonObject(info)) throw new IntakeError('export_failed', 'The session could not be read whole', 500);
   const metadata = isJsonObject(info.metadata) ? info.metadata : {};
-  const rewrittenMetadata = isJsonObject(metadata.openchamber) ? metadata.openchamber : {};
-  info.metadata = { ...metadata, openchamber: { ...rewrittenMetadata, movedFrom } };
+  const rewrittenMetadata = isJsonObject(metadata.ling) ? metadata.ling : {};
+  info.metadata = { ...metadata, ling: { ...rewrittenMetadata, movedFrom } };
   const messages = inlineOutsideSources(exported.messages, moves.map(([source]) => source)).map((message) => rewriteSessionPaths(message, moves));
   return { info, messages };
 }

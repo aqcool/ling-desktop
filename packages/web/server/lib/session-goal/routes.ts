@@ -1,7 +1,7 @@
 import { deleteObjective, readObjective, writeObjective } from './objectives.js';
 import { parseGoalMetadata } from './runtime.js';
 import type { ObjectiveContent } from './objectives.js';
-import type { SessionMetadata } from '../openchamber-sessions/session-metadata-store.js';
+import type { SessionMetadata } from '../ling-sessions/session-metadata-store.js';
 import type { Request, Router } from '../shared/http-contracts.js';
 
 type GoalRequest = Request<ObjectiveContent | undefined, { sessionId: string }>;

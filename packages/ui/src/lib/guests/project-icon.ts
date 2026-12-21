@@ -1,4 +1,4 @@
-import { GUEST_PROJECT_ICON_MAX_BYTES, type GuestProjectIcon } from '@openchamber/sdk';
+import { GUEST_PROJECT_ICON_MAX_BYTES, type GuestProjectIcon } from '@ling/sdk';
 
 import { PROJECT_ICON_MAP, resolveProjectColor } from '@/lib/projectMeta';
 import { runtimeFetch } from '@/lib/runtime-fetch';

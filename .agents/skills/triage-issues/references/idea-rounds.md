@@ -54,7 +54,7 @@ Nothing stays open after a decision: an item left open is one the maintainer los
 - A note that redefines the ask (the real need is different from the request) becomes a new issue; close the original kindly, pointing at it.
 - An interesting idea with no clear approach becomes the maintainer's own feature request: the goal, "no plan yet, the approach is to be explored", "no PR needed".
 - A note that says something is a bug: relabel the issue `bug` and keep it.
-- When he asks to start work right away, create the issue first, then dispatch an OpenChamber session with the issue link and the code entry points, and tell it to leave the change uncommitted.
+- When he asks to start work right away, create the issue first, then dispatch an ling session with the issue link and the code entry points, and tell it to leave the change uncommitted.
 
 ## Comments
 

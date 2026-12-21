@@ -4,14 +4,14 @@
 
 A workflow is a JavaScript or TypeScript script an agent writes to fan a large task out to
 many agents: a review per file, an audit across many routes, a migration of
-many files, research cross-checked across sources. OpenChamber runs the script
+many files, research cross-checked across sources. ling runs the script
 here, in its own server, so the agent that asked stays free. The user approves
 each run's plan in the chat before anything starts, unless they let agents
 start runs without approval, and when the run ends its report is delivered
 into the session that proposed it.
 
 The tool is off until the user turns it on (`agentWorkflowToolEnabled`, Settings
-→ General → OpenChamber Tools). Off means no `openchamber_workflow` tool and no
+→ General → ling Tools). Off means no `ling_workflow` tool and no
 session guidance, and the runtime refuses every action that proposes, runs or
 saves one. Under it, `agentWorkflowAutoApprove` (off by default) lets
 `workflow.run` start a run at once, and `agentWorkflowAutoApproveLeads` does
@@ -25,8 +25,8 @@ policy turns the tool off. The app hides the Workflows panel, its rail entry and
 section, reads no runs, and a past run's card says workflows are off
 (`packages/ui/src/lib/workflows/availability.ts`).
 
-Workflow agents' sessions carry `metadata.openchamber.kind = 'workflow-agent'`
-and `metadata.openchamber.parentID`, the session that ran them. The sidebar
+Workflow agents' sessions carry `metadata.ling.kind = 'workflow-agent'`
+and `metadata.ling.parentID`, the session that ran them. The sidebar
 leaves them out of its subagent rows (one run can start a hundred); the run's
 card and the Workflows panel open them.
 
@@ -55,7 +55,7 @@ card and the Workflows panel open them.
   session. A fresh agent copies what a child would inherit from the proposing
   session: its folder, its permission rules, and its model when the call
   names none; a fork takes them from its source instead. An agent asked for a
-  schema answer also gets an allow for `openchamber_workflow_answer`. Also
+  schema answer also gets an allow for `ling_workflow_answer`. Also
   posts the report as a synthetic message.
 - `machine-agents.ts`: the router in front of `agent-session.ts` that sends
   an agent placed on another machine there (*Agents on other machines*
@@ -63,7 +63,7 @@ card and the Workflows panel open them.
 - `json-schema.ts`: the small part of JSON Schema `agent({ schema })` checks.
 - `args.ts`: `meta.args`, the arguments a saved workflow asks for before each
   run, and the check every run's args goes through (*Declared args* below).
-- `saved.ts`: saved workflows, `.openchamber/workflows/<name>.js` in a folder:
+- `saved.ts`: saved workflows, `.ling/workflows/<name>.js` in a folder:
   reading one by name, listing a folder's, and the approval fingerprint
   (`savedFingerprint`, a hash of the whole file).
 - `triggers/`: saved workflows that start themselves (*Triggers* below).
@@ -105,31 +105,31 @@ card and the Workflows panel open them.
 - `runtime.ts`: the run lifecycle, the limits, replay, the report, and the
   agent tool's `workflow.*` actions (`executeAction`).
 - `routes.ts`: the user's side for the chat card, the work-status panel and
-  the Workflows panel: `GET /api/openchamber/workflows?sessionId=` or
+  the Workflows panel: `GET /api/ling/workflows?sessionId=` or
   `?directory=` (run summaries of a session or of every session in a
-  directory; `directory` repeats for a project's folder and its worktrees), `GET /api/openchamber/workflows/saved?directory=` (the project's
+  directory; `directory` repeats for a project's folder and its worktrees), `GET /api/ling/workflows/saved?directory=` (the project's
   saved workflows, each with its triggers, `approval` and `lastFire`),
-  `POST /api/openchamber/workflows/saved/triggers` (`{ directory, name,
+  `POST /api/ling/workflows/saved/triggers` (`{ directory, name,
   enabled }`: the Workflows panel's switch, the only way to approve a
-  workflow's triggers), `POST /api/openchamber/workflows/start` (the user runs a
+  workflow's triggers), `POST /api/ling/workflows/start` (the user runs a
   saved workflow: in the given session, or a new one made for it, started at
   once since the click is the approval, reported back and waking that session
   like a run its agent proposed; `scriptDirectory` names the project folder a
   saved workflow is read from when the session is in a worktree; `args`
-  must fit the workflow's `meta.args`), `GET /api/openchamber/workflows/:runId` (the last 200 log lines, the
+  must fit the workflow's `meta.args`), `GET /api/ling/workflows/:runId` (the last 200 log lines, the
   script, args and result, and with `?scriptDirectory=` whether the saved file
   the run came from is the `same`, `changed` or `missing`),
-  `POST /api/openchamber/workflows/:runId/rerun` (`{ scriptDirectory?, args? }`:
+  `POST /api/ling/workflows/:runId/rerun` (`{ scriptDirectory?, args? }`:
   run a finished run again, *Run again* below; registered before the action
-  route), `GET /api/openchamber/workflows/:runId/agents/:key`
+  route), `GET /api/ling/workflows/:runId/agents/:key`
   (one agent's prompt and full answer),
-  `POST /api/openchamber/workflows/:runId/{approve,decline,stop,resume}`,
-  `POST /api/openchamber/workflows/:runId/answer` (`{ key, choice, note }`,
+  `POST /api/ling/workflows/:runId/{approve,decline,stop,resume}`,
+  `POST /api/ling/workflows/:runId/answer` (`{ key, choice, note }`,
   the user's answer to a question; registered before the action route) and
-  `DELETE /api/openchamber/workflows/:runId`. Delete takes only a finished
+  `DELETE /api/ling/workflows/:runId`. Delete takes only a finished
   run (a running or waiting one is stopped or declined first), removes its
   file and an undelivered report with it, and broadcasts
-  `openchamber:workflow-run-removed`; the agents' sessions stay. The agent tool
+  `ling:workflow-run-removed`; the agents' sessions stay. The agent tool
   has no delete action: removing a run is the user's call.
 - Each agent's model and spend (`modelUsed`, `usage`: cost and tokens) are read
   from its session once its call settles and kept on the run, so the panel
@@ -138,7 +138,7 @@ card and the Workflows panel open them.
 The tool declaration (description, parameters) lives with the other managed
 tools in `../agent-tool/runtime.js`, the scripting guide on `script` in
 `../agent-tool/workflow-guide.ts`;
-the action list in `../openchamber-control/actions.js`; when to offer a
+the action list in `../ling-control/actions.js`; when to offer a
 workflow in `../session-knowledge/runtime.js` (`WORKFLOW_GUIDANCE`).
 
 ## Lifecycle
@@ -155,7 +155,7 @@ workflow in `../session-knowledge/runtime.js` (`WORKFLOW_GUIDANCE`).
    it as `declined`.
 3. Running: the sandbox calls `agent()`, each call waits for a permit on its
    target (`MAX_CONCURRENT_AGENTS`), creates its child session and waits for its turn.
-   Every change is broadcast as `openchamber:workflow-run` (throttled per run)
+   Every change is broadcast as `ling:workflow-run` (throttled per run)
    with the run's summary. The file is saved at each state change, when an
    agent starts, gets its session, sends its prompt and ends, when a step ends
    and when a question is asked or answered.
@@ -173,8 +173,8 @@ workflow in `../session-knowledge/runtime.js` (`WORKFLOW_GUIDANCE`).
    session and the idle record before its prompt (`afterIdleId`).
 4. The script returns (`completed`), throws (`failed`), or is stopped
    (`stopped`). Agents still running are interrupted and counted as stopped.
-5. The report, a synthetic message `<openchamber-workflow …>` with metadata
-   `{ source: 'openchamber-workflow', runId, name, state }`, goes into the
+5. The report, a synthetic message `<ling-workflow …>` with metadata
+   `{ source: 'ling-workflow', runId, name, state }`, goes into the
    proposing session. A completed or failed run wakes it (`resume: true`); a
    declined or stopped one does not, because the user is the one who acted,
    and neither does a triggered run (*Triggers*).
@@ -182,16 +182,16 @@ workflow in `../session-knowledge/runtime.js` (`WORKFLOW_GUIDANCE`).
 `workflow.status` and `workflow.result` read a run's progress and any agent's
 full answer by key or session id; the agent can only reach runs its own
 session proposed. `workflow.save` writes a script to
-`.openchamber/workflows/<name>.js` in the session's directory, and
+`.ling/workflows/<name>.js` in the session's directory, and
 `workflow.run` with `name` runs it.
 
 ## Agents on other machines
 
-Pool uses the same agent sessions and machine admission protocol. Its
-`pool_` run ids route results to the pool runtime, never to script replay.
-Local pool workers inherit permissions from the owner but keep the pool's
+Squad uses the same agent sessions and machine admission protocol. Its
+`squad_` run ids route results to the squad runtime, never to script replay.
+Local squad workers inherit permissions from the owner but keep the squad's
 original checkout if the owner moves. Both local and machine workers carry
-`metadata.openchamber.poolId` so model failover respects the approved model.
+`metadata.ling.squadId` so model failover respects the approved model.
 
 `agent(prompt, { target })` takes the target the agent tool's `session.create`
 takes, parsed by the same `parseWorkTarget` (`../nodes/delegation.ts`):
@@ -212,10 +212,10 @@ on this computer.
 
 On the machine, `../node-self/workflow-agents.ts` runs the machine's own
 `createWorkflowAgentSessions` with the hub as remote owner
-(`metadata.openchamber.remoteOwner`, beside the run link). A start or a
+(`metadata.ling.remoteOwner`, beside the run link). A start or a
 follow-up answers as soon as the prompt is admitted, with the session id and
 the idle record it follows; the machine then follows the turn by itself and
-writes its outcome, the schema answer its own `openchamber_workflow_answer`
+writes its outcome, the schema answer its own `ling_workflow_answer`
 took and the usage included, as an outbox entry with
 `recipient: { kind: 'workflow-agent', runId, agentKey }`. The entry id is a
 hash of the hub and the turn key (`<sessionId>:<afterIdleId>`), so following a
@@ -405,9 +405,9 @@ its triggers started.
   they treat any workflow agent (a subtask's "ready" push follows
   `notifyOnSubtasks` the same way); the app leaves them out of the sidebar and
   opens them from the run in the Workflows panel: the project's default model,
-  variant and agent from OpenChamber settings (`resolveSessionDefaults`, the
+  variant and agent from ling settings (`resolveSessionDefaults`, the
   same choice a new session in that folder gets; an Auto default leaves the
-  model to OpenCode, since Auto routing needs a session OpenChamber sends
+  model to OpenCode, since Auto routing needs a session ling sends
   through), OpenCode's permission rules
   for the folder, and `agent()`'s own `model` or `agent` when given. Its
   `ask()` reaches no session's pending pages. The question goes to the push
@@ -419,11 +419,11 @@ its triggers started.
   a phone, the Workflows tab of the right drawer. A notification the open app shows itself carries `workflowRunId` with
   the folder: a browser tab's click follows the same link. The desktop app's
   notifications (in-app, macOS helper, detached service) carry
-  `openchamber://workflow-run/<id>?dir=&host=`; the main process holds that
+  `ling://workflow-run/<id>?dir=&host=`; the main process holds that
   target until the main window takes it (`notification-workflow-run.mjs`),
   so a missing or reloading window still opens it, and a run of another host
   opens in that host's window. A native phone push carries the same link
-  sealed and opens the Workflows tab of the right drawer. The run's questions also travel on its `openchamber:workflow-run` events, and the app lists them in Needs you
+  sealed and opens the Workflows tab of the right drawer. The run's questions also travel on its `ling:workflow-run` events, and the app lists them in Needs you
   (*Overview*) as a row of the run that opens the Workflows panel on it. A
   phone shows no such row; its push and the drawer's Workflows tab reach the
   question.
@@ -439,7 +439,7 @@ delivery-id header of a `generic` sender.
 
 - **Address and secret.** Turning the workflow on in the Workflows panel gives
   it, once, a 128-bit address id and, for GitHub and GitLab, a secret
-  OpenChamber makes. Linear, Sentry, Stripe and Standard Webhooks make their own
+  ling makes. Linear, Sentry, Stripe and Standard Webhooks make their own
   secret, which the user pastes into the panel; until then every delivery is
   refused. Both live in `<data-dir>/workflow-webhooks.json` (owner-readable
   only), never in the workflow file, the run's args or its log. The address
@@ -453,7 +453,7 @@ delivery-id header of a `generic` sender.
   acknowledges once a minute while it has a webhook, at start, when the
   relay nudges its live control socket (`hook-event`), and, on a signed-in
   machine that keeps its relay closed while idle, when the account channel
-  says the mailbox holds an event (`{ t: 'hook' }`, `../openchamber-account`). Directly:
+  says the mailbox holds an event (`{ t: 'hook' }`, `../ling-account`). Directly:
   `POST /api/hooks/<id>` on this server, for a tunnel or a public address. That
   route is outside UI and tunnel auth (`isRouteGatedApiRequest`); the id and the
   service's signature are its authentication.
@@ -550,7 +550,7 @@ delivery-id header of a `generic` sender.
   folder's `origin`, with the relay address, the secret, `content_type: json`
   and the event names of `events` (`*` without them).
 - **Enterprise mode.** Off unless the policy file sets `allowWebhooks: true`
-  (`OPENCHAMBER_ALLOW_WEBHOOKS=1` where the environment turns the mode on); a
+  (`LING_ALLOW_WEBHOOKS=1` where the environment turns the mode on); a
   broken policy allows nothing. The refusal is in `accept` (both ways in) and
   in the relay base (no mailbox calls), and the mailbox further needs the
   pinned relay.
@@ -595,7 +595,7 @@ delivery-id header of a `generic` sender.
   starts from the source's history. The server then writes the same
   `workflowAgentMetadata` link onto the fork as on a fresh agent — pointing at
   the run's proposing session, not the source — sets the source's permission
-  rules with `openchamber_workflow_answer` re-scoped to this call (allowed
+  rules with `ling_workflow_answer` re-scoped to this call (allowed
   when it asks for a schema, denied otherwise, since a copied allow would let
   a branch answer a schema it was never asked). The fork inherits the
   source's agent and model; the server switches either only when the call
@@ -621,7 +621,7 @@ delivery-id header of a `generic` sender.
 - An agent's phase is the `phase` option of its `agent()` call, else the last
   `phase()`: inside parallel branches the global one may belong to another
   branch. The phase is presentation only and not part of the replay key.
-- A schema answer is the last value `openchamber_workflow_answer` accepted
+- A schema answer is the last value `ling_workflow_answer` accepted
   during the agent's turn; only without one is the final text parsed, with up
   to two follow-ups asking for the tool or bare JSON. The tool answers only the
   session of an agent whose call asked for a schema, and only while that call
@@ -662,7 +662,7 @@ delivery-id header of a `generic` sender.
 - A run that was `running` when the server stopped continues on the next
   start once the OpenCode event hub connects, without a new attempt, and
   starts no agent its records show as completed or still at work. A version 1
-  run (made by the vm engine) is marked `stopped` with "OpenChamber
+  run (made by the vm engine) is marked `stopped` with "ling
   restarted…" instead, its report goes out once the hub connects
   (`deliverPending`), and `resume` refuses it: run the workflow again. The run records the server
   process that runs it (`ownerPid`, optional `ownerStartedAt`); a start in
@@ -721,9 +721,9 @@ delivery-id header of a `generic` sender.
   with the pruned run's parent session so its live list updates.
 - An agent waits for its session's idle event and falls back to a poll when an
   event is missed, such as across a reconnect of the event hub. An unknown
-  status is never taken as the turn being over. A pool worker's turn without a
-  report also waits for its running background jobs (`../pools/DOCUMENTATION.md`).
-  A wait without a run id, such as a machine's attach, reads `poolId` from the
+  status is never taken as the turn being over. A squad worker's turn without a
+  report also waits for its running background jobs (`../squads/DOCUMENTATION.md`).
+  A wait without a run id, such as a machine's attach, reads `squadId` from the
   session's metadata.
 - An agent whose parent session cannot be read does not start, so it never runs
   on permission rules looser than the parent's. Its allow rules are appended
@@ -1055,7 +1055,7 @@ OpenCode 2.3 reports every busy period of a child session into its parent as a
 (`subagent.notify` was removed in #63413). As OpenCode children, a run of 60
 agents woke the proposing session 60 times, each for an empty "completed
 without a text response" notice, while the run already reports once at its
-end. So an agent has no OpenCode `parentID`, and OpenChamber reads the
+end. So an agent has no OpenCode `parentID`, and ling reads the
 metadata link as its parent everywhere it asks "is this a subsession, and of
 what": `sessionParentId` in `../session-lineage.js` on the server (auto-accept
 inheritance, notifications, In work, assists, the agent tool's session list,
@@ -1065,7 +1065,7 @@ so they nest, archive and roll up cost as before. `hasWorkingChildren` in
 subagent of an idle one, for its parent, so a goal audit or a turn-end
 notification still waits for the run. A send that restores an archived
 session finds its archived agents by the same link
-(`../openchamber-sessions/routes.js`). A forked agent carries the same link,
+(`../ling-sessions/routes.js`). A forked agent carries the same link,
 so it nests, cascades and notifies like a fresh agent, and a session the
 user forks by hand from a workflow agent copies its metadata and nests
 under the same proposer, as a hand fork of any workflow agent does; agents
@@ -1262,5 +1262,5 @@ they are connected to; on a phone the Workflows panel is a tab of the right
 drawer.
 Webhooks live in the server: the desktop app's background server keeps
 collecting the mailbox and starting runs after its window closes, and no
-client needs to be connected. VS Code has no OpenChamber server, so no
+client needs to be connected. VS Code has no ling server, so no
 webhook. On a phone the drawer's Workflows tab shows the same webhook row.

@@ -10,7 +10,7 @@ const digest = bytes => createHash("sha256").update(bytes).digest("hex")
 const generation = /^ready-\d{13}-[a-f0-9-]{36}(-[a-f0-9]{64})?$/
 const maxAge = 7 * 86400_000
 const maxBytes = 512 * 1024 * 1024
-const cache = home => join(home, ".cache", "openchamber", "react-babel")
+const cache = home => join(home, ".cache", "ling", "react-babel")
 
 function privateDirectory(path) {
   const stat = lstatSync(path)
@@ -64,7 +64,7 @@ export function babelSnapshot({ scope, cold, log, checkout = checkoutRoot, paren
   const directoryFor = path => {
     const { dev, ino, birthtimeMs } = lstatSync(path)
     const key = digest(JSON.stringify([scope, path, dev, ino, birthtimeMs]))
-    return join(realpathSync(parent), `openchamber-babel-${process.getuid()}-${key}`)
+    return join(realpathSync(parent), `ling-babel-${process.getuid()}-${key}`)
   }
   let path, provenance
   const identify = () => {

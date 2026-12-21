@@ -15,11 +15,11 @@ import { useSidebarSectionsUiStore } from '../sections/sectionActions';
 
 const ATTENTION_FOCUS_ACTIVITY_KEY = sidebarSectionActivityKey(ATTENTION_FOCUS_SECTION_ID);
 
-const PROJECT_COLLAPSE_STORAGE_KEY = 'oc.sessions.projectCollapse';
-const PENDING_PROJECT_COLLAPSE_STORAGE_KEY = 'oc.sessions.projectCollapse.pending';
-const GROUP_COLLAPSE_STORAGE_KEY = 'oc.sessions.groupCollapse';
-const ACTIVITY_COLLAPSE_STORAGE_KEY = 'oc.sessions.activityCollapse';
-const WORK_EXPAND_STORAGE_KEY = 'oc.sessions.workExpand';
+const PROJECT_COLLAPSE_STORAGE_KEY = 'ling.sessions.projectCollapse';
+const PENDING_PROJECT_COLLAPSE_STORAGE_KEY = 'ling.sessions.projectCollapse.pending';
+const GROUP_COLLAPSE_STORAGE_KEY = 'ling.sessions.groupCollapse';
+const ACTIVITY_COLLAPSE_STORAGE_KEY = 'ling.sessions.activityCollapse';
+const WORK_EXPAND_STORAGE_KEY = 'ling.sessions.workExpand';
 
 type WorkExpansion = { expandedByDefault: boolean; toggled: ReadonlySet<string> };
 

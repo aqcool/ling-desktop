@@ -43,8 +43,8 @@ export const createQuitRisk = ({ getServerHandle, getServerUrl }) => {
     const base = (getServerUrl() ?? '').trim().replace(/\/$/, '');
     if (!base) return;
     const [scheduled, tunnel] = await Promise.all([
-      fetchJson(`${base}/api/openchamber/scheduled-tasks/status`),
-      fetchJson(`${base}/api/openchamber/tunnel/status`),
+      fetchJson(`${base}/api/ling/scheduled-tasks/status`),
+      fetchJson(`${base}/api/ling/tunnel/status`),
     ]);
     applyScheduled(scheduled);
     const parsedTunnel = tunnelSchema.safeParse(tunnel);

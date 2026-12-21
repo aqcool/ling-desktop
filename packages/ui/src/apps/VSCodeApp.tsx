@@ -49,7 +49,7 @@ function VSCodeSettings() {
   const { screenWidth } = useDeviceInfo();
   useSettingsKeyboardShortcuts();
   const close = React.useCallback(() => {
-    void apis.vscode?.executeCommand('openchamber.closeSettings').catch((error: Error) => {
+    void apis.vscode?.executeCommand('ling.closeSettings').catch((error: Error) => {
       toast.error(error.message);
     });
   }, [apis.vscode]);
@@ -61,11 +61,11 @@ function VSCodeSettings() {
     const unsubscribe = useUIStore.subscribe((state, previous) => {
       if (!state.isSettingsDialogOpen && previous.isSettingsDialogOpen) close();
     });
-    void apis.vscode?.executeCommand('openchamber.settingsReady').catch((error: Error) => {
+    void apis.vscode?.executeCommand('ling.settingsReady').catch((error: Error) => {
       toast.error(error.message);
     });
     setSessionOpener((sessionId) => {
-      void apis.vscode?.executeCommand('openchamber.internal.openSession', sessionId).catch((error: Error) => {
+      void apis.vscode?.executeCommand('ling.internal.openSession', sessionId).catch((error: Error) => {
         toast.error(error.message);
       });
     });

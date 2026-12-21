@@ -2,12 +2,13 @@ import { create } from 'zustand';
 import type { IconName } from '@/components/icon/icons';
 import type { ContextPanelMode } from '@/lib/surfaces/modes';
 import { computeCenterDropTargets, computeZoneDropFrames, computeZoneDropTargets, hitTestZoneDropTargets, type ZoneDropTargets, type ZonePoint, type ZoneRect } from '@/lib/workspace/zoneDropTargets';
-import { shownContextModes, type ContextZone } from '@/lib/workspace/zones';
+import { getZoneView, shownContextModes, type ContextZone } from '@/lib/workspace/zones';
 import { normalizeContextPanelDirectoryKey, useUIStore } from '@/stores/useUIStore';
 import { isRightToLeft } from '@/lib/i18n';
 
 type ActiveZoneDrag = {
   mode: ContextPanelMode;
+  tabId?: string;
   label: string;
   icon?: IconName;
   iconSrc?: string;
@@ -73,7 +74,14 @@ export const finishZoneDrag = (directory: string | null | undefined): boolean =>
   const directoryKey = directory ? normalizeContextPanelDirectoryKey(directory) : '';
   if (directoryKey) {
     const after = useUIStore.getState();
-    if (!shownContextModes(after.contextPanelByDirectory[directoryKey], after.contextSurfaceZones).has(drag.mode)) {
+    const panel = after.contextPanelByDirectory[directoryKey];
+    if (drag.tabId && panel) {
+      const source = getZoneView(panel, drag.from);
+      if (hovered !== drag.from && !source.isOpen && source.activeTabId) {
+        after.setActiveContextPanelTab(directoryKey, source.activeTabId);
+      }
+      after.setActiveContextPanelTab(directoryKey, drag.tabId);
+    } else if (!shownContextModes(panel, after.contextSurfaceZones).has(drag.mode)) {
       after.openContextSurface(directoryKey, drag.mode);
     }
   }

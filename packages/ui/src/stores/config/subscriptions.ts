@@ -1,6 +1,6 @@
 import { subscribeRuntimeEndpointChanged } from '@/lib/runtime-switch';
 import { configRuntime } from './runtime';
-import { invalidateOpenChamberDefaultsCache } from './defaults';
+import { invalidateLingDefaultsCache } from './defaults';
 import {
     _providersLoadedAt,
     _agentsLoadedAt,
@@ -37,7 +37,7 @@ export const subscribeConfigRuntimeChanges = (): void => {
     if (unsubscribeConfigRuntimeChanges) return;
     unsubscribeConfigRuntimeChanges = subscribeRuntimeEndpointChanged((detail) => {
         configRuntime.generation += 1;
-        invalidateOpenChamberDefaultsCache();
+        invalidateLingDefaultsCache();
         _providersLoadedAt.clear();
         _agentsLoadedAt.clear();
         _providersStaleAt.clear();

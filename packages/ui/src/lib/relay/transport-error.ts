@@ -1,4 +1,4 @@
-const AMBIGUOUS_TRANSPORT_FLAG = '__openchamberAmbiguousTransport';
+const AMBIGUOUS_TRANSPORT_FLAG = '__lingAmbiguousTransport';
 const definiteRejections = new WeakSet<Error>();
 
 export const markDefiniteTransportFailure = <T extends Error>(error: T): T => {

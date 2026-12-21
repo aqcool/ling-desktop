@@ -18,7 +18,7 @@ import {
   type ShareRecipient,
 } from '@/lib/share-pages/api';
 
-import { OpenChamberBadge } from './accountBadges';
+import { LingBadge } from './accountBadges';
 import { ContactChoice } from './ContactChoice';
 import { formatMoment, formatTimeLeft, useMinuteClock } from './recipientTime';
 
@@ -154,7 +154,7 @@ export function RecipientRow({ sessionId, callId, recipient, documentReady, dism
         <span className="flex min-w-0 max-w-[55%] shrink-0 items-center gap-1.5">
           <span className="min-w-0 truncate font-medium text-foreground" dir="auto" title={recipient.email ?? undefined}>{recipient.label}</span>
           {account && recipient.email && recipient.email !== recipient.label ? <span className="min-w-0 truncate text-muted-foreground" dir="ltr">{recipient.email}</span> : null}
-          {account ? <OpenChamberBadge /> : null}
+          {account ? <LingBadge /> : null}
         </span>
         <span className="flex min-w-0 flex-1 items-center gap-1 text-muted-foreground" style={look.color ? { color: look.color } : undefined}>
           {recipient.status === 'preparing' || busy ? <Spinner className="size-3 shrink-0" aria-hidden /> : look.icon ? <Icon name={look.icon} className="size-3.5 shrink-0" /> : null}

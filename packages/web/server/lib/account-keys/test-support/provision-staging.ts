@@ -9,15 +9,15 @@ const args = process.argv.slice(2);
 const backendOption = args.indexOf('--backend');
 const backendDir = backendOption < 0 ? undefined : args[backendOption + 1];
 const [command, ...rest] = args.filter((_, index) => index !== backendOption && index !== backendOption + 1);
-const API = process.env.OPENCHAMBER_ACCOUNT_API_URL?.trim().replace(/\/+$/, '');
-const SITE = process.env.OPENCHAMBER_ACCOUNT_SITE_URL?.trim().replace(/\/+$/, '');
+const API = process.env.LING_ACCOUNT_API_URL?.trim().replace(/\/+$/, '');
+const SITE = process.env.LING_ACCOUNT_SITE_URL?.trim().replace(/\/+$/, '');
 if (!API || !SITE || !backendDir || backendDir.startsWith('--') || !command) {
-  console.error('Usage: OPENCHAMBER_ACCOUNT_API_URL=<api> OPENCHAMBER_ACCOUNT_SITE_URL=<site> bun provision-staging.ts --backend <apps/api> <command> [args...]');
+  console.error('Usage: LING_ACCOUNT_API_URL=<api> LING_ACCOUNT_SITE_URL=<site> bun provision-staging.ts --backend <apps/api> <command> [args...]');
   process.exit(1);
 }
 const hex = (text: string) => createHash('sha256').update(text).digest('hex');
 const randomHex = (bytes: number) => randomBytes(bytes).toString('hex');
-const d1 = (sql: string) => execFileSync('bunx', ['wrangler', 'd1', 'execute', 'openchamber-account-staging', '--remote', '--env', 'staging', '--json', '--command', sql], {
+const d1 = (sql: string) => execFileSync('bunx', ['wrangler', 'd1', 'execute', 'ling-account-staging', '--remote', '--env', 'staging', '--json', '--command', sql], {
   cwd: backendDir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
 });
 const provisionedSchema = z.object({ accountId: z.string(), email: z.string(), session: z.string(), devices: z.array(z.object({ id: z.string(), token: z.string(), dataDir: z.string() })) });
@@ -47,7 +47,7 @@ if (command === 'create') {
   const profile = { id: provisioned.accountId, email: provisioned.email, emailVerified: true, pendingEmail: null, firstName: 'Page', lastName: null, avatarUrl: null, managed: null, createdAt: t };
   for (const device of provisioned.devices) {
     await fs.mkdir(device.dataDir, { recursive: true });
-    await fs.writeFile(path.join(device.dataDir, 'openchamber-account.json'), JSON.stringify({
+    await fs.writeFile(path.join(device.dataDir, 'ling-account.json'), JSON.stringify({
       version: 1,
       accounts: [{ apiUrl: API, accountId: provisioned.accountId, deviceId: device.id, siteUrl: SITE, token: device.token, profile, avatar: null, signedInAt: Date.now(), checkedAt: Date.now() }],
       pendingRevocations: [],
@@ -66,7 +66,7 @@ if (command === 'create') {
   ].join('; '));
   const profile = { id: provisioned.accountId, email: provisioned.email, emailVerified: true, pendingEmail: null, firstName: 'Page', lastName: null, avatarUrl: null, managed: null, createdAt: t };
   await fs.mkdir(device.dataDir, { recursive: true });
-  await fs.writeFile(path.join(device.dataDir, 'openchamber-account.json'), JSON.stringify({
+  await fs.writeFile(path.join(device.dataDir, 'ling-account.json'), JSON.stringify({
     version: 1,
     accounts: [{ apiUrl: API, accountId: provisioned.accountId, deviceId: device.id, siteUrl: SITE, token: device.token, profile, avatar: null, signedInAt: Date.now(), checkedAt: Date.now() }],
     pendingRevocations: [],

@@ -10,7 +10,7 @@ import { shareRequestFailure } from '@/lib/share-pages/api';
 import { isPhonePageId } from './phoneIds';
 
 
-const BASE = '/api/openchamber/received-pages';
+const BASE = '/api/ling/received-pages';
 
 const RECEIVED_PAGE_STATUSES = ['open', 'locked', 'answered', 'expired', 'cancelled', 'missing'] as const;
 

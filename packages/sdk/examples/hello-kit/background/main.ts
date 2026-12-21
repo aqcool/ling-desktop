@@ -1,4 +1,4 @@
-import { connectHost } from '@openchamber/sdk';
+import { connectHost } from '@ling/sdk';
 
 const host = connectHost();
 host.onAction(async (item) => {

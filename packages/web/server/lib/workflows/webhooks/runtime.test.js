@@ -103,8 +103,8 @@ const setup = async ({ openRuns = 0, blocked = false, openCodeUp = true, failSta
   });
   if (openCodeUp) await webhooks.start();
   const write = async (name, text) => {
-    await fs.mkdir(path.join(directory, '.openchamber', 'workflows'), { recursive: true });
-    await fs.writeFile(path.join(directory, '.openchamber', 'workflows', `${name}.js`), text);
+    await fs.mkdir(path.join(directory, '.ling', 'workflows'), { recursive: true });
+    await fs.writeFile(path.join(directory, '.ling', 'workflows', `${name}.js`), text);
   };
   const turnOn = async (name) => {
     const listed = (await triggers.describe(directory)).find((workflow) => workflow.name === name);

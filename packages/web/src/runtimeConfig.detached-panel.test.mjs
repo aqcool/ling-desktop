@@ -3,7 +3,7 @@ import { runInNewContext } from 'node:vm';
 import { afterEach, expect, test, vi } from 'vitest';
 import { createContextWindowController } from '../../electron/context-window-controller.mjs';
 import { RUNTIME_CONFIG_SCRIPT, readPackagedWindowRuntimeConfig } from '../../electron/packaged-runtime-config.mjs';
-import { persistWorktreeTopology } from '@openchamber/ui/sync/worktree-topology-cache';
+import { persistWorktreeTopology } from '@ling/ui/sync/worktree-topology-cache';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -14,7 +14,7 @@ test('reloading a detached panel admits the worktree session on the owner’s se
     __ocRuntimeConfig: { apiBaseUrl: firstUrl, runtimeKey: 'host:first' },
     __ocRuntimeKey: 'host:second',
     isDestroyed: () => false,
-    webContents: { getURL: () => 'openchamber-ui://app/index.html' },
+    webContents: { getURL: () => 'ling-ui://app/index.html' },
   });
   const panel = Object.assign(new EventEmitter(), { isDestroyed: () => false });
   const controller = createContextWindowController({
@@ -41,7 +41,7 @@ test('reloading a detached panel admits the worktree session on the owner’s se
   persistWorktreeTopology('host:first', new Map([[project.path, [{ path: '/worktrees/first' }]]]), storage);
   persistWorktreeTopology('host:second', new Map([[project.path, [{ path: session.directory }]]]), storage);
 
-  const origin = 'openchamber-ui://app';
+  const origin = 'ling-ui://app';
   const state = {
     mainWindow: owner,
     apiBaseUrl: firstUrl,
@@ -56,7 +56,7 @@ test('reloading a detached panel admits the worktree session on the owner’s se
       fetch,
       localStorage: storage,
       setTimeout: () => 1,
-      __OPENCHAMBER_READ_RUNTIME_CONFIG__: () => readPackagedWindowRuntimeConfig(
+      __LING_READ_RUNTIME_CONFIG__: () => readPackagedWindowRuntimeConfig(
         { parent: null, origin }, panel, state, () => false,
       ),
     });
@@ -64,13 +64,13 @@ test('reloading a detached panel admits the worktree session on the owner’s se
     runInNewContext(RUNTIME_CONFIG_SCRIPT, { window });
 
     const { createConfiguredWebAPIs, getDesktopRelayRestoreReady } = await import('./runtimeConfig');
-    const { getRuntimeKey, getRuntimeApiBaseUrl } = await import('@openchamber/ui/lib/runtime-switch');
-    const { readPersistedWorktreeTopology } = await import('@openchamber/ui/sync/worktree-topology-cache');
-    const { isSessionDirectoryAdmitted, resolveAdmittedLineageDirectory } = await import('@openchamber/ui/sync/session-admission-rule');
+    const { getRuntimeKey, getRuntimeApiBaseUrl } = await import('@ling/ui/lib/runtime-switch');
+    const { readPersistedWorktreeTopology } = await import('@ling/ui/sync/worktree-topology-cache');
+    const { isSessionDirectoryAdmitted, resolveAdmittedLineageDirectory } = await import('@ling/ui/sync/session-admission-rule');
     createConfiguredWebAPIs();
     await getDesktopRelayRestoreReady();
 
-    expect(window.__OPENCHAMBER_DESKTOP_BOOT_OUTCOME__, load).toBeUndefined();
+    expect(window.__LING_DESKTOP_BOOT_OUTCOME__, load).toBeUndefined();
     expect(getRuntimeApiBaseUrl(), load).toBe(secondUrl);
     expect(getRuntimeKey(), load).toBe('host:second');
     const worktrees = readPersistedWorktreeTopology(getRuntimeKey(), storage);

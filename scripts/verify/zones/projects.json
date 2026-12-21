@@ -140,7 +140,7 @@
             {"do":"click","on":"projects.field","label":"Repository plans folder"},
             {"do":"type","text":"  docs/plans  "},
             {"do":"press","key":"Enter"},
-            {"do":"file.expect","path":".openchamber/project.json","contains":"\"plansDir\": \"docs/plans\""},
+            {"do":"file.expect","path":".ling/project.json","contains":"\"plansDir\": \"docs/plans\""},
             {"do":"click","on":"settings.checkboxOff","item":"projects.notes-todos.repository"},
             {"do":"see","on":"settings.checkboxOn","item":"projects.notes-todos.repository"},
             {"do":"click","on":"settings.close"},
@@ -157,7 +157,7 @@
           "kind":"break",
           "title":"An invalid team file disables plans edits and Team action creation without overwriting it",
           "steps":[
-            {"do":"file.write","path":".openchamber/project.json","content":"{ broken team setup"},
+            {"do":"file.write","path":".ling/project.json","content":"{ broken team setup"},
             {"do":"open"},
             {"do":"click","on":"sidebar.settings"},
             {"do":"click","on":"settings.search","timeout":60},
@@ -168,7 +168,7 @@
             {"do":"click","on":"projects.tab","text":"Actions","exact":true},
             {"do":"click","on":"projects.button","text":"New action","exact":true},
             {"do":"see","on":"projects.editorButton","text":"Team","exact":true,"disabled":true},
-            {"do":"file.expect","path":".openchamber/project.json","equals":"{ broken team setup"}
+            {"do":"file.expect","path":".ling/project.json","equals":"{ broken team setup"}
           ]
         },
         {
@@ -219,7 +219,7 @@
             {"do":"click","on":"projects.editorButton","text":"Cancel","exact":true},
             {"do":"gone","on":"projects.editor"},
             {"do":"gone","on":"projects.action","text":"Draft action"},
-            {"do":"file.expect","path":".openchamber/project.json","exists":false},
+            {"do":"file.expect","path":".ling/project.json","exists":false},
             {"do":"click","on":"projects.button","text":"New action","exact":true},
             {"do":"field","on":"projects.field","label":"Action name","equals":""},
             {"do":"field","on":"projects.field","label":"Command","equals":""}
@@ -253,14 +253,14 @@
             {"do":"click","on":"projects.editorButton","text":"Team","exact":true},
             {"do":"click","on":"projects.editorButton","text":"Save","exact":true},
             {"do":"gone","on":"projects.editor"},
-            {"do":"file.expect","path":".openchamber/project.json","contains":"\"runIn\": \"parent\""},
+            {"do":"file.expect","path":".ling/project.json","contains":"\"runIn\": \"parent\""},
             {"do":"see","on":"projects.action","text":"Verify action","count":1},
             {"do":"click","on":"projects.action","text":"Verify action"},
             {"do":"click","on":"projects.editorButton","text":"Only me","exact":true},
             {"do":"click","on":"projects.editorButton","text":"Save","exact":true},
             {"do":"gone","on":"projects.editor"},
             {"do":"see","on":"projects.action","text":"Only me","count":1},
-            {"do":"file.expect","path":".openchamber/project.json","exists":false},
+            {"do":"file.expect","path":".ling/project.json","exists":false},
             {"do":"click","on":"projects.action","text":"Verify action"},
             {"do":"click","on":"projects.editorButton","text":"Delete","exact":true},
             {"do":"gone","on":"projects.action","text":"Verify action"}
@@ -271,7 +271,7 @@
           "kind":"path",
           "title":"A team action hides and shows personally; deletion asks and Cancel preserves it",
           "steps":[
-            {"do":"file.write","path":".openchamber/project.json","content":"{\"version\":1,\"projectActions\":[{\"id\":\"team-check\",\"name\":\"Team check\",\"command\":\"echo team\"}]}"},
+            {"do":"file.write","path":".ling/project.json","content":"{\"version\":1,\"projectActions\":[{\"id\":\"team-check\",\"name\":\"Team check\",\"command\":\"echo team\"}]}"},
             {"do":"open"},
             {"do":"click","on":"sidebar.settings"},
             {"do":"click","on":"settings.search","timeout":60},
@@ -280,7 +280,7 @@
             {"do":"click","on":"projects.action","text":"Team check","button":"right"},
             {"do":"click","on":"menu.item","text":"Hide for me","exact":true},
             {"do":"see","on":"projects.action","text":"Hidden for you"},
-            {"do":"file.expect","path":".openchamber/project.json","contains":"Team check"},
+            {"do":"file.expect","path":".ling/project.json","contains":"Team check"},
             {"do":"click","on":"projects.action","text":"Team check","button":"right"},
             {"do":"click","on":"menu.item","text":"Show for me","exact":true},
             {"do":"gone","on":"projects.action","text":"Hidden for you"},
@@ -293,7 +293,7 @@
             {"do":"click","on":"menu.item","text":"Delete for everyone","exact":true},
             {"do":"click","on":"dialog.button","text":"Delete","exact":true},
             {"do":"gone","on":"projects.action","text":"Team check"},
-            {"do":"file.expect","path":".openchamber/project.json","exists":false}
+            {"do":"file.expect","path":".ling/project.json","exists":false}
           ]
         },
         {
@@ -391,14 +391,14 @@
             {"do":"field","on":"projects.field","label":"Setup command 1","equals":"echo shared"},
             {"do":"click","on":"projects.commandMenu","item":"projects.worktree"},
             {"do":"click","on":"menu.item","text":"Move to repository","exact":true},
-            {"do":"file.expect","path":".openchamber/project.json","contains":"echo shared"},
+            {"do":"file.expect","path":".ling/project.json","contains":"echo shared"},
             {"do":"click","on":"settings.checkboxOff","item":"projects.worktree.setup.replace"},
             {"do":"see","on":"projects.section","item":"projects.worktree","text":"Skipped for you"},
             {"do":"click","on":"settings.checkboxOn","item":"projects.worktree.setup.replace"},
             {"do":"gone","on":"projects.section","item":"projects.worktree","text":"Skipped for you"},
             {"do":"click","on":"projects.commandMenu","item":"projects.worktree"},
             {"do":"click","on":"menu.item","text":"Move to my settings","exact":true},
-            {"do":"file.expect","path":".openchamber/project.json","exists":false},
+            {"do":"file.expect","path":".ling/project.json","exists":false},
             {"do":"field","on":"projects.field","label":"Setup command 1","equals":"echo shared"},
             {"do":"see","on":"projects.section","item":"projects.worktree","text":"Only me"},
             {"do":"click","on":"projects.commandMenu","item":"projects.worktree"},
@@ -442,7 +442,7 @@
           "kind":"break",
           "title":"A refused setup command save reports failure and a fresh read restores the stored command",
           "steps":[
-            {"do":"file.write","path":".openchamber/project.json","content":"{\"version\":1,\"setupWorktree\":[\"echo original\"]}"},
+            {"do":"file.write","path":".ling/project.json","content":"{\"version\":1,\"setupWorktree\":[\"echo original\"]}"},
             {"do":"open"},
             {"do":"click","on":"sidebar.settings"},
             {"do":"click","on":"settings.search","timeout":60},
@@ -457,7 +457,7 @@
             {"do":"network.allow"},
             {"do":"click","on":"projects.button","text":"Try again","exact":true},
             {"do":"field","on":"projects.field","label":"Setup command 1","equals":"echo original"},
-            {"do":"file.expect","path":".openchamber/project.json","equals":"{\"version\":1,\"setupWorktree\":[\"echo original\"]}"}
+            {"do":"file.expect","path":".ling/project.json","equals":"{\"version\":1,\"setupWorktree\":[\"echo original\"]}"}
           ]
         }
       ]

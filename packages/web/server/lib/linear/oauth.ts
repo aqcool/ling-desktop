@@ -220,7 +220,7 @@ export async function startAuthorization({ origin }: { origin?: string } = {}) {
   const clientId = getLinearClientId();
   if (!clientId) {
     throw new LinearOAuthError(
-      'Linear OAuth client not configured. Set OPENCHAMBER_LINEAR_CLIENT_ID.',
+      'Linear OAuth client not configured. Set LING_LINEAR_CLIENT_ID.',
       'LINEAR_CLIENT_ID_MISSING',
     );
   }

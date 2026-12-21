@@ -9,7 +9,7 @@ import { useUIStore } from '@/stores/useUIStore';
 
 const openAccountPage = () => {
   if (isCapacitorApp()) {
-    openDeepLinkUrl('openchamber://settings/account');
+    openDeepLinkUrl('ling://settings/account');
     return;
   }
   const ui = useUIStore.getState();

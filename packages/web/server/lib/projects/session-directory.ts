@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { createProjectIdFromPath } from './project-id.js';
 import { OPENCODE_TRUST_REQUIRED } from '../opencode-trust/index.js';
 import { isSpaceDirectory } from '../upstreams/remote-directory.js';
-import { withSessionLocation } from '../openchamber-sessions/session-location-gate.js';
+import { withSessionLocation } from '../ling-sessions/session-location-gate.js';
 import type { Application } from '../shared/http-contracts.js';
 import type { ConfigAssessment } from '../opencode-trust/contracts.js';
 import type { SessionProject, SessionProjectDependencies } from './contracts.js';

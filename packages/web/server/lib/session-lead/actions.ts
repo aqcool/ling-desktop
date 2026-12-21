@@ -1,19 +1,19 @@
 import { z } from 'zod';
-import { parseGuestIconRef } from '@openchamber/sdk';
+import { parseGuestIconRef } from '@ling/sdk';
 import { BRIEF_MAX_LENGTH, briefFill, briefForDisplay, changeStrands, holdsStrandsSection, readBriefDocument, writeBriefDocument } from './brief-document.js';
 import { answeredAfter, applyDigestChanges, DIGEST_SECTIONS, digestPatch, LEAD_BOT_KEYS, LEAD_COLOR_KEYS, LEAD_HEX_COLOR, LEAD_NO_COLOR, openDigest, parseDigestInput, readLead, sectionInputSchema } from './metadata.js';
 import type { AppliedDigest, LeadDigest } from './metadata.js';
 import type { createDirections } from './directions.js';
 import { createOneAtATime } from './one-at-a-time.js';
-import type { MetadataDecider, SessionMetadata } from '../openchamber-sessions/session-metadata-store.js';
-import type { ControlInput } from '../openchamber-control/contracts.js';
+import type { MetadataDecider, SessionMetadata } from '../ling-sessions/session-metadata-store.js';
+import type { ControlInput } from '../ling-control/contracts.js';
 import type { LeadBriefStore } from './brief-store.js';
 import { decisionInput, pageInput, replySchema, type LeadJournal } from './journal.js';
 import { answeredKey } from './metadata.js';
 import type { createLeadOverview, OverviewLocale } from './overview.js';
 import type { createStrategy } from './strategy.js';
 import type { createTeamStatus } from './team-status.js';
-import type { createPoolStore } from '../pools/store.js';
+import type { createSquadStore } from '../squads/store.js';
 
 type Projection = ReturnType<ReturnType<typeof createLeadOverview>['overview']> & {
   strategy: ReturnType<ReturnType<typeof createStrategy>['state']>;
@@ -26,7 +26,7 @@ interface LeadSession {
 }
 
 export interface LeadActionDependencies {
-  readPool: ReturnType<typeof createPoolStore>['details'];
+  readSquad: ReturnType<typeof createSquadStore>['details'];
   readTeam: ReturnType<typeof createTeamStatus>;
   journal: LeadJournal;
   directions: ReturnType<typeof createDirections>;
@@ -45,7 +45,7 @@ export interface LeadActionDependencies {
   now?: () => number;
 }
 
-type LeadActionInput = Pick<ControlInput, 'compact' | 'locale' | 'poolId' | 'key' | 'selectedKey' | 'brief' | 'edits' | 'strands' | 'tracks' | 'questions' | 'news' | 'suggestions' | 'sessionId' | 'leadId' | 'add' | 'remove' | 'at' | 'icon' | 'color' | 'topic' | 'decision' | 'reason' | 'supersedes' | 'directionId' | 'before' | 'messageId' | 'reply' | 'confirm'>;
+type LeadActionInput = Pick<ControlInput, 'compact' | 'locale' | 'squadId' | 'key' | 'selectedKey' | 'brief' | 'edits' | 'strands' | 'tracks' | 'questions' | 'news' | 'suggestions' | 'sessionId' | 'leadId' | 'add' | 'remove' | 'at' | 'icon' | 'color' | 'topic' | 'decision' | 'reason' | 'supersedes' | 'directionId' | 'before' | 'messageId' | 'reply' | 'confirm'>;
 
 type DigestWriteOutcome = { applied: AppliedDigest | { error: string } | null };
 type AnswerWriteOutcome = { answered: string[] | null };
@@ -127,7 +127,7 @@ const applyEdits = (body: string, edits: readonly z.infer<typeof editSchema>[]):
   return { body: result };
 };
 
-export const createLeadActions = ({ getSession, updateMetadata, hasAvailableIcon, briefs, handOver, createError, journal, answerAdmitted, overview, readPool, readTeam, refreshOverview, strategy, directions, changedOverview, changedBrief, now = Date.now }: LeadActionDependencies) => {
+export const createLeadActions = ({ getSession, updateMetadata, hasAvailableIcon, briefs, handOver, createError, journal, answerAdmitted, overview, readSquad, readTeam, refreshOverview, strategy, directions, changedOverview, changedBrief, now = Date.now }: LeadActionDependencies) => {
   const oneBriefWriteAtATime = createOneAtATime();
   const requireLead = async (sessionId: string | null) => {
     if (!sessionId) throw createError('Call this from the lead session itself', 400);
@@ -262,7 +262,7 @@ export const createLeadActions = ({ getSession, updateMetadata, hasAvailableIcon
       const answered = answeredAfter(stored, reply?.answers.map(answeredKey) ?? parsed.data.add ?? [], removing);
       outcome.answered = answered;
       const unchanged = answered.length === (stored.answered ?? []).length && answered.every((key, index) => stored.answered?.[index] === key);
-      return unchanged ? null : { openchamber: { lead: { answered } } };
+      return unchanged ? null : { ling: { lead: { answered } } };
     }, session.directory);
     try {
       await change();
@@ -298,7 +298,7 @@ export const createLeadActions = ({ getSession, updateMetadata, hasAvailableIcon
     await updateMetadata(session.id, (current) => {
       if (readLead(current)?.at !== at) return null;
       outcome.written = true;
-      return { openchamber: { lead: { avatar: { icon, color: color ?? LEAD_NO_COLOR } } } };
+      return { ling: { lead: { avatar: { icon, color: color ?? LEAD_NO_COLOR } } } };
     }, session.directory);
     if (!outcome.written) throw createError('This session stopped being that lead just now. Nothing was saved.', 409);
     return { sessionId: session.id, avatar: { icon, color } };
@@ -317,12 +317,12 @@ export const createLeadActions = ({ getSession, updateMetadata, hasAvailableIcon
       const session = await requireLead(contextSessionId);
       return readTeam(session.id, readLead(session.metadata)?.digest);
     }
-    if (action === 'lead.poolDetails') {
-      if (contextSessionId) throw createError('Only the user reads pool details by session', 403);
-      const request = z.object({ sessionId: z.string().min(1), poolId: z.string().min(1), key: z.string().min(1).optional(), selectedKey: z.string().min(1).optional() }).safeParse(input);
-      if (!request.success) throw createError('Expected a lead and a pool', 400);
+    if (action === 'lead.squadDetails') {
+      if (contextSessionId) throw createError('Only the user reads squad details by session', 403);
+      const request = z.object({ sessionId: z.string().min(1), squadId: z.string().min(1), key: z.string().min(1).optional(), selectedKey: z.string().min(1).optional() }).safeParse(input);
+      if (!request.success) throw createError('Expected a lead and a squad', 400);
       const session = await requireLead(request.data.sessionId);
-      return readPool(session.id, request.data.poolId, request.data.key, request.data.selectedKey);
+      return readSquad(session.id, request.data.squadId, request.data.key, request.data.selectedKey);
     }
     if (action === 'lead.readBrief') {
       if (contextSessionId) throw createError('Only the user reads a brief by session', 403);

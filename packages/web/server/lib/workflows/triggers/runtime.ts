@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import { z } from 'zod';
 
-import { OpenChamberControlError } from '../../openchamber-control/error.js';
+import { LingControlError } from '../../ling-control/error.js';
 import { savedFingerprint } from '../saved.js';
 import type { createSavedWorkflows } from '../saved.js';
 import type { TriggeredStart } from '../contracts.js';
@@ -72,7 +72,7 @@ type Armed = { fingerprint: string; timers: ReturnType<typeof setTimeout>[]; own
 
 const failureText = (error: Parameters<typeof String>[0]) => (error instanceof Error ? error.message : String(error));
 
-const isMissingFile = (error: Parameters<typeof String>[0]) => error instanceof OpenChamberControlError && error.statusCode === 404;
+const isMissingFile = (error: Parameters<typeof String>[0]) => error instanceof LingControlError && error.statusCode === 404;
 
 class WorkflowUnreadableError extends Error {}
 
@@ -518,15 +518,15 @@ export const createWorkflowTriggers = ({
     if (enabled) {
       const script = await saved.read(directory, name);
       approved = savedFingerprint(script);
-      if (approved !== fingerprint) throw new OpenChamberControlError(`${name} changed since it was listed; look at it again before you turn it on`, 409);
+      if (approved !== fingerprint) throw new LingControlError(`${name} changed since it was listed; look at it again before you turn it on`, 409);
       let triggers: WorkflowTrigger[];
       try {
         ({ triggers } = parseWorkflowScript(script).meta);
       } catch (error) {
-        if (error instanceof WorkflowScriptError) throw new OpenChamberControlError(error.message, 400);
+        if (error instanceof WorkflowScriptError) throw new LingControlError(error.message, 400);
         throw error;
       }
-      if (triggers.length === 0) throw new OpenChamberControlError(`${name} has no meta.triggers, so it has nothing to start it`, 400);
+      if (triggers.length === 0) throw new LingControlError(`${name} has no meta.triggers, so it has nothing to start it`, 400);
     }
     const dropped: TriggerDetails[] = [];
     const entry = await exclusive(key, () => store.update({ key, directory, name, approved: null, queue: [] }, (stored) => {

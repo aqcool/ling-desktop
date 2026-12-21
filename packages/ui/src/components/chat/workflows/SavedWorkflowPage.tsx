@@ -114,7 +114,7 @@ export const SavedWorkflowPage: React.FC<{
               <RunsOfWorkflow runs={runs} titles={titles} onSelectRun={onSelectRun} />
               <section className="oc-tile flex min-w-0 flex-col gap-1 rounded-lg px-3 py-2.5">
                 <h3 className="typography-ui-label font-medium text-foreground">{t('workflows.panel.savedPage.script')}</h3>
-                <span className="truncate font-mono typography-micro text-muted-foreground" dir="ltr">{`.openchamber/workflows/${workflow.name}.js`}</span>
+                <span className="truncate font-mono typography-micro text-muted-foreground" dir="ltr">{`.ling/workflows/${workflow.name}.js`}</span>
                 {workflow.phases && workflow.phases.length > 0 ? (
                   <span className="typography-micro text-muted-foreground" dir="auto">{t('workflows.panel.savedPage.phases', { phases: workflow.phases.join(' · ') })}</span>
                 ) : null}

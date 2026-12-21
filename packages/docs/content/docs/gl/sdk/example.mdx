@@ -1,6 +1,6 @@
 ---
 title: Exemplo
-description: Unha extensión completa de OpenChamber en tres ficheiros para copiar. Conecta un token de GitHub, lista repositorios e anexa un ao chat.
+description: Unha extensión completa de ling en tres ficheiros para copiar. Conecta un token de GitHub, lista repositorios e anexa un ao chat.
 ---
 
 # Exemplo
@@ -14,7 +14,7 @@ Estes tres ficheiros son unha extensión que funciona. Conecta un token de GitHu
   "name": "my-repos",
   "version": "1.0.0",
   "private": true,
-  "openchamber": {
+  "ling": {
     "apiVersion": 1,
     "id": "my-repos",
     "name": "Repos",
@@ -33,7 +33,7 @@ Estes tres ficheiros son unha extensión que funciona. Conecta un token de GitHu
       }
     }
   },
-  "dependencies": { "@openchamber/sdk": "^1.24.0" }
+  "dependencies": { "@ling/sdk": "^1.24.0" }
 }
 ```
 
@@ -56,8 +56,8 @@ Estes tres ficheiros son unha extensión que funciona. Conecta un token de GitHu
 `panel/main.ts`:
 
 ```ts
-import { connectHost, HostRequestError } from "@openchamber/sdk";
-import { applyHostReady, mountBanner, mountEmpty, mountList, mountSpinner } from "@openchamber/sdk/ui";
+import { connectHost, HostRequestError } from "@ling/sdk";
+import { applyHostReady, mountBanner, mountEmpty, mountList, mountSpinner } from "@ling/sdk/ui";
 
 type Repo = { full_name: string; html_url: string; description: string | null };
 
@@ -119,6 +119,6 @@ host.onConnection((connection) => {
 });
 ```
 
-Para instalacións e actualizacións desde un URL de Git, fai commit do `panel/main.js` compilado xunto co HTML e o manifesto. OpenChamber non instala dependencias de npm nin compila TypeScript ao instalar unha extensión. Fai commit do ficheiro de bloqueo, mantén `node_modules/` en `.gitignore` e empaqueta as dependencias do navegador no IIFE. Para publicar unha actualización, sobe a versión do propio `package.json` da extensión, recompila, fai commit e push. En Axustes → Extensións, escolle Actualizar. Un URL fixado a unha etiqueta de Git queda nesa etiqueta.
+Para instalacións e actualizacións desde un URL de Git, fai commit do `panel/main.js` compilado xunto co HTML e o manifesto. ling non instala dependencias de npm nin compila TypeScript ao instalar unha extensión. Fai commit do ficheiro de bloqueo, mantén `node_modules/` en `.gitignore` e empaqueta as dependencias do navegador no IIFE. Para publicar unha actualización, sobe a versión do propio `package.json` da extensión, recompila, fai commit e push. En Axustes → Extensións, escolle Actualizar. Un URL fixado a unha etiqueta de Git queda nesa etiqueta.
 
-Compílaa desde o cartafol con `bunx openchamber-guest-bundle panel/main.ts panel/main.js` e despois engade o cartafol en Axustes → Extensións. Outros seis exemplos (todos os controis de UI, unha lista de tarefas con accións e un comando de barra, un servizo local, un editor de ficheiros de configuración, un paquete só de ferramentas e unha sección de Estado do traballo cun grafo de git) están en [github.com/openchamber/openchamber/tree/main/packages/sdk/examples](https://github.com/openchamber/openchamber/tree/main/packages/sdk/examples).
+Compílaa desde o cartafol con `bunx ling-guest-bundle panel/main.ts panel/main.js` e despois engade o cartafol en Axustes → Extensións. Outros seis exemplos (todos os controis de UI, unha lista de tarefas con accións e un comando de barra, un servizo local, un editor de ficheiros de configuración, un paquete só de ferramentas e unha sección de Estado do traballo cun grafo de git) están en [github.com/openchamber/openchamber/tree/main/packages/sdk/examples](https://github.com/openchamber/openchamber/tree/main/packages/sdk/examples).

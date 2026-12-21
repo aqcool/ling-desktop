@@ -11,8 +11,8 @@ const formatEntry = (entry: AgentMemoryEntry, scope: AgentMemoryScope): string =
     `memoryId: ${entry.id}`,
     `scope: ${scope}`,
     `type: ${entry.type}`,
-    `created ${formatDate(entry.createdAt)}`,
-    `updated ${formatDate(entry.updatedAt)}`,
+    `创建于 ${formatDate(entry.createdAt)}`,
+    `更新于 ${formatDate(entry.updatedAt)}`,
     ...(entry.flagged ? ['flagged'] : []),
   ].join(' | ');
   return `#### ${entry.title}\n${meta}\n\n${entry.body}`;
@@ -20,13 +20,13 @@ const formatEntry = (entry: AgentMemoryEntry, scope: AgentMemoryScope): string =
 
 const formatScope = (heading: string, entries: AgentMemoryEntry[], scope: AgentMemoryScope): string => (
   entries.length === 0
-    ? `### ${heading}\n\nNo entries.`
+    ? `### ${heading}\n\n暂无条目。`
     : `### ${heading}\n\n${entries.map((entry) => formatEntry(entry, scope)).join('\n\n')}`
 );
 
 export const formatMemoryForTidy = (memory: { global: AgentMemoryEntry[]; project: AgentMemoryEntry[] }): string => [
-  formatScope('About the user (scope: global)', memory.global, 'global'),
-  formatScope('About this project (scope: project)', memory.project, 'project'),
+  formatScope('关于用户（scope: global）', memory.global, 'global'),
+  formatScope('关于本项目（scope: project）', memory.project, 'project'),
 ].join('\n\n');
 
 type MemoryTidyOutcome =
@@ -76,7 +76,7 @@ const startMemorySession = async (input: {
   if (!session?.id) return { ok: false, reason: 'create-failed' };
 
   const directory = session.directory ?? input.projectPath;
-  store.initializeNewOpenChamberSession(session.id, useConfigStore.getState().agents ?? []);
+  store.initializeNewLingSession(session.id, useConfigStore.getState().agents ?? []);
   store.setCurrentSession(session.id, directory);
   try {
     await store.sendMessage(

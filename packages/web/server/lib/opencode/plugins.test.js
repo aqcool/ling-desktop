@@ -34,7 +34,7 @@ function readJson(filePath) {
 
 describe('opencode plugins data layer', () => {
   beforeAll(async () => {
-    rootDir = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-plugins-'));
+    rootDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-plugins-'));
     userConfigPath = path.join(rootDir, 'user-opencode.json');
     switchStorePath = path.join(rootDir, 'plugin-switches.json');
     // The global config folder is read at import; keep it off the real one.
@@ -395,7 +395,7 @@ describe('opencode plugins data layer', () => {
 
     expect(plugins.listPluginEntries(projectDir).map((entry) => entry.spec)).toEqual(['user-plugin']);
     expect(fs.readFileSync(projectFile, 'utf8')).toBe(partialProject);
-    expect(fs.existsSync(`${projectFile}.openchamber.backup`)).toBe(false);
+    expect(fs.existsSync(`${projectFile}.ling.backup`)).toBe(false);
   });
 
   test('lists entries from user and project layers with scopes and parsed kinds', () => {
@@ -524,7 +524,7 @@ describe('opencode plugins data layer', () => {
     expect(fs.existsSync(linkPath)).toBe(false);
   });
 
-  test('records a switch in OpenChamber and leaves the OpenCode config alone', () => {
+  test('records a switch in Ling and leaves the OpenCode config alone', () => {
     const userRule = { action: 'integration.use', resource: 'skill:other', effect: 'deny' };
     writeJson(userConfigPath, { plugins: ['leakshield'], policies: [userRule] });
     const id = plugins.encodePluginId('config', 'user:leakshield');
@@ -576,7 +576,7 @@ describe('opencode plugins data layer', () => {
       changed: false,
     });
     expect(readJson(userConfigPath).policies).toEqual([userRule]);
-    // OpenChamber's own state is on; the user's rule still denies the plugin.
+    // Ling's own state is on; the user's rule still denies the plugin.
     expect(plugins.listPluginEntries(projectDir, switchStore)[0].switchState).toBe('on');
   });
 

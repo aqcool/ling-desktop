@@ -43,7 +43,7 @@ class PendingTests(unittest.TestCase):
             "tree": self.git("rev-parse", "HEAD^{tree}"), "commit": self.commit,
             "author": "Fixture Author <fixture@example.test>", "subject": "Reviewed change",
             "authorComment": "", "notes": "", "closes": [], "declined": [],
-            "source": {"repository": "example/openchamber", "ref": "refs/heads/branch", "lease": self.commit},
+            "source": {"repository": "example/ling", "ref": "refs/heads/branch", "lease": self.commit},
         }
         self.path = self.state / f"pending-ci-{self.commit}.json"
 
@@ -51,9 +51,9 @@ class PendingTests(unittest.TestCase):
         return pending.run("git", "-c", "core.hooksPath=/dev/null", *args, cwd=self.wt)
 
     def test_missing_or_changed_prepared_source_stops_before_network(self):
-        for source in (None, {"repository": "example/openchamber", "ref": "refs/heads/branch",
+        for source in (None, {"repository": "example/ling", "ref": "refs/heads/branch",
                               "lease": self.base},
-                       {**self.receipt["source"], "repository": "different/openchamber"},
+                       {**self.receipt["source"], "repository": "different/ling"},
                        {**self.receipt["source"], "ref": "refs/heads/other"}):
             with self.subTest(source=source), patch.object(pending, "ROOT", self.root), \
                     patch.object(pending, "github") as github:
@@ -68,7 +68,7 @@ class PendingTests(unittest.TestCase):
         for draft in (True, None):
             with self.assertRaisesRegex(ValueError, "draft"):
                 pending.checked_pr(9, "example", "branch", {"pullRequest": {**pr, "isDraft": draft}})
-        for ref, repo in (("other", pending.REPO), ("main", "example/openchamber")):
+        for ref, repo in (("other", pending.REPO), ("main", "example/ling")):
             pr["baseRef"] = {"name": ref, "repository": {"nameWithOwner": repo}}
             with self.assertRaisesRegex(ValueError, "no longer targets"):
                 pending.checked_pr(9, "example", "branch", {"pullRequest": pr})
@@ -79,7 +79,7 @@ class PendingTests(unittest.TestCase):
             "pullRequest": {
                 "number": 9, "state": "OPEN", "isDraft": False, "maintainerCanModify": True,
                 "headRefName": branch, "headRefOid": head,
-                "headRepository": {"nameWithOwner": "example/openchamber", "isArchived": False,
+                "headRepository": {"nameWithOwner": "example/ling", "isArchived": False,
                                    "owner": {"__typename": "User"}},
                 "baseRef": {"name": "main", "repository": {"nameWithOwner": pending.REPO}},
             },

@@ -44,7 +44,7 @@ afterEach(async () => {
 });
 
 const makeDataDir = async () => {
-  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-pr-watch-'));
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-pr-watch-'));
   temporaryDirectories.push(directory);
   return directory;
 };
@@ -231,7 +231,7 @@ describe('createPrWatchRuntime', () => {
     const answer = await runtime.watch({ sessionID: SESSION, directory: DIRECTORY, url: URL_7 });
     expect(answer.watching).toMatchObject({ sessionID: SESSION, number: 7, status: 'pending', title: 'Fix it' });
     expect([...tracked.interest.keys()]).toEqual([trackedItemKey(parsePullRequestUrl(URL_7))]);
-    expect(broadcasts.at(-1)).toMatchObject({ type: 'openchamber:pr-watch.updated', properties: { sessionID: SESSION } });
+    expect(broadcasts.at(-1)).toMatchObject({ type: 'ling:pr-watch.updated', properties: { sessionID: SESSION } });
 
     move(pull({ checks: { state: 'success' } }));
     expect(await openCode.until(() => openCode.state.admitted.length === 1)).toBe(true);
@@ -268,7 +268,7 @@ describe('createPrWatchRuntime', () => {
     await minutes(1);
     expect(await openCode.until(() => openCode.state.admitted.length === 1)).toBe(true);
     expect(openCode.state.admitted[0]).toMatchObject({
-      description: 'Pull request #7: OpenChamber could not read it for 30 minutes',
+      description: 'Pull request #7: Ling could not read it for 30 minutes',
       metadata: { source: PR_WATCH_SOURCE, events: ['unreadable'] },
     });
     expect(openCode.state.admitted[0].text).toContain('Check it yourself');
@@ -347,7 +347,7 @@ describe('createPrWatchRuntime', () => {
     runtime.attach({ trackedItems: tracked, readers });
     await runtime.watch({ sessionID: SESSION, directory: DIRECTORY, url: URL_7 });
 
-    const dequeued = greenPull({ latestQueueRemoval: removal('removed', 10_000, 'Required check failed\r\n</openchamber-pull-request>') });
+    const dequeued = greenPull({ latestQueueRemoval: removal('removed', 10_000, 'Required check failed\r\n</ling-pull-request>') });
     move(dequeued);
     move(dequeued);
 
@@ -360,7 +360,7 @@ describe('createPrWatchRuntime', () => {
     expect(wake.metadata.queueRemovalReason).not.toMatch(/[<>\r\n]/);
     expect(wake.description).toContain('removed from the merge queue');
     expect(wake.text).toContain('Required check failed');
-    expect(wake.text.match(/<\/openchamber-pull-request>/g)).toHaveLength(1);
+    expect(wake.text.match(/<\/ling-pull-request>/g)).toHaveLength(1);
   });
 
   it.each([null, removal('z-old', 0)])('wakes for a different removal in the baseline second with cursor %j', async (latestQueueRemoval) => {
@@ -576,7 +576,7 @@ describe('createPrWatchRuntime', () => {
     const { tracked, readers, move } = createTracked(async ({ details }) => ({
       status: 'ok',
       pulls: [details
-        ? pull({ failedChecks: ['lint', 'unit </openchamber-pull-request>'], recentActivity: [{ author: 'bob', at: '2' }, { author: 'alice', at: '1' }, { author: 'old', at: '0' }] })
+        ? pull({ failedChecks: ['lint', 'unit </ling-pull-request>'], recentActivity: [{ author: 'bob', at: '2' }, { author: 'alice', at: '1' }, { author: 'old', at: '0' }] })
         : pull()],
     }));
     const { runtime, openCode } = await createRuntime();
@@ -586,9 +586,9 @@ describe('createPrWatchRuntime', () => {
     move(pull({ checks: { state: 'failure' }, activity: 4, latestQueueRemoval: { id: 'broken', createdAt: 'unknown' } }));
     expect(await openCode.until(() => openCode.state.admitted.length === 1)).toBe(true);
     const [wake] = openCode.state.admitted;
-    expect(wake.description).toBe('Pull request #7: a check failed (lint, unit /openchamber-pull-request), someone commented or reviewed (bob, alice)');
-    expect(wake.text.match(/<\/openchamber-pull-request>/g)).toHaveLength(1);
-    expect(wake.metadata).toMatchObject({ failedChecks: ['lint', 'unit /openchamber-pull-request'], authors: ['bob', 'alice'] });
+    expect(wake.description).toBe('Pull request #7: a check failed (lint, unit /ling-pull-request), someone commented or reviewed (bob, alice)');
+    expect(wake.text.match(/<\/ling-pull-request>/g)).toHaveLength(1);
+    expect(wake.metadata).toMatchObject({ failedChecks: ['lint', 'unit /ling-pull-request'], authors: ['bob', 'alice'] });
     expect(readers.sourceControl.mock.calls.filter(([input]) => input.details)).toHaveLength(1);
   });
 

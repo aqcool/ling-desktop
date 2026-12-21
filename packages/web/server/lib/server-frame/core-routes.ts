@@ -44,7 +44,7 @@ export interface RequestAuthorizationDependencies {
 
 export interface ServerStatusDependencies {
   process: NodeJS.Process;
-  openchamberVersion: string;
+  lingVersion: string;
   runtimeName: string;
   serverStartedAt: string;
   containerInstanceId?: string | undefined;
@@ -103,7 +103,7 @@ interface ServerIdentity {
   serverId?: string;
 }
 
-type ServerInfo = Pick<ServerStatusDependencies, 'openchamberVersion' | 'containerInstanceId'> &
+type ServerInfo = Pick<ServerStatusDependencies, 'lingVersion' | 'containerInstanceId'> &
   { runtime: string; pid: number; startedAt: string; port?: number | null; tunnelUrl?: string | null };
 
 const hasRouteInput = (value: unknown): value is RouteInput => value != null;
@@ -163,7 +163,7 @@ export const isRequestAuthorized = async (req: Request, res: Response, { tunnelA
 export const registerServerStatusRoutes = (app: Application, dependencies: ServerStatusDependencies) => {
   const {
     process,
-    openchamberVersion,
+    lingVersion,
     runtimeName,
     serverStartedAt,
     containerInstanceId,
@@ -185,7 +185,7 @@ export const registerServerStatusRoutes = (app: Application, dependencies: Serve
     && !FORWARDING_HEADERS.some((header) => req.headers[header] !== undefined)
     && (!tunnelAuthController?.classifyRequestScope || tunnelAuthController.classifyRequestScope(req) === 'local');
 
-  registerHealthRoute({ app, getHealthSnapshot, resolveServerId, openchamberVersion, runtimeName, getCompatibility: () => serverCompatibility(getHealthSnapshot()), isLocalPeer });
+  registerHealthRoute({ app, getHealthSnapshot, resolveServerId, lingVersion, runtimeName, getCompatibility: () => serverCompatibility(getHealthSnapshot()), isLocalPeer });
 
   const requireLocalDiagnostics: RequestHandler = (req, res, next) => {
     if (!isLocalPeer(req)) {
@@ -223,7 +223,7 @@ export const registerServerStatusRoutes = (app: Application, dependencies: Serve
     if (serverId) identity.serverId = serverId;
     res.json({
       status: 'ok',
-      openchamberVersion,
+      lingVersion,
       runtime: runtimeName,
       startedAt: serverStartedAt,
       compatibility: await serverCompatibility(getHealthSnapshot(), readConversationRewindSupport),
@@ -262,7 +262,7 @@ export const registerServerStatusRoutes = (app: Application, dependencies: Serve
 
   app.get('/api/system/info', async (req, res) => {
     const info: ServerInfo = {
-      openchamberVersion,
+      lingVersion,
       runtime: runtimeName,
       pid: process.pid,
       startedAt: serverStartedAt,

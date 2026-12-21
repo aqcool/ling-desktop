@@ -48,7 +48,7 @@ function genitive(n: number): string {
 
 const letters = 'a be ce de e ef gie ha i jot ka el em en o pe ku er es te u fał wu iks igrek zet'.split(' ');
 const names = new Map([
-    ['Speaker', 'spiker'], ['HolosTTS', 'Hołos te te es'], ['OpenChamber', 'Ołpen Czejmber'],
+    ['Speaker', 'spiker'], ['HolosTTS', 'Hołos te te es'], ['Ling', 'Ołpen Czejmber'],
     ['OpenCode', 'Ołpen Kołd'], ['OpenAI', 'Ołpen ej aj'], ['ONNX', 'Onyks'], ['Piper', 'Pajper'],
     ['Parakeet', 'Parakit'], ['GitHub', 'Git hab'], ['iOS', 'aj o es'], ['Android', 'Android'],
     ['macOS', 'mak o es'], ['RAM', 'ram'], ['JSON', 'dżejson'],

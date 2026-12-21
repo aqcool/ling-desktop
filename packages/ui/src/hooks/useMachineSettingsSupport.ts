@@ -12,7 +12,7 @@ type Support = { status: 'supported' | 'unsupported' | 'forbidden' | 'failed'; e
 
 async function readSupport(machine: string, signal: AbortSignal): Promise<Support> {
   const directory = `/nodes/${machine}@settings`;
-  const response = await runtimeFetch('/api/openchamber/settings/capability', { directory, signal });
+  const response = await runtimeFetch('/api/ling/settings/capability', { directory, signal });
   if (response.status === 404) return { status: 'unsupported' };
   if (response.status === 401 || response.status === 403) return { status: 'forbidden' };
   if (!response.ok) return { status: 'failed' };

@@ -6,8 +6,8 @@ import path from 'node:path';
 import express from 'express';
 import request from 'supertest';
 
-import { GUEST_REQUEST_RESPONSE_MAX, GUEST_SERVICE_BYTES_MAX } from '@openchamber/sdk';
-import { decodeServiceTransfer, encodeServiceTransfer, SERVICE_TRANSFER_HEAD_MAX } from '@openchamber/sdk/schemas';
+import { GUEST_REQUEST_RESPONSE_MAX, GUEST_SERVICE_BYTES_MAX } from '@ling/sdk';
+import { decodeServiceTransfer, encodeServiceTransfer, SERVICE_TRANSFER_HEAD_MAX } from '@ling/sdk/schemas';
 
 import { registerGuestRoutes } from './routes.js';
 import { writeExtensionStore } from './persist.js';
@@ -70,7 +70,7 @@ const fixture = async ({ allowed = true } = {}) => {
   }));
   await writeExtensionStore(persistPath, { paths: [packageRoot], sources: {}, capabilityGrants: {} });
   const app = express();
-  registerGuestRoutes(app, { openchamberDataDir: data, openchamberVersion: '1.23.2', resolveGitBinaryForSpawn: () => 'git', resolveOptionalProjectDirectory: () => ({ directory: root }) });
+  registerGuestRoutes(app, { lingDataDir: data, lingVersion: '1.23.2', resolveGitBinaryForSpawn: () => 'git', resolveOptionalProjectDirectory: () => ({ directory: root }) });
   const api = request(app);
   if (allowed) await api.put(`/api/guests/${id}/capabilities`).send({ granted: ['service'] }).expect(200);
   return api;

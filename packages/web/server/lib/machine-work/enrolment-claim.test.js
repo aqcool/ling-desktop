@@ -89,12 +89,12 @@ describe('a hub approving its own machine into the account', () => {
     const { port } = await machineServer({ signer: machine, hub, consents: false });
     const body = JSON.stringify({ accountId: 'acc', nonce: 'A'.repeat(43) });
     for (const variant of ['', '/', '?x=1', '/?x=1']) {
-      for (const route of ['/api/openchamber/node/account-enrolment-claim', '/API/OpenChamber/Node/Account-Enrolment-Claim']) {
+      for (const route of ['/api/ling/node/account-enrolment-claim', '/API/Ling/Node/Account-Enrolment-Claim']) {
         const answer = await fetch(`http://127.0.0.1:${port}${route}${variant}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body });
         expect({ route: `${route}${variant}`, status: answer.status, code: (await answer.json().catch(() => ({}))).code }).toMatchObject({ status: 403, code: 'consent_required' });
       }
     }
-    for (const variant of ['//api/openchamber/node/account-enrolment-claim', '/api/openchamber/node/account%2Denrolment-claim']) {
+    for (const variant of ['//api/ling/node/account-enrolment-claim', '/api/ling/node/account%2Denrolment-claim']) {
       const answer = await fetch(`http://127.0.0.1:${port}${variant}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body });
       expect(answer.status, variant).not.toBe(200);
     }

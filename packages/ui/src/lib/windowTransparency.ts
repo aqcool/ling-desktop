@@ -5,14 +5,14 @@ export const canSetWindowTransparency = () => !!getElectronRuntime()?.setWindowT
 
 function subscribe(onChange: () => void) {
   if (!getElectronRuntime()?.windowTransparency) return () => {};
-  window.addEventListener('openchamber:window-transparency', onChange);
-  return () => window.removeEventListener('openchamber:window-transparency', onChange);
+  window.addEventListener('ling:window-transparency', onChange);
+  return () => window.removeEventListener('ling:window-transparency', onChange);
 }
 
 function readTransparency() {
   const shell = getElectronRuntime();
   if (shell?.runtime !== 'electron') return false;
-  return shell.windowTransparency?.() ?? (window.__OPENCHAMBER_PLATFORM__ === 'darwin' || !!shell.acrylic);
+  return shell.windowTransparency?.() ?? (window.__LING_PLATFORM__ === 'darwin' || !!shell.acrylic);
 }
 
 export const useWindowTransparency = () => useSyncExternalStore(subscribe, readTransparency, () => false);

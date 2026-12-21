@@ -3,7 +3,7 @@ import { unwrapOpenCodeResponse } from '../opencode/response-envelope.js';
 import { readLead } from './metadata.js';
 import { OPERATOR_CHILD_KIND } from '../session-lineage.js';
 import type { LeadBriefStore } from './brief-store.js';
-import type { SessionMetadata } from '../openchamber-sessions/session-metadata-store.js';
+import type { SessionMetadata } from '../ling-sessions/session-metadata-store.js';
 import type { TranslatedEvent } from '../event-stream/translate-v2.js';
 import { openDigest } from './metadata.js';
 import type { LeadDigest } from './metadata.js';
@@ -66,7 +66,7 @@ export interface SessionLeadRuntimeOptions {
   warn?: (...args: unknown[]) => void;
 }
 
-const metadataLinkSchema = z.object({ openchamber: z.object({ kind: z.enum(['workflow-agent', OPERATOR_CHILD_KIND]), parentID: z.string() }) });
+const metadataLinkSchema = z.object({ ling: z.object({ kind: z.enum(['workflow-agent', OPERATOR_CHILD_KIND]), parentID: z.string() }) });
 
 const sessionEventSchema = z.object({
   type: z.enum(['session.idle', 'session.deleted', 'session.status', 'session.created', 'session.archived']),
@@ -105,7 +105,7 @@ const formatList = (items: readonly string[]) => items.map((item) => `- ${item}`
 
 export const sleepSummaryText = ({ sessionId, digest, children }: { sessionId: string; digest: LeadDigest | undefined; children: LeadChild[] | null }) => {
   const sections = [
-    'This lead slept past its prompt cache, so OpenChamber replaced the conversation before this point with this note instead of a model-written summary.'
+    'This lead slept past its prompt cache, so ling replaced the conversation before this point with this note instead of a model-written summary.'
       + ` The brief and the lead rules are still in your context, and the earlier conversation stays readable with session.messages for sessionId ${sessionId}`
       + ' as the lead rules describe. Read it when something below is not enough to go on.',
   ];
@@ -335,7 +335,7 @@ export const createSessionLeadRuntime = ({
     if (!event.success) return;
     const { sessionID, status, info } = event.data.properties;
     if (event.data.type === 'session.created') {
-      if (info?.parentID && info.metadata?.openchamber.parentID !== info.parentID) {
+      if (info?.parentID && info.metadata?.ling.parentID !== info.parentID) {
         void clearInherited(sessionID, info.parentID, directory).catch((error) => warn('[session-lead] could not clear what a child copied from its parent:', error instanceof Error ? error.message : String(error)));
       }
       return;

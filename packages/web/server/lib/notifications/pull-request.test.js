@@ -33,7 +33,7 @@ describe('pull request notifications', () => {
     for (const sink of [h.native, h.ui, h.push, h.apns, h.channels]) expect(sink).not.toHaveBeenCalled();
   });
   it('keeps repository content out of external channels in enterprise mode', async () => {
-    vi.stubEnv('OPENCHAMBER_ENTERPRISE_MODE', '1');
+    vi.stubEnv('LING_ENTERPRISE_MODE', '1');
     const h = harness();
     await h.runtime.notifyPullRequest({ item, event: 'removed', url, directory: '/work/app' });
     expect(h.native.mock.calls[0][0].body).toBe('acme/private#7');
@@ -57,7 +57,7 @@ describe('pull request notifications', () => {
     expect(route.searchParams.get('itemDir')).toBe('/work/app');
     const phone = h.apns.mock.calls[0][0];
     const link = new URL(phone.sealed.url);
-    expect(link.protocol).toBe('openchamber:');
+    expect(link.protocol).toBe('ling:');
     expect(link.host).toBe('tracker-item');
     expect(link.searchParams.get('url')).toBe(url);
     expect(link.searchParams.get('dir')).toBe('/work/app');

@@ -1,4 +1,4 @@
-import { mountBadge, mountBanner } from '@openchamber/sdk/ui';
+import { mountBadge, mountBanner } from '@ling/sdk/ui';
 
 const css = `
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--oc-bg);color:var(--oc-fg);font-family:var(--oc-font);font-size:1rem;line-height:1.5}body{overflow-wrap:anywhere}button,input,textarea{font:inherit}[hidden]{display:none!important}
@@ -40,14 +40,14 @@ export const createExample = (root: Element, identity: ExampleIdentity) => {
   const page = element('main', 'example');
   const hero = element('header', 'hero');
   const mark = row(hero);
-  mark.append(element('span', 'eyebrow', `OpenChamber · ${identity.number}`));
+  mark.append(element('span', 'eyebrow', `Ling · ${identity.number}`));
   mountBadge(mark, { label: identity.api, tone: 'neutral' });
   hero.append(element('h1', '', identity.title));
   paragraph(hero, identity.description);
   const toolbar = element('div', 'toolbar');
   const content = element('div', 'stack');
   const footer = element('footer', 'footer');
-  footer.append(element('span', '', 'Built with the OpenChamber SDK'), element('span', '', 'Explore. Adapt. Make it yours.'));
+  footer.append(element('span', '', 'Built with the Ling SDK'), element('span', '', 'Explore. Adapt. Make it yours.'));
   page.append(hero, toolbar, content, footer); root.append(page);
   return { page, hero, toolbar, content };
 };

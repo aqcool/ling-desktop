@@ -17,7 +17,7 @@ import { movedSchema, moveOperationId, moveSessionId, type MovedSessions, type M
 import { digestMoveData, MOVE_TRANSCRIPT_BYTES, moveDigestSchema, movePurpose, signMoveEnvelope, verifyMoveEnvelope } from './move-security.js';
 import { originOf } from './send-project.js';
 
-export const MOVE_PEER_ROUTE = '/api/openchamber/node/session-move/v3';
+export const MOVE_PEER_ROUTE = '/api/ling/node/session-move/v3';
 const session = { sessionId: moveSessionId };
 const transaction = { ...session, operation: moveOperationId };
 export const moveProjectsSchema = z.array(z.object({ directory: z.string(), name: z.string(), identity: z.string() }));
@@ -36,7 +36,7 @@ const stagePayloadSchema = z.object({
   location: z.object({ directory: z.string() }),
 });
 const moveMetadata = z.object({
-  openchamber: z.object({ movedFrom: z.object({ operation: moveOperationId, digest: moveDigestSchema.optional() }).catchall(z.json()) }).catchall(z.json()),
+  ling: z.object({ movedFrom: z.object({ operation: moveOperationId, digest: moveDigestSchema.optional() }).catchall(z.json()) }).catchall(z.json()),
 }).catchall(z.json());
 export const movePeerSchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('plan'), ...session }),
@@ -69,7 +69,7 @@ export async function answerMovePeer(
   return signMoveEnvelope(identity, hub, digestMoveData(raw), await participant(owner, input.data, hub));
 }
 
-const SESSION_WRITE = /^\/api\/(?:experimental\/)?(?:openchamber\/sessions|session|message-queue\/sessions|auto-review\/sessions|goals\/objective)\/([^/]+)(?:\/|$)/i;
+const SESSION_WRITE = /^\/api\/(?:experimental\/)?(?:ling\/sessions|session|message-queue\/sessions|auto-review\/sessions|goals\/objective)\/([^/]+)(?:\/|$)/i;
 const RAW_SESSION_WRITE = /^\/api\/(?:experimental\/)?session\/([^/]+)\/(?:prompt|synthetic|command|compact|skill|move|shell)\/?$/;
 let moveJournal: MovedSessions | null = null;
 
@@ -187,8 +187,8 @@ export function createMoveParticipant(journal: MovedSessions, { openCode, assert
     if (answer.status === 404) return { kind: 'missing' as const };
     if (answer.status !== 200) throw new IntakeError('machine_refused', 'The destination session could not be read', 502);
     const data = receiptOf.safeParse(answer.body).data?.data;
-    return data?.id === sessionId && data.metadata.openchamber.movedFrom.operation === operation
-      ? { kind: 'imported' as const, digest: data.metadata.openchamber.movedFrom.digest ?? null } : { kind: 'other' as const };
+    return data?.id === sessionId && data.metadata.ling.movedFrom.operation === operation
+      ? { kind: 'imported' as const, digest: data.metadata.ling.movedFrom.digest ?? null } : { kind: 'other' as const };
   };
 
   const remove = async (sessionId: string) => {
@@ -272,7 +272,7 @@ export function createMoveParticipant(journal: MovedSessions, { openCode, assert
         case 'stage': {
           const payload = await openPayload('stage', operation, input.sealed, stagePayloadSchema);
           const metadata = moveMetadata.safeParse(payload.info.metadata).data;
-          if (payload.info.id !== sessionId || metadata?.openchamber.movedFrom.operation !== operation) {
+          if (payload.info.id !== sessionId || metadata?.ling.movedFrom.operation !== operation) {
             throw new IntakeError('invalid_request', 'The import does not name this session move', 400);
           }
           const digest = digestMoveData(payload);
@@ -290,8 +290,8 @@ export function createMoveParticipant(journal: MovedSessions, { openCode, assert
           const found = await receipt(sessionId, operation);
           if (found.kind === 'other') throw conflict();
           if (found.kind === 'missing') {
-            const openchamber = { ...metadata.openchamber, movedFrom: { ...metadata.openchamber.movedFrom, digest } };
-            const info = { ...payload.info, metadata: { ...metadata, openchamber } };
+            const ling = { ...metadata.ling, movedFrom: { ...metadata.ling.movedFrom, digest } };
+            const info = { ...payload.info, metadata: { ...metadata, ling } };
             const answer = await openCode('POST', '/api/experimental/session/import', { ...payload, info });
             const imported = await receipt(sessionId, operation);
             if (answer.status < 200 || answer.status >= 300 || imported.kind !== 'imported' || imported.digest !== digest) {

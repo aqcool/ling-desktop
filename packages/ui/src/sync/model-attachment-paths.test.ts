@@ -22,7 +22,7 @@ const withInputs = (input?: string[]) => {
     getModelMetadata: () => ({ id: model.modelID, providerId: model.providerID, modalities: input ? { input } : undefined }),
   })
 }
-const mockWrite = (pathFor: (filename: string, index: number) => string = (filename) => `/tmp/opencode/openchamber/test/${filename}`) => {
+const mockWrite = (pathFor: (filename: string, index: number) => string = (filename) => `/tmp/opencode/ling/test/${filename}`) => {
   let index = 0
   const write = spyOn(opencodeClient, "writeOpenCodeTempFiles").mockImplementation(async (_directory, files) => (
     files.map(({ filename }) => ({ filename, path: pathFor(filename, ++index) }))
@@ -30,7 +30,7 @@ const mockWrite = (pathFor: (filename: string, index: number) => string = (filen
   restores.push(() => write.mockRestore())
   return write
 }
-const NOTE_PREFIX = "data:text/plain;x-openchamber=path-note;base64,"
+const NOTE_PREFIX = "data:text/plain;x-ling=path-note;base64,"
 const noteText = (url: string): string => {
   expect(url.startsWith(NOTE_PREFIX)).toBe(true)
   return new TextDecoder().decode(Uint8Array.from(atob(url.slice(NOTE_PREFIX.length)), (char) => char.charCodeAt(0)))
@@ -53,7 +53,7 @@ describe("attachments sent to a model without their input type", () => {
     expect(new TextDecoder().decode(bytes)).toBe("%PDF-1.4")
     expect(converted.filename).toBe("manual.pdf")
     expect(converted.mime).toBe("text/plain")
-    expect(noteText(converted.url)).toContain("[manual.pdf](/tmp/opencode/openchamber/test/manual.pdf)")
+    expect(noteText(converted.url)).toContain("[manual.pdf](/tmp/opencode/ling/test/manual.pdf)")
     expect(untouched).toBe(text)
   })
 
@@ -72,13 +72,13 @@ describe("attachments sent to a model without their input type", () => {
     const write = mockWrite()
     const queued = toAttachedFile(serverAttachmentSchema.parse({
       id: "a", filename: "plan.docx", mimeType: "text/plain", size: 10, source: "local",
-      dataUrl: `data:text/plain;base64,${btoa("File on disk: /tmp/opencode/openchamber/abc/plan.docx")}`,
-      agentPath: "/tmp/opencode/openchamber/abc/plan.docx", serverPath: "/tmp/opencode/openchamber/abc/plan.docx",
+      dataUrl: `data:text/plain;base64,${btoa("File on disk: /tmp/opencode/ling/abc/plan.docx")}`,
+      agentPath: "/tmp/opencode/ling/abc/plan.docx", serverPath: "/tmp/opencode/ling/abc/plan.docx",
     }))
     expect(await attachedFilesForModel(model, [queued], "/repo", current)).toEqual([queued])
     const part = { mime: queued.mimeType, url: queued.dataUrl, filename: attachmentWireName(queued) }
     expect(await filesForModel(model, [part], "/repo", current)).toEqual([part])
-    expect(noteText(queued.dataUrl)).toContain("/tmp/opencode/openchamber/abc/plan.docx")
+    expect(noteText(queued.dataUrl)).toContain("/tmp/opencode/ling/abc/plan.docx")
     expect(write).not.toHaveBeenCalled()
   })
 
@@ -98,8 +98,8 @@ describe("attachments sent to a model without their input type", () => {
     setAttachmentSaveMode("all")
     const sent = await filesForModel(model, files, "/repo", current)
     expect(sent).toEqual([pdf, sent[1], text, sent[3], reference])
-    expect(noteText(sent[1].url)).toContain("[manual.pdf](/tmp/opencode/openchamber/test/manual.pdf)")
-    expect(noteText(sent[3].url)).toContain("[notes.txt](/tmp/opencode/openchamber/test/notes.txt)")
+    expect(noteText(sent[1].url)).toContain("[manual.pdf](/tmp/opencode/ling/test/manual.pdf)")
+    expect(noteText(sent[3].url)).toContain("[notes.txt](/tmp/opencode/ling/test/notes.txt)")
     expect(await filesForModel(model, sent, "/repo", current)).toEqual(sent)
     expect(write).toHaveBeenCalledTimes(2)
 
@@ -110,7 +110,7 @@ describe("attachments sent to a model without their input type", () => {
     }
     const queued = await attachedFilesForModel(model, [upload], "/repo", current)
     expect(queued[0]).toBe(upload)
-    expect(noteText(queued[1].dataUrl)).toContain("[notes.txt](/tmp/opencode/openchamber/test/notes.txt)")
+    expect(noteText(queued[1].dataUrl)).toContain("[notes.txt](/tmp/opencode/ling/test/notes.txt)")
     expect(await attachedFilesForModel(model, queued, "/repo", current)).toEqual(queued)
     expect(write).toHaveBeenCalledTimes(3)
   })
@@ -149,10 +149,10 @@ describe("attachments sent to a model without their input type", () => {
 
   test("two attachments with the same name are saved to separate paths", async () => {
     withInputs(["text"])
-    mockWrite((filename, index) => `/tmp/openchamber/${index}/${filename}`)
+    mockWrite((filename, index) => `/tmp/ling/${index}/${filename}`)
     const [first, second] = await filesForModel(model, [pdf, pdf], "/repo", current)
-    expect(noteText(first.url)).toContain("/tmp/openchamber/1/manual.pdf")
-    expect(noteText(second.url)).toContain("/tmp/openchamber/2/manual.pdf")
+    expect(noteText(first.url)).toContain("/tmp/ling/1/manual.pdf")
+    expect(noteText(second.url)).toContain("/tmp/ling/2/manual.pdf")
   })
 
   test("a failed PDF save blocks the entire send and preserves the file name", async () => {
@@ -186,7 +186,7 @@ describe("attachments sent to a model without their input type", () => {
     expect(converted.id).toBe(file.id)
     expect(converted.filename).toBe(file.filename)
     expect(converted.mimeType).toBe("text/plain")
-    expect(noteText(converted.dataUrl)).toContain("/tmp/opencode/openchamber/test/manual.pdf")
+    expect(noteText(converted.dataUrl)).toContain("/tmp/opencode/ling/test/manual.pdf")
     expect(converted.original).toEqual({ mimeType: "application/pdf", dataUrl: pdf.url })
     expect(file.mimeType).toBe("application/pdf")
   })
@@ -292,9 +292,9 @@ describe("attachments sent to a model without their input type", () => {
     expect(sent).toHaveLength(6)
     expect(sentAudio).toBe(audio)
     expect(audioNote.filename).toBe("voice.mp3")
-    expect(noteText(audioNote.url)).toBe("File saved on disk: [voice.mp3](/tmp/opencode/openchamber/test/voice.mp3)\nThe same file is attached to this message.\n")
+    expect(noteText(audioNote.url)).toBe("File saved on disk: [voice.mp3](/tmp/opencode/ling/test/voice.mp3)\nThe same file is attached to this message.\n")
     expect(sentVideo).toBe(video)
-    expect(noteText(videoNote.url)).toContain("[movie.mp4](/tmp/opencode/openchamber/test/movie.mp4)")
+    expect(noteText(videoNote.url)).toContain("[movie.mp4](/tmp/opencode/ling/test/movie.mp4)")
     expect(noteText(sentAvif.url)).toContain("The model cannot read this attachment directly.")
     expect(sentImage).toBe(image)
   })
@@ -338,7 +338,7 @@ describe("attachments sent to a model without their input type", () => {
     expect(sentFile).toBe(file)
     expect(note.id).toBe("attachment-1-saved-copy")
     expect(note.filename).toBe("beeps.wav")
-    expect(note.agentPath).toBe("/tmp/opencode/openchamber/test/beeps.wav")
+    expect(note.agentPath).toBe("/tmp/opencode/ling/test/beeps.wav")
     expect(note.original).toBeUndefined()
     expect(await note.file.text()).toBe(noteText(note.dataUrl))
     expect(noteText(note.dataUrl)).toContain("The same file is attached to this message.")

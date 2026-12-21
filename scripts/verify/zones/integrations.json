@@ -152,7 +152,7 @@
         "packages/ui/src/components/sections/integrations/IntegrationsPage.tsx",
         "packages/ui/src/components/sections/integrations/IntegrationCatalogCard.tsx",
         "packages/ui/src/components/sections/integrations/SourceControlProviderCard.tsx",
-        "packages/ui/src/components/sections/openchamber/ProviderInstanceAccounts.tsx"
+        "packages/ui/src/components/sections/ling/ProviderInstanceAccounts.tsx"
       ],
       "what": "An unreadable instance reports the error and offers Retry without offering unverified sign-in methods.",
       "reach": "Settings > Integrations > GitLab.",
@@ -242,7 +242,7 @@
         "packages/ui/src/components/sections/integrations/catalogExtensions.ts"
       ],
       "what": "Recommended extensions show their installation state, expand independently and remain installable after a failed request.",
-      "reach": "Settings > Integrations > OpenChamber extensions.",
+      "reach": "Settings > Integrations > Ling extensions.",
       "proof": "Both cards offer Install; a refused install reports an error, keeps Not installed and releases its busy state.",
       "scenarios": [{
         "id": "install-failure",

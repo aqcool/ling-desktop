@@ -24,10 +24,10 @@ const load = async () => ({
 let nextNid = 1;
 const banner = (sessionId: string, serverId = 'srv_a'): Banner => {
   const nid = String(nextNid++);
-  return { id: '0', tag: `ready-${sessionId}`, data: { sessionId, serverId, 'openchamber.nid': nid } };
+  return { id: '0', tag: `ready-${sessionId}`, data: { sessionId, serverId, 'ling.nid': nid } };
 };
-const pullRequestAlert = (): Banner => ({ id: '0', tag: 'pr-12', data: { serverId: 'srv_a', 'openchamber.nid': '99' } });
-const seen = (shown: Banner) => ({ tag: shown.tag, id: shown.id, nid: shown.data['openchamber.nid'] });
+const pullRequestAlert = (): Banner => ({ id: '0', tag: 'pr-12', data: { serverId: 'srv_a', 'ling.nid': '99' } });
+const seen = (shown: Banner) => ({ tag: shown.tag, id: shown.id, nid: shown.data['ling.nid'] });
 
 describe('clearing native session notifications', () => {
   beforeEach(() => {
@@ -71,7 +71,7 @@ describe('clearing native session notifications', () => {
 
   test('leaves a banner without its push id to the server\'s clear', async () => {
     const shown = banner('ses_seen');
-    const { 'openchamber.nid': _nid, ...withoutNid } = shown.data;
+    const { 'ling.nid': _nid, ...withoutNid } = shown.data;
     delivered = [{ ...shown, data: withoutNid }];
 
     await clearNativeSessionNotifications(['ses_seen'], load);

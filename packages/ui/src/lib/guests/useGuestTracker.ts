@@ -1,5 +1,5 @@
 import React from 'react';
-import { EMPTY_GUEST_CONNECTION, trackerProviderIdOf, type GuestConnection, type GuestTrackerRequest } from '@openchamber/sdk';
+import { EMPTY_GUEST_CONNECTION, trackerProviderIdOf, type GuestConnection, type GuestTrackerRequest } from '@ling/sdk';
 
 import { RuntimeAPIContext } from '@/contexts/runtimeAPIContext';
 import { useTrackerAuthEntry, useTrackerAuthStore } from '@/stores/useTrackerAuthStore';

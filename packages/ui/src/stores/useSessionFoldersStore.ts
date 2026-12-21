@@ -56,12 +56,12 @@ interface SessionFoldersActions {
 type SessionFoldersStore = SessionFoldersState & SessionFoldersActions;
 
 
-const FOLDERS_STORAGE_KEY = 'oc.sessions.folders';
-const COLLAPSED_STORAGE_KEY = 'oc.sessions.folderCollapse';
-const STORAGE_INDEX_KEY = 'oc.sessions.folders.v2.index';
-const LEGACY_DELETED_STORAGE_KEY = 'oc.sessions.folderDeletions';
-const PENDING_CHANGES_STORAGE_KEY = 'oc.sessions.folderChanges';
-const SHARED_STORAGE_KEY = 'oc.sessions.foldersShared';
+const FOLDERS_STORAGE_KEY = 'ling.sessions.folders';
+const COLLAPSED_STORAGE_KEY = 'ling.sessions.folderCollapse';
+const STORAGE_INDEX_KEY = 'ling.sessions.folders.v2.index';
+const LEGACY_DELETED_STORAGE_KEY = 'ling.sessions.folderDeletions';
+const PENDING_CHANGES_STORAGE_KEY = 'ling.sessions.folderChanges';
+const SHARED_STORAGE_KEY = 'ling.sessions.foldersShared';
 const SESSION_FOLDERS_API_PATH = '/api/session-folders';
 const SERVER_WRITE_DEBOUNCE_MS = 150;
 const MAX_CHANGES_PER_REQUEST = 500;

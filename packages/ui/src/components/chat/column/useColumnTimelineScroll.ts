@@ -9,7 +9,7 @@ import type { TimelineRevealGate } from '../timelineRevealGate';
 import { markPinnedMessageMissing } from '@/hooks/usePinnedMessageLabels';
 import { useTranscriptTopEdgeHold } from '@/hooks/useTranscriptTopEdgeHold';
 
-const CHAT_FORCE_SCROLL_BOTTOM_EVENT = 'openchamber:chat-force-scroll-bottom';
+const CHAT_FORCE_SCROLL_BOTTOM_EVENT = 'ling:chat-force-scroll-bottom';
 
 export const useColumnTimelineScroll = ({
     pinned,

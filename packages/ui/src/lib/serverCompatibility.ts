@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { runtimeFetch } from './runtime-fetch';
 
-const versionResponse = z.object({ openchamberVersion: z.string() });
+const versionResponse = z.object({ lingVersion: z.string() });
 
 export const fetchConnectedServerVersion = async (
   signal: AbortSignal,
@@ -14,7 +14,7 @@ export const fetchConnectedServerVersion = async (
   });
   if (!response.ok) return null;
   const parsed = versionResponse.safeParse(await response.json().catch(() => null));
-  return parsed.success ? parsed.data.openchamberVersion.trim() || null : null;
+  return parsed.success ? parsed.data.lingVersion.trim() || null : null;
 };
 
 export const isServerBeforeOpenCode2 = (version: string): boolean => {

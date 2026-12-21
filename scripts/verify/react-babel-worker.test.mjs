@@ -21,7 +21,7 @@ for (const hmr of [true, false]) {
     const api = { setup, transformMiss(...args) { local++; return babel.transform.handler(...args) } }
     const config = {
       root: fileURLToPath(web), base: "/", server: { hmr }, experimental: {}, command: "serve", isProduction: false,
-      plugins: [{ name: "openchamber:react-babel-cache", api }],
+      plugins: [{ name: "ling:react-babel-cache", api }],
     }
     await babel.configResolved(config)
     const plugin = coldReactBabel()

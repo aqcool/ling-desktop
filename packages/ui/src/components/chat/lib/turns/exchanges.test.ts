@@ -18,10 +18,10 @@ let clock = 0;
 const text = (id: string, value: string): Part => ({ type: 'text', id: `${id}-text`, text: value, sessionID: 's', messageID: id });
 const user = (id: string, from?: string): ChatMessageEntry => {
     const info: Message = { id, sessionID: 's', role: 'user', time: { created: ++clock } };
-    if (from) info.metadata = { openchamber: { promptedBy: { sessionID: from, title: 'Lead' } } };
+    if (from) info.metadata = { ling: { promptedBy: { sessionID: from, title: 'Lead' } } };
     return { info, parts: [text(id, 'Do it')] };
 };
-const report = (id: string, source: 'openchamber-session' | 'subagent' = 'openchamber-session'): ChatMessageEntry => ({
+const report = (id: string, source: 'ling-session' | 'subagent' = 'ling-session'): ChatMessageEntry => ({
     info: {
         id, sessionID: 's', role: 'synthetic', time: { created: ++clock }, text: 'done', description: 'Review',
         metadata: source === 'subagent' ? { source, childID: 'child', state: 'completed' } : { source, sessionID: 'other', state: 'completed', title: 'Other' },
@@ -57,7 +57,7 @@ describe('which replies a newer one replaces', () => {
             user('first'), answer('direct'), report('r1'), answer('hidden'), report('r2'), answer('step', 'tool-calls'),
             final, report('r3'), answer('cancelled', 'error'), pending, user('next'), answer('reply'),
         ];
-        const published = leadPublications({ openchamber: { leadPublished: { final: true, step: true, cancelled: true, pending: true } } });
+        const published = leadPublications({ ling: { leadPublished: { final: true, step: true, cancelled: true, pending: true } } });
         const project = (ids?: typeof published) => attachSyntheticContext(leadConversation(records, ids).messages);
         expect(project().map(({ info }) => info.id)).toEqual(['first', 'direct', 'next', 'reply']);
         const messages = project(published);
@@ -143,7 +143,7 @@ describe('rows of replaced replies', () => {
     test('what the user replied in the digest stays above the lines it opened', () => {
         const reply: ChatMessageEntry = { info: {
             id: 'reply', sessionID: 's', role: 'synthetic', time: { created: ++clock }, text: 'The user replied',
-            metadata: { openchamberLeadAnswer: { answers: [{ question: 'Remove?', answer: 'Yes' }], suggestions: [] } },
+            metadata: { lingLeadAnswer: { answers: [{ question: 'Remove?', answer: 'Yes' }], suggestions: [] } },
         }, parts: [] };
         expect(keys([user('u'), answer('a1'), reply, answer('a2'), report('r'), answer('a3')]))
             .toEqual(['turn:u', 'step:a1', 'turn:reply', 'line:reply', 'turn:r', 'step:a3']);

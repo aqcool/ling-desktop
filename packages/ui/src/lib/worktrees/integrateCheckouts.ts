@@ -5,7 +5,7 @@ import { getSafeStorage } from '@/stores/utils/safeStorage';
 import type { WorktreeMetadata } from '@/types/worktree';
 import { checkoutHoldsDirectory } from './worktreePaths';
 
-const STORAGE_KEY = 'oc.integrateCheckouts.v1';
+const STORAGE_KEY = 'ling.integrateCheckouts.v1';
 const MAX_RUNTIMES = 8;
 
 const projectsSchema = z.record(z.string(), z.object({ repositoryRoot: z.string().min(1), paths: z.array(z.string().min(1)) }));

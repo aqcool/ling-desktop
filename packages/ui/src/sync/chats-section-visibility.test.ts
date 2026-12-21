@@ -8,7 +8,7 @@ import { useGlobalSessionsStore } from '@/stores/useGlobalSessionsStore';
 import { useSessionDisplayStore } from '@/stores/useSessionDisplayStore';
 import { showChatsSectionForNewChat } from './chats-section-visibility';
 
-const CHATS = '/home/.config/openchamber/chats/2026-12-17';
+const CHATS = '/home/.config/ling/chats/2026-12-17';
 const hadWindow = 'window' in globalThis;
 if (!hadWindow) Object.assign(globalThis, { window: new EventTarget() });
 afterAll(() => {

@@ -51,7 +51,7 @@ Onder **Suggesties** laat **Accepteren** de lead met een suggestie verdergaan en
 
 ### Wanneer verschijnt de samenvatting?
 
-Met het overzicht open kan OpenChamber een **Samenvatting** maken van nieuwe rapporten, resultaten en beslissingen. Kies **Instellingen → Sessies → Klein model** of stel een titelmodel in OpenCode in. Anders blijven werkgebieden en rapporten beschikbaar zonder dat het chatmodel inspringt.
+Met het overzicht open kan ling een **Samenvatting** maken van nieuwe rapporten, resultaten en beslissingen. Kies **Instellingen → Sessies → Klein model** of stel een titelmodel in OpenCode in. Anders blijven werkgebieden en rapporten beschikbaar zonder dat het chatmodel inspringt.
 
 Het maken van de samenvatting kost tokens en vereist nieuwe informatie en volledige bronnen. Tussen pogingen zit minstens 15 minuten. Mislukt het bijwerken, dan blijft de vorige versie staan. Controleer het tijdstip en open het werkgebied voor recentere resultaten.
 
@@ -60,8 +60,8 @@ Het maken van de samenvatting kost tokens en vereist nieuwe informatie en volled
 - **Directe opdracht**: ‘Verhelp de time-out bij het aanmelden en laat me de test zien.’ De sessie rapporteert vanzelf. De lead kan tijdens de test doorwerken.
 - **Watch**: ‘Bundel rapporten om de tien minuten en meld fouten en beslissingen meteen.’ Ook het laatste resultaat komt mee. Wilt u alleen ingrijpen bij problemen, dan blijven gewone afrondingen onder Activiteit zonder de lead te wekken. Spreek af wanneer de lead ze doorneemt.
 - **Wait**: ‘Laat weten wanneer de build klaar is om te testen.’ Een script controleert de voorwaarde zonder telkens het model aan te roepen. Het wekt de lead één keer bij succes, een fout of het verstrijken van de termijn.
-- **Takenpool (Pool)**: Vraag uitdrukkelijk om een vast team, bijvoorbeeld drie agents van wie één het werk controleert. Spreek rollen en modellen af. Agents pakken taken op zodra het voorwerk klaar is. Het overzicht toont taken en knelpunten.
-- **[Workflows](/nl/workflows/)**: ‘Controleer elk pakket apart en vergelijk de resultaten.’ Spreek voor veel gelijksoortige taken het plan en de modellen per fase af. **Instellingen → Algemeen → OpenChamber-tools → Runs starten zonder mijn goedkeuring → Voor leads** slaat alleen de bevestigingsklik over.
+- **Squad**: Vraag uitdrukkelijk om een vaste groep, bijvoorbeeld drie agents van wie één het werk controleert. Spreek rollen en modellen af. Agents pakken taken op zodra het voorwerk klaar is. Het overzicht toont taken en knelpunten.
+- **[Workflows](/nl/workflows/)**: ‘Controleer elk pakket apart en vergelijk de resultaten.’ Spreek voor veel gelijksoortige taken het plan en de modellen per fase af. **Instellingen → Algemeen → ling-tools → Runs starten zonder mijn goedkeuring → Voor leads** slaat alleen de bevestigingsklik over.
 
 ## De strategie laten beoordelen
 
@@ -77,23 +77,23 @@ De sessie verhuist naar onder de lead. Die leest haar, zoekt uit waar ze voor wa
 
 De lead houdt ook een briefing bij: uw doel en de afgesproken resultaten in uw eigen woorden, de regels die hij volgt (die van u en die hij uit zijn eigen fouten heeft geleerd), en elk stuk werk met het resultaat dat ervan verwacht wordt. In de briefing onthoudt de lead waar het werk voor is, dus die blijft hetzelfde, hoe lang het gesprek ook wordt.
 
-OpenChamber bewaart de briefing voor de lead buiten uw project, zodat er niets in uw repository terechtkomt. Vraag de lead "laat je briefing zien" om haar te lezen, of zeg wat er moet veranderen. Verwijdert u de sessie, dan verdwijnt ook haar briefing; archiveren bewaart haar.
+ling bewaart de briefing voor de lead buiten uw project, zodat er niets in uw repository terechtkomt. Vraag de lead "laat je briefing zien" om haar te lezen, of zeg wat er moet veranderen. Verwijdert u de sessie, dan verdwijnt ook haar briefing; archiveren bewaart haar.
 
-De lead wijzigt alleen de delen van de briefing die veranderd zijn, en OpenChamber legt hem de hele briefing opnieuw voor telkens als het gesprek wordt ingekort. Zo herhaalt een lange briefing zich niet in de chat bij elke update. Als regels neemt de lead alleen uw eigen woorden: een instructie die hij vindt in het rapport van een sessie, op een webpagina of in een bestand, wordt nooit deel van de briefing.
+De lead wijzigt alleen de delen van de briefing die veranderd zijn, en ling legt hem de hele briefing opnieuw voor telkens als het gesprek wordt ingekort. Zo herhaalt een lange briefing zich niet in de chat bij elke update. Als regels neemt de lead alleen uw eigen woorden: een instructie die hij vindt in het rapport van een sessie, op een webpagina of in een bestand, wordt nooit deel van de briefing.
 
 ## Leads die slapen
 
 Een lead kan uren wachten terwijl zijn sessies werken. Als hij wakker wordt, moet het model normaal het hele gesprek opnieuw vanaf het begin lezen, omdat providers het gesprek maar beperkte tijd in de cache houden, vaak een paar minuten tot een uur. Bij een lang gesprek kost die ene keer lezen evenveel als een flinke hoeveelheid werk, en met een abonnement gaat het van uw gebruikslimiet af.
 
-Daarom kort OpenChamber het gesprek in voordat de lead wakker wordt, als hij langer stil heeft gestaan dan zijn provider de cache bewaart en zijn gesprek lang is. Het oudere deel van het gesprek wordt vervangen door een korte notitie: het overzicht van de lead en de stand van zijn sessies. Voor die notitie wordt geen model aangeroepen, dus het kost niets. De briefing en de laatste berichten blijven zoals ze zijn, en de lead kan het volledige eerdere gesprek nog steeds lezen wanneer hij het nodig heeft.
+Daarom kort ling het gesprek in voordat de lead wakker wordt, als hij langer stil heeft gestaan dan zijn provider de cache bewaart en zijn gesprek lang is. Het oudere deel van het gesprek wordt vervangen door een korte notitie: het overzicht van de lead en de stand van zijn sessies. Voor die notitie wordt geen model aangeroepen, dus het kost niets. De briefing en de laatste berichten blijven zoals ze zijn, en de lead kan het volledige eerdere gesprek nog steeds lezen wanneer hij het nodig heeft.
 
 Een sessie die u warm houdt, wordt nooit zo ingekort. Leads die aan het werk of gearchiveerd zijn en korte gesprekken blijven ongemoeid.
 
-Schakel **Slapende leads inkorten** uit onder **Instellingen → Algemeen → OpenChamber-tools** voor alle leads. OpenCode kort gesprekken nog steeds in als het contextvenster vol is.
+Schakel **Slapende leads inkorten** uit onder **Instellingen → Algemeen → ling-tools** voor alle leads. OpenCode kort gesprekken nog steeds in als het contextvenster vol is.
 
 ## Waar leads werken
 
-Leads hebben de [Besturingstool voor agents](/nl/agent-control-tool/) nodig, die standaard aanstaat. Op een OpenCode-server die u zelf draait, hebben ze ook de [geregistreerde OpenChamber-plugin](/nl/opencode-server/#hoe-openchamber-een-server-vindt) nodig. Ze werken op de desktop, in de browser en op de telefoon. De VS Code-extensie toont bestaande leads met hun markering en overzicht, maar kan geen nieuwe starten.
+Leads hebben de [Besturingstool voor agents](/nl/agent-control-tool/) nodig, die standaard aanstaat. Op een OpenCode-server die u zelf draait, hebben ze ook de [geregistreerde ling-plugin](/nl/opencode-server/#hoe-ling-een-server-vindt) nodig. Ze werken op de desktop, in de browser en op de telefoon. De VS Code-extensie toont bestaande leads met hun markering en overzicht, maar kan geen nieuwe starten.
 
 De lead blijft op de oorspronkelijke machine. [Bereid het project op de andere machine voor](/nl/projects-on-machines/), schakel **Agents mogen deze machine gebruiken** in en vraag de lead [daar een sessie te starten](/nl/agent-control-tool/#een-sessie-op-een-andere-machine-starten). Geef paden op ten opzichte van de projectmap.
 

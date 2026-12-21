@@ -153,7 +153,7 @@ function buildTunnelStartReplayCommand({
   tokenViaStdin,
   tokenFileProvided,
 }: TunnelReplayOptions) {
-  const parts = ['openchamber', 'tunnel', 'start'];
+  const parts = ['ling', 'tunnel', 'start'];
   if (Number.isFinite(port) && port > 0) {
     parts.push('--port', String(port));
   }
@@ -201,7 +201,7 @@ function buildTunnelStartReplayCommand({
 
 function buildTunnelProfileAddCommand({ provider, hostname }: { provider: string; hostname: string }) {
   const parts = [
-    'openchamber',
+    'ling',
     'tunnel',
     'profile',
     'add',

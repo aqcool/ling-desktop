@@ -1,4 +1,4 @@
-import type { SourceControlMutationTarget, SourceControlProjectRef } from '@openchamber/sdk';
+import type { SourceControlMutationTarget, SourceControlProjectRef } from '@ling/sdk';
 import { isRecord } from '../shared/guards.js';
 import type { JsonObject } from '../shared/json-values.js';
 import type { createGitLabClient } from './client.js';

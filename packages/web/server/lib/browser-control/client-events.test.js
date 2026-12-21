@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { createBrowserClientEvents } from './client-events.js';
 
-const client = (id, capable, broken = false) => ({ openchamberConnectionId: id, openchamberBrowserCapable: capable, broken });
+const client = (id, capable, broken = false) => ({ lingConnectionId: id, lingBrowserCapable: capable, broken });
 
 const setup = (...connected) => {
   const clients = new Set(connected);
@@ -11,7 +11,7 @@ const setup = (...connected) => {
     clients,
     writeEvent: (target, event) => {
       if (target.broken) throw new Error('stream closed');
-      written.push({ to: target.openchamberConnectionId, type: event.type, properties: event.properties });
+      written.push({ to: target.lingConnectionId, type: event.type, properties: event.properties });
     },
   });
   return { clients, written, events };
@@ -50,9 +50,9 @@ describe('browser control events to clients', () => {
     events.preferredClient.markActive('desktop');
     events.emitRequest(request('browser.open'));
 
-    expect(written.filter((entry) => entry.type === 'openchamber:browser-control-preferred'))
-      .toEqual([{ to: 'desktop', type: 'openchamber:browser-control-preferred', properties: { connectionId: 'desktop' } }]);
-    expect(written.filter((entry) => entry.type === 'openchamber:browser-control-request').map((entry) => entry.properties.preferredConnectionId))
+    expect(written.filter((entry) => entry.type === 'ling:browser-control-preferred'))
+      .toEqual([{ to: 'desktop', type: 'ling:browser-control-preferred', properties: { connectionId: 'desktop' } }]);
+    expect(written.filter((entry) => entry.type === 'ling:browser-control-request').map((entry) => entry.properties.preferredConnectionId))
       .toEqual(['desktop', 'desktop']);
   });
 });

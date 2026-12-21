@@ -13,7 +13,7 @@ import { createTunnelAuth } from '../tunnels/tunnel-auth.js';
 import { createUiAuth } from './ui-auth.js';
 import { createTerminalSocketUpgradeHandler } from '../terminal/socket-upgrade.js';
 import { createUpgradeAuthorizer } from '../upstreams/sockets.js';
-import { createLiveMembers } from '../openchamber-account/live-members.js';
+import { createLiveMembers } from '../ling-account/live-members.js';
 
 const dirs = [];
 afterEach(async () => {
@@ -21,7 +21,7 @@ afterEach(async () => {
 });
 
 const createStand = async ({ accountAccessHolds, accountAccessPending } = {}) => {
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-relay-auth-'));
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-relay-auth-'));
   dirs.push(dir);
   const clients = createRemoteClientAuthRuntime({ fsPromises: fs, path, crypto, storePath: path.join(dir, 'remote-clients.json'), accountAccessHolds, accountAccessPending });
   const uiAuth = createUiAuth({ password: '', clientAuthController: clients });

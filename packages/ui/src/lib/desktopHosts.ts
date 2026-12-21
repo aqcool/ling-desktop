@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { ConnectProof } from '@openchamber/account-core';
+import type { ConnectProof } from '@ling/account-core';
 import { machineRefusalOf, type AccountMachine, type MachineGrant, type MachineRefusal } from '@/lib/account/machines';
 import { hasDesktopInvoke, invokeDesktop } from '@/lib/desktop';
 import { createRelayTunnelClient, isRelayLimitReached } from '@/lib/relay/tunnel-client';

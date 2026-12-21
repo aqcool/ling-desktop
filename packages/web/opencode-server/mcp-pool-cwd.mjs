@@ -20,11 +20,11 @@ export const resolveManagedChatsRoot = ({
   platform = process.platform,
 } = {}) => {
   const pathApi = platform === 'win32' ? path.win32 : path.posix;
-  const explicit = env.OPENCHAMBER_CHATS_DIR?.trim();
+  const explicit = env.LING_CHATS_DIR?.trim();
   if (explicit) return pathApi.resolve(explicit);
-  const dataDir = env.OPENCHAMBER_DATA_DIR?.trim();
+  const dataDir = env.LING_DATA_DIR?.trim();
   if (dataDir) return pathApi.join(pathApi.resolve(dataDir), 'chats');
-  return pathApi.join(homeDir, '.config', 'openchamber', 'chats');
+  return pathApi.join(homeDir, '.config', 'ling', 'chats');
 };
 
 export const createChatMcpPoolHelpers = ({
@@ -60,6 +60,6 @@ export const createChatMcpCwdResolver = (options) => createChatMcpPoolHelpers(op
 
 export const installChatMcpPoolCwd = (options) => {
   const { isChatDirectory, resolveMcpCwd } = createChatMcpPoolHelpers(options);
-  globalThis.__openchamberIsChatDirectory = isChatDirectory;
-  globalThis.__openchamberMcpCwd = resolveMcpCwd;
+  globalThis.__lingIsChatDirectory = isChatDirectory;
+  globalThis.__lingMcpCwd = resolveMcpCwd;
 };

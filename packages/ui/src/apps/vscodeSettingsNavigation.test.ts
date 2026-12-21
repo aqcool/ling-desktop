@@ -32,7 +32,7 @@ describe('VS Code Settings navigation', () => {
     useProjectsStore.setState({ projects: [{ id: 'alpha', path: '/work/alpha' }, { id: 'beta', path: '/work/beta' }], activeProjectId: 'alpha' });
     useUIStore.setState({ isSettingsDialogOpen: false, settingsPage: 'mcp', settingsProjectPath: '/work/beta', settingsJumpRequest: { page: 'mcp', itemId: 'mcp.create' } });
     connect(async (command, input) => {
-      expect(command).toBe('openchamber.showSettings');
+      expect(command).toBe('ling.showSettings');
       requests.push(vscodeSettingsNavigationSchema.parse(input));
     });
     useUIStore.getState().setSettingsDialogOpen(true);

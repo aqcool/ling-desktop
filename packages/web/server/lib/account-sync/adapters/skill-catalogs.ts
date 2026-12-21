@@ -1,4 +1,4 @@
-import { logicalKey, logicalKeyComponents } from '@openchamber/account-core';
+import { logicalKey, logicalKeyComponents } from '@ling/account-core';
 import { z } from 'zod';
 
 import type { ApplyResult, ItemBody, SyncAdapter } from '../contracts.js';

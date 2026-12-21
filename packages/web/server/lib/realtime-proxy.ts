@@ -28,13 +28,13 @@ export interface RealtimeProxyOptions {
 const isHeaderString = (value: unknown): value is string => typeof value === 'string';
 const isHeaderRecord = (value: unknown): value is Record<string, unknown> => !!value && typeof value === 'object';
 
-const PROXY_SSE_PATH = '/api/openchamber/realtime-proxy/sse';
-const PROXY_WS_PATH = '/api/openchamber/realtime-proxy/ws';
+const PROXY_SSE_PATH = '/api/ling/realtime-proxy/sse';
+const PROXY_WS_PATH = '/api/ling/realtime-proxy/ws';
 
 const isAllowedSsePath = (pathname: string) => {
   return pathname === '/api/event'
     || pathname === '/api/global/event'
-    || pathname === '/api/openchamber/events'
+    || pathname === '/api/ling/events'
     || pathname === '/api/notifications/stream';
 };
 

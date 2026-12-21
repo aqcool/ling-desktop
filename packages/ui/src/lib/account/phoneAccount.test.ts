@@ -5,7 +5,7 @@ const secureWrites: string[] = [];
 const listenerTypes: string[] = [];
 
 const storage = new Map<string, string>();
-const localStorage = { getItem: (key: string) => { if (key.includes('openchamber-account')) secureReads.push(key); return storage.get(key) ?? null; }, setItem: (key: string, value: string) => { if (key.includes('openchamber-account')) secureWrites.push(key); storage.set(key, value); }, removeItem: (key: string) => { storage.delete(key); }, clear: () => storage.clear() };
+const localStorage = { getItem: (key: string) => { if (key.includes('ling-account')) secureReads.push(key); return storage.get(key) ?? null; }, setItem: (key: string, value: string) => { if (key.includes('ling-account')) secureWrites.push(key); storage.set(key, value); }, removeItem: (key: string) => { storage.delete(key); }, clear: () => storage.clear() };
 Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: localStorage });
 Object.defineProperty(globalThis, 'window', { configurable: true, value: Object.assign(new EventTarget(), { localStorage, location: { protocol: 'capacitor:', href: 'capacitor://localhost/', origin: 'capacitor://localhost' }, setTimeout, clearTimeout, setInterval, clearInterval }) });
 Object.defineProperty(globalThis, 'document', { configurable: true, value: {
@@ -40,7 +40,7 @@ describe('phone accounts switched off', () => {
     expect(await off.avatar('acc_1')).toBeNull();
     expect(secureReads).toEqual([]);
     expect(secureWrites).toEqual([]);
-    expect(storage.has('openchamber.account.installed')).toBe(false);
+    expect(storage.has('ling.account.installed')).toBe(false);
   });
 
   test('start no foreground check and no revalidation timer', () => {

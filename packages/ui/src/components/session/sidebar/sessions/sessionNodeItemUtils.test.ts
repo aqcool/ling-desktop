@@ -73,7 +73,7 @@ describe('selectBlockingBadgeSessionScopes', () => {
   test('an expanded row still counts the workflow agents under it, which have no rows', () => {
     const agentChild = withDirectory({ session: session('agent-child', 'Agent child'), children: [], worktree: null }, '/repo');
     const agent = withDirectory({
-      session: { ...session('agent', 'Agent'), metadata: { openchamber: { kind: 'workflow-agent' } } },
+      session: { ...session('agent', 'Agent'), metadata: { ling: { kind: 'workflow-agent' } } },
       children: [agentChild],
       worktree: null,
     }, '/repo');
@@ -88,7 +88,7 @@ describe('selectBlockingBadgeSessionScopes', () => {
   test('an expanded row counts the hidden subagents under it and leaves listed children to report themselves', () => {
     const subagent = withDirectory({ session: { ...session('sub', 'Sub'), parentID: 'root' }, children: [], worktree: null }, '/repo');
     const review = withDirectory({
-      session: { ...session('review', 'Review'), metadata: { openchamber: { kind: 'review', originalSessionID: 'root' } } },
+      session: { ...session('review', 'Review'), metadata: { ling: { kind: 'review', originalSessionID: 'root' } } },
       children: [],
       worktree: null,
     }, '/repo');
@@ -246,7 +246,7 @@ describe('canShowSessionWorktreeMenu', () => {
       isSubtaskSession: false,
       archivedBucket: false,
       isVSCode: false,
-      sessionDirectory: '/home/test/.config/openchamber/chats/2026-08-25/session-1',
+      sessionDirectory: '/home/test/.config/ling/chats/2026-08-25/session-1',
     })).toBe(false);
 
     expect(canShowSessionWorktreeMenu({

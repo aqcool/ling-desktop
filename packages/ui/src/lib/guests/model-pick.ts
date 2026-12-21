@@ -1,4 +1,4 @@
-import { HostRequestError, type GuestModelRef } from '@openchamber/sdk';
+import { HostRequestError, type GuestModelRef } from '@ling/sdk';
 import { create } from 'zustand';
 
 import { selectCatalogLoadedForDirectory, useConfigStore } from '@/stores/useConfigStore';

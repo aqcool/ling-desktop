@@ -261,7 +261,7 @@ describe('createParsedStatus', () => {
         expect(english(statusOf([tool('1', 'shell'), tool('2', 'read')]).status)).toBe('reading a file');
     });
 
-    describe('OpenChamber tools', () => {
+    describe('Ling tools', () => {
         const call = (name: string, input: ToolInput, status: 'running' | 'pending' = 'running'): Part => ({
             id: '1',
             sessionID: 'ses_1',
@@ -284,28 +284,28 @@ describe('createParsedStatus', () => {
         });
 
         test('say what the action does instead of the tool name', () => {
-            expect(english(statusOf([call('openchamber_web', { action: 'browser.snapshot', parameters: {} })]).status)).toBe('reading a page');
-            expect(english(statusOf([call('openchamber_memory', { action: 'memory.save', parameters: { title: 'x' } })]).status)).toBe('saving to memory');
-            expect(english(statusOf([call('openchamber', { action: 'session.create' })]).status)).toBe('starting a session');
-            expect(english(statusOf([call('openchamber_notify', { title: 'Done' })]).status)).toBe('sending a notification');
-            expect(english(statusOf([call('openchamber_usage', { action: 'usage.read', parameters: {} })]).status)).toBe('checking usage limits');
+            expect(english(statusOf([call('ling_web', { action: 'browser.snapshot', parameters: {} })]).status)).toBe('reading a page');
+            expect(english(statusOf([call('ling_memory', { action: 'memory.save', parameters: { title: 'x' } })]).status)).toBe('saving to memory');
+            expect(english(statusOf([call('ling', { action: 'session.create' })]).status)).toBe('starting a session');
+            expect(english(statusOf([call('ling_notify', { title: 'Done' })]).status)).toBe('sending a notification');
+            expect(english(statusOf([call('ling_usage', { action: 'usage.read', parameters: {} })]).status)).toBe('checking usage limits');
         });
 
         test('fall back to the tool phrase for an action without its own', () => {
-            expect(english(statusOf([call('openchamber_web', { action: 'browser.click' })]).status)).toBe('using the browser');
-            expect(english(statusOf([call('openchamber_knowledge', {})]).status)).toBe('checking project knowledge');
+            expect(english(statusOf([call('ling_web', { action: 'browser.click' })]).status)).toBe('using the browser');
+            expect(english(statusOf([call('ling_knowledge', {})]).status)).toBe('checking project knowledge');
         });
 
         test('a page that waits for the answer says so once it shows', () => {
             const input = { action: 'render.page', parameters: { html: '<p>a</p>', awaitAnswer: true } };
-            expect(english(statusOf([call('openchamber_render', input, 'pending')]).status)).toBe('drawing a page');
-            expect(english(statusOf([call('openchamber_render', input)]).status)).toBe('waiting for your answer');
+            expect(english(statusOf([call('ling_render', input, 'pending')]).status)).toBe('drawing a page');
+            expect(english(statusOf([call('ling_render', input)]).status)).toBe('waiting for your answer');
         });
 
         test('read the same from inside a Code Mode script', () => {
             expect(english(statusOf([script([
-                { tool: 'openchamber_web', status: 'completed', input: { action: 'browser.open' } },
-                { tool: 'openchamber_memory', status: 'running', input: { action: 'memory.read' } },
+                { tool: 'ling_web', status: 'completed', input: { action: 'browser.open' } },
+                { tool: 'ling_memory', status: 'running', input: { action: 'memory.read' } },
             ])]).status)).toBe('checking memory');
         });
     });
@@ -344,7 +344,7 @@ describe('createParsedStatus', () => {
 
         test('a secret run waits on the user only while its card waits, then runs its command', () => {
             const run: Part = {
-                id: '1', sessionID: 'ses_1', messageID: 'msg_1', type: 'tool', callID: 'call_1', tool: 'openchamber_secret',
+                id: '1', sessionID: 'ses_1', messageID: 'msg_1', type: 'tool', callID: 'call_1', tool: 'ling_secret',
                 state: { status: 'running', input: { action: 'secret.run', parameters: { program: 'sh' } }, time: { start: 1 } },
             };
             const statusWhile = (waiting: string[]) => english(createParsedStatus([run], 'ses_1:msg_1', [], new Set(waiting)).status);

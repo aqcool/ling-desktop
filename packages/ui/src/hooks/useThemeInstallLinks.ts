@@ -3,7 +3,7 @@ import React from 'react';
 import { takePendingDesktopThemeInstalls } from '@/lib/desktopInstallLinks';
 import { requestThemeInstall } from '@/lib/theme/themeInstallRequest';
 
-const LINK_EVENT = 'openchamber:install-theme';
+const LINK_EVENT = 'ling:install-theme';
 
 export const useThemeInstallLinks = (): void => {
   React.useEffect(() => {

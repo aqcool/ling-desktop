@@ -2,13 +2,13 @@ import { describe, expect, test } from 'bun:test';
 import http from 'node:http';
 
 import { serviceHostCallSchema } from './service-host-schemas.ts';
-import { SERVICE_HOST_PATH, createServiceHost, isOpenChamberLocale } from './service-host.ts';
+import { SERVICE_HOST_PATH, createServiceHost, isLingLocale } from './service-host.ts';
 
-describe('isOpenChamberLocale', () => {
+describe('isLingLocale', () => {
   test('takes language tags and refuses anything that could not be one', () => {
-    for (const valid of ['en', 'es', 'pt-BR', 'zh-CN', 'zh-TW', 'uk']) expect(isOpenChamberLocale(valid), valid).toBe(true);
+    for (const valid of ['en', 'es', 'pt-BR', 'zh-CN', 'zh-TW', 'uk']) expect(isLingLocale(valid), valid).toBe(true);
     for (const invalid of ['', ' en', 'en\r\nX-Injected: 1', '123', 'a', 'en_US', 'en-a', 'en-12', 'x-private', 'a'.repeat(40), 42, null, undefined]) {
-      expect(isOpenChamberLocale(invalid), String(invalid)).toBe(false);
+      expect(isLingLocale(invalid), String(invalid)).toBe(false);
     }
   });
 });

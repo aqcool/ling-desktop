@@ -5,9 +5,9 @@ description: Includi nella tua estensione un plugin OpenCode che registra un pro
 
 # Aggiungere un provider di modelli
 
-Un'estensione può aggiungere un provider di modelli che OpenChamber non include. Il suo plugin OpenCode registra il provider e i suoi modelli, un'integrazione con un metodo di accesso e, dopo che un account ha effettuato l'accesso, una connessione. A quel punto Impostazioni → Provider mostra lo stato e i modelli del provider, e i modelli compaiono nel selettore dei modelli.
+Un'estensione può aggiungere un provider di modelli che ling non include. Il suo plugin OpenCode registra il provider e i suoi modelli, un'integrazione con un metodo di accesso e, dopo che un account ha effettuato l'accesso, una connessione. A quel punto Impostazioni → Provider mostra lo stato e i modelli del provider, e i modelli compaiono nel selettore dei modelli.
 
-L'esempio è stato eseguito su OpenChamber 2.8.2 con OpenCode 2.4.3.
+L'esempio è stato eseguito su ling 2.8.2 con OpenCode 2.4.3.
 
 ## Prima di iniziare
 
@@ -23,9 +23,9 @@ L'esempio è stato eseguito su OpenChamber 2.8.2 con OpenCode 2.4.3.
   "name": "@acme/acme-cloud",
   "version": "1.0.0",
   "type": "module",
-  "openchamber": {
+  "ling": {
     "apiVersion": 1,
-    "engines": { "openchamber": ">=2.8.2" },
+    "engines": { "ling": ">=2.8.2" },
     "contributes": {
       "panel": { "id": "acme-cloud", "name": "Acme Cloud", "icon": "cloud" },
       "opencodePlugin": "plugin",
@@ -174,7 +174,7 @@ Una schermata del provider già aperta mostra subito i nuovi modelli.
 
 ## L'integrazione e il suo metodo di accesso
 
-`ctx.integration.transform` crea l'integrazione, cioè l'accesso del provider. OpenChamber abbina i due tramite l'ID, quindi l'integrazione usa l'ID del provider. Il primo account prende come etichetta il nome dell'integrazione, quelli successivi ricevono un'etichetta predefinita diversa.
+`ctx.integration.transform` crea l'integrazione, cioè l'accesso del provider. ling abbina i due tramite l'ID, quindi l'integrazione usa l'ID del provider. Il primo account prende come etichetta il nome dell'integrazione, quelli successivi ricevono un'etichetta predefinita diversa.
 
 Il tipo di un metodo è `key`, `oauth`, `command`, `env` o `external`. Usa `external` quando le credenziali stanno fuori da OpenCode, per esempio nel login di una CLI. Per questo tipo OpenCode salva `{ type: "external", methodID }`, più le risposte come metadati se il metodo ha un `form`, quindi non chiedere segreti in un form.
 
@@ -214,7 +214,7 @@ if (connection) {
 }
 ```
 
-Al riavvio OpenCode scarta la segnalazione e mantiene la connessione, quindi segnalala di nuovo se il tuo plugin trova l'account ancora senza accesso. In OpenChamber 2.8.2 una schermata Provider già aperta mantiene lo stato precedente, impostato o cancellato, finché l'utente non riapre Provider.
+Al riavvio OpenCode scarta la segnalazione e mantiene la connessione, quindi segnalala di nuovo se il tuo plugin trova l'account ancora senza accesso. In ling 2.8.2 una schermata Provider già aperta mantiene lo stato precedente, impostato o cancellato, finché l'utente non riapre Provider.
 
 ## Cosa mostra la scheda
 

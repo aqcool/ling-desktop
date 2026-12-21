@@ -187,7 +187,7 @@ describe('what a space\'s model picker offers', () => {
       { kind: 'login', id: 'openai', provider: 'openai', method: 'chatgpt-token-sharing', url: 'http://gatekeeper:8080/model/openai' },
       { kind: 'custom', id: 'ollama', provider: 'ollama', url: 'http://gatekeeper:8080/model/ollama' },
     ] }));
-    expect(allowed('anthropic', 'openai', 'ollama', 'azure', 'groq', 'opencode', 'openchamber')).toEqual(['anthropic', 'openai', 'ollama']);
+    expect(allowed('anthropic', 'openai', 'ollama', 'azure', 'groq', 'opencode', 'ling')).toEqual(['anthropic', 'openai', 'ollama']);
     expect(offer()?.give).toBe('now');
   });
 
@@ -224,9 +224,9 @@ describe('what a space\'s model picker offers', () => {
 
   test('the send check agrees on Auto and on an unreadable record', () => {
     listed(running({ grants: [] }));
-    expect(spaceModelRefusal(session, 'openchamber')).toEqual({ spaceId: ID, providerId: 'openchamber', reason: 'not_granted' });
+    expect(spaceModelRefusal(session, 'ling')).toEqual({ spaceId: ID, providerId: 'ling', reason: 'not_granted' });
     listed(running({ grants: [], network: null }));
-    expect(spaceModelRefusal(session, 'openchamber')).toBeNull();
+    expect(spaceModelRefusal(session, 'ling')).toBeNull();
     expect(spaceModelRefusal(session, 'openai')).toBeNull();
   });
 

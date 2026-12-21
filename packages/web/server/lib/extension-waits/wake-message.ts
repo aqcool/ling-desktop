@@ -1,5 +1,5 @@
 import type { z } from 'zod';
-import type { waitArgsSchema } from '@openchamber/sdk/schemas';
+import type { waitArgsSchema } from '@ling/sdk/schemas';
 
 import { escapeAttribute } from '../dispatch-results/runtime.js';
 
@@ -24,7 +24,7 @@ export interface WakingWait extends WaitSubject {
 
 export type WaitArgs = z.output<ReturnType<typeof waitArgsSchema>>;
 
-export const EXTENSION_WAIT_SOURCE = 'openchamber-wait';
+export const EXTENSION_WAIT_SOURCE = 'ling-wait';
 
 const cleanText = (text: string) => text.replace(/[<>]/g, '').trim();
 const escapeText = (text: string) => text.trim().replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -53,7 +53,7 @@ export const buildWakeMessage = (wait: WakingWait, source: string, builtIn: stri
     ];
   const firstLine = (summary.split('\n')[0] ?? '').slice(0, 160);
   return {
-    text: `<openchamber-wait source="${escapeAttribute(source)}" wait="${escapeAttribute(wait.id)}" outcome="${wait.wake.outcome}">\n${lines.join('\n')}\n</openchamber-wait>`,
+    text: `<ling-wait source="${escapeAttribute(source)}" wait="${escapeAttribute(wait.id)}" outcome="${wait.wake.outcome}">\n${lines.join('\n')}\n</ling-wait>`,
     description: fired ? `${subject}: ${firstLine}` : `${subject} ended: ${firstLine}`,
     metadata: {
       source: EXTENSION_WAIT_SOURCE,

@@ -356,7 +356,7 @@ async function fetchAgentResource<T>(
       },
     );
     if (!response.ok) return null;
-    // SAFETY: `/api/config/agents/:name/{config,permissions}` is OpenChamber's
+    // SAFETY: `/api/config/agents/:name/{config,permissions}` is Ling's
     // own route; it normalizes every entry through `config-v2.js` before
     // answering, so the payload is already in the canonical v2 shape.
     return (await response.json()) as T;

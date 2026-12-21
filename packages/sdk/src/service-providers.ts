@@ -494,25 +494,25 @@ const postOutbound = async (
       signal: AbortSignal.timeout(timeoutMs + 5_000),
     });
   } catch (error) {
-    throw fail(`OpenChamber did not answer: ${error instanceof Error ? error.message : String(error)}`, 'HOST_UNAVAILABLE', 0);
+    throw fail(`ling did not answer: ${error instanceof Error ? error.message : String(error)}`, 'HOST_UNAVAILABLE', 0);
   }
   let answer: OutboundAnswer;
   try {
     answer = Object(await response.json());
   } catch {
-    throw fail('OpenChamber answered with something other than JSON', 'HOST_UNAVAILABLE', response.status);
+    throw fail('ling answered with something other than JSON', 'HOST_UNAVAILABLE', response.status);
   }
   if (!response.ok) {
     const message = answer.error?.message;
     const code = answer.error?.code;
     throw fail(
-      String(message) === message && message.length > 0 ? message : `OpenChamber refused the request (${response.status})`,
+      String(message) === message && message.length > 0 ? message : `ling refused the request (${response.status})`,
       String(code) === code && code.length > 0 ? code : 'OUTBOUND_REFUSED',
       response.status,
     );
   }
   if (!Number.isSafeInteger(answer.status) || String(answer.body) !== answer.body) {
-    throw fail('OpenChamber relayed a malformed answer', 'HOST_UNAVAILABLE', response.status);
+    throw fail('ling relayed a malformed answer', 'HOST_UNAVAILABLE', response.status);
   }
   const headers: SourceControlOutboundResponse['headers'] = {};
   for (const [name, text] of Object.entries(Object(answer.headers ?? {}))) {
@@ -860,6 +860,6 @@ export const readQuotaProviderRequest = (body: string): QuotaProviderRequest | n
   const { credentials } = input;
   if (Object(credentials) !== credentials || credentials === null || Array.isArray(credentials)) return null;
   if (Object.values(Object(credentials)).some((credential) => Object(credential) !== credential || credential === null || Array.isArray(credential))) return null;
-  // SAFETY: `credentials` is a plain object of plain objects parsed from JSON, built by OpenChamber from OpenCode's store.
+  // SAFETY: `credentials` is a plain object of plain objects parsed from JSON, built by Ling from OpenCode's store.
   return { v: QUOTA_PROVIDER_WIRE_VERSION, requestId, method, provider, input: { credentials: credentials as Record<string, QuotaProviderCredential> } };
 };

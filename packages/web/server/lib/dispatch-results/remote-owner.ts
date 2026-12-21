@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { childOwnerOf } from '../session-lineage.js';
 import type { OutboxEntry } from '../node-self/outbox.js';
-import type { SessionMetadata } from '../openchamber-sessions/session-metadata-store.js';
+import type { SessionMetadata } from '../ling-sessions/session-metadata-store.js';
 import { buildDispatchResultMessage, createMessageId } from './message.js';
 import type { DispatchResultMessage } from './message.js';
 import { combinedOutcome, DELETED_OUTCOME } from './result-text.js';

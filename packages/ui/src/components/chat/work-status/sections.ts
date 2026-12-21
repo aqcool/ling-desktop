@@ -10,6 +10,7 @@ export const WORK_STATUS_SECTION_IDS = [
   'telemetry',
   'subagents',
   'tasks',
+  'toolCalls',
   'workflows',
   'mcp',
   'openDecisions',
@@ -24,7 +25,8 @@ export const WORK_STATUS_SECTION_LABEL_KEYS = {
   usage: 'chat.workStatus.section.usage',
   telemetry: 'chat.workStatus.section.telemetry',
   subagents: 'chat.workStatus.section.subagents',
-  tasks: 'chat.workStatus.section.tasks',
+  tasks: 'activityVisuals.tasks',
+  toolCalls: 'contextSidebar.breakdown.toolCalls',
   workflows: 'chat.workStatus.section.workflows',
   mcp: 'chat.workStatus.section.mcp',
   openDecisions: 'chat.workStatus.section.openDecisions',
@@ -57,12 +59,12 @@ const DEFAULT_ORDER_WITH_CONTEXT_SOURCES_LAST: readonly WorkStatusPanelSectionId
 ];
 
 const isDefaultOrderWithContextSourcesLast = (order: readonly WorkStatusPanelSectionId[]): boolean => {
-  const placed = order.filter((id) => id !== 'telemetry' && id !== 'workflows' && id !== 'tasks' && id !== 'openDecisions');
+  const placed = order.filter((id) => id !== 'telemetry' && id !== 'workflows' && id !== 'tasks' && id !== 'toolCalls' && id !== 'openDecisions');
   return placed.length === DEFAULT_ORDER_WITH_CONTEXT_SOURCES_LAST.length
     && placed.every((id, index) => id === DEFAULT_ORDER_WITH_CONTEXT_SOURCES_LAST[index]);
 };
 
-const PLACED_AFTER = new Map<WorkStatusSectionId, WorkStatusSectionId>([['tasks', 'subagents'], ['openDecisions', 'mcp']]);
+const PLACED_AFTER = new Map<WorkStatusSectionId, WorkStatusSectionId>([['tasks', 'subagents'], ['toolCalls', 'tasks'], ['openDecisions', 'mcp']]);
 
 export const sanitizeWorkStatusSectionOrder = (
   value: readonly string[] | null | undefined,

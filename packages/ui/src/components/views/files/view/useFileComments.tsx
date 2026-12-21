@@ -91,7 +91,7 @@ export function useFileComments({ draft, editor, fileDocument, tabs, isMobile, v
     reset();
     setDraftContent('');
     setIsSaving(false);
-  }, [selectedFile?.path, reset]);
+  }, [selectedFile?.path, reset, pendingPathMoveRef, setDraftContent, setIsSaving]);
 
   React.useEffect(() => {
     setCommentSelection(lineSelection);
@@ -138,7 +138,7 @@ export function useFileComments({ draft, editor, fileDocument, tabs, isMobile, v
     if (domSelection && !domSelection.isCollapsed && domSelection.anchorNode && view.contentDOM.contains(domSelection.anchorNode)) {
       domSelection.removeAllRanges();
     }
-  }, [isMobile, lineSelection]);
+  }, [isMobile, lineSelection, editorViewRef]);
 
   const handleSaveComment = React.useCallback((text: string, range?: { start: number; end: number }) => {
     const finalRange = range ?? lineSelection ?? undefined;

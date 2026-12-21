@@ -4,8 +4,8 @@ import http from 'node:http';
 import {
   GUEST_OPENCODE_PLUGIN_OPTIONS_BYTES_MAX,
   GUEST_OPENCODE_PLUGIN_OPTIONS_MAX,
-  OPENCHAMBER_SDK_API_VERSION,
-  OPENCHAMBER_SDK_CHANNEL,
+  LING_SDK_API_VERSION,
+  LING_SDK_CHANNEL,
   SERVICE_HOST_PATH,
   connectHost,
   createServiceHost,
@@ -219,7 +219,7 @@ describe('frame host client OpenCode plugin options', () => {
     await expect(host.getOpenCodePluginOptions?.()).rejects.toMatchObject({ code: 'UNSUPPORTED' });
 
     frame.dispatch(new MessageEvent('message', {
-      data: { channel: OPENCHAMBER_SDK_CHANNEL, v: OPENCHAMBER_SDK_API_VERSION, type: 'ready', payload: readyContext() },
+      data: { channel: LING_SDK_CHANNEL, v: LING_SDK_API_VERSION, type: 'ready', payload: readyContext() },
     }));
 
     const getPromise = host.getOpenCodePluginOptions?.();
@@ -229,8 +229,8 @@ describe('frame host client OpenCode plugin options', () => {
     expect(parseGuestMessage(getCall)).not.toBeNull();
 
     const getReply = parseHostMessage({
-      channel: OPENCHAMBER_SDK_CHANNEL,
-      v: OPENCHAMBER_SDK_API_VERSION,
+      channel: LING_SDK_CHANNEL,
+      v: LING_SDK_API_VERSION,
       type: 'result',
       id: getCall.id,
       ok: true,
@@ -252,8 +252,8 @@ describe('frame host client OpenCode plugin options', () => {
     expect(parseGuestMessage(setCall)).not.toBeNull();
 
     const setReply = parseHostMessage({
-      channel: OPENCHAMBER_SDK_CHANNEL,
-      v: OPENCHAMBER_SDK_API_VERSION,
+      channel: LING_SDK_CHANNEL,
+      v: LING_SDK_API_VERSION,
       type: 'result',
       id: setCall.id,
       ok: true,
@@ -266,8 +266,8 @@ describe('frame host client OpenCode plugin options', () => {
     const pushed: unknown[] = [];
     const stop = host.onOpenCodePluginOptions?.((snapshot) => pushed.push(snapshot));
     const pushMessage = parseHostMessage({
-      channel: OPENCHAMBER_SDK_CHANNEL,
-      v: OPENCHAMBER_SDK_API_VERSION,
+      channel: LING_SDK_CHANNEL,
+      v: LING_SDK_API_VERSION,
       type: 'opencode-plugin-options',
       payload: { options: { tone: 'concise' }, secretsSet: [] },
     });

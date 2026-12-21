@@ -8,7 +8,7 @@ import { toast } from '@/components/ui';
 import type { AccountSummary } from '@/lib/account/status';
 import { StorageRequestError } from '@/lib/account/storage';
 import { useI18n } from '@/lib/i18n';
-import { accountActions } from '@/stores/useOpenChamberAccountStore';
+import { accountActions } from '@/stores/useLingAccountStore';
 import { useAccountStorage, useAccountStorageDraft } from '@/hooks/useAccountStorage';
 import { failureText, useEnrolmentFlows } from '@/hooks/useEnrolmentFlows';
 import { kindLabel } from '@/lib/account/syncKinds';

@@ -2,14 +2,14 @@ import {
   SECRET_REQUEST_MAX_LABEL_LENGTH,
   SECRET_REQUEST_MAX_PLACEHOLDER_LENGTH,
   SECRET_REQUEST_MAX_REASON_LENGTH,
-} from '../openchamber-control/secret-request.js';
+} from '../ling-control/secret-request.js';
 import {
   SECRET_RUN_DEFAULT_TIMEOUT_MS,
   SECRET_RUN_MAX_INPUTS,
   SECRET_RUN_MAX_LABEL_LENGTH,
   SECRET_RUN_MAX_PLACEHOLDER_LENGTH,
   SECRET_RUN_MAX_TIMEOUT_MS,
-} from '../openchamber-control/secret-run.js';
+} from '../ling-control/secret-run.js';
 
 export const SECRET_PARAMETER_PROPERTIES = {
   program: { type: 'string', description: 'secret.run: the executable, by name on PATH or absolute path. No shell: for a script use "sh" (or "bash") with args ["-c", "<script>"]' },

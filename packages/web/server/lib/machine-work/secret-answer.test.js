@@ -12,8 +12,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createEnvironmentStore } from '../environment/store.js';
 import { createMachineFileSeal, openMachineFilePayload } from '../node-self/file-seal.js';
 import { NODE_SECRET_ANSWER_CAPABILITY } from '../node-self/status.js';
-import { createSavedSecrets, createSecretFiles, createSecretRequests } from '../openchamber-control/secret-request.js';
-import { createSecretLeases } from '../openchamber-control/secret-run.js';
+import { createSavedSecrets, createSecretFiles, createSecretRequests } from '../ling-control/secret-request.js';
+import { createSecretLeases } from '../ling-control/secret-run.js';
 import { exportPublicKeyJwk, generateEcdhKeyPair } from '../relay/e2ee.js';
 import { consumeRelayProof, relayProofHeaders } from '../relay/provenance.js';
 import { deriveServerId } from '../relay/signing-key.js';
@@ -95,11 +95,11 @@ describe('a secret card answered from the hub', () => {
     const pending = stand.requests.run(printToken, { sessionId: 'ses_1', callId: 'call_1', directory: stand.directory, authorized: true });
     await stand.waitForCard();
 
-    const fields = await request(stand.hub).get(`/api/openchamber/nodes/${NODE}/secret/fields`).query({ sessionId: 'ses_1', callId: 'call_1' });
+    const fields = await request(stand.hub).get(`/api/ling/nodes/${NODE}/secret/fields`).query({ sessionId: 'ses_1', callId: 'call_1' });
     expect(fields.status).toBe(200);
     expect(fields.body.card).toMatchObject({ fields: ['API_TOKEN'], saved: [], canSave: true, canSaveGlobally: true });
 
-    const answer = await request(stand.hub).post(`/api/openchamber/nodes/${NODE}/secret/answer`)
+    const answer = await request(stand.hub).post(`/api/ling/nodes/${NODE}/secret/answer`)
       .send({ sessionId: 'ses_1', callId: 'call_1', values: { API_TOKEN: FAKE_TOKEN }, remember: [], save: ['API_TOKEN'], saveGlobally: [], saved: [] });
     expect(answer.status).toBe(200);
     const result = await pending;
@@ -111,17 +111,17 @@ describe('a secret card answered from the hub', () => {
 
     const second = stand.requests.run(printToken, { sessionId: 'ses_2', callId: 'call_1', directory: stand.directory, authorized: true });
     await stand.waitForCard();
-    const forgotten = await request(stand.hub).post(`/api/openchamber/nodes/${NODE}/secret/forget-saved`).send({ sessionId: 'ses_2', callId: 'call_1', env: 'API_TOKEN' });
+    const forgotten = await request(stand.hub).post(`/api/ling/nodes/${NODE}/secret/forget-saved`).send({ sessionId: 'ses_2', callId: 'call_1', env: 'API_TOKEN' });
     expect(forgotten.status).toBe(200);
     expect(forgotten.body).toMatchObject({ fields: ['API_TOKEN'], saved: [] });
     expect(stand.store.projectSecrets('path_app')).toEqual({});
-    await request(stand.hub).post(`/api/openchamber/nodes/${NODE}/secret/answer`).send({ sessionId: 'ses_2', callId: 'call_1', declined: true }).expect(200);
+    await request(stand.hub).post(`/api/ling/nodes/${NODE}/secret/answer`).send({ sessionId: 'ses_2', callId: 'call_1', declined: true }).expect(200);
     await expect(second).resolves.toMatchObject({ answer: { status: 'declined' } });
   });
 
   it('lists a secret.request only while it waits, so a window that missed the answer stops asking', async () => {
     const stand = await createStand();
-    const read = () => request(stand.hub).get(`/api/openchamber/nodes/${NODE}/secret/fields`).query({ sessionId: 'ses_1', callId: 'call_1' });
+    const read = () => request(stand.hub).get(`/api/ling/nodes/${NODE}/secret/fields`).query({ sessionId: 'ses_1', callId: 'call_1' });
     const before = await read();
     expect([before.status, before.body.code]).toEqual([404, 'not_waiting']);
 
@@ -141,7 +141,7 @@ describe('a secret card answered from the hub', () => {
     const stand = await createStand();
     const pending = stand.requests.run(printToken, { sessionId: 'ses_1', callId: 'call_1', directory: stand.directory, authorized: true });
     await stand.waitForCard();
-    await request(stand.hub).post(`/api/openchamber/nodes/${NODE}/secret/answer`)
+    await request(stand.hub).post(`/api/ling/nodes/${NODE}/secret/answer`)
       .send({ sessionId: 'ses_1', callId: 'call_1', values: { API_TOKEN: FAKE_TOKEN }, remember: [], save: [], saveGlobally: ['API_TOKEN'], saved: [] })
       .expect(200);
     expect((await pending).saved).toEqual(['API_TOKEN']);
@@ -155,7 +155,7 @@ describe('a secret card answered from the hub', () => {
     await stand.waitForCard();
     const seal = await createMachineFileSeal(stand.identity.serverId, stand.identity.hostEncPubJwk);
     const { sealed } = await seal({ values: { API_TOKEN: FAKE_TOKEN } }, secretAnswerPurpose('ses_1', 'call_1'));
-    const answer = await request(stand.machine).post('/api/openchamber/node/secret/answer').set(HUB_HEADER, '1').send({ sessionId: 'ses_1', callId: 'call_2', sealed });
+    const answer = await request(stand.machine).post('/api/ling/node/secret/answer').set(HUB_HEADER, '1').send({ sessionId: 'ses_1', callId: 'call_2', sealed });
     expect(answer.status).toBe(400);
     expect(answer.body.code).toBe('invalid_sealed_answer');
     expect(stand.requests.fields({ sessionId: 'ses_1', callId: 'call_2' }).fields).toEqual(['API_TOKEN']);
@@ -163,19 +163,19 @@ describe('a secret card answered from the hub', () => {
 
   it('refuses a caller that is not a hub on the machine', async () => {
     const stand = await createStand();
-    const fields = await request(stand.machine).get('/api/openchamber/node/secret/fields').query({ sessionId: 'ses_1', callId: 'call_1' });
-    const answer = await request(stand.machine).post('/api/openchamber/node/secret/answer').send({ sessionId: 'ses_1', callId: 'call_1', sealed: 'x' });
-    const forget = await request(stand.machine).post('/api/openchamber/node/secret/forget-saved').send({ sessionId: 'ses_1', callId: 'call_1', env: 'API_TOKEN' });
+    const fields = await request(stand.machine).get('/api/ling/node/secret/fields').query({ sessionId: 'ses_1', callId: 'call_1' });
+    const answer = await request(stand.machine).post('/api/ling/node/secret/answer').send({ sessionId: 'ses_1', callId: 'call_1', sealed: 'x' });
+    const forget = await request(stand.machine).post('/api/ling/node/secret/forget-saved').send({ sessionId: 'ses_1', callId: 'call_1', env: 'API_TOKEN' });
     expect([fields.status, answer.status, forget.status]).toEqual([403, 403, 403]);
     expect([fields.body.code, answer.body.code, forget.body.code]).toEqual(['hub_only', 'hub_only', 'hub_only']);
   });
 
   it('refuses on the hub when its policy keeps files on the computer, and sends nothing', async () => {
-    vi.stubEnv('OPENCHAMBER_ENTERPRISE_MODE', '1');
-    vi.stubEnv('OPENCHAMBER_ALLOW_REMOTE_MACHINES', '1');
+    vi.stubEnv('LING_ENTERPRISE_MODE', '1');
+    vi.stubEnv('LING_ALLOW_REMOTE_MACHINES', '1');
     const stand = await createStand();
-    const fields = await request(stand.hub).get(`/api/openchamber/nodes/${NODE}/secret/fields`).query({ sessionId: 'ses_1', callId: 'call_1' });
-    const answer = await request(stand.hub).post(`/api/openchamber/nodes/${NODE}/secret/answer`).send({ sessionId: 'ses_1', callId: 'call_1', value: FAKE_TOKEN });
+    const fields = await request(stand.hub).get(`/api/ling/nodes/${NODE}/secret/fields`).query({ sessionId: 'ses_1', callId: 'call_1' });
+    const answer = await request(stand.hub).post(`/api/ling/nodes/${NODE}/secret/answer`).send({ sessionId: 'ses_1', callId: 'call_1', value: FAKE_TOKEN });
     expect([fields.status, answer.status]).toEqual([403, 403]);
     expect([fields.body.code, answer.body.code]).toEqual(['enterprise_mode', 'enterprise_mode']);
     expect(stand.sentToMachine).toEqual([]);
@@ -187,10 +187,10 @@ describe('a secret card answered from the hub', () => {
     await stand.waitForCard();
     const seal = await createMachineFileSeal(stand.identity.serverId, stand.identity.hostEncPubJwk);
     const { sealed } = await seal({ values: { API_TOKEN: FAKE_TOKEN } }, secretAnswerPurpose('ses_1', 'call_1'));
-    vi.stubEnv('OPENCHAMBER_ENTERPRISE_MODE', '1');
-    vi.stubEnv('OPENCHAMBER_ALLOW_REMOTE_MACHINES', '1');
-    const fields = await request(stand.machine).get('/api/openchamber/node/secret/fields').set(HUB_HEADER, '1').query({ sessionId: 'ses_1', callId: 'call_1' });
-    const answer = await request(stand.machine).post('/api/openchamber/node/secret/answer').set(HUB_HEADER, '1').send({ sessionId: 'ses_1', callId: 'call_1', sealed });
+    vi.stubEnv('LING_ENTERPRISE_MODE', '1');
+    vi.stubEnv('LING_ALLOW_REMOTE_MACHINES', '1');
+    const fields = await request(stand.machine).get('/api/ling/node/secret/fields').set(HUB_HEADER, '1').query({ sessionId: 'ses_1', callId: 'call_1' });
+    const answer = await request(stand.machine).post('/api/ling/node/secret/answer').set(HUB_HEADER, '1').send({ sessionId: 'ses_1', callId: 'call_1', sealed });
     expect([fields.status, answer.status]).toEqual([403, 403]);
     expect([fields.body.code, answer.body.code]).toEqual(['enterprise_mode', 'enterprise_mode']);
     expect(stand.requests.fields({ sessionId: 'ses_1', callId: 'call_1' }).fields).toEqual(['API_TOKEN']);
@@ -198,14 +198,14 @@ describe('a secret card answered from the hub', () => {
 
   it('asks for an update on a machine older than hub answers, and sends nothing', async () => {
     const stand = await createStand({ capabilities: ['node.hub.v1'] });
-    const fields = await request(stand.hub).get(`/api/openchamber/nodes/${NODE}/secret/fields`).query({ sessionId: 'ses_1', callId: 'call_1' });
-    const answer = await request(stand.hub).post(`/api/openchamber/nodes/${NODE}/secret/answer`).send({ sessionId: 'ses_1', callId: 'call_1', value: FAKE_TOKEN });
+    const fields = await request(stand.hub).get(`/api/ling/nodes/${NODE}/secret/fields`).query({ sessionId: 'ses_1', callId: 'call_1' });
+    const answer = await request(stand.hub).post(`/api/ling/nodes/${NODE}/secret/answer`).send({ sessionId: 'ses_1', callId: 'call_1', value: FAKE_TOKEN });
     expect([fields.status, answer.status]).toEqual([409, 409]);
     expect(fields.body).toEqual({ error: 'Update ling on build-box to answer this card from here', code: 'needs_update' });
     expect(stand.sentToMachine).toEqual([]);
 
     const tooOldForStatus = await createStand({ live: { reach: 'needs_update', status: null } });
-    await request(tooOldForStatus.hub).get(`/api/openchamber/nodes/${NODE}/secret/fields`).query({ sessionId: 'ses_1', callId: 'call_1' }).expect(409);
+    await request(tooOldForStatus.hub).get(`/api/ling/nodes/${NODE}/secret/fields`).query({ sessionId: 'ses_1', callId: 'call_1' }).expect(409);
   });
 
   it('probes a machine the hub has not confirmed yet before it asks for an update, whatever its record says', async () => {
@@ -222,7 +222,7 @@ describe('a secret card answered from the hub', () => {
     });
     stand.requests.run(printToken, { sessionId: 'ses_1', callId: 'call_1', directory: stand.directory, authorized: true });
     await stand.waitForCard();
-    const fields = await request(stand.hub).get(`/api/openchamber/nodes/${NODE}/secret/fields`).query({ sessionId: 'ses_1', callId: 'call_1' });
+    const fields = await request(stand.hub).get(`/api/ling/nodes/${NODE}/secret/fields`).query({ sessionId: 'ses_1', callId: 'call_1' });
     expect(fields.status).toBe(200);
     expect(fields.body.card).toMatchObject({ fields: ['API_TOKEN'] });
     expect(probes).toEqual([NODE]);
@@ -230,7 +230,7 @@ describe('a secret card answered from the hub', () => {
 
   it('tells the window to try again when a probe cannot reach the machine, and sends nothing', async () => {
     const stand = await createStand({ live: { reach: 'unreachable', status: null }, demandStatus: async () => null });
-    const fields = await request(stand.hub).get(`/api/openchamber/nodes/${NODE}/secret/fields`).query({ sessionId: 'ses_1', callId: 'call_1' });
+    const fields = await request(stand.hub).get(`/api/ling/nodes/${NODE}/secret/fields`).query({ sessionId: 'ses_1', callId: 'call_1' });
     expect(fields.status).toBe(502);
     expect(fields.body.code).toBe('machine_unreachable');
     expect(stand.sentToMachine).toEqual([]);
@@ -238,9 +238,9 @@ describe('a secret card answered from the hub', () => {
 
   it('refuses a browser that reached the hub over plain HTTP through a proxy, and sends nothing', async () => {
     const stand = await createStand();
-    const fields = await request(stand.hub).get(`/api/openchamber/nodes/${NODE}/secret/fields`).set('X-Forwarded-Proto', 'http').query({ sessionId: 'ses_1', callId: 'call_1' });
-    const answer = await request(stand.hub).post(`/api/openchamber/nodes/${NODE}/secret/answer`).set('X-Forwarded-For', '192.168.1.20').send({ sessionId: 'ses_1', callId: 'call_1', value: FAKE_TOKEN });
-    const appended = await request(stand.hub).post(`/api/openchamber/nodes/${NODE}/secret/answer`).set('X-Forwarded-Proto', ['https', 'http']).send({ sessionId: 'ses_1', callId: 'call_1', value: FAKE_TOKEN });
+    const fields = await request(stand.hub).get(`/api/ling/nodes/${NODE}/secret/fields`).set('X-Forwarded-Proto', 'http').query({ sessionId: 'ses_1', callId: 'call_1' });
+    const answer = await request(stand.hub).post(`/api/ling/nodes/${NODE}/secret/answer`).set('X-Forwarded-For', '192.168.1.20').send({ sessionId: 'ses_1', callId: 'call_1', value: FAKE_TOKEN });
+    const appended = await request(stand.hub).post(`/api/ling/nodes/${NODE}/secret/answer`).set('X-Forwarded-Proto', ['https', 'http']).send({ sessionId: 'ses_1', callId: 'call_1', value: FAKE_TOKEN });
     expect([fields.status, answer.status, appended.status]).toEqual([403, 403, 403]);
     expect([fields.body.code, answer.body.code, appended.body.code]).toEqual(['insecure_connection', 'insecure_connection', 'insecure_connection']);
     expect(stand.sentToMachine).toEqual([]);
@@ -279,7 +279,7 @@ describe('isSecureOrLocalConnection', () => {
   });
 
   it('trusts a proxy the administrator names', () => {
-    vi.stubEnv('OPENCHAMBER_TRUSTED_PROXIES', '10.0.0.5');
+    vi.stubEnv('LING_TRUSTED_PROXIES', '10.0.0.5');
     expect(isSecureOrLocalConnection(peer('10.0.0.5', { 'x-forwarded-proto': 'https' }))).toBe(true);
     expect(isSecureOrLocalConnection(peer('10.0.0.5'))).toBe(false);
   });

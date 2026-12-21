@@ -233,7 +233,7 @@ describe('scheduled-task loop-file routes', () => {
       sanitizeProjects: vi.fn(),
       projectConfigRuntime: {},
       scheduledTasksRuntime: {},
-      getOpenChamberEventClients: () => new Set(),
+      getLingEventClients: () => new Set(),
       writeSseEvent: vi.fn(),
     });
     return handlers;
@@ -383,7 +383,7 @@ describe('scheduled-task service run', () => {
 });
 
 describe('scheduled-task service chats scope', () => {
-  const chatsScope = createChatsScope('/home/user/.config/openchamber/chats');
+  const chatsScope = createChatsScope('/home/user/.config/ling/chats');
 
   it('keys the chats id the UI sends by the chats root storage id', async () => {
     const { service, scheduledTasksRuntime } = createService({
@@ -858,12 +858,12 @@ describe('scheduled-task model check', () => {
   it('does not judge a model a defaults task never runs', async () => {
     // The editor prefills the pair from the composer pick even while the
     // picker is hidden behind "use session defaults", so a defaults task
-    // carries `openchamber/auto` and the run ignores it.
+    // carries `ling/auto` and the run ignores it.
     const readModelCatalog = vi.fn(async () => [{ providerID: 'p', id: 'm' }]);
     const { service, projectConfigRuntime } = createService({ readModelCatalog });
 
     await expect(service.upsert('project-test', task({
-      prompt: 'Run', providerID: 'openchamber', modelID: 'auto', useDefaults: true,
+      prompt: 'Run', providerID: 'ling', modelID: 'auto', useDefaults: true,
     }))).resolves.toHaveProperty('task');
     expect(readModelCatalog).not.toHaveBeenCalled();
     expect(projectConfigRuntime.upsertScheduledTask).toHaveBeenCalledOnce();

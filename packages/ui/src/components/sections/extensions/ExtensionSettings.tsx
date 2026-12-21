@@ -1,5 +1,5 @@
 import React from 'react';
-import { GUEST_SETTING_VALUE_MAX, type GuestSettingField, type GuestSettingsSection } from '@openchamber/sdk';
+import { GUEST_SETTING_VALUE_MAX, type GuestSettingField, type GuestSettingsSection } from '@ling/sdk';
 import {
   SETTINGS_CONTROL_CLUSTER_CLASS, SETTINGS_OPTION_STACK_CLASS, SETTINGS_SELECT_ROW_TRIGGER_CLASS,
   SettingsCheckboxRow, SettingsFieldRow, SettingsSection,

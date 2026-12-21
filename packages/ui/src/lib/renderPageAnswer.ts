@@ -9,7 +9,7 @@ export async function answerRenderedPage(input: {
     sessionId: string;
     callId: string;
 } & ({ summary: string; data: JsonValue } | { notDrawn: string[] } | { drawn: true } | { declined: true })): Promise<void> {
-    const response = await runtimeFetch('/api/openchamber/render/answer', {
+    const response = await runtimeFetch('/api/ling/render/answer', {
         directory: useSessionUIStore.getState().getDirectoryForSession(input.sessionId),
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

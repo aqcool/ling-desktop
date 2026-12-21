@@ -31,7 +31,7 @@ Object.assign(globalThis, {
 // The browser's imports pull in app stores that load on import; their requests never answer.
 globalThis.fetch = Object.assign(() => new Promise<Response>(() => {}), globalThis.fetch);
 
-const STORAGE_KEY = 'openchamber.repositoryFilters.v1';
+const STORAGE_KEY = 'ling.repositoryFilters.v1';
 const DEFAULT_FILTER: RepositoryReferenceFilter = { state: 'open', people: 'any', labels: [] };
 
 let root: Root;

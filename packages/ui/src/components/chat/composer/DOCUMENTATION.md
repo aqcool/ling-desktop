@@ -400,7 +400,7 @@ OpenCode answers every request of such a session with `LocationNotFoundError`,
 so the model list stays on Loading and a send can only fail. When the session
 opens and when the window regains focus, `useFolderMissing` asks the server's
 folder stat, and only if that says missing asks OpenCode
-(`getLocationAvailability`): OpenChamber's stat alone would be wrong when
+(`getLocationAvailability`): ling's stat alone would be wrong when
 `OPENCODE_HOST` puts OpenCode on another machine, and a hold on sending must not
 rest on it. `SessionFolderMissingRow` then names the folder and offers Move session.
 While the row shows, Send and queueing keep the text, send nothing and look at
@@ -792,7 +792,7 @@ same turn the draft opens, so the composer can still be showing the session
 the user left, and recording there would make that session the dictation's
 origin. A request is taken once, and only by the composer showing its draft; a
 draft the user leaves before it renders never records. It sends the mic
-button's `openchamber:dictation-toggle` event marked `startOnly`, so it goes
+button's `ling:dictation-toggle` event marked `startOnly`, so it goes
 through the same capture owner, permission prompt and settings checks as a tap
 on the mic instead of a second way into `useDictation`, and it never confirms
 or sends a recording that is already running.
@@ -1186,9 +1186,9 @@ the draft. With both off the image attaches as an image, and the send
 step below covers a text-only model.
 The browser annotation screenshot and comment-field image pastes keep
 attaching. The bytes go through the active runtime's OpenCode route (the
-OpenChamber server's proxy, the VS Code bridge, the relay for a phone), so the
+ling server's proxy, the VS Code bridge, the relay for a phone), so the
 file lands on the machine OpenCode runs on, which may not be the user's. Why
-OpenCode writes the file and not the OpenChamber server: only OpenCode knows
+OpenCode writes the file and not the ling server: only OpenCode knows
 its temp folder and its filesystem, and an external OpenCode or a space runs
 elsewhere than the server.
 
@@ -1431,7 +1431,7 @@ so dragging the scrollbar leaves the caret where it is.
 ### Why word gestures share a script-aware boundary
 
 CodeMirror groups adjacent alphabetic characters into one word, so it treats
-`检查openchamber的配置` as a single run. The composer keeps CodeMirror's
+`检查ling的配置` as a single run. The composer keeps CodeMirror's
 grouping and whitespace transitions and adds one stop: a word run never crosses
 between Han and Latin (`editor/wordBoundaries.ts`). Digits, underscores, kana and
 every other script are neutral and stay with the run around them, so `設定を確認`
@@ -2007,7 +2007,7 @@ A command, skill or `@` agent row reads as its name, then its description,
 muted on one line and cut where it runs out of room, then at the end edge the
 item's scope (`ui/AutocompleteRowParts.tsx`). The scope is the one badge a row
 carries: `user`, `project`, `opencode` (OpenCode's own commands),
-`openchamber` (OpenChamber's), or an extension's name. Nothing pops up on
+`ling` (ling's), or an extension's name. Nothing pops up on
 hover or selection: a tooltip over the list covered the transcript, and an
 info mark on every row read as noise. `ui/useAutocompleteSelectionScroll.ts`
 keeps the keyboard's selection in view.
@@ -2072,7 +2072,7 @@ phone) takes a status text color by level through `getEffortTone` in
 
 ### Why the effort label is colored, unlike other composer metadata
 
-Composer metadata is muted unless it shows a state (`openchamber-ui-guidance`,
+Composer metadata is muted unless it shows a state (`ling-ui-guidance`,
 *Quiet at rest*), and the effort followed that until #6160: a grey label at
 every level hid that the next send goes out at `max`. The maintainer chose
 status colors by level as the one exception. Colored labels sit at `opacity`
@@ -2083,7 +2083,7 @@ alpha break on old Android WebViews.
 ## Other sessions as context
 
 Another session, or one message of it, is mentioned in the text itself: as
-its link (`openchamber://session/<id>`, `?message=<id>` for a message, or a
+its link (`ling://session/<id>`, `?message=<id>` for a message, or a
 web link to this server), which the composer draws as a chip with the
 session's title or the start of the message, like a file mention
 (`sessionLinkChips` in the language context, `composerLanguage.ts`). The
@@ -2121,7 +2121,7 @@ goes as its own context part (`sessionReferences.ts`, kinds `session` and
   (`sessionTargetsToRead`), without a toast: a session this server has goes as
   its context part, any other id stays text. A failed read leaves the id as
   text and the message still sends.
-- The model reads a session by name and id, with the note that the openchamber
+- The model reads a session by name and id, with the note that the ling
   tool reads its messages: a whole session is too long to send. A message goes
   whole, with no cut, since the tool lists a session's latest messages but
   cannot fetch one by id. Neither says what to do with it.
@@ -2291,8 +2291,8 @@ cells' blocks in order when a cell holds block content (layout tables in emails)
 Markdown tables, strikethrough, underline, blockquotes, colours, images and
 redirect wrappers around links are not converted.
 
-Which flavour wins, in this order: `vscode-editor-data` or an OpenChamber copy
-marker (the `data-openchamber-copy` attribute on a wrapper element in the parsed
+Which flavour wins, in this order: `vscode-editor-data` or an ling copy
+marker (the `data-ling-copy` attribute on a wrapper element in the parsed
 HTML) keep `text/plain`; a non-empty `text/markdown` is used as it is, also when the
 HTML next to it is too big to inspect or fails to parse; then `text/html` is converted; then
 `text/plain`. The paste stays as before when:
@@ -2378,12 +2378,12 @@ Markdown itself, through the same editor handle as every other insertion, with a
 option that marks the dispatch as a paste. Rewriting `text/plain` on the event
 was weighed and rejected: the clipboard data of a paste event is read-only.
 
-### Why OpenChamber's own copies paste as they were copied
+### Why ling's own copies paste as they were copied
 
 Every path that puts rendered message HTML on the clipboard wraps it in
-`<span data-openchamber-copy>` (inline-only content) or `<div data-openchamber-copy>`
+`<span data-ling-copy>` (inline-only content) or `<div data-ling-copy>`
 (`markdown/copyMarker.ts`), after `normalizeMarkdownCopyContent`, which strips all
-`data-openchamber-*` attributes from the content it normalises. The desktop copy
+`data-ling-*` attributes from the content it normalises. The desktop copy
 goes through the async clipboard, where Chromium cannot write `text/markdown`, so
 converting the rendered HTML back would lose tables, blockquotes and math that the
 Markdown source in `text/plain` still has. The marker makes the paste insert that
@@ -2860,7 +2860,7 @@ a quote in an open composer row, the arrow on a folded row, or the quote on a
 sent card (the quote itself is the link, since the original shows it whole)
 scrolls to it through the timeline controller and flashes it.
 
-A quote taken inside a page the agent showed (`openchamber_render`) has `page: { partId }` in its anchor: its text stream is the page's body, measured and re-found inside the page's frame. The layer does not paint those marks or their numbers; it publishes them, asks for reveals and hears clicks through `message/pageQuoteBridge.ts` (see `message/parts/DOCUMENTATION.md`).
+A quote taken inside a page the agent showed (`ling_render`) has `page: { partId }` in its anchor: its text stream is the page's body, measured and re-found inside the page's frame. The layer does not paint those marks or their numbers; it publishes them, asks for reveals and hears clicks through `message/pageQuoteBridge.ts` (see `message/parts/DOCUMENTATION.md`).
 
 The selection menu's quick replies attach a normal `chat-quote` draft to the
 column's published comment scope, including an expanded BTW composer. Each

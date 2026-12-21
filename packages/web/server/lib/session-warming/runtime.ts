@@ -13,7 +13,7 @@ export interface SessionWarmingRuntimeOptions {
   dataDir: string;
   buildOpenCodeUrl: (route: string, directory: string) => string | URL;
   getOpenCodeAuthHeaders: () => Record<string, string>;
-  broadcast?: (event: { type: 'openchamber:session-warming'; properties: SessionWarmingSnapshot }) => void;
+  broadcast?: (event: { type: 'ling:session-warming'; properties: SessionWarmingSnapshot }) => void;
   fetchImpl?: typeof fetch;
   now?: () => number;
   setTimer?: typeof setTimeout;
@@ -208,7 +208,7 @@ export const createSessionWarmingRuntime = ({
   const commit = () => {
     revision += 1;
     void persist();
-    broadcast({ type: 'openchamber:session-warming', properties: snapshot() });
+    broadcast({ type: 'ling:session-warming', properties: snapshot() });
   };
 
   const cancelTimer = (entry: WarmingEntry) => {

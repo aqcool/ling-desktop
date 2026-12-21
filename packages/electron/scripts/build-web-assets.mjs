@@ -78,9 +78,9 @@ const copyDir = async (src, dst) => {
   }
 };
 
-if (process.env.OPENCHAMBER_REUSE_WEB_ASSETS !== '1') {
+if (process.env.LING_REUSE_WEB_ASSETS !== '1') {
   const bunExe = resolveBun();
-  console.log('[electron] building @openchamber/sdk dist...');
+  console.log('[electron] building @ling/sdk dist...');
   run(bunExe, ['run', 'build'], sdkDir);
 
   console.log('[electron] building web UI dist...');

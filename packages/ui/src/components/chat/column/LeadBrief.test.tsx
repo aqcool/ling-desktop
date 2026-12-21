@@ -25,12 +25,12 @@ class ControlStream {
   close() { this.readyState = ControlStream.CLOSED; }
   machineConnected(nodeId: string) {
     this.onmessage?.({
-      data: JSON.stringify({ type: 'openchamber:node-queue-stream', properties: { nodeId, status: 'connected' } }),
+      data: JSON.stringify({ type: 'ling:node-queue-stream', properties: { nodeId, status: 'connected' } }),
     });
   }
   spaceConnected(spaceId: string) {
     this.onmessage?.({
-      data: JSON.stringify({ type: 'openchamber:space-queue-stream', properties: { spaceId, status: 'connected' } }),
+      data: JSON.stringify({ type: 'ling:space-queue-stream', properties: { spaceId, status: 'connected' } }),
     });
   }
 }
@@ -75,7 +75,7 @@ async function openBrief(directory: string, expectedDirectoryHeader: string | nu
   const routed: Array<string | null> = [];
   request = spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
     const url = input instanceof Request ? input.url : String(input);
-    if (new URL(url, 'http://app.test').pathname !== '/api/openchamber/control') return new Response(null, { status: 404 });
+    if (new URL(url, 'http://app.test').pathname !== '/api/ling/control') return new Response(null, { status: 404 });
     const header = (input instanceof Request ? input.headers : new Headers(init?.headers)).get('x-opencode-directory');
     routed.push(header);
     if (header !== expectedDirectoryHeader) return Response.json({ error: 'This session is not a lead.' }, { status: 409 });

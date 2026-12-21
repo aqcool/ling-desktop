@@ -15,7 +15,7 @@ import { directionLabel, outcome, type leadPresentation } from './leadPresentati
 import { LeadSources } from './LeadSources';
 import { useAgentWaits } from '@/hooks/useAgentWaits';
 import { SessionActivityIndicator } from '@/components/session/SessionActivityIndicator';
-import { LeadPool } from './LeadPool';
+import { LeadSquad } from './LeadSquad';
 import { LeadSection } from './LeadSection';
 import { useLeadDate } from './useLeadDate';
 
@@ -72,7 +72,7 @@ export function LeadResults(props: { overview: OverviewState; sessionId: string;
       case 'error':
       case 'failed': return t('chat.leadDigest.track.failed');
       case 'stopped': return t('multirun.overview.status.stopped');
-      case 'stopping': return t('lead.poolStopping');
+      case 'stopping': return t('lead.squadStopping');
       case 'queued': return t('chat.workflow.agent.queued');
       case 'blocked': return t('chat.goal.status.blocked');
       case 'cancelled': return t('chat.statusRow.todo.status.cancelled');
@@ -133,7 +133,7 @@ export function LeadResults(props: { overview: OverviewState; sessionId: string;
       </> : <>
         {!data && busy ? <Spinner className="size-3.5" /> : null}
       </>}
-      {scope?.pools.map(pool => <LeadPool key={`${props.sessionId}:${pool.poolId}`} pool={pool} sessionId={props.sessionId} directory={props.directory} status={status} open={open} />)}
+      {scope?.squads.map(squad => <LeadSquad key={`${props.sessionId}:${squad.squadId}`} squad={squad} sessionId={props.sessionId} directory={props.directory} status={status} open={open} />)}
       <div>
         {props.children}
         {scope?.decisions.length ? <LeadSection kind="decisions" count={scope.decisions.length} more={!!before}>

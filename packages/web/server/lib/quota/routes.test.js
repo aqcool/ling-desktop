@@ -511,7 +511,7 @@ describe('requests from a paired hub', () => {
   });
 
   it('refuses the limit reset list and claim in enterprise mode', async () => {
-    vi.stubEnv('OPENCHAMBER_ENTERPRISE_MODE', '1');
+    vi.stubEnv('LING_ENTERPRISE_MODE', '1');
     const upstream = vi.fn();
     vi.stubGlobal('fetch', upstream);
     try {
@@ -527,7 +527,7 @@ describe('requests from a paired hub', () => {
   });
 
   it('refuses a gift reset in enterprise mode', async () => {
-    vi.stubEnv('OPENCHAMBER_ENTERPRISE_MODE', '1');
+    vi.stubEnv('LING_ENTERPRISE_MODE', '1');
     try {
       const response = await request(fromHub()).post('/api/quota/zai-coding-plan/gift-reset/use').send({ recordId: 1, resetType: 'FIVE_HOUR' });
       expect([response.status, response.body.code]).toEqual([403, 'enterprise_mode']);

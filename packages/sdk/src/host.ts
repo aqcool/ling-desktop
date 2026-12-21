@@ -1,4 +1,4 @@
-import { OPENCHAMBER_SDK_API_VERSION, OPENCHAMBER_SDK_CHANNEL } from './api-version.ts';
+import { LING_SDK_API_VERSION, LING_SDK_CHANNEL } from './api-version.ts';
 import { GUEST_STORAGE_KEY_MAX, GUEST_STORAGE_VALUE_BYTES, type GuestProjectsSnapshot, type GuestWorktreesSnapshot, type GuestSessionsSnapshot, type GuestWorkspaceQuery, type GuestWorkspaceSnapshot, type GuestStorageOptions, type GuestStorageRequest, type GuestStorageResult } from './workspace.ts';
 import { isGuestStatusControls, type GuestStatusControl, type GuestStatusControlEvent } from './status-controls.ts'; import { guestStatusSummaryCalls, type GuestStatusSummaryClient } from './status-summary.ts';
 import { guestModelPickerCalls, type GuestModelPickerClient } from './model-picker.ts';
@@ -255,7 +255,7 @@ export const connectHost = (options: HostClientOptions = {}): HostClient => {
   const listenForLateGenerate = (): void => {
     if (disposed || target.parent === target || lateGenerateListeners.size === 0
       || lastReady?.features?.lateGenerateResults !== true) return;
-    post({ channel: OPENCHAMBER_SDK_CHANNEL, v: OPENCHAMBER_SDK_API_VERSION, type: 'generate-late-listen' });
+    post({ channel: LING_SDK_CHANNEL, v: LING_SDK_API_VERSION, type: 'generate-late-listen' });
   };
 
   const emit = <T,>(listeners: Iterable<(value: T) => void>, value: T): void => {
@@ -387,7 +387,7 @@ export const connectHost = (options: HostClientOptions = {}): HostClient => {
 
     if (message.type === 'action') {
       const answer = (payload: ActionResultPayload): void => {
-        if (!disposed) post({ channel: OPENCHAMBER_SDK_CHANNEL, v: OPENCHAMBER_SDK_API_VERSION,
+        if (!disposed) post({ channel: LING_SDK_CHANNEL, v: LING_SDK_API_VERSION,
           type: 'action-result', id: message.id, payload });
       };
       const handler = actionHandler;
@@ -420,7 +420,7 @@ export const connectHost = (options: HostClientOptions = {}): HostClient => {
 
     if (message.type === 'file-snapshot') {
       const answer = (payload: FileSnapshotResultPayload): void => {
-        if (!disposed) post({ channel: OPENCHAMBER_SDK_CHANNEL, v: OPENCHAMBER_SDK_API_VERSION,
+        if (!disposed) post({ channel: LING_SDK_CHANNEL, v: LING_SDK_API_VERSION,
           type: 'file-snapshot-result', id: message.id, payload });
       };
       const fail = (text: string): void => answer({ error: (text.trim() || 'Could not read the edited file.').slice(0, GUEST_RESOLVE_ERROR_MAX) });
@@ -451,8 +451,8 @@ export const connectHost = (options: HostClientOptions = {}): HostClient => {
     if (message.type === 'resolve') {
       const answer = (payload: ResolveResultPayload): void => {
         post({
-          channel: OPENCHAMBER_SDK_CHANNEL,
-          v: OPENCHAMBER_SDK_API_VERSION,
+          channel: LING_SDK_CHANNEL,
+          v: LING_SDK_API_VERSION,
           type: 'resolve-result',
           id: message.id,
           payload,
@@ -509,7 +509,7 @@ export const connectHost = (options: HostClientOptions = {}): HostClient => {
     send(message).then(() => undefined)
   );
 
-  const envelope: Pick<GuestMessage, 'channel' | 'v'> = { channel: OPENCHAMBER_SDK_CHANNEL, v: OPENCHAMBER_SDK_API_VERSION };
+  const envelope: Pick<GuestMessage, 'channel' | 'v'> = { channel: LING_SDK_CHANNEL, v: LING_SDK_API_VERSION };
   const notify = (message: Extract<GuestMessage, { type: 'file-change' | 'file-save' | 'file-unsupported' | 'page-dirty' }>): void => {
     if (!disposed && target.parent !== target) post(message);
   };
@@ -801,45 +801,45 @@ export const connectHost = (options: HostClientOptions = {}): HostClient => {
         return Promise.reject(new HostRequestError('HOST_REJECTED', `Toast copy text must contain 1 to ${GUEST_CLIPBOARD_TEXT_MAX} characters.`));
       }
       return request({
-        channel: OPENCHAMBER_SDK_CHANNEL,
-        v: OPENCHAMBER_SDK_API_VERSION,
+        channel: LING_SDK_CHANNEL,
+        v: LING_SDK_API_VERSION,
         type: 'toast',
         id: nextId(ids),
         payload: { ...payload, message },
       });
     },
     openUrl: (url) => request({
-      channel: OPENCHAMBER_SDK_CHANNEL,
-      v: OPENCHAMBER_SDK_API_VERSION,
+      channel: LING_SDK_CHANNEL,
+      v: LING_SDK_API_VERSION,
       type: 'open-url',
       id: nextId(ids),
       payload: { url },
     }),
     ...guestNavigationCalls(request, () => nextId(ids), (message) => Promise.reject(new HostRequestError('HOST_REJECTED', message))),
     answerBlock: (text) => request({
-      channel: OPENCHAMBER_SDK_CHANNEL,
-      v: OPENCHAMBER_SDK_API_VERSION,
+      channel: LING_SDK_CHANNEL,
+      v: LING_SDK_API_VERSION,
       type: 'block-answer',
       id: nextId(ids),
       payload: { text: text.trim().slice(0, GUEST_BLOCK_ANSWER_MAX) },
     }),
     writeClipboard: (text) => request({
-      channel: OPENCHAMBER_SDK_CHANNEL,
-      v: OPENCHAMBER_SDK_API_VERSION,
+      channel: LING_SDK_CHANNEL,
+      v: LING_SDK_API_VERSION,
       type: 'clipboard-write',
       id: nextId(ids),
       payload: { text },
     }),
     compose: (payload) => request({
-      channel: OPENCHAMBER_SDK_CHANNEL,
-      v: OPENCHAMBER_SDK_API_VERSION,
+      channel: LING_SDK_CHANNEL,
+      v: LING_SDK_API_VERSION,
       type: 'compose',
       id: nextId(ids),
       payload,
     }),
     attach: (payload) => request({
-      channel: OPENCHAMBER_SDK_CHANNEL,
-      v: OPENCHAMBER_SDK_API_VERSION,
+      channel: LING_SDK_CHANNEL,
+      v: LING_SDK_API_VERSION,
       type: 'attach',
       id: nextId(ids),
       payload: clampAttachRequest(payload),
@@ -855,8 +855,8 @@ export const connectHost = (options: HostClientOptions = {}): HostClient => {
         }
       }
       const result = await send({
-      channel: OPENCHAMBER_SDK_CHANNEL,
-      v: OPENCHAMBER_SDK_API_VERSION,
+      channel: LING_SDK_CHANNEL,
+      v: LING_SDK_API_VERSION,
       type: 'start-session',
       id: nextId(ids),
       payload: clampStartSessionRequest(payload),
@@ -867,8 +867,8 @@ export const connectHost = (options: HostClientOptions = {}): HostClient => {
       return result;
     },
     prompt: (payload) => send({
-      channel: OPENCHAMBER_SDK_CHANNEL,
-      v: OPENCHAMBER_SDK_API_VERSION,
+      channel: LING_SDK_CHANNEL,
+      v: LING_SDK_API_VERSION,
       type: 'prompt',
       id: nextId(ids),
       payload: clampPromptRequest(payload),
@@ -883,26 +883,26 @@ export const connectHost = (options: HostClientOptions = {}): HostClient => {
     ...guestNotifyCalls(send, () => nextId(ids), (code, message) => Promise.reject(new HostRequestError(code, message)), () => lastReady?.features?.notify === true), ...guestStatusSummaryCalls(request, () => nextId(ids), (code, message) => Promise.reject(new HostRequestError(code, message)), () => (lastReady?.features?.statusSummary === true ? lastReady.statusScope : undefined)),
     ...opencodePluginOptions.calls,
     close: () => request({
-      channel: OPENCHAMBER_SDK_CHANNEL,
-      v: OPENCHAMBER_SDK_API_VERSION,
+      channel: LING_SDK_CHANNEL,
+      v: LING_SDK_API_VERSION,
       type: 'close',
       id: nextId(ids),
     }),
     oauthStart: () => request({
-      channel: OPENCHAMBER_SDK_CHANNEL,
-      v: OPENCHAMBER_SDK_API_VERSION,
+      channel: LING_SDK_CHANNEL,
+      v: LING_SDK_API_VERSION,
       type: 'oauth-start',
       id: nextId(ids),
     }),
     oauthDisconnect: () => request({
-      channel: OPENCHAMBER_SDK_CHANNEL,
-      v: OPENCHAMBER_SDK_API_VERSION,
+      channel: LING_SDK_CHANNEL,
+      v: LING_SDK_API_VERSION,
       type: 'oauth-disconnect',
       id: nextId(ids),
     }),
     request: (payload) => (isGuestRequestPath(payload.path) ? send({
-      channel: OPENCHAMBER_SDK_CHANNEL,
-      v: OPENCHAMBER_SDK_API_VERSION,
+      channel: LING_SDK_CHANNEL,
+      v: LING_SDK_API_VERSION,
       type: 'request',
       id: nextId(ids),
       payload,
@@ -915,8 +915,8 @@ export const connectHost = (options: HostClientOptions = {}): HostClient => {
     serviceRequest: guestServiceRequestCall(send, () => nextId(ids), (code, message) => Promise.reject(new HostRequestError(code, message)),
       rejectBadPath, () => lastReady?.features?.serviceBytes === true),
     serviceStatus: () => send({
-      channel: OPENCHAMBER_SDK_CHANNEL,
-      v: OPENCHAMBER_SDK_API_VERSION,
+      channel: LING_SDK_CHANNEL,
+      v: LING_SDK_API_VERSION,
       type: 'service-status',
       id: nextId(ids),
     }).then((result) => {
@@ -931,8 +931,8 @@ export const connectHost = (options: HostClientOptions = {}): HostClient => {
       send: (message) => send(message, trackerTimeoutMs),
     }),
     readFile: (path) => (isGuestFilePath(path) ? send({
-      channel: OPENCHAMBER_SDK_CHANNEL,
-      v: OPENCHAMBER_SDK_API_VERSION,
+      channel: LING_SDK_CHANNEL,
+      v: LING_SDK_API_VERSION,
       type: 'file-read',
       id: nextId(ids),
       payload: { path },
@@ -950,8 +950,8 @@ export const connectHost = (options: HostClientOptions = {}): HostClient => {
         return Promise.reject(new HostRequestError('FILE_TOO_LARGE', `Content is over ${GUEST_FILE_CONTENT_MAX} characters.`));
       }
       return send({
-        channel: OPENCHAMBER_SDK_CHANNEL,
-        v: OPENCHAMBER_SDK_API_VERSION,
+        channel: LING_SDK_CHANNEL,
+        v: LING_SDK_API_VERSION,
         type: 'file-write',
         id: nextId(ids),
         payload: { path, content },
@@ -963,8 +963,8 @@ export const connectHost = (options: HostClientOptions = {}): HostClient => {
       });
     },
     listDir: (path) => (isGuestFilePath(path) ? send({
-      channel: OPENCHAMBER_SDK_CHANNEL,
-      v: OPENCHAMBER_SDK_API_VERSION,
+      channel: LING_SDK_CHANNEL,
+      v: LING_SDK_API_VERSION,
       type: 'file-list',
       id: nextId(ids),
       payload: { path },
@@ -975,8 +975,8 @@ export const connectHost = (options: HostClientOptions = {}): HostClient => {
       return result;
     }),
     stat: (path) => (isGuestFilePath(path) ? send({
-      channel: OPENCHAMBER_SDK_CHANNEL,
-      v: OPENCHAMBER_SDK_API_VERSION,
+      channel: LING_SDK_CHANNEL,
+      v: LING_SDK_API_VERSION,
       type: 'file-stat',
       id: nextId(ids),
       payload: { path },
@@ -1005,8 +1005,8 @@ export const connectHost = (options: HostClientOptions = {}): HostClient => {
       if (system !== undefined) payload.system = system;
       if (maxOutputTokens !== undefined) payload.maxOutputTokens = maxOutputTokens;
       return send({
-        channel: OPENCHAMBER_SDK_CHANNEL,
-        v: OPENCHAMBER_SDK_API_VERSION,
+        channel: LING_SDK_CHANNEL,
+        v: LING_SDK_API_VERSION,
         type: 'generate',
         id: nextId(ids),
         payload,
@@ -1025,15 +1025,15 @@ export const connectHost = (options: HostClientOptions = {}): HostClient => {
     },
     openMicrophone: microphone.open,
     setBadge: (count) => request({
-      channel: OPENCHAMBER_SDK_CHANNEL,
-      v: OPENCHAMBER_SDK_API_VERSION,
+      channel: LING_SDK_CHANNEL,
+      v: LING_SDK_API_VERSION,
       type: 'badge',
       id: nextId(ids),
       payload: { count: clampBadgeCount(count) },
     }),
     setHeight: (height) => request({
-      channel: OPENCHAMBER_SDK_CHANNEL,
-      v: OPENCHAMBER_SDK_API_VERSION,
+      channel: LING_SDK_CHANNEL,
+      v: LING_SDK_API_VERSION,
       type: 'resize',
       id: nextId(ids),
       payload: { height: clampFrameHeight(height) },

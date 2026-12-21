@@ -18,8 +18,8 @@ import { initializeSharedPreferences } from './initializeSharedPreferences';
 import { installPenDragRelay } from '@/lib/penDragRelay';
 
 const recheckOnVSCodeConnectionChange = (recheck: () => void): (() => void) => {
-  window.addEventListener('openchamber:connection-status', recheck);
-  return () => window.removeEventListener('openchamber:connection-status', recheck);
+  window.addEventListener('ling:connection-status', recheck);
+  return () => window.removeEventListener('ling:connection-status', recheck);
 };
 
 export function renderVSCodeApp(apis: RuntimeAPIs) {

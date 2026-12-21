@@ -6,7 +6,7 @@ import express from 'express';
 import request from 'supertest';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { GUEST_ICON_PACK_IMAGE_BYTES_MAX, GUEST_ICON_PACK_IMAGE_SIDE_MAX, GUEST_ICON_PACK_MANIFEST_BYTES_MAX } from '@openchamber/sdk';
+import { GUEST_ICON_PACK_IMAGE_BYTES_MAX, GUEST_ICON_PACK_IMAGE_SIDE_MAX, GUEST_ICON_PACK_MANIFEST_BYTES_MAX } from '@ling/sdk';
 import { hasAvailableGuestIcon } from './catalog.js';
 import { extensionsPersistPath } from './persist.js';
 import { registerGuestRoutes } from './routes.js';
@@ -44,7 +44,7 @@ const packageRoutes = async ({ iconPacks, extraFiles = {}, routeOptions = {}, ca
     await fs.writeFile(destination, bytes);
   }
   const app = express();
-  const { stopPackageWatch } = registerGuestRoutes(app, { openchamberDataDir: root, resolveGitBinaryForSpawn: () => 'git', onGuestsChanged: () => {}, ...routeOptions });
+  const { stopPackageWatch } = registerGuestRoutes(app, { lingDataDir: root, resolveGitBinaryForSpawn: () => 'git', onGuestsChanged: () => {}, ...routeOptions });
   stops.push(stopPackageWatch);
   return { app, packageRoot, root, install: () => request(app).post('/api/guests').send({ path: packageRoot }) };
 };

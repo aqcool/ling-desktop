@@ -1,5 +1,5 @@
 import React from 'react';
-import { matchesFileEditorPattern, type FileEditorContribution } from '@openchamber/sdk';
+import { matchesFileEditorPattern, type FileEditorContribution } from '@ling/sdk';
 
 import { isGuestActive } from './capabilities.ts';
 import { guestsInScope, useGuestScopeStore } from './folders.ts';

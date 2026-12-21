@@ -1,4 +1,4 @@
-import type { WaitContribution } from '@openchamber/sdk';
+import type { WaitContribution } from '@ling/sdk';
 import type { GuestRecord } from '../guests/contracts.js';
 import type { Wait } from './wait-file.js';
 

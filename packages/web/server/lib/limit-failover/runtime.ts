@@ -33,7 +33,7 @@ export interface LimitFailoverDependencies {
   instanceDir: string;
   readSettings: () => Promise<StoredFailoverSettings | null>;
   authorizeRequest: (req: Request) => boolean;
-  broadcastUiEvent?: (event: { type: 'openchamber:limit-failover'; properties: LimitFailoverAnnouncement }) => void;
+  broadcastUiEvent?: (event: { type: 'ling:limit-failover'; properties: LimitFailoverAnnouncement }) => void;
   now?: () => number;
 }
 
@@ -54,8 +54,8 @@ interface SwitchTicket {
 
 const settleSchema = z.object({ ticket: z.string().min(1), applied: z.boolean(), borrowed: z.boolean().default(false) });
 
-const PLUGIN_ID = 'openchamber-limit-failover';
-const ROUTE = '/api/openchamber/limit-failover';
+const PLUGIN_ID = 'ling-limit-failover';
+const ROUTE = '/api/ling/limit-failover';
 
 const SWITCH_GRACE_MS = 60_000;
 const ACCOUNT_LEASE_MS = 20_000;
@@ -154,7 +154,7 @@ export const createLimitFailoverSetupCode = ({ callbackExpr }: { callbackExpr: s
     const borrowedAccounts = new Map()
     const borrowingProviders = new Set()
     await ctx.session.hook("retry", async (event) => {
-      if (event.agent === "openchamber-private-review") return
+      if (event.agent === "ling-private-review") return
       if (!LIMIT_ERROR_TYPES.has(event.error?.type)) return
       const target = (${callbackExpr})
       if (!target) return
@@ -234,8 +234,8 @@ export const createLimitFailoverSetupCode = ({ callbackExpr }: { callbackExpr: s
             await ctx.credential.activate({ credentialID: answer.credentialID })
           } else {
             const session = await ctx.session.get({ sessionID: event.sessionID })
-            const owner = (session?.data ?? session)?.metadata?.openchamber
-            if (owner?.poolId || owner?.roundId) {
+            const owner = (session?.data ?? session)?.metadata?.ling
+            if (owner?.squadId || owner?.roundId) {
               await settle(false)
               return
             }
@@ -254,8 +254,8 @@ export const createLimitFailoverSetupCode = ({ callbackExpr }: { callbackExpr: s
 
 const PLUGIN_SOURCE = `${LIMIT_FAILOVER_PLUGIN_HELPERS}
 const callback = () => {
-  const base = process.env.OPENCHAMBER_AGENT_TOOL_URL
-  const token = process.env.OPENCHAMBER_AGENT_TOOL_TOKEN
+  const base = process.env.LING_AGENT_TOOL_URL
+  const token = process.env.LING_AGENT_TOOL_TOKEN
   if (!base || !token || !URL.canParse(base)) return null
   return { url: new URL(LIMIT_FAILOVER_ROUTE, base).href, token }
 }
@@ -422,7 +422,7 @@ export const createLimitFailoverRuntime = ({
     if (applied) {
       if (ticket.announcement) {
         const announcement = ticket.announcement.kind === 'account' ? { ...ticket.announcement, borrowed } : ticket.announcement;
-        broadcastUiEvent({ type: 'openchamber:limit-failover', properties: announcement });
+        broadcastUiEvent({ type: 'ling:limit-failover', properties: announcement });
       }
     } else if (ticket.credentialID && switchedAt.get(ticket.credentialID) === ticket.openedAt) {
       switchedAt.delete(ticket.credentialID);

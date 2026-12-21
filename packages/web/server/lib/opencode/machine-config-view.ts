@@ -33,7 +33,7 @@ const documents = z.array(z.discriminatedUnion('type', [
 
 export function registerMachineConfigView(app: Application, read: (req: Request, method: string, path: string) => Promise<Response>) {
   registerMachineCatalogView(app, read);
-  app.get('/api/openchamber/settings/capability', (_req, res) => res.json({ machineSettings: 1, enterpriseMode: isEnterpriseMode() }));
+  app.get('/api/ling/settings/capability', (_req, res) => res.json({ machineSettings: 1, enterpriseMode: isEnterpriseMode() }));
   app.use(async (req, res, next) => {
     const method = (req.method ?? '').toUpperCase();
     if ((method !== 'GET' && method !== 'HEAD') || !isConfigReadPath(req.path)) return next();
@@ -48,7 +48,7 @@ export function registerMachineConfigView(app: Application, read: (req: Request,
       return res.sendStatus(502);
     }
   });
-  app.get('/api/openchamber/settings/config-view', async (req, res) => {
+  app.get('/api/ling/settings/config-view', async (req, res) => {
     try {
       const url = new URL(req.originalUrl, 'http://localhost');
       const result = await read(req, 'GET', `/api/config${url.search}`);

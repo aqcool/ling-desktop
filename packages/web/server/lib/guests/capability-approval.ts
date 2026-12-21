@@ -1,4 +1,4 @@
-import { GUEST_CAPABILITIES, GUEST_URL_SCHEMES_MAX, requestedGuestCapabilities, type GuestCapability } from '@openchamber/sdk';
+import { GUEST_CAPABILITIES, GUEST_URL_SCHEMES_MAX, requestedGuestCapabilities, type GuestCapability } from '@ling/sdk';
 import { z } from 'zod';
 
 import { listInstalledGuests } from './catalog.js';

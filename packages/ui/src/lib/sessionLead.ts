@@ -67,7 +67,7 @@ const digestSchema = z.object({
 type LeadDigest = z.output<typeof digestSchema>;
 
 const leadSchema = z.object({
-  openchamber: z.object({
+  ling: z.object({
     lead: z.object({
       at: z.number().finite(),
       digest: digestSchema.optional().catch(undefined),
@@ -80,7 +80,7 @@ const leadSchema = z.object({
 
 const DISMISSED_LIMIT = 20;
 
-export const LEAD_ANSWER_METADATA_KEY = 'openchamberLeadAnswer';
+export const LEAD_ANSWER_METADATA_KEY = 'lingLeadAnswer';
 
 const answerSchema = z.object({
   id: z.string().optional(),
@@ -129,9 +129,9 @@ export const leadReplyText = ({ answers, suggestions }: LeadReply): string => {
   return sections.join('\n\n');
 };
 
-const openchamberSchema = z.object({ openchamber: z.record(z.string(), z.json()) });
+const lingSchema = z.object({ ling: z.record(z.string(), z.json()) });
 
-const readLead = (metadata: Metadata | undefined) => parseMetadata(leadSchema, metadata).data?.openchamber.lead ?? null;
+const readLead = (metadata: Metadata | undefined) => parseMetadata(leadSchema, metadata).data?.ling.lead ?? null;
 
 const readSessionLead = (session: Pick<Session, 'metadata' | 'parentID'> | null | undefined) => (session?.parentID ? null : readLead(session?.metadata));
 
@@ -166,12 +166,12 @@ export const getLeadDigest = (session: Pick<Session, 'metadata' | 'parentID'> | 
 };
 
 const storedLead = (metadata: Metadata) => {
-  const namespace = openchamberSchema.safeParse(metadata).data?.openchamber ?? {};
+  const namespace = lingSchema.safeParse(metadata).data?.ling ?? {};
   return { namespace, stored: z.record(z.string(), z.json()).safeParse(namespace.lead).data ?? {} };
 };
 
 const reportSchema = z.object({
-  openchamber: z.object({
+  ling: z.object({
     report: z.object({
       state: z.enum(['done', 'waiting', 'needs-decision', 'failed']),
       summary: z.string().catch(''),
@@ -183,10 +183,10 @@ const reportSchema = z.object({
   }),
 });
 
-export type SessionReport = z.infer<typeof reportSchema>['openchamber']['report'];
+export type SessionReport = z.infer<typeof reportSchema>['ling']['report'];
 
 export const readSessionReport = (session: Session | null | undefined): SessionReport | null => (
-  parseMetadata(reportSchema, session?.metadata).data?.openchamber.report ?? null
+  parseMetadata(reportSchema, session?.metadata).data?.ling.report ?? null
 );
 
 export const withDismissedSuggestions = (metadata: Metadata, items: readonly string[]): Metadata => {
@@ -195,25 +195,25 @@ export const withDismissedSuggestions = (metadata: Metadata, items: readonly str
   const { namespace, stored } = storedLead(metadata);
   const added = new Set(items.map(sameText));
   const dismissed = [...(lead.dismissed ?? []).filter((entry) => !added.has(sameText(entry))), ...items].slice(-DISMISSED_LIMIT);
-  return { ...metadata, openchamber: { ...namespace, lead: { ...stored, dismissed } } };
+  return { ...metadata, ling: { ...namespace, lead: { ...stored, dismissed } } };
 };
 
 export const withLeadAvatar = (metadata: Metadata, at: number, avatar: LeadAvatar): Metadata => {
   if (readLead(metadata)?.at !== at) return metadata;
   const { namespace, stored } = storedLead(metadata);
-  return { ...metadata, openchamber: { ...namespace, lead: { ...stored, avatar: { icon: avatar.icon, color: avatar.color ?? LEAD_NO_COLOR } } } };
+  return { ...metadata, ling: { ...namespace, lead: { ...stored, avatar: { icon: avatar.icon, color: avatar.color ?? LEAD_NO_COLOR } } } };
 };
 
 export const newLeadMarker = (now: number) => ({ at: now });
 
 export const withSessionLead = (metadata: Metadata, lead: boolean, now: number): Metadata => {
-  const namespace = openchamberSchema.safeParse(metadata).data?.openchamber ?? {};
+  const namespace = lingSchema.safeParse(metadata).data?.ling ?? {};
   if (lead) {
     if (readLead(metadata)) return metadata;
-    return { ...metadata, openchamber: { ...namespace, lead: newLeadMarker(now) } };
+    return { ...metadata, ling: { ...namespace, lead: newLeadMarker(now) } };
   }
   if (!readLead(metadata)) return metadata;
   const rest = { ...namespace };
   delete rest.lead;
-  return { ...metadata, openchamber: rest };
+  return { ...metadata, ling: rest };
 };

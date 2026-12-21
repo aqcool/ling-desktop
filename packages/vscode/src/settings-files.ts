@@ -36,7 +36,7 @@ export const readSettingsFileTextSync = (filePath: string, onSetAside?: (backupN
     try {
       fs.renameSync(filePath, backupPath);
       onSetAside(path.basename(backupPath));
-      console.warn(`[OpenChamber] ${path.basename(filePath)} held no settings; moved it to ${path.basename(backupPath)} and starting it fresh.`);
+      console.warn(`[ling] ${path.basename(filePath)} held no settings; moved it to ${path.basename(backupPath)} and starting it fresh.`);
     } catch (error) {
       if (!(error instanceof Error && 'code' in error && error.code === 'ENOENT')) throw error;
     }

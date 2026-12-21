@@ -1,7 +1,7 @@
 import React from 'react';
 import { accountStorageBackend, type AccountKeys } from '@/lib/account/storage';
 import type { ScheduledTask } from '@/lib/scheduledTasksApi';
-import { useOpenChamberAccountStore } from '@/stores/useOpenChamberAccountStore';
+import { useLingAccountStore } from '@/stores/useLingAccountStore';
 
 export type AccountDevices = { names: ReadonlyMap<string, string | null>; current: ReadonlySet<string> };
 
@@ -24,7 +24,7 @@ export const otherRunnerOf = (task: ScheduledTask, devices: AccountDevices | nul
 };
 
 export const useAccountDevices = (tasks: readonly ScheduledTask[]): AccountDevices | null => {
-  const accounts = useOpenChamberAccountStore((state) => state.status?.available === true);
+  const accounts = useLingAccountStore((state) => state.status?.available === true);
   const wanted = accounts && tasks.some((task) => Boolean(task.runsOn));
   const [devices, setDevices] = React.useState<AccountDevices>(NO_DEVICES);
   React.useEffect(() => {

@@ -1,7 +1,7 @@
 import { isPlainObject, isProviderString } from './mappers.js';
 import { fieldAt } from './contracts.js';
 import type { Octokit } from './contracts.js';
-import type { SourceControlMutationTarget } from '@openchamber/sdk';
+import type { SourceControlMutationTarget } from '@ling/sdk';
 import type { MutationCompletion } from '../source-control/mutation-storage.js';
 
 type Project = { owner: string; name: string };

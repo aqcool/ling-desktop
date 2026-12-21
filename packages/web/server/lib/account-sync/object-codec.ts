@@ -6,7 +6,7 @@ import {
   sealObject,
   type Compression,
   type ObjectHeader,
-} from '@openchamber/account-core';
+} from '@ling/account-core';
 
 import type { ItemBody, KeyAccess } from './contracts.js';
 

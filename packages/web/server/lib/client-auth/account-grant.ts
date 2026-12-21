@@ -1,4 +1,4 @@
-import { connectProofSchema, type ConnectProof } from '@openchamber/account-core';
+import { connectProofSchema, type ConnectProof } from '@ling/account-core';
 
 import type { ClientInput, CreatedClient } from './contracts.js';
 import { isString } from './inputs.js';

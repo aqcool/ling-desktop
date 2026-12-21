@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { createNodeStatusReader } from '../node-self/status.js';
 import { createSlotReservations } from '../node-self/slots.js';
-import { createRemoteChildren } from '../openchamber-control/remote-children.js';
+import { createRemoteChildren } from '../ling-control/remote-children.js';
 import { autoCandidates } from './auto.js';
 import { createDelegation, parseWorkTarget } from './delegation.js';
 import { createDelegations } from './delegations.js';
@@ -20,8 +20,8 @@ import { createAgentToolRuntime } from '../agent-tool/runtime.js';
 import { classifyNodeRoute } from './policy.js';
 import { AGENTS_OFF, NODE_AGENT_ROUTE } from './agent-actions.js';
 import { nodeKeyOf } from './paths.js';
-import { createOpenChamberControlService } from '../openchamber-control/service.js';
-import { registerOpenChamberControlRoutes } from '../openchamber-control/routes.js';
+import { createLingControlService } from '../ling-control/service.js';
+import { registerLingControlRoutes } from '../ling-control/routes.js';
 import { createScheduledTaskService } from '../scheduled-tasks/service.js';
 import { createScheduledTasksRuntime } from '../scheduled-tasks/runtime.js';
 import { createProjectConfigRuntime } from '../projects/project-config.js';
@@ -36,7 +36,7 @@ afterEach(async () => {
 });
 
 const makeDirectory = async () => {
-  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-delegation-'));
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-delegation-'));
   directories.push(directory);
   return directory;
 };
@@ -58,14 +58,14 @@ const createFakeMachine = ({ total = 1, promptDispatched = true, sendDispatched 
     reserveSlot: status.reserveSlot,
     register: async (entry) => { registered.push(entry); return { id: entry.sessionId }; },
     unregister: async () => {},
-    readSession: async (id) => ({ metadata: { openchamber: { kind: 'operator-child', remoteOwner: sessions.find((session) => session.id === id)?.options.remoteOwner } } }),
+    readSession: async (id) => ({ metadata: { ling: { kind: 'operator-child', remoteOwner: sessions.find((session) => session.id === id)?.options.remoteOwner } } }),
     archive: async () => ({ failedIds: [] }),
   });
   const controlCalls = [];
   const handle = async (request) => {
     const body = request.body ? JSON.parse(request.body.toString('utf8')) : null;
-    if (request.path === '/api/openchamber/node/projects') return answer(200, { projects });
-    if (request.path === '/api/openchamber/node/status') return answer(200, await status.read());
+    if (request.path === '/api/ling/node/projects') return answer(200, { projects });
+    if (request.path === '/api/ling/node/status') return answer(200, await status.read());
     controlCalls.push(body);
     if (body.action === 'models.search') return answer(200, { models: [], input: body.input });
     if (body.action === 'session.status') {
@@ -116,17 +116,17 @@ describe('paired agent actions', () => {
     });
     const app = express();
     runtime.registerRoutes(app, express);
-    const token = runtime.createChildEnv().OPENCHAMBER_AGENT_TOOL_TOKEN;
-    const call = async (tool, input) => (await request(app).post('/api/openchamber/agent-tool')
+    const token = runtime.createChildEnv().LING_AGENT_TOOL_TOKEN;
+    const call = async (tool, input) => (await request(app).post('/api/ling/agent-tool')
       .set('authorization', `Bearer ${token}`).send({ tool, input, sessionID: 'ses_caller' }).expect(200)).body;
     const target = { kind: 'node', node: 'island' };
-    expect(await call('openchamber_schedule', { action: 'schedule.run', target, projectId: 'repo', taskId: 'fixture' })).toMatchObject({ ok: true, data: { machine: 'island' } });
-    expect(await call('openchamber_usage', { action: 'usage.read', target })).toMatchObject({ ok: true, data: { machine: 'island' } });
+    expect(await call('ling_schedule', { action: 'schedule.run', target, projectId: 'repo', taskId: 'fixture' })).toMatchObject({ ok: true, data: { machine: 'island' } });
+    expect(await call('ling_usage', { action: 'usage.read', target })).toMatchObject({ ok: true, data: { machine: 'island' } });
     capabilities.pop();
-    expect(await call('openchamber_usage', { action: 'usage.read', target })).toMatchObject({ ok: false, error: { code: 'needs_update' } });
+    expect(await call('ling_usage', { action: 'usage.read', target })).toMatchObject({ ok: false, error: { code: 'needs_update' } });
     blocked = true;
-    expect(await call('openchamber_schedule', { action: 'schedule.run', target, projectId: 'repo', taskId: 'fixture' })).toMatchObject({ ok: false, error: { code: 'enterprise_mode' } });
-    expect(await call('openchamber', { action: 'models.list' })).toMatchObject({ ok: true, data: { machine: 'local' } });
+    expect(await call('ling_schedule', { action: 'schedule.run', target, projectId: 'repo', taskId: 'fixture' })).toMatchObject({ ok: false, error: { code: 'enterprise_mode' } });
+    expect(await call('ling', { action: 'models.list' })).toMatchObject({ ok: true, data: { machine: 'local' } });
     expect(sent).toEqual([{ path: NODE_AGENT_ROUTE, action: 'schedule.run', project: 'repo' }, { path: NODE_AGENT_ROUTE, action: 'usage.read', project: undefined }]);
     expect(classifyNodeRoute('POST', NODE_AGENT_ROUTE)?.code).toBe('hub_internal_only');
     expect(classifyNodeRoute('POST', '/api/projects/repo/scheduled-tasks')?.code).toBe('node_read_only_route');
@@ -165,7 +165,7 @@ describe('turning a scheduled task on from the hub', () => {
     const listProjects = async () => [{ id: 'proj', path: repo }];
     const scheduler = createScheduledTasksRuntime({ buildOpenCodeUrl: () => 'http://localhost', getOpenCodeAuthHeaders: () => ({}), waitForOpenCodeReady: async () => {}, projectConfigRuntime: config, listProjects });
     const scheduled = createScheduledTaskService({ readSettingsFromDiskMigrated: async () => ({ projects: await listProjects() }), sanitizeProjects: (projects) => projects, projectConfigRuntime: config, scheduledTasksRuntime: scheduler });
-    const controlService = createOpenChamberControlService({
+    const controlService = createLingControlService({
       readSettingsFromDiskMigrated: async () => ({ projects: await listProjects() }),
       sanitizeProjects: (projects) => projects,
       buildOpenCodeUrl: () => 'http://localhost',
@@ -177,10 +177,10 @@ describe('turning a scheduled task on from the hub', () => {
       isOpenCodeDirectoryTrusted: async () => true,
     });
     const app = express();
-    registerOpenChamberControlRoutes(app, { controlService, hubCallerOf: async () => ({ hub: 'hub-server-id-0123456789', hubLabel: 'Laptop' }), hubStandingOf: async () => 'allowed' });
+    registerLingControlRoutes(app, { controlService, hubCallerOf: async () => ({ hub: 'hub-server-id-0123456789', hubLabel: 'Laptop' }), hubStandingOf: async () => 'allowed' });
     const capabilities = older ? ['node.agent-tools.v1'] : ['node.agent-tools.v1', 'node.schedule-approval.v1'];
     const handle = async (req) => {
-      if (req.path === '/api/openchamber/node/status') return answer(200, { ...LIVE_STATUS, serverId: SERVER_ID, capabilities, ...status });
+      if (req.path === '/api/ling/node/status') return answer(200, { ...LIVE_STATUS, serverId: SERVER_ID, capabilities, ...status });
       const res = await request(app).post(req.path).set('content-type', 'application/json').send(req.body.toString('utf8'));
       return answer(res.status, res.body);
     };
@@ -263,10 +263,10 @@ describe('turning a scheduled task on from the hub', () => {
     });
     const app = express();
     runtime.registerRoutes(app, express);
-    const token = runtime.createChildEnv().OPENCHAMBER_AGENT_TOOL_TOKEN;
+    const token = runtime.createChildEnv().LING_AGENT_TOOL_TOKEN;
 
-    const { body } = await request(app).post('/api/openchamber/agent-tool').set('authorization', `Bearer ${token}`)
-      .send({ tool: 'openchamber_schedule', sessionID: 'ses_caller', input: { action: 'toggle', target: { kind: 'node', node: 'island' }, directory: machine.directory, taskId: ` ${synced}`, disabled: false } }).expect(200);
+    const { body } = await request(app).post('/api/ling/agent-tool').set('authorization', `Bearer ${token}`)
+      .send({ tool: 'ling_schedule', sessionID: 'ses_caller', input: { action: 'toggle', target: { kind: 'node', node: 'island' }, directory: machine.directory, taskId: ` ${synced}`, disabled: false } }).expect(200);
     expect(body).toMatchObject({ ok: false, error: { code: 'needs_update' } });
     expect(await machine.approval('synced.md')).toBe('hold');
   });
@@ -669,22 +669,22 @@ describe('nesting a machine session under its hub parent', () => {
   const remoteOwner = { hub: 'hub-server-id-0123456789', hubLabel: 'Laptop', sessionId: 'ses_parent' };
 
   it('sets the parent from the hub\'s registry and drops the machine\'s owner mark', () => {
-    const record = { id: 'ses_island1', metadata: { openchamber: { kind: 'operator-child', remoteOwner, report: { state: 'done' } } } };
-    expect(projectDelegatedParent(record, parentOf)).toEqual({ id: 'ses_island1', metadata: { openchamber: { kind: 'operator-child', parentID: 'ses_parent', report: { state: 'done' } } } });
+    const record = { id: 'ses_island1', metadata: { ling: { kind: 'operator-child', remoteOwner, report: { state: 'done' } } } };
+    expect(projectDelegatedParent(record, parentOf)).toEqual({ id: 'ses_island1', metadata: { ling: { kind: 'operator-child', parentID: 'ses_parent', report: { state: 'done' } } } });
   });
 
   it('never trusts a parent the machine names itself', () => {
-    const claimed = { id: 'ses_other', metadata: { openchamber: { kind: 'operator-child', remoteOwner: { ...remoteOwner, sessionId: 'ses_victim' } } } };
+    const claimed = { id: 'ses_other', metadata: { ling: { kind: 'operator-child', remoteOwner: { ...remoteOwner, sessionId: 'ses_victim' } } } };
     expect(projectDelegatedParent(claimed, parentOf)).toBe(claimed);
-    const takenOver = { id: 'ses_island1', metadata: { openchamber: { workState: 'open' } } };
+    const takenOver = { id: 'ses_island1', metadata: { ling: { workState: 'open' } } };
     expect(projectDelegatedParent(takenOver, parentOf)).toBe(takenOver);
   });
 
   it('projects the parent into the session events the hub passes on', () => {
-    const created = { type: 'session.created', data: { sessionID: 'ses_island1', metadata: { openchamber: { kind: 'operator-child', remoteOwner } } } };
-    expect(projectDelegatedEvent(created, parentOf).data.metadata.openchamber).toEqual({ kind: 'operator-child', parentID: 'ses_parent' });
-    const updated = { type: 'session.metadata.updated', data: { sessionID: 'ses_island1', metadata: { openchamber: { kind: 'operator-child', remoteOwner, report: { state: 'waiting' } } } } };
-    expect(projectDelegatedEvent(updated, parentOf).data.metadata.openchamber.parentID).toBe('ses_parent');
+    const created = { type: 'session.created', data: { sessionID: 'ses_island1', metadata: { ling: { kind: 'operator-child', remoteOwner } } } };
+    expect(projectDelegatedEvent(created, parentOf).data.metadata.ling).toEqual({ kind: 'operator-child', parentID: 'ses_parent' });
+    const updated = { type: 'session.metadata.updated', data: { sessionID: 'ses_island1', metadata: { ling: { kind: 'operator-child', remoteOwner, report: { state: 'waiting' } } } } };
+    expect(projectDelegatedEvent(updated, parentOf).data.metadata.ling.parentID).toBe('ses_parent');
     const status = { type: 'session.status', data: { sessionID: 'ses_island1' } };
     expect(projectDelegatedEvent(status, parentOf)).toBe(status);
   });

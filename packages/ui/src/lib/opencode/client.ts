@@ -568,7 +568,7 @@ class OpencodeService {
 
   async setResponseStyleInstruction(directory: string, sessionID: string, instruction: string | null): Promise<void> {
     const entry = this.getScopedSdkClient(directory).experimental.session.instructions.entry
-    const key = "openchamber.response-style"
+    const key = "ling.response-style"
     const value = instruction?.trim()
     if (value) await entry.put({ sessionID, key, value })
     else await entry.remove({ sessionID, key })
@@ -862,7 +862,7 @@ class OpencodeService {
         search: options.search,
         cursor: options.cursor,
         parentID: rootsOnly ? null : options.parentID,
-      }, options.machineId ? { headers: { ...headers, "x-openchamber-machine-head": options.machineId } } : headers ? { headers } : undefined),
+      }, options.machineId ? { headers: { ...headers, "x-ling-machine-head": options.machineId } } : headers ? { headers } : undefined),
     )
     let response: Awaited<ReturnType<typeof list>>
     if (rootsOnly && serverCapabilities.has(ROOTS_ONLY_CAPABILITY)) {
@@ -988,7 +988,7 @@ class OpencodeService {
       response = await list()
     }
     const items = projectMessages(response.data, id).map(({ message, parts }) => ({ info: message, parts }))
-    const lastPage = !("openchamberColdWindow" in response && response.openchamberColdWindow === true) && options?.limit !== undefined && items.length < options.limit
+    const lastPage = !("lingColdWindow" in response && response.lingColdWindow === true) && options?.limit !== undefined && items.length < options.limit
     return {
       items,
       cursor: pageCursor({ ...response.cursor, next: lastPage ? undefined : response.cursor.next }),
@@ -1897,7 +1897,7 @@ class OpencodeService {
     }
 
     if (options?.asProject) {
-      const response = await runtimeFetch('/api/openchamber/directory', {
+      const response = await runtimeFetch('/api/ling/directory', {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -2132,7 +2132,7 @@ class OpencodeService {
       return null
     }
 
-    const url = '/api/openchamber/directory'
+    const url = '/api/ling/directory'
 
     try {
       const response = await runtimeFetch(url, {

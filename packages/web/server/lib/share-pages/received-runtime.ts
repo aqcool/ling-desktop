@@ -1,4 +1,4 @@
-import { OpenChamberControlError, controlErrorFields } from '../openchamber-control/error.js';
+import { LingControlError, controlErrorFields } from '../ling-control/error.js';
 import type { Request } from '../shared/http-contracts.js';
 import type { createReceivedPageStore, ReceivedPage } from './received-store.js';
 import type { createShareViewerClient } from './relay-client.js';
@@ -25,8 +25,8 @@ const MAX_ANSWER_SUMMARY_LENGTH = 500;
 const MAX_ANSWER_DATA_LENGTH = 16_000;
 
 const ENTERPRISE_ERROR = 'Opening shared pages is not available in enterprise mode without a relay the policy allows.';
-const enterpriseRefusal = () => new OpenChamberControlError(ENTERPRISE_ERROR, 403, { code: 'enterprise_mode' });
-const relayUnreachable = (cause: unknown) => new OpenChamberControlError(`Could not reach the share relay: ${controlErrorFields(cause)?.message ?? 'unknown error'}`, 502);
+const enterpriseRefusal = () => new LingControlError(ENTERPRISE_ERROR, 403, { code: 'enterprise_mode' });
+const relayUnreachable = (cause: unknown) => new LingControlError(`Could not reach the share relay: ${controlErrorFields(cause)?.message ?? 'unknown error'}`, 502);
 
 export interface ReceivedPagesOptions {
   crypto: typeof import('node:crypto');
@@ -35,7 +35,7 @@ export interface ReceivedPagesOptions {
   isAvailable: () => boolean;
   isEnterpriseMode: () => boolean;
   allowedBases: () => Promise<string[]>;
-  broadcast?: (event: { type: 'openchamber:received-page'; properties: { receivedId: string } }) => void;
+  broadcast?: (event: { type: 'ling:received-page'; properties: { receivedId: string } }) => void;
   inbox?: AccountInbox | null;
   now?: () => number;
   logger?: Pick<Console, 'warn'>;
@@ -76,7 +76,7 @@ export const createReceivedPagesRuntime = ({
     record.updatedAt = now();
     await store.save(record);
     try {
-      broadcast({ type: 'openchamber:received-page', properties: { receivedId: record.id } });
+      broadcast({ type: 'ling:received-page', properties: { receivedId: record.id } });
     } catch (error) {
       logger.warn('[received-pages] broadcast failed:', controlErrorFields(error)?.message ?? error);
     }
@@ -107,11 +107,11 @@ export const createReceivedPagesRuntime = ({
 
   const findRecord = async (id: string | undefined) => {
     requireAvailable();
-    if (!isString(id) || !RECEIVED_ID_PATTERN.test(id)) throw new OpenChamberControlError('No such shared page', 404);
+    if (!isString(id) || !RECEIVED_ID_PATTERN.test(id)) throw new LingControlError('No such shared page', 404);
     const record = await store.get(id);
-    if (!record) throw new OpenChamberControlError('No such shared page', 404);
+    if (!record) throw new LingControlError('No such shared page', 404);
     if (isAccountPage(record) && isEnterpriseMode()) throw accountEnterpriseRefusal();
-    if (isAccountPage(record) && !(inbox && inbox.serves(await inbox.serving(), record))) throw new OpenChamberControlError('No such shared page', 404);
+    if (isAccountPage(record) && !(inbox && inbox.serves(await inbox.serving(), record))) throw new LingControlError('No such shared page', 404);
     if (isEnterpriseMode() && !(await allowedBases()).includes(record.base)) throw enterpriseRefusal();
     return record;
   };
@@ -145,14 +145,14 @@ export const createReceivedPagesRuntime = ({
     } catch (error) {
       if (error instanceof ShareLinkError) {
         if (error.code === 'link_not_allowed' && isEnterpriseMode()) throw enterpriseRefusal();
-        throw new OpenChamberControlError(error.message, 400, { code: error.code });
+        throw new LingControlError(error.message, 400, { code: error.code });
       }
       throw error;
     }
     const id = receivedPageId(crypto, link.base, link.shareId);
     return withLock(id, async () => {
       const existing = await store.get(id);
-      if (existing && isAccountPage(existing)) throw new OpenChamberControlError('This is not a share link', 400, { code: 'invalid_link' });
+      if (existing && isAccountPage(existing)) throw new LingControlError('This is not a share link', 400, { code: 'invalid_link' });
       const record: ReceivedPage = existing ?? {
         version: 1,
         id,
@@ -212,12 +212,12 @@ export const createReceivedPagesRuntime = ({
   const document = async (id: string | undefined) => {
     const record = await findRecord(id);
     const html = record.secrets || isAccountPage(record) ? await store.readDocument(record.id) : null;
-    if (html === null) throw new OpenChamberControlError('The page has not been opened yet', 404);
+    if (html === null) throw new LingControlError('The page has not been opened yet', 404);
     return { html };
   };
 
   const open = async (id: string | undefined, pin: Request['body']) => {
-    if (!isString(pin) || !PIN_PATTERN.test(pin)) throw new OpenChamberControlError('pin must be six digits', 400);
+    if (!isString(pin) || !PIN_PATTERN.test(pin)) throw new LingControlError('pin must be six digits', 400);
     const record = await findRecord(id);
     return withLock(id, async () => {
       if (record.secrets || isAccountPage(record)) return viewOf(record);
@@ -238,7 +238,7 @@ export const createReceivedPagesRuntime = ({
       try {
         value = readReceivedDocument(await openJson(await importEncKey(secrets.enc), opened.blob, DOCUMENT_AAD));
       } catch {
-        throw new OpenChamberControlError('The page could not be decrypted', 502);
+        throw new LingControlError('The page could not be decrypted', 502);
       }
       await store.saveDocument(record.id, value.html);
       Object.assign(record, {
@@ -257,12 +257,12 @@ export const createReceivedPagesRuntime = ({
     const fields = answerInputFields(input);
     const raw = isString(fields?.summary) ? fields.summary : '';
     const summary = exact ? raw : raw.trim().slice(0, MAX_ANSWER_SUMMARY_LENGTH);
-    if (!summary.trim()) throw new OpenChamberControlError('summary is required', 400);
-    if (summary.length > MAX_ANSWER_SUMMARY_LENGTH) throw new OpenChamberControlError(`summary is ${summary.length} characters; the limit is ${MAX_ANSWER_SUMMARY_LENGTH}`, 400);
+    if (!summary.trim()) throw new LingControlError('summary is required', 400);
+    if (summary.length > MAX_ANSWER_SUMMARY_LENGTH) throw new LingControlError(`summary is ${summary.length} characters; the limit is ${MAX_ANSWER_SUMMARY_LENGTH}`, 400);
     const data = isPlainObject(input) && input.data !== undefined ? input.data : null;
     const encoded = JSON.stringify(data);
     if (encoded === undefined || encoded.length > MAX_ANSWER_DATA_LENGTH) {
-      throw new OpenChamberControlError(`The answer is larger than the ${MAX_ANSWER_DATA_LENGTH} characters a shared page takes`, 413);
+      throw new LingControlError(`The answer is larger than the ${MAX_ANSWER_DATA_LENGTH} characters a shared page takes`, 413);
     }
     const parsed: JsonValue = JSON.parse(encoded);
     return { summary, data: parsed };
@@ -273,9 +273,9 @@ export const createReceivedPagesRuntime = ({
     const { summary, data } = readAnswerInput(input, isAccountPage(record));
     return withLock(id, async () => {
       if (isAccountPage(record)) return answerAccountPage(record, summary, data);
-      if (!record.secrets) throw new OpenChamberControlError('Open the page with its PIN first', 409);
-      if (record.answer) throw new OpenChamberControlError('The answer was already sent', 409);
-      if (!record.wantsAnswer) throw new OpenChamberControlError('This page does not take an answer', 409);
+      if (!record.secrets) throw new LingControlError('Open the page with its PIN first', 409);
+      if (record.answer) throw new LingControlError('The answer was already sent', 409);
+      if (!record.wantsAnswer) throw new LingControlError('This page does not take an answer', 409);
       const submittedAt = now();
       const sealed = await sealJson(await importEncKey(fromBase64Url(record.secrets.enc)), { v: 1, data, summary, submittedAt }, ANSWER_AAD);
       let sent;
@@ -286,11 +286,11 @@ export const createReceivedPagesRuntime = ({
       }
       if (!sent.ok) {
         if (![409, 410, 423].includes(sent.httpStatus)) {
-          throw new OpenChamberControlError(`The share relay refused the answer (${sent.httpStatus})`, 502);
+          throw new LingControlError(`The share relay refused the answer (${sent.httpStatus})`, 502);
         }
         applyPublicState(record, sent);
         await persist(record);
-        throw new OpenChamberControlError(`The page no longer takes an answer (${record.status})`, 409, { code: `page_${record.status}` });
+        throw new LingControlError(`The page no longer takes an answer (${record.status})`, 409, { code: `page_${record.status}` });
       }
       Object.assign(record, { answer: { summary, data, submittedAt }, status: 'answered' });
       await persist(record);
@@ -299,22 +299,22 @@ export const createReceivedPagesRuntime = ({
   };
 
   const answerAccountPage = async (record: ReceivedPage & { account: NonNullable<ReceivedPage['account']> }, summary: string, data: JsonValue) => {
-    if (record.answer) throw new OpenChamberControlError('The answer was already sent', 409);
-    if (!record.wantsAnswer) throw new OpenChamberControlError('This page does not take an answer', 409);
-    if (!inbox) throw new OpenChamberControlError('This server cannot answer pages sent to an account', 503);
-    if (record.expiresAt !== null && now() >= record.expiresAt) throw new OpenChamberControlError('The page no longer takes an answer (expired)', 409, { code: 'page_expired' });
+    if (record.answer) throw new LingControlError('The answer was already sent', 409);
+    if (!record.wantsAnswer) throw new LingControlError('This page does not take an answer', 409);
+    if (!inbox) throw new LingControlError('This server cannot answer pages sent to an account', 503);
+    if (record.expiresAt !== null && now() >= record.expiresAt) throw new LingControlError('The page no longer takes an answer (expired)', 409, { code: 'page_expired' });
     const submittedAt = now();
     let sent;
     try {
       sent = await inbox.answer(record, { summary, data, submittedAt });
     } catch (error) {
-      if (error instanceof OpenChamberControlError) throw error;
+      if (error instanceof LingControlError) throw error;
       throw relayUnreachable(error);
     }
     if (!sent.ok) {
       record.status = sent.status;
       await persist(record);
-      throw new OpenChamberControlError(`The page no longer takes an answer (${sent.status})`, 409, { code: `page_${sent.status}` });
+      throw new LingControlError(`The page no longer takes an answer (${sent.status})`, 409, { code: `page_${sent.status}` });
     }
     Object.assign(record, { answer: { summary, data, submittedAt }, status: 'answered' });
     await persist(record);

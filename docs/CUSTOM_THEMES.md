@@ -18,7 +18,7 @@ UI colors use the same
 surface mapping as the VS Code runtime adapter; general TextMate and semantic
 token colors populate the syntax palette, and diff colors remain separate.
 Regular imports soften borders and selected rows, adjust text for readability,
-and adapt backgrounds and status colors to OpenChamber. Syntax colors retain
+and adapt backgrounds and status colors to ling. Syntax colors retain
 the source palette. High-contrast themes keep stronger contrast.
 The theme is saved on the connected server and selected in its light/dark mode.
 Package imports resolve JSON `include` and token files inside the downloaded VSIX.
@@ -27,17 +27,17 @@ For individual files with those references, export the active theme with
 
 Delete a custom theme using the trash icon beside it in the theme dropdown.
 This includes valid themes you added directly to the server's `themes` folder.
-Deleting a selected theme restores the standard OpenChamber theme for that mode.
+Deleting a selected theme restores the standard ling theme for that mode.
 Built-in themes cannot be deleted. Delete and reimport a theme to update it.
 
 ## Create your own theme
 
-Save the example below as `~/.config/openchamber/themes/my-theme-dark.json` on
-the machine running your OpenChamber server. Create the `themes` directory if
-it does not exist. A custom OpenChamber data directory uses its own `themes`
+Save the example below as `~/.config/ling/themes/my-theme-dark.json` on
+the machine running your ling server. Create the `themes` directory if
+it does not exist. A custom ling data directory uses its own `themes`
 folder. When connected to a remote server, put the file on that server.
 
-OpenChamber picks up the file within a couple of seconds. Select your theme in
+ling picks up the file within a couple of seconds. Select your theme in
 the dark theme dropdown under **Settings → Appearance**. Saved edits apply the
 same way in every open window.
 
@@ -47,7 +47,7 @@ the same display name. Choose each variant in its matching dropdown.
 
 ### Start with the base colors
 
-This is a complete theme. OpenChamber supplies omitted states, foregrounds, syntax aliases and diff backgrounds.
+This is a complete theme. ling supplies omitted states, foregrounds, syntax aliases and diff backgrounds.
 
 ```json
 {
@@ -86,8 +86,8 @@ This is a complete theme. OpenChamber supplies omitted states, foregrounds, synt
 
 Use hex or `rgb()`/`rgba()` colors for automatic contrast adjustment. Hex alpha is supported, such as `#ffffff20`. Surfaces can be opaque or translucent; there is no required alpha value.
 
-Custom OpenChamber JSON files use your explicit colors as written. The VS Code
-import adjustments do not run on these files. OpenChamber fills in omitted
+Custom ling JSON files use your explicit colors as written. The VS Code
+import adjustments do not run on these files. ling fills in omitted
 roles, but you should check the contrast of colors you override yourself.
 
 ## Color roles
@@ -124,9 +124,9 @@ Optional `config.fonts` accepts `sans`, `mono` and `heading`. Optional `config.t
 
 ## Background, corners and parts
 
-Beyond colors, a theme describes its look as values that OpenChamber applies itself. There is no CSS in a theme and no way to target the app's markup: the options below are the whole list, and they keep working as the app's interface changes. They apply on web, desktop and mobile. The VS Code extension follows VS Code's theme and ignores them.
+Beyond colors, a theme describes its look as values that ling applies itself. There is no CSS in a theme and no way to target the app's markup: the options below are the whole list, and they keep working as the app's interface changes. They apply on web, desktop and mobile. The VS Code extension follows VS Code's theme and ignores them.
 
-A value OpenChamber cannot use (a misspelled option, a number out of range, something that is not a color) is skipped with a warning in the browser console, and the rest of the theme still applies. Colors in `colors` work as before: an invalid one skips the whole theme.
+A value ling cannot use (a misspelled option, a number out of range, something that is not a color) is skipped with a warning in the browser console, and the rest of the theme still applies. Colors in `colors` work as before: an invalid one skips the whole theme.
 
 ### Background
 
@@ -160,7 +160,7 @@ Replacing the image file updates open windows. While a background is drawn, the 
 
 `corners` scales every corner in the app: `0` is square, `1` the app's own corners, `2` twice as round.
 
-The icon rail shares the window background. Older themes still load, but OpenChamber ignores `parts.iconRail.background`.
+The icon rail shares the window background. Older themes still load, but ling ignores `parts.iconRail.background`.
 
 Set `"windowTint": "#18406080"` at the top level to tint the header, sidebar, icon rail and gaps between panels blue at 50% opacity. The last two hex digits set opacity: `00` leaves the blur clear, `ff` hides it. Without blur, the tint goes over the solid window background. You can also use `rgba(24, 64, 96, 0.5)` or `transparent`, or override `windowTint` in a state. Omit it for the automatic tint. A part's own background paints over the tint.
 
@@ -237,11 +237,11 @@ A theme can bring up to two font files: put WOFF2, WOFF, TTF or OTF files of at 
 
 ### Share a theme as one file
 
-A `.octheme` file is a zip archive with one theme JSON at its top level and the picture and font files that JSON names next to it. Other files in the archive are ignored. In **Settings → Appearance**, the download button beside a custom theme saves its `.octheme` file. To install one, drop it on the theme list or choose it with **Browse themes → Choose theme file**; OpenChamber switches to the theme. Installing a theme whose ID is already installed asks before replacing it.
+A `.octheme` file is a zip archive with one theme JSON at its top level and the picture and font files that JSON names next to it. Other files in the archive are ignored. In **Settings → Appearance**, the download button beside a custom theme saves its `.octheme` file. To install one, drop it on the theme list or choose it with **Browse themes → Choose theme file**; ling switches to the theme. Installing a theme whose ID is already installed asks before replacing it.
 
 The installed files take names owned by the theme: `<id>.json` and `<id>-background|ui|code-<hash>.<ext>`, where the hash comes from the file's contents. Deleting the theme in Settings deletes those files too, unless another theme names one of them. A file is at most 48 MB, the picture at most 16 MB and each font at most 8 MB.
 
-A web page can offer an install button for the desktop app: `openchamber://themes/install?url=<encoded https URL of the .octheme file>`. OpenChamber asks before installing, and downloads theme files by link only from `openchamber.dev` and its subdomains.
+A web page can offer an install button for the desktop app: `ling://themes/install?url=<encoded https URL of the .octheme file>`. ling asks before installing, and downloads theme files by link only from `openchamber.dev` and its subdomains.
 
 ### Make a theme with an agent
 
@@ -249,7 +249,7 @@ Type `/new-theme` and what you want in a chat, for example `/new-theme a dark fo
 
 ### See-through windows on Linux
 
-On Linux, start the desktop app with `OPENCHAMBER_TRANSPARENT_WINDOW=1` and keep the default title bar (not the native one in Settings) to let the desktop show through the window. The amount comes from the theme's own colors: give `colors.surface.background`, `colors.surface.muted` or `colors.surface.elevated` an alpha, such as `#101418cc` or `rgb(16 20 24 / 0.8)`, and those surfaces show that much of the desktop. Docked panels are cards on the `surface.background` canvas, so the canvas behind a panel adds to its fill. A theme whose surface colors are opaque, or whose alpha OpenChamber cannot read (a `var()` or `color-mix()`), stays opaque.
+On Linux, start the desktop app with `LING_TRANSPARENT_WINDOW=1` and keep the default title bar (not the native one in Settings) to let the desktop show through the window. The amount comes from the theme's own colors: give `colors.surface.background`, `colors.surface.muted` or `colors.surface.elevated` an alpha, such as `#101418cc` or `rgb(16 20 24 / 0.8)`, and those surfaces show that much of the desktop. Docked panels are cards on the `surface.background` canvas, so the canvas behind a panel adds to its fill. A theme whose surface colors are opaque, or whose alpha ling cannot read (a `var()` or `color-mix()`), stays opaque.
 
 Without the environment variable, with the native title bar, and on other platforms and runtimes, the window stays opaque and the theme renders as it always has. In a see-through window text and icons drop their alpha so they stay readable, and the composer and the sidebar while it peeks over the chat keep opaque fills, because messages scroll under them.
 

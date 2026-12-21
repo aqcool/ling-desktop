@@ -1,6 +1,6 @@
 import type { GlobalMessageStreamHub } from '../event-stream/global-hub.js';
 import type { JsonValue } from '../shared/json-values.js';
-import type { MetadataDecider, SessionMetadata } from '../openchamber-sessions/session-metadata-store.js';
+import type { MetadataDecider, SessionMetadata } from '../ling-sessions/session-metadata-store.js';
 import type { PermissionMode } from './modes.js';
 import type { LegacyPermissionClientsOptions } from './legacy-clients.js';
 

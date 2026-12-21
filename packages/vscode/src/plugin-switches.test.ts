@@ -9,7 +9,7 @@ import { applyPluginSwitchPolicies, readPluginSwitches, setPluginSwitch } from '
 
 const directories: string[] = [];
 const temporaryDirectory = (): string => {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-vscode-plugin-switch-'));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-vscode-plugin-switch-'));
   directories.push(directory);
   return directory;
 };
@@ -59,7 +59,7 @@ describe('managed OpenCode layer', () => {
     const configPath = env.OPENCODE_CONFIG;
     assert.ok(configPath);
     assert.deepEqual(JSON.parse(fs.readFileSync(configPath, 'utf8')), {
-      plugins: [path.join(directory, 'shell-description', 'openchamber-shell-description')],
+      plugins: [path.join(directory, 'shell-description', 'ling-shell-description')],
       policies: [{ action: 'integration.use', resource: 'plugin:opencode-wakatime', effect: 'deny' }],
     });
   });
@@ -74,7 +74,7 @@ describe('managed OpenCode layer', () => {
     const configPath = env.OPENCODE_CONFIG;
     assert.ok(configPath);
     assert.deepEqual(JSON.parse(fs.readFileSync(configPath, 'utf8')), {
-      plugins: [path.join(directory, 'shell-description', 'openchamber-shell-description')],
+      plugins: [path.join(directory, 'shell-description', 'ling-shell-description')],
       policies: [{ action: 'integration.use', resource: 'plugin:opencode-wakatime', effect: 'deny' }],
     });
   });
@@ -85,14 +85,14 @@ describe('managed OpenCode layer', () => {
 
     const env: NodeJS.ProcessEnv = {
       OPENCODE_CONFIG: '/user/opencode.json',
-      OPENCODE_CONFIG_CONTENT: JSON.stringify({ theme: 'openchamber' }),
+      OPENCODE_CONFIG_CONTENT: JSON.stringify({ theme: 'ling' }),
     };
     assert.deepEqual(applyPluginSwitchPolicies(env, directory, { userOwnsConfig: true }), { updated: false, requiresManualRestart: true });
     assert.equal(env.OPENCODE_CONFIG, '/user/opencode.json');
     const content = env.OPENCODE_CONFIG_CONTENT;
     assert.ok(content);
     assert.deepEqual(JSON.parse(content), {
-      theme: 'openchamber',
+      theme: 'ling',
       policies: [{ action: 'integration.use', resource: 'plugin:opencode-wakatime', effect: 'deny' }],
     });
   });
@@ -118,7 +118,7 @@ describe('managed OpenCode layer', () => {
     const env: NodeJS.ProcessEnv = {};
     applyPluginSwitchPolicies(env, directory, { userOwnsConfig: false });
     assert.deepEqual(JSON.parse(fs.readFileSync(path.join(directory, 'opencode.managed.json'), 'utf8')), {
-      plugins: [path.join(directory, 'shell-description', 'openchamber-shell-description')],
+      plugins: [path.join(directory, 'shell-description', 'ling-shell-description')],
       policies: [],
     });
     assert.equal(env.OPENCODE_CONFIG, path.join(directory, 'opencode.managed.json'));

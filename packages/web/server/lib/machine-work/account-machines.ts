@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-import { checkRoutes, dialableRoutes, type DeviceKeyAccess } from '@openchamber/account-core';
+import { checkRoutes, dialableRoutes, type DeviceKeyAccess } from '@ling/account-core';
 import { z } from 'zod';
 
 import type { ExternalEnrollRequest, ObtainedClient } from '../nodes/enroll.js';
@@ -9,8 +9,8 @@ import { NodeError } from '../nodes/errors.js';
 import type { NodeRoute } from '../nodes/registry.js';
 import { parseJsonAnswer, sendToNode } from '../nodes/transport.js';
 import type { MachinesHubAccess } from '../nodes/wiring.js';
-import type { OpenChamberAccountRuntime } from '../openchamber-account/runtime.js';
-import { connectAsThisDevice } from '../openchamber-account/routes.js';
+import type { LingAccountRuntime } from '../ling-account/runtime.js';
+import { connectAsThisDevice } from '../ling-account/routes.js';
 
 const SYNC_EVERY_MS = 3 * 60_000;
 const FIRST_SYNC_AFTER_MS = 15_000;
@@ -26,7 +26,7 @@ const redeemAnswerSchema = z.object({
 });
 const refusalSchema = z.object({ code: z.string() });
 
-type AccountMachine = NonNullable<Awaited<ReturnType<OpenChamberAccountRuntime['machines']>>>[number];
+type AccountMachine = NonNullable<Awaited<ReturnType<LingAccountRuntime['machines']>>>[number];
 
 export type AccountMachineState = 'connected' | 'connecting' | 'not-connected' | 'offline' | 'needs-keys' | 'failed' | 'removed' | 'no-route' | 'not-a-server';
 
@@ -43,7 +43,7 @@ export interface AccountMachineView {
 
 export interface AccountMachinesDependencies {
   hub: Pick<MachinesHubAccess, 'addNode' | 'knownNodes' | 'liveOfNode' | 'dataDir'>;
-  account: () => Pick<OpenChamberAccountRuntime, 'lease' | 'machines' | 'connectGrant' | 'wake'>;
+  account: () => Pick<LingAccountRuntime, 'lease' | 'machines' | 'connectGrant' | 'wake'>;
   keys: () => DeviceKeyAccess | null;
   isBlocked: () => boolean;
   autoConnect: boolean;

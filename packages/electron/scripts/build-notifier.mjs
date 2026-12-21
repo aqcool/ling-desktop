@@ -15,7 +15,7 @@ const RUST_TARGETS = {
 
 const macSources = path.join(root, 'native', 'notifier-macos', 'Sources', 'main.swift');
 const macStaged = path.join(root, 'resources', 'notifier-macos');
-export const MAC_NOTIFIER_APP = 'OpenChamber Notifications.app';
+export const MAC_NOTIFIER_APP = 'ling Notifications.app';
 const MAC_SWIFT_TARGETS = { x64: 'x86_64-apple-macos12.0', arm64: 'arm64-apple-macos12.0' };
 
 fs.rmSync(staged, { recursive: true, force: true });
@@ -28,19 +28,19 @@ const buildMacNotifier = () => {
   fs.rmSync(macStaged, { recursive: true, force: true });
   fs.mkdirSync(path.join(contents, 'MacOS'), { recursive: true });
   fs.mkdirSync(path.join(contents, 'Resources'), { recursive: true });
-  const executable = path.join(contents, 'MacOS', 'OpenChamber Notifications');
+  const executable = path.join(contents, 'MacOS', 'ling Notifications');
   const build = spawnSync('xcrun', ['swiftc', '-O', '-target', target, '-framework', 'AppKit', '-framework', 'UserNotifications', '-o', executable, macSources], { stdio: 'inherit' });
   if (build.error || build.status !== 0) {
     console.error(`[notifier] swiftc for ${target} failed${build.error ? `: ${build.error.message}` : ''}; install the Xcode command line tools to package the desktop app`);
     process.exit(1);
   }
-  const icons = process.env.OPENCHAMBER_DESKTOP_CHANNEL === 'canary' ? 'icons-canary' : 'icons';
+  const icons = process.env.LING_DESKTOP_CHANNEL === 'canary' ? 'icons-canary' : 'icons';
   fs.copyFileSync(path.join(root, 'resources', icons, 'icon.icns'), path.join(contents, 'Resources', 'icon.icns'));
   const plist = {
     CFBundleIdentifier: `${packageJson.build.appId}.notifications`,
-    CFBundleName: 'OpenChamber Notifications',
+    CFBundleName: 'ling Notifications',
     CFBundleDisplayName: 'ling',
-    CFBundleExecutable: 'OpenChamber Notifications',
+    CFBundleExecutable: 'ling Notifications',
     CFBundleIconFile: 'icon.icns',
     CFBundlePackageType: 'APPL',
     CFBundleShortVersionString: packageJson.version,
@@ -65,7 +65,7 @@ if (!target) {
   console.error(`[notifier] no Rust target for ${process.platform}`);
   process.exit(1);
 }
-const binary = process.platform === 'win32' ? 'openchamber-notifier.exe' : 'openchamber-notifier';
+const binary = process.platform === 'win32' ? 'ling-notifier.exe' : 'ling-notifier';
 spawnSync('rustup', ['target', 'add', target], { stdio: 'inherit' });
 const build = spawnSync('cargo', ['build', '--release', '--locked', '--target', target, '--manifest-path', path.join(crate, 'Cargo.toml')], { stdio: 'inherit' });
 if (build.error || build.status !== 0) {

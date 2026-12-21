@@ -44,7 +44,7 @@ export const renderShareResult = (title: string, { recipients, expiresAt }: Retu
   note: [
     'The chat card shows the current status. Report only the status shown for each recipient at the time of this call. Sent means the relay accepted the page; receipt is unconfirmed.',
     ...recipients.map((recipient) => `${recipient.label}: ${recipientStatusText(recipient)}`),
-    "Each answer arrives later in this session as an <openchamber-share-answer> message. End your turn or go on with other work; don't wait, poll or ask the user to paste the answer.",
+    "Each answer arrives later in this session as an <ling-share-answer> message. End your turn or go on with other work; don't wait, poll or ask the user to paste the answer.",
   ].join('\n'),
 });
 import { RECIPIENT_DELIVERY_REFUSAL } from './account-client.js';

@@ -1,4 +1,4 @@
-import type { NotificationPayload, NotificationsAPI } from '@openchamber/ui/lib/api/types';
+import type { NotificationPayload, NotificationsAPI } from '@ling/ui/lib/api/types';
 import { sendBridgeMessage } from './bridge';
 
 export const createVSCodeNotificationsAPI = (): NotificationsAPI => ({

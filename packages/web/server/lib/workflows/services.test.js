@@ -13,7 +13,7 @@ const servicesList = [];
 const runtimesList = [];
 
 const makeDir = async () => {
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-workflow-services-'));
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-workflow-services-'));
   tempDirs.push(dir);
   return dir;
 };
@@ -39,8 +39,8 @@ const createFixture = async () => {
   const root = await makeDir();
   const dataDir = path.join(root, 'data');
   const projectDir = path.join(root, 'project');
-  await fs.mkdir(path.join(projectDir, '.openchamber', 'workflows'), { recursive: true });
-  await fs.writeFile(path.join(projectDir, '.openchamber', 'workflows', 'watch-pr.js'), PR_WORKFLOW_SCRIPT, 'utf8');
+  await fs.mkdir(path.join(projectDir, '.ling', 'workflows'), { recursive: true });
+  await fs.writeFile(path.join(projectDir, '.ling', 'workflows', 'watch-pr.js'), PR_WORKFLOW_SCRIPT, 'utf8');
 
   const triggerStore = createTriggerStore({ fsPromises: fs, path, dataDir });
   const key = triggerKeyOf(projectDir, 'watch-pr');

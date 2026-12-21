@@ -97,28 +97,28 @@ test('a Part of link inside an HTML comment links nothing', async () => {
   const github = {
     graphql: async () => ({
       repository: { pullRequest: { closingIssuesReferences: { nodes: [
-        { number: 5, repository: { nameWithOwner: 'openchamber/openchamber' } },
+        { number: 5, repository: { nameWithOwner: 'aqcool/ling-desktop' } },
         { number: 6, repository: { nameWithOwner: 'someone/else' } },
       ] } } },
     }),
   };
-  const linked = (body) => linkedIssueNumbers({ github, owner: 'openchamber', repo: 'openchamber', pr: { number: 1, body } });
+  const linked = (body) => linkedIssueNumbers({ github, owner: 'aqcool', repo: 'ling-desktop', pr: { number: 1, body } });
   assert.deepEqual(await linked('Part of #7\n<!-- Part of #8 -->\n<!-- e.g. Part of #9'), [5, 7]);
-  assert.deepEqual(await linked('Part of https://github.com/openchamber/openchamber/issues/10'), [5, 10]);
+  assert.deepEqual(await linked('Part of https://github.com/aqcool/ling-desktop/issues/10'), [5, 10]);
   assert.deepEqual(await linked('Part of #12<!-- note -->3'), [5, 12]);
 });
 
 test('only a link to an in-house issue keeps an outside pull request out; no link or an unaccepted request is fine', async () => {
   const issueLabels = { 3: ['bug'], 4: ['enhancement'], 5: ['enhancement', 'accepted', 'in-house'] };
   const github = (closing, role = 'read') => ({
-    graphql: async () => ({ repository: { pullRequest: { closingIssuesReferences: { nodes: closing.map((number) => ({ number, repository: { nameWithOwner: 'openchamber/openchamber' } })) } } } }),
+    graphql: async () => ({ repository: { pullRequest: { closingIssuesReferences: { nodes: closing.map((number) => ({ number, repository: { nameWithOwner: 'aqcool/ling-desktop' } })) } } } }),
     rest: {
       issues: { get: async ({ issue_number }) => ({ data: { labels: issueLabels[issue_number].map((name) => ({ name })) } }) },
       repos: { getCollaboratorPermissionLevel: async () => ({ data: { role_name: role } }) },
     },
   });
   const pr = { number: 1, body: '', draft: false, created_at: '2026-12-01T00:00:00Z', user: { login: 'someone', type: 'User' } };
-  const blocked = (closing, role, overrides = {}) => linkedInHouseIssues({ github: github(closing, role), owner: 'openchamber', repo: 'openchamber', pr: { ...pr, ...overrides } });
+  const blocked = (closing, role, overrides = {}) => linkedInHouseIssues({ github: github(closing, role), owner: 'aqcool', repo: 'ling-desktop', pr: { ...pr, ...overrides } });
   assert.deepEqual(await blocked([]), []);
   assert.deepEqual(await blocked([4]), []);
   assert.deepEqual(await blocked([3]), []);

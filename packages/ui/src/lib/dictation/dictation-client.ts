@@ -747,7 +747,7 @@ async function openDictationSocket(): Promise<RelayTunnelWebSocket> {
 export const dictationClient = new DictationClient();
 
 if (typeof window !== 'undefined') {
-    window.addEventListener('openchamber:runtime-endpoint-changed', () => {
+    window.addEventListener('ling:runtime-endpoint-changed', () => {
         dictationClient.cancelAllForRuntimeSwitch();
     });
 }

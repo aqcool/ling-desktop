@@ -62,7 +62,7 @@ function dateWords(year: number, month: number, day: number) {
 const letters = 'ей бі сі ді і еф джі ейч ай джей кей ел ем ен о пі к’ю ар ес ті ю ві дабл-ю екс вай зет'.split(' ');
 const names = new Map([
     ['Speaker', 'спікер'], ['HolosTTS', 'Голос-ті-ті-ес'], ['ONNX', 'онікс'],
-    ['OpenChamber', 'Опенчеймбер'], ['OpenCode', 'Опенкод'], ['OpenAI', 'Опен-ей-ай'],
+    ['Ling', 'Опенчеймбер'], ['OpenCode', 'Опенкод'], ['OpenAI', 'Опен-ей-ай'],
     ['Piper', 'Пайпер'], ['Parakeet', 'Паракіт'], ['GitHub', 'Ґітхаб'], ['iOS', 'ай-о-ес'],
     ['Android', 'Андроїд'], ['macOS', 'мак-о-ес'], ['RAM', 'рам'], ['JSON', 'джейсон'],
 ]);

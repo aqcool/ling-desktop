@@ -1,4 +1,4 @@
-import type { AccountLink } from '@openchamber/account-core';
+import type { AccountLink } from '@ling/account-core';
 import React from 'react';
 
 import { useAccountLinkStore } from '@/lib/account/accountLinkStore';

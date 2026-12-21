@@ -36,7 +36,7 @@ describe('managed Chats home', () => {
     const home = await fs.mkdtemp(path.join(os.tmpdir(), 'vscode-chats-'));
     const homedir = spyOn(os, 'homedir').mockReturnValue(home);
     try {
-      const root = path.join(home, '.config', 'openchamber', 'chats');
+      const root = path.join(home, '.config', 'ling', 'chats');
       await fs.mkdir(root, { recursive: true });
       const result = await handleFsBridgeMessage({ id: 'home', type: 'api:fs/home' }, deps);
       expect(result).toMatchObject({ success: true, data: { home, chatsRoot: root, canonicalChatsRoot: await fs.realpath(root) } });
@@ -52,7 +52,7 @@ describe('managed Chats home', () => {
     const home = await fs.mkdtemp(path.join(os.tmpdir(), 'vscode-chats-'));
     const homedir = spyOn(os, 'homedir').mockReturnValue(home);
     try {
-      const root = path.join(home, '.config', 'openchamber', 'chats');
+      const root = path.join(home, '.config', 'ling', 'chats');
       expect(await handleFsBridgeMessage({ id: 'home', type: 'api:fs/home' }, deps))
         .toMatchObject({ success: true, data: { home, chatsRoot: root } });
       await expect(fs.stat(root)).rejects.toThrow();
@@ -70,7 +70,7 @@ describe('managed Chats home', () => {
     const homedir = spyOn(os, 'homedir').mockReturnValue(home);
     try {
       await fs.writeFile(path.join(home, '.config'), 'not a directory');
-      const root = path.join(home, '.config', 'openchamber', 'chats');
+      const root = path.join(home, '.config', 'ling', 'chats');
       expect(await handleFsBridgeMessage({ id: 'home', type: 'api:fs/home' }, deps))
         .toMatchObject({ success: true, data: { home, chatsRoot: root } });
       await expect(handleFsBridgeMessage({ id: 'mkdir', type: 'api:fs:mkdir', payload: { path: path.join(root, 'day', 'session-a') } }, deps)).rejects.toThrow();

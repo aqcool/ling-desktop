@@ -1,12 +1,12 @@
 import { resolvePlanRequestOwner } from '@/hooks/useProjectContextOwner';
-import { subscribeOpenchamberEvents } from '@/lib/openchamberEvents';
+import { subscribeLingEvents } from '@/lib/lingEvents';
 import type { ProjectRef } from '@/lib/projectContextApi';
 import type { ViewedNodePlan } from '@/lib/viewedNodePlan';
 import { useDirectoryStore } from '@/stores/useDirectoryStore';
 
 export type MobilePlan = { id: string; title: string; projectRef: ProjectRef; nodePlan?: ViewedNodePlan };
 
-export const subscribeMobilePlanRequests = (open: (plan: MobilePlan) => void) => subscribeOpenchamberEvents((event) => {
+export const subscribeMobilePlanRequests = (open: (plan: MobilePlan) => void) => subscribeLingEvents((event) => {
   if (event.type !== 'plan-open-request') return;
   if (event.nodePlan && event.directory && event.sessionId) {
     open({

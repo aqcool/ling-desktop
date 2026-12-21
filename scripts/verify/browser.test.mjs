@@ -57,7 +57,7 @@ test("Windows browser shutdown releases every owned temporary profile", { skip: 
   })
   t.mock.method(fs, "mkdtempSync", (...args) => {
     const dir = mkdtemp(...args)
-    if (String(args[0]).includes("openchamber-perf-verify")) profiles.push(dir)
+    if (String(args[0]).includes("ling-perf-verify")) profiles.push(dir)
     return dir
   })
   syncBuiltinESMExports()
@@ -87,7 +87,7 @@ test("Windows priority failures remove the owned Chrome profile", { skip: proces
   let profile
   t.mock.method(fs, "mkdtempSync", (...args) => {
     const dir = mkdtemp(...args)
-    if (String(args[0]).includes("openchamber-perf-verify")) profile = dir
+    if (String(args[0]).includes("ling-perf-verify")) profile = dir
     return dir
   })
   t.mock.method(os, "setPriority", () => { throw Object.assign(new Error("Process already exited"), { code: "ESRCH" }) })

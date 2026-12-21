@@ -20,7 +20,7 @@ const worker: Session = {
   id: 'ses_worker', projectID: 'project', directory: '/repo', title: 'worker', cost: 0,
   time: { created: 1, updated: 1 },
   tokens: { input: 0, output: 0, reasoning: 0, cache: { read: 0, write: 0 } },
-  metadata: { openchamber: { goal: { id: 'goal-1', objective: 'Fix the flaky test', status: 'active', tokensUsed: 0, turnsUsed: 1 } } },
+  metadata: { ling: { goal: { id: 'goal-1', objective: 'Fix the flaky test', status: 'active', tokensUsed: 0, turnsUsed: 1 } } },
 };
 // Bootstrap stays pending, so the test owns the directory store's contents.
 const sdk = OpenCode.make({ baseUrl: 'http://worker.test', fetch: () => new Promise<Response>(() => undefined) });

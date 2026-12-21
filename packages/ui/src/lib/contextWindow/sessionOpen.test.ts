@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
-import { HostRequestError } from '@openchamber/sdk';
+import { HostRequestError } from '@ling/sdk';
 import type { ContextWindowMessage } from './protocol';
 
 const OWNER_ID = 'owner-window-1234';

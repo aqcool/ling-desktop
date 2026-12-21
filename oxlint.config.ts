@@ -13,7 +13,7 @@ const TYPESCRIPT_FILES = ["**/*.ts", "**/*.tsx"];
 export default defineConfig({
   plugins: ["eslint", "typescript", "react"],
   jsPlugins: [
-    { name: "openchamber", specifier: "./tools/oxlint/openchamber/index.ts" },
+    { name: "ling", specifier: "./tools/oxlint/ling/index.ts" },
   ],
   categories: {
     correctness: "off",
@@ -27,12 +27,12 @@ export default defineConfig({
   overrides: [
     {
       files: ["packages/web/server/lib/spaces/gatekeeper-program.cjs"],
-      rules: { "openchamber/gatekeeper-standard-library": "error" },
+      rules: { "ling/gatekeeper-standard-library": "error" },
     },
     {
       files: TYPESCRIPT_FILES,
       rules: {
-        "openchamber/no-valueof-type-escape": "error",
+        "ling/no-valueof-type-escape": "error",
         "for-direction": "error",
         "no-async-promise-executor": "error",
         "no-case-declarations": "error",
@@ -101,15 +101,15 @@ export default defineConfig({
         "react-hooks/rules-of-hooks": "error",
         "react-hooks/exhaustive-deps": "warn",
         "react/only-export-components": ["error", { allowConstantExport: true }],
-        "openchamber/no-virtualizer-return-from-hooks": "error",
-        "openchamber/no-session-list-scan-in-selectors": "error",
+        "ling/no-virtualizer-return-from-hooks": "error",
+        "ling/no-session-list-scan-in-selectors": "error",
       },
     },
     {
       files: ["packages/web/server/**/*.ts", "packages/web/bin/**/*.ts"],
       rules: {
-        "openchamber/server-js-specifiers": "error",
-        "openchamber/origin-check-awaited": "error",
+        "ling/server-js-specifiers": "error",
+        "ling/origin-check-awaited": "error",
         "typescript/no-non-null-assertion": "error",
         "typescript/ban-ts-comment": ["error", {
           "ts-ignore": "allow-with-description",
@@ -121,19 +121,19 @@ export default defineConfig({
     },
     {
       files: ["packages/web/server/**", "packages/web/bin/**", "packages/electron/*.{js,mjs,cjs,ts}"],
-      rules: { "openchamber/no-opendir": "error" },
+      rules: { "ling/no-opendir": "error" },
     },
     {
       files: ["packages/web/server/**"],
-      rules: { "openchamber/no-direct-simple-git": "error" },
+      rules: { "ling/no-direct-simple-git": "error" },
     },
     {
       files: ["packages/ui/src/**/*.ts", "packages/ui/src/**/*.tsx"],
       rules: {
-        "openchamber/no-physical-sides": "error",
-        "openchamber/no-focus-within-reveal": "error",
-        "openchamber/no-cross-runtime-imports": "error",
-        "openchamber/no-space-directory-checks": "error",
+        "ling/no-physical-sides": "error",
+        "ling/no-focus-within-reveal": "error",
+        "ling/no-cross-runtime-imports": "error",
+        "ling/no-space-directory-checks": "error",
       },
     },
   ],

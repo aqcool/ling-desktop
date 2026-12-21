@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { appendManagedPermissions } from './managed-plugin-config.js';
 
-const deny = { action: 'openchamber_workflow_answer', resource: '*', effect: 'deny' };
+const deny = { action: 'ling_workflow_answer', resource: '*', effect: 'deny' };
 
 describe('appendManagedPermissions', () => {
   it("keeps the user's rules first and adds ours once", () => {

@@ -5,7 +5,7 @@ import { setImmediate as nextTurn } from 'node:timers/promises';
 import { gzipSync } from 'node:zlib';
 
 import { OpenCode } from '@opencode/client';
-import { GUEST_REQUEST_RESPONSE_MAX } from '@openchamber/sdk';
+import { GUEST_REQUEST_RESPONSE_MAX } from '@ling/sdk';
 
 import { createGuestOpenCodeProvider } from './index.js';
 
@@ -48,8 +48,8 @@ const fixture = async (handler, beforeLookup = async () => {}) => {
   cleanups.push(() => provider.stop());
   const env = await provider.environmentFor({ guestId: 'reader', token: 'service-token' });
   const headers = { Authorization: 'Bearer service-token' };
-  return { provider, requests, baseUrl: env.OPENCHAMBER_OPENCODE_URL, headers,
-    client: OpenCode.make({ baseUrl: env.OPENCHAMBER_OPENCODE_URL, headers }),
+  return { provider, requests, baseUrl: env.LING_OPENCODE_URL, headers,
+    client: OpenCode.make({ baseUrl: env.LING_OPENCODE_URL, headers }),
     select: (value) => { selected = value; },
     withdraw: () => { guest = { ...guest, capabilityGrants: ['service'] }; },
   };
@@ -237,7 +237,7 @@ describe('host-selected OpenCode provider', () => {
     });
     cleanups.push(() => provider.stop());
     const env = await provider.environmentFor({ guestId: 'reader', token: 'token' });
-    const request = fetch(`${env.OPENCHAMBER_OPENCODE_URL}/api/session`, { headers: { Authorization: 'Bearer token' } });
+    const request = fetch(`${env.LING_OPENCODE_URL}/api/session`, { headers: { Authorization: 'Bearer token' } });
     await started;
     provider.revokeGuest('reader');
     finishLookup(guest);

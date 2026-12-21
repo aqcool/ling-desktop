@@ -44,10 +44,10 @@ const fetchLockedArchive = async ({ name, version, archivePath, lockfilePath = L
   return { archivePath, cached: false };
 };
 
-const extractArchive = (archivePath, destination) => {
+const extractArchive = (archivePath, destination, { stripPackage = false } = {}) => {
   fs.rmSync(destination, { recursive: true, force: true });
   fs.mkdirSync(destination, { recursive: true });
-  const result = spawnSync('tar', ['-xzf', path.relative(destination, archivePath)], {
+  const result = spawnSync('tar', [...(stripPackage ? ['--strip-components=1'] : []), '-xzf', path.relative(destination, archivePath)], {
     cwd: destination,
     encoding: 'utf8',
     stdio: 'pipe',

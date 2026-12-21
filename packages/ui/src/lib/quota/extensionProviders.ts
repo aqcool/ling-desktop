@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { isOpenCodeProviderId, QUOTA_PROVIDERS_MAX } from '@openchamber/sdk';
+import { isOpenCodeProviderId, QUOTA_PROVIDERS_MAX } from '@ling/sdk';
 
 import { runtimeFetch } from '@/lib/runtime-fetch';
 import type { ExtensionQuotaProviderId, QuotaProviderId } from '@/types';

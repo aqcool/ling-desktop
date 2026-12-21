@@ -5,9 +5,9 @@ description: Dostarcz w rozszerzeniu plugin OpenCode, który rejestruje dostawc�
 
 # Dodawanie dostawcy modeli
 
-Rozszerzenie może dodać dostawcę modeli, którego OpenChamber nie ma w zestawie. Jego plugin OpenCode rejestruje dostawcę i jego modele, integrację z metodą logowania oraz połączenie, gdy konto jest już zalogowane. Ustawienia → Dostawcy pokazują wtedy stan i modele dostawcy, a modele są w selektorze modeli.
+Rozszerzenie może dodać dostawcę modeli, którego ling nie ma w zestawie. Jego plugin OpenCode rejestruje dostawcę i jego modele, integrację z metodą logowania oraz połączenie, gdy konto jest już zalogowane. Ustawienia → Dostawcy pokazują wtedy stan i modele dostawcy, a modele są w selektorze modeli.
 
-Przykład uruchomiono na OpenChamber 2.8.2 z OpenCode 2.4.3.
+Przykład uruchomiono na ling 2.8.2 z OpenCode 2.4.3.
 
 ## Zanim zaczniesz
 
@@ -23,9 +23,9 @@ Przykład uruchomiono na OpenChamber 2.8.2 z OpenCode 2.4.3.
   "name": "@acme/acme-cloud",
   "version": "1.0.0",
   "type": "module",
-  "openchamber": {
+  "ling": {
     "apiVersion": 1,
-    "engines": { "openchamber": ">=2.8.2" },
+    "engines": { "ling": ">=2.8.2" },
     "contributes": {
       "panel": { "id": "acme-cloud", "name": "Acme Cloud", "icon": "cloud" },
       "opencodePlugin": "plugin",
@@ -174,7 +174,7 @@ Otwarty już ekran dostawcy od razu pokazuje nowe modele.
 
 ## Integracja i jej metoda logowania
 
-`ctx.integration.transform` tworzy integrację, czyli logowanie dostawcy. OpenChamber łączy je w parę po ID, więc integracja dostaje ID dostawcy. Pierwsze konto dostaje nazwę integracji, a kolejne inną domyślną etykietę.
+`ctx.integration.transform` tworzy integrację, czyli logowanie dostawcy. ling łączy je w parę po ID, więc integracja dostaje ID dostawcy. Pierwsze konto dostaje nazwę integracji, a kolejne inną domyślną etykietę.
 
 Typ metody to `key`, `oauth`, `command`, `env` lub `external`. Użyj `external`, gdy dane logowania są poza OpenCode, na przykład we własnym logowaniu CLI. OpenCode zapisuje dla niej `{ type: "external", methodID }`, a jeśli metoda ma `form`, także odpowiedzi jako metadane, więc nie proś w formularzu o sekrety.
 
@@ -214,7 +214,7 @@ if (connection) {
 }
 ```
 
-OpenCode porzuca zgłoszenie przy restarcie i zachowuje połączenie, więc zgłoś problem ponownie, gdy Twój plugin stwierdzi, że konto nadal jest wylogowane. W OpenChamber 2.8.2 otwarty już ekran Dostawcy zachowuje stary stan, ustawiony lub wyczyszczony, dopóki użytkownik nie otworzy Dostawców ponownie.
+OpenCode porzuca zgłoszenie przy restarcie i zachowuje połączenie, więc zgłoś problem ponownie, gdy Twój plugin stwierdzi, że konto nadal jest wylogowane. W ling 2.8.2 otwarty już ekran Dostawcy zachowuje stary stan, ustawiony lub wyczyszczony, dopóki użytkownik nie otworzy Dostawców ponownie.
 
 ## Co pokazuje karta
 

@@ -66,7 +66,7 @@ test('theme rendering requires native alpha and authored surface alpha, and remo
     expect(current().currentTheme.colors.markdown?.italic).toBeUndefined();
     expect(current().currentTheme.colors.syntax.base.string).toBe('#fedcba80');
 
-    Object.defineProperty(dom, '__OPENCHAMBER_ELECTRON__', {
+    Object.defineProperty(dom, '__LING_ELECTRON__', {
       configurable: true, value: { runtime: 'electron', transparentWindow: true },
     });
     await act(async () => current().setTheme(getDefaultTheme(false).metadata.id));
@@ -85,7 +85,7 @@ test('theme rendering requires native alpha and authored surface alpha, and remo
     expect(css()).not.toContain('--oc-text-backdrop');
     expect(dom.getComputedStyle(dom.document.documentElement).backgroundColor).toBe('#FFFCF0');
 
-    Object.defineProperty(dom, '__OPENCHAMBER_ELECTRON__', {
+    Object.defineProperty(dom, '__LING_ELECTRON__', {
       configurable: true, value: { runtime: 'electron', transparentWindow: false },
     });
     await act(async () => current().setTheme(theme.metadata.id));

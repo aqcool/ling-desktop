@@ -24,7 +24,7 @@ function attachWindowTransparency(window, desktop) {
   const contents = window.webContents;
   backdrops.set(window, apply);
   window.once('closed', () => backdrops.delete(window));
-  contents.ipc.handle('openchamber:window-transparency', async (event, value) => {
+  contents.ipc.handle('ling:window-transparency', async (event, value) => {
     if (event.senderFrame !== contents.mainFrame) throw new Error('Main frame required');
     if (value === undefined) return readSettingsRoot().desktopWindowTransparency !== false;
     if (!isLocalSender(contents) || typeof value !== 'boolean') throw new Error('Invalid window preference');
@@ -32,7 +32,7 @@ function attachWindowTransparency(window, desktop) {
     for (const [owner, update] of backdrops) {
       if (owner.isDestroyed()) continue;
       update(value);
-      owner.webContents.send('openchamber:window-transparency', value);
+      owner.webContents.send('ling:window-transparency', value);
     }
     return value;
   });
@@ -43,12 +43,12 @@ export const isNativeWindowVisible = (window) => Boolean(
 );
 
 export const attachWindowEvents = (window, emit, platform = process.platform, desktop) => {
-  const reportVisibility = () => emit(window, 'openchamber:window-visibility', isNativeWindowVisible(window));
+  const reportVisibility = () => emit(window, 'ling:window-visibility', isNativeWindowVisible(window));
   for (const event of ['show', 'hide', 'minimize', 'restore']) window.on(event, reportVisibility);
 
   if (desktop && (process.platform === 'darwin' || supportsAcrylic())) attachWindowTransparency(window, desktop);
   if (platform === 'darwin') {
-    const reportLayoutChange = () => emit(window, 'openchamber:window-resized');
+    const reportLayoutChange = () => emit(window, 'ling:window-resized');
     for (const event of ['resize', 'enter-full-screen', 'leave-full-screen']) {
       window.on(event, reportLayoutChange);
     }

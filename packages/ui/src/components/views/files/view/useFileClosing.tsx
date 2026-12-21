@@ -72,7 +72,10 @@ export function useFileClosing({ canvasState, closeState, draft, fileDocument, f
     if (isMobile) {
       setShowMobilePageContent(false);
     }
-  }, [handleSelectFile, isMobile, onCloseFile, removeOpenPath, root, selectedFile?.path, setSelectedPath]);
+  }, [
+    handleSelectFile, isMobile, onCloseFile, removeOpenPath, root, selectedFile?.path, setSelectedPath,
+    setDesktopImageSrc, setFileContent, setFileError, setLoadedFilePath, setShowMobilePageContent,
+  ]);
 
   const discardAndContinue = React.useCallback(() => {
     const nextFile = pendingSelectFileRef.current;
@@ -101,7 +104,10 @@ export function useFileClosing({ canvasState, closeState, draft, fileDocument, f
       return;
     }
 
-  }, [closeOpenFile, fileContent, handleSelectFile, selectedFile?.path]);
+  }, [
+    closeOpenFile, fileContent, handleSelectFile, selectedFile?.path, pendingClosePathRef, pendingSelectFileRef,
+    setCanvasDirty, setCanvasRemountNonce, setConfirmDiscardOpen, setDraftContent, skipDirtyOnceRef,
+  ]);
 
   const saveAndContinue = React.useCallback(async () => {
     const nextFile = pendingSelectFileRef.current;
@@ -130,7 +136,7 @@ export function useFileClosing({ canvasState, closeState, draft, fileDocument, f
       return;
     }
 
-  }, [closeOpenFile, handleSelectFile, saveDraft]);
+  }, [closeOpenFile, handleSelectFile, saveDraft, pendingClosePathRef, pendingSelectFileRef, setConfirmDiscardOpen, skipDirtyOnceRef]);
 
   const handleCloseFile = React.useCallback((path: string) => {
     const isActive = selectedFile?.path === path;
@@ -144,7 +150,7 @@ export function useFileClosing({ canvasState, closeState, draft, fileDocument, f
     }
 
     closeFilesKeepingDrafts([path], () => closeOpenFile(path, nextFile));
-  }, [canvasDirty, closeOpenFile, getNextOpenFile, openFiles, selectedFile?.path]);
+  }, [canvasDirty, closeOpenFile, getNextOpenFile, openFiles, selectedFile?.path, pendingClosePathRef, pendingSelectFileRef, setConfirmDiscardOpen]);
 
   const askedDraftClose = useFileDraftsStore((state) => state.pendingClose);
   const [savingDrafts, setSavingDrafts] = React.useState(false);

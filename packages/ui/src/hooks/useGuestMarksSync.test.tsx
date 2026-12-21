@@ -77,8 +77,8 @@ test('reads the marks when an extension may show them, on each announced change 
 
     // No extension shows marks: the server is not asked, whatever it announces.
     await catalog([guest('plain', { marks: undefined, capabilities: { requested: [], granted: [] } }), guest('paused', { enabled: false })]);
-    await act(async () => source.emit('openchamber:guest-marks-changed'));
-    await act(async () => source.emit('openchamber:event-stream-ready'));
+    await act(async () => source.emit('ling:guest-marks-changed'));
+    await act(async () => source.emit('ling:event-stream-ready'));
     expect(reads).toBe(0);
 
     // The first extension that may show marks starts the reads.
@@ -92,22 +92,22 @@ test('reads the marks when an extension may show them, on each announced change 
 
     // A service set a mark: the list is read again.
     served = [mark('Checks failed')];
-    await act(async () => source.emit('openchamber:guest-marks-changed'));
+    await act(async () => source.emit('ling:guest-marks-changed'));
     expect(reads).toBe(2);
     expect(shown()).toEqual(['Checks failed']);
 
     // A reconnect reads again too; an unrelated event does not.
-    await act(async () => source.emit('openchamber:guests-changed'));
+    await act(async () => source.emit('ling:guests-changed'));
     expect(reads).toBe(2);
     served = [mark('Checks passed')];
-    await act(async () => source.emit('openchamber:event-stream-ready'));
+    await act(async () => source.emit('ling:event-stream-ready'));
     expect(reads).toBe(3);
     expect(shown()).toEqual(['Checks passed']);
 
     // Paused: its mark is gone with the catalog change, and the server is left alone again.
     await catalog([guest('ci', { enabled: false })]);
     expect(shown()).toEqual([]);
-    await act(async () => source.emit('openchamber:guest-marks-changed'));
+    await act(async () => source.emit('ling:guest-marks-changed'));
     expect(reads).toBe(3);
   } finally {
     await act(async () => root.unmount());

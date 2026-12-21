@@ -22,7 +22,7 @@ import { FOLD_DURATION_S, HeightMotion, prefersReducedMotion } from '../../heigh
 import { subtaskAgentLabel } from '../../../message/parts/toolRow/useOpenSubtask';
 import { parseDiffStats, parseWriteLineCount } from '../../../message/parts/toolRow/toolChangeSummary';
 import {
-    describeOpencodeRow, describeOpenChamberRow, getToolDescription, getToolDescriptionPath, toolDisplayName,
+    describeOpencodeRow, describeLingRow, getToolDescription, getToolDescriptionPath, toolDisplayName,
 } from '../../../message/parts/toolRow/toolDescriptions';
 import { TOOL_PART_ERROR_CLASS, TOOL_ROW_DESCRIPTION_CLASS, TOOL_ROW_TITLE_CLASS } from '../../../message/parts/toolRow/toolRowStyles';
 import type { ToolPartProps, ToolRowContentProps, ToolStateWithMetadata } from '../../../message/parts/toolRow/types';
@@ -311,7 +311,7 @@ export function createExpandableToolRow(input: ExpandableToolRowInput, context: 
         const plainDescription = script?.detail ?? getToolDescription(normalized, state, directory, t);
         const output = state.output;
         const guest = presentation ? renderGuestToolHeader(presentation, { input: toolInput, output, metadata }) : null;
-        const detail = guest?.subtitle ?? describeOpenChamberRow(normalized, toolInput, output, t)
+        const detail = guest?.subtitle ?? describeLingRow(normalized, toolInput, output, t)
             ?? describeOpencodeRow(part, plainDescription, t) ?? plainDescription;
         const displayName = guest?.title ?? script?.title ?? toolDisplayName(rowTool, t);
         const inputDescription = descriptionString.safeParse(toolInput?.description).data;
@@ -371,7 +371,7 @@ export function createExpandableToolRow(input: ExpandableToolRowInput, context: 
             syncAttribute(subtask, 'data-row-tooltip', subtaskLabel);
             if (subtaskSession && subtask.parentElement !== titles) titles.append(subtask);
             else if (!subtaskSession) subtask.remove();
-            const showDuration = (script || isShellTool(tool) || isTaskTool || part.tool === 'openchamber_image') && !header?.durationUnknown;
+            const showDuration = (script || isShellTool(tool) || isTaskTool || part.tool === 'ling_image') && !header?.durationUnknown;
             const durationNode = duration.update(showDuration ? start : undefined, end, isActive && !nextContext.toolRows?.clockPaused);
             const labelText = header?.label === 'stopped' ? t('chat.toolPart.background.stoppedLabel') : t('chat.toolPart.background.label');
             if (header?.label) label.sync(labelText, cn('flex-shrink-0 text-muted-foreground', TOOL_ROW_DESCRIPTION_CLASS));

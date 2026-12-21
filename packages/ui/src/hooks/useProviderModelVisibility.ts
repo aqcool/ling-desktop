@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { z } from 'zod';
 import { runtimeFetch } from '@/lib/runtime-fetch';
 import { nodeIdOfLocation } from '@/lib/locations/location';
@@ -10,7 +10,7 @@ const refs = z.array(z.object({ providerID: z.string(), modelID: z.string() }));
 const route = '/api/config/model-visibility';
 type Snapshot = { key: string; models: z.infer<typeof refs> };
 const listeners = new Set<(snapshot: Snapshot) => void>();
-const channelName = 'openchamber:model-visibility';
+const channelName = 'ling:model-visibility';
 
 export function useProviderModelVisibility(directory: string | null) {
   const machine = nodeIdOfLocation(directory);
@@ -22,10 +22,11 @@ export function useProviderModelVisibility(directory: string | null) {
   const values = snapshot?.key === key ? snapshot.models : null;
   const [saveFailed, setSaveFailed] = useState(false);
   const generation = useRef(0);
+  const nextGeneration = useCallback(() => ++generation.current, []);
   const pending = useRef(false);
   const [saving, setSaving] = useState(false);
   useEffect(() => {
-    const revision = ++generation.current;
+    const revision = nextGeneration();
     setSnapshot(null);
     setSaveFailed(false);
     pending.current = false;
@@ -57,8 +58,8 @@ export function useProviderModelVisibility(directory: string | null) {
     const channel = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel(channelName);
     if (channel) channel.onmessage = (event) => { if (event.data === key) void refresh(true); };
     void refresh();
-    return () => { generation.current++; invalidation?.abort(); listeners.delete(receive); channel?.close(); };
-  }, [directory, remote, key]);
+    return () => { nextGeneration(); invalidation?.abort(); listeners.delete(receive); channel?.close(); };
+  }, [directory, remote, key, nextGeneration]);
 
   async function set(providerID: string, modelIDs: string[], action: 'hide' | 'show' | 'replace') {
     if (!remote) {

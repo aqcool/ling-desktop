@@ -7,7 +7,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { installNativeElectron } from './test-support/native-electron.mjs';
 
-const scenario = process.env.OPENCHAMBER_PAIRED_STARTUP_TEST;
+const scenario = process.env.LING_PAIRED_STARTUP_TEST;
 const PAIRED = 'https://paired.example.test';
 const HMR_UI = 'http://127.0.0.1:5173';
 const LOCAL = 'http://127.0.0.1:3901';
@@ -23,11 +23,11 @@ if (!scenario) {
       const directory = mkdtempSync(path.join(os.tmpdir(), 'oc-paired-startup-'));
       try {
         const result = spawnSync(process.execPath, [
-          '--conditions=openchamber-source',
+          '--conditions=ling-source',
           '--import', fileURLToPath(new URL('../web/scripts/register-server-sources.mjs', import.meta.url)),
           fileURLToPath(import.meta.url),
         ], {
-          env: { ...process.env, OPENCHAMBER_PAIRED_STARTUP_TEST: mode, OPENCHAMBER_DATA_DIR: directory },
+          env: { ...process.env, LING_PAIRED_STARTUP_TEST: mode, LING_DATA_DIR: directory },
           encoding: 'utf8',
           timeout: 15_000,
           killSignal: 'SIGKILL',
@@ -45,17 +45,17 @@ if (!scenario) {
     console.error(error);
     process.exit(1);
   });
-  const directory = process.env.OPENCHAMBER_DATA_DIR;
+  const directory = process.env.LING_DATA_DIR;
   const bundled = scenario.startsWith('bundled');
   process.resourcesPath = directory;
-  process.env.OPENCHAMBER_SKIP_LOCAL_SERVER = bundled ? '1' : '0';
-  process.env.OPENCHAMBER_SERVER_URL = '';
-  process.env.OPENCHAMBER_ELECTRON_DEV = '1';
-  process.env.OPENCHAMBER_ELECTRON_USE_BUNDLED_UI = bundled ? '1' : '0';
-  process.env.OPENCHAMBER_HMR_API_PORT = '3901';
-  process.env.OPENCHAMBER_HMR_UI_PORT = '5173';
+  process.env.LING_SKIP_LOCAL_SERVER = bundled ? '1' : '0';
+  process.env.LING_SERVER_URL = '';
+  process.env.LING_ELECTRON_DEV = '1';
+  process.env.LING_ELECTRON_USE_BUNDLED_UI = bundled ? '1' : '0';
+  process.env.LING_HMR_API_PORT = '3901';
+  process.env.LING_HMR_UI_PORT = '5173';
   process.env.SHELL = '/bin/nu';
-  delete process.env.OPENCHAMBER_ELECTRON_USE_PACKAGED_UI;
+  delete process.env.LING_ELECTRON_USE_PACKAGED_UI;
   writeFileSync(path.join(directory, 'settings.json'), JSON.stringify({
     desktopMiniChatGlobalShortcut: '',
     desktopQuakeModeEnabled: false,
@@ -88,7 +88,7 @@ if (!scenario) {
       if (String(url).endsWith('/api/version')) {
         return Response.json({
           status: 'ok',
-          openchamberVersion: '2.7.2',
+          lingVersion: '2.7.2',
           compatibility: { apiVersion: 1, minClientApiVersion: 1, capabilities: ['api.runtime-url.v1'] },
         });
       }
@@ -104,11 +104,11 @@ if (!scenario) {
   const page = await navigated.promise;
   const [window] = windows;
   const readRuntime = () => {
-    const event = { sender: window.webContents, senderFrame: { parent: null, origin: bundled ? 'openchamber-ui://app' : HMR_UI } };
-    electron.ipcMain.emit('openchamber:read-runtime-config', event);
+    const event = { sender: window.webContents, senderFrame: { parent: null, origin: bundled ? 'ling-ui://app' : HMR_UI } };
+    electron.ipcMain.emit('ling:read-runtime-config', event);
     return event.returnValue;
   };
-  const reportRuntime = (runtimeKey) => handlers.get('openchamber:invoke')(
+  const reportRuntime = (runtimeKey) => handlers.get('ling:invoke')(
     { sender: window.webContents }, 'desktop_set_window_runtime_key', { runtimeKey, privateRelay: false },
   );
   const assertLocalBehindProxy = () => {
@@ -121,7 +121,7 @@ if (!scenario) {
   };
   const pairedRequests = requests.filter(({ url }) => url.startsWith(PAIRED));
 
-  if (bundled) assert.equal(page, 'openchamber-ui://app/index.html');
+  if (bundled) assert.equal(page, 'ling-ui://app/index.html');
   else assert.equal(new URL(page).origin, HMR_UI);
 
   if (scenario === 'bundled-confirmed') {

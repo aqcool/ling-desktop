@@ -1,6 +1,6 @@
 import { withStoredSessionMode } from '../permission-auto-accept/runtime.js';
 import type { PermissionMode } from '../permission-auto-accept/modes.js';
-import type { SessionMetadata } from '../openchamber-sessions/session-metadata-store.js';
+import type { SessionMetadata } from '../ling-sessions/session-metadata-store.js';
 import { isRecord, isString } from '../shared/object-guards.js';
 
 export interface StoredSessionState {
@@ -10,14 +10,14 @@ export interface StoredSessionState {
 
 const RETIRED_SESSION_METADATA_KEYS = ['knowledge_context_delivered'];
 
-const hasMetadataFields = (value: unknown): value is { openchamber?: unknown } => value != null;
+const hasMetadataFields = (value: unknown): value is { ling?: unknown } => value != null;
 
 export const withoutRetiredMetadataKeys = <Metadata>(metadata: Metadata) => {
-  const openchamber = hasMetadataFields(metadata) ? metadata.openchamber : undefined;
-  if (!isRecord(openchamber) || !RETIRED_SESSION_METADATA_KEYS.some((key) => key in openchamber)) return metadata;
-  const kept = { ...openchamber };
+  const ling = hasMetadataFields(metadata) ? metadata.ling : undefined;
+  if (!isRecord(ling) || !RETIRED_SESSION_METADATA_KEYS.some((key) => key in ling)) return metadata;
+  const kept = { ...ling };
   for (const key of RETIRED_SESSION_METADATA_KEYS) delete kept[key];
-  return { ...metadata, openchamber: kept };
+  return { ...metadata, ling: kept };
 };
 
 export const readStoredSessionState = async (getStoredSessionState: (() => Promise<StoredSessionState | null>) | null) => {

@@ -165,11 +165,11 @@ export function createKeepAwake({ blocker, power, watch, save, platform = proces
 
 const windowsStayAwakeScript = `
 $ErrorActionPreference = 'Stop'
-Add-Type -Namespace OpenChamber -Name Power -MemberDefinition @'
+Add-Type -Namespace Ling -Name Power -MemberDefinition @'
 [DllImport("kernel32.dll")] static extern uint SetThreadExecutionState(uint flags);
 public static bool StayAwake() { return SetThreadExecutionState(0x80000001) != 0; }
 '@
-if (-not [OpenChamber.Power]::StayAwake()) { exit 1 }
+if (-not [Ling.Power]::StayAwake()) { exit 1 }
 [Console]::In.ReadToEnd() | Out-Null
 `;
 

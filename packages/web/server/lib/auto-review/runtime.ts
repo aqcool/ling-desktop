@@ -4,7 +4,8 @@ import { z } from 'zod';
 import { assertOpenCodeApiResponse } from '../opencode/prompt-response.js';
 import { unwrapOpenCodeResponse } from '../opencode/response-envelope.js';
 import { createSessionActivityProbe } from '../opencode/session-activity.js';
-import { createMessageId, readDispatchOutcome } from '../dispatch-results/runtime.js';
+import { createMessageId } from '../dispatch-results/runtime.js';
+import { readDispatchOutcome } from '../dispatch-results/turns.js';
 import { createHubSubscription } from '../event-stream/hub-subscription.js';
 
 const FILE_NAME = 'auto-review.json';
@@ -120,7 +121,7 @@ export interface AutoReviewOptions {
   getOpenCodeAuthHeaders: () => Record<string, string>;
   sessionKnowledgeRuntime?: { sync: (sessionID: string, directory: string) => Promise<boolean> } | null;
   broadcastUiEvent?: (event: {
-    type: 'openchamber:auto-review.updated';
+    type: 'ling:auto-review.updated';
     properties: { revision: number; originalSessionID: string; directory: string; run: PublicRun | null };
   }) => void;
   onRunSettled?: (sessionID: string) => void;
@@ -333,7 +334,7 @@ export function createAutoReviewRuntime({
     revision += 1;
     const run = runs.get(originalSessionID) ?? null;
     broadcastUiEvent?.({
-      type: 'openchamber:auto-review.updated',
+      type: 'ling:auto-review.updated',
       properties: { revision, originalSessionID, directory, run: run ? toPublicRun(run) : null },
     });
     return persist();

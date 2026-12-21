@@ -460,10 +460,10 @@
             {"do": "open", "session": "s"},
             {"do": "click", "on": "composer.editor"},
             {"do": "type", "text": "Use $opencham"},
-            {"do": "see", "on": "composer.popup", "text": "openchamber-extensions"},
+            {"do": "see", "on": "composer.popup", "text": "ling-extensions"},
             {"do": "press", "key": "Enter"},
-            {"do": "gone", "on": "composer.popup", "text": "openchamber-extensions"},
-            {"do": "editor", "equals": "Use openchamber-extensions "}
+            {"do": "gone", "on": "composer.popup", "text": "ling-extensions"},
+            {"do": "editor", "equals": "Use ling-extensions "}
           ]
         },
         {
@@ -475,12 +475,12 @@
             {"do": "session.create", "as": "s", "title": "Composer click picks"},
             {"do": "open", "session": "s"},
             {"do": "click", "on": "composer.editor"},
-            {"do": "type", "text": "Use $openchamber-ext"},
-            {"do": "click", "on": "composer.popupName", "text": "openchamber-extensions", "exact": true},
+            {"do": "type", "text": "Use $ling-ext"},
+            {"do": "click", "on": "composer.popupName", "text": "ling-extensions", "exact": true},
             {"do": "type", "text": "with @prompt-hel"},
             {"do": "click", "on": "composer.agentSuggestion", "text": "@prompt-helper", "exact": true},
             {"do": "type", "text": "now"},
-            {"do": "editor", "equals": "Use openchamber-extensions with prompt-helper now", "caret": "end"}
+            {"do": "editor", "equals": "Use ling-extensions with prompt-helper now", "caret": "end"}
           ]
         },
         {
@@ -678,7 +678,7 @@
           "title": "An image, a goal row and a long prompt leave the caret and Send above the keyboard",
           "steps": [
             {"do": "session.create", "as": "s", "title": "Android keyboard"},
-            {"do": "session.seedMetadata", "session": "s", "patch": {"openchamber": {"goal": {"id": "goal-keyboard", "objective": "Keep Send reachable", "status": "paused", "createdAt": 1780000000000, "updatedAt": 1780000000000}}}},
+            {"do": "session.seedMetadata", "session": "s", "patch": {"ling": {"goal": {"id": "goal-keyboard", "objective": "Keep Send reachable", "status": "paused", "createdAt": 1780000000000, "updatedAt": 1780000000000}}}},
             {"do": "open", "session": "s", "phone": "android"},
             {"do": "click", "on": "phone.composerAttach"},
             {"do": "chooseFiles", "files": [{"name": "keyboard-fixture.png", "base64": "iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAIAAAAmkwkpAAAAFElEQVR4nGMUzLrHAANMDEgANwcAQ5kBYZqR6V4AAAAASUVORK5CYII="}]},

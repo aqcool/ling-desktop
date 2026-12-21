@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { GUEST_ITEM_TOOL_MAX, type GuestToolCard, type GuestToolContribution, type JsonValue } from '@openchamber/sdk';
+import { GUEST_ITEM_TOOL_MAX, type GuestToolCard, type GuestToolContribution, type JsonValue } from '@ling/sdk';
 
 import { useGuestsStore } from './store.ts';
 import {
@@ -325,7 +325,7 @@ describe('safeHttpsAddress', () => {
       'javascript:alert(1)',
       'data:text/html,<script>alert(1)</script>',
       'file:///etc/passwd',
-      'openchamber://settings',
+      'ling://settings',
       '//tracker.example/a',
       '/browse/DEMO-482',
       'tracker.example/browse/DEMO-482',

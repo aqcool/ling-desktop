@@ -7,7 +7,7 @@ import { isHiddenUserMessage } from './hiddenUserMessage';
 const user = (id: string): Message => ({ id, sessionID: 's', role: 'user', time: { created: 1 } });
 const text = (messageID: string, value: string): Part => ({ id: `${messageID}-text`, sessionID: 's', messageID, type: 'text', text: value });
 const prompted = (id: string): Message => ({
-    ...user(id), metadata: { openchamber: { promptedBy: { sessionID: 'parent', title: 'Parent session' } } },
+    ...user(id), metadata: { ling: { promptedBy: { sessionID: 'parent', title: 'Parent session' } } },
 });
 
 describe('isHiddenUserMessage', () => {

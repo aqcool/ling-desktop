@@ -45,7 +45,7 @@ test('Open overview in compact mobile chat uses the same drawer as Workflows', a
     const store = getSyncChildStores().ensureChild(directory, { bootstrap: false });
     await act(async () => store.setState({ session: [{
       id: sessionId, directory, projectID: 'mobile', title: 'Release', time: { created: 1, updated: 1 },
-      metadata: { openchamber: { lead: { at: 1 } } },
+      metadata: { ling: { lead: { at: 1 } } },
       cost: 0, tokens: { input: 0, output: 0, reasoning: 0, cache: { read: 0, write: 0 } },
     }] }));
     const click = async (selector: string) => {

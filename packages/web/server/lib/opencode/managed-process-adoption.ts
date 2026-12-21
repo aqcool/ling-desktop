@@ -31,9 +31,9 @@ export const managedLaunchFingerprint = async (binary: string, args: string[]) =
   return createHash('sha256').update(JSON.stringify([normalize(binary), launchArgs.map(normalize), files])).digest('hex');
 };
 
-export const managedUserEnvironmentKeyList = 'OPENCHAMBER_MANAGED_USER_ENV_KEYS';
+export const managedUserEnvironmentKeyList = 'LING_MANAGED_USER_ENV_KEYS';
 export const managedLaunchEnvironmentKeys = (env: ProcessEnvironment, userEnvironment: ProcessEnvironment) => [...new Set([
-  ...Object.keys(env).filter(name => /^(OPENCODE_|XDG_|HOME$|OPENCHAMBER_AGENT_TOOL_URL$|OPENCHAMBER_CHATS_DIR$|OPENCHAMBER_ENTERPRISE_MODE$|OPENCHAMBER_PLUGIN_KEY_FILE$)/.test(name)),
+  ...Object.keys(env).filter(name => /^(OPENCODE_|XDG_|HOME$|LING_AGENT_TOOL_URL$|LING_CHATS_DIR$|LING_ENTERPRISE_MODE$|LING_PLUGIN_KEY_FILE$)/.test(name)),
   ...Object.keys(userEnvironment),
 ])].sort().join(',');
 
@@ -68,7 +68,7 @@ const verifyManagedOpenCode = async (candidate: ManagedProcessCandidate, target:
       : oldValue;
     if (MANAGED_PROXY_KEYS.includes(name) ? !sameProxyValue(normalized, expected[name]) : normalized !== expected[name]) return null;
   }
-  if (expected.OPENCHAMBER_AGENT_TOOL_URL && !/^[A-Za-z0-9_-]{43}$/.test(env.OPENCHAMBER_AGENT_TOOL_TOKEN ?? '')) return null;
+  if (expected.LING_AGENT_TOOL_URL && !/^[A-Za-z0-9_-]{43}$/.test(env.LING_AGENT_TOOL_TOKEN ?? '')) return null;
 
   const response = await fetch(new URL('/api/info', origin), {
     headers: { Authorization: `Basic ${Buffer.from(`opencode:${password}`).toString('base64')}`, Accept: 'application/json' },
@@ -153,7 +153,7 @@ export const recoverManagedOpenCode = async ({
       throw error;
     })),
   };
-  adoption.restore({ directory, password, callbackToken: childEnv.OPENCHAMBER_AGENT_TOOL_TOKEN });
+  adoption.restore({ directory, password, callbackToken: childEnv.LING_AGENT_TOOL_TOKEN });
   publishEnvironment(childEnv);
   state.openCodeBaseUrl = origin;
   state.isExternalOpenCode = false;

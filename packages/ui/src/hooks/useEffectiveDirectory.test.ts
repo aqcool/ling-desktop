@@ -35,8 +35,8 @@ const record = (location: Pick<RecordedSession, 'directory' | 'project'>): Sessi
 // The hook and the imperative resolver answer separately, so every case reads both.
 const readBoth = async (live?: Session) => {
   const dom = installHookTestDom();
-  const previousSurface = window.__OPENCHAMBER_SURFACE__;
-  window.__OPENCHAMBER_SURFACE__ = 'desktop';
+  const previousSurface = window.__LING_SURFACE__;
+  window.__LING_SURFACE__ = 'desktop';
   const originalFetch = globalThis.fetch;
   // Bootstrap never settles: only the stores a case sets know the session.
   const pending = () => new Promise<Response>(() => undefined);
@@ -59,7 +59,7 @@ const readBoth = async (live?: Session) => {
   } finally {
     await act(async () => root.unmount());
     globalThis.fetch = originalFetch;
-    window.__OPENCHAMBER_SURFACE__ = previousSurface;
+    window.__LING_SURFACE__ = previousSurface;
     dom.restore();
   }
 };

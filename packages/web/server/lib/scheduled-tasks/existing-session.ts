@@ -1,7 +1,7 @@
 import { sameSchedule } from './next-run.js';
 import path from 'node:path';
 import { z } from 'zod';
-import { OpenChamberControlError } from '../openchamber-control/error.js';
+import { LingControlError } from '../ling-control/error.js';
 import { asNonEmptyString } from '../shared/guards.js';
 import { isString } from '../shared/object-guards.js';
 import { expandSnippets } from '../snippets/snippets.js';
@@ -84,31 +84,31 @@ export const createExistingSessionTasks = ({ projectConfigRuntime, messageQueueR
   const validateTarget = async (projectId: string, targetSessionId: ScheduledTaskInput['targetSessionId']) => {
     const parsed = z.string().regex(/^[A-Za-z0-9_-]{4,128}$/).safeParse(targetSessionId);
     if (!parsed.success) {
-      throw new OpenChamberControlError('targetSessionId is invalid', 400);
+      throw new LingControlError('targetSessionId is invalid', 400);
     }
-    if (await isSessionArchived?.(parsed.data)) throw new OpenChamberControlError('Scheduled target is archived', 409);
+    if (await isSessionArchived?.(parsed.data)) throw new LingControlError('Scheduled target is archived', 409);
     let session;
     try {
       session = await createClient('').session.get({ sessionID: parsed.data });
     } catch (error) {
-      if (hasReadableError(error) && (error.name === 'NotFoundError' || error.status === 404 || error.statusCode === 404)) throw new OpenChamberControlError('Scheduled target not found', 404);
+      if (hasReadableError(error) && (error.name === 'NotFoundError' || error.status === 404 || error.statusCode === 404)) throw new LingControlError('Scheduled target not found', 404);
       throw error;
     }
-    if (!session?.id) throw new OpenChamberControlError('Scheduled target not found', 404);
-    if (session.id !== targetSessionId) throw new OpenChamberControlError('Scheduled target identity mismatch', 409);
-    if (session.time?.archived) throw new OpenChamberControlError('Scheduled target is archived', 409);
+    if (!session?.id) throw new LingControlError('Scheduled target not found', 404);
+    if (session.id !== targetSessionId) throw new LingControlError('Scheduled target identity mismatch', 409);
+    if (session.time?.archived) throw new LingControlError('Scheduled target is archived', 409);
     const projects = await listProjects();
     const project = projects.find((entry) => entry.id === projectId);
     const directory = session.location?.directory;
-    if (!directory) throw new OpenChamberControlError('Scheduled target has no directory', 409);
+    if (!directory) throw new LingControlError('Scheduled target has no directory', 409);
     if (projects.some((entry) => entry.id !== projectId && path.resolve(entry.path) === path.resolve(directory))) {
-      throw new OpenChamberControlError('Scheduled target belongs to another project', 409);
+      throw new LingControlError('Scheduled target belongs to another project', 409);
     }
     let belongs = false;
     if (chatsScope && projectId === chatsScope.id) belongs = chatsScope.contains(directory);
     else if (project && directory) belongs = await ownsDirectory(project, directory);
-    if (!belongs) throw new OpenChamberControlError('Scheduled target is outside the task project', 409);
-    if (isTrustedDirectory && !await isTrustedDirectory(directory)) throw new OpenChamberControlError('Trust the scheduled session folder on this machine', 403);
+    if (!belongs) throw new LingControlError('Scheduled target is outside the task project', 409);
+    if (isTrustedDirectory && !await isTrustedDirectory(directory)) throw new LingControlError('Trust the scheduled session folder on this machine', 403);
     return { session, directory };
   };
 
@@ -187,7 +187,7 @@ export const createExistingSessionTasks = ({ projectConfigRuntime, messageQueueR
       let checkContext: string | null = null;
       let lastCheckDigest: string | undefined;
       if (task.execution.check) {
-        if (!runCheckCommand) throw new OpenChamberControlError('Scheduled task checks are unavailable on this server', 503);
+        if (!runCheckCommand) throw new LingControlError('Scheduled task checks are unavailable on this server', 503);
         await assertCheckAllowed?.(projectId, task);
         if (admission.cancelled) return { ok: false, skipped: true };
         const found = await runTaskCheck(runCheckCommand, task.execution.check, directory);
@@ -198,7 +198,7 @@ export const createExistingSessionTasks = ({ projectConfigRuntime, messageQueueR
           const updated = await record(projectId, task.id, 'skipped', check.reason, triggeredAt, forgetCheckDigest(check));
           return { ok: false, status: 'skipped' as const, error: check.reason, task: updated };
         }
-        if (check.kind === 'error') throw new OpenChamberControlError(check.reason, 422);
+        if (check.kind === 'error') throw new LingControlError(check.reason, 422);
         checkContext = check.context;
         lastCheckDigest = checkDigestOf(task, check.output);
       }
@@ -249,12 +249,12 @@ export const createExistingSessionTasks = ({ projectConfigRuntime, messageQueueR
     const { projectId, taskId, scheduled } = item.scheduledTask;
     const assertCurrent = async () => {
       const task = await readTask(projectId, taskId);
-      if (!task || task.targetSessionId !== sessionId) throw new OpenChamberControlError('Scheduled task target changed or was removed', 409);
-      if (scheduled && !task.enabled) throw new OpenChamberControlError('Scheduled task is paused', 409);
+      if (!task || task.targetSessionId !== sessionId) throw new LingControlError('Scheduled task target changed or was removed', 409);
+      if (scheduled && !task.enabled) throw new LingControlError('Scheduled task is paused', 409);
     };
     const assertTarget = async () => {
       const target = await validateTarget(projectId, sessionId);
-      if (target.directory !== directory) throw new OpenChamberControlError('Scheduled target moved', 409);
+      if (target.directory !== directory) throw new LingControlError('Scheduled target moved', 409);
     };
     await assertCurrent();
     await assertTarget();

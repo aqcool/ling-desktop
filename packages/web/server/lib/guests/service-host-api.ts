@@ -1,7 +1,7 @@
 import { ClientError } from '@opencode/client';
-import { OpenChamberControlError } from '../openchamber-control/error.js';
-import { SERVICE_EVENT_DATA_MAX, SERVICE_EVENT_RATE_MAX, SERVICE_HOST_PATH, SERVICE_MARKS_MAX, SERVICE_MARK_RATE_MAX, isGuestApproved, requestedGuestCapabilities } from '@openchamber/sdk';
-import { serviceHostCallSchema } from '@openchamber/sdk/schemas';
+import { LingControlError } from '../ling-control/error.js';
+import { SERVICE_EVENT_DATA_MAX, SERVICE_EVENT_RATE_MAX, SERVICE_HOST_PATH, SERVICE_MARKS_MAX, SERVICE_MARK_RATE_MAX, isGuestApproved, requestedGuestCapabilities } from '@ling/sdk';
+import { serviceHostCallSchema } from '@ling/sdk/schemas';
 
 import { SERVICE_EVENT_CHARS_PER_SECOND, createEventRate } from './event-rate.js';
 import { setHostCallbackRoute } from './host-callback.js';
@@ -10,21 +10,21 @@ import { listInstalledGuests, setGuestConfigurationNote } from './catalog.js';
 import { createGuestPluginOptionsAccess, guestPluginOptionsPersistPath, type GuestPluginOptionsAccess } from './opencode-plugin-options.js';
 import { extensionsPersistPath } from './persist.js';
 import { guestIdOfServiceToken, readGuestServiceLocale } from './service.js';
-import type { GuestCapability } from '@openchamber/sdk';
+import type { GuestCapability } from '@ling/sdk';
 import { z } from 'zod';
 import type { GuestRecord } from './contracts.js';
 import { serviceSettingsOf } from './settings.js';
 import type { PluginSecretVault } from './plugin-secret-vault.js';
 import type { HostCallbackRoute } from './host-callback.js';
-import type { createOpenChamberControlService } from '../openchamber-control/service.js';
-import type { SessionControlExecute, SessionReadAction } from '../openchamber-control/contracts.js';
+import type { createLingControlService } from '../ling-control/service.js';
+import type { SessionControlExecute, SessionReadAction } from '../ling-control/contracts.js';
 import type { createGuestInstructions } from './instructions.js';
 import type { createGuestMarks } from './marks.js';
 import { ProviderAccountsError, type createProviderAccounts } from './provider-accounts.js';
 import type { GuestNotificationEmitter } from '../notifications/guest-notify.js';
 import { hasErrorMessage } from './input-guards.js';
 
-export type ServiceHostControl = Pick<ReturnType<typeof createOpenChamberControlService>,
+export type ServiceHostControl = Pick<ReturnType<typeof createLingControlService>,
   'resolveSessionDirectory' | 'stopSession' | 'answerPermission' | 'answerForm' | 'dismissOpenForms'> & { execute: SessionControlExecute };
 
 export interface ServiceHostApiOptions {
@@ -64,7 +64,7 @@ const controlFailure = (cause: unknown) => {
 
 const readSession = async <Action extends SessionReadAction>(control: ServiceHostControl, action: Action, input: SessionQuery) => {
   const directory = await control.resolveSessionDirectory(input.sessionId);
-  if (!directory) throw new OpenChamberControlError('Session not found', 404);
+  if (!directory) throw new LingControlError('Session not found', 404);
   return control.execute(action, input, directory);
 };
 
@@ -312,9 +312,9 @@ export const createServiceHostApi = ({ listGuests, control, instructions, readSe
 };
 
 type ServiceHostUiEvent =
-  | { type: 'openchamber:guest-service-event'; properties: { guestId: string; topic: string; data: Extract<ServiceHostCall, { method: 'panels.emit' }>['input']['data'] } }
-  | { type: 'openchamber:guest-plugin-options-changed'; properties: { guestId: string } }
-  | { type: 'openchamber:guests-changed'; properties: Record<string, never> };
+  | { type: 'ling:guest-service-event'; properties: { guestId: string; topic: string; data: Extract<ServiceHostCall, { method: 'panels.emit' }>['input']['data'] } }
+  | { type: 'ling:guest-plugin-options-changed'; properties: { guestId: string } }
+  | { type: 'ling:guests-changed'; properties: Record<string, never> };
 
 export const registerServiceHostApi = ({
   dataDir,
@@ -335,10 +335,10 @@ export const registerServiceHostApi = ({
       const entry = await getGuestAuth(guest.id, guestAuthPersistPath(dataDir));
       return serviceSettingsOf(entry, guest);
     },
-    opencodePluginOptions: createGuestPluginOptionsAccess(guestPluginOptionsPersistPath(dataDir), refreshManagedConfig, (guestId) => broadcast({ type: 'openchamber:guest-plugin-options-changed', properties: { guestId } }), { vault: options.pluginSecretVault, supportsSecrets }),
-    emitToFrames: (guestId, topic, data) => broadcast({ type: 'openchamber:guest-service-event', properties: { guestId, topic, data } }),
+    opencodePluginOptions: createGuestPluginOptionsAccess(guestPluginOptionsPersistPath(dataDir), refreshManagedConfig, (guestId) => broadcast({ type: 'ling:guest-plugin-options-changed', properties: { guestId } }), { vault: options.pluginSecretVault, supportsSecrets }),
+    emitToFrames: (guestId, topic, data) => broadcast({ type: 'ling:guest-service-event', properties: { guestId, topic, data } }),
     setConfigurationNote: (guestId, message) => {
-      if (setGuestConfigurationNote(guestId, message)) broadcast({ type: 'openchamber:guests-changed', properties: {} });
+      if (setGuestConfigurationNote(guestId, message)) broadcast({ type: 'ling:guests-changed', properties: {} });
     },
   }).register();
 };

@@ -25,17 +25,17 @@ import { getToolDiffPreviewText, isToolDiffPreviewOversized } from '../toolDiffP
 import { useStreamingTextThrottle } from '../../../hooks/useStreamingTextThrottle';
 import { getToolOutput } from '../toolOutput';
 import { toAbsoluteFilePath } from '@/lib/path-utils';
-import { executeOutputTruncation, soleNamedCall, isEditTool, isExecuteTool, isFileChangeTool, isPatchTool, isQuestionTool, isShellTool, isSubagentTool, isTodoWriteTool, isWebSearchTool, todoWriteItems, isWriteTool, isOpenChamberTool, openChamberCallSummary } from '@/lib/opencode/tools';
+import { executeOutputTruncation, soleNamedCall, isEditTool, isExecuteTool, isFileChangeTool, isPatchTool, isQuestionTool, isShellTool, isSubagentTool, isTodoWriteTool, isWebSearchTool, todoWriteItems, isWriteTool, isLingTool, lingCallSummary } from '@/lib/opencode/tools';
 import { ScriptBody } from './ScriptBody';
 import { toolContentShellChars } from '@/lib/opencode/toolContentShells';
 import { askedQuestions } from '@/lib/opencode/questionInput';
 import { readBackgroundSubagentChildID } from '@/lib/opencode/subagent-run';
 import { parseWebSearchOutput, webSearchProviderOf } from '@/lib/opencode/websearch';
-import { OpenChamberToolOutput } from '../OpenChamberToolOutput';
+import { LingToolOutput } from '../LingToolOutput';
 import { LeadToolOutput } from '../LeadToolOutput';
 import { OpencodeToolOutput } from '../OpencodeToolOutput';
 import { opencodeCallSucceeded, opencodeToolVerb, parseOpencodeToolResult } from '../opencodeToolResult';
-import { hasOpenChamberView, isLeadToolAction, parseOpenChamberEnvelope, secretRowView } from '../openChamberToolEnvelope';
+import { hasLingView, isLeadToolAction, parseLingEnvelope, secretRowView } from '../lingToolEnvelope';
 import { Field, QuietAction } from '../ToolResultParts';
 import { WebSearchResults } from '../WebSearchResults';
 import { TodoWriteList } from '../TodoWriteList';
@@ -108,8 +108,8 @@ export const ToolExpandedContent: React.FC<ToolExpandedContentProps> = React.mem
     const outputString = isStreamingBash ? throttledOutputString : rawOutputString;
     useProgramCheck(isSubagentTool(part.tool) ? rawOutputString : '');
     const isMobile = useUIStore((store) => store.isMobile);
-    const openChamberEnvelope = React.useMemo(
-        () => (state.status === 'completed' && openChamberCallSummary(part.tool, input) ? parseOpenChamberEnvelope(rawOutputString) : null),
+    const lingEnvelope = React.useMemo(
+        () => (state.status === 'completed' && lingCallSummary(part.tool, input) ? parseLingEnvelope(rawOutputString) : null),
         [input, part.tool, rawOutputString, state.status],
     );
     const opencodeResult = React.useMemo(() => {
@@ -130,7 +130,7 @@ export const ToolExpandedContent: React.FC<ToolExpandedContentProps> = React.mem
     const showTodoList = todoItems !== null && todoItems.length > 0;
     const inputCode = resolveGuestToolInputCode(presentation?.inputCode, input);
     const hideToolInputPreview = presentation?.hideInputPreview === true
-        || isOpenChamberTool(part.tool)
+        || isLingTool(part.tool)
         || showTodoList
         || (opencodeResult !== null && !showRawToolAnswer)
         || isPatchTool(part.tool)
@@ -438,48 +438,48 @@ export const ToolExpandedContent: React.FC<ToolExpandedContentProps> = React.mem
                 <div className="space-y-2">
                     <OpencodeToolOutput
                         result={opencodeResult}
-                        rawToggle={<RawAnswerToggle label={t('chat.toolPart.openchamber.raw.show')} onToggle={() => setShowRawToolAnswer(true)} />}
+                        rawToggle={<RawAnswerToggle label={t('chat.toolPart.ling.raw.show')} onToggle={() => setShowRawToolAnswer(true)} />}
                     />
                 </div>
             );
         }
 
-        const secret = !showRawToolAnswer ? secretRowView(openChamberEnvelope) : null;
+        const secret = !showRawToolAnswer ? secretRowView(lingEnvelope) : null;
         if (secret) {
-            const ran = openChamberEnvelope?.action === 'secret.run';
+            const ran = lingEnvelope?.action === 'secret.run';
             return renderScrollableBlock(
                 <div className="space-y-2">
                     {secret.output
                         ? <CommandOutput output={secret.output} language="text" />
                         : secret.file
-                            ? <Field label={t('chat.toolPart.openchamber.field.file')}>{secret.file}</Field>
+                            ? <Field label={t('chat.toolPart.ling.field.file')}>{secret.file}</Field>
                             : ran ? <div className="typography-meta text-muted-foreground">{t('chat.toolPart.noOutputProduced')}</div> : null}
-                    <RawAnswerToggle label={t('chat.toolPart.openchamber.raw.show')} onToggle={() => setShowRawToolAnswer(true)} />
+                    <RawAnswerToggle label={t('chat.toolPart.ling.raw.show')} onToggle={() => setShowRawToolAnswer(true)} />
                 </div>,
                 { maxHeightClass: ran ? 'max-h-[46vh]' : 'max-h-60' },
             );
         }
 
-        if (openChamberEnvelope && !showRawToolAnswer) {
+        if (lingEnvelope && !showRawToolAnswer) {
             const showRaw = (
-                <RawAnswerToggle label={t('chat.toolPart.openchamber.raw.show')} onToggle={() => setShowRawToolAnswer(true)} />
+                <RawAnswerToggle label={t('chat.toolPart.ling.raw.show')} onToggle={() => setShowRawToolAnswer(true)} />
             );
-            if (!openChamberEnvelope.ok && openChamberEnvelope.errorMessage) {
+            if (!lingEnvelope.ok && lingEnvelope.errorMessage) {
                 return renderScrollableBlock(
                     <div className="space-y-1.5">
                         <div className="typography-meta whitespace-pre-wrap break-words" style={{ color: 'var(--status-error)' }}>
-                            {openChamberEnvelope.errorMessage}
+                            {lingEnvelope.errorMessage}
                         </div>
                         {showRaw}
                     </div>
                 );
             }
-            if (hasOpenChamberView(openChamberEnvelope)) {
+            if (hasLingView(lingEnvelope)) {
                 return renderScrollableBlock(
                     <div className="space-y-2">
-                        {isLeadToolAction(openChamberEnvelope.action)
-                            ? <LeadToolOutput envelope={openChamberEnvelope} input={input} directory={currentDirectory} isMobile={isMobile} rawToggle={showRaw} />
-                            : <OpenChamberToolOutput envelope={openChamberEnvelope} part={part} input={input} directory={currentDirectory} isMobile={isMobile} onShowPopup={onShowPopup} rawToggle={showRaw} />}
+                        {isLeadToolAction(lingEnvelope.action)
+                            ? <LeadToolOutput envelope={lingEnvelope} input={input} directory={currentDirectory} isMobile={isMobile} rawToggle={showRaw} />
+                            : <LingToolOutput envelope={lingEnvelope} part={part} input={input} directory={currentDirectory} isMobile={isMobile} onShowPopup={onShowPopup} rawToggle={showRaw} />}
                     </div>
                 );
             }
@@ -497,9 +497,9 @@ export const ToolExpandedContent: React.FC<ToolExpandedContentProps> = React.mem
             );
 
             return renderScrollableBlock(
-                (openChamberEnvelope || opencodeResult) && showRawToolAnswer ? (
+                (lingEnvelope || opencodeResult) && showRawToolAnswer ? (
                     <div className="space-y-2">
-                        <RawAnswerToggle label={t('chat.toolPart.openchamber.raw.hide')} onToggle={() => setShowRawToolAnswer(false)} />
+                        <RawAnswerToggle label={t('chat.toolPart.ling.raw.hide')} onToggle={() => setShowRawToolAnswer(false)} />
                         {output}
                     </div>
                 ) : output,

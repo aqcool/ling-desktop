@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 
-import type { GuestTrackerRequest } from '@openchamber/sdk';
-import { guestTrackerResultSchema } from '@openchamber/sdk/schemas';
+import type { GuestTrackerRequest } from '@ling/sdk';
+import { guestTrackerResultSchema } from '@ling/sdk/schemas';
 
 import { acmeTrackerDescriptor } from '@/lib/trackers/descriptor.fixture';
 import type { TrackerAPI, TrackerDescriptor } from '@/lib/trackers/types';

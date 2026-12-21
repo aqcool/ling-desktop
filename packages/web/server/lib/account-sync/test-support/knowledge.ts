@@ -44,7 +44,7 @@ const makeMachine = (root: string, name: string) => {
   const { storageIdOf } = projectIdentityRuntime;
   const projectContextRuntime = createProjectContextRuntime({
     fsPromises, path, projectsDirPath, storageIdOf,
-    resolveNotesTodosFile: async () => repoMode ? path.join(projectFolder, '.openchamber', 'notes-todos.json') : null,
+    resolveNotesTodosFile: async () => repoMode ? path.join(projectFolder, '.ling', 'notes-todos.json') : null,
   });
   const projectConfigRuntime = createProjectConfigRuntime({ fsPromises, path, projectsDirPath, storageIdOf });
   const agentMemoryRuntime = createAgentMemoryRuntime({ fsPromises, path, projectsDirPath, userConfigRoot: homeDir, storageIdOf });

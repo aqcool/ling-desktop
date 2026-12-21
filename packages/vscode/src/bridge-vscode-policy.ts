@@ -43,27 +43,27 @@ export const commandEnvelopeSchema = z.object({
 
 export const allowedVSCodeCommandSchema = z.discriminatedUnion('command', [
   z.object({
-    command: z.literal('openchamber.showSettings'),
+    command: z.literal('ling.showSettings'),
     args: showSettingsArgsSchema.optional().default([]),
   }),
   z.object({
-    command: z.literal('openchamber.closeSettings'),
+    command: z.literal('ling.closeSettings'),
     args: closeSettingsArgsSchema.optional().default([]),
   }),
   z.object({
-    command: z.literal('openchamber.setActiveSession'),
+    command: z.literal('ling.setActiveSession'),
     args: setActiveSessionArgsSchema.optional().default([]),
   }),
   z.object({
-    command: z.literal('openchamber.openSessionInEditor'),
+    command: z.literal('ling.openSessionInEditor'),
     args: openSessionInEditorArgsSchema,
   }),
   z.object({
-    command: z.literal('openchamber.newSessionTab'),
+    command: z.literal('ling.newSessionTab'),
     args: newSessionTabArgsSchema,
   }),
   z.object({
-    command: z.literal('openchamber.internal.openSession'),
+    command: z.literal('ling.internal.openSession'),
     args: openSessionArgsSchema,
   }),
 ]);
@@ -71,12 +71,12 @@ export const allowedVSCodeCommandSchema = z.discriminatedUnion('command', [
 export const ALLOWED_VSCODE_COMMANDS = new Set(allowedVSCodeCommandSchema._zod.propValues.command);
 
 export const settingsReadyCommandSchema = z.object({
-  command: z.literal('openchamber.settingsReady'),
+  command: z.literal('ling.settingsReady'),
   args: z.tuple([]).optional(),
 });
 
 export const updateSessionEditorTitleCommandSchema = z.object({
-  command: z.literal('openchamber.updateSessionEditorTitle'),
+  command: z.literal('ling.updateSessionEditorTitle'),
   args: z.union([
     z.tuple([sessionIdSchema]),
     z.tuple([sessionIdSchema, sessionTitleSchema.nullish()]),

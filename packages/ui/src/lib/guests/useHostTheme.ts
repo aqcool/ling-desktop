@@ -1,5 +1,5 @@
 import React from 'react';
-import type { HostReadyContext } from '@openchamber/sdk';
+import type { HostReadyContext } from '@ling/sdk';
 
 import { useThemeSystem } from '@/contexts/useThemeSystem';
 import { usePageColors } from '@/hooks/usePageColors';

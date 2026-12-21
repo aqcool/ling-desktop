@@ -4,7 +4,7 @@ import { createChatsScope, CHATS_SCOPE_PUBLIC_ID } from './chats-scope.js';
 import { createReadSessionDefaults, resolveSessionDefaults } from './session-defaults.js';
 
 describe('createReadSessionDefaults', () => {
-  const chatsScope = createChatsScope('/home/me/.openchamber/chats');
+  const chatsScope = createChatsScope('/home/me/.ling/chats');
   const settings = {
     defaultModel: 'anthropic/claude-sonnet-5', defaultVariant: 'high', defaultAgent: 'build',
     chatsDefaultModel: 'openai/gpt-6', chatsDefaultVariant: 'low', chatsDefaultAgent: 'plan',
@@ -33,10 +33,10 @@ describe('createReadSessionDefaults', () => {
   });
 
   it('keeps Auto as the Chats model when the OpenCode catalog does not list it', async () => {
-    const auto = { ...settings, chatsDefaultModel: 'openchamber/auto', chatsDefaultVariant: '' };
+    const auto = { ...settings, chatsDefaultModel: 'ling/auto', chatsDefaultVariant: '' };
     const catalog = [{ providerID: 'anthropic', id: 'claude-sonnet-5', variants: [{ id: 'high' }] }];
     expect(await readFor(auto)(chatsScope.id, catalog))
-      .toEqual({ providerID: 'openchamber', modelID: 'auto', variant: null, agent: 'plan' });
+      .toEqual({ providerID: 'ling', modelID: 'auto', variant: null, agent: 'plan' });
   });
 });
 

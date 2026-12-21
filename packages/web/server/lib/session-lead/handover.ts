@@ -1,14 +1,14 @@
 import { z } from 'zod';
-import { admitOperatorChildNote, OPERATOR_CHILD_RULES, operatorChildMetadata, withoutOperatorChildRules } from '../openchamber-sessions/create-session.js';
+import { admitOperatorChildNote, OPERATOR_CHILD_RULES, operatorChildMetadata, withoutOperatorChildRules } from '../ling-sessions/create-session.js';
 import { readLead } from './metadata.js';
 import { childOwnerOf } from '../session-lineage.js';
 import { createOneAtATime } from './one-at-a-time.js';
-import type { MetadataDecider, SessionMetadata } from '../openchamber-sessions/session-metadata-store.js';
-import type { SessionClient } from '../openchamber-sessions/opencode-client-contract.js';
+import type { MetadataDecider, SessionMetadata } from '../ling-sessions/session-metadata-store.js';
+import type { SessionClient } from '../ling-sessions/opencode-client-contract.js';
 
-export const HANDOVER_NOTE_SOURCE = 'openchamber-lead-handover';
+export const HANDOVER_NOTE_SOURCE = 'ling-lead-handover';
 
-const linkSchema = z.object({ openchamber: z.object({ kind: z.string(), parentID: z.string() }) });
+const linkSchema = z.object({ ling: z.object({ kind: z.string(), parentID: z.string() }) });
 const recordsSchema = z.object({ data: z.array(z.object({ id: z.string(), type: z.string() }).passthrough()).catch([]) });
 
 interface LeadHandoverOptions {
@@ -63,7 +63,7 @@ export const createLeadHandover = ({
     const restorePermissions = () => client.session.update({ sessionID: sessionId, permissions: info.permissions ?? [] })
       .catch((error: Error) => warn('[session-lead] could not restore the permissions of', sessionId, error.message));
     await client.session.update({ sessionID: sessionId, permissions: [...permissions, ...OPERATOR_CHILD_RULES] });
-    const link: MetadataDecider = (current) => (readLead(current) || linkSchema.safeParse(current).success || childOwnerOf({ metadata: current }) ? null : { openchamber: operatorChildMetadata(leadId) });
+    const link: MetadataDecider = (current) => (readLead(current) || linkSchema.safeParse(current).success || childOwnerOf({ metadata: current }) ? null : { ling: operatorChildMetadata(leadId) });
     const linked = await updateMetadata(sessionId, link, directory).catch(async (error: Error) => {
       await restorePermissions();
       throw error;
@@ -73,8 +73,8 @@ export const createLeadHandover = ({
       throw createError('The session changed just now: it became a lead or another session runs it', 409);
     }
     const undo = async () => {
-      const unlinked = await updateMetadata(sessionId, (current) => (linkSchema.safeParse(current).data?.openchamber.parentID === leadId
-        ? { openchamber: { kind: null, parentID: null, report: null } }
+      const unlinked = await updateMetadata(sessionId, (current) => (linkSchema.safeParse(current).data?.ling.parentID === leadId
+        ? { ling: { kind: null, parentID: null, report: null } }
         : null), directory).then(() => true, (error: Error) => {
         warn('[session-lead] could not unlink', sessionId, error.message);
         return false;

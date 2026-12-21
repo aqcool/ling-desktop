@@ -5,6 +5,7 @@ import { Toaster as Sonner } from "sonner"
 import type { ToasterProps } from "sonner"
 import { formatMessage, getLocaleDirection, useI18nStore } from "@/lib/i18n"
 import { buttonVariants } from "@/components/ui/button-variants"
+import { Icon } from "@/components/icon/Icon"
 import { Spinner } from "@/components/ui/spinner"
 import { useSetAsideSettingsFilesToast } from "@/hooks/useSetAsideSettingsFilesToast"
 
@@ -132,7 +133,14 @@ const Toaster = ({ position = "bottom-right", layout = "corner", ...props }: Toa
       position={direction === "rtl" ? MIRRORED_POSITION[position] : position}
       className="toaster group font-sans"
       closeButton
-      icons={{ loading: <Spinner className="size-5" />, close: <ToastCloseMark large={layout === "banner"} /> }}
+      icons={{
+        loading: <Spinner className="size-5" />,
+        close: <ToastCloseMark large={layout === "banner"} />,
+        success: <Icon name="checkbox-circle" />,
+        error: <Icon name="error-warning" />,
+        warning: <Icon name="alert" />,
+        info: <Icon name="information" />,
+      }}
       toastOptions={{
         unstyled: true,
         closeButtonAriaLabel: closeLabel,

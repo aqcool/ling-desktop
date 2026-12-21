@@ -189,7 +189,7 @@ describe('readTaskTagSessionIdFromOutput', () => {
     });
 });
 
-describe('OpenChamber tool output', () => {
+describe('Ling tool output', () => {
     test('keeps the result envelope in the generic JSON rendering pipeline', () => {
         const result = {
             schemaVersion: 1,

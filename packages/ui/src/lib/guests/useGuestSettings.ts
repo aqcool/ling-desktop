@@ -1,5 +1,5 @@
 import React from 'react';
-import type { GuestHostSurface, GuestSettings } from '@openchamber/sdk';
+import type { GuestHostSurface, GuestSettings } from '@ling/sdk';
 import { useShallow } from 'zustand/react/shallow';
 
 import { useGuestOauthStore } from './oauth-store';

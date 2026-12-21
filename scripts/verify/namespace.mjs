@@ -1,7 +1,7 @@
 import { spawn, spawnSync } from "node:child_process"
 import { networkInterfaces, userInfo } from "node:os"
 
-const INSIDE = "OPENCHAMBER_VERIFY_NAMESPACE"
+const INSIDE = "LING_VERIFY_NAMESPACE"
 const LOOPBACK_UP = 'ip link set lo up && exec "$@"'
 
 /** Nothing but loopback has an address, so no process here can leave the machine. */

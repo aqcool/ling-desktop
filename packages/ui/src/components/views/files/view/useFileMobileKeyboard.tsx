@@ -69,7 +69,7 @@ export function useFileMobileKeyboard({ editor, isMobile }: {
       viewport?.removeEventListener('scroll', runNudge);
       document.removeEventListener('selectionchange', runNudge);
     };
-  }, [isMobile, nudgeEditorSelectionAboveKeyboard]);
+  }, [isMobile, nudgeEditorSelectionAboveKeyboard, editorViewRef]);
 
   return { nudgeEditorSelectionAboveKeyboard };
 }

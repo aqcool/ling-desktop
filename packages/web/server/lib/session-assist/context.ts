@@ -54,7 +54,7 @@ function trimAttachment(value: JsonValue | undefined) {
 }
 
 function attachedText(message: AssistRecord) {
-  const rawContext = message.metadata?.openchamberContext;
+  const rawContext = message.metadata?.lingContext;
   const context = isAttachment(rawContext) ? rawContext : null;
   const field = context ? QUOTE_FIELDS.get(context.kind) : undefined;
   if (context && field !== undefined) {

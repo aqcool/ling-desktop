@@ -5,7 +5,7 @@ import {
   type GuestKnowledgePlanContent,
   type GuestKnowledgePlanRequest,
   type GuestKnowledgeSnapshot,
-} from '@openchamber/sdk';
+} from '@ling/sdk';
 import { z } from 'zod';
 
 import { resolveProjectContextOwner } from '@/hooks/useProjectContextOwner';

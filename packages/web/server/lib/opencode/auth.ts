@@ -246,7 +246,7 @@ export function readKeyCredentials() {
   return sharedKeyRead(readKeyCredentialsFrom);
 }
 
-const SSH_PASSPHRASE_INTEGRATION = 'openchamber-git-ssh';
+const SSH_PASSPHRASE_INTEGRATION = 'ling-git-ssh';
 const keysFor = (entries: CredentialEntry[], integrationID: string) => entries
   .filter((entry) => entry.integrationID === integrationID && entry.value.type === 'key');
 const successorId = (id: string) => {

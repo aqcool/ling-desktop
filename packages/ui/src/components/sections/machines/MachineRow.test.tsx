@@ -68,7 +68,7 @@ test('shows one row per project, the offline and revoked states with their actio
     await render(machine({ reach: 'unreachable', route: null, errorCode: 'node_unreachable', error: 'connect ECONNREFUSED' }));
     expect(host.textContent).toContain("Can't reach Workshop. ling reconnects when it's back.");
     await act(async () => button('Check again')?.click());
-    expect(retried).toEqual(['/api/openchamber/nodes/0123456789ab/retry']);
+    expect(retried).toEqual(['/api/ling/nodes/0123456789ab/retry']);
 
     await render(machine({ reach: 'refused', route: null, errorCode: 'node_refused', error: 'The machine no longer accepts the hub\'s token' }));
     expect(host.textContent).toContain('Workshop revoked this connection');
@@ -80,7 +80,7 @@ test('shows one row per project, the offline and revoked states with their actio
     expect(host.textContent).not.toContain('Workshop revoked this connection');
     expect(button('Pair again')).toBeUndefined();
     await act(async () => button('Retry')?.click());
-    expect(retried).toEqual(['/api/openchamber/nodes/0123456789ab/retry', '/api/openchamber/nodes/0123456789ab/retry']);
+    expect(retried).toEqual(['/api/ling/nodes/0123456789ab/retry', '/api/ling/nodes/0123456789ab/retry']);
 
     await render(machine({ source: 'account', reach: 'refused', route: null, errorCode: 'server_mismatch' }));
     expect(host.textContent).not.toContain('Workshop no longer lets this computer in through your account.');

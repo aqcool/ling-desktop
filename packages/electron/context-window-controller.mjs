@@ -63,7 +63,7 @@ export const createContextWindowController = ({
       }
       if (isQuitting() || panel.__ocContextWindowKeepOnRestart) return;
       saveState({ owners: openOwners() });
-      if (!owner.isDestroyed()) emitToWindow(owner, 'openchamber:context-window-closed', { ownerId });
+      if (!owner.isDestroyed()) emitToWindow(owner, 'ling:context-window-closed', { ownerId });
     });
   };
 

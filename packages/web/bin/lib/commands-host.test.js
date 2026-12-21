@@ -10,15 +10,15 @@ describe('host command', () => {
   });
 
   it('refuses in enterprise mode before starting a server or signing in', async () => {
-    vi.stubEnv('OPENCHAMBER_ACCOUNT_API_URL', 'https://api.example.test');
-    vi.stubEnv('OPENCHAMBER_ENTERPRISE_MODE', '1');
-    vi.stubEnv('OPENCHAMBER_DATA_DIR', path.join(os.tmpdir(), 'openchamber-host-test-absent'));
+    vi.stubEnv('LING_ACCOUNT_API_URL', 'https://api.example.test');
+    vi.stubEnv('LING_ENTERPRISE_MODE', '1');
+    vi.stubEnv('LING_DATA_DIR', path.join(os.tmpdir(), 'ling-host-test-absent'));
     const serveCommand = vi.fn();
     const startupStatus = vi.fn();
     const host = createHostCommand({ serveCommand, startupStatus });
 
     await expect(host({ json: true })).rejects.toMatchObject({
-      message: expect.stringContaining("organization's policy turns off OpenChamber accounts"),
+      message: expect.stringContaining("organization's policy turns off Ling accounts"),
       exitCode: 2,
     });
     expect(serveCommand).not.toHaveBeenCalled();

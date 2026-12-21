@@ -1,4 +1,5 @@
 import React from 'react';
+import { useLatestRef } from './useLatestRef';
 import { useSessionUIStore } from '@/sync/session-ui-store';
 
 export type ChangesMode = 'working' | 'turn' | 'branch' | 'commit' | 'pr';
@@ -93,13 +94,16 @@ export function useMobileChangesNavigation({
     setTurnFileRequest(null);
     setNavigation({ ownerKey: ownerKeyRef.current, mode: 'working', route: LIST_ROUTE });
   }, []);
+  // Only hiding the panel cancels a request. A new one can arrive before it opens.
+  const requestRef = useLatestRef(turnFileRequest);
   React.useEffect(() => {
     if (visible) return;
     setModeMenuOpen(false);
-    if (!turnFileRequest) return;
-    if (turnFileRequest.step === 'turn') setTurnFileRequest(null);
+    const request = requestRef.current;
+    if (!request) return;
+    if (request.step === 'turn') setTurnFileRequest(null);
     else showWorkingList();
-  }, [visible]);
+  }, [visible, requestRef, showWorkingList]);
 
   const turnFileStatusReadRef = React.useRef<{ origin: MobileChangesInitialDiff; directory: string } | null>(null);
 

@@ -41,7 +41,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { useDevServerWait } from '@/hooks/useDevServerWait';
 import { buildQuietScript } from '@/lib/browser/pageActions';
 import { createPageDriver, pageActionParametersSchema, type DriveStep, type JsonObject } from '@/lib/browser/pageDriver';
-import type { JsonValue } from '@openchamber/sdk';
+import type { JsonValue } from '@ling/sdk';
 import { stageBrowserUpload, type UploadTicket } from '@/lib/browser/uploads';
 import { BrowserToolbar } from './BrowserToolbar';
 import { captureAgentWebview, captureWebview, GUEST_TRANSFORM, revealStage, waitForTwoFrames, type ActiveCapture } from './webviewCapture';
@@ -84,22 +84,22 @@ export type BrowserPaneProps = {
 };
 
 const isChromiumHost = (): boolean => (
-  typeof window !== 'undefined' && Boolean(window.__OPENCHAMBER_ELECTRON__)
+  typeof window !== 'undefined' && Boolean(window.__LING_ELECTRON__)
 );
 
 // external: https://www.electronjs.org/docs/latest/api/web-contents#contentssetzoomlevellevel Chromium maps zoom level to factor as 1.2 ^ level.
 const ZOOM_STEP = 0.5;
 const ZOOM_MIN = -3;
 const ZOOM_MAX = 4;
-const BROWSER_PARTITION = 'persist:openchamber-browser';
-const AGENT_BROWSER_PARTITION = 'persist:openchamber-browser-agent';
+const BROWSER_PARTITION = 'persist:ling-browser';
+const AGENT_BROWSER_PARTITION = 'persist:ling-browser-agent';
 
 const addressMarkOf = (directory: string, address: string, label: string): { icon: 'instance'; label: string } | undefined => (
   spaceIdOfLocation(directory) !== null && isLoopbackUrl(address) ? { icon: 'instance', label } : undefined
 );
 const browserPartitionOf = (directory: string, agentProfile = false): string => {
   const spaceId = spaceIdOfLocation(directory);
-  if (spaceId) return `openchamber-space-preview:${spaceId}`;
+  if (spaceId) return `ling-space-preview:${spaceId}`;
   return agentProfile ? AGENT_BROWSER_PARTITION : BROWSER_PARTITION;
 };
 const CONSOLE_PROBLEM_LIMIT = 20;
@@ -122,11 +122,12 @@ const WebviewBrowser: React.FC<BrowserPaneProps> = ({ initialUrl, directory: tab
   const activeCaptureRef = React.useRef<ActiveCapture | null>(null);
   useCancelCaptureOnVisibilityChange(visible, activeCaptureRef);
   const [webviewElement, setWebviewElement] = React.useState<WebviewElement | null>(null);
+  const cancelActiveCapture = React.useCallback(() => activeCaptureRef.current?.controller.abort(), []);
   const attachWebview = React.useCallback((node: WebviewElement | null) => {
-    activeCaptureRef.current?.controller.abort();
+    cancelActiveCapture();
     webviewRef.current = node;
     setWebviewElement(node);
-  }, []);
+  }, [cancelActiveCapture]);
   const setContextPanelTabTargetPath = useUIStore((state) => state.setContextPanelTabTargetPath);
   const agentBrowserSharesLogins = useUIStore((state) => state.agentBrowserSharesLogins);
   const partition = browserPartitionOf(directory, ownerSessionId !== null && !usesUserLogins && !agentBrowserSharesLogins);
@@ -143,7 +144,7 @@ const WebviewBrowser: React.FC<BrowserPaneProps> = ({ initialUrl, directory: tab
   const zoomLevelRef = React.useRef(0);
   const [showDeviceBar, setShowDeviceBar] = React.useState(false);
   const [viewport, setViewport] = React.useState<BrowserViewport>(FILL_VIEWPORT);
-  const viewportRef = useBrowserCaptureViewport(viewport, activeCaptureRef);
+  const viewportRef = useBrowserCaptureViewport(viewport, cancelActiveCapture);
   const consoleProblemsRef = React.useRef<Array<{ level: string; message: string; source: string }>>([]);
   const [colorScheme, setColorScheme] = React.useState<BrowserColorScheme>('system');
   const stageRef = React.useRef<HTMLDivElement | null>(null);
@@ -599,7 +600,7 @@ const WebviewBrowser: React.FC<BrowserPaneProps> = ({ initialUrl, directory: tab
     await new Promise((resolve) => setTimeout(resolve, 150));
     await waitForIdle();
     return { url: toDisplayUrl(webview.getURL()), ...result };
-  }, [loadUrl, pageDriver, settlePage, stageUpload, waitForIdle, waitForQuiet, waitForView, withPageDrawn]);
+  }, [loadUrl, pageDriver, settlePage, stageUpload, waitForIdle, waitForQuiet, waitForView, withPageDrawn, viewportRef]);
 
   React.useEffect(() => {
     if (!webviewElement || ownerSessionId === null) return;
@@ -798,8 +799,8 @@ const WebviewBrowser: React.FC<BrowserPaneProps> = ({ initialUrl, directory: tab
       else if (action === 'zoom-out') applyZoom(zoomLevelRef.current - ZOOM_STEP);
       else if (action === 'zoom-reset') applyZoom(0);
     };
-    window.addEventListener('openchamber:zoom', handleZoom);
-    return () => window.removeEventListener('openchamber:zoom', handleZoom);
+    window.addEventListener('ling:zoom', handleZoom);
+    return () => window.removeEventListener('ling:zoom', handleZoom);
   }, [applyZoom]);
 
   const clearBrowsingData = React.useCallback((what: 'cookies' | 'cache') => {

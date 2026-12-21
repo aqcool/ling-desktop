@@ -10,16 +10,15 @@
 }:
 
 rustPlatform.buildRustPackage {
-  pname = "openchamber-notifier";
+  pname = "ling-notifier";
   inherit version;
   src = "${self}/packages/electron/native/notifier";
   cargoLock.lockFile = "${self}/packages/electron/native/notifier/Cargo.lock";
 
   meta = {
-    description = "Native notification helper of the OpenChamber desktop app";
-    homepage = "https://github.com/openchamber/openchamber";
+    description = "Native notification helper of the ling desktop app";
     license = lib.licenses.mit;
-    mainProgram = "openchamber-notifier";
+    mainProgram = "ling-notifier";
     platforms = lib.platforms.linux;
   };
 }

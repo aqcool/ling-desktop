@@ -219,7 +219,14 @@ export function useFileOpening({ canvasState, closeState, diagram, draft, fileDi
           setFileLoading(false);
         }
       });
-  }, [applyLoadedTextContent, expandPaths, isMobile, loadDirectory, readFile, readFileStat, root, runtime.isDesktop, saveDraftsLeftBehind, searchQuery, setSelectedPath, t]);
+  }, [
+    applyLoadedTextContent, expandPaths, isMobile, loadDirectory, readFile, readFileStat, root, runtime.isDesktop,
+    saveDraftsLeftBehind, searchQuery, setSelectedPath, t, activeFileLoadIdRef, fileScopeRef, lastLoadedFileStatRef,
+    loadedDirsRef, missingSeenPathRef, pendingPathMoveRef, setContentDetectedBinary, setDesktopImageSrc,
+    setDocumentPathAlias, setDraftContent, setFailedFilePath, setFileContent, setFileError, setFileLoading,
+    setLoadedFileEncoding, setLoadedFilePath, setSearchQuery, setShowMobilePageContent, setTextViewMode,
+    textViewModeByPathRef,
+  ]);
 
   const ensurePathVisible = React.useCallback(async (targetPath: string, includeTarget: boolean) => {
     if (!visible || !root) {
@@ -241,7 +248,7 @@ export function useFileOpening({ canvasState, closeState, diagram, draft, fileDi
       return undefined;
     }).filter(Boolean);
     await Promise.all(loadPromises);
-  }, [expandPaths, loadDirectory, root, treeActive, visible]);
+  }, [expandPaths, loadDirectory, root, treeActive, visible, loadedDirsRef]);
 
   const getNextOpenFile = React.useCallback((path: string, filesList: FileNode[]) => {
     const index = filesList.findIndex((file) => file.path === path);
@@ -276,7 +283,11 @@ export function useFileOpening({ canvasState, closeState, diagram, draft, fileDi
     if (isMobile) {
       setShowMobilePageContent(true);
     }
-  }, [canvasDirty, ensurePathVisible, isMobile, root, setSelectedPath]);
+  }, [
+    canvasDirty, ensurePathVisible, isMobile, root, setSelectedPath, diagramSavedXmlRef, diagramXmlRef,
+    pendingSelectFileRef, setCanvasDirty, setConfirmDiscardOpen, setDesktopImageSrc, setDraftContent,
+    setFileContent, setFileError, setLoadedFilePath, setShowMobilePageContent, skipDirtyOnceRef,
+  ]);
 
   React.useEffect(() => {
     if (!selectedFile?.path) {
@@ -302,7 +313,11 @@ export function useFileOpening({ canvasState, closeState, diagram, draft, fileDi
     if (heldPath && movedPath) {
       pendingPathMoveRef.current = { from: pending?.from ?? heldPath, to: movedPath };
     }
-  }), []);
+  }), [
+    canvasViewModeByPathRef, drawioViewModeByPathRef, htmlViewModeByPathRef, loadedFilePathRef, mdViewModeByPathRef,
+    mermaidViewModeByPathRef, pendingPathMoveRef, svgViewModeByPathRef, tableViewModeByPathRef,
+    textViewModeByPathRef,
+  ]);
 
   React.useEffect(() => {
     const pendingMove = pendingPathMoveRef.current;
@@ -336,7 +351,11 @@ export function useFileOpening({ canvasState, closeState, diagram, draft, fileDi
         loadingFilePathRef.current = null;
       }
     });
-  }, [editorDocumentPath, fileContentRevision, loadSelectedFile, loadedFilePath, selectedFile, visible]);
+  }, [
+    editorDocumentPath, fileContentRevision, loadSelectedFile, loadedFilePath, selectedFile, visible,
+    activeFileLoadIdRef, loadingFilePathRef, pendingPathMoveRef, setDocumentPathAlias, setFileLoading,
+    setLoadedFilePath,
+  ]);
   return {
   getNextOpenFile, handleSelectFile,
   };

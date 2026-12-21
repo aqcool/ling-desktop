@@ -216,23 +216,23 @@ const fixtures: Fixture[] = [
     expected: null,
   },
   {
-    name: 'OpenChamber\'s own marked copy (inline wrapper)',
-    html: '<span data-openchamber-copy=""><strong>chosen</strong> words</span>',
+    name: 'Ling\'s own marked copy (inline wrapper)',
+    html: '<span data-ling-copy=""><strong>chosen</strong> words</span>',
     expected: null,
   },
   {
-    name: 'OpenChamber\'s own marked copy (block wrapper, between fragment comments)',
-    html: '<!--StartFragment--><div data-openchamber-copy=""><h2>Plan</h2><p><em>first</em></p></div><!--EndFragment-->',
+    name: 'Ling\'s own marked copy (block wrapper, between fragment comments)',
+    html: '<!--StartFragment--><div data-ling-copy=""><h2>Plan</h2><p><em>first</em></p></div><!--EndFragment-->',
     expected: null,
   },
   {
     name: 'text that only mentions the marker attribute is converted',
-    html: '<p>The data-openchamber-copy attribute marks <b>our</b> copies.</p>',
-    expected: 'The data-openchamber-copy attribute marks **our** copies.',
+    html: '<p>The data-ling-copy attribute marks <b>our</b> copies.</p>',
+    expected: 'The data-ling-copy attribute marks **our** copies.',
   },
   {
     name: 'the marker in another attribute, a comment or a longer attribute name is not the marker',
-    html: '<!-- <span data-openchamber-copy=""> --><p title="data-openchamber-copy">Some <b>words</b></p><span data-openchamber-copy-x="">more</span>',
+    html: '<!-- <span data-ling-copy=""> --><p title="data-ling-copy">Some <b>words</b></p><span data-ling-copy-x="">more</span>',
     expected: 'Some **words**\n\nmore',
   },
   {
@@ -393,7 +393,7 @@ describe('rich text paste converter', () => {
   });
 
   test('the marker wins over a text/markdown flavour', () => {
-    expect(convert({ 'text/plain': 'x', 'text/markdown': '**x**', 'text/html': '<span data-openchamber-copy=""><b>x</b></span>' })).toBeNull();
+    expect(convert({ 'text/plain': 'x', 'text/markdown': '**x**', 'text/html': '<span data-ling-copy=""><b>x</b></span>' })).toBeNull();
   });
 
   test('a text/plain-only clipboard stays untouched', () => {
@@ -429,7 +429,7 @@ describe('rich text paste converter', () => {
   });
 
   test('raw HTML over 10,000,000 characters is refused before it is scanned or parsed', () => {
-    expect(convert({ 'text/html': `<span data-openchamber-copy="">x</span>${' '.repeat(10_000_001)}` })).toBeNull();
+    expect(convert({ 'text/html': `<span data-ling-copy="">x</span>${' '.repeat(10_000_001)}` })).toBeNull();
     expect(convert({ 'text/html': `<b>bold</b>${' '.repeat(10_000_001)}` })).toBeNull();
   });
 
@@ -482,12 +482,12 @@ describe('copy marker', () => {
   const parse = (source: string) => new DOMParser().parseFromString(source, 'text/html');
 
   test('matches the attribute of a wrapper element in the body only', () => {
-    expect(hasCopyMarker(parse('<span data-openchamber-copy="">x</span>'))).toBe(true);
-    expect(hasCopyMarker(parse('<!--StartFragment--><div class="a" data-openchamber-copy>x</div><!--EndFragment-->'))).toBe(true);
-    expect(hasCopyMarker(parse('<p>the data-openchamber-copy attribute</p>'))).toBe(false);
-    expect(hasCopyMarker(parse('<p>&lt;span data-openchamber-copy&gt;</p>'))).toBe(false);
-    expect(hasCopyMarker(parse('<p title="data-openchamber-copy">x</p>'))).toBe(false);
-    expect(hasCopyMarker(parse('<span data-openchamber-copy-x="">x</span>'))).toBe(false);
+    expect(hasCopyMarker(parse('<span data-ling-copy="">x</span>'))).toBe(true);
+    expect(hasCopyMarker(parse('<!--StartFragment--><div class="a" data-ling-copy>x</div><!--EndFragment-->'))).toBe(true);
+    expect(hasCopyMarker(parse('<p>the data-ling-copy attribute</p>'))).toBe(false);
+    expect(hasCopyMarker(parse('<p>&lt;span data-ling-copy&gt;</p>'))).toBe(false);
+    expect(hasCopyMarker(parse('<p title="data-ling-copy">x</p>'))).toBe(false);
+    expect(hasCopyMarker(parse('<span data-ling-copy-x="">x</span>'))).toBe(false);
   });
 });
 
@@ -574,7 +574,7 @@ describe('rich text paste, review round 2', () => {
   test('usable text/markdown is not vetoed by HTML that is too big to inspect', () => {
     const markdown = '**x** [s](https://oc.test/session/ses_a)';
     expect(convert({ 'text/plain': 'x s', 'text/markdown': markdown, 'text/html': ' '.repeat(10_000_001) })).toBe('**x** https://oc.test/session/ses_a');
-    expect(convert({ 'text/plain': 'x', 'text/markdown': markdown, 'text/html': '<span data-openchamber-copy="">x</span>' })).toBeNull();
+    expect(convert({ 'text/plain': 'x', 'text/markdown': markdown, 'text/html': '<span data-ling-copy="">x</span>' })).toBeNull();
     expect(convert({ 'text/plain': 'x', 'text/markdown': markdown, 'vscode-editor-data': '{}' })).toBeNull();
   });
 

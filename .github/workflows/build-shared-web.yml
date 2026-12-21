@@ -46,15 +46,15 @@ jobs:
           VERSION: ${{ inputs.app_version }}
         run: |
           npm pkg set version="$VERSION" \
-            --workspace @openchamber/electron \
-            --workspace @openchamber/web \
-            --workspace @openchamber/ui \
+            --workspace @ling/electron \
+            --workspace @ling/web \
+            --workspace @ling/ui \
             --include-workspace-root
 
       - name: Build portable web outputs
         id: bundle
         env:
-          OPENCHAMBER_SKIP_BUNDLED_OPENCODE_SERVER: '1'
+          LING_SKIP_BUNDLED_OPENCODE_SERVER: '1'
         run: |
           set -euo pipefail
           bun run build:web

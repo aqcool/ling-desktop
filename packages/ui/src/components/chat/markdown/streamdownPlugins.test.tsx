@@ -202,18 +202,18 @@ describe('Streamdown processing policy', () => {
   });
 
   test('keeps an extension install link and drops other app links', () => {
-    const kept = 'openchamber://extensions/install?path=/Users/me/ext';
+    const kept = 'ling://extensions/install?path=/Users/me/ext';
     expect(render(`[Install](${kept})`).querySelector('a')?.getAttribute('href')).toBe(kept);
-    expect(render('[Install](openchamber://extensions/install?url=http://example.com/a)').querySelector('a')?.getAttribute('href')).toBeNull();
+    expect(render('[Install](ling://extensions/install?url=http://example.com/a)').querySelector('a')?.getAttribute('href')).toBeNull();
   });
 
   test('preserves approved links before sanitation while rejecting privileged and network URLs', () => {
-    const sources = ['obsidian://open?vault=Notes', 'file:///workspace/a.md', 'openchamber://session/ses_abc?message=msg_1', 'javascript:bad', 'data:text/html,bad', 'blob:https://test/a', 'file://server/share/a', '//server/share/a', 'openchamber://connect?p=secret', 'openchamber-ui://index.html'];
+    const sources = ['obsidian://open?vault=Notes', 'file:///workspace/a.md', 'ling://session/ses_abc?message=msg_1', 'javascript:bad', 'data:text/html,bad', 'blob:https://test/a', 'file://server/share/a', '//server/share/a', 'ling://connect?p=secret', 'ling-ui://index.html'];
     const source = sources.map((url, i) => `[link${i}](${url})`).join('\n\n');
     const links = render(source).querySelectorAll('a');
     for (let i = 0; i < sources.length; i++) expect(links[i]?.getAttribute('href')).toBe(i < 3 ? sources[i] : null);
-    expect(render('[session](openchamber://session/ses_abc)', false, true).querySelector('a')?.getAttribute('href')).toBeNull();
-    expect(render('Pasted openchamber://session/ses_abc?message=msg_1.').querySelector('a')?.getAttribute('href')).toBe('openchamber://session/ses_abc?message=msg_1');
+    expect(render('[session](ling://session/ses_abc)', false, true).querySelector('a')?.getAttribute('href')).toBeNull();
+    expect(render('Pasted ling://session/ses_abc?message=msg_1.').querySelector('a')?.getAttribute('href')).toBe('ling://session/ses_abc?message=msg_1');
     const image = render('![local](file:///workspace/a.png)').querySelector('img');
     expect(image?.getAttribute('data-oc-media-source')).toBe('file:///workspace/a.png');
     expect(image?.getAttribute('src')).toBeNull();
@@ -223,9 +223,9 @@ describe('Streamdown processing policy', () => {
   test('links a bare session id in prose, never in code, a longer word or a path', () => {
     const id = 'ses_0123456789abcdefABCDEF01';
     const links = (source: string) => Array.from(render(source).querySelectorAll('a')).map(a => [a.textContent, a.getAttribute('href')]);
-    expect(links(`See ${id}, and (${id}).`)).toEqual([[id, `openchamber://session/${id}`], [id, `openchamber://session/${id}`]]);
+    expect(links(`See ${id}, and (${id}).`)).toEqual([[id, `ling://session/${id}`], [id, `ling://session/${id}`]]);
     expect(links(`\`${id}\` and\n\n\`\`\`\n${id}\n\`\`\`\n`)).toEqual([]);
-    expect(links(`x${id} ${id}_x ${id}-1 logs/${id} ${id}.json ses_short openchamber://session/${id}`)).toEqual([[`openchamber://session/${id}`, `openchamber://session/${id}`]]);
+    expect(links(`x${id} ${id}_x ${id}-1 logs/${id} ${id}.json ses_short ling://session/${id}`)).toEqual([[`ling://session/${id}`, `ling://session/${id}`]]);
   });
 
   test('links an address written without a protocol, and leaves names, files and code as text', () => {
@@ -243,7 +243,7 @@ describe('Streamdown processing policy', () => {
       ['en.wikipedia.org/wiki/Rust_(programming_language)', 'https://en.wikipedia.org/wiki/Rust_(programming_language)'],
     ]);
     for (const text of [
-      'GitHub.com and GitLab.com/self-hosted', 'AGENTS.md README.md main.rs deploy.sh backup.zip OpenChamber.app', 'user.name user.email test.run', 'Rozetka.ua and site.uah',
+      'GitHub.com and GitLab.com/self-hosted', 'AGENTS.md README.md main.rs deploy.sh backup.zip Ling.app', 'user.name user.email test.run', 'Rozetka.ua and site.uah',
       'me@example.com', 'src/routes.dev and .env.dev', 'models.dev.ts', 'example.community', 'localhost and localhost:', 'x.models.devtools',
       '`models.dev`', '```\nmodels.dev\n```', '$models.dev', 'git@github.com:a/b.git',
     ]) {

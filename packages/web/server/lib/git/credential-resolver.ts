@@ -351,8 +351,8 @@ export const snapshotSshPrivateKey = async ({
       const windowsRoot = process.env.SystemRoot || 'C:\\Windows';
       const helperPath = `${snapshotPath}.askpass${windows ? '.ps1' : ''}`;
       const script = windows
-        ? "[Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false)\r\n[Console]::Out.WriteLine([Environment]::GetEnvironmentVariable('OPENCHAMBER_GIT_SSH_PASSPHRASE'))\r\n"
-        : '#!/bin/sh\nprintf \'%s\\n\' "$OPENCHAMBER_GIT_SSH_PASSPHRASE"\n';
+        ? "[Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false)\r\n[Console]::Out.WriteLine([Environment]::GetEnvironmentVariable('LING_GIT_SSH_PASSPHRASE'))\r\n"
+        : '#!/bin/sh\nprintf \'%s\\n\' "$LING_GIT_SSH_PASSPHRASE"\n';
       const helper = await fsImpl.open(helperPath, fsConstants.O_WRONLY | fsConstants.O_CREAT | fsConstants.O_EXCL, 0o700);
       try {
         askpassIdentity = fileIdentity(await helper.stat());
@@ -363,8 +363,8 @@ export const snapshotSshPrivateKey = async ({
       askpassEnv = { SSH_ASKPASS: windows
         ? `"${path.join(windowsRoot, 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe')}" -NoLogo -NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File "${askpassPath}"`
         : askpassPath, SSH_ASKPASS_REQUIRE: 'force', DISPLAY: ':0',
-        OPENCHAMBER_GIT_SSH_PASSPHRASE: passphrase };
-      if (windows) askpassEnv.OPENCHAMBER_GIT_SSH_EXECUTABLE = path.join(windowsRoot, 'System32', 'OpenSSH', 'ssh.exe');
+        LING_GIT_SSH_PASSPHRASE: passphrase };
+      if (windows) askpassEnv.LING_GIT_SSH_EXECUTABLE = path.join(windowsRoot, 'System32', 'OpenSSH', 'ssh.exe');
       publicKey = (await execute(windows ? path.join(windowsRoot, 'System32', 'OpenSSH', 'ssh-keygen.exe') : 'ssh-keygen',
         ['-y', '-f', snapshotPath], { deadline, controls, env: askpassEnv })).stdout;
     }
@@ -493,7 +493,7 @@ export function createGitCredentialResolver({
   realpath = fs.realpath,
   executeFile = runFile,
   fsImpl = fs,
-  snapshotRoot = path.join(os.tmpdir(), 'openchamber-git-ssh'),
+  snapshotRoot = path.join(os.tmpdir(), 'ling-git-ssh'),
 }: CredentialResolverOptions = {}) {
   return Object.freeze({
     resolve: async (input: CredentialResolveInput) => {

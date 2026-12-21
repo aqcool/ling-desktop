@@ -1,5 +1,5 @@
-import type { GuestEndedShell, GuestRunningShell, GuestRunningShellsSnapshot, GuestShellOutputResult, GuestShellsScope } from '@openchamber/sdk';
-import { GUEST_SHELLS_MAX, HostRequestError } from '@openchamber/sdk';
+import type { GuestEndedShell, GuestRunningShell, GuestRunningShellsSnapshot, GuestShellOutputResult, GuestShellsScope } from '@ling/sdk';
+import { GUEST_SHELLS_MAX, HostRequestError } from '@ling/sdk';
 import { OpencodeApiError, opencodeClient } from '@/lib/opencode/client';
 import { sessionsInTree, useBackgroundShellsStore, type EndedShell, type TrackedShell } from '@/sync/background-shells';
 import { useGlobalSessionsStore } from '@/stores/useGlobalSessionsStore';

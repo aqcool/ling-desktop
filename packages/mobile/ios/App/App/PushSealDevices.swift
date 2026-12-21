@@ -18,7 +18,7 @@ public class PushSealDevicesPlugin: CAPPlugin, CAPBridgedPlugin {
             call.reject("Expected deviceIds")
             return
         }
-        guard let defaults = UserDefaults(suiteName: "group.com.openchamber.app"),
+        guard let defaults = UserDefaults(suiteName: "group.com.aqcool.ling.mobile"),
               let data = try? JSONSerialization.data(withJSONObject: deviceIds),
               let json = String(data: data, encoding: .utf8) else {
             call.reject("App Group unavailable")

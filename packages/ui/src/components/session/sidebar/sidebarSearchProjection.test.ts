@@ -158,7 +158,7 @@ test('an unregistered folder shows its name, and a chat or a result with no fold
   input.homeDirectory = '/Users/me';
   input.contentSearchResults = [
     searchResult('unowned', { metadata: null, directory: '/unknown' }),
-    searchResult('chat', { metadata: null, directory: '/Users/me/.config/openchamber/chats/2026-01/chat' }),
+    searchResult('chat', { metadata: null, directory: '/Users/me/.config/ling/chats/2026-01/chat' }),
     searchResult('no-folder', { metadata: null, directory: null }),
   ];
   const none = { project: null, folderLabel: null, branchLabel: null, worktreeFolder: null, spaceLabel: null };

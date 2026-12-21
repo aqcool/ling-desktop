@@ -18,7 +18,7 @@ import { captureDraftGuard } from './draft-guard';
 export type SettingsTargetArea = 'opencode' | 'library' | 'usage';
 type Choice = { runtime: string; machine: string | null; directory: string | null };
 
-const USAGE_TARGET_KEY = 'openchamber.settings.usageMachine.v1';
+const USAGE_TARGET_KEY = 'ling.settings.usageMachine.v1';
 const usageChoiceSchema = z.object({ runtime: z.string(), machine: z.string().regex(/^[0-9a-f]{12}$/) });
 
 const readUsageChoice = (): Choice | undefined => {

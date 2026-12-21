@@ -1,6 +1,6 @@
 # Start, control and resume a round
 
-Run from the coordinator checkout using the shell tool in the owning managed OpenChamber session. It supplies `OPENCODE_SESSION_ID`, `OPENCHAMBER_AGENT_TOOL_URL` and `OPENCHAMBER_AGENT_TOOL_TOKEN`. Never copy those values into the plan. Use a server with round support and Workflows enabled. Agree the reviewer, editor and mechanical sweep models first. Use a strong verdict model and a different editor. Keep the checkout's scripts available for the round. In manual mode approve the single proposal in chat. No job starts before that approval.
+Run from the coordinator checkout using the shell tool in the owning managed ling session. It supplies `OPENCODE_SESSION_ID`, `LING_AGENT_TOOL_URL` and `LING_AGENT_TOOL_TOKEN`. Never copy those values into the plan. Use a server with round support and Workflows enabled. Agree the reviewer, editor and mechanical sweep models first. Use a strong verdict model and a different editor. Keep the checkout's scripts available for the round. In manual mode approve the single proposal in chat. No job starts before that approval.
 
 ## Start
 

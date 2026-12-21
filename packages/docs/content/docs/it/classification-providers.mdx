@@ -1,13 +1,13 @@
 ---
 title: Provider di classificazione (Jev)
-description: Configura Jev, il piccolo modello di classificazione che prende decisioni nei flussi di lavoro di OpenChamber.
+description: Configura Jev, il piccolo modello di classificazione che prende decisioni nei flussi di lavoro di ling.
 ---
 
 # Provider di classificazione (Jev)
 
-Alcune funzioni di OpenChamber hanno bisogno di una decisione rapida prima di agire: questo comando è rischioso? Che tipo di attività descrive questo prompt? Questo lavoro sembra concluso? A queste domande risponde un piccolo modello decisionale chiamato Jev (creato da TypeSafe). Questa pagina spiega come dare a OpenChamber l'accesso a Jev.
+Alcune funzioni di ling hanno bisogno di una decisione rapida prima di agire: questo comando è rischioso? Che tipo di attività descrive questo prompt? Questo lavoro sembra concluso? A queste domande risponde un piccolo modello decisionale chiamato Jev (creato da TypeSafe). Questa pagina spiega come dare a ling l'accesso a Jev.
 
-Jev non scrive mai codice e non risponde nella tua chat. Restituisce solo un verdetto, e OpenChamber agisce di conseguenza. OpenChamber aspetta una risposta al massimo quattro secondi prima che un messaggio venga inviato o un'azione venga eseguita, e fino a quindici secondi per i controlli dopo un turno, dove non c'è nulla in attesa.
+Jev non scrive mai codice e non risponde nella tua chat. Restituisce solo un verdetto, e ling agisce di conseguenza. ling aspetta una risposta al massimo quattro secondi prima che un messaggio venga inviato o un'azione venga eseguita, e fino a quindici secondi per i controlli dopo un turno, dove non c'è nulla in attesa.
 
 ## Cosa usa Jev
 
@@ -26,9 +26,9 @@ Jev è disattivato finché non lo attivi tu: nulla delle tue conversazioni va a 
 
 ### Promozione OpenCode Zen
 
-Gratuita per un periodo limitato, senza chiave. OpenCode permette a OpenChamber di usare Jev tramite OpenCode Zen senza costi finché dura la promozione.
+Gratuita per un periodo limitato, senza chiave. OpenCode permette a ling di usare Jev tramite OpenCode Zen senza costi finché dura la promozione.
 
-Quando la promozione finisce, l'opzione scompare e OpenChamber passa a una delle chiavi qui sotto, se ne hai una.
+Quando la promozione finisce, l'opzione scompare e ling passa a una delle chiavi qui sotto, se ne hai una.
 
 ### Chiave OpenCode Zen
 
@@ -55,16 +55,16 @@ Usa la chiave API di AI Gateway salvata in OpenCode, addebitata sul tuo account 
 
 ### Google Gemini
 
-Usa Gemini Decision 1, il modello decisionale di Google, tramite la Decisions API di Google, addebitata sul tuo account Google. OpenChamber gli pone le stesse domande che pone a Jev. Nel piano gratuito di Google, Google può usare ciò che riceve per migliorare i propri prodotti ([termini della Gemini API](https://ai.google.dev/gemini-api/terms#data-use-unpaid)).
+Usa Gemini Decision 1, il modello decisionale di Google, tramite la Decisions API di Google, addebitata sul tuo account Google. ling gli pone le stesse domande che pone a Jev. Nel piano gratuito di Google, Google può usare ciò che riceve per migliorare i propri prodotti ([termini della Gemini API](https://ai.google.dev/gemini-api/terms#data-use-unpaid)).
 
 Gemini Decision 1 è il modello predefinito. Puoi scegliere Gemini Decision 2 nelle impostazioni di classificazione.
 
 1. Ottieni una chiave API da [Google AI Studio](https://aistudio.google.com/apikey).
 2. Incollala nel campo **Chiave API Gemini** e premi **Salva**.
 
-Salvare una chiave la seleziona anche. La chiave resta sul server di OpenChamber in un file a parte e non viene mai inviata al browser.
+Salvare una chiave la seleziona anche. La chiave resta sul server di ling in un file a parte e non viene mai inviata al browser.
 
-Se il provider **Google** in OpenCode ha già una chiave API, puoi saltare il campo e scegliere **Google Gemini**. Funziona anche una chiave in `GOOGLE_API_KEY`, `GOOGLE_GENERATIVE_AI_API_KEY` o `GEMINI_API_KEY`. Una chiave salvata in OpenChamber vince su entrambe. Tieni la chiave in OpenChamber se vuoi usare Gemini solo per le decisioni: una chiave nel provider Google di OpenCode apre anche tutti i modelli di chat Gemini in OpenCode, e una chiave API Gemini non si può limitare a un solo modello.
+Se il provider **Google** in OpenCode ha già una chiave API, puoi saltare il campo e scegliere **Google Gemini**. Funziona anche una chiave in `GOOGLE_API_KEY`, `GOOGLE_GENERATIVE_AI_API_KEY` o `GEMINI_API_KEY`. Una chiave salvata in ling vince su entrambe. Tieni la chiave in ling se vuoi usare Gemini solo per le decisioni: una chiave nel provider Google di OpenCode apre anche tutti i modelli di chat Gemini in OpenCode, e una chiave API Gemini non si può limitare a un solo modello.
 
 ### Chiave API TypeSafe
 
@@ -73,7 +73,7 @@ La tua chiave e la tua quota TypeSafe.
 1. Ottieni una chiave API da [TypeSafe](https://docs.typesafe.ai).
 2. Incollala nel campo **Chiave API TypeSafe** e premi **Salva**.
 
-Salvare una chiave la seleziona anche. La chiave resta sul server di OpenChamber in un file a parte e non viene mai inviata al browser.
+Salvare una chiave la seleziona anche. La chiave resta sul server di ling in un file a parte e non viene mai inviata al browser.
 
 ### Endpoint personalizzato
 
@@ -84,17 +84,17 @@ Qualsiasi servizio che parla la System One API di TypeSafe o il formato della De
 3. Aggiungi una **Chiave API** se il servizio la richiede. Viene inviata come token `Bearer`.
 4. Premi **Salva**.
 
-Incolla l'indirizzo completo su cui risponde il servizio, come `https://api.typesafe.ai/v1/systemone` per System One, `https://gateway.example.com/v1/decisions` per Decisions, o `https://proxy.company.internal/v1/decision` per un proxy aziendale. OpenChamber lo chiama esattamente come lo incolli e non aggiunge nulla al percorso. Funzionano solo `http` e `https`, e la chiave va nel suo campo, mai nell'URL.
+Incolla l'indirizzo completo su cui risponde il servizio, come `https://api.typesafe.ai/v1/systemone` per System One, `https://gateway.example.com/v1/decisions` per Decisions, o `https://proxy.company.internal/v1/decision` per un proxy aziendale. ling lo chiama esattamente come lo incolli e non aggiunge nulla al percorso. Funzionano solo `http` e `https`, e la chiave va nel suo campo, mai nell'URL.
 
-Salvare seleziona anche l'endpoint. Come per la chiave TypeSafe, l'endpoint e la sua chiave restano sul server di OpenChamber in un file a parte, e la chiave non viene mai inviata al browser.
+Salvare seleziona anche l'endpoint. Come per la chiave TypeSafe, l'endpoint e la sua chiave restano sul server di ling in un file a parte, e la chiave non viene mai inviata al browser.
 
-Un server può anche ricevere l'endpoint dall'ambiente, comodo quando configuri OpenChamber per un team:
+Un server può anche ricevere l'endpoint dall'ambiente, comodo quando configuri ling per un team:
 
 ```bash
-OPENCHAMBER_JEV_URL=https://jev.example.com/v1/systemone
-OPENCHAMBER_JEV_MODEL=jev-latest        # optional, this is the default
-OPENCHAMBER_JEV_API_KEY=...             # optional
-# OPENCHAMBER_JEV_FORMAT=decisions      # optional, uncomment for a /v1/decisions endpoint
+LING_JEV_URL=https://jev.example.com/v1/systemone
+LING_JEV_MODEL=jev-latest        # optional, this is the default
+LING_JEV_API_KEY=...             # optional
+# LING_JEV_FORMAT=decisions      # optional, uncomment for a /v1/decisions endpoint
 ```
 
 Sui portatili che gestisci, metti invece lo stesso endpoint sotto `jev` nel [file di policy](/it/security/#un-file-di-policy-sul-computer) della macchina. Ha la precedenza sull'ambiente.
@@ -105,7 +105,7 @@ La scheda in **Impostazioni → Provider** mostra **Pronto** quando un provider 
 
 ## Quando la tua scelta smette di funzionare
 
-Se il provider scelto non si può usare (la promozione è finita, una chiave è stata rimossa), OpenChamber ripiega sulla prima delle tue chiavi che funziona: chiave TypeSafe, poi il tuo endpoint personalizzato, poi OpenRouter, poi Vercel AI Gateway, poi la chiave Zen. Non ripiega mai sulla promozione né su Google Gemini, e **Disattivato** resta disattivato. La pagina ti dice quale sta usando in quel momento.
+Se il provider scelto non si può usare (la promozione è finita, una chiave è stata rimossa), ling ripiega sulla prima delle tue chiavi che funziona: chiave TypeSafe, poi il tuo endpoint personalizzato, poi OpenRouter, poi Vercel AI Gateway, poi la chiave Zen. Non ripiega mai sulla promozione né su Google Gemini, e **Disattivato** resta disattivato. La pagina ti dice quale sta usando in quel momento.
 
 Se Jev è lento o fallisce su una singola richiesta, non si rompe nulla. Ogni funzione ha una risposta sicura per quel caso:
 
@@ -118,13 +118,13 @@ Se Jev è lento o fallisce su una singola richiesta, non si rompe nulla. Ogni fu
 
 Jev riceve il tuo ultimo messaggio e, come contesto, estratti della conversazione recente: fino a tre turni precedenti, ridotti a qualche centinaio di caratteri ciascuno, e, quando un turno finisce, la risposta dell'agente ridotta all'inizio e alla fine. Per la rete di sicurezza riceve anche l'azione per cui l'agente chiede il permesso, così come la descrive OpenCode: il comando che l'agente vuole eseguire, oppure il file e la modifica per un'operazione di modifica. Quando l'agente crea un file, la modifica è l'intero file, comprese le immagini scritte come testo, come gli SVG. Quando Jev verifica un obiettivo, riceve l'obiettivo e l'ultima risposta dell'agente, fino a 10.000 caratteri.
 
-Le richieste vanno dal server di OpenChamber direttamente a OpenCode Zen, OpenRouter, Vercel AI Gateway, Google, TypeSafe o al tuo endpoint personalizzato, a seconda della tua scelta.
+Le richieste vanno dal server di ling direttamente a OpenCode Zen, OpenRouter, Vercel AI Gateway, Google, TypeSafe o al tuo endpoint personalizzato, a seconda della tua scelta.
 
 ## Dove funziona
 
-Jev gira nel server di OpenChamber, quindi funziona nell'app desktop, nell'app web e sul telefono collegato a una delle due. L'estensione VS Code parla direttamente con OpenCode e non ha Jev: niente rete di sicurezza, niente Auto e nessuna indicazione "sembra concluso".
+Jev gira nel server di ling, quindi funziona nell'app desktop, nell'app web e sul telefono collegato a una delle due. L'estensione VS Code parla direttamente con OpenCode e non ha Jev: niente rete di sicurezza, niente Auto e nessuna indicazione "sembra concluso".
 
 ## Pagine correlate
 
 - [Provider, modelli e agenti](/it/providers/): dove si trovano le chiavi di OpenCode Zen, OpenRouter e Vercel AI Gateway
-- [Sicurezza](/it/security/): come OpenChamber gestisce chiavi e accessi
+- [Sicurezza](/it/security/): come ling gestisce chiavi e accessi

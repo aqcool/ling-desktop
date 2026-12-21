@@ -176,7 +176,7 @@ interface ActivityGroupCounts {
 const EXPLORING = new Set(['list', 'lsp', 'codesearch']);
 const UNCOUNTED = new Set([
     'todoread', 'plan_enter', 'plan_exit', 'structuredoutput', 'invalid', 'session_rename', 'session_move', 'models',
-    'openchamber_memory', 'openchamber_knowledge', 'openchamber_usage', 'openchamber_notify',
+    'ling_memory', 'ling_knowledge', 'ling_usage', 'ling_notify',
 ]);
 
 const isUncounted = (tool: string): boolean => {

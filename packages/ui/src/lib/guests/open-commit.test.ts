@@ -120,7 +120,7 @@ describe('openGuestCommit', () => {
 
     beforeEach(() => {
       previousWindow = Object.getOwnPropertyDescriptor(globalThis, 'window');
-      Object.defineProperty(globalThis, 'window', { configurable: true, writable: true, value: { __OPENCHAMBER_SURFACE__: 'mobile', location: { protocol: 'https:' } } });
+      Object.defineProperty(globalThis, 'window', { configurable: true, writable: true, value: { __LING_SURFACE__: 'mobile', location: { protocol: 'https:' } } });
       requests = [];
       disconnect = connectMobileWorkspaceOpener((request) => { requests.push(request); });
     });

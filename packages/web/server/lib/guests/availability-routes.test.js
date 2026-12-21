@@ -33,7 +33,7 @@ const fixture = async () => {
   await Promise.all(packageFiles.map((file) => fs.writeFile(path.join(packageRoot, file.name), file.data)));
   const app = express();
   const onGuestsChanged = vi.fn();
-  registerGuestRoutes(app, { openchamberDataDir: root, resolveGitBinaryForSpawn: () => 'git', onGuestsChanged });
+  registerGuestRoutes(app, { lingDataDir: root, resolveGitBinaryForSpawn: () => 'git', onGuestsChanged });
   const row = async () => (await request(app).get('/api/guests').expect(200)).body.guests.find((guest) => guest.id === 'folders-test');
   return { app, root, packageRoot, onGuestsChanged, row };
 };

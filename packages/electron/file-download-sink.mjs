@@ -5,7 +5,7 @@ import path from 'node:path';
 import { z } from 'zod';
 
 export const MAX_DOWNLOAD_CHUNK_BYTES = 4 * 1024 * 1024;
-const PART_FILE_PREFIX = '.openchamber-dl-';
+const PART_FILE_PREFIX = '.ling-dl-';
 const PART_FILE_SUFFIX = '.part';
 
 const HANDLED_COMMANDS = new Set([

@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { z } from 'zod';
-import { jsonObjectSchema } from '@openchamber/account-core';
+import { jsonObjectSchema } from '@ling/account-core';
 import type fs from 'node:fs/promises';
 import type nodePath from 'node:path';
 import type { JsonValue } from '../shared/json-values.js';

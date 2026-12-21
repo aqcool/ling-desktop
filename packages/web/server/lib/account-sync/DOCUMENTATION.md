@@ -2,15 +2,15 @@
 
 ## Ownership
 
-This module is the one sync engine for account storage: per `(account, keyspace)` it scans local stores through adapters, pulls encrypted objects from `/v1/sync`, reconciles, applies, and pushes. It owns the device-side sync state under `<data>/account-sync/<keyspace dir>/`, the round order, the delete guard, first-sync handling, scheduling, status, and the change channel client used only by the development sync config (`readDevSyncConfig`). With real accounts the engine gets channel messages from `account-keys` (`onChannel`), whose socket is the shared per-device hub in `../openchamber-account/channel.ts`.
+This module is the one sync engine for account storage: per `(account, keyspace)` it scans local stores through adapters, pulls encrypted objects from `/v1/sync`, reconciles, applies, and pushes. It owns the device-side sync state under `<data>/account-sync/<keyspace dir>/`, the round order, the delete guard, first-sync handling, scheduling, status, and the change channel client used only by the development sync config (`readDevSyncConfig`). With real accounts the engine gets channel messages from `account-keys` (`onChannel`), whose socket is the shared per-device hub in `../ling-account/channel.ts`.
 
-It does not own keys or ceremonies (`account-keys` provides a `KeyAccess`), byte formats and crypto (`@openchamber/account-core`), or the stores themselves (each kind has an adapter that goes through its owning module). The server exposes status, per-kind switches and first-sync choices while the Account page and production key wiring are separate.
-It does not own keys or ceremonies (`account-keys` provides a `KeyAccess`), byte formats and crypto (`@openchamber/account-core`), or the stores themselves (each kind has an adapter that goes through its owning module). The server exposes sync routes and per-machine kind switches. The Account page and production key runtime are separate work.
-The key runtime provides `KeyAccess`, `@openchamber/account-core` owns byte formats and crypto, and each adapter goes through the owning store. The development server registers the status, per-kind switches, first-sync choice, and conflict routes when it starts.
+It does not own keys or ceremonies (`account-keys` provides a `KeyAccess`), byte formats and crypto (`@ling/account-core`), or the stores themselves (each kind has an adapter that goes through its owning module). The server exposes status, per-kind switches and first-sync choices while the Account page and production key wiring are separate.
+It does not own keys or ceremonies (`account-keys` provides a `KeyAccess`), byte formats and crypto (`@ling/account-core`), or the stores themselves (each kind has an adapter that goes through its owning module). The server exposes sync routes and per-machine kind switches. The Account page and production key runtime are separate work.
+The key runtime provides `KeyAccess`, `@ling/account-core` owns byte formats and crypto, and each adapter goes through the owning store. The development server registers the status, per-kind switches, first-sync choice, and conflict routes when it starts.
 
 `test-support/` holds the fake sync server, a folder adapter and an in-memory key access. The fake server implements the `/v1/sync` protocol as the plan describes it and is the reference the backend's `KeyspaceDO` has to match.
 
-To run `test-support/stands/staging.ts`, set `OPENCHAMBER_ACCOUNT_API_URL` and `OPENCHAMBER_ACCOUNT_SITE_URL`, and pass `--api-dir <openchamber-website>/apps/api`. `--api` can also supply the staging API.
+To run `test-support/stands/staging.ts`, set `LING_ACCOUNT_API_URL` and `LING_ACCOUNT_SITE_URL`, and pass `--api-dir <openchamber-website>/apps/api`. `--api` can also supply the staging API.
 
 ## Invariants
 
@@ -20,7 +20,7 @@ To run `test-support/stands/staging.ts`, set `OPENCHAMBER_ACCOUNT_API_URL` and `
 - An object written with a newer `schemaVersion` is held (`needs-update`), kept in `pending/`, and the local copy is never uploaded over it.
 - An upload's `q` is the highest `q` this device knows for the object plus 1; after a merge or a conflict the remote side's record is taken first, so the upload lands above both.
 - An item whose scope the adapter could not read (not listed, its scope not `complete`) is held: its unsent local edit is not uploaded, never as a delete, and a remote change to it waits in `pending/` as `deferred` until the scope reads again.
-- A conflict stays a conflict until it is resolved explicitly (`resolveConflict`, `POST /api/openchamber-account/sync/resolve`). Writing the chosen text through the owning store and then resolving uploads it above both sides; any other local change (a pin, a rename) leaves the conflict open. "Keep mine" is a resolve without a write. The resolve carries the `token` that `GET /sync/conflict` or `/sync/plan-conflict` returned; when another pull replaced the remote side meanwhile, the resolve answers 409 and the picker reloads.
+- A conflict stays a conflict until it is resolved explicitly (`resolveConflict`, `POST /api/ling-account/sync/resolve`). Writing the chosen text through the owning store and then resolving uploads it above both sides; any other local change (a pin, a rename) leaves the conflict open. "Keep mine" is a resolve without a write. The resolve carries the `token` that `GET /sync/conflict` or `/sync/plan-conflict` returned; when another pull replaced the remote side meanwhile, the resolve answers 409 and the picker reloads.
 - An item counts as held when its scope is not complete and this device has a local copy or a synced base for it, so a deletion noticed earlier is not sent while the store cannot be read either.
 - Items an adapter keeps local on purpose are reported by `list()` as `skipped` with reason `machine-bound`, and the status lists them.
 - Outgoing deletes over the guard (more than 10 and 30 percent of live objects, or more than 100) pause the push until `confirmDeletes` is called with the token of that exact set.
@@ -55,9 +55,9 @@ Export (`export.ts`, `POST /sync/export`) snapshots every namespace from the ser
 
 The picker shows the remote side (its digest is the token) and the local side (its hash travels back as `local`). `POST /sync/plan-resolve` runs inside the engine's queue: it checks both, writes the merged text through the plans store with the shown local text as `expectedRaw`, and only then marks the item dirty. A pull between showing and resolving answers 409 instead of overwriting what the person never saw.
 
-### Why `@openchamber/account-core` is copied into the server build
+### Why `@ling/account-core` is copied into the server build
 
-The published `@openchamber/web` cannot depend on a private workspace package, and the desktop app bundles the server with every package left external. `build:server` compiles account-core and copies its `dist` to `build/server/vendor/account-core`, then points the built server's imports at that copy (`scripts/build-server.mjs`). npm, the desktop bundle, Docker and Nix all ship `build/`, so none of them needs anything of its own; in development the server imports the workspace package as usual. Publishing account-core instead would make the formats a public package before the account direction is announced.
+The published `@ling/web` cannot depend on a private workspace package, and the desktop app bundles the server with every package left external. `build:server` compiles account-core and copies its `dist` to `build/server/vendor/account-core`, then points the built server's imports at that copy (`scripts/build-server.mjs`). npm, the desktop bundle, Docker and Nix all ship `build/`, so none of them needs anything of its own; in development the server imports the workspace package as usual. Publishing account-core instead would make the formats a public package before the account direction is announced.
 
 ### Account sync in the test runtime
 
@@ -71,7 +71,7 @@ The backend for these routes is built separately. The engine is proven against a
 ## Adapters
 
 The personal library uses a 5-second upload debounce. These adapters run on
-the OpenChamber server for web, Electron, hosted mobile and Capacitor clients.
+the ling server for web, Electron, hosted mobile and Capacitor clients.
 The VS Code extension host does not run the sync engine. `accountSync` gates
 library transfers at the engine. A first sync with data on both sides uses
 the engine's existing choice, status and backup paths.
@@ -150,7 +150,7 @@ External OpenCode's policy entries are outside the managed switch file.
 `<catalog id>` carries a custom catalog's label, portable source and exact relative
 subpath, including spaces. Git identity is a device selection and never enters the object. A
 feature write to settings preserves the local identity on a matching catalog.
-These adapters run on the OpenChamber server for web, Electron, hosted mobile and Capacitor. VS Code has no account-sync server. The server exposes per-machine switches and deferred or skipped items through `/api/openchamber-account/sync/status`.
+These adapters run on the ling server for web, Electron, hosted mobile and Capacitor. VS Code has no account-sync server. The server exposes per-machine switches and deferred or skipped items through `/api/ling-account/sync/status`.
 
 ### secrets
 
@@ -170,7 +170,7 @@ The SSH namespace is off by default. Each fingerprint names the verified private
 
 `<provider>/<account>/<deviceId>` records an OAuth login on one device. The device's own login stores are authoritative for its records. Other devices' records go into an account-scoped metadata cache. Signing out removes only the record for that device. The metadata includes the provider, account, label and the information needed to open the existing sign-in flow. Access tokens, refresh tokens and launch credentials never appear in the record.
 
-`GET /api/openchamber-account/sign-ins` lists logins known on other devices and missing here, with device IDs and an action descriptor. An unreadable local source suppresses its suggestions and cannot produce sign-out tombstones. Claude uses the reported account when available and otherwise tracks login presence.
+`GET /api/ling-account/sign-ins` lists logins known on other devices and missing here, with device IDs and an action descriptor. An unreadable local source suppresses its suggestions and cannot produce sign-out tombstones. Claude uses the reported account when available and otherwise tracks login presence.
 
 ### opencode-config
 
@@ -217,7 +217,7 @@ choice does not rewrite memory before it reconciled the account copy.
 `<P>/<id>` holds a personal note, including its original `origin.sessionId`.
 `importPersonalEntry` preserves the ID and timestamps. Fields merge
 independently, and the context subscription makes panel edits upload immediately.
-When all local checkouts use `.openchamber/notes-todos.json`, the scope is
+When all local checkouts use `.ling/notes-todos.json`, the scope is
 incomplete and incoming notes wait. Git carries the repository copies.
 
 ### todos
@@ -235,9 +235,9 @@ reports overlapping lines. Linked sessions, computed progress, shared
 markdown and checkout paths stay local. `importPersonalPlan` checks the
 manifest and raw-text revision under the context lock, then writes both.
 Panel writes use the context subscription, and the plan folder watcher
-detects edits outside OpenChamber. Both use the idle upload schedule.
+detects edits outside ling. Both use the idle upload schedule.
 
-`GET /api/openchamber-account/sync/plan-conflict?key=…` returns ordered `chunks`.
+`GET /api/ling-account/sync/plan-conflict?key=…` returns ordered `chunks`.
 Clean chunks include the surrounding lines needed to assemble the file;
 conflict chunks contain the three versions of each overlap. The picker saves
 through `PUT /api/project-context/:projectId/plans/:planId` with `raw` and

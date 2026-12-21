@@ -178,7 +178,7 @@ class RoundTests(unittest.TestCase):
     def test_empty_list_and_missing_session_fail_before_io(self):
         with self.assertRaisesRegex(ValueError, "Empty prs"):
             triage.freeze({"models": MODELS, "prs": []}, list(roster()["rows"].values()))
-        with patch.dict(io.os.environ, {}, clear=True), self.assertRaisesRegex(SystemExit, "managed OpenChamber"):
+        with patch.dict(io.os.environ, {}, clear=True), self.assertRaisesRegex(SystemExit, "managed Ling"):
             io.workflow("check")
 
     def test_autonomous_finish_leaves_clean_heads_alone(self):
@@ -272,7 +272,7 @@ class RoundTests(unittest.TestCase):
         state = roster()
         row = state["rows"]["2"]
         base, tree, commit = "b" * 40, "c" * 40, "d" * 40
-        row.update(branch="topic", repo="fixture/openchamber", fixed={"tree": tree}, reviewed=tree)
+        row.update(branch="topic", repo="fixture/ling", fixed={"tree": tree}, reviewed=tree)
         with tempfile.TemporaryDirectory() as temp, patch.object(io, "ROOT", Path(temp)):
             directory = Path(temp)
             artifacts = directory / "st-2"

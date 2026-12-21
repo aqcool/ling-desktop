@@ -1,6 +1,6 @@
 # Product stances
 
-Decisions the maintainer has made about what OpenChamber takes and what it leaves out. A request or change that matches a line here is decided: point at the line, with its reason. A stance changes only when the maintainer says so in the session; then edit the line in the same change.
+Decisions the maintainer has made about what ling takes and what it leaves out. A request or change that matches a line here is decided: point at the line, with its reason. A stance changes only when the maintainer says so in the session; then edit the line in the same change.
 
 Add a line when the maintainer decides something that will come up again: the stance, the reason in one clause, and the issue or pull request where it was decided.
 
@@ -8,14 +8,15 @@ Sections: Runtimes and backends, Platform scope, Localization, Composer, Session
 
 ## Runtimes and backends
 
-- OpenCode is the only agent runtime. No ACP, Pi or other backend: there is no gain now that OpenCode 2.x exists (#3654, #2010). Say that reason; OpenChamber is more than a UI for OpenCode.
-- A feature idea is taken on its merits even where OpenCode owns the area. OpenCode is building blocks OpenChamber can rework or route around.
-- OpenChamber features never change how OpenCode behaves for people using it outside OpenChamber: no account failover or other OpenChamber logic running inside plain OpenCode CLI or TUI use. A PR or idea that does is declined (decided in session, 2026-12-09).
-- The supported remote setup runs OpenChamber and OpenCode on the same server. A local OpenChamber working on a remote OpenCode's filesystem is unsupported (#3113); small real bugs found in such reports still get fixed.
+- OpenCode is the only agent runtime. No ACP, Pi or other backend: there is no gain now that OpenCode 2.x exists (#3654, #2010). Say that reason; ling is more than a UI for OpenCode.
+- A feature idea is taken on its merits even where OpenCode owns the area. OpenCode is building blocks ling can rework or route around.
+- ling features never change how OpenCode behaves for people using it outside ling: no account failover or other ling logic running inside plain OpenCode CLI or TUI use. A PR or idea that does is declined (decided in session, 2026-12-09).
+- The supported remote setup runs ling and OpenCode on the same server. A local ling working on a remote OpenCode's filesystem is unsupported (#3113); small real bugs found in such reports still get fixed.
 - Git is the only version control system. No jj, Lore or other backend (#5605).
 - Sending a project to another machine is git-only: the machine clones the project's remote and takes the ignored files the person ticks. A folder that is not a git repository is not copied; Send explains that a project needs a git remote (decided in session).
 - No live sync with other agent apps.
-- External tools act on OpenChamber through files it watches, such as `settings.json`.
+- The local desktop can copy selected Codex, Antigravity, Claude Code and ZCode conversations into a ling project once (decided in session).
+- External tools act on ling through files it watches, such as `settings.json`.
 - The desktop window on its own local server never asks for the UI password: the password guards the server against browsers and other devices on the network, and the main process that starts the server already holds it. Remote hosts, the web and mobile keep the password and wait for it before showing cached data.
 - A machine session's secret card is answered from the hub's window only when that window reaches the hub over HTTPS, through the relay, or on localhost, so a secret never crosses the network in plain text. Anywhere else the card says to answer it on the machine ([#8962](https://github.com/openchamber/openchamber/pull/8962)).
 - An optional server capability never hardcodes a nonstandard endpoint, unless the maintainer names the path; the speech-server voice list is the one exception (#6482).
@@ -58,7 +59,7 @@ Sections: Runtimes and backends, Platform scope, Localization, Composer, Session
 - The chat follows a streaming reply with its spring glide. Landing each block at once was tried for CPU and looked broken in use; it and a setting to choose between the two are declined (`lib/scroll/DOCUMENTATION.md`).
 - The chat has one activity view. What a turn hides can be brought back by a switch that is off by default (text between steps, all steps open); a selector of view modes (Compact, Show notes, Expanded) is declined ([#8251](https://github.com/openchamber/openchamber/issues/8251)).
 - A send leaves the prompt above the composer with the previous answer in view, and the follow stops only where a reply taller than the screen starts. Placing the sent prompt at the top of the viewport with nothing following the reply shipped once and users read it as a bug; it and a setting to turn the follow off are declined, since scrolling up already releases it (`lib/scroll/DOCUMENTATION.md`).
-- No cross-session message bus (#3757). Agents already send to and read other sessions through the `openchamber` tool.
+- No cross-session message bus (#3757). Agents already send to and read other sessions through the `ling` tool.
 - Chats are isolated sessions.
 - Moving a session to another machine changes where the same work continues. The initiating window follows it, the source session is removed after confirmation, and old links point to the new place.
 - Chats have their own defaults (Settings → Sessions → Chats: model, thinking level, agent) for every new chat, including chats an agent tool starts and chats from a scheduled task set to use session defaults. An empty field uses New sessions. VS Code reads the shared Chats values and has no Chats section of its own yet (a separate todo, #7226).
@@ -96,9 +97,9 @@ Sections: Runtimes and backends, Platform scope, Localization, Composer, Session
 
 - Code Mode stays on for every model, with no setting to turn it off and no per-category toggles (#6608). Per-tool on and off settings stay. A model that struggles gets clearer session guidance.
 - Agent tools are split by subject, with no per-action toggles.
-- OpenChamber never reads, detects or writes another plugin's private state files, such as oh-my-openagent's. An extension can.
+- ling never reads, detects or writes another plugin's private state files, such as oh-my-openagent's. An extension can.
 - No inference debug dump.
-- One tool per job: while an OpenChamber tool is on, the OpenCode built-in that does the same job is disabled in the managed config (`opencode.tool.image-generate` for `openchamber_image`, `opencode.tool.automation` for `openchamber_schedule`).
+- One tool per job: while an ling tool is on, the OpenCode built-in that does the same job is disabled in the managed config (`opencode.tool.image-generate` for `ling_image`, `opencode.tool.automation` for `ling_schedule`).
 
 ## Extensions
 
@@ -110,8 +111,8 @@ Sections: Runtimes and backends, Platform scope, Localization, Composer, Session
 - A theme may declare values per app state (activity of the open session, the selected agent, time of day), and the app applies them; the root attributes behind this are internal, not a styling API. No animated backgrounds and no sounds in themes.
 - No per-project themes. Themes style the sidebar's session rows through the `sessionRow` part options instead.
 - The new-session screen gets no theme part of its own: it is one surface with the chat, which the composer moves down into on send.
-- A theme with its image and fonts installs from one archive file, dropped into Settings or opened from an install button on the website through an `openchamber://` link.
-- An extension's part of OpenChamber's own screens, such as its options on its Settings page, is declared by the extension (fields, switches, tabs) and drawn by the host with its own controls. No extra iframes there ([#7125](https://github.com/openchamber/openchamber/issues/7125)).
+- A theme with its image and fonts installs from one archive file, dropped into Settings or opened from an install button on the website through an `ling://` link.
+- An extension's part of ling's own screens, such as its options on its Settings page, is declared by the extension (fields, switches, tabs) and drawn by the host with its own controls. No extra iframes there ([#7125](https://github.com/openchamber/openchamber/issues/7125)).
 - A host capability over providers covers all of them; the extension filters to the ones it wants. No per-provider lists in the manifest for reading or switching accounts ([#7303](https://github.com/openchamber/openchamber/issues/7303)).
 - Extensions do not write the user's model preferences, such as the order of favorites ([#6745](https://github.com/openchamber/openchamber/issues/6745)).
 - `contributes.links.urls.origin` takes a subdomain wildcard (`https://*.example.com`) that matches subdomains at any depth but not the apex, with no public-suffix check; an exact origin wins over a wildcard. One extension can then serve a service whose tenants each get their own subdomain ([#7621](https://github.com/openchamber/openchamber/pull/7621)).
@@ -124,7 +125,7 @@ Sections: Runtimes and backends, Platform scope, Localization, Composer, Session
 - An agent wrapped as a model provider (Hermes and the like) gets no special handling of its nonstandard stream events; its integration translates them into events OpenCode understands ([#5604](https://github.com/openchamber/openchamber/issues/5604)).
 - Several accounts for search providers wait until OpenCode supports them ([#7034](https://github.com/openchamber/openchamber/issues/7034)).
 - New custom providers default to Automatic on OpenCode 2.6+; existing manual providers stay Manual. Manual keeps one-time model prefill (#4193). Enterprise mode refuses both setup paths.
-- OpenRouter OAuth goes directly through OpenChamber, without a wrapper service.
+- OpenRouter OAuth goes directly through ling, without a wrapper service.
 - Stats shows the cost OpenCode recorded. No estimated cost for subscriptions from catalog prices: real per-request prices differ per model, so an estimate would be invented ([#7152](https://github.com/openchamber/openchamber/issues/7152)).
 - Stats periods: the fixed chips plus one custom from–to date picker. No billing-cycle presets, since every provider counts its cycle differently ([#6996](https://github.com/openchamber/openchamber/issues/6996), [#6184](https://github.com/openchamber/openchamber/issues/6184)).
 - Model prices come from models.dev. A provider's wrong or temporary price is fixed upstream with a PR to models.dev, not with provider-specific code here ([#6559](https://github.com/openchamber/openchamber/issues/6559)).

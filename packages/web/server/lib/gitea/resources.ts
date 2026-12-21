@@ -15,7 +15,7 @@ import { readTimelineCommits, readTimelineReferences, withIssueReferences, withR
 import type { JsonObject, JsonValue } from '../shared/json-values.js';
 import type { ProviderMutationContext, ProviderReadContext } from '../source-control/provider-contract.js';
 import type { reviewCommentPosition } from '../source-control/review-position.js';
-import type { SourceControlMutationTarget } from '@openchamber/sdk';
+import type { SourceControlMutationTarget } from '@ling/sdk';
 import type { GiteaBody, GiteaQuery, createGiteaClient } from './client.js';
 
 export interface GiteaResourceOptions {

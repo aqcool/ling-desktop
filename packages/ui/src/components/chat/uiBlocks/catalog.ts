@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { createLibrary, createParser, defineComponent, evaluateRoot, tokenize, type ElementNode, type OpenUIError, type ParseResult } from '@openuidev/lang-core';
-import type { GuestBlockContribution } from '@openchamber/sdk';
+import type { GuestBlockContribution } from '@ling/sdk';
 import { isRecord } from '@/lib/utils';
 import { STRAY_QUOTE_ERROR, escapeStrayQuotes } from './strayQuote';
 import { closeDanglingCalls } from './danglingCall';

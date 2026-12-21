@@ -22,7 +22,7 @@ export const RETENTION_INTERVAL_MS = DAY_MS;
 
 export type RetentionAbsence = readonly [from: number, to: number];
 
-const RETENTION_CLOCK_KEY = 'openchamber.sessionRetention.clock';
+const RETENTION_CLOCK_KEY = 'ling.sessionRetention.clock';
 const timestampSchema = z.number().finite().positive();
 const retentionClockSchema = z.object({
   lastRunAt: timestampSchema.nullable(),

@@ -183,7 +183,7 @@ describe('who may ask for a preview listener', () => {
   });
 });
 
-describe('POST /api/openchamber/nodes/preview-listeners', () => {
+describe('POST /api/ling/nodes/preview-listeners', () => {
   const startHub = async ({ reach = 'online', opens = [] } = {}) => {
     const app = express();
     registerNodesRoutes(app, {
@@ -197,7 +197,7 @@ describe('POST /api/openchamber/nodes/preview-listeners', () => {
     const server = http.createServer(app);
     const port = await listen(server);
     cleanups.push(stop(server));
-    return (body, headers = {}) => fetch(`http://127.0.0.1:${port}/api/openchamber/nodes/preview-listeners`, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify(body) })
+    return (body, headers = {}) => fetch(`http://127.0.0.1:${port}/api/ling/nodes/preview-listeners`, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify(body) })
       .then(async (response) => ({ status: response.status, json: await response.json() }));
   };
 
@@ -205,7 +205,7 @@ describe('POST /api/openchamber/nodes/preview-listeners', () => {
     const opens = [];
     const send = await startHub({ opens });
     const answer = await send({ directory: nodeKeyOf(NODE, '/home/me/app'), port: 5173 });
-    expect(answer).toEqual({ status: 200, json: { url: 'http://openchamber-preview.localhost:49152' } });
+    expect(answer).toEqual({ status: 200, json: { url: 'http://ling-preview.localhost:49152' } });
     expect(opens).toEqual([{ nodeId: NODE, port: 5173 }]);
   });
 

@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 
-import { fromBase64Url, namespaceDataKey, objectIdKey } from '@openchamber/account-core';
+import { fromBase64Url, namespaceDataKey, objectIdKey } from '@ling/account-core';
 import { z } from 'zod';
 
 import type { KeyAccess } from './contracts.js';
@@ -22,7 +22,7 @@ export const devSyncConfigSchema = z.object({
 });
 export type DevSyncConfig = z.infer<typeof devSyncConfigSchema>;
 
-export const DEV_SYNC_CONFIG_ENV = 'OPENCHAMBER_ACCOUNT_SYNC_DEV_CONFIG';
+export const DEV_SYNC_CONFIG_ENV = 'LING_ACCOUNT_SYNC_DEV_CONFIG';
 
 export const readDevSyncConfig = (env: NodeJS.ProcessEnv = process.env): DevSyncConfig | null => {
   const file = (env[DEV_SYNC_CONFIG_ENV] ?? '').trim();

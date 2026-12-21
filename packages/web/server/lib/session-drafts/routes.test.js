@@ -35,7 +35,7 @@ const setup = () => {
   directories.push(dataDir);
   const onChanged = vi.fn();
   const { app, call } = createApp();
-  registerSessionDraftRoutes(app, { fsPromises, path, openchamberDataDir: dataDir, onChanged, now: () => 1000 });
+  registerSessionDraftRoutes(app, { fsPromises, path, lingDataDir: dataDir, onChanged, now: () => 1000 });
   return { dataDir, onChanged, call };
 };
 
@@ -45,7 +45,7 @@ describe('session drafts', () => {
   it('imports draft ids and times under the same queue as route saves', async () => {
     const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'oc-drafts-'));
     directories.push(dataDir);
-    const store = createSessionDraftsStore({ fsPromises, path, openchamberDataDir: dataDir, now: () => 1000 });
+    const store = createSessionDraftsStore({ fsPromises, path, lingDataDir: dataDir, now: () => 1000 });
     const onChanged = vi.fn();
     const stop = store.subscribe(onChanged);
     const { app, call } = createApp();

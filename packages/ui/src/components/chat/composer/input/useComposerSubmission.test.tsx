@@ -146,6 +146,7 @@ function Probe({
                     delivery: options?.delivery,
                     sessionId: options?.target?.sessionId ?? options?.sessionId,
                 };
+                if (sent.sessionId) await options?.beforePrompt?.(sent.sessionId, 'message');
                 if (attachments && attachments.length > 0) {
                     sent.files = attachments.map((file) => file.filename);
                 }
@@ -318,6 +319,28 @@ afterEach(() => {
     dom.restore();
 });
 
+test('the local composer arms computer control only for messages sent with the switch on', async () => {
+    let enabled = false;
+    const requests: Array<{ action: string; sessionID: string; messageID: string }> = [];
+    Object.assign(window, {
+        __LING_ELECTRON__: { runtime: 'electron' },
+        location: new URL('https://sync.test'),
+        __LING_LOCAL_ORIGIN__: 'https://sync.test',
+        __LING_DESKTOP__: {
+            computerEnabled: () => enabled,
+            invoke: async (command: string, args: typeof requests[number]) => { if (command === 'computer_use') requests.push(args); },
+        },
+    });
+    childStores.ensureChild(DIR, { bootstrap: false }).setState({ session: [makeSession(PARENT_ID)] });
+    for (const state of [false, true, false]) {
+        enabled = state;
+        renderProbe({ text: 'send ' + sentCalls.length, sessionPhase: 'idle' });
+        await act(async () => { await submission.handleSubmit(); });
+    }
+    expect(sentCalls).toHaveLength(3);
+    expect(requests).toEqual([{ action: 'arm', sessionID: PARENT_ID, messageID: 'message' }]);
+});
+
 describe('useComposerSubmission with waiting ownWork worker (#8474)', () => {
     test('direct send on idle parent reaches parent immediately and keeps ownWork worker permission open', async () => {
         const workerPerm = makePermission('perm_worker', WORKER_ID);
@@ -327,7 +350,7 @@ describe('useComposerSubmission with waiting ownWork worker (#8474)', () => {
                 makeSession(PARENT_ID),
                 makeSession(WORKER_ID, {
                     parentID: PARENT_ID,
-                    metadata: { openchamber: { kind: 'operator-child', parentID: PARENT_ID } },
+                    metadata: { ling: { kind: 'operator-child', parentID: PARENT_ID } },
                 }),
             ],
             permission: { [WORKER_ID]: [workerPerm] },
@@ -350,7 +373,7 @@ describe('useComposerSubmission with waiting ownWork worker (#8474)', () => {
                 makeSession(PARENT_ID),
                 makeSession(WORKER_ID, {
                     parentID: PARENT_ID,
-                    metadata: { openchamber: { kind: 'operator-child', parentID: PARENT_ID } },
+                    metadata: { ling: { kind: 'operator-child', parentID: PARENT_ID } },
                 }),
             ],
             permission: { [WORKER_ID]: [workerPerm] },
@@ -373,7 +396,7 @@ describe('useComposerSubmission with waiting ownWork worker (#8474)', () => {
                 makeSession(PARENT_ID),
                 makeSession(WORKER_ID, {
                     parentID: PARENT_ID,
-                    metadata: { openchamber: { kind: 'operator-child', parentID: PARENT_ID } },
+                    metadata: { ling: { kind: 'operator-child', parentID: PARENT_ID } },
                 }),
             ],
             permission: { [WORKER_ID]: [workerPerm] },
@@ -405,7 +428,7 @@ describe('useComposerSubmission with waiting ownWork worker (#8474)', () => {
                 makeSession(PARENT_ID),
                 makeSession(WORKER_ID, {
                     parentID: PARENT_ID,
-                    metadata: { openchamber: { kind: 'operator-child', parentID: PARENT_ID } },
+                    metadata: { ling: { kind: 'operator-child', parentID: PARENT_ID } },
                 }),
             ],
             permission: { [WORKER_ID]: [workerPerm] },
@@ -429,7 +452,7 @@ describe('useComposerSubmission with waiting ownWork worker (#8474)', () => {
                 makeSession(PARENT_ID),
                 makeSession(WORKER_ID, {
                     parentID: PARENT_ID,
-                    metadata: { openchamber: { kind: 'operator-child', parentID: PARENT_ID } },
+                    metadata: { ling: { kind: 'operator-child', parentID: PARENT_ID } },
                 }),
             ],
             permission: {

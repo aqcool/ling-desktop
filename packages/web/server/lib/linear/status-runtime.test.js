@@ -5,7 +5,7 @@ import path from 'path';
 import { setLinearAuth, clearLinearAuth, setLinearSessionCommentsEnabled } from './auth.js';
 import { createLinearSessionStatusRuntime } from './status-runtime.js';
 
-const makeTempDir = () => fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-linear-status-runtime-'));
+const makeTempDir = () => fs.mkdtempSync(path.join(os.tmpdir(), 'ling-linear-status-runtime-'));
 
 const jsonResponse = (payload, status = 200) => new Response(JSON.stringify(payload), {
   status,
@@ -16,7 +16,7 @@ const issueNode = {
   id: 'issue-uuid-1',
   identifier: 'ENG-12',
   title: 'Broken login',
-  url: 'https://linear.app/openchamber/issue/ENG-12',
+  url: 'https://linear.app/ling/issue/ENG-12',
   state: { name: 'In Progress', type: 'started' },
   assignee: null,
   team: { id: 'team-eng', key: 'ENG', name: 'Engineering' },
@@ -50,11 +50,11 @@ describe('Linear session status runtime', () => {
   let previousPort;
 
   beforeEach(async () => {
-    previousDataDir = process.env.OPENCHAMBER_DATA_DIR;
-    previousPort = process.env.OPENCHAMBER_PORT;
+    previousDataDir = process.env.LING_DATA_DIR;
+    previousPort = process.env.LING_PORT;
     dataDir = makeTempDir();
-    process.env.OPENCHAMBER_DATA_DIR = dataDir;
-    process.env.OPENCHAMBER_PORT = '3001';
+    process.env.LING_DATA_DIR = dataDir;
+    process.env.LING_PORT = '3001';
     setLinearAuth({
       accessToken: 'access-1',
       refreshToken: 'refresh-1',
@@ -70,14 +70,14 @@ describe('Linear session status runtime', () => {
     vi.unstubAllGlobals();
     clearLinearAuth();
     if (previousDataDir === undefined) {
-      delete process.env.OPENCHAMBER_DATA_DIR;
+      delete process.env.LING_DATA_DIR;
     } else {
-      process.env.OPENCHAMBER_DATA_DIR = previousDataDir;
+      process.env.LING_DATA_DIR = previousDataDir;
     }
     if (previousPort === undefined) {
-      delete process.env.OPENCHAMBER_PORT;
+      delete process.env.LING_PORT;
     } else {
-      process.env.OPENCHAMBER_PORT = previousPort;
+      process.env.LING_PORT = previousPort;
     }
     fs.rmSync(dataDir, { recursive: true, force: true });
   });
@@ -149,7 +149,7 @@ describe('Linear session status runtime', () => {
       });
       expect(commentCalls).toHaveLength(1);
       const body = JSON.parse(commentCalls[0][1].body).variables.input.body;
-      expect(body).toContain('OpenChamber session failed');
+      expect(body).toContain('Ling session failed');
     });
     runtime.stop();
   });

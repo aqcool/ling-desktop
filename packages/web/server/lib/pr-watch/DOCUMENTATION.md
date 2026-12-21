@@ -3,7 +3,7 @@
 ## Ownership
 
 Owns an agent waiting on its pull request. The agent opens a pull request (or
-a GitLab merge request), calls the `openchamber` tool's `wait.start` with
+a GitLab merge request), calls the `ling` tool's `wait.start` with
 source `pr` and its address (`pr.watch` under the older name), and goes on with its work or ends its turn, whichever the task needs:
 the call only subscribes. This module follows the pull request whether or not
 any window is open and wakes the session with one synthetic message when
@@ -12,7 +12,7 @@ session runs waits for that turn to end. The agent never polls and never holds
 a turn open to wait.
 
 Wiring: created in `server/index.js` after `../dispatch-results`, handed to the
-control service as `prWatch` (`../openchamber-control/service.js`, actions
+control service as `prWatch` (`../ling-control/service.js`, actions
 `pr.watch` and `pr.unwatch`, always for the calling session), attached to the
 tracked-items service, its readers and the source-control remote reader when
 `server-frame/feature-routes-runtime.js` creates them, routes registered there,
@@ -138,9 +138,9 @@ connects; each hub `connect` clears `failures` and re-arms waking watches
 immediately while still respecting `wake.notBefore`.
 
 The message is a `synthetic` admitted with `delivery: steer` and `resume: true`:
-an `<openchamber-pull-request url number>` envelope naming what changed and
+an `<ling-pull-request url number>` envelope naming what changed and
 telling the agent the watch ended, `description` `Pull request #N: …` and
-`metadata` with `source: "openchamber-pr-watch"`, `url`, `events`,
+`metadata` with `source: "ling-pr-watch"`, `url`, `events`,
 `failedChecks`, `authors`, and `queueRemovalReason` when GitHub supplies one.
 The removal reason is bounded, single-line text without angle brackets or
 control characters. The chat builds its row from the metadata in the
@@ -171,7 +171,7 @@ throw is retried like a failed delivery. The routes live in `routes.ts`.
 | `GET /api/pr-watch` | `{ revision, watches[] }`: `sessionID`, `directory`, `url`, `number`, `title`, `status` (`unknown`, `pending`, `passed`, `failed`, `open`, `waking`), `startedAt` |
 | `DELETE /api/pr-watch/sessions/:sessionID` | The user's stop, of the pull request at `?url=` or of every one: what it stops does not wake the session |
 
-Every change broadcasts `openchamber:pr-watch.updated`
+Every change broadcasts `ling:pr-watch.updated`
 `{ revision, sessionID, watches[], watch | null }` on the control stream:
 `watches` is the session's whole list, `watch` its newest entry for clients
 that know only one. The UI projection is `packages/ui/src/sync/pr-watch.ts`.
@@ -180,7 +180,7 @@ that know only one. The UI projection is `packages/ui/src/sync/pr-watch.ts`.
 
 Web, desktop and both mobile clients show the composer row and the working
 mark for a session of the server they are connected to. VS Code has no
-OpenChamber server, so no agent there has the tool. The server inside an
+ling server, so no agent there has the tool. The server inside an
 isolated space refuses `pr.watch`: it has no source-control accounts to read
 with.
 
@@ -213,7 +213,7 @@ into an idle session, it starts a turn. Holding it back only made it late.
 
 ### Why a source of `wait.*` and not a store merged into extension waits
 
-The agent sees one way to wait (`../openchamber-control/DOCUMENTATION.md`),
+The agent sees one way to wait (`../ling-control/DOCUMENTATION.md`),
 so `waitSource` and `listWaits` describe watches the way `wait.list` names a
 wait. The watches stay here: they ride the tracked-items refresh, a second
 watch of the same pull request starts it over where a second timer is

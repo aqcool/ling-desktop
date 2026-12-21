@@ -94,7 +94,7 @@ export function attachMacVibrancy(win, directory, isLocalSender, log, enabled = 
     layout = null;
     reset();
   };
-  contents.ipc.on('openchamber:backdrop-layout', (event, next) => {
+  contents.ipc.on('ling:backdrop-layout', (event, next) => {
     if (!enabled || failed || event.senderFrame !== contents.mainFrame || !isLocalSender(contents)) return;
     layout = Array.isArray(next) && next.length <= 22 ? next : null;
     schedule();

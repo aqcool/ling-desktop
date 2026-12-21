@@ -5,15 +5,15 @@ import { gitIdentityIdOf, identityRemoteNameOf } from './identity.js';
 describe('normalizeRemoteUrl', () => {
   it('gives every transport spelling of one GitHub repository the same key', () => {
     const spellings = [
-      'https://github.com/OpenChamber/OpenChamber.git',
-      'https://user:secret-token@github.com/openchamber/openchamber/',
-      'git@github.com:openchamber/openchamber.git',
-      'ssh://git@github.com/openchamber/openchamber',
-      'ssh://git@ssh.github.com:443/openchamber/openchamber.git',
-      'git://github.com/openchamber/openchamber.git',
-      'git+ssh://git@github.com/openchamber/openchamber.git',
+      'https://github.com/Ling/Ling.git',
+      'https://user:secret-token@github.com/ling/ling/',
+      'git@github.com:ling/ling.git',
+      'ssh://git@github.com/ling/ling',
+      'ssh://git@ssh.github.com:443/ling/ling.git',
+      'git://github.com/ling/ling.git',
+      'git+ssh://git@github.com/ling/ling.git',
     ];
-    for (const spelling of spellings) expect(normalizeRemoteUrl(spelling)).toBe('github.com/openchamber/openchamber');
+    for (const spelling of spellings) expect(normalizeRemoteUrl(spelling)).toBe('github.com/ling/ling');
   });
 
   it('never keeps a credential or port in the key', () => {
@@ -35,7 +35,7 @@ describe('normalizeRemoteUrl', () => {
   });
 
   it('uses the host an SSH alias resolves to', () => {
-    expect(normalizeRemoteUrl('git@github-work:openchamber/openchamber.git', { hostName: 'github.com' })).toBe('github.com/openchamber/openchamber');
+    expect(normalizeRemoteUrl('git@github-work:ling/ling.git', { hostName: 'github.com' })).toBe('github.com/ling/ling');
   });
 
   it('has no key for a remote that is a folder on this machine', () => {
@@ -47,11 +47,11 @@ describe('normalizeRemoteUrl', () => {
 
 describe('project identity id', () => {
   it('is stable, hashed, and separates folders of one repository', () => {
-    const root = gitIdentityIdOf('github.com/openchamber/openchamber', '');
+    const root = gitIdentityIdOf('github.com/ling/ling', '');
     expect(root).toMatch(/^git_[0-9a-f]{32}$/);
-    expect(gitIdentityIdOf('github.com/openchamber/openchamber', '')).toBe(root);
-    expect(root).not.toContain('openchamber');
-    expect(gitIdentityIdOf('github.com/openchamber/openchamber', 'packages/ui')).not.toBe(root);
+    expect(gitIdentityIdOf('github.com/ling/ling', '')).toBe(root);
+    expect(root).not.toContain('ling');
+    expect(gitIdentityIdOf('github.com/ling/ling', 'packages/ui')).not.toBe(root);
   });
 
   it('follows origin, then upstream, then the only or first remote', () => {

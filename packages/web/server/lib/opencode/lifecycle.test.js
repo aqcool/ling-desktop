@@ -1447,7 +1447,7 @@ describe('OpenCode lifecycle', () => {
     expect(options.env.SHELL_ONLY).toBe('yes');
     expect(options.env.OPENCODE_PASSWORD).toBe('password');
     expect(options.env.OPENCODE_SERVER_PASSWORD).toBe('password');
-    expect(options.env.OPENCODE_CLIENT).toBe('openchamber');
+    expect(options.env.OPENCODE_CLIENT).toBe('ling');
     expect(server.exitCode).toBeNull();
     expect(server.signalCode).toBeNull();
 
@@ -1464,18 +1464,18 @@ describe('OpenCode lifecycle', () => {
       });
       return child;
     });
-    const entry = '/Applications/OpenChamber.app/Contents/Resources/opencode-server/serve.mjs';
+    const entry = '/Applications/Ling.app/Contents/Resources/opencode-server/serve.mjs';
     const runtime = createRuntime({
       ensureOpencodeCliEnv: vi.fn(() => entry),
       resolveManagedOpenCodeLaunchSpec: vi.fn((binary) => (binary === entry
-        ? { binary: '/Applications/OpenChamber.app/Contents/MacOS/OpenChamber', args: [entry], env: { ELECTRON_RUN_AS_NODE: '1' }, wrapperType: 'bundled-server' }
+        ? { binary: '/Applications/Ling.app/Contents/MacOS/Ling', args: [entry], env: { ELECTRON_RUN_AS_NODE: '1' }, wrapperType: 'bundled-server' }
         : { binary, args: [], wrapperType: null })),
     });
 
     const server = await runtime.startOpenCode();
     const [binary, args, options] = spawnMock.mock.calls[0];
 
-    expect(binary).toBe('/Applications/OpenChamber.app/Contents/MacOS/OpenChamber');
+    expect(binary).toBe('/Applications/Ling.app/Contents/MacOS/Ling');
     expect(args).toEqual([entry, 'serve', ...(process.platform === 'win32' ? ['--stdio'] : []), '--hostname', '127.0.0.1', '--port', '45678']);
     expect(options.env.ELECTRON_RUN_AS_NODE).toBe('1');
     expect(options.env.OPENCODE_SERVER_PASSWORD).toBe('password');
@@ -1536,7 +1536,7 @@ describe('OpenCode lifecycle', () => {
   it('strips AppImage ARGV0 from managed OpenCode launch env', async () => {
     delete process.env.OPENCODE_BINARY;
     const previousArgv0 = process.env.ARGV0;
-    process.env.ARGV0 = '/path/to/OpenChamber/OpenChamber-1.17.2-linux-x86_64.AppImage';
+    process.env.ARGV0 = '/path/to/Ling/Ling-1.17.2-linux-x86_64.AppImage';
     const child = createMockChild();
     spawnMock.mockImplementationOnce(() => {
       queueMicrotask(() => {
@@ -1567,7 +1567,7 @@ describe('OpenCode lifecycle', () => {
     }
   });
 
-  it('passes the user variables to OpenCode under the variables OpenChamber owns', async () => {
+  it('passes the user variables to OpenCode under the variables Ling owns', async () => {
     const child = createMockChild();
     spawnMock.mockImplementationOnce(() => {
       queueMicrotask(() => {
@@ -1579,26 +1579,26 @@ describe('OpenCode lifecycle', () => {
       DATABASE_URL: 'postgres://db',
       PATH: '/opt/tools/bin',
       OPENCODE_PASSWORD: 'user-password',
-      OPENCHAMBER_AGENT_TOOL_TOKEN: 'user-token',
-      OPENCHAMBER_PLUGIN_KEY_FILE: '/unmanaged/key',
-      OPENCHAMBER_PLUGIN_SECRETS_DIR: '/unmanaged/data',
+      LING_AGENT_TOOL_TOKEN: 'user-token',
+      LING_PLUGIN_KEY_FILE: '/unmanaged/key',
+      LING_PLUGIN_SECRETS_DIR: '/unmanaged/data',
     }));
-    const getManagedOpenCodeEnv = vi.fn(async () => ({ OPENCHAMBER_AGENT_TOOL_TOKEN: 'ephemeral' }));
+    const getManagedOpenCodeEnv = vi.fn(async () => ({ LING_AGENT_TOOL_TOKEN: 'ephemeral' }));
 
     const runtime = createRuntime({ getUserEnvironment, getManagedOpenCodeEnv });
     const server = await runtime.startOpenCode();
     const [, , options] = spawnMock.mock.calls[0];
 
     expect(options.env.DATABASE_URL).toBe('postgres://db');
-    expect(options.env.OPENCHAMBER_PLUGIN_KEY_FILE).toBeUndefined();
-    expect(options.env.OPENCHAMBER_PLUGIN_SECRETS_DIR).toBeUndefined();
+    expect(options.env.LING_PLUGIN_KEY_FILE).toBeUndefined();
+    expect(options.env.LING_PLUGIN_SECRETS_DIR).toBeUndefined();
     expect(options.env.PATH).toBe('/opt/tools/bin:/home/user/.bun/bin:/usr/local/bin:/usr/bin');
     expect(options.env.OPENCODE_PASSWORD).toBe('password');
-    expect(options.env.OPENCHAMBER_AGENT_TOOL_TOKEN).toBe('ephemeral');
+    expect(options.env.LING_AGENT_TOOL_TOKEN).toBe('ephemeral');
     expect(runtime.getManagedOpenCodeProcessEnv().DATABASE_URL).toBe('postgres://db');
-    // The replaced values are recorded as OpenChamber's; the user's are not.
+    // The replaced values are recorded as Ling's; the user's are not.
     const injected = injectedEnvKeys(options.env);
-    for (const key of ['OPENCODE_PASSWORD', 'OPENCODE_SERVER_PASSWORD', 'OPENCHAMBER_AGENT_TOOL_TOKEN']) {
+    for (const key of ['OPENCODE_PASSWORD', 'OPENCODE_SERVER_PASSWORD', 'LING_AGENT_TOOL_TOKEN']) {
       expect(injected.has(key)).toBe(true);
     }
     expect(injected.has('DATABASE_URL')).toBe(false);
@@ -1607,7 +1607,7 @@ describe('OpenCode lifecycle', () => {
     await server.close();
   });
 
-  it('adds managed OpenChamber tool environment without allowing it to replace launch invariants', async () => {
+  it('adds managed Ling tool environment without allowing it to replace launch invariants', async () => {
     const child = createMockChild();
     spawnMock.mockImplementationOnce(() => {
       queueMicrotask(() => {
@@ -1617,9 +1617,9 @@ describe('OpenCode lifecycle', () => {
     });
     const getManagedOpenCodeEnv = vi.fn(async () => ({
       OPENCODE_CONFIG_CONTENT: '{"plugin":["file:///tool.js"]}',
-      OPENCHAMBER_PLUGIN_KEY_FILE: '/run/secrets/plugin-key',
-      OPENCHAMBER_PLUGIN_SECRETS_DIR: '/managed/data',
-      OPENCHAMBER_AGENT_TOOL_TOKEN: 'ephemeral',
+      LING_PLUGIN_KEY_FILE: '/run/secrets/plugin-key',
+      LING_PLUGIN_SECRETS_DIR: '/managed/data',
+      LING_AGENT_TOOL_TOKEN: 'ephemeral',
       PATH: '/untrusted/path',
       OPENCODE_PASSWORD: 'untrusted-password',
       OPENCODE_SERVER_PASSWORD: 'untrusted-password',
@@ -1631,9 +1631,9 @@ describe('OpenCode lifecycle', () => {
 
     expect(getManagedOpenCodeEnv).toHaveBeenCalledOnce();
     expect(options.env.OPENCODE_CONFIG_CONTENT).toBe('{"plugin":["file:///tool.js"]}');
-    expect(options.env.OPENCHAMBER_PLUGIN_KEY_FILE).toBe('/run/secrets/plugin-key');
-    expect(options.env.OPENCHAMBER_PLUGIN_SECRETS_DIR).toBe('/managed/data');
-    expect(options.env.OPENCHAMBER_AGENT_TOOL_TOKEN).toBe('ephemeral');
+    expect(options.env.LING_PLUGIN_KEY_FILE).toBe('/run/secrets/plugin-key');
+    expect(options.env.LING_PLUGIN_SECRETS_DIR).toBe('/managed/data');
+    expect(options.env.LING_AGENT_TOOL_TOKEN).toBe('ephemeral');
     expect(options.env.PATH).toBe('/home/user/.bun/bin:/usr/local/bin:/usr/bin');
     expect(options.env.OPENCODE_PASSWORD).toBe('password');
     expect(options.env.OPENCODE_SERVER_PASSWORD).toBe('password');
@@ -1994,7 +1994,7 @@ describe('OpenCode lifecycle shared-service restart outcome', () => {
     await expect(runtime.restartOpenCode('disable-shared')).resolves.toBe(false);
   });
 
-  it('starts its own OpenCode when the shared service runs a version OpenChamber does not support', async () => {
+  it('starts its own OpenCode when the shared service runs a version Ling does not support', async () => {
     const connect = vi.fn(async () => { throw new UnsupportedSharedServiceError('0.0.0-dev-1383'); });
     const runtime = createRuntime({ sharedService: createSharedService(connect) }, {}, sharedServiceEnv);
     globalThis.fetch = vi.fn(async () => ({

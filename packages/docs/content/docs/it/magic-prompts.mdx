@@ -1,11 +1,11 @@
 ---
 title: Prompt magici
-description: Personalizza i prompt integrati dietro i flussi automatici di OpenChamber.
+description: Personalizza i prompt integrati dietro i flussi automatici di ling.
 ---
 
 # Prompt magici
 
-Dietro le quinte, OpenChamber usa prompt integrati ogni volta che fa qualcosa in automatico: scrivere un messaggio di commit, preparare una PR, esaminare una issue, risolvere un conflitto, riassumere una sessione. Nei Prompt magici puoi leggere e riscrivere questi prompt. Li trovi in **Impostazioni → Prompt magici**.
+Dietro le quinte, ling usa prompt integrati ogni volta che fa qualcosa in automatico: scrivere un messaggio di commit, preparare una PR, esaminare una issue, risolvere un conflitto, riassumere una sessione. Nei Prompt magici puoi leggere e riscrivere questi prompt. Li trovi in **Impostazioni → Prompt magici**.
 
 Per l'uso normale questa pagina non ti serve. Usala quando vuoi che un flusso si comporti in modo diverso, per esempio messaggi di commit in uno stile particolare.
 
@@ -15,7 +15,7 @@ Per l'uso normale questa pagina non ti serve. Usala quando vuoi che un flusso si
 2. Scegli un prompt dai gruppi nella barra laterale: Git, Pianificazione e Sessione.
 3. Modifica il testo e salva.
 
-Alcuni prompt hanno una parte visibile (il messaggio che vedresti) e una parte di istruzioni (indicazioni nascoste per l'agente). I prompt possono contenere `{{placeholders}}` che OpenChamber compila, come il diff o il titolo della issue: lasciali al loro posto.
+Alcuni prompt hanno una parte visibile (il messaggio che vedresti) e una parte di istruzioni (indicazioni nascoste per l'agente). I prompt possono contenere `{{placeholders}}` che ling compila, come il diff o il titolo della issue: lasciali al loro posto.
 
 ## Ripristino
 
@@ -23,13 +23,13 @@ Hai cambiato idea? Ogni prompt ha **Ripristina il valore predefinito**, e c'è a
 
 ## Prompt di progetto
 
-Un prompt può avere anche un override per un singolo progetto. OpenChamber usa l'override del progetto se c'è, altrimenti il tuo override globale, altrimenti il testo integrato. Un override salvato conta anche se è vuoto.
+Un prompt può avere anche un override per un singolo progetto. ling usa l'override del progetto se c'è, altrimenti il tuo override globale, altrimenti il testo integrato. Un override salvato conta anche se è vuoto.
 
 Per aggiungerne uno, scegli il progetto nel selettore in cima alla barra laterale, poi scegli **Progetto** sotto **Ambito**. Fai clic su **Salva** sotto ogni blocco che modifichi. I pulsanti di ripristino agiscono solo sull'ambito aperto. In **Progetto**, **Rimuovi l'override di progetto** e **Rimuovi tutti gli override di progetto** riportano il tuo override globale o il testo integrato. Salvare il testo integrato in **Globale** rimuove il tuo override globale. In **Progetto**, quel testo resta salvato, quindi il progetto mantiene il testo integrato anche quando il tuo override globale dice altro.
 
-Gli override di progetto sono salvati nella chiave `magicPrompts` di `.openchamber/project.json` nel checkout del progetto, lo stesso file della [configurazione del repository](/it/repository-config/). Fanne il commit per condividere i prompt con il tuo team. Gli override globali restano in `magic-prompts.json` nella cartella dati del server.
+Gli override di progetto sono salvati nella chiave `magicPrompts` di `.ling/project.json` nel checkout del progetto, lo stesso file della [configurazione del repository](/it/repository-config/). Fanne il commit per condividere i prompt con il tuo team. Gli override globali restano in `magic-prompts.json` nella cartella dati del server.
 
-Un worktree usa i prompt del progetto nel suo checkout principale, a meno che tu non abbia aggiunto il worktree come progetto a sé. Una chat senza progetto, una cartella che non appartiene a nessun progetto e il lavoro in uno spazio isolato usano solo i prompt globali. L'estensione per VS Code non ha una pagina Prompt magici. Lì modifichi i file a mano, e il file globale è sempre `~/.config/openchamber/magic-prompts.json`.
+Un worktree usa i prompt del progetto nel suo checkout principale, a meno che tu non abbia aggiunto il worktree come progetto a sé. Una chat senza progetto, una cartella che non appartiene a nessun progetto e il lavoro in uno spazio isolato usano solo i prompt globali. L'estensione per VS Code non ha una pagina Prompt magici. Lì modifichi i file a mano, e il file globale è sempre `~/.config/ling/magic-prompts.json`.
 
 Quando il file del progetto non si può leggere, per esempio perché non è JSON valido, i flussi che ne hanno bisogno si fermano con un errore e non ripiegano sul testo integrato. Le impostazioni mostrano il motivo e un pulsante **Riprova**. Un file di progetto mancante non è un errore, e in quel caso il progetto eredita tutti i prompt.
 

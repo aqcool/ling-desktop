@@ -11,7 +11,7 @@
 # A missing worktree is created detached at origin/main. Dependencies are
 # installed inside it after the merge, from Bun's cache in seconds: links to the
 # main checkout's node_modules would resolve the workspace packages
-# (@openchamber/web and the rest) to the main checkout, so tests would run the
+# (@ling/web and the rest) to the main checkout, so tests would run the
 # PR's files against main's code. Links left by older runs are removed.
 # TRIAGE_SKIP_INSTALL=1 leaves installation to the caller.
 #
@@ -37,7 +37,7 @@ if [ "$1" = --fingerprint ]; then
 fi
 WT=${TRIAGE_WT:-/tmp/triage/wt}
 STATE=${TRIAGE_STATE:-/tmp/triage}
-REPO=openchamber/openchamber
+REPO=aqcool/ling-desktop
 n=$1
 mkdir -p "$STATE"
 if [ ! -e "$WT/.git" ]; then

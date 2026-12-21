@@ -1,8 +1,8 @@
 import type { WorktreeMetadata } from "@/types/worktree"
 import { getDeferredSafeStorage } from "@/stores/utils/safeStorage"
 
-const STORAGE_KEY = "oc.worktreeMap.v2"
-const LEGACY_STORAGE_KEY = "oc.worktreeMap"
+const STORAGE_KEY = "ling.worktreeMap.v2"
+const LEGACY_STORAGE_KEY = "ling.worktreeMap"
 const MAX_RUNTIME_TOPOLOGIES = 8
 
 type PersistedTopology = {

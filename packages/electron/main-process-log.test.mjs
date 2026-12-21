@@ -12,13 +12,13 @@ const fakes = () => {
 
 test('an instance with its own profile keeps main.log in that profile', (t) => {
   const saved = { ...console };
-  t.after(() => { Object.assign(console, saved); delete process.env.OPENCHAMBER_DESKTOP_USER_DATA_DIR; });
-  process.env.OPENCHAMBER_DESKTOP_USER_DATA_DIR = '/profile';
+  t.after(() => { Object.assign(console, saved); delete process.env.LING_DESKTOP_USER_DATA_DIR; });
+  process.env.LING_DESKTOP_USER_DATA_DIR = '/profile';
   const { log, app } = fakes();
   initializeMainProcessLog({ app, log, isDev: false });
   assert.equal(log.transports.file.resolvePathFn({ fileName: 'main.log' }), path.join('/profile/logs', 'main.log'));
 
-  delete process.env.OPENCHAMBER_DESKTOP_USER_DATA_DIR;
+  delete process.env.LING_DESKTOP_USER_DATA_DIR;
   const plain = fakes();
   initializeMainProcessLog({ app: plain.app, log: plain.log, isDev: false });
   assert.equal(plain.log.transports.file.resolvePathFn, undefined);

@@ -107,7 +107,7 @@ export function subagentCallChildID(part: ToolPart): string | undefined {
 
 // external: https://github.com/anomalyco/opencode/tree/v2.3.0/packages/core/src/session Interrupting a child reports cancellation as failure to its parent; a user-stop note precedes interruption.
 
-const CANCELLATION_METADATA_KEY = "openchamberSubagentCancellation"
+const CANCELLATION_METADATA_KEY = "lingSubagentCancellation"
 
 const cancellationMetadataSchema = z.object({
   [CANCELLATION_METADATA_KEY]: z.object({ sessionID: z.string().min(1) }),

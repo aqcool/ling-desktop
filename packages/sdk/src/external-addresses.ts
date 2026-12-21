@@ -10,7 +10,7 @@ const RESERVED_URL_SCHEMES: readonly string[] = [
   'ws', 'wss', 'ftp', 'ftps',
   'intent',
   'ms-msdt', 'search-ms', 'search', 'shell',
-  'openchamber', 'openchamber-ui', 'capacitor',
+  'ling', 'ling-ui', 'capacitor',
 ];
 
 export const isAppUrlScheme = (scheme: string): boolean => URL_SCHEME.test(scheme) && !RESERVED_URL_SCHEMES.includes(scheme);

@@ -8,7 +8,7 @@ export type LeadIconAsset = { kind: 'sprite'; name: IconName } | { kind: 'png'; 
 export type LeadIconPack = { id: string; name: string; tint: boolean; icons: ReadonlyMap<string, LeadIconAsset> };
 
 export const builtInLeadIconPack: LeadIconPack = {
-  id: 'openchamber',
+  id: 'ling',
   name: 'ling',
   tint: true,
   icons: new Map(LEAD_BOT_KEYS.map((key) => [key, { kind: 'sprite', name: LEAD_BOT_ICONS[key] }])),

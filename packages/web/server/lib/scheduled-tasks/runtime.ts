@@ -12,13 +12,13 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { stat } from 'node:fs/promises';
 import { readProcessInstance as readProcessInstanceDefault } from './process-instance.js';
 import { AUTO_MODEL_REF, isAutoModel } from '../routing/defaults.js';
-import { controlErrorFields } from '../openchamber-control/error.js';
+import { controlErrorFields } from '../ling-control/error.js';
 import type { ExistingSessionDependencies, ExistingSessionTaskRunEvent } from './existing-session.js';
 import type { ScheduledTask, ScheduledTaskStatePatch, ScheduledTaskStore, ScheduledWorktreeCleanup, ScheduledTaskStateResult } from '../projects/contracts.js';
 import type { ScheduledWorktree, ScheduledWorktreeBridge, RemoveScheduledWorktreeInput } from './worktree-bridge.js';
 import { assertAgentAvailable, readModelCatalog, resolveRunSelection, type resolveSessionDefaults } from './session-defaults.js';
 import type { createRoutingRuntime } from '../routing/runtime.js';
-import type { SessionMetadata } from '../openchamber-sessions/session-metadata-store.js';
+import type { SessionMetadata } from '../ling-sessions/session-metadata-store.js';
 import { isString } from '../shared/object-guards.js';
 import type { createPermissionAutoAcceptRuntime } from '../permission-auto-accept/runtime.js';
 import { TaskCheckSkipped, createNewSessionCheck, withCheckContext } from './run-check.js';
@@ -629,7 +629,7 @@ export const createScheduledTasksRuntime = (deps: ScheduledTasksDependencies) =>
       const sessionInput: ScheduledSessionInput = {
         title,
         location: { directory: runDirectory },
-        metadata: { openchamber: { kind: 'scheduled' } },
+        metadata: { ling: { kind: 'scheduled' } },
       };
       if (selection.providerID && selection.modelID && !autoRun) {
         const model: ScheduledSessionModel = {

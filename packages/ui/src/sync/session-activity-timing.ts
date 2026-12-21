@@ -30,7 +30,7 @@ const MAX_AWAY_MS = 30_000;
 const LIVENESS_PERSIST_INTERVAL_MS = 15_000;
 const RESTORE_ADOPTION_WINDOW_MS = 90_000;
 const HOST_START_SLACK_MS = 1_000;
-const STORAGE_KEY = 'oc.session-activity.v1';
+const STORAGE_KEY = 'ling.session-activity.v1';
 
 const EMPTY_RESTORED: ReadonlyMap<string, PersistedStart> = new Map();
 const EMPTY_IDS: ReadonlySet<string> = new Set();

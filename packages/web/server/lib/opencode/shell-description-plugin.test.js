@@ -26,7 +26,7 @@ const shellTool = () => ({
 });
 
 const loadPlugin = async () => {
-  const instanceDir = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-shell-description-'));
+  const instanceDir = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-shell-description-'));
   temporaryDirectories.push(instanceDir);
   const directory = await materializeShellDescriptionPlugin({ fsPromises: fs, path, instanceDir });
   const { default: plugin } = await import(pathToFileURL(path.join(directory, 'index.js')).href);

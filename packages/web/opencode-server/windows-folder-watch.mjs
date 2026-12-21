@@ -34,7 +34,7 @@ export const createHeadGuard = (input, platform = process.platform) => {
 
 export const fixWindowsFolderWatches = (platform = process.platform) => {
   if (platform !== 'win32') return;
-  globalThis.__openchamberHeadGuard = createHeadGuard;
+  globalThis.__lingHeadGuard = createHeadGuard;
   const watch = fs.watch;
   fs.watch = function (...args) {
     const watcher = watch.apply(this, args);

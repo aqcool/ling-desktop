@@ -3,7 +3,7 @@ import type { ScheduledTaskProvenance } from '../scheduled-tasks/existing-sessio
 import { isRecord } from '../shared/object-guards.js';
 
 export interface ScheduledPromptMetadata {
-  source: 'openchamber-schedule';
+  source: 'ling-schedule';
   schedule: { id: string; name?: string };
 }
 
@@ -28,6 +28,6 @@ const provenanceSchema = z.unknown().transform((value): ScheduledTaskProvenance 
 export const parseScheduledProvenance = provenanceSchema.parse;
 
 export const scheduledPromptMetadata = ({ taskId, taskName }: ScheduledTaskProvenance): ScheduledPromptMetadata => ({
-  source: 'openchamber-schedule',
+  source: 'ling-schedule',
   schedule: taskName ? { id: taskId, name: taskName } : { id: taskId },
 });

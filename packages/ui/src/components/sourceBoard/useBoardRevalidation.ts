@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 import { revalidateReferences } from '@/components/references/referenceCache';
-import { subscribeOpenchamberEvents } from '@/lib/openchamberEvents';
+import { subscribeLingEvents } from '@/lib/lingEvents';
 
 export function useBoardRevalidation(onScreen: boolean): void {
     React.useEffect(() => {
@@ -12,7 +12,7 @@ export function useBoardRevalidation(onScreen: boolean): void {
         };
         window.addEventListener('focus', onReturn);
         document.addEventListener('visibilitychange', onReturn);
-        const releaseEvents = subscribeOpenchamberEvents((event) => {
+        const releaseEvents = subscribeLingEvents((event) => {
             if (event.type === 'source-control-activity') revalidateReferences();
         });
         return () => {

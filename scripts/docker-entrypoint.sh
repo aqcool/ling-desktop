@@ -1,7 +1,7 @@
 #!/usr/bin/env sh
 set -eu
 
-HOME="/home/openchamber"
+HOME="/home/ling"
 
 OPENCODE_CONFIG_DIR="${OPENCODE_CONFIG_DIR:-${HOME}/.config/opencode}"
 export OPENCODE_CONFIG_DIR
@@ -40,31 +40,31 @@ if [ -f "${SSH_PUBLIC_KEY_PATH}" ]; then
 fi
 
 # The server reads mounted credentials. Only forward the legacy env alias.
-if [ -z "${OPENCHAMBER_UI_PASSWORD:-}" ] && [ "${UI_PASSWORD+x}" = x ]; then
-  OPENCHAMBER_UI_PASSWORD="$UI_PASSWORD"
-  export OPENCHAMBER_UI_PASSWORD
+if [ -z "${LING_UI_PASSWORD:-}" ] && [ "${UI_PASSWORD+x}" = x ]; then
+  LING_UI_PASSWORD="$UI_PASSWORD"
+  export LING_UI_PASSWORD
 fi
 
-if [ "${OPENCHAMBER_UI_PASSWORD_FILE+x}" != x ] && [ -n "${OPENCHAMBER_UI_PASSWORD:-}" ]; then
+if [ "${LING_UI_PASSWORD_FILE+x}" != x ] && [ -n "${LING_UI_PASSWORD:-}" ]; then
   echo "[entrypoint] UI password set, enabling authentication"
 fi
 
 # Docker containers need to listen on all interfaces for port mapping to work.
-OPENCHAMBER_HOST="${OPENCHAMBER_HOST:-0.0.0.0}"
-export OPENCHAMBER_HOST
+LING_HOST="${LING_HOST:-0.0.0.0}"
+export LING_HOST
 
 echo "[entrypoint] starting..."
 
-OPENCHAMBER_DOCKER_HEALTH_TARGET="${HOME}/.openchamber-container-server"
-export OPENCHAMBER_DOCKER_HEALTH_TARGET
-rm -f "$OPENCHAMBER_DOCKER_HEALTH_TARGET"
+LING_DOCKER_HEALTH_TARGET="${HOME}/.ling-container-server"
+export LING_DOCKER_HEALTH_TARGET
+rm -f "$LING_DOCKER_HEALTH_TARGET"
 if [ "$#" -gt 0 ]; then
   exec "$@"
 fi
 
 set -- bun packages/web/build/bin/cli.js
-if [ -n "${OPENCHAMBER_PORT:-}" ]; then
-  set -- "$@" --port "$OPENCHAMBER_PORT"
+if [ -n "${LING_PORT:-}" ]; then
+  set -- "$@" --port "$LING_PORT"
 fi
 
 if startup=$("$@" --json); then

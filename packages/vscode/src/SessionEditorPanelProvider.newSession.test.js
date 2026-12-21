@@ -340,7 +340,7 @@ describe('VS Code session tabs', () => {
 
     const open = editorGroups[0].tabs[0];
     expect((await nativeEditor.openCustomDocument(open.input.uri)).state.sessionId).toBe('session-open');
-    expect(() => nativeEditor.openCustomDocument(closedTabs[0].input.uri)).toThrow('Missing OpenChamber session tab state');
+    expect(() => nativeEditor.openCustomDocument(closedTabs[0].input.uri)).toThrow('Missing Ling session tab state');
     for (const tab of closedTabs.slice(1)) expect((await nativeEditor.openCustomDocument(tab.input.uri)).state.kind).toBe('session');
   });
 
@@ -382,7 +382,7 @@ describe('VS Code session tabs', () => {
     expect(panel.messages.filter((message) => message.command === 'focusSessionMessage')).toEqual([]);
     await panel.receive({
       id: 'session-selected', type: 'vscode:command',
-      payload: { command: 'openchamber.updateSessionEditorTitle', args: ['session-a', 'Chat A'] },
+      payload: { command: 'ling.updateSessionEditorTitle', args: ['session-a', 'Chat A'] },
     });
     expect(panel.messages.filter((message) => message.command === 'focusSessionMessage')).toEqual([
       { type: 'command', command: 'focusSessionMessage', payload: { sessionId: 'session-a', messageId: 'reply-b' } },
@@ -397,7 +397,7 @@ describe('VS Code session tabs', () => {
     expect(views()).toEqual([]);
     await panel.receive({
       id: 'session-selected', type: 'vscode:command',
-      payload: { command: 'openchamber.updateSessionEditorTitle', args: ['session-a', 'Chat A'] },
+      payload: { command: 'ling.updateSessionEditorTitle', args: ['session-a', 'Chat A'] },
     });
     expect(views()).toEqual([{ runKey: 'run-a' }]);
     await provider.createOrShow('session-a', 'Chat A');
@@ -416,7 +416,7 @@ describe('VS Code session tabs', () => {
 
     await panel.receive({
       id: 'session-created', type: 'vscode:command',
-      payload: { command: 'openchamber.updateSessionEditorTitle', args: ['session-new', 'Write tests'] },
+      payload: { command: 'ling.updateSessionEditorTitle', args: ['session-new', 'Write tests'] },
     });
     await provider.createOrShow('session-new');
     expect(createWebviewPanel).toHaveBeenCalledTimes(1);
@@ -445,7 +445,7 @@ describe('Settings editor panel', () => {
     const settings = panel;
     provider.showSettings();
     expect(createWebviewPanel).toHaveBeenCalledTimes(1);
-    expect(settings.viewType).toBe('openchamber.settings');
+    expect(settings.viewType).toBe('ling.settings');
     expect(settings.title).toBe('Settings');
     expect(settings.viewColumn).toBe(1);
     expect(settings.reveal).toHaveBeenCalledTimes(1);
@@ -459,14 +459,14 @@ describe('Settings editor panel', () => {
     await settings.receive({ type: 'webview:ready' });
     provider.showSettings({ page: 'mcp', directory: '/work/beta', itemId: 'mcp.create' });
     expect(settings.messages.filter((message) => message.command === 'showSettings')).toEqual([]);
-    await settings.receive({ id: 'ready-1', type: 'vscode:command', payload: { command: 'openchamber.settingsReady' } });
+    await settings.receive({ id: 'ready-1', type: 'vscode:command', payload: { command: 'ling.settingsReady' } });
     expect(settings.messages.filter((message) => message.command === 'showSettings')).toEqual([
       { type: 'command', command: 'showSettings', payload: { page: 'mcp', directory: '/work/beta', itemId: 'mcp.create' } },
     ]);
     expect(settings.webview.html).toContain('workspaceFolder: "/work/beta"');
 
     await settings.receive({ type: 'webview:ready' });
-    await settings.receive({ id: 'ready-2', type: 'vscode:command', payload: { command: 'openchamber.settingsReady' } });
+    await settings.receive({ id: 'ready-2', type: 'vscode:command', payload: { command: 'ling.settingsReady' } });
     expect(settings.messages.filter((message) => message.command === 'showSettings').length).toBe(1);
   });
 
@@ -479,7 +479,7 @@ describe('Settings editor panel', () => {
     const context = { window, document: { getElementById: () => null }, setInterval: () => 0, clearInterval() {} };
     runInNewContext(script, context);
     expect(window.__VSCODE_CONFIG__.workspaceFolder).toBe(directory);
-    expect(window.__OPENCHAMBER_HOME__).toBe(directory);
+    expect(window.__LING_HOME__).toBe(directory);
     expect(context.injected).toBeUndefined();
   });
 
@@ -505,15 +505,15 @@ describe('Settings editor panel', () => {
     const settings = panel;
     executeCommand.mockClear();
     await settings.receive({ type: 'webview:settings-focus', payload: { focused: true } });
-    expect(executeCommand.mock.calls.at(-1)).toEqual(['setContext', 'openchamber.settingsShortcutTarget', 'settings']);
+    expect(executeCommand.mock.calls.at(-1)).toEqual(['setContext', 'ling.settingsShortcutTarget', 'settings']);
     await chat.receive({ type: 'webview:settings-focus', payload: { focused: true } });
     await settings.receive({ type: 'webview:settings-focus', payload: { focused: false } });
-    expect(executeCommand.mock.calls.at(-1)).toEqual(['setContext', 'openchamber.settingsShortcutTarget', 'chat']);
+    expect(executeCommand.mock.calls.at(-1)).toEqual(['setContext', 'ling.settingsShortcutTarget', 'chat']);
     const count = executeCommand.mock.calls.length;
     await settings.receive({ type: 'webview:settings-focus', payload: { focused: 'yes' } });
     expect(executeCommand.mock.calls.length).toBe(count);
     chat.dispose();
-    expect(executeCommand.mock.calls.at(-1)).toEqual(['setContext', 'openchamber.settingsShortcutTarget', '']);
+    expect(executeCommand.mock.calls.at(-1)).toEqual(['setContext', 'ling.settingsShortcutTarget', '']);
   });
 
   it('broadcasts settings and connection changes to both editor surfaces', () => {
@@ -565,9 +565,9 @@ describe('Settings editor panel', () => {
     provider.closeSettings();
     provider.showSettings({ page: 'mcp' });
     const settings = panel;
-    await oldSettings.receive({ id: 'old-ready', type: 'vscode:command', payload: { command: 'openchamber.settingsReady' } });
+    await oldSettings.receive({ id: 'old-ready', type: 'vscode:command', payload: { command: 'ling.settingsReady' } });
     expect(settings.messages.some((message) => message.command === 'showSettings')).toBe(false);
-    await settings.receive({ id: 'new-ready', type: 'vscode:command', payload: { command: 'openchamber.settingsReady' } });
+    await settings.receive({ id: 'new-ready', type: 'vscode:command', payload: { command: 'ling.settingsReady' } });
     expect(settings.messages.filter((message) => message.command === 'showSettings')).toEqual([
       { type: 'command', command: 'showSettings', payload: { page: 'mcp' } },
     ]);
@@ -582,60 +582,60 @@ describe('Settings editor panel', () => {
     executeCommand.mockClear();
     const replyOf = (entry, id) => entry.messages.find((message) => message.id === id);
 
-    await settings.receive({ id: 'bad-ready', type: 'vscode:command', payload: { command: 'openchamber.settingsReady', args: ['unexpected'] } });
+    await settings.receive({ id: 'bad-ready', type: 'vscode:command', payload: { command: 'ling.settingsReady', args: ['unexpected'] } });
     expect(replyOf(settings, 'bad-ready')).toEqual({
       id: 'bad-ready',
       type: 'vscode:command',
       success: false,
-      error: 'Invalid arguments for command: openchamber.settingsReady',
+      error: 'Invalid arguments for command: ling.settingsReady',
     });
     expect(settings.messages.some((message) => message.command === 'showSettings')).toBe(false);
 
-    await settings.receive({ id: 'ok-ready-empty-args', type: 'vscode:command', payload: { command: 'openchamber.settingsReady', args: [] } });
+    await settings.receive({ id: 'ok-ready-empty-args', type: 'vscode:command', payload: { command: 'ling.settingsReady', args: [] } });
     expect(replyOf(settings, 'ok-ready-empty-args')).toEqual({ id: 'ok-ready-empty-args', type: 'vscode:command', success: true, data: { result: true } });
     expect(settings.messages.some((message) => message.command === 'showSettings')).toBe(true);
 
-    await settings.receive({ id: 'wrong-panel-title', type: 'vscode:command', payload: { command: 'openchamber.updateSessionEditorTitle', args: ['ses_1', 'Hijacked'] } });
+    await settings.receive({ id: 'wrong-panel-title', type: 'vscode:command', payload: { command: 'ling.updateSessionEditorTitle', args: ['ses_1', 'Hijacked'] } });
     expect(replyOf(settings, 'wrong-panel-title')).toEqual({
       id: 'wrong-panel-title',
       type: 'vscode:command',
       success: false,
-      error: 'Command is not allowed: openchamber.updateSessionEditorTitle',
+      error: 'Command is not allowed: ling.updateSessionEditorTitle',
     });
 
-    await chat.receive({ id: 'wrong-panel-ready', type: 'vscode:command', payload: { command: 'openchamber.settingsReady', args: [] } });
+    await chat.receive({ id: 'wrong-panel-ready', type: 'vscode:command', payload: { command: 'ling.settingsReady', args: [] } });
     expect(replyOf(chat, 'wrong-panel-ready')).toEqual({
       id: 'wrong-panel-ready',
       type: 'vscode:command',
       success: false,
-      error: 'Command is not allowed: openchamber.settingsReady',
+      error: 'Command is not allowed: ling.settingsReady',
     });
 
     const malformedTitleArgs = [[], [null, 'Title'], [123, 'Title'], ['ses_1', 42], ['ses_1', 'Title', 'extra']];
     for (let index = 0; index < malformedTitleArgs.length; index++) {
       const id = `bad-title-${index}`;
-      await chat.receive({ id, type: 'vscode:command', payload: { command: 'openchamber.updateSessionEditorTitle', args: malformedTitleArgs[index] } });
+      await chat.receive({ id, type: 'vscode:command', payload: { command: 'ling.updateSessionEditorTitle', args: malformedTitleArgs[index] } });
       expect(replyOf(chat, id)).toEqual({
         id,
         type: 'vscode:command',
         success: false,
-        error: 'Invalid arguments for command: openchamber.updateSessionEditorTitle',
+        error: 'Invalid arguments for command: ling.updateSessionEditorTitle',
       });
       expect(chat.title).toBe('Initial Title');
     }
 
-    await chat.receive({ id: 'ok-title', type: 'vscode:command', payload: { command: 'openchamber.updateSessionEditorTitle', args: ['ses_1', '  Renamed Session  '] } });
+    await chat.receive({ id: 'ok-title', type: 'vscode:command', payload: { command: 'ling.updateSessionEditorTitle', args: ['ses_1', '  Renamed Session  '] } });
     expect(chat.title).toBe('Renamed Session');
     expect(replyOf(chat, 'ok-title')).toEqual({ id: 'ok-title', type: 'vscode:command', success: true, data: { result: true } });
 
-    await chat.receive({ id: 'blank-title', type: 'vscode:command', payload: { command: 'openchamber.updateSessionEditorTitle', args: ['ses_1', '   '] } });
+    await chat.receive({ id: 'blank-title', type: 'vscode:command', payload: { command: 'ling.updateSessionEditorTitle', args: ['ses_1', '   '] } });
     expect(chat.title).toBe('Session');
 
-    await chat.receive({ id: 'long-title', type: 'vscode:command', payload: { command: 'openchamber.updateSessionEditorTitle', args: ['ses_1', 'y'.repeat(5000)] } });
+    await chat.receive({ id: 'long-title', type: 'vscode:command', payload: { command: 'ling.updateSessionEditorTitle', args: ['ses_1', 'y'.repeat(5000)] } });
     expect(chat.title).toBe('y'.repeat(4096));
 
     chat.dispose();
-    await chat.receive({ id: 'disposed-title', type: 'vscode:command', payload: { command: 'openchamber.updateSessionEditorTitle', args: ['ses_1', 'After Dispose'] } });
+    await chat.receive({ id: 'disposed-title', type: 'vscode:command', payload: { command: 'ling.updateSessionEditorTitle', args: ['ses_1', 'After Dispose'] } });
     expect(chat.title).toBe('y'.repeat(4096));
 
     expect(executeCommand).not.toHaveBeenCalled();

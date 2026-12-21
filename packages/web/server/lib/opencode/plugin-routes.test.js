@@ -77,7 +77,7 @@ async function createFile(fileName = 'test.js', content = '//x') {
 
 describe('opencode plugin routes', () => {
   beforeAll(async () => {
-    rootDir = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-plugin-routes-'));
+    rootDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-plugin-routes-'));
     userConfigPath = path.join(rootDir, 'user-opencode.json');
     switchStorePath = path.join(rootDir, 'plugin-switches.json');
     // The global config folder is read at import; keep it off the real one.

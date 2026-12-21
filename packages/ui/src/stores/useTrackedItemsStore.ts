@@ -9,7 +9,7 @@ import { createDeferredSafeJSONStorage } from './utils/safeStorage';
 import { getLinkedChangeRequestVisualSummary } from './linkedChangeRequestSummary';
 import type { PrVisualSummary } from './useGitHubPrStatusStore';
 
-const STORAGE_KEY = 'openchamber.tracked-items';
+const STORAGE_KEY = 'ling.tracked-items';
 const PERSIST_TTL_MS = 12 * 60 * 60 * 1000;
 const MAX_ENTRIES = 300;
 

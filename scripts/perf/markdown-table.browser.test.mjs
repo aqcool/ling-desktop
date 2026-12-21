@@ -8,13 +8,13 @@ import { createFixtureDir, serveFixture } from './fixture-page.mjs';
 
 let chrome;
 try {
-  chrome = resolveChrome(process.env.OPENCHAMBER_TEST_CHROME);
+  chrome = resolveChrome(process.env.LING_TEST_CHROME);
 } catch (error) {
-  if (process.env.OPENCHAMBER_TEST_CHROME) throw error;
+  if (process.env.LING_TEST_CHROME) throw error;
 }
 
 test('chat Markdown tables expand into spare transcript width and show hidden-edge fades', {
-  skip: !chrome && 'Set OPENCHAMBER_TEST_CHROME to run this browser regression',
+  skip: !chrome && 'Set LING_TEST_CHROME to run this browser regression',
   timeout: 120_000,
 }, async () => {
   const fixture = createFixtureDir('markdown-table');

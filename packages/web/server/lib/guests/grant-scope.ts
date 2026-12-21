@@ -1,5 +1,5 @@
-import { resolveIntegrationApi, serviceProvides } from '@openchamber/sdk';
-import type { GuestCapability, OpenChamberManifest } from '@openchamber/sdk';
+import { resolveIntegrationApi, serviceProvides } from '@ling/sdk';
+import type { GuestCapability, LingManifest } from '@ling/sdk';
 import type { CapabilityScope } from './persist.js';
 
 
@@ -7,7 +7,7 @@ const sortedUnique = (values: string[]) => [...new Set(values)].sort();
 
 type ServiceScope = NonNullable<CapabilityScope['service']>;
 type OptionalScope<T> = T | null | undefined;
-type ScopedContributions = Pick<OpenChamberManifest['contributes'],
+type ScopedContributions = Pick<LingManifest['contributes'],
   'filesystem' | 'origins' | 'urlSchemes' | 'integration' | 'service' | 'sourceControl' | 'sessionEvents'
   | 'notifications' | 'tracker' | 'quota' | 'mentions' | 'sessionControl' | 'links' | 'waits'>;
 

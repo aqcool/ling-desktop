@@ -1,4 +1,4 @@
-import type { JsonValue } from '@openchamber/sdk';
+import type { JsonValue } from '@ling/sdk';
 import { Capacitor, registerPlugin, type PluginListenerHandle } from '@capacitor/core';
 import { toast } from 'sonner';
 import { z } from 'zod';

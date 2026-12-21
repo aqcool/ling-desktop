@@ -15,7 +15,7 @@ import {
   type JsonValue,
   jsonValueSchema,
   type SyncItem,
-} from '@openchamber/account-core';
+} from '@ling/account-core';
 import { z } from 'zod';
 
 import type { KeyAccess, SyncTransport } from './contracts.js';

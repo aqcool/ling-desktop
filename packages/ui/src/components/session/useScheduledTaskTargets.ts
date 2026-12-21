@@ -22,7 +22,7 @@ export function useScheduledTaskTargets({ open, projectId }: { open: boolean; pr
   const candidatesRef = React.useRef(candidates);
   candidatesRef.current = candidates;
   const [stored, setEligibility] = React.useState<Eligibility>({ status: 'idle' });
-  const eligibility: Eligibility = stored.status === 'ready' && stored.projectId !== projectId ? { status: 'loading' } : stored;
+  const eligibility = stored.status === 'ready' && stored.projectId !== projectId ? null : stored;
   const [attempt, setAttempt] = React.useState(0);
 
   React.useEffect(() => {
@@ -53,14 +53,14 @@ export function useScheduledTaskTargets({ open, projectId }: { open: boolean; pr
   }, [open]);
 
   const load = scheduledTaskTargetLoad({
-    eligibility: eligibility.status,
-    eligibilityCoversCache: eligibility.status === 'ready' && eligibility.coversCache,
+    eligibility: eligibility?.status ?? 'loading',
+    eligibilityCoversCache: eligibility?.status === 'ready' && eligibility.coversCache,
     cacheLoaded,
     cacheStatus,
     hasCandidates: candidates.length > 0,
   });
   const eligible = React.useMemo(
-    () => (eligibility.status === 'ready' ? candidates.filter((session) => eligibility.ids.has(session.id)) : []),
+    () => (eligibility?.status === 'ready' ? candidates.filter((session) => eligibility.ids.has(session.id)) : []),
     [candidates, eligibility],
   );
   const known = React.useMemo(() => [...candidates, ...archivedGlobalSessions], [candidates, archivedGlobalSessions]);

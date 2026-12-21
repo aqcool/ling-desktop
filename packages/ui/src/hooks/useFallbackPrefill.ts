@@ -24,7 +24,7 @@ export const useFallbackPrefill = (
       ...config,
       fallback: { model: { providerID: parsed.providerId, modelID: parsed.modelId }, variant: settingsDefaultVariant ?? null },
     }));
-  }, [loaded, serverConfig, settingsDefaultModel, settingsDefaultVariant]);
+  }, [loaded, serverConfig, settingsDefaultModel, settingsDefaultVariant, update]);
   return React.useCallback((providerID: string, modelID: string) => {
     prefilledRef.current = true;
     update((config) => ({ ...config, fallback: providerID && modelID ? { model: { providerID, modelID }, variant: null } : null }));

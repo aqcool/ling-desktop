@@ -159,10 +159,10 @@ const uiStorePersistOptions = {
         let legacyEnabled = true;
         try {
           if (typeof localStorage !== 'undefined') {
-            const legacy = localStorage.getItem('openchamber:files:auto-save-enabled');
+            const legacy = localStorage.getItem('ling:files:auto-save-enabled');
             if (legacy !== null) {
               legacyEnabled = legacy !== 'false';
-              localStorage.removeItem('openchamber:files:auto-save-enabled');
+              localStorage.removeItem('ling:files:auto-save-enabled');
             }
           }
         } catch {
@@ -315,8 +315,8 @@ const uiStorePersistOptions = {
   },
   partialize: (state) => ({
     theme: state.theme,
-    isSidebarOpen: state.isSidebarOpen,
-    sidebarFoldedForExpandedZone: state.sidebarFoldedForExpandedZone,
+    isSidebarOpen: state.isSidebarOpen || state.sidebarFoldedForExpandedZone,
+    sidebarFoldedForExpandedZone: false,
     sidebarWidth: state.sidebarWidth,
     contextPanelByDirectory: withoutForeignComparisons(state.contextPanelByDirectory),
     contextRailOrder: state.contextRailOrder,

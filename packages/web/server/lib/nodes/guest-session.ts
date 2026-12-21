@@ -1,12 +1,12 @@
 import { randomUUID } from 'node:crypto';
-import type { StartSessionResult } from '@openchamber/sdk';
-import type { guestMessageSchema } from '@openchamber/sdk/schemas';
+import type { StartSessionResult } from '@ling/sdk';
+import type { guestMessageSchema } from '@ling/sdk/schemas';
 import { z } from 'zod';
 
 import type { NodesHost } from './host.js';
 import { readAnswerText } from './transport.js';
 import { NodeError } from './errors.js';
-import { parseExtensionLinkOperation } from '../openchamber-sessions/session-linked-issues.js';
+import { parseExtensionLinkOperation } from '../ling-sessions/session-linked-issues.js';
 
 const projectList = z.object({ projects: z.array(z.object({
   directory: z.string(), projectId: z.string().optional(),
@@ -32,7 +32,7 @@ export async function startMachineGuestSession(host: NodesHost, target: { nodeId
     const text = await readAnswerText(response.body, 2 * 1024 * 1024);
     return { status: response.status, data: z.json().parse(JSON.parse(text)) };
   };
-  const [catalog, folders] = await Promise.all([call('/api/guests'), call('/api/openchamber/node/projects')]);
+  const [catalog, folders] = await Promise.all([call('/api/guests'), call('/api/ling/node/projects')]);
   if (catalog.status !== 200 || folders.status !== 200) throw new NodeError('node_unreachable', 'The machine did not return its extensions and projects.');
   const guest = installed.parse(catalog.data).guests.map((row) => installation.safeParse(row).data).find((row) => row?.id === guestId);
   if (guest && guest.storageId !== target.storageId) throw new NodeError('UNSUPPORTED', 'Chat access has not been allowed.');
@@ -65,7 +65,7 @@ export async function startMachineGuestSession(host: NodesHost, target: { nodeId
     return decision?.allowed && decision.storageId === guest.storageId;
   };
   if (!await allowed()) throw new NodeError('UNSUPPORTED', 'Chat access has not been allowed.');
-  const answer = await call('/api/openchamber/sessions', JSON.stringify({
+  const answer = await call('/api/ling/sessions', JSON.stringify({
     directory, title: `${request.id} ${title}`.trim(),
     worktree: tree === true || custom ? { name, branchName: name, startRef: custom?.baseBranch } : undefined,
   }), 250_000);
@@ -75,7 +75,7 @@ export async function startMachineGuestSession(host: NodesHost, target: { nodeId
   const created = createdSession.parse(answer.data);
   const worktree = created.worktree ? { directory: created.worktree.path, name: created.worktree.name, branch: created.worktree.branch }
     : existing ? { directory: existing.directory, name: existing.directory.split('/').pop() || existing.directory, branch: existing.branch ?? '' } : undefined;
-  const sessionPath = `/api/openchamber/sessions/${created.sessionId}`;
+  const sessionPath = `/api/ling/sessions/${created.sessionId}`;
   const linked = Boolean(await allowed()) && await call(`${sessionPath}/links`, JSON.stringify({ ...link.data, directory: created.directory })).then((response) => response.status === 200, () => false);
   let sent: StartSessionResult['sent'] = 'skipped';
   if (request.text && linked && await allowed()) {

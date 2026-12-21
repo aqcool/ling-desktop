@@ -1,4 +1,4 @@
-import type { BrowserProviderContext } from '@openchamber/sdk';
+import type { BrowserProviderContext } from '@ling/sdk';
 import type { UploadTicket } from './uploads.js';
 
 const DEFAULT_TIMEOUT_MS = 20_000;

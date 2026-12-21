@@ -3,7 +3,7 @@ import type {
   SourceControlBindingRead,
   SourceControlRepositoryContext,
   SourceControlRepositoryRemote,
-} from '@openchamber/ui/lib/api/types';
+} from '@ling/ui/lib/api/types';
 import { sendBridgeMessage } from './bridge';
 
 const URL_SCHEME = /^[a-z][a-z0-9+.-]*:\/\//i;

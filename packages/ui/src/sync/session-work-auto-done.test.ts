@@ -25,7 +25,7 @@ const makeSession = (
     tokens: { input: 0, output: 0, reasoning: 0, cache: { read: 0, write: 0 } },
     parentID,
     time: time ?? { created: NOW - 10 * DAY_MS, updated: NOW - 10 * DAY_MS, idle: NOW - 10 * DAY_MS },
-    metadata: workState ? { openchamber: { work: { state: workState, openedAt: openedAt ?? NOW - 10 * DAY_MS, openedBy: 'auto' } } } : undefined,
+    metadata: workState ? { ling: { work: { state: workState, openedAt: openedAt ?? NOW - 10 * DAY_MS, openedBy: 'auto' } } } : undefined,
   };
 };
 

@@ -1,5 +1,5 @@
 
-import type { AttachIssueRequest, JsonValue } from '@openchamber/sdk';
+import type { AttachIssueRequest, JsonValue } from '@ling/sdk';
 import { guestAttachContextText } from '@/lib/guests/attach-text';
 
 import type { SourceControlProvider } from '@/lib/api/types';

@@ -49,7 +49,7 @@ import { renderFileTreePanel } from './files/view/renderFileTreePanel';
 import { useFileImageFullscreen } from './files/view/useFileImageFullscreen';
 import { renderFileImageFullscreen } from './files/view/renderFileImageFullscreen';
 
-export const FilesView: React.FC<FilesViewProps> = ({ visible = true, onCloseFile }) => {
+export const FilesView: React.FC<FilesViewProps> = ({ visible = true, onCloseFile, fileTabs, treeActions }) => {
   const { t } = useI18n();
   const { files, runtime, git } = useRuntimeAPIs();
   const { isMobile, isTablet } = useDeviceInfo();
@@ -158,7 +158,7 @@ export const FilesView: React.FC<FilesViewProps> = ({ visible = true, onCloseFil
   const fileViewer = renderFileViewer({
     commentPanel: fileComments.wholeFileCommentPanel, content, discardDialog, extensionNotice,
     hasFile: Boolean(tabs.selectedFile), isLargeFile: filePreviewRendering.isLargeFile,
-    previewScroller: filePreviewRendering.setMainPreviewScroller, toolbar: fileToolbar.renderFileToolbar(),
+    previewScroller: filePreviewRendering.setMainPreviewScroller, toolbar: fileToolbar.renderFileToolbar(fileTabs), treeActions,
   });
   const fileTreePanel = renderFileTreePanel({
     fileDirectory, fileOpening, fileTreeRendering, operations, scope, search, tabs, uploads, t,

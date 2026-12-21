@@ -1,4 +1,4 @@
-export type { SessionMetadata as StoredSessionMetadata } from '../openchamber-sessions/session-metadata-store.js';
+export type { SessionMetadata as StoredSessionMetadata } from '../ling-sessions/session-metadata-store.js';
 
 export type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue | undefined };
 
@@ -28,7 +28,7 @@ export interface NotificationPayload {
 }
 
 export interface NotificationUiEvent {
-  type: 'openchamber:notification';
+  type: 'ling:notification';
   properties: NotificationPayload & {
     desktopNotificationDelivered: boolean;
     desktopStdoutActive: boolean;

@@ -280,7 +280,7 @@ export async function scanSkillsRepository(options: { source: string; subpath?: 
 
   const { effectiveSubpath } = parsed;
   void removeStaleCatalogFolders();
-  const tempBase = await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'openchamber-vscode-skills-scan-')));
+  const tempBase = await fs.promises.realpath(await fs.promises.mkdtemp(path.join(os.tmpdir(), 'ling-vscode-skills-scan-')));
 
   try {
     const cloned = await cloneRepo(parsed.cloneUrlHttps, tempBase, parsed.ref);
@@ -504,7 +504,7 @@ export async function installSkillsFromRepository(options: {
   }
 
   void removeStaleCatalogFolders();
-  const tempBase = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'openchamber-vscode-skills-install-'));
+  const tempBase = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'ling-vscode-skills-install-'));
 
   try {
     const cloned = await cloneRepo(parsed.cloneUrlHttps, tempBase, parsed.ref);

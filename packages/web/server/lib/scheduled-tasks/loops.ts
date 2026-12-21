@@ -8,7 +8,7 @@ import { parseMdFile, writeMdFile } from '../opencode/markdown-files.js';
 import { getAncestors, findWorktreeRoot, realPathOrResolved } from '../opencode/config-files.js';
 import { MAX_TASK_CHECK_LENGTH, MAX_TASK_NAME_LENGTH } from '../projects/task-text-limits.js';
 import { directoryReachability } from '../directory-reachability/index.js';
-import { controlErrorFields } from '../openchamber-control/error.js';
+import { controlErrorFields } from '../ling-control/error.js';
 import { isBoolean, isString } from '../shared/object-guards.js';
 import type { JsonObject } from '../shared/json-values.js';
 import { approvePersonalLoop, personalLoopNeedsApproval, personalLoopWasImported } from './personal-loop-files.js';

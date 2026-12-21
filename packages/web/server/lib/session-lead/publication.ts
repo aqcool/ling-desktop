@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { SessionClient } from '../openchamber-sessions/opencode-client-contract.js';
+import type { SessionClient } from '../ling-sessions/opencode-client-contract.js';
 import type { LeadActionDependencies } from './actions.js';
 import type { LeadJournal } from './journal.js';
 import { readLead } from './metadata.js';
@@ -54,7 +54,7 @@ export function createPublications(journal: LeadJournal, client: (directory: str
       const id = targets.has(anchor) ? targets.get(anchor) : null;
       if (id === undefined || stop.signal.aborted) continue;
       if (id) await update(owner, current => readLead(current)?.at === mark
-        ? { openchamber: { leadPublished: { [id]: true } } } : null, directory);
+        ? { ling: { leadPublished: { [id]: true } } } : null, directory);
       if (stop.signal.aborted) return;
       db.run('DELETE FROM lead_publications WHERE owner=? AND anchor=?', [owner, anchor]);
     }

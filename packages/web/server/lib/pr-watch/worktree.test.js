@@ -30,7 +30,7 @@ describe('cleanupProjectsOf', () => {
 describe('isPullRequestWorktree', () => {
   const checkout = async (remote, pushRemote) => {
     // git answers real paths; macOS's temporary folder sits behind a symlink.
-    root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-pr-worktree-')));
+    root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'ling-pr-worktree-')));
     const project = path.join(root, 'app');
     const worktree = path.join(root, 'app-fix');
     git(root, 'init', '-q', '-b', 'main', project);

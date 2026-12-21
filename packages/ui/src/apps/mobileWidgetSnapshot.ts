@@ -104,7 +104,7 @@ export const buildMobileWidgetSnapshot = (): MobileWidgetSnapshot => {
   };
 };
 
-const SNAPSHOT_GLOBAL_KEY = '__OPENCHAMBER_WIDGET_SNAPSHOT__';
+const SNAPSHOT_GLOBAL_KEY = '__LING_WIDGET_SNAPSHOT__';
 
 export const installMobileWidgetSnapshotBridge = (): void => {
   if (typeof window === 'undefined') {

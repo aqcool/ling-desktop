@@ -3,7 +3,7 @@ import type {
   SourceControlMutationResult,
   SourceControlOutboundMethod,
   SourceControlReconcileData,
-} from '@openchamber/sdk';
+} from '@ling/sdk';
 
 const DRAFT_REVIEW_BODY = '\u200b';
 

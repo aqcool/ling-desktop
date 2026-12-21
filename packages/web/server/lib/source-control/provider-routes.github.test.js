@@ -7,8 +7,8 @@ import express from 'express';
 import request from 'supertest';
 import { registerGitHubRoutes } from './provider-routes.github.test-support.js';
 
-const testDir = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-github-pulls-'));
-const previousDataDir = process.env.OPENCHAMBER_DATA_DIR;
+const testDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-github-pulls-'));
+const previousDataDir = process.env.LING_DATA_DIR;
 const repository = path.join(testDir, 'project');
 const issue = (number) => ({ number, repository_url: 'https://api.github.com/repos/example/project' });
 const pull = (number) => ({
@@ -39,7 +39,7 @@ const routeOptions = () => ({
 });
 
 describe('POST /api/source-control/github/references/across', () => {
-  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-github-across-'));
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-github-across-'));
   let accounts;
   let app;
   let validate;
@@ -50,7 +50,7 @@ describe('POST /api/source-control/github/references/across', () => {
   const context = (directory, accountIndex = 0) => ({ ...readContext(directory), accountId: accounts[accountIndex], bindingRevision: 1 });
   const search = (contexts, options = {}) => request(app).post('/api/source-control/github/references/across').send({ contexts, kind: 'issue', ...options });
 
-  beforeAll(() => { process.env.OPENCHAMBER_DATA_DIR = dataDir; });
+  beforeAll(() => { process.env.LING_DATA_DIR = dataDir; });
   beforeEach(async () => {
     const { setGitHubAuth, setGhCliDisabled } = await import('../github/auth.js');
     await setGhCliDisabled(true);
@@ -86,8 +86,8 @@ describe('POST /api/source-control/github/references/across', () => {
   });
   afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
   afterAll(() => {
-    if (previousDataDir === undefined) delete process.env.OPENCHAMBER_DATA_DIR;
-    else process.env.OPENCHAMBER_DATA_DIR = previousDataDir;
+    if (previousDataDir === undefined) delete process.env.LING_DATA_DIR;
+    else process.env.LING_DATA_DIR = previousDataDir;
     fs.rmSync(dataDir, { recursive: true, force: true });
   });
 
@@ -177,7 +177,7 @@ describe('GET /api/source-control/github/pulls/list free-text search', () => {
   let app;
 
   beforeAll(async () => {
-    process.env.OPENCHAMBER_DATA_DIR = testDir;
+    process.env.LING_DATA_DIR = testDir;
     fs.mkdirSync(repository);
     execFileSync('git', ['init', '-q', repository]);
     execFileSync('git', ['-C', repository, 'remote', 'add', 'origin', 'https://github.com/example/project.git']);
@@ -194,8 +194,8 @@ describe('GET /api/source-control/github/pulls/list free-text search', () => {
   });
 
   afterAll(() => {
-    if (previousDataDir === undefined) delete process.env.OPENCHAMBER_DATA_DIR;
-    else process.env.OPENCHAMBER_DATA_DIR = previousDataDir;
+    if (previousDataDir === undefined) delete process.env.LING_DATA_DIR;
+    else process.env.LING_DATA_DIR = previousDataDir;
     fs.rmSync(testDir, { recursive: true, force: true });
   });
 
@@ -493,11 +493,11 @@ describe('GET /api/source-control/github/pulls/list free-text search', () => {
 
 describe('GET /api/source-control/github/references', () => {
   let app;
-  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-github-references-'));
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-github-references-'));
   const project = path.join(dataDir, 'project');
 
   beforeAll(async () => {
-    process.env.OPENCHAMBER_DATA_DIR = dataDir;
+    process.env.LING_DATA_DIR = dataDir;
     fs.mkdirSync(project);
     execFileSync('git', ['init', '-q', project]);
     execFileSync('git', ['-C', project, 'remote', 'add', 'origin', 'https://github.com/example/project.git']);
@@ -514,8 +514,8 @@ describe('GET /api/source-control/github/references', () => {
   });
 
   afterAll(() => {
-    if (previousDataDir === undefined) delete process.env.OPENCHAMBER_DATA_DIR;
-    else process.env.OPENCHAMBER_DATA_DIR = previousDataDir;
+    if (previousDataDir === undefined) delete process.env.LING_DATA_DIR;
+    else process.env.LING_DATA_DIR = previousDataDir;
     fs.rmSync(dataDir, { recursive: true, force: true });
   });
 
@@ -841,7 +841,7 @@ describe('GET /api/source-control/github/references', () => {
 
 describe('GitHub Enterprise references on a trusted enterprise checkout', () => {
   let app;
-  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-github-refs-ghe-'));
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-github-refs-ghe-'));
   const project = path.join(dataDir, 'project');
   const ghConfigDir = path.join(dataDir, 'gh-config');
   const binDirectory = path.join(dataDir, 'bin');
@@ -849,7 +849,7 @@ describe('GitHub Enterprise references on a trusted enterprise checkout', () => 
   const previousPath = process.env.PATH;
 
   beforeAll(async () => {
-    process.env.OPENCHAMBER_DATA_DIR = dataDir;
+    process.env.LING_DATA_DIR = dataDir;
     process.env.GH_CONFIG_DIR = ghConfigDir;
     fs.mkdirSync(project);
     fs.mkdirSync(binDirectory, { recursive: true });
@@ -875,8 +875,8 @@ describe('GitHub Enterprise references on a trusted enterprise checkout', () => 
   });
 
   afterAll(() => {
-    if (previousDataDir === undefined) delete process.env.OPENCHAMBER_DATA_DIR;
-    else process.env.OPENCHAMBER_DATA_DIR = previousDataDir;
+    if (previousDataDir === undefined) delete process.env.LING_DATA_DIR;
+    else process.env.LING_DATA_DIR = previousDataDir;
     if (previousConfigDir === undefined) delete process.env.GH_CONFIG_DIR;
     else process.env.GH_CONFIG_DIR = previousConfigDir;
     process.env.PATH = previousPath;
@@ -962,7 +962,7 @@ describe('GitHub Enterprise references on a trusted enterprise checkout', () => 
 // tests inject `requestHost` directly; this exercises the route's derivation.
 describe('GET /api/source-control/github/pr/status with remotes on two hosts', () => {
   let app;
-  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-github-pulls-status-two-hosts-'));
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-github-pulls-status-two-hosts-'));
   const project = path.join(dataDir, 'project');
   const ghConfigDir = path.join(dataDir, 'gh-config');
   const binDirectory = path.join(dataDir, 'bin');
@@ -970,7 +970,7 @@ describe('GET /api/source-control/github/pr/status with remotes on two hosts', (
   const previousPath = process.env.PATH;
 
   beforeAll(async () => {
-    process.env.OPENCHAMBER_DATA_DIR = dataDir;
+    process.env.LING_DATA_DIR = dataDir;
     process.env.GH_CONFIG_DIR = ghConfigDir;
     fs.mkdirSync(project);
     fs.mkdirSync(binDirectory, { recursive: true });
@@ -1089,13 +1089,13 @@ describe('GET /api/source-control/github/pr/status with remotes on two hosts', (
 // the previous credential's memoized login (routes.js `authLoginByHost`).
 describe('GET /api/source-control/github/pr/status resolves a host login per credential', () => {
   let app;
-  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-github-pr-status-login-'));
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-github-pr-status-login-'));
   const project = path.join(dataDir, 'project');
   const ghConfigDir = path.join(dataDir, 'gh-config');
   const previousConfigDir = process.env.GH_CONFIG_DIR;
 
   beforeAll(async () => {
-    process.env.OPENCHAMBER_DATA_DIR = dataDir;
+    process.env.LING_DATA_DIR = dataDir;
     process.env.GH_CONFIG_DIR = ghConfigDir;
     fs.mkdirSync(project);
     fs.mkdirSync(ghConfigDir, { recursive: true });
@@ -1171,13 +1171,13 @@ describe('GET /api/source-control/github/pr/status resolves a host login per cre
 
 describe('POST /api/source-control/github/auth/cli toggles a GitHub Enterprise instance gh switch', () => {
   let app;
-  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-github-auth-cli-'));
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-github-auth-cli-'));
   const ghConfigDir = path.join(dataDir, 'gh-config');
-  const previousDataDir = process.env.OPENCHAMBER_DATA_DIR;
+  const previousDataDir = process.env.LING_DATA_DIR;
   const previousConfigDir = process.env.GH_CONFIG_DIR;
 
   beforeAll(async () => {
-    process.env.OPENCHAMBER_DATA_DIR = dataDir;
+    process.env.LING_DATA_DIR = dataDir;
     process.env.GH_CONFIG_DIR = ghConfigDir;
     fs.mkdirSync(ghConfigDir, { recursive: true });
     fs.writeFileSync(path.join(ghConfigDir, 'hosts.yml'), 'github.example.com:\n  user: ghe-user\n  oauth_token: gho_ghe\n');
@@ -1192,8 +1192,8 @@ describe('POST /api/source-control/github/auth/cli toggles a GitHub Enterprise i
   });
 
   afterAll(() => {
-    if (previousDataDir === undefined) delete process.env.OPENCHAMBER_DATA_DIR;
-    else process.env.OPENCHAMBER_DATA_DIR = previousDataDir;
+    if (previousDataDir === undefined) delete process.env.LING_DATA_DIR;
+    else process.env.LING_DATA_DIR = previousDataDir;
     if (previousConfigDir === undefined) delete process.env.GH_CONFIG_DIR;
     else process.env.GH_CONFIG_DIR = previousConfigDir;
     fs.rmSync(dataDir, { recursive: true, force: true });
@@ -1224,7 +1224,7 @@ describe('POST /api/source-control/github/auth/cli toggles a GitHub Enterprise i
 
 
 describe('pull request head for a worktree made by number', () => {  let github;
-  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-github-pr-head-'));
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-github-pr-head-'));
   const project = path.join(dataDir, 'project');
   const headSha = 'ABCDEF0123456789abcdef0123456789abcdef01';
   const forkPull = (overrides = {}) => ({
@@ -1244,7 +1244,7 @@ describe('pull request head for a worktree made by number', () => {  let github;
   });
 
   beforeAll(async () => {
-    process.env.OPENCHAMBER_DATA_DIR = dataDir;
+    process.env.LING_DATA_DIR = dataDir;
     fs.mkdirSync(project);
     execFileSync('git', ['init', '-q', project]);
     execFileSync('git', ['-C', project, 'remote', 'add', 'origin', 'https://github.com/example/project.git']);
@@ -1260,8 +1260,8 @@ describe('pull request head for a worktree made by number', () => {  let github;
   });
 
   afterAll(() => {
-    if (previousDataDir === undefined) delete process.env.OPENCHAMBER_DATA_DIR;
-    else process.env.OPENCHAMBER_DATA_DIR = previousDataDir;
+    if (previousDataDir === undefined) delete process.env.LING_DATA_DIR;
+    else process.env.LING_DATA_DIR = previousDataDir;
     fs.rmSync(dataDir, { recursive: true, force: true });
   });
 
@@ -1333,12 +1333,12 @@ describe('pull request head for a worktree made by number', () => {  let github;
 describe('POST /api/source-control/github/auth/token (GitHub Enterprise PAT)', () => {
   let app;
   let github;
-  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-github-token-'));
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-github-token-'));
   const ghConfigDir = path.join(dataDir, 'gh-config');
   const previousConfigDir = process.env.GH_CONFIG_DIR;
 
   beforeAll(async () => {
-    process.env.OPENCHAMBER_DATA_DIR = dataDir;
+    process.env.LING_DATA_DIR = dataDir;
     process.env.GH_CONFIG_DIR = ghConfigDir;
     fs.mkdirSync(ghConfigDir, { recursive: true });
     fs.writeFileSync(path.join(ghConfigDir, 'hosts.yml'), 'github.example.com:\n  user: ghe-user\n  oauth_token: gho_ghe\n');
@@ -1508,14 +1508,14 @@ describe('POST /api/source-control/github/auth/token (GitHub Enterprise PAT)', (
 // the second is simply "no GitHub repo here" (PR #3673).
 describe('GET /api/source-control/github/pr/status host answers without a credential', () => {
   let app;
-  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-github-pr-status-host-answers-'));
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-github-pr-status-host-answers-'));
   const gheProject = path.join(dataDir, 'ghe-project');
   const otherProject = path.join(dataDir, 'other-project');
   const ghConfigDir = path.join(dataDir, 'gh-config');
   const previousConfigDir = process.env.GH_CONFIG_DIR;
 
   beforeAll(async () => {
-    process.env.OPENCHAMBER_DATA_DIR = dataDir;
+    process.env.LING_DATA_DIR = dataDir;
     process.env.GH_CONFIG_DIR = ghConfigDir;
     fs.mkdirSync(ghConfigDir, { recursive: true });
     fs.mkdirSync(gheProject);

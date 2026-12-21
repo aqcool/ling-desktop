@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
 
 import { isGuestApproved, requestedGuestCapabilities } from './index.ts';
-import type { OpenChamberContributes, ServiceContribution } from './manifest.ts';
+import type { LingContributes, ServiceContribution } from './manifest.ts';
 import { parseManifestJson } from './parse.ts';
 
 const panel = { id: 'opencode-client', name: 'OpenCode client', icon: 'apps' };
 const service: ServiceContribution = { entry: 'service/main.js', runtime: 'host', provides: ['opencode'] };
-const manifest = (contributes: Partial<OpenChamberContributes>) => parseManifestJson(JSON.stringify({
+const manifest = (contributes: Partial<LingContributes>) => parseManifestJson(JSON.stringify({
   apiVersion: 1,
   contributes: { panel, ...contributes },
 }));

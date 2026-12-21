@@ -3,7 +3,7 @@ import { z } from "zod"
 import { nodeIdOfLocation, spaceIdOfLocation } from "@/lib/locations/location"
 import { opencodeClient } from "@/lib/opencode/client"
 import { ascendingId } from "@/lib/opencode/ids"
-import { subscribeOpenchamberEvents } from "@/lib/openchamberEvents"
+import { subscribeLingEvents } from "@/lib/lingEvents"
 import { captureRuntimeInstance, getRuntimeKey, subscribeRuntimeEndpointWillChange } from "@/lib/runtime-switch"
 import { runtimeFetch } from "@/lib/runtime-fetch"
 import type { Metadata, Session } from "@/lib/opencode/model"
@@ -106,7 +106,7 @@ function retryAnswerRollback(nodeId: string | null, spaceId: string | null, reco
       else if (pending) retry()
     })
   }
-  const unsubscribe = subscribeOpenchamberEvents((event) => {
+  const unsubscribe = subscribeLingEvents((event) => {
     if (event.type === "event-stream-ready"
       || (event.type === "node-queue-stream" && event.nodeId === nodeId)
       || (event.type === "space-queue-stream" && event.spaceId === spaceId)) retry()
@@ -145,7 +145,7 @@ async function runLeadAction(action: string, input: LeadActionInput, directory?:
 }
 
 function requestLeadAction(action: string, input: LeadActionInput, directory?: string, isCurrentVisit?: () => boolean): Promise<Response> {
-  return runtimeFetch("/api/openchamber/control", {
+  return runtimeFetch("/api/ling/control", {
     method: "POST",
     directory,
     isCurrentVisit,

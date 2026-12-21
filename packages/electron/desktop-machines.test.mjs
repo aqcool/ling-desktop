@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { createNodeRegistry } from '@openchamber/web/server/lib/nodes/registry.js';
+import { createNodeRegistry } from '@ling/web/server/lib/nodes/registry.js';
 
 import { createDesktopMachines } from './desktop-machines.mjs';
 import { ElectronSshManager } from './ssh-manager.mjs';
@@ -32,7 +32,7 @@ const v290Settings = {
 };
 
 const profile = () => {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-desktop-machines-'));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-desktop-machines-'));
   directories.push(directory);
   const settingsFilePath = path.join(directory, 'settings.json');
   fs.writeFileSync(settingsFilePath, JSON.stringify(v290Settings));
@@ -73,7 +73,7 @@ test('removing an SSH machine sends a window that started on it back to this com
 });
 
 test('asks the running hub to link imported windows after they are saved', async () => {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-desktop-machines-'));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-desktop-machines-'));
   directories.push(directory);
   const settingsFilePath = path.join(directory, 'settings.json');
   const linkRequests = [];
@@ -90,7 +90,7 @@ test('asks the running hub to link imported windows after they are saved', async
 });
 
 test('removing a machine from the window list removes the whole machine, its hub half included', async () => {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'openchamber-desktop-machines-'));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'ling-desktop-machines-'));
   directories.push(directory);
   const settingsFilePath = path.join(directory, 'settings.json');
   const removed = [];

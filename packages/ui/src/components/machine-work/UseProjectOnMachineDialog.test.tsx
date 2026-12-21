@@ -75,12 +75,12 @@ for (const mode of ['copy', 'existing', 'keep', 'insecure'] as const) {
         expect(toggle?.getAttribute('aria-checked')).toBe('true');
       }
       if (mode === 'insecure') {
-        expect(document.body.textContent).toContain('Update OpenChamber on Workshop to send files to it over this connection');
+        expect(document.body.textContent).toContain('Update Ling on Workshop to send files to it over this connection');
       }
       await act(async () => button('Use on Workshop')?.click());
       expect(writes).toEqual(mode === 'keep'
-        ? [{ method: 'PUT', path: `/api/openchamber/nodes/${machineId}/satellite`, body: { directory, files: ['.env'] } }]
-        : [{ method: 'POST', path: `/api/openchamber/nodes/${machineId}/projects/send`, body: { directory, files: mode === 'insecure' ? [] : ['.env'], target: existing ? { kind: 'existing', directory: remote } : { kind: 'clone' } } }]);
+        ? [{ method: 'PUT', path: `/api/ling/nodes/${machineId}/satellite`, body: { directory, files: ['.env'] } }]
+        : [{ method: 'POST', path: `/api/ling/nodes/${machineId}/projects/send`, body: { directory, files: mode === 'insecure' ? [] : ['.env'], target: existing ? { kind: 'existing', directory: remote } : { kind: 'clone' } } }]);
       expect(document.body.textContent).toContain('Ready on Workshop');
       if (existing) expect(document.body.textContent).toContain('Kept the file already on Workshop: .env');
     } finally {

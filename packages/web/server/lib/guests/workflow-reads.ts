@@ -4,9 +4,9 @@ import {
   GUEST_WORKFLOW_AGENTS_MAX, GUEST_WORKFLOW_DESCRIPTION_MAX, GUEST_WORKFLOW_NAME_MAX,
   GUEST_WORKFLOW_PHASES_MAX, GUEST_WORKFLOW_PHASE_TITLE_MAX, GUEST_WORKFLOW_RUNS_MAX,
   isGuestApproved, requestedGuestCapabilities, type GuestWorkflowRunsSnapshot,
-} from '@openchamber/sdk';
+} from '@ling/sdk';
 import { isUnderNodesRoot } from '../nodes/paths.js';
-import { asControlError, OpenChamberControlError } from '../openchamber-control/error.js';
+import { asControlError, LingControlError } from '../ling-control/error.js';
 import type { Application } from '../shared/http-contracts.js';
 import type { WorkflowServices } from '../workflows/services.js';
 import type { InstalledGuest } from './catalog.js';
@@ -51,7 +51,7 @@ const snapshotOf = (sessionId: string, runs: WorkflowSummary[], runsOffset: numb
   };
 };
 
-const refuse = (code: string, message: string, status: number) => new OpenChamberControlError(message, status, { code });
+const refuse = (code: string, message: string, status: number) => new LingControlError(message, status, { code });
 
 const requireLocal = (directory: string) => {
   if (isUnderNodesRoot(directory)) throw refuse('UNSUPPORTED', 'Extensions cannot read workflow runs on a paired machine.', 403);

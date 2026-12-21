@@ -5,7 +5,7 @@ import { useDeviceInfo } from '@/lib/device';
 import { useI18n } from '@/lib/i18n';
 import { getSettingsSaveState, subscribeToSettingsSaveState } from '@/lib/persistence';
 import { cn } from '@/lib/utils';
-import { SettingsScrollbarTopClearanceContext } from '@/components/sections/shared/settingsScrollbarClearance';
+import { SettingsLayoutContext } from '@/components/sections/shared/settingsLayoutContext';
 import {
   SETTINGS_DESCRIPTION_CLASS,
   SETTINGS_PAGE_TITLE_CLASS,
@@ -40,10 +40,11 @@ export const SettingsPageLayout: React.FC<SettingsPageLayoutProps> = ({
   onBlurCapture,
   fillHeight = false,
 }) => {
-  const scrollbarTopClearance = React.useContext(SettingsScrollbarTopClearanceContext);
+  const { fullPage, scrollbarTopClearance } = React.useContext(SettingsLayoutContext);
   const { isMobile } = useDeviceInfo();
   const hasHeader = title != null || description != null || headerEnd != null || showSaveStatus;
   const isPlainTitle = typeof title === 'string' || typeof title === 'number';
+  const titleClass = fullPage ? 'typography-settings-page-title text-foreground [--text-settings-page-title:1.5rem]' : SETTINGS_PAGE_TITLE_CLASS;
   const hasTitleChrome = titleLeading != null || titleAccessory != null;
 
   return (
@@ -54,14 +55,15 @@ export const SettingsPageLayout: React.FC<SettingsPageLayoutProps> = ({
     >
       <div
         className={cn(
-          'mx-auto max-w-[840px] space-y-0 px-6 py-6 @3xl:px-12 @3xl:py-8',
+          'mx-auto space-y-0 px-6 py-6 @3xl:px-12',
+          fullPage ? 'max-w-[864px] @3xl:pt-16 @3xl:pb-12' : 'max-w-[840px] @3xl:py-8',
           fillHeight && 'flex w-full flex-1 flex-col',
           '[&>section:first-of-type]:border-t-0 [&>section:first-of-type]:pt-0',
           className
         )}
         onBlurCapture={onBlurCapture}
       >
-        {namedBySidebar ? (
+        {namedBySidebar && !fullPage ? (
           <>
             {title != null ? <h1 data-settings-page-heading tabIndex={-1} className="sr-only">{title}</h1> : null}
             {headerEnd != null ? (
@@ -88,11 +90,11 @@ export const SettingsPageLayout: React.FC<SettingsPageLayoutProps> = ({
                   hasTitleChrome ? (
                     <div className="flex min-w-0 items-center gap-2">
                       {titleLeading}
-                      <h1 data-settings-page-heading tabIndex={-1} className={cn(SETTINGS_PAGE_TITLE_CLASS, 'min-w-0 truncate')}>{title}</h1>
+                      <h1 data-settings-page-heading tabIndex={-1} className={cn(titleClass, 'min-w-0 truncate')}>{title}</h1>
                       <span className="shrink-0">{titleAccessory}</span>
                     </div>
                   ) : (
-                    <h1 data-settings-page-heading tabIndex={-1} className={cn(SETTINGS_PAGE_TITLE_CLASS, isMobile && 'sr-only')}>{title}</h1>
+                    <h1 data-settings-page-heading tabIndex={-1} className={cn(titleClass, isMobile && 'sr-only')}>{title}</h1>
                   )
                 ) : (
                   title

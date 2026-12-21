@@ -228,7 +228,7 @@ describe('seedGlobalSessionStatusFromHost', () => {
 
   test('a session waiting on an extension does not count from the host\'s last turn start', async () => {
     applyExtensionWaits(1, 'settled-here', [{
-      waitId: 'timer-1', sessionID: 'settled-here', directory: '/repo', source: 'timer', extension: 'OpenChamber',
+      waitId: 'timer-1', sessionID: 'settled-here', directory: '/repo', source: 'timer', extension: 'Ling',
       title: 'Timer', label: null, args: { minutes: 30 }, startedAt: 1, status: 'waiting',
     }]);
     snapshot = {
@@ -271,12 +271,12 @@ describe('seedGlobalSessionStatusFromHost', () => {
   const withBootBridge = async (handOut: () => HostSessionStatusSnapshot | null, run: () => Promise<void>) => {
     const createdWindow = typeof window === 'undefined';
     if (createdWindow) Object.defineProperty(globalThis, 'window', { value: {}, configurable: true, writable: true });
-    window.__OPENCHAMBER_TAKE_BOOT_SESSION_STATUS__ = handOut;
+    window.__LING_TAKE_BOOT_SESSION_STATUS__ = handOut;
     try {
       await run();
     } finally {
       if (createdWindow) Reflect.deleteProperty(globalThis, 'window');
-      else Reflect.deleteProperty(window, '__OPENCHAMBER_TAKE_BOOT_SESSION_STATUS__');
+      else Reflect.deleteProperty(window, '__LING_TAKE_BOOT_SESSION_STATUS__');
     }
   };
   const bootSnapshot = (complete = true): HostSessionStatusSnapshot => ({
@@ -489,7 +489,7 @@ describe('seedGlobalSessionStatusFromHost', () => {
         spyOn(opencodeClient, 'listSessionsPage').mockResolvedValue({ sessions: [], cursor: {} }),
         spyOn(opencodeClient, 'getSessionUnscoped').mockImplementation(async (id) => {
           reads.push(id);
-          return { ...session(id, '/repo/worktree'), parentID: 'parent', metadata: { openchamber: { kind: 'workflow-agent', parentID: 'parent' } } };
+          return { ...session(id, '/repo/worktree'), parentID: 'parent', metadata: { ling: { kind: 'workflow-agent', parentID: 'parent' } } };
         }),
       ];
       restores = [
@@ -588,10 +588,10 @@ describe('seedGlobalSessionStatusFromHost', () => {
 
   const waitingPage = (id: string, sessionID = 'settled-here') => ({ id, sessionID, title: 'Services page binding' });
   const askPage = (id: string, sessionID = 'settled-here', directory = '/repo') => applyWaitingPageEvent({
-    type: 'openchamber.page-waiting', properties: { sessionID, directory, page: waitingPage(id, sessionID) },
+    type: 'ling.page-waiting', properties: { sessionID, directory, page: waitingPage(id, sessionID) },
   }, () => null);
   const settlePage = (id: string, sessionID = 'settled-here') => applyWaitingPageEvent({
-    type: 'openchamber.page-settled', properties: { sessionID, pageID: id },
+    type: 'ling.page-settled', properties: { sessionID, pageID: id },
   }, () => null);
   const pages = (sessionID = 'settled-here') => useGlobalBlockingRequestsStore.getState().bySession.get(sessionID)?.pages ?? [];
   const pending = (ids: string[]) => ({ permissions: [], forms: [], pages: ids.map(id => waitingPage(id)) });

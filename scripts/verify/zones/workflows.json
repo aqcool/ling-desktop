@@ -1,13 +1,13 @@
 {
   "zone": "workflows",
   "name": "Workflows",
-  "sources": ["packages/web/server/lib/workflows/runtime.ts", "packages/ui/src/components/sections/openchamber/OpenChamberToolsSettings.tsx", "packages/ui/src/components/chat/workflows/WorkflowRunCard.tsx", "packages/ui/src/components/chat/workflows/WorkflowsPanel.tsx", "packages/ui/src/components/layout/ContextPanel.tsx"],
+  "sources": ["packages/web/server/lib/workflows/runtime.ts", "packages/ui/src/components/sections/ling/LingToolsSettings.tsx", "packages/ui/src/components/chat/workflows/WorkflowRunCard.tsx", "packages/ui/src/components/chat/workflows/WorkflowsPanel.tsx", "packages/ui/src/components/layout/ContextPanel.tsx"],
   "features": [
     {
       "id": "approval",
       "name": "Approving a workflow run",
       "what": "A run the agent starts waits for Run workflow in the chat, unless the user lets runs start without approval; then it starts at once and Stop still ends it.",
-      "reach": "Settings > General > OpenChamber Tools: the Workflow tool switch and, under it, Start runs without my approval with the choices No, For leads and Always. The agent then starts a run from a chat message.",
+      "reach": "Settings > General > Ling Tools: the Workflow tool switch and, under it, Start runs without my approval with the choices No, For leads and Always. The agent then starts a run from a chat message.",
       "proof": "With No chosen the run's card says Waiting for you and offers Run workflow; with Always chosen the card says Running, has no Run workflow, and Stop ends the run.",
       "scenarios": [
         {

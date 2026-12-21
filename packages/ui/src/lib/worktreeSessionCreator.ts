@@ -7,7 +7,7 @@ import { useDirectoryStore } from '@/stores/useDirectoryStore';
 import { checkIsGitRepository, resolveGitPrimaryRoot, resolveGitRepositoryPrefix } from '@/lib/gitApi';
 import { generateBranchName } from '@/lib/git/branchNameGenerator';
 import { getRootBranch } from '@/lib/worktrees/worktreeStatus';
-import { getWorktreeSetupWaitEnabled } from '@/lib/openchamberConfig';
+import { getWorktreeSetupWaitEnabled } from '@/lib/lingConfig';
 import {
   resolveWorktreeSetupCommands,
   resolveWorktreeSetupCommandsOrCancel,
@@ -122,7 +122,7 @@ const initializeSessionForWorktree = (sessionId: string, startDirectory: string,
   kind?: 'pr' | 'standard';
 }) => {
   const sessionStore = useSessionUIStore.getState();
-  sessionStore.initializeNewOpenChamberSession(sessionId, useConfigStore.getState().agents);
+  sessionStore.initializeNewLingSession(sessionId, useConfigStore.getState().agents);
   sessionStore.setSessionDirectory(sessionId, startDirectory);
   sessionStore.setWorktreeMetadata(sessionId, metadata, startDirectory);
   useDirectoryStore.getState().setDirectory(startDirectory, { showOverlay: false });

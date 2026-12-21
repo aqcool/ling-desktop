@@ -18,7 +18,7 @@ the UI is on a different machine.
   components load the picture through the scoped `MarkdownMediaProvider`
   (`packages/ui/src/components/chat/markdown/`). The chat draws at most 12
   images per text part. No rendered-subtree rewriting is involved.
-- `POST /api/openchamber/sessions/:sessionId/markdown-image-grants` prepares the
+- `POST /api/ling/sessions/:sessionId/markdown-image-grants` prepares the
   local images of a message part in one request, with no count limit; the
   256 KB body limit bounds how many paths fit, enough for a page of several
   hundred images. The server fetches the assistant
@@ -28,9 +28,9 @@ the UI is on a different machine.
 - Authorization recognizes the same common inline and reference-style image
   destinations collected by the UI, including balanced parentheses, while
   excluding fenced and inline code.
-- The local images an `openchamber_render` page in the same message names are
+- The local images an `ling_render` page in the same message names are
   referenced too (`renderPageImageSources` in
-  `../openchamber-control/render-page.js`): the page's HTML is the call's
+  `../ling-control/render-page.js`): the page's HTML is the call's
   input, which OpenCode stores with the message. The chat reads the images as
   data URLs and puts them in the page
   (`packages/ui/src/components/chat/message/parts/renderPageImages.ts`). A
@@ -39,14 +39,14 @@ the UI is on a different machine.
   same page the chat draws (`renderedPage` in
   `packages/ui/src/lib/opencode/tools.ts`).
 - A completed OpenCode image generator's synthetic message authorizes only the exact absolute paths in its saved-image result. The number of paths must match the reported number saved. Markdown, page calls and other synthetic messages grant nothing through this branch.
-- The files a finished `openchamber_image` call saved are referenced too
+- The files a finished `ling_image` call saved are referenced too
   (`generatedImageSources`): the paths its stored result envelope names
-  (`generatedImagePaths` in `../openchamber-control/generate-image.js`). The
+  (`generatedImagePaths` in `../ling-control/generate-image.js`). The
   chat draws them in place of the call's row
   (`packages/ui/src/components/chat/message/parts/GeneratedImages.tsx`).
 - The screenshot a finished `browser.capture` call saved is referenced too
-  (`capturedScreenshotPaths` in `../openchamber-control/screenshots.js`), from
-  an `openchamber_web` call or from the `execute` script that made it behind
+  (`capturedScreenshotPaths` in `../ling-control/screenshots.js`), from
+  an `ling_web` call or from the `execute` script that made it behind
   Code Mode, whose stored result is the envelope as is or quoted once more.
   The chat draws it in the call's expanded row.
 - A request that names the page's tool call (`callId`) gets that page's images
@@ -77,7 +77,7 @@ the UI is on a different machine.
   storage layer. Missing files return per-source results, so only those images
   keep their label.
 
-The routes are OpenChamber-owned and must be registered before the generic
+The routes are ling-owned and must be registered before the generic
 OpenCode proxy. Web, Electron, hosted mobile, and Capacitor use the shared
 server implementation. VS Code does not call this route for workspace images;
 those use its local filesystem bridge. If called, the grant route returns an

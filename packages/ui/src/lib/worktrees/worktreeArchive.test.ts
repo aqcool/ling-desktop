@@ -78,7 +78,7 @@ const worktree: WorktreeMetadata = { path: '/repo-feature', branch: 'feature', p
 const restoredWorktree: WorktreeMetadata = { path: '/worktrees/notes', branch: 'notes', projectDirectory: '/repo', label: 'notes' };
 const archive: GitWorktreeArchive = {
   id: 'a1',
-  ref: 'refs/openchamber/archive/a1',
+  ref: 'refs/ling/archive/a1',
   commit: 'c1',
   head: 'h1',
   path: '/worktrees/notes',

@@ -2,7 +2,7 @@ import { EventEmitter } from 'node:events';
 
 import { describe, expect, it } from 'vitest';
 
-import { mergeMetadataPatch } from '../openchamber-sessions/session-metadata-store.js';
+import { mergeMetadataPatch } from '../ling-sessions/session-metadata-store.js';
 import { markHubRequest } from '../upstreams/own-origin.js';
 import { createTurnMessages } from './turn-messages.js';
 import {
@@ -32,13 +32,13 @@ describe('turn marks', () => {
     const metadata = carried(['msg_1', 'msg_2']);
     expect(viaOf(metadata, 'msg_1')).toEqual({ hub: HUB, messageId: 'msg_1', notified: null, turn: null });
     const many = carried(Array.from({ length: MAX_TURN_MARKS + 5 }, (_, index) => `msg_${index}`));
-    expect(Object.keys(many.openchamber.via)).toHaveLength(MAX_TURN_MARKS);
+    expect(Object.keys(many.ling.via)).toHaveLength(MAX_TURN_MARKS);
   });
 
   it('writes a delivery per turn, over a mark that still exists, never recreating a pruned one', () => {
     const machine = store(carried(['msg_1']));
     machine.update(deliverOnce('msg_gone', 'machine', 'turn_1'));
-    expect(machine.read().openchamber.via.msg_gone).toBeUndefined();
+    expect(machine.read().ling.via.msg_gone).toBeUndefined();
     machine.update(deliverOnce('msg_1', 'hub', 'turn_1'));
     machine.update(deliverOnce('msg_1', 'machine', 'turn_1'));
     expect(viaOf(machine.read(), 'msg_1')).toMatchObject({ notified: 'hub', turn: 'turn_1' });

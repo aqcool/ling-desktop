@@ -133,7 +133,7 @@ export function useFileEditorExtensions({ editor, fileComments, fileLanguage, mo
   }, [gitDirectory, selectedRelativePath]);
   React.useEffect(() => {
     applyGitBaseline(editorViewRef.current);
-  }, [applyGitBaseline, gitBaseline]);
+  }, [applyGitBaseline, gitBaseline, editorViewRef]);
 
   const pinPreviewOnEditRef = React.useRef<() => void>(() => {});
   pinPreviewOnEditRef.current = () => {
@@ -262,13 +262,13 @@ export function useFileEditorPanels({ editor, fileKinds, isMobile }: {
     const query = getSearchQuery(view.state);
     if (!query.caseSensitive && !query.regexp && !query.wholeWord) return;
     view.dispatch({ effects: setEditorSearchQuery.of(new SearchQuery({ search: query.search, replace: query.replace })) });
-  }, [isMobile, isSearchOpen]);
+  }, [isMobile, isSearchOpen, editorViewRef]);
 
   React.useEffect(() => {
     if (sourceEditorShown) return;
     setIsGoToLineOpen(false);
     setIsSymbolsOpen(false);
-  }, [sourceEditorShown]);
+  }, [sourceEditorShown, setIsGoToLineOpen, setIsSymbolsOpen]);
 
   return {  };
 }

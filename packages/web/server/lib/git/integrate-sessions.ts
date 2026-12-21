@@ -1,8 +1,8 @@
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { z } from 'zod';
-import type { SessionClient } from '../openchamber-sessions/opencode-client-contract.js';
-import { withSessionLocation } from '../openchamber-sessions/session-location-gate.js';
+import type { SessionClient } from '../ling-sessions/opencode-client-contract.js';
+import { withSessionLocation } from '../ling-sessions/session-location-gate.js';
 
 interface IntegrateSessionsDependencies {
   client(): SessionClient;

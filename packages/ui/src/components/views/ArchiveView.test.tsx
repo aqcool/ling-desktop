@@ -24,7 +24,7 @@ let expandedResponse: ((url: URL) => Response | Promise<Response>) | null = null
 const fetchSpy = spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
   const url = new URL(input instanceof Request ? input.url : String(input), 'http://localhost');
   const { pathname: path } = url;
-  if (path === '/api/openchamber/message-search/sessions') {
+  if (path === '/api/ling/message-search/sessions') {
     messageSearchRequests.push(url);
     if (messageSearchResponse) {
       const response = await messageSearchResponse(url);
@@ -32,7 +32,7 @@ const fetchSpy = spyOn(globalThis, 'fetch').mockImplementation(async (input) => 
     }
     return Response.json({ status: 'ok', hits: [], next: null, totals: { sessions: 0, byDirectory: {} }, index: { backfill: { state: 'done', total: 0, done: 0 }, sessions: 0, messages: 0, lifecycleComplete: true } });
   }
-  if (path === '/api/openchamber/message-search') {
+  if (path === '/api/ling/message-search') {
     expandedRequests.push(url);
     if (expandedResponse) return expandedResponse(url);
   }
@@ -40,7 +40,7 @@ const fetchSpy = spyOn(globalThis, 'fetch').mockImplementation(async (input) => 
   if (path === '/api/config/settings') return new Response(null, { status: 204 });
   if (path.endsWith('/fs/home')) return Response.json({ home: '/home/test' });
   if (path.endsWith('/fs/directory-stats')) return Response.json({ results: [{ path: '/gone/worktree', reason: 'not-found' }, { path: '/untrusted/clone', isDirectory: true }] });
-  if (path === '/api/openchamber/spaces/archives') return Response.json({ archives: spaceArchives });
+  if (path === '/api/ling/spaces/archives') return Response.json({ archives: spaceArchives });
   if (path.endsWith('/archives')) return Response.json({ archives: [] });
   if (path === '/api/config' || path === '/api/project') return Response.json([]);
   if (path.endsWith('/location')) return Response.json({ directory: '/workspace', project: { id: 'project', directory: '/workspace', canonical: '/workspace' } });
@@ -184,7 +184,7 @@ test('picking a group narrows a search to it, All archives releases it, and a ne
 
 test('typed flags are plain words, and nothing is read from or written to storage', async () => {
   const advance = searchClock();
-  browser.localStorage.setItem('openchamber.search.filters.v1.archive', 'project:/nowhere search:titles');
+  browser.localStorage.setItem('ling.search.filters.v1.archive', 'project:/nowhere search:titles');
   useUIStore.setState({ messageSearchEnabled: true });
   useGlobalSessionsStore.setState({
     archivedSessions: [session('ses_flag', 'Notes on in:active'), session('ses_plain', 'Plain chat')],
@@ -197,7 +197,7 @@ test('typed flags are plain words, and nothing is read from or written to storag
     return [key, browser.localStorage.getItem(key)];
   }).sort());
   const before = stored();
-  expect(before).toContain('openchamber.search.filters.v1.archive');
+  expect(before).toContain('ling.search.filters.v1.archive');
   await typeSearch('in:active');
   await advance(250);
   expect(browser.document.querySelector('input')?.value).toBe('in:active');
@@ -706,7 +706,7 @@ test('an archived chat in the chats root shows no project or folder, only its da
   await renderSearch();
   await act(async () => useGlobalSessionsStore.getState().applySnapshot(
     [],
-    [{ ...session('ses_chat', 'Chat result'), directory: '/home/test/.config/openchamber/chats/ses_chat' }],
+    [{ ...session('ses_chat', 'Chat result'), directory: '/home/test/.config/ling/chats/ses_chat' }],
     'ready',
   ));
   await typeSearch('chat result');

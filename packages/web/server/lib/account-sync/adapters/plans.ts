@@ -1,4 +1,4 @@
-import { diff3 } from '@openchamber/account-core';
+import { diff3 } from '@ling/account-core';
 import { z } from 'zod';
 
 import { PLAN_FILE_PATTERN, PROJECT_PLAN_TITLE_MAX_LENGTH, type StoredPlan } from '../../project-context/contracts.js';

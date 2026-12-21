@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-import { logicalKey, logicalKeyComponents } from '@openchamber/account-core';
+import { logicalKey, logicalKeyComponents } from '@ling/account-core';
 import { z } from 'zod';
 
 import { snapshotSshPrivateKey } from '../../git/credential-resolver.js';
@@ -61,7 +61,7 @@ export const createSshKeysAdapter = ({ home, dataDir, store }: {
       if (current && next.id !== current.id) return { result: { key: op.key, result: 'deferred', reason: 'SSH key already has a local credential ID' } };
       await fs.mkdir(root, { recursive: true, mode: 0o700 });
       if (!await fs.lstat(root).then((stat) => stat.isDirectory())) throw new Error('SSH directory is unavailable');
-      const file = path.join(root, `openchamber-${randomUUID()}`);
+      const file = path.join(root, `ling-${randomUUID()}`);
       const bytes = Buffer.from(next.privateKey, 'base64');
       if (bytes.toString('base64') !== next.privateKey) throw new Error('Invalid synced SSH key');
       const phraseId = next.passphrase === null ? null : `cred_${randomUUID().replaceAll('-', '')}`;

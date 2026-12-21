@@ -1,6 +1,6 @@
 import type { UpstreamKey } from '@/lib/locations/location';
 import { useNodesStore } from '@/lib/locations/nodes-store';
-import { subscribeOpenchamberEvents } from '@/lib/openchamberEvents';
+import { subscribeLingEvents } from '@/lib/lingEvents';
 import { getRuntimeKey } from '@/lib/runtime-switch';
 import { useSpacesStore } from '@/lib/spaces/spaces-store';
 import { applyMessageQueueUpdatedEvent, useMessageQueueStore } from '@/stores/messageQueueStore';
@@ -28,7 +28,7 @@ export const subscribeMessageQueueSync = (runtimeKey: string): (() => void) => {
   const unsubscribeNodes = useNodesStore.subscribe((state, previous) => {
     if (state.nodes !== previous.nodes) readNewOwners();
   });
-  const unsubscribeEvents = subscribeOpenchamberEvents((event) => {
+  const unsubscribeEvents = subscribeLingEvents((event) => {
     if (runtimeKey !== getRuntimeKey()) return;
     if (event.type === 'event-stream-ready') {
       void useMessageQueueStore.getState().resync().catch(() => undefined);
@@ -37,7 +37,7 @@ export const subscribeMessageQueueSync = (runtimeKey: string): (() => void) => {
       refreshOwner(`space:${event.spaceId}`);
     } else if (event.type === 'node-queue-stream') {
       refreshOwner(`node:${event.nodeId}`);
-    } else if (event.type === 'openchamber:message-queue.updated') {
+    } else if (event.type === 'ling:message-queue.updated') {
       applyMessageQueueUpdatedEvent(event, runtimeKey);
     }
   });

@@ -1,4 +1,5 @@
 import React from 'react';
+import { APP_UPDATES_ENABLED } from '@/lib/updateChannel';
 
 import { listenDesktopUpdateDownloaded } from '@/lib/desktop-auto-update';
 import { useUpdateStore } from '@/stores/useUpdateStore';
@@ -28,6 +29,7 @@ export function useUpdatePolling() {
   }, [markDownloaded]);
 
   React.useEffect(() => {
+    if (!APP_UPDATES_ENABLED) return;
     const initialDelayMs = 3000;
     const defaultIntervalMs = 60 * 60 * 1000;
     const minIntervalMs = 5 * 60 * 1000;

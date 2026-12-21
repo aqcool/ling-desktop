@@ -1,11 +1,11 @@
 import type { useI18n } from '@/lib/i18n';
 import type { ToolPart } from '@/lib/opencode/model';
-import { isExecuteTool, isOpenChamberTool, openChamberCallSummary } from '@/lib/opencode/tools';
+import { isExecuteTool, isLingTool, lingCallSummary } from '@/lib/opencode/tools';
 import { dispatchInput, scriptCalls, type ScriptCall } from '@/lib/opencode/script-calls';
 import { optionalText } from '@/lib/opencode/toolInputSchemas';
 import { toolContentShellEnvelope } from '@/lib/opencode/toolContentShells';
 import { useGlobalSessionsStore } from '@/stores/useGlobalSessionsStore';
-import { openChamberVerbKey, parseOpenChamberEnvelope } from '../openChamberToolEnvelope';
+import { lingVerbKey, parseLingEnvelope } from '../lingToolEnvelope';
 import { opencodeToolVerb } from '../opencodeToolResult';
 import { getToolDescription, toolDisplayName } from './toolDescriptions';
 
@@ -17,13 +17,13 @@ export function callFailed(call: ScriptCall) {
 
 export function callLabel(call: ScriptCall, part: ToolPart, directory: string, t: Translate) {
     const { tool, input, metadata } = call;
-    const info = openChamberCallSummary(tool, input);
+    const info = lingCallSummary(tool, input);
     const verb = opencodeToolVerb(tool);
     const sent = dispatchInput(call);
     const target = sent?.action === 'session.send' && sent.id
         ? useGlobalSessionsStore.getState().entityById.get(sent.id)?.title ?? sent.id : undefined;
     const action = info?.action;
-    const key = action && call.outcome === true && call.status === 'completed' ? openChamberVerbKey({ action }, input) : undefined;
+    const key = action && call.outcome === true && call.status === 'completed' ? lingVerbKey({ action }, input) : undefined;
     const state = { ...part.state, input, metadata };
     const detail = target ?? (info && sent ? undefined : info?.detail)
         ?? (!info && !isExecuteTool(tool) ? getToolDescription({ ...part, tool, state }, state, directory, t) : '');
@@ -39,9 +39,9 @@ export function scriptPresentation(part: ToolPart, directory: string, t: Transla
     const metadata = state.status === 'pending' ? undefined : state.metadata;
     const calls = scriptCalls(metadata);
     const single = calls.length === 1 ? calls[0] : undefined;
-    if (single && isOpenChamberTool(single.tool) && state.status === 'completed' && single.outcome === undefined) {
-        const report = toolContentShellEnvelope(part) ?? parseOpenChamberEnvelope(state.output);
-        if (report && report.action === openChamberCallSummary(single.tool, single.input)?.action) single.outcome = report.ok;
+    if (single && isLingTool(single.tool) && state.status === 'completed' && single.outcome === undefined) {
+        const report = toolContentShellEnvelope(part) ?? parseLingEnvelope(state.output);
+        if (report && report.action === lingCallSummary(single.tool, single.input)?.action) single.outcome = report.ok;
     }
     const label = single && callLabel(single, part, directory, t);
     let failed = 0;
@@ -53,8 +53,8 @@ export function scriptPresentation(part: ToolPart, directory: string, t: Transla
         else if (call.status === 'interrupted') stopped++;
         else if (call.status === 'running' && state.status === 'running') running++;
         if (single) continue;
-        const action = openChamberCallSummary(call.tool, call.input)?.action;
-        const key = action && call.outcome === true && call.status === 'completed' ? openChamberVerbKey({ action }, call.input) : undefined;
+        const action = lingCallSummary(call.tool, call.input)?.action;
+        const key = action && call.outcome === true && call.status === 'completed' ? lingVerbKey({ action }, call.input) : undefined;
         const verb = opencodeToolVerb(call.tool);
         const name = key ? t(key) : action ?? (verb && call.status === 'completed' ? t(verb.key) : verb?.tool ?? toolDisplayName(call.tool, t));
         counts.set(name, (counts.get(name) ?? 0) + 1);

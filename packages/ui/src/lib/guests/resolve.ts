@@ -1,4 +1,4 @@
-import type { AttachIssueRequest, ResolveRequest } from '@openchamber/sdk';
+import type { AttachIssueRequest, ResolveRequest } from '@ling/sdk';
 
 export type GuestResolveOutcome =
   | { ok: true; item: AttachIssueRequest | null }

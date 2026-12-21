@@ -5,8 +5,8 @@ import {
   type GuestNotifyRequest,
   type GuestNotifyResult,
   type HostRequestErrorCode,
-} from '@openchamber/sdk';
-import { guestNotifyResultSchema } from '@openchamber/sdk/schemas';
+} from '@ling/sdk';
+import { guestNotifyResultSchema } from '@ling/sdk/schemas';
 
 import { runtimeFetch } from '@/lib/runtime-fetch';
 import { guestMay, NOT_GRANTED_MESSAGE } from '@/lib/guests/capabilities';

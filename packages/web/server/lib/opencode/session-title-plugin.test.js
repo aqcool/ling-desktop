@@ -27,7 +27,7 @@ const modelCatalog = { list: async () => ({ location: { directory: '/repo' }, da
 
 /** Load the written plugin and register it against a fake plugin context. */
 const loadPlugin = async (sessionContext = async () => [], model = modelCatalog) => {
-  const instanceDir = await fs.mkdtemp(path.join(os.tmpdir(), 'openchamber-session-title-'));
+  const instanceDir = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-session-title-'));
   temporaryDirectories.push(instanceDir);
   const directory = await materializeSessionTitlePlugin({ fsPromises: fs, path, instanceDir });
   const { default: plugin } = await import(pathToFileURL(path.join(directory, 'index.js')).href);
@@ -65,7 +65,7 @@ describe('session title plugin', () => {
 
     const manifest = JSON.parse(await fs.readFile(path.join(directory, 'package.json'), 'utf8'));
     expect(manifest.exports).toEqual({ '.': './index.js' });
-    expect(plugin.id).toBe('openchamber-session-title');
+    expect(plugin.id).toBe('ling-session-title');
   });
 
   it('replaces the title agent prompt and leaves other agents alone', async () => {
@@ -115,13 +115,13 @@ describe('session title plugin', () => {
     await runTransform(agents);
 
     expect(agents.has('title')).toBe(false);
-    expect(agents.get('openchamber-private-review')).toMatchObject({ hidden: true, mode: 'primary' });
+    expect(agents.get('ling-private-review')).toMatchObject({ hidden: true, mode: 'primary' });
   });
   it('exposes only private read and submission tools and strips unrelated instructions from reviews', async () => {
     const { hooks } = await loadPlugin();
     const tools = { execute: {}, shell: {}, other_mcp: {}, review_read: {}, review_submit: {} };
     const draft = {
-      agent: 'openchamber-private-review', tools: { ...tools }, system: [{ text: 'project notes' }], options: {},
+      agent: 'ling-private-review', tools: { ...tools }, system: [{ text: 'project notes' }], options: {},
       messages: ['foreign', 'PRIVATE_REVIEW\nGoal'].map((text) => ({ role: 'user', content: [{ type: 'text', text }] })),
     };
     await hooks.get('context')(draft);
@@ -142,7 +142,7 @@ describe('session title plugin', () => {
       expect(Object.keys(ordinary.tools)).toEqual(['execute', 'shell']);
 
       const reviewing = {
-        agent: 'openchamber-private-review', tools: { ...tools }, system: [{ text: 'project notes' }], options: {},
+        agent: 'ling-private-review', tools: { ...tools }, system: [{ text: 'project notes' }], options: {},
         messages: [{ role: 'user', content: [{ type: 'text', text: 'PRIVATE_REVIEW\nGoal' }] }],
       };
       await hooks.get(hookName)(reviewing);
@@ -160,7 +160,7 @@ describe('session title plugin', () => {
   it('leaves the forced answer tool of a private-review generate request callable', async () => {
     const { hooks } = await loadPlugin();
     // OpenCode offers only `respond` here and requires the model to call it.
-    const draft = { agent: 'openchamber-private-review', tools: { respond: {} }, system: [], options: {}, messages: [] };
+    const draft = { agent: 'ling-private-review', tools: { respond: {} }, system: [], options: {}, messages: [] };
     await hooks.get('generate')(draft);
     expect(Object.keys(draft.tools)).toEqual(['respond']);
 

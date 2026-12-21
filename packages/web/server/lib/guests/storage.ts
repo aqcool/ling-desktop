@@ -2,8 +2,8 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
-import { GUEST_STORAGE_KEY_MAX, GUEST_STORAGE_KEYS_MAX, GUEST_STORAGE_TOTAL_BYTES, GUEST_STORAGE_VALUE_BYTES } from '@openchamber/sdk';
-import type { guestStorageRequestSchema } from '@openchamber/sdk/schemas';
+import { GUEST_STORAGE_KEY_MAX, GUEST_STORAGE_KEYS_MAX, GUEST_STORAGE_TOTAL_BYTES, GUEST_STORAGE_VALUE_BYTES } from '@ling/sdk';
+import type { guestStorageRequestSchema } from '@ling/sdk/schemas';
 import { hasErrorCode } from './input-guards.js';
 
 const stores = new Map<string, Promise<unknown>>();

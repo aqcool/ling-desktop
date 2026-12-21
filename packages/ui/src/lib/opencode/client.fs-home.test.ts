@@ -24,12 +24,12 @@ describe("home lookup across a runtime switch", () => {
     const fetch = spyOn(globalThis, "fetch").mockImplementation(async (input) => {
       const url = new URL(input instanceof Request ? input.url : input.toString())
       requested.push(`${url.origin}${url.pathname}`)
-      return Response.json({ home: "/Users/me", chatsRoot: "/Users/me/.config/openchamber/chats" })
+      return Response.json({ home: "/Users/me", chatsRoot: "/Users/me/.config/ling/chats" })
     })
     try {
       // What switchRuntimeEndpoint does before any endpoint-changed subscriber runs.
       configureRuntimeUrlResolver({ apiBaseUrl: "https://next-host.test" })
-      expect((await opencodeClient.getFilesystemHomeInfo()).chatsRoot).toBe("/Users/me/.config/openchamber/chats")
+      expect((await opencodeClient.getFilesystemHomeInfo()).chatsRoot).toBe("/Users/me/.config/ling/chats")
       expect(await opencodeClient.getFilesystemHome()).toBe("/Users/me")
       expect(requested).toEqual(["https://next-host.test/api/fs/home", "https://next-host.test/api/fs/home"])
     } finally {

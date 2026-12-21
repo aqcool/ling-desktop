@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { getRuntimeKey } from '@/lib/runtime-switch';
 import { getSafeStorage } from '@/stores/utils/safeStorage';
 
-const STORAGE_KEY = 'oc.browser.hiddenDevServerPorts.v1';
+const STORAGE_KEY = 'ling.browser.hiddenDevServerPorts.v1';
 const storedSchema = z.record(z.string(), z.array(z.number().int().positive()));
 type StoredHiddenPorts = z.infer<typeof storedSchema>;
 

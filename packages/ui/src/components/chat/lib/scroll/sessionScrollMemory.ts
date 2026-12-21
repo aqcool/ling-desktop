@@ -3,7 +3,7 @@ import { isElectronShell } from '@/lib/desktop';
 import { captureMessageViewportAnchor, type MessageViewportAnchor } from './messageViewportAnchor';
 
 const SESSION_SCROLL_MEMORY_LIMIT = 100;
-const STORAGE_KEY = 'openchamber:desktop-session-scroll.v1';
+const STORAGE_KEY = 'ling:desktop-session-scroll.v1';
 const positions = new Map<string, MessageViewportAnchor>();
 const savedPositions = z.array(z.tuple([
     z.string(),
@@ -11,7 +11,7 @@ const savedPositions = z.array(z.tuple([
 ])).max(SESSION_SCROLL_MEMORY_LIMIT);
 
 export function captureScrollOnStorageFlush(capture: () => void): () => void {
-    const event = 'openchamber:flush-persisted-state';
+    const event = 'ling:flush-persisted-state';
     window.addEventListener(event, capture);
     return () => window.removeEventListener(event, capture);
 }

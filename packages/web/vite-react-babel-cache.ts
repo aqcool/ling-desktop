@@ -6,7 +6,7 @@ import type { Plugin, PluginOption, SourceMapInput } from 'vite';
 import { z } from 'zod';
 
 const require = createRequire(import.meta.url);
-const ROOT_PLACEHOLDER = '@@openchamber-checkout-root@@';
+const ROOT_PLACEHOLDER = '@@ling-checkout-root@@';
 const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 
 const manifestSchema = z.object({ name: z.string().optional(), version: z.string().optional() });
@@ -121,7 +121,7 @@ export function cacheReactBabel(plugins: PluginOption[], { directory, root, setu
   transform.handler = cached;
 
   const enable: Plugin = {
-    name: 'openchamber:react-babel-cache',
+    name: 'ling:react-babel-cache',
     apply: 'serve',
     api,
     configResolved(config) {

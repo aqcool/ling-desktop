@@ -10,8 +10,8 @@ import {
   isGuestApproved,
   requestedGuestCapabilities,
   resolveWaitInterval,
-} from '@openchamber/sdk';
-import { waitArgsSchema, waitCheckResultSchema, waitStartResultSchema } from '@openchamber/sdk/schemas';
+} from '@ling/sdk';
+import { waitArgsSchema, waitCheckResultSchema, waitStartResultSchema } from '@ling/sdk/schemas';
 
 import { assertOpenCodeApiResponse } from '../opencode/prompt-response.js';
 import { unwrapOpenCodeResponse } from '../opencode/response-envelope.js';
@@ -27,7 +27,7 @@ import { createHubSubscription } from '../event-stream/hub-subscription.js';
 import type { ScriptAutomationRequest } from './script-wait.js';
 import type { PreparedWait } from './builtin-waits.js';
 import type { PublicWait } from './public-wait.js';
-import type { GuestWaitParam, WaitContribution } from '@openchamber/sdk';
+import type { GuestWaitParam, WaitContribution } from '@ling/sdk';
 import type { GuestRecord } from '../guests/contracts.js';
 import type { proxyGuestServiceRequest } from '../guests/service.js';
 import type { SessionActivityOptions } from '../opencode/session-activity.js';
@@ -106,7 +106,7 @@ export interface ExtensionWaitsOptions extends Pick<SessionActivityOptions, 'bui
   persistPath: string;
   dataDir: string;
   broadcastUiEvent?: ((event: {
-    type: 'openchamber:extension-waits.updated';
+    type: 'ling:extension-waits.updated';
     properties: ExtensionWaitsSnapshot & { sessionID: string };
   }) => void) | null;
   readArchiveState?: (sessionID: string) => Promise<'active' | 'archived' | 'unknown'>;
@@ -248,7 +248,7 @@ export function createExtensionWaitsRuntime({
   const broadcast = (sessionIDs: string[]) => {
     for (const sessionID of new Set(sessionIDs)) {
       broadcastUiEvent?.({
-        type: 'openchamber:extension-waits.updated',
+        type: 'ling:extension-waits.updated',
         properties: { revision, sessionID, waits: waitsOf(sessionID).map(toPublicWait) },
       });
     }

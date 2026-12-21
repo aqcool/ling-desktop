@@ -225,12 +225,12 @@ export async function readLiveForms<T>(read: () => Promise<FormRequest[]>, apply
   }
 }
 
-export const deferredAnswerMetadata = (formID: string): Metadata => ({ openchamber: { deferredAnswer: { formID } } })
+export const deferredAnswerMetadata = (formID: string): Metadata => ({ ling: { deferredAnswer: { formID } } })
 
-const deferredAnswerSchema = z.object({ openchamber: z.object({ deferredAnswer: z.object({ formID: z.string().min(1) }) }) })
+const deferredAnswerSchema = z.object({ ling: z.object({ deferredAnswer: z.object({ formID: z.string().min(1) }) }) })
 
 const deferredAnswerFormID = (message: Message): string | undefined =>
-  message.role === "user" ? deferredAnswerSchema.safeParse(message.metadata ?? {}).data?.openchamber.deferredAnswer.formID : undefined
+  message.role === "user" ? deferredAnswerSchema.safeParse(message.metadata ?? {}).data?.ling.deferredAnswer.formID : undefined
 
 export function noteDeferredAnswersLoaded(messages: Readonly<Record<string, readonly Message[] | undefined>>): void {
   const { seen, outcomes } = useRecoverableQuestionsStore.getState()

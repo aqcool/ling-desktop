@@ -182,7 +182,7 @@ test('a machine Retry that fails after the stream-ready read succeeded does not 
     expect(reads()).toBe('loading/failed/loading');
     const held = holdReads();
     await act(async () => { void retryMachineLaterPages('ses_1'); });
-    await act(async () => { sendToolEvent('openchamber:event-stream-ready'); await ticks(); });
+    await act(async () => { sendToolEvent('ling:event-stream-ready'); await ticks(); });
     expect(held).toHaveLength(2);
     await act(async () => { held[1](openPage(5)); await ticks(); });
     expect([reads(), shownPages()]).toEqual(['loading/loaded/loading', 'call_5']);
@@ -215,7 +215,7 @@ test('a first machine read that never answers fails after 15 seconds without a r
     await act(async () => { jest.advanceTimersByTime(1); await ticks(); });
     expect(reads()).toBe('loading/failed/loading');
     answer = () => openPage(5);
-    await act(async () => { sendToolEvent('openchamber:event-stream-ready'); await ticks(); });
+    await act(async () => { sendToolEvent('ling:event-stream-ready'); await ticks(); });
     expect([reads(), shownPages()]).toEqual(['loading/loaded/loading', 'call_5']);
   } finally {
     jest.useRealTimers();

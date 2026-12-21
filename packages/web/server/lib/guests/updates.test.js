@@ -39,7 +39,7 @@ const git = (cwd, args) => {
 };
 
 const manifest = (id, version, extra = {}) => JSON.stringify({
-  name: `@openchamber/${id}`,
+  name: `@ling/${id}`,
   version,
   openchamber: {
     apiVersion: 1,
@@ -88,7 +88,7 @@ const pushVersion = async (work, id, version, extra) => {
 };
 
 const installFrom = async (bare, persistPath, ref) => {
-  const installed = await installGuestFromGitSource(bare, persistPath, { openchamberVersion: '1.30.0', ref });
+  const installed = await installGuestFromGitSource(bare, persistPath, { lingVersion: '1.30.0', ref });
   if (!installed.ok) {
     throw new Error(`install failed: ${installed.code}`);
   }
@@ -119,7 +119,7 @@ const readInSecondHost = (persistPath, replacement = null) => {
         if (basename(target) === replacement.parked) throw Object.assign(new Error('busy'), { code: 'EPERM' });
         return rm(target, options);
       };
-      const result = await installGuestFromGitSource(replacement.bare, persistPath, { openchamberVersion: '1.30.0', replace: true });
+      const result = await installGuestFromGitSource(replacement.bare, persistPath, { lingVersion: '1.30.0', replace: true });
       console.log(JSON.stringify({ ids, result }));
     } else {
       const plugins = await createGuestAgentContext({ persistPath, instructions: { forDirectory: async () => [] } }).pluginDirectories();
@@ -387,10 +387,10 @@ describe.skipIf(process.platform === 'win32')('checkGuestUpdate disk use', () =>
       // Something else that only shares the prefix stays.
       const departed = spawnSync(process.execPath, ['-e', 'process.exit(0)']);
       expect(departed.status).toBe(0);
-      const abandoned = path.join(tmp, `openchamber-update-check-${departed.pid}-Ab12Cd`);
-      const active = path.join(tmp, `openchamber-update-check-${process.pid}-Xy34Zz`);
-      const legacy = path.join(tmp, 'openchamber-update-check-Ab12Cd');
-      const unrelated = path.join(tmp, 'openchamber-update-check-notes.txt');
+      const abandoned = path.join(tmp, `ling-update-check-${departed.pid}-Ab12Cd`);
+      const active = path.join(tmp, `ling-update-check-${process.pid}-Xy34Zz`);
+      const legacy = path.join(tmp, 'ling-update-check-Ab12Cd');
+      const unrelated = path.join(tmp, 'ling-update-check-notes.txt');
       await fs.mkdir(abandoned);
       await fs.mkdir(active);
       await fs.mkdir(legacy);
@@ -548,7 +548,7 @@ describe('updateGuest', () => {
         }
         return rename(from, to);
       };
-      const updated = updateGuest({ guest, origin: guest.gitOrigin, persistPath, openchamberVersion: '1.30.0' });
+      const updated = updateGuest({ guest, origin: guest.gitOrigin, persistPath, lingVersion: '1.30.0' });
       operations.push(updated);
       await Promise.race([gap.promise, updated.then(() => { throw new Error('Update did not reach the checkout swap'); })]);
       invalidateGuestCatalog(persistPath);
@@ -599,7 +599,7 @@ describe('updateGuest', () => {
         }
         return rename(from, to);
       };
-      const updated = updateGuest({ guest, origin: guest.gitOrigin, persistPath, openchamberVersion: '1.30.0' });
+      const updated = updateGuest({ guest, origin: guest.gitOrigin, persistPath, lingVersion: '1.30.0' });
       operations.push(updated);
       await Promise.race([gap.promise, updated.then(() => { throw new Error('Update did not reach the checkout swap'); })]);
       invalidateGuestCatalog(persistPath);
@@ -658,11 +658,11 @@ describe('updateGuest', () => {
           if (to === guest.packageRoot) throw busy();
           return rename(from, to);
         };
-        expect(await updateGuest({ guest, origin: guest.gitOrigin, persistPath, openchamberVersion: '1.30.0' })).toEqual({ ok: false, code: 'swap-failed' });
+        expect(await updateGuest({ guest, origin: guest.gitOrigin, persistPath, lingVersion: '1.30.0' })).toEqual({ ok: false, code: 'swap-failed' });
         Object.defineProperty(process, 'platform', platform);
         expect(await listInstalledGuests({ persistPath })).toEqual([]);
         expect((await uninstallGuest(id, persistPath)).ok).toBe(false);
-        const reinstall = () => installGuestFromGitSource(bare, persistPath, { openchamberVersion: '1.30.0', replace: true });
+        const reinstall = () => installGuestFromGitSource(bare, persistPath, { lingVersion: '1.30.0', replace: true });
         if (action === 'reinstall') {
           expect(await reinstall()).toEqual({ ok: false, code: 'not-found' });
         }
@@ -673,7 +673,7 @@ describe('updateGuest', () => {
         expect(configured).toEqual([]);
         const refreshed = Promise.withResolvers();
         registerGuestRoutes(express(), {
-          openchamberDataDir: path.dirname(persistPath),
+          lingDataDir: path.dirname(persistPath),
           resolveGitBinaryForSpawn: () => 'git',
           onGuestActivated: async () => {
             configured = await context.pluginDirectories();
@@ -748,7 +748,7 @@ describe('updateGuest', () => {
         expect(await fs.readFile(path.join(guest.packageRoot, 'plugin', 'lib', 'helper.js'), 'utf8')).toBe('export {}');
         expect(await readExtensionStore(persistPath)).toEqual(store);
         expect(await fs.readFile(data, 'utf8')).toBe('kept');
-        expect(await updateGuest({ guest: restored, origin: guest.gitOrigin, persistPath, openchamberVersion: '1.30.0' })).toEqual({ ok: true, id });
+        expect(await updateGuest({ guest: restored, origin: guest.gitOrigin, persistPath, lingVersion: '1.30.0' })).toEqual({ ok: true, id });
       } finally {
         Object.defineProperty(process, 'platform', platform);
         fs.rename = rename;
@@ -800,7 +800,7 @@ describe('updateGuest', () => {
         if (to === guest.packageRoot) throw Object.assign(new Error('busy'), { code: 'EPERM' });
         return rename(from, to);
       };
-      expect(await updateGuest({ guest, origin: guest.gitOrigin, persistPath, openchamberVersion: '1.30.0' })).toEqual({ ok: false, code: 'swap-failed' });
+      expect(await updateGuest({ guest, origin: guest.gitOrigin, persistPath, lingVersion: '1.30.0' })).toEqual({ ok: false, code: 'swap-failed' });
       fs.rename = rename;
       await writeGuest(guest.packageRoot, id, '3.0.0');
       invalidateGuestCatalog(persistPath);
@@ -834,7 +834,7 @@ describe('updateGuest', () => {
           return rm(target, options);
         };
         const running = operation === 'update'
-          ? updateGuest({ guest, origin: guest.gitOrigin, persistPath, openchamberVersion: '1.30.0' })
+          ? updateGuest({ guest, origin: guest.gitOrigin, persistPath, lingVersion: '1.30.0' })
           : uninstallGuest(id, persistPath);
         operations.push(running);
         await cleaning.promise;
@@ -857,7 +857,7 @@ describe('updateGuest', () => {
     const rm = fs.rm;
     const update = async () => {
       const guest = await loadGuest(id, persistPath);
-      return updateGuest({ guest, origin: guest.gitOrigin, persistPath, openchamberVersion: '1.30.0' });
+      return updateGuest({ guest, origin: guest.gitOrigin, persistPath, lingVersion: '1.30.0' });
     };
     try {
       const { work, bare } = await setupRemote(dir, id);
@@ -894,7 +894,7 @@ describe('updateGuest', () => {
         if (String(target).endsWith('.checkouts.lock')) throw Object.assign(new Error('busy'), { code: 'EPERM' });
         return unlink(target);
       };
-      expect(await updateGuest({ guest, origin: guest.gitOrigin, persistPath, openchamberVersion: '1.30.0' })).toEqual({ ok: true, id });
+      expect(await updateGuest({ guest, origin: guest.gitOrigin, persistPath, lingVersion: '1.30.0' })).toEqual({ ok: true, id });
       fs.unlink = unlink;
       await fs.access(`${persistPath}.checkouts.lock`);
       expect(readInSecondHost(persistPath)).toEqual({ ids: [id], plugins: [] });
@@ -929,7 +929,7 @@ exec "$@"
       process.env.GIT_CONFIG_GLOBAL = config;
       checking = checkAllGuestUpdates({ persistPath, force: true });
       while (!await fs.access(started).then(() => true, () => false)) await delay(10);
-      expect(await updateGuest({ guest, origin: guest.gitOrigin, persistPath, openchamberVersion: '1.30.0' })).toEqual({ ok: true, id });
+      expect(await updateGuest({ guest, origin: guest.gitOrigin, persistPath, lingVersion: '1.30.0' })).toEqual({ ok: true, id });
       expect(readInSecondHost(persistPath)).toEqual({ ids: [id], plugins: [] });
       await pushVersion(work, id, '1.2.0');
       expect(await checkAllGuestUpdates({ persistPath, force: true })).toEqual({ [id]: { version: '1.2.0' } });
@@ -971,7 +971,7 @@ exec "$@"
       });
       await once(watcher.stdout, 'data', { signal: AbortSignal.timeout(5_000) });
       await pushVersion(work, id, '1.2.0', { opencodePlugin: 'plugin' });
-      const options = { guest: before, origin: before.gitOrigin, persistPath, openchamberVersion: '1.30.0' };
+      const options = { guest: before, origin: before.gitOrigin, persistPath, lingVersion: '1.30.0' };
       expect(await updateGuest(options)).toEqual({ ok: true, id });
       const after = await loadGuest(id, persistPath);
       expect(after.version).toBe('1.2.0');
@@ -1018,7 +1018,7 @@ exec "$@"
     await checkAllGuestUpdates({ persistPath, force: true });
     expect(getCachedGuestUpdate(persistPath, { id: 'upd-swap', version: '1.0.0' })).toEqual({ version: '1.1.0' });
 
-    const updated = await updateGuest({ guest: before, origin: before.gitOrigin, persistPath, openchamberVersion: '1.30.0' });
+    const updated = await updateGuest({ guest: before, origin: before.gitOrigin, persistPath, lingVersion: '1.30.0' });
     expect(updated).toEqual({ ok: true, id: 'upd-swap' });
 
     const after = await loadGuest('upd-swap', persistPath);
@@ -1045,7 +1045,7 @@ exec "$@"
     const guest = await loadGuest('upd-floor', persistPath);
 
     await fs.writeFile(path.join(work, 'package.json'), JSON.stringify({
-      name: '@openchamber/upd-floor',
+      name: '@ling/upd-floor',
       version: '1.1.0',
       openchamber: {
         apiVersion: 1,
@@ -1062,7 +1062,7 @@ exec "$@"
     expect(await checkGuestUpdate({ guest, origin: guest.gitOrigin, persistPath })).toEqual({ available: false, error: 'invalid-manifest' });
     expect(await checkAllGuestUpdates({ persistPath, force: true })).toEqual({});
 
-    expect(await updateGuest({ guest, origin: guest.gitOrigin, persistPath, openchamberVersion: '1.30.0' })).toEqual({
+    expect(await updateGuest({ guest, origin: guest.gitOrigin, persistPath, lingVersion: '1.30.0' })).toEqual({
       ok: false,
       code: 'host-too-old',
       required: '9.9.9',
@@ -1088,7 +1088,7 @@ exec "$@"
 
     // Remote now needs a host this build does not have.
     await fs.writeFile(path.join(work, 'package.json'), JSON.stringify({
-      name: '@openchamber/upd-keep',
+      name: '@ling/upd-keep',
       version: '1.1.0',
       openchamber: {
         apiVersion: 1,
@@ -1098,7 +1098,7 @@ exec "$@"
     }));
     commit(work, 'needs newer host');
     git(work, ['push', '-q', 'origin', 'HEAD']);
-    expect(await updateGuest({ guest, origin: guest.gitOrigin, persistPath, openchamberVersion: '1.30.0' })).toEqual({
+    expect(await updateGuest({ guest, origin: guest.gitOrigin, persistPath, lingVersion: '1.30.0' })).toEqual({
       ok: false,
       code: 'host-too-old',
       required: '9.9.9',
@@ -1111,7 +1111,7 @@ exec "$@"
     await fs.writeFile(path.join(work, 'panel', 'index.html'), '<script src="./main.js"></script>');
     commit(work, 'unbuilt');
     git(work, ['push', '-q', 'origin', 'HEAD']);
-    expect(await updateGuest({ guest, origin: guest.gitOrigin, persistPath, openchamberVersion: '1.30.0' })).toEqual({
+    expect(await updateGuest({ guest, origin: guest.gitOrigin, persistPath, lingVersion: '1.30.0' })).toEqual({
       ok: false,
       code: 'missing-build',
     });
@@ -1122,7 +1122,7 @@ exec "$@"
     await fs.writeFile(path.join(work, 'panel', 'index.html'), '<html></html>');
     commit(work, 'renamed');
     git(work, ['push', '-q', 'origin', 'HEAD']);
-    expect(await updateGuest({ guest, origin: guest.gitOrigin, persistPath, openchamberVersion: '1.30.0' })).toEqual({
+    expect(await updateGuest({ guest, origin: guest.gitOrigin, persistPath, lingVersion: '1.30.0' })).toEqual({
       ok: false,
       code: 'invalid-manifest',
     });
@@ -1130,7 +1130,7 @@ exec "$@"
 
     // Remote is gone.
     await fs.rm(bare, { recursive: true, force: true });
-    expect(await updateGuest({ guest, origin: guest.gitOrigin, persistPath, openchamberVersion: '1.30.0' })).toEqual({
+    expect(await updateGuest({ guest, origin: guest.gitOrigin, persistPath, lingVersion: '1.30.0' })).toEqual({
       ok: false,
       code: 'clone-failed',
     });

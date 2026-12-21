@@ -15,8 +15,8 @@ import {
   type NotificationsProviderMethod,
 } from '../src/service-providers';
 
-// Runs the checked-in service bundle the way OpenChamber does: a loopback
-// port and bearer, a callback listener that plays OpenChamber's outbound proxy
+// Runs the checked-in service bundle the way Ling does: a loopback
+// port and bearer, a callback listener that plays Ling's outbound proxy
 // (handle → receiver origin and token), and the example's receiver behind it.
 
 const serviceEntry = fileURLToPath(new URL('../examples/notification-webhook/service/main.js', import.meta.url));
@@ -70,7 +70,7 @@ afterAll(async () => {
 });
 
 let requests = 0;
-/** One forwarded call with a fresh handle, the way OpenChamber mints one per call. */
+/** One forwarded call with a fresh handle, the way Ling mints one per call. */
 const call = async (method: NotificationsProviderMethod, { token, account = null, input = {} }: { token: string | null; account?: { id: string; login: string | null } | null; input?: unknown }) => {
   const handle = randomBytes(16).toString('base64url');
   handles.set(handle, { origin: receiver.origin, token });
@@ -96,7 +96,7 @@ describe('webhook notifier example', () => {
     expect(refused).toMatchObject({ ok: false, error: { status: 401 } });
   });
 
-  test('delivers a notification to the receiver as the account, with the token OpenChamber added', async () => {
+  test('delivers a notification to the receiver as the account, with the token Ling added', async () => {
     const notification: GuestNotification = {
       kind: 'ready', title: 'Agent response is ready', body: 'Fix the parser: Done.', tag: 'ready-ses_1', at: 1_700_000_000_000,
       sessionId: 'ses_1', sessionName: 'Fix the parser', directory: '/repo', url: '/?session=ses_1',
@@ -118,7 +118,7 @@ describe('webhook notifier example', () => {
     expect(anonymous.status).toBe(401);
   });
 
-  // OpenChamber validates the error message against the 2,000-character cap in
+  // Ling validates the error message against the 2,000-character cap in
   // the provider schema and turns a longer one into "not a notifications
   // answer", losing the real failure. The service has to bound it itself.
   test('bounds a long relayed error to the message the schema accepts', async () => {
@@ -137,7 +137,7 @@ describe('webhook notifier example', () => {
       const answer = schemas.envelope.parse(await response.json());
       expect(answer).toMatchObject({ ok: false });
       // The relayed wording is kept, only its length is bounded.
-      expect(answer.ok === false && answer.error.message.startsWith('OpenChamber refused the request:')).toBe(true);
+      expect(answer.ok === false && answer.error.message.startsWith('Ling refused the request:')).toBe(true);
       expect(answer.ok === false && answer.error.message).toHaveLength(NOTIFICATIONS_PROVIDER_ERROR_MESSAGE_MAX);
     } finally {
       handles.delete(handle);

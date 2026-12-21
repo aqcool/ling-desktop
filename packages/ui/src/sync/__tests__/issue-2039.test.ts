@@ -351,7 +351,7 @@ mock.module("../session-actions", () => ({
     }
     const { useSessionUIStore: store } = await import("../session-ui-store")
     store.getState().setCurrentSession(session.id, sessionDirectory, { transition: selectionTransition })
-    store.getState().markSessionAsOpenChamberCreated(session.id)
+    store.getState().markSessionAsLingCreated(session.id)
     return session
   }),
   forkAfterMessage: mock(async () => undefined),
@@ -386,7 +386,7 @@ mock.module("@/lib/git/branchNameGenerator", () => ({
   generatedBranchPrefix: (name: string) => (name === "generated-branch" ? "" : null),
 }))
 
-mock.module("@/lib/openchamberConfig", () => ({
+mock.module("@/lib/lingConfig", () => ({
   getWorktreeCreateCommand: async () => "",
   getWorktreeSetupCommands: async () => [],
   getWorktreeSetupWaitEnabled: async () => false,
@@ -713,7 +713,7 @@ describe("issue 2039 draft auto-accept", () => {
     activationPending = new Promise<void>((resolve) => { finish = resolve })
     projectsState.projects = [{ id: 'project-1', path: '/repo', defaultAgent: 'project-agent' }]
     useSessionUIStore.getState().openNewSessionDraft({ target: 'project', selectedProjectId: 'project-1', directoryOverride: '/repo' })
-    useSessionUIStore.getState().setNewSessionDraftTarget({ projectId: 'openchamber:chats' })
+    useSessionUIStore.getState().setNewSessionDraftTarget({ projectId: 'ling:chats' })
     const appliedBeforeClose = applyDefaultModelAgentSelectionCalls.length
     useSessionUIStore.getState().closeNewSessionDraft()
     finish()
@@ -725,7 +725,7 @@ describe("issue 2039 draft auto-accept", () => {
     useSessionUIStore.getState().openNewSessionDraft()
     await new Promise((resolve) => setTimeout(resolve, 0))
 
-    expect(activateDirectoryCalls).toEqual(["/home/test/.config/openchamber/chats"])
+    expect(activateDirectoryCalls).toEqual(["/home/test/.config/ling/chats"])
     expect(applyDefaultModelAgentSelectionCalls.length).toBeGreaterThan(0)
     expect(applyDefaultModelAgentSelectionCalls.at(-1)).toBeUndefined()
   })
@@ -805,7 +805,7 @@ describe("issue 2039 draft auto-accept", () => {
     await materializeOpenDraftSession({ providerID: "provider", modelID: "model" })
 
     expect(createSessionCalls[0]?.metadata).toEqual({
-      openchamber: {
+      ling: {
         project_context_pins: { notes: ["note-a"], plans: ["plan-a"] },
       },
     })

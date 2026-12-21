@@ -27,18 +27,18 @@ Ogni azione gira in un terminale nella cartella della sessione, cioè il worktre
 
 ## Aprire automaticamente un server di sviluppo
 
-Attiva **Apri l'URL che stampa** per un'azione che avvia un server. OpenChamber cerca un indirizzo locale nell'output e propone di aprirlo: vedi [Anteprima e server di sviluppo](/it/preview/). Sul desktop puoi anche farlo passare da un port forward SSH.
+Attiva **Apri l'URL che stampa** per un'azione che avvia un server. ling cerca un indirizzo locale nell'output e propone di aprirlo: vedi [Anteprima e server di sviluppo](/it/preview/). Sul desktop puoi anche farlo passare da un port forward SSH.
 
-Se il server ha un indirizzo fisso, inseriscilo nel campo URL dell'azione. `{worktree}` e `{branch}` vengono sostituiti con il checkout in cui gira l'azione, così una sola azione funziona in ogni worktree. Con [portless](https://github.com/vercel-labs/portless), `https://{worktree}.myapp.localhost` apre `https://auth.myapp.localhost` in un worktree su `feature/auth` e `https://myapp.localhost` nel checkout principale. Potresti non aver bisogno del campo: quando portless stampa il suo indirizzo, OpenChamber apre quello invece della porta che c'è dietro. Su un desktop collegato a un'istanza remota apre invece la porta, perché solo le porte di loopback passano nel tunnel verso la macchina remota.
+Se il server ha un indirizzo fisso, inseriscilo nel campo URL dell'azione. `{worktree}` e `{branch}` vengono sostituiti con il checkout in cui gira l'azione, così una sola azione funziona in ogni worktree. Con [portless](https://github.com/vercel-labs/portless), `https://{worktree}.myapp.localhost` apre `https://auth.myapp.localhost` in un worktree su `feature/auth` e `https://myapp.localhost` nel checkout principale. Potresti non aver bisogno del campo: quando portless stampa il suo indirizzo, ling apre quello invece della porta che c'è dietro. Su un desktop collegato a un'istanza remota apre invece la porta, perché solo le porte di loopback passano nel tunnel verso la macchina remota.
 
 ## Lasciare che l'agente esegua le azioni
 
-Anche un agente può eseguire le azioni del progetto, così avvia il tuo server di sviluppo con il comando che hai salvato. Attiva **Azioni del progetto** in **Impostazioni → Generali → Strumenti di OpenChamber**; di default è disattivato. A quel punto le sessioni in un progetto che ha delle azioni ne vengono informate.
+Anche un agente può eseguire le azioni del progetto, così avvia il tuo server di sviluppo con il comando che hai salvato. Attiva **Azioni del progetto** in **Impostazioni → Generali → Strumenti di ling**; di default è disattivato. A quel punto le sessioni in un progetto che ha delle azioni ne vengono informate.
 
-L'agente elenca le azioni per questo computer, ne esegue una nella stessa cartella in cui la eseguiresti tu, legge cosa ha stampato e la ferma. La sua esecuzione compare nel menu delle azioni con l'etichetta **dall'agente**, così non ne avvii una seconda copia. Se l'azione la stai già eseguendo tu, l'agente usa la tua esecuzione e non può fermarla. Le esecuzioni dell'agente si fermano quando la sua sessione viene archiviata o quando OpenChamber si chiude. Le sessioni in uno spazio isolato non ricevono lo strumento.
+L'agente elenca le azioni per questo computer, ne esegue una nella stessa cartella in cui la eseguiresti tu, legge cosa ha stampato e la ferma. La sua esecuzione compare nel menu delle azioni con l'etichetta **dall'agente**, così non ne avvii una seconda copia. Se l'azione la stai già eseguendo tu, l'agente usa la tua esecuzione e non può fermarla. Le esecuzioni dell'agente si fermano quando la sua sessione viene archiviata o quando ling si chiude. Le sessioni in uno spazio isolato non ricevono lo strumento.
 
 ## Correlati
 
 - [Configurazione del repository](/it/repository-config/) — tieni azioni e comandi di setup nel repository per tutto il team
 
-- [Anteprima e server di sviluppo](/it/preview/) — apri un server di sviluppo in esecuzione dentro OpenChamber
+- [Anteprima e server di sviluppo](/it/preview/) — apri un server di sviluppo in esecuzione dentro ling

@@ -79,7 +79,7 @@ describe('project icon routes', () => {
       fsPromises,
       path,
       crypto,
-      openchamberDataDir: '/tmp/openchamber-test',
+      lingDataDir: '/tmp/ling-test',
       sanitizeProjects: (projects) => projects,
       readSettingsFromDiskMigrated: async () => ({
         projects: [{
@@ -122,7 +122,7 @@ describe('project icon routes', () => {
       fsPromises,
       path,
       crypto,
-      openchamberDataDir: '/tmp/openchamber-test',
+      lingDataDir: '/tmp/ling-test',
       sanitizeProjects: (projects) => projects,
       readSettingsFromDiskMigrated: async () => ({
         projects: [{ id: 'proj-1', path: 'C:\\repo' }],
@@ -167,7 +167,7 @@ describe('project icon routes', () => {
       },
       path,
       crypto,
-      openchamberDataDir: '/tmp/openchamber-test',
+      lingDataDir: '/tmp/ling-test',
       sanitizeProjects: (projects) => projects,
       readSettingsFromDiskMigrated: async () => saved,
       persistResolvedSettings: async (resolveChanges) => {
@@ -211,7 +211,7 @@ describe('project icon routes', () => {
       },
       path,
       crypto,
-      openchamberDataDir: '/tmp/openchamber-test',
+      lingDataDir: '/tmp/ling-test',
       sanitizeProjects: (projects) => projects,
       readSettingsFromDiskMigrated: async () => saved,
       persistResolvedSettings,
@@ -251,7 +251,7 @@ describe('project icon routes', () => {
       fsPromises,
       path,
       crypto,
-      openchamberDataDir: '/tmp/openchamber-test',
+      lingDataDir: '/tmp/ling-test',
       sanitizeProjects: (projects) => projects,
       readSettingsFromDiskMigrated: async () => ({
         projects: [{ id: 'proj-1', path: '/repo' }],
@@ -316,7 +316,7 @@ describe('project icon routes', () => {
       fsPromises,
       path,
       crypto,
-      openchamberDataDir: '/tmp/openchamber-test',
+      lingDataDir: '/tmp/ling-test',
       sanitizeProjects: (projects) => projects,
       readSettingsFromDiskMigrated: async () => ({
         projects: [{ id: 'proj-1', path: '/repo' }],

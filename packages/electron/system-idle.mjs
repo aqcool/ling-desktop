@@ -16,18 +16,18 @@ export const attachSystemIdleMonitor = ({ powerMonitor, emitToAllWindows, onSusp
   if (!(powerMonitor?.on instanceof Function)) return;
 
   powerMonitor.on('suspend', () => {
-    emitToAllWindows('openchamber:system-idle-state', { state: 'locked', active: false, reason: 'suspend' });
+    emitToAllWindows('ling:system-idle-state', { state: 'locked', active: false, reason: 'suspend' });
     onSuspend?.();
   });
   powerMonitor.on('resume', () => {
-    emitToAllWindows('openchamber:system-resume', { timestamp: Date.now() });
-    emitToAllWindows('openchamber:system-idle-state', { ...readSystemIdleState(powerMonitor), reason: 'resume' });
+    emitToAllWindows('ling:system-resume', { timestamp: Date.now() });
+    emitToAllWindows('ling:system-idle-state', { ...readSystemIdleState(powerMonitor), reason: 'resume' });
     onResume?.();
   });
   powerMonitor.on('lock-screen', () => {
-    emitToAllWindows('openchamber:system-idle-state', { state: 'locked', active: false, reason: 'lock-screen' });
+    emitToAllWindows('ling:system-idle-state', { state: 'locked', active: false, reason: 'lock-screen' });
   });
   powerMonitor.on('unlock-screen', () => {
-    emitToAllWindows('openchamber:system-idle-state', { state: 'active', active: true, reason: 'unlock-screen' });
+    emitToAllWindows('ling:system-idle-state', { state: 'active', active: true, reason: 'unlock-screen' });
   });
 };

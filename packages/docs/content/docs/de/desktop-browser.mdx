@@ -19,7 +19,7 @@ Die Adressleiste merkt sich Seiten, die du in diesem Projekt geöffnet hast, und
 
 Daneben liegt **Neu laden**, dazu **Ohne Cache neu laden** für den Fall, dass eine Änderung partout nicht erscheint, sowie eine Zoomsteuerung, die nur die Seite skaliert.
 
-**Cookies löschen** und **Cache löschen** gelten allein für dieses Panel. Deine OpenChamber-Sitzung und andere Fenster bleiben unberührt.
+**Cookies löschen** und **Cache löschen** gelten allein für dieses Panel. Deine ling-Sitzung und andere Fenster bleiben unberührt.
 
 ## Eine Seite annotieren
 
@@ -33,7 +33,7 @@ Schreib dein Anliegen in das Feld neben deiner Markierung und drücke **Anhänge
 
 Die Seite selbst wird nie verändert — Annotieren markiert nur, was da ist. `Esc` bricht ab und schließt die Leiste.
 
-Mit eingeschaltetem Diktat (**Einstellungen → OpenChamber → Sprache**) hat das Feld einen Mikrofon-Knopf: sprechen, das Häkchen drücken, und deine Worte landen an der Cursorposition. Das Tastenkürzel fürs Diktat funktioniert dort ebenfalls, wenn es wie das voreingestellte eine einzelne Tastenkombination ist, die auf einen Buchstaben oder eine Ziffer endet. `Esc` während einer Aufnahme beendet nur die Aufnahme, Enter schließt sie ab und hängt dann an.
+Mit eingeschaltetem Diktat (**Einstellungen → ling → Sprache**) hat das Feld einen Mikrofon-Knopf: sprechen, das Häkchen drücken, und deine Worte landen an der Cursorposition. Das Tastenkürzel fürs Diktat funktioniert dort ebenfalls, wenn es wie das voreingestellte eine einzelne Tastenkombination ist, die auf einen Buchstaben oder eine Ziffer endet. `Esc` während einer Aufnahme beendet nur die Aufnahme, Enter schließt sie ab und hängt dann an.
 
 Auch PDFs lassen sich annotieren, mit **Bereich** und **Zeichnen**. Das PDF lässt sich dabei weiter scrollen.
 
@@ -41,17 +41,17 @@ Auch PDFs lassen sich annotieren, mit **Bereich** und **Zeichnen**. Das PDF läs
 
 Der Agent kann das Browser-Panel selbst benutzen — eine Seite öffnen, lesen, was darauf steht (eingebettete Frames eingeschlossen), klicken, darüberfahren, tippen und Tasten drücken, ziehen, scrollen, Hinweise und Rückfragen der Seite beantworten, Dateien an ein Upload-Feld anhängen und zwischen mobiler, Tablet- und Desktop-Ansicht wechseln — um seine eigene Arbeit zu prüfen, statt dich darum zu bitten. Du siehst es im Panel passieren.
 
-Beliebigen Code kann der Agent auf der Seite nicht ausführen. Der Browser behält deine echten Logins, deshalb bleibt er auf die genannten Aktionen beschränkt. Dateien, die er an ein Upload-Feld anhängt, kommen nur aus dem Projektordner und dem temporären Ordner von OpenCode. Seiten, die der Agent selbst öffnet, nutzen ein eigenes Browserprofil ohne deine Anmeldungen; was du oder der Agent dort anmeldet, bleibt für den Agenten erhalten. Sollen diese Tabs stattdessen deine Anmeldungen nutzen, aktiviere **Agent-Tabs nutzen meine Anmeldungen** beim Werkzeug **Browser** (OpenChamber Web) unter **Einstellungen → Allgemein → OpenChamber-Werkzeuge**.
+Beliebigen Code kann der Agent auf der Seite nicht ausführen. Der Browser behält deine echten Logins, deshalb bleibt er auf die genannten Aktionen beschränkt. Dateien, die er an ein Upload-Feld anhängt, kommen nur aus dem Projektordner und dem temporären Ordner von OpenCode. Seiten, die der Agent selbst öffnet, nutzen ein eigenes Browserprofil ohne deine Anmeldungen; was du oder der Agent dort anmeldet, bleibt für den Agenten erhalten. Sollen diese Tabs stattdessen deine Anmeldungen nutzen, aktiviere **Agent-Tabs nutzen meine Anmeldungen** beim Werkzeug **Browser** (ling Web) unter **Einstellungen → Allgemein → ling-Werkzeuge**.
 
-Er kann außerdem ein Bild dessen, was er sieht, in `.openchamber/screenshots/` in deinem Projekt speichern und es dir in seiner Antwort zeigen. Genau das macht ein Vorher-Nachher möglich, und die Datei bleibt danach liegen, um sie an einen Pull Request zu hängen.
+Er kann außerdem ein Bild dessen, was er sieht, in `.ling/screenshots/` in deinem Projekt speichern und es dir in seiner Antwort zeigen. Genau das macht ein Vorher-Nachher möglich, und die Datei bleibt danach liegen, um sie an einen Pull Request zu hängen.
 
-Die Browser-Aktionen sind das Werkzeug OpenChamber Web, das unter **Einstellungen → Allgemein → OpenChamber-Werkzeuge** als **Browser** eigenständig ein- und ausgeschaltet werden kann.
+Die Browser-Aktionen sind das Werkzeug ling Web, das unter **Einstellungen → Allgemein → ling-Werkzeuge** als **Browser** eigenständig ein- und ausgeschaltet werden kann.
 
 Dafür braucht es die Desktop-App: Eine Seite in einem Browser-Tab lässt sich nicht steuern.
 
 ### Browser-Anbieter
 
-Eine Erweiterung kann hier die Desktop-App vertreten. Eine, die einen Browser-Anbieter deklariert, betreibt ihren eigenen Browser auf dem OpenChamber-Server und beantwortet dieselben Aktionen, sodass ein Agent auch dann browsen kann, wenn keine Desktop-App geöffnet ist, etwa auf einem entfernten Server. Wähle sie unter **Einstellungen → Allgemein → OpenChamber-Werkzeuge → Browser-Anbieter**; ohne eine solche Erweiterung zeigt das Dropdown nur „OpenChamber Web“ und ist deaktiviert. Die Wahl gilt ab der nächsten Browser-Aktion. Wird die Erweiterung pausiert oder entfernt, kommt wieder OpenChamber Web zum Einsatz, und ein Hinweis sagt dir das. Für Autoren von Erweiterungen: siehe `GUEST_SERVICES.md` im SDK-Paket.
+Eine Erweiterung kann hier die Desktop-App vertreten. Eine, die einen Browser-Anbieter deklariert, betreibt ihren eigenen Browser auf dem ling-Server und beantwortet dieselben Aktionen, sodass ein Agent auch dann browsen kann, wenn keine Desktop-App geöffnet ist, etwa auf einem entfernten Server. Wähle sie unter **Einstellungen → Allgemein → ling-Werkzeuge → Browser-Anbieter**; ohne eine solche Erweiterung zeigt das Dropdown nur „ling Web“ und ist deaktiviert. Die Wahl gilt ab der nächsten Browser-Aktion. Wird die Erweiterung pausiert oder entfernt, kommt wieder ling Web zum Einsatz, und ein Hinweis sagt dir das. Für Autoren von Erweiterungen: siehe `GUEST_SERVICES.md` im SDK-Paket.
 
 ## Größe und Darstellung
 

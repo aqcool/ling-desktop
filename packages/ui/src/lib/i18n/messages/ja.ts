@@ -54,9 +54,10 @@ import { memoryDreamingI18n } from './memory-dreaming.i18n';
 import { usageToolI18n } from './usage-tool.i18n';
 import { externalOpenCodePluginI18n } from './external-opencode-plugin.i18n';
 import { enterpriseAgentPolicyI18n } from './enterprise-agent-policy.i18n';
-import { openchamberToolsLayoutI18n } from './openchamber-tools-layout.i18n';
-import { openchamberToolOutputI18n } from './openchamber-tool-output.i18n';
+import { lingToolsLayoutI18n } from './ling-tools-layout.i18n';
+import { lingToolOutputI18n } from './ling-tool-output.i18n';
 import { opencodeToolOutputI18n } from './opencode-tool-output.i18n';
+import { activityVisualsI18n } from './activity-visuals.i18n';
 import { agentStatusI18n } from './agent-status.i18n';
 import { androidWidgetsI18n } from './android-widgets.i18n';
 import { selectionApprovalI18n } from './selection-approval.i18n';
@@ -71,6 +72,7 @@ import { sidebarSectionsI18n } from './sidebar-sections.i18n';
 import { worktreeArchiveI18n } from './worktree-archive.i18n';
 import { operatorChildrenI18n } from './operator-children.i18n';
 import { leadI18n } from './lead.i18n';
+import { sessionImportI18n } from './session-import.i18n';
 import { syncedItemsI18n } from './synced-items.i18n';
 import { omniSearchI18n } from './omni-search.i18n';
 import { overviewI18n } from './overview.i18n';
@@ -296,10 +298,11 @@ export const dict: Record<I18nKey, string> = {
   ...usageToolI18n.ja,
   ...externalOpenCodePluginI18n.ja,
   ...enterpriseAgentPolicyI18n.ja,
-  ...openchamberToolsLayoutI18n.ja,
-  ...openchamberToolOutputI18n.ja,
+  ...lingToolsLayoutI18n.ja,
+  ...lingToolOutputI18n.ja,
   ...opencodeToolOutputI18n.ja,
   ...agentStatusI18n.ja,
+  ...activityVisualsI18n.ja,
   ...androidWidgetsI18n.ja,
   ...snippetsI18n.ja,
   ...sidebarWorkI18n.ja,
@@ -311,6 +314,7 @@ export const dict: Record<I18nKey, string> = {
   ...worktreeArchiveI18n.ja,
   ...operatorChildrenI18n.ja,
   ...leadI18n.ja,
+  ...sessionImportI18n.ja,
   ...syncedItemsI18n.ja,
   ...omniSearchI18n.ja,
   ...overviewI18n.ja,
@@ -798,7 +802,7 @@ export const dict: Record<I18nKey, string> = {
   'sessions.sidebar.header.search.clear': '検索をクリア',
   'sessions.sidebar.footer.actions.settings': '設定',
   'sessions.sidebar.footer.actions.shortcuts': 'ショートカット',
-  'sessions.sidebar.footer.actions.aboutOpenChamber': 'lingについて',
+  'sessions.sidebar.footer.actions.aboutLing': 'lingについて',
   'sessions.sidebar.footer.actions.update': '更新',
   'sessions.sidebar.footer.actions.updateApp': 'アプリを更新',
   'sessions.sidebar.empty.noSessions.title': 'まだセッションがありません',
@@ -1289,6 +1293,7 @@ export const dict: Record<I18nKey, string> = {
   'gitView.history.renderDiffAnyway': 'とにかくレンダリング',
   'gitView.history.title': '履歴',
   'gitView.history.refresh': '更新',
+  'gitView.list.title': 'リスト',
   'gitView.graph.title': 'グラフ',
   'gitView.integrate.checking': '確認中…',
   'gitView.integrate.cherryPickAbortedToast': 'チェリーピックを中止しました',
@@ -1545,7 +1550,7 @@ export const dict: Record<I18nKey, string> = {
   'gitView.toast.contributorPublishCancelledAfterUpdate': '変更はローカルで更新されましたが、公開はキャンセルされました。',
   'gitView.toast.unstageFileFailed': '変更のアンステージに失敗しました',
   'gitView.worktree.availableInWorktreeMode': 'ワークツリーモードでのみ利用可能',
-  'contextPanel.mode.chat': 'チャット',
+  'contextPanel.mode.chat': 'サイドチャット',
   'contextPanel.mode.files': 'ファイル',
   'contextPanel.mode.diff': '変更',
   'contextPanel.mode.stagedDiff': 'ステージ済み差分',
@@ -1715,6 +1720,12 @@ export const dict: Record<I18nKey, string> = {
   'contextPanel.browser.addressAria': 'ブラウザアドレス',
   'contextPanel.browser.history.label': '最近のアドレス',
   'contextPanel.browser.history.forget': '履歴から削除',
+  'contextPanel.launcher.title': '新しいタブ',
+  'contextPanel.launcher.search': 'ファイルを検索または URL を入力',
+  'contextPanel.launcher.open': '開く',
+  'contextPanel.launcher.pin': '{name}を固定',
+  'contextPanel.launcher.unpin': '{name}の固定を解除',
+  'contextPanel.launcher.reset': '既定値に戻す',
   'contextPanel.browser.newTab': '新しいブラウザタブ',
   'contextPanel.browser.empty': 'ウェブブラウザ',
   'contextPanel.browser.emptyHint': '上のアドレスバーにURLを入力してウェブを閲覧',
@@ -2455,14 +2466,15 @@ export const dict: Record<I18nKey, string> = {
   'directoryTree.section.pinned': 'ピン留め',
   'directoryTree.section.browse': '参照',
   'aboutDialog.versionLabel': 'バージョン {version}',
-  'aboutDialog.openChamberVersionLabel': 'ling バージョン {version}',
+  'aboutDialog.lingVersionLabel': 'ling バージョン {version}',
   'aboutDialog.openCodeVersionLabel': 'OpenCode バージョン {version}',
   'aboutDialog.appVersionLabel': 'アプリのバージョン {version}',
   'aboutDialog.actions.copyDiagnostics': '診断情報をコピー',
   'aboutDialog.actions.preparingDiagnostics': '診断情報を準備中...',
   'aboutDialog.actions.diagnosticsCopied': '診断情報をコピーしました',
   'aboutDialog.diagnosticsDescription': 'lingの状態、OpenCodeの状態、ディレクトリ、プロジェクトが含まれます。',
-  'aboutDialog.footerNote': 'コミュニティへの愛情を込めて',
+  'aboutDialog.actions.repository': 'GitHub リポジトリ',
+  'aboutDialog.actions.feedback': '問題を報告',
   'aboutDialog.toast.copyFailed': 'コピーに失敗しました',
   'aboutDialog.toast.diagnosticsNotReady': '診断情報の準備ができていません。しばらく待ってから再試行してください。',
   'aboutDialog.toast.diagnosticsCopied': '診断情報をコピーしました',
@@ -2791,8 +2803,8 @@ export const dict: Record<I18nKey, string> = {
   'chat.textSelection.actions.read': '読み上げ',
   'chat.textSelection.actions.stopReading': '停止',
   'chat.textSelection.actions.comment': 'コメント',
-  'chat.textSelection.actions.askOpenChamber': 'ところで…',
-  'chat.textSelection.title.askOpenChamber': '選択したテキストでBTWの下書きを開く',
+  'chat.textSelection.actions.askLing': 'ところで…',
+  'chat.textSelection.title.askLing': '選択したテキストでBTWの下書きを開く',
   'chat.textSelection.title.commentOnSelection': '選択範囲にコメント',
   'chat.textSelection.comment.placeholder': '任意のコメントを追加...',
   'chat.textSelection.comment.attach': '添付',
@@ -3664,7 +3676,7 @@ export const dict: Record<I18nKey, string> = {
   'updateDialog.status.updating': '更新中...',
   'updateDialog.error.updateFailed': '更新に失敗しました',
   'updateDialog.error.installFailed': '更新に失敗しました。ling {version} は引き続き実行中です。',
-  'updateDialog.error.takingLonger': '更新に予想以上に時間がかかっています。しばらく待ってから更新するか、次を実行: openchamber update',
+  'updateDialog.error.takingLonger': '更新に予想以上に時間がかかっています。しばらく待ってから更新するか、次を実行: ling update',
   'updateDialog.error.signatureRejected': 'ダウンロードした更新は拒否されました。コード署名がこのインストールと一致しません。通常は、実行中のコピーが公式の署名済みリリースからインストールされていないことを意味します。公式リリースから ling をインストールし直してから、もう一度更新してください。',
   'updateDialog.error.updaterDisabled': 'インストールに失敗したため、アップデーターが停止しました。ling を終了して開き直し、更新をやり直してください。',
   'updateDialog.error.restartFailed': '更新をインストールするための再起動に失敗しました。',
@@ -3746,7 +3758,7 @@ export const dict: Record<I18nKey, string> = {
   'sidebar.resize.rightPanelAria': '右パネルのサイズを変更',
   'mainLayout.mobile.closeDrawerAria': 'ドロワーを閉じる',
   'sortableTabsStrip.aria.tabs': 'タブ',
-  'openChamberLogo.aria.logo': 'lingロゴ',
+  'lingLogo.aria.logo': 'lingロゴ',
   'markdownRenderer.code.proposal': '提案',
   'markdownRenderer.code.actions.copyTitle': 'コードをコピー',
   'markdownRenderer.code.actions.copiedTitle': 'コピーしました',

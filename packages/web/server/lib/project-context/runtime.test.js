@@ -269,7 +269,7 @@ describe('readContext', () => {
     const shared = createProjectContextRuntime({
       fsPromises, path, projectsDirPath, createId: () => `plan-${++idCounter}`,
       resolveSharedPlansDir: async () => {
-        if (broken) throw new Error('.openchamber/project.json is invalid: invalid JSON');
+        if (broken) throw new Error('.ling/project.json is invalid: invalid JSON');
         return sharedDir;
       },
     });
@@ -283,7 +283,7 @@ describe('readContext', () => {
     expect(context.notes.map((note) => note.body)).toEqual(['Keep me']);
     expect(context.plans).toEqual([]);
     expect(context.sharedPlansDir).toBeNull();
-    expect(context.sharedPlansError).toBe('.openchamber/project.json is invalid: invalid JSON');
+    expect(context.sharedPlansError).toBe('.ling/project.json is invalid: invalid JSON');
 
     const { plan: personal } = await shared.createPlan(PROJECT_ID, { title: 'Personal', body: '' });
     expect(personal.title).toBe('Personal');
@@ -1326,7 +1326,7 @@ describe('plan links and todo dependencies', () => {
 });
 
 describe('notes and todos in the repository', () => {
-  const repoFile = () => path.join(projectsDirPath, 'checkout', '.openchamber', 'notes-todos.json');
+  const repoFile = () => path.join(projectsDirPath, 'checkout', '.ling', 'notes-todos.json');
   const repoRuntime = (overrides = {}) => {
     const options = { inRepository: true, ...overrides };
     return createProjectContextRuntime({
@@ -1474,7 +1474,7 @@ describe('notes and todos in the repository', () => {
 });
 
 describe('switching where notes and todos live', () => {
-  const repoFile = () => path.join(projectsDirPath, 'checkout', '.openchamber', 'notes-todos.json');
+  const repoFile = () => path.join(projectsDirPath, 'checkout', '.ling', 'notes-todos.json');
   let inRepository;
   let changes;
   let switching;

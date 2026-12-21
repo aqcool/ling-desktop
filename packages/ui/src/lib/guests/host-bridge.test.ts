@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
-import { HostRequestError, OPENCHAMBER_SDK_CHANNEL, type GuestMessage, type GuestStatusControl, type GuestTrackerRequest, type ResolveResultPayload, type StartSessionRequest, type ToastRequest } from '@openchamber/sdk';
+import { HostRequestError, LING_SDK_CHANNEL, type GuestMessage, type GuestStatusControl, type GuestTrackerRequest, type ResolveResultPayload, type StartSessionRequest, type ToastRequest } from '@ling/sdk';
 import type { GuestFileProxyResult, GuestFileRequest } from './files.ts';
 import type { GuestGenerateProxyResult } from './generate.ts';
 import type { GuestTrackerProxyResult } from './tracker-reads.ts';
@@ -13,7 +13,7 @@ import {
 } from './host-bridge.ts';
 
 const toast: GuestMessage = {
-  channel: OPENCHAMBER_SDK_CHANNEL,
+  channel: LING_SDK_CHANNEL,
   v: 1,
   type: 'toast',
   id: 'oc-1',
@@ -82,7 +82,7 @@ const effects = (overrides: Partial<BridgeEffects> = {}): BridgeEffects => ({
 describe('answerGuestMessage', () => {
   test('answers a model pick with what the user chose, or null when they cancelled', async () => {
     const message: GuestMessage = {
-      channel: OPENCHAMBER_SDK_CHANNEL, v: 1, type: 'pick-model', id: 'pick-1',
+      channel: LING_SDK_CHANNEL, v: 1, type: 'pick-model', id: 'pick-1',
       payload: { current: { providerID: 'anthropic', modelID: 'claude-sonnet' } },
     };
     const shown: Array<{ providerID: string; modelID: string } | null> = [];
@@ -106,7 +106,7 @@ describe('answerGuestMessage', () => {
 
   test('returns the project icon the host resolved and reports a refusal', async () => {
     const message: GuestMessage = {
-      channel: OPENCHAMBER_SDK_CHANNEL, v: 1, type: 'project-icon', id: 'icon-1', payload: { projectId: 'proj-1' },
+      channel: LING_SDK_CHANNEL, v: 1, type: 'project-icon', id: 'icon-1', payload: { projectId: 'proj-1' },
     };
     const icon = await answerGuestMessage(message, effects({
       getProjectIcon: async (projectId) => ({ kind: 'symbol', symbol: projectId === 'proj-1' ? 'code' : 'folder', color: '#123456' }),
@@ -123,7 +123,7 @@ describe('answerGuestMessage', () => {
   });
 
   test('answers a tracker read through the proxy and keeps its failure code', async () => {
-    const message: GuestMessage = { channel: OPENCHAMBER_SDK_CHANNEL, v: 1, type: 'tracker', id: 'tracker-1', payload: { op: 'list', options: { state: 'open' } } };
+    const message: GuestMessage = { channel: LING_SDK_CHANNEL, v: 1, type: 'tracker', id: 'tracker-1', payload: { op: 'list', options: { state: 'open' } } };
     const seen: GuestTrackerRequest[] = [];
     const result = await answerGuestMessage(message, effects({
       trackerRead: async (request) => {
@@ -142,7 +142,7 @@ describe('answerGuestMessage', () => {
   test('refuses a tracker request that does not match its schema', async () => {
     // SAFETY: a panel can send any payload; the extra field is exactly what the bridge must refuse.
     const message = {
-      channel: OPENCHAMBER_SDK_CHANNEL, v: 1, type: 'tracker', id: 'tracker-bad',
+      channel: LING_SDK_CHANNEL, v: 1, type: 'tracker', id: 'tracker-bad',
       payload: { op: 'list', options: { state: 'open', provider: 'linear' } },
     } as GuestMessage;
     let called = false;
@@ -157,7 +157,7 @@ describe('answerGuestMessage', () => {
   });
 
   test('keeps valid tracker replies and rejects an incomplete one', async () => {
-    const message: GuestMessage = { channel: OPENCHAMBER_SDK_CHANNEL, v: 1, type: 'tracker', id: 'tracker-2', payload: { op: 'get', id: '10001' } };
+    const message: GuestMessage = { channel: LING_SDK_CHANNEL, v: 1, type: 'tracker', id: 'tracker-2', payload: { op: 'get', id: '10001' } };
     const item = {
       provider: 'ext-jira-tracker', id: '10001', identifier: 'PROJ-1', title: 'Login fails', url: 'https://jira.example/browse/PROJ-1',
       state: { id: '3', name: 'In Progress', category: 'in-progress' as const },
@@ -184,7 +184,7 @@ describe('answerGuestMessage', () => {
   test('publishes status controls through the frame owner and reports unsupported owners', async () => {
     const controls: GuestStatusControl[] = [{ kind: 'button', id: 'refresh', label: 'Refresh' }];
     const seen: GuestStatusControl[][] = [];
-    const message: GuestMessage = { channel: OPENCHAMBER_SDK_CHANNEL, v: 1, type: 'status-controls', id: 'header-1', payload: { controls } };
+    const message: GuestMessage = { channel: LING_SDK_CHANNEL, v: 1, type: 'status-controls', id: 'header-1', payload: { controls } };
     const result = await answerGuestMessage(message, effects({ setStatusControls: (next) => { seen.push(next); } }));
     expect(seen).toEqual([controls]);
     expect(result).toMatchObject({ type: 'result', id: 'header-1', ok: true });
@@ -196,8 +196,8 @@ describe('answerGuestMessage', () => {
 
   test('publishes status summary through the frame owner and reports unsupported owners', async () => {
     const seen: Array<[string | null, number]> = [];
-    const set: GuestMessage = { channel: OPENCHAMBER_SDK_CHANNEL, v: 1, type: 'status-summary', id: 'summary-1', payload: { summary: 'UTC 10:15', scope: 3 } };
-    const clear: GuestMessage = { channel: OPENCHAMBER_SDK_CHANNEL, v: 1, type: 'status-summary', id: 'summary-2', payload: { summary: null, scope: 3 } };
+    const set: GuestMessage = { channel: LING_SDK_CHANNEL, v: 1, type: 'status-summary', id: 'summary-1', payload: { summary: 'UTC 10:15', scope: 3 } };
+    const clear: GuestMessage = { channel: LING_SDK_CHANNEL, v: 1, type: 'status-summary', id: 'summary-2', payload: { summary: null, scope: 3 } };
     const first = await answerGuestMessage(set, effects({ setStatusSummary: (next, scope) => { seen.push([next, scope]); } }));
     const second = await answerGuestMessage(clear, effects({ setStatusSummary: (next, scope) => { seen.push([next, scope]); } }));
     expect(seen).toEqual([['UTC 10:15', 3], [null, 3]]);
@@ -230,7 +230,7 @@ describe('answerGuestMessage', () => {
     }));
     expect(seen).toEqual(['Hello']);
     expect(reply).toEqual({
-      channel: OPENCHAMBER_SDK_CHANNEL,
+      channel: LING_SDK_CHANNEL,
       v: 1,
       type: 'result',
       id: 'oc-1',
@@ -240,7 +240,7 @@ describe('answerGuestMessage', () => {
 
   test('rejects a non-http url', async () => {
     const reply = await answerGuestMessage({
-      channel: OPENCHAMBER_SDK_CHANNEL,
+      channel: LING_SDK_CHANNEL,
       v: 1,
       type: 'open-url',
       id: 'oc-2',
@@ -253,7 +253,7 @@ describe('answerGuestMessage', () => {
   test('passes an app scheme URL on and still refuses a reserved scheme', async () => {
     const opened: string[] = [];
     const open = (id: string, url: string) => answerGuestMessage({
-      channel: OPENCHAMBER_SDK_CHANNEL, v: 1, type: 'open-url', id, payload: { url },
+      channel: LING_SDK_CHANNEL, v: 1, type: 'open-url', id, payload: { url },
     }, effects({ openUrl: async (target) => { opened.push(target); return true; } }));
     expect(await open('oc-a', 'slack://channel?team=T1&id=C1')).toMatchObject({ ok: true });
     for (const url of ['javascript:alert(1)', 'file:///etc/passwd', 'data:text/html,x', 'intent://x#Intent;end']) {
@@ -264,7 +264,7 @@ describe('answerGuestMessage', () => {
 
   test('rejects an unknown surface', async () => {
     const reply = await answerGuestMessage({
-      channel: OPENCHAMBER_SDK_CHANNEL,
+      channel: LING_SDK_CHANNEL,
       v: 1,
       type: 'open-surface',
       id: 'oc-3',
@@ -276,7 +276,7 @@ describe('answerGuestMessage', () => {
 
   test('a surface that did not open is a failed result with its code', async () => {
     const reply = await answerGuestMessage({
-      channel: OPENCHAMBER_SDK_CHANNEL,
+      channel: LING_SDK_CHANNEL,
       v: 1,
       type: 'open-surface',
       id: 'oc-3b',
@@ -286,7 +286,7 @@ describe('answerGuestMessage', () => {
   });
 
   test('a walkthrough request reaches the pane with its base and answers with its outcome', async () => {
-    const message: GuestMessage = { channel: OPENCHAMBER_SDK_CHANNEL, v: 1, type: 'open-walkthrough', id: 'wt-1', payload: { base: 'main' } };
+    const message: GuestMessage = { channel: LING_SDK_CHANNEL, v: 1, type: 'open-walkthrough', id: 'wt-1', payload: { base: 'main' } };
     const seen: string[] = [];
     expect(await answerGuestMessage(message, effects({ openWalkthrough: async (base) => { seen.push(base); return { ok: true }; } })))
       .toMatchObject({ type: 'result', id: 'wt-1', ok: true });
@@ -296,7 +296,7 @@ describe('answerGuestMessage', () => {
   });
 
   test('a block answer reaches the block, and a refusal tells the frame why', async () => {
-    const message: GuestMessage = { channel: OPENCHAMBER_SDK_CHANNEL, v: 1, type: 'block-answer', id: 'answer-1', payload: { text: 'Explain' } };
+    const message: GuestMessage = { channel: LING_SDK_CHANNEL, v: 1, type: 'block-answer', id: 'answer-1', payload: { text: 'Explain' } };
     const seen: string[] = [];
     const sent = await answerGuestMessage(message, effects({ answerBlock: async (text) => { seen.push(text); } }));
     expect(seen).toEqual(['Explain']);
@@ -308,7 +308,7 @@ describe('answerGuestMessage', () => {
   test('writes clipboard text', async () => {
     const seen: string[] = [];
     const reply = await answerGuestMessage({
-      channel: OPENCHAMBER_SDK_CHANNEL,
+      channel: LING_SDK_CHANNEL,
       v: 1,
       type: 'clipboard-write',
       id: 'oc-4',
@@ -325,7 +325,7 @@ describe('answerGuestMessage', () => {
 
   test('rejects a failed clipboard write', async () => {
     const reply = await answerGuestMessage({
-      channel: OPENCHAMBER_SDK_CHANNEL,
+      channel: LING_SDK_CHANNEL,
       v: 1,
       type: 'clipboard-write',
       id: 'oc-5',
@@ -338,7 +338,7 @@ describe('answerGuestMessage', () => {
 
   test('forwards notify calls and maps delivery status and host errors', async () => {
     const delivered = await answerGuestMessage({
-      channel: OPENCHAMBER_SDK_CHANNEL,
+      channel: LING_SDK_CHANNEL,
       v: 1,
       type: 'notify',
       id: 'oc-n1',
@@ -347,7 +347,7 @@ describe('answerGuestMessage', () => {
       notify: async () => ({ ok: true, result: { delivered: true } }),
     }));
     expect(delivered).toEqual({
-      channel: OPENCHAMBER_SDK_CHANNEL,
+      channel: LING_SDK_CHANNEL,
       v: 1,
       type: 'result',
       id: 'oc-n1',
@@ -356,7 +356,7 @@ describe('answerGuestMessage', () => {
     });
 
     const limited = await answerGuestMessage({
-      channel: OPENCHAMBER_SDK_CHANNEL,
+      channel: LING_SDK_CHANNEL,
       v: 1,
       type: 'notify',
       id: 'oc-n2',
@@ -365,7 +365,7 @@ describe('answerGuestMessage', () => {
       notify: async () => ({ ok: false, code: 'TOO_MANY_NOTIFICATIONS', message: 'Slow down.' }),
     }));
     expect(limited).toEqual({
-      channel: OPENCHAMBER_SDK_CHANNEL,
+      channel: LING_SDK_CHANNEL,
       v: 1,
       type: 'result',
       id: 'oc-n2',
@@ -378,7 +378,7 @@ describe('answerGuestMessage', () => {
   test('composes with append when the guest omits mode', async () => {
     const seen: Array<{ text: string; mode: 'replace' | 'append' }> = [];
     const reply = await answerGuestMessage({
-      channel: OPENCHAMBER_SDK_CHANNEL,
+      channel: LING_SDK_CHANNEL,
       v: 1,
       type: 'compose',
       id: 'oc-6',
@@ -395,7 +395,7 @@ describe('answerGuestMessage', () => {
   test('attaches an http issue and rejects a file url', async () => {
     const seen: string[] = [];
     const ok = await answerGuestMessage({
-      channel: OPENCHAMBER_SDK_CHANNEL,
+      channel: LING_SDK_CHANNEL,
       v: 1,
       type: 'attach',
       id: 'oc-7',
@@ -415,7 +415,7 @@ describe('answerGuestMessage', () => {
 
     const pulls: Array<{ kind?: string; author?: string }> = [];
     const pull = await answerGuestMessage({
-      channel: OPENCHAMBER_SDK_CHANNEL,
+      channel: LING_SDK_CHANNEL,
       v: 1,
       type: 'attach',
       id: 'oc-7b',
@@ -437,7 +437,7 @@ describe('answerGuestMessage', () => {
     expect(pull && pull.type === 'result' && pull.ok).toBe(true);
 
     const bad = await answerGuestMessage({
-      channel: OPENCHAMBER_SDK_CHANNEL,
+      channel: LING_SDK_CHANNEL,
       v: 1,
       type: 'attach',
       id: 'oc-8',
@@ -451,7 +451,7 @@ describe('answerGuestMessage', () => {
     expect(bad && bad.type === 'result' && bad.ok).toBe(false);
 
     const script = await answerGuestMessage({
-      channel: OPENCHAMBER_SDK_CHANNEL,
+      channel: LING_SDK_CHANNEL,
       v: 1,
       type: 'attach',
       id: 'oc-8b',
@@ -468,7 +468,7 @@ describe('answerGuestMessage', () => {
   test('attaches an obsidian:// deep link', async () => {
     const seen: string[] = [];
     const ok = await answerGuestMessage({
-      channel: OPENCHAMBER_SDK_CHANNEL,
+      channel: LING_SDK_CHANNEL,
       v: 1,
       type: 'attach',
       id: 'oc-7c',
@@ -490,7 +490,7 @@ describe('answerGuestMessage', () => {
   test('starts a session and rejects a file url', async () => {
     const seen: Array<Pick<StartSessionRequest, 'id' | 'worktree'>> = [];
     const ok = await answerGuestMessage({
-      channel: OPENCHAMBER_SDK_CHANNEL,
+      channel: LING_SDK_CHANNEL,
       v: 1,
       type: 'start-session',
       id: 'oc-12',
@@ -510,7 +510,7 @@ describe('answerGuestMessage', () => {
     }));
     expect(seen).toEqual([{ id: '!12', worktree: true }]);
     expect(ok).toEqual({
-      channel: OPENCHAMBER_SDK_CHANNEL,
+      channel: LING_SDK_CHANNEL,
       v: 1,
       type: 'result',
       id: 'oc-12',
@@ -519,7 +519,7 @@ describe('answerGuestMessage', () => {
     });
 
     const bad = await answerGuestMessage({
-      channel: OPENCHAMBER_SDK_CHANNEL,
+      channel: LING_SDK_CHANNEL,
       v: 1,
       type: 'start-session',
       id: 'oc-13',
@@ -536,7 +536,7 @@ describe('answerGuestMessage', () => {
   test('starts a session from an obsidian:// deep link', async () => {
     const seen: string[] = [];
     const ok = await answerGuestMessage({
-      channel: OPENCHAMBER_SDK_CHANNEL,
+      channel: LING_SDK_CHANNEL,
       v: 1,
       type: 'start-session',
       id: 'oc-13b',
@@ -559,7 +559,7 @@ describe('answerGuestMessage', () => {
   test('prompts and forwards a busy refusal', async () => {
     const seen: Array<{ text: string; send?: boolean }> = [];
     const ok = await answerGuestMessage({
-      channel: OPENCHAMBER_SDK_CHANNEL,
+      channel: LING_SDK_CHANNEL,
       v: 1,
       type: 'prompt',
       id: 'oc-14',
@@ -572,7 +572,7 @@ describe('answerGuestMessage', () => {
     }));
     expect(seen).toEqual([{ text: 'Fix the login', send: true }]);
     expect(ok).toEqual({
-      channel: OPENCHAMBER_SDK_CHANNEL,
+      channel: LING_SDK_CHANNEL,
       v: 1,
       type: 'result',
       id: 'oc-14',
@@ -581,7 +581,7 @@ describe('answerGuestMessage', () => {
     });
 
     const busy = await answerGuestMessage({
-      channel: OPENCHAMBER_SDK_CHANNEL,
+      channel: LING_SDK_CHANNEL,
       v: 1,
       type: 'prompt',
       id: 'oc-15',
@@ -590,7 +590,7 @@ describe('answerGuestMessage', () => {
       prompt: async () => ({ ok: false, code: 'SESSION_BUSY', message: 'Session is busy.' }),
     }));
     expect(busy).toEqual({
-      channel: OPENCHAMBER_SDK_CHANNEL,
+      channel: LING_SDK_CHANNEL,
       v: 1,
       type: 'result',
       id: 'oc-15',
@@ -603,7 +603,7 @@ describe('answerGuestMessage', () => {
   test('links the current session and rejects a file url', async () => {
     const seen: string[] = [];
     const ok = await answerGuestMessage({
-      channel: OPENCHAMBER_SDK_CHANNEL,
+      channel: LING_SDK_CHANNEL,
       v: 1,
       type: 'session-link',
       id: 'oc-16',
@@ -622,7 +622,7 @@ describe('answerGuestMessage', () => {
     expect(ok && ok.type === 'result' && ok.ok).toBe(true);
 
     const missing = await answerGuestMessage({
-      channel: OPENCHAMBER_SDK_CHANNEL,
+      channel: LING_SDK_CHANNEL,
       v: 1,
       type: 'session-link',
       id: 'oc-17',
@@ -636,7 +636,7 @@ describe('answerGuestMessage', () => {
       sessionLink: async () => { throw new HostRequestError('NO_SESSION', 'No open session.'); },
     }));
     expect(missing).toEqual({
-      channel: OPENCHAMBER_SDK_CHANNEL,
+      channel: LING_SDK_CHANNEL,
       v: 1,
       type: 'result',
       id: 'oc-17',
@@ -646,7 +646,7 @@ describe('answerGuestMessage', () => {
     });
 
     const bad = await answerGuestMessage({
-      channel: OPENCHAMBER_SDK_CHANNEL,
+      channel: LING_SDK_CHANNEL,
       v: 1,
       type: 'session-link',
       id: 'oc-18',
@@ -663,7 +663,7 @@ describe('answerGuestMessage', () => {
   test('links the current session from an obsidian:// deep link', async () => {
     const seen: string[] = [];
     const ok = await answerGuestMessage({
-      channel: OPENCHAMBER_SDK_CHANNEL,
+      channel: LING_SDK_CHANNEL,
       v: 1,
       type: 'session-link',
       id: 'oc-18b',
@@ -685,7 +685,7 @@ describe('answerGuestMessage', () => {
   test('unlinks an obsidian:// deep link and refuses a file url', async () => {
     const seen: string[] = [];
     const unlink = (id: string, url: string) => answerGuestMessage({
-      channel: OPENCHAMBER_SDK_CHANNEL,
+      channel: LING_SDK_CHANNEL,
       v: 1,
       type: 'session-unlink',
       id,
@@ -705,7 +705,7 @@ describe('answerGuestMessage', () => {
   test('closes the host chrome', async () => {
     let closed = 0;
     const reply = await answerGuestMessage({
-      channel: OPENCHAMBER_SDK_CHANNEL,
+      channel: LING_SDK_CHANNEL,
       v: 1,
       type: 'close',
       id: 'oc-9',
@@ -721,7 +721,7 @@ describe('answerGuestMessage', () => {
   test('starts oauth and answers ok', async () => {
     let started = 0;
     const reply = await answerGuestMessage({
-      channel: OPENCHAMBER_SDK_CHANNEL,
+      channel: LING_SDK_CHANNEL,
       v: 1,
       type: 'oauth-start',
       id: 'oc-10',
@@ -737,7 +737,7 @@ describe('answerGuestMessage', () => {
 
   test('returns a request payload without a token', async () => {
     const reply = await answerGuestMessage({
-      channel: OPENCHAMBER_SDK_CHANNEL,
+      channel: LING_SDK_CHANNEL,
       v: 1,
       type: 'request',
       id: 'oc-11',
@@ -746,7 +746,7 @@ describe('answerGuestMessage', () => {
       request: async () => ({ ok: true, result: { status: 200, body: '{"user":{"username":"ada"}}' } }),
     }));
     expect(reply).toEqual({
-      channel: OPENCHAMBER_SDK_CHANNEL,
+      channel: LING_SDK_CHANNEL,
       v: 1,
       type: 'result',
       id: 'oc-11',
@@ -758,7 +758,7 @@ describe('answerGuestMessage', () => {
 
   test('forwards a disconnected request code', async () => {
     const reply = await answerGuestMessage({
-      channel: OPENCHAMBER_SDK_CHANNEL,
+      channel: LING_SDK_CHANNEL,
       v: 1,
       type: 'request',
       id: 'oc-11',
@@ -767,7 +767,7 @@ describe('answerGuestMessage', () => {
       request: async () => ({ ok: false, code: 'DISCONNECTED', message: 'Not connected.' }),
     }));
     expect(reply).toEqual({
-      channel: OPENCHAMBER_SDK_CHANNEL,
+      channel: LING_SDK_CHANNEL,
       v: 1,
       type: 'result',
       id: 'oc-11',
@@ -779,7 +779,7 @@ describe('answerGuestMessage', () => {
 
   test('proxies serviceRequest and serviceStatus', async () => {
     const service = await answerGuestMessage({
-      channel: OPENCHAMBER_SDK_CHANNEL,
+      channel: LING_SDK_CHANNEL,
       v: 1,
       type: 'service-request',
       id: 'oc-12',
@@ -788,7 +788,7 @@ describe('answerGuestMessage', () => {
       serviceRequest: async () => ({ ok: true, result: { status: 200, body: '[]' } }),
     }));
     expect(service).toEqual({
-      channel: OPENCHAMBER_SDK_CHANNEL,
+      channel: LING_SDK_CHANNEL,
       v: 1,
       type: 'result',
       id: 'oc-12',
@@ -797,7 +797,7 @@ describe('answerGuestMessage', () => {
     });
 
     const status = await answerGuestMessage({
-      channel: OPENCHAMBER_SDK_CHANNEL,
+      channel: LING_SDK_CHANNEL,
       v: 1,
       type: 'service-status',
       id: 'oc-13',
@@ -805,7 +805,7 @@ describe('answerGuestMessage', () => {
       serviceStatus: async () => ({ ok: true, result: { status: 'ready' } }),
     }));
     expect(status).toEqual({
-      channel: OPENCHAMBER_SDK_CHANNEL,
+      channel: LING_SDK_CHANNEL,
       v: 1,
       type: 'result',
       id: 'oc-13',
@@ -823,7 +823,7 @@ describe('answerGuestMessage', () => {
       if (request.op === 'list') return { ok: true, result: { entries: [{ name: 'a', kind: 'file' }] } };
       return { ok: false, code: 'NO_DIRECTORY', message: 'No project is open.' };
     };
-    const base = { channel: OPENCHAMBER_SDK_CHANNEL, v: 1 } as const;
+    const base = { channel: LING_SDK_CHANNEL, v: 1 } as const;
     const read = await answerGuestMessage({ ...base, type: 'file-read', id: 'oc-20', payload: { path: 'README.md' } }, effects({ file }));
     expect(read).toMatchObject({ id: 'oc-20', ok: true, payload: { content: '# hi' } });
     const write = await answerGuestMessage({ ...base, type: 'file-write', id: 'oc-21', payload: { path: 'a.txt', content: 'x' } }, effects({ file }));
@@ -847,7 +847,7 @@ describe('answerGuestMessage', () => {
       if (request.prompt === 'fail') return { ok: false, code: 'NO_MODEL', message: 'No Small Model.' };
       return { ok: true, result: { text: 'Done.' } };
     };
-    const base = { channel: OPENCHAMBER_SDK_CHANNEL, v: 1 } as const;
+    const base = { channel: LING_SDK_CHANNEL, v: 1 } as const;
     const ok = await answerGuestMessage({ ...base, type: 'generate', id: 'oc-40', payload: { prompt: 'Summarize', system: 'Brief', maxOutputTokens: 50 } }, effects({ generate }));
     expect(ok).toMatchObject({ id: 'oc-40', ok: true, payload: { text: 'Done.' } });
     const refused = await answerGuestMessage({ ...base, type: 'generate', id: 'oc-41', payload: { prompt: 'fail' } }, effects({ generate }));
@@ -857,7 +857,7 @@ describe('answerGuestMessage', () => {
 
   test('forwards NO_SERVICE from serviceRequest', async () => {
     const reply = await answerGuestMessage({
-      channel: OPENCHAMBER_SDK_CHANNEL,
+      channel: LING_SDK_CHANNEL,
       v: 1,
       type: 'service-request',
       id: 'oc-14',
@@ -870,7 +870,7 @@ describe('answerGuestMessage', () => {
       }),
     }));
     expect(reply).toEqual({
-      channel: OPENCHAMBER_SDK_CHANNEL,
+      channel: LING_SDK_CHANNEL,
       v: 1,
       type: 'result',
       id: 'oc-14',
@@ -882,27 +882,27 @@ describe('answerGuestMessage', () => {
 
   test('routes shells calls and turns failures into coded results', async () => {
     const calls: string[] = [];
-    const stopMessage: GuestMessage = { channel: OPENCHAMBER_SDK_CHANNEL, v: 1, type: 'shell-stop', id: 'oc-9', payload: { shellId: 'sh_1' } };
+    const stopMessage: GuestMessage = { channel: LING_SDK_CHANNEL, v: 1, type: 'shell-stop', id: 'oc-9', payload: { shellId: 'sh_1' } };
     const refused = await answerGuestMessage(stopMessage, effects({ shellStop: async () => { throw new HostRequestError('NOT_GRANTED', 'Not allowed'); } }));
     expect(refused).toMatchObject({ ok: false, code: 'NOT_GRANTED' });
     const allowed = await answerGuestMessage(stopMessage, effects({ shellStop: async ({ shellId }) => { calls.push(shellId); return { stopped: true }; } }));
     expect(allowed).toMatchObject({ ok: true, payload: { stopped: true } });
     expect(calls).toEqual(['sh_1']);
 
-    const subscribeMessage: GuestMessage = { channel: OPENCHAMBER_SDK_CHANNEL, v: 1, type: 'shells-subscribe', id: 'oc-10', payload: { subscriptionId: 's1', scope: { kind: 'session', sessionId: 'ses_1' } } };
+    const subscribeMessage: GuestMessage = { channel: LING_SDK_CHANNEL, v: 1, type: 'shells-subscribe', id: 'oc-10', payload: { subscriptionId: 's1', scope: { kind: 'session', sessionId: 'ses_1' } } };
     let subscribed = '';
     await answerGuestMessage(subscribeMessage, effects({ shellsSubscribe: ({ subscriptionId }) => { subscribed = subscriptionId; } }));
     expect(subscribed).toBe('s1');
     let routedScope = '';
-    await answerGuestMessage({ channel: OPENCHAMBER_SDK_CHANNEL, v: 1, type: 'shells-subscribe', id: 'oc-10b', payload: { subscriptionId: 's2', scope: { kind: 'project', projectId: 'path_/repo' } } }, effects({ shellsSubscribe: (subscription) => { routedScope = subscription.scope.kind; } }));
+    await answerGuestMessage({ channel: LING_SDK_CHANNEL, v: 1, type: 'shells-subscribe', id: 'oc-10b', payload: { subscriptionId: 's2', scope: { kind: 'project', projectId: 'path_/repo' } } }, effects({ shellsSubscribe: (subscription) => { routedScope = subscription.scope.kind; } }));
     expect(routedScope).toBe('project');
     const refusedSubscribe = await answerGuestMessage(subscribeMessage, effects({ shellsSubscribe: () => { throw new HostRequestError('NOT_FOUND', 'Project is not registered.'); } }));
     expect(refusedSubscribe).toMatchObject({ ok: false, code: 'NOT_FOUND' });
     let unsubscribed = '';
-    await answerGuestMessage({ channel: OPENCHAMBER_SDK_CHANNEL, v: 1, type: 'shells-unsubscribe', id: 'oc-11', payload: { subscriptionId: 's1' } }, effects({ shellsUnsubscribe: (id) => { unsubscribed = id; } }));
+    await answerGuestMessage({ channel: LING_SDK_CHANNEL, v: 1, type: 'shells-unsubscribe', id: 'oc-11', payload: { subscriptionId: 's1' } }, effects({ shellsUnsubscribe: (id) => { unsubscribed = id; } }));
     expect(unsubscribed).toBe('s1');
 
-    const outputMessage: GuestMessage = { channel: OPENCHAMBER_SDK_CHANNEL, v: 1, type: 'shell-output', id: 'oc-12', payload: { shellId: 'sh_1', cursor: 4 } };
+    const outputMessage: GuestMessage = { channel: LING_SDK_CHANNEL, v: 1, type: 'shell-output', id: 'oc-12', payload: { shellId: 'sh_1', cursor: 4 } };
     const output = await answerGuestMessage(outputMessage, effects({ shellOutput: async ({ shellId, cursor }) => ({ output: `${shellId}:${cursor}`, cursor: 6, skipped: false }) }));
     expect(output).toMatchObject({ ok: true, payload: { output: 'sh_1:4', cursor: 6 } });
     const missingOutput = await answerGuestMessage(outputMessage, effects({ shellOutput: async () => { throw new HostRequestError('NOT_FOUND', 'That shell is not running.'); } }));
@@ -956,7 +956,7 @@ describe('guestSessionLifecyclePhase', () => {
 describe('badge and resolve-result', () => {
   test('routes popover lifecycle requests through the owning pane', async () => {
     const seen: string[] = [];
-    const base = { channel: OPENCHAMBER_SDK_CHANNEL, v: 1 } as const;
+    const base = { channel: LING_SDK_CHANNEL, v: 1 } as const;
     const open = await answerGuestMessage({ ...base, type: 'popover-open', id: 'popover-call', payload: {
       id: 'preview-1', anchor: { x: 10, y: 10, width: 20, height: 20 }, width: 160, height: 48, data: null,
     } }, effects({ openPopover: (request) => { seen.push(`open:${request.id}`); } }));
@@ -970,7 +970,7 @@ describe('badge and resolve-result', () => {
 
   test('refuses popovers when the mounted owner has no overlay handler', async () => {
     const reply = await answerGuestMessage({
-      channel: OPENCHAMBER_SDK_CHANNEL, v: 1, type: 'popover-open', id: 'popover-call', payload: {
+      channel: LING_SDK_CHANNEL, v: 1, type: 'popover-open', id: 'popover-call', payload: {
         id: 'preview-1', anchor: { x: 10, y: 10, width: 20, height: 20 }, width: 160, height: 48, data: null,
       },
     }, { ...effects(), openPopover: undefined });
@@ -980,7 +980,7 @@ describe('badge and resolve-result', () => {
   test('badge sets the count and answers ok', async () => {
     const seen: Array<number | null> = [];
     const reply = await answerGuestMessage({
-      channel: OPENCHAMBER_SDK_CHANNEL,
+      channel: LING_SDK_CHANNEL,
       v: 1,
       type: 'badge',
       id: 'oc-9',
@@ -993,7 +993,7 @@ describe('badge and resolve-result', () => {
   test('resize hands the height to the pane and answers ok', async () => {
     const seen: number[] = [];
     const reply = await answerGuestMessage({
-      channel: OPENCHAMBER_SDK_CHANNEL,
+      channel: LING_SDK_CHANNEL,
       v: 1,
       type: 'resize',
       id: 'oc-10',
@@ -1006,7 +1006,7 @@ describe('badge and resolve-result', () => {
   test('resolve-result hands the payload to the pane and sends nothing back', async () => {
     const seen: Array<[string, ResolveResultPayload]> = [];
     const reply = await answerGuestMessage({
-      channel: OPENCHAMBER_SDK_CHANNEL,
+      channel: LING_SDK_CHANNEL,
       v: 1,
       type: 'resolve-result',
       id: 'resolve-1',

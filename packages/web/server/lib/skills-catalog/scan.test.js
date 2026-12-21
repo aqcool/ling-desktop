@@ -158,7 +158,7 @@ describe('scanSkillsRepository', () => {
     const catalogs = await settings.readAuthoritativeSkillCatalogs();
     expect(catalogs.map(({ subpath }) => subpath)).toEqual(['team', ' team ']);
 
-    vi.stubEnv('OPENCHAMBER_DATA_DIR', root);
+    vi.stubEnv('LING_DATA_DIR', root);
     vi.useFakeTimers({ toFake: ['setTimeout'] });
     try {
       const load = ({ source, subpath }) => scanWithCache(

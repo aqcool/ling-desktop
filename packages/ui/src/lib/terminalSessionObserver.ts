@@ -5,7 +5,7 @@ import { traitsOf } from './locations/traits';
 import { normalizeTerminalDirectory } from './pathNormalization';
 import { groupTerminalSessionsByDirectory, reconcileTerminalSessionAuthority } from './projectActionTerminal';
 import { getRuntimeKey, subscribeRuntimeEndpointChanged } from './runtime-switch';
-import { subscribeOpenchamberEvents } from './openchamberEvents';
+import { subscribeLingEvents } from './lingEvents';
 
 type AuthorityResult = NonNullable<Awaited<ReturnType<typeof reconcileTerminalSessionAuthority>>>;
 type RevisionCapture = (directory: string) => ReadonlyMap<string, number>;
@@ -89,7 +89,7 @@ export const observeTerminalSessions = (
     document.addEventListener('visibilitychange', refresh);
     const stopRuntimeListener = subscribeRuntimeEndpointChanged(runtimeChanged);
     const upstream = upstreamKeyOf(listing);
-    const stopEvents = subscribeOpenchamberEvents(event => {
+    const stopEvents = subscribeLingEvents(event => {
       if (event.type === 'event-stream-ready' ||
           (event.type === 'terminal-sessions-changed' && (event.upstream === 'host' || event.upstream === upstream))) {
         refresh();

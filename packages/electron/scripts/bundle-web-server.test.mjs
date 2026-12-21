@@ -24,7 +24,7 @@ test('bundles twice without forking shared state, moving resources, or loading l
     await Promise.all(Object.entries(fixtureFiles).map(([name, code]) => fs.writeFile(path.join(dir, name), code)));
     const buildScript = `
       const { bundleWebServer } = await import(${JSON.stringify(build)});
-      await bundleWebServer(${JSON.stringify(dir)}, ['import "@openchamber/web/server/lib/shared.js";']);
+      await bundleWebServer(${JSON.stringify(dir)}, ['import "@ling/web/server/lib/shared.js";']);
     `;
     const bundledPaths = { entry: pathToFileURL(path.join(dir, 'index.js')).href, shared: pathToFileURL(path.join(dir, 'lib/shared.js')).href };
     const check = `

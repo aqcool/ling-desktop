@@ -11,7 +11,7 @@ for (const ownerSessionId of [null, 'session-fixture']) {
   test(`renders popup permission for ${ownerSessionId === null ? 'user' : 'agent'} browser tabs`, async () => {
     const dom = new Window({ url: 'http://localhost/' });
     const globals = {
-      window: Object.assign(dom, { __OPENCHAMBER_ELECTRON__: { runtime: 'desktop' } }),
+      window: Object.assign(dom, { __LING_ELECTRON__: { runtime: 'desktop' } }),
       document: dom.document,
       navigator: dom.navigator,
       localStorage: dom.localStorage,
@@ -119,7 +119,7 @@ test('mobile iframe preview returns to dev-server discovery with toolbar and And
 
     // The page navigated inside the frame: the WebView steps back there, the
     // app's guard stays on top, and the preview keeps the page.
-    expect(JSON.stringify(dom.history.state)).toContain('__openchamberPreviewFrame');
+    expect(JSON.stringify(dom.history.state)).toContain('__lingPreviewFrame');
     const realBack = dom.history.back.bind(dom.history);
     dom.history.back = () => {};
     await act(async () => clickButton('Back'));
@@ -264,7 +264,7 @@ test('a machine preview the hub could not open shows the failure with a retry, n
   const descriptors = Object.getOwnPropertyDescriptors(globalThis);
   const answers = [
     new Response('{"code":"node_unreachable"}', { status: 503 }),
-    new Response('{"url":"http://openchamber-preview.localhost:49152"}', { status: 200 }),
+    new Response('{"url":"http://ling-preview.localhost:49152"}', { status: 200 }),
   ];
   const asked: string[] = [];
   const fetchStub = spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
@@ -272,7 +272,7 @@ test('a machine preview the hub could not open shows the failure with a retry, n
     if (url.includes('/api/dev-servers')) {
       return Response.json({ servers: [{ port: 5173, url: 'http://localhost:5173/', command: 'vite' }] });
     }
-    if (!url.includes('/api/openchamber/nodes/preview-listeners')) return new Response('{}', { status: 404 });
+    if (!url.includes('/api/ling/nodes/preview-listeners')) return new Response('{}', { status: 404 });
     asked.push(url);
     return answers.shift() ?? new Response('{}', { status: 503 });
   });
@@ -302,7 +302,7 @@ test('a machine preview the hub could not open shows the failure with a retry, n
     await settle();
     await settle();
     expect(asked).toHaveLength(2);
-    expect(dom.document.querySelector('iframe')?.getAttribute('src')).toBe('http://openchamber-preview.localhost:49152/');
+    expect(dom.document.querySelector('iframe')?.getAttribute('src')).toBe('http://ling-preview.localhost:49152/');
   } finally {
     fetchStub.mockRestore();
     await act(async () => root.unmount());

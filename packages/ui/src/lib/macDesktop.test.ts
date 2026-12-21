@@ -11,9 +11,9 @@ describe('clearing session notifications', () => {
   const desktopWindow = (platform: string) => {
     const calls: Array<{ command: string; args: { sessionId?: string } }> = [];
     globalThis.window = Object.assign(Object.create(null), {
-      __OPENCHAMBER_ELECTRON__: { runtime: 'electron' },
-      __OPENCHAMBER_PLATFORM__: platform,
-      __OPENCHAMBER_DESKTOP__: {
+      __LING_ELECTRON__: { runtime: 'electron' },
+      __LING_PLATFORM__: platform,
+      __LING_DESKTOP__: {
         invoke: async (command: string, args: { sessionId?: string }) => {
           calls.push({ command, args });
           return null;

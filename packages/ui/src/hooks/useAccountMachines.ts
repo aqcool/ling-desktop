@@ -1,7 +1,7 @@
 import React from 'react';
 
 import type { AccountMachine } from '@/lib/account/machines';
-import { accountActions } from '@/stores/useOpenChamberAccountStore';
+import { accountActions } from '@/stores/useLingAccountStore';
 
 export type AccountMachinesState =
   | { status: 'loading' }

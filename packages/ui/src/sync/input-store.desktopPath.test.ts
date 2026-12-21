@@ -40,10 +40,10 @@ Object.defineProperty(globalThis, 'window', {
     addEventListener: () => {},
     removeEventListener: () => {},
     location: { search: '' },
-    __OPENCHAMBER_ELECTRON__: { runtime: 'electron' },
-    __OPENCHAMBER_LOCAL_ORIGIN__: origin,
-    __OPENCHAMBER_API_BASE_URL__: origin,
-    __OPENCHAMBER_DESKTOP__: {
+    __LING_ELECTRON__: { runtime: 'electron' },
+    __LING_LOCAL_ORIGIN__: origin,
+    __LING_API_BASE_URL__: origin,
+    __LING_DESKTOP__: {
       invoke: async () => null,
       // Stands in for Electron's `webUtils.getPathForFile`.
       pathForFile: (file: File) => `/Users/me/Documents/${file.name}`,
@@ -303,7 +303,7 @@ test('a desktop-dropped WAV or MP4 keeps its bytes, so a model that lists the ty
   const model = { providerID: 'provider', modelID: 'selected' };
   const originalMetadata = useConfigStore.getState().getModelMetadata;
   const write = spyOn(opencodeClient, 'writeOpenCodeTempFiles').mockImplementation(async (_directory, files) => (
-    files.map(({ filename }) => ({ filename, path: `/tmp/opencode/openchamber/test/${filename}` }))
+    files.map(({ filename }) => ({ filename, path: `/tmp/opencode/ling/test/${filename}` }))
   ));
   try {
     for (const [name, type, modality] of [['beeps.wav', 'audio/wav', 'audio'], ['clip.mp4', 'video/mp4', 'video']] as const) {
@@ -320,7 +320,7 @@ test('a desktop-dropped WAV or MP4 keeps its bytes, so a model that lists the ty
       });
       const [sent, note] = await attachedFilesForModel(model, [file!], '/repo', () => true);
       expect(sent).toBe(file!);
-      expect(await note?.file.text()).toContain(`[${name}](/tmp/opencode/openchamber/test/${name})`);
+      expect(await note?.file.text()).toContain(`[${name}](/tmp/opencode/ling/test/${name})`);
 
       useConfigStore.setState({
         getModelMetadata: () => ({ id: model.modelID, providerId: model.providerID, modalities: { input: ['text'] } }),

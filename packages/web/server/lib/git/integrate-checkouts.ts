@@ -7,7 +7,7 @@ import { readWorktreeRecords, type createWorktreeRegistry } from './worktree-reg
 import { assertLinkedRepositoryReachable, assertPathReachable, assertRepositoryReachable, realpathOf } from './reachable-disk.js';
 import type { GitCommandResult } from './service-contracts.js';
 
-const MARKER_FILE = 'openchamber-integrate';
+const MARKER_FILE = 'ling-integrate';
 const PICKING_LIMIT_MS = 10 * 60_000;
 
 const sha = z.string().regex(/^[0-9a-fA-F]{4,64}$/);
@@ -189,7 +189,7 @@ export const createIntegrateCheckouts = ({ runGit, runGitOrThrow, publishChange,
   const isEnumerable = (repoRoot: string) => registry.assertEnumerable(repoRoot).then(() => true, () => false);
 
   const create = async (repoRoot: string, startSha: string) => {
-    const tmpParent = path.join(os.homedir(), '.config', 'openchamber', 'tmp');
+    const tmpParent = path.join(os.homedir(), '.config', 'ling', 'tmp');
     await fs.mkdir(tmpParent, { recursive: true });
     const tmpDir = await fs.mkdtemp(path.join(tmpParent, 'oc-integrate-'));
     const key = await comparablePath(tmpDir);

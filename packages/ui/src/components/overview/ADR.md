@@ -1,6 +1,6 @@
 # ADR: the overview page
 
-Status: in progress, shipped dark behind `OPENCHAMBER_OVERVIEW_ENABLED`.
+Status: in progress, shipped dark behind `LING_OVERVIEW_ENABLED`.
 Decided with the maintainer, 2026-10-20 and 2026-10-21. `DOCUMENTATION.md`
 beside this file holds the invariants the code must keep; this file holds why
 the page exists, what was decided, what was tried and dropped, and what is
@@ -50,7 +50,7 @@ Sections, top to bottom (`lib/overview/overviewModel.ts` decides membership):
   open PR and no activity for 14 days, open by default. "Clean up all (N)" in
   the header for the ones where nothing is lost.
 
-"In work" means the sidebar's In work set (`metadata.openchamber.work`). With
+"In work" means the sidebar's In work set (`metadata.ling.work`). With
 the In work feature off, the page follows every session touched in the last
 two weeks instead (`isOverviewFollowed`).
 
@@ -146,13 +146,13 @@ only while open; closed, it costs nothing.
 
 ### Shipping dark
 
-The page is behind `OPENCHAMBER_OVERVIEW_ENABLED` (server,
+The page is behind `LING_OVERVIEW_ENABLED` (server,
 `packages/web/server/lib/overview/feature-flag.js`), reported to the client as
 `overviewFeatureAvailable` in the settings payload. Unset, there is no sidebar
 button, no command palette item, no item in the phone drawer's More menu, and
 `setOverviewOpen` refuses to open the page. It is absent rather than switched
 off, so the code can reach `main` and releases while the design is still being
-iterated. VS Code has no OpenChamber server, so it never has the page.
+iterated. VS Code has no ling server, so it never has the page.
 
 ## How the look was arrived at
 

@@ -4,6 +4,7 @@ import { ContextMenu as ContextMenuRoot } from '@/components/ui/context-menu';
 import { openContextMenuFromKeyboard } from '@/components/ui/contextMenuKeyboard';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Icon } from '@/components/icon/Icon';
+import { ActiveSessionBeam } from '@/components/activity/SessionBeam';
 import { SessionActivityIndicator } from '@/components/session/SessionActivityIndicator';
 import { SessionActivityDuration } from '@/components/session/SessionActivityDuration';
 import { useI18n } from '@/lib/i18n';
@@ -402,6 +403,7 @@ function SessionNodeItemComponent(props: SessionNodeItemProps): React.ReactNode 
               />
             }
           >
+          {!archivedBucket && (isStreaming || waitingOnUser) && <ActiveSessionBeam waiting={waitingOnUser} />}
           {treeSlot}
           {placeBesideLead}
           <div className="flex min-w-0 flex-1 items-center">

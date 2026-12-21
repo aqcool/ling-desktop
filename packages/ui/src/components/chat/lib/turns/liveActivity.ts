@@ -1,7 +1,7 @@
 import { isInvisibleText } from '@/lib/invisibleText';
 import { isLeadProjection, keepsLeadPages } from '@/lib/leadConversation';
 import { getLastConversationRecord, type TextPart, type ToolPart } from '@/lib/opencode/model';
-import { isShownInPlace, openChamberToolCall, renderedPage } from '@/lib/opencode/tools';
+import { isShownInPlace, lingToolCall, renderedPage } from '@/lib/opencode/tools';
 import { isSessionNoticePart } from '@/lib/opencode/session-notices';
 import { hasMcpAppViews } from '@/lib/opencode/mcp-apps';
 import { scriptCards } from '@/lib/opencode/script-cards';
@@ -41,7 +41,7 @@ const UI_BLOCK_FENCE = /^[ \t]*(`{3,}|~{3,})[ \t]*openui-lang[ \t]*$/m;
 
 const isSettledAsk = (part: ToolPart): boolean => (
     part.state.status !== 'running' && part.state.status !== 'pending'
-    && openChamberToolCall(part.tool, part.state.input)?.awaitsAnswer === true
+    && lingToolCall(part.tool, part.state.input)?.awaitsAnswer === true
 );
 
 const continuesShownText = (part: ToolPart, previous: ShownPart | undefined): boolean => (

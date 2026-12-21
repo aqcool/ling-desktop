@@ -5,7 +5,7 @@ import { useGuestsStore } from '@/lib/guests/store';
 import { nodeIdOfLocation, spaceIdOfLocation, upstreamKeyOf } from '@/lib/locations/location';
 import { retryMachineLaterPages } from '@/lib/nodeToolView';
 import { opencodeClient } from '@/lib/opencode/client';
-import { subscribeOpenchamberEvents } from '@/lib/openchamberEvents';
+import { subscribeLingEvents } from '@/lib/lingEvents';
 import { getRuntimeKey, subscribeRuntimeEndpointChanged } from '@/lib/runtime-switch';
 import { useLaterPages, useLaterPagesRead } from '@/sync/later-pages';
 import { retryLaterPages } from '@/sync/later-pages-sync';
@@ -64,6 +64,7 @@ export function useOpenDecisions(sessionId: string | null, directory: string | n
   React.useEffect(() => {
     if (owner === null || !sessionId) return undefined;
     const read = new DecisionScan({
+      initialPages: 1,
       readPage: (cursor, signal) => opencodeClient.getSessionMessages(
         sessionId,
         cursor ? { cursor, partShells: true, signal } : { limit: SCAN_FIRST_PAGE, order: 'desc', partShells: true, signal },
@@ -91,7 +92,7 @@ export function useOpenDecisions(sessionId: string | null, directory: string | n
       subscribeUpstreamGap((gap) => { if (gap === upstream) read.start(); }),
     ];
     let armed = false;
-    unsubscribes.push(subscribeOpenchamberEvents((event) => { if (armed && event.type === 'event-stream-ready') read.start(); }));
+    unsubscribes.push(subscribeLingEvents((event) => { if (armed && event.type === 'event-stream-ready') read.start(); }));
     queueMicrotask(() => { armed = true; });
     return () => {
       for (const unsubscribe of unsubscribes) unsubscribe();
