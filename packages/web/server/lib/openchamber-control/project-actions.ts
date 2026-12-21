@@ -233,7 +233,7 @@ export const createProjectActionsTool = ({
       return { ready: false, exitCode: readiness.exitCode, output: output(), note: `${note} output is the end of what it printed.` };
     }
     if (readiness.state === 'no-address') {
-      return { ready: false, note: 'It runs, and neither the action nor its output names an address, so OpenChamber cannot tell whether it is ready; read actions.logs.' };
+      return { ready: false, note: 'It runs, and neither the action nor its output names an address, so ling cannot tell whether it is ready; read actions.logs.' };
     }
     return {
       ready: false,
@@ -246,7 +246,7 @@ export const createProjectActionsTool = ({
 
   const execute = async (action: string, input: ControlInput, context: { directory: string | null; sessionId: string | null; signal?: AbortSignal | undefined }) => {
     const settings = await readEnabledSettings();
-    if (!settings) throw new OpenChamberControlError('The project actions tool is turned off in OpenChamber settings', 403);
+    if (!settings) throw new OpenChamberControlError('The project actions tool is turned off in ling settings', 403);
     const { directory, sessionId } = context;
     if (!directory) throw new OpenChamberControlError("This call carries no session folder, so it has no project's actions", 400);
     if (remoteDirectoryKind(directory) === 'space') {
@@ -255,7 +255,7 @@ export const createProjectActionsTool = ({
     const runtime = getTerminalRuntime();
     if (!runtime) throw new OpenChamberControlError('Project actions are not available on this server', 503);
     const actions = await readActions(directory, settings);
-    if (!actions) throw new OpenChamberControlError("This session's folder belongs to no OpenChamber project, so it has no actions", 404);
+    if (!actions) throw new OpenChamberControlError("This session's folder belongs to no ling project, so it has no actions", 404);
 
     if (action === 'actions.list') {
       return {
@@ -297,7 +297,7 @@ export const createProjectActionsTool = ({
         ...outcome,
         note: readiness.state === 'exited' ? outcome.note : `${outcome.note} It runs in the background and shows in the user's actions menu as started by you.`
           + ' Read its output with actions.logs, and stop it with actions.stop once it is no longer needed.'
-          + ' It also stops when this session is archived or OpenChamber quits.',
+          + ' It also stops when this session is archived or ling quits.',
       };
     }
 

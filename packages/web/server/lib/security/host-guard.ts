@@ -29,7 +29,7 @@ export const isRebindSafeHost = (hostHeader: string | undefined, trustedHostname
 
 const refusalText = (hostHeader: string | undefined) => {
   const name = parseHostname(hostHeader ?? '') ?? 'this name';
-  return `OpenChamber without a UI password answers only on localhost or an IP address. Open it that way, or set a UI password to use it at ${name}.`;
+  return `ling without a UI password answers only on localhost or an IP address. Open it that way, or set a UI password to use it at ${name}.`;
 };
 
 const refuseRequest = (res: http.ServerResponse, text: string) => {

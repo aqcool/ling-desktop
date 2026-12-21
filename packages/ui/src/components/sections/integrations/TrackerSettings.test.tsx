@@ -256,7 +256,7 @@ describe('TrackerSettings', () => {
     expect(container.textContent).toContain('Acme Tickets');
     expect(container.querySelector('[data-settings-item="integrations.acme-tickets"]')).not.toBeNull();
     expect(buttonLabels()).not.toContain('Connect');
-    expect(container.textContent).toContain('Update OpenChamber');
+    expect(container.textContent).toContain('Update ling');
   });
 
   const type = async (input: HTMLInputElement, value: string) => {
@@ -291,7 +291,7 @@ describe('TrackerSettings', () => {
     expect(container.textContent).toContain('Client ID');
     expect(container.textContent).not.toContain('The token needs:');
     expect(inputs().some((input) => input.readOnly && input.value === 'http://localhost/api/tracker/ext-youtrack/oauth/callback')).toBe(true);
-    expect(container.textContent).not.toContain('Update OpenChamber');
+    expect(container.textContent).not.toContain('Update ling');
 
     await click('API token');
     expect(container.textContent).not.toContain('Client ID');
@@ -527,7 +527,7 @@ describe('TrackerSettings', () => {
     status = { connected: false, connect: { ...connect, instance: 'https://yt.example.com' } };
     await mount(youtrack({ authMethods: [] }), serviceOnly);
     expect(container.textContent).toContain(hint);
-    expect(container.textContent).not.toContain('Update OpenChamber');
+    expect(container.textContent).not.toContain('Update ling');
     expect(buttonLabels()).not.toContain('Connect');
     expect(buttonLabels()).not.toContain('Disconnect');
 
@@ -539,7 +539,7 @@ describe('TrackerSettings', () => {
     await mount(youtrack({ authMethods: [] }), serviceOnly);
     expect(container.textContent).toContain('offline');
     expect(container.textContent).not.toContain(hint);
-    expect(container.textContent).not.toContain('Update OpenChamber');
+    expect(container.textContent).not.toContain('Update ling');
 
     await act(async () => { root?.unmount(); });
     root = undefined;

@@ -103,14 +103,14 @@ export function createMachineWork(dependencies: MachineWorkDependencies) {
   const requireAgentTools = (node: NodeRecord, action: string) => {
     const capabilities = host.liveOf(node.id).status?.capabilities ?? node.last?.capabilities;
     if (!capabilities?.includes(NODE_AGENT_TOOLS_CAPABILITY) || (action === 'usage.read' && !capabilities.includes(NODE_QUOTA_CAPABILITY))) {
-      throw new OpenChamberControlError(`Update OpenChamber on ${node.name} to use ${action} there`, 409, { code: 'needs_update' });
+      throw new OpenChamberControlError(`Update ling on ${node.name} to use ${action} there`, 409, { code: 'needs_update' });
     }
   };
 
   const requireScheduleApproval = async (node: NodeRecord) => {
     const status = machineStatusSchema.safeParse(await delegation.callJson(node.id, { method: 'GET', path: '/api/openchamber/node/status', timeoutMs: NODE_SESSION_READ_TIMEOUT_MS })).data;
     if (status?.serverId === node.serverId && status.capabilities.includes(NODE_SCHEDULE_APPROVAL_CAPABILITY)) return;
-    throw new OpenChamberControlError(`Update OpenChamber on ${node.name} to turn its scheduled tasks on from here, or turn this task on in Scheduled tasks on ${node.name}`, 409, { code: 'needs_update' });
+    throw new OpenChamberControlError(`Update ling on ${node.name} to turn its scheduled tasks on from here, or turn this task on in Scheduled tasks on ${node.name}`, 409, { code: 'needs_update' });
   };
 
   const machinesList = async ({ contextDirectory }: MachineWorkContext) => {

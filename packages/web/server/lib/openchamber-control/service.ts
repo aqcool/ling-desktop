@@ -245,11 +245,11 @@ export const createOpenChamberControlService = (dependencies: ControlDependencie
 
   const wait = (duration: number, signal?: AbortSignal) => {
     if (!signal) return sleep(duration);
-    if (signal.aborted) return Promise.reject(new OpenChamberControlError('OpenChamber action was cancelled', 499));
+    if (signal.aborted) return Promise.reject(new OpenChamberControlError('ling action was cancelled', 499));
     return new Promise<void>((resolve, reject) => {
       const onAbort = () => {
         signal.removeEventListener('abort', onAbort);
-        reject(new OpenChamberControlError('OpenChamber action was cancelled', 499));
+        reject(new OpenChamberControlError('ling action was cancelled', 499));
       };
       signal.addEventListener('abort', onAbort, { once: true });
       sleep(duration).then(() => {
@@ -265,7 +265,7 @@ export const createOpenChamberControlService = (dependencies: ControlDependencie
   const getClient = async (directory: string | null = ''): Promise<ControlClient> => {
     if (directory && isOpenCodeDirectoryTrusted && !(await isOpenCodeDirectoryTrusted(directory))) {
       throw new OpenChamberControlError(
-        `OpenCode is paused for ${directory}: its configuration runs plugins or commands the user has not trusted. Ask the user to open the folder in OpenChamber and trust it.`,
+        `OpenCode is paused for ${directory}: its configuration runs plugins or commands the user has not trusted. Ask the user to open the folder in ling and trust it.`,
         403,
       );
     }
@@ -460,7 +460,7 @@ export const createOpenChamberControlService = (dependencies: ControlDependencie
     const deadline = now() + timeoutMs;
     let observedActivity = false;
     while (true) {
-      if (signal?.aborted) throw new OpenChamberControlError('OpenChamber action was cancelled', 499);
+      if (signal?.aborted) throw new OpenChamberControlError('ling action was cancelled', 499);
       const status = await sessionStatus(client, sessionID);
       if (status.type === 'waiting') return status;
       if (status.type === 'busy') {
@@ -947,7 +947,7 @@ export const createOpenChamberControlService = (dependencies: ControlDependencie
   const executeHere = async (action: string, input: ControlInput, contextDirectory: ControlInput['directory'], options: ControlOptions, chosenByAuto?: true) => {
     try {
       if (!CONTROL_ACTIONS.has(action)) {
-        throw new OpenChamberControlError(`Unsupported OpenChamber action: ${action || 'missing'}`, 400);
+        throw new OpenChamberControlError(`Unsupported ling action: ${action || 'missing'}`, 400);
       }
       if (options.hubCaller && action !== 'usage.read' && (TARGETED_AGENT_ACTIONS.has(action) || HOLDER_AGENT_ACTIONS.has(action) || action === 'session.status')) await agentTools.assertOn(action);
       const remote = await remoteChildren.run(action, input, options.hubCaller, (create) => executeSessionAction(action, input, contextDirectory, options.signal, options.contextSessionId, options.startedByExtension, create));
@@ -1199,9 +1199,9 @@ export const createOpenChamberControlService = (dependencies: ControlDependencie
           return { sessionId: sessionID, directory, role, sessionStatus: currentStatus, messages: await sessionMessages(client, sessionID, role, limit) } satisfies SessionMessagesResult;
         }
       }
-      throw new OpenChamberControlError(`Unsupported OpenChamber action: ${action || 'missing'}`, 400);
+      throw new OpenChamberControlError(`Unsupported ling action: ${action || 'missing'}`, 400);
     } catch (error) {
-      throw asControlError(error, `Failed to execute ${action || 'OpenChamber action'}`);
+      throw asControlError(error, `Failed to execute ${action || 'ling action'}`);
     }
   };
 

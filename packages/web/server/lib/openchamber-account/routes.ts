@@ -12,7 +12,7 @@ const accountIdSchema = z.string().regex(/^[A-Za-z0-9_-]{1,80}$/);
 const instanceIdSchema = z.string().regex(/^[A-Za-z0-9_-]{1,64}$/);
 const deviceIdSchema = z.string().regex(/^[A-Za-z0-9_-]{1,64}$/);
 
-const ENTERPRISE_ERROR = 'Enterprise mode turns OpenChamber accounts off on this server.';
+const ENTERPRISE_ERROR = 'Enterprise mode turns ling accounts off on this server.';
 
 const refusal = (res: Response<unknown>, error: Error, fallback: string) => {
   if (error instanceof AccountUnavailableError) {
@@ -20,7 +20,7 @@ const refusal = (res: Response<unknown>, error: Error, fallback: string) => {
       case 'enterprise_mode':
         return res.status(403).json({ error: ENTERPRISE_ERROR, code: 'enterprise_mode' });
       case 'not_launched':
-        return res.status(404).json({ error: 'OpenChamber accounts are not available in this build.', code: 'not_launched' });
+        return res.status(404).json({ error: 'ling accounts are not available in this build.', code: 'not_launched' });
       case 'not_enabled':
         return res.status(503).json({ error: 'The account service does not take sign-ins yet.', code: 'not_enabled' });
       case 'unreachable':

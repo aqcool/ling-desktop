@@ -228,8 +228,8 @@ test('a Lead uses the catalog and PNG proxy of its own machine', async () => {
   await act(async () => markMachine('online'));
   const root = createRoot(document.body.appendChild(document.createElement('div')));
   await act(async () => root.render(<><Lead directory="/local" /><Lead directory={directory} /></>));
-  expect(names.get('/local')).toEqual(['OpenChamber', 'here']);
-  expect(names.get(directory)).toEqual(['OpenChamber', 'there']);
+  expect(names.get('/local')).toEqual(['ling', 'here']);
+  expect(names.get(directory)).toEqual(['ling', 'there']);
   expect(await (await loads[0]).text()).toBe('fixture image');
   expect(files).toContain(JSON.stringify({ path: 'art/there.png' }));
   expect(files).not.toContain(JSON.stringify({ path: 'art/here.png' }));
@@ -237,12 +237,12 @@ test('a Lead uses the catalog and PNG proxy of its own machine', async () => {
   const change = () => act(async () => EventSourceFixture.instances.at(-1)?.emit('openchamber:node-guests-changed', { nodeId: NODE }));
   status = 502;
   await change();
-  expect(names.get(directory)).toEqual(['OpenChamber', 'there']);
-  expect(names.get('/local')).toEqual(['OpenChamber', 'here']);
+  expect(names.get(directory)).toEqual(['ling', 'there']);
+  expect(names.get('/local')).toEqual(['ling', 'here']);
   status = 200;
   served = [];
   await change();
-  expect(names.get(directory)).toEqual(['OpenChamber']);
+  expect(names.get(directory)).toEqual(['ling']);
   await act(async () => root.unmount());
 });
 

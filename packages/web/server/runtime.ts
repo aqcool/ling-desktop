@@ -2127,7 +2127,7 @@ const openChamberControlService = createOpenChamberControlService({
   notifyUser: async (input) => {
     const settings = await readSettingsFromDiskMigrated().catch(() => null);
     if (settings?.agentNotifyToolEnabled !== true) {
-      return { status: 403, body: { error: 'The notify tool is turned off in OpenChamber settings' } };
+      return { status: 403, body: { error: 'The notify tool is turned off in ling settings' } };
     }
     return pluginNotificationEmitter.emit(input);
   },
@@ -2476,7 +2476,7 @@ async function main(options: WebUiServerOptions = {}) {
     hasPendingSharedPage: sharePagesRuntime.hasPendingAnswer,
     hasPendingRequests: (id) => autoReviewRuntime.holdsDelivery(id) || sessionRuntime.getPendingBlockingRequestsSnapshot()[id] !== undefined,
   });
-  const machines = createMachinesRuntime({ getRelayIdentity: () => relayServiceInstance?.getRelayIdentity() ?? Promise.reject(new Error('This OpenChamber has no machine identity yet')),
+  const machines = createMachinesRuntime({ getRelayIdentity: () => relayServiceInstance?.getRelayIdentity() ?? Promise.reject(new Error('This ling has no machine identity yet')),
     publishedStatus: (...args) => sessionRuntime.confirmRemoteStatus(...args, sessionLead.needsRemoteStatus),
     watchReports: watchRuntime.reports, onSessionReport: (id) => { void dispatchResultsRuntime.flushWhenNobodyWorks(id); },
     pendingWorkflowNodes: poolRuntime.pendingWorkflowNodes,

@@ -1339,8 +1339,8 @@ describe('workflow runtime', () => {
     const runtime = createWorkflowRuntime({ store, agentSessions: agents, postSynthetic: async () => {}, fsPromises: fs, path, sleep: async () => {}, isProcessAlive: () => false });
     await runtime.start();
     await runtime.resumeInterrupted();
-    expect(await store.get(runId)).toMatchObject({ version: 1, state: 'stopped', error: 'OpenChamber restarted while the workflow ran.' });
-    await expect(runtime.resume({ runId })).rejects.toThrow('An earlier version of OpenChamber made this run');
+    expect(await store.get(runId)).toMatchObject({ version: 1, state: 'stopped', error: 'ling restarted while the workflow ran.' });
+    await expect(runtime.resume({ runId })).rejects.toThrow('An earlier version of ling made this run');
     expect(agents.started).toEqual([]);
     await store.flush();
   });

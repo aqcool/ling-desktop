@@ -126,7 +126,7 @@ const callError = (message: string, { status, code, kind = 'provider-error', out
   return error;
 };
 
-const malformed = (label: string, detail: string, outbound: OutboundAttempt[] = []) => callError(`${label} answered something OpenChamber cannot use: ${detail}`, {
+const malformed = (label: string, detail: string, outbound: OutboundAttempt[] = []) => callError(`${label} answered something ling cannot use: ${detail}`, {
   status: 502, code: 'MALFORMED_PROVIDER_RESPONSE', outbound,
 });
 

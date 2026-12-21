@@ -291,7 +291,7 @@ export const registerAuthAndAccessRoutes = (app: Application, dependencies: Auth
     getPairingTransports = () => ({ local: null, lan: null, relayAvailable: true }),
     getDirectCandidateUrls = () => [],
     getServerId = async () => null,
-    getServerLabel = () => 'OpenChamber',
+    getServerLabel = () => 'ling',
     refusesClientKind = () => false,
     verifyAccountGrant,
   } = dependencies;

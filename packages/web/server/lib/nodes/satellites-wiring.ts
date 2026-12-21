@@ -78,7 +78,7 @@ const callerOf = (request: NodesHost['request'], want: (nodeId: string) => void,
   if (call.path === SEALED_PROJECT_FILES_ROUTE && (answer.status === 404 && failure.data?.code !== 'project_not_found' || answer.status === 405)) {
     throw machineFilesNeedUpdate((await known()).find((node) => node.id === nodeId)?.name ?? nodeId);
   }
-  if (answer.status === 404 && !failure.success) throw new SatelliteError('needs_update', 'The machine runs an OpenChamber that cannot keep projects ready yet; update it', 409);
+  if (answer.status === 404 && !failure.success) throw new SatelliteError('needs_update', 'The machine runs a ling that cannot keep projects ready yet; update it', 409);
   throw new SatelliteError(failure.data?.code ?? 'node_failed', failure.data?.error ?? `The machine answered with ${answer.status}`, answer.status >= 500 ? 503 : answer.status);
 };
 

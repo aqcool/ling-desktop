@@ -159,7 +159,7 @@ export function createDockerPlace({ runCommand, openCommandStream = openCommandS
   const ownLabelsOf = (spaceId: string, name: string, entry: DockerContainer) => {
     const labels = parseSpaceLabels(entry.Config?.Labels);
     if (labels === null || labels.id !== spaceId || labels.owner !== owner) {
-      throw new SpaceError('space_not_ours', `Container ${name} exists but this OpenChamber installation did not create it`);
+      throw new SpaceError('space_not_ours', `Container ${name} exists but this ling installation did not create it`);
     }
     return labels;
   };

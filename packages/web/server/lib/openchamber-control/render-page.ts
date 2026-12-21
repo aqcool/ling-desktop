@@ -159,7 +159,7 @@ const ANSWERED_NOTE = "The user answered on the page. summary is their choice in
 
 export const RENDER_PAGE_CLOSED_IN_CHAT_NOTE = "The user did not answer on the page and wrote in the chat instead; their message follows this result. Continue from that message and don't ask the same question on a page again unless they want it.";
 
-export const RENDER_PAGE_CONNECTION_LOST_NOTE = "The connection to OpenChamber was lost while this call waited for the user, so the page is closed and no answer came back. Don't show it again on your own: say what is blocked and end your turn; the user can ask you to continue.";
+export const RENDER_PAGE_CONNECTION_LOST_NOTE = "The connection to ling was lost while this call waited for the user, so the page is closed and no answer came back. Don't show it again on your own: say what is blocked and end your turn; the user can ask you to continue.";
 
 const UI_NOT_DRAWN_NOTE = "The chat could not draw this ui, so the user saw its source instead of fields. Fix the program from the errors below and call again.";
 
@@ -318,7 +318,7 @@ const isOperatorChild = async (readSession: NonNullable<RenderPageDependencies['
 
 export const createRenderPageAction = ({ isEnabled, pageAnswers, hasUnreadChat, readSession = async () => null, laterPages = null, sharePages = null }: RenderPageDependencies) => async (input: ControlInput, { sessionId, callId, directory, signal, onAccepted }: RenderPageContext = {}) => {
   if (!await isEnabled()) {
-    throw new OpenChamberControlError('The render tool is turned off in OpenChamber settings', 403);
+    throw new OpenChamberControlError('The render tool is turned off in ling settings', 403);
   }
   if ((input.awaitAnswer === true || input.answerLater === true) && sessionId && await isOperatorChild(readSession, sessionId)) {
     throw new OpenChamberControlError(OPERATOR_CHILD_REFUSAL, 403);

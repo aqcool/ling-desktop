@@ -192,9 +192,9 @@ jobs:
           VERSION: ${{ needs.prepare.outputs.version }}
         run: |
           set -euo pipefail
-          APP_PATH=$(find packages/electron/dist/mac* -maxdepth 1 -name "OpenChamber.app" -print -quit)
+          APP_PATH=$(find packages/electron/dist/mac* -maxdepth 1 -name "ling.app" -print -quit)
           if [ -z "$APP_PATH" ]; then
-            echo "Error: OpenChamber.app not found"
+            echo "Error: ling.app not found"
             ls -la packages/electron/dist/
             exit 1
           fi

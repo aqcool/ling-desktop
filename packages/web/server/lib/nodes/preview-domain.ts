@@ -88,7 +88,7 @@ export function createDomainPreviews(listeners: PreviewListeners, readDomain: ()
       const path = new URL(req.url ?? '/', 'http://localhost');
       const ticket = path.pathname.startsWith(LAUNCH) ? path.pathname.slice(LAUNCH.length) : undefined;
       const grant = await grantFor(req, ticket);
-      if (!grant) return refuse(404, 'This preview has closed. Open it again in OpenChamber.');
+      if (!grant) return refuse(404, 'This preview has closed. Open it again in ling.');
       if (ticket !== undefined) {
         if (req.method !== 'GET' || req.headers['sec-fetch-site'] === 'same-site' || !tickets.delete(ticket)) return refuse(403, 'Open the preview on a separate HTTPS site.');
         const session = await grantFor(req) ?? grant;
@@ -104,7 +104,7 @@ export function createDomainPreviews(listeners: PreviewListeners, readDomain: ()
         }).end();
         return;
       }
-      if (req.headers['service-worker'] || !await authorize(req, grant)) return refuse(403, 'Open this preview from OpenChamber.');
+      if (req.headers['service-worker'] || !await authorize(req, grant)) return refuse(403, 'Open this preview from ling.');
       await proxy(req, res, () => refuse(502, 'The dev server did not answer.'));
     })().catch(() => { if (!res.headersSent) refuse(502, 'The machine or dev server did not answer.'); else res.destroy(); });
   });

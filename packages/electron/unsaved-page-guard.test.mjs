@@ -35,8 +35,8 @@ test('desktop_set_unsaved_page_guard is permitted for remote pages', () => {
 
 test('sanitizeUnsavedPageTitle strips control/bidi characters and falls back cleanly', () => {
   assert.equal(sanitizeUnsavedPageTitle('  Config\u202e\nEditor  '), 'Config Editor');
-  assert.equal(sanitizeUnsavedPageTitle('   '), 'OpenChamber');
-  assert.equal(sanitizeUnsavedPageTitle(null), 'OpenChamber');
+  assert.equal(sanitizeUnsavedPageTitle('   '), 'ling');
+  assert.equal(sanitizeUnsavedPageTitle(null), 'ling');
 });
 
 test('per-window registration clears automatically on did-navigate, render-process-gone, and destroy', () => {

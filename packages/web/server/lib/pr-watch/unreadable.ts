@@ -3,7 +3,7 @@ const UNREADABLE_LIMIT_MS = UNREADABLE_LIMIT_MINUTES * 60_000;
 const CHECK_INTERVAL_MS = 60_000;
 const SUSPENDED_GAP_MS = 2 * CHECK_INTERVAL_MS;
 
-export const UNREADABLE_EVENT_TEXT = `OpenChamber could not read it for ${UNREADABLE_LIMIT_MINUTES} minutes`;
+export const UNREADABLE_EVENT_TEXT = `ling could not read it for ${UNREADABLE_LIMIT_MINUTES} minutes`;
 export const UNREADABLE_NEXT = 'You are no longer watching it, and nothing about it is known since. Check it yourself; call wait.start with source "pr" again when you need to wait for it once more.';
 
 export function createReadClock<Watch extends { startedAt: number }>(now: () => number) {

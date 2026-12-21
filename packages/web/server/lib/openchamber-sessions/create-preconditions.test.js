@@ -290,11 +290,11 @@ describe('session creation preconditions', () => {
     });
     await expect(f.service.create({ directory, prompt: request.prompt })).rejects.toMatchObject({
       statusCode: 403,
-      message: `OpenCode is paused for ${directory}: its configuration runs plugins or commands the user has not trusted. Ask the user to open the folder in OpenChamber and trust it.`,
+      message: `OpenCode is paused for ${directory}: its configuration runs plugins or commands the user has not trusted. Ask the user to open the folder in ling and trust it.`,
     });
     await expect(f.service.create(request)).rejects.toMatchObject({
       statusCode: 403,
-      message: 'OpenCode is paused for /fixture/project: its configuration runs plugins or commands the user has not trusted. Ask the user to open the folder in OpenChamber and trust it.',
+      message: 'OpenCode is paused for /fixture/project: its configuration runs plugins or commands the user has not trusted. Ask the user to open the folder in ling and trust it.',
     });
     expect(f.createWorktree).not.toHaveBeenCalled();
     expect(f.sdk.plugin.list).not.toHaveBeenCalled();
@@ -310,7 +310,7 @@ describe('session creation preconditions', () => {
       partial: true,
       partialAction: 'worktree-created',
       directory,
-      message: `OpenCode is paused for ${directory}: its configuration runs plugins or commands the user has not trusted. Ask the user to open the folder in OpenChamber and trust it.`,
+      message: `OpenCode is paused for ${directory}: its configuration runs plugins or commands the user has not trusted. Ask the user to open the folder in ling and trust it.`,
     });
     expect(f.createWorktree).toHaveBeenCalledTimes(1);
     expect(f.sdk.plugin.list).not.toHaveBeenCalled();
@@ -329,7 +329,7 @@ describe('session creation preconditions', () => {
     try {
       await expect(f.service.create({ directory, prompt: request.prompt })).rejects.toMatchObject({
         statusCode: 403,
-        message: `OpenCode is paused for ${directory}: its configuration runs plugins or commands the user has not trusted. Ask the user to open the folder in OpenChamber and trust it.`,
+        message: `OpenCode is paused for ${directory}: its configuration runs plugins or commands the user has not trusted. Ask the user to open the folder in ling and trust it.`,
       });
     } finally {
       vi.unstubAllGlobals();
@@ -344,7 +344,7 @@ describe('session creation preconditions', () => {
     });
     const expected = {
       statusCode: 403,
-      message: `OpenCode is paused for ${directory}: its configuration runs plugins or commands the user has not trusted. Ask the user to open the folder in OpenChamber and trust it.`,
+      message: `OpenCode is paused for ${directory}: its configuration runs plugins or commands the user has not trusted. Ask the user to open the folder in ling and trust it.`,
     };
     await expect(f.service.send('ses_1', { directory, prompt: 'continue' })).rejects.toMatchObject(expected);
     await expect(f.service.fork('ses_1', { directory, prompt: 'branch' })).rejects.toMatchObject(expected);

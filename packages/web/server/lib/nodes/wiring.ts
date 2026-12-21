@@ -85,9 +85,9 @@ import type { DesktopForward } from './transport.js';
 export const readServerLabel = () => {
   try {
     const name = os.hostname();
-    return name.trim().length > 0 ? name.trim() : 'OpenChamber';
+    return name.trim().length > 0 ? name.trim() : 'ling';
   } catch {
-    return 'OpenChamber';
+    return 'ling';
   }
 };
 
@@ -447,7 +447,7 @@ export function createMachinesRuntime<Settings>({ dataDir, pendingWorkflowNodes,
   const hubCallerOf = async (req: IncomingMessage): Promise<HubCaller | null> => {
     const authenticated = await clientOf(req);
     if (authenticated?.client?.clientKind !== HUB_CLIENT_KIND || !authenticated.hubServerId) return null;
-    return { hub: authenticated.hubServerId, hubLabel: authenticated.client.deviceName || authenticated.client.label || 'another OpenChamber' };
+    return { hub: authenticated.hubServerId, hubLabel: authenticated.client.deviceName || authenticated.client.label || 'another ling' };
   };
 
   const publisher = createNodeStatusPublisher({ readStatus: status.read, publish: (event) => broadcastUiEvent({ type: event.type, properties: JSON.parse(JSON.stringify(event.properties)) }, { remote: false }) });

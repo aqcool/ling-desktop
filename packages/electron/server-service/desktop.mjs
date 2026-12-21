@@ -288,13 +288,13 @@ export const createDesktopServerService = ({
   const handle = {
     getPort: () => port,
     getQuitRiskStatus: async () => {
-      if (!current) throw new Error('the OpenChamber server is restarting');
+      if (!current) throw new Error('the ling server is restarting');
       return current.getQuitRiskStatus();
     },
     getUpdateIdleStatus: () => (current ? current.getUpdateIdleStatus() : Promise.resolve({ state: 'unknown' })),
     getManagedOpenCodePreflight: () => (current ? current.getManagedOpenCodePreflight() : Promise.resolve(false)),
     mintOutsideFileGrant: async (filePath, scopes) => {
-      if (!current) throw new Error('the OpenChamber server is restarting');
+      if (!current) throw new Error('the ling server is restarting');
       return current.mintOutsideFileGrant(filePath, scopes);
     },
     getOpenCodeProcessInfo: () => (current ?? ended)?.getOpenCodeProcessInfo() ?? null,

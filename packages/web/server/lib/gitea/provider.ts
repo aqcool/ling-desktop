@@ -264,7 +264,7 @@ export function createGiteaFamilyProvider(build: GiteaFamilyProviderOptions) {
     const { version, supported, edition: probed } = await probeGiteaVersion({ origin, token, fetch: fetchImpl, timeoutMs, label });
     return supported
       ? { version, supported, edition: probed }
-      : { version, supported, edition: probed, message: `${label} ${version} is older than OpenChamber supports (${edition.minimum})` };
+      : { version, supported, edition: probed, message: `${label} ${version} is older than ling supports (${edition.minimum})` };
   };
   type ProbeResult = Parameters<NonNullable<PatAccountAuthOptions['ownerElsewhere']>>[0];
   const servesEdition = (target: GiteaFamilyProviderOptions['edition'], { version, edition: probed }: ProbeResult) => (probed ? probed === target.id : target.serves(version));

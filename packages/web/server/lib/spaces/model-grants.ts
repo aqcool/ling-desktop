@@ -72,8 +72,8 @@ export function createModelGrants<HostSecret>({ hostCatalog, readHostSecret }: {
       if (source.kind === 'stored' && await hostCatalog.hasStoredLogin(source.integration).catch(() => false)) {
         throw new SpaceError('stored_key_is_login', `${asked.provider} is connected on this computer by a sign-in, not an API key, and a space can only be given a key. Connect it with an API key in Settings, Providers, or give a key another way.`);
       }
-      if (source.kind === 'stored') throw new SpaceError('stored_key_missing', `OpenChamber has no key saved for ${asked.provider}. Add one in Settings, Providers, or give a key another way.`);
-      throw new SpaceError('secret_source_missing', `The environment variable ${'name' in asked.secret ? asked.secret.name : undefined} is not set for OpenChamber, so there is no key to give.`);
+      if (source.kind === 'stored') throw new SpaceError('stored_key_missing', `ling has no key saved for ${asked.provider}. Add one in Settings, Providers, or give a key another way.`);
+      throw new SpaceError('secret_source_missing', `The environment variable ${'name' in asked.secret ? asked.secret.name : undefined} is not set for ling, so there is no key to give.`);
     }
     const window: ModelGrantWindow = { upstream, header, secret };
     const headers = known ? null : headersOf(definition);

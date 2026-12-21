@@ -48,7 +48,7 @@ export const reconcileItem = async (input: ReconcileInput): Promise<Decision> =>
   const localChanged = localHash !== baseHash;
 
   if (remote && remote.schemaVersion > adapter.schemaVersion) {
-    return { type: 'hold', status: 'needs-update', reason: `Written by a newer OpenChamber (schema ${remote.schemaVersion})` };
+    return { type: 'hold', status: 'needs-update', reason: `Written by a newer ling (schema ${remote.schemaVersion})` };
   }
   if (remote?.retirement) {
     if (localHash !== null) return { type: 'upload' };

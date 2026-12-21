@@ -24,7 +24,7 @@ type OpenGuestCommitOptions = {
 };
 
 export const openGuestCommit = async ({ sha, directory, git, currentBranch, nestedRepositories, supported }: OpenGuestCommitOptions): Promise<GuestOpenCommitResult> => {
-  if (!supported) return { ok: false, code: 'UNSUPPORTED', message: 'This OpenChamber surface has no Diff view.' };
+  if (!supported) return { ok: false, code: 'UNSUPPORTED', message: 'This ling surface has no Diff view.' };
   if (!isGuestCommitSha(sha)) return { ok: false, code: 'HOST_REJECTED', message: 'Commit id must be 7 to 64 hex characters.' };
   if (!directory) return { ok: false, code: 'NO_DIRECTORY', message: 'No project is open.' };
   if (!git) return { ok: false, code: 'HOST_UNAVAILABLE', message: 'Git is not available yet.' };
@@ -57,7 +57,7 @@ export const openGuestCommit = async ({ sha, directory, git, currentBranch, nest
   if (isMobileSurfaceRuntime()) {
     return openMobileWorkspace({ tab: 'changes', commit: { directory: repository } })
       ? { ok: true }
-      : { ok: false, code: 'UNSUPPORTED', message: 'This OpenChamber surface has no Diff view.' };
+      : { ok: false, code: 'UNSUPPORTED', message: 'This ling surface has no Diff view.' };
   }
   useUIStore.getState().openContextPanelTab(directory, { mode: 'diff', diffScope: 'commit' });
   return { ok: true };

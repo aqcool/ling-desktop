@@ -181,7 +181,7 @@ export function registerTrackerRoutes(app: Application, { registry }: { registry
         error: queryValue(req, 'error'),
         errorDescription: queryValue(req, 'error_description'),
       });
-      return finish(200, 'Connected', 'You can close this tab and return to OpenChamber.');
+      return finish(200, 'Connected', 'You can close this tab and return to ling.');
     } catch (error) {
       if (error instanceof TrackerRouteError || isUserError(error)) {
         return finish(400, 'Could not connect', error.message);

@@ -136,7 +136,7 @@ export function registerTtsRoutes(app: Application, { sayTTSCapability }: { sayT
   });
 
   app.post(['/api/voice/token', '/api/text/summarize', '/api/stt/transcribe'], (_req, res) =>
-    res.status(410).json({ error: 'This OpenChamber route has been retired' }));
+    res.status(410).json({ error: 'This ling route has been retired' }));
 
   app.post('/api/tts/speak', async (req, res) => {
     if (!req.is('application/json')) {

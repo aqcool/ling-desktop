@@ -403,7 +403,7 @@ export const registerNotificationRoutes = (app: {
   });
 
   app.get('/api/sessions/:id/status', (_req, res) =>
-    res.status(410).json({ error: 'This OpenChamber route has been retired' }));
+    res.status(410).json({ error: 'This ling route has been retired' }));
 
   app.post('/api/sessions/:id/view', (req, res) => {
     const sessionId = req.params.id;
@@ -430,5 +430,5 @@ export const registerNotificationRoutes = (app: {
   });
 
   app.post('/api/notifications/auto-accept', (_req, res) =>
-    res.status(410).json({ error: 'This OpenChamber route has been retired' }));
+    res.status(410).json({ error: 'This ling route has been retired' }));
 };

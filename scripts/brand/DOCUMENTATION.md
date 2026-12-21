@@ -4,7 +4,7 @@
 
 `scripts/brand` owns every drawing of the OpenChamber logo. `geometry.mjs` describes the shapes; `raster.mjs` turns them into PNG, the pixel-exact small cube and `.ico` files; `generate.mjs` writes each file where its runtime reads it. `bun run brand:generate` rewrites all of them; `bun run brand:generate --check` fails when a generated text file was edited by hand.
 
-The standard desktop build uses four LING originals under `packages/electron/resources/icons`. The macOS build compiles `icon-macos.png` into `Assets.car` and `icon.icns` with `bun run --cwd packages/electron generate:macos-icon`. Windows and Linux use `icon.png` for packaging. Windows loads `tray/tray-windows.ico` directly and Linux uses the package icon. The macOS menu bar templates use the whale path from `icon-win.svg`, with a dot for unread activity and a pulsing silhouette while busy. The running app reads its separate icon preference in Appearance.
+The standard desktop build uses four LING originals under `packages/electron/resources/icons`. The macOS build compiles `icon-macos.png` into `Assets.car` and `icon.icns` with `bun run --cwd packages/electron generate:macos-icon`. Windows and Linux use `icon.png` for packaging. Windows and Linux tray icons come from `application-icons/fold-indigo.png`. The macOS menu bar templates use its monochrome silhouette, with a dot for unread activity and a pulsing silhouette while busy. The running app reads its separate icon preference in Appearance.
 
 The OpenChamber logo has four drawings:
 

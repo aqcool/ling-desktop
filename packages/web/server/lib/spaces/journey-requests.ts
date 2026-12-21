@@ -28,7 +28,7 @@ interface CreationRefusals {
 }
 export const CREATE_REFUSALS: CreationRefusals = {
   placeId: ['place_not_found', 'A space is made on one of the configured places.'],
-  projectDirectory: ['project_not_registered', 'A space is made for a project this OpenChamber knows. Add the project first, then create the space.'],
+  projectDirectory: ['project_not_registered', 'A space is made for a project this ling knows. Add the project first, then create the space.'],
   name: ['invalid_space_name', 'A space needs a name.'],
   start: ['invalid_snapshot_mode', 'A space starts from a clean commit or with the uncommitted changes.'],
   network: ['invalid_network', 'The network of a space is allowlist or open, with a list of domain names for the allowlist.'],

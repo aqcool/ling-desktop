@@ -77,7 +77,7 @@ export const useSessionPlace = ({ sessionId, session, fallbackDirectory, chatCon
     if (chatContext) return null;
     if (resolvedProjectLabel) return resolvedProjectLabel;
     const project = pathMatchedProject ?? (activeProjectFallback ? activeProject : null);
-    if (!project) return compactPath(openDirectory) || 'OpenChamber';
+    if (!project) return compactPath(openDirectory) || 'ling';
     const label = project.label?.trim();
     if (label) return label;
     return project.path.split(/[\\/]/).filter(Boolean).at(-1) ?? project.path;

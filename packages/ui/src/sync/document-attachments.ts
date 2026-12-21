@@ -13,7 +13,7 @@ const MAX_ODF_SPACES_PER_ELEMENT = 100
 const MAX_ODS_REPEAT = 1_000
 const MAX_ODS_COLUMNS = 1_024
 const MAX_NUMBER_FORMAT_CHARS = 255
-const TEXT_TRUNCATION_NOTICE = "\n\n[Document text truncated by OpenChamber]\n"
+const TEXT_TRUNCATION_NOTICE = "\n\n[Document text truncated by ling]\n"
 
 const OFFICE_EXTENSIONS = new Set(["docx", "pptx", "xlsx", "odt", "odp", "ods"])
 const IMAGE_MIMES = new Map([

@@ -34,7 +34,7 @@ const BROADCAST_THROTTLE_MS = 250;
 const DELIVERY_ATTEMPTS = 4;
 const DELIVERY_BASE_DELAY_MS = 2_000;
 const WORKFLOW_RESULT_SOURCE = 'openchamber-workflow';
-const EARLIER_ENGINE = 'An earlier version of OpenChamber made this run, so it cannot be resumed: run the workflow again';
+const EARLIER_ENGINE = 'An earlier version of ling made this run, so it cannot be resumed: run the workflow again';
 
 const createRunId = () => `wf_${crypto.randomBytes(12).toString('base64url').replace(/[-_]/g, '').slice(0, 16).padEnd(16, '0')}`;
 
@@ -140,7 +140,7 @@ export const createWorkflowRuntime = ({
   };
 
   const assertEnabled = async () => {
-    if (!await isEnabled()) throw new OpenChamberControlError('Workflows are turned off in OpenChamber settings', 403);
+    if (!await isEnabled()) throw new OpenChamberControlError('Workflows are turned off in ling settings', 403);
   };
 
   const requireRun = async (runId: WorkflowInput['runId'], parentSessionId?: string | null) => {
@@ -393,7 +393,7 @@ export const createWorkflowRuntime = ({
     };
   };
 
-  const propose = async (input: WorkflowInput, { sessionId, directory, scriptDirectory = directory }: WorkflowScope, { approved = false, origin, trigger, note = 'Started without approval: OpenChamber settings let agents start workflow runs', argsLimit, readOnly, savedName = asNonEmptyString(input.name) ?? undefined, ownerless = false, fromTrigger = Boolean(trigger), argsMode = fromTrigger ? 'defaults' : 'check' }: ProposeOptions = {}) => {
+  const propose = async (input: WorkflowInput, { sessionId, directory, scriptDirectory = directory }: WorkflowScope, { approved = false, origin, trigger, note = 'Started without approval: ling settings let agents start workflow runs', argsLimit, readOnly, savedName = asNonEmptyString(input.name) ?? undefined, ownerless = false, fromTrigger = Boolean(trigger), argsMode = fromTrigger ? 'defaults' : 'check' }: ProposeOptions = {}) => {
     await assertEnabled();
     if (!sessionId && !trigger && !ownerless) throw new OpenChamberControlError('workflow.run needs the calling session', 400);
     if (!directory) throw new OpenChamberControlError('workflow.run needs the session directory', 400);
@@ -445,7 +445,7 @@ export const createWorkflowRuntime = ({
       name: run.name,
       phases: run.phases,
       note: approved
-        ? 'The run started without waiting for approval: the user allows that in OpenChamber settings. They see it in the chat and can stop it. The report arrives here as a message when the run ends. Do not poll or wait for it: end your turn or carry on with other work.'
+        ? 'The run started without waiting for approval: the user allows that in ling settings. They see it in the chat and can stop it. The report arrives here as a message when the run ends. Do not poll or wait for it: end your turn or carry on with other work.'
         : 'The user sees the plan in the chat and approves or declines it. The report arrives here as a message when the run ends, or a note if they decline. Do not poll or wait for it: end your turn or carry on with other work.',
     };
   };
@@ -685,9 +685,9 @@ export const createWorkflowRuntime = ({
             if (run.wakePending) interrupted.add(run.id);
           } else if (run.version === 1) {
             for (const agent of run.agents) {
-              if (agent.state === 'running' || agent.state === 'queued') Object.assign(agent, { state: 'stopped', error: 'OpenChamber restarted' });
+              if (agent.state === 'running' || agent.state === 'queued') Object.assign(agent, { state: 'stopped', error: 'ling restarted' });
             }
-            await settleRun(run, 'stopped', { error: 'OpenChamber restarted while the workflow ran.', resume: false });
+            await settleRun(run, 'stopped', { error: 'ling restarted while the workflow ran.', resume: false });
           } else {
             questions.showOpen(run);
             interrupted.add(run.id);
@@ -713,7 +713,7 @@ export const createWorkflowRuntime = ({
         continue;
       }
       try {
-        await engine.admit(run, { attempt: false, note: run.state === 'waiting' ? 'Answer received; the run continues' : 'OpenChamber restarted; the run continues where it was' });
+        await engine.admit(run, { attempt: false, note: run.state === 'waiting' ? 'Answer received; the run continues' : 'ling restarted; the run continues where it was' });
         interrupted.delete(runId);
       } catch (error) {
         console.warn(`[workflows] could not resume run ${runId} after a restart:`, hasErrorMessage(error) ? error.message : error);

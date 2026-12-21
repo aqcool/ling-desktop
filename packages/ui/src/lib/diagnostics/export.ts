@@ -215,7 +215,7 @@ const formatOpenCodeLoad = (load: OpenCodeLoad | null): string => {
 };
 
 const formatEnvironment = (health: DiagnosticHealthSample | null, openCodeVersion: string | undefined): string[] => [
-  `OpenChamber: ${appVersion()} (${canUseElectronDesktopIPC() ? 'desktop' : 'web'})`,
+  `ling: ${appVersion()} (${canUseElectronDesktopIPC() ? 'desktop' : 'web'})`,
   `Platform: ${navigator.userAgent}`,
   `OpenCode: ${openCodeVersion ?? 'unknown'}${health ? `, binary source=${health.binarySource}, wrapper=${health.wrapper}` : ''}`,
   `Last OpenCode start error: ${health ? health.lastError ?? 'none' : 'unknown'}`,
@@ -226,9 +226,9 @@ const formatHealth = (health: DiagnosticHealthSample | null): string => (health
   : 'unavailable (health request failed or response invalid)');
 
 const formatLog = (at: number, health: DiagnosticHealthSample | null, openCodeVersion: string | undefined, load: string, coverage: string[], events: DiagnosticEvent[]): string =>
-  `OpenChamber diagnostic timeline\nGenerated: ${new Date(at).toISOString()}\n${formatEnvironment(health, openCodeVersion).join('\n')}\n\nCurrent health: ${formatHealth(health)}\nOpenCode load: ${load}\n\nSources:\n${coverage.map((item) => `- ${item}`).join('\n')}\n\nEvents (${events.length}):\n${formatDiagnosticEvents(events)}`;
+  `ling diagnostic timeline\nGenerated: ${new Date(at).toISOString()}\n${formatEnvironment(health, openCodeVersion).join('\n')}\n\nCurrent health: ${formatHealth(health)}\nOpenCode load: ${load}\n\nSources:\n${coverage.map((item) => `- ${item}`).join('\n')}\n\nEvents (${events.length}):\n${formatDiagnosticEvents(events)}`;
 
-const runtimeChanged = () => `OpenChamber diagnostic timeline\nGenerated: ${new Date().toISOString()}\n${formatEnvironment(null, undefined).slice(0, 2).join('\n')}\n\nSources:\n- Export interrupted: the active runtime changed while it was collected; export again\n\nEvents (0):\n`;
+const runtimeChanged = () => `ling diagnostic timeline\nGenerated: ${new Date().toISOString()}\n${formatEnvironment(null, undefined).slice(0, 2).join('\n')}\n\nSources:\n- Export interrupted: the active runtime changed while it was collected; export again\n\nEvents (0):\n`;
 
 const buildRemoteDiagnosticLog = async (): Promise<string> => {
   const scope = getRuntimeKey();

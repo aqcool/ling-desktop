@@ -2,7 +2,7 @@
   "name": "@openchamber/electron",
   "version": "2.11.0",
   "private": true,
-  "description": "Electron desktop runtime for OpenChamber",
+  "description": "Electron desktop runtime for ling",
   "author": "OpenChamber",
   "homepage": "https://openchamber.dev",
   "type": "module",
@@ -63,7 +63,7 @@
   },
   "build": {
     "appId": "dev.openchamber.desktop",
-    "productName": "OpenChamber",
+    "productName": "ling",
     "asarUnpack": [
       "node_modules/7zip-bin/win/**/*",
       "node_modules/@openchamber/web/build/server/built-in-extensions/**/*",
@@ -143,7 +143,7 @@
       "buildResources": "resources/icons",
       "output": "dist"
     },
-    "artifactName": "${productName}-${version}-${arch}.${ext}",
+    "artifactName": "OpenChamber-${version}-${arch}.${ext}",
     "npmRebuild": false,
     "mac": {
       "category": "public.app-category.developer-tools",
@@ -154,17 +154,17 @@
         }
       ],
       "icon": "resources/icons/icon.icns",
-      "artifactName": "${productName}-${version}-mac-${arch}.${ext}",
+      "artifactName": "OpenChamber-${version}-mac-${arch}.${ext}",
       "extendInfo": {
         "CFBundleIconName": "AppIcon",
-        "NSLocalNetworkUsageDescription": "OpenChamber needs access to devices and services on your local network.",
-        "NSAppleEventsUsageDescription": "Lets commands that you or an agent run in OpenChamber control other apps.",
-        "NSCalendarsUsageDescription": "Lets commands that you or an agent run in OpenChamber use your calendars.",
-        "NSCalendarsFullAccessUsageDescription": "Lets commands that you or an agent run in OpenChamber use your calendars.",
-        "NSCalendarsWriteOnlyAccessUsageDescription": "Lets commands that you or an agent run in OpenChamber add events to your calendars.",
-        "NSRemindersUsageDescription": "Lets commands that you or an agent run in OpenChamber use your reminders.",
-        "NSRemindersFullAccessUsageDescription": "Lets commands that you or an agent run in OpenChamber use your reminders.",
-        "NSCameraUsageDescription": "Lets commands that you or an agent run in OpenChamber use your camera."
+        "NSLocalNetworkUsageDescription": "ling needs access to devices and services on your local network.",
+        "NSAppleEventsUsageDescription": "Lets commands that you or an agent run in ling control other apps.",
+        "NSCalendarsUsageDescription": "Lets commands that you or an agent run in ling use your calendars.",
+        "NSCalendarsFullAccessUsageDescription": "Lets commands that you or an agent run in ling use your calendars.",
+        "NSCalendarsWriteOnlyAccessUsageDescription": "Lets commands that you or an agent run in ling add events to your calendars.",
+        "NSRemindersUsageDescription": "Lets commands that you or an agent run in ling use your reminders.",
+        "NSRemindersFullAccessUsageDescription": "Lets commands that you or an agent run in ling use your reminders.",
+        "NSCameraUsageDescription": "Lets commands that you or an agent run in ling use your camera."
       },
       "hardenedRuntime": true,
       "gatekeeperAssess": false,
@@ -182,7 +182,7 @@
         "nsis"
       ],
       "verifyUpdateCodeSignature": false,
-      "artifactName": "${productName}-${version}-win-${arch}.${ext}"
+      "artifactName": "OpenChamber-${version}-win-${arch}.${ext}"
     },
     "linux": {
       "target": [
@@ -193,14 +193,14 @@
       "category": "Development",
       "maintainer": "OpenChamber <security@openchamber.dev>",
       "vendor": "OpenChamber",
-      "synopsis": "Desktop runtime for OpenChamber",
+      "synopsis": "Desktop runtime for ling",
       "icon": "resources/icons/app-icon.png",
       "executableName": "openchamber",
-      "artifactName": "${productName}-${version}-linux-${arch}.${ext}",
+      "artifactName": "OpenChamber-${version}-linux-${arch}.${ext}",
       "desktop": {
         "entry": {
-          "Name": "OpenChamber",
-          "Comment": "Desktop runtime for OpenChamber",
+          "Name": "ling",
+          "Comment": "Desktop runtime for ling",
           "Icon": "openchamber",
           "StartupWMClass": "openchamber"
         }

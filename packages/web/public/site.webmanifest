@@ -1,6 +1,6 @@
 {
-  "name": "OpenChamber",
-  "short_name": "OpenChamber",
+  "name": "ling",
+  "short_name": "ling",
   "description": "Work with one coding agent or coordinate dozens. Continue the same session from your browser or phone.",
   "start_url": "/",
   "display": "standalone",

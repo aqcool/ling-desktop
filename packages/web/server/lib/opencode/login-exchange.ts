@@ -98,7 +98,7 @@ export function exchangedLoginOf(login: LoginExchangeInput, answer: z.infer<type
 export function createLoginExchange({ fetch = globalThis.fetch, now = Date.now, userAgent = 'OpenChamber' }: LoginExchangeOptions = {}): LoginExchange {
   return async (login: LoginExchangeInput) => {
     const request = exchangeRequestOf(login);
-    if (!request) throw new Error(`The ${login.methodID} login cannot be renewed by OpenChamber`);
+    if (!request) throw new Error(`The ${login.methodID} login cannot be renewed by ling`);
     const response = await fetch(request.url, {
       method: 'POST',
       headers: { 'content-type': 'application/x-www-form-urlencoded', 'user-agent': userAgent, accept: 'application/json' },

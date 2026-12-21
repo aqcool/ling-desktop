@@ -94,7 +94,7 @@ export const submitPassword = async (password: string, trustDevice: boolean): Pr
       password,
       trustDevice,
       issueClientToken,
-      clientLabel: 'OpenChamber Desktop',
+      clientLabel: 'ling Desktop',
       ...desktopClientAuthMetadata(),
     }),
   });
@@ -113,7 +113,7 @@ export const issueDesktopClientToken = async (): Promise<string> => {
       'Content-Type': 'application/json',
       Accept: 'application/json',
     },
-    body: JSON.stringify({ label: 'OpenChamber Desktop', ...desktopClientAuthMetadata() }),
+    body: JSON.stringify({ label: 'ling Desktop', ...desktopClientAuthMetadata() }),
   }).catch(() => null);
   if (!response?.ok) {
     return '';

@@ -55,7 +55,7 @@ describe('server-owned OpenCode dispatch responses', () => {
       statusCode: 403,
       code: 'opencode_trust_required',
       directory: '/repo/untrusted',
-      message: 'OpenCode is paused for /repo/untrusted: its configuration runs plugins or commands the user has not trusted. Ask the user to open the folder in OpenChamber and trust it.',
+      message: 'OpenCode is paused for /repo/untrusted: its configuration runs plugins or commands the user has not trusted. Ask the user to open the folder in ling and trust it.',
     });
   });
 });

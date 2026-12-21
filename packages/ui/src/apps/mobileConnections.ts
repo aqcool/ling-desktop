@@ -58,9 +58,9 @@ const mobileDevicePlatform = (): string | undefined => {
 };
 
 const mobileRedeemDevice = (): Pick<ClientTokenRedeemBody, 'clientLabel' | 'clientKind' | 'deviceName' | 'devicePlatform' | 'dedupeKey'> => ({
-  clientLabel: 'OpenChamber Mobile',
+  clientLabel: 'ling Mobile',
   clientKind: 'mobile',
-  deviceName: 'OpenChamber Mobile',
+  deviceName: 'ling Mobile',
   devicePlatform: mobileDevicePlatform(),
   dedupeKey: mobileClientDedupeKey(),
 });
@@ -1476,7 +1476,7 @@ export const useMobileConnection = (onConnected: () => void): UseMobileConnectio
         credentials: 'include' as const,
         headers: loginHeaders,
         redirect,
-        body: JSON.stringify({ password, trustDevice: true, issueClientToken: true, clientLabel: 'OpenChamber Mobile', clientKind: 'mobile', devicePlatform: mobileDevicePlatform(), dedupeKey: mobileClientDedupeKey() }),
+        body: JSON.stringify({ password, trustDevice: true, issueClientToken: true, clientLabel: 'ling Mobile', clientKind: 'mobile', devicePlatform: mobileDevicePlatform(), dedupeKey: mobileClientDedupeKey() }),
       };
       logConnect('password:start', { transport: chosen.kind });
       const login = chosen.kind === 'relay'

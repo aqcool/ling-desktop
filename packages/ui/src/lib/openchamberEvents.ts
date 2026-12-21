@@ -314,7 +314,7 @@ const connectFetchStream = (canControlBrowser: boolean) => {
       }
       if (!response.ok || !response.body) {
         await response.body?.cancel();
-        throw new Error(`OpenChamber events returned ${response.status}`);
+        throw new Error(`ling events returned ${response.status}`);
       }
       resetHeartbeatTimer();
       await readControlEvents(response.body, controller.signal, (data) => {

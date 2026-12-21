@@ -79,7 +79,7 @@ const escapeBatchEchoLine = (line: string) => {
 };
 
 const UPDATE_FAILED_MARK = 'update-install.failed';
-const REMOTE_UPDATE_ENTERPRISE_ERROR = 'Updates of this machine are managed by your organization. Update OpenChamber on the machine itself.';
+const REMOTE_UPDATE_ENTERPRISE_ERROR = 'Updates of this machine are managed by your organization. Update ling on the machine itself.';
 const UPDATE_SHUTDOWN_LIMIT_MS = 15_000;
 
 const quoteBatchPath = (value: string) => `"${value.replace(/%/g, '%%')}"`;
@@ -242,7 +242,7 @@ export const registerOpenChamberRoutes = (app: Application, dependencies: OpenCh
     const version = String(req.query.version ?? '');
     const since = req.query.since === undefined ? undefined : String(req.query.since);
     if (!isVersion(version) || (since !== undefined && !isVersion(since))) {
-      return res.status(400).json({ error: 'version and since must be OpenChamber versions' });
+      return res.status(400).json({ error: 'version and since must be ling versions' });
     }
     const { compareVersions } = await import('../version-order.js');
     const releases = await fetchReleaseNotes(version, since, compareVersions);
@@ -271,7 +271,7 @@ export const registerOpenChamberRoutes = (app: Application, dependencies: OpenCh
         if (updateInfo.installBlocked === 'desktop-host') {
           return res.status(409).json({
             code: 'DESKTOP_UPDATE_LOCAL_ONLY',
-            error: 'Update OpenChamber on the computer it runs on.',
+            error: 'Update ling on the computer it runs on.',
           });
         }
 
@@ -314,7 +314,7 @@ export const registerOpenChamberRoutes = (app: Application, dependencies: OpenCh
       if (openCodeShortfall) {
         return res.status(409).json({
           code: 'OPENCODE_TOO_OLD',
-          error: `OpenChamber ${updateInfo.version} needs OpenCode ${openCodeShortfall.requiredOpenCodeVersion}. This server has ${openCodeShortfall.openCodeVersion}. Update OpenCode first.`,
+          error: `ling ${updateInfo.version} needs OpenCode ${openCodeShortfall.requiredOpenCodeVersion}. This server has ${openCodeShortfall.openCodeVersion}. Update OpenCode first.`,
           ...openCodeShortfall,
         });
       }
@@ -386,7 +386,7 @@ export const registerOpenChamberRoutes = (app: Application, dependencies: OpenCh
           if (!startedByUserManager && !serverRunsAsRoot) {
             return res.status(409).json({
               code: 'SYSTEM_UNIT_UPDATE_MANUAL',
-              error: `OpenChamber runs as a system service (${systemdServiceUnit}) under a non-root user, so it can't update itself. Update the copy this service runs with the package manager and account that installed it, then run systemctl restart ${systemdServiceUnit}.`,
+              error: `ling runs as a system service (${systemdServiceUnit}) under a non-root user, so it can't update itself. Update the copy this service runs with the package manager and account that installed it, then run systemctl restart ${systemdServiceUnit}.`,
             });
           }
           const userManagerFlags = startedByUserManager ? ['--user'] : [];
@@ -424,7 +424,7 @@ export const registerOpenChamberRoutes = (app: Application, dependencies: OpenCh
 
           return res.json({
             success: true,
-            message: 'Update queued; OpenChamber will restart after installation completes',
+            message: 'Update queued; ling will restart after installation completes',
             version: updateInfo.version,
             packageManager: pm,
             autoRestart: true,

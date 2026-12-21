@@ -81,7 +81,7 @@ const describeCheckout = ({ directory, branch, placeholder = false }: Checkout) 
   return placeholder ? `${where} ${placeholderBranchGuidance(branch)}` : where;
 };
 
-const placeholderBranchGuidance = (branch: string) => `Its name \`${branch}\` is a placeholder OpenChamber generated, not one the user chose,`
+const placeholderBranchGuidance = (branch: string) => `Its name \`${branch}\` is a placeholder ling generated, not one the user chose,`
   + ' and it is not pushed yet. Name the task with work.name, passing branch too: work.name renames the branch to it.'
   + " Follow the naming the repository's other branches use (`git branch -a`); with none, `<type>/<short-kebab-case>`"
   + ' with the conventional commit types, such as `fix/login-timeout`. No tool or app prefix.'

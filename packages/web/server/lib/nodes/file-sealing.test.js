@@ -221,7 +221,7 @@ it('delivers one-time and kept .env files as ciphertext over plain network HTTP'
     await expect(sender.send(node.id, selected(['.env']))).rejects.toMatchObject({ code: 'enterprise_mode' });
     filesBlocked = false;
     isOld = true;
-    await expect(sender.send(node.id, selected(['.env']))).rejects.toMatchObject({ code: 'insecure_route', message: 'Update OpenChamber on Workshop to send files to it over this connection' });
+    await expect(sender.send(node.id, selected(['.env']))).rejects.toMatchObject({ code: 'insecure_route', message: 'Update ling on Workshop to send files to it over this connection' });
     expect(await sender.send(node.id, selected([]))).toMatchObject({ written: 0, kept: [] });
     expect(posted).toHaveLength(6);
   } finally {

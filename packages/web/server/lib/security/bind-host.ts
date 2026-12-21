@@ -34,7 +34,7 @@ export const isUnsafeUnauthenticatedLanAllowed = (env: NodeJS.ProcessEnv | null 
   env?.OPENCHAMBER_ALLOW_UNAUTHENTICATED_LAN === 'true';
 
 export const getUnauthenticatedLanErrorMessage = (host: string) =>
-  `OpenChamber refuses to bind to ${host || 'a network-exposed host'} without UI authentication. `
+  `ling refuses to bind to ${host || 'a network-exposed host'} without UI authentication. `
   + 'Set --ui-password or OPENCHAMBER_UI_PASSWORD before exposing it over LAN, '
   + 'or set OPENCHAMBER_ALLOW_UNAUTHENTICATED_LAN=true to accept the risk.';
 

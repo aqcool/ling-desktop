@@ -1,7 +1,7 @@
 /** Session menu item explanations (sidebar and header menus) — merged into each locale's main dictionary. */
 export const sessionMenuHintsI18n = {
   en: {
-    'sessions.sidebar.session.menuHint.copySessionLink': "Copy a link that opens this session in OpenChamber. Paste it into a message to mention the session.",
+    'sessions.sidebar.session.menuHint.copySessionLink': "Copy a link that opens this session in ling. Paste it into a message to mention the session.",
     'sessions.sidebar.session.menuHint.rename': 'Change the title shown in the sidebar and tabs.',
     'sessions.sidebar.session.menuHint.aiRename': 'Your Small Model reads the conversation and suggests a title.',
     'sessions.sidebar.session.menuHint.copyId': 'Copy the ID OpenCode uses for this session. Handy for the CLI or a bug report.',
@@ -38,7 +38,7 @@ export const sessionMenuHintsI18n = {
     'sessions.sidebar.session.menuHint.openInNewTab': 'Open this chat in a tab of its own that stays open when you pick another chat.',
   },
   de: {
-    'sessions.sidebar.session.menuHint.copySessionLink': "Kopiert einen Link, der diese Sitzung in OpenChamber öffnet. In eine Nachricht eingefügt, verweist er auf die Sitzung.",
+    'sessions.sidebar.session.menuHint.copySessionLink': "Kopiert einen Link, der diese Sitzung in ling öffnet. In eine Nachricht eingefügt, verweist er auf die Sitzung.",
     'sessions.sidebar.session.menuHint.rename': 'Ändert den Titel in der Seitenleiste und in den Tabs.',
     'sessions.sidebar.session.menuHint.aiRename': 'Dein Small Model liest das Gespräch und schlägt einen Titel vor.',
     'sessions.sidebar.session.menuHint.copyId': 'Kopiert die ID, die OpenCode für diese Sitzung verwendet. Praktisch für die CLI oder einen Fehlerbericht.',
@@ -75,7 +75,7 @@ export const sessionMenuHintsI18n = {
     'sessions.sidebar.session.menuHint.openInNewTab': 'Öffnet diesen Chat in einem eigenen Tab, der offen bleibt, wenn du einen anderen Chat wählst.',
   },
   fr: {
-    'sessions.sidebar.session.menuHint.copySessionLink': "Copie un lien qui ouvre cette session dans OpenChamber. Collez-le dans un message pour mentionner la session.",
+    'sessions.sidebar.session.menuHint.copySessionLink': "Copie un lien qui ouvre cette session dans ling. Collez-le dans un message pour mentionner la session.",
     'sessions.sidebar.session.menuHint.rename': 'Modifie le titre affiché dans la barre latérale et les onglets.',
     'sessions.sidebar.session.menuHint.aiRename': 'Votre Small Model lit la conversation et propose un titre.',
     'sessions.sidebar.session.menuHint.copyId': 'Copie l’ID qu’OpenCode utilise pour cette session. Pratique pour la CLI ou un rapport de bug.',
@@ -112,7 +112,7 @@ export const sessionMenuHintsI18n = {
     'sessions.sidebar.session.menuHint.openInNewTab': 'Ouvre ce chat dans son propre onglet, qui reste ouvert quand vous choisissez un autre chat.',
   },
   nl: {
-    'sessions.sidebar.session.menuHint.copySessionLink': "Kopieert een link die deze sessie in OpenChamber opent. Plak hem in een bericht om naar de sessie te verwijzen.",
+    'sessions.sidebar.session.menuHint.copySessionLink': "Kopieert een link die deze sessie in ling opent. Plak hem in een bericht om naar de sessie te verwijzen.",
     'sessions.sidebar.session.menuHint.rename': 'Wijzigt de titel in de zijbalk en de tabbladen.',
     'sessions.sidebar.session.menuHint.aiRename': 'Je Small Model leest het gesprek en stelt een titel voor.',
     'sessions.sidebar.session.menuHint.copyId': 'Kopieert de ID die OpenCode voor deze sessie gebruikt. Handig voor de CLI of een bugrapport.',
@@ -149,7 +149,7 @@ export const sessionMenuHintsI18n = {
     'sessions.sidebar.session.menuHint.openInNewTab': 'Opent deze chat in een eigen tabblad dat open blijft als je een andere chat kiest.',
   },
   es: {
-    'sessions.sidebar.session.menuHint.copySessionLink': "Copia un enlace que abre esta sesión en OpenChamber. Pégalo en un mensaje para mencionar la sesión.",
+    'sessions.sidebar.session.menuHint.copySessionLink': "Copia un enlace que abre esta sesión en ling. Pégalo en un mensaje para mencionar la sesión.",
     'sessions.sidebar.session.menuHint.rename': 'Cambia el título que se muestra en la barra lateral y en las pestañas.',
     'sessions.sidebar.session.menuHint.aiRename': 'Tu Small Model lee la conversación y propone un título.',
     'sessions.sidebar.session.menuHint.copyId': 'Copia el ID que OpenCode usa para esta sesión. Útil para la CLI o un informe de errores.',
@@ -186,7 +186,7 @@ export const sessionMenuHintsI18n = {
     'sessions.sidebar.session.menuHint.openInNewTab': 'Abre este chat en su propia pestaña, que sigue abierta cuando eliges otro chat.',
   },
   ja: {
-    'sessions.sidebar.session.menuHint.copySessionLink': "このセッションをOpenChamberで開くリンクをコピーします。メッセージに貼ると、このセッションを参照できます。",
+    'sessions.sidebar.session.menuHint.copySessionLink': "このセッションをlingで開くリンクをコピーします。メッセージに貼ると、このセッションを参照できます。",
     'sessions.sidebar.session.menuHint.rename': 'サイドバーとタブに表示されるタイトルを変更します。',
     'sessions.sidebar.session.menuHint.aiRename': 'Small Modelが会話を読み、タイトルを提案します。',
     'sessions.sidebar.session.menuHint.copyId': 'OpenCodeがこのセッションに使うIDをコピーします。CLIや不具合報告に便利です。',
@@ -223,7 +223,7 @@ export const sessionMenuHintsI18n = {
     'sessions.sidebar.session.menuHint.openInNewTab': 'このチャットを専用のタブで開きます。別のチャットを選んでもタブは残ります。',
   },
   'pt-BR': {
-    'sessions.sidebar.session.menuHint.copySessionLink': "Copia um link que abre esta sessão no OpenChamber. Cole-o em uma mensagem para mencionar a sessão.",
+    'sessions.sidebar.session.menuHint.copySessionLink': "Copia um link que abre esta sessão no ling. Cole-o em uma mensagem para mencionar a sessão.",
     'sessions.sidebar.session.menuHint.rename': 'Muda o título exibido na barra lateral e nas abas.',
     'sessions.sidebar.session.menuHint.aiRename': 'Seu Small Model lê a conversa e sugere um título.',
     'sessions.sidebar.session.menuHint.copyId': 'Copia o ID que o OpenCode usa para esta sessão. Útil para a CLI ou um relatório de bug.',
@@ -260,7 +260,7 @@ export const sessionMenuHintsI18n = {
     'sessions.sidebar.session.menuHint.openInNewTab': 'Abre este chat em uma aba própria, que continua aberta quando você escolhe outro chat.',
   },
   uk: {
-    'sessions.sidebar.session.menuHint.copySessionLink': "Копіює посилання, яке відкриває цю сесію в OpenChamber. Встав його в повідомлення, щоб згадати сесію.",
+    'sessions.sidebar.session.menuHint.copySessionLink': "Копіює посилання, яке відкриває цю сесію в ling. Встав його в повідомлення, щоб згадати сесію.",
     'sessions.sidebar.session.menuHint.rename': 'Змінює назву в бічній панелі та у вкладках.',
     'sessions.sidebar.session.menuHint.aiRename': 'Ваша Small Model прочитає розмову й запропонує назву.',
     'sessions.sidebar.session.menuHint.copyId': 'Копіює ID, який OpenCode використовує для цієї сесії. Знадобиться для CLI чи звіту про помилку.',
@@ -297,7 +297,7 @@ export const sessionMenuHintsI18n = {
     'sessions.sidebar.session.menuHint.openInNewTab': 'Відкриває цей чат в окремій вкладці, яка лишається, коли ви обираєте інший чат.',
   },
   ko: {
-    'sessions.sidebar.session.menuHint.copySessionLink': "OpenChamber에서 이 세션을 여는 링크를 복사합니다. 메시지에 붙여 넣으면 이 세션을 언급할 수 있습니다.",
+    'sessions.sidebar.session.menuHint.copySessionLink': "ling에서 이 세션을 여는 링크를 복사합니다. 메시지에 붙여 넣으면 이 세션을 언급할 수 있습니다.",
     'sessions.sidebar.session.menuHint.rename': '사이드바와 탭에 표시되는 제목을 바꿉니다.',
     'sessions.sidebar.session.menuHint.aiRename': 'Small Model이 대화를 읽고 제목을 제안합니다.',
     'sessions.sidebar.session.menuHint.copyId': 'OpenCode가 이 세션에 쓰는 ID를 복사합니다. CLI나 버그 신고에 유용합니다.',
@@ -334,7 +334,7 @@ export const sessionMenuHintsI18n = {
     'sessions.sidebar.session.menuHint.openInNewTab': '이 채팅을 별도 탭으로 엽니다. 다른 채팅을 골라도 탭이 남아 있습니다.',
   },
   pl: {
-    'sessions.sidebar.session.menuHint.copySessionLink': "Kopiuje link, który otwiera tę sesję w OpenChamber. Wklej go do wiadomości, żeby wspomnieć o sesji.",
+    'sessions.sidebar.session.menuHint.copySessionLink': "Kopiuje link, który otwiera tę sesję w ling. Wklej go do wiadomości, żeby wspomnieć o sesji.",
     'sessions.sidebar.session.menuHint.rename': 'Zmienia tytuł widoczny na pasku bocznym i w kartach.',
     'sessions.sidebar.session.menuHint.aiRename': 'Twój Small Model czyta rozmowę i proponuje tytuł.',
     'sessions.sidebar.session.menuHint.copyId': 'Kopiuje ID, którego OpenCode używa dla tej sesji. Przydaje się w CLI albo w zgłoszeniu błędu.',
@@ -371,7 +371,7 @@ export const sessionMenuHintsI18n = {
     'sessions.sidebar.session.menuHint.openInNewTab': 'Otwiera ten czat we własnej karcie, która zostaje otwarta, gdy wybierzesz inny czat.',
   },
   'zh-CN': {
-    'sessions.sidebar.session.menuHint.copySessionLink': "复制一个在 OpenChamber 中打开此会话的链接。粘贴到消息中即可提及该会话。",
+    'sessions.sidebar.session.menuHint.copySessionLink': "复制一个在 ling 中打开此会话的链接。粘贴到消息中即可提及该会话。",
     'sessions.sidebar.session.menuHint.rename': '修改侧边栏和标签页中显示的标题。',
     'sessions.sidebar.session.menuHint.aiRename': '由你的 Small Model 阅读对话并建议标题。',
     'sessions.sidebar.session.menuHint.copyId': '复制 OpenCode 为此会话使用的 ID，方便在 CLI 或问题反馈中使用。',
@@ -408,7 +408,7 @@ export const sessionMenuHintsI18n = {
     'sessions.sidebar.session.menuHint.openInNewTab': '在单独的标签页中打开此聊天，选择其他聊天时它仍保持打开。',
   },
   'zh-TW': {
-    'sessions.sidebar.session.menuHint.copySessionLink': "複製一個在 OpenChamber 中開啟此會話的連結。貼到訊息中即可提及該會話。",
+    'sessions.sidebar.session.menuHint.copySessionLink': "複製一個在 ling 中開啟此會話的連結。貼到訊息中即可提及該會話。",
     'sessions.sidebar.session.menuHint.rename': '修改側邊欄與分頁中顯示的標題。',
     'sessions.sidebar.session.menuHint.aiRename': '由你的 Small Model 閱讀對話並建議標題。',
     'sessions.sidebar.session.menuHint.copyId': '複製 OpenCode 為此會話使用的 ID，方便在 CLI 或問題回報中使用。',
@@ -445,7 +445,7 @@ export const sessionMenuHintsI18n = {
     'sessions.sidebar.session.menuHint.openInNewTab': '在獨立的分頁中開啟此聊天，選擇其他聊天時它仍會保持開啟。',
   },
   tr: {
-    'sessions.sidebar.session.menuHint.copySessionLink': "Bu session’ı OpenChamber’da açan bir bağlantı kopyalar. Session’dan bahsetmek için bir mesaja yapıştır.",
+    'sessions.sidebar.session.menuHint.copySessionLink': "Bu session’ı ling’da açan bir bağlantı kopyalar. Session’dan bahsetmek için bir mesaja yapıştır.",
     'sessions.sidebar.session.menuHint.rename': 'Kenar çubuğunda ve sekmelerde görünen başlığı değiştirir.',
     'sessions.sidebar.session.menuHint.aiRename': 'Small Model konuşmayı okur ve bir başlık önerir.',
     'sessions.sidebar.session.menuHint.copyId': 'OpenCode’un bu session için kullandığı ID’yi kopyalar. CLI ya da hata bildirimi için işe yarar.',
@@ -482,7 +482,7 @@ export const sessionMenuHintsI18n = {
     'sessions.sidebar.session.menuHint.openInNewTab': 'Bu sohbeti kendi sekmesinde açar; başka bir sohbet seçtiğinde sekme açık kalır.',
   },
   ar: {
-    'sessions.sidebar.session.menuHint.copySessionLink': "نسخ رابط يفتح هذه الجلسة في OpenChamber. الصقه في رسالة للإشارة إلى الجلسة.",
+    'sessions.sidebar.session.menuHint.copySessionLink': "نسخ رابط يفتح هذه الجلسة في ling. الصقه في رسالة للإشارة إلى الجلسة.",
     'sessions.sidebar.session.menuHint.rename': 'تغيير العنوان الظاهر في الشريط الجانبي وعلامات التبويب.',
     'sessions.sidebar.session.menuHint.aiRename': 'يقرأ النموذج الصغير المحادثة ويقترح عنوانًا.',
     'sessions.sidebar.session.menuHint.copyId': 'نسخ المعرّف الذي يستخدمه OpenCode لهذه الجلسة. مفيد لـ CLI أو لتقرير خطأ.',
@@ -519,7 +519,7 @@ export const sessionMenuHintsI18n = {
     'sessions.sidebar.session.menuHint.openInNewTab': 'فتح هذه المحادثة في علامة تبويب خاصة بها تبقى مفتوحة عند اختيار محادثة أخرى.',
   },
   he: {
-    'sessions.sidebar.session.menuHint.copySessionLink': "העתקת קישור שפותח את ההפעלה הזו ב-OpenChamber. הדבק אותו בהודעה כדי להפנות להפעלה.",
+    'sessions.sidebar.session.menuHint.copySessionLink': "העתקת קישור שפותח את ההפעלה הזו ב-ling. הדבק אותו בהודעה כדי להפנות להפעלה.",
     'sessions.sidebar.session.menuHint.rename': 'שינוי הכותרת שמוצגת בסרגל הצד ובכרטיסיות.',
     'sessions.sidebar.session.menuHint.aiRename': 'המודל הקטן קורא את השיחה ומציע כותרת.',
     'sessions.sidebar.session.menuHint.copyId': 'העתקת המזהה ש-OpenCode משתמש בו עבור ההפעלה הזו. שימושי ל-CLI או לדיווח על באג.',
@@ -556,7 +556,7 @@ export const sessionMenuHintsI18n = {
     'sessions.sidebar.session.menuHint.openInNewTab': 'פתיחת הצ\'אט הזה בכרטיסייה משלו שנשארת פתוחה כשבוחרים צ\'אט אחר.',
   },
   it: {
-    'sessions.sidebar.session.menuHint.copySessionLink': "Copia un link che apre questa sessione in OpenChamber. Incollalo in un messaggio per citare la sessione.",
+    'sessions.sidebar.session.menuHint.copySessionLink': "Copia un link che apre questa sessione in ling. Incollalo in un messaggio per citare la sessione.",
     'sessions.sidebar.session.menuHint.rename': "Cambia il titolo mostrato nella barra laterale e nelle schede.",
     'sessions.sidebar.session.menuHint.aiRename': "Il tuo Small Model legge la conversazione e suggerisce un titolo.",
     'sessions.sidebar.session.menuHint.copyId': "Copia l'ID che OpenCode usa per questa sessione. Utile per la CLI o per una segnalazione di bug.",
@@ -593,7 +593,7 @@ export const sessionMenuHintsI18n = {
     'sessions.sidebar.session.menuHint.openInNewTab': 'Apri questa chat in una scheda tutta sua, che resta aperta quando scegli un\'altra chat.',
   },
   gl: {
-    'sessions.sidebar.session.menuHint.copySessionLink': "Copia unha ligazón que abre esta sesión en OpenChamber. Pégaa nunha mensaxe para mencionar a sesión.",
+    'sessions.sidebar.session.menuHint.copySessionLink': "Copia unha ligazón que abre esta sesión en ling. Pégaa nunha mensaxe para mencionar a sesión.",
     "sessions.sidebar.session.menuHint.rename": "Cambia o título que se amosa na barra lateral e nas lapelas.",
     "sessions.sidebar.session.menuHint.aiRename": "O teu Small Model le a conversa e propón un título.",
     "sessions.sidebar.session.menuHint.copyId": "Copia o ID que OpenCode usa para esta sesión. Útil para a CLI ou para un informe de erros.",

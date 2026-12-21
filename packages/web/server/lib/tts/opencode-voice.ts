@@ -116,7 +116,7 @@ export const assertOpenCodeVoiceAllowed = () => {
 const requireGenerationDirectory = () => {
   const directory = generationDirectory();
   if (!directory) {
-    throw new OpenCodeVoiceError('OpenCode voice needs the OpenCode server managed by OpenChamber. Choose another source in Settings > Voice.', 409);
+    throw new OpenCodeVoiceError('OpenCode voice needs the OpenCode server managed by ling. Choose another source in Settings > Voice.', 409);
   }
   return directory;
 };

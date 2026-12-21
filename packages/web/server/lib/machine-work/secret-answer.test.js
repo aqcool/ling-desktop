@@ -201,7 +201,7 @@ describe('a secret card answered from the hub', () => {
     const fields = await request(stand.hub).get(`/api/openchamber/nodes/${NODE}/secret/fields`).query({ sessionId: 'ses_1', callId: 'call_1' });
     const answer = await request(stand.hub).post(`/api/openchamber/nodes/${NODE}/secret/answer`).send({ sessionId: 'ses_1', callId: 'call_1', value: FAKE_TOKEN });
     expect([fields.status, answer.status]).toEqual([409, 409]);
-    expect(fields.body).toEqual({ error: 'Update OpenChamber on build-box to answer this card from here', code: 'needs_update' });
+    expect(fields.body).toEqual({ error: 'Update ling on build-box to answer this card from here', code: 'needs_update' });
     expect(stand.sentToMachine).toEqual([]);
 
     const tooOldForStatus = await createStand({ live: { reach: 'needs_update', status: null } });

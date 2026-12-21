@@ -20,7 +20,7 @@ test('an extension notification opens that extension on the local host and rejec
 });
 
 test('a notification without a session or title still has a title and opens nothing', () => {
-  assert.deepEqual(JSON.parse(notifierLine({ body: 'Update ready', tag: 'update' })), { title: 'OpenChamber', body: 'Update ready', url: null, tag: 'update', id: null, thread: 'update', sound: null });
+  assert.deepEqual(JSON.parse(notifierLine({ body: 'Update ready', tag: 'update' })), { title: 'ling', body: 'Update ready', url: null, tag: 'update', id: null, thread: 'update', sound: null });
 });
 
 test('a helper that cannot start is tried again for the next notification', { skip: process.platform === 'win32' }, async () => {

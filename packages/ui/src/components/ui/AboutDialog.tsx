@@ -167,7 +167,7 @@ export const AboutDialog: React.FC<AboutDialogProps> = ({
           <AboutLogo />
 
           <div className="space-y-1">
-            <h2 className="text-lg font-semibold">OpenChamber</h2>
+            <h2 className="text-lg font-semibold">ling</h2>
             <div className="space-y-0.5 typography-meta text-muted-foreground">
               {renderVersionRow('aboutDialog.openChamberVersionLabel', version)}
               {renderVersionRow('aboutDialog.openCodeVersionLabel', openCodeVersion)}

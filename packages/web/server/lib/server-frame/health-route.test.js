@@ -114,7 +114,7 @@ describe('health route', () => {
   });
 
   it('keeps the reason of a configured binary error and drops its path', () => {
-    const hint = 'OpenChamber needs the standalone opencode CLI. Install it and set settings.opencodeBinary to the CLI path, for example ~/.opencode/bin/opencode, or leave the setting empty to use PATH lookup.';
+    const hint = 'ling needs the standalone opencode CLI. Install it and set settings.opencodeBinary to the CLI path, for example ~/.opencode/bin/opencode, or leave the setting empty to use PATH lookup.';
     expect(summarizeStartError(`Configured OpenCode binary not found: /home/me/EACCES/opencode. ${hint}`))
       .toBe(`Configured OpenCode binary not found. ${hint}`);
     expect(summarizeStartError(`Configured OpenCode binary points at the macOS desktop app bundle, not the CLI: /Applications/OpenCode.app/Contents/MacOS/OpenCode. ${hint}`))

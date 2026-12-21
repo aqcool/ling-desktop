@@ -35,7 +35,7 @@ const packagedExecutable = (serverDir) => {
     const name = fs.existsSync(macos) ? fs.readdirSync(macos).find((file) => !file.startsWith('.')) : null;
     return name ? path.join(macos, name) : null;
   }
-  const candidate = path.join(path.dirname(resources), process.platform === 'win32' ? 'OpenChamber.exe' : 'openchamber');
+  const candidate = path.join(path.dirname(resources), process.platform === 'win32' ? 'ling.exe' : 'openchamber');
   return fs.existsSync(candidate) ? candidate : null;
 };
 

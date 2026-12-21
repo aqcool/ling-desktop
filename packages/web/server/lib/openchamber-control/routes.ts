@@ -75,7 +75,7 @@ export const registerOpenChamberControlRoutes = (app: Application, { controlServ
       const data = await controlService.execute(action, input, body?.contextDirectory, hubCaller ? { signal: controller.signal, hubCaller, hubStanding: () => hubStandingOf(req) } : { signal: controller.signal });
       return res.json(data);
     } catch (error) {
-      const controlError = asControlError(error, 'OpenChamber control action failed');
+      const controlError = asControlError(error, 'ling control action failed');
       const failure: ControlErrorDetails & { error: string } = { error: controlError.message };
       if (controlError.code !== undefined) failure.code = controlError.code;
       if (controlError.partial === true) {

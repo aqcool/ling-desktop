@@ -344,7 +344,7 @@ export const buildMainWindowOptions = ({ bounds, backgroundColor, additionalArgu
   const supportsGlass = process.platform === 'darwin' || acrylic;
   const glass = supportsGlass && readSettingsRoot().desktopWindowTransparency !== false;
   const options = {
-    title: 'OpenChamber',
+    title: 'ling',
     width: bounds?.width ?? DEFAULT_WINDOW_WIDTH,
     height: bounds?.height ?? DEFAULT_WINDOW_HEIGHT,
     minWidth: MIN_WINDOW_WIDTH,

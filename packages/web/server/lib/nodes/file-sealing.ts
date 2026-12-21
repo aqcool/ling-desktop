@@ -19,7 +19,7 @@ export const machineKeyChanged = (machine: string) => new MachineFileSealError(
 );
 
 export const machineFilesNeedUpdate = (machine: string) => new MachineFileSealError(
-  'insecure_route', `Update OpenChamber on ${machine} to send files to it over this connection`,
+  'insecure_route', `Update ling on ${machine} to send files to it over this connection`,
 );
 
 export const verifyFileKeyAnswer = async (text: string, node: Pick<NodeRecord, 'serverId' | 'name'>) => {

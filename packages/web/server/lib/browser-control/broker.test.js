@@ -71,7 +71,7 @@ describe('browser control broker', () => {
       throw new Error('expected rejection');
     } catch (error) {
       expect(error.status).toBe(503);
-      expect(error.message).toContain('No OpenChamber window is connected');
+      expect(error.message).toContain('No ling window is connected');
       expect(error.message).toContain('Nothing was changed');
       expect(error.message).not.toContain('web browser tab can display');
     }
@@ -84,7 +84,7 @@ describe('browser control broker', () => {
       throw new Error('expected rejection');
     } catch (error) {
       expect(error.status).toBe(503);
-      expect(error.message).toContain('No OpenChamber client connected here can control a page');
+      expect(error.message).toContain('No ling client connected here can control a page');
     }
   });
 

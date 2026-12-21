@@ -193,7 +193,7 @@ export function createMcpAppBridge(input: {
         }
 
         if (method === 'ui/update-model-context') {
-            throw new McpAppRpcError(-32000, 'OpenChamber does not pass context from MCP Apps to the model yet');
+            throw new McpAppRpcError(-32000, 'ling does not pass context from MCP Apps to the model yet');
         }
 
         throw new McpAppRpcError(-32601, `Method not found: ${method}`);

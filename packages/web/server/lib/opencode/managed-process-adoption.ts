@@ -120,7 +120,7 @@ export const recoverManagedOpenCode = async ({
   if (!adopted && !env.ENV_CONFIGURED_OPENCODE_HOST && !env.ENV_SKIP_OPENCODE_START) {
     if (timedOut) throw new Error('OpenCode recovery did not finish before the startup deadline');
     if (portOwnedByAnotherListener) {
-      throw new Error(`OpenCode port ${env.ENV_CONFIGURED_OPENCODE_PORT} is reserved by a different OpenChamber listener`);
+      throw new Error(`OpenCode port ${env.ENV_CONFIGURED_OPENCODE_PORT} is reserved by a different ling listener`);
     }
     if (legacyPortPid && !await waitForManagedPortRelease(env.ENV_CONFIGURED_OPENCODE_PORT, 0, hostname)) {
       throw new Error(`OpenCode port ${env.ENV_CONFIGURED_OPENCODE_PORT} is in use and has an unverified legacy registry entry. Free the port or choose a different port.`);

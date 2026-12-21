@@ -41,7 +41,7 @@ test('waits for an answer on the machine and says why the setup ended when it wa
   };
   try {
     await render('waiting');
-    expect(text()).toContain('Confirm on Workshop: open OpenChamber there and choose Allow.');
+    expect(text()).toContain('Confirm on Workshop: open ling there and choose Allow.');
     await act(async () => button('Cancel')?.click());
     expect(cancelled).toEqual(['/api/openchamber/nodes/0123456789ab/account']);
 

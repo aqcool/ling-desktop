@@ -31,7 +31,7 @@ const recipientStatusText = (recipient: RecipientToolStatus) => {
     case 'draft': return 'draft: nothing is sent until you press Send in the card';
     case 'preparing': return "being prepared; the card shows when it's sent or if it needs you to act";
     case 'link-ready': return 'link ready: copy the link and PIN from the card and send them yourself';
-    case 'sent': return 'delivered to their OpenChamber account';
+    case 'sent': return 'delivered to their ling account';
     case 'failed': return 'failed; see the card';
     case 'expired': return 'expired; see the card';
     case 'cancelled': return 'withdrawn';

@@ -212,7 +212,7 @@ describe('an extension usage provider', () => {
       h.state.answer = answer;
       const error = await h.provider.fetchQuota().catch((thrown) => thrown);
       expect(error).toBeInstanceOf(QuotaRouteError);
-      expect(error).toMatchObject({ status: 502, code: 'MALFORMED_PROVIDER_RESPONSE', message: `Teapot Usage answered something OpenChamber cannot use: ${detail}` });
+      expect(error).toMatchObject({ status: 502, code: 'MALFORMED_PROVIDER_RESPONSE', message: `Teapot Usage answered something ling cannot use: ${detail}` });
     };
     await malformed('not json', 'not JSON');
     await malformed({ status: 500, error: 'boom' }, 'HTTP 500');

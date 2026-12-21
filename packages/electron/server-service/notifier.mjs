@@ -22,7 +22,7 @@ const notificationLink = (payload) => {
 };
 
 export const notifierLine = (payload) => `${JSON.stringify({
-  title: payload.title?.trim() || 'OpenChamber',
+  title: payload.title?.trim() || 'ling',
   body: payload.body ?? '',
   url: payload.url ?? notificationLink(payload),
   tag: payload.tag ?? payload.sessionId ?? null,

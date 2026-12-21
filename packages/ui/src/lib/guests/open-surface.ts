@@ -109,7 +109,7 @@ const projectKnowledgeOwner = (directory: string | null) => {
 };
 
 export const openGuestSurface = ({ mode, directory, supported, options, targetDirectory, targetSessionId, owner }: OpenGuestSurfaceOptions): GuestOpenSurfaceResult => {
-  if (!supported) return { ok: false, code: 'UNSUPPORTED', message: 'This OpenChamber surface has no side panel.' };
+  if (!supported) return { ok: false, code: 'UNSUPPORTED', message: 'This ling surface has no side panel.' };
   const mobile = isMobileSurfaceRuntime();
   if (options?.tab !== undefined && (mobile || directory)
     && !projectKnowledgeOwner(useSessionUIStore.getState().currentSessionDirectory)) {

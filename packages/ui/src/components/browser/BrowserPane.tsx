@@ -314,7 +314,7 @@ const WebviewBrowser: React.FC<BrowserPaneProps> = ({ initialUrl, directory: tab
       const message = (error instanceof Error ? error.message : String(error))
         .replace(/^Error invoking remote method '[^']*': (?:Error: )?/, '');
       if (message.includes('Unknown desktop command')) {
-        throw new Error('This OpenChamber desktop app is older than its server and cannot run this browser action. Update the desktop app.');
+        throw new Error('This ling desktop app is older than its server and cannot run this browser action. Update the desktop app.');
       }
       throw new Error(message);
     }

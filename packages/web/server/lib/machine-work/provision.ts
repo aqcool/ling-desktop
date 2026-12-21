@@ -86,7 +86,7 @@ const KEYS_BROKEN = new Map([
   ['revoked', 'This machine was removed from the account. Sign out here and run this again.'],
   ['fork-detected', 'The account storage history does not match what this machine saw. Sign out here and run this again.'],
   ['incarnation-changed', 'The account storage was reset on the website. Join it again from the Account page.'],
-  ['unsupported-format', 'This OpenChamber is too old for the account storage. Update it and run this again.'],
+  ['unsupported-format', 'This ling is too old for the account storage. Update it and run this again.'],
 ]);
 const SYNC_SETTLED = new Set(['idle', 'conflict', 'needs-confirmation', 'error']);
 const SYNC_NOT_HERE = new Set(['disabled', 'blocked-by-policy', 'retired', 'needs-update']);
@@ -115,7 +115,7 @@ export async function provisionWithAccount({ call, onProgress, consent, invitati
     const answer = await call(method, path, body);
     const fields = errorFieldsSchema.safeParse(answer.body).data;
     if (answer.status === 403 && fields?.code === 'enterprise_mode') throw new ProvisionError('enterprise_mode', 'Enterprise mode turns accounts off on this machine.');
-    if (answer.status === 404 && fields?.code === 'not_launched') throw new ProvisionError('accounts_unavailable', 'This OpenChamber has no account service. Start it with OPENCHAMBER_ACCOUNT_API_URL set.');
+    if (answer.status === 404 && fields?.code === 'not_launched') throw new ProvisionError('accounts_unavailable', 'This ling has no account service. Start it with OPENCHAMBER_ACCOUNT_API_URL set.');
     if (answer.status === 404 && whenMissing) throw whenMissing;
     if (answer.status === 502 && fields?.code === 'unreachable') throw new ProvisionError('unreachable', 'The account service could not be reached from this machine.');
     if (answer.status === 403 && fields?.code === 'consent_required') throw new ProvisionError('consent_required', 'Nobody on that computer allowed setting it up with this account. Start again and choose Allow there.');
@@ -147,7 +147,7 @@ export async function provisionWithAccount({ call, onProgress, consent, invitati
   return { accountId: account.id, email: account.email, logins, syncOff };
 
   async function obtainConsent(email: string | null) {
-    const needsUpdate = new ProvisionError('needs_update', 'OpenChamber on that computer is too old to ask for permission there. Update it and start again.');
+    const needsUpdate = new ProvisionError('needs_update', 'ling on that computer is too old to ask for permission there. Update it and start again.');
     let answer = await read(consentSchema, 'GET', CONSENT, undefined, needsUpdate);
     if (!answer.consent || answer.consent.state === 'declined' || answer.consent.state === 'expired') {
       answer = await read(consentSchema, 'POST', CONSENT, { email }, needsUpdate);
@@ -177,7 +177,7 @@ export async function provisionWithAccount({ call, onProgress, consent, invitati
       if (!status.available) {
         throw status.reason === 'enterprise_mode'
           ? new ProvisionError('enterprise_mode', 'Enterprise mode turns accounts off on this machine.')
-          : new ProvisionError('accounts_unavailable', 'This OpenChamber has no account service. Start it with OPENCHAMBER_ACCOUNT_API_URL set.');
+          : new ProvisionError('accounts_unavailable', 'This ling has no account service. Start it with OPENCHAMBER_ACCOUNT_API_URL set.');
       }
       const signedIn = status.accounts[0];
       if (signedIn) return signedIn;

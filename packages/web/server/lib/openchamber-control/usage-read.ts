@@ -34,7 +34,7 @@ const withDeadline = <Value>(promise: Promise<Value>, timeoutMs: number) => {
 
 const untilAborted = <Value>(promise: Promise<Value>, signal: AbortSignal | undefined) => {
   if (!signal) return promise;
-  const cancelled = () => new OpenChamberControlError('OpenChamber action was cancelled', 499);
+  const cancelled = () => new OpenChamberControlError('ling action was cancelled', 499);
   if (signal.aborted) return Promise.reject(cancelled());
   let rejectAbort: (reason: OpenChamberControlError) => void;
   const onAbort = () => rejectAbort(cancelled());
@@ -96,7 +96,7 @@ export const createUsageReadAction = ({
   return async (input: UsageInput = {}, { signal }: ActionContext = {}) => {
     const settings = await readSettings().catch(() => null);
     if (settings?.agentUsageToolEnabled !== true) {
-      throw new OpenChamberControlError('The usage tool is turned off in OpenChamber settings', 403);
+      throw new OpenChamberControlError('The usage tool is turned off in ling settings', 403);
     }
     const quota = await loadQuota();
     const known = quota.listUsagePageProviders();

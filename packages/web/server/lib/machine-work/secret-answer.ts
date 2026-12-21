@@ -16,7 +16,7 @@ import { IntakeError } from './intake.js';
 
 export const MACHINE_SECRET_ROUTE = '/api/openchamber/node/secret';
 
-export const SECRETS_BLOCKED_ERROR = 'The administrator keeps secrets on the computer they are typed on. Answer this card in the OpenChamber window on the machine running this session.';
+export const SECRETS_BLOCKED_ERROR = 'The administrator keeps secrets on the computer they are typed on. Answer this card in the ling window on the machine running this session.';
 export const INSECURE_CONNECTION_ERROR = 'This window reaches the hub over plain HTTP from another computer. Open the hub over HTTPS or on the hub computer itself, or answer this card on the machine running this session.';
 
 export const secretAnswerPurpose = (sessionId: string, callId: string) => `secret-answer:${sessionId}:${callId}`;
@@ -73,7 +73,7 @@ export function registerHubSecretRoutes(app: Application, express: ExpressFactor
     const capabilities = await confirmedCapabilities(nodeId);
     if (capabilities === null) return res.status(502).json({ error: `Could not reach ${machine.name}`, code: 'machine_unreachable' });
     if (!capabilities.includes(NODE_SECRET_ANSWER_CAPABILITY)) {
-      return res.status(409).json({ error: `Update OpenChamber on ${machine.name} to answer this card from here`, code: 'needs_update' });
+      return res.status(409).json({ error: `Update ling on ${machine.name} to answer this card from here`, code: 'needs_update' });
     }
     try {
       return await handler(req, res, nodeId);

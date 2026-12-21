@@ -25,7 +25,7 @@ export function createOpenCodeMoveAccess(options: SessionActivityOptions & {
   const { buildOpenCodeUrl, getOpenCodeAuthHeaders, queue, hasPendingRequests, hasPendingSharedPage, readMetadata, ownsOpenCode } = options;
   const activity = createSessionActivityProbe(options);
   const openCode = async (method: string, route: string, body?: JsonValue) => {
-    if (!ownsOpenCode()) throw new IntakeError('move_needs_managed_opencode', 'Session moves need the OpenCode server managed by OpenChamber', 409);
+    if (!ownsOpenCode()) throw new IntakeError('move_needs_managed_opencode', 'Session moves need the OpenCode server managed by ling', 409);
     const [pathname, query] = route.split('?', 2);
     const url = new URL(buildOpenCodeUrl(pathname ?? route, ''));
     if (query) url.search = query;
@@ -43,7 +43,7 @@ export function createOpenCodeMoveAccess(options: SessionActivityOptions & {
   return {
     openCode,
     prepareImportDurability: async () => {
-      if (!ownsOpenCode()) throw new IntakeError('move_needs_managed_opencode', 'Session moves need the OpenCode server managed by OpenChamber', 409);
+      if (!ownsOpenCode()) throw new IntakeError('move_needs_managed_opencode', 'Session moves need the OpenCode server managed by ling', 409);
       const launch = options.getManagedLaunch();
       const file = launch && await managedMoveDatabase(launch).catch(() => null);
       if (!file || options.getManagedLaunch() !== launch) {

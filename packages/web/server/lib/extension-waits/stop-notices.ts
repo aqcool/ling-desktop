@@ -68,7 +68,7 @@ export const createStopWaits = <Provider extends StopProvider>({ waitsOf, load, 
     try {
       removed = await drop(...ending);
     } catch (error) {
-      throw httpError(`OpenChamber could not save the stop, so the wait goes on: ${reasonOf(error)}`, 500);
+      throw httpError(`ling could not save the stop, so the wait goes on: ${reasonOf(error)}`, 500);
     }
     if (notify) report(removed);
     return { waiting: waitsOf(sessionID).map(toPublicWait), stopped: removed.length };

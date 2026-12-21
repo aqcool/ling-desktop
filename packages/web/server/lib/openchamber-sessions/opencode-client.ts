@@ -7,7 +7,7 @@ import type { SessionClient } from './opencode-client-contract.js';
 export type DirectoryTrustCheck = (directory: string) => boolean | Promise<boolean>;
 
 const createOpenCodeTrustError = (directory: string) => new OpenChamberControlError(
-  `OpenCode is paused for ${directory}: its configuration runs plugins or commands the user has not trusted. Ask the user to open the folder in OpenChamber and trust it.`,
+  `OpenCode is paused for ${directory}: its configuration runs plugins or commands the user has not trusted. Ask the user to open the folder in ling and trust it.`,
   403,
   { code: 'opencode_trust_required', directory },
 );

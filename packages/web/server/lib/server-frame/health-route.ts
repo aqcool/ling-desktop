@@ -13,7 +13,7 @@ export interface HealthRouteDependencies {
 }
 
 const UNCLASSIFIED_START_ERROR = 'OpenCode failed to start; details are available on the server machine';
-const CONFIGURED_BINARY_HINT = 'OpenChamber needs the standalone opencode CLI. Install it and set settings.opencodeBinary to the CLI path, for example ~/.opencode/bin/opencode, or leave the setting empty to use PATH lookup.';
+const CONFIGURED_BINARY_HINT = 'ling needs the standalone opencode CLI. Install it and set settings.opencodeBinary to the CLI path, for example ~/.opencode/bin/opencode, or leave the setting empty to use PATH lookup.';
 
 const START_ERROR_SUMMARIES: [RegExp, (match: RegExpExecArray) => string][] = [
   [/^OpenCode process exited before serving with code (-?\d{1,5})\b/, (match) => `OpenCode process exited before serving with code ${match[1]}`],

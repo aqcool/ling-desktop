@@ -9,7 +9,7 @@ export type LeadIconPack = { id: string; name: string; tint: boolean; icons: Rea
 
 export const builtInLeadIconPack: LeadIconPack = {
   id: 'openchamber',
-  name: 'OpenChamber',
+  name: 'ling',
   tint: true,
   icons: new Map(LEAD_BOT_KEYS.map((key) => [key, { kind: 'sprite', name: LEAD_BOT_ICONS[key] }])),
 };

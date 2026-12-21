@@ -101,7 +101,7 @@ const credentialError = (res: Response, cause: unknown) => res.status(400).json(
 export function registerQuotaRoutes(app: Application, { getQuotaProviders }: QuotaRoutesDependencies) {
   app.use('/api/quota/credentials', (req, res, next) => {
     if (!isHubRequest(req)) return next();
-    res.status(403).json({ code: 'host_only_route', error: 'Set up usage credentials in OpenChamber on this machine itself.' });
+    res.status(403).json({ code: 'host_only_route', error: 'Set up usage credentials in ling on this machine itself.' });
   });
 
   app.get('/api/quota/accounts/readable', async (req, res) => {

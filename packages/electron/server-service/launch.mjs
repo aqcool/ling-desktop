@@ -73,6 +73,6 @@ export const readServiceLaunch = (env) => {
     appId: read('APP_ID') || 'OpenChamber',
     leaseGraceMs: Number(read('LEASE_GRACE_MS')) || DEFAULT_LEASE_GRACE_MS,
   };
-  if (!launch.userDataDir || !launch.settingsPath) throw new Error('The OpenChamber server was started without its launch settings');
+  if (!launch.userDataDir || !launch.settingsPath) throw new Error('The ling server was started without its launch settings');
   return launch;
 };

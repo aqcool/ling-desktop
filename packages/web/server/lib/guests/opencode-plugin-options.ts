@@ -101,7 +101,7 @@ const emptyStore = (): GuestPluginOptionsStore => ({ guests: {}, secrets: {}, pe
 export const guestPluginOptionsPersistPath = (dataDir: string): string => {
   const parsed = dataDirSchema.safeParse(dataDir);
   if (!parsed.success) {
-    throw new Error('Guest plugin options need an absolute OpenChamber data dir');
+    throw new Error('Guest plugin options need an absolute ling data dir');
   }
   return path.join(parsed.data, 'guest-plugin-options.json');
 };

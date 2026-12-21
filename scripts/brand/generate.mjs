@@ -162,11 +162,9 @@ const androidBackgroundColor = () => `<?xml version="1.0" encoding="utf-8"?>
 `;
 
 const desktopSvg = readFileSync(join(ELECTRON_ICONS, 'icon-win.svg'), 'utf8');
-const whale = /<g id="tray-glyph"[^>]*>\s*<path d="([^"]+)"/.exec(desktopSvg)?.[1];
-if (!whale) throw new Error('Missing LING tray glyph');
-
-const traySvg = (opacity = 1, unseen = false) => `<svg width="18" height="18" viewBox="110 110 920 920" xmlns="http://www.w3.org/2000/svg">
-  <path d="${whale}" opacity="${opacity}"/>${unseen ? '<circle cx="235" cy="231" r="98"/>' : ''}
+// Monochrome silhouette of fold-indigo. Leave the top right clear for the unread dot.
+const traySvg = (opacity = 1, unseen = false) => `<svg width="18" height="18" viewBox="0 0 18 18" xmlns="http://www.w3.org/2000/svg">
+  <path fill-rule="evenodd" opacity="${opacity}" d="M2 3.7Q2 3 2.7 2.6L6 .8Q6.7 .4 6.7 1.3V4.7H13Q13.8 4.7 14.3 5.3L15.6 6.8Q16 7.3 16 8V16Q16 17 15 17H5Q4.3 17 3.8 16.4L2.4 14.8Q2 14.4 2 13.7ZM6.7 8.4V12Q6.7 12.8 7.5 12.8H11.6V9.2Q11.6 8.4 10.8 8.4Z"/>${unseen ? '<circle cx="14.5" cy="2" r="1.8"/>' : ''}
 </svg>
 `;
 
@@ -212,6 +210,11 @@ export const desktopImageOutputs = async () => {
   const ico = encodeIco(entries);
   images.set(join(ELECTRON_ICONS, 'icon.ico'), ico);
   images.set(join(ELECTRON_ICONS, 'dev-icon.ico'), ico);
+
+  const fold = join(WEB_PUBLIC, 'application-icons/fold-indigo.png');
+  images.set(join(ELECTRON_ICONS, 'tray/tray-windows.ico'), encodeIco(await Promise.all(
+    [16, 20, 24, 32, 40, 48, 64].map(async size => ({ size, png: await sharp(fold).resize(size, size).png().toBuffer() })),
+  )));
 
   const tray = (name, svg) => [18, 36].map(async (size) => images.set(
     join(ELECTRON_ICONS, 'tray', `trayTemplate-${name}${size === 36 ? '@2x' : ''}.png`),

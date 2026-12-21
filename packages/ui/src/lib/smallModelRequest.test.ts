@@ -25,7 +25,7 @@ const json = (status: number, body: Record<string, string>): Response => new Res
   headers: { 'Content-Type': 'application/json' },
 });
 
-const TRUST_MESSAGE = 'OpenCode is paused for /repo. Open the folder in OpenChamber and trust its configuration before trying again.';
+const TRUST_MESSAGE = 'OpenCode is paused for /repo. Open the folder in ling and trust its configuration before trying again.';
 const trustRefusal = (): Response => json(403, { error: TRUST_MESSAGE, code: 'opencode_trust_required', directory: '/repo' });
 
 describe('requestSmallModel', () => {

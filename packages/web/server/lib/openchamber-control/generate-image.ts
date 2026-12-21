@@ -124,10 +124,10 @@ const toControlError = (cause: unknown, model: string) => {
   const tag = controlErrorFields(cause)?._tag;
   const message = asNonEmptyString(controlErrorFields(cause)?.message) || 'Image generation failed';
   if (tag === 'ModelNotFoundError') {
-    return new OpenChamberControlError(`${message.replace(/[.\s]+$/, '')}. If this keeps happening, ask the user to choose another image model in Settings > General > OpenChamber Tools`, 409);
+    return new OpenChamberControlError(`${message.replace(/[.\s]+$/, '')}. If this keeps happening, ask the user to choose another image model in Settings > General > ling Tools`, 409);
   }
   if (tag === 'UnsupportedModelError') {
-    return new OpenChamberControlError(`${model} cannot generate images. Ask the user to choose an image model in Settings > General > OpenChamber Tools`, 409);
+    return new OpenChamberControlError(`${model} cannot generate images. Ask the user to choose an image model in Settings > General > ling Tools`, 409);
   }
   if (tag === 'ProviderRequestError') return new OpenChamberControlError(`The provider refused: ${message}`, 502);
   if (tag === 'InvalidRequestError') return new OpenChamberControlError(message, 400);
@@ -149,11 +149,11 @@ export const createImageGenerationAction = ({
   async (input: ControlInput, { directory, signal }: ActionContext = {}) => {
     const settings = await readSettings().catch(() => null);
     if (settings?.agentImageToolEnabled !== true) {
-      throw new OpenChamberControlError('The image tool is turned off in OpenChamber settings', 403);
+      throw new OpenChamberControlError('The image tool is turned off in ling settings', 403);
     }
     const model = parseModel(settings?.agentImageModel);
     if (!model) {
-      throw new OpenChamberControlError('No image model is chosen. Ask the user to pick one in Settings > General > OpenChamber Tools > Image model', 409);
+      throw new OpenChamberControlError('No image model is chosen. Ask the user to pick one in Settings > General > ling Tools > Image model', 409);
     }
     const modelName = `${model.providerID}/${model.id}`;
 

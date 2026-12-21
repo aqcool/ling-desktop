@@ -53,7 +53,7 @@ export function readHostToolVersions(packageJsonUrl = webPackagePaths.packageJso
   try {
     manifest = parseJson(fs.readFileSync(packageJsonUrl, 'utf8'));
   } catch (error) {
-    throw new SpaceError('tools_versions_unreadable', `Could not read the package.json of the OpenChamber server: ${failureProperty(error, 'message')}`);
+    throw new SpaceError('tools_versions_unreadable', `Could not read the package.json of the ling server: ${failureProperty(error, 'message')}`);
   }
   if (manifest === null || manifest === undefined) throw new TypeError(`Cannot read properties of ${manifest} (reading 'version')`);
   const fields: unknown = Object(manifest);

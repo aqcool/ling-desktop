@@ -24,7 +24,7 @@ const isJsonResponse = (response: Response): boolean =>
   /^application\/(?:[\w.+-]+\+)?json\b/i.test(response.headers.get('content-type') ?? '');
 
 const serverUnsupported = () =>
-  new WalkthroughError('This OpenChamber server has no walkthrough API', { code: 'server-unsupported' });
+  new WalkthroughError('This ling server has no walkthrough API', { code: 'server-unsupported' });
 
 const looksUnsupported = (response: Response): boolean =>
   !isJsonResponse(response) && (response.ok || response.status === 404);

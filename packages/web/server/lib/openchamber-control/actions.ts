@@ -356,7 +356,7 @@ export const resolveAgentToolAction = (requested: string | null, toolName: strin
   }
 
   return {
-    error: `Unsupported OpenChamber action: ${value || 'missing'}. Use one of: ${known.join(', ')}`,
+    error: `Unsupported ling action: ${value || 'missing'}. Use one of: ${known.join(', ')}`,
   };
 };
 

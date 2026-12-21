@@ -246,7 +246,7 @@ describe('turning a scheduled task on from the hub', () => {
     const adopted = await machine.adoptedSyncedLoop('adopted.md', 'adopted-loop');
 
     for (const [taskId, action] of [[plain, 'schedule.toggle'], [plain, 'schedule.update'], [adopted, 'schedule.toggle']]) {
-      await expect(enable(hub, machine, taskId, action)).rejects.toMatchObject({ statusCode: 409, code: 'needs_update', message: expect.stringContaining('Update OpenChamber on island') });
+      await expect(enable(hub, machine, taskId, action)).rejects.toMatchObject({ statusCode: 409, code: 'needs_update', message: expect.stringContaining('Update ling on island') });
     }
     expect(await machine.approval('adopted.md')).toBe('hold');
     expect(await machine.task(plain)).toMatchObject({ enabled: false });

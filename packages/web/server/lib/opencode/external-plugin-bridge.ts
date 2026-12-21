@@ -720,7 +720,7 @@ export const registerExternalPluginBridgeRoutes = (
     try {
       const bridge = getBridge();
       if (!bridge) {
-        return res.status(503).json({ error: 'unavailable', message: 'OpenChamber plugin bridge is not ready.' });
+        return res.status(503).json({ error: 'unavailable', message: 'ling plugin bridge is not ready.' });
       }
       const delivery = getDelivery();
       if (delivery !== 'none' && delivery !== 'restart') {
@@ -754,7 +754,7 @@ export const registerExternalPluginBridgeRoutes = (
     try {
       const bridge = getBridge();
       if (!bridge) {
-        return res.status(503).json({ error: 'unavailable', message: 'OpenChamber plugin bridge is not ready.' });
+        return res.status(503).json({ error: 'unavailable', message: 'ling plugin bridge is not ready.' });
       }
       let result;
       try {

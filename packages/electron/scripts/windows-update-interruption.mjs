@@ -12,7 +12,7 @@ const { values } = parseArgs({
     old: { type: 'string' },
     new: { type: 'string' },
     dir: { type: 'string' },
-    product: { type: 'string', default: 'OpenChamber' },
+    product: { type: 'string', default: 'ling' },
     moments: { type: 'string', default: '12' },
     report: { type: 'string' },
     'allow-broken': { type: 'boolean', default: false },

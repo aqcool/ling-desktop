@@ -338,15 +338,15 @@ export function createNodeDispatcher({ nodes, sessions, project = (_, record) =>
       };
       const updatePath = machineUpdatePath(method, url.pathname);
       if (updatePath && !(await nodes.capabilitiesOf(nodeId)).includes(NODE_UPDATE_CAPABILITY)) {
-        answerFailure(res, 409, 'needs_update', 'Update OpenChamber on this machine itself once; after that it can be updated from here.');
+        answerFailure(res, 409, 'needs_update', 'Update ling on this machine itself once; after that it can be updated from here.');
         return;
       }
       if (isQuotaRoute(url.pathname) && !(await nodes.capabilitiesOf(nodeId)).includes(NODE_QUOTA_CAPABILITY)) {
-        answerFailure(res, 409, 'needs_update', 'Update OpenChamber on this machine to see its usage here.');
+        answerFailure(res, 409, 'needs_update', 'Update ling on this machine to see its usage here.');
         return;
       }
       if (isQuotaLimitReset(method, url.pathname) && !(await nodes.capabilitiesOf(nodeId)).includes(NODE_QUOTA_LIMIT_RESETS_CAPABILITY)) {
-        answerFailure(res, 409, 'needs_update', 'Update OpenChamber on this machine to see and use its limit resets here.');
+        answerFailure(res, 409, 'needs_update', 'Update ling on this machine to see and use its limit resets here.');
         return;
       }
       if (updatePath) {

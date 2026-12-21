@@ -14,7 +14,7 @@ export async function packLocalTools({ runCommand, bunPath = 'bun', checkoutRoot
   outputDirectory: string;
 }) {
   if (!checkoutRoot) {
-    throw new SpaceError('tools_pack_failed', 'Packing local tools requires an OpenChamber checkout.');
+    throw new SpaceError('tools_pack_failed', 'Packing local tools requires a ling checkout.');
   }
   const step = async (what: string, packageName: string, args: string[]) => {
     const cwd = path.join(checkoutRoot, 'packages', packageName);

@@ -16,7 +16,7 @@ export const browserAuthI18n = {
     'contextPanel.browser.certificate.validFrom': 'Valid from',
     'contextPanel.browser.certificate.validUntil': 'Valid until',
     'contextPanel.browser.certificate.fingerprint': 'SHA-256 fingerprint',
-    'contextPanel.browser.certificate.trust': 'Trust until OpenChamber quits',
+    'contextPanel.browser.certificate.trust': 'Trust until ling quits',
   },
   de: {
     'contextPanel.browser.auth.title': 'Bei {site} anmelden',
@@ -34,7 +34,7 @@ export const browserAuthI18n = {
     'contextPanel.browser.certificate.validFrom': 'Gültig ab',
     'contextPanel.browser.certificate.validUntil': 'Gültig bis',
     'contextPanel.browser.certificate.fingerprint': 'SHA-256-Fingerabdruck',
-    'contextPanel.browser.certificate.trust': 'Bis zum Beenden von OpenChamber vertrauen',
+    'contextPanel.browser.certificate.trust': 'Bis zum Beenden von ling vertrauen',
   },
   fr: {
     'contextPanel.browser.auth.title': 'Se connecter à {site}',
@@ -52,7 +52,7 @@ export const browserAuthI18n = {
     'contextPanel.browser.certificate.validFrom': 'Valide à partir du',
     'contextPanel.browser.certificate.validUntil': 'Valide jusqu’au',
     'contextPanel.browser.certificate.fingerprint': 'Empreinte SHA-256',
-    'contextPanel.browser.certificate.trust': 'Faire confiance jusqu’à la fermeture d’OpenChamber',
+    'contextPanel.browser.certificate.trust': 'Faire confiance jusqu’à la fermeture de ling',
   },
   nl: {
     'contextPanel.browser.auth.title': 'Inloggen bij {site}',
@@ -70,7 +70,7 @@ export const browserAuthI18n = {
     'contextPanel.browser.certificate.validFrom': 'Geldig vanaf',
     'contextPanel.browser.certificate.validUntil': 'Geldig tot',
     'contextPanel.browser.certificate.fingerprint': 'SHA-256-vingerafdruk',
-    'contextPanel.browser.certificate.trust': 'Vertrouwen tot OpenChamber wordt afgesloten',
+    'contextPanel.browser.certificate.trust': 'Vertrouwen tot ling wordt afgesloten',
   },
   'zh-CN': {
     'contextPanel.browser.auth.title': '登录 {site}',
@@ -88,7 +88,7 @@ export const browserAuthI18n = {
     'contextPanel.browser.certificate.validFrom': '生效时间',
     'contextPanel.browser.certificate.validUntil': '到期时间',
     'contextPanel.browser.certificate.fingerprint': 'SHA-256 指纹',
-    'contextPanel.browser.certificate.trust': '信任此证书，直至退出 OpenChamber',
+    'contextPanel.browser.certificate.trust': '信任此证书，直至退出 ling',
   },
   'zh-TW': {
     'contextPanel.browser.auth.title': '登入 {site}',
@@ -106,7 +106,7 @@ export const browserAuthI18n = {
     'contextPanel.browser.certificate.validFrom': '生效時間',
     'contextPanel.browser.certificate.validUntil': '到期時間',
     'contextPanel.browser.certificate.fingerprint': 'SHA-256 指紋',
-    'contextPanel.browser.certificate.trust': '信任此憑證，直到結束 OpenChamber',
+    'contextPanel.browser.certificate.trust': '信任此憑證，直到結束 ling',
   },
   uk: {
     'contextPanel.browser.auth.title': 'Вхід на {site}',
@@ -124,7 +124,7 @@ export const browserAuthI18n = {
     'contextPanel.browser.certificate.validFrom': 'Дійсний з',
     'contextPanel.browser.certificate.validUntil': 'Дійсний до',
     'contextPanel.browser.certificate.fingerprint': 'Відбиток SHA-256',
-    'contextPanel.browser.certificate.trust': 'Довіряти до виходу з OpenChamber',
+    'contextPanel.browser.certificate.trust': 'Довіряти до виходу з ling',
   },
   es: {
     'contextPanel.browser.auth.title': 'Iniciar sesión en {site}',
@@ -142,7 +142,7 @@ export const browserAuthI18n = {
     'contextPanel.browser.certificate.validFrom': 'Válido desde',
     'contextPanel.browser.certificate.validUntil': 'Válido hasta',
     'contextPanel.browser.certificate.fingerprint': 'Huella SHA-256',
-    'contextPanel.browser.certificate.trust': 'Confiar hasta cerrar OpenChamber',
+    'contextPanel.browser.certificate.trust': 'Confiar hasta cerrar ling',
   },
   'pt-BR': {
     'contextPanel.browser.auth.title': 'Entrar em {site}',
@@ -160,7 +160,7 @@ export const browserAuthI18n = {
     'contextPanel.browser.certificate.validFrom': 'Válido a partir de',
     'contextPanel.browser.certificate.validUntil': 'Válido até',
     'contextPanel.browser.certificate.fingerprint': 'Impressão digital SHA-256',
-    'contextPanel.browser.certificate.trust': 'Confiar até fechar o OpenChamber',
+    'contextPanel.browser.certificate.trust': 'Confiar até fechar o ling',
   },
   ko: {
     'contextPanel.browser.auth.title': '{site}에 로그인',
@@ -178,7 +178,7 @@ export const browserAuthI18n = {
     'contextPanel.browser.certificate.validFrom': '유효 기간 시작',
     'contextPanel.browser.certificate.validUntil': '유효 기간 종료',
     'contextPanel.browser.certificate.fingerprint': 'SHA-256 지문',
-    'contextPanel.browser.certificate.trust': 'OpenChamber를 종료할 때까지 신뢰',
+    'contextPanel.browser.certificate.trust': 'ling를 종료할 때까지 신뢰',
   },
   pl: {
     'contextPanel.browser.auth.title': 'Zaloguj się do {site}',
@@ -196,7 +196,7 @@ export const browserAuthI18n = {
     'contextPanel.browser.certificate.validFrom': 'Ważny od',
     'contextPanel.browser.certificate.validUntil': 'Ważny do',
     'contextPanel.browser.certificate.fingerprint': 'Odcisk SHA-256',
-    'contextPanel.browser.certificate.trust': 'Zaufaj do zamknięcia OpenChamber',
+    'contextPanel.browser.certificate.trust': 'Zaufaj do zamknięcia ling',
   },
   ja: {
     'contextPanel.browser.auth.title': '{site} にサインイン',
@@ -214,7 +214,7 @@ export const browserAuthI18n = {
     'contextPanel.browser.certificate.validFrom': '有効期間の開始',
     'contextPanel.browser.certificate.validUntil': '有効期間の終了',
     'contextPanel.browser.certificate.fingerprint': 'SHA-256 フィンガープリント',
-    'contextPanel.browser.certificate.trust': 'OpenChamber を終了するまで信頼',
+    'contextPanel.browser.certificate.trust': 'ling を終了するまで信頼',
   },
   tr: {
     'contextPanel.browser.auth.title': '{site} sitesinde oturum aç',
@@ -232,7 +232,7 @@ export const browserAuthI18n = {
     'contextPanel.browser.certificate.validFrom': 'Geçerlilik başlangıcı',
     'contextPanel.browser.certificate.validUntil': 'Geçerlilik sonu',
     'contextPanel.browser.certificate.fingerprint': 'SHA-256 parmak izi',
-    'contextPanel.browser.certificate.trust': 'OpenChamber kapanana kadar güven',
+    'contextPanel.browser.certificate.trust': 'ling kapanana kadar güven',
   },
   ar: {
     'contextPanel.browser.auth.title': 'تسجيل الدخول إلى {site}',
@@ -250,7 +250,7 @@ export const browserAuthI18n = {
     'contextPanel.browser.certificate.validFrom': 'بداية الصلاحية',
     'contextPanel.browser.certificate.validUntil': 'نهاية الصلاحية',
     'contextPanel.browser.certificate.fingerprint': 'بصمة SHA-256',
-    'contextPanel.browser.certificate.trust': 'الوثوق حتى إغلاق OpenChamber',
+    'contextPanel.browser.certificate.trust': 'الوثوق حتى إغلاق ling',
   },
   he: {
     'contextPanel.browser.auth.title': 'התחברות אל {site}',
@@ -268,7 +268,7 @@ export const browserAuthI18n = {
     'contextPanel.browser.certificate.validFrom': 'תחילת תוקף',
     'contextPanel.browser.certificate.validUntil': 'סיום תוקף',
     'contextPanel.browser.certificate.fingerprint': 'טביעת אצבע SHA-256',
-    'contextPanel.browser.certificate.trust': 'לתת אמון עד לסגירת OpenChamber',
+    'contextPanel.browser.certificate.trust': 'לתת אמון עד לסגירת ling',
   },
   it: {
     'contextPanel.browser.auth.title': "Accedi a {site}",
@@ -286,7 +286,7 @@ export const browserAuthI18n = {
     'contextPanel.browser.certificate.validFrom': "Valido dal",
     'contextPanel.browser.certificate.validUntil': "Valido fino al",
     'contextPanel.browser.certificate.fingerprint': "Impronta SHA-256",
-    'contextPanel.browser.certificate.trust': "Considera attendibile fino alla chiusura di OpenChamber",
+    'contextPanel.browser.certificate.trust': "Considera attendibile fino alla chiusura di ling",
   },
   gl: {
     "contextPanel.browser.auth.title": "Iniciar sesión en {site}",
@@ -304,6 +304,6 @@ export const browserAuthI18n = {
     "contextPanel.browser.certificate.validFrom": "Válido dende",
     "contextPanel.browser.certificate.validUntil": "Válido ata",
     "contextPanel.browser.certificate.fingerprint": "Pegada dixital SHA-256",
-    "contextPanel.browser.certificate.trust": "Confiar ata pechar OpenChamber",
+    "contextPanel.browser.certificate.trust": "Confiar ata pechar ling",
   },
 } as const;

@@ -22,7 +22,7 @@ const BIND_LOCK_STALE_MS = 10_000;
 
 export class ServiceAlreadyRunning extends Error {
   constructor() {
-    super('Another OpenChamber server already runs for this profile');
+    super('Another ling server already runs for this profile');
     this.name = 'ServiceAlreadyRunning';
   }
 }

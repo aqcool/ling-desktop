@@ -135,7 +135,7 @@ export function createExtensionQuotaProvider({
       return failure(true, `${providerName} could not answer (${(hasOptionalErrorFields(error) ? error.code : undefined) ?? 'error'}): ${(hasOptionalErrorFields(error) ? error.message : undefined) ?? error}`);
     }
 
-    const malformed = (detail: string) => new QuotaRouteError(502, 'MALFORMED_PROVIDER_RESPONSE', `${providerName} answered something OpenChamber cannot use: ${detail}`);
+    const malformed = (detail: string) => new QuotaRouteError(502, 'MALFORMED_PROVIDER_RESPONSE', `${providerName} answered something ling cannot use: ${detail}`);
     if (proxied.status !== 200) throw malformed(`HTTP ${proxied.status}`);
     let envelope;
     try {

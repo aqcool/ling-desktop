@@ -124,7 +124,7 @@ export function registerNodesRoutes(app: Application, { express, getHost, blocke
   app.post(`${NODES_ROUTE}/preview-listeners`, express.json({ limit: '8kb' }), (req, res) => withHost(res, async (host) => {
     const local = await isHubComputer(req);
     if (!local && (!domainPreviews || await isHubCaller(req))) {
-      res.status(403).json({ error: 'A machine\'s dev server opens in a browser tab only on the computer this OpenChamber runs on', code: 'preview_not_local', hub: localName() });
+      res.status(403).json({ error: 'A machine\'s dev server opens in a browser tab only on the computer this ling runs on', code: 'preview_not_local', hub: localName() });
       return;
     }
     const parsed = previewSchema.safeParse(req.body);

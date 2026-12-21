@@ -98,12 +98,12 @@ const CONFIG_PICKUP_TIMEOUT_MS = 8_000;
 const CONFIG_PICKUP_RETRY_MS = 250;
 const MAX_PLANNING_ROUNDS = 3;
 
-const RELAY_REFUSAL = 'MCP sign-in cannot finish over the private relay with this OpenCode version, because the provider has to redirect the browser to an address that reaches OpenChamber directly. Update OpenCode to 2.2.6 or newer, or open OpenChamber at its LAN or tunnel address and sign in from there.';
+const RELAY_REFUSAL = 'MCP sign-in cannot finish over the private relay with this OpenCode version, because the provider has to redirect the browser to an address that reaches ling directly. Update OpenCode to 2.2.6 or newer, or open ling at its LAN or tunnel address and sign in from there.';
 const OFF_MACHINE_REFUSAL = 'MCP sign-in cannot finish here with this OpenCode version, because OpenCode runs on another machine and only that machine can receive the provider\'s redirect. Update OpenCode to 2.2.6 or newer, sign in where OpenCode runs, or set this server\'s oauth.redirect_uri to an address that reaches that machine.';
 const STALE_CONFIG_REFUSAL = 'OpenCode has not picked up the sign-in address for this MCP server yet, so the sign-in did not start. Try again in a moment.';
 const CHANGING_CONFIG_REFUSAL = 'This MCP server\'s config kept changing while the sign-in was being prepared, so the sign-in did not start. Try again in a moment.';
-const INVALID_CALLBACK_MESSAGE = 'OpenChamber cannot finish this sign-in from here. If OpenChamber is still waiting for it, copy this page\'s address and paste it there. Otherwise start the sign-in again from the server\'s page in OpenChamber.';
-const LISTENER_UNREACHABLE_MESSAGE = 'The sign-in could not reach the local callback listener, which usually means OpenCode stopped or the sign-in already ended. Start the sign-in again from the server\'s page in OpenChamber.';
+const INVALID_CALLBACK_MESSAGE = 'ling cannot finish this sign-in from here. If ling is still waiting for it, copy this page\'s address and paste it there. Otherwise start the sign-in again from the server\'s page in ling.';
+const LISTENER_UNREACHABLE_MESSAGE = 'The sign-in could not reach the local callback listener, which usually means OpenCode stopped or the sign-in already ended. Start the sign-in again from the server\'s page in ling.';
 
 const isLoopbackHostname = (hostname: string | null) => (
   hostname === 'localhost'
@@ -466,7 +466,7 @@ export const createMcpOAuthSignIn = ({
     } catch (error) {
       console.error(`[mcp-oauth] sign-in start failed: ${optionalFields(error)?.message ?? error}`);
       if (res.headersSent) return undefined;
-      return refuse(res, 502, 'OpenChamber could not prepare this MCP sign-in. Check the server log and try again.');
+      return refuse(res, 502, 'ling could not prepare this MCP sign-in. Check the server log and try again.');
     }
   };
 

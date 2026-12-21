@@ -66,7 +66,7 @@ test('shows one row per project, the offline and revoked states with their actio
     expect(button('Stop keeping')).toBeDefined();
 
     await render(machine({ reach: 'unreachable', route: null, errorCode: 'node_unreachable', error: 'connect ECONNREFUSED' }));
-    expect(host.textContent).toContain("Can't reach Workshop. OpenChamber reconnects when it's back.");
+    expect(host.textContent).toContain("Can't reach Workshop. ling reconnects when it's back.");
     await act(async () => button('Check again')?.click());
     expect(retried).toEqual(['/api/openchamber/nodes/0123456789ab/retry']);
 

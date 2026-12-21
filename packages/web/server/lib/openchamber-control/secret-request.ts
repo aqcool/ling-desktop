@@ -71,7 +71,7 @@ const CHAT_SENT_EARLIER_NOTE = "The card did not wait: the user had already writ
 
 export const SECRET_REQUEST_CLOSED_IN_CHAT_NOTE = "The user wrote in the chat before the call finished; their message follows this result. If the card was still waiting, they gave no secret; if they pasted one in the chat, tell them to rotate it, since the chat keeps it. A command secret.run had started was stopped.";
 
-export const SECRET_CONNECTION_LOST_NOTE = "The connection to OpenChamber was lost before this call finished, so its card is closed and no result came back. If secret.run had already started its command, that command may have finished or may still be running. Don't call this again on your own: say what is blocked and end your turn; the user can ask you to continue.";
+export const SECRET_CONNECTION_LOST_NOTE = "The connection to ling was lost before this call finished, so its card is closed and no result came back. If secret.run had already started its command, that command may have finished or may still be running. Don't call this again on your own: say what is blocked and end your turn; the user can ask you to continue.";
 
 const NOT_WAITING_MESSAGE = 'This request is no longer waiting for a secret';
 
@@ -135,7 +135,7 @@ export const createSecretRequests = ({ isEnabled, files, onWaitChange, hasUnread
 
   const assertEnabled = async () => {
     if (!await isEnabled()) {
-      throw new OpenChamberControlError('The secret tool is turned off in OpenChamber settings', 403);
+      throw new OpenChamberControlError('The secret tool is turned off in ling settings', 403);
     }
   };
 
@@ -246,7 +246,7 @@ export const createSecretRequests = ({ isEnabled, files, onWaitChange, hasUnread
     if (action === 'secret.run') return run(input, call);
     if (action === 'secret.forget') return forget(input, call);
     if (action === 'secret.request') return request(input, call);
-    throw new OpenChamberControlError(`Unsupported OpenChamber action: ${action}`, 400);
+    throw new OpenChamberControlError(`Unsupported ling action: ${action}`, 400);
   };
 
   return { execute, request, run, forget, answer, fields, isWaiting, forgetSaved, release: waits.release };

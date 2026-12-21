@@ -89,7 +89,7 @@ export function registerNodeSelfRoutes(app: Application, { readStatus, readProje
     void hubOf(req).then(async (caller) => {
       res.setHeader('Cache-Control', 'no-store');
       if (!caller) {
-        res.status(403).json({ error: 'Only another OpenChamber that added this one as a machine may do this', code: 'hub_only' });
+        res.status(403).json({ error: 'Only another ling that added this one as a machine may do this', code: 'hub_only' });
         return;
       }
       await work(caller);

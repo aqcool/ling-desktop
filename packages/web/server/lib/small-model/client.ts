@@ -93,7 +93,7 @@ export function getSmallModelClient(directory?: string | null, request?: {
         const directory = asNonEmptyString(isTrustResponse(body) ? body.directory : undefined);
         if (isTrustResponse(body) && body.code === 'opencode_trust_required' && directory) {
           throw Object.assign(
-            new Error(`OpenCode is paused for ${directory}. Open the folder in OpenChamber and trust its configuration before trying again.`),
+            new Error(`OpenCode is paused for ${directory}. Open the folder in ling and trust its configuration before trying again.`),
             { statusCode: 403, code: body.code, directory },
           );
         }

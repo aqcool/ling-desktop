@@ -315,7 +315,7 @@ describe('OpenChamber desktop host update route', () => {
 
     await request(app).post('/api/openchamber/update-install').expect(409, {
       code: 'DESKTOP_UPDATE_LOCAL_ONLY',
-      error: 'Update OpenChamber on the computer it runs on.',
+      error: 'Update ling on the computer it runs on.',
     });
     await new Promise((resolve) => setImmediate(resolve));
 

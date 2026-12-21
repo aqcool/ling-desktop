@@ -76,7 +76,7 @@ export const createBrowserControlRouter = ({
       settings = await readSettings();
     } catch {
       throw new BrowserControlError(
-        'OpenChamber could not read which browser answers agent actions, so the action was not run. Try again.',
+        'ling could not read which browser answers agent actions, so the action was not run. Try again.',
         503,
       );
     }
@@ -165,7 +165,7 @@ export const createBrowserControlRouter = ({
         guest = await findGuest(providerId);
       } catch {
         throw new BrowserControlError(
-          'OpenChamber could not read the extension catalog, so the action was not run. Try again.',
+          'ling could not read the extension catalog, so the action was not run. Try again.',
           503,
         );
       }

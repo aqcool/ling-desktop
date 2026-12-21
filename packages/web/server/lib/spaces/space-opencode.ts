@@ -187,7 +187,7 @@ export function buildLoginRow(provider: string, login: StoredLogin | null) {
   const metadata = method.rowMetadata(login, spaceWindowUrl(provider));
   const value: SpaceLoginValue = { type: 'oauth', methodID: login.methodID, access: WINDOW_PLACEHOLDER_KEY, refresh: WINDOW_PLACEHOLDER_KEY, expires: NEVER_EXPIRES };
   if (Object.keys(metadata).length > 0) value.metadata = metadata;
-  return { id: spaceLoginCredentialId(provider), integrationID: provider, label: 'OpenChamber space', value };
+  return { id: spaceLoginCredentialId(provider), integrationID: provider, label: 'ling space', value };
 }
 
 const CHAT_EXPORT_MAX_BYTES = 256 * 1024 * 1024;

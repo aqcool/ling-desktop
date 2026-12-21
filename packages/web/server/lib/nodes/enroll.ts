@@ -97,8 +97,8 @@ const normalizeBaseUrl = (value: string) => {
 const readHealth = async (connection: RouteConnection) => {
   const answer = await sendToNode(connection, { path: '/health', timeoutMs: ENROLL_TIMEOUT_MS });
   const health = answer.status === 200 ? parseJsonAnswer(answer, healthSchema) : null;
-  if (!health || (!health.serverId && !health.openchamberVersion)) throw new NodeError('not_openchamber', 'No OpenChamber answered at this address');
-  if (!health.serverId) throw new NodeError('needs_update', 'This OpenChamber is too old to be added as a machine; update it first');
+  if (!health || (!health.serverId && !health.openchamberVersion)) throw new NodeError('not_openchamber', 'No ling answered at this address');
+  if (!health.serverId) throw new NodeError('needs_update', 'This ling is too old to be added as a machine; update it first');
   return { serverId: health.serverId, version: health.openchamberVersion ?? null };
 };
 
@@ -153,7 +153,7 @@ const exchangeDeviceToken = async (connection: RouteConnection, deviceToken: str
     throw new NodeError('refused_by_policy', 'The machine does not accept hubs');
   }
   const result = answer.status === 201 ? parseJsonAnswer(answer, createdClientSchema) : null;
-  if (!result) throw new NodeError('needs_update', 'That OpenChamber is too old to show its sessions here; update it first');
+  if (!result) throw new NodeError('needs_update', 'That ling is too old to show its sessions here; update it first');
   return { clientId: result.client.id, clientKind: result.client.clientKind, token: result.token };
 };
 
@@ -174,7 +174,7 @@ const redeemPairing = async (connection: RouteConnection, pairing: { pairingId: 
   });
   if (answer.status === 429) throw new NodeError('pairing_rate_limited', 'Too many pairing attempts on that machine; wait a minute and try again');
   const result = answer.status === 200 ? parseJsonAnswer(answer, redeemedSchema) : null;
-  if (!result) throw new NodeError('pairing_refused', 'The machine refused the link: it expired, was used already, or was not made for another OpenChamber');
+  if (!result) throw new NodeError('pairing_refused', 'The machine refused the link: it expired, was used already, or was not made for another ling');
   return { clientId: result.client.id, clientKind: result.client.clientKind, token: result.clientToken };
 };
 
@@ -186,11 +186,11 @@ const runSsh = (args: string[], timeoutMs = SSH_COMMAND_TIMEOUT_MS) => new Promi
     }
     const detail = shortText(String(stderr || '')).slice(0, STDERR_CHARACTERS);
     if (/unknown option|unknown argument|--kind/i.test(detail)) {
-      reject(new NodeError('needs_update', 'OpenChamber on that machine is too old to be added as a machine; update it first'));
+      reject(new NodeError('needs_update', 'ling on that machine is too old to be added as a machine; update it first'));
       return;
     }
     if (/not found|no such file/i.test(detail)) {
-      reject(new NodeError('openchamber_missing', `OpenChamber was not found on that machine: ${detail}`));
+      reject(new NodeError('openchamber_missing', `ling was not found on that machine: ${detail}`));
       return;
     }
     reject(new NodeError('ssh_failed', detail || failureMessage(error)));
@@ -200,7 +200,7 @@ const runSsh = (args: string[], timeoutMs = SSH_COMMAND_TIMEOUT_MS) => new Promi
 const verifyHealth = async (connection: RouteConnection, hub: HubIdentity, expectedServerIds: string[]) => {
   const health = await readHealth(connection);
   if (expectedServerIds.length > 0 && !expectedServerIds.includes(health.serverId)) {
-    throw new NodeError('server_mismatch', 'A different OpenChamber answered at this address than the one the link was made on');
+    throw new NodeError('server_mismatch', 'A different ling answered at this address than the one the link was made on');
   }
   if (health.serverId === hub.serverId) throw new NodeError('own_server', 'This is the computer you are on');
   return health;
@@ -208,9 +208,9 @@ const verifyHealth = async (connection: RouteConnection, hub: HubIdentity, expec
 
 const enrollOver = async (route: NodeRoute, connection: RouteConnection, health: Awaited<ReturnType<typeof verifyHealth>>, obtain: () => Promise<ObtainedClient>, source: string, label: string | null = null) => {
   const client = await obtain();
-  if (client.clientKind !== 'hub') throw new NodeError('needs_update', 'That OpenChamber is too old to know hubs; update it first');
+  if (client.clientKind !== 'hub') throw new NodeError('needs_update', 'That ling is too old to know hubs; update it first');
   const status = await readStatus(connection, client.token);
-  if (status && status.serverId !== health.serverId) throw new NodeError('server_mismatch', 'A different OpenChamber answered the status request');
+  if (status && status.serverId !== health.serverId) throw new NodeError('server_mismatch', 'A different ling answered the status request');
   const enrollment: NodeEnrollment = {
     name: status?.name ?? label ?? new URL(`http://${connection.host}`).hostname,
     serverId: health.serverId,
@@ -323,7 +323,7 @@ export function createNodeEnrollment({ hubIdentity, context, installSpec }: { hu
 
   const byPairing = async (link: string, hub: HubIdentity) => {
     const pairing = parsePairingLink(link);
-    if (!pairing) throw new NodeError('invalid_link', 'This is not a valid or current OpenChamber pairing link');
+    if (!pairing) throw new NodeError('invalid_link', 'This is not a valid or current ling pairing link');
     const linkRelays = pairing.relays.flatMap((relay) => {
       const route = parseRelayRoute(relay);
       return route ? [route] : [];
@@ -349,7 +349,7 @@ export function createNodeEnrollment({ hubIdentity, context, installSpec }: { hu
       const found = await listRemoteOpenChambers(run);
       binary = pick(found) ?? found[0] ?? null;
     }
-    if (!binary) throw new NodeError('openchamber_missing', 'OpenChamber was installed on that machine but its command could not be found');
+    if (!binary) throw new NodeError('openchamber_missing', 'ling was installed on that machine but its command could not be found');
     const running = await run(`curl -sf -o /dev/null --max-time 3 http://127.0.0.1:${port}/health && echo up || echo down`).catch(() => 'down');
     if (running.trim() !== 'up') await startRemoteOpenChamber(run, { binPath: binary.binPath, port, bindHost: '127.0.0.1', password: null, accountApiUrl: accountApiOverride() });
     return binary.binPath;

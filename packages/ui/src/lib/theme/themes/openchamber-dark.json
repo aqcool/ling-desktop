@@ -1,9 +1,9 @@
 {
   "metadata": {
     "id": "openchamber-dark",
-    "name": "OpenChamber",
+    "name": "ling",
     "variant": "dark",
-    "description": "The OpenChamber signature - Vitesse syntax over OpenCode-deep neutrals with Flexoki accents, harmonized in OKLCH (dark variant)",
+    "description": "The ling signature - Vitesse syntax over OpenCode-deep neutrals with Flexoki accents, harmonized in OKLCH (dark variant)",
     "version": "1.0.0",
     "author": "OpenChamber",
     "tags": [

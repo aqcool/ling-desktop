@@ -62,7 +62,7 @@ function renderLinearOAuthCallbackPage({ title, message, desktopReturn }: Callba
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escapeHtml(title)} — OpenChamber</title>
+<title>${escapeHtml(title)} — ling</title>
 <style>
   :root { color-scheme: light dark; }
   body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
@@ -79,7 +79,7 @@ function renderLinearOAuthCallbackPage({ title, message, desktopReturn }: Callba
 <main>
 <h1>${escapeHtml(title)}</h1>
 <p>${escapeHtml(message)}</p>
-${desktopReturn ? `<a class="return" href="openchamber://focus/linear-auth">Return to OpenChamber</a>
+${desktopReturn ? `<a class="return" href="openchamber://focus/linear-auth">Return to ling</a>
 <script>window.location.href = 'openchamber://focus/linear-auth';</script>` : ''}
 </main>
 </body>
@@ -115,7 +115,7 @@ export function registerLinearRoutes(app: Application) {
 
       return finish(200, {
         title: 'Authorization Complete',
-        message: 'You can close this tab and return to OpenChamber.',
+        message: 'You can close this tab and return to ling.',
         desktopReturn: result.origin === 'desktop',
       });
     } catch (error) {
@@ -125,7 +125,7 @@ export function registerLinearRoutes(app: Application) {
         : 502;
       return finish(status, {
         title: 'Authorization Failed',
-        message: error instanceof Error ? error.message : 'Linear authorization failed. Return to OpenChamber and click Connect again.',
+        message: error instanceof Error ? error.message : 'Linear authorization failed. Return to ling and click Connect again.',
         desktopReturn: canReadRouteError(error) && error.origin === 'desktop',
       });
     }

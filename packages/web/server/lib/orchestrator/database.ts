@@ -62,7 +62,7 @@ function migrate(db: SqliteConnection, directory: string, open: SqliteOpener) {
 
 export function openOrchestrator(directory: string) {
   const open = loadSqliteOpener();
-  if (!open) throw new OpenChamberControlError('OpenChamber history requires SQLite', 503);
+  if (!open) throw new OpenChamberControlError('ling history requires SQLite', 503);
   mkdirSync(directory, { recursive: true, mode: 0o700 });
   const path = join(directory, file);
   const db = open(path, { immediate: true });

@@ -132,7 +132,7 @@ export const createExecutionEngine = (options: ExecutionEngineOptions) => {
     run.state = as;
     log(run, as === 'waiting'
       ? 'Parked until the question is answered'
-      : 'OpenChamber shut down; the run continues when it starts again', false);
+      : 'ling shut down; the run continues when it starts again', false);
     await persist(run, { immediate: true }).catch((error) => {
       console.warn(`[workflows] parked run ${run.id} could not be saved:`, error?.message ?? error);
     });
@@ -174,7 +174,7 @@ export const createExecutionEngine = (options: ExecutionEngineOptions) => {
         },
         onStep: (step) => recordStep(run, step),
         onStepReused: (key) => reuseStep(run, key),
-        onSnapshotRejected: (message) => log(run, `The saved run state does not fit this version of OpenChamber (${message}); the script replays from the start and reuses what it already did`),
+        onSnapshotRejected: (message) => log(run, `The saved run state does not fit this version of ling (${message}); the script replays from the start and reuses what it already did`),
         onPhase: (title) => {
           run.currentPhase = title;
           if (!run.phases.includes(title)) run.phases.push(title);

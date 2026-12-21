@@ -69,7 +69,7 @@ const checkTrigger = (trigger: WorkflowTrigger, index: number) => {
   if (isCronTrigger(trigger)) {
     if (trigger.cron.split(/\s+/).length !== 5) throw new WorkflowTriggerError(`${at}.cron is a five-field cron expression such as "0 9 * * 1-5"`);
     if (nextCronFire(trigger, Date.now()) === null) {
-      throw new WorkflowTriggerError(`${at}: "${trigger.cron}"${trigger.timezone ? ` in ${trigger.timezone}` : ''} is not a cron expression and time zone OpenChamber can schedule`);
+      throw new WorkflowTriggerError(`${at}: "${trigger.cron}"${trigger.timezone ? ` in ${trigger.timezone}` : ''} is not a cron expression and time zone ling can schedule`);
     }
   } else if (isWebhookTrigger(trigger)) {
     if (trigger.deliveryHeader && trigger.webhook !== 'generic') throw new WorkflowTriggerError(`${at}.deliveryHeader is only for "generic"; ${trigger.webhook} names its own delivery header`);

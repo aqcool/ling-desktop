@@ -86,7 +86,7 @@ export const captureAgentWebview = async ({ webview, fixedViewport, showPreview,
   signal.throwIfAborted();
   const unscale = fixedViewport && isMacOS();
   const restoreStage = prepareStage();
-  const drawingError = 'The OpenChamber window is not being drawn (minimized, on a workspace or tab that is not shown, or the screen is locked or off), so nothing can be captured. browser.snapshot still reads the page.';
+  const drawingError = 'The ling window is not being drawn (minimized, on a workspace or tab that is not shown, or the screen is locked or off), so nothing can be captured. browser.snapshot still reads the page.';
   let cover: HTMLImageElement | undefined;
   let prepared = false;
   const restore = () => {

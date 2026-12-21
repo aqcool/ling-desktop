@@ -126,7 +126,7 @@ export const reportText = (run: WorkflowRun) => {
       'workflow.resume runs the same script and reuses completed agents and steps. If the script needs a fix, check the corrected script with workflow.check before proposing a new run.');
   } else if (run.state === 'stopped') {
     lines.push('', `${run.error ?? 'The user stopped the workflow.'} ${run.version === 1
-      ? 'An earlier version of OpenChamber made this run, so it cannot be resumed: run the workflow again.'
+      ? 'An earlier version of ling made this run, so it cannot be resumed: run the workflow again.'
       : 'workflow.resume continues it and reuses completed agents and steps.'}`);
   } else if (run.state === 'declined') {
     lines.push('', 'The user declined to run this workflow. Continue from what they say next.');

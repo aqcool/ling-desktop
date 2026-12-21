@@ -106,7 +106,7 @@ export function createTailscaleTunnelProvider() {
     },
     start: async (request: TailscaleStartRequest, context: TailscaleStartContext = {}) => {
       if (!Number.isInteger(context.activePort)) {
-        throw new TunnelServiceError('startup_failed', 'OpenChamber has no local port to share yet');
+        throw new TunnelServiceError('startup_failed', 'ling has no local port to share yet');
       }
       const target = resolveTailscaleTarget();
       if (!target) {

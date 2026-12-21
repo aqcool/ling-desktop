@@ -1,9 +1,9 @@
 {
   "metadata": {
     "id": "openchamber-low-contrast-dark",
-    "name": "OpenChamber Low Contrast",
+    "name": "ling Low Contrast",
     "variant": "dark",
-    "description": "The OpenChamber signature - Vitesse syntax over OpenCode-deep neutrals with Flexoki accents, harmonized in OKLCH, softened for low contrast (dark variant)",
+    "description": "The ling signature - Vitesse syntax over OpenCode-deep neutrals with Flexoki accents, harmonized in OKLCH, softened for low contrast (dark variant)",
     "version": "1.0.0",
     "author": "OpenChamber",
     "tags": [

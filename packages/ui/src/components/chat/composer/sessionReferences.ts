@@ -27,7 +27,7 @@ export const messageText = (parts: readonly Part[]): string => parts
 const authorOf = (role: Message['role']): string => {
     if (role === 'user') return 'the user of that session';
     if (role === 'assistant') return 'the agent of that session';
-    return 'OpenChamber';
+    return 'ling';
 };
 
 export const sessionMessageReference = (

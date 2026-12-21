@@ -552,7 +552,7 @@ describe('schema refusal memory', () => {
 
   it('reports a folder trust refusal as trust-required instead of no-model', async () => {
     const refusal = Object.assign(
-      new Error('OpenCode is paused for /repo/nested. Open the folder in OpenChamber and trust its configuration before trying again.'),
+      new Error('OpenCode is paused for /repo/nested. Open the folder in ling and trust its configuration before trying again.'),
       { statusCode: 403, code: 'opencode_trust_required', directory: '/repo/nested' },
     );
     describeSmallModel.mockRejectedValueOnce(refusal);

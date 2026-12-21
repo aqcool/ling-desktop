@@ -193,7 +193,7 @@ export function createGiteaClient({
     put: async (path: string, body?: GiteaBody) => (await send('PUT', path, { body })).body,
     delete: async (path: string, body?: GiteaBody) => (await send('DELETE', path, { body })).body,
     page,
-    collection: async (path: string, query?: GiteaQuery, { limit = 50, maxItems = 2000, message = `${label} list is longer than OpenChamber reads` }: CollectionOptions = {}) => {
+    collection: async (path: string, query?: GiteaQuery, { limit = 50, maxItems = 2000, message = `${label} list is longer than ling reads` }: CollectionOptions = {}) => {
       const items: JsonValue[] = [];
       for (let number = 1; ; number += 1) {
         const result = await page(path, query, { page: number, limit });

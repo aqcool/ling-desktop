@@ -103,7 +103,7 @@ describe('an extension that ships an OpenCode plugin', () => {
   test('an external OpenCode on this machine: the maintainer\'s line and the button, which writes and reports the file', async () => {
     plugins = { ...plugins, delivery: 'none' };
     await openDetail();
-    expect(container.textContent).toContain('OpenChamber did not start this OpenCode, so the plugin is not loaded there.');
+    expect(container.textContent).toContain('ling did not start this OpenCode, so the plugin is not loaded there.');
     expect(container.textContent).toContain('If you remove the extension, the entry stops working until you delete it on the Plugins page.');
     const button = addButton();
     if (!button) throw new Error('Missing button');
@@ -146,7 +146,7 @@ describe('an extension that ships an OpenCode plugin', () => {
     plugins = { ...plugins, delivery: 'none' };
     catalog = [{ ...teapot, enabled: false }];
     await openDetail();
-    expect(container.textContent).not.toContain('OpenChamber did not start this OpenCode');
+    expect(container.textContent).not.toContain('ling did not start this OpenCode');
     expect(addButton()).toBeNull();
   });
 });

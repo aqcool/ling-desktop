@@ -68,7 +68,7 @@ describe('fetchSelectionInputs', () => {
 
   it('propagates a folder trust refusal from plugin.list instead of reporting plugins not ready', async () => {
     const refusal = Object.assign(
-      new Error('OpenCode is paused for /repo/untrusted: its configuration runs plugins or commands the user has not trusted. Ask the user to open the folder in OpenChamber and trust it.'),
+      new Error('OpenCode is paused for /repo/untrusted: its configuration runs plugins or commands the user has not trusted. Ask the user to open the folder in ling and trust it.'),
       { statusCode: 403, code: 'opencode_trust_required', directory: '/repo/untrusted' },
     );
     const wrapped = Object.assign(new Error('HTTP 403'), { cause: refusal });

@@ -63,7 +63,7 @@ describe('POST /api/notifications/emit', () => {
     await request(app).post('/api/notifications/emit').set('Authorization', UI_TOKEN).send({ body: 'Hi' }).expect(200);
     await request(app).post('/api/notifications/emit').send({ body: 'Hi' }).expect(401);
     await request(app).post('/api/notifications/emit').set('Authorization', 'Bearer wrong').send({ body: 'Hi' }).expect(401);
-    expect(delivered.map(({ payload }) => payload.title)).toEqual(['OpenChamber']);
+    expect(delivered.map(({ payload }) => payload.title)).toEqual(['ling']);
   });
 
   it('refuses to register the API route without a gate', () => {
@@ -118,7 +118,7 @@ describe('POST /api/notifications/emit', () => {
     expect(skipped.body).toEqual({ delivered: false, reason: 'notifications-disabled' });
     expect(off.delivered).toEqual([]);
     // The switch covers pop-ups in open windows only; push follows the subscription.
-    expect(off.pushed).toEqual([expect.objectContaining({ title: 'OpenChamber', body: 'x', kind: 'plugin' })]);
+    expect(off.pushed).toEqual([expect.objectContaining({ title: 'ling', body: 'x', kind: 'plugin' })]);
 
     const always = createApp({ settings: { nativeNotificationsEnabled: true, notificationMode: 'always' } });
     await request(always.app).post('/api/notifications/emit').set('Authorization', PLUGIN_TOKEN).send({ body: 'x' }).expect(200);
@@ -133,7 +133,7 @@ describe('POST /api/notifications/emit', () => {
   });
 });
 
-describe('plugin notifications on devices away from OpenChamber', () => {
+describe('plugin notifications on devices away from ling', () => {
   afterEach(() => {
     vi.unstubAllEnvs();
     vi.unstubAllGlobals();

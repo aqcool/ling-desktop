@@ -69,7 +69,7 @@ export const createDesktopIdleUpdate = ({
         fullscreenable: false,
         alwaysOnTop: true,
         autoHideMenuBar: true,
-        title: 'OpenChamber',
+        title: 'ling',
         backgroundColor: '#1c1c1c',
         webPreferences: {
           contextIsolation: true,

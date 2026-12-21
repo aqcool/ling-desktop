@@ -94,7 +94,7 @@ export const createProviderAccounts = ({ buildOpenCodeUrl, getOpenCodeAuthHeader
     run: (current: ReturnType<typeof connection>, accountWrites: AccountWrites) => Promise<Result>,
   ) => {
     const accountWrites = getAccountWrites();
-    if (!accountWrites) throw new ProviderAccountsError('OpenChamber is still starting');
+    if (!accountWrites) throw new ProviderAccountsError('ling is still starting');
     return accountWrites.withAccountWrite(async () => {
       if (Date.now() - calledAt >= QUEUED_WRITE_GIVE_UP_MS) throw new ProviderAccountsError('Another account switch held the accounts too long');
       const current = connection();

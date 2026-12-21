@@ -95,7 +95,7 @@ export const createLeadHandover = ({
     const session = await readSession(sessionId);
     if (readLead(session.metadata)) throw createError('A lead cannot be handed to another lead. Make it an ordinary session first.', 409);
     const owner = childOwnerOf({ metadata: session.metadata });
-    if (owner?.kind === 'remote') throw createError(`A session on ${owner.hubLabel || 'another OpenChamber'} runs this one. Take it over first.`, 409);
+    if (owner?.kind === 'remote') throw createError(`A session on ${owner.hubLabel || 'another ling'} runs this one. Take it over first.`, 409);
     if (owner || linkSchema.safeParse(session.metadata).success) throw createError('Another session runs this one. Take it over first.', 409);
 
     const client = openCode(session.directory);

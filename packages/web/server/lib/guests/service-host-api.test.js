@@ -334,7 +334,7 @@ describe('provider account host calls', () => {
         const { call } = harness(approved, { providerAccounts: { list: decoderFailure, activate: decoderFailure } });
         for (const [method, input] of [['providerAccounts.list', {}], ['providerAccounts.activate', activation]]) {
           const answer = await call(method, input);
-          expect(answer).toEqual({ status: 502, body: { error: { code: 'PROVIDER_ACCOUNTS_UNAVAILABLE', message: 'OpenChamber could not read or confirm the provider accounts.' } } });
+          expect(answer).toEqual({ status: 502, body: { error: { code: 'PROVIDER_ACCOUNTS_UNAVAILABLE', message: 'ling could not read or confirm the provider accounts.' } } });
         }
         expect(warn.mock.calls).toEqual([
           [`[service-host] providerAccounts.list failed: ${reason}`],

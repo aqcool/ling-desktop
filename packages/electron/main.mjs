@@ -1150,7 +1150,7 @@ const maybeShowNativeNotification = (rawInput) => {
 
   const title = typeof payload.title === 'string' && payload.title.trim()
     ? payload.title.trim()
-    : 'OpenChamber';
+    : 'ling';
   const body = typeof payload.body === 'string' ? payload.body : '';
   const sessionId = typeof payload.sessionId === 'string' && payload.sessionId.trim()
     ? payload.sessionId.trim()
@@ -1527,7 +1527,7 @@ const loginRemoteAndIssueClientToken = async ({ url, password, trustDevice, requ
       password: candidatePassword,
       trustDevice: trustDevice === true,
       issueClientToken: true,
-      clientLabel: 'OpenChamber Desktop',
+      clientLabel: 'ling Desktop',
       ...clientIdentity,
     }),
   });
@@ -1555,7 +1555,7 @@ const loginRemoteAndIssueClientToken = async ({ url, password, trustDevice, requ
       Cookie: cookie,
     },
     body: JSON.stringify({
-      label: 'OpenChamber Desktop',
+      label: 'ling Desktop',
       ...clientIdentity,
     }),
   });
@@ -2610,7 +2610,7 @@ const createMiniChatWindow = async ({ mode, sessionId = '', directory = '', proj
   const desktopClientToken = effectiveRuntimeConfig.clientToken || '';
   const desktopRequestHeaders = effectiveRuntimeConfig.requestHeaders || {};
   const browserWindow = new BrowserWindow({
-    title: 'OpenChamber Mini Chat',
+    title: 'ling Mini Chat',
     width: MINI_CHAT_WINDOW_WIDTH,
     height: MINI_CHAT_WINDOW_HEIGHT,
     minWidth: MINI_CHAT_MIN_WINDOW_WIDTH,
@@ -3007,7 +3007,7 @@ const assertDownloadedUpdateReady = () => {
   assertUpdaterCapability({ packaged: app.isPackaged });
   if (!state.pendingUpdate?.downloaded) throw new Error('No downloaded update');
   if (process.platform === 'darwin' && typeof app.isInApplicationsFolder === 'function' && !app.isInApplicationsFolder()) {
-    throw new Error('Desktop update requires OpenChamber.app to be installed in /Applications');
+    throw new Error('Desktop update requires ling.app to be installed in /Applications');
   }
 };
 
@@ -4757,9 +4757,10 @@ const appDocumentUrls = (browserWindow) => [
   ...(readDesktopHostsConfig()?.hosts || []).flatMap((host) => [host.url, host.apiUrl]),
 ];
 
+const applicationIconDir = path.join(isDev ? path.resolve(__dirname, '../web/public') : resolveWebDistDir(), 'application-icons');
 const attachApplicationIcon = createApplicationIcon({
   app, BrowserWindow, nativeImage, isLocalSender, readSettingsRoot, mutateSettingsRoot, log,
-  directory: path.join(isDev ? path.resolve(__dirname, '../web/public') : resolveWebDistDir(), 'application-icons'),
+  directory: applicationIconDir,
 });
 
 ipcMain.handle('openchamber:invoke', async (event, command, args) => {
@@ -4875,10 +4876,10 @@ const trayIconAssets = () => {
   const dir = path.join(resourceRoot(), 'icons', 'tray');
   const statusDir = path.join(dir, 'status');
   if (process.platform === 'win32' || process.platform === 'linux') {
-    const windowsTray = path.join(dir, 'tray-windows.ico');
-    const iconPath = process.platform === 'win32' && fs.existsSync(windowsTray)
-      ? windowsTray
-      : getWindowIconPath();
+    const trayPath = process.platform === 'win32'
+      ? path.join(dir, 'tray-windows.ico')
+      : path.join(applicationIconDir, 'fold-indigo.png');
+    const iconPath = fs.existsSync(trayPath) ? trayPath : getWindowIconPath();
     return {
       idleIconPath: iconPath,
       unseenIconPath: iconPath,

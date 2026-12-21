@@ -66,7 +66,7 @@ export const createPluginNotificationEmitter = (dependencies: PluginNotification
 
     const settings = await readSettingsFromDiskMigrated();
     const payload = {
-      title: parsed.data.title ?? 'OpenChamber',
+      title: parsed.data.title ?? 'ling',
       body: parsed.data.body,
       tag: parsed.data.tag,
       kind: 'plugin',

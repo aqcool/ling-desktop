@@ -90,7 +90,7 @@ export function createAccountMachines({ hub, account, keys, isBlocked, autoConne
   };
 
   const obtainFor = (accountId: string, machine: AccountMachine, deviceKeys: DeviceKeyAccess, renewNodeId?: string) => async (connection: Parameters<ExternalEnrollRequest['obtain']>[0], route: NodeRoute, hubIdentity: Parameters<ExternalEnrollRequest['obtain']>[2]): Promise<ObtainedClient> => {
-    if (!machine.instanceId) throw new NodeError('enroll_failed', 'This machine does not run OpenChamber as a server of the account');
+    if (!machine.instanceId) throw new NodeError('enroll_failed', 'This machine does not run ling as a server of the account');
     if (machine.serverId && await enrolledOtherwise(machine.serverId, renewNodeId)) throw new NodeError('already_added', 'The machine registration changed');
     const connected = await connectAsThisDevice(account(), deviceKeys, accountId, { instanceId: machine.instanceId, machineDeviceId: machine.id });
     if (connected.status !== 'ok') throw new NodeError('enroll_failed', connected.status === 'needs_enrolment' || connected.status === 'needs_setup' ? 'This computer does not hold the account keys yet' : `The account refused a connection (${connected.status})`);

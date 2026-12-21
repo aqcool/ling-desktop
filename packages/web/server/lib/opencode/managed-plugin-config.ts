@@ -33,7 +33,7 @@ const parseConfigContent = (rawConfig: string | undefined, purpose: string) => {
   const text = (rawConfig ?? '').trim();
   const parsed: JsonValue = text ? parseJsonc(text, errors, { allowTrailingComma: true }) : {};
   if (errors.length > 0 || !isJsonObject(parsed)) {
-    throw new Error(`OPENCODE_CONFIG_CONTENT must contain a valid JSON object before OpenChamber can inject its ${purpose}`);
+    throw new Error(`OPENCODE_CONFIG_CONTENT must contain a valid JSON object before ling can inject its ${purpose}`);
   }
   return parsed;
 };
@@ -42,7 +42,7 @@ export const appendManagedPlugin = (rawConfig: string | undefined, pluginEntry: 
   const parsed = parseConfigContent(rawConfig, purpose);
   for (const key of ['plugin', 'plugins']) {
     if (parsed[key] !== undefined && !Array.isArray(parsed[key])) {
-      throw new Error(`OPENCODE_CONFIG_CONTENT ${key} must be an array before OpenChamber can inject its ${purpose}`);
+      throw new Error(`OPENCODE_CONFIG_CONTENT ${key} must be an array before ling can inject its ${purpose}`);
     }
   }
   const configured = [
@@ -64,7 +64,7 @@ const sameRule = (left: JsonValue, right: ManagedRule) => isJsonObject(left)
 export const appendManagedPermissions = (rawConfig: string | undefined, rules: ManagedRule[]) => {
   const parsed = parseConfigContent(rawConfig, 'managed tool permissions');
   if (parsed.permissions !== undefined && !Array.isArray(parsed.permissions)) {
-    throw new Error('OPENCODE_CONFIG_CONTENT permissions must be an array before OpenChamber can inject its managed tool permissions');
+    throw new Error('OPENCODE_CONFIG_CONTENT permissions must be an array before ling can inject its managed tool permissions');
   }
   const configured = Array.isArray(parsed.permissions) ? parsed.permissions : [];
   parsed.permissions = [
@@ -77,7 +77,7 @@ export const appendManagedPermissions = (rawConfig: string | undefined, rules: M
 export const appendManagedSkills = (rawConfig: string | undefined, directories: string[]) => {
   const parsed = parseConfigContent(rawConfig, 'managed skills');
   if (parsed.skills !== undefined && !Array.isArray(parsed.skills)) {
-    throw new Error('OPENCODE_CONFIG_CONTENT skills must be an array before OpenChamber can inject its managed skills');
+    throw new Error('OPENCODE_CONFIG_CONTENT skills must be an array before ling can inject its managed skills');
   }
   const configured = Array.isArray(parsed.skills) ? parsed.skills : [];
   parsed.skills = [...configured.filter((existing) => !directories.some((directory) => directory === existing)), ...directories];
@@ -87,7 +87,7 @@ export const appendManagedSkills = (rawConfig: string | undefined, directories: 
 export const appendManagedCommand = (rawConfig: string | undefined, name: string, command: ManagedCommand) => {
   const parsed = parseConfigContent(rawConfig, 'managed commands');
   if (parsed.commands !== undefined && !isJsonObject(parsed.commands)) {
-    throw new Error('OPENCODE_CONFIG_CONTENT commands must be an object before OpenChamber can inject its managed commands');
+    throw new Error('OPENCODE_CONFIG_CONTENT commands must be an object before ling can inject its managed commands');
   }
   parsed.commands = { [name]: command, ...parsed.commands };
   return JSON.stringify(parsed);
@@ -96,7 +96,7 @@ export const appendManagedCommand = (rawConfig: string | undefined, name: string
 export const appendManagedPolicies = (rawConfig: string | undefined, policies: ManagedRule[]) => {
   const parsed = parseConfigContent(rawConfig, 'plugin switches');
   if (parsed.policies !== undefined && !Array.isArray(parsed.policies)) {
-    throw new Error('OPENCODE_CONFIG_CONTENT policies must be an array before OpenChamber can inject its plugin switches');
+    throw new Error('OPENCODE_CONFIG_CONTENT policies must be an array before ling can inject its plugin switches');
   }
   const configured = Array.isArray(parsed.policies) ? parsed.policies : [];
   parsed.policies = [

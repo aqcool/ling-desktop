@@ -44,7 +44,7 @@ test('cold recovery keeps its full screen; an open reader keeps its editor and f
     await render(false);
     await act(async () => useServerAvailabilityStore.setState({ unavailable: 'server' }));
     const coldDialog = container.querySelector('[role="alertdialog"][aria-modal="true"]');
-    expect(coldDialog?.querySelector('h1')?.textContent).toBe("OpenChamber isn't answering");
+    expect(coldDialog?.querySelector('h1')?.textContent).toBe("ling isn't answering");
     expect([...coldDialog?.querySelectorAll('button') ?? []].map((button) => button.textContent)).toEqual(['Check again', 'Copy logs']);
     await act(async () => useServerAvailabilityStore.setState({ unavailable: 'opencode' }));
     expect([...coldDialog?.querySelectorAll('button') ?? []].map((button) => button.textContent)).toEqual(['Restart OpenCode', 'Check again', 'Copy logs']);
@@ -65,11 +65,11 @@ test('cold recovery keeps its full screen; an open reader keeps its editor and f
     });
     expect(container.querySelectorAll('[aria-modal="true"]')).toHaveLength(0);
     expect(container.querySelectorAll('[role="status"]')).toHaveLength(1);
-    expect(container.querySelector('[data-composer] [data-connection-notice]')?.textContent).toContain("OpenChamber isn't answering");
+    expect(container.querySelector('[data-composer] [data-connection-notice]')?.textContent).toContain("ling isn't answering");
     recordNotice(observer.takeRecords());
     expect(noticeParents).toEqual([host]);
-    expect(status?.textContent).toContain("OpenChamber isn't answering");
-    expect(container.textContent).toContain("OpenChamber isn't answering");
+    expect(status?.textContent).toContain("ling isn't answering");
+    expect(container.textContent).toContain("ling isn't answering");
     expect(document.activeElement).toBe(editor);
     expect(editor?.value).toBe('Unsent reply');
     expect(isChatActionUnavailable()).toBe(true);

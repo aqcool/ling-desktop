@@ -197,10 +197,10 @@ export const registerOpenCodeRoutes = <Settings extends { opencodeBinary?: unkno
         success: false,
         code: bundled ? 'OPENCODE_UPGRADE_MANAGED_BY_OPENCHAMBER' : 'OPENCODE_UPGRADE_UNSUPPORTED',
         error: bundled
-          ? 'OpenCode is bundled with OpenChamber Desktop and updates with the app.'
+          ? 'OpenCode is bundled with ling Desktop and updates with the app.'
           : pinned
             ? 'Your administrator manages this OpenCode installation.'
-            : 'This OpenCode runtime cannot be upgraded by OpenChamber.',
+            : 'This OpenCode runtime cannot be upgraded by ling.',
       });
     }
     try {

@@ -20,19 +20,19 @@ export interface ToolMetadata {
 }
 
 const OPENCHAMBER_TOOL_NAMES: [string, string][] = [
-  ['openchamber', 'OpenChamber'],
-  ['openchamber_schedule', 'OpenChamber Schedule'],
-  ['openchamber_web', 'OpenChamber Web'],
-  ['openchamber_memory', 'OpenChamber Memory'],
-  ['openchamber_knowledge', 'OpenChamber Knowledge'],
-  ['openchamber_notify', 'OpenChamber Notify'],
-  ['openchamber_usage', 'OpenChamber Usage'],
-  ['openchamber_render', 'OpenChamber Render'],
-  ['openchamber_image', 'OpenChamber Image'],
-  ['openchamber_secret', 'OpenChamber Secret'],
-  ['openchamber_workflow', 'OpenChamber Workflow'],
-  ['openchamber_terminal', 'OpenChamber Terminal'],
-  ['openchamber_actions', 'OpenChamber Project Actions'],
+  ['openchamber', 'ling'],
+  ['openchamber_schedule', 'ling Schedule'],
+  ['openchamber_web', 'ling Web'],
+  ['openchamber_memory', 'ling Memory'],
+  ['openchamber_knowledge', 'ling Knowledge'],
+  ['openchamber_notify', 'ling Notify'],
+  ['openchamber_usage', 'ling Usage'],
+  ['openchamber_render', 'ling Render'],
+  ['openchamber_image', 'ling Image'],
+  ['openchamber_secret', 'ling Secret'],
+  ['openchamber_workflow', 'ling Workflow'],
+  ['openchamber_terminal', 'ling Terminal'],
+  ['openchamber_actions', 'ling Project Actions'],
 ];
 
 const TOOL_METADATA: Record<string, ToolMetadata> = {

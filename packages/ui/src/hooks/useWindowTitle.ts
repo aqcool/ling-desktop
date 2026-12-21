@@ -9,7 +9,7 @@ import { useI18n } from '@/lib/i18n';
 import { isContextWindow } from '@/lib/contextWindow/role';
 import { isMiniChatWindow } from '@/lib/miniChatWindow';
 
-const APP_TITLE = 'OpenChamber';
+const APP_TITLE = 'ling';
 
 const buildWindowTitle = (projectLabel: string | null, windowLabel: string | null, instanceLabel: string | null): string => {
   const parts = [projectLabel, windowLabel, instanceLabel, APP_TITLE].filter((part): part is string => typeof part === 'string' && part.trim().length > 0);

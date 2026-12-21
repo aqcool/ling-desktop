@@ -142,7 +142,7 @@ export const classifyNodeRoute = (method: string, pathname: string): NodeRouteRe
   if (isQuotaRoute(pathname)) {
     if (isQuotaGiftReset(method, pathname) || isQuotaLimitReset(method, pathname)) return isEnterpriseMode() ? { status: 403, code: 'enterprise_mode', message: ENTERPRISE_MODE_ERROR } : null;
     if (isMachineQuotaRead(method, pathname)) return null;
-    return { status: 403, code: 'host_only_route', message: 'Set up usage credentials in OpenChamber on that machine itself.' };
+    return { status: 403, code: 'host_only_route', message: 'Set up usage credentials in ling on that machine itself.' };
   }
   if (isProviderLogoWrite(method, pathname)) return null;
   if (isProviderToggle(method, pathname) || isClassifierWrite(method, pathname) || isMachineProviderSetup(method, pathname) || (method === 'POST' && pathname === '/api/provider/edit/machine')

@@ -18,7 +18,7 @@ describe('model catalog reader', () => {
 
     await expect(read('/untrusted')).rejects.toMatchObject({
       statusCode: 403,
-      message: expect.stringContaining('Ask the user to open the folder in OpenChamber and trust it.'),
+      message: expect.stringContaining('Ask the user to open the folder in ling and trust it.'),
     });
   });
 

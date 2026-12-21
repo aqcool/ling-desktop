@@ -324,7 +324,7 @@ export function registerNodeWorkflowAgents(app: Application, { hubOf, agentsOff,
       res.setHeader('Cache-Control', 'no-store');
       const caller = await hubOf(req);
       if (!caller) {
-        res.status(403).json({ error: 'Only another OpenChamber that added this one as a machine may do this', code: 'hub_only' });
+        res.status(403).json({ error: 'Only another ling that added this one as a machine may do this', code: 'hub_only' });
         return;
       }
       const request = machineAgentRequestSchema.safeParse(req.body);

@@ -146,7 +146,7 @@ export function createProvider(options: GerritProviderOptions) {
   const verify: PatAccountAuthOptions['verify'] = (origin, password, { username } = { username: undefined }) => verifyGerritCredentials({ origin, login: username, password, fetch: fetchImpl, timeoutMs });
   const probe: PatAccountAuthOptions['probe'] = async (origin, password, { username } = { username: undefined }) => {
     const { version, supported } = await probeGerritVersion({ origin, login: username, password, fetch: fetchImpl, timeoutMs });
-    return supported ? { version, supported } : { version, supported, message: `Gerrit ${version} is older than OpenChamber supports (3.8)` };
+    return supported ? { version, supported } : { version, supported, message: `Gerrit ${version} is older than ling supports (3.8)` };
   };
   const identityFor = (origin: string, accountId: string) => ({ provider: descriptor.id, instance: origin, accountId });
   const accounts = createPatAccountAuth({ descriptor, store, events, verify, probe, classifyFailure: classifyGerritFailure });

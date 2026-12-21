@@ -176,7 +176,7 @@ export const openGuestKnowledgePlan = async (
   getDirectories: () => { frame: string | null; visible: string | null },
   authorize: () => void,
 ): Promise<void> => {
-  if (isVSCodeRuntime() || isMiniChatWindow()) throw new HostRequestError('UNSUPPORTED', 'This OpenChamber surface has no Notes panel.');
+  if (isVSCodeRuntime() || isMiniChatWindow()) throw new HostRequestError('UNSUPPORTED', 'This ling surface has no Notes panel.');
   const project = guestProject(projectId);
   const { frame, visible } = getDirectories();
   if (!frame || !visible) throw new HostRequestError('NO_DIRECTORY', 'No chat or project is open.');
@@ -189,7 +189,7 @@ export const openGuestKnowledgePlan = async (
 
   const onPhone = isMobileSurfaceRuntime();
   if (onPhone && !openMobileWorkspace({ tab: 'notes' })) {
-    throw new HostRequestError('UNSUPPORTED', 'This OpenChamber surface has no Notes panel.');
+    throw new HostRequestError('UNSUPPORTED', 'This ling surface has no Notes panel.');
   }
   const before = useUIStore.getState();
   const forwarded = before.openProjectKnowledgePlan(visible, contextId, planId) === 'forwarded';

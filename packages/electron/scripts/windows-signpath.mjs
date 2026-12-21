@@ -15,7 +15,7 @@ const STAGE_ENV = 'OPENCHAMBER_SIGNPATH_STAGE';
 const DIR_ENV = 'OPENCHAMBER_SIGNPATH_DIR';
 const BUILDER_UNINSTALLER_SUFFIX = '__uninstaller.exe';
 
-const APP_EXE = 'OpenChamber.exe';
+const APP_EXE = 'ling.exe';
 const UNINSTALLER_EXE = 'uninstaller.exe';
 
 const unpackedDirName = (arch) => (arch === 'x64' ? 'win-unpacked' : `win-${arch}-unpacked`);

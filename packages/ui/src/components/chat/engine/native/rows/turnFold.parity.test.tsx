@@ -270,7 +270,7 @@ for (const callCount of [1, 4]) test(`a script keeps its summary with ${callCoun
         headerClass ??= rows[0].getAttribute('class');
         expect(rows[0]).toBe(original);
         expect(rows[0].getAttribute('class')).toBe(headerClass);
-        expect(rows[0].textContent).toContain(count === 1 ? 'OpenChamber' : 'Actions');
+        expect(rows[0].textContent).toContain(count === 1 ? 'ling' : 'Actions');
         if (!done && count > 1) expect(rows[0].textContent).toContain('Running');
         expect(rows[0].querySelector('[title^="session.send"]')?.textContent).toBe(summaries[count - 1]);
         expect(rows[0].textContent).not.toContain('A nested call argument');

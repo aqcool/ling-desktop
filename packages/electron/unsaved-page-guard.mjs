@@ -13,7 +13,7 @@ const isUnsafeTitleCode = (code) => (
 );
 
 export const sanitizeUnsavedPageTitle = (value) => {
-  if (!value || String(value) !== value) return 'OpenChamber';
+  if (!value || String(value) !== value) return 'ling';
   let scrubbed = '';
   for (let index = 0; index < value.length; index += 1) {
     const code = value.charCodeAt(index);
@@ -24,7 +24,7 @@ export const sanitizeUnsavedPageTitle = (value) => {
     .trim()
     .slice(0, MAX_TITLE_LENGTH)
     .trim();
-  return cleaned || 'OpenChamber';
+  return cleaned || 'ling';
 };
 
 const getUnsavedPageDialogStrings = (locale) => {
@@ -171,7 +171,7 @@ export const createUnsavedPageGuard = ({
 
         const options = dirtyPrompt
           ? { type: 'warning', title: dirtyPrompt.title, message: dirtyPrompt.message, detail: dirtyPrompt.detail, buttons: [dirtyPrompt.confirmLabel, dirtyPrompt.cancelLabel], defaultId: 1, cancelId: 1 }
-          : { type: 'warning', title: 'Quit OpenChamber?', message: 'Quit OpenChamber?', detail: quitRisk.message(), buttons: ['Quit', 'Cancel'], defaultId: 1, cancelId: 1 };
+          : { type: 'warning', title: 'Quit ling?', message: 'Quit ling?', detail: quitRisk.message(), buttons: ['Quit', 'Cancel'], defaultId: 1, cancelId: 1 };
         const result = await showMessageBox(targetWindow && !targetWindow.isDestroyed?.() ? targetWindow : null, options);
         if (result.response !== 0) return false;
 

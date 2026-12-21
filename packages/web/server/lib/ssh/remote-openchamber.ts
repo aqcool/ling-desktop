@@ -102,7 +102,7 @@ export const installRemoteOpenChamber = async (run: RunRemote, packageSpec: stri
       lastError = error instanceof Error ? error : new Error(String(error));
     }
   }
-  throw lastError ?? new Error('Failed to install OpenChamber on remote host');
+  throw lastError ?? new Error('Failed to install ling on remote host');
 };
 
 export const remoteHasBundledOpenCode = async (run: RunRemote, binPath: string | null) => {

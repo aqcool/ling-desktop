@@ -29,7 +29,7 @@ startIdleHeapTrim();
 widenThreadPool();
 
 const versionBeforeRename = app.getVersion();
-app.setName('OpenChamber');
+app.setName('ling');
 // external: https://github.com/electron/electron/blob/main/default_app/main.ts Preserve the version before renaming an unpackaged app; Electron default_app uses setVersion for package versions.
 if (app.getVersion() !== versionBeforeRename) {
   app.setVersion(versionBeforeRename);
@@ -41,12 +41,12 @@ if (process.platform === 'linux') {
 }
 // external: https://www.electronjs.org/docs/latest/api/app#appuseragentfallback Set the worker user agent before any window loads so workers and panel pages present the same browser identity.
 app.userAgentFallback = plainChromeUserAgent(app.userAgentFallback);
-if (isDev) {
-  app.setPath('userData', path.join(app.getPath('appData'), 'OpenChamber Dev'));
-}
+// Keep existing profiles and cookies when the app's display name changes.
 const userDataOverride = String(process.env.OPENCHAMBER_DESKTOP_USER_DATA_DIR || '').trim();
+const profileDir = userDataOverride || path.join(app.getPath('appData'), isDev ? 'OpenChamber Dev' : 'OpenChamber');
+app.setPath('userData', profileDir);
+app.setPath('sessionData', profileDir);
 if (userDataOverride) {
-  app.setPath('userData', userDataOverride);
   app.setAppLogsPath(path.join(userDataOverride, 'logs'));
 }
 enableMainProcessCompileCache({ packaged: app.isPackaged, userDataDir: app.getPath('userData') });

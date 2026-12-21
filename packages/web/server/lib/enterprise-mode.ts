@@ -336,7 +336,7 @@ const devicesBlockedBy = (policy: EnterprisePolicy) => policy.enterpriseMode && 
 
 export const areDevicesBlocked = (options?: EnterprisePolicyOptions) => devicesBlockedBy(readEnterprisePolicy(options));
 
-export const DEVICES_BLOCKED_ERROR = "Your organization's policy keeps OpenChamber on this computer: no phone or other device can connect to it.";
+export const DEVICES_BLOCKED_ERROR = "Your organization's policy keeps ling on this computer: no phone or other device can connect to it.";
 
 export const areRemoteMachinesBlocked = (options?: EnterprisePolicyOptions) => !readEnterprisePolicy(options).remoteMachines;
 
@@ -344,9 +344,9 @@ export const areRemoteMachineFilesBlocked = (options?: EnterprisePolicyOptions) 
 
 export const REMOTE_MACHINE_FILES_BLOCKED_ERROR = 'The administrator turned off sending project files to other machines: files that git ignores stay on the computer they are on.';
 
-export const REMOTE_MACHINES_BLOCKED_ERROR = 'The administrator turned off other machines for this computer: it does not connect to other OpenChamber servers and they do not connect to it as a hub.';
+export const REMOTE_MACHINES_BLOCKED_ERROR = 'The administrator turned off other machines for this computer: it does not connect to other ling servers and they do not connect to it as a hub.';
 
-export const NETWORK_ACCESS_BLOCKED_ERROR = 'Enterprise mode keeps OpenChamber on this machine: it does not listen on a network address. '
+export const NETWORK_ACCESS_BLOCKED_ERROR = 'Enterprise mode keeps ling on this machine: it does not listen on a network address. '
   + 'An administrator can allow it with "allowNetworkAccess": true in the policy file, or OPENCHAMBER_ALLOW_NETWORK_ACCESS=1 where the environment turns enterprise mode on.';
 
 export const publicEnterprisePolicy = (options?: EnterprisePolicyOptions): PublicEnterprisePolicy => {
@@ -403,4 +403,4 @@ export const isCredentialListRequest = (method: string, requestPath: string) => 
   return segments.length === 2 && segments[0]?.toLowerCase() === 'api' && segments[1]?.toLowerCase() === 'credential';
 };
 
-export const CREDENTIAL_LIST_ERROR = 'OpenChamber does not hand stored provider keys to clients.';
+export const CREDENTIAL_LIST_ERROR = 'ling does not hand stored provider keys to clients.';

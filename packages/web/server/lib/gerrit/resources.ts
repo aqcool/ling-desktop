@@ -407,7 +407,7 @@ export function createGerritResourceService({
           if (ref.startsWith('refs/heads/')) names.push(ref.slice('refs/heads/'.length));
         }
         if (!result.hasMore) return names;
-        if (start + BRANCH_PAGE >= COLLECTION_MAX_ITEMS) throw malformed('Gerrit project has more branches than OpenChamber reads');
+        if (start + BRANCH_PAGE >= COLLECTION_MAX_ITEMS) throw malformed('Gerrit project has more branches than ling reads');
       }
     },
 

@@ -45,7 +45,7 @@ const isAuthPatchFunction = (patch: AuthPatch): patch is (entry: GuestAuthEntry 
 export const guestAuthPersistPath = (dataDir: string) => {
   const parsed = dataDirSchema.safeParse(dataDir);
   if (!parsed.success) {
-    throw new Error('Guest auth needs an absolute OpenChamber data dir');
+    throw new Error('Guest auth needs an absolute ling data dir');
   }
   return path.join(parsed.data, 'guest-auth.json');
 };

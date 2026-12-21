@@ -106,7 +106,7 @@ export const createRemoteChildren = ({ reserveSlot, register, unregister, readSe
 
   const run = async (action: string, input: ControlInput, caller: HubCaller | undefined, runAction: RunAction) => {
     const asksForRemote = input.remoteOwner !== undefined || input.requireSlot !== undefined;
-    if (asksForRemote && !caller) throw new OpenChamberControlError('remoteOwner and requireSlot come only from another OpenChamber that added this one as a machine', 403);
+    if (asksForRemote && !caller) throw new OpenChamberControlError('remoteOwner and requireSlot come only from another ling that added this one as a machine', 403);
     if (!caller) return NOT_REMOTE;
     if (action === 'session.create') return createForHub(input, caller, runAction);
     if (asksForRemote) {

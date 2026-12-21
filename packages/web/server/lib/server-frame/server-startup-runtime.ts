@@ -88,7 +88,7 @@ export const createServerStartupRuntime = (dependencies: ServerStartupDependenci
           const send = process.send;
           if (isIpcSend(send)) {
             if (!process.connected) {
-              throw new Error('OpenChamber startup IPC channel disconnected before ready notification');
+              throw new Error('ling startup IPC channel disconnected before ready notification');
             }
 
             await new Promise<void>((resolveReadyNotification, rejectReadyNotification) => {
@@ -114,7 +114,7 @@ export const createServerStartupRuntime = (dependencies: ServerStartupDependenci
           if (unauthenticatedLan) {
             console.warn(
               `OpenChamber is listening on ${bindHost} without UI authentication (OPENCHAMBER_ALLOW_UNAUTHENTICATED_LAN=true). `
-              + 'Anyone who can reach the server can access OpenChamber without a UI password.',
+              + 'Anyone who can reach the server can access ling without a UI password.',
             );
           }
           console.log(`Health check: http://${displayHost}:${activePort}/health`);

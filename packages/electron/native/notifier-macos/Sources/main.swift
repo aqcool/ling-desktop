@@ -34,7 +34,7 @@ final class NotifierDelegate: NSObject, NSApplicationDelegate, UNUserNotificatio
             center.requestAuthorization(options: [.alert, .sound]) { granted, error in
                 if let error { report("notification permission failed: \(error.localizedDescription)") }
                 if !granted {
-                    report("notifications are not allowed for OpenChamber")
+                    report("notifications are not allowed for ling")
                     DispatchQueue.main.async { exit(2) }
                     return
                 }

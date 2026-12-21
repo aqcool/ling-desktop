@@ -167,7 +167,7 @@ export const createWorkflowWebhooks = ({
     if (!withinRate(hook.id)) return answer(hook.key, { ...base, outcome: 'rate-limited', reason: `More than ${WEBHOOK_RATE_PER_MINUTE} deliveries in a minute` });
     const found = await approvedTrigger(hook);
     if (!('trigger' in found)) return answer(hook.key, { ...base, ...found });
-    if (!await isEnabled()) return answer(hook.key, { ...base, outcome: 'off', reason: 'Workflows are turned off in OpenChamber settings' });
+    if (!await isEnabled()) return answer(hook.key, { ...base, outcome: 'off', reason: 'Workflows are turned off in ling settings' });
     const { trigger, fingerprint } = found;
     const json = parseJsonBody(delivery);
     const refused = verifyDelivery(trigger.webhook, hook.secret, delivery, json, delivery.receivedAt);
@@ -214,7 +214,7 @@ export const createWorkflowWebhooks = ({
 
   const accept = async (hookId: string, delivery: InboundDelivery, via: WebhookVia, relayEventId: string | null = null): Promise<WebhookAnswer> => {
     if (isBlocked()) return { status: 403, body: { ok: false, code: 'enterprise_mode', reason: 'Enterprise mode does not allow webhooks on this machine' }, settled: true };
-    if (!active) return { status: 503, body: { ok: false, outcome: 'starting', reason: 'OpenChamber is starting; deliver again in a moment' }, settled: false };
+    if (!active) return { status: 503, body: { ok: false, outcome: 'starting', reason: 'ling is starting; deliver again in a moment' }, settled: false };
     const hook = await store.byId(hookId);
     if (!hook) return { status: 404, body: { ok: false, outcome: 'unknown' }, settled: true };
     return exclusiveHook(hook.key, async (): Promise<WebhookAnswer> => {

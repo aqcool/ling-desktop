@@ -148,7 +148,7 @@ export const checkScriptAutomation = async (request: ScriptAutomationRequest, au
     throw error;
   }
   const automation = automationSchema.safeParse(answer);
-  if (!automation.success) throw new Error('OpenCode answered the script\'s automation with something OpenChamber could not read');
+  if (!automation.success) throw new Error('OpenCode answered the script\'s automation with something ling could not read');
   const { status, lastOutcome, lastOutput, state } = automation.data;
   if (state?.error !== undefined) return { kind: 'ended', reason: failedReason(state.error) };
   if (lastOutcome === 'failed') return { kind: 'ended', reason: failedReason(lastOutput) };
@@ -167,6 +167,6 @@ export const removeScriptAutomation = async (request: ScriptAutomationRequest, a
 
 export const listScriptAutomations = async (request: ScriptAutomationRequest, owner: string) => {
   const listed = listedSchema.safeParse(await request('/api/experimental/automation', { method: 'GET' }));
-  if (!listed.success) throw new Error('OpenCode listed its automations in a shape OpenChamber could not read');
+  if (!listed.success) throw new Error('OpenCode listed its automations in a shape ling could not read');
   return listed.data.filter((automation) => automation.name === scriptAutomationName(owner));
 };

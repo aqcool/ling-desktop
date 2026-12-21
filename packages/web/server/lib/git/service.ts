@@ -1191,7 +1191,7 @@ const formatWorktreePopulateError = <Message>(message: Message) => {
   return [
     text,
     'The worktree checkout path exceeds this system\'s path-length limit.',
-    'OpenChamber enables Git `core.longpaths` for worktree population; if this still fails on Windows, enable OS long paths (LongPathsEnabled) or open the repository from a shorter absolute path.',
+    'ling enables Git `core.longpaths` for worktree population; if this still fails on Windows, enable OS long paths (LongPathsEnabled) or open the repository from a shorter absolute path.',
   ].join('\n');
 };
 
@@ -5924,7 +5924,7 @@ export async function snapshotWorktree(directory: string, input: { ref?: unknown
     throw new Error('Worktree directory is required');
   }
   const ref = assertRunSnapshotRef(input?.ref);
-  return writeWorktreeSnapshot(worktreeDirectory, { ref, message: 'OpenChamber run snapshot' });
+  return writeWorktreeSnapshot(worktreeDirectory, { ref, message: 'ling run snapshot' });
 }
 
 const readWorktreeArchives = async (primaryWorktree: string) => {
