@@ -3,38 +3,41 @@
     "id": "ling-light",
     "name": "ling",
     "variant": "light",
-    "description": "The ling signature - Vitesse syntax on warm paper with Flexoki accents, harmonized in OKLCH (light variant)",
+    "description": "White canvas, light gray sidebar and blue accents with Vitesse syntax",
     "version": "1.0.0",
     "author": "Ling",
     "tags": [
       "light",
       "brand",
       "hybrid",
-      "warm",
-      "paper"
+      "neutral",
+      "blue"
     ]
+  },
+  "windowTint": "#fbfafa",
+  "parts": {
+    "sessionRow": {
+      "selectedBackground": "#eeeded"
+    }
   },
   "colors": {
     "primary": {
-      "base": "#b35017",
-      "hover": "#9a4310",
-      "active": "#85390c",
-      "muted": "#b3501780"
+      "base": "#0169cc"
     },
     "surface": {
-      "background": "#fdfcfa",
-      "foreground": "#262521",
-      "muted": "#f7f6f4",
-      "mutedForeground": "#696960",
-      "elevated": "#f3f2f0",
+      "background": "#ffffff",
+      "foreground": "#0d0d0d",
+      "muted": "#fbfafa",
+      "mutedForeground": "#636363",
+      "elevated": "#f5f5f5",
       "overlay": "#39393420"
     },
     "interactive": {
-      "border": "#e5e1debf",
-      "selection": "#26252120",
-      "borderHover": "#cbc7c2",
-      "focusRing": "#b3501755",
-      "cursor": "#393a34",
+      "border": "#ececec",
+      "selection": "#eeeded",
+      "borderHover": "#cccccc",
+      "focusRing": "#0169cc55",
+      "cursor": "#0d0d0d",
       "hover": "#0000000a",
       "active": "#00000014"
     },
@@ -48,6 +51,7 @@
     "syntax": {
       "base": {
         "background": "#faf9f7",
+        "foreground": "#262521",
         "comment": "#6c826c",
         "keyword": "#15764e",
         "string": "#c25f4b",
@@ -65,6 +69,7 @@
         "url": "#136aad"
       },
       "highlights": {
+        "lineNumber": "#696960",
         "diffAdded": "#1f8a36",
         "diffRemoved": "#c4413b",
         "diffModified": "#2d7d8c",
@@ -77,24 +82,24 @@
     },
     "chat": {
       "userMessageBackground": "#f3e9e3",
-      "divider": "#d8d5d0",
-      "background": "#fdfcfa"
+      "divider": "#ececec",
+      "background": "#ffffff"
     },
     "markdown": {
-      "link": "#2d7d8c",
-      "linkHover": "#296aa3",
+      "link": "#0169cc",
+      "linkHover": "#015eb8",
       "inlineCode": "#32613c",
       "inlineCodeBackground": "#ecebe7",
-      "blockquote": "#6b6b63",
-      "blockquoteBorder": "#d8d5d0",
+      "blockquote": "#636363",
+      "blockquoteBorder": "#ececec",
       "listMarker": "#1e754f99",
-      "italic": "#262521"
+      "italic": "#0d0d0d"
     },
     "tools": {
-      "border": "#d8d5d073",
-      "icon": "#696960",
-      "title": "#262521",
-      "description": "#696960",
+      "border": "#ececec",
+      "icon": "#636363",
+      "title": "#0d0d0d",
+      "description": "#636363",
       "edit": {
         "addedBackground": "#1f8a3625",
         "removedBackground": "#c4413b25",

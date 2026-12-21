@@ -66,8 +66,8 @@ export function adaptVSCodeRoles(theme: Theme, authored: Readonly<VSCodeThemePal
     border: [1.217, 1.245, 1.117], hover: [2.304, 2.356, 2.115],
     tools: [1.199, 1.207, 1.156], divider: [1.410, 1.442, 1.294],
   } as const : {
-    border: [1.268, 1.203, 1.162], hover: [1.640, 1.557, 1.503],
-    tools: [1.231, 1.195, 1.171], divider: [1.427, 1.355, 1.308],
+    border: [1.268, 1.203, 1.162], hover: [1.606, 1.541, 1.473],
+    tools: [1.231, 1.195, 1.171], divider: [1.181, 1.134, 1.084],
   } as const;
   const border = (seed: string, [cap, sidebarCap, elevatedCap]: readonly [number, number, number]) => {
     const strongest = Math.max(cap, sidebarCap, elevatedCap);

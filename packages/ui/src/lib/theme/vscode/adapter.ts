@@ -419,7 +419,7 @@ export const buildVSCodeThemeFromPalette = (source: VSCodeThemePalette): Theme =
   const userMessageBg = read('chat.requestBubbleBackground', read('chat.requestBackground', elevated));
   
   const theme: Theme = {
-    ...base,
+    config: base.config,
     metadata: {
       ...base.metadata,
       id: 'vscode-auto',
