@@ -47,6 +47,13 @@ Run these from `packages/mobile`, or use the root `mobile:*` aliases.
 - `bun run open:ios`: opens the iOS project.
 - `bun run open:android`: opens the Android project.
 
+## CI builds
+
+Run **Mobile Release** in GitHub Actions and select Android, iOS or both. Download the artifacts from the run, or set `upload_github_release` and `release_tag` to attach them to an existing release.
+
+- Android produces a signed APK. Configure `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD` as repository secrets. Keep the same signing key for upgrades.
+- iOS produces an unsigned device IPA with the widget, notification service and share extension. Sign the app and its extensions before installation. Push notifications and shared data require matching entitlements and provisioning profiles.
+
 ## Headless Quickstart
 
 ```sh

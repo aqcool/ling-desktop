@@ -318,7 +318,7 @@ IPC results if its endpoint changes while the read is pending.
 | `scripts/bundle-main.mjs` | Bundles Electron main code into `dist-bundle/{entry,main,early-startup}.mjs` for packaging |
 | `scripts/rebuild-native.mjs` | Rebuilds native modules against the Electron runtime |
 | `scripts/package.mjs` | Runs `electron-builder`, with unsigned Windows builds when signing env is missing. With `LING_DESKTOP_CHANNEL=canary` it passes the configuration from `scripts/canary-build-config.mjs`, which swaps in the Canary icons |
-| `scripts/windows-signpath.mjs` | Two-pass Windows build for SignPath signing, and the electron-builder sign hook it uses (see *Windows signing through SignPath*) |
+| `scripts/windows-signpath.mjs` | Two-pass Windows build for SignPath signing, and the electron-builder sign hook it uses |
 | `resources/` | Packaged web assets, icons, macOS entitlements and the Windows installer include. The [brand generator](../../scripts/brand/DOCUMENTATION.md) writes the desktop icons under `resources/icons` and `resources/icons-canary`. |
 
 ## Development
@@ -445,19 +445,15 @@ macOS Local Network privacy identifies an app by its main executable's Mach-O `L
 
 Making terminals and OpenCode their own responsible process (a private `responsibility_spawnattrs_setdisclaim` launcher) also gets them LAN access, but it moves every other privacy prompt they raise, such as Documents or Desktop, away from ling. With the UUID fix they stay attributed to ling.
 
-### Windows signing through SignPath
+### Signing in GitHub Actions
 
-`.github/workflows/windows-signed-build.yml` builds and signs the Windows app; the signing policy, organization and project are the `env` block at its top. Two workflows call it: the desktop smoke workflow (`sign_windows` input) and `release-windows.yml`, run from a release tag. Releases still come unsigned from `release.yml` until the SignPath Foundation certificate is issued; then `release.yml` stops building Windows and publishing, and `release-windows.yml` adds the signed files to the draft and publishes it. `scripts/windows-signpath.mjs` drives the build in two passes, each followed by one signing request that holds both architectures, so a build needs two approvals in SignPath:
+The macOS jobs use `scripts/package.mjs` to sign the app ad hoc before building the DMG and ZIP. The CI configuration sets the signing identity to `-` and disables notarization. Keep the hardened runtime and Electron entitlements enabled.
 
-1. `build-app` builds the app and stages `ling.exe`, the NSIS uninstaller and the notification helper `ling-notifier.exe` (`resources/notifier/`, built by `build:notifier`). The request uses the `windows-app` artifact configuration, which has to list all three in both the `windows-app-x64` and `windows-app-arm64` folders; a file it leaves out comes back unsigned, and `build-installer` stops on it.
-2. `build-installer` puts the signed `ling.exe` and notifier into the same unpacked app and builds the installer from it (`--prepackaged`), with the signed uninstaller in place. The request uses `windows-installer`.
-3. `finalize` regenerates the blockmap and `latest.yml`, which electron-builder computed from the unsigned installer.
+`release.yml` publishes unsigned Windows NSIS installers. Run **Release Windows** for standalone x64 and arm64 artifacts. **Desktop Release Build Smoke** uses the same Windows job.
 
-Only those executables are ours. Electron's DLLs, `elevate.exe`, the bundled OpenCode server's native files, ripgrep and node-pty's binaries come from upstream projects, and SignPath Foundation's terms forbid signing them with our certificate; they ship unsigned inside the signed installer.
+### Local SignPath tooling
 
-#### Why Windows releases get their own workflow
-
-SignPath refuses a signing request from a run where any job ran on a runner other than GitHub-hosted, including jobs that never touched the Windows files. `release.yml` runs npm, macOS and Linux on Blacksmith runners, so signing inside it fails. `release-windows.yml` builds and signs in a run of its own. Re-signing the installers `release.yml` built is ruled out: SignPath vouches that a file was built from the source in the run that asks for the signature.
+`scripts/windows-signpath.mjs` remains available for separate signing work. CI does not invoke it.
 
 #### Why the second pass reuses the unpacked app instead of building again
 

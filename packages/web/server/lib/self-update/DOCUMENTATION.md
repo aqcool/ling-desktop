@@ -52,15 +52,14 @@ proof of a restart and does not count.
     - A server installed from npm follows the update channel picked in
       Settings → About (`serverUpdateChannel` in `settings.json`; without a
       pick, Canary for a Canary build and Stable otherwise). On Canary the
-      target is the `canary` npm dist-tag, published nightly by
-      `.github/workflows/canary.yml`; Stable from a Canary build offers the
+      target is the `canary` npm dist-tag. Stable from a Canary build offers the
       `latest` dist-tag even though it is older, which is the way back. Both
       read npm, since the website API serves only the release; it still gets
       the check-in. The install route and `ling update` read the same
       channel through `checkForUpdates`. The desktop app keeps its own
-      `desktopUpdateChannel`. The Android app ships only as Canary until it
-      has a store release: every Android build, an APK from an earlier release
-      included, is offered the newest APK of the `canary` GitHub pre-release, downloaded from the R2 mirror (`downloads.openchamber.dev/desktop/canary/`) once canary.yml put it there. Other app types stay on releases.
+      `desktopUpdateChannel`. Android looks for the latest APK of the
+      `canary` GitHub pre-release on the R2 mirror
+      (`downloads.openchamber.dev/desktop/canary/`). Other app types stay on releases.
   - `GET /api/ling/release-notes?version=&since=`
     - Settings → About shows these. The answer is the releases of `version` as data, `{ releases: [{ version, date, title, intro, groups: [{ key, bullets }] }] }`,
       read from the website API's `/v1/changelog/full`, which keeps the last

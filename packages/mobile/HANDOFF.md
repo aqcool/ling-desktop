@@ -1,8 +1,6 @@
 # ling Mobile Handoff
 
-Status and process reference for the native iOS/Android apps. Written so work can continue after
-merge — either by finishing CI/release automation, or by adding features as follow-up fixes. The
-apps are feature-complete for a first public/TestFlight-style test; CI/signing is the main gap.
+For Android and iOS release artifacts, see [CI builds](README.md#ci-builds).
 
 ## What this package is
 
@@ -307,40 +305,6 @@ bun run mobile:build:ios:simulator
 
 Web-inherited build warnings (KaTeX font URLs, `onnxruntime-web` eval, chunk-size) are expected and
 non-fatal.
-
-## The gap: CI / release automation (next work)
-
-The apps build and deploy locally; there is no CI/signing/publishing yet. To take them to
-TestFlight / Play internal testing:
-
-### iOS
-
-- Apple Developer account; App IDs for the app **and** the three extensions
-  (`com.aqcool.ling.mobile`, `.LingWidget`, `.LingNotificationService`,
-  `.LingShare`), each enabled for the **App Group** and (app) **Push**. Development signing
-  registered `.LingShare` with the App Group already; distribution needs its own App Store
-  profile, which `mobile-release.yml` reads from the `IOS_SHARE_PROFILE_BASE64` and
-  `IOS_SHARE_PROFILE_NAME` secrets, like the widget's and the NSE's.
-- Signing certificate + provisioning profiles for all four targets (extensions need their own).
-- App Store Connect API key for non-interactive TestFlight upload (`xcodebuild archive` +
-  `notarytool`/`altool`, or fastlane `gym`+`pilot`).
-- Runner: macOS with the same Xcode as `DEVELOPER_DIR`.
-
-### Android
-
-- Release keystore (kept as a CI secret); build a signed **AAB** (`bundleRelease`) — the debug
-  scripts here produce an unsigned debug APK.
-- Play Console app + internal testing track; a Play service account for automated upload (fastlane
-  `supply` or the Play Developer API).
-- Provide the matching `google-services.json` in CI to enable FCM.
-- Runner: Linux with the Android SDK + `openjdk@21`.
-
-### Notes for CI
-
-- Reuse `with-mobile-env.mjs`'s env contract (`DEVELOPER_DIR`, `JAVA_HOME`, `ANDROID_HOME`) — set
-  them in the workflow instead of relying on local Homebrew paths.
-- Relay/push secrets (APNs key, FCM service account) live in the relay infrastructure, not app CI.
-- Version/build-number bumping is not automated yet.
 
 ## Store review readiness
 

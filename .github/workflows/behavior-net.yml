@@ -58,7 +58,7 @@ jobs:
     name: net (${{ matrix.part }}/6)
     needs: base
     if: ${{ !cancelled() && (!inputs.base || needs.base.result == 'success') }}
-    runs-on: blacksmith-8vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     strategy:
       fail-fast: false

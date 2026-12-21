@@ -3,8 +3,7 @@ name: pr checks
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
-  # Nothing runs these checks on a push to main, so a branch about to be merged
-  # there is checked by hand first: gh workflow run "pr checks" --ref <branch>
+  # Run manually before a direct merge with gh workflow run "pr checks" --ref <branch>.
   workflow_dispatch:
 
 # A new push to the same PR makes the older run pointless.
@@ -12,15 +11,10 @@ concurrency:
   group: pr-checks-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
-# Six independent jobs on their own Blacksmith runners (same image as
-# ubuntu-24.04, faster CPUs, colocated cache; the Blacksmith GitHub App is
-# installed on the ling org). None of them reads another's output: the
-# tests and type-check need only what `bun install` prepares (postinstall
-# builds the SDK and the built-in extensions), so the wall time is the slowest
-# job, not the sum.
+# Each job installs its own dependencies. Postinstall builds the SDK and extensions.
 jobs:
   type-check:
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
@@ -33,7 +27,7 @@ jobs:
         run: bun run type-check
 
   lint:
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
@@ -53,9 +47,9 @@ jobs:
   # the ratchet over the files the pull request touches, and the file size
   # limit. A pull request is checked out as its merge commit, whose first parent
   # is the base. Manual triage verification checks only the candidate's delta
-  # from the merge base; other manual runs compare directly with origin/main.
+  # from the merge base. Other manual runs compare with the default branch.
   changed-gate:
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -69,13 +63,14 @@ jobs:
       - name: Dead code
         run: bun run dead-code
       - name: Ratchet and file size
+        env:
+          BASE_REF: origin/${{ github.event.repository.default_branch }}
         run: |
           case "$GITHUB_EVENT_NAME:$GITHUB_REF" in
-            pull_request:*) set -- --base HEAD^1 ;;
-            workflow_dispatch:refs/heads/triage/verify-*) set -- ;;
-            *) set -- --base origin/main ;;
+            pull_request:*) BASE_REF=HEAD^1 ;;
+            workflow_dispatch:refs/heads/triage/verify-*) BASE_REF=$(git merge-base HEAD "$BASE_REF") ;;
           esac
-          node scripts/check-changed.mjs "$@" --ratchet-only
+          node scripts/check-changed.mjs --base "$BASE_REF" --ratchet-only
 
   # The scenarios of the behavior net that the pull request's files can break
   # (scripts/verify/DOCUMENTATION.md), in four parts so a wide change still
@@ -83,7 +78,7 @@ jobs:
   # required check: a scenario that fails and then passes is reported as flaky.
   behavior-net:
     name: behavior-net (${{ matrix.part }}/4)
-    runs-on: blacksmith-8vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     timeout-minutes: 40
     strategy:
       fail-fast: false
@@ -91,8 +86,7 @@ jobs:
         part: [1, 2, 3, 4]
     steps:
       # A pull request is checked out as its merge commit, whose first parent
-      # is the base. A run started by hand plays the whole net: on main, or a
-      # branch equal to it, a comparison would select nothing and pass.
+      # is the base. Manual runs play the whole net, even on the default branch.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 2
@@ -117,7 +111,7 @@ jobs:
           retention-days: 7
 
   tests:
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
@@ -138,7 +132,7 @@ jobs:
   # build's memory ceiling. The packages whose `build` is only a type-check (`tsc -b`)
   # (ui) or a no-op (electron) are covered by the type-check job.
   build:
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0

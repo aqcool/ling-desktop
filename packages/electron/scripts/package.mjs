@@ -17,6 +17,10 @@ if (canary || repository) {
   if (repository) {
     if (!/^[\w.-]+\/[\w.-]+$/.test(repository)) throw new Error('Invalid GITHUB_REPOSITORY');
     const [owner, repo] = repository.split('/');
+    if (process.platform === 'darwin') {
+      config.mac.identity = '-';
+      config.mac.notarize = false;
+    }
     config.publish = { provider: 'github', owner, repo };
     config.extraMetadata = { ...config.extraMetadata, homepage: 'https://github.com/' + repository };
   }

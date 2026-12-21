@@ -11,7 +11,7 @@ on:
         required: true
         type: string
       dry_run:
-        description: 'Validate the checked-out version without publishing or changing releases or tags. macOS uses no release certificate or notarization; ad-hoc signing is allowed'
+        description: 'Validate the checked-out version without publishing or changing releases or tags'
         required: false
         default: false
         type: boolean
@@ -106,7 +106,7 @@ jobs:
   publish-npm:
     needs: create-release
     if: ${{ github.event.inputs.finish_published_release != 'true' && github.event.inputs.skip_npm != 'true' }}
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -182,7 +182,7 @@ jobs:
           - target: aarch64-apple-darwin
             arch: arm64
             platform: darwin-aarch64
-            runner: blacksmith-6vcpu-macos-26
+            runner: macos-26
           - target: x86_64-apple-darwin
             arch: x64
             platform: darwin-x86_64
@@ -217,36 +217,9 @@ jobs:
           restore-keys: |
             opencode-server-${{ runner.os }}-${{ matrix.arch }}-
 
-      - name: Install Apple Certificate
-        if: ${{ github.event.inputs.dry_run != 'true' }}
-        env:
-          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
-          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
-        run: |
-          KEYCHAIN_PATH=$RUNNER_TEMP/electron-signing.keychain-db
-          KEYCHAIN_PASSWORD=$(openssl rand -base64 32)
-
-          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
-          security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
-          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
-
-          echo "$APPLE_CERTIFICATE" | base64 --decode > "$RUNNER_TEMP/certificate.p12"
-          security import "$RUNNER_TEMP/certificate.p12" \
-            -P "$APPLE_CERTIFICATE_PASSWORD" \
-            -A -t cert -f pkcs12 \
-            -k "$KEYCHAIN_PATH"
-
-          security list-keychain -d user -s "$KEYCHAIN_PATH"
-          security set-key-partition-list -S apple-tool:,apple:,codesign: \
-            -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
-
       - name: Build Electron app
         working-directory: packages/electron
         env:
-          DRY_RUN: ${{ github.event.inputs.dry_run }}
-          APPLE_ID: ${{ github.event.inputs.dry_run != 'true' && secrets.APPLE_ID || '' }}
-          APPLE_APP_SPECIFIC_PASSWORD: ${{ github.event.inputs.dry_run != 'true' && secrets.APPLE_PASSWORD || '' }}
-          APPLE_TEAM_ID: ${{ github.event.inputs.dry_run != 'true' && secrets.APPLE_TEAM_ID || '' }}
           # rebuild-native.mjs reads this to target the right arch when
           # cross-building (runner is arm64; x64 matrix needs the hint).
           ELECTRON_BUILDER_ARCH: ${{ matrix.arch }}
@@ -262,11 +235,7 @@ jobs:
           # target Electron ABI before packaging, otherwise node-pty/bun-pty
           # crash on require inside the packaged app.
           bun run rebuild:native
-          if [[ "$DRY_RUN" == true ]]; then
-            CSC_IDENTITY_AUTO_DISCOVERY=false node ./scripts/package.mjs --mac --${{ matrix.arch }} --publish=never -c.mac.notarize=false
-          else
-            node ./scripts/package.mjs --mac --${{ matrix.arch }} --publish=never
-          fi
+          node ./scripts/package.mjs --mac --${{ matrix.arch }} --publish=never
           bun run verify:opencode-server:packaged
 
       - name: Check the built macOS version
@@ -281,8 +250,7 @@ jobs:
           actual=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "${apps[0]}/Contents/Info.plist")
           [[ "$actual" == "$VERSION" ]] || { echo "Expected version $VERSION, built $actual"; exit 1; }
 
-      - name: Verify signature + entitlements + notarization
-        if: ${{ github.event.inputs.dry_run != 'true' }}
+      - name: Verify ad-hoc signature and entitlements
         run: |
           set -euo pipefail
 
@@ -302,25 +270,11 @@ jobs:
           # Require hardened runtime
           CS_INFO=$(codesign -dv --verbose=4 "$APP_PATH" 2>&1)
           echo "$CS_INFO"
+          grep -q "^Signature=adhoc$" <<< "$CS_INFO"
           if ! echo "$CS_INFO" | grep -q "flags=.*runtime"; then
             echo "Error: hardened runtime flag missing"
             exit 1
           fi
-
-          # Require notary ticket stapled
-          # stapler validate looks the ticket up in Apple CloudKit, which drops
-          # connections now and then (error 68); retry before failing the build.
-          for attempt in 1 2 3 4 5; do
-            if xcrun stapler validate "$APP_PATH"; then
-              break
-            fi
-            if [ "$attempt" -eq 5 ]; then
-              echo "Error: stapler validate failed after $attempt attempts"
-              exit 1
-            fi
-            echo "stapler validate failed (attempt $attempt), retrying in 30s"
-            sleep 30
-          done
 
           ENTITLEMENTS=$(codesign -d --entitlements :- "$APP_PATH" 2>&1 || true)
           if echo "$ENTITLEMENTS" | grep -q "com.apple.security.app-sandbox"; then
@@ -494,14 +448,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - runner: blacksmith-4vcpu-ubuntu-2404
+          - runner: ubuntu-24.04
             arch: x64
             host_arch: x86_64
             artifact_arch: x86_64
             deb_arch: amd64
             rpm_arch: x86_64
             manifest: latest-linux.yml
-          - runner: blacksmith-4vcpu-ubuntu-2404-arm
+          - runner: ubuntu-24.04-arm
             arch: arm64
             host_arch: aarch64
             artifact_arch: arm64
@@ -933,10 +887,10 @@ jobs:
         include:
           - platform: linux/amd64
             arch: amd64
-            runner: blacksmith-4vcpu-ubuntu-2404
+            runner: ubuntu-24.04
           - platform: linux/arm64
             arch: arm64
-            runner: blacksmith-4vcpu-ubuntu-2404-arm
+            runner: ubuntu-24.04-arm
     runs-on: ${{ matrix.runner }}
     permissions:
       contents: read

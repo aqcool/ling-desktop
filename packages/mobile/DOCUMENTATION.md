@@ -8,8 +8,8 @@
 
 ### Invariants
 
-- The simulator build restores the original Podfile and reinstalls its pods in `finally` so device and TestFlight builds retain the barcode scanner, including after a build failure.
-- Android Canary syncs from the same verified web build as desktop Canary. Gradle and signing still run on the Android runner. Standalone mobile releases and iOS build their web assets locally.
+- The simulator build restores the original Podfile and reinstalls its pods in `finally` so device builds retain the barcode scanner, including after a build failure.
+- Mobile Release verifies the release APK signature before upload. For iOS it archives the device app without signing and packages the complete app under `Payload/` for later signing. See [CI builds](README.md#ci-builds).
 
 ### Why the simulator build omits the scanner and not the device build
 

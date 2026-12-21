@@ -2,7 +2,7 @@ name: macOS managed-process regression
 
 on:
   pull_request:
-    branches: [main]
+    branches: [master]
     paths:
       - .github/workflows/macos-process-regression.yml
       - bun.lock

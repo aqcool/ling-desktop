@@ -5,7 +5,7 @@ name: Windows fresh install
 
 on:
   pull_request:
-    branches: [main]
+    branches: [master]
     paths:
       - .github/workflows/windows-fresh-install.yml
       - bun.lock

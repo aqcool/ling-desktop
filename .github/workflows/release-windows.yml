@@ -1,44 +1,113 @@
 name: Release Windows
 
-# Builds and signs the Windows desktop app of a release tag. It is its own
-# workflow because SignPath refuses a signing request from any run that also
-# has a job on a Blacksmith runner, and release.yml has several.
-#
-# Run it from the release tag (Actions > Release Windows > Use workflow from:
-# the tag). For now it only produces the signed installers as artifacts:
-# release.yml still builds Windows unsigned and publishes, and two workflows
-# writing the same files to one draft would leave manifests that do not match
-# the installers. Adding the files to the release and publishing move here
-# together with that release.yml change, once the SignPath Foundation
-# certificate exists.
-
 on:
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      repository:
+        type: string
+      ref:
+        type: string
+      retention_days:
+        type: number
+        default: 7
 
 permissions:
-  actions: read
   contents: read
 
 jobs:
-  # Fails before any signing request, so a run from the wrong ref costs no approvals.
-  check-tag:
-    name: Require a release tag
-    runs-on: ubuntu-latest
+  build-windows-electron:
+    name: Build unsigned EXE (${{ matrix.arch }})
+    # Match the production release workflow. windows-latest currently resolves
+    # to a runner with Visual Studio 18, which this Electron/node-gyp stack does
+    # not detect correctly.
+    runs-on: windows-2025
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x64, arm64]
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Checkout selected ref
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          sparse-checkout: packages/electron/package.json
-          sparse-checkout-cone-mode: false
+          repository: ${{ inputs.repository || github.repository }}
+          ref: ${{ inputs.ref || github.ref }}
 
-      - name: Require the tag of the app version
+      - name: Setup bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Get bundled OpenCode server version
+        id: opencode_server_version
+        shell: bash
         run: |
-          tag="v$(node -p "require('./packages/electron/package.json').version")"
-          test "$GITHUB_REF" = "refs/tags/$tag" || { echo "Run this workflow from the tag $tag, not $GITHUB_REF"; exit 1; }
+          VERSION=$(node -p "require('./packages/electron/package.json').devDependencies['@opencode/server']")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
-  build:
-    needs: check-tag
-    uses: ./.github/workflows/windows-signed-build.yml
-    with:
-      retention_days: 7
-    secrets:
-      SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+      - name: Cache bundled OpenCode server native packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: packages/electron/.cache/opencode-server
+          key: opencode-server-${{ runner.os }}-${{ matrix.arch }}-${{ steps.opencode_server_version.outputs.version }}
+          restore-keys: |
+            opencode-server-${{ runner.os }}-${{ matrix.arch }}-
+
+      - name: Build web assets
+        working-directory: packages/electron
+        run: bun run build:web-assets
+
+      - name: Prepare bundled OpenCode server
+        working-directory: packages/electron
+        shell: bash
+        env:
+          # Windows arm64 builds on an x64 runner; OpenCode and ripgrep need the target arch.
+          LING_TARGET_ARCH: ${{ matrix.arch }}
+        run: |
+          bun run prepare:opencode-server
+          bun run verify:opencode-server
+          bun run prepare:ripgrep
+          bun run build:notifier
+
+      - name: Bundle main process
+        working-directory: packages/electron
+        run: bun run bundle:main
+
+      - name: Rebuild native modules
+        working-directory: packages/electron
+        shell: bash
+        env:
+          # Cross-compile for ARM64 target from x64 runner.
+          ELECTRON_BUILDER_ARCH: ${{ matrix.arch }}
+        # npmRebuild=false in package.json, so electron-builder won't
+        # recompile native deps on its own. Rebuild against the target
+        # Electron ABI before packaging, matching the release workflow.
+        run: node ./scripts/rebuild-native.mjs
+
+      - name: Build Windows app
+        working-directory: packages/electron
+        shell: bash
+        env:
+          # verify:opencode-server:packaged checks the bundled server against the target arch.
+          LING_TARGET_ARCH: ${{ matrix.arch }}
+        run: |
+          node ./scripts/package.mjs --win --${{ matrix.arch }} --publish=never
+          test -f dist/win*-unpacked/resources/notifier/ling-notifier.exe
+          bun run verify:opencode-server:packaged
+
+      - name: Upload Windows installable artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: desktop-release-smoke-windows-${{ matrix.arch }}
+          path: |
+            packages/electron/dist/*.exe
+            packages/electron/dist/*.blockmap
+            packages/electron/dist/latest.yml
+          if-no-files-found: error
+          retention-days: ${{ inputs.retention_days || 7 }}

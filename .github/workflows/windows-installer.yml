@@ -6,7 +6,7 @@ name: Windows installer
 
 on:
   pull_request:
-    branches: [main]
+    branches: [master]
     paths:
       - .github/workflows/windows-installer.yml
       - bun.lock
