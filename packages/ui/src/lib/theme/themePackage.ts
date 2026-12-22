@@ -1,6 +1,9 @@
 import { z } from 'zod';
 import { isDesktopLocalOriginActive } from '@/lib/desktop';
 import { runtimeFetch } from '@/lib/runtime-fetch';
+import { generateUuid } from '@/lib/uuid';
+import type { Theme } from '@/types/theme';
+import { compactTheme, parseThemeDefinition, type ThemeDefinition } from './definition';
 import { ThemeImportError } from './importErrors';
 
 const THEME_PACKAGE_EXTENSION = '.octheme';
@@ -75,8 +78,47 @@ export async function themePackageError(response: Response): Promise<ThemeImport
   return new ThemeImportError(body.data.error, body.data.name ?? null);
 }
 
-export async function downloadThemePackage(themeId: string): Promise<File> {
+export async function downloadThemePackage(themeId: string) {
   const response = await runtimeFetch(`/api/config/themes/${encodeURIComponent(themeId)}/package`, { credentials: credentials() });
   if (!response.ok) throw new Error('export');
-  return new File([await response.blob()], `${themeId}${THEME_PACKAGE_EXTENSION}`, { type: 'application/zip' });
+  const file = new File([await response.blob()], `${themeId}${THEME_PACKAGE_EXTENSION}`, { type: 'application/zip' });
+  return { file, revision: response.headers.get('X-Theme-Revision') };
+}
+
+export function copyTheme(theme: Theme) {
+  const source = compactTheme(theme);
+  source.metadata.id = `custom-${generateUuid()}`;
+  return source;
+}
+
+export async function createThemeFile(theme: ThemeDefinition, assets: Record<string, Uint8Array> = {}) {
+  const { zipSync, strToU8 } = await import('fflate');
+  const bytes = zipSync({ ...assets, 'theme.json': strToU8(JSON.stringify(theme)) }, { level: 0 });
+  return new File([bytes.slice()], `${theme.metadata.id}.octheme`, { type: 'application/zip' });
+}
+
+export async function readThemeForEditing(theme: Theme, edit: boolean) {
+  const id = theme.metadata.id;
+  const { file, revision } = await downloadThemePackage(id);
+  if (file.size > MAX_THEME_PACKAGE_BYTES) throw new ThemeImportError('size');
+
+  const { unzipSync, strFromU8 } = await import('fflate');
+  let remaining = MAX_THEME_PACKAGE_BYTES;
+  const entries = unzipSync(new Uint8Array(await file.arrayBuffer()), {
+    filter: (entry) => {
+      remaining -= entry.originalSize;
+      if (remaining < 0) throw new ThemeImportError('size');
+      return entry.compression === 0 && entry.size === entry.originalSize &&
+        (entry.name === `${id}.json` || /^[^./\\][^/\\]*\.(png|jpe?g|webp|woff2?|ttf|otf)$/i.test(entry.name));
+    },
+  });
+  const source = parseThemeDefinition(JSON.parse(strFromU8(entries[`${id}.json`])));
+  delete entries[`${id}.json`];
+  if (source.metadata.id !== id || (theme.background?.image && !source.background?.image)
+    || (theme.fontFiles?.ui && !source.fontFiles?.ui) || (theme.fontFiles?.code && !source.fontFiles?.code)) {
+    throw new ThemeImportError('changed');
+  }
+  const replace = edit && revision ? { id, revision } : null;
+  if (!replace) source.metadata.id = `custom-${generateUuid()}`;
+  return { source, assets: entries, replace };
 }

@@ -776,7 +776,7 @@ export const DirectoryExplorerDialog: React.FC<DirectoryExplorerDialogProps> = (
 
   const existingRepositoryIdentity = view === 'folder' && existingRepository ? renderIdentityPicker('max-w-48') : null;
 
-  const fieldClassName = 'oc-raised oc-field flex h-8 items-center gap-0.5 rounded-md bg-[var(--surface-elevated)] px-0.5';
+  const fieldClassName = 'oc-raised oc-field flex h-8 items-center gap-0.5 rounded-lg bg-[var(--surface-elevated)] px-0.5';
   const fieldInputClassName = 'min-w-0 flex-1 bg-transparent font-mono typography-ui-label shadow-none hover:[&:not(:focus)]:[background-image:none] dark:bg-transparent';
 
   const fieldsSection = isOpenCodeView ? null : (

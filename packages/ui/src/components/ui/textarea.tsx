@@ -196,7 +196,7 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
           ? { height: `${effectiveResizedHeight}px`, minHeight: 'fit-content' }
           : undefined}
         className={cn(
-          "oc-surface-elevated group/textarea relative flex w-full flex-col rounded-[var(--radius-xl)] bg-surface-elevated pb-2.5",
+          "oc-surface-elevated group/textarea relative flex w-full flex-col rounded-lg bg-surface-elevated pb-2.5",
           "oc-raised oc-field",
           "hover:[&:not(:focus-within)]:[background-image:linear-gradient(var(--interactive-hover),var(--interactive-hover))]",
           "has-[textarea:disabled]:pointer-events-none has-[textarea:disabled]:opacity-50",

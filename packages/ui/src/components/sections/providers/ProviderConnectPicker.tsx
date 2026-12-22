@@ -106,7 +106,7 @@ export const ProviderConnectPicker: React.FC<ProviderConnectPickerProps> = ({ pr
               {others.map((provider) => <ProviderRow key={provider.id} provider={provider} onSelect={onSelect} />)}
             </div>
           ) : (
-            <Button variant="outline" size="sm" className="!font-normal" onClick={() => setShowAll(true)}>
+            <Button variant="outline" size="sm" onClick={() => setShowAll(true)}>
               {t('settings.providers.connect.showAll', { count: others.length })}
             </Button>
           )}

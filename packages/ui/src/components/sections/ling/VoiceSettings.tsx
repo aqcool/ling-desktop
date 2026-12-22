@@ -579,10 +579,10 @@ export const VoiceSettings: React.FC = () => {
                             provider={outputProvider} open={() => setTab('speech')}>
                             {voiceField}
                             {voiceProvider === 'local' && localTtsError && <p className="typography-meta text-[var(--status-error)]">{localTtsError}</p>}
-                            <div className="grid grid-cols-[minmax(0,max-content)_minmax(3rem,1fr)_3rem]">
-                                <SpeechControl label={t('settings.voice.page.field.speechRate')} value={speechRate} setValue={setSpeechRate} suffix="×" />
+                            <div className="grid gap-2">
+                                <SpeechControl label={t('settings.voice.page.field.speechRate')} value={speechRate} setValue={setSpeechRate} unit="×" />
                                 <SpeechControl label={t('settings.voice.page.field.speechPitch')} value={speechPitch} setValue={setSpeechPitch} />
-                                <SpeechControl label={t('settings.voice.page.field.speechVolume')} value={speechVolume} setValue={setSpeechVolume} volume />
+                                <SpeechControl label={t('settings.voice.page.field.speechVolume')} value={speechVolume} setValue={setSpeechVolume} unit="%" />
                             </div>
                         </VoiceCard>
                     </div>

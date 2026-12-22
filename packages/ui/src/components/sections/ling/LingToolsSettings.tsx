@@ -42,22 +42,22 @@ interface ToolRowProps {
   managedBy?: string | null;
 }
 
-const TOOL_LIST_CLASS = 'max-w-[44rem] space-y-1';
+const TOOL_LIST_CLASS = 'divide-y divide-edge';
 const TOOL_OPTION_TRIGGER_CLASS = 'ms-auto w-auto min-w-0 max-w-[16rem]';
 
 const ToolRow: React.FC<ToolRowProps> = ({ icon, title, summary, ariaLabel, checked, onChange, settingsItem, children, reveals = [], managedBy = null }) => (
-  <div className="py-2">
-    <div data-settings-item={settingsItem} className="flex items-start gap-3">
+  <div className="py-3">
+    <div data-settings-item={settingsItem} className="flex items-center gap-3">
       <Icon name={icon} className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
       <div className="min-w-0 flex-1">
         <div className="flex min-w-0 items-center gap-1.5">
-          <div className="min-w-0 truncate typography-ui-label text-foreground">{title}</div>
+          <div className="min-w-0 typography-settings-field-label text-foreground">{title}</div>
           <SettingsNewBadge items={checked ? [settingsItem] : [settingsItem, ...reveals]} />
         </div>
-        <p className="typography-meta text-muted-foreground">{summary}</p>
+        <p className="mt-1 typography-settings-description text-muted-foreground">{summary}</p>
         {managedBy ? <p className="typography-meta text-muted-foreground">{managedBy}</p> : null}
       </div>
-      <Switch checked={checked} onCheckedChange={onChange} disabled={managedBy !== null} aria-label={ariaLabel} className="mt-0.5" />
+      <Switch checked={checked} onCheckedChange={onChange} disabled={managedBy !== null} aria-label={ariaLabel} />
     </div>
     {children}
   </div>

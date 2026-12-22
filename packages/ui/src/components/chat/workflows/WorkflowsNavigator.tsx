@@ -170,7 +170,7 @@ export const WorkflowsNavigator: React.FC<NavigatorProps> = ({ runs, saved, titl
             onChange={(event) => setQuery(event.target.value)}
             placeholder={t('workflows.panel.nav.search')}
             aria-label={t('workflows.panel.nav.searchAria')}
-            className="ps-7 typography-meta"
+            className="rounded-full ps-7 typography-meta"
           />
         </div>
         <ButtonTooltip label={t('workflows.panel.nav.newTooltip')} className="shrink-0">

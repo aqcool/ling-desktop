@@ -270,7 +270,7 @@ export const CommitListPanel: React.FC<CommitListPanelProps> = ({
             }}
             placeholder={t('commitComparison.search')}
             aria-label={t('commitComparison.search')}
-            className="ps-8 pe-7"
+            className="rounded-full ps-8 pe-7"
           />
           {search ? (
             <button

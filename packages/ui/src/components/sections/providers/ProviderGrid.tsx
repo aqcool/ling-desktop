@@ -290,7 +290,7 @@ export const ProviderGrid: React.FC<ProviderGridProps> = ({ providers, catalog, 
               >
                 <ProviderLogo providerId={providerId} className="size-4 shrink-0 opacity-60" />
                 <span className="min-w-0 flex-1 truncate typography-ui-label text-muted-foreground">{providerId}</span>
-                <Button size="xs" variant="outline" className="!font-normal" disabled={Boolean(toggleLockReason)} title={toggleLockReason} onClick={() => onEnableProvider(providerId)}>
+                <Button size="sm" variant="outline" disabled={Boolean(toggleLockReason)} title={toggleLockReason} onClick={() => onEnableProvider(providerId)}>
                   {t('settings.providers.disabled.enable')}
                 </Button>
               </div>

@@ -58,15 +58,15 @@ export function ToolbarButton({
   return (
     <Button
       variant="ghost"
-      size="xs"
+      size="icon"
       aria-label={label}
       aria-pressed={pressed}
-      className={cn('w-6 px-0 has-[>svg]:px-0', pressed ? PRESSED_CLASS : REST_CLASS, className)}
+      className={cn('px-0', pressed ? PRESSED_CLASS : REST_CLASS, className)}
       {...props}
     >
       <Icon
         name={done ? 'check' : icon}
-        className={cn('size-3.5', done ? 'text-[color:var(--status-success)]' : iconClassName)}
+        className={cn('size-4', done ? 'text-[color:var(--status-success)]' : iconClassName)}
       />
     </Button>
   );

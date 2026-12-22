@@ -17,7 +17,8 @@ export const ClassifierTestButton: React.FC<{
   disabled?: boolean;
   draft?: () => CustomEndpointInput | null;
   savedCustom?: boolean;
-}> = ({ disabled = false, draft, savedCustom }) => {
+  children?: (testButton: React.ReactElement) => React.ReactNode;
+}> = ({ disabled = false, draft, savedCustom, children }) => {
   const { t } = useI18n();
   const { directory } = React.useContext(ClassificationTarget);
   const [state, setState] = React.useState<TestState>({ kind: 'idle' });
@@ -54,21 +55,25 @@ export const ClassifierTestButton: React.FC<{
   };
   const report = describe();
 
+  const testButton = (
+    <Button
+      size="sm"
+      variant="outline"
+      className="self-start"
+      onClick={() => void run()}
+      disabled={disabled || state.kind === 'running'}
+    >
+      {state.kind === 'running' ? t('settings.classification.test.running') : t('settings.classification.test.button')}
+    </Button>
+  );
+
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
-      <Button
-        size="sm"
-        variant="outline"
-        className="self-start"
-        onClick={() => void run()}
-        disabled={disabled || state.kind === 'running'}
-      >
-        {state.kind === 'running' ? t('settings.classification.test.running') : t('settings.classification.test.button')}
-      </Button>
+      {children ? children(testButton) : testButton}
       <p
         role="status"
         aria-live="polite"
-        className={cn(SETTINGS_HELPER_CLASS, report && !report.ok && 'text-[var(--status-error)]')}
+        className={cn(SETTINGS_HELPER_CLASS, 'empty:hidden wrap-anywhere', report && !report.ok && 'text-[var(--status-error)]')}
       >
         {report?.text ?? ''}
       </p>

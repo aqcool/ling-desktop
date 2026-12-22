@@ -93,6 +93,18 @@ export function ThemeImportButton({ installer }: { installer: ThemePackageInstal
         variant="outline"
         size="sm"
         disabled={busy || customThemesLoading}
+        onClick={() => void pickFile()}
+        aria-label={t('settings.themeImport.chooseFile')}
+        title={t('settings.themeImport.chooseFile')}
+        className="w-7 px-0 @xl:w-auto @xl:px-2"
+      >
+        <Icon name="file-upload" className="size-3.5" />
+        <span className="hidden @xl:inline">{t('settings.common.actions.import')}</span>
+      </Button>
+      <Button
+        variant="outline"
+        size="sm"
+        disabled={busy || customThemesLoading}
         onClick={() => setOpen(true)}
         aria-label={t(busy ? 'settings.themeImport.busy' : 'settings.themeImport.action')}
         className="w-7 px-0 @xl:w-auto @xl:px-2"

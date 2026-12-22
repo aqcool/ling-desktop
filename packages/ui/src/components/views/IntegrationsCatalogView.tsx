@@ -149,7 +149,7 @@ const buildCatalogMcpDraft = (entry: CatalogEntry, component: CatalogMcpComponen
 
 const TILE_SIZE = {
   sm: { tile: 'size-5 rounded-[5px]', glyph: 'size-3' },
-  md: { tile: 'size-10 rounded-[10px]', glyph: 'size-[22px]' },
+  md: { tile: 'size-10 rounded-lg', glyph: 'size-[22px]' },
   lg: { tile: 'size-16 rounded-2xl', glyph: 'size-9' },
 } as const;
 
@@ -682,7 +682,7 @@ export function IntegrationsCatalogView(): React.ReactNode {
             onChange={(event) => setQuery(event.target.value)}
             placeholder={t('integrationsCatalog.search.placeholder')}
             aria-label={t('integrationsCatalog.search.placeholder')}
-            className="ps-8"
+            className="rounded-full ps-8"
           />
         </div>
       </div>

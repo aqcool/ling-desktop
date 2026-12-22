@@ -112,7 +112,7 @@ export function LeadScope({ overview, sessionId, directory, onNavigate, count, q
           <Button size="sm" variant="ghost" onClick={back}><Icon name="arrow-left" className="size-4 rtl:rotate-180" />{t('lead.all')}</Button>
         </div> : null}
         <ScrollableOverlay key={scopeKey} outerClassName="min-h-0 flex-1" className="space-y-4 px-3 py-3 [overflow-wrap:anywhere]" disableHorizontal>
-          {overall && intro ? <section data-lead-intro="" className="oc-tile space-y-2 rounded-[0.65rem] px-4 py-[0.9rem]">
+          {overall && intro ? <section data-lead-intro="" className="oc-tile space-y-2 rounded-xl px-4 py-[0.9rem]">
             <h3 className="flex items-center gap-2 typography-meta">
               <span className={summaryTab && presentation.summary ? 'sr-only' : 'font-semibold'}>{t(presentation.summary ? 'chat.questionCard.summaryTab' : presentation.at ? 'gitView.stashes.latestLabel' : 'lead.results')}</span>
               {refreshing ? <Spinner className="size-3.5 text-muted-foreground" /> : null}

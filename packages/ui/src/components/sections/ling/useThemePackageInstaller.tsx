@@ -11,7 +11,7 @@ import { themeSchema } from '@/lib/theme/definition';
 import { inspectThemePackage } from '@/lib/theme/themePackage';
 import { captureRuntimeInstance } from '@/lib/runtime-switch';
 
-const errorKey = (code: ThemeImportErrorCode) => {
+export const themePackageErrorKey = (code: ThemeImportErrorCode) => {
   switch (code) {
     case 'invalid': return 'settings.themePackage.error.invalid';
     case 'size': return 'settings.themePackage.error.size';
@@ -61,7 +61,7 @@ export function useThemePackageInstaller() {
       toast.success(t('settings.themePackage.success', { name: theme.metadata.name }));
       return true;
     } catch (error) {
-      toast.error(t(errorKey(error instanceof ThemeImportError ? error.code : 'save')));
+      toast.error(t(themePackageErrorKey(error instanceof ThemeImportError ? error.code : 'save')));
       return false;
     } finally {
       setBusy(false);

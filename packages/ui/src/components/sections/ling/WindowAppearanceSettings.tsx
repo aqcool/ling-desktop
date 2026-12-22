@@ -5,7 +5,7 @@ import { reportSettingsSaveState, updateDesktopSettings } from '@/lib/persistenc
 import type { DesktopWindowControlsPosition, DesktopWindowControlsStyle } from '@/lib/desktop';
 import { useUIStore } from '@/stores/useUIStore';
 import { canSetWindowTransparency, useWindowTransparency } from '@/lib/windowTransparency';
-import { SettingsCheckboxRow, SettingsChipGroup, SettingsFieldRow, SettingsSection, SettingsStackedField, SettingsTwoColumn, SETTINGS_FIELDS_STACK_CLASS } from '../shared/SettingsSection';
+import { SettingsCheckboxRow, SettingsChipGroup, SettingsFieldRow, SettingsSection, SETTINGS_FIELDS_STACK_CLASS } from '../shared/SettingsSection';
 
 const icons = ['fold-indigo', 'fold-coral', 'relay-dark', 'relay-light'] as const;
 
@@ -28,16 +28,18 @@ function AppIconField() {
     }
   };
   return (
-    <SettingsFieldRow label={label} settingsItem="appearance.app-icon">
+    <SettingsFieldRow label={label} description={t('settings.ling.visual.field.appIconHint')} settingsItem="appearance.app-icon">
       <SettingsChipGroup
         aria-label={label}
+        className="gap-2 bg-transparent p-0 [&_button]:size-11 [&_button]:rounded-xl [&_button]:border [&_button]:p-0"
         value={selected ?? ''}
         options={icons.map(value => {
           const name = t(`settings.ling.visual.field.appIcon.${value}`);
           return {
             value,
-            label: <img className="size-6" src={`/application-icons/${value}.png`} alt={name} />,
+            label: <img className="size-9" src={`/application-icons/${value}.png`} alt={name} />,
             tooltip: name,
+            selectedClassName: 'border-primary ring-1 ring-primary',
           };
         })}
         onChange={setIcon}
@@ -51,8 +53,8 @@ export function WindowControls({ inlineHint }: { inlineHint: boolean }) {
   const position = useUIStore(state => state.desktopWindowControlsPosition);
   const style = useUIStore(state => state.desktopWindowControlsStyle);
   return (
-    <SettingsTwoColumn>
-      <SettingsStackedField
+    <>
+      <SettingsFieldRow
         label={t('settings.ling.desktopNetwork.field.windowControlsPosition')}
         info={inlineHint ? t('settings.ling.desktopNetwork.field.windowControlsPositionDescription') : undefined}
         settingsItem="sessions.desktop-window-controls-position"
@@ -69,8 +71,8 @@ export function WindowControls({ inlineHint }: { inlineHint: boolean }) {
           }}
           aria-label={t('settings.ling.desktopNetwork.field.windowControlsPositionAria')}
         />
-      </SettingsStackedField>
-      <SettingsStackedField
+      </SettingsFieldRow>
+      <SettingsFieldRow
         label={t('settings.ling.desktopNetwork.field.windowControlsStyle')}
         settingsItem="sessions.desktop-window-controls-style"
       >
@@ -86,8 +88,8 @@ export function WindowControls({ inlineHint }: { inlineHint: boolean }) {
           }}
           aria-label={t('settings.ling.desktopNetwork.field.windowControlsStyleAria')}
         />
-      </SettingsStackedField>
-    </SettingsTwoColumn>
+      </SettingsFieldRow>
+    </>
   );
 }
 
@@ -116,6 +118,7 @@ export function WindowAppearanceSettings({ children }: { children: ReactNode }) 
           checked={enabled}
           onChange={setEnabled}
           label={t('settings.ling.visual.field.windowTransparency')}
+          description={t('settings.ling.visual.field.windowTransparencyHint')}
           settingsItem="appearance.window-transparency"
         />
       )}

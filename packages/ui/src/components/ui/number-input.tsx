@@ -9,6 +9,7 @@ interface NumberInputProps
   extends Omit<React.ComponentProps<"input">, "value" | "onChange" | "type"> {
   value?: number
   onValueChange: (value: number) => void
+  onValuePreview?: (value: number) => void
   min?: number
   max?: number
   step?: number
@@ -16,6 +17,7 @@ interface NumberInputProps
   fallbackValue?: number
   onClear?: () => void
   emptyLabel?: string
+  hideDesktopButtons?: boolean
   deferExternalValueWhileFocused?: boolean
 }
 
@@ -45,18 +47,19 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
     {
       value,
       onValueChange,
+      onValuePreview,
       min = -Infinity,
       max = Infinity,
       step = 1,
       className,
       containerClassName,
       onBlur,
-      onFocus,
       onKeyDown,
       disabled,
       fallbackValue,
       onClear,
       emptyLabel = '—',
+      hideDesktopButtons = false,
       deferExternalValueWhileFocused = false,
       ...props
     },
@@ -67,7 +70,7 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
     const { isMobile } = useDeviceInfo()
     const id = React.useId()
     const label = props['aria-label']
-    const isFocusedRef = React.useRef(false)
+    const draftStart = React.useRef<number | undefined | null>(null)
     const ignoreNextClickRef = React.useRef(false)
     const swallowNextClickCleanupRef = React.useRef<(() => void) | null>(null)
 
@@ -107,7 +110,7 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
     }, [])
 
     React.useEffect(() => {
-      if (deferExternalValueWhileFocused && isFocusedRef.current) {
+      if (deferExternalValueWhileFocused && draftStart.current !== null) {
         return
       }
       setDraft(value == null ? '' : String(value))
@@ -137,16 +140,16 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
     )
 
     const settleDraft = React.useCallback(() => {
-      if (draft.trim() === '') {
-        if (!onClear) {
+      const original = draftStart.current
+      draftStart.current = null
+      const parsed = Number(draft)
+      if (draft.trim() === '' || !Number.isFinite(parsed)) {
+        if (onValuePreview && original != null && original !== value) {
+          onValuePreview(original)
+          setDraft(String(original))
+        } else if (!onClear || draft.trim() !== '') {
           setDraft(value == null ? '' : String(value))
         }
-        return
-      }
-
-      const parsed = Number(draft)
-      if (!Number.isFinite(parsed)) {
-        setDraft(value == null ? '' : String(value))
         return
       }
 
@@ -156,11 +159,12 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
         commitValue(parsed)
       }
       setDraft(String(normalized))
-    }, [commitValue, draft, max, min, onClear, step, value])
+    }, [commitValue, draft, max, min, onClear, onValuePreview, step, value])
 
     const handleChange = React.useCallback(
       (event: React.ChangeEvent<HTMLInputElement>) => {
         const nextDraft = event.target.value
+        if (draftStart.current === null) draftStart.current = value
         setDraft(nextDraft)
 
         if (nextDraft.trim() === '') {
@@ -174,25 +178,19 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
         }
 
         if (deferExternalValueWhileFocused) {
+          if (parsed >= min && parsed <= max && parsed !== value) {
+            onValuePreview?.(normalizeToStep(parsed, step))
+          }
           return
         }
 
         commitValue(parsed)
       },
-      [commitValue, deferExternalValueWhileFocused, onClear]
-    )
-
-    const handleFocus = React.useCallback(
-      (event: React.FocusEvent<HTMLInputElement>) => {
-        isFocusedRef.current = true
-        onFocus?.(event)
-      },
-      [onFocus]
+      [commitValue, deferExternalValueWhileFocused, max, min, onClear, onValuePreview, step, value]
     )
 
     const handleBlur = React.useCallback(
       (event: React.FocusEvent<HTMLInputElement>) => {
-        isFocusedRef.current = false
         settleDraft()
 
         onBlur?.(event)
@@ -249,11 +247,12 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
     if (isMobile) {
       return (
         <div
+          data-slot="number-input"
           id={id}
           role={label ? 'group' : undefined}
           aria-label={label}
           className={cn(
-            "oc-surface-elevated flex h-8 shrink-0 items-stretch overflow-x-hidden overflow-y-hidden rounded-lg border border-border bg-surface-elevated select-none overscroll-contain",
+            "oc-surface-elevated oc-raised oc-field flex h-8 shrink-0 items-stretch overflow-hidden rounded-lg bg-surface-elevated select-none overscroll-contain",
             "[-webkit-user-select:none] [-webkit-touch-callout:none]",
             "disabled:pointer-events-none disabled:opacity-50",
             containerClassName
@@ -311,27 +310,30 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
 
     return (
       <div
+        data-slot="number-input"
         className={cn(
-          "oc-surface-elevated flex h-8 shrink-0 items-stretch overflow-x-hidden overflow-y-hidden rounded-md border border-border bg-surface-elevated",
+          "oc-surface-elevated oc-raised oc-field flex h-8 shrink-0 items-stretch overflow-hidden rounded-lg bg-surface-elevated",
           "disabled:pointer-events-none disabled:opacity-50",
           "transition-[background-color,border-color,box-shadow] duration-150 ease-in-out",
           containerClassName
         )}
       >
-        <button
-          type="button"
-          aria-label={t('numberInput.actions.decreaseAria')}
-          disabled={decrementDisabled}
-          onClick={() => commitValue(committedValueRef.current - step)}
-          className={cn(
-            "flex h-full w-7 shrink-0 items-center justify-center overflow-x-hidden overflow-y-hidden border-e border-border p-0 leading-none touch-manipulation",
-            "text-muted-foreground hover:bg-interactive-hover hover:text-foreground",
-            "disabled:pointer-events-none disabled:opacity-50",
-            "transition-colors duration-150 ease-in-out"
-          )}
-        >
-          <Icon name="subtract" className="block h-3.5 w-3.5" />
-        </button>
+        {!hideDesktopButtons && (
+          <button
+            type="button"
+            aria-label={t('numberInput.actions.decreaseAria')}
+            disabled={decrementDisabled}
+            onClick={() => commitValue(committedValueRef.current - step)}
+            className={cn(
+              "flex h-full w-7 shrink-0 items-center justify-center overflow-x-hidden overflow-y-hidden border-e border-border p-0 leading-none touch-manipulation",
+              "text-muted-foreground hover:bg-interactive-hover hover:text-foreground",
+              "disabled:pointer-events-none disabled:opacity-50",
+              "transition-colors duration-150 ease-in-out"
+            )}
+          >
+            <Icon name="subtract" className="block h-3.5 w-3.5" />
+          </button>
+        )}
         <input
           {...props}
           ref={ref}
@@ -339,7 +341,6 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
           inputMode={props.inputMode ?? 'numeric'}
           value={draft}
           onChange={handleChange}
-          onFocus={handleFocus}
           onBlur={handleBlur}
           onKeyDown={handleKeyDown}
           disabled={disabled}
@@ -355,20 +356,22 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
             className
           )}
         />
-        <button
-          type="button"
-          aria-label={t('numberInput.actions.increaseAria')}
-          disabled={incrementDisabled}
-          onClick={() => commitValue(committedValueRef.current + step)}
-          className={cn(
-            "flex h-full w-7 shrink-0 items-center justify-center overflow-x-hidden overflow-y-hidden border-s border-border p-0 leading-none touch-manipulation",
-            "text-muted-foreground hover:bg-interactive-hover hover:text-foreground",
-            "disabled:pointer-events-none disabled:opacity-50",
-            "transition-colors duration-150 ease-in-out"
-          )}
-        >
-          <Icon name="add" className="block h-3.5 w-3.5" />
-        </button>
+        {!hideDesktopButtons && (
+          <button
+            type="button"
+            aria-label={t('numberInput.actions.increaseAria')}
+            disabled={incrementDisabled}
+            onClick={() => commitValue(committedValueRef.current + step)}
+            className={cn(
+              "flex h-full w-7 shrink-0 items-center justify-center overflow-x-hidden overflow-y-hidden border-s border-border p-0 leading-none touch-manipulation",
+              "text-muted-foreground hover:bg-interactive-hover hover:text-foreground",
+              "disabled:pointer-events-none disabled:opacity-50",
+              "transition-colors duration-150 ease-in-out"
+            )}
+          >
+            <Icon name="add" className="block h-3.5 w-3.5" />
+          </button>
+        )}
       </div>
     )
   }

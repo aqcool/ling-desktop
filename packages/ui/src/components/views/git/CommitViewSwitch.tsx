@@ -17,7 +17,7 @@ export function CommitViewSwitch({ graph, onChange }: { graph: boolean; onChange
           <Tooltip key={label}>
             <TooltipTrigger asChild>
               <Button type="button" variant="ghost" size="sm" aria-pressed={graph === mode} aria-label={label}
-                className={graph === mode ? 'oc-raised bg-background text-foreground dark:bg-surface-elevated' : 'text-muted-foreground'}
+                className={graph === mode ? 'rounded-md oc-raised bg-background text-foreground dark:bg-surface-elevated' : 'rounded-md text-muted-foreground'}
                 onClick={() => onChange(mode)}>
                 <Icon name={mode ? graphIcon : 'list-unordered'} className="size-4" />
                 <span className="git-header__review-label typography-ui-label">{label}</span>

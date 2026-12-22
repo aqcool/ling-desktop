@@ -53,9 +53,9 @@ export const ClaudeTerminalSignInButton: React.FC<{ signIn: ClaudeTerminalSignIn
   return (
     <Button
       variant="outline"
-      size="xs"
+      size="sm"
       disabled={disabled || starting}
-      className="!font-normal shrink-0 max-sm:order-last max-sm:ms-11"
+      className="max-sm:order-last max-sm:ms-11"
       onClick={() => { void start(); }}
       aria-label={t('settings.providers.accounts.signInAria', { account: account.label })}
     >

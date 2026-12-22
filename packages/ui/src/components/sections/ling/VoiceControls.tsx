@@ -1,7 +1,7 @@
 import React from 'react';
 import { Icon } from '@/components/icon/Icon';
 import { Checkbox } from '@/components/ui/checkbox';
-import { SettingsSlider } from '../shared/SettingsSection';
+import { SettingsAmount } from '../shared/SettingsAmount';
 import { SettingsInfoHint } from '@/components/sections/shared/SettingsInfoHint';
 import { useI18n } from '@/lib/i18n';
 
@@ -51,20 +51,17 @@ export function VoiceCard({ icon, title, provider, action, open, children, setti
     );
 }
 
-export function SpeechControl({ label, value, setValue, volume = false, suffix = '' }: {
+export function SpeechControl({ label, value, setValue, unit }: {
     label: string;
     value: number;
     setValue: (value: number) => void;
-    volume?: boolean;
-    suffix?: string;
+    unit?: '×' | '%';
 }) {
-    const min = volume ? 0 : 0.5;
-    const max = volume ? 1 : 2;
-    const text = volume ? `${Math.round(value * 100)}%` : `${value.toFixed(1)}${suffix}`;
     return (
-        <label className="typography-meta col-span-full grid min-h-7 grid-cols-subgrid items-center gap-x-3">
+        <div className="typography-meta flex items-center justify-between gap-3">
             <span>{label}</span>
-            <SettingsSlider label={label} value={value} text={text} min={min} max={max} step={0.1} onChange={setValue} />
-        </label>
+            <SettingsAmount label={label} value={value} unit={unit}
+                min={unit === '%' ? 0 : 0.5} max={unit === '%' ? 1 : 2} step={0.1} onChange={setValue} />
+        </div>
     );
 }

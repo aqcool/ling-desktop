@@ -41,9 +41,15 @@ const TINT_INFO = [
   "dark:active:bg-[color-mix(in_srgb,var(--status-info)_14%,transparent)]",
 ].join(" ")
 
+const SECONDARY = [
+  "bg-[color-mix(in_srgb,var(--foreground)_7%,var(--background))] text-foreground",
+  "hover:[background-image:linear-gradient(var(--interactive-hover),var(--interactive-hover))]",
+  "active:[background-image:linear-gradient(var(--interactive-active),var(--interactive-active))]",
+].join(" ")
+
 export const buttonVariants = cva(
   [
-    "group relative inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md typography-ui-label font-medium shrink-0 select-none",
+    "group relative inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg typography-ui-label font-medium shrink-0 select-none",
     "transition-[background-color,border-color,color,opacity] duration-150 ease-out outline-none",
     "aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
     "disabled:pointer-events-none disabled:opacity-50",
@@ -55,27 +61,24 @@ export const buttonVariants = cva(
         default: TINT_PRIMARY,
         destructive: TINT_DESTRUCTIVE,
         info: TINT_INFO,
-         neutral:
-           "oc-raised bg-secondary text-secondary-foreground hover:[background-image:linear-gradient(var(--interactive-hover),var(--interactive-hover))] active:[background-image:linear-gradient(var(--interactive-active),var(--interactive-active))]",
-        outline:
-           "oc-surface-elevated oc-raised bg-[var(--surface-background)] dark:bg-surface-elevated text-foreground hover:[background-image:linear-gradient(var(--interactive-hover),var(--interactive-hover))] active:[background-image:linear-gradient(var(--interactive-active),var(--interactive-active))]",
+        neutral: SECONDARY,
+        outline: SECONDARY,
+        secondary: SECONDARY,
         chip: cn(
           "bg-[color-mix(in_srgb,var(--foreground)_5%,transparent)] text-foreground hover:bg-interactive-hover hover:text-foreground",
            "aria-pressed:bg-interactive-selection aria-pressed:text-interactive-selection-foreground",
            "aria-pressed:hover:bg-interactive-selection aria-pressed:hover:text-interactive-selection-foreground",
         ),
-         secondary:
-           "bg-secondary text-secondary-foreground hover:[background-image:linear-gradient(var(--interactive-hover),var(--interactive-hover))] active:[background-image:linear-gradient(var(--interactive-active),var(--interactive-active))]",
         ghost:
           "text-foreground hover:bg-interactive-hover hover:text-foreground",
          link: "text-[var(--primary-text)] underline-offset-4 hover:underline",
       },
       size: {
-        default: "h-8 px-3 has-[>svg]:px-2.5",
+        default: "h-[var(--oc-control-height)] px-3 has-[>svg]:px-2.5",
         sm: "h-7 gap-1.5 px-2.5 has-[>svg]:px-2",
-        xs: "h-6 gap-1 px-2 typography-micro has-[>svg]:px-1.5 rounded-[5px]",
-        lg: "h-9 px-4 has-[>svg]:px-3.5 rounded-lg",
-        icon: "size-8",
+        xs: "h-6 gap-1 px-2 typography-micro has-[>svg]:px-1.5 rounded-md",
+        lg: "h-9 px-4 has-[>svg]:px-3.5",
+        icon: "size-[var(--oc-control-height)] rounded-md",
       },
     },
     defaultVariants: {

@@ -307,7 +307,7 @@ export const CustomProviderForm: React.FC<CustomProviderFormProps> = ({
       >
         <p className={SETTINGS_HELPER_CLASS}>{t('settings.providers.page.custom.description')}</p>
         {canOpenSaved && onOpenSavedProvider && (
-          <Button type="button" size="xs" variant="outline" onClick={() => onOpenSavedProvider(savedId)}>
+          <Button type="button" size="sm" variant="outline" onClick={() => onOpenSavedProvider(savedId)}>
             {t('settings.sourceControl.actions.openProvider', { provider: savedId })}
           </Button>
         )}
@@ -520,8 +520,7 @@ export const CustomProviderForm: React.FC<CustomProviderFormProps> = ({
             <Button
               type="button"
               variant="outline"
-              size="xs"
-              className="!font-normal"
+              size="sm"
               onClick={() => void discoverModels()}
               disabled={busy || discovering || unsupportedReference || !form.baseURL.trim()}
             >
@@ -574,8 +573,7 @@ export const CustomProviderForm: React.FC<CustomProviderFormProps> = ({
         <Button
           type="button"
           variant="outline"
-          size="xs"
-          className="!font-normal"
+          size="sm"
           onClick={() => {
             const row = createModelRow();
             setForm((prev) => ({ ...prev, models: automaticPlaceholder ? [row] : [...prev.models, row] }));
@@ -651,8 +649,7 @@ export const CustomProviderForm: React.FC<CustomProviderFormProps> = ({
         <Button
           type="button"
           variant="outline"
-          size="xs"
-          className="!font-normal"
+          size="sm"
           onClick={() => {
             setForm((prev) => ({ ...prev, headers: [...prev.headers, createHeaderRow()] }));
             setHeaderErrors((prev) => [...prev, {}]);
@@ -715,7 +712,7 @@ export const CustomProviderForm: React.FC<CustomProviderFormProps> = ({
 
       <div className="flex flex-wrap items-center gap-2 py-4">
         {onCancel ? (
-          <Button type="button" variant="outline" size="xs" className="!font-normal" onClick={onCancel} disabled={busy}>
+          <Button type="button" variant="outline" size="sm" onClick={onCancel} disabled={busy}>
             {t('settings.providers.page.custom.actions.back')}
           </Button>
         ) : null}
@@ -723,15 +720,14 @@ export const CustomProviderForm: React.FC<CustomProviderFormProps> = ({
           <Button
             type="button"
             variant="destructive"
-            size="xs"
-            className="!font-normal"
+            size="sm"
             onClick={() => void onDisconnect()}
             disabled={busy}
           >
             {t('settings.providers.page.actions.disconnect')}
           </Button>
         ) : null}
-        <Button type="submit" size="xs" className="!font-normal" disabled={busy || unsupportedReference}>
+        <Button type="submit" size="sm" disabled={busy || unsupportedReference}>
           {busy
             ? t('settings.providers.page.actions.saving')
             : isEdit

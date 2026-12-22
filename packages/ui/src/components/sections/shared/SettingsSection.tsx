@@ -1,6 +1,7 @@
 import React from 'react';
 import { SettingsLayoutContext } from './settingsLayoutContext';
 import { Button } from '@/components/ui/button';
+import { Switch } from '@/components/ui/switch';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Radio } from '@/components/ui/radio';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -20,7 +21,9 @@ export const SETTINGS_SELECT_ROW_TRIGGER_CLASS = SETTINGS_TRIGGER_WIDTH_CLASS;
 export const SETTINGS_NUMBER_INPUT_CLASS = 'typography-ui-label w-[calc(5.75rem+5ch)]';
 
 export const SETTINGS_ICON_BUTTON_CLASS =
-  'h-8 w-8 px-0 text-muted-foreground hover:text-foreground';
+  'size-7 rounded-md px-0 text-muted-foreground hover:text-foreground';
+
+export const SETTINGS_RESET_BUTTON_CLASS = `${SETTINGS_ICON_BUTTON_CLASS} order-first disabled:invisible`;
 
 export const SETTINGS_CONTROL_CLUSTER_CLASS = 'w-full max-w-[24rem]';
 
@@ -49,7 +52,7 @@ export const SETTINGS_BRAND_TITLE_CLASS =
   'typography-settings-section-title text-foreground';
 
 export const SettingsBadge: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <span className="shrink-0 typography-micro px-1 rounded leading-none pb-px text-[var(--status-warning)] bg-[var(--status-warning)]/10">
+  <span className="shrink-0 typography-micro font-medium rounded-full px-2 py-0.5 text-[var(--status-warning)] bg-[var(--status-warning)]/15">
     {children}
   </span>
 );
@@ -127,7 +130,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
           {headerAction ? <div className="shrink-0">{headerAction}</div> : null}
         </div>
       ) : null}
-      <div className={cn(contentClassName)}>{children}</div>
+      <div className={cn('settings-section-content', contentClassName)}>{children}</div>
     </section>
   );
 };
@@ -248,6 +251,14 @@ export const SettingsStackedField: React.FC<SettingsStackedFieldProps> = ({
   );
 };
 
+function useRowLayout(description: React.ReactNode, info: React.ReactNode) {
+  const { fullPage } = React.useContext(SettingsLayoutContext);
+  if (fullPage && description == null && !React.isValidElement(info)) {
+    return { fullPage, description: info, info: null };
+  }
+  return { fullPage, description, info };
+}
+
 interface SettingsFieldRowProps {
   label: React.ReactNode;
   description?: React.ReactNode;
@@ -262,8 +273,8 @@ interface SettingsFieldRowProps {
 
 export const SettingsFieldRow: React.FC<SettingsFieldRowProps> = ({
   label,
-  description,
-  info,
+  description: detail,
+  info: hint,
   children,
   settingsItem,
   className,
@@ -271,31 +282,31 @@ export const SettingsFieldRow: React.FC<SettingsFieldRowProps> = ({
   labelAccessory,
   alignEnd = true,
 }) => {
-  const { fullPage } = React.useContext(SettingsLayoutContext);
+  const { fullPage, description, info } = useRowLayout(detail, hint);
   return (
     <div
       data-settings-item={settingsItem}
       className={cn(
-        'flex flex-col gap-2 py-1 @xl:flex-row @xl:items-center @xl:gap-8',
+        'settings-row flex flex-col gap-2 py-1 @xl:flex-row @xl:items-center @xl:gap-8',
         className,
       )}
     >
-      <div className="min-w-0 @xl:w-56 @xl:shrink-0">
+      <div className={cn('min-w-0', fullPage && alignEnd ? '@xl:flex-auto' : '@xl:w-56 @xl:shrink-0')}>
         <div className="flex min-w-0 items-center gap-1.5">
-          <div className={cn('min-w-0 oc-truncate', SETTINGS_FIELD_LABEL_CLASS)}>{label}</div>
+          <div className={cn('min-w-0', fullPage ? 'wrap-anywhere' : 'oc-truncate', SETTINGS_FIELD_LABEL_CLASS)}>{label}</div>
           <SettingsNewBadge items={[settingsItem]} />
           {labelAccessory}
           {info != null ? <SettingsInfoHint>{info}</SettingsInfoHint> : null}
         </div>
         {description != null ? (
-          <p className={cn(SETTINGS_HELPER_CLASS, 'mt-0.5')}>{description}</p>
+          <div className={cn(SETTINGS_DESCRIPTION_CLASS, 'mt-1')}>{description}</div>
         ) : null}
       </div>
       <div
         className={cn(
           'flex min-w-0 flex-1 items-center gap-2 @xl:w-fit @xl:flex-none',
           alignEnd && '@xl:justify-end',
-          fullPage && alignEnd && '@xl:ms-auto',
+          fullPage && alignEnd && '@xl:ms-auto @xl:max-w-[66%]',
           controlClassName,
         )}
       >
@@ -304,37 +315,6 @@ export const SettingsFieldRow: React.FC<SettingsFieldRowProps> = ({
     </div>
   );
 };
-
-export function SettingsSlider({ label, value, text, min, max, step, onChange }: {
-  label: string;
-  value: number;
-  text: string;
-  min: number;
-  max: number;
-  step: number;
-  onChange: (value: number) => void;
-}) {
-  return (
-    <>
-      <input
-        type="range"
-        min={min}
-        max={max}
-        step={step}
-        value={value}
-        aria-label={label}
-        aria-valuetext={text}
-        onChange={(event) => onChange(event.currentTarget.valueAsNumber)}
-        className="h-7 w-full min-w-0 cursor-pointer appearance-none bg-transparent
-          [&::-webkit-slider-runnable-track]:h-1 [&::-webkit-slider-runnable-track]:rounded-full [&::-webkit-slider-runnable-track]:bg-[var(--interactive-border)]
-          [&::-webkit-slider-thumb]:-mt-1 [&::-webkit-slider-thumb]:size-3 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-primary
-          [&::-moz-range-track]:h-1 [&::-moz-range-track]:rounded-full [&::-moz-range-track]:bg-[var(--interactive-border)]
-          [&::-moz-range-thumb]:size-3 [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-primary"
-      />
-      <span className="typography-meta min-w-12 shrink-0 text-end tabular-nums text-muted-foreground">{text}</span>
-    </>
-  );
-}
 
 interface SettingsInsetProps {
   children: React.ReactNode;
@@ -375,15 +355,17 @@ export const SettingsCheckboxRow: React.FC<SettingsCheckboxRowProps> = ({
   checked,
   onChange,
   label,
-  description,
+  description: detail,
   disabled = false,
   ariaLabel,
   settingsItem,
   className,
   labelAccessory,
-  info,
+  info: hint,
   footer,
 }) => {
+  const { fullPage, description, info } = useRowLayout(detail, hint);
+  const id = React.useId();
   const toggle = () => {
     if (!disabled) onChange(!checked);
   };
@@ -394,14 +376,14 @@ export const SettingsCheckboxRow: React.FC<SettingsCheckboxRowProps> = ({
     <div
       data-settings-item={footer != null ? undefined : settingsItem}
       className={cn(
-        'group flex cursor-pointer gap-2 py-0.5',
-        hasDescription ? 'items-start' : 'items-center',
+        'settings-row group flex cursor-pointer gap-2 py-0.5',
+        fullPage ? 'items-center justify-between gap-6' : hasDescription ? 'items-start' : 'items-center',
         disabled && 'cursor-not-allowed',
         className,
       )}
-      role="button"
-      tabIndex={disabled ? -1 : 0}
-      aria-pressed={checked}
+      role={fullPage ? undefined : 'button'}
+      tabIndex={fullPage ? undefined : disabled ? -1 : 0}
+      aria-pressed={fullPage ? undefined : checked}
       aria-disabled={disabled || undefined}
       onClick={toggle}
       onKeyDown={(event) => {
@@ -412,24 +394,36 @@ export const SettingsCheckboxRow: React.FC<SettingsCheckboxRowProps> = ({
         }
       }}
     >
-      <Checkbox
-        checked={checked}
-        onChange={onChange}
-        disabled={disabled}
-        ariaLabel={ariaLabel}
-        className={hasDescription ? 'mt-0.5 self-start' : undefined}
-      />
+      {!fullPage && (
+        <Checkbox
+          checked={checked}
+          onChange={onChange}
+          disabled={disabled}
+          ariaLabel={ariaLabel}
+          className={hasDescription ? 'mt-0.5 self-start' : undefined}
+        />
+      )}
       <div className="flex min-w-0 flex-col">
         <div className="flex min-w-0 items-center gap-1.5">
-          <span className={cn(SETTINGS_FIELD_LABEL_CLASS, disabled && 'opacity-60')}>{label}</span>
+          <span id={id} className={cn(SETTINGS_FIELD_LABEL_CLASS, disabled && 'opacity-60')}>{label}</span>
           <SettingsNewBadge items={[settingsItem]} />
           {labelAccessory}
           {info != null ? <SettingsInfoHint>{info}</SettingsInfoHint> : null}
         </div>
         {hasDescription ? (
-          <span className={SETTINGS_HELPER_CLASS}>{description}</span>
+          <span className={cn(SETTINGS_DESCRIPTION_CLASS, 'mt-1')}>{description}</span>
         ) : null}
       </div>
+      {fullPage && (
+        <Switch
+          checked={checked}
+          disabled={disabled}
+          onCheckedChange={onChange}
+          aria-label={ariaLabel}
+          aria-labelledby={ariaLabel ? undefined : id}
+          onClick={(event) => event.stopPropagation()}
+        />
+      )}
     </div>
   );
 
@@ -437,7 +431,7 @@ export const SettingsCheckboxRow: React.FC<SettingsCheckboxRowProps> = ({
   return (
     <div data-settings-item={settingsItem}>
       {row}
-      <div className="ps-6">{footer}</div>
+      <div className={fullPage ? undefined : 'ps-6'}>{footer}</div>
     </div>
   );
 };

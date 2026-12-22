@@ -104,7 +104,7 @@ const SignInAgainButton: React.FC<{ connection: ConnectionInfo; account: string 
   return (
     <Button
       variant="outline"
-      size="xs"
+      size="sm"
       onClick={() => { void openExternalUrl(url); }}
       aria-label={t('settings.providers.accounts.signInAria', { account })}
     >
@@ -151,8 +151,8 @@ const RenameField: React.FC<{
         aria-label={t('settings.providers.accounts.nameAria')}
         className="h-8 max-w-[18rem]"
       />
-      <Button type="submit" size="xs">{t('settings.providers.accounts.save')}</Button>
-      <Button type="button" variant="ghost" size="xs" onClick={onCancel}>
+      <Button type="submit" size="sm">{t('settings.providers.accounts.save')}</Button>
+      <Button type="button" variant="ghost" size="sm" onClick={onCancel}>
         {t('settings.providers.page.actions.cancel')}
       </Button>
     </form>
@@ -252,9 +252,8 @@ export const ProviderAccounts: React.FC<ProviderAccountsProps> = ({
                 {showInPlaceSignIn && onReauthenticate ? (
                   <Button
                     variant="outline"
-                    size="xs"
+                    size="sm"
                     disabled={busy}
-                    className="!font-normal shrink-0"
                     onClick={() => onReauthenticate(connection, renewState?.methodID)}
                     aria-label={t('settings.providers.accounts.signInAria', { account: connection.label })}
                   >
@@ -264,9 +263,8 @@ export const ProviderAccounts: React.FC<ProviderAccountsProps> = ({
                 {showCheckRenew && onRenew ? (
                   <Button
                     variant="outline"
-                    size="xs"
+                    size="sm"
                     disabled={busy}
-                    className="!font-normal shrink-0"
                     onClick={() => onRenew(connection)}
                     aria-label={t('settings.providers.accounts.checkRenewAria', { account: connection.label })}
                   >
@@ -277,9 +275,8 @@ export const ProviderAccounts: React.FC<ProviderAccountsProps> = ({
                 {canSwitch && !active && !unused ? (
                   <Button
                     variant="outline"
-                    size="xs"
+                    size="sm"
                     disabled={busy}
-                    className="!font-normal shrink-0"
                     onClick={() => onActivate(connection)}
                     aria-label={t('settings.providers.accounts.useAria', { account: connection.label })}
                   >

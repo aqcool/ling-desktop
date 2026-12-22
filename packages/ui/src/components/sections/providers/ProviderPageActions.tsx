@@ -105,15 +105,14 @@ export const ProviderPageActions: React.FC<ProviderPageActionsProps> = ({
   return (
     <div className="flex items-center gap-1">
       {onEdit ? (
-        <Button variant="outline" size="xs" className="!font-normal" onClick={onEdit}>
+        <Button variant="outline" size="sm" onClick={onEdit}>
           {t('settings.providers.page.actions.edit')}
         </Button>
       ) : null}
       {onDisable ? (
         <Button
           variant="outline"
-          size="xs"
-          className="!font-normal"
+          size="sm"
           disabled={Boolean(toggleLockReason)}
           title={toggleLockReason ?? t('settings.providers.disabled.disableHint')}
           onClick={onDisable}
@@ -124,8 +123,7 @@ export const ProviderPageActions: React.FC<ProviderPageActionsProps> = ({
       {removableFrom ? (
         <Button
           variant="outline"
-          size="xs"
-          className="!font-normal"
+          size="sm"
           title={t('settings.providers.remove.hint')}
           disabled={removing}
           onClick={() => void remove(removableFrom)}

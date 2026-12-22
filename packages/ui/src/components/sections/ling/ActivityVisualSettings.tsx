@@ -6,8 +6,9 @@ import { colors } from '@/components/activity/animation';
 import { Button } from '@/components/ui/button';
 import { useI18n } from '@/lib/i18n';
 import { defaultVisuals, palettes, rowStyles, useActivityVisuals, type Palette } from '@/stores/useActivityVisuals';
+import { SettingsAmount } from '../shared/SettingsAmount';
 import {
-  SettingsCheckboxRow, SettingsChipGroup, SettingsFieldRow, SettingsSection, SettingsSlider,
+  SettingsCheckboxRow, SettingsChipGroup, SettingsFieldRow, SettingsSection,
 } from '../shared/SettingsSection';
 
 const phases = ['thinking', 'search', 'working', 'composing', 'delegate'] as const;
@@ -21,11 +22,12 @@ function EffectAmount({ kind, value, onChange }: {
   const label = t(`activityVisuals.${kind}`);
   const glow = kind === 'glow';
   return (
-    <SettingsFieldRow label={label} controlClassName="w-full gap-3 @xl:w-52">
-      <SettingsSlider
+    <SettingsFieldRow label={label}>
+      <SettingsAmount
+        live
         label={label}
         value={value}
-        text={glow ? `${(value * 100).toFixed(0)}%` : `${value}×`}
+        unit={glow ? '%' : '×'}
         min={glow ? 0 : kind === 'speed' ? 0.25 : 0.5}
         max={glow ? 1 : 2}
         step={glow ? 0.05 : 0.25}
@@ -40,22 +42,22 @@ function PalettePicker<T extends 'sync' | 'theme' | Palette>({ value, options, o
 }) {
   const { t } = useI18n();
   const renderPalette = (id: 'sync' | 'theme' | Palette) => (
-    <>
+    <span className="inline-flex items-center gap-1.5">
       {id !== 'sync' && id !== 'theme' && (
-        <span aria-hidden className="h-2 w-5 shrink-0 rounded-full text-primary"
+        <span aria-hidden className="h-2 w-4 shrink-0 rounded-full text-primary"
           style={{ background: 'linear-gradient(90deg, ' + colors[id].join(', ') + ')' }} />
       )}
       {id === 'gemini' ? 'Gemini' : t(`activityVisuals.${id}`)}
-    </>
+    </span>
   );
   const label = t('activityVisuals.palette');
   return (
-    <SettingsFieldRow label={label} controlClassName="@xl:w-auto @xl:flex-1">
-      <SettingsChipGroup
+    <SettingsFieldRow label={label} controlClassName="@xl:max-w-[85%]">
+      <SettingsChipGroup<T>
         aria-label={label}
         value={value}
-        options={options.map((id) => ({ value: id, label: renderPalette(id) }))}
         onChange={onChange}
+        options={options.map((id) => ({ value: id, label: renderPalette(id) }))}
       />
     </SettingsFieldRow>
   );

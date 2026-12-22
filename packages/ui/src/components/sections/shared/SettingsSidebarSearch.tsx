@@ -27,7 +27,7 @@ export const SettingsSidebarSearch: React.FC<{
         }}
         placeholder={t('settings.common.sidebar.searchPlaceholder')}
         aria-label={t('settings.common.sidebar.searchPlaceholder')}
-        className="h-8 ps-7 typography-meta"
+        className="h-8 rounded-full ps-7 typography-meta"
       />
     </div>
   );

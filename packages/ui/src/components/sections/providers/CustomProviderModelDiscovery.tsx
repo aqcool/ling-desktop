@@ -58,7 +58,7 @@ export const CustomProviderModelDiscovery: React.FC<Props> = ({ models, existing
             })}
           </p>
         </div>
-        <Button type="button" variant="ghost" size="xs" disabled={selectable.length === 0} onClick={toggleAll}>
+        <Button type="button" variant="ghost" size="sm" disabled={selectable.length === 0} onClick={toggleAll}>
           {allVisibleSelected
             ? t('settings.providers.page.custom.discovery.deselectAll')
             : t('settings.providers.page.custom.discovery.selectAll')}
@@ -84,7 +84,7 @@ export const CustomProviderModelDiscovery: React.FC<Props> = ({ models, existing
             }}
             placeholder={t('settings.agents.modelSelector.searchPlaceholder')}
             aria-label={t('settings.agents.modelSelector.searchPlaceholder')}
-            className="h-8 rounded-md ps-8"
+            className="h-8 rounded-full ps-8"
           />
         </div>
       ) : null}
@@ -133,14 +133,13 @@ export const CustomProviderModelDiscovery: React.FC<Props> = ({ models, existing
       <div className="flex flex-wrap items-center gap-2 pt-1">
         <Button
           type="button"
-          size="xs"
-          className="!font-normal"
+          size="sm"
           disabled={selected.size === 0}
           onClick={() => onAdd(models.filter((model) => selected.has(model.id)))}
         >
           {t('settings.providers.page.custom.discovery.importSelected', { count: selected.size })}
         </Button>
-        <Button type="button" variant="ghost" size="xs" className="!font-normal" onClick={onCancel}>
+        <Button type="button" variant="ghost" size="sm" onClick={onCancel}>
           {t('settings.providers.page.custom.discovery.cancel')}
         </Button>
       </div>

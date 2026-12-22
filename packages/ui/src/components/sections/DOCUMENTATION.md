@@ -1143,10 +1143,10 @@ Project colours are six-digit hex from the same presets as agents
 theme key; `resolveProjectColor` in `lib/projectMeta.ts` still paints those,
 and the colour field shows them as a selected swatch until the user picks again.
 
-## Appearance: color mode and theme list
+## Appearance: color mode and theme palettes
 
 `ling/ThemeAppearancePicker.tsx` owns the color mode cards and the
-theme list; `ling/ThemeSchematic.tsx` draws the app on the cards.
+two theme rows. `ling/ThemeSchematic.tsx` draws the app on the cards.
 
 - The schematic paints each part with the token the real component uses, with
   `cssGenerator`'s fallback chain and the opacity the component puts on top
@@ -1158,25 +1158,17 @@ theme list; `ling/ThemeSchematic.tsx` draws the app on the cards.
   show themes that are not active.
 - The drawing follows the device: the phone layout under `isMobile`, the
   desktop layout elsewhere.
-- Hovering a theme previews it on the cards and applies nothing. Touch has no
-  hover, so a tap selects at once.
-- The list keeps the chosen theme in view when it opens, when the tab changes
-  and when its column count changes; a scroll that reaches its end goes on to
-  the page.
-- Imported themes show their delete action in the list at rest, so it is
-  clear which themes are imported.
-
-### Why one variant at a time and not both swatches per row
-
-Each row once held a light and a dark swatch with four status dots each; at
-thirty themes the list became a wall of dots. A Light / Dark switch shows one
-column of choices, the cards above carry the preview, and each row needs only
-the theme's canvas and accent.
-
-### Why the list scrolls on its own
-
-Imported themes add up quickly (the catalog, a themes folder). Without a cap
-the page below the list moves further down with every import.
+- Light and dark preferences stay independent. Both rows show six themes,
+  including the selected one. More themes expands a searchable, scrollable
+  grid for one row. Settings search can open either grid directly.
+- Clicking a swatch or pressing Enter or Space updates its mode card and
+  the matching half of the system card. The window follows the active mode.
+  Hover and focus leave the colors unchanged.
+- Each theme has a context menu for copying and exporting. Imported themes
+  also offer editing and deletion. `ThemePaletteDialog` previews changes
+  locally. A copy gets a new ID, as does an edit to a locked theme. Saving an
+  edit requires the installed revision captured when the dialog opened.
+  Images and fonts travel with the theme in the same package.
 
 ## About: the Android app's own update
 

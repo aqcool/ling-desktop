@@ -84,7 +84,7 @@ export const FileTreeSearchField: React.FC<{
         value={searchQuery}
         onChange={(event) => onSearchQueryChange(event.target.value)}
         placeholder={t(contentSearchActive ? 'sidebarFilesTree.search.contentsPlaceholder' : 'sidebarFilesTree.search.placeholder')}
-        className={cn('ps-7', contentSearchActive ? 'pe-14' : searchQuery.trim().length > 0 ? 'pe-7' : 'pe-2')}
+        className={cn('rounded-full ps-7', contentSearchActive ? 'pe-14' : searchQuery.trim().length > 0 ? 'pe-7' : 'pe-2')}
       />
       {contentSearchActive ? (
         <Tooltip>

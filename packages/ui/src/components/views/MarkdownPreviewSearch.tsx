@@ -205,7 +205,7 @@ export const MarkdownPreviewSearch: React.FC<MarkdownPreviewSearchProps> = ({
   }
 
   return (
-    <div className={cn('absolute inset-e-3 top-3 z-10 flex items-center gap-1 rounded-lg border border-edge bg-[var(--surface-elevated)] px-1.5 py-1 shadow-lg', className)}>
+    <div className={cn('absolute inset-e-3 top-3 z-10 flex items-center gap-1 rounded-xl border border-edge bg-[var(--surface-elevated)] px-1.5 py-1 shadow-md', className)}>
       <Icon name="search" className="ms-0.5 size-3.5 text-muted-foreground" />
       <Input
         ref={inputRef}
@@ -217,7 +217,7 @@ export const MarkdownPreviewSearch: React.FC<MarkdownPreviewSearchProps> = ({
         onKeyDown={handleKeyDown}
         placeholder={t('filesView.preview.find.placeholder')}
         aria-label={t('filesView.preview.find.placeholder')}
-        className="h-7 w-40 rounded-md px-2 py-0 text-sm md:w-56"
+        className="h-7 w-40 rounded-full px-2.5 py-0 typography-meta md:w-56"
       />
       <span
         className="min-w-12 px-1 text-center typography-micro text-muted-foreground tabular-nums"

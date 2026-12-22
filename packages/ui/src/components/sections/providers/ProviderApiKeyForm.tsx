@@ -87,8 +87,7 @@ export const ProviderApiKeyForm: React.FC<ProviderApiKeyFormProps> = ({
         />
         <div className="flex shrink-0 items-center gap-1.5">
           <Button
-            size="xs"
-            className="!font-normal"
+            size="sm"
             onClick={() => void save()}
             disabled={saving}
           >

@@ -27,7 +27,7 @@ export const SnippetAliasesField: React.FC<SnippetAliasesFieldProps> = ({ aliase
   return (
     <div
       className={cn(
-        'oc-surface-elevated oc-raised oc-field flex min-h-8 w-full flex-wrap items-center gap-1 rounded-md bg-[var(--surface-elevated)] px-1.5 py-1',
+        'oc-surface-elevated oc-raised oc-field flex min-h-8 w-full flex-wrap items-center gap-1 rounded-lg bg-[var(--surface-elevated)] px-1.5 py-1',
         className,
       )}
       onPointerDown={(event) => {

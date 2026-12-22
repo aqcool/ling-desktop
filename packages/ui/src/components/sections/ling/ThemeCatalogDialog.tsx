@@ -188,7 +188,7 @@ export function ThemeCatalogDialog({ pickFile, fileBusy, onClose }: { pickFile: 
         value={query}
         maxLength={160}
         onChange={(event) => setQuery(event.target.value)}
-        className="ps-7"
+        className="rounded-full ps-7"
       />
     </div>
   ) : null;

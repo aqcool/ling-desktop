@@ -206,11 +206,12 @@ function resolveColors(variantName: 'light' | 'dark', c: Colors): Theme['colors'
   };
 }
 
+export const parseThemeDefinition = definition.parse;
 export const themeSchema = definition.transform(resolveTheme);
 export const requireTheme = themeSchema.parse;
 export const themeListSchema = z.array(themeSchema.nullable().catch(null)).transform((themes) => themes.filter((theme): theme is Theme => theme !== null));
 
-export function compactTheme(value: ThemeDefinition): ThemeDefinition {
+export function compactTheme(value: ThemeDefinition | Theme): z.output<typeof definition> {
   const source = definition.parse(value);
   const c = source.colors;
   const defaults = requireTheme({ metadata: source.metadata, colors: {

@@ -1,0 +1,36 @@
+@layer utilities {
+  .settings-workspace {
+    --text-ui-label: 0.875rem;
+    --text-meta: 0.8125rem;
+  }
+
+  .settings-page .typography-settings-page-title {
+    font-weight: 500;
+  }
+
+  .settings-page .typography-settings-section-title {
+    font-size: 0.9375rem;
+    line-height: 1.4;
+  }
+
+  .settings-page .typography-settings-field-label,
+  .settings-page [data-slot="select-trigger"] {
+    font-weight: max(500, var(--ui-regular-font-weight));
+    line-height: 1.4;
+  }
+
+  .settings-page .settings-row {
+    margin-block: 0;
+    padding-block: 0.75rem;
+    min-height: 3.25rem;
+    border-block-start: 1px solid var(--interactive-border);
+  }
+
+  .settings-page .settings-section-content:has(> .settings-row) {
+    row-gap: 0;
+  }
+
+  .settings-page .settings-row [data-slot="select-trigger"] {
+    padding-inline: 0.75rem;
+  }
+}

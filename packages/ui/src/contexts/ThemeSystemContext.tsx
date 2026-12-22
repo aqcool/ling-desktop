@@ -671,7 +671,7 @@ export function ThemeSystemProvider({ children, defaultThemeId }: ThemeSystemPro
     [availableThemes],
   );
 
-  const importTheme = useCallback(async (source: ThemeDefinition | ThemePackageSource, { activate = true }: { activate?: boolean } = {}): Promise<Theme> => {
+  const importTheme = useCallback(async (source: ThemeDefinition | ThemePackageSource, { activate = true }: { activate?: boolean | 'preference' } = {}): Promise<Theme> => {
     if (isVSCode) throw new ThemeImportError('unsupported');
     const runtimeKey = getRuntimeKey();
     const initialPreferences = preferences;
@@ -704,7 +704,7 @@ export function ThemeSystemProvider({ children, defaultThemeId }: ThemeSystemPro
       pendingSettingsThemeRef.current = null;
       return {
         ...current,
-        themeMode: theme.metadata.variant,
+        themeMode: activate === 'preference' ? current.themeMode : theme.metadata.variant,
         ...(theme.metadata.variant === 'dark' ? { darkThemeId: theme.metadata.id } : { lightThemeId: theme.metadata.id }),
       };
     });

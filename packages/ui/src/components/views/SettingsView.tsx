@@ -763,7 +763,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onClose, forceMobile
               ? 'h-8 gap-2 rounded-full border border-edge ps-3 pe-2 focus-within:border-ring'
               : isMobile
                 ? 'h-9 gap-2 border-b border-edge-muted px-2.5'
-                : 'oc-surface-elevated oc-raised oc-field h-7 gap-1.5 rounded-md bg-[var(--surface-elevated)] ps-2 pe-1',
+                : 'oc-surface-elevated oc-raised oc-field h-7 gap-1.5 rounded-full bg-[var(--surface-elevated)] ps-2 pe-1',
           )}
           >
             <Icon name="search" className="size-3.5 shrink-0" />
@@ -878,7 +878,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onClose, forceMobile
                               ? <McpIcon className="h-[18px] w-[18px] shrink-0 sm:h-4 sm:w-4" />
                               : <Icon name={iconName!} className="h-[18px] w-[18px] shrink-0 sm:h-4 sm:w-4" />}
                             <span className="flex items-center gap-1.5 whitespace-nowrap overflow-hidden transition-opacity duration-150 opacity-100">
-                              <span className="typography-ui-label font-normal truncate">{getPageTitle(page.slug)}</span>
+                              <span className={cn('typography-ui-label truncate', selected ? 'font-medium' : 'font-normal')}>{getPageTitle(page.slug)}</span>
                               {page.slug === 'tunnel' && (
                                 <SettingsBadge>{t('settings.view.badge.beta')}</SettingsBadge>
                               )}
@@ -974,7 +974,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onClose, forceMobile
     <SettingsAvailabilityProvider value={searchAvailabilityCtx}>
     <SettingsTargetSelectionProvider>
     {snippetDialog}
-    <div ref={containerRef} data-settings-view="true" className={cn('relative flex h-full min-h-0 flex-col overflow-hidden', !fullPage && 'bg-background')}>
+    <div ref={containerRef} data-settings-view="true" className={cn('relative flex h-full min-h-0 flex-col overflow-hidden', fullPage ? 'settings-workspace' : 'bg-background')}>
       {fullPage && isDesktopApp && (
         <div dir="ltr" className={cn('app-region-drag absolute inset-x-0 top-0 z-30 flex h-[var(--oc-header-height)] items-center', side === 'right' && 'justify-end')}>
           <WindowsWindowControls visible={usesFramelessChrome} position={side} />
@@ -1058,7 +1058,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onClose, forceMobile
 
             <div className={cn(
               'min-w-0 flex-1 overflow-hidden bg-background',
-              fullPage && 'oc-workspace-panel m-[3px] border border-edge-muted shadow-sm',
+              fullPage && 'oc-workspace-panel m-[3px] border border-edge-muted',
               fullPage && isDesktopApp && 'pt-[var(--oc-header-height,2.75rem)]',
             )}>
               {withMachineTarget(renderDesktopContent())}

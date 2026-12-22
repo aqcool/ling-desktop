@@ -353,8 +353,7 @@ export const ProviderOAuthMethods: React.FC<ProviderOAuthMethodsProps> = ({
             />
             <Button
               variant="outline"
-              size="xs"
-              className="!font-normal shrink-0"
+              size="sm"
               onClick={() => void copy(
                 userCode,
                 'settings.providers.page.toast.deviceCodeCopied',
@@ -377,16 +376,14 @@ export const ProviderOAuthMethods: React.FC<ProviderOAuthMethodsProps> = ({
             <div className="flex gap-1 shrink-0">
               {!attempt.machineOnly && <Button
                 variant="outline"
-                size="xs"
-                className="!font-normal"
+                size="sm"
                 onClick={() => void openExternalUrl(attempt.url)}
               >
                 {t('settings.providers.page.actions.open')}
               </Button>}
               <Button
                 variant="outline"
-                size="xs"
-                className="!font-normal"
+                size="sm"
                 onClick={() => void copy(
                   attempt.url,
                   'settings.providers.page.toast.oauthLinkCopied',
@@ -414,8 +411,7 @@ export const ProviderOAuthMethods: React.FC<ProviderOAuthMethodsProps> = ({
                 {showMethodLabels ? <div className="typography-ui-label text-foreground">{method.label}</div> : null}
                 <Button
                   variant="outline"
-                  size="xs"
-                  className="!font-normal shrink-0"
+                  size="sm"
                   onClick={() => beginConnect(method)}
                   disabled={busy}
                 >
@@ -435,10 +431,10 @@ export const ProviderOAuthMethods: React.FC<ProviderOAuthMethodsProps> = ({
                   <p dir="auto" className="typography-meta text-[var(--status-error)]">{flow.error}</p>
                 )}
                 <div className="flex items-center gap-2">
-                  <Button size="xs" className="!font-normal" onClick={() => submitFields(method)}>
+                  <Button size="sm" onClick={() => submitFields(method)}>
                     {t('settings.providers.page.actions.continue')}
                   </Button>
-                  <Button variant="ghost" size="xs" className="!font-normal" onClick={cancel}>
+                  <Button variant="ghost" size="sm" onClick={cancel}>
                     {t('settings.providers.page.actions.cancel')}
                   </Button>
                 </div>
@@ -462,7 +458,7 @@ export const ProviderOAuthMethods: React.FC<ProviderOAuthMethodsProps> = ({
                     <Spinner className="h-3.5 w-3.5" />
                     {t('settings.providers.page.auth.oauth.waiting')}
                   </p>
-                  <Button variant="ghost" size="xs" className="!font-normal shrink-0" onClick={cancel}>
+                  <Button variant="ghost" size="sm" onClick={cancel}>
                     {t('settings.providers.page.actions.cancel')}
                   </Button>
                 </div>
@@ -487,8 +483,7 @@ export const ProviderOAuthMethods: React.FC<ProviderOAuthMethodsProps> = ({
                         disabled={redirectSubmit.submitting}
                       />
                       <Button
-                        size="xs"
-                        className="!font-normal shrink-0"
+                        size="sm"
                         onClick={() => void submitRedirect()}
                         disabled={redirectSubmit.submitting || redirectInput.trim().length === 0}
                       >
@@ -518,8 +513,7 @@ export const ProviderOAuthMethods: React.FC<ProviderOAuthMethodsProps> = ({
                     disabled={flow.submitting}
                   />
                   <Button
-                    size="xs"
-                    className="!font-normal shrink-0"
+                    size="sm"
                     onClick={() => void submitCode()}
                     disabled={flow.submitting || codeInput.trim().length === 0}
                   >
@@ -529,8 +523,7 @@ export const ProviderOAuthMethods: React.FC<ProviderOAuthMethodsProps> = ({
                   </Button>
                   <Button
                     variant="ghost"
-                    size="xs"
-                    className="!font-normal shrink-0"
+                    size="sm"
                     onClick={cancel}
                     disabled={flow.submitting}
                   >
@@ -547,8 +540,7 @@ export const ProviderOAuthMethods: React.FC<ProviderOAuthMethodsProps> = ({
                   <div className="flex items-center gap-2">
                     <Button
                       variant="outline"
-                      size="xs"
-                      className="!font-normal"
+                      size="sm"
                       onClick={() => beginConnect(method)}
                     >
                       {t('settings.providers.page.actions.tryAgain')}
@@ -556,8 +548,7 @@ export const ProviderOAuthMethods: React.FC<ProviderOAuthMethodsProps> = ({
                     {onCancel ? (
                       <Button
                         variant="ghost"
-                        size="xs"
-                        className="!font-normal"
+                        size="sm"
                         onClick={cancel}
                       >
                         {t('settings.providers.page.actions.cancel')}

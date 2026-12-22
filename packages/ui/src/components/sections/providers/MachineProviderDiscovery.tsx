@@ -50,7 +50,7 @@ export function MachineProviderDiscovery({ providerId, directory }: { providerId
       <label className="block">{t('settings.providers.page.custom.field.apiKey.label')}
         <Input type="password" autoComplete="off" value={key} disabled={busy} onChange={(event) => setKey(event.target.value)} />
       </label>
-      <Button type="submit" size="xs" variant="outline" disabled={busy || !url.trim()}>
+      <Button type="submit" size="sm" variant="outline" disabled={busy || !url.trim()}>
         {t(busy ? 'settings.providers.page.custom.discovery.fetching' : 'settings.providers.page.custom.discovery.fetch')}
       </Button>
     </form>

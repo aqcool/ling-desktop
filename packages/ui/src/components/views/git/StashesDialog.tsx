@@ -173,7 +173,7 @@ export const StashesDialog: React.FC<StashesDialogProps> = ({
 
         <div className="relative">
           <Icon name="search" className="absolute inset-s-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-          <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t('gitView.stashes.searchPlaceholder')} className="ps-8" />
+          <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t('gitView.stashes.searchPlaceholder')} className="rounded-full ps-8" />
         </div>
 
         {hashActionsReason && stashes.length > 0 ? (

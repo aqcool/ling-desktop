@@ -296,7 +296,7 @@ export const TimePill: React.FC<TimePillProps> = ({
   return (
     <div
       className={cn(
-        'oc-surface-elevated oc-raised oc-field inline-flex h-7 w-fit items-center gap-1 rounded-md bg-surface-elevated',
+        'oc-surface-elevated oc-raised oc-field inline-flex h-7 w-fit items-center gap-1 rounded-lg bg-surface-elevated',
         use24Hour ? 'px-2' : 'ps-2 pe-1',
       )}
     >

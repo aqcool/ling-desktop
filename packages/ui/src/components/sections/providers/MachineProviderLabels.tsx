@@ -112,7 +112,7 @@ export function MachineProviderLabels({ directory, providerId, onSaved, onCancel
                 setDraft({ ...draft, limits: { ...draft.limits, [id]: { ...saved, [field]: event.target.value === '' ? undefined : event.target.valueAsNumber } } });
               }} /></SettingsStackedField>;
           })}
-          {removable && <Button type="button" size="xs" variant="ghost" disabled={busy || (!removed.has(id) && enabledCount <= 1)}
+          {removable && <Button type="button" size="sm" variant="ghost" disabled={busy || (!removed.has(id) && enabledCount <= 1)}
             onClick={() => setRemoved((previous) => {
               const next = new Set(previous);
               if (next.has(id)) next.delete(id); else next.add(id);
@@ -132,14 +132,14 @@ export function MachineProviderLabels({ directory, providerId, onSaved, onCancel
               }} />
             </SettingsStackedField>;
           })}
-          <Button type="button" size="xs" variant="ghost" disabled={busy} onClick={() => setAdded(added.filter((row) => row.row !== item.row))}>{t('settings.providers.page.custom.models.remove')}</Button>
+          <Button type="button" size="sm" variant="ghost" disabled={busy} onClick={() => setAdded(added.filter((row) => row.row !== item.row))}>{t('settings.providers.page.custom.models.remove')}</Button>
         </div>)}
-        <Button type="button" size="xs" variant="outline" disabled={busy} onClick={() => setAdded([...added, { row: generateUuid(), id: '', name: '' }])}>{t('settings.providers.page.custom.models.add')}</Button>
+        <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => setAdded([...added, { row: generateUuid(), id: '', name: '' }])}>{t('settings.providers.page.custom.models.add')}</Button>
       </>}
       {failed && <p role="alert">{t(draft ? 'settings.providers.page.toast.customProviderSaveFailed' : 'settings.providers.page.toast.providerSourcesLoadFailed')}</p>}
       <div className="flex gap-2">
-        <Button type="submit" disabled={!draft || draft.writable === false || busy || (removed.size > 0 && enabledCount === 0)} size="xs">{t('settings.providers.page.custom.actions.save')}</Button>
-        <Button type="button" disabled={busy} variant="outline" size="xs" onClick={onCancel}>{t('settings.common.actions.cancel')}</Button>
+        <Button type="submit" disabled={!draft || draft.writable === false || busy || (removed.size > 0 && enabledCount === 0)} size="sm">{t('settings.providers.page.custom.actions.save')}</Button>
+        <Button type="button" disabled={busy} variant="outline" size="sm" onClick={onCancel}>{t('settings.common.actions.cancel')}</Button>
       </div>
     </form>
   </SettingsSection>;

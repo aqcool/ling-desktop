@@ -240,7 +240,7 @@ export const ChatSearchBar: React.FC<{
   return (
     <div
       role="search"
-      className="pointer-events-auto flex items-center gap-1 rounded-lg border border-border bg-[var(--surface-elevated)] py-1 ps-2.5 pe-1 shadow-md"
+      className="pointer-events-auto flex items-center gap-1 rounded-full border border-border bg-[var(--surface-elevated)] py-1 ps-2.5 pe-1 shadow-md"
     >
       <Icon name="search" className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
       <input

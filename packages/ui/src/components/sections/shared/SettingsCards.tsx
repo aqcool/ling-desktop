@@ -31,13 +31,13 @@ const TONE_CLASS = {
 } satisfies Record<SettingsCardTone, string>;
 
 export const SettingsCardPill: React.FC<{ tone: SettingsCardTone; children: React.ReactNode }> = ({ tone, children }) => (
-  <span className={cn('max-w-40 shrink-0 truncate rounded-full px-2 py-0.5 text-[0.625rem] font-medium', TONE_CLASS[tone])}>
+  <span className={cn('max-w-40 shrink-0 truncate typography-micro font-medium rounded-full px-2 py-0.5', TONE_CLASS[tone])}>
     {children}
   </span>
 );
 
 export const SettingsCardChip: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <span className="oc-tile-inset shrink-0 rounded-full px-2 py-px text-[0.625rem] font-medium">
+  <span className="oc-tile-inset shrink-0 typography-micro font-medium rounded-full px-2 py-0.5">
     {children}
   </span>
 );
@@ -76,7 +76,7 @@ export const SettingsCard: React.FC<SettingsCardProps> = ({ icon, title, subtitl
   const body = (
     <>
       <div className="flex items-start justify-between gap-2">
-        <span className={cn('oc-tile-inset flex size-10 shrink-0 items-center justify-center rounded-[10px]', muted && 'opacity-60')}>
+        <span className={cn('oc-tile-inset flex size-10 shrink-0 items-center justify-center rounded-lg', muted && 'opacity-60')}>
           {icon}
         </span>
         {badges ? <span className="flex min-w-0 flex-wrap justify-end gap-1">{badges}</span> : null}
@@ -186,7 +186,7 @@ export const SettingsAddCard: React.FC<{
       'oc-tile-hover items-center justify-center gap-2 text-center border border-dashed border-[color-mix(in_srgb,var(--foreground)_14%,transparent)] text-muted-foreground hover:text-foreground',
     )}
   >
-    <span className="oc-tile-inset flex size-10 items-center justify-center rounded-[10px]">
+    <span className="oc-tile-inset flex size-10 items-center justify-center rounded-lg">
       <Icon name="add" className="size-5" />
     </span>
     <span className="typography-ui-label font-medium">{label}</span>
@@ -213,7 +213,7 @@ export const SettingsCardSearch: React.FC<{
       placeholder={placeholder}
       aria-label={placeholder}
       inputSize={compact ? 'compact' : 'default'}
-      className="ps-7"
+      className="rounded-full ps-7"
     />
   </div>
 );

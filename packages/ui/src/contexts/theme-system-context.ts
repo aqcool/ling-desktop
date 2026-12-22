@@ -11,7 +11,7 @@ export interface ThemeContextValue {
   setTheme: (themeId: string) => void;
   customThemesLoading: boolean;
   reloadCustomThemes: () => Promise<void>;
-  importTheme: (source: ThemeDefinition | ThemePackageSource, options?: { activate?: boolean }) => Promise<Theme>;
+  importTheme: (source: ThemeDefinition | ThemePackageSource, options?: { activate?: boolean | 'preference' }) => Promise<Theme>;
   deleteImportedTheme: (themeId: string) => Promise<void>;
   isSystemPreference: boolean;
   setSystemPreference: (use: boolean) => void;

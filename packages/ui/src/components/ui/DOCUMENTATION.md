@@ -6,6 +6,8 @@ This folder owns runtime-independent controls and their Base UI integration, inc
 
 ## Invariants
 
+- Use theme-scaled corners by role. Use `rounded-md` for icons, menu items and segments, `rounded-lg` for buttons, fields and segment tracks, `rounded-xl` for cards and menus, and `oc-window-corners` for dialogs. Search fields, switches and status pills use `rounded-full`.
+
 - A root dropdown opened by keyboard or controlled state stays open when the pointer leaves its popup. Hover dismissal applies only to a dropdown opened by trigger hover.
 - Escape, outside presses, item selection, and window blur retain their normal dismissal behavior. Submenu hover behavior stays with Base UI.
 - An open dropdown whose content changes (a filtered picker list, items that arrive late) eases into its new height (`useHeightMorph` in `DropdownMenuContent`); the edge facing the trigger stays where it was in every painted frame.

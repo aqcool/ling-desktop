@@ -35,7 +35,7 @@ export const Checkbox = React.memo<CheckboxProps>(function Checkbox({
         indeterminate={indeterminate}
         aria-label={ariaLabel}
         className={cn(
-          'group/checkbox relative flex shrink-0 self-center items-center justify-center rounded-[4px] border outline-none',
+          'group/checkbox relative flex shrink-0 self-center items-center justify-center rounded-xs border outline-none',
           boxSize,
           '[--choice-border:color-mix(in_srgb,var(--foreground)_40%,var(--interactive-border))]',
           'transition-[background-color,border-color,box-shadow] duration-200 ease-out',

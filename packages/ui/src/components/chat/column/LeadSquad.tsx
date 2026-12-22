@@ -110,9 +110,9 @@ export function LeadSquad(props: Props) {
   const { t } = useI18n();
   const [expanded, setExpanded] = React.useState(false);
   const { squad, status } = props;
-  return <section className="oc-tile rounded-[0.65rem]" data-lead-squad={squad.squadId}>
+  return <section className="oc-tile rounded-xl" data-lead-squad={squad.squadId}>
     <button type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}
-      className="oc-tile-hover block w-full space-y-1.5 rounded-[0.65rem] px-4 py-3 text-start">
+      className="oc-tile-hover block w-full space-y-1.5 rounded-xl px-4 py-3 text-start">
       <span className="flex items-center gap-2 typography-micro text-muted-foreground">
         {t('lead.squad')} · {status(squad.state)}
         <Icon name={expanded ? 'arrow-down-s' : 'arrow-right-s'} className="ms-auto size-4 shrink-0" />

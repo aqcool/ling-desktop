@@ -2,7 +2,7 @@ import { cva } from 'class-variance-authority';
 
 export const dropdownTriggerVariants = cva(
   [
-    'oc-surface-elevated oc-raised flex items-center justify-between gap-1.5 rounded-md bg-[var(--surface-background)] dark:bg-surface-elevated',
+    'oc-surface-elevated oc-raised shadow-[inset_0_0_0_1px_var(--oc-raised-edge)] flex items-center justify-between gap-1.5 rounded-lg bg-[var(--surface-background)] dark:bg-surface-elevated',
     'aria-invalid:[--oc-raised-edge:var(--status-error)]',
     'typography-ui-label whitespace-nowrap outline-none text-start',
     'hover:[background-image:linear-gradient(var(--interactive-hover),var(--interactive-hover))] data-[popup-open]:[background-image:linear-gradient(var(--interactive-active),var(--interactive-active))]',

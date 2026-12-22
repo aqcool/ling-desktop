@@ -4,7 +4,7 @@ export type ThemeVariant = 'light' | 'dark';
 
 export const useThemeVariantTabStore = create<{
   variant: ThemeVariant | null;
-  setVariant: (variant: ThemeVariant) => void;
+  setVariant: (variant: ThemeVariant | null) => void;
 }>((set) => ({
   variant: null,
   setVariant: (variant) => set({ variant }),

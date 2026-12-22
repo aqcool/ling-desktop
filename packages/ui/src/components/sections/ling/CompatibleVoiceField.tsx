@@ -17,7 +17,7 @@ import type { I18nKey } from '@/lib/i18n';
 import { useConfigStore } from '@/stores/useConfigStore';
 import { cn } from '@/lib/utils';
 
-export const VOICE_TEXT_INPUT_CLASS = 'oc-surface-elevated oc-raised oc-field w-full min-w-0 h-8 rounded-md bg-surface-elevated px-3 typography-ui-label text-foreground placeholder:text-muted-foreground focus:outline-none';
+export const VOICE_TEXT_INPUT_CLASS = 'oc-surface-elevated oc-raised oc-field w-full min-w-0 h-8 rounded-lg bg-surface-elevated px-3 typography-ui-label text-foreground placeholder:text-muted-foreground focus:outline-none';
 
 const CUSTOM_VOICE_ITEM = 'custom';
 const VOICE_ITEM_PREFIX = 'voice:';

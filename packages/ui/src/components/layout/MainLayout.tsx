@@ -208,7 +208,7 @@ export const MainLayout: React.FC = () => {
                 >
                     <TitlebarLeftControls />
                     <LeftSidebar isMobile={isMobile} />
-                    <div className="oc-workspace-panel relative m-[3px] flex min-w-0 flex-1 flex-col overflow-clip bg-background shadow-md" data-page-scroll-lock="true"
+                    <div className="oc-workspace-panel relative m-[3px] flex min-w-0 flex-1 flex-col overflow-clip bg-background ring-[0.5px] ring-[color:var(--oc-elevation-ring)]" data-page-scroll-lock="true"
                         data-end-controls={controlsAtEnd || undefined} data-resource-shell="" data-detached={contextPanelDetached || undefined}>
                         <div className="absolute inset-e-0 top-0 z-30 flex h-[var(--oc-header-height)] items-center">
                             <div className={cn('flex justify-center gap-1 pe-1', contextPanelDetached ? 'w-18' : 'w-10')}><ResourcePanelToggle /></div>

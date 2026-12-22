@@ -314,7 +314,7 @@ export const DesktopAppSettings: React.FC = () => {
       }}
       disabled={isSavingLaunchAtLogin}
       label={t('settings.ling.desktopNetwork.field.launchAtLogin')}
-      info={t(loginStartsOnlyServer ? 'settings.ling.desktopNetwork.field.launchAtLoginServerDescription' : 'settings.ling.desktopNetwork.field.launchAtLoginDescription')}
+      description={t(loginStartsOnlyServer ? 'settings.ling.desktopNetwork.field.launchAtLoginServerDescription' : 'settings.ling.desktopNetwork.field.launchAtLoginDescription')}
       ariaLabel={t('settings.ling.desktopNetwork.field.launchAtLoginAria')}
     />
   ) : null;
@@ -346,7 +346,7 @@ export const DesktopAppSettings: React.FC = () => {
             <SettingsFieldRow
               settingsItem="sessions.desktop-keep-awake"
               label={t('settings.ling.desktopNetwork.field.keepAwake')}
-              info={t('settings.ling.desktopNetwork.field.keepAwakeDescription')}
+              description={t('settings.ling.desktopNetwork.field.keepAwakeDescription')}
             >
               <Select<DesktopKeepAwakeMode>
                 value={keepAwakeMode}
@@ -390,7 +390,7 @@ export const DesktopAppSettings: React.FC = () => {
                   }}
                   disabled={isSavingMinimizeToTray}
                   label={t('settings.ling.desktopNetwork.field.minimizeToTray')}
-                  info={t('settings.ling.desktopNetwork.field.minimizeToTrayDescription')}
+                  description={t('settings.ling.desktopNetwork.field.minimizeToTrayDescription')}
                   ariaLabel={t('settings.ling.desktopNetwork.field.minimizeToTrayAria')}
                 />
               ) : null}
@@ -401,7 +401,7 @@ export const DesktopAppSettings: React.FC = () => {
                   checked={dockBadgeEnabled}
                   onChange={setDockBadgeEnabled}
                   label={t('settings.ling.visual.field.dockBadge')}
-                  info={t('settings.ling.visual.field.dockBadgeHint')}
+                  description={t('settings.ling.visual.field.dockBadgeHint')}
                   ariaLabel={t('settings.ling.visual.field.dockBadge')}
                 />
               ) : null}
@@ -413,7 +413,7 @@ export const DesktopAppSettings: React.FC = () => {
                   onChange={setDraftMacMenuBarEnabled}
                   disabled={isLoading || isSaving}
                   label={t('settings.ling.desktopNetwork.field.macMenuBar')}
-                  info={t('settings.ling.desktopNetwork.field.macMenuBarDescription')}
+                  description={t('settings.ling.desktopNetwork.field.macMenuBarDescription')}
                   ariaLabel={t('settings.ling.desktopNetwork.field.macMenuBarAria')}
                   footer={isSaving || draftMacMenuBarEnabled !== savedMacMenuBarEnabled ? restartPending : undefined}
                 />
@@ -426,7 +426,7 @@ export const DesktopAppSettings: React.FC = () => {
                   onChange={setDraftLinuxNativeFrame}
                   disabled={isLoading || isSaving}
                   label={t('settings.ling.desktopNetwork.field.linuxNativeFrame')}
-                  info={t('settings.ling.desktopNetwork.field.linuxNativeFrameDescription')}
+                  description={t('settings.ling.desktopNetwork.field.linuxNativeFrameDescription')}
                   ariaLabel={t('settings.ling.desktopNetwork.field.linuxNativeFrame')}
                   footer={isSaving || draftLinuxNativeFrame !== savedLinuxNativeFrame ? restartPending : undefined}
                 />

@@ -771,8 +771,7 @@ export const ProvidersPage: React.FC = () => {
           <div className="flex items-center gap-1">
             <Button
               variant="outline"
-              size="xs"
-              className="!font-normal"
+              size="sm"
               onClick={() => {
                 const allIds = providerModels
                   .map((model) => (typeof model?.id === 'string' ? model.id : ''))
@@ -785,8 +784,7 @@ export const ProvidersPage: React.FC = () => {
             </Button>
             <Button
               variant="outline"
-              size="xs"
-              className="!font-normal"
+              size="sm"
               onClick={() => void visibility.set(selectedProvider.id, [], 'replace')}
               disabled={visibility.saving}
             >

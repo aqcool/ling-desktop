@@ -387,7 +387,7 @@ export function PromptNavigatorRail({
                                 placeholder={t('chat.promptNavigator.searchPlaceholder')}
                                 onChange={(event) => handleSearchChange(event.target.value)}
                                 onKeyDown={handleSearchKeyDown}
-                                className="ps-8"
+                                className="rounded-full ps-8"
                             />
                         </div>
                     ) : null}

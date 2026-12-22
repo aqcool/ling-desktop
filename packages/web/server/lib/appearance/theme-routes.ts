@@ -100,6 +100,7 @@ export const registerThemeRoutes = (app: Application, themes: ThemeRoutesRuntime
         res.status(404).json({ error: 'not-found' });
         return;
       }
+      if (pack.revision) res.setHeader('X-Theme-Revision', pack.revision);
       res.setHeader('Content-Type', 'application/zip');
       res.setHeader('Content-Disposition', `attachment; filename="${pack.fileName}"`);
       res.setHeader('X-Content-Type-Options', 'nosniff');

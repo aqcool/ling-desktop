@@ -158,7 +158,7 @@ export const createThemePackages = <Listed extends ListedTheme>({ fsPromises, pa
     return { id, name: normalized.metadata.name, theme: JSON.parse(contents), contents, assets, digest };
   };
 
-  const destinationOf = async (id: string): Promise<{ id: string; revision: string } | null> => {
+  const destinationOf = async (id: string): Promise<{ id: string; revision: string; theme?: ListedTheme } | null> => {
     const target = path.join(themesDir, `${id}.json`);
     try {
       const stat = await fsPromises.lstat(target);
@@ -166,7 +166,8 @@ export const createThemePackages = <Listed extends ListedTheme>({ fsPromises, pa
       const text = await fsPromises.readFile(target, 'utf8');
       const revision = createHash('sha256').update(text).digest('hex');
       try {
-        return { id: normalizeThemeJson(JSON.parse(text))?.metadata.id ?? '', revision };
+        const theme = normalizeThemeJson(JSON.parse(text));
+        return theme ? { id: theme.metadata.id, revision, theme } : { id: '', revision };
       } catch {
         return { id: '', revision };
       }
@@ -204,7 +205,7 @@ export const createThemePackages = <Listed extends ListedTheme>({ fsPromises, pa
     const conflict = await conflictFor(plan.id, plan.name);
     if (conflict?.locked) throw new ThemePackageError('locked', 409, conflict.name);
     if (conflict && replace?.id !== plan.id) throw new ThemePackageError('conflict', 409, conflict.name);
-    if (conflict && replace?.revision !== conflict.revision) throw new ThemePackageError('changed', 409);
+    if (replace && replace.revision !== conflict?.revision) throw new ThemePackageError('changed', 409);
 
     await fsPromises.mkdir(themesDir, { recursive: true });
     const created: string[] = [];
@@ -281,8 +282,11 @@ export const createThemePackages = <Listed extends ListedTheme>({ fsPromises, pa
   };
 
   const exportPackage = (id: string) => serialize(async () => {
-    const theme = (await listThemes()).find((candidate) => candidate.metadata.id === id);
-    if (!theme || !THEME_ID.test(id)) return null;
+    if (!THEME_ID.test(id)) return null;
+    const destination = await destinationOf(id);
+    const editable = destination?.id === id ? destination : null;
+    const theme = editable?.theme ?? (await listThemes()).find((candidate) => candidate.metadata.id === id);
+    if (!theme) return null;
     const files: { name: string; data: Buffer }[] = [];
     const addAsset = async (name: string | undefined, kind: ThemeAssetKind) => {
       if (name === undefined) return false;
@@ -306,7 +310,7 @@ export const createThemePackages = <Listed extends ListedTheme>({ fsPromises, pa
       fontFiles: Object.keys(keptFonts).length > 0 ? keptFonts : undefined,
     };
     files.unshift({ name: `${id}.json`, data: Buffer.from(`${JSON.stringify(json, null, 2)}\n`, 'utf8') });
-    return { bytes: writeStoredZip(files), fileName: `${id}.octheme` };
+    return { bytes: writeStoredZip(files), revision: editable?.revision, fileName: `${id}.octheme` };
   });
 
   return { inspect, install, download, exportPackage, removePackageAssets, serialize, writeAtomically };

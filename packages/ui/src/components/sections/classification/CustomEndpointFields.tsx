@@ -49,6 +49,7 @@ export const CustomEndpointFields: React.FC = () => {
     }
   };
 
+  const testSaved = saved?.urlRedacted && !url;
   const canSave = url.trim().length > 0 && model.trim().length > 0;
   const draftEndpoint = (): CustomEndpointInput | null => {
     if (!canSave) return null;
@@ -162,22 +163,28 @@ export const CustomEndpointFields: React.FC = () => {
             />
           </div>
         </SettingsFieldRow>
-        <SettingsFieldRow label={null}>
-          <Button size="sm" variant="outline" onClick={handleSave} disabled={busy || !canSave}>
-            {t('settings.classification.custom.save')}
-          </Button>
-          {saved ? (
-            <Button size="sm" variant="ghost" onClick={() => void run(clearCustomEndpoint)} disabled={busy}>
-              {t('settings.classification.custom.remove')}
-            </Button>
-          ) : null}
-        </SettingsFieldRow>
-        {error ? <p className={SETTINGS_DESCRIPTION_CLASS}>{error}</p> : null}
-        <SettingsFieldRow label={null}>
-          {saved?.urlRedacted && !url
-            ? <ClassifierTestButton disabled={busy || model !== saved.model || key !== '' || format !== saved.format} savedCustom />
-            : <ClassifierTestButton disabled={busy || !canSave} draft={draftEndpoint} />}
-        </SettingsFieldRow>
+        <div className="settings-row space-y-1.5">
+          <ClassifierTestButton
+            savedCustom={testSaved}
+            draft={testSaved ? undefined : draftEndpoint}
+            disabled={busy || (testSaved ? model !== saved.model || key !== '' || format !== saved.format : !canSave)}
+          >
+            {(testButton) => (
+              <div className="flex flex-wrap items-center justify-end gap-2">
+                {saved ? (
+                  <Button size="sm" variant="ghost" className="me-auto" onClick={() => void run(clearCustomEndpoint)} disabled={busy}>
+                    {t('settings.classification.custom.remove')}
+                  </Button>
+                ) : null}
+                {testButton}
+                <Button size="sm" onClick={handleSave} disabled={busy || !canSave}>
+                  {t('settings.classification.custom.save')}
+                </Button>
+              </div>
+            )}
+          </ClassifierTestButton>
+          {error ? <p role="alert" className={SETTINGS_DESCRIPTION_CLASS}>{error}</p> : null}
+        </div>
       </div>
     </SettingsSection>
   );

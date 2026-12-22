@@ -95,6 +95,8 @@ export const LingPage: React.FC<LingPageProps> = ({ section }) => {
     return (
         <SettingsPageLayout
             title={pageTitle}
+            description={section === 'visual' ? t('settings.page.appearance.description')
+                : section === 'general' ? t('settings.page.general.description') : undefined}
             namedBySidebar
             showSaveStatus
             className="ling-page-body"

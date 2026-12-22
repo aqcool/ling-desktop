@@ -44,7 +44,7 @@ export const IntegrationCatalogCard: React.FC<IntegrationCatalogCardProps> = ({
       <CollapsibleTrigger
         className="oc-tile-hover flex w-full min-w-0 items-center gap-3 px-4 py-3 text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--interactive-focus-ring)]"
       >
-        <div className="oc-tile-inset flex size-10 shrink-0 items-center justify-center rounded-[10px]">
+        <div className="oc-tile-inset flex size-10 shrink-0 items-center justify-center rounded-lg">
           {logo}
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">

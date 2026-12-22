@@ -36,17 +36,14 @@ import { SpacingAndLineHeightFields } from './ChatLineHeightSetting';
 import { normalizeMobileKeyboardMode, supportsMobileKeyboardResizeContent, type MobileKeyboardMode } from '@/lib/mobileKeyboardMode';
 import {
     SettingsSection,
-    SettingsTwoColumn,
-    SettingsStackedField,
     SettingsFieldRow,
     SettingsCheckboxRow,
     SettingsChipGroup,
     SETTINGS_SELECT_TRIGGER_CLASS,
-    SETTINGS_ICON_BUTTON_CLASS,
+    SETTINGS_RESET_BUTTON_CLASS,
     SETTINGS_CONTROL_CLUSTER_CLASS,
     SETTINGS_NUMBER_STEPPER_ROW_CLASS,
     SETTINGS_NUMBER_UNIT_CLASS,
-    SETTINGS_NUMBER_INPUT_CLASS,
     SETTINGS_FIELDS_STACK_CLASS,
     SETTINGS_OPTION_STACK_CLASS,
     SETTINGS_HELPER_CLASS,
@@ -349,14 +346,12 @@ export const LingVisualSettings: React.FC<LingVisualSettingsProps> = ({ visibleS
                 {hasLayoutSettings && (
                     <SettingsSection title={t('settings.ling.visual.section.densityAndType')} contentClassName={SETTINGS_FIELDS_STACK_CLASS}>
                         {(shouldShow('fontSize') && !isMobile) || shouldShow('terminalFontSize') ? (
-                            <SettingsTwoColumn>
+                            <>
                                 {shouldShow('fontSize') && !isMobile && (
-                                    <SettingsStackedField
+                                    <SettingsFieldRow
                                         label={t('settings.ling.visual.field.interfaceFont')}
-                                        description={uiFont === CUSTOM_FONT_ID ? t('settings.ling.visual.field.customFontHint') : undefined}
-                                        descriptionPlacement="after"
-                                        settingsItem="appearance.interface-font-size"
-                                        controlClassName="w-full flex-wrap"
+                                        description={uiFont === CUSTOM_FONT_ID ? t('settings.ling.visual.field.customFontHint') : t('settings.ling.visual.field.interfaceFontHint')}
+                                        controlClassName="flex-wrap"
                                     >
                                         <Select value={uiFont} onValueChange={(value) => setUiFont(value as UiFontOption)}>
                                             <SelectTrigger aria-label={t('settings.ling.visual.field.selectInterfaceFontAria')} className={SETTINGS_SELECT_TRIGGER_CLASS}>
@@ -376,7 +371,7 @@ export const LingVisualSettings: React.FC<LingVisualSettingsProps> = ({ visibleS
                                             variant="ghost"
                                             onClick={() => setUiFont(DEFAULT_UI_FONT)}
                                             disabled={uiFont === DEFAULT_UI_FONT}
-                                            className={SETTINGS_ICON_BUTTON_CLASS}
+                                            className={SETTINGS_RESET_BUTTON_CLASS}
                                             aria-label={t('settings.ling.visual.actions.resetInterfaceFontAria')}
                                             title={t('settings.common.actions.reset')}
                                         >
@@ -393,14 +388,13 @@ export const LingVisualSettings: React.FC<LingVisualSettingsProps> = ({ visibleS
                                                 className="h-8 basis-full rounded-md px-3"
                                             />
                                         ) : null}
-                                    </SettingsStackedField>
+                                    </SettingsFieldRow>
                                 )}
                                 {shouldShow('terminalFontSize') && (
-                                    <SettingsStackedField
+                                    <SettingsFieldRow
                                         label={t('settings.ling.visual.field.codeFont')}
-                                        description={monoFont === CUSTOM_FONT_ID ? t('settings.ling.visual.field.customFontHint') : undefined}
-                                        descriptionPlacement="after"
-                                        controlClassName="w-full flex-wrap"
+                                        description={monoFont === CUSTOM_FONT_ID ? t('settings.ling.visual.field.customFontHint') : t('settings.ling.visual.field.codeFontHint')}
+                                        controlClassName="flex-wrap"
                                     >
                                         <Select value={monoFont} onValueChange={(value) => setMonoFont(value as MonoFontOption)}>
                                             <SelectTrigger aria-label={t('settings.ling.visual.field.selectCodeFontAria')} className={SETTINGS_SELECT_TRIGGER_CLASS}>
@@ -420,7 +414,7 @@ export const LingVisualSettings: React.FC<LingVisualSettingsProps> = ({ visibleS
                                             variant="ghost"
                                             onClick={() => setMonoFont(DEFAULT_MONO_FONT)}
                                             disabled={monoFont === DEFAULT_MONO_FONT}
-                                            className={SETTINGS_ICON_BUTTON_CLASS}
+                                            className={SETTINGS_RESET_BUTTON_CLASS}
                                             aria-label={t('settings.ling.visual.actions.resetCodeFontAria')}
                                             title={t('settings.common.actions.reset')}
                                         >
@@ -437,29 +431,31 @@ export const LingVisualSettings: React.FC<LingVisualSettingsProps> = ({ visibleS
                                                 className="h-8 basis-full rounded-md px-3"
                                             />
                                         ) : null}
-                                    </SettingsStackedField>
+                                    </SettingsFieldRow>
                                 )}
-                            </SettingsTwoColumn>
+                            </>
                         ) : null}
                         {webFontsBlocked && ((shouldShow('fontSize') && !isMobile) || shouldShow('terminalFontSize')) ? (
                             <p className={SETTINGS_HELPER_CLASS}>{t('settings.ling.visual.field.webFontsEnterprise')}</p>
                         ) : null}
 
                         {(shouldShow('fontSize') && !isMobile) || shouldShow('terminalFontSize') || shouldShow('editorFontSize') ? (
-                            <SettingsTwoColumn>
+                            <>
                                 {shouldShow('fontSize') && !isMobile && (
-                                    <SettingsStackedField
+                                    <SettingsFieldRow
                                         label={t('settings.ling.visual.field.interfaceFontSize')}
-                                        controlClassName="w-full"
+                                        settingsItem="appearance.interface-font-size"
                                     >
                                         <div className={SETTINGS_NUMBER_STEPPER_ROW_CLASS}>
                                             <NumberInput
+                                                hideDesktopButtons
+                                                deferExternalValueWhileFocused
                                                 value={fontSize}
                                                 onValueChange={setFontSize}
                                                 min={50}
                                                 max={200}
                                                 step={5}
-                                                className={SETTINGS_NUMBER_INPUT_CLASS}
+                                                className="w-16 typography-ui-label"
                                                 aria-label={t('settings.ling.visual.field.fontSizePercentageAria')}
                                             />
                                             <span className={SETTINGS_NUMBER_UNIT_CLASS}>%</span>
@@ -468,29 +464,30 @@ export const LingVisualSettings: React.FC<LingVisualSettingsProps> = ({ visibleS
                                                 variant="ghost"
                                                 onClick={() => setFontSize(100)}
                                                 disabled={fontSize === 100}
-                                                className={SETTINGS_ICON_BUTTON_CLASS}
+                                                className={SETTINGS_RESET_BUTTON_CLASS}
                                                 aria-label={t('settings.ling.visual.actions.resetFontSizeAria')}
                                                 title={t('settings.common.actions.reset')}
                                             >
                                                 <Icon name="restart" className="h-3.5 w-3.5" />
                                             </Button>
                                         </div>
-                                    </SettingsStackedField>
+                                    </SettingsFieldRow>
                                 )}
                                 {shouldShow('fontSize') && !isMobile && (
-                                    <SettingsStackedField
+                                    <SettingsFieldRow
                                         label={t('settings.ling.visual.field.chatFontSize')}
                                         settingsItem="appearance.chat-font-size"
-                                        controlClassName="w-full"
                                     >
                                         <div className={SETTINGS_NUMBER_STEPPER_ROW_CLASS}>
                                             <NumberInput
+                                                hideDesktopButtons
+                                                deferExternalValueWhileFocused
                                                 value={chatFontSize}
                                                 onValueChange={setChatFontSize}
                                                 min={50}
                                                 max={200}
                                                 step={5}
-                                                className={SETTINGS_NUMBER_INPUT_CLASS}
+                                                className="w-16 typography-ui-label"
                                                 aria-label={t('settings.ling.visual.field.chatFontSizePercentageAria')}
                                             />
                                             <span className={SETTINGS_NUMBER_UNIT_CLASS}>%</span>
@@ -499,21 +496,20 @@ export const LingVisualSettings: React.FC<LingVisualSettingsProps> = ({ visibleS
                                                 variant="ghost"
                                                 onClick={() => setChatFontSize(100)}
                                                 disabled={chatFontSize === 100}
-                                                className={SETTINGS_ICON_BUTTON_CLASS}
+                                                className={SETTINGS_RESET_BUTTON_CLASS}
                                                 aria-label={t('settings.ling.visual.actions.resetChatFontSizeAria')}
                                                 title={t('settings.common.actions.reset')}
                                             >
                                                 <Icon name="restart" className="h-3.5 w-3.5" />
                                             </Button>
                                         </div>
-                                    </SettingsStackedField>
+                                    </SettingsFieldRow>
                                 )}
                                 {shouldShow('fontSize') && !isMobile && (
-                                    <SettingsStackedField
+                                    <SettingsFieldRow
                                         label={t('settings.ling.visual.field.interfaceFontWeight')}
                                         info={t('settings.ling.visual.field.interfaceFontWeightInfo')}
                                         settingsItem="appearance.interface-font-weight"
-                                        controlClassName="w-full"
                                     >
                                         <SettingsChipGroup
                                             value={uiFontWeight}
@@ -524,22 +520,24 @@ export const LingVisualSettings: React.FC<LingVisualSettingsProps> = ({ visibleS
                                                 label: t(UI_FONT_WEIGHT_LABEL_KEYS[weight]),
                                             }))}
                                         />
-                                    </SettingsStackedField>
+                                    </SettingsFieldRow>
                                 )}
                                 {shouldShow('terminalFontSize') && (
-                                    <SettingsStackedField
+                                    <SettingsFieldRow
                                         label={t('settings.ling.visual.field.terminalFontSize')}
                                         settingsItem="appearance.terminal-font-size"
-                                        controlClassName="w-full"
                                     >
                                         <div className={SETTINGS_NUMBER_STEPPER_ROW_CLASS}>
                                             <NumberInput
+                                                hideDesktopButtons
+                                                deferExternalValueWhileFocused
+                                                aria-label={t('settings.ling.visual.field.terminalFontSize')}
                                                 value={terminalFontSize}
                                                 onValueChange={setTerminalFontSize}
                                                 min={9}
                                                 max={52}
                                                 step={1}
-                                                className={SETTINGS_NUMBER_INPUT_CLASS}
+                                                className="w-16 typography-ui-label"
                                             />
                                             <span className={SETTINGS_NUMBER_UNIT_CLASS}>px</span>
                                             <Button size="sm"
@@ -547,29 +545,31 @@ export const LingVisualSettings: React.FC<LingVisualSettingsProps> = ({ visibleS
                                                 variant="ghost"
                                                 onClick={() => setTerminalFontSize(14)}
                                                 disabled={terminalFontSize === 14}
-                                                className={SETTINGS_ICON_BUTTON_CLASS}
+                                                className={SETTINGS_RESET_BUTTON_CLASS}
                                                 aria-label={t('settings.ling.visual.actions.resetTerminalFontSizeAria')}
                                                 title={t('settings.common.actions.reset')}
                                             >
                                                 <Icon name="restart" className="h-3.5 w-3.5" />
                                             </Button>
                                         </div>
-                                    </SettingsStackedField>
+                                    </SettingsFieldRow>
                                 )}
                                 {shouldShow('editorFontSize') && (
-                                    <SettingsStackedField
+                                    <SettingsFieldRow
                                         label={t('settings.ling.visual.field.editorFontSize')}
                                         settingsItem="appearance.editor-font-size"
-                                        controlClassName="w-full"
                                     >
                                         <div className={SETTINGS_NUMBER_STEPPER_ROW_CLASS}>
                                             <NumberInput
+                                                hideDesktopButtons
+                                                deferExternalValueWhileFocused
+                                                aria-label={t('settings.ling.visual.field.editorFontSize')}
                                                 value={editorFontSize}
                                                 onValueChange={setEditorFontSize}
                                                 min={9}
                                                 max={32}
                                                 step={1}
-                                                className={SETTINGS_NUMBER_INPUT_CLASS}
+                                                className="w-16 typography-ui-label"
                                             />
                                             <span className={SETTINGS_NUMBER_UNIT_CLASS}>px</span>
                                             <Button size="sm"
@@ -577,27 +577,26 @@ export const LingVisualSettings: React.FC<LingVisualSettingsProps> = ({ visibleS
                                                 variant="ghost"
                                                 onClick={() => setEditorFontSize(DEFAULT_EDITOR_FONT_SIZE)}
                                                 disabled={editorFontSize === DEFAULT_EDITOR_FONT_SIZE}
-                                                className={SETTINGS_ICON_BUTTON_CLASS}
+                                                className={SETTINGS_RESET_BUTTON_CLASS}
                                                 aria-label={t('settings.ling.visual.actions.resetEditorFontSizeAria')}
                                                 title={t('settings.common.actions.reset')}
                                             >
                                                 <Icon name="restart" className="h-3.5 w-3.5" />
                                             </Button>
                                         </div>
-                                    </SettingsStackedField>
+                                    </SettingsFieldRow>
                                 )}
-                            </SettingsTwoColumn>
+                            </>
                         ) : null}
 
                         {shouldShow('spacing') || (shouldShow('inputBarOffset') && isMobile) ? (
-                            <SettingsTwoColumn>
+                            <>
                                 {shouldShow('spacing') && <SpacingAndLineHeightFields />}
                                 {shouldShow('inputBarOffset') && isMobile && (
-                                    <SettingsStackedField
+                                    <SettingsFieldRow
                                         label={t('settings.ling.visual.field.inputBarOffset')}
                                         info={t('settings.ling.visual.field.inputBarOffsetTooltip')}
                                         settingsItem="appearance.input-bar-offset"
-                                        controlClassName="w-full"
                                     >
                                         <div className={SETTINGS_NUMBER_STEPPER_ROW_CLASS}>
                                             <NumberInput
@@ -606,7 +605,7 @@ export const LingVisualSettings: React.FC<LingVisualSettingsProps> = ({ visibleS
                                                 min={0}
                                                 max={100}
                                                 step={5}
-                                                className={SETTINGS_NUMBER_INPUT_CLASS}
+                                                className="w-16 typography-ui-label"
                                             />
                                             <span className={SETTINGS_NUMBER_UNIT_CLASS}>px</span>
                                             <Button size="sm"
@@ -614,16 +613,16 @@ export const LingVisualSettings: React.FC<LingVisualSettingsProps> = ({ visibleS
                                                 variant="ghost"
                                                 onClick={() => setInputBarOffset(0)}
                                                 disabled={inputBarOffset === 0}
-                                                className={SETTINGS_ICON_BUTTON_CLASS}
+                                                className={SETTINGS_RESET_BUTTON_CLASS}
                                                 aria-label={t('settings.ling.visual.actions.resetInputBarOffsetAria')}
                                                 title={t('settings.common.actions.reset')}
                                             >
                                                 <Icon name="restart" className="h-3.5 w-3.5" />
                                             </Button>
                                         </div>
-                                    </SettingsStackedField>
+                                    </SettingsFieldRow>
                                 )}
-                            </SettingsTwoColumn>
+                            </>
                         ) : null}
                         {scrollbarSetting}
                     </SettingsSection>
@@ -631,10 +630,10 @@ export const LingVisualSettings: React.FC<LingVisualSettingsProps> = ({ visibleS
 
                 {hasLocalizationSettings && (
                     <SettingsSection title={t('settings.ling.visual.section.localization')}>
-                        <SettingsTwoColumn>
-                            <SettingsStackedField
+                        <>
+                            <SettingsFieldRow
                                 label={t('settings.appearance.language.label')}
-                                info={t('settings.appearance.language.description')}
+                                description={t('settings.appearance.language.description')}
                                 settingsItem="appearance.language"
                             >
                                 <Select value={locale} onValueChange={handleLocaleChange}>
@@ -649,12 +648,12 @@ export const LingVisualSettings: React.FC<LingVisualSettingsProps> = ({ visibleS
                                         ))}
                                     </SelectContent>
                                 </Select>
-                            </SettingsStackedField>
+                            </SettingsFieldRow>
 
                             {(shouldShow('timeFormat') || shouldShow('weekStart')) && (
                                 <div className={SETTINGS_FIELDS_STACK_CLASS}>
                                     {shouldShow('timeFormat') && (
-                                        <SettingsStackedField
+                                        <SettingsFieldRow
                                             label={t('settings.ling.visual.field.timeFormat')}
                                             settingsItem="appearance.time-format"
                                         >
@@ -668,11 +667,11 @@ export const LingVisualSettings: React.FC<LingVisualSettingsProps> = ({ visibleS
                                                     ))}
                                                 </SelectContent>
                                             </Select>
-                                        </SettingsStackedField>
+                                        </SettingsFieldRow>
                                     )}
 
                                     {shouldShow('weekStart') && (
-                                        <SettingsStackedField
+                                        <SettingsFieldRow
                                             label={t('settings.ling.visual.field.weekStartsOn')}
                                             settingsItem="appearance.week-start"
                                         >
@@ -686,11 +685,11 @@ export const LingVisualSettings: React.FC<LingVisualSettingsProps> = ({ visibleS
                                                     ))}
                                                 </SelectContent>
                                             </Select>
-                                        </SettingsStackedField>
+                                        </SettingsFieldRow>
                                     )}
                                 </div>
                             )}
-                        </SettingsTwoColumn>
+                        </>
                     </SettingsSection>
                 )}
 
@@ -758,7 +757,7 @@ export const LingVisualSettings: React.FC<LingVisualSettingsProps> = ({ visibleS
                                     setPwaInstallName(DEFAULT_PWA_INSTALL_NAME);
                                     void applyPwaInstallName('');
                                 }}
-                                className={SETTINGS_ICON_BUTTON_CLASS}
+                                className={SETTINGS_RESET_BUTTON_CLASS}
                                 aria-label={t('settings.ling.visual.actions.resetInstallAppNameAria')}
                                 title={t('settings.common.actions.reset')}
                             >
@@ -804,7 +803,7 @@ export const LingVisualSettings: React.FC<LingVisualSettingsProps> = ({ visibleS
                                     void applyPwaOrientation('system');
                                 }}
                                 disabled={pwaOrientation === 'system'}
-                                className={SETTINGS_ICON_BUTTON_CLASS}
+                                className={SETTINGS_RESET_BUTTON_CLASS}
                                 aria-label={t('settings.ling.visual.actions.resetInstallOrientationAria')}
                                 title={t('settings.common.actions.reset')}
                             >
@@ -850,7 +849,7 @@ export const LingVisualSettings: React.FC<LingVisualSettingsProps> = ({ visibleS
                                     void updateDesktopSettings({ mobileKeyboardMode: 'native' });
                                 }}
                                 disabled={mobileKeyboardMode === 'native'}
-                                className={SETTINGS_ICON_BUTTON_CLASS}
+                                className={SETTINGS_RESET_BUTTON_CLASS}
                                 aria-label={t('settings.ling.visual.actions.resetMobileKeyboardModeAria')}
                                 title={t('settings.common.actions.reset')}
                             >
