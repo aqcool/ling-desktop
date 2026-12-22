@@ -4,7 +4,7 @@ import { z } from 'zod';
 import type { SessionClient } from '../ling-sessions/opencode-client-contract.js';
 import { importConversation, importId, type Conversation } from './opencode.js';
 import { antigravityRoots, listAntigravity } from './sources/antigravity.js';
-import { present } from './sources/jsonl.js';
+import { present, TranscriptParseError } from './sources/jsonl.js';
 import { listClaude } from './sources/claude.js';
 import { listCodex } from './sources/codex.js';
 import { listZCode } from './sources/zcode.js';
@@ -50,6 +50,7 @@ export async function importSelected(
   const imported: string[] = [];
   const skipped: string[] = [];
   const failed: string[] = [];
+  const invalidLines: Record<string, number> = {};
   for (const id of ids) {
     const item = items.get(id);
     if (!item || !canContinue()) {
@@ -59,12 +60,20 @@ export async function importSelected(
     try {
       await importConversation(client, directory, source, item);
       imported.push(id);
-    } catch {
+    } catch (error) {
       // A racing import or a lost response can leave a complete copy. Never overwrite it.
       const existing = await client.session.get({ sessionID: id }).catch(() => null);
-      if (existing?.id === id) skipped.push(id);
-      else failed.push(id);
+      if (existing?.id === id) {
+        skipped.push(id);
+        continue;
+      }
+      failed.push(id);
+      // Parser messages can contain excerpts of the conversation.
+      if (error instanceof TranscriptParseError) invalidLines[id] = error.line;
+      console.warn('[session-import] Import failed', {
+        source, line: invalidLines[id], error: error instanceof Error ? error.name : 'UnknownError',
+      });
     }
   }
-  return { imported, skipped, failed };
+  return { imported, skipped, failed, invalidLines };
 }

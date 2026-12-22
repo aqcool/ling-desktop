@@ -15,7 +15,7 @@ Sections: Runtimes and backends, Platform scope, Localization, Composer, Session
 - Git is the only version control system. No jj, Lore or other backend (#5605).
 - Sending a project to another machine is git-only: the machine clones the project's remote and takes the ignored files the person ticks. A folder that is not a git repository is not copied; Send explains that a project needs a git remote (decided in session).
 - No live sync with other agent apps.
-- The local desktop can copy selected Codex, Antigravity, Claude Code and ZCode conversations into a ling project once (decided in session).
+- The local desktop imports Codex, Antigravity, Claude Code and ZCode conversations only into their original projects. Each project group can be collapsed or selected together. Existing projects are reused, new local folders can join the sidebar, and unavailable folders stay disabled (decided in session).
 - External tools act on ling through files it watches, such as `settings.json`.
 - The desktop window on its own local server never asks for the UI password: the password guards the server against browsers and other devices on the network, and the main process that starts the server already holds it. Remote hosts, the web and mobile keep the password and wait for it before showing cached data.
 - A machine session's secret card is answered from the hub's window only when that window reaches the hub over HTTPS, through the relay, or on localhost, so a secret never crosses the network in plain text. Anywhere else the card says to answer it on the machine ([#8962](https://github.com/openchamber/openchamber/pull/8962)).

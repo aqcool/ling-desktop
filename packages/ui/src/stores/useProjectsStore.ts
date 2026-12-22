@@ -62,7 +62,7 @@ interface ProjectsStore {
 
   addProject: (path: string, options?: { label?: string; id?: string }) => Promise<ProjectEntry | null>;
   adoptSessionProject: (sessionId: string, directory: string, isCurrent: (directory: string) => boolean, deliberate?: boolean) => Promise<string | null>;
-  addProjects: (paths: string[]) => Promise<ProjectEntry[]>;
+  addProjects: (paths: string[], mode?: 'import') => Promise<ProjectEntry[]>;
   removeProject: (id: string) => void;
   setActiveProject: (id: string) => void;
   setActiveProjectIdOnly: (id: string) => void;
@@ -265,14 +265,15 @@ const persistProjects = (
   return updateDesktopSettings(update);
 };
 
-const discoverIconsOnceSaved = async (get: () => ProjectsStore, entries: ProjectEntry[], projectMembershipRevision: number) => {
-  const { projects } = get();
+const saveProjectAdditions = async (get: () => ProjectsStore, entries: ProjectEntry[], projectMembershipRevision: number, projects = get().projects) => {
   const projectAdditions = Object.fromEntries(entries.map(({ id }) => [id, projectMembershipRevision]));
   const saved = await updateDesktopSettings({ projects, projectAdditions });
-  if (!saved.ok) return;
-  for (const entry of entries) {
-    await get().discoverProjectIcon(entry.id);
-  }
+  if (!saved.ok) return [];
+  const confirmed = get().projects.filter(project => Object.hasOwn(projectAdditions, project.id));
+  void (async () => {
+    for (const entry of confirmed) await get().discoverProjectIcon(entry.id);
+  })();
+  return confirmed;
 };
 
 let pendingProjectRemovals = new Map<string, ReturnType<typeof persistProjects>>();
@@ -587,11 +588,11 @@ export const useProjectsStore = create<ProjectsStore>()(
       }
 
       get().setActiveProject(entry.id);
-      void discoverIconsOnceSaved(get, [entry], revision);
+      void saveProjectAdditions(get, [entry], revision);
       return entry;
     },
 
-    addProjects: async (paths: string[]) => {
+    addProjects: async (paths, mode) => {
       if (isVSCodeProjectsRuntime) {
         const added: ProjectEntry[] = [];
         const seen = new Set<string>();
@@ -642,14 +643,13 @@ export const useProjectsStore = create<ProjectsStore>()(
       const added = entries.filter(({ id }) => !latest.some((project) => project.id === id));
       if (!added.length) return [];
       const nextProjects = [...latest, ...added];
+      if (mode === 'import') return saveProjectAdditions(get, added, revision, nextProjects);
       set({ projects: nextProjects });
-
       if (streamDebugEnabled()) {
         console.info('[ProjectsStore] Added projects', entries);
       }
-
       get().setActiveProject(added[0].id);
-      void discoverIconsOnceSaved(get, added, revision);
+      void saveProjectAdditions(get, added, revision);
       return added;
     },
 

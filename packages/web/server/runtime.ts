@@ -2713,6 +2713,9 @@ async function main(options: WebUiServerOptions = {}) {
     ready: () => isOpenCodeReady && !isRestartingOpenCode && !isShuttingDown,
     local: openCodeLifecycleRuntime.sharesLocalFilesystem,
     claudeDirectory: () => environmentRuntime.forClaudeQuota().CLAUDE_CONFIG_DIR || undefined,
+    listConfiguredProjects,
+    validateDirectoryPath,
+    chatRoots: [path.join(LING_USER_CONFIG_ROOT, 'chats'), LING_CHATS_DIR],
     projectDirectory: (projectId) => lingSessionService.resolveDirectory({ projectId }),
     trusted: async (directory) => (await openCodeTrust.assess(directory, { fresh: true })).trusted,
   });

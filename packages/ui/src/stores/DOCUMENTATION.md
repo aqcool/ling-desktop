@@ -31,11 +31,10 @@ snapshot and records newer intent before an in-flight settings response can
 reconcile. The resulting write preserves both manual and automatic additions
 without changing the active-project pointer.
 
-The OpenCode import option of `addProjects` saves new entries and the instance's
-completion flag together before publishing projects. Settings synchronization
-supplies the validated result; failure leaves the existing projects intact.
-Ordinary folder addition keeps its existing optimistic behavior. The import
-suggestion's lifecycle belongs to `components/session/project-import`.
+Session import uses `addProjects` in import mode. It waits for the settings
+write before submitting sessions against registered project IDs. Settings
+synchronization supplies the confirmed entries without switching the active
+project. Ordinary folder addition keeps its optimistic behavior.
 
 Icon discovery for an added folder joins the debounced settings write and starts
 after it succeeds, because the discovery route finds the project in the server's

@@ -12,18 +12,25 @@ own their contracts in `project-context/DOCUMENTATION.md` and
 ## Invariants
 
 - The local desktop project menu and Sessions settings open the same lazy
-  `session-import` dialog. The menu starts with the project filter on. Changing
-  the target, source or filter clears selection. The project filter uses the
-  shared session directory resolver for nested projects and linked worktrees.
-  Select all includes matching sessions beyond the visible page. A runtime
-  switch closes the dialog.
+  `session-import` dialog. The project menu starts with a filter for that
+  project. Both entries group sessions by the original project path returned
+  by the server. A missing path leaves that group visible and disabled.
+  Changing source or project scope clears selection. Collapsing a project
+  keeps its selection. Search opens matches temporarily. Group selection,
+  select all and import cover matching sessions across pages, including
+  collapsed groups. Clearing search restores the previous expansion state.
+  A selected new project joins the sidebar after trust and registration succeed.
+  A runtime switch closes the dialog.
 - A failed session import listing shows its cause and retry action in the
   list. File access guidance applies only to a history read failure. Import
   results and partial failures keep the current rows and selection visible.
-- Import submits a project ID and source session IDs. The server resolves the
-  paths. A successful copy or skip leaves the selection, so retry only sends
-  outstanding items. Refresh only the destination directory after a write
-  or a lost response. A rejected request or an all-failed batch needs no refresh.
+  A malformed record found during the full read shows its line number on
+  the affected row. Unreadable previews count toward the listing warning.
+- Import submits a registered project ID and source session IDs per destination.
+  The server resolves the paths and checks trust. Failures in one group leave
+  other groups independent. A successful copy or skip leaves the selection,
+  so retry only sends outstanding items. Refresh all destinations with writes,
+  skips or lost responses together after the last batch.
 - Directory browsing resolves relative names against the browsed folder because
   the server's working directory can be somewhere else. An absolute path pasted
   after the untouched `~/` prefix remains absolute.

@@ -1,7 +1,6 @@
-import { constants, statSync } from 'node:fs';
+import { constants, statSync, type ReadStream } from 'node:fs';
 import { open, readdir, realpath, stat } from 'node:fs/promises';
 import path from 'node:path';
-import { createInterface } from 'node:readline';
 import { isRecord } from '../../shared/guards.js';
 import type { Conversation, Turn } from '../opencode.js';
 
@@ -27,15 +26,47 @@ export function parseRow(line: string): Row {
   return parsed;
 }
 
+export class TranscriptParseError extends Error {
+  readonly line: number;
+
+  constructor(line: number) {
+    super('Invalid transcript record at line ' + line);
+    this.name = 'TranscriptParseError';
+    this.line = line;
+  }
+}
+
+// JSON strings may contain U+2028 and U+2029, which readline treats as line endings.
+async function* transcriptLines(stream: ReadStream) {
+  let pending = '';
+  for await (const chunk of stream) {
+    const [first = '', ...rest] = String(chunk).split('\n');
+    pending += first;
+    for (const part of rest) {
+      yield pending.endsWith('\r') ? pending.slice(0, -1) : pending;
+      pending = part;
+    }
+  }
+  if (pending) yield pending;
+}
+
 export async function* rows(file: string, preview = false) {
   const handle = await open(file, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
-  const stream = handle.createReadStream({ autoClose: false });
+  const stream = handle.createReadStream({ autoClose: false, encoding: 'utf8' });
   try {
     if (!(await handle.stat()).isFile()) throw new Error('Expected a transcript file');
     let size = 0;
-    for await (const line of createInterface({ input: stream, crlfDelay: Infinity })) {
+    let lineNumber = 0;
+    for await (const line of transcriptLines(stream)) {
+      lineNumber++;
       if (!line.trim()) continue;
-      yield parseRow(line);
+      let row: Row;
+      try {
+        row = parseRow(line);
+      } catch {
+        throw new TranscriptParseError(lineNumber);
+      }
+      yield row;
       size += line.length;
       if (preview && size >= 128 * 1024) break;
     }
