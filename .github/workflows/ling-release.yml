@@ -1,0 +1,60 @@
+name: Publish Ling to GitHub Releases
+
+on:
+  push:
+    tags: ['ling-v[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    uses: ./.github/workflows/build-macos-arm64-dmg.yml
+    with:
+      ref: ${{ github.sha }}
+
+  windows:
+    uses: ./.github/workflows/release-windows.yml
+    with:
+      ref: ${{ github.sha }}
+
+  ios:
+    permissions:
+      contents: write
+    uses: ./.github/workflows/mobile-release.yml
+    with:
+      ref: ${{ github.sha }}
+      build_android: false
+
+  publish:
+    needs: [macos, windows, ios]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          path: artifacts
+
+      - name: Publish installers and checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          version=${GITHUB_REF_NAME#ling-v}
+          mkdir release
+          mv artifacts/dmg-electron-*-arm64/*.dmg "release/ling-$version-mac-arm64.dmg"
+          mv artifacts/desktop-release-smoke-windows-x64/"ling-$version-win-x64.exe" \
+             artifacts/desktop-release-smoke-windows-arm64/"ling-$version-win-arm64.exe" \
+             artifacts/ling-ios-*/"ling-$version"-*-ios-unsigned.ipa release/
+
+          cd release
+          installers=(*.dmg *.exe *.ipa)
+          [[ ${#installers[@]} == 4 ]] || { echo "Expected exactly four installers"; exit 1; }
+          sha256sum "${installers[@]}" > SHA256SUMS
+
+          tag_sha=$(gh api "repos/$GH_REPO/commits/$GITHUB_REF_NAME" --jq .sha)
+          [[ "$tag_sha" == "$GITHUB_SHA" ]] || { echo "Release tag moved during the build"; exit 1; }
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "Ling $version" \
+            --generate-notes "${installers[@]}" SHA256SUMS

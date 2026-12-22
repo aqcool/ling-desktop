@@ -27,6 +27,7 @@ import { Tooltip, TooltipTrigger } from '@/components/ui/tooltip';
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
 import { ScrollableOverlay } from '@/components/ui/ScrollableOverlay';
 import { getRuntimeKey } from '@/lib/runtime-switch';
+import { SettingsBackToApp } from '@/components/views/SettingsBackToApp';
 import { SettingsSplitStage } from '@/components/views/SettingsSplitStage';
 import { AgentsSidebar } from '@/components/sections/agents/AgentsSidebar';
 import { AgentsPage } from '@/components/sections/agents/AgentsPage';
@@ -67,9 +68,10 @@ import {
 } from '@/components/sections/shared/SettingsSection';
 import { useDeviceInfo } from '@/lib/device';
 import { isDesktopShell } from '@/lib/desktop';
+import { getElectronPlatform } from '@/lib/desktopRuntime';
 import { WindowsWindowControls } from '@/components/desktop/WindowsWindowControls';
 import { useDesktopWindowControlsLayout } from '@/hooks/useDesktopWindowControlsLayout';
-import { useI18n } from '@/lib/i18n';
+import { getInlineStartSide, useI18n } from '@/lib/i18n';
 import { Icon } from "@/components/icon/Icon";
 import { McpIcon } from '@/components/icons/McpIcon';
 import { settingsPageTitleKey } from '@/lib/settings/pageTitle';
@@ -154,7 +156,7 @@ function nextUniqueName(baseName: string, existingNames: Iterable<string>): stri
 }
 
 export const SettingsView: React.FC<SettingsViewProps> = ({ onClose, forceMobile, isWindowed, visiblePageSlugs, initialMobileStage = 'nav', registerBackHandler }) => {
-  const { t } = useI18n();
+  const { t, direction } = useI18n();
   const deviceInfo = useDeviceInfo();
   const isMobile = forceMobile ?? deviceInfo.isMobile;
 
@@ -193,6 +195,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onClose, forceMobile
   const runtimeCtx = useSettingsRuntimeContext(isDesktopApp, isMobile);
   const fullPage = !isMobile && !runtimeCtx.isVSCode;
   const { usesFramelessChrome, side } = useDesktopWindowControlsLayout();
+  const backInTitlebar = usesFramelessChrome && getElectronPlatform() === 'win32' && side !== getInlineStartSide(direction);
 
   const visiblePages = React.useMemo(() => {
     const allowedPages = visiblePageSlugs ? new Set<SettingsPageSlug>(visiblePageSlugs) : null;
@@ -746,16 +749,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onClose, forceMobile
 
     return (
       <div className="flex h-full flex-col overflow-hidden">
-        {fullPage && onClose && (
-          <button
-            type="button"
-            onClick={onClose}
-            className="mx-2 flex h-8 shrink-0 items-center gap-2 rounded-lg px-2 typography-ui-label font-medium text-foreground hover:bg-interactive-hover focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <Icon name="arrow-left" className="size-4 rtl:rotate-180" />
-            {t('settings.view.actions.backToApp')}
-          </button>
-        )}
+        {fullPage && onClose && <SettingsBackToApp onClick={onClose} inTitlebar={backInTitlebar} />}
         <div className={fullPage ? 'px-2 pt-4' : isMobile ? 'px-2 pt-1' : 'px-4 pt-3'}>
           <div className={cn(
             'flex items-center text-muted-foreground',

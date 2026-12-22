@@ -1,6 +1,13 @@
 name: Build Electron macOS DMG (arm64)
 
 on:
+  workflow_call:
+    inputs:
+      macos_version:
+        type: string
+        default: macos-15
+      ref:
+        type: string
   workflow_dispatch:
     inputs:
       macos_version:

@@ -9,6 +9,7 @@ import { getInlineStartSide, useI18n } from '@/lib/i18n';
 import { WindowsWindowControls } from '@/components/desktop/WindowsWindowControls';
 import { formatShortcutForDisplay, getEffectiveShortcutCombo } from '@/lib/shortcuts';
 import { invokeDesktop } from '@/lib/desktop';
+import { getElectronPlatform } from '@/lib/desktopRuntime';
 import { useDesktopWindowControlsLayout } from '@/hooks/useDesktopWindowControlsLayout';
 import { useTrafficLightHeaderHeight } from '@/hooks/useTrafficLightHeaderHeight';
 import { publishTitlebarControlsWidth } from './titlebarControlsWidth';
@@ -38,7 +39,7 @@ export const TitlebarLeftControls: React.FC = () => {
   const tabsShown = useUIStore((state) => state.sessionTabsEnabled && !isChatCoveredByPage(state));
   const { usesFramelessChrome, side: windowControlsSide } = useDesktopWindowControlsLayout();
 
-  const handleOpenWindowsAppMenu = React.useCallback((event: React.MouseEvent<HTMLButtonElement>) => {
+  const handleOpenAppMenu = React.useCallback((event: React.MouseEvent<HTMLButtonElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
     void invokeDesktop('desktop_show_app_menu', {
       x: rect.left,
@@ -91,12 +92,12 @@ export const TitlebarLeftControls: React.FC = () => {
           <WindowsWindowControls visible position={windowControlsSide} />
         ) : null}
 
-        {usesFramelessChrome ? (
+        {usesFramelessChrome && getElectronPlatform() !== 'win32' ? (
           <Tooltip>
             <TooltipTrigger asChild>
               <button
                 type="button"
-                onClick={handleOpenWindowsAppMenu}
+                onClick={handleOpenAppMenu}
                 aria-label={t('header.actions.openAppMenuAria')}
                 className={cn(ICON_BUTTON_CLASS, 'shrink-0')}
               >
