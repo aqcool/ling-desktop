@@ -49,7 +49,7 @@ A page served by another instance cannot reach the local server, so the desktop 
 
 ### Why memoize the project app launcher and not rerender it with each session change
 
-The header rerenders for many session changes while the launcher's directory and class props stay stable. Memoization avoids repeating that unrelated render work.
+The header rerenders for many session changes while the launcher's directory stays stable. Memoization avoids repeating that unrelated render work. The main button opens the project in the selected app. Choosing an app from the dropdown opens the project and remembers that choice.
 
 ### Why fixed traffic-light colors and not theme status tokens
 

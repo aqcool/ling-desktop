@@ -351,7 +351,7 @@ export const useProjectActionsRunner = ({
     id: AUTO_DISCOVER_ACTION_ID,
     name: t('projectActions.actions.autoDiscover'),
     command: '',
-    icon: 'scan-2',
+    icon: 'play',
     autoOpenUrl: true,
   }), [t]);
 
@@ -715,7 +715,7 @@ export const useProjectActionsRunner = ({
             id: AUTO_DISCOVER_ACTION_ID,
             name: t('projectActions.actions.autoDiscover'),
             command: devServer.command,
-            icon: 'scan-2',
+            icon: 'play',
             autoOpenUrl: true,
             openUrl: devServer.previewUrlHint || '',
           };

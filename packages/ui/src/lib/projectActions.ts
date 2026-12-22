@@ -209,10 +209,7 @@ export const resolveProjectActionDesktopForwardUrl = (
   return matched?.url || null;
 };
 
-export const resolveProjectActionIconName = (action: { id: string; icon?: string | null }): IconName => {
-  if (action.id === AUTO_DISCOVER_ACTION_ID) {
-    return 'scan-2';
-  }
+export const resolveProjectActionIconName = (action: { icon?: string | null }): IconName => {
   const matchedIcon = PROJECT_ACTION_ICONS.find((entry) => entry.key === action.icon);
   return matchedIcon?.Icon ?? 'play';
 };

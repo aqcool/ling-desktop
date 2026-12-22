@@ -295,7 +295,7 @@ const REMOTE_DESKTOP_CLIENT_KIND = 'desktop';
 const ENV_OVERRIDE_HOST_ID = '__env';
 const INSTALLED_APPS_CACHE_TTL_SECS = 60 * 60 * 24;
 const INSTALLED_APPS_CACHE_FILE = 'discovered-apps.json';
-const INSTALLED_APPS_CACHE_VERSION = 4;
+const INSTALLED_APPS_CACHE_VERSION = 5;
 const LINUX_DESKTOP_ENTRIES_CACHE_TTL_MS = 30_000;
 const { autoUpdater } = updaterPkg;
 
@@ -3087,6 +3087,7 @@ const pathExists = async (candidate) => {
 
 const resolveAppBundlePath = async (appName) => {
   if (process.platform !== 'darwin') return null;
+  if (appName === 'Finder') return '/System/Library/CoreServices/Finder.app';
   const bundleName = appName.endsWith('.app') ? appName : `${appName}.app`;
   const candidates = [
     `/Applications/${bundleName}`,
@@ -3231,7 +3232,7 @@ const buildOpenProjectSpecs = ({ projectPath, appId, appName }) => {
     return [{ program: 'open', args: [projectPath] }];
   }
 
-  if (appId === 'terminal' || appId === 'iterm2' || appId === 'ghostty') {
+  if (appId === 'terminal' || appId === 'iterm2' || appId === 'ghostty' || appId === 'warp') {
     return [{ program: 'open', args: ['-a', appName, projectPath] }];
   }
 
@@ -3256,7 +3257,7 @@ const buildOpenFileSpecs = ({ filePath, appId, appName }) => {
   }
 
   const parentDir = path.dirname(filePath);
-  if (appId === 'terminal' || appId === 'iterm2' || appId === 'ghostty') {
+  if (appId === 'terminal' || appId === 'iterm2' || appId === 'ghostty' || appId === 'warp') {
     return [{ program: 'open', args: ['-a', appName, parentDir] }];
   }
 

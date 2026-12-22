@@ -747,7 +747,7 @@ export const Header: React.FC = () => {
         className="app-region-no-drag shrink-0 self-stretch transition-[width] motion-reduce:transition-none"
         style={{ width: headerControlsSpacerWidth, transitionDuration: layoutAnimationMs > 0 ? `${SIDEBAR_SPACER_SPRING.durationMs}ms` : '0ms', transitionTimingFunction: SIDEBAR_SPACER_SPRING.easing }}
       />
-      <div className="flex min-w-0 flex-1 items-center">
+      <div className="@container/chat-header flex min-w-0 flex-1 items-center">
         {activeSurfaceHeader ? (
           <>
           <Tooltip>
@@ -970,7 +970,7 @@ export const Header: React.FC = () => {
                   onClick={handleOpenCurrentMiniChat}
                   className={DESKTOP_HEADER_QUIET_ICON_BUTTON_CLASS}
                 >
-                  <Icon name="picture-in-picture-2" className="h-4 w-4" />
+                  <Icon name="chat-4" className="size-4" />
                 </button>
               </TooltipTrigger>
               <TooltipContent side="bottom">
@@ -992,7 +992,7 @@ export const Header: React.FC = () => {
                     workStatus.active && 'oc-selected text-interactive-selection-foreground hover:text-interactive-selection-foreground',
                   )}
                 >
-                  <Icon name="panel-card" className="h-4 w-4" />
+                  <Icon name="pulse" className="size-4" />
                 </button>
               </TooltipTrigger>
               <TooltipContent side="bottom">

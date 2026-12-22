@@ -5,7 +5,7 @@ import { isDesktopSshRuntimeActive } from '@/lib/desktopSsh';
 import { OPEN_IN_APPS, DEFAULT_OPEN_IN_APP_ID, OPEN_IN_ALWAYS_AVAILABLE_APP_IDS, getOpenInAppById, getPlatformOpenInApp, type OpenInApp } from '@/lib/openInApps';
 import { type SettingsSyncedDetail, updateDesktopSettings } from '@/lib/persistence';
 
-export type OpenInAppOption = OpenInApp;
+export type OpenInAppOption = OpenInApp & Pick<InstalledDesktopAppInfo, 'iconDataUrl'>;
 
 type OpenInAppsState = {
   selectedAppId: string;
@@ -25,10 +25,10 @@ const getAlwaysAvailableApps = (): OpenInAppOption[] => {
 };
 
 const toAvailableApps = (installed: InstalledDesktopAppInfo[]): OpenInAppOption[] => {
-  const allowed = new Set(installed.map((app) => app.name));
+  const icons = new Map(installed.map((app) => [app.name, app.iconDataUrl]));
   return OPEN_IN_APPS
-    .filter((app) => allowed.has(app.appName) || OPEN_IN_ALWAYS_AVAILABLE_APP_IDS.has(app.id))
-    .map(getPlatformOpenInApp);
+    .filter((app) => icons.has(app.appName) || OPEN_IN_ALWAYS_AVAILABLE_APP_IDS.has(app.id))
+    .map((app) => ({ ...getPlatformOpenInApp(app), iconDataUrl: icons.get(app.appName) }));
 };
 
 const getStoredAppId = (): string => {

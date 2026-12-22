@@ -125,7 +125,7 @@ const HeaderProjectControlsComponent: React.FC<{ buttonClassName: string }> = ({
   if (!projectActionsContext) return null;
   return (
     <>
-      <OpenInAppButton directory={projectActionsContext.directory} buttonClassName={buttonClassName} />
+      <OpenInAppButton directory={projectActionsContext.directory} />
       <HeaderProjectAction buttonClassName={buttonClassName} />
     </>
   );

@@ -665,7 +665,6 @@ button:enabled:hover > .oc-action-disc:not([data-idle]) {
   padding-inline-end: calc(var(--oc-toggle-width) + var(--oc-window-buttons-width, 0px));
 }
 
-[data-resource-shell] .oc-status-column,
 [data-resource-shell] [data-context-zone="left"] {
   padding-block-start: var(--oc-header-height);
 }

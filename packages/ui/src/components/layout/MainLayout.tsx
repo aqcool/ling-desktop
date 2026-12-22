@@ -220,11 +220,11 @@ export const MainLayout: React.FC = () => {
                                     {contextPanelDetached ? null : <ContextPanel zone="left" />}
                                     <div className="relative flex flex-1 min-h-0 min-w-0 overflow-y-clip" data-page-scroll-lock="true" data-chat-area="true">
                                         <div className="relative flex min-h-0 min-w-0 flex-1 flex-col" data-workspace-chat="true">
-                                            <div className="oc-chat-frame relative isolate flex min-h-0 flex-1 overflow-hidden">
-                                                <div className={cn('relative flex min-h-0 min-w-0 flex-1 flex-col', !contextPanelDetached && 'mb-2')}>
-                                                    <Header />
-                                                    {!isSurfacePageOpen && <ThemeBackdrop />}
-                                                    <main ref={mainRef} className="min-h-0 min-w-0 flex-1 overflow-hidden relative" data-page-scroll-lock="true">
+                                            <div className="oc-chat-frame relative isolate flex min-h-0 flex-1 flex-col overflow-hidden">
+                                                {!isSurfacePageOpen && <ThemeBackdrop />}
+                                                <Header />
+                                                <div className="relative flex min-h-0 flex-1">
+                                                    <main ref={mainRef} className={cn('relative min-h-0 min-w-0 flex-1 overflow-hidden', !contextPanelDetached && 'mb-2')} data-page-scroll-lock="true">
                                                         <div ref={pinChatWidth} className={cn('absolute inset-0', isSurfacePageOpen && 'invisible')}>
                                                             <ErrorBoundary><ChatView active={!isSettingsDialogOpen && !isSurfacePageOpen} /></ErrorBoundary>
                                                         </div>
@@ -250,8 +250,8 @@ export const MainLayout: React.FC = () => {
                                                                 }} /></ErrorBoundary>
                                                         </div>}
                                                     </main>
+                                                    <div ref={setWorkStatusHost} className={isSurfacePageOpen ? 'hidden' : 'oc-status-host contents'} />
                                                 </div>
-                                                <div ref={setWorkStatusHost} className={isSurfacePageOpen ? 'hidden' : 'oc-status-host contents'} />
                                             </div>
                                             {contextPanelDetached ? null : <ContextPanel zone="bottom" />}
                                         </div>

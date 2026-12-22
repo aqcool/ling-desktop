@@ -10,6 +10,9 @@ export type OpenInApp = {
 export const OPEN_IN_APPS: OpenInApp[] = [
   { id: 'finder', label: 'Finder', appName: 'Finder', icon: 'finder' },
   { id: 'terminal', label: 'Terminal', appName: 'Terminal', icon: 'terminal-box' },
+  ...(typeof window !== 'undefined' && window.__LING_PLATFORM__ === 'darwin'
+    ? [{ id: 'warp', label: 'Warp', appName: 'Warp', icon: 'terminal-box' } as const]
+    : []),
   { id: 'iterm2', label: 'iTerm2', appName: 'iTerm', icon: 'app-iterm2' },
   { id: 'ghostty', label: 'Ghostty', appName: 'Ghostty', icon: 'app-ghostty' },
   { id: 'vscode', label: 'VS Code', appName: 'Visual Studio Code', icon: 'app-vscode' },

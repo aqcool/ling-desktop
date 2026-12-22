@@ -1,10 +1,10 @@
 import React from 'react';
-import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger } from '@/components/ui/context-menu';
+import { Button } from '@/components/ui/button';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { toast } from '@/components/ui';
-import { Icon } from "@/components/icon/Icon";
+import { Icon } from '@/components/icon/Icon';
 import { copyTextToClipboard } from '@/lib/clipboard';
-import { cn } from '@/lib/utils';
 import { useWaitingBlink } from '@/hooks/useDurationTicker';
 import { isDesktopLocalOriginActive, isDesktopShell, openDesktopPath, openDesktopProjectInApp } from '@/lib/desktop';
 import { isDesktopSshRuntimeActive, openDesktopProjectInAppOverSsh, type SshEditorOpenResult } from '@/lib/desktopSsh';
@@ -13,12 +13,14 @@ import { useOpenInAppsStore, type OpenInAppOption } from '@/stores/useOpenInApps
 import { useI18n } from '@/lib/i18n';
 import { traitsOf } from '@/lib/locations/traits';
 
-type OpenInAppButtonProps = {
-  directory: string;
-  buttonClassName: string;
-};
+function AppIcon({ app }: { app: OpenInAppOption }) {
+  if (app.iconDataUrl?.startsWith('data:image/png;base64,')) {
+    return <img src={app.iconDataUrl} alt="" draggable={false} className="size-4 shrink-0" />;
+  }
+  return <Icon name={app.icon} className="size-4" />;
+}
 
-const OpenInAppButtonComponent = ({ directory, buttonClassName }: OpenInAppButtonProps) => {
+const OpenInAppButtonComponent = ({ directory }: { directory: string }) => {
   const { t } = useI18n();
   const selectedAppId = useOpenInAppsStore((state) => state.selectedAppId);
   const availableApps = useOpenInAppsStore((state) => state.availableApps);
@@ -95,53 +97,57 @@ const OpenInAppButtonComponent = ({ directory, buttonClassName }: OpenInAppButto
     toast.success(t('openInApp.toast.pathCopied'));
   };
 
+  const openLabel = t('openInApp.actions.openInAria', { app: selectedApp.label });
   return (
-    <ContextMenu>
+    <div className="app-region-no-drag oc-raised inline-flex shrink-0 items-center rounded-full bg-background dark:bg-surface-elevated">
       <Tooltip>
-        <ContextMenuTrigger render={<div className="inline-flex" />}>
-          <TooltipTrigger asChild>
-            <button
-              type="button"
-              onClick={() => void handleOpen(selectedApp)}
-              className={cn(buttonClassName, blink)}
-              aria-label={t('openInApp.actions.openInAria', { app: selectedApp.label })}
-            >
-              <Icon name={selectedApp.icon} className="size-4" />
-            </button>
-          </TooltipTrigger>
-        </ContextMenuTrigger>
-        <TooltipContent side="bottom">{t('openInApp.actions.openInAria', { app: selectedApp.label })}</TooltipContent>
+        <TooltipTrigger asChild>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="rounded-s-full rounded-e-none"
+            onClick={() => void handleOpen(selectedApp)}
+            aria-label={openLabel}
+          >
+            <span className={blink}><AppIcon app={selectedApp} /></span>
+            <span className="hidden @[24rem]/chat-header:inline">{t('openInApp.actions.open')}</span>
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent side="bottom">{openLabel}</TooltipContent>
       </Tooltip>
-      <ContextMenuContent className="w-56 max-h-[70vh] overflow-y-auto">
-        <ContextMenuItem className="flex items-center gap-2" onClick={() => void handleCopyPath()}>
-          <Icon name="file-copy" className="h-4 w-4" />
-          <span className="typography-ui-label text-foreground">{t('openInApp.actions.copyPath')}</span>
-        </ContextMenuItem>
-        <ContextMenuSeparator />
-        {apps.map((app) => (
-          <ContextMenuItem
-            key={app.id}
-            className="flex items-center gap-2"
-            onClick={() => void handleSelect(app)}
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="rounded-s-none rounded-e-full text-muted-foreground data-[popup-open]:bg-interactive-hover"
+            aria-label={t('sessions.sidebar.session.menu.openIn')}
           >
-            <Icon name={app.icon} className="h-4 w-4" />
-            <span className="typography-ui-label text-foreground">{app.label}</span>
-            {selectedApp.id === app.id ? (
-              <Icon name="check" className="ms-auto h-4 w-4 text-primary" />
-            ) : null}
-          </ContextMenuItem>
-        ))}
-        {isCacheStale ? (
-          <ContextMenuItem
-            className="flex items-center gap-2"
-            onClick={() => void loadInstalledApps(true)}
-          >
-            <Icon name="refresh" className="h-4 w-4" />
-            <span className="typography-ui-label text-foreground">{t('openInApp.actions.refreshApps')}</span>
-          </ContextMenuItem>
-        ) : null}
-      </ContextMenuContent>
-    </ContextMenu>
+            <Icon name="arrow-down-s" className="size-3.5" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-48">
+          {apps.map((app) => (
+            <DropdownMenuItem key={app.id} onSelect={() => void handleSelect(app)}>
+              <AppIcon app={app} />
+              <span className="truncate">{app.label}</span>
+              {selectedApp.id === app.id && <Icon name="check" className="ms-auto size-4 text-foreground" />}
+            </DropdownMenuItem>
+          ))}
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onSelect={() => void handleCopyPath()}>
+            <Icon name="file-copy" className="size-4" />
+            {t('openInApp.actions.copyPath')}
+          </DropdownMenuItem>
+          {isCacheStale && (
+            <DropdownMenuItem onSelect={() => void loadInstalledApps(true)}>
+              <Icon name="refresh" className="size-4" />
+              {t('openInApp.actions.refreshApps')}
+            </DropdownMenuItem>
+          )}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
   );
 };
 
