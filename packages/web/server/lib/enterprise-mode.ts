@@ -387,7 +387,7 @@ export const isProviderConnectRequest = (method: string, requestPath: string) =>
   if (segments === null) return true;
   const [api, group, ...tail] = segments.map((segment) => segment.toLowerCase());
   if (api !== 'api') return false;
-  if (group === 'credential') return tail.length === 0;
+  if (group === 'credential') return tail.length === 0 || tail[1] === 'chatgpt';
   if (group === 'experimental') return tail[0] === 'integration' && tail[1] === 'wellknown';
   if (group !== 'integration' || tail[1] !== 'connect') return false;
   return !isMcpSignIn(segments[2], segments.slice(4));

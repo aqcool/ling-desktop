@@ -22,7 +22,7 @@ export const openCodeCredentialSource = (
   },
   trust: OpenCodeTrustGuard = openCodeTrust,
 ): CredentialSource => {
-  const connected = (defaultDirectory: string | null = null): CredentialSource => {
+  const connected = (defaultDirectory: string | null = null) => {
     const apiUrl = manager.getApiUrl();
     if (!apiUrl) throw new Error('OpenCode API URL is not available');
     return fromConnection({
@@ -41,6 +41,7 @@ export const openCodeCredentialSource = (
   }
   return {
     list: async () => connected().list(),
+    resolveChatGpt: (id) => connected().resolveChatGpt(id),
     create,
     remove: async (credentialID: string) => {
       const remove = connected().remove;

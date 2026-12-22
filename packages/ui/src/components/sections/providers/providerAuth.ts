@@ -177,7 +177,7 @@ export function providerPageSections(input: {
 
 const accountRenewResponseSchema = z.discriminatedUnion('status', [
   z.object({
-    status: z.literal('renewed'),
+    status: z.enum(['renewed', 'current']),
     credentialID: z.string().min(1),
     expires: z.number(),
     methodID: z.string().min(1),
@@ -203,6 +203,7 @@ type AccountRenewResult = z.infer<typeof accountRenewResponseSchema>;
 
 export type AccountRenewState =
   | { status: 'renewed'; expires?: number }
+  | { status: 'current'; methodID: string }
   | { status: 'needs_signin'; methodID?: string }
   | { status: 'unsupported'; methodID?: string }
   | { status: 'failed' };
@@ -216,4 +217,13 @@ export const renewProviderAccount = async (credentialId: string): Promise<Accoun
   const raw: unknown = await response.json().catch(() => null);
   const parsed = accountRenewResponseSchema.safeParse(raw);
   return parsed.success ? parsed.data : { status: 'failed' };
+};
+
+const retiredChatGpt = z.object({ status: z.enum(['retired', 'not_found']) });
+
+export const retireChatGptAccount = async (credentialId: string) => {
+  const response = await runtimeFetch(`/api/credential/${encodeURIComponent(credentialId)}/chatgpt/retire`, { method: 'POST' });
+  if (!response.ok || !retiredChatGpt.safeParse(await response.json()).success) {
+    throw new Error('OpenCode could not retire the previous ChatGPT account');
+  }
 };

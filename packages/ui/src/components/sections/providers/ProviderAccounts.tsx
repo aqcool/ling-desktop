@@ -75,10 +75,13 @@ const AccountSubtitle: React.FC<{
   renewState?: AccountRenewState;
 }> = ({ connection, fallback, renewState }) => {
   const { t } = useI18n();
-  if (connectionNeedsAuth(connection) && connection.status && renewState?.status === 'renewed') {
+  if (connectionNeedsAuth(connection) && connection.status && (renewState?.status === 'renewed' || renewState?.status === 'current')) {
     return <div className="typography-micro text-[var(--status-warning)] break-words">{connection.status.message}</div>;
   }
   if (renewState) {
+    if (renewState.status === 'current') {
+      return <div className="typography-micro text-muted-foreground">{t('settings.providers.accounts.renew.current')}</div>;
+    }
     if (renewState.status === 'renewed') {
       return <div className="typography-micro text-[var(--status-success)] break-words">{t('settings.providers.accounts.renew.renewed')}</div>;
     }
@@ -207,11 +210,12 @@ export const ProviderAccounts: React.FC<ProviderAccountsProps> = ({
           && !hasExternalSignInUrl
           && replacingId !== connection.id
           && Boolean(onReauthenticate)
-          && (renewState?.status === 'needs_signin' || renewState?.status === 'unsupported');
+          && (renewState?.status === 'needs_signin' || renewState?.status === 'unsupported'
+            || renewState?.status === 'current');
         const showCheckRenew = connection.method === 'oauth'
           && !hasExternalSignInUrl
           && replacingId !== connection.id
-          && !showInPlaceSignIn
+          && (!showInPlaceSignIn || (renewState?.status === 'current' && !connectionNeedsAuth(connection)))
           && Boolean(onRenew);
         const labelKeys = METHOD_LABEL_KEYS[connection.method];
         const added = !unused && repeatedLabels.has(connection.label) ? formatAddedDate(connection.id) : null;

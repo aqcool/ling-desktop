@@ -1,7 +1,7 @@
 import { afterAll, afterEach, expect, test } from 'bun:test';
 import { Window } from 'happy-dom';
 import React, { act } from 'react';
-import type { CredentialConnection, SignInMethod } from './providerAuth';
+import type { AccountRenewState, CredentialConnection, SignInMethod } from './providerAuth';
 
 const browser = new Window({ url: 'http://localhost' });
 const descriptors = new Map<string, PropertyDescriptor | undefined>();
@@ -56,7 +56,7 @@ const render = async (input: {
   canAdd?: boolean;
   inUseWithoutCredential?: CredentialConnection['method'] | null;
   renewingId?: string | null;
-  renewStates?: Readonly<Record<string, { status: 'renewed'; expires?: number } | { status: 'needs_signin'; methodID?: string } | { status: 'unsupported'; methodID?: string } | { status: 'failed' }>>;
+  renewStates?: Readonly<Record<string, AccountRenewState>>;
   onRenew?: (account: CredentialConnection) => void;
 }) => {
   const host = document.createElement('div');
@@ -257,6 +257,17 @@ test('an OAuth account offers Check / renew, shows renewal results, and swaps to
   await view.click(view.card('OpenCode Console account'));
   await view.click(view.button('Check / renew'));
   expect(renewedIds).toEqual(['cred_console']);
+
+  const currentView = await render({
+    credentials: [goKey, consoleAccount],
+    activeId: 'cred_console',
+    renewStates: { cred_console: { status: 'current', methodID: 'chatgpt-token-sharing' } },
+    onRenew: () => {},
+  });
+  await currentView.click(currentView.card('OpenCode Console account'));
+  expect(currentView.host.textContent).toContain('No renewal needed yet.');
+  expect(currentView.button('Sign in again')).not.toBe(undefined);
+  expect(currentView.button('Check / renew')).not.toBe(undefined);
 
   const renewedView = await render({
     credentials: [goKey, consoleAccount],

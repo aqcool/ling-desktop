@@ -4,6 +4,7 @@ import { useI18n } from '@/lib/i18n';
 import { opencodeClient } from '@/lib/opencode/client';
 import {
   renewProviderAccount,
+  retireChatGptAccount,
   type AccountRenewState,
   type CredentialConnection,
 } from './providerAuth';
@@ -86,11 +87,13 @@ export function useProviderAccountRenewal(options: {
     setRenewing({ providerId: targetProviderId, accountId: account.id });
     try {
       const result = await renewProviderAccount(account.id);
-      if (result.status === 'renewed') {
+      if (result.status === 'renewed' || result.status === 'current') {
         updateProviderStates(targetProviderId, (prev) => {
           const next = { ...prev };
           delete next[account.id];
-          next[result.credentialID] = { status: 'renewed', expires: result.expires };
+          next[result.credentialID] = result.status === 'current'
+            ? { status: 'current', methodID: result.methodID }
+            : { status: 'renewed', expires: result.expires };
           return next;
         });
         refreshIntegrations();
@@ -128,12 +131,16 @@ export function useProviderAccountRenewal(options: {
     }
   }, [providerId, refreshIntegrations, updateProviderStates]);
 
-  const handleReplacedAccount = React.useCallback(async (oldAccount: CredentialConnection, previousActiveId: string | null) => {
+  const handleReplacedAccount = React.useCallback(async (oldAccount: CredentialConnection, previousActiveId: string | null, methodID?: string) => {
     const targetProviderId = providerId;
     const sdk = opencodeClient.getSdkClient();
     const wasActive = oldAccount.id === previousActiveId;
     try {
-      await sdk.credential.remove({ credentialID: oldAccount.id });
+      if (methodID === 'chatgpt-token-sharing') {
+        await retireChatGptAccount(oldAccount.id);
+      } else {
+        await sdk.credential.remove({ credentialID: oldAccount.id });
+      }
     } catch (error) {
       console.error('Failed to remove replaced provider account:', error);
       toast.error(t('settings.providers.accounts.toast.removeFailed'));

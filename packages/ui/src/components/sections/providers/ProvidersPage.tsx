@@ -712,7 +712,7 @@ export const ProvidersPage: React.FC = () => {
               onRemove: (account) => void handleRemoveAccount(account),
               onRenew: !enterpriseLocked ? (account) => void handleRenewAccount(account) : undefined,
               onReplacedAccount: !enterpriseLocked
-                ? (oldAccount) => handleReplacedAccount(oldAccount, activeAccountId)
+                ? (oldAccount, methodID) => handleReplacedAccount(oldAccount, activeAccountId, methodID)
                 : undefined,
             }}
             inUseWithoutCredential={inUseWithoutCredential}

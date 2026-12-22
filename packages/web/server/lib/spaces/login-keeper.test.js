@@ -9,11 +9,8 @@ const legacy = { methodID: 'chatgpt-browser', refresh: REFRESH, metadata: { acco
 const jwt = (claims) => `h.${Buffer.from(JSON.stringify(claims)).toString('base64url')}.s`;
 
 describe('the issuer request of a login method', () => {
-  it('asks the ChatGPT token endpoint with the login\'s own client id and the API as the resource', () => {
-    expect(exchangeRequestOf(tokenSharing)).toEqual({
-      url: 'https://auth.openai.com/api/accounts/oauth/token',
-      body: { grant_type: 'refresh_token', client_id: 'client_1', refresh_token: REFRESH, resource: 'https://api.openai.com/v1' },
-    });
+  it('leaves ChatGPT token sharing to OpenCode', () => {
+    expect(exchangeRequestOf(tokenSharing)).toBeNull();
   });
 
   it('asks the legacy endpoint with OpenAI\'s app client for the two Codex logins', () => {
@@ -33,11 +30,6 @@ describe('the issuer request of a login method', () => {
 
 describe('the login an answer makes', () => {
   const answer = { access_token: 'at-new', refresh_token: 'rt-new', expires_in: 1800, scope: 'chatgpt.tokens.use.direct other' };
-
-  it('keeps the client id and takes the scopes from the answer for a ChatGPT login, and its end from expires_in', () => {
-    expect(exchangedLoginOf(tokenSharing, answer, NOW)).toEqual({ access: 'at-new', refresh: 'rt-new', expires: NOW + 1800_000, metadata: { clientID: 'client_1', scopes: ['chatgpt.tokens.use.direct', 'other'] } });
-    expect(exchangedLoginOf(tokenSharing, { ...answer, scope: undefined, expires_in: undefined }, NOW)).toEqual({ access: 'at-new', refresh: 'rt-new', expires: NOW + 3600_000, metadata: { clientID: 'client_1', scopes: ['chatgpt.tokens.use.direct'] } });
-  });
 
   it('reads the account id of a legacy login from the id token, then the access token, and keeps the old metadata without one', () => {
     expect(exchangedLoginOf(legacy, { ...answer, id_token: jwt({ chatgpt_account_id: 'acct_id' }), access_token: jwt({ chatgpt_account_id: 'acct_at' }) }, NOW).metadata).toEqual({ accountID: 'acct_id' });
@@ -61,9 +53,9 @@ describe('the exchange', () => {
   it('posts the form to the issuer with its user agent and answers the new login', async () => {
     const { calls, fetch } = fetching(200, JSON.stringify({ access_token: 'at-new', refresh_token: 'rt-new', expires_in: 3600 }));
     const exchange = createLoginExchange({ fetch, now: () => NOW, userAgent: 'Ling/2.2.0' });
-    await expect(exchange(tokenSharing)).resolves.toEqual({ access: 'at-new', refresh: 'rt-new', expires: NOW + 3600_000, metadata: { clientID: 'client_1', scopes: ['chatgpt.tokens.use.direct'] } });
-    expect(calls).toEqual([{ url: 'https://auth.openai.com/api/accounts/oauth/token', init: expect.objectContaining({ method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded', 'user-agent': 'Ling/2.2.0', accept: 'application/json' } }) }]);
-    expect(Object.fromEntries(new URLSearchParams(calls[0].init.body))).toEqual({ grant_type: 'refresh_token', client_id: 'client_1', refresh_token: REFRESH, resource: 'https://api.openai.com/v1' });
+    await expect(exchange(legacy)).resolves.toEqual({ access: 'at-new', refresh: 'rt-new', expires: NOW + 3600_000, metadata: legacy.metadata });
+    expect(calls).toEqual([{ url: 'https://auth.openai.com/oauth/token', init: expect.objectContaining({ method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded', 'user-agent': 'Ling/2.2.0', accept: 'application/json' } }) }]);
+    expect(Object.fromEntries(new URLSearchParams(calls[0].init.body))).toEqual({ grant_type: 'refresh_token', client_id: 'app_EMoamEEZ73f0CkXaXp7hrann', refresh_token: REFRESH });
     expect(calls[0].init.signal).toBeInstanceOf(AbortSignal);
   });
 
@@ -74,11 +66,11 @@ describe('the exchange', () => {
   });
 
   it('fails on a refusal, a body that is not the token answer, and a body too large, without the tokens in the error', async () => {
-    await expect(createLoginExchange({ fetch: fetching(401, '{"error":"invalid_grant"}').fetch })(tokenSharing)).rejects.toMatchObject({ message: 'The login issuer answered 401', code: 'login_refused' });
-    await expect(createLoginExchange({ fetch: fetching(503, 'down').fetch })(tokenSharing)).rejects.not.toHaveProperty('code');
-    await expect(createLoginExchange({ fetch: fetching(200, '{"access_token":"at"}').fetch })(tokenSharing)).rejects.toThrow('did not answer with tokens');
-    await expect(createLoginExchange({ fetch: fetching(200, 'not json').fetch })(tokenSharing)).rejects.toThrow('did not answer with tokens');
-    await expect(createLoginExchange({ fetch: fetching(200, 'x'.repeat(64 * 1024 + 1)).fetch })(tokenSharing)).rejects.toThrow('too large');
+    await expect(createLoginExchange({ fetch: fetching(401, '{"error":"invalid_grant"}').fetch })(legacy)).rejects.toMatchObject({ message: 'The login issuer answered 401', code: 'login_refused' });
+    await expect(createLoginExchange({ fetch: fetching(503, 'down').fetch })(legacy)).rejects.not.toHaveProperty('code');
+    await expect(createLoginExchange({ fetch: fetching(200, '{"access_token":"at"}').fetch })(legacy)).rejects.toThrow('did not answer with tokens');
+    await expect(createLoginExchange({ fetch: fetching(200, 'not json').fetch })(legacy)).rejects.toThrow('did not answer with tokens');
+    await expect(createLoginExchange({ fetch: fetching(200, 'x'.repeat(64 * 1024 + 1)).fetch })(legacy)).rejects.toThrow('too large');
   });
 });
 

@@ -22,7 +22,7 @@ export interface LoginExchangeOptions {
 }
 
 export type AccountRenewResult =
-  | { status: 'renewed'; credentialID: string; expires: number; methodID: string }
+  | { status: 'renewed' | 'current'; credentialID: string; expires: number; methodID: string }
   | { status: 'needs_signin'; methodID: string }
   | { status: 'unsupported'; methodID: string }
   | { status: 'not_found' }
@@ -35,7 +35,6 @@ export interface RenewProviderAccountOptions {
 
 const ISSUER = 'https://auth.openai.com';
 const LEGACY_CLIENT_ID = 'app_EMoamEEZ73f0CkXaXp7hrann';
-const TOKEN_SHARING_RESOURCE = 'https://api.openai.com/v1';
 const TOKEN_SHARING_METHOD = 'chatgpt-token-sharing';
 const LEGACY_METHODS = new Set(['chatgpt-browser', 'chatgpt-headless']);
 const DEFAULT_LIFETIME_S = 3600;
@@ -47,9 +46,7 @@ const tokenAnswerSchema = z.object({
   refresh_token: z.string().min(1),
   expires_in: z.number().positive().optional(),
   id_token: z.string().optional(),
-  scope: z.string().optional(),
 });
-const tokenSharingMetadataSchema = z.object({ clientID: z.string().min(1), scopes: z.array(z.string()).optional() });
 const claimsSchema = z.object({
   chatgpt_account_id: z.string().optional(),
   'https://api.openai.com/auth': z.object({ chatgpt_account_id: z.string().optional() }).optional(),
@@ -70,14 +67,6 @@ const accountIdOf = (token: string | undefined) => {
 };
 
 export function exchangeRequestOf(login: LoginExchangeInput): { url: string; body: Record<string, string> } | null {
-  if (login.methodID === TOKEN_SHARING_METHOD) {
-    const metadata = tokenSharingMetadataSchema.safeParse(login.metadata);
-    if (!metadata.success) return null;
-    return {
-      url: `${ISSUER}/api/accounts/oauth/token`,
-      body: { grant_type: 'refresh_token', client_id: metadata.data.clientID, refresh_token: login.refresh, resource: TOKEN_SHARING_RESOURCE },
-    };
-  }
   if (LEGACY_METHODS.has(login.methodID)) {
     return { url: `${ISSUER}/oauth/token`, body: { grant_type: 'refresh_token', refresh_token: login.refresh, client_id: LEGACY_CLIENT_ID } };
   }
@@ -86,11 +75,6 @@ export function exchangeRequestOf(login: LoginExchangeInput): { url: string; bod
 
 export function exchangedLoginOf(login: LoginExchangeInput, answer: z.infer<typeof tokenAnswerSchema>, now: number): ExchangedLogin {
   const value = { access: answer.access_token, refresh: answer.refresh_token, expires: now + (answer.expires_in ?? DEFAULT_LIFETIME_S) * 1000 };
-  if (login.methodID === TOKEN_SHARING_METHOD) {
-    const metadata = tokenSharingMetadataSchema.parse(login.metadata);
-    const scopes = answer.scope?.split(' ').filter(Boolean) ?? metadata.scopes ?? [];
-    return { ...value, metadata: { ...login.metadata, clientID: metadata.clientID, scopes } };
-  }
   const accountID = accountIdOf(answer.id_token) ?? accountIdOf(answer.access_token);
   return { ...value, metadata: accountID ? { ...login.metadata, accountID } : login.metadata };
 }
@@ -140,7 +124,7 @@ export function renewProviderAccount(
     const stored = await getStoredCredential(credentialID);
     if (!stored) return { status: 'not_found' };
 
-    if (!exchangeRequestOf({ methodID: stored.methodID, refresh: stored.refresh || 'check', metadata: stored.metadata })) {
+    if (stored.methodID !== TOKEN_SHARING_METHOD && !LEGACY_METHODS.has(stored.methodID)) {
       return { status: 'unsupported', methodID: stored.methodID };
     }
 
@@ -153,13 +137,15 @@ export function renewProviderAccount(
       const renewed = await renewStoredCredential(credentialID, exchange);
       if (!renewed) return { status: 'not_found' };
       return {
-        status: 'renewed',
+        status: renewed.current ? 'current' : 'renewed',
         credentialID: renewed.credentialID,
         expires: renewed.login.expires,
         methodID: renewed.login.methodID,
       };
     } catch (error) {
-      if (errorCodeSchema.safeParse(error).data?.code === 'login_refused') {
+      const code = errorCodeSchema.safeParse(error).data?.code;
+      if (code === 'login_unsupported') return { status: 'unsupported', methodID: stored.methodID };
+      if (code === 'login_refused') {
         return { status: 'needs_signin', methodID: stored.methodID };
       }
       return { status: 'failed', methodID: stored.methodID };

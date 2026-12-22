@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { configureOpenCodeCredentials } from './auth.js';
+import { configureOpenCodeCredentials, renewStoredLogin } from './auth.js';
 import { createLoginExchange, renewProviderAccount } from './login-exchange.js';
 
 describe('renewProviderAccount', () => {
   const oauth = {
     type: 'oauth',
-    methodID: 'chatgpt-token-sharing',
+    methodID: 'chatgpt-browser',
     access: 'at-old',
     refresh: 'rt-old',
     expires: 1791600000000,
@@ -45,6 +45,34 @@ describe('renewProviderAccount', () => {
     configureOpenCodeCredentials(null);
   });
 
+  it('lets OpenCode resolve the same ChatGPT credential for settings and spaces without creating or removing a row', async () => {
+    rows[0].value = { ...oauth, methodID: 'chatgpt-token-sharing' };
+    const calls = [];
+    configureOpenCodeCredentials({
+      list: async () => rows,
+      resolveChatGpt: async id => {
+        calls.push(id);
+        rows[0].value = { ...rows[0].value, access: 'at-new', expires: 1791603600000 };
+        return 'renewed';
+      },
+      create: async () => { throw new Error('unexpected replacement'); },
+      remove: async () => { throw new Error('unexpected sign-out'); },
+    });
+    const exchange = async () => { throw new Error('unexpected exchange'); };
+    const [one, two] = await Promise.all([renewProviderAccount('cred_openai', { exchange }), renewProviderAccount('cred_openai', { exchange })]);
+    expect(one).toEqual({ status: 'renewed', methodID: 'chatgpt-token-sharing', credentialID: 'cred_openai', expires: 1791603600000 });
+    expect(two).toEqual(one);
+    expect(calls).toEqual(['cred_openai']);
+    expect((await renewStoredLogin('openai', exchange)).access).toBe('at-new');
+    expect(calls).toEqual(['cred_openai', 'cred_openai']);
+  });
+
+  it('never falls back to exchanging ChatGPT tokens on an external connection', async () => {
+    rows[0].value = { ...oauth, methodID: 'chatgpt-token-sharing' };
+    await expect(renewProviderAccount('cred_openai')).resolves.toEqual({ status: 'unsupported', methodID: 'chatgpt-token-sharing' });
+    expect(created).toBe(0);
+  });
+
   it('renews a supported OAuth credential, preserves metadata, coalesces concurrent clicks, and never returns tokens', async () => {
     let exchangeCalls = 0;
     let releaseExchange;
@@ -70,7 +98,7 @@ describe('renewProviderAccount', () => {
       status: 'renewed',
       credentialID: 'cred_new_1',
       expires: 1791603600000,
-      methodID: 'chatgpt-token-sharing',
+      methodID: 'chatgpt-browser',
     });
     expect(second).toEqual(first);
     expect(JSON.stringify(first)).not.toContain('at-new');
@@ -88,11 +116,11 @@ describe('renewProviderAccount', () => {
     });
     await expect(renewProviderAccount('cred_openai', { exchange: refused })).resolves.toEqual({
       status: 'needs_signin',
-      methodID: 'chatgpt-token-sharing',
+      methodID: 'chatgpt-browser',
     });
     await expect(renewProviderAccount('cred_no_refresh', { exchange: refused })).resolves.toEqual({
       status: 'needs_signin',
-      methodID: 'chatgpt-token-sharing',
+      methodID: 'chatgpt-browser',
     });
   });
 
@@ -118,7 +146,7 @@ describe('renewProviderAccount', () => {
       });
       await expect(renewProviderAccount('cred_openai', { exchange: transient })).resolves.toEqual({
         status: 'failed',
-        methodID: 'chatgpt-token-sharing',
+        methodID: 'chatgpt-browser',
       });
     }
     const transient = createLoginExchange({

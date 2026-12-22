@@ -39,6 +39,15 @@ The web server owns starting and stopping it. `lib/opencode/env-runtime.js` reso
 
 ## Decisions
 
+### ChatGPT credentials
+
+The build adds two actions under the authenticated credential group. Resolve
+uses OpenCode's expiry check and connection resolver. Retire only drops a
+superseded local ChatGPT row after a different ChatGPT credential with the
+same label has become active. Neither action returns a token. The regular
+delete handler can revoke the grant and is reserved for explicit sign-out.
+
+
 ### Why SQLite caches only prepared statements
 
 The Node SQLite client uses Effect's cache, whose completed lookup fibers keep their caller's spans and stack frames. A new SQL shape can then retain the entire conversation that produced it. In a Linux Electron replay with 2,220 seeded messages, live heap grew by about 81 MiB per turn. The web and desktop bundles replace only the two cached lookups with a connection-local LRU of synchronous statements. Uncached preparation, SQL errors, capacity and expiration stay with the driver's rules. When upgrading `@effect/sql-sqlite-node` or Effect, check whether a completed lookup still retains its fiber before removing the rewrite.

@@ -1,6 +1,7 @@
 // external: https://github.com/anomalyco/opencode/blob/v2.3.2/packages/cli/vite.node.config.ts
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import { chatGptCredentialsPlugin } from './chatgpt-credentials.mjs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -632,6 +633,7 @@ export const bundleOpenCodeServer = async ({
   const headWatches = new Set();
   const worktreeReleases = new Set();
   const chatCards = new Set();
+  const chatGptCredentials = new Set();
   const quietSubagentReports = new Set();
   const mcpPoolCwds = new Set();
   const generateLocations = new Set();
@@ -658,6 +660,7 @@ export const bundleOpenCodeServer = async ({
     plugins: [
       claudeAgentSdkPlugin(claudeAgentSdkEntry),
       chatCardsPlugin(chatCards),
+      chatGptCredentialsPlugin(chatGptCredentials),
       headWatchPlugin(headWatches),
       worktreeReleasePlugin(worktreeReleases),
       quietSubagentReportPlugin(quietSubagentReports),
@@ -681,6 +684,7 @@ export const bundleOpenCodeServer = async ({
   if (headWatches.size === 0) throw new Error('Failed to rewrite the HEAD watch');
   if (!quietSubagentReports.size) throw new Error('Failed to hold interim subagent notes');
   if (!chatCards.size) throw new Error('Failed to bundle Code Mode chat cards');
+  if (chatGptCredentials.size !== 2) throw new Error("Failed to bundle ChatGPT credential actions");
   if (worktreeReleases.size !== 5) throw new Error('Failed to bundle Windows worktree release');
   if (preserveRevertFiles.size !== 6) throw new Error('Failed to bundle conversation-only revert staging');
   if (generateLocations.size === 0) throw new Error('Failed to rewrite GenerateHandler location resolution');

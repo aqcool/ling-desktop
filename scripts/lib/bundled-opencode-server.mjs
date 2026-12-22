@@ -15,8 +15,8 @@ const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
 
 export const bundledOpenCodeSourceFingerprint = (repoRoot) => {
   const hash = createHash('sha256');
-  for (const name of ['web', 'electron']) {
-    hash.update(createHash('sha256').update(fs.readFileSync(path.join(repoRoot, 'packages', name, 'scripts', 'prepare-opencode-server.mjs'))).digest());
+  for (const file of ['web/scripts/prepare-opencode-server.mjs', 'web/scripts/chatgpt-credentials.mjs', 'electron/scripts/prepare-opencode-server.mjs']) {
+    hash.update(createHash('sha256').update(fs.readFileSync(path.join(repoRoot, 'packages', file))).digest());
   }
   return hash.digest('hex');
 };

@@ -45,6 +45,8 @@ test('a same-version bundle is stale when its Ling build recipe changed', () => 
       fs.mkdirSync(path.join(dir, 'scripts'), { recursive: true });
       fs.writeFileSync(path.join(dir, 'scripts', 'prepare-opencode-server.mjs'), '// original recipe');
     }
+    const credentials = path.join(web, 'scripts', 'chatgpt-credentials.mjs');
+    fs.writeFileSync(credentials, '// initial credential handler');
     fs.writeFileSync(path.join(electron, 'package.json'), JSON.stringify({ devDependencies: { '@opencode/server': '2.5.1' } }));
     fs.writeFileSync(path.join(artifact, 'serve.mjs'), '');
     const manifestPath = path.join(artifact, 'assets', 'manifest.json');
@@ -53,6 +55,9 @@ test('a same-version bundle is stale when its Ling build recipe changed', () => 
     assert.equal(isBundledOpenCodeServerCurrent(root), false);
     fs.writeFileSync(manifestPath, JSON.stringify({ ...manifest, sourceFingerprint: bundledOpenCodeSourceFingerprint(root) }));
     assert.equal(ensureBundledOpenCodeServer(root), artifact);
+    fs.writeFileSync(credentials, '// changed credential handler');
+    assert.equal(isBundledOpenCodeServerCurrent(root), false);
+    fs.writeFileSync(manifestPath, JSON.stringify({ ...manifest, sourceFingerprint: bundledOpenCodeSourceFingerprint(root) }));
     fs.writeFileSync(path.join(web, 'scripts', 'prepare-opencode-server.mjs'), '// patched recipe');
     assert.equal(isBundledOpenCodeServerCurrent(root), false);
   } finally {

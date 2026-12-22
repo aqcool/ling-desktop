@@ -295,7 +295,7 @@ describe('readOpenCodeCredentials', () => {
 
 describe('renewStoredLogin', () => {
   const stored = (entries) => entries.map((entry) => ({ ...entry }));
-  const oauth = { type: 'oauth', methodID: 'chatgpt-token-sharing', access: 'at-old', refresh: 'rt-old', expires: 1791600000000, metadata: { clientID: 'client_1', scopes: ['chatgpt.tokens.use.direct'] } };
+  const oauth = { type: 'oauth', methodID: 'chatgpt-browser', access: 'at-old', refresh: 'rt-old', expires: 1791600000000, metadata: { clientID: 'client_1', scopes: ['chatgpt.tokens.use.direct'] } };
   let server;
   let rows;
   let requests;
@@ -345,8 +345,8 @@ describe('renewStoredLogin', () => {
   it('hands the refresh token to the exchange, writes the new login first and removes the old row after it, and answers without the refresh token', async () => {
     const given = [];
     const answer = await renewStoredLogin('openai', async (login) => { given.push(login); return { access: 'at-new', refresh: 'rt-new', expires: 1791603600000, metadata: { clientID: 'client_1', scopes: ['chatgpt.tokens.use.direct'] } }; });
-    expect(given).toEqual([{ methodID: 'chatgpt-token-sharing', refresh: 'rt-old', metadata: oauth.metadata }]);
-    expect(answer).toEqual({ methodID: 'chatgpt-token-sharing', access: 'at-new', expires: 1791603600000, metadata: oauth.metadata });
+    expect(given).toEqual([{ methodID: 'chatgpt-browser', refresh: 'rt-old', metadata: oauth.metadata }]);
+    expect(answer).toEqual({ methodID: 'chatgpt-browser', access: 'at-new', expires: 1791603600000, metadata: oauth.metadata });
     expect(requests.map(({ method, url }) => `${method} ${url}`)).toEqual(['GET /api/credential', 'GET /api/credential', 'POST /api/credential', 'DELETE /api/credential/cred_openai_old']);
     expect(requests[2].body).toEqual({ integrationID: 'openai', label: 'My ChatGPT', activate: true, value: { ...oauth, access: 'at-new', refresh: 'rt-new', expires: 1791603600000 } });
     expect(rows).toEqual([expect.objectContaining({ integrationID: 'deepseek' }), { id: 'cred_made_1', integrationID: 'openai', label: 'My ChatGPT', active: true, value: { ...oauth, access: 'at-new', refresh: 'rt-new', expires: 1791603600000 } }]);
@@ -367,7 +367,7 @@ describe('renewStoredLogin', () => {
       rows[0] = { ...rows[0], value: { ...oauth, access: 'at-by-opencode', refresh: 'rt-by-opencode', expires: 1791607200000 } };
       return { access: 'at-new', refresh: 'rt-new', expires: 1791603600000 };
     });
-    expect(answer).toEqual({ methodID: 'chatgpt-token-sharing', access: 'at-by-opencode', expires: 1791607200000, metadata: oauth.metadata });
+    expect(answer).toEqual({ methodID: 'chatgpt-browser', access: 'at-by-opencode', expires: 1791607200000, metadata: oauth.metadata });
     expect(requests.filter(({ method }) => method !== 'GET')).toEqual([]);
     const signedOut = await renewStoredLogin('openai', async () => { rows = rows.filter((row) => row.integrationID !== 'openai'); return { access: 'at-new', refresh: 'rt-new', expires: 1 }; });
     expect(signedOut).toBeNull();
@@ -405,7 +405,7 @@ describe('renewStoredLogin', () => {
     });
     expect(renewed).toEqual({
       credentialID: 'cred_made_1',
-      login: { methodID: 'chatgpt-token-sharing', access: 'at-sec-new', expires: 1791609900000, metadata: oauth.metadata },
+      login: { methodID: 'chatgpt-browser', access: 'at-sec-new', expires: 1791609900000, metadata: oauth.metadata },
     });
     // Original active account stayed active; replacement kept activate: false and label.
     expect(rows.find((row) => row.id === 'cred_openai_old')?.active).toBe(true);
@@ -429,7 +429,7 @@ describe('renewStoredLogin', () => {
     });
     expect(meanwhileResult).toEqual({
       credentialID: 'cred_openai_old',
-      login: { methodID: 'chatgpt-token-sharing', access: 'at-opencode-won', expires: 1791699900000, metadata: oauth.metadata },
+      login: { methodID: 'chatgpt-browser', access: 'at-opencode-won', expires: 1791699900000, metadata: oauth.metadata },
     });
 
     // Concurrent renewStoredLogin and renewStoredCredential on the same active row share one exchange,

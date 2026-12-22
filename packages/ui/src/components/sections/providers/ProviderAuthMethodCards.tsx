@@ -36,7 +36,7 @@ interface ProviderAuthAccounts {
   onRename: (account: CredentialConnection, label: string) => void;
   onRemove: (account: CredentialConnection) => void;
   onRenew?: (account: CredentialConnection) => void;
-  onReplacedAccount?: (oldAccount: CredentialConnection) => void | Promise<void>;
+  onReplacedAccount?: (oldAccount: CredentialConnection, methodID?: string) => void | Promise<void>;
 }
 
 interface ProviderAuthMethodCardsProps {
@@ -167,7 +167,7 @@ export const ProviderAuthMethodCards: React.FC<ProviderAuthMethodCardsProps> = (
               setReplaceFlowActive(false);
               setReplacingAccount(null);
               if (accounts?.onReplacedAccount) {
-                await accounts.onReplacedAccount(target);
+                await accounts.onReplacedAccount(target, replacingAccount.methodID);
               } else {
                 await onSignedIn();
               }

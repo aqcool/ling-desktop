@@ -18,8 +18,12 @@ interface CreateCredential {
   (input: OAuthCreateInput): Promise<OAuthEntry>;
   (input: CredentialCreateInput): Promise<CredentialEntry>;
 }
+const chatGptResolution = z.object({ status: z.enum(['current', 'renewed', 'not_found', 'needs_signin', 'failed']) });
+type ChatGptResolution = z.infer<typeof chatGptResolution>['status'] | 'unsupported';
+
 export interface CredentialSource {
   list: () => Promise<CredentialEntry[]>;
+  resolveChatGpt?: (id: string) => Promise<ChatGptResolution>;
   create?: CreateCredential;
   remove?: (credentialID: string) => Promise<void>;
   connectionId?: () => string;
@@ -60,10 +64,11 @@ export const openCodeCredentialSource = ({
   getLaunchEnvironment = () => null,
   getDefaultDirectory = () => null,
 }: CredentialConnection) => {
+  const connectionId = () => buildOpenCodeUrl('', '').replace(/\/+$/, '');
   const client = (directory: string | null = null) => {
     const headers = { ...getOpenCodeAuthHeaders() };
     if (directory) headers['x-opencode-directory'] = encodeURIComponent(directory);
-    return OpenCode.make({ baseUrl: buildOpenCodeUrl('', '').replace(/\/+$/, ''), headers });
+    return OpenCode.make({ baseUrl: connectionId(), headers });
   };
   function create(input: OAuthCreateInput): Promise<OAuthEntry>;
   function create(input: CredentialCreateInput): Promise<CredentialEntry>;
@@ -77,7 +82,15 @@ export const openCodeCredentialSource = ({
     list: () => client().credential.list(),
     create,
     remove: (credentialID: string) => client().credential.remove({ credentialID }),
-    connectionId: () => buildOpenCodeUrl('', '').replace(/\/+$/, ''),
+    connectionId,
+    resolveChatGpt: async (id: string): Promise<ChatGptResolution> => {
+      const response = await fetch(`${connectionId()}/api/credential/${encodeURIComponent(id)}/chatgpt/resolve`, {
+        method: 'POST', headers: getOpenCodeAuthHeaders(), redirect: 'error', signal: AbortSignal.timeout(40_000),
+      });
+      if (response.status === 404 || response.status === 405) return 'unsupported';
+      if (!response.ok) return 'failed';
+      return chatGptResolution.parse(await response.json()).status;
+    },
     launchEnvironment: getLaunchEnvironment,
     listEnvironmentKeys: async () => {
       const environment = getLaunchEnvironment();
@@ -200,6 +213,7 @@ export interface StoredCredential {
 export interface RenewedCredential {
   credentialID: string;
   login: StoredLogin;
+  current?: boolean;
 }
 export interface ExchangedLogin {
   access: string;
@@ -372,8 +386,18 @@ const runCredentialRenewal = (
   if (existing) return existing;
 
   const task = (async (): Promise<RenewedCredential | null> => {
-    if (!current.create || !current.remove) throw new Error('This OpenCode connection cannot write a login');
     const { methodID, refresh, metadata } = before.value;
+    if (methodID === 'chatgpt-token-sharing') {
+      const status = before.integrationID === 'openai' && current.resolveChatGpt
+        ? await current.resolveChatGpt(before.id) : 'unsupported';
+      if (status === 'unsupported') throw Object.assign(new Error('OpenCode cannot renew this login'), { code: 'login_unsupported' });
+      if (status === 'needs_signin') throw Object.assign(new Error('Sign in to ChatGPT again'), { code: 'login_refused' });
+      if (status === 'failed') throw new Error('OpenCode could not renew this login');
+      if (status === 'not_found') return null;
+      const entry = selectedCredential(await current.list(), before.id);
+      return entry ? { credentialID: entry.id, login: projectLogin(entry.value), current: status === 'current' } : null;
+    }
+    if (!current.create || !current.remove) throw new Error('This OpenCode connection cannot write a login');
     const exchanged = await exchange({ methodID, refresh, metadata: metadata ?? {} });
     const entries = await current.list();
     const meanwhile = preserveActive
@@ -405,7 +429,6 @@ export async function renewStoredCredential(
 ): Promise<RenewedCredential | null> {
   const current = source;
   if (!current) throw new Error('OpenCode is not connected yet');
-  if (!current.create || !current.remove) throw new Error('This OpenCode connection cannot write a login');
   const before = selectedCredential(await current.list(), credentialID);
   if (!before) return null;
   return runCredentialRenewal(current, before, exchange, true);
@@ -417,9 +440,9 @@ export async function renewStoredLogin(
 ) {
   const current = source;
   if (!current) throw new Error('OpenCode is not connected yet');
-  if (!current.create || !current.remove) throw new Error('This OpenCode connection cannot write a login');
   const before = selectedLogin(await current.list(), integrationID);
   if (!before) return null;
   const renewed = await runCredentialRenewal(current, before, exchange, false);
+  if (before.value.methodID === 'chatgpt-token-sharing') return getStoredLogin(integrationID);
   return renewed ? renewed.login : null;
 }

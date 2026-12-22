@@ -466,6 +466,8 @@ describe('enterprise policy', () => {
       '/api/integration/openai/connect/key/',
       '/api/credential',
       '/api/credential/',
+      '/api/credential/cred_1/chatgpt/resolve',
+      '/api/credential/cred_1/chatgpt/retire',
       '/API//credential;x',
     ])('refuses POST %s', (requestPath) => {
       expect(isProviderConnectRequest('POST', requestPath)).toBe(true);
