@@ -1,10 +1,8 @@
 {
   "$schema": "https://unpkg.com/knip@latest/schema.json",
   "ignore": [
-    "packages/mobile/android/app/src/main/assets/public/**",
-    "packages/mobile/ios/App/App/public/**",
     "packages/sdk/examples/**",
-    "packages/web/build/**",
+    "packages/web/build/**"
   ],
   "workspaces": {
     ".": {
@@ -126,13 +124,8 @@
       ]
     },
     "packages/mobile": {
-      "entry": [
-        "scripts/**/*.{js,cjs,mjs,ts}"
-      ],
-      "project": [
-        "*.{js,cjs,mjs,ts}",
-        "scripts/**/*.{js,cjs,mjs,ts}"
-      ]
+      "entry": ["src/app/**/*.tsx", "src/**/*.test.ts"],
+      "project": ["src/**/*.{ts,tsx}"]
     }
   }
 }

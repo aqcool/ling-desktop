@@ -37,14 +37,14 @@ Every fix and feature goes through these steps, in order. What counts as proof, 
 - `packages/web`: web surfaces, ling server, managed/external OpenCode lifecycle, and CLI.
 - `packages/electron`: native desktop shell and privileged Electron boundary.
 - `packages/vscode`: extension host, webview, and runtime bridge.
-- `packages/mobile`: Capacitor iOS/Android shell; bundles the mobile web surface and connects to an existing ling server.
+- `packages/mobile`: Expo and React Native app for iOS and Android. See its design.md for the execution model and interactive prototype.
 - `packages/docs`: product documentation; not a Bun workspace.
 - `packages/sdk`: guest contract for third-party panels. Manifest parse, iframe envelope, `connectHost`. Host and guest import from here; do not copy these types into `packages/ui`.
 - `packages/extensions`: app-owned SDK extensions and their build registry, not a Bun workspace. See its `DOCUMENTATION.md` for trust, packaging, and migration rules.
 
 Shared UI data access and OpenCode calls: `ui-api-decoupling`.
 
-Shared contracts must define intentional behavior for every applicable runtime: web, desktop, VS Code, hosted mobile, and Capacitor mobile.
+Shared contracts must define intentional behavior for every applicable runtime: web, desktop, VS Code, hosted mobile, and native mobile.
 
 ## Always-On Constraints
 

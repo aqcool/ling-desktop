@@ -25,6 +25,8 @@ import {
   SHARED_CONFIG_RELATIVE_PATH,
   SHARED_SETUP_KEYS,
   applySharedProjectSetupPatch,
+  checkedStarterPatch,
+  StarterConflict,
   defineOwnEntry,
   isSharedProjectConfigEmpty,
   mergeProjectSetup,
@@ -759,11 +761,11 @@ export const createProjectConfigRuntime = (deps: ProjectConfigDependencies) => {
   const readProjectSetup = async (projectID: string | undefined) => mergedProjectSetupOf(projectID, await readRawSetup(projectID));
 
   const updateProjectSetup = async (projectID: string | undefined, patch: SharedProjectDocument) => {
-    const stored = projectSetupPatchToStored(patch);
     const safeProjectID = sanitizeProjectID(projectID);
     return withSetupWriteLock(safeProjectID, (storageID) => withProjectWriteLock(safeProjectID, async () => {
       const existing = await readSetupOfStorage(storageID, safeProjectID);
       const checkout = await readRawProjectConfigFromDisk(safeProjectID);
+      const stored = projectSetupPatchToStored(checkedStarterPatch(patch, projectSetupViewOf(existing.document).draftStarters));
       const merged: SharedProjectDocument = { ...existing.document, ...stored };
       for (const [key, value] of Object.entries(stored)) {
         if (value === undefined) delete merged[key];
@@ -799,7 +801,9 @@ export const createProjectConfigRuntime = (deps: ProjectConfigDependencies) => {
       if (currentRead.status === 'invalid' && currentRead.unread) throw new Error(currentRead.reason);
       const current = currentRead.status === 'ok' ? currentRead.config : EMPTY_SHARED_PROJECT_CONFIG;
       const document = currentRead.document ?? {};
-      const next = applySharedProjectSetupPatch(current, patch);
+      const checked = checkedStarterPatch(patch, current.draftStarters);
+      if (checked !== patch && currentRead.status === 'invalid') throw new StarterConflict();
+      const next = applySharedProjectSetupPatch(current, checked);
 
       await writeSharedProjectFile(
         projectPath,
@@ -808,8 +812,11 @@ export const createProjectConfigRuntime = (deps: ProjectConfigDependencies) => {
 
       const hash = sharedTrustHashOf(next);
       const personalNext = { ...personalRaw };
-      if (hash) personalNext.sharedTrust = { hash, trustedAt: Date.now() };
-      else delete personalNext.sharedTrust;
+      // Updating shortcuts alone cannot grant trust to unrelated executable settings.
+      if (checked === patch) {
+        if (hash) personalNext.sharedTrust = { hash, trustedAt: Date.now() };
+        else delete personalNext.sharedTrust;
+      }
       await writeSetupOfStorage(storageID, personalNext);
       if (personal.inCheckout) await removeSetupFromCheckoutUnlocked(sanitizeProjectID(projectID));
       if ((await readRawProjectConfigFromDisk(projectID)).notesTodosInRepository === true) personalNext.notesTodosInRepository = true;

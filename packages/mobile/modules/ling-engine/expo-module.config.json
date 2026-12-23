@@ -1,0 +1,5 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": { "appDelegateSubscribers": ["LingPushSubscriber"], "modules": ["LingEngineModule"], "podspecPath": "LingEngine.podspec" },
+  "android": { "modules": ["expo.modules.lingengine.LingEngineModule"] }
+}

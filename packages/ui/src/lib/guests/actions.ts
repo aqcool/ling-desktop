@@ -1,6 +1,5 @@
 import {
   GUEST_ITEM_MESSAGE_TEXT_MAX,
-  GUEST_ITEM_SESSION_MAX,
   type GuestActionContribution,
   type GuestActionRole,
   type GuestItemRole,
@@ -15,6 +14,7 @@ import { readContextPart } from '@/lib/messages/contextParts';
 import { formatContextMessage } from '@/lib/messages/messageMarkdown';
 import { hasParts } from '@/lib/opencode/model';
 
+import { withSessionMessages } from './session-item';
 import { isGuestActive } from './capabilities.ts';
 import { guestPackageIconSrc, resolveGuestIconName } from './icon.ts';
 import type { InstalledGuest } from './types.ts';
@@ -132,15 +132,5 @@ export const buildGuestSessionItem = (
     const message = toSessionItemMessage(record);
     if (message) messages.push(message);
   }
-  const frame = JSON.stringify({ ...item, messages: [], truncated: true }).length;
-  const sizes = messages.map((message) => JSON.stringify(message).length);
-  let total = sizes.reduce((sum, size) => sum + size, 0) + Math.max(0, messages.length - 1);
-  let dropped = 0;
-  while (messages.length - dropped > 0 && frame + total > GUEST_ITEM_SESSION_MAX) {
-    total -= sizes[dropped] + (messages.length - dropped > 1 ? 1 : 0);
-    dropped += 1;
-  }
-  item.messages = dropped > 0 ? messages.slice(dropped) : messages;
-  if (dropped > 0) item.truncated = true;
-  return item;
+  return withSessionMessages(item, messages);
 };

@@ -1,34 +1,10 @@
 import React from 'react';
-import { matchesFileEditorPattern, type FileEditorContribution } from '@ling/sdk';
-
-import { isGuestActive } from './capabilities.ts';
+import { findGuestFileEditor } from './file-editor-match';
+export { findGuestFileEditor } from './file-editor-match';
+import type { GuestFileEditorMatch } from './file-editor-match';
 import { guestsInScope, useGuestScopeStore } from './folders.ts';
 import { useGuestsStore } from './store.ts';
 import type { InstalledGuest } from './types.ts';
-
-type GuestFileEditorMatch = {
-  guestId: string;
-  editor: FileEditorContribution;
-};
-
-const fileNameOf = (filePath: string): string => filePath.slice(filePath.replace(/\\/g, '/').lastIndexOf('/') + 1);
-
-export const findGuestFileEditor = (
-  guests: readonly InstalledGuest[],
-  filePath: string,
-): GuestFileEditorMatch | null => {
-  const fileName = fileNameOf(filePath);
-  if (!fileName) return null;
-  for (const guest of guests) {
-    if (!guest.fileEditors?.length || !isGuestActive(guest)) continue;
-    for (const editor of guest.fileEditors) {
-      if (editor.match.some((pattern) => matchesFileEditorPattern(fileName, pattern))) {
-        return { guestId: guest.id, editor };
-      }
-    }
-  }
-  return null;
-};
 
 export const findOpenGuestFileEditor = (filePath: string): GuestFileEditorMatch | null => (
   findGuestFileEditor(guestsInScope(useGuestsStore.getState().guests, useGuestScopeStore.getState().paths), filePath)

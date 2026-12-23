@@ -7,8 +7,10 @@ export async function writeTempFiles(
   files: readonly TempFileSource[],
   assertCurrent: () => void,
   write: (path: string, payload: Uint8Array) => Promise<string>,
+  folderId?: () => string,
 ): Promise<TempFileResult[]> {
-  const folderName = Array.from(crypto.getRandomValues(new Uint8Array(8)), (byte) => byte.toString(16).padStart(2, "0")).join("")
+  const folderName = folderId?.() ?? Array.from(crypto.getRandomValues(new Uint8Array(8)), (byte) => byte.toString(16).padStart(2, "0")).join("")
+  if (!/^[a-zA-Z0-9_-]+$/.test(folderName)) throw new Error("Invalid temporary folder")
   const folder = `${root.replace(/[\\/]+$/, "")}/ling/${folderName}`
   const results: TempFileResult[] = []
   for (const { filename, bytes } of files) {

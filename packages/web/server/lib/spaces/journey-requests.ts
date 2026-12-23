@@ -64,7 +64,10 @@ export const openDomainRequestSchema = z.object({
   domain: z.string().trim().toLowerCase().pipe(domainSchema),
 }).strict();
 
+const previewCommit = z.string().regex(/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/);
+const preview = z.object({ result: previewCommit, lastApplied: previewCommit.nullable(), newPaths: z.number().int().nonnegative().nullable() }).optional();
+
 export const applyRequestSchema = z.discriminatedUnion('as', [
-  z.object({ as: z.literal('branch'), branch: z.string(), removeAfterwards: z.boolean().default(false) }),
-  z.object({ as: z.literal('changes'), removeAfterwards: z.boolean().default(false) }),
+  z.object({ as: z.literal('branch'), branch: z.string(), preview, removeAfterwards: z.boolean().default(false) }),
+  z.object({ as: z.literal('changes'), preview, removeAfterwards: z.boolean().default(false) }),
 ]);

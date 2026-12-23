@@ -1,0 +1,8 @@
+.expo/
+dist/
+/ios/
+/android/
+/modules/ling-engine/vendor/
+/modules/ling-engine/android/.cxx/
+/modules/ling-engine/android/build/
+*.tsbuildinfo

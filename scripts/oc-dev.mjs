@@ -90,7 +90,7 @@ Options:
 
 Mobile tasks:
   build, sync, android-devices, android-connect, android-deploy-usb, android-run, android-logcat,
-  ios-sim-build, ios-sim-run, ios-sim-serve, ios-sim-kill, ios-device-sync-debug
+  ios-sim-build, ios-sim-run, ios-device-sync-debug
 `);
 }
 
@@ -462,17 +462,15 @@ async function startWebDev(options) {
 
 async function mobileTools(options, config) {
   const mobileTaskChoices = [
-    { value: 'build', label: 'Build mobile web assets' },
-    { value: 'sync', label: 'Sync native projects' },
+    { value: 'build', label: 'Export native bundles' },
+    { value: 'sync', label: 'Generate Expo native projects' },
     { value: 'android-devices', label: 'Android: list USB devices' },
     { value: 'android-connect', label: 'Android: connect wireless ADB device' },
     { value: 'android-deploy-usb', label: 'Android: rebuild + deploy to USB device' },
-    { value: 'android-run', label: 'Android: install + launch existing APK' },
+    { value: 'android-run', label: 'Android: build + run' },
     { value: 'android-logcat', label: 'Android: logcat' },
     { value: 'ios-sim-build', label: 'iOS Simulator: build' },
     { value: 'ios-sim-run', label: 'iOS Simulator: install + launch' },
-    { value: 'ios-sim-serve', label: 'iOS Simulator: browser preview' },
-    { value: 'ios-sim-kill', label: 'iOS Simulator: stop browser preview' },
     { value: 'ios-device-sync-debug', label: 'iOS Device: sync + open debugger workspace' },
   ].filter((choice) => isMac || !choice.value.startsWith('ios-'));
   const task = await chooseValue(options.mobileTask, mobileTaskChoices, 'Select mobile action');
@@ -482,33 +480,36 @@ async function mobileTools(options, config) {
   }
 
   const mobileCwd = path.join(repoRoot, 'packages/mobile');
-  const mobileRun = (label, script) => step(label, () => run('bun', ['run', script], { cwd: mobileCwd }));
+  const mobileRun = (label, script, ...args) => step(label, () => run('bun', ['run', script, ...args], { cwd: mobileCwd }));
+  const sdk = process.env.ANDROID_HOME || process.env.ANDROID_SDK_ROOT;
+  const adb = sdk ? path.join(sdk, 'platform-tools', process.platform === 'win32' ? 'adb.exe' : 'adb') : 'adb';
   switch (task) {
-    case 'build': return mobileRun('Building mobile web assets', 'build');
-    case 'sync': return mobileRun('Syncing native projects', 'sync');
-    case 'android-devices': return mobileRun('Listing Android USB devices', 'android:devices');
+    case 'build': return mobileRun('Exporting native bundles', 'build');
+    case 'sync': return mobileRun('Generating native projects', 'prebuild');
+    case 'android-devices': return step('Listing Android devices', () => run(adb, ['devices']));
     case 'android-connect': {
       const address = validateAdbAddress(await chooseText(options.adbAddress, 'Enter wireless ADB address', '192.168.1.139:38181'));
-      step(`Connecting wireless ADB device at ${address}`, () => run('node', ['scripts/with-mobile-env.mjs', `adb connect ${quote(address)}`], { cwd: mobileCwd }));
-      return mobileRun('Listing Android devices', 'android:devices');
+      step(`Connecting wireless ADB device at ${address}`, () => run(adb, ['connect', address], { cwd: mobileCwd }));
+      return step('Listing Android devices', () => run(adb, ['devices']));
     }
-    case 'android-deploy-usb':
-      mobileRun('Building Android debug APK', 'build:android:debug');
-      return mobileRun('Installing and launching Android app on USB device', 'android:run');
-    case 'android-run': return mobileRun('Installing and launching Android app on USB device', 'android:run');
-    case 'android-logcat': return mobileRun('Streaming Android app logs', 'android:logcat');
+    case 'android-deploy-usb': {
+      const hint = 'Connect exactly one authorized USB device and check adb devices';
+      const serial = run(adb, ['-d', 'get-serialno'], { capture: true, label: 'USB device lookup. ' + hint });
+      if (!serial || serial === 'unknown') throw new Error(hint);
+      return mobileRun('Installing on the USB device', 'android', '--device', serial);
+    }
+    case 'android-run': return mobileRun('Building and running Android app', 'android');
+    case 'android-logcat': return step('Streaming Android logs', () => run(adb, ['logcat']));
     case 'ios-sim-build': return mobileRun('Building iOS Simulator app', 'build:ios:simulator');
-    case 'ios-sim-run': return mobileRun('Installing and launching iOS Simulator app', 'sim:run');
-    case 'ios-sim-serve': return mobileRun('Starting iOS Simulator browser preview', 'sim:serve');
-    case 'ios-sim-kill': return mobileRun('Stopping iOS Simulator browser preview', 'sim:kill');
+    case 'ios-sim-run': return mobileRun('Installing and launching iOS Simulator app', 'ios');
     case 'ios-device-sync-debug': {
-      mobileRun('Syncing iOS native project', 'sync');
+      mobileRun('Generating iOS project', 'prebuild:ios');
       const deviceName = process.env.IOS_DEVICE_NAME || config.ios?.deviceName || 'iPhone Bohdan';
       const xcodeAppName = process.env.XCODE_APP_NAME || config.ios?.xcodeAppName || (config.ios?.useXcodeBeta ? 'Xcode-beta' : 'Xcode');
       log.info(`Target physical device: ${deviceName}`);
       log.warn('CLI can sync/build/install parts of iOS, but attaching Apple\'s debugger to a physical iPhone is still Xcode\'s job. Select the device in Xcode and press Run.');
       if (process.platform !== 'darwin') throw new Error('Opening Xcode requires macOS.');
-      return step(`Opening iOS workspace in ${xcodeAppName}`, () => run('open', ['-a', xcodeAppName, path.join(mobileCwd, 'ios/App/App.xcworkspace')]));
+      return step(`Opening iOS workspace in ${xcodeAppName}`, () => run('open', ['-a', xcodeAppName, path.join(mobileCwd, 'ios/Ling.xcworkspace')]));
     }
     default:
       throw new Error(`Unknown mobile task: ${task}`);

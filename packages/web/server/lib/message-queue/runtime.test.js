@@ -1323,6 +1323,9 @@ describe('message queue runtime', () => {
     await replayAfterSend();
     expect(sendPosts(openCode).map((entry) => entry.body.text)).toEqual(['same']);
     await expect(runtime.cancelEnqueue(SESSION, 'client-sibling')).rejects.toMatchObject({ status: 409, message: 'message was already sent' });
+    const replay = await runtime.enqueue(SESSION, DIRECTORY, item({ content: 'same', text: 'same' }), 'client-sibling');
+    expect(replay.itemId).toBe(sibling.itemId);
+    expect(replay.session.items).toEqual([]);
   });
 
   it('refuses to cancel an enqueue whose delivery has started', async () => {

@@ -13,12 +13,12 @@ export const parseClientKey = (value: string) => {
 const conflict = (message: string) => Object.assign(new Error(message), { status: 409 });
 
 export function createEnqueueCancels() {
-  const cancelled = new Set<string>();
-  const delivered = new Set<string>();
+  const cancelled = new Map<string, true>();
+  const delivered = new Map<string, string>();
   const handleOf = (sessionId: string, clientKey: string) => `${sessionId}\0${clientKey}`;
-  const remember = (handles: Set<string>, handle: string) => {
-    handles.add(handle);
-    for (const oldest of handles) {
+  const remember = <T>(handles: Map<string, T>, handle: string, value: T) => {
+    handles.set(handle, value);
+    for (const oldest of handles.keys()) {
       if (handles.size <= SETTLED_ENQUEUE_LIMIT) break;
       handles.delete(oldest);
     }
@@ -27,7 +27,7 @@ export function createEnqueueCancels() {
   return {
     settledItemId: (sessionId: string, clientKey: string, items: KeyedItem[]): string | null | undefined => {
       if (cancelled.delete(handleOf(sessionId, clientKey))) return null;
-      return items.find((entry) => entry.clientKey === clientKey)?.id;
+      return delivered.get(handleOf(sessionId, clientKey)) ?? items.find((entry) => entry.clientKey === clientKey)?.id;
     },
 
     cancel: <T extends KeyedItem>(sessionId: string, clientKey: string, items: T[], sendingId: string | undefined): T | null => {
@@ -35,7 +35,7 @@ export function createEnqueueCancels() {
       if (delivered.has(handle)) throw conflict('message was already sent');
       const item = items.find((entry) => entry.clientKey === clientKey);
       if (!item) {
-        remember(cancelled, handle);
+        remember(cancelled, handle, true);
         return null;
       }
       if (item.id === sendingId) throw conflict('message is being sent');
@@ -43,7 +43,7 @@ export function createEnqueueCancels() {
     },
 
     delivered: (sessionId: string, item: KeyedItem) => {
-      if (item.clientKey) remember(delivered, handleOf(sessionId, item.clientKey));
+      if (item.clientKey) remember(delivered, handleOf(sessionId, item.clientKey), item.id);
     },
   };
 }

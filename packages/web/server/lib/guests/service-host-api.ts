@@ -297,6 +297,7 @@ export const createServiceHostApi = ({ listGuests, control, instructions, readSe
     if (!guestId) return serviceEnded();
     const guest = await approvedGuest(guestId);
     if (!guest) return disabled();
+    if (guestIdOfToken(bearer) !== guestId) return serviceEnded();
     try {
       return await run(guest, parsed.data, bearer);
     } catch (error) {

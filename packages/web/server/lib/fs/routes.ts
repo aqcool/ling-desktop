@@ -6,6 +6,7 @@ import { containedMkdirPath, containedRenamePaths, isPathWithinRoot } from './wo
 import { redactGitText } from '../git/redaction.js';
 import { resolveByteRange } from './byte-range.js';
 import { registerTextFileRoutes } from './text-file-routes.js';
+import { registerFileEditorRoutes } from './file-editor-routes.js';
 import { registerRemovalRoutes, type RemovalRouteDependencies } from './removal-routes.js';
 import { readTextFile } from './text-read.js';
 import { injectPreviewBridge } from './preview-bridge.js';
@@ -1269,6 +1270,11 @@ export const registerFsRoutes = (app: Application, dependencies: FsRouteDependen
   });
 
   registerTextFileRoutes(app, { fsPromises, path, os, resolveWorkspaceTarget, isOsPermissionError, sendOsPermissionDenied });
+  registerFileEditorRoutes(app, '/api/fs/editor', async (req, requested) => {
+    const resolved = await resolveWorkspaceTarget(req, requested);
+    if (!resolved.ok) throw new Error(resolved.error);
+    return { root: resolved.base, target: resolved.resolved };
+  });
   registerRemovalRoutes(app, { fsPromises, path, os, chatsRoots, resolveWorkspaceTarget, resolveProjectDirectory, openCodeSharesFilesystem: dependencies.openCodeSharesFilesystem, isOsPermissionError, sendOsPermissionDenied, listUntrackedFolders: (directory) => listUntrackedFolders(startGit, resolveGitBinaryForSpawn(), directory, gitCheckIgnoreTimeoutMs) });
 
   app.post('/api/fs/upload', async (req, res) => {

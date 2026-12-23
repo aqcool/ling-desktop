@@ -42,8 +42,15 @@ const SERVICE_HEALTH_PATH = '/health';
 const LING_SERVICE_AUTH_HEADER = 'authorization';
 type ServiceHeaders = { Accept: string; authorization: string; [LING_LOCALE_HEADER]: string; 'Content-Type'?: string };
 
+// Embedded Node hosts can supply an independently stoppable service worker.
+type ServiceProcess = Pick<ChildProcess, 'exitCode' | 'signalCode' | 'pid' | 'stdout' | 'stderr'> & {
+  once(event: 'exit', listener: (code: number | null, signal: NodeJS.Signals | null) => void): void;
+  kill(signal: NodeJS.Signals): boolean;
+};
+type LaunchService = (input: { entry: string; packageRoot: string; env: NodeJS.ProcessEnv }) => ServiceProcess;
+
 type ServiceRuntime = {
-  child: ChildProcess;
+  child: ServiceProcess;
   port: number;
   token: string;
   status: 'starting' | 'ready' | 'failed' | 'stopped';
@@ -57,6 +64,8 @@ type HostLifecycle = {
   registryDir: string | null;
   orphansReaped: Promise<void | Awaited<ReturnType<typeof reapOrphanedGuestServices>>>;
   readSettings: () => Promise<{ locale?: unknown }>;
+  launchService?: LaunchService;
+  authorizeService?: (guestId: string, packageRoot: string) => Promise<boolean>;
 };
 type ServiceStart = {
   guestId: string;
@@ -99,10 +108,12 @@ export const configureGuestOpenCodeProvider = (provider: ReturnType<typeof creat
   openCodeProvider = provider;
 };
 
-export const beginGuestServiceHost = ({ registryDir = null, readSettings = noSettings, orphanSignal }: {
+export const beginGuestServiceHost = ({ registryDir = null, readSettings = noSettings, orphanSignal, launchService, authorizeService }: {
   registryDir?: string | null;
   readSettings?: () => Promise<{ locale?: unknown }>;
   orphanSignal?: AbortSignal | Promise<AbortSignal>;
+  launchService?: LaunchService;
+  authorizeService?: HostLifecycle['authorizeService'];
 } = {}) => {
   if (runtimes.size || startingByGuest.size || stoppingByGuest.size) {
     throw new Error('Guest services must finish stopping before a new host starts.');
@@ -123,6 +134,8 @@ export const beginGuestServiceHost = ({ registryDir = null, readSettings = noSet
       }, () => {})
       : Promise.resolve(),
     readSettings,
+    ...(launchService ? { launchService } : {}),
+    ...(authorizeService ? { authorizeService } : {}),
   };
 };
 
@@ -409,7 +422,7 @@ const recordServiceProcess = (registryDir: string | null, child: ChildProcess, s
   });
 };
 
-const collectProcessOutput = (child: ChildProcess, maxChars = 2_000) => {
+const collectProcessOutput = (child: ServiceProcess, maxChars = 2_000) => {
   let stdout = '';
   let stderr = '';
   const append = (stream: 'stdout' | 'stderr', chunk: string | Buffer) => {
@@ -473,6 +486,9 @@ const startGuestService = async ({
   if (cancelled()) {
     throw stoppedError();
   }
+  if (lifecycle.launchService && socketBindings.length > 0) {
+    throw new GuestServiceError('Host socket bindings are unavailable on this runtime.', 'NO_SERVICE');
+  }
   const port = await reserveLoopbackPort();
   if (cancelled()) throw stoppedError();
   const token = crypto.randomBytes(24).toString('hex');
@@ -505,13 +521,26 @@ const startGuestService = async ({
     openCodeProvider?.revokeGuest(guestId);
     throw stoppedError();
   }
-  const child = spawn(titledExecutable(PROCESS_TITLES.extension), [...processTitleArgs(`${PROCESS_TITLES.extension} ${guestId}`), absoluteEntry], {
-    cwd: packageRoot,
-    env,
-    stdio: ['ignore', 'pipe', 'pipe'],
-    windowsHide: true,
-  });
-  const released = recordServiceProcess(lifecycle.registryDir, child, { guestId, token, entry: absoluteEntry });
+  let child: ServiceProcess;
+  let released: Promise<void>;
+  if (lifecycle.launchService) {
+    try {
+      child = lifecycle.launchService({ entry: absoluteEntry, packageRoot, env });
+    } catch {
+      openCodeProvider?.revokeGuest(guestId);
+      throw new GuestServiceError('The extension worker could not start.', 'SERVICE_FAILED');
+    }
+    released = Promise.resolve();
+  } else {
+    const process = spawn(titledExecutable(PROCESS_TITLES.extension), [...processTitleArgs(`${PROCESS_TITLES.extension} ${guestId}`), absoluteEntry], {
+      cwd: packageRoot,
+      env,
+      stdio: ['ignore', 'pipe', 'pipe'],
+      windowsHide: true,
+    });
+    child = process;
+    released = recordServiceProcess(lifecycle.registryDir, process, { guestId, token, entry: absoluteEntry });
+  }
   const output = collectProcessOutput(child);
 
   const runtime: ServiceRuntime = {
@@ -639,6 +668,9 @@ export const openGuestServiceRequest = async ({
   if (!Array.isArray(granted) || !granted.includes('service')
     || (portable && (portable.pinPending || !Array.isArray(savedGrants) || !savedGrants.includes('service')))) {
     throw new GuestServiceError('Allow this extension\'s local service in Settings → Extensions.', 'NO_SERVICE');
+  }
+  if (lifecycle.authorizeService && !await lifecycle.authorizeService(guestId, packageRoot)) {
+    throw new GuestServiceError('The installed extension is unavailable or needs approval.', 'NO_SERVICE');
   }
 
   const socketOverrides = store.serviceSocketOverrides?.[guestId] ?? {};

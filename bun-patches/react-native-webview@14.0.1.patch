@@ -1,0 +1,64 @@
+diff --git a/android/src/main/java/com/reactnativecommunity/webview/RNCWebView.java b/android/src/main/java/com/reactnativecommunity/webview/RNCWebView.java
+--- a/android/src/main/java/com/reactnativecommunity/webview/RNCWebView.java
++++ b/android/src/main/java/com/reactnativecommunity/webview/RNCWebView.java
+@@ -253,6 +253,7 @@
+             this.bridgeListener = new WebViewCompat.WebMessageListener() {
+               @Override
+               public void onPostMessage(@NonNull WebView view, @NonNull WebMessageCompat message, @NonNull Uri sourceOrigin, boolean isMainFrame, @NonNull JavaScriptReplyProxy replyProxy) {
++                if (!isMainFrame || message.getType() != WebMessageCompat.TYPE_STRING) return;
+                 RNCWebView.this.onMessage(message.getData(), sourceOrigin.toString());
+               }
+             };
+@@ -264,10 +265,8 @@
+             );
+           }
+         } else {
+-          if (fallbackBridge == null) {
+-            fallbackBridge = new RNCWebViewBridge(webView);
+-            addJavascriptInterface(fallbackBridge, JAVASCRIPT_INTERFACE);
+-          }
++          // The legacy interface cannot distinguish untrusted child frames.
++          return;
+         }
+         injectJavascriptObject();
+     }
+@@ -276,7 +275,7 @@
+       if (getSettings().getJavaScriptEnabled()) {
+         String js = "(function(){\n" +
+           "    window." + JAVASCRIPT_INTERFACE + " = window." + JAVASCRIPT_INTERFACE + " || {};\n" +
+-          "    window." + JAVASCRIPT_INTERFACE + ".injectedObjectJson = function () { return " + (injectedJavaScriptObject == null ? null : ("`" + injectedJavaScriptObject + "`")) + "; };\n" +
++          "    window." + JAVASCRIPT_INTERFACE + ".injectedObjectJson = function () { return " + (injectedJavaScriptObject == null ? null : org.json.JSONObject.quote(injectedJavaScriptObject)) + "; };\n" +
+           "})();";
+         evaluateJavascriptWithFallback(js);
+       }
+diff --git a/apple/RNCWebViewImpl.m b/apple/RNCWebViewImpl.m
+--- a/apple/RNCWebViewImpl.m
++++ b/apple/RNCWebViewImpl.m
+@@ -789,6 +789,7 @@
+ - (void)userContentController:(WKUserContentController *)userContentController
+       didReceiveScriptMessage:(WKScriptMessage *)message
+ {
++  if (!message.frameInfo.isMainFrame) return;
+   if ([message.name isEqualToString:HistoryShimName]) {
+     if (_onLoadingFinish) {
+       NSMutableDictionary<NSString *, id> *event = [self baseEvent];
+@@ -1735,6 +1736,8 @@
+ - (void)setInjectedJavaScriptObject:(NSString *)source
+ {
+   _injectedJavaScriptObject = source;
++  NSData *encoded = source ? [NSJSONSerialization dataWithJSONObject:source options:NSJSONWritingFragmentsAllowed error:nil] : nil;
++  NSString *literal = encoded ? [[NSString alloc] initWithData:encoded encoding:NSUTF8StringEncoding] : @"null";
+   self.injectedObjectJsonScript = [
+     [WKUserScript alloc]
+     initWithSource: [
+@@ -1742,8 +1745,8 @@
+       stringWithFormat:
+        @"window.%@ = window.%@ || {};"
+       "window.%@.injectedObjectJson = function () {"
+-      "  return `%@`;"
+-      "};", MessageHandlerName, MessageHandlerName, MessageHandlerName, source
++      "  return %@;"
++      "};", MessageHandlerName, MessageHandlerName, MessageHandlerName, literal
+     ]
+     injectionTime:WKUserScriptInjectionTimeAtDocumentStart
+     /* TODO: For a separate (minor) PR: use logic like this (as react-native-wkwebview does) so that messaging can be used in all frames if desired.

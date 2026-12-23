@@ -13,7 +13,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
   Boolean(value && typeof value === 'object' && !Array.isArray(value));
 
 export const getContextObligatoryMessages = (
-  session: Session | null | undefined,
+  session: (Pick<Session, 'id' | 'parentID' | 'metadata'> & {time?: {created?:number}}) | null | undefined,
 ): ContextObligatoryMessage[] => {
   const ling = getSessionMetadata(session).ling;
   if (!isRecord(ling) || !Array.isArray(ling.context_obligatory_messages)) return [];

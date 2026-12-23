@@ -1,7 +1,7 @@
 import type { OpenCodeClient } from "@opencode/client"
 
-import { delay } from "@/lib/timing/delay"
-import { withAbortDeadline } from "@/lib/timing/withAbortDeadline"
+import { delay } from "../timing/delay"
+import { withAbortDeadline } from "../timing/withAbortDeadline"
 
 // external: https://github.com/anomalyco/opencode/blob/v2.4.1/packages/cli/src/services/plugin-startup.ts Since 2.4.0 catalog reads on a cold location answer before its plugins load; plugin.list stays empty until the first activation ends.
 const POLL_MS = 25

@@ -12,7 +12,7 @@ import { z } from 'zod';
 import { normalizePath } from '@/lib/pathNormalization';
 
 import { isGuestActive } from './capabilities.ts';
-import { safeHttpsAddress } from './tool-presentation.ts';
+import { safeHttpsAddress } from './tool-cards.ts';
 import type { InstalledGuest } from './types.ts';
 
 export type GuestMarkEntry = { guestId: string; target: ServiceMarkTarget; mark: ServiceMark };

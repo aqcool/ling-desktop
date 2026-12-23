@@ -500,7 +500,7 @@ export const createProjectContextRuntime = (deps: ProjectContextDependencies) =>
     });
   };
 
-  const updateTodo = async (projectId: string, todoId: string, patch: TodoInput) => {
+  const updateTodo = async (projectId: string, todoId: string, patch: TodoInput, options: { expectedText?: unknown } = {}) => {
     const id = asNonEmptyString(todoId);
     if (!id) throw mutationError('todoId is required', 400);
     const hasText = patch?.text !== undefined;
@@ -509,6 +509,8 @@ export const createProjectContextRuntime = (deps: ProjectContextDependencies) =>
     if (!hasText && !hasCompleted && links.planId === undefined && links.dependsOn === undefined) {
       throw mutationError('text, completed, planId or dependsOn is required', 400);
     }
+    const expected = optionalTextInput.safeParse(options.expectedText);
+    if (!expected.success) throw mutationError('expectedText must be a string', 400);
     const text = hasText ? todoTextInput.parse(patch.text) : null;
     const completed = completedInput.safeParse(patch?.completed);
     if (hasCompleted && !completed.success) {
@@ -518,6 +520,7 @@ export const createProjectContextRuntime = (deps: ProjectContextDependencies) =>
       const current = await readStoredContext(projectId);
       const existing = current.todos.find((todo) => todo.id === id);
       if (!existing) throw mutationError('Todo not found', 404);
+      if (expected.data !== undefined && expected.data !== existing.text) throw mutationError('Todo changed', 409);
       const updated = withLinks({ ...existing }, links);
       if (text !== null) updated.text = text;
       if (hasCompleted && completed.success) updated.completed = completed.data;

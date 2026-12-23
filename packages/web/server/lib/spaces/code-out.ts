@@ -348,10 +348,13 @@ export function createCodeOut({ git, place, temporaryDirectory = os.tmpdir(), re
     return start;
   };
 
-  const requireResult = async (g: HostGit, top: string, spaceId: string) => {
+  const requireResult = async (g: HostGit, top: string, spaceId: string, expectedResult?: string) => {
     const result = await readRef(g, top, resultRef(spaceId));
     if (!result) {
       throw new SpaceError('result_missing', `There is no result of space ${spaceId} in this repository yet. Bring the space's work out first.`);
+    }
+    if (expectedResult !== undefined && expectedResult !== result) {
+      throw new SpaceError('apply_preview_changed', 'Review the latest space changes before applying them.');
     }
     return result;
   };
@@ -572,7 +575,7 @@ export function createCodeOut({ git, place, temporaryDirectory = os.tmpdir(), re
     await requireGitVersion(g, directory);
     const top = await requireWorkTree(g, repository);
     const name = await requireBranchName(g, top, branch);
-    const result = await requireResult(g, top, spaceId);
+    const result = await requireResult(g, top, spaceId, request.expectedResult);
     const objectFormat = line(await g.output(top, ['rev-parse', '--show-object-format']));
     const exists = () => new SpaceError('branch_exists', `A branch named ${name} already exists. Choose another name; the existing branch was not changed.`);
     if (await readRef(g, top, `refs/heads/${name}`)) throw exists();
@@ -975,7 +978,7 @@ export function createCodeOut({ git, place, temporaryDirectory = os.tmpdir(), re
     requireLimit(maxChangedEntries, 'maxChangedEntries');
     await requireGitVersion(g, directory);
     const top = await requireWorkTree(g, repository);
-    return inTurn(await applyTurnKey(g, top, spaceId), () => applyInTurn(startCall(g, directory, top), spaceId, { maxChangedBytes, maxChangedEntries }));
+    return inTurn(await applyTurnKey(g, top, spaceId), () => applyInTurn(startCall(g, directory, top), spaceId, { maxChangedBytes, maxChangedEntries }, request.expectedResult));
   });
 
   const preparePatch = async (call: ApplyCall, from: string, result: string, { maxChangedBytes, maxChangedEntries }: ChangeLimits) => {
@@ -1051,10 +1054,10 @@ export function createCodeOut({ git, place, temporaryDirectory = os.tmpdir(), re
     return named.length === 1 ? named[0] : `${named.slice(0, -1).join(', ')} and ${named.at(-1)}`;
   };
 
-  const applyInTurn = async (call: ApplyCall, spaceId: string, caps: ChangeLimits): Promise<ApplyChangesResult> => {
+  const applyInTurn = async (call: ApplyCall, spaceId: string, caps: ChangeLimits, expectedResult?: string): Promise<ApplyChangesResult> => {
     const { g, top } = call;
     const start = await requireStart(g, top, spaceId);
-    const result = await requireResult(g, top, spaceId);
+    const result = await requireResult(g, top, spaceId, expectedResult);
     if (await readRef(g, top, closedRef(spaceId))) {
       throw new SpaceError(
         'changes_route_closed',

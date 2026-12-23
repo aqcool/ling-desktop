@@ -31,6 +31,7 @@ export interface CodeOutRequest {
 }
 
 export interface ApplyRequest {
+  expectedResult?: string;
   repository: string;
   spaceId: string;
   maxChangedBytes?: number;

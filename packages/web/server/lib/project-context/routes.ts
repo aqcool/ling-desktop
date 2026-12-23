@@ -135,7 +135,7 @@ export const registerProjectContextRoutes = (app: Application, dependencies: Pro
         completed: completed.data,
         planId: body.planId,
         dependsOn: body.dependsOn,
-      }));
+      }, { expectedText: body.expectedText }));
     } catch (error) {
       return respondWithError(res, routeErrorInput.parse(error), 'Failed to update todo');
     }
@@ -193,7 +193,7 @@ export const registerProjectContextRoutes = (app: Application, dependencies: Pro
       const patch: NoteInput = { planId: body.planId };
       if (body.body !== undefined) patch.body = body.body;
       if (body.pinned !== undefined) patch.pinned = body.pinned;
-      const result = await projectContextRuntime.updateNote(req.params.projectId, req.params.noteId, patch);
+      const result = await projectContextRuntime.updateNote(req.params.projectId, req.params.noteId, patch, { expectedBody: body.expectedBody });
       if (!result) {
         return res.status(404).json({ error: 'Note not found' });
       }

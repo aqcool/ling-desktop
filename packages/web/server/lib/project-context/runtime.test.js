@@ -598,6 +598,15 @@ describe('notes', () => {
     }
   });
 
+  test('a stale todo edit cannot overwrite a newer text or toggle', async () => {
+    const { todo } = await runtime.createTodo(PROJECT_ID, { text: 'first' });
+    await runtime.updateTodo(PROJECT_ID, todo.id, { completed: true });
+    await runtime.updateTodo(PROJECT_ID, todo.id, { text: 'second' }, { expectedText: 'first' });
+    await expect(runtime.updateTodo(PROJECT_ID, todo.id, { text: 'third' }, { expectedText: 'first' }))
+      .rejects.toMatchObject({ status: 409 });
+    expect((await runtime.readContext(PROJECT_ID)).todos[0]).toMatchObject({ text: 'second', completed: true });
+  });
+
   test('checks exact bodies and preserves matching, legacy, missing and invalid patch behavior', async () => {
     const { note } = await runtime.createNote(PROJECT_ID, { body: 'original' });
     await expect(runtime.updateNote(PROJECT_ID, note.id, { body: 'new' }, { expectedBody: ' original ' }))

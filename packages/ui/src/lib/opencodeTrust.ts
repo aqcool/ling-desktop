@@ -1,31 +1,9 @@
-
-import { z } from 'zod';
-
+import { OPENCODE_TRUST_ROUTE, assessmentSchema, readOpenCodeTrustRefusal, type OpenCodeTrustAssessment, type OpenCodeTrustItem } from './opencode/trust-wire';
 import { runtimeFetch } from '@/lib/runtime-fetch';
 import { subscribeRuntimeEndpointWillChange } from '@/lib/runtime-switch';
 import { runBackgroundNetworkTask } from '@/lib/background-network';
 
-const OPENCODE_TRUST_ROUTE = '/api/opencode/trust';
-const OPENCODE_TRUST_REQUIRED = 'opencode_trust_required';
-
-const itemSchema = z.object({
-  kind: z.enum(['plugin', 'package', 'mcp', 'lsp', 'formatter', 'shell', 'config', 'env', 'file', 'permission']),
-  source: z.string(),
-  name: z.string(),
-  detail: z.string(),
-});
-
-const assessmentSchema = z.object({
-  directory: z.string(),
-  trusted: z.boolean(),
-  fingerprint: z.string().nullable(),
-  items: z.array(itemSchema),
-});
-
-const refusalSchema = z.object({ code: z.literal(OPENCODE_TRUST_REQUIRED), directory: z.string(), activation: z.boolean().default(false) });
-
-export type OpenCodeTrustItem = z.infer<typeof itemSchema>;
-type OpenCodeTrustAssessment = z.infer<typeof assessmentSchema>;
+export { readOpenCodeTrustRefusal, type OpenCodeTrustItem };
 
 export type OpenCodeTrustChoice = 'trust' | 'skip';
 type OpenCodeTrustOutcome = 'saved' | 'failed' | 'changed' | 'skipped';
@@ -91,16 +69,6 @@ export const clearOpenCodeTrustPause = (directory: string): void => {
 
 export const forgetOpenCodeTrustDeclines = (): void => {
   declined.clear();
-};
-
-export const readOpenCodeTrustRefusal = async (response: Response): Promise<{ directory: string; activation: boolean } | null> => {
-  if (response.status !== 403) return null;
-  try {
-    const parsed = refusalSchema.safeParse(await response.clone().json());
-    return parsed.success ? { directory: parsed.data.directory, activation: parsed.data.activation } : null;
-  } catch {
-    return null;
-  }
 };
 
 export const openCodeTrustRefusalDirectory = async (response: Response): Promise<string | null> => (

@@ -397,8 +397,23 @@ export const acceptsSecretVersion = (vault: PluginSecretVault, version: string) 
   vault.available && (vault.versionPrefix ? version.startsWith(vault.versionPrefix) : !version.startsWith('sealed_'));
 
 const mountedKeyVersions = new Map<string, string | null>();
+const embeddedVaults = new Map<string, PluginSecretVault>();
+
+// Native mobile supplies a key from its own OS-protected storage before loading OpenCode.
+export const registerEmbeddedPluginSecretVault = (dataDir: string, key: Buffer | null): PluginSecretVault => {
+  const directory = path.resolve(dataDir);
+  const existing = embeddedVaults.get(directory);
+  if (existing) return existing;
+  const vault = key?.length === 32
+    ? createSealedVault(directory, Buffer.from(key))
+    : unavailableVault('invalid-credential');
+  embeddedVaults.set(directory, vault);
+  return vault;
+};
 
 export const serverPluginSecretVault = (dataDir: string): PluginSecretVault => {
+  const embedded = embeddedVaults.get(path.resolve(dataDir));
+  if (embedded) return embedded;
   const vault = createPluginSecretVault({ dataDir });
   if (process.env.LING_PLUGIN_KEY_FILE === undefined) return vault;
   const version = vault.versionPrefix ?? null;
@@ -437,6 +452,10 @@ const createMountedVault = (dataDir: string, credential: string): PluginSecretVa
   } catch {
     return unavailableVault('invalid-credential');
   }
+  return createSealedVault(dataDir, key);
+};
+
+const createSealedVault = (dataDir: string, key: Buffer): PluginSecretVault => {
   const directory = path.join(dataDir, 'plugin-secrets-vault');
   const versionPrefix = `sealed_${createHash('sha256').update(key).digest('hex').slice(0, 32)}_`;
   const record = (entry: PluginSecretKey) => {
@@ -598,7 +617,9 @@ export const createRuntimePluginSecretResolver = (
       if (!options) return { options: {} };
       const hasMarker = Object.values(options).some(isPluginSecretMarker);
       if (!hasMarker) return { options };
-      const vault = providedVault !== undefined ? providedVault : (hasDataDir ? createPluginSecretVault({ dataDir, env }) : null);
+      const vault = providedVault !== undefined ? providedVault : (
+        hasDataDir ? embeddedVaults.get(path.resolve(dataDir)) ?? createPluginSecretVault({ dataDir, env }) : null
+      );
       const bindings = hasDataDir ? await readPluginSecretBindings(dataDir) : [];
       return resolvePluginOptionMarkers(target, options, vault, bindings);
     },

@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import { randomBytes, randomUUID } from 'node:crypto';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -10,6 +11,7 @@ import {
   createPluginSecretMarker,
   createPluginSecretVault,
   createRuntimePluginSecretResolver,
+  registerEmbeddedPluginSecretVault,
   resolvePluginOptionMarkers,
   writePluginSecretBindings,
 } from './plugin-secret-vault.js';
@@ -48,6 +50,25 @@ const fakeVault = (entries = new Map(), available = true) => ({
 });
 
 describe('plugin secret markers and authoritative bindings', () => {
+  it('resolves an embedded vault through the same marker path and omits fields outside the binding', async () => {
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), 'ling-embedded-plugin-vault-'));
+    roots.push(root);
+    const key = randomBytes(32);
+    const vault = registerEmbeddedPluginSecretVault(root, key);
+    key.fill(0);
+    const version = vault.versionPrefix + randomUUID();
+    const entry = { guestId: 'teapot', installationId: INSTALLATION, fieldId: 'apiKey', version };
+    const value = randomUUID();
+    await vault.set(entry, value);
+    const directory = path.join(root, 'plugin');
+    await writePluginSecretBindings(root, [{ directory, guestId: entry.guestId, installationId: INSTALLATION, fields: { apiKey: version } }]);
+    const resolver = createRuntimePluginSecretResolver({ LING_PLUGIN_SECRETS_DIR: root });
+    const marker = createPluginSecretMarker();
+    expect((await resolver.resolve(directory, { apiKey: marker, other: marker })).options).toEqual({ apiKey: value });
+    expect((await resolver.resolve(path.join(root, 'other'), { apiKey: marker })).options).toEqual({});
+    const [file] = await fs.readdir(path.join(root, 'plugin-secrets-vault'));
+    expect(await fs.readFile(path.join(root, 'plugin-secrets-vault', file), 'utf8')).not.toContain(value);
+  });
   it('resolves only the current version bound to the loaded plugin directory, declared field, and installation', async () => {
     const entries = new Map([[secretKey({ guestId: 'teapot', installationId: INSTALLATION, fieldId: 'apiKey', version: VERSION_1 }), 'first-secret']]);
     const vault = fakeVault(entries);

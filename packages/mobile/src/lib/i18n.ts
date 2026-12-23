@@ -1,0 +1,222 @@
+export type { I18nKey } from '../../../ui/src/lib/i18n/messages/en';
+import { createContext, useContext } from 'react';
+import { locales,pageLabels } from './pageLabels';
+import { useLocales } from 'expo-localization';
+
+export const Language = createContext<string | undefined>(undefined);
+
+// The example conversation and itinerary are user content. Only app controls change language.
+const keys = ['phone','sessions','settings','new','files','close','send','message','save','saved','demo','move','dark','model','empty','sent','appearance','system','light','smart','add',
+  "back", "find", "recent", "archived", "archive", "restore", "pin", "unpin",
+  "rename", "more", "noResults", "overview", "usage", "schedule", "newTask", "taskName",
+  "prompt", "last", "run", "daily", "enabled", "paused", "time", "edit",
+  "searchSettings", "plugins", "defaultModel", "agent", "effort", "done", "write", "project",
+  "status", "context", "completed", "pending", "draft", "allow", "deny", "workspace",
+  "knowledge", "notes", "preview", "changes", "branch", "disconnect", "reconnect", "offline",
+  "messages", "defaults", "general", "plan", "code", "low", "medium", "high",
+  "allowed", "denied", "host", "noChanges", "transfer",
+] as const;
+type Words<T extends readonly string[]> = { [I in keyof T]: string };
+const labels: Record<string, Words<typeof keys>> = {
+  en: [
+    'This phone','Sessions','Settings','New session','Files','Close','Send','Message Ling','Save to workspace','Saved · View files','Demo','Move session','Dark','Model','No files yet','Demo only. Nothing was sent.','Appearance','System','Light','Interactive cards','Add to conversation',
+    "Back", "Search sessions", "Recent", "Archived", "Archive", "Restore", "Pin session", "Unpin session",
+    "Rename", "More", "No results", "Overview", "Usage", "Scheduled tasks", "New task", "Task name",
+    "Prompt", "Last run", "Run now", "Daily", "Enabled", "Paused", "Time", "Edit",
+    "Search settings", "Plugins", "Default model", "Agent", "Effort", "Done", "Save", "Projects",
+    "Status", "Context", "Completed", "Pending", "Draft", "Allow once", "Deny", "Workspace",
+    "Knowledge", "Notes", "Preview", "Changes", "Branch", "Disconnect", "Reconnect", "Not connected",
+    "Messages", "Default", "Assistant", "Plan", "Code", "Low", "Medium", "High",
+    "Allowed", "Denied", "Host", "No changes", "Only sent messages are copied. Drafts and files stay here.",
+  ],
+  'zh-CN': [
+    '这台手机','会话','设置','新对话','文件','关闭','发送','发消息给 Ling','保存到工作区','已保存 · 查看文件','演示','迁移会话','深色','模型','暂无文件','仅供演示，消息未发送给模型。','外观','跟随系统','浅色','智能卡片','添加到对话',
+    "返回", "搜索项目或会话标题", "最近会话", "已归档", "归档", "恢复", "置顶会话", "取消置顶会话",
+    "重命名", "更多", "无结果", "概览", "用量", "定时任务", "新建任务", "任务名称",
+    "提示词", "查看上次结果", "模拟运行一次", "每天", "已启用", "已暂停", "时间", "编辑",
+    "搜索设置", "插件", "默认模型", "智能体", "思考强度", "完成", "保存", "项目",
+    "会话状态", "上下文", "已完成", "待审批", "草稿", "允许一次", "拒绝", "工作区",
+    "知识", "笔记", "预览", "变更", "分支", "演示目标设备断线", "模拟重新连接", "未连接",
+    "消息", "默认", "通用助手", "计划模式", "编程助手", "低", "中", "高",
+    "已允许", "已拒绝", "主机", "没有已写入的变更", "只复制已发送的消息。草稿和文件留在原设备。",
+  ],
+  'zh-TW': [
+    '這支手機','對話','設定','新增對話','檔案','關閉','傳送','傳訊息給 Ling','儲存到工作區','已儲存 · 查看檔案','示範','移轉對話','深色','模型','尚無檔案','僅供示範，訊息未傳給模型。','外觀','跟隨系統','淺色','智慧卡片','新增至對話',
+    "返回", "搜尋會話", "最近", "已封存", "封存", "恢復", "釘選會話", "取消釘選會話",
+    "重新命名", "更多", "沒有結果", "概覽", "用量", "排程任務", "新增任務", "任務名稱",
+    "提示詞", "上次執行", "立即執行", "每天", "已啟用", "已暫停", "時間", "編輯",
+    "搜尋設定", "外掛", "預設模型", "Agent", "思考強度", "完成", "儲存", "專案",
+    "狀態", "上下文", "已完成", "待處理", "草稿", "允許一次", "拒絕", "工作區",
+    "知識", "筆記", "預覽", "變更", "分支", "中斷連線", "重新連線", "未連線",
+    "訊息", "預設", "通用助理", "規劃模式", "程式助理", "低", "中", "高",
+    "已允許", "已拒絕", "主機", "沒有變更", "只複製已傳送的訊息。草稿和檔案留在原裝置。",
+  ],
+  ja: [
+    'この端末','セッション','設定','新しい会話','ファイル','閉じる','送信','Ling にメッセージ','作業領域に保存','保存済み · ファイルを見る','デモ','会話を移行','ダーク','モデル','ファイルなし','デモのため送信されません。','外観','システム','ライト','対話型カード','会話に追加',
+    "戻る", "セッションを検索", "最近", "アーカイブ済み", "アーカイブ", "復元", "セッションをピン留め", "セッションのピン留めを解除",
+    "名前の変更", "その他", "結果なし", "概要", "使用量", "スケジュールタスク", "新しいタスク", "タスク名",
+    "プロンプト", "最終実行", "今すぐ実行", "毎日", "有効", "一時停止中", "時間", "編集",
+    "設定を検索", "プラグイン", "デフォルトモデル", "エージェント", "努力", "完了", "保存", "プロジェクト",
+    "ステータス", "コンテキスト", "完了", "保留中", "ドラフト", "今回のみ許可", "拒否", "ワークスペース",
+    "知識", "ノート", "プレビュー", "変更", "ブランチ", "切断", "再接続", "未接続",
+    "メッセージ", "デフォルト", "アシスタント", "計画", "コード", "低", "中", "高",
+    "許可済み", "拒否済み", "ホスト", "変更なし", "送信済みのメッセージのみコピーします。下書きとファイルは残ります。",
+  ],
+  ko: [
+    '이 휴대폰','세션','설정','새 대화','파일','닫기','보내기','Ling에 메시지 보내기','작업 공간에 저장','저장됨 · 파일 보기','데모','대화 이전','어둡게','모델','파일 없음','데모입니다. 전송되지 않았습니다.','화면 설정','시스템','밝게','대화형 카드','대화에 추가',
+    "뒤로", "세션 검색", "최근", "보관됨", "보관", "복원", "세션 고정", "세션 고정 해제",
+    "이름 변경", "더 보기", "결과 없음", "개요", "사용량", "예약 작업", "새 작업", "작업 이름",
+    "프롬프트", "마지막 실행", "지금 실행", "매일", "활성화됨", "일시 중지됨", "시간", "편집",
+    "설정 검색", "플러그인", "기본 모델", "에이전트", "추론 강도", "완료", "저장", "프로젝트",
+    "상태", "컨텍스트", "완료됨", "대기 중", "초안", "한 번 허용", "거부", "워크스페이스",
+    "지식", "노트", "미리보기", "변경사항", "브랜치", "연결 해제", "재연결", "연결 안 됨",
+    "메시지", "기본값", "도우미", "계획", "코드", "낮음", "중간", "높음",
+    "허용됨", "거부됨", "호스트", "변경 없음", "보낸 메시지만 복사합니다. 초안과 파일은 여기에 남습니다.",
+  ],
+  de: [
+    'Dieses Handy','Sitzungen','Einstellungen','Neue Sitzung','Dateien','Schließen','Senden','Nachricht an Ling','Im Arbeitsbereich speichern','Gespeichert · Dateien öffnen','Demo','Sitzung übertragen','Dunkel','Modell','Noch keine Dateien','Demo. Keine Nachricht versendet.','Darstellung','System','Hell','Interaktive Karten','Zur Unterhaltung hinzufügen',
+    "Zurück", "Sitzungen durchsuchen", "Kürzlich", "Archiviert", "Archivieren", "Wiederherstellen", "Sitzung anheften", "Sitzung lösen",
+    "Umbenennen", "Mehr", "Keine Treffer", "Übersicht", "Nutzung", "Geplante Aufgaben", "Neue Aufgabe", "Aufgabenname",
+    "Prompt", "Letzte Ausführung", "Jetzt ausführen", "Täglich", "Aktiviert", "Pausiert", "Uhrzeit", "Bearbeiten",
+    "Einstellungen durchsuchen", "Plugins", "Standardmodell", "Agent", "Aufwand", "Fertig", "Speichern", "Projekte",
+    "Status", "Kontext", "Abgeschlossen", "Ausstehend", "Entwurf", "Einmal erlauben", "Ablehnen", "Arbeitsbereich",
+    "Wissen", "Notizen", "Vorschau", "Änderungen", "Branch", "Trennen", "Wiederverbinden", "Nicht verbunden",
+    "Nachrichten", "Standard", "Assistent", "Planung", "Code", "Niedrig", "Mittel", "Hoch",
+    "Erlaubt", "Abgelehnt", "Host", "Keine Änderungen", "Nur gesendete Nachrichten werden kopiert. Entwürfe und Dateien bleiben hier.",
+  ],
+  es: [
+    'Este móvil','Sesiones','Ajustes','Nueva sesión','Archivos','Cerrar','Enviar','Mensaje a Ling','Guardar en el espacio de trabajo','Guardado · Ver archivos','Demostración','Trasladar sesión','Oscuro','Modelo','Sin archivos','Demostración. No se envió nada.','Apariencia','Sistema','Claro','Tarjetas interactivas','Añadir a la conversación',
+    "Atrás", "Buscar sesiones", "Recientes", "Archivadas", "Archivar", "Restaurar", "Anclar sesión", "Desanclar sesión",
+    "Cambiar nombre", "Más", "Sin resultados", "Resumen", "Uso", "Tareas programadas", "Nueva tarea", "Nombre de la tarea",
+    "Prompt", "Última ejecución", "Ejecutar ahora", "Diario", "Habilitado", "Pausado", "Hora", "Editar",
+    "Buscar configuración", "Plugins", "Modelo por defecto", "Agente", "Esfuerzo", "Listo", "Guardar", "Proyectos",
+    "Estado", "Contexto", "Completado", "Pendiente", "Borrador", "Permitir una vez", "Denegar", "Espacio de trabajo",
+    "Conocimiento", "Notas", "Vista previa", "Cambios", "Rama", "Desconectar", "Reconectar", "Sin conexión",
+    "Mensajes", "Predeterminado", "Asistente", "Plan", "Código", "Bajo", "Medio", "Alto",
+    "Permitido", "Denegado", "Equipo", "Sin cambios", "Solo se copian mensajes enviados. Los borradores y archivos se quedan aquí.",
+  ],
+  fr: [
+    'Ce téléphone','Sessions','Réglages','Nouvelle session','Fichiers','Fermer','Envoyer','Écrire à Ling','Enregistrer dans l’espace de travail','Enregistré · Voir les fichiers','Démo','Transférer la session','Sombre','Modèle','Aucun fichier','Démo. Aucun message envoyé.','Apparence','Système','Clair','Cartes interactives','Ajouter à la conversation',
+    "Retour", "Rechercher des sessions", "Récents", "Archivées", "Archive", "Restaurer", "Épingler la session", "Désépingler la session",
+    "Renommer", "Plus", "Aucun résultat", "Vue d’ensemble", "Utilisation", "Tâches planifiées", "Nouvelle tâche", "Nom de la tâche",
+    "Prompt", "Dernière exécution", "Exécuter maintenant", "Tous les jours", "Activé", "En pause", "Heure", "Modifier",
+    "Rechercher dans les paramètres", "Plugins", "Modèle par défaut", "Agent", "Effort", "Terminé", "Enregistrer", "Projets",
+    "Statut", "Contexte", "Terminé", "En attente", "Brouillon", "Autoriser une fois", "Refuser", "Espace de travail",
+    "Connaissances", "Notes", "Aperçu", "Modifications", "Branche", "Déconnecter", "Reconnecter", "Non connecté",
+    "Messages", "Défaut", "Assistant", "Plan", "Code", "Faible", "Moyen", "Élevé",
+    "Autorisé", "Refusé", "Hôte", "Aucune modification", "Seuls les messages envoyés sont copiés. Les brouillons et fichiers restent ici.",
+  ],
+  gl: [
+    'Este móbil','Sesións','Axustes','Nova sesión','Ficheiros','Pechar','Enviar','Mensaxe a Ling','Gardar no espazo de traballo','Gardado · Ver ficheiros','Demostración','Trasladar sesión','Escuro','Modelo','Sen ficheiros','Demostración. Non se enviou nada.','Aparencia','Sistema','Claro','Tarxetas interactivas','Engadir á conversa',
+    "Atrás", "Buscar sesións", "Recentes", "Arquivadas", "Arquivar", "Restaurar", "Fixar a sesión", "Soltar a sesión",
+    "Cambiar o nome", "Máis", "Sen resultados", "Resumo", "Uso", "Tarefas programadas", "Nova tarefa", "Nome da tarefa",
+    "Prompt", "Última execución", "Executar agora", "Diario", "Activado", "Pausado", "Hora", "Editar",
+    "Buscar na configuración", "Plugins", "Modelo predeterminado", "Axente", "Esforzo", "Feito", "Gardar", "Proxectos",
+    "Estado", "Contexto", "Completado", "Pendente", "Borrador", "Permitir unha vez", "Denegar", "Espazo de traballo",
+    "Coñecemento", "Notas", "Vista previa", "Cambios", "Rama", "Desconectar", "Reconectar", "Sen conexión",
+    "Mensaxes", "Predeterminado", "Asistente", "Plan", "Código", "Baixo", "Medio", "Alto",
+    "Permitido", "Denegado", "Equipo", "Sen cambios", "Só se copian mensaxes enviadas. Os borradores e ficheiros quedan aquí.",
+  ],
+  it: [
+    'Questo telefono','Sessioni','Impostazioni','Nuova sessione','File','Chiudi','Invia','Scrivi a Ling','Salva nello spazio di lavoro','Salvato · Vedi file','Dimostrazione','Trasferisci sessione','Scuro','Modello','Nessun file','Dimostrazione. Nessun invio.','Aspetto','Sistema','Chiaro','Schede interattive','Aggiungi alla conversazione',
+    "Indietro", "Cerca sessioni", "Recenti", "Archiviate", "Archivia", "Ripristina", "Fissa sessione", "Rimuovi sessione dai fissati",
+    "Rinomina", "Altro", "Nessun risultato", "Panoramica", "Utilizzo", "Attività pianificate", "Nuova attività", "Nome dell’attività",
+    "Prompt", "Ultima esecuzione", "Esegui ora", "Ogni giorno", "Attiva", "In pausa", "Ora", "Modifica",
+    "Cerca impostazioni", "Plugin", "Modello predefinito", "Agente", "Impegno", "Fatto", "Salva", "Progetti",
+    "Stato", "Contesto", "Completato", "In attesa", "Bozza", "Consenti una volta", "Nega", "Area di lavoro",
+    "Conoscenza", "Note", "Anteprima", "Modifiche", "Branch", "Disconnetti", "Riconnetti", "Non connesso",
+    "Messaggi", "Predefinito", "Assistente", "Piano", "Codice", "Basso", "Medio", "Alto",
+    "Consentito", "Negato", "Host", "Nessuna modifica", "Solo i messaggi inviati vengono copiati. Bozze e file restano qui.",
+  ],
+  nl: [
+    'Deze telefoon','Sessies','Instellingen','Nieuwe sessie','Bestanden','Sluiten','Versturen','Bericht aan Ling','Opslaan in werkruimte','Opgeslagen · Bestanden bekijken','Demo','Sessie verplaatsen','Donker','Model','Geen bestanden','Demo. Niets verstuurd.','Weergave','Systeem','Licht','Interactieve kaarten','Toevoegen aan gesprek',
+    "Terug", "Sessies zoeken", "Recent", "Gearchiveerd", "Archiveren", "Herstellen", "Sessie vastzetten", "Sessie vastzetten opheffen",
+    "Naam wijzigen", "Meer", "Geen resultaten", "Overzicht", "Gebruik", "Geplande taken", "Nieuwe taak", "Taaknaam",
+    "Prompt", "Laatste uitvoering", "Nu uitvoeren", "Dagelijks", "Ingeschakeld", "Gepauzeerd", "Tijd", "Bewerken",
+    "Instellingen zoeken", "Plugins", "Standaardmodel", "Agent", "Inspanning", "Klaar", "Opslaan", "Projecten",
+    "Status", "Context", "Voltooid", "Open", "Concept", "Een keer toestaan", "Weigeren", "Werkruimte",
+    "Kennis", "Notities", "Voorbeeld", "Wijzigingen", "Branch", "Verbinding verbreken", "Opnieuw verbinden", "Niet verbonden",
+    "Berichten", "Standaard", "Assistent", "Plan", "Code", "Laag", "Middel", "Hoog",
+    "Toegestaan", "Geweigerd", "Host", "Geen wijzigingen", "Alleen verzonden berichten worden gekopieerd. Concepten en bestanden blijven hier.",
+  ],
+  pl: [
+    'Ten telefon','Sesje','Ustawienia','Nowa sesja','Pliki','Zamknij','Wyślij','Wiadomość do Ling','Zapisz w obszarze roboczym','Zapisano · Zobacz pliki','Pokaz','Przenieś sesję','Ciemny','Model','Brak plików','Pokaz. Nic nie wysłano.','Wygląd','Systemowy','Jasny','Interaktywne karty','Dodaj do rozmowy',
+    "Wstecz", "Szukaj sesji", "Ostatnie", "Zarchiwizowane", "Archiwizuj", "Przywróć", "Przypnij sesję", "Odepnij sesję",
+    "Zmień nazwę", "Więcej", "Brak wyników", "Przegląd", "Użycie", "Zaplanowane zadania", "Nowe zadanie", "Nazwa zadania",
+    "Prompt", "Ostatnie uruchomienie", "Uruchom teraz", "Codziennie", "Włączone", "Wstrzymane", "Czas", "Edytuj",
+    "Szukaj ustawień", "Wtyczki", "Domyślny Model", "Agent", "Wysiłek", "Gotowe", "Zapisz", "Projekty",
+    "Status", "Kontekst", "Ukończono", "Oczekujące", "Szkic", "Zezwól raz", "Odrzuć", "Przestrzeń robocza",
+    "Wiedza", "Notatki", "Podgląd", "Zmiany", "Gałąź", "Rozłącz", "Połącz ponownie", "Brak połączenia",
+    "Wiadomości", "Domyślny", "Asystent", "Plan", "Kod", "Niski", "Średni", "Wysoki",
+    "Zezwolono", "Odrzucono", "Host", "Brak zmian", "Kopiowane są tylko wysłane wiadomości. Szkice i pliki zostają tutaj.",
+  ],
+  pt: [
+    'Este celular','Sessões','Configurações','Nova sessão','Arquivos','Fechar','Enviar','Mensagem para Ling','Salvar no espaço de trabalho','Salvo · Ver arquivos','Demonstração','Transferir sessão','Escuro','Modelo','Nenhum arquivo','Demonstração. Nada foi enviado.','Aparência','Sistema','Claro','Cartões interativos','Adicionar à conversa',
+    "Voltar", "Pesquisar sessões", "Recentes", "Arquivadas", "Arquivar", "Restaurar", "Fixar sessão", "Desfixar sessão",
+    "Renomear", "Mais", "Nenhum resultado", "Visão geral", "Uso", "Tarefas agendadas", "Nova tarefa", "Nome da tarefa",
+    "Prompt", "Última execução", "Executar agora", "Diário", "Ativado", "Pausado", "Hora", "Editar",
+    "Buscar configurações", "Plugins", "Modelo por padrão", "Agente", "Esforço", "Concluído", "Salvar", "Projetos",
+    "Status", "Contexto", "Concluído", "Pendente", "Rascunho", "Permitir uma vez", "Negar", "Espaço de trabalho",
+    "Conhecimento", "Notas", "Prévia", "Alterações", "Branch", "Desconectar", "Reconectar", "Sem conexão",
+    "Mensagens", "Padrão", "Assistente", "Plano", "Código", "Baixo", "Médio", "Alto",
+    "Permitido", "Negado", "Host", "Sem alterações", "Só as mensagens enviadas são copiadas. Rascunhos e arquivos ficam aqui.",
+  ],
+  tr: [
+    'Bu telefon','Oturumlar','Ayarlar','Yeni oturum','Dosyalar','Kapat','Gönder','Ling’e mesaj yaz','Çalışma alanına kaydet','Kaydedildi · Dosyaları gör','Örnek','Oturumu taşı','Koyu','Model','Dosya yok','Örnek. Mesaj gönderilmedi.','Görünüm','Sistem','Açık','Etkileşimli kartlar','Sohbete ekle',
+    "Geri", "Session'larda ara", "Son kullanılanlar", "Arşivlenenler", "Arşivle", "Geri yükle", "Session'ı sabitle", "Session'ın sabitlemesini kaldır",
+    "Yeniden adlandır", "Daha fazla", "Sonuç yok", "Genel bakış", "Kullanım", "Zamanlanmış görevler", "Yeni görev", "Görev adı",
+    "Prompt", "Son çalıştırma", "Şimdi çalıştır", "Günlük", "Etkin", "Duraklatıldı", "Saat", "Düzenle",
+    "Ayarları ara", "Eklentiler", "Varsayılan Model", "Agent", "Çaba", "Tamam", "Kaydet", "Projeler",
+    "Durum", "Bağlam", "Tamamlandı", "Beklemede", "Taslak", "Bir kez izin ver", "Reddet", "Çalışma alanı",
+    "Bilgi", "Notlar", "Önizleme", "Değişiklikler", "Branch", "Bağlantıyı kes", "Yeniden bağlan", "Bağlı değil",
+    "Mesajlar", "Varsayılan", "Asistan", "Plan", "Kod", "Düşük", "Orta", "Yüksek",
+    "İzin verildi", "Reddedildi", "Ana makine", "Değişiklik yok", "Yalnızca gönderilen mesajlar kopyalanır. Taslaklar ve dosyalar burada kalır.",
+  ],
+  uk: [
+    'Цей телефон','Сеанси','Налаштування','Новий сеанс','Файли','Закрити','Надіслати','Повідомлення для Ling','Зберегти в робочій області','Збережено · Файли','Демо','Перенести сеанс','Темна','Модель','Файлів немає','Демо. Нічого не надіслано.','Вигляд','Системна','Світла','Інтерактивні картки','Додати до розмови',
+    "Назад", "Пошук сесій", "Останні", "Архів", "Архівувати", "Відновити", "Прикріпити сесію", "Відкріпити сесію",
+    "Перейменувати", "Більше", "Нічого не знайдено", "Огляд", "Використання", "Заплановані завдання", "Нове завдання", "Назва завдання",
+    "Промпт", "Останній запуск", "Запустити зараз", "Щодня", "Увімкнено", "Призупинено", "Час", "Редагувати",
+    "Пошук налаштувань", "Плагіни", "Модель за замовчуванням", "Агент", "Рівень зусиль", "Готово", "Зберегти", "Проєкти",
+    "Статус", "Контекст", "Завершено", "В очікуванні", "Чернетка", "Дозволити раз", "Заборонити", "Робочий простір",
+    "Знання", "Нотатки", "Перегляд", "Зміни", "Гілка", "Відключити", "Повторне підключення", "Не підключено",
+    "Повідомлення", "За замовчуванням", "Помічник", "План", "Код", "Низький", "Середній", "Високий",
+    "Дозволено", "Відхилено", "Хост", "Немає змін", "Копіюються лише надіслані повідомлення. Чернетки й файли залишаються тут.",
+  ],
+  ar: [
+    'هذا الهاتف','الجلسات','الإعدادات','جلسة جديدة','الملفات','إغلاق','إرسال','رسالة إلى Ling','حفظ في مساحة العمل','تم الحفظ · عرض الملفات','تجريبي','نقل الجلسة','داكن','النموذج','لا توجد ملفات','عرض تجريبي. لم تُرسل الرسالة.','المظهر','النظام','فاتح','بطاقات تفاعلية','إضافة إلى المحادثة',
+    "رجوع", "البحث في الجلسات", "الأخيرة", "المؤرشفة", "أرشفة", "استعادة", "تثبيت الجلسة", "إلغاء تثبيت الجلسة",
+    "إعادة تسمية", "المزيد", "لا توجد نتائج", "نظرة عامة", "الاستخدام", "المهام المجدولة", "مهمة جديدة", "اسم المهمة",
+    "الطلب", "آخر تشغيل", "تشغيل الآن", "يومي", "مفعّلة", "متوقفة مؤقتًا", "الوقت", "تعديل",
+    "البحث في الإعدادات", "الإضافات", "النموذج الافتراضي", "الوكيل", "الجهد", "تم", "حفظ", "المشاريع",
+    "الحالة", "السياق", "اكتمل", "قيد الانتظار", "مسودة", "السماح مرة واحدة", "رفض", "مساحة العمل",
+    "المعرفة", "الملاحظات", "المعاينة", "التغييرات", "الفرع", "قطع الاتصال", "إعادة الاتصال", "غير متصل",
+    "الرسائل", "افتراضي", "مساعد", "خطة", "برمجة", "منخفض", "متوسط", "مرتفع",
+    "مسموح", "مرفوض", "المضيف", "لا تغييرات", "تُنسخ الرسائل المرسلة فقط. تبقى المسودات والملفات هنا.",
+  ],
+  he: [
+    'הטלפון הזה','שיחות','הגדרות','שיחה חדשה','קבצים','סגירה','שליחה','הודעה ל־Ling','שמירה בסביבת העבודה','נשמר · הצגת קבצים','הדגמה','העברת שיחה','כהה','מודל','אין קבצים','הדגמה. לא נשלחה הודעה.','מראה','מערכת','בהיר','כרטיסים אינטראקטיביים','הוספה לשיחה',
+    "חזרה", "חיפוש הפעלות", "אחרונים", "בארכיון", "העבר לארכיון", "שחזר", "הצמד הפעלה", "בטל הצמדת הפעלה",
+    "שנה שם", "עוד", "אין תוצאות", "סקירה", "שימוש", "משימות מתוזמנות", "משימה חדשה", "שם המשימה",
+    "הנחיה", "הרצה אחרונה", "הרץ עכשיו", "יומי", "מופעלת", "מושהית", "שעה", "ערוך",
+    "חיפוש בהגדרות", "תוספים", "מודל ברירת מחדל", "סוכן", "מאמץ", "סיום", "שמור", "פרויקטים",
+    "מצב", "הקשר", "הושלם", "ממתינה", "טיוטה", "אפשר פעם אחת", "דחה", "סביבת עבודה",
+    "ידע עד", "הערות", "תצוגה מקדימה", "שינויים", "ענף", "התנתק", "התחבר מחדש", "לא מחובר",
+    "הודעות", "ברירת מחדל", "עוזר", "תכנון", "קוד", "נמוך", "בינוני", "גבוה",
+    "אושר", "נדחה", "מארח", "אין שינויים", "רק הודעות שנשלחו מועתקות. הטיוטות והקבצים נשארים כאן.",
+  ],
+};
+
+export type Label = typeof keys[number] | keyof typeof pageLabels;
+function isPageLabel(key: Label): key is keyof typeof pageLabels {
+ return Object.hasOwn(pageLabels,key);
+}
+export function useI18n() {
+  const [locale] = useLocales();
+  const lang = locale.languageCode;
+  const code = useContext(Language) ?? (lang === 'zh' ? (/Hant|TW|HK|MO/i.test(locale.languageTag) ? 'zh-TW' : 'zh-CN') : lang ?? 'en');
+  const words = labels[code] ?? labels.en;
+  const index=Math.max(0,locales.indexOf(code));
+  const t=(key:Label)=>isPageLabel(key)?pageLabels[key][index]:words[keys.indexOf(key)];
+  return { t, code, rtl: code === 'ar' || code === 'he' };
+}

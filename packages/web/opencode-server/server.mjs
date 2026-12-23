@@ -48,7 +48,7 @@ const readHandoff = Effect.fnUntraced(function* () {
 const serve = Effect.fnUntraced(function* (options) {
   const handoff = yield* readHandoff();
   const global = yield* Global.Service;
-  const environmentPassword = process.env.OPENCODE_PASSWORD || process.env.OPENCODE_SERVER_PASSWORD || undefined;
+  const environmentPassword = options.mode === 'embedded' ? undefined : process.env.OPENCODE_PASSWORD || process.env.OPENCODE_SERVER_PASSWORD || undefined;
   if (options.mode === 'stdio') {
     delete process.env.OPENCODE_PASSWORD;
     delete process.env.OPENCODE_SERVER_PASSWORD;
@@ -89,13 +89,17 @@ const serve = Effect.fnUntraced(function* (options) {
     },
   });
   const url = HttpServer.formatAddress(server.address);
+  if (options.mode === 'embedded') {
+    options.onListen(url, password);
+    return yield* Effect.never;
+  }
   console.log(options.mode === 'stdio' ? JSON.stringify({ url }) : `server listening on ${url}`);
   if (!environmentPassword) console.log(`server password ${password}`);
   return yield* options.mode === 'stdio' ? waitForStdinClose() : Effect.never;
 });
 
 export const run = (options) => {
-  Effect.scoped(serve(options)).pipe(
+  const program = Effect.scoped(serve(options)).pipe(
     Effect.annotateLogs({ role: 'server' }),
     Effect.provide(LayerNode.compile(LayerNode.group([Global.node, AppProcess.node]), {
       replacements: [
@@ -105,6 +109,8 @@ export const run = (options) => {
     // Explicit options keep OpenCode's local logger without its environment-based exporter.
     Effect.provide(Observability.layer({ channel: OPENCODE_CHANNEL })),
     Effect.provide(NodeServices.layer),
-    NodeRuntime.runMain,
   );
+  // Embedded Node shares the app process. Never install the CLI exit handlers there.
+  if (options.mode === 'embedded') return Effect.runPromise(program);
+  NodeRuntime.runMain(program);
 };

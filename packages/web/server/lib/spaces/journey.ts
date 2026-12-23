@@ -982,7 +982,7 @@ export function createSpaceJourney<HostSecret, ArchivedChats>({
     const { repository, spacePath } = await requireRepository(spaceId);
     const brought = await codeOut.bringCodeOut({ repository, spaceId, spacePath });
     const state = await codeOut.describeApplyState({ repository, spaceId });
-    return { ...brought, ...state };
+    return { ...brought, ...state, supportsPreviewApply: true };
   });
 
   const applySpace = <Request>(spaceId: string, request: Request) => exclusive(spaceId, async () => {
@@ -991,10 +991,21 @@ export function createSpaceJourney<HostSecret, ArchivedChats>({
     const { as, removeAfterwards } = parsed.data;
     const branch = as === 'branch' ? parsed.data.branch : null;
     const { repository, spacePath } = await requireRepository(spaceId);
-    const brought = await codeOut.bringCodeOut({ repository, spaceId, spacePath });
+    // A preview already promoted a verified result. Re-snapshotting here could include later edits.
+    const { preview } = parsed.data;
+    if (preview) {
+      if (removeAfterwards) throw new SpaceError('invalid_apply_request', 'Keep the space when applying a preview.');
+      const state = await codeOut.describeApplyState({ repository, spaceId });
+      if (state.result !== preview.result || (as === 'changes' &&
+        (state.lastApplied !== preview.lastApplied || state.newPaths !== preview.newPaths || state.newPathsUndecided))) {
+        throw new SpaceError('apply_preview_changed', 'The preview changed. Review the changes again.');
+      }
+    }
+    const brought = preview ? null : await codeOut.bringCodeOut({ repository, spaceId, spacePath });
+    const target = { repository, spaceId, expectedResult: preview?.result ?? brought?.result };
     const applied = as === 'branch'
-      ? { status: 'applied', ...(await codeOut.applyAsBranch({ repository, spaceId, branch: transferValue(branch) })) }
-      : await codeOut.applyAsChanges({ repository, spaceId });
+      ? { status: 'applied', ...(await codeOut.applyAsBranch({ ...target, branch: transferValue(branch) })) }
+      : await codeOut.applyAsChanges(target);
     let removal = null;
     let kept = null;
     if (removeAfterwards && applied.status === 'applied') {

@@ -53,6 +53,22 @@ const createRuntime = async (deps = {}) => {
   };
 };
 
+it('keeps the first concurrent starter update when both devices edited the same list', async () => {
+  const { runtime, cleanup } = await createRuntime();
+  try {
+    const save = (name) => runtime.updateProjectSetup('project-a', {
+      draftStarters: { expected: [], next: [{ type: 'skill', name }] },
+    });
+    const updates = await Promise.allSettled([save('plan'), save('review')]);
+    expect(updates.filter((row) => row.status === 'fulfilled')).toHaveLength(1);
+    expect(updates.find((row) => row.status === 'rejected').reason.message).toContain('starters changed');
+    const current = await runtime.readProjectSetup('project-a');
+    expect(current.personal.draftStarters).toHaveLength(1);
+  } finally {
+    await cleanup();
+  }
+});
+
 describe('project setup sanitizers', () => {
   it('keeps only non-empty trimmed setup commands', () => {
     expect(sanitizeSetupCommands([' bun install ', '', 42, '\n'])).toEqual(['bun install']);

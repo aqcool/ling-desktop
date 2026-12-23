@@ -13,6 +13,12 @@ generic rendering.
 
 ## Invariants
 
+- `native-host.ts` binds the SDK to one mobile transport and an optional fixed phone workspace. Re-read session ownership before mutations and compare the pending permission again before replying. Only the live active-session response marks a run active. Stream deltas are temporary and the server transcript and inbox own delivered and pending messages.
+- Native history requests one extra record to establish whether older messages exist. A closing idle record that repeats the preceding assistant error contributes no second error line. Keep standalone errors and errors from other turns.
+- Native history omits location, agent and model switches and skill selection from transcript rows, as the desktop timeline does. The current session and prompt own that display. An iOS container relocation therefore adds no chat message.
+- iOS updates can change the app container UUID. Only the embedded host can recover a listed session under the same container parent and exact Ling workspace suffix. Re-read its ID, source directory and archive state before using the SDK to move an idle session, then verify its new location. Listing alone never moves sessions.
+- Native project operations verify location and use relative paths. The mobile transport bounds file previews during streaming. Overview resolves live session IDs independently of history pagination. Native single-key auth uses a dedicated SDK transport to authorize the request path. The native prompt owns the body and the client receives only a status.
+
 - A shell row and the `execute` first-line fallback keep up to 400 characters of
   the first command or script line, cut before a split surrogate pair; the row
   truncates at its real width. The earlier 100-character cap left wide rows half

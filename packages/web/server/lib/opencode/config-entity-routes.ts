@@ -191,7 +191,6 @@ export const registerConfigEntityRoutes = <Snippet>(app: Application, dependenci
       }
 
       console.log('[Server] Creating agent:', agentName);
-      console.log('[Server] Config received:', JSON.stringify(config, null, 2));
       console.log('[Server] Scope:', scope, 'Working directory:', directory);
 
       const created = createAgent(agentName, config, directory, agentScope(scope));
@@ -216,7 +215,6 @@ export const registerConfigEntityRoutes = <Snippet>(app: Application, dependenci
       }
 
       console.log(`[Server] Updating agent: ${agentName}`);
-      console.log('[Server] Updates:', JSON.stringify(updates, null, 2));
       console.log('[Server] Working directory:', directory);
 
       const updated = updateAgent(agentName, updates ?? null, directory, guard);
@@ -374,7 +372,7 @@ export const registerConfigEntityRoutes = <Snippet>(app: Application, dependenci
       if (error) {
         return res.status(400).json({ error });
       }
-      res.json(getCommandConfig(commandName, directory));
+      res.json({ ...getCommandConfig(commandName, directory), scopedDelete: true });
     } catch (error) {
       console.error('Failed to get command config:', error);
       res.status(500).json({ error: 'Failed to get command configuration' });
@@ -419,7 +417,6 @@ export const registerConfigEntityRoutes = <Snippet>(app: Application, dependenci
       }
 
       console.log('[Server] Creating command:', commandName);
-      console.log('[Server] Config received:', JSON.stringify(config, null, 2));
       console.log('[Server] Scope:', scope, 'Working directory:', directory);
 
       const created = createCommand(commandName, config, directory, agentScope(scope));
@@ -443,7 +440,6 @@ export const registerConfigEntityRoutes = <Snippet>(app: Application, dependenci
       }
 
       console.log(`[Server] Updating command: ${commandName}`);
-      console.log('[Server] Updates:', JSON.stringify(updates, null, 2));
       console.log('[Server] Working directory:', directory);
 
       const updated = updateCommand(commandName, updates, directory);
@@ -469,7 +465,15 @@ export const registerConfigEntityRoutes = <Snippet>(app: Application, dependenci
         return res.status(400).json({ error });
       }
 
-      deleteCommand(commandName, directory);
+      const { source, scope } = req.query;
+      if (source !== undefined) {
+        if ((source !== 'md' && source !== 'json') || (scope !== 'user' && scope !== 'project') || (scope === 'project' && !directory)) {
+          return res.status(400).json({ error: 'Invalid command source' });
+        }
+        deleteCommand(commandName, directory, { source, scope });
+      } else {
+        deleteCommand(commandName, directory);
+      }
       res.json(buildAppliedResponse(
         `Command ${commandName} deleted successfully.`,
       ));

@@ -1,30 +1,13 @@
 import { create } from 'zustand';
-import { z } from 'zod';
+import { statusSchema, permissionModesLockOf, type PermissionModesLock } from './utils/permissionHook';
+export { permissionModesLockOf, type PermissionModesLock } from './utils/permissionHook';
 
 import { isVSCodeRuntime } from '@/lib/desktop';
 import { runtimeFetch } from '@/lib/runtime-fetch';
 import { getRuntimeKey } from '@/lib/runtime-switch';
 import { traitsOf } from '@/lib/locations/traits';
 
-const statusSchema = z.object({
-  delivery: z.enum(['file', 'restart', 'none', 'remote']),
-  inGlobalConfig: z.boolean(),
-  bridgeActive: z.boolean(),
-  loadedInDirectory: z.boolean().nullable().optional(),
-});
-
-type PluginStatus = z.infer<typeof statusSchema>;
-
 const STALE_AFTER_MS = 30_000;
-
-export type PermissionModesLock = 'pluginMissing' | 'remoteOpenCode';
-
-export const permissionModesLockOf = ({ delivery, inGlobalConfig, loadedInDirectory }: PluginStatus): PermissionModesLock | null => {
-  if (delivery === 'file' || delivery === 'restart') return null;
-  if (delivery === 'remote') return 'remoteOpenCode';
-  const loaded = loadedInDirectory === true || loadedInDirectory === false ? loadedInDirectory : inGlobalConfig;
-  return loaded ? null : 'pluginMissing';
-};
 
 const LOCK_LABEL_KEYS = {
   pluginMissing: 'chat.chatInput.permissionMode.pluginMissing',

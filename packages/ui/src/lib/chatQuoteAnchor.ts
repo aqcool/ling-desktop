@@ -1,28 +1,10 @@
 
-import { z } from 'zod';
+import {hasContextAt,locateChatQuote,quoteAt,MAX_OCCURRENCES,type ChatQuoteAnchor} from './chatQuoteText';
+export {chatQuoteAnchorSchema, CHAT_QUOTE_CONTEXT_LENGTH,locateChatQuote,type ChatQuoteAnchor} from './chatQuoteText';
 import { unified, type Plugin } from 'unified';
 import remarkParse from 'remark-parse';
 import { defaultRemarkPlugins } from 'streamdown';
 import type { Root, RootContent } from 'mdast';
-
-export type ChatQuoteAnchor = {
-    text: string;
-    prefix: string;
-    suffix: string;
-    start: number;
-    page?: { partId: string; kind?: 'ui' };
-};
-
-export const chatQuoteAnchorSchema = z.object({
-    text: z.string(),
-    prefix: z.string(),
-    suffix: z.string(),
-    start: z.number(),
-    page: z.object({ partId: z.string(), kind: z.literal('ui').optional() }).optional(),
-});
-
-export const CHAT_QUOTE_CONTEXT_LENGTH = 32;
-const MAX_OCCURRENCES = 200;
 
 const CHAT_QUOTE_ROOT_SELECTOR = '[data-chat-quote-root]';
 
@@ -34,13 +16,6 @@ export function findChatQuoteRoots(scope: ParentNode, messageId: string): Elemen
 
 export function findUiRenderQuoteRoot(scope: ParentNode, messageId: string, partId: string): Element | null {
     return scope.querySelector(`[data-ui-render-message="${CSS.escape(messageId)}"][data-ui-render-part="${CSS.escape(partId)}"]`);
-}
-
-function hasContextAt(stream: string, anchor: ChatQuoteAnchor, index: number): boolean {
-    const end = index + anchor.text.length;
-    const before = stream.slice(Math.max(0, index - anchor.prefix.length), index);
-    const after = stream.slice(end, Math.min(stream.length, end + anchor.suffix.length));
-    return anchor.prefix.endsWith(before) && anchor.suffix.startsWith(after);
 }
 
 function collectTextNodes(node: Node, into: Text[]): Text[] {
@@ -92,28 +67,7 @@ export function captureChatQuoteAnchor(roots: Element | readonly Element[], rang
     const end = bases[endIndex] + streamOffset(list[endIndex], range.endContainer, range.endOffset);
     const text = stream.slice(start, end);
     if (!text.trim()) return null;
-    return {
-        text,
-        prefix: stream.slice(Math.max(0, start - CHAT_QUOTE_CONTEXT_LENGTH), start),
-        suffix: stream.slice(end, Math.min(stream.length, end + CHAT_QUOTE_CONTEXT_LENGTH)),
-        start,
-    };
-}
-
-export function locateChatQuote(stream: string, anchor: ChatQuoteAnchor): number | null {
-    if (!anchor.text) return null;
-    const occurrences: number[] = [];
-    for (let index = stream.indexOf(anchor.text); index !== -1 && occurrences.length < MAX_OCCURRENCES; index = stream.indexOf(anchor.text, index + 1)) {
-        occurrences.push(index);
-    }
-    if (occurrences.length <= 1) return occurrences[0] ?? null;
-    if (!anchor.prefix && !anchor.suffix) return null;
-
-    const inContext = occurrences.filter((index) => hasContextAt(stream, anchor, index));
-    if (inContext.length === 0) return null;
-    return inContext.reduce((best, index) => (
-        Math.abs(index - anchor.start) < Math.abs(best - anchor.start) ? index : best
-    ));
+    return quoteAt(stream,start,end);
 }
 
 function isWholeMessage(roots: readonly Element[]): boolean {

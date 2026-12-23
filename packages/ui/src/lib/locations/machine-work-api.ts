@@ -1,6 +1,4 @@
 import { z } from 'zod';
-import { parseMetadata } from '@/lib/metadataParse';
-import type { Metadata } from '@/lib/opencode/model';
 import { runtimeFetch } from '@/lib/runtime-fetch';
 import { MachineRequestError } from './nodes-api';
 
@@ -121,17 +119,7 @@ const redirectSchema = z.object({ redirect: z.object({ sessionId: z.string(), ma
 export const readSessionMoveRedirect = async (id: string) =>
   (await request(`${nodesPath}/session-moves/${encodeURIComponent(id)}`, redirectSchema)).redirect;
 
-const movedToSchema = z.object({
-  nodeId: z.string(), machine: z.string(), sessionId: z.string(), directory: z.string(), key: z.string(), at: z.number(),
-  sourceSessionId: z.string().optional(),
-});
-const movedToMetadataSchema = z.object({ ling: z.object({ movedTo: movedToSchema }) });
-type SessionMovedTo = z.infer<typeof movedToSchema>;
-
-export const movedToOf = (metadata: Metadata | undefined, sessionId: string | null): SessionMovedTo | null => {
-  const movedTo = parseMetadata(movedToMetadataSchema, metadata).data?.ling.movedTo;
-  return movedTo && (movedTo.sourceSessionId === undefined || movedTo.sourceSessionId === sessionId) ? movedTo : null;
-};
+export { movedToOf } from './moved-to';
 
 const accountMachineSchema = z.object({
   deviceId: z.string(),

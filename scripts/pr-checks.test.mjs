@@ -14,8 +14,8 @@ test('shared UI is proven once, a runtime\'s own code in that runtime', () => {
   assert.deepEqual(run(f('packages/vscode/src/a.ts'), { Web: 'ok', 'VS Code': '' }).unproven, ['VS Code']);
   assert.deepEqual(run(f('packages/vscode/src/a.ts'), { Web: 'ok' }).unproven, ['VS Code']);
   assert.deepEqual(run(f('packages/vscode/src/a.ts'), { 'VS Code': 'Opened the panel in VS Code 1.99 on macOS, sent a prompt, reply rendered' }).unproven, []);
-  assert.deepEqual(run(f('packages/mobile/src/x.ts','packages/electron/main.mjs'), { 'Desktop (Electron)': "couldn't test", 'Capacitor mobile': 'No device' }).unproven, ['Desktop (Electron)','Capacitor mobile']);
-  assert.deepEqual(run(f('packages/ui/src/apps/MobileHeader.tsx'), { 'Capacitor mobile': 'N/A' }).unproven, ['Capacitor mobile']);
+  assert.deepEqual(run(f('packages/mobile/src/x.ts','packages/electron/main.mjs'), { 'Desktop (Electron)': "couldn't test", 'Native mobile': 'No device' }).unproven, ['Desktop (Electron)','Native mobile']);
+  assert.deepEqual(run(f('packages/ui/src/apps/MobileHeader.tsx'), { 'Native mobile': 'N/A' }).unproven, ['Native mobile']);
   assert.deepEqual(run(f('packages/vscode/src/a.test.ts','packages/docs/x.mdx'), {}).unproven, []);
   assert.deepEqual(run(f('packages/vscode/src/a.ts'), {}, 'None', true).unproven, []);
 });
@@ -42,7 +42,7 @@ test('a listed known problem means the pull request is not ready', () => {
 
 test('a relay change is run through the relay from a desktop client and from a phone', () => {
   const relay = f('packages/web/server/lib/relay/tunnel-host.js');
-  assert.deepEqual(run(relay, { 'Capacitor mobile': 'Paired a phone, sent a prompt' }).unproven, ['Relay']);
+  assert.deepEqual(run(relay, { 'Native mobile': 'Paired a phone, sent a prompt' }).unproven, ['Relay']);
   assert.deepEqual(run(relay, { Relay: 'Paired the desktop app relay-only, sent a prompt, reply streamed' }).unproven, ['Relay']);
   assert.deepEqual(run(relay, { Relay: 'Relay-only pairing: desktop app and the iOS Simulator both sent a prompt and streamed the reply' }).unproven, []);
   assert.deepEqual(run(f('packages/web/server/lib/share-pages/relay-client.js'), {}).unproven, []);

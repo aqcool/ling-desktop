@@ -299,7 +299,23 @@ function updateCommand(commandName: string, updates: JsonObject | null | undefin
   return { source: 'md', scope, path: targetPath };
 }
 
-function deleteCommand(commandName: string, workingDirectory: string | null) {
+function deleteCommand(commandName: string, workingDirectory: string | null, target?: { scope: 'user' | 'project'; source: 'md' | 'json' }) {
+  if (target) {
+    const current = getCommandConfig(commandName, workingDirectory);
+    if (!current.path || current.scope !== target.scope || current.source !== target.source) {
+      throw new Error('The selected command source changed');
+    }
+    if (current.source === 'md') {
+      fs.unlinkSync(current.path);
+      return;
+    }
+    const entry = getJsonEntrySource(readConfigLayers(workingDirectory), 'commands', commandName);
+    if (!entry.config || entry.path !== current.path || !deleteSectionEntry(entry.config, 'commands', commandName)) {
+      throw new Error('The selected command source changed');
+    }
+    writeConfig(entry.config, current.path);
+    return;
+  }
   let deleted = false;
 
   if (workingDirectory) {

@@ -15,6 +15,7 @@ Own filesystem API behavior for the web server runtime, including workspace-boun
 - `text-read.ts` reads a file for `GET /api/fs/read`, retrying a read that comes back empty while `stat` reports bytes, and decodes it in its detected encoding.
 - `text-encoding.ts` decides which encoding a text file is in, for `GET /api/fs/read` and for saves: valid UTF-8 is UTF-8, other text that looks like Windows-1252 (which covers ISO-8859-1) is Windows-1252, and anything else is `unknown`. It decodes and encodes Windows-1252 with its own table (see the decision on file encodings below).
 - `text-file-routes.ts` registers `POST /api/fs/write` and `POST /api/fs/create`: the workspace checks, missing parent folders, and the order of requests to one path.
+- `file-editor-routes.ts` registers the native extension editor's binary and text reads and conditional saves. The initial read returns a content hash. Save requires that hash, rechecks the canonical file after staging a sibling file and publishes with a rename. A failed write leaves the original and a conflict preserves the editor draft. The embedded phone server uses the same route implementation with its fixed workspace as the only permitted root.
 - `packages/web/server/lib/fs/exec-command.ts`: runs one command in a workspace directory for `POST /api/fs/exec`. The timeout always answers and closes both output pipes; it signals the command's process group on POSIX and attempts a tree kill on Windows, falling back to the shell alone.
 
 ### Why folder change checks retain a safety interval

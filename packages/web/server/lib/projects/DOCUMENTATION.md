@@ -97,6 +97,10 @@ swapped into a parent folder between that check and the file operation is not
 caught, because Node's `fs` has no `openat`-style calls to pin a verified
 directory, and pinning it by real path would change the paths the panel shows.
 
+### Conditional starter updates
+
+Personal and shared setup writes also accept `draftStarters` as `{ expected, next }`. Compare the ordered list for the selected source under the setup write lock. A mismatch returns HTTP 409. Legacy callers may still supply an array. A conditional update to shared starters leaves the trust decision for executable settings untouched.
+
 ### Writing the shared file
 
 The file has two writers: `updateSharedProjectSetup` for the setup keys and

@@ -52,6 +52,21 @@ const harness = (guest = row(), overrides = {}) => {
   return { api, control, instructions, emitToFrames, setConfigurationNote, marks, call };
 };
 
+test('a service that ends during the catalog read cannot deliver a late panel event', async () => {
+  let active = true;
+  const authorized = row();
+  const { call, emitToFrames } = harness(authorized, {
+    guestIdOfToken: () => active ? authorized.id : null,
+    listGuests: async () => {
+      active = false;
+      return [authorized];
+    },
+  });
+  const reply = await call('panels.emit', { topic: 'late', data: null });
+  expect(reply.status).toBe(401);
+  expect(emitToFrames).not.toHaveBeenCalled();
+});
+
 describe('provider account host calls', () => {
   const primary = { id: 'cred_primary', label: 'Primary', plan: null, active: true };
   const spare = { id: 'cred_spare', label: 'Spare', plan: null, active: false };

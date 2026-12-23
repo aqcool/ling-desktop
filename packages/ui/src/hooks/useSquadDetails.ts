@@ -3,22 +3,8 @@ import { z } from 'zod';
 import { runtimeFetch } from '@/lib/runtime-fetch';
 import { useLeadVisible } from './useLeadOverview';
 
-const text = z.string();
-const base = z.object({ sessionId: text, squadId: text, revision: z.number() });
-const queue = base.extend({
-  tasks: z.array(z.object({
-    key: text, role: text, brief: text, state: z.enum(['running', 'blocked', 'queued', 'done', 'cancelled']),
-    question: text.optional(), waiting: z.array(text), model: text.optional(),
-    machine: text.optional(), machineId: text.optional(), sessionId: text.optional(),
-  })),
-});
-export const taskSchema = base.extend({
-  key: text, brief: text, acceptance: text.optional(), dependsOn: z.array(text), resources: z.array(text),
-  question: text.optional(), answer: text.optional(), summary: text.optional(), evidence: z.array(text).optional(),
-});
-
-export type SquadRequest = z.infer<typeof base>;
-export const queueSchema = queue.extend({ details: taskSchema.optional() });
+import type { SquadRequest } from '@/lib/opencode/team-schemas';
+export { queueSchema, taskSchema, type SquadRequest } from '@/lib/opencode/team-schemas';
 
 export function useSquadDetails<T extends SquadRequest & { key?: string }>(
   { sessionId, squadId, revision }: SquadRequest, directory: string, schema: z.ZodType<T>, key?: string,

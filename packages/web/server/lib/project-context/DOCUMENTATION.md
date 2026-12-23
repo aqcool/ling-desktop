@@ -379,12 +379,11 @@ Clients re-read authoritative context for the visible owner. This is a commit no
   add or delete as one item route, applied to the list as it is on disk, so a
   todo an agent added since the panel's last read survives it. Only a reorder
   or "clear completed" sends the whole list.
-- **Agents write conditionally; the panel does not.** `updateNote` and
-  `updatePlan` take an optional `expectedBody` / `expectedRaw` and answer `409`
-  without writing or announcing when the stored text differs. Only the agent
-  tool passes them (`../ling-control/project-knowledge.js`): what the
-  user types in the panel is saved over an agent's change, and an agent that
-  read before the user's save is refused and reads again.
+- **Conditional edits compare the original text under the write lock.** Note,
+  todo and plan updates accept `expectedBody`, `expectedText` and `expectedRaw`
+  respectively. A mismatch returns `409` without a write or announcement.
+  The mobile editor sends the previous text for note and todo edits. Existing
+  clients can still omit the comparison. Toggling a todo only changes its status.
 - **Notes are capped at 200 per project.** Past that, creation fails loudly
   instead of silently evicting the oldest entry.
 - **Per-entry sanitization never fails the whole read.** A malformed todo or

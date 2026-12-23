@@ -1,15 +1,12 @@
 import { create } from 'zustand';
 
 import { machinePathOf, nodeIdOfLocation } from '@/lib/locations/location';
-import { isAbsoluteFilePath, isFilePathWithinDirectory } from '@/lib/path-utils';
+import { guestInLocalFolders } from './folder-scope';
+import { isAbsoluteFilePath } from '@/lib/path-utils';
 import { normalizePath } from '@/lib/pathNormalization';
 import { machinePluginOf, pluginModeFromId } from '@/lib/surfaces/modes';
 
 import type { InstalledGuest } from './types.ts';
-
-const isInside = (path: string, folder: string): boolean => (
-  isFilePathWithinDirectory(path, folder) || (folder.endsWith('/') && path.toLowerCase().startsWith(folder.toLowerCase()))
-);
 
 export const machineOfScope = (paths: readonly string[]): string | null => (
   paths.map(nodeIdOfLocation).find((nodeId) => nodeId !== null) ?? null
@@ -20,10 +17,7 @@ export const isGuestInFolders = (guest: InstalledGuest, paths: readonly string[]
   if (machineOfScope(paths) !== nodeId) return false;
   if (!guest.folders?.length) return true;
   const own = nodeId === null ? paths : paths.filter((path) => nodeIdOfLocation(path) === nodeId).map(machinePathOf);
-  return guest.folders.some((raw) => {
-    const folder = normalizePath(raw);
-    return folder !== null && own.some((path) => isInside(path, folder));
-  });
+  return guestInLocalFolders(guest,own);
 };
 
 const NO_PATHS: readonly string[] = [];

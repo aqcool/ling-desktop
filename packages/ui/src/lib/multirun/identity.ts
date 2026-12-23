@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import { parseMetadata } from '@/lib/metadataParse';
+import { parseMetadata } from '../metadataParse';
 import type { JsonValue, Metadata, Session } from '@/lib/opencode/model';
-import { normalizePath } from '@/lib/pathNormalization';
+import { normalizePath } from '../pathNormalization';
 import { parseMultiRunSessionTitle } from './title';
 
 const identifier = z.string().min(1).refine((value) => value === value.trim());
@@ -41,7 +41,7 @@ export type MultiRunIdentity = Omit<MultiRunMembership, 'version' | 'sessionID'>
 export const multiRunGroupKey = (group: MultiRunMembership['group'], groupSlug: string): string =>
   group.kind === 'id' ? JSON.stringify(['id', group.id]) : JSON.stringify(['legacy', group.scope, groupSlug]);
 
-export function getMultiRunMembership(session: Session): MultiRunMembership | null {
+export function getMultiRunMembership(session: Pick<Session, 'metadata' | 'id'>): MultiRunMembership | null {
   const envelope = parseMetadata(membershipEnvelopeSchema, session.metadata?.ling);
   return envelope.success && envelope.data.multirun.sessionID === session.id ? envelope.data.multirun : null;
 }
@@ -79,7 +79,7 @@ export function resolveMultiRunIdentity(
   };
 }
 
-const membershipMetadata = (membership: MultiRunMembership): Metadata => {
+export const membershipMetadata = (membership: MultiRunMembership): Metadata => {
   const value = membershipSchema.parse(membership);
   const marker: Metadata = {
     version: value.version,

@@ -1,0 +1,16 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+dependencies {
+  implementation 'com.google.firebase:firebase-messaging:26.0.3'
+}
+group = 'expo.modules.lingengine'
+version = '1.0.0'
+android {
+  namespace 'expo.modules.lingengine'
+  sourceSets.main.assets.srcDirs += ['../vendor/assets']
+  externalNativeBuild {
+    cmake { path 'CMakeLists.txt' }
+  }
+}

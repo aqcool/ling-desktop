@@ -12,7 +12,7 @@ delete process.env.OPENCODE_CONFIG;
 
 const { parseMdFile } = await import('./markdown-files.js');
 const { getAgentConfig, getAgentPermissions, getAgentSources, updateAgent, createAgent, deleteAgent, listDisabledAgents } = await import('./agents.js');
-const { getCommandConfig, updateCommand } = await import('./commands.js');
+const { getCommandConfig, updateCommand, deleteCommand } = await import('./commands.js');
 const { getMcpConfig, listMcpConfigs, updateMcpConfig } = await import('./mcp.js');
 const { getProviderSources, removeProviderConfig, upsertProviderConfig } = await import('./providers.js');
 
@@ -187,6 +187,16 @@ describe('entity modules speak OpenCode 2 shapes', () => {
       { action: 'edit', resource: '*', effect: 'allow', source: 'global' },
       { action: 'edit', resource: '*', effect: 'deny', source: 'agent' },
     ]);
+  });
+
+  it('removes only the selected command definition and refuses a stale source', () => {
+    const config = write('.opencode/opencode.json', JSON.stringify({ commands: { review: { template: 'Keep' } } }));
+    const md = write('.opencode/command/review.md', 'Project review');
+    const target = { scope: 'project', source: 'md' };
+    deleteCommand('review', projectDir, target);
+    expect(fs.existsSync(md)).toBe(false);
+    expect(() => deleteCommand('review', projectDir, target)).toThrow();
+    expect(readJson(config).commands.review.template).toBe('Keep');
   });
 
   it('reads a v1 command file and rewrites it in place as subagent', () => {

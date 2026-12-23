@@ -23,7 +23,7 @@ UI-side queue and foreground auto-send hook.
 - A cancel matches the item by session and `clientKey`, never by content, so
   an identical message queued beside it stays. A cancel that overtakes its
   enqueue is remembered until that enqueue arrives, and the key of each
-  delivered item is remembered so a late cancel gets `409` rather than a
+  delivered item and its queue id are remembered so a repeated enqueue returns the original id and a late cancel gets `409` rather than a
   success that changed nothing. Both memories are bounded and in memory only:
   a server restart between a cancel and its enqueue forgets the cancel.
 

@@ -261,7 +261,7 @@ const RUNTIME_PATHS = [
     paths: /^packages\/(vscode\/|ui\/src\/apps\/(VSCode|vscode|renderVSCode))/,
   },
   {
-    runtime: "Capacitor mobile",
+    runtime: "Native mobile",
     paths: /^packages\/(mobile\/|ui\/src\/(apps\/(Mobile|mobile|renderMobile|Ipad|ipad|useNative|useEdgeSwipe)|(?!assets\/).*[Mm]obile[^/]*\.tsx?$))/,
   },
   // The relay has two kinds of client with their own transport code, so a

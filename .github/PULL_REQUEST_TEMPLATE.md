@@ -51,7 +51,7 @@ catalogs, so a small change with many locale files stays small.
 | Desktop (Electron) |  |
 | VS Code |  |
 | Hosted mobile |  |
-| Capacitor mobile |  |
+| Native mobile |  |
 | Relay |  |
 
 ## Validation
@@ -63,7 +63,7 @@ catalogs, so a small change with many locale files stays small.
 |---|---|
 |  |  |
 
-**Live run:** <!-- Did you run the built or running app and exercise the changed path? Name the runtime (web / desktop / VS Code / hosted mobile / Capacitor mobile), the OS, and what you saw. Required in addition to any screenshot or recording below, not instead of one. Not required when no user-reachable behavior changes. Run the ordinary breaks too: switch servers, reload, come back to an old session. -->
+**Live run:** <!-- Did you run the built or running app and exercise the changed path? Name the runtime (web / desktop / VS Code / hosted mobile / Native mobile), the OS, and what you saw. Required in addition to any screenshot or recording below, not instead of one. Not required when no user-reachable behavior changes. Run the ordinary breaks too: switch servers, reload, come back to an old session. -->
 
 ## Visual evidence
 

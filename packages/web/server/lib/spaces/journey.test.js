@@ -106,7 +106,7 @@ const journeyWith = ({ readHostLogin = null, hostProviders = undefined, hostCata
   };
   const codeOut = {
     bringCodeOut: async (request) => { calls.push(['bringCodeOut', request]); if (holdCodeOut) await codeOutHeld; fail('bringCodeOut'); return { result: 'c'.repeat(40), changedPaths: 3, changedBytes: 10, nestedRepositories: { count: 0, paths: [] }, unmerged: { count: 0, paths: [] } }; },
-    describeApplyState: async (request) => { calls.push(['describeApplyState', request]); return { closed: false, newPaths: 3 }; },
+    describeApplyState: async (request) => { calls.push(['describeApplyState', request]); return { result: 'c'.repeat(40), lastApplied: null, closed: false, newPaths: 3 }; },
     applyAsBranch: async (request) => { calls.push(['applyAsBranch', request]); fail('applyAsBranch'); return { branch: request.branch, commit: 'c'.repeat(40) }; },
     applyAsChanges: async (request) => { calls.push(['applyAsChanges', request]); fail('applyAsChanges'); return { status: failAt === 'nothing' ? 'nothing_to_apply' : 'applied', appliedPaths: 3, remembered: true }; },
   };
@@ -1509,6 +1509,17 @@ describe('the journey: journal and apply', () => {
       ['bringCodeOut', { repository: PROJECT, spaceId: id, spacePath: `/spaces/${id}/project` }],
       ['describeApplyState', { repository: PROJECT, spaceId: id }],
     ]);
+  });
+
+  it('applies only the previewed result and never deletes newer work', async () => {
+    const { journey, id, calls } = await ready();
+    const preview = await journey.previewApply(id);
+    calls.splice(0);
+    await expect(journey.applySpace(id, { as: 'changes', preview: { ...preview, result: 'a'.repeat(40) } })).rejects.toMatchObject({ code: 'apply_preview_changed' });
+    await expect(journey.applySpace(id, { as: 'changes', preview, removeAfterwards: true })).rejects.toMatchObject({ code: 'invalid_apply_request' });
+    await journey.applySpace(id, { as: 'changes', preview });
+    expect(calls.map(([name]) => name)).toEqual(['describeApplyState', 'describeApplyState', 'applyAsChanges']);
+    expect(calls.at(-1)[1].expectedResult).toBe(preview.result);
   });
 
   it('refuses to preview or apply a stopped space with its own code, before reaching into it', async () => {

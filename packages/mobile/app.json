@@ -1,0 +1,34 @@
+{
+  "expo": {
+    "name": "Ling",
+    "slug": "ling-mobile",
+    "scheme": "ling",
+    "version": "1.13.2",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": { "bundleIdentifier": "com.aqcool.ling.mobile", "supportsTablet": true },
+    "android": {
+      "package": "com.aqcool.ling.mobile",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/foreground.png",
+        "backgroundColor": "#fafafa"
+      }
+    },
+    "web": { "bundler": "metro" },
+    "plugins": [
+      "expo-router",
+      "expo-localization",
+      ["expo-camera", {
+        "cameraPermission": "Ling uses the camera to scan a pairing code on your computer.",
+        "microphonePermission": "Ling uses the microphone when you dictate a message.",
+        "recordAudioAndroid": false
+      }],
+      ["expo-image-picker", {
+        "photosPermission": "Ling attaches the photos you choose to a conversation.",
+        "cameraPermission": "Ling uses the camera to scan a pairing code on your computer.",
+        "microphonePermission": "Ling uses the microphone when you dictate a message."
+      }],
+      "./engine/with-engine"
+    ]
+  }
+}

@@ -17,10 +17,6 @@ export const svgToPng = (svg, size) => {
     .toBuffer();
 };
 
-export const solidSquare = (size, background) => sharp({ create: { width: size, height: size, channels: 4, background } })
-  .png()
-  .toBuffer();
-
 /**
  * Lays `png` over a square of `background` with `inset` px free on every side.
  * `round` is a corner radius in px, or 'circle'.
