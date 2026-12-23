@@ -1,5 +1,6 @@
 import type { IconName } from '@/components/icon/icons';
 import type { I18nKey } from '@/lib/i18n';
+import type { CatalogEntry } from '@/lib/integrations-catalog/registry';
 import { guestNeedsApproval } from '@/lib/guests/capabilities';
 import type { InstalledGuest } from '@/lib/guests/types';
 
@@ -27,14 +28,21 @@ export const EXCALIDRAW_EXTENSION: CatalogExtensionDefinition = {
 
 export const RESOURCE_MONITOR_EXTENSION: CatalogExtensionDefinition = {
   guestId: 'resource-monitor',
-  gitUrl: 'https://github.com/openchamber/openchamber-resource-monitor',
-  homepage: 'https://github.com/openchamber/openchamber-resource-monitor',
+  gitUrl: 'https://github.com/aqcool/ling-resource-monitor',
+  homepage: 'https://github.com/aqcool/ling-resource-monitor',
   nameKey: 'settings.integrations.extensionCatalog.resourceMonitor.name',
   descriptionKey: 'settings.integrations.extensionCatalog.resourceMonitor.description',
   logo: { kind: 'icon', name: 'pulse' },
 };
 
 export const CATALOG_EXTENSIONS: readonly CatalogExtensionDefinition[] = [EXCALIDRAW_EXTENSION, RESOURCE_MONITOR_EXTENSION];
+
+export const catalogEntryName = (entry: CatalogEntry, t: (key: I18nKey) => string): string => {
+  const primary = entry.components[0];
+  if (primary.kind !== 'extension') return entry.name;
+  const extension = CATALOG_EXTENSIONS.find((item) => item.guestId === primary.guestId);
+  return extension ? t(extension.nameKey) : entry.name;
+};
 
 export type CatalogExtensionState =
   | { kind: 'not-installed' }

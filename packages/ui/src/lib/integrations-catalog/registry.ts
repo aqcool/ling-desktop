@@ -2422,9 +2422,9 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = [
     detailsKey: 'integrationsCatalog.entry.resource-monitor.details',
     categories: ['ling'],
     icon: 'pulse',
-    homepage: 'https://github.com/openchamber/openchamber-resource-monitor',
+    homepage: 'https://github.com/aqcool/ling-resource-monitor',
     status: 'stable',
-    components: [{ kind: 'extension', guestId: 'resource-monitor', gitUrl: 'https://github.com/openchamber/openchamber-resource-monitor' }],
+    components: [{ kind: 'extension', guestId: 'resource-monitor', gitUrl: 'https://github.com/aqcool/ling-resource-monitor' }],
   },
 ];
 

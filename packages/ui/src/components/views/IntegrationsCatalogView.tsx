@@ -20,6 +20,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { catalogEntryName } from '@/components/sections/integrations/catalogExtensions';
 import { type IntegrationCatalogStatusTone } from '@/components/sections/integrations/IntegrationCatalogCard';
 import { McpOAuthSignIn } from '@/components/sections/mcp/McpOAuthSignIn';
 import { MCP_DRAFT_OAUTH_UNSET } from '@/components/sections/mcp/mcpDraft';
@@ -320,11 +321,10 @@ export function IntegrationsCatalogView(): React.ReactNode {
   const searchResults = React.useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
     if (!normalizedQuery) return null;
-    return rankByQuery([...CATALOG_ENTRIES], normalizedQuery, (entry) => [
-      entry.name,
-      entry.publisher,
-      t(entry.descriptionKey),
-    ]);
+    return rankByQuery(CATALOG_ENTRIES, normalizedQuery, (entry) => {
+      const name = catalogEntryName(entry, t);
+      return [name, entry.publisher, t(entry.descriptionKey), name === entry.name ? null : entry.name];
+    });
   }, [query, t]);
 
   const componentKindLabelKey = (component: CatalogComponent): I18nKey => {
@@ -403,7 +403,7 @@ export function IntegrationsCatalogView(): React.ReactNode {
             continue;
           }
           if (result.reloadFailed) {
-            toast.warning(result.message || t('integrationsCatalog.install.success', { name: entry.name }), {
+            toast.warning(result.message || t('integrationsCatalog.install.success', { name: catalogEntryName(entry, t) }), {
               description: result.warning || undefined,
             });
           }
@@ -445,11 +445,11 @@ export function IntegrationsCatalogView(): React.ReactNode {
         }
       }
       if (failed) {
-        toast.error(t('integrationsCatalog.install.failed', { name: entry.name }), {
+        toast.error(t('integrationsCatalog.install.failed', { name: catalogEntryName(entry, t) }), {
           description: errorDetail ?? undefined,
         });
       } else {
-        toast.success(t('integrationsCatalog.install.success', { name: entry.name }));
+        toast.success(t('integrationsCatalog.install.success', { name: catalogEntryName(entry, t) }));
       }
     } finally {
       setBusyId(null);
@@ -497,11 +497,11 @@ export function IntegrationsCatalogView(): React.ReactNode {
         }
       }
       if (failed) {
-        toast.error(t('integrationsCatalog.uninstall.failed', { name: entry.name }), {
+        toast.error(t('integrationsCatalog.uninstall.failed', { name: catalogEntryName(entry, t) }), {
           description: errorDetail ?? undefined,
         });
       } else {
-        toast.success(t('integrationsCatalog.uninstall.success', { name: entry.name }));
+        toast.success(t('integrationsCatalog.uninstall.success', { name: catalogEntryName(entry, t) }));
       }
     } finally {
       setBusyId(null);
@@ -554,7 +554,7 @@ export function IntegrationsCatalogView(): React.ReactNode {
           variant="ghost"
           size="icon"
           className="shrink-0 rounded-full text-muted-foreground hover:text-foreground"
-          aria-label={t('integrationsCatalog.action.installNamed', { name: entry.name })}
+          aria-label={t('integrationsCatalog.action.installNamed', { name: catalogEntryName(entry, t) })}
           title={t('integrationsCatalog.action.install')}
           onClick={(event) => {
             event.stopPropagation();
@@ -593,7 +593,7 @@ export function IntegrationsCatalogView(): React.ReactNode {
       <BrandTile entry={entry} size="md" />
       <div className="min-w-0 flex-1">
         <div className="flex min-w-0 items-center gap-1.5">
-          <span className="truncate text-sm font-medium text-foreground">{entry.name}</span>
+          <span className="truncate text-sm font-medium text-foreground">{catalogEntryName(entry, t)}</span>
           {entry.status === 'beta' ? (
             <span className="shrink-0 rounded-full bg-[var(--surface-muted)] px-1.5 typography-micro text-muted-foreground">{t('integrationsCatalog.status.beta')}</span>
           ) : null}
@@ -748,7 +748,7 @@ export function IntegrationsCatalogView(): React.ReactNode {
               )}
             >
               <BrandTile entry={entry} size="sm" />
-              <span className="min-w-0 flex-1 truncate">{entry.name}</span>
+              <span className="min-w-0 flex-1 truncate">{catalogEntryName(entry, t)}</span>
               {status.tone === 'warning' ? (
                 <span className="size-1.5 shrink-0 rounded-full bg-[var(--status-warning)]" title={status.label} aria-label={status.label} />
               ) : null}
@@ -835,7 +835,7 @@ export function IntegrationsCatalogView(): React.ReactNode {
         <div className="rounded-xl border border-[var(--interactive-border)] bg-[var(--surface-elevated)] p-4">
           <div className="flex items-center gap-3">
             <BrandTile entry={entry} size="sm" />
-            <span className="min-w-0 flex-1 truncate text-sm text-foreground">{entry.name}</span>
+            <span className="min-w-0 flex-1 truncate text-sm text-foreground">{catalogEntryName(entry, t)}</span>
             <span className={cn('flex shrink-0 items-center gap-1.5 text-sm', statusTextClass(state.tone))}>
               <span className="size-1.5 rounded-full bg-current" aria-hidden />
               {state.label}
@@ -995,14 +995,14 @@ export function IntegrationsCatalogView(): React.ReactNode {
             {t('integrationsCatalog.page.title')}
           </button>
           <Icon name="arrow-right-s" className="size-4 text-muted-foreground" />
-          <span className="truncate text-foreground">{entry.name}</span>
+          <span className="truncate text-foreground">{catalogEntryName(entry, t)}</span>
         </nav>
 
         <header className="mt-8">
           <BrandTile entry={entry} size="lg" />
           <div className="mt-4 flex flex-wrap items-start justify-between gap-4">
             <div className="min-w-0 flex-1">
-              <h1 className="text-2xl font-semibold text-foreground">{entry.name}</h1>
+              <h1 className="text-2xl font-semibold text-foreground">{catalogEntryName(entry, t)}</h1>
               <p className="mt-1 text-sm text-muted-foreground">{t(entry.descriptionKey)}</p>
               <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
                 <span className="inline-flex items-center gap-1">
@@ -1101,7 +1101,7 @@ export function IntegrationsCatalogView(): React.ReactNode {
             {confirm.kind === 'plugin-install' ? (
               <>
                 <DialogHeader>
-                  <DialogTitle>{t('integrationsCatalog.plugin.confirm.title', { name: confirm.entry.name })}</DialogTitle>
+                  <DialogTitle>{t('integrationsCatalog.plugin.confirm.title', { name: catalogEntryName(confirm.entry, t) })}</DialogTitle>
                   <DialogDescription>
                     {t('integrationsCatalog.plugin.confirm.description', { spec: confirm.entry.components.find((component): component is CatalogPluginComponent => component.kind === 'plugin')?.spec ?? '' })}
                   </DialogDescription>
@@ -1126,9 +1126,9 @@ export function IntegrationsCatalogView(): React.ReactNode {
             ) : (
               <>
                 <DialogHeader>
-                  <DialogTitle>{t('integrationsCatalog.uninstall.title', { name: confirm.entry.name })}</DialogTitle>
+                  <DialogTitle>{t('integrationsCatalog.uninstall.title', { name: catalogEntryName(confirm.entry, t) })}</DialogTitle>
                   <DialogDescription>
-                    {t('integrationsCatalog.uninstall.description', { name: confirm.entry.name })}
+                    {t('integrationsCatalog.uninstall.description', { name: catalogEntryName(confirm.entry, t) })}
                   </DialogDescription>
                 </DialogHeader>
                 <DialogFooter>

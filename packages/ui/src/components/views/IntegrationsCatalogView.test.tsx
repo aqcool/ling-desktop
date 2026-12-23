@@ -29,7 +29,7 @@ for (const [key, value] of Object.entries({
   Object.defineProperty(globalThis, key, { value, configurable: true });
 }
 const { createRoot } = await import('react-dom/client');
-const { I18nProvider } = await import('@/lib/i18n');
+const { I18nProvider, useI18nStore } = await import('@/lib/i18n');
 const { useUIStore } = await import('@/stores/useUIStore');
 const { useMcpConfigStore } = await import('@/stores/useMcpConfigStore');
 const { useMcpStore } = await import('@/stores/useMcpStore');
@@ -116,6 +116,25 @@ test('the catalog lists entries, filters by category and opens a detail page on 
   if (!back) throw new Error('Back button missing');
   await act(async () => back.click());
   expect(body.textContent?.includes('Playwright')).toBe(true);
+});
+
+test('Resource Monitor follows the app language in the catalog and its open detail page', async () => {
+  const { locale, setLocale } = useI18nStore.getState();
+  try {
+    await setLocale('zh-CN');
+    await act(async () => root.render(<I18nProvider><IntegrationsCatalogView /></I18nProvider>));
+    const body = browser.document.body;
+    const card = findClickable([...body.querySelectorAll('[role="button"]')], '资源监控');
+    if (!card) throw new Error('Missing 资源监控 card');
+    await act(async () => card.click());
+    expect(body.querySelector('main h1')?.textContent).toBe('资源监控');
+    await act(async () => { await setLocale('zh-TW'); });
+    expect(body.querySelector('main h1')?.textContent).toBe('資源監控');
+    await act(async () => { await setLocale('en'); });
+    expect(body.querySelector('main h1')?.textContent).toBe('Resource Monitor');
+  } finally {
+    await act(async () => { await setLocale(locale); });
+  }
 });
 
 test('the category filter narrows the grid', async () => {

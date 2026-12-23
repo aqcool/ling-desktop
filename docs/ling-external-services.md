@@ -48,7 +48,7 @@ Leave the server override unset to keep the default off. A compatible deployment
 
 ### Extensions installed from Git
 
-The integrations catalog includes `openchamber/openchamber-excalidraw` and `openchamber/openchamber-resource-monitor` on GitHub. Installing or updating fetches the selected repository. The main layout schedules update checks after 20 seconds and every four hours, subject to server caching. The Git host sees the repository, refs and any applicable Git authentication. The directory and catalog are separate from the repositories. The search provider project is also linked as a vendor resource.
+The integrations catalog includes `openchamber/openchamber-excalidraw` and `aqcool/ling-resource-monitor` on GitHub. New installs use the catalog URL. Updates use the repository saved at installation. The main layout schedules update checks after 20 seconds and every four hours, subject to server caching. The Git host sees the repository, refs and any applicable Git authentication. The directory and catalog are separate from the repositories. The search provider project is also linked as a vendor resource.
 
 Use local installations or a trusted Git origin to avoid checks against upstream repositories. Installed extensions may make their own requests. The ling app update flag does not control them.
 

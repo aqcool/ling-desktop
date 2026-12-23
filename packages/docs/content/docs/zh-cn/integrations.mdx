@@ -124,17 +124,17 @@ Excalidraw 让你直接在 Files 中绘制 `.excalidraw` 文件和 Obsidian 的 
 
 在卡片上，你可以在有新版本时更新扩展、重新启用已暂停的扩展，或将其移除。移除后你的绘图保持不变，只是会以文本形式打开。仅支持 Web 和桌面端。
 
-## Resource Monitor
+## 资源监控
 
-Resource Monitor 显示本机使用了多少 CPU 和内存，以及其中有多少用在 ling、OpenCode、它们启动的所有进程，以及在它们下面运行的开发服务器上。它是一个 ling 扩展，列在同一页面的 **ling extensions** 下。
+资源监控显示本机的 CPU 和内存占用，并列出 ling、OpenCode 及其启动的进程和开发服务器各自的用量。
 
-1. 打开 **Settings → Integrations**，在 Resource Monitor 卡片上选择 **Install**。
-2. 在 **Settings → Extensions** 中批准它的本地服务。数据来自 ling 在面板旁启动的一个小进程。它只在面板或 **Resources** 部分显示在屏幕上时采样。
-3. 从右侧栏打开 **Resource Monitor**。Work Status 面板的 **Resources** 下也会显示简短摘要。
+1. 打开 **设置 → 集成**，在 **ling 扩展** 下找到 **资源监控**，选择 **安装**。
+2. 在 **设置 → 扩展** 中允许运行本地服务。服务只在面板或摘要可见时采样。
+3. 从右侧栏打开 **资源监控**。工作状态面板的 **资源监控** 区域也会显示用量摘要。
 
-开发服务器或任务上的 Stop 会结束该命令及其启动的所有进程，因此 watcher 无法重新拉起服务器。Terminal 组中的 **Stop all** 会结束终端和 project actions 中运行的所有内容，终端标签页保持打开。ling 本身和 OpenCode 服务器没有 Stop。
+点击 **停止** 会结束该命令及其启动的所有进程，避免文件监听程序重新启动服务器。**终端** 组中的 **全部停止** 会结束所有终端任务和项目操作，保留终端标签页。无法从此面板停止 ling 本身或 OpenCode 服务器。
 
-开发服务器在 ling 下运行时才会显示，即在内置终端中启动的服务器，或在 ling 自己启动 OpenCode 时由智能体启动的服务器。脱离父进程的服务器，或用 `docker compose up -d` 启动的容器，不会列出。连接到远程 ling 时，监视器显示那台机器。仅支持网页版和桌面版。
+只有在内置终端中启动的开发服务器，或由 ling 管理的 OpenCode 智能体启动的开发服务器，才会显示在列表中。脱离父进程的服务器和用 `docker compose up -d` 启动的容器不会列出。连接到远程 ling 时，资源监控显示远程机器的用量。支持网页版和桌面版。
 
 ## 相关内容
 
