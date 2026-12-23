@@ -160,22 +160,12 @@ is open, the updater and SSH stay in main.
   attaches at once instead of waiting for the first page to load; that wait
   only keeps a cold server start from competing with the page.
 
-- With main attached, its electron-updater answers every update check and
-  install. Without it the service only says what is offered: the installed app
-  version against the desktop manifest of this platform and architecture, on the
-  saved `desktopUpdateChannel`, from the mirror and then GitHub. The answer
-  always carries `installBlocked: 'desktop-host'`, reports no usage, and a
-  manifest neither source could give is an error, never "up to date".
+- Main handles desktop update checks and installs when attached. Without main,
+  the service reports no update if no feed is configured. With a feed it reads
+  the manifest for this platform and architecture, reports a failed read as
+  an error, and leaves installation to the desktop app.
 
 ## Decisions
-
-### Why a closed app's update check reads the manifest and not npm
-
-npm and the desktop app are published separately and have separate channels, so
-the server package's check can offer a version with no desktop build, or miss
-one. electron-updater itself needs Electron's `app`, which a process running as
-Node does not have; the service reads the same manifests from the feeds in
-`updater-feed.mjs`.
 
 ### Why the app's own executable as Node and not a bundled Node or Bun
 

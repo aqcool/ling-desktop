@@ -197,7 +197,6 @@ export const SETTINGS_REGISTRY = {
   outboundProxyUrl: field({ scope: 'instance', parse: parseTrimmedString }),
   outboundProxySupported: field({ scope: 'instance', computed: true, parse: parseBoolean }),
   useGlobalOpenCodeService: field({ scope: 'instance', parse: parseBoolean }),
-  serverUpdateChannel: field({ scope: 'instance', surfaces: ['web'], parse: parseOneOf(['stable', 'canary']) }),
   projects: field<ProjectEntry[]>({ scope: 'instance', parse: parseProjects }),
   projectMembershipRevision: field<number>({
     scope: 'instance',
@@ -210,7 +209,6 @@ export const SETTINGS_REGISTRY = {
   desktopLanAccessEnabled: field({ scope: 'instance', surfaces: ['desktop'], parse: parseBoolean }),
   desktopKeepAwakeEnabled: field({ scope: 'instance', surfaces: ['desktop'], parse: parseBoolean }),
   desktopMinimizeToTrayEnabled: field({ scope: 'instance', surfaces: ['desktop'], parse: parseBoolean }),
-  desktopUpdateChannel: field({ scope: 'instance', surfaces: ['desktop'], parse: parseOneOf(['stable', 'canary']) }),
   desktopMacMenuBarEnabled: field({ scope: 'instance', surfaces: ['desktop'], parse: parseBoolean }),
   desktopLinuxNativeFrame: field({ scope: 'instance', surfaces: ['desktop'], parse: parseBoolean }),
   desktopUiPassword: field({ scope: 'instance', secret: true, surfaces: ['desktop'], parse: parseTrimmedString }),

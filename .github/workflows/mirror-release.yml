@@ -1,9 +1,4 @@
-# Copies a published Stable release's desktop files and update manifests to
-# the Cloudflare R2 bucket behind downloads.openchamber.dev, where the desktop
-# app reads its updates first. A release mirrors itself in release.yml before
-# it is published; this is for mirroring a published release again by hand
-# (Actions > Mirror release > Run workflow). The script refuses a version
-# older than the one the mirror serves.
+# Mirrors a published release to R2. The script refuses older versions.
 name: Mirror release
 
 on:
@@ -46,7 +41,7 @@ jobs:
           fi
           skip=$(jq -r 'if .draft or .prerelease then "yes" else "no" end' <<<"$release")
           echo "skip=$skip" >> "$GITHUB_OUTPUT"
-          if [ "$skip" = yes ]; then echo "v$VERSION is not a published Stable release; nothing to mirror."; fi
+          if [ "$skip" = yes ]; then echo "v$VERSION is not a published release; nothing to mirror."; fi
 
       # gh reads assets through the API, which keeps working when
       # github.com/.../releases/download does not.
@@ -73,4 +68,4 @@ jobs:
           # R2 rejects the checksums newer AWS CLI versions send by default.
           AWS_REQUEST_CHECKSUM_CALCULATION: when_required
           AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
-        run: node scripts/release-mirror/mirror-to-r2.mjs --channel stable --dir "$RUNNER_TEMP/release" --version "$VERSION"
+        run: node scripts/release-mirror/mirror-to-r2.mjs --dir "$RUNNER_TEMP/release" --version "$VERSION"

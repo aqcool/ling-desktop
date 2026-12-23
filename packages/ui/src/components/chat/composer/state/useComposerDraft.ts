@@ -195,8 +195,8 @@ export function useComposerDraft(options: ComposerDraftOptions): ComposerDraftCo
         const text = withMissingCitations(pending.text, pending.files.map((file) => ({ filename: attachmentBasename(file.filename) })));
         setMessage(text);
         persistNow(pending.target, text);
-        input.clearAttachedFiles();
-        for (const file of pending.files) input.addRestoredAttachment(file);
+        input.clearAttachedFiles(pending.target);
+        for (const file of pending.files) input.addRestoredAttachment(file, pending.target);
         requestAnimationFrame(() => {
             const current = currentIdentityRef.current;
             if (current && getChatDraftIdentityKey(current) === getChatDraftIdentityKey(pending.target)) {

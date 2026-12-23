@@ -101,6 +101,7 @@ test('More actions keeps keyboard menu semantics across rewind capability states
         for (const support of [undefined, false, true] as const) {
             await harness.commit(() => view.update(message, { ...baseContext, conversationOnlyRewind: support }));
             expect(rewind.disabled).toBe(support === undefined);
+            expect(Boolean(view.element.querySelector('[aria-label="Edit"]'))).toBe(support === true);
             more.focus();
             expect(document.activeElement).toBe(more);
             rewind.focus();

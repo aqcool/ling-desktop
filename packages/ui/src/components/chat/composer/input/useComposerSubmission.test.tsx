@@ -19,6 +19,8 @@ import type { SpaceEntry } from '@/lib/spaces/spaces-api';
 import { useSpacesStore } from '@/lib/spaces/spaces-store';
 import { useSessionUIStore } from '@/sync/session-ui-store';
 import { ChildStoreManager } from '@/sync/child-store';
+import { useInputStore } from '@/sync/input-store';
+import { setPromptEdit } from '@/sync/prompt-replay';
 import { setActionRefs } from '@/sync/session-actions';
 import { setSyncRefs } from '@/sync/sync-refs';
 import { createComposerText } from '../state/composerText';
@@ -63,6 +65,7 @@ const isToastAction = (value: Action | React.ReactNode | undefined): value is Ac
 );
 
 type SentCall = {
+    replaceMessageId?: string;
     content: string;
     delivery?: 'steer';
     sessionId?: string;
@@ -144,6 +147,7 @@ function Probe({
                 const sent: SentCall = {
                     content,
                     delivery: options?.delivery,
+                    ...(options?.replaceMessageId && { replaceMessageId: options.replaceMessageId }),
                     sessionId: options?.target?.sessionId ?? options?.sessionId,
                 };
                 if (sent.sessionId) await options?.beforePrompt?.(sent.sessionId, 'message');
@@ -176,6 +180,7 @@ function Probe({
             hasQueuedMessages: queuedMessages.length > 0,
         },
         sessionScope: {
+            promptEdit: useInputStore.getState().promptEdits.get(sessionId) ?? null,
             isBtwActive: false,
             currentSessionId: sessionId,
             btwPanel: {
@@ -317,6 +322,16 @@ afterEach(() => {
     replySpy.mockRestore();
     useSpacesStore.getState().resetForRuntimeSwitch();
     dom.restore();
+});
+
+test('editing sends only the replacement, then releases the composer for the next draft', async () => {
+    childStores.ensureChild(DIR, { bootstrap: false }).setState({ session: [makeSession(PARENT_ID)] });
+    const target = { runtimeKey: getRuntimeKey(), directory: DIR, sessionId: 'edit:prompt' };
+    setPromptEdit(PARENT_ID, { sessionId: PARENT_ID, messageId: 'prompt', target });
+    renderProbe({ text: 'updated', sessionPhase: 'idle' });
+    await act(async () => { await submission.handleSubmit(); });
+    expect(sentCalls).toMatchObject([{ content: 'updated', replaceMessageId: 'prompt', sessionId: PARENT_ID }]);
+    expect(useInputStore.getState().promptEdits.has(PARENT_ID)).toBe(false);
 });
 
 test('the local composer arms computer control only for messages sent with the switch on', async () => {

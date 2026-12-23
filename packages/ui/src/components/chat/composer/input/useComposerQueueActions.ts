@@ -69,7 +69,7 @@ type Dependencies = {
     editorState: Pick<ReturnType<typeof useComposerEditorState>, 'composerRef'>;
     sendHandlers: Pick<ComposerSendHandlers, 'handleSubmitRef' | 'preparationsRef'>;
     sendAvailability: Pick<ReturnType<typeof useComposerSendAvailability>, 'getCurrentInputSnapshot'>;
-    sessionScope: Pick<ReturnType<typeof useComposerSessionScope>, 'currentSessionId' | 'inputMode' | 'sendHeldByMissingFolderRef' | 'consumePendingSyntheticParts' | 'projectActionsRef' | 'clearAttachedFiles' | 'chatDraftIdentity'>;
+    sessionScope: Pick<ReturnType<typeof useComposerSessionScope>, 'promptEdit' | 'currentSessionId' | 'inputMode' | 'sendHeldByMissingFolderRef' | 'consumePendingSyntheticParts' | 'projectActionsRef' | 'clearAttachedFiles' | 'chatDraftIdentity'>;
     queueState: Pick<ReturnType<typeof useComposerQueueState>, 'messageQueueTarget' | 'queueActionScope' | 'addToQueue' | 'popQueuedToInput'>;
     language: Pick<ReturnType<typeof useComposerLanguage>, 'guestCommands' | 'readSessionMentionsBeforeSend' | 'linkedReferences' | 'availableSkills' | 'referenceLinksIn' | 'sessionMentionsIn' | 'rememberSessionMentions'>;
     selection: Pick<ReturnType<typeof useComposerSelection>, 'currentProviderId' | 'currentModelId' | 'mailboxTarget' | 'currentAgentName' | 'currentVariant'>;
@@ -95,7 +95,7 @@ export function useComposerQueueActions({
     const { getCurrentInputSnapshot } = sendAvailability;
     const {
         currentSessionId, inputMode, sendHeldByMissingFolderRef, consumePendingSyntheticParts,
-        projectActionsRef, clearAttachedFiles, chatDraftIdentity,
+        projectActionsRef, clearAttachedFiles, chatDraftIdentity, promptEdit,
     } = sessionScope;
     const { messageQueueTarget, queueActionScope, addToQueue, popQueuedToInput } = queueState;
     const {
@@ -131,7 +131,7 @@ export function useComposerQueueActions({
         }
         if (isChatActionUnavailable()) return;
         const inputSnapshot = getCurrentInputSnapshot();
-        if (!inputSnapshot.hasContent || !currentSessionId || !messageQueueTarget) return;
+        if (!inputSnapshot.hasContent || !currentSessionId || !messageQueueTarget || promptEdit) return;
         const localCommand = planLocalSlashCommand(inputSnapshot.message, inputMode, hasDrafts, true);
         if (localCommand?.command.name === 'compact') {
             const text = inputSnapshot.message.replace(/^\n+|\n+$/g, '');
@@ -322,7 +322,7 @@ export function useComposerQueueActions({
         void resumeAfterQueue().catch(console.warn);
         recordLinkedReferences(queueSessionId, queueTarget.directory, linkedToQueue);
         if (currentSessionId) actionsNote?.commit(currentSessionId);
-    }, [getCurrentInputSnapshot, currentSessionId, messageQueueTarget, inputMode, hasDrafts, guestCommands, attachmentsToSend, sanitizeAttachmentsForSend, prepareReadOnSendMentions, extractInlineFileMentions, mentionableAgents, availableSkills, consumePendingSyntheticParts, mailboxTarget, inlineDraftTarget, consumeDrafts, linkedReferences, clearAttachedFiles, chatDraftIdentity, setLinkedReferencesFor, updateLinkedReferencesFor, isMobile, isMobileCommentOpen, addToQueue, currentProviderId, currentModelId, currentAgentName, currentVariant, t, readSessionMentionsBeforeSend, sessionMentionsIn, referenceLinksIn, restoreDraft, clearDraft, waitForPendingAttachments, largeTextPasteOffer, projectActionsRef, handleSubmitRef, sendHeldByMissingFolderRef, composerRef, holdSend]);
+    }, [promptEdit, getCurrentInputSnapshot, currentSessionId, messageQueueTarget, inputMode, hasDrafts, guestCommands, attachmentsToSend, sanitizeAttachmentsForSend, prepareReadOnSendMentions, extractInlineFileMentions, mentionableAgents, availableSkills, consumePendingSyntheticParts, mailboxTarget, inlineDraftTarget, consumeDrafts, linkedReferences, clearAttachedFiles, chatDraftIdentity, setLinkedReferencesFor, updateLinkedReferencesFor, isMobile, isMobileCommentOpen, addToQueue, currentProviderId, currentModelId, currentAgentName, currentVariant, t, readSessionMentionsBeforeSend, sessionMentionsIn, referenceLinksIn, restoreDraft, clearDraft, waitForPendingAttachments, largeTextPasteOffer, projectActionsRef, handleSubmitRef, sendHeldByMissingFolderRef, composerRef, holdSend]);
     queueComposerRef.current = queueComposer;
 
     const handleQueueMessage = React.useCallback(async (startedInDraft?: string | null) => {

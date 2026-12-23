@@ -186,8 +186,6 @@ export type SanitizedSettings = Partial<Record<BooleanSettingsKey, boolean>>
   & {
     themeVariant?: 'light' | 'dark';
     inputHistoryScope?: 'session' | 'global';
-    desktopUpdateChannel?: 'stable' | 'canary';
-    serverUpdateChannel?: 'stable' | 'canary';
     desktopWindowControlsPosition?: 'left' | 'right';
     desktopWindowControlsStyle?: 'classic' | 'traffic-lights';
     permissionAutoAccept?: { sessions: Record<string, PermissionMode | boolean>; revision: number };
@@ -487,12 +485,6 @@ export const createSettingsHelpers = (dependencies: SettingsHelpersDependencies)
     }
     if (isBoolean(candidate.desktopMinimizeToTrayEnabled)) {
       result.desktopMinimizeToTrayEnabled = candidate.desktopMinimizeToTrayEnabled;
-    }
-    if (candidate.desktopUpdateChannel === 'stable' || candidate.desktopUpdateChannel === 'canary') {
-      result.desktopUpdateChannel = candidate.desktopUpdateChannel;
-    }
-    if (candidate.serverUpdateChannel === 'stable' || candidate.serverUpdateChannel === 'canary') {
-      result.serverUpdateChannel = candidate.serverUpdateChannel;
     }
     if (isBoolean(candidate.desktopMacMenuBarEnabled)) {
       result.desktopMacMenuBarEnabled = candidate.desktopMacMenuBarEnabled;

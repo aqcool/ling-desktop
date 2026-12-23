@@ -34,8 +34,7 @@ const buildMacNotifier = () => {
     console.error(`[notifier] swiftc for ${target} failed${build.error ? `: ${build.error.message}` : ''}; install the Xcode command line tools to package the desktop app`);
     process.exit(1);
   }
-  const icons = process.env.LING_DESKTOP_CHANNEL === 'canary' ? 'icons-canary' : 'icons';
-  fs.copyFileSync(path.join(root, 'resources', icons, 'icon.icns'), path.join(contents, 'Resources', 'icon.icns'));
+  fs.copyFileSync(path.join(root, 'resources', 'icons', 'icon.icns'), path.join(contents, 'Resources', 'icon.icns'));
   const plist = {
     CFBundleIdentifier: `${packageJson.build.appId}.notifications`,
     CFBundleName: 'ling Notifications',

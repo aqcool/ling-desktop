@@ -7,7 +7,6 @@ const idleDesktopUpdateSchema = z.object({
   reason: z.string().nullable(),
   remainingMs: z.number(),
   version: z.string().nullable(),
-  channel: z.string().nullable(),
 });
 
 export type IdleDesktopUpdate = z.infer<typeof idleDesktopUpdateSchema>;

@@ -202,22 +202,11 @@ export const downloadDesktopUpdateWithProgress = async ({
 export const handleDesktopUpdatePreferenceCommand = async ({
   command,
   args,
-  readUpdateChannel,
-  isUpdateChannel,
   readAutoUpdateEnabled: isEnabled,
   isSupported,
   mutateSettingsRoot,
   onAutoUpdateEnabled,
 }) => {
-  if (command === 'desktop_get_update_channel') {
-    return { channel: readUpdateChannel() };
-  }
-  if (command === 'desktop_set_update_channel') {
-    if (!isUpdateChannel(args?.channel)) throw new Error('Unknown update channel');
-    const channel = args.channel;
-    await mutateSettingsRoot((root) => { root.desktopUpdateChannel = channel; });
-    return { channel };
-  }
   if (command === 'desktop_get_auto_update') {
     return { enabled: isEnabled(), supported: isSupported() };
   }

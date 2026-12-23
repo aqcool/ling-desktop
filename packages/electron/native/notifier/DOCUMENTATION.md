@@ -15,7 +15,7 @@ a development build keeps Electron's. Started with `--post`, it reads the same
 lines, posts them through `UNUserNotificationCenter` and exits; a click makes
 macOS launch it again without arguments, and it opens the notification's `url`
 in the app it is bundled in, never in another copy that registered the same
-scheme (a canary next to the stable app, a test build). Started with
+scheme. Started with
 `--remove`, it reads session ids, one per line, and removes the delivered
 notifications grouped under them (`thread`). Permission belongs to its own
 bundle id, and macOS asks for it once. Main starts it with `--authorize` while

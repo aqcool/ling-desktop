@@ -1,3 +1,5 @@
+import { ReplacementCommittedError } from '@/sync/send-failure-classification';
+import { setPromptEdit } from '@/sync/prompt-replay';
 import React from 'react';
 import { isChatActionUnavailable } from '@/components/connection/connectionRecovery';
 import type { useI18n } from '@/lib/i18n';
@@ -93,7 +95,7 @@ type Dependencies = {
     inlineContext: Pick<ReturnType<typeof useComposerInlineContext>, 'isMobileCommentOpen' | 'hasDrafts' | 'attachmentsToSend' | 'inlineDraftTarget' | 'consumeDrafts'>;
     sendHandlers: Pick<ComposerSendHandlers, 'handleSubmitRef' | 'handleQueueMessageRef' | 'preparationsRef'>;
     sendAvailability: Pick<ReturnType<typeof useComposerSendAvailability>, 'pendingFirstSend' | 'composerQueuedMessages' | 'getCurrentInputSnapshot' | 'hasQueuedMessages'>;
-    sessionScope: Pick<ReturnType<typeof useComposerSessionScope>, 'isBtwActive' | 'currentSessionId' | 'btwPanel' | 'newSessionDraftOpen' | 'newSessionDraft' | 'btwDirectory' | 'currentSessionDirectoryForSync' | 'currentDirectory' | 'attachedFiles' | 'inputMode' | 'btwSessionId' | 'activeRuntimeKey' | 'chatDraftIdentity' | 'immediateBtwSubmitRef' | 'sendHeldByMissingFolder' | 'setReviewDialogOpen' | 'consumePendingSyntheticParts' | 'isPromotedBtwSession' | 'projectActionsRef' | 'clearAttachedFiles' | 'btwComposerSessionId' | 'sessionFolder' | 'spaceTarget' | 'snippetDirectory'>;
+    sessionScope: Pick<ReturnType<typeof useComposerSessionScope>, 'promptEdit' | 'isBtwActive' | 'currentSessionId' | 'btwPanel' | 'newSessionDraftOpen' | 'newSessionDraft' | 'btwDirectory' | 'currentSessionDirectoryForSync' | 'currentDirectory' | 'attachedFiles' | 'inputMode' | 'btwSessionId' | 'activeRuntimeKey' | 'chatDraftIdentity' | 'immediateBtwSubmitRef' | 'sendHeldByMissingFolder' | 'setReviewDialogOpen' | 'consumePendingSyntheticParts' | 'isPromotedBtwSession' | 'projectActionsRef' | 'clearAttachedFiles' | 'btwComposerSessionId' | 'sessionFolder' | 'spaceTarget' | 'snippetDirectory'>;
     parallelRun: Pick<ReturnType<typeof useComposerParallelRun>, 'parallel'>;
     sessionLifecycle: Pick<ReturnType<typeof useComposerSessionLifecycle>, 'sessionPhase' | 'autoReviewRunning'>;
     queueState: Pick<ReturnType<typeof useComposerQueueState>, 'messageQueueTarget' | 'takeForSend'>;
@@ -219,6 +221,8 @@ export function useComposerSubmission({
         const submitRuntimeKey = getRuntimeKey();
         const isSubmitRuntime = captureRuntimeInstance();
         const queuedOnly = options?.queuedOnly ?? false;
+        const edit = queuedOnly ? null : sessionScope.promptEdit;
+        if (edit && (options?.presetText != null || sessionPhase !== 'idle' || autoReviewRunning)) return;
         const queuedMessageId = options?.queuedMessageId;
         const delivery = options?.delivery === 'steer' && sessionPhase !== 'idle' ? 'steer' : undefined;
         const capturedTarget = messageQueueTarget;
@@ -259,14 +263,14 @@ export function useComposerSubmission({
         }
         if (!queuedOnly && !(await readSessionMentionsBeforeSend(inputSnapshot.message))) return;
 
-        const takesQueue = hasQueuedMessages && (queuedOnly || inputMode !== 'shell');
+        const takesQueue = !edit && hasQueuedMessages && (queuedOnly || inputMode !== 'shell');
         if (queuedOnly) {
             if (!currentSessionId || (!pendingQueueItem && !composerQueuedMessages.some((message) => !queuedMessageId || message.id === queuedMessageId))) return;
         } else if ((!inputSnapshot.hasContent && !takesQueue) || (!currentSessionId && !newSessionDraftOpen)) {
             return;
         }
 
-        let commandPlan = !queuedOnly && inputSnapshot.hasContent
+        let commandPlan = !edit && !queuedOnly && inputSnapshot.hasContent
             ? planLocalSlashCommand(inputSnapshot.message, inputMode, hasDrafts, Boolean(currentSessionId))
             : null;
         if (commandPlan?.kind === 'prompt') {
@@ -314,7 +318,7 @@ export function useComposerSubmission({
             restoreDraft(target, inputSnapshot.message, confirmedMentionsSnapshot);
         };
 
-        const guestRoute = !queuedOnly && !isBtwActive && inputSnapshot.hasContent
+        const guestRoute = !edit && !queuedOnly && !isBtwActive && inputSnapshot.hasContent
             ? routeGuestSlashCommand(inputSnapshot.message, inputMode, guestCommands)
             : null;
         if (guestRoute) {
@@ -425,6 +429,7 @@ export function useComposerSubmission({
         sendMessageOptions = {
             ...sendMessageOptions,
             isCurrentRuntime: isSubmitRuntime,
+            replaceMessageId: edit?.messageId,
             userInitiated: true,
             beforePrompt: !isBtwActive && isDesktopLocalOriginActive() && getDesktopBridge()?.computerEnabled?.() ? async (sessionID, messageID) => {
                 if (isSubmitRuntime()) await invokeDesktop('computer_use', { action: 'arm', sessionID, messageID }).catch(() => null);
@@ -574,6 +579,10 @@ export function useComposerSubmission({
             opencodeClient,
         );
 
+        if (edit && useInputStore.getState().promptEdits.get(edit.sessionId) !== edit) {
+            restoreConsumedContext();
+            return;
+        }
         const unconfirmedSend = !queuedOnly && !isBtwActive && chatDraftIdentity && inputSnapshot.message
             ? trackUnconfirmedSend({
                 identity: chatDraftIdentity,
@@ -585,6 +594,7 @@ export function useComposerSubmission({
         if (unconfirmedSend) sendMessageOptions = { ...sendMessageOptions, progress: unconfirmedSend.progress };
 
         endPreparation();
+        if (edit) setPromptEdit(edit.sessionId, null);
         if (!queuedOnly) {
             clearDraft(chatDraftIdentity, takenComposerText);
             messageHistory.reset();
@@ -759,11 +769,21 @@ export function useComposerSubmission({
 
             const sentKeys = new Set(linkedReferences.map(composerReferenceKey));
             updateLinkedReferencesFor(chatDraftIdentity, (current) => current.filter((reference) => !sentKeys.has(composerReferenceKey(reference))));
-        }).catch((error) => handleComposerSendFailure(error, {
-            currentChatDraftIdentityRef, handoffDraft, chatDraftIdentity, composerText, restoreDraft, t,
-            sessionFolder, isBtwActive, allAttachments, submitRuntimeKey, restoreConsumedContext,
-            restoreComposerText,
-        })).finally(() => unconfirmedSend?.settle());
+        }).catch((error) => {
+            if (edit && isSubmitRuntime()) {
+                setPromptEdit(edit.sessionId, error instanceof ReplacementCommittedError ? { ...edit, messageId: undefined } : edit);
+            }
+            handleComposerSendFailure(error, {
+                currentChatDraftIdentityRef, handoffDraft, chatDraftIdentity, composerText, restoreDraft, t,
+                sessionFolder, isBtwActive, allAttachments, submitRuntimeKey, restoreConsumedContext,
+                restoreComposerText,
+                retry: queuedOnly ? undefined : (restored) => {
+                    if (isSubmitRuntime() && composerText.get() === inputSnapshot.message) {
+                        void handleSubmitRef.current({ startedInDraft: restored ? getChatDraftIdentityKey(restored) : null });
+                    }
+                },
+            });
+        }).finally(() => unconfirmedSend?.settle());
 
         if (!isMobile) {
             composerRef.current?.focus();

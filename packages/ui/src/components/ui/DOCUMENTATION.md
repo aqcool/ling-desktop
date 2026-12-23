@@ -322,7 +322,7 @@ The JSON tree keeps a small arrow with an expanded invisible hit area because th
 
 ### Why update actions follow installation ownership
 
-Web fallback commands apply only to package-manager installations because they cannot update a manually installed copy. Linux desktop-host installations request their password on the host's own screen, every Canary build links to the shared `canary` prerelease, and long Canary groups fold so a night with hundreds of commits does not fill the dialog before the reader chooses to expand it.
+Web fallback commands apply only to package-manager installations because they cannot update a manually installed copy. Linux desktop-host installations request their password on the host's own screen.
 
 ### Why a hidden row keeps its size and not the 0 it measures
 

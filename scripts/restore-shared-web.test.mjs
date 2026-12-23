@@ -8,7 +8,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 const restoreScript = fileURLToPath(new URL('../.github/actions/restore-shared-web/restore.sh', import.meta.url));
-const webVersion = '2.10.1-canary.20261216.1';
+const webVersion = '2.10.1-rc.20261216.1';
 const webFiles = [
   'packages/web/dist/index.html',
   'packages/web/dist/mobile.html',

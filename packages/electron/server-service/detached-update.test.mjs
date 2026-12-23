@@ -2,15 +2,14 @@ import { afterEach, mock, spyOn, test } from 'bun:test';
 import assert from 'node:assert/strict';
 
 import { checkDetachedDesktopUpdate } from './detached-update.mjs';
+import * as updaterFeed from '../updater-feed.mjs';
 
-const STABLE_MIRROR = 'https://downloads.openchamber.dev/desktop/stable/';
-const CANARY_MIRROR = 'https://downloads.openchamber.dev/desktop/canary/';
-const STABLE_GITHUB = 'https://github.com/openchamber/openchamber/releases/latest/download/';
-const CANARY_GITHUB = 'https://github.com/openchamber/openchamber/releases/download/canary/';
+const feedUrl = 'https://downloads.example.com/';
 
 afterEach(() => mock.restore());
 
 const serve = (manifests) => {
+  spyOn(updaterFeed, 'resolveUpdaterFeed').mockReturnValue({ provider: 'generic', url: feedUrl });
   const requests = [];
   spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
     const url = String(input);
@@ -26,7 +25,7 @@ const serve = (manifests) => {
 const linux = { platform: 'linux', architecture: 'x64' };
 
 test('offers the desktop release without asking npm or reporting usage', async () => {
-  const requests = serve({ [`${STABLE_MIRROR}latest-linux.yml`]: '2.10.0' });
+  const requests = serve({ [`${feedUrl}latest-linux.yml`]: '2.10.0' });
   assert.deepEqual(await checkDetachedDesktopUpdate({ ...linux, currentVersion: '2.9.1' }), {
     available: true,
     currentVersion: '2.9.1',
@@ -39,18 +38,15 @@ test('offers the desktop release without asking npm or reporting usage', async (
   assert.equal(requests.every(({ method, body }) => method === 'GET' && body === undefined), true);
 });
 
-test('follows the saved desktop channel, or the channel of the installed build', async () => {
-  serve({
-    [`${STABLE_MIRROR}latest-linux.yml`]: '2.10.0',
-    [`${CANARY_MIRROR}latest-linux.yml`]: '2.10.1-canary.20261219.64',
+test('does not offer an update without a configured feed', async () => {
+  assert.deepEqual(await checkDetachedDesktopUpdate({ ...linux, currentVersion: '2.10.0' }), {
+    available: false, currentVersion: '2.10.0', version: null,
   });
-  const offered = async (currentVersion, savedChannel) => (await checkDetachedDesktopUpdate({ ...linux, currentVersion, savedChannel })).version;
-  assert.equal(await offered('2.10.0', 'canary'), '2.10.1-canary.20261219.64');
-  assert.equal(await offered('2.10.0', 'stable'), null);
-  assert.equal(await offered('2.10.1-canary.20261218.63'), '2.10.1-canary.20261219.64');
-  assert.equal(await offered('2.10.1-canary.20261219.64'), null);
-  assert.equal(await offered('2.10.1-canary.20261219.64', 'stable'), '2.10.0');
-  assert.equal(await offered('2.11.0', 'stable'), null);
+});
+
+test('does not offer an older release', async () => {
+  serve({ [`${feedUrl}latest-linux.yml`]: '2.10.0' });
+  assert.equal((await checkDetachedDesktopUpdate({ ...linux, currentVersion: '2.11.0' })).available, false);
 });
 
 test('reads the manifest of the installed platform and architecture', async () => {
@@ -64,21 +60,20 @@ test('reads the manifest of the installed platform and architecture', async () =
   ]) {
     requests.length = 0;
     await assert.rejects(checkDetachedDesktopUpdate({ platform, architecture, currentVersion: '2.9.1' }));
-    assert.deepEqual(requests.map(({ url }) => url), [`${STABLE_MIRROR}${manifest}`, `${STABLE_GITHUB}${manifest}`]);
+    assert.deepEqual(requests.map(({ url }) => url), [`${feedUrl}${manifest}`]);
   }
 });
 
-test('falls back to GitHub, and fails when neither source has a release', async () => {
-  serve({ [`${CANARY_GITHUB}latest-linux.yml`]: '2.10.1-canary.20261219.64' });
-  const canary = await checkDetachedDesktopUpdate({ ...linux, currentVersion: '2.10.0', savedChannel: 'canary' });
-  assert.equal(canary.version, '2.10.1-canary.20261219.64');
+test('reports a missing release', async () => {
+  serve({});
   await assert.rejects(
-    checkDetachedDesktopUpdate({ ...linux, currentVersion: '2.10.0', savedChannel: 'stable' }),
+    checkDetachedDesktopUpdate({ ...linux, currentVersion: '2.10.0' }),
     /^Error: Unable to check for updates \(HTTP 404\)$/,
   );
 });
 
 test('a manifest without a version is a failed check', async () => {
+  serve({});
   spyOn(globalThis, 'fetch').mockImplementation(async () => new Response('<html>Sign in</html>'));
   await assert.rejects(checkDetachedDesktopUpdate({ ...linux, currentVersion: '2.10.0' }), /no version/);
 });

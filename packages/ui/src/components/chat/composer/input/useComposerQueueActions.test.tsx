@@ -85,6 +85,7 @@ function Probe({ session }: { session: Session }) {
         sendHandlers,
         sendAvailability: { getCurrentInputSnapshot: () => ({ message: session.text, hasContent: true }) },
         sessionScope: {
+            promptEdit: null,
             currentSessionId: session.identity.sessionId, inputMode: 'normal',
             sendHeldByMissingFolderRef: { current: () => false },
             consumePendingSyntheticParts: (target, only) => useInputStore.getState().consumePendingSyntheticParts(target, only),

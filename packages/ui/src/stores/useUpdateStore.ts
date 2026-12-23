@@ -1,4 +1,3 @@
-import { APP_UPDATES_ENABLED } from '@/lib/updateChannel';
 import { create } from 'zustand';
 import { z } from 'zod';
 import type { UpdateInfo, UpdateProgress } from '@/lib/desktop';
@@ -17,6 +16,8 @@ import { getUpdateInstallErrorMessage } from '@/lib/updateInstallError';
 import { getUpdateCheckErrorMessage } from '@/lib/updateCheckError';
 import { runtimeFetch } from '@/lib/runtime-fetch';
 import { getClientPlatform, isCapacitorApp } from '@/lib/platform';
+
+export const APP_UPDATES_ENABLED = false;
 
 declare const __APP_VERSION__: string | undefined;
 

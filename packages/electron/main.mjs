@@ -142,9 +142,6 @@ import { createCopyMenuAction } from './menu-copy-action.mjs';
 import { createFileDownloadSink } from './file-download-sink.mjs';
 import { replaceFileWithRetry } from './windows-file-replace.mjs';
 import {
-  isCanaryVersion,
-  isUpdateChannel,
-  normalizeUpdateChannel,
   pickUpdaterSource,
   resolveUpdaterFeed,
 } from './updater-feed.mjs';
@@ -322,10 +319,8 @@ const state = {
   installingUpdate: false,
   updateInstallPending: false,
   pendingUpdate: null,
-  updaterChannel: null,
   updaterSource: null,
   updaterMirrorFailedAt: null,
-  updateCheck: null,
   updateDownloadPromise: null,
   updateDownloadVersion: null,
   unreachableHosts: new Set(),
@@ -2954,7 +2949,6 @@ const UPDATER_E2E_BUILD = typeof __LING_UPDATER_E2E_BUILD__ !== 'undefined'
   && __LING_UPDATER_E2E_BUILD__ === true;
 
 const desktopFeed = resolveUpdaterFeed({ testBuild: UPDATER_E2E_BUILD });
-const readUpdateChannel = () => normalizeUpdateChannel(readSettingsRoot().desktopUpdateChannel, APP_VERSION);
 const isDesktopAutoUpdateEnabled = () => Boolean(desktopFeed) && readAutoUpdateEnabled(readSettingsRoot);
 const maybeDownloadUpdateInBackground = () => {
   void startBackgroundDesktopUpdateDownload({
@@ -2962,19 +2956,13 @@ const maybeDownloadUpdateInBackground = () => {
   });
 };
 
-const applyUpdaterChannel = (channel, source = pickUpdaterSource({ mirrorFailedAt: state.updaterMirrorFailedAt })) => {
-  if (state.updaterChannel === channel && state.updaterSource === source) return;
-  if (state.updaterChannel !== null && state.updaterChannel !== channel) {
-    state.pendingUpdate = null;
-    void idleUpdateController.noteRelease(null);
-  }
+const applyUpdaterSource = (source = pickUpdaterSource({ mirrorFailedAt: state.updaterMirrorFailedAt })) => {
+  if (state.updaterSource === source) return;
   if (!desktopFeed) throw new Error('ling updates are not configured.');
   autoUpdater.setFeedURL(desktopFeed);
-  autoUpdater.allowDowngrade = channel === 'stable' && isCanaryVersion(APP_VERSION);
-  state.updaterChannel = channel;
+  autoUpdater.allowDowngrade = false;
   state.updaterSource = source;
   log.info('[electron] updater feed configured', {
-    channel,
     source,
     provider: desktopFeed.provider,
     target: desktopFeed.url,
@@ -2999,7 +2987,7 @@ const setupAutoUpdater = () => {
   autoUpdater.disableWebInstaller = false;
   autoUpdater.logger = log;
   if (runsFromAppImage({ app, isLinuxPackageInstall })) makeAppImageInstallAtomic({ updater: autoUpdater, log });
-  applyUpdaterChannel(readUpdateChannel());
+  applyUpdaterSource();
 
   autoUpdater.on('download-progress', (progress) => {
     const total = Number(progress.total || 0);
@@ -3020,7 +3008,7 @@ const setupAutoUpdater = () => {
     setTaskbarProgress(-1);
     markDesktopUpdateDownloaded(state.pendingUpdate, info);
     if (state.pendingUpdate?.downloaded && state.pendingUpdate.version === info?.version) {
-      const release = { version: state.pendingUpdate.version, channel: state.updaterChannel };
+      const release = { version: state.pendingUpdate.version };
       void idleUpdateController.noteRelease(release);
       emitToAllWindows('ling:update-downloaded', release);
     }
@@ -4154,12 +4142,10 @@ const handleInvoke = async (browserWindow, command, args = {}, senderWebContents
       return null;
     }
 
-    case 'desktop_get_update_channel':
-    case 'desktop_set_update_channel':
     case 'desktop_get_auto_update':
     case 'desktop_set_auto_update':
       return handleDesktopUpdatePreferenceCommand({
-        command, args, readUpdateChannel, isUpdateChannel, readAutoUpdateEnabled: isDesktopAutoUpdateEnabled,
+        command, args, readAutoUpdateEnabled: isDesktopAutoUpdateEnabled,
         isSupported: () => Boolean(desktopFeed) && isAutoUpdateSupported({ app, isLinuxPackageInstall }),
         mutateSettingsRoot, onAutoUpdateEnabled: maybeDownloadUpdateInBackground,
       });
@@ -4167,11 +4153,7 @@ const handleInvoke = async (browserWindow, command, args = {}, senderWebContents
     case 'desktop_check_for_updates': {
       if (!desktopFeed) return { available: false, currentVersion: APP_VERSION, version: null };
       assertUpdaterCapability({ packaged: app.isPackaged });
-      if (state.updateCheck && readUpdateChannel() !== state.updaterChannel) {
-        await state.updateCheck.catch(() => null);
-      }
-      const channel = readUpdateChannel();
-      applyUpdaterChannel(channel);
+      applyUpdaterSource();
       const startedOn = state.updaterSource;
       const currentVersion = APP_VERSION;
       const runCheck = () => checkForDesktopUpdate({
@@ -4180,29 +4162,21 @@ const handleInvoke = async (browserWindow, command, args = {}, senderWebContents
         pendingUpdate: state.pendingUpdate,
         missingFeedIsError: state.updaterSource === 'mirror',
       });
-      const check = (async () => {
+      const result = await (async () => {
         try {
           return await runCheck();
         } catch (error) {
           if (startedOn !== 'mirror') throw error;
           log.warn('[electron] update mirror failed, checking GitHub', error instanceof Error ? error.message : String(error));
           state.updaterMirrorFailedAt = Date.now();
-          applyUpdaterChannel(channel, 'github');
+          applyUpdaterSource('github');
           return runCheck();
         }
       })();
-      state.updateCheck = check;
-      let result;
-      try {
-        result = await check;
-      } finally {
-        if (state.updateCheck === check) state.updateCheck = null;
-      }
       const { available, updateInfo, nextVersion, pendingUpdate } = result;
       state.pendingUpdate = pendingUpdate;
       void idleUpdateController.noteRelease(pendingUpdate?.downloaded ? {
         version: pendingUpdate.version,
-        channel,
       } : null);
       if (available && !pendingUpdate?.downloaded) maybeDownloadUpdateInBackground();
       const body =
@@ -4232,8 +4206,7 @@ const handleInvoke = async (browserWindow, command, args = {}, senderWebContents
     case 'desktop_queue_idle_update': {
       assertDownloadedUpdateReady();
       const version = typeof state.pendingUpdate.version === 'string' ? state.pendingUpdate.version : '';
-      const channel = state.updaterChannel || readUpdateChannel();
-      return await idleUpdateController.queue({ version, channel });
+      return await idleUpdateController.queue({ version });
     }
 
     case 'desktop_cancel_idle_update':
@@ -4904,10 +4877,8 @@ const trayIconAssets = () => {
   const dir = path.join(resourceRoot(), 'icons', 'tray');
   const statusDir = path.join(dir, 'status');
   if (process.platform === 'win32' || process.platform === 'linux') {
-    const trayPath = process.platform === 'win32'
-      ? path.join(dir, 'tray-windows.ico')
-      : path.join(applicationIconDir, 'fold-indigo.png');
-    const iconPath = fs.existsSync(trayPath) ? trayPath : getWindowIconPath();
+    const linuxIcon = path.join(applicationIconDir, 'fold-indigo.png');
+    const iconPath = process.platform === 'linux' && fs.existsSync(linuxIcon) ? linuxIcon : getWindowIconPath();
     return {
       idleIconPath: iconPath,
       unseenIconPath: iconPath,

@@ -1,6 +1,6 @@
 {
   "name": "@ling/sdk",
-  "version": "2.11.1",
+  "version": "2.11.2",
   "description": "Contract for Ling guests: manifest parse and iframe host bridge.",
   "private": false,
   "license": "MIT",

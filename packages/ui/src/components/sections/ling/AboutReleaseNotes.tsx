@@ -3,8 +3,7 @@ import React from 'react';
 import { SETTINGS_SECTION_TITLE_CLASS, SettingsSection } from '@/components/sections/shared/SettingsSection';
 import { fetchReleaseNotes, formatReleaseDate, type ReleaseNotesRelease } from '@/components/update/releaseNotes';
 import { ReleaseNotesBody } from '@/components/update/ReleaseNotesBody';
-import { getCurrentIntlLocale, useI18n } from '@/lib/i18n';
-import { formatCanaryBuild, parseCanaryVersion } from '@/lib/updateChannel';
+import { useI18n } from '@/lib/i18n';
 
 const TITLE_KEYS = {
   installed: {
@@ -43,11 +42,10 @@ const ReleaseCard: React.FC<ReleaseCardProps> = ({ release, label }) => (
 type AboutReleaseNotesProps = {
   version: string;
   since: string | null;
-  describeVersion: (version: string, beside?: string | null) => string;
   owner: keyof typeof TITLE_KEYS;
 };
 
-export const AboutReleaseNotes: React.FC<AboutReleaseNotesProps> = ({ version, since, describeVersion, owner }) => {
+export const AboutReleaseNotes: React.FC<AboutReleaseNotesProps> = ({ version, since, owner }) => {
   const { t } = useI18n();
   const [loaded, setLoaded] = React.useState<{ key: string; releases: ReleaseNotesRelease[] } | null>(null);
   const requestKey = `${since ?? ''}>${version}`;
@@ -64,28 +62,21 @@ export const AboutReleaseNotes: React.FC<AboutReleaseNotesProps> = ({ version, s
   if (releases.length === 0) return null;
 
   const single = releases.length === 1 ? releases[0] : null;
-  const showDate = single && !since && !parseCanaryVersion(single.version);
-  const canaries = releases.map((release) => parseCanaryVersion(release.version));
-  const labelOf = (release: ReleaseNotesRelease, index: number): ReleaseCardProps['label'] => {
-    const canary = canaries[index];
-    if (!canary) return { version: `v${release.version}`, date: formatReleaseDate(release.date) };
-    const sameDay = canaries.find((other, otherIndex) => otherIndex !== index && other?.builtOn.getTime() === canary.builtOn.getTime());
-    return { version: t('updateDialog.canary.night', { date: formatCanaryBuild(canary, getCurrentIntlLocale(), sameDay) }), date: null };
-  };
+  const showDate = single && !since;
   return (
     <SettingsSection
       title={(
         <h2 className={SETTINGS_SECTION_TITLE_CLASS}>
           {since
-            ? t(TITLE_KEYS[owner].since, { version: describeVersion(since, version) })
-            : t(TITLE_KEYS[owner].current, { version: describeVersion(version) })}
+            ? t(TITLE_KEYS[owner].since, { version: since })
+            : t(TITLE_KEYS[owner].current, { version })}
           {showDate && <span className="typography-meta whitespace-nowrap text-muted-foreground"> · {formatReleaseDate(single.date)}</span>}
         </h2>
       )}
       contentClassName="space-y-2"
     >
-      {releases.map((release, index) => (
-        <ReleaseCard key={release.version} release={release} label={since ? labelOf(release, index) : null} />
+      {releases.map((release) => (
+        <ReleaseCard key={release.version} release={release} label={since ? { version: `v${release.version}`, date: formatReleaseDate(release.date) } : null} />
       ))}
     </SettingsSection>
   );

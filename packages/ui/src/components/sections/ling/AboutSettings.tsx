@@ -1,5 +1,5 @@
 import React from 'react';
-import { checkConnectedServerForUpdates, useUpdateStore } from '@/stores/useUpdateStore';
+import { APP_UPDATES_ENABLED, checkConnectedServerForUpdates, useUpdateStore } from '@/stores/useUpdateStore';
 import type { UpdateInfo } from '@/lib/desktop';
 import { getClientPlatform, isCapacitorApp } from '@/lib/platform';
 import { openExternalUrl } from '@/lib/url';
@@ -12,11 +12,8 @@ import { AboutLinks } from '@/components/ui/AboutLinks';
 import { AboutLogo } from '@/components/ui/AboutLogo';
 import { Icon } from "@/components/icon/Icon";
 import { Spinner } from '@/components/ui/spinner';
-import { getCurrentIntlLocale, useI18n } from '@/lib/i18n';
-import { getDesktopUpdateChannel, setDesktopUpdateChannel } from '@/lib/desktop';
-import { APP_UPDATES_ENABLED, formatCanaryBuild, parseCanaryVersion, type UpdateChannel } from '@/lib/updateChannel';
+import { useI18n } from '@/lib/i18n';
 import { runtimeFetch } from '@/lib/runtime-fetch';
-import { loadDesktopSettings, updateDesktopSettings } from '@/lib/persistence';
 import { copyTextToClipboard } from '@/lib/clipboard';
 import { reloadOpenCodeConfiguration } from '@/stores/useAgentsStore';
 import { fetchOpenCodeUpgradeStatus, runOpenCodeUpgrade, type OpenCodeUpgradeStatus } from '@/components/update/openCodeUpgrade';
@@ -29,19 +26,12 @@ import { AboutReleaseNotes } from './AboutReleaseNotes';
 import { AboutUpdateBanners } from './AboutUpdateBanners';
 import { ScrollableOverlay } from '@/components/ui/ScrollableOverlay';
 import {
-  SettingsChipGroup,
   SettingsSection,
   SettingsFieldRow,
   SETTINGS_BRAND_TITLE_CLASS,
 } from '@/components/sections/shared/SettingsSection';
 
 const MIN_CHECKING_DURATION = 800;
-
-const loadServerUpdateChannel = async (serverVersion: string): Promise<UpdateChannel | null> => {
-  const settings = await loadDesktopSettings();
-  if (!settings) return null;
-  return settings.serverUpdateChannel ?? (parseCanaryVersion(serverVersion) ? 'canary' : 'stable');
-};
 
 type ConnectedServerUpdate = {
   info: UpdateInfo | null;
@@ -207,18 +197,9 @@ export const AboutSettings: React.FC<AboutSettingsProps> = ({ initialUpdateDialo
       runtimeType: updateStore.runtimeType,
     };
 
-  const describeVersion = (version: string, beside?: string | null) => {
-    const canary = parseCanaryVersion(version);
-    return canary
-      ? t('settings.ling.about.canaryVersion', {
-        version: canary.release,
-        date: formatCanaryBuild(canary, getCurrentIntlLocale(), parseCanaryVersion(beside)),
-      })
-      : version;
-  };
   const offeredVersion = update.available ? update.info?.version : null;
-  const currentVersion = describeVersion(lingVersion || update.info?.currentVersion || 'unknown', offeredVersion);
-  const appVersion = describeVersion(desktopAppVersion || updateStore.info?.currentVersion || 'unknown', offeredVersion);
+  const currentVersion = lingVersion || update.info?.currentVersion || 'unknown';
+  const appVersion = desktopAppVersion || updateStore.info?.currentVersion || 'unknown';
   const remoteHostVersion = lingVersion || remoteHostUpdate?.info?.currentVersion || 'unknown';
 
   const renderReleaseNotes = (
@@ -227,12 +208,10 @@ export const AboutSettings: React.FC<AboutSettingsProps> = ({ initialUpdateDialo
     owner: React.ComponentProps<typeof AboutReleaseNotes>['owner'],
   ) => {
     if (!installed) return null;
-    const leavesCanary = Boolean(offered && parseCanaryVersion(installed) && !parseCanaryVersion(offered));
     return (
       <AboutReleaseNotes
         version={offered || installed}
-        since={offered && !leavesCanary ? installed : null}
-        describeVersion={describeVersion}
+        since={offered ? installed : null}
         owner={owner}
       />
     );
@@ -252,33 +231,19 @@ export const AboutSettings: React.FC<AboutSettingsProps> = ({ initialUpdateDialo
   );
 
   const isDesktopApp = APP_UPDATES_ENABLED && updateStore.runtimeType === 'desktop';
-  const [isWebServer, setIsWebServer] = React.useState(false);
-  const isNpmServer = APP_UPDATES_ENABLED && updateStore.runtimeType === 'web' && isWebServer && lingVersion !== null;
-  const [updateChannel, setUpdateChannel] = React.useState<UpdateChannel | null>(null);
-  React.useEffect(() => {
-    if (!isDesktopApp && !isNpmServer) return;
-    let cancelled = false;
-    const load = isDesktopApp ? getDesktopUpdateChannel() : loadServerUpdateChannel(lingVersion ?? '');
-    void load.then((channel) => {
-      if (!cancelled) setUpdateChannel(channel);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [isDesktopApp, isNpmServer, lingVersion]);
   const openCode = useOpenCodeUpgrade(t('opencodeUpdate.toast.failed.description'));
   const openCodeVersion = openCode.status?.currentVersion ?? null;
   const openCodeUpdateVersion = openCode.phase.kind === 'installed' ? null : openCode.status?.availableVersion ?? null;
   const [commandCopied, setCommandCopied] = React.useState(false);
 
   const serverUpdateLabel = (info: UpdateInfo | null) => {
-    const version = describeVersion(info?.version || '', info?.currentVersion);
+    const version = info?.version || '';
     return info?.packageManager === 'electron'
       ? t('settings.ling.about.actions.updateDesktopToVersion', { version })
       : t('settings.ling.about.actions.updateServerToVersion', { version });
   };
   const lingUpdateLabel = (() => {
-    const version = describeVersion(update.info?.version || '', update.info?.currentVersion);
+    const version = update.info?.version || '';
     if (isNativeApp) return serverUpdateLabel(update.info);
     return isDesktopRemote
       ? t('settings.ling.about.actions.updateAppToVersion', { version })
@@ -295,37 +260,10 @@ export const AboutSettings: React.FC<AboutSettingsProps> = ({ initialUpdateDialo
     <Button type="button" size="sm" variant="outline" onClick={() => void openExternalUrl(appDownloadUrl)}>
       <Icon name="download" className="size-4" />
       {t('settings.ling.about.actions.downloadAppVersion', {
-        version: describeVersion(updateStore.info?.version || '', nativeAppVersion),
+        version: updateStore.info?.version || '',
       })}
     </Button>
   ) : null;
-
-  const chooseUpdateChannel = async (channel: UpdateChannel) => {
-    if (channel === updateChannel) return;
-    const previous = updateChannel;
-    setUpdateChannel(channel);
-    const stored = isDesktopApp
-      ? await setDesktopUpdateChannel(channel) === channel
-      : (await updateDesktopSettings({ serverUpdateChannel: channel })).ok;
-    if (!stored) {
-      setUpdateChannel(previous);
-      toast.error(t('settings.ling.about.toast.updateChannelNotSaved'));
-      return;
-    }
-    void update.checkForUpdates();
-  };
-  const updateChannelControl = updateChannel && (
-    <SettingsChipGroup
-      value={updateChannel}
-      onChange={(channel) => void chooseUpdateChannel(channel)}
-      aria-label={t('settings.ling.about.field.updateChannel')}
-      className="flex-nowrap"
-      options={[
-        { value: 'stable', label: t('settings.ling.about.option.updateChannel.stable') },
-        { value: 'canary', label: t('settings.ling.about.option.updateChannel.canary'), selectedClassName: 'bg-[var(--brand-canary)] text-[var(--brand-canary-foreground)] hover:bg-[var(--brand-canary)] hover:text-[var(--brand-canary-foreground)]' },
-      ]}
-    />
-  );
 
   const checkAll = () => {
     void update.checkForUpdates();
@@ -358,7 +296,7 @@ export const AboutSettings: React.FC<AboutSettingsProps> = ({ initialUpdateDialo
       return (
         <p className="typography-meta text-[var(--status-warning)]">
           {t('updateDialog.openCodeTooOld', {
-            version: describeVersion(info.version || ''),
+            version: info.version || '',
             required: info.requiredOpenCodeVersion || '',
             current: info.openCodeVersion || '',
           })}
@@ -375,7 +313,7 @@ export const AboutSettings: React.FC<AboutSettingsProps> = ({ initialUpdateDialo
     if (info?.installBlocked === 'manual-install') {
       return (
         <p className="typography-meta text-muted-foreground">
-          {t('settings.ling.about.manualInstallUpdate', { version: describeVersion(info.version || '') })}
+          {t('settings.ling.about.manualInstallUpdate', { version: info.version || '' })}
         </p>
       );
     }
@@ -383,7 +321,7 @@ export const AboutSettings: React.FC<AboutSettingsProps> = ({ initialUpdateDialo
     return (
       <div className="space-y-2">
         <p className="typography-meta text-muted-foreground">
-          {t('settings.ling.about.serviceManagerUpdate', { version: describeVersion(info?.version || '') })}
+          {t('settings.ling.about.serviceManagerUpdate', { version: info?.version || '' })}
         </p>
         <div className="flex items-center gap-2 oc-tile-inset rounded-md p-1 ps-3">
           <ScrollableOverlay as="code" outerClassName="overlay-scrollbar-wrapper--no-gutter flex-1 min-w-0" fillContainer={false} className="whitespace-nowrap font-mono text-sm text-foreground">{command}</ScrollableOverlay>
@@ -494,14 +432,11 @@ export const AboutSettings: React.FC<AboutSettingsProps> = ({ initialUpdateDialo
           headers: { Accept: 'application/json' },
         });
         if (!response.ok) return;
-        const data = await response.json().catch(() => null) as { lingVersion?: unknown; runtime?: unknown } | null;
+        const data = await response.json().catch(() => null) as { lingVersion?: unknown } | null;
         const version = typeof data?.lingVersion === 'string' && data.lingVersion.trim().length > 0
           ? data.lingVersion.trim()
           : null;
-        if (!cancelled) {
-          setLingVersion(version);
-          setIsWebServer(data?.runtime === 'web');
-        }
+        if (!cancelled) setLingVersion(version);
       } catch {
         if (!cancelled) setLingVersion(null);
       }
@@ -573,7 +508,6 @@ export const AboutSettings: React.FC<AboutSettingsProps> = ({ initialUpdateDialo
           <InstanceServiceUrls />
         </div>
 
-        {canCheckUpdates && updateChannelControl && <div className="flex justify-center">{updateChannelControl}</div>}
 
         <div className="flex justify-center">
           {canCheckUpdates && !update.available && !update.error && (
@@ -695,10 +629,10 @@ export const AboutSettings: React.FC<AboutSettingsProps> = ({ initialUpdateDialo
       </SettingsSection>
 
       <SettingsSection contentClassName="space-y-4">
-        <AboutUpdateBanners describeVersion={describeVersion}
+        <AboutUpdateBanners
           main={!isChecking && update.available && !installBlocked ? { info: update.info, owner: isDesktopRemote ? 'app' : isNativeApp ? 'server' : 'ling', onUpdate: () => setUpdateDialogOpen(true) } : null}
           remoteHost={remoteHostUpdateButton ? { info: remoteHostUpdate?.info ?? null, onUpdate: () => setServerUpdateDialogOpen(true) } : null}
-          appDownload={appDownloadUrl ? { version: describeVersion(updateStore.info?.version || '', nativeAppVersion), url: appDownloadUrl } : null}
+          appDownload={appDownloadUrl ? { version: updateStore.info?.version || '', url: appDownloadUrl } : null}
         />
         <div>
           {isDesktopRemote ? (
@@ -715,7 +649,7 @@ export const AboutSettings: React.FC<AboutSettingsProps> = ({ initialUpdateDialo
             <>
               {nativeAppVersion && (
                 <SettingsFieldRow label={t('settings.ling.about.field.appVersion')} {...valueRow}>
-                  {versionValue(describeVersion(nativeAppVersion, updateStore.info?.version))}
+                  {versionValue(nativeAppVersion)}
                 </SettingsFieldRow>
               )}
               <SettingsFieldRow label={t('settings.ling.about.field.serverVersion')} {...valueRow}>
@@ -730,11 +664,9 @@ export const AboutSettings: React.FC<AboutSettingsProps> = ({ initialUpdateDialo
             </SettingsFieldRow>
           )}
           {canCheckUpdates && <SettingsFieldRow
-            label={t('settings.ling.about.field.updateChannel')}
-            info={updateChannelControl ? t('settings.ling.about.field.updateChannelHint') : undefined}
+            label={t('settings.ling.about.field.updates')}
             {...valueRow}
           >
-            {updateChannelControl}
             <Button size="sm" variant="ghost" onClick={checkAll} disabled={isChecking}>
               <Icon name="refresh" className="size-4" />
               {t('settings.ling.about.actions.checkForUpdates')}

@@ -1,7 +1,6 @@
 import { fetchWithOutboundProxy } from './outbound-proxy.js';
 import { spawnSync } from 'child_process';
 import fs from 'fs';
-import os from 'os';
 import path from 'path';
 import { pathToFileURL } from 'url';
 import { getWebPackagePaths } from './web-package-paths.js';
@@ -17,7 +16,7 @@ import {
   sharesAnyPath,
 } from './npm-install-prefix.js';
 import { resolveNpmRegistryRequest } from './npm/npm-registry-config.js';
-import { parseJsonFileText, type JsonObject, type JsonValue } from './shared/json-values.js';
+import type { JsonObject, JsonValue } from './shared/json-values.js';
 
 export { getNpmUpdatePermissionError } from './npm-update-permissions.js';
 
@@ -60,7 +59,6 @@ export interface ExecuteUpdateOptions extends UpdateCommandOptions {
   silent?: boolean;
 }
 
-const isText = (value: unknown): value is string => typeof value === 'string';
 const hasJsonFields = (value: JsonValue | undefined): value is JsonObject =>
   value !== null && typeof value === 'object';
 const isPackageManager = (value: string): value is PackageManager =>
@@ -509,25 +507,6 @@ export function getCurrentVersion() {
   } catch {
     return 'unknown';
   }
-}
-
-const UPDATE_CHANNELS = new Set(['stable', 'canary']);
-
-const isCanaryVersion = (version: VersionValue) => /-canary\./.test(String(version || ''));
-
-function getSettingsFilePath() {
-  const dataDir = process.env.LING_DATA_DIR?.trim();
-  return path.join(dataDir ? path.resolve(dataDir) : path.join(os.homedir(), '.config', 'ling'), 'settings.json');
-}
-
-export function readUpdateChannel(currentVersion = getCurrentVersion()) {
-  try {
-    const settings: JsonValue = parseJsonFileText(fs.readFileSync(getSettingsFilePath(), 'utf8'));
-    if (hasJsonFields(settings) && isText(settings.serverUpdateChannel) && UPDATE_CHANNELS.has(settings.serverUpdateChannel)) return settings.serverUpdateChannel;
-  } catch {
-    void 0;
-  }
-  return isCanaryVersion(currentVersion) ? 'canary' : 'stable';
 }
 
 export async function fetchRequiredOpenCodeVersion(version: VersionValue) {

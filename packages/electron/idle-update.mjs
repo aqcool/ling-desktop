@@ -28,7 +28,6 @@ export const createIdleUpdateQueue = ({
     reason,
     remainingMs,
     version: queued?.version ?? null,
-    channel: queued?.channel ?? null,
   });
 
   const emit = () => onChange?.(snapshot());
@@ -123,14 +122,14 @@ export const createIdleUpdateQueue = ({
     return suspended ? snapshot() : checkCurrent();
   };
 
-  const matchesRelease = (release) => release?.version === queued?.version && release?.channel === queued?.channel;
+  const matchesRelease = (release) => release?.version === queued?.version;
   return {
     queue: async (release) => {
       if (stopped || phase === 'installing') return snapshot();
-      const { version, channel } = release ?? {};
-      if (typeof version !== 'string' || !version || typeof channel !== 'string' || !channel) throw new Error('No downloaded update');
+      const { version } = release ?? {};
+      if (typeof version !== 'string' || !version) throw new Error('No downloaded update');
       if (matchesRelease(release)) return snapshot();
-      transition('waiting', { version, channel });
+      transition('waiting', { version });
       return checkCurrent();
     },
     cancel,

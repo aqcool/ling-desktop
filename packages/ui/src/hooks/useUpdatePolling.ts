@@ -1,8 +1,7 @@
 import React from 'react';
-import { APP_UPDATES_ENABLED } from '@/lib/updateChannel';
 
 import { listenDesktopUpdateDownloaded } from '@/lib/desktop-auto-update';
-import { useUpdateStore } from '@/stores/useUpdateStore';
+import { APP_UPDATES_ENABLED, useUpdateStore } from '@/stores/useUpdateStore';
 
 export function useUpdatePolling() {
   const checkForUpdates = useUpdateStore((state) => state.checkForUpdates);

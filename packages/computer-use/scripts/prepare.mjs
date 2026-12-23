@@ -51,8 +51,7 @@ function buildMacHelper(app, arch, devExecutable) {
   const contents = path.join(app, 'Contents');
   fs.mkdirSync(path.join(contents, 'MacOS'), { recursive: true });
   fs.mkdirSync(path.join(contents, 'Resources'), { recursive: true });
-  const icons = process.env.LING_DESKTOP_CHANNEL === 'canary' ? 'icons-canary' : 'icons';
-  fs.copyFileSync(path.join(root, '../electron/resources', icons, 'icon.icns'), path.join(contents, 'Resources/AppIcon.icns'));
+  fs.copyFileSync(path.join(root, '../electron/resources', 'icons', 'icon.icns'), path.join(contents, 'Resources/AppIcon.icns'));
   const plist = path.join(contents, 'Info.plist');
   fs.copyFileSync(path.join(root, 'native/macos/Info.plist'), plist);
   if (devExecutable) execFileSync('plutil', ['-insert', 'DevelopmentExecutable', '-string', devExecutable, plist]);

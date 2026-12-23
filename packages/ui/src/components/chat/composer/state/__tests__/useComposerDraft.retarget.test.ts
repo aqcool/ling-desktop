@@ -3,7 +3,7 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import { installHookTestDom } from '@/components/session/sidebar/test-utils/testDom';
-import { getChatDraftIdentityKey, readChatDraft, writeChatDraft, type ChatDraftIdentity } from '@/lib/chatDraftPersistence';
+import { clearChatDraft, getChatDraftIdentityKey, readChatDraft, writeChatDraft, type ChatDraftIdentity } from '@/lib/chatDraftPersistence';
 import { getDeferredSafeStorage } from '@/stores/utils/safeStorage';
 import { useInputStore } from '@/sync/input-store';
 import { useComposerDraft } from '../useComposerDraft';
@@ -85,6 +85,26 @@ beforeEach(() => {
     getDeferredSafeStorage().removeItem('ling.chatDrafts.v2');
     useInputStore.setState({ pendingComposerRestore: null, attachmentDraftKey: null, attachmentDrafts: new Map() });
     useInputStore.getState().clearAttachedFiles();
+});
+
+test('canceling a prompt edit restores the original text and attachments', () => {
+    const edit = { ...session, sessionId: 'edit:session-1:prompt' };
+    writeChatDraft(session, 'unsent', []);
+    const composer = renderComposer('');
+    try {
+        composer.render(session);
+        useInputStore.getState().addRestoredAttachment(file, session);
+        act(() => useInputStore.setState({ pendingComposerRestore: { target: edit, text: 'original', files: [] } }));
+        composer.render(edit);
+        expect(composer.result.text).toBe('original');
+        expect(useInputStore.getState().getAttachedFiles(edit)).toHaveLength(0);
+        act(() => clearChatDraft(edit, true));
+        composer.render(session);
+        expect(composer.result.text).toBe('unsent');
+        expect(useInputStore.getState().getAttachedFiles(session)).toHaveLength(1);
+    } finally {
+        composer.teardown();
+    }
 });
 
 describe('new-session draft changing its directory', () => {

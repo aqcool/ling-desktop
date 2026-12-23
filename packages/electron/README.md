@@ -317,9 +317,9 @@ IPC results if its endpoint changes while the read is pending.
 | `scripts/windows-executable.mjs` | Reads the CPU architecture of a Windows executable from its PE header |
 | `scripts/bundle-main.mjs` | Bundles Electron main code into `dist-bundle/{entry,main,early-startup}.mjs` for packaging |
 | `scripts/rebuild-native.mjs` | Rebuilds native modules against the Electron runtime |
-| `scripts/package.mjs` | Runs `electron-builder`, with unsigned Windows builds when signing env is missing. With `LING_DESKTOP_CHANNEL=canary` it passes the configuration from `scripts/canary-build-config.mjs`, which swaps in the Canary icons |
+| `scripts/package.mjs` | Runs `electron-builder`, with unsigned Windows builds when signing env is missing. |
 | `scripts/windows-signpath.mjs` | Two-pass Windows build for SignPath signing, and the electron-builder sign hook it uses |
-| `resources/` | Packaged web assets, icons, macOS entitlements and the Windows installer include. The [brand generator](../../scripts/brand/DOCUMENTATION.md) writes the desktop icons under `resources/icons` and `resources/icons-canary`. |
+| `resources/` | Packaged web assets, icons, macOS entitlements and the Windows installer include. The [brand generator](../../scripts/brand/DOCUMENTATION.md) writes the desktop icons under `resources/icons`. |
 
 ## Development
 
@@ -777,7 +777,7 @@ Add new native capabilities in this order:
 
 ling has no production update feed. The desktop client skips polling, downloads and installation on quit. The updater fixture accepts a loopback URL only in a test build. The connected server and OpenCode have separate update controls.
 
-GitHub Actions builds use the current repository for installer manifests. Configure `LING_RELEASE_BUCKET` only for a dedicated R2 release mirror. Container publishing requires `LING_PUBLISH_CONTAINER` set to `true`. Stable and Canary share the existing profile, bundle identifier and URL scheme. Their icons use different fold palettes.
+GitHub Actions builds use the current repository for installer manifests. Configure `LING_RELEASE_BUCKET` only for a dedicated R2 release mirror. Container publishing requires `LING_PUBLISH_CONTAINER` set to `true`.
 
 ## Logs And Data
 

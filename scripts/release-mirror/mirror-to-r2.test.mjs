@@ -1,75 +1,56 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { NIGHTS_KEPT } from '../changelog/canary-notes.mjs';
 import { manifestFiles, planMirror, releaseVersionOf, retrying } from './mirror-to-r2.mjs';
 
 const stable = (name) => `desktop/stable/${name}`;
-const canary = (name) => `desktop/canary/${name}`;
 
 test('reads every file a manifest names', () => {
   const manifest = `version: 2.7.0
 files:
-  - url: Ling-2.7.0-mac-arm64.zip
+  - url: ling-2.7.0-mac-arm64.zip
     sha512: abc
     size: 1
-  - url: 'Ling-2.7.0-mac-x64.zip'
+  - url: 'ling-2.7.0-mac-x64.zip'
     size: 2
-path: Ling-2.7.0-mac-arm64.zip
+path: ling-2.7.0-mac-arm64.zip
 releaseDate: '2026-11-08T01:46:33.163Z'
 `;
-  assert.deepEqual(manifestFiles(manifest), ['Ling-2.7.0-mac-arm64.zip', 'Ling-2.7.0-mac-x64.zip', 'Ling-2.7.0-mac-arm64.zip']);
+  assert.deepEqual(manifestFiles(manifest), ['ling-2.7.0-mac-arm64.zip', 'ling-2.7.0-mac-x64.zip', 'ling-2.7.0-mac-arm64.zip']);
 });
 
-test('tells a release and a Canary night from the file name', () => {
-  assert.equal(releaseVersionOf('Ling-2.7.0-win-x64.exe'), '2.7.0');
-  assert.equal(releaseVersionOf('Ling-2.7.1-canary.20261108.12-29901784-android.apk'), '2.7.1-canary.20261108.12');
-  assert.equal(releaseVersionOf('Ling-canary-android.apk'), null);
-  assert.equal(releaseVersionOf('canary-notes.json'), null);
+test('reads the release version from a package name', () => {
+  assert.equal(releaseVersionOf('ling-2.7.0-win-x64.exe'), '2.7.0');
+  assert.equal(releaseVersionOf('ling-2.7.0-rc.1-win-x64.exe'), null);
+  assert.equal(releaseVersionOf('ling-2.7.0-123-ios-unsigned.ipa'), '2.7.0');
+  assert.equal(releaseVersionOf('ling-2.7.0-arm64.zip'), '2.7.0');
+  assert.equal(releaseVersionOf('latest.yml'), null);
 });
 
-test('Stable keeps the previous release whole, deletes older files and keeps every blockmap', () => {
-  const keys = ['2.6.0', '2.6.1', '2.7.0'].flatMap((version) => [stable(`Ling-${version}-win-x64.exe`), stable(`Ling-${version}-win-x64.exe.blockmap`)])
+test('The mirror keeps the previous release whole, deletes older files and keeps every blockmap', () => {
+  const keys = ['2.6.0', '2.6.1', '2.7.0'].flatMap((version) => [stable(`ling-${version}-win-x64.exe`), stable(`ling-${version}-win-x64.exe.blockmap`)])
     .concat(stable('latest.yml'));
-  assert.deepEqual(planMirror(keys, '2.7.0').remove, [stable('Ling-2.6.0-win-x64.exe')]);
+  assert.deepEqual(planMirror(keys, '2.7.0').remove, [stable('ling-2.6.0-win-x64.exe')]);
   // Mirroring the next release: 2.7.0 becomes the previous one and stays.
-  assert.deepEqual(planMirror(keys, '2.7.1').remove, [stable('Ling-2.6.0-win-x64.exe'), stable('Ling-2.6.1-win-x64.exe')]);
+  assert.deepEqual(planMirror(keys, '2.7.1').remove, [stable('ling-2.6.0-win-x64.exe'), stable('ling-2.6.1-win-x64.exe')]);
 });
 
 test('the release the website links stays when a release in between was never published', () => {
   // 2.7.0 is live; 2.7.1 reached the mirror but was never published; now 2.7.2.
-  const keys = ['2.7.0', '2.7.1'].map((version) => stable(`Ling-${version}-win-x64.exe`));
-  assert.deepEqual(planMirror(keys, '2.7.2', 'stable', ['2.7.0']).remove, []);
-  assert.deepEqual(planMirror(keys, '2.7.2', 'stable').remove, [stable('Ling-2.7.0-win-x64.exe')]);
-});
-
-test('Canary keeps the blockmaps of the nights its notes cover and nothing else of older nights', () => {
-  const nights = Array.from({ length: NIGHTS_KEPT + 2 }, (_, index) => `2.7.1-canary.202611${String(index + 1).padStart(2, '0')}.${index + 1}`);
-  const tonight = nights.at(-1);
-  const keys = nights.flatMap((version) => [canary(`Ling-${version}-win-x64.exe`), canary(`Ling-${version}-win-x64.exe.blockmap`)])
-    .concat(canary('latest.yml'), canary('Ling-canary-android.apk'), canary('canary-notes.json'), canary('files.json'));
-  const removed = planMirror(keys, tonight, 'canary').remove;
-  // Every older night's installer goes; tonight's stays.
-  for (const version of nights.slice(0, -1)) assert.ok(removed.includes(canary(`Ling-${version}-win-x64.exe`)));
-  assert.ok(!removed.includes(canary(`Ling-${tonight}-win-x64.exe`)));
-  // Blockmaps of the two nights beyond the kept ones go, the rest stay.
-  assert.deepEqual(removed.filter((key) => key.endsWith('.blockmap')), nights.slice(0, 2).map((version) => canary(`Ling-${version}-win-x64.exe.blockmap`)));
-  // Files with fixed names are replaced, never deleted.
-  assert.ok(!removed.some((key) => /canary-android\.apk$|canary-notes\.json$|files\.json$|\.yml$/.test(key)));
+  const keys = ['2.7.0', '2.7.1'].map((version) => stable(`ling-${version}-win-x64.exe`));
+  assert.deepEqual(planMirror(keys, '2.7.2', ['2.7.0']).remove, []);
+  assert.deepEqual(planMirror(keys, '2.7.2').remove, [stable('ling-2.7.0-win-x64.exe')]);
 });
 
 test('an empty mirror takes the first build', () => {
   assert.deepEqual(planMirror([], '2.7.0').remove, []);
-  assert.deepEqual(planMirror([], '2.7.1-canary.20261108.12', 'canary').remove, []);
 });
 
 test('refuses a build older than one the mirror serves, and allows the same one again', () => {
-  assert.match(planMirror([stable('Ling-2.7.1-mac-arm64.zip')], '2.7.0').refuse, /2\.7\.1/);
-  assert.deepEqual(planMirror([stable('Ling-2.7.0-mac-arm64.zip')], '2.7.0').remove, []);
-  assert.match(planMirror([stable('Ling-2.10.0-win-x64.exe')], '2.9.0').refuse, /2\.10\.0/);
+  assert.match(planMirror([stable('ling-2.7.1-mac-arm64.zip')], '2.7.0').refuse, /2\.7\.1/);
+  assert.deepEqual(planMirror([stable('ling-2.7.0-mac-arm64.zip')], '2.7.0').remove, []);
+  assert.match(planMirror([stable('ling-2.10.0-win-x64.exe')], '2.9.0').refuse, /2\.10\.0/);
   // Nights order by day, then by run number.
-  assert.match(planMirror([canary('Ling-2.7.1-canary.20261109.3-win-x64.exe')], '2.7.1-canary.20261108.12', 'canary').refuse, /20261109/);
-  assert.deepEqual(planMirror([canary('Ling-2.7.1-canary.20261108.9-win-x64.exe')], '2.7.1-canary.20261108.12', 'canary').remove, [canary('Ling-2.7.1-canary.20261108.9-win-x64.exe')]);
 });
 
 test('an upload that fails is tried again, and the last failure comes through', () => {

@@ -1,3 +1,4 @@
+import { replayPrompt } from '@/sync/prompt-replay';
 import { toast } from 'sonner';
 import { buttonVariants } from '@/components/ui/button-variants';
 import { copyTextToClipboard } from '@/lib/clipboard';
@@ -48,6 +49,8 @@ export function createUserActions(shell: HTMLElement) {
     const timestampNode = el('span', 'me-1 flex items-center gap-1 typography-meta tabular-nums text-muted-foreground');
     const timestampText = el('span');
     timestampNode.append(iconElement('time', 'h-3.5 w-3.5'), timestampText);
+    const edit = actionButton();
+    edit.append(iconElement('edit', 'h-3 w-3'));
     const revert = actionButton();
     revert.append(iconElement('arrow-go-back', 'h-3 w-3'));
     const copy = actionButton();
@@ -117,6 +120,11 @@ export function createUserActions(shell: HTMLElement) {
 
     const guestActions = () => input.message.info.sessionID ? context.user?.guestActions ?? [] : [];
     const canFork = () => !input.historyLocked && context.user?.surface !== 'mini-chat';
+    const canEdit = () => canFork() && context.conversationOnlyRewind && !input.pending && !isUnechoedOptimistic(input.message.info);
+    const editPrompt = () => {
+        const { sessionID, id } = input.message.info;
+        void replayPrompt(sessionID, id).catch(() => toast.error(context.i18n.t('chat.revert.toast.failed')));
+    };
     const canPin = () => !input.historyLocked && !isVSCodeRuntime() && Boolean(input.createdAt);
     const canWithdraw = () => input.pending && !isUnechoedOptimistic(input.message.info) && context.user?.surface !== 'mini-chat';
     const menuAvailable = () => Boolean(input.text || canFork() || canWithdraw() || guestActions().length);
@@ -126,6 +134,9 @@ export function createUserActions(shell: HTMLElement) {
         const { message, text, createdAt, selectionKey } = input;
         const { id, sessionID } = message.info;
         const actions: UserAction[] = [];
+        if (sheet && canEdit()) actions.push({
+            id: 'edit', label: t('chat.pendingSteer.action.edit'), icon: 'edit', disabled: context.user?.busy, run: editPrompt,
+        });
         if (canWithdraw()) {
             const steerAction = (action: PendingSteerAction) => () => {
                 if (withdrawPending) return;
@@ -244,9 +255,10 @@ export function createUserActions(shell: HTMLElement) {
         event.preventDefault();
         open(anchor, event.key === 'ArrowDown' ? 'first' : 'last');
     };
-    const buttons = [revert, copy, more];
+    const buttons = [edit, revert, copy, more];
     const bind = (active: boolean) => {
         for (const button of buttons) button.onpointerdown = active ? stopPointer : null;
+        edit.onclick = active ? (event) => { event.stopPropagation(); editPrompt(); } : null;
         revert.onclick = active ? onRevert : null;
         copy.onclick = active ? onCopy : null;
         copy.onfocus = active ? onCopyFocus : null;
@@ -285,6 +297,9 @@ export function createUserActions(shell: HTMLElement) {
             }
             syncClass(block, `group/user-actions flex items-start justify-end ${isMobile ? 'h-11 pt-0 in-data-[turn-sticky-header]:h-9' : 'h-8 pt-2'}`);
             syncClass(row, `${ROW_CLASS} ${sheet ? 'pointer-events-auto opacity-100' : HOVER_CLASS}`);
+            syncAttribute(edit, 'aria-label', t('chat.pendingSteer.action.edit'));
+            syncAttribute(edit, 'data-row-tooltip', t('chat.pendingSteer.action.edit'));
+            edit.disabled = Boolean(next.user?.busy);
             syncAttribute(revert, 'aria-label', t('chat.messageBody.actions.revertAria'));
             syncAttribute(revert, 'disabled', next.conversationOnlyRewind === undefined ? '' : undefined);
             syncAttribute(revert, 'aria-haspopup', next.conversationOnlyRewind ? 'menu' : undefined);
@@ -304,7 +319,7 @@ export function createUserActions(shell: HTMLElement) {
             if (!value.text && copyHint) { cancelHint?.(); copyHint = false; }
             syncCopy();
             syncChildren(row, sheet ? [more] : [
-                ...(timestamp ? [timestampNode] : []), ...(!value.historyLocked ? [revert] : []),
+                ...(timestamp ? [timestampNode] : []), ...(canEdit() ? [edit] : []), ...(!value.historyLocked ? [revert] : []),
                 ...(value.text ? [copy] : []), ...(menuAvailable() ? [more] : []),
             ]);
             if (!block.parentElement) { bind(true); shell.append(block); }
@@ -314,7 +329,7 @@ export function createUserActions(shell: HTMLElement) {
                     || value.historyLocked !== prev?.historyLocked || value.selectionKey !== prev?.selectionKey || value.createdAt !== prev?.createdAt
                     || (sheet && (value.pending !== prev?.pending || next.settings?.timeFormatPreference !== old?.settings?.timeFormatPreference))
                     || t !== old?.i18n.t || surface !== old?.user?.surface || next.user?.guestActions !== old?.user?.guestActions
-                    || next.conversationOnlyRewind !== old?.conversationOnlyRewind) refreshMenu();
+                    || next.user?.busy !== old?.user?.busy || next.conversationOnlyRewind !== old?.conversationOnlyRewind) refreshMenu();
             }
         },
         dispose() {

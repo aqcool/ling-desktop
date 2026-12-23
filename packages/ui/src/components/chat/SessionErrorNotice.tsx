@@ -1,4 +1,9 @@
 import React from 'react';
+import { toast } from 'sonner';
+import { isStoppedTurnError } from '@/lib/messages/assistantError';
+import { CONVERSATION_ONLY_REWIND_CAPABILITY } from '@/lib/opencode/server-capabilities';
+import { useServerCapability } from '@/lib/opencode/useServerCapability';
+import { latestPrompt, replayPrompt } from '@/sync/prompt-replay';
 import { Icon } from '@/components/icon/Icon';
 import { Button } from '@/components/ui/button';
 import { ErrorResponseDetails } from '@/components/chat/ErrorResponseDetails';
@@ -8,7 +13,7 @@ import { DiagnosticDialogAvailableContext } from '@/lib/diagnostics/dialog-avail
 import { getLastConversationMessage, type Message, type Part, type Session, type StructuredError } from '@/lib/opencode/model';
 import { useLatestSessionError } from '@/sync/notification-store';
 import { responseBodyOf, summarizeOpenCodeError } from '@/sync/session-error-log';
-import { useDirectoryStore, useSessionStatus, useSessionStatusSnapshotReady } from '@/sync/sync-context';
+import { useDirectoryStore, useSessionMessages, useSessionStatus, useSessionStatusSnapshotReady } from '@/sync/sync-context';
 import { refetchSessionMessages } from '@/sync/session-actions';
 import { LongErrorText } from './LongErrorText';
 import { findRecordedTurnError, readLastMessageState, scheduleUnansweredRechecks, type LastMessageState } from './sessionErrorNoticeState';
@@ -16,6 +21,36 @@ import { findRecordedTurnError, readLastMessageState, scheduleUnansweredRechecks
 interface SessionErrorNoticeProps {
   sessionId: string;
   directory?: string;
+  allowRetry?: boolean;
+}
+
+function RetryActions({ sessionId, directory }: SessionErrorNoticeProps) {
+  const { t } = useI18n();
+  const supported = useServerCapability(CONVERSATION_ONLY_REWIND_CAPABILITY, directory);
+  const messages = useSessionMessages(sessionId, directory);
+  const [pending, setPending] = React.useState(false);
+  const last = getLastConversationMessage(messages);
+  const failure = last?.role === 'assistant' ? last.error : findRecordedTurnError(messages);
+  if (!supported || !last || failure?.type === 'SessionRetry' || (failure && isStoppedTurnError(failure.type, failure.message))) return null;
+  const prompt = latestPrompt(messages);
+  if (!prompt || prompt.pending) return null;
+
+  const run = async (edit: boolean) => {
+    setPending(true);
+    try {
+      await replayPrompt(sessionId, prompt.id, edit ? undefined : last.id);
+    } catch {
+      toast.error(t('chat.promptEdit.failed'));
+    } finally {
+      setPending(false);
+    }
+  };
+  return (
+    <div className="mt-2 flex flex-wrap items-center gap-1">
+      <Button size="sm" variant="secondary" disabled={pending} onClick={() => void run(false)}>{t('chat.container.sessionLoadError.retry')}</Button>
+      <Button size="sm" variant="ghost" disabled={pending} onClick={() => void run(true)}>{t('chat.promptEdit.resend')}</Button>
+    </div>
+  );
 }
 
 const UNANSWERED_AFTER_MS = 5_000;
@@ -106,7 +141,7 @@ const useLastMessageState = (sessionId: string, directory?: string): LastMessage
   return React.useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
 };
 
-export const SessionErrorNotice: React.FC<SessionErrorNoticeProps> = ({ sessionId, directory }) => {
+export const SessionErrorNotice: React.FC<SessionErrorNoticeProps> = ({ sessionId, directory, allowRetry }) => {
   const { t } = useI18n();
   const diagnosticDialogAvailable = React.useContext(DiagnosticDialogAvailableContext);
   const latestError = useLatestSessionError(sessionId);
@@ -150,7 +185,11 @@ export const SessionErrorNotice: React.FC<SessionErrorNoticeProps> = ({ sessionI
   }, [unansweredKey, sessionId]);
   const unanswered = unansweredKey !== null && verifiedKey === unansweredKey;
 
-  if (!reportedError && !storedFailureApplies && !unanswered) return null;
+  const actions = allowRetry && isIdle && storedFailure?.outcome !== 'interrupted'
+    ? <RetryActions sessionId={sessionId} directory={directory} /> : null;
+  if (!reportedError && !storedFailureApplies && !unanswered) {
+    return actions && lastMessage?.hasError ? <div className="chat-message-column">{actions}</div> : null;
+  }
 
   let title: string;
   let detail: string;
@@ -207,6 +246,7 @@ export const SessionErrorNotice: React.FC<SessionErrorNoticeProps> = ({ sessionI
           </div>
         ) : null}
         {responseBody ? <ErrorResponseDetails body={responseBody} className="ps-[1.375rem]" /> : null}
+        {actions}
       </div>
     </div>
   );

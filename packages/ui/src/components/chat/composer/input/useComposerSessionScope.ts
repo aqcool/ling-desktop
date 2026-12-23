@@ -101,11 +101,14 @@ export function useComposerSessionScope({
 
     const draftCaretModeRef = React.useRef({ btw: isBtwActive, atEnd: isBtwActive });
 
-    const inputMode = isBtwActive ? 'normal' : storedInputMode;
-
     const isPromotedBtwSession = btwPanel.parentPromoted;
 
     const activeRuntimeKey = getRuntimeKey();
+    const promptEdit = useInputStore(({ promptEdits }) => {
+        const edit = currentSessionId && !isBtwActive ? promptEdits.get(currentSessionId) : null;
+        return edit?.target.runtimeKey === activeRuntimeKey ? edit : null;
+    });
+    const inputMode = isBtwActive || promptEdit ? 'normal' : storedInputMode;
 
     const isNewChatDraft = useSessionUIStore((s) => (
         !columnPinned && !currentSessionId && Boolean(s.newSessionDraft?.open) && s.newSessionDraft.target === 'chat'
@@ -114,12 +117,12 @@ export function useComposerSessionScope({
     const workDraftKey = useSessionUIStore((s) => (columnPinned || currentSessionId ? null : resolveWorkDraftComposerKey(s.newSessionDraft)));
 
     const chatDraftIdentity = React.useMemo(
-        () => createChatDraftIdentity(
+        () => promptEdit?.target ?? createChatDraftIdentity(
             activeRuntimeKey,
             isNewChatDraft ? NEW_CHAT_DRAFT_DIRECTORY : currentSessionDirectoryForSync ?? currentDirectory,
             isBtwActive ? btwComposerSessionId : currentSessionId ?? workDraftKey,
         ),
-        [activeRuntimeKey, btwComposerSessionId, currentDirectory, currentSessionDirectoryForSync, currentSessionId, isBtwActive, isNewChatDraft, workDraftKey],
+        [promptEdit, activeRuntimeKey, btwComposerSessionId, currentDirectory, currentSessionDirectoryForSync, currentSessionId, isBtwActive, isNewChatDraft, workDraftKey],
     );
 
     const claimAttachmentSlot = React.useCallback(() => {
@@ -241,7 +244,7 @@ export function useComposerSessionScope({
     return {
         spaceTarget, snippetDirectory,
         currentSessionId, currentDirectory, isBtwActive, btwComposerSessionId, sessionAgentPick,
-        btwAgentSelection, btwModelSelection, activeRuntimeKey, chatDraftIdentity, inputMode, attachedFiles,
+        btwAgentSelection, btwModelSelection, activeRuntimeKey, promptEdit, chatDraftIdentity, inputMode, attachedFiles,
         closeReviewDialog, newSessionDraftOpen, newSessionDraft, currentSessionDirectoryForSync,
         btwSessionId, isBtwPanelVisible, draftCaretModeRef, immediateBtwSubmitRef, pendingBtwComposerRequest,
         consumePendingBtwComposerRequest, btwDirectory, btwPanel, sendHeldByMissingFolderRef,

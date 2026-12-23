@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { MENU_LOCALE_DICTIONARIES } from './menu-locales.mjs';
 import { computerLabels } from './computer-locales.mjs';
 
-test('each desktop language explains window access and foreground confirmation', () => {
+test('each desktop language explains system permissions and preview controls', () => {
   const english = computerLabels('en');
   for (const locale of Object.keys(MENU_LOCALE_DICTIONARIES)) {
     const copy = computerLabels(locale);
@@ -12,8 +12,8 @@ test('each desktop language explains window access and foreground confirmation',
     assert.equal(computerLabels(locale, '27.3').accessibility, computerLabels(locale, '26.5').accessibility);
     assert.deepEqual(Object.keys(copy), Object.keys(english));
     if (locale !== 'en') {
-      assert.notEqual(copy.project, english.project);
-      assert.notEqual(copy.foreground, english.foreground);
+      assert.notEqual(copy.instruction, english.instruction);
+      assert.notEqual(copy.takeover, english.takeover);
     }
   }
 });

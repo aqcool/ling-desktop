@@ -1,12 +1,15 @@
 # Computer control
 
 In the local desktop app, open Settings → General → Computer control, or use
-the + menu in the composer. Turn it on before sending the prompt. The first
-request asks whether to allow access for this turn or remember the project.
-The model receives window content, including screenshots. Revoke a project
-in the same settings section. Turning the switch off stops all sessions.
+the + menu in the composer. Turn it on before sending the prompt. While
+enabled, local chats can view and control apps without further prompts from
+Ling. The model receives window content and screenshots. Input defaults to
+the background, but the agent can bring a window to the foreground.
+Turning the switch off stops all sessions.
 
-On macOS grant Accessibility and Screen Recording to **Ling Computer Use**.
+On macOS grant Accessibility to **Ling Computer Use** and Screen Recording
+to **Ling**. In development the helper runs outside the app bundle and
+needs both permissions.
 Drag the Ling icon from the guide into the System Settings list if the app
 is missing. Turn on the switch. The guide checks each permission, opens the
 remaining pane and closes when both are granted. The helper has its own bundle identifier,
@@ -21,12 +24,16 @@ Cua's native Wayland backend is experimental. On Sway install `wtype` for
 keyboard input and start Ling in the compositor session. Other compositors
 may require a desktop portal and interactive consent. Availability of a
 window, background input and capture depends on the compositor and app.
-Foreground input needs explicit confirmation for each action.
 
-The floating window previews one session at a time. Switching the preview
-keeps each session's input bound to its own window. Hide leaves work running.
-Reopen the preview from settings. Take over stops the selected session and
-asks the OS to bring its window forward. Stop ends control without focusing it.
+The preview starts when the agent binds a window in the current turn.
+Listing apps or windows, launching an app and waiting do not start a preview.
+Each additional window bound in that turn joins the stack. Click an
+exposed window to bring its preview forward. Only the front preview
+refreshes. Hover or focus the stack for more windows and controls. Switching
+previews leaves the agent's input bound to its own window. Hide leaves work
+running. Reopen the preview from settings. Take over stops the selected
+session and asks the OS to bring the previewed window forward. Stop ends
+control without focusing it.
 
 ## Runtime
 
@@ -40,7 +47,7 @@ to the embedded host. HMR uses an authenticated local pipe. The renderer
 cannot submit driver actions. Standalone servers, external OpenCode plugins,
 remote hosts and isolated spaces have no computer control bridge.
 
-The main process holds grants in its own user data directory. Each turn has
+The main process saves only the computer control switch. Each turn has
 a separate driver session and a serial queue. The host reserves a process
 for one session at a time. It checks window identity before input and never
 retries uncertain actions. Stop, cancellation, idle, a new prompt, screen

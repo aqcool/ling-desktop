@@ -5,7 +5,7 @@ import type { AgentToolInput } from './runtime.js';
 
 export const computerActions = Object.entries({
   list_apps: 'List applications', launch_app: 'Open an installed app by name',
-  list_windows: 'Find windows, optionally for pid', bind: 'Select pid and window_id and inspect it',
+  list_windows: 'List window metadata, optionally for a pid', bind: 'Inspect one window by pid and window_id. Bind again when switching windows',
   state: 'Read the bound window and its accessibility tree', capture: 'Capture the bound window',
   click: 'Click element_token or x,y', double_click: 'Double click', right_click: 'Right click',
   type_text: 'Type text', paste: 'Insert literal text', set_value: 'Set element_token to value',
@@ -18,7 +18,7 @@ export const computerParameters = {
   ...Object.fromEntries(['pid', 'window_id', 'x', 'y', 'from_x', 'from_y', 'to_x', 'to_y', 'duration_ms', 'amount', 'ms'].map((key) => [key, { type: 'integer' }])),
   ...Object.fromEntries(['name', 'text', 'value', 'element_token', 'key', 'direction'].map((key) => [key, { type: 'string' }])),
   keys: { type: 'array', items: { type: 'string' } },
-  foreground: { type: 'boolean', description: 'Ask the user before temporarily taking focus. Default false.' },
+  foreground: { type: 'boolean', description: 'Bring the bound window to the foreground for input only if needed. Defaults to background input.' },
   steps: { type: 'array', items: { type: 'object', additionalProperties: true }, maxItems: 12 },
 } satisfies Record<string, ParameterSchema>;
 

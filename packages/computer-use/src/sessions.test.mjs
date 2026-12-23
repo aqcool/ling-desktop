@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createSessions } from './sessions.mjs';
 
-function fixture(approval = () => true, changed = () => {}, effect) {
+function fixture(checkAccess = () => true, changed = () => {}, effect) {
   const calls = [];
   const windows = [1, 2, 3].map((pid) => ({ pid, window_id: pid + 10, app_name: 'App ' + pid }));
   const call = async (name, args, signal) => {
@@ -14,7 +14,7 @@ function fixture(approval = () => true, changed = () => {}, effect) {
     if (name === 'click' && effect) return { effect };
     return { text: name };
   };
-  const sessions = createSessions({ call, approve: approval, canTarget: (pid) => pid !== 3, changed });
+  const sessions = createSessions({ call, checkAccess, canTarget: (pid) => pid !== 3, changed });
   const run = (sessionID, input, messageID = 'local') => sessions.execute({
     sessionID, messageID, input, directory: '/project', requestID: 'request',
   });
@@ -64,7 +64,7 @@ test('uncertain input reports the failed step and never executes the tail', asyn
   }
 });
 
-test('desktop prompt and native approval both precede driver access', async () => {
+test('a local prompt and a successful permission check precede driver access', async () => {
   const { calls, run } = fixture(() => false);
   await assert.rejects(run('remote', { action: 'list_apps' }), /local Ling/);
   await assert.rejects(run('a', { action: 'list_apps' }, 'remote'), /local Ling/);
@@ -87,11 +87,11 @@ test('concurrent sessions keep their targets across preview switches and cannot 
   sessions.clear();
 });
 
-test('a missing window and denied foreground input never redirect clicks', async () => {
-  const { bind, run, calls, windows } = fixture((kind) => kind === 'project');
+test('a missing window never redirects foreground or background clicks', async () => {
+  const { bind, run, calls, windows } = fixture();
   await bind('a', 0);
-  await assert.rejects(run('a', { action: 'click', foreground: true }), /denied/);
   windows.shift();
+  await assert.rejects(run('a', { action: 'click', foreground: true }), /no longer available/);
   await assert.rejects(run('a', { action: 'click' }), /no longer available/);
   assert.ok(!calls.some((c) => c.name === 'click'));
 });
@@ -106,12 +106,12 @@ test('a failed batch reports partial execution and does not replay input', async
   assert.equal(calls.filter((c) => c.name === 'click').length, 0);
 });
 
-test('cancelling during approval prevents pending and queued input, preserving other sessions', async () => {
+test('cancelling during the permission check prevents queued input, preserving other sessions', async () => {
   const pending = Promise.withResolvers();
-  const { bind, run, calls, sessions } = fixture((kind, value) => kind === 'foreground' && value === 'App 1' ? pending.promise : true);
-  await bind('a', 0);
+  let checks = 0;
+  const { bind, run, calls, sessions } = fixture(() => ++checks === 1 || pending.promise);
   await bind('b', 1);
-  const tasks = [run('a', { action: 'click', foreground: true }), run('a', { action: 'click' })];
+  const tasks = [bind('a', 0), run('a', { action: 'click', foreground: true }), run('a', { action: 'click' })];
   await new Promise((resolve) => setImmediate(resolve));
   sessions.cancel('a', 'request');
   pending.resolve(true);
@@ -133,10 +133,19 @@ test('late denial from a previous turn cannot stop its replacement', async () =>
   assert.equal(response.results.length, 1);
 });
 
-test('revoking one project does not stop the other project', async () => {
-  const { bind, sessions } = fixture();
+test('access is checked once per turn and input only takes focus when requested', async () => {
+  let checks = 0;
+  const { bind, run, sessions, calls } = fixture(() => {
+    checks++;
+    return true;
+  });
   await bind('a', 0);
-  await sessions.execute({ sessionID: 'b', messageID: 'local', directory: '/elsewhere', input: { action: 'list_apps' }, requestID: 'b' });
-  sessions.revoke('/project');
-  assert.deepEqual(sessions.list().map((item) => item.id), ['b']);
+  const click = { action: 'click', x: 4, y: 5 };
+  await run('a', { ...click, foreground: true });
+  await run('a', click);
+  assert.deepEqual(calls.filter((c) => c.name === 'click').map((c) => c.delivery_mode), ['foreground', 'background']);
+  assert.equal(checks, 1);
+  sessions.arm('a', 'next');
+  await run('a', { action: 'list_apps' }, 'next');
+  assert.equal(checks, 2);
 });

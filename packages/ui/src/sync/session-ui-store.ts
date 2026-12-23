@@ -126,7 +126,7 @@ import {
   useInputHistoryStore,
 } from '@/stores/useInputHistoryStore'
 
-export async function routeMessage(params: Pick<SendMessageOptions, "beforePrompt" | "isCurrentRuntime" | "keepSessionModel" | "keepSessionAgent" | "shownModelFallback" | "messageIds" | "slashRoute" | "delivery" | "skills" | "metadata"> & {
+export async function routeMessage(params: Pick<SendMessageOptions, "replaceMessageId" | "beforePrompt" | "isCurrentRuntime" | "keepSessionModel" | "keepSessionAgent" | "shownModelFallback" | "messageIds" | "slashRoute" | "delivery" | "skills" | "metadata"> & {
   runtimeKey?: string
   sessionId: string
   directory?: string | null
@@ -180,7 +180,7 @@ export async function routeMessage(params: Pick<SendMessageOptions, "beforePromp
   let promptContent = params.content
   let skills = params.skills
   const parsedSlash = parseLeadingSlash(params.content)
-  const route = params.slashRoute ?? await resolveSlashRoute(params.content, requestDirectory)
+  const route = params.replaceMessageId ? { kind: "prompt" } as const : params.slashRoute ?? await resolveSlashRoute(params.content, requestDirectory)
   if (parsedSlash && route.kind === "command") {
     await params.ready
     assertRuntimeCurrent()
@@ -216,6 +216,7 @@ export async function routeMessage(params: Pick<SendMessageOptions, "beforePromp
   }
 
   await optimisticSend({
+    replaceMessageId: params.replaceMessageId,
     runtimeKey: params.runtimeKey,
     sessionId: params.sessionId,
     content: promptContent,
@@ -2001,6 +2002,7 @@ export const useSessionUIStore = create<SessionUIState>()((set, get) => ({
         skills: options?.skills,
         metadata: options?.metadata,
         ready: knowledgeSync,
+        replaceMessageId: options?.replaceMessageId,
         beforePrompt: options?.beforePrompt,
         beforeSend: options?.progress?.requestLeaving,
         onMessageMinted: options?.progress?.messageMinted,

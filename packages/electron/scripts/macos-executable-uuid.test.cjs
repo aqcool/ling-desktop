@@ -51,7 +51,7 @@ test('replaces only the UUID, with one derived from the appId', () => {
 
 test('the UUID is stable for an appId and differs between appIds', () => {
   assert.deepEqual(deriveExecutableUuid('com.aqcool.ling'), deriveExecutableUuid('com.aqcool.ling'));
-  assert.notDeepEqual(deriveExecutableUuid('com.aqcool.ling'), deriveExecutableUuid('com.aqcool.ling.canary'));
+  assert.notDeepEqual(deriveExecutableUuid('com.aqcool.ling'), deriveExecutableUuid('com.example.other'));
 });
 
 test('an executable it cannot patch fails the build', () => {

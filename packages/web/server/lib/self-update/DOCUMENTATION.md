@@ -49,26 +49,12 @@ proof of a restart and does not count.
 
 - `registerLingRoutes(app, dependencies)`: registers ling endpoints:
   - `GET /api/ling/update-check`
-    - A server installed from npm follows the update channel picked in
-      Settings → About (`serverUpdateChannel` in `settings.json`; without a
-      pick, Canary for a Canary build and Stable otherwise). On Canary the
-      target is the `canary` npm dist-tag. Stable from a Canary build offers the
-      `latest` dist-tag even though it is older, which is the way back. Both
-      read npm, since the website API serves only the release; it still gets
-      the check-in. The install route and `ling update` read the same
-      channel through `checkForUpdates`. The desktop app keeps its own
-      `desktopUpdateChannel`. Android looks for the latest APK of the
-      `canary` GitHub pre-release on the R2 mirror
-      (`downloads.openchamber.dev/desktop/canary/`). Other app types stay on releases.
+    - Ling ships one release. With app updates disabled, checks return no update.
   - `GET /api/ling/release-notes?version=&since=`
-    - Settings → About shows these. The answer is the releases of `version` as data, `{ releases: [{ version, date, title, intro, groups: [{ key, bullets }] }] }`,
-      read from the website API's `/v1/changelog/full`, which keeps the last
-      good copy through a GitHub outage, else from `changelog/index.json` on
-      `main`; a Canary version reads the Canary nights
-      (`lib/changelog/update-notes.js`). With an older `since`
-      it lists what an update brings, `(since, version]`; otherwise `version`
-      alone. An empty list means the changelog has no notes for it; 502 means
-      no source could be read, so the page never shows an outage as "no notes".
+    - With updates disabled this returns an empty release list. Otherwise it
+      accepts `X.Y.Z` versions and lists releases after `since` through `version`,
+      or just `version` when no earlier version is supplied. An unreadable
+      feed returns 502.
   - `POST /api/ling/update-install`
     - A Linux npm update with a confirmed permission denial answers 409
       `UPDATE_NPM_PERMISSION_DENIED` before clearing the previous status,

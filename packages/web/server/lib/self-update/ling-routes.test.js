@@ -229,10 +229,9 @@ describe('Ling desktop host update route', () => {
     expect(packageManager.checkForUpdates).not.toHaveBeenCalled();
   });
 
-  it.each([
-    ['a desktop release ahead of npm', '2.9.1', '2.10.0'],
-    ['a Canary build', '2.10.0', '2.10.1-canary.20261219.64'],
-  ])('passes on %s offered by a host whose desktop app is closed, without asking npm', async (_name, currentVersion, version) => {
+  it('passes on the desktop release offered by a host whose desktop app is closed, without asking npm', async () => {
+    const currentVersion = '2.9.1';
+    const version = '2.10.0';
     packageManager.checkForUpdates.mockResolvedValue({ available: false, currentVersion });
     const desktopUpdater = {
       check: vi.fn(async () => ({ available: true, currentVersion, version, installBlocked: 'desktop-host' })),

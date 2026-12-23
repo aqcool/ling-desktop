@@ -44,11 +44,11 @@ const harness = ({ install, readIdle, confirmInstall = async () => true } = {}) 
 
 test('a queued update counts down once and installs only after a last idle read', async () => {
   const { queue, events, fire } = harness();
-  await queue.queue({ version: '2.0.0', channel: 'stable' });
+  await queue.queue({ version: '2.0.0' });
   assert.deepEqual(queue.snapshot().phase, 'counting');
   assert.equal(events.filter((event) => event === 'open').length, 1);
 
-  await queue.queue({ version: '2.0.0', channel: 'stable' });
+  await queue.queue({ version: '2.0.0' });
   assert.equal(events.filter((event) => event === 'open').length, 1);
 
   await fire(1_000);
@@ -58,7 +58,7 @@ test('a queued update counts down once and installs only after a last idle read'
 
 test('work admitted by the last read cancels the install and waits', async () => {
   const { queue, events, setStatus, fire } = harness();
-  await queue.queue({ version: '2.0.0', channel: 'stable' });
+  await queue.queue({ version: '2.0.0' });
   setStatus({ state: 'busy', reason: 'session' });
   await fire(1_000);
   assert.equal(events.includes('install'), false);
@@ -68,7 +68,7 @@ test('work admitted by the last read cancels the install and waits', async () =>
 
 test('work that starts during the countdown closes it, and the next idle period starts a new one', async () => {
   const { queue, events, timers, setStatus, fire } = harness();
-  await queue.queue({ version: '2.0.0', channel: 'stable' });
+  await queue.queue({ version: '2.0.0' });
   setStatus({ state: 'busy', reason: 'command' });
   await fire(5_000);
   assert.equal(queue.snapshot().phase, 'waiting');
@@ -84,7 +84,7 @@ test('work that starts during the countdown closes it, and the next idle period 
 
 test('waking from sleep starts a fresh countdown instead of finishing the old one', async () => {
   const { queue, events, timers } = harness();
-  await queue.queue({ version: '2.0.0', channel: 'stable' });
+  await queue.queue({ version: '2.0.0' });
   events.length = 0;
   await queue.noteSuspend();
   assert.equal(queue.snapshot().phase, 'waiting');
@@ -102,7 +102,7 @@ test('a failed final read waits and a later successful poll starts over', async 
     if (++reads === 2) throw new Error('server unavailable');
     return { state: 'idle' };
   } });
-  await queue.queue({ version: '2.0.0', channel: 'stable' });
+  await queue.queue({ version: '2.0.0' });
   await fire(1_000);
   assert.equal(queue.snapshot().phase, 'waiting');
   await fire(5_000);
@@ -112,13 +112,13 @@ test('a failed final read waits and a later successful poll starts over', async 
 
 test('cancel, and a different release, drop the queue and keep the watcher off', async () => {
   const { queue, timers } = harness();
-  await queue.queue({ version: '2.0.0', channel: 'stable' });
+  await queue.queue({ version: '2.0.0' });
   await queue.cancel();
   assert.equal(queue.snapshot().phase, 'idle');
   assert.equal(timers.size, 0);
 
-  await queue.queue({ version: '2.0.0', channel: 'stable' });
-  await queue.noteRelease({ version: '2.0.1', channel: 'stable' });
+  await queue.queue({ version: '2.0.0' });
+  await queue.noteRelease({ version: '2.0.1' });
   assert.equal(queue.snapshot().phase, 'idle');
   assert.equal(timers.size, 0);
 });
@@ -139,7 +139,7 @@ const finalReadHarness = (install) => {
 
 test('a resume during the final idle read starts a fresh countdown', async () => {
   const { queue, events, fire, started, answer } = finalReadHarness();
-  await queue.queue({ version: '2.0.0', channel: 'stable' });
+  await queue.queue({ version: '2.0.0' });
   const countdown = fire(1_000);
   await started.promise;
   const resume = queue.noteResume();
@@ -155,7 +155,7 @@ test('an explicit restart during the final idle read reserves one installer hand
     attempts += 1;
     throw new Error('installer failed');
   });
-  await queue.queue({ version: '2.0.0', channel: 'stable' });
+  await queue.queue({ version: '2.0.0' });
   const countdown = fire(1_000);
   await started.promise;
   const restart = queue.beginInstall();
@@ -169,7 +169,7 @@ test('an explicit restart during the final idle read reserves one installer hand
 test('confirmed quit during the final idle read prevents any installer handoff', async () => {
   let attempts = 0;
   const { queue, fire, started, answer } = finalReadHarness(async () => { attempts += 1; });
-  await queue.queue({ version: '2.0.0', channel: 'stable' });
+  await queue.queue({ version: '2.0.0' });
   const countdown = fire(1_000);
   await started.promise;
   const quit = queue.stop();
@@ -192,7 +192,7 @@ test('concurrent explicit restarts use a single installer handoff', async () => 
 
 test('update now during the countdown drops the timer and installs once', async () => {
   const { queue, events, timers } = harness();
-  await queue.queue({ version: '2.0.0', channel: 'stable' });
+  await queue.queue({ version: '2.0.0' });
   assert.ok([...timers.values()].includes(1_000));
 
   await Promise.all([queue.installNow(), queue.installNow()]);
@@ -215,7 +215,7 @@ const unsavedHarness = async () => {
     readIdle: async () => ({ state: guard.hasAny() ? 'busy' : 'idle' }),
     confirmInstall: (isCurrent) => guard.confirmUserExit({ state, shouldCheckRisk: false, isCurrent }),
   });
-  await run.queue.queue({ version: '2.0.0', channel: 'stable' });
+  await run.queue.queue({ version: '2.0.0' });
   guard.set(contents, { dirty: true, title: 'Rules Editor' });
   const click = run.queue.installNow();
   await shown.promise;
@@ -242,8 +242,8 @@ test('declining the update now prompt installs nothing and keeps the edits guard
 
 for (const [name, replace] of [
   ['a cancel', (queue) => queue.cancel()],
-  ['a newer release', (queue) => queue.noteRelease({ version: '2.0.1', channel: 'stable' })],
-  ['a cancel and a new queue', async (queue) => { queue.cancel(); await queue.queue({ version: '2.0.0', channel: 'stable' }); }],
+  ['a newer release', (queue) => queue.noteRelease({ version: '2.0.1' })],
+  ['a cancel and a new queue', async (queue) => { queue.cancel(); await queue.queue({ version: '2.0.0' }); }],
 ]) {
   test(`a late update now confirmation after ${name} installs nothing and keeps the edits guarded`, async () => {
     const { queue, events, guard, answer } = await unsavedHarness();
@@ -261,7 +261,7 @@ test('a failed install is left unqueued', async () => {
       throw new Error('installer failed');
     },
   });
-  await queue.queue({ version: '2.0.0', channel: 'stable' });
+  await queue.queue({ version: '2.0.0' });
   await fire(1_000);
   assert.equal(queue.snapshot().phase, 'idle');
   assert.equal(queue.snapshot().reason, 'install-failed');

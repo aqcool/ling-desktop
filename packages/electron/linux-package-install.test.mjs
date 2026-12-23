@@ -24,7 +24,7 @@ test('an .rpm uses the first package manager present', () => {
   );
 });
 
-test('an .rpm downgrade (Stable after Canary) tells the package manager the older package is wanted', () => {
+test('an .rpm downgrade tells the package manager the older package is wanted', () => {
   const only = (name) => (candidate) => candidate === name;
   const command = (name) => buildPackageInstallCommand({ packageType: 'rpm', file: '/x.rpm', downgrade: true, isRoot: true, hasCommand: only(name) });
   assert.deepEqual(command('dnf'), ['dnf', 'downgrade', '--nogpgcheck', '-y', '/x.rpm']);

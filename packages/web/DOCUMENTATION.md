@@ -28,13 +28,13 @@ This package owns the browser build, Vite plugins, development launchers and web
 - A runtime dependency patched in `bun-patches/` is listed in
   `bundleDependencies`, so the npm tarball carries the patched copy. Bun's
   isolated install makes those copies symlinks; bun 1.4.4 and later pack them,
-  bun 1.4.2 leaves them out without an error. Release and canary pack with the
-  bun `packageManager` pins.
+  bun 1.4.2 leaves them out without an error. Release builds use the Bun version
+  pinned in `packageManager`.
   `check:packed-install` installs the packed tarball outside the repository
   with bun and npm, runs its checks with the installed package as the working
   directory so bare imports resolve as they do for its server, fails when that
   resolves an unpatched zod or a bun-pty that drops output written before its first listener, or when a patched dependency is missing
-  from the list, and runs in release and canary before publishing. It packs the
+  from the list, and runs before publishing. It packs the
   SDK too and points the install at that tarball, because the web package
   depends on an SDK version that may not be on npm yet. Patches of UI
   dependencies need no entry: Vite bundles them into `dist`.

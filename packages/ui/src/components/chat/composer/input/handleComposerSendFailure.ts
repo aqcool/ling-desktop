@@ -12,6 +12,7 @@ import { useLinkedReferenceDrafts } from '../../composer/linkedReferenceDrafts';
 import { AgentUnavailableError } from '@/lib/opencode/client';
 import { failedSkillLoad } from '@/lib/opencode/skill-load-error';
 import { isLocationNotFoundError } from '@/lib/opencode/location-errors';
+import { ReplacementCommittedError } from '@/sync/send-failure-classification';
 import { isAmbiguousTransportFailure, isUndeliveredTransportFailure } from '@/lib/relay/transport-error';
 
 const isLostPromptTransport = (error: unknown): boolean => {
@@ -27,12 +28,13 @@ type SendFailureContext = Pick<ReturnType<typeof useComposerDraftText>, 'current
     allAttachments: AttachedFile[];
     submitRuntimeKey: string;
     restoreConsumedContext: (owner: ChatDraftIdentity | null) => void;
+    retry?: (target: ChatDraftIdentity | null) => void;
     restoreComposerText: (target?: ChatDraftIdentity | null) => void;
 };
 
 export function handleComposerSendFailure(error: unknown, {
     currentChatDraftIdentityRef, handoffDraft, chatDraftIdentity, composerText, restoreDraft, t,
-    sessionFolder, isBtwActive, allAttachments, submitRuntimeKey, restoreConsumedContext, restoreComposerText,
+    sessionFolder, isBtwActive, allAttachments, submitRuntimeKey, restoreConsumedContext, restoreComposerText, retry,
 }: SendFailureContext) {
         const rawMessage =
             error instanceof Error
@@ -83,27 +85,21 @@ export function handleComposerSendFailure(error: unknown, {
             return;
         }
 
-        if (isSoftNetworkError) {
-            if (allAttachments.length > 0) {
-                useInputStore.getState().restoreAttachedFiles(allAttachments, restoreTarget);
-                toast.error(t('chat.chatInput.toast.sendAttachmentsFailed'));
-            }
+        const failedMessage = t(allAttachments.length ? 'chat.chatInput.toast.messageSendFailed' : 'chat.promptEdit.failed');
+        if (isSoftNetworkError || isLostPromptTransport(error)) {
+            if (allAttachments.length > 0) useInputStore.getState().restoreAttachedFiles(allAttachments, restoreTarget);
+            const undelivered = isUndeliveredTransportFailure(error) || (error instanceof Error && isUndeliveredTransportFailure(error.cause));
+            toast.error(failedMessage, undelivered && retry
+                ? { action: { label: t('chat.container.sessionLoadError.retry'), onClick: () => retry(restoreTarget) } }
+                : undefined);
             return;
         }
 
-        if (isLostPromptTransport(error)) {
+        if (error instanceof ReplacementCommittedError || normalized.includes('runtime changed')) {
             if (allAttachments.length > 0) {
                 useInputStore.getState().restoreAttachedFiles(allAttachments, restoreTarget);
             }
-            toast.error(t('chat.chatInput.toast.messageSendFailed'));
-            return;
-        }
-
-        if (normalized.includes('runtime changed')) {
-            if (allAttachments.length > 0) {
-                useInputStore.getState().restoreAttachedFiles(allAttachments, restoreTarget);
-            }
-            toast.error(t('chat.chatInput.toast.messageSendFailed'));
+            toast.error(failedMessage);
             return;
         }
 
@@ -112,7 +108,7 @@ export function handleComposerSendFailure(error: unknown, {
         }
 
         if (normalized.includes('returned a web page instead of an api response') || normalized.includes('runtime_unavailable')) {
-            toast.error(t('chat.chatInput.toast.messageSendFailed'));
+            toast.error(failedMessage);
             return;
         }
 
@@ -143,5 +139,5 @@ export function handleComposerSendFailure(error: unknown, {
             return;
         }
 
-        toast.error(rawMessage || t('chat.chatInput.toast.messageSendFailed'));
+        toast.error(rawMessage || failedMessage);
     }

@@ -15,11 +15,12 @@ const attachment: AttachedFile = {
 
 const toastTitles = () => sonnerToast.getHistory().map((entry) => ('title' in entry ? entry.title : undefined));
 
-const fail = (error: Error) => {
+const fail = (error: Error, retry?: (target: typeof draft) => void) => {
   const restoredText: unknown[] = [];
   const restoredFiles: AttachedFile[] = [];
   useInputStore.setState({ restoreAttachedFiles: (files) => { restoredFiles.push(...files); } });
   handleComposerSendFailure(error, {
+    retry,
     currentChatDraftIdentityRef: { current: draft },
     composerText: createComposerText(''),
     t: (key: string) => key,
@@ -41,6 +42,22 @@ beforeEach(() => {
 });
 
 describe('handleComposerSendFailure after a prompt lost to the network', () => {
+  test('only a confirmed non-delivery offers a retry action', () => {
+    const retries: Array<typeof draft> = [];
+    const retry = (target: typeof draft) => { retries.push(target); };
+    const lastAction = () => {
+      const toast = sonnerToast.getHistory().at(-1);
+      return toast && 'action' in toast && toast.action instanceof Object && 'label' in toast.action ? toast.action : undefined;
+    };
+    fail(markAmbiguousTransportFailure(new Error('timeout')), retry);
+    expect(lastAction()?.label).not.toBe('chat.container.sessionLoadError.retry');
+    fail(markUndeliveredTransportFailure(new Error('network error')), retry);
+    const action = lastAction();
+    expect(action?.label).toBe('chat.container.sessionLoadError.retry');
+    if (action && 'onClick' in action) Reflect.apply(action.onClick, action, []);
+    expect(retries).toEqual([draft]);
+  });
+
   test('a response lost through the confirmation read returns the draft and files with a localized failure', () => {
     const before = toastTitles().length;
     const { restoredText, restoredFiles } = fail(markAmbiguousTransportFailure(new Error('session.prompt failed: transport failure')));

@@ -796,7 +796,7 @@ jobs:
         run: |
           set -euo pipefail
           LIVE=$(gh release view -R "$REPOSITORY" --json tagName -q .tagName | sed 's/^v//')
-          node scripts/release-mirror/mirror-to-r2.mjs --channel stable --dir "$RUNNER_TEMP/release" --version "$VERSION" --keep "$LIVE"
+          node scripts/release-mirror/mirror-to-r2.mjs --dir "$RUNNER_TEMP/release" --version "$VERSION" --keep "$LIVE"
 
       - name: Publish release
         id: publish_release

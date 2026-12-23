@@ -14,7 +14,6 @@ type AboutUpdateBannersProps = {
   remoteHost: OfferedUpdate | null;
   /** A native app build the user downloads by hand. */
   appDownload: { version: string; url: string } | null;
-  describeVersion: (version: string, beside?: string | null) => string;
 };
 
 const TITLE_KEYS = {
@@ -32,9 +31,9 @@ const Banner: React.FC<{ title: string; children: React.ReactNode }> = ({ title,
 );
 
 // An offered update is news, so it gets a tinted strip above the About rows; the rows stay plain facts.
-export const AboutUpdateBanners: React.FC<AboutUpdateBannersProps> = ({ main, remoteHost, appDownload, describeVersion }) => {
+export const AboutUpdateBanners: React.FC<AboutUpdateBannersProps> = ({ main, remoteHost, appDownload }) => {
   const { t } = useI18n();
-  const versionOf = (info: UpdateInfo | null) => describeVersion(info?.version || '', info?.currentVersion);
+  const versionOf = (info: UpdateInfo | null) => info?.version || '';
   const updateButton = ({ info, onUpdate }: OfferedUpdate) => (
     <Button size="sm" variant="default" onClick={onUpdate} disabled={info?.installBlocked === 'opencode-version'}>
       {t('settings.ling.about.actions.update')}

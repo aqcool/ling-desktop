@@ -26,7 +26,7 @@ mock.module('@/lib/desktop', () => ({
     if (command !== 'desktop_queue_idle_update') return null
     if (idleQueueResult === 'failure') throw new Error('The command is disabled and cannot be executed')
     if (idleQueueResult === 'unavailable') return null
-    return { phase: 'waiting', reason: null, remainingMs: 0, version: '2.0.0', channel: 'stable' }
+    return { phase: 'waiting', reason: null, remainingMs: 0, version: '2.0.0' }
   },
   checkForDesktopUpdates: () => desktopCheckError ? Promise.reject(desktopCheckError) : Promise.resolve(desktopCheckResult),
   downloadDesktopUpdate: () => downloadHandler(),
@@ -147,7 +147,6 @@ describe('useUpdateStore idle install', () => {
       reason: 'session',
       remainingMs: 0,
       version: '2.0.0',
-      channel: 'stable',
     })
     expect(useUpdateStore.getState()).toMatchObject({ runtimeType: 'desktop', idlePhase: 'waiting', downloaded: false })
 
@@ -164,7 +163,6 @@ describe('useUpdateStore idle install', () => {
       reason: 'install-failed',
       remainingMs: 0,
       version: null,
-      channel: null,
     })
 
     expect(useUpdateStore.getState().installing).toBe(false)

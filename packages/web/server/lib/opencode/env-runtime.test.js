@@ -332,7 +332,7 @@ describe('OpenCode env runtime', () => {
     '/missing/Ling.app/Contents/Resources/opencode-cli/opencode',
     'C:\\missing\\Ling\\resources\\opencode-cli\\opencode.exe',
     '/missing/Ling/resources/opencode-cli/',
-    '"/missing/Ling Canary.app/Contents/Resources/opencode-cli/opencode"',
+    '"/missing/Old Apps/Ling.app/Contents/Resources/opencode-cli/opencode"',
   ])('treats a saved path to the CLI older desktop builds shipped as no setting: %s', async (retired) => {
     const { runtime, state } = createRuntime({ opencodeBinary: retired });
     await expect(runtime.applyOpencodeBinaryFromSettings({ strict: true })).resolves.toBeNull();

@@ -1,6 +1,7 @@
 
 import { compact, partIds, type FilePart, type FormRequest, type Message, type Metadata, type ModelSelection, type Part, type PermissionRequest, type Session, type SyntheticMessage, type TextPart, type UserMessage } from "@/lib/opencode/model"
 import { compactHistoryFile, historyFilesForDraft } from "@/lib/opencode/history-image"
+import { changeConversationRevert } from "@/lib/opencode/conversation-revert"
 import { assertRevertRestoresSafe, clearWithoutFileRestore, clearDescendantReverts, descendantRevertCutoff, planRevertTree, readRevertMode, revertTurns, stageDescendantReverts, stageRevertRemovingFolders, type RevertTurn } from "./revert-stage"
 import { attachmentBasename, withMissingCitations } from "@/lib/attachmentIdentity"
 import { isAutoModel } from "@/lib/routing/autoModel"
@@ -77,7 +78,7 @@ import { captureRuntimeInstance, getRuntimeKey } from "@/lib/runtime-switch"
 import { isCachedTranscriptRecord, openSessionMessages } from "./transcript-cache-sync"
 import { markDefiniteTransportFailure } from "@/lib/relay/transport-error"
 import { isRelayModeActive } from "@/lib/relay/runtime-tunnel"
-import { getErrorStatus, isAmbiguousSendFailure } from "./send-failure-classification"
+import { getErrorStatus, isAmbiguousSendFailure, ReplacementCommittedError } from "./send-failure-classification"
 import { isFormAlreadySettledError, isFormRequestNotFoundError } from "./form-request-error"
 import { ConnectionLostError } from "./connection-lost-error"
 import { noteSessionMoveEvent, requestSessionMove } from "./session-move-confirmation"
@@ -1592,7 +1593,7 @@ export function markSessionStatus(sessionId: string, directory: string | null | 
   })
 }
 
-export async function optimisticSend(input: Pick<SendMessageOptions, "messageIds"> & {
+export async function optimisticSend(input: Pick<SendMessageOptions, "messageIds" | "replaceMessageId"> & {
   runtimeKey?: string
   sessionId: string
   content: string
@@ -1624,6 +1625,13 @@ export async function optimisticSend(input: Pick<SendMessageOptions, "messageIds
   assertRuntimeUnchanged()
   await waitForPendingRevert(input.sessionId, input.directory)
   assertRuntimeUnchanged()
+  const replacement = input.replaceMessageId
+  if (replacement) {
+    await input.ready
+    assertRuntimeUnchanged()
+    await runRevertOperation(input.sessionId, () => stageRevertToMessage(input.sessionId, replacement, { files: false, replace: true }))
+    assertRuntimeUnchanged()
+  }
   input.appendSubmissions?.()
 
   const targetDirectory = input.directory ?? dir()
@@ -1787,6 +1795,14 @@ export async function optimisticSend(input: Pick<SendMessageOptions, "messageIds
     rollbackStore.setState(createOptimisticRollbackPatch(
       rollbackState.session_status, input.sessionId, session, message, part, restoreIdle,
     ))
+    if (replacement && !revertStaged) throw new ReplacementCommittedError("The previous conversation was already replaced.", { cause: error })
+    if (replacement && revertMessageID && input.runtimeKey === getRuntimeKey()) {
+      await runRevertOperation(input.sessionId, async () => {
+        await changeConversationRevert(input.sessionId, { messageID: revertMessageID, clear: true }, targetDirectory)
+        assertRuntimeUnchanged()
+        mirrorSessionIntoLiveStores({ ...sessionBeforeSend, revert: undefined }, targetDirectory)
+      }, false)
+    }
     throw error
   } finally {
     releasePrompt()
@@ -2314,11 +2330,12 @@ export function revertToMessage(sessionId: string, messageId: string, options?: 
     const isCurrentRuntime = captureRuntimeInstance()
     if (options?.refresh) await refetchSessionMessages(sessionId)
     if (!isCurrentRuntime()) throw new Error("Runtime changed while waiting for the revert.")
-    return stageRevertToMessage(sessionId, messageId, options?.files, options?.redoFrom)
+    return stageRevertToMessage(sessionId, messageId, options)
   })
 }
 
-async function stageRevertToMessage(sessionId: string, messageId: string, requestedFiles?: boolean, redoFrom?: string): Promise<NonNullable<Session["revert"]>> {
+async function stageRevertToMessage(sessionId: string, messageId: string, options?: { files?: boolean; redoFrom?: string; replace?: boolean }): Promise<NonNullable<Session["revert"]>> {
+  const { files: requestedFiles, redoFrom, replace } = options ?? {}
   const isCurrentRuntime = captureRuntimeInstance()
   const assertRuntime = () => {
     if (!isCurrentRuntime()) throw new Error("Runtime changed while staging the revert.")
@@ -2329,6 +2346,10 @@ async function stageRevertToMessage(sessionId: string, messageId: string, reques
   const state = store.getState()
 
   const localTarget = state.message[sessionId]?.find((message) => message.id === messageId)
+  if (replace && (localTarget?.role !== "user" || localTarget.pending || isCachedTranscriptRecord(localTarget)
+    || isUnechoedOptimistic(localTarget) || isSessionBusyNow(sessionId) || state.session.find((s) => s.id === sessionId)?.revert)) {
+    throw new Error("Cannot replace this message while the conversation is changing.")
+  }
   const targetMessage = localTarget
     ?? (await findSessionMessageById(sessionId, messageId, directory))
   assertRuntime()
@@ -2349,7 +2370,7 @@ async function stageRevertToMessage(sessionId: string, messageId: string, reques
   let messageText = ""
   let submittedFileParts: FilePart[] = []
   let submittedContextParts: readonly ContextCarrierPart[] = []
-  if (targetMsg && targetMsg.role === "user") {
+  if (!replace && targetMsg?.role === "user") {
     const parts = state.part[messageId] ?? []
     messageText = parts
       .filter((part): part is TextPart => part.type === "text")
@@ -2374,6 +2395,11 @@ async function stageRevertToMessage(sessionId: string, messageId: string, reques
   const conversationResult = files === false
     ? await stageAndReadRevert(sessionId, revertMessageID, [], directory, assertRuntime, files, redoFrom)
     : undefined
+
+  if (replace && conversationResult) {
+    mirrorSessionIntoLiveStores(conversationResult.session, directory)
+    return conversationResult.staged
+  }
 
   const latestState = store.getState()
   const prevRevert = latestState.session.find((candidate) => candidate.id === sessionId)?.revert

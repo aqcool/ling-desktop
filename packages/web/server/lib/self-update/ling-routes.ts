@@ -239,11 +239,10 @@ export const registerLingRoutes = (app: Application, dependencies: LingRouteDepe
   app.get('/api/ling/release-notes', async (req, res) => {
     const { APP_UPDATES_ENABLED } = await import('../package-manager.js');
     if (!APP_UPDATES_ENABLED) return res.json({ releases: [] });
-    const { fetchReleaseNotes, VERSION_PATTERN, CANARY_VERSION_PATTERN } = await import('../changelog/update-notes.js');
-    const isVersion = (value: string) => VERSION_PATTERN.test(value) || CANARY_VERSION_PATTERN.test(value);
+    const { fetchReleaseNotes, VERSION_PATTERN } = await import('../changelog/update-notes.js');
     const version = String(req.query.version ?? '');
     const since = req.query.since === undefined ? undefined : String(req.query.since);
-    if (!isVersion(version) || (since !== undefined && !isVersion(since))) {
+    if (!VERSION_PATTERN.test(version) || (since !== undefined && !VERSION_PATTERN.test(since))) {
       return res.status(400).json({ error: 'version and since must be ling versions' });
     }
     const { compareVersions } = await import('../version-order.js');

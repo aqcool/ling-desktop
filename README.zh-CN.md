@@ -81,7 +81,7 @@ ling 基于开源项目 OpenChamber。桌面版和网页版均内置 OpenCode。
 
 ## 快速开始
 
-在仓库根目录使用 Node.js 24.14.0 或更高版本和 Bun 1.4.5 启动桌面开发版。
+本地开发需要 Node.js 24.14.0 或更高版本和 Bun 1.4.5。在仓库根目录运行以下命令启动桌面应用。
 
 ```sh
 bun install --frozen-lockfile

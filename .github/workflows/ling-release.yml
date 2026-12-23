@@ -18,16 +18,13 @@ jobs:
     with:
       ref: ${{ github.sha }}
 
-  ios:
-    permissions:
-      contents: write
-    uses: ./.github/workflows/mobile-release.yml
+  linux:
+    uses: ./.github/workflows/release-linux.yml
     with:
       ref: ${{ github.sha }}
-      build_android: false
 
   publish:
-    needs: [macos, windows, ios]
+    needs: [macos, windows, linux]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -47,11 +44,12 @@ jobs:
           mv artifacts/dmg-electron-*-arm64/*.dmg "release/ling-$version-mac-arm64.dmg"
           mv artifacts/desktop-release-smoke-windows-x64/"ling-$version-win-x64.exe" \
              artifacts/desktop-release-smoke-windows-arm64/"ling-$version-win-arm64.exe" \
-             artifacts/ling-ios-*/"ling-$version"-*-ios-unsigned.ipa release/
+             artifacts/desktop-release-smoke-linux-x64/"ling-$version-linux-"{x86_64.AppImage,amd64.deb,x86_64.rpm} \
+             artifacts/desktop-release-smoke-linux-arm64/"ling-$version-linux-"{arm64.AppImage,arm64.deb,aarch64.rpm} release/
 
           cd release
-          installers=(*.dmg *.exe *.ipa)
-          [[ ${#installers[@]} == 4 ]] || { echo "Expected exactly four installers"; exit 1; }
+          installers=(*.dmg *.exe *.AppImage *.deb *.rpm)
+          [[ ${#installers[@]} == 9 ]] || { echo "Expected exactly nine installers"; exit 1; }
           sha256sum "${installers[@]}" > SHA256SUMS
 
           tag_sha=$(gh api "repos/$GH_REPO/commits/$GITHUB_REF_NAME" --jq .sha)

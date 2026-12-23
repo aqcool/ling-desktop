@@ -19,14 +19,12 @@ import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
 import { FLAT_LOGO, appIconDocument, appIconSvg, flatLogoInner, flatLogoSvg, glyphSvg } from './geometry.mjs';
-import { canaryImageOutputs } from './canary.mjs';
 import { composeOnSquare, encodeIco, solidSquare, svgToPng } from './raster.mjs';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const at = (...parts) => join(repoRoot, ...parts);
 
 const ELECTRON_ICONS = at('packages/electron/resources/icons');
-const CANARY_ICONS = at('packages/electron/resources/icons-canary');
 const WEB_PUBLIC = at('packages/web/public');
 const VSCODE_ASSETS = at('packages/vscode/assets');
 const ANDROID_RES = at('packages/mobile/android/app/src/main/res');
@@ -118,7 +116,6 @@ const textOutputs = () => {
     [join(ELECTRON_ICONS, 'AppIcon.icon/icon.json'), `${JSON.stringify(appIconDocument(), null, 2)}\n`],
     [join(ELECTRON_ICONS, 'icon-win.svg'), desktopSvg],
     [join(ELECTRON_ICONS, 'app-icon.svg'), desktopSvg],
-    [join(ELECTRON_ICONS, 'dev-icon-win.svg'), desktopSvg],
     [join(ELECTRON_ICONS, 'tray/tray-glyph.svg'), traySvg()],
     [join(WEB_PUBLIC, 'favicon.svg'), glyphWithSchemeColors()],
     [join(WEB_PUBLIC, 'apple-touch-icon.svg'), appIconSvg()],
@@ -152,19 +149,11 @@ export const desktopImageOutputs = async () => {
   images.set(join(ELECTRON_ICONS, 'icon.png'), await resize(1024));
   const mac = await composeOnSquare({ png: await resize(824), size: 1024, background: TRANSPARENT, inset: 100 });
   images.set(join(ELECTRON_ICONS, 'icon-macos.png'), mac);
-  images.set(join(ELECTRON_ICONS, 'dev-icon.png'), mac);
   images.set(join(ELECTRON_ICONS, 'app-icon.png'), await resize(512));
   const entries = await Promise.all([16, 20, 24, 32, 40, 48, 64, 128, 256].map(async size => ({
     size, png: await resize(size),
   })));
-  const ico = encodeIco(entries);
-  images.set(join(ELECTRON_ICONS, 'icon.ico'), ico);
-  images.set(join(ELECTRON_ICONS, 'dev-icon.ico'), ico);
-
-  const fold = join(WEB_PUBLIC, 'application-icons/fold-indigo.png');
-  images.set(join(ELECTRON_ICONS, 'tray/tray-windows.ico'), encodeIco(await Promise.all(
-    [16, 20, 24, 32, 40, 48, 64].map(async size => ({ size, png: await sharp(fold).resize(size, size).png().toBuffer() })),
-  )));
+  images.set(join(ELECTRON_ICONS, 'icon.ico'), encodeIco(entries));
 
   const tray = (name, svg) => [18, 36].map(async (size) => images.set(
     join(ELECTRON_ICONS, 'tray', `trayTemplate-${name}${size === 36 ? '@2x' : ''}.png`),
@@ -274,16 +263,13 @@ const generate = async () => {
   for (const [path, text] of textOutputs()) writeFile(path, text);
   const images = await imageOutputs();
   for (const [path, buffer] of images) writeFile(path, buffer);
-  for (const [path, buffer] of await canaryImageOutputs({ iconsDir: CANARY_ICONS, releaseIconsDir: ELECTRON_ICONS, images })) writeFile(path, buffer);
   console.log('Wrote brand assets.');
 
   // The icon sprite draws the glyph from geometry.mjs too.
   execFileSync('bun', ['run', at('scripts/generate-icon-sprite.mjs')], { stdio: 'inherit' });
 
   if (process.platform === 'darwin') {
-    for (const dir of [ELECTRON_ICONS, CANARY_ICONS]) {
-      execFileSync('node', [at('packages/electron/scripts/generate-macos-icon-assets.cjs'), dir], { stdio: 'inherit' });
-    }
+    execFileSync('node', [at('packages/electron/scripts/generate-macos-icon-assets.cjs'), ELECTRON_ICONS], { stdio: 'inherit' });
   }
 };
 

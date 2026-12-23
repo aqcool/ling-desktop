@@ -171,7 +171,7 @@ export const ChatViewport = React.memo(({
 
     const listFooter = React.useMemo(() => (
         <>
-            <SessionErrorNotice sessionId={currentSessionId} directory={directory} />
+            <SessionErrorNotice allowRetry sessionId={currentSessionId} directory={directory} />
             {formsInChat && currentSessionId ? <TranscriptForms sessionId={currentSessionId} directory={directory} /> : null}
 
             <div className="relative flex-shrink-0" data-tail-reserve="" ref={attachTailReserve} style={tailReserveStyle}>

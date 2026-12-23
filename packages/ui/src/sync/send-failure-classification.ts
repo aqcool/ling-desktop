@@ -1,6 +1,8 @@
 
 import { isAmbiguousTransportFailure, isDefiniteTransportFailure } from "@/lib/relay/transport-error"
 
+export class ReplacementCommittedError extends Error {}
+
 export function getErrorStatus(error: unknown): number | null {
   if (!error || typeof error !== "object") return null
   // SAFETY: `error` is a non-null object here; both probes read optional

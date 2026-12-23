@@ -30,7 +30,7 @@ export function useComposerInlineContext({
 
     const editorDraftId = getVSCodeBootstrapConfig()?.editorDraftId;
     const draftSessionKey = editorDraftId ? chatDraftIdentity?.sessionId ?? 'draft' : 'draft';
-    const inlineDraftSessionKey = isBtwActive ? btwComposerSessionId ?? '' : currentSessionId ?? (newSessionDraftOpen ? draftSessionKey : '');
+    const inlineDraftSessionKey = isBtwActive ? btwComposerSessionId ?? '' : currentSessionId ? chatDraftIdentity?.sessionId ?? currentSessionId : newSessionDraftOpen ? draftSessionKey : '';
 
     const inlineDraftDirectory = currentSessionDirectoryForSync ?? currentDirectory;
 

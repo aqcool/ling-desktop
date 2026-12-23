@@ -504,11 +504,7 @@ The message queue, extension waits, and pull-request watches keep an empty catal
 
 A restart would close the shell. Nothing on the terminal says it is sitting at a prompt, so a running interactive terminal stays busy and the dialog says why. A scheduled task that is only due later does not.
 
-### Why update channels belong to the installed runtime and not every client
+### How Ling is distributed
 
-The server's saved channel controls npm server updates. Without a selection a
-Canary install follows Canary; choosing Stable can intentionally offer an older
-release. Desktop, VS Code and phones ask about their own builds. Android takes
-the newest Canary APK, iOS uses TestFlight, and mirrors keep downloads available
-when GitHub release delivery fails. Enterprise checks still deliver security
-updates without reporting usage.
+Ling publishes one release on GitHub Releases. The server has no automatic
+update feed. OpenCode upgrades are independent of Ling releases.

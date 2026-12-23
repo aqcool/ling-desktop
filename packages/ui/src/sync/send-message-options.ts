@@ -23,6 +23,7 @@ export type MessageIds = { message: string; context: (index: number) => string; 
 export type SlashRoute = { kind: 'command'; name: string } | { kind: 'skill'; name: string } | { kind: 'prompt' }
 
 export type SendMessageOptions = {
+  replaceMessageId?: string
   userInitiated?: boolean
   target?: CapturedSendTarget
   isCurrentRuntime?: () => boolean

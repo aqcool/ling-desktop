@@ -6,7 +6,11 @@ import { computerLabels } from './computer-locales.mjs';
 const channel = 'ling:computer-permission';
 const panes = { accessibility: 'Accessibility', screen: 'ScreenCapture' };
 
-export function createPermissionGuide({ prepare, available, locale, resources, changed }) {
+export function createPermissionGuide({ directory, prepare, available, locale, resources, changed }) {
+  const helper = macHelperPath(directory);
+  // macOS attributes screen capture to the enclosing app. The dev helper lives outside it.
+  const targets = { accessibility: helper, screen: app.isPackaged ? path.resolve(resources, '../..') : helper };
+  const apps = { accessibility: path.basename(targets.accessibility), screen: path.basename(targets.screen) };
   let guide;
   let pending;
   let generation = 0;
@@ -28,9 +32,6 @@ export function createPermissionGuide({ prepare, available, locale, resources, c
     const request = generation;
     let status = await read();
     if (request !== generation || !available() || (status.accessibility && status.screen_recording)) return status;
-    const directory = await prepare();
-    const helper = macHelperPath(directory);
-    if (request !== generation || !available()) return status;
     const icon = nativeImage.createFromPath(path.join(resources, 'icons/icon.png')).resize({ width: 160 });
     const dragIcon = icon.resize({ width: 64 });
     const root = app.getAppPath();
@@ -54,8 +55,8 @@ export function createPermissionGuide({ prepare, available, locale, resources, c
     win.webContents.on('will-navigate', (event) => event.preventDefault());
     win.webContents.ipc.on(channel, (event, action) => {
       if (!current() || event.senderFrame !== win.webContents.mainFrame) return;
-      if (action === 'drag') win.webContents.startDrag({ file: helper, icon: dragIcon });
-      if (action === 'reveal') shell.showItemInFolder(helper);
+      if (action === 'drag') win.webContents.startDrag({ file: targets[selected], icon: dragIcon });
+      if (action === 'reveal') shell.showItemInFolder(targets[selected]);
       if (action === 'settings') void open().catch(() => {});
     });
     const present = async () => {
@@ -63,7 +64,7 @@ export function createPermissionGuide({ prepare, available, locale, resources, c
       if (status.accessibility) selected = 'screen';
       if (status.screen_recording) selected = 'accessibility';
       win.webContents.send(channel, {
-        title: copy.title, permission: copy[selected], instruction: copy.instruction, reveal: copy.reveal,
+        title: copy.title, permission: copy[selected], appName: apps[selected], instruction: copy.instruction, reveal: copy.reveal,
         rtl: ['ar', 'he'].includes(locale()), icon: icon.toDataURL(),
       });
       await open();
@@ -91,5 +92,5 @@ export function createPermissionGuide({ prepare, available, locale, resources, c
       throw error;
     }
   }
-  return { read, show, close };
+  return { read, show, close, apps };
 }

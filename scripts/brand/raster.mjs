@@ -51,46 +51,6 @@ const PIXEL_COLORS = {
   singleTier: [0xb8, 0xba, 0xc0],
 };
 
-/** The Canary cube: blue glass, as in its app icon, with the pixel chick at its lower right. */
-export const CANARY_PIXEL_COLORS = {
-  leftWall: [0x40, 0x62, 0xcc],
-  rightWall: [0x33, 0x54, 0xc2],
-  roof: [0x24, 0x44, 0xb0],
-  edge: [0xf5, 0xf8, 0xff],
-  outline: [0, 0, 0],
-  tiers: [[0x78, 0x98, 0xed], [0xa2, 0xbb, 0xf4], [0xe0, 0xea, 0xff]],
-  singleTier: [0xa8, 0xc0, 0xf5],
-  bird: [0xff, 0xdd, 0x00],
-  birdLight: [0xff, 0xf0, 0x7a],
-  birdOrange: [0xf0, 0x9a, 0x2a],
-};
-
-/**
- * Canary's bird for the pixel cubes: a round chick facing left, one design at
- * three levels of detail, standing at the lower right over the cube (Iuliia's
- * pick, 2026-10-30; a slender canary did not read at these sizes, and the
- * icon's canary redrawn per pixel did not either, 2026-11-02). K black,
- * Y yellow, L light yellow, O orange, '.' leaves the cube. Windows shows the
- * 24 px frame on the taskbar and in the tray at 150%, 16 and 20 at 100%.
- */
-export const PIXEL_BIRDS = {
-  24: [
-    '....KKKK...',
-    '..KKYYYYK..',
-    '.KYYLLYYYK.',
-    'KKYKYYYYYYK',
-    'OOYKYYYYYYK',
-    'KKYYYYYYYYK',
-    '.KYYYLLOYYK',
-    '.KYYLLOOYYK',
-    '.KYYYOOYYK.',
-    '..KKYYYYK..',
-    '....KKKK...',
-  ],
-  20: ['...KKK...', '..KYYYK..', '.KYYKYYK.', 'OOYYYYYK.', '.KYYYYYYK', '.KYYLLOYK', '.KYYYOOYK', '..KYYYYK.', '...KKKK..'],
-  16: ['..KKK..', '.KYYYK.', 'OYYKYYK', '.KYYYYK', '.KYLOYK', '..KYYK.', '...KK..'],
-};
-
 /** Tiers per size: [half-width in px (even), index into the palette's tiers or 'single'], outer to core. */
 export const PIXEL_CUBES = {
   16: { halfWidth: 6, wallHeight: 7, tiers: [[4, 'single']] },
@@ -149,9 +109,8 @@ const drawLine = (canvas, [x0, y0], [x1, y1], color) => {
   }
 };
 
-/** Raw RGBA pixels of the pixel-exact cube at `size` (16, 20 or 24); `tape` for a development copy. */
-/** `bird` adds Canary's bird (PIXEL_BIRDS). */
-export const pixelCube = (size, { tape = false, colors = PIXEL_COLORS, bird = false } = {}) => {
+export const pixelCube = (size) => {
+  const colors = PIXEL_COLORS;
   const spec = PIXEL_CUBES[size];
   if (!spec) throw new Error(`No pixel cube for ${size} px`);
   const { halfWidth: hw, wallHeight: h, tiers } = spec;
@@ -192,38 +151,8 @@ export const pixelCube = (size, { tape = false, colors = PIXEL_COLORS, bird = fa
   for (let i = 0; i < art.data.length; i += 4) {
     if (art.data[i + 3]) out.data.set(art.data.subarray(i, i + 4), i);
   }
-  // Over the finished cube: the drawing carries its own outline.
-  if (bird) drawPixelBird(out, size, colors);
-  if (tape) drawPixelTape(out, size);
   return out.data;
 };
-
-const drawPixelBird = (canvas, size, colors) => {
-  const rows = PIXEL_BIRDS[size];
-  const left = size - rows[0].length;
-  const top = size - rows.length;
-  rows.forEach((row, dy) => [...row].forEach((cell, dx) => {
-    if (cell !== '.') canvas.set(left + dx, top + dy, { K: colors.outline, Y: colors.bird, L: colors.birdLight, O: colors.birdOrange }[cell]);
-  }));
-};
-
-const TAPE_COLORS = { yellow: [0xd6, 0xa2, 0x3c], dark: [0x1b, 0x1b, 0x1b] };
-
-// The development-copy tape across the lower cube, full width: two-pixel
-// diagonal stripes, a quarter of the icon high.
-const drawPixelTape = (canvas, size) => {
-  const height = Math.round(size / 4);
-  const top = Math.round(size * 0.6);
-  for (let y = top; y < top + height; y += 1) {
-    for (let x = 0; x < size; x += 1) {
-      canvas.set(x, y, (x + y) % 4 < 2 ? TAPE_COLORS.yellow : TAPE_COLORS.dark);
-    }
-  }
-};
-
-export const pixelCubePng = (size, options) => sharp(Buffer.from(pixelCube(size, options)), { raw: { width: size, height: size, channels: 4 } })
-  .png()
-  .toBuffer();
 
 // ---------------------------------------------------------------------------
 // .ico with PNG-compressed entries (Windows Vista and later read them).

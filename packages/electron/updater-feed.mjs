@@ -4,15 +4,6 @@ export const pickUpdaterSource = ({ mirrorFailedAt = null, now = Date.now() } = 
   mirrorFailedAt === null || now - mirrorFailedAt >= MIRROR_FAILURE_BACKOFF_MS ? 'mirror' : 'github'
 );
 
-export const isUpdateChannel = (value) => value === 'stable' || value === 'canary';
-
-export const isCanaryVersion = (version) => /-canary\./.test(String(version ?? ''));
-
-export const normalizeUpdateChannel = (value, appVersion) => {
-  if (isUpdateChannel(value)) return value;
-  return isCanaryVersion(appVersion) ? 'canary' : 'stable';
-};
-
 const isLoopbackHostname = (hostname) => {
   if (hostname === '::1' || hostname === '[::1]') return true;
   const octets = hostname.split('.');

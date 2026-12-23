@@ -1325,7 +1325,7 @@ printf '4321\\n'`);
     manager.runRemoteCommand = async () => [
       '/home/pi/.ling/npm-global/bin/ling\t1.2.3',
       '/usr/bin/ling\t0.9.0',
-      '/opt/canary/bin/ling\t1.2.4-canary.20261030.7',
+      '/opt/custom/bin/ling\t1.2.4-rc.20261030.7',
       '',
     ].join('\n');
 
@@ -1334,7 +1334,7 @@ printf '4321\\n'`);
     expect(candidates).toEqual([
       { binPath: '/home/pi/.ling/npm-global/bin/ling', version: '1.2.3' },
       { binPath: '/usr/bin/ling', version: '0.9.0' },
-      { binPath: '/opt/canary/bin/ling', version: '1.2.4-canary.20261030.7' },
+      { binPath: '/opt/custom/bin/ling', version: '1.2.4-rc.20261030.7' },
     ]);
   });
 

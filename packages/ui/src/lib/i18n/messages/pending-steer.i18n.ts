@@ -1,7 +1,10 @@
-/** Actions on a message the agent has not received yet, merged into each locale's main dictionary. */
+/** Prompt and pending steer actions, merged into each locale's main dictionary. */
 export const pendingSteerI18n = {
   en: {
     'chat.pendingSteer.action.edit': 'Edit',
+    'chat.promptEdit.resend': 'Edit and resend',
+    'chat.promptEdit.failed': 'Message not sent',
+    'chat.promptEdit.hint': 'Sending replaces this message and later replies. Files stay as they are.',
     'chat.pendingSteer.action.sendAfterReply': 'Send after the current reply',
     'chat.pendingSteer.action.delete': 'Delete',
     'chat.pendingSteer.toast.alreadyDelivered': 'The agent already received this message',
@@ -12,6 +15,9 @@ export const pendingSteerI18n = {
   },
   ar: {
     'chat.pendingSteer.action.edit': 'تعديل',
+    'chat.promptEdit.resend': 'تعديل وإعادة الإرسال',
+    'chat.promptEdit.failed': 'لم تُرسل الرسالة',
+    'chat.promptEdit.hint': 'سيحل الإرسال محل هذه الرسالة وما يليها من ردود. ستبقى الملفات كما هي.',
     'chat.pendingSteer.action.sendAfterReply': 'إرسال بعد انتهاء الرد الحالي',
     'chat.pendingSteer.action.delete': 'حذف',
     'chat.pendingSteer.toast.alreadyDelivered': 'استلم الوكيل هذه الرسالة بالفعل',
@@ -22,6 +28,9 @@ export const pendingSteerI18n = {
   },
   de: {
     'chat.pendingSteer.action.edit': 'Bearbeiten',
+    'chat.promptEdit.resend': 'Bearbeiten und erneut senden',
+    'chat.promptEdit.failed': 'Nachricht nicht gesendet',
+    'chat.promptEdit.hint': 'Beim Senden werden diese und alle folgenden Nachrichten ersetzt. Dateien bleiben unverändert.',
     'chat.pendingSteer.action.sendAfterReply': 'Nach der aktuellen Antwort senden',
     'chat.pendingSteer.action.delete': 'Löschen',
     'chat.pendingSteer.toast.alreadyDelivered': 'Der Agent hat diese Nachricht bereits erhalten',
@@ -32,6 +41,9 @@ export const pendingSteerI18n = {
   },
   es: {
     'chat.pendingSteer.action.edit': 'Editar',
+    'chat.promptEdit.resend': 'Editar y reenviar',
+    'chat.promptEdit.failed': 'No se envió el mensaje',
+    'chat.promptEdit.hint': 'Al enviar se sustituirán este mensaje y los siguientes. Los archivos no cambiarán.',
     'chat.pendingSteer.action.sendAfterReply': 'Enviar después de la respuesta actual',
     'chat.pendingSteer.action.delete': 'Eliminar',
     'chat.pendingSteer.toast.alreadyDelivered': 'El agente ya recibió este mensaje',
@@ -42,6 +54,9 @@ export const pendingSteerI18n = {
   },
   fr: {
     'chat.pendingSteer.action.edit': 'Modifier',
+    'chat.promptEdit.resend': 'Modifier et renvoyer',
+    'chat.promptEdit.failed': 'Message non envoyé',
+    'chat.promptEdit.hint': 'L’envoi remplacera ce message et les suivants. Les fichiers resteront intacts.',
     'chat.pendingSteer.action.sendAfterReply': 'Envoyer après la réponse en cours',
     'chat.pendingSteer.action.delete': 'Supprimer',
     'chat.pendingSteer.toast.alreadyDelivered': 'L’agent a déjà reçu ce message',
@@ -52,6 +67,9 @@ export const pendingSteerI18n = {
   },
   gl: {
     'chat.pendingSteer.action.edit': 'Editar',
+    'chat.promptEdit.resend': 'Editar e reenviar',
+    'chat.promptEdit.failed': 'Non se enviou a mensaxe',
+    'chat.promptEdit.hint': 'Ao enviar substituiranse esta mensaxe e as seguintes. Os ficheiros non cambiarán.',
     'chat.pendingSteer.action.sendAfterReply': 'Enviar despois da resposta actual',
     'chat.pendingSteer.action.delete': 'Eliminar',
     'chat.pendingSteer.toast.alreadyDelivered': 'O axente xa recibiu esta mensaxe',
@@ -62,6 +80,9 @@ export const pendingSteerI18n = {
   },
   he: {
     'chat.pendingSteer.action.edit': 'עריכה',
+    'chat.promptEdit.resend': 'עריכה ושליחה מחדש',
+    'chat.promptEdit.failed': 'ההודעה לא נשלחה',
+    'chat.promptEdit.hint': 'השליחה תחליף הודעה זו ואת ההודעות שאחריה. הקבצים יישארו ללא שינוי.',
     'chat.pendingSteer.action.sendAfterReply': 'שליחה אחרי התשובה הנוכחית',
     'chat.pendingSteer.action.delete': 'מחיקה',
     'chat.pendingSteer.toast.alreadyDelivered': 'הסוכן כבר קיבל את ההודעה הזו',
@@ -72,6 +93,9 @@ export const pendingSteerI18n = {
   },
   it: {
     'chat.pendingSteer.action.edit': 'Modifica',
+    'chat.promptEdit.resend': 'Modifica e reinvia',
+    'chat.promptEdit.failed': 'Messaggio non inviato',
+    'chat.promptEdit.hint': 'L’invio sostituisce questo messaggio e i successivi. I file restano invariati.',
     'chat.pendingSteer.action.sendAfterReply': 'Invia dopo la risposta in corso',
     'chat.pendingSteer.action.delete': 'Elimina',
     'chat.pendingSteer.toast.alreadyDelivered': 'L’agente ha già ricevuto questo messaggio',
@@ -82,6 +106,9 @@ export const pendingSteerI18n = {
   },
   ja: {
     'chat.pendingSteer.action.edit': '編集',
+    'chat.promptEdit.resend': '編集して再送信',
+    'chat.promptEdit.failed': 'メッセージを送信できませんでした',
+    'chat.promptEdit.hint': '送信すると、このメッセージ以降が置き換わります。ファイルは変更されません。',
     'chat.pendingSteer.action.sendAfterReply': '現在の返答のあとに送信',
     'chat.pendingSteer.action.delete': '削除',
     'chat.pendingSteer.toast.alreadyDelivered': 'エージェントはすでにこのメッセージを受け取っています',
@@ -92,6 +119,9 @@ export const pendingSteerI18n = {
   },
   ko: {
     'chat.pendingSteer.action.edit': '편집',
+    'chat.promptEdit.resend': '수정 후 다시 보내기',
+    'chat.promptEdit.failed': '메시지를 보내지 못했습니다',
+    'chat.promptEdit.hint': '전송하면 이 메시지와 이후 대화가 교체됩니다. 파일은 그대로 유지됩니다.',
     'chat.pendingSteer.action.sendAfterReply': '현재 응답 후에 보내기',
     'chat.pendingSteer.action.delete': '삭제',
     'chat.pendingSteer.toast.alreadyDelivered': '에이전트가 이미 이 메시지를 받았습니다',
@@ -102,6 +132,9 @@ export const pendingSteerI18n = {
   },
   nl: {
     'chat.pendingSteer.action.edit': 'Bewerken',
+    'chat.promptEdit.resend': 'Bewerken en opnieuw verzenden',
+    'chat.promptEdit.failed': 'Bericht niet verzonden',
+    'chat.promptEdit.hint': 'Bij verzending worden dit bericht en alle volgende berichten vervangen. Bestanden blijven ongewijzigd.',
     'chat.pendingSteer.action.sendAfterReply': 'Versturen na het huidige antwoord',
     'chat.pendingSteer.action.delete': 'Verwijderen',
     'chat.pendingSteer.toast.alreadyDelivered': 'De agent heeft dit bericht al ontvangen',
@@ -112,6 +145,9 @@ export const pendingSteerI18n = {
   },
   pl: {
     'chat.pendingSteer.action.edit': 'Edytuj',
+    'chat.promptEdit.resend': 'Edytuj i wyślij ponownie',
+    'chat.promptEdit.failed': 'Nie wysłano wiadomości',
+    'chat.promptEdit.hint': 'Wysłanie zastąpi tę wiadomość i wszystkie kolejne. Pliki pozostaną bez zmian.',
     'chat.pendingSteer.action.sendAfterReply': 'Wyślij po bieżącej odpowiedzi',
     'chat.pendingSteer.action.delete': 'Usuń',
     'chat.pendingSteer.toast.alreadyDelivered': 'Agent już otrzymał tę wiadomość',
@@ -122,6 +158,9 @@ export const pendingSteerI18n = {
   },
   'pt-BR': {
     'chat.pendingSteer.action.edit': 'Editar',
+    'chat.promptEdit.resend': 'Editar e reenviar',
+    'chat.promptEdit.failed': 'Mensagem não enviada',
+    'chat.promptEdit.hint': 'O envio substituirá esta mensagem e as seguintes. Os arquivos permanecerão intactos.',
     'chat.pendingSteer.action.sendAfterReply': 'Enviar depois da resposta atual',
     'chat.pendingSteer.action.delete': 'Excluir',
     'chat.pendingSteer.toast.alreadyDelivered': 'O agente já recebeu esta mensagem',
@@ -132,6 +171,9 @@ export const pendingSteerI18n = {
   },
   tr: {
     'chat.pendingSteer.action.edit': 'Düzenle',
+    'chat.promptEdit.resend': 'Düzenle ve yeniden gönder',
+    'chat.promptEdit.failed': 'Mesaj gönderilemedi',
+    'chat.promptEdit.hint': 'Gönderdiğinizde bu mesaj ve sonrakiler değiştirilir. Dosyalar olduğu gibi kalır.',
     'chat.pendingSteer.action.sendAfterReply': 'Mevcut yanıttan sonra gönder',
     'chat.pendingSteer.action.delete': 'Sil',
     'chat.pendingSteer.toast.alreadyDelivered': 'Ajan bu mesajı zaten aldı',
@@ -142,6 +184,9 @@ export const pendingSteerI18n = {
   },
   uk: {
     'chat.pendingSteer.action.edit': 'Редагувати',
+    'chat.promptEdit.resend': 'Змінити й надіслати знову',
+    'chat.promptEdit.failed': 'Повідомлення не надіслано',
+    'chat.promptEdit.hint': 'Надсилання замінить це й наступні повідомлення. Файли залишаться без змін.',
     'chat.pendingSteer.action.sendAfterReply': 'Надіслати після поточної відповіді',
     'chat.pendingSteer.action.delete': 'Видалити',
     'chat.pendingSteer.toast.alreadyDelivered': 'Агент уже отримав це повідомлення',
@@ -152,6 +197,9 @@ export const pendingSteerI18n = {
   },
   'zh-CN': {
     'chat.pendingSteer.action.edit': '编辑',
+    'chat.promptEdit.resend': '编辑后重发',
+    'chat.promptEdit.failed': '消息发送失败',
+    'chat.promptEdit.hint': '发送后将替换这条消息及后续对话，保留当前文件。',
     'chat.pendingSteer.action.sendAfterReply': '在当前回复结束后发送',
     'chat.pendingSteer.action.delete': '删除',
     'chat.pendingSteer.toast.alreadyDelivered': '智能体已收到这条消息',
@@ -162,6 +210,9 @@ export const pendingSteerI18n = {
   },
   'zh-TW': {
     'chat.pendingSteer.action.edit': '編輯',
+    'chat.promptEdit.resend': '編輯後重送',
+    'chat.promptEdit.failed': '訊息傳送失敗',
+    'chat.promptEdit.hint': '送出後將取代這則訊息及後續對話，保留目前的檔案。',
     'chat.pendingSteer.action.sendAfterReply': '在目前回覆結束後傳送',
     'chat.pendingSteer.action.delete': '刪除',
     'chat.pendingSteer.toast.alreadyDelivered': '代理程式已收到這則訊息',

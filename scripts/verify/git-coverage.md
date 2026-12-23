@@ -3,7 +3,7 @@
 Run the `git` zone:
 
 ```sh
-OPENCODE_BINARY="/Applications/ling Canary.app/Contents/Resources/opencode-cli/opencode" bun run verify -- git
+bun run verify -- git
 ```
 
 The feature map is `zones/git.json`. It selects the local Git controls and

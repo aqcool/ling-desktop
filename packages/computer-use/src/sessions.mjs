@@ -12,7 +12,7 @@ const fields = {
 const positive = (value) => Number.isSafeInteger(value) && value > 0;
 const screenshot = { include_screenshot: true, max_image_dimension: 1440 };
 
-export function createSessions({ call, approve, canTarget, changed }) {
+export function createSessions({ call, checkAccess, canTarget, changed }) {
   const sessions = new Map();
   let foreground = Promise.resolve();
   function stop(id, disconnected = false) {
@@ -24,19 +24,17 @@ export function createSessions({ call, approve, canTarget, changed }) {
     if (session.started && !disconnected) void call('end_session', { session: session.key }).catch(() => {});
     if (session.started) changed();
   }
-  function revoke(directory) {
-    for (const session of sessions.values()) {
-      if (session.directory === directory) stop(session.id);
-    }
-  }
   const clear = (disconnected = false) => { for (const id of sessions.keys()) stop(id, disconnected); };
   function arm(id, message) {
     if (!id || !message || sessions.get(id)?.message === message) return;
     stop(id);
-    const session = { id, message, key: randomUUID(), controller: new AbortController(), queue: Promise.resolve() };
+    const session = { id, message, key: randomUUID(), controller: new AbortController(), queue: Promise.resolve(), turn: randomUUID(), windows: [] };
     session.timeout = setTimeout(() => stop(id), 30 * 60_000);
     session.timeout.unref();
     sessions.set(id, session);
+  }
+  function matchesWindow(windows, { pid, window_id }, label) {
+    return windows?.some((w) => w.pid === pid && w.window_id === window_id && (w.app_name || String(pid)) === label);
   }
   async function perform(session, input, signal) {
     signal.throwIfAborted();
@@ -68,8 +66,16 @@ export function createSessions({ call, approve, canTarget, changed }) {
       for (const other of sessions.values()) {
         if (other !== session && other.target?.pid === pid) throw new Error('Another session controls this application');
       }
+      const label = window.app_name || String(pid);
+      const previous = session.windows.find((item) => item.target.pid === pid && item.target.window_id === window_id && item.label === label);
+      // A window borrowed by another turn must disappear from the previous turn's previews.
+      for (const other of sessions.values()) {
+        other.windows = other.windows.filter(({ target }) =>
+          target.pid !== pid || (other === session && target.window_id !== window_id));
+      }
       session.target = { pid, window_id };
-      session.label = window.app_name || String(pid);
+      session.label = label;
+      session.windows.unshift({ id: session.id, turn: session.turn, key: previous?.key ?? randomUUID(), label, target: session.target });
     }
     const target = session.target;
     if (!target) throw new Error('Bind a window first');
@@ -91,9 +97,8 @@ export function createSessions({ call, approve, canTarget, changed }) {
     }
     const deliver = async () => {
       signal.throwIfAborted();
-      if (input.foreground === true && !await approve('foreground', session.label, signal)) throw new Error('Foreground input denied');
       const windows = (await run('list_windows', { pid: target.pid })).data?.windows;
-      if (!windows?.some((w) => w.pid === target.pid && w.window_id === target.window_id && (w.app_name || String(w.pid)) === session.label)) {
+      if (target !== session.target || !canTarget(target.pid) || !matchesWindow(windows, target, session.label)) {
         throw new Error('The bound window is no longer available');
       }
       signal.throwIfAborted();
@@ -119,12 +124,12 @@ export function createSessions({ call, approve, canTarget, changed }) {
     const run = async () => {
       signal.throwIfAborted();
       if (!session.started) {
-        if (!await approve('project', directory, signal)) {
-          signal.throwIfAborted();
+        const allowed = await checkAccess(signal);
+        signal.throwIfAborted();
+        if (!allowed) {
           stop(sessionID);
           throw new Error('Computer control denied');
         }
-        signal.throwIfAborted();
         await call('start_session', { session: session.key }, signal);
         signal.throwIfAborted();
         session.started = true;
@@ -163,13 +168,47 @@ export function createSessions({ call, approve, canTarget, changed }) {
     if (sessions.get(id)?.requests?.has(request)) stop(id);
   }
   const list = () => Array.from(sessions.values()).filter((s) => s.started)
-    .map(({ id, label, target }) => ({ id, label, target }));
-  async function preview(id) {
+    .map(({ id, windows, target }) => ({ id, label: windows[0]?.label, target }));
+  const previews = () => Array.from(sessions.values()).flatMap((session) => session.windows);
+  async function preview(id, target = sessions.get(id)?.target) {
     const session = sessions.get(id);
-    if (!session?.target) return;
-    const target = session.target;
-    const result = await call('get_window_state', { ...target, ...screenshot, include_accessibility_tree: false }, session.controller.signal);
-    if (sessions.get(id) === session && session.target === target) return result.image;
+    const item = session?.windows.find((entry) => entry.target === target);
+    if (!item) return;
+    const { signal } = session.controller;
+    const current = () => !signal.aborted && session.windows.includes(item);
+    const capture = () => call('get_window_state', {
+      ...target, include_screenshot: true, max_image_dimension: 400, include_accessibility_tree: false,
+    }, signal);
+    // Validate a past window before reading it. For the bound window only probe after a missed frame.
+    const bound = target === session.target;
+    if (bound) {
+      const result = await capture().catch(() => null);
+      if (!current()) return;
+      if (result?.image) return result.image;
+    }
+    const { pid } = target;
+    const windows = (await call('list_windows', { pid }, signal)).data?.windows;
+    if (!current() || !Array.isArray(windows)) return;
+    if (!canTarget(pid) || !matchesWindow(windows, target, item.label)) {
+      session.windows = session.windows.filter((entry) => entry !== item);
+      if (target === session.target) {
+        session.target = undefined;
+        session.label = undefined;
+      }
+      changed();
+      return;
+    }
+    if (bound) return;
+    const result = await capture();
+    if (current()) return result.image;
   }
-  return { arm, stop, clear, revoke, execute, cancel, list, preview };
+  async function takeover({ id, target, label }) {
+    stop(id);
+    if (!target) return;
+    const { pid } = target;
+    const windows = (await call('list_windows', { pid })).data?.windows;
+    if (!canTarget(pid) || !matchesWindow(windows, target, label) || list().some((s) => s.target?.pid === pid)) return;
+    await call('bring_to_front', target);
+  }
+  return { arm, stop, clear, execute, cancel, list, previews, preview, takeover };
 }

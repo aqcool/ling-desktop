@@ -5,7 +5,6 @@ import { getRuntimeBearerTokenSync } from '@/lib/runtime-auth';
 import { getRuntimeApiBaseUrl, getRuntimeKey, isSshForwardedRuntime } from '@/lib/runtime-switch';
 import { getRegisteredRuntimeAPIs } from '@/contexts/runtimeAPIRegistry';
 import { isVSCodeBootstrapPresent } from '@/lib/vscodeBootstrap';
-import { isUpdateChannel, type UpdateChannel } from '@/lib/updateChannel';
 import { getElectronPlatform, getElectronRuntime, isElectronShell } from '@/lib/desktopRuntime';
 
 export { isElectronShell } from '@/lib/desktopRuntime';
@@ -205,38 +204,6 @@ export const setDesktopLaunchAtLogin = async (enabled: boolean): Promise<LaunchA
     return result;
   } catch (error) {
     console.warn('Failed to set launch at login status', error);
-    return null;
-  }
-};
-
-type UpdateChannelStatus = { channel?: string };
-
-const parseUpdateChannelStatus = (result: UpdateChannelStatus | null): UpdateChannel | null => (
-  isUpdateChannel(result?.channel) ? result.channel : null
-);
-
-export const getDesktopUpdateChannel = async (): Promise<UpdateChannel | null> => {
-  if (!canUseElectronDesktopIPC() || !isDesktopLocalOriginActive()) {
-    return null;
-  }
-
-  try {
-    return parseUpdateChannelStatus(await invokeDesktop<UpdateChannelStatus>('desktop_get_update_channel'));
-  } catch (error) {
-    console.warn('Failed to get the update channel', error);
-    return null;
-  }
-};
-
-export const setDesktopUpdateChannel = async (channel: UpdateChannel): Promise<UpdateChannel | null> => {
-  if (!canUseElectronDesktopIPC() || !isDesktopLocalOriginActive()) {
-    return null;
-  }
-
-  try {
-    return parseUpdateChannelStatus(await invokeDesktop<UpdateChannelStatus>('desktop_set_update_channel', { channel }));
-  } catch (error) {
-    console.warn('Failed to set the update channel', error);
     return null;
   }
 };

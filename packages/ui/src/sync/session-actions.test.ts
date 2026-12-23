@@ -4009,6 +4009,42 @@ describe("revertToMessage passes session directory", () => {
     })
   })
 
+  test("replacing a prompt stages only the conversation and restores the tail on rejection", async () => {
+    const session = { ...sessionFixture("edit"), directory: "/test/project" }
+    const prompt: Message = { role: "user", id: "first", sessionID: session.id, time: { created: 10 } }
+    const messages = [prompt, { ...prompt, id: "later" }]
+    const store = createStore({}, { session: [session], message: { [session.id]: messages } })
+    sessionRecords.set(session.id, session)
+    const { optimisticSend, setActionRefs, setOptimisticRefs } = await import("./session-actions")
+    setActionRefs(createChildStores([[session.directory, store]]), () => session.directory)
+    setOptimisticRefs(() => {}, () => {})
+    lingRouteRequests.length = 0
+    await expect(optimisticSend({
+      sessionId: session.id, runtimeKey: getRuntimeKey(), directory: session.directory,
+      content: "updated", replaceMessageId: prompt.id,
+      send: async () => {
+        expect(store.getState().message[session.id]).toEqual([])
+        expect(sessionRecords.get(session.id)?.revert?.messageID).toBe(prompt.id)
+        throw new Error("rejected edit")
+      },
+    })).rejects.toThrow("rejected edit")
+    expect(store.getState().message[session.id]).toEqual(messages)
+    expect(sessionRecords.get(session.id)?.revert).toBeUndefined()
+    expect(inputState.pendingSessionRestores.size).toBe(0)
+    expect(lingRouteRequests.filter(({ path }) => path.endsWith("/conversation-only"))).toHaveLength(2)
+
+    const { ReplacementCommittedError } = await import("./send-failure-classification")
+    await expect(optimisticSend({
+      sessionId: session.id, runtimeKey: getRuntimeKey(), directory: session.directory,
+      content: "updated", replaceMessageId: prompt.id,
+      send: async (_, _context, commit) => {
+        await commit?.()
+        throw new Error("rejected after context")
+      },
+    })).rejects.toBeInstanceOf(ReplacementCommittedError)
+    expect(store.getState().message[session.id]).toEqual([])
+  })
+
   const operations = ["checkout", "remove", "link in one plan", "link across plans", "no collision"] as const
   for (const operation of operations) {
     test(`checks every session before a snapshot restore: ${operation}`, () => checkSnapshotRestore(operation))

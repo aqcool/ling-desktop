@@ -2,7 +2,7 @@ import { fetchUpdateNotes } from '@ling/web/server/lib/changelog/update-notes.js
 import { fetchWithOutboundProxy } from '@ling/web/server/lib/outbound-proxy.js';
 import { compareVersions } from '@ling/web/server/lib/version-order.js';
 import { resolveUpdaterChannel } from '../updater-channel.mjs';
-import { isCanaryVersion, normalizeUpdateChannel, resolveUpdaterFeed } from '../updater-feed.mjs';
+import { resolveUpdaterFeed } from '../updater-feed.mjs';
 
 const MANIFEST_TIMEOUT_MS = 10_000;
 const MANIFEST_VERSION_RE = /^version:\s*['"]?(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)['"]?\s*$/m;
@@ -30,22 +30,20 @@ const readRelease = async (url) => {
 
 export const checkDetachedDesktopUpdate = async ({
   currentVersion,
-  savedChannel,
   platform = process.platform,
   architecture = process.arch,
 }) => {
-  if (!resolveUpdaterFeed()) return { available: false, currentVersion, version: null };
-  const channel = normalizeUpdateChannel(savedChannel, currentVersion);
+  const feed = resolveUpdaterFeed();
+  if (!feed) return { available: false, currentVersion, version: null };
   const manifest = manifestName(platform, architecture);
-  const readFrom = (source) => readRelease(new URL(manifest, feedUrl(resolveUpdaterFeed({ channel, source }))).href);
   let release;
   try {
-    release = await readFrom('mirror').catch(() => readFrom('github'));
+    release = await readRelease(new URL(manifest, feedUrl(feed)).href);
   } catch (error) {
     throw new Error(`Unable to check for updates (${error instanceof Error ? error.message : String(error)})`, { cause: error });
   }
   const order = compareVersions(release.version, currentVersion);
-  const available = order > 0 || (order < 0 && channel === 'stable' && isCanaryVersion(currentVersion));
+  const available = order > 0;
   return {
     available,
     currentVersion,

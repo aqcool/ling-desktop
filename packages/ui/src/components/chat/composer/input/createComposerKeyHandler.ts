@@ -1,3 +1,4 @@
+import { cancelPromptEdit } from '@/sync/prompt-replay';
 import type { useComposerSubmission } from './useComposerSubmission';
 import type { useComposerSessionScope } from './useComposerSessionScope';
 import type { useComposerSessionLifecycle } from './useComposerSessionLifecycle';
@@ -29,7 +30,7 @@ type Dependencies = {
     preferences: Pick<ReturnType<typeof useComposerPreferences>, 'largeTextPasteBehavior' | 'cycleAgentShortcut' | 'isMobile' | 'enterToSend' | 'enterToSendConfigured' | 'mobileReturnKeySends'>;
     expansion: Pick<ReturnType<typeof useComposerExpansion>, 'isDesktopExpanded' | 'setExpandedInput'>;
     mobileActions: Pick<ReturnType<typeof useComposerMobileActions>, 'handlePromptHistoryShortcut'>;
-    sessionScope: Pick<ReturnType<typeof useComposerSessionScope>, 'isBtwActive' | 'inputMode' | 'currentSessionId' | 'attachedFiles'>;
+    sessionScope: Pick<ReturnType<typeof useComposerSessionScope>, 'promptEdit' | 'isBtwActive' | 'inputMode' | 'currentSessionId' | 'attachedFiles'>;
     sessionLifecycle: Pick<ReturnType<typeof useComposerSessionLifecycle>, 'handleExitBtw' | 'currentSessionPhase' | 'autoReviewRunning'>;
     editorActions: Pick<ReturnType<typeof useComposerEditorActions>, 'handleCycleAgent'>;
     queueState: Pick<ReturnType<typeof useComposerQueueState>, 'queuedMessages' | 'followUpBehavior'>;
@@ -134,6 +135,13 @@ export function createComposerKeyHandler({
             e.preventDefault();
             e.stopPropagation();
             handleExitBtw();
+            return;
+        }
+
+        if (sessionScope.promptEdit && e.key === 'Escape') {
+            e.preventDefault();
+            e.stopPropagation();
+            cancelPromptEdit(sessionScope.promptEdit);
             return;
         }
 

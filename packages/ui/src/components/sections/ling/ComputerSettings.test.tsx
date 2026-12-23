@@ -4,7 +4,7 @@ import React, { act } from 'react';
 import { I18nProvider } from '@/lib/i18n';
 import { ComputerSettings } from './ComputerSettings';
 
-test('the permission guide updates each grant without refocusing settings', async () => {
+test('session changes update the list without rechecking permissions', async () => {
   const page = new Window({ url: 'http://localhost/' });
   const globals = {
     window: page, document: page.document, Element: page.Element, HTMLElement: page.HTMLElement,
@@ -15,9 +15,10 @@ test('the permission guide updates each grant without refocusing settings', asyn
   Object.assign(globalThis, globals);
   const status = {
     platform: 'darwin', enabled: true, ready: true, accessibilityLabel: 'Device Control and Data Access',
-    accessibility: false, screen: false, sessions: [], projects: [],
+    accessibility: false, screen: false, sessions: [],
   };
-  Object.assign(page, { __LING_DESKTOP__: { invoke: async () => ({ ...status }) } });
+  let reads = 0;
+  Object.assign(page, { __LING_DESKTOP__: { invoke: async () => { reads++; return { ...status }; } } });
   const { createRoot } = await import('react-dom/client');
   const root = createRoot(document.body);
   try {
@@ -31,6 +32,12 @@ test('the permission guide updates each grant without refocusing settings', asyn
     expect(await refresh()).toBe(1);
     status.screen = true;
     expect(await refresh()).toBe(2);
+    const before = reads;
+    await act(async () => {
+      page.dispatchEvent(new page.CustomEvent('ling:computer-sessions', { detail: [{ id: 'a', label: 'Calculator' }] }));
+    });
+    expect(document.body.textContent).toContain('Calculator');
+    expect(reads).toBe(before);
     status.accessibility = false;
     expect(await refresh()).toBe(1);
   } finally {

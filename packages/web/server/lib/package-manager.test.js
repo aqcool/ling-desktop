@@ -38,7 +38,6 @@ const {
   fetchRequiredOpenCodeVersion,
   getCurrentVersion,
   getUpdateCommand,
-  readUpdateChannel,
 } = await import('./package-manager.js');
 
 /** Helper: create a fetch mock that routes by URL pattern */
@@ -68,21 +67,15 @@ function createFetchMock() {
 describe('checkForUpdates', () => {
   let fetchMock;
   let originalFetch;
-  let previousDataDir;
 
   beforeEach(() => {
     fetchMock = createFetchMock();
     originalFetch = globalThis.fetch;
     globalThis.fetch = fetchMock;
-    // No channel picked: these are the release checks, whatever the machine's own settings say.
-    previousDataDir = process.env.LING_DATA_DIR;
-    process.env.LING_DATA_DIR = path.join(os.tmpdir(), 'oc-update-check-no-settings');
   });
 
   afterEach(() => {
     globalThis.fetch = originalFetch;
-    if (previousDataDir === undefined) delete process.env.LING_DATA_DIR;
-    else process.env.LING_DATA_DIR = previousDataDir;
   });
 
   it('returns available=true when npm offers a newer version', async () => {
@@ -203,80 +196,6 @@ describe('checkForUpdates', () => {
     expect(JSON.stringify([url, options.headers])).not.toContain('legacy-client');
   });
 
-  it('offers a Canary Android app the newest APK of the canary pre-release', async () => {
-    fetchMock
-      .when('api.github.com/repos/openchamber/openchamber/releases/tags/canary', {
-        ok: true,
-        json: async () => ({
-          assets: [
-            { name: 'Ling-2.5.4-canary.20261030.4-29857000-android.apk', browser_download_url: 'https://downloads.example/old.apk' },
-            { name: 'Ling-2.5.4-canary.20261031.5-29858440-android.apk', browser_download_url: 'https://downloads.example/new.apk' },
-            { name: 'Ling-2.5.4-canary.20261031.5-29858440-android.aab', browser_download_url: 'https://downloads.example/new.aab' },
-          ],
-        }),
-      });
-
-    const result = await checkForUpdates({
-      appType: 'mobile-capacitor',
-      platform: 'android',
-      currentVersion: '2.5.4-canary.20261030.4',
-    });
-
-    expect(result).toMatchObject({
-      available: true,
-      version: '2.5.4-canary.20261031.5',
-      downloadUrl: 'https://downloads.example/new.apk',
-    });
-
-    // An APK from a release, whose releases carry no APK any more, moves to Canary.
-    const fromRelease = await checkForUpdates({
-      appType: 'mobile-capacitor',
-      platform: 'android',
-      currentVersion: '2.5.3',
-    });
-    expect(fromRelease.available).toBe(true);
-    expect(fromRelease.downloadUrl).toBe('https://downloads.example/new.apk');
-
-    const upToDate = await checkForUpdates({
-      appType: 'mobile-capacitor',
-      platform: 'android',
-      currentVersion: '2.5.4-canary.20261031.5',
-    });
-    expect(upToDate.available).toBe(false);
-    expect(upToDate.downloadUrl).toBeUndefined();
-  });
-
-  it('offers the Canary APK from the R2 mirror once the mirror has it', async () => {
-    fetchMock
-      .when('api.github.com/repos/openchamber/openchamber/releases/tags/canary', {
-        ok: true,
-        json: async () => ({
-          assets: [{ name: 'Ling-2.5.4-canary.20261031.5-29858440-android.apk', browser_download_url: 'https://downloads.example/new.apk' }],
-        }),
-      })
-      .when('downloads.openchamber.dev/desktop/canary/Ling-2.5.4-canary.20261031.5-29858440-android.apk', { ok: true });
-
-    const result = await checkForUpdates({
-      appType: 'mobile-capacitor',
-      platform: 'android',
-      currentVersion: '2.5.4-canary.20261030.4',
-    });
-    expect(result.downloadUrl).toBe('https://downloads.openchamber.dev/desktop/canary/Ling-2.5.4-canary.20261031.5-29858440-android.apk');
-  });
-
-  it('reports an unreadable canary pre-release as an error for a Canary Android app', async () => {
-    fetchMock.when('api.github.com/repos/openchamber/openchamber/releases/tags/canary', { ok: false, status: 503 });
-
-    const result = await checkForUpdates({
-      appType: 'mobile-capacitor',
-      platform: 'android',
-      currentVersion: '2.5.4-canary.20261030.4',
-    });
-
-    expect(result.available).toBe(false);
-    expect(result.error).toBe('Unable to determine versions');
-  });
-
   it('returns available=false when npm is behind', async () => {
     fetchMock
       .when('registry.npmjs.org', {
@@ -303,102 +222,6 @@ describe('checkForUpdates', () => {
     fetchMock.when('registry.npmjs.org', { ok: true, json: async () => ({ 'dist-tags': { latest } }) });
     const result = await checkForUpdates({ currentVersion: '1.0.0' });
     expect(result.version).toEqual(latest);
-  });
-});
-
-describe('checkForUpdates on the update channels', () => {
-  let fetchMock;
-  let originalFetch;
-  let dataDir;
-  let previousDataDir;
-
-  const pickChannel = (channel) => {
-    fs.writeFileSync(path.join(dataDir, 'settings.json'), JSON.stringify({ serverUpdateChannel: channel }));
-  };
-  const serveDistTags = (distTags) => {
-    fetchMock.when('registry.npmjs.org', { ok: true, json: async () => ({ 'dist-tags': distTags }) });
-  };
-
-  beforeEach(() => {
-    fetchMock = createFetchMock();
-    originalFetch = globalThis.fetch;
-    globalThis.fetch = fetchMock;
-    previousDataDir = process.env.LING_DATA_DIR;
-    dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'oc-update-channel-'));
-    process.env.LING_DATA_DIR = dataDir;
-  });
-
-  afterEach(() => {
-    globalThis.fetch = originalFetch;
-    if (previousDataDir === undefined) delete process.env.LING_DATA_DIR;
-    else process.env.LING_DATA_DIR = previousDataDir;
-    fs.rmSync(dataDir, { recursive: true, force: true });
-  });
-
-  it('offers the Canary build once Canary is picked', async () => {
-    pickChannel('canary');
-    serveDistTags({ latest: '2.5.3', canary: '2.5.4-canary.20261031.7' });
-
-    const result = await checkForUpdates({ currentVersion: '2.5.3' });
-
-    expect(result).toMatchObject({ available: true, version: '2.5.4-canary.20261031.7', updateCommand: 'ling update' });
-    expect(fetchMock.mock.calls.some(([url]) => String(url).includes('/v1/update/check'))).toBe(false);
-  });
-
-  it('offers the next night and not the same or an earlier one', async () => {
-    pickChannel('canary');
-    serveDistTags({ latest: '2.5.3', canary: '2.5.4-canary.20261031.7' });
-
-    expect((await checkForUpdates({ currentVersion: '2.5.4-canary.20261030.6' })).available).toBe(true);
-    expect((await checkForUpdates({ currentVersion: '2.5.4-canary.20261031.7' })).available).toBe(false);
-    expect((await checkForUpdates({ currentVersion: '2.5.4-canary.20261101.8' })).available).toBe(false);
-  });
-
-  it('is up to date on Canary before the first Canary is published', async () => {
-    pickChannel('canary');
-    serveDistTags({ latest: '2.5.3' });
-
-    const result = await checkForUpdates({ currentVersion: '2.5.3' });
-
-    expect(result.available).toBe(false);
-    expect(result.error).toBeUndefined();
-  });
-
-  it('reports an unreadable registry as a failed check, not as up to date', async () => {
-    pickChannel('canary');
-    fetchMock.when('registry.npmjs.org', Promise.reject(new Error('Registry unreachable')));
-
-    const result = await checkForUpdates({ currentVersion: '2.5.3' });
-
-    expect(result.available).toBe(false);
-    expect(result.error).toBe('Unable to determine versions');
-  });
-
-  it('offers the older release on Stable from a Canary build', async () => {
-    pickChannel('stable');
-    serveDistTags({ latest: '2.5.3', canary: '2.5.4-canary.20261031.7' });
-
-    const result = await checkForUpdates({ currentVersion: '2.5.4-canary.20261031.7' });
-
-    expect(result).toMatchObject({ available: true, version: '2.5.3' });
-  });
-
-  it('keeps a Canary build installed from the terminal on Canary until a channel is picked', async () => {
-    serveDistTags({ latest: '2.5.3', canary: '2.5.4-canary.20261031.7' });
-
-    expect(readUpdateChannel('2.5.4-canary.20261031.7')).toBe('canary');
-    expect(readUpdateChannel('2.5.3')).toBe('stable');
-    expect((await checkForUpdates({ currentVersion: '2.5.4-canary.20261031.7' })).available).toBe(false);
-  });
-
-  it('leaves the desktop app, VS Code and phones on releases', async () => {
-    pickChannel('canary');
-    serveDistTags({ latest: '2.5.3', canary: '2.5.4-canary.20261031.7' });
-
-    const result = await checkForUpdates({ currentVersion: '2.5.3', appType: 'vscode' });
-
-    expect(result.version).toBe('2.5.3');
-    expect(result.available).toBe(false);
   });
 });
 

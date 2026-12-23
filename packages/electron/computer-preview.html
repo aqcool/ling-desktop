@@ -2,14 +2,53 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'">
 <style>
-  :root { color-scheme: light dark }
-  body { margin: 0; display: grid; grid-template-rows: auto minmax(0,1fr) auto; height: 100vh; font: menu }
-  div { display: flex; gap: 6px; padding: 8px; align-items: center; -webkit-app-region: drag }
-  select, button { font: inherit; height: 28px; -webkit-app-region: no-drag }
-  select { min-width: 0; flex: 1; margin-inline-start: 32px }
-  button { flex: 1 }
-  img { width: 100%; height: 100%; object-fit: contain; text-align: center }
+  :root { color-scheme: light dark; font: 12px -apple-system, system-ui; color: CanvasText }
+  body { margin: 0; user-select: none }
+  main { position: fixed; inset-inline-end: 24px; top: 24px; width: 200px; pointer-events: none }
+  section { isolation: isolate }
+  button, select { border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; background: none }
+  button:focus-visible, label:has(:focus-visible) { outline: 2px solid Highlight; outline-offset: 2px }
+  .window {
+    display: block; width: fit-content; margin-inline-start: auto; max-width: 100%; border-radius: 8px;
+    pointer-events: auto; background: Canvas; box-shadow: 0 0 0 .5px #0002, 0 5px 18px #0002, 0 1px 4px #0001;
+  }
+  .window:first-child { cursor: default }
+  .window:not(:first-child) {
+    position: absolute; z-index: -1; bottom: -28px; inset-inline-end: 14px;
+    max-width: 172px; max-height: 100%; overflow: hidden; display: flex; align-items: end;
+  }
+  .window:nth-child(3) { z-index: -2; bottom: -56px; inset-inline-end: 24px; max-width: 152px }
+  .window:not(:first-child):is(:hover, :focus-visible) { transform: translateY(4px) }
+  img { display: block; border-radius: inherit; max-width: 200px; max-height: 200px; pointer-events: none }
+  button img { max-width: 100% }
+  img:not([src]) { display: none }
+  .window:has(img[src]) span { display: none }
+  .window span {
+    display: block; padding: 12px; min-width: 86px; overflow: hidden; white-space: nowrap;
+    text-overflow: ellipsis; color: GrayText;
+  }
+  nav {
+    position: absolute; inset-inline-end: -4px; top: -4px; display: flex; max-width: 208px;
+    align-items: center; padding: 3px; gap: 1px; border-radius: 16px;
+    background: color-mix(in srgb, Canvas 94%, transparent); backdrop-filter: blur(14px);
+    box-shadow: 0 1px 6px #0002, 0 0 0 .5px #0002;
+    opacity: 0; pointer-events: none;
+  }
+  main:is(:hover, :has(:focus-visible)) nav { opacity: 1; pointer-events: auto }
+  nav button, label { padding: 0 7px; line-height: 24px; border-radius: 12px; text-wrap: balance }
+  nav button:hover, label:hover { background: color-mix(in srgb, CanvasText 8%, transparent) }
+  #stop { color: light-dark(#b42318, #ff9890) }
+  label { position: relative; font-variant-numeric: tabular-nums }
+  select { position: absolute; inset: 0; opacity: 0; width: 100% }
+  @media (prefers-reduced-motion: no-preference) {
+    nav { transition: opacity 120ms }
+    .window { transition: transform 140ms ease-out }
+  }
 </style>
-<div><select></select></div>
-<img>
-<div><button id="hide"></button><button id="takeover"></button><button id="stop"></button></div>
+<main>
+  <section></section>
+  <nav>
+    <label><span></span><select></select></label>
+    <button id="hide"></button><button id="takeover"></button><button id="stop"></button>
+  </nav>
+</main>

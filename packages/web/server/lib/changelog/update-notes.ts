@@ -36,7 +36,6 @@ const GROUPS: [GroupKey, string][] = [
 ];
 
 export const VERSION_PATTERN = /^\d+\.\d+\.\d+$/;
-export const CANARY_VERSION_PATTERN = /^\d+\.\d+\.\d+-canary\.\d+\.\d+$/;
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 const text = (value: FeedValue) => (value === null || value === undefined ? null : String(value).trim() || null);
@@ -68,62 +67,17 @@ const renderRelease = (release: ParsedRelease) => {
   return lines.join('\n').trim();
 };
 
-const AREA_NAMES = Object.fromEntries<string>([
-  ['ui', 'UI'], ['sdk', 'SDK'], ['vscode', 'VS Code'], ['mcp', 'MCP'], ['ssh', 'SSH'],
-  ['ios', 'iOS'], ['api', 'API'], ['cli', 'CLI'], ['pwa', 'PWA'],
-]);
-
-const areaName = (area: string) => AREA_NAMES[area] ?? `${area.charAt(0).toUpperCase()}${area.slice(1).replaceAll('-', ' ')}`;
-
-const canaryBullet = (change: FeedValue) => {
-  if (!isFeedObject(change)) return null;
-  const body = text(change.text);
-  if (!body) return null;
-  const area = text(change.area);
-  const label = area ? `**${areaName(area)}:** ` : '';
-  const pr = /^\d+$/.test(String(change.pr ?? '')) ? ` #${change.pr}` : '';
-  return `${label}${area ? body : `${body.charAt(0).toUpperCase()}${body.slice(1)}`}${pr}`;
-};
-
-const parseCanaryNight = (entry: FeedValue): ParsedRelease | null => {
-  if (!isFeedObject(entry)) return null;
-  const version = text(entry.version);
-  const date = text(entry.date);
-  if (!version || !CANARY_VERSION_PATTERN.test(version) || !date || !DATE_PATTERN.test(date)) return null;
-  const bullets = (value: FeedValue) => (Array.isArray(value) ? value.map(canaryBullet).filter((bullet) => bullet !== null) : []);
-  return {
-    version,
-    date,
-    title: null,
-    intro: null,
-    groups: [
-      { key: 'new', heading: 'New', bullets: bullets(entry.new) },
-      { key: 'fixes', heading: 'Fixes', bullets: bullets(entry.fixes) },
-    ],
-  };
-};
-
-type ReleaseParser = (entry: FeedValue) => ParsedRelease | null;
-
-const selectBetween = <Version>(entries: FeedValue[], parse: ReleaseParser, fromVersion: Version, toVersion: Version, compareVersions: CompareVersions<string | Version>) => entries
-  .map(parse)
+const selectBetween = <Version>(entries: FeedValue[], fromVersion: Version, toVersion: Version, compareVersions: CompareVersions<string | Version>) => entries
+  .map(parseRelease)
   .filter((release) => release !== null)
   .filter((release) => compareVersions(release.version, fromVersion) > 0 && compareVersions(release.version, toVersion) <= 0)
   .sort((a, b) => compareVersions(b.version, a.version));
 
-const renderBetween = <Version>(entries: FeedValue, parse: ReleaseParser, fromVersion: Version, toVersion: Version, compareVersions: CompareVersions<string | Version>) => {
+export function renderUpdateNotes<Version>(entries: FeedValue, fromVersion: Version, toVersion: Version, compareVersions: CompareVersions<string | Version>) {
   if (!Array.isArray(entries)) return null;
-  const relevant = selectBetween(entries, parse, fromVersion, toVersion, compareVersions);
+  const relevant = selectBetween(entries, fromVersion, toVersion, compareVersions);
   if (relevant.length === 0) return null;
   return relevant.map(renderRelease).join('\n\n');
-};
-
-export function renderUpdateNotes<Version>(index: FeedValue, fromVersion: Version, toVersion: Version, compareVersions: CompareVersions<string | Version>) {
-  return renderBetween(index, parseRelease, fromVersion, toVersion, compareVersions);
-}
-
-export function renderCanaryNotes<Version>(nights: FeedValue, fromVersion: Version, toVersion: Version, compareVersions: CompareVersions<string | Version>) {
-  return renderBetween(nights, parseCanaryNight, fromVersion, toVersion, compareVersions);
 }
 
 const fetchEntries = async (options: FetchNotesOptions) => {
@@ -138,20 +92,17 @@ const fetchEntries = async (options: FetchNotesOptions) => {
 };
 
 export async function fetchUpdateNotes<Version>(fromVersion: Version, toVersion: Version, compareVersions: CompareVersions<string | Version>, options: FetchNotesOptions = {}) {
-  const canary = CANARY_VERSION_PATTERN.test(String(toVersion ?? ''));
   const entries = await fetchEntries(options);
   if (!entries) return null;
-  return (canary ? renderCanaryNotes : renderUpdateNotes)(entries, fromVersion, toVersion, compareVersions);
+  return renderUpdateNotes(entries, fromVersion, toVersion, compareVersions);
 }
 
 export async function fetchReleaseNotes(version: string, since: string | undefined, compareVersions: CompareVersions, options: FetchNotesOptions = {}): Promise<ReleaseNotes[] | null> {
-  const canary = CANARY_VERSION_PATTERN.test(version);
   const entries = await fetchEntries(options);
   if (!entries) return null;
-  const parse = canary ? parseCanaryNight : parseRelease;
   const releases = since && compareVersions(version, since) > 0
-    ? selectBetween(entries, parse, since, version, compareVersions)
-    : entries.map(parse).filter((release): release is ParsedRelease => release !== null && release.version === version);
+    ? selectBetween(entries, since, version, compareVersions)
+    : entries.map(parseRelease).filter((release): release is ParsedRelease => release !== null && release.version === version);
   return releases.map(({ version: releaseVersion, date, title, intro, groups }) => ({
     version: releaseVersion,
     date,

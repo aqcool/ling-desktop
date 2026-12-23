@@ -24,10 +24,8 @@ export const glyphSvg = ({ size = 32, style = '', color } = {}) =>
 export const flatLogoSvg = ({ color, size = 512 }) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 32 32">${flatLogoInner({ color })}</svg>\n`;
 
-export const appIconSvg = ({ radius = 0, share = 0.7, background = '#fafafa', coral = false } = {}) => {
-  const colors = coral
-    ? [['#fb7185', '#ffc58e'], ['#a92748', '#f97316'], ['#ff9148', '#e42568']]
-    : [['#3452dc', '#9db8ff'], ['#15166c', '#5344ea'], ['#008aff', '#4d30ff']];
+export const appIconSvg = ({ radius = 0, share = 0.7, background = '#fafafa' } = {}) => {
+  const colors = [['#3452dc', '#9db8ff'], ['#15166c', '#5344ea'], ['#008aff', '#4d30ff']];
   const gradients = colors.map(([start, end], i) => (
     `<linearGradient id="fold${i}" x2="${i === 1 ? 0 : 1}" y2="${i === 0 ? 0 : 1}"><stop stop-color="${start}"/><stop offset="1" stop-color="${end}"/></linearGradient>`
   )).join('');

@@ -11,12 +11,12 @@ interface ComputerStatus {
   ready: boolean;
   accessibility?: boolean;
   accessibilityLabel?: string;
+  permissionApps?: { accessibility: string; screen: string };
   screen?: boolean;
   wayland?: boolean;
   missingWtype?: boolean;
   x11?: boolean;
   atspi?: boolean;
-  projects: string[];
   sessions: { id: string; label?: string }[];
 }
 
@@ -30,10 +30,10 @@ export const ComputerSettings: React.FC = () => {
     const current = ++revision.current;
     setPending(true);
     try {
-      const next = await invokeDesktop<ComputerStatus>('computer_use', { action, ...args });
+      const next = await invokeDesktop<ComputerStatus | true>('computer_use', { action, ...args });
       if (!next) throw new Error('Desktop unavailable');
       if (revision.current === current) {
-        setStatus(next);
+        if (next !== true) setStatus(next);
         setFailed(false);
       }
     } catch {
@@ -45,11 +45,17 @@ export const ComputerSettings: React.FC = () => {
   React.useEffect(() => {
     void run();
     const refresh = () => { void run(); };
+    const updateSessions = (event: Event) => {
+      if (!(event instanceof CustomEvent) || !Array.isArray(event.detail)) return;
+      setStatus((current) => current && { ...current, sessions: event.detail });
+    };
     window.addEventListener('focus', refresh);
     window.addEventListener('ling:computer-permissions', refresh);
+    window.addEventListener('ling:computer-sessions', updateSessions);
     return () => {
       window.removeEventListener('focus', refresh);
       window.removeEventListener('ling:computer-permissions', refresh);
+      window.removeEventListener('ling:computer-sessions', updateSessions);
     };
   }, [run]);
   return (
@@ -70,7 +76,11 @@ export const ComputerSettings: React.FC = () => {
       {status?.enabled && status.ready && status.platform === 'darwin' && (
         <>
           {(['accessibility', 'screen'] as const).map((kind) => (
-            <SettingsFieldRow key={kind} label={kind === 'accessibility' ? status.accessibilityLabel ?? t('settings.computer.accessibility') : t('settings.computer.screen')} description="Ling Computer Use">
+            <SettingsFieldRow
+              key={kind}
+              label={kind === 'accessibility' ? status.accessibilityLabel ?? t('settings.computer.accessibility') : t('settings.computer.screen')}
+              description={status.permissionApps?.[kind]}
+            >
               {status[kind] ? (
                 <span role="status" className="inline-flex items-center gap-1 typography-meta text-[var(--status-success-text)]">
                   <Icon name="checkbox-circle" className="size-4" />
@@ -92,13 +102,8 @@ export const ComputerSettings: React.FC = () => {
       )}
       {status?.sessions.map(({ id, label }) => (
         <SettingsFieldRow key={id} label={label || t('settings.computer.title')} description={id.slice(-5)}>
-          <Button size="xs" variant="ghost" disabled={pending} onClick={() => void run('show', { id })}>{t('settings.computer.preview')}</Button>
+          <Button size="xs" variant="ghost" disabled={pending || !label} onClick={() => void run('show', { id })}>{t('settings.computer.preview')}</Button>
           <Button size="xs" variant="outline" disabled={pending} onClick={() => void run('stop', { id })}>{t('settings.computer.stop')}</Button>
-        </SettingsFieldRow>
-      ))}
-      {status?.projects.map((project) => (
-        <SettingsFieldRow key={project} label={<bdi className="break-all">{project}</bdi>}>
-          <Button size="xs" variant="outline" disabled={pending} onClick={() => void run('revoke', { project })}>{t('settings.computer.revoke')}</Button>
         </SettingsFieldRow>
       ))}
     </SettingsSection>

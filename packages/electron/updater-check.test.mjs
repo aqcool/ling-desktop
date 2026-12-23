@@ -106,11 +106,10 @@ test('authoritative no-update result clears pending update', async () => {
 });
 
 test('takes the updater verdict, so a downgrade it allows is an available update', async () => {
-  // Stable after Canary: the latest release is older than the running build.
   const updateResult = { isUpdateAvailable: true, updateInfo: { version: '2.5.3' } };
   const result = await checkForDesktopUpdate({
     autoUpdater: { checkForUpdates: async () => updateResult },
-    currentVersion: '2.5.4-canary.20261030.12',
+    currentVersion: '2.5.4-rc.20261030.12',
     pendingUpdate: null,
   });
   assert.equal(result.available, true);
@@ -118,12 +117,12 @@ test('takes the updater verdict, so a downgrade it allows is an available update
   assert.deepEqual(result.pendingUpdate, { version: '2.5.3', electronUpdate: updateResult, downgrade: true });
 });
 
-test('only the release before the one a Canary build leads to is a downgrade', () => {
-  assert.equal(isDowngrade('2.5.3', '2.5.4-canary.20261030.1'), true);
-  assert.equal(isDowngrade('2.4.9', '2.5.4-canary.20261030.1'), true);
-  assert.equal(isDowngrade('2.5.4', '2.5.4-canary.20261030.1'), false);
-  assert.equal(isDowngrade('2.6.0', '2.5.4-canary.20261030.1'), false);
-  assert.equal(isDowngrade('2.5.4-canary.20261031.2', '2.5.4-canary.20261030.1'), false);
+test('compares the release numbers when checking for a downgrade', () => {
+  assert.equal(isDowngrade('2.5.3', '2.5.4-rc.20261030.1'), true);
+  assert.equal(isDowngrade('2.4.9', '2.5.4-rc.20261030.1'), true);
+  assert.equal(isDowngrade('2.5.4', '2.5.4-rc.20261030.1'), false);
+  assert.equal(isDowngrade('2.6.0', '2.5.4-rc.20261030.1'), false);
+  assert.equal(isDowngrade('2.5.4-rc.20261031.2', '2.5.4-rc.20261030.1'), false);
   assert.equal(isDowngrade('2.5.4', '2.5.3'), false);
 });
 

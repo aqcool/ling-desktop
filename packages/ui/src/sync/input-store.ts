@@ -283,7 +283,10 @@ export type AddAttachedFileOptions = {
 
 export type PendingInputMode = "replace" | "append" | "append-inline" | "slash-command"
 
+export type PromptEdit = { sessionId: string; messageId?: string; target: ChatDraftIdentity }
+
 export type InputState = {
+  promptEdits: ReadonlyMap<string, PromptEdit>
   pendingComposerRestore: {
     target: ChatDraftIdentity
     text: string
@@ -352,6 +355,7 @@ export type InputState = {
 type RestoredAttachment = { url: string; mimeType: string; filename: string; draftAttachmentId?: string }
 
 export const useInputStore = create<InputState>()((set, get) => ({
+  promptEdits: new Map(),
   pendingComposerRestore: null,
   consumePendingComposerRestore: (target) => {
     const pending = get().pendingComposerRestore

@@ -12,7 +12,7 @@ import { useMessageSelectionKeys, useMessageSelecting } from '@/stores/useMessag
 import { useGlobalSessionsStore } from '@/stores/useGlobalSessionsStore';
 import { useSkillsStore } from '@/stores/useSkillsStore';
 import { findLiveSession } from '@/sync/live-aggregate';
-import { useSyncRuntime } from '@/sync/sync-context';
+import { useSessionStatus, useSyncRuntime } from '@/sync/sync-context';
 import { useChatColumnActions, useChatSessionSelection, useComposerTarget } from '../../../chatColumnSession';
 import { useChatQuoteHighlightApi } from '../../../hooks/chatQuoteHighlightStore';
 import { useOpenAttachment } from '../../../message/useOpenAttachment';
@@ -37,6 +37,8 @@ const watchPin = (sessionId: string, id: string, publish: () => void) => {
 export function useNativeUserEnvironment(directory: string | undefined) {
     const surface = useChatSurfaceMode();
     const { sessionId } = useChatSessionSelection();
+    const status = useSessionStatus(sessionId ?? '', directory);
+    const busy = Boolean(status && status.type !== 'idle');
     const selecting = useMessageSelecting(sessionId);
     const selectedKeys = useMessageSelectionKeys(sessionId);
     const skills = useSkillsStore((state) => state.skills);
@@ -66,10 +68,10 @@ export function useNativeUserEnvironment(directory: string | undefined) {
         return stop;
     }, [childStores]);
     return React.useMemo(() => ({
-        surface, sessionId, selecting, selectedKeys, skillPaths, urls, descriptorOf, trackerUrls, openAttachment,
+        surface, sessionId, busy, selecting, selectedKeys, skillPaths, urls, descriptorOf, trackerUrls, openAttachment,
         commentSource, quoteHighlights, theme, themeVariant, guestLinks, guestActions, chatScope, focusInput, composerTarget, watchOriginTitle, isPinned, watchPin,
     }), [
-        surface, sessionId, selecting, selectedKeys, skillPaths, urls, descriptorOf, trackerUrls, openAttachment,
+        surface, sessionId, busy, selecting, selectedKeys, skillPaths, urls, descriptorOf, trackerUrls, openAttachment,
         commentSource, quoteHighlights, theme, themeVariant, guestLinks, guestActions, chatScope, focusInput, composerTarget, watchOriginTitle,
     ]);
 }

@@ -1,3 +1,5 @@
+import { Button } from '@/components/ui/button';
+import { cancelPromptEdit } from '@/sync/prompt-replay';
 import type { useI18n } from '@/lib/i18n';
 import type { useComposerSessionScope } from './useComposerSessionScope';
 import type { useComposerSessionLifecycle } from './useComposerSessionLifecycle';
@@ -51,7 +53,7 @@ type Dependencies = {
     inlineContext: Pick<ReturnType<typeof useComposerInlineContext>, 'hasDrafts' | 'inlineDraftTarget'>;
     referenceActions: Pick<ReturnType<typeof useComposerReferenceActions>, 'openAttachmentByName'>;
     sendAvailability: Pick<ReturnType<typeof useComposerSendAvailability>, 'hasContent' | 'pendingFirstSend' | 'isPageWaiting'>;
-    sessionScope: Pick<ReturnType<typeof useComposerSessionScope>, 'newSessionDraftOpen' | 'isBtwActive' | 'isBtwPanelVisible' | 'hasPendingForm' | 'currentSessionId' | 'currentSessionDirectoryForSync' | 'currentDirectory' | 'setReviewDialogOpen' | 'sessionFolder' | 'trustPausedDirectory' | 'btwComposerSessionId' | 'inputMode'>;
+    sessionScope: Pick<ReturnType<typeof useComposerSessionScope>, 'promptEdit' | 'newSessionDraftOpen' | 'isBtwActive' | 'isBtwPanelVisible' | 'hasPendingForm' | 'currentSessionId' | 'currentSessionDirectoryForSync' | 'currentDirectory' | 'setReviewDialogOpen' | 'sessionFolder' | 'trustPausedDirectory' | 'btwComposerSessionId' | 'inputMode'>;
     queueState: Pick<ReturnType<typeof useComposerQueueState>, 'queuedMessages' | 'parentMessageQueueTarget' | 'followUpBehavior'>;
     draftTarget: Pick<ReturnType<typeof useComposerDraftTarget>, 'showDraftTargetSelectors' | 'messageWaitsForSpace' | 'unavailableDraftMachine'>;
     selection: Pick<ReturnType<typeof useComposerSelection>, 'currentAgentName' | 'effectiveBtwSelection' | 'agentStatus' | 'currentProviderId' | 'currentModelId'>;
@@ -173,7 +175,15 @@ export function useComposerRows({
         />
     ) : null;
 
-    const revertRow = !isBtwActive && !newSessionDraftOpen ? (
+    const { promptEdit } = sessionScope;
+    const revertRow = promptEdit ? (
+        <div className="flex oc-composer-row min-w-0 items-center gap-2 border-b border-edge ps-3 pe-1.5">
+            <span className="min-w-0 flex-1 text-sm text-muted-foreground">{t(promptEdit.messageId ? 'chat.promptEdit.hint' : 'chat.revert.toast.filesUnchanged')}</span>
+            <Button type="button" variant="ghost" size="sm" onClick={() => cancelPromptEdit(promptEdit)}>
+                {t('chat.messageSelection.cancel')}
+            </Button>
+        </div>
+    ) : !isBtwActive && !newSessionDraftOpen ? (
         <RevertedMessagesStrip
             sessionId={currentSessionId}
             directory={currentSessionDirectoryForSync ?? currentDirectory}

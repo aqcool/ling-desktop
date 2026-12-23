@@ -175,6 +175,8 @@ const mount = async (value: UserMessageInput, { surface = 'default', hub = new I
 const normalized = (parent: HTMLElement) => {
     const copy = parent.cloneNode(true);
     if (!(copy instanceof HTMLElement)) throw new Error('Expected an HTML element clone');
+    // The retired renderer predates prompt editing. userActions.test covers the native edit control.
+    copy.querySelector('button[aria-label="Edit"]')?.remove();
     // The retired React renderer uses a direct-action button. Compare the row
     // markup here and cover the native trigger's menu behavior separately.
     for (const rewind of copy.querySelectorAll('button[aria-label="Revert to this message"]')) {
@@ -647,6 +649,7 @@ test('mobile More opens one sheet overlay and releases it on selection', async (
     await act(async () => { trigger.click(); });
     expect(hub.getOverlaySnapshot().map(({ anchor }) => anchor === trigger)).toEqual([true]);
     const sheet = document.querySelector('[role="dialog"]');
+    expect(sheet?.textContent).toContain('Edit');
     expect(sheet?.textContent).toContain('Rewind conversation only');
     expect(sheet?.textContent).toContain('Rewind conversation and files');
     const copy = [...(sheet?.querySelectorAll('button') ?? [])].find((button) => button.textContent?.trim() === 'Copy message');

@@ -2,28 +2,23 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { canaryBuildConfig } from './canary-build-config.mjs';
 import { resolveTargetArchitecture } from './target-architecture.mjs';
 
 const env = { ...process.env };
 const builderArgs = process.argv.slice(2);
 
-const canary = env.LING_DESKTOP_CHANNEL === 'canary';
 const repository = env.GITHUB_ACTIONS === 'true' && env.GITHUB_REPOSITORY;
-if (canary || repository) {
+if (repository) {
   const packageDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-  const releaseConfig = JSON.parse(fs.readFileSync(path.join(packageDir, 'package.json'), 'utf8')).build;
-  const config = canary ? canaryBuildConfig(releaseConfig) : releaseConfig;
-  if (repository) {
-    if (!/^[\w.-]+\/[\w.-]+$/.test(repository)) throw new Error('Invalid GITHUB_REPOSITORY');
-    const [owner, repo] = repository.split('/');
-    if (process.platform === 'darwin') {
-      config.mac.identity = '-';
-      config.mac.notarize = false;
-    }
-    config.publish = { provider: 'github', owner, repo };
-    config.extraMetadata = { ...config.extraMetadata, homepage: 'https://github.com/' + repository };
+  const config = JSON.parse(fs.readFileSync(path.join(packageDir, 'package.json'), 'utf8')).build;
+  if (!/^[\w.-]+\/[\w.-]+$/.test(repository)) throw new Error('Invalid GITHUB_REPOSITORY');
+  const [owner, repo] = repository.split('/');
+  if (process.platform === 'darwin') {
+    config.mac.identity = '-';
+    config.mac.notarize = false;
   }
+  config.publish = { provider: 'github', owner, repo };
+  config.extraMetadata = { ...config.extraMetadata, homepage: 'https://github.com/' + repository };
   const configPath = path.join(packageDir, '.cache', 'desktop-builder-config.json');
   fs.mkdirSync(path.dirname(configPath), { recursive: true });
   fs.writeFileSync(configPath, JSON.stringify(config, null, 2) + '\n');
