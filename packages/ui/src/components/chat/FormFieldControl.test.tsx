@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, test } from 'bun:test';
 import { Window } from 'happy-dom';
+import { compile } from 'tailwindcss';
 
 const browser = new Window();
 Object.assign(globalThis, {
@@ -82,16 +83,20 @@ async function mountField(custom: boolean) {
 
 describe('question options', () => {
     async function mountChoice(field: AnswerableField) {
-        function Form() {
+        function Form({ responding }: { responding: boolean }) {
             const [values, setValues] = React.useState(() => initialFormValues([field]));
             const answer = fieldAnswer(field, values);
             return <I18nProvider><FormFieldControl
-                field={field} values={values} missing={[]} showErrors={false} isResponding={false}
+                field={field} values={values} missing={[]} showErrors={false} isResponding={responding}
                 updateValue={(key, patch) => setValues((previous) => ({ ...previous, [key]: { ...valueOf(previous, key), ...patch } }))}
                 onTextKeyDown={() => {}}
             /><output>{answer === undefined ? 'none' : JSON.stringify(answer)}</output></I18nProvider>;
         }
-        await act(() => root.render(<Form />));
+        const render = async (responding: boolean) => {
+            await act(() => root.render(<Form responding={responding} />));
+        };
+        await render(false);
+        return render;
     }
     const row = (label: string) => [...container.querySelectorAll('button')].find((button) => button.textContent === label);
     const answer = () => container.querySelector('output')?.textContent;
@@ -120,15 +125,31 @@ describe('question options', () => {
         expect(answer()).toBe('"neither"');
     });
 
-    test('a boolean answer has one toggle for both its mark and label', async () => {
-        await mountChoice({ key: 'enabled', type: 'boolean', title: 'Enabled' });
+    test('a boolean answer dims and locks its single toggle only while submitting', async () => {
+        const render = await mountChoice({ key: 'enabled', type: 'boolean', title: 'Enabled' });
         const toggle = container.querySelector('button');
-        expect(toggle?.getAttribute('aria-pressed')).toBe('false');
-        expect(toggle?.querySelectorAll('button, [role="checkbox"]')).toHaveLength(0);
-        await act(() => toggle?.querySelector<HTMLElement>('span[aria-hidden="true"]')?.click());
+        if (!toggle) throw new Error('Boolean answer missing');
+        expect(toggle.getAttribute('aria-pressed')).toBe('false');
+        expect(toggle.querySelectorAll('button, [role="checkbox"]')).toHaveLength(0);
+        await act(() => toggle.querySelector<HTMLElement>('span[aria-hidden="true"]')?.click());
         expect(answer()).toBe('true');
-        await act(() => toggle?.click());
-        expect(answer()).toBe('false');
+        const utilities = await compile('@tailwind utilities;');
+        const sheet = document.createElement('style');
+        document.head.append(sheet);
+        try {
+            for (const responding of [true, false]) {
+                await render(responding);
+                sheet.textContent = utilities.build([...toggle.classList]);
+                const opacity = window.getComputedStyle(toggle).opacity || '1';
+                expect(parseFloat(opacity) / (opacity.endsWith('%') ? 100 : 1)).toBe(responding ? 0.6 : 1);
+                expect(toggle.disabled).toBe(responding);
+                expect(toggle.getAttribute('aria-pressed')).toBe('true');
+                await act(() => toggle.click());
+                expect(answer()).toBe(responding ? 'true' : 'false');
+            }
+        } finally {
+            sheet.remove();
+        }
     });
 
     test('a multiple choice still toggles each option', async () => {

@@ -135,7 +135,10 @@ return (
                     aria-pressed={value.boolean}
                     onClick={() => updateValue(field.key, { boolean: !value.boolean })}
                     disabled={isResponding}
-                    className="flex items-center gap-2 rounded px-1 py-1 hover:bg-interactive-hover/30 transition-colors"
+                    className={cn(
+                        'flex items-center gap-2 rounded px-1 py-1 transition-colors',
+                        isResponding ? 'opacity-60 *:pointer-events-none' : 'hover:bg-interactive-hover/30',
+                    )}
                 >
                     <CheckboxMark checked={value.boolean} />
                     <span className="typography-meta text-foreground/80">{t('chat.formCard.yes')}</span>
