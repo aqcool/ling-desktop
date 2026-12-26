@@ -1106,13 +1106,16 @@ bytes, not the picked file: the Android app deletes the camera's file once the
 picker releases it (`lib/nativeCameraCaptures.ts`, after the copy or after a
 dropped photo).
 
-### Attachments are chips in the text
+### Attachments and image previews
 
 Every file the composer holds is a chip in the text, however
 it came: paste, drop, the attach menu and VS Code's picker
 (`attachFilesWithCitation`), VS Code's open-file suggestion and its editor and
 explorer commands (an effect writes the chip of each new VS Code file at the
-caret). There are no thumbnails above the input.
+caret). The full composer shows local image thumbnails above the text.
+Each image gets a number in first-citation order. The thumbnail and every
+inline chip for that image show the same number. The preview gallery follows
+that order, even after an edit. Pending and unavailable files keep their names.
 
 - The draft's files are a pool; a send, a queued message and a parallel
   launch take the ones their text cites (`attachmentsCitedIn`, `[name]` or the
@@ -1147,6 +1150,7 @@ caret). There are no thumbnails above the input.
   do not fit. A visible prose chip that opens a non-image file replaces its
   tile. Images keep their thumbnails, and a citation clipped by collapse
   leaves the file reachable from its tile.
+
 An Android image paste arrives from the input method rather than from a paste event, because
 a WebView declares no content types on its `EditorInfo` and the IME refuses the paste before
 the page can hear about it. The Capacitor Android shell declares image content on the editor
@@ -1267,6 +1271,13 @@ A choice for files picked from a phone's collapsed pill expands the composer,
 where the choice shows, and holds the mobile shell expanded until it is
 answered, so a tap outside the editor cannot hide it behind the pill. A path-only drop (a Files panel row, a VS Code
 explorer URI) still becomes an `@` mention and never reaches the setting.
+
+### Why image numbers stay out of draft text
+
+The editor displays numbers over the original filename citations. Moving a
+citation can renumber several images without editing the prompt. Removing a
+thumbnail deletes all its citations in one undo step and keeps the file in
+the draft pool for undo.
 
 ### Why saved images and documents are written at Send and not when they land
 

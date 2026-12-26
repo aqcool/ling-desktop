@@ -148,9 +148,10 @@ function referenceChips(text: string, context: ComposerLanguageContext, typingEn
     if (citedNames.length > 0 && text.includes('[')) {
         for (const range of findAttachmentCitationRanges(text, citedNames)) {
             const filename = text.slice(range.start + 1, range.end - 1).trim();
+            const index = context.imageIndexes?.get(filename.toLowerCase());
             chips.push({
                 ...range,
-                widget: new ReferenceChipWidget(filename, filename, getFileTypeIconHref(filename, { themeVariant }), { openTarget: `attachment:${filename}` }),
+                widget: new ReferenceChipWidget(index ? `[${index}]` : filename, filename, getFileTypeIconHref(filename, { themeVariant }), { openTarget: `attachment:${filename}` }),
             });
         }
     }

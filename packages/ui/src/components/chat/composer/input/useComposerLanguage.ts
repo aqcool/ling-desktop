@@ -8,6 +8,7 @@ import type { useComposerDraftText } from './useComposerDraftText';
 import type { useComposerColumn } from './useComposerColumn';
 import type { useComposerAttachmentWork } from './useComposerAttachmentWork';
 import React from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { selectSnippetsForDirectory, useSnippetsStore } from '@/stores/useSnippetsStore';
 import { getChatDraftIdentityKey } from '@/lib/chatDraftPersistence';
 import { toast } from '@/components/ui';
@@ -33,7 +34,8 @@ import { useComposerConfigDirectory } from '@/hooks/useComposerConfigDirectory';
 import { readDraftAttachmentNames, rememberDraftAttachmentNames } from '@/lib/draftAttachmentNames';
 import { dismissMention } from '../../composer/language/mentions';
 import { type ComposerChipTarget, type ComposerLanguageContext } from '../../composer/language/tokenize';
-import { useComposerTextEffect } from '../../composer/state/composerText';
+import { useComposerTextEffect, useComposerTextValue } from '../../composer/state/composerText';
+import { citedImages } from '../attachments/imagePreviews';
 import { useStableHandler } from './useStableHandler';
 
 const EMPTY_COMPOSER_SKILLS: [] = [];
@@ -209,6 +211,13 @@ export function useComposerLanguage({
     const attachmentFilenames = React.useMemo(
         () => attachedFiles.map((file) => file.filename),
         [attachedFiles],
+    );
+    const images = useComposerTextValue(composerText, useShallow((text: string) =>
+        inputMode === 'shell' ? [] : citedImages(text, attachedFiles),
+    ));
+    const imageIndexes = React.useMemo(
+        () => new Map(images.map((file, index) => [file.filename.trim().toLowerCase(), index + 1])),
+        [images],
     );
 
     const chatDraftIdentityKey = chatDraftIdentity ? getChatDraftIdentityKey(chatDraftIdentity) : null;
@@ -415,6 +424,7 @@ export function useComposerLanguage({
         knownSlashNames: knownSlashNamesWithGuests,
         knownSnippetTriggers,
         attachmentFilenames,
+        imageIndexes,
         pendingAttachmentFilenames: pendingPastedAttachmentFilenamesRef.current,
         missingAttachments: missingAttachmentNames.length > 0
             ? { names: missingAttachmentNames, title: t('chat.chatInput.attachment.unavailable') }
@@ -424,13 +434,13 @@ export function useComposerLanguage({
         sessionLinkChips,
         sessionLinkOrigins,
         referenceLinkChips,
-    }), [attachmentFilenames, confirmedMentionsRevision, currentTheme.metadata.variant, inputMode, knownAgentNames, knownSkillNames, knownSlashNamesWithGuests, knownSnippetTriggers, mentionDismissal, missingAttachmentNames, openChip, referenceLinkChips, sessionLinkChips, sessionLinkOrigins, t, confirmedMentionsRef, pendingPastedAttachmentFilenamesRef]);
+    }), [attachmentFilenames, imageIndexes, confirmedMentionsRevision, currentTheme.metadata.variant, inputMode, knownAgentNames, knownSkillNames, knownSlashNamesWithGuests, knownSnippetTriggers, mentionDismissal, missingAttachmentNames, openChip, referenceLinkChips, sessionLinkChips, sessionLinkOrigins, t, confirmedMentionsRef, pendingPastedAttachmentFilenamesRef]);
 
     return {
         knownAgentNamesRef, setConfirmedMentionsRevision, guestCommands, readSessionMentionsBeforeSend,
         linkedReferences, availableSkills, referenceLinksIn, sessionMentionsIn, rememberSessionMentions,
         referencePickerDirectory, referenceScope, chatDraftIdentityKeyRef, pastedSessionIds, linkPastedSessionId,
         setOpenSharedPageKey, sessionLinkOrigins, resolveSessionLinks, readPastedReferenceLinks,
-        openSharedPageKey, chipOpenRef, chatDraftIdentityKey, attachmentFilenames, languageContext,
+        openSharedPageKey, chipOpenRef, chatDraftIdentityKey, attachmentFilenames, images, languageContext,
     };
 }

@@ -44,7 +44,7 @@ type Dependencies = {
     editorState: Pick<ReturnType<typeof useComposerEditorState>, 'composerRef'>;
     draftText: Pick<ReturnType<typeof useComposerDraftText>, 'composerText'>;
     column: Pick<ReturnType<typeof useComposerColumn>, 'columnPinned'>;
-    language: Pick<ReturnType<typeof useComposerLanguage>, 'openSharedPageKey' | 'linkedReferences' | 'chipOpenRef' | 'setOpenSharedPageKey' | 'chatDraftIdentityKey'>;
+    language: Pick<ReturnType<typeof useComposerLanguage>, 'openSharedPageKey' | 'linkedReferences' | 'chipOpenRef' | 'setOpenSharedPageKey' | 'chatDraftIdentityKey' | 'images'>;
     attachmentPreview: Pick<ReturnType<typeof useComposerAttachmentPreview>, 'handleShowAttachmentPreview'>;
     mentionAttachments: Pick<ReturnType<typeof useComposerMentionAttachments>, 'sanitizeAttachmentsForSend'>;
     fileIntake: Pick<ReturnType<typeof useComposerFileIntake>, 'insertCitationAtSelection'>;
@@ -174,7 +174,10 @@ export function useComposerReferenceActions({
             openAttachmentTarget({ kind: 'file', path: target.path });
             return;
         }
-        const files = sanitizeAttachmentsForSend(attachedFiles).map((file) => ({ filename: file.filename, mime: file.mimeType, url: file.dataUrl }));
+        const attachments = findAttachmentPart(target.filename, language.images)
+            ? language.images
+            : sanitizeAttachmentsForSend(attachedFiles);
+        const files = attachments.map((file) => ({ filename: file.filename, mime: file.mimeType, url: file.dataUrl }));
         const opened = resolveAttachmentOpenTarget(findAttachmentPart(target.filename, files), files);
         if (opened) openAttachmentTarget(opened);
     };

@@ -60,7 +60,7 @@ function Probe() {
     draftText: { composerText },
     column: { columnPinned: true },
     language: {
-      openSharedPageKey: null, linkedReferences: [reference], chipOpenRef, setOpenSharedPageKey: noop, chatDraftIdentityKey: 'draft',
+      openSharedPageKey: null, linkedReferences: [reference], chipOpenRef, setOpenSharedPageKey: noop, chatDraftIdentityKey: 'draft', images: [],
     },
     attachmentPreview: { handleShowAttachmentPreview: noop },
     mentionAttachments: { sanitizeAttachmentsForSend: (files) => [...(files ?? [])] },

@@ -231,6 +231,13 @@ describe('composerLanguage — attachment citations', () => {
         pending.add('image-1.png');
         const next = base.update({ changes: { from: 0, insert: '[image-1.png] ' } }).state;
         expect(citationChips(next)).toEqual([['[image-1.png]', 'image-1.png']]);
+
+        const ready = next.update({ effects: setLanguageContext.of(context({
+            attachmentFilenames: ['image-1.png'],
+            imageIndexes: new Map([['image-1.png', 1]]),
+        })) }).state;
+        expect(citationChips(ready)).toEqual([['[image-1.png]', '[1]']]);
+        expect(ready.doc.toString()).toBe('[image-1.png] ');
     });
 
     test('draws a mentioned session or message link as a chip once resolved; others stay text', () => {
