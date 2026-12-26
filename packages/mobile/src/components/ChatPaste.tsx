@@ -1,6 +1,6 @@
 'use dom';
 import type { DOMProps } from 'expo/dom';
-import { useEffect } from 'react';
+import { useEffect, useEffectEvent } from 'react';
 import { richTextFromClipboard } from '../../../ui/src/components/chat/composer/richTextPaste';
 
 export default function ChatPaste({
@@ -13,6 +13,7 @@ export default function ChatPaste({
   plain: string;
   accept: (text: string) => Promise<void>;
 }) {
+  const deliver = useEffectEvent(accept);
   useEffect(() => {
     const markdown = richTextFromClipboard(
       {
@@ -21,7 +22,7 @@ export default function ChatPaste({
       },
       { isReferenceLink: (url) => url.startsWith('ling://session/') }
     );
-    void accept(markdown ?? plain);
+    void deliver(markdown ?? plain);
   }, [html, plain]);
   return null;
 }

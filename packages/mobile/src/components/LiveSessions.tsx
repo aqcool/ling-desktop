@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useEffectEvent, useState, useRef } from 'react';
 import { ActivityIndicator, Alert, AppState, Linking, Pressable, Text, View } from 'react-native';
 import type { NativeSpace } from '../../../ui/src/lib/locations/native-space';
 import type { HostSession } from '../../../ui/src/lib/opencode/native-host';
@@ -104,8 +104,9 @@ export function LiveSessions(props: Props) {
       );
       setNext(page.next);
     });
+  const loadFirstPage = useEffectEvent(() => load());
   useEffect(() => {
-    void load();
+    void loadFirstPage();
     return () => {
       action.current?.abort();
       action.current = null;

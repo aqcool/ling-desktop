@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 import { AppState, Text, View } from 'react-native';
 import type { HostSession, NativeHost } from '../../../ui/src/lib/opencode/native-host';
 import { useI18n } from '@/lib/i18n';
@@ -171,6 +171,7 @@ export function TeamOverview(props: Props) {
   const [failed, fail] = useState(false);
   const [revision, reload] = useState(0);
   const { run, busy, error } = useChange();
+  const readOverview = useEffectEvent((signal: AbortSignal) => api.leadOverview(item, signal, code));
   useEffect(() => {
     if (busy) return;
     const controller = new AbortController();
@@ -180,7 +181,7 @@ export function TeamOverview(props: Props) {
       if (reading || AppState.currentState !== 'active') return;
       reading = true;
       try {
-        const result = await api.leadOverview(item, signal, code);
+        const result = await readOverview(signal);
         if (!signal.aborted) {
           set(result);
           fail(false);

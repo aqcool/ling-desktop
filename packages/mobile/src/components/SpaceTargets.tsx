@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Text, View } from 'react-native';
 import type { NativeSpace } from '../../../ui/src/lib/locations/native-space';
 import type { HostSession } from '../../../ui/src/lib/opencode/native-host';
@@ -210,8 +210,9 @@ export function SpaceTargets(props: Props) {
 }
 
 function RefreshSpaces({ reload }: { reload: () => void }) {
+  const refresh = useEffectEvent(reload);
   useEffect(() => {
-    const timer = setTimeout(reload, 4000);
+    const timer = setTimeout(refresh, 4000);
     return () => clearTimeout(timer);
   }, []);
   return null;

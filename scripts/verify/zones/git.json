@@ -8,7 +8,7 @@
       "name": "Staging and reverting files",
       "sources": ["packages/ui/src/components/views/GitView.tsx", "packages/ui/src/components/views/git/UnifiedWorkingChangesBody.tsx", "packages/ui/src/components/views/git/useUnifiedGitPanel.ts", "packages/ui/src/components/views/git/ChangesPanel.tsx", "packages/ui/src/components/views/git/ChangesTreeRows.tsx", "packages/ui/src/components/views/git/ChangedPathLabel.tsx", "packages/ui/src/components/views/git/GitEmptyState.tsx", "packages/ui/src/components/views/git/changeStatus.ts", "packages/ui/src/components/views/git/changesTree.ts", "packages/ui/src/components/views/git/gitIndexMutationQueue.ts", "packages/ui/src/components/views/git/useGitPanelRepositories.ts", "packages/ui/src/components/views/git/useRepositoryChangeGroups.ts", "packages/ui/src/components/views/git/useWorkingChangeActions.ts", "packages/ui/src/components/views/git/workingChangeGroups.ts", "packages/ui/src/components/views/git/workingEntry.ts", "packages/ui/src/components/views/git/useCommitBox.ts", "packages/ui/src/hooks/useProjectRepositories.ts", "packages/ui/src/lib/projectRepositories.ts"],
       "what": "Files move between Changes and Staged, individually, by folder or together; reverting asks first and restores the files on disk.",
-      "reach": "Git on the right rail: narrow, the file accordions and their stage or revert buttons; expanded wide, the sidebar tree.",
+      "reach": "Open Git in the right sidebar. Use file accordions to stage or revert, then expand the panel for the tree.",
       "proof": "The opposite stage action appears, a file's header opens its diff, and confirmed reverts restore tracked files and remove new files.",
       "scenarios": [
         {
@@ -31,6 +31,7 @@
             {"do": "click", "on": "git.action", "label": "Stage all changes in net/deep"},
             {"do": "see", "on": "git.action", "label": "Generate commit message", "disabled": false},
             {"do": "reload"},
+            {"do": "click", "on": "git.action", "label": "Expand panel"},
             {"do": "hover", "on": "git.treeRow", "text": "first.txt"},
             {"do": "see", "on": "git.action", "label": "Unstage net/deep/first.txt"},
             {"do": "hover", "on": "git.treeRow", "text": "second.txt"},

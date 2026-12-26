@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { uuid } from 'expo';
 import type { FileEditorContribution } from '@ling/sdk';
@@ -62,12 +62,12 @@ function FileView({ api, session, path, back, close, readOnly = false }: Props) 
     setDirty(value);
   }
 
-  function makeDocument(file: NativeEditorFile): EditorFrameDocument {
+  const makeDocument = useCallback((file: NativeEditorFile): EditorFrameDocument => {
     const common = { path: directory.replace(/[\\/]$/, '') + '/' + path, name, readOnly };
     return file.kind === 'text'
       ? { ...common, encoding: 'text', content: prepareFileEditorContent(file.content).content }
       : { ...common, encoding: 'binary', base64: bridgeBytes(file.bytes) };
-  }
+  }, [directory, path, name, readOnly]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -107,7 +107,7 @@ function FileView({ api, session, path, back, close, readOnly = false }: Props) 
     return () => {
       controller.abort();
     };
-  }, [api, directory, path, readOnly, revision]);
+  }, [api, directory, path, makeDocument, revision]);
 
   function finish(save: boolean) {
     const work = pending.current;

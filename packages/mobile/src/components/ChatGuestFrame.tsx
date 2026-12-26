@@ -56,16 +56,17 @@ export default function ChatGuestFrame(props: Props) {
   const frame = useRef<HTMLIFrameElement>(null);
   const fileChannel = useRef<GuestFileChannel | null>(null);
   const latest = useRef(props);
+  latest.current = props;
   const session = props.context.session;
   useEffect(() => {
     frame.current?.contentWindow?.postMessage(
-      { ...envelope, type: 'session', payload: { session } } satisfies HostMessage,
+      { ...envelope, type: 'session', payload: { session: latest.current.context.session } } satisfies HostMessage,
       '*'
     );
   }, [session?.id, session?.busy, session?.title, session?.model, session?.agent]);
-  latest.current = props;
   useEffect(() => {
-    if (props.event) frame.current?.contentWindow?.postMessage(props.event.message, '*');
+    const { event } = latest.current;
+    if (event) frame.current?.contentWindow?.postMessage(event.message, '*');
   }, [props.event?.seq]);
   useEffect(() => {
     const requestId = props.fileEditor?.saveRequest;
@@ -94,6 +95,7 @@ export default function ChatGuestFrame(props: Props) {
   const [height, resize] = useState(props.context.surface === 'block' ? 240 : 420);
   useEffect(() => {
     const child = frame.current;
+    const { request } = latest.current;
     if (!child) return;
     const controller = new AbortController(),
       signal = controller.signal;
@@ -278,7 +280,7 @@ export default function ChatGuestFrame(props: Props) {
             return;
           }
         }
-        if (props.request) send(props.request);
+        if (request) send(request);
         else clearTimeout(timer);
         return;
       }
@@ -290,8 +292,7 @@ export default function ChatGuestFrame(props: Props) {
       if (!('id' in message)) return;
       const id = message.id;
       if (message.type === 'action-result' || message.type === 'resolve-result') {
-        if (done || !props.request || id !== props.request.id || message.type !== props.request.type + '-result')
-          return;
+        if (done || !request || id !== request.id || message.type !== request.type + '-result') return;
         done = true;
         clearTimeout(timer);
         try {
@@ -431,7 +432,7 @@ export default function ChatGuestFrame(props: Props) {
       window.removeEventListener('message', receive);
       child.onload = null;
     };
-  }, [props.guestId, props.entry, props.request?.id]);
+  }, [props.guestId, props.entry, props.request?.type, props.request?.id]);
   return (
     <>
       {stopListening && (

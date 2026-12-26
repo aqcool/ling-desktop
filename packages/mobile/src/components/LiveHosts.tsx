@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ActivityIndicator, Keyboard, View, Alert } from 'react-native';
 import { startPhone, type Connection } from '@/lib/hosts';
@@ -58,17 +58,18 @@ function Hosts({ reading }: { reading: ReturnType<typeof useReading> }) {
     if (host.workspace) reading.patch({ phoneDefaults: next });
     if (!session.id) setSelected({ host, session: { ...session, ...change } });
   };
+  const phoneReady = useEffectEvent((host: Connection) => {
+    const { phoneDefaults } = reading.value;
+    if (host.workspace && phoneDefaults) host.defaults.set(host.workspace, phoneDefaults);
+    setPhone({ host });
+  });
   useEffect(() => {
     if (phone || remote) return;
     let current = true;
     setFailed(false);
     void startPhone().then(
       (host) => {
-        if (current) {
-          if (host.workspace && reading.value.phoneDefaults)
-            host.defaults.set(host.workspace, reading.value.phoneDefaults);
-          setPhone({ host });
-        }
+        if (current) phoneReady(host);
       },
       () => {
         if (current) setFailed(true);
@@ -95,7 +96,7 @@ function Hosts({ reading }: { reading: ReturnType<typeof useReading> }) {
       if (!control.signal.aborted) setFailed(true);
     });
     return () => control.abort();
-  }, [host, session, remote, retry]);
+  }, [host, session, remote, retry, setSelected]);
   const select = (item: HostSession) => {
     if (!host) return;
     setSelected({ host, session: item });
@@ -104,6 +105,11 @@ function Hosts({ reading }: { reading: ReturnType<typeof useReading> }) {
     refresh((n) => n + 1);
     close();
   };
+  const finishJump = useEffectEvent((item?: HostSession) => {
+    if (item) select(item);
+    router.setParams({ jump: undefined, message: undefined });
+    if (!item) Alert.alert(t('loadFailed'));
+  });
   useEffect(() => {
     if (!host) return;
     const controller = new AbortController();
@@ -112,13 +118,10 @@ function Hosts({ reading }: { reading: ReturnType<typeof useReading> }) {
       (item) => {
         if (controller.signal.aborted) return;
         if (typeof message === 'string' && /^[a-zA-Z0-9_-]{1,128}$/.test(message)) host.targets.set(item.id, message);
-        select(item);
-        router.setParams({ jump: undefined, message: undefined });
+        finishJump(item);
       },
       () => {
-        if (controller.signal.aborted) return;
-        router.setParams({ jump: undefined, message: undefined });
-        Alert.alert(t('loadFailed'));
+        if (!controller.signal.aborted) finishJump();
       }
     );
     return () => controller.abort();

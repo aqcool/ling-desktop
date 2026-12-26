@@ -138,7 +138,7 @@ Ghostty's built-in default is steady, while the xterm.js renderer this replaced 
 
 ### Why the PTY trampoline is registered with grow-then-set and not `grow(1, fn)`
 
-WebKit stores a grow init value with broken type information, and every later `call_indirect` through that entry traps with a signature mismatch. Growing the table and then calling `table.set` canonicalizes the entry. The trampoline is a second module because the pinned ABI exposes no way to pass a JavaScript callback; embedding its 121 bytes avoids a second network fetch and the CSP question a `data:` URL raises.
+WebKit stores a grow init value with broken type information, and every later `call_indirect` through that entry traps with a signature mismatch. Growing the table and then calling `table.set` canonicalizes the entry. The trampoline is a second module because the pinned ABI exposes no way to pass a JavaScript callback; embedding the compiled module avoids a second network fetch and the CSP question a `data:` URL raises.
 
 ## Updating libghostty-vt
 

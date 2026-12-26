@@ -75,7 +75,7 @@
       "id": "hidden-panel",
       "name": "A hidden Workflows panel stops rendering",
       "what": "The Workflows panel's content leaves the page once the panel is closed or another surface takes its place, so nothing of it renders while runs keep working.",
-      "reach": "The Workflows button on the right rail of a project's session; clicking it again closes the panel, and the Git button opens another surface in its place.",
+      "reach": "Choose Workflows from More in the right sidebar. Close the sidebar or open Git in a new tab.",
       "proof": "The panel's Turn on workflows button shows while it is open, and once the panel closes or Git replaces it nothing of the panel is left in the page, hidden or not.",
       "scenarios": [
         {

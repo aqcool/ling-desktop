@@ -1,7 +1,7 @@
 import { GuestStatus } from './GuestStatus';
 import { GuestActions, GuestView } from './ChatGuests';
 import { GuestScope } from '@/lib/chatGuests';
-import { useState, useEffect, useContext } from 'react';
+import { useState, useEffect, useEffectEvent, useContext } from 'react';
 import { Alert, View, Text } from 'react-native';
 import { LeadDigest, Report } from './LeadDigest';
 import { turnTasks, type HostSession, type HostSnapshot } from '../../../ui/src/lib/opencode/native-host';
@@ -770,6 +770,19 @@ export function LiveWork({
   const [failed, fail] = useState(false);
   const [revision, reload] = useState(0);
   const refresh = () => reload((n) => n + 1);
+  const loadWork = useEffectEvent((signal: AbortSignal) =>
+    Promise.allSettled([
+      api.reviews(current, signal),
+      host.workspace ? [] : api.watches(current, signal),
+      api.workflows(current, signal),
+    ])
+  );
+  const syncPending = useEffectEvent((workflows: WorkflowRun[]) => {
+    if (!refreshPending) return;
+    const next = workflows.flatMap((row) => openWorkflowQuestions(row).map((q) => workflowQuestionPageId(row, q.key)));
+    const known = data.waiting.filter((row) => row.id.startsWith('workflow:'));
+    if (known.length !== next.length || known.some((row) => !next.includes(row.id))) refreshPending();
+  });
   const scope = data.waiting.map((w) => w.id).join(',');
   const workflowCall =
     host.workspace &&
@@ -786,20 +799,10 @@ export function LiveWork({
     const { signal } = controller;
     let timer: ReturnType<typeof setTimeout> | undefined;
     async function read() {
-      const [reviews, watches, workflows] = await Promise.allSettled([
-        api.reviews(current, signal),
-        host.workspace ? [] : api.watches(current, signal),
-        api.workflows(current, signal),
-      ]);
+      const [reviews, watches, workflows] = await loadWork(signal);
       if (signal.aborted) return;
       fail([reviews, watches, workflows].some((r) => r.status === 'rejected'));
-      if (host.workspace && workflows.status === 'fulfilled' && refreshPending) {
-        const next = workflows.value.flatMap((row) =>
-          openWorkflowQuestions(row).map((q) => workflowQuestionPageId(row, q.key))
-        );
-        const known = data.waiting.filter((row) => row.id.startsWith('workflow:'));
-        if (known.length !== next.length || known.some((row) => !next.includes(row.id))) refreshPending();
-      }
+      if (host.workspace && workflows.status === 'fulfilled') syncPending(workflows.value);
       update((old) => ({
         reviews: reviews.status === 'fulfilled' ? reviews.value : old.reviews,
         watches: watches.status === 'fulfilled' ? watches.value : old.watches,
@@ -819,16 +822,8 @@ export function LiveWork({
       clearTimeout(timer);
     };
   }, [
-    api,
-    current.id,
-    current.directory,
-    current.links?.reviewSessionID,
-    data.active,
-    scope,
-    revision,
-    waiting,
-    workflowCall,
-    host.workspace,
+    api, current.id, current.directory, current.links?.reviewSessionID,
+    data.active, scope, revision, waiting, workflowCall, host.workspace,
   ]);
   const workflows = rows.workflows.filter((r) => ['running', 'waiting', 'awaiting-approval'].includes(r.state));
   const selected =

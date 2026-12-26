@@ -1,7 +1,7 @@
 // Callback trampoline for libghostty-vt's write-PTY option.
 //
 // libghostty-vt calls the PTY writer through its indirect function table, so
-// the JavaScript host cannot pass a closure directly. This 112-byte module
+// the JavaScript host cannot pass a closure directly. This small module
 // exports one function whose only job is to forward the call to an import the
 // host implements. `build-libghostty-wasm.sh` compiles it and prints the bytes
 // that `runtime.ts` embeds, so the browser never fetches it separately.

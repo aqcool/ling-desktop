@@ -1,18 +1,9 @@
 import { locateChatQuote } from '../../../ui/src/lib/chatQuoteText';
 import { searchText } from '@/lib/chatSearch';
 import { FlashList, type FlashListRef } from '@shopify/flash-list';
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import {
-  ActivityIndicator,
-  Alert,
-  AppState,
-  Keyboard,
-  Modal,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
+  ActivityIndicator, Alert, AppState, Keyboard, Modal, Pressable, ScrollView, StyleSheet, Text, View,
 } from 'react-native';
 import { isLocationNotFoundError } from '../../../ui/src/lib/opencode/location-errors';
 import { AttachmentPathSaveError } from '../../../ui/src/lib/opencode/native-host';
@@ -129,7 +120,7 @@ function useConversation({ host, session }: Props) {
       subscription.remove();
       action.current?.abort();
     };
-  }, []);
+  }, [drafts]);
   useEffect(() => {
     setReady(false);
     if (!foreground) return;
@@ -353,7 +344,7 @@ export function LiveConversation(props: Props) {
   const { host, name, session, reading, back, menu, select, onPending } = props;
   const state = useConversation(props);
   const { draft, edit, attach, attachments, replace, data, ready, busy, run } = state;
-  const { t } = useI18n();
+  const { t, code } = useI18n();
   const [side, showSide] = useState<HostSession>();
   const [cursor, moveCursor] = useState(draft.length);
   const [historyQuery, searchHistory] = useState('');
@@ -362,16 +353,17 @@ export function LiveConversation(props: Props) {
   const [target, jump] = useState(() => host.targets.get(session.id));
   const current = data?.current ?? session;
   const extensions = useChatGuests(host.api, current.directory, !host.space);
+  const { guests, open: openGuest } = extensions;
   const guestTargetKey = JSON.stringify([current.directory, current.id]);
   const guestTarget = host.guestTargets.get(guestTargetKey);
   useEffect(() => {
     if (!guestTarget) return;
-    const guest = extensions.guests.find(({ id }) => id === guestTarget);
+    const guest = guests.find(({ id }) => id === guestTarget);
     if (!guest?.entry) return;
     host.guestTargets.delete(guestTargetKey);
-    extensions.open({ guest, entry: guest.entry });
-  }, [host, guestTarget, guestTargetKey, extensions.guests, extensions.open]);
-  const blocks = useMemo(() => blocksOf(extensions.guests), [extensions.guests]);
+    openGuest({ guest, entry: guest.entry });
+  }, [host, guestTarget, guestTargetKey, guests, openGuest]);
+  const blocks = useMemo(() => blocksOf(guests), [guests]);
   const pending = ready && data ? data.requests.length + data.forms.length + data.waiting.length : 0;
   const storageFailed = useSyncExternalStore(host.subscribeStorage, host.storageFailed);
   const blocked = useSyncExternalStore(host.api.subscribeTrust, () => host.api.trustRequired(current.directory));
@@ -388,7 +380,6 @@ export function LiveConversation(props: Props) {
   const [editor, setEditor] = useState('');
   const [voice, voiceMode] = useState<'listen' | 'wait' | 'read'>();
   const [spokenPrompt, rememberPrompt] = useState<string>();
-  const { code } = useI18n();
   const leaveVoice = () => {
     voiceMode(undefined);
     rememberPrompt(undefined);
@@ -469,6 +460,9 @@ export function LiveConversation(props: Props) {
     draft,
     blocked,
     current.readOnly,
+    current.revert,
+    code,
+    reading,
   ]);
   useEffect(() => {
     if (voice !== 'read') return;
@@ -1554,7 +1548,7 @@ function HostTranscript({
   reading: Reading;
   saveReading: (change: Partial<Reading>) => void;
 }) {
-  const { t } = useI18n();
+  const { t, code } = useI18n();
   const c = usePalette();
   const { data, ready, busy, failed, streams, offline, retry, older, run } = state;
   const running = ready && data?.active;
@@ -1578,7 +1572,6 @@ function HostTranscript({
     return { lines: updates.size ? base.map((line) => updates.get(line) ?? line) : base, remaining };
   }, [data?.lines, streams]);
   const list = useRef<FlashListRef<ChatLine>>(null);
-  const { code } = useI18n();
   const [notice, setNotice] = useState<string>();
   const [speaking, setSpeaking] = useState(false);
   const [navigate, setNavigate] = useState<'search' | 'prompts'>();
@@ -1619,6 +1612,7 @@ function HostTranscript({
     }
   };
   const tail = lines.at(-1);
+  const tailId = tail?.id;
   const idle =
     ready &&
     !busy &&
@@ -1636,31 +1630,32 @@ function HostTranscript({
       : undefined;
   const [verified, setVerified] = useState<string>();
   const confirming = useRef<HostSnapshot | undefined>(undefined);
+  const confirm = useEffectEvent(() => {
+    confirming.current = data;
+    state.refresh();
+  });
   useEffect(() => {
-    if (!unanswered || !tail) {
+    if (!unanswered || !tailId) {
       confirming.current = undefined;
       setVerified(undefined);
       return;
     }
-    const timer = setTimeout(() => {
-      confirming.current = data;
-      state.refresh();
-    }, Math.max(0, 5000 + unanswered - Date.now()) + 50);
+    const timer = setTimeout(confirm, Math.max(0, 5000 + unanswered - Date.now()) + 50);
     return () => clearTimeout(timer);
-  }, [unanswered, tail?.id]);
+  }, [unanswered, tailId]);
   useEffect(() => {
     if (
       unanswered &&
-      tail &&
+      tailId &&
       confirming.current &&
       data &&
       data.current !== confirming.current.current &&
       Date.now() >= unanswered + 5000
     ) {
-      setVerified(tail.id);
+      setVerified(tailId);
       confirming.current = undefined;
     }
-  }, [data, unanswered]);
+  }, [data, unanswered, tailId]);
   const recovery =
     idle && tail && (tail.kind === 'user' || tail.kind === 'assistant')
       ? outcome === 'interrupted'
@@ -1707,10 +1702,7 @@ function HostTranscript({
       setNotice(t('actionFailed'));
     }
   }
-  useEffect(() => {
-    const prior = before.current;
-    before.current = ready ? data : undefined;
-    if (!ready || !data || !prior || data.current.id !== prior.current.id) return;
+  const notify = useEffectEvent((data: HostSnapshot, prior: HostSnapshot) => {
     const request = [...data.requests, ...data.forms, ...data.waiting].some(
       (r) => ![...prior.requests, ...prior.forms, ...prior.waiting].some((old) => old.id === r.id)
     );
@@ -1732,11 +1724,15 @@ function HostTranscript({
       if (reading.notifications && reading.notifyOnCompletion) setNotice(t('notifyOnCompletion'));
       if (!dictating && reading.autoRead && last?.kind === 'assistant' && last.text) void read(last.text);
     }
-  }, [ready, data, reading, code, dictating]);
+  });
+  useEffect(() => {
+    const prior = before.current;
+    before.current = ready ? data : undefined;
+    if (ready && data && prior && data.current.id === prior.current.id) notify(data, prior);
+  }, [ready, data]);
   const saved = useRef(host.positions.get(current.id));
   const nearBottom = useRef(!saved.current);
-  useEffect(() => {
-    if (!ready || !data || !target) return;
+  const reveal = useEffectEvent((target: string, data: HostSnapshot) => {
     const index = lines.findIndex(
       (l) =>
         l.id === target ||
@@ -1762,6 +1758,9 @@ function HostTranscript({
     }
     nearBottom.current = false;
     void list.current?.scrollToIndex({ index, animated: !hits && !reading.quiet });
+  });
+  useEffect(() => {
+    if (ready && data && target) reveal(target, data);
   }, [ready, data, target]);
   const bottom = () => {
     nearBottom.current = true;

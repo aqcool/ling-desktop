@@ -33,15 +33,16 @@ export default function ChatAppFrame(props: Props) {
   useEffect(() => {
     const frame = ref.current;
     if (!frame) return;
-    const app = mcpAppDocument(props.resource, props.view.resourceUri);
+    const { resource, view } = latest.current;
+    const app = mcpAppDocument(resource, view.resourceUri);
     if (!app) {
-      void props.fail();
+      void latest.current.fail();
       return;
     }
     let mounted = true;
     const bridge = createMcpAppBridge({
       document: app,
-      view: props.view,
+      view,
       post: (msg) => {
         if (mounted) frame.contentWindow?.postMessage(msg, '*');
       },
@@ -80,7 +81,7 @@ export default function ChatAppFrame(props: Props) {
       bridge.teardown();
       mounted = false;
     };
-  }, [props.view.resourceUri, props.locale, props.dark]);
+  }, [props.view.server, props.view.resourceUri, props.view.key, props.version, props.locale, props.dark]);
   return (
     <iframe
       title={props.view.server}

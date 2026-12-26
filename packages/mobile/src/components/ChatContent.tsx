@@ -6,7 +6,7 @@ import {
   templateOutputValue,
   resolveGuestToolCard,
 } from '../../../ui/src/lib/guests/tool-cards';
-import { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useContext, useEffect, useEffectEvent, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Alert, Image, ScrollView, Text, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 import ChatMarkup from './ChatMarkup';
@@ -15,12 +15,7 @@ import { toolDetails } from '../../../ui/src/lib/opencode/native-tools';
 import { chatFilePath } from '@/lib/chatLinks';
 import { WorkspaceFileView } from './WorkspaceFileView';
 import {
-  diagramImage,
-  diagram,
-  formula,
-  markdown,
-  pipeTable,
-  type MarkdownNode,
+  diagramImage, diagram, formula, markdown, pipeTable, type MarkdownNode,
 } from '@ling/ui/lib/opencode/native-content';
 import { SecretCard, SharedPage } from './ChatHostTools';
 import Constants from 'expo-constants';
@@ -587,14 +582,17 @@ function Tool({
   const link = useOpenLink();
   const drawing = page?.ask.kind === 'drawing';
   const [loaded, didLoad] = useState(false);
+  const acknowledge = useEffectEvent((id: string, signal: AbortSignal) =>
+    ctx.api.answerPage(ctx.item, id, { drawn: true }, signal).catch(() => {
+      if (!signal.aborted) Alert.alert(t('actionFailed'));
+    })
+  );
   useEffect(() => {
     if (!loaded || !drawing || !callId || ctx.disabled) return;
     const controller = new AbortController();
-    void ctx.api.answerPage(ctx.item, callId, { drawn: true }, controller.signal).catch(() => {
-      if (!controller.signal.aborted) Alert.alert(t('actionFailed'));
-    });
+    void acknowledge(callId, controller.signal);
     return () => controller.abort();
-  }, [ctx.api, ctx.item.id, ctx.disabled, callId, drawing, loaded]);
+  }, [ctx.api, ctx.item.id, ctx.item.directory, ctx.disabled, callId, drawing, loaded]);
   const answer = (declined: boolean) => {
     if (!callId) return;
     void ctx.run((item, signal) =>

@@ -48,16 +48,17 @@ type Props = ReplyContext & {
 };
 export function ReplyCard(props: Props) {
   const { source, meta, page } = props;
+  const callId = page?.callId;
   const { blocks } = useContext(GuestScope);
   const result = useMemo(() => {
     try {
-      return page
-        ? { parsed: parseUiBlock(source, true, false, blocks), block: page.callId }
+      return callId !== undefined
+        ? { parsed: parseUiBlock(source, true, false, blocks), block: callId }
         : replyProgram(source, meta, blocks);
     } catch {
       return null;
     }
-  }, [source, meta, page?.callId, blocks]);
+  }, [source, meta, callId, blocks]);
   const c = usePalette();
   if (result?.parsed.kind !== 'ready')
     return (

@@ -238,12 +238,13 @@ test("taps and long presses follow a target that moved, without moving a mouse f
   }
 })
 
-test("desktop hover controls work without host input devices, and phone emulation stays touch-only", async (t) => {
+test("Chrome uses English and emulates desktop hover and phone touch independently of host preferences", async (t) => {
   try { resolveChrome() } catch { t.skip("Chrome is not installed"); return }
   const browser = await startBrowser({})
   try {
     const page = await browser.newPage()
     try {
+      assert.equal(await page.evaluate("navigator.languages[0]"), "en-US")
       assert.equal(await page.evaluate("matchMedia('(hover: hover)').matches && matchMedia('(pointer: fine)').matches"), true)
       await page.evaluate(`document.body.innerHTML = '<style>.tab{width:200px;height:100px}.close{opacity:0}@media(hover:hover){.tab:hover .close{opacity:1}}</style><div class="tab"><button class="close">Close</button></div>'`)
       await page.hover({ selector: ".tab" }, 5000)

@@ -41,7 +41,7 @@ const resolveTarget = (step, ctx) => {
   const entry = ctx.vocabulary[step.on]
   if (!entry) fail(`"${step.on}" is not in the vocabulary`)
   return {
-    selector: fill(entry.selector, step, ctx.vars),
+    selector: fill(entry.selector, step.on === "panel.surfaceOn" && step.surface === "editor" ? { ...step, surface: "file" } : step, ctx.vars),
     text: step.text ?? entry.text ?? null,
     exact: Boolean(step.exact),
     index: step.index ?? 0,
@@ -121,6 +121,33 @@ const scratchFiles = (files, ctx) => files.map(({ name, content, base64 }) => {
   writeFileSync(file, base64 === undefined ? (Array.isArray(content) ? content.join("\n") : content) : Buffer.from(base64, "base64"))
   return file
 })
+
+const clickTarget = async (step, ctx, allowCover) => {
+  const target = resolveTarget(step, ctx)
+  if (allowCover) target.allowCover = allowCover
+  const point = await ctx.page.click(target, timeoutOf(step), { button: ["right", "long"].includes(step.button) ? step.button : "left", count: step.clicks ?? 1, modifiers: step.mods ?? [], onCovered: step.dismissToasts ? (deadline) => ACTIONS["toast.dismiss"](step, ctx, deadline) : undefined })
+  if (!point) fail(`nothing to click: ${describe(step)} is not visible`)
+  if (!point.hits) fail(`nothing to click: ${describe(step)} stays covered by another element`)
+}
+
+const toggleSurface = async (step, ctx) => {
+  const target = (on) => ({ ...step, on })
+  const visible = async (on) => (await visibleState(ctx, resolveTarget(target(on), ctx))).shown > 0
+  const click = (on) => ACTIONS.click(target(on), ctx)
+  await ACTIONS.see(target("panel.toggle"), ctx)
+  if (await visible("panel.surfaceOn")) return click("panel.toggle")
+  if (await visible("panel.closed")) {
+    await click("panel.toggle")
+    await ACTIONS.see(target("panel.activeTab"), ctx)
+    if (await visible("panel.surfaceOn")) return
+  }
+  if (await visible("panel.newTab")) await click("panel.newTab")
+  if (step.surface === "workflows") {
+    await click("panel.more")
+    return click("panel.workflows")
+  }
+  return clickTarget(step, ctx)
+}
 
 const ACTIONS = {
   async "toast.dismiss"(step, ctx, deadline = Date.now() + timeoutOf(step)) {
@@ -341,11 +368,8 @@ const ACTIONS = {
     if (step.ready !== false) await waitForReady(ctx)
   },
   async click(step, ctx, allowCover) {
-    const target = resolveTarget(step, ctx)
-    if (allowCover) target.allowCover = allowCover
-    const point = await ctx.page.click(target, timeoutOf(step), { button: ["right", "long"].includes(step.button) ? step.button : "left", count: step.clicks ?? 1, modifiers: step.mods ?? [], onCovered: step.dismissToasts ? (deadline) => ACTIONS["toast.dismiss"](step, ctx, deadline) : undefined })
-    if (!point) fail(`nothing to click: ${describe(step)} is not visible`)
-    if (!point.hits) fail(`nothing to click: ${describe(step)} stays covered by another element`)
+    if (step.on === "panel.surface") return toggleSurface(step, ctx)
+    return clickTarget(step, ctx, allowCover)
   },
   async dragStart(step, ctx) {
     if (step.files) {

@@ -1,4 +1,4 @@
-import { useContext, useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { notifyExtension } from '@/lib/push';
 import { setStringAsync } from 'expo-clipboard';
 import {
@@ -201,6 +201,7 @@ function GuestInstance(props: Props) {
     };
   }, [api, guest, session.directory, pluginOptionsAvailable, controller]);
   const target = request?.type === 'action' ? request.payload : props.item;
+  const readHistory = useEffectEvent((signal: AbortSignal) => api.history(session, signal));
   const sessionAction = target?.kind === 'session' ? target : undefined;
   const [failed, fail] = useState(false);
   useEffect(() => {
@@ -229,7 +230,7 @@ function GuestInstance(props: Props) {
       if (!action.payload?.includes('messages')) return;
       if (!guestMay(latest, 'conversation')) throw new Error();
       const messages: GuestSessionItemMessage[] = [];
-      for (const line of await api.history(session, ctrl.signal)) {
+      for (const line of await readHistory(ctrl.signal)) {
         if ((line.kind !== 'assistant' && line.kind !== 'user') || !line.text) continue;
         messages.push({
           id: line.id,

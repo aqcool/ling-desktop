@@ -7,7 +7,6 @@
   "workspaces": {
     ".": {
       "entry": [
-        "fix-deprecation.js",
         "oxlint.config.ts",
         "oxlint.anti-slop.config.ts",
         "postcss.config.js",
@@ -20,7 +19,6 @@
     },
     "packages/account-core": {
       "entry": [
-        "src/index.ts",
         "test/**/*.ts"
       ],
       "project": [
@@ -50,16 +48,7 @@
         "@ling/account-core": ["../account-core/src/index.ts"]
       },
       "entry": [
-        "bin/cli.js",
-        "server/lib/git/credential-helper.js",
-        "server/lib/git/ssh-wrapper.js",
-        "server/lib/opencode/login-shell-env.ts",
-        "server/lib/routing/iuliia/worker-process.js",
-        "server/index.js",
-        "scripts/build-server.mjs",
-        "scripts/check-server-types.mjs",
         "scripts/register-server-sources.mjs",
-        "scripts/smoke-server-build.mjs",
         "src/mobile-main.tsx",
         "src/mini-chat-main.tsx",
         "src/main.tsx",
@@ -71,7 +60,6 @@
       "project": [
         "bin/**/*.js",
         "server/**/*.{js,mjs,cjs}",
-        "server/lib/routing/runtime.ts",
         "src/**/*.{ts,tsx}"
       ]
     },
@@ -117,7 +105,6 @@
     "packages/sdk": {
       "entry": [
         "src/index.ts",
-        "scripts/check-guest.ts",
         "src/ui/index.ts",
         "src/schemas.ts",
         "src/**/*.{test,spec}.ts",

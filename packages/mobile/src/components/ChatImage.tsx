@@ -1,5 +1,5 @@
 'use dom';
-import { useEffect } from 'react';
+import { useEffect, useEffectEvent, useRef } from 'react';
 import type { SelectableUnit } from '../../../ui/src/components/chat/messageSelection/selectableUnits';
 import type { DOMProps } from 'expo/dom';
 
@@ -14,7 +14,10 @@ export default function ChatImage({
   markdown?: SelectableUnit[];
   copy: (value: string) => Promise<void>;
 }) {
+  const selection = useRef({ turns, markdown });
+  const deliver = useEffectEvent(copy);
   useEffect(() => {
+    const { turns, markdown } = selection.current;
     let cancelled = false;
     async function render() {
       if (markdown) {
@@ -27,7 +30,7 @@ export default function ChatImage({
         } catch {
           result = '';
         }
-        if (!cancelled) await copy(result);
+        if (!cancelled) await deliver(result);
         return;
       }
       let image = '';
@@ -109,7 +112,7 @@ export default function ChatImage({
       } catch {
         image = '';
       }
-      if (!cancelled) void copy(image);
+      if (!cancelled) void deliver(image);
     }
     void render();
     return () => {

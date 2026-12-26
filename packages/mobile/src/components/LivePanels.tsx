@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useEffectEvent, useState, type ReactNode } from 'react';
 import type { Connection } from '@/lib/hosts';
 import { ActivityIndicator, View } from 'react-native';
 import { useI18n } from '@/lib/i18n';
@@ -19,11 +19,12 @@ export function Load<T>({
   const [data, setData] = useState<T>();
   const [failed, setFailed] = useState(false);
   const [revision, retry] = useState(0);
+  const load = useEffectEvent(read);
   // The owning panel keys this component by host, directory and requested resource.
   useEffect(() => {
     const controller = new AbortController();
     setFailed(false);
-    void read(controller.signal).then(
+    void load(controller.signal).then(
       (data) => {
         if (!controller.signal.aborted) setData(data);
       },
