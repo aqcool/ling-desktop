@@ -109,17 +109,17 @@
             {"do": "click", "on": "sidebar.settings"},
             {"do": "click", "on": "settings.searchResult", "text": "Usage", "exact": true, "timeout": 60},
             {"do": "click", "on": "usage.provider", "text": "Codex"},
-            {"do": "click", "on": "settings.checkboxOn", "item": "usage.work-status-panel"},
-            {"do": "see", "on": "settings.checkboxOff", "item": "usage.work-status-panel"},
+            {"do": "click", "on": "settings.switchOn", "item": "usage.work-status-panel"},
+            {"do": "see", "on": "settings.switchOff", "item": "usage.work-status-panel"},
             {"do": "click", "on": "usage.provider", "text": "Claude"},
-            {"do": "see", "on": "settings.checkboxOn", "item": "usage.work-status-panel"},
+            {"do": "see", "on": "settings.switchOn", "item": "usage.work-status-panel"},
             {"do": "click", "on": "settings.close"},
             {"do": "reload"},
             {"do": "click", "on": "sidebar.settings"},
             {"do": "click", "on": "usage.provider", "text": "Codex", "timeout": 60},
-            {"do": "see", "on": "settings.checkboxOff", "item": "usage.work-status-panel"},
-            {"do": "click", "on": "settings.checkboxOff", "item": "usage.work-status-panel"},
-            {"do": "see", "on": "settings.checkboxOn", "item": "usage.work-status-panel"}
+            {"do": "see", "on": "settings.switchOff", "item": "usage.work-status-panel"},
+            {"do": "click", "on": "settings.switchOff", "item": "usage.work-status-panel"},
+            {"do": "see", "on": "settings.switchOn", "item": "usage.work-status-panel"}
           ]
         },
         {
@@ -130,7 +130,7 @@
             {"do": "open"},
             {"do": "click", "on": "sidebar.settings"},
             {"do": "click", "on": "settings.searchResult", "text": "Usage", "exact": true, "timeout": 60},
-            {"do": "see", "on": "settings.checkbox", "item": "usage.work-status-panel"},
+            {"do": "see", "on": "settings.switch", "item": "usage.work-status-panel"},
             {"do": "network.block", "urls": ["*/api/config/settings*"]},
             {"do": "click", "on": "usage.display"},
             {"do": "click", "on": "usage.option", "text": "Quota remaining", "exact": true},

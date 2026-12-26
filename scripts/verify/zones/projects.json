@@ -141,15 +141,15 @@
             {"do":"type","text":"  docs/plans  "},
             {"do":"press","key":"Enter"},
             {"do":"file.expect","path":".ling/project.json","contains":"\"plansDir\": \"docs/plans\""},
-            {"do":"click","on":"settings.checkboxOff","item":"projects.notes-todos.repository"},
-            {"do":"see","on":"settings.checkboxOn","item":"projects.notes-todos.repository"},
+            {"do":"click","on":"settings.switchOff","item":"projects.notes-todos.repository"},
+            {"do":"see","on":"settings.switchOn","item":"projects.notes-todos.repository"},
             {"do":"click","on":"settings.close"},
             {"do":"reload"},
             {"do":"click","on":"sidebar.settings"},
             {"do":"field","on":"projects.field","label":"Repository plans folder","equals":"docs/plans"},
-            {"do":"see","on":"settings.checkboxOn","item":"projects.notes-todos.repository"},
-            {"do":"click","on":"settings.checkboxOn","item":"projects.notes-todos.repository"},
-            {"do":"see","on":"settings.checkboxOff","item":"projects.notes-todos.repository"}
+            {"do":"see","on":"settings.switchOn","item":"projects.notes-todos.repository"},
+            {"do":"click","on":"settings.switchOn","item":"projects.notes-todos.repository"},
+            {"do":"see","on":"settings.switchOff","item":"projects.notes-todos.repository"}
           ]
         },
         {
@@ -392,9 +392,9 @@
             {"do":"click","on":"projects.commandMenu","item":"projects.worktree"},
             {"do":"click","on":"menu.item","text":"Move to repository","exact":true},
             {"do":"file.expect","path":".ling/project.json","contains":"echo shared"},
-            {"do":"click","on":"settings.checkboxOff","item":"projects.worktree.setup.replace"},
+            {"do":"click","on":"settings.switchOff","item":"projects.worktree.setup.replace"},
             {"do":"see","on":"projects.section","item":"projects.worktree","text":"Skipped for you"},
-            {"do":"click","on":"settings.checkboxOn","item":"projects.worktree.setup.replace"},
+            {"do":"click","on":"settings.switchOn","item":"projects.worktree.setup.replace"},
             {"do":"gone","on":"projects.section","item":"projects.worktree","text":"Skipped for you"},
             {"do":"click","on":"projects.commandMenu","item":"projects.worktree"},
             {"do":"click","on":"menu.item","text":"Move to my settings","exact":true},
@@ -419,22 +419,22 @@
             {"do":"click","on":"projects.field","label":"Worktree create command"},
             {"do":"type","text":"echo custom-create"},
             {"do":"press","key":"Enter"},
-            {"do":"click","on":"settings.checkboxOff","item":"projects.worktree.setup.wait"},
-            {"do":"see","on":"settings.checkboxOn","item":"projects.worktree.setup.wait"},
+            {"do":"click","on":"settings.switchOff","item":"projects.worktree.setup.wait"},
+            {"do":"see","on":"settings.switchOn","item":"projects.worktree.setup.wait"},
             {"do":"click","on":"settings.close"},
             {"do":"reload"},
             {"do":"click","on":"sidebar.settings"},
             {"do":"click","on":"projects.tab","text":"Worktrees","exact":true},
             {"do":"field","on":"projects.field","label":"Worktree create command","equals":"echo custom-create"},
-            {"do":"see","on":"settings.checkboxOn","item":"projects.worktree.setup.wait"},
+            {"do":"see","on":"settings.switchOn","item":"projects.worktree.setup.wait"},
             {"do":"click","on":"projects.field","label":"Worktree create command","clicks":3},
             {"do":"press","key":"Backspace"},
             {"do":"press","key":"Enter"},
             {"do":"click","on":"projects.tab","text":"General","exact":true},
             {"do":"click","on":"projects.tab","text":"Worktrees","exact":true},
             {"do":"field","on":"projects.field","label":"Worktree create command","equals":""},
-            {"do":"click","on":"settings.checkboxOn","item":"projects.worktree.setup.wait"},
-            {"do":"see","on":"settings.checkboxOff","item":"projects.worktree.setup.wait"}
+            {"do":"click","on":"settings.switchOn","item":"projects.worktree.setup.wait"},
+            {"do":"see","on":"settings.switchOff","item":"projects.worktree.setup.wait"}
           ]
         },
         {
@@ -590,9 +590,9 @@
             {"do":"click","on":"dialog.button","text":"Cancel","exact":true},
             {"do":"field","on":"projects.name","equals":"relay-desk"},
             {"do":"click","on":"projects.button","text":"Close project","exact":true},
-            {"do":"click","on":"dialog.button","text":"Close project","exact":true,"index":1},
+            {"do":"click","on":"dialog.button","text":"Close project","exact":true},
             {"do":"gone","on":"projects.name"},
-            {"do":"see","on":"dialog","text":"No projects available."},
+            {"do":"see","on":"settings.page","text":"No projects available."},
             {"do":"file.expect","path":"src/api/client.ts","contains":"export const markRead"}
           ]
         }

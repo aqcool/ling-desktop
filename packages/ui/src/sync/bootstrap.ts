@@ -104,11 +104,12 @@ export function bootstrapDirectory(input: DirectoryBootstrapInput) {
       return "failed"
     }
   })()
-  const environment = initializeDirectory(input, sessions)
+  const environment = Promise.resolve().then(() => initializeDirectory(input, sessions))
   return { sessions, environment }
 }
 
 async function initializeDirectory(input: DirectoryBootstrapInput, sessions: Promise<BootstrapResult>): Promise<BootstrapResult> {
+  if (input.isStale?.()) return "stale"
   const { directory, store, set, global: g } = input
   const read = <T>(request: () => Promise<T>, priority?: "active-session") => retry(() => runBackgroundNetworkTask(() => {
     if (input.isStale?.()) throw new Error("Directory initialization superseded")

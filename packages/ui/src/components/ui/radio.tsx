@@ -11,6 +11,28 @@ interface RadioProps {
   deselectable?: boolean;
 }
 
+function radioClassName(checked: boolean, className?: string) {
+  return cn(
+    'oc-choice-radio group/radio relative flex size-3.5 min-h-3.5 min-w-3.5 shrink-0 self-center items-center justify-center rounded-full outline-none',
+    '[--choice-border:color-mix(in_srgb,var(--foreground)_40%,var(--interactive-border))]',
+    'transition-[background-color,box-shadow] duration-200 ease-out',
+    checked
+      ? 'bg-transparent shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--foreground)_60%,var(--interactive-border))] hover:bg-[var(--interactive-hover)]'
+      : 'bg-[var(--surface-muted)] shadow-[inset_0_0_0_1px_var(--choice-border)] hover:bg-[var(--interactive-hover)]',
+    'focus-visible:ring-2 focus-visible:ring-[var(--interactive-focus-ring)] focus-visible:ring-offset-1 focus-visible:ring-offset-background',
+    'disabled:cursor-not-allowed disabled:opacity-50',
+    className,
+  );
+}
+
+export function RadioMark({ checked }: { checked: boolean }) {
+  return (
+    <span aria-hidden className={radioClassName(checked)}>
+      {checked && <span className="block size-1.5 rounded-full bg-foreground" />}
+    </span>
+  );
+}
+
 export const Radio = React.memo<RadioProps>(function Radio({
   checked,
   onChange,
@@ -50,17 +72,7 @@ export const Radio = React.memo<RadioProps>(function Radio({
       aria-checked={deselectable ? undefined : checked}
       aria-pressed={deselectable ? checked : undefined}
       aria-label={ariaLabel}
-      className={cn(
-        'oc-choice-radio group/radio relative flex size-3.5 min-h-3.5 min-w-3.5 shrink-0 self-center items-center justify-center rounded-full outline-none',
-        '[--choice-border:color-mix(in_srgb,var(--foreground)_40%,var(--interactive-border))]',
-        'transition-[background-color,box-shadow] duration-200 ease-out',
-        checked
-          ? 'bg-transparent shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--foreground)_60%,var(--interactive-border))] hover:bg-[var(--interactive-hover)]'
-          : 'bg-[var(--surface-muted)] shadow-[inset_0_0_0_1px_var(--choice-border)] hover:bg-[var(--interactive-hover)]',
-        'focus-visible:ring-2 focus-visible:ring-[var(--interactive-focus-ring)] focus-visible:ring-offset-1 focus-visible:ring-offset-background',
-        'disabled:cursor-not-allowed disabled:opacity-50',
-        className,
-      )}
+      className={radioClassName(checked, className)}
     >
       <span
         aria-hidden

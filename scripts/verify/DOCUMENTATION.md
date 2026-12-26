@@ -43,7 +43,7 @@ FAIL composer.send.shift-enter (21.8s)
      step 7 editor: the editor is "line two", expected "line one\nline two"
 ```
 
-Every fresh stand warms up the chat, Changes and Files before the first scenario. With `--keep` the stand runs until Ctrl-C. `--attach` reuses the running server and Vite modules. Vite serves the checkout's UI source, so a UI edit shows in the next scenario without restarting the stand. The server runs the code it started with: a change under `packages/web/server` needs a new stand.
+Every fresh stand warms up the chat, Changes and Files before the first scenario. If the Babel snapshot restores zero entries, the first composer can take up to five minutes while Vite compiles the app. Regular scenarios and session selection keep their two-minute readiness limit. A failed warm-up saves `warmup-failure.png` when the page still responds. With `--keep` the stand runs until Ctrl-C. `--attach` reuses the running server and Vite modules. Vite serves the checkout's UI source, so a UI edit shows in the next scenario without restarting the stand. The server runs the code it started with: a change under `packages/web/server` needs a new stand.
 
 On a local POSIX machine the runner prints `Babel snapshot:` with its private directory in the OS temporary folder. To clear it, stop runs for this checkout and remove just that printed directory. `--cold` ignores the previous snapshot, then replaces it on a clean run. It cannot be used with `--attach`. A kept stand can read a snapshot, but does not publish one. CI and platforms without a POSIX owner check always start cold.
 
@@ -468,7 +468,7 @@ Saving a timeout reloads the server definition and can close Advanced after the 
 
 ### Why workflows wait for the saved settings
 
-The Workflow tool switch and the approval choice change visually before their settings request finishes. A prompt from another client can reach the server while the tool is still disabled there. The scenarios read back the saved flags before sending that prompt. `settings expect` is read-only; `settings values` still refuses global fields.
+The Workflow tool switch and the approval choice change visually before their settings request finishes. A prompt from another client can reach the server while the tool is still disabled there. The scenarios read back the saved flags. OpenCode reloads the managed plugin separately. Before sending a prompt, `workflow.ready` checks that the project's configuration includes the workflow answer rule and the managed agent plugin is active. This avoids retrying a send that could start a second workflow. `settings expect` is read-only and `settings values` still refuses global fields.
 
 ### Why clipboard refusal changes the browser permission
 

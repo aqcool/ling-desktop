@@ -2417,6 +2417,12 @@ row must not pay for the chat changing directory.
 
 ### Why registry changes reach React readers a microtask later
 
+Opening a worker in a new worktree can create its store during render.
+`bootstrapDirectory` starts the session list immediately but schedules
+environment initialization in a microtask. Publishing the folder's default
+agent synchronously would update other React components during that render.
+Initialization checks that the directory is still current before seeding it.
+
 Sidebar rows call `ensureChild` during render, so a row can create a directory
 store mid-render. `subscribeAll` and `subscribeAllSelected` feed
 `useSyncExternalStore` readers; calling them from inside that render made React

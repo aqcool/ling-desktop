@@ -40,6 +40,7 @@ import { useGuestUpdateNotice } from '@/hooks/useGuestUpdateNotice';
 import { useTerminalSessionKeepalive } from '@/hooks/useTerminalSessionKeepalive';
 import { useDeviceInfo } from '@/lib/device';
 import { WorkspaceFrame } from './WorkspaceFrame';
+import { lazyWithChunkRecovery } from '@/lib/chunkLoadRecovery';
 import { cn } from '@/lib/utils';
 import { useOnDemandComponent } from '@/hooks/useOnDemandComponent';
 import { usePaletteShortcuts } from '@/hooks/usePaletteShortcuts';
@@ -52,7 +53,7 @@ import { registerCloseTabTarget } from '@/lib/closeTabTarget';
 
 const loadSettingsWindow = () => import('@/components/views/SettingsWindow').then(m => m.SettingsWindow);
 
-const MotionTuningPanel = import.meta.env.DEV ? React.lazy(() => import('@/components/dev/MotionTuningPanel')) : null;
+const MotionTuningPanel = import.meta.env.DEV ? lazyWithChunkRecovery(() => import('@/components/dev/MotionTuningPanel')) : null;
 
 const loadCommandPalette = () => import('../ui/CommandPalette').then((m) => m.CommandPalette);
 const loadFileContentSearchPalette = () => import('../ui/FileContentSearchPalette').then((m) => m.FileContentSearchPalette);

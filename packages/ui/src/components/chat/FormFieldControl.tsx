@@ -1,8 +1,8 @@
 import React from 'react';
 import type { FormField } from '@/lib/opencode/model';
 import { useEmojiPicker } from '@/components/emoji/useEmojiPicker';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Radio } from '@/components/ui/radio';
+import { CheckboxMark } from '@/components/ui/checkbox';
+import { RadioMark } from '@/components/ui/radio';
 import { Icon } from '@/components/icon/Icon';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/lib/i18n';
@@ -132,15 +132,12 @@ return (
             {field.type === 'boolean' ? (
                 <button
                     type="button"
+                    aria-pressed={value.boolean}
                     onClick={() => updateValue(field.key, { boolean: !value.boolean })}
                     disabled={isResponding}
                     className="flex items-center gap-2 rounded px-1 py-1 hover:bg-interactive-hover/30 transition-colors"
                 >
-                    <Checkbox
-                        checked={value.boolean}
-                        onChange={() => updateValue(field.key, { boolean: !value.boolean })}
-                        disabled={isResponding}
-                    />
+                    <CheckboxMark checked={value.boolean} />
                     <span className="typography-meta text-foreground/80">{t('chat.formCard.yes')}</span>
                 </button>
             ) : null}
@@ -195,9 +192,9 @@ return (
                             >
                                 <div className="flex items-center gap-2">
                                     {multiple ? (
-                                        <Checkbox checked={selected} onChange={toggle} disabled={isResponding} />
+                                        <CheckboxMark checked={selected} />
                                     ) : (
-                                        <Radio checked={selected} onChange={toggle} disabled={isResponding} deselectable />
+                                        <RadioMark checked={selected} />
                                     )}
                                     <span
                                         className={cn(

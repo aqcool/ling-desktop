@@ -4,6 +4,20 @@ import { runInNewContext } from "node:vm"
 
 import { runStep, StepFailure } from "./steps.mjs"
 
+test("cold compilation gets extra time only for the composer, not for session selection or normal scenarios", async () => {
+  const timeouts = []
+  const page = {
+    navigate: async () => {},
+    poll: async (_, ms) => { timeouts.push(ms); return true },
+    moveMouseAway: async () => {},
+  }
+  const ctx = { page, stand: { uiUrl: "http://stand" }, vars: { s: "ses-test" } }
+  const step = { do: "open", session: "s" }
+  await runStep(step, { ...ctx, coldStart: true })
+  await runStep(step, ctx)
+  assert.deepEqual(timeouts, [300_000, 120_000, 120_000, 120_000])
+})
+
 test("clipboard line checks accept native newlines but preserve order, contents and strict text checks", async () => {
   const ctx = { vars: {}, page: { evaluate: async () => "first\r\nsecond\r\n" } }
   await runStep({ do: "clipboard", containsLines: ["first", "second"] }, ctx)
@@ -26,6 +40,24 @@ test("settings expect reads saved global flags without allowing global writes", 
   await assert.rejects(runStep({ do: "settings", expect: {} }, ctx), /at least one field/)
   t.mock.method(globalThis, "fetch", async () => Response.json({ error: "unavailable" }, { status: 503 }))
   await assert.rejects(runStep({ do: "settings", expect: { agentWorkflowToolEnabled: true } }, ctx), /reading settings answered 503/)
+})
+
+test("workflow readiness needs both the new location config and an active managed plugin", async (t) => {
+  const calls = []
+  const ctx = { stand: { apiUrl: "http://stand", project: "/tmp/test project" } }
+  const config = [{ info: { permissions: [{ action: "ling_workflow_answer", effect: "deny" }] } }]
+  const responses = [
+    [], config, { data: [] }, config, { data: [{ id: "ling-agent-tool", state: { status: "active" } }] },
+  ]
+  t.mock.method(globalThis, "fetch", async (url) => {
+    assert.equal(url.searchParams.get("location[directory]"), ctx.stand.project)
+    calls.push(url.pathname)
+    return Response.json(responses.shift())
+  })
+  await runStep({ do: "workflow.ready" }, ctx)
+  assert.deepEqual(calls, ["/api/config", "/api/config", "/api/plugin", "/api/config", "/api/plugin"])
+  t.mock.method(globalThis, "fetch", async () => Response.json({}, { status: 403 }))
+  await assert.rejects(runStep({ do: "workflow.ready" }, ctx), /403/)
 })
 
 test("message request failures use the scenario's session and can be cleared", async () => {

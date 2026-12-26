@@ -3,6 +3,7 @@ import { createStore } from "zustand/vanilla"
 import { OpencodeApiError, opencodeClient } from "@/lib/opencode/client"
 import type { FormRequest, Session } from "@/lib/opencode/model"
 import { bootstrapDirectory } from "./bootstrap"
+import { subscribeToSyncConfigChanges } from "./sync-refs"
 import { flushPendingSessionWrites, persistSessions, readDirCache } from "./persist-cache"
 import { setSessionLineageLoaders } from "./session-lineage-loader"
 import { INITIAL_STATE, type State } from "./types"
@@ -73,6 +74,34 @@ const sessionRecord = (id: string): Session => ({
 })
 
 describe("bootstrapDirectory", () => {
+  test("opening a directory during render publishes defaults after the caller returns, before its own config", async () => {
+    const input = inputFor()
+    input.global.config = { default_agent: "global" }
+    config.mockResolvedValue({ default_agent: "local" })
+    const published: string[] = []
+    const stop = subscribeToSyncConfigChanges((directory, value) => {
+      if (directory === input.directory && value.default_agent) published.push(value.default_agent)
+    })
+    try {
+      const bootstrap = bootstrapDirectory(input)
+      published.push("returned")
+      expect(await bootstrap.environment).toBe("complete")
+      expect(published).toEqual(["returned", "global", "local"])
+    } finally {
+      stop()
+    }
+  })
+
+  test("a directory superseded before initialization publishes no defaults", async () => {
+    const input = inputFor()
+    input.global.config = { default_agent: "stale" }
+    let stale = false
+    const bootstrap = bootstrapDirectory({ ...input, isStale: () => stale })
+    stale = true
+    expect(await bootstrap.environment).toBe("stale")
+    expect(input.store.getState().config).toEqual({})
+  })
+
   test("an older paired machine opens its sessions without importing the hub config", async () => {
     const input = { ...inputFor(), directory: "/nodes/f0f00f5875a1/repo" }
     input.global.config = { default_agent: "hub-only" }

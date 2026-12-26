@@ -10,6 +10,7 @@ import { fixtureCommand } from "../perf/shell-command.mjs"
 const DEFAULT_TIMEOUT_MS = 20_000
 const SHORTCUT_MODULE_URL = `/@fs/${fileURLToPath(new URL("../../packages/ui/src/lib/shortcuts/index.ts", import.meta.url)).replaceAll("\\", "/")}`
 const READY_TIMEOUT_MS = 120_000
+const COLD_START_TIMEOUT_MS = 300_000
 const READY = `!document.getElementById("initial-loading") && !!document.querySelector('[data-chat-input] .cm-content[contenteditable="true"]')`
 const PHONE_READY = `!document.getElementById("initial-loading") && !!document.querySelector('button[aria-label="Open sessions and projects"]')`
 const EDITOR_TEXT = `((element) => {
@@ -68,7 +69,7 @@ const waitForReady = async (ctx, subsession = false) => {
     ? [ "chat.parent", "chat.readOnlyBanner" ].map((on) =>
       `!!document.querySelector(${JSON.stringify(resolveTarget({ on }, ctx).selector)})`).join(" && ")
     : ctx.page.phone ? PHONE_READY : READY
-  const ready = await ctx.page.poll(condition, READY_TIMEOUT_MS)
+  const ready = await ctx.page.poll(condition, ctx.coldStart ? COLD_START_TIMEOUT_MS : READY_TIMEOUT_MS)
   if (!ready) fail(subsession ? "the app did not show the subagent's read-only chat" : "the app did not show its composer")
   await ctx.page.moveMouseAway()
 }
@@ -228,6 +229,26 @@ const ACTIONS = {
     })
     if (!response.ok) fail(`the session notice answered ${response.status}`)
     await response.body?.cancel()
+  },
+  async "workflow.ready"(step, ctx) {
+    const signal = AbortSignal.timeout(timeoutOf(step))
+    const read = async (route) => {
+      const url = new URL(route, ctx.stand.apiUrl)
+      url.searchParams.set("location[directory]", ctx.stand.project)
+      const response = await fetch(url, { signal })
+      if (!response.ok) fail(`reading ${route} for workflow activation answered ${response.status}`)
+      return response.json()
+    }
+    do {
+      const layers = await read("/api/config")
+      // The managed config adds the answer rule and the workflow tool together.
+      if (layers.some((layer) => layer.info?.permissions?.some((rule) => rule.action === "ling_workflow_answer" && rule.effect === "deny"))) {
+        const plugins = await read("/api/plugin")
+        if (plugins.data.some((plugin) => plugin.id === "ling-agent-tool" && plugin.state.status === "active")) return
+      }
+      await wait(200)
+    } while (!signal.aborted)
+    fail("the project did not activate the workflow plugin")
   },
   async "session.send"(step, ctx) {
     const args = ["send", "--session", sessionId(step, ctx), "--prompt", step.prompt, "--model", step.model ?? ctx.defaultModel, "--wait", "--timeout", String(step.timeout ?? 90)]

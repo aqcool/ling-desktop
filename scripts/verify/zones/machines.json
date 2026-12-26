@@ -23,8 +23,8 @@
           "steps": [
             {"do": "open"},
             {"do": "click", "on": "sidebar.settings"},
-            {"do": "click", "on": "dialog.button", "text": "Machines", "exact": true, "timeout": 60},
-            {"do": "click", "on": "dialog.button", "text": "Add machine", "exact": true},
+            {"do": "click", "on": "settings.nav", "text": "Machines", "exact": true, "timeout": 60},
+            {"do": "click", "on": "settings.button", "text": "Add machine", "exact": true},
             {"do": "see", "on": "machines.connectionField", "label": "machine-link"},
             {"do": "gone", "on": "machines.connectionField", "label": "machine-address"},
             {"do": "remember", "on": "machines.connectionDialog", "text": "Use another machine from here", "property": "height", "as": "outgoingHeight"},
@@ -37,7 +37,7 @@
             {"do": "gone", "on": "machines.connectionField", "label": "machine-address"},
             {"do": "style", "on": "machines.connectionDialog", "text": "Use another machine from here", "property": "height", "equals": "{outgoingHeight}"},
             {"do": "click", "on": "dialog.button", "text": "Cancel", "exact": true},
-            {"do": "click", "on": "dialog.button", "text": "Connect a device", "exact": true},
+            {"do": "click", "on": "settings.button", "text": "Connect a device", "exact": true},
             {"do": "see", "on": "dialog.button", "text": "Create link", "exact": true, "disabled": false},
             {"do": "gone", "on": "machines.connectionTransport"},
             {"do": "remember", "on": "machines.connectionDialog", "text": "Use this computer from a phone or another computer", "property": "height", "as": "incomingHeight"},
@@ -63,7 +63,7 @@
           "steps": [
             {"do": "open"},
             {"do": "click", "on": "sidebar.settings"},
-            {"do": "click", "on": "dialog.button", "text": "Machines", "exact": true, "timeout": 60},
+            {"do": "click", "on": "settings.nav", "text": "Machines", "exact": true, "timeout": 60},
             {"do": "see", "on": "machines.localLimit"},
             {"do": "click", "on": "machines.autoInclude"},
             {"do": "settings", "expect": {"autoIncludesLocal": false}},

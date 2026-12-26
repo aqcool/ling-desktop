@@ -23,7 +23,7 @@
             {"do": "click", "on": "settings.searchResult", "text": "Available models", "exact": true},
             {"do": "click", "on": "providers.search"},
             {"do": "type", "text": "zzzz-no-provider"},
-            {"do": "see", "on": "dialog", "text": "No providers"},
+            {"do": "see", "on": "settings.page", "text": "No providers"},
             {"do": "click", "on": "providers.search", "clicks": 3},
             {"do": "type", "text": "Offline"},
             {"do": "see", "on": "providers.button", "text": "Offline fixture"},
@@ -49,7 +49,7 @@
             {"do": "see", "on": "providers.button", "text": "Amazon Bedrock"},
             {"do": "click", "on": "providers.search"},
             {"do": "type", "text": "zzzz-no-provider"},
-            {"do": "see", "on": "dialog", "text": "No providers found"},
+            {"do": "see", "on": "settings.page", "text": "No providers found"},
             {"do": "click", "on": "providers.search", "clicks": 3},
             {"do": "type", "text": "custom"},
             {"do": "click", "on": "providers.button", "text": "Custom provider", "exact": true},
@@ -84,7 +84,7 @@
             {"do": "click", "on": "providers.button", "text": "Perf"},
             {"do": "click", "on": "providers.filter"},
             {"do": "type", "text": "zzzz-no-model"},
-            {"do": "see", "on": "dialog", "text": "No models match this filter."},
+            {"do": "see", "on": "settings.page", "text": "No models match this filter."},
             {"do": "see", "on": "providers.model", "count": 0},
             {"do": "click", "on": "providers.filter", "clicks": 3},
             {"do": "type", "text": "think- 30s"},
@@ -228,8 +228,8 @@
             {"do": "click", "on": "providers.field", "label": "Base URL"},
             {"do": "type", "text": "ftp://localhost"},
             {"do": "click", "on": "providers.button", "text": "Save provider", "exact": true},
-            {"do": "see", "on": "dialog", "text": "Use lowercase letters, numbers, hyphens, or underscores"},
-            {"do": "see", "on": "dialog", "text": "Base URL must start with http:// or https://"},
+            {"do": "see", "on": "settings.page", "text": "Use lowercase letters, numbers, hyphens, or underscores"},
+            {"do": "see", "on": "settings.page", "text": "Base URL must start with http:// or https://"},
             {"do": "click", "on": "providers.field", "label": "Provider ID"},
             {"do": "click", "on": "providers.field", "label": "Provider ID", "clicks": 3},
             {"do": "type", "text": "valid-id"},
@@ -254,7 +254,7 @@
             {"do": "click", "on": "providers.button", "text": "Custom provider"},
             {"do": "type", "text": "perf"},
             {"do": "click", "on": "providers.button", "text": "Save provider", "exact": true},
-            {"do": "see", "on": "dialog", "text": "A provider with this ID is already connected"}
+            {"do": "see", "on": "settings.page", "text": "A provider with this ID is already connected"}
           ]
         },
         {
@@ -305,7 +305,7 @@
             {"do": "click", "on": "providers.fold", "text": "duplicate-id", "index": 1},
             {"do": "click", "on": "providers.button", "text": "Save provider", "exact": true},
             {"do": "see", "on": "providers.invalid", "label": "Model ID", "count": 1},
-            {"do": "see", "on": "dialog", "text": "Duplicate"}
+            {"do": "see", "on": "settings.page", "text": "Duplicate"}
           ]
         },
         {
@@ -328,7 +328,7 @@
             {"do": "click", "on": "providers.button", "text": "Save provider", "exact": true},
             {"do": "see", "on": "providers.invalid", "label": "Context window"},
             {"do": "see", "on": "providers.invalid", "label": "Max output tokens"},
-            {"do": "see", "on": "dialog", "text": "Enter a positive whole number"}
+            {"do": "see", "on": "settings.page", "text": "Enter a positive whole number"}
           ]
         },
         {
@@ -353,12 +353,12 @@
             {"do": "click", "on": "providers.field", "label": "Header value", "index": 1},
             {"do": "type", "text": "second"},
             {"do": "click", "on": "providers.button", "text": "Save provider", "exact": true},
-            {"do": "see", "on": "dialog", "text": "Duplicate"},
+            {"do": "see", "on": "settings.page", "text": "Duplicate"},
             {"do": "click", "on": "providers.action", "label": "Remove header", "index": 1},
             {"do": "see", "on": "providers.field", "label": "Header name", "count": 1},
             {"do": "see", "on": "providers.action", "label": "Remove header", "disabled": true},
             {"do": "click", "on": "providers.button", "text": "Save provider", "exact": true},
-            {"do": "gone", "on": "dialog", "text": "Duplicate"}
+            {"do": "gone", "on": "settings.page", "text": "Duplicate"}
           ]
         },
         {
@@ -402,8 +402,8 @@
             {"do": "click", "on": "providers.button", "text": "Save provider", "exact": true},
             {"do": "see", "on": "providers.invalid", "label": "Certificate file"},
             {"do": "see", "on": "providers.invalid", "label": "Private key file"},
-            {"do": "see", "on": "dialog", "text": "Use the full path to the file"},
-            {"do": "see", "on": "dialog", "text": "The certificate and the key go together"}
+            {"do": "see", "on": "settings.page", "text": "Use the full path to the file"},
+            {"do": "see", "on": "settings.page", "text": "The certificate and the key go together"}
           ]
         }
       ]
@@ -469,10 +469,10 @@
             {"do": "click", "on": "providers.button", "text": "Save provider", "exact": true},
             {"do": "see", "on": "toast", "text": "Failed to fetch"},
             {"do": "see", "on": "providers.fold", "text": "Manual model"},
-            {"do": "see", "on": "dialog.field", "value": "net-draft"},
-            {"do": "see", "on": "dialog.field", "value": "Unsaved fixture"},
-            {"do": "see", "on": "dialog.field", "value": "http://localhost:1/v1"},
-            {"do": "see", "on": "dialog.field", "value": "{env:VERIFY_UNUSED_KEY}"},
+            {"do": "see", "on": "settings.inputValue", "value": "net-draft"},
+            {"do": "see", "on": "settings.inputValue", "value": "Unsaved fixture"},
+            {"do": "see", "on": "settings.inputValue", "value": "http://localhost:1/v1"},
+            {"do": "see", "on": "settings.inputValue", "value": "{env:VERIFY_UNUSED_KEY}"},
             {"do": "see", "on": "providers.button", "text": "Save provider", "disabled": false},
             {"do": "see", "on": "providers.invalid", "label": "Provider ID", "count": 0}
           ]
@@ -509,7 +509,7 @@
             {"do": "network.block", "urls": ["*/api/integration/*"]},
             {"do": "click", "on": "providers.button", "text": "Save key", "exact": true},
             {"do": "see", "on": "toast", "text": "Failed to save API key"},
-            {"do": "see", "on": "dialog.field", "value": "verify-placeholder"},
+            {"do": "see", "on": "settings.inputValue", "value": "verify-placeholder"},
             {"do": "see", "on": "providers.button", "text": "Save key", "exact": true, "disabled": false}
           ]
         }

@@ -23,7 +23,9 @@ export const ThinkingPill = ({ value, options, disabled, onChange }: ThinkingPil
   const label = value || t('rightSidebar.contextNotesTodo.sendDialog.variant.default');
 
   const trigger = (
-    <div
+    <button
+      type="button"
+      disabled={disabled}
       className={cn(
         dropdownTriggerVariants({ size: isMobile ? 'mobile' : 'default' }),
         'w-fit',
@@ -32,7 +34,7 @@ export const ThinkingPill = ({ value, options, disabled, onChange }: ThinkingPil
     >
       <span className="typography-micro whitespace-nowrap font-medium capitalize">{label}</span>
       <Icon name="arrow-down-s" className="h-3 w-3 flex-shrink-0 text-muted-foreground" />
-    </div>
+    </button>
   );
 
   if (disabled) return trigger;

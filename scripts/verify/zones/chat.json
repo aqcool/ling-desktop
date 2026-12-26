@@ -1151,6 +1151,9 @@
             {"do": "hover", "on": "chat.answer", "text": "Bumped. Two errors came up"},
             {"do": "click", "on": "chat.footerBranch"},
             {"do": "click", "on": "menu.item", "text": "Start new session from this answer"},
+            {"do": "click", "on": "dialog.button", "text": "Default", "exact": true},
+            {"do": "see", "on": "menu.item", "text": "Default", "exact": true},
+            {"do": "press", "key": "Escape"},
             {"do": "see", "on": "dialog.button", "text": "Run as goal"},
             {"do": "see", "on": "dialog.button", "text": "Send", "exact": true}
           ]
@@ -1539,7 +1542,7 @@
             {"do": "see", "on": "draft.heading"},
             {"do": "click", "on": "draft.starter", "text": "Explore the codebase"},
             {"do": "gone", "on": "draft.heading"},
-            {"do": "see", "on": "chat.userBubble", "text": "Give me a high-level tour of this codebase."},
+            {"do": "see", "on": "chat.userBubble", "text": "请带我从整体上了解这个代码库。"},
             {"do": "see", "on": "composer.floating"}
           ]
         }
@@ -1906,9 +1909,9 @@
           "steps": [
             {"do": "open"},
             {"do": "click", "on": "sidebar.settings"},
-            {"do": "click", "on": "dialog.button", "text": "Chat", "exact": true, "timeout": 60},
-            {"do": "click", "on": "settings.checkbox", "item": "chat.sticky-user-header"},
-            {"do": "see", "on": "settings.checkboxOn", "item": "chat.sticky-user-header"},
+            {"do": "click", "on": "settings.nav", "text": "Chat", "exact": true, "timeout": 60},
+            {"do": "click", "on": "settings.switch", "item": "chat.sticky-user-header"},
+            {"do": "see", "on": "settings.switchOn", "item": "chat.sticky-user-header"},
             {"do": "session.create", "as": "s", "title": "Chat sticky prompt"},
             {"do": "session.send", "session": "s", "prompt": "Long one", "model": "perf/code-20000cps"},
             {"do": "open", "session": "s"},
@@ -2033,9 +2036,9 @@
             {"do": "see", "on": "chat.changedFile", "path": "src/api/retry.ts", "count": 0, "timeout": 1},
             {"do": "open"},
             {"do": "click", "on": "sidebar.settings"},
-            {"do": "click", "on": "dialog.button", "text": "Chat", "exact": true},
-            {"do": "click", "on": "settings.checkbox", "item": "chat.changed-files"},
-            {"do": "see", "on": "settings.checkboxOn", "item": "chat.changed-files"},
+            {"do": "click", "on": "settings.nav", "text": "Chat", "exact": true},
+            {"do": "click", "on": "settings.switch", "item": "chat.changed-files"},
+            {"do": "see", "on": "settings.switchOn", "item": "chat.changed-files"},
             {"do": "open", "session": "s"},
             {"do": "see", "on": "chat.answer", "text": "Змінені файли"},
             {"do": "see", "on": "chat.changedFile", "path": "src/api/retry.ts"}
@@ -2462,18 +2465,18 @@
             },
             {
               "do": "click",
-              "on": "dialog.button",
+              "on": "settings.nav",
               "text": "Chat",
               "exact": true
             },
             {
               "do": "click",
-              "on": "settings.checkbox",
+              "on": "settings.switch",
               "item": "chat.sticky-user-header"
             },
             {
               "do": "see",
-              "on": "settings.checkboxOn",
+              "on": "settings.switchOn",
               "item": "chat.sticky-user-header"
             },
             {

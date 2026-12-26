@@ -178,12 +178,15 @@ const WARMUP = [
   { do: "see", on: "files.row", path: "src", timeout: 60 },
 ]
 
-const warmUp = async ({ stand, browser, vocabulary }) => {
+const warmUp = async ({ stand, browser, vocabulary, outDir }) => {
   const page = await browser.newPage()
-  const ctx = { page, stand, vocabulary, vars: { project: stand.project }, background: [], defaultModel: DEFAULT_MODEL }
+  const ctx = { page, stand, vocabulary, vars: { project: stand.project }, background: [], defaultModel: DEFAULT_MODEL, coldStart: stand.restored?.copied === 0 }
   try {
     for (const step of WARMUP) await runStep(step, ctx)
     return !page.sourceUpdates.length && !page.consoleErrors.length
+  } catch (error) {
+    await page.screenshot(join(outDir, "warmup-failure.png")).catch(() => {})
+    throw error
   } finally {
     await page.dispose()
   }
@@ -348,7 +351,7 @@ const main = async () => {
     browser = await browserStarting
     const reset = await stand.reset()
     if (reset?.failure) throw new Error(reset.failure)
-    const cleanWarmup = await warmUp({ stand, browser, vocabulary })
+    const cleanWarmup = await warmUp({ stand, browser, vocabulary, outDir })
     refuseHosted("The warm-up")
     log(`warmed up after ${Math.round((Date.now() - startedAt) / 1000)}s`)
     for (let round = 1; round <= options.repeat; round += 1) {

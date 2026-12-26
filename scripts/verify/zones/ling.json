@@ -26,16 +26,16 @@
             {"do": "click", "on": "settings.search", "timeout": 60},
             {"do": "type", "text": "color mode"},
             {"do": "click", "on": "settings.searchResult", "text": "Color mode", "exact": true},
-            {"do": "click", "on": "settings.colorMode", "text": "Light", "exact": true},
+            {"do": "click", "on": "settings.colorMode", "label": "Light"},
             {"do": "see", "on": "app.colorMode", "mode": "light"},
-            {"do": "see", "on": "settings.colorModeOn", "text": "Light", "exact": true},
+            {"do": "see", "on": "settings.colorModeOn", "label": "Light"},
             {"do": "click", "on": "settings.close"},
             {"do": "reload"},
             {"do": "see", "on": "app.colorMode", "mode": "light"},
             {"do": "click", "on": "sidebar.settings"},
-            {"do": "click", "on": "settings.colorMode", "text": "Light", "exact": true, "timeout": 60},
+            {"do": "click", "on": "settings.colorMode", "label": "Light", "timeout": 60},
             {"do": "press", "key": "ArrowRight"},
-            {"do": "see", "on": "settings.colorModeOn", "text": "Dark", "exact": true},
+            {"do": "see", "on": "settings.colorModeOn", "label": "Dark"},
             {"do": "see", "on": "app.colorMode", "mode": "dark"}
           ]
         },
@@ -49,19 +49,20 @@
             {"do": "click", "on": "settings.search", "timeout": 60},
             {"do": "type", "text": "color mode"},
             {"do": "click", "on": "settings.searchResult", "text": "Color mode", "exact": true},
-            {"do": "click", "on": "settings.colorMode", "text": "Dark", "exact": true},
+            {"do": "click", "on": "settings.colorMode", "label": "Dark"},
+            {"do": "click", "on": "settings.rowButton", "item": "appearance.dark-theme", "text": "More themes", "exact": true},
             {"do": "click", "on": "settings.themeSearch"},
             {"do": "type", "text": "Dracula"},
-            {"do": "hover", "on": "settings.theme", "text": "Dracula", "exact": true},
-            {"do": "see", "on": "settings.themeOn", "text": "Dracula", "exact": true, "count": 0},
-            {"do": "click", "on": "settings.theme", "text": "Dracula", "exact": true},
-            {"do": "see", "on": "settings.themeOn", "text": "Dracula", "exact": true},
+            {"do": "hover", "on": "settings.theme", "variant": "dark", "text": "Dracula", "exact": true},
+            {"do": "see", "on": "settings.themeOn", "variant": "dark", "text": "Dracula", "exact": true, "count": 0},
+            {"do": "click", "on": "settings.theme", "variant": "dark", "text": "Dracula", "exact": true},
+            {"do": "see", "on": "settings.themeOn", "variant": "dark", "text": "Dracula", "exact": true},
             {"do": "style", "on": "app.canvas", "property": "background-color", "equals": "rgb(21, 23, 32)"},
             {"do": "click", "on": "settings.close"},
             {"do": "reload"},
             {"do": "style", "on": "app.canvas", "property": "background-color", "equals": "rgb(21, 23, 32)"},
             {"do": "click", "on": "sidebar.settings"},
-            {"do": "see", "on": "settings.themeOn", "text": "Dracula", "exact": true, "timeout": 60}
+            {"do": "see", "on": "settings.themeOn", "variant": "dark", "text": "Dracula", "exact": true, "timeout": 60}
           ]
         },
         {
@@ -74,15 +75,16 @@
             {"do": "click", "on": "settings.search", "timeout": 60},
             {"do": "type", "text": "color mode"},
             {"do": "click", "on": "settings.searchResult", "text": "Color mode", "exact": true},
-            {"do": "click", "on": "settings.colorMode", "text": "Dark", "exact": true},
+            {"do": "click", "on": "settings.colorMode", "label": "Dark"},
+            {"do": "click", "on": "settings.rowButton", "item": "appearance.dark-theme", "text": "More themes", "exact": true},
             {"do": "click", "on": "settings.themeSearch"},
             {"do": "type", "text": "no-such-fixture-theme"},
-            {"do": "see", "on": "dialog", "text": "No themes match \"no-such-fixture-theme\"."},
-            {"do": "gone", "on": "settings.theme"},
+            {"do": "see", "on": "settings.page", "text": "No themes match \"no-such-fixture-theme\"."},
+            {"do": "gone", "on": "settings.theme", "variant": "dark"},
             {"do": "click", "on": "settings.themeSearch"},
             {"do": "press", "key": "End"},
             {"do": "press", "key": "Backspace", "times": 30},
-            {"do": "see", "on": "settings.theme", "text": "Dracula", "exact": true}
+            {"do": "see", "on": "settings.theme", "variant": "dark", "text": "Dracula", "exact": true}
           ]
         }
       ]
@@ -109,7 +111,7 @@
             {"do": "click", "on": "settings.search", "timeout": 60},
             {"do": "type", "text": "color mode"},
             {"do": "click", "on": "settings.searchResult", "text": "Color mode", "exact": true},
-            {"do": "remember", "on": "settings.themeOn", "attr": "data-theme-id", "as": "theme"},
+            {"do": "remember", "on": "settings.themeOn", "variant": "dark", "attr": "data-theme-id", "as": "theme"},
             {"do": "network.block", "urls": ["*/api/config/themes/catalog/*"]},
             {"do": "click", "on": "settings.rowButton", "item": "appearance.import-theme", "text": "Browse themes"},
             {"do": "see", "on": "dialog", "text": "Could not load themes from Open VSX. Try searching again."},
@@ -118,8 +120,8 @@
             {"do": "see", "on": "toast", "text": "This file is not a supported VS Code color theme."},
             {"do": "see", "on": "dialog.button", "text": "Choose theme file", "exact": true},
             {"do": "press", "key": "Escape"},
-            {"do": "see", "on": "settings.themeOn"},
-            {"do": "see", "on": "settings.themeById", "theme": "theme"}
+            {"do": "see", "on": "settings.themeOn", "variant": "dark"},
+            {"do": "see", "on": "settings.themeById", "variant": "dark", "theme": "theme"}
           ]
         }
       ]
@@ -260,16 +262,16 @@
             {"do": "click", "on": "settings.searchResult", "text": "Show reasoning traces", "exact": true},
             {"do": "see", "on": "settings.checkedLabel", "label": "Enable collapsible reasoning blocks", "checked": "true"},
             {"do": "click", "on": "settings.checkedLabel", "label": "Enable collapsible reasoning blocks", "checked": "true"},
-            {"do": "gone", "on": "settings.checkboxLabel", "label": "Expand reasoning blocks while the model is thinking"},
+            {"do": "gone", "on": "settings.switchLabel", "label": "Expand reasoning blocks while the model is thinking"},
             {"do": "click", "on": "settings.checkedLabel", "label": "Enable collapsible reasoning blocks", "checked": "false"},
-            {"do": "see", "on": "settings.checkboxLabel", "label": "Expand reasoning blocks while the model is thinking"},
-            {"do": "click", "on": "settings.checkboxOn", "item": "chat.reasoning-traces"},
-            {"do": "gone", "on": "settings.checkboxLabel", "label": "Enable collapsible reasoning blocks"},
+            {"do": "see", "on": "settings.switchLabel", "label": "Expand reasoning blocks while the model is thinking"},
+            {"do": "click", "on": "settings.switchOn", "item": "chat.reasoning-traces"},
+            {"do": "gone", "on": "settings.switchLabel", "label": "Enable collapsible reasoning blocks"},
             {"do": "click", "on": "settings.close"},
             {"do": "reload"},
             {"do": "click", "on": "sidebar.settings"},
-            {"do": "see", "on": "settings.checkboxOff", "item": "chat.reasoning-traces", "timeout": 60},
-            {"do": "gone", "on": "settings.checkboxLabel", "label": "Enable collapsible reasoning blocks"}
+            {"do": "see", "on": "settings.switchOff", "item": "chat.reasoning-traces", "timeout": 60},
+            {"do": "gone", "on": "settings.switchLabel", "label": "Enable collapsible reasoning blocks"}
           ]
         }
       ]
@@ -332,11 +334,11 @@
             {"do": "click", "on": "settings.searchResult", "text": "Retention period", "exact": true},
             {"do": "click", "on": "settings.chip", "item": "sessions.retention-only-archived", "text": "Archived sessions", "exact": true},
             {"do": "see", "on": "settings.chip", "item": "sessions.retention-action", "text": "Archive", "exact": true, "disabled": true},
-            {"do": "see", "on": "settings.checkbox", "item": "sessions.retention-include-in-work", "disabled": true},
+            {"do": "see", "on": "settings.switch", "item": "sessions.retention-include-in-work", "disabled": true},
             {"do": "see", "on": "settings.field", "item": "sessions.retention-period", "disabled": false},
             {"do": "click", "on": "settings.chip", "item": "sessions.retention-only-archived", "text": "Unarchived sessions", "exact": true},
             {"do": "see", "on": "settings.chip", "item": "sessions.retention-action", "text": "Archive", "exact": true, "disabled": false},
-            {"do": "see", "on": "settings.checkbox", "item": "sessions.retention-include-in-work", "disabled": false}
+            {"do": "see", "on": "settings.switch", "item": "sessions.retention-include-in-work", "disabled": false}
           ]
         },
         {
@@ -352,8 +354,8 @@
             {"do": "click", "on": "settings.searchResult", "text": "Retention period", "exact": true},
             {"do": "click", "on": "settings.chip", "item": "sessions.retention-only-archived", "text": "Unarchived sessions", "exact": true},
             {"do": "click", "on": "settings.chip", "item": "sessions.retention-action", "text": "Archive", "exact": true},
-            {"do": "see", "on": "dialog", "text": "Eligible for archiving right now: 0"},
-            {"do": "click", "on": "dialog.button", "text": "Run cleanup now", "exact": true},
+            {"do": "see", "on": "settings.page", "text": "Eligible for archiving right now: 0"},
+            {"do": "click", "on": "settings.button", "text": "Run cleanup now", "exact": true},
             {"do": "see", "on": "toast", "text": "No sessions eligible for archiving"},
             {"do": "click", "on": "settings.close"},
             {"do": "reload"},

@@ -156,6 +156,8 @@
         {"do": "session.send", "session": "decisions", "prompt": "Turn 64: Чому білд у CI падає тільки на Windows?"},
         {"do": "session.send", "session": "decisions", "prompt": "Turn 65: Чому білд у CI падає тільки на Windows?"},
         {"do": "open", "session": "decisions"},
+        {"do": "see", "on": "workStatus", "text": "Older messages not checked yet"},
+        {"do": "click", "on": "openDecisions.checkOlder", "exact": true},
         {"do": "see", "on": "openDecisions.row", "text": "Q1: Which document takes precedence"},
         {"do": "gone", "on": "chat.decisionButton", "text": "Use version 1.1 for conflicts"},
         {"do": "click", "on": "openDecisions.row", "text": "Q1: Which document takes precedence"},

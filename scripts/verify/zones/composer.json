@@ -459,7 +459,7 @@
             {"do": "session.create", "as": "s", "title": "Composer skill"},
             {"do": "open", "session": "s"},
             {"do": "click", "on": "composer.editor"},
-            {"do": "type", "text": "Use $opencham"},
+            {"do": "type", "text": "Use $ling-ext"},
             {"do": "see", "on": "composer.popup", "text": "ling-extensions"},
             {"do": "press", "key": "Enter"},
             {"do": "gone", "on": "composer.popup", "text": "ling-extensions"},
@@ -862,7 +862,7 @@
             {"do": "click", "on": "composer.projectPicker", "text": "Choose project"},
             {"do": "click", "on": "composer.projectOption", "text": "relay-desk"},
             {"do": "click", "on": "draft.starter", "text": "Explore the codebase"},
-            {"do": "see", "on": "chat.userBubble", "text": "Give me a high-level tour of this codebase."},
+            {"do": "see", "on": "chat.userBubble", "text": "请带我从整体上了解这个代码库。"},
             {"do": "see", "on": "composer.floating"}
           ]
         }

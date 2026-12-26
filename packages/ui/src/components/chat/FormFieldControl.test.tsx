@@ -107,7 +107,8 @@ describe('question options', () => {
         expect(answer()).toBe('none');
         expect(row('API')?.getAttribute('aria-pressed')).toBe('false');
         // The radio mark is a toggle too: pressing it twice picks and clears.
-        const mark = row('Links')?.querySelector<HTMLElement>('button[aria-pressed]');
+        expect(container.querySelectorAll('button button')).toHaveLength(0);
+        const mark = row('Links')?.querySelector<HTMLElement>('span[aria-hidden="true"]');
         await act(() => mark?.click());
         expect(answer()).toBe('"links"');
         await act(() => mark?.click());
@@ -119,11 +120,23 @@ describe('question options', () => {
         expect(answer()).toBe('"neither"');
     });
 
+    test('a boolean answer has one toggle for both its mark and label', async () => {
+        await mountChoice({ key: 'enabled', type: 'boolean', title: 'Enabled' });
+        const toggle = container.querySelector('button');
+        expect(toggle?.getAttribute('aria-pressed')).toBe('false');
+        expect(toggle?.querySelectorAll('button, [role="checkbox"]')).toHaveLength(0);
+        await act(() => toggle?.querySelector<HTMLElement>('span[aria-hidden="true"]')?.click());
+        expect(answer()).toBe('true');
+        await act(() => toggle?.click());
+        expect(answer()).toBe('false');
+    });
+
     test('a multiple choice still toggles each option', async () => {
         await mountChoice({
             key: 'checks', type: 'multiselect', title: 'Checks',
             options: [{ label: 'Lint', value: 'lint' }, { label: 'Types', value: 'types' }],
         });
+        expect(container.querySelectorAll('button [role="checkbox"]')).toHaveLength(0);
         await act(() => row('Lint')?.click());
         await act(() => row('Types')?.click());
         await act(() => row('Lint')?.click());

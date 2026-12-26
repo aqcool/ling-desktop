@@ -322,7 +322,7 @@
             {"do": "click", "on": "settings.close"},
             {"do": "reload"},
             {"do": "click", "on": "sidebar.settings"},
-            {"do": "see", "on": "dialog", "text": "Agent activity", "timeout": 60}
+            {"do": "see", "on": "settings.page", "text": "Agent activity", "timeout": 60}
           ]
         }
       ]

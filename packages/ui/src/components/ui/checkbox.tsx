@@ -14,6 +14,29 @@ interface CheckboxProps {
   size?: 'sm' | 'default';
 }
 
+function checkboxClassName(isOn: boolean, className?: string) {
+  return cn(
+    'group/checkbox relative flex shrink-0 self-center items-center justify-center rounded-xs border outline-none',
+    'size-3.5 min-h-3.5 min-w-3.5',
+    '[--choice-border:color-mix(in_srgb,var(--foreground)_40%,var(--interactive-border))]',
+    'transition-[background-color,border-color,box-shadow] duration-200 ease-out',
+    isOn
+      ? 'border-[color:color-mix(in_srgb,var(--foreground)_60%,var(--interactive-border))] bg-transparent shadow-none hover:bg-[var(--interactive-hover)]'
+      : 'border-[var(--choice-border)] bg-transparent shadow-none hover:bg-[var(--interactive-hover)] hover:border-[var(--choice-border)]',
+    'focus-visible:ring-2 focus-visible:ring-[var(--interactive-focus-ring)] focus-visible:ring-offset-1 focus-visible:ring-offset-transparent',
+    'disabled:cursor-not-allowed disabled:opacity-50',
+    className,
+  );
+}
+
+export function CheckboxMark({ checked }: { checked: boolean }) {
+  return (
+    <span aria-hidden className={checkboxClassName(checked)}>
+      {checked && <Icon name="check" className="size-2.5 text-foreground" />}
+    </span>
+  );
+}
+
 export const Checkbox = React.memo<CheckboxProps>(function Checkbox({
   checked,
   onChange,
@@ -23,9 +46,8 @@ export const Checkbox = React.memo<CheckboxProps>(function Checkbox({
   className,
   iconClassName,
 }) {
-  const boxSize = 'size-3.5 min-h-3.5 min-w-3.5';
   const iconSize = 'size-2.5 min-h-2.5 min-w-2.5';
-  const isOn = checked || indeterminate;
+  const isOn = checked || Boolean(indeterminate);
   return (
     <span className="contents" onClick={(event) => event.stopPropagation()}>
       <BaseCheckbox.Root
@@ -34,18 +56,7 @@ export const Checkbox = React.memo<CheckboxProps>(function Checkbox({
         disabled={disabled}
         indeterminate={indeterminate}
         aria-label={ariaLabel}
-        className={cn(
-          'group/checkbox relative flex shrink-0 self-center items-center justify-center rounded-xs border outline-none',
-          boxSize,
-          '[--choice-border:color-mix(in_srgb,var(--foreground)_40%,var(--interactive-border))]',
-          'transition-[background-color,border-color,box-shadow] duration-200 ease-out',
-          isOn
-            ? 'border-[color:color-mix(in_srgb,var(--foreground)_60%,var(--interactive-border))] bg-transparent shadow-none hover:bg-[var(--interactive-hover)]'
-            : 'border-[var(--choice-border)] bg-transparent shadow-none hover:bg-[var(--interactive-hover)] hover:border-[var(--choice-border)]',
-          'focus-visible:ring-2 focus-visible:ring-[var(--interactive-focus-ring)] focus-visible:ring-offset-1 focus-visible:ring-offset-transparent',
-          'disabled:cursor-not-allowed disabled:opacity-50',
-          className,
-        )}
+        className={checkboxClassName(isOn, className)}
       >
         <BaseCheckbox.Indicator
           keepMounted
