@@ -2,7 +2,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { LiveHosts } from '@/components/LiveHosts';
 import { Conversation, Composer } from '@/components/Conversation';
 import { useReducer, useRef, useState } from 'react';
-import { Keyboard, Platform, Pressable, Text, type TextInput, useColorScheme } from 'react-native';
+import { Keyboard, Platform, Pressable, Text, type TextInputInstance, useColorScheme } from 'react-native';
 import { Row, Sheet } from '@/components/Controls';
 import { palettes } from '@/lib/theme';
 import { Icon } from '@/components/Icon';
@@ -11,7 +11,7 @@ import { Transcript } from '@/components/Transcript';
 import { Details } from '@/components/Details';
 import { Sessions, type Origin } from '@/components/Sessions';
 import { ModelSheet, type Appearance } from '@/components/Settings';
-import { Workspace, documents } from '@/components/Workspace';
+import { Workspace } from '@/components/Workspace';
 import {
   availableModels,
   writable,
@@ -22,6 +22,7 @@ import {
   update,
   type Action,
   hasDraft,
+  documents,
 } from '@/lib/demo';
 import { useI18n } from '@/lib/i18n';
 
@@ -50,7 +51,7 @@ function Demo() {
   const session = current(state);
   const p = device.prefs;
   const { app } = state;
-  const input = useRef<TextInput>(null);
+  const input = useRef<TextInputInstance>(null);
   const canSend = runnable(state) && (!session.place || writable(state)) && hasDraft(session);
   const english = app.language === 'English' || (app.language === 'auto' && !code.startsWith('zh'));
   const voiceSample =

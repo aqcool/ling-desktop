@@ -1,4 +1,3 @@
-export type { I18nKey } from '../../../ui/src/lib/i18n/messages/en';
 import { createContext, useContext } from 'react';
 import { locales,pageLabels } from './pageLabels';
 import { useLocales } from 'expo-localization';

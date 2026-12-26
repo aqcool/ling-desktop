@@ -14,43 +14,9 @@ import { usePalette } from '@/lib/theme';
 import { useI18n } from '@/lib/i18n';
 import { ActionButton, Caption, Card, Field, Row, Sheet, Search } from './Controls';
 import { Load } from './LivePanels';
-import { useCopy } from './ChatContent';
+import { linkFor, useCopy } from '@/lib/chatActions';
 import type { Run } from './ChatRequests';
 
-export function linkFor(item: HostSession, line?: ChatLine) {
-  return 'ling://session/' + encodeURIComponent(item.id) + (line ? '?message=' + encodeURIComponent(line.id) : '');
-}
-export function useExport() {
-  const { t } = useI18n();
-  return async (item: HostSession, lines: ChatLine[]) => {
-    const parts = lines.map((line) => {
-      const heading =
-        line.kind === 'user'
-          ? t('message')
-          : line.kind === 'assistant'
-          ? 'Ling'
-          : line.kind === 'error'
-          ? t('errors')
-          : line.event ?? t('queue');
-      const body =
-        line.parts
-          ?.flatMap((p) =>
-            p.type === 'text'
-              ? [p.text]
-              : p.type === 'tool'
-              ? [p.name, ...(p.state.content?.map((o) => (o.type === 'text' ? o.text : o.name || o.mime)) ?? [])]
-              : []
-          )
-          .join('\n\n') ?? line.text;
-      return ['## ' + heading, body, ...(line.attachments?.map((f) => f.name ?? f.mime) ?? [])].join('\n\n');
-    });
-    try {
-      await Share.share({ message: ['# ' + (item.title || item.id), ...parts].join('\n\n') });
-    } catch {
-      Alert.alert(t('actionFailed'));
-    }
-  };
-}
 export function Diff({ api, item, from, to }: { api: NativeHost; item: HostSession; from?: string; to?: string }) {
   const { t } = useI18n();
   const c = usePalette();

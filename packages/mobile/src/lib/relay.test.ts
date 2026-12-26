@@ -6,7 +6,7 @@ test('the relay isolates local credentials and invalidates earlier connections',
   let retries = 0;
   let closed = 0;
   const bridge = await startRelayBridge(() => () => ({
-    fetch(url: URL, init: RequestInit) {
+    fetch(url, init) {
       const headers = new Headers(init.headers);
       equal(headers.has('x-ling-relay'), false);
       equal(headers.has('cookie'), false);
@@ -67,7 +67,7 @@ test('only the private app channel can reach the embedded session services', asy
       fetch: () => new Response('computer'),
       close() {},
     }),
-    (_req: unknown, res: import('node:http').ServerResponse) => res.end('phone')
+    (_req, res) => res.end('phone')
   );
   context.after(() => bridge.stop());
   const request = (path: string, key: string, method = 'GET') =>

@@ -31,7 +31,7 @@ type Props = {
 };
 
 export function WorkspaceFileView(props: Props) {
-  const { api, session, path } = props;
+  const { session, path } = props;
   return <FileView key={JSON.stringify([session.directory, session.id, path])} {...props} />;
 }
 

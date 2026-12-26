@@ -1,4 +1,6 @@
 import { createHash } from 'node:crypto';
+import { isString } from '../shared/guards.js';
+import type { JsonValue } from '../shared/json-values.js';
 import type { SessionClient } from '../ling-sessions/opencode-client-contract.js';
 
 export interface Image {
@@ -24,19 +26,18 @@ export interface Conversation {
   read: () => Promise<Turn[]>;
 }
 
-export function inlineImage(mime: unknown, data: unknown): Image[] {
-  if (typeof mime !== 'string' || !/^image\/(png|jpeg|webp|gif)$/i.test(mime)
-    || typeof data !== 'string' || !data || data.length % 4 || !/^[A-Za-z0-9+/]*={0,2}$/.test(data)) return [];
+export function inlineImage(mime: JsonValue | undefined, data: JsonValue | undefined): Image[] {
+  if (!isString(mime) || !/^image\/(png|jpeg|webp|gif)$/i.test(mime)
+    || !isString(data) || !data || data.length % 4 || !/^[A-Za-z0-9+/]*={0,2}$/.test(data)) return [];
   return [{ mime, data, source: { type: 'inline' } }];
 }
 
-export function inlineImageUrl(url: unknown): Image[] {
-  if (typeof url !== 'string') return [];
+export function inlineImageUrl(url: JsonValue | undefined): Image[] {
+  if (!isString(url)) return [];
   const prefix = /^data:(image\/\w+);base64,/.exec(url);
   return prefix ? inlineImage(prefix[1], url.slice(prefix[0].length)) : [];
 }
 
-// A fork inherits metadata. Only the original copy owns this id, even across concurrent imports.
 export function importId(source: string, key: string) {
   return 'ses_' + createHash('sha256').update(source + '\0' + key).digest('hex').slice(0, 26);
 }

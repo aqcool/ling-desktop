@@ -320,11 +320,12 @@ export function ModelComparison({ host, item, line, draft, close, select }: Comp
         submission = { session: child, id: ascendingId('msg'), ...prompt };
         setPending(submission);
       } else {
-        const snapshot = await host.api.read(submission.session, signal, 60, submission.id);
+        const { id } = submission;
+        const snapshot = await host.api.read(submission.session, signal, 60, id);
         if (signal.aborted) return;
         if (
-          snapshot.confirmedId === submission.id ||
-          snapshot.lines.some((line) => line.id === submission.id && (line.kind === 'user' || line.kind === 'queued'))
+          snapshot.confirmedId === id ||
+          snapshot.lines.some((line) => line.id === id && (line.kind === 'user' || line.kind === 'queued'))
         ) {
           close();
           select(submission.session);

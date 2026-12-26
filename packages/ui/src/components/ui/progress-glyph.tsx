@@ -17,7 +17,7 @@ const activityIcons = {
   permission: 'shield',
 } as const satisfies Record<string, IconName>;
 
-export type Activity = keyof typeof activityIcons;
+type Activity = keyof typeof activityIcons;
 
 export const ProgressGlyph: React.FC<{ state: Activity; className?: string }> = ({ state, className }) => {
   const paused = React.useContext(ClockPausedContext);

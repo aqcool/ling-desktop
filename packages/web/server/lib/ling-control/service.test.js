@@ -1871,7 +1871,7 @@ describe('Ling control service', () => {
 
   it('rejects actions outside the fixed contract', async () => {
     const { service } = createService();
-    await expect(service.execute('session.delete')).rejects.toThrow('Unsupported Ling action');
+    await expect(service.execute('session.delete')).rejects.toThrow('Unsupported ling action: session.delete');
   });
 });
 

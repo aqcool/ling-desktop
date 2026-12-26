@@ -9,12 +9,14 @@
     "allowImportingTsExtensions": true,
     "noEmit": true,
     "paths": {
+      "@ling/ui/*": ["../ui/src/*"],
       "@/*": [
         "./src/*",
         "../ui/src/*"
       ]
     }
   },
+  "references": [{ "path": "../ui/tsconfig.build.json" }],
   "include": [
     "src/**/*.ts",
     "src/**/*.tsx"

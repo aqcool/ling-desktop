@@ -4,7 +4,8 @@ import { conclusion } from './Atlas';
 import { sizes } from '@/lib/preferences';
 import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import { useEffect, useRef, useState } from 'react';
-import { Clipboard, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Clipboard, Platform, Pressable, Text, View } from 'react-native';
+import { messageStyles as styles } from '@/lib/styles';
 import {
   current,
   writable,
@@ -302,24 +303,6 @@ export function Transcript({
   );
 }
 
-const styles = StyleSheet.create({
-  bubble: {
-    alignSelf: 'flex-end',
-    maxWidth: '87%',
-    borderRadius: 23,
-    borderBottomEndRadius: 6,
-    paddingVertical: 11,
-    paddingHorizontal: 16,
-    fontSize: 16,
-    lineHeight: 25,
-    marginBottom: 20,
-    writingDirection: 'auto',
-  },
-  author: { fontSize: 16, fontWeight: '700' },
-  answer: { fontSize: 16, lineHeight: 27, marginBottom: 14 },
-  card: { borderRadius: 24, overflow: 'hidden', paddingBottom: 12, boxShadow: '0 2px 12px #00000008' },
-});
-
 export function EmptyConversation({ children }: { children: React.ReactNode }) {
   const c = usePalette();
   const { t } = useI18n();
@@ -349,5 +332,3 @@ export function Author() {
     </View>
   );
 }
-
-export { styles as messageStyles };

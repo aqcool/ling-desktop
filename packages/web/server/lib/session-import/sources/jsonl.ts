@@ -1,13 +1,15 @@
 import { constants, statSync, type ReadStream } from 'node:fs';
 import { open, readdir, realpath, stat } from 'node:fs/promises';
 import path from 'node:path';
-import { isRecord } from '../../shared/guards.js';
+import type { SQLOutputValue } from 'node:sqlite';
+import { isNumber, isRecord, isString } from '../../shared/object-guards.js';
+import type { JsonObject, JsonValue } from '../../shared/json-values.js';
 import type { Conversation, Turn } from '../opencode.js';
 
-export type Row = Record<string, unknown>;
+export type Row = JsonObject;
+type Field = JsonValue | SQLOutputValue | undefined;
 export type Listing = { items: Conversation[]; unreadable: number };
 
-// Permission errors belong in the listing, not in the "no history" state.
 export function present(file: string) {
   try {
     return Boolean(statSync(file, { throwIfNoEntry: false }));
@@ -16,12 +18,12 @@ export function present(file: string) {
   }
 }
 
-export const string = (value: unknown) => typeof value === 'string' ? value : '';
-export const timestamp = (value: unknown) => typeof value === 'number' && Number.isFinite(new Date(value).getTime())
+export const string = (value: Field) => isString(value) ? value : '';
+export const timestamp = (value: Field) => isNumber(value) && Number.isFinite(new Date(value).getTime())
   ? value : Date.parse(string(value)) || 0;
 
 export function parseRow(line: string): Row {
-  const parsed: unknown = JSON.parse(line);
+  const parsed: JsonValue = JSON.parse(line);
   if (!isRecord(parsed)) throw new Error('Invalid transcript row');
   return parsed;
 }
@@ -36,7 +38,6 @@ export class TranscriptParseError extends Error {
   }
 }
 
-// JSON strings may contain U+2028 and U+2029, which readline treats as line endings.
 async function* transcriptLines(stream: ReadStream) {
   let pending = '';
   for await (const chunk of stream) {

@@ -399,7 +399,6 @@ export const acceptsSecretVersion = (vault: PluginSecretVault, version: string) 
 const mountedKeyVersions = new Map<string, string | null>();
 const embeddedVaults = new Map<string, PluginSecretVault>();
 
-// Native mobile supplies a key from its own OS-protected storage before loading OpenCode.
 export const registerEmbeddedPluginSecretVault = (dataDir: string, key: Buffer | null): PluginSecretVault => {
   const directory = path.resolve(dataDir);
   const existing = embeddedVaults.get(directory);

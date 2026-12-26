@@ -3,7 +3,8 @@ import { useI18n, type Label } from '@/lib/i18n';
 import type { ComputerSettings } from '../../../ui/src/lib/opencode/native-settings';
 import { ActionButton, Caption, Card, Field, Info, Row, Segments, Sheet, Toggle } from './Controls';
 import { Load } from './LivePanels';
-import { useChange, type Target } from './ConfigEditor';
+import type { Target } from './ConfigEditor';
+import { useChange } from './useChange';
 
 export function ContextSettings({ host, directory, web = false }: Target & { web?: boolean }) {
   const [revision, reload] = useState(0);

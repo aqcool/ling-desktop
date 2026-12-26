@@ -4,9 +4,9 @@ import path from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { createKeyedSerializer } from './text-write.js';
 import { detectTextEncoding, decodeText, encodeText } from './text-encoding.js';
+import { isString } from '../shared/guards.js';
 import type { Application, Request } from '../shared/http-contracts.js';
 
-// Same byte limit as the SDK's binary file editor contract. Text may expand to UTF-8 on the wire.
 const maxFileBytes = 20_000_000;
 const tag = (bytes: Uint8Array) => '"' + createHash('sha256').update(bytes).digest('hex') + '"';
 type ResolveTarget = (req: Request, requested: string) => Promise<{ root: string; target: string }>;
@@ -58,7 +58,7 @@ export function registerFileEditorRoutes(app: Application, route: string, resolv
   const serialize = createKeyedSerializer();
   async function locate(req: Request) {
     if (
-      typeof req.query.path !== 'string' ||
+      !isString(req.query.path) ||
       !req.query.path ||
       (req.query.kind !== 'text' && req.query.kind !== 'binary')
     )
@@ -95,7 +95,7 @@ export function registerFileEditorRoutes(app: Application, route: string, resolv
 
   app.post(route, async (req, res) => {
     const expected = req.get('If-Match');
-    if (typeof expected !== 'string' || !/^"[a-f0-9]{64}"$/.test(expected)) return res.sendStatus(400);
+    if (!isString(expected) || !/^"[a-f0-9]{64}"$/.test(expected)) return res.sendStatus(400);
     try {
       const target = await locate(req);
       const text = req.query.kind === 'text';
@@ -104,7 +104,7 @@ export function registerFileEditorRoutes(app: Application, route: string, resolv
         if ((await locate(req)) !== target) return null;
         const existing = await snapshot(target);
         if (tag(existing.bytes) !== expected) return null;
-        let next = body;
+        let next: Buffer = body;
         if (text) {
           const encoding = detectTextEncoding(existing.bytes);
           if (encoding === 'unknown') throw new Error('Unsupported text');

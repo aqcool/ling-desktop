@@ -6,7 +6,7 @@ export function requireSpaceDirectory(id: string, directory: string) {
   if (
     !/^[a-f0-9]{12}$/.test(id) ||
     !routesToUpstream(directory, `space:${id}`) ||
-    /[%\\\u0000-\u001f]/.test(directory) ||
+    /[%\\]/.test(directory) || Array.from(directory).some((char) => char < ' ') ||
     directory.split('/').some((part) => part === '.' || part === '..')
   )
     throw new Error('Invalid space directory');

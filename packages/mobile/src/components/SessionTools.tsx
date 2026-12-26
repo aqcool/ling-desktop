@@ -1,21 +1,18 @@
 import { GuestStatus } from './GuestStatus';
-import { GuestActions, GuestScope, GuestView } from './ChatGuests';
+import { GuestActions, GuestView } from './ChatGuests';
+import { GuestScope } from '@/lib/chatGuests';
 import { useState, useEffect, useContext } from 'react';
 import { Alert, View, Text } from 'react-native';
 import { LeadDigest, Report } from './LeadDigest';
 import { turnTasks, type HostSession, type HostSnapshot } from '../../../ui/src/lib/opencode/native-host';
-import {
-  openWorkflowQuestions,
-  workflowQuestionPageId,
-  canResumeWorkflowRun,
-} from '../../../ui/src/lib/workflows/model';
+import { openWorkflowQuestions, workflowQuestionPageId, canResumeWorkflowRun } from '../../../ui/src/lib/workflows/model';
 import type { Connection } from '@/lib/hosts';
 import { usePalette } from '@/lib/theme';
 import { useI18n } from '@/lib/i18n';
-import { useOpenLink, type Run } from './ChatRequests';
-import { useCopy } from './ChatContent';
+import type { Run } from './ChatRequests';
+import { useCopy, useOpenLink, linkFor, useExport } from '@/lib/chatActions';
 import { ActionButton, Card, Caption, Field, Row, Sheet, Info } from './Controls';
-import { Diff, linkFor, useExport } from './ChatActions';
+import { Diff } from './ChatActions';
 import { TeamOverview } from './TeamOverview';
 import { Load } from './LivePanels';
 import { Peek } from './ModelComparison';

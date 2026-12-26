@@ -3,7 +3,7 @@ import type { GuestOpenCodePluginOptionsUpdate, OpenCodePluginOptionField } from
 import type { Connection } from '@/lib/hosts';
 import { useI18n } from '@/lib/i18n';
 import { ActionButton, Caption, Field, Row, Sheet, Toggle } from './Controls';
-import { useChange } from './ConfigEditor';
+import { useChange } from './useChange';
 import { Load } from './LivePanels';
 
 type Settings = Connection['settings'];

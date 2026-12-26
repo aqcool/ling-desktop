@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { notifyExtension } from '@/lib/push';
 import { setStringAsync } from 'expo-clipboard';
 import {
@@ -15,7 +15,6 @@ import {
   LING_SDK_CHANNEL,
   LING_SDK_API_VERSION,
   GUEST_ITEM_MESSAGE_TEXT_MAX,
-  type StartSessionRequest,
   type GuestModelRef,
   type GuestPopoverContext,
   type GuestPopoverClosedEvent,
@@ -23,7 +22,6 @@ import {
   type GuestMessage,
   type GuestSessionItemMessage,
   type GuestSessionItem,
-  type GuestItem,
   type GuestBlockCall,
   type HostMessage,
   type HostReadyContext,
@@ -33,13 +31,8 @@ import { guestMessageSchema } from '@ling/sdk/schemas';
 import { guestAttachContextText } from '../../../ui/src/lib/guests/attach-text';
 import { withSessionMessages } from '../../../ui/src/lib/guests/session-item';
 import { guestMay } from '../../../ui/src/lib/guests/capabilities';
-import type { ChatGuest } from '../../../ui/src/lib/opencode/native-guests';
 import type { NativeHost, HostSession, ChatLine, PromptAttachment } from '../../../ui/src/lib/opencode/native-host';
-import {
-  collectExtensionBlocks,
-  NO_EXTENSION_BLOCKS,
-  type ExtensionBlocks,
-} from '../../../ui/src/components/chat/uiBlocks/catalog';
+import { GuestScope, requestId, type GuestPanel } from '@/lib/chatGuests';
 import { useI18n } from '@/lib/i18n';
 import { usePalette } from '@/lib/theme';
 import { Caption, Row, Sheet } from './Controls';
@@ -47,71 +40,6 @@ import { StatusControl } from './GuestStatus';
 import { Load } from './LivePanels';
 import ChatGuestFrame from './ChatGuestFrame';
 import type { EditorFrameEvent, EditorFrameInput } from '@/lib/fileEditor';
-
-type Request = Extract<HostMessage, { type: 'resolve' | 'action' }>;
-export type GuestPanel = {
-  guest: ChatGuest;
-  entry: string;
-  request?: Request;
-  item?: GuestItem;
-  status?: boolean;
-  draft?: string;
-};
-type Scope = {
-  compose?: (text: string, append: boolean) => void;
-  navigate?: (target: HostSession, message?: string) => void;
-  workflow?: (id: string) => void;
-  start?: (guest: ChatGuest, issue: StartSessionRequest, navigate: boolean, signal: AbortSignal) => Promise<unknown>;
-  prompt?: (session: HostSession, text: string, send: boolean, signal: AbortSignal) => Promise<{ sent: string }>;
-  guests: ChatGuest[];
-  blocks: ExtensionBlocks;
-  open: (panel: GuestPanel) => void;
-  active?: boolean;
-};
-export const GuestScope = createContext<Scope>({ guests: [], blocks: NO_EXTENSION_BLOCKS, open: () => {} });
-export const requestId = () => ({ channel: LING_SDK_CHANNEL, v: LING_SDK_API_VERSION, id: uuid.v4() } as const);
-
-export function useChatGuests(api: NativeHost, directory: string, enabled: boolean) {
-  const [guests, set] = useState<ChatGuest[]>([]);
-  const [failed, fail] = useState(false);
-  const [revision, reload] = useState(0);
-  const [panel, open] = useState<GuestPanel>();
-  useEffect(() => {
-    if (!enabled) return;
-    const unsubscribe = api.settings.onExtensionsChanged(() => {
-      open(undefined);
-      set([]);
-      reload((n) => n + 1);
-    });
-    const ctrl = new AbortController();
-    const sub = AppState.addEventListener('change', (state) => {
-      if (state === 'active') reload((n) => n + 1);
-      else open(undefined);
-    });
-    void api.guests.list(directory, ctrl.signal).then(
-      (rows) => {
-        if (!ctrl.signal.aborted) {
-          set(rows);
-          fail(false);
-        }
-      },
-      () => {
-        if (!ctrl.signal.aborted) {
-          set([]);
-          fail(true);
-        }
-      }
-    );
-    return () => {
-      unsubscribe();
-      sub.remove();
-      ctrl.abort();
-    };
-  }, [api, directory, enabled, revision]);
-  return { guests, failed, panel, open, retry: () => reload((n) => n + 1) };
-}
-export const blocksOf = (guests: ChatGuest[]) =>
-  collectExtensionBlocks(guests.flatMap((g) => (g.blocks ?? []).map((block) => ({ ...block, guestId: g.id }))));
 
 export function GuestActions({
   session,

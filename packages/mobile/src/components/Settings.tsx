@@ -196,7 +196,7 @@ export function Settings(
     </SettingsIndex>
   );
 }
-export function SettingsIndex({
+function SettingsIndex({
   name,
   page,
   go,

@@ -3,7 +3,7 @@ import { Alert, Text } from 'react-native';
 import type { ContextChange, HostSession, NativeHost } from '../../../ui/src/lib/opencode/native-host';
 import { useI18n } from '@/lib/i18n';
 import { usePalette } from '@/lib/theme';
-import { useChange } from './ConfigEditor';
+import { useChange } from './useChange';
 import { ActionButton, Card, Caption, Field, Page, Pages, Row, Search } from './Controls';
 import { Load } from './LivePanels';
 
@@ -35,7 +35,9 @@ export function ProjectRecords({
   const notes = section === 'notes';
   const resource = notes ? 'notes' : 'todos';
   const parent = () => {
-    if (!busy) draft ? edit(undefined) : back();
+    if (busy) return;
+    if (draft) edit(undefined);
+    else back();
   };
   const save = (op: ContextChange) =>
     void run(

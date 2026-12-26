@@ -61,14 +61,12 @@ export async function importSelected(
       await importConversation(client, directory, source, item);
       imported.push(id);
     } catch (error) {
-      // A racing import or a lost response can leave a complete copy. Never overwrite it.
       const existing = await client.session.get({ sessionID: id }).catch(() => null);
       if (existing?.id === id) {
         skipped.push(id);
         continue;
       }
       failed.push(id);
-      // Parser messages can contain excerpts of the conversation.
       if (error instanceof TranscriptParseError) invalidLines[id] = error.line;
       console.warn('[session-import] Import failed', {
         source, line: invalidLines[id], error: error instanceof Error ? error.name : 'UnknownError',

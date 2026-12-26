@@ -1,6 +1,6 @@
 import type { ReferenceSource, ReferenceRow } from '../../../ui/src/lib/opencode/native-references';
 import { MAGIC_PROMPT_COMMANDS } from '../../../ui/src/components/chat/composer/submit/slashCommands';
-import { GuestScope } from './ChatGuests';
+import { GuestScope } from '@/lib/chatGuests';
 import { guestCommandEntries } from '../../../ui/src/lib/guests/commands';
 import type { ChatGuest } from '../../../ui/src/lib/opencode/native-guests';
 import { useState, useEffect, useContext, useRef } from 'react';

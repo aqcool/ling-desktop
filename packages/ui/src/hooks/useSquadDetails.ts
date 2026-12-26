@@ -4,7 +4,7 @@ import { runtimeFetch } from '@/lib/runtime-fetch';
 import { useLeadVisible } from './useLeadOverview';
 
 import type { SquadRequest } from '@/lib/opencode/team-schemas';
-export { queueSchema, taskSchema, type SquadRequest } from '@/lib/opencode/team-schemas';
+export { queueSchema, taskSchema } from '@/lib/opencode/team-schemas';
 
 export function useSquadDetails<T extends SquadRequest & { key?: string }>(
   { sessionId, squadId, revision }: SquadRequest, directory: string, schema: z.ZodType<T>, key?: string,

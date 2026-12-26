@@ -812,7 +812,6 @@ export const createProjectConfigRuntime = (deps: ProjectConfigDependencies) => {
 
       const hash = sharedTrustHashOf(next);
       const personalNext = { ...personalRaw };
-      // Updating shortcuts alone cannot grant trust to unrelated executable settings.
       if (checked === patch) {
         if (hash) personalNext.sharedTrust = { hash, trustedAt: Date.now() };
         else delete personalNext.sharedTrust;

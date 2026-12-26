@@ -9,7 +9,8 @@ import type { HostSession } from '../../../ui/src/lib/opencode/native-host';
 import { Page, Caption, Card, Info, Row, Search, Sheet, Segments, Toggle } from './Controls';
 import { locales } from '@/lib/pageLabels';
 import type { IconName } from './Icon';
-import { ConfigList, useChange } from './ConfigEditor';
+import { ConfigList } from './ConfigEditor';
+import { useChange } from './useChange';
 import { Profile, EditText, ContextSettings } from './HostPreferences';
 import { ComputerSettings } from './ComputerSettings';
 

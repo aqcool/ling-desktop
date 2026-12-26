@@ -1,4 +1,4 @@
-import { GuestScope } from './ChatGuests';
+import { GuestScope } from '@/lib/chatGuests';
 import {
   matchGuestToolRule,
   rulesForCatalog,
@@ -9,7 +9,6 @@ import {
 import { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Alert, Image, ScrollView, Text, View } from 'react-native';
 import { WebView } from 'react-native-webview';
-import { setStringAsync } from 'expo-clipboard';
 import ChatMarkup from './ChatMarkup';
 import ChatCode from './ChatCode';
 import { toolDetails } from '../../../ui/src/lib/opencode/native-tools';
@@ -22,7 +21,7 @@ import {
   markdown,
   pipeTable,
   type MarkdownNode,
-} from '../../../ui/src/lib/opencode/native-content';
+} from '@ling/ui/lib/opencode/native-content';
 import { SecretCard, SharedPage } from './ChatHostTools';
 import Constants from 'expo-constants';
 import ChatPageFrame from './ChatPageFrame';
@@ -42,18 +41,7 @@ import { usePalette } from '@/lib/theme';
 import { useI18n } from '@/lib/i18n';
 import { Caption, Card, Row, Sheet, Field, ActionButton, Info } from './Controls';
 import { ReplyCard, type ReplyContext } from './ReplyCard';
-import { useOpenLink } from './ChatRequests';
-
-export function useCopy() {
-  const { t } = useI18n();
-  return async (text: string) => {
-    try {
-      if (!(await setStringAsync(text))) throw new Error();
-    } catch {
-      Alert.alert(t('actionFailed'));
-    }
-  };
-}
+import { useCopy, useOpenLink } from '@/lib/chatActions';
 
 type AddImage = (image: PromptAttachment) => void;
 export function Attachment({
@@ -335,7 +323,7 @@ export function Markdown({
                             style={[style, { width: 145, padding: 8, fontWeight: n ? '400' : '600' }]}
                           >
                             {(() => {
-                              if (!/[*_~\x60\[\\]/.test(cell)) return cell;
+                              if (!/[*_~\x60[\\]/.test(cell)) return cell;
                               const [block] = markdown(cell).nodes;
                               return block?.type === 'paragraph' ? block.children.map(draw) : cell;
                             })()}

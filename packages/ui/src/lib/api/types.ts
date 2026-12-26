@@ -3,11 +3,11 @@ import type { NotificationPayload } from '@/lib/notifications/notificationShapes
 import type { DesktopSettings } from '@/lib/settings/registry';
 import type { SettingsUpdatePayload } from './project-types';
 import type { GitIdentityProfile, GitIdentitySummary } from './git-identity';
+import type { ApplyGitTurn } from './git-turn';
 import type { GitPathUnavailableReason } from './git-path-diff';
 import type { GitWorktreeValidationResult } from './worktree-validation';
 import type { GitWorktreeInfo } from './git-worktree-info';
-export type { GitWorktreeInfo } from './git-worktree-info';
-export type { GitWorktreeValidationResult };
+export type { GitWorktreeInfo, GitWorktreeValidationResult };
 import type { PushAPI } from './push';
 import type { FilesAPI } from './files-api';
 import type { HubAgentsAPI, RemoteClientRecord } from './remote-client-record';
@@ -1112,7 +1112,7 @@ export interface GitAPI {
   previewGitWorktree?(directory: string, payload: CreateGitWorktreePayload): Promise<GitWorktreeCreateResult>;
   createGitWorktree?(directory: string, payload: CreateGitWorktreePayload): Promise<GitWorktreeCreateResult>;
   deleteGitWorktree?(directory: string, payload: RemoveGitWorktreePayload): Promise<{ success: boolean }>;
-  applyGitTurn?: import('./git-turn').ApplyGitTurn;
+  applyGitTurn?: ApplyGitTurn;
   createGitCommit?(directory: string, message: string, options?: CreateGitCommitOptions): Promise<GitCommitResult>;
   gitPush?(directory: string, options?: { remote?: string; branch?: string; options?: string[] | Record<string, unknown> }): Promise<GitPushResult>;
   gitPull?(directory: string, options?: GitPullOptions): Promise<GitPullResult>;

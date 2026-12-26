@@ -4,7 +4,7 @@ export const sizes = { small: 14, normal: 16, large: 19 };
 export const rates = ['0.8×', '1.0×', '1.2×'] as const;
 export const extensions = ['routes', 'charts', 'clip'] as const;
 export type Extension = (typeof extensions)[number];
-export type Installation = 'enabled' | 'disabled' | 'absent';
+type Installation = 'enabled' | 'disabled' | 'absent';
 export type Provider = { name: string; model: string };
 export const appDefaults = {
   signedIn: false,

@@ -43,7 +43,6 @@ export async function listZCode(home: string, include?: (key: string) => boolean
   const db = new DatabaseSync(file, { readOnly: true });
   try {
     const live = 'FROM session WHERE parent_id IS NULL AND time_deleted IS NULL';
-    // The UI holds hashed IDs. Match just the keys before fetching either database's metadata.
     const params: string[] = [];
     if (include) {
       const keys: string[] = [];
@@ -64,7 +63,6 @@ export async function listZCode(home: string, include?: (key: string) => boolean
           tasks.set(string(row.task_id), { title: string(row.title), archived: !!row.archived, deleted: !!row.deleted });
         }
       } catch {
-        // The CLI database also carries its own titles and deletion markers.
         result.unreadable++;
       } finally {
         tasksDb?.close();

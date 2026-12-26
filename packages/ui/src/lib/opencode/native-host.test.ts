@@ -432,7 +432,20 @@ test("space requests pin global reads and reject conflicting directory routes be
   await transport("https://paired.test/api/session/active")
   await expect(transport("https://paired.test/api/session?directory=/outside")).rejects.toThrow()
   await expect(transport("https://paired.test/api/session",{headers:{"x-opencode-directory":encodeURIComponent(space.directory+"/../../../elsewhere")}})).rejects.toThrow()
+  for (const invalid of ["\0", "\t", "\u001f", "%", "\\"]) {
+    const directory = encodeURIComponent(space.directory + "/" + invalid)
+    await expect(transport("https://paired.test/api/session?directory=" + directory)).rejects.toThrow()
+  }
   expect(calls).toEqual(["https://paired.test/api/spaces/123456abcdef/session/active"])
+})
+
+test("native guest worktrees hide only marked integration checkouts and the project itself", async () => {
+  const worktrees = [
+    { path: "/repo" }, { path: "/a", integrateCheckout: false }, { path: "/b" }, { path: "/tmp", integrateCheckout: true },
+  ]
+  const host = createNativeHost("https://host.test", async () => Response.json({ projects: [{ directory: "/repo", worktrees }] }))
+  const listed = await host.guestWorktrees("/repo", new AbortController().signal)
+  expect(listed.map((row) => row.directory)).toEqual(["/a", "/b"])
 })
 
 test("the computer session list excludes space sessions even on an older merging server", async () => {

@@ -13,7 +13,7 @@ import { useUIStore } from '@/stores/useUIStore';
 import { useSessionUIStore } from '@/sync/session-ui-store';
 import { ChildStoreManager } from '@/sync/child-store';
 import { SessionMessageLoader } from '@/sync/session-message-loader';
-import { SyncRuntimeContext, type SyncRuntime } from '@/sync/sync-runtime-context';
+import { SyncContext, SyncRuntimeContext, type SyncRuntime } from '@/sync/sync-runtime-context';
 import { OpenCode } from '@opencode/client';
 
 let MobileStatusPane: typeof import('./MobileStatusPane').MobileStatusPane;
@@ -44,7 +44,9 @@ const settle = () => act(async () => { for (let i = 0; i < 5; i += 1) await Prom
 const render = async (visible: boolean, sectionsDialogOpen = false) => {
   await act(async () => root.render(
     <RuntimeAPIContext.Provider value={runtimeApis}><I18nProvider><SyncRuntimeContext.Provider value={runtime}>
-      <MobileStatusPane visible={visible} onLeave={() => {}} sectionsDialogOpen={sectionsDialogOpen} onSectionsDialogOpenChange={() => {}} />
+      <SyncContext.Provider value={{ ...runtime, directory: DIR }}>
+        <MobileStatusPane visible={visible} onLeave={() => {}} sectionsDialogOpen={sectionsDialogOpen} onSectionsDialogOpenChange={() => {}} />
+      </SyncContext.Provider>
     </SyncRuntimeContext.Provider></I18nProvider></RuntimeAPIContext.Provider>,
   ));
   await settle();

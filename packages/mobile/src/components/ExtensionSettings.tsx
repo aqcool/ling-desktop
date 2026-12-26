@@ -4,7 +4,7 @@ import type { Connection } from '@/lib/hosts';
 import { useI18n } from '@/lib/i18n';
 import { ActionButton, Caption, Field, Row, Sheet, Toggle } from './Controls';
 import { Load } from './LivePanels';
-import { useChange } from './ConfigEditor';
+import { useChange } from './useChange';
 
 type Settings = Connection['settings'];
 type Snapshot = Awaited<ReturnType<Settings['readExtensionSettings']>>;
@@ -64,6 +64,7 @@ function SettingField({
       {field.description && <Caption>{field.description}</Caption>}
       {draft !== undefined && (
         <ActionButton
+          icon="check"
           label={t('save')}
           disabled={busy || (secret && !text)}
           onPress={() => {

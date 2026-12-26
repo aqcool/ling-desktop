@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Alert, Animated, View, type ScrollView } from 'react-native';
+import { Alert, Animated, View, type ScrollViewInstance } from 'react-native';
 import { GestureDetector, GestureHandlerRootView, usePanGesture } from 'react-native-gesture-handler';
 import { Icon } from './Icon';
 import { dropTarget } from '@/lib/dragOrder';
@@ -89,7 +89,7 @@ export function ChatStarters({
   const [expanded, expand] = useState<string>();
   const c = usePalette();
   const centers = useRef(new Map<string, number>());
-  const scroll = useRef<ScrollView>(null);
+  const scroll = useRef<ScrollViewInstance>(null);
   const bounds = useRef({ offset: 0, height: 0, top: 0, content: 0 });
   const drag = useRef<{ key: string; order: string[]; offset: number; dy: number; y?: number } | undefined>(undefined);
   const [over, hover] = useState<string>();

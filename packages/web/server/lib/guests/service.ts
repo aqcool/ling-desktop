@@ -42,7 +42,6 @@ const SERVICE_HEALTH_PATH = '/health';
 const LING_SERVICE_AUTH_HEADER = 'authorization';
 type ServiceHeaders = { Accept: string; authorization: string; [LING_LOCALE_HEADER]: string; 'Content-Type'?: string };
 
-// Embedded Node hosts can supply an independently stoppable service worker.
 type ServiceProcess = Pick<ChildProcess, 'exitCode' | 'signalCode' | 'pid' | 'stdout' | 'stderr'> & {
   once(event: 'exit', listener: (code: number | null, signal: NodeJS.Signals | null) => void): void;
   kill(signal: NodeJS.Signals): boolean;
@@ -134,9 +133,9 @@ export const beginGuestServiceHost = ({ registryDir = null, readSettings = noSet
       }, () => {})
       : Promise.resolve(),
     readSettings,
-    ...(launchService ? { launchService } : {}),
-    ...(authorizeService ? { authorizeService } : {}),
   };
+  if (launchService) hostLifecycle.launchService = launchService;
+  if (authorizeService) hostLifecycle.authorizeService = authorizeService;
 };
 
 export const beginGuestServiceHostWithDeferredSweep = (options: Parameters<typeof beginGuestServiceHost>[0]) => {

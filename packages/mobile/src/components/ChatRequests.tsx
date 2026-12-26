@@ -1,8 +1,8 @@
-import { useRouter } from 'expo-router';
-import { chatTarget, chatFilePath } from '@/lib/chatLinks';
+import { useOpenLink } from '@/lib/chatActions';
+import { chatFilePath } from '@/lib/chatLinks';
 import { WorkspaceFileView } from './WorkspaceFileView';
 import { useState } from 'react';
-import { Alert, Linking, Text, View } from 'react-native';
+import { Alert, Text, View } from 'react-native';
 import type {
   HostForm,
   HostPermission,
@@ -23,46 +23,6 @@ import { usePalette } from '@/lib/theme';
 import { ActionButton, Card, Caption, Field, Row, Sheet, Toggle } from './Controls';
 
 export type Run = (work: (item: HostSession, signal: AbortSignal) => Promise<void>) => Promise<void>;
-
-export function useOpenLink() {
-  const { t } = useI18n();
-  const router = useRouter();
-  return (href: string, onOpened?: () => void) => {
-    const target = href.startsWith('ling://') ? chatTarget(href) : undefined;
-    if (target) {
-      Alert.alert(t('sessions'), href, [
-        { text: t('cancel'), style: 'cancel' },
-        {
-          text: t('confirm'),
-          onPress: () => {
-            router.setParams(target);
-            onOpened?.();
-          },
-        },
-      ]);
-      return;
-    }
-    let url: URL;
-    try {
-      url = new URL(href);
-      if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password) throw new Error();
-    } catch {
-      Alert.alert(t('actionFailed'));
-      return;
-    }
-    Alert.alert(url.host, url.href, [
-      { text: t('cancel'), style: 'cancel' },
-      {
-        text: t('confirm'),
-        onPress: () =>
-          void Linking.openURL(url.href).then(
-            () => onOpened?.(),
-            () => Alert.alert(t('actionFailed'))
-          ),
-      },
-    ]);
-  };
-}
 
 function Question({
   form,

@@ -1,4 +1,5 @@
-import { GuestScope, GuestView } from './ChatGuests';
+import { GuestScope } from '@/lib/chatGuests';
+import { GuestView } from './ChatGuests';
 import { useContext, useMemo, useState, type ReactNode } from 'react';
 import { View, Text, ScrollView } from 'react-native';
 import {
@@ -21,7 +22,7 @@ import {
   pageAnswerSummary,
 } from '../../../ui/src/components/chat/uiBlocks/answer';
 import type { HostSession, NativeHost, ReplyAnswer } from '../../../ui/src/lib/opencode/native-host';
-import { replyProgram } from '../../../ui/src/lib/opencode/native-content';
+import { replyProgram } from '@ling/ui/lib/opencode/native-content';
 import { useI18n } from '@/lib/i18n';
 import { usePalette } from '@/lib/theme';
 import ChatValue from './ChatValue';

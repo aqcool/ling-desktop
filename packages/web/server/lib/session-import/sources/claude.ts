@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { isRecord } from '../../shared/guards.js';
+import { isRecord, isString } from '../../shared/guards.js';
 import { inlineImage, type Image, type Turn } from '../opencode.js';
 import { listTranscripts, rows, string, timestamp, type Row } from './jsonl.js';
 
@@ -8,7 +8,7 @@ function message(row: Row): Turn | null {
   const { content, model } = row.message;
   const files: Image[] = [];
   const parts: string[] = [];
-  if (typeof content === 'string') parts.push(content);
+  if (isString(content)) parts.push(content);
   if (Array.isArray(content)) {
     for (const block of content) {
       if (!isRecord(block)) continue;
@@ -44,7 +44,6 @@ export function listClaude(home: string, include: (key: string) => boolean) {
       return { title, directory };
     },
     async read(file) {
-      // Follow the selected branch through tool and progress records, including rows with no visible text.
       const nodes = new Map<string, { parent: string; turn: Turn | null }>();
       let leaf = '';
       for await (const row of rows(file)) {

@@ -162,7 +162,3 @@ export const useSessionTodosStore = create<SessionTodosState>()((set, get) => {
 export const useSessionTodos = (sessionId: string | null): SessionTodo[] => useSessionTodosStore(
   (state) => (sessionId ? state.entries[sessionId]?.todos ?? EMPTY : EMPTY),
 );
-
-export const selectSessionTodosOn = (sessionId: string | null) => (state: SessionTodosState): boolean => (
-  sessionId ? state.entries[sessionId]?.state === 'ready' : false
-);

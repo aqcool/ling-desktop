@@ -25,7 +25,7 @@ const schema = z.object({
   thickness: z.number().min(0.5).max(2).catch(1),
   glow,
 });
-export type ActivityVisuals = z.infer<typeof schema>;
+type ActivityVisuals = z.infer<typeof schema>;
 export const defaultVisuals = schema.parse({});
 const key = 'ling-activity-visuals';
 

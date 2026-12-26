@@ -23,3 +23,21 @@ export const styles = StyleSheet.create({
   },
   heading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 },
 });
+
+export const messageStyles = StyleSheet.create({
+  bubble: {
+    alignSelf: 'flex-end',
+    maxWidth: '87%',
+    borderRadius: 23,
+    borderBottomEndRadius: 6,
+    paddingVertical: 11,
+    paddingHorizontal: 16,
+    fontSize: 16,
+    lineHeight: 25,
+    marginBottom: 20,
+    writingDirection: 'auto',
+  },
+  author: { fontSize: 16, fontWeight: '700' },
+  answer: { fontSize: 16, lineHeight: 27, marginBottom: 14 },
+  card: { borderRadius: 24, overflow: 'hidden', paddingBottom: 12, boxShadow: '0 2px 12px #00000008' },
+});

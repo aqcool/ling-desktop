@@ -24,7 +24,7 @@ import {
 } from '@/lib/fileEditor';
 import { runDeviceGuestStorage } from '../../../ui/src/lib/guests/device-storage';
 import { serviceBytes, bridgeBytes } from '../../../ui/src/lib/opencode/guest-transfer';
-import { parseHostMessage } from '@ling/sdk/schemas';
+import { hostMessageSchema, parseHostMessage } from '@ling/sdk/schemas';
 import { inlineRelayHtmlDocument } from '../../../ui/src/lib/relay/inline-document';
 import { machineFrameDocument, machineFrameMessageSchema } from '../../../ui/src/lib/guests/machine-frame';
 
@@ -214,9 +214,9 @@ export default function ChatGuestFrame(props: Props) {
         if (!document.hidden) {
           const snapshot = await latest.current.invoke(message);
           if (stopped || signal.aborted) return;
-          const update = parseHostMessage({ ...envelope, type, payload: { subscriptionId, snapshot } });
-          if (!update) throw new Error('Invalid snapshot');
-          send(update);
+          const update = hostMessageSchema.safeParse({ ...envelope, type, payload: { subscriptionId, snapshot } });
+          if (!update.success) throw new Error('Invalid snapshot');
+          send(update.data);
         }
         timer = setTimeout(
           () =>

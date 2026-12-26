@@ -15,7 +15,7 @@
     "prebuild:ios": "bun engine/prepare.mjs ios && expo prebuild --platform ios --no-install && cd ios && pod install",
     "build:android:debug": "bun run prebuild:android && cd android && ./gradlew assembleDebug",
     "build:ios:simulator": "bun run prebuild:ios && xcodebuild -workspace ios/Ling.xcworkspace -scheme Ling -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath ios/build CODE_SIGNING_ALLOWED=NO build",
-    "type-check": "tsc --noEmit",
+    "type-check": "bun check -b",
     "test": "node --test src/lib/*.test.ts",
     "lint": "oxlint -c ../../oxlint.config.ts --report-unused-disable-directives src"
   },

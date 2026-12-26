@@ -10,6 +10,7 @@ import {
   StyleSheet,
   Text,
   TextInput,
+  type TextInputInstance,
   useColorScheme,
   View,
 } from 'react-native';
@@ -131,7 +132,7 @@ export function Conversation({
 }
 
 type ComposerProps = {
-  input?: Ref<TextInput>;
+  input?: Ref<TextInputInstance>;
   cursor?: (offset: number) => void;
   draft: string;
   edit: (text: string) => void;

@@ -1,7 +1,7 @@
 'use dom';
 import type { DOMProps } from 'expo/dom';
 import { useEffect, useState } from 'react';
-import { codeTokens } from '../../../ui/src/lib/opencode/native-highlight';
+import { codeTokens } from '@ling/ui/lib/opencode/native-highlight';
 
 export default function ChatCode({
   source,

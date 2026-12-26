@@ -1,64 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
+import { useChange } from './useChange';
 import { useI18n, type Label } from '@/lib/i18n';
 import type { Connection } from '@/lib/hosts';
-import { ReloadPending, type NativeEntity, type NativeFields } from '../../../ui/src/lib/opencode/native-settings';
+import type { NativeEntity, NativeFields } from '../../../ui/src/lib/opencode/native-settings';
 import { ActionButton, Caption, Card, Field, Info, Row, Search, Segments, Sheet, Toggle } from './Controls';
 import { Load } from './LivePanels';
 
 export type Target = { host: Connection; directory: string };
 type Resource = Target & { resource: NativeEntity };
 type Entity = Awaited<ReturnType<Connection['settings']['entity']>>;
-
-export function useChange() {
-  const { t } = useI18n();
-  const after = useRef<(() => void) | null>(null);
-  const pending = useRef<AbortController | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [reload, setReload] = useState<ReloadPending>();
-  const [failed, setFailed] = useState(false);
-  useEffect(() => () => pending.current?.abort(), []);
-  async function run(write: (signal: AbortSignal) => Promise<unknown>, done: () => void) {
-    if (pending.current) return;
-    const control = new AbortController();
-    pending.current = control;
-    setBusy(true);
-    setFailed(false);
-    try {
-      await write(control.signal);
-      if (!control.signal.aborted) done();
-    } catch (cause) {
-      if (!control.signal.aborted) {
-        if (cause instanceof ReloadPending) {
-          after.current = done;
-          setReload(cause);
-        } else setFailed(true);
-      }
-    } finally {
-      pending.current = null;
-      if (!control.signal.aborted) setBusy(false);
-    }
-  }
-  return {
-    busy: busy || !!reload,
-    run,
-    error: reload ? (
-      <Row
-        label={t('saved') + ' · ' + t('reconnect')}
-        icon="reconnect"
-        disabled={busy}
-        onPress={() =>
-          void run(reload.retry, () => {
-            setReload(undefined);
-            setFailed(false);
-            after.current?.();
-          })
-        }
-      />
-    ) : failed ? (
-      <Caption>{t('actionFailed')}</Caption>
-    ) : null,
-  };
-}
 
 export function ConfigList(props: Resource) {
   const { host, directory, resource } = props;

@@ -206,21 +206,21 @@ const session = z
   })
   .transform(({ location, metadata, ...item }) => {
     const moved = movedToOf(metadata, item.id);
+    const access = moved
+      ? { readOnly: 'movedReadOnly' as const, movedMachine: moved.machine }
+      : isOperatorChildSession({ metadata })
+      ? { readOnly: 'readOperator' as const }
+      : item.parentID && !isReviewSession({ metadata })
+      ? { readOnly: 'readSubagent' as const }
+      : {};
     return {
       ...item,
+      ...access,
       directory: location.directory,
       ...(metadata?.hidden === true ? { hidden: true as const } : {}),
       ...(metadata ? { run: getMultiRunMembership({ id: item.id, metadata }) ?? undefined } : {}),
       ...(metadata ? { pinned: getContextObligatoryMessages({ ...item, metadata }).map((entry) => entry.id) } : {}),
-      ...(moved
-        ? { readOnly: 'movedReadOnly' as const, movedMachine: moved.machine }
-        : isOperatorChildSession({ metadata })
-        ? { readOnly: 'readOperator' as const }
-        : item.parentID && !isReviewSession({ metadata })
-        ? { readOnly: 'readSubagent' as const }
-        : {}),
-      ...(metadata
-        ? { links: sessionLinks.parse(metadata).ling, digest: getLeadDigest({ metadata, parentID: item.parentID }) }
+      ...(metadata ? { links: sessionLinks.parse(metadata).ling, digest: getLeadDigest({ metadata, parentID: item.parentID }) }
         : {}),
       ...(metadata ? { mode: sessionPermissionModeOf(metadata), goal: getSessionGoal({ metadata }) } : {}),
     };
@@ -697,7 +697,7 @@ function renderLines(rows: z.output<typeof message>[]): ChatLine[] {
   }
   return result;
 }
-export function relativePath(path: string) {
+function relativePath(path: string) {
   if (
     !path ||
     path.includes('\0') ||
@@ -1537,7 +1537,7 @@ export function createNativeHost(
         name: z.string().optional(),
         branch: z.string().optional(),
         prunable: z.boolean().optional(),
-        integrateCheckout: z.boolean().optional(),
+        integrateCheckout: z.boolean().optional().transform((flag) => flag || undefined),
       });
       const { projects } = z
         .object({ projects: z.tuple([z.object({ directory: z.literal(directory), worktrees: z.array(tree) })]) })

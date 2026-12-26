@@ -3,9 +3,6 @@ import React from 'react';
 const NONE: ReadonlySet<string> = new Set();
 const OUT_OF_FLOW = new Set(['absolute', 'fixed']);
 
-export const FIT_LABEL_CLASS = 'max-w-[16rem] truncate';
-export const FOLDED_LABEL_CLASS = 'sr-only max-w-[16rem]';
-
 export function useFittingLabels(rowRef: React.RefObject<HTMLElement | null>, order: readonly string[]): ReadonlySet<string> {
     const [folded, setFolded] = React.useState<ReadonlySet<string>>(NONE);
     const foldedRef = React.useRef(folded);

@@ -24,7 +24,8 @@ import { SessionTools, LiveWork, MoveTargets } from './SessionTools';
 import { HistorySearch, MessageMenu, type SearchHits } from './ChatActions';
 import { Attachment, ChatContent, FocusedText, Markdown } from './ChatContent';
 import { ModelComparison } from './ModelComparison';
-import { GuestScope, GuestSheet, blocksOf, requestId, useChatGuests } from './ChatGuests';
+import { GuestSheet } from './ChatGuests';
+import { GuestScope, blocksOf, requestId, useChatGuests } from '@/lib/chatGuests';
 import type { GuestWorktree } from '@ling/sdk';
 import { guestMay } from '../../../ui/src/lib/guests/capabilities';
 import { guestCommandEntries } from '../../../ui/src/lib/guests/commands';
@@ -33,13 +34,7 @@ import { ChatTrust } from './ChatTrust';
 import { ChatRequests } from './ChatRequests';
 import { findMagicPromptCommand } from '../../../ui/src/components/chat/composer/submit/slashCommands';
 import { GuestReferences, ChatSuggestions } from './ChatSuggestions';
-import type {
-  Delivery,
-  ChatLine,
-  HostSession,
-  HostSnapshot,
-  PromptAttachment,
-} from '../../../ui/src/lib/opencode/native-host';
+import type { Delivery, ChatLine, HostSession, HostSnapshot, PromptAttachment } from '../../../ui/src/lib/opencode/native-host';
 import type { Connection } from '@/lib/hosts';
 import { ascendingId } from '../../../ui/src/lib/opencode/ids';
 import { DictationSheet } from './DictationSheet';
@@ -50,7 +45,8 @@ import { Conversation, Composer } from './Conversation';
 import { isSpeaking, speak, stopReading, type Reading } from '@/lib/reading';
 import { sizes } from '@/lib/preferences';
 import { Load, WorkspaceFiles, SessionDetails, CatalogPicker } from './LivePanels';
-import { EmptyConversation, Author, messageStyles } from './Transcript';
+import { EmptyConversation, Author } from './Transcript';
+import { messageStyles } from '@/lib/styles';
 import { Icon } from './Icon';
 import { ActionButton, Caption, Field, Row, Sheet } from './Controls';
 

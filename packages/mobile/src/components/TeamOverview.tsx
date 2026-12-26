@@ -5,7 +5,7 @@ import { useI18n } from '@/lib/i18n';
 import { usePalette } from '@/lib/theme';
 import { Caption, Info, Row, Toggle } from './Controls';
 import { Load } from './LivePanels';
-import { useChange } from './ConfigEditor';
+import { useChange } from './useChange';
 
 type Props = { api: NativeHost; item: HostSession; open: (id: string) => void };
 type Overview = Awaited<ReturnType<NativeHost['leadOverview']>>;
@@ -217,7 +217,7 @@ export function TeamOverview(props: Props) {
           <Row
             label={t('overview')}
             icon="reconnect"
-            disabled={busy || page.refresh.running || item.readOnly || (page.refresh.nextAllowedAt ?? 0) > Date.now()}
+            disabled={busy || page.refresh.running || !!item.readOnly || (page.refresh.nextAllowedAt ?? 0) > Date.now()}
             value={page.refresh.running ? t('running') : t('refresh')}
             onPress={() => change('refresh')}
           />
@@ -238,7 +238,7 @@ export function TeamOverview(props: Props) {
           <Toggle
             label={t('leadReview')}
             value={page.strategy.enabled}
-            disabled={busy || item.readOnly}
+            disabled={busy || !!item.readOnly}
             onChange={change}
           />
           {!!page.directions?.length && <Caption>{t('leadDirections')}</Caption>}

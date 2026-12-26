@@ -75,12 +75,17 @@
         "src/**/*.{ts,tsx}"
       ]
     },
+    "packages/computer-use": {
+      "entry": ["src/worker.mjs"]
+    },
     "packages/electron": {
       "entry": [
         "entry.mjs",
         "main.mjs",
         "preload.cjs",
         "browser-panel-preload.cjs",
+        "computer-permission.cjs",
+        "computer-preview.cjs",
         "tray.mjs",
         "ssh-manager.mjs",
         "opencode-cwd.mjs",
@@ -124,7 +129,8 @@
       ]
     },
     "packages/mobile": {
-      "entry": ["src/app/**/*.tsx", "src/**/*.test.ts"],
+      "paths": { "@ling/ui/*": ["../ui/src/*"] },
+      "entry": ["src/app/**/*.{ts,tsx}", "src/**/*.test.ts"],
       "project": ["src/**/*.{ts,tsx}"]
     }
   }

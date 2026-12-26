@@ -12,7 +12,7 @@ import type { NativeHost, HostSession } from '../../../ui/src/lib/opencode/nativ
 import { useI18n } from '@/lib/i18n';
 import { usePalette } from '@/lib/theme';
 import { ChatChart } from './ChatChart';
-import { useOpenLink } from './ChatRequests';
+import { useOpenLink } from '@/lib/chatActions';
 import { Caption, Row, Card, Info } from './Controls';
 
 type Control = GuestStatusAction | GuestStatusControl | Extract<GuestStatusContent, { kind: 'segmented' }>;

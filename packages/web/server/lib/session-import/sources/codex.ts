@@ -5,7 +5,7 @@ import { listTranscripts, present, rows, string, timestamp, type Listing, type R
 
 const uuid = /([0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})\.jsonl$/i;
 
-export async function listCodex(home: string, include: (key: string) => boolean) {
+async function codexTitles(home: string) {
   const titles = new Map<string, string>();
   const index = path.join(home, 'session_index.jsonl');
   if (present(index)) {
@@ -13,8 +13,15 @@ export async function listCodex(home: string, include: (key: string) => boolean)
       for await (const row of rows(index)) {
         if (row.id && row.thread_name) titles.set(string(row.id), string(row.thread_name));
       }
-    } catch { /* Rollouts carry their own title fallback. */ }
+    } catch {
+      return titles;
+    }
   }
+  return titles;
+}
+
+export async function listCodex(home: string, include: (key: string) => boolean) {
+  const titles = await codexTitles(home);
   const result: Listing = { items: [], unreadable: 0 };
   for (const folder of ['sessions', 'archived_sessions']) {
     const root = path.join(home, folder);
@@ -52,13 +59,12 @@ export async function listCodex(home: string, include: (key: string) => boolean)
 
 function responseMessage(p: Row, time: number, model: string): Turn | null {
   if (p.type !== 'message' || !Array.isArray(p.content) || (p.role !== 'user' && p.role !== 'assistant')) return null;
-  const blocks = p.content.filter(isRecord);
+  const blocks = p.content.filter((block) => isRecord(block));
   const kind = p.role === 'user' ? 'input_text' : 'output_text';
   const parts = blocks.filter(block => block.type === kind).map(block => string(block.text));
   const files = blocks.flatMap(block => block.type === 'input_image' ? inlineImageUrl(block.image_url) : []);
   const text = (files.length ? parts.filter(part => !/^<\/?image(?: name=[^>]*)?>$/.test(part.trim())) : parts).join('\n');
   if (p.role === 'assistant') return text ? { role: 'assistant', text, time, model } : null;
-  // Rollouts also encode injected context as user messages.
   if (/^\s*(?:# AGENTS\.md instructions|<(?:environment_context|permissions instructions|user_instructions|turn_aborted|skill|subagent_notification|collaboration_mode|instructions|user_shell_command|app-context|system-reminder|local_command_output)\b)/i.test(text)) return null;
   return text || files.length ? { role: 'user', text, time, files } : null;
 }
@@ -105,7 +111,6 @@ async function readCodex(file: string, key: string) {
       }
     }
     if (!turn) continue;
-    // Most rollouts pair a model-facing item with a UI event, in either order.
     const last = turns.at(-1);
     if (last && previousKind && previousKind !== row.type && sameMessage(last, turn)) {
       if (!last.files?.length && turn.files?.length) last.files = turn.files;

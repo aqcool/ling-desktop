@@ -8,48 +8,16 @@ import {
   writable,
   runnable,
   routes,
-  routeFile,
-  itineraryText,
-  checklist,
+  documents,
+  loginBefore,
+  loginAfter,
   type State,
   type Action,
-  type Route,
 } from '@/lib/demo';
 import { useI18n } from '@/lib/i18n';
 import { usePalette } from '@/lib/theme';
 import { ActionButton, Info, Card, Caption, Page, Pages, Row, Segments, Toggle } from './Controls';
 import { Landscape } from './Settings';
-
-const before = '<Button onPress={login}>登录</Button>';
-const after = '<Button disabled={pending} onPress={login}>登录</Button>';
-type Document = { name: string; text: string; route?: Route };
-
-export function documents(state: State): Document[] {
-  const device = state[state.host];
-  const session = current(state);
-  const tests = { name: 'src/login.test.ts', text: testChange };
-  if (session.place) return session.messages.length ? [tests] : [];
-  switch (session.project) {
-    case 'Atlas': {
-      const written = device.sessions.some((item) => item.decision === 'allowed');
-      return [
-        { name: 'src/LoginButton.tsx', text: written ? after : before },
-        { name: '设计稿索引.md', text: '登录页 · v3\n首页 · v2' },
-        ...(state.atlas.places.some((p) => p.applied) ? [tests] : []),
-      ];
-    }
-    case '溪山周刊':
-      return [
-        {
-          name: '春季刊前言.md',
-          text: '春天沿着溪流回到山里。\n\n这一期，我们从旧桥边出发，记录一条河流经过的村落、田野和人家。',
-        },
-        { name: '采访提纲.md', text: '第一次来溪边是什么时候？\n最喜欢哪一段路？' },
-      ];
-    case '个人':
-      return [...device.files.map((route) => ({ name: routeFile, text: itineraryText(route), route })), checklist];
-  }
-}
 
 export function Diff() {
   const c = usePalette();
@@ -57,10 +25,10 @@ export function Diff() {
     <View style={{ padding: 12, gap: 8 }}>
       <Text style={{ color: c.muted }}>src/LoginButton.tsx</Text>
       <Text selectable style={{ color: c.muted, textDecorationLine: 'line-through', lineHeight: 22 }}>
-        − {before}
+        − {loginBefore}
       </Text>
       <Text selectable style={{ color: c.ink, lineHeight: 22 }}>
-        + {after}
+        + {loginAfter}
       </Text>
     </View>
   );

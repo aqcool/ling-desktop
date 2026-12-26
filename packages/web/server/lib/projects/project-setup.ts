@@ -122,14 +122,13 @@ export class StarterConflict extends Error {
 const starterList = z.array(z.object({ type: z.enum(['command', 'skill']), name: z.string().trim().min(1) }));
 const starterChange = z.object({ expected: starterList, next: starterList });
 
-// Call inside the setup write lock. Legacy array patches still replace the list.
 export function checkedStarterPatch(patch: SharedProjectDocument, current: DraftStarter[]): SharedProjectDocument {
   if (!isObjectRecord(patch.draftStarters)) return patch;
   const change = starterChange.safeParse(patch.draftStarters);
   if (!change.success) throw new Error('draftStarters must be an array or a conditional update');
   const { expected, next } = change.data;
   if (expected.length !== current.length || expected.some((row, index) =>
-    row.type !== current[index].type || row.name !== current[index].name)) throw new StarterConflict();
+    row.type !== current[index]?.type || row.name !== current[index]?.name)) throw new StarterConflict();
   return { ...patch, draftStarters: next };
 }
 

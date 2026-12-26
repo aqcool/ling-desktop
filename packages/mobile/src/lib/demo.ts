@@ -1,4 +1,4 @@
-import { atlas, validPlace, validFlow, type Atlas, type Place, type Workflow } from './atlas.ts';
+import { atlas, testChange, validPlace, validFlow, type Atlas, type Place, type Workflow } from './atlas.ts';
 import { appDefaults, hostDefaults, type Provider } from './preferences.ts';
 import type { GuestToolCard } from '@ling/sdk';
 
@@ -166,6 +166,37 @@ export function runnable(state: State, host = state.host) {
 export function writable(state: State) {
   return runnable(state) && !state[state.host].prefs.readOnly;
 }
+export const loginBefore = '<Button onPress={login}>登录</Button>';
+export const loginAfter = '<Button disabled={pending} onPress={login}>登录</Button>';
+type Document = { name: string; text: string; route?: Route };
+
+export function documents(state: State): Document[] {
+  const device = state[state.host];
+  const session = current(state);
+  const tests = { name: 'src/login.test.ts', text: testChange };
+  if (session.place) return session.messages.length ? [tests] : [];
+  switch (session.project) {
+    case 'Atlas': {
+      const written = device.sessions.some((item) => item.decision === 'allowed');
+      return [
+        { name: 'src/LoginButton.tsx', text: written ? loginAfter : loginBefore },
+        { name: '设计稿索引.md', text: '登录页 · v3\n首页 · v2' },
+        ...(state.atlas.places.some((p) => p.applied) ? [tests] : []),
+      ];
+    }
+    case '溪山周刊':
+      return [
+        {
+          name: '春季刊前言.md',
+          text: '春天沿着溪流回到山里。\n\n这一期，我们从旧桥边出发，记录一条河流经过的村落、田野和人家。',
+        },
+        { name: '采访提纲.md', text: '第一次来溪边是什么时候？\n最喜欢哪一段路？' },
+      ];
+    case '个人':
+      return [...device.files.map((route) => ({ name: routeFile, text: itineraryText(route), route })), checklist];
+  }
+}
+
 export function current(state: State) {
   const target = state[state.host];
   return target.sessions[target.selected];
@@ -202,7 +233,7 @@ export function hasDestination(state: State) {
   return messageCount(item) > 0 && projects[state.host === 'phone' ? 'mac' : 'phone'].includes(item.project);
 }
 
-export function requestedRoute(text: string): Route | undefined {
+function requestedRoute(text: string): Route | undefined {
   if (/清晨|早上/.test(text)) return 'morning';
   if (/日落|傍晚/.test(text)) return 'sunset';
 }

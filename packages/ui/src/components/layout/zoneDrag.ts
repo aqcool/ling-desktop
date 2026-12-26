@@ -88,7 +88,7 @@ export const finishZoneDrag = (directory: string | null | undefined): boolean =>
   return true;
 };
 
-export type ZoneDragGesture = {
+type ZoneDragGesture = {
   finish: (directory: string | null | undefined) => boolean;
   cancel: () => void;
 };
