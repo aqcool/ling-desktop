@@ -41,6 +41,8 @@ own data fetching and reconciliation; Work status owns its column width.
 - Repository readouts use the Git tab's selected nested repository while
   navigation stays keyed to the project root. Project ownership uses the shared
   worktree-aware resolver because worktrees can sit beside their project.
+  On desktop and web the project name reveals the current session in the sidebar.
+  Phone and VS Code keep the plain label.
 - Changed-file rows remain hidden through bootstrap and the first successful
   status refresh afterward, because the shared cache can hold setup-file changes
   that the initial reset removes.

@@ -3743,6 +3743,7 @@ export const dict: Record<I18nKey, string> = {
   'chat.workStatus.breakdown.pinnedKnowledgePlural': '{count} مثبّتة',
   'chat.workStatus.breakdown.mcp': 'خوادم MCP',
   'chat.workStatus.action.openChanges': 'فتح التغييرات',
+  'chat.workStatus.action.revealSession': 'إظهار المحادثة في الشريط الجانبي',
   'chat.workStatus.action.openGit': 'فتح لوحة Git',
   'chat.workStatus.action.openPr': 'فتح طلب السحب',
   'chat.workStatus.action.openMr': 'فتح طلب الدمج',

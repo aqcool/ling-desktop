@@ -3882,6 +3882,7 @@ export const dict: Record<I18nKey, string> = {
   'chat.workStatus.breakdown.pinnedKnowledgePlural': '{count}개 고정',
   'chat.workStatus.breakdown.mcp': 'MCP 서버',
   'chat.workStatus.action.openChanges': '변경 사항 열기',
+  'chat.workStatus.action.revealSession': '사이드바에서 대화 보기',
   'chat.workStatus.action.openGit': 'Git 패널 열기',
   'chat.workStatus.action.openPr': '풀 리퀘스트 열기',
   'chat.workStatus.action.openMr': '머지 리퀘스트 열기',

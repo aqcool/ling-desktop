@@ -3882,6 +3882,7 @@ export const dict: LocaleDictionary = {
   'chat.workStatus.breakdown.pinnedKnowledgePlural': '{count} épinglés',
   'chat.workStatus.breakdown.mcp': 'Serveurs MCP',
   'chat.workStatus.action.openChanges': 'Ouvrir les modifications',
+  'chat.workStatus.action.revealSession': 'Afficher la conversation dans la barre latérale',
   'chat.workStatus.action.openGit': 'Ouvrir le panneau Git',
   'chat.workStatus.action.openPr': 'Ouvrir la pull request',
   'chat.workStatus.action.openMr': 'Ouvrir la merge request',

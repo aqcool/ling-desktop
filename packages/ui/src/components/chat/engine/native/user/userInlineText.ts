@@ -121,6 +121,7 @@ function insertAgent(nodes: InlineNode[], mention: AgentMentionInfo | undefined)
 
 export function attachmentCitationNodes(
     text: string, filenames: readonly string[], themeVariant: 'light' | 'dark', isOpenable?: (name: string) => boolean,
+    imageIndexes?: ReadonlyMap<string, number>,
 ): InlineNode[] {
     if (!filenames.length) return [text];
     return splitChips(text, findAttachmentCitationRanges(text, [...filenames]), ({ start, end }) => {
@@ -139,7 +140,8 @@ export function attachmentCitationNodes(
         use.setAttribute('href', href);
         use.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', href);
         svg.append(use);
-        addLabel(node, name, svg);
+        const index = imageIndexes?.get(name.toLowerCase());
+        addLabel(node, index ? `[${index}]` : name, svg);
         return node;
     });
 }
@@ -152,6 +154,7 @@ export function plainUserText(
     sessions: SessionMentionChips,
     references: ReferenceLinkChips,
     context: NativeContext,
+    imageIndexes?: ReadonlyMap<string, number>,
 ): InlineNode[] {
     let nodes = insertAgent(splitSkills(text, context), mention);
     if (sessions.size) {
@@ -161,7 +164,7 @@ export function plainUserText(
     if (references.size) {
         nodes = splitStrings(nodes, (run) => splitChips(run, findWebLinks(run), ({ link }) => referenceChip(link, references, context)));
     }
-    nodes = splitStrings(nodes, (run) => attachmentCitationNodes(run, filenames, context.user?.themeVariant ?? 'dark', isOpenable));
+    nodes = splitStrings(nodes, (run) => attachmentCitationNodes(run, filenames, context.user?.themeVariant ?? 'dark', isOpenable, imageIndexes));
     return markPlainTextLineDirections(joinChipPunctuation(nodes, isChip, (chip, trailing) => {
         const wrap = el('span', 'whitespace-nowrap');
         wrap.append(chip, trailing);

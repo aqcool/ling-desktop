@@ -1,5 +1,6 @@
 import { attachmentBasename } from '@/lib/attachmentIdentity';
-import { collectOpenableAttachmentNames, isOpenableAttachmentName, type AttachmentOpenTarget } from '@/lib/messages/attachmentPreview';
+import { orderCitedImages } from '../../../attachmentCitations';
+import { galleryImageName, imageCitationIndexes, collectOpenableAttachmentNames, isOpenableAttachmentName, type AttachmentOpenTarget } from '@/lib/messages/attachmentPreview';
 import { readContextPart } from '@/lib/messages/contextParts';
 import type { FilePart, Part, TextPart } from '@/lib/opencode/model';
 import type { PromptOrigin } from '@/lib/opencode/prompt-origin';
@@ -193,7 +194,7 @@ export function createUserMessageBody(showPopup: (content: ToolPopupContent, tri
         const changed = next.length !== shownFiles.length || next.some((part, index) => part !== shownFiles[index]);
         if (changed && next.length) {
             shownFiles = next;
-            const strip = <MessageFilesDisplay files={next} onShowPopup={showPopup} compact compactTilesOnly />;
+            const strip = <MessageFilesDisplay files={next} onShowPopup={showPopup} compact compactTilesOnly numberImages />;
             if (filesIsland) filesIsland.update(strip);
             else {
                 filesHost = el('div');
@@ -225,18 +226,20 @@ export function createUserMessageBody(showPopup: (content: ToolPopupContent, tri
             && readContextPart(part)?.kind !== 'lead-return');
         parts = textParts;
         const filenames = input.parts.flatMap((part) => part.type === 'file' && part.filename ? [attachmentBasename(part.filename)] : []);
-        const files = input.parts.filter((part): part is FilePart => part.type === 'file' && Boolean(part.url));
+        const userTexts = parts.flatMap((part) => readContextPart(part) ? [] : [extractTextContent(part)]);
+        const orderedFiles = orderCitedImages(input.parts.filter((part): part is FilePart => part.type === 'file'), userTexts.join('\n'), galleryImageName);
+        const files = orderedFiles.filter((part) => part.url);
         const openable = collectOpenableAttachmentNames(files);
         const sessions = sessionMentionChipsOf(input.parts);
         const user = context.user;
         const references = user ? referenceLinkChipsOf(
-            parts.flatMap((part) => readContextPart(part) ? [] : [extractTextContent(part)]),
+            userTexts,
             input.parts, user.urls, user.trackerUrls,
         ) : NO_REFERENCES;
         const inlineReferenceParts = new Set([...references.values()].map(({ part }) => part));
-        const fileStripParts = input.parts.filter((part): part is FilePart => part.type === 'file' && Boolean(part.mime || part.url) && !inlineReferenceParts.has(part));
+        const fileStripParts = orderedFiles.filter((part) => Boolean(part.mime || part.url) && !inlineReferenceParts.has(part));
         const deps: TextPartDependencies = {
-            filenames, files, isOpenable: (name) => isOpenableAttachmentName(openable, name),
+            filenames, files, imageIndexes: imageCitationIndexes(files), isOpenable: (name) => isOpenableAttachmentName(openable, name),
             sessions, references, expand, onMeasure: syncCollapse, openAttachment,
         };
         let unusedMention = input.agentMention;

@@ -1115,7 +1115,11 @@ explorer commands (an effect writes the chip of each new VS Code file at the
 caret). The full composer shows local image thumbnails above the text.
 Each image gets a number in first-citation order. The thumbnail and every
 inline chip for that image show the same number. The preview gallery follows
-that order, even after an edit. Pending and unavailable files keep their names.
+that order, even after an edit. Sending orders the image slots by the same
+citations and leaves filenames intact. Both message renderers apply that order
+to older conversations as well. The strip draws small bitmaps only for visible
+images and their immediate neighbors. The preview opens the full attachment.
+Pending and unavailable files keep their names.
 
 - The draft's files are a pool; a send, a queued message and a parallel
   launch take the ones their text cites (`attachmentsCitedIn`, `[name]` or the
@@ -1129,10 +1133,10 @@ that order, even after an edit. Pending and unavailable files keep their names.
   edit, a recalled prompt, a fork or a sidebar draft) gets a chip for each of
   its files the text does not cite (`withMissingCitations`): messages sent
   before every file had a chip never named theirs.
-- Files live in memory, the text survives a reload. The names a draft had
-  attached are kept apart (`lib/draftAttachmentNames.ts`), so after a reload a
-  chip whose file is gone draws dashed with a tooltip saying so, instead of
-  turning into bracketed text.
+- Local images can return with the draft after a restart. Removing the last
+  citation drops its disk copy while the in-memory pool still supports undo.
+  Send waits for restoration. If the cache expires or storage is unavailable,
+  `lib/draftAttachmentNames.ts` keeps the missing file's chip dashed with a tooltip.
 - A click on a chip opens what it stands for (`onChipOpen` in the language
   context): an image, a text file or a PDF in its dialog, as in a sent message,
   a file by path in the file viewer, an item in the Tracker. Where the Tracker

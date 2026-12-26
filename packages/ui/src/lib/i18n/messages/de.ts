@@ -3880,6 +3880,7 @@ export const dict = {
   'chat.workStatus.breakdown.pinnedKnowledgePlural': '{count} angeheftet',
   'chat.workStatus.breakdown.mcp': 'MCP-Server',
   'chat.workStatus.action.openChanges': 'Änderungen öffnen',
+  'chat.workStatus.action.revealSession': 'Unterhaltung in der Seitenleiste anzeigen',
   'chat.workStatus.action.openGit': 'Git-Panel öffnen',
   'chat.workStatus.action.openPr': 'Pull Request öffnen',
   'chat.workStatus.action.openMr': 'Merge Request öffnen',

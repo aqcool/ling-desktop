@@ -3882,6 +3882,7 @@ export const dict: Record<I18nKey, string> = {
   'chat.workStatus.breakdown.pinnedKnowledgePlural': '{count} 件ピン留め',
   'chat.workStatus.breakdown.mcp': 'MCP サーバー',
   'chat.workStatus.action.openChanges': '変更を開く',
+  'chat.workStatus.action.revealSession': 'サイドバーで会話を表示',
   'chat.workStatus.action.openGit': 'Git パネルを開く',
   'chat.workStatus.action.openPr': 'プルリクエストを開く',
   'chat.workStatus.action.openMr': 'マージリクエストを開く',

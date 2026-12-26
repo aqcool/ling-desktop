@@ -570,7 +570,7 @@ export class NativeMarkdownView {
       use.setAttribute('href', `#${iconId}`);
       svg.append(use);
       const name = el('span', REFERENCE_CHIP_LABEL_CLASS);
-      name.textContent = filename;
+      name.textContent = route.attachment.imageIndex ? `[${route.attachment.imageIndex}]` : filename;
       chip.append(svg, name);
       parent.appendChild(chip);
       return;

@@ -9,11 +9,11 @@ export type InlineTextNode = string | React.ReactElement;
 const INLINE_BUTTON_STYLE = { minHeight: 0, minWidth: 0 };
 
 // oxlint-disable-next-line react/only-export-components -- private chip drawn by the exported text splitter
-const AttachmentCitationChip: React.FC<{ filename: string; openable: boolean }> = ({ filename, openable }) => {
+const AttachmentCitationChip: React.FC<{ filename: string; openable: boolean; imageIndex?: number }> = ({ filename, openable, imageIndex }) => {
     const content = (
         <>
             <FileTypeIcon filePath={filename} className="h-[1.1em] w-[1.1em] shrink-0" />
-            <span className={REFERENCE_CHIP_LABEL_CLASS}>{filename}</span>
+            <span className={REFERENCE_CHIP_LABEL_CLASS}>{imageIndex ? `[${imageIndex}]` : filename}</span>
         </>
     );
     if (!openable) {
@@ -37,6 +37,7 @@ export function withAttachmentChips(
     filenames: readonly string[],
     keyPrefix: string,
     isOpenable?: (filename: string) => boolean,
+    imageIndexes?: ReadonlyMap<string, number>,
 ): InlineTextNode[] {
     if (filenames.length === 0) return [text];
     const ranges = findAttachmentCitationRanges(text, [...filenames]);
@@ -50,6 +51,7 @@ export function withAttachmentChips(
             <AttachmentCitationChip
                 key={`${keyPrefix}-${range.start}`}
                 filename={filename}
+                imageIndex={imageIndexes?.get(filename.toLowerCase())}
                 openable={isOpenable?.(filename) ?? false}
             />,
         );

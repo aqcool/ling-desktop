@@ -1,4 +1,5 @@
 import React from 'react';
+import { useResetSearchOnReveal } from '@/hooks/useRevealProjectSession';
 import { useOnMachineCheckoutReveal } from '@/hooks/useMachineCheckoutNavigation';
 import type { SearchScope } from '@/lib/search/omniQuery';
 
@@ -11,6 +12,7 @@ export function useSidebarSearchState(clearPhoneSearch?: () => void) {
     clearPhoneSearch?.();
   }, [clearPhoneSearch]);
   useOnMachineCheckoutReveal(resetSessionSearch);
+  useResetSearchOnReveal(resetSessionSearch);
   const applySessionSearchText = React.useCallback((text: string) => {
     setSessionSearchText(text);
     if (text === '') setSessionSearchScope('everything');

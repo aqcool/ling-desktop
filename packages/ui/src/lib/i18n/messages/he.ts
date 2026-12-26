@@ -3742,6 +3742,7 @@ export const dict = {
   'chat.workStatus.breakdown.pinnedKnowledgePlural': '{count} מוצמדים',
   'chat.workStatus.breakdown.mcp': 'שרתי MCP',
   'chat.workStatus.action.openChanges': 'פתח שינויים',
+  'chat.workStatus.action.revealSession': 'הצגת השיחה בסרגל הצד',
   'chat.workStatus.action.openGit': 'פתח את חלונית Git',
   'chat.workStatus.action.openPr': 'פתח בקשת משיכה',
   'chat.workStatus.action.openMr': 'פתח בקשת מיזוג',

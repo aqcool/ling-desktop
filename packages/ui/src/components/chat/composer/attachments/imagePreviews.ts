@@ -4,15 +4,15 @@ import { findAttachmentCitationRanges } from '../../attachmentCitations';
 
 type ImageFile = { filename: string; mimeType: string; dataUrl: string };
 
-export function citedImages(text: string, files: readonly ImageFile[]): ImageFile[] {
+export function citedImages<T extends ImageFile>(text: string, files: readonly T[]): T[] {
     if (!files.length || !text.includes('[')) return [];
-    const byName = new Map<string, ImageFile>();
+    const byName = new Map<string, T>();
     for (const file of files) {
         if (file.mimeType.startsWith('image/') && file.dataUrl.startsWith('data:image/')) {
             byName.set(file.filename.trim().toLowerCase(), file);
         }
     }
-    const images: ImageFile[] = [];
+    const images: T[] = [];
     for (const { start, end } of findAttachmentCitationRanges(text, [...byName.keys()])) {
         const key = text.slice(start + 1, end - 1).trim().toLowerCase();
         const file = byName.get(key);

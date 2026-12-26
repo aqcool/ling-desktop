@@ -2,12 +2,24 @@ import { describe, expect, test } from 'bun:test';
 import { history, undo } from '@codemirror/commands';
 import { EditorState, type Transaction } from '@codemirror/state';
 import { attachmentsCitedIn } from '@/lib/attachmentIdentity';
+import { orderCitedImages } from '../../../attachmentCitations';
 import { citedImages, removeImageCitations } from '../imagePreviews';
 
 const first = { filename: 'First.png', mimeType: 'image/png', dataUrl: 'data:image/png;base64,YQ==' };
 const second = { ...first, filename: 'second.png' };
 
 describe('composer image previews', () => {
+    test('orders the outbound images by first citation without moving documents or duplicating repeated images', () => {
+        const note = { filename: 'notes.txt', mimeType: 'text/plain', dataUrl: 'data:text/plain,hi' };
+        const screenshot = { ...first, filename: 'annotation.png' };
+        const files = [screenshot, note, first, second];
+        const text = '[First.png](path) [second.png] [notes.txt] [FIRST.png] [second.png]';
+        const sent = orderCitedImages(files, text, (file) => file.mimeType.startsWith('image/') ? file.filename : undefined);
+        expect(sent).toEqual([second, note, first, screenshot]);
+        expect(citedImages(text, files)).toEqual([second, first]);
+        expect(files).toEqual([screenshot, note, first, second]);
+    });
+
     test('numbers only embedded images, once each in citation order, even when the same pixels were attached twice', () => {
         const files = [
             first, second,

@@ -228,3 +228,22 @@ export const findAttachmentCitationRanges = (text: string, filenames: string[]):
 
     return ranges;
 };
+
+export function orderCitedImages<T>(files: T[], text: string, imageName: (file: T) => string | undefined): T[] {
+    if (files.length < 2 || !text.includes('[')) return files;
+    const images = files.flatMap((file, slot) => {
+        const name = imageName(file);
+        return name ? [{ file, slot, name: normalizeFilenameKey(name) }] : [];
+    });
+    if (images.length < 2) return files;
+    const rank = new Map<string, number>();
+    for (const { start, end } of findAttachmentCitationRanges(text, images.map(({ name }) => name))) {
+        const key = normalizeFilenameKey(text.slice(start + 1, end - 1));
+        if (!rank.has(key)) rank.set(key, rank.size);
+    }
+    if (!rank.size) return files;
+    const sorted = [...images].sort((a, b) => (rank.get(a.name) ?? rank.size) - (rank.get(b.name) ?? rank.size));
+    const result = [...files];
+    images.forEach(({ slot }, i) => { result[slot] = sorted[i].file; });
+    return result;
+}

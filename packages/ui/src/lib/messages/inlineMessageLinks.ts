@@ -22,6 +22,7 @@ export type AttachmentCitationLink = {
     filename: string;
     iconId: string;
     openable?: boolean;
+    imageIndex?: number;
 };
 
 export const buildAgentMentionUrl = (name: string): string => {
@@ -51,21 +52,26 @@ export const parseAgentHref = (href: string | null | undefined): string | null =
     }
 };
 
-export const buildAttachmentHref = ({ filename, iconId, openable }: AttachmentCitationLink): string =>
-    `${openable ? OPENABLE_ATTACHMENT_LINK_PREFIX : ATTACHMENT_LINK_PREFIX}${encodeHrefPart(iconId)}:${encodeHrefPart(filename)}`;
+export const buildAttachmentHref = ({ filename, iconId, openable, imageIndex }: AttachmentCitationLink): string =>
+    `${openable ? OPENABLE_ATTACHMENT_LINK_PREFIX : ATTACHMENT_LINK_PREFIX}${imageIndex ? `${imageIndex}:` : ''}${encodeHrefPart(iconId)}:${encodeHrefPart(filename)}`;
 
 export const parseAttachmentHref = (href: string | null | undefined): AttachmentCitationLink | null => {
     const openable = href?.startsWith(OPENABLE_ATTACHMENT_LINK_PREFIX) ?? false;
     const prefix = openable ? OPENABLE_ATTACHMENT_LINK_PREFIX : ATTACHMENT_LINK_PREFIX;
     if (!href?.startsWith(prefix)) return null;
-    const rest = href.slice(prefix.length);
+    const payload = href.slice(prefix.length);
+    const index = /^([1-9]\d*):(?=[^:]+:)/.exec(payload);
+    const rest = payload.slice(index?.[0].length ?? 0);
     const separator = rest.indexOf(':');
     if (separator <= 0) return null;
     try {
         const filename = decodeURIComponent(rest.slice(separator + 1));
         if (!filename) return null;
         const iconId = decodeURIComponent(rest.slice(0, separator));
-        return openable ? { iconId, filename, openable } : { iconId, filename };
+        const link: AttachmentCitationLink = { iconId, filename };
+        if (openable) link.openable = true;
+        if (index) link.imageIndex = Number(index[1]);
+        return link;
     } catch {
         return null;
     }

@@ -10,6 +10,7 @@ import { useSessionMessagesSelector } from '@/sync/sync-context';
 import { useContextWindowLimits } from '@/hooks/useContextWindowLimits';
 import { useUIStore } from '@/stores/useUIStore';
 import { useSpaceNameOf } from '@/lib/spaces/space-mark';
+import { revealProjectSession } from '@/components/session/sidebar/projects/sessionReveal';
 import { useSessionProjectLabel } from '@/components/session/useSessionProjectLabel';
 import { useDraftRemoteTarget } from '@/lib/locations/useDraftRemoteTarget';
 import { nodeIdOfLocation } from '@/lib/locations/location';
@@ -299,7 +300,17 @@ export const WorkStatusPrimaryGroup: React.FC<Props> = ({ sessionId, directory, 
         <WorkStatusSection
           title={t('chat.workStatus.section.project')}
           icon="folder"
-          subject={projectLabel}
+          subject={projectLabel && sessionId && !mobile && !isVSCode ? (
+            <button
+              type="button"
+              className="block max-w-full truncate rounded-sm hover:underline focus-visible:underline"
+              title={t('chat.workStatus.action.revealSession')}
+              aria-label={`${t('chat.workStatus.action.revealSession')} · ${projectLabel}`}
+              onClick={() => revealProjectSession(sessionId)}
+            >
+              {projectLabel}
+            </button>
+          ) : projectLabel}
         >
           {attentionLabel ? <WorkStatusCallout>{attentionLabel}</WorkStatusCallout> : null}
 

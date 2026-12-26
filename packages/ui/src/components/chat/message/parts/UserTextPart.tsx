@@ -5,6 +5,7 @@ import { Icon } from '@/components/icon/Icon';
 import type { FilePart, Part } from '@/lib/opencode/model';
 import {
     collectOpenableAttachmentNames,
+    imageCitationIndexes,
     findAttachmentPart,
     isOpenableAttachmentName,
     resolveAttachmentOpenTarget,
@@ -108,6 +109,7 @@ const UserTextPart: React.FC<UserTextPartProps> = ({
     const skillByName = React.useMemo(() => new Map(skills.map((skill) => [skill.name, skill])), [skills]);
     const themeSystem = useOptionalThemeSystem();
     const themeVariant = themeSystem?.currentTheme.metadata.variant === 'light' ? 'light' : 'dark';
+    const imageIndexes = React.useMemo(() => imageCitationIndexes(attachmentFiles), [attachmentFiles]);
     const openableAttachmentNames = React.useMemo(() => collectOpenableAttachmentNames(attachmentFiles), [attachmentFiles]);
     const isOpenableAttachment = React.useCallback(
         (filename: string) => isOpenableAttachmentName(openableAttachmentNames, filename),
@@ -120,8 +122,9 @@ const UserTextPart: React.FC<UserTextPartProps> = ({
                 filename,
                 iconId: getFileTypeIconHref(filename, { themeVariant }).slice(1),
                 openable: isOpenableAttachment(filename),
+                imageIndex: imageIndexes.get(filename.trim().toLowerCase()),
             }))
-    ), [attachmentFilenames, isOpenableAttachment, themeVariant]);
+    ), [attachmentFilenames, imageIndexes, isOpenableAttachment, themeVariant]);
     const openAttachment = useOpenAttachment(onShowPopup);
 
     const openCitedAttachment = React.useCallback((chip: HTMLElement, event: React.MouseEvent | React.KeyboardEvent) => {
@@ -331,12 +334,12 @@ const UserTextPart: React.FC<UserTextPartProps> = ({
                         : withReferenceLinkChips(run, referenceLinkChips, `reference-${nodeIndex}-${runIndex}`).flatMap((piece, pieceIndex) => (
                             React.isValidElement<unknown>(piece)
                                 ? piece
-                                : withAttachmentChips(piece, attachmentFilenames, `attachment-${nodeIndex}-${runIndex}-${pieceIndex}`, isOpenableAttachment)
+                                : withAttachmentChips(piece, attachmentFilenames, `attachment-${nodeIndex}-${runIndex}-${pieceIndex}`, isOpenableAttachment, imageIndexes)
                         ))
                 ))
         )),
         'chip-glue',
-    ), 'line-dir'), [attachmentFilenames, isOpenableAttachment, plainTextNodes, referenceLinkChips, sessionMentionChips]);
+    ), 'line-dir'), [attachmentFilenames, imageIndexes, isOpenableAttachment, plainTextNodes, referenceLinkChips, sessionMentionChips]);
 
     if (contextPayload) {
         return (

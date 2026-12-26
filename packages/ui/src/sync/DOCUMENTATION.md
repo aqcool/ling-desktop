@@ -329,6 +329,14 @@ The composer compares normalized attachment MIME types with the selected model's
 
 Attachment drafts stay in memory for the page's lifetime, including composer remounts, independently of text persistence. `selectAttachmentDraft` saves the outgoing list and restores the rendered composer's runtime, directory, and session before paint. Switching cancels unfinished attachment reads. Send and queue recovery pass their captured draft identity so a late failure restores files to the source rather than the currently open session. Clearing or deleting a draft releases only its files. Opening a new-session draft leaves the outgoing session's files available for a return visit. With a chat pinned in the side panel two composers are on screen; each shows its own draft's files (`useDraftAttachedFiles`) and the selected slot follows the composer the user works in (composer documentation, *Pinned composer*).
 
+The input store journals attachment changes to IndexedDB as the draft changes.
+Electron keeps its existing file types. Other browser surfaces cache local image
+attachments only. Writes merge by file ID inside a transaction. The usage ledger
+keeps up to 50 drafts and 128 MiB of attachment payload per origin, newest first.
+An entry expires after seven days. Older desktop records join the ledger on
+their next write. Deleted drafts retain a tombstone against stale writes.
+Text and missing-file names remain available independently.
+
 ### Why unknown binary files stay local until Send
 
 OpenCode cannot pass arbitrary binary formats such as archives to the model, and a web or hosted-mobile picker has no path on OpenCode's filesystem. Saving the bytes at attach time would upload files the user may still remove, to whichever instance was open then. So such a file stays a local attachment, and at Send `model-attachment-paths.ts` saves it in OpenCode's temp folder and sends a path note, whatever the model's metadata says. On the desktop it has its own path and attaches as a note at once, as before. Office and OpenDocument files keep their `documentAttachBehavior` choice; "convert" that yields no text keeps refusing the file.

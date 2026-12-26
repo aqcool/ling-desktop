@@ -165,7 +165,7 @@ function ScreenMarkdownHref({ href, children: originalChildren, node, ...props }
         title={attachment.filename}
       >
         <svg className="size-[1.1em] shrink-0" aria-hidden="true"><use href={`#${attachment.iconId}`} /></svg>
-        <span className={REFERENCE_CHIP_LABEL_CLASS}>{attachment.filename}</span>
+        <span className={REFERENCE_CHIP_LABEL_CLASS}>{attachment.imageIndex ? `[${attachment.imageIndex}]` : attachment.filename}</span>
       </span>
     );
   }

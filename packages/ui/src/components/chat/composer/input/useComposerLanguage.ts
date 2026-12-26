@@ -35,6 +35,7 @@ import { readDraftAttachmentNames, rememberDraftAttachmentNames } from '@/lib/dr
 import { dismissMention } from '../../composer/language/mentions';
 import { type ComposerChipTarget, type ComposerLanguageContext } from '../../composer/language/tokenize';
 import { useComposerTextEffect, useComposerTextValue } from '../../composer/state/composerText';
+import { useDraftImagePersistence } from '@/hooks/useDraftImagePersistence';
 import { citedImages } from '../attachments/imagePreviews';
 import { useStableHandler } from './useStableHandler';
 
@@ -221,6 +222,8 @@ export function useComposerLanguage({
     );
 
     const chatDraftIdentityKey = chatDraftIdentity ? getChatDraftIdentityKey(chatDraftIdentity) : null;
+
+    useDraftImagePersistence(chatDraftIdentityKey, images, inputMode === 'shell');
 
     const chatDraftIdentityKeyRef = React.useRef(chatDraftIdentityKey);
 

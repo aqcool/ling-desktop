@@ -2,6 +2,7 @@ import type { useComposerSessionScope } from './useComposerSessionScope';
 import type { useComposerPreferences } from './useComposerPreferences';
 import type { useComposerColumn } from './useComposerColumn';
 import React from 'react';
+import { orderCitedImages } from '../../attachmentCitations';
 import type { ComposerAddress } from '@/sync/composer-address';
 import { useInputStore } from '@/sync/input-store';
 import type { AttachedFile } from '@/stores/types/sessionTypes';
@@ -45,7 +46,8 @@ export function useComposerInlineContext({
         const drafts = inlineDraftTarget ? useInlineCommentDraftStore.getState().getDrafts(inlineDraftTarget) : [];
         const screenshots = new Set(drafts.flatMap((draft) => (draft.screenshot ? [draft.screenshot.toLowerCase()] : [])));
         const cited = new Set(attachmentsCitedIn([text, ...drafts.map((draft) => draft.text)].join('\n'), attachedFiles));
-        return attachedFiles.filter((file) => cited.has(file) || screenshots.has(file.filename.toLowerCase()));
+        const files = attachedFiles.filter((file) => cited.has(file) || screenshots.has(file.filename.toLowerCase()));
+        return orderCitedImages(files, text, (file) => file.mimeType.startsWith('image/') ? file.filename : undefined);
     }, [attachedFiles, inlineDraftTarget]);
 
     const inlineDraftKey = inlineDraftTarget

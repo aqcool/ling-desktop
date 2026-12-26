@@ -22,6 +22,7 @@ import { openSkill, plainUserText, userMarkdownLink } from './userInlineText';
 export type TextPartDependencies = {
     filenames: readonly string[];
     files: readonly FilePart[];
+    imageIndexes?: ReadonlyMap<string, number>;
     isOpenable: (name: string) => boolean;
     sessions: SessionMentionChips;
     references: ReferenceLinkChips;
@@ -31,7 +32,7 @@ export type TextPartDependencies = {
 };
 
 function mountMarkdown(text: HTMLElement, part: TextPart, content: string, mention: AgentMentionInfo | undefined,
-    { filenames, isOpenable, sessions, references }: TextPartDependencies, context: NativeContext) {
+    { filenames, imageIndexes, isOpenable, sessions, references }: TextPartDependencies, context: NativeContext) {
     const prepared = prepareUserMarkdownContent({
         textContent: content,
         agentMention: mention,
@@ -40,6 +41,7 @@ function mountMarkdown(text: HTMLElement, part: TextPart, content: string, menti
             filename,
             iconId: getFileTypeIconHref(filename, { themeVariant: context.user?.themeVariant ?? 'dark' }).slice(1),
             openable: isOpenable(filename),
+            imageIndex: imageIndexes?.get(filename.trim().toLowerCase()),
         })),
         sessionMentions: { chips: sessions, origins: appOwnOrigins() },
     });
@@ -72,7 +74,7 @@ export function buildUserTextPart(
     const markdownView = markdown
         ? mountMarkdown(text, part, visibleText, mention, deps, context)
         : null;
-    if (!markdown) text.append(...plainUserText(visibleText, mention, deps.filenames, deps.isOpenable, deps.sessions, deps.references, context));
+    if (!markdown) text.append(...plainUserText(visibleText, mention, deps.filenames, deps.isOpenable, deps.sessions, deps.references, context, deps.imageIndexes));
 
     const terminalIslands = contexts.map((terminal, index) => {
         if (index === 0) root.append(el('div', 'mt-2 space-y-1.5'));

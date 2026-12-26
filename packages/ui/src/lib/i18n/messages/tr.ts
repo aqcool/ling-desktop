@@ -3682,6 +3682,7 @@ export const dict = {
   'chat.workStatus.breakdown.pinnedKnowledgePlural': '{count} sabitlenmiş',
   'chat.workStatus.breakdown.mcp': 'MCP sunucuları',
   'chat.workStatus.action.openChanges': 'Değişiklikleri aç',
+  'chat.workStatus.action.revealSession': 'Konuşmayı kenar çubuğunda göster',
   'chat.workStatus.action.openGit': 'Git panelini aç',
   'chat.workStatus.action.openPr': 'Pull request\'i aç',
   'chat.workStatus.action.openMr': 'Merge request\'i aç',

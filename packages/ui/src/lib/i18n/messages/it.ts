@@ -3874,6 +3874,7 @@ export const dict = {
   'chat.workStatus.breakdown.pinnedKnowledgePlural': "{count} fissati",
   'chat.workStatus.breakdown.mcp': "Server MCP",
   'chat.workStatus.action.openChanges': "Apri le modifiche",
+  'chat.workStatus.action.revealSession': 'Mostra conversazione nella barra laterale',
   'chat.workStatus.action.openGit': "Apri il pannello Git",
   'chat.workStatus.action.openPr': "Apri la pull request",
   'chat.workStatus.action.openMr': "Apri la merge request",

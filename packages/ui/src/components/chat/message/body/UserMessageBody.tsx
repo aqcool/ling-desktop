@@ -4,6 +4,8 @@ import { sessionMentionChipsOf } from '../parts/sessionMentionChips';
 import { useReferenceLinkChips } from '../parts/referenceLinkChips';
 import { readContextPart } from '@/lib/messages/contextParts';
 import UserTextPart from '../parts/UserTextPart';
+import { orderCitedImages } from '../../attachmentCitations';
+import { galleryImageName } from '@/lib/messages/attachmentPreview';
 import { MessageFilesDisplay } from '../../FileAttachment';
 import type { ToolPopupContent, AgentMentionInfo } from '../types';
 import { cn } from '@/lib/utils';
@@ -117,18 +119,20 @@ export const UserMessageBody = React.memo(({ parts, isPending = false, messageCr
     )), [userContentParts]);
     const referenceLinkChips = useReferenceLinkChips(userTexts, parts);
     const { textContainerRef, covered } = useAttachmentTileVisibility(parts);
+    const orderedFiles = React.useMemo(() => orderCitedImages(
+        parts.filter((part): part is FilePart => part.type === 'file'),
+        userTexts.join('\n'), galleryImageName,
+    ), [parts, userTexts]);
     const attachmentRowParts = React.useMemo(() => {
-        if (!referenceLinkChips.size && !covered.size) return parts;
+        if (!referenceLinkChips.size && !covered.size) return orderedFiles;
         const inline = new Set<Part>([...referenceLinkChips.values()].map(({ part }) => part));
-        return parts.filter((part) => !inline.has(part) && (part.type !== 'file' || !covered.has(part)));
-    }, [parts, referenceLinkChips, covered]);
+        return orderedFiles.filter((part) => !inline.has(part) && !covered.has(part));
+    }, [orderedFiles, referenceLinkChips, covered]);
     const attachmentFilenames = React.useMemo(() => parts.flatMap((part) => (
         part.type === 'file' && part.filename ? [attachmentBasename(part.filename)] : []
     )), [parts]);
 
-    const attachmentFiles = React.useMemo(() => parts.filter((part): part is FilePart => (
-        part.type === 'file' && Boolean(part.url)
-    )), [parts]);
+    const attachmentFiles = React.useMemo(() => orderedFiles.filter((part) => part.url), [orderedFiles]);
 
     const mentionToken = agentMention?.token;
     let mentionInjected = false;
@@ -427,6 +431,7 @@ export const UserMessageBody = React.memo(({ parts, isPending = false, messageCr
         >
             <MessageFilesDisplay
                 files={attachmentRowParts}
+                numberImages
                 onShowPopup={onShowPopup}
                 compact
                 className={userContentParts.length > 0 ? 'mb-2' : 'mt-0'}

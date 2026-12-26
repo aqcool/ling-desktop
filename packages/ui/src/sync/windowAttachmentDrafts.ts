@@ -1,8 +1,11 @@
-import { isElectronShell } from '@/lib/desktop';
 import type { AttachedFile } from '@/stores/types/sessionTypes';
 import { z } from 'zod';
 
 const STORE = 'drafts';
+const USAGE = 'usage';
+const MAX_BYTES = 128 * 1024 * 1024;
+const MAX_DRAFTS = 50;
+const usageSchema = z.array(z.object({ key: z.string(), bytes: z.number(), savedAt: z.number() }));
 const SAVED_AT = 'savedAt';
 const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 const recordSchema = z.object({
@@ -20,29 +23,62 @@ const recordSchema = z.object({
 let database: Promise<IDBDatabase> | undefined;
 
 function openDatabase(): Promise<IDBDatabase> {
-    return database ??= new Promise((resolve, reject) => {
+    if (database) return database;
+    const opening = new Promise<IDBDatabase>((resolve, reject) => {
         const request = indexedDB.open('ling-window-attachment-drafts', 1);
         request.onupgradeneeded = () => request.result.createObjectStore(STORE).createIndex(SAVED_AT, SAVED_AT);
-        request.onsuccess = () => resolve(request.result);
+        request.onsuccess = () => {
+            request.result.onversionchange = () => {
+                request.result.close();
+                database = undefined;
+            };
+            resolve(request.result);
+        };
         request.onerror = () => reject(request.error);
     });
+    database = opening.catch((error) => {
+        database = undefined;
+        throw error;
+    });
+    return database;
+}
+
+export function trimDraftUsage(usage: z.infer<typeof usageSchema>, now: number) {
+    let bytes = 0;
+    const keep: typeof usage = [];
+    const drop: string[] = [];
+    for (const row of [...usage].sort((a, b) => b.savedAt - a.savedAt)) {
+        if (row.savedAt < now - MAX_AGE_MS || keep.length >= MAX_DRAFTS || bytes + row.bytes > MAX_BYTES) {
+            drop.push(row.key);
+        } else {
+            keep.push(row);
+            bytes += row.bytes;
+        }
+    }
+    return { keep, drop };
 }
 
 export type WindowAttachmentEdit = { clear: boolean; files: ReadonlyMap<string, AttachedFile | null> };
 
 export async function discardWindowAttachmentDraft(key: string): Promise<void> {
-    if (!isElectronShell()) return;
+    if (!('indexedDB' in globalThis)) return;
     const db = await openDatabase();
     await new Promise<void>((resolve, reject) => {
         const transaction = db.transaction(STORE, 'readwrite');
-        transaction.objectStore(STORE).put({ files: [], deleted: true, savedAt: Date.now() }, key);
+        const store = transaction.objectStore(STORE);
+        const usage = store.get(USAGE);
+        usage.onsuccess = () => {
+            const rows = usageSchema.safeParse(usage.result).data ?? [];
+            store.put(rows.filter((row) => row.key !== key), USAGE);
+        };
+        store.put({ files: [], deleted: true, savedAt: Date.now() }, key);
         transaction.oncomplete = () => resolve();
         transaction.onabort = () => reject(transaction.error);
     });
 }
 
 export async function saveWindowAttachmentDrafts(drafts: ReadonlyMap<string, WindowAttachmentEdit>): Promise<void> {
-    if (!isElectronShell() || !drafts.size) return;
+    if (!('indexedDB' in globalThis) || !drafts.size) return;
     const db = await openDatabase();
     await new Promise<void>((resolve, reject) => {
         const transaction = db.transaction(STORE, 'readwrite');
@@ -54,11 +90,21 @@ export async function saveWindowAttachmentDrafts(drafts: ReadonlyMap<string, Win
             store.delete(cursor.primaryKey);
             cursor.continue();
         };
+        const usage = store.get(USAGE);
+        const updated: z.infer<typeof usageSchema> = [];
+        let remaining = drafts.size;
+        const finish = () => {
+            if (--remaining) return;
+            const unchanged = (usageSchema.safeParse(usage.result).data ?? []).filter((row) => !drafts.has(row.key));
+            const { keep, drop } = trimDraftUsage([...updated, ...unchanged], Date.now());
+            for (const key of drop) store.delete(key);
+            store.put(keep, USAGE);
+        };
         for (const [key, edit] of drafts) {
             const request = store.get(key);
             request.onsuccess = () => {
                 const stored = recordSchema.safeParse(request.result).data;
-                if (stored?.deleted) return;
+                if (stored?.deleted) return finish();
                 const files = new Map<string, AttachedFile>(!edit.clear && stored && stored.savedAt >= Date.now() - MAX_AGE_MS
                     ? stored.files.map((file) => [file.id, file]) : []);
                 const idsByName = new Map([...files.values()].map((file) => [file.filename.toLowerCase(), file.id]));
@@ -75,8 +121,15 @@ export async function saveWindowAttachmentDrafts(drafts: ReadonlyMap<string, Win
                     idsByName.set(name, id);
                     files.set(id, file);
                 }
-                if (files.size) store.put({ files: [...files.values()], savedAt: Date.now() }, key);
-                else store.delete(key);
+                if (files.size) {
+                    const savedAt = Date.now();
+                    const list = [...files.values()];
+                    const bytes = list.reduce((sum, file) =>
+                        sum + file.file.size + file.dataUrl.length + (file.original?.dataUrl.length ?? 0), 0);
+                    updated.push({ key, savedAt, bytes });
+                    if (bytes <= MAX_BYTES) store.put({ files: list, savedAt }, key);
+                } else store.delete(key);
+                finish();
             };
         }
         transaction.oncomplete = () => resolve();
@@ -85,7 +138,7 @@ export async function saveWindowAttachmentDrafts(drafts: ReadonlyMap<string, Win
 }
 
 export async function readWindowAttachmentDraft(key: string): Promise<AttachedFile[]> {
-    if (!isElectronShell()) return [];
+    if (!('indexedDB' in globalThis)) return [];
     const db = await openDatabase();
     return new Promise((resolve, reject) => {
         const request = db.transaction(STORE).objectStore(STORE).get(key);

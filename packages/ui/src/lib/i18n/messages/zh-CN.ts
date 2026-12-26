@@ -3883,6 +3883,7 @@ export const dict: Record<I18nKey, string> = {
   'chat.workStatus.breakdown.pinnedKnowledgePlural': '已固定 {count}',
   'chat.workStatus.breakdown.mcp': 'MCP 服务器',
   'chat.workStatus.action.openChanges': '打开更改',
+  'chat.workStatus.action.revealSession': '在侧边栏定位当前会话',
   'chat.workStatus.action.openGit': '打开 Git 面板',
   'chat.workStatus.action.openPr': '打开拉取请求',
   'chat.workStatus.action.openMr': '打开合并请求',

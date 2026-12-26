@@ -1,3 +1,4 @@
+import { AttachmentThumbnail } from '../../AttachmentThumbnail';
 import { Icon } from '@/components/icon/Icon';
 import { Button } from '@/components/ui/button';
 import { useI18n } from '@/lib/i18n';
@@ -23,12 +24,13 @@ export function ComposerImagePreviews({ images, onOpen, editor }: ComposerImageP
                 <div key={filename} className="group/image relative size-30 shrink-0 max-sm:size-20">
                     <button
                         type="button"
-                        className="oc-raised block size-full cursor-zoom-in overflow-hidden rounded-xl bg-muted hover:brightness-90 focus-visible:brightness-90"
+                        className="oc-raised relative block size-full cursor-zoom-in overflow-hidden rounded-xl bg-muted hover:brightness-90 focus-visible:brightness-90"
                         title={filename}
+                        aria-label={`[${index + 1}] ${filename}`}
                         onMouseDown={(event) => event.preventDefault()}
                         onClick={() => onOpen(filename)}
                     >
-                        <img src={dataUrl} alt={filename} draggable={false} className="size-full object-cover" />
+                        <AttachmentThumbnail url={dataUrl} side={120} />
                         <span className="absolute bottom-1.5 inset-s-1.5 rounded-md bg-background/90 px-1.5 py-0.5 typography-micro font-medium tabular-nums text-foreground">
                             <bdi dir="ltr">[{index + 1}]</bdi>
                         </span>

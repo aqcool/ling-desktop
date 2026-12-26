@@ -3873,6 +3873,7 @@ export const dict: Record<I18nKey, string> = {
   'chat.workStatus.breakdown.pinnedKnowledgePlural': '{count} fijados',
   'chat.workStatus.breakdown.mcp': 'Servidores MCP',
   'chat.workStatus.action.openChanges': 'Abrir cambios',
+  'chat.workStatus.action.revealSession': 'Mostrar conversación en la barra lateral',
   'chat.workStatus.action.openGit': 'Abrir panel de Git',
   'chat.workStatus.action.openPr': 'Abrir pull request',
   'chat.workStatus.action.openMr': 'Abrir merge request',

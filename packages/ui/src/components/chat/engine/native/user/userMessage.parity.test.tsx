@@ -220,6 +220,23 @@ test('native user markdown matches ChatMessage', async () => {
     expect(react.querySelector('strong')?.textContent).toBe('Bold');
 });
 
+for (const mode of ['plain', 'markdown'] as const) {
+    test(`image indexes and tile order follow the first citation in ${mode} mode`, async () => {
+        useUIStore.setState({ userMessageRenderingMode: mode });
+        const { native, react } = await compare(input([
+            text('Compare [new.png] with [demo.png] and [new.png]'), ...attachments,
+            { ...record, id: 'new', type: 'file', filename: 'new.png', mime: 'image/png', url: 'data:image/png;base64,AQ==' },
+        ]));
+        for (const frame of [native, react]) {
+            const tiles = [...frame.querySelectorAll('[data-attachment-tile-part]')].filter((el) => el.getAttribute('aria-label')?.endsWith('.png'));
+            expect(tiles.map((el) => [el.getAttribute('aria-label'), el.textContent])).toEqual([['new.png', '[1]'], ['demo.png', '[2]']]);
+            expect([...frame.querySelectorAll('[data-attachment-open]')].map((el) => [
+                el.getAttribute('data-attachment-open'), el.textContent,
+            ])).toEqual([['new.png', '[1]'], ['demo.png', '[2]'], ['new.png', '[1]']]);
+        }
+    });
+}
+
 test('image and file tiles plus inline attachment citations match ChatMessage', async () => {
     const { hub, native, react } = await compare(input([text('See [note.txt], and [demo.png].'), ...attachments]));
     const strip = hub.getSnapshot().find(({ element }) => element.type === MessageFilesDisplay);

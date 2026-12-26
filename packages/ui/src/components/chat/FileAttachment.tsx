@@ -6,11 +6,12 @@ import { toast } from '@/components/ui';
 import { cn } from '@/lib/utils';
 import { formatFileSize } from '@/lib/fileSize';
 import { trackerPresentation } from '@/lib/trackers/presentation';
-import { getIssueLinkKind, getRepositoryIssueLinkProvider, getTrackerItemLinkProvider, resolveAttachmentOpenTarget, type IssueLinkKind } from '@/lib/messages/attachmentPreview';
+import { imageCitationIndexes, getIssueLinkKind, getRepositoryIssueLinkProvider, getTrackerItemLinkProvider, resolveAttachmentOpenTarget, type IssueLinkKind } from '@/lib/messages/attachmentPreview';
 import { ProviderIcon } from '@/components/sourceControl/ProviderIcon';
 import { useSourceControlProvider } from '@/lib/source-control/providers/registry';
 import { useOpenAttachment } from './message/useOpenAttachment';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
+import { AttachmentThumbnail } from './AttachmentThumbnail';
 import { StatusImage } from '@/components/ui/status-image';
 import { useRuntimeAPIs } from '@/hooks/useRuntimeAPIs';
 import { FileTypeIcon } from '@/components/icons/FileTypeIcon';
@@ -153,10 +154,11 @@ interface MessageFilesDisplayProps {
   onShowPopup?: ShowToolPopup;
   compact?: boolean;
   compactTilesOnly?: boolean;
+  numberImages?: boolean;
   className?: string;
 }
 
-export const MessageFilesDisplay = memo(({ files, onShowPopup, compact = false, compactTilesOnly = false, className }: MessageFilesDisplayProps) => {
+export const MessageFilesDisplay = memo(({ files, onShowPopup, compact = false, compactTilesOnly = false, numberImages, className }: MessageFilesDisplayProps) => {
   const { t } = useI18n();
   const openAttachment = useOpenAttachment(onShowPopup);
 
@@ -177,8 +179,10 @@ export const MessageFilesDisplay = memo(({ files, onShowPopup, compact = false, 
 
   if (compact) {
     const tileClass = 'relative flex-none snap-start h-16 rounded-lg overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-ring';
+    const indexes = numberImages ? imageCitationIndexes(fileItems) : undefined;
     const tiles = fileItems.map((file, index) => {
       const fileName = attachmentTileName(file) || 'File';
+      const imageIndex = indexes?.get(fileName.trim().toLowerCase());
       const openTarget = resolveOpenTarget(file);
       const issueLinkKind = getIssueLinkKind(file);
       const isImage = Boolean(file.mime?.startsWith('image/') && file.url) && !issueLinkKind;
@@ -197,20 +201,16 @@ export const MessageFilesDisplay = memo(({ files, onShowPopup, compact = false, 
               onClick={open}
               disabled={!open}
               aria-label={fileName}
+              aria-description={imageIndex ? `[${imageIndex}]` : undefined}
               className={cn(tileClass, isImage
                 ? 'w-16 bg-muted/10 cursor-zoom-in'
                 : 'oc-tile flex w-36 flex-col justify-between px-2 py-1 text-start enabled:hover:text-foreground disabled:cursor-default')}
             >
+              {imageIndex && (
+                <bdi dir="ltr" className="absolute bottom-1 inset-s-1 z-10 rounded bg-background/90 px-1 typography-micro tabular-nums text-foreground">[{imageIndex}]</bdi>
+              )}
               {isImage && file.url ? (
-                <StatusImage
-                  src={file.url}
-                  blob={file.inlineImage}
-                  alt={fileName}
-                  variant="thumbnail"
-                  className="absolute inset-0 h-full w-full"
-                  imgClassName="h-full w-full object-cover"
-                  lazy
-                />
+                <AttachmentThumbnail url={file.url} blob={file.inlineImage} side={64} />
               ) : (
                 <>
                   <span dir="auto" className="line-clamp-2 [overflow-wrap:anywhere] typography-meta leading-tight text-foreground">{fileName}</span>

@@ -10,6 +10,10 @@ turn projection and scroll-follow policy.
 
 ## Invariants
 
+- User image tiles, inline indexes and the preview gallery follow the first
+  occurrence of each image citation across text parts. Both renderers keep the
+  original filename for opening the image. Compact tiles draw bounded square
+  bitmaps while in view, leaving the full attachment available to the viewer.
 - A sent non-image attachment keeps its tile unless the same file has a
   visible prose chip that opens it. Both bodies check the rendered chip
   against the text clamp and the sticky header's scroll cutoff. If a focused

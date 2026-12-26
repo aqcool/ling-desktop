@@ -2221,9 +2221,11 @@ their own, so the drag says so itself: `SessionProjectScroller` names the
 header it holds (`heldRowRef`), and the next change of the rows keeps that
 header where it is on screen instead, with no disclosure motion. A project moving above the viewport on its own is
 anchored like a session doing so. A hidden list (the phone's while projects
-are reordered) keeps nothing. The sidebar never scrolled to a session the
-user opened or created, and still does not; the phone's drawer brings its
-row into view after the anchor (`scrollRequest`).
+are reordered) keeps nothing. Opening or creating a session leaves the desktop
+scroll position alone. Clicking the project name in Work Status explicitly
+reveals the session. The sidebar clears search, expands its project branch
+and scrolls to the row using the same `scrollRequest` as the phone drawer.
+A copy in Work or Pinned takes precedence only if the project has no such row.
 
 ### Why rows read the live record and the structure rebuilds on a structural key
 

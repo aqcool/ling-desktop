@@ -1,6 +1,6 @@
 import React from 'react';
 
-export type ThumbnailSource = { url: string; blob?: Blob; waitsForBytes?: boolean; unavailable?: boolean };
+export type ThumbnailSource = { url: string; blob?: Blob; square?: boolean; waitsForBytes?: boolean; unavailable?: boolean };
 type ThumbnailStatus = 'idle' | 'ready' | 'failed';
 
 const MAX_PARALLEL_DECODES = 3;
@@ -33,12 +33,18 @@ const drawThumbnail = async (source: ThumbnailSource, side: number, signal: Abor
         });
         if (signal.aborted) throw new DOMException('Thumbnail no longer shown', 'AbortError');
         if (image.naturalWidth * image.naturalHeight > MAX_THUMBNAIL_SOURCE_PIXELS) throw new Error('Picture too large to draw');
-        const scale = Math.min(1, side / image.naturalWidth, side / image.naturalHeight);
-        const bitmap = await createImageBitmap(image, {
-            resizeWidth: Math.max(1, Math.round(image.naturalWidth * scale)),
-            resizeHeight: Math.max(1, Math.round(image.naturalHeight * scale)),
-            resizeQuality: 'medium',
-        });
+        const { naturalWidth: width, naturalHeight: height } = image;
+        const edge = Math.min(width, height);
+        const scale = Math.min(1, side / Math.max(width, height));
+        const bitmap = source.square
+            ? await createImageBitmap(image, Math.floor((width - edge) / 2), Math.floor((height - edge) / 2), edge, edge, {
+                resizeWidth: Math.min(edge, side), resizeHeight: Math.min(edge, side), resizeQuality: 'high',
+            })
+            : await createImageBitmap(image, {
+                resizeWidth: Math.max(1, Math.round(width * scale)),
+                resizeHeight: Math.max(1, Math.round(height * scale)),
+                resizeQuality: 'medium',
+            });
         image.src = '';
         return bitmap;
     } finally {

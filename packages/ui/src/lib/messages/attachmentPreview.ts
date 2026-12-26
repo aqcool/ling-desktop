@@ -90,6 +90,22 @@ const isGalleryImage = (part: AttachmentFile): part is AttachmentFile & { url: s
     Boolean(part.url && part.mime?.startsWith('image/') && !isFileUrl(part.url))
 );
 
+export const galleryImageName = (part: AttachmentFile): string | undefined => (
+    isGalleryImage(part) && part.filename ? attachmentBasename(part.filename) : undefined
+);
+
+export function imageCitationIndexes(files: readonly AttachmentFile[]): ReadonlyMap<string, number> {
+    const indexes = new Map<string, number>();
+    let index = 0;
+    for (const file of files) {
+        if (!isGalleryImage(file)) continue;
+        index++;
+        const key = filenameKey(file.filename ?? '');
+        if (key && !indexes.has(key)) indexes.set(key, index);
+    }
+    return indexes;
+}
+
 const imageGalleryOf = (files: readonly AttachmentFile[]) => files.filter(isGalleryImage).map((part) => (
     { url: part.url, blob: part.inlineImage, mimeType: part.mime, filename: attachmentDisplayName(part.filename) }
 ));
